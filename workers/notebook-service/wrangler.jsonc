@@ -85,11 +85,16 @@
         // once its own PROVIDER_CLIENTS names one.
         "APPLE_CLIENT_IDS": "com.litbible.app",
         "APPLE_TEAM_ID": "9KL9F7A3CR",
-        "APPLE_KEY_ID": "AFNXV8W456"
+        "APPLE_KEY_ID": "AFNXV8W456",
 
-        // Sign in with Google is OFF: no client id is set here, and none is
-        // guessed. It comes from BDR's Google Cloud project.
-        //   GOOGLE_CLIENT_IDS                               a variable
+        // Sign in with Google, ON in the preview (2026-11-28), for the iOS
+        // app to test (README, "Apple and Google"). The OAuth client ids
+        // BDR's Google Cloud project made (STUDY-DESK-FOR-THE-APPS.md, ask
+        // 12), not secrets: the iOS app's, then the website's (type "Web
+        // application"). Android's joins when it exists. Google needs no
+        // secret. The website offers no Google button until its own
+        // PROVIDER_CLIENTS names its client.
+        "GOOGLE_CLIENT_IDS": "1077802480171-dmm6co1mbb3ilil8nbr37hv42911avnv.apps.googleusercontent.com,1077802480171-od1iajkj8auoqvh4h1k2a1ge2j8g7jm3.apps.googleusercontent.com"
       },
       "d1_databases": [
         {

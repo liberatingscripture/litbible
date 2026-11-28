@@ -6337,9 +6337,37 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      (BVJ's side, BDR on key storage; decision 10, DOC9-1), before the
      format freezes on December 24.
    - **Apple and Google** (BDR's identifiers, then the settings; the
-     spec's “Still open,” 90). Built and off. **Needed at launch since
-     2026-11-26**: with the spare key they are the sign-in page's first two
-     buttons, so opening with passkeys alone is no longer an option.
+     spec's “Still open,” 90). **Needed at launch since 2026-11-26**: with
+     the spare key they are the sign-in page's first two buttons, so
+     opening with passkeys alone is no longer an option. On the service in
+     the preview for the iOS app, Apple since 2026-11-27 and Google since
+     2026-11-28; Apple's claims, code, and keys passed from an iPhone on
+     2026-11-28, and its revoke hasn't run. **The website's Google button,
+     still to do** (planned 2026-11-28; whose each step is):
+     1. **Be a test user** (BDR): add BVJ to the consent screen's test
+        users, since it is in Testing. If it is to be tried on the dev
+        server, add `http://localhost:4321` and its two return addresses
+        to the web client too.
+     2. **The website's client id** (Claude, a PR):
+        `PROVIDER_CLIENTS.google` in `src/lib/desk-account-providers.mjs`
+        is the web client, `1077802480171-od1i…7jm3`, already in the
+        service's `GOOGLE_CLIENT_IDS`.
+     3. **Google's rules for its button** (Claude proposes, BVJ decides):
+        its mark, wording, and colors, where today's is a plain button.
+     4. **`/privacy`'s sentence** (Claude proposes, BVJ decides): it says
+        Google sign-in “is not yet.”
+     5. **A try in a real browser** (BVJ, with Claude): a first sign-in,
+        a canceled one, adding Google as a way in to an account that has
+        one, and both return addresses, `/account/` and
+        `/delete-account/` (`src/scripts/desk/account/CLAUDE.md`, rule 19).
+     6. **Before launch** (BDR, with BVJ for the domain): verify
+        `litbible.net` in Google Search Console (a DNS record on BVJ's
+        Cloudflare), add the consent screen's logo, pass Google's brand
+        verification (2 to 3 business days), and move it to Production;
+        the Android app's client id joins `GOOGLE_CLIENT_IDS`.
+     Apple's web button follows the same steps once BDR makes a Services ID
+     with the same two return addresses, and Apple's revoke is tried from
+     the iOS app first. **BDR's new Apple key** comes before production.
    - **The spare key, built** (a Fable session; SK1 to SK5, below), with
      its secret typed by BVJ for each environment and two-step sign-in
      required of every member of the Cloudflare account (BVJ). Not started.
@@ -8931,6 +8959,10 @@ and `STUDY-DESK-FOR-THE-APPS.md` are the answer.
   work,” 4, “The spare key.” The change that recorded this is the prep: the
   record, the plan, and pointers in the spec, the apps' list, and the area
   files. No code, page, spec section, or vector changed.
+- **BDR agreed** (2026-11-27, “agreed,” sent through the iOS app's note
+  `IOS-GOOGLE-IDS-AND-ASK-23-2026-11-27.md`) to the four picks put to BDR
+  as ask 23 in `STUDY-DESK-FOR-THE-APPS.md`: picks 1, 4, and 5 above
+  (ask 23 split pick 5 in two). They are settled.
 
 **What Claude found, for the record** (checked in each platform's
 documentation on 2026-11-26; the notes with sources are in that session's

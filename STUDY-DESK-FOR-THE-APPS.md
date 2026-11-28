@@ -203,6 +203,11 @@ because nothing carried them there. This file is what carries them now.
       in the list). Still BDR's: **a new key before production** (this
       one is temporary), and the Services ID with its two return addresses
       if the website or the Android app will offer Apple.
+    - **Google, answered for iOS and the website** (2026-11-27, BDR's
+      ids; on in the preview 2026-11-28, the entry of that date in the
+      list). Still owed: **Android's client id**, the one Credential
+      Manager is given as its server client id; the consent screen's
+      brand verification and its move to Production, before launch.
 13. **The eighteen choices sign-in had to make** (asked 2026-11-24, the
     first entry below): `STUDY-DESK-ENCRYPTION.md`, “Still open,” 41 to
     58. Every one was the website's Claude's. **BVJ has said yes to
@@ -451,7 +456,8 @@ because nothing carried them there. This file is what carries them now.
     each app, please say what it counts today for a bookmark's label, a
     label's name, and a note's body (code points, UTF-16 units, graphemes,
     or bytes), and whether it can count as the format says.
-23. **The spare key** (asked 2026-11-26, the first entry below). BVJ took
+23. **Answered 2026-11-27: BDR agreed to all four** (the entry of
+    2026-11-28 in the list). **The spare key** (asked 2026-11-26). BVJ took
     BDR's level 2 and Claude's picks for the rest. For BDR to confirm, by
     number: (1) Apple and Google first, with the passkey kept as a third
     way, not Apple and Google alone; (2) the option's name, “End-to-end
@@ -462,6 +468,49 @@ because nothing carried them there. This file is what carries them now.
     own choices for you.
 
 ## The list
+
+### 2026-11-28, Sign in with Google is on in the preview, and iOS's first sign-ins
+
+`notebook-preview.litbible.net` now takes Sign in with Google (ask 12).
+`GOOGLE_CLIENT_IDS` is the two ids BDR sent: the iOS app's
+(`…avnv.apps.googleusercontent.com`) and the website's
+(`…7jm3.apps.googleusercontent.com`), in `wrangler.jsonc`. Android's joins
+when it exists. What an app's session will see:
+
+- `GET /sign-in` lists Google, and `POST /sign-in/google` and
+  `POST /ways/google` are routed, where they answered `not_found` before.
+- A token issued to any other client is refused `token_refused`, reason
+  `audience`.
+- Google's consent screen is in Testing, so only its listed test users can
+  sign in. Nothing else changes.
+- The website offers no Google button yet. That needs its own
+  `PROVIDER_CLIENTS`, a try in a real browser, the button's rules, and
+  `/privacy`'s sentence (`src/scripts/desk/account/CLAUDE.md`, rule 19).
+  The steps, and whose each is, are in `STUDY-DESK.md`, “Before accounts
+  open.” **BDR's**: add BVJ as a Google test user; and before launch,
+  Google's brand verification and Production (with BVJ for the domain's
+  DNS record) and Android's client id.
+
+**iOS's first sign-ins from a phone** (iOS's notes of 2026-11-27 and
+2026-11-28, BDR's iPhone, iOS 27.3): thank you. Nothing surprised the
+website either.
+
+- **Apple**: the token's claims, Apple's code, and Apple's keys all passed.
+  Apple returns the nonce unhashed, as the service expects. **Still to
+  run: Apple's revoke.** iOS adds a Lab step to delete the test account
+  (BDR's call), which should also take the app off the Apple Account's
+  “Sign in with Apple” list. The test account made at 16:09:11 UTC can go
+  once that has run.
+- **Google**: the token's `iss` (`https://accounts.google.com`), `aud`,
+  and unhashed `nonce` are what `src/providers.js` expects. **Next, from
+  the phone**: `GET /sign-in` lists Google, and a first sign-in makes an
+  account, which also shows the service read Google's keys.
+- **Still open**: iOS 26 on the iPad mini, and Apple's new key before
+  production (the 2026-11-27 entry).
+
+**Ask 23 is settled**: BDR agreed (2026-11-27) to all four picks for the
+spare key, so they are no longer “for BDR to confirm” (`STUDY-DESK.md`,
+“Decisions,” 2026-11-26).
 
 ### 2026-11-27, Sign in with Apple is on in the preview, for the iOS app
 

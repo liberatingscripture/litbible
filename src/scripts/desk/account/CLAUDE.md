@@ -286,7 +286,9 @@ without the switch. The announcement popover stays off all three
     (`desk-account-providers.mjs`'s header is the account of it). A
     provider is offered only when the service lists it **and**
     `PROVIDER_CLIENTS` has the website's client id for it; both are null,
-    none is guessed, and **neither provider has ever been tried**. With
+    none is guessed, and **neither has been tried from the website** (the
+    service takes both in the preview from the iOS app; its README,
+    "Apple and Google"). With
     none set the page asks the service nothing more and draws no button.
     The flow is a navigation to the provider's page and back with the
     identity token after the `#`: no script of theirs and no new origin in
