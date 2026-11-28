@@ -71,13 +71,13 @@ if (kind === "chapter" && !isDraftIntro(bookKey)) {
 
 <style>
   .draft-page {
-    margin: 0 auto 32px;
+    margin: 0 auto var(--space-6);
     max-width: calc(60 * var(--ch));
     text-align: center;
   }
 
   .draft-page__figure {
-    margin: 0 0 20px;
+    margin: 0 0 var(--space-4);
   }
 
   .draft-page__figure img {
@@ -98,7 +98,7 @@ if (kind === "chapter" && !isDraftIntro(bookKey)) {
   }
 
   .draft-page p {
-    margin: 0 0 12px;
+    margin: 0 0 var(--space-3);
     line-height: 1.6;
   }
 
@@ -110,8 +110,8 @@ if (kind === "chapter" && !isDraftIntro(bookKey)) {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 8px 24px;
-    margin: 18px 0 0;
+    gap: var(--space-2) var(--space-5);
+    margin: var(--space-4) 0 0;
     padding: 0;
     list-style: none;
   }

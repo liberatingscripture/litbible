@@ -241,7 +241,7 @@ main {
 .container {
   width: min(var(--container-max), calc(100% - (var(--gutter) * 2)));
   margin-inline: auto;
-  padding-bottom: 80px;
+  padding-bottom: var(--space-8);
 }
 
 /* Utility: full-bleed section (background spans edge-to-edge) */
@@ -263,7 +263,7 @@ h4 {
   font-family: var(--font-display);
   font-weight: 500;
   line-height: var(--leading-heading);
-  margin: 0 0 1rem 0;
+  margin: 0 0 var(--space-4) 0;
   color: var(--text-strong);
 }
 
@@ -279,7 +279,7 @@ h4 {
 
 /* ---------- Body text ---------- */
 p {
-  margin: 0 0 1.4rem 0;
+  margin: 0 0 var(--space-5) 0;
 }
 
 /* ---------- Links ---------- */
@@ -331,7 +331,7 @@ a:focus {
   left: 8px;
   width: auto;
   height: auto;
-  padding: 8px 16px;
+  padding: var(--space-2) var(--space-4);
   background: var(--ink, #1d231c);
   color: var(--brand-paper, #fafaf8);
   border-radius: var(--radius-press);
@@ -957,7 +957,7 @@ html {
 
 
 
-.chiasm { margin-top: 0.5rem; }
+.chiasm { margin-top: var(--space-2); }
 
 .chiasm-line{
   display: flex;
@@ -1218,7 +1218,7 @@ html[data-terms="off"] .chapter-paragraphs:not([data-own-marks]) .term {
   box-sizing: border-box;
   min-width: 200px;
   max-width: calc(380px * var(--panel-scale, 1));
-  padding: 12px 14px;
+  padding: var(--space-3) var(--space-3);
   border-radius: var(--radius-float);
   background: var(--color-float);
   color: var(--text);
@@ -1275,7 +1275,7 @@ html[data-terms="off"] .chapter-paragraphs:not([data-own-marks]) .term {
   bottom: 0;
   max-width: none;
   border-radius: var(--radius-float) var(--radius-float) 0 0;
-  padding: 0 18px calc(16px + env(safe-area-inset-bottom));
+  padding: 0 var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom));
   max-height: 55dvh;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -1371,14 +1371,14 @@ html[data-terms="off"] .chapter-paragraphs:not([data-own-marks]) .term {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 6px;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
 }
 
 /* A panel's name ("John 3:16," a key term, "Edit note"): Label, in the
    controls' face, in a menu or a panel of text alike. */
 .lit-panel__heading {
-  margin: 0 0 6px;
+  margin: 0 0 var(--space-1);
   font-family: var(--font-control);
   font-size: calc(var(--size-label) * var(--panel-scale, 1));
   font-weight: 600;
@@ -1410,7 +1410,7 @@ html[data-terms="off"] .chapter-paragraphs:not([data-own-marks]) .term {
 .lit-panel--menu {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 /* The verse menu and the selection panel hold their four actions on one line
@@ -1425,7 +1425,7 @@ html[data-terms="off"] .chapter-paragraphs:not([data-own-marks]) .term {
 .lit-panel__btn {
   display: block;
   width: 100%;
-  padding: 9px 10px;
+  padding: var(--space-2) var(--space-2);
   font-size: inherit;
   line-height: inherit;
   text-align: left;
@@ -1443,8 +1443,8 @@ html[data-terms="off"] .chapter-paragraphs:not([data-own-marks]) .term {
    block quote or a mid-verse paragraph break), and a finger's flat groups. A
    hairline rule separates it from what is above. */
 .lit-panel__subheading {
-  margin: 8px 0 4px;
-  padding-top: 8px;
+  margin: var(--space-2) 0 var(--space-1);
+  padding-top: var(--space-2);
   border-top: 1px solid rgba(var(--ink-rgb), 0.12);
   font-size: calc(var(--size-small-label) * var(--panel-scale, 1));
   font-weight: 600;
@@ -1557,12 +1557,12 @@ html[data-terms="off"] .chapter-paragraphs:not([data-own-marks]) .term {
    by side in rows (.lit-panel__row), trimmed padding. The parts and the hint
    each take the whole width. */
 .lit-panel--chips {
-  gap: 6px;
-  padding: 10px;
+  gap: var(--space-1);
+  padding: var(--space-2);
 }
 
 .lit-panel--sheet.lit-panel--chips {
-  padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  padding-bottom: calc(var(--space-2) + env(safe-area-inset-bottom));
 }
 
 /* Beside the text rather than a sheet: a panel sized to its content would
@@ -1586,14 +1586,14 @@ html[data-terms="off"] .chapter-paragraphs:not([data-own-marks]) .term {
 }
 
 .lit-panel--chips .lit-panel__subheading {
-  margin-top: 2px;
+  margin-top: var(--space-1);
 }
 
 /* Each label on one line: the glossary's selection panel (its two copies,
    menuButton in panel-pieces.js), whose buttons are the kit's by name. */
 .lit-panel--chips .lit-panel__btn {
   width: auto;
-  padding-inline: 8px;
+  padding-inline: var(--space-2);
   white-space: nowrap;
   text-align: center;
 }
@@ -1602,7 +1602,7 @@ html[data-terms="off"] .chapter-paragraphs:not([data-own-marks]) .term {
    (they are wider than their labels anyway), so trimming it changes nothing
    visible and lets two longer labels share a half row each. */
 html[data-font="dyslexic"] .lit-panel--chips .lit-panel__btn {
-  padding-inline: 4px;
+  padding-inline: var(--space-1);
 }
 
 /* Buttons that share a row (panelRow in chapter-tools.js). Elsewhere the
@@ -1630,7 +1630,7 @@ html[data-font="dyslexic"] .lit-panel--chips .lit-panel__btn {
   width: 8px;
   height: 8px;
   margin-left: auto;
-  margin-right: 4px;
+  margin-right: var(--space-1);
   border-top: 2.5px solid currentColor;
   border-right: 2.5px solid currentColor;
   transform: rotate(45deg);
@@ -1642,7 +1642,7 @@ html[data-font="dyslexic"] .lit-panel--chips .lit-panel__btn {
   box-sizing: border-box;
   min-width: calc(220px * var(--panel-scale, 1));
   max-width: calc(340px * var(--panel-scale, 1));
-  padding: 8px 10px;
+  padding: var(--space-2) var(--space-2);
   border-radius: var(--radius-float);
   background: var(--color-float);
   color: var(--text);
@@ -1663,7 +1663,7 @@ html[data-font="dyslexic"] .lit-panel--chips .lit-panel__btn {
   z-index: 1200;
   box-sizing: border-box;
   max-width: min(280px, calc(100vw - 16px));
-  padding: 4px 8px;
+  padding: var(--space-1) var(--space-2);
   border: 1px solid transparent;
   border-radius: var(--radius-press);
   background: var(--text);
@@ -1686,7 +1686,7 @@ html[data-font="dyslexic"] .lit-panel--chips .lit-panel__btn {
 .lit-panel--chips .lit-panel__row {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--space-1);
 }
 
 /* Shared out evenly, but never narrower than a label, so a button that
@@ -1751,7 +1751,7 @@ html[data-font="dyslexic"] .lit-panel--chips .lit-panel__btn {
 
 .lit-image__group {
   display: flex;
-  gap: 6px;
+  gap: var(--space-1);
 }
 
 .lit-image__group .lit-image__choice {
@@ -1759,7 +1759,7 @@ html[data-font="dyslexic"] .lit-panel--chips .lit-panel__btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--space-2);
   background: rgba(var(--ink-rgb), 0.06);
   white-space: nowrap;
 }
@@ -1790,7 +1790,7 @@ html[data-font="dyslexic"] .lit-panel--chips .lit-panel__btn {
 
 .lit-image__note {
   margin: 0;
-  padding: 9px 10px;
+  padding: var(--space-2) var(--space-2);
   font-size: calc(var(--size-label) * var(--panel-scale, 1));
   line-height: var(--leading-label);
 }
@@ -1852,7 +1852,7 @@ html[data-font="dyslexic"] .lit-panel--chips .lit-panel__btn {
 
 /* Range-selection hint at the bottom of the verse menu */
 .lit-panel__hint {
-  margin: 0 0 6px;
+  margin: 0 0 var(--space-1);
   font-size: calc(var(--size-small-label) * var(--panel-scale, 1));
   font-weight: 600;
   line-height: var(--leading-small-label);

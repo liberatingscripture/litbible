@@ -31,16 +31,16 @@ const { paragraphs, printNumber, fixed = false } = Astro.props;
 </div>
 
 <style>
-  /* Space between the end of the body text and the nav buttons: 40px on a
+  /* Space between the end of the body text and the nav buttons: 32 on a
      chapter's page; a page that draws the text on its own sets
      --chapter-text-gap (Home sets none). */
   .chapter-paragraphs {
-    margin-bottom: var(--chapter-text-gap, 40px); /* tweak: 24–40px usually feels right */
+    margin-bottom: var(--chapter-text-gap, var(--space-6));
   }
 
   /* Paragraph mode styling */
   .chapter-paragraphs :global(p) {
-    margin: 0 0 12px;
+    margin: 0 0 var(--space-3);
     line-height: calc(var(--leading-scripture) + var(--reading-leading-extra, 0));
   }
 

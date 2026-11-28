@@ -1,14 +1,16 @@
 // One spacing scale (SITE-FEATHERBOA.md, "Sizes"; SZ-12): every gap, padding,
 // and margin is 4, 8, 12, 16, 24, 32, 48, 64, or 96 pixels, written as the
-// scale's tokens (--space-1 to --space-9 in tokens.css). The rule holds for
-// Featherboa's new stylesheets, which join NEW as each phase writes one; an
-// old stylesheet comes under it when its surface is redrawn.
+// scale's tokens (--space-1 to --space-9 in tokens.css). Featherboa's new
+// stylesheets (NEW) are held whole; since Checkpoint A every other stylesheet
+// and component style is held too, but for Study's own, its Greek, and print,
+// which the phases that redraw them bring under the rule (each deletes its
+// lines here), and a few values that place a box rather than space it.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { declarations, repo } from "./helpers/featherboa-css.mjs";
+import { declarations, isMirrored, repo, splitTop, styleSources } from "./helpers/featherboa-css.mjs";
 
 /** Featherboa's new stylesheets, each held to the scale whole. */
 const NEW = [
@@ -43,15 +45,63 @@ const NEW = [
   "src/styles/pages/unsubscribe.css",
   // All settings (Phase 4, part three).
   "src/styles/pages/settings.css",
+  // The articles index (Phase 9 sweep).
+  "src/styles/articles.css",
 ];
 
+/** Stylesheets a later phase redraws: Study's own and its pages' (Phases 9
+ *  to 11), /apps's old look (kept, question 9), and print, which keeps its
+ *  points (Phase 8). tokens.css defines the steps. */
+const LATER = new Set([
+  "src/styles/desk.css",
+  "src/styles/pages/desk-help.css",
+  "src/styles/desk-sheet-view.css",
+  "src/styles/pages/sheets-page.css",
+  "src/styles/pages/collections.css",
+  "src/styles/pages/notebook.css",
+  "src/styles/pages/apps-legacy.css",
+  "src/styles/print.css",
+  "src/styles/tokens.css",
+]);
+
+/** Rules a later phase redraws wherever they are (Study's own, its floating
+ *  windows, and its Greek, Phases 9 and 12), and the poetry and chiasm
+ *  indents, which are BVJ's to choose (the queue). */
+const LATER_RULE = /\.desk-|\.lit-window|\.greek-|\[lang="grc"\]|blockquote\.hbq|\.chiasm-line/;
+
+/** A margin worked out from the column's, the window's, or the notebook's
+ *  width places a box (the column's left edge, a full-bleed band); it is
+ *  not a gap. */
+const PLACES = /var\(--reading-width\)|var\(--desk-width\)|50vw/;
+
+/** Spacing left off the scale on purpose, keyed "selector|property|value". */
+const EXEMPT = new Map([
+  // Visually hidden helpers: a one-pixel overlap is what hides them.
+  [".sr-only|margin|-1px", "visually hidden"],
+  [".footer-newsletter__honeypot|margin|-1px", "visually hidden"],
+  ["html[data-vn=\"off\"] .chapter-paragraphs:not([data-own-marks]) sup.vn:not(:focus-visible), html[data-fn=\"off\"] .chapter-paragraphs:not([data-own-marks]) sup.fn-ref:not(:focus-within)|margin|-1px", "visually hidden"],
+  [".pf-visually-hidden|margin|-1px", "visually hidden"],
+  // Geometry that is not a gap on the scale.
+  [".lit-panel__grip|margin-right|-2px", "optical: tucks the grip's dots against the panel's edge"],
+  [".font-tray__hint|padding-left|calc(36px + var(--space-3))", "sets the line in as far as its switch's words: the 36px track and the kit's gap"],
+  [".fit-platforms|margin-top|-170px", "the podcast's cover rides up over its photo (queue Q23)"],
+  [".fit-platforms|margin-top|-40px", "the podcast's cover rides up over its photo (queue Q23)"],
+  // Optical alignment of a glyph with the text beside it.
+  [".go-deeper dt|padding-top|0.2em", "optical: lines the label up with its text"],
+  [".applaunch-feature-icon|margin-top|2px", "optical: aligns the icon with the first line"],
+  [".welcome-feature-icon|margin-top|2px", "optical: aligns the icon with the first line"],
+]);
+
 const SPACING = /^(margin|padding)(-(top|right|bottom|left|block|inline)(-(start|end))?)?$|^(gap|row-gap|column-gap)$/;
-const STEP = /^(0|auto|var\(--space-[1-9]\))$/;
+// A step; the gutter; a step a page may set otherwise (var(--x, step)); a
+// step that grows with the window between two; a step's negative; a step
+// plus a phone's safe area.
+const STEP = /^(0|auto|var\(--gutter\)|var\(--space-[1-9]\)|var\(--[a-z-]+, var\(--space-[1-9]\)\)|clamp\(var\(--space-[1-9]\), [\d.]+(vw|vh), var\(--space-[1-9]\)\)|calc\(-1 \* var\(--space-[1-9]\)\)|calc\(var\(--space-[1-9]\) \+ env\(safe-area-inset-(top|right|bottom|left)\)\))$/;
 
 /** Why a spacing value is off the scale, or null. */
 export function offScale(prop, value) {
   if (!SPACING.test(prop)) return null;
-  const parts = value.trim().split(/\s+/);
+  const parts = splitTop(value.trim(), " ");
   if (parts.length > 4) return "more than four values";
   const bad = parts.filter((p) => !STEP.test(p) || (p === "auto" && !prop.startsWith("margin")));
   return bad.length ? `${bad.join(" ")} is not on the scale` : null;
@@ -74,11 +124,40 @@ test("every gap, padding, and margin in the new stylesheets is a step on the sca
   assert.deepEqual(bad, [], `${bad.length} off the scale:\n${bad.join("\n")}`);
 });
 
+test("every gap, padding, and margin in the site's stylesheets is a step on the scale (SZ-12)", () => {
+  const bad = [];
+  const used = new Set();
+  for (const { rel, css } of styleSources()) {
+    if (isMirrored(rel) || LATER.has(rel)) continue;
+    for (const d of declarations(css)) {
+      if (d.context.some((c) => /@media[^{]*\bprint\b|^@page/.test(c))) continue;
+      const rule = d.context[d.context.length - 1] || "";
+      if (LATER_RULE.test(rule) || PLACES.test(d.value)) continue;
+      const why = offScale(d.prop, d.value);
+      if (!why) continue;
+      const key = `${rule}|${d.prop}|${d.value}`;
+      if (EXEMPT.has(key)) used.add(key);
+      else bad.push(`${rel}:${d.line} ${key} (${why})`);
+    }
+  }
+  assert.deepEqual(bad, [], `${bad.length} off the scale:\n${bad.join("\n")}`);
+  const stale = [...EXEMPT.keys()].filter((k) => !used.has(k));
+  assert.deepEqual(stale, [], `exemptions nothing uses:\n${stale.join("\n")}`);
+});
+
 test("the scale reader takes steps and refuses the rest", () => {
   assert.equal(offScale("padding", "0 var(--space-3)"), null);
   assert.equal(offScale("margin-inline", "auto"), null);
   assert.equal(offScale("color", "6px"), null);
   assert.match(offScale("padding", "6px"), /not on the scale/);
   assert.match(offScale("gap", "auto"), /not on the scale/);
+  assert.equal(offScale("margin-inline-end", "calc(-1 * var(--space-2))"), null);
+  assert.equal(offScale("margin-bottom", "var(--chapter-text-gap, var(--space-6))"), null);
+  assert.match(offScale("margin-bottom", "var(--chapter-text-gap, 40px)"), /not on the scale/);
+  assert.equal(offScale("padding", "0 var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom))"), null);
+  assert.equal(offScale("padding", "clamp(var(--space-4), 3vw, var(--space-5)) var(--gutter)"), null);
+  assert.match(offScale("padding", "clamp(72px, 9vh, 108px)"), /not on the scale/);
+  assert.match(offScale("padding", "calc(-1 * 6px)"), /not on the scale/);
+  assert.match(offScale("padding", "calc(10px + env(safe-area-inset-bottom))"), /not on the scale/);
   assert.match(offScale("margin", "calc(var(--space-2) + 1px)"), /not on the scale/);
 });

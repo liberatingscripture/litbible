@@ -41,7 +41,14 @@
   its `NOT_TEXT` names the few sizes that aren't text's, an icon's or a
   field's, and its `LATER` the stylesheets Study's phases redraw, and print
   keeps its points). A panel's name is Label, a caption Small label, fine
-  print Margin, and a panel's or a card's title Subhead. `global.css`'s older names (`--text`, `--page-bg`,
+  print Margin, and a panel's or a card's title Subhead. **Every gap,
+  padding, and margin is one of the nine steps** (`test/featherboa-spacing.test.js`,
+  every stylesheet and component style but the same later ones, and
+  Study's own pages): a value nearest its step, a tie to the smaller; a
+  margin worked out from a column's or the window's width places a box and
+  is no gap, and its `EXEMPT` names the few that are optical (a glyph
+  lined up with its text) or hide a box. The poetry and chiasm indents stay
+  off the scale until BVJ chooses (the queue). `global.css`'s older names (`--text`, `--page-bg`,
   `--green-text`, `--ink-rgb`, `--surface-raised` and the rest) point at
   them; new code uses the tokens. `test/featherboa-tokens.test.js` holds the
   values to the record, and `test/featherboa-contrast.test.js` works out the
@@ -659,8 +666,8 @@
   nothing faded when unavailable, the contrast of every state by day and
   by night), `featherboa-shapes` (the
   two radii and the one shadow), `featherboa-icons`, and
-  `featherboa-spacing` (the spacing scale in the new stylesheets, `kit.css`
-  first). The static test can't see a control styled by class alone until
+  `featherboa-spacing` (the spacing scale, the new stylesheets whole and
+  every other one rule by rule). The static test can't see a control styled by class alone until
   its name is in a list, so **check a surface in the browser**
   (`scripts/kit-audit.js`): every visible control should take exactly one
   level, with every menu, tray,

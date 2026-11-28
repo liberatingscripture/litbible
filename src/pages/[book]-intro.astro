@@ -150,7 +150,7 @@ const isDraft = isDraftIntro(bookKey);
     }
 
     .intro :global(p) {
-      margin: 0 0 12px;
+      margin: 0 0 var(--space-3);
       line-height: calc(1.75 + var(--reading-leading-extra, 0));
       text-align: left;
     }
@@ -158,29 +158,29 @@ const isDraft = isDraftIntro(bookKey);
     /* Lists match article page behavior */
     .intro :global(ul),
     .intro :global(ol) {
-      margin: 1rem 0;
-      padding-left: 1.25rem;
+      margin: var(--space-4) 0;
+      padding-left: var(--space-5);
     }
 
     .intro :global(ul li + li),
     .intro :global(ol li + li) {
-      margin-top: 0.5rem;
+      margin-top: var(--space-2);
     }
 
     .intro :global(li > ul),
     .intro :global(li > ol) {
-      margin-top: 0.5rem;
-      margin-bottom: 0.25rem;
+      margin-top: var(--space-2);
+      margin-bottom: var(--space-1);
     }
 
     /* If your intro markdown uses headings, give them sane spacing */
     .intro :global(h2) {
-      margin: 1.4rem 0 0.7rem;
+      margin: var(--space-5) 0 var(--space-3);
       line-height: 1.2;
     }
 
     .intro :global(h3) {
-      margin: 1.2rem 0 0.6rem;
+      margin: var(--space-4) 0 var(--space-2);
       line-height: 1.25;
     }
 

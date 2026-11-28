@@ -91,8 +91,8 @@ const moreLabel = (row: Row) => {
 
 <style>
   .go-deeper {
-    margin: 28px 0 8px;
-    padding: 18px 20px 6px;
+    margin: var(--space-5) 0 var(--space-2);
+    padding: var(--space-4) var(--space-4) var(--space-1);
     border-radius: var(--radius-press);
     background: var(--surface-raised);
     border: 1px solid rgba(var(--ink-rgb), 0.1);
@@ -102,7 +102,7 @@ const moreLabel = (row: Row) => {
      Follows the Display tray's text size through --reading-scale (see
      src/styles/CLAUDE.md). */
   .go-deeper h2 {
-    margin: 0 0 12px;
+    margin: 0 0 var(--space-3);
     font-size: calc(var(--size-subhead) * var(--reading-scale, 1));
     line-height: var(--leading-subhead);
   }
@@ -114,8 +114,8 @@ const moreLabel = (row: Row) => {
   .go-deeper__row {
     display: grid;
     grid-template-columns: 7.5rem 1fr;
-    gap: 4px 16px;
-    padding: 10px 0 12px;
+    gap: var(--space-1) var(--space-4);
+    padding: var(--space-2) 0 var(--space-3);
     border-top: 1px solid rgba(var(--ink-rgb), 0.1);
   }
 
@@ -141,7 +141,7 @@ const moreLabel = (row: Row) => {
   }
 
   .go-deeper__list li + li {
-    margin-top: 8px;
+    margin-top: var(--space-2);
   }
 
   .go-deeper__inline {
@@ -172,7 +172,7 @@ const moreLabel = (row: Row) => {
   /* "N more": a quiet link-coloured summary with a chevron drawn in CSS, so
      a screen reader hears the words and the expanded state, not a glyph. */
   .go-deeper__more {
-    margin-top: 8px;
+    margin-top: var(--space-2);
   }
 
   .go-deeper__more summary {
@@ -195,7 +195,7 @@ const moreLabel = (row: Row) => {
   }
 
   .go-deeper__more[open] summary {
-    margin-bottom: 8px;
+    margin-bottom: var(--space-2);
   }
 
   @media print {

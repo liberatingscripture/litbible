@@ -142,7 +142,7 @@ import Icon from "./Icon.astro";
   /* Inner padding */
   .welcome-inner {
     position: relative;
-    padding: clamp(1rem, 3vw, 1.5rem);
+    padding: clamp(var(--space-4), 3vw, var(--space-5));
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -159,7 +159,7 @@ import Icon from "./Icon.astro";
 
   /* Logo */
   .welcome-logo {
-    margin-bottom: 0.75rem;
+    margin-bottom: var(--space-3);
   }
 
   .welcome-logo :global(.lsc-mark) {
@@ -177,7 +177,7 @@ import Icon from "./Icon.astro";
     font-size: var(--size-heading);
     font-weight: 500;
     color: var(--text-strong, #000);
-    margin: 0 0 0.5rem 0;
+    margin: 0 0 var(--space-2) 0;
     line-height: var(--leading-heading);
   }
 
@@ -186,28 +186,28 @@ import Icon from "./Icon.astro";
     line-height: var(--leading-margin);
     color: var(--text, #1d231c);
     opacity: 0.75;
-    margin: 0 0 1.1rem 0;
+    margin: 0 0 var(--space-4) 0;
   }
 
   /* Feature list */
   .welcome-features {
     list-style: none;
-    margin: 0 0 1.25rem 0;
+    margin: 0 0 var(--space-4) 0;
     padding: 0;
     width: 100%;
     display: flex;
     flex-direction: column;
-    gap: 0.625rem;
+    gap: var(--space-2);
     text-align: left;
   }
 
   .welcome-feature {
     display: flex;
     align-items: flex-start;
-    gap: 0.875rem;
+    gap: var(--space-3);
     background: rgba(var(--ink-rgb, 29, 35, 28), 0.04);
     border-radius: var(--radius-float);
-    padding: 0.75rem 1rem;
+    padding: var(--space-3) var(--space-4);
   }
 
   .welcome-feature-icon {
@@ -219,7 +219,7 @@ import Icon from "./Icon.astro";
   .welcome-feature div:last-child {
     display: flex;
     flex-direction: column;
-    gap: 0.2rem;
+    gap: var(--space-1);
   }
 
   .welcome-feature strong {
@@ -239,7 +239,7 @@ import Icon from "./Icon.astro";
   .welcome-ctas {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
+    gap: var(--space-3);
     justify-content: center;
     width: 100%;
   }

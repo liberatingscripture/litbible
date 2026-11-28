@@ -88,13 +88,13 @@ const rest: ArticleEntry[] = featured
   /* Keep the search bar visually anchored in the hero */
   .articles-hero-search {
     width: min(1100px, calc(100% - 32px));
-    margin: 22px auto 0;
+    margin: var(--space-5) auto 0;
   }
 
   /* If your hero is tight on small screens, reduce the top margin */
   @media (max-width: 700px) {
     .articles-hero-search {
-      margin-top: 16px;
+      margin-top: var(--space-4);
     }
   }
 </style>

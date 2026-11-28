@@ -356,8 +356,8 @@ const moreBelow = readsOn && props.chapter < bookEnd;
     /* Footnotes section */
     /* Footnotes at full length are Text, under the chapter's Scripture size. */
     .footnotes-wrap {
-      margin-top: 28px;
-      padding-top: 18px;
+      margin-top: var(--space-5);
+      padding-top: var(--space-4);
       border-top: 1px solid var(--color-hairline);
       font-size: calc(var(--size-text) * var(--reading-scale, 1));
     }
@@ -366,7 +366,7 @@ const moreBelow = readsOn && props.chapter < bookEnd;
        headings' Fraunces 500. Follows the Display tray's text size through
        --reading-scale (see src/styles/CLAUDE.md). */
     .footnotes-wrap h2 {
-      margin: 0 0 10px;
+      margin: 0 0 var(--space-2);
       font-size: calc(var(--size-subhead) * var(--reading-scale, 1));
       line-height: var(--leading-subhead);
     }
@@ -379,7 +379,7 @@ const moreBelow = readsOn && props.chapter < bookEnd;
     }
 
     .footnotes li {
-      margin: 0 0 10px;
+      margin: 0 0 var(--space-2);
     }
 
     .footnotes .fn-body {
@@ -398,7 +398,7 @@ const moreBelow = readsOn && props.chapter < bookEnd;
       text-decoration: none;
       color: var(--green-text, #0f6b33);
       font-weight: 800;
-      margin-right: 0.4rem;
+      margin-right: var(--space-2);
     }
 
     .footnote-backlink:hover {
@@ -407,8 +407,8 @@ const moreBelow = readsOn && props.chapter < bookEnd;
 
     /* Back to top (more separation from footnotes; green by default, white on hover) */
     .back-to-top {
-      margin-top: 34px;
-      padding-top: 10px;
+      margin-top: var(--space-6);
+      padding-top: var(--space-2);
       display: flex;
       justify-content: center;
     }

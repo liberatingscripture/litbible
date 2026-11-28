@@ -27,7 +27,7 @@ import Icon from "./Icon.astro";
 <style>
   .scripture-disclaimer {
     background: var(--surface-raised);
-    padding: 30px 16px 56px;
+    padding: var(--space-6) var(--space-4) var(--space-7);
   }
 
   .scripture-disclaimer__inner {
@@ -47,7 +47,7 @@ import Icon from "./Icon.astro";
 
   /* The paragraphs are SblgntCredits', so they need :global to be reached. */
   .scripture-disclaimer__inner :global(p) {
-    margin: 0 0 14px;
+    margin: 0 0 var(--space-3);
   }
 
   .scripture-disclaimer__inner :global(a) {
@@ -79,7 +79,7 @@ import Icon from "./Icon.astro";
   }
 
   .scripture-disclaimer__more[open] summary {
-    margin-bottom: 6px;
+    margin-bottom: var(--space-1);
   }
 
 </style>

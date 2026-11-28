@@ -3,7 +3,7 @@
    line (PlaceLine.astro), and Read View's with Read View (Phase 4). */
 
 .scripture-tools {
-  padding: 18px 16px 10px;
+  padding: var(--space-4) var(--space-4) var(--space-2);
 
   /* keeps dropdown trays behaving on scripture pages too */
   position: relative;
@@ -17,7 +17,7 @@
    (the row is right-flush with the viewport edge between ~900-1380px). */
 @media (min-width: 901px) {
   .scripture-tools {
-    padding-top: 64px;
+    padding-top: var(--space-8);
   }
 }
 
@@ -40,7 +40,7 @@
   /* One toolbar row: the three columns share a vertical center instead
      of staggering */
   align-items: center;
-  gap: 18px;
+  gap: var(--space-4);
 
   overflow: visible;
 }
@@ -70,7 +70,7 @@
   .scripture-tools__inner {
     grid-template-columns: auto minmax(0, 1fr) auto;
     width: min(860px, calc(100% - 32px));
-    gap: 12px;
+    gap: var(--space-3);
   }
 }
 
