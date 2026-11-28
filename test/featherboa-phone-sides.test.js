@@ -19,7 +19,8 @@ function phoneRules(css) {
 
 test("the Read page's column has 24 at each side on a phone from 360px, and keeps 16 under it", () => {
   const layout = read("src/layouts/ScriptureLayout.astro");
-  assert.match(layout, /\.scripture-main \{[^}]*padding: 12px 16px 64px;/, "16 at each side otherwise");
+  assert.match(layout, /\.scripture-main \{[^}]*padding: var\(--space-3\) var\(--space-4\) var\(--space-8\);/, "16 at each side otherwise");
+  assert.match(read("src/styles/tokens.css"), /--space-4: 16px;/);
   const rules = phoneRules(layout);
   const main = rules.find((r) => r.selector === ".scripture-main");
   assert.ok(main, "a phone rule for .scripture-main");

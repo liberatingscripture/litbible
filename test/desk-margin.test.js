@@ -985,8 +985,11 @@ test("FIRST_PAINT matches tokens.css, global.css and ScriptureLayout.astro", () 
     assert.equal(Number(m[1]) / Number(m[2]), FIRST_PAINT.scale[size], `${size}'s --reading-scale${fix}`);
   }
   assert.equal(Number(num(/--size-scripture:\s*([\d.]+)rem/, tokens)[1]), FIRST_PAINT.body, `the column's size (--size-scripture)${fix}`);
-  const pad = num(/\.scripture-main\s*\{[^}]*?padding:\s*\d+px\s+(\d+)px\s+\d+px;/, layout);
-  assert.equal(2 * Number(pad[1]), FIRST_PAINT.pad, `.scripture-main's side padding${fix}`);
+  // The side padding is a step on the spacing scale (SZ-12), read from
+  // tokens.css.
+  const pad = num(/\.scripture-main\s*\{[^}]*?padding:\s*var\(--space-\d\)\s+var\(--space-(\d)\)\s+var\(--space-\d\);/, layout);
+  const side = Number(num(new RegExp(String.raw`--space-${pad[1]}:\s*(\d+)px;`), tokens)[1]);
+  assert.equal(2 * side, FIRST_PAINT.pad, `.scripture-main's side padding${fix}`);
 
   // The column a chapter opens at (openingColumn): Featherboa's three
   // columns, the text's held to 45 to 75 characters, placed by
