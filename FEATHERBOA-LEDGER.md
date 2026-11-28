@@ -440,6 +440,9 @@ run's best reading, entered in the plan's queue with what was done.
   "Latest text changes" "stays on Home" while the front page keeps one quiet
   "Latest change" line: one element or two. What a phone shows of John
   1:1 to 5 beside the buttons, and whether its margin note shows there.
+  Answered by the build (9c94eefe): three panels, four with the preview;
+  one element, the quiet line as today; and on a phone John 1:1 to 5
+  after the buttons (BP-16), its note under the text.
 - **Phase 8, off the screen.** The verse image was built ahead
   (60952c32), its readable floor, which has no number, kept as today's
   code (OS-20); Phase 8 is printing and the handouts.
@@ -471,7 +474,7 @@ run's best reading, entered in the plan's queue with what was done.
 | WS-02 | Site 2.0's decisions don't carry over by themselves: a 2.0 choice holds only once a section of the record says so | all (0) | Checkpoint audits find no 2.0 pattern built without a row here | built (63d07ac0); held every phase |
 | WS-03 | Site 2.0's code stays on `main` behind `data-restyle` until Featherboa decides what becomes of it | 0 | None; settled by BP-02 | superseded → BP-02 |
 | WS-04 | BVJ makes every call; “Landing it”'s split of the calls between BVJ and BDR is not taken | all (0) | Every judgment call the run makes is a queue entry for BVJ | built (cf1cf82d, the queue); held every phase |
-| WS-05 | The front page comes last: Design Directions' questions are taken one at a time, each answer gets a section, and the front page is answered and built last (BVJ, 2026-11-26) | 7 | Home is built after every other page's phase, in Phase 7's last step | open |
+| WS-05 | The front page comes last: Design Directions' questions are taken one at a time, each answer gets a section, and the front page is answered and built last (BVJ, 2026-11-26) | 7 | Home is built after every other page's phase, in Phase 7's last step | built (9c94eefe): Home was the last page built |
 
 ## Type (TY)
 
@@ -492,7 +495,7 @@ run's best reading, entered in the plan's queue with what was done.
 | TY-13 | `--ch` is per face, so Source Sans 3 gets its own, and the reading measure is checked again in it | 1 | `test/featherboa-css-rules.test.js` (`--ch`, never `ch`); count characters a line per face and size | built (c1bb5383) |
 | TY-14 | Fraunces loads as its variable font (`@fontsource-variable`), in place of the static 400 and 500 | 1 | `global.css` loads the variable files only; the package's axes checked | built (c1bb5383); Q8 |
 | TY-15 | Fraunces's settings wait for the first heading drawn in it; the specimen used softness 50 with wonk on for headings, softness 100 for the numeral (the start settled by BP-13) | 1 | Computed `font-variation-settings` on a heading and on the paper's numeral | built (c1bb5383) at BP-13's start; OP-01 |
-| TY-16 | Fraunces's italic gets one large line on a front-door page, never more, and never in reading or Study (DA-01) | 7 | Italic Fraunces appears only on Home, About, and the 404 page, once each | About and the 404 built (bae1d1cb); Home with Phase 7 |
+| TY-16 | Fraunces's italic gets one large line on a front-door page, never more, and never in reading or Study (DA-01) | 7 | Italic Fraunces appears only on Home, About, and the 404 page, once each | built (bae1d1cb, 9c94eefe): Home's one italic line is the letter's first (`test/home-front.test.js`) |
 | TY-17 | “Keep Atkinson”: controls stay Atkinson Hyperlegible Next, so two sans families stand side by side | 2 | No control computes to Source Sans 3 | built (7216b1ef, f47df065) |
 | TY-18 | The Greek moves to Source Sans 3's own in both places, replacing the C27 plan's Greek from Inter | 1, 12 | No Greek glyph draws in Inter or Crimson Text | built (c1bb5383) |
 | TY-19 | Atkinson and OpenDyslexic, which have no Greek, borrow Source Sans 3's | 1 | Greek in a footnote with Atkinson and with OpenDyslexic chosen draws in Source Sans 3 | built (c1bb5383) |
@@ -506,13 +509,13 @@ run's best reading, entered in the plan's queue with what was done.
 | CO-01 | Green is ink, not paint: every color has one job, and color comes off everything that has none | all (1) | Checkpoint audits: no color outside the rows below | built (c1bb5383); held at the checkpoints |
 | CO-02 | Paper `#FAFAF8`: the page | 1 | `test/featherboa-tokens.test.js` | built (c1bb5383) |
 | CO-03 | Ink `#1D231C`: all text; grays are ink at 78% and 66%, never a separate gray | 1 | `test/featherboa-tokens.test.js`; grep the stylesheets for gray hex values | built (c1bb5383) |
-| CO-04 | LIT Green `#209D50`: the mark (the emblem, the chapter numeral, “you are here,” one band on the front page); never behind small text | 1 | `test/featherboa-tokens.test.js`; no LIT Green behind words in the preview | built (c1bb5383), but Home's green sections (CO-10, Phase 7) |
+| CO-04 | LIT Green `#209D50`: the mark (the emblem, the chapter numeral, “you are here,” one band on the front page); never behind small text | 1 | `test/featherboa-tokens.test.js`; no LIT Green behind words in the preview | built (c1bb5383); Home's green sections gone (9c94eefe) |
 | CO-05 | Deep green `#0F6B33`: what can be pressed (links, and the one filled button on a view) | 1, 2 | `test/featherboa-tokens.test.js`; links compute to deep green | built (c1bb5383, 7216b1ef) |
 | CO-06 | Sunshine `#FFD23F`: the reader's own; no longer a bar over titles | 1 | `test/featherboa-tokens.test.js` | built (c1bb5383) |
 | CO-07 | Red `#B3261E`: deleting and errors, and bookmarks | 1 | `test/featherboa-tokens.test.js` | built (c1bb5383) |
-| CO-08 | /apps' cobalt, red, and forest: the front page's feature panels only, never in reading or study | 7 | Grep: the three colors only in the home panels' rules and /apps | open |
+| CO-08 | /apps' cobalt, red, and forest: the front page's feature panels only, never in reading or study | 7 | Grep: the three colors only in the home panels' rules and /apps | built (9c94eefe): the six values, by day and by night, only in `home.css`'s panels and /apps' own stylesheet |
 | CO-09 | Links stay green, in the deep green (“the dark green of the proposal”) | 1 | Links on an article and a glossary entry compute to deep green, day and night | built (c1bb5383) |
-| CO-10 | No longer green: the full green sections on Home | 7 | Home at 1440 and 390 has no green section | open |
+| CO-10 | No longer green: the full green sections on Home | 7 | Home at 1440 and 390 has no green section | built (9c94eefe): no green section at 1440 or 390 |
 | CO-11 | No longer green: the round arrow buttons | 2, 4 | No round green arrow button on any page | built (f47df065, 246ab483): the round arrows are gone, the line's ‹ › plain icons; no `nav-button` left in `src` (tested) |
 | CO-12 | No longer green: the accents sky and ocean (Site 2.0's), which leave with the home page's chat bubbles | 0, 7 | Grep: no sky or ocean value left | built (63d07ac0): no sky or ocean left |
 | CO-13 | Unchanged: the four highlighter colors | 1 | Kept: the four highlights draw by day as on `main` | built (c1bb5383, kept) |
@@ -545,7 +548,7 @@ run's best reading, entered in the plan's queue with what was done.
 
 | ID | Decision | Phase | Check | State |
 |---|---|---|---|---|
-| SZ-01 | Headline: Fraunces 300 to 800, 56 to 104 / 0.95; the front door only, one per screen | 1, 7 | `test/featherboa-tokens.test.js`; Home's first screen at 1440 and 390 | tokens built (c1bb5383); Home in Phase 7 |
+| SZ-01 | Headline: Fraunces 300 to 800, 56 to 104 / 0.95; the front door only, one per screen | 1, 7 | `test/featherboa-tokens.test.js`; Home's first screen at 1440 and 390 | tokens built (c1bb5383); Home's claim built (9c94eefe), following the column's width on a phone (Q162) |
 | SZ-02 | Title: Fraunces 400, 48 to 62 / 1.0; the name of a book or a page | 1 | `test/featherboa-tokens.test.js`; an intro and /about at 1440 | tokens built (c1bb5383); each page takes them when its phase draws it |
 | SZ-03 | Heading: Fraunces 500, 28 / 1.15; sections of an article, a sheet's title | 1 | `test/featherboa-tokens.test.js` | tokens built (c1bb5383); each page takes them when its phase draws it |
 | SZ-04 | Subhead: Fraunces 500, 21 / 1.2; panel and pane titles | 1 | `test/featherboa-tokens.test.js` | tokens built (c1bb5383); panel and pane titles in Fraunces 500 now (the Notebook's again from part two, 2106840a; Q124), the size with Phases 2 and 9 |
@@ -673,8 +676,8 @@ run's best reading, entered in the plan's queue with what was done.
 | NX-08 | Teaching: the empty state, one sentence and one button, shown exactly when there is nothing else to show; Help holds the rest (tour cards over the page, with Take the tour now, Remind me later, and Don't show this again, go) | 5, 13 | A fresh profile with the preview: no tour card; the empty state shows | the Notebook's built (a095c300): Notes' empty state is one sentence and “Show me how,” and Help lists the tour; Study's with Phase 13 |
 | NX-09 | News: where its subject lives, and a “Changed since you marked it” filter in the Notebook; nothing opens by itself, save a launch's window | 3, 10 | The header's popover never opens outside a launch | the header's part built (ec3378b6); the Notebook's filter with Phase 10 |
 | NX-10 | News behind a dot beside About (the proposal's) | 3 | None; see NX-26 | superseded → NX-26 |
-| NX-11 | Asks: the front page and the footer, never above scripture; the phone menu carries one “Get the app” row | 3, 7 | The newsletter in the footer; no ask above scripture at 390 and 1440 | the footer's newsletter kept (ec3378b6); the menu sheet's row built (782271a5); Home with Phase 7 |
-| NX-12 | Your place: “Continue: Romans 8” is the first row of the book picker and of Home, in place of “Continue reading” chips to dismiss | 4, 7 | Read Romans 8, then open the picker and Home | the picker's row built (246ab483); Home's with Phase 7 |
+| NX-11 | Asks: the front page and the footer, never above scripture; the phone menu carries one “Get the app” row | 3, 7 | The newsletter in the footer; no ask above scripture at 390 and 1440 | the footer's newsletter kept (ec3378b6); the menu sheet's row built (782271a5); Home's two panels, the apps' and the podcast's, under its first screen (9c94eefe) |
+| NX-12 | Your place: “Continue: Romans 8” is the first row of the book picker and of Home, in place of “Continue reading” chips to dismiss | 4, 7 | Read Romans 8, then open the picker and Home | the picker's row built (246ab483), and Home's (9c94eefe), with nothing to forget |
 | NX-13 | The empty state for a chapter with none of the reader's notes: “No notes on John 1 yet. Select a verse number or any words, then choose Note, Highlight, or Bookmark,” with “Show me how” | 5 | The panel's Notes tab on an unmarked chapter | built (a095c300) |
 | NX-14 | The foot line's first state, “Kept on this computer only” with “Back up…” | 5 | None; see NB-34 | superseded → NB-34 |
 | NX-15 | The foot line's other states: “In sync,” “Offline. Your changes are saved here.,” and “Signed out. Your notebook is still here.” with “Sign in” | 5, 13 | `test/desk-sync-status-line.test.js` rewritten to these words | the foot line's slot built (a095c300): the sync's status line draws there; the record's words wait (Q135) |
@@ -684,19 +687,19 @@ run's best reading, entered in the plan's queue with what was done.
 | NX-19 | “Start here” heads Study until the tour is taken: the first time the Notebook or the workspace opens, its first line is “Start here: Take the tour,” the view's one filled button | 13 | A fresh profile: open Study, then the Notebook | the Notebook's built (a095c300): “Start here: Take the tour” under its title on every tab (Q128); the workspace's with Phase 13 |
 | NX-20 | It keeps its place across visits and never asks to be dismissed; taking the tour, or “I know my way around,” moves it into Help | 13 | Take the tour and reload: the line has moved into Help | the Notebook's built (a095c300): it stays until the tour is taken or “I know my way around,” then the title menu and Help hold the tour; Study's with Phase 13 |
 | NX-21 | A reply at the first use: the first highlight, note, or bookmark adds “New here? Take the tour” to the line the action brings (“Highlighted · Undo”) | 5 | A fresh profile with the preview: highlight a verse | built (a095c300) |
-| NX-22 | The front door: Study's way in on Home (its panel) and the header's Study menu offer “Take the tour” to a first-time visitor | 3, 7 | A fresh profile with the preview: Home's Study panel and the Study menu | queued (Q26) |
+| NX-22 | The front door: Study's way in on Home (its panel) and the header's Study menu offer “Take the tour” to a first-time visitor | 3, 7 | A fresh profile with the preview: Home's Study panel and the Study menu | Home's Study panel built (9c94eefe): “Take the tour” until a step of the notebook tour is seen; the Study menu's row with the tours in Phase 13 (Q26) |
 | NX-23 | The app banner stays on phones, dismissed for 90 days as today | 3 | Kept: the banner at 390 with an Android user agent; dismiss and reload | built (ec3378b6, kept) |
 | NX-24 | The stage badge is shown once, at the foot of the Study sidebar, not on every panel | 9 | The Notebook panel and Study's panes show no badge | open |
 | NX-25 | News shows where its subject lives, and a launch adds the window (“Yes, both”) | 3, 14 | Covered by the rows below | built (ec3378b6), by the rows below; the launch's window with Phase 14 |
 | NX-26 | Ordinary news is marked on the place it is about: a dot on the header menu that holds what changed and “New” beside the item inside it, the dot clearing once the reader opens that menu | 3 | Put an entry in the news data file; open the menu; reload | built (ec3378b6), tested; the menu sheet's marks and the Menu buttons' dots (782271a5), tested with entries; when “New” goes queued (Q31) |
 | NX-27 | A new article or episode marks Learn; a Study feature marks Study | 3 | The same, with a Learn entry and a Study entry | built (ec3378b6), tested with Learn and Study entries |
-| NX-28 | Text changes stay where reading starts, as Release Notes already is (/read's “Latest text changes,” Home's “Latest change,” and the footer; /read's moves by FP-23) | 3, 4, 7 | Release Notes reachable from the picker, Home, and the footer | the footer built (ec3378b6), and the picker (246ab483); Home with Phase 7 |
+| NX-28 | Text changes stay where reading starts, as Release Notes already is (/read's “Latest text changes,” Home's “Latest change,” and the footer; /read's moves by FP-23) | 3, 4, 7 | Release Notes reachable from the picker, Home, and the footer | the footer built (ec3378b6), the picker (246ab483), and Home's line (9c94eefe) |
 | NX-29 | Never only under About: the preview's About menu drops its “What's new” link | 3 | The About menu with the preview has no “What's new” row | built (ec3378b6) |
 | NX-30 | A launch (the apps, Study's opening, the What's New page itself; BVJ names each) spells its mark out on its menu (“Study · New”) for a set time | 14 | The Study menu with the launch's entry set | open |
-| NX-31 | A launch adds the front page's band for its set time | 7, 14 | Home with the launch's entry set | open |
+| NX-31 | A launch adds the front page's band for its set time | 7, 14 | Home with the launch's entry set | Home's place for it built (9c94eefe): `LAUNCH_BAND`, off; Phase 14 turns it on |
 | NX-32 | A launch adds the announcement window, kept for launches only under today's rules (one at a time, never on a session's first page or over scripture, once per reader) | 5, 14 | `test/announcement-gate.test.js` kept green | the gate kept (a095c300; `announcement-gate` green), its close and “Get the app” the kit's; the launch's window with Phase 14 |
 | NX-33 | The window announcing the What's New page is how readers learn it exists; after that the marks point to it | 14 | The launch window links /whats-new | open |
-| NX-34 | Home's “Continue” sits on the front page's first screen | 7 | Covered by FR-07 | open |
+| NX-34 | Home's “Continue” sits on the front page's first screen | 7 | Covered by FR-07 | built (9c94eefe) |
 
 ## The reading page (RP)
 
@@ -807,14 +810,14 @@ run's best reading, entered in the plan's queue with what was done.
 | FP-14 | On a phone the picker opens from the chapter's name in the top row, as a sheet rising nearly to the top | 4 | Covered by PH-10 | built (246ab483), by PH-10 |
 | FP-15 | “Read” in the header opens the picker panel on a computer with JavaScript | 3, 4 | Press Read at 1440 | built (246ab483): Read hangs the panel under it from 700px |
 | FP-16 | /read becomes the picker at full size, which is also where “Read” leads without JavaScript | 4 | /read at 1440, and Read with JavaScript off | built (246ab483): /read is the emblem, the title, the owner's lede unchanged, and the picker at full size, with no dialog; without JavaScript each book shows its chapters by `:target` (Q62); its frame queued (Q61) |
-| FP-17 | Home has the picker too, as “Choose a passage ▾” on its first screen | 7 | Covered by FR-06 | open |
+| FP-17 | Home has the picker too, as “Choose a passage ▾” on its first screen | 7 | Covered by FR-06 | built (9c94eefe): it opens the picker at 1440 and 390 |
 | FP-18 | The license gets its own page, “License,” under About and in the footer, with the owner's words unchanged | 4 | Diff /license's words against /read's license section on `main` | built (de0085a8): its words match /read's on `main` word for word (466) |
 | FP-19 | `/read#license`, `#license-terms`, and `#sblgnt-disclaimer` forward to it, because the apps and Study link them | 4 | `test/featherboa-old-addresses.test.js` | built (de0085a8): `test/featherboa-old-addresses.test.js`, and a real load of /read#license-terms on dist lands on /license with the terms open |
 | FP-20 | BDR points the apps' link at the new page in a later release; the forwarding covers installed apps meanwhile | 14 | BDR's note in the launch list at Checkpoint B | open |
 | FP-21 | The repo's own links to the license move: `LICENSE`, `CONTRIBUTING.md`, `public/llms.txt`, the Terms, and About | 4 | Grep: no `/read#license` left in the repo | built (de0085a8), held by the same test; the records keep the old address as history, and it forwards |
 | FP-22 | The rest of /read goes where its subject lives: Continue reading is the picker's first row | 4 | Covered by FP-07 | built (246ab483), by FP-07 |
-| FP-23 | “Latest text changes” stays on Home and with Release Notes | 7 | Home's line and /release-notes | open |
-| FP-24 | “Ways to read” goes to the front page | 7 | Covered by FR-13 | open |
+| FP-23 | “Latest text changes” stays on Home and with Release Notes | 7 | Home's line and /release-notes | built (9c94eefe): Home's line as today, opening the newest note on /release-notes |
+| FP-24 | “Ways to read” goes to the front page | 7 | Covered by FR-13 | built (9c94eefe) (Q165) |
 | FP-25 | Read View's card goes with Read View | 4 | /read shows no Read View card | built (246ab483): /read has no cards; “Ways to read” waits for Home (FP-24), and the notes for Phase 7 hold it |
 | FP-26 | BVJ's first answer: the rest of /read stays below the picker | 4 | None; see FP-16 | superseded → FP-16 |
 | FP-27 | The reading row's search box goes | 4 | No search field in John 3's row | built (246ab483): no search field in John 3's line |
@@ -1078,25 +1081,25 @@ run's best reading, entered in the plan's queue with what was done.
 
 | ID | Decision | Phase | Check | State |
 |---|---|---|---|---|
-| FR-01 | A fourth direction built from today's decisions, in place of “Three front doors”' A, B, and C: A's words in B's layout | 7 | Covered by the rows below | open |
-| FR-02 | The first screen opens with BVJ's claim and question (“The Bible is a library of sacred literature from oppressed & marginalized communities. So why do we translate it to justify more trauma, authoritarianism, and exclusion?”) in large, light Fraunces | 7 | Home at 1440 and 390 | open |
-| FR-03 | Under it the full name (“Introducing the Liberation & Inclusion Translation of the Christian Scriptures”), since the header always says “LIT Bible” | 7 | Home at 1440 | open |
-| FR-04 | After that, “A Bible that's FOR everyone” (BVJ's addition, in BVJ's capitals) | 7 | The words and capitals as written | open |
-| FR-05 | “Read John 1,” the page's one filled button | 7 | One filled button on Home | open |
-| FR-06 | “Choose a passage ▾” opens the picker | 7 | Press it at 1440 and 390 | open |
-| FR-07 | “Continue: Romans 8” for a returning reader | 7 | Read Romans 8, then open Home | open |
-| FR-08 | A quiet “Latest change” line under the buttons, as today | 7 | Kept: the line links the latest release note | open |
-| FR-09 | Beside them, John 1:1–5 drawn by the Read page itself, with the “Conversation” note in the margin | 7 | Home at 1440: the passage comes from the Read page's own code | open |
-| FR-10 | The letter, whole (“Hi there. I'm Brandon.”), as today, ending “One Greek word at a time,” which leads into the pairs | 7 | Kept: the letter's words diffed against `main` | open |
-| FR-11 | “One Greek word at a time”: three pairs, faith, salvation, and righteousness, each drawn as the glossary draws an entry's head, worded as its entry (`faith-trust`, `salvation-liberation`, `righteousness-justness`), and opening it | 7 | Each pair's words match its entry, and each opens it | open |
-| FR-12 | B's first pair, Word → Conversation, isn't taken: it has no entry, and John 1 shows it on the first screen | 7 | Three pairs only | open |
-| FR-13 | Three panels in /apps' colors: the apps (cobalt) and the podcast (red), the “Ways to read” /read hands to the front page, and, on a computer, Study (forest), offering “Take the tour” to a first-time visitor | 7 | Home at 1440 with and without the preview, and at 390 | open |
-| FR-14 | The questions as a list, their pictures gone: four of today's six (the values, who is translating, who keeps it going, and the work shown) | 7 | Home's questions | open |
-| FR-15 | No green band, save a launch's, under the first screen for its set time | 7, 14 | Home with and without the launch's band | open |
-| FR-16 | Left out: the conversation, and the Luke 3:4–6 after it | 7 | Neither on Home | open |
-| FR-17 | Left out: C's book list, since “Choose a passage” opens the same picker and /read is the picker at full size | 7 | No book list on Home | open |
-| FR-18 | Left out: “This Sunday,” until the site has the lectionary data the apps already have | 7 | None on Home | open |
-| FR-19 | Left out: B's /apps headline, and A's green band holding the name | 7 | Neither on Home | open |
+| FR-01 | A fourth direction built from today's decisions, in place of “Three front doors”' A, B, and C: A's words in B's layout | 7 | Covered by the rows below | built (9c94eefe) |
+| FR-02 | The first screen opens with BVJ's claim and question (“The Bible is a library of sacred literature from oppressed & marginalized communities. So why do we translate it to justify more trauma, authoritarianism, and exclusion?”) in large, light Fraunces | 7 | Home at 1440 and 390 | built (9c94eefe): the claim at the Headline size, the question at Title; on a phone both follow the column's width (Q162) |
+| FR-03 | Under it the full name (“Introducing the Liberation & Inclusion Translation of the Christian Scriptures”), since the header always says “LIT Bible” | 7 | Home at 1440 | built (9c94eefe) |
+| FR-04 | After that, “A Bible that's FOR everyone” (BVJ's addition, in BVJ's capitals) | 7 | The words and capitals as written | built (9c94eefe) |
+| FR-05 | “Read John 1,” the page's one filled button | 7 | One filled button on Home | built (9c94eefe): `test/home-front.test.js` |
+| FR-06 | “Choose a passage ▾” opens the picker | 7 | Press it at 1440 and 390 | built (9c94eefe): checked at 1440 and 390 |
+| FR-07 | “Continue: Romans 8” for a returning reader | 7 | Read Romans 8, then open Home | built (9c94eefe): hidden until a record exists; with Romans 8 recorded, “Continue: Romans 8”; nothing to forget |
+| FR-08 | A quiet “Latest change” line under the buttons, as today | 7 | Kept: the line links the latest release note | built (9c94eefe): the newest note's date and places, linking it, as today |
+| FR-09 | Beside them, John 1:1–5 drawn by the Read page itself, with the “Conversation” note in the margin | 7 | Home at 1440: the passage comes from the Read page's own code | built (9c94eefe): `ChapterText.astro`, the Read page's own; footnote a open beside the text from 1360px and under it below (Q163, Q164) |
+| FR-10 | The letter, whole (“Hi there. I'm Brandon.”), as today, ending “One Greek word at a time,” which leads into the pairs | 7 | Kept: the letter's words diffed against `main` | built (9c94eefe): every line as on `main`, at the reading width (Q166) |
+| FR-11 | “One Greek word at a time”: three pairs, faith, salvation, and righteousness, each drawn as the glossary draws an entry's head, worded as its entry (`faith-trust`, `salvation-liberation`, `righteousness-justness`), and opening it | 7 | Each pair's words match its entry, and each opens it | built (9c94eefe): `GlossaryPair` and `GlossaryGreek`, the glossary's own, each opening its entry |
+| FR-12 | B's first pair, Word → Conversation, isn't taken: it has no entry, and John 1 shows it on the first screen | 7 | Three pairs only | built (9c94eefe) |
+| FR-13 | Three panels in /apps' colors: the apps (cobalt) and the podcast (red), the “Ways to read” /read hands to the front page, and, on a computer, Study (forest), offering “Take the tour” to a first-time visitor | 7 | Home at 1440 with and without the preview, and at 390 | built (9c94eefe): three panels, four with the preview; at 1440, 1000, 820, and 390 (Q165, Q167) |
+| FR-14 | The questions as a list, their pictures gone: four of today's six (the values, who is translating, who keeps it going, and the work shown) | 7 | Home's questions | built (9c94eefe): the four as on `main`, with no pictures |
+| FR-15 | No green band, save a launch's, under the first screen for its set time | 7, 14 | Home with and without the launch's band | no green band built (9c94eefe); a launch's, `LAUNCH_BAND`, waits for Phase 14 |
+| FR-16 | Left out: the conversation, and the Luke 3:4–6 after it | 7 | Neither on Home | built (9c94eefe) |
+| FR-17 | Left out: C's book list, since “Choose a passage” opens the same picker and /read is the picker at full size | 7 | No book list on Home | built (9c94eefe) |
+| FR-18 | Left out: “This Sunday,” until the site has the lectionary data the apps already have | 7 | None on Home | built (9c94eefe) |
+| FR-19 | Left out: B's /apps headline, and A's green band holding the name | 7 | Neither on Home | built (9c94eefe) |
 
 ## The Study Desk (SD)
 
@@ -1206,7 +1209,7 @@ run's best reading, entered in the plan's queue with what was done.
 | NB-29 | All settings is reached from the Aa tray, as on every page | 4 | Covered by DI-15 | built (96b343e1) |
 | NB-30 | Every /notebook link keeps working, its anchors too: `#backup` opens Back up, `#whats-new` “Changed since you marked it,” `#q=` the list filtered by its words, `#labels` Manage labels…, and any other the list | 10 | `test/featherboa-old-addresses.test.js`; open each | open |
 | NB-31 | Printing the list, drawn first from the Notes tab's More menu (now the Notebook place, ST-70) | 10 | Kept: print the Notebook's list | open |
-| NB-32 | Continue reading, already the picker's first row and Home's | 4, 7 | Kept: covered by NX-12 | the picker's row built (246ab483); Home's with Phase 7 |
+| NB-32 | Continue reading, already the picker's first row and Home's | 4, 7 | Kept: covered by NX-12 | the picker's row built (246ab483), and Home's (9c94eefe) |
 | NB-33 | The Trash's 30 days, in the sidebar | 9 | Kept: an item older than 30 days is gone from the Trash | open |
 | NB-34 | The foot line says “browser,” not the drawing's “computer,” since a notebook is kept in one browser | 5, 9 | Grep labels: no “this computer” | the panel's built (a095c300): “Kept in this browser only.”; Study's with Phase 9 |
 
@@ -1444,14 +1447,14 @@ run's best reading, entered in the plan's queue with what was done.
 
 | ID | Decision | Phase | Check | State |
 |---|---|---|---|---|
-| DA-01 | Taken, viii: one line of Fraunces's italic, large, on Home, About, and the 404 page, never two on a page and never in reading or Study | 7 | Covered by TY-16 | About and the 404 built (bae1d1cb); Home with Phase 7 |
-| DA-02 | It stays one large line, never a sentence of reading text | 7 | Each line at 1440 and 390 | About and the 404 built (bae1d1cb); Home with Phase 7 |
+| DA-01 | Taken, viii: one line of Fraunces's italic, large, on Home, About, and the 404 page, never two on a page and never in reading or Study | 7 | Covered by TY-16 | built (bae1d1cb, 9c94eefe) |
+| DA-02 | It stays one large line, never a sentence of reading text | 7 | Each line at 1440 and 390 | built (bae1d1cb, 9c94eefe) |
 | DA-03 | Each line BVJ's to choose (on Home the letter's first, “No, I don't want my kids near most Bibles, either.”, or “A Bible that's FOR everyone”) | 7 | None; settled by BP-14 | superseded → BP-14 |
 | DA-04 | Taken, ix: a colophon at /colophon, “How this site is made,” linked from the footer | 7 | The footer's link; the page builds | built (b8fcd43b, 1253bf85) |
 | DA-05 | In plain words it gives the faces and why, what each color means, and the site's promises about contrast, motion, and reading without JavaScript, so it is also the accessibility statement | 7 | The page at 1440 | built (b8fcd43b): “How this site is made” gives the three faces and why (no serif for reading, with the research's limits), each color's one job with its hex, night's colors, and the promises on contrast, focus, size, the measure, motion's four speeds, and reading without JavaScript; checked at 1440 (2026-11-28) |
 | DA-06 | The dare's sentence that people direct the site and an AI writes much of its code is BVJ's to word or leave out | 7 | BVJ's answer at Checkpoint A | queued (Q2) |
 | DA-07 | If it is in, the page says as plainly who translates the text | 7 | BVJ's answer at Checkpoint A | queued (Q2) |
-| DA-08 | Declined, i: the front page is John 1 (“The front page” took John 1 open on the first screen) | 7 | Covered by FR-09 | open |
+| DA-08 | Declined, i: the front page is John 1 (“The front page” took John 1 open on the first screen) | 7 | Covered by FR-09 | built (9c94eefe): covered by FR-09 |
 | DA-09 | Declined, ii: a reader's edition by default (Display's “Verse and chapter numbers” and “Footnote letters” put it one switch away) | 4 | Both switches on by default | kept (9b7c10ed): both switches on by default |
 | DA-10 | Declined for now, iii: show the argument (a “Compare” switch), revisited with the word links | 4 | No Compare switch | kept (9b7c10ed): no Compare switch |
 | DA-11 | Declined where it is left, iv: “Notebook” doesn't become “Notes” | 9, 10 | Covered by NB-18 | open |
@@ -1476,9 +1479,9 @@ run's best reading, entered in the plan's queue with what was done.
 | BP-11 | /apps keeps its own look and faces inside the new header and footer, since its stylesheet is the LSC site's too | 7 | /apps at 1440: only the header and footer change | built (c1bb5383): the mirrored files are unchanged from main (`git diff origin/main...HEAD` empty), and `pages/apps-legacy.css` pins the faces and the colors they read; at 1440 by day /apps matches main but for the header and the place line (the same 80px Fraunces title at the same x, the 23px Crimson Text lead, #FAFAF8 page, #F2F2EE bands); at night the page behind its unbanded sections is the site's night (#111411; main's was #1D1D1F), so its soft bands (#161617) sit a hair lighter than the page, not darker (Q161) |
 | BP-12 | The icons are Lucide's (ISC license) at a 1.5-pixel stroke, credited in the colophon (the set for CT-17) | 2, 7 | `test/featherboa-icons.test.js`; the colophon's credit | the icons built (7216b1ef); credited in the colophon (b8fcd43b) |
 | BP-13 | Fraunces starts at the specimen's settings: softness 50 and wonk on for headings, softness 100 for the paper's numeral, for BVJ to adjust on the preview (settles TY-15's start) | 1, 8 | Computed `font-variation-settings` on a heading and the numeral | built (c1bb5383); the paper's numeral at softness 100 (4c6c2447) |
-| BP-14 | The italic lines are each page's own words: on Home the letter's first line, set as its opening; on About “So… who am I?”; on the 404 page “Page not found.” (settles DA-03) | 7 | Each page at 1440 | About and the 404 built (bae1d1cb); Home with Phase 7 |
+| BP-14 | The italic lines are each page's own words: on Home the letter's first line, set as its opening; on About “So… who am I?”; on the 404 page “Page not found.” (settles DA-03) | 7 | Each page at 1440 | built (bae1d1cb, 9c94eefe) |
 | BP-15 | Study on a phone or tablet says “Study is made for a computer. On a phone or tablet, the free LIT Bible app keeps your notes, highlights, and bookmarks.” (approved; settles SM-05) | 13 | /study at 390 | open |
-| BP-16 | The front page on a phone keeps the computer's order: the buttons right under the claim and the name, John 1 after them | 7 | Home at 390 | open |
+| BP-16 | The front page on a phone keeps the computer's order: the buttons right under the claim and the name, John 1 after them | 7 | Home at 390 | built (9c94eefe): at 390 the claim and the question, then the name and the buttons, then John 1 |
 | BP-17 | New address: `/license` (for FP-18) | 4 | The page builds; `npm run check:links` passes | built (de0085a8): the page builds, and `check:links` passes (362 pages) |
 | BP-18 | New address: `/colophon` (for DA-04) | 7 | The page builds; `npm run check:links` passes | built (b8fcd43b): the page builds, and `check:links` passes (362 pages) |
 | BP-19 | New address: `/settings` for All settings (DI-19) | 4 | The page builds; `npm run check:links` passes | built (96b343e1): it builds, and `npm run check:links` passes |

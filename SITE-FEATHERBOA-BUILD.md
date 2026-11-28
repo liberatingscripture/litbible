@@ -1002,6 +1002,12 @@ Entered by the run:
   tour's stored key in the header, without Study's code. Cost: NX-22 stays
   open until Phase 7. Recommendation: build it with Home's Study panel in
   Phase 7.
+  Done in Phase 7: Home's Study panel (9c94eefe) shows “Take the tour,” the
+  notebook tour on John 3 that the Notebook's “Start here” offers, until a
+  step of it is seen, reading the tour's key through a dynamic import only
+  with the preview on (`src/scripts/home-study.js`). The Study menu's row
+  comes with the tours in Phase 13: the menu draws on every page, and its
+  rows are the sidebar's places (HD-07).
 - **Q27. Pages the record doesn't place** (HD-22). Meanwhile, each of
   these is in no place, and its line gives its name alone: /search,
   /app-support and its thank-you page, /unsubscribe, /courses,
@@ -1955,6 +1961,65 @@ Entered by the run:
   own file), which keeps its bands' step but draws a seam at the header
   and the footer. Recommendation: as built; moving /apps to Featherboa's
   colors is BDR's and BVJ's later change on both sites.
+- **Q162. The first screen's two lines at two sizes** (FR-02, SZ-01). The
+  record sets BVJ's claim and question in large, light Fraunces; both at
+  the Headline size fill a 1440 by 900 window before the name. Meanwhile:
+  the claim at the Headline size and the question at Title, so the name,
+  the buttons, and John 1:1 to 5 share the first screen at 1440. On a
+  phone neither line's longest word fits at those sizes (“communities.”
+  and “authoritarianism,” are 5.8 and 7.6 of their em), so under about 380
+  and 415px each follows its column's width, never broken, and the
+  phone's first screen is the two lines, the name and the buttons next
+  (BP-16). Other choice: both at the Headline size, with the name and the
+  text under the first screen. Recommendation: as built.
+- **Q163. The “Conversation” note is open, whole, and scrolls** (FR-09,
+  DA-08). It is John 1:1's footnote a, on “Conversation,” some 600 words.
+  Meanwhile: drawn as the Read page opens a footnote in its margin (296
+  wide, “Footnote a,” the whole note with its references linked, and “In
+  the notes ↓” to /john-1/#fn-a), with no × since it never closes. Its
+  words scroll inside it: beside the text from 1360px it is as tall as the
+  passage (about seven lines show at 1440), and under the text below that
+  it shows about twelve. Other choice: the note's first sentences and “Read
+  the whole note,” which isn't the note as the Read page shows it.
+  Recommendation: as built.
+- **Q164. Home's John 1 is a picture of reading, not a Read page**
+  (FR-09). Meanwhile: the Read page's own text component draws it, but
+  none of the reader's tools load: no verse menu, footnote popover, or key
+  term card, nothing recorded for Continue reading, and nothing of Study's
+  (it takes Home for no chapter's page); a footnote letter goes to its
+  note on /john-1/. Other choice: load the Read page's tools on Home,
+  which makes Home a chapter for Continue reading and for Study's marks.
+  Recommendation: as built.
+- **Q165. Home's words that aren't the old page's** (FR-13, FP-24,
+  NX-22). The panels and the questions keep the old page's words, and the
+  Study panel takes /read's old Study Desk card's (“The whole New
+  Testament in one scroll, with your notes and the Greek alongside when
+  you want them.”). New: “Ways to read the LIT” keeps /read's lede only to
+  “Read the LIT however suits you.” (its “two ways on the web, plus free
+  apps” no longer fits beside the apps' own panel), and its two rows are
+  “Read a chapter” (Chapter View's card's words, to /matthew-5/) and “Read
+  a book” (“A chapter reads on into the next, so a whole book reads
+  straight through.,” to /read/), Read View's card being gone; the Study
+  panel's title is “Study” and its buttons “Open Study” and “Take the
+  tour”; and two headings only a screen reader hears name the pairs
+  (“Three words in the LIT”) and the panels (“Ways in”). Meanwhile: as
+  written. Recommendation: BVJ words them at the review.
+- **Q166. The letter at the reading width, and the callout gone** (FR-10,
+  BP-14). Meanwhile: the letter, every line as on `main`, is one column at
+  the reading width in the Scripture size, “Hi there. I'm Brandon.” at the
+  Heading size as on `main`, and its first line the page's one italic
+  line at the Title size. The callout after it (“Turns out there's some
+  really good stuff in there.” and “Read Now”) goes with the conversation
+  it led into, since the record has the letter lead straight into the
+  pairs and “Read John 1” is the page's one filled button. Other choice:
+  keep the callout's line between the letter and the pairs.
+  Recommendation: as built.
+- **Q167. The panels' grid** (FR-13, CO-08). Meanwhile: three across from
+  820px and one column on a phone; with the Study preview two by two from
+  820 and four across from 1100. “Ways to read” lies on the page's tint,
+  the other three on their seasons' colors under white words. Other
+  choice: four across from 820 with the preview, each about 170px wide.
+  Recommendation: as built.
 
 ## Questions answered before the run
 
@@ -2052,12 +2117,12 @@ with its last commit when done; never delete a line.
 - [x] Phase 6: Search (f1a6b2af; review fixes 24408884, d30c03c5,
   563f837b, e896463b, a475a2f3, 3dcc8475, bf05dafb; Q77's unavailable
   tabs, 20e0fa36)
-- [ ] Phase 7: Learn, the front door, and every other page (built ahead:
-  the colophon, b8fcd43b; What's New, 1253bf85; the pages no decision
-  draws, bae1d1cb, and the account pages, cf6f21c8; the glossary,
-  articles, and introductions, 2be9767b, with the app announcement's
-  button, 36c00d4b; About's toggle and the articles' featured card,
-  2e2bd8df)
+- [x] Phase 7: Learn, the front door, and every other page (the front
+  page, 9c94eefe; built ahead: the colophon, b8fcd43b; What's New, 1253bf85;
+  the pages no decision draws, bae1d1cb, and the account pages, cf6f21c8;
+  the glossary, articles, and introductions, 2be9767b, with the app
+  announcement's button, 36c00d4b; About's toggle and the articles'
+  featured card, 2e2bd8df; the glossary's margin from 1100, a7f24ec5)
 - [x] Phase 8: Off the screen (the verse image built ahead, 60952c32;
   printing and the handouts, 4c6c2447)
 - [ ] Checkpoint A: the public site
