@@ -2023,6 +2023,20 @@ Entered by the run:
   the other three on their seasons' colors under white words. Other
   choice: four across from 820 with the preview, each about 170px wide.
   Recommendation: as built.
+- **Q168. Fraunces's look** (OP-01, BP-13). Meanwhile: the specimen's
+  starting settings, headings at softness 50 with the wonk on and
+  numerals at softness 100 (`--fraunces-heading` and
+  `--fraunces-numeral` in `tokens.css`, one line each). BVJ adjusts them
+  on the preview; Fraunces's file is cut to what the site uses after
+  that (Q7, Q8). Recommendation: look at Home's claim, a chapter's title,
+  and the glossary's pairs, then say softer, sharper, or no wonk.
+- **Q169. The pages built, for BVJ's review** (BP-10). Meanwhile: every
+  public page is drawn as the record has it (Home, the Read page, /read,
+  /search, the glossary, articles and introductions, About and the pages
+  like it, the forms, the podcast page, /apps' frame, the colophon,
+  What's New, the license, Release Notes, the 404, and paper). Any BVJ
+  wants redrawn becomes its own decision. Recommendation: look through
+  them on the preview, at a computer and on a phone, by day and by night.
 
 ## Questions answered before the run
 

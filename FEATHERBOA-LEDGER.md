@@ -1475,7 +1475,7 @@ run's best reading, entered in the plan's queue with what was done.
 | BP-07 | The pages no section draws (About, Commitments, the Collective, Contact, App support, Support, Courses, Podcast, Privacy, Terms, Unsubscribe, the 404 page, Release Notes, the delete-account page, and the account pages) take the foundations, the header and its line, and the footer, with their words and order as today | 7 | Each page at 1440 and 390; words diffed against `main` | built (bae1d1cb; the account pages, cf6f21c8); words unchanged |
 | BP-08 | /read is the picker at full size under its lede | 4 | /read at 1440 | built (246ab483), by FP-16 |
 | BP-09 | /license is the owner's words in the reading column | 4 | /license at 1440 | built (de0085a8; its terms at the reading size in 94a0069e): seen at 1440 on dist |
-| BP-10 | BVJ reviews those pages built, and any redrawn becomes its own decision | 7 | At Checkpoint A | open |
+| BP-10 | BVJ reviews those pages built, and any redrawn becomes its own decision | 7 | At Checkpoint A | queued (Q169): the pages built, for BVJ's review on the preview |
 | BP-11 | /apps keeps its own look and faces inside the new header and footer, since its stylesheet is the LSC site's too | 7 | /apps at 1440: only the header and footer change | built (c1bb5383): the mirrored files are unchanged from main (`git diff origin/main...HEAD` empty), and `pages/apps-legacy.css` pins the faces and the colors they read; at 1440 by day /apps matches main but for the header and the place line (the same 80px Fraunces title at the same x, the 23px Crimson Text lead, #FAFAF8 page, #F2F2EE bands); at night the page behind its unbanded sections is the site's night (#111411; main's was #1D1D1F), so its soft bands (#161617) sit a hair lighter than the page, not darker (Q161) |
 | BP-12 | The icons are Lucide's (ISC license) at a 1.5-pixel stroke, credited in the colophon (the set for CT-17) | 2, 7 | `test/featherboa-icons.test.js`; the colophon's credit | the icons built (7216b1ef); credited in the colophon (b8fcd43b) |
 | BP-13 | Fraunces starts at the specimen's settings: softness 50 and wonk on for headings, softness 100 for the paper's numeral, for BVJ to adjust on the preview (settles TY-15's start) | 1, 8 | Computed `font-variation-settings` on a heading and the numeral | built (c1bb5383); the paper's numeral at softness 100 (4c6c2447) |
@@ -1492,7 +1492,7 @@ run's best reading, entered in the plan's queue with what was done.
 
 | ID | Decision | Phase | Check | State |
 |---|---|---|---|---|
-| OP-01 | Fraunces's settings, adjusted on the preview from the starting values (BP-13) | 1 | BVJ on the preview | open |
+| OP-01 | Fraunces's settings, adjusted on the preview from the starting values (BP-13) | 1 | BVJ on the preview | queued (Q168): the specimen's settings until BVJ adjusts them on the preview |
 | OP-02 | What else names Inter, beyond the two settled: the verse image's name and address (OS-19) and the margin notes' Plain face (RP-23); /apps keeps it | 1 | A search of the code when it is built | answered (c1bb5383): print and the verse image (Phase 8), a sheet's faces (Phase 11), and /apps; the fonts test's `LATER` map lists them |
 | OP-03 | Whether Source Sans 3 has the SBLGNT's text-critical signs | 12 | ⸀ and its kin drawn in Source Sans 3, or Cardo kept (TY-20) | open |
 | OP-04 | Whether Source Sans 3's served file has old-style figures | 1 | The served file's `onum` feature, for SZ-24 | answered: no; queued (Q7) |
