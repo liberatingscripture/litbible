@@ -22,7 +22,7 @@ import { openNoteEditor } from "./note-editor.js";
 import { createVerseLabels } from "./verse-labels.js";
 import { createHighlights } from "./highlights.js";
 import { proseSource, readingSource, studySource } from "./note-sources.js";
-import { chapterTextFor, pageChapter } from "./page.js";
+import { chapterTextFor, pageChapter, readingChapterBoxes, verseNumber } from "./page.js";
 import { standDown } from "../desk-frame.js";
 import { initProseActions } from "./prose-actions.js";
 import { initPins, setFootnoteHome } from "./pins.js";
@@ -36,21 +36,58 @@ import { createPrintRoom } from "./print-room.js";
 import { initPrintLink } from "./print-link.js";
 
 /**
- * Go to a highlight's verse on this page by its ordinary address (`#v3`,
- * `#v3-5`): the address is pushed without the browser's own jump, and
- * chapter-tools, which lights the verses a hash names, is told by hand, since
- * pushing a state fires no hashchange. Then the verse is scrolled to a third
- * of the way down, as a note's place is (notes-margin.js).
+ * The chapter box on this page holding a record's chapter, its own or one
+ * read-on.js loaded beside it, as { box, own }; null for any other chapter.
  */
-function goToVerse(record) {
-  const href = recordHref(record);
-  const hash = href?.slice(href.indexOf("#"));
-  if (!hash) return;
-  try {
-    if (window.location.hash !== hash) history.pushState(history.state, "", `${window.location.pathname}${window.location.search}${hash}`);
-  } catch (_) {}
-  window.dispatchEvent(new HashChangeEvent("hashchange"));
-  const verse = document.getElementById(`v${record.verse}`);
+function chapterHolding(record) {
+  const box = readingChapterBoxes().find((c) => c.bookKey === record?.bookKey && c.chapter === record.chapter);
+  if (!box) return null;
+  const here = pageChapter();
+  return { box: box.box, own: Boolean(here && here.bookKey === record.bookKey && here.chapter === record.chapter) };
+}
+
+/** Whether this page holds the record's chapter, its own or one read on into. */
+export function holdsChapter(record) {
+  return Boolean(chapterHolding(record));
+}
+
+/**
+ * Go to a highlight's verse on this page. On the page's own chapter, by its
+ * ordinary address (`#v3`, `#v3-5`): the address is pushed without the
+ * browser's own jump, and chapter-tools, which lights the verses a hash
+ * names, is told by hand, since pushing a state fires no hashchange. On a
+ * chapter read on into, the address is left alone (read-on.js keeps it on the
+ * chapter at the reading line) and its verses are lit directly, as a link to
+ * a verse lights them (the `lit-verse-range` highlight). Then the verse is
+ * scrolled to a third of the way down, as a note's place is (notes-margin.js).
+ */
+export function goToVerse(record) {
+  const held = chapterHolding(record);
+  if (!held) return;
+  let verse;
+  if (held.own) {
+    const href = recordHref(record);
+    const hash = href?.slice(href.indexOf("#"));
+    if (!hash) return;
+    try {
+      if (window.location.hash !== hash) history.pushState(history.state, "", `${window.location.pathname}${window.location.search}${hash}`);
+    } catch (_) {}
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+    verse = document.getElementById(`v${record.verse}`);
+  } else {
+    if (!record.verse) return;
+    const end = Math.max(record.verse, record.endVerse || record.verse);
+    const ranges = [];
+    for (let v = record.verse; v <= end; v++) {
+      for (const span of held.box.querySelectorAll(`[data-verse="${v}"]`)) {
+        const range = document.createRange();
+        range.selectNodeContents(span);
+        ranges.push(range);
+      }
+    }
+    if ("highlights" in CSS && ranges.length) CSS.highlights.set("lit-verse-range", new Highlight(...ranges));
+    verse = verseNumber(record.bookKey, record.chapter, record.verse);
+  }
   if (!verse) return;
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   window.scrollTo({
@@ -102,10 +139,6 @@ async function start({ handOver }) {
   let margin = null;
   let readMarks = null;
   let pins = null;
-  const onThisChapter = (r) => {
-    const here = pageChapter();
-    return Boolean(here && r.bookKey === here.bookKey && r.chapter === here.chapter);
-  };
   // What the change notice's "Show in the text" does (change-notice.js): a
   // note in the margin, a highlight to its verse, a pinned footnote to its
   // note in the Footnotes list (or the Notebook's Footnotes tab, where that
@@ -117,7 +150,7 @@ async function start({ handOver }) {
       r.kind === "footnotePin"
         ? Boolean(pins?.canReveal(r))
         : margin
-          ? (r.kind === "note" ? margin.canReveal(r) : onThisChapter(r))
+          ? (r.kind === "note" ? margin.canReveal(r) : holdsChapter(r))
           : Boolean(readMarks?.canReveal(r)),
     go: (r) => {
       if (r.kind === "footnotePin") {

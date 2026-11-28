@@ -307,8 +307,10 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      needs `firstPaint` to follow.
      **It stamps the column's move too** (E137): `firstPaint`'s `shift` goes on
      `<html>` as `--desk-move` (a `translate` that global.css draws on the
-     chapter's `move` list), with `--desk-bar-center`, so the page paints
-     once, in place. margin.js takes it over as the rail is made
+     chapter's `move` list), with `--desk-bar-center` (the undo bar's
+     center: the column's, the Notebook open, minimized, or closed), so the
+     page paints once, in place. `firstPaint` throws without the face's
+     `char`. margin.js takes it over as the rail is made
      (`takeOverMove`), and `standDown()` removes it. A chapter's page only.
      **On a chapter's page, with the Notebook expanded in the margin, the
      reader can drag two lines**, the text's left edge and the line between
@@ -329,8 +331,9 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      /desk's pane lines. A drag moves it; a press released without moving,
      or Enter or Space, opens a small menu of steps ("Wider text", "Make the
      LIT wider", and the line's reset); the arrow keys across it step it
-     (Shift for more), and Home and End take it to its ends, left or top
-     first. Steps keep the menu open, say the line's `aria-valuetext`, and
+     (Shift for more; the text's line by whole characters from the count it
+     says, so a press changes "Text 74 characters wide" by exactly one), and
+     Home and End take it to its ends, left or top first. Steps keep the menu open, say the line's `aria-valuetext`, and
      disable at its `aria-valuemin`/`aria-valuemax`, so **a new draggable
      line uses `wireLine` and keeps those values true** (a pane line's come
      from `lineBounds`); a press writes only once it moves past
@@ -613,7 +616,10 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      still stand raises a "moved" notice (anchor spec version 4, DI3-2); `desk/change-notice.js` shows it and is the only
      place a notice writes (Keep), since a mark is never rewritten until
      the reader acts. A notice is judged only where the chapter's text is
-     on the page. It reads two app-contract files: `/api/version.json`,
+     on the page, a chapter read on into included (a pin's through
+     `chapterFootnoteList`); there "Show in the text" lights the verses
+     (`lit-verse-range`) and leaves the address alone. It reads two
+     app-contract files: `/api/version.json`,
      before keeping a record whose text can't be ordered against the
      page's, and `/api/data/release-notes.json`, for the date
      (`releaseNoteFor` reads a `text_updated` change's verses from its

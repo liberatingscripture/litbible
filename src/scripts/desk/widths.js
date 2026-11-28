@@ -247,6 +247,24 @@ export function createWidths({ column, panel, onChange }) {
     return dragNotebookEdge({ measure: start.measure, width: start.width, dx, ch: m.ch, range: m.range });
   }
 
+  // A step of the text's line, in whole characters of the face: the column
+  // needn't hold a whole number of them (the opening one is about 74.4), so a
+  // step from where it stands could round to the count already spoken. This
+  // goes from the spoken count (aria-valuetext) to the one `by` away, so one
+  // press changes what is heard by exactly `by`. The range stops it at the
+  // ends, as a drag does.
+  function stepText(start, by) {
+    const m = measures();
+    const perMeasure = measureChars(1, m.face);
+    const spoken = Math.round(measureChars(start.measure, m.face));
+    const target = (spoken + by) / perMeasure;
+    const maxMeasure = widestMeasure({ ...m, width: start.width });
+    return {
+      measure: dragTextEdge({ measure: start.measure, dx: (start.measure - target) * m.ch, ch: m.ch, range: m.range, maxMeasure }),
+      width: start.width,
+    };
+  }
+
   let frame = 0;
   function set(widths) {
     keep(widths);
@@ -266,7 +284,13 @@ export function createWidths({ column, panel, onChange }) {
       draggingClass: "desk-gutter--dragging",
       begin: (e) => ({ widths: startingWidths(), x0: e.clientX }),
       drag: (s, ev) => set(next(which, s.widths, ev.clientX - s.x0)),
-      nudge: (dir, big) => set(next(which, startingWidths(), dir * (big ? 10 : 1) * measures().char)),
+      // The text's line steps whole characters (stepText); the Notebook's, in pixels.
+      nudge: (dir, big) =>
+        set(
+          which === "text"
+            ? stepText(startingWidths(), -dir * (big ? 10 : 1))
+            : next(which, startingWidths(), dir * (big ? 10 : 1) * measures().char),
+        ),
       // The whole window's width is past either end; the rules stop it there.
       toEnd: (dir) => set(next(which, startingWidths(), dir * root.clientWidth)),
       menu: () => menuFor(which),
@@ -348,7 +372,7 @@ export function createWidths({ column, panel, onChange }) {
       less: text ? "Narrower text" : "Narrower Notebook",
       step: (dir) => {
         const { char } = measures();
-        set(next(which, startingWidths(), -dir * MENU_STEP * char));
+        set(text ? stepText(startingWidths(), dir * MENU_STEP) : next(which, startingWidths(), -dir * MENU_STEP * char));
       },
       reset: { label: "Reset widths", run: () => keepReadingPlace(resetWidths), shown: keptAny },
     };

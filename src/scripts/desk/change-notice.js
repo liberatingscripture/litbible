@@ -46,7 +46,7 @@ import { fillNoteWords } from "./note-words.js";
 import { undoEntry } from "./history.js";
 import { prosePage, targetOf } from "./note-sources.js";
 import { loadedChapterPage } from "./chapter-page.js";
-import { chapterTextFor, footnoteList, pageChapter } from "./page.js";
+import { chapterFootnoteList, chapterTextFor, pageChapter } from "./page.js";
 import { diffParagraph } from "./diff-view.js";
 import { loadReleaseNotes } from "./release-feed.js";
 import { busy as holdButton } from "./focus-keep.js";
@@ -69,14 +69,14 @@ function textReader() {
   const chapters = new Map();
   const bodies = new Map();
   let page;
-  let footnotes;
+  const pinLists = new Map();
   return (record) => {
     if (record?.kind === "footnotePin") {
-      const here = pageChapter();
-      if (here) {
-        if (here.bookKey !== record.bookKey || here.chapter !== record.chapter) return null;
-        footnotes ??= footnoteList();
-        return footnotes;
+      if (pageChapter()) {
+        // The page's own chapter or one it reads on into; null for any other.
+        const key = `${record.bookKey}/${record.chapter}`;
+        if (!pinLists.has(key)) pinLists.set(key, chapterFootnoteList(record.bookKey, record.chapter));
+        return pinLists.get(key);
       }
       // On /desk a chapter is judged once a pane has loaded its page
       // (chapter-page.js), and not before: this can't wait for a fetch.

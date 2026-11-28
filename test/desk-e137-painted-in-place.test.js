@@ -107,14 +107,14 @@ test("E137: the rail takes over the move the page was painted with, and the colu
 
   // From here the move is the rail's as before: a wider window needs less…
   viewport = 1216; // past 1200 the margin grows beyond 320
-  window.dispatchEvent(new Event("resize"));
+  window.dispatchEvent(new window.Event("resize"));
   await settle(5);
   assert.equal(column.style.translate, "-8px 0");
   assert.equal(moves.count, 1);
   // …and one whose margin holds the notebook, none: no translate at all, and
   // no stamp left behind to bring one back.
   viewport = 1265;
-  window.dispatchEvent(new Event("resize"));
+  window.dispatchEvent(new window.Event("resize"));
   await settle(5);
   assert.equal(column.style.translate, "");
   assert.equal(root.style.getPropertyValue(MOVE_PROP), "");
@@ -144,8 +144,32 @@ test("BS-15: minimizing the Notebook leaves the column where it is; hiding it pu
   rail.hide();
   assert.equal(root.hasAttribute("data-desk-expanded"), false);
   assert.equal(column.style.translate, "");
-  assert.equal(root.style.getPropertyValue("--desk-bar-center"), "");
+  // The undo bar stays under the text, not the window, with the Notebook
+  // closed (CPA fix 1): the column's center, where it now stands.
+  const box = column.getBoundingClientRect();
+  assert.equal(root.style.getPropertyValue("--desk-bar-center"), `${(box.left + box.right) / 2}px`);
   assert.equal(root.style.getPropertyValue(MOVE_PROP), "");
+  rail.destroy();
+});
+
+test("Q147: a page that opens with the Notebook closed centers the undo bar on the text, and keeps it there as the window changes", async () => {
+  viewport = 1425;
+  const { column, panel, tab } = page();
+  // Never shown: a reader's "Closed" start, so nothing is placed.
+  const rail = createRail(panel, tab);
+  const center = () => {
+    const box = column.getBoundingClientRect();
+    return `${(box.left + box.right) / 2}px`;
+  };
+  window.dispatchEvent(new window.Event("resize"));
+  await settle();
+  assert.equal(root.hasAttribute("data-desk-expanded"), false);
+  assert.equal(root.style.getPropertyValue("--desk-bar-center"), center(), "under the text, not the window's 712.5px");
+  assert.notEqual(center(), `${viewport / 2}px`);
+  viewport = 1085;
+  window.dispatchEvent(new window.Event("resize"));
+  await settle();
+  assert.equal(root.style.getPropertyValue("--desk-bar-center"), center(), "and it follows the column as the window narrows");
   rail.destroy();
 });
 

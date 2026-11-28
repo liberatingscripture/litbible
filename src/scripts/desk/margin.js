@@ -218,6 +218,16 @@ export function createRail(panel, tab, onChange = () => {}, { widths: withWidths
     return { left: Math.min(...rects.map((r) => r.left)), right: Math.max(...rects.map((r) => r.right)) };
   };
 
+  // The undo bar stays under the text, not the window, with the Notebook
+  // closed too (Q147): the text sits left of center in the three columns,
+  // and moves with the window's width (SZ-20), so this follows every
+  // placement and, while closed, every resize (`schedule`).
+  const centerBar = () => {
+    if (!columnEls.length) return;
+    const col = columnBox();
+    root.style.setProperty("--desk-bar-center", `${(col.left + col.right) / 2}px`);
+  };
+
   // The page's room-making state, on while the notebook is open. Setting it
   // narrows or widens the column, so the reader's line is held through it.
   function setExpanded(on) {
@@ -269,7 +279,7 @@ export function createRail(panel, tab, onChange = () => {}, { widths: withWidths
       rail.hidden = true;
       floating = collapsed = false;
       root.style.removeProperty("--desk-dock-width");
-      root.style.removeProperty("--desk-bar-center");
+      centerBar();
       lastDock = 0;
       report(before);
       return;
@@ -360,14 +370,16 @@ export function createRail(panel, tab, onChange = () => {}, { widths: withWidths
     if (before.floating !== floating || before.collapsed !== collapsed) onChange({ floating, collapsed });
   }
 
-  // One placement per frame, however many observers fire.
+  // One placement per frame, however many observers fire. Closed, nothing is
+  // placed, but the undo bar's center still follows the column.
   let queued = false;
   const schedule = () => {
-    if (queued || !open) return;
+    if (queued) return;
     queued = true;
     requestAnimationFrame(() => {
       queued = false;
-      place();
+      if (open) place();
+      else centerBar();
     });
   };
   const observer = new ResizeObserver(schedule);

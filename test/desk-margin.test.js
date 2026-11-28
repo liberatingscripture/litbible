@@ -843,12 +843,12 @@ test("E137: the move ends where the margin holds the notebook, a 1232px page (ab
   const ch = FIRST_PAINT.ch[""] * FIRST_PAINT.body * 16;
   // From a 1200px page the three columns are centered together and the
   // margin grows past 320, so the move shrinks from 16 to none.
-  assert.equal(firstPaint({ viewport: 1199, windowWidth: 1214, ch }).shift, 16);
-  assert.equal(firstPaint({ viewport: 1216, windowWidth: 1231, ch }).shift, 8);
-  assert.equal(firstPaint({ viewport: 1231, windowWidth: 1246, ch }).shift, 1);
-  assert.deepEqual(firstPaint({ viewport: 1232, windowWidth: 1247, ch }), { expanded: true, widths: null, shift: 0, center: null });
+  assert.equal(firstPaint({ viewport: 1199, windowWidth: 1214, ch, char: (ch * CHAR[""]) / FIRST_PAINT.ch[""] }).shift, 16);
+  assert.equal(firstPaint({ viewport: 1216, windowWidth: 1231, ch, char: (ch * CHAR[""]) / FIRST_PAINT.ch[""] }).shift, 8);
+  assert.equal(firstPaint({ viewport: 1231, windowWidth: 1246, ch, char: (ch * CHAR[""]) / FIRST_PAINT.ch[""] }).shift, 1);
+  assert.deepEqual(firstPaint({ viewport: 1232, windowWidth: 1247, ch, char: (ch * CHAR[""]) / FIRST_PAINT.ch[""] }), { expanded: true, widths: null, shift: 0, center: null });
   // At 1440 nothing moves: the 320 margin holds the panel, 376px wide.
-  assert.deepEqual(firstPaint({ viewport: 1425, ch }), { expanded: true, widths: null, shift: 0, center: null });
+  assert.deepEqual(firstPaint({ viewport: 1425, ch, char: (ch * CHAR[""]) / FIRST_PAINT.ch[""] }), { expanded: true, widths: null, shift: 0, center: null });
   const at = placeInMargin({ ...opening(1425, defaultChar), keepLeft: KEEP_LEFT });
   assert.deepEqual(at, { left: 1032.5, width: 376.5, shift: 0, over: false });
 });
@@ -858,10 +858,10 @@ test("E137: the reader's widths move nothing, and say where the column's center 
   for (const viewport of [1009, 1085, 1265, 1600]) {
     for (const kept of [{ measure: 50, width: 360 }, { measure: 40, width: 300 }, { measure: 72, width: 600 }]) {
       const lay = placeWithWidths({ viewport, parentLeft: 0, ch, pad: FIRST_PAINT.pad, keepLeft: KEEP_LEFT, ...kept });
-      const fp = firstPaint({ viewport, ch, kept });
+      const fp = firstPaint({ viewport, ch, char: (ch * CHAR[""]) / FIRST_PAINT.ch[""], kept });
       const where = JSON.stringify({ viewport, kept });
       if (lay.over) {
-        assert.deepEqual(fp, firstPaint({ viewport, ch }), where);
+        assert.deepEqual(fp, firstPaint({ viewport, ch, char: (ch * CHAR[""]) / FIRST_PAINT.ch[""] }), where);
         continue;
       }
       assert.equal(fp.shift, 0, where);
@@ -879,9 +879,9 @@ test("E137: the reader's widths move nothing, and say where the column's center 
 test("BS-15: the default font and size float the notebook below a 1050px page, and it is stamped expanded either side", () => {
   const ch = FIRST_PAINT.ch[""] * FIRST_PAINT.body * 16;
   for (const scrollbar of [0, 15]) {
-    const below = firstPaint({ viewport: 1049, windowWidth: 1049 + scrollbar, ch });
+    const below = firstPaint({ viewport: 1049, windowWidth: 1049 + scrollbar, ch, char: (ch * CHAR[""]) / FIRST_PAINT.ch[""] });
     assert.deepEqual(below, { expanded: true, widths: null, shift: 0, center: null });
-    const at = firstPaint({ viewport: 1050, windowWidth: 1050 + scrollbar, ch });
+    const at = firstPaint({ viewport: 1050, windowWidth: 1050 + scrollbar, ch, char: (ch * CHAR[""]) / FIRST_PAINT.ch[""] });
     assert.equal(at.expanded, true);
     assert.ok(at.shift > 0, "from 1050px the margin holds it, with the column moved");
   }
@@ -939,11 +939,11 @@ test("firstPaint keeps the widths placeWithWidths would apply, and none where th
     for (const kept of kepts) {
       for (let viewport = 600; viewport <= 1800; viewport += 11) {
         const lay = placeWithWidths({ viewport, parentLeft: 0, ch, pad: FIRST_PAINT.pad, keepLeft: KEEP_LEFT, ...kept });
-        const fp = firstPaint({ viewport, ch, kept });
+        const fp = firstPaint({ viewport, ch, char: (ch * CHAR[""]) / FIRST_PAINT.ch[""], kept });
         const where = JSON.stringify({ ch, kept, viewport });
         if (lay.over) {
           assert.equal(fp.widths, null, where);
-          assert.deepEqual(fp, firstPaint({ viewport, ch }), where);
+          assert.deepEqual(fp, firstPaint({ viewport, ch, char: (ch * CHAR[""]) / FIRST_PAINT.ch[""] }), where);
         } else {
           assert.equal(fp.expanded, true, where);
           assert.deepEqual(fp.widths, { measure: lay.measure, width: lay.width }, where);
@@ -1017,4 +1017,13 @@ test("FIRST_PAINT matches tokens.css, global.css and ScriptureLayout.astro", () 
   num(/html\[data-desk\]:not\(:has\(\.scripture-layout--scripture \.scripture-main\)\)\s*\{\s*--reading-width:\s*calc\(var\(--reading-measure\) \* var\(--ch\)\);/);
   num(/html\[data-desk\]\[data-desk-expanded\]\[data-desk-widths\]:has\(\.scripture-layout--scripture \.scripture-main\)\s*\{\s*--reading-width:\s*calc\(var\(--desk-measure\) \* var\(--ch\)\);/);
   assert.doesNotMatch(css, /:has\(\.scripture-layout--scripture \.scripture-main\)\s*\{\s*--reading-measure:/, "no measure of its own on a chapter");
+});
+
+test("firstPaint needs the face's char: a missing or bad one throws, rather than drawing the default face's", () => {
+  const ch = FIRST_PAINT.ch[""] * FIRST_PAINT.body * 16;
+  for (const char of [undefined, 0, -3, NaN, "9"]) {
+    assert.throws(() => firstPaint({ viewport: 1400, ch, char }), /char/, String(char));
+  }
+  assert.throws(() => firstPaint({ viewport: 1400, ch }), /char/);
+  assert.doesNotThrow(() => firstPaint({ viewport: 1400, ch, char: defaultChar }));
 });

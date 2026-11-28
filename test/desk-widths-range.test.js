@@ -75,8 +75,10 @@ test("the text's line reads in the face's characters, from 45 to 75, at the colu
 test("an arrow key moves the text a character of the face from where it opens, and stops at the range's ends", () => {
   face("");
   key(text, "ArrowRight");
-  assert.equal(kept(), "61.6", "a character narrower than the opening 62.4: 0.84 of a --ch in Source Sans 3");
-  assert.ok(Math.abs(measureChars(Number(kept())) - (measureChars(openingMeasure("")) - 1)) < 0.1);
+  // The opening 62.4 is 74.47 characters, said as 74: a step lands on whole characters, so the
+  // spoken count falls by exactly one (73, 61.2), never twice 74 (CPA fix 2).
+  assert.equal(kept(), "61.2", "73 characters: 0.84 of a --ch in Source Sans 3 below 74, not below 74.47");
+  assert.equal(Math.round(measureChars(Number(kept()))), Math.round(measureChars(openingMeasure(""))) - 1);
   face("");
   key(text, "ArrowLeft");
   assert.equal(kept(), "62.8", "no wider than 75 characters, the range's end");
@@ -84,7 +86,7 @@ test("an arrow key moves the text a character of the face from where it opens, a
   // From its opening 45 characters, 66.3 to a tenth.
   face("dyslexic");
   key(text, "ArrowLeft");
-  assert.equal(kept(), "67.8", "1.47 of a --ch in OpenDyslexic");
+  assert.equal(kept(), "67.7", "46 characters, 1.4 of a --ch above its 45");
   face("dyslexic");
   key(text, "ArrowRight");
   assert.equal(kept(), "66.3", "no narrower than its 45 characters");

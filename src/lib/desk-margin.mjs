@@ -527,7 +527,7 @@ export function openingColumn({ viewport, windowWidth = viewport, char, pad = FI
  *   reads it, its scrollbar included (openingColumn); `viewport` when not given
  * @param {number} m.ch px per measure unit at the column's size (one --ch)
  * @param {number} [m.char] px per character at the column's size (one
- *   --char); the default face's, from `ch`, when not given
+ *   --char); required
  * @param {{ measure: number, width: number } | null} [m.kept] the widths the
  *   reader kept this visit, already checked to be numbers and the width at
  *   least MIN_WIDTH; a measure outside `range` is held to it
@@ -536,7 +536,10 @@ export function openingColumn({ viewport, windowWidth = viewport, char, pad = FI
  * @returns {{ expanded: boolean, widths: { measure: number, width: number } | null,
  *   shift: number, center: number | null }}
  */
-export function firstPaint({ viewport, windowWidth = viewport, ch, char = (ch * CHAR[""]) / CH[""], kept = null, range = DEFAULT_RANGE }) {
+export function firstPaint({ viewport, windowWidth = viewport, ch, char, kept = null, range = DEFAULT_RANGE }) {
+  // Required: the face's character is not the default face's, and a caller
+  // that leaves it out would be drawn wrong for Atkinson and OpenDyslexic.
+  if (!(typeof char === "number" && char > 0)) throw new TypeError(`firstPaint needs the face's char, a positive number (got ${char})`);
   const keepLeft = FIRST_PAINT.keepLeft;
   const lay = kept ? placeWithWidths({ viewport, parentLeft: 0, ch, pad: FIRST_PAINT.pad, keepLeft, range, ...kept }) : null;
   if (lay && !lay.over) {
