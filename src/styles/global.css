@@ -968,8 +968,9 @@ blockquote.hbq .hbq-line .vn,
 
 /* A footnote letter is one letter repeated (ff, fff), so a font's standard
    ligatures would draw its first two f's as one glyph and "fff" would read
-   as a different label. Crimson Text (print) and OpenDyslexic ligate f+f;
-   Inter and Atkinson Hyperlegible Next have no ligatures to turn off. */
+   as a different label. Source Sans 3 and OpenDyslexic ligate f+f (a PDF
+   of John 1 with this rule overridden draws "ff" as one glyph); Atkinson
+   Hyperlegible Next has no ligatures to turn off. */
 .chapter-paragraphs sup.fn-ref,
 .footnotes .footnote-backlink {
   font-variant-ligatures: none;

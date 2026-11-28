@@ -486,8 +486,10 @@ notice there or nowhere.
      extracts as "fff". Read the drawn glyphs from the content stream
      instead. That is how the footnote letters were checked when they got
      `font-variant-ligatures: none` (`global.css`, screen and print alike):
-     OpenDyslexic (and the serif print used before Featherboa) joins f+f,
-     so "fff" read as a different label.
+     Source Sans 3 and OpenDyslexic both join f+f, so "fff" would read as
+     a different label (Phase 8 checked it both ways: as built, no glyph in
+     a PDF of John 1's letters maps to "ff"; with the rule overridden, one
+     does).
 - **Edge clears every native radio after the print dialog closes** (E216),
   about 100 ms after `afterprint`, with no event and no script behind it, so
   a Print or Ctrl+P left the Sheets toolbar's Version and Paper choices and
