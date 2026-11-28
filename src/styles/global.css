@@ -947,6 +947,17 @@ blockquote.hbq .hbq-line .vn,
   font-style: normal;
 }
 
+/* A footnote letter adds no height to its line (Checkpoint A). Left to the
+   paragraph's line height, the raised letter's own line box rose above the
+   line's and opened it by about 4px, so a line holding one sat farther from
+   the line above than the rest (18 of John 1's 30 paragraphs). 1, as the
+   verse numbers have (ChapterText.astro), keeps it inside the line in every
+   face, size, and spacing; the letter's box, and so its tap target, is the
+   same. */
+.chapter-paragraphs sup.fn-ref {
+  line-height: 1;
+}
+
 .chapter-paragraphs sup.fn-ref a::after {
   content: "";
   position: absolute;
