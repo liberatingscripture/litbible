@@ -17,8 +17,16 @@ From the root's project tree.
                      #   lit-panel, the one floating panel every reader tool
                      #   shares; margin-footnote, the footnote a letter
                      #   opens, in the margin beside its line or as the
-                     #   popover where there is no margin (its Pin is
-                     #   Study's; "In the notes ↓" sends lit:footnote-home);
+                     #   popover where there is no margin, or a phone's
+                     #   sheet (its Pin is Study's; "In the notes ↓" sends
+                     #   lit:footnote-home);
+                     #   bottom-sheet, what the phone's sheets share (the
+                     #   handle and a finger's drag, the dim, holding the
+                     #   bars); go-deeper-sheet, a chapter's Go deeper and
+                     #   footnotes as a sheet on a phone and a panel on a
+                     #   tablet; footnote-item, one footnote drawn as a list
+                     #   item, for that sheet's tab and Study's (see "The
+                     #   phone's sheets and the tablet's panel");
                      #   panel-drag, a panel dragged aside by its header;
                      #   ref-preview, scripture reference previews;
                      #   last-read + continue-reading, "Continue reading";
@@ -306,7 +314,20 @@ alone, `Icon.astro`), so it has no tooltip; it was a copy icon with a chain
 on its front sheet and hover text (owner, 2026-10-09), since a bare chain
 reads as a link that goes somewhere.
 
-**Opened by a finger, both use the chip layout** (`.lit-panel--chips`): the
+**Opened by a finger where Study is off, both hold five actions, flat**
+(`flatActions` in `chapter-tools.js`, from `FLAT_ACTIONS` in
+`verse-actions.mjs`; BS-10, PH-16 to PH-20): Copy and Copy link, then Share
+text… and Share image…, two by two, each the kit's tinted button with its
+icon beside its word, then Copy with footnotes the panel's width, its word
+alone (`.lit-panel--flat`). Each acts in one press. No Share… group, no
+flyout, and no Print: a phone's own share sheet prints. That is the phone's
+verse sheet, a tablet's card, and a finger's selection panel; with no share
+sheet, Share image… is its pair alone, and a single verse in parts keeps
+"Or copy one part" under them. In OpenDyslexic a label may take two lines.
+The words are the list's, so Copy is "Copy" (queue: "Copy text").
+
+**Opened by a finger with Study on, both use the chip layout**
+(`.lit-panel--chips`): the
 same actions as the kit's tinted buttons, flat, with no flyouts (E39). The
 four across the top share their line and wrap whole, and a pressed one's
 choices show beneath it as they do for a mouse. Share text… and Share
@@ -328,10 +349,7 @@ Inter and Atkinson. "Share image…" needs 119px (Inter), 111px (Atkinson)
 and 162px (OpenDyslexic), so in OpenDyslexic's selection panel it takes a
 line of its own, as the rule allows (E111; the ellipsis cost 13px). Since
 Featherboa's Phase 1 the panels' controls are in Atkinson, the controls'
-face, which fits. Featherboa draws the phone's verse sheet as Copy text,
-Copy link, Share text…, and Share image… across, with icons, then Copy with
-footnotes, and no Print (`SITE-FEATHERBOA.md`, "The phone"); until it is
-built, the sheet holds what a tablet's card holds.
+face, which fits.
 
 **The verse menu follows the input, as the selection panel does** (owner,
 2026-09-29), not the screen width, and **the text it covers must always stay
@@ -339,8 +357,8 @@ within reach** (owner). So:
 
 | Opened by | Layout | Where |
 |---|---|---|
-| a finger, ≤640px | chips | a short bottom sheet; the text scrolls out from under it |
-| a finger, wider (tablet) | chips | beside the verse number, pinned to the screen so the text scrolls under it, and draggable |
+| a finger, under 700px | the five (chips with Study) | a short bottom sheet over the bars, the page dimmed; the text scrolls out from under it |
+| a finger, wider (tablet) | the five (chips with Study) | beside the verse number, pinned to the screen so the text scrolls under it, and draggable |
 | a mouse or the keyboard | rows | beside the verse number, scrolling with the text until dragged, then pinned where dropped |
 
 Every verse menu closes on its ×, Escape, tapping its lone verse number
@@ -359,6 +377,59 @@ old sheet of full-width rows covered about 40% of the screen and the tapped
 verse itself whenever that verse sat low. The selection
 panel keeps its own placement (decision 1 above) and closes when the
 selection clears.
+
+### The phone's sheets and the tablet's panel
+
+Featherboa's Phase 5 (`SITE-FEATHERBOA.md`, "The phone," "Beside the
+text," and "A whole book"; PH-16 to PH-25, WB-21, WB-22, SZ-18, SZ-19).
+Under 700px (`PHONE_QUERY`) a verse menu a finger opens and every panel of
+text (a footnote, a key term's card, a reference preview) is a sheet rising
+from the window's foot (`lit-panel.js`), and so is Go deeper's
+(`go-deeper-sheet.js`); the menu sheet and the passage picker's are the same
+family (`src/styles/CLAUDE.md`). What they share is `bottom-sheet.js`:
+
+- **A handle and a finger's drag** (`sheetHandle`, `dragSheet`): down past
+  a quarter of its height, or flicked, a sheet goes, finishing its travel;
+  less, and it comes back. A panel of text opens as tall as its words up to
+  about half the window (55dvh) and drags up to the window less 48px, its
+  handle and header staying put while its words scroll; down from there it
+  returns to its own height. A keyboard has the × and Escape.
+- **The page dimmed behind it at Large** (`--color-scrim`). The verse and
+  text sheets aren't modal, so their dim (`.sheet-scrim`, `dimPage`) takes
+  no taps: a tap on another verse number still extends the range and one
+  elsewhere closes it. Go deeper's is a modal `<dialog>`, as the menu
+  sheet is. Reduced motion moves nothing.
+- **The bars held** (`holdBars`: `html[data-sheet-open]` and `lit:sheet`,
+  which `phone-bars.js` reads): a sheet rises over the bottom bar, and both
+  bars are there when it closes.
+- **Focus in and back**: it moves into the sheet, and goes back to what
+  opened it (the verse number, the letter, the Go deeper link) without
+  scrolling the page, whichever way the sheet closed.
+
+A footnote's sheet marks the word its letter hangs on (`lit-fn-word`, the
+selection's green tint), scrolling it above the sheet when the sheet would
+cover it; the margin and the popover mark nothing.
+
+**Go deeper and the footnotes under 1100px** (`go-deeper-sheet.js`, WB-21,
+WB-22): without Study's preview and with the verse numbers on, a chapter's
+Go deeper section and its list of footnotes leave the reading flow
+(`html[data-deeper-sheet]`, `reading-page.css`) and open as one sheet on a
+phone, the window's height less 48px, or as a panel over the window's right
+edge on a tablet, as wide as the margin column at the reading size. Two kit
+tabs: "Go deeper" (the section's rows, cloned) and "Footnotes" (every note
+whole, with its letter and "Verse 16," which closes it and goes to the
+verse). Three ways in: the heading's Go deeper, heard in the capture phase
+so `read-on.js`'s scroll stands aside (on a phone the page's own chapter
+draws no heading row until one loads above, so a stand-in "Go deeper" waits
+where the section was); "In the notes ↓," whose `lit:footnote-home` it
+answers and cancels, opening Footnotes with the note marked and focused; and
+an address naming a note or the section. A tablet's footnote keeps its
+popover. A link in it goes where it says, with no reference preview, which
+would open under the dialog. With the preview on, at any width, nothing
+here acts, and paper and readers without JavaScript keep both sections in
+the flow. **One note is drawn by `footnote-item.js`** for this tab and
+Study's Footnotes tab (`desk/footnotes-view.js` imports it, never the other
+way round), so the two draw a note the same way.
 
 ### Verse images
 

@@ -51,11 +51,17 @@
   (`ScriptureHeader.astro`, screen only: a printed page is narrower than
   700px too). The bar's Search moves the line's `SearchBar` into the row
   while it is open, so the page still has one; Menu opens the menu sheet
-  (`src/components/CLAUDE.md`). Both bars hide together on a scroll down
+  (`src/components/CLAUDE.md`). Both bars leave together on a scroll down
   past the row's place and come back on any scroll up
   (`src/lib/phone-bars.mjs` is the rule, `phone-bars.js` writes
-  `html[data-bars]`), never while the picker, search, the tray, or the
-  menu is open. Without JS the row never leaves, the name goes to /read,
+  `html[data-bars]`, `header.css` draws it): each slides 8px toward its own
+  edge and fades, at Settled, leaving in two thirds of it (MO-03). A faded
+  bar takes no taps, so the page under it gets them; keyboard focus still
+  reaches it and brings both back, and reduced motion moves nothing. They
+  never leave while the picker, search, the tray, or the menu is open, nor
+  while a sheet is (a verse's, a footnote's, or Go deeper's: `holdBars` in
+  `src/scripts/bottom-sheet.js` marks `html[data-sheet-open]`), which rises
+  over the bottom bar until it closes. Without JS the row never leaves, the name goes to /read,
   Search to /search, and Menu to the footer's links. Layout's critical CSS
   holds the row's 52px from the first paint.
 - **Chapter navigation is prefetched, never prerendered.** `ScriptureLayout`

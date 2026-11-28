@@ -66,8 +66,26 @@ test("a phone is under 700px, the width the stylesheets use", () => {
   assert.equal(PHONE_QUERY, "(max-width: 699px)");
   const css = read("src/styles/header.css");
   assert.match(css, /@media screen and \(max-width: 699px\) \{\s*\.site-header\.site-header--reading \{\s*position: sticky;/);
-  assert.match(css, /html\[data-bars~="away"\] \.site-header\.site-header--reading \{\s*transform: translateY\(-100%\);/);
-  assert.match(css, /html\[data-bars~="away"\] \.phone-bar \{\s*transform: translateY\(100%\);/);
+});
+
+test("away, each bar slides 8px toward its own edge and fades at Settled, takes no taps, and comes back the same way (MO-03)", () => {
+  const css = read("src/styles/header.css");
+  assert.match(
+    css,
+    /\.site-header\.site-header--reading,\s*\.phone-bar \{\s*transition:\s*transform var\(--dur-settled\) var\(--ease\),\s*opacity var\(--dur-settled\) var\(--ease\);/,
+    "back at Settled",
+  );
+  assert.match(
+    css,
+    /html\[data-bars~="away"\] \.site-header\.site-header--reading,\s*html\[data-bars~="away"\] \.phone-bar \{\s*opacity: 0;\s*pointer-events: none;\s*transition:\s*transform var\(--dur-settled-out\) var\(--ease\),\s*opacity var\(--dur-settled-out\) var\(--ease\);/,
+    "faded, no taps, leaving two thirds as long",
+  );
+  assert.match(css, /html\[data-bars~="away"\] \.site-header\.site-header--reading \{\s*transform: translateY\(calc\(-1 \* var\(--space-2\)\)\);/, "8px up");
+  assert.match(css, /html\[data-bars~="away"\] \.phone-bar \{\s*transform: translateY\(var\(--space-2\)\);/, "8px down");
+  const away = [...css.matchAll(/html\[data-bars~="away"\][^{]*\{([^}]*)\}/g)].map((m) => m[1]);
+  assert.equal(away.length, 3);
+  assert.ok(away.every((body) => !/100%/.test(body)), "no longer their whole height");
+  assert.ok(away.every((body) => !/\b(visibility|display)\s*:/.test(body)), "never hidden from keyboard focus");
 });
 
 // ── The markup and the stylesheets ─────────────────────────────────────
@@ -321,6 +339,24 @@ test("an open picker, Display tray, or menu, or a keyboard's focus in either bar
     next.blur();
     win.scrollTo(1900);
     assert.equal(bars(), "away afloat");
+  }));
+
+test("an open sheet (a verse's, a footnote's, Go deeper's) brings them back and holds them until it closes", () =>
+  withBars({}, ({ win, bars }) => {
+    win.touch();
+    win.scrollTo(600);
+    assert.equal(bars(), "away afloat");
+    // bottom-sheet.js's holdBars: the stamp, then lit:sheet, which the bars answer at once.
+    document.documentElement.setAttribute("data-sheet-open", "");
+    document.dispatchEvent(new CustomEvent("lit:sheet", { detail: { open: true } }));
+    win.scrollTo(600);
+    assert.equal(bars(), "afloat", "back as the sheet opens");
+    win.scrollTo(1200);
+    assert.equal(bars(), "afloat", "a scroll down under it leaves them");
+    document.documentElement.removeAttribute("data-sheet-open");
+    document.dispatchEvent(new CustomEvent("lit:sheet", { detail: { open: false } }));
+    win.scrollTo(1600);
+    assert.equal(bars(), "away afloat", "closed, they go as before");
   }));
 
 test("wider than a phone nothing hides, and leaving a phone's width closes the search field", () => {

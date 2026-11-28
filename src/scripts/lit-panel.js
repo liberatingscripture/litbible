@@ -11,8 +11,17 @@
 // The Study Desk's docked panel is not one of these: it is part of the page
 // frame (audit C12). A click inside it doesn't close a floating panel, and a
 // floating panel is placed clear of it.
+//
+// On a phone (under 700px, PHONE_QUERY) a panel a finger opened is a sheet at
+// the thumb, as every sheet is (bottom-sheet.js; PH-21, MO-04): it rises at
+// the Large speed while the page dims behind it, a finger drags it down by
+// its handle or its header to close it (a footnote's up, to the window's
+// full height), the phone's bars are shown and stay while it is open, and
+// it gives focus back without scrolling the page.
 
 import { inDock, panelRoom, shiftClearOfDock } from "./desk-frame.js";
+import { PHONE_QUERY } from "../lib/phone-bars.mjs";
+import { dimPage, dragSheet, holdBars, sheetHandle, undimPage } from "./bottom-sheet.js";
 
 let openPanel = null;
 
@@ -99,8 +108,15 @@ export function closePanel({ force = false } = {}) {
   openPanel = null;
   sizeWatch?.disconnect();
   el.remove();
+  const sheet = el.classList.contains("lit-panel--sheet");
+  if (sheet) {
+    undimPage();
+    holdBars("panel", false);
+  }
   if (onClose) onClose();
-  if (restoreFocus && document.contains(restoreFocus)) restoreFocus.focus();
+  // A sheet's text may have been read on under it, so focus goes back without
+  // taking the page back to where it opened.
+  if (restoreFocus && document.contains(restoreFocus)) restoreFocus.focus(sheet ? { preventScroll: true } : undefined);
   return true;
 }
 
@@ -132,8 +148,9 @@ document.addEventListener("keydown", (e) => {
   else if (escapeFallback) escapeFallback();
 });
 
+/** A phone's width (under 700px, SZ-18), where a finger's panel is a sheet. */
 export function isSmallScreen() {
-  return window.matchMedia("(max-width: 640px)").matches;
+  return window.matchMedia(PHONE_QUERY).matches;
 }
 
 /**
@@ -163,6 +180,7 @@ export function panelMaxWidth(el) {
  * where the trigger is no element (a selection's rectangle).
  */
 export function showPanel(trigger, el, { restoreFocus = null, onClose = null, extra = null, preferAbove = false, place = null, sheet = true, pinned = false } = {}) {
+  const wasSheet = Boolean(openPanel?.el.classList.contains("lit-panel--sheet"));
   // A note editor holding words stays; the panel that was to replace it is
   // handed back unattached (its callers only measure and fill it).
   if (!closePanel()) return el;
@@ -175,7 +193,25 @@ export function showPanel(trigger, el, { restoreFocus = null, onClose = null, ex
     el.style.top = top + "px";
   } else if (sheet && isSmallScreen()) {
     el.classList.add("lit-panel--sheet");
+    // One taking another's place (a range extended, another letter) is up
+    // already, so it doesn't rise again.
+    if (wasSheet) el.classList.add("lit-panel--swap");
+    const handle = sheetHandle();
+    el.prepend(handle);
     document.body.appendChild(el);
+    dragSheet(el, [handle, el.querySelector(".lit-panel__header")], {
+      onClose: () => {
+        if (openPanel?.el === el) closePanel();
+      },
+      // Text to read (a footnote, a key term, a preview) drags up to the
+      // window's full height when it runs past its own.
+      expands: el.classList.contains("lit-panel--footnote"),
+      fullClass: "lit-panel--full",
+      draggingClass: "lit-panel--sliding",
+      leavingClass: "lit-panel--leaving",
+    });
+    dimPage();
+    holdBars("panel", true);
   } else {
     document.body.appendChild(el);
     const rect = trigger.getBoundingClientRect();

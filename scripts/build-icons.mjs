@@ -19,7 +19,9 @@ const version = JSON.parse(readFileSync(join(pkgDir, "package.json"), "utf8")).v
 
 // The record's name for each icon, and Lucide's drawing for it. The first
 // sixteen are the set "Icons" draws; the rest are the ones the build needs
-// where a typed glyph stood in (▾, ›, the trash) or the header's menu.
+// where a typed glyph stood in (▾, ›, the trash), the header's menu, and
+// the phone's verse sheet, whose four across each have an icon (Copy link's
+// and Share image…'s; Phase 5).
 const SET = [
   ["read", "book-open"],
   ["notebook", "notebook"],
@@ -43,6 +45,8 @@ const SET = [
   ["trash", "trash-2"],
   ["check", "check"],
   ["menu", "menu"],
+  ["link", "link"],
+  ["image", "image"],
 ];
 
 function drawing(file) {

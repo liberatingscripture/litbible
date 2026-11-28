@@ -19,7 +19,10 @@
 //    Study's Print), and Show in Notebook (Study's). Tapping more verse
 //    numbers while the menu is open extends the selection to a range (e.g.
 //    John 3:16–18). Its layout follows the input: a finger gets chips, a
-//    mouse the rows of a computer's menu.
+//    mouse the rows of a computer's menu. Where Study is off (a phone, a
+//    tablet), a finger gets five actions flat instead (BS-10): Copy, Copy
+//    link, Share text…, Share image…, and Copy with footnotes, on a phone
+//    as a sheet at the thumb (bottom-sheet.js).
 // 3. Footnotes — tapping a footnote letter opens the note in the margin
 //    beside its line, or a popover where there is no margin (a bottom sheet
 //    on small screens), with "In the notes ↓" (margin-footnote.js).
@@ -44,7 +47,7 @@ import { makeDraggable, pinToScreen } from "./panel-drag.js";
 import { openFootnote } from "./margin-footnote.js";
 import { iconNode } from "../lib/icons.mjs";
 import { flyoutRow } from "./panel-flyout.js";
-import { COPY_CHOICES, PARTS_LABEL, labelOf, panelShift } from "../lib/verse-actions.mjs";
+import { COPY_CHOICES, FLAT_ACTIONS, PARTS_LABEL, labelOf, panelShift } from "../lib/verse-actions.mjs";
 import {
   COPY_FAILED,
   PANEL_EDGE,
@@ -564,11 +567,12 @@ async function copyRichLater(markedPromise) {
 
 /**
  * A "Share text…" button for the native share sheet, or null where there is
- * none: a menu's row in the Share… flyout, a tinted chip in a finger's chips.
+ * none: a menu's row in the Share… flyout, a tinted chip in a finger's chips
+ * (with `icon` where Study is off, flatActions).
  */
-function shareButton(ref, url, getText, { level = "row" } = {}) {
+function shareButton(ref, url, getText, { level = "row", icon = null } = {}) {
   if (!navigator.share) return null;
-  const btn = kitButton(labelOf("text"), { level });
+  const btn = kitButton(labelOf("text"), { level, icon });
   btn.classList.add("lit-panel__share");
   btn.addEventListener("click", async () => {
     const text = getText();
@@ -615,6 +619,65 @@ function sayOn(button, word, icon) {
   button.replaceChildren(iconNode(icon), word);
 }
 
+/** Whether Study is switched on (a computer with the preview), whose actions a panel then takes. */
+const studyOn = () => document.documentElement.dataset.desk === "on";
+
+/**
+ * Where Study is off (a phone, a tablet, a computer without the preview), a
+ * finger's panel holds five actions, flat (FLAT_ACTIONS in verse-actions.mjs;
+ * SITE-FEATHERBOA.md, "Beside the text"; BS-10, PH-16 to PH-20): Copy and
+ * Copy link, then Share text… and Share image…, two by two with an icon
+ * beside each word, then Copy with footnotes the panel's width. Each does its
+ * thing in one press. No Share… group and no Print: a phone's own share sheet
+ * prints. A single verse set in parts keeps "Or copy one part" under them.
+ * The words are the lists' (labelOf), so an action has one name everywhere.
+ * Returns what panelActions returns, for `lit:panel-actions`, which nothing
+ * answers without Study.
+ */
+function flatActions(panel, { ref, url, copies, shareText, image, parts = null, acting = () => {} }) {
+  panel.classList.add("lit-panel--flat");
+  const level = "tinted";
+  const runs = { copy: copies.text, link: copies.link, footnotes: copies.footnotes };
+  const made = new Map();
+  for (const a of FLAT_ACTIONS) {
+    let node;
+    if (a.key === "text") {
+      node = shareButton(ref, url, () => {
+        acting();
+        return shareText();
+      }, { level, icon: a.icon });
+    } else if (a.key === "image") {
+      node = imageStep({
+        content: image.content,
+        onStart: () => image.onStart?.(),
+        onDone: closePanel,
+        level,
+        icon: a.icon,
+      });
+    } else {
+      node = copyButton(labelOf(a.key), () => {
+        acting();
+        return runs[a.key]();
+      }, { level, icon: a.icon });
+    }
+    if (!node) continue; // Share text… where the browser has no share sheet
+    node.dataset.action = a.key;
+    made.set(a.key, node);
+  }
+  const box = document.createElement("div");
+  box.className = "lit-panel__flat";
+  const across = FLAT_ACTIONS.filter((a) => a.across).map((a) => made.get(a.key));
+  for (let i = 0; i < across.length; i += 2) {
+    const pair = document.createElement("div");
+    pair.className = "lit-panel__pair";
+    pair.append(...across.slice(i, i + 2).filter(Boolean));
+    if (pair.childElementCount) box.append(pair);
+  }
+  box.append(...FLAT_ACTIONS.filter((a) => !a.across).map((a) => made.get(a.key)).filter(Boolean));
+  panel.append(box, ...(parts?.() ?? []));
+  return { action: () => null, place: () => {} };
+}
+
 /**
  * The actions the verse menu and the selection panel both offer, built from
  * the one list (src/lib/verse-actions.mjs) through `verseActions`
@@ -624,6 +687,7 @@ function sayOn(button, word, icon) {
  * (where the browser has a share sheet) and Share image…, whose questions take
  * its place inside the flyout (E111), and Study's Print, a step the same way;
  * a finger's chips keep them flat, Share text… and Share image… in one row.
+ * Where Study is off a finger gets flatActions' five instead.
  * Returns the `action` and `place` that `lit:panel-actions` hands Study.
  *
  * @param {HTMLElement} panel
@@ -637,6 +701,7 @@ function sayOn(button, word, icon) {
  *   dragged it, for placing it again when its choices change its height.
  */
 function panelActions(panel, { touch, ref, url, copies, shareText, image, parts = null, acting = () => {}, pointerFocus = true, trigger, moved }) {
+  if (touch && !studyOn()) return flatActions(panel, { ref, url, copies, shareText, image, parts, acting });
   const level = touch ? "tinted" : "plain";
   const acts = verseActions({
     chips: touch,
@@ -873,8 +938,10 @@ function openVerseMenu(
     preferAbove: true,
     sheet,
     // Only keyboard activations restore focus to the verse number on close —
-    // for pointer taps a focus() could scroll the page back to the verse.
-    restoreFocus,
+    // for pointer taps a focus() could scroll the page back to the verse. A
+    // sheet gives it back either way, without scrolling (lit-panel.js), as
+    // every sheet does.
+    restoreFocus: restoreFocus ?? (sheet ? sup : null),
     onClose: () => {
       if (supportsHighlight) CSS.highlights.delete("lit-verse-select");
     },

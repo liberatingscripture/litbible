@@ -124,12 +124,13 @@ export function say(text) {
 }
 
 /**
- * One of Copy's choices (Copy link, Copy with footnotes, a part): the kit's
- * button, which copies, says so in its own words (the check icon and
+ * One of Copy's choices (Copy link, Copy with footnotes, a part), or one of a
+ * finger's flat actions where Study is off (`icon` before its words): the
+ * kit's button, which copies, says so in its own words (the check icon and
  * "Copied", or why not), and closes the panel after a beat.
  */
-export function copyButton(label, run, { level = "plain" } = {}) {
-  const btn = kitButton(label, { level });
+export function copyButton(label, run, { level = "plain", icon = null } = {}) {
+  const btn = kitButton(label, { level, icon });
   btn.addEventListener("click", async () => {
     const done = await run();
     if (done === false) {

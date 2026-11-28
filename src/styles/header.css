@@ -838,25 +838,38 @@ a.place-line__page {
   }
 }
 
-/* ---------- Both bars leave together (PH-05) ----------
+/* ---------- Both bars leave together (PH-05, MO-03) ----------
    phone-bars.js writes html[data-bars]: "away" while the page scrolls down
-   past the row's own place, gone on any scroll up. Settled, leaving two
-   thirds as long ("Motion"); reduced motion zeroes it (global.css). */
+   past the row's own place, gone on any scroll up. Each bar slides 8px
+   toward its own edge and fades, at Settled, leaving two thirds as long
+   ("Motion"), and comes back the same way. A faded bar takes no taps, so
+   the page under it gets them; keyboard focus still reaches it, and
+   phone-bars.js brings both back when it does (held). Reduced motion
+   zeroes the movement (global.css): the bars go and come at once. */
 
 @media screen and (max-width: 699px) {
   .site-header.site-header--reading,
   .phone-bar {
-    transition: transform var(--dur-settled) var(--ease);
+    transition:
+      transform var(--dur-settled) var(--ease),
+      opacity var(--dur-settled) var(--ease);
+  }
+
+  html[data-bars~="away"] .site-header.site-header--reading,
+  html[data-bars~="away"] .phone-bar {
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform var(--dur-settled-out) var(--ease),
+      opacity var(--dur-settled-out) var(--ease);
   }
 
   html[data-bars~="away"] .site-header.site-header--reading {
-    transform: translateY(-100%);
-    transition: transform var(--dur-settled-out) var(--ease);
+    transform: translateY(calc(-1 * var(--space-2)));
   }
 
   html[data-bars~="away"] .phone-bar {
-    transform: translateY(100%);
-    transition: transform var(--dur-settled-out) var(--ease);
+    transform: translateY(var(--space-2));
   }
 }
 
@@ -906,7 +919,7 @@ a.place-line__page {
 }
 
 .menu-sheet::backdrop {
-  background: rgba(0, 0, 0, 0);
+  background: transparent;
   transition:
     background-color var(--dur-large-out) var(--ease),
     overlay var(--dur-large-out) var(--ease) allow-discrete,
@@ -914,7 +927,7 @@ a.place-line__page {
 }
 
 .menu-sheet[open]::backdrop {
-  background: rgba(0, 0, 0, 0.4);
+  background: var(--color-scrim);
   transition:
     background-color var(--dur-large) var(--ease),
     overlay var(--dur-large) var(--ease) allow-discrete,
@@ -923,7 +936,7 @@ a.place-line__page {
 
 @starting-style {
   .menu-sheet[open]::backdrop {
-    background: rgba(0, 0, 0, 0);
+    background: transparent;
   }
 }
 

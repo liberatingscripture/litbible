@@ -52,6 +52,25 @@ export const SHARE_ITEMS = Object.freeze([
   Object.freeze({ key: "print", label: "Print…", study: true }),
 ]);
 
+/**
+ * Where Study is off (a phone, a tablet, or a computer without its preview),
+ * a finger's panel holds five actions, flat (SITE-FEATHERBOA.md, "The
+ * phone," "Beside the text"; BS-10, PH-16 to PH-20): Copy, Copy link, Share
+ * text…, and Share image… across (`across`), two by two with an icon beside
+ * each word, then Copy with footnotes the panel's width, its word alone. No
+ * Print, which is Study's, and no Share… group: a phone's own
+ * share sheet prints. Keys and icons only, since the words are the lists'
+ * (labelOf), one name per action everywhere; `copy` is Copy, which copies
+ * the text.
+ */
+export const FLAT_ACTIONS = Object.freeze([
+  Object.freeze({ key: "copy", icon: "copy", across: true }),
+  Object.freeze({ key: "link", icon: "link", across: true }),
+  Object.freeze({ key: "text", icon: "share", across: true }),
+  Object.freeze({ key: "image", icon: "image", across: true }),
+  Object.freeze({ key: "footnotes", icon: null, across: false }),
+]);
+
 // Every key is one action's, across the four lists, so one lookup names any.
 const LABELS = new Map(
   [...TOP_ACTIONS, ...ROW_ACTIONS, ...COPY_CHOICES, ...SHARE_ITEMS].map((a) => [a.key, a.label]),

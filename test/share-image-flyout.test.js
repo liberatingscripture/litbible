@@ -165,15 +165,17 @@ test("too long: the reason replaces the step, Share text… stays above it, and 
   assert.deepEqual(labels(flyout(shareRow)), ["Share text…", "Share image…"], "reopening starts over");
 });
 
-test("with no share sheet Share… holds Share image… alone; a finger's chips carry the same names, flat in one row", async () => {
+test("with no share sheet Share… holds Share image… alone; a finger's chips carry the same names, flat", async () => {
   shareSheet(false);
   const plain = await build();
   assert.equal(trigger(plain.shareRow).textContent.trim(), "Share…");
   assert.deepEqual(labels(flyout(plain.shareRow)), ["Share image…"]);
   shareSheet(true);
   menu.chapterPage();
+  // Without Study a finger gets the flat five (test/verse-sheet.test.js).
   const chips = await build(16, 16, { pointerType: "touch" });
   assert.equal(chips.panel.classList.contains("lit-panel--chips"), true);
-  assert.equal(flyout(chips.shareRow), null, "no flyout");
-  assert.deepEqual(labels(chips.shareRow), ["Share text…", "Share image…"]);
+  assert.equal(chips.panel.querySelector(".lit-flyout__menu"), null, "no flyout");
+  const shares = [...chips.panel.querySelectorAll("[data-action]")].map((b) => b.textContent.trim()).filter((w) => w.startsWith("Share"));
+  assert.deepEqual(shares, ["Share text…", "Share image…"]);
 });

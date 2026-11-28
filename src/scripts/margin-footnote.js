@@ -11,6 +11,13 @@
 // it. The old popover's link to read the rest is gone (RP-18): the note is
 // whole already.
 //
+// On a phone it is a sheet at the thumb instead (lit-panel.js and
+// bottom-sheet.js; PH-21): as tall as the note needs up to a little over half
+// the window, dragged up to the window's full height, scrolling inside, and
+// the word the note belongs to stays marked while it is open (the
+// `lit-fn-word` highlight), the page moving that word above the sheet when
+// the sheet rises over it.
+//
 // In the margin it floats (the one shadow, the 10px corner) over the
 // reader's notes beside its line, never pushing them down, and over the
 // Notebook panel when that shows, whose Footnotes list doesn't scroll or
@@ -29,9 +36,10 @@
 // chapter read on into, `john-4-fn-a`), `book` and `chapter` its chapter.
 // Whoever reads the note elsewhere answers it and cancels it: where the
 // Notebook panel runs, Study opens its Footnotes tab at the note
-// (desk/panel.js), and part three's Footnotes sheet and panel (a phone, a
-// tablet) are to answer the same event. Left alone, the link goes to the note
-// in the list at its chapter's end, as "See in footnotes" did.
+// (desk/panel.js), and under 1100px without Study, the chapter's Footnotes
+// sheet (a phone) or panel (a tablet) opens at it (go-deeper-sheet.js; PH-24,
+// WB-21). Left alone, the link goes to the note in the list at its chapter's
+// end, as "See in footnotes" did.
 
 import { closePanel, currentPanel, holdPanel, isSmallScreen, showPanel } from "./lit-panel.js";
 import { footnotePanel } from "./panel-pieces.js";
@@ -104,9 +112,63 @@ function pageChapter() {
 }
 
 /**
- * "In the notes ↓": where Study's panel or part three's sheet reads the note,
- * they answer `lit:footnote-home`; else it goes to the note in the list at its
- * chapter's end, if the list is in the flow.
+ * The word a footnote's letter follows, as a Range, or null: the last word of
+ * the text before the letter, a verse number's or another letter's digits
+ * not counted, its punctuation left out.
+ *
+ * @param {Element} a  the letter's link
+ * @returns {Range | null}
+ */
+export function wordBefore(a) {
+  const sup = a.closest("sup") ?? a;
+  const scope = sup.closest(".chapter-paragraphs") ?? sup.parentNode;
+  if (!scope) return null;
+  const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT, {
+    acceptNode: (n) => (n.parentElement?.closest("sup") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+  });
+  walker.currentNode = sup;
+  for (let node = walker.previousNode(); node; node = walker.previousNode()) {
+    const m = /([\p{L}\p{M}\p{N}]+(?:['’-][\p{L}\p{M}\p{N}]+)*)[^\p{L}\p{M}\p{N}]*$/u.exec(node.data);
+    if (!m) continue; // a space, or punctuation in a node of its own
+    const range = document.createRange();
+    range.setStart(node, m.index);
+    range.setEnd(node, m.index + m[1].length);
+    return range;
+  }
+  return null;
+}
+
+/** Room kept between the marked word and a phone's footnote sheet. */
+const WORD_ROOM = 24;
+
+/**
+ * A phone's footnote sheet keeps its word marked (PH-21) and in sight: the
+ * page moves it above the sheet when the sheet rises over it. The sheet's
+ * height is read without its rise, which is a transform.
+ */
+function markWord(a, sheet) {
+  const range = wordBefore(a);
+  if (!range) return;
+  if (typeof Highlight === "function" && globalThis.CSS?.highlights) {
+    CSS.highlights.set("lit-fn-word", new Highlight(range));
+  }
+  const sheetTop = window.innerHeight - sheet.offsetHeight;
+  const word = range.getBoundingClientRect();
+  const over = word.bottom - (sheetTop - WORD_ROOM);
+  if (over <= 0 || !(word.width || word.height)) return;
+  const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  window.scrollBy({ top: over, behavior: still ? "instant" : "smooth" });
+}
+
+function forgetWord() {
+  globalThis.CSS?.highlights?.delete("lit-fn-word");
+}
+
+/**
+ * "In the notes ↓": where Study's panel, or a phone's or tablet's Footnotes
+ * sheet or panel, reads the note, they answer `lit:footnote-home`; else it
+ * goes to the note in the list at its chapter's end, if the list is in the
+ * flow.
  */
 function notesLink(noteId, note, chapter) {
   const link = document.createElement("a");
@@ -202,8 +264,9 @@ export function openFootnote({ a, note, noteId, container, chapter = null }) {
       },
     });
   } else {
-    showPanel(a, panel, { restoreFocus: a, extra: { kind: "footnote" } });
+    showPanel(a, panel, { restoreFocus: a, extra: { kind: "footnote" }, onClose: sheet ? forgetWord : null });
   }
-  if (header && !panel.classList.contains("lit-panel--sheet")) makeDraggable(panel, header);
+  if (panel.classList.contains("lit-panel--sheet")) markWord(a, panel);
+  else if (header) makeDraggable(panel, header);
   panel.focus({ preventScroll: true });
 }

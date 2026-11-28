@@ -266,7 +266,7 @@ html:has(.picker-dialog[open]) {
   }
 
   .picker-dialog::backdrop {
-    background: rgba(0, 0, 0, 0);
+    background: transparent;
     transition:
       background-color var(--dur-large-out) var(--ease),
       overlay var(--dur-large-out) var(--ease) allow-discrete,
@@ -274,7 +274,7 @@ html:has(.picker-dialog[open]) {
   }
 
   .picker-dialog[open]::backdrop {
-    background: rgba(0, 0, 0, 0.4);
+    background: var(--color-scrim);
     transition:
       background-color var(--dur-large) var(--ease),
       overlay var(--dur-large) var(--ease) allow-discrete,
@@ -283,7 +283,7 @@ html:has(.picker-dialog[open]) {
 
   @starting-style {
     .picker-dialog[open]::backdrop {
-      background: rgba(0, 0, 0, 0);
+      background: transparent;
     }
   }
 }

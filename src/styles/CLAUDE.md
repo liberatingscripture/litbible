@@ -34,7 +34,8 @@
   the colors by role (`--color-page`, `--color-text`, `--color-mark`,
   `--color-press`, `--color-own` and `--color-own-tint`, what the reader's
   notes lie on (RP-19), `--color-danger`, the hairline, two tints, the
-  float), the ten sizes, the spacing steps, the columns, two radii, one
+  float, and `--color-scrim`, the one dim behind every sheet), the ten
+  sizes, the spacing steps, the columns, two radii, one
   shadow, and the speeds. `global.css`'s older names (`--text`, `--page-bg`,
   `--green-text`, `--ink-rgb`, `--surface-raised` and the rest) point at
   them; new code uses the tokens. `test/featherboa-tokens.test.js` holds the
@@ -126,7 +127,10 @@
      the phone bar's edges and gaps given up under 375px, its Previous,
      Search, and Next showing their icons alone under 360px),
      `picker.css` (the passage picker's book cells, and its panel at 60rem
-     rather than 50rem), and `pages/glossary.css` (an entry's title follows
+     rather than 50rem), `reading-page.css` (under 360px at Extra large, a
+     chapter's column gives up 12px of each side, so a verse number and
+     its first word, which share a line, fit: "10 Straightaway,ᵐ," Mark
+     1:10), and `pages/glossary.css` (an entry's title follows
      the window's width, since "acknowledgement" outgrew a 320px phone's
      column). Prefer
      **buying back space over shrinking type** — an accessibility font is the
@@ -162,10 +166,17 @@
   "The phone" and "The menu"; `header.css`, "The menu sheet"), whatever
   the width or the input, so it looks the same everywhere: a modal
   `<dialog>` no wider than the text column (`--col-text`), a float (its own
-  surface, edge, top corners, and the one shadow) over the page dimmed to
-  40% black, rising at the Large speed and leaving at two thirds of it
-  (`@starting-style` and `allow-discrete`, so a browser without them simply
-  shows and hides it). Its groups are the places (`src/lib/places.mjs`),
+  surface, edge, top corners, and the one shadow) over the page dimmed by
+  `--color-scrim` (40% black), rising at the Large speed and leaving at two
+  thirds of it (`@starting-style` and `allow-discrete`, so a browser
+  without them simply shows and hides it). **The phone's other sheets are
+  its family** (`src/scripts/CLAUDE.md`, "The phone's sheets and the
+  tablet's panel"): the passage picker's, a verse's, a footnote's, and Go
+  deeper's rise the same way over the same dim (a modal one's
+  `::backdrop`, or `.sheet-scrim` under one that isn't, which takes no
+  taps); a verse's, a footnote's, and Go deeper's carry `.sheet-handle`
+  (`global.css`), which a finger drags.
+  Its groups are the places (`src/lib/places.mjs`),
   in two columns, a third for Study only with `html[data-desk]` from 1100px.
   It replaced the menu overlay (a side tray on a computer from BVJ's call
   of 2026-11-04, full screen on a touch screen).

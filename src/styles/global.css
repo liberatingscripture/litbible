@@ -1100,22 +1100,27 @@ html[data-leading="roomy"] {
    footnote popovers — see src/scripts/chapter-tools.js
    ========================= */
 
-/* Soft highlight for verses addressed by #vN / #vN-M links, and for the
-   live selection while the verse menu is open */
+/* Soft highlight for verses addressed by #vN / #vN-M links, for the live
+   selection while the verse menu is open, and for the word a footnote
+   belongs to while a phone's footnote sheet is open (PH-21,
+   margin-footnote.js) */
 ::highlight(lit-verse-range),
-::highlight(lit-verse-select) {
+::highlight(lit-verse-select),
+::highlight(lit-fn-word) {
   background-color: rgba(32, 157, 80, 0.16);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) ::highlight(lit-verse-range),
-  :root:not([data-theme="light"]) ::highlight(lit-verse-select) {
+  :root:not([data-theme="light"]) ::highlight(lit-verse-select),
+  :root:not([data-theme="light"]) ::highlight(lit-fn-word) {
     background-color: rgba(32, 157, 80, 0.32);
   }
 }
 
 :root[data-theme="dark"] ::highlight(lit-verse-range),
-:root[data-theme="dark"] ::highlight(lit-verse-select) {
+:root[data-theme="dark"] ::highlight(lit-verse-select),
+:root[data-theme="dark"] ::highlight(lit-fn-word) {
   background-color: rgba(32, 157, 80, 0.32);
 }
 
@@ -1290,6 +1295,16 @@ html[data-terms="off"] .chapter-paragraphs:not([data-own-marks]) .term {
   overscroll-behavior: contain;
 }
 
+/* A panel a finger opens on a phone (under 700px) is a sheet at the thumb
+   (lit-panel.js, bottom-sheet.js; SITE-FEATHERBOA.md, "The phone" and
+   "Motion"; PH-21, MO-04): the window's width, as tall as it needs up to a
+   little over half the window, scrolling inside. It rises its full height at
+   the Large speed while the page dims behind it (.sheet-scrim); one taking
+   another's place is up already (--swap). Its handle and header stay at its
+   top as it scrolls, and a finger drags it down by either to close it, or a
+   footnote up to the window's full height (--full). It leaves at once, as
+   every floating panel does, unless a finger sends it down (--leaving).
+   Reduced motion leaves all of it still (the rule at this file's top). */
 .lit-panel--sheet {
   position: fixed;
   left: 0;
@@ -1297,9 +1312,96 @@ html[data-terms="off"] .chapter-paragraphs:not([data-own-marks]) .term {
   bottom: 0;
   max-width: none;
   border-radius: var(--radius-float) var(--radius-float) 0 0;
-  padding: 16px 18px calc(16px + env(safe-area-inset-bottom));
-  max-height: 55vh;
+  padding: 0 18px calc(16px + env(safe-area-inset-bottom));
+  max-height: 55dvh;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  transition:
+    transform var(--dur-large) var(--ease),
+    max-height var(--dur-large) var(--ease);
+}
+
+/* Over the chips' own padding (below): the handle is the sheet's top. */
+.lit-panel.lit-panel--sheet {
+  padding-top: 0;
+}
+
+@starting-style {
+  .lit-panel--sheet:not(.lit-panel--swap) {
+    transform: translateY(100%);
+  }
+}
+
+.lit-panel--sheet.lit-panel--full {
+  max-height: calc(100dvh - var(--space-7));
+}
+
+.lit-panel--sheet.lit-panel--sliding {
+  transition: none;
+}
+
+.lit-panel--sheet.lit-panel--leaving {
+  transition: transform var(--dur-large-out) var(--ease);
+}
+
+/* A sheet's handle (bottom-sheet.js's sheetHandle; this sheet's and the Go
+   deeper sheet's, reading-page.css): a short bar for the eye, since a
+   keyboard has the × and Escape, in a strip a finger finds easily. */
+.sheet-handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--space-5);
+  touch-action: none;
+}
+
+.sheet-handle::before {
+  content: "";
+  width: var(--space-6);
+  height: 4px;
+  border-radius: var(--radius-press);
+  background: rgba(var(--ink-rgb), 0.3);
+}
+
+/* This sheet scrolls whole, so its handle stays put at its top. */
+.lit-panel--sheet > .sheet-handle {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--color-float);
+}
+
+.lit-panel--sheet > .lit-panel__header {
+  position: sticky;
+  top: var(--space-5);
+  z-index: 1;
+  padding-bottom: var(--space-1);
+  background: var(--color-float);
+  touch-action: none;
+}
+
+/* The page dimmed behind a phone's sheet (bottom-sheet.js), on the one
+   scrim every sheet uses (tokens.css). It takes no taps: the page under it
+   still answers, so another verse number extends the range and a tap
+   elsewhere closes the sheet. */
+.sheet-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 1099;
+  background: var(--color-scrim);
+  pointer-events: none;
+  transition: opacity var(--dur-large) var(--ease);
+}
+
+@starting-style {
+  .sheet-scrim {
+    opacity: 0;
+  }
+}
+
+.sheet-scrim.sheet-scrim--leaving {
+  opacity: 0;
+  transition: opacity var(--dur-large-out) var(--ease);
 }
 
 .lit-panel__header {
@@ -1648,6 +1750,37 @@ html[data-font="dyslexic"] .lit-panel--chips .lit-panel__btn {
 
 .lit-panel--chips .lit-image > * {
   flex: 1 1 auto;
+}
+
+/* A finger's five where Study is off (chapter-tools.js, flatActions; BS-10,
+   PH-16 to PH-20): Copy and Copy link, Share text… and Share image…, each
+   pair in exact halves with an icon beside each word, then Copy with
+   footnotes the panel's width. A word that can't fit its half
+   (OpenDyslexic on a narrow phone) takes a second line rather than pushing
+   the panel wider (PH-18). Share image…'s questions take its pair over, as
+   in the chips' row. */
+.lit-panel__flat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.lit-panel__pair {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.lit-panel__flat .lit-panel__pair > * {
+  flex: 1 1 calc(50% - var(--space-1) / 2);
+  min-width: 0;
+}
+
+.lit-panel__flat .kit-btn {
+  white-space: normal;
+}
+
+.lit-panel__pair:has(> .lit-image--open) > .lit-panel__share {
+  display: none;
 }
 
 .lit-image__group {

@@ -14,11 +14,14 @@
 //   puts it back and returns focus to Search.
 // - Both bars hide together on a scroll down and come back on any scroll up
 //   (PH-05), by src/lib/phone-bars.mjs's rule, written on <html> as
-//   data-bars, which header.css turns into the bars' movement. Neither hides
-//   while search, the picker, the Display tray, or the menu is open, or while
-//   a keyboard's focus is in either, and nothing hides before the reader
-//   first scrolls, touches, clicks, or types, so a link to a verse arrives
-//   with both bars showing.
+//   data-bars, which header.css turns into the bars' movement (MO-03: each
+//   slides a little toward its own edge and fades, and a faded bar takes no
+//   taps). Neither hides while search, the picker, the Display tray, the
+//   menu, or a sheet is open (bottom-sheet.js's `holdBars` writes
+//   <html data-sheet-open> and sends `lit:sheet`), or while a keyboard's
+//   focus is in either, and nothing hides before the reader first scrolls,
+//   touches, clicks, or types, so a link to a verse arrives with both bars
+//   showing.
 //
 // Menu is header-menus.js's: it opens the menu sheet from any
 // [data-menu-toggle]. It runs once as the page loads; test/phone-bars.test.js
@@ -136,6 +139,7 @@ export function start({ doc = globalThis.document, win = globalThis.window } = {
   const held = () =>
     !engaged ||
     searchOpen() ||
+    root.hasAttribute("data-sheet-open") ||
     row.querySelector('[aria-expanded="true"]') !== null ||
     bar.querySelector('[aria-expanded="true"]') !== null ||
     keyboardIn(row) ||
@@ -167,6 +171,7 @@ export function start({ doc = globalThis.document, win = globalThis.window } = {
   }
   win.addEventListener("scroll", soon, { passive: true, signal });
   win.addEventListener("resize", soon, { passive: true, signal });
+  doc.addEventListener("lit:sheet", soon, { signal });
   for (const el of [row, bar]) {
     el.addEventListener("focusin", draw, { signal });
     el.addEventListener("click", soon, { signal });

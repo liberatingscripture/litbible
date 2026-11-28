@@ -468,7 +468,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      with it, in the margin or as the popover, before placing it, and only
      the desk listens (Pin comes first). Its "In the notes ↓" sends
      `lit:footnote-home`, which `panel.js` answers by opening Footnotes at
-     the note where the page's list is out of the flow. Every chapter the
+     the note where the page's list is out of the flow (under 1100px
+     without the preview, `go-deeper-sheet.js` does). Every chapter the
      page reads on into has its pins too (`chapterFootnoteList`). A pin names
      its footnote by verse and full text, never its letter, and
      `test/desk-footnotes.test.js` holds the page's text of every published
@@ -477,7 +478,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
   10. **The Notebook panel has tabs, one module each** (Featherboa's Phase
      5; `SITE-FEATHERBOA.md`, "The Notebook panel"), from the `TABS` table
      in `desk/panel.js`: Notes (`desk/tab-mine.js`), Footnotes
-     (`desk/tab-footnotes.js`, over `footnotes-view.js`) and This verse
+     (`desk/tab-footnotes.js`, over `footnotes-view.js`, whose notes the
+     reader's `footnote-item.js` draws, as the Go deeper sheet's) and This verse
      (`desk/tab-verse.js`) on a chapter's page, Notes alone on a draft's
      (`greekChapter()` in `desk/page.js`, which reads
      `data-draft-book`/`data-draft-chapter`, never the last-read

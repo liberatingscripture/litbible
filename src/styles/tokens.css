@@ -75,6 +75,12 @@
   --color-float-edge: var(--color-hairline);
   --shadow-float: 0 1px 2px rgba(29, 35, 28, 0.08), 0 8px 28px rgba(29, 35, 28, 0.12);
 
+  /* The page dimmed behind a sheet or a dialog ("Motion": the Large speed
+     travels while the page dims): black at 40%, by day and by night, since
+     it darkens whatever lies under it. The menu sheet and the reading
+     page's sheets and panel dim with it (queue Q46). */
+  --color-scrim: rgba(0, 0, 0, 0.4);
+
   /* The four highlighter colors, unchanged by day ("Color"). */
   --hl-yellow: rgba(255, 210, 0, 0.36);
   --hl-green: rgba(160, 210, 40, 0.36);

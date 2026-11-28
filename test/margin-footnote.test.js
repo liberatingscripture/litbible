@@ -4,8 +4,9 @@
 // the window has one, else the popover; one at a time, swapped by another
 // letter, closed by its ×, Escape, or a press elsewhere; the whole note,
 // scrolling inside itself past the window's height; "In the notes ↓" at its
-// foot, which Study (or part three's sheet) may answer, else it goes to the
-// list. happy-dom has no layout, so the text's and the letter's boxes are
+// foot, which Study, or on a phone or a tablet the Go deeper sheet
+// (go-deeper-sheet.js; test/go-deeper-sheet.test.js), may answer, else it
+// goes to the list. happy-dom has no layout, so the text's and the letter's boxes are
 // stand-ins the test sets. Compare ids and booleans, never two elements.
 
 import { test, beforeEach, afterEach } from "node:test";
@@ -15,7 +16,7 @@ import { join } from "node:path";
 import { resetDom, window } from "./helpers/browser-env.mjs";
 
 let small = false;
-window.matchMedia = (q) => ({ matches: /max-width:\s*640px/.test(q) ? small : false, addEventListener() {}, removeEventListener() {} });
+window.matchMedia = (q) => ({ matches: /max-width:\s*699px/.test(q) ? small : false, addEventListener() {}, removeEventListener() {} });
 globalThis.matchMedia = window.matchMedia;
 
 const { marginSpot, marginTop, FOOTNOTE_LEAST, MARGIN_EDGE, TAB_ROOM } = await import("../src/scripts/margin-footnote.js");
@@ -211,14 +212,47 @@ test("the minimized Notebook's tab narrows it; with no room it opens as the popo
   assert.equal(panel().querySelector(".lit-panel__header").classList.contains("lit-panel__header--drag"), true, "it drags too");
 });
 
-test("on a phone it is the bottom sheet, with the link and no grip", () => {
+test("on a phone (under 700px) it is the bottom sheet, with the link, a handle and no grip, and its word marked until it closes (PH-21)", () => {
+  small = true;
+  const marks = new Map();
+  globalThis.Highlight = class {
+    constructor(...ranges) {
+      this.ranges = ranges;
+    }
+  };
+  const highlights = CSS.highlights;
+  CSS.highlights = marks;
+  try {
+    const ch = chapter();
+    attachChapter(ch.text);
+    click(ch.letter("a"));
+    assert.equal(panel().classList.contains("lit-panel--sheet"), true);
+    assert.ok(link());
+    assert.equal(panel().querySelector(".lit-panel__grip"), null);
+    assert.ok(panel().querySelector(":scope > .sheet-handle"), "a handle at its top");
+    assert.equal(marks.get("lit-fn-word")?.ranges[0].toString(), "Words", "the word before its letter");
+    click(ch.letter("b"));
+    assert.equal(marks.get("lit-fn-word")?.ranges[0].toString(), "more", "another letter marks its own word");
+    panel().querySelector(".lit-panel__close").click();
+    assert.equal(marks.has("lit-fn-word"), false, "closing takes the mark away");
+  } finally {
+    CSS.highlights = highlights;
+    delete globalThis.Highlight;
+  }
+});
+
+test("the phone's sheet dims the page and holds the bars while open; Escape closes it, with focus back on its letter", () => {
   small = true;
   const ch = chapter();
   attachChapter(ch.text);
   click(ch.letter("a"));
   assert.equal(panel().classList.contains("lit-panel--sheet"), true);
-  assert.ok(link());
-  assert.equal(panel().querySelector(".lit-panel__grip"), null);
+  assert.ok(document.querySelector(".sheet-scrim"), "the page dimmed");
+  assert.equal(root.hasAttribute("data-sheet-open"), true, "the bars held");
+  document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  assert.equal(panels(), 0, "Escape");
+  assert.equal(root.hasAttribute("data-sheet-open"), false, "the bars let go");
+  assert.equal(document.activeElement?.id, "fnref-a", "focus back on its letter");
 });
 
 // ---------- "In the notes ↓" ----------

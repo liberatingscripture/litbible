@@ -21,6 +21,7 @@
 // page's own chapter as page.js's chapterFootnotes reads it.
 
 import { passageLabel } from "../../lib/desk-passage.mjs";
+import { footnoteItem } from "../footnote-item.js";
 import { routeFootnoteLinks } from "./footnote-links.js";
 import { pinButton, refreshPins } from "./pins.js";
 import { scroller } from "./dom.js";
@@ -60,33 +61,11 @@ export function createFootnotesView({ idSuffix = "", onVerse = null, store = nul
       const list = document.createElement("ol");
       list.className = "desk-fns__list";
       for (const { id, pinId, label: letter, verse } of source.footnotes) {
-        const li = document.createElement("li");
-        li.className = "desk-fns__item";
-        // The note's id on the page, so a pin's link can find it here (tab-footnotes.js).
-        li.dataset.fn = id;
-        const letterEl = document.createElement("span");
-        letterEl.className = "desk-fns__label";
-        letterEl.textContent = letter;
-        li.append(letterEl);
-        if (verse && onVerse) {
-          const go = document.createElement("button");
-          go.type = "button";
-          go.className = "desk-fns__verse";
-          go.textContent = `Verse ${verse}`;
-          go.setAttribute("aria-label", `Go to ${label}:${verse}`);
-          go.addEventListener("click", () => onVerse(verse));
-          li.append(go);
-        }
-        const body = source.footnoteBody(id);
-        if (body) {
-          const clone = body.cloneNode(true);
-          clone.querySelector(".footnote-backlink")?.remove();
-          clone.removeAttribute("id");
-          for (const withId of clone.querySelectorAll("[id]")) withId.removeAttribute("id");
-          clone.className = "desk-fns__body";
-          routeFootnoteLinks(clone, showPassage);
-          li.append(clone);
-        }
+        // Drawn as the Go deeper sheet draws a note (footnote-item.js); its
+        // `data-fn` is the note's id on the page, so a pin's link can find
+        // it here (tab-footnotes.js).
+        const { li, body } = footnoteItem({ id, letter, verse, body: source.footnoteBody(id), label, onVerse, cls: "desk-fns" });
+        if (body) routeFootnoteLinks(body, showPassage);
         // Pin, as under the note in the Footnotes list. A pin names the note
         // by its id on its chapter's own page (`pinId`), which a chapter the
         // reading page reads on into carries with a prefix.

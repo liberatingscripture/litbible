@@ -155,7 +155,8 @@
                      #   mouse selection of scripture ends when the drag
                      #   finishes off the text; chapter-tools.js),
                      #   verse-actions.mjs (the one list the verse menu
-                     #   and the selection panel build from, and how a
+                     #   and the selection panel build from, FLAT_ACTIONS,
+                     #   a finger's five where Study is off, and how a
                      #   panel moves as its choices grow it;
                      #   `src/scripts/CLAUDE.md`, "One set of actions,
                      #   two ways in"),
@@ -359,8 +360,11 @@
   (WB-18, `reading-page.css`): the button opens This verse at "This
   chapter" instead, and the footnotes are the Notebook's Footnotes tab
   (WB-20, WB-28); both stay in the markup for printing, for readers without
-  JavaScript, and for the desk, which reads them there. (The phone's sheet,
-  WB-22, is still to come: `SITE-FEATHERBOA.md`, "A whole book.") Everything is worked out at
+  JavaScript, and for the desk, which reads them there. Under 1100px
+  without the preview both leave the flow too and open as one sheet on a
+  phone and a panel on a tablet, with a tab each (WB-21, WB-22;
+  `go-deeper-sheet.js`, `src/scripts/CLAUDE.md`, "The phone's sheets and
+  the tablet's panel"). Everything is worked out at
   build (`go-deeper-data.ts`, with the pure rules in `go-deeper.mjs`):
   - **Listen** takes the episodes whose **title** names the chapter
     (`episodeChapters` in `podcast-feed-core.ts`: "Matthew 14 & 15",

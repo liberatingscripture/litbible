@@ -35,6 +35,8 @@ import {
   imageFileName,
   textTop,
 } from "../lib/verse-image.mjs";
+import { iconNode } from "../lib/icons.mjs";
+import { labelOf } from "../lib/verse-actions.mjs";
 import { isAppPlatform } from "./announcement-gate.js";
 
 const EMBLEM_URL = "/images/lit-logo-2026-ring.svg";
@@ -279,11 +281,13 @@ function note(text) {
  * @param {() => void} o.onDone  called once the image has gone
  * @param {"row" | "tinted"} [o.level]  the kit's level of its buttons: a row
  *   in the Share… flyout, a tinted chip in a finger's chips
+ * @param {string | null} [o.icon]  an icon before its first button's words
+ *   (icons.mjs), as a phone's verse sheet draws its five (BS-10)
  * @returns {HTMLElement} the step. A caller that hid something for it sets
  *   `step.onFail(hadFocus)`, called when the image can't be made (too long, or
  *   the browser can't draw it), to give that back (Audit 3, NB3-2).
  */
-export function imageStep({ content, onStart = () => {}, onDone, level = "row" }) {
+export function imageStep({ content, onStart = () => {}, onDone, level = "row", icon = null }) {
   const stepButton = (label, o = {}) => kitStepButton(label, { ...o, level });
   const step = document.createElement("div");
   step.className = "lit-image";
@@ -294,9 +298,12 @@ export function imageStep({ content, onStart = () => {}, onDone, level = "row" }
   let making = null;
 
   // The ellipsis says it opens questions (E111); the final "one more tap"
-  // button below is the share itself and has none.
-  const START = "Share image…";
+  // button below is the share itself and has none. The words are the list's
+  // (verse-actions.mjs), one name everywhere.
+  const START = labelOf("image");
   const start = stepButton(START);
+  const startSays = (text) => start.replaceChildren(...(icon ? [iconNode(icon)] : []), text);
+  startSays(START);
   let gen = 0; // bumped by reset(), so a slow begin() doesn't land after it
   const begin = async () => {
     const mine = ++gen;
@@ -305,7 +312,7 @@ export function imageStep({ content, onStart = () => {}, onDone, level = "row" }
     // with Share text… (the chip layout gives the row over to the questions).
     step.classList.add("lit-image--open");
     what = content();
-    start.textContent = "Preparing…";
+    startSays("Preparing…");
     start.setAttribute("aria-busy", "true");
     await loadAssets(faceSample(what));
     if (mine !== gen) return;
@@ -325,7 +332,7 @@ export function imageStep({ content, onStart = () => {}, onDone, level = "row" }
     for (const k of Object.keys(made)) delete made[k];
     making = null;
     step.classList.remove("lit-image--open");
-    start.textContent = START;
+    startSays(START);
     start.removeAttribute("aria-busy");
     step.replaceChildren(start);
     step.inert = false;

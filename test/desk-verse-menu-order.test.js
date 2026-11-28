@@ -46,6 +46,9 @@ function emptyStore() {
 // scenarios vary (whether Print can print) is read at each opening.
 let printOn = true;
 const shown = [];
+// Study runs only with its preview on; without it a finger gets the flat
+// five instead (test/verse-sheet.test.js).
+document.documentElement.dataset.desk = "on";
 menu.chapterPage();
 const { initActions } = await import("../src/scripts/desk/actions.js");
 initActions({

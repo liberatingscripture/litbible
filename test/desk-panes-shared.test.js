@@ -65,7 +65,11 @@ class StubElement extends StubNode {
   set className(v) { this.classes = new Set(String(v).split(/\s+/).filter(Boolean)); }
   get className() { return [...this.classes].join(" "); }
   setAttribute(k, v) { this.attrs[k] = String(v); }
+  removeAttribute(k) { delete this.attrs[k]; }
   append(...kids) { for (const k of kids) { if (k instanceof StubElement) k.parentElement = this; this.children.push(k); } }
+  // A phone's sheet puts its handle first (lit-panel.js, sheetHandle).
+  prepend(...kids) { for (const k of kids) { if (k instanceof StubElement) k.parentElement = this; this.children.unshift(k); } }
+  querySelector() { return null; }
   appendChild(k) { this.append(k); return k; }
   remove() {}
   addEventListener(type, fn) { (this.listeners[type] ??= []).push(fn); }
