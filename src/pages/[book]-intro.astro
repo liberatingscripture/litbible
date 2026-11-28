@@ -142,16 +142,19 @@ const isDraft = isDraftIntro(bookKey);
 
   <style>
     /* Keep intro left-aligned (NOT centered). Its width and text size come
-       from .scripture-main (the shared reading measure). */
+       from .scripture-main (the shared reading measure). An introduction is
+       set as an article is ("Articles and book introductions take the
+       reading page's column, margin, and faces"; SZ-06): the Text size on
+       its line, its sections' names at Heading, and an article's spacing
+       around them (src/styles/pages/article.css). */
     /* Follows the Display tray's line spacing through --reading-leading-extra
        (see src/styles/CLAUDE.md): list items and bare text inherit it. */
     .intro {
-      line-height: calc(1.6 + var(--reading-leading-extra, 0));
+      line-height: calc(var(--leading-text) + var(--reading-leading-extra, 0));
     }
 
     .intro :global(p) {
       margin: 0 0 var(--space-3);
-      line-height: calc(1.75 + var(--reading-leading-extra, 0));
       text-align: left;
     }
 
@@ -173,15 +176,18 @@ const isDraft = isDraftIntro(bookKey);
       margin-bottom: var(--space-1);
     }
 
-    /* If your intro markdown uses headings, give them sane spacing */
+    .intro :global(:is(h2, h3)) {
+      margin: var(--space-6) 0 var(--space-2);
+    }
+
     .intro :global(h2) {
-      margin: var(--space-5) 0 var(--space-3);
-      line-height: 1.2;
+      font-size: calc(var(--size-heading) * var(--reading-scale, 1));
+      line-height: var(--leading-heading);
     }
 
     .intro :global(h3) {
-      margin: var(--space-4) 0 var(--space-2);
-      line-height: 1.25;
+      font-size: calc(var(--size-subhead) * var(--reading-scale, 1));
+      line-height: var(--leading-subhead);
     }
 
   </style>
