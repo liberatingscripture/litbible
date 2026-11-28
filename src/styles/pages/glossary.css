@@ -51,9 +51,11 @@
 /* From 1100px the column is the chapter's (ScriptureLayout.astro): the
    margin keeps its 320 and the quiet left side gives way, the box never
    nearer the window's edge than 38px (KEEP_LEFT). The entries' section is the
-   container the note's width is measured against. */
+   container the note's width is measured against. With Study on it is the
+   same column: Study draws nothing beside an entry (PROSE_NOTES,
+   src/scripts/desk-frame.js). */
 @media screen and (min-width: 1100px) {
-  html:not([data-desk]) .gloss-col {
+  .gloss-col {
     --gloss-rw: var(--reading-width);
     position: relative;
     margin-inline: 0;
@@ -69,7 +71,7 @@
     );
   }
 
-  html:not([data-desk]) .glossary-entries {
+  .glossary-entries {
     container-type: inline-size;
   }
 }
@@ -195,9 +197,8 @@
 
 /* ---------- Where it appears (GL-20 to GL-23) ----------
    In the margin on a computer, under the entry elsewhere. The margin is the
-   320 column to the text's right; it is drawn there only where the window
-   holds it and the Study panel is off (with it, the text column is moved by
-   the desk and the list stays under the entry). */
+   320 column to the text's right; it is drawn there from an 1100px window,
+   Study on or off. */
 
 .entry-occ {
   margin-top: var(--space-4);
@@ -216,17 +217,17 @@
    (or under "Every place," when open), never between the heading, the Greek,
    and the definition. */
 @media screen and (min-width: 1100px) {
-  html:not([data-desk]) .entry:has(> .entry-occ) {
+  .entry:has(> .entry-occ) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 0;
     grid-template-rows: auto auto auto 1fr;
   }
 
-  html:not([data-desk]) .entry:has(> .entry-occ) > * {
+  .entry:has(> .entry-occ) > * {
     grid-column: 1;
   }
 
-  html:not([data-desk]) .entry > .entry-occ {
+  .entry > .entry-occ {
     grid-column: 2;
     grid-row: 1 / span 4;
     align-self: start;
@@ -549,25 +550,12 @@ html[data-font="dyslexic"] .entry-title {
 }
 
 /* =========================================================
-   THE STUDY DESK PREVIEW (html[data-desk])
-   The desk's own frame takes the column over (PROSE_NOTES in
-   src/scripts/desk-frame.js): the text sets at the reading size in the
-   desk's measure, and "Where it appears" stays under its entry. The hooks the
-   desk's scripts find (.entry-title, .lit-part, .lit-sep, .entries-strike,
+   THE STUDY PREVIEW (html[data-desk])
+   The page keeps its column and its margin with Study on (above). The hooks
+   Study's scripts find (.entry-title, .lit-part, .lit-sep, .entries-strike,
    .entry-body) are kept by name. glossary-titles.js measures the headings'
    fit and adds .desk-split where the options need a line each.
    ========================================================= */
-
-html[data-desk] .gloss-col {
-  max-width: calc(var(--reading-width, 72ch) + 32px);
-  margin-inline: auto;
-  font-size: 1em;
-}
-
-html[data-desk] .entry-body p {
-  line-height: calc(var(--leading-text) + var(--reading-leading-extra, 0));
-  max-width: none;
-}
 
 html[data-desk] .entry-title > .desk-gloss-break,
 html[data-desk] .entry-title.desk-split .lit-sep {

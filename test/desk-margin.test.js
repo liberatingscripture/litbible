@@ -1012,9 +1012,13 @@ test("FIRST_PAINT matches tokens.css, global.css and ScriptureLayout.astro", () 
   );
   num(/\.scripture-main\s*\{\s*margin:\s*0 auto;/, layout);
 
-  // With the preview on, a chapter keeps that column: the desk's 52 measure
-  // stays off it, and only the reader's kept widths change it.
-  num(/html\[data-desk\]:not\(:has\(\.scripture-layout--scripture \.scripture-main\)\)\s*\{\s*--reading-width:\s*calc\(var\(--reading-measure\) \* var\(--ch\)\);/);
+  // With the preview on, every page keeps that column (a chapter, an intro,
+  // an article, the glossary, Home): the desk's 52 measure is /desk's LIT
+  // panes' alone, and only the reader's kept widths change a chapter's.
+  assert.doesNotMatch(css, /--reading-width:\s*calc\(var\(--reading-measure\)/, "no page takes the desk's measure (Checkpoint A)");
+  const deskCss = readFileSync(new URL("../src/styles/desk.css", import.meta.url), "utf8");
+  num(/\.desk-lit__text\s*\{\s*max-width:\s*calc\(var\(--reading-measure\) \* var\(--ch\)\);/, deskCss);
+  num(/html\[data-desk\]\s*\{\s*--reading-measure:\s*52;/);
   num(/html\[data-desk\]\[data-desk-expanded\]\[data-desk-widths\]:has\(\.scripture-layout--scripture \.scripture-main\)\s*\{\s*--reading-width:\s*calc\(var\(--desk-measure\) \* var\(--ch\)\);/);
   assert.doesNotMatch(css, /:has\(\.scripture-layout--scripture \.scripture-main\)\s*\{\s*--reading-measure:/, "no measure of its own on a chapter");
 });

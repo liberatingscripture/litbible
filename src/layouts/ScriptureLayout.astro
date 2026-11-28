@@ -362,11 +362,13 @@ const deskSurface = pagefindType === "scripture" ? "chapter" : pagefindType === 
          less than the three columns the margin gives way first, the text
          keeping 220 on its left, and once that would pass the middle the
          column is centered. Nothing is drawn in an introduction's margin, so
-         it has no 320 to keep (SZ-20), as articles and the glossary keep the
-         same rule until they use theirs (article.css, glossary.css). With
-         the Study preview on it keeps the desk's centered column. */
+         it has no 320 to keep (SZ-20); an article's column is placed the
+         same way (article.css), and the glossary, which draws "Where it
+         appears" in its margin, takes the chapter's rule (glossary.css).
+         With the Study preview on it keeps this placement, since Study
+         draws nothing beside an introduction (PROSE_NOTES, desk-frame.js). */
       @media screen {
-        :global(html:not([data-desk])) .scripture-layout--intro .scripture-main {
+        .scripture-layout--intro .scripture-main {
           margin-left: max(
             0px,
             calc((100% - var(--reading-width)) / 2 - (var(--col-margin) - var(--col-side)) / 2 - 16px),

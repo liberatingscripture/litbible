@@ -5770,8 +5770,10 @@ html.desk-ws--moving * {
   scroll-padding-block: 8px;
 }
 
+/* The desk's measure, 52 of the face's "0"s (--reading-measure, global.css),
+   in every LIT pane; the site's pages keep Featherboa's column. */
 .desk-lit__text {
-  max-width: var(--reading-width);
+  max-width: calc(var(--reading-measure) * var(--ch));
   margin: 0 auto;
   /* Room below Revelation 22, so its last verses can reach the reading line.
      lit-pane.js sets --desk-lit-below to the part of the pane below that line. */

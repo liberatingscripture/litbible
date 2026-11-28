@@ -101,11 +101,13 @@
      size or a wider face shortens the count and the bounds hold it. It
      resolves against the font size of the element that uses it, so a column
      is sized where its text size is set.
-     With the Study Desk on, a chapter's page keeps this column, the Notebook
-     open or closed (Featherboa's Phase 5), until the reader drags its width,
-     which counts in --ch ("Widths the reader dragged," below). Intros,
-     articles, and the glossary count in --ch with the desk, at
-     --reading-measure "0"s of the face (52, below). */
+     With the Study Desk on, every page keeps this column: a chapter's, the
+     Notebook open or closed (Featherboa's Phase 5), until the reader drags
+     its width, which counts in --ch ("Widths the reader dragged," below),
+     and intros, articles, the glossary, and Home, which Study draws nothing
+     beside. --reading-measure is the "0"s of the face a line holds in
+     /desk's LIT panes (.desk-lit__text, desk.css; 52 with the desk on,
+     below). */
   --reading-measure: 60;
   --reading-width: clamp(calc(45 * var(--char)), var(--col-text), calc(75 * var(--char)));
 
@@ -136,12 +138,6 @@
 
   /* The display face under its older name. */
   --serif: var(--font-display);
-}
-
-/* The Study Desk's column counts in "0"s (see --reading-width above), save
-   on a chapter's page, which keeps Featherboa's. */
-html[data-desk]:not(:has(.scripture-layout--scripture .scripture-main)) {
-  --reading-width: calc(var(--reading-measure) * var(--ch));
 }
 
 /* ---------- Dark mode (system preference) ---------- */
@@ -2419,15 +2415,18 @@ body:not(:has(.scripture-layout--scripture .scripture-main)) button[data-desk-to
 
 /* The desk's reading measure, on for the preview only until the desk is
    released. --ch is untouched. 52 (from 60; BVJ, 2026-10-05) is the
-   release's reading width (C9), not room for the panel, so intros, articles
-   and the glossary keep it with no panel (E124). A chapter's page doesn't
-   take it: its column is Featherboa's three columns' text, as without the
-   preview (--reading-width above; ScriptureLayout.astro places it), the
-   Notebook open or closed, so opening, minimizing and closing the panel
-   change no width (Featherboa's Phase 5, BS-15). It had 52 closed and 48
-   open (BVJ, 2026-10-08, room once kept for the Greek tab) until then.
-   data-desk-expanded, the open notebook's room, is stamped before first
-   paint (Layout.astro), so a page opening with it open never reflows. */
+   release's reading width (C9), and /desk's LIT panes keep it
+   (.desk-lit__text, desk.css). No public page takes it: a chapter's column
+   is Featherboa's three columns' text, as without the preview
+   (--reading-width above; ScriptureLayout.astro places it), the Notebook
+   open or closed, so opening, minimizing and closing the panel change no
+   width (Featherboa's Phase 5, BS-15), and intros, articles, the glossary,
+   and Home keep their column too, as the record has them (Checkpoint A;
+   they had 52 with no panel from E124 until then). A chapter had 52 closed
+   and 48 open (BVJ, 2026-10-08, room once kept for the Greek tab) until
+   Phase 5. data-desk-expanded, the open notebook's room, is stamped before
+   first paint (Layout.astro), so a page opening with it open never
+   reflows. */
 html[data-desk] {
   --reading-measure: 52;
 }

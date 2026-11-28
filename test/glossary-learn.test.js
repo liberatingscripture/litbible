@@ -94,23 +94,26 @@ test("Where it appears: today's numbers, in the margin on a computer, under the 
   assert.match(page, /href=\{`#places-\$\{data\.id\}`\}/);
   assert.match(page, /id=\{`places-\$\{data\.id\}`\}/);
   assert.match(css, /\.entry-places:target/);
-  // The margin only where it fits and the desk is off; under the entry
-  // otherwise. In the margin the entry is a grid that grows to hold the note,
-  // so a long note never runs into the next entry (an absolute note did, on
-  // 16 of 47 entries).
-  const margin = css.match(/@media screen and \(min-width: 1100px\)\s*\{(\s*html:not\(\[data-desk\]\) \.entry:has[\s\S]*?)\n\}/);
+  // The margin where it fits, Study on or off (Checkpoint A: Study draws
+  // nothing beside an entry); under the entry otherwise. In the margin the
+  // entry is a grid that grows to hold the note, so a long note never runs
+  // into the next entry (an absolute note did, on 16 of 47 entries).
+  const margin = css.match(/@media screen and \(min-width: 1100px\)\s*\{(\s*\.entry:has[\s\S]*?)\n\}/);
   assert.ok(margin, "the margin's media block, from 1100px as the Read page's");
   // The column is the chapter's rule (38px kept at the left, the margin's 320
   // kept), and the note's width is the margin's one width, narrower only
   // where the window holds less (never past its 16px edge).
-  const column = css.match(/@media screen and \(min-width: 1100px\)\s*\{\s*html:not\(\[data-desk\]\) \.gloss-col\s*\{([\s\S]*?)\n  \}/);
+  const column = css.match(/@media screen and \(min-width: 1100px\)\s*\{\s*\.gloss-col\s*\{([\s\S]*?)\n  \}/);
   assert.ok(column, "the column's media block");
   assert.match(column[1], /left: max\(\s*38px/);
   assert.match(column[1], /100% - var\(--col-margin\) - var\(--reading-width\) - 16px/);
   assert.match(margin[1], /width: min\(\s*calc\(var\(--col-margin\) - var\(--space-5\)\),\s*calc\(100cqw - 32px/);
-  assert.match(margin[1], /html:not\(\[data-desk\]\) \.entry:has\(> \.entry-occ\)\s*\{[^}]*display: grid/);
-  assert.match(margin[1], /html:not\(\[data-desk\]\) \.entry > \.entry-occ\s*\{[^}]*grid-column: 2/);
+  assert.match(margin[1], /\.entry:has\(> \.entry-occ\)\s*\{[^}]*display: grid/);
+  assert.match(margin[1], /\.entry > \.entry-occ\s*\{[^}]*grid-column: 2/);
   assert.doesNotMatch(margin[1], /position: absolute/);
+  // Study keeps the page's column and margin: no rule of its own for either.
+  assert.doesNotMatch(css, /html:not\(\[data-desk\]\)/, "the margin doesn't wait for Study to be off");
+  assert.doesNotMatch(css, /html\[data-desk\] \.(gloss-col|glossary-entries|entry-body|entry-occ|entry(?=[\s{:>]))/, "no column or margin of Study's");
   // The full list is server-rendered: the script only hides batches.
   assert.match(page, /form\.refs\.map/);
 });

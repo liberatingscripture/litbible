@@ -366,16 +366,19 @@
   and `--char` values (`FIRST_PAINT.ch` and `.char`; `.col` restates the
   `--col-*` widths), and `test/desk-margin.test.js` holds them together.
   Two shared widths:
-  **`--reading-width`** for long-form reading (Chapter View, intros, Read
-  View, article bodies), the text column itself, so a surface with side
-  padding adds it on top. Featherboa's column ("Sizes, space, and the
-  measure") is 660px (`--col-text`) held between 45 and 75 `--char` a line,
-  so a larger size or a wider face shortens the count and the bounds hold
-  it. **With the Study preview on, a chapter's page keeps that column**, the
-  Notebook open or closed (Phase 5; the pre-paint placement restates it as
-  `openingColumn`, `desk-margin.mjs`), and only widths the reader dragged
-  count in `--ch` (`--desk-measure` × `--ch`, `global.css`); intros,
-  articles and the glossary take `--reading-measure` (52) × `--ch`. The drag
+  **`--reading-width`** for long-form reading (a chapter, intros, article
+  bodies, the glossary, Home's passage and letter), the text column itself, so a
+  surface with side padding adds it on top. Featherboa's column ("Sizes,
+  space, and the measure") is 660px (`--col-text`) held between 45 and 75
+  `--char` a line, so a larger size or a wider face shortens the count and
+  the bounds hold it. **With the Study preview on, every page keeps that
+  column**: a chapter's, the Notebook open or closed (Phase 5; the
+  pre-paint placement restates it as `openingColumn`, `desk-margin.mjs`),
+  where only widths the reader dragged count in `--ch` (`--desk-measure` ×
+  `--ch`, `global.css`), and the pages Study draws nothing beside (intros,
+  articles, the glossary with its margin, Home), which had the desk's 52
+  from E124 until Checkpoint A. That 52 (`--reading-measure` × `--ch`) is
+  /desk's LIT panes' alone (`.desk-lit__text`, `desk.css`). The drag
   is held to 45 to 75 of the face's characters (`measureRange`; SZ-17):
   37.8 to 62.8 `--ch` in Source Sans 3, 30.8 to 51.3 in Atkinson, and 66.3
   to 110.4 in OpenDyslexic, whose 45 characters are wider than 660px, so it

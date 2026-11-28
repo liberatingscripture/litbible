@@ -270,7 +270,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      Everywhere else there is no panel, no Notebook button (a `:has()` rule in
      global.css, held to the list by `test/desk-frame.test.js`), and the
      desk's code isn't loaded (the glossary takes only its headings' fit,
-     `glossary-titles.js`, and keeps the 52 measure). **A new reading
+     `glossary-titles.js`), and the page keeps its own column and margin,
+     as with the preview off (Checkpoint A). **A new reading
      surface needs an entry in both, and a `deskSurface`.**
      Floating panels keep to `panelRoom()` (`src/scripts/desk-frame.js`):
      the window's width less `dockWidth()`, or the whole window where that
@@ -289,8 +290,10 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      column** (SZ-13, SZ-20, BS-15): 660px held to 45 to 75 of the face's
      characters, in the three columns (220, 660, 320) as without the
      preview, the quiet side giving way from 1100px, the notebook open or
-     closed, the panel taking the margin. Intros, articles and the
-     glossary take the release's 52 (`--reading-measure` × `--ch`).
+     closed, the panel taking the margin. Intros, articles, the glossary
+     and Home keep their own columns too (Checkpoint A; from E124 they had
+     the release's 52, which is now /desk's LIT panes' alone:
+     `--reading-measure` × `--ch` on `.desk-lit__text`).
      `html[data-desk-expanded]`, which Layout.astro's pre-paint script
      stamps so a page opening with the notebook open never reflows, and
      which margin.js sets and clears inside `keepReadingPlace`, places the
