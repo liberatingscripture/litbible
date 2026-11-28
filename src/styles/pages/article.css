@@ -27,6 +27,15 @@
   padding-inline: var(--space-3);
 }
 
+/* A phone's text has 24 at each side (SZ-18), as the Read page's has;
+   under 360px the 12 above stays, so a long word keeps its room (Q179). */
+@media screen and (min-width: 360px) and (max-width: 699px) {
+  .article-top__inner,
+  .article__card {
+    padding-inline: var(--space-5);
+  }
+}
+
 @media screen and (min-width: 1100px) {
   html:not([data-desk]) .article-top__inner,
   html:not([data-desk]) .article__card {
@@ -62,6 +71,15 @@
   line-height: var(--leading-title);
   letter-spacing: normal;
   color: var(--color-text);
+}
+
+/* In OpenDyslexic a title's longest word can be wider than a phone's column
+   ("Faithfulness" is 7.88em, 379px at the Title size), and a title can't
+   break a word, so on a narrow screen it follows the window's width, as the
+   glossary's entry titles do: 10vw holds a word of 8.6em in the 312px column
+   a 360 phone leaves, and from about 480px the Title size is the smaller. */
+html[data-font="dyslexic"] .article__title {
+  font-size: min(calc(var(--size-title) * var(--heading-scale, 1)), 10vw);
 }
 
 .article__byline {

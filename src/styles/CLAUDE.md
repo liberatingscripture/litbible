@@ -130,9 +130,10 @@
      rather than 50rem), `reading-page.css` (under 360px at Extra large, a
      chapter's column gives up 12px of each side, so a verse number and
      its first word, which share a line, fit: "10 Straightaway,ᵐ," Mark
-     1:10), and `pages/glossary.css` (an entry's title follows
+     1:10), `pages/glossary.css` (an entry's title follows
      the window's width, since "acknowledgement" outgrew a 320px phone's
-     column). Prefer
+     column), and `pages/article.css` (an article's title follows it too,
+     at 10vw, since “Faithfulness” outgrew a 390px phone's). Prefer
      **buying back space over shrinking type** — an accessibility font is the
      last thing that should be made smaller. The header keeps the menu button
      until 900px rather than compressing the places; the hero scroll's
@@ -413,6 +414,18 @@
   "Where it appears" is drawn in its margin. `openingColumn` and
   `FIRST_PAINT.computer` (`desk-margin.mjs`) restate the chapter's rule for the pre-paint script, which asks
   `matchMedia` the same query; `test/desk-margin.test.js` holds them to it.
+- **A phone's text has 24px at each side** (SZ-18; `SITE-FEATHERBOA.md`,
+  the table under "Three columns"), from 360px to 699px: a chapter's and an
+  introduction's `.scripture-main` (`ScriptureLayout.astro`), the
+  glossary's `.gloss-col`, and an article's column. Under 360px those
+  three keep their narrower sides (16 on the Read page, 4 there in
+  OpenDyslexic at Extra large; 12 on the glossary and an article), so a
+  verse's first word, which shares an unbreakable line with its number,
+  keeps its room (queue Q179). Every page on `--gutter` (global.css: Home,
+  the articles index) and the pages Phase 7 drew at 24 (About and the
+  pages like it) have 24 at every phone width. In OpenDyslexic at Extra large a few words are
+  wider than 312px (“hardship/evil/harm,” 334): from 360 they run into the
+  right side's 24 and stay on the screen.
 - **What the margin holds is one width** (Featherboa's Phase 5):
   `calc(var(--col-margin) - var(--space-5))`, 296px, `--space-5` right of
   the text. A margin note (`NOTE_WIDTH`, `desk-notes.mjs`), a note's circle

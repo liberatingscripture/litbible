@@ -31,6 +31,15 @@
   padding: var(--space-3) var(--space-3) 0;
 }
 
+/* A phone's text has 24 at each side (SZ-18), as the Read page's has;
+   under 360px the 12 above stays, so an entry's long title keeps its room
+   (Q179). */
+@media screen and (min-width: 360px) and (max-width: 699px) {
+  .gloss-col {
+    padding-inline: var(--space-5);
+  }
+}
+
 /* The text's width in pixels at the column's own size, so the note in the
    margin (a smaller size) can be placed from it. */
 @property --gloss-rw {

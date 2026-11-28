@@ -76,7 +76,12 @@ test("a menu is a control and a panel of text takes the reader's size and spacin
   assert.match(body(".lit-panel--menu"), /--panel-scale:\s*var\(--control-scale, 1\);/);
   const text = body(".lit-panel--footnote");
   assert.match(text, /--panel-scale:\s*var\(--reading-scale, 1\);/);
-  assert.match(text, /line-height:\s*calc\(1\.55 \+ var\(--reading-leading-extra, 0\)\);/);
+  // At the Margin size, a note beside a line (SITE-FEATHERBOA.md, "Ten sizes").
+  assert.match(text, /font-size:\s*calc\(var\(--size-margin\) \* var\(--panel-scale, 1\)\);/);
+  assert.match(text, /line-height:\s*calc\(var\(--leading-margin\) \+ var\(--reading-leading-extra, 0\)\);/);
+  const preview = body(".lit-panel--preview .ref-preview__text");
+  assert.match(preview, /font-size:\s*calc\(var\(--size-margin\) \* var\(--panel-scale, 1\)\);/);
+  assert.match(preview, /line-height:\s*calc\(var\(--leading-margin\) \+ var\(--reading-leading-extra, 0\)\);/);
 });
 
 test("every size inside the shared panel multiplies by the panel's scale", () => {

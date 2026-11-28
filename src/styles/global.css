@@ -81,7 +81,10 @@
   --cta-text: var(--green);
 
   /* Layout system */
-  --gutter: clamp(1.25rem, 4vw, 2.5rem); /* keep content off screen edges */
+  /* Keeps content off the screen's edges: a phone's 24 at each side (SZ-18;
+     SITE-FEATHERBOA.md, the table under "Three columns"), growing with the
+     window from 600px. */
+  --gutter: clamp(var(--space-5), 4vw, 2.5rem);
   --content-max: 1200px;                 /* default readable width */
   --container-max: 1400px;               /* wider container when needed */
 
@@ -1284,12 +1287,16 @@ html[data-terms="off"] .chapter-paragraphs:not([data-own-marks]) .term {
 }
 
 /* A footnote, a key term's card and a reference preview are text to read, so
-   they take the reader's size and line spacing whole. After the menu's rule:
-   a panel is never both, and this one would be the one to keep. Long
+   they take the reader's size and line spacing whole, at the Margin size: a
+   note beside a line, which a footnote is in the margin and stands in for as
+   the popover and a phone's sheet (SITE-FEATHERBOA.md, "Ten sizes"; a margin
+   note, an article's footnotes, and Home's are the same). After the menu's
+   rule: a panel is never both, and this one would be the one to keep. Long
    footnotes scroll inside the popover instead of overflowing the viewport. */
 .lit-panel--footnote {
   --panel-scale: var(--reading-scale, 1);
-  line-height: calc(1.55 + var(--reading-leading-extra, 0));
+  font-size: calc(var(--size-margin) * var(--panel-scale, 1));
+  line-height: calc(var(--leading-margin) + var(--reading-leading-extra, 0));
   max-height: min(55vh, calc(420px * var(--panel-scale, 1)));
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -2362,12 +2369,12 @@ button.greek-cmd {
   outline-offset: 2px;
 }
 
-/* Scripture reference previews (ref-preview.js): the verses themselves, set a
-   step larger than a footnote because they are the thing being read. Like the
-   footnote popover they take the reader's text size and line spacing. */
+/* Scripture reference previews (ref-preview.js): the verses themselves, at the
+   panel's size, the Margin size a footnote takes, with the reader's text size
+   and line spacing. (They were once meant a step larger; queue Q180.) */
 .lit-panel--preview .ref-preview__text {
-  font-size: calc(0.95rem * var(--panel-scale, 1));
-  line-height: calc(1.55 + var(--reading-leading-extra, 0));
+  font-size: calc(var(--size-margin) * var(--panel-scale, 1));
+  line-height: calc(var(--leading-margin) + var(--reading-leading-extra, 0));
 }
 
 .ref-preview__vn {

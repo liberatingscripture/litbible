@@ -309,6 +309,17 @@ const deskSurface = pagefindType === "scripture" ? "chapter" : pagefindType === 
         padding: 12px 16px 64px;
       }
 
+      /* A phone's text has 24 at each side (SZ-18; SITE-FEATHERBOA.md, the
+         table under "Three columns"). Under 360px the 16 above stays, so a
+         verse's first word, which shares an unbreakable line with its
+         number, keeps its room (reading-page.css; queue Q179). */
+      @media screen and (min-width: 360px) and (max-width: 699px) {
+        .scripture-main {
+          padding-right: var(--space-5);
+          padding-left: var(--space-5);
+        }
+      }
+
       /* Three columns on a computer (SZ-13, SZ-20; SITE-FEATHERBOA.md,
          "Three columns, always the same widths"): a 220 quiet side, the
          text, and a 320 margin for the reader's notes and footnotes, the
