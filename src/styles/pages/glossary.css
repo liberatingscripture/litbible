@@ -7,8 +7,10 @@
 
 /* ---------- The column ----------
    The Read page's own: the text's measure, placed as ScriptureLayout places
-   .scripture-main (a 220 quiet side, the text, a 320 margin, centered
-   together), so "Where it appears" has the margin to sit in on a computer.
+   an introduction's .scripture-main (a 220 quiet side, the text, a 320
+   margin, centered together, the margin giving way first in a narrower
+   window; a chapter keeps its 320 from 1100px, SZ-20, queue Q152), so
+   "Where it appears" has the margin to sit in on a computer.
    The page follows the Display tray (src/styles/CLAUDE.md, "The Display
    tray," rule 1): the size once, here; the titles by --heading-scale and
    every other rem size by --reading-scale; the line-spacing extra here, for

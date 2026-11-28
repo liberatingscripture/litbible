@@ -246,9 +246,10 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      **The open notebook keeps its room, minimized or expanded** (BS-15,
      Featherboa's Phase 5, reversing BVJ's "only the expanded notebook makes
      room" of 2026-10-14): the column is the same open or closed (rule 4), so
-     where the margin holds the panel (from about 1250px at the default face
-     and size) opening, minimizing, and closing it move no scripture, and
-     below that only opening and closing do. The dragged widths and the
+     where the margin holds the panel (from about 1247px windows at the
+     default face and size) opening, minimizing, and closing it move no
+     scripture, and below that only opening and closing do (16px at most
+     from 1100, SZ-20). The dragged widths and the
      column's move left hold while it is open, the minimized tab at the
      window's edge; floating, the column moves only as far as the tab needs
      (`placeFloating`).
@@ -285,10 +286,10 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      `search` and `change` as well as `input`, since the browser's own clear
      sends no `input` (LV3-1, NB3-6).
   4. **While the preview is on, a chapter's page keeps Featherboa's
-     column** (SZ-13, BS-15): 660px held to 45 to 75 of the face's
+     column** (SZ-13, SZ-20, BS-15): 660px held to 45 to 75 of the face's
      characters, in the three columns (220, 660, 320) as without the
-     preview, the notebook open or closed, the panel taking the margin (the
-     48 once kept for the Greek tab is gone). Intros, articles and the
+     preview, the quiet side giving way from 1100px, the notebook open or
+     closed, the panel taking the margin. Intros, articles and the
      glossary take the release's 52 (`--reading-measure` × `--ch`).
      `html[data-desk-expanded]`, which Layout.astro's pre-paint script
      stamps so a page opening with the notebook open never reflows, and
@@ -298,7 +299,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      repeats `firstPaint` (`desk-margin.mjs`), which works out the opening
      column (`openingColumn`) from the reader's face and text size
      (`FIRST_PAINT`, held to global.css, tokens.css and ScriptureLayout.astro
-     by `test/desk-margin.test.js`) and the window less its scrollbar. Too
+     by `test/desk-margin.test.js`), the window less its scrollbar, and
+     `matchMedia`'s answer for 1100 (`FIRST_PAINT.computer`). Too
      narrow, the notebook floats and folds, keeping the column; widths kept
      in a wider window are given way as `placeWithWidths` gives them, or
      left off. A change to the column's CSS, or to the placement rules,

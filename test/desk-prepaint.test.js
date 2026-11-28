@@ -70,6 +70,7 @@ function run({
   const store = new Map(Object.entries(stored));
   const sessionStore = new Map(Object.entries(session));
   const replaced = [];
+  const asked = [];
   const page = {
     document: {
       documentElement: {
@@ -94,6 +95,13 @@ function run({
     history: { state: null, replaceState: (_s, _t, url) => replaced.push(url) },
     navigator: { userAgent: ua, maxTouchPoints: touch, userAgentData: uaData },
     innerWidth: viewport + scrollbar,
+    // A width media query, read as a browser reads it: against the window,
+    // its scrollbar included. What the script asks is kept in `asked`.
+    matchMedia: (query) => {
+      asked.push(query);
+      const min = /^\(min-width:\s*([\d.]+)px\)$/.exec(query);
+      return { matches: Boolean(min) && viewport + scrollbar >= Number(min[1]) };
+    },
     getComputedStyle: () => ({ fontSize: `${rootPx}px` }),
     deskFit,
     deskPanel,
@@ -102,7 +110,7 @@ function run({
   const fn = new Function("appUa", "appUaFlags", ...Object.keys(page), match[1]);
   fn(APP_PLATFORM_UA.source, APP_PLATFORM_UA.flags, ...Object.values(page));
   for (const k of Object.keys(html)) delete attrs[k];
-  return { attrs, stored: Object.fromEntries(store), replaced, props };
+  return { attrs, stored: Object.fromEntries(store), replaced, props, asked };
 }
 
 test("the script is in Layout.astro where this test expects it", () => {
@@ -532,7 +540,8 @@ test("the script decides as firstPaint does, for every font, size and window", (
           const session = kept ? { "lit-desk-measure": String(kept.measure), "lit-desk-width": String(kept.width) } : {};
           for (let viewport = 600; viewport <= 1800; viewport += 7) {
             const r = run({ stored: expandedStart, session, viewport, html, rootPx });
-            const want = firstPaint({ viewport, ch, char, kept, range });
+            // The window, as the media query reads it: the page and run()'s 15px scrollbar.
+            const want = firstPaint({ viewport, windowWidth: viewport + 15, ch, char, kept, range });
             const at = JSON.stringify({ font, size, rootPx, kept, viewport });
             assert.equal("data-desk-expanded" in r.attrs, want.expanded, at);
             assert.equal("data-desk-widths" in r.attrs, Boolean(want.widths), at);
@@ -542,6 +551,26 @@ test("the script decides as firstPaint does, for every font, size and window", (
       }
     }
   }
+});
+
+// SZ-20: from an 1100px window a chapter's column keeps the 320 margin, and
+// the stylesheet decides that by its media query, which counts the window's
+// scrollbar. The script asks the same query, so the two can't part at a
+// fractional zoom, and firstPaint is handed the same window.
+test("SZ-20: the script asks the stylesheet's media query, so the window's scrollbar counts as it does there", () => {
+  assert.deepEqual(run({ stored: expandedStart, viewport: 1085 }).asked, [`(min-width:${FIRST_PAINT.computer}px)`]);
+  // A 1090px page is a computer's in a 1105px window, its margin kept whole
+  // and the column moved 16px; with no scrollbar it is a tablet's, centered,
+  // and the column moves as far as the panel needs.
+  for (const [scrollbar, move] of [[15, 16], [0, 121]]) {
+    const r = run({ stored: expandedStart, viewport: 1090, scrollbar });
+    const want = firstPaint({ viewport: 1090, windowWidth: 1090 + scrollbar, ch: chPx(), char: charPx() });
+    assert.equal(want.shift, move, String(scrollbar));
+    assert.deepEqual(r.props, stamps(want), String(scrollbar));
+  }
+  // Nothing is asked where no column is placed: no desk, or kept widths.
+  assert.deepEqual(run({ stored: { "lit-desk-min": "0" }, viewport: 1085 }).asked, []);
+  assert.deepEqual(run({ stored: expandedStart, session: { "lit-desk-measure": "50", "lit-desk-width": "360" }, viewport: 1440 }).asked, []);
 });
 
 /* ── Painted once, in place (E137) ───────────────────────────────────── */
@@ -559,24 +588,28 @@ const WINDOWS = [1100, 1280, 1440];
 /**
  * The column a chapter opens at, as the page would be measured before the
  * desk's code moves anything: Featherboa's three columns, the text at 660px
- * held to 45 to 75 of the face's characters (openingColumn, which Layout.astro's
- * script and ScriptureLayout.astro's rule both work out).
+ * held to 45 to 75 of the face's characters, the margin kept whole from an
+ * 1100px window (openingColumn, which Layout.astro's script and
+ * ScriptureLayout.astro's rule both work out). The window is the page and
+ * run()'s 15px scrollbar unless given.
  */
-function opening({ viewport, font = "", size = "", rootPx = 16 }) {
-  return openingColumn({ viewport, char: charPx({ font, size, rootPx }) });
+function opening({ viewport, windowWidth = viewport + 15, font = "", size = "", rootPx = 16 }) {
+  return openingColumn({ viewport, windowWidth, char: charPx({ font, size, rootPx }) });
 }
 
 test("E137: the move left is stamped before paint exactly as placeInMargin will make it", () => {
   // The moves a reader gets, by window, at the default root size. Source Sans 3
-  // and Atkinson open at 660px at both sizes, so they move alike; OpenDyslexic's
-  // 45 characters are wider than 660px (705px at Medium, 901px at Extra large).
+  // and Atkinson open at 660px at both sizes, so they move alike: at 1100 the
+  // column keeps the whole 320 margin (SZ-20), which leaves the panel 264, 16
+  // short of its 280. OpenDyslexic's 45 characters are wider than 660px (705px
+  // at Medium, 901px at Extra large).
   const expected = {
-    "Source Sans 3 Medium": [124, 0, 0],
-    "Source Sans 3 Extra large": [124, 0, 0],
-    "Atkinson Hyperlegible Medium": [124, 0, 0],
-    "Atkinson Hyperlegible Extra large": [124, 0, 0],
+    "Source Sans 3 Medium": [16, 0, 0],
+    "Source Sans 3 Extra large": [16, 0, 0],
+    "Atkinson Hyperlegible Medium": [16, 0, 0],
+    "Atkinson Hyperlegible Extra large": [16, 0, 0],
     "OpenDyslexic Medium": [null, 6, 0], // null: too narrow, the notebook floats and folds
-    "OpenDyslexic Extra large": [null, null, 32],
+    "OpenDyslexic Extra large": [null, null, 16],
   };
   for (const [fontName, font] of Object.entries(FONTS)) {
     for (const [sizeName, size] of Object.entries(SIZES)) {
@@ -638,9 +671,10 @@ test("E137: every font, size and window gets the move placeInMargin makes", () =
 });
 
 test("Featherboa's Phase 5: where the margin holds the notebook, opening it moves nothing", () => {
-  // From a 1232px page at the default face and size the 320px margin, less the
-  // edge and gap, holds the notebook at its 280px or more, so nothing is stamped
-  // but the open notebook itself, minimized or expanded.
+  // From a 1232px page at the default face and size the margin (336px there,
+  // the three columns centered), less the column's padding, the gap and the
+  // edge, holds the notebook at its 280px or more, so nothing is stamped but
+  // the open notebook itself, minimized or expanded.
   for (const viewport of [1232, 1265, 1425, 1600]) {
     for (const stored of [expandedStart, { "lit-desk-preview": "on" }]) {
       const r = run({ stored, viewport });
@@ -650,13 +684,23 @@ test("Featherboa's Phase 5: where the margin holds the notebook, opening it move
   }
   // A pixel narrower, the column moves the one pixel the notebook needs.
   assert.equal(run({ stored: expandedStart, viewport: 1231 }).props[MOVE_PROP], "-1px 0");
+  // From a 1200px page the move grows as the margin narrows to 320, and from
+  // there to an 1100px window the column keeps the whole 320 (SZ-20), which
+  // leaves the panel 264 beside the column's padding, the gap and the edge:
+  // the column moves those 16px, minimized or expanded, and no further.
+  assert.equal(run({ stored: expandedStart, viewport: 1216 }).props[MOVE_PROP], "-8px 0");
+  for (const viewport of [1085, 1100, 1150, 1185, 1199]) {
+    for (const stored of [expandedStart, { "lit-desk-preview": "on" }]) {
+      assert.equal(run({ stored, viewport }).props[MOVE_PROP], "-16px 0", `${viewport} ${JSON.stringify(stored)}`);
+    }
+  }
 });
 
 test("BS-15: a minimized Notebook is stamped exactly as an expanded one; nothing for a closed one or with the desk off", () => {
   // 1085px (an 1100px window less its scrollbar): where an open notebook moves
-  // the column 124px.
+  // the column 16px (SZ-20: the margin kept at 320 leaves the panel 264).
   const moved = run({ stored: expandedStart, viewport: 1085 });
-  assert.equal(moved.props[MOVE_PROP], "-124px 0");
+  assert.equal(moved.props[MOVE_PROP], "-16px 0");
   const minimized = [
     { "lit-desk-preview": "on" }, // open and minimized, the default
     { "lit-desk-preview": "on", "lit-desk-min": "1" },

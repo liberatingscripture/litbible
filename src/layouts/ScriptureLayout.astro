@@ -308,24 +308,53 @@ const deskSurface = pagefindType === "scripture" ? "chapter" : pagefindType === 
         padding: 12px 16px 64px;
       }
 
-      /* Three columns on a computer (SZ-13; SITE-FEATHERBOA.md, "Three
-         columns, always the same widths"): a 220 quiet side, the text, and a
-         320 margin Phase 5 gives the reader's notes, the three centered
-         together, so the text sits half their difference (50px) left of the
-         window's middle and only the outer space grows. Where the window
-         holds less, the margin gives way first, the text keeping 220 on its
-         left, and once that would pass the middle the column is centered, as
-         on a tablet or a phone. The 16px is the column's own padding. With
-         the Study preview on, a chapter keeps them, the Notebook open or
-         closed (Featherboa's Phase 5), and the Notebook panel takes the
-         margin; only widths the reader dragged place the column instead,
-         against the Notebook (global.css). An intro keeps the desk's
-         centered column. The desk's pre-paint placement restates this rule
-         (openingColumn, src/lib/desk-margin.mjs; test/desk-margin.test.js
-         holds the two together). */
-      @media screen {
-        :global(html:not([data-desk])) .scripture-main,
+      /* Three columns on a computer (SZ-13, SZ-20; SITE-FEATHERBOA.md,
+         "Three columns, always the same widths"): a 220 quiet side, the
+         text, and a 320 margin for the reader's notes and footnotes, the
+         three centered together, so the text sits half their difference
+         (50px) left of the window's middle and only the outer space grows.
+         From an 1100px window (the media query's width, its scrollbar
+         included) the margin keeps its 320 where the window holds less than
+         the three, and the quiet side gives way: the text's left edge is the
+         smaller of the centered three's and the page less the margin and the
+         text, the column's box never nearer the page's left edge than 38px
+         (KEEP_LEFT, src/lib/desk-margin.mjs: room for Study's marks and a
+         footnote's Pin), so a face whose 45 characters are wider than 660
+         (OpenDyslexic at Large and Extra large) gives up some of the margin
+         near 1100 rather than the text's last bit of room. Under 1100
+         the base rule above centers the column, as on a tablet or a phone:
+         a jump at 1100, where the record's table moves the notes and
+         footnotes from a panel over the right edge into the margin. The 16px
+         is the column's own padding. With the Study preview on, a chapter
+         keeps the same column, the Notebook open or closed (Featherboa's
+         Phase 5), and the Notebook panel takes the margin; only widths the
+         reader dragged place the column instead, against the Notebook
+         (global.css). The desk's pre-paint placement restates this rule
+         (openingColumn and FIRST_PAINT.computer, src/lib/desk-margin.mjs;
+         test/desk-margin.test.js holds the two together). */
+      @media screen and (min-width: 1100px) {
+        :global(html:not([data-desk])) .scripture-layout--scripture .scripture-main,
         :global(html[data-desk]:not([data-desk-expanded][data-desk-widths])) .scripture-layout--scripture .scripture-main {
+          margin-left: max(
+            38px,
+            min(
+              calc((100% - var(--reading-width)) / 2 - (var(--col-margin) - var(--col-side)) / 2 - 16px),
+              calc(100% - var(--col-margin) - var(--reading-width) - 16px)
+            )
+          );
+          margin-right: auto;
+        }
+      }
+
+      /* An introduction keeps Phase 4's placement: where the window holds
+         less than the three columns the margin gives way first, the text
+         keeping 220 on its left, and once that would pass the middle the
+         column is centered. Nothing is drawn in an introduction's margin, so
+         it has no 320 to keep (SZ-20), as articles and the glossary keep the
+         same rule until they use theirs (article.css, glossary.css). With
+         the Study preview on it keeps the desk's centered column. */
+      @media screen {
+        :global(html:not([data-desk])) .scripture-layout--intro .scripture-main {
           margin-left: max(
             0px,
             calc((100% - var(--reading-width)) / 2 - (var(--col-margin) - var(--col-side)) / 2 - 16px),

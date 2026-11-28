@@ -40,8 +40,11 @@ export const EDGE = 16; // between the panel and the window's edge
 // Phase 5 a chapter opens at Featherboa's column, the Notebook open or
 // closed (openingColumn below), so at the default font and size nothing
 // moves from about 1247px windows (a 1232px page), where the panel gets
-// 280px; it gets 296px at 1280 and 376px at 1440. Below that the column
-// moves left as far as the panel needs, 124px at an 1100px window, and
+// 280px; it gets 296px at 1280 and 376px at 1440. From an 1100px window
+// to there the column keeps the whole 320 margin (SZ-20), which leaves the
+// panel 264px once the column's padding, the gap and the edge are taken, so
+// the column moves 16px at most. Under 1100 the column is centered and
+// moves left as far as the panel needs, 124px at a 1099px window, and
 // under about 1065px the notebook floats. (At the 48 measure chapters had
 // while it was open, from 2026-10-08, nothing moved from about 1194px.)
 export const MIN_WIDTH = 280;
@@ -403,7 +406,9 @@ export function widestMeasure({ viewport, parentLeft, ch, pad, width, keepLeft =
 // It reads the chapter's column from the reader's settings, from these
 // values, which test/desk-margin.test.js holds to tokens.css, global.css
 // and ScriptureLayout.astro. The window is the width the script sees less a
-// scrollbar's, which the page reserves (scrollbar-gutter) before it has one.
+// scrollbar's, which the page reserves (scrollbar-gutter) before it has one;
+// whether it is a computer's (`computer`) the script asks the media query
+// the stylesheet asks, scrollbar included, so the two never disagree.
 export const FIRST_PAINT = {
   pad: 32, // .scripture-main's side padding (ScriptureLayout.astro)
   body: 1.33, // the column's font size at Medium, in rem (tokens.css, --size-scripture)
@@ -417,6 +422,9 @@ export const FIRST_PAINT = {
   // Featherboa's three columns, in px: the quiet side, the text, and the
   // margin (tokens.css's --col-side, --col-text and --col-margin)
   col: { side: 220, text: 660, margin: 320 },
+  // The window's width from which a chapter's column keeps the whole margin
+  // (openingColumn; SZ-20): ScriptureLayout.astro's `min-width` media query
+  computer: 1100,
   // The range a kept measure is held to, by data-font (measureRange)
   range: MEASURE_RANGES,
   // --reading-scale, by data-size (global.css; "" is Medium)
@@ -465,24 +473,37 @@ export const MOVE_PROP = "--desk-move";
  * characters (global.css's --reading-width), and placed as
  * ScriptureLayout.astro places it. The quiet side, the text and the margin
  * are centered together, so the text sits half the side and margin's
- * difference (50px) left of the middle; where the window holds less, the
- * margin gives way first, the text keeping the side's 220 on its left, and
- * where that would pass the middle the column is centered.
+ * difference (50px) left of the middle. On a computer, from an 1100px window
+ * (FIRST_PAINT.computer), where the window holds less than the three the
+ * quiet side gives way and the margin keeps its 320 (SZ-20): the text ends
+ * the margin's width from the page's right edge, and the column's box keeps
+ * KEEP_LEFT on its left, as the desk's placements do, so a face whose 45
+ * characters are wider than 660 (OpenDyslexic at Large and Extra large)
+ * gives up some of the margin there instead. Under 1100 the column is
+ * centered, as on a tablet: a jump at 1100, where the record's table moves
+ * the notes from a panel into the margin.
  *
  * @param {object} m
  * @param {number} m.viewport the width of the column's containing box: the
  *   page's on a chapter (clientWidth)
+ * @param {number} [m.windowWidth] the window's width as the media query
+ *   reads it (innerWidth, its scrollbar included); `viewport` when not given
  * @param {number} m.char px per character at the column's size (one --char)
  * @param {number} [m.pad] the column's side padding, both sides together
  * @returns {{ width: number, left: number, right: number }} the text's
  *   width, and the column's box (the text and its padding), in px from the
  *   containing box's left edge
  */
-export function openingColumn({ viewport, char, pad = FIRST_PAINT.pad }) {
+export function openingColumn({ viewport, windowWidth = viewport, char, pad = FIRST_PAINT.pad }) {
   const { side, text, margin } = FIRST_PAINT.col;
   const width = Math.max(LINE_CHARS.min * char, Math.min(text, LINE_CHARS.max * char));
   const half = (viewport - width) / 2;
-  const left = Math.max(0, half - (margin - side) / 2 - pad / 2, Math.min(half - pad / 2, side - pad / 2));
+  // The text's left edge: the three centered together, or the page less the
+  // margin and the text where that is further left, the box held KEEP_LEFT
+  // in; centered on a tablet.
+  const computer = windowWidth >= FIRST_PAINT.computer;
+  const at = computer ? Math.min(half - (margin - side) / 2, viewport - margin - width) : half;
+  const left = Math.max(computer ? FIRST_PAINT.keepLeft : 0, at - pad / 2);
   return { width, left, right: left + width + pad };
 }
 
@@ -502,6 +523,8 @@ export function openingColumn({ viewport, char, pad = FIRST_PAINT.pad }) {
  *
  * @param {object} m
  * @param {number} m.viewport the window's width, less its scrollbar
+ * @param {number} [m.windowWidth] the window's width as the media query
+ *   reads it, its scrollbar included (openingColumn); `viewport` when not given
  * @param {number} m.ch px per measure unit at the column's size (one --ch)
  * @param {number} [m.char] px per character at the column's size (one
  *   --char); the default face's, from `ch`, when not given
@@ -513,7 +536,7 @@ export function openingColumn({ viewport, char, pad = FIRST_PAINT.pad }) {
  * @returns {{ expanded: boolean, widths: { measure: number, width: number } | null,
  *   shift: number, center: number | null }}
  */
-export function firstPaint({ viewport, ch, char = (ch * CHAR[""]) / CH[""], kept = null, range = DEFAULT_RANGE }) {
+export function firstPaint({ viewport, windowWidth = viewport, ch, char = (ch * CHAR[""]) / CH[""], kept = null, range = DEFAULT_RANGE }) {
   const keepLeft = FIRST_PAINT.keepLeft;
   const lay = kept ? placeWithWidths({ viewport, parentLeft: 0, ch, pad: FIRST_PAINT.pad, keepLeft, range, ...kept }) : null;
   if (lay && !lay.over) {
@@ -528,7 +551,7 @@ export function firstPaint({ viewport, ch, char = (ch * CHAR[""]) / CH[""], kept
   // notebook floats and the column is painted where it stands; the few
   // pixels the tab at the window's edge may need come with the first
   // placement, as before.
-  const { left, right } = openingColumn({ viewport, char });
+  const { left, right } = openingColumn({ viewport, windowWidth, char });
   const need = MIN_WIDTH - (viewport - EDGE - (right + GAP));
   if (need > Math.max(0, left - keepLeft)) return { expanded: true, widths: null, shift: 0, center: null };
   // And its move: what MIN_WIDTH lacks of that room, which the left margin

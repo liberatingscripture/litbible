@@ -77,14 +77,19 @@ const link = () => [...panel().querySelectorAll("a")].find((x) => x.textContent 
 
 test("the margin's spot: --space-5 right of the text, the margin's 296 wide, narrower to the room, and none under the least", () => {
   assert.deepEqual(marginSpot({ textRight: 992.5, viewport: 1425 }), { left: 1016.5, width: 296 });
-  // 1100 with the Notebook minimized: its tab takes its room.
-  const tabbed = marginSpot({ textRight: 763.5, viewport: 1085, tab: true });
-  assert.equal(tabbed.left, 787.5);
-  assert.equal(tabbed.width, 1085 - MARGIN_EDGE - TAB_ROOM - 787.5);
+  // An 1100px window (a 1085px page) keeps the 320 margin (SZ-20): with the
+  // Notebook closed the text ends at 765 and the footnote is the margin's
+  // less the window's edge.
+  assert.deepEqual(marginSpot({ textRight: 765, viewport: 1085 }), { left: 789, width: 1085 - MARGIN_EDGE - 789 });
+  assert.equal(marginSpot({ textRight: 765, viewport: 1085 }).width, 280);
+  // With it minimized the column moves 16px for it and its tab takes its room.
+  const tabbed = marginSpot({ textRight: 749, viewport: 1085, tab: true });
+  assert.equal(tabbed.left, 773);
+  assert.equal(tabbed.width, 1085 - MARGIN_EDGE - TAB_ROOM - 773);
   // The panel showing: the footnote floats over it, so only the window's edge counts.
-  assert.equal(marginSpot({ textRight: 763.5, viewport: 1085 }).width, 1085 - MARGIN_EDGE - 787.5);
-  // 1100 with the Notebook closed: the text is centered and the margin too narrow.
-  assert.equal(marginSpot({ textRight: 872.5, viewport: 1085 }), null);
+  assert.equal(marginSpot({ textRight: 749, viewport: 1085 }).width, 296);
+  // A 1099px window is a tablet's: the text is centered and the margin too narrow.
+  assert.equal(marginSpot({ textRight: 872, viewport: 1084 }), null);
   const least = 992.5 + 24 + FOOTNOTE_LEAST + MARGIN_EDGE;
   assert.equal(marginSpot({ textRight: 992.5, viewport: least }).width, FOOTNOTE_LEAST);
   assert.equal(marginSpot({ textRight: 992.5, viewport: least - 1 }), null);
@@ -187,15 +192,17 @@ test("it floats over the Notebook: the Notebook growing doesn't push it aside (B
 
 test("the minimized Notebook's tab narrows it; with no room it opens as the popover, whole, with the same link (RP-26)", () => {
   root.setAttribute("data-desk-panel", "open"); // minimized: no data-desk-shown
-  viewport = 1085;
-  let ch = chapter({ textRight: 763.5 });
+  viewport = 1085; // an 1100px window, the column moved 16px for the Notebook
+  let ch = chapter({ textRight: 749 });
   attachChapter(ch.text);
   click(ch.letter("a"));
   assert.equal(panel().classList.contains("lit-panel--margin"), true);
-  assert.equal(panel().style.width, `${1085 - 16 - 40 - 787.5}px`);
+  assert.equal(panel().style.width, `${1085 - 16 - 40 - 773}px`);
   closePanel({ force: true });
   resetDom();
-  ch = chapter({ textRight: 872.5 });
+  viewport = 1084; // a tablet's 1099px window: the column centered, unmoved
+  root.removeAttribute("data-desk-panel");
+  ch = chapter({ textRight: 872 });
   attachChapter(ch.text);
   click(ch.letter("a"));
   assert.equal(panel().classList.contains("lit-panel--margin"), false, "the popover");

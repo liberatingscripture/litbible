@@ -300,14 +300,42 @@ test("openingColumn: at 1440 (a 1425px page) the page reads 220, 660 and 320, ce
   assert.equal(at.right, textRight + FIRST_PAINT.pad / 2);
 });
 
-test("openingColumn: a narrower window gives up the margin first, then centers the text", () => {
-  // 1150: the text keeps the 220 side on its left; the margin takes what's left.
-  assert.equal(openingColumn({ viewport: 1150, char: defaultChar }).left + FIRST_PAINT.pad / 2, 220);
-  // 1085: 220 would put the text past the middle, so it is centered.
-  assert.equal(openingColumn({ viewport: 1085, char: defaultChar }).left + FIRST_PAINT.pad / 2, (1085 - 660) / 2);
-  // The rules meet without a jump, at 1200 and at 1100.
-  near(openingColumn({ viewport: 1200, char: defaultChar }).left, 204, 1e-9);
-  near(openingColumn({ viewport: 1100, char: defaultChar }).left, 204, 1e-9);
+// SZ-20: a computer's 320 margin holds the notes and footnotes beside the
+// line, so from an 1100px window (FIRST_PAINT.computer, the media query's
+// width, its scrollbar included) the quiet side gives way and the margin
+// keeps its 320. Each window here is its page and a 15px scrollbar.
+test("openingColumn: from an 1100px window the quiet side gives way and the margin keeps its 320 (SZ-20)", () => {
+  const textOf = (viewport, windowWidth, char = defaultChar) => {
+    const at = openingColumn({ viewport, windowWidth, char });
+    return { left: at.left + FIRST_PAINT.pad / 2, right: at.right - FIRST_PAINT.pad / 2 };
+  };
+  // 1100 (a 1085px page): the text runs 105 to 765, the margin's 320 beside it.
+  assert.deepEqual(textOf(1085, 1100), { left: 105, right: 765 });
+  // Up to the three columns' 1200 the text ends 320 from the page's right edge.
+  for (const viewport of [1085, 1135, 1185, 1199]) assert.equal(viewport - textOf(viewport, viewport + 15).right, 320, String(viewport));
+  // From a 1200px page the three are centered together, as at 1440, and the
+  // two rules meet there without a jump.
+  assert.deepEqual(textOf(1200, 1215), { left: 220, right: 880 });
+  near(textOf(1199.999, 1215).left, 220, 1e-2);
+  // Under 1100 the column is centered, as on a tablet: a jump at 1100, where
+  // the notes move from a panel into the margin.
+  assert.deepEqual(textOf(1084, 1099), { left: 212, right: 872 });
+  // The window counts, not the page: the same 1090px page is a computer's in
+  // a 1105px window and a tablet's with no scrollbar.
+  assert.equal(textOf(1090, 1105).left, 110);
+  assert.equal(textOf(1090, 1090).left, 215);
+  assert.equal(openingColumn({ viewport: 1090, char: defaultChar }).left, textOf(1090, 1090).left - FIRST_PAINT.pad / 2, "the page's width, when no window is given");
+  // The box keeps KEEP_LEFT on its left, as the desk's placements do:
+  // OpenDyslexic's 45 characters at Large (784px) and Extra large (901px)
+  // start 54px in, the margin taking what's left; a tablet's window has no
+  // such floor, its column centered.
+  const dys = (size) => CHAR.dyslexic * FIRST_PAINT.scale[size] * FIRST_PAINT.body * 16;
+  for (const size of ["lg", "xl"]) {
+    const wide = openingColumn({ viewport: 1085, windowWidth: 1100, char: dys(size) });
+    assert.equal(wide.left, FIRST_PAINT.keepLeft, size);
+    assert.equal(wide.left, KEEP_LEFT, size);
+  }
+  near(openingColumn({ viewport: 1084, windowWidth: 1099, char: dys("xl") }).left, (1084 - 901 - FIRST_PAINT.pad) / 2, 1);
 });
 
 test("openingColumn: 660px, held to 45 to 75 of the face's characters", () => {
@@ -705,11 +733,12 @@ const chs = Object.values(FIRST_PAINT.ch).flatMap((c) =>
 );
 
 /**
- * The column a chapter opens at in a page `viewport` wide, as margin.js
- * measures it once moved left by `shift`.
+ * The column a chapter opens at in a page `viewport` wide (in a window
+ * `windowWidth` wide, as the media query reads it), as margin.js measures it
+ * once moved left by `shift`.
  */
-function opening(viewport, char, shift = 0) {
-  const { left, right } = openingColumn({ viewport, char });
+function opening(viewport, char, shift = 0, windowWidth = viewport) {
+  const { left, right } = openingColumn({ viewport, windowWidth, char });
   return { viewport, column: { left: left - shift, right: right - shift }, main: { left: 0 }, shift };
 }
 
@@ -718,8 +747,9 @@ function opening(viewport, char, shift = 0) {
 test("BS-15: firstPaint stamps the open notebook expanded in every window, and places it where placeInMargin does", () => {
   for (const { ch, char } of sized) {
     for (let viewport = 600; viewport <= 1800; viewport += 3) {
-      const at = placeInMargin({ ...opening(viewport, char), keepLeft: KEEP_LEFT });
-      const fp = firstPaint({ viewport, ch, char });
+      const windowWidth = viewport + 15; // a scrollbar's
+      const at = placeInMargin({ ...opening(viewport, char, 0, windowWidth), keepLeft: KEEP_LEFT });
+      const fp = firstPaint({ viewport, windowWidth, ch, char });
       assert.equal(fp.expanded, true, `${ch} ${viewport}`);
       assert.equal(fp.widths, null);
       // Where the margin can't hold it, the column stays where the page puts it.
@@ -737,25 +767,30 @@ test("BS-15: firstPaint stamps the open notebook expanded in every window, and p
 
 test("E137: firstPaint's move is the one placeInMargin makes, for every font, size and window", () => {
   for (const { ch, char } of sized) {
-    for (let viewport = 600; viewport <= 1800; viewport += 1) {
-      const m = { ...opening(viewport, char), keepLeft: KEEP_LEFT };
-      const at = placeInMargin(m);
-      const fp = firstPaint({ viewport, ch, char });
-      const where = `${ch} ${viewport}`;
-      if (at.over) {
-        // It floats: still stamped expanded (BS-15), but no move, since the
-        // tab's own (placeFloating) is another, smaller one, made by the first stage.
-        assert.deepEqual(fp, { expanded: true, widths: null, shift: 0, center: null }, where);
-        continue;
+    // With a classic scrollbar and with none: SZ-20's breakpoint is the
+    // window's, so the pages either side of 1100 open both ways.
+    for (const scrollbar of [0, 15]) {
+      for (let viewport = 600; viewport <= 1800; viewport += 1) {
+        const windowWidth = viewport + scrollbar;
+        const m = { ...opening(viewport, char, 0, windowWidth), keepLeft: KEEP_LEFT };
+        const at = placeInMargin(m);
+        const fp = firstPaint({ viewport, windowWidth, ch, char });
+        const where = `${ch} ${viewport} ${scrollbar}`;
+        if (at.over) {
+          // It floats: still stamped expanded (BS-15), but no move, since the
+          // tab's own (placeFloating) is another, smaller one, made by the first stage.
+          assert.deepEqual(fp, { expanded: true, widths: null, shift: 0, center: null }, where);
+          continue;
+        }
+        assert.equal(fp.shift, at.shift, where);
+        // Where it stays where the page puts it there is no center to stamp:
+        // margin.js's first placement sets it.
+        if (at.shift === 0) assert.equal(fp.center, null, where);
+        else near(fp.center, (m.column.left + m.column.right) / 2 - at.shift, 1e-9);
+        // A page painted with that move is left alone by the first placement:
+        // margin.js measures the moved column and hands placeInMargin the move.
+        assert.equal(placeInMargin({ ...opening(viewport, char, fp.shift, windowWidth), keepLeft: KEEP_LEFT }).shift, fp.shift, where);
       }
-      assert.equal(fp.shift, at.shift, where);
-      // Where it stays where the page puts it there is no center to stamp:
-      // margin.js's first placement sets it.
-      if (at.shift === 0) assert.equal(fp.center, null, where);
-      else near(fp.center, (m.column.left + m.column.right) / 2 - at.shift, 1e-9);
-      // A page painted with that move is left alone by the first placement:
-      // margin.js measures the moved column and hands placeInMargin the move.
-      assert.equal(placeInMargin({ ...opening(viewport, char, fp.shift), keepLeft: KEEP_LEFT }).shift, fp.shift, where);
     }
   }
 });
@@ -765,43 +800,53 @@ test("E137: the moves at an 1100px, a 1200px, a 1280px and a 1440px window, in t
   const px = (size) => FIRST_PAINT.scale[size] * FIRST_PAINT.body * 16;
   // Each window less a 15px scrollbar. null: the notebook floats (BS-15: still
   // stamped expanded, unmoved). Source Sans 3 and Atkinson keep the 660 column
-  // at both sizes, so they move alike; OpenDyslexic's column is 45 of its
-  // characters, wider than 660, and wider again at Extra large.
+  // at both sizes, so they move alike: 16px wherever the column keeps the
+  // whole 320 margin (SZ-20), which leaves the panel 264 beside the column's
+  // padding, the gap and the edge, short of its 280 by that. OpenDyslexic's
+  // column is 45 of its characters, wider than 660, and wider again at Extra
+  // large.
   const cases = [
-    ["Source Sans 3, Medium", "", "", [124, 31, 0, 0]],
-    ["Source Sans 3, Extra large", "", "xl", [124, 31, 0, 0]],
-    ["Atkinson, Medium", "atkinson", "", [124, 31, 0, 0]],
-    ["Atkinson, Extra large", "atkinson", "xl", [124, 31, 0, 0]],
-    ["OpenDyslexic, Medium", "dyslexic", "", [null, 76, 6, 0]],
-    ["OpenDyslexic, Extra large", "dyslexic", "xl", [null, null, null, 32]],
+    ["Source Sans 3, Medium", "", "", [16, 16, 0, 0]],
+    ["Source Sans 3, Extra large", "", "xl", [16, 16, 0, 0]],
+    ["Atkinson, Medium", "atkinson", "", [16, 16, 0, 0]],
+    ["Atkinson, Extra large", "atkinson", "xl", [16, 16, 0, 0]],
+    ["OpenDyslexic, Medium", "dyslexic", "", [null, 16, 6, 0]],
+    ["OpenDyslexic, Extra large", "dyslexic", "xl", [null, null, null, 16]],
   ];
   for (const [name, font, size, moves] of cases) {
     const ch = FIRST_PAINT.ch[font] * px(size);
     const char = CHAR[font] * px(size);
     [1085, 1185, 1265, 1425].forEach((viewport, i) => {
-      const fp = firstPaint({ viewport, ch, char });
+      const windowWidth = viewport + 15;
+      const fp = firstPaint({ viewport, windowWidth, ch, char });
       const where = `${name} ${viewport}`;
       assert.equal(fp.expanded, true, where);
       if (moves[i] === null) {
-        assert.equal(placeInMargin({ ...opening(viewport, char), keepLeft: KEEP_LEFT }).over, true, where);
+        assert.equal(placeInMargin({ ...opening(viewport, char, 0, windowWidth), keepLeft: KEEP_LEFT }).over, true, where);
         assert.equal(fp.shift, 0, where);
         assert.equal(fp.center, null, where);
         return;
       }
       assert.equal(fp.shift, moves[i], where);
-      const { left, right } = openingColumn({ viewport, char });
+      const { left, right } = openingColumn({ viewport, windowWidth, char });
       assert.equal(fp.center, moves[i] ? (left + right) / 2 - moves[i] : null, where);
     });
   }
-  // BVJ's window, about 1120px: 1105px of page, the column 111px left of
-  // where the page puts it.
-  assert.equal(firstPaint({ viewport: 1105, ch: FIRST_PAINT.ch[""] * px(""), char: defaultChar }).shift, 111);
+  // BVJ's window, about 1120px: 1105px of page. The column moved 111px there
+  // while the margin gave way first; keeping the 320, it moves 16.
+  assert.equal(firstPaint({ viewport: 1105, windowWidth: 1120, ch: FIRST_PAINT.ch[""] * px(""), char: defaultChar }).shift, 16);
+  // A 1099px window is a tablet's: centered, the column moves as far as the panel needs.
+  assert.equal(firstPaint({ viewport: 1084, windowWidth: 1099, ch: FIRST_PAINT.ch[""] * px(""), char: defaultChar }).shift, 124);
 });
 
 test("E137: the move ends where the margin holds the notebook, a 1232px page (about 1247px windows) at the default font and size", () => {
   const ch = FIRST_PAINT.ch[""] * FIRST_PAINT.body * 16;
-  assert.equal(firstPaint({ viewport: 1231, ch }).shift, 1);
-  assert.deepEqual(firstPaint({ viewport: 1232, ch }), { expanded: true, widths: null, shift: 0, center: null });
+  // From a 1200px page the three columns are centered together and the
+  // margin grows past 320, so the move shrinks from 16 to none.
+  assert.equal(firstPaint({ viewport: 1199, windowWidth: 1214, ch }).shift, 16);
+  assert.equal(firstPaint({ viewport: 1216, windowWidth: 1231, ch }).shift, 8);
+  assert.equal(firstPaint({ viewport: 1231, windowWidth: 1246, ch }).shift, 1);
+  assert.deepEqual(firstPaint({ viewport: 1232, windowWidth: 1247, ch }), { expanded: true, widths: null, shift: 0, center: null });
   // At 1440 nothing moves: the 320 margin holds the panel, 376px wide.
   assert.deepEqual(firstPaint({ viewport: 1425, ch }), { expanded: true, widths: null, shift: 0, center: null });
   const at = placeInMargin({ ...opening(1425, defaultChar), keepLeft: KEEP_LEFT });
@@ -827,14 +872,19 @@ test("E137: the reader's widths move nothing, and say where the column's center 
 
 // 897px until E81, when the column began keeping KEEP_LEFT (38px) on its
 // left, and 898px until Featherboa's Phase 5, when the column a chapter
-// opens at widened from the desk's 48 measure (540px) to 660.
+// opens at widened from the desk's 48 measure (540px) to 660. SZ-20 left it
+// there: the notebook fits wherever the page holds the column, KEEP_LEFT and
+// the panel with its gap and edge, wherever the column opens, and a 1050px
+// page is a tablet's window, the column centered.
 test("BS-15: the default font and size float the notebook below a 1050px page, and it is stamped expanded either side", () => {
   const ch = FIRST_PAINT.ch[""] * FIRST_PAINT.body * 16;
-  const below = firstPaint({ viewport: 1049, ch });
-  assert.deepEqual(below, { expanded: true, widths: null, shift: 0, center: null });
-  const at = firstPaint({ viewport: 1050, ch });
-  assert.equal(at.expanded, true);
-  assert.ok(at.shift > 0, "from 1050px the margin holds it, with the column moved");
+  for (const scrollbar of [0, 15]) {
+    const below = firstPaint({ viewport: 1049, windowWidth: 1049 + scrollbar, ch });
+    assert.deepEqual(below, { expanded: true, widths: null, shift: 0, center: null });
+    const at = firstPaint({ viewport: 1050, windowWidth: 1050 + scrollbar, ch });
+    assert.equal(at.expanded, true);
+    assert.ok(at.shift > 0, "from 1050px the margin holds it, with the column moved");
+  }
 });
 
 // E81 (BVJ, 2026-11-10): the left margin never gets too narrow for a
@@ -951,12 +1001,16 @@ test("FIRST_PAINT matches tokens.css, global.css and ScriptureLayout.astro", () 
   const lines = num(/--reading-width:\s*clamp\(calc\((\d+) \* var\(--char\)\), var\(--col-text\), calc\((\d+) \* var\(--char\)\)\);/);
   assert.deepEqual({ min: Number(lines[1]), max: Number(lines[2]) }, FIRST_PAINT.lines, `--reading-width's 45 to 75${fix}`);
   const half = FIRST_PAINT.pad / 2;
-  const place = num(/\.scripture-main,\s*:global\(html\[data-desk\]:not\(\[data-desk-expanded\]\[data-desk-widths\]\)\) \.scripture-layout--scripture \.scripture-main\s*\{\s*margin-left:([^;]*);/, layout);
+  // From a computer's window (SZ-20) the margin keeps its 320; below it the
+  // base rule centers the column, as openingColumn does.
+  const place = num(/@media screen and \(min-width: (\d+)px\) \{\s*:global\(html:not\(\[data-desk\]\)\) \.scripture-layout--scripture \.scripture-main,\s*:global\(html\[data-desk\]:not\(\[data-desk-expanded\]\[data-desk-widths\]\)\) \.scripture-layout--scripture \.scripture-main\s*\{\s*margin-left:([^;]*);/, layout);
+  assert.equal(Number(place[1]), FIRST_PAINT.computer, `ScriptureLayout.astro's computer window${fix} (FIRST_PAINT.computer)`);
   assert.equal(
-    place[1].replace(/\s+/g, " ").trim(),
-    `max( 0px, calc((100% - var(--reading-width)) / 2 - (var(--col-margin) - var(--col-side)) / 2 - ${half}px), min(calc((100% - var(--reading-width)) / 2 - ${half}px), calc(var(--col-side) - ${half}px)) )`,
+    place[2].replace(/\s+/g, " ").trim(),
+    `max( ${FIRST_PAINT.keepLeft}px, min( calc((100% - var(--reading-width)) / 2 - (var(--col-margin) - var(--col-side)) / 2 - ${half}px), calc(100% - var(--col-margin) - var(--reading-width) - ${half}px) ) )`,
     `ScriptureLayout.astro's three columns${fix} (openingColumn)`,
   );
+  num(/\.scripture-main\s*\{\s*margin:\s*0 auto;/, layout);
 
   // With the preview on, a chapter keeps that column: the desk's 52 measure
   // stays off it, and only the reader's kept widths change it.

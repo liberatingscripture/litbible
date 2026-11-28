@@ -380,12 +380,33 @@
      notably OpenDyslexic's markedly shorter line: switching those readers to one
      shared width would have lengthened their line by ~26%, the opposite of the
      "buy back space" rule above.
+- **A chapter's column keeps its 320 margin from an 1100px window** (SZ-13,
+  SZ-20; `ScriptureLayout.astro`). From a 1200px page the 220 quiet side,
+  the text and the 320 margin are centered together; narrower, the quiet
+  side gives way: the text's left edge is the smaller of the centered
+  three's and the page less the margin and the text, the column's box never
+  nearer the page's left edge than 38px (`KEEP_LEFT`, the desk's room for
+  its marks and a footnote's Pin), so OpenDyslexic at Large and Extra large,
+  whose 45 characters are wider than 660, gives up some of the margin near
+  1100 instead. The breakpoint is the window's width as the
+  media query reads it, scrollbar included, and it is a jump: under 1100 the
+  column centers, as on a tablet, whose notes and footnotes are a panel over
+  the right edge (the record's table). An introduction keeps Phase 4's
+  placement (the margin gives way first, then the column centers), as
+  articles and the glossary do from 1100px, since nothing is drawn in its
+  margin. `openingColumn` and `FIRST_PAINT.computer` (`desk-margin.mjs`)
+  restate the chapter's rule for the pre-paint script, which asks
+  `matchMedia` the same query; `test/desk-margin.test.js` holds them to it.
 - **What the margin holds is one width** (Featherboa's Phase 5):
   `calc(var(--col-margin) - var(--space-5))`, 296px, `--space-5` right of
   the text. A margin note (`NOTE_WIDTH`, `desk-notes.mjs`), a note's circle
   popover, the margin footnote (`margin-footnote.js`), the glossary's "Where
   it appears," and an article's footnotes all take it, narrower only where
-  the window holds less. A new thing in the margin takes it too.
+  the window holds less: on a chapter, from an 1100px window at the default
+  face, a footnote gets at least 280 with the Notebook closed (the window's
+  16px edge taken) and 256 beside the minimized Notebook's tab (the column
+  moved 16px for it), so it opens in the margin and the notes draw whole. A
+  new thing in the margin takes it too.
 
 ## Greek and Hebrew letters
 
