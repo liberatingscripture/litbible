@@ -110,9 +110,10 @@ import Icon from "./Icon.astro";
 </dialog>
 
 <style>
-  /* Backdrop */
+  /* Backdrop: the one dim behind a sheet or a dialog (tokens.css; it was
+     55% black of its own until Checkpoint A). */
   .applaunch-dialog::backdrop {
-    background: rgba(0, 0, 0, 0.55);
+    background: var(--color-scrim);
     transition: opacity var(--dur-large) var(--ease);
   }
 

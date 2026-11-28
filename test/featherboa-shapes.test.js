@@ -83,6 +83,20 @@ test("what stays while the page scrolls casts no shadow: the glossary's Back to 
   }
 });
 
+test("one dim behind every sheet and dialog: --color-scrim, or none (Checkpoint A)", () => {
+  const bad = [];
+  for (const { rel, css } of styleSources()) {
+    if (isMirrored(rel) || LATER.has(rel)) continue;
+    for (const d of declarations(css)) {
+      if (d.prop !== "background" && d.prop !== "background-color") continue;
+      const rule = d.context[d.context.length - 1] || "";
+      if (!/::backdrop/.test(rule)) continue;
+      if (!/^(?:var\(--color-scrim\)|transparent|none)$/.test(d.value.trim())) bad.push(`${rel}:${d.line} ${rule} { ${d.prop}: ${d.value} }`);
+    }
+  }
+  assert.deepEqual(bad, [], `${bad.length} dims of their own:\n${bad.join("\n")}`);
+});
+
 /** A radius is a token, 0, or inherit, up to four of them. */
 const ONE = String.raw`(?:0|var\(--radius-(?:press|float|round)\))`;
 const RADIUS = new RegExp(String.raw`^(?:inherit|${ONE}(?: ${ONE}){0,3})$`);
