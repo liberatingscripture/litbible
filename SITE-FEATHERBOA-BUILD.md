@@ -1528,7 +1528,8 @@ Entered by the run:
   heading is left-aligned at the Subhead size. Meanwhile: centered. Other
   choice: left-aligned, at an article's title size. Cost: two rules in
   `ScriptureHeader.astro`. Recommendation: left, so an introduction reads
-  as an article does.
+  as an article does. At Checkpoint A the title took the Title size, as an
+  article's (ed02c887); it stays centered until this is answered.
 - **Q98. An article's footnotes would sit at the margin's top** (GL-25).
   No article has any, so this is a place made ready: from 1300px with
   Study off a footnotes section sits in the margin beside the article's
@@ -2177,6 +2178,136 @@ Entered by the run:
   slash between letters (`<wbr>`, which copying leaves out) where
   footnotes are drawn. Cost: a few lines and their tests.
   Recommendation: the Margin size as built, and the `<wbr>`.
+- **Q181. The app's button has three names** (CT-04). Home's apps panel
+  says “Get the apps,” the phone's banner “Get app,” both as on `main`,
+  and the menu sheet, the footer, and the launch window “Get the app,” the
+  record's own. Meanwhile: as they are. Other choice: “Get the app” on all
+  three. Cost: two labels; the banner's button grows by a word beside
+  “LIT Bible” and its line, so it is measured at 320 when it changes.
+  Recommendation: “Get the app” on all three, if the banner keeps one
+  line at 320.
+- **Q182. The front page's name in three links** (CT-01, CT-04, CT-05).
+  The 404 says “Go to the home page,” and the two thank-you pages “Back to
+  the homepage,” as on `main`; the header names its way there “Home”
+  (PH-01). Meanwhile: as they are. Other choice: “Go to Home” on all
+  three, the verb and then the page's name. Cost: three labels.
+  Recommendation: “Go to Home.”
+- **Q183. Links that read as phrases keep their articles** (CT-01, CT-05;
+  extends Q165). The rule's examples are commands (“Add note,” “Copy
+  verse,” “Print sheet”), and the record's own links keep their articles
+  (“Get the app,” “Choose a passage,” “Take the tour”). As written it
+  also reaches Home's “Read the glossary,” “Read a chapter,” “Read a
+  book,” “Read the articles,” “More about Commitments,” “I'm just a
+  person,” and “Listen now” (all `main`'s but the glossary's and the two
+  ways to read, Q165); the podcast's “Read the passage” under each
+  episode; and /about's contents buttons, “About the translator” and
+  “About the LIT Bible.” Meanwhile: as they are, the rule held for
+  commands: buttons, menu rows, tabs, and fields. Other choice: every one
+  in the grammar (“Read glossary,” “Read articles,” “Read passage,” “Read
+  Commitments”), which reads clipped where a link ends a paragraph, and
+  “I'm just a person” answers its question's joke. Cost: ten labels.
+  Recommendation: as built, the rule written down as the commands'.
+- **Q184. “In the notes ↓” calls footnotes notes** (CT-15). The record's
+  own label, at a margin footnote's foot and under Home's “Conversation”
+  note, uses “notes” for the translation's footnotes, which its rule
+  keeps for the reader's own. Meanwhile: the record's words. Other
+  choice: “In the footnotes ↓.” Cost: one label and its tests (fourteen
+  mention it). Recommendation: “In the footnotes ↓.”
+- **Q185. Home's “Open Study”** (CT-09, ST-15; extends Q165). The record
+  makes every way into Study the verb with its passage (“Study Romans
+  8”), and the link “only ever opens a passage”; Home's Study panel has no
+  passage of its own, so its button opens /desk as it is. Meanwhile:
+  “Open Study.” Other choice: “Study John 1,” the passage Home's first
+  screen shows, opening Study there. Cost: one link. Recommendation:
+  “Study John 1.”
+- **Q186. The “Conversation” note's shadow** (SU-05, FR-09; extends
+  Q163). Home draws the note as a margin footnote is drawn, with the float's
+  shadow and its 10-pixel corner, but it never closes; the record's one
+  shadow means “this floats over the page and will go away,” and the
+  glossary's Back to top lost its shadow for that reason (ac755911).
+  Meanwhile: as a margin footnote looks, since Home's John 1 is a picture
+  of reading (Q164). Other choice: the float's surface and edge without
+  the shadow. Cost: one rule. Recommendation: as built.
+- **Q187. The phone's picker sheet scrolls** (FP-08, PH-10). The record
+  has the 27 books “fitting the panel with no scrolling,” and on a phone
+  the picker “a sheet rising nearly to the top” holding the field,
+  Continue reading, the books, the chapter grid, and the introduction. At
+  390 by 844 those are 1,061 pixels in a 795-pixel sheet. Meanwhile: the
+  sheet scrolls; on a computer the books and the grid stand side by side
+  and nothing scrolls. Other choice: the chapter grid in place of the
+  books once a book is chosen, so each fits. Cost: a second step on the
+  phone. Recommendation: as built.
+- **Q188. An article page's own search box** (FP-31, HD-13; extends Q30).
+  An article page keeps `main`'s “Search…” box (articles first) above
+  its title, which the record's article doesn't draw; under Q30 the
+  header's magnifier takes the reader to it. /articles's “Search
+  articles…” filters the page's own list. Meanwhile: both as they are.
+  Other choice: the article page without its box, its magnifier opening
+  the header's strip as on /about. Cost: the box and its rules.
+  Recommendation: remove the article page's box; keep the index's.
+- **Q189. The Greek tab shows no count until it opens** (SE-07). “Every
+  tab shows its count”; the Greek's search downloads its index (5.8 MB)
+  only when its tab is chosen, so its tab has no number until then.
+  Meanwhile: that. Other choice: count the Greek with the other tabs,
+  which downloads the index for every search with Study on. Cost: the
+  download. Recommendation: as built.
+- **Q190. The search tray keeps its two menus** (SE-06, SE-31). The
+  header's tray has “All books” and a menu of kinds (“All results,”
+  “Chapters about it,” and the rest), and its count line names verses
+  last; /search has the row of tabs. The record asks the tray for
+  /search's rows (the verse in the book face, the word bold and
+  underlined, books in Bible order), which it has. Meanwhile: as Phase 6
+  left it. Other choice: the tray with /search's tabs. Cost: the tray's
+  room, which is a dropdown's. Recommendation: as built.
+- **Q191. An introduction's way back, and chapter 1's chevron** (WB-40,
+  WB-41). The record ends an introduction with “Mark 1 →” and opens
+  chapter 1 with “Introduction to Mark →.” Meanwhile: an introduction
+  ends as a chapter does, “‹ Luke 24” back and “John 1 ›” on, and chapter
+  1 begins “Introduction to John” with the chevron icon, since typed
+  arrows stopped standing in for icons (CT-18). Other choice: the way on
+  alone at an introduction's foot. Cost: one line of the template.
+  Recommendation: as built.
+- **Q192. The header's menus and the picker close at once** (MO-06;
+  extends Q139). Leaving takes two thirds of arriving, and the leaving
+  speeds are tokens (`--dur-quick-out`, 80ms), but the header's menus, the
+  picker's panel, and every floating panel go at once. Meanwhile: as
+  Q139. Other choice: a leave for the header's menus and the picker,
+  which close by a class and could fade. Cost: a few rules, and a menu
+  kept in the page until it has faded. Recommendation: as Q139.
+- **Q193. The poetry and chiasm indents** (SZ-12). A poetry quotation
+  (`blockquote.hbq`) sits 9.6 pixels in, with 15.2 to its rule and 9.6
+  and 14.4 above and below it; 1 Corinthians 11's chiasm, in a footnote,
+  steps 20, 40, 60, and 80 pixels in. Neither is on the scale. Meanwhile:
+  as they are. Other choice: the poetry 8 in and 16 to its rule, 8 above
+  and 16 below; the chiasm 16, 32, 48, and 64, each a step and still even.
+  Cost: two rules, and the poetry's verse numbers checked in Luke 1 and
+  Romans 3. Recommendation: the steps.
+- **Q194. The verse menu, a key term's card, a reference's preview, and
+  a tooltip appear at once** (MO-02). Quick is for “menus, popovers,
+  tooltips”: a fade and a 4-pixel rise toward the trigger, which the
+  header's menus, the picker, and the footnote's popover now have
+  (4ad94201). These four open with no movement. Meanwhile: that, since
+  each is often replaced in place (a range grown, a color chosen, the
+  next term), and a rise there flashes. Other choice: the rise on a first
+  opening and none when one panel replaces another, as the phone's
+  sheets do. Cost: a few lines in `lit-panel.js` and one rule.
+  Recommendation: the rise, in Phase 13's pass.
+- **Q195. A floating panel's name at Label** (SZ-04, SZ-08). The record's
+  Subhead is for “panel and pane titles.” Meanwhile: the Notebook
+  panel's and Study's panes' titles at Subhead in Fraunces (Q124), and
+  the small panels' names (the verse menu's “John 3:16,” “Footnote a,” a
+  key term, a reference) at Label, since they name what the panel is
+  about rather than title a place (ed02c887). Other choice: Subhead in
+  Fraunces for those too, 21 pixels over a 14.5-pixel menu. Cost: one
+  rule. Recommendation: as built.
+- **Q196. A book introduction set as an article** (GL-01, GL-24, SZ-06).
+  An introduction's lines were the old page's (1.75 for its paragraphs,
+  1.6 for its lists) and its sections' names the browser's 1.5em, where
+  the record sets introductions and articles alike, in Text on its 1.5
+  line with sections at Heading. Meanwhile: an article's tokens and
+  spacing (2a713798), so an introduction's lines sit closer: 27 pixels
+  apart in place of 32 at Medium. Other choice: the old lines.
+  Recommendation: as built.
 
 ## Questions answered before the run
 
@@ -2274,7 +2405,7 @@ with its last commit when done; never delete a line.
   and the menu, 2106840a; the margin from 1100, c2c0b48f; the phone's
   sheets and the tablet's panel, 0c4c37ec, with Study's clear chip read on
   into, 3155a481, and the panels of text and a phone's sides, 626f38c7).
-  Nothing interrupting (NX-01 to NX-04) is checked at Checkpoint A
+  Nothing interrupting (NX-01 to NX-04) was checked at Checkpoint A
 - [x] Phase 6: Search (f1a6b2af; review fixes 24408884, d30c03c5,
   563f837b, e896463b, a475a2f3, 3dcc8475, bf05dafb; Q77's unavailable
   tabs, 20e0fa36)
@@ -2286,7 +2417,10 @@ with its last commit when done; never delete a line.
   featured card, 2e2bd8df; the glossary's margin from 1100, a7f24ec5)
 - [x] Phase 8: Off the screen (the verse image built ahead, 60952c32;
   printing and the handouts, 4c6c2447)
-- [ ] Checkpoint A: the public site
+- [x] Checkpoint A: the public site (the audit's fixes 8f8120fc, 38b13308,
+  b4e2308c, 0b3b1521, 34a42c74, 4ad94201, ac755911, 270e94d5, ed02c887,
+  00df0212, and 2a713798; its judgments Q181 to Q196; the queue, Q1 to
+  Q196, sent to BVJ by number on 2026-11-28, the run going on meanwhile)
 - [ ] Phase 9: Study's frame (the model, 7ed9170a)
 - [ ] Phase 10: The Notebook place
 - [ ] Phase 11: Sheets, collections, and shared sheets
