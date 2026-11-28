@@ -91,6 +91,7 @@ const indexTagsJoined = hyphensToSpacesForIndex(tags.join(", "));
   ogType="article"
   twitterCard={heroImage ? "summary_large_image" : "summary"}
   deskSurface="article"
+  printHead={data.title}
 >
   <Fragment slot="head">
     {heroImage && <link rel="preload" as="image" href={heroImage} />}

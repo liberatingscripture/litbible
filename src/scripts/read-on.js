@@ -56,6 +56,7 @@ import {
   unitBeside,
   unitHeading,
 } from "../lib/read-on.mjs";
+import { printPageCssFor } from "../lib/print-head.mjs";
 import { attachChapter } from "./chapter-tools.js";
 import { isHoldingPlace } from "./keep-reading-place.js";
 import { readingLine } from "./last-read.js";
@@ -615,13 +616,19 @@ export function startReadingOn(root) {
     const credit = document.querySelectorAll(".print-credit p")[1];
     const was = credit?.textContent ?? null;
     if (credit && was && entry !== page) credit.textContent = was.replace(/\/[^/]*$/, `/${book}-${entry.chapter}`);
-    printing = { entry, credit, was };
+    // The running head and footer are @page rules (print-head.mjs), written
+    // for the page's own chapter; the chapter in view gets its own.
+    const rules = document.getElementById("print-page");
+    const wasRules = rules?.textContent ?? null;
+    if (rules && entry !== page) rules.textContent = printPageCssFor(book, entry.chapter);
+    printing = { entry, credit, was, rules, wasRules };
   });
   window.addEventListener("afterprint", () => {
     if (!printing) return;
     html.removeAttribute("data-read-on-print");
     for (const el of printing.entry.parts) el.removeAttribute("data-read-on-printing");
     if (printing.credit && printing.was != null) printing.credit.textContent = printing.was;
+    if (printing.rules && printing.wasRules != null) printing.rules.textContent = printing.wasRules;
     printing = null;
   });
 

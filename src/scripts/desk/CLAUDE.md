@@ -1368,8 +1368,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
   19. **Phase 3i, a sheet on paper** (/sheets): in `src/scripts/desk/sheets/CLAUDE.md`.
      Its printing that needs no sheet stays here, since its code is `desk/print-*.js`:
      - **Printing with my notes (M6) needs no sheet**: "Print with my notes"
-       in the Print menu (below) and the command list, on Chapter View chapters and
-       Read View (`desk/print-notes.js`, rules in
+       in the Print menu (below) and the command list, on the Read page
+       (`desk/print-notes.js`, rules in
        `src/lib/desk-print-notes.mjs`). For that one print it sets
        `html[data-desk-print="notes"]`, inserts a print-only
        `aside.desk-print-notes` just before each block holding a note's first
@@ -1441,7 +1441,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      - **Printing with room to write (N9) is M6's blank sibling**: the
        choice right after it in the Print menu, and the command
        `print-with-room`. `desk/print-room.js` only stamps
-       `html[data-desk-print="room"]`, waits for the print fonts, prints, and
+       `html[data-desk-print="room"]`, waits for the print fonts
+       (`printFonts()`: print.css's faces and the notes'), prints, and
        removes the attribute on `afterprint`. **Both prints go through
        `printLook`** (`desk/print-look.js`): one at a time, and where no dialog
        opened (so no `afterprint`), the reader's next focus, pointer or key

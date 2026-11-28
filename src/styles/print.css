@@ -16,12 +16,66 @@
    - The footnotes, as the endnote list they already are, each with its letter.
    - The SBLGNT source notice (SblgntNotice.astro) after a chapter or an
      intro: the Greek text's license asks for it.
-   - The reader's text size (as a multiple of 12pt) and accessibility font.
-     The default fonts print in the site's serif.
+   - The reader's text size (as a multiple of 12pt, refit to Source Sans 3's
+     letter height) and accessibility font. The default fonts print as they
+     do on the screen: Source Sans 3 for the text, Fraunces for headings
+     (Featherboa's Phase 8, SITE-FEATHERBOA.md, "Off the screen").
+   - The drop numeral: the chapter's number, a drop capital in Fraunces
+     beside its first lines (the screen retired it; a print is one chapter).
+
+   The running head and footer are page-margin boxes. Their words are per
+   chapter (src/lib/print-head.mjs writes them as @page rules, which
+   PrintCredit.astro emits and read-on.js rewrites for the chapter in view);
+   this file only sets how the boxes look. A browser that can't draw
+   page-margin boxes prints neither, so the credit and address print once at
+   the end too (.print-credit, below), which the license asks for.
    ========================================================= */
 
 @page {
-  margin: 2cm 2.2cm;
+  margin: 2.2cm 2.2cm 2.4cm;
+
+  @top-left {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 9.5pt;
+    color: #000;
+    text-align: left;
+    vertical-align: bottom;
+    padding-bottom: 0.7cm;
+    white-space: nowrap;
+  }
+
+  @top-center {
+    font-family: var(--font-text);
+    font-size: 9pt;
+    color: #444;
+    text-align: center;
+    vertical-align: bottom;
+    padding-bottom: 0.7cm;
+    white-space: nowrap;
+  }
+
+  @top-right {
+    font-family: var(--font-text);
+    font-size: 9pt;
+    color: #444;
+    text-align: right;
+    vertical-align: bottom;
+    padding-bottom: 0.7cm;
+  }
+
+  /* The address and the credit line, two lines (page 1 puts its number over
+     them, centered at the foot). */
+  @bottom-center {
+    font-family: var(--font-text);
+    font-size: 7.5pt;
+    line-height: 1.4;
+    color: #444;
+    text-align: center;
+    vertical-align: top;
+    padding-top: 0.7cm;
+    white-space: pre;
+  }
 }
 
 @media print {
@@ -69,13 +123,18 @@
     display: none !important;
   }
 
-  /* The default fonts print in the site's serif. An accessibility font the
-     reader chose (html[data-font]) prints as chosen. The serif ligates f+f,
-     which footnote letters must not (global.css turns it off for them). */
+  /* The default fonts print as on the screen: Source Sans 3 for the text,
+     Fraunces for headings. An accessibility font the reader chose
+     (html[data-font]) prints as chosen. Footnote letters take no ligatures
+     (global.css turns them off for them). */
   html:not([data-font]) body,
   html:not([data-font]) body * {
-    font-family: "Crimson Text", "Crimson Fallback", Georgia, "Times New Roman",
-      serif !important;
+    font-family: var(--font-text) !important;
+  }
+
+  html:not([data-font]) body :is(h1, h2, h3, .chapter-title) {
+    font-family: var(--font-display) !important;
+    font-variation-settings: var(--fraunces-heading) !important;
   }
 
   /* Links print as their text; a URL on paper is only useful in the credit.
@@ -88,12 +147,15 @@
   }
 
   /* The reading surfaces fill the page's text block. Their size follows the
-     Display tray, 12pt at the default. */
+     Display tray: 12pt at the default, refit to Source Sans 3. Its small
+     letters stand 0.484 of the em and the proposal's face (Literata) drew
+     them at 0.516, so 12pt there is 12 x 0.516 / 0.484 = 12.8pt here, as the
+     screen's reading sizes are refit (tokens.css). */
   .scripture-main {
     max-width: none !important;
     margin: 0 !important;
     padding: 0 !important;
-    font-size: calc(12pt * var(--reading-scale, 1)) !important;
+    font-size: calc(12.8pt * var(--reading-scale, 1)) !important;
   }
 
   /* The layout's widths and gutters give way to the sheet's text block. */
@@ -127,7 +189,60 @@
 
   .chapter-title {
     font-size: 20pt !important;
+    font-weight: 500 !important;
     margin: 0 0 12pt !important;
+  }
+
+  /* An introduction's headings, set for paper (the screen's are larger). */
+  .scripture-main :is(h2, h3) {
+    line-height: 1.25 !important;
+    font-weight: 600 !important;
+  }
+
+  .scripture-main h2 {
+    font-size: calc(15pt * var(--reading-scale, 1)) !important;
+    margin: 16pt 0 5pt !important;
+  }
+
+  .scripture-main h3 {
+    font-size: calc(12.8pt * var(--reading-scale, 1)) !important;
+    margin: 12pt 0 4pt !important;
+  }
+
+  /* A chapter's title is its number: the head names the passage on every
+     page and the drop numeral opens the text, so the heading row (the page's
+     own and each chapter read on into) isn't printed. An introduction keeps
+     its title. */
+  .scripture-header--reads-on,
+  .chapter-head {
+    display: none !important;
+  }
+
+  /* The drop numeral (WB-17, OS-04; softness 100, BP-13): the chapter's
+     number, a drop capital in Fraunces beside the first lines, from the
+     data-print-number [slug].astro writes on the text. It floats at the
+     container's start, so the first paragraph's lines wrap beside it, and
+     verse 1's own number, which it replaces, is left out. An accessibility
+     face prints as chosen, the numeral included. */
+  .chapter-paragraphs[data-print-number]::before {
+    content: attr(data-print-number);
+    float: left;
+    font-size: 3.5em;
+    line-height: 0.82;
+    padding: 0.04em 0.12em 0 0;
+    margin-top: 0.02em;
+    font-weight: 500;
+    font-variant-numeric: lining-nums;
+  }
+
+  html:not([data-font]) .chapter-paragraphs[data-print-number]::before {
+    font-family: var(--font-display);
+    font-variation-settings: var(--fraunces-numeral);
+  }
+
+  .chapter-paragraphs[data-print-number] :is(sup[id="v1"], sup[id$="-v1"]),
+  .chapter-paragraphs[data-print-number] :is(sup[id="v1"], sup[id$="-v1"]) + .vn-gap {
+    display: none !important;
   }
 
   /* Keep a line from being stranded and a heading from ending a page. A
@@ -168,13 +283,27 @@
     max-width: 100% !important;
   }
 
+  /* The notes follow the chapter, whole, in two columns (OS-11, OS-13): no
+     browser can set a note at the foot of its page, and none is cut or sent
+     on with a "Continues at". A long one runs on into the next column. */
   .footnotes-wrap {
-    font-size: 0.9em;
+    font-size: calc(10.9pt * var(--reading-scale, 1)) !important;
     margin-top: 18pt !important;
+  }
+
+  .footnotes-wrap h2 {
+    font-size: calc(14pt * var(--reading-scale, 1)) !important;
+    margin: 0 0 6pt !important;
+  }
+
+  .footnotes {
+    columns: 2;
+    column-gap: 1.6em;
   }
 
   .footnotes li {
     line-height: 1.4 !important;
+    margin: 0 0 5pt !important;
   }
 
   .scripture-disclaimer {

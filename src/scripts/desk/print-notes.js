@@ -211,19 +211,21 @@ export function noteElement(record, how) {
 }
 
 /**
- * Fonts the printed page needs that the screen may not have loaded: the
- * serif print.css sets (used only in print, so a page laid out for the screen
- * hasn't fetched it), and the notes' own face. Bounded, so a slow network
- * never holds the print dialog back for long. Shared with print-room.js (N9),
+ * Fonts the printed page needs that the screen may not have loaded: the text
+ * face and Fraunces print.css sets (the screen draws them too, but not every
+ * weight, style, or letter a print uses), and the notes' own face. Bounded,
+ * so a slow network never holds the print dialog back for long. Shared with print-room.js (N9),
  * which has no notes and passes none.
  */
 export async function printFonts(noteText = "") {
   if (!document.fonts?.load) return;
   const page = (document.querySelector("main")?.textContent ?? "").slice(0, 30000);
   const loads = [
-    document.fonts.load('12pt "Crimson Text"', page),
-    document.fonts.load('italic 12pt "Crimson Text"', page),
-    document.fonts.load('bold 12pt "Crimson Text"', page),
+    document.fonts.load('12pt "Source Sans 3 Variable"', page),
+    document.fonts.load('italic 12pt "Source Sans 3 Variable"', page),
+    document.fonts.load('bold 12pt "Source Sans 3 Variable"', page),
+    // The head, the headings, and the drop numeral (print.css).
+    document.fonts.load('500 12pt "Fraunces Variable"', `${document.title} 0123456789`),
     document.fonts.load('10pt "Source Sans 3 Variable"', noteText),
   ].map((p) => p.catch(() => []));
   const patience = new Promise((resolve) => setTimeout(resolve, 2500));

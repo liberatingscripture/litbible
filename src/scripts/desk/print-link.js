@@ -14,8 +14,8 @@ import { printFonts } from "./print-notes.js";
 
 /**
  * The chapter or book on this page, printed plainly (print.css's look, in
- * Crimson Text, which the screen never loads, so wait for it as the other two
- * prints do).
+ * Source Sans 3 and Fraunces, whose italic, bold, and numeral the screen may
+ * not have loaded, so wait for them as the other two prints do).
  */
 export async function printPlain() {
   await printFonts();

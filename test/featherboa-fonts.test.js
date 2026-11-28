@@ -31,12 +31,9 @@ const FACE_FILES = new Set([
   "src/styles/pages/apps-legacy.css",
 ]);
 // Kept until the phase that moves them (SITE-FEATHERBOA-BUILD.md, Phase 1):
-// paper and the verse image in Phase 8, a sheet's stored faces in Phase 11.
+// a sheet's stored faces in Phase 11 (paper and the verse image left in Phase 8).
 // Each phase deletes its lines here.
 const LATER = new Map([
-  ["src/styles/print.css", 8],
-  ["src/scripts/desk/print-notes.js", 8],
-  ["src/scripts/desk/print-link.js", 8],
   ["src/styles/desk-sheet-view.css", 11],
   ["src/styles/pages/sheets-page.css", 11],
   ["src/lib/desk-sheet-doc.mjs", 11],

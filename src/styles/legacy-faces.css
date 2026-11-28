@@ -4,10 +4,9 @@
    in them but /apps, which keeps its own look and faces inside the new header
    and footer (SITE-FEATHERBOA-BUILD.md, question 9; apps-legacy.css). They
    stay declared, with their Greek and Hebrew, for what moves to Featherboa's
-   faces in a later phase:
-   - printing, the handouts, and the verse image (Phase 8, "Off the screen");
-   - a sheet's stored "Sans" and "Serif," its paper copy, its slides, and its
-     files (Phase 11, "Sheets").
+   faces in a later phase: a sheet's stored "Sans" and "Serif," its paper
+   copy, its slides, and its files (Phase 11, "Sheets"). Printing, the
+   handouts, and the verse image left them in Phase 8.
    A declared face costs a few lines of CSS and no download: the browser
    fetches a file only when it draws a letter in that face. Delete each import
    here when the last thing that names its face has moved.

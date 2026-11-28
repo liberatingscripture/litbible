@@ -611,7 +611,8 @@ html[data-font="dyslexic"] .entry-title {
 @media print {
   .gloss-top,
   .entry-link,
-  .entry-places {
+  .entry-places,
+  .entry-occ__all {
     display: none !important;
   }
 }

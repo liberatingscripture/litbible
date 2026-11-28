@@ -10,6 +10,7 @@ import PrintCredit from "../components/PrintCredit.astro";
 import SblgntNotice from "../components/SblgntNotice.astro";
 import PhoneBar from "../components/PhoneBar.astro";
 import { bookKeyToLabel } from "../data/books.js";
+import { printPassage } from "../lib/print-head.mjs";
 
 const {
   title = "Liberation and Inclusion Translation",
@@ -282,7 +283,7 @@ const deskSurface = pagefindType === "scripture" ? "chapter" : pagefindType === 
 
       <slot />
 
-      {isScriptureLike ? <PrintCredit url={pageUrl} /> : null}
+      {isScriptureLike ? <PrintCredit url={pageUrl} passage={printPassage(pagefindBook, headerKind === "intro" ? "intro" : headerChapter ?? 1)} /> : null}
     </div>
 
     <SblgntNotice />

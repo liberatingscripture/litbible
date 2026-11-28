@@ -281,7 +281,7 @@ const moreBelow = readsOn && props.chapter < bookEnd;
                 <a class="kit-inline" href={introLink.href}>{introLink.label}<Icon name="forward" /></a>
               </p>
             )}
-            <div class="chapter-paragraphs">
+            <div class="chapter-paragraphs" data-print-number={props.chapter}>
               {paragraphs.map((html) => (
                 <div class="p" set:html={html} />
               ))}

@@ -23,11 +23,12 @@
   Latin only, save Source Sans 3's Greek, from rules written out with their
   ranges rather than the packages' CSS (see "Greek and Hebrew letters").
   **Inter, Crimson Text, and the static Fraunces** stay declared in
-  `legacy-faces.css` for what moves later: printing and the handouts
-  (Phase 8), and a sheet's stored faces, paper, slides, and files
-  (Phase 11), each listed in the fonts test's `LATER` map, which each phase
-  empties; and /apps, whose mirrored files name Inter and Crimson, pinned at
-  their old values in `pages/apps-legacy.css`. Delete an import there when
+  `legacy-faces.css` for what moves later: a sheet's stored faces, paper,
+  slides, and files (Phase 11), listed in the fonts test's `LATER` map,
+  which that phase empties (printing and the handouts left them in Phase
+  8, and print.css now prints in the screen's faces); and /apps, whose
+  mirrored files name Inter and Crimson, pinned at their old values in
+  `pages/apps-legacy.css`. Delete an import there when
   the last thing that names its face has moved.
 - **Featherboa's tokens are in `tokens.css`**, imported before `global.css`:
   the colors by role (`--color-page`, `--color-text`, `--color-mark`,
@@ -436,8 +437,9 @@
   Check a change with `CSS.getPlatformFontsForNode` over the DevTools
   protocol, on a built `dist/`: it names the file that drew each character.
   Printing needs `Emulation.setEmulatedMedia` set to print and the fonts left
-  to load before `Page.printToPDF`. Otherwise headless Chrome prints fonts
-  used only in print in their stand-ins, which looks like a failure.
+  to load before `Page.printToPDF`. Otherwise headless Chrome prints the
+  weights and styles the screen hadn't loaded in their stand-ins, which
+  looks like a failure.
 
 ## Brand colors, the emblem, and the LSC mark
 

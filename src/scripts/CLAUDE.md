@@ -428,32 +428,40 @@ a canvas can't wait for a web font by itself.
 
 The license lets a study guide or bulletin quote the text **and its notes**,
 provided the notes stay with the verses they explain and the work carries a
-fixed attribution notice (/read, "Noncommercial use" and "Quoting the LIT in a commercial work"). Two features serve
+fixed attribution notice (/license, "Noncommercial use" and "Quoting the
+LIT in a commercial work"). Two features serve
 that, and both print the notice from **one constant, `LIT_CREDIT_LINE` in
-`src/lib/lit-credit.mjs`**, which /read's own terms also render. Change the
-notice there or nowhere. (Featherboa moves the terms from /read to a
-License page of their own, forwarding /read's old anchors:
-`SITE-FEATHERBOA.md`, "Finding a passage"; until it is built, they are on
-/read.)
+`src/lib/lit-credit.mjs`**, which /license also renders. Change the
+notice there or nowhere.
 
 - **`src/styles/print.css`** (imported by `Layout.astro`, all `@media print`)
   prints a chapter or an intro as text and notes only: black on white in
-  any theme, Crimson Text (a reader's accessibility font prints as chosen),
-  12pt times the Display tray's text size, with the header, tools bar,
-  Previous/Next, and panels gone. The footnotes stay the endnote list they
-  are on screen, and the SBLGNT notice still prints after the text on both.
+  any theme, in the screen's faces (Source Sans 3, Fraunces headings; a
+  reader's accessibility font prints as chosen), 12.8pt times the Display
+  tray's text size (12pt refit to Source Sans 3's letter height), with the
+  header, tools bar, Previous/Next, and panels gone. A chapter opens with a
+  **drop numeral** in Fraunces, from the `data-print-number` `[slug].astro`
+  writes on `.chapter-paragraphs`, in place of its heading row and verse
+  1's number. The footnotes follow the chapter in two columns, never cut,
+  and the SBLGNT notice still prints after the text. **The running head and
+  footer are page-margin boxes**: the passage, the translation's name, and
+  from page 2 the page number across the head; page 1's number centered at
+  the foot (the Sheets' rule) over the address and `LIT_CREDIT_LINE`.
+  print.css sets their look; their words are `@page` rules per chapter,
+  written by `src/lib/print-head.mjs` and emitted by `PrintCredit.astro` as
+  `<style id="print-page">`. The glossary and an article, which have no
+  passage, put their title alone across the head over the same foot
+  (Layout's `printHead`, `printLearnCss`).
   **A page that has read on into other chapters prints one chapter with its
   notes, the chapter in view** (WB-37): read-on.js marks it at
   `beforeprint` (`html[data-read-on-print]`, its parts
-  `[data-read-on-printing]`), `reading-page.css` hides the rest, and the
-  credit's address follows it; the page's own chapter prints when Study's
-  print is under way or the chapter in view is a draft's entry. (Featherboa prints in Source Sans 3 with Fraunces
-  headings and the drop numeral, notes after the chapter in two columns,
-  never cut, and a running head, footer, and page numbers in page-margin
-  boxes, the end notice kept for browsers without them:
-  `SITE-FEATHERBOA.md`, "Off the screen"; until it is built, this holds.)
-  `PrintCredit.astro` adds the
-  notice and the page's address ("litbible.net/john-3") at the end; it is a
+  `[data-read-on-printing]`), `reading-page.css` hides the rest, and
+  read-on.js rewrites `#print-page` and the credit's address for it; the
+  page's own chapter prints when Study's print is under way or the chapter
+  in view is a draft's entry. `PrintCredit.astro` also adds the
+  notice and the page's address ("litbible.net/john-3") at the end, for a
+  browser that can't draw page-margin boxes (in Chrome it repeats the
+  foot); it is a
   `hidden` element the stylesheet reveals, so no screen or screen reader ever
   meets it. Most rules are `!important` because page and component styles
   bundle after it. Check a change by printing real PDFs (headless Chrome's
@@ -469,16 +477,17 @@ License page of their own, forwarding /read's old anchors:
   traps in that check:
   1. **Set print media and wait for the fonts before printing** (over the
      DevTools protocol, `Emulation.setEmulatedMedia` `{media: "print"}`, then
-     `document.fonts.ready`, then `Page.printToPDF`). Crimson Text is used
-     only in print, so a page laid out for the screen hasn't loaded it, and
-     the PDF comes out in Georgia.
+     `document.fonts.ready`, then `Page.printToPDF`). A page laid out for
+     the screen may not have loaded the italic, bold, or Fraunces letters a
+     print draws (Study's prints wait for them: `printFonts()` in
+     `desk/print-notes.js`), and the PDF comes out in a stand-in.
   2. **`pdftotext` can't see glyph changes.** Chrome's PDF maps a ligature
      glyph back to its letters, so a label drawn as "ﬀ" + "f" still
      extracts as "fff". Read the drawn glyphs from the content stream
      instead. That is how the footnote letters were checked when they got
      `font-variant-ligatures: none` (`global.css`, screen and print alike):
-     Crimson Text and OpenDyslexic both join f+f, so "fff" read as a
-     different label.
+     OpenDyslexic (and the serif print used before Featherboa) joins f+f,
+     so "fff" read as a different label.
 - **Edge clears every native radio after the print dialog closes** (E216),
   about 100 ms after `afterprint`, with no event and no script behind it, so
   a Print or Ctrl+P left the Sheets toolbar's Version and Paper choices and
