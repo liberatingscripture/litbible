@@ -471,8 +471,11 @@
 }
 
 /* ---------- Back to top ----------
-   Floats at the window's foot once the first entry has scrolled away
-   (glossary-line.js adds .is-visible); with no script it never shows. */
+   Sits at the window's foot once the first entry has scrolled away
+   (glossary-line.js adds .is-visible); with no script it never shows. It
+   stays while the reader scrolls, so it has the float's surface and edge
+   but no shadow, which only what goes away wears ("Surfaces"; Checkpoint
+   A). */
 
 .gloss-top {
   position: fixed;
@@ -483,7 +486,6 @@
   background: var(--color-float);
   border: 1px solid var(--color-float-edge);
   border-radius: var(--radius-float);
-  box-shadow: var(--shadow-float);
 }
 
 .gloss-top.is-visible {
@@ -529,13 +531,11 @@ html[data-font="dyslexic"] .entry-title {
 /* ---------- Night ---------- */
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .gloss-top,
   :root:not([data-theme="light"]) .gloss-menu__panel {
     box-shadow: none;
   }
 }
 
-:root[data-theme="dark"] .gloss-top,
 :root[data-theme="dark"] .gloss-menu__panel {
   box-shadow: none;
 }

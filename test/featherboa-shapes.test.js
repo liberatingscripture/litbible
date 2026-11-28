@@ -73,6 +73,16 @@ test("what wears the shadow is a float: the float's surface in the same rule", (
   assert.deepEqual(bad, []);
 });
 
+test("what stays while the page scrolls casts no shadow: the glossary's Back to top (Checkpoint A)", () => {
+  const glossary = styleSources().find((s) => s.rel === "src/styles/pages/glossary.css");
+  assert.ok(glossary, "glossary.css is read");
+  for (const d of declarations(glossary.css)) {
+    if (d.prop !== "box-shadow") continue;
+    const rule = d.context[d.context.length - 1] || "";
+    assert.doesNotMatch(rule, /\.gloss-top/, `${rule} { box-shadow: ${d.value} }`);
+  }
+});
+
 /** A radius is a token, 0, or inherit, up to four of them. */
 const ONE = String.raw`(?:0|var\(--radius-(?:press|float|round)\))`;
 const RADIUS = new RegExp(String.raw`^(?:inherit|${ONE}(?: ${ONE}){0,3})$`);
