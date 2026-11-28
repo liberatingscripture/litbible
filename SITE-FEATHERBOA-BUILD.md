@@ -1160,7 +1160,8 @@ Entered by the run:
 - **Q46. The dim behind the sheet** (PH-11). tokens.css has no scrim
   color. Meanwhile: 40% black by day and night, fading at the Large speed.
   Other choice: a `--color-scrim` token now. Recommendation: add the token
-  when Phase 5's phone sheets need a dim too.
+  when Phase 5's phone sheets need a dim too. Done (0c4c37ec):
+  `--color-scrim`, under every sheet's dim (Q176).
 - **Q47. The header's “Menu”** (PH-15). The old button was three bars
   drawn with backgrounds, its word hidden, which the record's icon rule
   forbids. Meanwhile: the kit's plain button with the `menu` icon and the
@@ -1741,7 +1742,9 @@ Entered by the run:
 - **Q130. Three tabs in a narrow panel** (BS-13). At 280px and the largest
   sizes the tabs can wrap to two rows. Meanwhile: they wrap. Other choice:
   a row that scrolls sideways. Cost: a few rules. Recommendation: keep,
-  and check OpenDyslexic at Extra large at 1100 at Checkpoint A.
+  and check OpenDyslexic at Extra large at 1100 at Checkpoint A. Checked
+  there: at 1100 OpenDyslexic takes two rows at every size, each tab
+  whole on its line; the other faces, and all three at 1440, one row.
 - **Q131. Where the lines about keeping went** (BS-21, DI-17). Safari's
   seven-day line, “Ask this browser to keep it,” and the line to an
   account moved from the Settings tab to the backup section on /notebook
@@ -1815,12 +1818,16 @@ Entered by the run:
   begun there starts in the number and selects nothing, as on the live
   site (0.8px there). Other choice: a larger invisible target, which
   covers more of the words beside it. Recommendation: keep, and look again
-  with part three's touch work.
+  with part three's touch work. Part three left it as it was (0c4c37ec):
+  a finger's tap on the number opens the five, so it stays for a real
+  phone (“What the build can't check”).
 - **Q141. “In the notes ↓” on every footnote** (RP-16, WB-21). It shows on
   every margin footnote and popover: where the Notebook panel runs it opens
   the Footnotes tab at the note, elsewhere it goes to the chapter's list on
   the page, and on a phone part three's sheet will answer it. Meanwhile:
-  that. Recommendation: as built.
+  that. Recommendation: as built. Done (0c4c37ec): under 1100px without
+  Study it opens the Go deeper sheet, or a tablet's panel, at its note
+  (Q174).
 - **Q142. Study's help page, reworded** (BS-18, DI-23). Pin's paragraph
   drops the margin note's case; the footnotes paragraph says a letter opens
   its footnote “in the margin beside its line, or over the text where there
@@ -2037,6 +2044,135 @@ Entered by the run:
   What's New, the license, Release Notes, the 404, and paper). Any BVJ
   wants redrawn becomes its own decision. Recommendation: look through
   them on the preview, at a computer and on a phone, by day and by night.
+- **Q170. “Copy” or “Copy text” on a phone** (PH-16, PH-17, BS-10). The
+  record's phone list says “Copy text,” and PH-17 asks for one name per
+  action everywhere, while the computer's menu and every list call the
+  action that copies a verse's words “Copy.” Meanwhile: “Copy,” the
+  computer's name (`labelOf` in `verse-actions.mjs`). Other choice: rename
+  the action “Copy text” everywhere, the computer's menu too, which reads
+  better beside “Copy link” in the phone's row. Cost: one word and its
+  tests. Recommendation: BVJ's call; “Copy text” everywhere reads best.
+- **Q171. The phone's five, laid out** (PH-16, PH-18). Four across with
+  their icons need 384 pixels on a 390 phone, and the sheet holds about
+  370. Meanwhile: two pairs in exact halves, Copy beside Copy link and
+  Share text… beside Share image…, each icon before its word and a label
+  free to take two lines (OpenDyslexic), then Copy with footnotes across
+  the whole width, a word with no icon. The icons are Lucide's copy, link,
+  share, and image (link and image new in `icons.mjs`). Other choice: four
+  across, each icon over its word. Recommendation: as built.
+- **Q172. Where the five apply** (PH-16, PH-19, PH-20). Meanwhile:
+  wherever a finger opens a verse's panel or the selection panel with
+  Study off: a phone's sheet, a tablet's card, and a touchscreen laptop
+  without the preview. A mouse keeps Copy and the Share… flyout. The
+  shared panel's sheet now runs under 700px, the record's phone width (it
+  was 640 and under). Other choice: by width alone, the five under 700
+  whatever the pointer. Recommendation: as built.
+- **Q173. How a phone's verse and footnote sheets behave** (PH-21, MO-04,
+  SZ-18). Meanwhile: neither is modal. The page dims behind them, but the
+  dim takes no taps, so a tap on another verse extends the range and a tap
+  elsewhere closes the sheet. Both phone bars are held shown while a sheet
+  is open, and the sheet rises over the bottom bar. A sheet travels in at
+  Large and goes at once as its dim fades, except a drag down, which
+  finishes its travel; a sheet that replaces another doesn't travel again.
+  A footnote's sheet is as tall as its note up to 55% of the screen, drags
+  up to the screen less 48 pixels, and keeps its grip and heading still
+  while its words scroll. Its word is marked in the selection's green (16%
+  by day, 32% at night), on the phone's sheet only, and the page scrolls
+  the word above the sheet when the sheet would cover it. Other choices: a
+  dim that catches taps; the bars left where they were; the sheet seated
+  on the bottom bar so its four stay usable; travel down on every close.
+  Recommendation: as built.
+- **Q174. Go deeper's sheet and panel** (PH-23 to PH-25, WB-18, WB-21,
+  WB-22). Meanwhile: under 1100px without Study, a chapter's Go deeper and
+  footnote list leave the flow on the screen (paper keeps them, and they
+  stay with JavaScript off or the verse numbers off). The heading's Go
+  deeper, a link to a note, or a footnote's “In the notes ↓” opens one
+  modal sheet, a panel over the right edge on a tablet: the chapter's
+  name, ×, and two tabs, “Go deeper” and “Footnotes,” each note whole.
+  Focus goes to the tab, or to the note asked for. On a phone the sheet is
+  the screen less 48 pixels whichever tab shows; a tablet's panel is the
+  margin's 320 at the reading scale, no wider than the window less 48,
+  and doesn't drag. A tab with nothing says so (“Mark 16 has no
+  footnotes.”). The page's own chapter, whose heading isn't drawn, gets a
+  stand-in “Go deeper” at the column's start. A link in the sheet goes
+  where it says, with no reference preview, which would open under the
+  dialog. A tablet's single footnote keeps its popover. With Study's
+  preview on in a narrow window nothing changes. The Footnotes tab is
+  drawn by `footnote-item.js`, which Study's own Footnotes tab now shares.
+  Other choices: a panel beside the text that isn't modal; a sheet as
+  tall as its tab; previews drawn over the dialog. Recommendation: as
+  built.
+- **Q175. The menu's and the picker's sheets have no grip** (PH-11,
+  PH-21). Part three's sheets have a grip and drag; Phase 3's menu sheet
+  and Phase 4's picker sheet have neither. Meanwhile: as they were. Other
+  choice: the same grip and drag on both, so every sheet behaves as one
+  family. Cost: small, since `bottom-sheet.js` has both. Recommendation:
+  do it in Phase 13's pass over small screens.
+- **Q176. The dim behind every sheet** (PH-11, MO-04; settles Q46).
+  Meanwhile: `--color-scrim` in `tokens.css`, 40% black by day and night,
+  under the menu's sheet, the picker's, and part three's. Other choice: a
+  darker dim at night. Recommendation: as built.
+- **Q177. How fast the phone's bars go** (MO-03). The record's Settled
+  speed is 180ms. Meanwhile: the bars slide 8 pixels and fade, going at
+  two thirds of it (120ms, `--dur-settled-out`) and coming back at 180; a
+  faded bar takes no taps, so a tap there reaches the text, and focus
+  inside one brings both back; with reduced motion they show and go at
+  once. Other choice: 180 both ways. Recommendation: as built.
+- **Q178. A verse's first word joined by dashes, on a 320 phone** (SZ-18).
+  A verse number shares one unbreakable line with its verse's first word
+  (`.vglue`, so a number never ends a line alone). Where that word is a
+  run joined by dashes, as “Then—unexpectedly—there” (Matthew 8:24), the
+  run can't break, and in a 320 window it runs past the screen: in
+  OpenDyslexic at Medium, Large, and Extra large (Matthew 8:24 by 120,
+  165, and 209 pixels; Matthew 3:17, 12:10, 17:3, and Luke 23:29; Matthew
+  8:34 at Large and Extra large; 28:9 at Extra large), and in the default
+  face and Atkinson at Extra large (Matthew 8:24, 12:10, and 3:17). It is
+  so on the live site too. Letting the glue wrap was tried and undone: CSS
+  breaks after the number's box even before a no-break space, so a number
+  was left at a line's end (Mark 1:8). Meanwhile: unchanged. Other
+  choices: (a) the number drawn inline on phones (it is a box so that a
+  link to a verse scrolls it in with room above); (b) the number glued
+  only to the run's first piece, up to its first dash, where a chapter's
+  HTML is drawn (`chapter-html.ts`). Cost: (b) is a few lines, and since
+  `build-alignment.mjs` reads the same HTML, `npm run audit:alignment`
+  must show the alignment's words unmoved. Recommendation: (b).
+- **Q179. A phone's sides under 360px, and words wider than any column**
+  (SZ-18). Meanwhile: 24 at each side from 360 to 699px on the Read page,
+  the glossary, and an article, and on every page laid out on `--gutter`
+  at every phone width (626f38c7). Under 360 the Read page keeps 16 (4 in
+  OpenDyslexic at Extra large, so Mark 1:10's “Straightaway,” with its
+  number and footnote letter, 310 pixels, fits a 320 phone's column), and
+  the glossary and an article keep 12. In OpenDyslexic at Extra large six
+  words at the Scripture size are wider than the 312 a 360 phone leaves
+  (“hardship/evil/harm,” 334 pixels; “praiseworthiness—,” 327; then
+  “praiseworthiness?”,” “nondiscriminatory,” “conscientiousness,” and
+  “disrespectfulness,” 318 to 324; a footnote letter adds about 16):
+  from 360 they run into the right side's 24 and stay on the screen, and
+  at 320 Romans 8:30's “praiseworthiness.” with its letter (320 pixels)
+  moves the page 10 pixels sideways, as on the live site. Other choices:
+  24 under 360 too, which puts more first words past a 320 screen; or
+  such words broken inside a letter run there, which the fonts' rule
+  (`src/styles/CLAUDE.md`, rule 4 of the reader font's list) keeps for
+  runs that aren't words. Recommendation: as built.
+- **Q180. The panels of text at the Margin size, and runs joined by
+  slashes** (SZ-06, SZ-07, RP-27, PH-21). A footnote's popover, its margin
+  note, and a phone's footnote sheet, with a key term's card and a
+  reference preview, were 0.95rem on a 1.55 line, none of the ten sizes.
+  The record's Margin is for “notes beside a line,” its Text for
+  “footnotes at full length.” Meanwhile: those panels at the Margin size
+  (16 on a 1.4 line, at the reader's size and spacing), a preview's verses
+  with them (they were meant a step larger), and a chapter's list and the
+  Go deeper sheet's Footnotes tab at the Text size (626f38c7). Other
+  choice: a phone's sheet at the Text size, since it shows the note whole
+  and alone. A run joined by slashes (“affliction/oppression/suffering/
+  distress,” 1 Corinthians 7) has no break Chrome will take, so where it
+  can't fit a line of a sheet or popover, the rule kept for raw web
+  addresses (`overflow-wrap: anywhere` on `.lit-panel__body`) breaks it
+  inside a word; four did in a 320 phone's sheet in OpenDyslexic at Extra
+  large. Meanwhile: unchanged. Other choice: a break drawn after each
+  slash between letters (`<wbr>`, which copying leaves out) where
+  footnotes are drawn. Cost: a few lines and their tests.
+  Recommendation: the Margin size as built, and the `<wbr>`.
 
 ## Questions answered before the run
 
@@ -2130,7 +2266,11 @@ with its last commit when done; never delete a line.
   line, the passage picker, and /read, 246ab483; reading on and Read
   View's retirement, 9b7c10ed, with d1160921; the Display tray, Justify,
   and All settings, 96b343e1)
-- [ ] Phase 5: Beside scripture (the Notebook panel, a095c300; the margin and the menu, 2106840a; the margin from 1100, c2c0b48f)
+- [x] Phase 5: Beside scripture (the Notebook panel, a095c300; the margin
+  and the menu, 2106840a; the margin from 1100, c2c0b48f; the phone's
+  sheets and the tablet's panel, 0c4c37ec, with Study's clear chip read on
+  into, 3155a481, and the panels of text and a phone's sides, 626f38c7).
+  Nothing interrupting (NX-01 to NX-04) is checked at Checkpoint A
 - [x] Phase 6: Search (f1a6b2af; review fixes 24408884, d30c03c5,
   563f837b, e896463b, a475a2f3, 3dcc8475, bf05dafb; Q77's unavailable
   tabs, 20e0fa36)
