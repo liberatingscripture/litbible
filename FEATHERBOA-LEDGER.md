@@ -354,6 +354,25 @@ headless check: `.lit-panel--margin` (a footnote in the margin),
 - **The docs**: `src/scripts/desk/CLAUDE.md` is about 113 KB of its 114,688
   (`test/claude-docs.test.js`).
 
+### Phase 8: what paper leaves
+
+The paper is `src/styles/print.css` (its look) and `src/lib/print-head.mjs`
+(the running head and footer's words, as `@page` rules: `printPageCss`,
+`printPageCssFor`, `printLearnCss`). A chapter or an introduction gets its
+rules from `PrintCredit.astro` as `<style id="print-page">`, which
+read-on.js rewrites at `beforeprint` for the chapter in view; the glossary
+and an article get theirs from Layout's `printHead`. Check paper only in
+real PDFs (`src/scripts/CLAUDE.md`, "Printing and handouts"). Queue Q154
+to Q160.
+
+- **Phase 11**: a sheet's paper copy and slides take the same head, faces,
+  and footer (OS-21, TY-10, TY-21): `printPageCss({ passage, address, name })`
+  takes any head, and a sheet's page numbers already follow the rule.
+  E222's rule in `src/scripts/desk/sheets/CLAUDE.md` is rewritten then.
+- **Checkpoint A**: a print with notes was checked for its layout, head,
+  and faces, but with no note seeded; seed one and print it. The handout
+  (“Copy with footnotes”) is a copy, not a print, and is unchanged.
+
 ### Phase 9, part one: what the model leaves
 
 Study's model (7ed9170a) is `src/lib/desk-study.mjs`, pure, with
@@ -459,7 +478,7 @@ run's best reading, entered in the plan's queue with what was done.
 | ID | Decision | Phase | Check | State |
 |---|---|---|---|---|
 | TY-01 | The rule: “A reading face on a site should be sans-serif. Serif fonts are for headings and titles, heros, etc. only.” | all (1) | `test/featherboa-fonts.test.js`: no serif family on any reading-text rule | built (c1bb5383); held by the fonts test |
-| TY-02 | The rule covers everything read at length: scripture, footnotes, introductions, articles, the glossary, the reader's notes, and the Greek, on screen and on paper | 1, 8 | Computed font-family of each kind at 1440, and the fonts in a printed PDF | built on screen (c1bb5383); paper in Phase 8 |
+| TY-02 | The rule covers everything read at length: scripture, footnotes, introductions, articles, the glossary, the reader's notes, and the Greek, on screen and on paper | 1, 8 | Computed font-family of each kind at 1440, and the fonts in a printed PDF | built on screen (c1bb5383); on paper (4c6c2447): `pdffonts` on PDFs of John 1, John's introduction, an article, and the glossary lists Fraunces and Source Sans 3 alone |
 | TY-03 | Literata is out as the reading face, since it is a serif | 1 | `test/featherboa-fonts.test.js`: Literata only in a sheet's Style set and the viewer (SH-16) | built (c1bb5383) |
 | TY-04 | Headings, titles, heroes, and the chapter numeral: Fraunces, the variable font, with its softness (`SOFT`) and wonk (`WONK`) axes | 1 | The served Fraunces files list `SOFT` and `WONK`; h1 to h3 compute to Fraunces | built (c1bb5383); its file's size is Q8 |
 | TY-05 | Reading text: Source Sans 3, in place of Inter | 1 | Scripture, articles, and footnotes compute to Source Sans 3 at 1440 and 390 | built (c1bb5383); Latin Extended too (Q9) |
@@ -467,7 +486,7 @@ run's best reading, entered in the plan's queue with what was done.
 | TY-07 | Greek in sans text, and the Greek tab's SBLGNT: Source Sans 3's own polytonic Greek | 1, 12 | John 1:1's Greek in a footnote and in the Greek tab draws in Source Sans 3 | built (c1bb5383); the Greek tab checked in Phase 12 |
 | TY-08 | Hebrew in sans text: Noto Sans Hebrew, as today | 1 | Kept: a footnote with Hebrew still draws it in Noto Sans Hebrew | built (c1bb5383, kept) |
 | TY-09 | Greek and Hebrew in Fraunces: Cardo, as today | 1 | Kept: Greek inside a Fraunces heading draws in Cardo | built (c1bb5383, kept) |
-| TY-10 | Paper (a printed chapter or introduction, handouts, a sheet's paper copy, its slides) and the verse image: the same as the screen, Fraunces headings and Source Sans 3 text (a Read View book's print goes with Read View, WB-44) | 8, 11 | PDFs of a chapter, an intro, and a sheet; the slides; the verse image's fonts | open |
+| TY-10 | Paper (a printed chapter or introduction, handouts, a sheet's paper copy, its slides) and the verse image: the same as the screen, Fraunces headings and Source Sans 3 text (a Read View book's print goes with Read View, WB-44) | 8, 11 | PDFs of a chapter, an intro, and a sheet; the slides; the verse image's fonts | printing and the handouts built (4c6c2447), the verse image (60952c32): PDFs of John 1 and John's introduction in Fraunces headings and Source Sans 3 text; a sheet's paper copy and slides with Phase 11 |
 | TY-11 | A sheet's serif, a leader's choice for a handout's words: Literata, in place of Crimson Text | 11 | Style's serif draws Literata in the editor, the PDF, and the phone's viewer | open |
 | TY-12 | Source Sans 3 is set larger than Inter (about 20.2px matches Inter's 18px), so the change is never the family name alone | 1 | Measure x-heights of the refit sizes against Inter's at the old sizes | built (c1bb5383); Q11 |
 | TY-13 | `--ch` is per face, so Source Sans 3 gets its own, and the reading measure is checked again in it | 1 | `test/featherboa-css-rules.test.js` (`--ch`, never `ch`); count characters a line per face and size | built (c1bb5383) |
@@ -478,7 +497,7 @@ run's best reading, entered in the plan's queue with what was done.
 | TY-18 | The Greek moves to Source Sans 3's own in both places, replacing the C27 plan's Greek from Inter | 1, 12 | No Greek glyph draws in Inter or Crimson Text | built (c1bb5383) |
 | TY-19 | Atkinson and OpenDyslexic, which have no Greek, borrow Source Sans 3's | 1 | Greek in a footnote with Atkinson and with OpenDyslexic chosen draws in Source Sans 3 | built (c1bb5383) |
 | TY-20 | Cardo stays for the SBLGNT's text-critical signs (⸀ and its kin), from its patch, unless Source Sans 3 has them (OP-03) | 12 | A verse with ⸀ in the Greek tab draws the sign, no missing glyph | open |
-| TY-21 | Paper follows the screen, knowingly reversing E222 (the Sheets' paper “shouldn't use Fraunces at all”) | 8, 11 | A sheet's PDF titles in Fraunces; the E222 rule in `src/scripts/desk/sheets/CLAUDE.md` rewritten | open |
+| TY-21 | Paper follows the screen, knowingly reversing E222 (the Sheets' paper “shouldn't use Fraunces at all”) | 8, 11 | A sheet's PDF titles in Fraunces; the E222 rule in `src/scripts/desk/sheets/CLAUDE.md` rewritten | Phase 8's part built (4c6c2447): print follows the screen; the Sheets' paper and E222's rule with Phase 11 |
 
 ## Color (CO)
 
@@ -855,9 +874,9 @@ run's best reading, entered in the plan's queue with what was done.
 | WB-14 | Every tool on the page works across chapters: the verse menu, footnotes, key terms, and Study's marks and margin notes | 4, 5 | Use each on a second, loaded chapter | built (9b7c10ed): on a loaded chapter the verse menu (“John 4:7 (LIT)”), footnote popovers and “See in footnotes,” the selection panel, key terms, and reference previews work; with the preview Study's marks and margin notes reach it through `lit:read-on`; from part two (2106840a) Show in Notebook, This verse, the margin footnote with Pin, and “N more notes” do too (checked on John 4 from John 3's page); Print and printing with notes stay with the page's own chapter until Phase 8, the tour until Phase 13 |
 | WB-15 | Between chapters, only the next chapter's heading, set close as Study's text pane sets it (“James 2” in Fraunces at about 23px, 32px below the last line, no rule) | 4 | Measure 88px from James 1's last line to James 2's first | built (9b7c10ed): the next chapter's heading in Fraunces, no rule; 75px from James 1's last line to James 2's first with the preview against the record's 88, from Study's pane's values at the page's size (Q84) |
 | WB-16 | The drop numeral goes on the screen | 4 | No drop numeral on any chapter at any width | built (9b7c10ed): no drop numeral on any chapter at any width |
-| WB-17 | Paper keeps the drop numeral, since a print is one chapter | 8 | Covered by OS-04 | open |
+| WB-17 | Paper keeps the drop numeral, since a print is one chapter | 8 | Covered by OS-04 | built (4c6c2447): covered by OS-04 |
 | WB-18 | The footnote list and Go deeper leave the reading flow on the screen | 4 | John 3 at 1440: neither sits between chapters | partly built (9b7c10ed): with the preview from 1100px the footnote list and Go deeper leave the flow (Go deeper opens This verse at “This chapter”); without it, the list sits between chapters until Phase 5's panel |
-| WB-19 | The list stays in the page for printing, and both stay for readers without JavaScript and for Study, which reads them from the chapter's page (`desk/chapter-page.js`) | 4, 8 | JavaScript off shows both; a print shows the list; Study still loads them | built (9b7c10ed): JavaScript off shows both; a print shows the list; Study reads them from the chapter's page as before |
+| WB-19 | The list stays in the page for printing, and both stay for readers without JavaScript and for Study, which reads them from the chapter's page (`desk/chapter-page.js`) | 4, 8 | JavaScript off shows both; a print shows the list; Study still loads them | built (9b7c10ed): JavaScript off shows both; a print shows the list (in two columns from 4c6c2447); Study reads them from the chapter's page as before |
 | WB-20 | Where the Notebook panel runs, they are its Footnotes tab and This verse's “This chapter,” which shows the chapter's Go deeper rows | 5 | The panel with the preview | built (a095c300) |
 | WB-21 | A margin footnote's “In the notes ↓” opens the Footnotes tab at its note where the panel runs; elsewhere, the Footnotes sheet or panel (PH-23) | 5 | Press it with and without the preview, at 1440 and 820 | the panel's built (2106840a): “In the notes ↓” opens the Footnotes tab at the note, held until Study is up; without the preview it goes to the page's list; the phone's sheet and the tablet's panel with part three, through `lit:footnote-home` |
 | WB-22 | On a phone or tablet the heading's Go deeper opens a sheet (a panel on a tablet) with “Go deeper” and “Footnotes” tabs | 5 | Covered by PH-23 and PH-25 | open |
@@ -875,7 +894,7 @@ run's best reading, entered in the plan's queue with what was done.
 | WB-34 | It fills as the reader moves through the book, measured in verses, so a long chapter counts for more | 4 | Half of Luke's verses read: half full | built (9b7c10ed): by verses through the book (`bookProgress`, tested); Luke 24:53 fills it |
 | WB-35 | Screen readers skip it, since the place line names the chapter | 4 | `read_page` shows no progress node | built (9b7c10ed): a pseudo-element on the place line (`header.css`), so no node for a screen reader |
 | WB-36 | On a phone it runs along the top row's bottom edge and hides with it | 3, 4 | At 390, scroll down and up | built (9b7c10ed): at 390 the line runs along the top row's bottom edge (`.site-header--reading::after`) and hides with it |
-| WB-37 | Printing stays one chapter with its notes, the chapter in view | 8 | `test/featherboa-continuous.test.js`: a print is one chapter; a PDF of John 4 reached from John 3 | built early (9b7c10ed): a print is the chapter in view with its notes (print media, tested); the PDF check with Phase 8 |
+| WB-37 | Printing stays one chapter with its notes, the chapter in view | 8 | `test/featherboa-continuous.test.js`: a print is one chapter; a PDF of John 4 reached from John 3 | built early (9b7c10ed): a print is the chapter in view with its notes (print media, tested); the PDF of John 4 printed from John 3's page holds John 4 alone, its head “John 4” and its foot “litbible.net/john-4” (4c6c2447) |
 | WB-38 | “Read the whole book,” the switch, and the title page aren't needed, since any chapter reads on | 4 | None of the three built | built (9b7c10ed): none of the three |
 | WB-39 | The introduction keeps its own page (`/mark-intro`) | 7 | Kept: `/mark-intro` at its address | built (2be9767b): `/mark-intro` at its address, its breadcrumb now to chapter 1's |
 | WB-40 | “Introduction to Mark →” at the top of chapter 1, and the picker's row under the chapter grid | 4, 7 | Mark 1 at 1440; the picker on Mark | the chapter's side built (9b7c10ed): “Introduction to Mark” at Mark 1's top, above the text; the picker's row built in 246ab483 (`picker__intro`, under the chapter grid); the introduction's side (2be9767b): its breadcrumb points at `/mark-1/` |
@@ -991,19 +1010,19 @@ run's best reading, entered in the plan's queue with what was done.
 
 | ID | Decision | Phase | Check | State |
 |---|---|---|---|---|
-| OS-01 | Print's faces are the screen's: Source Sans 3 for the text and Fraunces for headings | 8 | A PDF of John 1 from headless Chrome; the fonts it embeds | open |
-| OS-02 | The size stays 12pt times the reader's text size, refit to Source Sans 3's letter height | 8 | PDFs at the smallest and largest sizes | open |
-| OS-03 | A reader's accessibility face prints as chosen, as today | 8 | Kept: a PDF with OpenDyslexic chosen | open |
-| OS-04 | Paper keeps the drop numeral: the chapter's number as a drop capital in Fraunces, beside its first lines | 8 | A PDF of John 3 | open |
-| OS-05 | A running head and a footer, drawn with page-margin boxes, as the Sheets' page numbers are | 8 | A PDF's first and second pages | open |
-| OS-06 | The head reads the passage (“John 1”) and “Liberation and Inclusion Translation” | 8 | The PDF's text | open |
-| OS-07 | The footer carries the address (“litbible.net/john-1”) and the license's credit line (`LIT_CREDIT_LINE`, unchanged) | 8 | `test/lit-credit.test.js` green; the PDF's text | open |
-| OS-08 | A browser that can't draw page margins prints neither, so the credit line and address still print once at the end, as today | 8 | Kept: the end notice in the printed HTML | open |
-| OS-09 | The SBLGNT notice still prints after the text | 8 | Kept: a PDF of John 1 | open |
-| OS-10 | Page numbers follow the Sheets' rule: page 1's centered at the foot, then at the top right | 8 | A PDF of three pages | open |
-| OS-11 | Footnotes print after the chapter, whole, in two columns | 8 | A PDF of John 1 | open |
-| OS-12 | No script that rebuilds the page into sheets before printing (Paged.js) | 8 | `package.json` has no such dependency | open |
-| OS-13 | No note is cut, and no “Continues at…” | 8 | A PDF of the chapter with the longest note | open |
+| OS-01 | Print's faces are the screen's: Source Sans 3 for the text and Fraunces for headings | 8 | A PDF of John 1 from headless Chrome; the fonts it embeds | built (4c6c2447): `pdffonts` on John 1's PDF lists Fraunces and Source Sans 3 alone |
+| OS-02 | The size stays 12pt times the reader's text size, refit to Source Sans 3's letter height | 8 | PDFs at the smallest and largest sizes | built (4c6c2447): 12.8pt times the reader's size, 12pt refit by the letter heights (0.516 over 0.484); John 1 is 7 pages at the smallest size, 8 at the default, and 13 at the largest (Q158) |
+| OS-03 | A reader's accessibility face prints as chosen, as today | 8 | Kept: a PDF with OpenDyslexic chosen | kept (4c6c2447): John 1's PDF with OpenDyslexic chosen embeds it, the numeral included; the head and foot stay Fraunces and Source Sans 3 (Q159) |
+| OS-04 | Paper keeps the drop numeral: the chapter's number as a drop capital in Fraunces, beside its first lines | 8 | A PDF of John 3 | built (4c6c2447): the chapter's number in Fraunces at softness 100, three lines deep, from `data-print-number`; verse 1's number and the heading row aren't printed (Q155) |
+| OS-05 | A running head and a footer, drawn with page-margin boxes, as the Sheets' page numbers are | 8 | A PDF's first and second pages | built (4c6c2447): `@page` margin boxes, their words written per chapter by `src/lib/print-head.mjs`; the glossary and an article carry their title alone (Q160) |
+| OS-06 | The head reads the passage (“John 1”) and “Liberation and Inclusion Translation” | 8 | The PDF's text | built (4c6c2447): “John 1” at the top left and “Liberation and Inclusion Translation” at the center, on every page |
+| OS-07 | The footer carries the address (“litbible.net/john-1”) and the license's credit line (`LIT_CREDIT_LINE`, unchanged) | 8 | `test/lit-credit.test.js` green; the PDF's text | built (4c6c2447): “litbible.net/john-1” over `LIT_CREDIT_LINE`, unchanged; `test/lit-credit.test.js` green |
+| OS-08 | A browser that can't draw page margins prints neither, so the credit line and address still print once at the end, as today | 8 | Kept: the end notice in the printed HTML | kept (4c6c2447): the end notice prints in every browser, so Chrome shows the credit twice (Q154) |
+| OS-09 | The SBLGNT notice still prints after the text | 8 | Kept: a PDF of John 1 | kept (4c6c2447): John 1's and Ephesians 5's PDFs end with the SBLGNT notice |
+| OS-10 | Page numbers follow the Sheets' rule: page 1's centered at the foot, then at the top right | 8 | A PDF of three pages | built (4c6c2447): page 1's number centered at the foot over the address and the credit, then at the top right from page 2 (Q157) |
+| OS-11 | Footnotes print after the chapter, whole, in two columns | 8 | A PDF of John 1 | built (4c6c2447): after the chapter, in two columns (Q156) |
+| OS-12 | No script that rebuilds the page into sheets before printing (Paged.js) | 8 | `package.json` has no such dependency | built (4c6c2447): no such dependency (`test/print-head.test.js`) |
+| OS-13 | No note is cut, and no “Continues at…” | 8 | A PDF of the chapter with the longest note | built (4c6c2447): Ephesians 5's note bb, the corpus's longest (3,904 characters), runs whole from the second column of page 5 onto page 6, with no “Continues at” (Q156) |
 | OS-14 | The verse image: the verse in Source Sans 3 | 8 | `test/verse-image.test.js` rewritten; an image of John 1:5 | built (60952c32) |
 | OS-15 | The image's reference stays in Fraunces, as a heading | 8 | The same image | built (60952c32); a canvas can't set Fraunces's softness and wonk, so the reference draws at the font's defaults |
 | OS-16 | One small line under the verse: the emblem and “John 1:5” (Fraunces) at the left; “Liberation & Inclusion Translation” over “litbible.net/john-1” (Source Sans 3) at the right | 8 | The same image, Square and Story | built (60952c32) |
@@ -1011,7 +1030,7 @@ run's best reading, entered in the plan's queue with what was done.
 | OS-18 | The green bar goes; the emblem is the green | 8 | The same image | built (60952c32) |
 | OS-19 | Inter leaves the image | 8 | `test/featherboa-fonts.test.js` covers `verse-image.js` | built (60952c32): the fonts test's `LATER` map no longer lists it |
 | OS-20 | The rest stays: Ink and Paper, Square and Story (Story the same layout, taller), the one button that asks each question in turn, the text as large as fits down to a readable floor, and nothing stored | 8 | Kept: each choice makes an image | built (60952c32): Ink and Paper take Featherboa's two colors (Q22); the readable floor kept |
-| OS-21 | A sheet printed from Study uses this same page: the same head, faces, and footer | 8, 11 | PDFs of a sheet's two copies | open |
+| OS-21 | A sheet printed from Study uses this same page: the same head, faces, and footer | 8, 11 | PDFs of a sheet's two copies | Phase 8's part built (4c6c2447): the head, faces, and footer a sheet's paper will share (`printPageCss` takes any head); a sheet's two copies with Phase 11 |
 | OS-22 | Leader and participant copies differ in content, never in look | 11 | The same two PDFs | open |
 
 ## Four places: the header (HD)
@@ -1456,7 +1475,7 @@ run's best reading, entered in the plan's queue with what was done.
 | BP-10 | BVJ reviews those pages built, and any redrawn becomes its own decision | 7 | At Checkpoint A | open |
 | BP-11 | /apps keeps its own look and faces inside the new header and footer, since its stylesheet is the LSC site's too | 7 | /apps at 1440: only the header and footer change | open |
 | BP-12 | The icons are Lucide's (ISC license) at a 1.5-pixel stroke, credited in the colophon (the set for CT-17) | 2, 7 | `test/featherboa-icons.test.js`; the colophon's credit | the icons built (7216b1ef); credited in the colophon (b8fcd43b) |
-| BP-13 | Fraunces starts at the specimen's settings: softness 50 and wonk on for headings, softness 100 for the paper's numeral, for BVJ to adjust on the preview (settles TY-15's start) | 1, 8 | Computed `font-variation-settings` on a heading and the numeral | built (c1bb5383) |
+| BP-13 | Fraunces starts at the specimen's settings: softness 50 and wonk on for headings, softness 100 for the paper's numeral, for BVJ to adjust on the preview (settles TY-15's start) | 1, 8 | Computed `font-variation-settings` on a heading and the numeral | built (c1bb5383); the paper's numeral at softness 100 (4c6c2447) |
 | BP-14 | The italic lines are each page's own words: on Home the letter's first line, set as its opening; on About “So… who am I?”; on the 404 page “Page not found.” (settles DA-03) | 7 | Each page at 1440 | About and the 404 built (bae1d1cb); Home with Phase 7 |
 | BP-15 | Study on a phone or tablet says “Study is made for a computer. On a phone or tablet, the free LIT Bible app keeps your notes, highlights, and bookmarks.” (approved; settles SM-05) | 13 | /study at 390 | open |
 | BP-16 | The front page on a phone keeps the computer's order: the buttons right under the claim and the name, John 1 after them | 7 | Home at 390 | open |

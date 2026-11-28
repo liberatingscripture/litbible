@@ -1898,6 +1898,43 @@ Entered by the run:
   and leaves Study no room for its bookmark marks), or centered until the
   margin can hold a footnote, which CSS can't say simply. Recommendation:
   as built.
+- **Q154. The end notice prints in Chrome too** (OS-08). The credit
+  line and the address print once at the end for a browser that can't
+  draw page margins, and CSS can't tell which browsers can, so Chrome
+  prints them in every page's foot and once more at the end. Meanwhile:
+  always printed (4c6c2447). Other choice: hide the end notice where margin
+  boxes work, which needs a test CSS doesn't have. Recommendation: as
+  built; the license asks for the notice, and a second copy is harmless.
+- **Q155. A chapter's heading isn't printed** (OS-04, OS-06). The head
+  names the passage on every page and the drop numeral opens the text, so
+  the heading row is hidden on paper; an introduction keeps its title.
+  Meanwhile: that. Other choice: a “John 1” title over the numeral.
+  Recommendation: as built.
+- **Q156. A long footnote breaks across columns and pages** (OS-11,
+  OS-13). It runs on, whole, rather than being held together and leaving
+  a gap (E178's rule). Meanwhile: that. Other choice: `break-inside:
+  avoid` on each note, which leaves gaps as long as the note.
+  Recommendation: as built.
+- **Q157. Page 1's number** (OS-10). It is the first line of the centered
+  foot, at the foot's size, over the address and the credit line.
+  Meanwhile: that. Other choice: a box of its own, larger.
+  Recommendation: as built.
+- **Q158. The printed size, on a real printer** (OS-02). 12pt refit to
+  Source Sans 3's letter height is 12.8pt (its small letters stand 0.484
+  of the em, the proposal's face 0.516). Meanwhile: 12.8pt.
+  Recommendation: BVJ prints John 1 from the preview and adjusts by eye.
+- **Q159. The head and foot with OpenDyslexic chosen** (OS-03, OS-05).
+  The text prints in the reader's face, the numeral included; the head and
+  foot stay in Fraunces and Source Sans 3. Meanwhile: that. Other choice:
+  the head and foot follow the reader's face too. Recommendation: as
+  built.
+- **Q160. What the glossary's and an article's head say** (OS-05, OS-06).
+  They have no passage. Meanwhile: the page's title alone across the head
+  (“Glossary”; an article's title, which at its longest needs the head's
+  whole width, so the translation's name is left out), over the same foot
+  and page numbers as a chapter. Other choice: the translation's name at
+  the center, as a chapter has, with a short title or none at the left.
+  Recommendation: as built.
 
 ## Questions answered before the run
 
@@ -2001,7 +2038,8 @@ with its last commit when done; never delete a line.
   articles, and introductions, 2be9767b, with the app announcement's
   button, 36c00d4b; About's toggle and the articles' featured card,
   2e2bd8df)
-- [ ] Phase 8: Off the screen (the verse image built ahead, 60952c32)
+- [x] Phase 8: Off the screen (the verse image built ahead, 60952c32;
+  printing and the handouts, 4c6c2447)
 - [ ] Checkpoint A: the public site
 - [ ] Phase 9: Study's frame (the model, 7ed9170a)
 - [ ] Phase 10: The Notebook place
