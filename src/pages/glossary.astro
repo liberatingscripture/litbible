@@ -8,7 +8,8 @@ import { linkGlossaryCrossRefs } from "../lib/glossary-crossrefs.mjs";
 import { normalizeLabel } from "../../scripts/lib/glossary-feed-core.mjs";
 import { gatedOccurrences } from "../lib/alignment-gate.mjs";
 import { compareGlossaryLabels, glossarySortKey } from "../lib/glossary-sort.mjs";
-import { GLOSSARY_LEMMAS, lemmaWords } from "../../scripts/lib/glossary-lemmas.mjs";
+import GlossaryPair from "../components/GlossaryPair.astro";
+import GlossaryGreek from "../components/GlossaryGreek.astro";
 import "../styles/pages/glossary.css";
 
 // `draft: true` entries stay in the collection (build-alignment.mjs seeds off
@@ -173,24 +174,6 @@ const entries = await Promise.all(
   }))
 );
 
-/**
- * The entry's Greek word, as the alignment's lemma map spells it (GL-18): the
- * lemma whose line there carries the entry's own transliteration, so "pistis"
- * shows as "πίστις". No entry gains a field, and the map is checked against the
- * text and against each entry's `greek` (test/term-words.test.js). An entry
- * the map can't match shows its transliteration alone.
- */
-const greekOf = (id: string, translit: string): string | null => {
-  try {
-    const words = lemmaWords(id);
-    const lemmas = (GLOSSARY_LEMMAS as Record<string, string[]>)[id] ?? [];
-    const at = words.findIndex(([, tr]) => tr.toLowerCase() === translit.toLowerCase());
-    return at >= 0 ? lemmas[at] : null;
-  } catch {
-    return null;
-  }
-};
-
 ---
 
 <Layout
@@ -284,8 +267,6 @@ const greekOf = (id: string, translit: string): string | null => {
       <div class="entries-panel">
         <div class="gloss-col entries-wrap">
           {entries.map(({ data, Content, bodyHtml }) => {
-            const litParts = data.lit.split(" / ");
-            const greek = greekOf(data.id, data.greek);
             const forms = occurrencesByTerm[data.id];
             const total = totalOccurrences(data.id);
             return (
@@ -307,32 +288,8 @@ const greekOf = (id: string, translit: string): string | null => {
                         ahead of the heading's own words. */}
                     <span class="sr-only" aria-hidden="true">{data.srOnly}</span>
 
-                    <span class="pair">
-                      <span class="pair__side pair__side--traditional">
-                        <span class="pair__label" data-pagefind-ignore>Traditionally</span>
-                        {/* .entries-strike is a hook the Study Desk's scripts
-                            find the entry's word by; nothing draws it. */}
-                        <span class="pair__word entries-strike"><strong>{data.traditional}</strong></span>
-                      </span>
-                      <span class="pair__side pair__side--lit">
-                        <span class="pair__label" data-pagefind-ignore>In the LIT</span>
-                        {/* The LIT word IS Pagefind-indexed */}
-                        <span class="pair__word">
-                          {litParts.map((part, i) => (
-                            <>
-                              {i > 0 && (
-                                <span class="lit-sep">
-                                  <span class="pf-slash-space"> </span>/<span class="pf-slash-space"> </span>
-                                </span>
-                              )}
-                              <span class="lit-part">{part}</span>
-                            </>
-                          ))}
-                        </span>
-                        {/* Optional parenthetical note, under the word; not indexed */}
-                        {data.note && <span class="pair__note" data-pagefind-ignore>{data.note}</span>}
-                      </span>
-                    </span>
+                    {/* The pair, drawn by the component Home's pairs share. */}
+                    <GlossaryPair traditional={data.traditional} lit={data.lit} note={data.note} hooks />
                   </h2>
 
                   {/* A link to this entry, outside the heading so it stays
@@ -355,10 +312,7 @@ const greekOf = (id: string, translit: string): string | null => {
 
                 {/* The Greek, from the alignment's lemma map, beside its
                     transliteration (GL-18): "πίστις pistis". Not indexed. */}
-                <p class="entry-greek" data-pagefind-ignore>
-                  {greek && <span class="entry-greek__word" lang="grc">{greek}</span>}
-                  <span class="entry-greek__translit">{data.greek}</span>
-                </p>
+                <GlossaryGreek id={data.id} greek={data.greek} />
 
                 {/* Definition body is NOT Pagefind-indexed */}
                 <div class="entry-body" data-pagefind-ignore>

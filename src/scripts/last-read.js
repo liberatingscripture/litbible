@@ -82,14 +82,6 @@ export function saveLastRead({ book, chapter, verse = null, view }) {
   }
 }
 
-export function clearLastRead() {
-  try {
-    window.localStorage.removeItem(KEY);
-  } catch {
-    /* nothing to clear */
-  }
-}
-
 /** Back to the chapter, at the verse when there is one (Read View's records too). */
 export function continueHref(r) {
   return `/${r.book}-${r.chapter}/${r.verse ? `#v${r.verse}` : ""}`;
@@ -186,8 +178,9 @@ export function trackStudyView(root, placeNow = null) {
 }
 
 /**
- * Fill every Continue link on the page ([data-continue-reading], each with a
- * forget button), or leave them hidden when there is nothing to continue.
+ * Fill every Continue link on the page ([data-continue-reading]: Home's
+ * first row), or leave them hidden when there is nothing to continue. There
+ * is nothing to forget: the record is the reader's place (NX-12).
  */
 export function mountContinueReading() {
   const record = loadLastRead();
@@ -196,26 +189,13 @@ export function mountContinueReading() {
 
   const href = continueHref(record);
   const label = continueLabel(record);
-  const fill = (link) => {
-    link.href = href;
-    const text = link.querySelector("[data-continue-label]");
-    if (text) text.textContent = label;
-  };
-
   for (const wrapper of wrappers) {
     const link = wrapper.querySelector("a[data-continue-link]");
-    if (link) fill(link);
+    if (link) {
+      link.href = href;
+      const text = link.querySelector("[data-continue-label]");
+      if (text) text.textContent = label;
+    }
     wrapper.hidden = false;
-    wrapper.querySelector("[data-continue-forget]")?.addEventListener("click", () => {
-      clearLastRead();
-      for (const el of wrappers) el.hidden = true;
-      // The button just vanished under the keyboard user's focus. Both pages
-      // that carry one put it straight under the page's h1, so land there.
-      const heading = document.querySelector("h1");
-      if (heading instanceof HTMLElement) {
-        if (!heading.hasAttribute("tabindex")) heading.setAttribute("tabindex", "-1");
-        heading.focus({ preventScroll: true });
-      }
-    });
   }
 }

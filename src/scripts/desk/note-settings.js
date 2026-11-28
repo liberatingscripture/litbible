@@ -258,7 +258,7 @@ function injectIntoTray() {
     return;
   }
   // A draft's entry has no text, so nothing of the reader's is drawn on it.
-  if (!document.querySelector(".chapter-paragraphs")) return;
+  if (!document.querySelector(".chapter-paragraphs:not([data-static-text])")) return;
   const vn = view.querySelector('[data-tray-switch="vn"]');
   if (vn) {
     const hint = document.createElement("p");

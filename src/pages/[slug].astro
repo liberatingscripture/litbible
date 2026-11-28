@@ -5,6 +5,7 @@ import { BOOKS as books, bookKeyToLabel } from "../data/books.js";
 import { prepareStudyParagraph } from "../lib/chapter-html";
 import { linkRefs } from "../lib/scripture-refs-data.mjs";
 import ChapterCtas from "../components/ChapterCtas.astro";
+import ChapterText from "../components/ChapterText.astro";
 import GoDeeper from "../components/GoDeeper.astro";
 import DraftPage from "../components/DraftPage.astro";
 import { getCollection } from "astro:content";
@@ -281,11 +282,7 @@ const moreBelow = readsOn && props.chapter < bookEnd;
                 <a class="kit-inline" href={introLink.href}>{introLink.label}<Icon name="forward" /></a>
               </p>
             )}
-            <div class="chapter-paragraphs" data-print-number={props.chapter}>
-              {paragraphs.map((html) => (
-                <div class="p" set:html={html} />
-              ))}
-            </div>
+            <ChapterText paragraphs={paragraphs} printNumber={props.chapter} />
             {termLensJson && (
               <script type="application/json" id="term-lens-data" set:html={termLensJson} />
             )}
@@ -350,45 +347,10 @@ const moreBelow = readsOn && props.chapter < bookEnd;
   </article>
 
   <style>
-    /* Paragraph mode styling */
-    .chapter-paragraphs :global(p) {
-      margin: 0 0 12px;
-      line-height: calc(var(--leading-scripture) + var(--reading-leading-extra, 0));
-    }
-
-
-    /* Add space between the end of the body text and the nav buttons */
-    .chapter-paragraphs {
-      margin-bottom: 40px; /* tweak: 24–40px usually feels right */
-    }
-
-    /* Breathing room above anchor targets (verse ids, paragraph anchors,
-       footnotes) when the browser performs native hash scrolling */
-    .chapter-paragraphs :global([id]),
+    /* Breathing room above footnotes when the browser performs native hash
+       scrolling */
     .footnotes li {
       scroll-margin-top: 16px;
-    }
-
-    /* Verse numbers inside paragraphs (ONLY these): Atkinson Hyperlegible
-       Next at 0.56 of the text, so they grow and shrink with it ("Sizes,
-       space, and the measure"), in deep green with no underline (global.css). */
-    .chapter-paragraphs :global(sup.vn),
-    .chapter-paragraphs :global(sup[id^="v"]) {
-      font-family: var(--font-control);
-      font-weight: 600;
-      font-size: var(--size-verse-number);
-      line-height: 1;
-      margin-right: 0;
-    }
-
-    /* Footnote refs in the MAIN scripture text only */
-    .chapter-paragraphs :global(.fn-ref a) {
-      text-decoration: none;
-      color: var(--green-text, #0f6b33);
-      font-weight: 700;
-    }
-    .chapter-paragraphs :global(.fn-ref a:hover) {
-      text-decoration: underline;
     }
 
     /* Footnotes section */

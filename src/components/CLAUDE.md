@@ -117,9 +117,22 @@ introduction on a phone has the phone's two bars instead
   them from 1100px and under them below that. All of it works without
   JavaScript. The newsletter's own rules and the license band under the
   footer stay in `global.css`.
-- **Home lies on LIT Green until Phase 7**, so `header.css` pins the ink on
-  the places and the tools there, not on the row: the menus are floats of
-  their own and keep the theme's colors and ring.
+- **Home lies on the page's own color** since Phase 7. `header.css` still
+  pins the ink on the places and the tools of a green header
+  (`body.bg-green`), which no page uses now.
+
+## Shared by Home and the Read page or the glossary
+
+- **`ChapterText.astro`** draws a chapter's verses as the Read page does
+  (`[slug].astro` and Home's John 1:1 to 5); its styles are scoped to it and
+  travel with the box when `read-on.js` moves it. `fixed` marks text on a
+  page that is not a chapter's (`data-static-text`; `src/pages/CLAUDE.md`,
+  "The front page"). The scripts that open a verse menu are the page's to
+  import, never the component's.
+- **`GlossaryPair.astro` and `GlossaryGreek.astro`** draw an entry's word
+  pair and Greek line for /glossary and Home, from the entry's own words
+  (`src/styles/glossary-pair.css`). `hooks` is the glossary's alone (the
+  `entries-strike` class Study reads and the indexer's slash spaces).
 
 ## The passage picker
 

@@ -69,7 +69,7 @@
     `test/featherboa-motion.test.js` holds stylesheets and scripts to this.
   - **LIT Green marks and is never behind words; deep green is only for
     what can be pressed; the cream (`#E1DFD9`) is gone** and the page is
-    the paper everywhere. Home's green sections wait for Phase 7.
+    the paper everywhere. Home has no green band (a launch's, off).
 - **Theming (light/dark) is a dual mechanism.** Dark-mode tokens are declared
   twice — `@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) … }`
   (follow the OS) and `:root[data-theme="dark"] … }` (explicit override) — in
@@ -114,8 +114,11 @@
      font and previews nothing.
   3. The width compensations are scoped to `[data-font="dyslexic"]` **only**.
      OpenDyslexic is far wider than Source Sans 3; Atkinson is not, and must not
-     inherit them. They live in `home.css` (hero titles, the hero scroll's
-     safe interior, the question CTA), `global.css` (the reader panels'
+     inherit them. They live in `home.css` (the claim, the question, and
+     "I've got more questions…" follow their column's width sooner, the
+     pairs take wider columns, and a button's words may wrap; in every face
+     the claim and the question follow it on a phone, where their longest
+     words don't fit), `global.css` (the reader panels'
      chip buttons' side padding, and the Display tray, 360px rather than
      300px), `header.css` (the full header from 900px
      rather than 700px, the phone title's scale, the magnifier moving into
@@ -453,10 +456,8 @@
 - **The greens, by role.** `--green` (#209D50, LIT Green, `--color-mark`)
   is a mark: the emblem, the chapter numeral, "you are here," a launch's band
   on the front page, and non-button icon accents. It is never behind words
-  (`SITE-FEATHERBOA.md`, "Color"). Phase 1 took it off every band but Home's
-  (`.hero`, `.questions-block`, the chat, the callout, `body.bg-green`),
-  which go in Phase 7; while they last they carry **ink** text (4.6:1) or
-  white *large* headings, never small white text (3.5:1). `--green-deep`
+  (`SITE-FEATHERBOA.md`, "Color"); no band of it is left but a launch's,
+  which is off (`index.astro`'s `LAUNCH_BAND`). `--green-deep`
   (#0F6B33, Deep Green) is no button's fill since the kit: the filled
   button is `--color-press` under `--color-on-press` words, deep green
   under white by day (6.6:1) and the night's press green under dark words.
@@ -511,9 +512,9 @@
 - **The LSC brand mark is a different mark, mirrored from
   liberatingscripture.org.** Don't confuse it with the site emblem above: that
   one is LIT's, this one is the *organization's*. The Liberating Scripture
-  Collective's dove appears on three pages here —
-  `/liberating-scripture-collective` (hero lockup), `/support` (donate band),
-  and the home page's fourth question card — via `src/components/LscMark.astro`
+  Collective's dove appears on two pages here —
+  `/liberating-scripture-collective` (hero lockup) and `/support` (donate
+  band) — via `src/components/LscMark.astro`
   + `src/lib/lsc-mark.mjs`, both copied verbatim from the LSC repo, which owns
   the mark. **When it changes there, re-copy both files.** Nothing is generated
   on this side; LSC's repo carries the build script for its favicon/OG forms,
@@ -526,7 +527,7 @@
   `global.css` (declared in all three blocks, per the dual-mechanism rule
   above). A surface that is a fixed darkness in **both** themes must pin its own
   pair locally or the mark disappears into its own background in one theme —
-  `.questions-block` (a fixed `--green` band) does exactly that in `home.css`.
+  a fixed band does exactly that.
   Inline SVG is load-bearing here: an `<img src>` to an external SVG can't read
   these custom properties at all.
 
@@ -549,9 +550,9 @@
 
   | Surface | Pinned where | Ring | Contrast |
   |---|---|---|---|
-  | LIT Green header bar (`body.bg-green`, home, until Phase 7) | `global.css`, on `.site-header__inner` | `--ink` | 4.58:1 |
+  | LIT Green header bar (`body.bg-green`, no page uses it since Phase 7) | `global.css`, on `.site-header__inner` | `--ink` | 4.58:1 |
   | Skip link, which paints over that header from `<body>` | `global.css` | `--ink` | 4.58:1 |
-  | `.questions-block` (home, until Phase 7) | `home.css` | `--ink` | 4.58:1 |
+  | Home's cobalt, red, and forest panels (`.home-panel--apps`, `--podcast`, `--study`) | `home.css`, as the kit's custom properties | white | 5.5:1 or more |
   | `.sheet-copy`, the white paper preview on `/sheets` (BA83) | `sheets-page.css` | `#0f6b33` (Deep Green) | 6.6:1 |
 
   The default ring fails on LIT Green, which is why ink is the pin there. No
@@ -559,8 +560,7 @@
   is a button or CTA itself, whose ring lands on its parent. If one is
   added, use LSC's measured values: on ink, `--green` (4.58:1); on
   `--green-deep`, the paper (6.3:1; plain green there is 1.89:1).
-  Fixed-green surfaces checked and left unpinned, because nothing focusable
-  sits on them directly: home `.hero` and the chat bubbles. **Phase 1 moved the other
+  **Phase 1 moved the other
   green bands to the page or a tint** (the articles header and hero,
   `/courses`' updates, `/read`'s license band, the podcast page's section)
   and took their pins away with them: a pin left on a themed surface fails

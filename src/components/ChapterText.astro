@@ -1,0 +1,74 @@
+---
+// A chapter's text as the Read page draws it: the verses in their paragraphs,
+// their verse numbers and footnote letters, at the Scripture size and leading.
+// [slug].astro draws every chapter's page with it, and Home draws John 1:1 to 5
+// with it (FR-09), so a stranger sees the reading page's own text, not a copy.
+//
+// `paragraphs` are the strings `prepareStudyParagraph` (src/lib/chapter-html.ts)
+// makes from a chapter's JSON. The box is `.chapter-paragraphs`, which Study,
+// the verse menu, and the reading-on loader all find the text by, so a page
+// that draws one must be a chapter's page or say plainly that it is not (Home
+// gives it a wrapper of its own: src/pages/CLAUDE.md, "The front page").
+// The styles are scoped here and travel with the box when read-on.js moves it
+// into another page. The scripts that open a verse menu and footnotes are the
+// page's to import, not this component's.
+interface Props {
+  paragraphs: string[];
+  /** The chapter number the print stylesheet sets large above the text. */
+  printNumber?: number;
+  /** Text shown on a page that is not a chapter's (Home's John 1:1 to 5). It
+   *  draws the same, and says so with `data-static-text`, which Study's
+   *  Display tray reads to keep its text-only switches off the page. */
+  fixed?: boolean;
+}
+const { paragraphs, printNumber, fixed = false } = Astro.props;
+---
+
+<div class="chapter-paragraphs" data-print-number={printNumber} data-static-text={fixed ? "" : undefined}>
+  {paragraphs.map((html) => (
+    <div class="p" set:html={html} />
+  ))}
+</div>
+
+<style>
+  /* Space between the end of the body text and the nav buttons: 40px on a
+     chapter's page; a page that draws the text on its own sets
+     --chapter-text-gap (Home sets none). */
+  .chapter-paragraphs {
+    margin-bottom: var(--chapter-text-gap, 40px); /* tweak: 24–40px usually feels right */
+  }
+
+  /* Paragraph mode styling */
+  .chapter-paragraphs :global(p) {
+    margin: 0 0 12px;
+    line-height: calc(var(--leading-scripture) + var(--reading-leading-extra, 0));
+  }
+
+  /* Breathing room above anchor targets (verse ids, paragraph anchors,
+     footnotes) when the browser performs native hash scrolling */
+  .chapter-paragraphs :global([id]) {
+    scroll-margin-top: 16px;
+  }
+
+  /* Verse numbers inside paragraphs (ONLY these): Atkinson Hyperlegible
+     Next at 0.56 of the text, so they grow and shrink with it ("Sizes,
+     space, and the measure"), in deep green with no underline (global.css). */
+  .chapter-paragraphs :global(sup.vn),
+  .chapter-paragraphs :global(sup[id^="v"]) {
+    font-family: var(--font-control);
+    font-weight: 600;
+    font-size: var(--size-verse-number);
+    line-height: 1;
+    margin-right: 0;
+  }
+
+  /* Footnote refs in the MAIN scripture text only */
+  .chapter-paragraphs :global(.fn-ref a) {
+    text-decoration: none;
+    color: var(--green-text, #0f6b33);
+    font-weight: 700;
+  }
+  .chapter-paragraphs :global(.fn-ref a:hover) {
+    text-decoration: underline;
+  }
+</style>

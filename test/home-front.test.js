@@ -1,0 +1,105 @@
+// Home, the front page (FR-01 to FR-19): the first screen's pieces, the pair
+// from the glossary's own component, John 1:1 to 5 from the Read page's text
+// component, the Study panel only with the preview, and the panels' contrast.
+
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const read = (p) => readFileSync(join(root, p), "utf8");
+const bare = (s) => s.replace(/^\s*\/\/.*$/gm, "");
+const page = bare(read("src/pages/index.astro"));
+const css = read("src/styles/pages/home.css");
+const cont = bare(read("src/components/ContinueReading.astro"));
+const studyJs = read("src/scripts/home-study.js");
+
+test("one filled button, and no green band", () => {
+  assert.equal((page.match(/kit-btn--filled/g) ?? []).length, 2, "Read John 1 and the launch band's, which is off");
+  assert.match(page, /kit-btn kit-btn--filled" href="\/john-1\/">Read John 1</);
+  assert.match(page, /const LAUNCH_BAND = null as /);
+  assert.doesNotMatch(page, /bg="green"/);
+});
+
+test("Choose a passage opens the picker; Continue is hidden until a record exists, with nothing to forget", () => {
+  assert.match(page, /data-picker-open="chapters"/);
+  assert.match(page, /<ContinueReading \/>/);
+  assert.match(cont, /data-continue-reading hidden/);
+  assert.doesNotMatch(cont, /forget/);
+});
+
+test("the pairs are three glossary entries, each linking to its anchor", () => {
+  assert.match(page, /\["faith-trust", "salvation-liberation", "righteousness-justness"\]/);
+  assert.match(page, /href=\{`\/glossary\/#\$\{p\.id\}`\}/);
+  assert.match(page, /<GlossaryPair /);
+  for (const id of ["faith-trust", "salvation-liberation", "righteousness-justness"]) {
+    assert.ok(read(`src/content/glossary/${id}.md`).includes(`id: ${id}`));
+  }
+});
+
+test("John 1:1 to 5 is the Read page's own text component, in a wrapper of Home's own", () => {
+  assert.match(page, /<ChapterText paragraphs=\{\[passage\]\} fixed \/>/);
+  assert.match(read("src/pages/[slug].astro"), /<ChapterText /);
+  for (const bad of ["read-on-data", "article class=\"chapter", "data-last-read-book", "chapter-tools", "read-on.js"]) {
+    assert.ok(!page.includes(bad), bad);
+  }
+  assert.match(read("src/components/ChapterText.astro"), /data-static-text/);
+  assert.match(read("src/scripts/desk/note-settings.js"), /:not\(\[data-static-text\]\)/);
+});
+
+test("the Conversation note is John 1:1's footnote a, whole and open, with its way to the notes", () => {
+  const john1 = JSON.parse(read("src/data/chapters/john-1.json"));
+  assert.ok(john1.footnotes.some((fn) => fn.id === "fn-a"), "John 1 has footnote a");
+  assert.match(page, /john1\.footnotes\.find\(\(fn\) => fn\.id === "fn-a"\)/);
+  assert.match(page, /linkRefs\(conversation\.html\)/);
+  assert.match(page, />Footnote \{conversation\.label\}</);
+  assert.match(page, /href=\{`\/john-1\/#\$\{conversation\.id\}`\}>In the notes ↓</);
+  // Home has no footnotes list, so the text's letters open the chapter's.
+  assert.match(page, /\.replace\(\/href="#fn-\/g, 'href="\/john-1\/#fn-'\)/);
+  assert.match(css, /\.home-fn \{[^}]*box-shadow: var\(--shadow-float\);/);
+  assert.match(css, /\.home-fn__body \{[^}]*overflow-y: auto;/);
+});
+
+test("Latest change is the newest release note's date and places, then Release Notes", () => {
+  assert.match(page, /Latest change: \{latestLine\} · <a href=\{`\/release-notes\/#\$\{latestId\}`\}>Release Notes<\/a>/);
+  assert.match(page, /latestPlaces\.length <= 2/);
+});
+
+test("the Study panel draws only with the preview, and its tour only for a first-time visitor", () => {
+  assert.match(css, /\.home-panel--study \{\s*display: none;/);
+  assert.match(css, /html\[data-desk="on"\] \.home-panel--study \{\s*display: flex;/);
+  assert.match(page, /data-home-tour hidden/);
+  assert.match(studyJs, /import\("\.\.\/lib\/desk-first-use\.mjs"\)/);
+  assert.match(studyJs, /startHereShown\(raw\)/);
+  assert.doesNotMatch(studyJs, /^import /m);
+  assert.doesNotMatch(page, /desk-first-use/);
+});
+
+test("the letter's first line is the page's one italic line", () => {
+  assert.equal((css.match(/font-style: italic/g) ?? []).length, 1);
+  assert.match(page, /home-letter__open">No, I don’t want my kids near most Bibles, either\./);
+  assert.match(page, /One Greek word at a time\./);
+});
+
+test("the four questions are a list with no pictures", () => {
+  assert.equal((page.match(/<li class="home-question-item">/g) ?? []).length, 1, "mapped once");
+  assert.equal((page.match(/\bq: "/g) ?? []).length, 4);
+  assert.doesNotMatch(page, /<img|LscMark/);
+});
+
+// ---- contrast of the panels' words ----
+const lin = (c) => ((c /= 255) <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+const lum = (h) => {
+  const n = parseInt(h.slice(1), 16);
+  return 0.2126 * lin(n >> 16) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
+};
+const ratio = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+
+test("white words on each panel hold 4.5:1, by day and by night", () => {
+  const day = css.match(/--panel-apps: (#\w+);\s*--panel-podcast: (#\w+);\s*--panel-study: (#\w+);/);
+  const night = css.match(/:root\[data-theme="dark"\] \.home-panels \{\s*--panel-apps: (#\w+);\s*--panel-podcast: (#\w+);\s*--panel-study: (#\w+);/);
+  assert.ok(day && night);
+  for (const c of [...day.slice(1), ...night.slice(1)]) assert.ok(ratio("#FFFFFF", c) >= 4.5, c);
+});

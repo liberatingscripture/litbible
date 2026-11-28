@@ -717,10 +717,10 @@ notice there or nowhere.
   never recorded. **The passage picker offers it
   back as its first row** ("Continue: Romans 8"; FP-07, NX-12), with nothing
   to dismiss, unless it names the page being read; the menu sheet doesn't
-  (PH-14). `ContinueReading.astro`, on Home until Phase 7 makes it Home's
-  first row too (`SITE-FEATHERBOA.md`, "Nothing interrupts the reader"),
-  is hidden until a record exists, so no JS or no storage means nothing
-  renders, and its × forgets it everywhere. The record is unchanged. The Study Desk's LIT pane on /desk writes it too
+  (PH-14). `ContinueReading.astro` is Home's first row too (FR-07), the kit's
+  tinted link with nothing to forget. It is hidden until a record exists,
+  so no JS or no storage means nothing renders. Home's passage is not a
+  chapter and records nothing (`src/pages/CLAUDE.md`, "The front page"). The record is unchanged. The Study Desk's LIT pane on /desk writes it too
   (`desk/desk-last-read.js`, through `saveLastRead`: the leading pane's place,
   `view: "study"`, after 500 ms, never a draft; BVJ, 2026-11-10). Each save also dispatches a `lit:last-read` window
   event, which only the Study Desk (places, when the preview is on) hears. The privacy page's storage paragraph names it: keep

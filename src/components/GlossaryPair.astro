@@ -1,0 +1,48 @@
+---
+// A glossary entry's word pair, "Traditionally" beside "In the LIT" (GL-11 to
+// GL-17), drawn once for the two pages that show one: /glossary's entry head
+// and Home's three pairs (FR-11). It is the inside of a heading, so the page
+// sets the heading and its size; this is the pair alone. The words are the
+// entry's own (`traditional`, `lit`, `note`), and no entry gains a field.
+//
+// `hooks` is the glossary's alone: the `.entries-strike` hook Study's scripts
+// find an entry's traditional word by (nothing draws it) and the spaces
+// Pagefind's index reads the slash by. Home passes neither, so nothing there
+// is a Study hook. The labels are `data-pagefind-ignore`, as the glossary
+// needs them; on a page Pagefind doesn't index it does nothing.
+import "../styles/glossary-pair.css";
+
+interface Props {
+  traditional: string;
+  lit: string;
+  note?: string;
+  hooks?: boolean;
+}
+const { traditional, lit, note, hooks = false } = Astro.props;
+const litParts = lit.split(" / ");
+---
+
+<span class="pair">
+  <span class="pair__side pair__side--traditional">
+    <span class="pair__label" data-pagefind-ignore>Traditionally</span>
+    <span class:list={["pair__word", { "entries-strike": hooks }]}><strong>{traditional}</strong></span>
+  </span>
+  <span class="pair__side pair__side--lit">
+    <span class="pair__label" data-pagefind-ignore>In the LIT</span>
+    {/* The LIT word IS Pagefind-indexed */}
+    <span class="pair__word">
+      {litParts.map((part, i) => (
+        <>
+          {i > 0 && (
+            <span class="lit-sep">
+              {hooks && <span class="pf-slash-space"> </span>}/{hooks && <span class="pf-slash-space"> </span>}
+            </span>
+          )}
+          <span class="lit-part">{part}</span>
+        </>
+      ))}
+    </span>
+    {/* Optional parenthetical note, under the word; not indexed */}
+    {note && <span class="pair__note" data-pagefind-ignore>{note}</span>}
+  </span>
+</span>

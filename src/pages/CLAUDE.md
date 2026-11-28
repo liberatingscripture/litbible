@@ -55,6 +55,54 @@ reader. Six things to keep:
    a new one gets a line there. A pull request that rests on one says it is
    Fable's research, not legal advice.
 
+## The front page (`index.astro`)
+
+Featherboa's Phase 7 (`SITE-FEATHERBOA.md`, "The front page"; FR-01 to
+FR-19; `test/home-front.test.js`). Top to bottom: BVJ's claim and question
+(Fraunces 300; the claim at the Headline size, the question at Title, since
+both at Headline fill the first screen), the name, "A Bible that's FOR
+everyone," the buttons ("Read John 1," the page's one filled button;
+"Choose a passage ▾," which opens the picker; "Continue: Romans 8" for a
+returning reader, with nothing to forget), the quiet "Latest change" line,
+John 1:1 to 5 with the "Conversation" note, the letter, three pairs, three
+panels (four with the Study preview), and four questions. No green band: a
+launch's band is `LAUNCH_BAND` in the page's frontmatter, off until Phase
+14. **The words are BVJ's**: the claim, the letter, and the questions are as
+the old page had them. Rules:
+
+1. **John 1:1 to 5 is the Read page's own text, but Home is not a Read
+   page.** `ChapterText.astro` draws it (`fixed`, which adds
+   `data-static-text`), in `.home-passage`, which is never
+   `#read-on-data`, `article.chapter`, or `data-last-read-book`. Home
+   imports no reader script (no `chapter-tools`, `term-lens`, or
+   `read-on`), so opening it records no Continue reading, the verse
+   numbers open no menu, and a footnote letter is a link to the note on
+   `/john-1/`. Study takes Home for no chapter's page (its tools key on
+   `article.chapter`); the one thing that looked for any
+   `.chapter-paragraphs`, the Display tray's "Your marks" switch
+   (`desk/note-settings.js`), skips `[data-static-text]`.
+2. **The "Conversation" note is John 1:1's footnote a, drawn open as the
+   Read page opens a footnote in its margin**, but by Home's own markup
+   (`.home-fn`), not `margin-footnote.js`: the float's surface, edge,
+   corners, and shadow, 296 wide, "Footnote a," the whole note with its
+   references linked (`linkRefs`, as the Read page links a note's), and
+   "In the notes ↓" to `/john-1/#fn-a`. It has no × or grip, since it
+   never closes. Its words scroll inside it (a focusable region), so it
+   never outgrows the passage: from 1360px it stands beside the text, as
+   tall as the passage (`contain: size`), and under it below that, about
+   12 lines tall. The words are the translation's, never Home's.
+3. **The pairs are the glossary's component** (`GlossaryPair.astro`,
+   `GlossaryGreek.astro`, `glossary-pair.css`), each opening its entry
+   (`/glossary/#faith-trust`). The pair's styles live once, there.
+4. **The panels borrow /apps' season colors** (cobalt, red, forest, with
+   the bands' deeper values at night) under white words, and re-pin the
+   kit's custom properties (`--color-press`, `--color-tint`,
+   `--focus-ring`) so a kit button draws white on color. "Ways to read"
+   is on the page's tint. The Study panel is `display: none` unless
+   `html[data-desk="on"]`; its "Take the tour" appears from
+   `src/scripts/home-study.js`, which loads the Notebook panel's rule
+   (`startHereShown`) by a dynamic import, only with the preview on.
+
 ## The license page (`license.astro`)
 
 The license notice, in the owner's words, moved off the foot of /read

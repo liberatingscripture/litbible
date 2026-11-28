@@ -19,6 +19,10 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (rel) => readFileSync(path.join(root, rel), "utf8");
 const page = read("src/pages/glossary.astro");
 const css = read("src/styles/pages/glossary.css");
+// The pair and its Greek line are components /glossary and Home share
+// (GlossaryPair, GlossaryGreek), with their styles in glossary-pair.css.
+const pairSrc = read("src/components/GlossaryPair.astro") + read("src/components/GlossaryGreek.astro");
+const pairCss = read("src/styles/glossary-pair.css");
 const line = read("src/components/GlossaryLine.astro");
 const lineJs = read("src/scripts/glossary-line.js");
 
@@ -46,17 +50,18 @@ test("every entry keeps the anchor it has today: its id, on its heading", () => 
 });
 
 test("the pair is the headline, with no arrow, no strike-through, and no scribble", () => {
-  assert.match(page, /Traditionally/);
-  assert.match(page, /In the LIT/);
-  assert.match(page, /pair__side--traditional/);
-  assert.match(page, /pair__side--lit/);
-  assert.doesNotMatch(css, /line-through/);
-  assert.doesNotMatch(css, /\.entries-underline|\.ink-|scribble|roughjs/i);
-  assert.doesNotMatch(page, /entries-underline|scribble|roughjs|<svg/i);
+  assert.match(page, /<GlossaryPair /);
+  assert.match(pairSrc, /Traditionally/);
+  assert.match(pairSrc, /In the LIT/);
+  assert.match(pairSrc, /pair__side--traditional/);
+  assert.match(pairSrc, /pair__side--lit/);
+  assert.doesNotMatch(css + pairCss, /line-through/);
+  assert.doesNotMatch(css + pairCss, /\.entries-underline|\.ink-|scribble|roughjs/i);
+  assert.doesNotMatch(page + pairSrc, /entries-underline|scribble|roughjs|<svg/i);
   // Study finds the traditional word by this name; nothing draws it.
-  assert.match(page, /entries-strike/);
+  assert.match(pairSrc, /entries-strike/);
   // The traditional side is lighter and gray: the second ink, never a gray of its own.
-  assert.match(css, /pair__side--traditional[^}]*\{[^}]*color: var\(--color-text-2\)/s);
+  assert.match(pairCss, /pair__side--traditional[^}]*\{[^}]*color: var\(--color-text-2\)/s);
   // A word with the LIT keeping it still shows both sides (Demon / demon): no
   // rule hides a side that matches.
   assert.doesNotMatch(page, /data\.traditional\.toLowerCase\(\) ===/);
@@ -75,8 +80,9 @@ test("the Greek of every entry comes from the lemma map, never a new field", () 
     if (!found || !/[Ͱ-Ͽἀ-῿]/.test(found)) missing.push(`${e.id} (${e.greek})`);
   }
   assert.deepEqual(missing, [], "an entry the map can't match shows its transliteration alone");
-  assert.match(page, /GLOSSARY_LEMMAS/);
-  assert.match(page, /lang="grc"/);
+  assert.match(page, /<GlossaryGreek /);
+  assert.match(pairSrc, /GLOSSARY_LEMMAS/);
+  assert.match(pairSrc, /lang="grc"/);
 });
 
 test("Where it appears: today's numbers, in the margin on a computer, under the entry elsewhere, and open without JS", () => {
