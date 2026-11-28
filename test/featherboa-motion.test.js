@@ -118,3 +118,24 @@ test("scripts that move things use the speeds and the curve too", () => {
   }
   assert.deepEqual(bad, []);
 });
+
+test("menus and popovers fade in and rise 4px toward what called them (Quick; Checkpoint A)", async () => {
+  const { readFileSync } = await import("node:fs");
+  const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+  const frames = (css, name) => {
+    const m = new RegExp(String.raw`@keyframes ${name}\s*\{\s*from\s*\{([^}]*)\}`).exec(css);
+    assert.ok(m, `@keyframes ${name}`);
+    return m[1];
+  };
+  // The header's menus and the picker's panel open under what called them,
+  // so they come up from 4px below; they dropped from 4px above before.
+  assert.match(frames(read("src/styles/header.css"), "site-nav-menu-in"), /opacity:\s*0;\s*transform:\s*translateY\(var\(--space-1\)\);/);
+  assert.match(frames(read("src/styles/picker.css"), "picker-in"), /opacity:\s*0;\s*transform:\s*translateY\(var\(--space-1\)\);/);
+  // A footnote's popover rises up from under its letter, or comes down onto
+  // it where it opens above; lit-panel.js says which side it took.
+  const reading = read("src/styles/reading-page.css");
+  assert.match(frames(reading, "lit-fn-pop"), /opacity:\s*0;\s*translate:\s*0 var\(--space-1\);/);
+  assert.match(frames(reading, "lit-fn-drop"), /opacity:\s*0;\s*translate:\s*0 calc\(-1 \* var\(--space-1\)\);/);
+  assert.match(reading, /\.lit-panel--fn\.lit-panel--above:not\(\.lit-panel--margin, \.lit-panel--sheet\)\s*\{\s*animation-name:\s*lit-fn-drop;/);
+  assert.match(read("src/scripts/lit-panel.js"), /el\.classList\.toggle\("lit-panel--above", above\);/);
+});

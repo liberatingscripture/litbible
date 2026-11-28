@@ -511,9 +511,25 @@ html:has(.deeper-sheet[open]) {
   animation: lit-fn-pop var(--dur-quick) var(--ease);
 }
 
+/* The popover fades in and rises 4px toward its letter ("Motion": Quick;
+   it only faded until Checkpoint A): up from under the letter, or down
+   onto it where it opens above (lit-panel.js marks that one
+   .lit-panel--above). */
 @keyframes lit-fn-pop {
   from {
     opacity: 0;
+    translate: 0 var(--space-1);
+  }
+}
+
+.lit-panel--fn.lit-panel--above:not(.lit-panel--margin, .lit-panel--sheet) {
+  animation-name: lit-fn-drop;
+}
+
+@keyframes lit-fn-drop {
+  from {
+    opacity: 0;
+    translate: 0 calc(-1 * var(--space-1));
   }
 }
 

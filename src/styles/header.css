@@ -189,14 +189,16 @@
   box-shadow: var(--shadow-float);
   white-space: normal;
   text-align: left;
-  /* Opening is Quick ("Motion"); closing is at once. */
+  /* Opening is Quick ("Motion"): it fades in and rises 4px toward the
+     header that called it (it dropped 4px away from it until Checkpoint
+     A); closing is at once. */
   animation: site-nav-menu-in var(--dur-quick) var(--ease);
 }
 
 @keyframes site-nav-menu-in {
   from {
     opacity: 0;
-    transform: translateY(-4px);
+    transform: translateY(var(--space-1));
   }
 }
 

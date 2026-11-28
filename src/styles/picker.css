@@ -220,10 +220,12 @@ html[data-font="dyslexic"] .picker {
   }
 }
 
+/* It fades in and rises 4px toward the line that called it ("Motion":
+   Quick; it dropped 4px away from it until Checkpoint A). */
 @keyframes picker-in {
   from {
     opacity: 0;
-    transform: translateY(-4px);
+    transform: translateY(var(--space-1));
   }
 }
 

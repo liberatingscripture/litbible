@@ -225,13 +225,17 @@ export function showPanel(trigger, el, { restoreFocus = null, onClose = null, ex
     const fitsAbove = rect.top > height + 16;
     const fitsBelow = rect.bottom + height + 16 <= window.innerHeight;
     let top;
-    if (preferAbove ? fitsAbove : !fitsBelow && fitsAbove) {
+    const above = preferAbove ? fitsAbove : !fitsBelow && fitsAbove;
+    if (above) {
       // Above the trigger (the verse menu prefers this so the text that
       // follows — where the user taps to extend a selection — stays clear)
       top = window.scrollY + rect.top - height - 8;
     } else {
       top = window.scrollY + rect.bottom + 8;
     }
+    // Which side it opened on, so it can rise toward its trigger
+    // (reading-page.css, the footnote's popover).
+    el.classList.toggle("lit-panel--above", above);
     // Final clamp: keep the panel fully inside the viewport even when
     // neither side has room (e.g. very long footnotes)
     top = Math.max(
