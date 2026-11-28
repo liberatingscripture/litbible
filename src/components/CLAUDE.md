@@ -210,9 +210,12 @@ Featherboa is built, this section holds as written.
      `/desk/help`, All settings (`/settings`), or the account pages
      (`/account`, `/account/connect`, `/delete-account`), opened mid-task
      (E73; `SUPPRESSED_PATHS`);
-  4. **never over scripture**: a Chapter View chapter or intro, or Read View
-     (owner, 2026-09-28). A reader who chose a passage came to read it. An
-     announcement can opt out with `{ overScripture: true }`.
+  4. **never over scripture**: a chapter or an intro, or Read View (owner,
+     2026-09-28), /desk and a sheet's page, and Home, whose first screen
+     holds John 1:1–5 (`data-home-passage`; Featherboa, "Nothing appears
+     over scripture unless the reader asked for it"). A reader who chose a
+     passage came to read it. An announcement can opt out with
+     `{ overScripture: true }`.
   What belongs to one announcement stays in its component, passed to the gate
   as `skip` or kept in its own markup, so the slot never learns about apps.
   The app announcement adds one such rule (owner, 2026-09-28). Its dismissal

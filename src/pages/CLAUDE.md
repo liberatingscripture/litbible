@@ -80,7 +80,9 @@ the old page had them. Rules:
    `/john-1/`. Study takes Home for no chapter's page (its tools key on
    `article.chapter`); the one thing that looked for any
    `.chapter-paragraphs`, the Display tray's "Your marks" switch
-   (`desk/note-settings.js`), skips `[data-static-text]`.
+   (`desk/note-settings.js`), skips `[data-static-text]`. It is still
+   scripture for the announcement gate: `data-home-passage` keeps the apps
+   launch window off Home (`announcement-gate.js`, "never over scripture").
 2. **The "Conversation" note is John 1:1's footnote a, drawn open as the
    Read page opens a footnote in its margin**, but by Home's own markup
    (`.home-fn`), not `margin-footnote.js`: the float's surface, edge,

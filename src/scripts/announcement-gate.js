@@ -18,10 +18,12 @@
 //     2026-11-25: it came up over a device list in the middle of a removal),
 //     nor on All settings (/settings; Featherboa's Phase 4), opened to change
 //     one
-//   - never over scripture: a Chapter View chapter or intro, or Read View.
-//     A reader who chose a passage came to read it (audit F5). /desk
-//     counts too, since its panes hold the text (STUDY-DESK.md, D9), and
-//     so does a sheet's own page, /sheets/, which prints passages. An
+//   - never over scripture: a chapter or an intro, or Read View. A reader
+//     who chose a passage came to read it (audit F5). /desk counts too,
+//     since its panes hold the text (STUDY-DESK.md, D9), and so does a
+//     sheet's own page, /sheets/, which prints passages, and Home, whose
+//     first screen holds John 1:1–5 (Featherboa: "Nothing appears over
+//     scripture unless the reader asked for it"; Checkpoint A). An
 //     announcement can opt out with { overScripture: true }
 //
 // What is particular to one announcement (the app popover's shared dismissal
@@ -30,7 +32,7 @@
 
 const SUPPRESSED_PATHS = /^\/(apps|privacy|terms|delete-account|account|account\/connect|notebook|collections|desk\/help|settings)\/?$/;
 const VERSE_LINK = /^#(?:v\d+(?:-\d+)?|[0-9a-z]+-\d+-[pv]\d+)$/;
-const SCRIPTURE_SURFACES = ".scripture-layout--scripture, .scripture-layout--intro, .rm-page, [data-desk-page], [data-sheet-page]";
+const SCRIPTURE_SURFACES = ".scripture-layout--scripture, .scripture-layout--intro, .rm-page, [data-desk-page], [data-sheet-page], [data-home-passage]";
 
 /** Counts this pageview and returns the session's total so far. */
 export function countPageview() {

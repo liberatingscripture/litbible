@@ -7,6 +7,7 @@
 
 import { test, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 
 import {
   countPageview,
@@ -110,14 +111,19 @@ test("isVerseDeepLink reads location.hash by default", () => {
 
 /* ── isOverScripture ───────────────────────────────────────────────────── */
 
-test("isOverScripture asks for a Chapter View chapter or intro, or Read View", () => {
+test("isOverScripture asks for a chapter or intro, Read View, /desk, a sheet's page, and Home's passage", () => {
   let asked = "";
   const root = { querySelector: (sel) => ((asked = sel), null) };
   assert.equal(isOverScripture(root), false);
-  for (const cls of [".scripture-layout--scripture", ".scripture-layout--intro", ".rm-page"]) {
+  for (const cls of [".scripture-layout--scripture", ".scripture-layout--intro", ".rm-page", "[data-desk-page]", "[data-sheet-page]", "[data-home-passage]"]) {
     assert.ok(asked.includes(cls), cls);
   }
   assert.equal(isOverScripture({ querySelector: () => ({}) }), true);
+});
+
+test("Home's passage carries the mark the gate asks for (John 1:1–5 on its first screen)", () => {
+  const home = readFileSync(new URL("../src/pages/index.astro", import.meta.url), "utf8");
+  assert.match(home, /<div class="home-passage" data-home-passage>/);
 });
 
 /* ── isAppPlatform ─────────────────────────────────────────────────────── */
