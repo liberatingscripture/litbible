@@ -621,7 +621,9 @@
   (queue Q16). Five states: at rest, pointed at (one step stronger, never
   a movement or a shadow), pressed or on (a fill, or a green underline,
   and 700), focus (`global.css`'s ring), and unavailable (legible, never
-  `opacity`). Corners are 6px on what is pressed and 10px on what floats;
+  `opacity`). Anything pressed, a field included, is at least 36px tall
+  with a mouse and 44 on touch (`--target`, `--target-touch`; the kit's
+  `pointer: coarse` rule). Corners are 6px on what is pressed and 10px on what floats;
   only a switch, a color dot, and the emblem are round. **A screen that
   needs something the kit lacks is a design conversation before it is a
   line of code**: a queue entry, not a new rule.

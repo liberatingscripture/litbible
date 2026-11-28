@@ -254,6 +254,17 @@ test("kit.css draws each of the ten controls", () => {
   assert.match(kitCss, /:root\s*\{\s*accent-color:\s*var\(--color-press\);/);
 });
 
+test("anything pressed is 36 with a mouse and 44 on touch, a field too (Checkpoint A)", () => {
+  const css = kitCss.replace(/\/\*[\s\S]*?\*\//g, "");
+  const coarse = css.match(/@media \(pointer: coarse\)\s*\{\s*([^{}]*)\{\s*min-height:\s*var\(--target-touch\);/);
+  assert.ok(coarse, "the kit's touch rule");
+  const raised = coarse[1].split(",").map((s) => s.trim());
+  for (const cls of [".kit-btn", ".kit-icon", ".kit-tab", ".kit-row", ".kit-field"]) {
+    assert.ok(raised.includes(cls), `${cls} is 44 on touch`);
+    assert.match(css, new RegExp(`\\${cls}\\s*\\{[^}]*min-height:\\s*var\\(--target\\);`), `${cls} is 36 with a mouse`);
+  }
+});
+
 test("each level has a rule for each state a reader can meet", () => {
   const want = {
     filled: ["rest", "hover", "press", "off"],

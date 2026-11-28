@@ -601,7 +601,7 @@ a.footer-cta {
 .footer-newsletter {
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
+  gap: var(--space-2);
 }
 
 .footer-newsletter__heading {
@@ -614,62 +614,45 @@ a.footer-cta {
 }
 
 .footer-newsletter__desc {
-  font-size: 0.9rem;
-  line-height: 1.5;
-  color: var(--text);
+  font-size: var(--size-label);
+  line-height: var(--leading-label);
+  color: var(--color-text);
   margin: 0;
   max-width: calc(34 * var(--ch));
 }
 
-/* Status panels — hidden until the submit handler adds .is-visible */
+/* Status panels, hidden until the submit handler adds .is-visible: the
+   contact form's (pages/contact.css), a tint and a one-pixel edge in the
+   words' own color, red for an error and the press green for success
+   ("Color": red is for deleting and errors). Both are tokens, so night
+   needs no rule of its own (Checkpoint A: they were six colors outside
+   the palette, and two more at night). */
 .footer-newsletter__message {
   display: none;
   align-items: center;
-  gap: 0.5rem;
-  font-size: 0.875rem;
-  line-height: 1.4;
-  padding: 0.6rem 0.75rem;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-hairline);
   border-radius: var(--radius-press);
-  border: 1px solid transparent;
-  margin-bottom: 0.25rem;
+  background: var(--color-tint);
+  font-size: var(--size-margin);
+  line-height: var(--leading-margin);
 }
 
-/* flex, not block — the panel lays out an icon beside its text */
+/* flex, not block: the panel lays out an icon beside its text */
 .footer-newsletter__message.is-visible {
   display: flex;
 }
 
 .footer-newsletter__message--error {
-  color: #661d1d;
-  background-color: #ffeded;
-  border-color: #ff4949;
+  border-color: var(--color-danger);
+  color: var(--color-danger);
 }
 
 .footer-newsletter__message--success {
-  color: #085229;
-  background-color: #e7faf0;
-  border-color: #13ce66;
-}
-
-/* Dark footer (#1d1d1f): a translucent tint of each border color, with pale
-   words (8.5:1 error, 8.7:1 success). The pale light boxes would glare there. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .footer-newsletter__message--error {
-    color: #ffb4b4;
-    background-color: rgba(255, 73, 73, 0.14);
-  }
-  :root:not([data-theme="light"]) .footer-newsletter__message--success {
-    color: #7ee8ac;
-    background-color: rgba(19, 206, 102, 0.14);
-  }
-}
-:root[data-theme="dark"] .footer-newsletter__message--error {
-  color: #ffb4b4;
-  background-color: rgba(255, 73, 73, 0.14);
-}
-:root[data-theme="dark"] .footer-newsletter__message--success {
-  color: #7ee8ac;
-  background-color: rgba(19, 206, 102, 0.14);
+  border-color: var(--color-press);
+  color: var(--color-press);
 }
 
 .footer-newsletter__message-icon {
@@ -682,22 +665,14 @@ a.footer-cta {
 .footer-newsletter__row {
   display: flex;
   gap: var(--space-2);
-  margin-top: 0.25rem;
+  margin-top: var(--space-1);
 }
 
-/* The field and the filled button are the kit's (kit.css). */
+/* The field and the tinted button are the kit's own (kit-field, kit-btn),
+   at the kit's sizes: 36px with a mouse, 44 on touch. */
 .footer-newsletter__input {
   flex: 1;
   min-width: 0;
-  padding: 10px 14px;
-  font-size: 0.9rem;
-}
-
-.footer-newsletter__submit {
-  padding: 10px 18px;
-  font-size: 0.85rem;
-  cursor: pointer;
-  white-space: nowrap;
 }
 
 /* Only disabled while a submit is in flight; the kit draws unavailable. */
@@ -707,14 +682,15 @@ a.footer-cta {
 
 .footer-newsletter__field-error {
   display: block;
-  font-size: 0.8rem;
-  color: #661d1d;
   min-height: 0;
-  margin-top: 0.2rem;
+  margin-top: var(--space-1);
+  font-size: var(--size-small-label);
+  line-height: var(--leading-small-label);
+  color: var(--color-danger);
 }
 
 .footer-newsletter__turnstile {
-  margin-top: 0.5rem;
+  margin-top: var(--space-2);
 }
 
 .footer-newsletter__honeypot {
@@ -727,13 +703,6 @@ a.footer-cta {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .footer-newsletter__input,
-  .footer-newsletter__submit {
-    transition: none;
-  }
 }
 
 /* =========================
