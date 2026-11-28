@@ -119,26 +119,20 @@
 }
 
 .subscribe-strip__feedback {
-  margin: 8px 0 0;
-  font-size: 0.9rem;
+  margin: var(--space-2) 0 0;
+  font-size: var(--size-margin);
+  line-height: var(--leading-margin);
 }
 
+/* The press green for success and red for an error ("Color": red is for
+   deleting and errors), both tokens, so night needs no rule of its own
+   (Checkpoint A: the error was #c0392b, and #ff8a7d at night). */
 .subscribe-strip__feedback--success {
-  color: var(--green-text);
+  color: var(--color-press);
 }
 
 .subscribe-strip__feedback--error {
-  color: #c0392b;
-}
-
-/* Dark strip (#1d1d1f): the light red is 3.1:1 there; this is 7.4:1 */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .subscribe-strip__feedback--error {
-    color: #ff8a7d;
-  }
-}
-:root[data-theme="dark"] .subscribe-strip__feedback--error {
-  color: #ff8a7d;
+  color: var(--color-danger);
 }
 
 /* The button is the kit's (filled); the form's row sizes it. */
@@ -346,31 +340,33 @@
 }
 
 /* =========================
-   Tags (pills, not full-width bars)
+   Tags: labels, not controls, drawn as an article's own at its foot
+   (pages/article.css, "Tags, at the foot"): a hairline round Small label
+   words in the second ink. They had a LIT Green edge, which marks and is
+   never a frame (Checkpoint A).
    NOTE: scoped to .articles to avoid styling SearchBar tray chips/results.
    ========================= */
 .articles .tags {
   list-style: none;
   padding: 0;
-  margin: 2px 0 0;
+  margin: var(--space-1) 0 0;
 
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .articles .tag {
   display: inline-flex;
   width: fit-content;
   align-items: center;
-
-  font-size: 0.85rem;
-  padding: 6px 10px;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-hairline);
   border-radius: var(--radius-press);
-
-  background: var(--surface-raised);
-  border: 1px solid var(--green);
-  color: var(--text);
+  font-family: var(--font-control);
+  font-size: var(--size-small-label);
+  line-height: var(--leading-small-label);
+  color: var(--color-text-2);
 }
 
 /* =========================================================
