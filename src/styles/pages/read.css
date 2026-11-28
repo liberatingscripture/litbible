@@ -27,9 +27,10 @@
   margin: 0 auto var(--space-4);
 }
 
+/* Title, a page's name ("Ten sizes"). */
 .read-title {
   margin: 0 0 var(--space-3);
-  font-size: clamp(2rem, 4vw, 3rem);
+  font-size: var(--size-title);
   line-height: var(--leading-title);
 }
 

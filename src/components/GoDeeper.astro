@@ -98,13 +98,13 @@ const moreLabel = (row: Row) => {
     border: 1px solid rgba(var(--ink-rgb), 0.1);
   }
 
+  /* Subhead, a panel's title ("Ten sizes"), in the headings' Fraunces 500.
+     Follows the Display tray's text size through --reading-scale (see
+     src/styles/CLAUDE.md). */
   .go-deeper h2 {
     margin: 0 0 12px;
-    /* Follows the Display tray's text size and line spacing through
-       --reading-scale / --reading-leading-extra (see src/styles/CLAUDE.md). */
-    font-size: calc(1.25rem * var(--reading-scale, 1));
-    line-height: 1.2;
-    font-weight: 700;
+    font-size: calc(var(--size-subhead) * var(--reading-scale, 1));
+    line-height: var(--leading-subhead);
   }
 
   .go-deeper__rows {
@@ -119,12 +119,13 @@ const moreLabel = (row: Row) => {
     border-top: 1px solid rgba(var(--ink-rgb), 0.1);
   }
 
-  /* A row's label, in sentence case at the Label size (the audit's
-     capitals and tracking went with Featherboa's small labels). */
+  /* A row's label, in sentence case at the Label size, Atkinson Next 600
+     (the audit's capitals and tracking went with Featherboa's small
+     labels). */
   .go-deeper dt {
     font-family: var(--font-control);
     font-size: calc(var(--size-label) * var(--reading-scale, 1));
-    font-weight: 700;
+    font-weight: 600;
     padding-top: 0.2em;
   }
 
@@ -151,8 +152,11 @@ const moreLabel = (row: Row) => {
     display: block;
   }
 
+  /* The places an episode plays: Label, as links that are pressed. */
   .go-deeper__platforms {
-    font-size: calc(0.9rem * var(--reading-scale, 1));
+    font-family: var(--font-control);
+    font-size: calc(var(--size-label) * var(--reading-scale, 1));
+    line-height: var(--leading-label);
   }
 
   .go-deeper a {

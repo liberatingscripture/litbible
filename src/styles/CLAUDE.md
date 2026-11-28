@@ -36,7 +36,12 @@
   notes lie on (RP-19), `--color-danger`, the hairline, two tints, the
   float, and `--color-scrim`, the one dim behind every sheet), the ten
   sizes, the spacing steps, the columns, two radii, one
-  shadow, and the speeds. `global.css`'s older names (`--text`, `--page-bg`,
+  shadow, and the speeds. **Every text size is one of the ten**, times a
+  scale where a page follows the Display tray (`test/featherboa-sizes.test.js`;
+  its `NOT_TEXT` names the few sizes that aren't text's, an icon's or a
+  field's, and its `LATER` the stylesheets Study's phases redraw, and print
+  keeps its points). A panel's name is Label, a caption Small label, fine
+  print Margin, and a panel's or a card's title Subhead. `global.css`'s older names (`--text`, `--page-bg`,
   `--green-text`, `--ink-rgb`, `--surface-raised` and the rest) point at
   them; new code uses the tokens. `test/featherboa-tokens.test.js` holds the
   values to the record, and `test/featherboa-contrast.test.js` works out the

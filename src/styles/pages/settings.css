@@ -90,7 +90,8 @@ html[data-desk] .settings-page {
   margin: 0 0 var(--space-2);
   padding-left: var(--space-7);
   color: var(--color-text-2);
-  font-size: 0.875em;
+  font-size: calc(var(--size-margin) * var(--reading-scale, 1));
+  line-height: var(--leading-margin);
 }
 
 /* "Your marks"' finer choices sit under it, as its parts. */
@@ -108,7 +109,8 @@ html[data-desk] .settings-page {
   margin: 0;
   padding: 0 0 0 var(--space-7);
   list-style: none;
-  font-size: 0.875em;
+  font-size: calc(var(--size-margin) * var(--reading-scale, 1));
+  line-height: var(--leading-margin);
 }
 
 .settings-page__keys kbd {
@@ -146,7 +148,8 @@ html[data-desk="on"] .settings-page__loading {
 .settings-page .settings-page__note {
   margin: var(--space-2) 0 0;
   color: var(--color-text-2);
-  font-size: 0.875em;
+  font-size: calc(var(--size-margin) * var(--reading-scale, 1));
+  line-height: var(--leading-margin);
 }
 
 .settings-page .settings-page__label {

@@ -105,7 +105,7 @@ function buildPanel(ref, draft) {
   header.appendChild(heading);
   const close = document.createElement("button");
   close.type = "button";
-  close.className = "lit-panel__close";
+  close.className = "kit-icon lit-panel__close";
   close.setAttribute("aria-label", "Close preview");
   close.append(iconNode("close"));
   close.addEventListener("click", closePanel);

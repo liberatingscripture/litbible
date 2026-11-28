@@ -71,9 +71,11 @@ test("a menu is a control and a panel of text takes the reader's size and spacin
   };
   const panel = body(".lit-panel");
   assert.match(panel, /--panel-scale:\s*1;/);
-  assert.match(panel, /font-size:\s*calc\(0\.95rem \* var\(--panel-scale, 1\)\);/);
+  // Margin, a note's size (SITE-FEATHERBOA.md, "Ten sizes"); a menu's is Label.
+  assert.match(panel, /font-size:\s*calc\(var\(--size-margin\) \* var\(--panel-scale, 1\)\);/);
   assert.match(panel, /max-width:\s*calc\(380px \* var\(--panel-scale, 1\)\);/);
   assert.match(body(".lit-panel--menu"), /--panel-scale:\s*var\(--control-scale, 1\);/);
+  assert.match(body(".lit-panel--menu"), /font-size:\s*calc\(var\(--size-label\) \* var\(--panel-scale, 1\)\);/);
   const text = body(".lit-panel--footnote");
   assert.match(text, /--panel-scale:\s*var\(--reading-scale, 1\);/);
   // At the Margin size, a note beside a line (SITE-FEATHERBOA.md, "Ten sizes").

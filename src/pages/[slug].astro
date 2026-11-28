@@ -362,12 +362,13 @@ const moreBelow = readsOn && props.chapter < bookEnd;
       font-size: calc(var(--size-text) * var(--reading-scale, 1));
     }
 
+    /* Subhead, as Go deeper's title above it ("Ten sizes"), in the
+       headings' Fraunces 500. Follows the Display tray's text size through
+       --reading-scale (see src/styles/CLAUDE.md). */
     .footnotes-wrap h2 {
       margin: 0 0 10px;
-      /* Follows the Display tray's text size through --reading-scale (see src/styles/CLAUDE.md). */
-      font-size: calc(1.45rem * var(--reading-scale, 1));
-      line-height: 1.2;
-      font-weight: 700;
+      font-size: calc(var(--size-subhead) * var(--reading-scale, 1));
+      line-height: var(--leading-subhead);
     }
 
     /* Footnotes list: show ONLY your a/b/c labels, not 1/2/3 */

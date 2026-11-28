@@ -186,19 +186,20 @@ import Icon from "./Icon.astro";
     margin: 0 0 0.4rem 0;
   }
 
-  /* Title */
+  /* The ten sizes ("Ten sizes"): the title is Heading, the words under it
+     Margin, as a panel's are, and the code's caption Small label. */
   .applaunch-title {
     font-family: var(--font-display);
-    font-size: clamp(1.5rem, 4vw, 2rem);
+    font-size: var(--size-heading);
     font-weight: 500;
     color: var(--text-strong, #000);
     margin: 0 0 0.5rem 0;
-    line-height: 1.2;
+    line-height: var(--leading-heading);
   }
 
-  /* Subtitle */
   .applaunch-subtitle {
-    font-size: 1rem;
+    font-size: var(--size-margin);
+    line-height: var(--leading-margin);
     color: var(--text, #1d231c);
     opacity: 0.75;
     margin: 0 0 1.1rem 0;
@@ -251,14 +252,14 @@ import Icon from "./Icon.astro";
   }
 
   .applaunch-feature strong {
-    font-size: 0.975rem;
+    font-size: var(--size-margin);
     font-weight: 600;
     color: var(--text-strong, #000);
   }
 
   .applaunch-feature span {
-    font-size: 0.9rem;
-    line-height: 1.45;
+    font-size: var(--size-margin);
+    line-height: var(--leading-margin);
     color: var(--text, #1d231c);
     opacity: 0.8;
   }
@@ -297,8 +298,10 @@ import Icon from "./Icon.astro";
   .applaunch-qr__label {
     margin: 0;
     max-width: 11rem;
-    font-size: 0.9rem;
-    line-height: 1.4;
+    font-family: var(--font-control);
+    font-size: var(--size-small-label);
+    font-weight: 600;
+    line-height: var(--leading-small-label);
   }
 </style>
 

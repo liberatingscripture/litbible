@@ -88,9 +88,13 @@ if (kind === "chapter" && !isDraftIntro(bookKey)) {
     height: auto;
   }
 
+  /* Small label, a caption ("Ten sizes"). */
   .draft-page__figure figcaption {
-    margin-top: 0.5rem;
-    font-size: 0.95em;
+    margin-top: var(--space-2);
+    font-family: var(--font-control);
+    font-size: var(--size-small-label);
+    font-weight: 600;
+    line-height: var(--leading-small-label);
   }
 
   .draft-page p {

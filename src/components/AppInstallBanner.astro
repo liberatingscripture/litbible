@@ -57,10 +57,12 @@ import Icon from "./Icon.astro";
 </script>
 
 <style>
+  /* The controls' face: the name at Label, the line under it at Small
+     label ("Ten sizes"). */
   .litab {
     background: var(--surface-raised);
     border-bottom: 1px solid rgba(var(--ink-rgb), 0.12);
-    font-family: var(--font-text);
+    font-family: var(--font-control);
   }
   .litab__inner {
     display: flex;
@@ -68,7 +70,7 @@ import Icon from "./Icon.astro";
     gap: 12px;
     max-width: 640px;
     margin: 0 auto;
-    padding: 8px 14px;
+    padding: var(--space-2) var(--space-4);
   }
   .litab__icon {
     width: 44px;
@@ -86,17 +88,19 @@ import Icon from "./Icon.astro";
   .litab__txt {
     flex: 1;
     min-width: 0;
-    line-height: 1.25;
   }
   .litab__txt strong {
     display: block;
-    font-size: 14px;
+    font-size: var(--size-label);
     font-weight: 600;
+    line-height: var(--leading-label);
     color: var(--text);
   }
   .litab__txt span {
     display: block;
-    font-size: 12px;
+    font-size: var(--size-small-label);
+    font-weight: 600;
+    line-height: var(--leading-small-label);
     color: rgba(var(--ink-rgb), var(--text-3-alpha));
     overflow: hidden;
     text-overflow: ellipsis;

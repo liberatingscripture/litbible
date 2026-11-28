@@ -167,7 +167,7 @@ const NO_PLACE = deepFreeze({
   "/colophon": { name: "How this site is made" },
   "/whats-new": { name: "What’s new" },
   // All settings, reached from the Display tray's foot (DI-19, BP-19).
-  "/settings": { name: "Settings" },
+  "/settings": { name: "All settings" },
 });
 
 /** Pages inside a place's row: the row they belong to, which the line names

@@ -227,7 +227,7 @@ function buildCard(container, data, span, mark) {
   header.appendChild(heading);
   const close = document.createElement("button");
   close.type = "button";
-  close.className = "lit-panel__close";
+  close.className = "kit-icon lit-panel__close";
   close.setAttribute("aria-label", "Close");
   close.append(iconNode("close"));
   close.addEventListener("click", closePanel);

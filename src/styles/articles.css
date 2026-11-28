@@ -19,9 +19,12 @@
   text-align: center;
 }
 
+/* The ten sizes ("Ten sizes"): the page's name is Title, its lede Text,
+   a featured article's title Heading, a card's and the strip's Subhead,
+   and the dates Small label. */
 .articles-hero__title {
-  font-size: clamp(2.25rem, 4vw, 3.25rem);
-  line-height: 1.1;
+  font-size: var(--size-title);
+  line-height: var(--leading-title);
   margin: 0 0 12px;
   color: var(--text-strong);
 }
@@ -29,7 +32,8 @@
 .articles-hero__subtitle {
   margin: 0 auto 22px;
   max-width: calc(62 * var(--ch));
-  font-size: 1.05rem;
+  font-size: var(--size-text);
+  line-height: var(--leading-text);
   /* The second ink: secondary words on the page, following the theme. */
   color: rgba(var(--ink-rgb), var(--text-2-alpha));
 }
@@ -89,7 +93,8 @@
 
 .subscribe-strip__title {
   margin: 0 0 4px;
-  font-size: 1.1rem;
+  font-size: var(--size-subhead);
+  line-height: var(--leading-subhead);
   color: var(--text-strong);
 }
 
@@ -199,14 +204,17 @@
 /* A date is the third ink and a summary the second: a gray is the text at
    a strength, never a fade (src/styles/CLAUDE.md, "Fonts and theming"). */
 .featured__meta time {
-  font-size: 0.95rem;
+  font-family: var(--font-control);
+  font-size: var(--size-small-label);
+  font-weight: 600;
+  line-height: var(--leading-small-label);
   color: var(--color-text-3);
 }
 
 .featured__title {
   margin: 0;
-  font-size: clamp(1.6rem, 2.3vw, 2.1rem);
-  line-height: 1.15;
+  font-size: var(--size-heading);
+  line-height: var(--leading-heading);
   color: var(--text-strong);
 }
 
@@ -297,14 +305,17 @@
 }
 
 .articles .card__date {
-  font-size: 0.95rem;
+  font-family: var(--font-control);
+  font-size: var(--size-small-label);
+  font-weight: 600;
+  line-height: var(--leading-small-label);
   color: var(--color-text-3);
 }
 
 .articles .card__title {
   margin: 0;
-  font-size: 1.45rem;
-  line-height: 1.15;
+  font-size: var(--size-subhead);
+  line-height: var(--leading-subhead);
   color: var(--text-strong);
 }
 

@@ -41,7 +41,7 @@ introduction on a phone has the phone's two bars instead
   right end is the magnifier, Aa, and the account's entry
   (`src/scripts/desk/account/CLAUDE.md`, rule 17). Aa opens the Display tray
   (`src/styles/CLAUDE.md`), whose foot opens All settings (`/settings`, a
-  page in no place named "Settings"). Narrower, "Menu" (the
+  page in no place named "All settings"). Narrower, "Menu" (the
   kit's plain button, its icon and its word; the word alone under 400px,
   430px in OpenDyslexic, measured)
   takes the places' room.

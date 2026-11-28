@@ -37,10 +37,11 @@ import Icon from "./Icon.astro";
     width: min(1100px, calc(100% - 32px));
     max-width: none;
 
-    /* Follows the Display tray's text size and line spacing through
-       --reading-scale / --reading-leading-extra (see src/styles/CLAUDE.md). */
-    font-size: calc(0.95rem * var(--reading-scale, 1));
-    line-height: calc(1.65 + var(--reading-leading-extra, 0));
+    /* Margin, fine print's size ("Ten sizes"). Follows the Display tray's
+       text size and line spacing through --reading-scale /
+       --reading-leading-extra (see src/styles/CLAUDE.md). */
+    font-size: calc(var(--size-margin) * var(--reading-scale, 1));
+    line-height: calc(var(--leading-margin) + var(--reading-leading-extra, 0));
     color: rgba(var(--ink-rgb), var(--text-2-alpha));
   }
 

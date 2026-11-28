@@ -54,6 +54,13 @@ class StubElement extends StubNode {
       add: (c) => this.classes.add(c),
       remove: (c) => this.classes.delete(c),
       contains: (c) => this.classes.has(c),
+      // lit-panel.js marks the side a panel opened on with toggle(c, force).
+      toggle: (c, force) => {
+        const on = force === undefined ? !this.classes.has(c) : Boolean(force);
+        if (on) this.classes.add(c);
+        else this.classes.delete(c);
+        return on;
+      },
     };
     this.innerHTML = "";
     this.textContent = "";

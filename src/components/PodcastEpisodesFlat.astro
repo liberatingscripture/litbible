@@ -43,15 +43,15 @@ const SEASON_NAV_LABELS: Record<string, string> = {
 };
 
 function seasonLabel(key: string): string {
-  if (key === "bonus") return "Bonus Episodes";
+  if (key === "bonus") return "Bonus episodes";
   if (key === "introduction") return "Introduction";
-  if (key === "other") return "Other Episodes";
+  if (key === "other") return "Other episodes";
   const subject = SEASON_SUBJECTS[key];
   return subject ? `Season ${key} – ${subject}` : `Season ${key}`;
 }
 
 function seasonNavLabel(key: string): string {
-  if (key === "bonus") return "Bonus Episodes";
+  if (key === "bonus") return "Bonus episodes";
   if (key === "introduction") return "Introduction";
   if (key === "other") return "Other";
   const short = SEASON_NAV_LABELS[key] ?? SEASON_SUBJECTS[key];

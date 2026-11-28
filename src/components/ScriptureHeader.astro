@@ -116,10 +116,12 @@ const headingText = !bookKey
     margin: 6px 0 10px;
   }
 
+  /* An introduction's title, and a draft's: Title, a book's or a page's
+     name, as an article's is ("Ten sizes"). Follows the Display tray's text
+     size through --heading-scale (see src/styles/CLAUDE.md). */
   .chapter-title {
-    /* Follows the Display tray's text size through --reading-scale (see src/styles/CLAUDE.md). */
-    font-size: calc(28px * var(--heading-scale, 1));
-    line-height: 1.25;
+    font-size: calc(var(--size-title) * var(--heading-scale, 1));
+    line-height: var(--leading-title);
     margin: 0;
     padding: 8px 0;
     text-align: center;
@@ -151,11 +153,6 @@ const headingText = !bookKey
   @media (min-width: 641px) {
     .scripture-header:not(.scripture-header--reads-on) {
       margin: 6px 0 18px;
-    }
-
-    .scripture-header:not(.scripture-header--reads-on) .chapter-title {
-      font-size: calc(32px * var(--heading-scale, 1));
-      line-height: 1.8;
     }
   }
 

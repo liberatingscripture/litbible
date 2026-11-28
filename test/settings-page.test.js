@@ -100,7 +100,7 @@ test("every /settings/#part the help page links to is in the page's markup, insi
   }
 });
 
-// The line under the header names it "Settings" in no place: test/places.test.js.
+// The line under the header names it "All settings" in no place: test/places.test.js.
 test("noindex, and out of the sitemap and Pagefind", () => {
   assert.match(page, /robotsNoindex=\{true\}/);
   assert.doesNotMatch(page, /pagefindIndex/, "Layout leaves it out of Pagefind by default");
