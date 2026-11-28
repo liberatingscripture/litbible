@@ -1844,10 +1844,11 @@ Entered by the run:
   than 660, and the Notebook floats over the text in narrower windows.
   Meanwhile: that. Other choice: hold it to 660 and let its line fall
   under 45 characters. Recommendation: as built.
-- **Q147. The undo bar with the Notebook closed** (BS-15). The bar centers
-  on the window, about 50 pixels off the text's center. Meanwhile: that.
-  Other choice: center it on the text. Cost: a few lines. Recommendation:
-  the text, in Checkpoint A's fixes.
+- **Q147. The undo bar with the Notebook closed** (BS-15). The bar centered
+  on the window, about 50 pixels off the text's center. Meanwhile: built
+  in Checkpoint A's fixes (dce4228c): it centers on the text, the Notebook
+  open, minimized, or closed. Other choice: the window's center. Cost:
+  none now. Recommendation: as built.
 - **Q148. This verse across chapters** (BS-08, BS-20, RP-22; Q121). Until
   the reader picks a verse, This verse follows the verse being read, into
   each chapter read on into; a picked verse stays, and Go deeper's “This

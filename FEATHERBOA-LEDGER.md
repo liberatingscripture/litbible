@@ -325,20 +325,22 @@ headless check: `.lit-panel--margin` (a footnote in the margin),
   Go deeper's `1fr` track widens to “Acknowledgment,” (343), widening the
   page and the phone bar with it. The phone bar sits over the footnote
   sheet's foot at 320.
-- **Checkpoint A's fixes**: the undo bar centers on the window, not the
-  text, while the Notebook is closed (Q147); the first arrow step on the
-  text's line can say the same count twice, so snap each step to whole
-  characters; `firstPaint`'s `char` should be required. Not a fault,
+- **Checkpoint A's fixes** (built, dce4228c): the undo bar centered on
+  the window, not the text, while the Notebook was closed (Q147); a step
+  on the text's line could say the same count twice, so each step lands
+  on whole characters; `firstPaint`'s `char` is required. Not a fault,
   found while checking: a drag that starts on the first pixel or two of a
   verse's first word selects nothing, since the number's 24px target
   reaches over its no-break space into the word, so the press lands in the
   number, and Chrome won't carry a selection out of the number's inline
   block. The live site has the same zone (0.8px into John 3:16's “You”
   against this build's 1.5px); see Q140.
-- **Chapters read on into**: `change-notice.js`'s text reader (about line
-  77) misses their pins (use `chapterFootnoteList`), and `shell.js`'s
-  `goToVerse` and `onThisChapter` (“Show in the text”) reach only the
-  page's own chapter (WB-14).
+- **Chapters read on into** (built, dce4228c): `change-notice.js`'s text
+  reader missed their pins (now `chapterFootnoteList`), and “Show in the
+  text” reached only the page's own chapter (WB-14). It now lights a
+  chapter read on into's verses and leaves the address alone, but without
+  the clear chip a link to a verse shows on the page's own chapter, which
+  `chapter-tools.js` keeps to itself: give it a way in after part three.
 - **Names left for their phases**: Pin keeps `.desk-pin` and its
   hand-drawn glyph until CT-19, and a footnote's × keeps `lit-panel__close`
   beside `kit-icon`; the × in `float-window.js`, `ref-preview.js`, and
