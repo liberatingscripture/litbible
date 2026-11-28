@@ -249,11 +249,11 @@ choices are buttons, so click them.
 
 ### Phase 7: what Learn leaves
 
-- **Phase 5 (Beside scripture)**: the glossary's "Where it appears" takes
-  the margin from 1300px with Study off (`pages/glossary.css`; queue
-  Q92), and an article's footnotes the same (`pages/article.css`, Q98).
-  Put the Read page's footnotes in the margin at a width that matches, or
-  move these two to the Read page's, so a reader meets one margin.
+- **Phase 5 (Beside scripture)**: done for the glossary: "Where it
+  appears" takes the Read page's margin from 1100px with Study off, its
+  column placed by the chapter's rule (a7f24ec5, Q92). An article's
+  footnotes still wait for 1300px (`pages/article.css`, Q98); move them
+  to the chapter's rule when an article has footnotes (Q152).
 - **Phase 9 (Study's frame)**: `desk/page-kind.js` finds an entry's title
   by `.entries-strike strong` and its head by `.entries-strike`, which the
   glossary keeps as bare hooks on the traditional word (no strike draws
@@ -564,7 +564,7 @@ run's best reading, entered in the plan's queue with what was done.
 | SZ-17 | The text column drags only within 45 to 75 characters a line | 4 | Drag to each end and count characters | built (96b343e1): 45 to 75 of the face's own characters (`test/desk-widths-range.test.js`); from part two (2106840a) exactly that in every face, and OpenDyslexic opens at its 45, wider than 660 (Q101, Q146) |
 | SZ-18 | Phone, under 700: text full width with 24 at each side; notes and footnotes a sheet from the bottom; one row on top and a bar at the thumb | 3, 5 | The preview at 390 | open |
 | SZ-19 | Tablet, 700 to 1099: text 660, centered; notes and footnotes a panel that slides over the right edge; the full header | 3, 5 | The preview at 820 | open |
-| SZ-20 | Computer, 1100 and up: text 660; the 320 margin, beside the line; the full header and the place line | 4, 5 | The preview at 1100 and 1440 | built (2106840a, c2c0b48f): from an 1100px window the text is 660 (OpenDyslexic's 45 characters wider) and the margin 320 beside it, the quiet side giving way under a 1200px page, for every reader (Q138); a footnote opens in the margin from 1100, 280 wide there; the column keeps 38px on its left, so OpenDyslexic at Large and Extra large gives up some margin near 1100 (Q153); an introduction keeps Phase 4's placement (Q152) |
+| SZ-20 | Computer, 1100 and up: text 660; the 320 margin, beside the line; the full header and the place line | 4, 5 | The preview at 1100 and 1440 | built (2106840a, c2c0b48f): from an 1100px window the text is 660 (OpenDyslexic's 45 characters wider) and the margin 320 beside it, the quiet side giving way under a 1200px page, for every reader (Q138); a footnote opens in the margin from 1100, 280 wide there; the column keeps 38px on its left, so OpenDyslexic at Large and Extra large gives up some margin near 1100 (Q153); the glossary takes the same rule (a7f24ec5, Q92); an introduction and articles keep Phase 4's placement (Q152) |
 | SZ-21 | Study, 1100 and up: two panes share what is left; the companion pane; “A 236 sidebar that never moves” | 9 | None; see SD-46 | superseded → SD-46 |
 | SZ-22 | Study's row as changed with proposal 21: one to three panes of tabs, and a sidebar that folds | 9 | Covered by SD-15 and SD-46 | open |
 | SZ-23 | Anything pressed is 36px tall with a mouse, 44 on touch, and 32 only inside the Study sidebar | 2, 9 | Measure controls at 1440 and 390, sidebar rows at 1440 | the kit's classes built (7216b1ef); the old names keep their size until their surface's redraw (Q15); the sidebar's 32px in Phase 9 |
@@ -996,10 +996,10 @@ run's best reading, entered in the plan's queue with what was done.
 | GL-17 | Where the LIT keeps the traditional word (Demon / demon), the pair still shows | 7 | That entry | built (2be9767b) |
 | GL-18 | The Greek spelling beside its transliteration (“πίστις pistis”) comes from the alignment's lemma map, `scripts/lib/glossary-lemmas.mjs` | 7 | Every entry shows its Greek, read at build time | built (2be9767b): from `GLOSSARY_LEMMAS` at build time, every entry matched |
 | GL-19 | No entry gains a field, and the apps' glossary feed doesn't change | 7 | The contract guard over `src/content/glossary/`; `test/build-glossary-feed.test.js` green | built (2be9767b): the contract guard empty; `test/build-glossary-feed.test.js` green |
-| GL-20 | “Where it appears” moves to the margin, where footnotes sit on a chapter page | 7 | An entry at 1440 | built (2be9767b): in the margin from 1300px with Study off, the entry growing to hold it (Q92) |
+| GL-20 | “Where it appears” moves to the margin, where footnotes sit on a chapter page | 7 | An entry at 1440 | built (2be9767b, a7f24ec5): in the margin from 1100px with Study off, as a chapter's footnotes, the column placed by the chapter's rule; 296 wide, 280 near 1100; the entry growing to hold it (Q92) |
 | GL-21 | It carries today's numbers: the total (“N occurrences”) and each rendering with its count, not the drawing's first three verses | 7 | The numbers compared with `main` | built (2be9767b) |
 | GL-22 | “Every place →” opens the full list under the entry, as today's folded list does, without JavaScript too | 7 | With JavaScript off | built (2be9767b): checked headless with JavaScript off (`#places-<id>` by `:target`) |
-| GL-23 | With no margin (a phone, a narrow window), the list sits under the entry, as today | 7 | At 820 and 390 | built (2be9767b): under the entry below 1300px and with Study on; checked at 1100, 390, and 320 |
+| GL-23 | With no margin (a phone, a narrow window), the list sits under the entry, as today | 7 | At 820 and 390 | built (2be9767b, a7f24ec5): under the entry below 1100px and with Study on; checked at 1099, 390, and 320 |
 | GL-24 | Articles and introductions: a Fraunces title, Source Sans 3 at the reading size, and the reading measure | 7 | An article at 1440: faces and measure | built (2be9767b): checked at 1440 and 390, and in OpenDyslexic at Extra large at 320 and 375 |
 | GL-25 | Footnotes go in the margin where a piece has them (none does today) | 7 | Nothing to check until a piece has one | built (2be9767b) as a place, since no article has footnotes (Q98) |
 | GL-26 | The author and date share one small line under the title | 7 | An article at 1440 | built (2be9767b): every article's own `author`, with the date; the lead paragraph kept (Q96) |

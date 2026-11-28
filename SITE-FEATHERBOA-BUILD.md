@@ -1466,15 +1466,23 @@ Entered by the run:
   word while the page is in that order. Cost: a second name per entry in
   the line's data. Recommendation: keep; the LIT word is the entry's
   answer, and the list under “Glossary ▾” already shows the order chosen.
-- **Q92. “Where it appears” takes the margin from 1300px** (GL-20, GL-23).
-  It needs the 320px margin beside the text, which the page's column
-  leaves from 1300px with Study off; narrower, and with Study on (whose
-  frame moves the text), it sits under the entry as today. A long note
-  makes its entry taller rather than running into the next. Meanwhile:
-  from 1300px. Other choice: the width at which Phase 5 puts the Read
-  page's footnotes in the margin, since the record ties the two together.
-  Cost: one media query. Recommendation: match Phase 5's width, which that
-  phase checks against this one.
+- **Q92. “Where it appears” takes the margin from 1100px** (GL-20, GL-23).
+  It needs the 320px margin beside the text. From an 1100px window with
+  Study off, the glossary's column takes the Read page's rule (SZ-20), so
+  its margin is 320 wherever a chapter's is and a reader meets one margin:
+  the column's quiet left side gives way, never nearer the window's edge
+  than 38px. The note is the margin's one width, 296, narrower only where
+  the window holds less (280 near 1100, and in OpenDyslexic at Large and
+  Extra large), never into the window's 16px edge. The glossary's text
+  starts where its own width puts it (242px at 1163, a chapter's 168),
+  since the rule places each column by its width and the glossary's
+  measure is 564px to a chapter's 660. Narrower than 1100, and with Study
+  on (whose frame moves the text), the note sits under the entry. A long
+  note makes its entry taller rather than running into the next.
+  Meanwhile: that (a7f24ec5; from 1300px with Phase 4's placement before
+  it). Other choice: 1300px, leaving the glossary's margin narrower than a
+  chapter's between 1100 and 1300. Cost: none either way. Recommendation:
+  as built.
 - **Q93. The glossary's line stays at the window's top** (GL-04). It names
   the entry in view and steps between entries, so it sticks under the
   header at every width (37px). The Read page's line scrolls away on a
@@ -1881,11 +1889,12 @@ Entered by the run:
 - **Q152. An introduction keeps Phase 4's placement** (SZ-13, SZ-20).
   Nothing is drawn in an introduction's margin, so it keeps the rule by
   which the margin gives way first and then the column centers, as
-  articles and the glossary do. Meanwhile: that (c2c0b48f). Other choice: the
-  chapter's rule, which moves an introduction's text up to 20px at 1100 to
-  1119 and adds a 59px step at 1100. Recommendation: as built, until
-  introductions use their margin; then move introductions, articles, and
-  the glossary together.
+  articles do (the glossary, which draws “Where it appears” in its margin,
+  takes the chapter's rule: Q92). Meanwhile: that (c2c0b48f). Other
+  choice: the chapter's rule, which moves an introduction's text up to
+  20px at 1100 to 1119 and adds a 59px step at 1100. Recommendation: as
+  built, until introductions use their margin; then move introductions
+  and articles together.
 - **Q153. OpenDyslexic at Large and Extra large near 1100** (SZ-17, SZ-20;
   Q146). Their 45 characters (784 and 901 pixels) leave no room for the
   whole margin until about an 1173 and a 1290 window. Meanwhile: the
