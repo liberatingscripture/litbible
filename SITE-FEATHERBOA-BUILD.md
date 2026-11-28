@@ -711,7 +711,8 @@ audit:
 
 - **The five-reader test** on the specimen (question 11).
 - **Real phones**: an iPhone in Safari and an Android phone in Chrome, on
-  the preview (the bars hiding, the sheets dragging, the picker).
+  the preview (the bars hiding, the sheets dragging, the picker, a verse
+  number's tap (Q140), and Go deeper's sheet on a tablet).
 - **A Mac with Safari and VoiceOver**, and a screen reader pass on the
   place line, the picker, and the margin notes.
 - **Paper**: a printed chapter and a printed sheet, on a real printer.
@@ -2133,9 +2134,12 @@ Entered by the run:
   choices: (a) the number drawn inline on phones (it is a box so that a
   link to a verse scrolls it in with room above); (b) the number glued
   only to the run's first piece, up to its first dash, where a chapter's
-  HTML is drawn (`chapter-html.ts`). Cost: (b) is a few lines, and since
-  `build-alignment.mjs` reads the same HTML, `npm run audit:alignment`
-  must show the alignment's words unmoved. Recommendation: (b).
+  HTML is drawn (`chapter-html.ts`). Cost: (b) is a few lines there; the
+  alignment's tools read the chapter files themselves
+  (`scripts/lib/verse-text.mjs`), so nothing of theirs moves, and the
+  notes' anchors (`desk-anchor-dom.mjs`), which read the drawn text, see
+  the same letters, so their tests must stay green as they are.
+  Recommendation: (b).
 - **Q179. A phone's sides under 360px, and words wider than any column**
   (SZ-18). Meanwhile: 24 at each side from 360 to 699px on the Read page,
   the glossary, and an article, and on every page laid out on `--gutter`
