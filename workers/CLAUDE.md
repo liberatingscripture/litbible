@@ -104,7 +104,8 @@ order of `src/rows.js`, `src/session.js`, and `src/check.js` by hand: a
 change to any of them needs the same change there.
 **Sign-in is built (step 4e, 2026-11-24)**: a passkey with `litbible.net` as
 the relying party works; Sign in with Apple is on in the preview for the
-iOS app to test (2026-11-27), and Sign in with Google is built and off. **The account work is built (step 4f,
+iOS app to test (2026-11-27), and Sign in with Google too (2026-11-28).
+**The account work is built (step 4f,
 2026-11-24)**: deleting an account, the requests that wait seven days, an
 hourly run, and limits by address. Its README is the working reference (run,
 test, deploy, roll back, wipe, "Passkeys," "Apple and Google," "The account
@@ -164,7 +165,9 @@ work," "Production," and what each later step plugs in and where), and
     none is guessed**: each provider stays off until BDR's are configured.
     Apple's are set in the preview alone (2026-11-27: the iOS app's bundle
     id, the team, and the key's id), with its key as the Wrangler secret
-    `APPLE_PRIVATE_KEY`, required there. **That key is temporary** (BVJ):
+    `APPLE_PRIVATE_KEY`, required there. Google's are set in the preview
+    alone (2026-11-28: the iOS app's client id and the website's), and
+    need no secret. **Apple's key is temporary** (BVJ):
     BDR makes a new one before production. A `.p8` file is set from the
     file by path (README, "Apple and Google"), never opened, pasted, or
     attached in a conversation. The tests use made-up identifiers

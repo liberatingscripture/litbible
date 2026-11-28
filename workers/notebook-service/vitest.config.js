@@ -28,6 +28,12 @@ export default defineConfig({
       miniflare: {
         bindings: {
           TEST_MIGRATIONS: await readD1Migrations(path.join(here, "migrations")),
+          // The preview names Google's real clients, and Google needs no
+          // secret, so it would be on in every test. The default test
+          // environment keeps it off, as Apple is off here without its key;
+          // a test that wants a provider on sets made-up ids (test/idp.js).
+          // test/config.test.js checks the preview's real ids.
+          GOOGLE_CLIENT_IDS: "",
         },
       },
     })),

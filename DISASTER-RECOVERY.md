@@ -179,15 +179,17 @@ breaks, the one-page protocol is `workers/notebook-service/RUNBOOK.md`.**
   `assetlinks.json` in `public/.well-known/`: if either stops being served
   as it is, the apps lose their passkeys for the site along with their
   links. **Sign in with Apple is on in the preview (2026-11-27), for the
-  iOS app to test; Sign in with Google is built and off.** Apple's are the
+  iOS app to test, and Sign in with Google since 2026-11-28.** Apple's are the
   variables `APPLE_CLIENT_IDS`, `APPLE_TEAM_ID`, and `APPLE_KEY_ID` in
   `wrangler.jsonc` and one Worker secret, `APPLE_PRIVATE_KEY` (the secrets
   table below). They come from **BDR's Apple developer account**, a
   dashboard the preview now depends on: its Certificates, Identifiers &
   Profiles page holds the app's identifier with Sign in with Apple and the
   key, and only there can the key be revoked or a new one made. Google's,
-  `GOOGLE_CLIENT_IDS`, will come from BDR's Google Cloud project, the next
-  dashboard to record here when it is in use.
+  the variable `GOOGLE_CLIENT_IDS` (no secret), come from **BDR's Google
+  Cloud project**, another dashboard the preview now depends on: its OAuth
+  clients (the iOS app's and the website's) and its consent screen, which
+  is in Testing, so only the test users listed there can sign in.
 - **Turnstile before a new account is on in the preview** (built in step
   4h, 2026-11-24; configured 2026-11-25). It is a third Turnstile widget,
   the notebook service's own, apart from the two forms': Managed, for the

@@ -86,11 +86,18 @@ describe("production", () => {
     expect(production.vars.PASSKEY_ORIGINS).toBe(preview.vars.PASSKEY_ORIGINS);
   });
 
-  it("has no identifier of Apple's or Google's: Apple is the preview's alone, with a key to be replaced", () => {
+  it("has no identifier of Apple's or Google's: both are the preview's alone, Apple with a key to be replaced", () => {
     for (const name of ["APPLE_CLIENT_IDS", "APPLE_TEAM_ID", "APPLE_KEY_ID", "APPLE_PRIVATE_KEY", "GOOGLE_CLIENT_IDS"]) {
       expect(production.vars[name], name).toBeUndefined();
     }
-    expect(preview.vars.GOOGLE_CLIENT_IDS).toBeUndefined();
+  });
+
+  it("names Google's two clients in the preview, the iOS app's and the website's, and nothing else", () => {
+    const ids = preview.vars.GOOGLE_CLIENT_IDS.split(",");
+    expect(ids).toEqual([
+      "1077802480171-dmm6co1mbb3ilil8nbr37hv42911avnv.apps.googleusercontent.com",
+      "1077802480171-od1iajkj8auoqvh4h1k2a1ge2j8g7jm3.apps.googleusercontent.com",
+    ]);
   });
 
   it("never writes Apple's key into the file, in either environment", () => {
