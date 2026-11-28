@@ -166,19 +166,21 @@ const QUESTIONS = [
 
       <div class="home-passage" data-home-passage>
         <p class="home-passage__ref">John 1:1–5</p>
-        <div class="home-passage__text">
-          <ChapterText paragraphs={[passage]} fixed />
-        </div>
-        <div class="home-fn">
-          <p class="home-fn__head" id="home-fn-head">Footnote {conversation.label}</p>
-          <div
-            class="home-fn__body"
-            role="region"
-            tabindex="0"
-            aria-labelledby="home-fn-head"
-            set:html={conversationHtml}
-          />
-          <a class="kit-btn kit-btn--plain home-fn__jump" href={`/john-1/#${conversation.id}`}>In the notes ↓</a>
+        <div class="home-passage__body">
+          <div class="home-passage__text">
+            <ChapterText paragraphs={[passage]} fixed />
+          </div>
+          <div class="home-fn">
+            <p class="home-fn__head" id="home-fn-head">Footnote {conversation.label}</p>
+            <div
+              class="home-fn__body"
+              role="region"
+              tabindex="0"
+              aria-labelledby="home-fn-head"
+              set:html={conversationHtml}
+            />
+            <a class="kit-btn kit-btn--plain home-fn__jump" href={`/john-1/#${conversation.id}`}>In the notes ↓</a>
+          </div>
         </div>
       </div>
     </section>

@@ -88,9 +88,15 @@ the old page had them. Rules:
    references linked (`linkRefs`, as the Read page links a note's), and
    "In the notes ↓" to `/john-1/#fn-a`. It has no × or grip, since it
    never closes. Its words scroll inside it (a focusable region), so it
-   never outgrows the passage: from 1360px it stands beside the text, as
-   tall as the passage (`contain: size`), and under it below that, about
-   12 lines tall. The words are the translation's, never Home's.
+   never outgrows the passage. It stands beside the text, as tall as the
+   passage (`contain: size`), only where the text keeps 45 characters a
+   line beside it, and under it elsewhere, about 12 lines tall. The
+   passage is a size container at the text's size, so its three
+   `@container` rules, one per face, ask its width in the text's em: 45
+   times the face's `--char` plus 320px (test/home-front.test.js holds
+   them to `tokens.css`). That is from 1360px at Medium and Large, about
+   1390 at Extra large (1440 in Atkinson), and never in OpenDyslexic. The
+   words are the translation's, never Home's.
 3. **The pairs are the glossary's component** (`GlossaryPair.astro`,
    `GlossaryGreek.astro`, `glossary-pair.css`), each opening its entry
    (`/glossary/#faith-trust`). The pair's styles live once, there.

@@ -62,6 +62,36 @@ test("the Conversation note is John 1:1's footnote a, whole and open, with its w
   assert.match(css, /\.home-fn__body \{[^}]*overflow-y: auto;/);
 });
 
+test("the note stands beside the text only where the text keeps 45 characters beside it", () => {
+  // The passage is the container, at the text's own size, so a query's em
+  // is the text's; the text inherits it.
+  assert.match(css, /\.home-passage \{[^}]*container: home-passage \/ inline-size;[^}]*font-size: calc\(var\(--size-scripture\) \* var\(--reading-scale, 1\)\);/);
+  assert.doesNotMatch(css, /\.home-passage__text \{[^}]*font-size/);
+  // Each face's figure is 45 of its average characters (tokens.css), then
+  // the gap and the note's 296.
+  const tokens = read("src/styles/tokens.css");
+  const charIn = (selector) => {
+    const at = tokens.indexOf(selector + " {");
+    assert.ok(at >= 0, selector + " is in tokens.css");
+    return Number(tokens.slice(at).match(/--char: ([\d.]+)em;/)[1]);
+  };
+  const faces = [
+    [":root", 'html:not([data-font="atkinson"], [data-font="dyslexic"])'],
+    ['html[data-font="atkinson"]', 'html[data-font="atkinson"]'],
+    ['html[data-font="dyslexic"]', 'html[data-font="dyslexic"]'],
+  ];
+  for (const [tokenSelector, ruleSelector] of faces) {
+    const figure = (45 * charIn(tokenSelector)).toFixed(2);
+    const rule = `@container home-passage (min-width: calc(${figure}em + 320px)) {\n  ${ruleSelector} .home-passage__body {`;
+    assert.ok(css.includes(rule), `${ruleSelector}: beside from ${figure}em + 320px`);
+  }
+  assert.match(css, /\.home-fn \{[^}]*max-width: 296px;/);
+  assert.equal((css.match(/grid-template-columns: minmax\(0, 1fr\) 296px;\n    column-gap: var\(--space-5\);/g) ?? []).length, 3);
+  assert.match(tokens, /--space-5: 24px;/, "296 and the gap make the 320px");
+  // The text and the note share the body; the reference stays above both.
+  assert.match(page, /<p class="home-passage__ref">John 1:1–5<\/p>\s*<div class="home-passage__body">\s*<div class="home-passage__text">[\s\S]*?<div class="home-fn">/);
+});
+
 test("Latest change is the newest release note's date and places, then Release Notes", () => {
   assert.match(page, /Latest change: \{latestLine\} · <a href=\{`\/release-notes\/#\$\{latestId\}`\}>Release Notes<\/a>/);
   assert.match(page, /latestPlaces\.length <= 2/);

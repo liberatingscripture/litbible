@@ -103,9 +103,13 @@
   text-underline-offset: 0.2em;
 }
 
-/* ---------- John 1:1 to 5, and the note beside it ---------- */
+/* ---------- John 1:1 to 5, and the note beside it ----------
+   The passage is a size container at the text's own size, so the rules at
+   the end of this part can ask its width in the text's em. */
 .home-passage {
   min-width: 0;
+  container: home-passage / inline-size;
+  font-size: calc(var(--size-scripture) * var(--reading-scale, 1));
   /* Home sets no gap under the text: the note follows it. */
   --chapter-text-gap: 0px;
 }
@@ -120,7 +124,6 @@
 }
 
 .home-passage__text {
-  font-size: calc(var(--size-scripture) * var(--reading-scale, 1));
   max-width: var(--reading-width);
 }
 
@@ -184,32 +187,77 @@
   }
 }
 
-/* Wide enough, the note stands in the margin beside the text, level with
-   its first line, and as tall as the text (`contain: size` keeps its words
-   from setting the row's height). The passage takes more of the row then,
-   so the text keeps at least 45 characters beside its margin. */
+/* From 1360px the passage takes more of the row, so the note can stand
+   beside the text. */
 @media (min-width: 1360px) {
   .home-first {
     grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
   }
+}
 
-  .home-passage {
+/* The note stands in the margin beside the text, level with its first line
+   and as tall as the text (`contain: size` keeps its words from setting the
+   row's height), only where the text keeps the record's 45 characters a
+   line beside it ("Sizes, space, and the measure"): 45 of the face's
+   average characters (`--char`, tokens.css), then the gap and the note's
+   296. A container query can't read a custom property, so each face has
+   its figure (45 times its --char; test/home-front.test.js holds them
+   together). So at Medium and Large the note stands beside from 1360px,
+   where the passage widens; at Small a little sooner; at Extra large from
+   about 1390 (1440 in Atkinson); and in OpenDyslexic, whose 45 characters
+   are wider than the passage ever is, never. */
+@container home-passage (min-width: calc(18.74em + 320px)) {
+  html:not([data-font="atkinson"], [data-font="dyslexic"]) .home-passage__body {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 296px;
     column-gap: var(--space-5);
   }
 
-  .home-passage__ref {
-    grid-column: 1 / -1;
-  }
-
-  .home-fn {
+  html:not([data-font="atkinson"], [data-font="dyslexic"]) .home-fn {
     margin-top: 0;
     align-self: stretch;
     contain: size;
   }
 
-  .home-fn__body {
+  html:not([data-font="atkinson"], [data-font="dyslexic"]) .home-fn__body {
+    flex: 1 1 auto;
+    max-height: none;
+  }
+}
+
+@container home-passage (min-width: calc(19.95em + 320px)) {
+  html[data-font="atkinson"] .home-passage__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 296px;
+    column-gap: var(--space-5);
+  }
+
+  html[data-font="atkinson"] .home-fn {
+    margin-top: 0;
+    align-self: stretch;
+    contain: size;
+  }
+
+  html[data-font="atkinson"] .home-fn__body {
+    flex: 1 1 auto;
+    max-height: none;
+  }
+}
+
+@container home-passage (min-width: calc(33.14em + 320px)) {
+  html[data-font="dyslexic"] .home-passage__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 296px;
+    column-gap: var(--space-5);
+  }
+
+  html[data-font="dyslexic"] .home-fn {
+    margin-top: 0;
+    align-self: stretch;
+    contain: size;
+  }
+
+  html[data-font="dyslexic"] .home-fn__body {
     flex: 1 1 auto;
     max-height: none;
   }

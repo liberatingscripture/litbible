@@ -1977,11 +1977,14 @@ Entered by the run:
   Meanwhile: drawn as the Read page opens a footnote in its margin (296
   wide, “Footnote a,” the whole note with its references linked, and “In
   the notes ↓” to /john-1/#fn-a), with no × since it never closes. Its
-  words scroll inside it: beside the text from 1360px it is as tall as the
-  passage (about seven lines show at 1440), and under the text below that
-  it shows about twelve. Other choice: the note's first sentences and “Read
-  the whole note,” which isn't the note as the Read page shows it.
-  Recommendation: as built.
+  words scroll inside it: beside the text it is as tall as the passage
+  (about seven lines show at 1440), and under the text it shows about
+  twelve. It stands beside only where the text keeps 45 characters a line
+  beside it: from 1360px at Medium and Large, about 1390 at Extra large
+  (1440 in Atkinson), and never in OpenDyslexic, whose 45 characters are
+  wider than the passage ever is. Other choice: the note's first
+  sentences and “Read the whole note,” which isn't the note as the Read
+  page shows it. Recommendation: as built.
 - **Q164. Home's John 1 is a picture of reading, not a Read page**
   (FR-09). Meanwhile: the Read page's own text component draws it, but
   none of the reader's tools load: no verse menu, footnote popover, or key
