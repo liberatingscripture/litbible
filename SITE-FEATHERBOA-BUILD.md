@@ -1944,6 +1944,17 @@ Entered by the run:
   and page numbers as a chapter. Other choice: the translation's name at
   the center, as a chapter has, with a short title or none at the left.
   Recommendation: as built.
+- **Q161. /apps at night sits on the site's night** (BP-11). Its
+  stylesheet is the LSC site's, unchanged, and leaves the page's color to
+  the site; main's night page was #1D1D1F, Featherboa's is #111411, so
+  the page behind /apps' unbanded sections is darker, and its soft bands
+  (#161617, its own) now sit a hair lighter than the page instead of a
+  step darker. By day nothing changes. Meanwhile: the site's night, so
+  the header, the page, and the footer are one surface. Other choice:
+  pin /apps' night page to #1D1D1F in `pages/apps-legacy.css` (the site's
+  own file), which keeps its bands' step but draws a seam at the header
+  and the footer. Recommendation: as built; moving /apps to Featherboa's
+  colors is BDR's and BVJ's later change on both sites.
 
 ## Questions answered before the run
 
