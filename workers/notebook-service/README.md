@@ -86,7 +86,7 @@ what each must and must not have.
 | `PASSKEY_RP_ID` | variable | The relying party passkeys are made for: `litbible.net`. Passkeys are on where this and the next are set |
 | `PASSKEY_ORIGINS` | variable | Where a passkey's answer may come from, comma separated: the website's origin, and each Android signing certificate as `android:apk-key-hash:…` ("Passkeys" below) |
 | `PASSKEY_LOCAL_ORIGINS` | variable | The preview only: the website's dev server (`http://localhost:4321`), with the relying party `localhost`. Read only where `ENVIRONMENT` is `preview`; production never sets it |
-| `GOOGLE_CLIENT_IDS` | variable, **not set** | The OAuth client ids a Google identity token may be issued to, comma separated. Sign in with Google is off until it is set |
+| `GOOGLE_CLIENT_IDS` | variable, **set in the preview** (2026-11-28), not in production | The OAuth client ids a Google identity token may be issued to, comma separated: the preview's are the iOS app's and the website's. Sign in with Google is off where it is unset. Google needs no secret |
 | `APPLE_CLIENT_IDS` | variable, **set in the preview** (2026-11-27), not in production | The client ids an Apple identity token may be issued to (a bundle id, a Services ID), comma separated. The preview's is the iOS app's bundle id alone; a Services ID joins it when the website offers Apple |
 | `APPLE_TEAM_ID`, `APPLE_KEY_ID` | variables, **set in the preview** (2026-11-27), not in production | The Apple developer team, and the id of its Sign in with Apple key (the ten characters in the `.p8` file's name) |
 | `APPLE_PRIVATE_KEY` | Wrangler secret, **set in the preview** (2026-11-27) and required there, not in production | That key, the text of the `.p8` file. Sign in with Apple is off until all four of Apple's are set. **The preview's key is to be replaced before production** ("Apple and Google" below) |
@@ -430,8 +430,10 @@ in both apps. The requests are in `STUDY-DESK-ENCRYPTION.md`, "Signing in" and
 
 ## Apple and Google
 
-**Apple is on in the preview (2026-11-27), for the iOS app to test; Google is
-built and off. Neither has yet met its provider.** Each is routed only when
+**Apple is on in the preview (2026-11-27) and Google too (2026-11-28), for
+the iOS app to test.** Apple met its provider from BDR's iPhone on
+2026-11-28 (below, "What to check"); Google's token was checked on the phone
+the same day, before the service took it. Each is routed only when
 its configuration is present, and answers "not found" until then, exactly as
 the preview's way in does where it is off. The identifiers come from BDR's
 Apple developer account and Google Cloud project
@@ -467,8 +469,19 @@ open," 73).
    `DISASTER-RECOVERY.md`.
 3. Merge. The workflow deploys, and `GET /sign-in` then lists the provider.
 
-**What to check the day the ids arrive**, since none of this has run against
-the real thing. Each is one sign-in against the preview from a real client:
+**What to check the day the ids arrive**. Each is one sign-in against the
+preview from a real client. **Where it stands** (the iOS app, iOS 27.3,
+2026-11-28; `STUDY-DESK-FOR-THE-APPS.md`, the entry of that date): for
+Apple, the claims, the code, and the keys passed, and the revoke hasn't run;
+for Google, the claims were checked on the phone (`iss`
+`https://accounts.google.com`, `aud` the iOS client, `nonce` unhashed) and
+the rest waits on its first sign-in against the service.
+
+**Google in the preview**: the client ids are the iOS app's and the
+website's. The website offers no Google button until its own
+`PROVIDER_CLIENTS` names its client (`src/scripts/desk/account/CLAUDE.md`,
+rule 19). Google's consent screen is in Testing, so only the test users
+listed in BDR's Google Cloud project can sign in.
 
 - **The token's claims**: that `iss` and `aud` are what `src/providers.js`
   expects, and that `nonce` comes back as the exact challenge string the
