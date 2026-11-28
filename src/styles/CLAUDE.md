@@ -394,9 +394,10 @@
   column centers, as on a tablet, whose notes and footnotes are a panel over
   the right edge (the record's table). An introduction keeps Phase 4's
   placement (the margin gives way first, then the column centers), as
-  articles and the glossary do from 1100px, since nothing is drawn in its
-  margin. `openingColumn` and `FIRST_PAINT.computer` (`desk-margin.mjs`)
-  restate the chapter's rule for the pre-paint script, which asks
+  articles do from 1100px, since nothing is drawn in their margin yet.
+  **The glossary takes the chapter's rule** (`pages/glossary.css`), because
+  "Where it appears" is drawn in its margin. `openingColumn` and
+  `FIRST_PAINT.computer` (`desk-margin.mjs`) restate the chapter's rule for the pre-paint script, which asks
   `matchMedia` the same query; `test/desk-margin.test.js` holds them to it.
 - **What the margin holds is one width** (Featherboa's Phase 5):
   `calc(var(--col-margin) - var(--space-5))`, 296px, `--space-5` right of
@@ -407,7 +408,13 @@
   face, a footnote gets at least 280 with the Notebook closed (the window's
   16px edge taken) and 256 beside the minimized Notebook's tab (the column
   moved 16px for it), so it opens in the margin and the notes draw whole. A
-  new thing in the margin takes it too.
+  new thing in the margin takes it too. The glossary's note narrows
+  exactly: its entries' section is a size container, and the note's width
+  is the smaller of 296 and the room left of the window's 16px edge, worked
+  out from the column's own formula in `cqw` (the text's width is passed in
+  as a registered `<length>`, `--gloss-rw`, since the note's em is smaller
+  than the column's), so 280 near 1100 and narrower in OpenDyslexic at Large
+  and Extra large.
 
 ## Greek and Hebrew letters
 

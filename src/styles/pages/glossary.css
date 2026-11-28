@@ -7,10 +7,11 @@
 
 /* ---------- The column ----------
    The Read page's own: the text's measure, placed as ScriptureLayout places
-   an introduction's .scripture-main (a 220 quiet side, the text, a 320
-   margin, centered together, the margin giving way first in a narrower
-   window; a chapter keeps its 320 from 1100px, SZ-20, queue Q152), so
-   "Where it appears" has the margin to sit in on a computer.
+   a chapter's .scripture-main (a 220 quiet side, the text, a 320 margin,
+   centered together; from 1100px the margin keeps its 320 and the quiet
+   side gives way, SZ-20, queue Q92), so "Where it appears" has the margin
+   to sit in on a computer, as a chapter's notes do. Under 1100px the
+   column centers.
    The page follows the Display tray (src/styles/CLAUDE.md, "The Display
    tray," rule 1): the size once, here; the titles by --heading-scale and
    every other rem size by --reading-scale; the line-spacing extra here, for
@@ -30,15 +31,37 @@
   padding: var(--space-3) var(--space-3) 0;
 }
 
+/* The text's width in pixels at the column's own size, so the note in the
+   margin (a smaller size) can be placed from it. */
+@property --gloss-rw {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+/* From 1100px the column is the chapter's (ScriptureLayout.astro): the
+   margin keeps its 320 and the quiet left side gives way, the box never
+   nearer the window's edge than 38px (KEEP_LEFT). The entries' section is the
+   container the note's width is measured against. */
 @media screen and (min-width: 1100px) {
   html:not([data-desk]) .gloss-col {
+    --gloss-rw: var(--reading-width);
     position: relative;
     margin-inline: 0;
+    /* The chapter's own 16px at each side, so the 16 in the formula is true
+       and the text starts where a chapter's does. */
+    padding-inline: var(--space-4);
     left: max(
-      0px,
-      calc((100% - var(--reading-width)) / 2 - (var(--col-margin) - var(--col-side)) / 2 - 16px),
-      min(calc((100% - var(--reading-width)) / 2 - 16px), calc(var(--col-side) - 16px))
+      38px,
+      min(
+        calc((100% - var(--reading-width)) / 2 - (var(--col-margin) - var(--col-side)) / 2 - 16px),
+        calc(100% - var(--col-margin) - var(--reading-width) - 16px)
+      )
     );
+  }
+
+  html:not([data-desk]) .glossary-entries {
+    container-type: inline-size;
   }
 }
 
@@ -279,7 +302,7 @@
    the next one's. The last row is 1fr so that growth falls under the text
    (or under "Every place," when open), never between the heading, the Greek,
    and the definition. */
-@media screen and (min-width: 1300px) {
+@media screen and (min-width: 1100px) {
   html:not([data-desk]) .entry:has(> .entry-occ) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 0;
@@ -296,7 +319,20 @@
     align-self: start;
     justify-self: start;
     box-sizing: border-box;
-    width: calc(var(--col-margin) - var(--space-5));
+    /* The margin's one width, narrower only where the window holds less: the
+       column's left (the rule above, against the entries' width) fixes where
+       the text ends, and the note never passes the window's 16px edge. */
+    --gloss-left: max(
+      38px,
+      min(
+        calc((100cqw - var(--gloss-rw)) / 2 - (var(--col-margin) - var(--col-side)) / 2 - 16px),
+        calc(100cqw - var(--col-margin) - var(--gloss-rw) - 16px)
+      )
+    );
+    width: min(
+      calc(var(--col-margin) - var(--space-5)),
+      calc(100cqw - 32px - var(--space-5) - var(--gloss-rw) - var(--gloss-left))
+    );
     margin: 0 0 0 var(--space-5);
     padding: 0;
     border: 0;
