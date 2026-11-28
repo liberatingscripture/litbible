@@ -620,7 +620,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      the reader acts. A notice is judged only where the chapter's text is
      on the page, a chapter read on into included (a pin's through
      `chapterFootnoteList`); there "Show in the text" lights the verses
-     (`lit-verse-range`) and leaves the address alone. It reads two
+     (`lit-verse-range`), leaves the address alone, and sends
+     `lit:verse-range` for chapter-tools.js's clear chip. It reads two
      app-contract files: `/api/version.json`,
      before keeping a record whose text can't be ordered against the
      page's, and `/api/data/release-notes.json`, for the date

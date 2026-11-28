@@ -338,9 +338,10 @@ headless check: `.lit-panel--margin` (a footnote in the margin),
 - **Chapters read on into** (built, dce4228c): `change-notice.js`'s text
   reader missed their pins (now `chapterFootnoteList`), and “Show in the
   text” reached only the page's own chapter (WB-14). It now lights a
-  chapter read on into's verses and leaves the address alone, but without
-  the clear chip a link to a verse shows on the page's own chapter, which
-  `chapter-tools.js` keeps to itself: give it a way in after part three.
+  chapter read on into's verses and leaves the address alone, and sends
+  `lit:verse-range` with their reference, so `chapter-tools.js` shows
+  them the clear chip a link to a verse gets (one chip at a time;
+  pressing it leaves the address, which never named them).
 - **Names left for their phases**: Pin keeps `.desk-pin` and its
   hand-drawn glyph until CT-19, and a footnote's × keeps `lit-panel__close`
   beside `kit-icon`; the × in `float-window.js`, `ref-preview.js`, and

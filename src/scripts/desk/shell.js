@@ -85,7 +85,12 @@ export function goToVerse(record) {
         ranges.push(range);
       }
     }
-    if ("highlights" in CSS && ranges.length) CSS.highlights.set("lit-verse-range", new Highlight(...ranges));
+    if ("highlights" in CSS && ranges.length) {
+      CSS.highlights.set("lit-verse-range", new Highlight(...ranges));
+      // The chip that clears them is the page's, as for a link's verses
+      // (chapter-tools.js hears this).
+      document.dispatchEvent(new CustomEvent("lit:verse-range", { detail: { label: recordReference(record) } }));
+    }
     verse = verseNumber(record.bookKey, record.chapter, record.verse);
   }
   if (!verse) return;

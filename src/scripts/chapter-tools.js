@@ -203,6 +203,18 @@ function showClearChip(refLabel) {
   document.body.appendChild(clearChip);
 }
 
+// Study's "Show in the text" lights a chapter read on into's verses itself,
+// leaving the address alone (desk/shell.js, goToVerse), and says so with
+// `lit:verse-range` and their reference. The chip that clears them is this
+// file's, so the reader can put that light out as they can a link's; the
+// address, which never named those verses, stays as it is.
+document.addEventListener("lit:verse-range", (e) => {
+  if (!supportsHighlight || !CSS.highlights.has("lit-verse-range")) return;
+  removeClearChip();
+  highlightedHash = null;
+  showClearChip(typeof e.detail?.label === "string" ? e.detail.label : "");
+});
+
 /**
  * Ranges + label for a PART anchor (`#john-8-p9`, `#1peter-2-p2`) — the id of
  * a single paragraph or block quote, as produced by the verse menu's part

@@ -92,8 +92,13 @@ test("going to a verse on a chapter read on into scrolls to its own verse, light
   window.scrollTo = (o) => scrolls.push(o);
   const hashBefore = window.location.hash;
   const addressBefore = window.location.href;
+  // The chip that clears them is chapter-tools.js's (desk-show-in-text-chip.test.js).
+  const told = [];
+  const hear = (e) => told.push(e.detail?.label);
+  document.addEventListener("lit:verse-range", hear);
 
   goToVerse(make("highlight", { bookKey: "john", chapter: 4, verse: 15, endVerse: 16, color: "yellow" }));
+  assert.deepEqual(told, ["John 4:15–16"], "the page is told which verses Study lit");
   assert.equal(window.location.href, addressBefore, "no hash pushed onto this page's address");
   assert.equal(window.location.hash, hashBefore);
   assert.equal(scrolls.length, 1);
@@ -108,4 +113,6 @@ test("going to a verse on a chapter read on into scrolls to its own verse, light
   goToVerse(make("highlight", { bookKey: "john", chapter: 3, verse: 16, endVerse: 16, color: "yellow" }));
   assert.equal(window.location.hash, "#v16");
   assert.equal(scrolls.at(-1).top, window.scrollY + 100 - window.innerHeight / 3);
+  assert.equal(told.length, 1, "the address lights those, and its chip with them");
+  document.removeEventListener("lit:verse-range", hear);
 });
