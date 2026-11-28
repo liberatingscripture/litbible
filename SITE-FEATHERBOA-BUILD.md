@@ -1542,9 +1542,11 @@ Entered by the run:
   Atkinson and the default face fit inside 45 to 75. Meanwhile: that.
   Other choice: open the page wider for OpenDyslexic readers so 45 holds.
   Cost: Phase 5 sets the opening columns anyway. Recommendation: Phase 5
-  sets them in each face's characters, which settles this.
+  sets them in each face's characters, which settles this. Settled in part
+  two (2106840a): Q146.
 - **Q102. The text column's width is spoken in characters** (SZ-17). The
-  drag line tells a screen reader “Text 57 characters wide,” counting the
+  drag line tells a screen reader “Text 74 characters wide” (at 1440 since
+  part two's 660 column), counting the
   face's characters, and each arrow step moves one character; a width
   kept from another face is held to this face's range when the page
   opens, where it used to be dropped. Meanwhile: that. Other choice: the
@@ -1657,7 +1659,8 @@ Entered by the run:
   Meanwhile: 48 while open. Other choice: 52 throughout, now that the
   Greek tab that needed the room has left the panel. Cost: a few rules.
   Recommendation: keep 48 until the 220, 660, and 320 columns are built
-  (SZ-20), then measure again.
+  (SZ-20), then measure again. Superseded in part two (2106840a): the column
+  is the record's 660 whether the Notebook is open, minimized, or closed.
 - **Q120. What leaves the margin while the Notebook shows** (BS-15). Only
   the notes, which Notes lists: bookmarks and highlights stay on the text.
   Meanwhile: that. Other choice: every mark leaves. Cost: a line.
@@ -1672,7 +1675,7 @@ Entered by the run:
   verse keeps to the page's own chapter, and on a chapter read on into
   “N more notes” opens that chapter's page at the verse. Cost: part two's
   work either way. Recommendation: This verse follows the chapter in view,
-  with BS-08 and RP-22, which fixes it.
+  with BS-08 and RP-22, which fixes it. Built in part two (2106840a): Q148.
 - **Q122. /desk loses its backup reminder for now** (NX-07). The
   reminder's bar and the title's dot are gone everywhere, so /desk says
   nothing about backups until Study's sidebar has the foot line (Phase 9);
@@ -1691,6 +1694,7 @@ Entered by the run:
   choice: the title's word in Fraunces, as “Type” names panel titles and
   /desk's “Study Desk ▾” is set. Cost: a few lines. Recommendation:
   Fraunces for the word, the button and chevron the kit's, in part two.
+  Built in part two (2106840a).
 - **Q125. The title menu's words** (BS-30). “Whole notebook” stands for
   the record's “the whole notebook,” since “Notebook” alone reads as the
   panel; Feedback keeps the shared “Send feedback on the preview.”
@@ -1708,7 +1712,7 @@ Entered by the run:
   note” and “Add bookmark” until CT-08 renames them in part two. “Show me
   how” is tinted, since “Take the tour” above it is the view's one filled
   button. Meanwhile: that. Recommendation: keep; part two makes the menu
-  agree.
+  agree. It does (2106840a): “Note” and “Bookmark” (Q150).
 - **Q128. Where “Start here” stands** (NX-19, NX-20). Under the title, on
   every tab, until any step of the tour is seen or the reader chooses “I
   know my way around”; the reply to a first mark comes only while it
@@ -1758,12 +1762,141 @@ Entered by the run:
   (a Notes row, or a change notice's “Show in the text”) opens the
   Footnotes tab at its note, marked and focused; under 1100px it goes to
   the page's list as before. Meanwhile: that. Recommendation: as built
-  until part two's WB-21.
+  until part two's WB-21. Part two built WB-21 (2106840a): a footnote's “In the
+  notes ↓” does the same.
 - **Q137. All settings has no row in the title menu** (BS-21). The
   record's table gives the Settings tab's link to All settings no home;
   the Display tray's foot reaches /settings for every reader. Meanwhile:
   no row. Other choice: an “All settings” row in the menu. Cost: one row.
   Recommendation: as built.
+
+- **Q138. What gives way between 1100 and 1200** (SZ-13, SZ-20). The
+  record puts footnotes and notes in “the 320 margin, beside the line” from
+  1100, but a 220 side, the 660 text, and a 320 margin need 1200. Phase 4
+  let the margin give way first, so under about 1200 a footnote opened over
+  the text for a reader without Study, and with Study's Notebook closed the
+  notes drew as circles. Meanwhile: from an 1100px window the quiet side
+  gives way and the margin keeps 320 (c2c0b48f). At 1100 the text runs 105 to
+  765 and a footnote opens in the margin, 280 wide; from a 1200px page (a
+  1215 window beside a scrollbar) the three are centered together as
+  before. Under 1100 the text centers, as on a tablet, so it steps 107px
+  left at 1100 (212 to 105). The breakpoint is the window as the media
+  query reads it, scrollbar included, and the pre-paint script asks the same
+  query (`matchMedia`), so the two can't disagree by a pixel. Other choice:
+  the margin gives way, with footnotes over the text up to about 1200.
+  Cost: none now. Recommendation: as built, since the record's table puts
+  the margin at 1100.
+- **Q139. Nothing animates leaving** (MO-03). The margin footnote and a
+  note's circle popover slide 8 pixels and fade in at Settled, the popover
+  fades in at Quick, and each goes at once on closing, since the shared
+  panel (`lit-panel.js`) removes a panel at once. Meanwhile: no leave.
+  Other choice: one leave step there for every floating panel. Cost: a
+  small change shared by every panel. Recommendation: as built, since the
+  record's motion names the opening.
+- **Q140. The verse number's target** (BS-01). A verse number is about 12
+  pixels wide (24 with its invisible target), under the record's 36 for
+  anything pressed; a target inside a line of text is excused by WCAG.
+  Meanwhile: unchanged. The 24px target already reaches over the number's
+  no-break space and about 1.5px into the verse's first letter, so a drag
+  begun there starts in the number and selects nothing, as on the live
+  site (0.8px there). Other choice: a larger invisible target, which
+  covers more of the words beside it. Recommendation: keep, and look again
+  with part three's touch work.
+- **Q141. “In the notes ↓” on every footnote** (RP-16, WB-21). It shows on
+  every margin footnote and popover: where the Notebook panel runs it opens
+  the Footnotes tab at the note, elsewhere it goes to the chapter's list on
+  the page, and on a phone part three's sheet will answer it. Meanwhile:
+  that. Recommendation: as built.
+- **Q142. Study's help page, reworded** (BS-18, DI-23). Pin's paragraph
+  drops the margin note's case; the footnotes paragraph says a letter opens
+  its footnote “in the margin beside its line, or over the text where there
+  is no margin”; the widths paragraph says “drag the text's left edge, and
+  the edge between the text and the Notebook.” Meanwhile: those words.
+  Recommendation: keep; Phase 13 reads all of help again.
+- **Q143. The lines' names** (DI-23, SZ-16). With the notes on the right,
+  the two lines a reader drags are the text's left edge, “Resize the text,”
+  and the edge between the text and the Notebook, “Resize the text and the
+  Notebook”; the record still speaks of a line at “their notes' margin.”
+  Meanwhile: those two names. Recommendation: keep.
+- **Q144. The notes' look** (RP-19, RP-20, RP-22). A note lies on
+  `--color-own-tint`, sunshine at 20% by day and 12% at night (its
+  faintest words 4.96:1 and 5.31:1), with a 3px sunshine bar, which is
+  decoration (1.38:1 by day). “Your note · verse 5” is led by the marker's
+  glyph, since notes have had no labels since E149, in the controls' face
+  at 600 in the second ink. Edit shows on hover, on focus, or while open;
+  notes stack 4px apart; a circle is 36px (44 on touch); the tour's example
+  note looks the same, on the right. Meanwhile: that. Other choice: a
+  colored dot for the marker, as RP-20's words have it. Recommendation: as
+  built.
+- **Q145. The column when the Notebook opens near 1100** (MO-08, BS-15).
+  Part two left the column moving 124px when the Notebook opened at 1100,
+  since it placed the column as the side-keeping rule did. Meanwhile: with
+  Q138's margin it moves 16px from 1100 to a 1200px page, less above
+  that, and nothing from about a 1247px window (c2c0b48f); minimizing and
+  expanding move nothing. The 320 margin leaves the panel 264 pixels once
+  the column's padding, the gap, and the window's edge are taken, under its
+  least width, 280, hence the 16. Other choice: let the panel take 264
+  there, which changes where it floats. Recommendation: as built.
+- **Q146. OpenDyslexic's column** (SZ-17, DI-24; Q101). The drag holds
+  exactly 45 to 75 of the face's characters in every face, and 45
+  OpenDyslexic characters are wider than 660 (705, 784, and 901 pixels at
+  Medium, Large, and Extra large), so its column opens at its 45, wider
+  than 660, and the Notebook floats over the text in narrower windows.
+  Meanwhile: that. Other choice: hold it to 660 and let its line fall
+  under 45 characters. Recommendation: as built.
+- **Q147. The undo bar with the Notebook closed** (BS-15). The bar centers
+  on the window, about 50 pixels off the text's center. Meanwhile: that.
+  Other choice: center it on the text. Cost: a few lines. Recommendation:
+  the text, in Checkpoint A's fixes.
+- **Q148. This verse across chapters** (BS-08, BS-20, RP-22; Q121). Until
+  the reader picks a verse, This verse follows the verse being read, into
+  each chapter read on into; a picked verse stays, and Go deeper's “This
+  chapter” counts as a pick. Its steps pass over drafts and chapters that
+  failed to load and stop at the page's ends; Footnotes keeps another
+  chapter's note until the chapter in view changes; revealing a pin there
+  leaves the address alone. Meanwhile: that. Recommendation: as built.
+- **Q149. Share… and the other flyouts** (BS-07). The record lists Share…
+  with Share text…, Share image…, and Print…, which may mean a row whose
+  three open under it in place. Share… is a flyout, as Add to sheet… and
+  Add to collection… are, and stays one without Study, where it holds two.
+  Meanwhile: flyouts. Other choice: Share's three opening in place under
+  its row. Cost: a few lines. Recommendation: BVJ's call; as built until
+  then.
+- **Q150. Note and Bookmark** (CT-08, BS-01). The record's two rows
+  differ: BS-01 names the top row's “Note” and “Bookmark,” and CT-08
+  renames “Add a note” to “Add note.” The menu says “Note” and
+  “Bookmark,” with “Add bookmark” among Bookmark's choices for the kind a
+  verse lacks; “Add note” appears nowhere. Meanwhile: that.
+  Recommendation: as built.
+- **Q151. The menu's smaller calls** (BS-02 to BS-05, BS-09). Highlight
+  takes the last color the notebook holds, with no new setting; on a verse
+  already highlighted it writes nothing and shows the choices. “Print…”
+  has an ellipsis, since it opens a dialog. Without Study the top row is
+  Copy alone. Copy's choices end with “Or copy one part”; “Copied” shows
+  with a check and is spoken. Choices draw under the whole row; a panel
+  above its verse grows upward (E179); both panels are 420 wide, since at
+  380 the top row takes two lines. Meanwhile: that. Recommendation: as
+  built.
+- **Q152. An introduction keeps Phase 4's placement** (SZ-13, SZ-20).
+  Nothing is drawn in an introduction's margin, so it keeps the rule by
+  which the margin gives way first and then the column centers, as
+  articles and the glossary do. Meanwhile: that (c2c0b48f). Other choice: the
+  chapter's rule, which moves an introduction's text up to 20px at 1100 to
+  1119 and adds a 59px step at 1100. Recommendation: as built, until
+  introductions use their margin; then move introductions, articles, and
+  the glossary together.
+- **Q153. OpenDyslexic at Large and Extra large near 1100** (SZ-17, SZ-20;
+  Q146). Their 45 characters (784 and 901 pixels) leave no room for the
+  whole margin until about an 1173 and a 1290 window. Meanwhile: the
+  column keeps 38px on its left (`KEEP_LEFT`, Study's room for its marks
+  and a footnote's Pin), so the text starts 54px in and the margin takes
+  what is left (c2c0b48f): a footnote opens over the text at Large up to about
+  1132, and at Extra large up to about 1250. Other choices: the column at
+  the window's edge (the text 16px in, which keeps Large's footnote in the
+  margin from 1100 and Extra large's from about 1212, but cramps the text
+  and leaves Study no room for its bookmark marks), or centered until the
+  margin can hold a footnote, which CSS can't say simply. Recommendation:
+  as built.
 
 ## Questions answered before the run
 
@@ -1857,7 +1990,7 @@ with its last commit when done; never delete a line.
   line, the passage picker, and /read, 246ab483; reading on and Read
   View's retirement, 9b7c10ed, with d1160921; the Display tray, Justify,
   and All settings, 96b343e1)
-- [ ] Phase 5: Beside scripture (the Notebook panel, a095c300)
+- [ ] Phase 5: Beside scripture (the Notebook panel, a095c300; the margin and the menu, 2106840a; the margin from 1100, c2c0b48f)
 - [x] Phase 6: Search (f1a6b2af; review fixes 24408884, d30c03c5,
   563f837b, e896463b, a475a2f3, 3dcc8475, bf05dafb; Q77's unavailable
   tabs, 20e0fa36)

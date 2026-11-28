@@ -276,26 +276,19 @@ minimized tab; click it), `#deskPanel`, `.desk-panel__title-button`,
 `#deskTabpanel-…`, `.desk-start`, `.desk-panel__foot`, and
 `<html data-desk-shown>`. Queue Q118 to Q137.
 
-- **Phase 5, part two**: on a chapter read on into, the margin's “N more
-  notes” opens This verse at that verse number in the page's own chapter
-  (Q121): make This verse follow the chapter in view (with BS-08 and
-  RP-22), which fixes it. A chapter read on into has no Pin on its own
-  footnote list below 1100px, since `initPins` marks only the lists there at
-  start. The verse menu still says “Add a note” and “Add bookmark” beside
-  the empty state's Note, Highlight, and Bookmark (CT-08, Q127). The
-  panel's title is the controls' face; “Type” names panel titles among
-  Fraunces's jobs, and /desk's “Study Desk ▾” takes the heading's type:
-  set the title's word in Fraunces 500, the button and chevron the kit's
-  (Q124). Still drawn by hand: the Pin glyph (`ICON_PIN`,
+- **Done in part two (2106840a)**: This verse follows the chapter in view
+  (Q121), pins reach chapters read on into, the menu says “Note” and
+  “Bookmark” (CT-08), and the title's word is Fraunces 500 (Q124). Still
+  drawn by hand: the Pin glyph (`ICON_PIN`,
   `THUMBTACK_INNER`) and the margin's markers; `.desk-item__more`'s caret
   in Notes rows is an icon alone (CT-19). Keep `data-justify` in
   `notes-margin.js`'s attribute filter.
 - **Dead code to take out with its phase**: the `needs: "greek"` branch in
   `desk-commands.mjs` (no command needs it now), and `greek-commands.js`'s
   `source: "notebook"` path with its `lit:notebook-state` listener.
-- **Phase 9 and the docs**: `src/scripts/desk/CLAUDE.md` is 111,752 bytes
-  against its 114,688 limit, under the 8 KB of headroom it asks for: trim
-  before adding (9e). /desk has no backup line until Study's sidebar has
+- **Phase 9 and the docs**: `src/scripts/desk/CLAUDE.md` is under the 8 KB
+  of headroom it asks for (the next section has its size): trim before
+  adding (9e). /desk has no backup line until Study's sidebar has
   the foot line (Q122). Continue reading is still /notebook's section and
   Home's card (Q133).
 - **Five files are CRLF on disk** though their index copies are LF:
@@ -305,6 +298,59 @@ minimized tab; click it), `#deskPanel`, `.desk-panel__title-button`,
 - **The sync (after the run)**: its status line's words wait for NX-15's,
   and its stopped or waiting dot still names the Settings tab and places
   that are gone (Q135).
+
+### Phase 5, part two: what the margin and the menu leave
+
+The margin footnote is `src/scripts/margin-footnote.js` (`openFootnote`;
+`marginSpot` and `marginTop`, the room it needs `FOOTNOTE_LEAST`, 240) with
+`panel-drag.js` (moved out of chapter-tools.js); the verse menu and the
+selection panel build from `src/lib/verse-actions.mjs` through
+`verseActions` (`panel-pieces.js`: `action(key, onPress, { choices, reset })`
+and `place(key, node)`); the notes' look is `desk-notes.mjs`
+(`freeBeside`, `NOTE_WIDTH`, `noteHeading`) and `notes-margin.js`; the
+opening column is `openingColumn` (`desk-margin.mjs`), which
+ScriptureLayout.astro and Layout.astro's pre-paint restate. Hooks for a
+headless check: `.lit-panel--margin` (a footnote in the margin),
+`.lit-panel--menu` and `.lit-panel--selection`,
+`.lit-panel__act[data-action]`, `#deskPanel .desk-verse__ref`, and
+`#john-4-v9` once John 4 has loaded below John 3. Queue Q138 to Q153
+(Q152 and Q153 came with the margin from 1100, c2c0b48f).
+
+- **Part three**: `lit:footnote-home` (cancelable, `{ id, book, chapter }`)
+  is the hook the Footnotes sheet and the tablet's panel answer where the
+  Notebook panel doesn't run; `desk/first-stage.js` holds it until Study is
+  up. The phone's verse sheet takes its names from `verse-actions.mjs`. On
+  /mark-1/ in OpenDyslexic at Extra large at 320, two older overflows: the
+  letter after “10 Straightaway,” runs to 326 (`vglue` holds no break), and
+  Go deeper's `1fr` track widens to “Acknowledgment,” (343), widening the
+  page and the phone bar with it. The phone bar sits over the footnote
+  sheet's foot at 320.
+- **Checkpoint A's fixes**: the undo bar centers on the window, not the
+  text, while the Notebook is closed (Q147); the first arrow step on the
+  text's line can say the same count twice, so snap each step to whole
+  characters; `firstPaint`'s `char` should be required. Not a fault,
+  found while checking: a drag that starts on the first pixel or two of a
+  verse's first word selects nothing, since the number's 24px target
+  reaches over its no-break space into the word, so the press lands in the
+  number, and Chrome won't carry a selection out of the number's inline
+  block. The live site has the same zone (0.8px into John 3:16's “You”
+  against this build's 1.5px); see Q140.
+- **Chapters read on into**: `change-notice.js`'s text reader (about line
+  77) misses their pins (use `chapterFootnoteList`), and `shell.js`'s
+  `goToVerse` and `onThisChapter` (“Show in the text”) reach only the
+  page's own chapter (WB-14).
+- **Names left for their phases**: Pin keeps `.desk-pin` and its
+  hand-drawn glyph until CT-19, and a footnote's × keeps `lit-panel__close`
+  beside `kit-icon`; the × in `float-window.js`, `ref-preview.js`, and
+  `term-lens.js` isn't the kit's; old words in code that is off or later:
+  `prose-actions.js` (“My Notebook,” “Add a note”; off in version 1), the
+  glossary's “Copied ✓,” “Add to collection” without its ellipsis in
+  `collection-page.js` and `collection-list.js` (Phase 10), and
+  `glossary-selection.js`'s comments naming Chapter View; the
+  desk-tour-collections test's stub uses the old names. `read-marks.js`
+  serves retired Read View, yet `shell.js` still starts it (Phase 9).
+- **The docs**: `src/scripts/desk/CLAUDE.md` is about 113 KB of its 114,688
+  (`test/claude-docs.test.js`).
 
 ### Phase 9, part one: what the model leaves
 
@@ -481,7 +527,7 @@ run's best reading, entered in the plan's queue with what was done.
 | SZ-01 | Headline: Fraunces 300 to 800, 56 to 104 / 0.95; the front door only, one per screen | 1, 7 | `test/featherboa-tokens.test.js`; Home's first screen at 1440 and 390 | tokens built (c1bb5383); Home in Phase 7 |
 | SZ-02 | Title: Fraunces 400, 48 to 62 / 1.0; the name of a book or a page | 1 | `test/featherboa-tokens.test.js`; an intro and /about at 1440 | tokens built (c1bb5383); each page takes them when its phase draws it |
 | SZ-03 | Heading: Fraunces 500, 28 / 1.15; sections of an article, a sheet's title | 1 | `test/featherboa-tokens.test.js` | tokens built (c1bb5383); each page takes them when its phase draws it |
-| SZ-04 | Subhead: Fraunces 500, 21 / 1.2; panel and pane titles | 1 | `test/featherboa-tokens.test.js` | tokens built (c1bb5383); panel and pane titles in Fraunces 500 now, the size with Phases 2 and 9 |
+| SZ-04 | Subhead: Fraunces 500, 21 / 1.2; panel and pane titles | 1 | `test/featherboa-tokens.test.js` | tokens built (c1bb5383); panel and pane titles in Fraunces 500 now (the Notebook's again from part two, 2106840a; Q124), the size with Phases 2 and 9 |
 | SZ-05 | Scripture: Source Sans 3 400, refit from the proposal's 20 / 1.62; the reader's size M, with S, L, and XL still scaling it | 1 | x-height measured against the proposal; `test/display-scale.test.js` kept green | built (c1bb5383); Q11 |
 | SZ-06 | Text: Source Sans 3 400, refit from the proposal's 17 / 1.6; articles, introductions, footnotes at full length, the reader's notes | 1 | x-height measured on an article at 1440 | built (c1bb5383); Q11 |
 | SZ-07 | Margin: Source Sans 3 400, refit from the proposal's 15 / 1.5; notes beside a line, list rows in Study | 1 | x-height measured on a margin note | token built (c1bb5383); margin notes take it in Phase 5; Q11 |
@@ -490,14 +536,14 @@ run's best reading, entered in the plan's queue with what was done.
 | SZ-10 | Verse number: Atkinson Hyperlegible Next 600 at 0.56 of the text, growing and shrinking with it, in deep green with no underline | 1, 4 | The ratio measured at S and XL | built (c1bb5383) |
 | SZ-11 | The three reading sizes are refit so Source Sans 3's small letters stand as tall as the proposal drew them, measured when built; their line heights are checked with them | 1 | The measured values written beside the tokens; John 1, the specimen, on the preview | built (c1bb5383): the values beside the tokens; Q11 |
 | SZ-12 | One spacing scale: every gap, padding, and margin is 4, 8, 12, 16, 24, 32, 48, 64, or 96 | all (1) | `test/featherboa-spacing.test.js` over the new stylesheets | tokens built (c1bb5383); the spacing test starts with the kit's stylesheet (Phase 2) |
-| SZ-13 | On a computer the reading page is a 220 quiet side, a 660 text column, and a 320 margin | 4 | Measure at 1440: 220, 660, 320 | built without the preview (9b7c10ed): 220, 660, 320 at 1440; in a real browser the outer space is even (113 and 112px); with the preview the desk places the column until Phase 5 |
+| SZ-13 | On a computer the reading page is a 220 quiet side, a 660 text column, and a 320 margin | 4 | Measure at 1440: 220, 660, 320 | built without the preview (9b7c10ed): 220, 660, 320 at 1440; in a real browser the outer space is even (113 and 112px); with the preview too (2106840a): the text 332.5 to 992.5 at 1440 with the Notebook expanded; under 1200 the quiet side gives way (c2c0b48f, Q138) |
 | SZ-14 | The text column never gets wider; on a bigger screen only the outer space grows | 4 | The column measured at 1440 and 1920 | built (9b7c10ed): the column is 660 from 1100 to 1920; only the outer space grows |
 | SZ-15 | The measure stays inside 45 to 75 characters (the 660 column's count measured again in Source Sans 3 through `--ch`); larger sizes shorten it | 1, 4 | Count characters a line on John 3 at each size and face | built (c1bb5383): `--reading-width` holds 45 to 75 `--char`; counted again in Phase 4 |
-| SZ-16 | These widths are where every page starts, not a limit (“Keep dragging”): with Study on, the reader still drags the lines between the text, their notes' margin, and the Notebook (E189) | 4, 5 | Kept: `test/desk-e189-lines.test.js` green; drag each line at 1440 | kept in Phase 4 (96b343e1): each line still drags, with its menu and its own reset (`test/desk-e189-lines.test.js` green); Phase 5 sets the opening widths |
-| SZ-17 | The text column drags only within 45 to 75 characters a line | 4 | Drag to each end and count characters | built (96b343e1): 45 to 75 of the face's own characters (`test/desk-widths-range.test.js`); OpenDyslexic's narrow end is the opening width (Q101) |
+| SZ-16 | These widths are where every page starts, not a limit (“Keep dragging”): with Study on, the reader still drags the lines between the text, their notes' margin, and the Notebook (E189) | 4, 5 | Kept: `test/desk-e189-lines.test.js` green; drag each line at 1440 | kept in Phase 4 (96b343e1): each line still drags, with its menu and its own reset (`test/desk-e189-lines.test.js` green); the opening widths set (2106840a): the record's columns, and the first drag starts from them; the lines are the text's left edge and the Notebook's (Q143) |
+| SZ-17 | The text column drags only within 45 to 75 characters a line | 4 | Drag to each end and count characters | built (96b343e1): 45 to 75 of the face's own characters (`test/desk-widths-range.test.js`); from part two (2106840a) exactly that in every face, and OpenDyslexic opens at its 45, wider than 660 (Q101, Q146) |
 | SZ-18 | Phone, under 700: text full width with 24 at each side; notes and footnotes a sheet from the bottom; one row on top and a bar at the thumb | 3, 5 | The preview at 390 | open |
 | SZ-19 | Tablet, 700 to 1099: text 660, centered; notes and footnotes a panel that slides over the right edge; the full header | 3, 5 | The preview at 820 | open |
-| SZ-20 | Computer, 1100 and up: text 660; the 320 margin, beside the line; the full header and the place line | 4, 5 | The preview at 1100 and 1440 | open |
+| SZ-20 | Computer, 1100 and up: text 660; the 320 margin, beside the line; the full header and the place line | 4, 5 | The preview at 1100 and 1440 | built (2106840a, c2c0b48f): from an 1100px window the text is 660 (OpenDyslexic's 45 characters wider) and the margin 320 beside it, the quiet side giving way under a 1200px page, for every reader (Q138); a footnote opens in the margin from 1100, 280 wide there; the column keeps 38px on its left, so OpenDyslexic at Large and Extra large gives up some margin near 1100 (Q153); an introduction keeps Phase 4's placement (Q152) |
 | SZ-21 | Study, 1100 and up: two panes share what is left; the companion pane; “A 236 sidebar that never moves” | 9 | None; see SD-46 | superseded → SD-46 |
 | SZ-22 | Study's row as changed with proposal 21: one to three panes of tabs, and a sidebar that folds | 9 | Covered by SD-15 and SD-46 | open |
 | SZ-23 | Anything pressed is 36px tall with a mouse, 44 on touch, and 32 only inside the Study sidebar | 2, 9 | Measure controls at 1440 and 390, sidebar rows at 1440 | the kit's classes built (7216b1ef); the old names keep their size until their surface's redraw (Q15); the sidebar's 32px in Phase 9 |
@@ -514,7 +560,7 @@ run's best reading, entered in the plan's queue with what was done.
 | CT-05 | No articles: “Add note,” not “Add a note” | all (2) | `test/featherboa-labels.test.js` | built for the shared pieces (7216b1ef, f47df065); each surface's phase takes its files off the test's LATER |
 | CT-06 | Rename: Notebook, My Notebook, the Notebook, and My Notes become Notebook (the place) and Notes (what is in it) | 2, 5, 9, 10 | `test/featherboa-labels.test.js` | the header's part built (f47df065); the panel's built (a095c300): “Notebook ▾,” “Whole notebook,” “All 12 in the Notebook,” This verse's “Notes”; Study's with Phases 9 and 10 |
 | CT-07 | Rename: Sheets, My sheets, and Sheets page become Sheets | 9, 11 | `test/featherboa-labels.test.js` | open |
-| CT-08 | Rename: Add a note, Add bookmark, and Add a bookmark that moves become Add note and Add bookmark | 5 | The verse menu's and the selection panel's labels | open |
+| CT-08 | Rename: Add a note, Add bookmark, and Add a bookmark that moves become Add note and Add bookmark | 5 | The verse menu's and the selection panel's labels | built (2106840a): “Note” and “Bookmark” on the menu, and “Add bookmark” for the kind a verse lacks (Q150) |
 | CT-09 | Rename: Open in Study Desk, Edit in Study Desk, and Open the Study Desk become one label, the verb with its passage, “Study Romans 8”; the proposal's “Open in Desk” is not taken | 4, 9 | `test/featherboa-labels.test.js`: no “Study Desk” a reader sees | the place line's built (246ab483), and Search's second row (f1a6b2af); Study's own labels with Phase 9 |
 | CT-10 | Rename: “Show” (four different controls) becomes View for what a page displays and Filter for lists | 4, 10 | No reader-facing “Show” heading in the tray or a list | built for the tray (96b343e1): its heading is “View”; Phase 10's lists to come |
 | CT-11 | Rename: Display settings, Display, and Display options become Display | 4 | The tray and its button say “Display” | built (96b343e1): the tray's heading and Aa's name are “Display”; the close button's name queued (Q108); /desk's title menu is Phase 9's (SD-12) |
@@ -560,12 +606,12 @@ run's best reading, entered in the plan's queue with what was done.
 |---|---|---|---|---|
 | MO-01 | Instant, 0: pointing, pressing, selecting, switching tabs, turning a setting on, highlighting a verse; nothing moves | 1 | `test/featherboa-motion.test.js` | built (c1bb5383) |
 | MO-02 | Quick, 120 ms: menus, popovers, tooltips; fades in and rises 4 pixels toward where it was called from | 1 | `test/featherboa-motion.test.js` | built (c1bb5383): the speed; each menu's 4px rise with the kit (Phase 2) |
-| MO-03 | Settled, 180 ms: a margin note opening, the Notebook panel, the phone bar hiding; slides 8 pixels from its edge and fades | 1, 3, 5 | `test/featherboa-motion.test.js` | built (c1bb5383): the speed; the Notebook panel's slide and fade built (a095c300), none under reduced motion; the margin note's and the phone bar's slides to check at Checkpoint A |
+| MO-03 | Settled, 180 ms: a margin note opening, the Notebook panel, the phone bar hiding; slides 8 pixels from its edge and fades | 1, 3, 5 | `test/featherboa-motion.test.js` | built (c1bb5383): the speed; the Notebook panel's slide and fade built (a095c300), none under reduced motion; the margin footnote and a note's circle popover slide 8 pixels and fade at Settled, the popover fades at Quick (2106840a), and none animates leaving (Q139); the phone bars travel their whole height rather than sliding 8 pixels and fading (checked at Checkpoint A), for part three |
 | MO-04 | Large, 260 ms: bottom sheets, dialogs, present mode; travels its full height while the page dims behind it | 1, 5 | `test/featherboa-motion.test.js` | built (c1bb5383): the speed; the dimming with Phase 5 |
 | MO-05 | One curve: everything arrives fast and settles gently (a sharp ease-out) | 1 | `test/featherboa-motion.test.js`: one easing token, no bare `ease` | built (c1bb5383) |
 | MO-06 | Leaving takes two thirds as long as arriving | 1 | `test/featherboa-motion.test.js` | built (c1bb5383) |
 | MO-07 | Nothing bounces, and nothing loops | 1 | Grep: no `infinite` animation and no overshooting curve | built (c1bb5383) |
-| MO-08 | Scripture never moves: it does not animate, shift, or reflow when a note or panel opens, since the margin is already reserved | 4, 5 | Open a footnote and the panel at 1440; the first verse keeps its position | Phase 4's part held (9b7c10ed): a chapter loading above keeps the line; the panel's held (a095c300): opening and minimizing the Notebook keep the first verse in place at 1440 (Q119); the floating footnote with part two (BS-16) |
+| MO-08 | Scripture never moves: it does not animate, shift, or reflow when a note or panel opens, since the margin is already reserved | 4, 5 | Open a footnote and the panel at 1440; the first verse keeps its position | Phase 4's part held (9b7c10ed): a chapter loading above keeps the line; the panel's held (a095c300): opening and minimizing the Notebook keep the first verse in place at 1440; the floating footnote's held (2106840a): #v1 doesn't move when it opens; at 1100 the column moves 16px when the Notebook opens (c2c0b48f, Q145) |
 | MO-09 | Reduced motion is unchanged: a reader whose device asks for less gets no movement | 1 | Kept: emulate `prefers-reduced-motion`; open a menu, a sheet, and the panel | built (c1bb5383, kept) |
 | MO-10 | Built as four duration tokens and one easing token, then one pass pointing every transition at one of them | 1 | `test/featherboa-motion.test.js`: no transition or animation outside the four durations | built (c1bb5383); Q12 |
 
@@ -644,23 +690,23 @@ run's best reading, entered in the plan's queue with what was done.
 | RP-07 | No sheet: the text sits on the page | 1, 4 | John 3 at 1440: no card behind the text | built (63d07ac0, c1bb5383) |
 | RP-08 | The way on at the foot is large type in deep green (“John 2 →,” with “Luke 24” back), not a filled button | 4 | The foot of John 21, and John 3 without JavaScript | built (9b7c10ed): large type in deep green, not a filled button: after Luke 24, and at John 3's foot without JavaScript |
 | RP-09 | The way on at every chapter's foot | 4 | None; see WB-10 | superseded → WB-10 |
-| RP-10 | Footnotes and the reader's notes share the 320 margin, one place for everything about a line | 5 | John 3 at 1440 with notes and a footnote open | open |
-| RP-11 | A footnote opens in the margin when its letter is pressed, one at a time | 5 | Press a letter at 1440 | open |
-| RP-12 | Another letter swaps it; ×, Escape, or a press elsewhere closes it | 5 | Each way, by pointer and keyboard | open |
-| RP-13 | The opened footnote floats over the reader's notes beside its line, never pushing them down | 5 | The notes below don't move when a footnote opens | open |
-| RP-14 | It has the one shadow and the 10-pixel corner | 5 | Computed shadow and radius | open |
-| RP-15 | It shows the whole note right there; taller than the window, it stops at the window's edge and scrolls inside itself, as menus do (E179) | 5 | The longest footnote in a 1100 by 700 window | open |
-| RP-16 | At its foot, “In the notes ↓”, the other way to read it | 5 | The link shows on every margin footnote | open |
+| RP-10 | Footnotes and the reader's notes share the 320 margin, one place for everything about a line | 5 | John 3 at 1440 with notes and a footnote open | built (2106840a): notes and footnotes beside the text's right edge, 296 wide and 24 from the text (“What the margin holds is one width,” `src/styles/CLAUDE.md`) |
+| RP-11 | A footnote opens in the margin when its letter is pressed, one at a time | 5 | Press a letter at 1440 | built (2106840a): at 1440 the footnote opens at the text's right plus 24, its head level with the letter, one at a time; from an 1100px window for every reader, 280 wide there (c2c0b48f, Q138) |
+| RP-12 | Another letter swaps it; ×, Escape, or a press elsewhere closes it | 5 | Each way, by pointer and keyboard | built (2106840a): another letter swaps it; ×, Escape (focus back to the letter), and a press elsewhere close it |
+| RP-13 | The opened footnote floats over the reader's notes beside its line, never pushing them down | 5 | The notes below don't move when a footnote opens | built (2106840a): it floats over the notes, which don't move |
+| RP-14 | It has the one shadow and the 10-pixel corner | 5 | Computed shadow and radius | built (2106840a): `--shadow-float` and the 10px corner |
+| RP-15 | It shows the whole note right there; taller than the window, it stops at the window's edge and scrolls inside itself, as menus do (E179) | 5 | The longest footnote in a 1100 by 700 window | built (2106840a): at 1100 by 700 the longest note stops 12px from each window edge and scrolls inside |
+| RP-16 | At its foot, “In the notes ↓”, the other way to read it | 5 | The link shows on every margin footnote | built (2106840a): on every margin footnote and popover (Q141) |
 | RP-17 | “In the notes ↓” goes to the note's entry in the list at the chapter's end | 5 | None; see WB-21 | superseded → WB-21 |
-| RP-18 | The proposal's “Read the whole note →” is not used | 5 | Grep: no such label | open |
-| RP-19 | The reader's notes lie flat on the page, on a pale sunshine tint with a sunshine bar down the left edge | 5 | A note at 1440, by day and night | open |
-| RP-20 | A note is headed “Your note · verse 5,” with its marker's dot when it has a label | 5 | A labeled and an unlabeled note | open |
-| RP-21 | Notes and footnotes differ by floating against flat, printed against tinted, and a letter against “Your note,” never by color alone | 5 | A grayscale screenshot at 1440 still tells them apart | open |
-| RP-22 | Notes stack beside their lines as today (five on a line, then “N more notes”) | 5 | Kept: six notes on one verse | open |
+| RP-18 | The proposal's “Read the whole note →” is not used | 5 | Grep: no such label | built (2106840a): no such label (`test/margin-footnote.test.js`) |
+| RP-19 | The reader's notes lie flat on the page, on a pale sunshine tint with a sunshine bar down the left edge | 5 | A note at 1440, by day and night | built (2106840a): `--color-own-tint` (sunshine at 20% by day, 12% at night) and a 3px sunshine bar (Q144) |
+| RP-20 | A note is headed “Your note · verse 5,” with its marker's dot when it has a label | 5 | A labeled and an unlabeled note | built (2106840a): “Your note · verse 5,” led by the marker's glyph, since notes have had no labels since E149 (Q144) |
+| RP-21 | Notes and footnotes differ by floating against flat, printed against tinted, and a letter against “Your note,” never by color alone | 5 | A grayscale screenshot at 1440 still tells them apart | built (2106840a): floating against flat, printed against tinted, a letter against “Your note”; in grayscale at 1440, by day and by night, the footnote is a card with a hairline edge and round corners (the shadow by day) and the notes a flat tint with a bar, told apart at a glance |
+| RP-22 | Notes stack beside their lines as today (five on a line, then “N more notes”) | 5 | Kept: six notes on one verse | built (2106840a): five beside the line, then “N more notes,” which opens This verse at the right verse on a chapter read on into too |
 | RP-23 | Playpen Sans goes, and the notes' “Plain” setting with it | 5 | Grep: no Playpen Sans file or rule, no “Plain” setting | the notes' part built (a095c300): no lettering setting; Playpen's file and its `faces.css` entry stay for the Sheets until Phase 11 |
 | RP-24 | The reader's notes follow the reader's Display face at the Margin size (Source Sans 3 by default, or Atkinson or OpenDyslexic) | 5 | Switch faces; a note follows | built (a095c300): notes take `--font-text` at the Margin size |
 | RP-25 | The site keeps three reading faces | 4 | The tray's Text row has three choices | built (96b343e1): three kit rows, each name in its own face |
-| RP-26 | Without a margin, the popover is the fallback and shows the whole note, with the same “In the notes ↓” | 5 | Press a letter at 820 | open |
+| RP-26 | Without a margin, the popover is the fallback and shows the whole note, with the same “In the notes ↓” | 5 | Press a letter at 820 | built (2106840a): at 820 the popover shows the whole note with “In the notes ↓” |
 | RP-27 | On a phone, a footnote opens as a sheet from the bottom, whole | 5 | Covered by PH-21 | open |
 | RP-28 | The reader's notes are Study's, which a phone doesn't have | 5 | At 390 with `?desk=on`: no margin notes | open |
 | RP-29 | One line under the header says where the reader is, and each part is a picker: “John” lists the books, “Chapter 1” the chapters | 4 | Press each part at 1440 | built (246ab483): “John ▾ / Chapter 3 ▾” at 1440; John opens the panel at the books with focus in the field, Chapter 3 with focus on 3 |
@@ -688,26 +734,26 @@ run's best reading, entered in the plan's queue with what was done.
 
 | ID | Decision | Phase | Check | State |
 |---|---|---|---|---|
-| BS-01 | The verse menu: four actions across the top, icon and word: Highlight, Note, Bookmark, Copy | 5 | A verse's menu at 1440 with the preview | open |
-| BS-02 | Each does its usual thing in one press, then shows its choices beneath it | 5 | Press each; its choices show | open |
-| BS-03 | Highlight highlights in the last color used, then shows the four colors and Remove | 5 | Highlight two verses; the second takes the last color | open |
-| BS-04 | Bookmark adds one to a verse that has none; on a verse that has one, it shows today's “Bookmark ▸” choices: Remove, Edit, Add another that moves or stays put, and Leave it here | 5 | Kept choices: `test/bookmark-follow.test.js` and `test/desk-bookmarks.test.js` green | open |
-| BS-05 | Copy copies the text, then offers Copy link and Copy with footnotes, so E39's three copies stay together | 5 | Press Copy; read the clipboard | open |
-| BS-06 | Note opens the editor | 5 | Press Note | open |
-| BS-07 | Rows below: Add to sheet…, Add to collection…, and Share… (Share text…, Share image…, and Print) | 5 | The menu at 1440 with the preview | open |
-| BS-08 | Show in Notebook last, the one-press way to This verse, which stays | 5 | Press it; This verse opens at the verse | open |
-| BS-09 | The selection panel matches: the same actions under the same names in both | 5 | Select words; compare with the verse menu | open |
+| BS-01 | The verse menu: four actions across the top, icon and word: Highlight, Note, Bookmark, Copy | 5 | A verse's menu at 1440 with the preview | built (2106840a): Highlight, Note, Bookmark, and Copy across the top with Study on, from one list (`src/lib/verse-actions.mjs`) |
+| BS-02 | Each does its usual thing in one press, then shows its choices beneath it | 5 | Press each; its choices show | built (2106840a): each acts in one press, then shows its choices beneath (Q151) |
+| BS-03 | Highlight highlights in the last color used, then shows the four colors and Remove | 5 | Highlight two verses; the second takes the last color | built (2106840a): the last color is read from the notebook (Q151) |
+| BS-04 | Bookmark adds one to a verse that has none; on a verse that has one, it shows today's “Bookmark ▸” choices: Remove, Edit, Add another that moves or stays put, and Leave it here | 5 | Kept choices: `test/bookmark-follow.test.js` and `test/desk-bookmarks.test.js` green | built (2106840a): the kept choices; `test/bookmark-follow.test.js` and `test/desk-bookmarks.test.js` green |
+| BS-05 | Copy copies the text, then offers Copy link and Copy with footnotes, so E39's three copies stay together | 5 | Press Copy; read the clipboard | built (2106840a): “Copied,” then Copy link, Copy with footnotes, and “Or copy one part”; on a real clipboard Copy carries the words, the reference, and the link as text and HTML, Copy link the link alone, Copy with footnotes the letters, the notes, and the notice, a part (1 Peter 2:6) its block's link, and the selection panel's Copy its whole words |
+| BS-06 | Note opens the editor | 5 | Press Note | built (2106840a) |
+| BS-07 | Rows below: Add to sheet…, Add to collection…, and Share… (Share text…, Share image…, and Print) | 5 | The menu at 1440 with the preview | built (2106840a): Add to sheet…, Add to collection…, and Share… (Share text…, Share image…, and Print…) as flyouts (Q149) |
+| BS-08 | Show in Notebook last, the one-press way to This verse, which stays | 5 | Press it; This verse opens at the verse | built (2106840a): on a chapter read on into too |
+| BS-09 | The selection panel matches: the same actions under the same names in both | 5 | Select words; compare with the verse menu | built (2106840a): the selection panel draws the same list |
 | BS-10 | Where Study is off (phones), a sheet at the thumb with Copy text, Copy link, Share text…, Share image…, and Copy with footnotes; Share's two stand alone, with no Print | 5 | Covered by PH-16 and PH-20 | open |
-| BS-11 | This replaces E39's “Copy text” split row and the Share flyout as the menu's layout, and E112's order of the Notebook's rows | 5 | `test/desk-verse-menu-order.test.js` and `test/share-image-flyout.test.js` rewritten | open |
+| BS-11 | This replaces E39's “Copy text” split row and the Share flyout as the menu's layout, and E112's order of the Notebook's rows | 5 | `test/desk-verse-menu-order.test.js` and `test/share-image-flyout.test.js` rewritten | built (2106840a): both tests rewritten |
 | BS-12 | The Notebook panel's four tabs in BVJ's order: Notes, Footnotes, This verse, Greek | 5 | None; see ST-61 | superseded → ST-61 |
 | BS-13 | Greek has left the panel: it is Notes, Footnotes, and This verse | 5 | Covered by ST-61 | built (a095c300), with ST-61 |
 | BS-14 | Notes and Footnotes each list the chapter one kind at a time; This verse gathers every kind for one verse | 5 | Each tab on John 3 | built (a095c300) |
-| BS-15 | The panel takes the margin's column: while it is open, the reader's notes are its Notes list rather than beside their lines; closing it brings the margin back | 5 | Open and close the panel at 1440; the text doesn't move | built (a095c300): the margin draws no notes while the panel shows, and the open Notebook keeps the 48 minimized too (Q119, Q120) |
-| BS-16 | A footnote letter opens its footnote floating beside its line whatever the panel shows, over the panel; the Footnotes list doesn't scroll or change | 5 | With the Footnotes tab open, press another letter | open |
-| BS-17 | The floating footnote drags aside by its header, as the verse menu and the selection panel do | 5 | Drag it by its header | open |
-| BS-18 | It keeps its Pin button; pinned footnotes are listed in Notes | 5 | Pin one; Notes lists it | kept (a095c300): Pin stays, and Notes lists pinned footnotes |
+| BS-15 | The panel takes the margin's column: while it is open, the reader's notes are its Notes list rather than beside their lines; closing it brings the margin back | 5 | Open and close the panel at 1440; the text doesn't move | built (a095c300): the margin draws no notes while the panel shows (Q120); from part two (2106840a) the column is the record's 660 whether the Notebook is open, minimized, or closed (Q119 superseded), and it moves 16px when the Notebook opens at 1100 (c2c0b48f, Q145) |
+| BS-16 | A footnote letter opens its footnote floating beside its line whatever the panel shows, over the panel; the Footnotes list doesn't scroll or change | 5 | With the Footnotes tab open, press another letter | built (2106840a): with the Footnotes tab open, a letter's footnote floats over the panel, and the list doesn't move |
+| BS-17 | The floating footnote drags aside by its header, as the verse menu and the selection panel do | 5 | Drag it by its header | built (2106840a): by its header's grip (`panel-drag.js`); a real pointer's drag moves the margin footnote and the verse menu by exactly the drag, selects nothing, and leaves them where they were dropped through a scroll |
+| BS-18 | It keeps its Pin button; pinned footnotes are listed in Notes | 5 | Pin one; Notes lists it | kept (a095c300): Pin stays, and Notes lists pinned footnotes; in the floating footnote and on chapters read on into (2106840a), arriving about half a second after a first press while Study loads |
 | BS-19 | This verse stays: its words, footnotes (with Pin), and Greek; the reader's notes, highlights, and bookmark with every action (E148); notes elsewhere that cite it (N4); the collections that hold it; stepping verse by verse; the gap view (E157) | 5 | Kept: `test/desk-verse.test.js` and `test/desk-verse-gap.test.js` green | kept (a095c300); its Greek words open Study (ST-62) |
-| BS-20 | “N more notes” opens This verse, and opening a verse's menu moves it to that verse, as today | 5 | Kept: press “N more notes,” then open another verse's menu | kept (a095c300) on the page's own chapter; on a chapter read on into, “N more notes” opens the wrong verse (Q121), for part two |
+| BS-20 | “N more notes” opens This verse, and opening a verse's menu moves it to that verse, as today | 5 | Kept: press “N more notes,” then open another verse's menu | kept (a095c300); on a chapter read on into fixed (2106840a): This verse follows the chapter in view (Q148) |
 | BS-21 | The panel's Settings tab goes, and nothing in it is lost | 5 | Each of the next eight rows reachable | built (a095c300): the switches in Display, where it is kept in the foot line, the rest in the title menu, the lines about keeping in the backup sections (Q131, Q137) |
 | BS-22 | Settings' Show (the switches) goes to Display, merged into “Your marks,” still on the H key | 4, 5 | Covered by DI-11 | built (96b343e1), with DI-11 |
 | BS-23 | Where the notebook is kept goes to the panel's foot line, “Kept in this browser only. Back up…” | 5 | The panel's foot line | built (a095c300) |
@@ -783,8 +829,8 @@ run's best reading, entered in the plan's queue with what was done.
 | DI-20 | All settings holds the keyboard-shortcuts switch, required for every reader (WCAG 2.1.4) | 4 | Turn shortcuts off; G does nothing | built (96b343e1): off writes `lit-shortcuts` “off,” and G does nothing |
 | DI-21 | Its other parts: the finer mark choices, backup, and a link to the account pages, which it doesn't replace | 4 | /settings with the preview | built (96b343e1): backup (on /notebook too), the finer choices, and the account link where accounts are open (Q104) |
 | DI-22 | The Notebook adds the panel's start setting and, last, Delete in bulk | 4 | Covered by NB-25 and NB-27 | built (96b343e1), with NB-25 and NB-27 |
-| DI-23 | The reader still drags the reading page's lines (the text column, the notes' margin, the Notebook's edge), each with its menu of steps and its own reset (E189) | 4, 5 | Kept: `test/desk-e189-lines.test.js` green | kept in Phase 4 (96b343e1): `test/desk-e189-lines.test.js` green |
-| DI-24 | The text column drags only within 45 to 75 characters a line | 4 | Covered by SZ-17 | built (96b343e1), with SZ-17 (Q101, Q102) |
+| DI-23 | The reader still drags the reading page's lines (the text column, the notes' margin, the Notebook's edge), each with its menu of steps and its own reset (E189) | 4, 5 | Kept: `test/desk-e189-lines.test.js` green | kept in Phase 4 (96b343e1) and part two (2106840a): `test/desk-e189-lines.test.js` green; the notes moved right (RP-10), so the lines are the text's left edge and the edge between the text and the Notebook (Q143) |
+| DI-24 | The text column drags only within 45 to 75 characters a line | 4 | Covered by SZ-17 | built (96b343e1), with SZ-17 (Q101, Q102, Q146) |
 | DI-25 | “Reset widths” leaves the tray and goes nowhere: each line's own menu is the local reset, and the widths are kept only for the visit | 4 | Grep: no “Reset widths” | built (96b343e1): gone from the tray and the panel; each line's menu keeps its own (Q100) |
 
 ## A whole book (WB)
@@ -804,14 +850,14 @@ run's best reading, entered in the plan's queue with what was done.
 | WB-11 | Not one page per book: the chapter addresses stay, for the links already out there and the apps' link files | 4 | `test/link-files.test.js` kept green; no book page built | built (9b7c10ed): every chapter address kept, no book page; `test/link-files.test.js` green |
 | WB-12 | Link previews and search entries stay one per chapter | 4 | Each chapter's preview tags and Pagefind entry name it | built (9b7c10ed): each chapter's page keeps its own preview tags and Pagefind entry (Pagefind reads the built pages, one chapter each; a chapter read on into is drawn in the browser only) |
 | WB-13 | The whole-book browser tools (Ctrl+F, Read Aloud, page translation, printing a book) were let go on 2026-11-02 (E8) | 4 | None | n/a (record only) |
-| WB-14 | Every tool on the page works across chapters: the verse menu, footnotes, key terms, and Study's marks and margin notes | 4, 5 | Use each on a second, loaded chapter | built (9b7c10ed): on a loaded chapter the verse menu (“John 4:7 (LIT)”), footnote popovers and “See in footnotes,” the selection panel, key terms, and reference previews work; with the preview Study's marks and margin notes reach it through `lit:read-on`; Print, Show in Notebook, the Greek tab, printing with notes, and the tour stay with the page's own chapter (Phase 5) |
+| WB-14 | Every tool on the page works across chapters: the verse menu, footnotes, key terms, and Study's marks and margin notes | 4, 5 | Use each on a second, loaded chapter | built (9b7c10ed): on a loaded chapter the verse menu (“John 4:7 (LIT)”), footnote popovers and “See in footnotes,” the selection panel, key terms, and reference previews work; with the preview Study's marks and margin notes reach it through `lit:read-on`; from part two (2106840a) Show in Notebook, This verse, the margin footnote with Pin, and “N more notes” do too (checked on John 4 from John 3's page); Print and printing with notes stay with the page's own chapter until Phase 8, the tour until Phase 13 |
 | WB-15 | Between chapters, only the next chapter's heading, set close as Study's text pane sets it (“James 2” in Fraunces at about 23px, 32px below the last line, no rule) | 4 | Measure 88px from James 1's last line to James 2's first | built (9b7c10ed): the next chapter's heading in Fraunces, no rule; 75px from James 1's last line to James 2's first with the preview against the record's 88, from Study's pane's values at the page's size (Q84) |
 | WB-16 | The drop numeral goes on the screen | 4 | No drop numeral on any chapter at any width | built (9b7c10ed): no drop numeral on any chapter at any width |
 | WB-17 | Paper keeps the drop numeral, since a print is one chapter | 8 | Covered by OS-04 | open |
 | WB-18 | The footnote list and Go deeper leave the reading flow on the screen | 4 | John 3 at 1440: neither sits between chapters | partly built (9b7c10ed): with the preview from 1100px the footnote list and Go deeper leave the flow (Go deeper opens This verse at “This chapter”); without it, the list sits between chapters until Phase 5's panel |
 | WB-19 | The list stays in the page for printing, and both stay for readers without JavaScript and for Study, which reads them from the chapter's page (`desk/chapter-page.js`) | 4, 8 | JavaScript off shows both; a print shows the list; Study still loads them | built (9b7c10ed): JavaScript off shows both; a print shows the list; Study reads them from the chapter's page as before |
 | WB-20 | Where the Notebook panel runs, they are its Footnotes tab and This verse's “This chapter,” which shows the chapter's Go deeper rows | 5 | The panel with the preview | built (a095c300) |
-| WB-21 | A margin footnote's “In the notes ↓” opens the Footnotes tab at its note where the panel runs; elsewhere, the Footnotes sheet or panel (PH-23) | 5 | Press it with and without the preview, at 1440 and 820 | open |
+| WB-21 | A margin footnote's “In the notes ↓” opens the Footnotes tab at its note where the panel runs; elsewhere, the Footnotes sheet or panel (PH-23) | 5 | Press it with and without the preview, at 1440 and 820 | the panel's built (2106840a): “In the notes ↓” opens the Footnotes tab at the note, held until Study is up; without the preview it goes to the page's list; the phone's sheet and the tablet's panel with part three, through `lit:footnote-home` |
 | WB-22 | On a phone or tablet the heading's Go deeper opens a sheet (a panel on a tablet) with “Go deeper” and “Footnotes” tabs | 5 | Covered by PH-23 and PH-25 | open |
 | WB-23 | “Go deeper” sits at the right end of each chapter's heading (not the place line, not the margin) and opens the Notebook on This verse, scrolled to “This chapter” for that chapter | 4, 5 | Press it on James 2's heading | Phase 4's part built (9b7c10ed): Go deeper at the heading's right end on every chapter; with the preview it opens This verse at “This chapter” for that chapter (retested with the new tabs, a095c300), without it, to the chapter's own Go deeper section; on a phone with Phase 5's sheet |
 | WB-24 | The Verse and chapter numbers switch hides the headings too; with it off, the chapters run on with an ordinary paragraph's gap, as one long passage | 4 | Turn it off with John 3 and 4 loaded | built (9b7c10ed): numbers off clips each heading to 1×1 and the chapters run on with a paragraph's gap |
@@ -902,7 +948,7 @@ run's best reading, entered in the plan's queue with what was done.
 | SE-27 | “Select” sits at the right end of the tab row, with Study on only | 6 | /search with and without the preview | built (f1a6b2af): Select ends the menus' line, with the preview only (Q76) |
 | SE-28 | Select puts a box on each row of Scripture and Chapters about it, and a bar at the foot reads “3 chosen · Add to a sheet… · Cancel” | 6 | Choose three rows | built (f1a6b2af): boxes on Scripture, Chapters about it, and Greek rows (Q79) while Select is on, and the foot bar “3 chosen · Add to sheet… · Cancel” (no article, as the verse menu's Add to sheet…) |
 | SE-29 | A reader who is only looking sees no boxes | 6 | /search before Select | built (f1a6b2af): no boxes before Select |
-| SE-30 | One verse still goes to a sheet from its own verse menu | 5 | Kept: Add to sheet… in the verse menu | open |
+| SE-30 | One verse still goes to a sheet from its own verse menu | 5 | Kept: Add to sheet… in the verse menu | kept (2106840a): Add to sheet… in the verse menu |
 | SE-31 | The results under a reading page's Search and the header's magnifier use the same rows as /search: the verse in the book face, the word bold and underlined, book headings in Bible order | 6 | A row in each of the three places | built (f1a6b2af): the tray under a reading page's Search and the header's magnifier draw /search's rows from `search-rows.mjs` (seen on John 3 and /about) |
 | SE-32 | Their “See all results →” opens /search on the same tab | 6 | Press it from the Glossary tab | built (f1a6b2af): “See all results →” keeps the tab and the book (`seeAllHref`, tested) |
 
