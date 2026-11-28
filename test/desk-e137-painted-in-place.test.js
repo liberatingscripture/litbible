@@ -7,8 +7,10 @@
 // (test/desk-prepaint.test.js) and global.css draws it; this file drives
 // margin.js taking the move over: the same place, its own from then on.
 //
-// happy-dom has no layout, so the page here has a small one: a column
-// centered in the window, moved by its translate, inline or stamped.
+// happy-dom has no layout, so the page here has a small one: the column where
+// Featherboa's three columns put it (openingColumn: 660px of text held to 45
+// to 75 of the face's characters, the same with the Notebook open or closed
+// since Featherboa's Phase 5), moved by its translate, inline or stamped.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -17,13 +19,15 @@ import { settle, resetDom } from "./helpers/browser-env.mjs";
 const { createRail } = await import("../src/scripts/desk/margin.js");
 const { standDown } = await import("../src/scripts/desk-frame.js");
 const { MIN_KEY } = await import("../src/lib/desk-start.mjs");
-const { FIRST_PAINT, MOVE_PROP, firstPaint } = await import("../src/lib/desk-margin.mjs");
+const { FIRST_PAINT, MOVE_PROP, firstPaint, openingColumn } = await import("../src/lib/desk-margin.mjs");
 
 const root = document.documentElement;
-const CH = FIRST_PAINT.ch[""] * FIRST_PAINT.body * 16; // Source Sans 3, Medium
-const columnWidth = () => (root.hasAttribute("data-desk-expanded") ? 48 : 52) * CH + FIRST_PAINT.pad;
+// Source Sans 3 at Medium: px per --ch, and per character (--char).
+const CH = FIRST_PAINT.ch[""] * FIRST_PAINT.body * 16;
+const CHAR = FIRST_PAINT.char[""] * FIRST_PAINT.body * 16;
+const opening = () => openingColumn({ viewport, char: CHAR });
 
-let viewport = 1009; // a 1024px window less its scrollbar
+let viewport = 1085; // an 1100px window less its scrollbar
 Object.defineProperty(root, "clientWidth", { get: () => viewport, configurable: true });
 
 /** A chapter's page, laid out as the browser would. */
@@ -40,12 +44,13 @@ function page() {
   main.getBoundingClientRect = () => ({ left: 0, right: viewport, top: 100, bottom: 4000, width: viewport, height: 3900 });
   const column = document.querySelector(".scripture-main");
   column.getBoundingClientRect = () => {
-    const width = columnWidth();
+    const at = opening();
+    const width = at.right - at.left;
     // The column's own translate wins; else global.css's rule draws the stamp
     // on a chapter's column while the notebook is expanded.
     const drawn = column.style.translate
       || (root.hasAttribute("data-desk-expanded") ? root.style.getPropertyValue(MOVE_PROP) : "");
-    const left = (viewport - width) / 2 + (parseFloat(drawn) || 0);
+    const left = at.left + (parseFloat(drawn) || 0);
     return { left, right: left + width, top: 200, bottom: 3800, width, height: 3600 };
   };
   const panel = document.createElement("section");
@@ -56,7 +61,7 @@ function page() {
 
 /** <html> as the pre-paint script leaves it for an expanded notebook in this window. */
 function prePaint() {
-  const fp = firstPaint({ viewport, ch: CH });
+  const fp = firstPaint({ viewport, ch: CH, char: CHAR });
   root.setAttribute("data-desk", "on");
   root.setAttribute("data-desk-panel", "open");
   if (fp.expanded) root.setAttribute("data-desk-expanded", "");
@@ -75,33 +80,33 @@ function countMoves() {
 }
 
 test("E137: the rail takes over the move the page was painted with, and the column never moves", async () => {
-  viewport = 1009;
+  viewport = 1085;
   const { column, panel, tab } = page();
   const fp = prePaint();
-  assert.equal(fp.shift, 85);
+  assert.equal(fp.shift, 124);
   const painted = column.getBoundingClientRect().left;
-  assert.equal(Math.round(painted), 150, "painted moved: 85px left of center");
+  assert.equal(painted, 72.5, "painted moved: 124px left of the three columns' 196.5");
 
   const moves = countMoves();
   const rail = createRail(panel, tab);
   // Taken over as the rail is made: its own translate, and the stamp gone.
-  assert.equal(column.style.translate, "-85px 0");
+  assert.equal(column.style.translate, "-124px 0");
   assert.equal(root.style.getPropertyValue(MOVE_PROP), "");
   assert.equal(column.getBoundingClientRect().left, painted, "in the same place");
 
   rail.show(); // as the panel does on a page that starts open
   assert.deepEqual(rail.state(), { floating: false, collapsed: false }, "expanded, in the margin");
-  assert.equal(column.style.translate, "-85px 0", "the first placement makes the same move");
+  assert.equal(column.style.translate, "-124px 0", "the first placement makes the same move");
   assert.equal(column.getBoundingClientRect().left, painted);
   assert.equal(root.hasAttribute("data-desk-expanded"), true);
-  assert.equal(root.style.getPropertyValue("--desk-bar-center"), "419.5px", "the center it was stamped with");
+  assert.equal(root.style.getPropertyValue("--desk-bar-center"), "418.5px", "the center it was stamped with");
   assert.equal(moves.count, 0, "nothing was told the column moved, since it didn't");
 
   // From here the move is the rail's as before: a wider window needs less…
-  viewport = 1085;
+  viewport = 1185;
   window.dispatchEvent(new Event("resize"));
   await settle(5);
-  assert.equal(column.style.translate, "-47px 0");
+  assert.equal(column.style.translate, "-31px 0");
   assert.equal(moves.count, 1);
   // …and one whose margin holds the notebook, none: no translate at all, and
   // no stamp left behind to bring one back.
@@ -110,34 +115,54 @@ test("E137: the rail takes over the move the page was painted with, and the colu
   await settle(5);
   assert.equal(column.style.translate, "");
   assert.equal(root.style.getPropertyValue(MOVE_PROP), "");
-  assert.equal(Math.round(column.getBoundingClientRect().left), 363, "centered");
+  assert.equal(column.getBoundingClientRect().left, 236.5, "where the three columns put it");
   moves.stop();
   rail.destroy();
 });
 
 test("BS-15: minimizing the Notebook leaves the column where it is; hiding it puts the column back", () => {
-  viewport = 1009;
+  viewport = 1085;
   const { column, panel, tab } = page();
   prePaint();
   const rail = createRail(panel, tab);
   rail.show();
-  assert.equal(column.style.translate, "-85px 0");
+  assert.equal(column.style.translate, "-124px 0");
   // Minimized to its tab, the notebook keeps its room (BS-15: opening and
-  // minimizing move no scripture): still the 48 column, still moved.
+  // minimizing move no scripture): the same column, still moved.
   rail.collapse();
   assert.equal(root.hasAttribute("data-desk-expanded"), true);
-  assert.equal(column.style.translate, "-85px 0");
+  assert.equal(column.style.translate, "-124px 0");
   rail.expand();
   assert.equal(root.hasAttribute("data-desk-expanded"), true);
-  assert.equal(column.style.translate, "-85px 0");
+  assert.equal(column.style.translate, "-124px 0");
   rail.collapse();
-  assert.equal(column.style.translate, "-85px 0");
+  assert.equal(column.style.translate, "-124px 0");
   // Only closing it gives the room back.
   rail.hide();
   assert.equal(root.hasAttribute("data-desk-expanded"), false);
   assert.equal(column.style.translate, "");
   assert.equal(root.style.getPropertyValue("--desk-bar-center"), "");
   assert.equal(root.style.getPropertyValue(MOVE_PROP), "");
+  rail.destroy();
+});
+
+test("Featherboa's Phase 5: where the margin holds the Notebook, opening, minimizing, and closing it move nothing", () => {
+  viewport = 1425; // a 1440px window less its scrollbar
+  const { column, panel, tab } = page();
+  assert.equal(prePaint().shift, 0);
+  const placed = column.getBoundingClientRect().left;
+  assert.equal(placed, 316.5, "the three columns: 220, 660, and 320, centered");
+  const moves = countMoves();
+  const rail = createRail(panel, tab);
+  rail.show();
+  rail.collapse();
+  rail.expand();
+  rail.hide();
+  rail.show({ expand: true });
+  assert.equal(column.style.translate, "");
+  assert.equal(column.getBoundingClientRect().left, placed);
+  assert.equal(moves.count, 0);
+  moves.stop();
   rail.destroy();
 });
 
@@ -155,25 +180,25 @@ test("E137: with no stamp the rail starts from an unmoved column, as before", ()
 
   // A page that was not stamped though its margin is narrow (the notebook
   // expanded by the reader after load, say): the rail makes the move itself.
-  viewport = 1009;
+  viewport = 1085;
   ({ column, panel, tab } = page());
   root.setAttribute("data-desk", "on");
   const moves = countMoves();
   rail = createRail(panel, tab);
   assert.equal(column.style.translate, "");
   rail.show({ expand: true });
-  assert.equal(column.style.translate, "-85px 0");
+  assert.equal(column.style.translate, "-124px 0");
   assert.equal(moves.count, 1);
   moves.stop();
   rail.destroy();
 });
 
 test("E137: a stamp is taken over only where it is drawn", () => {
-  viewport = 1009;
+  viewport = 1085;
   // Not while the notebook isn't marked expanded (global.css's rule needs it).
   let { column, panel, tab } = page();
   root.setAttribute("data-desk", "on");
-  root.style.setProperty(MOVE_PROP, "-85px 0");
+  root.style.setProperty(MOVE_PROP, "-124px 0");
   let rail = createRail(panel, tab);
   assert.equal(column.style.translate, "");
   assert.equal(root.style.getPropertyValue(MOVE_PROP), "", "and it doesn't linger");
@@ -181,23 +206,23 @@ test("E137: a stamp is taken over only where it is drawn", () => {
 });
 
 test("E137: if the desk never loads, standing down puts the column back", () => {
-  viewport = 1009;
+  viewport = 1085;
   const { column } = page();
   prePaint();
-  assert.equal(Math.round(column.getBoundingClientRect().left), 150, "painted moved");
+  assert.equal(column.getBoundingClientRect().left, 72.5, "painted moved");
   standDown();
   assert.equal(root.style.getPropertyValue(MOVE_PROP), "");
   assert.equal(root.style.getPropertyValue("--desk-bar-center"), "");
   assert.equal(root.hasAttribute("data-desk-expanded"), false);
   assert.equal(column.style.translate, "");
   // Without the stamp the column is where the page's own rules put it.
-  assert.equal(column.getBoundingClientRect().left, (viewport - columnWidth()) / 2);
+  assert.equal(column.getBoundingClientRect().left, opening().left);
 
   // The same after the rail has taken the move over and the Notebook then failed.
   const next = page();
   prePaint();
   createRail(next.panel, next.tab);
-  assert.equal(next.column.style.translate, "-85px 0");
+  assert.equal(next.column.style.translate, "-124px 0");
   standDown();
   assert.equal(next.column.style.translate, "");
 });

@@ -3,9 +3,11 @@
 // Widths the reader can drag (BVJ, 2026-10-08; "Decisions", the Greek tab,
 // item 13, with the recommended details): on a Chapter View chapter with the
 // notebook open in the margin, two handles trade width between neighbours,
-// one between the notes' margin and the LIT, one between the LIT and the
-// notebook. src/lib/desk-margin.mjs holds the rules (placeWithWidths and the
-// two drags); margin.js asks this module where things go and places them.
+// one between the margin left of the LIT (bookmarks, a footnote's Pin) and the
+// LIT, one between the LIT and the notebook. The reader's notes are right of
+// the text since Featherboa's Phase 5 (notes-margin.js).
+// src/lib/desk-margin.mjs holds the rules (placeWithWidths and the two
+// drags); margin.js asks this module where things go and places them.
 //
 // Nothing shows between the columns at rest (BVJ: a line there distracts).
 // The pointer in a gap gets the resize cursor and a small grip beside it,
@@ -30,9 +32,13 @@
 // "Reset widths," the last line of each line's menu (DI-25; the Display tray's
 // and the Notebook's buttons went in Featherboa's Phase 4), forgets them.
 //
+// Until the reader drags, the column is the one the chapter opens at,
+// Featherboa's three columns' text (660px held to 45 to 75 of the face's
+// characters), and the first drag starts from it as it stands, measured.
+//
 // The text drags only within 45 to 75 characters a line (SZ-17, DI-24), in
 // the reader's face (measureRange), and its line steps and reads out in that
-// face's characters, not in --ch's "0"s: "Text 57 characters wide."
+// face's characters, not in --ch's "0"s: "Text 74 characters wide."
 
 import {
   MIN_WIDTH,
@@ -186,7 +192,7 @@ export function createWidths({ column, panel, onChange }) {
   gutters.className = "desk-gutters";
   gutters.hidden = true;
   gutters.setAttribute("data-desk-dock", "");
-  const textEdge = handle("text", "Resize the text and your notes’ margin");
+  const textEdge = handle("text", "Resize the text");
   const bookEdge = handle("book", "Resize the text and the Notebook");
   gutters.append(textEdge, bookEdge);
   document.body.append(gutters);
@@ -214,6 +220,12 @@ export function createWidths({ column, panel, onChange }) {
     return h;
   }
 
+  // The text's measure as the column stands, in --ch: its box less its
+  // padding. Until the reader drags, that is the column the chapter opens
+  // at, Featherboa's (openingColumn, desk-margin.mjs), measured rather than
+  // worked out, so a first drag starts from what is on the page.
+  const measureOf = (box, m = measures()) => (box.width - m.pad) / m.ch;
+
   // The widths a drag or a key starts from: the kept ones, or the page as it
   // stands.
   function startingWidths() {
@@ -222,7 +234,7 @@ export function createWidths({ column, panel, onChange }) {
       const lay = layout();
       return lay && !lay.over ? { measure: lay.measure, width: lay.width } : kept;
     }
-    const measure = parseFloat(getComputedStyle(root).getPropertyValue("--reading-measure")) || 48;
+    const measure = measureOf(column.getBoundingClientRect());
     return widthsFromLayout({ viewport: root.clientWidth, measure, panelLeft: panel.getBoundingClientRect().left });
   }
 
@@ -275,11 +287,12 @@ export function createWidths({ column, panel, onChange }) {
   const NEAR = "desk-gutter--near";
   let pointer = null;
 
-  // Where the margin begins: where the sheet's left edge is with no notes in
-  // the margin, at most 49px out from the column (nearer where the window is
-  // narrow), or those 49px where no sheet is drawn. A sheet that reaches out
-  // under margin notes doesn't take the grip's area with it (E150; BVJ,
-  // 2026-11-17: “It should stay the same area where the sheet USED to be”).
+  // Where the margin begins: where the sheet's left edge is (it once reached
+  // out under notes on this side), at most 49px out from the column (nearer
+  // where the window is narrow), or those 49px where no sheet is drawn. A
+  // sheet that reaches out under margin notes doesn't take the grip's area
+  // with it (E150; BVJ, 2026-11-17: “It should stay the same area where the
+  // sheet USED to be”).
   function marginLeft(box) {
     const sheet = sheetEdges(box);
     return Math.max(0, box.left - 49, sheet ? sheet.left : 0);
@@ -351,7 +364,7 @@ export function createWidths({ column, panel, onChange }) {
     gutters.style.top = `${top}px`;
     gutters.style.height = `${Math.max(0, height)}px`;
     const sx = window.scrollX;
-    // Inside the column's padding: right of the margin notes, which end 8px
+    // Inside the column's padding: right of a bookmark's mark, which ends 8px
     // left of the column's box, and of a footnote's Pin, which ends 2px
     // inside it (E83), and left of the text, which starts 16px inside it.
     textEdge.style.left = `${col.left + sx + TEXT_HANDLE.inset}px`;
@@ -376,10 +389,7 @@ export function createWidths({ column, panel, onChange }) {
 
     const m = measures();
     const now = keptWidths() ? layout() : null;
-    const measure =
-      now && !now.over
-        ? now.measure
-        : parseFloat(getComputedStyle(root).getPropertyValue("--reading-measure")) || 48;
+    const measure = now && !now.over ? now.measure : measureOf({ width: col.right - col.left }, m);
     const width = Math.round(now && !now.over ? now.width : root.clientWidth - 16 - panelLeft);
     const widest = widestMeasure({ ...m, width });
     // The text's line counts in the face's characters, the unit of its 45 to

@@ -28,7 +28,6 @@ export const LATER = new Map([
   ["src/lib/desk-first-use.mjs", 13], // first visit, the tours, and help
   ["src/lib/desk-layout.mjs", 9], // Study's frame
   ["src/lib/desk-lit-marks.mjs", 10], // the Notebook
-  ["src/lib/desk-notes.mjs", 10], // the Notebook
   ["src/lib/desk-print-part.mjs", 11], // Sheets
   ["src/lib/desk-search-pane.mjs", 9], // Study's search pane
   ["src/lib/desk-search.mjs", 9], // Study's search pane
@@ -73,7 +72,6 @@ export const LATER = new Map([
   ["src/scripts/desk/note-editor.js", 10], // the Notebook
   ["src/scripts/desk/notebook-page.js", 10], // the Notebook
   ["src/scripts/desk/notebook-search.js", 10], // the Notebook
-  ["src/scripts/desk/notes-margin.js", 10], // the Notebook
   ["src/scripts/desk/panel.js", 9], // Study's frame
   ["src/scripts/desk/pins.js", 9], // Study's frame
   ["src/scripts/desk/print-link.js", 9], // Study's frame
@@ -106,7 +104,6 @@ export const LATER = new Map([
   ["src/scripts/desk/tab-verse.js", 9], // Study's frame
   ["src/scripts/desk/title-menu.js", 9], // Study's frame
   ["src/scripts/desk/tour-runner.js", 13], // first visit, the tours, and help
-  ["src/scripts/desk/tour.js", 13], // first visit, the tours, and help
   ["src/scripts/desk/trash-list.js", 10], // the Notebook
   ["src/scripts/desk/undo-bar.js", 9], // Study's frame
   ["src/scripts/greek-builder.js", 6], // Search: the Greek builder

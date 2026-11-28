@@ -81,9 +81,10 @@ test("a menu is a control and a panel of text takes the reader's size and spacin
 
 test("every size inside the shared panel multiplies by the panel's scale", () => {
   // The × glyph, a window's title and the tooltip are not panel text: the
-  // glyph is an icon in a fixed 30px button, and the other two are their own
-  // components (float-window.js, tip.js).
-  const kept = /^\.lit-panel__close$|^\.lit-window__title$|^\.lit-tip$/;
+  // glyph is an icon in a fixed 30px button (the kit's icon alone, where a
+  // panel has moved to it, sizes itself in kit.css), and the other two are
+  // their own components (float-window.js, tip.js).
+  const kept = /^\.lit-panel__close(?::not\(\.kit-icon\))?$|^\.lit-window__title$|^\.lit-tip$/;
   const fixed = [];
   for (const [sel, body] of rules(globalCss)) {
     if (!/\.lit-(?:panel|flyout|image|window|tip)|\.ref-preview/.test(sel) || kept.test(sel)) continue;

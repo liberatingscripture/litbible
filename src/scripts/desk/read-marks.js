@@ -8,7 +8,7 @@
 // end of <body> and add nothing to the text.
 
 import { BOOK_ORDER } from "../../data/books.js";
-import { NOTE_GAP, BOOKMARK_MARK, BOOKMARK_LANE } from "../../lib/desk-notes.mjs";
+import { MARK_GAP, BOOKMARK_MARK, BOOKMARK_LANE } from "../../lib/desk-notes.mjs";
 import { recordReference, MOVE_KIND, NO_CHAPTER_KINDS } from "../../lib/desk-store-core.mjs";
 import { FOLLOW_CHANGED } from "./bookmark-follow.js";
 import { markLook } from "./bookmark-mark.js";
@@ -48,7 +48,7 @@ export function createReadMarks({ store }) {
       aside.hidden = true;
       return;
     }
-    const right = box.left >= NOTE_GAP + BOOKMARK_MARK + 8 ? NOTE_GAP : 6;
+    const right = box.left >= MARK_GAP + BOOKMARK_MARK + 8 ? MARK_GAP : 6;
     const lanes = [];
     for (const r of marks) {
       const verse = text.querySelector(`[data-chapter="${r.chapter}"] [data-verse="${r.verse}"]`);

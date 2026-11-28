@@ -566,7 +566,7 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
             ? `No ${colorFilter} highlights here.`
             : scope === "chapter"
               ? typeof pageScope.empty === "function" ? pageScope.empty(following) : pageScope.empty
-              : "Nothing kept yet. On a chapter, select a verse number and choose “Add a note,” “Add bookmark,” or “Highlight.”";
+              : "Nothing kept yet. On a chapter, select a verse number and choose “Note,” “Highlight,” or “Bookmark.”";
     // "Show me how" (NX-13): only under the chapter's own empty line, never
     // under a search or a filter that matched nothing.
     if (howButton) {

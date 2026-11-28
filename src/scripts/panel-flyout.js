@@ -1,10 +1,11 @@
 // src/scripts/panel-flyout.js
 //
 // The one flyout the reader tools' panels share (STUDY-DESK-FIXES.md, E39): the
-// verse menu's and the selection panel's "Copy text ▸" and "Share ▸" rows, and
-// the Study Desk's "Bookmark ▸" and "Print ▸" (desk/actions.js). It was the
-// desk's own until the Copy and Share rows needed it for every reader, so it
-// lives here and desk code imports it; shared code never imports desk code.
+// verse menu's and the selection panel's Share… row, and Study's Add to sheet…
+// and Add to collection… (desk/sheets/sheet-add.js,
+// desk/collections/collection-add.js). It was the desk's own until the Share
+// row needed it for every reader, so it lives here and desk code imports it;
+// shared code never imports desk code.
 //
 // A row that opens `items` in a flyout beside it: on hover without taking
 // focus, on a click, Enter or the right arrow with focus moved in; Escape or
@@ -19,69 +20,60 @@
 // included) closes it (NB3-12). It never hides with focus inside it: focus goes
 // back to the row first.
 //
-// Two shapes:
-//   - a plain row (`flyoutRow(name, items)`): one button, the name and a
-//     chevron, whose press opens the flyout;
-//   - a split row (`main` given): `main` is the row's own button and keeps its
-//     own action on a press; a chevron button beside it ("More ways to copy")
-//     opens the flyout. Hover over either part opens it.
-//
-// A finger's chip layout never gets a flyout (callers build flat chips).
+// The row's button is the kit's plain button: its icon, its words, and a
+// chevron. Its words may differ from the menu's name ("Share…" opens the menu
+// "Share"). A finger's chip layout never gets a flyout (callers build flat
+// chips).
+
+import { iconNode } from "../lib/icons.mjs";
 
 /**
- * @param {string} name the row's name; names the flyout's menu
+ * @param {string} name names the flyout's menu, and the row unless `label` does
  * @param {HTMLElement[]} items what the flyout holds (buttons, or rows of them)
- * @param {{ main?: HTMLButtonElement | null, moreLabel?: string,
- *   pointerFocus?: boolean }} [options] `main` makes a split row; `moreLabel`
- *   names its chevron button. `pointerFocus: false` keeps a mouse click from
- *   moving focus into the flyout (the selection panel never takes focus);
- *   the keyboard always does. `onClose` runs each time the flyout shuts (the
- *   Share row puts "Share image…" back, E111).
- * @returns {HTMLElement} the row. `row.closeFlyout()` shuts the flyout.
+ * @param {{ label?: string, icon?: string | null, pointerFocus?: boolean,
+ *   onClose?: (() => void) | null }} [options] `label` is the row's words
+ *   (the name with its ellipsis), `icon` the icon beside them.
+ *   `pointerFocus: false` keeps a mouse click from moving focus into the
+ *   flyout (the selection panel never takes focus); the keyboard always does.
+ *   `onClose` runs each time the flyout shuts (the Share row puts its steps
+ *   back, E111).
+ * @returns {HTMLElement} the row. `row.closeFlyout()` shuts the flyout;
+ *   `row.addItem(node)` adds an item at its end (Study's Print, which comes
+ *   once Study answers the panel).
  */
-export function flyoutRow(name, items, { main = null, moreLabel = `More: ${name}`, pointerFocus = true, onClose = null } = {}) {
+export function flyoutRow(name, items, { label = name, icon = null, pointerFocus = true, onClose = null } = {}) {
   const wrap = document.createElement("div");
   wrap.className = "lit-panel__row lit-flyout";
 
-  let trigger;
-  let anchor;
-  if (main) {
-    anchor = document.createElement("div");
-    anchor.className = "lit-flyout__split";
-    trigger = button("");
-    trigger.classList.add("lit-flyout__more");
-    trigger.setAttribute("aria-label", moreLabel);
-    anchor.append(main, trigger);
-    wrap.append(anchor);
-  } else {
-    trigger = button(name);
-    trigger.classList.add("lit-flyout__trigger");
-    anchor = trigger;
-    wrap.append(trigger);
-  }
+  const trigger = document.createElement("button");
+  trigger.type = "button";
+  trigger.className = "kit-btn kit-btn--plain lit-flyout__trigger";
+  trigger.textContent = label;
+  if (icon) trigger.prepend(iconNode(icon));
   trigger.setAttribute("aria-haspopup", "menu");
   trigger.setAttribute("aria-expanded", "false");
+  wrap.append(trigger);
 
   const fly = document.createElement("div");
   fly.className = "lit-flyout__menu";
   fly.setAttribute("role", "menu");
   fly.setAttribute("aria-label", name);
   fly.hidden = true;
-  fly.append(...items);
-  for (const item of fly.querySelectorAll("button")) item.setAttribute("role", "menuitem");
   // A menu holds menu items only (NB3-11): a row of buttons steps aside, and a
-  // line of words (the Bookmark flyout's "resting here") describes the menu
-  // instead of sitting in it.
+  // line of words describes the menu instead of sitting in it.
   const described = [];
-  for (const child of fly.children) {
-    if (child.matches("button")) continue;
-    child.setAttribute("role", "none");
-    if (child.querySelector("button")) continue;
-    child.id ||= `lit-flyout-note-${++noteIds}`;
-    child.setAttribute("aria-hidden", "true");
-    described.push(child.id);
-  }
-  if (described.length) fly.setAttribute("aria-describedby", described.join(" "));
+  const take = (item) => {
+    fly.append(item);
+    if (item.matches("button")) return item.setAttribute("role", "menuitem");
+    for (const b of item.querySelectorAll("button")) b.setAttribute("role", "menuitem");
+    item.setAttribute("role", "none");
+    if (item.querySelector("button")) return;
+    item.id ||= `lit-flyout-note-${++noteIds}`;
+    item.setAttribute("aria-hidden", "true");
+    described.push(item.id);
+    fly.setAttribute("aria-describedby", described.join(" "));
+  };
+  for (const item of items) take(item);
   wrap.append(fly);
 
   let closing = 0;
@@ -99,7 +91,7 @@ export function flyoutRow(name, items, { main = null, moreLabel = `More: ${name}
     openedBy = by;
     fly.hidden = false;
     trigger.setAttribute("aria-expanded", "true");
-    const box = anchor.getBoundingClientRect();
+    const box = trigger.getBoundingClientRect();
     const room = fly.getBoundingClientRect();
     const right = box.right + 6;
     const left = right + room.width <= window.innerWidth - 8 ? right : Math.max(8, box.left - room.width - 6);
@@ -119,7 +111,7 @@ export function flyoutRow(name, items, { main = null, moreLabel = `More: ${name}
     watching?.abort();
     watching = null;
     // Focus leaves before the menu hides, or it would fall to the page.
-    if (refocus || fly.contains(document.activeElement)) (main ?? trigger).focus({ preventScroll: true });
+    if (refocus || fly.contains(document.activeElement)) trigger.focus({ preventScroll: true });
     fly.hidden = true;
     openedBy = null;
     trigger.setAttribute("aria-expanded", "false");
@@ -140,9 +132,9 @@ export function flyoutRow(name, items, { main = null, moreLabel = `More: ${name}
     if (e.pointerType !== "touch") open(false, "hover");
   };
 
-  // A click on the chevron (or on a plain row) opens it; one that came from
-  // the keyboard (detail 0) always moves focus in. On a flyout hover opened,
-  // the click takes it instead of shutting it.
+  // A click on the row opens it; one that came from the keyboard (detail 0)
+  // always moves focus in. On a flyout hover opened, the click takes it
+  // instead of shutting it.
   trigger.addEventListener("click", (e) => {
     const focusIn = pointerFocus || e.detail === 0;
     if (fly.hidden) return open(focusIn, "click");
@@ -157,7 +149,7 @@ export function flyoutRow(name, items, { main = null, moreLabel = `More: ${name}
   fly.addEventListener("focusout", (e) => {
     if (!wrap.contains(/** @type {Node | null} */ (e.relatedTarget))) later();
   });
-  anchor.addEventListener("pointerenter", hover);
+  trigger.addEventListener("pointerenter", hover);
   wrap.addEventListener("pointerleave", () => {
     hovered = false;
     later();
@@ -166,14 +158,12 @@ export function flyoutRow(name, items, { main = null, moreLabel = `More: ${name}
     hovered = true;
     window.clearTimeout(closing);
   });
-  for (const opener of main ? [main, trigger] : [trigger]) {
-    opener.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowRight") {
-        e.preventDefault();
-        open(true, "key");
-      }
-    });
-  }
+  trigger.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") {
+      e.preventDefault();
+      open(true, "key");
+    }
+  });
   fly.addEventListener("keydown", (e) => {
     const buttons = live();
     const at = buttons.indexOf(document.activeElement);
@@ -197,15 +187,8 @@ export function flyoutRow(name, items, { main = null, moreLabel = `More: ${name}
   });
 
   wrap.closeFlyout = () => close(false);
+  wrap.addItem = (node) => take(node);
   return wrap;
 }
 
 let noteIds = 0;
-
-function button(label) {
-  const b = document.createElement("button");
-  b.type = "button";
-  b.className = "lit-panel__btn";
-  b.textContent = label;
-  return b;
-}

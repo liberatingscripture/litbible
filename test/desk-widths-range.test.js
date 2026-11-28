@@ -1,9 +1,12 @@
 // The text's line keeps to 45 to 75 characters a line in the reader's face
 // (Featherboa, "Sizes, space, and the measure"; SZ-17, DI-24), driven in a
 // browser DOM: what the line says it is to a screen reader, where its menu's
-// steps stop, and how far an arrow key moves it. The rules themselves
-// (measureRange and the drags) are test/desk-margin.test.js's; the pre-paint
-// script's hold on a kept measure is test/desk-prepaint.test.js's.
+// steps stop, and how far an arrow key moves it. Until the reader drags, the
+// line starts from the column the chapter opens at, Featherboa's three
+// columns' text (660px held to 45 to 75 of the face's characters), as the
+// page measures it. The rules themselves (measureRange and the drags) are
+// test/desk-margin.test.js's; the pre-paint script's hold on a kept measure is
+// test/desk-prepaint.test.js's.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -11,7 +14,7 @@ import { window } from "./helpers/browser-env.mjs";
 
 const { createWidths } = await import("../src/scripts/desk/widths.js");
 const { lineLimit } = await import("../src/scripts/desk/line-menu.js");
-const { measureChars } = await import("../src/lib/desk-margin.mjs");
+const { CH, CHAR, FIRST_PAINT, measureChars, openingColumn } = await import("../src/lib/desk-margin.mjs");
 
 // The page: a 1800px window, the column from x 300, the Notebook from x 1400.
 // happy-dom lays nothing out, so one --ch is widths.js's fallback, 10px.
@@ -25,8 +28,15 @@ Object.defineProperty(root, "clientWidth", { configurable: true, get: () => 1800
 const column = document.querySelector(".scripture-main");
 const panel = document.getElementById("panel");
 const box = (left, top, width, height) => () => ({ left, top, width, height, right: left + width, bottom: top + height, x: left, y: top });
-column.getBoundingClientRect = box(300, 100, 600, 1900);
 panel.getBoundingClientRect = box(1400, 100, 384, 800);
+
+// The column a chapter opens at in each face, at the Medium text size: its
+// text's measure in --ch (openingColumn's width over the face's --ch), drawn
+// at happy-dom's 10px --ch with the column's 32px of padding.
+const PX = FIRST_PAINT.body * 16;
+const openingMeasure = (name) => openingColumn({ viewport: 1800, char: CHAR[name] * PX }).width / (CH[name] * PX);
+const opening = (name) => box(300, 100, openingMeasure(name) * 10 + 32, 1900);
+column.getBoundingClientRect = opening("");
 
 const widths = createWidths({ column, panel, onChange: () => {} });
 const text = document.querySelector(".desk-gutter--text");
@@ -37,40 +47,47 @@ function face(name) {
   sessionStorage.clear();
   if (name) root.setAttribute("data-font", name);
   else root.removeAttribute("data-font");
+  column.getBoundingClientRect = opening(name);
   place();
 }
 const values = (line) => ["aria-valuemin", "aria-valuenow", "aria-valuemax"].map((a) => line.getAttribute(a));
 const key = (line, k) => line.dispatchEvent(new window.KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
 const kept = () => sessionStorage.getItem("lit-desk-measure");
 
-test("the text's line reads in the face's characters, from 45 to 75, at the 48 a chapter opens with", () => {
+test("the text's line reads in the face's characters, from 45 to 75, at the column a chapter opens with", () => {
+  // 660px is 74.5 of Source Sans 3's characters at Medium, and 70 of Atkinson's.
   face("");
-  assert.deepEqual(values(text), ["45", "57", "75"]);
-  assert.equal(text.getAttribute("aria-valuetext"), "Text 57 characters wide");
+  assert.deepEqual(values(text), ["45", "74", "75"]);
+  assert.equal(text.getAttribute("aria-valuetext"), "Text 74 characters wide");
 
   face("atkinson");
   assert.deepEqual(values(text), ["45", "70", "75"]);
   assert.equal(text.getAttribute("aria-valuetext"), "Text 70 characters wide");
 
-  // OpenDyslexic's 48 is 33 of its characters, so its narrowest is that 48.
+  // OpenDyslexic's 45 characters are wider than 660px, so it opens at its narrowest.
   face("dyslexic");
-  assert.deepEqual(values(text), ["33", "33", "75"]);
-  assert.equal(lineLimit({ now: 33, min: 33, max: 75 }), "min", "Narrower text is unavailable there");
+  assert.deepEqual(values(text), ["45", "45", "75"]);
+  assert.equal(text.getAttribute("aria-valuetext"), "Text 45 characters wide");
+  assert.equal(lineLimit({ now: 45, min: 45, max: 75 }), "min", "Narrower text is unavailable there");
   face("");
 });
 
-test("an arrow key moves the text a character of the face, and stops at the range's ends", () => {
+test("an arrow key moves the text a character of the face from where it opens, and stops at the range's ends", () => {
+  face("");
+  key(text, "ArrowRight");
+  assert.equal(kept(), "61.6", "a character narrower than the opening 62.4: 0.84 of a --ch in Source Sans 3");
+  assert.ok(Math.abs(measureChars(Number(kept())) - (measureChars(openingMeasure("")) - 1)) < 0.1);
   face("");
   key(text, "ArrowLeft");
-  assert.equal(kept(), "48.8", "a character wider: 0.84 of a --ch in Source Sans 3");
-  assert.equal(Math.round(measureChars(Number(kept()))), 58);
+  assert.equal(kept(), "62.8", "no wider than 75 characters, the range's end");
 
+  // From its opening 45 characters, 66.3 to a tenth.
   face("dyslexic");
   key(text, "ArrowLeft");
-  assert.equal(kept(), "49.5", "1.47 of a --ch in OpenDyslexic");
+  assert.equal(kept(), "67.8", "1.47 of a --ch in OpenDyslexic");
   face("dyslexic");
   key(text, "ArrowRight");
-  assert.equal(kept(), "48", "no narrower than the 48 it opens with");
+  assert.equal(kept(), "66.3", "no narrower than its 45 characters");
 
   face("atkinson");
   key(text, "End");
@@ -98,9 +115,9 @@ test("a measure kept in another face is read, and placed, as this face's nearest
 
 test("the Notebook's line counts its pixels, and can give the text only what the range lets it take", () => {
   face("");
-  // 384px now; at the text's narrowest it would have (48 - 37.8) x 10 more.
-  assert.deepEqual(values(book), ["280", "384", "486"]);
+  // 384px now; at the text's narrowest it would have (62.4 - 37.8) x 10 more.
+  assert.deepEqual(values(book), ["280", "384", "630"]);
   face("dyslexic");
-  assert.deepEqual(values(book), ["280", "384", "384"], "OpenDyslexic's text can't narrow past 48");
+  assert.deepEqual(values(book), ["280", "384", "384"], "OpenDyslexic's text opens at its narrowest");
   face("");
 });

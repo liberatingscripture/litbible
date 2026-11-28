@@ -36,25 +36,28 @@
 // The open notebook keeps its room whether it is expanded or minimized
 // (Featherboa's Phase 5, BS-15: opening and closing the panel moves no
 // scripture, which reverses BVJ's "only the expanded notebook makes room" of
-// 2026-10-14): while it is open the column keeps the 48 measure (global.css,
-// on `data-desk-expanded`, which this file owns), the kept widths apply, and
-// the column moves left as far as the expanded panel needs where the margin
-// is too narrow. Minimized, the tab waits at the window's edge beside that
-// same column. Floating, the column moves only as far as the tab needs
-// (placeFloating), expanded or not. Only opening a closed notebook and
-// closing it (a reader's "Closed" start, the tour putting things back)
-// reflow the text, and the reader's line is held (keepReadingPlace).
+// 2026-10-14). A chapter's column is the same open or closed, Featherboa's
+// three columns' text (global.css, ScriptureLayout.astro), and the panel
+// takes the 320 margin. While it is open (`data-desk-expanded`, which this
+// file owns) the kept widths apply, and the column moves left as far as the
+// expanded panel needs where the margin is too narrow. Minimized, the tab
+// waits at the window's edge beside that same column. Floating, the column
+// moves only as far as the tab needs (placeFloating), expanded or not. Only
+// opening a closed notebook and closing it (a reader's "Closed" start, the
+// tour putting things back) can move the text, and only where the margin
+// can't hold the panel or the reader kept widths; the reader's line is held
+// (keepReadingPlace).
 //
 // A Chapter View chapter opening with the notebook open is already moved
 // when this loads (E137): Layout.astro's pre-paint script works out the move
 // the first placement will make (firstPaint, desk-margin.mjs) and stamps it
 // as --desk-move, which global.css draws, so the page paints once, in place,
-// rather than centered and then moved. The rail takes that move over as it
+// rather than unmoved and then moved. The rail takes that move over as it
 // is made (takeOverMove): the same translate, now its own, and the stamp
 // gone, so every later move and the move back are this file's as before.
 //
 // On a Chapter View chapter, with the notebook in the margin, the reader can
-// drag the widths of their notes' margin, the LIT and the notebook
+// drag the widths of the left margin, the LIT and the notebook
 // (widths.js). With widths kept, those place everything instead: the
 // notebook at the window's edge at the kept width (minimized, its tab at the
 // edge), the column (set by global.css from the same values) GAP before it,
@@ -271,8 +274,8 @@ export function createRail(panel, tab, onChange = () => {}, { widths: withWidths
       report(before);
       return;
     }
-    // Open, the column has the notebook's measure, minimized or not (BS-15),
-    // set first, since everything below measures it.
+    // Open, the page has the notebook's room, minimized or not (BS-15), set
+    // first, since everything below measures the column it gives.
     setExpanded(true);
     const viewport = root.clientWidth;
     const wasFloating = floating;

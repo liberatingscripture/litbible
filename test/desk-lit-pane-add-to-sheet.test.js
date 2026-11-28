@@ -1,10 +1,12 @@
-// "Add to sheet" in /desk's LIT pane (STUDY-DESK-FIXES.md E170 and E172; BVJ,
-// 2026-11-19): the LIT pane's verse menu and selection panel have Chapter
-// View's "Add to sheet ▸" row, and it stays that row while a Sheets pane shows
-// a sheet: no one-press "Add to “…”" (E172, as collections have none). A pick
-// of the pane's sheet in the flyout goes through the pane (`paneSheet`), so
-// the passage shows there at once. Over the real actions.js, with a notebook
-// stub and a stand-in for the Sheets pane.
+// "Add to sheet…" in /desk's LIT pane (STUDY-DESK-FIXES.md E170 and E172; BVJ,
+// 2026-11-19; SITE-FEATHERBOA.md, "Beside scripture," SE-30): the LIT pane's
+// verse menu and selection panel have the Read page's "Add to sheet…" row,
+// and it stays that row while a Sheets pane shows a sheet: no one-press
+// "Add to “…”" (E172, as collections have none). A pick of the pane's sheet in
+// the flyout goes through the pane (`paneSheet`), so the passage shows there
+// at once. Over the real actions.js, with a notebook stub and a stand-in for
+// the Sheets pane, in a panel built from the one list
+// (src/lib/verse-actions.mjs) as chapter-tools.js builds it.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -12,12 +14,14 @@ import { readFileSync } from "node:fs";
 import { settle, resetDom } from "./helpers/browser-env.mjs";
 import { prepareStudyParagraph } from "../src/lib/chapter-html.ts";
 import { createSheet } from "../src/lib/desk-sheets.mjs";
+import { labelOf } from "../src/lib/verse-actions.mjs";
 
 globalThis.Highlight = class Highlight {};
 CSS.highlights = new Map();
 
 const john3 = JSON.parse(readFileSync(new URL("../src/data/chapters/john-3.json", import.meta.url), "utf8"));
 const ctx = () => ({ client: "web/test", contentVersion: "v1" });
+const menu = await import("./helpers/verse-menu.mjs");
 
 /** John 3 as Chapter View renders it, standing in for the LIT pane's text. */
 function chapterPage() {
@@ -71,49 +75,32 @@ const paneSheet = () =>
 
 chapterPage();
 const { initActions } = await import("../src/scripts/desk/actions.js");
-const { showPanel } = await import("../src/scripts/lit-panel.js");
 initActions({ store, ctx, paneSheet });
 
 /** A menu opened on John 3:16 in `view`; returns the panel once its rows are drawn. */
 async function openMenu(view = "desk") {
   chapterPage();
-  const panel = document.createElement("div");
-  showPanel(document.querySelector("#v16"), panel);
-  const detail = {
-    view,
-    kind: "verse",
-    start: 16,
-    end: 16,
-    panel,
-    book: "john",
-    chapter: 3,
-    append: (el) => panel.append(el),
-    acting: () => {},
-  };
-  document.dispatchEvent(new CustomEvent("lit:panel-actions", { detail }));
-  await settle(20);
-  return panel;
+  return menu.offerPanel({ view, kind: "verse", start: 16, end: 16, book: "john", chapter: 3, acting: () => {} });
 }
 
 const names = (box) => [...box.querySelectorAll(".lit-flyout__menu button")].map((b) => b.textContent.trim());
 
-test("E170: with no sheet in a Sheets pane, the LIT pane's menu has Chapter View's Add to sheet flyout", async () => {
+test("E170: with no sheet in a Sheets pane, the LIT pane's menu has the Read page's Add to sheet… flyout", async () => {
   inPane = null;
   const panel = await openMenu();
   const row = panel.querySelector(".desk-sheet-add");
-  assert.ok(row, "an Add to sheet row");
-  assert.equal(row.querySelector(".lit-flyout__trigger")?.textContent.trim(), "Add to sheet");
+  assert.ok(row, "an Add to sheet… row");
+  assert.equal(row.querySelector(".lit-flyout__trigger")?.textContent.trim(), labelOf("sheet"));
   assert.equal(row.querySelector(".lit-flyout__split"), null, "not split");
   assert.deepEqual(names(row), ["“Freedom”", "“Lent”", "New sheet…"]);
 });
 
-test("E170: the row sits before Add to collection, as in Chapter View", async () => {
+test("E170: the row sits before Add to collection…, as on the Read page", async () => {
   inPane = null;
   const panel = await openMenu();
-  const rows = [...panel.children];
-  const sheet = rows.findIndex((el) => el.classList.contains("desk-sheet-add"));
-  const collection = rows.findIndex((el) => el.classList.contains("desk-collection-add"));
-  assert.ok(sheet >= 0 && collection > sheet);
+  assert.deepEqual(menu.rowKeys(panel), ["sheet", "collection"]);
+  assert.equal(menu.row(panel, "sheet").querySelector(".desk-sheet-add") !== null, true);
+  assert.equal(menu.row(panel, "collection").querySelector(".desk-collection-add") !== null, true);
 });
 
 test("E172: with a sheet in a Sheets pane the row is still the plain flyout, the five changed last: no one-press add", async () => {
@@ -124,7 +111,7 @@ test("E172: with a sheet in a Sheets pane the row is still the plain flyout, the
   const row = panel.querySelector(".desk-sheet-add");
   assert.equal(row.querySelector(".lit-flyout__split"), null, "not split");
   const trigger = row.querySelector(".lit-flyout__trigger");
-  assert.equal(trigger?.textContent.trim(), "Add to sheet", "the row never names a sheet");
+  assert.equal(trigger?.textContent.trim(), labelOf("sheet"), "the row never names a sheet");
   assert.equal([...row.querySelectorAll("button")].some((b) => /^Add to “/.test(b.textContent)), false);
   // The pane's sheet keeps its place among the others: newest change first.
   assert.deepEqual(names(row), ["“Freedom”", "“Lent”", "New sheet…"]);
@@ -159,17 +146,18 @@ test("E170: a passage already on the pane's sheet is added again, and the line s
   const lentPick = [...panel.querySelectorAll(".desk-sheet-add .lit-flyout__menu button")].find((b) => b.textContent.trim() === "“Lent”");
   lentPick.click();
   await settle(5);
-  assert.equal(lentPick.textContent, "Added again ✓");
+  assert.equal(lentPick.textContent, "Added again", "said in words, beside the check icon");
+  assert.ok(lentPick.querySelector("svg"));
   assert.equal(panel.ownerDocument.body.textContent.includes("John 3:16 added again; it was already on the sheet."), true);
 });
 
-test("E172: Chapter View's row is the same plain flyout, a Sheets pane or not", async () => {
+test("E172: the Read page's row is the same plain flyout, a Sheets pane or not", async () => {
   inPane = { id: lent.id, name: "Lent" };
   const panel = await openMenu("study");
   const row = panel.querySelector(".desk-sheet-add");
   assert.ok(row);
   assert.equal(row.querySelector(".lit-flyout__split"), null);
-  assert.equal(row.querySelector(".lit-flyout__trigger")?.textContent.trim(), "Add to sheet");
+  assert.equal(row.querySelector(".lit-flyout__trigger")?.textContent.trim(), labelOf("sheet"));
 });
 
 test("E170: Read View still has no Add to sheet row", async () => {

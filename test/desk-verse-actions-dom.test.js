@@ -1,0 +1,185 @@
+// The four actions across the verse menu's top, pressed (SITE-FEATHERBOA.md,
+// "Beside scripture"; BS-02 to BS-06, BS-09): each does its usual thing in one
+// press, then shows its choices beneath it, one action's at a time, with focus
+// kept on the pressed button and its choices next in the tab order. Over the
+// real chapter-tools.js, desk/actions.js and notebook store (fake-indexeddb),
+// opened and pressed as a reader does. Compare words, ids and booleans, never
+// two elements.
+
+import { test, beforeEach } from "node:test";
+import assert from "node:assert/strict";
+import { settle, window } from "./helpers/browser-env.mjs";
+import { IDBFactory, IDBKeyRange } from "fake-indexeddb";
+import { COLORS } from "../src/lib/desk-records.mjs";
+
+globalThis.indexedDB = new IDBFactory();
+globalThis.IDBKeyRange = IDBKeyRange;
+// An open channel keeps node alive; the store here is never closed.
+const RealChannel = globalThis.BroadcastChannel;
+globalThis.BroadcastChannel = class extends RealChannel {
+  constructor(name) {
+    super(name);
+    this.unref?.();
+  }
+};
+// The CSS Custom Highlight API, which the desk needs before it offers Highlight.
+CSS.highlights = new Map();
+globalThis.Highlight = class Highlight {};
+
+// A clipboard that keeps what is written, or refuses.
+const clipboard = [];
+let refuse = false;
+Object.defineProperty(window.navigator, "clipboard", {
+  configurable: true,
+  value: {
+    writeText: async (text) => {
+      if (refuse) throw new Error("denied");
+      clipboard.push(text);
+    },
+  },
+});
+
+const ctx = () => ({ client: "web/test", contentVersion: "v1" });
+const menu = await import("./helpers/verse-menu.mjs");
+const { act, choiceWords, openVerse, until } = menu;
+
+menu.chapterPage();
+const { openStore } = await import("../src/scripts/desk/store.js");
+const { createHistory } = await import("../src/scripts/desk/history.js");
+const { initActions, lastHighlightColor } = await import("../src/scripts/desk/actions.js");
+const { hideUndo } = await import("../src/scripts/desk/undo-bar.js");
+
+const store = await openStore({ ctx });
+createHistory({ store, ctx });
+initActions({ store, ctx, showVerse: () => {} });
+
+const recordsOn = async (kind, verse) => (await store.byChapter("john", 3)).filter((r) => r.kind === kind && r.verse === verse);
+const choiceButton = (panel, words) => [...panel.querySelectorAll(".lit-panel__choices button")].find((b) => b.textContent.trim() === words);
+const said = (words) => [...document.querySelectorAll('[role="status"]')].some((el) => el.textContent === words);
+
+beforeEach(() => {
+  menu.chapterPage();
+  hideUndo();
+  clipboard.length = 0;
+  refuse = false;
+});
+
+test("BS-05: Copy copies the text in one press, says “Copied,” and shows Copy link and Copy with footnotes beneath it, focus staying on Copy", async () => {
+  const panel = await openVerse(14);
+  const copy = act(panel, "copy");
+  copy.focus();
+  copy.click();
+  // The clipboard takes the words as the press starts; the word changes once it has.
+  await until(() => copy.textContent.trim() === "Copied", "the copy");
+  assert.equal(clipboard.length, 1);
+  assert.match(clipboard[0], /\n— John 3:14 \(LIT\)\nhttp:\/\/localhost\/john-3#v14$/, "the words, the reference and the link");
+  assert.equal(copy.textContent.trim(), "Copied");
+  assert.ok(copy.querySelector("svg"), "beside the check icon");
+  assert.equal(copy.getAttribute("aria-expanded"), "true");
+  assert.deepEqual(choiceWords(panel), ["Copy link", "Copy with footnotes"]);
+  assert.equal(document.activeElement === copy, true, "focus stays on Copy");
+  assert.equal(copy.nextElementSibling?.classList.contains("lit-panel__choices"), true, "its choices come next in the tab order");
+  await until(() => said("Copied."), "what the press did, said");
+
+  choiceButton(panel, "Copy link").click();
+  await until(() => clipboard.length === 2, "the link");
+  assert.equal(clipboard[1], "http://localhost/john-3#v14");
+  assert.equal(choiceButton(panel, "Copied") !== undefined, true, "the choice says what it did");
+  await until(() => !panel.isConnected, "the menu to close a beat later");
+});
+
+test("a copy the browser refuses says so above Copy's choices, and Copy keeps its word", async () => {
+  refuse = true;
+  const panel = await openVerse(14);
+  const copy = act(panel, "copy");
+  copy.click();
+  await until(() => panel.querySelector('.lit-panel__choices [role="alert"]'), "the reason");
+  assert.equal(panel.querySelector('.lit-panel__choices [role="alert"]').textContent, "Couldn’t copy. Try selecting the text.");
+  assert.equal(copy.textContent.trim(), "Copy");
+  assert.deepEqual(choiceWords(panel), ["Copy link", "Copy with footnotes"]);
+});
+
+test("BS-02: one action's choices at a time: a press of another puts the first's away and gives Copy its word back", async () => {
+  const panel = await openVerse(12);
+  const copy = act(panel, "copy");
+  copy.click();
+  await until(() => choiceWords(panel).includes("Copy link"), "Copy's choices");
+  const highlight = act(panel, "highlight");
+  highlight.click();
+  await until(() => panel.querySelector(".lit-panel__choices .desk-hl-dot"), "Highlight's choices");
+  assert.equal(copy.getAttribute("aria-expanded"), "false");
+  assert.equal(copy.textContent.trim(), "Copy");
+  assert.equal(highlight.getAttribute("aria-expanded"), "true");
+  assert.equal(choiceWords(panel).includes("Copy link"), false);
+  assert.equal(highlight.nextElementSibling?.classList.contains("lit-panel__choices"), true);
+  assert.equal(panel.querySelectorAll(".lit-panel__choices").length, 1);
+});
+
+test("BS-03: Highlight's choices are the four colors, named in words, the one used pressed, then Remove highlight, which takes it off and closes the menu", async () => {
+  const panel = await openVerse(20);
+  act(panel, "highlight").click();
+  await until(() => panel.querySelector(".desk-hl-dot"), "the colors");
+  const [made] = await recordsOn("highlight", 20);
+  assert.ok(made, "one press highlighted the verse");
+  const dots = [...panel.querySelectorAll(".desk-hl-dot")];
+  assert.deepEqual(dots.map((d) => d.getAttribute("aria-label")), COLORS.map((c) => `Highlight ${c}`));
+  assert.deepEqual(dots.filter((d) => d.getAttribute("aria-pressed") === "true").map((d) => d.dataset.color), [made.color]);
+  const remove = choiceButton(panel, "Remove highlight");
+  assert.equal(remove?.hidden, false);
+  remove.click();
+  await until(() => !panel.isConnected, "the menu to close");
+  await until(async () => (await recordsOn("highlight", 20)).length === 0, "the highlight to be taken off");
+});
+
+test("BS-04: Bookmark adds one to a verse with none and opens its form; on a verse with one, the press shows its choices beneath", async () => {
+  let panel = await openVerse(5);
+  act(panel, "bookmark").click();
+  await until(() => menu.currentPanel()?.kind === "bookmark-form", "the bookmark's form");
+  const [made] = await recordsOn("bookmark", 5);
+  assert.ok(made, "one press added a bookmark");
+  assert.equal(made.follow === true, false, "one that stays put");
+  menu.closePanel({ force: true });
+
+  panel = await openVerse(5);
+  const bookmark = act(panel, "bookmark");
+  bookmark.click();
+  await until(() => choiceWords(panel).length > 0, "Bookmark's choices");
+  assert.equal(bookmark.getAttribute("aria-expanded"), "true");
+  assert.deepEqual(choiceWords(panel), ["Remove bookmark", "Edit bookmark…", "Add bookmark"]);
+  assert.equal((await recordsOn("bookmark", 5)).length, 1, "the press added nothing");
+  // Add bookmark adds the kind the verse lacks, one that moves, and opens its form.
+  choiceButton(panel, "Add bookmark").click();
+  await until(() => menu.currentPanel()?.kind === "bookmark-form", "the new one's form");
+  assert.deepEqual((await recordsOn("bookmark", 5)).map((b) => b.follow === true).sort(), [false, true]);
+  menu.closePanel({ force: true });
+});
+
+test("BS-06: Note opens the note editor in the menu's place", async () => {
+  const panel = await openVerse(6);
+  const note = act(panel, "note");
+  note.click();
+  await until(() => menu.currentPanel()?.kind === "note-editor", "the note editor");
+  assert.equal(panel.isConnected, false, "the editor took the menu's place");
+  menu.closePanel({ force: true });
+});
+
+test("BS-09: the selection panel's Highlight marks the words, keeps the panel open on the colors, and clears the selection", async () => {
+  const panel = await menu.selectVerses(8);
+  assert.ok(panel, "the selection panel opened");
+  act(panel, "highlight").click();
+  await until(() => panel.querySelector(".desk-hl-dot"), "the colors");
+  assert.equal((await recordsOn("highlight", 8)).length, 1);
+  assert.equal(document.getSelection().rangeCount, 0, "the selection is cleared, so the color shows");
+  document.dispatchEvent(new window.Event("selectionchange"));
+  await settle(260);
+  assert.equal(panel.isConnected, true, "pressed, it stays though the selection has gone");
+});
+
+test("the last color used is the color of the highlight made or changed last, else the first color", () => {
+  const h = (color, modified) => ({ kind: "highlight", color, modified });
+  assert.equal(lastHighlightColor([]), COLORS[0]);
+  assert.equal(lastHighlightColor(null), COLORS[0]);
+  assert.equal(lastHighlightColor([h("green", "2026-11-01T00:00:00Z"), h("pink", "2026-11-03T00:00:00Z"), h("blue", "2026-11-02T00:00:00Z")]), "pink");
+  // Only highlights count, and only a color the site draws.
+  assert.equal(lastHighlightColor([h("blue", "2026-11-01T00:00:00Z"), { kind: "note", color: "pink", modified: "2026-11-05T00:00:00Z" }, h("plaid", "2026-11-06T00:00:00Z")]), "blue");
+});

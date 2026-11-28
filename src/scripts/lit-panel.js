@@ -35,11 +35,14 @@ export function currentPanel() {
  * not closed, since the panel may be a note editor holding unsaved words. A
  * bottom sheet spans the window and stays, as does a panel where the room left
  * is too small to hold one (panelRoom), and one the reader is dragging, whose
- * next move would put it back under the pointer.
+ * next move would put it back under the pointer. So does a footnote opened in
+ * the margin, which floats over the Notebook on purpose (BS-16;
+ * margin-footnote.js).
  */
 export function keepClearOfDock() {
   const el = openPanel?.el;
   if (!el || el.classList.contains("lit-panel--sheet") || el.classList.contains("lit-panel--dragging")) return;
+  if (el.classList.contains("lit-panel--margin")) return;
   const by = shiftClearOfDock(el.getBoundingClientRect(), panelRoom());
   if (by) el.style.left = `${(parseFloat(el.style.left) || 0) - by}px`;
 }

@@ -3,19 +3,20 @@
 // The pieces the reader tools' panels are built from, shared so every panel
 // behaves alike: the pointer that last pressed the page (a finger gets the
 // chip layout, a mouse the rows of a computer's menu), copying, the buttons
-// and their rows, the attribution line, snapping a selection to whole words,
-// and placing a panel beside a touch selection clear of the phone's own
-// selection UI. Chapter View's verse menu and selection panel
-// (chapter-tools.js) and the glossary's selection panel
-// (glossary-selection.js) use them. Moved here unchanged from
+// and their rows, the verse menu's and the selection panel's actions
+// (`verseActions`, from the one list in src/lib/verse-actions.mjs), the
+// attribution line, snapping a selection to whole words, and placing a panel
+// beside a touch selection clear of the phone's own selection UI. The Read
+// page's verse menu and selection panel (chapter-tools.js) and the glossary's
+// selection panel (glossary-selection.js) use them. Moved here from
 // chapter-tools.js when the glossary got a selection panel (2026-10-09).
-// The footnote popover's frame is here too, since /desk's LIT pane opens the
-// same popover (desk/lit-pane.js, phase 3e).
+// The footnote's frame is here too, since /desk's LIT pane opens the same
+// popover (desk/lit-pane.js, phase 3e).
 
 import { closePanel, panelMaxWidth } from "./lit-panel.js";
 import { panelRoom } from "./desk-frame.js";
-import { flyoutRow } from "./panel-flyout.js";
 import { iconNode } from "../lib/icons.mjs";
+import { TOP_ACTIONS, ROW_ACTIONS } from "../lib/verse-actions.mjs";
 
 // The kind of pointer that last pressed the page: "mouse", "touch" or "pen".
 // Both panels take their layout from it, not from the screen width: a finger
@@ -58,6 +59,14 @@ export async function copyToClipboard(text, html = null) {
   }
 }
 
+/** What a copy that failed says, on its button or under Copy. */
+export const COPY_FAILED = "Couldn’t copy. Try selecting the text.";
+
+/**
+ * A button that copies (its `onClick` returns false when the clipboard
+ * refused), says so in its own words, and closes the panel: the glossary's
+ * selection panel's. The verse menu's are `copyButton`.
+ */
 export function menuButton(label, onClick) {
   const btn = document.createElement("button");
   btn.type = "button";
@@ -66,14 +75,70 @@ export function menuButton(label, onClick) {
   btn.addEventListener("click", async () => {
     const done = await onClick();
     if (done === false) {
-      // Clipboard can fail (permissions policy, embedded webviews) —
-      // never fail silently.
-      btn.textContent = "Couldn’t copy — try selecting the text";
+      // Clipboard can fail (permissions policy, embedded webviews): never
+      // fail silently.
+      btn.textContent = COPY_FAILED;
       btn.classList.add("lit-panel__btn--error");
       return;
     }
     btn.textContent = "Copied ✓";
     btn.classList.add("lit-panel__btn--done");
+    setTimeout(closePanel, 700);
+  });
+  return btn;
+}
+
+/**
+ * A control on the kit's classes (src/styles/CLAUDE.md, "The kit"): `level`
+ * is the kit's (plain, tinted, danger), or "row" for a menu's item, with an
+ * icon before its words where `icon` names one.
+ */
+export function kitButton(label, { level = "plain", icon = null } = {}) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = level === "row" ? "kit-row" : `kit-btn kit-btn--${level}`;
+  b.textContent = label;
+  if (icon) b.prepend(iconNode(icon));
+  return b;
+}
+
+let live = null;
+
+/**
+ * Say what a press did, through a live region that was in the page before
+ * the words are, since a status made and filled in one moment is often not
+ * read (verse-image.js does the same, NB6-6). A timeout rather than a frame:
+ * a frame never comes in a tab that isn't showing.
+ */
+export function say(text) {
+  if (!live || !live.isConnected) {
+    live = document.createElement("div");
+    live.className = "sr-only";
+    live.setAttribute("role", "status");
+    document.body.appendChild(live);
+  }
+  live.textContent = "";
+  setTimeout(() => {
+    if (live) live.textContent = text;
+  }, 50);
+}
+
+/**
+ * One of Copy's choices (Copy link, Copy with footnotes, a part): the kit's
+ * button, which copies, says so in its own words (the check icon and
+ * "Copied", or why not), and closes the panel after a beat.
+ */
+export function copyButton(label, run, { level = "plain" } = {}) {
+  const btn = kitButton(label, { level });
+  btn.addEventListener("click", async () => {
+    const done = await run();
+    if (done === false) {
+      btn.textContent = COPY_FAILED;
+      say(COPY_FAILED);
+      return;
+    }
+    btn.replaceChildren(iconNode("check"), "Copied");
+    say("Copied.");
     setTimeout(closePanel, 700);
   });
   return btn;
@@ -91,7 +156,7 @@ export function withReference(text, ref) {
 /**
  * Buttons that share one row. The row is invisible except in the chip layout
  * (either panel opened by a finger), where they sit side by side, a
- * pair in exact halves. A missing button (null: Share… where there is no
+ * pair in exact halves. A missing button (null: Share text… where there is no
  * share sheet) leaves the rest the row.
  */
 export function panelRow(...items) {
@@ -103,48 +168,115 @@ export function panelRow(...items) {
   return row;
 }
 
+let choiceIds = 0;
+
 /**
- * The copy and share rows of the verse menu and the selection panel, which
- * offer the same actions under the same names (E39, BVJ 2026-11-06).
+ * The verse menu's and the selection panel's actions, built from the one list
+ * (src/lib/verse-actions.mjs; SITE-FEATHERBOA.md, "Beside scripture").
  *
- * A finger's chip layout stays flat: the three copies in one row, then
- * "Share text…" and "Share image…". A mouse or the keyboard gets rows: "Copy
- * text" (a press copies the text, as it always did; its chevron, "More ways to
- * copy", or hover or the right arrow open a flyout of Copy text, Copy link and
- * Copy with footnotes) and "Share" (a flyout of "Share text…", where there is a
- * share sheet, and "Share image…", whose questions replace it inside the
- * flyout, which stays open; closing it puts the button back). With no share
- * sheet the second row is just "Share image…".
+ * `top` is the row across the top, an icon and a word for each action. Each
+ * acts in one press and then shows its choices beneath the row, one action's
+ * at a time: the box of choices moves to just after the pressed button, so
+ * the choices follow it in the tab order, and the stylesheet draws them under
+ * the whole row (`.lit-panel__choices`). Every action stays hidden until its
+ * owner takes it (`action`): the panel takes Copy, and Study takes Highlight,
+ * Note, and Bookmark, so without Study the row is Copy alone.
  *
- * @param {{ touch: boolean,
- *   copies: [string, () => unknown][],
- *   shareBtn: HTMLButtonElement | null,
- *   image: HTMLElement,
- *   pointerFocus?: boolean }} o `copies` is [label, run] for Copy text, Copy
- *   link and Copy with footnotes; `image` is an imageStep.
- * @returns {HTMLElement[]}
+ * `rows` are the places under it, in the list's order (Add to sheet…, Add to
+ * collection…, Share…, Show in Notebook), each empty until `place` fills it.
+ *
+ * - `action(key, onPress, { choices, reset })`: shows the action's button and
+ *   runs `onPress({ button, show, hide })` on each press; `show(nodes)` puts
+ *   its choices beneath, `hide()` takes them away. `choices: false` (Note,
+ *   which opens the editor) gives it no disclosure state; `reset` runs when
+ *   its choices give way to another's.
+ * - `place(key, node)`: puts `node` in the row of that key.
+ *
+ * `onResize(before)` runs after the choices change the panel's height, with
+ * the panel's rectangle from before, so the caller can place it again.
+ *
+ * @param {{ chips?: boolean, onResize?: (before: DOMRect | null) => void }} [o]
  */
-export function actionRows({ touch, copies, shareBtn, image, pointerFocus = true }) {
-  const buttons = copies.map(([label, run]) => menuButton(label, run));
-  if (touch) return [panelRow(...buttons), panelRow(shareBtn, image)];
+export function verseActions({ chips = false, onResize = () => {} } = {}) {
+  const top = document.createElement("div");
+  top.className = "lit-panel__acts";
+  const box = document.createElement("div");
+  box.className = "lit-panel__choices";
+  box.id = `lit-panel-choices-${++choiceIds}`;
+  box.hidden = true;
 
-  const copyRow = flyoutRow("Copy text", buttons, {
-    main: menuButton(copies[0][0], copies[0][1]),
-    moreLabel: "More ways to copy",
-    pointerFocus,
-  });
-  if (!shareBtn) return [copyRow, panelRow(image)];
+  const buttons = new Map();
+  const resets = new Map();
+  let showing = null;
 
-  // The image step lives in the flyout, its first button ("Share image…") the
-  // flyout's second item; the questions, and a failure's reason, replace that
-  // button in place (E111). Closing the flyout puts the button back. A failed
-  // image leaves Share text… above its reason, and the step takes focus (NB3-2).
-  image.itemRole = "menuitem";
-  const shareRow = flyoutRow("Share", [shareBtn, image], {
-    pointerFocus,
-    onClose: () => image.reset(),
+  for (const a of TOP_ACTIONS) {
+    const b = kitButton(a.label, { level: chips ? "tinted" : "plain", icon: a.icon });
+    b.classList.add("lit-panel__act");
+    b.dataset.action = a.key;
+    b.hidden = true;
+    top.append(b);
+    buttons.set(a.key, b);
+  }
+  top.append(box);
+
+  const rows = ROW_ACTIONS.map((a) => {
+    const slot = document.createElement("div");
+    slot.className = "lit-panel__slot";
+    slot.dataset.slot = a.key;
+    return slot;
   });
-  return [copyRow, shareRow];
+
+  const panelRect = () => top.closest(".lit-panel")?.getBoundingClientRect() ?? null;
+
+  const putAway = () => {
+    if (!showing) return;
+    buttons.get(showing)?.setAttribute("aria-expanded", "false");
+    resets.get(showing)?.();
+    showing = null;
+  };
+
+  function show(key, nodes) {
+    const before = panelRect();
+    if (showing !== key) putAway();
+    const button = buttons.get(key);
+    box.replaceChildren(...nodes);
+    box.hidden = false;
+    button.after(box);
+    button.setAttribute("aria-expanded", "true");
+    showing = key;
+    onResize(before);
+  }
+
+  function hide() {
+    if (!showing && box.hidden) return;
+    const before = panelRect();
+    putAway();
+    box.hidden = true;
+    box.replaceChildren();
+    top.append(box);
+    onResize(before);
+  }
+
+  function action(key, onPress, { choices = true, reset = null } = {}) {
+    const button = buttons.get(key);
+    if (!button) throw new Error(`no top action "${key}"`);
+    button.hidden = false;
+    if (choices) {
+      button.setAttribute("aria-expanded", "false");
+      button.setAttribute("aria-controls", box.id);
+    }
+    if (reset) resets.set(key, reset);
+    button.addEventListener("click", () => onPress({ button, show: (nodes) => show(key, nodes), hide }));
+    return button;
+  }
+
+  function place(key, node) {
+    const slot = rows.find((r) => r.dataset.slot === key);
+    if (!slot) throw new Error(`no row "${key}"`);
+    slot.append(node);
+  }
+
+  return { top, rows, action, place, hide, showing: () => showing };
 }
 
 // Word characters for snapping. An apostrophe or hyphen counts only between
@@ -287,10 +419,11 @@ export function placeClearOfSelection(rect) {
 }
 
 /**
- * A footnote popover's frame: a dialog headed `title`, with a × that closes
- * it, holding a copy of the note's body (its backlink removed). Chapter View's
- * popover (chapter-tools.js) adds its "See in footnotes" link after; /desk's
- * LIT pane uses it as it is. The caller shows it with showPanel.
+ * A footnote's frame: a dialog headed `title`, with a × that closes it (the
+ * kit's icon alone), holding a copy of the note's body (its backlink removed).
+ * The Read page's footnote (margin-footnote.js) adds its grip and "In the
+ * notes ↓"; /desk's LIT pane uses it as it is. The caller shows it with
+ * showPanel.
  *
  * @param {{ title: string, label: string, body: Element | null }} options
  *   `label` names the dialog for a screen reader when `title` isn't enough.
@@ -312,7 +445,7 @@ export function footnotePanel({ title, label = title, body }) {
 
   const closeBtn = document.createElement("button");
   closeBtn.type = "button";
-  closeBtn.className = "lit-panel__close";
+  closeBtn.className = "kit-icon lit-panel__close";
   closeBtn.setAttribute("aria-label", "Close footnote");
   closeBtn.append(iconNode("close"));
   closeBtn.addEventListener("click", closePanel);

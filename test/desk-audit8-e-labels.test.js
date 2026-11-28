@@ -72,13 +72,13 @@ test("GF8c-9: a cut name passes the record check (code points, not graphemes)", 
 
 // GF8c-10: noteOpening's comma.
 test("GF8c-10: no comma after a quotation that ends in its own closing mark or a dash", () => {
-  assert.equal(noteOpening({ quote: { exact: "said, “Come and see.”" } }, "John 1:39"), "My note on ‘said, “Come and see.”’ John 1:39: ");
-  assert.equal(noteOpening({ quote: { exact: "Is it I, Lord?”" } }, "Matthew 26:22"), "My note on ‘Is it I, Lord?”’ Matthew 26:22: ");
-  assert.equal(noteOpening({ quote: { exact: "a voice—" } }, "John 12:28"), "My note on ‘a voice—’ John 12:28: ");
-  assert.equal(noteOpening({ quote: { exact: "in Christ Jesus" } }, "Romans 8:1"), "My note on ‘in Christ Jesus,’ Romans 8:1: ", "the ordinary comma stays");
+  assert.equal(noteOpening({ quote: { exact: "said, “Come and see.”" } }, "John 1:39"), "Your note on ‘said, “Come and see.”’ John 1:39: ");
+  assert.equal(noteOpening({ quote: { exact: "Is it I, Lord?”" } }, "Matthew 26:22"), "Your note on ‘Is it I, Lord?”’ Matthew 26:22: ");
+  assert.equal(noteOpening({ quote: { exact: "a voice—" } }, "John 12:28"), "Your note on ‘a voice—’ John 12:28: ");
+  assert.equal(noteOpening({ quote: { exact: "in Christ Jesus" } }, "Romans 8:1"), "Your note on ‘in Christ Jesus,’ Romans 8:1: ", "the ordinary comma stays");
 });
 
 test("GF8c-10: a question or exclamation mark keeps its place with no comma", () => {
-  assert.equal(noteOpening({ quote: { exact: "against us?" } }, "Romans 8:31"), "My note on ‘against us?’ Romans 8:31: ");
-  assert.equal(noteOpening({ quote: { exact: "Stand up!" } }, "Mark 2:11"), "My note on ‘Stand up!’ Mark 2:11: ");
+  assert.equal(noteOpening({ quote: { exact: "against us?" } }, "Romans 8:31"), "Your note on ‘against us?’ Romans 8:31: ");
+  assert.equal(noteOpening({ quote: { exact: "Stand up!" } }, "Mark 2:11"), "Your note on ‘Stand up!’ Mark 2:11: ");
 });

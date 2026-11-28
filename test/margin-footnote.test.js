@@ -1,0 +1,305 @@
+// A footnote opened from its letter on the Read page (SITE-FEATHERBOA.md,
+// "The margin"; RP-11 to RP-18, RP-26, BS-16, BS-17, WB-21;
+// src/scripts/margin-footnote.js): in the 320 margin beside its line where
+// the window has one, else the popover; one at a time, swapped by another
+// letter, closed by its ×, Escape, or a press elsewhere; the whole note,
+// scrolling inside itself past the window's height; "In the notes ↓" at its
+// foot, which Study (or part three's sheet) may answer, else it goes to the
+// list. happy-dom has no layout, so the text's and the letter's boxes are
+// stand-ins the test sets. Compare ids and booleans, never two elements.
+
+import { test, beforeEach, afterEach } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { resetDom, window } from "./helpers/browser-env.mjs";
+
+let small = false;
+window.matchMedia = (q) => ({ matches: /max-width:\s*640px/.test(q) ? small : false, addEventListener() {}, removeEventListener() {} });
+globalThis.matchMedia = window.matchMedia;
+
+const { marginSpot, marginTop, FOOTNOTE_LEAST, MARGIN_EDGE, TAB_ROOM } = await import("../src/scripts/margin-footnote.js");
+const { attachChapter } = await import("../src/scripts/chapter-tools.js");
+const { closePanel, currentPanel, keepClearOfDock } = await import("../src/scripts/lit-panel.js");
+const notes = await import("../src/lib/desk-notes.mjs");
+
+const repo = new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
+const root = document.documentElement;
+let viewport = 1425;
+Object.defineProperty(root, "clientWidth", { configurable: true, get: () => viewport });
+Object.defineProperty(window, "innerHeight", { configurable: true, get: () => 900 });
+Object.defineProperty(window, "innerWidth", { configurable: true, get: () => viewport + 15 });
+
+beforeEach(() => {
+  resetDom();
+  small = false;
+  viewport = 1425;
+  for (const a of ["data-desk", "data-desk-panel", "data-desk-shown"]) root.removeAttribute(a);
+});
+
+afterEach(() => closePanel({ force: true }));
+
+/**
+ * A chapter's text and its footnote list. `prefix` makes it a chapter read on
+ * into (its ids prefixed, each letter keeping the plain id in data-fn).
+ */
+function chapter({ prefix = "", textRight = 992.5 } = {}) {
+  const article = document.createElement("article");
+  article.className = prefix ? "read-on__chapter" : "chapter";
+  if (!prefix) {
+    article.dataset.lastReadBook = "john";
+    article.dataset.lastReadChapter = "3";
+  }
+  article.innerHTML = `
+    <div class="chapter-paragraphs">
+      <p><span data-verse="1"><sup class="vn" id="${prefix}v1">1</sup>Words<sup class="fn-ref"><a href="#${prefix}fn-a" id="${prefix}fnref-a" data-fn="fn-a">a</a></sup>
+      and more<sup class="fn-ref"><a href="#${prefix}fn-b" id="${prefix}fnref-b" data-fn="fn-b">b</a></sup>.</span></p>
+    </div>
+    <div class="footnotes-wrap"><ol class="footnotes">
+      <li id="${prefix}fn-a"><div class="fn-body"><p>The first note, whole.</p></div></li>
+      <li id="${prefix}fn-b"><div class="fn-body"><p>The second note.</p></div></li>
+    </ol></div>`;
+  document.body.append(article);
+  const text = article.querySelector(".chapter-paragraphs");
+  text.getBoundingClientRect = () => ({ left: textRight - 660, right: textRight, top: 0, bottom: 2000, width: 660, height: 2000, x: textRight - 660, y: 0 });
+  for (const a of article.querySelectorAll(".fn-ref a")) {
+    a.getBoundingClientRect = () => ({ left: 500, right: 506, top: 300, bottom: 314, width: 6, height: 14, x: 500, y: 300 });
+  }
+  return { article, text, letter: (l) => article.querySelector(`#${prefix}fnref-${l}`), note: (l) => article.querySelector(`#${prefix}fn-${l}`) };
+}
+
+const panel = () => document.querySelector(".lit-panel");
+const panels = () => document.querySelectorAll(".lit-panel").length;
+const click = (el) => el.dispatchEvent(new window.MouseEvent("click", { bubbles: true, cancelable: true }));
+const link = () => [...panel().querySelectorAll("a")].find((x) => x.textContent === "In the notes ↓");
+
+// ---------- Where it opens ----------
+
+test("the margin's spot: --space-5 right of the text, the margin's 296 wide, narrower to the room, and none under the least", () => {
+  assert.deepEqual(marginSpot({ textRight: 992.5, viewport: 1425 }), { left: 1016.5, width: 296 });
+  // 1100 with the Notebook minimized: its tab takes its room.
+  const tabbed = marginSpot({ textRight: 763.5, viewport: 1085, tab: true });
+  assert.equal(tabbed.left, 787.5);
+  assert.equal(tabbed.width, 1085 - MARGIN_EDGE - TAB_ROOM - 787.5);
+  // The panel showing: the footnote floats over it, so only the window's edge counts.
+  assert.equal(marginSpot({ textRight: 763.5, viewport: 1085 }).width, 1085 - MARGIN_EDGE - 787.5);
+  // 1100 with the Notebook closed: the text is centered and the margin too narrow.
+  assert.equal(marginSpot({ textRight: 872.5, viewport: 1085 }), null);
+  const least = 992.5 + 24 + FOOTNOTE_LEAST + MARGIN_EDGE;
+  assert.equal(marginSpot({ textRight: 992.5, viewport: least }).width, FOOTNOTE_LEAST);
+  assert.equal(marginSpot({ textRight: 992.5, viewport: least - 1 }), null);
+});
+
+test("it keeps the reader's notes' width, edge, and tab room (src/lib/desk-notes.mjs)", () => {
+  assert.equal(MARGIN_EDGE, notes.EDGE);
+  assert.equal(TAB_ROOM, notes.TAB_ROOM);
+  assert.equal(marginSpot({ textRight: 0, viewport: 10000 }).width, notes.NOTE_WIDTH);
+  assert.equal(marginSpot({ textRight: 0, viewport: 10000 }).left, notes.NOTE_GAP);
+});
+
+test("its top is level with the letter's line, moved up to keep its foot in the window, never above its top", () => {
+  assert.equal(marginTop({ lineTop: 300, height: 200, viewH: 900 }), 300);
+  assert.equal(marginTop({ lineTop: 800, height: 200, viewH: 900 }), 900 - 12 - 200);
+  assert.equal(marginTop({ lineTop: 300, height: 2000, viewH: 900 }), 12, "taller than the window: from its top, scrolling inside");
+  assert.equal(marginTop({ lineTop: -40, height: 100, viewH: 900 }), 12);
+});
+
+// ---------- Opening, swapping, closing ----------
+
+test("a letter opens its footnote in the margin beside its line, whole, with its grip and “In the notes ↓”", () => {
+  const ch = chapter();
+  attachChapter(ch.text);
+  click(ch.letter("a"));
+  const p = panel();
+  assert.ok(p, "a panel opened");
+  assert.equal(p.classList.contains("lit-panel--margin"), true);
+  assert.equal(p.classList.contains("lit-panel--fn"), true);
+  assert.equal(p.style.left, "1016.5px");
+  assert.equal(p.style.width, "296px");
+  assert.equal(p.style.top, "307px", "level with the letter's line");
+  assert.equal(p.querySelector(".lit-panel__heading").textContent, "Footnote a");
+  assert.match(p.querySelector(".lit-panel__body").textContent, /The first note, whole\./);
+  assert.ok(link(), "“In the notes ↓” at its foot");
+  assert.equal(link().getAttribute("href"), "#fn-a");
+  assert.equal(link().classList.contains("kit-btn") && link().classList.contains("kit-btn--plain"), true, "the kit's plain button");
+  assert.equal(/Read the whole note/.test(p.textContent), false);
+  const header = p.querySelector(".lit-panel__header");
+  assert.equal(header.classList.contains("lit-panel__header--drag"), true, "it drags by its header");
+  assert.ok(header.querySelector(".lit-panel__grip"));
+  assert.equal(p.querySelector(".lit-panel__close").classList.contains("kit-icon"), true, "its × is the kit's icon alone");
+  assert.equal(currentPanel()?.trigger?.id, "fnref-a");
+});
+
+test("another letter swaps it; its own letter again closes it", () => {
+  const ch = chapter();
+  attachChapter(ch.text);
+  click(ch.letter("a"));
+  click(ch.letter("b"));
+  assert.equal(panels(), 1, "one at a time");
+  assert.equal(panel().querySelector(".lit-panel__heading").textContent, "Footnote b");
+  click(ch.letter("b"));
+  assert.equal(panels(), 0);
+});
+
+test("its ×, Escape, and a press elsewhere close it", () => {
+  const ch = chapter();
+  attachChapter(ch.text);
+  click(ch.letter("a"));
+  click(panel().querySelector(".lit-panel__close"));
+  assert.equal(panels(), 0, "×");
+  click(ch.letter("a"));
+  document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  assert.equal(panels(), 0, "Escape");
+  click(ch.letter("a"));
+  click(document.body);
+  assert.equal(panels(), 0, "a press elsewhere");
+});
+
+test("Study's Pin is offered before it is placed, with the note named as today", () => {
+  const ch = chapter();
+  attachChapter(ch.text);
+  let seen = null;
+  const listen = (e) => {
+    seen = { id: e.detail.note.id, book: e.detail.book ?? null, inPanel: e.detail.panel.classList.contains("lit-panel--fn") };
+    const pin = document.createElement("button");
+    pin.className = "test-pin";
+    e.detail.panel.append(pin);
+  };
+  document.addEventListener("lit:footnote-actions", listen);
+  click(ch.letter("a"));
+  document.removeEventListener("lit:footnote-actions", listen);
+  assert.deepEqual(seen, { id: "fn-a", book: null, inPanel: true });
+  assert.ok(panel().querySelector(".test-pin"));
+});
+
+test("it floats over the Notebook: the Notebook growing doesn't push it aside (BS-16)", () => {
+  const ch = chapter();
+  attachChapter(ch.text);
+  root.setAttribute("data-desk-panel", "open");
+  root.setAttribute("data-desk-shown", "");
+  root.style.setProperty("--desk-dock-width", "420px");
+  click(ch.letter("a"));
+  const left = panel().style.left;
+  keepClearOfDock();
+  assert.equal(panel().style.left, left);
+  root.style.removeProperty("--desk-dock-width");
+});
+
+test("the minimized Notebook's tab narrows it; with no room it opens as the popover, whole, with the same link (RP-26)", () => {
+  root.setAttribute("data-desk-panel", "open"); // minimized: no data-desk-shown
+  viewport = 1085;
+  let ch = chapter({ textRight: 763.5 });
+  attachChapter(ch.text);
+  click(ch.letter("a"));
+  assert.equal(panel().classList.contains("lit-panel--margin"), true);
+  assert.equal(panel().style.width, `${1085 - 16 - 40 - 787.5}px`);
+  closePanel({ force: true });
+  resetDom();
+  ch = chapter({ textRight: 872.5 });
+  attachChapter(ch.text);
+  click(ch.letter("a"));
+  assert.equal(panel().classList.contains("lit-panel--margin"), false, "the popover");
+  assert.equal(panel().classList.contains("lit-panel--fn"), true);
+  assert.ok(link(), "the same “In the notes ↓”");
+  assert.equal(panel().querySelector(".lit-panel__header").classList.contains("lit-panel__header--drag"), true, "it drags too");
+});
+
+test("on a phone it is the bottom sheet, with the link and no grip", () => {
+  small = true;
+  const ch = chapter();
+  attachChapter(ch.text);
+  click(ch.letter("a"));
+  assert.equal(panel().classList.contains("lit-panel--sheet"), true);
+  assert.ok(link());
+  assert.equal(panel().querySelector(".lit-panel__grip"), null);
+});
+
+// ---------- "In the notes ↓" ----------
+
+test("“In the notes ↓” asks first: Study answering it opens the note there, and the footnote closes", () => {
+  const ch = chapter();
+  attachChapter(ch.text);
+  click(ch.letter("a"));
+  let detail = null;
+  const answer = (e) => {
+    detail = { ...e.detail, cancelable: e.cancelable };
+    e.preventDefault();
+  };
+  document.addEventListener("lit:footnote-home", answer);
+  click(link());
+  document.removeEventListener("lit:footnote-home", answer);
+  assert.deepEqual(detail, { id: "fn-a", book: "john", chapter: 3, cancelable: true });
+  assert.equal(panels(), 0, "closed");
+  assert.equal(window.location.hash, "", "the address is left alone");
+});
+
+test("left alone, it goes to the note in the list, and focus with it", () => {
+  const ch = chapter();
+  attachChapter(ch.text);
+  const note = ch.note("a");
+  note.getClientRects = () => [{ top: 0 }];
+  let scrolled = false;
+  note.scrollIntoView = () => (scrolled = true);
+  click(ch.letter("a"));
+  click(link());
+  assert.equal(panels(), 0);
+  assert.equal(scrolled, true);
+  assert.equal(window.location.hash, "#fn-a");
+  assert.equal(document.activeElement?.id, "fn-a");
+});
+
+test("left alone with the list out of the flow, it stays open rather than go nowhere", () => {
+  const ch = chapter();
+  attachChapter(ch.text);
+  ch.note("a").getClientRects = () => [];
+  click(ch.letter("a"));
+  click(link());
+  assert.equal(panels(), 1);
+});
+
+test("on a chapter read on into, the event names that chapter and the note's id on the page, and the address stays", () => {
+  chapter();
+  const four = chapter({ prefix: "john-4-" });
+  attachChapter(four.text, { book: "john", chapter: 4, label: "John 4" });
+  let pinFor = null;
+  const pins = (e) => (pinFor = { id: e.detail.note.id, book: e.detail.book, chapter: e.detail.chapter });
+  document.addEventListener("lit:footnote-actions", pins);
+  click(four.letter("a"));
+  document.removeEventListener("lit:footnote-actions", pins);
+  assert.deepEqual(pinFor, { id: "fn-a", book: "john", chapter: 4 }, "Pin names the note by its own page's id");
+  assert.equal(link().getAttribute("href"), "#john-4-fn-a");
+  let detail = null;
+  const listen = (e) => (detail = e.detail);
+  document.addEventListener("lit:footnote-home", listen);
+  four.note("a").getClientRects = () => [{ top: 0 }];
+  four.note("a").scrollIntoView = () => {};
+  click(link());
+  document.removeEventListener("lit:footnote-home", listen);
+  assert.deepEqual(detail, { id: "john-4-fn-a", book: "john", chapter: 4 });
+  assert.equal(window.location.hash, "", "a chapter read on into leaves the address alone");
+  assert.equal(document.activeElement?.id, "john-4-fn-a");
+});
+
+// ---------- The styles ----------
+
+test("the styles: it stops at the window's edges and scrolls inside itself; in the margin it slides in at Settled, the popover at Quick", () => {
+  const css = readFileSync(join(repo, "src/styles/reading-page.css"), "utf8");
+  assert.match(css, /\.lit-panel--fn:not\(\.lit-panel--sheet\)\s*\{\s*max-height:\s*calc\(100vh - 2 \* var\(--space-3\)\);/);
+  assert.match(css, /\.lit-panel--margin\s*\{[^}]*animation:\s*lit-fn-in var\(--dur-settled\) var\(--ease\);/);
+  assert.match(css, /\.lit-panel--fn:not\(\.lit-panel--margin, \.lit-panel--sheet\)\s*\{\s*animation:\s*lit-fn-pop var\(--dur-quick\) var\(--ease\);/);
+  const global = readFileSync(join(repo, "src/styles/global.css"), "utf8");
+  assert.match(global, /\.lit-panel--footnote\s*\{[^}]*overflow-y:\s*auto;/);
+});
+
+test("no “Read the whole note” anywhere (RP-18)", () => {
+  const found = [];
+  const walk = (dir) => {
+    for (const name of readdirSync(dir)) {
+      const p = join(dir, name);
+      if (statSync(p).isDirectory()) walk(p);
+      else if (/\.(js|mjs|ts|astro|md)$/.test(name) && /Read the whole note/.test(readFileSync(p, "utf8"))) found.push(p);
+    }
+  };
+  walk(join(repo, "src"));
+  assert.deepEqual(found, []);
+});

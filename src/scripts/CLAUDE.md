@@ -15,7 +15,12 @@ From the root's project tree.
                      #   read-view-redirect, Read View's old addresses;
                      #   search-core + searchbar + search — see "Search" below;
                      #   lit-panel, the one floating panel every reader tool
-                     #   shares; ref-preview, scripture reference previews;
+                     #   shares; margin-footnote, the footnote a letter
+                     #   opens, in the margin beside its line or as the
+                     #   popover where there is no margin (its Pin is
+                     #   Study's; "In the notes ↓" sends lit:footnote-home);
+                     #   panel-drag, a panel dragged aside by its header;
+                     #   ref-preview, scripture reference previews;
                      #   last-read + continue-reading, "Continue reading";
                      #   term-lens, the reading page's term underline and card;
                      #   header-search, the header's magnifier (its
@@ -83,8 +88,8 @@ resolves on a chapter the page has read on into: `prepareLitBlocks`
 `verseParts()` in `chapter-tools.js` groups a verse's `data-verse` spans by
 their **outermost** block, so a poetry quotation is one part rather than one
 per line, and narrows each part to that verse's spans, so a blockquote holding
-two verses doesn't hand back both. When a verse has more than one part the
-verse menu grows an "Or copy one part" group, one button per part, copying the
+two verses doesn't hand back both. When a verse has more than one part, Copy's
+choices in the verse menu end with an "Or copy one part" group, one button per part, copying the
 part's text plus the reference plus `#<block-id>`. Text set as lines — a
 blockquote, or a paragraph broken with `<br>` — keeps its line breaks (for
 poetry the line structure is part of what is being quoted); prose parts join
@@ -123,10 +128,10 @@ Four owner decisions (2026-09) shape it:
 3. **The link is the ordinary verse link** (`#v16`, `#v16-17`), not a
    `#:~:text=` fragment, which would be long and silently fall back whenever
    the words cross a footnote letter.
-4. **Ordinary Copy is left alone.** The reference is only ever added on
-   request. Appending it to Ctrl+C was rejected as clipboard hijacking.
+4. **Ordinary copying (Ctrl+C) is left alone.** The reference is only ever
+   added on request. Appending it to Ctrl+C was rejected as clipboard hijacking.
 
-**`joinPieces` is the one join rule** behind both panels' Copy text, the
+**`joinPieces` is the one join rule** behind both panels' Copy, the
 per-part copy, and a verse image, so selecting whole verses
 copies exactly what the verse menu does (checked against every verse and
 adjacent pair on 15 chapters). Don't give the selection its own joiner. The
@@ -180,111 +185,153 @@ screen-reader route to the same copy.
 ### One set of actions, two ways in
 
 The verse menu and the selection panel offer **the same actions under the
-same names** (owner, 2026-09-29): **Copy text** (the words, the reference and
-the verse link), **Copy link**, **Copy with footnotes** (the handout; see
-"Printing and handouts"), **Share text…** and **Share image…**. ("Copy verse" can't name half a verse, hence
-"Copy text.") "Share text…" is the share sheet, with the words and the link
-(E39, 2026-11-06); "Share image…" has its ellipsis because it opens questions
-(E111, 2026-11-12). Only the verse menu's extras are its own: "Or copy one part" and the range hint, both about whole verses. Both
-panels build from the same pieces (`menuButton`, `shareButton`, `imageStep`,
-`panelRow`, `flyoutRow`; the shared ones are in `src/scripts/panel-pieces.js`
-and `panel-flyout.js`, and `actionRows` in `panel-pieces.js` lays the copy
-and share rows out for both), so keep them in step.
+same names, in the same order** (owner, 2026-09-29; Featherboa's BS-09),
+**built from one list, `src/lib/verse-actions.mjs`** (`SITE-FEATHERBOA.md`,
+"Beside scripture"): **Highlight, Note, Bookmark, and Copy across the top**,
+an icon and a word each, then the rows **Add to sheet…, Add to collection…,
+Share…, and Show in Notebook**. The list is pure (keys, words, icons, and
+which are Study's), so shared code imports it, and
+`test/desk-verse-menu-order.test.js` holds both panels to it. An action's
+name, order or icon changes there and nowhere else; `labelOf(key)` names one
+anywhere. Only the verse menu's extras are its own: the range hint and "Or
+copy one part" (under Copy's choices), both about whole verses. **The two
+panels are 420px wide** (times `--panel-scale`; a footnote's is 380), so the
+four keep one line in the controls' face (they need 384px); OpenDyslexic's
+wrap whole, and a phone's sheet keeps its full width (`global.css`).
 
-**A mouse or the keyboard gets two flyout rows; a finger's chips stay flat**
-(BVJ, 2026-11-06, E39, for every reader). Featherboa replaces this layout:
-Highlight, Note, Bookmark, and Copy across the top, each showing its
-choices beneath it once pressed (Copy link and Copy with footnotes under
-Copy), and Share… holding Share text…, Share image…, and Print, in both
-panels (`SITE-FEATHERBOA.md`, "Beside scripture"). Until it is built, this
-holds. **"Copy text"** is a split row:
-pressing the row copies the text exactly as before (one press); its chevron,
-named "More ways to copy", hover (which never takes focus) or the right arrow
-open a flyout of Copy text, Copy link and Copy with footnotes. **"Share"** is
-a flyout of "Share text…" (only where the browser has a share sheet) and
-"Share image…"; choosing Share image… keeps the flyout open and the image
-questions (Ink or Paper, Square or Story) replace that item inside it (BVJ,
-2026-11-12, E111). Closing the flyout puts the item back (`flyoutRow`'s
-`onClose` calls the step's `reset`), and the flyout stays open while the
-pointer rests on it or focus is in it, re-checked when its close timer fires,
-so a step swapping its buttons doesn't shut it. Where there is no share sheet
-the row is a flat "Share image…" button. The flyout is `flyoutRow` in `panel-flyout.js`, the one
-implementation the Study Desk's "Bookmark ▸" and "Print ▸" use too (desk code
-imports it; this file never imports desk code): a trigger with
-`aria-haspopup="menu"` and `aria-expanded`, a `role="menu"` fixed to the
-window (`.lit-flyout*` in `global.css`), hover opens, a click, Enter or → move
-focus in, Escape or ← step back. **In every menu, here and on the Study Desk,
-the arrow keys, Home and End pass over a disabled item** (`disabled` or
-`aria-disabled="true"`; BVJ, 2026-11-07, DK3-7), and opening a menu focuses
-its first item that isn't; a disabled line that can't be used shows its
-reason beside it for the eye. **That reason is also the menu's description**,
-since a reader who arrows never lands on the line: the menu carries
-`aria-describedby` to a visually hidden note that says "Add pane is
-unavailable: needs a larger window." for each such line (`describeUnavailable`
-in `desk/menu-reasons.js`; call `refresh()` whenever a line's state or reason
-changes while the menu is open). A line disabled with no reason (a busy
-button) adds nothing. **No menu or flyout runs past the window's foot**
-(E179; BVJ, 2026-11-19): one whose lines change while it is open (Add pane's
-sides, then its kinds) is placed again at each step, and one taller than its
-room stops 8px from the window's edge and scrolls inside itself. A menu fixed
-to the window closes on any scroll outside it, so a foot off the screen could
-never be read; one hanging in a scrolling page could be, but only by
-scrolling the page. A new menu follows all three. The selection panel passes
-`pointerFocus: false`, so a mouse click never moves focus into it (the panel
-never takes focus; a keyboard press does). **A click on a flyout that hover
-opened takes it rather than shutting it** (Audit 3, NB3-1): the pointer opens
-it on the way to the row, so that click is the one the reader came to make;
-only a click on one a click or a key opened closes it. Being fixed to the
-window, it can't follow its row, so a scroll or a press anywhere else (the
-panel's grip included) closes it (NB3-12), and it never hides with focus
-inside: focus goes back to the row first. A row of buttons in it is
-`role="none"` and a line of words describes the menu (`aria-describedby`)
-rather than sitting in it (NB3-11). **A failed image gives Share text…
-back** (NB3-2): when the image step ends in "Too long" or "Couldn't make the
-image", the reason takes the step's place in the flyout with Share text…
-still above it and a keyboard reader's focus on the reason; in the chip
-layout the step drops `lit-image--open`, which gives the Share text… chip
-back beside it. No explanatory hint text is added
-to either panel. The verse-number menu stays the keyboard and screen-reader
-route to all of it.
+**`verseActions` (`panel-pieces.js`) builds the frame**: the top row with
+every action hidden, and an empty place for each row. `chapter-tools.js`
+takes Copy and Share… itself (`panelActions`) and offers the panel through
+`lit:panel-actions` with two functions, by which Study takes the rest by key
+(`desk/actions.js`, `desk/sheets/sheet-add.js`,
+`desk/collections/collection-add.js`): `action(key, onPress, { choices,
+reset })` shows a top action and runs `onPress({ button, show, hide })` on
+each press, and `place(key, node)` fills a row (`"print"` goes inside
+Share…). A place is fixed, so the order holds whenever Study answers
+(`desk/first-stage.js` replays the event into a panel already open).
+`append` stays for a listener that only adds at the foot (the glossary's,
+below). **Without Study the top row is Copy alone** and Share… the one row;
+this file never imports desk code.
+
+**Each top action acts in one press, then shows its choices beneath it**
+(BS-02), one action's at a time. **Copy** copies the text (the words, the
+reference and the verse link, in both clipboard flavors; "Copy verse"
+couldn't name half a verse), its word turns to "Copied" with a check, and
+its choices are **Copy link**, **Copy with footnotes** (the handout; see
+"Printing and handouts"), and a single verse's parts. A copy the browser
+refuses puts "Couldn’t copy. Try selecting the text." over the choices
+(`role="alert"`), and Copy keeps its word. **Highlight, Note, and Bookmark
+are Study's** (`desk/actions.js`; bookmarks are `desk/CLAUDE.md`, rule 13):
+Highlight marks in the last color used and offers the four colors and Remove
+highlight; Bookmark adds one to a verse with none and opens its form, or
+shows that bookmark's choices; Note opens the editor in the menu's place, so
+it has no choices (`aria-haspopup="dialog"`). **Focus stays on the pressed
+button** (`aria-expanded`, `aria-controls`), and the box of choices
+(`.lit-panel__choices`) moves to just after it, so Tab reaches them next
+while the stylesheet draws them under the whole row. Pressing another action
+puts the first's choices away and gives Copy its word back. What a press did
+is said (`say`, a polite live region), since a button's new word isn't
+announced. **A panel whose choices change its height is placed again**
+(`panelShift`): one above its verse keeps its foot, so the verse stays
+clear, and goes below the verse once it no longer fits above; one below its
+verse, or one the reader has dragged, stays put, moved up only as far as the
+window's foot needs (E179).
+
+**Share… is a flyout** of **Share text…** (the share sheet, with the words
+and the link, E39; only where the browser has one), **Share image…** (its
+ellipsis because it opens questions, E111), and Study's **Print…** (the Read
+page's own chapter only; `desk/CLAUDE.md`, rule 19). Share image…'s
+questions (Ink or Paper, then Square or Story) replace it inside the flyout,
+and Print…'s three choices replace it the same way; starting one step puts
+the other back, and closing the flyout puts both back (`flyoutRow`'s
+`onClose`). With no share sheet and no Print, Share… holds Share image…
+alone. **Add to sheet… and Add to collection… are flyouts too** (Study's;
+SE-30). **Show in Notebook**, the last row, opens the Notebook's This verse
+at the menu's first verse, on every chapter the page holds (BS-08, BS-20,
+WB-14). /desk's LIT pane has neither it nor Print.
+
+**`flyoutRow` (`panel-flyout.js`) is the one flyout**, the panels' and
+Study's rows' (desk code imports it): a kit button with its icon, its words
+and a chevron, carrying `aria-haspopup="menu"` and `aria-expanded`, opens a
+`role="menu"` fixed to the window (`.lit-flyout*` in `global.css`); hover
+opens it, a click, Enter or → move focus in, Escape or ← step back. It stays
+open while the pointer rests on it or focus is in it, re-checked when its
+close timer fires, so a step swapping its buttons doesn't shut it. **In
+every menu, here and on the Study Desk, the arrow keys, Home and End pass
+over a disabled item** (`disabled` or `aria-disabled="true"`; BVJ,
+2026-11-07, DK3-7), and opening a menu focuses its first item that isn't; a
+disabled line that can't be used shows its reason beside it for the eye.
+**That reason is also the menu's description**, since a reader who arrows
+never lands on the line: the menu carries `aria-describedby` to a visually
+hidden note that says "Add pane is unavailable: needs a larger window." for
+each such line (`describeUnavailable` in `desk/menu-reasons.js`; call
+`refresh()` whenever a line's state or reason changes while the menu is
+open). A line disabled with no reason (a busy button) adds nothing. **No
+menu or flyout runs past the window's foot** (E179; BVJ, 2026-11-19): one
+whose lines change while it is open (Add pane's sides, then its kinds) is
+placed again at each step, and one taller than its room stops 8px from the
+window's edge and scrolls inside itself. A menu fixed to the window closes
+on any scroll outside it, so a foot off the screen could never be read; one
+hanging in a scrolling page could be, but only by scrolling the page. A new
+menu follows all three. The selection panel passes `pointerFocus: false`,
+so a mouse click never moves focus into it (the panel never takes focus; a
+keyboard press does). **A click on a flyout that hover opened takes it
+rather than shutting it** (Audit 3, NB3-1): the pointer opens it on the way
+to the row, so that click is the one the reader came to make; only a click
+on one a click or a key opened closes it. Being fixed to the window, it
+can't follow its row, so a scroll or a press anywhere else (the panel's
+grip included) closes it (NB3-12), and it never hides with focus inside:
+focus goes back to the row first. A row of buttons in it is `role="none"`
+and a line of words describes the menu (`aria-describedby`) rather than
+sitting in it (NB3-11). **A failed image gives Share text… back** (NB3-2):
+when the image step ends in "Too long" or "Couldn't make the image", the
+reason takes the step's place in the flyout with Share text… still above it
+and a keyboard reader's focus on the reason; in the chip layout the step
+drops `lit-image--open`, which gives the Share text… chip back beside it. No
+explanatory hint text is added to either panel. The verse-number menu stays
+the keyboard and screen-reader route to all of it.
 
 **The glossary has a selection panel too** (owner, 2026-10-09), for every
 reader: selecting words in an entry's definition offers **Copy entry text**
 (the words, "— Glossary: Flesh (LIT)" and the entry's link) and **Copy entry
-link** (`src/scripts/glossary-selection.js`). It is Chapter View's selection
-panel in miniature, built from `panel-pieces.js` with the same settling,
-placement, word snapping and never-take-focus rules, clamped to one entry's
-definition. It sends `lit:panel-actions` (`view: "glossary"`), so the Study
-Desk adds its "My Notebook" row to it as it does in scripture. The entry's
+link** (`src/scripts/glossary-selection.js`). It is the Read page's
+selection panel in miniature, built from `panel-pieces.js` (`menuButton`,
+`panelRow`) with the same settling, placement, word snapping and
+never-take-focus rules, clamped to one entry's definition. It sends
+`lit:panel-actions` (`view: "glossary"`, with `append` alone) for Study's
+note on an entry (`desk/prose-actions.js`, off in version 1). The entry's
 copy-link button says what it does in words, "Copy link," beside the copy
 icon (Featherboa's GL-10: copy is not one of the icons that may stand
 alone, `Icon.astro`), so it has no tooltip; it was a copy icon with a chain
 on its front sheet and hover text (owner, 2026-10-09), since a bare chain
 reads as a link that goes somewhere.
 
-**Opened by a finger, both use the chip layout** (`.lit-panel--chips`): tinted
-buttons side by side in rows (`panelRow`), the three copies in one and
-Share text… with Share image in the next, flat, with no flyouts (E39). The
-owner's rule is that **every row with two buttons is split the same way**, in
-either panel: exact halves. Three share their row evenly without going
-narrower than a label. A missing Share text… (no share sheet) leaves Share
-image the whole row, and once pressed its questions take the row over from
-Share text…, so the panel keeps its height. A label never breaks: a button too
-wide for its share wraps to a line of its own, which is a one-button line, not
-a two-button row split differently. OpenDyslexic's chip buttons carry 4px of
-side padding rather than 8px for that reason (it sets only their minimum
-width). Measured in 2026-11 from the fonts' advance widths (the 15.2px panel
-type, the labels plus padding, kerning ignored): at 360px "Share text…" and
-"Share image…" fit one row in the phone sheet (halves of 166px) in all three
-fonts, and in the selection panel (154px) in Inter and Atkinson. "Share
-image…" needs 119px (Inter), 111px (Atkinson) and 162px (OpenDyslexic), so
-in OpenDyslexic's selection panel it takes a line of its own, as the rule
-allows (E111; the ellipsis cost 13px). Since Featherboa's Phase 1 the
-panels' controls are in Atkinson, the controls' face, which fits.
-Featherboa draws the phone's verse sheet as Copy text, Copy link, Share
-text…, and Share image… across, with icons, then Copy with footnotes, and
-no Print (`SITE-FEATHERBOA.md`, "The phone"); until it is built, this
-holds.
+**Opened by a finger, both use the chip layout** (`.lit-panel--chips`): the
+same actions as the kit's tinted buttons, flat, with no flyouts (E39). The
+four across the top share their line and wrap whole, and a pressed one's
+choices show beneath it as they do for a mouse. Share text… and Share
+image… share Share's row (`panelRow`); once pressed, Share image…'s
+questions take the row over from Share text…, so the panel keeps its
+height, and a missing Share text… (no share sheet) leaves Share image… the
+whole row. Study's Print puts its three there flat, under a small heading,
+"Print," as Add to sheet… and Add to collection… put their lines under
+theirs. The owner's rule is that **every row with two buttons is split the
+same way**, in either panel: exact halves. Three share their row evenly
+without going narrower than a label. A label never breaks: a button too
+wide for its share wraps to a line of its own, which is a one-button line,
+not a two-button row split differently. Measured in 2026-11 from the fonts'
+advance widths (the 15.2px panel type, the labels plus the chips' own 8px
+of side padding, before they became the kit's; not measured since): at
+360px "Share text…" and "Share image…" fit one row in the phone sheet
+(halves of 166px) in all three fonts, and in the selection panel (154px) in
+Inter and Atkinson. "Share image…" needs 119px (Inter), 111px (Atkinson)
+and 162px (OpenDyslexic), so in OpenDyslexic's selection panel it takes a
+line of its own, as the rule allows (E111; the ellipsis cost 13px). Since
+Featherboa's Phase 1 the panels' controls are in Atkinson, the controls'
+face, which fits. Featherboa draws the phone's verse sheet as Copy text,
+Copy link, Share text…, and Share image… across, with icons, then Copy with
+footnotes, and no Print (`SITE-FEATHERBOA.md`, "The phone"); until it is
+built, the sheet holds what a tablet's card holds.
 
 **The verse menu follows the input, as the selection panel does** (owner,
 2026-09-29), not the screen width, and **the text it covers must always stay
@@ -343,7 +390,7 @@ page drawn by the same code:
    reference at the left, "Liberation & Inclusion Translation" over the
    address (Source Sans 3, 500, in the quiet ink) right-aligned at the right.
    There is no green bar and no lockup at the top; the emblem is the only
-   green, and Inter is gone from the image. The text is Copy text's
+   green, and Inter is gone from the image. The text is Copy's
    (`joinPieces`, footnote letters and bracket markers gone, poetry kept as
    lines) without the inline verse numbers, since the reference names the
    verses. The sizes are proportions of the 1080px width, one rule for both
@@ -447,12 +494,12 @@ License page of their own, forwarding /read's old anchors:
 - **"Copy with footnotes"** in the verse menu (`getHandoutText` in
   `chapter-tools.js`) copies the verses with each footnote letter kept as
   "[a]", the reference, each cited note in order, then the notice and the
-  verse link. The verses join per `joinPieces`, so they match Copy text
+  verse link. The verses join per `joinPieces`, so they match Copy's
   exactly apart from the letters; `blockText` keeps the letters only when
   handed a `notes` array. **The clipboard gets two flavors** (plain text and
   HTML), so italics and bold (the transliterated Greek in the notes, an
-  emphasized word in a verse) survive a paste into Word, Docs or Mail. Copy text, a part's
-  copy, the selection panel's Copy text and the glossary's Copy entry text do
+  emphasized word in a verse) survive a paste into Word, Docs or Mail. Copy, a part's
+  copy, the selection panel's Copy and the glossary's Copy entry text do
   the same. Each verse piece
   carries `text` (plain) and `marked` (each `<em>`/`<i>` and `<strong>`/`<b>` run
   bracketed with private-use markers by `markEmphasis` in `handout-rich.mjs`), and `joinPieces(…, { rich: true })`
@@ -463,7 +510,7 @@ License page of their own, forwarding /read's old anchors:
   inline verse number in `VN_ON`/`VN_OFF`, and `blockText` and `assembleHandout`
   wrap a handout's footnote letters (in the text and before each note) in
   `FN_ON`/`FN_OFF`. Plain text reads as it always did ("17 God…", "[a]"), so the
-  handout's letters are now marked, not literal brackets. Copy text carries no
+  handout's letters are now marked, not literal brackets. Copy carries no
   footnote letters, and a range's first verse number is left out of it, as in
   plain. Links and other markup stay plain on purpose; Copy link, Share text… and a verse image stay plain. A note's own blocks each take a line, which is what
   keeps the 1 Corinthians 11 chiasm outline legible. Notes skip the
@@ -704,7 +751,8 @@ License page of their own, forwarding /read's old anchors:
   nothing here imports the desk. Go deeper in a chapter's heading scrolls to
   its section, or where the Notebook panel runs (the section is out of the
   flow there, `reading-page.css`) sends `lit:desk-command`
-  `show-this-chapter`, which opens This verse at "This chapter." Without
+  `show-this-chapter` with its book and chapter, which opens This verse at
+  "This chapter" of that chapter, a chapter read on into included. Without
   JavaScript a page is one chapter with the way on at its foot.
 - **Keyboard shortcuts** (`src/scripts/keyboard-shortcuts.js`, audit U4, owner
   2026-09-28): `/` search (the place line's Search on a chapter or an

@@ -162,8 +162,8 @@ test("the tour's steps have unique ids and wording for every view they may meet"
     // Reader-facing prose: no em dashes, no straight quotes.
     for (const text of [s.title, ...Object.values(s.body)]) assert.doesNotMatch(text, /[—"']/);
   }
-  assert.match(stepBody(TOUR_STEPS[0], "read"), /“Highlight” while “My highlights” is on in Display options, and “Add bookmark\.”/);
-  assert.doesNotMatch(stepBody(TOUR_STEPS[0], "read"), /Add a note/);
+  assert.match(stepBody(TOUR_STEPS[0], "read"), /“Highlight” while “My highlights” is on in Display options, and “Bookmark\.”/);
+  assert.doesNotMatch(stepBody(TOUR_STEPS[0], "read"), /Note/);
 });
 
 test("the tour state reads a list of strings and nothing else", () => {
@@ -451,8 +451,8 @@ test("Audit 7's wording: the desk tour's cards name what the page has now, and t
   assert.match(stepBody(desk("title"), null), /My Notebook/);
   // E180: the title menu has no "My collections"; each pane's header opens its page.
   assert.doesNotMatch(stepBody(desk("title"), null), /My collections/);
-  // TR7-3: "Add to sheet" in Chapter View's verse menu (PR #520); Read View has none.
-  assert.match(stepBody(TOUR_STEPS[0], "study"), /“Add to sheet”/);
+  // TR7-3: "Add to sheet…" in Chapter View's verse menu (PR #520); Read View has none.
+  assert.match(stepBody(TOUR_STEPS[0], "study"), /“Add to sheet…”/);
   assert.doesNotMatch(stepBody(TOUR_STEPS[0], "read"), /Add to sheet/);
 });
 
@@ -463,7 +463,7 @@ test("D13's tour cards: two in the Study Desk tour, offered as new to a reader w
   assert.match(stepBody(desk("collections"), null), /Nothing is copied/);
   assert.match(stepBody(desk("collections"), null), /shown here only for the tour\.$/);
   assert.equal(desk("collections").more, "More on the help page: How collections work");
-  assert.match(stepBody(desk("collect"), null), /“Add to collection”/);
+  assert.match(stepBody(desk("collect"), null), /“Add to collection…”/);
   assert.match(stepBody(desk("collect"), null), /Nothing is added here\.$/);
   // A reader who took the nine-card tour is offered just these two.
   const nine = ["panes", "mine", "sync", "stay", "sheets", "title", "newsheet", "add", "layout"];
@@ -564,7 +564,10 @@ test("the notebook tour was cut from 14 steps to 10 (BVJ, 2026-11-02), and retir
   assert.equal(TOUR_STEPS.find((s) => s.id === "pin").part, TOUR_STEPS.find((s) => s.id === "verse").part);
   // The menu step names what the cut steps taught; "Move as I read" is left
   // to the help page and the Edit bookmark form (Audit 4, TR4-2; BVJ, 2026-11-07).
-  assert.match(stepBody(TOUR_STEPS[0], "study"), /“Highlight,” “Add a note,” and “Add bookmark\.”/);
+  // Featherboa (BS-01): the four actions across the menu's top, by their names.
+  assert.match(stepBody(TOUR_STEPS[0], "study"), /“Highlight,” “Note,” “Bookmark,” and “Copy”/);
+  assert.doesNotMatch(stepBody(TOUR_STEPS[0], "study"), /My Notebook|Add a note/);
+  assert.match(stepBody(TOUR_STEPS.find((s) => s.id === "note"), "study"), /^“Note” opens this\./);
   for (const view of ["study", "read"]) assert.doesNotMatch(stepBody(TOUR_STEPS[0], view), /Move as I read/);
   // A reader who took the 14-step tour has the retired ids stored: ignored, kept, and no "new" offer.
   const retired = ["highlight", "bookmark", "widths", "notebook-page"];

@@ -53,10 +53,9 @@ import { closePanel, currentPanel } from "../lit-panel.js";
 import { createTourRunner } from "./tour-runner.js";
 import { readingSurface } from "../desk-frame.js";
 import { WAYS_HREF, parseTourState, planTour, withSeen, TOUR_STEPS } from "../../lib/desk-first-use.mjs";
-import { NOTE_GAP, NOTE_LINES, marginMode, noteWidth } from "../../lib/desk-notes.mjs";
+import { NOTE_GAP, NOTE_LINES, freeBeside, marginMode, noteHeading, noteWidth } from "../../lib/desk-notes.mjs";
 import { COMMAND_EVENT, getTourRaw, saveTourList } from "./first-use.js";
 import { SYNC_META, readLink } from "../../lib/desk-sync-link.mjs";
-import { glyph } from "./glyphs.js";
 import { editorHolds, setEditorPreview } from "./note-editor.js";
 import { pageChapter } from "./page.js";
 import { prosePage } from "./note-sources.js";
@@ -139,9 +138,6 @@ export function createTour({ panel, canKeep = true, store = null }) {
     return numbers.find(inView) ?? numbers[0] ?? null;
   };
 
-  const byText = (root, ...texts) =>
-    Array.from(root?.querySelectorAll("button, a") ?? []).find((b) => texts.some((t) => b.textContent.trim().startsWith(t)));
-
   // Instant, not the stylesheet's smooth scroll, so the step measures where
   // things are once they're there.
   const bringIntoView = async (el) => {
@@ -214,28 +210,45 @@ export function createTour({ panel, canKeep = true, store = null }) {
     return live() ? currentPanel()?.el ?? null : null;
   }
 
-  // An example note in the margin, drawn by the tour beside `line` where the
-  // margin holds notes in full; null where it doesn't.
+  // An example note in the margin, drawn by the tour beside `line` as
+  // notes-margin.js draws one: right of the text, its heading level with the
+  // line, where the margin holds notes in full; null where it doesn't.
   function exampleNote(line) {
-    const box = (view === "prose" ? prosePage()?.box : document.querySelector("article.chapter > .chapter-paragraphs"))?.getBoundingClientRect();
-    if (!box || !line || marginMode(box.left) !== "full") return null;
-    const width = noteWidth(box.left, box.width);
+    const col = view === "prose" ? prosePage()?.box : document.querySelector("article.chapter > .chapter-paragraphs");
+    const box = col?.getBoundingClientRect();
+    if (!box || !line) return null;
+    const root = document.documentElement;
+    const free = freeBeside({
+      right: box.right,
+      viewport: root.clientWidth || window.innerWidth,
+      // The minimized Notebook's tab takes its share of the margin.
+      tab: root.hasAttribute("data-desk-panel") && !root.hasAttribute("data-desk-shown"),
+    });
+    if (marginMode(free) !== "full") return null;
     const wrap = document.createElement("div");
     wrap.className = "desk-notes desk-tour-demo";
     wrap.setAttribute("aria-hidden", "true");
     const note = document.createElement("div");
     note.className = "desk-note";
-    note.style.left = `${box.left + window.scrollX - NOTE_GAP - width}px`;
-    note.style.top = `${line.getBoundingClientRect().top + window.scrollY - 3}px`;
-    note.style.width = `${width}px`;
-    note.innerHTML = `<span class="desk-note__toggle">${glyph("note", "desk-glyph desk-note__glyph")}<span class="desk-note__text"></span></span>`;
+    note.style.left = `${box.right + window.scrollX + NOTE_GAP}px`;
+    note.style.width = `${noteWidth(free)}px`;
+    note.innerHTML = `<div class="desk-note__toggle"><span class="desk-note__head"></span><span class="desk-note__text"></span></div>`;
+    // "Your note · verse 16" beside a verse's number, "Your note" beside a paragraph.
+    const verse = line.matches("sup.vn") ? parseInt(line.textContent, 10) : NaN;
+    note.querySelector(".desk-note__head").textContent = noteHeading({ verse });
     note.querySelector(".desk-note__text").textContent = EXAMPLE_MARGIN;
     wrap.append(note);
     document.body.append(wrap);
-    const lh = parseFloat(getComputedStyle(note).lineHeight) || 23;
-    if (note.querySelector(".desk-note__toggle").scrollHeight > NOTE_LINES * lh + 0.5) {
+    const toggle = note.querySelector(".desk-note__toggle");
+    const pad = parseFloat(getComputedStyle(toggle).paddingTop) || 8;
+    const head = pad + (note.querySelector(".desk-note__head").offsetHeight || 17.5);
+    const noteLine = parseFloat(getComputedStyle(note.querySelector(".desk-note__text")).lineHeight) || 22;
+    const lineHeight = parseFloat(getComputedStyle(col).lineHeight) || 30;
+    // The heading's line, with the padding above and below it, is level with the line's.
+    note.style.top = `${line.getBoundingClientRect().top + window.scrollY + (lineHeight - (head + pad)) / 2}px`;
+    if (toggle.scrollHeight > head + NOTE_LINES * noteLine + 0.5) {
       note.classList.add("desk-note--cut");
-      note.style.setProperty("--desk-note-max", `${NOTE_LINES * lh + 3}px`);
+      note.style.setProperty("--desk-note-max", `${head + NOTE_LINES * noteLine}px`);
     }
     later(() => wrap.remove());
     return note;
@@ -258,7 +271,7 @@ export function createTour({ panel, canKeep = true, store = null }) {
     async note(live) {
       const menu = view === "study" ? await openVerseMenu(live) : await selectWords(live);
       if (!live()) return null;
-      const add = byText(menu, "Add a note");
+      const add = menu?.querySelector('[data-action="note"]:not([hidden])');
       if (!add) return menu ? { el: menu, side: "right" } : null;
       setEditorPreview(EXAMPLE_NOTE);
       try {
@@ -275,7 +288,9 @@ export function createTour({ panel, canKeep = true, store = null }) {
     async margin(live) {
       closePanel();
       const real = Array.from(document.querySelectorAll("aside.desk-notes .desk-note")).find((e) => visible(e) && inView(e));
-      if (real) return { el: real, side: "left" };
+      // The notes are right of the text: the card goes on past the note where
+      // the window has room for it there, and over the text where it doesn't.
+      if (real) return { el: real, side: "right" };
       const line = view === "study" ? state.verse : textParagraphs().find(inView) ?? textParagraphs()[0];
       await bringIntoView(line);
       if (!live()) return null;

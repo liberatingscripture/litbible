@@ -58,8 +58,9 @@ const PLAIN = [
   ".desk-item__edit",
   ".desk-verse__step", // This verse's Previous and Next (E141)
   ".desk-mine__more-button",
-  ".desk-note__more", // a margin stack's "N more notes" (E147)
-  ".desk-note__edit", // a margin note's Edit
+  // A margin note's controls (its row, Edit, "N more notes" and the circle)
+  // carry the kit's classes in their markup since Featherboa's Phase 5
+  // (notes-margin.js), so they are in no list.
   ".desk-np__more",
   ".desk-mine__add",
   ".desk-editor__cancel",
@@ -79,7 +80,6 @@ const PLAIN = [
   ".desk-gather__btn:not(.desk-gather__btn--primary, .desk-gather__btn--quiet)", // /search's Cancel and Undo
   ".desk-tab", // the minimized Notebook (its panel's controls carry the kit's classes)
   ".desk-sync__again", // the sync's Reconnect
-  ".desk-circle", // a margin note's glyph
 ];
 const DANGER = [
   ".desk-item__delete",

@@ -1,8 +1,9 @@
 // src/scripts/desk/print-part.js
 //
-// "Print ▸" in the verse menu and the selection panel (STUDY-DESK-FIXES.md,
-// E40): just some verses, or just the words selected, on paper, plainly, with
-// the reader's notes on them, or with room to write. Whole chapters are
+// "Print…" under Share… in the verse menu and the selection panel
+// (STUDY-DESK-FIXES.md, E40; BS-07): just some verses, or just the words
+// selected, on paper, plainly, with the reader's notes on them, or with room
+// to write. Whole chapters are
 // print-notes.js's and print-room.js's; this reuses both looks and only
 // narrows what is printed. The rules are src/lib/desk-print-part.mjs.
 //

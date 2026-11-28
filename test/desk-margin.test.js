@@ -3,10 +3,10 @@
 // src/lib/desk-margin.mjs: where the Notebook panel goes. It fills the right
 // margin beside the reading column and moves nothing when the margin is wide
 // enough; otherwise the column moves left only as far as the panel needs.
-// The widths below are real ones: Chapter View's column is 582px at the
-// default text size with the desk's 52 measure, 735px at Extra large. (At
-// 48, which Chapter View chapters take while the panel is open since
-// 2026-10-08, it is 540px; the rule doesn't care.)
+// Since Featherboa's Phase 5 a chapter opens at Featherboa's column, 692px
+// at the default font and size (660 of text, 32 of padding), placed as the
+// three columns (openingColumn). Some widths below are the desk's older
+// columns, 582px at its 52 measure and 540px at 48; the rule doesn't care.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -17,7 +17,7 @@ import {
   dragFloatEdge, dragNotebookEdge, dragTextEdge, firstPaint, floatBounds, floatWidth, nextCollapsed, panelHeight, placeFloating, placeInMargin,
   placeWithWidths, widestMeasure, widthsFromLayout,
   KEEP_LEFT, TEXT_HANDLE,
-  CHAR, LINE_CHARS, MEASURE_RANGES, OPEN_MEASURE, measureChars, measureRange,
+  CHAR, LINE_CHARS, MEASURE_RANGES, measureChars, measureRange, openingColumn,
 } from "../src/lib/desk-margin.mjs";
 import { PILL_OFFSET, PIN_MARGIN } from "../src/lib/desk-footnote-pills.mjs";
 
@@ -231,17 +231,39 @@ test("the measure limits are 45 and 75 of the face's characters, to the tenth in
   assert.deepEqual(measureRange("serif"), measureRange());
 });
 
-test("OpenDyslexic's narrowest is the 48 a chapter opens with, since 45 of its characters are wider", () => {
-  // 48 is about 33 of its characters: a range starting at 45 would make the
-  // first drag jump the column out to 66 --ch.
-  assert.equal(OPEN_MEASURE, FIRST_PAINT.measure);
-  assert.ok(measureChars(OPEN_MEASURE, "dyslexic") < 45);
-  assert.deepEqual(measureRange("dyslexic"), { min: OPEN_MEASURE, max: 110.4 });
+// Until Phase 5 a chapter opened at a measure of 48, about 33 of
+// OpenDyslexic's characters, and its range was stretched down to reach it
+// (queue Q101). The column a chapter opens at now holds 45 to 75 itself.
+test("OpenDyslexic's range is 45 to 75 of its characters too: 66.3 to 110.4", () => {
+  assert.deepEqual(measureRange("dyslexic"), { min: 66.3, max: 110.4 });
+  assert.ok(measureChars(66.3, "dyslexic") >= 45 && measureChars(66.2, "dyslexic") < 45);
   assert.ok(measureChars(110.4, "dyslexic") <= 75 && measureChars(110.5, "dyslexic") > 75);
-  // In every face the range holds the 48, so no drag starts outside it.
-  for (const face of Object.keys(FIRST_PAINT.ch)) {
+});
+
+// The text's px per --ch and per --char at each size and root size, by face.
+const sized = Object.keys(FIRST_PAINT.ch).flatMap((face) =>
+  Object.keys(FIRST_PAINT.scale).flatMap((size) =>
+    [16, 20].map((root) => ({
+      face,
+      size,
+      root,
+      ch: FIRST_PAINT.ch[face] * FIRST_PAINT.scale[size] * FIRST_PAINT.body * root,
+      char: FIRST_PAINT.char[face] * FIRST_PAINT.scale[size] * FIRST_PAINT.body * root,
+    })),
+  ),
+);
+
+test("a chapter opens inside its face's range, in every face, size and root size, so no first drag jumps", () => {
+  for (const { face, size, root, ch, char } of sized) {
+    const { width } = openingColumn({ viewport: 1800, char });
+    const measure = width / ch;
+    const where = `${face || "default"} ${size || "medium"} ${root}px`;
+    const chars = measureChars(measure, face);
+    assert.ok(chars >= 45 - 1e-9 && chars <= 75 + 1e-9, `${where}: ${chars} characters`);
+    // The range is rounded to the tenth inside 45 and 75, so the opening may
+    // sit up to a tenth outside it; the drag's clamp takes that up.
     const { min, max } = measureRange(face);
-    assert.ok(min <= OPEN_MEASURE && OPEN_MEASURE <= max, face);
+    assert.ok(measure >= min - 0.1 && measure <= max + 0.1, `${where}: ${measure}`);
   }
 });
 
@@ -258,6 +280,56 @@ test("a measure reads as the face's characters: 48 is 57 in Source Sans 3, 70 in
   near(measureChars(48, "atkinson"), (48 * FIRST_PAINT.ch.atkinson) / CHAR.atkinson);
 });
 
+/* ── The column a chapter opens at (Featherboa's Phase 5) ───────────────── */
+
+// SZ-13 ("Three columns, always the same widths"): a 220 quiet side, the
+// text at 660 held to 45 to 75 of the face's characters, and a 320 margin,
+// centered together. With the Study preview on, a chapter opens at the same
+// column, the Notebook open or closed, so opening it changes no width.
+const defaultChar = CHAR[""] * FIRST_PAINT.body * 16; // Source Sans 3 at Medium
+
+test("openingColumn: at 1440 (a 1425px page) the page reads 220, 660 and 320, centered together", () => {
+  const at = openingColumn({ viewport: 1425, char: defaultChar });
+  assert.equal(at.width, 660);
+  const textLeft = at.left + FIRST_PAINT.pad / 2;
+  const textRight = textLeft + at.width;
+  assert.equal(textLeft, 332.5);
+  // The three columns are 1200 wide, which leaves 112.5 of page on each side.
+  assert.equal(textLeft - 220, 112.5);
+  assert.equal(1425 - (textRight + 320), 112.5);
+  assert.equal(at.right, textRight + FIRST_PAINT.pad / 2);
+});
+
+test("openingColumn: a narrower window gives up the margin first, then centers the text", () => {
+  // 1150: the text keeps the 220 side on its left; the margin takes what's left.
+  assert.equal(openingColumn({ viewport: 1150, char: defaultChar }).left + FIRST_PAINT.pad / 2, 220);
+  // 1085: 220 would put the text past the middle, so it is centered.
+  assert.equal(openingColumn({ viewport: 1085, char: defaultChar }).left + FIRST_PAINT.pad / 2, (1085 - 660) / 2);
+  // The rules meet without a jump, at 1200 and at 1100.
+  near(openingColumn({ viewport: 1200, char: defaultChar }).left, 204, 1e-9);
+  near(openingColumn({ viewport: 1100, char: defaultChar }).left, 204, 1e-9);
+});
+
+test("openingColumn: 660px, held to 45 to 75 of the face's characters", () => {
+  const px = (face, size) => FIRST_PAINT.char[face] * FIRST_PAINT.scale[size] * FIRST_PAINT.body * 16;
+  // Source Sans 3 and Atkinson at Medium: 660 is 74 and 70 of their characters.
+  assert.equal(openingColumn({ viewport: 1800, char: px("", "") }).width, 660);
+  assert.equal(openingColumn({ viewport: 1800, char: px("atkinson", "") }).width, 660);
+  // At Small 660 would pass 75 of Source Sans 3's: the column is 75 of them.
+  near(openingColumn({ viewport: 1800, char: px("", "sm") }).width, 75 * px("", "sm"), 1e-9);
+  // OpenDyslexic's 45 are wider than 660 from Medium up: the column is 45 of them.
+  near(openingColumn({ viewport: 1800, char: px("dyslexic", "") }).width, 45 * px("dyslexic", ""), 1e-9);
+  near(openingColumn({ viewport: 1800, char: px("dyslexic", "xl") }).width, 45 * px("dyslexic", "xl"), 1e-9);
+});
+
+test("a chapter opens at 74 characters a line in Source Sans 3, 70 in Atkinson and 45 in OpenDyslexic, at Medium", () => {
+  const px = FIRST_PAINT.body * 16;
+  for (const [face, chars] of [["", 74], ["atkinson", 70], ["dyslexic", 45]]) {
+    const { width } = openingColumn({ viewport: 1800, char: CHAR[face] * px });
+    assert.equal(Math.round(measureChars(width / (FIRST_PAINT.ch[face] * px), face)), chars, face || "default");
+  }
+});
+
 test("with room to spare, the notebook sits EDGE from the window's edge at the kept width and the column ends GAP before it", () => {
   const at = withWidths(1280, 52, 320);
   assert.equal(at.over, false);
@@ -266,10 +338,10 @@ test("with room to spare, the notebook sits EDGE from the window's edge at the k
   assert.equal(at.panelLeft + at.width, 1280 - EDGE);
   assert.equal(at.columnRight, at.panelLeft - GAP);
   near(at.columnRight - at.columnLeft, columnBox(52), TOL, "the column's box is measure x ch plus its padding");
-  assert.ok(at.columnLeft > 0, "what is left over is the notes' margin");
+  assert.ok(at.columnLeft > 0, "what is left over is the left margin");
 });
 
-test("a 1171px window with the 48 measure and a 280px notebook reproduces today's layout", () => {
+test("a 1171px window with a kept 48 and a 280px notebook places both whole, the notebook EDGE from the window's edge", () => {
   const at = withWidths(1171, 48, MIN_WIDTH);
   assert.equal(at.over, false);
   assert.equal(at.panelLeft, 875);
@@ -279,7 +351,7 @@ test("a 1171px window with the 48 measure and a 280px notebook reproduces today'
   near(at.columnLeft, 851 - columnBox(48));
 });
 
-test("the notes' margin is whatever is left: it shrinks first, while the measure and the notebook keep their widths", () => {
+test("the left margin is whatever is left: it shrinks first, while the measure and the notebook keep their widths", () => {
   // 48 and 380 need 957.04px between parentLeft and the window's edge, less
   // EDGE and GAP: the margin is gone at a 997.04px window.
   for (const viewport of [1400, 1200, 1100, 1000]) {
@@ -297,7 +369,7 @@ test("the notes' margin is whatever is left: it shrinks first, while the measure
   near(wide.panelLeft - narrow.panelLeft, 100);
 });
 
-test("with the notes' margin gone, the notebook narrows, and the column's left edge stays at parentLeft", () => {
+test("with the left margin gone, the notebook narrows, and the column's left edge stays at parentLeft", () => {
   const a = withWidths(950, 48, 380);
   assert.equal(a.over, false);
   assert.equal(a.measure, 48, "the LIT keeps its measure while the notebook can still give");
@@ -380,7 +452,7 @@ test("as the window narrows, things give way in order: margin, then notebook, th
     assert.ok(at.width <= kept.width && at.width >= MIN_WIDTH, `${viewport}px: width`);
     // The LIT only narrows once the notebook has given all it can.
     if (at.measure < kept.measure) assert.equal(at.width, MIN_WIDTH, `${viewport}px: LIT narrowed early`);
-    // The notebook only narrows once the notes' margin is gone.
+    // The notebook only narrows once the left margin is gone.
     if (at.width < kept.width && !at.over) near(at.columnLeft, 0, ROUNDING, `${viewport}px: notebook narrowed early`);
     // The window only gives out once both are at their floors.
     if (at.over) {
@@ -437,11 +509,11 @@ test("a kept measure outside its face's range is clamped", () => {
 
 test("a measure kept in one face is held to another's range, and comes back in its own", () => {
   // 60 is 72 characters in Source Sans 3 but 88 in Atkinson, whose widest is
-  // 51.3; 40 is 27 of OpenDyslexic's, whose narrowest is 48.
+  // 51.3; 40 is 27 of OpenDyslexic's, whose narrowest is 66.3 (45 of them).
   const at = (measure, face) =>
     placeWithWidths({ viewport: 2600, parentLeft: 0, ch: CH, pad: PAD, measure, width: 320, range: measureRange(face) });
   assert.equal(at(60, "atkinson").measure, 51.3);
-  assert.equal(at(40, "dyslexic").measure, 48);
+  assert.equal(at(40, "dyslexic").measure, 66.3);
   assert.equal(at(60, "").measure, 60);
   assert.equal(at(40, "").measure, 40);
   assert.equal(at(100, "dyslexic").measure, 100, "OpenDyslexic's 75 characters reach 110.4");
@@ -452,10 +524,10 @@ test("the drags keep to the face's range", () => {
   const dyslexic = measureRange("dyslexic");
   assert.equal(dragTextEdge({ measure: 48, dx: -1000, ch: CH, range: atkinson }), 51.3);
   assert.equal(dragTextEdge({ measure: 48, dx: 1000, ch: CH, range: atkinson }), 30.8);
-  assert.equal(dragTextEdge({ measure: 48, dx: 1000, ch: CH, range: dyslexic }), 48);
-  assert.equal(dragTextEdge({ measure: 48, dx: -1000, ch: CH, range: dyslexic, maxMeasure: 90 }), 90);
+  assert.equal(dragTextEdge({ measure: 70, dx: 1000, ch: CH, range: dyslexic }), 66.3);
+  assert.equal(dragTextEdge({ measure: 70, dx: -1000, ch: CH, range: dyslexic, maxMeasure: 90 }), 90);
   assert.equal(dragNotebookEdge({ measure: 48, width: 900, dx: 2000, ch: CH, range: atkinson }).measure, 51.3);
-  assert.equal(dragNotebookEdge({ measure: 48, width: 380, dx: -1000, ch: CH, range: dyslexic }).measure, 48);
+  assert.equal(dragNotebookEdge({ measure: 70, width: 380, dx: -1000, ch: CH, range: dyslexic }).measure, 66.3);
   assert.equal(widestMeasure({ viewport: 2600, parentLeft: 0, ch: CH, pad: PAD, width: 280, range: atkinson }), 51.3);
   assert.equal(widestMeasure({ viewport: 2600, parentLeft: 0, ch: CH, pad: PAD, width: 280, range: dyslexic }), 110.4);
 });
@@ -512,7 +584,7 @@ test("dragTextEdge: it stops at MIN_MEASURE however far it is dragged right", ()
   assert.equal(dragTextEdge({ measure: MIN_MEASURE, dx: 50, ch: CH }), MIN_MEASURE);
 });
 
-test("dragTextEdge: it stops at maxMeasure, the point where the notes' margin is gone", () => {
+test("dragTextEdge: it stops at maxMeasure, the point where the left margin is gone", () => {
   assert.equal(dragTextEdge({ measure: 48, dx: -1000, ch: CH, maxMeasure: 60 }), 60);
   assert.equal(dragTextEdge({ measure: 48, dx: -2 * CH, ch: CH, maxMeasure: 60 }), 50, "short of the limit it follows the pointer");
   assert.equal(dragTextEdge({ measure: 60, dx: -50, ch: CH, maxMeasure: 60 }), 60);
@@ -632,17 +704,25 @@ const chs = Object.values(FIRST_PAINT.ch).flatMap((c) =>
   Object.values(FIRST_PAINT.scale).flatMap((s) => [16, 20].map((root) => c * s * FIRST_PAINT.body * root)),
 );
 
+/**
+ * The column a chapter opens at in a page `viewport` wide, as margin.js
+ * measures it once moved left by `shift`.
+ */
+function opening(viewport, char, shift = 0) {
+  const { left, right } = openingColumn({ viewport, char });
+  return { viewport, column: { left: left - shift, right: right - shift }, main: { left: 0 }, shift };
+}
+
 // BS-15 (Featherboa's Phase 5): the open notebook keeps its room, so firstPaint
 // stamps expanded in every window, including where it floats (once BA25).
 test("BS-15: firstPaint stamps the open notebook expanded in every window, and places it where placeInMargin does", () => {
-  for (const ch of chs) {
-    const width = FIRST_PAINT.measure * ch + FIRST_PAINT.pad;
+  for (const { ch, char } of sized) {
     for (let viewport = 600; viewport <= 1800; viewport += 3) {
-      const at = placeInMargin({ ...centred(viewport, width), keepLeft: KEEP_LEFT });
-      const fp = firstPaint({ viewport, ch });
+      const at = placeInMargin({ ...opening(viewport, char), keepLeft: KEEP_LEFT });
+      const fp = firstPaint({ viewport, ch, char });
       assert.equal(fp.expanded, true, `${ch} ${viewport}`);
       assert.equal(fp.widths, null);
-      // Where the margin can't hold it, the column stays centered, unmoved.
+      // Where the margin can't hold it, the column stays where the page puts it.
       if (at.over) assert.equal(fp.shift, 0, `${ch} ${viewport}`);
     }
   }
@@ -656,12 +736,11 @@ test("BS-15: firstPaint stamps the open notebook expanded in every window, and p
 // Layout.astro's pre-paint script stamps that (test/desk-prepaint.test.js).
 
 test("E137: firstPaint's move is the one placeInMargin makes, for every font, size and window", () => {
-  for (const ch of chs) {
-    const width = FIRST_PAINT.measure * ch + FIRST_PAINT.pad;
+  for (const { ch, char } of sized) {
     for (let viewport = 600; viewport <= 1800; viewport += 1) {
-      const m = { ...centred(viewport, width), keepLeft: KEEP_LEFT };
+      const m = { ...opening(viewport, char), keepLeft: KEEP_LEFT };
       const at = placeInMargin(m);
-      const fp = firstPaint({ viewport, ch });
+      const fp = firstPaint({ viewport, ch, char });
       const where = `${ch} ${viewport}`;
       if (at.over) {
         // It floats: still stamped expanded (BS-15), but no move, since the
@@ -670,49 +749,63 @@ test("E137: firstPaint's move is the one placeInMargin makes, for every font, si
         continue;
       }
       assert.equal(fp.shift, at.shift, where);
-      // Where it stays centered there is no center to stamp either.
+      // Where it stays where the page puts it there is no center to stamp:
+      // margin.js's first placement sets it.
       if (at.shift === 0) assert.equal(fp.center, null, where);
       else near(fp.center, (m.column.left + m.column.right) / 2 - at.shift, 1e-9);
       // A page painted with that move is left alone by the first placement:
       // margin.js measures the moved column and hands placeInMargin the move.
-      assert.equal(placeInMargin({ ...centred(viewport, width, fp.shift), keepLeft: KEEP_LEFT }).shift, fp.shift, where);
+      assert.equal(placeInMargin({ ...opening(viewport, char, fp.shift), keepLeft: KEEP_LEFT }).shift, fp.shift, where);
     }
   }
 });
 
-test("E137: the moves at a 1024px, an 1100px and a 1280px window, in Source Sans 3 and OpenDyslexic, at Medium and Extra large", () => {
-  const px = (font, size) => FIRST_PAINT.ch[font] * FIRST_PAINT.scale[size] * FIRST_PAINT.body * 16;
-  // Each window less a 15px scrollbar. null: the notebook floats (BS-15: still stamped expanded, unmoved).
+test("E137: the moves at an 1100px, a 1200px, a 1280px and a 1440px window, in three faces, at Medium and Extra large", () => {
+  // The column's font size in px at a text size, at the default root size.
+  const px = (size) => FIRST_PAINT.scale[size] * FIRST_PAINT.body * 16;
+  // Each window less a 15px scrollbar. null: the notebook floats (BS-15: still
+  // stamped expanded, unmoved). Source Sans 3 and Atkinson keep the 660 column
+  // at both sizes, so they move alike; OpenDyslexic's column is 45 of its
+  // characters, wider than 660, and wider again at Extra large.
   const cases = [
-    ["Source Sans 3, Medium", px("", ""), [85, 47, 0]],
-    ["Source Sans 3, Extra large", px("", "xl"), [null, 118, 28]],
-    ["OpenDyslexic, Medium", px("dyslexic", ""), [87, 49, 0]],
-    ["OpenDyslexic, Extra large", px("dyslexic", "xl"), [null, 120, 30]],
+    ["Source Sans 3, Medium", "", "", [124, 31, 0, 0]],
+    ["Source Sans 3, Extra large", "", "xl", [124, 31, 0, 0]],
+    ["Atkinson, Medium", "atkinson", "", [124, 31, 0, 0]],
+    ["Atkinson, Extra large", "atkinson", "xl", [124, 31, 0, 0]],
+    ["OpenDyslexic, Medium", "dyslexic", "", [null, 76, 6, 0]],
+    ["OpenDyslexic, Extra large", "dyslexic", "xl", [null, null, null, 32]],
   ];
-  for (const [name, ch, moves] of cases) {
-    [1009, 1085, 1265].forEach((viewport, i) => {
-      const fp = firstPaint({ viewport, ch });
+  for (const [name, font, size, moves] of cases) {
+    const ch = FIRST_PAINT.ch[font] * px(size);
+    const char = CHAR[font] * px(size);
+    [1085, 1185, 1265, 1425].forEach((viewport, i) => {
+      const fp = firstPaint({ viewport, ch, char });
       const where = `${name} ${viewport}`;
+      assert.equal(fp.expanded, true, where);
       if (moves[i] === null) {
-        assert.equal(fp.expanded, true, where);
+        assert.equal(placeInMargin({ ...opening(viewport, char), keepLeft: KEEP_LEFT }).over, true, where);
         assert.equal(fp.shift, 0, where);
         assert.equal(fp.center, null, where);
         return;
       }
-      assert.equal(fp.expanded, true, where);
       assert.equal(fp.shift, moves[i], where);
-      assert.equal(fp.center, moves[i] ? viewport / 2 - moves[i] : null, where);
+      const { left, right } = openingColumn({ viewport, char });
+      assert.equal(fp.center, moves[i] ? (left + right) / 2 - moves[i] : null, where);
     });
   }
-  // BVJ's window, about 1120px: 1105px of page, the column 37px left of center.
-  assert.equal(firstPaint({ viewport: 1105, ch: px("", "") }).shift, 37);
+  // BVJ's window, about 1120px: 1105px of page, the column 111px left of
+  // where the page puts it.
+  assert.equal(firstPaint({ viewport: 1105, ch: FIRST_PAINT.ch[""] * px(""), char: defaultChar }).shift, 111);
 });
 
-test("E137: the move ends where the margin holds the notebook, about 1179px at the default font and size", () => {
+test("E137: the move ends where the margin holds the notebook, a 1232px page (about 1247px windows) at the default font and size", () => {
   const ch = FIRST_PAINT.ch[""] * FIRST_PAINT.body * 16;
-  assert.equal(firstPaint({ viewport: 1178, ch }).shift, 1);
-  assert.deepEqual(firstPaint({ viewport: 1179, ch }), { expanded: true, widths: null, shift: 0, center: null });
-  assert.deepEqual(firstPaint({ viewport: 1440, ch }), { expanded: true, widths: null, shift: 0, center: null });
+  assert.equal(firstPaint({ viewport: 1231, ch }).shift, 1);
+  assert.deepEqual(firstPaint({ viewport: 1232, ch }), { expanded: true, widths: null, shift: 0, center: null });
+  // At 1440 nothing moves: the 320 margin holds the panel, 376px wide.
+  assert.deepEqual(firstPaint({ viewport: 1425, ch }), { expanded: true, widths: null, shift: 0, center: null });
+  const at = placeInMargin({ ...opening(1425, defaultChar), keepLeft: KEEP_LEFT });
+  assert.deepEqual(at, { left: 1032.5, width: 376.5, shift: 0, over: false });
 });
 
 test("E137: the reader's widths move nothing, and say where the column's center is", () => {
@@ -732,14 +825,16 @@ test("E137: the reader's widths move nothing, and say where the column's center 
   }
 });
 
-// 897px until E81, when the column began keeping KEEP_LEFT (38px) on its left.
-test("BS-15: the default font and size float the notebook below about 898px, and it is stamped expanded either side", () => {
+// 897px until E81, when the column began keeping KEEP_LEFT (38px) on its
+// left, and 898px until Featherboa's Phase 5, when the column a chapter
+// opens at widened from the desk's 48 measure (540px) to 660.
+test("BS-15: the default font and size float the notebook below a 1050px page, and it is stamped expanded either side", () => {
   const ch = FIRST_PAINT.ch[""] * FIRST_PAINT.body * 16;
-  const below = firstPaint({ viewport: 897, ch });
+  const below = firstPaint({ viewport: 1049, ch });
   assert.deepEqual(below, { expanded: true, widths: null, shift: 0, center: null });
-  const at = firstPaint({ viewport: 898, ch });
+  const at = firstPaint({ viewport: 1050, ch });
   assert.equal(at.expanded, true);
-  assert.ok(at.shift > 0, "from 898px the margin holds it, with the column moved");
+  assert.ok(at.shift > 0, "from 1050px the margin holds it, with the column moved");
 });
 
 // E81 (BVJ, 2026-11-10): the left margin never gets too narrow for a
@@ -840,8 +935,32 @@ test("FIRST_PAINT matches tokens.css, global.css and ScriptureLayout.astro", () 
     assert.equal(Number(m[1]) / Number(m[2]), FIRST_PAINT.scale[size], `${size}'s --reading-scale${fix}`);
   }
   assert.equal(Number(num(/--size-scripture:\s*([\d.]+)rem/, tokens)[1]), FIRST_PAINT.body, `the column's size (--size-scripture)${fix}`);
-  const measure = num(/html\[data-desk\]\[data-desk-expanded\]:has\(\.scripture-layout--scripture \.scripture-main\)\s*\{\s*--reading-measure:\s*(\d+)/);
-  assert.equal(Number(measure[1]), FIRST_PAINT.measure, `the expanded measure${fix}`);
   const pad = num(/\.scripture-main\s*\{[^}]*?padding:\s*\d+px\s+(\d+)px\s+\d+px;/, layout);
   assert.equal(2 * Number(pad[1]), FIRST_PAINT.pad, `.scripture-main's side padding${fix}`);
+
+  // The column a chapter opens at (openingColumn): Featherboa's three
+  // columns, the text's held to 45 to 75 characters, placed by
+  // ScriptureLayout.astro's rule, which the preview no longer leaves out on
+  // a chapter.
+  assert.equal(FIRST_PAINT.char, CHAR);
+  assert.equal(FIRST_PAINT.lines, LINE_CHARS);
+  for (const [name, key] of [["side", "--col-side"], ["text", "--col-text"], ["margin", "--col-margin"]]) {
+    const re = new RegExp(String.raw`${key}:\s*(\d+)px;`);
+    assert.equal(Number(num(re, tokens)[1]), FIRST_PAINT.col[name], `${key}${fix}`);
+  }
+  const lines = num(/--reading-width:\s*clamp\(calc\((\d+) \* var\(--char\)\), var\(--col-text\), calc\((\d+) \* var\(--char\)\)\);/);
+  assert.deepEqual({ min: Number(lines[1]), max: Number(lines[2]) }, FIRST_PAINT.lines, `--reading-width's 45 to 75${fix}`);
+  const half = FIRST_PAINT.pad / 2;
+  const place = num(/\.scripture-main,\s*:global\(html\[data-desk\]:not\(\[data-desk-expanded\]\[data-desk-widths\]\)\) \.scripture-layout--scripture \.scripture-main\s*\{\s*margin-left:([^;]*);/, layout);
+  assert.equal(
+    place[1].replace(/\s+/g, " ").trim(),
+    `max( 0px, calc((100% - var(--reading-width)) / 2 - (var(--col-margin) - var(--col-side)) / 2 - ${half}px), min(calc((100% - var(--reading-width)) / 2 - ${half}px), calc(var(--col-side) - ${half}px)) )`,
+    `ScriptureLayout.astro's three columns${fix} (openingColumn)`,
+  );
+
+  // With the preview on, a chapter keeps that column: the desk's 52 measure
+  // stays off it, and only the reader's kept widths change it.
+  num(/html\[data-desk\]:not\(:has\(\.scripture-layout--scripture \.scripture-main\)\)\s*\{\s*--reading-width:\s*calc\(var\(--reading-measure\) \* var\(--ch\)\);/);
+  num(/html\[data-desk\]\[data-desk-expanded\]\[data-desk-widths\]:has\(\.scripture-layout--scripture \.scripture-main\)\s*\{\s*--reading-width:\s*calc\(var\(--desk-measure\) \* var\(--ch\)\);/);
+  assert.doesNotMatch(css, /:has\(\.scripture-layout--scripture \.scripture-main\)\s*\{\s*--reading-measure:/, "no measure of its own on a chapter");
 });

@@ -86,8 +86,9 @@ means each of these, in one change:
    (`DESK_ATTRS`, what `standDown` removes), `keyboard-shortcuts.js` (`h`),
    `sheet-share-gate.js` (delete its "turn the desk on" link and the computer
    branch), `read/[book].astro`, `SiteHeader.astro`, and `ReadMenu.astro`.
-4. CSS written for "the preview is on": `global.css` (the hide rule, the 52/48
-   measure and widths), `glossary.css`, and `read-mode.css`.
+4. CSS written for "the preview is on": `global.css` (the hide rule, the 52
+   measure off chapter pages, and widths), `ScriptureLayout.astro`'s desk
+   branch, `glossary.css`, and `read-mode.css`.
 5. The pages' preview copy and loading/off pairs (`desk.astro`,
    `notebook.astro`, `sheets.astro`, `desk/help.astro` and their page CSS).
    The "off" note must still say something true for no-JS and phones
@@ -147,8 +148,9 @@ expanded, a bookmark follows, the address carries `desk-tour` or `print`,
 this page has records to draw, or the reader reaches for the
 Notebook (the tab, a Notebook button, the skip link, a verse number, a
 footnote letter or a selection), or the Footnotes list nears the window
-(its Pin buttons are the shell's, E80); `lit:panel-actions`, `lit:footnote-actions`
-and `lit:desk-command` arriving first are held and sent again, and a menu still open gets its rows late, moved as `showPanel` would
+(its Pin buttons are the shell's, E80); `lit:panel-actions`, `lit:footnote-actions`,
+`lit:desk-command`, and on a chapter a `lit:footnote-home` whose list is out
+of the flow, arriving first, are held and sent again, and a menu still open gets its rows late, moved as `showPanel` would
 place it. The shell's `handOver` removes the first stage's tab in the same
 task as the panel draws its own, so nothing moves. **A new startup listener
 in the shell needs the same**: held in `first-stage.js`, or a reason to load.
@@ -242,11 +244,14 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      and `src/lib/desk-start.mjs` is the one rule, which Layout.astro's
      pre-paint script repeats.
      **The open notebook keeps its room, minimized or expanded** (BS-15,
-     Featherboa's Phase 5: opening and minimizing it move no scripture,
-     reversing BVJ's "only the expanded notebook makes room" of 2026-10-14):
-     the 48 measure (rule 4), the dragged widths and the column's move left
-     hold while it is open, the minimized tab at the window's edge; floating,
-     the column moves only as far as the tab needs (`placeFloating`).
+     Featherboa's Phase 5, reversing BVJ's "only the expanded notebook makes
+     room" of 2026-10-14): the column is the same open or closed (rule 4), so
+     where the margin holds the panel (from about 1250px at the default face
+     and size) opening, minimizing, and closing it move no scripture, and
+     below that only opening and closing do. The dragged widths and the
+     column's move left hold while it is open, the minimized tab at the
+     window's edge; floating, the column moves only as far as the tab needs
+     (`placeFloating`).
      `<html data-desk-expanded>` is that switch, owned by `desk/margin.js`
      (`setExpanded`, inside `keepReadingPlace`) and stamped before paint
      whenever it opens; `data-desk-panel` means open-or-minimized, and
@@ -279,39 +284,43 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      next press folds), and a list filtered by such a field listens to
      `search` and `change` as well as `input`, since the browser's own clear
      sends no `input` (LV3-1, NB3-6).
-  4. **While the preview is on, the reading measure is 52**, the width BVJ
-     picked for the desk's release, **and 48 on a chapter's page while the
-     notebook is open** (BVJ, 2026-10-08; BS-15), the room once kept for the
-     Greek tab, which has left the panel (queue: 52 throughout). Intros,
-     articles and the glossary stay at 52. The switch is
-     `html[data-desk-expanded]`, which Layout.astro's pre-paint script stamps
-     so a page opening with the notebook open never reflows, and which
-     margin.js sets and clears inside `keepReadingPlace`. **It stamps the
-     dragged widths below only where the window holds them** (BA30): the
-     script repeats `firstPaint` (`desk-margin.mjs`), which works
-     out the column's width from the reader's font and text size
-     (`FIRST_PAINT`, held to global.css and ScriptureLayout.astro by
-     `test/desk-margin.test.js`) and the window less its scrollbar. Too
-     narrow, the notebook floats and folds, keeping the 48 (once BA25);
-     widths kept in a wider window are given way as `placeWithWidths` gives
-     them, or left off. A change to the column's CSS, or to the placement
-     rules, needs `firstPaint` to follow.
+  4. **While the preview is on, a chapter's page keeps Featherboa's
+     column** (SZ-13, BS-15): 660px held to 45 to 75 of the face's
+     characters, in the three columns (220, 660, 320) as without the
+     preview, the notebook open or closed, the panel taking the margin (the
+     48 once kept for the Greek tab is gone). Intros, articles and the
+     glossary take the release's 52 (`--reading-measure` × `--ch`).
+     `html[data-desk-expanded]`, which Layout.astro's pre-paint script
+     stamps so a page opening with the notebook open never reflows, and
+     which margin.js sets and clears inside `keepReadingPlace`, places the
+     panel, the column's move, and the dragged widths below. **The script
+     stamps those widths only where the window holds them** (BA30): it
+     repeats `firstPaint` (`desk-margin.mjs`), which works out the opening
+     column (`openingColumn`) from the reader's face and text size
+     (`FIRST_PAINT`, held to global.css, tokens.css and ScriptureLayout.astro
+     by `test/desk-margin.test.js`) and the window less its scrollbar. Too
+     narrow, the notebook floats and folds, keeping the column; widths kept
+     in a wider window are given way as `placeWithWidths` gives them, or
+     left off. A change to the column's CSS, or to the placement rules,
+     needs `firstPaint` to follow.
      **It stamps the column's move too** (E137): `firstPaint`'s `shift` goes on
      `<html>` as `--desk-move` (a `translate` that global.css draws on the
      chapter's `move` list), with `--desk-bar-center`, so the page paints
      once, in place. margin.js takes it over as the rail is made
      (`takeOverMove`), and `standDown()` removes it. A chapter's page only.
-     **On Chapter View the reader can drag the widths** of their notes'
-     margin, the LIT and the notebook (`desk/widths.js`, rules in
+     **On a chapter's page, with the Notebook expanded in the margin, the
+     reader can drag two lines**, the text's left edge and the line between
+     the text and the Notebook (`desk/widths.js`, rules in
      `desk-margin.mjs`): kept in `sessionStorage` for the visit, stamped
      before first paint as `data-desk-widths` with `--desk-measure` and
      `--desk-width`, and global.css sets the column's measure and right
-     margin from them. **The text drags within 45 to 75 of the face's own
-     characters a line** (`SITE-FEATHERBOA.md`, "Display"; `measureRange`,
-     handed to the pre-paint script per face as `FIRST_PAINT.range`, always
-     holding the opening 48), and a measure kept in another face is held to
-     this one's. "Reset widths" is each line menu's last line. Featherboa's
-     220, 660, and 320 starting columns are not built yet.
+     margin from them; a first drag starts from the column as it stands.
+     **The text drags within 45 to 75 of the face's own characters a line**
+     (`SITE-FEATHERBOA.md`, "Display"; `measureRange`, handed to the
+     pre-paint script per face as `FIRST_PAINT.range`; OpenDyslexic's 66.3
+     to 110.4 `--ch` opens at its narrowest), and a measure kept in another
+     face is held to this one's. "Reset widths" is each line menu's last
+     line.
      **Every line a reader can drag works one way, through `wireLine`**
      (`desk/line-menu.js`; XA8-1, WCAG 2.5.7; E189, BVJ 2026-11-19): the two
      margin lines, the floating notebook's edge, the Greek tab's line and
@@ -352,13 +361,11 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      `chapter-tools.js` dispatches `lit:panel-actions` from the verse menu
      and the selection panel before placing them, with the panel, its verses
      and (for a selection) the selected `range`. Only
-     `src/scripts/desk/actions.js` listens, adding "My Notebook" (in BVJ's
-     order of 2026-11-12, E112: Highlight, Add a note, Add bookmark, Add to
-     sheet, Print, Show in Notebook; Highlight and Add bookmark only in Read
-     View; Featherboa puts Highlight, Note, Bookmark, and Copy across the
-     menu's top and Show in Notebook last, `SITE-FEATHERBOA.md`, "Beside
-     scripture," and until it is built this order holds), so a
-     reader's menus are unchanged. The Notebook's "This verse" tab
+     `src/scripts/desk/actions.js` listens, filling Study's places by key
+     (Highlight, Note, and Bookmark across the top, then Add to sheet…, Add
+     to collection…, Print inside Share…, and Show in Notebook) in the one
+     list's order (`src/lib/verse-actions.mjs`; BS-11 replaced E112's), so
+     without Study a menu holds Copy and Share… alone. The Notebook's "This verse" tab
      (`desk/tab-verse.js`) listens too: a verse menu opened while the
      notebook is open moves the tab to that verse. Keep the event before `showPanel`, or the panel is measured
      without the row. A panel opened with `extra: { stay: true }` (the note
@@ -373,8 +380,18 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      `<aside class="desk-notes">` at the end of `<body>`, placed beside
      their first word (`src/lib/desk-notes.mjs` holds the rules,
      `notes-margin.js` draws), and the words a note hangs on are lit with
-     the CSS Custom Highlight API. Copy text, the handout and the desk's
-     anchor reader all read the verses off the page. Their face is the
+     the CSS Custom Highlight API. Copy, the handout and the desk's
+     anchor reader all read the verses off the page. **They lie in the 320
+     margin right of the text** (RP-19 to RP-22): 296px wide, `--space-5`
+     from the text, narrower where the window's edge or the minimized
+     Notebook's tab leaves less (`freeBeside`), then circles (the kit's
+     icon button), then none. Each is flat on `--color-own-tint` with a
+     `--color-own` bar, under a heading ("Your note · verse 5," its
+     marker's glyph first but the plain note's) level with its word's line;
+     one `kit-row` laid over it (`.desk-note__hit`) opens and folds it, Edit
+     and "N more notes" are plain buttons, and a circle's popover comes in
+     at the Settled speed. Bookmarks' marks and highlights' flags stay in
+     lanes on the text's left (Q120). Their face is the
      reader's Display face at the Margin size (`--font-text`, which
      `html[data-font]` overrides): the lettering choice and
      `lit-desk-note-font` went in Featherboa's Phase 5 (DI-17). **While the
@@ -395,9 +412,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      (`desk/read-marks.js`; BVJ, 2026-10-08): notes stay a Chapter View tool.
      The notes' setting (`data-desk-notes`) has no pre-paint script. Turning "Your marks" off (M1, key H; the tray and All
      settings, `desk-marks.mjs`) saves, turns off and puts back "Notes in the
-     margin", "Bookmarks" and both views' highlights (`note-settings.js`). With "Notes in the margin" off, a footnote's
-     popover lists none of the reader's notes either (`desk.css`, BA17),
-     while the Notebook's tabs and /desk's panes still do. Going to a note
+     margin", "Bookmarks" and both views' highlights (`note-settings.js`). Going to a note
      from the panel still marks its words and focuses their first verse
      number (BA19).
      **A verse holds one bookmark** (per kind, below): Bookmark and Remove
@@ -443,9 +458,13 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      Version 2 turns the switch back on and restores the three steps' "prose"
      view and its test in `desk-first-use.test.js` (N11 in `STUDY-DESK.md`).
   9. **Pinned footnotes** (`desk/pins.js`, rules in
-     `src/lib/desk-footnotes.mjs`) reach the footnote popover the same way
-     as rule 6: `chapter-tools.js` dispatches `lit:footnote-actions` with
-     the popover before placing it, and only the desk listens. A pin names
+     `src/lib/desk-footnotes.mjs`) reach the footnote a letter opens the same
+     way as rule 6: `margin-footnote.js` dispatches `lit:footnote-actions`
+     with it, in the margin or as the popover, before placing it, and only
+     the desk listens (Pin comes first). Its "In the notes ↓" sends
+     `lit:footnote-home`, which `panel.js` answers by opening Footnotes at
+     the note where the page's list is out of the flow. Every chapter the
+     page reads on into has its pins too (`chapterFootnoteList`). A pin names
      its footnote by verse and full text, never its letter, and
      `test/desk-footnotes.test.js` holds the page's text of every published
      footnote equal to the JSON's, so a new render-time transform of
@@ -457,11 +476,14 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      (`desk/tab-verse.js`) on a chapter's page, Notes alone on a draft's
      (`greekChapter()` in `desk/page.js`, which reads
      `data-draft-book`/`data-draft-chapter`, never the last-read
-     attributes). **Notes and Footnotes list the chapter in view**, which
-     follows `lit:read-on` as the page reads on ("This chapter · John 4,"
-     "All 12 in the Notebook"); This verse keeps to the page's own chapter,
-     its Greek words links into Study at the word (`greekWordHref`), since
-     Greek left the panel (`public/greek/CLAUDE.md`, rule 14). With the
+     attributes). **Notes, Footnotes and This verse follow the chapter in
+     view** by `lit:read-on` as the page reads on ("This chapter · John 4,"
+     "All 12 in the Notebook"). A verse the reader picks stays put, This
+     verse's Previous and Next cross into the chapters around it, and
+     `showVerse(verse, { notes, bookKey, chapter })` and `showChapter` take
+     it to another chapter's verse. Its Greek words link into Study at the
+     word (`greekWordHref`), since Greek left the panel
+     (`public/greek/CLAUDE.md`, rule 14). With the
      page's footnote list out of the flow, a pinned footnote's link shows its
      note in Footnotes (`setFootnoteHome`, `pins.js`). **This verse
      loads on first draw** (`lazyTab`, LG-10): a new tab on a heavy module
@@ -741,16 +763,12 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        (E153): another LIT pane only pauses it, with the bar, and never moves
        or resumes it; the opening place, a restore and the tour report
        nothing. "Move it here" takes the leading pane and its place.
-       **The verse menu and the selection panel group a verse's bookmarks in a
-       "Bookmark ▸" flyout** once it holds any (BVJ, 2026-11-04): Remove and
-       Edit, Add a bookmark that moves or stays put, and for the resting one "Leave
-       it here". A verse with none keeps the one-press "Bookmark", and a
-       finger's chips stay flat. (Featherboa shows these choices beneath the
-       menu's Bookmark instead of in a flyout: `SITE-FEATHERBOA.md`, "Beside
-       scripture"; until it is built, this holds.) **The flyout is shared code** (E39):
-       `flyoutRow` (`src/scripts/CLAUDE.md`, "One set of actions, two ways
-       in"), which also builds "Print ▸" (rule 19). Desk code imports it;
-       shared code never imports desk code.
+       **The menus' Bookmark acts in one press** (BVJ, 2026-11-04; BS-04): on
+       a verse with none it adds one that stays put and opens its form; on one
+       with any it shows a line for each beneath it (Remove, Edit…, and Start
+       following for one that moves, E44), Add bookmark for the kind the verse
+       lacks (the form's switch locked to it), and for the resting one its
+       line, "Leave it here," and Edit…. A finger's chips show the same.
        **"Stop following" and "Start following" are one quiet link**
        (`bookmark-stop.js`, `drawFollowLink`; BVJ, 2026-11-04 and E44) under
        the state line of every bookmark with "Move as I read" on, its label
@@ -1360,12 +1378,13 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        aside right beside its block, because Firefox moves a whole grid row
        to the next page (BA151). Plain Ctrl+P never has the attribute and
        prints as before.
-     - **Print ▸ in the verse menu and the selection panel** (E40; BVJ, 2026-11-06):
-       a flyout after Bookmark in the "My Notebook" rows (`printRow` in
-       `desk/actions.js`; a finger's chips get the three items flat under a "Print"
-       subheading). Chapter View's verse menu and either view's
-       selection panel only: not /desk's LIT pane (a print there would need a
-       new-tab route like the Print menu's), and not the glossary. The labels come
+     - **Print… inside Share…, in the verse menu and the selection panel**
+       (E40; BVJ, 2026-11-06; BS-07): a step, as Share image… is, whose three
+       choices take its place (`printChoices` in `desk/actions.js`; a finger's
+       chips get the three flat under a "Print" subheading). The Read page's
+       own chapter only: not one it has read on into, not /desk's LIT pane (a
+       print there would need a new-tab route like the Print menu's), and not
+       the glossary. The labels come
        from `partChoices` (`src/lib/desk-print-part.mjs`, pure and tested); the page side
        is `desk/print-part.js`, through `printLook` so the one-at-a-time rule and
        the take-away on `afterprint` hold. **Verses are hidden, not copied**: the
@@ -1377,14 +1396,14 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        a verse range (`print-notes.js` `build(s, only)`) and "with room to write"
        is N9's ruled margin, unchanged. A note spanning verses outside the range
        may leave its aside beside a hidden block; accepted. **A selection**
-       prints the same text as Copy text (`richText`, through `handoutHtml`) as
+       prints the same text as Copy (`richText`, through `handoutHtml`) as
        a print-only excerpt appended to the text's container
        (`div.desk-print-excerpt`, `html[data-desk-part="selection"]`),
        everything else skipped; "with my notes" appends the notes on the
        selection's verses (not on footnotes) after it under "My notes".
        Highlights are not tinted in a selection print. Both put a "John 3:16–18
-       (LIT)" heading first. Where the browser keeps no notebook the whole
-       Print ▸ row is absent (the My Notebook rows are).
+       (LIT)" heading first. Where the browser keeps no notebook, Print… is
+       absent, as all of Study's actions are.
      - **One Print menu, on /desk and in the Notebook** (E16; BVJ,
        2026-10-29, and 2026-11-02): `desk/print-menu.js` is the menu, and what
        each choice does for the chapter picked is `printMenuState`

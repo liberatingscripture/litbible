@@ -20,7 +20,7 @@
 // version 2's start (STUDY-DESK.md, N11).
 //
 // A source gives:
-//   textBox   the element notes sit beside, in the margin to its left
+//   textBox   the element notes sit beside, in the margin to its right
 //   lineEl()  an element whose line height the notes take their rhythm from
 //   load(store)     this page's notes, bookmarks and highlights (the margin
 //                   draws a flag for a highlight whose wording changed; a

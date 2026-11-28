@@ -205,10 +205,12 @@ function swap(step, build, after = () => {}) {
   step.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 80, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" } /* --dur-quick-out */).finished.then(next, next);
 }
 
-function stepButton(label, { swatch = null, shape = null } = {}) {
+// The kit's classes (src/styles/CLAUDE.md, "The kit"): a menu's row in the
+// Share… flyout, a tinted chip in a finger's chips.
+function kitStepButton(label, { swatch = null, shape = null, level = "row" } = {}) {
   const btn = document.createElement("button");
   btn.type = "button";
-  btn.className = "lit-panel__btn lit-image__choice";
+  btn.className = `${level === "row" ? "kit-row" : `kit-btn kit-btn--${level}`} lit-image__choice`;
   if (swatch) {
     const chip = document.createElement("span");
     chip.className = "lit-image__swatch";
@@ -275,11 +277,14 @@ function note(text) {
  * @param {() => void} [o.onStart]  called on the first tap (the selection
  *   panel marks itself busy, so clearing the selection doesn't close it)
  * @param {() => void} o.onDone  called once the image has gone
+ * @param {"row" | "tinted"} [o.level]  the kit's level of its buttons: a row
+ *   in the Share… flyout, a tinted chip in a finger's chips
  * @returns {HTMLElement} the step. A caller that hid something for it sets
  *   `step.onFail(hadFocus)`, called when the image can't be made (too long, or
  *   the browser can't draw it), to give that back (Audit 3, NB3-2).
  */
-export function imageStep({ content, onStart = () => {}, onDone }) {
+export function imageStep({ content, onStart = () => {}, onDone, level = "row" }) {
+  const stepButton = (label, o = {}) => kitStepButton(label, { ...o, level });
   const step = document.createElement("div");
   step.className = "lit-image";
 

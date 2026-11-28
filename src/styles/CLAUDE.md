@@ -31,8 +31,9 @@
   the last thing that names its face has moved.
 - **Featherboa's tokens are in `tokens.css`**, imported before `global.css`:
   the colors by role (`--color-page`, `--color-text`, `--color-mark`,
-  `--color-press`, `--color-own`, `--color-danger`, the hairline, two tints,
-  the float), the ten sizes, the spacing steps, the columns, two radii, one
+  `--color-press`, `--color-own` and `--color-own-tint`, what the reader's
+  notes lie on (RP-19), `--color-danger`, the hairline, two tints, the
+  float), the ten sizes, the spacing steps, the columns, two radii, one
   shadow, and the speeds. `global.css`'s older names (`--text`, `--page-bg`,
   `--green-text`, `--ink-rgb`, `--surface-raised` and the rest) point at
   them; new code uses the tokens. `test/featherboa-tokens.test.js` holds the
@@ -346,21 +347,23 @@
   **`--char`** is the face's average character, spaces included (measured
   over John 1), the unit a line's length in characters is counted in.
   `CH` and `CHAR` in `src/lib/desk-margin.mjs` restate the three faces' `--ch`
-  and `--char` values (`FIRST_PAINT.ch` is `CH`), and `test/desk-margin.test.js`
-  holds them together. Two shared widths:
+  and `--char` values (`FIRST_PAINT.ch` and `.char`; `.col` restates the
+  `--col-*` widths), and `test/desk-margin.test.js` holds them together.
+  Two shared widths:
   **`--reading-width`** for long-form reading (Chapter View, intros, Read
   View, article bodies), the text column itself, so a surface with side
   padding adds it on top. Featherboa's column ("Sizes, space, and the
   measure") is 660px (`--col-text`) held between 45 and 75 `--char` a line,
   so a larger size or a wider face shortens the count and the bounds hold
-  it. **With the Study Desk on, it is still `--reading-measure` (60) × `--ch`**
-  (`html[data-desk]` in `global.css`), because the desk's measures, its drag,
-  and its pre-paint placement count in `--ch`, until the reading page takes
-  the desk's margin (Phases 4 and 5). The drag is held to 45 to 75 of the
-  face's characters all the same (`measureRange`, `desk-margin.mjs`; SZ-17):
-  37.8 to 62.8 `--ch` in Source Sans 3, 30.8 to 51.3 in Atkinson, and 48 to
-  110.4 in OpenDyslexic, whose characters are so wide that the 48 a chapter
-  opens with is about 33 of them, so its narrowest stays 48 (queue). The article card is sized from it as
+  it. **With the Study preview on, a chapter's page keeps that column**, the
+  Notebook open or closed (Phase 5; the pre-paint placement restates it as
+  `openingColumn`, `desk-margin.mjs`), and only widths the reader dragged
+  count in `--ch` (`--desk-measure` × `--ch`, `global.css`); intros,
+  articles and the glossary take `--reading-measure` (52) × `--ch`. The drag
+  is held to 45 to 75 of the face's characters (`measureRange`; SZ-17):
+  37.8 to 62.8 `--ch` in Source Sans 3, 30.8 to 51.3 in Atkinson, and 66.3
+  to 110.4 in OpenDyslexic, whose 45 characters are wider than 660px, so it
+  opens at its narrowest. The article card is sized from `--reading-width` as
   well (`--article-width` on the article page), so the card's edges follow
   the text. The other width is **`--content-width`** (72 × `--ch`) for the
   pages around it (/search, About, courses, commitments; /read is the
@@ -377,6 +380,12 @@
      notably OpenDyslexic's markedly shorter line: switching those readers to one
      shared width would have lengthened their line by ~26%, the opposite of the
      "buy back space" rule above.
+- **What the margin holds is one width** (Featherboa's Phase 5):
+  `calc(var(--col-margin) - var(--space-5))`, 296px, `--space-5` right of
+  the text. A margin note (`NOTE_WIDTH`, `desk-notes.mjs`), a note's circle
+  popover, the margin footnote (`margin-footnote.js`), the glossary's "Where
+  it appears," and an article's footnotes all take it, narrower only where
+  the window holds less. A new thing in the margin takes it too.
 
 ## Greek and Hebrew letters
 
@@ -436,7 +445,8 @@
   the three tokens. A control never draws its own ring; the one exception
   is a row that fills a scrolling list or menu edge to edge, whose ring is
   drawn 2px inside it (`outline-offset: -2px`) because an outside one is
-  clipped. `test/featherboa-kit.test.js` ("focus is the one ring") holds
+  clipped, a margin note's row (`.desk-note__hit`, which its card clips)
+  among them. `test/featherboa-kit.test.js` ("focus is the one ring") holds
   every `:focus` rule to this, and its `OWN_RINGS` names any ring drawn in
   another color on purpose: none since the Display tray's controls became
   the kit's (Featherboa's Phase 4). Don't kill a ring

@@ -55,7 +55,8 @@ function margin(n, { showVerse = () => {}, bodies = [] } = {}) {
   resetDom();
   document.body.innerHTML = `<div class="chapter-paragraphs"><p id="line">For God so loved the world.</p></div>`;
   const textBox = document.querySelector(".chapter-paragraphs");
-  textBox.getBoundingClientRect = () => ({ left: 400, right: 1000, top: 0, bottom: 5000, width: 600, height: 5000 });
+  // The text ends 324px short of happy-dom's 1024px window: room for notes in full on its right.
+  textBox.getBoundingClientRect = () => ({ left: 100, right: 700, top: 0, bottom: 5000, width: 600, height: 5000 });
   const range = document.createRange();
   range.selectNodeContents(document.getElementById("line"));
   const notes = Array.from({ length: n }, (_, i) => note(bodies[i] ?? `note ${i}`, 3, 16));
@@ -80,7 +81,7 @@ test("eight notes on one verse draw five and a button naming the verse, which op
   assert.equal(button.textContent, "3 more notes");
   assert.equal(button.getAttribute("aria-label"), "3 more notes on John 3:16");
   button.click();
-  assert.deepEqual(opened, [[16, { notes: true }]], "E147: at the verse's notes, not only its heading");
+  assert.deepEqual(opened, [[16, { notes: true, bookKey: "john", chapter: 3 }]], "E147: at the verse's notes, not only its heading, in the notes' own chapter");
 });
 
 test("five notes draw no button, and with no This verse to open every note is drawn", async () => {

@@ -427,3 +427,80 @@ test("the link a notice carries goes with that notice only", () => {
   showUndo("Note saved.", () => {});
   assert.deepEqual(barLinks(), [], "the next notice starts without it");
 });
+
+/* ── A first mark made from the verse menu ───────────────────────── */
+
+// The presses of Featherboa's verse menu (SITE-FEATHERBOA.md, "Beside
+// scripture"): Highlight and Bookmark act in one press, so that press is the
+// first mark the reply answers. Over the real menus (chapter-tools.js), Study's
+// actions and a real notebook (fake-indexeddb), started by the first test that
+// needs them; each test starts from an empty notebook.
+let rig = null;
+async function menuRig() {
+  if (!rig) {
+    const { IDBFactory, IDBKeyRange } = await import("fake-indexeddb");
+    globalThis.indexedDB = new IDBFactory();
+    globalThis.IDBKeyRange = IDBKeyRange;
+    // An open channel keeps node alive; the store here is never closed.
+    const RealChannel = globalThis.BroadcastChannel;
+    globalThis.BroadcastChannel = class extends RealChannel {
+      constructor(name) {
+        super(name);
+        this.unref?.();
+      }
+    };
+    CSS.highlights = new Map();
+    globalThis.Highlight = class Highlight {};
+    const menu = await import("./helpers/verse-menu.mjs");
+    menu.chapterPage();
+    const { DB_NAME, openStore } = await import("../src/scripts/desk/store.js");
+    const { createHistory } = await import("../src/scripts/desk/history.js");
+    const { initActions } = await import("../src/scripts/desk/actions.js");
+    const ctx = () => ({ client: "web/test", contentVersion: "v1" });
+    const store = await openStore({ ctx });
+    createHistory({ store, ctx });
+    initActions({ store, ctx });
+    rig = { menu, store, DB_NAME };
+  }
+  // The store opens the database again once it has been deleted (DI8-5).
+  await new Promise((resolve, reject) => {
+    const req = indexedDB.deleteDatabase(rig.DB_NAME);
+    req.onsuccess = () => resolve();
+    req.onerror = () => reject(req.error);
+  });
+  rig.menu.chapterPage();
+  return rig;
+}
+
+test("Highlight's one press in the verse menu is a first mark: its own line gets “New here? Take the tour”", async () => {
+  const { menu, store } = await menuRig();
+  replyAtFirstUse({ store });
+  const panel = await menu.openVerse(16);
+  menu.act(panel, "highlight").click();
+  await menu.until(() => barShowing() && barLinks().includes(NEW_HERE), "the reply");
+  assert.equal(barText(), "John 3:16 highlighted yellow.");
+  assert.equal(document.querySelector(".desk-undo__undo").textContent, "Undo");
+  assert.equal(panel.isConnected, true, "the menu stays open on Highlight's choices");
+});
+
+test("Bookmark's one press in the verse menu is a first mark: a line saying so, with the reply", async () => {
+  const { menu, store } = await menuRig();
+  replyAtFirstUse({ store });
+  const panel = await menu.openVerse(16);
+  menu.act(panel, "bookmark").click();
+  await menu.until(() => barShowing() && barLinks().includes(NEW_HERE), "the reply");
+  assert.equal(barText(), "Bookmark added.");
+  assert.equal(menu.currentPanel()?.kind, "bookmark-form", "the bookmark's form opened in the menu's place");
+  menu.closePanel({ force: true });
+});
+
+test("from the selection panel, Bookmark's press is a first mark too", async () => {
+  const { menu, store } = await menuRig();
+  replyAtFirstUse({ store });
+  const panel = await menu.selectVerses(16);
+  assert.ok(panel, "the selection panel opened");
+  menu.act(panel, "bookmark").click();
+  await menu.until(() => barShowing() && barLinks().includes(NEW_HERE), "the reply");
+  assert.equal(barText(), "Bookmark added.");
+  menu.closePanel({ force: true });
+});

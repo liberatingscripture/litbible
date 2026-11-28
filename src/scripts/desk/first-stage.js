@@ -24,7 +24,8 @@
 //   - the chapter's Footnotes list comes within a screen of the window,
 //     where every note gets its Pin button (pins.js);
 //   - an event the desk answers arrives first: `lit:panel-actions`,
-//     `lit:footnote-actions`, `lit:desk-command`. Each is
+//     `lit:footnote-actions`, `lit:desk-command`, and `lit:footnote-home`
+//     where the chapter's list is out of the flow. Each is
 //     held and sent again once the shell is
 //     up; a menu still open then gets its rows late, and is moved to keep its
 //     place (`grownPanelShift`).
@@ -291,9 +292,24 @@ async function drawAndWait({ where, state, importShell, leave }) {
   // The verse menu and the selection panel: "My Notebook" (actions.js), in
   // Chapter View and Read View only (the glossary's row is N11's, off).
   hold("lit:panel-actions", { ifHere: (d) => Boolean(where) && (d?.view === "study" || d?.view === "read") });
-  // A footnote's popover: Pin and "Add a note" (pins.js), on a chapter.
+  // A footnote's Pin (pins.js), on a chapter.
   hold("lit:footnote-actions", { ifHere: () => Boolean(where?.chapter) });
   hold("lit:desk-command");
+  // A footnote's "In the notes ↓" (margin-footnote.js, WB-21): where the
+  // chapter's list is out of the flow, the shell opens the Notebook's
+  // Footnotes tab at the note (panel.js). Taken here, so the footnote closes
+  // as it would, and sent again once the shell is up. Where the list is in
+  // the flow, the link goes there itself and nothing waits.
+  if (where?.chapter) {
+    on(document, "lit:footnote-home", (e) => {
+      if (up || e.defaultPrevented || !e.detail?.id) return;
+      const li = document.getElementById(e.detail.id);
+      if (!li || li.getClientRects().length > 0) return;
+      e.preventDefault();
+      held.push({ type: e.type, detail: e.detail });
+      want();
+    });
+  }
 
   /* ── The look at the notebook ────────────────────────────────────── */
 

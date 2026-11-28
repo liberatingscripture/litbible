@@ -31,19 +31,24 @@
 // Chapter View chapters, and /desk (3g), where a note belongs to whichever
 // chapter its pane shows: every button names its chapter (`where`, kept in
 // `data-desk-pin-book` and `-chapter`) and the notebook is read per chapter.
-// The footnotes of a chapter that isn't the page's come from its fetched Study
-// View page (chapter-page.js). Read View has no footnotes, and intros, drafts,
-// the glossary and articles have none to pin.
+// A chapter's page reads on into the chapters around it (read-on.js), each
+// with its own Footnotes list, its ids prefixed (`john-4-fn-a`): each list's
+// notes get their Pin as the chapter comes (`lit:read-on`), named by the
+// note's id on its chapter's own page (`fn-a`), and its footnotes are read
+// off that list. The footnotes of a chapter the page doesn't hold come from
+// its fetched Study View page (chapter-page.js). Read View has no footnotes,
+// and intros, drafts, the glossary and articles have none to pin.
 
 import { createRecord } from "../../lib/desk-records.mjs";
 import { findPin, pinFields, placePins } from "../../lib/desk-footnotes.mjs";
+import { readOnPrefix } from "../../lib/read-on.mjs";
 import { recordReference, MOVE_KIND, NO_CHAPTER_KINDS } from "../../lib/desk-store-core.mjs";
 import { flagButton, noticesFor, openNotice } from "./change-notice.js";
 import { busy, isBusy } from "./focus-keep.js";
 import { THUMBTACK_INNER } from "./glyphs.js";
 import { footnotePills, initFootnotePills } from "./footnote-pills.js";
 import { undoEntry } from "./history.js";
-import { footnoteList, pageChapter } from "./page.js";
+import { chapterFootnoteList, pageChapter } from "./page.js";
 import { loadChapterPage, loadedChapterPage } from "./chapter-page.js";
 import { announce, showNotice, showUndo } from "./undo-bar.js";
 import { setTip } from "../tip.js";
@@ -60,8 +65,9 @@ const reads = new Map();
 /**
  * Where a footnote is shown when the page's own list can't show it: the
  * Notebook's Footnotes tab, where the list is out of the reading flow (the
- * Read page with the Notebook, reading-page.css's WB-18; WB-20). `(id) =>
- * boolean`, set by the shell once the panel is up (setFootnoteHome).
+ * Read page with the Notebook, reading-page.css's WB-18; WB-20). `(id, where)
+ * => boolean`, `id` the note's id on the page and `where` its chapter, set by
+ * the shell once the panel is up (setFootnoteHome).
  */
 let footnoteHome = null;
 
@@ -75,11 +81,13 @@ const whereOf = (button) => ({ bookKey: button.dataset.deskPinBook, chapter: Num
 
 /* ── Reading the notebook ────────────────────────────────────────── */
 
-/** A chapter's footnotes as the pin rules read them, if they can be had at once: the page's own, else a fetched page already read. */
+/**
+ * A chapter's footnotes as the pin rules read them, if they can be had at
+ * once: a chapter the page holds (its own, or one it reads on into), else a
+ * fetched page already read.
+ */
 function listNow(where) {
-  const here = pageChapter();
-  if (here && here.bookKey === where.bookKey && here.chapter === where.chapter) return footnoteList();
-  return loadedChapterPage(where.bookKey, where.chapter)?.footnoteList() ?? null;
+  return chapterFootnoteList(where.bookKey, where.chapter) ?? loadedChapterPage(where.bookKey, where.chapter)?.footnoteList() ?? null;
 }
 
 /** The same, fetching the chapter's page when it isn't the page's own and hasn't been read. Null if unavailable. */
@@ -220,23 +228,25 @@ export function pinButton(id, label, where = pageChapter()) {
 /* ── Showing a pin on the page ───────────────────────────────────── */
 
 /**
- * The footnote a pin sits on in this chapter now, as findPin says, or null:
- * the pin is another chapter's, the page has no Footnotes list, or the
+ * The footnote a pin sits on in its chapter's list on this page now, as
+ * findPin says, or null: the page doesn't hold the pin's chapter (its own,
+ * or one it reads on into), the chapter has no Footnotes list, or the
  * footnote is lost. Chapter View only.
  */
 function footnoteOf(record) {
-  if (!env) return null;
-  const here = pageChapter();
-  if (!here || here.bookKey !== record.bookKey || here.chapter !== record.chapter) return null;
-  const list = footnoteList();
+  if (!env || !record?.bookKey || !record.chapter) return null;
+  const list = chapterFootnoteList(record.bookKey, record.chapter);
   if (!list) return null;
   const at = findPin(list, record);
-  return at.id ? document.getElementById(at.id) : null;
+  if (!at.id) return null;
+  const here = pageChapter();
+  const own = here && here.bookKey === record.bookKey && here.chapter === record.chapter;
+  return document.getElementById(own ? at.id : `${readOnPrefix(record.bookKey, record.chapter)}${at.id}`);
 }
 
 /**
- * Whether a pin can be shown in this page's Footnotes list: it is this
- * chapter's and a footnote stands where it points.
+ * Whether a pin can be shown in this page's Footnotes lists: the page holds
+ * its chapter and a footnote stands where it points.
  */
 export function canRevealFootnote(record) {
   return Boolean(footnoteOf(record));
@@ -250,11 +260,13 @@ export function revealFootnote(record) {
   const li = footnoteOf(record);
   if (!li) return false;
   // Out of sight (the list leaves the flow where the Notebook runs), the note
-  // is shown in the Notebook's Footnotes tab; scrolling to it there showed
-  // nothing and moved nothing.
-  if (!li.getClientRects().length && footnoteHome?.(li.id)) return true;
+  // is shown in the Notebook's Footnotes tab, in its own chapter; scrolling
+  // to it there showed nothing and moved nothing.
+  if (!li.getClientRects().length && footnoteHome?.(li.id, { bookKey: record.bookKey, chapter: record.chapter })) return true;
+  // A chapter read on into keeps the address its own (read-on.js): its
+  // note's id here is prefixed, which its own page doesn't know.
   try {
-    if (window.location.hash !== `#${li.id}`) history.pushState(null, "", `#${li.id}`);
+    if (!li.closest(".read-on__chapter") && window.location.hash !== `#${li.id}`) history.pushState(null, "", `#${li.id}`);
   } catch (_) {}
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   li.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
@@ -350,8 +362,42 @@ export async function refreshPins() {
 }
 
 /**
+ * A Pin on each note of one chapter's Footnotes list on the page, and the
+ * list's pill placement (footnote-pills.js). `where` is the chapter, and
+ * `prefix` what its ids carry here ("john-4-" on a chapter read on into):
+ * the button is named by the note's id on its chapter's own page, so the
+ * pin rules (placePins) and a fetched page agree. A note already marked is
+ * left as it is.
+ */
+function markList(list, where, prefix = "") {
+  if (!list) return;
+  for (const li of list.querySelectorAll(":scope > li[id]")) {
+    if (li.classList.contains("desk-fn")) continue;
+    const label = li.querySelector(".footnote-backlink")?.textContent.trim() ?? "";
+    const id = prefix && li.id.startsWith(prefix) ? li.id.slice(prefix.length) : li.id;
+    const button = pinButton(id, label, where);
+    if (!button) continue;
+    li.classList.add("desk-fn");
+    // Pin goes after the note, in the left margin where there is room (E49).
+    // "Add a note" sat beside it until notes on a footnote were removed (BVJ,
+    // 2026-11-10, E79).
+    li.append(footnotePills(button));
+  }
+  initFootnotePills(list);
+}
+
+/** Mark the Footnotes list of a chapter the page reads on into (its `article.read-on__chapter`). */
+function markReadOn(article) {
+  const bookKey = article?.dataset.book;
+  const chapter = Number(article?.dataset.chapter);
+  if (!bookKey || !chapter) return;
+  markList(article.querySelector(":scope > .footnotes-wrap ol.footnotes"), { bookKey, chapter }, readOnPrefix(bookKey, chapter));
+}
+
+/**
  * Start pinned footnotes on this page: a button on each note in the Footnotes
- * list, one in the popover every footnote letter opens, and the flags. Does
+ * lists (the page's own chapter's, and each chapter's it reads on into as it
+ * comes), one in the popover every footnote letter opens, and the flags. Does
  * nothing off a Chapter View chapter (or /desk, `desk: true`, where the panes
  * ask for their own buttons) or without a notebook.
  *
@@ -363,17 +409,16 @@ export function initPins({ store, ctx, desk = false }) {
   if (!store || !(desk || pageChapter())) return null;
   env = { store, ctx };
 
-  for (const li of document.querySelectorAll(".footnotes-wrap ol.footnotes > li[id]")) {
-    const label = li.querySelector(".footnote-backlink")?.textContent.trim() ?? "";
-    const button = pinButton(li.id, label);
-    if (!button) continue;
-    li.classList.add("desk-fn");
-    // Pin goes after the note, in the left margin where there is room (E49).
-    // "Add a note" sat beside it until notes on a footnote were removed (BVJ,
-    // 2026-11-10, E79).
-    li.append(footnotePills(button));
-  }
-  initFootnotePills(document.querySelector(".footnotes-wrap ol.footnotes"));
+  const here = pageChapter();
+  if (here) markList(document.querySelector("article.chapter > .footnotes-wrap ol.footnotes"), here);
+  // The chapters read on into already on the page, and each as it comes
+  // (read-on.js), below 1100px where their lists stay in the flow and above
+  // it alike (a window can widen or narrow).
+  for (const article of document.querySelectorAll(".read-on__chapter[data-book][data-chapter]")) markReadOn(article);
+  document.addEventListener("lit:read-on", (e) => {
+    if (e.detail?.type !== "loaded") return;
+    markReadOn(e.detail.box?.closest?.(".read-on__chapter[data-book][data-chapter]"));
+  });
 
   // chapter-tools.js offers the popover before placing it, and so does /desk's
   // LIT pane, which names its chapter in the detail (`book`, `chapter`). The

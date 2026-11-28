@@ -1,0 +1,209 @@
+// src/scripts/margin-footnote.js
+//
+// A footnote opened from its letter on the Read page (SITE-FEATHERBOA.md,
+// "The margin"; RP-11 to RP-18, RP-26, BS-16 to BS-18, WB-21): in the 320
+// margin beside its line where the window has one, and the popover over the
+// text where it doesn't. One at a time, as every floating panel is
+// (lit-panel.js): another letter swaps it, and its ×, Escape, or a press
+// elsewhere closes it. Either way it shows the whole note, drags aside by its
+// header, carries Study's Pin (the `lit:footnote-actions` event, which only
+// desk/pins.js hears), and ends in "In the notes ↓", the other way to read
+// it. The old popover's link to read the rest is gone (RP-18): the note is
+// whole already.
+//
+// In the margin it floats (the one shadow, the 10px corner) over the
+// reader's notes beside its line, never pushing them down, and over the
+// Notebook panel when that shows, whose Footnotes list doesn't scroll or
+// change, so two footnotes can be read at once (BS-16). Its left edge is
+// --space-5 right of the text and it is --col-margin less that gap wide
+// (296px): the width the reader's notes (src/lib/desk-notes.mjs), the
+// glossary's "Where it appears," and an article's footnotes take, so the
+// right-hand column is one width wherever it says "more about this line."
+// Where the window's edge or the minimized Notebook's tab leaves less, it
+// narrows, down to FOOTNOTE_LEAST; below that the popover opens instead.
+// Either way it stops at the window's edges and scrolls inside itself when
+// the note is taller than the window, as menus do (E179).
+//
+// "In the notes ↓" sends `lit:footnote-home` on document, cancelable, with
+// `{ id, book, chapter }`: `id` is the note's id on the page (prefixed on a
+// chapter read on into, `john-4-fn-a`), `book` and `chapter` its chapter.
+// Whoever reads the note elsewhere answers it and cancels it: where the
+// Notebook panel runs, Study opens its Footnotes tab at the note
+// (desk/panel.js), and part three's Footnotes sheet and panel (a phone, a
+// tablet) are to answer the same event. Left alone, the link goes to the note
+// in the list at its chapter's end, as "See in footnotes" did.
+
+import { closePanel, currentPanel, holdPanel, isSmallScreen, showPanel } from "./lit-panel.js";
+import { footnotePanel } from "./panel-pieces.js";
+import { makeDraggable } from "./panel-drag.js";
+
+/** The narrowest a footnote opens in the margin; with less room, the popover. */
+export const FOOTNOTE_LEAST = 240;
+/**
+ * What the margin keeps from the window's right edge, and what the
+ * minimized Notebook's tab takes there (its 8px from the edge, its 40, and
+ * the 8 kept from it, less this edge): the reader's notes' EDGE and TAB_ROOM
+ * (src/lib/desk-notes.mjs), written out because reader code imports no desk
+ * module; test/margin-footnote.test.js holds the two together.
+ */
+export const MARGIN_EDGE = 16;
+export const TAB_ROOM = 40;
+/** What a footnote keeps from the window's top and foot (lit-panel.js's margin). */
+const WINDOW_PAD = 12;
+
+/**
+ * Where a footnote opens in the margin, in window px: its left edge, `gap`
+ * right of the text, and its width, the margin's less that gap or what the
+ * window leaves beside the text; null where that is under FOOTNOTE_LEAST.
+ *
+ * @param {{ textRight: number, viewport: number, column?: number, gap?: number, tab?: boolean }} m
+ *   `textRight` is the text's right edge, `viewport` the page's width,
+ *   `column` the margin (--col-margin) and `gap` --space-5; `tab` whether the
+ *   minimized Notebook's tab is at the window's edge.
+ * @returns {{ left: number, width: number } | null}
+ */
+export function marginSpot({ textRight, viewport, column = 320, gap = 24, tab = false }) {
+  const left = textRight + gap;
+  const room = viewport - MARGIN_EDGE - (tab ? TAB_ROOM : 0) - left;
+  const width = Math.min(column - gap, room);
+  return width >= FOOTNOTE_LEAST ? { left, width } : null;
+}
+
+/**
+ * Its top, in window px: level with its letter's line (`lineTop`), moved up
+ * only as far as keeps its foot inside the window, and never above the
+ * window's top; a note taller than the window starts at the top and scrolls
+ * inside itself.
+ */
+export function marginTop({ lineTop, height, viewH, pad = WINDOW_PAD }) {
+  return Math.max(pad, Math.min(lineTop, viewH - pad - height));
+}
+
+/** The margin's numbers, from tokens.css. */
+function marginTokens() {
+  const css = getComputedStyle(document.documentElement);
+  const px = (name, fallback) => {
+    const v = parseFloat(css.getPropertyValue(name));
+    return Number.isFinite(v) && v > 0 ? v : fallback;
+  };
+  return { column: px("--col-margin", 320), gap: px("--space-5", 24) };
+}
+
+/** Whether the minimized Notebook's tab stands at the window's edge (Study stamps it). */
+function tabAtEdge() {
+  const root = document.documentElement;
+  return root.hasAttribute("data-desk-panel") && !root.hasAttribute("data-desk-shown");
+}
+
+/** The page's own chapter, from its article (published chapters carry it). */
+function pageChapter() {
+  const article = document.querySelector("article.chapter[data-last-read-book]");
+  const book = article?.dataset.lastReadBook;
+  const chapter = Number(article?.dataset.lastReadChapter) || 0;
+  return book && chapter ? { book, chapter } : null;
+}
+
+/**
+ * "In the notes ↓": where Study's panel or part three's sheet reads the note,
+ * they answer `lit:footnote-home`; else it goes to the note in the list at its
+ * chapter's end, if the list is in the flow.
+ */
+function notesLink(noteId, note, chapter) {
+  const link = document.createElement("a");
+  link.className = "kit-btn kit-btn--plain lit-panel__jump";
+  link.href = "#" + noteId;
+  link.textContent = "In the notes ↓";
+  link.addEventListener("click", (ev) => {
+    ev.preventDefault();
+    const where = chapter ?? pageChapter();
+    const home = new CustomEvent("lit:footnote-home", {
+      cancelable: true,
+      detail: { id: noteId, book: where?.book ?? null, chapter: where?.chapter ?? null },
+    });
+    const handled = !document.dispatchEvent(home);
+    const shown = note.isConnected && note.getClientRects().length > 0;
+    if (!handled && !shown) return; // nowhere to go: the list is out of the flow and no one reads it
+    // Focus goes where the note is read, not back to the letter, which would
+    // scroll the page back up.
+    if (currentPanel()) currentPanel().restoreFocus = null;
+    closePanel();
+    if (handled) return;
+    // A chapter read on into leaves the address alone: its ids are this
+    // page's, prefixed, and the address follows the chapter being read.
+    if (!chapter) history.pushState(null, "", "#" + noteId);
+    note.scrollIntoView({ behavior: "smooth", block: "start" });
+    note.setAttribute("tabindex", "-1");
+    note.focus({ preventScroll: true });
+  });
+  return link;
+}
+
+/**
+ * Open the footnote `a` (a footnote letter's link) points to, `note` its
+ * list item, in the margin beside `container` (the chapter's text) or as the
+ * popover. `chapter` names a chapter the page has read on into ({ book,
+ * chapter }), null for the page's own. Pressing the open footnote's own
+ * letter again closes it.
+ */
+export function openFootnote({ a, note, noteId, container, chapter = null }) {
+  if (holdPanel()) return; // a note being written keeps the screen (NB-2)
+  if (currentPanel()?.trigger === a) {
+    closePanel();
+    return;
+  }
+
+  const label = a.textContent.trim();
+  // The note's content wrapper is <div class="fn-body"> ([slug].astro; a div
+  // because footnote HTML can contain block elements); "p" is the pre-2026-07
+  // markup, kept as a fallback.
+  const panel = footnotePanel({ title: "Footnote " + label, body: note.querySelector(".fn-body, p") });
+  panel.classList.add("lit-panel--fn");
+  panel.appendChild(notesLink(noteId, note, chapter));
+
+  // Study's Pin, before the panel is placed (STUDY-DESK.md, pinned
+  // footnotes): only desk/pins.js listens, and only with the desk switched
+  // on, so a reader's footnote is unchanged. `note` is the footnote's list
+  // item and `ref` its letter's link. A chapter the page loaded names itself,
+  // as a Study pane's does (lit-pane.js): its note by the id its own page
+  // gives it.
+  const detail = chapter
+    ? { panel, note: { id: a.dataset.fn || noteId }, ref: a, book: chapter.book, chapter: chapter.chapter }
+    : { panel, note, ref: a };
+  document.dispatchEvent(new CustomEvent("lit:footnote-actions", { detail }));
+
+  const viewport = document.documentElement.clientWidth || window.innerWidth;
+  const spot = isSmallScreen()
+    ? null
+    : marginSpot({ textRight: container.getBoundingClientRect().right, viewport, ...marginTokens(), tab: tabAtEdge() });
+
+  const header = panel.querySelector(".lit-panel__header");
+  const sheet = !spot && isSmallScreen();
+  if (header && !sheet) {
+    const grip = document.createElement("span");
+    grip.className = "lit-panel__grip";
+    grip.setAttribute("aria-hidden", "true");
+    header.prepend(grip);
+  }
+
+  if (spot) {
+    panel.classList.add("lit-panel--margin");
+    showPanel(a, panel, {
+      restoreFocus: a,
+      extra: { kind: "footnote" },
+      place: (el) => {
+        el.style.width = spot.width + "px";
+        el.style.maxWidth = "none";
+        // The heading level with the letter's line.
+        const at = a.getBoundingClientRect();
+        const head = el.querySelector(".lit-panel__header");
+        const headMid = head ? head.offsetTop + head.offsetHeight / 2 : 0;
+        const top = marginTop({ lineTop: at.top + at.height / 2 - headMid, height: el.offsetHeight, viewH: window.innerHeight });
+        return { left: window.scrollX + spot.left, top: window.scrollY + top };
+      },
+    });
+  } else {
+    showPanel(a, panel, { restoreFocus: a, extra: { kind: "footnote" } });
+  }
+  if (header && !panel.classList.contains("lit-panel--sheet")) makeDraggable(panel, header);
+  panel.focus({ preventScroll: true });
+}

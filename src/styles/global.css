@@ -98,10 +98,11 @@
      size or a wider face shortens the count and the bounds hold it. It
      resolves against the font size of the element that uses it, so a column
      is sized where its text size is set.
-     With the Study Desk on, the column is still --reading-measure "0"s of
-     the face (the desk's measures, its drag, and the pre-paint placement in
-     Layout.astro all count in --ch), until Featherboa's reading page takes
-     the desk's margin (Phases 4 and 5). */
+     With the Study Desk on, a chapter's page keeps this column, the Notebook
+     open or closed (Featherboa's Phase 5), until the reader drags its width,
+     which counts in --ch ("Widths the reader dragged," below). Intros,
+     articles, and the glossary count in --ch with the desk, at
+     --reading-measure "0"s of the face (52, below). */
   --reading-measure: 60;
   --reading-width: clamp(calc(45 * var(--char)), var(--col-text), calc(75 * var(--char)));
 
@@ -134,8 +135,9 @@
   --serif: var(--font-display);
 }
 
-/* The Study Desk's column counts in "0"s (see --reading-width above). */
-html[data-desk] {
+/* The Study Desk's column counts in "0"s (see --reading-width above), save
+   on a chapter's page, which keeps Featherboa's. */
+html[data-desk]:not(:has(.scripture-layout--scripture .scripture-main)) {
   --reading-width: calc(var(--reading-measure) * var(--ch));
 }
 
@@ -1319,7 +1321,7 @@ html[data-terms="off"] .chapter-paragraphs:not([data-own-marks]) .term {
   margin-bottom: 0;
 }
 
-.lit-panel__close {
+.lit-panel__close:not(.kit-icon) {
   flex: none;
   width: 30px;
   height: 30px;
@@ -1329,10 +1331,26 @@ html[data-terms="off"] .chapter-paragraphs:not([data-own-marks]) .term {
   cursor: pointer;
 }
 
+/* The verse menu's ×, the kit's icon alone: its 36px target reaches into the
+   panel's corner, so the header stays a line of text high. */
+.lit-panel--menu .lit-panel__header > .lit-panel__close {
+  margin-block: calc(-1 * var(--space-2));
+  margin-inline-end: calc(-1 * var(--space-2));
+}
+
 .lit-panel--menu {
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+/* The verse menu and the selection panel hold their four actions on one line
+   at the default size (BS-01): in the controls' face the four need 384px of
+   the panel's inner width (headless Chrome, 2026-11-28), more than a
+   footnote's 380px panel gives, so these are wider. OpenDyslexic's four
+   (485px) wrap whole, as a phone's sheet, which keeps its full width, may. */
+.lit-panel--menu:not(.lit-panel--sheet):has(> .lit-panel__acts) {
+  max-width: calc(420px * var(--panel-scale, 1));
 }
 
 .lit-panel__btn {
@@ -1352,9 +1370,10 @@ html[data-terms="off"] .chapter-paragraphs:not([data-own-marks]) .term {
   cursor: default;
 }
 
-/* "Or copy one part" — heads the per-block buttons the verse menu adds when a
-   verse spans a block quote or a mid-verse paragraph break. A hairline rule
-   separates them from the whole-verse actions above. */
+/* A small heading over a group of buttons: "Or copy one part" under Copy's
+   choices (the per-block buttons the verse menu adds when a verse spans a
+   block quote or a mid-verse paragraph break), and a finger's flat groups. A
+   hairline rule separates it from what is above. */
 .lit-panel__subheading {
   margin: 8px 0 4px;
   padding-top: 8px;
@@ -1364,11 +1383,87 @@ html[data-terms="off"] .chapter-paragraphs:not([data-own-marks]) .term {
   color: rgba(var(--ink-rgb), var(--text-3-alpha));
 }
 
-/* Part previews are a line of scripture, so let them wrap rather than forcing
-   the panel wider; they sit visually below the fixed-label actions. */
-.lit-panel__subheading + [role="group"] .lit-panel__btn {
-  font-size: calc(0.9rem * var(--panel-scale, 1));
-  line-height: 1.35;
+/* The verse menu's and the selection panel's actions (Featherboa, "Beside
+   scripture"; src/lib/verse-actions.mjs, drawn by verseActions in
+   panel-pieces.js). Across the top, an icon and a word each: the kit's plain
+   buttons with a mouse, its tinted chips with a finger, on one line that
+   wraps whole where it is too narrow (an accessibility face at the largest
+   size). A hairline sets them apart from the rows under them. */
+.lit-panel__acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-hairline);
+}
+
+/* The kit's controls take their own display, which beats the hidden
+   attribute's: an action Study hasn't taken, Remove highlight until the
+   words hold one. */
+.lit-panel--menu :is(.kit-btn, .kit-row, .kit-dot)[hidden] {
+  display: none;
+}
+
+/* What a pressed action shows beneath (one at a time): the box follows the
+   pressed button in the tab order and is drawn under the whole line. */
+.lit-panel__choices {
+  order: 1;
+  flex: 1 0 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  padding-top: var(--space-1);
+}
+
+.lit-panel__choices[hidden] {
+  display: none;
+}
+
+.lit-panel__choices > :is(.lit-panel__line, .lit-panel__hint, .lit-panel__subheading, .lit-panel__parts) {
+  flex: 1 0 100%;
+}
+
+/* A line of choices side by side: Bookmark's Remove and Edit, Highlight's
+   colors and Remove highlight. */
+.lit-panel__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* "Or copy one part": each part a line of scripture, which wraps rather than
+   forcing the panel wider. */
+.lit-panel__parts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.lit-panel--chips .lit-panel__parts > .kit-btn {
+  justify-content: flex-start;
+  white-space: normal;
+  text-align: left;
+}
+
+/* The rows under the actions (Add to sheet…, Add to collection…, Share…, Show
+   in Notebook), each in its place by the list's order, empty until filled.
+   With a mouse each is the kit's plain button as wide as the menu, its icon
+   and words at the start, a flyout's chevron at the end. */
+.lit-panel__slot {
+  display: contents;
+}
+
+.lit-panel--menu:not(.lit-panel--chips) .lit-panel__slot .kit-btn {
+  width: 100%;
+  justify-content: flex-start;
+}
+
+/* A finger's actions share their line. */
+.lit-panel--chips .lit-panel__act {
+  flex: 1 1 auto;
 }
 
 .lit-panel__body {
@@ -1408,6 +1503,12 @@ html[data-terms="off"] .chapter-paragraphs:not([data-own-marks]) .term {
   width: min(calc(380px * var(--panel-scale, 1)), calc(100vw - 24px));
 }
 
+/* The verse menu's and the selection panel's card, as wide as their mouse
+   form (above), so the four actions keep one line there too. */
+.lit-panel--chips:not(.lit-panel--sheet):has(> .lit-panel__acts) {
+  width: min(calc(420px * var(--panel-scale, 1)), calc(100vw - 24px));
+}
+
 .lit-panel--chips .lit-panel__heading,
 .lit-panel--chips .lit-panel__header,
 .lit-panel--chips .lit-panel__subheading,
@@ -1419,7 +1520,8 @@ html[data-terms="off"] .chapter-paragraphs:not([data-own-marks]) .term {
   margin-top: 2px;
 }
 
-/* Each label on one line. */
+/* Each label on one line: the glossary's selection panel (its two copies,
+   menuButton in panel-pieces.js), whose buttons are the kit's by name. */
 .lit-panel--chips .lit-panel__btn {
   width: auto;
   padding-inline: 8px;
@@ -1427,25 +1529,11 @@ html[data-terms="off"] .chapter-paragraphs:not([data-own-marks]) .term {
   text-align: center;
 }
 
-/* OpenDyslexic runs far wider, and Make an image needed 178px against a
-   half row of 174–177px, so Share… and Make an image each took a line. The
-   side padding only sets a button's minimum (they are wider than their
-   labels anyway), so trimming it changes nothing visible and brings the
-   minimum to 170px. */
+/* OpenDyslexic runs far wider. The side padding only sets a button's minimum
+   (they are wider than their labels anyway), so trimming it changes nothing
+   visible and lets two longer labels share a half row each. */
 html[data-font="dyslexic"] .lit-panel--chips .lit-panel__btn {
   padding-inline: 4px;
-}
-
-/* The parts are lines of scripture: left-aligned rows that wrap. */
-.lit-panel--chips .lit-panel__subheading + [role="group"] {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.lit-panel--chips .lit-panel__subheading + [role="group"] .lit-panel__btn {
-  white-space: normal;
-  text-align: left;
 }
 
 /* Buttons that share a row (panelRow in chapter-tools.js). Elsewhere the
@@ -1460,20 +1548,14 @@ html[data-font="dyslexic"] .lit-panel--chips .lit-panel__btn {
 }
 
 /* A flyout row (panel-flyout.js): the verse menu's and the selection panel's
-   "Copy text ▸" and "Share ▸", and the Study Desk's "Bookmark ▸" and "Print ▸".
-   A mouse's rows only; a finger's chips stay flat. The menu is fixed to the
-   window beside its row, so the panel's scrolling never clips it. Its colors
-   are theme tokens, so both dark-mode selectors reach it. */
-.lit-flyout__trigger {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
+   "Share…", and Study's "Add to sheet…" and "Add to collection…". A mouse's
+   rows only; a finger's chips stay flat. The menu is fixed to the window
+   beside its row, so the panel's scrolling never clips it. Its colors are
+   theme tokens, so both dark-mode selectors reach it. */
 
 /* A chevron at the row's right edge, drawn with borders so it keeps the text's
    color in both themes and is easy to see. */
-.lit-flyout__trigger::after,
-.lit-flyout__more::after {
+.lit-flyout__trigger::after {
   content: "";
   flex: none;
   width: 8px;
@@ -1483,31 +1565,6 @@ html[data-font="dyslexic"] .lit-panel--chips .lit-panel__btn {
   border-top: 2.5px solid currentColor;
   border-right: 2.5px solid currentColor;
   transform: rotate(45deg);
-}
-
-/* A split row: the row's own button, then a chevron button that opens the menu. */
-.lit-flyout__split {
-  display: flex;
-  align-items: stretch;
-}
-
-.lit-flyout__split > .lit-panel__btn:first-child {
-  flex: 1 1 auto;
-  width: auto;
-  min-width: 0;
-}
-
-.lit-flyout__more {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  padding: 9px 4px;
-}
-
-.lit-flyout__more::after {
-  margin: 0 0 0 -3px;
 }
 
 .lit-flyout__menu {
@@ -1557,20 +1614,6 @@ html[data-font="dyslexic"] .lit-panel--chips .lit-panel__btn {
   }
 }
 
-.lit-flyout__menu .lit-panel__btn {
-  white-space: nowrap;
-}
-
-/* Keyboard focus on a panel button: the shared ring, drawn inside, since
-   these rows fill the flyout edge to edge (global.css's :focus-visible). */
-.lit-flyout__trigger:focus-visible,
-.lit-flyout__more:focus-visible,
-.lit-flyout__menu .lit-panel__btn:focus-visible,
-.lit-flyout__split > .lit-panel__btn:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: -2px;
-}
-
 .lit-panel--chips .lit-panel__row {
   display: flex;
   flex-wrap: wrap;
@@ -1581,7 +1624,7 @@ html[data-font="dyslexic"] .lit-panel--chips .lit-panel__btn {
    can't fit (OpenDyslexic on a narrow phone) wraps to a line of its own
    rather than its label breaking. A pair takes exact halves, so every
    two-button row in either panel matches: an even share from a zero basis
-   would hand Share… its padding on top of Make an image's. */
+   would hand Share text… its padding on top of Share image…'s. */
 .lit-panel--chips .lit-panel__row > * {
   flex: 1 1 0;
 }
@@ -1590,10 +1633,10 @@ html[data-font="dyslexic"] .lit-panel--chips .lit-panel__btn {
   flex-basis: calc(50% - 3px);
 }
 
-/* "Make an image" (verse-image.js): one button that becomes the next question,
-   colour then size. Each question is one row the height of a button, so the
+/* "Share image…" (verse-image.js): one button that becomes the next question,
+   look then size. Each question is one row the height of a button, so the
    panel doesn't move as the steps change. In the chip layout it shares its
-   row with Share…, so once pressed its questions take the row over. */
+   row with Share text…, so once pressed its questions take the row over. */
 .lit-panel--chips .lit-panel__row:has(> .lit-image--open) > .lit-panel__share {
   display: none;
 }
@@ -2233,36 +2276,30 @@ body:not(:has(.scripture-layout--scripture .scripture-main)) button[data-desk-to
    (the place line's Notebook, Read View's toolbar's) are held to the
    reading surfaces above. */
 
-/* The narrower reading measures for the desk, on for the preview only until
-   the desk is released. --ch is untouched. 52 (from 60; BVJ, 2026-10-05),
-   and on Chapter View chapters 48 while the notebook is open, to leave the
-   panel room for the Greek and Versions tabs without moving the column (BVJ,
-   2026-10-08; STUDY-DESK.md, "Decisions"). Read View, intros, articles and
-   the glossary stay at 52: none of them gets those tabs. 52 is the release's
-   reading width (C9), not room for the panel, so intros, articles and the
-   glossary keep it with no panel (E124). The open notebook does this
-   whether it is expanded, minimized or floating, so opening and closing the
-   panel moves no scripture (Featherboa's Phase 5, BS-15; until then only the
-   expanded one did, BVJ 2026-10-14); closed, the column keeps 52.
-   data-desk-expanded is stamped before first paint (Layout.astro), so a page
-   opening with the notebook open never reflows; opening and closing it keep
-   the reader's line (margin.js). */
+/* The desk's reading measure, on for the preview only until the desk is
+   released. --ch is untouched. 52 (from 60; BVJ, 2026-10-05) is the
+   release's reading width (C9), not room for the panel, so intros, articles
+   and the glossary keep it with no panel (E124). A chapter's page doesn't
+   take it: its column is Featherboa's three columns' text, as without the
+   preview (--reading-width above; ScriptureLayout.astro places it), the
+   Notebook open or closed, so opening, minimizing and closing the panel
+   change no width (Featherboa's Phase 5, BS-15). It had 52 closed and 48
+   open (BVJ, 2026-10-08, room once kept for the Greek tab) until then.
+   data-desk-expanded, the open notebook's room, is stamped before first
+   paint (Layout.astro), so a page opening with it open never reflows. */
 html[data-desk] {
   --reading-measure: 52;
 }
-html[data-desk][data-desk-expanded]:has(.scripture-layout--scripture .scripture-main) {
-  --reading-measure: 48;
-}
 
 /* Widths the reader dragged (BVJ, 2026-10-08; src/scripts/desk/widths.js),
-   on Chapter View chapters with the notebook open: the LIT's measure, and the
-   notebook's width, which sets where the column ends (the notebook sits 16px
-   from the window's edge and the column 24px before it: EDGE and GAP in
-   src/lib/desk-margin.mjs). Layout.astro stamps both before first paint
-   from sessionStorage, and widths.js writes what fits over them where the
-   window is narrow. Closed, the page goes back to the centred column. */
+   on a chapter's page with the notebook open: the LIT's measure in --ch,
+   and the notebook's width, which sets where the column ends (the notebook
+   sits 16px from the window's edge and the column 24px before it: EDGE and
+   GAP in src/lib/desk-margin.mjs). Layout.astro stamps both before first
+   paint from sessionStorage, and widths.js writes what fits over them where
+   the window is narrow. Closed, the page goes back to its three columns. */
 html[data-desk][data-desk-expanded][data-desk-widths]:has(.scripture-layout--scripture .scripture-main) {
-  --reading-measure: var(--desk-measure);
+  --reading-width: calc(var(--desk-measure) * var(--ch));
 }
 html[data-desk][data-desk-expanded][data-desk-widths] .scripture-layout--scripture .scripture-main {
   margin-right: calc(var(--desk-width) + 40px);

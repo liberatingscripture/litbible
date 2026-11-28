@@ -22,7 +22,7 @@ import { openNoteEditor } from "./note-editor.js";
 import { createVerseLabels } from "./verse-labels.js";
 import { createHighlights } from "./highlights.js";
 import { proseSource, readingSource, studySource } from "./note-sources.js";
-import { pageChapter } from "./page.js";
+import { chapterTextFor, pageChapter } from "./page.js";
 import { standDown } from "../desk-frame.js";
 import { initProseActions } from "./prose-actions.js";
 import { initPins, setFootnoteHome } from "./pins.js";
@@ -91,9 +91,14 @@ async function start({ handOver }) {
       ? openBookmarkForm({ trigger, store, ctx, record, restoreFocus })
       : openNoteEditor({ trigger, store, ctx, ref: recordReference(record), record, restoreFocus });
   // `body` is a note's opening words: the Greek, for a note from the Greek tab
-  // (4k), whose selection menu also says where focus goes back to.
+  // (4k), whose selection menu also says where focus goes back to. A note on
+  // verses keeps a copy of them from its own chapter, which on a page that
+  // reads on may be one loaded beside the page's (This verse, BS-08).
   const addNote = (draft, trigger, { body = null, restoreFocus = trigger } = {}) =>
-    openNoteEditor({ trigger, store, ctx, ref: recordReference(draft), draft, restoreFocus, startBody: body });
+    openNoteEditor({
+      trigger, store, ctx, ref: recordReference(draft), draft, restoreFocus, startBody: body,
+      text: draft?.bookKey && draft.chapter ? () => chapterTextFor(draft.bookKey, draft.chapter) : undefined,
+    });
   let margin = null;
   let readMarks = null;
   let pins = null;
@@ -171,7 +176,7 @@ async function start({ handOver }) {
   // A pinned footnote's link shows its note in the Footnotes tab where the
   // page's list is out of the flow (WB-18, WB-20).
   if (panel.showFootnote) setFootnoteHome(panel.showFootnote);
-  // "Print ▸" in the verse menu and the selection panel (E40).
+  // "Print…" under Share… in the verse menu and the selection panel (E40).
   // Each part starts on its own, as each tab of the panel does: one that fails
   // is logged and the rest still start (NB8-10).
   const printPart = tryStart("the Print menu in the verse menu", () => createPrintPart({ store, printNotes }));

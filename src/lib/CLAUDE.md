@@ -154,6 +154,11 @@
                      #   levenshtein.mjs, selection-end.mjs (where a
                      #   mouse selection of scripture ends when the drag
                      #   finishes off the text; chapter-tools.js),
+                     #   verse-actions.mjs (the one list the verse menu
+                     #   and the selection panel build from, and how a
+                     #   panel moves as its choices grow it;
+                     #   `src/scripts/CLAUDE.md`, "One set of actions,
+                     #   two ways in"),
                      #   osis.mjs (the OSIS book codes,
                      #   shared by chapter-html.ts and the export),
                      #   app-platform.mjs

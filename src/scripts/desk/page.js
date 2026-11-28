@@ -214,6 +214,34 @@ export function chapterFootnotes(bookKey, chapter) {
   return { bookKey, chapter, draft: false, footnotes, footnoteBody };
 }
 
+/**
+ * A chapter's footnotes as the pinned-footnote rules read them, as
+ * footnoteList gives the page's own: the page's own chapter, or one it reads
+ * on into, read off that chapter's own list on the page. A chapter read on
+ * into carries its prefix on every id here (`john-4-fn-a`); the list names
+ * each note by its id on its chapter's own page (`fn-a`), as a pin's button
+ * and a fetched page (chapter-page.js) do. Null for a chapter the page
+ * doesn't hold or that has no text (a draft's entry, one that didn't load).
+ * Read fresh, like chapterText.
+ */
+export function chapterFootnoteList(bookKey, chapter) {
+  const here = pageChapter();
+  if (here && here.bookKey === bookKey && here.chapter === chapter) return footnoteList();
+  const article = loadedEntry(bookKey, chapter);
+  const text = article?.querySelector(":scope > .chapter-paragraphs");
+  if (!text) return null;
+  const prefix = readOnPrefix(bookKey, chapter);
+  const list = footnotesFromDom(text.children, (id) => {
+    const li = document.getElementById(id);
+    const body = li && article.contains(li) ? li.querySelector(".fn-body") : null;
+    if (!body) return null;
+    const clone = body.cloneNode(true);
+    clone.querySelector(".footnote-backlink")?.remove();
+    return clone.innerHTML;
+  });
+  return list.map((f) => (f.id.startsWith(prefix) ? { ...f, id: f.id.slice(prefix.length) } : f));
+}
+
 /** A chapter's Go deeper section on this page, its own or one it reads on into, or null. */
 export function goDeeperOf(bookKey, chapter) {
   const here = pageChapter();

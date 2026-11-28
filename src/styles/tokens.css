@@ -53,6 +53,10 @@
 
   /* The reader's own. */
   --color-own: var(--brand-sunshine);
+  /* What the reader's notes lie on beside the text (RP-19): the reader's
+     own at a fifth over the page, opaque, so a note shown whole covers the
+     notes under it. Night takes 12%. Their bar is --color-own. */
+  --color-own-tint: color-mix(in srgb, var(--color-own) 20%, var(--color-page));
 
   /* Deleting and errors, and bookmarks. */
   --color-danger: var(--brand-red);
@@ -206,6 +210,7 @@
     --color-press: #4DD383;
     --color-on-press: #111411;
     --color-own: #E2AD00;
+    --color-own-tint: color-mix(in srgb, var(--color-own) 12%, var(--color-page));
     --color-danger: #EA8A85;
     --color-hairline: rgba(var(--color-text-rgb), 0.16);
     --color-float: #181C18;
@@ -228,6 +233,7 @@
   --color-press: #4DD383;
   --color-on-press: #111411;
   --color-own: #E2AD00;
+  --color-own-tint: color-mix(in srgb, var(--color-own) 12%, var(--color-page));
   --color-danger: #EA8A85;
   --color-hairline: rgba(var(--color-text-rgb), 0.16);
   --color-float: #181C18;
@@ -242,7 +248,8 @@
    Neither has a fallback fitted to it, so each pins its own --ch, which
    also keeps each reader's measure (see global.css, "Reader-selectable
    font modes"). FIRST_PAINT in src/lib/desk-margin.mjs restates these
-   three --ch values, and test/desk-margin.test.js holds them together. */
+   three faces' --ch and --char, and the --col-* widths, and
+   test/desk-margin.test.js holds them together. */
 html[data-font="dyslexic"] {
   --ch: 0.5em;
   --char: 0.7364em;

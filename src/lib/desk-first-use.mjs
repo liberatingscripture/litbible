@@ -140,6 +140,11 @@ export const TOUR_PARTS = ["Marking the text", "The Notebook", "Finding and keep
  * are unchanged, so neither is offered again as new. When the Study Desk tour
  * gained its two collection cards (decision 22's second answer, 2026-11-19),
  * "This verse" named the collections it lists, again under its own id.
+ *
+ * Featherboa's Phase 5 (BS-01 to BS-09, CT-08): the menu has no "My Notebook"
+ * row, so "Open the menu" names the four actions across its top, "Write a
+ * note" names “Note,” and the cards name the rows with their ellipses (“Add to
+ * sheet…”). Ids are unchanged, so nothing is offered again as new.
  */
 export const TOUR_STEPS = [
   {
@@ -151,8 +156,8 @@ export const TOUR_STEPS = [
     title: "Open the menu",
     body: {
       study:
-        "Select a verse number to open its menu. The “My Notebook” row is yours: “Highlight,” “Add a note,” and “Add bookmark.” Select any words instead, and the same row works on just those words. “Add to sheet” puts the verse on one of your sheets, and “Add to collection” in one of your collections.",
-      read: "Select any words. The panel that opens has a “My Notebook” row: “Highlight” while “My highlights” is on in Display options, and “Add bookmark.”",
+        "Select a verse number to open its menu. “Highlight,” “Note,” “Bookmark,” and “Copy” act in one press, then show their choices beneath. Select any words instead, and they work on just those words. “Add to sheet…” puts the verse on one of your sheets, and “Add to collection…” in one of your collections.",
+      read: "Select any words. The panel that opens has “Highlight” while “My highlights” is on in Display options, and “Bookmark.”",
       prose: "Select any words. The panel that opens has a “My Notebook” row with “Add a note.”",
     },
   },
@@ -165,7 +170,7 @@ export const TOUR_STEPS = [
     title: "Write a note",
     body: {
       default:
-        "“Add a note” opens this. Choose a marker, write in your own words, and choose “Save.” During the tour saving is off, so nothing here is kept.",
+        "“Note” opens this. Choose a marker, write in your own words, and choose “Save.” During the tour saving is off, so nothing here is kept.",
     },
   },
   {
@@ -523,7 +528,7 @@ export const DESK_TOUR_STEPS = [
     title: "Adding to a collection",
     body: {
       default:
-        "Select a verse number in the LIT pane to open its menu: “Add to collection” puts the verse in one of your collections, or a new one. In My Notes, a row’s “Collections…” does the same for what you’ve kept, and a collection’s own “Add” brings in a sheet or a label’s bookmarks. Nothing is added here.",
+        "Select a verse number in the LIT pane to open its menu: “Add to collection…” puts the verse in one of your collections, or a new one. In My Notes, a row’s “Collections…” does the same for what you’ve kept, and a collection’s own “Add” brings in a sheet or a label’s bookmarks. Nothing is added here.",
     },
   },
   // The commands moved out of the title menu into a row under the header
@@ -648,9 +653,9 @@ export const SHEET_TOUR_STEPS = [
     title: "Add a passage",
     body: {
       default:
-        "In the LIT pane, “Add to sheet” in a verse’s menu lists your sheets, with “New sheet…” to start one, and selected words add just those words. Or type a reference in the form under “Reading.” On a Scripture page, the verse menu has “Add to sheet” as well.",
+        "In the LIT pane, “Add to sheet…” in a verse’s menu lists your sheets, with “New sheet…” to start one, and selected words add just those words. Or type a reference in the form under “Reading.” On a Scripture page, the verse menu has “Add to sheet…” as well.",
       page:
-        "Type a reference in the form under “Reading,” or choose one of your notes, highlights, or bookmarks listed beneath it. In the Study Desk’s LIT pane and on a Scripture page, a verse’s menu has “Add to sheet,” which lists your sheets.",
+        "Type a reference in the form under “Reading,” or choose one of your notes, highlights, or bookmarks listed beneath it. In the Study Desk’s LIT pane and on a Scripture page, “Add to sheet…” in a verse’s menu lists your sheets.",
     },
   },
   {

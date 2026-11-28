@@ -19,12 +19,19 @@
 //   `place()` is the chapter in view (page.js's chapterOnPage:
 //   `{ bookKey, chapter, label, plural, draft, failed }`), `visible()`
 //   whether the tab can be seen; it draws only then, as every tab does.
-//   `showNote(id)` marks one of its notes (by its id on the page) with the
-//   others on its verse, brings it into view and puts focus on it: a pinned
-//   footnote's link in Notes, which the page's list can't show here (pins.js).
+//   `showNote(id, where)` marks one of a chapter's notes (by its id on the
+//   page) with the others on its verse, brings it into view and puts focus on
+//   it: a pinned footnote's link in Notes, which the page's list can't show
+//   here (pins.js), and "In the notes ↓" under a footnote opened in the margin
+//   (WB-21; panel.js). `where` is the note's chapter, the chapter in view when
+//   it is left out. A chapter other than the one in view stays shown until
+//   the reader reads on into another chapter; then the tab follows the
+//   chapter in view again.
 
 import { createFootnotesView } from "./footnotes-view.js";
-import { chapterFootnotes, verseNumber } from "./page.js";
+import { chapterFootnotes, chapterOnPage, verseNumber } from "./page.js";
+
+const keyOf = (p) => (p ? `${p.bookKey} ${p.chapter}` : "");
 
 /**
  * @param {{ store: object | null,
@@ -36,7 +43,9 @@ export function createFootnotesTab({ store, place, visible = () => true }) {
   const el = document.createElement("div");
   el.className = "desk-panel__fns";
   let at = null;
-  // The verse showNote asked for, marked while its chapter is the one in view.
+  // The verse showNote asked for, marked while its chapter is the one shown:
+  // `{ key, verse, held, during }`, where `held` is a chapter other than the
+  // one in view, shown while the chapter in view is still `during`.
   let asked = null;
   const view = createFootnotesView({ idSuffix: "-panel", store, onVerse: (verse) => goToVerse(verse) });
   // The one line a draft or a chapter that didn't load gets in the list's place.
@@ -59,12 +68,16 @@ export function createFootnotesTab({ store, place, visible = () => true }) {
 
   function render() {
     if (!visible()) return;
-    at = place();
+    const inView = place();
+    // The reader has read on since a note of another chapter was asked for:
+    // the tab follows the chapter in view again.
+    if (asked?.held && asked.during !== keyOf(inView)) asked.held = null;
+    at = asked?.held ?? inView;
     const notes = at && !at.failed && !at.draft ? chapterFootnotes(at.bookKey, at.chapter) : null;
     view.el.hidden = !notes;
     line.hidden = Boolean(notes);
     if (notes) {
-      view.show(notes, asked?.key === `${at.bookKey} ${at.chapter}` ? asked.verse : null);
+      view.show(notes, asked?.key === keyOf(at) ? asked.verse : null);
       return;
     }
     line.textContent = !at
@@ -86,12 +99,14 @@ export function createFootnotesTab({ store, place, visible = () => true }) {
       title.tabIndex = -1;
       title.focus({ preventScroll: true });
     },
-    showNote(id) {
-      const here = place();
-      const notes = here && !here.failed && !here.draft ? chapterFootnotes(here.bookKey, here.chapter) : null;
+    showNote(id, where = null) {
+      const inView = place();
+      const p = where ? chapterOnPage(where.bookKey, Number(where.chapter)) : inView;
+      const notes = p && !p.failed && !p.draft ? chapterFootnotes(p.bookKey, p.chapter) : null;
       const note = notes?.footnotes.find((f) => f.id === id);
       if (!note) return false;
-      asked = { key: `${here.bookKey} ${here.chapter}`, verse: note.verse };
+      const key = keyOf(p);
+      asked = { key, verse: note.verse, held: key === keyOf(inView) ? null : p, during: keyOf(inView) };
       render();
       const li = view.el.querySelector(`li[data-fn="${CSS.escape(note.id)}"]`);
       if (!li) return false;

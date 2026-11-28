@@ -245,7 +245,7 @@ export function createPrintNotes({ store }) {
   /**
    * Adds the notes' print-only markup to the page and returns its undo and
    * the text the notes are set in. `only` ({ start, end }) limits it to the
-   * records on those verses, which is how "Print ▸" in the verse menu prints
+   * records on those verses, which is how "Print…" in the verse menu prints
    * the notes of just the verses it keeps (print-part.js, E40).
    */
   async function build(s, only = null) {

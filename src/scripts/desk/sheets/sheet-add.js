@@ -1,11 +1,13 @@
 // src/scripts/desk/sheets/sheet-add.js
 //
-// "Add to sheet ▸" in the verse menu and the selection panel, in Chapter View
-// and in /desk's LIT pane (STUDY-DESK.md, S12, part 2, way 3; BVJ, 2026-11-08,
-// decision 3; the LIT pane since E170, BVJ 2026-11-19): the five sheets changed
-// last, "New sheet…", and, past five, "All sheets…". It adds without leaving the
-// page, and the undo bar offers Undo and "Open the sheet". The rules are
-// src/lib/desk-sheet-add.mjs; this reads the notebook and the page.
+// "Add to sheet…" in the verse menu and the selection panel, the first row under
+// the actions across the top, on the Read page and in /desk's LIT pane
+// (STUDY-DESK.md, S12, part 2, way 3; BVJ, 2026-11-08, decision 3; the LIT pane
+// since E170, BVJ 2026-11-19; Featherboa's "Beside scripture," SE-30): a flyout
+// of the five sheets changed last, "New sheet…", and, past five, "All
+// sheets…". It adds without leaving the page, and the undo bar offers Undo and
+// "Open the sheet". The rules are src/lib/desk-sheet-add.mjs; this reads the
+// notebook and the page.
 //
 // It is Add to collection's twin (../collections/collection-add.js; E172, BVJ
 // 2026-11-19: "It should match what we did with collections"). Nothing is
@@ -26,17 +28,17 @@ import { rangeToOffsets } from "../../../lib/desk-anchor-dom.mjs";
 import { ADD_MENU_SHEETS, addableSheets, addedMessage, needsAllSheets, newSheetWithPassage, planAddToSheet } from "../../../lib/desk-sheet-add.mjs";
 import { SHEET_LIMITS } from "../../../lib/desk-sheet-format.mjs";
 import { passageFromOffsets, passageFromVerses, passageReference, sheetName } from "../../../lib/desk-sheet-passages.mjs";
+import { labelOf } from "../../../lib/verse-actions.mjs";
+import { iconNode } from "../../../lib/icons.mjs";
 import { closePanel, currentPanel } from "../../lit-panel.js";
 import { flyoutRow } from "../../panel-flyout.js";
+import { kitButton } from "../../panel-pieces.js";
 import { openNameWindow } from "../collections/name-window.js";
 import { undoEntry } from "../history.js";
 import { chapterTextFor } from "../page.js";
 import { openPickWindow } from "../pick-window.js";
 import { showNotice, showUndo } from "../undo-bar.js";
 import { dateWords } from "../desk-text.js";
-import { buttons } from "../dom.js";
-
-const button = buttons("lit-panel__btn");
 
 const BASE = String(import.meta.env.BASE_URL || "/").replace(/\/?$/, "/");
 
@@ -103,6 +105,9 @@ export function createSheetAdd({ store, ctx, paneSheet = null }) {
   function row(d, where, list) {
     // On /desk, the sheet a Sheets pane shows: a pick of it goes through the pane.
     const inPane = d.view === "desk" ? paneSheet?.() ?? null : null;
+    // The flyout's lines are the kit's rows; a finger's chips, its tinted buttons.
+    const chips = Boolean(d.panel?.classList.contains("lit-panel--chips"));
+    const button = (label) => kitButton(label, { level: chips ? "tinted" : "row" });
     const items = list.slice(0, ADD_MENU_SHEETS).map((s) => {
       const b = button(`“${s.name}”`);
       b.addEventListener("click", () => (inPane?.id === s.id ? addToPane(d, where, inPane, b) : add(d, where, s)));
@@ -121,7 +126,7 @@ export function createSheetAdd({ store, ctx, paneSheet = null }) {
       items.push(more);
     }
     // A finger's chips stay flat, under a small heading, as Print's do.
-    if (d.panel?.classList.contains("lit-panel--chips")) {
+    if (chips) {
       const flat = document.createElement("div");
       const label = document.createElement("p");
       label.className = "lit-panel__subheading";
@@ -135,7 +140,9 @@ export function createSheetAdd({ store, ctx, paneSheet = null }) {
       }
       return flat;
     }
-    return flyoutRow("Add to sheet", items, { pointerFocus: d.kind !== "selection" });
+    // The row says "Add to sheet…" with its icon (the one list's); the menu it
+    // opens is named "Add to sheet".
+    return flyoutRow("Add to sheet", items, { label: labelOf("sheet"), icon: "sheet", pointerFocus: d.kind !== "selection" });
   }
 
   /** The passage the panel names: the selected words, else its verses. */
@@ -203,7 +210,8 @@ export function createSheetAdd({ store, ctx, paneSheet = null }) {
       console.error("Study Desk: the passage couldn't be added to the sheet", err);
     }
     const again = added?.again === true;
-    btn.textContent = !added ? "Couldn’t add it" : again ? "Added again ✓" : "Added ✓";
+    if (added) btn.replaceChildren(iconNode("check"), again ? "Added again" : "Added");
+    else btn.textContent = "Couldn’t add it";
     if (again) {
       const hint = document.createElement("p");
       hint.className = "lit-panel__hint";

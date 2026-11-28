@@ -1,6 +1,6 @@
 // src/lib/desk-print-part.mjs
 //
-// The rules behind the verse menu's and the selection panel's "Print ▸"
+// The rules behind the verse menu's and the selection panel's "Print…"
 // (STUDY-DESK-FIXES.md, E40): printing just some verses, or just the words
 // selected, instead of the whole chapter. Pure and unit-tested. The page side
 // is src/scripts/desk/print-part.js; the whole-chapter prints are
@@ -10,7 +10,7 @@
 export const PART_KINDS = Object.freeze(["plain", "notes", "room"]);
 
 /**
- * The items of the "Print ▸" flyout for a verse menu (`what` "verse") or a
+ * The choices "Print…" gives its place to, for a verse menu (`what` "verse") or a
  * selection panel ("selection"), in order. "These verses" for a range.
  * "With my notes" is left out where the browser keeps no notebook, as the
  * Print menu leaves it out.

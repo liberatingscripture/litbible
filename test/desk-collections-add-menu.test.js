@@ -1,7 +1,9 @@
-// "Add to collection ▸" in the verse menu and the selection panel (D13, step 3):
-// where the row sits, what its flyout lists, what a pick writes, New
-// collection…, All collections…, the finger's chips, and the views that have
-// none. Over the real actions.js and the real store on fake-indexeddb.
+// "Add to collection…" in the verse menu and the selection panel (D13, step 3;
+// SITE-FEATHERBOA.md, "Beside scripture"): where the row sits, what its flyout
+// lists, what a pick writes, New collection…, All collections…, the finger's
+// chips, and the views that have none. Over the real actions.js and the real
+// store on fake-indexeddb, in a panel built from the one list
+// (src/lib/verse-actions.mjs) as chapter-tools.js builds it.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -11,6 +13,7 @@ import { IDBFactory, IDBKeyRange } from "fake-indexeddb";
 import { prepareStudyParagraph } from "../src/lib/chapter-html.ts";
 import { createCollection } from "../src/lib/desk-collections.mjs";
 import { planSave } from "../src/lib/desk-store-core.mjs";
+import { labelOf } from "../src/lib/verse-actions.mjs";
 
 globalThis.indexedDB = new IDBFactory();
 globalThis.IDBKeyRange = IDBKeyRange;
@@ -26,6 +29,7 @@ CSS.highlights = new Map();
 
 const john3 = JSON.parse(readFileSync(new URL("../src/data/chapters/john-3.json", import.meta.url), "utf8"));
 const ctx = () => ({ client: "web/test", contentVersion: "v1" });
+const menu = await import("./helpers/verse-menu.mjs");
 
 function chapterPage() {
   resetDom();
@@ -44,7 +48,6 @@ function chapterPage() {
 chapterPage();
 const { openStore } = await import("../src/scripts/desk/store.js");
 const { initActions } = await import("../src/scripts/desk/actions.js");
-const { showPanel } = await import("../src/scripts/lit-panel.js");
 const { chapterText } = await import("../src/scripts/desk/page.js");
 const store = await openStore({ ctx });
 initActions({ store, ctx, showVerse: () => {}, printPart: { can: () => true, printVerses: () => {}, printSelection: () => {} } });
@@ -73,45 +76,29 @@ const barLink = () => document.querySelector(".desk-undo__link")?.getAttribute("
 async function openMenu({ view = "study", kind = "verse", start = 16, end = 16, chips = false, range = null } = {}) {
   // The page is made once (the undo bar is made once, and a reset would lose it); a window left open goes.
   for (const old of document.querySelectorAll(".desk-pick")) old.remove();
-  const panel = document.createElement("div");
-  if (chips) panel.classList.add("lit-panel--chips");
-  showPanel(document.querySelector(`#v${start}`), panel);
-  const detail = {
-    view,
-    kind,
-    start,
-    end,
-    range,
-    panel,
-    book: "john",
-    chapter: 3,
-    append: (el) => panel.append(el),
-    acting: () => {},
-    textFor: () => chapterText(),
-  };
-  document.dispatchEvent(new CustomEvent("lit:panel-actions", { detail }));
-  await settle(20);
+  const fields = { view, kind, start, end, range, book: "john", chapter: 3, acting: () => {}, textFor: () => chapterText() };
+  const panel = await menu.offerPanel(fields, { chips });
   const box = panel.querySelector(".desk-collection-add");
-  return { panel, box, detail };
+  return { panel, box };
 }
 
-/** The flyout row's items (the buttons in the flyout), or the chips' buttons. */
-const itemsOf = (panel) => [...panel.querySelectorAll(".desk-collection-add .lit-panel__btn")].filter((b) => !b.classList.contains("lit-flyout__trigger"));
+/** The flyout row's items (the kit's rows in the flyout), or the chips' buttons. */
+const itemsOf = (panel) => [...panel.querySelectorAll(".desk-collection-add button")].filter((b) => !b.classList.contains("lit-flyout__trigger"));
 const labels = (panel) => itemsOf(panel).map((b) => b.textContent);
 const pressed = async (b) => {
   b.click();
   await settle(20);
 };
 
-test("the row sits right after Add to sheet, and the menu holds nothing else new", async () => {
+test("the row sits right after Add to sheet…, and the menu holds nothing else new", async () => {
   await clearAll();
   const { panel, box } = await openMenu();
   assert.ok(box);
-  const kids = [...panel.children];
-  const sheet = kids.findIndex((el) => el.classList.contains("desk-sheet-add"));
-  assert.ok(sheet >= 0);
-  assert.equal(kids.indexOf(box), sheet + 1);
-  assert.equal(box.querySelector(".lit-flyout__trigger").textContent.startsWith("Add to collection"), true);
+  const rows = menu.rowKeys(panel);
+  assert.equal(rows.indexOf("collection"), rows.indexOf("sheet") + 1);
+  assert.equal(menu.row(panel, "collection").contains(box), true);
+  assert.equal(box.querySelector(".lit-flyout__trigger").textContent.trim(), labelOf("collection"));
+  assert.equal(box.querySelector(".lit-flyout__menu").getAttribute("aria-label"), "Add to collection", "its menu is named without the ellipsis");
 });
 
 test("with no collections the flyout holds New collection… alone", async () => {
@@ -252,9 +239,7 @@ test("/desk's LIT pane has the row, after Add to sheet's (E170); Read View has n
   await clearAll();
   const desk = await openMenu({ view: "desk" });
   assert.ok(desk.box);
-  const rows = [...desk.panel.children];
-  assert.ok(rows.findIndex((el) => el.classList.contains("desk-sheet-add")) >= 0, "Add to sheet's row");
-  assert.ok(rows.indexOf(desk.box) > rows.findIndex((el) => el.classList.contains("desk-sheet-add")));
+  assert.deepEqual(menu.rowKeys(desk.panel), ["sheet", "collection"], "Add to sheet…'s row, then this one");
   const read = await openMenu({ view: "read" });
   assert.equal(read.box, null);
   const glossary = await openMenu({ view: "glossary" });

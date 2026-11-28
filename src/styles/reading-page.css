@@ -192,6 +192,49 @@ html[data-vn="off"] .scripture-layout--scripture .chapter-head:focus-within {
   }
 }
 
+/* ---------- A footnote opened from its letter (RP-11 to RP-18, RP-26) ----------
+   margin-footnote.js opens it in the margin beside its line where the window
+   has one (.lit-panel--margin, as wide as the margin's 296, set there), and
+   as the popover where it doesn't. Either way it is the whole note: it stops
+   at the window's edges and scrolls inside itself, as menus do (E179), not
+   at the popover's old 55% of the window. In the margin it slides in from
+   the text's side at the Settled speed, as a margin note opens; the popover
+   fades in at the Quick speed, as a popover does ("Motion"); reduced motion
+   leaves both still (global.css). Both go at once, as every floating panel
+   does (lit-panel.js removes it). A phone's bottom sheet keeps its own
+   height until part three draws the phone's. */
+.lit-panel--fn:not(.lit-panel--sheet) {
+  max-height: calc(100vh - 2 * var(--space-3));
+}
+
+.lit-panel--margin {
+  min-width: 0;
+  animation: lit-fn-in var(--dur-settled) var(--ease);
+}
+
+@keyframes lit-fn-in {
+  from {
+    opacity: 0;
+    translate: calc(-1 * var(--space-2)) 0;
+  }
+}
+
+.lit-panel--fn:not(.lit-panel--margin, .lit-panel--sheet) {
+  animation: lit-fn-pop var(--dur-quick) var(--ease);
+}
+
+@keyframes lit-fn-pop {
+  from {
+    opacity: 0;
+  }
+}
+
+/* "In the notes ↓" at its foot, and Study's Pin beside it (desk.css's
+   .desk-pin-row). */
+.lit-panel--fn .lit-panel__jump {
+  margin-top: var(--space-2);
+}
+
 /* ---------- Paper ----------
    A print is one chapter with its notes, the one in view (WB-37):
    read-on.js marks it at beforeprint and takes the mark off after. */

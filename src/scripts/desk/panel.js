@@ -30,12 +30,17 @@
 //     view's notes, highlights, bookmarks, and pinned footnotes, under "This
 //     chapter" and a link to the whole notebook; Footnotes (tab-footnotes.js),
 //     the chapter in view's footnotes, each whole; and This verse
-//     (tab-verse.js), everything about one verse of the page's own chapter,
-//     whose Greek words lead into Study at that word. Greek left the panel for
-//     Study. A draft chapter's page has Notes alone. The chapter in view
-//     follows the reader as the page reads on into the chapters around it
-//     (`lit:read-on`, read-on.js). The tab last chosen is remembered in
-//     localStorage['lit-desk-tab'] and used wherever the page has it.
+//     (tab-verse.js), everything about one verse of a chapter the page holds
+//     (its own or one it reads on into), whose Greek words lead into Study at
+//     that word. Greek left the panel for Study. A draft chapter's page has
+//     Notes alone. The chapter in view follows the reader as the page reads
+//     on into the chapters around it (`lit:read-on`, read-on.js), and This
+//     verse keeps to it until the reader picks a verse. The tab last chosen
+//     is remembered in localStorage['lit-desk-tab'] and used wherever the
+//     page has it.
+//   - "In the notes ↓" under a footnote opened in the margin sends
+//     `lit:footnote-home` (WB-21): where the page's list is out of the flow,
+//     the Footnotes tab answers it, at that note in its own chapter.
 //   - The panel takes the margin's column (BS-15): while it is shown
 //     (expanded, not folded to its tab) <html data-desk-shown> says so, and
 //     the margin leaves the notes to its Notes list (notes-margin.js);
@@ -108,15 +113,19 @@ const FOOT_DELAY_MS = 400;
  * @returns {{ open: (from?: Element | null, opts?: { focus?: boolean, remember?: boolean }) => void,
  *   close: () => void,
  *   showTab: (id: string, opts?: { focus?: boolean, remember?: boolean }) => boolean,
- *   showVerse: ((verse: number, opts?: { notes?: boolean }) => void) | null,
+ *   showVerse: ((verse: number, opts?: { notes?: boolean, book?: string, bookKey?: string,
+ *     chapter?: number | string }) => void) | null,
  *   showChapter: ((bookKey: string, chapter: number) => void) | null,
- *   showFootnote: ((id: string) => boolean) | null,
+ *   showFootnote: ((id: string, where?: { bookKey: string, chapter: number } | null) => boolean) | null,
  *   el: HTMLElement, isOpen: () => boolean,
  *   snapshot: () => object, restore: (s: object) => void }}
- *   `showVerse` opens the panel on "This verse" at a verse, and `showChapter`
- *   at "This chapter" (the reading page's Go deeper); null where the page has
- *   no such tab. `el`, `isOpen`, `showTab`, `snapshot` and `restore` are for
- *   the tour.
+ *   `showVerse` opens the panel on "This verse" at a verse, of the chapter
+ *   `book` (or `bookKey`, as a record names it) and `chapter` name, the
+ *   page's own when they are left out; `showChapter` at "This chapter" (the
+ *   reading page's Go deeper); null where the page has no such tab.
+ *   `showFootnote` opens Footnotes at a note, by its id on the page, in the
+ *   chapter `where` names or else the chapter in view. `el`, `isOpen`,
+ *   `showTab`, `snapshot` and `restore` are for the tour.
  */
 export function createPanel({ store, storeError, onEdit = null, onAddNote = null, goHere = null, ctx = null, showInText = null, printNotes = null, printRoom = null }) {
   const root = document.documentElement;
@@ -229,6 +238,8 @@ export function createPanel({ store, storeError, onEdit = null, onAddNote = null
               }, {
                 store,
                 here,
+                // Until a verse is picked, it keeps to the chapter in view (Q121).
+                place: () => inView,
                 visible: () => shown() && activeTab === "verse",
                 panelOpen: visible,
                 onEdit,
@@ -237,8 +248,11 @@ export function createPanel({ store, storeError, onEdit = null, onAddNote = null
                 ctx,
                 showInText,
                 // A word of the verse's Greek opens Study at the verse, its
-                // Greek pane at that word (ST-62; Greek left the Notebook, BS-13).
-                greek: { href: (verse, t) => greekWordHref({ book: here.bookKey, chapter: here.chapter, verse, t }) },
+                // Greek pane at that word (ST-62; Greek left the Notebook, BS-13),
+                // in the verse's own chapter.
+                greek: {
+                  href: (verse, t, where = here) => greekWordHref({ book: where.bookKey, chapter: where.chapter, verse, t }),
+                },
               }),
           },
         ]
@@ -568,8 +582,9 @@ export function createPanel({ store, storeError, onEdit = null, onAddNote = null
   store?.subscribe(refreshFoot, { except: [...NO_CHAPTER_KINDS, ...QUIET_KINDS] });
 
   // The chapter in view, as the reader moves through the chapters the page
-  // has read on into (read-on.js): Notes and Footnotes follow it. A chapter
-  // that failed and then loaded on "Try again" is read again.
+  // has read on into (read-on.js): Notes and Footnotes follow it, and so does
+  // This verse until a verse is picked. A chapter that failed and then loaded
+  // on "Try again" is read again.
   document.addEventListener("lit:read-on", (e) => {
     const d = e.detail;
     if (!own || !d?.book || !d.chapter) return;
@@ -580,8 +595,31 @@ export function createPanel({ store, storeError, onEdit = null, onAddNote = null
     if (!at) return;
     inView = at;
     tabs.get("mine").view.follow?.(inView);
-    if (activeTab === "footnotes") render();
+    if (activeTab === "footnotes" || activeTab === "verse") render();
   });
+
+  // "In the notes ↓" at the foot of a footnote opened in the margin (WB-21;
+  // the shared code sends it, `{ id, book, chapter }`, `id` the note's id on
+  // the page). Where the page's list is out of the flow (reading-page.css,
+  // WB-18), as revealFootnote decides (pins.js), the note is read in the
+  // Footnotes tab, in its own chapter whichever chapter is in view; anywhere
+  // else this leaves it to the shared code, which goes to the page's list.
+  if (tabs.has("footnotes")) {
+    document.addEventListener("lit:footnote-home", (e) => {
+      const d = e.detail;
+      if (e.defaultPrevented || !d?.id) return;
+      const li = document.getElementById(d.id);
+      if (!li || li.getClientRects().length > 0) return;
+      // Its chapter as the event names it, else the entry the note is in.
+      const entry = li.closest(".read-on__chapter[data-book][data-chapter]");
+      const where = d.book && d.chapter
+        ? { bookKey: d.book, chapter: Number(d.chapter) }
+        : entry
+          ? { bookKey: entry.dataset.book, chapter: Number(entry.dataset.chapter) }
+          : here;
+      if (showFootnote(d.id, where)) e.preventDefault();
+    });
+  }
 
   // Another tab opening or closing the panel doesn't move this one: each tab
   // keeps its own layout until the next page load.
@@ -602,9 +640,11 @@ export function createPanel({ store, storeError, onEdit = null, onAddNote = null
   /**
    * Open the panel on "This verse" at `verse`, and put focus on its heading,
    * or with `notes`, bring its notes into view and mark them (E147: the
-   * margin's "N more notes").
+   * margin's "N more notes"). `book` and `chapter` name the verse's chapter
+   * (the verse menu's detail; a record's `bookKey` is taken too), which may
+   * be one the page reads on into; without them it is the page's own.
    */
-  function showVerse(verse, { notes = false } = {}) {
+  function showVerse(verse, { notes = false, book = null, bookKey = book, chapter = null } = {}) {
     const verseTab = tabs.get("verse");
     if (!verseTab) return;
     if (panel.hidden) open(null, { focus: false });
@@ -612,18 +652,20 @@ export function createPanel({ store, storeError, onEdit = null, onAddNote = null
       fadeIn();
       rail.expand();
     }
-    verseTab.view.setVerse(verse);
+    verseTab.view.setVerse(verse, bookKey && chapter ? { bookKey, chapter: Number(chapter) } : null);
     selectTab("verse");
     if (notes) verseTab.view.showNotes?.();
     else verseTab.view.focusHeading();
   }
 
   /**
-   * Open the panel on Footnotes at one of the chapter in view's notes, by its
-   * id on the page: a pinned footnote's link, where the page's list is out of
-   * the flow (pins.js, WB-18). False where the tab doesn't hold it.
+   * Open the panel on Footnotes at a note, by its id on the page: a pinned
+   * footnote's link where the page's list is out of the flow (pins.js,
+   * WB-18), and "In the notes ↓" (WB-21). `where` is the note's chapter, which
+   * the tab shows even when another is in view; left out, the chapter in
+   * view. False where the tab doesn't hold it.
    */
-  function showFootnote(id) {
+  function showFootnote(id, where = null) {
     const fnTab = tabs.get("footnotes");
     if (!fnTab) return false;
     if (panel.hidden) open(null, { focus: false });
@@ -632,7 +674,7 @@ export function createPanel({ store, storeError, onEdit = null, onAddNote = null
       rail.expand();
     }
     selectTab("footnotes");
-    return Boolean(fnTab.view.showNote?.(id));
+    return Boolean(fnTab.view.showNote?.(id, where));
   }
 
   /**
@@ -741,25 +783,22 @@ export function createPanel({ store, storeError, onEdit = null, onAddNote = null
  * A tab whose module comes only when the tab is first drawn (Audit 2, LG-10):
  * the Notebook starts minimized, so a reader who never opens This verse never
  * downloads it. It stands in for the real view with the same few methods and
- * holds a call made before the module arrives (a verse to show) until it
- * does. `listensForVerse` repeats This verse's own rule, that a verse menu
- * opened while the Notebook is open moves the tab to that verse, for the time
- * before the tab exists.
+ * holds a call made before the module arrives (a verse to show, and its
+ * chapter) until it does. `listensForVerse` repeats This verse's own rule,
+ * that a verse menu opened while the Notebook is open moves the tab to that
+ * verse in its own chapter, for the time before the tab exists.
  */
 function lazyTab(load, { listensForVerse } = {}, options) {
   const el = document.createElement("div");
   el.style.display = "contents";
   let real = null;
   let loading = null;
-  let wantVerse = null;
+  let wantVerse = null; // { verse, where }
   let wantFocus = false;
   const onActions = (e) => {
     const d = e.detail;
     if (real || d?.kind !== "verse" || d.view !== "study" || !listensForVerse?.()) return;
-    // A chapter the reading page loaded beside the page's isn't This verse's.
-    const here = pageChapter();
-    if (d.chapter && here && (d.book !== here.bookKey || d.chapter !== here.chapter)) return;
-    wantVerse = d.start;
+    wantVerse = { verse: d.start, where: d.book && d.chapter ? { bookKey: d.book, chapter: Number(d.chapter) } : null };
   };
   if (listensForVerse) document.addEventListener("lit:panel-actions", onActions);
 
@@ -770,7 +809,7 @@ function lazyTab(load, { listensForVerse } = {}, options) {
         real = create(options);
         document.removeEventListener("lit:panel-actions", onActions);
         el.replaceChildren(real.el);
-        if (wantVerse != null) real.setVerse(wantVerse);
+        if (wantVerse) real.setVerse(wantVerse.verse, wantVerse.where);
         if (wantFocus) real.focusHeading();
         return real;
       })
@@ -790,9 +829,9 @@ function lazyTab(load, { listensForVerse } = {}, options) {
       if (!real) el.replaceChildren(Object.assign(document.createElement("p"), { className: "desk-panel__empty", textContent: "Loading…" }));
       ready().then((v) => v?.render());
     },
-    setVerse(verse) {
-      wantVerse = verse;
-      real?.setVerse(verse);
+    setVerse(verse, where = null) {
+      wantVerse = { verse, where };
+      real?.setVerse(verse, where);
     },
     focusHeading() {
       if (real) real.focusHeading();

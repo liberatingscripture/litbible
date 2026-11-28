@@ -36,11 +36,14 @@ export const EDGE = 16; // between the panel and the window's edge
 // The narrowest the panel gets; where the margin is narrower, the text
 // column moves instead. 220px was tried, which kept the text still down to
 // about 1157px windows but left the panel noticeably narrow; BVJ chose the
-// 280px panel with the column moving (2026-10-06). At the 52 measure the
-// text moved from about 1205px windows down at the default size (58px at
-// 1162px). Chapter View chapters narrow to 48 while the panel is open
-// (2026-10-08): there nothing moves at 1280px, where the panel gets 304px;
-// it gets 347px at 1366 and 384px at 1440.
+// 280px panel with the column moving (2026-10-06). Since Featherboa's
+// Phase 5 a chapter opens at Featherboa's column, the Notebook open or
+// closed (openingColumn below), so at the default font and size nothing
+// moves from about 1247px windows (a 1232px page), where the panel gets
+// 280px; it gets 296px at 1280 and 376px at 1440. Below that the column
+// moves left as far as the panel needs, 124px at an 1100px window, and
+// under about 1065px the notebook floats. (At the 48 measure chapters had
+// while it was open, from 2026-10-08, nothing moved from about 1194px.)
 export const MIN_WIDTH = 280;
 export const MAX_WIDTH = 440;
 export const MIN_HEIGHT = 240;
@@ -191,11 +194,13 @@ export function nextCollapsed({ floating, wasFloating, collapsed, opening, minim
 /* ── Widths the reader drags (Chapter View, the notebook open) ─────────── */
 
 // BVJ, 2026-10-08 ("Decisions", the Greek tab, item 13): the reader can drag
-// the widths of their notes' margin, the LIT and the notebook, and they last
+// the widths of the left margin, the LIT and the notebook, and they last
 // the visit. What is kept is the LIT's measure, in the site's character unit
-// (--ch), and the notebook's width in px; the notes' margin takes what's left.
+// (--ch), and the notebook's width in px; the left margin takes what's left.
 // The notebook then sits at the window's edge, EDGE from it, with the
-// column GAP before it, and is at least MIN_WIDTH.
+// column GAP before it, and is at least MIN_WIDTH. Until the reader drags,
+// the column is Featherboa's (openingColumn), and the first drag starts from
+// it as it stands (widthsFromLayout, with the column's width measured).
 //
 // The LIT drags only within 45 to 75 characters a line (Featherboa, "Sizes,
 // space, and the measure"; SZ-17, DI-24), counted in the face's average
@@ -206,27 +211,31 @@ export function nextCollapsed({ floating, wasFloating, collapsed, opening, minim
 export const CH = { "": 0.497, dyslexic: 0.5, atkinson: 0.648 };
 /** --char, the face's average character, in em, by data-font (tokens.css). */
 export const CHAR = { "": 0.4164, dyslexic: 0.7364, atkinson: 0.4433 };
-/** The characters a line the LIT can be dragged to, fewest and most. */
+/**
+ * The characters a line holds, fewest and most: what the LIT can be dragged
+ * to, and the bounds of the column a chapter opens at (global.css's
+ * --reading-width).
+ */
 export const LINE_CHARS = { min: 45, max: 75 };
-/** The measure a Chapter View chapter opens with, the notebook expanded (global.css). */
-export const OPEN_MEASURE = 48;
 
 /**
  * The narrowest and widest the reader can drag the LIT, in --ch, in a face
  * (its data-font, "" for the default): 45 and 75 of its characters, to the
- * tenth inside them. Where the measure a chapter opens with lies outside
- * that, the range reaches it, so the first drag never jumps the column:
- * OpenDyslexic's characters are so wide that 48 is about 33 of them, so its
- * narrowest stays 48 and only its widest is 75 characters.
+ * tenth inside them. The column a chapter opens at is held to the same 45 to
+ * 75 (openingColumn), so a first drag starts inside the range, or within a
+ * tenth of it, which the drag's own rounding takes up. Until Featherboa's
+ * Phase 5 chapters opened at a measure of 48, about 33 of OpenDyslexic's
+ * characters, and the range was stretched to reach it.
  *
  * @param {string} [face]
  * @returns {{ min: number, max: number }}
  */
 export function measureRange(face = "") {
   const per = (CHAR[face] ?? CHAR[""]) / (CH[face] ?? CH[""]); // --ch to a character
-  const min = Math.ceil(LINE_CHARS.min * per * 10 - 1e-9) / 10;
-  const max = Math.floor(LINE_CHARS.max * per * 10 + 1e-9) / 10;
-  return { min: Math.min(OPEN_MEASURE, min), max: Math.max(OPEN_MEASURE, max) };
+  return {
+    min: Math.ceil(LINE_CHARS.min * per * 10 - 1e-9) / 10,
+    max: Math.floor(LINE_CHARS.max * per * 10 + 1e-9) / 10,
+  };
 }
 
 /** Each face's range, for the pre-paint script, which can't import (FIRST_PAINT). */
@@ -252,7 +261,7 @@ const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 /**
  * Where everything goes with the reader's widths, in a window of this size.
  * A window too narrow for them gives way in order (the recommended
- * details): the notes' margin first (it is only what's left), then the
+ * details): the left margin first (it is only what's left), then the
  * notebook down to MIN_WIDTH, then the LIT down to its narrowest. Past that
  * the widths don't fit at all (`over`), and the page goes back to the
  * ordinary placement, floating notebook and all. Nothing here changes what
@@ -321,10 +330,10 @@ export function widthsFromLayout({ viewport, measure, panelLeft }) {
 }
 
 /**
- * The handle between the notes' margin and the LIT: it trades width between
+ * The handle between the left margin and the LIT: it trades width between
  * those two, so only the LIT's measure changes (the notebook, and so the
  * column's right edge, stay put). Dragging right (dx > 0) narrows the LIT.
- * `maxMeasure` is the widest the LIT can get before the notes' margin is
+ * `maxMeasure` is the widest the LIT can get before the left margin is
  * gone, and `range` the face's (placeWithWidths).
  *
  * @param {{ measure: number, dx: number, ch: number, range?: { min: number, max: number },
@@ -363,40 +372,51 @@ export function widestMeasure({ viewport, parentLeft, ch, pad, width, keepLeft =
 
 /* ── Before first paint ─────────────────────────────────────────────── */
 
-// Layout.astro's pre-paint script stamps <html data-desk-expanded> (the 48
-// measure on Chapter View chapters) and the reader's kept widths, so a page
-// opening with the notebook open doesn't reflow. Since Featherboa's Phase 5
-// the open notebook keeps its room minimized as well as expanded (BS-15:
-// opening and closing the panel moves no scripture; margin.js), so the
-// measure is stamped wherever the notebook opens, in any window, and folding
-// it by itself where it floats no longer reflows the column (once BA25).
-// Widths kept in a wider window opened the column off center until widths.js
-// gave way (BA30). So the script works out, before anything is laid out,
-// what the first placement will decide: firstPaint below, which it repeats,
-// since it can't import (test/desk-prepaint.test.js holds the two together
-// and this to the placements it predicts).
+// Layout.astro's pre-paint script stamps <html data-desk-expanded> (the open
+// notebook's room) and the reader's kept widths, so a page opening with the
+// notebook open doesn't reflow. Since Featherboa's Phase 5 the open notebook
+// keeps its room minimized as well as expanded (BS-15: opening and closing
+// the panel moves no scripture; margin.js), so it is stamped wherever the
+// notebook opens, in any window, and folding it by itself where it floats
+// never reflows the column (once BA25). Widths kept in a wider window opened
+// the column off center until widths.js gave way (BA30). So the script works
+// out, before anything is laid out, what the first placement will decide:
+// firstPaint below, which it repeats, since it can't import
+// (test/desk-prepaint.test.js holds the two together and this to the
+// placements it predicts).
+//
+// Until the reader drags, the column is the one the page has without the
+// desk, open or closed: Featherboa's three columns (openingColumn below), so
+// the open notebook changes no width, and moves the text only where the
+// margin can't hold it.
 //
 // It stamps the column's move left the same way (E137). In a window whose
-// margin is too narrow for the notebook (under about 1217px at the default
+// margin is too narrow for the notebook (under about 1247px at the default
 // font and size), a chapter opening with it open painted with the column
-// centered and moved it only when the desk's code arrived, a moment later on
+// unmoved and moved it only when the desk's code arrived, a moment later on
 // every chapter (BVJ, 2026-11-17: the pages "shift back and forth"). So
 // firstPaint also says how far placeInMargin will move the column (`shift`),
 // which the script stamps as --desk-move (MOVE_PROP below), the translate
 // global.css puts on the column until margin.js takes it over, and where
 // that leaves the column's center (`center`, as --desk-bar-center).
 //
-// It reads the Chapter View column's width from the reader's settings, from
-// these values, which test/desk-margin.test.js holds to tokens.css,
-// global.css and ScriptureLayout.astro. The window is the whole width the script sees,
-// before the page has a scrollbar, so a classic scrollbar leaves a band of
-// about 16px where it still guesses wrong.
+// It reads the chapter's column from the reader's settings, from these
+// values, which test/desk-margin.test.js holds to tokens.css, global.css
+// and ScriptureLayout.astro. The window is the width the script sees less a
+// scrollbar's, which the page reserves (scrollbar-gutter) before it has one.
 export const FIRST_PAINT = {
-  measure: OPEN_MEASURE, // Chapter View's measure with the notebook expanded (global.css)
   pad: 32, // .scripture-main's side padding (ScriptureLayout.astro)
   body: 1.33, // the column's font size at Medium, in rem (tokens.css, --size-scripture)
   // --ch in em, by data-font (tokens.css; "" is Source Sans 3, the default)
   ch: CH,
+  // --char in em, by data-font (tokens.css): what the opening column counts
+  // its characters in
+  char: CHAR,
+  // The characters a line holds, fewest and most (global.css's --reading-width)
+  lines: LINE_CHARS,
+  // Featherboa's three columns, in px: the quiet side, the text, and the
+  // margin (tokens.css's --col-side, --col-text and --col-margin)
+  col: { side: 220, text: 660, margin: 320 },
   // The range a kept measure is held to, by data-font (measureRange)
   range: MEASURE_RANGES,
   // --reading-scale, by data-size (global.css; "" is Medium)
@@ -439,21 +459,52 @@ export const TEXT_HANDLE = { inset: 2, width: 12 };
 export const MOVE_PROP = "--desk-move";
 
 /**
- * What the first placement will make of a Chapter View page opening with the
- * notebook open, expanded or minimized: the 48 measure (`expanded`, always,
- * since the open notebook keeps its room; BS-15), the widths to
- * draw the page with (`widths`: the kept ones, given way as placeWithWidths
- * gives them, or null where they don't fit and the ordinary placement takes
- * over), how far left the column will be moved (`shift`, in px: what
- * placeInMargin decides for the column centered in the window; 0 with the
- * reader's widths, which place the column without a move), and the column's
- * center once placed (`center`, in px from the window's left edge; null
- * where the column stays centered in the window). The column starts against
- * its containing box's left edge, which is the window's on Chapter View.
+ * The column a chapter opens at, the Study preview on or off, until the
+ * reader drags (SZ-13; SITE-FEATHERBOA.md, "Three columns, always the same
+ * widths"): the text --col-text wide, held to 45 to 75 of the face's
+ * characters (global.css's --reading-width), and placed as
+ * ScriptureLayout.astro places it. The quiet side, the text and the margin
+ * are centered together, so the text sits half the side and margin's
+ * difference (50px) left of the middle; where the window holds less, the
+ * margin gives way first, the text keeping the side's 220 on its left, and
+ * where that would pass the middle the column is centered.
  *
  * @param {object} m
- * @param {number} m.viewport the window's width
- * @param {number} m.ch px per measure unit at the column's size
+ * @param {number} m.viewport the width of the column's containing box: the
+ *   page's on a chapter (clientWidth)
+ * @param {number} m.char px per character at the column's size (one --char)
+ * @param {number} [m.pad] the column's side padding, both sides together
+ * @returns {{ width: number, left: number, right: number }} the text's
+ *   width, and the column's box (the text and its padding), in px from the
+ *   containing box's left edge
+ */
+export function openingColumn({ viewport, char, pad = FIRST_PAINT.pad }) {
+  const { side, text, margin } = FIRST_PAINT.col;
+  const width = Math.max(LINE_CHARS.min * char, Math.min(text, LINE_CHARS.max * char));
+  const half = (viewport - width) / 2;
+  const left = Math.max(0, half - (margin - side) / 2 - pad / 2, Math.min(half - pad / 2, side - pad / 2));
+  return { width, left, right: left + width + pad };
+}
+
+/**
+ * What the first placement will make of a chapter's page opening with the
+ * notebook open, expanded or minimized: its room (`expanded`, always, since
+ * the open notebook keeps its room; BS-15), the widths to draw the page with
+ * (`widths`: the kept ones, given way as placeWithWidths gives them, or null
+ * where they don't fit and the ordinary placement takes over), how far left
+ * the column will be moved (`shift`, in px: what placeInMargin decides for
+ * the opening column, openingColumn's; 0 with the reader's widths, which
+ * place the column without a move), and the column's center (`center`, in
+ * px from the window's left edge) where the kept widths place the column or
+ * the move takes it, else null: unmoved, the column is where the page puts
+ * it, and margin.js's first placement says where that is. The column's
+ * containing box starts at the window's left edge on a chapter.
+ *
+ * @param {object} m
+ * @param {number} m.viewport the window's width, less its scrollbar
+ * @param {number} m.ch px per measure unit at the column's size (one --ch)
+ * @param {number} [m.char] px per character at the column's size (one
+ *   --char); the default face's, from `ch`, when not given
  * @param {{ measure: number, width: number } | null} [m.kept] the widths the
  *   reader kept this visit, already checked to be numbers and the width at
  *   least MIN_WIDTH; a measure outside `range` is held to it
@@ -462,7 +513,7 @@ export const MOVE_PROP = "--desk-move";
  * @returns {{ expanded: boolean, widths: { measure: number, width: number } | null,
  *   shift: number, center: number | null }}
  */
-export function firstPaint({ viewport, ch, kept = null, range = DEFAULT_RANGE }) {
+export function firstPaint({ viewport, ch, char = (ch * CHAR[""]) / CH[""], kept = null, range = DEFAULT_RANGE }) {
   const keepLeft = FIRST_PAINT.keepLeft;
   const lay = kept ? placeWithWidths({ viewport, parentLeft: 0, ch, pad: FIRST_PAINT.pad, keepLeft, range, ...kept }) : null;
   if (lay && !lay.over) {
@@ -471,17 +522,19 @@ export function firstPaint({ viewport, ch, kept = null, range = DEFAULT_RANGE })
     const center = viewport - EDGE - lay.width - GAP - (lay.measure * ch + FIRST_PAINT.pad) / 2;
     return { expanded: true, widths: { measure: lay.measure, width: lay.width }, shift: 0, center };
   }
-  // placeInMargin's test, with the column centered and free to move left to
-  // the margin it keeps (keepLeft): the panel's room on the right plus the
-  // rest of the column's left margin must hold MIN_WIDTH. Where it can't, the
-  // notebook floats and the column is painted centered; the few pixels the
-  // tab at the window's edge may need come with the first placement, as before.
-  const column = FIRST_PAINT.measure * ch + FIRST_PAINT.pad;
-  if (viewport - EDGE - GAP - keepLeft - column < MIN_WIDTH) return { expanded: true, widths: null, shift: 0, center: null };
-  // And its move: what MIN_WIDTH lacks of the room right of the centered
-  // column, which the test above says the left margin can give.
-  const shift = Math.round(Math.max(0, MIN_WIDTH + EDGE + GAP + (column - viewport) / 2));
-  return { expanded: true, widths: null, shift, center: shift ? viewport / 2 - shift : null };
+  // placeInMargin's rule for the opening column, free to move left to the
+  // margin it keeps (keepLeft): where the room right of it is short of
+  // MIN_WIDTH by more than the rest of its left margin can give, the
+  // notebook floats and the column is painted where it stands; the few
+  // pixels the tab at the window's edge may need come with the first
+  // placement, as before.
+  const { left, right } = openingColumn({ viewport, char });
+  const need = MIN_WIDTH - (viewport - EDGE - (right + GAP));
+  if (need > Math.max(0, left - keepLeft)) return { expanded: true, widths: null, shift: 0, center: null };
+  // And its move: what MIN_WIDTH lacks of that room, which the left margin
+  // can give.
+  const shift = need > 0 ? Math.round(need) : 0;
+  return { expanded: true, widths: null, shift, center: shift ? (left + right) / 2 - shift : null };
 }
 
 // Measures are kept to a tenth: enough for a smooth drag, short in storage.

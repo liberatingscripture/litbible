@@ -316,12 +316,16 @@ const deskSurface = pagefindType === "scripture" ? "chapter" : pagefindType === 
          holds less, the margin gives way first, the text keeping 220 on its
          left, and once that would pass the middle the column is centered, as
          on a tablet or a phone. The 16px is the column's own padding. With
-         the Study preview on, the desk places the column (its pre-paint
-         placement measures it centered: FIRST_PAINT, src/lib/desk-margin.mjs),
-         so the preview keeps it centered until Phase 5 puts the notes in
-         this margin. */
+         the Study preview on, a chapter keeps them, the Notebook open or
+         closed (Featherboa's Phase 5), and the Notebook panel takes the
+         margin; only widths the reader dragged place the column instead,
+         against the Notebook (global.css). An intro keeps the desk's
+         centered column. The desk's pre-paint placement restates this rule
+         (openingColumn, src/lib/desk-margin.mjs; test/desk-margin.test.js
+         holds the two together). */
       @media screen {
-        :global(html:not([data-desk])) .scripture-main {
+        :global(html:not([data-desk])) .scripture-main,
+        :global(html[data-desk]:not([data-desk-expanded][data-desk-widths])) .scripture-layout--scripture .scripture-main {
           margin-left: max(
             0px,
             calc((100% - var(--reading-width)) / 2 - (var(--col-margin) - var(--col-side)) / 2 - 16px),

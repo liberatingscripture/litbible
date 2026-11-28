@@ -1,42 +1,45 @@
 // src/scripts/desk/actions.js
 //
-// "My Notebook": the reader's own actions in the verse menu and the selection
-// panel (STUDY-DESK.md, placement 1). chapter-tools.js offers each panel
-// through the `lit:panel-actions` event before placing it; this adds a row.
-//   - Chapter View: Add a note, and Bookmark (Remove bookmark when the verse
-//     has one). From the verse menu a note covers the whole verse or range;
-//     from a selection it quotes the selected words.
-//   - Chapter View also has "Show in Notebook", which opens the Notebook panel
-//     on "This verse" at the verse (N10), the first verse of a selection.
-//     Offering it in the selection panel too keeps the way in when verse
-//     numbers are hidden (audit C10).
-//   - Highlight: four colours, and Remove highlight once the words hold one.
-//     From the verse menu it marks the whole verse or range; from a selection,
-//     the selected words. Chapter View always offers it; Read View's selection
-//     panel offers it only while Read View's highlights are shown (audit C2),
-//     since a mark made where it can't be seen would be a puzzle. How a new
-//     highlight meets the ones already there (merging, trimming, leaving a
-//     changed one alone) is src/lib/desk-highlights.mjs's; this reads the
-//     page, asks it for a plan, and commits that.
-//   - Edit bookmark…, right after Remove bookmark once the verse holds one: its
-//     name and "Move as I read" (E9, bookmark-form.js). Pressing Bookmark opens
-//     the same form at once (BVJ, 2026-11-04), so it is named as it is made.
-//     A bookmark that moves has "Start following" beside its Edit (E44).
-//   - "Print ▸" after "Add to sheet ▸" (E40, print-part.js): this verse or range (Chapter
-//     View's verse menu) or the selected words (either view's selection panel),
-//     plainly, with my notes, or with room to write. Its flyout is the shared
-//     one (panel-flyout.js), as Bookmark's is.
-//   - "Add to sheet ▸" after Add bookmark, in Chapter View and /desk's LIT pane
-//     (S12, part 2; E170; sheets/sheet-add.js): the reader's sheets, New
-//     sheet… and All sheets…, as Add to collection's row (E172). On /desk a
-//     pick of the Sheets pane's sheet goes through that pane (`paneSheet`,
-//     which desk-page.js hands in).
-//   - Read View: Bookmark and Highlight only. Notes are a Chapter View tool, and
-//     Read View shows none (audit C2; BVJ, 2026-10-07).
-//   - /desk's LIT pane (3f, 3g): Add a note, Bookmark and Highlight, with the chapter and its text from the panel's detail (`book`,
-//     `chapter`, `textFor`), so a pane's own words are read even when another
-//     pane shows the same chapter. Highlights are drawn on the pane as on
-//     Chapter View (highlights.js), under Chapter View's setting.
+// Study's actions in the verse menu and the selection panel (STUDY-DESK.md,
+// placement 1; Featherboa's "Beside scripture," BS-01 to BS-09).
+// chapter-tools.js builds each panel from the one list
+// (src/lib/verse-actions.mjs) and offers it through `lit:panel-actions` before
+// placing it; this takes Study's part by key (`d.action`, `d.place`):
+//   - Highlight, across the top: one press highlights in the last color used
+//     (the color of the reader's most recently made or changed highlight, read
+//     from the notebook in the write's own transaction; else the first of
+//     COLORS), then shows the four colors and Remove highlight beneath, the
+//     current color pressed. A color recolors and Remove takes it off, each
+//     closing the panel. Words that already hold a highlight this reader may
+//     change are left as they are: the press shows the choices with that
+//     color pressed. From the verse menu it marks the verse or range; from a
+//     selection, the selected words, and the selection is cleared (it would
+//     hide the color) while the panel stays open on the choices (`acting`).
+//     The Read page and /desk always offer it (a color turns the page's
+//     highlights on if they were hidden). How a new highlight meets the ones
+//     already there is src/lib/desk-highlights.mjs's; this reads the page,
+//     asks it for a plan, and commits that.
+//   - Note, across the top: the note editor, in the menu's place. From the
+//     verse menu a note covers the verse or range; from a selection it quotes
+//     the selected words.
+//   - Bookmark, across the top: on a verse with none, one press adds one and
+//     opens its form at once, so it is named as it is made (BVJ, 2026-11-04).
+//     On a verse with one, the press shows its choices beneath: Remove, Edit…,
+//     Start following (E44) for one that moves, Add bookmark for the kind the
+//     verse lacks (the form's switch locked to that kind), and for the
+//     bookmark this tab is moving, which only rests here, its line, Leave it
+//     here, and Edit….
+//   - Add to sheet… and Add to collection…, rows (sheets/sheet-add.js,
+//     collections/collection-add.js), on the Read page and /desk's LIT pane,
+//     where a pick of the Sheets pane's sheet goes through that pane
+//     (`paneSheet`, which desk-page.js hands in).
+//   - Print, a step inside Share… (E40, print-part.js): this verse or range,
+//     or the selected words, plainly, with my notes, or with room to write.
+//     The Read page's own chapter only, never /desk.
+//   - Show in Notebook, the last row: This verse at the verse, on every
+//     chapter the page holds (BS-08, BS-20, WB-14). Not on /desk.
+// A finger's chips get the same actions; what shows beneath a top action
+// shows there too, and Print's three are flat chips under "Print."
 
 import { COLORS, createRecord, quoteFields } from "../../lib/desk-records.mjs";
 import { bookmarksOn, planBookmark, planUnbookmark, planWrite, recordReference } from "../../lib/desk-store-core.mjs";
@@ -48,10 +51,13 @@ import {
   placeHighlights,
   planHighlight,
 } from "../../lib/desk-highlights.mjs";
+import { labelOf } from "../../lib/verse-actions.mjs";
+import { iconNode } from "../../lib/icons.mjs";
 import { bookKeyToLabel } from "../../data/books.js";
 import { bookmarkedMessage, highlightedMessage } from "../../lib/desk-announce.mjs";
 import { closePanel, currentPanel } from "../lit-panel.js";
-import { flyoutRow } from "../panel-flyout.js";
+import { kitButton } from "../panel-pieces.js";
+import { setTip } from "../tip.js";
 import { partChoices } from "../../lib/desk-print-part.mjs";
 import { openBookmarkForm } from "./bookmark-form.js";
 import { followsHere, isPausedHere, restingId } from "./bookmark-follow.js";
@@ -63,9 +69,28 @@ import { getSetting, hiddenNotice, highlightSetting, highlightsSupported, setSet
 import { blockAt, chapterTextFor, pageChapter } from "./page.js";
 import { undoEntry } from "./history.js";
 import { announce, showNotice, showUndo } from "./undo-bar.js";
-import { buttons } from "./dom.js";
 
-const button = buttons("lit-panel__btn");
+/**
+ * The color a press of Highlight uses: the one the reader last made or
+ * changed a highlight in, by its `modified` stamp, read from `notebook` (every
+ * record), else the first of COLORS. Nothing new is stored for it.
+ */
+export function lastHighlightColor(notebook) {
+  let last = null;
+  for (const r of notebook ?? []) {
+    if (r?.kind !== "highlight" || !COLORS.includes(r.color)) continue;
+    if (!last || String(r.modified ?? "") > String(last.modified ?? "")) last = r;
+  }
+  return last ? last.color : COLORS[0];
+}
+
+/** A line of choices beneath a top action: its buttons side by side. */
+function line(...nodes) {
+  const l = document.createElement("div");
+  l.className = "lit-panel__line";
+  l.append(...nodes);
+  return l;
+}
 
 export function initActions({ store, ctx, showVerse = null, printPart = null, paneSheet = null }) {
   if (!store) return;
@@ -75,10 +100,12 @@ export function initActions({ store, ctx, showVerse = null, printPart = null, pa
 
   document.addEventListener("lit:panel-actions", (e) => {
     const d = e.detail;
+    // A panel built from the one list (chapter-tools.js) has places by key;
+    // another (the glossary's) is prose-actions.js's.
+    if (typeof d?.action !== "function" || typeof d.place !== "function") return;
     // A chapter the reading page loaded beside its own names itself
     // (read-on.js, through chapter-tools.js's view), as a LIT pane's does;
-    // what acts on the page's own chapter alone (Print, Show in Notebook)
-    // is offered there only.
+    // Print acts on the page's own chapter alone.
     const own = d.view === "study" && Boolean(here) && (!d.chapter || (d.book === here.bookKey && d.chapter === here.chapter));
     const where = own
       ? { bookKey: here.bookKey, chapter: here.chapter }
@@ -87,71 +114,24 @@ export function initActions({ store, ctx, showVerse = null, printPart = null, pa
         : null;
     if (!where) return;
     const notes = d.view === "study" || d.view === "desk";
-
-    const heading = document.createElement("p");
-    heading.className = "lit-panel__subheading";
-    // "My Notebook" (BVJ, 2026-10-09; it was "Yours").
-    heading.textContent = "My Notebook";
-
-    // "Add bookmark" while the verse holds none (BVJ, 2026-11-04); once it does, a "Bookmark ▸" flyout takes its place.
-    const bookmark = button("Add bookmark");
-    const row = document.createElement("div");
-    row.className = "lit-panel__row";
-    if (notes) {
-      const note = button("Add a note");
-      note.addEventListener("click", () => addNote(d, where, note));
-      row.append(note);
-      row.classList.add("lit-panel__row--halves");
-    }
-    d.append(heading);
-    // The order is the owner's (BVJ, 2026-11-12): Highlight, Add a note, Add
-    // bookmark (with what the verse holds), Add to sheet, Print, then Show in
-    // Notebook. Only the order changed; each row keeps its label and condition.
-    // Chapter View and /desk always offer Highlight (pressing a colour turns the
-    // page's highlights on if they were hidden); Read View's panel only while that
-    // view shows them. No row when this page can't read the words (the chapter
-    // isn't on it), since a mark can't be placed without them.
-    if (highlightsSupported() && (d.view !== "read" || getSetting(highlightSetting()) === "on") && markOf(d, where)) {
-      d.append(highlightRow(d, where));
-    }
-    row.append(bookmark);
-    d.append(row);
-    // What the verse holds, drawn once the notebook has been read: each bookmark
-    // that belongs to it with Remove and Edit bookmark… right beside, an add
-    // button for the kind it lacks, and the one this tab is following, which
-    // only rests here (BVJ, 2026-11-04). It belongs to Add bookmark, so it
-    // comes right after that row.
-    const bookmarkBox = document.createElement("div");
-    bookmarkBox.className = "desk-bookmark-menu";
-    d.append(bookmarkBox);
-    // "Add to sheet ▸" (S12): Chapter View and /desk's LIT pane (E170).
-    const sheetBox = sheetRow(d, where);
-    if (sheetBox) d.append(sheetBox);
-    // "Add to collection ▸" (D13): Chapter View and /desk's LIT pane.
-    const collectionBox = collectionRow(d, where);
-    if (collectionBox) d.append(collectionBox);
-    // "Print ▸" (E40): this verse or selection on paper.
-    const printBox = own || d.view !== "study" ? printRow(d, where) : null;
-    if (printBox) d.append(printBox);
-    // Show in Notebook (Chapter View).
-    const second = document.createElement("div");
-    second.className = "lit-panel__row";
-    if (own && showVerse) {
-      const show = button("Show in Notebook");
-      show.addEventListener("click", () => {
-        d.acting?.();
-        closePanel();
-        showVerse(d.start);
-      });
-      second.append(show);
-    }
-    second.hidden = second.childElementCount < 1;
-    d.append(second);
+    const chips = Boolean(d.panel?.classList.contains("lit-panel--chips"));
 
     // A bookmark is one verse: the first the menu or selection covers.
     const verse = d.start;
     const place = { ...where, verse };
     const ref = `${bookKeyToLabel(where.bookKey)} ${where.chapter}:${verse}`;
+
+    // Across the top, in the list's order: Highlight, Note, Bookmark. No
+    // Highlight where this page can't read the words (a mark can't be placed
+    // without them), nor in a selection panel where the page's highlights
+    // are hidden on a page that doesn't turn them on (Read View's, retired).
+    if (highlightsSupported() && (d.view !== "read" || getSetting(highlightSetting()) === "on") && markOf(d, where)) {
+      d.action("highlight", ({ show }) => pressHighlight(d, where, show));
+    }
+    if (notes) {
+      const note = d.action("note", ({ button }) => addNote(d, where, button), { choices: false });
+      note.setAttribute("aria-haspopup", "dialog");
+    }
 
     // One press is one change: a button stands down until the panel closes, and
     // each change is planned over the notebook as it is when written, so a press
@@ -198,28 +178,26 @@ export function initActions({ store, ctx, showVerse = null, printPart = null, pa
       // The change this made, read at once: the undo button, like Ctrl+Z, takes
       // back exactly this one (history.js).
       const entry = plan ? store.lastEntry() : null;
-      btn.textContent = "Removed ✓";
+      btn.replaceChildren(iconNode("check"), "Removed");
       setTimeout(closePanel, 700);
       if (entry) showUndo(`Bookmark on ${ref} removed.`, () => undoEntry(entry));
     };
 
-    const lineOf = (...buttons) => {
-      const r = document.createElement("div");
-      r.className = "lit-panel__row";
-      r.append(...buttons);
-      return r;
-    };
+    const plain = chips ? "tinted" : "plain";
 
-    function drawBookmarks(records) {
+    /**
+     * Bookmark's choices on a verse that holds one (BVJ, 2026-11-04): each of
+     * its bookmarks with Remove, Edit… and, for one that moves, Start
+     * following; Add bookmark for the kind it lacks; and the bookmark this tab
+     * is moving, which only rests here, with its line, Leave it here, and
+     * Edit…. Null on a verse with nothing, whose press adds one.
+     */
+    function bookmarkChoices(records) {
       const resting = restingId();
       const held = bookmarksOn(records, place, { except: resting });
       const restingHere = resting ? bookmarksOn(records, place).find((b) => b.id === resting) : null;
-      bookmarkBox.replaceChildren();
-      const items = [];
-      // With nothing of its own on the verse, the one button adds a plain bookmark.
-      bookmark.hidden = held.length > 0;
-      // The note button takes the whole row when Bookmark steps aside.
-      row.classList.toggle("lit-panel__row--halves", notes && !bookmark.hidden);
+      if (!held.length && !restingHere) return null;
+      const out = [];
       const kindWord = (b) => (b.follow === true ? "bookmark that moves" : "bookmark that stays put");
       for (const b of held) {
         const both = held.length > 1;
@@ -228,88 +206,110 @@ export function initActions({ store, ctx, showVerse = null, printPart = null, pa
         // button's accessible name.
         const named = b.label ? `bookmark ${shownName(b.label)}` : both ? kindWord(b) : "bookmark";
         const whole = b.label ? `bookmark “${b.label}”` : named;
-        const remove = button(`Remove ${named}`);
+        const remove = kitButton(`Remove ${named}`, { level: "danger" });
         remove.setAttribute("aria-label", `Remove ${whole}`);
         remove.addEventListener("click", guarded(remove, removeBookmark(b)));
-        const edit = button(b.label || both ? `Edit ${named}…` : "Edit bookmark…");
+        const edit = kitButton(b.label || both ? `Edit ${named}…` : "Edit bookmark…", { level: plain });
         edit.setAttribute("aria-label", `Edit ${whole}`);
         edit.addEventListener("click", () => editBookmark(d, b, edit));
         // Edit sits right beside Remove (BVJ, 2026-11-04). A bookmark that
         // moves, and isn't the one this tab follows (that one only rests here,
         // below), has "Start following" beside Edit (E44), where this page
         // can follow the reader.
-        const line = [edit];
+        const items = [remove, edit];
         if (b.follow === true && followsHere()) {
-          const start = button("Start following");
+          const start = kitButton("Start following", { level: plain });
           start.setAttribute("aria-label", `Start following ${whole}`);
           start.addEventListener("click", () => {
             d.acting?.();
             startFollowingNow(b, ref);
             closePanel();
           });
-          line.push(start);
+          items.push(start);
         }
-        items.push(lineOf(remove), lineOf(...line));
+        out.push(line(...items));
       }
-      // A verse takes a bookmark of each kind; the one it lacks may be added.
-      if (held.length) {
-        if (!held.some((b) => b.follow === true)) {
-          const add = button("Add a bookmark that moves");
-          add.addEventListener("click", guarded(add, addBookmark(true, true)));
-          items.push(lineOf(add));
-        }
-        if (!held.some((b) => b.follow !== true)) {
-          const add = button("Add a bookmark that stays put");
-          add.addEventListener("click", guarded(add, addBookmark(false, false)));
-          items.push(lineOf(add));
-        }
+      // A verse takes a bookmark of each kind; the one it lacks may be added,
+      // under the one name (CT-08), the form's switch locked to its kind.
+      const adds = [];
+      if (held.length && !held.some((b) => b.follow === true)) adds.push([true, true]);
+      if (held.length && !held.some((b) => b.follow !== true)) adds.push([false, false]);
+      if (!held.length) adds.push([false, null]);
+      for (const [follow, lock] of adds) {
+        const add = kitButton("Add bookmark", { level: plain });
+        add.addEventListener("click", guarded(add, addBookmark(follow, lock)));
+        out.push(line(add));
       }
-      // The bookmark this tab is moving rests here: it isn't the verse's, so there
-      // is no Remove, only letting it stay here, or editing it.
+      // The bookmark this tab is moving rests here: it isn't the verse's, so
+      // there is no Remove, only letting it stay here, or editing it.
       if (restingHere) {
         const paused = isPausedHere(restingHere.id);
         const name = restingHere.label ? `“${restingHere.label}”` : "A bookmark";
-        const line = document.createElement("p");
-        line.className = "lit-panel__hint";
-        line.textContent = `${name} is resting here while it ${paused ? "waits for you" : "follows you"}.`;
-        const leave = button("Leave it here");
+        const said = document.createElement("p");
+        said.className = "lit-panel__hint";
+        said.textContent = `${name} is resting here while it ${paused ? "waits for you" : "follows you"}.`;
+        const leave = kitButton("Leave it here", { level: plain });
         leave.addEventListener("click", () => {
           d.acting?.();
           stopFollowingNow(ref);
           closePanel();
         });
-        const edit = button("Edit bookmark…");
+        const edit = kitButton("Edit bookmark…", { level: plain });
         edit.addEventListener("click", () => editBookmark(d, restingHere, edit));
-        items.push(line, lineOf(leave, edit));
+        out.push(said, line(leave, edit));
       }
-      // Once the verse holds bookmarks, a mouse gets them in one "Bookmark ▸"
-      // flyout (BVJ, 2026-11-04); a finger's chips stay flat, and a verse with
-      // none keeps its one press.
-      const flat = Boolean(d.panel?.classList.contains("lit-panel--chips"));
-      if (items.length && !flat) {
-        const name = held.length ? "Bookmark" : isPausedHere(restingHere.id) ? "Paused bookmark" : "Following bookmark";
-        bookmarkBox.append(flyoutRow(name, items, { pointerFocus: d.kind !== "selection" }));
-      } else {
-        bookmarkBox.append(...items);
-      }
+      return out;
     }
 
-    // Until the notebook is read, the one button is a plain Bookmark.
-    bookmark.addEventListener("click", guarded(bookmark, addBookmark(false, null)));
-    store
-      .byChapter(where.bookKey, where.chapter)
-      .then(drawBookmarks)
-      .catch((err) => console.error("Study Desk: the verse menu couldn't draw the verse's bookmarks", err));
+    d.action("bookmark", async ({ button, show }) => {
+      if (busy) return;
+      let records;
+      try {
+        records = await store.byChapter(where.bookKey, where.chapter);
+      } catch (err) {
+        console.error("Study Desk: the verse menu couldn't read the verse's bookmarks", err);
+        showNotice("That couldn’t be read in this browser, so nothing changed. Try again.");
+        return;
+      }
+      const choices = bookmarkChoices(records);
+      if (choices) {
+        d.acting?.();
+        show(choices);
+      } else {
+        await guarded(button, addBookmark(false, null))();
+      }
+    });
+
+    // The rows, in the list's order: Add to sheet… (S12; E170), Add to
+    // collection… (D13), Print inside Share… (E40), and Show in Notebook last.
+    const sheetBox = sheetRow(d, where);
+    if (sheetBox) d.place("sheet", sheetBox);
+    const collectionBox = collectionRow(d, where);
+    if (collectionBox) d.place("collection", collectionBox);
+    const print = own || d.view !== "study" ? printChoices(d, where, chips) : null;
+    if (print) d.place("print", print);
+    if (d.view === "study" && showVerse) {
+      const show = kitButton(labelOf("notebook"), { level: plain, icon: "notebook" });
+      show.addEventListener("click", () => {
+        d.acting?.();
+        closePanel();
+        showVerse(d.start, { book: where.bookKey, chapter: where.chapter });
+      });
+      d.place("notebook", show);
+    }
   });
 
   /**
-   * The "Print ▸" flyout (E40): the verse or range (Chapter View's verse
-   * menu) or the selected words (either view's selection panel) printed
-   * plainly, with my notes, or with room to write (desk/print-part.js). A
-   * finger's chips stay flat, under a small "Print" heading. Null where the
-   * page can't print a part, and for a panel whose words it can't read.
+   * Print (E40): the verse or range (the Read page's verse menu) or the
+   * selected words (its selection panel) printed plainly, with my notes, or
+   * with room to write (desk/print-part.js). A step inside Share…: "Print…"
+   * gives its place to the three, as Share image… does to its questions, and
+   * the flyout's closing puts it back (`reset`; `onBegin` is the panel's, to
+   * put Share image… back). A finger's chips get the three flat, under a
+   * small "Print" heading. Null where the page can't print a part, and for a
+   * panel whose words it can't read.
    */
-  function printRow(d, where) {
+  function printChoices(d, where, chips) {
     if (!printPart?.can()) return null;
     const verses = d.kind === "verse" && d.view === "study";
     const words = d.kind === "selection" && (d.view === "study" || d.view === "read") && Boolean(d.richText);
@@ -324,21 +324,23 @@ export function initActions({ store, ctx, showVerse = null, printPart = null, pa
       }
       return printPart.printVerses(kind, part);
     };
-    const items = partChoices({ what: words ? "selection" : "verse", start: d.start, end: d.end, notebook: true }).map((c) => {
-      const b = button(c.label);
-      b.addEventListener("click", () => {
-        run(c.kind).catch((err) => console.error("Study Desk: the print didn't start", err));
+    const choices = () =>
+      partChoices({ what: words ? "selection" : "verse", start: d.start, end: d.end, notebook: true }).map((c) => {
+        const b = kitButton(c.label, { level: chips ? "tinted" : "row" });
+        if (!chips) b.setAttribute("role", "menuitem");
+        b.addEventListener("click", () => {
+          run(c.kind).catch((err) => console.error("Study Desk: the print didn't start", err));
+        });
+        return b;
       });
-      return b;
-    });
-    if (d.panel?.classList.contains("lit-panel--chips")) {
+    if (chips) {
       const box = document.createElement("div");
       box.className = "desk-print-part";
       const label = document.createElement("p");
       label.className = "lit-panel__subheading";
       label.textContent = "Print";
       box.append(label);
-      for (const b of items) {
+      for (const b of choices()) {
         const r = document.createElement("div");
         r.className = "lit-panel__row";
         r.append(b);
@@ -346,7 +348,27 @@ export function initActions({ store, ctx, showVerse = null, printPart = null, pa
       }
       return box;
     }
-    return flyoutRow("Print", items, { pointerFocus: d.kind !== "selection" });
+    const step = document.createElement("div");
+    step.className = "desk-print-step";
+    const start = kitButton(labelOf("print"), { level: "row" });
+    start.setAttribute("role", "menuitem");
+    start.addEventListener("click", () => {
+      const hadFocus = step.contains(document.activeElement);
+      d.acting?.();
+      step.onBegin?.();
+      const group = document.createElement("div");
+      group.className = "desk-print-step__choices";
+      group.setAttribute("role", "group");
+      group.setAttribute("aria-label", "Print");
+      group.append(...choices());
+      step.replaceChildren(group);
+      if (hadFocus) group.querySelector("button")?.focus();
+    });
+    step.append(start);
+    step.reset = () => {
+      if (step.firstChild !== start) step.replaceChildren(start);
+    };
+    return step;
   }
 
   // The bookmark is one verse: the first the menu or selection covers.
@@ -394,8 +416,8 @@ export function initActions({ store, ctx, showVerse = null, printPart = null, pa
    */
   function markOf(d, where) {
     try {
-      // The LIT pane on /desk reads its own chapter; Chapter View and Read
-      // View, the page's.
+      // The LIT pane on /desk reads its own chapter; the Read page, the
+      // chapter's.
       const text = d.textFor ? d.textFor() : chapterTextFor(where.bookKey, where.chapter);
       if (!text) return null;
       let offsets = null;
@@ -415,65 +437,117 @@ export function initActions({ store, ctx, showVerse = null, printPart = null, pa
   }
 
   /**
-   * The Highlight row: a swatch for each colour, then Remove highlight, which
-   * stays hidden until the notebook says the words hold a highlight this
-   * client may change (the way Bookmark learns "Remove bookmark"). It sits on
-   * the swatches' line, so appearing moves nothing.
+   * Highlight's choices: a color dot for each color (the kit's dot, named in
+   * words, `current` pressed), then Remove highlight while the words hold one.
    */
-  function highlightRow(d, where) {
-    const group = document.createElement("div");
-    group.className = "desk-hl-row";
-    group.setAttribute("role", "group");
-    group.setAttribute("aria-label", "Highlight");
-    // Said once on the row, so four samples of colour read as what they do.
-    // Screen readers have it from the group's name and each button's.
-    const label = document.createElement("span");
-    label.className = "desk-hl-row__label";
-    label.setAttribute("aria-hidden", "true");
-    label.textContent = "Highlight";
-    group.append(label);
+  function highlightChoices(d, where, current) {
+    const dots = document.createElement("div");
+    dots.className = "desk-hl-dots";
+    dots.setAttribute("role", "group");
+    dots.setAttribute("aria-label", "Highlight color");
     for (const color of COLORS) {
-      const swatch = document.createElement("button");
-      swatch.type = "button";
-      swatch.className = "desk-swatch";
-      swatch.dataset.color = color;
+      const dot = document.createElement("button");
+      dot.type = "button";
+      dot.className = "kit-dot desk-hl-dot";
+      dot.dataset.color = color;
       const word = COLOR_WORDS[color];
-      swatch.setAttribute("aria-label", `Highlight ${word}`);
-      swatch.title = word.charAt(0).toUpperCase() + word.slice(1);
-      const sample = document.createElement("span");
-      sample.className = "desk-swatch__sample";
-      sample.setAttribute("aria-hidden", "true");
-      sample.textContent = "ab";
-      swatch.append(sample);
-      swatch.addEventListener("click", () => highlight(d, where, color));
-      group.append(swatch);
+      dot.setAttribute("aria-label", `Highlight ${word}`);
+      dot.setAttribute("aria-pressed", String(color === current));
+      setTip(dot, word.charAt(0).toUpperCase() + word.slice(1));
+      dot.addEventListener("click", () => highlight(d, where, color));
+      dots.append(dot);
     }
-
-    const remove = button("Remove highlight");
-    remove.hidden = true;
+    const remove = kitButton("Remove highlight", { level: "danger" });
+    remove.hidden = !current;
     remove.addEventListener("click", () => highlight(d, where, null));
-    group.append(remove);
-
-    store
-      .byChapter(where.bookKey, where.chapter)
-      .then((records) => {
-        const mark = markOf(d, where);
-        if (!mark) return;
-        const placed = placeHighlights(mark.text, records, ctx().contentVersion);
-        remove.hidden = !overlappingHighlights(placed, mark.start, mark.end).length;
-      })
-      .catch(() => {});
-    return group;
+    return [line(dots, remove)];
   }
 
   // One press at a time: a second click while the first is still reading the
   // notebook would plan against records that don't have its result yet.
   let busy = false;
 
+  /** Write a highlight plan, then say it in the undo bar (E144) and show it. */
+  function afterHighlight(plan, d, where, color) {
+    const changed = plan && (plan.put.length > 0 || plan.remove.length > 0);
+    const entry = changed ? store.lastEntry() : null;
+    // A reader who just highlighted should see it, so hidden highlights come
+    // back on; the most recent action wins. Only a color does this: taking a
+    // highlight off asks nothing of the switch.
+    const name = highlightSetting();
+    if (color && getSetting(name) === "off") setSetting(name, "on");
+    const ref = recordReference({ ...where, verse: d.start, endVerse: d.end });
+    // Every highlight that changed the notebook gets the bar, a plain new one
+    // included (E144; BVJ, 2026-11-17).
+    if (entry && color === null) showUndo(`Highlight on ${ref} removed.`, () => undoEntry(entry));
+    else if (entry && color) showUndo(highlightedMessage(COLOR_WORDS[color], ref), () => undoEntry(entry));
+    // The selection has done its job, and would hide the new color.
+    if (d.kind === "selection") window.getSelection()?.removeAllRanges();
+  }
+
+  /** The plan of a highlight in `color` (null: off) over the words, read and written at once. */
+  const planFor = (d, where, mark, color, notebook) => {
+    const { text } = mark;
+    const records = notebook.filter((r) => r.bookKey === where.bookKey && r.chapter === where.chapter);
+    const placed = placeHighlights(text, records, ctx().contentVersion);
+    const made = planHighlight({
+      chapter: text,
+      placed,
+      start: mark.start,
+      end: mark.end,
+      color,
+      blockAt: (pos) => blockAt(text, pos),
+      where,
+      now: new Date().toISOString(),
+      ctx: ctx(),
+      notebook,
+    });
+    return { ...made, ...planWrite(made) };
+  };
+
   /**
-   * Highlight the panel's words in `color`, or take highlighting off them
-   * (`color` null). The plan is made from the records and the page as they are
-   * now, both read at the press.
+   * The Highlight press: the words in the last color used, unless they
+   * already hold a highlight this reader may change; then the choices. The
+   * panel stays open on them, a selection's too (`acting`).
+   */
+  async function pressHighlight(d, where, show) {
+    if (busy) return;
+    busy = true;
+    d.acting?.();
+    try {
+      const mark = markOf(d, where);
+      if (!mark) return;
+      let current = null;
+      // Read, planned and written in one transaction, so a write from another
+      // tab between the two can't be overwritten from a stale copy (DI-9).
+      // The whole notebook goes in too, so a collection holding a highlight
+      // that changes id follows it in the same write (D13).
+      const plan = await store.change(async ({ all }) => {
+        const notebook = await all();
+        const records = notebook.filter((r) => r.bookKey === where.bookKey && r.chapter === where.chapter);
+        const held = overlappingHighlights(placeHighlights(mark.text, records, ctx().contentVersion), mark.start, mark.end);
+        if (held.length) {
+          current = held[0].record.color;
+          return null;
+        }
+        current = lastHighlightColor(notebook);
+        return planFor(d, where, mark, current, notebook);
+      });
+      afterHighlight(plan, d, where, plan ? current : null);
+      show(highlightChoices(d, where, current));
+    } catch (err) {
+      console.error("Study Desk: couldn't change the highlight", err);
+      showNotice("The highlight couldn’t be saved in this browser, so nothing changed. Try again.");
+    } finally {
+      busy = false;
+    }
+  }
+
+  /**
+   * A color from Highlight's choices, or Remove (`color` null): the words
+   * recolored, or the highlighting taken off them, then the panel closes. The
+   * plan is made from the records and the page as they are now, both read at
+   * the press.
    */
   async function highlight(d, where, color) {
     if (busy) return;
@@ -482,50 +556,8 @@ export function initActions({ store, ctx, showVerse = null, printPart = null, pa
     try {
       const mark = markOf(d, where);
       if (mark) {
-        const { text } = mark;
-        // Read, planned and written in one transaction, so a write from another
-        // tab between the two can't be overwritten from a stale copy (DI-9).
-        // The whole notebook goes in too, so a collection holding a highlight
-        // that changes id follows it in the same write (D13).
-        const plan = await store.change(async ({ all }) => {
-          const notebook = await all();
-          const records = notebook.filter((r) => r.bookKey === where.bookKey && r.chapter === where.chapter);
-          const placed = placeHighlights(text, records, ctx().contentVersion);
-          const made = planHighlight({
-            chapter: text,
-            placed,
-            start: mark.start,
-            end: mark.end,
-            color,
-            blockAt: (pos) => blockAt(text, pos),
-            where,
-            now: new Date().toISOString(),
-            ctx: ctx(),
-            notebook,
-          });
-          return { ...made, ...planWrite(made) };
-        });
-        const changed = plan.put.length > 0 || plan.remove.length > 0;
-        const entry = changed ? store.lastEntry() : null;
-
-        // A reader who just highlighted should see it, so hidden highlights
-        // come back on; the most recent action wins. Only a colour does this:
-        // taking a highlight off asks nothing of the switch.
-        const name = highlightSetting();
-        if (color && getSetting(name) === "off") setSetting(name, "on");
-
-        const ref = recordReference({ ...where, verse: d.start, endVerse: d.end });
-        // Every highlight that changed the notebook gets the bar, a plain new
-        // one included (E144; BVJ, 2026-11-17). Until then only a removal or a
-        // colour cutting into another did, and a plain one was only spoken
-        // (BA18), which the bar's own announcement now does.
-        if (entry && color === null) {
-          showUndo(`Highlight on ${ref} removed.`, () => undoEntry(entry));
-        } else if (entry && color) {
-          showUndo(highlightedMessage(COLOR_WORDS[color], ref), () => undoEntry(entry));
-        }
-        // The selection has done its job, and would hide the new colour.
-        if (d.kind === "selection") window.getSelection()?.removeAllRanges();
+        const plan = await store.change(async ({ all }) => planFor(d, where, mark, color, await all()));
+        afterHighlight(plan, d, where, color);
       }
     } catch (err) {
       console.error("Study Desk: couldn't change the highlight", err);
@@ -538,9 +570,9 @@ export function initActions({ store, ctx, showVerse = null, printPart = null, pa
 }
 
 /**
- * The verse number of `verse` in the chapter text `range` starts in: Study
- * View's, or the LIT pane's own (ids there carry the pane and chapter, hence
- * the suffix match). Null when it isn't to be found.
+ * The verse number of `verse` in the chapter text `range` starts in: the
+ * Read page's, or the LIT pane's own (ids there carry the pane and chapter,
+ * hence the suffix match). Null when it isn't to be found.
  */
 function verseNumberOf(range, verse) {
   const at = range?.startContainer;

@@ -217,9 +217,10 @@ export function createDeskTour(api) {
       closePanel();
       number.click();
       later(() => closePanel());
-      // The desk adds rows once it has read the notebook ("Remove highlight",
-      // the verse's bookmarks), and the menu moves up to keep them in the
-      // window (lit-panel.js), so the card is placed once it has settled.
+      // Study fills in its actions as the menu opens (Highlight, Note,
+      // Bookmark, and its rows; desk/actions.js), and the menu moves up to
+      // keep them in the window (lit-panel.js), so the card is placed once it
+      // has settled.
       const menu = await settled(() => currentPanel()?.el ?? null);
       if (!live()) return null;
       if (!menu) return { el: number, marks: [number] };

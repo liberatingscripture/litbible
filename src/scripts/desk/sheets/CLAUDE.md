@@ -775,7 +775,7 @@ my notebook"**. Twelve things to know:
   written permission allows more. Going ahead holds for the page view until
   the counts change; a failed count goes ahead. A new way for a sheet to
   leave the page goes through `cleared(opener, verb)` in `drawSheet`.
-- **Printing without a sheet** (M6 with my notes, Print ▸ in the verse menu,
+- **Printing without a sheet** (M6 with my notes, Print… in the verse menu,
   the one Print menu, N9 with room to write) stays in `src/scripts/desk/CLAUDE.md`,
   rule 19, since its code is `desk/print-*.js`.
 

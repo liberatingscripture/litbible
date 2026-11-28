@@ -109,10 +109,16 @@
   max-width: 100%;
 }
 
+/* The title's word is in the headings' face (Q124: "Type" names panel and
+   pane titles among Fraunces's jobs); the button round it, its chevron, and
+   its focus stay the kit's plain button. The word is not a control, so the
+   kit's rule lets it set its own face. */
 .desk-panel__title-text {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+  font-family: var(--font-display);
+  font-weight: 500;
 }
 
 .desk-panel__badge {
@@ -928,33 +934,62 @@ html:has(.desk-undo__bar:not([hidden])) {
   display: none;
 }
 
+/* A note lies flat on the page beside its line (RP-19): the reader's own
+   tint, opaque, so a note shown whole covers the ones under it, with a
+   sunshine bar down its left edge, square there and round at the right, and
+   no shadow. A footnote opened in the margin floats over it with the one
+   shadow, so the two never differ by color alone (RP-21). The note's toggle
+   fills it and holds its padding. */
 .desk-note {
   position: absolute;
   box-sizing: border-box;
   margin: 0;
-  padding: 3px 6px;
-  border-radius: var(--radius-press);
-  color: var(--text);
+  padding: 0;
+  border-left: 3px solid var(--color-own);
+  border-radius: 0 var(--radius-press) var(--radius-press) 0;
+  background: var(--color-own-tint);
+  color: var(--color-text);
   font-family: var(--font-text);
   font-weight: 400;
   /* The Margin size: 16px at the default text size. */
   font-size: calc(var(--size-margin) * var(--reading-scale, 1));
-  line-height: calc(1.45 + var(--desk-leading, 0));
+  line-height: calc(var(--leading-margin) + var(--desk-leading, 0));
 }
 
+/* The heading and the words, which the note's one control lies over. */
 .desk-note__toggle {
-  display: grid;
-  grid-template-columns: 18px 1fr;
-  gap: 0 6px;
-  width: 100%;
+  display: block;
   margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+}
+
+/* Edit's place at the note's top right, kept whether Edit shows or not
+   (E151), so showing it covers no words and moves none: as wide as its word
+   in the kit's label type, and as tall as the kit's target less the padding
+   above it. */
+.desk-notes > .desk-note > .desk-note__toggle::before {
+  content: "Edit";
+  float: right;
+  height: calc(var(--target) - var(--space-2));
+  margin: 0 calc(-1 * var(--space-2)) 0 var(--space-1);
+  padding: 0 var(--space-2);
+  border: 1px solid transparent;
+  font-family: var(--font-control);
+  font-size: var(--size-label);
+  font-weight: 600;
+  line-height: var(--leading-label);
+  visibility: hidden;
+}
+
+@media (pointer: coarse) {
+  .desk-notes > .desk-note > .desk-note__toggle::before {
+    height: calc(var(--target-touch) - var(--space-2));
+  }
+}
+
+/* A reader's font takes Edit too (global.css), so the space follows it. */
+html[data-font] .desk-notes > .desk-note > .desk-note__toggle::before {
+  font-family: inherit;
 }
 
 .desk-note__glyph,
@@ -966,19 +1001,44 @@ html:has(.desk-undo__bar:not([hidden])) {
 .desk-note__glyph {
   width: 16px;
   height: 16px;
-  margin-top: 0.22em;
 }
 
-/* The glyph stays in the note's first row (E155; BVJ, 2026-11-18). Its button
-   is a grid item, which stretches to the whole note, and a button centers what
-   it holds, so the glyph sat beside the middle of a tall note, and past the
-   fade of a cut-off one. The button needs no height of its own: its ::after
-   (desk-stretch, below) is what covers the note, against the toggle. */
+/* "Your note · verse 5" (RP-20): a small label in the second ink, the
+   reader's own words over the note's, led by the marker's glyph where the
+   marker isn't the plain note's. It grows with the words. */
+.desk-note__head {
+  display: block;
+  color: var(--color-text-2);
+  font-family: var(--font-control);
+  font-size: calc(var(--size-small-label) * var(--reading-scale, 1));
+  font-weight: 600;
+  line-height: var(--leading-small-label);
+}
+
+.desk-note__head > .desk-note__glyph {
+  display: inline-block;
+  width: 1.25em;
+  height: 1.25em;
+  margin-right: var(--space-1);
+  vertical-align: -0.3em;
+}
+
+/* The note's one control, the kit's list row, laid over its heading and
+   words: pressing anywhere on them opens or folds the note. A link in the
+   words sits over it (.desk-chain-text a). */
 .desk-note__toggle > .desk-note__hit {
-  align-self: start;
+  position: absolute;
+  inset: 0;
+}
+
+/* Its ring is drawn inside it: the note's card clips anything outside it
+   while it scrolls (src/styles/CLAUDE.md, "The greens, by role"). */
+.desk-note__hit:focus-visible {
+  outline-offset: calc(-1 * var(--focus-offset));
 }
 
 .desk-note__text {
+  display: block;
   min-width: 0;
   unicode-bidi: plaintext;
   white-space: pre-wrap;
@@ -987,21 +1047,22 @@ html:has(.desk-undo__bar:not([hidden])) {
 
 /* Cut off at three lines, or sooner where the next note begins, fading out
    so it never reads as whole; hover, focus or a click shows the rest over
-   whatever is below. */
-.desk-note--cut:not(.desk-note--open):not(:hover):not(:focus-within) {
+   whatever is below. What is cut is the toggle, so a flag under the words
+   stays in view (notes-margin.js sets the two variables). */
+.desk-note--cut:not(.desk-note--open):not(:hover):not(:focus-within) > .desk-note__toggle {
   max-height: var(--desk-note-max);
   overflow: hidden;
-  -webkit-mask-image: var(--desk-note-mask, linear-gradient(to bottom, #000 calc(100% - 1.45em), transparent));
-  mask-image: var(--desk-note-mask, linear-gradient(to bottom, #000 calc(100% - 1.45em), transparent));
+  -webkit-mask-image: var(--desk-note-mask, linear-gradient(to bottom, #000 calc(100% - 1.4em), transparent));
+  mask-image: var(--desk-note-mask, linear-gradient(to bottom, #000 calc(100% - 1.4em), transparent));
 }
 
-/* Every note comes forward on hover, focus or click, cut off or not. */
+/* Every note comes forward on hover, focus or click, cut off or not; its
+   tint is opaque, so it covers whatever lies below. */
 .desk-note:hover,
 .desk-note:focus-within,
 .desk-note--open,
 .desk-note--flash {
   z-index: 2;
-  background: var(--surface-raised);
 }
 
 /* A very long note scrolls inside its own card instead of covering every
@@ -1041,98 +1102,50 @@ html:has(.desk-undo__bar:not([hidden])) {
   pointer-events: auto;
 }
 
-.desk-notes > .desk-note--cut:hover:not(.desk-note--open):not(:focus-within) .desk-note__hit::after {
-  top: -3px;
-  right: -6px;
+.desk-notes > .desk-note--cut:hover:not(.desk-note--open):not(:focus-within) .desk-note__hit {
   bottom: auto;
-  left: -6px;
   height: calc(var(--desk-note-slot) + 1px);
 }
 
 .desk-notes > .desk-note--long:hover:not(.desk-note--open):not(:focus-within) {
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.45em), transparent);
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 1.45em), transparent);
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.4em), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 1.4em), transparent);
 }
 
+/* Edit, the kit's plain button, at the note's top right over the place its
+   toggle keeps for it (E151), inside the note's own place in the margin:
+   shown while the note is pointed at, holds focus, or is open. */
 .desk-note__edit {
-  display: none;
-  margin: 4px 0 2px 24px;
-  padding: 2px 8px;
-  font-size: calc(0.8125rem * var(--desk-ui, 1));
-  line-height: 1.4;
-  cursor: pointer;
-}
-
-.desk-note:hover .desk-note__edit,
-.desk-note:focus-within .desk-note__edit,
-.desk-note--open .desk-note__edit {
-  display: inline-block;
-}
-
-/* In the margin, Edit ends the note's first line (E151), inside the note's
-   own place, over a space the words always leave for it: the text's
-   ::before, Edit's own word and padding unseen. So showing it covers no
-   words and moves none. */
-.desk-notes > .desk-note > .desk-note__edit {
   position: absolute;
-  top: 3px;
-  right: 6px;
-  margin: 0;
-  padding: 1px 8px;
-  line-height: 1.3;
+  top: 0;
+  right: 0;
+  display: none;
 }
 
-.desk-notes > .desk-note > .desk-note__toggle > .desk-note__text::before {
-  content: "Edit";
-  float: right;
-  margin-left: 6px;
-  padding: 0 8px;
-  border: 1px solid transparent;
-  font: calc(0.8125rem * var(--desk-ui, 1))/1 var(--font-control);
-  visibility: hidden;
+.desk-note:hover > .desk-note__edit,
+.desk-note:focus-within > .desk-note__edit,
+.desk-note--open > .desk-note__edit {
+  display: inline-flex;
 }
 
-/* A reader's font takes Edit too (global.css), so the space follows it. */
-html[data-font] .desk-notes > .desk-note > .desk-note__toggle > .desk-note__text::before {
-  font-family: inherit;
-}
-
-/* "3 more notes": the rest of a stack past five on one line (GF8b-6). It
-   opens This verse at the verse's notes. A button since E147 (BVJ,
-   2026-11-17: it "doesn't really look like a button"), plain in the kit;
-   under a note being read (see the z-index, above). */
+/* "3 more notes": the rest of a stack past five on one line (GF8b-6), the
+   kit's plain button, as wide as a note. It opens This verse at the verse's
+   notes; it lies under a note being read (see the z-index, above). */
 .desk-note__more {
   position: absolute;
   z-index: 3;
-  box-sizing: border-box;
-  margin: 0;
-  padding: 2px 8px;
-  font-size: calc(0.8125rem * var(--desk-ui, 1));
-  line-height: 1.4;
-  text-align: center;
-  cursor: pointer;
 }
 
-.desk-note__more:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-}
-
-/* No room for notes in full: each as its glyph in a circle, level with its
-   first word. */
+/* No room for notes in full: each is its marker's glyph alone, the kit's
+   icon button, level with its first word; its name says whose note it is
+   and on what. */
 .desk-circle {
   position: absolute;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  cursor: pointer;
 }
 
-.desk-circle .desk-glyph {
-  width: 16px;
-  height: 16px;
+.desk-circle > .desk-glyph {
+  width: 20px;
+  height: 20px;
 }
 
 /* A button the verse menu hides (Bookmark, once the verse holds one) stays hidden
@@ -1212,13 +1225,13 @@ html[data-font] .desk-notes > .desk-note > .desk-note__toggle > .desk-note__text
    (note-words.js), and a link can't sit inside a button or another link, so a
    row's own control is its marker's button or link, stretched over the row by
    a pseudo-element, and the words' links sit above it (z-index). A click on
-   the text is the row's, a click on a reference is the reference's. */
+   the text is the row's, a click on a reference is the reference's. (A margin
+   note's control, the kit's row, is laid over the note itself, above.) */
 .desk-stretch {
   position: relative;
   cursor: pointer;
 }
 
-.desk-note__hit,
 .desk-verse__go,
 .desk-item__go {
   display: block;
@@ -1231,18 +1244,18 @@ html[data-font] .desk-notes > .desk-note > .desk-note__toggle > .desk-note__text
   cursor: pointer;
 }
 
-.desk-stretch > :is(.desk-note__hit, .desk-verse__go, .desk-item__go)::after {
+.desk-stretch > :is(.desk-verse__go, .desk-item__go)::after {
   content: "";
   position: absolute;
   inset: 0;
 }
 
 /* The ring goes round the whole row, where the click lands. */
-:is(.desk-note__hit, .desk-verse__go, .desk-item__go):focus-visible {
+:is(.desk-verse__go, .desk-item__go):focus-visible {
   outline: none;
 }
 
-:is(.desk-note__hit, .desk-verse__go, .desk-item__go):focus-visible::after {
+:is(.desk-verse__go, .desk-item__go):focus-visible::after {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
@@ -1305,20 +1318,38 @@ a.desk-verse__mention-ref:hover {
   overflow-wrap: anywhere;
 }
 
-/* A circle's note, opened like a footnote (the shared panel places it). */
-.desk-note-pop {
-  display: grid;
-  grid-template-columns: 18px 1fr;
-  gap: 4px 8px;
-  width: min(300px, calc(100vw - 32px));
+/* A circle's note, opened like a footnote: the shared panel places it and it
+   floats, with the panel's corners, but it keeps the note's tint, bar and
+   heading, so it never reads as a footnote (RP-21). It arrives at the
+   Settled speed, sliding 8px in from the margin's side as it fades in
+   (MO-03); only the popover moves, never scripture. */
+.lit-panel.desk-note-pop {
+  width: min(calc(var(--col-margin) - var(--space-5)), calc(100vw - 2 * var(--space-4)));
+  padding: var(--space-1) var(--space-2) var(--space-3) var(--space-3);
+  border-left: 3px solid var(--color-own);
+  border-radius: 0 var(--radius-float) var(--radius-float) 0;
+  background: var(--color-own-tint);
   font-family: var(--font-text);
   font-weight: 400;
   font-size: calc(var(--size-margin) * var(--reading-scale, 1));
-  line-height: calc(1.5 + var(--desk-leading, 0));
+  line-height: calc(var(--leading-margin) + var(--desk-leading, 0));
+  animation: desk-note-in var(--dur-settled) var(--ease);
 }
 
-.desk-note-pop .desk-note__glyph {
-  margin-top: 0.25em;
+@keyframes desk-note-in {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+}
+
+/* Its heading, with Edit at the end of the same line. */
+.desk-note-pop__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-right: calc(-1 * var(--space-1));
 }
 
 .desk-note-pop__text {
@@ -1326,25 +1357,6 @@ a.desk-verse__mention-ref:hover {
   unicode-bidi: plaintext;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-}
-
-.desk-note-pop__foot {
-  grid-column: 2;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-family: var(--font-control);
-}
-
-.desk-note-pop__ref {
-  color: rgba(var(--ink-rgb), var(--text-3-alpha));
-  font-size: calc(0.75rem * var(--desk-ui, 1));
-}
-
-.desk-note-pop .desk-note__edit {
-  display: inline-block;
-  margin: 0;
 }
 
 /* The words a note hangs on, lit while it is hovered, focused or open: a
@@ -1399,19 +1411,24 @@ a.desk-verse__mention-ref:hover {
   background-color: var(--desk-hl-pink);
 }
 
-/* The colour a swatch button's dot is filled with (kit.css's color dot). */
+/* The colour a color dot is filled with (kit.css's color dot): Highlight's
+   choices in the verse menu and the selection panel, and a swatch button. */
+.desk-hl-dot[data-color="yellow"],
 .desk-swatch[data-color="yellow"] {
   --kit-dot: var(--desk-hl-yellow);
 }
 
+.desk-hl-dot[data-color="green"],
 .desk-swatch[data-color="green"] {
   --kit-dot: var(--desk-hl-green);
 }
 
+.desk-hl-dot[data-color="blue"],
 .desk-swatch[data-color="blue"] {
   --kit-dot: var(--desk-hl-blue);
 }
 
+.desk-hl-dot[data-color="pink"],
 .desk-swatch[data-color="pink"] {
   --kit-dot: var(--desk-hl-pink);
 }
@@ -1444,7 +1461,7 @@ a.desk-verse__mention-ref:hover {
 }
 
 /* A colour as a control or a label: a short sample of text in the colour's
-   look ("ab"), in the menus' Highlight row and beside a highlight in the
+   look ("ab"), in My Notes' choice of colour and beside a highlight in the
    Notebook's lists. Its name is in words (aria-label, or text beside it).
    As a button it is the kit's color dot, filled with its colour (--kit-dot,
    below), so it is never the color of the menu or list behind it (E169), and
@@ -1479,52 +1496,17 @@ span.desk-swatch {
   outline-offset: 2px;
 }
 
-/* The Highlight row in the verse menu and the selection panel (actions.js):
-   the four colours, then Remove highlight once the words hold one. Remove
-   shares the swatches' line and every item is as high as the panel's other
-   buttons, so it appearing after the notebook is read moves nothing down. It
-   drops to a line of its own only where the panel is too narrow for both
-   (OpenDyslexic, a small window). */
-.desk-hl-row {
+/* Highlight's choices in the verse menu and the selection panel (actions.js;
+   Featherboa's "Beside scripture," BS-03): the four colors as the kit's
+   color dots, the one in use pressed, then Remove highlight on the same line
+   while the words hold one; it wraps to a line of its own only where the
+   panel is too narrow for both. */
+.desk-hl-dots {
   display: flex;
   flex-wrap: wrap;
-  align-items: stretch;
-  gap: 4px;
-}
-
-.lit-panel--chips .desk-hl-row {
-  gap: 6px;
-}
-
-/* "Highlight", leading the samples, set like the row's button labels. */
-.desk-hl-row__label {
-  display: flex;
   align-items: center;
-  padding-inline: 8px 6px;
-  color: var(--text, inherit);
-  font-size: calc(0.95rem * var(--desk-ui, 1));
-}
-
-.desk-hl-row .desk-swatch {
-  flex: 0 0 auto;
-  min-width: 44px;
-  min-height: 40px;
-}
-
-.desk-hl-row .lit-panel__btn {
-  display: flex;
-  flex: 1 1 auto;
-  align-items: center;
-  justify-content: flex-start;
-  width: auto;
-  min-height: 40px;
-  padding-block: 0;
-  white-space: nowrap;
-  text-align: center;
-}
-
-.desk-hl-row .lit-panel__btn[hidden] {
-  display: none;
+  gap: var(--space-2);
+  margin-inline: var(--space-2);
 }
 
 /* Highlights don't print: the printed page is the text and its notes only
@@ -1992,31 +1974,15 @@ html:has(.desk-gutter--dragging, .desk-panel__edge--dragging) {
   cursor: pointer;
 }
 
-/* In a note in full: under its words, level with where its text starts.
-   Edit is in the first line, as on every note (E151). */
+/* In a note in full: under its words, level with where they start, and
+   always shown, so a cut note's flag stays in view (its toggle is what is
+   cut). Edit is at the note's top right, as on every note (E151). */
 .desk-note__foot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 2px 8px;
-  padding: 3px 0 0 24px;
-}
-
-/* A flagged note that is cut off cuts its words alone, so the flag under
-   them stays in view (notes-margin.js sets the two variables for the words
-   rather than for the whole box). */
-.desk-note--cut.desk-note--flagged:not(.desk-note--open):not(:hover):not(:focus-within) {
-  max-height: none;
-  overflow: visible;
-  -webkit-mask-image: none;
-  mask-image: none;
-}
-
-.desk-note--cut.desk-note--flagged:not(.desk-note--open):not(:hover):not(:focus-within) .desk-note__toggle {
-  max-height: var(--desk-note-max);
-  overflow: hidden;
-  -webkit-mask-image: var(--desk-note-mask);
-  mask-image: var(--desk-note-mask);
+  gap: var(--space-1) var(--space-2);
+  padding: var(--space-1) var(--space-2) var(--space-2) var(--space-3);
 }
 
 /* A highlight's own flag in the margin, like a bookmark's red mark: the glyph
@@ -2076,8 +2042,7 @@ html:has(.desk-gutter--dragging, .desk-panel__edge--dragging) {
 }
 
 .desk-note-pop__flag {
-  grid-column: 2;
-  margin-top: 2px;
+  margin-top: var(--space-2);
 }
 
 /* The line above My Notes' list. */
@@ -2859,13 +2824,6 @@ ol.footnotes[data-desk-fn-pills] {
 
 .desk-tour__skip[hidden] {
   display: none;
-}
-
-/* The tour's preview, which is never the reader's: an example note drawn
-   outside the notebook's margin (tour.js). */
-.desk-tour-demo .desk-note {
-  background: var(--surface-raised);
-  box-shadow: 0 0 0 1px rgba(var(--ink-rgb), 0.12);
 }
 
 /* The control a step points at (never the page's own text, E30). A dashed
@@ -8269,7 +8227,7 @@ mark.desk-print-mark {
   }
 }
 
-/* ── E40: Print ▸ in the verse menu and the selection panel ──────────────── */
+/* ── E40: Print… in the verse menu's and the selection panel's Share… ────── */
 
 /* src/scripts/desk/print-part.js prints just some verses, or just the words
    selected, through the two looks above (notes, room) or plainly. It hides
