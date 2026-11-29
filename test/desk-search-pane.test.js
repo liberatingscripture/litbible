@@ -3,16 +3,18 @@ import assert from "node:assert/strict";
 import {
   PAGE,
   READING,
-  BIBLE_ORDER,
-  addCheckedLabel,
-  addVerseLabel,
-  newSheetLabel,
+  GREEK_ONLY_REASON,
+  GREEK_PLACEHOLDER,
+  activeTab,
+  addToNamedLabel,
+  chosenCount,
+  normalizeSaved,
+  pickKindFor,
+  preferredLemma,
   bookFilterFor,
   bookOptions,
   longEnoughQuery,
   nextPage,
-  pageLinkLabel,
-  pageLinkText,
   passageMoveMessage,
   resultTarget,
   noWayLinkLabel,
@@ -20,13 +22,6 @@ import {
   replacedMessage,
   verseRef,
 } from "../src/lib/desk-search-pane.mjs";
-
-test("pageLinkText: the link to /search says what it does before and after a search (E115)", () => {
-  assert.equal(pageLinkText(false), "Open the search page");
-  assert.equal(pageLinkText(true), "See results on the search page");
-  assert.equal(pageLinkText(""), "Open the search page", "an empty box is not a search");
-  assert.equal(pageLinkText("loved"), "See results on the search page");
-});
 
 test("passageMoveMessage: says which LIT tab took the passage (E34; Featherboa's Phase 9b)", () => {
   assert.equal(passageMoveMessage("moved", "John 3:16"), "The LIT tab moved to John 3:16.");
@@ -36,10 +31,6 @@ test("passageMoveMessage: says which LIT tab took the passage (E34; Featherboa's
   assert.equal(passageMoveMessage("placed", "John 3:16"), "");
   assert.equal(passageMoveMessage("replaced", "John 3:16"), "");
   assert.equal(passageMoveMessage(null, "John 3:16"), "");
-});
-
-test("pageLinkLabel: names the passage and the new tab", () => {
-  assert.equal(pageLinkLabel("Romans 8"), "Open Romans 8 on its page, in a new tab");
 });
 
 test("resultTarget: a chapter or verse is a passage", () => {
@@ -104,29 +95,56 @@ test("bookFilterFor: reading fixes the book at that moment", () => {
   assert.equal(bookFilterFor("toString", "john"), "");
 });
 
-test("add controls: names and labels", () => {
+test("verseRef: a verse row's reference, as the sheet rules take it", () => {
   const hit = { bookKey: "john", chapter: 3, verse: 16, text: "x", runs: [] };
   assert.deepEqual(verseRef(hit), { bookKey: "john", chapter: 3, verse: 16 });
-  assert.equal(addVerseLabel(hit), "Add John 3:16 to the sheet");
 });
 
-test("E117: the strip's buttons carry the count, and never say “0 verses”", () => {
-  assert.equal(addCheckedLabel("Faith", 3, 40), "Add 3 verses to “Faith”");
-  assert.equal(addCheckedLabel("Faith", 1, 40), "Add 1 verse to “Faith”");
-  assert.equal(addCheckedLabel("Faith", 40, 40), "Add all 40 verses to “Faith”");
-  assert.equal(addCheckedLabel("Faith", 0, 40), "Add checked verses to “Faith”");
-  assert.equal(addCheckedLabel("The “big” one", 2, 9), "Add 2 verses to “The ‘big’ one”");
-  assert.equal(addCheckedLabel("Faith", 1, 1), "Add 1 verse to “Faith”", "one verse of one is still one verse, not “all 1”");
-  assert.equal(newSheetLabel(3, 40), "New sheet of 3 verses");
-  assert.equal(newSheetLabel(1, 40), "New sheet of 1 verse");
-  assert.equal(newSheetLabel(40, 40), "New sheet of all 40 verses");
-  assert.equal(newSheetLabel(0, 40), "New sheet of checked verses");
-  assert.equal(newSheetLabel(1200, 1500), "New sheet of 1,200 verses", "a long count is grouped");
-  for (const k of [0, 1, 2, 40]) {
-    assert.doesNotMatch(addCheckedLabel("X", k, 40), /\b0 verses/);
-    assert.doesNotMatch(newSheetLabel(k, 40), /\b0 verses/);
-  }
-  assert.equal(BIBLE_ORDER, "Bible order");
+test("Select's foot bar: the count and the named add button (SE-27)", () => {
+  assert.equal(chosenCount(0), "0 chosen");
+  assert.equal(chosenCount(3), "3 chosen");
+  assert.equal(addToNamedLabel("Faith"), "Add to “Faith”");
+  assert.equal(addToNamedLabel("The “big” one"), "Add to “The ‘big’ one”");
+});
+
+test("normalizeSaved: the question trimmed, and a tab only if the page shows it", () => {
+  const tabs = ["keyword", "greek"];
+  assert.deepEqual(normalizeSaved({ q: "  faith ", tab: "greek" }, tabs), { q: "faith", tab: "greek" });
+  assert.deepEqual(normalizeSaved({ q: "faith", tab: "notebook" }, tabs), { q: "faith", tab: null });
+  assert.deepEqual(normalizeSaved({ q: "faith", tab: "greek" }, ["keyword"]), { q: "faith", tab: null }, "the Greek's tab with the preview off");
+  assert.deepEqual(normalizeSaved(null, tabs), { q: "", tab: null });
+  assert.deepEqual(normalizeSaved({ q: 4, tab: 7 }, tabs), { q: "", tab: null });
+});
+
+test("activeTab: a Greek query shows the Greek; else the choice; else the opening tab (Q77)", () => {
+  const validTabs = ["keyword", "subject", "greek"];
+  assert.equal(activeTab({ chosen: "subject", opening: "keyword", greekQuery: true, validTabs }), "greek");
+  assert.equal(activeTab({ chosen: "subject", opening: "keyword", greekQuery: false, validTabs }), "subject");
+  assert.equal(activeTab({ chosen: null, opening: "keyword", greekQuery: false, validTabs }), "keyword");
+  assert.equal(activeTab({ chosen: "notebook", opening: "keyword", greekQuery: false, validTabs }), "keyword");
+  assert.equal(activeTab({ chosen: null, opening: "keyword", greekQuery: true, validTabs: ["keyword"] }), "keyword", "no Greek tab, no Greek");
+});
+
+test("pickKindFor: Select's boxes are on Scripture, Chapters, and Greek rows", () => {
+  assert.equal(pickKindFor("keyword"), "keyword");
+  assert.equal(pickKindFor("subject"), "subject");
+  assert.equal(pickKindFor("greek"), "greek");
+  assert.equal(pickKindFor("glossary"), null);
+  assert.equal(pickKindFor("articles"), null);
+});
+
+test("preferredLemma: the word asked for, else the commonest", () => {
+  const lemmas = [{ lemma: "πίστις" }, { lemma: "πιστεύω" }];
+  assert.equal(preferredLemma(lemmas, "πιστεύω").lemma, "πιστεύω");
+  assert.equal(preferredLemma(lemmas, "nope").lemma, "πίστις");
+  assert.equal(preferredLemma(lemmas).lemma, "πίστις");
+  assert.equal(preferredLemma([], "x"), null);
+  assert.equal(preferredLemma(null), null);
+});
+
+test("the Greek tab's words are /search's", () => {
+  assert.match(GREEK_ONLY_REASON, /searched in the Greek only/);
+  assert.match(GREEK_PLACEHOLDER, /πίστις.gen/);
 });
 
 test("nextPage: 20 at a time", () => {

@@ -12,12 +12,16 @@
 // - This verse is tab-verse.js, with a "This chapter" section at its foot
 //   holding the chapter's Go deeper (D9, "Phase 3a's answers", 3) (3d);
 // - Greek is tab-greek.js (3d);
-// - the LIT text is lit-pane.js, the whole corpus in one scroll (3e), its
-//   previous and next chapter at the end of its pane's row (study-tabs.js);
+// - the LIT text is lit-pane.js, the reading page's text reading on through
+//   its book (SD-39), its previous and next chapter at the end of its pane's
+//   row (study-tabs.js);
 // - Footnotes is footnotes-view.js, the chapter's notes with the reader's
-//   verse marked (X11; 3e);
-// - Search is search-pane.js, the site's search with results that move the
-//   LIT tab (3m). It stands alone, and keeps nothing of a search.
+//   verse marked (X11; 3e), and a note "In the footnotes ↓" asks for
+//   (`showNote`);
+// - Search is search-pane.js, /search's tabs and rows, whose results move
+//   the LIT tab beside it (3m, SD-42). It stands alone, and keeps only its
+//   question and the tab of results chosen (Q211; the pane's `getSearch`
+//   and `setSearch`).
 // Sheets and collections left the panes (ST-65): they are places of their
 // own, which Phase 9d draws beside the Notebook; until then their pages are.
 // The following tabs (This verse, Greek, Footnotes) read their chapter from
@@ -279,7 +283,7 @@ function mountGreek(body, env, pane) {
         : null,
       noteUnavailable,
       openHit: (hit) => {
-        word = { verse: hit.verse, t: hit.t };
+        word = { verse: hit.verse, t: hit.t, focus: true };
         // A search result elsewhere: the LIT pane's way back stays (E168).
         pane.set({ bookKey: hit.book, chapter: hit.chapter, verse: hit.verse }, { jump: true });
       },
@@ -300,7 +304,7 @@ function mountGreek(body, env, pane) {
     // word that can't be found here leaves it in the text rather than on the
     // page (Audit 8, GF8a-9).
     const picked = tab;
-    const ok = await picked.selectWord(w.verse, w.t, { focus: true });
+    const ok = await picked.selectWord(w.verse, w.t, { focus: w.focus });
     if (!ok && n === seq && focusFell()) picked.focusText();
   }
 
@@ -309,17 +313,19 @@ function mountGreek(body, env, pane) {
     setPassage: show,
     chapter: () => chapter,
     selectWord: (verse, t, opts) => tab?.selectWord(verse, t, opts) ?? Promise.resolve(false),
-    // A Greek search result (3m): select its word here. On this chapter that
-    // is at once; otherwise the word waits for the chapter the pane is about
-    // to be moved to (the caller moves the LIT pane there).
-    goToWord: (p, t) => {
+    // A Greek search result (3m): select its word here, with focus on it
+    // unless `focus` is false (a word chosen while the tab was behind the
+    // list, Q201). On this chapter that is at once; otherwise the word waits
+    // for the chapter the pane is about to be moved to (the caller moves the
+    // LIT pane there).
+    goToWord: (p, t, { focus = true } = {}) => {
       if (tab && sameChapter(chapter, p)) {
         top = p.verse;
         clearMissing(); // a search result is a verse the Greek has
         tab.goToVerse(p.verse);
-        return tab.selectWord(p.verse, t, { focus: true });
+        return tab.selectWord(p.verse, t, { focus });
       }
-      word = { verse: p.verse, t };
+      word = { verse: p.verse, t, focus };
       return Promise.resolve(true);
     },
     // The page puts the scrolling back; the Greek only mustn't tell it.
@@ -337,8 +343,14 @@ function mountFootnotes(body, env, pane) {
   let view = null;
   let source = null;
   let seq = 0;
+  let showing = Promise.resolve(); // the last show, which showNote waits for
 
-  async function show(p) {
+  function show(p) {
+    showing = draw(p);
+    return showing;
+  }
+
+  async function draw(p) {
     bar.update(p);
     if (view && sameChapter(chapter, p)) {
       view.show(source, p.verse);
@@ -371,6 +383,29 @@ function mountFootnotes(body, env, pane) {
   queueMicrotask(() => show(pane.get()));
   return {
     setPassage: show,
+    /**
+     * "In the footnotes ↓" under a footnote a LIT tab's letter opened (the
+     * Notebook panel's Footnotes tab does the same, tab-footnotes.js): the
+     * note's chapter (`where`), its note marked with the others on its verse,
+     * brought into view and focused. The tab shows that chapter until it
+     * next follows the LIT tab to another. False where the note isn't found.
+     */
+    showNote: async (id, where = null) => {
+      await null; // a first show, queued as the tab was made, starts first
+      await showing;
+      const p = where?.bookKey && where.chapter ? { bookKey: where.bookKey, chapter: Number(where.chapter), verse: null } : chapter;
+      if (!p) return false;
+      if (!view || !sameChapter(chapter, p)) await show(p);
+      const note = view && sameChapter(chapter, p) ? source?.footnotes?.find((f) => f.id === id) : null;
+      if (!note) return false;
+      view.show(source, note.verse);
+      const li = view.el.querySelector(`li[data-fn="${CSS.escape(id)}"]`);
+      if (!li) return false;
+      li.scrollIntoView?.({ block: "nearest" });
+      li.tabIndex = -1;
+      li.focus({ preventScroll: true });
+      return true;
+    },
     destroy: () => { seq++; },
   };
 }
@@ -383,6 +418,8 @@ function mountLit(body, env, pane) {
     drafts: env.drafts,
     onPlace: pane.set,
     showPassage: env.showPassage,
+    // A run of drafts' "Read its Greek" opens the Greek tab beside (WB-32).
+    onGreek: env.onGreekDraft ?? null,
     // What its text shows is the tab's own, kept with it (E108).
     hide: pane.getHide(),
     onMark: pane.setMark,
@@ -404,9 +441,21 @@ function mountLit(body, env, pane) {
 
 function mountSearch(body, env, pane) {
   body.classList.add("desk-pane__body--fill");
-  const search = createSearchPane({ paneId: pane.id, env, getPlace: pane.get });
+  // Its question and the tab of results chosen are kept with the tab (Q211):
+  // a reload opens it with them, and runs the search again.
+  const search = createSearchPane({
+    paneId: pane.id,
+    env,
+    getPlace: pane.get,
+    saved: pane.getSearch?.() ?? null,
+    onSave: pane.setSearch ?? null,
+  });
   body.append(search.el);
-  return { focusField: () => search.focusField(), destroy: () => search.destroy() };
+  return {
+    focusField: () => search.focusField(),
+    setQuery: (q, options) => search.setQuery(q, options),
+    destroy: () => search.destroy(),
+  };
 }
 
 /**
@@ -463,22 +512,29 @@ const chapterHere = (p) => ({ ...p, label: passageLabel({ ...p, verse: null }) }
  *   onEdit: ((record: object, trigger: Element) => void) | null,
  *   ctx: () => { client: string, contentVersion: string },
  *   openGreekWord: (passage: object, t: number) => void,
- *   showPassage: (passage: object) => "moved" | "opened" | null,
+ *   showPassage: (passage: object, how?: { beside?: string | null }) => "moved" | "opened" | null,
  *   showSheet: (sheetId: string) => { outcome: string, replaced: null, reason: string | null, changed: boolean, undoLayout: () => void },
  *   openGreekHit: (hit: object, paneId: string) => void,
+ *   onGreekDraft?: (passage: object, litId: string) => void,
  *   drafts: Record<string, number[]> }} env
+ *   `showPassage`'s `beside` is the id of a tab whose list asked, which the
+ *   LIT tab shows beside rather than over (a Search tab's rows).
  * @param {{ id: string, get: () => object, set: (passage: object, how?: { jump: boolean }) => void,
- *   getHide: () => string[], setMark: (id: string, on: boolean) => void }} pane
+ *   getHide: () => string[], setMark: (id: string, on: boolean) => void,
+ *   getSearch?: () => ({ q: string, tab?: string } | null), setSearch?: (query: { q: string, tab: string | null }) => void }} pane
  *   `get` and `set` are the passage the tab shows (desk-page.js): for a LIT
  *   tab, `set` is where its reader now is; a following tab's `set` with
  *   `{ jump: true }` moves the LIT tab as a jump (E168). `getHide` and
- *   `setMark` are what a LIT tab's text leaves out (E108).
+ *   `setMark` are what a LIT tab's text leaves out (E108), `getSearch` and
+ *   `setSearch` a Search tab's question (Q211).
  * @returns {{ destroy: () => void, setPassage?: (passage: object, how?: { jump: boolean }) => void,
  *   keep?: () => () => void, shown?: () => void, step?: (dir: number) => boolean,
  *   backPlace?: () => object | null, forgetBack?: () => void,
- *   focusField?: () => Promise<boolean> | void, chapter?: () => object | null,
+ *   focusField?: () => Promise<boolean> | void, setQuery?: (q: string, o?: object) => void,
+ *   chapter?: () => object | null,
  *   selectWord?: (verse: number, t: number, o?: object) => Promise<boolean>,
- *   goToWord?: (passage: object, t: number) => Promise<boolean> }}
+ *   goToWord?: (passage: object, t: number, o?: { focus?: boolean }) => Promise<boolean>,
+ *   showNote?: (id: string, where?: { bookKey: string, chapter: number } | null) => Promise<boolean> }}
  *   `step` is a LIT tab's previous or next chapter (its row's arrows);
  *   `backPlace` and `forgetBack` are its way back (E168).
  */

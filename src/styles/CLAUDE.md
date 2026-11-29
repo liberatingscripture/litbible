@@ -349,9 +349,9 @@
      reading page and /desk's LIT pane, where numbers off means one unbroken
      text. Both hide a heading the way rule 4 hides a number
      (`reading-page.css`, `desk.css`): out of the flow, adding no height,
-     still a heading and a focus stop (the page's Go deeper, the pane's
-     link), shown over its chapter's first line while focused. Go deeper
-     hides with its heading.
+     still a heading and a focus stop (the page's Go deeper; in a tab, the
+     heading itself, which the way on focuses), shown over its chapter's
+     first line while focused. Go deeper hides with its heading.
   Changing any of these reflows the page, so the tray pins the block at the
   reading line and scrolls it back (`keepReadingPlace`, in
   `src/scripts/keep-reading-place.js`, which the Study Desk's panel uses
@@ -394,8 +394,9 @@
   where only widths the reader dragged count in `--ch` (`--desk-measure` ×
   `--ch`, `global.css`), and the pages Study draws nothing beside (intros,
   articles, the glossary with its margin, Home), which had the desk's 52
-  from E124 until Checkpoint A. That 52 (`--reading-measure` × `--ch`) is
-  /desk's LIT panes' alone (`.desk-lit__text`, `desk.css`). The drag
+  from E124 until Checkpoint A; /desk's LIT tabs kept it until Phase 9b2
+  gave them the Read page's column (`.desk-lit__text`, `desk.css`), and
+  `--reading-measure` went with it. The drag
   is held to 45 to 75 of the face's characters (`measureRange`; SZ-17):
   37.8 to 62.8 `--ch` in Source Sans 3, 30.8 to 51.3 in Atkinson, and 66.3
   to 110.4 in OpenDyslexic, whose 45 characters are wider than 660px, so it

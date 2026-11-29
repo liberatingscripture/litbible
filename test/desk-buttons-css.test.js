@@ -45,7 +45,6 @@ const TINTED = [
   ".desk-mine__label", // label chips
   ".desk-greek__show-sources",
   ".desk-sheet__chip", // a sheet's blank chips
-  ".desk-search__btn--primary", // the Search pane's strip: Add to sheet, New sheet
   ".desk-gather__go", // /search's head rows: one to a group, and a page shows several
   '.desk-swatch[data-choice="all"]', // the color filters' "All", a chip with words
   ".desk-lit__back", // E168's way back: quiet, the arrow alone was easy to miss (queue Q19)
@@ -68,7 +67,6 @@ const PLAIN = [
   ".desk-greek__choices-more",
   ".desk-greek__hits-more",
   ".desk-dp__retry",
-  ".desk-search__btn:not(.desk-search__btn--primary)", // Bible order, a toggle
   '.desk-sheet__btn:not(.desk-sheet__btn--primary, [data-focus-key^="delete"])', // E121's Cancel among them
   ".desk-tour__back",
   ".desk-offer__later", // the tour offer's Later
@@ -89,9 +87,9 @@ const DANGER = [
 // A command, a template, a sheet to add to, a print: each a list row.
 const ROW = [".desk-cmds__row", ".desk-command", ".desk-sheet__from-item", ".desk-gather__sheet", ".desk-print-menu__choices > :is(a, button)"];
 // A row of choices, each a tab: the chosen one underlined and heavier.
-const TAB = [".desk-seg__option", ".desk-greek__choice", ".desk-search__choice", ".desk-editor__marker"];
+const TAB = [".desk-seg__option", ".desk-greek__choice",".desk-editor__marker"];
 // A press inside a line of words.
-const INLINE = [".desk-search__pick-clear", ".desk-gather__btn--quiet"];
+const INLINE = [".desk-gather__btn--quiet"];
 
 test("every button in the desk's inventory takes one level of the kit", () => {
   takes("filled", FILLED);
@@ -256,20 +254,13 @@ test("E168: the way back as the arrow alone is the bar's square, and the kit's t
 });
 
 test("E116, E117: the strips stay in view, a long label ends in “…”, and checked rows take the green rule", () => {
-  assert.match(desk, /\.desk-search__pick \{[^}]*position:\s*sticky[^}]*top:\s*0/);
-  assert.match(desk, /\.desk-search__pick \{[^}]*background:\s*var\(--desk-pane-card\)/, "the strip is a card in the pane");
   assert.match(search, /\.desk-gather--head \{[^}]*position:\s*sticky[^}]*top:\s*0/);
   // No button wraps inside: one line, cut with "…", over invisible copies
   // of the longest label it can read, so its width never moves.
-  assert.match(desk, /\.desk-search__pick-actions \.desk-search__btn \{[^}]*white-space:\s*nowrap/);
-  assert.match(desk, /\.desk-search__pick-actions \.desk-search__btn > span \{[^}]*text-overflow:\s*ellipsis/);
-  assert.match(desk, /\.desk-search__label-room \{[^}]*visibility:\s*hidden/);
   assert.match(search, /\.desk-gather__go \{[^}]*white-space:\s*nowrap/);
   assert.match(search, /\.desk-gather__go > span \{[^}]*text-overflow:\s*ellipsis/);
   assert.match(search, /\.desk-gather__label-room \{[^}]*visibility:\s*hidden/);
   // The rule: the card's and the checked results' alike.
-  assert.match(desk, /\.desk-search__pick--some \{[^}]*box-shadow:\s*inset 3px 0 0 var\(--green-text\)/);
-  assert.match(desk, /\.desk-search__row--picked \{[^}]*background:\s*var\(--desk-pick-tint\)[^}]*box-shadow:\s*inset 3px 0 0 var\(--green-text\)/);
   assert.match(search, /\.desk-gather--some \.desk-gather__card \{[^}]*box-shadow:\s*inset 3px 0 0 var\(--green-text\)/);
   assert.match(search, /\.desk-gather__row-item--picked > \.result-link[^{]*\{[^}]*inset 3px 0 0 var\(--green-text\)/);
   // A head row's [hidden] wins over its display: flex.

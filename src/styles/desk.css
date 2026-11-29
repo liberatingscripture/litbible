@@ -5177,10 +5177,12 @@ html[data-desk-workspace] .desk-page__notice {
   border-top: 1px solid rgba(var(--ink-rgb), 0.1);
 }
 
-/* The LIT pane on /desk (phase 3e; src/scripts/desk/lit-pane.js): Study
-   View's text, a chapter after another, scrolling in the pane. Its text size
-   and spacing follow the Display tray as Chapter View's do, and the column
-   keeps Chapter View's reading width when the pane is wider. */
+/* Study's LIT tab (src/scripts/desk/lit-pane.js; SD-39): the Read page's
+   text, reading on through its book in the tab's own scroller, with the
+   Read page's size, spacing, column, and margin (SITE-FEATHERBOA.md, "Panes
+   of tabs": "Display reaches it"). What reads on (a chapter's heading, a run
+   of drafts, a chapter that didn't load) and a footnote in the margin are
+   reading-page.css's, which the tab adds; the rest is here. */
 .desk-lit {
   display: flex;
   flex-direction: column;
@@ -5201,7 +5203,7 @@ html[data-desk-workspace] .desk-page__notice {
      the browser's scroll anchoring would correct a second time. */
   overflow-anchor: none;
   overscroll-behavior: contain;
-  padding: 4px 18px 0;
+  padding: var(--space-1) 0 0;
 }
 
 /* The scroller fills its pane, so its ring is drawn inside it, where an
@@ -5234,34 +5236,54 @@ html[data-desk-workspace] .desk-page__notice {
   scroll-padding-block: 8px;
 }
 
-/* The desk's measure, 52 of the face's "0"s (--reading-measure, global.css),
-   in every LIT pane; the site's pages keep Featherboa's column. */
+/* The Read page's column in the tab: the Scripture size times the Display
+   tray's (set from the root, so the pane's own scaled size is not counted
+   again), 660 held to 45 to 75 of the face's characters (--reading-width,
+   which resolves here), and the chapter's three columns (220, 660, 320)
+   placed in the tab as ScriptureLayout.astro places them in a computer's
+   window: centered together where the tab holds all three, the quiet side
+   giving way first and then the margin, never nearer an edge than 24px. A
+   footnote opens in the margin where 240px of it is left (margin-footnote.js,
+   with the tab's edge for the window's), so from a tab about 960px wide. */
 .desk-lit__text {
-  max-width: calc(var(--reading-measure) * var(--ch));
-  margin: 0 auto;
-  /* Room below Revelation 22, so its last verses can reach the reading line.
-     lit-pane.js sets --desk-lit-below to the part of the pane below that line. */
+  font-size: calc(var(--size-scripture) * var(--reading-scale, 1));
+  max-width: var(--reading-width);
+  margin-right: var(--space-5);
+  margin-left: max(
+    var(--space-5),
+    min(
+      calc((100% - var(--col-side) - var(--reading-width) - var(--col-margin)) / 2 + var(--col-side)),
+      calc(100% - var(--col-margin) - var(--reading-width))
+    )
+  );
+  /* Room below the book's end, so its last verses can reach the reading
+     line. lit-pane.js sets --desk-lit-below to the part of the tab below
+     that line. */
   padding-bottom: var(--desk-lit-below, 40vh);
-  /* No size of its own: the pane's, which carries the Display tray's text
-     size (--desk-ui on .desk-pane), so the scale is counted once. */
 }
 
-.desk-lit__heading {
-  margin: 1.4em 0 0.6em;
-  font-size: 1.15em;
+/* The first chapter sits under the tab's top as the Read page's does under
+   its line; the rest keep reading-page.css's 32px above (WB-15). */
+.desk-lit:not([data-vn="off"]) :is(.desk-lit__before > .read-on__chapter:first-child, .desk-lit__before:empty + .desk-lit__after > .read-on__chapter:first-child) > .chapter-head {
+  margin-top: var(--space-2);
 }
 
-.desk-lit__chapter:first-child .desk-lit__heading {
-  margin-top: 0.6em;
+/* The book's way on, as the Read page's foot has it (ChapterCtas.astro):
+   the next book's first chapter in Fraunces at the Heading size, at the
+   right. */
+.desk-lit .read-on__end {
+  display: flex;
+  justify-content: flex-end;
+  margin: var(--space-6) 0 var(--space-4);
+  font-family: var(--font-display);
+  font-size: calc(var(--size-heading) * var(--reading-scale, 1));
+  line-height: 1.3;
 }
 
-.desk-lit__heading a {
-  color: inherit;
-  text-decoration: none;
-}
-
-.desk-lit__heading a:hover {
-  text-decoration: underline;
+.desk-lit__on {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 /* What a LIT pane's text shows is the pane's own (E108; BVJ, 2026-11-12):
@@ -5294,12 +5316,16 @@ html[data-desk-workspace] .desk-page__notice {
   cursor: auto;
 }
 
-/* With verse numbers off (the pane's own "Show", or the Reading arrangement), the
-   chapters run together as one text, so a chapter's heading makes no break
-   (E29; BVJ, 2026-11-05). It is hidden the way a hidden verse number is: out
-   of the flow, so it adds no height, and still a heading, a link and a focus
-   stop. With focus it shows over the start of its chapter rather than
-   pushing the text down. Chapter View's own pages keep theirs. */
+/* With verse numbers off (the tab's own "Show"), the chapters run together
+   as one text, so a chapter's heading makes no break (E29; BVJ, 2026-11-05),
+   as on the Read page (reading-page.css). It is hidden the way a hidden verse
+   number is: its row adds no height, and the heading stays a heading, which
+   the book's way on focuses. With focus it shows over the start of its
+   chapter rather than pushing the text down. */
+.desk-lit[data-vn="off"] .read-on__chapter > .chapter-head {
+  margin: 0;
+}
+
 .desk-lit[data-vn="off"] .desk-lit__heading {
   position: absolute;
   margin: 0;
@@ -5325,9 +5351,19 @@ html[data-desk-workspace] .desk-page__notice {
   border: 1px solid var(--color-float-edge);
 }
 
+/* The Read page's paragraphs and verse numbers (ChapterText.astro, whose
+   scoped rules stay on its own page). */
 .desk-lit .chapter-paragraphs p {
-  margin: 0 0 12px;
-  line-height: calc(1.75 + var(--reading-leading-extra, 0));
+  margin: 0 0 var(--space-3);
+  line-height: calc(var(--leading-scripture) + var(--reading-leading-extra, 0));
+}
+
+.desk-lit .chapter-paragraphs :is(sup.vn, sup[id^="v"]) {
+  margin-right: 0;
+  font-family: var(--font-control);
+  font-size: var(--size-verse-number);
+  font-weight: 600;
+  line-height: 1;
 }
 
 /* The Display tray's Justify (html[data-justify], stamped before paint, off
@@ -5373,11 +5409,6 @@ html[data-desk-workspace] .desk-page__notice {
   text-decoration: underline;
 }
 
-.desk-lit__stub {
-  margin: 0 0 1em;
-  color: rgba(var(--ink-rgb), var(--text-2-alpha));
-  font-style: italic;
-}
 
 /* The Footnotes pane on /desk (phase 3e). */
 .desk-fns {
@@ -7735,558 +7766,6 @@ mark.desk-print-mark {
   html[data-desk-print][data-desk-part="selection"] [data-rm-text] > .desk-print-excerpt {
     margin-right: 0 !important;
   }
-}
-
-/* ── The Search pane (3m) ─────────────────────────────────────────────── */
-
-/* A field and two menus at the top, then the results in a scroller of their
-   own (or a glossary entry in its place). Nothing may overflow at the pane's
-   280px minimum: the menus share a row and shrink, long text wraps. */
-.desk-search {
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 auto;
-  min-height: 0;
-  min-width: 0;
-}
-
-.desk-search__top {
-  /* In a short pane the field and its menus scroll rather than push the
-     results out of reach (DK-10). */
-  flex: 0 0 auto;
-  max-height: 60%;
-  overflow-y: auto;
-  padding: 10px 14px 6px;
-}
-
-.desk-search__top[hidden],
-.desk-search__results[hidden],
-.desk-search__entry[hidden] {
-  display: none;
-}
-
-.desk-search__form {
-  margin: 0;
-}
-
-.desk-search__input,
-.desk-search__select {
-  box-sizing: border-box;
-  min-width: 0;
-  line-height: inherit;
-  font-size: calc(0.9375rem * var(--desk-ui, 1));
-}
-
-.desk-search__input {
-  display: block;
-  width: 100%;
-  height: 32px;
-  padding: 2px 10px;
-}
-
-.desk-search__tools {
-  display: flex;
-  gap: 6px;
-  margin-top: 6px;
-}
-
-.desk-search__select {
-  flex: 1 1 0;
-  height: 30px;
-  padding: 2px 6px;
-  font-size: calc(0.8125rem * var(--desk-ui, 1));
-  text-overflow: ellipsis;
-}
-
-.desk-search :is(.desk-search__input, .desk-search__select, .desk-search__btn, .desk-search__add, .desk-search__away, .desk-search__choice, .desk-search__open, .desk-search__check, .desk-search__check-all, .desk-search__pick-clear):focus-visible,
-.desk-search .desk-search__link:focus-visible,
-.desk-search .greek-cmd-link:focus-visible,
-.desk-search__exact input:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-}
-
-.desk-search__status,
-.desk-search__note,
-.desk-search__empty {
-  margin: 6px 0 0;
-  color: rgba(var(--ink-rgb), var(--text-2-alpha));
-  font-size: calc(0.8125rem * var(--desk-ui, 1));
-}
-
-.desk-search__linkrow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0 12px;
-}
-
-.desk-search__page,
-.desk-search__notes {
-  margin: 6px 0 0;
-  font-size: calc(0.8125rem * var(--desk-ui, 1));
-}
-
-.desk-search__page[hidden],
-.desk-search__notes[hidden] {
-  display: none;
-}
-
-.desk-search__page a {
-  color: var(--green-text);
-}
-
-.desk-search__page a:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-}
-
-.desk-search__status:empty {
-  min-height: 0;
-  margin: 0;
-}
-
-.desk-search__empty {
-  padding: 0 2px;
-}
-
-.desk-search__results {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 0 14px 12px;
-}
-
-.desk-search__group {
-  margin-top: 12px;
-}
-
-.desk-search__group-title {
-  margin: 0 0 4px;
-  /* The notebook pane's group headings (.desk-mine__heading-text), so a group
-     reads the same in every pane: Inter, 13px, mixed case (bold and full-strength in
-     the Search pane since E228; BVJ,
-     2026-11-04). It was small caps, which no other pane's headings were. */
-  font-family: var(--font-control);
-  font-size: calc(0.8125rem * var(--desk-ui, 1));
-  font-weight: 700;
-  color: var(--text);
-}
-
-.desk-search__list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.desk-search__row {
-  display: flex;
-  align-items: flex-start;
-  gap: 4px;
-  border-radius: var(--radius-press);
-}
-
-.desk-search__row:hover {
-  background: rgba(var(--ink-rgb), 0.06);
-}
-
-.desk-search__link {
-  display: block;
-  flex: 1 1 auto;
-  min-width: 0;
-  padding: 6px;
-  border-radius: var(--radius-press);
-  color: var(--text);
-  font-size: calc(0.9375rem * var(--desk-ui, 1));
-  line-height: calc(1.4 + var(--desk-leading, 0));
-  text-decoration: none;
-  overflow-wrap: anywhere;
-}
-
-.desk-search__jump-link {
-  margin-top: 8px;
-  background: rgba(var(--ink-rgb), 0.06);
-}
-
-.desk-search__title {
-  display: block;
-}
-
-/* A new-tab result keeps its title inline, so a mark drawn as an ::after of
-   the link stays on the name's line rather than a line of its own. */
-.desk-search__link[target="_blank"] > .desk-search__title {
-  display: inline;
-}
-
-.desk-search__kind {
-  margin-left: 8px;
-  color: rgba(var(--ink-rgb), var(--text-3-alpha));
-  font-size: calc(0.75rem * var(--desk-ui, 1));
-}
-
-/* "Matthew 18 · debt forgiveness": the topics a loose match found (E166). */
-.desk-search__topics {
-  color: rgba(var(--ink-rgb), var(--text-2-alpha));
-}
-
-.desk-search__ref {
-  color: rgba(var(--ink-rgb), var(--text-2-alpha));
-  font-size: calc(0.8125rem * var(--desk-ui, 1));
-  font-weight: 600;
-}
-
-.desk-search__text {
-  display: block;
-  margin-top: 1px;
-}
-
-.desk-search mark {
-  background: rgba(var(--ink-rgb), 0.14);
-  color: inherit;
-}
-
-.desk-search__greek-form {
-  font-family: var(--font-text);
-  font-size: calc(1.125rem * var(--desk-ui, 1));
-}
-
-/* A Greek row (E167): its reference drawn as a scripture link, since the row
-   previews the LIT verse (ref-preview.js) and opens it; the parsing after the
-   form; and a line of the Greek around the word, one line so a row stays
-   short in a narrow pane. */
-.desk-search__row--greek .desk-search__ref {
-  color: var(--green-text);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.desk-search__greek-parse {
-  color: rgba(var(--ink-rgb), var(--text-2-alpha));
-  font-size: calc(0.8125rem * var(--desk-ui, 1));
-}
-
-.desk-search__line {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.desk-search__line[hidden] {
-  display: none;
-}
-
-.desk-search__line[lang="grc"] {
-  font-family: var(--font-text);
-}
-
-/* The pane's worded buttons: plain, Bible order on while it orders, and the
-   strip's tinted ones (the kit's). */
-.desk-search__btn {
-  padding: 4px 10px;
-  line-height: inherit;
-  font-size: calc(0.8125rem * var(--desk-ui, 1));
-  cursor: pointer;
-}
-
-.desk-search__btn:is(:disabled, [aria-disabled="true"]) {
-  cursor: default;
-}
-
-.desk-search__more {
-  margin: 6px 0 0;
-}
-
-/* The verse group's title line (E117): the title, and Bible order small at
-   its right, a toggle, apart from the sheet's strip below it. */
-.desk-search__group-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin: 0 0 6px;
-}
-
-.desk-search__group-head .desk-search__group-title {
-  margin: 0;
-}
-
-.desk-search__sort {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 2px 8px;
-  font-size: calc(0.75rem * var(--desk-ui, 1));
-}
-
-.desk-search__sort svg {
-  display: block;
-  flex: none;
-}
-
-/* The strip (E117): a card a step from the pane, in the Sheets pane's card
-   color, with the select-all box in the rows' box column, the count line
-   and the buttons. Sticky at the top of the results while the group is in
-   view, opaque, so rows pass under it. */
-.desk-search__pick {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 6px 8px;
-  align-items: center;
-  margin: 0 0 6px;
-  padding: 8px 10px 10px 0;
-  border: 1px solid var(--desk-card-edge);
-  border-radius: var(--radius-float);
-  background: var(--desk-pane-card);
-}
-
-/* The green rule the strip shares with every checked row. */
-.desk-search__pick--some {
-  box-shadow: inset 3px 0 0 var(--green-text);
-}
-
-.desk-search__pick-line {
-  margin: 0;
-  font-size: calc(0.8125rem * var(--desk-ui, 1));
-  line-height: calc(1.4 + var(--desk-leading, 0));
-}
-
-.desk-search__pick-count {
-  font-weight: 600;
-}
-
-/* "Clear checks": a press in the line's words (the kit's inline),
-   underlined as the line's link. */
-.desk-search__pick-clear {
-  margin-left: 6px;
-  padding: 0;
-  font-size: inherit;
-  line-height: inherit;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  cursor: pointer;
-}
-
-.desk-search__pick-clear[hidden] {
-  display: none;
-}
-
-/* Under the line, in its column. */
-.desk-search__pick-actions {
-  grid-column: 2;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  min-width: 0;
-}
-
-/* A strip button never wraps inside: a long sheet name ends in "…" (the
-   whole name stays in its accessible name and its tooltip). Its label sits
-   over invisible copies of the longest it can read, so checking a box never
-   changes its width. */
-.desk-search__pick-actions .desk-search__btn {
-  display: inline-grid;
-  grid-template-columns: minmax(0, 1fr);
-  max-width: 100%;
-  min-width: 0;
-  white-space: nowrap;
-}
-
-.desk-search__pick-actions .desk-search__btn > span {
-  grid-area: 1 / 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.desk-search__label-room {
-  visibility: hidden;
-}
-
-.desk-search__pick-actions .desk-search__btn[hidden] {
-  display: none;
-}
-
-/* A box on every verse, in one column with the strip's. */
-.desk-search__check,
-.desk-search__check-all {
-  flex: none;
-  width: 16px;
-  height: 16px;
-  margin: 0 2px 0 6px;
-  cursor: pointer;
-}
-
-/* The strip's edge takes a pixel, so its box sits a pixel in to line up. */
-.desk-search__pick .desk-search__check-all {
-  margin-left: 5px;
-}
-
-/* Every row with a box: a verse, a chapter by topic, a Greek verse (E166). */
-.desk-search__row--checkable .desk-search__check {
-  margin-top: 9px;
-}
-
-/* A checked row: a tint and the strip's green rule. */
-.desk-search__row--picked {
-  background: var(--desk-pick-tint);
-  box-shadow: inset 3px 0 0 var(--green-text);
-}
-
-/* A verse's + : seen on hover or focus within its row, always where there is
-   no hover (a touch screen). */
-.desk-search__add {
-  flex: none;
-  width: 28px;
-  height: 28px;
-  margin: 2px 2px 0 0;
-  padding: 0;
-  font-size: inherit;
-  line-height: 1;
-  cursor: pointer;
-  opacity: 0;
-}
-
-.desk-search__row:hover .desk-search__add,
-.desk-search__row:focus-within .desk-search__add,
-.desk-search__add:focus-visible {
-  opacity: 1;
-}
-
-/* A passage result's second way to read it (E34): its own page, in a new
-   tab, beside the result whose plain click moves the LIT pane. A plain icon
-   button, the kit's, at full strength: the kit fades nothing at rest. */
-.desk-search__away {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  margin: 2px 0 0;
-}
-
-@media (hover: none) {
-  .desk-search__add {
-    opacity: 1;
-  }
-}
-
-.desk-search__add[hidden] {
-  display: none;
-}
-
-/* The Greek: the word chosen or offered, said back, the credit. */
-.desk-search__found,
-.desk-search__readback {
-  margin: 0 0 8px;
-  font-size: calc(0.875rem * var(--desk-ui, 1));
-}
-
-.desk-search__choices {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin: 0 0 8px;
-}
-
-/* A Greek word offered: a tab in a row of choices, as the Greek pane's word
-   choices are (the kit's). */
-.desk-search__choice {
-  max-width: 100%;
-  padding: 3px 8px;
-  line-height: inherit;
-  font-size: calc(0.8125rem * var(--desk-ui, 1));
-  text-align: left;
-  cursor: pointer;
-}
-
-.desk-search__exact {
-  display: block;
-  margin: 0 0 8px;
-  font-size: calc(0.8125rem * var(--desk-ui, 1));
-}
-
-.desk-search__help {
-  margin: 8px 0;
-}
-
-.desk-search__greek-foot {
-  margin-top: 10px;
-}
-
-.desk-search__credit {
-  margin: 6px 0 0;
-  color: rgba(var(--ink-rgb), var(--text-3-alpha));
-  font-size: calc(0.75rem * var(--desk-ui, 1));
-}
-
-.desk-search__credit a {
-  color: var(--green-text);
-}
-
-/* A glossary entry in the pane: cloned from /glossary/, whose own styles stay
-   there, so the parts it uses are set here. */
-.desk-search__entry {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 10px 14px 16px;
-}
-
-.desk-search__entry-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 14px;
-  margin: 0 0 10px;
-}
-
-.desk-search__open,
-.desk-search__entry a:not(.desk-search__link) {
-  color: var(--green-text);
-}
-
-.desk-search__entry .entry-title {
-  margin: 0 0 8px;
-  font-size: calc(1.125rem * var(--desk-ui, 1));
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-}
-
-.desk-search__entry .entries-strike {
-  text-decoration: line-through;
-}
-
-.desk-search__entry .entries-underline {
-  text-decoration: underline;
-}
-
-.desk-search__entry .entry-body {
-  max-width: calc(48 * var(--ch));
-}
-
-.desk-search__entry .entry-body a.sref {
-  color: var(--green-text);
-}
-
-.desk-search__entry .entry-occurrences {
-  margin-top: 12px;
-  font-size: calc(0.875rem * var(--desk-ui, 1));
-}
-
-.desk-search__entry .entry-occurrences a {
-  color: var(--green-text);
-}
-
-.desk-search__failed p,
-.desk-search__entry .desk-search__status {
-  margin: 0 0 8px;
 }
 
 /* Ctrl+P on /desk (DK-12): the workspace's panes are scroll containers with

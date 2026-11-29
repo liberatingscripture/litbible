@@ -135,11 +135,14 @@ test("running text adds the tray's line spacing; bars, controls and a sheet's pa
   assert.match(body(".desk-passage, .desk-panel__head, .desk-panel__tabs"), /line-height:\s*1\.5;/);
 });
 
-test("a pane sets its size once, so the LIT's text is scaled once", () => {
+test("a pane sets its size once, and the LIT's text is the Read page's, scaled once", () => {
   assert.match(body(".desk-pane"), /font-size:\s*calc\(0\.9375rem \* var\(--desk-ui, 1\)\);/);
-  // Multiplying again would square the scale: 15px to 24.5 at the
-  // largest size, where the pane's other words go to 19.2.
-  assert.doesNotMatch(body(".desk-lit__text"), /font-size/);
+  // The Read page's Scripture size times the tray's scale, set from the root
+  // (ScriptureLayout.astro's rule; SD-39). An em size here would take the
+  // pane's scaled size and square the scale.
+  assert.match(body(".desk-lit__text"), /font-size:\s*calc\(var\(--size-scripture\) \* var\(--reading-scale, 1\)\);/);
+  const layout = readFileSync(new URL("../src/layouts/ScriptureLayout.astro", import.meta.url), "utf8");
+  assert.match(layout, /\.scripture-layout--scripture \.scripture-main \{\s*font-size: calc\(var\(--size-scripture\) \* var\(--reading-scale, 1\)\);/, "the Read page's own");
 });
 
 test("a sheet's passage keeps the sheet's own size in a pane", () => {

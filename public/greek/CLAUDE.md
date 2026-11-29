@@ -105,7 +105,7 @@ labeled rows, its four word searches gathered under one "Find this word ▾"
   function returning true.**
 - **The engine is its own download, desk on or off** (`search-greek.js`;
   LG-6, BVJ 2026-11-04: it loads only when actually needed). The tray,
-  /search and /desk's Search pane reach it through `loadGreekSearch()`
+  /search and Study's Search tab reach it through `loadGreekSearch()`
   when a query is Greek, and the Greek tab's `greek-find.js`, which
   imports it, loads when a word's search is started. Never import either
   statically from desk code. What has to run first is in the small
@@ -117,7 +117,7 @@ labeled rows, its four word searches gathered under one "Find this word ▾"
   reader's own notes: under all types, the notebook's matches come ahead
   of it (BA40, BVJ 2026-10-28) unless the reader unchecks "My notes"
   (E11: a checkbox shown only with the desk loaded and the type "All
-  types", in the tray, /search and the Search pane). It is remembered as
+  types", in the tray, /search and Study's Search tab). It is remembered as
   `localStorage['lit-desk-greek-notes']` = "off", absent = on, named in
   /privacy; the rule is `src/lib/desk-greek-notes.mjs`, the reads are in
   `notebook-search.js`; English searches are not governed by it. Every
@@ -130,7 +130,7 @@ labeled rows, its four word searches gathered under one "Find this word ▾"
   offer lists no Greek itself. `greekOfferFor` (search-core.js) reads
   `public/search/greek-offers.json` (fetched only with the gate on) and
   loads `greek-search.mjs` by a dynamic import, never at the top; the
-  tray, /search and the Search pane each draw the line.
+  tray, /search and Study's Search tab each draw the line.
 - **A typed Greek word that could be more than one is a question, never
   a guess** (BVJ, 2026-11-03, decision 9). 58 folded spellings are both a
   headword and a form of another word (ἡ). A one-word search (`matchGreek`
@@ -175,7 +175,7 @@ labeled rows, its four word searches gathered under one "Find this word ▾"
   and the results replace the text until "← Acts 2" (the chapter's name). The
   header's search button and its field were taken out (BVJ,
   2026-11-02, E7): a typed Greek search is the search bar's, /search's
-  and /desk's Search pane's, and the tab has no way into the commands
+  and Study's Search tab's, and the tab has no way into the commands
   window. The word choices and "Exact form only" stay, and "See results
   on the search page" (a new tab) sits beside "← Acts 2" (BVJ,
   2026-11-04). **While results show, those two take the heading's
@@ -217,7 +217,7 @@ Four things to know:
   over 300 characters is an error** (`tooLong`, BVJ 2026-11-07), never
   cut and searched: the surfaces say why and leave the field as typed.
 - **`searchGreekAuto` in `search-greek.js` is the one Greek search**
-  the tray, /search, /desk's Search pane and the Greek tab's word links call: a command query goes to
+  the tray, /search, Study's Search tab and the Greek tab's word links call: a command query goes to
   `searchGreekCommands`, anything else to 1h's `searchGreek`, with
   two or three plain Latin words that find nothing tried as a
   construction. **Plain words holding a command word are a gloss when
@@ -255,8 +255,8 @@ Four things to know:
   "Examples and all commands". A builder search is a Greek one, so writing
   one puts the page's type menu on "Greek". It is a `float-window.js`
   window, outside `lit-panel.js`'s one slot, so a footnote or preview
-  opening never closes it; it opens from the tray, /search and /desk's
-  Search pane, and closes when its field is gone (BA114). Featherboa
+  opening never closes it; it opens from the tray, /search and Study's
+  Search tab, and closes when its field is gone (BA114). Featherboa
   names it "Build a search" and opens it from one quiet "Build a
   search…" link in the field's row, shown only while the Greek tab is
   chosen, and the word card's "Find this word ▾" searches reach it

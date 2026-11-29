@@ -204,10 +204,12 @@ function notesLink(noteId, note, chapter) {
  * Open the footnote `a` (a footnote letter's link) points to, `note` its
  * list item, in the margin beside `container` (the chapter's text) or as the
  * popover. `chapter` names a chapter the page has read on into ({ book,
- * chapter }), null for the page's own. Pressing the open footnote's own
- * letter again closes it.
+ * chapter }), null for the page's own. `edge` is the right edge, in window
+ * px, that stands for the window's where the text lies in a box of its own
+ * (Study's LIT tab, desk/lit-pane.js): the margin is what lies between the
+ * text and it. Pressing the open footnote's own letter again closes it.
  */
-export function openFootnote({ a, note, noteId, container, chapter = null }) {
+export function openFootnote({ a, note, noteId, container, chapter = null, edge = null }) {
   if (holdPanel()) return; // a note being written keeps the screen (NB-2)
   if (currentPanel()?.trigger === a) {
     closePanel();
@@ -233,10 +235,11 @@ export function openFootnote({ a, note, noteId, container, chapter = null }) {
     : { panel, note, ref: a };
   document.dispatchEvent(new CustomEvent("lit:footnote-actions", { detail }));
 
-  const viewport = document.documentElement.clientWidth || window.innerWidth;
+  // A box's own edge has no Notebook tab beside it.
+  const viewport = edge ?? (document.documentElement.clientWidth || window.innerWidth);
   const spot = isSmallScreen()
     ? null
-    : marginSpot({ textRight: container.getBoundingClientRect().right, viewport, ...marginTokens(), tab: tabAtEdge() });
+    : marginSpot({ textRight: container.getBoundingClientRect().right, viewport, ...marginTokens(), tab: edge == null && tabAtEdge() });
 
   const header = panel.querySelector(".lit-panel__header");
   const sheet = !spot && isSmallScreen();

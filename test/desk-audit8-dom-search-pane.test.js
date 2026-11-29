@@ -1,8 +1,9 @@
-// The Search pane (src/scripts/desk/search-pane.js) driven in a browser DOM
-// (Audit 8: GF8a-1, GF8a-3, GF8a-4, GF8a-5, GF8a-6, GF8a-9, GF8a-11, GF8a-12,
-// SEC8-2). The pane fetches, so `fetch` is stubbed on globalThis: a file under
-// public/ (the Greek's data, the topics index) is served from disk, and the
-// verse index, the glossary page and Pagefind are the tests' own.
+// The Search tab (src/scripts/desk/search-pane.js) driven in a browser DOM
+// (Audit 8: GF8a-3, GF8a-4, GF8a-5, GF8a-6, GF8a-11, GF8a-12, SEC8-2, SH8-3;
+// E173; rewritten in Featherboa's Phase 9b2 for /search's tabs and rows). The
+// tab fetches, so `fetch` is stubbed on globalThis: a file under public/ (the
+// Greek's data, the topics index) is served from disk, and the verse index,
+// the glossary page and Pagefind are the tests' own.
 //
 // Two of the search code's caches outlive a test (the verse index, the
 // glossary page, once loaded), so the tests that need a FAILED load run first.
@@ -42,6 +43,7 @@ const reply = (body, ok = true) => ({
 globalThis.fetch = async (url) => {
   const path = String(url).split("?")[0];
   if (path === "/search/verses.json") return net.verses === "ok" ? reply(VERSES) : reply("", false);
+  if (path === "/topics-index.json") return reply({ topics: {} });
   if (path === "/glossary/") {
     if (net.glossary === "fail") throw new Error("offline");
     return reply(GLOSSARY);
@@ -57,9 +59,11 @@ const glossaryHit = {
   locations: [3],
   anchors: [{ id: "grace", element: "h2", location: 0 }],
 };
-globalThis.__pagefind = { search: async () => ({ results: [{ data: async () => glossaryHit }] }) };
+globalThis.__pagefind = {
+  search: async (q) => ({ results: /grace/i.test(String(q)) ? [{ data: async () => glossaryHit }] : [] }),
+};
 
-// ---- the pane ----
+// ---- the tab ----
 
 const { createSearchPane } = await import("../src/scripts/desk/search-pane.js");
 const { VERSES_FAILED } = await import("../src/scripts/search-core.js");
@@ -67,8 +71,6 @@ const { VERSES_FAILED } = await import("../src/scripts/search-core.js");
 let n = 0;
 const moves = [];
 function mount({ desk = false, env = {} } = {}) {
-  // Only the earlier pane goes: the undo bar is the page's, built once.
-  for (const old of document.querySelectorAll(".desk-search")) old.remove();
   document.documentElement.dataset.desk = desk ? "on" : "off";
   moves.length = 0;
   const pane = createSearchPane({
@@ -77,15 +79,16 @@ function mount({ desk = false, env = {} } = {}) {
       store: null,
       ctx: () => ({ client: "web/test", contentVersion: "v1" }),
       showPassage: (passage) => (moves.push(passage), "moved"),
-      showSheet: () => true,
+      showSheet: () => ({ outcome: "none", reason: "page" }),
       openGreekHit: () => {},
+      backPlace: () => "",
       ...env,
     },
     getPlace: () => ({ bookKey: "john" }),
   });
   document.body.append(pane.el);
   const $ = (sel) => pane.el.querySelector(sel);
-  return { pane, $, input: $("input[type=search]"), typeSel: $("select[aria-label='Kind of result']") };
+  return { pane, $, input: $("input.desk-stab__input") };
 }
 
 async function until(fn, tries = 200) {
@@ -101,18 +104,10 @@ function type(input, text) {
   input.value = text;
   input.dispatchEvent(new window.Event("input", { bubbles: true }));
 }
-const statusOf = ($) => $(".desk-search__status").textContent;
+const statusOf = ($) => $(".desk-stab__status").textContent;
 const answered = ($) => until(() => statusOf($) && statusOf($) !== "Searching…" && statusOf($));
-function pickKind(typeSel, value) {
-  typeSel.value = value;
-  typeSel.dispatchEvent(new window.Event("change", { bubbles: true }));
-}
-/** Check every verse with the strip's box (E117: nothing checked adds nothing). */
-function checkAll($) {
-  const all = $(".desk-search__check-all");
-  all.checked = true;
-  all.dispatchEvent(new window.Event("change", { bubbles: true }));
-}
+const tab = ($, id) => $(`button.search-tab[data-tab="${id}"]`);
+const isOn = (b) => b?.getAttribute("aria-selected") === "true" || b?.getAttribute("aria-pressed") === "true";
 
 // Elements are compared by identity: a failed assert.equal on two DOM nodes
 // prints the whole happy-dom object graph.
@@ -122,84 +117,61 @@ const same = (a, b, message) => assert.ok(a === b, message ?? "not the same elem
 
 test("GF8a-3: a verse index that fails to load is not reported as no results", async () => {
   net.verses = "fail";
-  const { pane, $, input, typeSel } = mount();
-  pickKind(typeSel, "keyword");
+  const { pane, $, input } = mount();
   type(input, "loved");
-  const said = await answered($);
-  assert.equal(said, VERSES_FAILED);
-  assert.notEqual(said, "No results.");
-  assert.equal($(".desk-search__note").textContent, VERSES_FAILED, "the note line says it too");
+  await until(() => statusOf($).startsWith(VERSES_FAILED));
+  assert.ok(!statusOf($).startsWith("No results"), "not reported as a miss");
   // Where the verses would be, a line and Try again, which searches afresh once
   // the index loads.
-  const retry = [...pane.el.querySelectorAll("button")].find((b) => b.textContent === "Try again");
-  assert.ok(retry, "a Try again button");
+  const retry = await until(() => [...pane.el.querySelectorAll("button")].find((b) => b.textContent === "Try again"));
   net.verses = "ok";
   click(retry);
-  await until(() => statusOf($) !== VERSES_FAILED && statusOf($) !== "Searching…" && statusOf($));
-  assert.match(statusOf($), /keyword match/);
+  await until(() => $(".search-row__link"));
   assert.ok(![...pane.el.querySelectorAll("button")].some((b) => b.textContent === "Try again"), "Try again is gone");
 });
 
 test("GF8a-3: with the index loaded, a match is counted and a miss still reads No results", async () => {
-  const { $, input, typeSel } = mount();
-  pickKind(typeSel, "keyword");
+  const { $, input } = mount();
   type(input, "loved");
-  assert.match(await answered($), /1 keyword match/);
+  await until(() => $(".search-row__link"));
+  assert.equal(tab($, "keyword").querySelector(".search-tab__count").textContent, "1");
   type(input, "zzzzzzzzzzzzzzzz");
-  assert.equal(await until(() => statusOf($) === "No results." && "ok"), "ok");
+  await until(() => /^No results for/.test(statusOf($)));
 });
 
 test("GF8a-4: a query too short to search clears what the last one left", async () => {
-  const { $, input, typeSel } = mount();
-  pickKind(typeSel, "keyword");
+  const { $, input } = mount();
   type(input, "loved");
-  await answered($);
-  assert.ok($("[data-group='keyword']"), "results are showing");
-  assert.equal($(".desk-search__page").hidden, false, "and the link to the search page");
+  await until(() => $(".search-row__link"));
   type(input, "lo");
   assert.match(statusOf($), /Type 3 or more letters/);
-  assert.equal($(".desk-search__groups").children.length, 0, "the old results are gone");
-  assert.equal($(".desk-search__page").textContent, "Open the search page", "the link now opens /search, with no search in it (E115)");
-  assert.equal($(".desk-search__page a").getAttribute("href"), "/search/");
-  assert.equal($(".desk-search__note").hidden, true);
+  assert.equal($(".search-row"), null, "the old results are gone");
+  assert.equal($(".desk-stab__note").hidden, true);
   await settle(250);
-  assert.equal($(".desk-search__groups").children.length, 0, "and no search was left running");
+  assert.equal($(".search-row"), null, "and no search was left running");
 });
 
-test("E115: the search page link is there before anything is typed, and reads “Open the search page”", async () => {
+test("an emptied field draws the tab's first line again; Escape and the clear button send `search`", async () => {
   const { $, input } = mount();
-  assert.equal($(".desk-search__page").hidden, false, "shown on the first draw");
-  assert.equal($(".desk-search__page a").textContent, "Open the search page");
-  assert.equal($(".desk-search__page a").getAttribute("href"), "/search/");
-  // Escape and the field's clear button send `search`, not `input`.
+  assert.match($(".desk-stab__empty").textContent, /Type a word, a topic, or a reference/);
   type(input, "loved");
-  await until(() => statusOf($) !== "");
+  await until(() => $(".search-row__link"));
   input.value = "";
   input.dispatchEvent(new window.Event("search", { bubbles: true }));
-  assert.equal($(".desk-search__page a").textContent, "Open the search page", "emptied again");
-  assert.equal($(".desk-search__page a").getAttribute("href"), "/search/");
+  assert.match($(".desk-stab__empty").textContent, /Type a word/);
+  assert.equal(statusOf($), "");
 });
 
-test("E115: a search turns the link into “See results on the search page”, and it carries the search", async () => {
-  const { $, input, typeSel } = mount();
-  pickKind(typeSel, "keyword");
-  type(input, "loved");
-  await answered($);
-  assert.equal($(".desk-search__page a").textContent, "See results on the search page");
-  assert.equal($(".desk-search__page a").getAttribute("href"), "/search/?q=loved&mode=keyword");
-});
-
-test("E173: a typed “Matthew intro” offers the introduction as a new-tab link, with no pane and no second link", async () => {
+test("E173: a typed “Matthew intro” offers the introduction as a new-tab link, with no second link", async () => {
   const { $, input } = mount();
   type(input, "Matthew intro");
-  const row = await until(() => $(".desk-search__jump a"));
-  assert.equal(row.getAttribute("href"), "/matthew-intro/");
+  const row = await until(() => $(".search-answers [data-answer='go']"));
+  assert.match(row.getAttribute("href"), /^\/matthew-intro\/?$/);
   assert.equal(row.getAttribute("target"), "_blank");
   assert.match(row.getAttribute("rel"), /noopener/);
   assert.match(row.getAttribute("rel"), /noreferrer/);
-  assert.equal(row.dataset.jump, undefined, "the browser opens it, the pane doesn't");
-  assert.match(row.textContent, /Go to Matthew introduction/);
-  assert.equal($(".desk-search__jump .desk-search__away"), null);
+  assert.match(row.textContent, /^Go to Matthew/);
+  assert.equal($(".search-answers [data-answer='study']"), null);
   assert.equal(moves.length, 0, "the LIT pane didn't move");
 });
 
@@ -212,21 +184,19 @@ test("E173: Enter on “Matthew intro” opens the introduction in a new tab and
     type(input, "Matthew intro");
     input.closest("form").dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
     assert.deepEqual(opened, [["/matthew-intro/", "_blank", "noopener,noreferrer"]]);
-    assert.match($(".desk-search__note").textContent, /^The Matthew introduction opened in a new tab\.$/);
+    assert.match($(".desk-stab__note").textContent, /^The Matthew introduction opened in a new tab\.$/);
     assert.equal(moves.length, 0);
   } finally {
     window.open = was;
   }
 });
 
-test("E115: with a book filter set, the empty-box link keeps it", async () => {
+test("E34: Enter on a reference moves the LIT tab and says where it went", async () => {
   const { $, input } = mount();
-  const book = $("select[aria-label='Book']");
-  book.value = "john";
-  book.dispatchEvent(new window.Event("change", { bubbles: true }));
-  assert.equal($(".desk-search__page a").getAttribute("href"), "/search/?book=john");
-  type(input, "lo");
-  assert.equal($(".desk-search__page a").getAttribute("href"), "/search/?book=john");
+  type(input, "John 3:16");
+  input.closest("form").dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
+  assert.deepEqual(moves, [{ bookKey: "john", chapter: 3, verse: 16 }]);
+  assert.match($(".desk-stab__note").textContent, /^The LIT tab moved to John 3:16\./);
 });
 
 // A failed glossary load comes before any success, since a loaded page is kept.
@@ -234,59 +204,58 @@ test("GF8a-5: a glossary entry that fails to load keeps its Back button, and foc
   net.glossary = "fail";
   const { pane, $, input } = mount();
   type(input, "grace");
-  const link = await until(() => $("a[data-target='glossary']"));
-  click(link);
-  const back = $(".desk-search__back");
+  await until(() => $(".search-row__link[href*='glossary']"));
+  click($(".search-row__link[href*='glossary']"));
+  const back = $(".desk-stab__back");
   same(document.activeElement, back, "focus starts on Back");
-  await until(() => $(".desk-search__failed"));
+  await until(() => $(".desk-stab__failed"));
   assert.ok(back.isConnected, "the same Back button is still in the page");
   same(document.activeElement, back, "and still has focus");
-  assert.ok($(".desk-search__failed button"), "Try again is offered");
+  assert.ok($(".desk-stab__failed button"), "Try again is offered");
   net.glossary = "ok";
-  click($(".desk-search__failed button"));
-  await until(() => $(".desk-search__entry article"));
-  const again = $(".desk-search__back");
-  same(document.activeElement, again, "the retry's own Back button has focus");
+  click($(".desk-stab__failed button"));
+  await until(() => $(".desk-stab__entry article"));
+  same(document.activeElement, $(".desk-stab__back"), "the retry's own Back button has focus");
   pane.destroy();
 });
 
 async function openGrace(options) {
   const view = mount(options);
   type(view.input, "grace");
-  click(await until(() => view.$("a[data-target='glossary']")));
-  await until(() => view.$(".desk-search__entry article"));
+  click(await until(() => view.$(".search-row__link[href*='glossary']")));
+  await until(() => view.$(".desk-stab__entry article"));
   return view;
 }
 
 test("GF8a-5: a loaded glossary entry keeps the Back button, and focus on it", async () => {
   const { $ } = await openGrace();
-  const back = $(".desk-search__back");
+  const back = $(".desk-stab__back");
   assert.ok(back.isConnected);
   same(document.activeElement, back);
-  assert.ok($(".desk-search__entry-bar").contains($(".desk-search__open")), "with Open in the glossary beside it");
+  assert.ok($(".desk-stab__entry-bar").contains($(".desk-stab__open")), "with Open in the glossary beside it");
+  assert.equal($(".desk-stab__open").getAttribute("target"), "_blank");
 });
 
 test("GF8a-6: a passage link in an open entry says where the LIT tab went, on a line that shows", async () => {
   const { pane, $ } = await openGrace();
-  assert.equal($(".desk-search__top").hidden, true, "the pane's own note line is hidden while an entry shows");
-  click($(".desk-search__entry a[href='/john-3#v16']"));
+  assert.equal($(".desk-stab__top").hidden, true, "the tab's own note line is hidden while an entry shows");
+  click($(".desk-stab__entry a[href='/john-3#v16']"));
   assert.deepEqual(moves, [{ bookKey: "john", chapter: 3, verse: 16 }]);
-  const line = $(".desk-search__entry .desk-search__note");
+  const line = $(".desk-stab__entry .desk-stab__note");
   assert.equal(line.hidden, false);
   assert.equal(line.textContent, "The LIT tab moved to John 3:16.");
-  const live = $("[role=status]");
-  assert.equal(live.closest(".desk-search__top"), null, "the live region is outside the hidden part");
-  await until(() => live.textContent === line.textContent);
+  const live = $("[role=status], .sr-only");
+  assert.equal(live.closest(".desk-stab__top"), null, "the live region is outside the hidden part");
   // Back to the results: the line goes with the entry.
-  click($(".desk-search__back"));
-  assert.equal($(".desk-search__entry").hidden, true);
-  assert.equal($(".desk-search__top").hidden, false);
+  click($(".desk-stab__back"));
+  assert.equal($(".desk-stab__entry").hidden, true);
+  assert.equal($(".desk-stab__top").hidden, false);
   pane.destroy();
 });
 
-test("SEC8-2: the glossary entry in the pane has no scripts, handlers, images or script addresses", async () => {
+test("SEC8-2: the glossary entry in the tab has no scripts, handlers, images or script addresses", async () => {
   const { $ } = await openGrace();
-  const entry = $(".desk-search__entry article");
+  const entry = $(".desk-stab__entry article");
   assert.equal(entry.querySelector("script, img, button"), null);
   for (const node of [entry, ...entry.querySelectorAll("*")]) {
     for (const name of node.getAttributeNames()) assert.ok(!/^on/i.test(name), `${node.localName} carries ${name}`);
@@ -295,83 +264,79 @@ test("SEC8-2: the glossary entry in the pane has no scripts, handlers, images or
   assert.match(entry.textContent, /Favor, as in John 3:16/, "the text is all still there");
 });
 
-test("GF8a-1 and GF8a-9: choosing ὁ, θεός fills the field, searches it, and leaves focus in the field", async () => {
-  const { $, input } = mount({ desk: true });
-  type(input, "ὁ");
-  const suggestion = await until(() => [...document.querySelectorAll(".greek-cmd-link")].find((b) => b.textContent === "ὁ, θεός"));
-  click(suggestion);
-  assert.equal(input.value, "ὁ, θεός");
-  same(document.activeElement, input, "the suggestion is about to be redrawn away");
-  // The new query runs.
-  await until(() => $(".desk-search__readback")?.textContent.includes("θεός") && statusOf($) !== "Searching…");
+test("the commands window: Build a search… opens it on the Greek tab, and not after the tab closed (GF8a-12)", async () => {
+  const { pane, $ } = mount({ desk: true });
+  pane.setQuery("", { tab: "greek" });
+  click(tab($, "greek"));
+  const build = $(".desk-stab__build");
+  await until(() => !build.hidden);
+  click(build);
+  pane.destroy(); // before the window's module has loaded
+  await settle(150);
+  assert.equal(document.querySelector("[data-greek-commands]"), null, "no window opened over a tab that is gone");
 });
+
+test("GF8a-12: the same click, with the tab still open, does open the commands window", async () => {
+  const { pane, $ } = mount({ desk: true });
+  click(tab($, "greek"));
+  const build = $(".desk-stab__build");
+  await until(() => !build.hidden);
+  click(build);
+  await until(() => document.querySelector("[data-greek-commands]"));
+  pane.destroy(); // closes it with the tab
+  await settle(20);
+  assert.equal(document.querySelector("[data-greek-commands]"), null);
+});
+
+// ---- Select's write (the tab's `sheets` option stands in for a Sheets pane) ----
+
+const { createSheet, makeModule } = await import("../src/lib/desk-sheets.mjs");
+const { passagesFromVerses } = await import("../src/lib/desk-sheet-gather.mjs");
+
+const boxes = ($) => [...$.querySelectorAll(".search-row__pick[data-pick]")];
+function toggle(box) {
+  box.checked = true;
+  box.dispatchEvent(new window.Event("change", { bubbles: true }));
+}
 
 async function gatherView() {
   const held = [];
   const store = {
-    change: (build) =>
-      new Promise((resolve) => held.push(async () => resolve(await build({ get: async () => null })))),
+    change: (build) => new Promise((resolve) => held.push(async () => resolve(await build({ get: async () => null })))),
     lastEntry: () => ({ id: "entry" }),
+    byKind: async () => [],
   };
   const shown = [];
-  const view = mount({ env: { store, showSheet: (id) => (shown.push(id), true) } });
-  const { $, input, typeSel } = view;
-  pickKind(typeSel, "keyword");
-  type(input, "loved");
-  await answered($);
+  const view = mount({ env: { store, showSheet: (id) => (shown.push(id), { outcome: "none", reason: "page" }) } });
+  type(view.input, "loved");
+  await until(() => view.$(".search-row__link"));
+  click(view.$(".search-tools__select"));
+  toggle(view.pane.el.querySelector(".search-row__pick"));
+  click(view.$(".search-pickbar__add"));
+  click(await until(() => [...document.querySelectorAll("button")].find((b) => b.textContent === "New sheet")));
   return { ...view, held, shown };
 }
 
-test("GF8a-11: a pane closed during a gather still says what it did, with Undo", async () => {
-  const { pane, $, held, shown } = await gatherView();
-  checkAll($);
-  click($(".desk-search__sheet--new"));
+test("GF8a-11: a tab closed during a gather still says what it did, with Undo", async () => {
+  const { pane, held, shown } = await gatherView();
   await until(() => held.length);
   pane.destroy();
   await held[0]();
   const text = await until(() => document.querySelector(".desk-undo__text")?.textContent);
   assert.match(text, /verse|passage/i);
   assert.ok(document.querySelector(".desk-undo__undo"), "Undo is offered");
-  assert.deepEqual(shown, [], "no sheet is opened beside a pane that is gone");
+  assert.deepEqual(shown, [], "no sheet is shown beside a tab that is gone");
 });
 
-test("GF8a-11: a pane that stays open shows the sheet and offers the same Undo", async () => {
-  const { $, held, shown } = await gatherView();
-  checkAll($);
-  click($(".desk-search__sheet--new"));
+test("GF8a-11: a tab that stays open asks for the sheet to be shown and offers the same Undo", async () => {
+  const { held, shown } = await gatherView();
   await until(() => held.length);
   await held[0]();
   await until(() => shown.length === 1);
   assert.ok(await until(() => document.querySelector(".desk-undo__text")?.textContent));
 });
 
-test("GF8a-12: a commands window that finished loading after the pane closed does not open", async () => {
-  const { pane, input } = mount({ desk: true });
-  type(input, "ὁ");
-  const open = await until(() => [...document.querySelectorAll("button")].find((b) => b.textContent === "Search commands"));
-  click(open);
-  pane.destroy(); // before the window's module has loaded
-  await settle(100);
-  assert.equal(document.querySelector("[data-greek-commands]"), null, "no window opened over a pane that is gone");
-});
-
-test("GF8a-12: the same click, with the pane still open, does open the commands window", async () => {
-  const { pane, input } = mount({ desk: true });
-  type(input, "ὁ");
-  const open = await until(() => [...document.querySelectorAll("button")].find((b) => b.textContent === "Search commands"));
-  click(open);
-  await until(() => document.querySelector("[data-greek-commands]"));
-  pane.destroy(); // closes it with the pane
-  await settle(20);
-  assert.equal(document.querySelector("[data-greek-commands]"), null);
-});
-
-// ---- adding to an open sheet (the pane's `sheets` option stands in for a Sheets pane) ----
-
-const { createSheet, makeModule } = await import("../src/lib/desk-sheets.mjs");
-const { passagesFromVerses } = await import("../src/lib/desk-sheet-gather.mjs");
-
-/** A pane whose add target is `target`, over a store holding `sheet`; `writes` gets each plan. */
+/** A tab whose add target is `target`, over a store holding `sheet`; `writes` gets each plan. */
 async function addView(sheet, target) {
   const writes = [];
   const store = {
@@ -381,20 +346,21 @@ async function addView(sheet, target) {
       return plan;
     },
     lastEntry: () => ({ id: "entry" }),
+    byKind: async () => [],
   };
-  for (const old of document.querySelectorAll(".desk-search")) old.remove();
   document.documentElement.dataset.desk = "off";
   const pane = createSearchPane({
     paneId: `t${++n}`,
-    env: { store, ctx: () => ({ client: "web/test", contentVersion: "v1" }), showPassage: () => "moved", showSheet: () => true, openGreekHit: () => {} },
+    env: { store, ctx: () => ({ client: "web/test", contentVersion: "v1" }), showPassage: () => "moved", showSheet: () => null, openGreekHit: () => {}, backPlace: () => "" },
     getPlace: () => ({ bookKey: "john" }),
     sheets: { addTarget: () => target, onAddTarget: () => () => {} },
   });
   document.body.append(pane.el);
   const $ = (sel) => pane.el.querySelector(sel);
-  pickKind($("select[aria-label='Kind of result']"), "keyword");
-  type($("input[type=search]"), "loved");
-  await answered($);
+  type($("input.desk-stab__input"), "loved");
+  await until(() => $(".search-row__link"));
+  click($(".search-tools__select"));
+  toggle($(".search-row__pick"));
   return { pane, $, writes };
 }
 
@@ -405,9 +371,7 @@ test("SH8-3: verses added to an open sheet go after its last passage, not after 
     { now: "2026-11-09T12:00:00.000Z", client: "web/test", contentVersion: "v1" },
   );
   const { $, writes } = await addView(sheet, { id: sheet.id, name: "Study", ready: () => {} });
-  const all = await until(() => { const b = $(".desk-search__sheet--add"); return b && !b.hidden && b; });
-  checkAll($);
-  click(all);
+  click($(".search-pickbar__named"));
   await until(() => writes.length);
   const modules = writes[0].sheet.modules;
   assert.deepEqual(modules.map((m) => m.type), ["text", "passage", "passage", "text"]);
@@ -420,14 +384,22 @@ test("GF8a-11: an add target whose ready() throws says so and leaves the buttons
   console.error = () => {};
   try {
     const { $, writes } = await addView(sheet, { id: sheet.id, name: "Study", ready: () => { throw new Error("unwritten"); } });
-    const all = await until(() => { const b = $(".desk-search__sheet--add"); return b && !b.hidden && b; });
-    checkAll($);
-    click(all);
-    await until(() => /couldn’t be saved/.test($(".desk-search__note")?.textContent ?? ""));
+    const named = $(".search-pickbar__named");
+    click(named);
+    await until(() => /couldn’t be saved/.test($(".desk-stab__note")?.textContent ?? ""));
     assert.equal(writes.length, 0, "nothing was written");
-    assert.equal(all.getAttribute("aria-disabled"), null, "the add button works again");
-    assert.equal($(".desk-search__sheet--new").getAttribute("aria-disabled"), null, "and so does New sheet");
+    assert.equal(named.getAttribute("aria-disabled"), null, "the add button works again");
+    assert.equal($(".search-pickbar__add").getAttribute("aria-disabled"), null, "and so does Add to sheet…");
   } finally {
     console.error = error;
   }
+});
+
+test("tab and status helpers: the tab opens on glossary when only the glossary matched", async () => {
+  const { $, input } = mount();
+  type(input, "grace");
+  await until(() => $(".search-row__link"));
+  assert.ok(isOn(tab($, "glossary")));
+  assert.ok(await answered($));
+  assert.equal($(".search-row__pick"), null, "no boxes without a store");
 });

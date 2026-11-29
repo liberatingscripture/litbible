@@ -101,10 +101,7 @@
      Notebook open or closed (Featherboa's Phase 5), until the reader drags
      its width, which counts in --ch ("Widths the reader dragged," below),
      and intros, articles, the glossary, and Home, which Study draws nothing
-     beside. --reading-measure is the "0"s of the face a line holds in
-     /desk's LIT panes (.desk-lit__text, desk.css; 52 with the desk on,
-     below). */
-  --reading-measure: 60;
+     beside; Study's LIT tabs take it too (.desk-lit__text, desk.css). */
   --reading-width: clamp(calc(45 * var(--char)), var(--col-text), calc(75 * var(--char)));
 
   /* The reader's text size and line spacing, chosen in the Display tray and
@@ -2386,23 +2383,15 @@ body:not(:has(.scripture-layout--scripture .scripture-main)) button[data-desk-to
    (the place line's Notebook, Read View's toolbar's) are held to the
    reading surfaces above. */
 
-/* The desk's reading measure, on for the preview only until the desk is
-   released. --ch is untouched. 52 (from 60; BVJ, 2026-10-05) is the
-   release's reading width (C9), and /desk's LIT panes keep it
-   (.desk-lit__text, desk.css). No public page takes it: a chapter's column
-   is Featherboa's three columns' text, as without the preview
-   (--reading-width above; ScriptureLayout.astro places it), the Notebook
-   open or closed, so opening, minimizing and closing the panel change no
-   width (Featherboa's Phase 5, BS-15), and intros, articles, the glossary,
-   and Home keep their column too, as the record has them (Checkpoint A;
-   they had 52 with no panel from E124 until then). A chapter had 52 closed
-   and 48 open (BVJ, 2026-10-08, room once kept for the Greek tab) until
-   Phase 5. data-desk-expanded, the open notebook's room, is stamped before
+/* With the preview on, every page keeps Featherboa's column, as without it
+   (--reading-width above; ScriptureLayout.astro places a chapter's): the
+   Notebook open or closed, so opening, minimizing and closing the panel
+   change no width (Featherboa's Phase 5, BS-15). Study's LIT tabs take the
+   Read page's column too (desk.css); the release's 52 "0"s (C9), which they
+   and from E124 the pages Study draws nothing beside kept, went in Phase
+   9b2. data-desk-expanded, the open notebook's room, is stamped before
    first paint (Layout.astro), so a page opening with it open never
    reflows. */
-html[data-desk] {
-  --reading-measure: 52;
-}
 
 /* Widths the reader dragged (BVJ, 2026-10-08; src/scripts/desk/widths.js),
    on a chapter's page with the notebook open: the LIT's measure in --ch,

@@ -38,7 +38,9 @@
 // (`at`, a passage; `hide`, the marks its text hides, E108), "greek"
 // (`word`: { verse, t } when it was opened at a word), "footnotes", "verse",
 // "mine" (the Notes tab; kept under the id the old layouts used; `scope`),
-// "search", "collection" (`collection`, a record id) and "sheet" (`sheet`).
+// "search" (`query`: { q, tab? }, its question and the tab of results chosen
+// in it, kept over a reload, Q211), "collection" (`collection`, a record id)
+// and "sheet" (`sheet`).
 // A tab that follows the LIT (Notes, Footnotes, This verse, Greek) has `pin:
 // { at }` when it is pinned to a passage and no `pin` while it follows. That
 // one field is both "Pin to this passage" and the "Follow reading" switch.
@@ -52,6 +54,7 @@
 
 import { MARK_IDS, markList } from "./desk-lit-marks.mjs";
 import { formatPassage, parsePassage, parsePlaceParam } from "./desk-passage.mjs";
+import { TABS as SEARCH_TABS } from "./search-rows.mjs";
 
 /** The localStorage key. It is the old layout's, named in /privacy. */
 export const STATE_KEY = "lit-desk-layout";
@@ -165,8 +168,10 @@ function mkTab(p, kind, fields = {}) {
   return { id: `t${p.seq++}`, kind, ...fields };
 }
 
-function put(p, paneIndex, tab, open = true) {
-  p.panes[paneIndex].tabs.push(tab);
+/** Put a tab in a pane, at `index` in its row (the end by default); it opens there when `open`, or when nothing is open. */
+function put(p, paneIndex, tab, open = true, index = Infinity) {
+  const tabs = p.panes[paneIndex].tabs;
+  tabs.splice(Number.isFinite(index) ? Math.min(Math.max(Math.trunc(index), 0), tabs.length) : tabs.length, 0, tab);
   if (open || p.panes[paneIndex].open === null) p.panes[paneIndex].open = tab.id;
   return tab;
 }
@@ -422,17 +427,27 @@ function showSide(p, kind) {
  * (two LIT tabs to compare, two searches); a fresh LIT tab is followed only
  * where no LIT tab is, since it opens where the reader already is (the page
  * hands it that passage). In the Notebook, a sheet, and a
- * collection the second pane opens if there was one pane. A thing the place
- * can't show, or a sheet beside itself, leaves the state as it was.
+ * collection the second pane opens if there was one pane. `after`, a tab's
+ * id, opens it right after that tab in its pane (GK-19: the Greek tab's
+ * searches go to the Search tab after it): the tab there when it is the
+ * thing (unless `fresh`), else a new one there; an id no tab has is ignored.
+ * `forward` false leaves each pane's open tab as it was, so what opens waits
+ * behind the one being read (Q201). A thing the place can't show, or a sheet
+ * beside itself, leaves the state as it was.
  */
-export function openThing(state, ref, thing, { pane = null, fresh = false } = {}) {
+export function openThing(state, ref, thing, { pane = null, fresh = false, after = null, forward = true } = {}) {
   const want = cleanThing(thing);
   return edit(state, ref, (c, r) => {
     if (!want || !kindAllowed(r.kind, want.kind)) return false;
     if (want.kind === "sheet" && want.sheet === r.id) return false;
-    const found = fresh ? null : tabsOf(c).find((t) => sameThing(t.tab, want));
+    const prev = after ? findTab(c, after) : null;
+    let found = null;
+    if (prev) {
+      const next = c.panes[prev.pane].tabs[prev.index + 1];
+      if (!fresh && next && sameThing(next, want)) found = { tab: next, pane: prev.pane };
+    } else if (!fresh) found = tabsOf(c).find((t) => sameThing(t.tab, want)) ?? null;
     if (found) {
-      c.panes[found.pane].open = found.tab.id;
+      if (forward) c.panes[found.pane].open = found.tab.id;
       if (want.kind === "lit" && want.at) {
         found.tab.at = want.at;
         moveLead(c, found.tab);
@@ -441,8 +456,8 @@ export function openThing(state, ref, thing, { pane = null, fresh = false } = {}
       showSide(c, r.kind);
       return true;
     }
-    const index = Number.isInteger(pane) && pane >= 0 && pane < c.panes.length ? pane : c.working;
-    const tab = put(c, index, mkTab(c, want.kind, fieldsFor(want)));
+    const index = prev ? prev.pane : Number.isInteger(pane) && pane >= 0 && pane < c.panes.length ? pane : c.working;
+    const tab = put(c, index, mkTab(c, want.kind, fieldsFor(want)), forward, prev ? prev.index + 1 : Infinity);
     if (want.kind === "lit" && ((want.at && !fresh) || !c.lit)) moveLead(c, tab);
     showSide(c, r.kind);
     return true;
@@ -470,6 +485,74 @@ export function goTo(state, ref, at) {
       moveLead(c, loc.tab);
     }
     c.at = to;
+    showSide(c, r.kind);
+  });
+}
+
+/**
+ * Bring tab `tabId` forward where the reader sees it beside tab `fromId`
+ * (the record's "The passage beside it," and Q201): in its own pane when the
+ * page draws that apart from `fromId`'s, else moved to the drawn pane beside
+ * (the next, else the one before), else, in Scripture drawn as one pane where
+ * `fits` panes would fit and two do, into a second pane opened for it; with
+ * no room beside, it comes forward over `fromId`. `shown` is how many panes
+ * the page draws (`drawnPanes`). The working pane stays. False when nothing
+ * changed.
+ */
+function forwardBeside(c, r, tabId, fromId, { shown = c.panes.length, fits = 1 } = {}) {
+  const loc = findTab(c, tabId);
+  if (!loc) return false;
+  const from = fromId && fromId !== tabId ? findTab(c, fromId) : null;
+  const n = Math.max(1, Math.min(Math.trunc(shown) || 1, c.panes.length));
+  const drawn = (i) => Math.min(i, n - 1);
+  const forward = () => {
+    if (c.panes[loc.pane].open === tabId) return false;
+    c.panes[loc.pane].open = tabId;
+    return true;
+  };
+  if (!from || drawn(loc.pane) !== drawn(from.pane)) return forward();
+  const d = drawn(from.pane);
+  let to = d + 1 < n ? d + 1 : d > 0 ? d - 1 : null;
+  if (to === null && r.kind === "scripture" && n === 1 && c.panes.length === 1 && fits >= 2) {
+    c.panes.push(emptyPane());
+    c.count = 2;
+    to = 1;
+  }
+  if (to === null) return forward();
+  const src = c.panes[loc.pane];
+  src.tabs.splice(loc.index, 1);
+  if (src.open === tabId) src.open = (src.tabs[loc.index] ?? src.tabs[loc.index - 1])?.id ?? null;
+  c.panes[to].tabs.push(loc.tab);
+  c.panes[to].open = tabId;
+  return true;
+}
+
+/**
+ * Show a tab beside another, as `forwardBeside` does: the Footnotes tab at a
+ * note beside the LIT tab whose letter asked, a Greek tab beside the LIT
+ * tab whose run of drafts asked (WB-32). `opts`: `{ shown, fits }`.
+ */
+export function showBeside(state, ref, tabId, fromId, opts = {}) {
+  return edit(state, ref, (c, r) => forwardBeside(c, r, tabId, fromId, opts));
+}
+
+/**
+ * Take the LIT to a passage from a list in tab `fromId` (a Search tab's row):
+ * `goTo`'s move, with the LIT tab shown beside the list rather than over it
+ * (`forwardBeside`; with no LIT tab, one opens in the working pane and goes
+ * there too). `opts`: `{ shown, fits }`.
+ */
+export function goToBeside(state, ref, at, fromId, opts = {}) {
+  const to = validAt(at);
+  if (!to) return state;
+  return edit(state, ref, (c, r) => {
+    if (!kindAllowed(r.kind, "lit")) return false;
+    let lead = leadLit(c);
+    if (lead) lead.at = to;
+    else lead = put(c, c.working, mkTab(c, "lit", { at: to }), false);
+    moveLead(c, lead);
+    c.at = to;
+    forwardBeside(c, r, lead.id, fromId, opts);
     showSide(c, r.kind);
   });
 }
@@ -663,16 +746,22 @@ export function lineBounds(state, ref, index, available) {
   return { min: MIN_WIDTH, max: pair - MIN_WIDTH, value: px[index] };
 }
 
+/** Weights as fractions of their sum to four places, the last taking what is left: what a saved state keeps, so it reads back the same. */
+function fractions(w) {
+  const sum = w.reduce((a, b) => a + b, 0);
+  const f = w.map((x) => Math.round((x / sum) * 10000) / 10000);
+  f[f.length - 1] = Math.round((1 - f.slice(0, -1).reduce((a, b) => a + b, 0)) * 10000) / 10000;
+  return f;
+}
+
 function storeWidths(c, r, px) {
-  const room = px.reduce((a, b) => a + b, 0);
   if (r.kind === "sheet") {
     const side = px[1];
     if (side === SIDE_WIDTH) delete c.side;
     else c.side = side;
     return;
   }
-  const f = px.map((w) => Math.round((w / room) * 10000) / 10000);
-  f[f.length - 1] = Math.round((1 - f.slice(0, -1).reduce((a, b) => a + b, 0)) * 10000) / 10000;
+  const f = fractions(px);
   const key = String(c.count);
   if (f.every((x) => Math.abs(x - 1 / f.length) < EVEN_TOL)) delete c.widths[key];
   else c.widths[key] = f;
@@ -716,8 +805,9 @@ export function resetLine(state, ref, index) {
     const half = (w[index] + w[index + 1]) / 2;
     w[index] = half;
     w[index + 1] = half;
-    if (w.every((x) => Math.abs(x - 1 / w.length) < EVEN_TOL)) delete c.widths[String(c.count)];
-    else c.widths[String(c.count)] = w;
+    const f = fractions(w);
+    if (f.every((x) => Math.abs(x - 1 / f.length) < EVEN_TOL)) delete c.widths[String(c.count)];
+    else c.widths[String(c.count)] = f;
   });
 }
 
@@ -792,6 +882,37 @@ export function setTabScope(state, ref, tabId, scope) {
     if (loc?.tab.kind !== "mine" || (loc.tab.scope === "chapter") === (scope === "chapter")) return false;
     if (scope === "chapter") loc.tab.scope = "chapter";
     else delete loc.tab.scope;
+  });
+}
+
+/** The longest question a Search tab keeps; a longer one is not kept (Q211). */
+export const QUERY_MAX = 1000;
+
+const SEARCH_TAB_IDS = new Set(SEARCH_TABS.map((t) => t.id));
+
+/** A Search tab's kept question, `{ q, tab? }`: the words trimmed, and the tab of results chosen, one of /search's; null for nothing to keep. */
+function cleanQuery(v) {
+  if (!v || typeof v !== "object") return null;
+  const q = typeof v.q === "string" ? v.q.trim() : "";
+  const tab = typeof v.tab === "string" && SEARCH_TAB_IDS.has(v.tab) ? v.tab : null;
+  if (q.length > QUERY_MAX || (!q && !tab)) return null;
+  return tab ? { q, tab } : { q };
+}
+
+/**
+ * A Search tab's question and the tab of results chosen in it (`{ q, tab }`,
+ * Q211), kept so a reload runs it again; nothing to keep clears it.
+ * Unchanged for another kind, or the same question.
+ */
+export function setTabQuery(state, ref, tabId, query) {
+  const next = cleanQuery(query);
+  return edit(state, ref, (c) => {
+    const loc = findTab(c, tabId);
+    if (loc?.tab.kind !== "search") return false;
+    const was = loc.tab.query ?? null;
+    if (was?.q === next?.q && was?.tab === next?.tab) return false;
+    if (next) loc.tab.query = next;
+    else delete loc.tab.query;
   });
 }
 
@@ -972,6 +1093,10 @@ function checkTab(t, kind, id, used) {
   }
   if (isFollower(tabKind) && t.pin && typeof t.pin === "object") out.pin = { at: validAt(t.pin.at) };
   if (tabKind === "mine" && t.scope === "chapter") out.scope = "chapter";
+  if (tabKind === "search") {
+    const query = cleanQuery(t.query);
+    if (query) out.query = query;
+  }
   if (tabKind === "greek") {
     const word = cleanWord(t.word);
     if (word) out.word = word;
@@ -1012,9 +1137,7 @@ function checkPlace(v, kind, id, ctx) {
   for (const n of countsFor(kind).filter((x) => x > 1)) {
     const w = v.widths?.[String(n)];
     if (Array.isArray(w) && w.length === n && w.every((x) => typeof x === "number" && Number.isFinite(x) && x > 0)) {
-      const sum = w.reduce((a, b) => a + b, 0);
-      const f = w.map((x) => Math.round((x / sum) * 10000) / 10000);
-      f[n - 1] = Math.round((1 - f.slice(0, -1).reduce((a, b) => a + b, 0)) * 10000) / 10000;
+      const f = fractions(w);
       if (f.every((x) => x > 0) && !f.every((x) => Math.abs(x - 1 / n) < EVEN_TOL)) widths[String(n)] = f;
     }
   }

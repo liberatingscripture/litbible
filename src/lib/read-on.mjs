@@ -1,9 +1,9 @@
 // src/lib/read-on.mjs
 //
 // A book read straight on (SITE-FEATHERBOA.md, "A whole book"): the pure
-// pieces the reading page's loader (src/scripts/read-on.js) and Study's LIT
-// pane (src/scripts/desk/lit-pane.js) share. Both scroll chapter after
-// chapter, so both need the same answers: what comes next (a published
+// pieces of reading on (src/scripts/read-on.js), whose two hosts are the
+// reading page and Study's LIT tab (src/scripts/desk/lit-pane.js). Both
+// scroll chapter after chapter, so both need the same answers: what comes next (a published
 // chapter, or a run of drafts as one entry), what a draft entry says, how a
 // fetched chapter's ids are renamed so two chapters on one page never share
 // one, which verse the reading line has reached, and how far through its
@@ -11,7 +11,7 @@
 // the desk's (test/desk-gate-imports.test.js). Pure and unit-tested
 // (test/desk-corpus.test.js, test/featherboa-continuous.test.js).
 
-import { BOOKS, BOOK_ORDER, bookKeyToLabel } from "../data/books.js";
+import { BOOKS, bookKeyToLabel } from "../data/books.js";
 import { VERSE_COUNTS } from "../data/verse-counts.js";
 
 /**
@@ -35,22 +35,6 @@ export function bookUnits(bookKey, drafts = []) {
     else units.push({ bookKey, chapters: [chapter], draft: true });
   }
   return units;
-}
-
-/**
- * The New Testament as Study's LIT pane scrolls through it (STUDY-DESK.md,
- * D9): Matthew 1 to Revelation 22, one book's units after another. A run of
- * drafts never crosses a book.
- *
- * @param {Record<string, number[]>} draftsByBook the draft chapters of each book
- */
-export function corpusUnits(draftsByBook = {}) {
-  return BOOK_ORDER.flatMap((bookKey) => bookUnits(bookKey, draftsByBook[bookKey] ?? []));
-}
-
-/** The index of the unit holding a chapter, or -1. */
-export function unitIndex(units, bookKey, chapter) {
-  return units.findIndex((u) => u.bookKey === bookKey && u.chapters.includes(chapter));
 }
 
 /** Whether a unit is a whole book of more than one chapter. */

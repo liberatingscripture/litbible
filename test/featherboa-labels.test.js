@@ -65,7 +65,6 @@ export const LATER = new Map([
   ["src/scripts/desk/history.js", 9], // Study's frame
   ["src/scripts/desk/kept-list.js", 10], // the Notebook
   ["src/scripts/desk/labels-ui.js", 10], // the Notebook
-  ["src/scripts/desk/lit-pane.js", 9], // Study's frame
   ["src/scripts/desk/note-editor.js", 10], // the Notebook
   ["src/scripts/desk/notebook-page.js", 10], // the Notebook
   ["src/scripts/desk/notebook-search.js", 10], // the Notebook

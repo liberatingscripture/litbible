@@ -11,15 +11,18 @@ From the root's project tree.
 
 ```
   scripts/           # CLIENT-side vanilla JS (chapter-tools; read-on, a
-                     #   chapter's page reading on through its book, and
-                     #   read-view-redirect, Read View's old addresses;
+                     #   chapter's page reading on through its book (its
+                     #   `readOn`, with Study's LIT tab as a second host),
+                     #   and read-view-redirect, Read View's old addresses;
                      #   search-core + searchbar + search — see "Search" below;
                      #   lit-panel, the one floating panel every reader tool
                      #   shares; margin-footnote, the footnote a letter
                      #   opens, in the margin beside its line or as the
                      #   popover where there is no margin, or a phone's
                      #   sheet (its Pin is Study's; "In the footnotes ↓" sends
-                     #   lit:footnote-home);
+                     #   lit:footnote-home; `edge` is the right edge its
+                     #   margin is measured to, the window's unless given:
+                     #   Study's LIT tab gives its own);
                      #   bottom-sheet, what the phone's sheets share (the
                      #   handle and a finger's drag, the dim, holding the
                      #   bars); go-deeper-sheet, a chapter's Go deeper and
@@ -660,14 +663,14 @@ notice there or nowhere.
     are `search-greek.js`, loaded through `loadGreekSearch()` so no page carries
     them until a Greek search starts, desk on or off; never import that file
     statically from anything a page loads at the start (the rules are in
-    `src/lib/greek-search.mjs`, which Study's Greek pane shares). The
-    Study Desk's Search pane (`desk/search-pane.js`) is a third UI over the
-    same modules.
+    `src/lib/greek-search.mjs`, which Study's Greek pane shares). Study's
+    Search tab (`desk/search-pane.js`) is a third UI over the same modules,
+    and draws /search's tabs and rows (below).
   - *A jump is one parse* (`parseReferenceJump`): a reference, a book, or a
     book's introduction ("Matthew intro", "Introduction to Matthew"; E123,
     BVJ 2026-11-12) as `{ kind: "book", bookKey, intro: true }`. The tray and
-    /search then offer only the introduction (no second link), and the
-    desk's Search pane opens its page in a new tab (E173).
+    /search then offer only the introduction (no second link), and
+    Study's Search tab opens its page in a new tab (E173).
     Otherwise /search's answer is "Go to John 3:16," and with the Study
     preview on a second row, "Study John 3:16," opens /desk at the passage
     (`/desk/?place=john-3:16`, a book at chapter 1, no `&layout=reading`); the
@@ -745,7 +748,9 @@ notice there or nowhere.
     sub-results, so a result's own address never says which entry it is
     (`test/search-page-lines.test.js`). When nothing else matched it
     follows “No results for …”. The tray shows the same
-    rows and "See all results →" opens /search on the same tab. A new search
+    rows and "See all results →" opens /search on the same tab, and **Study's
+    Search tab is /search's** (Phase 9b2; `desk/CLAUDE.md`, rule 18): the
+    same tabs, menus and rows, from the same modules. A new search
     surface takes its rows from that module. **"Build a search…"** is one
     quiet link in the field's row on the Greek tab only; it opens the
     `greek-commands.js` window, "Build a search," builder on top and
@@ -753,7 +758,7 @@ notice there or nowhere.
     boxes on Scripture, Chapters, and Greek rows only while on, and a foot bar
     reads "3 chosen · Add to sheet… · Cancel" (`desk/sheets/search-sheet.js`).
     A topic card names the topics that matched it when they differ from the
-    query (`topicMatches`, which the desk's Search pane calls too, E166).
+    query (`topicMatches`, which Study's Search tab calls too, E166).
   - *Every page has exactly one way in* (audit U6, owner 2026-09-28).
     `SearchBar` renders once per page (its ids, `site-search-input` among
     them, are fixed), so a page that carries its own box passes `pageSearch`
@@ -840,6 +845,17 @@ notice there or nowhere.
   `show-this-chapter` with its book and chapter, which opens This verse at
   "This chapter" of that chapter, a chapter read on into included. Without
   JavaScript a page is one chapter with the way on at its foot.
+  **The reading on itself is `readOn`, given a host** (SD-39): where the
+  entries go (`before`, `after`), what scrolls and where its reading line
+  is (`view`, `listen`), how an entry is dressed and given its tools
+  (`dress`, `attach`), a draft's line, a failed chapter's link, and the
+  book's end. `startReadingOn` is the page's host and Study's LIT tab is
+  another (`desk/lit-pane.js`, its own scroller, the tab's id in every id),
+  so a rule of reading on (when a chapter loads, the line held, a run of
+  drafts, Try again) changes in `readOn` once; what is the page's alone
+  (the address, the title, the print, `lit:read-on`) stays in its host.
+  `test/featherboa-continuous.test.js` runs the page and
+  `test/desk-lit-read-on-dom.test.js` the tab.
 - **Keyboard shortcuts** (`src/scripts/keyboard-shortcuts.js`, audit U4, owner
   2026-09-28): `/` search (the place line's Search on a chapter or an
   introduction, the bar's on a phone, and on /desk a Search tab, brought

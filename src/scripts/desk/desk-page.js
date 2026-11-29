@@ -26,6 +26,13 @@
 // - **Opening a thing** (a passage from Search or Notes, a Greek word, `/`)
 //   brings its tab forward wherever it is, else adds one to the working pane,
 //   the one underlined in green. Nothing is replaced, so nothing needs undoing.
+//   What a list asks for shows beside it, not over it ("The passage beside
+//   it"): a Search tab's row takes the LIT tab to the pane beside when they
+//   share one, and with one pane opens the second (`goToBeside`); a Greek
+//   result chooses its word in a Greek tab sharing the list's pane without
+//   bringing it forward (Q201); "In the footnotes ↓" and a run of drafts'
+//   "Read its Greek" show the Footnotes or Greek tab beside the LIT tab that
+//   asked (`showBeside`).
 // - **Notes, This verse, Footnotes, and Greek follow the LIT tab the reader
 //   last moved in**, unless "Follow reading" is off, which pins the tab to
 //   its passage (`pin.at`). They lead back too: a picker, This verse's
@@ -57,6 +64,7 @@ import {
   findTab,
   followedPassage,
   goTo,
+  goToBeside,
   isFollowing,
   largestFit,
   leadLit,
@@ -78,7 +86,9 @@ import {
   setPinnedAt,
   setPlacePassage,
   setTabMark,
+  setTabQuery,
   setWorking,
+  showBeside,
   tabHides,
   tabsOf,
   writeState,
@@ -87,6 +97,7 @@ import { formatPassage, parsePassage, passageLabel, sameChapter, startingPassage
 import { numberWord } from "../../lib/desk-wording.mjs";
 import { createPrintMenu } from "./print-menu.js";
 import { loadLastRead } from "../last-read.js";
+import { currentPanel } from "../lit-panel.js";
 import { initActions } from "./actions.js";
 import { createHighlights } from "./highlights.js";
 import { createVerseLabels } from "./verse-labels.js";
@@ -381,8 +392,19 @@ async function start() {
   /** The width the panes share. */
   const available = () => panesBox.clientWidth || document.documentElement.clientWidth || window.innerWidth;
 
-  /** How many panes are drawn: the place's count, or the most the room holds (SD-16). */
-  const shownCount = () => Math.max(1, Math.min(state.scripture.count, largestFit("scripture", available()), state.scripture.panes.length));
+  /** How many of a place's panes are drawn: its count, or the most the room holds (SD-16). */
+  const shownFor = (p) => Math.max(1, Math.min(p.count, largestFit("scripture", available()), p.panes.length));
+  const shownCount = () => shownFor(state.scripture);
+
+  /** What `goToBeside` and `showBeside` need to know of the window: the panes drawn, and how many it holds. */
+  const besideRoom = (p = state.scripture) => ({ shown: shownFor(p), fits: largestFit("scripture", available()) });
+
+  /** Whether two tabs are drawn in one pane (a saved count wider than the window draws some together). */
+  function drawnTogether(p, a, b) {
+    const { panes } = drawnPanes(p, shownFor(p));
+    const at = (id) => panes.findIndex((dp) => dp.tabs.some((t) => t.id === id));
+    return at(a) >= 0 && at(a) === at(b);
+  }
 
   /** A pane's name, for its region and its row: "Left pane", or "Pane" alone. */
   const paneLabel = (j, n) => (n === 1 ? "Pane" : `${cap(paneNames(n)[j])} pane`);
@@ -506,7 +528,8 @@ async function start() {
     box.setAttribute("role", "tabpanel");
     box.setAttribute("aria-labelledby", `deskTab-${tab.id}`);
     box.hidden = true;
-    rec = { id: tab.id, kind: tab.kind, box, inst: null, at: null, back: null, jump: false };
+    // `word`: a Greek word chosen while the tab was behind another (Q201), chosen once it shows.
+    rec = { id: tab.id, kind: tab.kind, box, inst: null, at: null, back: null, jump: false, word: null };
     recs.set(tab.id, rec);
     if (tab.kind === "lit") {
       // The LIT tab the reader works in is the one followed (D9, "Phase 3a's
@@ -533,7 +556,19 @@ async function start() {
       // What a LIT tab's text shows is its own (E108), kept with it.
       getHide: () => tabHides(findTab(state.scripture, id)?.tab),
       setMark: (mark, on) => commit(setTabMark(state, SCRIPTURE, id, mark, on)),
+      // A Search tab's question and the tab of results chosen in it (Q211),
+      // kept with it, so a reload runs the search again.
+      getSearch: () => findTab(state.scripture, id)?.tab.query ?? null,
+      setSearch: (query) => commit(setTabQuery(state, SCRIPTURE, id, query)),
     });
+  }
+
+  /** A Greek word kept for a tab behind another, chosen now that it shows (Q201). */
+  function chooseKeptWord(rec) {
+    const w = rec.word;
+    if (!w || !rec.inst) return;
+    rec.word = null;
+    rec.inst.goToWord?.(w.passage, w.t, { focus: false });
   }
 
   function destroyRec(rec) {
@@ -664,6 +699,7 @@ async function start() {
       }
       if (!rec.inst) {
         mount(rec);
+        chooseKeptWord(rec);
         continue;
       }
       step.note?.();
@@ -673,6 +709,7 @@ async function start() {
         back();
         rec.inst.shown?.();
       }
+      chooseKeptWord(rec);
     }
     if (focused?.isConnected && document.activeElement !== focused) focused.focus({ preventScroll: true });
     count.update({ fits: countFits("scripture", available()), shown: n });
@@ -848,14 +885,20 @@ async function start() {
   /**
    * A passage shown in the LIT tab the others follow, which comes forward
    * (or, with none open, a LIT tab opened at it in the working pane), as a
-   * jump (E168). Returns what happened, for the Search tab to say (E34):
-   * "moved" or "opened", or null for a passage that isn't one.
+   * jump (E168). From a list (`beside`, its tab's id: a Search tab's rows),
+   * the LIT tab shows beside the list rather than over it: in the pane
+   * beside when the two share one, and with one pane the second opens where
+   * two fit (SITE-FEATHERBOA.md, "The passage beside it"; `goToBeside`).
+   * Returns what happened, for the Search tab to say (E34): "moved" or
+   * "opened", or null for a passage that isn't one.
    */
-  const showPassage = (passage) => {
+  const showPassage = (passage, { beside = null } = {}) => {
     const at = formatPassage(passage);
     if (!at) return null;
     const had = Boolean(leadLit(state.scripture));
-    const next = goTo(state, SCRIPTURE, at);
+    const next = beside && findTab(state.scripture, beside)
+      ? goToBeside(state, SCRIPTURE, at, beside, besideRoom())
+      : goTo(state, SCRIPTURE, at);
     commitJump(next, leadLit(next.scripture)?.id ?? null);
     return had ? "moved" : "opened";
   };
@@ -868,30 +911,97 @@ async function start() {
   const showSheet = () => ({ outcome: "none", reason: "page", replaced: null, changed: false, undoLayout: () => {} });
 
   /**
-   * A Greek word in the Greek tab that follows: it comes forward (or, with
-   * none, a Greek tab opens in the working pane), the LIT tab moves to the
-   * word's verse, and the word is chosen there. From a Greek search result
-   * (3m) and an address's `&greek=`; only the result is a jump.
+   * A Greek word in the Greek tab that follows: the LIT tab moves to the
+   * word's verse, and the word is chosen in the Greek tab. From an address's
+   * `&greek=` the Greek tab comes forward (or, with none, one opens in the
+   * working pane). From a Greek result in a Search tab (`from`, its id; a
+   * jump), the LIT tab shows beside the list as a row's passage does, and
+   * the Greek tab comes forward only where it doesn't share the list's pane:
+   * sharing it, its word is chosen behind the list, one press away (Q201);
+   * with none, one opens right after the list, behind it.
    */
-  function showGreekWord(hit, { jump = true } = {}) {
+  function showGreekWord(hit, { jump = true, from = null } = {}) {
     const passage = { bookKey: hit.book, chapter: hit.chapter, verse: hit.verse };
     const at = formatPassage(passage);
     if (!at) return;
-    let next = goTo(state, SCRIPTURE, at);
+    const list = from && findTab(state.scripture, from) ? from : null;
+    let next = list ? goToBeside(state, SCRIPTURE, at, list, besideRoom()) : goTo(state, SCRIPTURE, at);
     const p = next.scripture;
     let id = tabsOf(p).find((t) => t.tab.kind === "greek" && isFollowing(t.tab))?.tab.id ?? null;
-    if (id) next = bringForward(next, SCRIPTURE, id);
-    else {
+    if (id) {
+      if (!list || !drawnTogether(p, id, list)) next = bringForward(next, SCRIPTURE, id);
+    } else {
       const before = new Set(tabsOf(p).map((t) => t.tab.id));
-      next = openThing(next, SCRIPTURE, { kind: "greek" }, { fresh: true });
+      next = openThing(next, SCRIPTURE, { kind: "greek" }, list ? { fresh: true, after: list, forward: false } : { fresh: true });
       id = tabsOf(next.scripture).find((t) => !before.has(t.tab.id))?.tab.id ?? null;
     }
     const lead = jump ? leadLit(next.scripture)?.id ?? null : null;
     commitJump(next, lead);
-    if (id) recs.get(id)?.inst?.goToWord?.(passage, hit.t);
+    const rec = id ? recs.get(id) : null;
+    if (!rec) return;
+    // A tab behind another isn't drawn, or doesn't follow, until it shows.
+    if (rec.inst && !rec.box.hidden && rec.box.isConnected) rec.inst.goToWord?.(passage, hit.t);
+    else rec.word = { passage, t: hit.t };
   }
 
-  const openGreekHit = (hit) => showGreekWord(hit);
+  const openGreekHit = (hit, fromId = null) => showGreekWord(hit, { from: fromId });
+
+  /**
+   * A run of drafts' line in a LIT tab ("Read its Greek," WB-32): the Greek
+   * tab that follows, else a new one, shown beside that LIT tab at the
+   * chapter, which the LIT tab names as where its reader is without moving
+   * (the reader is at the entry whose line was pressed).
+   */
+  function openDraftGreek(passage, litId) {
+    const at = formatPassage({ ...passage, verse: null });
+    const lit = findTab(state.scripture, litId)?.tab;
+    if (!at || lit?.kind !== "lit") return;
+    if (state.scripture.lit !== litId || !sameChapter(passageFor(litId), passage)) setPassageOf(litId, { ...passage, verse: null });
+    let next = state;
+    let id = tabsOf(next.scripture).find((t) => t.tab.kind === "greek" && isFollowing(t.tab))?.tab.id ?? null;
+    if (!id) {
+      const before = new Set(tabsOf(next.scripture).map((t) => t.tab.id));
+      next = openThing(next, SCRIPTURE, { kind: "greek" }, { fresh: true });
+      id = tabsOf(next.scripture).find((t) => !before.has(t.tab.id))?.tab.id ?? null;
+      if (!id) return;
+    }
+    next = showBeside(next, SCRIPTURE, id, litId, besideRoom(next.scripture));
+    commit(next);
+    announce(`Greek shows ${passageLabel({ ...passage, verse: null })}.`);
+  }
+
+  /**
+   * "In the footnotes ↓" (margin-footnote.js) under a footnote a tab's
+   * letter opened: the Footnotes tab at the note, the one that follows
+   * first, else a new one, shown beside the tab that asked, as the Notebook
+   * panel's Footnotes tab answers it beside a chapter (panel.js).
+   */
+  function showNoteHome(id, where, fromId) {
+    const p = state.scripture;
+    const all = tabsOf(p).filter((t) => t.tab.kind === "footnotes");
+    let tabId = (all.find((t) => isFollowing(t.tab)) ?? all[0])?.tab.id ?? null;
+    let next = state;
+    if (!tabId) {
+      const before = new Set(tabsOf(p).map((t) => t.tab.id));
+      next = openThing(next, SCRIPTURE, { kind: "footnotes" }, { fresh: true });
+      tabId = tabsOf(next.scripture).find((t) => !before.has(t.tab.id))?.tab.id ?? null;
+      if (!tabId) return;
+    }
+    commit(showBeside(next, SCRIPTURE, tabId, fromId, besideRoom(next.scripture)));
+    recs.get(tabId)?.inst?.showNote?.(id, where);
+  }
+
+  document.addEventListener("lit:footnote-home", (e) => {
+    const d = e.detail;
+    if (e.defaultPrevented || !d?.id || !d.book || !d.chapter) return;
+    // The letter that opened the footnote, still the panel's trigger while
+    // the event is sent (margin-footnote.js closes it afterward).
+    const trigger = currentPanel()?.trigger;
+    const asker = trigger instanceof Node ? [...recs.values()].find((r) => r.box.contains(trigger)) : null;
+    if (!asker) return;
+    e.preventDefault();
+    showNoteHome(d.id, { bookKey: d.book, chapter: Number(d.chapter) }, asker.id);
+  });
 
   /**
    * A word in This verse's Greek: chosen in a Greek tab showing its chapter,
@@ -923,25 +1033,49 @@ async function start() {
     return lead ? recs.get(lead.id)?.inst?.backPlace?.() ?? null : null;
   };
 
-  const env = { store, storeError, onEdit, ctx, openGreekWord, drafts, showPassage, showSheet, openGreekHit, backPlace };
+  const env = {
+    store, storeError, onEdit, ctx, openGreekWord, drafts, showPassage, showSheet, openGreekHit, backPlace,
+    onGreekDraft: openDraftGreek,
+  };
 
   // ---- the keys (keyboard-shortcuts.js) ----
 
-  // `/`: the Search tab holding focus, else the first, comes forward, its
-  // field focused; with none, one opens in the working pane (3m). The shared
-  // reader code only sends the event; nothing of the desk is imported there.
+  // `lit:desk-search`, the one way into Search (SD-40; `/` sends it, and 9c's
+  // magnifier will): the Search tab holding focus, else the first, comes
+  // forward, its field focused; with none, one opens in the working pane
+  // (3m). The shared reader code only sends the event; nothing of the desk is
+  // imported there. `detail` may carry words to search (`q`, with the tab of
+  // results to show, `tab`, and the Greek's `exact` and `prefer`), which go
+  // in the field and run (`setQuery`), and `after`, a tab's id: the Search
+  // tab right after that tab, else a new one there (GK-19's way in, for the
+  // Greek's "Find this word," Phase 12).
   document.addEventListener("lit:desk-search", (e) => {
     e.preventDefault();
-    const all = tabsOf(state.scripture).filter((t) => t.tab.kind === "search");
-    const holding = all.find((t) => recs.get(t.tab.id)?.box.contains(document.activeElement));
-    let id = (holding ?? all[0])?.tab.id ?? null;
-    if (id) commit(bringForward(state, SCRIPTURE, id));
-    else {
-      const before = new Set(tabsOf(state.scripture).map((t) => t.tab.id));
-      commit(searchFromHeader(state));
-      id = tabsOf(state.scripture).find((t) => !before.has(t.tab.id))?.tab.id ?? null;
+    const d = e.detail ?? {};
+    const after = typeof d.after === "string" && findTab(state.scripture, d.after) ? d.after : null;
+    let id = null;
+    if (after) {
+      commit(openThing(state, SCRIPTURE, { kind: "search" }, { after }));
+      const loc = findTab(state.scripture, after);
+      const next = loc ? state.scripture.panes[loc.pane].tabs[loc.index + 1] : null;
+      id = next?.kind === "search" ? next.id : null;
+    } else {
+      const all = tabsOf(state.scripture).filter((t) => t.tab.kind === "search");
+      const holding = all.find((t) => recs.get(t.tab.id)?.box.contains(document.activeElement));
+      id = (holding ?? all[0])?.tab.id ?? null;
+      if (id) commit(bringForward(state, SCRIPTURE, id));
+      else {
+        const before = new Set(tabsOf(state.scripture).map((t) => t.tab.id));
+        commit(searchFromHeader(state));
+        id = tabsOf(state.scripture).find((t) => !before.has(t.tab.id))?.tab.id ?? null;
+      }
     }
-    if (id) recs.get(id)?.inst?.focusField?.();
+    const inst = id ? recs.get(id)?.inst : null;
+    if (!inst) return;
+    if (typeof d.q === "string" && d.q.trim()) {
+      inst.setQuery?.(d.q, { tab: typeof d.tab === "string" ? d.tab : null, exact: Boolean(d.exact), prefer: d.prefer ?? null });
+    }
+    inst.focusField?.();
   });
 
   // ← → and [ ]: the previous or next chapter where the reader is, as the

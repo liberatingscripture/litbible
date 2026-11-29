@@ -380,3 +380,129 @@ html.desk-ws--moving * {
 .desk-ws__miss[hidden] {
   display: none;
 }
+
+/* ── The Search tab (Phase 9b2) ──
+   /search's tabs and rows in a tab (search-pane.js). The rows, the lines, the
+   Greek's readback and the foot bar are search.css's, loaded on every page, so
+   this draws only the frame: the field's row, the tab row's tools, and the
+   body that scrolls on its own (a tab with a bar of its own, as the LIT's). */
+.desk-stab {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.desk-stab[hidden],
+.desk-stab [hidden] {
+  display: none;
+}
+
+.desk-stab__top {
+  flex: 0 0 auto;
+  padding: var(--space-3) var(--space-3) 0;
+}
+
+/* The field and "Build a search…" in one row (GK-34); the link wraps under
+   the field when the pane is narrow. */
+.desk-stab__form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.desk-stab__input {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.desk-stab__bar {
+  margin-bottom: var(--space-2);
+}
+
+/* A narrow pane: the menus share a row and shrink, the tabs scroll. */
+.desk-stab__tools {
+  flex: 0 1 auto;
+}
+
+.desk-stab__select {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.desk-stab__main {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--space-3) var(--space-3);
+}
+
+.desk-stab__empty {
+  margin: 0;
+  color: rgba(var(--color-text-rgb), var(--text-2-alpha));
+}
+
+.desk-stab__more {
+  margin-top: var(--space-2);
+}
+
+/* A row chosen with Select reads as chosen: the tint /search's rows take. */
+.desk-stab .search-row--picked {
+  background: var(--color-tint);
+}
+
+.desk-stab .search-row--greek > .search-row__link {
+  display: block;
+}
+
+.desk-stab__greek-form {
+  font-family: var(--font-control);
+  font-size: var(--size-small-label);
+}
+
+.desk-stab__greek-parse {
+  color: rgba(var(--color-text-rgb), var(--text-2-alpha));
+  font-size: var(--size-small-label);
+}
+
+.desk-stab__greek-line {
+  display: block;
+}
+
+/* The foot bar is the tab's last child, so it stays in view under a long list. */
+.desk-stab__pickbar {
+  flex: 0 0 auto;
+  position: static;
+  margin: 0 var(--space-3) var(--space-3);
+}
+
+/* A glossary entry takes the tab's place, with its bar of ways back. */
+.desk-stab__entry {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-3);
+}
+
+.desk-stab__entry-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.desk-stab__entry .entry-occurrences a {
+  color: var(--color-press);
+}
+
+.desk-stab__failed p {
+  margin: 0 0 var(--space-2);
+}
+/* ── end of the Search tab ── */

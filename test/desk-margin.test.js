@@ -1016,14 +1016,14 @@ test("FIRST_PAINT matches tokens.css, global.css and ScriptureLayout.astro", () 
   num(/\.scripture-main\s*\{\s*margin:\s*0 auto;/, layout);
 
   // With the preview on, every page keeps that column (a chapter, an intro,
-  // an article, the glossary, Home): the desk's 52 measure is /desk's LIT
-  // panes' alone, and only the reader's kept widths change a chapter's.
-  assert.doesNotMatch(css, /--reading-width:\s*calc\(var\(--reading-measure\)/, "no page takes the desk's measure (Checkpoint A)");
-  const deskCss = readFileSync(new URL("../src/styles/desk.css", import.meta.url), "utf8");
-  num(/\.desk-lit__text\s*\{\s*max-width:\s*calc\(var\(--reading-measure\) \* var\(--ch\)\);/, deskCss);
-  num(/html\[data-desk\]\s*\{\s*--reading-measure:\s*52;/);
+  // an article, the glossary, Home), and so do Study's LIT tabs, at the
+  // chapter's own size (Phase 9b2: the desk's 52 measure is gone); only the
+  // reader's kept widths change a chapter's.
+  assert.doesNotMatch(css, /--reading-measure/, "no page takes a measure of the desk's own");
+  const deskCss = readFileSync(new URL("../src/styles/desk.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.doesNotMatch(deskCss, /--reading-measure/, "nor does a LIT tab");
+  num(/\.desk-lit__text\s*\{\s*font-size:\s*calc\(var\(--size-scripture\) \* var\(--reading-scale, 1\)\);\s*max-width:\s*var\(--reading-width\);/, deskCss);
   num(/html\[data-desk\]\[data-desk-expanded\]\[data-desk-widths\]:has\(\.scripture-layout--scripture \.scripture-main\)\s*\{\s*--reading-width:\s*calc\(var\(--desk-measure\) \* var\(--ch\)\);/);
-  assert.doesNotMatch(css, /:has\(\.scripture-layout--scripture \.scripture-main\)\s*\{\s*--reading-measure:/, "no measure of its own on a chapter");
 });
 
 test("firstPaint needs the face's char: a missing or bad one throws, rather than drawing the default face's", () => {

@@ -4,13 +4,13 @@ import assert from "node:assert/strict";
 import { greekHref } from "../src/lib/greek-search.mjs";
 import { greekWordHref } from "../src/lib/greek-detect.mjs";
 import {
-  HANDLE, MAX_KEPT, MAX_PANES, MIN_WIDTH, SIDE_WIDTH, STATE_KEY, KINDS, PLACES,
+  HANDLE, MAX_KEPT, MAX_PANES, MIN_WIDTH, QUERY_MAX, SIDE_WIDTH, STATE_KEY, KINDS, PLACES,
   arrive, checkState, closeTab, columnWidths, countFits, countsFor, dragLine, findTab, followedPassage, forgetPlace,
-  freshState, getPlace, goTo, isFollowing, kindAllowed, largestFit, leadLit, lineBounds, lineIsDefault,
+  freshState, getPlace, goTo, goToBeside, isFollowing, kindAllowed, largestFit, leadLit, lineBounds, lineIsDefault,
   migrateLayout, moveTab, moveTabTo, moveTargets, neededWidth, offerGroups, offers, openInScripture, openPlace,
   openThing, openingPlace, parseAddress, passageOf, paneNames, readState, resetLine, searchFromHeader, selectTab,
-  setCount, setFollowing, setGreekWord, setLitAt, setPlacePassage, setTabMark, setTabScope, setWorking, tabHides,
-  tabsOf, writeState,
+  setCount, setFollowing, setGreekWord, setLitAt, setPlacePassage, setTabMark, setTabQuery, setTabScope, setWorking,
+  showBeside, tabHides, tabsOf, writeState,
 } from "../src/lib/desk-study.mjs";
 
 const SCRIPTURE = { kind: "scripture" };
@@ -175,6 +175,42 @@ test("opening brings an open tab forward, else adds to the working pane; nothing
   const named = openThing(s, SCRIPTURE, { kind: "lit", at: "luke 3:8" }, { pane: 0 });
   assert.equal(named.scripture.panes[0].tabs.at(-1).at, "luke 3:8", "a target pane can be named");
   assert.equal(named.scripture.working, 1, "naming a pane doesn't move the working pane");
+});
+
+test("opening after a tab: the tab right after it when it is the thing, else a new one there (GK-19)", () => {
+  let s = freshState();
+  const [notes, footnotes] = s.scripture.panes[1].tabs.map((t) => t.id);
+  s = openThing(s, SCRIPTURE, { kind: "search" }, { after: footnotes });
+  assert.deepEqual(kinds(s.scripture.panes[1]), ["mine", "footnotes", "search", "verse", "greek"]);
+  const search = s.scripture.panes[1].tabs[2].id;
+  assert.equal(s.scripture.panes[1].open, search, "it comes forward");
+  const again = openThing(selectTab(s, SCRIPTURE, notes), SCRIPTURE, { kind: "search" }, { after: footnotes });
+  assert.equal(tabsOf(again.scripture).length, tabsOf(s.scripture).length, "the one there is used");
+  assert.equal(again.scripture.panes[1].open, search);
+  s = openThing(s, SCRIPTURE, { kind: "search" }, { after: notes });
+  assert.deepEqual(kinds(s.scripture.panes[1]), ["mine", "search", "footnotes", "search", "verse", "greek"], "one elsewhere isn't the one after");
+  const fresh = openThing(s, SCRIPTURE, { kind: "search" }, { after: footnotes, fresh: true });
+  assert.deepEqual(kinds(fresh.scripture.panes[1]).slice(2, 5), ["footnotes", "search", "search"], "fresh adds one even there");
+  const lit = s.scripture.panes[0].tabs[0].id;
+  const beside = openThing(s, SCRIPTURE, { kind: "search" }, { after: lit });
+  assert.deepEqual(kinds(beside.scripture.panes[0]), ["lit", "search"], "in the pane of the tab named, not the working one");
+  assert.equal(beside.scripture.working, 1);
+  const nobody = openThing(freshState(), SCRIPTURE, { kind: "search" }, { after: "t999" });
+  assert.equal(nobody.scripture.panes[1].tabs.at(-1).kind, "search", "an id no tab has is ignored");
+});
+
+test("opening without bringing forward: what opens waits behind the tab being read (Q201)", () => {
+  let s = freshState();
+  const notes = s.scripture.panes[1].open;
+  const same = openThing(s, SCRIPTURE, { kind: "greek", word: { verse: 16, t: 7 } }, { forward: false });
+  assert.equal(same.scripture.panes[1].open, notes);
+  assert.deepEqual(tabsOf(same.scripture).find((t) => t.tab.kind === "greek").tab.word, { verse: 16, t: 7 }, "it still takes the word");
+  const added = openThing(s, SCRIPTURE, { kind: "search" }, { forward: false });
+  assert.equal(added.scripture.panes[1].tabs.at(-1).kind, "search");
+  assert.equal(added.scripture.panes[1].open, notes);
+  s = closeTab(s, SCRIPTURE, s.scripture.panes[0].tabs[0].id);
+  const empty = openThing(s, SCRIPTURE, { kind: "search" }, { pane: 0, forward: false });
+  assert.equal(findTab(empty.scripture, empty.scripture.panes[0].open).tab.kind, "search", "an empty pane shows what came");
 });
 
 test("the same chapter opens once; another chapter is another LIT tab", () => {
@@ -529,6 +565,97 @@ test("going to a passage moves the LIT tab beside the Notebook, or opens one and
   assert.equal(leadLit(p).at, "luke 3:8");
   assert.equal(goTo(s, SCRIPTURE, "junk"), s);
   assert.equal(goTo(s, TRASH, "luke 3"), s);
+});
+
+test("a row's press takes the LIT tab beside the list: moved from a shared pane, else forward where it is", () => {
+  let s = openThing(freshState(), SCRIPTURE, { kind: "search" }, { pane: 0 });
+  const [lit, search] = s.scripture.panes[0].tabs.map((t) => t.id);
+  const moved = goToBeside(s, SCRIPTURE, "luke 3:8", search, { shown: 2, fits: 3 });
+  assert.deepEqual(kinds(moved.scripture.panes[0]), ["search"], "it leaves the list's pane");
+  assert.equal(moved.scripture.panes[0].open, search, "the list stays in view");
+  assert.equal(moved.scripture.panes[1].tabs.at(-1).id, lit);
+  assert.equal(moved.scripture.panes[1].open, lit, "and shows in the pane beside");
+  assert.equal(findTab(moved.scripture, lit).tab.at, "luke 3:8");
+  assert.equal(moved.scripture.at, "luke 3:8");
+  assert.equal(moved.scripture.lit, lit);
+  assert.equal(moved.scripture.working, s.scripture.working, "the working pane stays");
+  const narrow = goToBeside(s, SCRIPTURE, "luke 3:8", search, { shown: 1, fits: 1 });
+  assert.equal(narrow.scripture.panes[0].open, lit, "drawn as one pane, it comes forward over the list");
+  assert.deepEqual(kinds(narrow.scripture.panes[0]), ["lit", "search"]);
+  const right = moveTab(s, SCRIPTURE, search, 1);
+  const apart = goToBeside(right, SCRIPTURE, "mark 2", search, { shown: 2 });
+  assert.deepEqual(apart.scripture.panes.map(kinds), right.scripture.panes.map(kinds), "in a pane of its own it only moves");
+  assert.equal(findTab(apart.scripture, lit).tab.at, "mark 2");
+  const both = moveTab(moveTab(s, SCRIPTURE, search, 1), SCRIPTURE, lit, 1);
+  const lastPane = goToBeside(both, SCRIPTURE, "mark 2", search, { shown: 2 });
+  assert.equal(lastPane.scripture.panes[0].open, lit, "beside the last pane is the one before");
+  assert.equal(lastPane.scripture.panes[1].open, search);
+  assert.equal(goToBeside(s, SCRIPTURE, "junk", search), s);
+  assert.equal(goToBeside(s, TRASH, "luke 3", search), s);
+});
+
+test("with one pane, a row's press opens the second where two fit (the record's rule)", () => {
+  let s = setCount(freshState(), SCRIPTURE, 1);
+  s = openThing(s, SCRIPTURE, { kind: "search" });
+  const search = s.scripture.panes[0].tabs.at(-1).id;
+  const lit = s.scripture.panes[0].tabs[0].id;
+  const two = goToBeside(s, SCRIPTURE, "luke 3", search, { shown: 1, fits: 2 });
+  assert.equal(two.scripture.count, 2);
+  assert.deepEqual(two.scripture.panes[1].tabs.map((t) => t.id), [lit]);
+  assert.equal(two.scripture.panes[0].open, search);
+  assert.equal(two.scripture.working, 0);
+  const one = goToBeside(s, SCRIPTURE, "luke 3", search, { shown: 1, fits: 1 });
+  assert.equal(one.scripture.count, 1, "no room for two: it comes forward");
+  assert.equal(one.scripture.panes[0].open, lit);
+  const none = goToBeside(closeTab(s, SCRIPTURE, lit), SCRIPTURE, "luke 3", search, { shown: 1, fits: 2 });
+  const opened = leadLit(none.scripture);
+  assert.equal(opened.at, "luke 3", "with no LIT tab one opens");
+  assert.equal(findTab(none.scripture, opened.id).pane, 1, "beside the list too");
+  assert.equal(none.scripture.panes[0].open, search);
+});
+
+test("showing a tab beside another: the Footnotes tab beside the LIT tab whose letter asked", () => {
+  const s = setCount(freshState(), SCRIPTURE, 1);
+  const [lit, , footnotes] = s.scripture.panes[0].tabs.map((t) => t.id);
+  assert.equal(s.scripture.panes[0].open, lit);
+  const two = showBeside(s, SCRIPTURE, footnotes, lit, { shown: 1, fits: 2 });
+  assert.equal(two.scripture.count, 2);
+  assert.equal(two.scripture.panes[1].open, footnotes);
+  assert.equal(two.scripture.panes[0].open, lit, "the text stays in view");
+  const over = showBeside(s, SCRIPTURE, footnotes, lit, { shown: 1, fits: 1 });
+  assert.equal(over.scripture.panes[0].open, footnotes);
+  const apart = freshState();
+  const fn = apart.scripture.panes[1].tabs[1].id;
+  const forward = showBeside(apart, SCRIPTURE, fn, apart.scripture.panes[0].tabs[0].id, { shown: 2 });
+  assert.equal(forward.scripture.panes[1].open, fn, "in another pane it comes forward there");
+  assert.equal(showBeside(forward, SCRIPTURE, fn, apart.scripture.panes[0].tabs[0].id, { shown: 2 }), forward, "already in view: unchanged");
+  assert.equal(showBeside(s, SCRIPTURE, "t999", lit), s);
+});
+
+test("a Search tab keeps its question and the tab of results chosen in it (Q211)", () => {
+  let s = searchFromHeader(freshState());
+  const id = tabsOf(s.scripture).find((t) => t.tab.kind === "search").tab.id;
+  s = setTabQuery(s, SCRIPTURE, id, { q: "  love one another ", tab: "glossary" });
+  assert.deepEqual(findTab(s.scripture, id).tab.query, { q: "love one another", tab: "glossary" });
+  assert.deepEqual(roundTrip(s), s, "kept over a reload");
+  assert.equal(setTabQuery(s, SCRIPTURE, id, { q: "love one another", tab: "glossary" }), s, "the same question changes nothing");
+  assert.deepEqual(findTab(setTabQuery(s, SCRIPTURE, id, { q: "love", tab: "bogus" }).scripture, id).tab.query, { q: "love" }, "a tab /search hasn't is dropped");
+  assert.deepEqual(findTab(setTabQuery(s, SCRIPTURE, id, { q: "", tab: "greek" }).scripture, id).tab.query, { q: "", tab: "greek" }, "a tab chosen before typing");
+  assert.equal(findTab(setTabQuery(s, SCRIPTURE, id, { q: "x".repeat(QUERY_MAX) }).scripture, id).tab.query.q.length, QUERY_MAX);
+  for (const gone of [null, {}, { q: "x".repeat(QUERY_MAX + 1) }, "love"]) {
+    assert.equal("query" in findTab(setTabQuery(s, SCRIPTURE, id, gone).scripture, id).tab, false, `${JSON.stringify(gone)?.slice(0, 20)} keeps nothing`);
+  }
+  const lit = s.scripture.panes[0].tabs[0].id;
+  assert.equal(setTabQuery(s, SCRIPTURE, lit, { q: "love" }), s, "only a Search tab keeps one");
+  const saved = JSON.parse(writeState(s));
+  const tabOf = (st, tabId) => st.scripture.panes.flatMap((p) => p.tabs).find((t) => t.id === tabId);
+  tabOf(saved, id).query = { q: 5, tab: "keyword", extra: "<b>" };
+  tabOf(saved, lit).query = { q: "love" };
+  const read = readState(saved);
+  assert.deepEqual(findTab(read.scripture, id).tab.query, { q: "", tab: "keyword" }, "a saved one is read through the same check");
+  assert.equal("query" in findTab(read.scripture, lit).tab, false);
+  tabOf(saved, id).query = { q: "x".repeat(QUERY_MAX + 1), tab: "keyword" };
+  assert.equal("query" in findTab(readState(saved).scripture, id).tab, false, "too long is not kept");
 });
 
 // ---- addresses and arrival -----------------------------------------------------------
@@ -909,6 +1036,10 @@ test("invariants hold over generated sequences of operations", () => {
         () => arrive(s, parseAddress("/desk", `?place=${pick(["john-3:16", "luke-3", "romans-8:28"])}${r() < 0.4 ? "&greek=3.4" : ""}`), {}),
         () => forgetPlace(s, pick(refs)),
         () => setGreekWord(s, ref, tab, { verse: 1 + Math.floor(r() * 5), t: 1 + Math.floor(r() * 9) }),
+        () => openThing(s, ref, { kind: pick(KINDS), at: r() < 0.5 ? pick(passages) : undefined }, { after: tab, forward: r() < 0.5, fresh: r() < 0.2 }),
+        () => goToBeside(s, ref, pick(passages), tab, { shown: 1 + Math.floor(r() * 3), fits: 1 + Math.floor(r() * 3) }),
+        () => showBeside(s, ref, tab, p && tabsOf(p).length ? pick(tabsOf(p)).tab.id : "t1", { shown: 1 + Math.floor(r() * 3), fits: 1 + Math.floor(r() * 3) }),
+        () => setTabQuery(s, ref, tab, r() < 0.8 ? { q: pick(["love", " grace ", "", "x".repeat(QUERY_MAX + 1)]), tab: pick(["keyword", "greek", "bogus", undefined]) } : null),
       ];
       const i = Math.floor(r() * ops.length);
       log.push(i);
@@ -933,6 +1064,13 @@ test("no function changes what it is given", () => {
   openPlace(s, collection("c1"));
   searchFromHeader(s);
   arrive(s, parseAddress("/desk", "?place=john-3:16&greek=16.7"));
+  const lit = s.scripture.panes[0].tabs[0].id;
+  openThing(s, SCRIPTURE, { kind: "search" }, { after: lit, forward: false });
+  const one = deepFreeze(setCount(s, SCRIPTURE, 1));
+  goToBeside(one, SCRIPTURE, "luke 3", one.scripture.panes[0].tabs[1].id, { shown: 1, fits: 3 });
+  showBeside(one, SCRIPTURE, one.scripture.panes[0].tabs[2].id, lit, { shown: 1, fits: 3 });
+  const asked = deepFreeze(searchFromHeader(s));
+  setTabQuery(asked, asked.open, tabsOf(getPlace(asked, asked.open)).find((t) => t.tab.kind === "search").tab.id, { q: "love" });
   writeState(s);
   checkState(s);
   assert.equal(JSON.stringify(s), copy);

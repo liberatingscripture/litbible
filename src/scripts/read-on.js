@@ -3,7 +3,11 @@
 // The reading page reads on (SITE-FEATHERBOA.md, "A whole book"; WB-01 to
 // WB-12): a published chapter's page loads the next chapter below as the
 // reader nears its end, and the one before above when they scroll up, so a
-// book reads straight through on one page.
+// book reads straight through on one page. Study's LIT tab reads on the same
+// way, in a scroller of its own (SD-39; desk/lit-pane.js): `readOn` below is
+// the reading on itself, given a host that says where the chapters go and
+// what scrolls, and `startReadingOn` is the page's host. The desk imports
+// this file; it imports nothing of the desk's (test/desk-gate-imports.test.js).
 //
 // - Each chapter comes from its own built page, fetched once and parsed,
 //   never run: its text, its Go deeper section and its footnotes, every id
@@ -92,6 +96,429 @@ const plainClick = (e) => e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shift
 const firstTop = (el) => (el.getClientRects()[0] ?? el.getBoundingClientRect()).top;
 
 /**
+ * Reading on through one book, wherever it runs: the page's own chapter
+ * (`startReadingOn`, below) or a scroller of its own (Study's LIT tab,
+ * desk/lit-pane.js). The chapters around the first are entries, each an
+ * `article.read-on__chapter`, loaded below as the reader nears the last one's
+ * end and above only on a scroll up near the top (a wheel or a finger drawn
+ * down, ↑, Page Up, Home, Shift+Space), with the reader's line held when one
+ * comes in above. Where the window is assumed, the host says instead:
+ *
+ * - `book`, `units` (bookUnits), and `before` and `after`, the boxes entries
+ *   go into above and below the first. `first` is an entry already on the
+ *   page (the page's own chapter); without one, the unit holding `start` is
+ *   the first `load(1)` brings.
+ * - `parts(unit)`: a published chapter's parts, `{ words, intro?, deeper?,
+ *   notes?, lens?, title? }`, ready to be put in, or null where it has no
+ *   text (a stale list of drafts); a rejection makes a "Try again" entry.
+ *   `prefix(n)` names its ids, and `heading` is its heading's tag.
+ * - `dress(entry)` marks an entry as the host's before it goes in;
+ *   `attach(entry)` gives it the tools once it is in; `draftLine(unit)` is a
+ *   draft's line about its Greek; `failedHref(n)` a failed one's heading link.
+ * - `view`: the reading line (`line()`, in the window's coordinates), what
+ *   scrolls (`top()`, `height()`, `y()`), a scroll by (`by(dy)`), and
+ *   bringing an element to the top (`reveal(el)`). `listen` hears the
+ *   reader's scrolling, wheel, touches, and keys; `holding()` says a scroll is
+ *   the host's own, not the reader's.
+ * - `end()`: the book's way on, after its last chapter. `onLook(where,
+ *   changed)` hears where the reader is at each look (`where()`), and
+ *   whether the entry changed; `onAbove()` an entry put in above;
+ *   `unreachable(n)` a chapter `goTo` couldn't load.
+ */
+export function readOn({
+  book,
+  units,
+  before,
+  after,
+  first = null,
+  start = null,
+  parts,
+  prefix = (n) => readOnPrefix(book, n),
+  heading = "h2",
+  dress = null,
+  attach = null,
+  draftLine = null,
+  failedHref = (n) => `/${book}-${n}/`,
+  titleTail = "",
+  view,
+  listen,
+  holding = () => false,
+  end = null,
+  onLook = null,
+  onAbove = null,
+  unreachable = null,
+}) {
+  const unitOf = (n) => units.find((u) => u.chapters.includes(n)) ?? null;
+  /** @type {Array<{ kind: string, unit: object, chapter: number, parts: Element[], text: Element | null, heading: Element | null, title: string, lens?: object | null }>} */
+  const entries = first ? [first] : [];
+  let current = first;
+  let dead = false;
+  const offs = [];
+
+  const topOf = (entry) => entry.parts[0].getBoundingClientRect().top;
+  const bottomOf = (entry) => entry.parts.at(-1).getBoundingClientRect().bottom;
+  const entryFor = (n) => entries.find((e) => e.unit.chapters.includes(n)) ?? null;
+
+  /* ── Building an entry ───────────────────────────────────────────── */
+
+  function headRow(pre) {
+    const row = make("div", "chapter-head");
+    const h = make(heading, "chapter-head__title read-on__heading");
+    h.id = `${pre}heading`;
+    h.tabIndex = -1;
+    row.append(h);
+    return { row, heading: h };
+  }
+
+  function article(unit, modifier) {
+    const n = unit.chapters[0];
+    const pre = prefix(n);
+    const box = make("article", `read-on__chapter${modifier ? ` read-on__chapter--${modifier}` : ""}`);
+    box.dataset.book = book;
+    box.dataset.chapter = String(n);
+    box.setAttribute("aria-labelledby", `${pre}heading`);
+    const { row, heading: h } = headRow(pre);
+    box.append(row);
+    return { box, row, heading: h, prefix: pre, n };
+  }
+
+  /** A published chapter, from its parts. */
+  function chapterEntry(unit, got) {
+    const { box, row, heading: h, prefix: pre, n } = article(unit, null);
+    h.textContent = unitHeading(unit);
+    const { words, intro = null, deeper = null, notes = null } = got;
+    const list = [intro, words, deeper, notes].filter(Boolean);
+    prepareLitBlocks(list, pre);
+    // As the page's own inline script names them.
+    for (const a of words.querySelectorAll(".fn-ref a")) {
+      if (!a.hasAttribute("aria-label")) a.setAttribute("aria-label", `Footnote reference ${a.textContent.trim()}`);
+    }
+    if (deeper) {
+      const go = make("span", "chapter-head__go");
+      const a = make("a", "kit-btn kit-btn--plain", "Go deeper");
+      a.href = `#${pre}go-deeper-title`;
+      a.dataset.goDeeper = "";
+      a.dataset.book = book;
+      a.dataset.chapter = String(n);
+      go.append(a);
+      row.append(go);
+    }
+    box.append(...list);
+    const entry = { kind: "chapter", unit, chapter: n, parts: [box], text: words, heading: h, title: got.title || `${unitHeading(unit)}${titleTail}`, lens: got.lens ?? null };
+    dress?.(entry);
+    return entry;
+  }
+
+  /** A run of drafts: one entry saying it is still being translated, with its Greek in Study. */
+  function draftEntry(unit) {
+    const { box, heading: h, n } = article(unit, "draft");
+    box.dataset.chapters = unit.chapters.join(" ");
+    h.textContent = unitHeading(unit);
+    box.append(make("p", "read-on__stub", draftStubText(unit)));
+    const line = draftLine?.(unit);
+    if (line) box.append(line);
+    const entry = { kind: "draft", unit, chapter: n, parts: [box], text: null, heading: h, title: `${unitHeading(unit)}${titleTail}` };
+    dress?.(entry);
+    return entry;
+  }
+
+  /** A chapter that didn't load: its heading links to its page, and Try again fetches it again. */
+  function failedEntry(unit, dir) {
+    const { box, heading: h, n } = article(unit, "failed");
+    const href = failedHref?.(n) ?? null;
+    if (href) {
+      const link = make("a", "kit-inline", unitHeading(unit));
+      link.href = href;
+      h.append(link);
+    } else h.textContent = unitHeading(unit);
+    const retry = make("div", "read-on__retry");
+    const again = make("button", "kit-btn kit-btn--plain", "Try again");
+    again.type = "button";
+    retry.append(again);
+    box.append(make("p", "read-on__stub", "This chapter didn’t load."), retry);
+    const entry = { kind: "failed", unit, chapter: n, parts: [box], text: null, heading: h, title: `${unitHeading(unit)}${titleTail}` };
+    again.addEventListener("click", () => {
+      const at = entries.indexOf(entry);
+      if (at >= 0) entries.splice(at, 1);
+      const hold = dir < 0 ? lineHold() : null;
+      box.remove();
+      hold?.();
+      stalled[dir] = false;
+      load(dir).then(() => entryFor(n)?.heading?.focus({ preventScroll: true }));
+    });
+    dress?.(entry);
+    return entry;
+  }
+
+  /* ── Loading on ──────────────────────────────────────────────────── */
+
+  const busy = { 1: null, [-1]: null };
+  const stalled = { 1: false, [-1]: false };
+  let endBlock = null;
+
+  /** What keeps the reader's line where it is through a change above it: call it after the change. */
+  function lineHold() {
+    const line = view.line();
+    const entry = entries.find((e) => bottomOf(e) > line) ?? entries.at(-1);
+    if (!entry) return () => {};
+    // Its last part, not its top: the page's own heading, its first part,
+    // grows once a chapter is above it (ScriptureHeader.astro), and only the
+    // text below takes the whole change, wherever the line is (on a phone
+    // the app banner can put it above that heading).
+    const ref = entry.parts.at(-1);
+    const was = ref.getBoundingClientRect().top;
+    return () => {
+      const delta = ref.getBoundingClientRect().top - was;
+      if (Math.abs(delta) >= 1) view.by(delta);
+    };
+  }
+
+  /** The book's way on, after its last chapter, once that has loaded. */
+  function placeEnd() {
+    if (endBlock || !end) return;
+    const node = end();
+    if (!node) return;
+    endBlock = make("div", "read-on__end");
+    endBlock.append(node);
+    after.append(endBlock);
+  }
+
+  /**
+   * Load the unit after the last entry (dir 1) or before the first (-1); with
+   * no entry yet, the one holding `start`. Resolves once it is on the page
+   * (or has failed, or there is none).
+   */
+  function load(dir) {
+    if (dead) return Promise.resolve();
+    if (busy[dir]) return busy[dir];
+    if (stalled[dir]) return Promise.resolve();
+    const edge = dir > 0 ? entries.at(-1) : entries[0];
+    if (!edge && dir < 0) return Promise.resolve();
+    const unit = edge ? unitBeside(units, dir > 0 ? edge.unit.chapters.at(-1) : edge.unit.chapters[0], dir) : unitOf(start);
+    if (!unit) {
+      if (dir > 0 && edge) placeEnd();
+      return Promise.resolve();
+    }
+    const job = (async () => {
+      let entry = null;
+      try {
+        const got = unit.draft ? null : await parts(unit);
+        if (dead) return;
+        entry = unit.draft ? draftEntry(unit) : got ? chapterEntry(unit, got) : draftEntry({ ...unit, draft: true });
+      } catch {
+        if (dead) return;
+        entry = failedEntry(unit, dir);
+        stalled[dir] = true;
+      }
+      if (dir > 0) {
+        after.insertBefore(entry.parts[0], endBlock);
+        entries.push(entry);
+        attach?.(entry);
+        if (!unitBeside(units, unit.chapters.at(-1), 1) && entry.kind !== "failed") placeEnd();
+      } else {
+        const hold = lineHold();
+        before.prepend(entry.parts[0]);
+        entries.unshift(entry);
+        attach?.(entry);
+        // Before the hold measures: it may grow the page's own heading.
+        onAbove?.();
+        hold();
+      }
+    })().finally(() => {
+      busy[dir] = null;
+      schedule();
+    });
+    busy[dir] = job;
+    return job;
+  }
+
+  /** Load what the reader is nearing: below as they read on, above as they scroll up near the top. */
+  function nearing(up) {
+    if (dead || !entries.length) return;
+    const room = view.height();
+    const top = view.top();
+    if (bottomOf(entries.at(-1)) - top < room * BELOW) load(1);
+    if (up && topOf(entries[0]) - top > -room * ABOVE) load(-1);
+  }
+
+  /* ── Where the reader is ─────────────────────────────────────────── */
+
+  function entryAt(line) {
+    const at = indexAtLine(
+      (function* () {
+        for (const e of entries) yield topOf(e);
+      })(),
+      line,
+    );
+    return entries[Math.max(0, at)] ?? null;
+  }
+
+  /**
+   * The verse at the line in an entry, read from the verses' `[data-verse]`
+   * spans, never their numbers, which the Display tray may hide; 0 above the
+   * first.
+   */
+  function verseIn(entry, line) {
+    if (!entry.text) return 0;
+    const spans = entry.text.querySelectorAll("[data-verse]");
+    const at = indexAtLine(
+      (function* () {
+        for (const s of spans) yield firstTop(s);
+      })(),
+      line,
+    );
+    return at < 0 ? 0 : Number.parseInt(spans[at].dataset.verse, 10) || 0;
+  }
+
+  /**
+   * Where the reading line is: its entry, the chapter (in a run of drafts,
+   * the one the line has reached, by how far through the run it is), and the
+   * verse (0 before a chapter's first, and in a draft or a failed entry).
+   * Null before anything is on the page.
+   */
+  function where() {
+    if (!entries.length) return null;
+    const line = view.line();
+    const entry = entryAt(line);
+    const verse = verseIn(entry, line);
+    let chapter = entry.chapter;
+    if (entry.kind === "draft" && entry.unit.chapters.length > 1) {
+      const r = entry.parts[0].getBoundingClientRect();
+      const share = Math.min(0.999, Math.max(0, (line - r.top) / Math.max(1, r.height)));
+      chapter = entry.unit.chapters[Math.floor(share * entry.unit.chapters.length)];
+    }
+    return { entry, chapter, verse };
+  }
+
+  /** Tell the host where the reader is. */
+  function look() {
+    if (dead) return;
+    const at = where();
+    if (!at) return;
+    const changed = at.entry !== current;
+    current = at.entry;
+    onLook?.(at, changed);
+  }
+
+  let frame = 0;
+  let lastY = view.y();
+  function tick() {
+    frame = 0;
+    if (dead) return;
+    const y = view.y();
+    // A scroll the host made to hold the reader's line (keepReadingPlace on
+    // the page, for a smaller size or the numbers turned off) is not the
+    // reader's: near the top it would read as a scroll up and load the
+    // chapter above unasked (Q107).
+    const up = y < lastY && !holding();
+    lastY = y;
+    look();
+    nearing(up);
+  }
+  function schedule() {
+    if (!frame && !dead) frame = requestAnimationFrame(tick);
+  }
+
+  const on = (type, fn, options) => {
+    listen.addEventListener(type, fn, options);
+    offs.push(() => listen.removeEventListener(type, fn, options));
+  };
+  on("scroll", schedule, { passive: true });
+
+  // At the top a scroll up moves nothing, so no scroll event says the reader
+  // wants the chapter before: the wheel, a finger drawn down, and the keys
+  // that scroll up say it instead. A key a control has already used scrolls
+  // nothing and says nothing (the Display tray's rows of choices take Home
+  // and the arrows themselves, display-tray.js).
+  const atTop = () => view.y() < view.height() * ABOVE;
+  const wantAbove = () => {
+    if (atTop()) load(-1);
+  };
+  on("wheel", (e) => {
+    if (e.deltaY < 0) wantAbove();
+  }, { passive: true });
+  let touchY = null;
+  on("touchstart", (e) => {
+    touchY = e.touches[0]?.clientY ?? null;
+  }, { passive: true });
+  on("touchmove", (e) => {
+    const y = e.touches[0]?.clientY;
+    if (touchY != null && y != null && y - touchY > 12) wantAbove();
+  }, { passive: true });
+  on("keydown", (e) => {
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (!["ArrowUp", "PageUp", "Home"].includes(e.key) && !(e.key === " " && e.shiftKey)) return;
+    const t = e.target;
+    if (t instanceof Element && t.closest("input, textarea, select, [contenteditable], [role=listbox], [role=menu], [role=grid], dialog")) return;
+    wantAbove();
+  });
+
+  /* ── Going to a chapter ──────────────────────────────────────────── */
+
+  /** Load what lies between the entries and chapter `n` of the book, and `n`: its entry, or null. */
+  async function reach(n) {
+    let entry = entryFor(n);
+    const dir = n > (current?.chapter ?? n) ? 1 : -1;
+    while (!entry && !dead) {
+      const count = entries.length;
+      await load(dir);
+      entry = entryFor(n);
+      if (entries.length === count) break;
+    }
+    return dead ? null : entry;
+  }
+
+  /** Go to the start of chapter `n` in this book, loading it (and what lies between) first; focus goes to its heading. */
+  async function goTo(n, { focus = true } = {}) {
+    const entry = await reach(n);
+    if (dead) return null;
+    if (!entry || entry.kind === "failed") {
+      unreachable?.(n);
+      return null;
+    }
+    view.reveal(entry.parts[0]);
+    if (focus) {
+      // The page's own h1 takes focus as a loaded chapter's heading does.
+      if (entry.heading && !entry.heading.hasAttribute("tabindex")) entry.heading.tabIndex = -1;
+      entry.heading?.focus({ preventScroll: true });
+    }
+    look();
+    return entry;
+  }
+
+  return {
+    book,
+    entries,
+    entryFor,
+    load,
+    nearing,
+    where,
+    look,
+    schedule,
+    reach,
+    goTo,
+    /** The entry the last look found the reader in. */
+    current: () => current,
+    /** The scroll as it is now is where the next one is measured from: the host moved it, not the reader. */
+    still: () => {
+      lastY = view.y();
+    },
+    /** Whether chapter `n` is the unit just past either end (a step away). */
+    nextTo: (n) => {
+      const unit = unitOf(n);
+      if (!unit || !entries.length) return false;
+      return unit === unitBeside(units, entries.at(-1).unit.chapters.at(-1), 1) || unit === unitBeside(units, entries[0].unit.chapters[0], -1);
+    },
+    destroy() {
+      dead = true;
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      for (const off of offs.splice(0)) off();
+    },
+  };
+}
+
+/**
  * Start reading on from this chapter's page. `root` is the page's
  * `article.chapter`, drawn only for a published chapter. Returns
  * `{ placeNow }`, which says where the reading line is ({ book, chapter,
@@ -122,8 +549,6 @@ export function startReadingOn(root) {
   // before and after it, each its own article.
   const page = { kind: "page", unit: unitOf(data.chapter), chapter: data.chapter, parts: [head, root], text, heading: title, title: document.title };
   if (!page.unit) return null;
-  /** @type {Array<{ kind: string, unit: object, chapter: number, parts: Element[], text: Element | null, heading: Element | null, title: string, lens?: object | null }>} */
-  const entries = [page];
   const before = make("div", "read-on read-on--before");
   const after = make("div", "read-on read-on--after");
   head.before(before);
@@ -132,10 +557,6 @@ export function startReadingOn(root) {
   root.setAttribute("data-read-on-page", "");
   html.setAttribute("data-read-on", "");
   if (unitBeside(units, data.chapter, 1)) html.setAttribute("data-read-on-more", "");
-
-  const topOf = (entry) => entry.parts[0].getBoundingClientRect().top;
-  const bottomOf = (entry) => entry.parts.at(-1).getBoundingClientRect().bottom;
-  const entryFor = (n) => entries.find((e) => e.unit.chapters.includes(n)) ?? null;
 
   /* ── Fetching a chapter's page ───────────────────────────────────── */
 
@@ -152,96 +573,20 @@ export function startReadingOn(root) {
     return pages.get(n);
   }
 
-  /* ── Building an entry ───────────────────────────────────────────── */
-
-  function headRow(prefix) {
-    const row = make("div", "chapter-head");
-    const heading = make("h2", "chapter-head__title read-on__heading");
-    heading.id = `${prefix}heading`;
-    heading.tabIndex = -1;
-    row.append(heading);
-    return { row, heading };
-  }
-
-  function article(unit, modifier) {
-    const n = unit.chapters[0];
-    const prefix = readOnPrefix(book, n);
-    const box = make("article", `read-on__chapter${modifier ? ` read-on__chapter--${modifier}` : ""}`);
-    box.dataset.book = book;
-    box.dataset.chapter = String(n);
-    box.setAttribute("aria-labelledby", `${prefix}heading`);
-    const { row, heading } = headRow(prefix);
-    box.append(row);
-    return { box, row, heading, prefix, n };
-  }
-
-  /** A published chapter, from its page. Null when the page has no text (a stale draft list). */
-  function chapterEntry(unit, doc) {
+  /** A chapter's parts, moved out of its fetched page. Null when the page has no text (a stale draft list). */
+  async function chapterParts(unit) {
+    const doc = await fetchPage(unit.chapters[0]);
     const source = doc.querySelector("article.chapter[data-last-read-book]");
     const words = source?.querySelector(":scope > .chapter-paragraphs");
     if (!words) return null;
-    const { box, row, heading, prefix, n } = article(unit, null);
-    heading.textContent = unitHeading(unit);
-    const intro = source.querySelector(":scope > .chapter-intro-link");
-    const deeper = source.querySelector(":scope > .go-deeper");
-    const notes = source.querySelector(":scope > .footnotes-wrap");
-    const parts = [intro, words, deeper, notes].filter(Boolean);
-    prepareLitBlocks(parts, prefix);
-    // As the page's own inline script names them.
-    for (const a of words.querySelectorAll(".fn-ref a")) {
-      if (!a.hasAttribute("aria-label")) a.setAttribute("aria-label", `Footnote reference ${a.textContent.trim()}`);
-    }
-    if (deeper) {
-      const go = make("span", "chapter-head__go");
-      const a = make("a", "kit-btn kit-btn--plain", "Go deeper");
-      a.href = `#${prefix}go-deeper-title`;
-      a.dataset.goDeeper = "";
-      a.dataset.book = book;
-      a.dataset.chapter = String(n);
-      go.append(a);
-      row.append(go);
-    }
-    box.append(...parts);
-    const lens = parseJson(doc.getElementById("term-lens-data")?.textContent);
-    return { kind: "chapter", unit, chapter: n, parts: [box], text: words, heading, title: doc.title || `${unitHeading(unit)}${titleTail}`, lens };
-  }
-
-  /** A run of drafts: one entry saying it is still being translated, with its Greek in Study. */
-  function draftEntry(unit) {
-    const { box, heading, n } = article(unit, "draft");
-    box.dataset.chapters = unit.chapters.join(" ");
-    heading.textContent = unitHeading(unit);
-    const greek = draftGreekLink(unit);
-    const line = make("p", "read-on__stub read-on__greek");
-    const link = make("a", "kit-inline", greek.label);
-    link.href = greek.href;
-    line.append(link);
-    box.append(make("p", "read-on__stub", draftStubText(unit)), line);
-    return { kind: "draft", unit, chapter: n, parts: [box], text: null, heading, title: `${unitHeading(unit)}${titleTail}` };
-  }
-
-  /** A chapter that didn't load: its heading links to its page, and Try again fetches it again. */
-  function failedEntry(unit, dir) {
-    const { box, heading, n } = article(unit, "failed");
-    const link = make("a", "kit-inline", unitHeading(unit));
-    link.href = `/${book}-${n}/`;
-    heading.append(link);
-    const retry = make("div", "read-on__retry");
-    const again = make("button", "kit-btn kit-btn--plain", "Try again");
-    again.type = "button";
-    retry.append(again);
-    box.append(make("p", "read-on__stub", "This chapter didn’t load."), retry);
-    const entry = { kind: "failed", unit, chapter: n, parts: [box], text: null, heading, title: `${unitHeading(unit)}${titleTail}` };
-    again.addEventListener("click", () => {
-      const at = entries.indexOf(entry);
-      if (at >= 0) entries.splice(at, 1);
-      const hold = dir < 0 ? lineHold() : null;
-      box.remove();
-      hold?.();
-      stalled[dir] = false;
-      load(dir).then(() => entryFor(n)?.heading?.focus({ preventScroll: true }));
-    });
-    return entry;
+    return {
+      words,
+      intro: source.querySelector(":scope > .chapter-intro-link"),
+      deeper: source.querySelector(":scope > .go-deeper"),
+      notes: source.querySelector(":scope > .footnotes-wrap"),
+      lens: parseJson(doc.getElementById("term-lens-data")?.textContent),
+      title: doc.title || null,
+    };
   }
 
   /** The page's tools on a chapter just put in, and the desk told. */
@@ -262,129 +607,18 @@ export function startReadingOn(root) {
     document.dispatchEvent(new CustomEvent(READ_ON_EVENT, { detail: { type: "loaded", book, chapter: entry.chapter, box: entry.text } }));
   }
 
-  /* ── Loading on ──────────────────────────────────────────────────── */
-
-  const busy = { 1: null, [-1]: null };
-  const stalled = { 1: false, [-1]: false };
-  let endBlock = null;
-
-  /** What keeps the reader's line where it is through a change above it: call it after the change. */
-  function lineHold() {
-    const line = readingLine([text.querySelector("sup.vn")].filter(Boolean));
-    const entry = entries.find((e) => bottomOf(e) > line) ?? entries.at(-1);
-    // Its last part, not its top: the page's own heading, its first part,
-    // grows once a chapter is above it (ScriptureHeader.astro), and only the
-    // text below takes the whole change, wherever the line is (on a phone
-    // the app banner can put it above that heading).
-    const ref = entry.parts.at(-1);
-    const was = ref.getBoundingClientRect().top;
-    return () => {
-      const delta = ref.getBoundingClientRect().top - was;
-      if (Math.abs(delta) >= 1) window.scrollBy({ top: delta, left: 0, behavior: "instant" });
-    };
-  }
-
-  /** The book's way on, after its last chapter, once that has loaded. */
-  function placeEnd() {
-    if (endBlock || !endTemplate) return;
-    endBlock = make("div", "read-on__end");
-    endBlock.append(endTemplate.content.cloneNode(true));
-    after.append(endBlock);
-  }
-
-  /**
-   * Load the unit after the last entry (dir 1) or before the first (-1).
-   * Resolves once it is on the page (or has failed, or there is none).
-   */
-  function load(dir) {
-    if (busy[dir]) return busy[dir];
-    if (stalled[dir]) return Promise.resolve();
-    const edge = dir > 0 ? entries.at(-1) : entries[0];
-    const unit = unitBeside(units, dir > 0 ? edge.unit.chapters.at(-1) : edge.unit.chapters[0], dir);
-    if (!unit) {
-      if (dir > 0) placeEnd();
-      return Promise.resolve();
-    }
-    const job = (async () => {
-      let entry = null;
-      try {
-        entry = unit.draft ? draftEntry(unit) : chapterEntry(unit, await fetchPage(unit.chapters[0]));
-        if (!entry) entry = draftEntry({ ...unit, draft: true });
-      } catch {
-        entry = failedEntry(unit, dir);
-        stalled[dir] = true;
-      }
-      if (dir > 0) {
-        after.insertBefore(entry.parts[0], endBlock);
-        entries.push(entry);
-        attach(entry);
-        if (!unitBeside(units, unit.chapters.at(-1), 1) && entry.kind !== "failed") placeEnd();
-      } else {
-        const hold = lineHold();
-        before.prepend(entry.parts[0]);
-        entries.unshift(entry);
-        attach(entry);
-        // Before the hold measures: it may grow the page's own heading.
-        html.setAttribute("data-read-on-above", "");
-        hold();
-      }
-    })().finally(() => {
-      busy[dir] = null;
-      schedule();
-    });
-    busy[dir] = job;
-    return job;
-  }
-
-  /** Load what the reader is nearing: below as they read on, above as they scroll up near the top. */
-  function nearing(up) {
-    const room = window.innerHeight;
-    if (bottomOf(entries.at(-1)) < room * BELOW) load(1);
-    if (up && topOf(entries[0]) > -room * ABOVE) load(-1);
-  }
-
-  /* ── Where the reader is ─────────────────────────────────────────── */
-
-  const lineNow = () => readingLine([text.querySelector("sup.vn")].filter(Boolean));
-
-  function entryAt(line) {
-    const at = indexAtLine(
-      (function* () {
-        for (const e of entries) yield topOf(e);
-      })(),
-      line,
-    );
-    return entries[Math.max(0, at)];
-  }
-
-  /**
-   * The verse at the line in an entry, read from the verses' `[data-verse]`
-   * spans, never their numbers, which the Display tray may hide; 0 above the
-   * first.
-   */
-  function verseIn(entry, line) {
-    if (!entry.text) return 0;
-    const spans = entry.text.querySelectorAll("[data-verse]");
-    const at = indexAtLine(
-      (function* () {
-        for (const s of spans) yield firstTop(s);
-      })(),
-      line,
-    );
-    return at < 0 ? 0 : Number.parseInt(spans[at].dataset.verse, 10) || 0;
-  }
-
-  /** Where Continue reading records the reader: null on a draft's or a failed entry. */
-  function placeNow() {
-    const line = lineNow();
-    const entry = entryAt(line);
-    if (entry.kind !== "page" && entry.kind !== "chapter") return null;
-    return { book, chapter: entry.chapter, verse: verseIn(entry, line) || null };
+  /** A draft entry's line: its Greek in Study. */
+  function draftLine(unit) {
+    const greek = draftGreekLink(unit);
+    const line = make("p", "read-on__stub read-on__greek");
+    const link = make("a", "kit-inline", greek.label);
+    link.href = greek.href;
+    line.append(link);
+    return line;
   }
 
   /* ── Following the reader ────────────────────────────────────────── */
 
-  let current = page;
   let moved = false; // the address has left the page's own
 
   const historyState = () => (history.state && typeof history.state === "object" ? history.state : {});
@@ -467,87 +701,47 @@ export function startReadingOn(root) {
     document.dispatchEvent(new CustomEvent(READ_ON_EVENT, { detail: { type: "place", book, chapter: n } }));
   }
 
-  function follow() {
-    const line = lineNow();
-    const entry = entryAt(line);
-    const verse = verseIn(entry, line);
-    html.style.setProperty("--read-progress", String(bookProgress(book, entry.chapter, verse)));
-    if (entry === current) return;
-    current = entry;
-    showPlace(entry);
-    setAddress(entry);
-  }
-
-  let frame = 0;
-  let lastY = window.scrollY;
-  function tick() {
-    frame = 0;
-    const y = window.scrollY;
-    // The scroll keepReadingPlace makes to hold the reader's line (a smaller
-    // size, the numbers turned off) is not the reader's: near the top it
-    // would read as a scroll up and load the chapter above unasked (Q107).
-    const up = y < lastY && !isHoldingPlace();
-    lastY = y;
-    follow();
-    nearing(up);
-  }
-  function schedule() {
-    if (!frame) frame = requestAnimationFrame(tick);
-  }
-
-  window.addEventListener("scroll", schedule, { passive: true });
-  window.addEventListener("resize", schedule, { passive: true });
-
-  // At the page's top a scroll up moves nothing, so no scroll event says the
-  // reader wants the chapter before: the wheel, a finger drawn down, and the
-  // keys that scroll up say it instead. A key a control has already used
-  // scrolls nothing and says nothing (the Display tray's rows of choices take
-  // Home and the arrows themselves, display-tray.js).
-  const atTop = () => window.scrollY < window.innerHeight * ABOVE;
-  const wantAbove = () => {
-    if (atTop()) load(-1);
-  };
-  window.addEventListener("wheel", (e) => {
-    if (e.deltaY < 0) wantAbove();
-  }, { passive: true });
-  let touchY = null;
-  window.addEventListener("touchstart", (e) => {
-    touchY = e.touches[0]?.clientY ?? null;
-  }, { passive: true });
-  window.addEventListener("touchmove", (e) => {
-    const y = e.touches[0]?.clientY;
-    if (touchY != null && y != null && y - touchY > 12) wantAbove();
-  }, { passive: true });
-  window.addEventListener("keydown", (e) => {
-    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (!["ArrowUp", "PageUp", "Home"].includes(e.key) && !(e.key === " " && e.shiftKey)) return;
-    const t = e.target;
-    if (t instanceof Element && t.closest("input, textarea, select, [contenteditable], [role=listbox], [role=menu], [role=grid], dialog")) return;
-    wantAbove();
+  const reading = readOn({
+    book,
+    units,
+    before,
+    after,
+    first: page,
+    parts: chapterParts,
+    attach,
+    draftLine,
+    titleTail,
+    view: {
+      line: () => readingLine([text.querySelector("sup.vn")].filter(Boolean)),
+      top: () => 0,
+      height: () => window.innerHeight,
+      y: () => window.scrollY,
+      by: (dy) => window.scrollBy({ top: dy, left: 0, behavior: "instant" }),
+      reveal: (el) => el.scrollIntoView({ block: "start", behavior: "instant" }),
+    },
+    listen: window,
+    holding: isHoldingPlace,
+    end: endTemplate ? () => endTemplate.content.cloneNode(true) : null,
+    onLook: ({ entry, verse }, changed) => {
+      html.style.setProperty("--read-progress", String(bookProgress(book, entry.chapter, verse)));
+      if (!changed) return;
+      showPlace(entry);
+      setAddress(entry);
+    },
+    // Before the hold measures: it may grow the page's own heading.
+    onAbove: () => html.setAttribute("data-read-on-above", ""),
+    unreachable: (n) => window.location.assign(`/${book}-${n}/`),
   });
+  window.addEventListener("resize", reading.schedule, { passive: true });
+
+  /** Where Continue reading records the reader: null on a draft's or a failed entry. */
+  function placeNow() {
+    const at = reading.where();
+    if (!at || (at.entry.kind !== "page" && at.entry.kind !== "chapter")) return null;
+    return { book, chapter: at.entry.chapter, verse: at.verse || null };
+  }
 
   /* ── Turning chapters ────────────────────────────────────────────── */
-
-  /** Go to the start of chapter `n` in this book, loading it (and what lies between) first. */
-  async function goTo(n) {
-    let entry = entryFor(n);
-    const dir = n > current.chapter ? 1 : -1;
-    while (!entry) {
-      const count = entries.length;
-      await load(dir);
-      entry = entryFor(n);
-      if (entries.length === count) break;
-    }
-    if (!entry || entry.kind === "failed") {
-      window.location.assign(`/${book}-${n}/`);
-      return;
-    }
-    entry.parts[0].scrollIntoView({ block: "start", behavior: "instant" });
-    // The page's own h1 takes focus as a loaded chapter's heading does.
-    if (entry.heading && !entry.heading.hasAttribute("tabindex")) entry.heading.tabIndex = -1;
-    entry.heading?.focus({ preventScroll: true });
-    follow();
-  }
 
   const chapterIn = (href) => {
     const m = /^\/([a-z0-9]+)-(\d+)\/?$/.exec(new URL(href, window.location.href).pathname);
@@ -564,7 +758,7 @@ export function startReadingOn(root) {
       const n = chapterIn(turn.getAttribute("href"));
       if (!n) return;
       e.preventDefault();
-      goTo(n);
+      reading.goTo(n);
       return;
     }
 
@@ -610,6 +804,7 @@ export function startReadingOn(root) {
     // The Study Desk's prints are of the page's own chapter (print-notes.js,
     // print-part.js); a plain print is of the chapter being read.
     const desk = html.hasAttribute("data-desk-print") || html.hasAttribute("data-desk-part");
+    const current = reading.current();
     const entry = !desk && current.kind === "chapter" ? current : page;
     html.setAttribute("data-read-on-print", "");
     for (const el of entry.parts) el.setAttribute("data-read-on-printing", "");
@@ -640,7 +835,7 @@ export function startReadingOn(root) {
     if (!moved) return;
     const at = placeNow();
     try {
-      history.replaceState({ ...historyState(), readOn: { book, chapter: current.chapter, verse: at?.verse ?? null } }, "");
+      history.replaceState({ ...historyState(), readOn: { book, chapter: reading.current().chapter, verse: at?.verse ?? null } }, "");
     } catch {
       /* nothing kept: the page opens at the chapter's top */
     }
@@ -662,9 +857,9 @@ export function startReadingOn(root) {
   // The first look, once the page has its layout; then the next chapter's
   // page is fetched ahead, so reading on never waits on it.
   requestAnimationFrame(() => {
-    lastY = window.scrollY;
-    follow();
-    nearing(false);
+    reading.still();
+    reading.look();
+    reading.nearing(false);
     const next = unitBeside(units, data.chapter, 1);
     if (next && !next.draft) fetchPage(next.chapters[0]).catch(() => {});
   });

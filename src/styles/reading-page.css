@@ -3,9 +3,13 @@
    "The reading page" and "A whole book"): a chapter's page reads on into
    the chapters around it. src/scripts/read-on.js loads them below and
    above (src/layouts/CLAUDE.md); this sheet draws what it adds and how a
-   chapter's page looks around them. Imported by [slug].astro alone, and
-   held to the spacing scale (test/featherboa-spacing.test.js). The three
-   columns are ScriptureLayout.astro's, beside the column's own width.
+   chapter's page looks around them. Imported by [slug].astro, and added
+   as text by Study's LIT tab (desk/lit-pane.js), which reads on with the
+   same module: only the rules not scoped to the page reach it (a
+   chapter's heading, a run of drafts, a chapter that didn't load, a
+   footnote in the margin). Held to the spacing scale
+   (test/featherboa-spacing.test.js). The three columns are
+   ScriptureLayout.astro's, beside the column's own width.
    ========================================================= */
 
 /* While chapters load into the page, read-on.js holds the reader's line

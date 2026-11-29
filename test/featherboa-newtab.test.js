@@ -57,7 +57,7 @@ test("it is drawn on screen only, after a new-tab link and after held punctuatio
   const selector = screen.slice(0, screen.indexOf("{"));
   assert.match(selector, /a\[target="_blank"\]:not\(/);
   assert.match(selector, /\.newtab-tail::after/);
-  for (const off of [":has(img, picture, .desk-newtab, .desk-open-icon)", ".kit-icon", ".social-links a", ".litab__cta", ".apps a", ".desk-lit__heading a", ".newtab-tail > a"]) {
+  for (const off of [":has(img, picture, .desk-newtab, .desk-open-icon)", ".kit-icon", ".social-links a", ".litab__cta", ".apps a", ".newtab-tail > a"]) {
     assert.ok(selector.includes(off), `kept off ${off}`);
   }
   assert.match(blockAt(screen, screen.lastIndexOf(".newtab-tail::after {")), /background-color:\s*var\(--link\)/, "held punctuation is the sentence's, so the mark names the link's color");
