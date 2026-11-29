@@ -949,7 +949,9 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        Footnotes, This verse and Greek follow the LIT tab last moved in**
        (`lit`, `FOLLOWERS`) unless "Follow reading" is off, which pins the
        tab to its passage (`pin.at`; CT-12). Each count keeps its own widths,
-       as fractions. A layout from the tree of split panes opens through
+       as fractions; beside a sheet the pane keeps pixels (`side`, 320 at
+       first) and is never wider than a third, so the sheet keeps two thirds
+       (`sideMax`; BVJ, 2026-11-29). A layout from the tree of split panes opens through
        `migrateLayout`: its panes in reading order, at most three, sheets and
        collections left out, Reading's marks still off; "My default" is not
        read. A new kind or rule goes there, never in the page.

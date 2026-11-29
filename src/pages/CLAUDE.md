@@ -142,6 +142,16 @@ about who makes the site**: BVJ dropped the drafted sentences on AI and on
 who translates, with their section (`SITE-FEATHERBOA-BUILD.md`, Q2), so
 words of that kind are BVJ's to add.
 
+## Courses (`courses.astro`)
+
+**Hidden until a course opens** (BVJ, 2026-11-29: "courses should be kept
+out of the footer, search, and sitemap," and "no index until courses are
+developed"): in no menu (`places.mjs`) and not in the footer, out of
+Pagefind (Layout's default), out of the sitemap (`astro.config.mjs`), and
+noindex; nothing links to it (`test/courses-hidden.test.js`). Its words are
+BVJ's. When a course opens it joins Learn (`SITE-FEATHERBOA.md`, "Names"),
+and all of this is undone together.
+
 ## The What's New page (`whats-new.astro`)
 
 `/whats-new` is news that is not a change to the text: site and app updates,

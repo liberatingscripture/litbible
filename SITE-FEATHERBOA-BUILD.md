@@ -336,7 +336,12 @@ book."
 - **The place line**: "John ▾ / Chapter 1 ▾," ‹ ›, Search, Notebook (with
   the Study preview), and "Study Romans 8" (linking `/desk` until Phase 9
   moves it to `/study`). The reading row's search box and Chapter View's
-  toolbar go.
+  toolbar go. (This order was out of date when written: the record had
+  Search · ‹ › · Notebook, and the build followed the record, FP-28; the
+  docs audit of 2026-11-29 found it. BVJ's order of 2026-11-29 replaces
+  both: the picker, ‹ › right after it, Search over the text's right edge
+  as the page opens it, then the Notebook and "Study John 3";
+  `SITE-FEATHERBOA.md`, "Decided later, outside a checkpoint.")
 - **The picker**: one panel, from the book's name, G, or the header's Read;
   the typing field first (the 404 page's `resolveMistypedPath`, "Matthew
   intro," and "Search for ‘…’" when it isn't a passage), Continue reading,
@@ -811,6 +816,11 @@ Read View has already retired in Phase 4.
   note about `/license` and the Sheets' font set, what is left of
   `STUDY-DESK.md`'s "Before launch," and Cloudflare's 404s and
   `/read/<book>` traffic to watch in the first weeks.
+- **The testers' preview checklists rewritten**: the long tester list and
+  the short friends list (Claude docs outside the repo, not repo files)
+  describe today's screens, so they are rewritten for the new ones after
+  the build, as proposal 21 counted among its costs (the docs audit of
+  2026-11-29, A6).
 - **The queue to BVJ.**
 - **BDR's notes, word for word** (BVJ passed them on, 2026-11-29, to be
   addressed here):
@@ -880,6 +890,10 @@ audit:
 - **A Mac with Safari and VoiceOver**, and a screen reader pass on the
   place line, the picker, and the margin notes.
 - **Paper**: a printed chapter and a printed sheet, on a real printer.
+- **Projecting a shared sheet from a phone**: Present mirrored to a screen
+  (AirPlay or an HDMI adapter on an iPhone, Cast or USB-C video out on
+  Android), turned sideways, the phone staying awake (`SITE-FEATHERBOA.md`,
+  "Shared sheets"; the docs audit of 2026-11-29, C1).
 - **The words** marked as drafts in the queue.
 
 ## The queue
@@ -3650,6 +3664,48 @@ Entered by the run:
   “Add a note on verse 16 with this word” (`desk-note-from-greek.mjs`,
   which the test's pattern misses); and Phase 13's first-use texts, which
   say “LIT pane.” Recommendation: as planned.
+- **Q330. Where ‹ › sit on the Read page's line** (BVJ's notes,
+  2026-11-29; FP-28, BP-25). BVJ offered two places: “directly follow the
+  picker, which will mean it shifts location as the book titles change
+  lengths, or have it right-aligned with the default seam between the left
+  pane (margin notes) and the center pane (text).” Built: right after the
+  picker, 12px on. The seam is the text column's left edge as the page
+  opens: about 316px from the window's left at 1,440, 236 at 1,280, 139 at
+  1,150, and 89 at 1,100 (16 less where Study moves the column for the
+  Notebook). “John ▾ / Chapter 3 ▾” ends near 195px, so arrows ending at
+  the seam would meet the picker in any window under about 1,360px, and a
+  long name (“1 Thessalonians ▾ / Chapter 5 ▾”) at every width; there they
+  would have to fall back to following the picker, jumping when the window
+  or the book crossed the line. Following the picker, they move only as
+  the picker's own words do. Other choice: the seam where it fits, the
+  picker's end below that. Cost: one rule in `header.css` and its test.
+  Recommendation: as built.
+- **Q331. Study's height** (BVJ's notes, 2026-11-29; BP-27). BVJ's lines
+  cover Study in so many words (“That should be the same for the Study
+  screen also”); the height was said of the Notebook (“it should always be
+  what its current maximum height would be”). Built for Study too: the
+  sidebar and the panes are always the window's height less the title row,
+  which sticks at the window's top, so their lines meet the row's line and
+  the notice's; the page scrolls on to the notice and the footer, and the
+  panes' tops go up under the row. Before, the panes stopped a gutter
+  short of the window and grew as the header left (BVJ, 2026-10-21 and
+  2026-10-22). Other choice: the old growing height, with lines. Cost:
+  `fitHeight` in `desk-page.js` and `desk-frame.css`. Recommendation: as
+  built, since a fixed height keeps the panes' foot line still as the
+  header comes and goes.
+- **Q332. Three small things from the mocks** (the docs audit of
+  2026-11-29, A1, A3, A5; each an aside or a mock's detail BVJ never took
+  up). (1) **A tint behind Study's panes**: proposal 3 said one could set
+  them apart; BVJ's “just the background separated by lines” of
+  2026-11-29 answers it. Built: none. Recommendation: none. (2) **Go
+  deeper's arrival tint**: the James mock tinted "This chapter" green for a
+  moment when Go deeper opened it, so the eye finds it; the record names
+  where it lands, not the tint. Built: none. Recommendation: the brief
+  tint a verse gets when a link lands on it, reused; small. (3)
+  **Double-clicking a pane line to reset it**: the Study mock did; the
+  agreed words name each line's menu and its reset (E189). Built: the menu
+  alone. Recommendation: no double-click, since a thin line is easily
+  double-clicked by accident while dragging.
 
 ## Questions answered before the run
 

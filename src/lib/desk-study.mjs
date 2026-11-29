@@ -68,6 +68,15 @@ export const MIN_WIDTH = 280;
 export const HANDLE = 6;
 /** The pane beside a sheet at first. */
 export const SIDE_WIDTH = 320;
+
+/**
+ * The widest the pane beside a sheet can be in `room` (the two panes' widths
+ * together): a third of it, so a sheet always keeps two thirds (BVJ,
+ * 2026-11-29: "Yes, cap it"), and never under MIN_WIDTH, the floor every pane
+ * has. In a room under three panes' worth the floor wins, and the sheet keeps
+ * a little less.
+ */
+export const sideMax = (room) => Math.max(MIN_WIDTH, Math.floor(room / 3));
 /** How many sheets, and how many collections, keep a state of their own. */
 export const MAX_KEPT = 20;
 /** The reason key for a count the window can't hold (desk-layout's NEEDS_TEXT key, "Needs a wider window"). */
@@ -728,7 +737,8 @@ const weightsOf = (p) => {
  * first and the one beside it second. They sum to `available` less the lines
  * between (HANDLE each), none under MIN_WIDTH. Where the room can't hold
  * them, every column is MIN_WIDTH and the page scrolls. Beside a sheet the
- * pane beside keeps its own width and the sheet takes the rest.
+ * pane beside keeps its own width, at most a third of the room (`sideMax`),
+ * and the sheet takes the rest.
  */
 export function columnWidths(state, ref, available) {
   const p = getPlace(state, ref);
@@ -738,7 +748,7 @@ export function columnWidths(state, ref, available) {
   if (room < n * MIN_WIDTH) return Array(n).fill(MIN_WIDTH);
   const r = refOf(state, ref);
   if (r.kind === "sheet") {
-    const side = Math.min(Math.max(Math.round(p.side ?? SIDE_WIDTH), MIN_WIDTH), room - MIN_WIDTH);
+    const side = Math.min(Math.max(Math.round(p.side ?? SIDE_WIDTH), MIN_WIDTH), sideMax(room), room - MIN_WIDTH);
     return [room - side, side];
   }
   return fit(weightsOf(p), room);
@@ -748,6 +758,8 @@ export function columnWidths(state, ref, available) {
  * How far the line after column `index` can go: `{ min, max, value }`, the
  * left column's width in pixels (the line's menu stops where the line does,
  * E189). Null where there is no such line or the room can't hold the columns.
+ * Beside a sheet the line stops where the pane beside reaches a third
+ * (`sideMax`), so the sheet, on the left, never goes under two thirds.
  */
 export function lineBounds(state, ref, index, available) {
   const p = getPlace(state, ref);
@@ -755,7 +767,8 @@ export function lineBounds(state, ref, index, available) {
   if (Math.floor(available) - HANDLE * (p.count - 1) < p.count * MIN_WIDTH) return null;
   const px = columnWidths(state, ref, available);
   const pair = px[index] + px[index + 1];
-  return { min: MIN_WIDTH, max: pair - MIN_WIDTH, value: px[index] };
+  const min = refOf(state, ref).kind === "sheet" ? pair - sideMax(pair) : MIN_WIDTH;
+  return { min, max: pair - MIN_WIDTH, value: px[index] };
 }
 
 /** Weights as fractions of their sum to four places, the last taking what is left: what a saved state keeps, so it reads back the same. */

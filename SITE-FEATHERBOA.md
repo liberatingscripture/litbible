@@ -939,6 +939,10 @@ row, as a sheet rising nearly to the top ("The phone").
   and Notebook would only be about a 1/2 inch lower, so people looking at
   the top right would still see it, and it would be clearly tied to the
   text.” Claude had recommended the header, on every page, and agreed.
+  (Amended 2026-11-29: the line is now the picker with ‹ › right after it,
+  then Search over the text's right edge as the page opens it, then the
+  Notebook and "Study John 3"; "Decided at Checkpoint A," "Decided later,
+  outside a checkpoint.")
 - **Pressing it, or /, opens the field in place of the line**, as the phone's
   row does today (audit F3), reading "Search the LIT, or go to a passage,"
   with results dropping below, verses first.
@@ -1620,7 +1624,9 @@ at all) were not taken.
   me"); the line under the header carries the matching name.
 - **Courses joins Learn when a course opens** (BVJ: “courses page should
   not be easily (or at all) findable for a user right now”). Until then
-  /courses is in no menu.
+  /courses is in no menu, and (BVJ, 2026-11-29: “courses should be kept
+  out of the footer, search, and sitemap,” and “no index until courses are
+  developed”) not in the footer, search, or the sitemap, and noindex.
 
 ### News in the header
 
@@ -1716,7 +1722,8 @@ the rest “yes,” and “Left Out: yes”).
 ### Left out
 
 - **The conversation, and the Luke 3:4–6 after it** (BVJ: “we can ditch
-  it”). Claude had proposed keeping it, set as two voices in type, with
+  it”; and of the passage, 2026-11-29: “Luke 3 doesn't need to be on the
+  front page”). Claude had proposed keeping it, set as two voices in type, with
   liberation left out of the pairs to keep its reveal; liberation is a
   pair instead. Its bubbles' accents, sky and ocean, were already gone
   ("Color").
@@ -1862,7 +1869,7 @@ tools have a home).
 | The list and its filters (words, kind, color, label) | Notes on "Everything"; the sidebar's Notebook opens it there |
 | Labels: make, rename, delete | "Manage labels…" beside the filters |
 | Delete all notes, all sheets, all collections, and Empty the trash now | Choosing rows, then Delete…, for what is chosen; the four bulk deletes, which reach labels and templates too, are All settings' last section ("The Notebook," which corrects this row) |
-| Back up, and Merge a backup | The sidebar foot's "Back up…," one window holding both |
+| Back up, its "Other formats" (Markdown, and Web Annotation for other tools), and Merge a backup | The sidebar foot's "Back up…," one window holding all three (the other formats were in no line here until the docs audit of 2026-11-29 named them; they keep their home with the backup, as BVJ's “as long as the tools have a home” asks) |
 | Trash (30 days) | Trash in the sidebar, opening as a tab (not drawn yet) |
 | What's new for you | The top of Notes' Everything, with the dot on Notebook (news where its subject lives, "Nothing interrupts the reader"); renamed "Changed since you marked it" ("The Notebook") |
 | The Notebook panel's start setting | All settings ("The Notebook"; missing from this table at first) |
@@ -2150,6 +2157,15 @@ things make the phone's viewer easy to miss when it is built:
 - **It must work at its floor, Safari 16.4** (the same rule), so a newer
   CSS feature in Featherboa's look needs a fallback there.
 
+**A phone presents to a room by mirroring its screen** (BVJ asked: “Would
+the shared sheet view on a phone allow projecting the presentation?”;
+Claude's answer, which BVJ heard with no reply, for information): AirPlay
+or an HDMI adapter on an iPhone, Cast or USB-C video out on Android.
+Present refits when the phone is turned sideways, and the phone stays
+awake (PR #735). There is no presenter view on a phone ("Present" gives it
+to a computer only), so a leader sees only what the room sees. It is
+untested on a real device; the build's end list carries the check.
+
 ### Where a sheet sits
 
 Claude's sixth adjustment fitted the drawing's frame into "The Study Desk":
@@ -2258,7 +2274,13 @@ the header's.
 - **Beside a sheet, the pane keeps its own width** (320px at first) and
   the page takes the rest; the Notebook and a collection start half and
   half. Every line drags, with its menu and its reset (E189). The pane
-  beside is on the right, as drawn.
+  beside is on the right, as drawn. **A sheet always keeps at least two
+  thirds of the space** (BVJ, 2026-11-29, after the docs audit: “I think
+  we're saying the same thing about sheets width,” then, of capping the
+  drag, “Yes, cap it”): the pane beside a sheet drags no wider than a third
+  of the panes' width, so BVJ's first picture, a sheet in two or three of
+  three slots and never one, holds. The Notebook and a collection
+  keep the 280px floor every pane has.
 - **The Trash is one pane**, with no Panes control: each row with
   Restore, and "Empty trash…" at the row's end, which asks first.
 - **The header's magnifier and "/" open Search beside the place's own
@@ -2816,6 +2838,57 @@ Decided later, outside a checkpoint:
   launch”; “I'd rather only build it once”). The decision, its reasons,
   and what it amends are in "Four places: the header," "The places' lists
   and About's rail."
+- **The Read page's line: ‹ › after the picker, and Search over the text**
+  (BVJ, 2026-11-29: “I think the previous/next chevrons should be on the
+  left, sitting to the right of The book and chapter dropdown picker,”
+  offering two places, “directly follow the picker, which will mean it
+  shifts location as the book titles change lengths, or have it
+  right-aligned with the default seam between the left pane (margin notes)
+  and the center pane (text)”; and “the magnifying glass on Read pages
+  should be above the text column, right-aligned to the column width,”
+  “over the right edge of where the text pane is located AT ITS DEFAULT
+  SETTING; it should not move if the user resizes the panes”). The line is
+  “John ▾ / Chapter 3 ▾ ‹ ›,” then Search, the end of its word on the
+  text's right edge as the page opens it (the window, the reader's size
+  and face, and Study's move for the Notebook move it, and a dragged line
+  never does), then the Notebook and "Study John 3" at the line's right.
+  Where Search would meet the passage or the commands it stays with the
+  commands. The arrows follow the picker as built; which of BVJ's two
+  places they take is the queue's Q330. This replaces "Search on a reading
+  page"'s order (Search · ‹ › · Notebook) and FP-28's.
+- **Panes are parted by lines, not boxes, on the Read page and in Study**
+  (BVJ, 2026-11-29: “the panes with lines like the notebook panel and the
+  ones on Study shouldn't be boxes with rounded corners. They should be
+  just the background separated by lines that intersect at right angles,
+  so the right pane (notebook) should not be enclosed by its own box. It
+  should be separated from the text by the thin line, and that line should
+  intersect with the horizontal line that serves as a progress bar at the
+  top, and another horizontal line that separates the license bar from the
+  text. That should be the same for the Study screen also.”). The
+  Notebook beside the text has the page's background and a hairline down
+  its left, from the place line's progress line to the license band's
+  line, beside every chapter the page holds (BVJ's bug of the same day: “if
+  I use the passage picker to navigate to John 3, then the notebook pane
+  only shows the notebook at chapter 3 and later, but not in chapters 1 or
+  2,” fixed). In Study the sidebar and the panes have no box, parted by
+  lines that meet the title row's line and the notice's. A pane floating
+  over the text, in a window too narrow for three, keeps its card.
+- **The Notebook beside the text is always its full height, and not
+  resizable** (BVJ, 2026-11-29: “For the notebook, it should always be what
+  its current maximum height would be, and if scrolling above or below
+  where it can show that much, the rest should be hidden above or below
+  the screen,” and “it shouldn't be height adjustable anymore”): the
+  window's height less the place line, pinned under the line; while the
+  header shows, its foot is below the window, and at the license band its
+  head goes up under the line. **Study takes the same rule**, the build's
+  reading of “the same for the Study screen”: the sidebar and the panes
+  are the window's height less the title row, which sticks at the window's
+  top, so the notice and the footer are reached by scrolling the page and
+  the panes' tops go up under the row (queue Q331).
+- **A sheet keeps at least two thirds of Study's space; Luke 3:4–6 is off
+  the front page; /courses is hidden until a course opens** (BVJ,
+  2026-11-29, answering the docs audit by the session that wrote this
+  record): "The places," "Left out," and "Names" carry each in BVJ's words.
 
 ## Decided at Checkpoint A (2026-11-28)
 
@@ -2960,8 +3033,9 @@ a section above, this one holds.
   location, even though the site is actually navigating. My paragraph
   explaining the project and its heading, and the logo can be retired.”).
   Built (516d168a): the header's Read is a link to /read, which has a chapter's
-  header and place line (“Read / Books,” then Search and ‹ ›, drawn
-  unavailable) and on a phone its two bars, with the passage picker at
+  header and place line (“Read / Books,” then ‹ ›, drawn unavailable, and
+  Search over the picker's right edge, in the order of 2026-11-29 below)
+  and on a phone its two bars, with the passage picker at
   full size where the chapter and its margins would be. A chapter picked
   is fetched as the reader points at it, so it opens under the same header
   and line where the grid was. The emblem, the heading, and the lede are

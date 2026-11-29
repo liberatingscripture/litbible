@@ -77,6 +77,8 @@ export default defineConfig({
         if (slug === 'unsubscribe') return false; // noindex utility page
         if (slug === 'contact/thanks') return false; // noindex form-success page
         if (slug === 'app-support/thanks') return false; // noindex form-success page
+        // Courses, hidden until a course opens (BVJ, 2026-11-29; courses.astro)
+        if (slug === 'courses') return false;
         // The account-deletion page (noindex and unlinked until accounts open)
         if (slug === 'delete-account') return false;
         // The account page and the page a device's QR code leads to (noindex, closed until accounts open)

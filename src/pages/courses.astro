@@ -1,4 +1,8 @@
 ---
+// Hidden until a course opens (BVJ, 2026-11-29: "courses should be kept out
+// of the footer, search, and sitemap," and "no index until courses are
+// developed"): in no menu or footer (places.mjs), out of Pagefind (Layout's
+// default), out of the sitemap (astro.config.mjs), and noindex.
 import Layout from "../layouts/Layout.astro";
 import "../styles/pages/courses.css";
 ---
@@ -6,6 +10,7 @@ import "../styles/pages/courses.css";
 <Layout
   title="Courses | Liberation and Inclusion Translation"
   description="Courses that connect the dots behind the Liberation and Inclusion Translation—coming soon. Sign up for email updates."
+  robotsNoindex={true}
 >
   <div class="courses-page">
     <header class="courses-hero">

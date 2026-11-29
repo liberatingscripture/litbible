@@ -10,7 +10,7 @@ import {
   migrateLayout, moveTab, moveTabTo, moveTargets, neededWidth, offerGroups, offers, openInScripture, openPlace,
   openThing, openingPlace, parseAddress, passageOf, paneNames, placeAddress, readState, resetLine, samePlace, searchFromHeader,
   selectTab, setCount, setFolded, setFollowing, setGreekWord, setLitAt, setPlacePassage, setTabMark, setTabQuery, setTabScope,
-  setTabRecord, setWorking, showBeside, tabHides, tabsOf, withPlace, writeState,
+  setTabRecord, setWorking, showBeside, sideMax, tabHides, tabsOf, withPlace, writeState,
 } from "../src/lib/desk-study.mjs";
 
 const SCRIPTURE = { kind: "scripture" };
@@ -458,16 +458,46 @@ test("beside a sheet the pane keeps its own width, 320px at first, and the sheet
   let s = openPlace(freshState(), sheet("s1"), { memberOf: ["c1"] });
   assert.deepEqual(columnWidths(s, sheet("s1"), 1100), [1100 - HANDLE - SIDE_WIDTH, SIDE_WIDTH]);
   assert.deepEqual(columnWidths(s, sheet("s1"), 1800), [1800 - HANDLE - SIDE_WIDTH, SIDE_WIDTH], "the pane doesn't grow with the window");
-  s = dragLine(s, sheet("s1"), 0, -100, 1100);
-  assert.deepEqual(columnWidths(s, sheet("s1"), 1100)[1], 420);
+  s = dragLine(s, sheet("s1"), 0, -30, 1100);
+  assert.deepEqual(columnWidths(s, sheet("s1"), 1100)[1], 350);
   assert.ok(!lineIsDefault(s, sheet("s1"), 0));
-  assert.equal(getPlace(s, sheet("s1")).side, 420);
+  assert.equal(getPlace(s, sheet("s1")).side, 350);
   s = resetLine(s, sheet("s1"), 0);
   assert.equal(columnWidths(s, sheet("s1"), 1100)[1], SIDE_WIDTH);
   assert.equal("side" in getPlace(s, sheet("s1")), false);
-  s = dragLine(s, sheet("s1"), 0, -5000, 700);
-  assert.deepEqual(columnWidths(s, sheet("s1"), 700), [MIN_WIDTH, 700 - HANDLE - MIN_WIDTH], "the sheet's pane keeps its minimum too");
   assert.deepEqual(columnWidths(setCount(s, sheet("s1"), 1), sheet("s1"), 700), [700]);
+});
+
+test("a sheet always keeps two thirds: the pane beside drags no wider than a third (BVJ, 2026-11-29)", () => {
+  let s = openPlace(freshState(), sheet("s1"), { memberOf: ["c1"] });
+  const room = 1100 - HANDLE;
+  const third = Math.floor(room / 3);
+  assert.equal(sideMax(room), third);
+  assert.deepEqual(lineBounds(s, sheet("s1"), 0, 1100), { min: room - third, max: room - MIN_WIDTH, value: room - SIDE_WIDTH });
+  s = dragLine(s, sheet("s1"), 0, -5000, 1100);
+  assert.deepEqual(columnWidths(s, sheet("s1"), 1100), [room - third, third], "the line stops at a third");
+  assert.equal(getPlace(s, sheet("s1")).side, third);
+  assert.ok(columnWidths(s, sheet("s1"), 1100)[0] >= (2 * room) / 3 - 1, "the sheet keeps two thirds");
+  // A wider pane kept from a wider window is held to the third of a narrower one.
+  s = dragLine(s, sheet("s1"), 0, -5000, 1800);
+  assert.equal(getPlace(s, sheet("s1")).side, Math.floor((1800 - HANDLE) / 3));
+  assert.deepEqual(columnWidths(s, sheet("s1"), 1100), [room - third, third]);
+  // Dragged the other way, the sheet can take all but the pane's floor.
+  s = dragLine(s, sheet("s1"), 0, 5000, 1100);
+  assert.deepEqual(columnWidths(s, sheet("s1"), 1100), [room - MIN_WIDTH, MIN_WIDTH]);
+  // In a room under three panes' worth the floor wins: the pane beside keeps
+  // its 280px and can't be dragged wider, and the sheet keeps the rest.
+  s = dragLine(s, sheet("s1"), 0, -5000, 700);
+  assert.deepEqual(columnWidths(s, sheet("s1"), 700), [700 - HANDLE - MIN_WIDTH, MIN_WIDTH]);
+  assert.deepEqual(lineBounds(s, sheet("s1"), 0, 700), { min: 700 - HANDLE - MIN_WIDTH, max: 700 - HANDLE - MIN_WIDTH, value: 700 - HANDLE - MIN_WIDTH });
+});
+
+test("the Notebook and a collection keep the 280px floor alone: no third", () => {
+  let s = openPlace(freshState(), NOTEBOOK);
+  s = setCount(s, NOTEBOOK, 2, { available: 1100 });
+  assert.deepEqual(lineBounds(s, NOTEBOOK, 0, 1100), { min: MIN_WIDTH, max: 1100 - HANDLE - MIN_WIDTH, value: (1100 - HANDLE) / 2 });
+  s = dragLine(s, NOTEBOOK, 0, 5000, 1100);
+  assert.deepEqual(columnWidths(s, NOTEBOOK, 1100), [1100 - HANDLE - MIN_WIDTH, MIN_WIDTH]);
 });
 
 test("the Notebook and a collection start half and half", () => {
