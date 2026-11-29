@@ -1502,7 +1502,10 @@ New page), and took the answers (“2, yes / 3, yes … / 5, yes”).
   falls away, since every chapter reads on into the next ("A whole book").
 - **Learn, Study, and About open menus, and keep their ▾.** No address
   changes, so no page gathers Learn's or About's pages for the word to lead
-  to. **Study's rows are the Study sidebar's places**: Scripture, Notebook,
+  to. (Amended 2026-11-29: still no such page, but on a page in Learn or
+  About the place's name in the line under the header lists the place's
+  pages, and four of About's pages have a rail of them; "The line under
+  the header," "The places' lists and About's rail.") **Study's rows are the Study sidebar's places**: Scripture, Notebook,
   Sheets, and Collections ("Study and its places"). So the decisions that
   assumed a Study menu hold: "New" beside a Study feature and "Take the
   tour" for a first-time visitor ("Nothing interrupts the reader"), and
@@ -1542,6 +1545,64 @@ New page), and took the answers (“2, yes / 3, yes … / 5, yes”).
   line says "John 1" over its heading.
 - **A page in no menu marks no place**: Privacy, the Terms of Use, the
   account pages, and the 404 page.
+
+#### The places' lists and About's rail (decided 2026-11-29)
+
+BVJ asked whether Study's side panel and places would suit the rest of the
+site: “What if we did the same thing with ‘Learn’ as a single frame with a
+side panel, and the podcast page, articles, and glossary were Places
+there? And the same with About, and having the pages currently in the
+dropdown menu under About as Places there?” Fable's read, asked for as an
+independent opinion: the wish behind it is sound (a reader sees where they
+are and what else is there), but Study's frame is the wrong vehicle. Its
+sidebar is there because Study is a workspace a reader moves around in
+all sitting, on a computer; Learn's and About's pages are read once, often
+by someone arriving from a search or a shared link, and often on a phone,
+where a sidebar can only fold into the menu the header already has. It
+recommended the smaller thing below, and trying the rail after launch.
+BVJ: “I'm not worried about it pushing back launch. I'd rather only build
+it once.” “Go with Fable's recommendation,” “other than the part about
+waiting until after launch.” The opinion's two other alternatives (rows
+of a place's pages at each page's foot, and pages with no side navigation
+at all) were not taken.
+
+- **Learn and About get no frame.** The sidebar, its places, and their
+  panes stay Study's alone, so the sidebar keeps meaning "your workspace."
+  No page gathers Learn's or About's pages, as before.
+- **On a page in Learn or About, the place's name in the line under the
+  header is a menu of the place's pages**: "About ▾ / License," "Learn ▾ /
+  Glossary." It lists what the header's menu lists, by the same names in
+  the same order, from the one list (`src/lib/places.mjs`), with the
+  page's own row marked; under an article, Articles' row is the marked
+  one ("Learn ▾ / Articles," Articles still the link up). This **amends
+  the first rule above**, where the place was plain words, and it is the
+  same grammar as Study's "Sheets ▾": a part with ▾ lists what sits beside
+  the page. Where the page's own name is already a menu of its parts, the
+  line has both ("About ▾ / The LIT ▾ / About this site," "Learn ▾ /
+  Glossary ▾ / trust"), one open at a time.
+- **It is the same on a phone**, where the line already shows on these
+  pages: the list hangs from the line's own edges, as the glossary's does
+  on a narrow phone. The header's menu sheet is unchanged.
+- **Read's and Study's lines don't change.** Read has no menu (its line's
+  parts open the passage picker, and /read's says "Read / Books"), Study's
+  sidebar lists its places, and a page in no place still names itself
+  alone.
+- **About's four pages that are read through have a rail of About's
+  pages**: The LIT (/about), Commitments, License, and The Collective, on
+  a computer (from 1100px, as the reading page's quiet side begins there).
+  It is the reading page's 220 quiet side at the left of the page: plain
+  links in the controls' face, the page's own marked as a menu's row is
+  marked (not with the sidebar's tint and green bar, which stay Study's),
+  staying in view under the header and the line as the reader scrolls. It
+  lists all of About's pages, as the menu does. Narrower than 1100px there
+  is no rail, and the line's "About ▾" is the way to the same pages. It
+  never folds, holds nothing of the reader's, and remembers nothing.
+- **The rail adds navigation and changes no words.** Each of the four
+  pages keeps its text, its headings, and its approved layout (/about's
+  essay and its contents line, Commitments' grid, the Collective's moving
+  row, License's column); the page's own content sits in what is left
+  beside the rail, centered in the window wherever there is room for
+  that.
 
 ### Names
 
@@ -2748,6 +2809,13 @@ Decided later, outside a checkpoint:
   the words they had. The notice at the end of the Read page and Study,
   the whole credit on /license, and the notice at the end of a print
   stay as they were.
+- **Learn and About get no Study-style frame; the place's name in the
+  line under the header becomes a menu of its pages, and four of About's
+  pages get a rail, all built before launch** (BVJ, 2026-11-29: “Go with
+  Fable's recommendation,” “other than the part about waiting until after
+  launch”; “I'd rather only build it once”). The decision, its reasons,
+  and what it amends are in "Four places: the header," "The places' lists
+  and About's rail."
 
 ## Decided at Checkpoint A (2026-11-28)
 

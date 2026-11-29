@@ -137,6 +137,7 @@ Build the right-hand side.
 | A "Select" button for the desk's lists | Choosing rows, then acting ("The Notebook," "Select, then act") |
 | The bulk deletes on choosing rows | All settings' last section, "Delete in bulk" ("The Notebook") |
 | News behind a dot beside About | Marked where its subject lives; Release Notes and the What's New page placed in "Four places: the header" |
+| The line under the header naming the place in plain words, "About / Contact" ("The line under the header") | On a page in Learn or About the place is a menu of its pages, "About ▾ / Contact," and four of About's pages have a rail ("The places' lists and About's rail") |
 | "My Notes," "My Notebook," "Scripture page(s)" (E70, BA138, E130) | "Notes," "Notebook," "the Read page" ("Controls," "Study and its places") |
 
 Two pairs the record had left unsettled are settled in its last decided
@@ -550,6 +551,146 @@ retirement. The largest phase; `src/scripts/desk/` is some 47,000 lines and
   2026-11-27), the help page rewritten for the new frame, and "Chapter
   View" and "Read View" out of every label. Privacy's four and the Terms'
   one included.
+
+### Phase 9f: The places' lists on Learn and About, and About's rail
+
+"Four places: the header," "The places' lists and About's rail" (BVJ,
+2026-11-29; the ledger's HD-37 to HD-45). It is the public site's, reopening
+Phases 3 and 7, and it comes after 9e (help and words) for two reasons: 9d
+built the title row's "Sheets ▾" and "Collections ▾," the grammar this
+matches, and nothing in Phases 10 to 14 depends on it, so it is built once
+the title row is settled and seen at Checkpoint B with the rest. It is named
+9f because 9e is Phase 9's help and words (the ledger's notes, Q213, Q245,
+Q271). No Study code is touched,
+and **shared reader code imports nothing of the desk's**: the list is the
+contents line's native `<details>`, not `study-tabs.js`'s `floatMenu`.
+
+**The list under the place's name** (HD-38 to HD-41):
+
+- `src/lib/places.mjs`: `placeOf()` also answers `list`, true for a page in
+  Learn or About (a row's own page, or a page inside a row), false for
+  Read, Study, and a page in no place. No new list of pages: the rows are
+  the place's `rows`, as the header's menu reads them.
+- A new `src/components/PlaceList.astro` (props: the place, `where`): a
+  `<details class="line-list" data-place-list name="place-line-lists">`
+  whose `<summary class="kit-btn kit-btn--plain line-list__button">` is the
+  place's name and the down icon, and whose panel is a `<ul
+  class="line-list__rows">` labelled with the place's name, one `<a
+  class="kit-row">` a row, `aria-current="page"` on the page's own row and
+  `"true"` on the row a page is inside (an article's Articles), `separate`
+  drawn as the header draws it. No news marks: those stay the header's and
+  the menu sheet's (`header-menus.js`).
+- `PlaceLine.astro`'s plain line, `AboutLine.astro`, and
+  `GlossaryLine.astro` (which writes "Learn" itself today) draw `PlaceList`
+  where they drew `<span class="place-line__place">`, when `where.list`.
+  The page's own `<details data-line-list>` on /about and /glossary takes
+  the same `name`, so the browser keeps one open at a time. The visually
+  hidden comma and the slash after the place stay.
+- **The hook is `data-place-list`, never `data-line-list`**:
+  `contents-line.js` takes the line's first `[data-line-list]` as the
+  page's parts, and must keep finding the page's own.
+- `.line-list`'s rules (the button, the panel, the rows, the narrow
+  phone's rule, and their night rules, in both selectors) move from
+  `src/styles/contents-line.css` to `header.css`, beside the line's own,
+  since the list is now on pages that never import the contents line's
+  file. What is the contents line's alone (the trail that doesn't wrap, the
+  part in view cut short, Back to top) stays there.
+- A new `src/scripts/place-list.js`, loaded by `PlaceList`: `aria-expanded`
+  on the summary kept true to `open`; closed by a press elsewhere, by
+  Escape (focus back to the summary), by focus leaving, and by a choice;
+  and the header menus' keys, so the two behave alike: Arrow Down or Up on
+  the summary opens the list at its first or last row, and the arrows,
+  Home, and End move among the rows. It also closes the page's own list
+  when it opens, and the reverse, for a browser without `name` on
+  `<details>`. Without it the list is a native disclosure of plain links.
+- **On a phone** the line already shows on these pages (only the Read
+  page's is replaced by the two bars). The panel hangs from the line's own
+  edges under 480px, by the rule that moves with `.line-list`. Measure
+  "Learn ▾ / Glossary ▾ / trust ‹ ›" and "About ▾ / The LIT ▾ / About this
+  site ‹ ›" at 320, 360, and 390px in the three faces: the two buttons and
+  the arrows must fit on one line with the part in view cut short. If the
+  part's name gets less than about six characters' room, queue it; don't
+  hide it unasked.
+- **Display**: the line is in the controls' face at Label, so it follows
+  the tray's face (OpenDyslexic's wider words are why the measuring is in
+  all three) and not its text size or spacing, as the header's menus don't.
+- **What it must not break**: `header-return.js` already holds the header
+  and a sticky line while a `<details>` in the line is open or focus is in
+  it, so nothing changes there, and the plain line on other pages stays
+  unstuck; `test/contents-line.test.js`'s line (the part in view, ‹ ›,
+  Back to top, the glossary's order switch); the Read page's place line
+  and /read's "Read / Books"; Study's title row; the menu sheet, which
+  makes the line inert while open; the line never prints.
+
+**About's rail** (HD-42 to HD-45):
+
+- `places.mjs`: `rail: true` on About's rows The LIT, Commitments,
+  License, and The Collective, and `placeOf()` answers `rail` for those
+  four pages only (/contact/thanks and the rest: false).
+- A new `src/components/PlaceRail.astro`: `<nav class="place-rail"
+  aria-label="About" data-pagefind-ignore>`, a list of all of About's rows
+  from `places.mjs` in the menu's order, each `<a class="kit-row">`, the
+  page's own with `aria-current="page"`. The plain row's "on" look, never
+  `kit-row--side` (the sidebar's tint and green bar are Study's). No
+  heading drawn, no fold, no script, nothing stored.
+- `Layout.astro`, when `where.rail`, wraps `<main>`: `<div
+  class="place-shell">`, the rail, then `<main id="main-content"
+  class="place-shell__page">` as it is, so the rail is outside `<main>`
+  and the skip link passes it. The four pages' own files change only where their
+  stylesheets count the window (below); **their words don't change.**
+- `header.css` (or a small `place-rail.css` Layout imports): under 1100px
+  the rail isn't drawn and the shell is a plain block, so phones, tablets,
+  and narrow windows get today's pages exactly. From 1100px the shell is
+  `grid-template-columns: minmax(220px, 1fr) minmax(0, auto) minmax(0,
+  1fr)` in effect: the rail in the first column at the reading page's
+  quiet-side width, the page centered in the window while there is room
+  for that, and moved right only as far as the rail needs when there
+  isn't. The rail is sticky under the header and the line (`top:
+  calc(var(--header-shown) + var(--stuck-line) + var(--space-5))`, the
+  header's speeds), scrolls inside itself if the window is shorter than it,
+  and doesn't print. Dark rules in both selectors.
+- **The two wide pages**: `translation-commitments.css`'s grid steps at
+  980 and 640px of the window, and `liberating-scripture-collective.css`'s
+  moving row sizes by `100vw` and steps at 1100, 820, and 520px. Beside a
+  rail those would count room the page no longer has, so
+  `.place-shell__page` is an inline-size container and those rules count
+  the container instead (`@container`, `100cqi`), with the same numbers,
+  so "Today's grid" and the "Moving row" step at the same width of their
+  own room as they do now. Check both pages are pixel-for-pixel today's
+  under 1100px.
+- **/about** keeps its contents line, Back to top, and section anchors;
+  **/license** keeps `#license`, `#license-terms`, and
+  `#sblgnt-disclaimer` and the forwarding from /read. Links into a page
+  still land below the header and the line (the root's scroll padding is
+  unchanged).
+- **Keyboard and screen readers**: the rail is a second navigation
+  landmark named "About," after the line and before `<main>` in the
+  source, reached by Tab after the line; the skip link still lands on the
+  content, and Pagefind's body (`<main>`) doesn't hold it.
+- **Display**: the rail's words are controls (Label size, the tray's
+  face). The page beside it follows the tray as today; at Extra large and
+  in OpenDyslexic the text column is wider, which the grid above absorbs.
+  Check the four pages at the smallest and largest sizes in the three
+  faces at 1100, 1280, and 1440px: no sideways scroll, and no text column
+  under 45 characters.
+
+**Checks**: `test/places.test.js` (every page's `list` and `rail`; the
+four rail pages and no other); a new `test/place-list.test.js` in the
+style of `test/header-menus.test.js` (the keys, one list open at a time,
+Escape's focus, `aria-current`, and that the contents line still wires the
+page's own list on /about and /glossary; compare an index or a boolean,
+never two elements); a built-page test that the rail is in the four
+pages' HTML and no other's, and that every line in Learn and About has the
+place's list with the header menu's rows in its order;
+`test/contents-line.test.js`, `test/header-return.test.js`, and
+`npm run check:links` as they are. The rendered check at 1440, 1100, 820,
+and 390, by day and night, in the three faces, with JavaScript off on one
+page of each kind, and each of the four pages beside a capture of it
+before the change.
+
+Done when: every page in Learn and About lists its place's pages from the
+line, at every width, and the four About pages have the rail from 1100px
+with their own layouts unchanged below it.
 
 ### Phase 10: The Notebook place
 
@@ -3297,6 +3438,35 @@ Entered by the run:
   started expanded; the first stage alone serves a window too narrow for
   the panes. Recommendation: measure the two stages again in Phase 14
   (LG6-4's figures).
+- **Q304. The rail lists all of About's pages** (Phase 9f; HD-42, HD-43;
+  Fable's question). The rail on The LIT, Commitments, License, and The
+  Collective lists every row of About's menu (Apps, Release Notes,
+  Support, and Contact too), from `places.mjs`, as the header's menu does.
+  Meanwhile: the plan builds all eight. Other choice: only the four pages
+  that have the rail. Recommendation: all eight, so the rail and the menu
+  are one list.
+- **Q305. Commitments and the Collective beside the rail** (Phase 9f;
+  HD-44, HD-45; Fable's question). Commitments' grid (1120px) and the
+  Collective's moving row (up to 1400px) leave no margin for a rail, so
+  the plan gives the rail a column of its own and the page what is left,
+  their breakpoints counting their own room (`@container`). Meanwhile: the
+  plan builds that. Other choice: a rail on /about and /license only.
+  Recommendation: the column, so the four pages are alike.
+- **Q306. The line on a narrow phone** (Phase 9f; HD-41; Fable's
+  question). “Learn ▾ / Glossary ▾ / trust ‹ ›” may leave the entry's name
+  little room under 400px. Meanwhile: the run measures it in the three
+  faces and keeps the name, cut short, saying here what it found. Other
+  choice: drop the part's name under 400px where it would get fewer than
+  about six characters. Recommendation (Fable's): drop it there; the run
+  hides nothing until BVJ says.
+- **Q307. “Study ▾” in Study's title row** (Phase 9f; HD-38; Fable's
+  question). Learn's and About's lines get a ▾ on the place's name; Study's
+  title row could do the same, a menu of Study's places, for sameness.
+  Meanwhile: no. Recommendation: no, since the sidebar lists them.
+- **Q308. News marks in the line's list** (Phase 9f; HD-39; Fable's
+  question). The header's menus and the menu sheet mark what is new
+  (`src/lib/news.mjs`); the line's list could too. Meanwhile: none.
+  Recommendation: none, so a mark shows in one place.
 
 ## Questions answered before the run
 
