@@ -658,6 +658,15 @@ contents line's native `<details>`, not `study-tabs.js`'s `floatMenu`.
   so "Today's grid" and the "Moving row" step at the same width of their
   own room as they do now. Check both pages are pixel-for-pixel today's
   under 1100px.
+- **As built** (Phase 9f): the page's column is `minmax(0,
+  var(--place-page))`, each page's stylesheet giving its own widest column,
+  since `auto` grows to the widest content and leaves no page centered.
+  Commitments' grid has the twins. The Collective's moving row has none:
+  it lies inside the essay column (`width: 100%`; the `100vw` in its
+  `max-width` never binds), so beside the rail its room is today's 599px
+  in the default face, and twins counting the page's 695px gave it the
+  tablet's 1.6 cards on every computer, where today's computer shows cards
+  of 240px, about 2.4 in view (Q305).
 - **/about** keeps its contents line, Back to top, and section anchors;
   **/license** keeps `#license`, `#license-terms`, and
   `#sblgnt-disclaimer` and the forwarding from /read. Links into a page
@@ -3483,13 +3492,32 @@ Entered by the run:
   their breakpoints counting their own room (`@container`). Meanwhile: the
   plan builds that. Other choice: a rail on /about and /license only.
   Recommendation: the column, so the four pages are alike.
+  **Found in the build** (96488cc3): the Collective's moving row lies
+  inside its essay column (599px in the default face, at every window
+  over 1100px), so the rail leaves its room as it is, and it is built
+  with no twins: today's page with the rail beside it (twins counting
+  the page's 695px gave it a tablet's 1.6 cards on every computer, where
+  today shows cards of 240px, about 2.4 in view). So the question is
+  Commitments': beside the rail it shows two columns from 1100 to about
+  1215px (three there today) and three a little narrower above (300px at
+  1280, 325 today), its column against the rail, 68px right of center at
+  1440.
 - **Q306. The line on a narrow phone** (Phase 9f; HD-41; Fable's
   question). “Learn ▾ / Glossary ▾ / trust ‹ ›” may leave the entry's name
   little room under 400px. Meanwhile: the run measures it in the three
   faces and keeps the name, cut short, saying here what it found. Other
   choice: drop the part's name under 400px where it would get fewer than
   about six characters. Recommendation (Fable's): drop it there; the run
-  hides nothing until BVJ says.
+  hides nothing until BVJ says. **Measured** (96488cc3): the line is one row,
+  37px, with no sideways scroll at 320, 360, and 390 in the three faces.
+  The part in view gets about 7 characters (the glossary) to 9 (About) at
+  390, 3 to 5 at 360, and none at 320, in the default face and Atkinson
+  alike; in OpenDyslexic none at any of the three. Where it gets none,
+  its slash still shows. The place's button is about 45px wider than the
+  plain name was (its arrow and padding), five or six characters taken
+  from the part. Dropping the part and its slash under about six
+  characters would hide it under about 380px in the default face and on
+  every phone in OpenDyslexic.
 - **Q307. “Study ▾” in Study's title row** (Phase 9f; HD-38; Fable's
   question). Learn's and About's lines get a ▾ on the place's name; Study's
   title row could do the same, a menu of Study's places, for sameness.
@@ -3755,14 +3783,16 @@ with its last commit when done; never delete a line.
   words, and Q236. Q28 and Q146's question are open. BVJ's two calls of 2026-11-29, outside the
   checkpoint: /search's “Chapters,” 92a6bea9, and the SBLGNT's credit
   in the band under every page's footer, f50ab0f9)
-- [ ] Phase 9: Study's frame (the model, 7ed9170a; Scripture's panes of
+- [x] Phase 9: Study's frame (the model, 7ed9170a; Scripture's panes of
   tabs, 3a1569f6; the LIT tab reads on and the Search tab is /search's,
   Phase 9b2, e8b548d2; Study at /study under the site's header, with
   its title row and sidebar, Phase 9c, 426417d0; the Notebook, a sheet,
   a collection, and the Trash as places, Phase 9d, 2b60bc6b, with
   52608fb7 and Q309 to Q320; Study's help and words, Phase 9e,
   44096928, with Q321 to Q329; the plan for 9f, the places' lists and
-  About's rail (BVJ, 2026-11-29), 0b1fbb37)
+  About's rail (BVJ, 2026-11-29), 0b1fbb37, built in 96488cc3, with Q304
+  to Q308, put to BVJ the same day; BDR's notes for Checkpoint B,
+  dbdf254d)
 - [ ] Phase 10: The Notebook place
 - [ ] Phase 11: Sheets, collections, and shared sheets
 - [ ] Phase 12: The Greek in Study
