@@ -258,7 +258,7 @@ test("Delete in bulk: four choices in red words, named for what they take, with 
   for (const k of ["marks", "sheets", "collections"]) assert.equal(slot(k).querySelector("button").className, "kit-btn kit-btn--danger");
   assert.equal(slot("trash").textContent, "The trash is empty.");
   assert.doesNotMatch(bulk.textContent, /\bmarks\b/, "the things kept are named, never “marks” (NB-19)");
-  assert.equal(bulk.querySelector('a[href="/notebook/#trash"]').textContent, "Trash");
+  assert.equal(bulk.querySelector('a[href="/study/?trash"]').textContent, "Trash");
   assert.match(bulk.textContent, new RegExp(`The trash keeps each item for ${TRASH_DAYS} days`));
 });
 
@@ -266,7 +266,7 @@ test("decision 8: the first takes notes and labels and leaves sheets and collect
   await openPage({ seed: [aSheet(), aNote(), aLabel(), aCollection()] });
   const box = slot("marks");
   click(box.querySelector("button"));
-  const ask = box.querySelector(".settings-page__ask");
+  const ask = box.querySelector(".desk-ask");
   assert.equal(ask.getAttribute("role"), "group");
   assert.equal(
     document.getElementById(ask.getAttribute("aria-labelledby")).textContent,
@@ -288,7 +288,7 @@ test("decision 8 and E183: the second takes the sheets and says notes, highlight
   assert.equal(box.previousElementSibling.textContent, "Every sheet, and your own templates. Your notes, highlights, bookmarks, and collections stay.");
   click(box.querySelector("button"));
   assert.equal(
-    box.querySelector(".settings-page__ask-text").textContent,
+    box.querySelector(".desk-ask__text").textContent,
     "Are you sure? This moves 2 sheets (templates included) to the trash. Your notes, highlights, bookmarks, and collections stay.",
   );
   click(button(box, "Delete all sheets"));
@@ -302,12 +302,12 @@ test("D13: the third takes the collections alone; Escape or Cancel puts its butt
   const marks = slot("marks");
   click(marks.querySelector("button"));
   key(document.activeElement, "Escape");
-  assert.equal(marks.querySelector(".settings-page__ask"), null);
+  assert.equal(marks.querySelector(".desk-ask"), null);
   assert.equal(document.activeElement.textContent, "Delete all notes, highlights, and bookmarks…");
 
   const box = slot("collections");
   click(box.querySelector("button"));
-  assert.equal(box.querySelector(".settings-page__ask-text").textContent, "Are you sure? This moves 2 collections to the trash. What’s in them stays in your notebook.");
+  assert.equal(box.querySelector(".desk-ask__text").textContent, "Are you sure? This moves 2 collections to the trash. What’s in them stays in your notebook.");
   click(button(box, "Cancel"));
   assert.equal(document.activeElement.textContent, "Delete all collections…");
   click(box.querySelector("button"));
@@ -326,7 +326,7 @@ test("GF8a-2: a refused deletion says so, keeps its question, and gives its butt
   try {
     click(yes);
     await settle(50);
-    const failed = box.querySelector(".settings-page__error");
+    const failed = box.querySelector(".desk-ask__error");
     assert.equal(failed.hidden, false);
     assert.equal(failed.textContent, "That couldn’t be saved in this browser, so nothing was deleted. Try again.");
     assert.equal(yes.hasAttribute("aria-disabled"), false, "asking again is possible");
@@ -349,13 +349,13 @@ test("GF8a-2: a refused \"Empty the trash now\" says so; pressed again it emptie
     `For a shared computer. Wipes the words of everything in the trash at once, instead of after ${TRASH_DAYS} days. Only a record that each item was deleted stays. This can’t be undone.`,
   );
   click(box.querySelector("button"));
-  assert.equal(box.querySelector(".settings-page__ask-text").textContent, "Are you sure? The words of 1 deleted item will be gone for good. This can’t be undone.");
+  assert.equal(box.querySelector(".desk-ask__text").textContent, "Are you sure? The words of 1 deleted item will be gone for good. This can’t be undone.");
   const yes = button(box, "Empty the trash now");
   const restore = refuseWrites();
   try {
     click(yes);
     await settle(50);
-    assert.equal(box.querySelector(".settings-page__error").textContent, "That couldn’t be saved in this browser, so nothing was wiped. Try again.");
+    assert.equal(box.querySelector(".desk-ask__error").textContent, "That couldn’t be saved in this browser, so nothing was wiped. Try again.");
     assert.equal(yes.hasAttribute("aria-disabled"), false);
   } finally {
     restore();

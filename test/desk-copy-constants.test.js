@@ -25,7 +25,7 @@ const WORDS = { 1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 
 // The Trash's lines stay on My Notebook; Delete in bulk's moved to All
 // settings in Featherboa's Phase 4 (its lede and "Empty the trash now").
 for (const [page, file, least] of [
-  ["the notebook page", "src/scripts/desk/notebook-page.js", 2],
+  ["the Trash lede (the notebook page and Study’s Trash pane)", "src/scripts/desk/trash-list.js", 2],
   ["All settings", "src/scripts/desk/settings-page.js", 2],
 ]) {
   test(`${page} builds the trash's days from TRASH_DAYS (CP3-7)`, () => {

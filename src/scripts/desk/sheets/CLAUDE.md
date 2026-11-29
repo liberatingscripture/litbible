@@ -123,23 +123,28 @@ and the layout, is in `src/scripts/desk/CLAUDE.md`.
   `showPassage`, and `onSheetChange`, and it returns `sheet`, `persist`,
   `addPassage`, `newSheet` and `show` for the host to call. **It reads
   `getSheet()` once, for its first view**, so a host that puts a sheet in an
-  editor already open calls `show(id)` (desk-page.js's `showSheetPane` does,
-  for the Search pane's "New sheet of N verses"); changing the layout alone
-  left the pane on its list. **What only a pane has
+  editor already open calls `show(id)`; changing the layout alone left the
+  pane on its list. **On /study a sheet is a place** (Phase 9d;
+  `src/scripts/desk/CLAUDE.md`, rule 18): its own pane is this pane
+  (`place-pane.js`), and another sheet beside it a tab (`mountSheet`,
+  `desk-panes.js`); a sheet opened from its list opens that sheet's place.
+  The editor's late answers check `destroyed`, since a place left closes it
+  mid-load. **What only a pane has
   stays in `sheet-pane.js`**: the list of open panes behind `addTarget`,
   `onAddTarget` and `paneSheet` (the Search pane's add buttons, and the pane a
   pick of its sheet in the LIT pane's "Add to sheet" flyout goes through,
-  never a one-press add, E172), and the command row's `desk:sheet-new` (E68), which names a pane and
-  calls its editor's `newSheet`. The Search pane's add buttons read the
+  never a one-press add, E172), and `desk:sheet-new` (E68), which names a pane and calls its editor's
+  `newSheet` (nothing sends it since Phase 9c took the command row; the
+  sidebar's New sheet… opens /sheets; Phase 11). The Search pane's add buttons read the
   target the same way as “Add to sheet” and write in one `store.change`, and
-  `showSheet`'s `keep` stops that pane giving its own place to the sheet it
-  just made. **They add only
+  the sheet it just made opens as its own place (`showSheet`, Phase 9d),
+  Back returning to the search. **They add only
   checked verses** (E117; BVJ, 2026-11-12): every verse has a box and keeps
   its +, Bible order sits small at the right of the title line, and a sticky
   strip under it holds the box that checks them all, the count line and the
   buttons: “Add 3 verses to ‘Faith’” (the primary) and “New sheet of 3
   verses” while a Sheets pane shows a sheet, else “New sheet of 3 verses”
-  alone as the primary, which goes through E127's `env.showSheet`. A third,
+  alone as the primary, which goes through `env.showSheet`. A third,
   “Choose a sheet…” (E167), opens the pick window (`openPickWindow`, E154)
   with New sheet and every sheet `addableSheets` lists, as /search's
   chooser does; the sheet picked is shown by the same `env.showSheet`. With none
@@ -868,9 +873,8 @@ M5, M9, S8 and "Order of work", 3k). Four things to know:
   meta value `sheetAboutHidden` (ids, newest last), and the tour's example
   mode writes not even that. **A change to a template's parts changes its
   `about` with it**; `test/desk-sheet-templates.test.js` holds what each
-  one counts. The command row's
-  "New sheet…" opens the same list (a `desk:sheet-new` event naming the
-  pane). **A template's parts hold no text, only structure and a
+  one counts. Study's New sheet…
+  opens /sheets' (`/sheets/?new`), the same list. **A template's parts hold no text, only structure and a
   prompt** (Audit 5, SH5-2; BVJ's brief): a text part is its heading
   alone, a question is empty, and each carries `prompt` (a question's
   answer `answerPrompt`), plain text the format keeps in its own field
@@ -949,8 +953,7 @@ M5, M9, S8 and "Order of work", 3k). Four things to know:
   E166). search.js announces no results when it clears the page,
   so no head row outlives its search. What it made opens where the search
   was: "Open the sheet" is `/sheets/?id=<id>`, and "open it in the Study Desk" beside
-  it is `/desk/?sheet=<id>`, which desk-page.js shows in a Sheets pane
-  (`showSheet` in `desk-layout.mjs`) and strips from the address (S12).
+  it is `/study/?sheet=<id>`, the sheet's place in Study (Phase 9d; S12).
 - **Sharing** (S8) is `src/lib/desk-sheet-share.mjs` (pure, tested;
   format in STUDY-DESK-FORMAT.md, "Sharing a sheet"): the sheet, less
   its ids and comparison copies (and, for a participant share, its

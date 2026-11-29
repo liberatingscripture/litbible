@@ -336,13 +336,13 @@ test("an open More reads its View switches again when a setting changes (H hides
   assert.equal(highlights.getAttribute("aria-checked"), "true");
 });
 
-test("old links into Study forward: a sheet's and a collection's to their pages, the Sheets tour to the Sheets page (ST-65)", async () => {
+test("only the Sheets tour forwards to the Sheets page: a sheet's and a collection's addresses are Study's places (Phase 9d)", async () => {
   // With no [data-desk-page] on the page, the module draws nothing.
   document.body.innerHTML = "";
   const { forwardTo } = await import(`../src/scripts/desk/desk-page.js?run=forward`);
-  assert.equal(forwardTo("?sheet=abc"), "/sheets/?id=abc");
-  assert.equal(forwardTo("?sheet="), "/sheets/");
-  assert.equal(forwardTo("?collection=c%201"), "/collections/?id=c%201");
+  assert.equal(forwardTo("?sheet=abc"), null);
+  assert.equal(forwardTo("?sheet="), null);
+  assert.equal(forwardTo("?collection=c%201"), null);
   assert.equal(forwardTo("?sheet-tour"), "/sheets/?sheet-tour");
   assert.equal(forwardTo("?place=john-3:16"), null);
   assert.equal(forwardTo(""), null);

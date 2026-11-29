@@ -11,11 +11,12 @@
 // (desk-frame.css).
 //
 // - **The line names the place** (`setLine`): "Study," then the place's
-//   name as the page's own ("Scripture"; the Notebook and the Trash read the
-//   same way once 9d draws them). A part may be a menu (a sheet's and a
-//   collection's "Sheets ▾ / Advent 2 handout," 9d's and Phase 11's): the
-//   kit's plain button with the down icon, as the Read page's line has, given
-//   to the part's `menu` to wire. The page's heading for screen readers is
+//   name as the page's own ("Scripture," "Notebook," "Trash"). A part may be
+//   a menu (a sheet's and a collection's "Sheets ▾ / Advent 2 handout,"
+//   Phase 9d): the kit's plain button with the down icon, as the Read page's
+//   line has, opening the part's `lines` (study-tabs.js's `floatMenu`,
+//   from the button's left, closed by a press elsewhere, a scroll, Escape,
+//   or a choice), or given to the part's `menu` to wire. The page's heading for screen readers is
 //   study.astro's "Study" (ST-07); the line is words beside it, as on every
 //   page.
 // - **"Fold sidebar"** presses and stays pressed while the sidebar is folded
@@ -29,6 +30,7 @@
 
 import { iconNode } from "../../lib/icons.mjs";
 import { make } from "./dom.js";
+import { floatMenu } from "./study-tabs.js";
 
 /** The browser's own full-screen key, which a refusal names. */
 export const fullScreenKey = (platform = globalThis.navigator?.platform ?? "") =>
@@ -42,7 +44,8 @@ export const fullScreenKey = (platform = globalThis.navigator?.platform ?? "") =
  *   `onFold` hears "Fold sidebar" pressed, with the state it asks for.
  * @returns {{ el: HTMLElement, foldButton: HTMLButtonElement,
  *   fullButton: HTMLButtonElement | null, setFolded: (folded: boolean) => void,
- *   setLine: (parts: { text: string, href?: string, menu?: (b: HTMLElement) => void }[]) => void,
+ *   setLine: (parts: { text: string, href?: string, menu?: (b: HTMLElement) => void,
+ *     lines?: () => object[], label?: string }[]) => void,
  *   destroy: () => void }}
  */
 export function createTitleRow({ count = null, folded = false, onFold = () => {}, announce = () => {}, doc = document } = {}) {
@@ -92,25 +95,77 @@ export function createTitleRow({ count = null, folded = false, onFold = () => {}
   }
   setFolded(folded);
 
+  // ---- a part's menu ("Sheets ▾") ----
+
+  let open = null; // { m, button } while a part's menu is open
+  function closeMenu({ refocus = false } = {}) {
+    if (!open) return;
+    const { m, button } = open;
+    // Emptied first: removing the menu blurs its focused line, whose
+    // focusout would close it again.
+    open = null;
+    m.destroy();
+    button.setAttribute("aria-expanded", "false");
+    doc.removeEventListener("pointerdown", outside, true);
+    doc.removeEventListener("scroll", onScroll, true);
+    doc.defaultView?.removeEventListener("resize", onResize);
+    if (refocus && button.isConnected) button.focus();
+  }
+  const outside = (e) => {
+    if (open && !open.m.el.contains(e.target) && !open.button.contains(e.target)) closeMenu();
+  };
+  const onScroll = (e) => {
+    if (open && !open.m.el.contains(e.target)) closeMenu();
+  };
+  const onResize = () => closeMenu();
+
+  /** A part's menu under its button; each line closes it before it acts, focus going back to the button for a link that opens apart. */
+  function openMenu(button, label, lines) {
+    const again = open?.button === button;
+    closeMenu();
+    if (again) return;
+    const closing = (line) =>
+      line.heading
+        ? { ...line, lines: line.lines.map(closing) }
+        : line.rule
+          ? line
+          : { ...line, run: (b) => { closeMenu({ refocus: Boolean(line.newTab) }); line.run?.(b); } };
+    const m = floatMenu({ button, label, lines: lines.map(closing), align: "start", onClose: ({ refocus }) => closeMenu({ refocus }) });
+    open = { m, button };
+    button.setAttribute("aria-expanded", "true");
+    m.el.addEventListener("focusout", (e) => {
+      const to = e.relatedTarget;
+      if (to instanceof Node && !m.el.contains(to) && to !== button) closeMenu();
+    });
+    doc.addEventListener("pointerdown", outside, true);
+    doc.addEventListener("scroll", onScroll, true);
+    doc.defaultView?.addEventListener("resize", onResize);
+    m.first()?.focus();
+  }
+
   /**
    * The line: "Study," then each part, the last the page's own. A part with
    * `href` is a link; one with `menu` the kit's plain button with the down
    * icon, handed to `menu` to wire.
    */
   function setLine(parts) {
+    closeMenu();
     trail.replaceChildren();
     const all = [{ text: "Study" }, ...parts];
     all.forEach((part, i) => {
       const last = i === all.length - 1;
       if (i) trail.append(make("span", "sr-only", ", "), sepNode());
       let node;
-      if (part.menu) {
+      if (part.menu || part.lines) {
         node = make("button", "kit-btn kit-btn--plain place-line__pick");
         node.type = "button";
         node.setAttribute("aria-haspopup", "menu");
         node.setAttribute("aria-expanded", "false");
         node.append(part.text, iconNode("down"));
-        part.menu(node);
+        if (part.lines) {
+          const button = node;
+          button.addEventListener("click", () => openMenu(button, part.label ?? part.text, part.lines()));
+        } else part.menu(node);
       } else if (part.href && !last) {
         node = make("a", i ? "place-line__page" : "place-line__place", part.text);
         node.href = part.href;
@@ -135,7 +190,9 @@ export function createTitleRow({ count = null, folded = false, onFold = () => {}
     fullButton,
     setFolded,
     setLine,
+    closeMenu,
     destroy() {
+      closeMenu();
       doc.removeEventListener("fullscreenchange", onChange);
       el.remove();
     },

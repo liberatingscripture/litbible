@@ -94,6 +94,6 @@ test("Reading is gone, and a link that asked for it opens Study at its passage (
   assert.equal(after.count, before.count);
   assert.deepEqual(after.panes.map((p) => p.tabs.map((t) => t.kind)), before.panes.map((p) => p.tabs.map((t) => t.kind)));
   assert.equal(after.panes[0].tabs[0].at, "romans 8");
-  // The page takes `layout` off the address with the rest.
-  assert.match(page, /const strip = \[[^\]]*"layout"/);
+  // The page taking `layout` off the address with the rest is driven in
+  // test/desk-study-places-dom.test.js.
 });

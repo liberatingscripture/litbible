@@ -26,6 +26,7 @@ import { initNoteSettings, settingsMarkControls } from "./note-settings.js";
 import { openStore } from "./store.js";
 import { initUndo, showUndo } from "./undo-bar.js";
 import { el } from "./dom.js";
+import { openAskInPlace } from "./ask-in-place.js";
 import { plural } from "./desk-text.js";
 import {
   bulkCounts,
@@ -36,6 +37,7 @@ import {
   trashHeld,
 } from "../../lib/desk-notebook.mjs";
 import { planWrite, QUIET_KINDS } from "../../lib/desk-store-core.mjs";
+import { placeAddress } from "../../lib/desk-study.mjs";
 import { TRASH_DAYS } from "../../lib/desk-records.mjs";
 import { SYNC_META, readLink } from "../../lib/desk-sync-link.mjs";
 
@@ -129,7 +131,7 @@ function mountBulk(box, { store, announce }) {
     `Each moves what it names in this browser to the trash. Choose Undo (or press Ctrl+Z, ⌘Z on a Mac) to bring it back until you leave the page, or restore it from the notebook’s `,
   );
   const trashLink = el("a", "", "Trash");
-  trashLink.href = "/notebook/#trash";
+  trashLink.href = placeAddress({ kind: "trash" });
   lede.append(trashLink, `. The trash keeps each item for ${TRASH_DAYS} days, then only a record that it was deleted.`);
   box.append(lede);
 
@@ -145,7 +147,6 @@ function mountBulk(box, { store, announce }) {
   }
 
   let latest = [];
-  let seq = 0;
 
   function draw(records) {
     latest = records;
@@ -158,7 +159,7 @@ function mountBulk(box, { store, announce }) {
     state.count = count;
     if (state.asking && count > 0) {
       // Keep the question open, but bring its number up to date.
-      state.slot.querySelector(".settings-page__ask-text").textContent = spec.question(count);
+      state.slot.querySelector(".desk-ask__text").textContent = spec.question(count);
       return;
     }
     state.asking = false;
@@ -174,57 +175,31 @@ function mountBulk(box, { store, announce }) {
 
   function openAsk(spec, state) {
     state.asking = true;
-    const group = el("div", "settings-page__ask");
-    group.setAttribute("role", "group");
-    const text = el("p", "settings-page__ask-text", spec.question(state.count));
-    // The group is named by the question, so it is read when focus lands on Cancel (NB-10).
-    text.id = `settingsAsk-${++seq}`;
-    group.setAttribute("aria-labelledby", text.id);
-    const failed = el("p", "settings-page__error");
-    failed.setAttribute("role", "alert");
-    failed.hidden = true;
-    const yes = el("button", "kit-btn kit-btn--danger", spec.confirm);
-    yes.type = "button";
-    const no = el("button", "kit-btn kit-btn--plain", "Cancel");
-    no.type = "button";
-    const buttons = el("div", "settings-page__ask-buttons");
-    buttons.append(yes, no);
-    group.append(text, failed, buttons);
-    state.slot.replaceChildren(group);
-    // Cancel first: the safe answer is the one under the reader's hand.
-    no.focus();
-    no.addEventListener("click", () => {
-      state.asking = false;
-      draw(latest);
-      state.slot.querySelector("button")?.focus();
-    });
-    group.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && !e.isComposing) {
-        e.stopPropagation();
-        no.click();
-      }
-    });
-    yes.addEventListener("click", async () => {
-      // Busy, not disabled, so focus stays on it while the write runs (NB8-8).
-      if (yes.getAttribute("aria-disabled") === "true") return;
-      yes.setAttribute("aria-disabled", "true");
-      state.asking = false;
-      const done = await run(spec);
-      if (done === false) {
-        // Nothing was written: the question stays, with the reason, ready to ask again (GF8a-2).
-        state.asking = true;
-        failed.textContent = spec.failed;
-        failed.hidden = false;
-        yes.removeAttribute("aria-disabled");
-        yes.focus();
-        return;
-      }
-      // The button is gone: focus lands on what took its place, the line
-      // saying there is nothing left to delete (or the button again, if
-      // another tab added something meanwhile).
-      const now = state.slot.querySelector(".settings-page__none, button");
-      if (now && !now.matches("button")) now.tabIndex = -1;
-      now?.focus();
+    openAskInPlace({
+      slot: state.slot,
+      question: spec.question(state.count),
+      confirm: spec.confirm,
+      failed: spec.failed,
+      onCancel: () => {
+        state.asking = false;
+        draw(latest);
+        state.slot.querySelector("button")?.focus();
+      },
+      onConfirm: async () => {
+        state.asking = false;
+        const done = await run(spec);
+        // Nothing was written: the question stays (GF8a-2).
+        if (done === false) state.asking = true;
+        return done;
+      },
+      onDone: () => {
+        // The button is gone: focus lands on what took its place, the line
+        // saying there is nothing left to delete (or the button again, if
+        // another tab added something meanwhile).
+        const now = state.slot.querySelector(".settings-page__none, button");
+        if (now && !now.matches("button")) now.tabIndex = -1;
+        now?.focus();
+      },
     });
   }
 

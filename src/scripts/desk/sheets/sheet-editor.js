@@ -736,6 +736,10 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
       } catch (_) {}
       if (n !== seq || destroyed) return;
     }
+    // The question waits for an answer that may never come: an editor closed
+    // or sent elsewhere meanwhile tells its host nothing (Study's places took
+    // a closed sheet's report as a place to open, and two bounced).
+    if (n !== seq || destroyed) return;
     setSheet(id);
     showSheet(record, { focusTitle: focusTitle || asked.has(n) });
   }

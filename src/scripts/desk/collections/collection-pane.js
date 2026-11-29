@@ -72,7 +72,11 @@ export function createCollectionPane({ store, ctx, paneId, getCollection, setCol
   let seq = 0;
   let destroyed = false;
 
-  /** A sheet in the collection, in a Sheets pane by E127's rule; this pane keeps its place. */
+  /**
+   * A sheet in the collection: on /study its own place since Phase 9d
+   * (`showSheet`), the collection beside it. The two notices are for a host
+   * that shows it in a pane's place or can't, which none does now (Phase 11).
+   */
   function openSheet(sheetId) {
     const way = showSheet?.(sheetId, paneId);
     if (way?.outcome === "replaced") {

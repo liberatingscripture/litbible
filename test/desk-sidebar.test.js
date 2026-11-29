@@ -4,7 +4,7 @@
 // SITE-FEATHERBOA.md, "The sidebar" and "Study and its places"; SD-44 to
 // SD-46, ST-17 to ST-19, ST-22, ST-68, NB-33, NB-34, SU-10, SU-11, NX-24),
 // driven in a browser DOM over a fake notebook: its five places and where
-// each goes, the one marked (Scripture, the followed passage at its right),
+// each goes, a plain press on one (`onPlace`) against a modified one, the mark (Scripture at first, then `update({ open })`: a listed sheet on its line, an unlisted one on its group, folded the group's icon, kept through a redraw), Scripture's passage at its right,
 // the counts and the three most recent sheets and collections (none drawn for
 // a count of none, redrawn when the notebook changes, focus kept), the news
 // dot, folding (a menu open closes only when the fold changes), the foot's
@@ -38,19 +38,20 @@ const FEED = [
 sessionStorage.setItem("lit-desk-release-feed", JSON.stringify({ v: "v20261101.abcdef12", entries: FEED }));
 
 // A press on a link would load its page: every link pressed here stays put.
-// The places' own presses are let through to the document first, so a test
-// can tell whether the sidebar kept the page from loading.
+// The places' own presses (a place's row, a recent line) are let through to
+// the document first, so a test can tell whether the sidebar kept the page
+// from loading.
 let placePrevented = null;
 document.addEventListener(
   "click",
   (e) => {
     const a = e.target.closest?.("a");
-    if (a && !a.matches(".desk-side__place")) e.preventDefault();
+    if (a && !a.matches(".desk-side__place, .desk-side__item")) e.preventDefault();
   },
   true,
 );
 document.addEventListener("click", (e) => {
-  if (!e.target.closest?.("a.desk-side__place")) return;
+  if (!e.target.closest?.("a.desk-side__place, a.desk-side__item")) return;
   placePrevented = e.defaultPrevented;
   e.preventDefault();
 });
@@ -144,7 +145,7 @@ test("sidebarLists counts what Notes counts, and lists the three most recent she
   assert.deepEqual(sidebarLists(null), { notebook: 0, sheets: { count: 0, recent: [] }, collections: { count: 0, recent: [] } });
 });
 
-test("the places, top to bottom, each a row of the kit's that goes to today's page in this tab and can't be dragged onto a pane", async () => {
+test("the places, top to bottom, each a row of the kit's that goes to its place's address in this tab and can't be dragged onto a pane", async () => {
   const side = await mount();
   assert.equal(side.el.tagName, "NAV");
   assert.equal(side.el.getAttribute("aria-label"), "Sidebar");
@@ -154,10 +155,10 @@ test("the places, top to bottom, each a row of the kit's that goes to today's pa
     rows.map((r) => [r.dataset.place, r.querySelector(".desk-side__word").textContent, r.getAttribute("href")]),
     [
       ["scripture", "Scripture", "/study/"],
-      ["notebook", "Notebook", "/notebook/"],
+      ["notebook", "Notebook", "/study/?notebook"],
       ["sheets", "Sheets", "/sheets/"],
       ["collections", "Collections", "/collections/"],
-      ["trash", "Trash", "/notebook/#trash"],
+      ["trash", "Trash", "/study/?trash"],
     ],
   );
   for (const r of rows) {
@@ -172,11 +173,9 @@ test("the places, top to bottom, each a row of the kit's that goes to today's pa
   side.destroy();
 });
 
-test("Scripture is the place marked, its passage at its right; a plain press on it stays on the page and hands focus on", async () => {
-  let pressed = 0;
-  const side = await mount({ onScripture: () => pressed++ });
-  const scripture = row(side, "scripture");
-  assert.equal(scripture.getAttribute("aria-current"), "page");
+test("Scripture is the place marked at first, its passage at its right", async () => {
+  const side = await mount();
+  assert.equal(row(side, "scripture").getAttribute("aria-current"), "page");
   assert.equal(side.el.querySelectorAll("[aria-current]").length, 1, "the one place marked");
   assert.equal(aside(side, "scripture").textContent, "", "no passage until the page says");
   side.update({ passage: "Romans 8" });
@@ -185,19 +184,121 @@ test("Scripture is the place marked, its passage at its right; a plain press on 
   assert.equal(aside(side, "scripture").querySelector(".sr-only").textContent, ", ");
   side.update({ passage: "Luke 3" });
   assert.equal(aside(side, "scripture").textContent, ", Luke 3");
+  assert.equal(row(side, "scripture").getAttribute("aria-current"), "page", "an update with no place keeps the mark");
+  side.destroy();
+});
 
+/** A press on a link, as a mouse's (`opts` adds a modifier); whether the press reached the document already prevented. */
+function press(a, opts = {}) {
   placePrevented = null;
-  scripture.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 }));
-  assert.equal(pressed, 1);
-  assert.equal(placePrevented, true, "the page isn't loaded again");
-  placePrevented = null;
-  scripture.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: 0, ctrlKey: true }));
-  assert.equal(pressed, 1, "a modified press is the browser's");
-  assert.equal(placePrevented, false);
-  placePrevented = null;
-  row(side, "notebook").dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 }));
-  assert.equal(placePrevented, false, "the other places are links to their pages");
-  assert.equal(pressed, 1);
+  a.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: 0, ...opts }));
+  return placePrevented;
+}
+
+test("a plain press on a place calls onPlace with it and keeps the page from loading; a modified press is the browser's", async () => {
+  const heard = [];
+  const side = await mount({ onPlace: (ref) => heard.push(ref) });
+  const lent = itemLinks(side, "sheets")[1];
+  const gifts = itemLinks(side, "collections")[1];
+  assert.equal(press(row(side, "scripture")), true);
+  assert.equal(press(row(side, "notebook")), true);
+  assert.equal(press(row(side, "trash")), true);
+  assert.equal(press(lent), true);
+  assert.equal(press(gifts), true);
+  assert.deepEqual(heard, [
+    { kind: "scripture" },
+    { kind: "notebook" },
+    { kind: "trash" },
+    { kind: "sheet", id: "s4" },
+    { kind: "collection", id: "c1" },
+  ]);
+  heard.length = 0;
+  for (const opts of [{ ctrlKey: true }, { metaKey: true }, { shiftKey: true }, { altKey: true }, { button: 1 }]) {
+    for (const a of [row(side, "notebook"), lent]) assert.equal(press(a, opts), false, "a modified press isn't prevented");
+  }
+  assert.equal(heard.length, 0, "and tells the page nothing");
+  // The group rows and the “All” lines are today's pages, whatever the press.
+  for (const a of [row(side, "sheets"), row(side, "collections"), itemLinks(side, "sheets").at(-1), itemLinks(side, "collections").at(-1)]) {
+    assert.equal(press(a), false, `${a.textContent}: a plain link`);
+  }
+  assert.equal(heard.length, 0);
+  side.destroy();
+
+  // Without onPlace, every row is a plain link.
+  const plain = await mount();
+  for (const a of [row(plain, "scripture"), row(plain, "notebook"), itemLinks(plain, "sheets")[0]]) assert.equal(press(a), false);
+  plain.destroy();
+});
+
+/** The elements marked: a place's key, or "item:" and a line's words. */
+const marked = (side) => [...side.el.querySelectorAll("[aria-current]")].map((a) => a.dataset.place ?? `item:${a.textContent}`);
+
+test("update({ open }) moves the mark: exactly one row each time, a listed sheet or collection on its line, an unlisted one on its group", async () => {
+  const side = await mount();
+  assert.deepEqual(marked(side), ["scripture"]);
+  side.update({ open: { kind: "notebook" } });
+  assert.deepEqual(marked(side), ["notebook"]);
+  side.update({ open: { kind: "sheet", id: "s4" } });
+  assert.deepEqual(marked(side), ["item:Lent study"], "a listed sheet is marked on its own line");
+  side.update({ open: { kind: "sheet", id: "s1" } });
+  assert.deepEqual(marked(side), ["sheets"], "a sheet not among the three marks its group");
+  side.update({ open: { kind: "collection", id: "c2" } });
+  assert.deepEqual(marked(side), ["item:Advent series"]);
+  side.update({ open: { kind: "collection", id: "nope" } });
+  assert.deepEqual(marked(side), ["collections"]);
+  side.update({ open: { kind: "trash" } });
+  assert.deepEqual(marked(side), ["trash"]);
+  side.update({ passage: "John 3" });
+  assert.deepEqual(marked(side), ["trash"], "no place given keeps the mark");
+  side.update({ open: { kind: "scripture" } });
+  assert.deepEqual(marked(side), ["scripture"]);
+  side.destroy();
+});
+
+test("folded, a listed sheet marks its group's icon, and opening the sidebar puts the mark on its line", async () => {
+  const side = await mount({ folded: true });
+  side.update({ open: { kind: "sheet", id: "s2" } });
+  assert.deepEqual(marked(side), ["sheets"], "its line is hidden, so the group's icon carries the mark");
+  side.update({ folded: false });
+  assert.deepEqual(marked(side), ["item:Advent 2 handout"]);
+  side.update({ folded: true });
+  assert.deepEqual(marked(side), ["sheets"]);
+  side.destroy();
+});
+
+test("the mark survives a redraw of the recent lists, and follows a sheet into or out of them", async () => {
+  resetDom("http://localhost/study/");
+  const book = fakeStore();
+  const side = createSidebar({ store: book });
+  document.body.append(side.el);
+  await side.refresh();
+  side.update({ open: { kind: "sheet", id: "s4" } });
+  assert.deepEqual(marked(side), ["item:Lent study"]);
+
+  // Renamed: the list is rebuilt, and the new line is marked.
+  book.records = book.records.map((r) => (r.id === "s4" ? { ...r, title: "Lent study, week 2" } : r));
+  book.tell();
+  await settle(500);
+  assert.deepEqual(marked(side), ["item:Lent study, week 2"]);
+
+  // Pushed out of the three by newer sheets: its group is marked instead.
+  const newer = (id, day) => ({ id, kind: "sheet", title: id, created: at, modified: `2026-11-${day}T00:00:00.000Z` });
+  book.records = [...book.records, newer("s6", 26), newer("s7", 27), newer("s8", 28)];
+  book.tell();
+  await settle(500);
+  assert.deepEqual(marked(side), ["sheets"]);
+
+  // Back among them: the line again.
+  book.records = book.records.map((r) => (r.id === "s4" ? { ...r, modified: "2026-11-29T00:00:00.000Z" } : r));
+  book.tell();
+  await settle(500);
+  assert.deepEqual(marked(side), ["item:Lent study, week 2"]);
+
+  // Every sheet gone: the list is empty, and the group still carries it.
+  book.records = book.records.filter((r) => r.kind !== "sheet");
+  book.tell();
+  await settle(500);
+  assert.deepEqual(marked(side), ["sheets"]);
   side.destroy();
 });
 
@@ -211,17 +312,17 @@ test("the counts, and the three most recent sheets and collections, then their �
   assert.deepEqual(
     itemLinks(side, "sheets").map((a) => [a.textContent, a.getAttribute("href")]),
     [
-      ["Advent 2 handout", "/sheets/?id=s2"],
-      ["Lent study", "/sheets/?id=s4"],
-      ["Untitled sheet", "/sheets/?id=s3"],
+      ["Advent 2 handout", "/study/?sheet=s2"],
+      ["Lent study", "/study/?sheet=s4"],
+      ["Untitled sheet", "/study/?sheet=s3"],
       ["All sheets", "/sheets/"],
     ],
   );
   assert.deepEqual(
     itemLinks(side, "collections").map((a) => [a.textContent, a.getAttribute("href")]),
     [
-      ["Advent series", "/collections/?id=c2"],
-      ["Gifts of the Spirit", "/collections/?id=c1"],
+      ["Advent series", "/study/?collection=c2"],
+      ["Gifts of the Spirit", "/study/?collection=c1"],
       ["All collections", "/collections/"],
     ],
   );

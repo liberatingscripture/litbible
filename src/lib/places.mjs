@@ -274,7 +274,7 @@ export function placeOf(path) {
         name: row.label,
         // Study's pages draw no line here: /study's title row is its line,
         // drawn with the page (desk/title-row.js, Phase 9c), and the others
-        // become its places in 9d.
+        // are its places since 9d (Phases 10 and 11 forward their pages).
         line: !place.study,
       };
     }

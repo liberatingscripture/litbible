@@ -37,10 +37,9 @@ import { createKeptList } from "./kept-list.js";
 import { continueSection } from "./continue-reading.js";
 import { openStore } from "./store.js";
 import { initUndo, showUndo } from "./undo-bar.js";
-import { createTrashList } from "./trash-list.js";
+import { createTrashList, trashLede } from "./trash-list.js";
 import { mountWhatsNew } from "./whats-new.js";
 import { planWrite, QUIET_KINDS } from "../../lib/desk-store-core.mjs";
-import { TRASH_DAYS } from "../../lib/desk-records.mjs";
 import { SLOT_EVENT, SYNC_META, readLink } from "../../lib/desk-sync-link.mjs";
 import { notebookIntro } from "../../lib/desk-reminder.mjs";
 import { SETTINGS_HREF } from "../../lib/display-tray.mjs";
@@ -122,7 +121,7 @@ async function start() {
     <section class="desk-np__section desk-backup" id="backup" data-np-backup></section>
     <section class="desk-np__section" id="trash" aria-labelledby="deskNpTrashTitle">
       <h2 class="desk-np__h2" id="deskNpTrashTitle">Trash</h2>
-      <p>What you delete waits here for ${TRASH_DAYS} days. Restore an item to put it back where it was; after ${TRASH_DAYS} days only a record that it was deleted remains, and a backup is the only way back.</p>
+      <p>${trashLede()}</p>
       <div data-np-trash-list></div>
     </section>
     <p class="desk-np__moved" data-np-moved>Delete in bulk (“Empty the trash now” among its choices) is in <a href="${SETTINGS_HREF}">All settings</a>.</p>

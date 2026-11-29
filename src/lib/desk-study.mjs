@@ -263,6 +263,13 @@ function putPlace(state, r, p) {
   return { ...state, [r.kind]: p };
 }
 
+/**
+ * The state with a place's state replaced by `p` (default the open place):
+ * the page's copy of a place narrowed to the columns the room draws, which
+ * the widths' functions read as the place itself (desk-page.js).
+ */
+export const withPlace = (state, ref, p) => putPlace(state, refOf(state, ref), p);
+
 /** Run `fn` on a copy of a place and put the copy back; `fn` returns false to refuse (the state comes back unchanged). */
 function edit(state, ref, fn) {
   const r = refOf(state, ref);
@@ -572,13 +579,17 @@ export function selectTab(state, ref, tabId) {
 /**
  * Bring a tab forward in its pane, as opening what is already open does
  * (SD-30), with nothing else changed: the working pane (Q112) and the LIT tab
- * the others follow stay. Unchanged when it is forward already.
+ * the others follow stay. Beside a place's own pane, the pane of tabs shows
+ * if it was hidden. Unchanged when it is forward and showing already.
  */
 export function bringForward(state, ref, tabId) {
-  return edit(state, ref, (c) => {
+  return edit(state, ref, (c, r) => {
     const loc = findTab(c, tabId);
-    if (!loc || c.panes[loc.pane].open === tabId) return false;
+    if (!loc) return false;
+    const hidden = SIDE_PLACES.has(r.kind) && c.count < 2;
+    if (c.panes[loc.pane].open === tabId && !hidden) return false;
     c.panes[loc.pane].open = tabId;
+    showSide(c, r.kind);
   });
 }
 
@@ -928,9 +939,28 @@ export function setGreekWord(state, ref, tabId, word) {
   });
 }
 
+/**
+ * The record a sheet's or collection's tab shows, chosen in it (beside a
+ * sheet: another sheet to copy from, or a collection; Phase 9d), kept so a
+ * reload shows it again. Unchanged for another kind, an id that isn't one,
+ * the same record, or a sheet tab given the sheet it stands beside.
+ */
+export function setTabRecord(state, ref, tabId, id) {
+  return edit(state, ref, (c, r) => {
+    const loc = findTab(c, tabId);
+    const field = loc?.tab.kind === "sheet" ? "sheet" : loc?.tab.kind === "collection" ? "collection" : null;
+    if (!field || !validId(id) || loc.tab[field] === id) return false;
+    if (field === "sheet" && r.kind === "sheet" && r.id === id) return false;
+    loc.tab[field] = id;
+  });
+}
+
 // ---- places ----------------------------------------------------------------------
 
 const sameRef = (a, b) => a.kind === b.kind && (a.id ?? null) === (b.id ?? null);
+
+/** Whether two places (`{ kind, id? }`) are one: a sheet or collection by its id. False for a missing one. */
+export const samePlace = (a, b) => Boolean(a && b) && sameRef(a, b);
 
 function checkRef(ref) {
   if (!ref || !PLACES.includes(ref.kind)) return null;
@@ -1028,7 +1058,8 @@ function parseWord(value) {
  * `&greek=16.7` (only with a passage); `list` is "sheets" or "collections"
  * for the address of their pages with no `?id=`, which names no place.
  * The Study page's own path is data, so its rename was one line: `studyPath`
- * ("/study" since Phase 9c; /desk before). `&layout=reading` is ignored, so
+ * ("/study" since Phase 9c; /desk before). Study's own addresses for its
+ * places are `placeAddress`'s (Phase 9d). `&layout=reading` is ignored, so
  * an old link opens the passage (RP-43). Unknown addresses give nothing.
  */
 export function parseAddress(pathname, search = "", { studyPath = "/study" } = {}) {
@@ -1042,6 +1073,8 @@ export function parseAddress(pathname, search = "", { studyPath = "/study" } = {
     const collection = q.get("collection");
     if (validId(sheet)) out.place = { kind: "sheet", id: sheet };
     else if (validId(collection)) out.place = { kind: "collection", id: collection };
+    else if (q.has("notebook")) out.place = { kind: "notebook" };
+    else if (q.has("trash")) out.place = { kind: "trash" };
     else out.place = { kind: "scripture" };
   } else if (path === "/notebook") {
     out.place = { kind: "notebook" };
@@ -1055,6 +1088,22 @@ export function parseAddress(pathname, search = "", { studyPath = "/study" } = {
     return { place: null, at: null, greek: null, list: null };
   }
   return out;
+}
+
+/**
+ * A place's own address in Study (Phase 9d, ST-06), which the page keeps in
+ * the address bar as the reader moves between places, so Back returns to the
+ * place before and a place's address can be kept or shared: "/study/" for
+ * Scripture, "/study/?notebook", "/study/?trash", "/study/?sheet=<id>", and
+ * "/study/?collection=<id>". `parseAddress` reads each back as its place;
+ * anything that isn't one gives Scripture's.
+ */
+export function placeAddress(ref, { studyPath = "/study" } = {}) {
+  const base = `${String(studyPath).replace(/\/+$/, "")}/`;
+  const r = checkRef(ref);
+  if (!r || r.kind === "scripture") return base;
+  if (r.kind === "notebook" || r.kind === "trash") return `${base}?${r.kind}`;
+  return `${base}?${r.kind}=${encodeURIComponent(r.id)}`;
 }
 
 /**
@@ -1074,7 +1123,7 @@ export function arrive(state, address, ctx = {}) {
   if (at && address.greek && kindAllowed(ref.kind, "greek")) {
     const word = cleanWord(address.greek);
     if (word) {
-            s = edit(s, ref, (c, r) => {
+      s = edit(s, ref, (c, r) => {
         const loc = tabsOf(c).find((t) => t.tab.kind === "greek" && isFollowing(t.tab));
         if (loc) {
           loc.tab.word = word;

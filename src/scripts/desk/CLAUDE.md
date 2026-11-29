@@ -51,7 +51,7 @@ root's Important Files row covers it by its `STUDY-DESK-AUDIT-*.md` name).
 |-------|------|---------|
 | `/notebook` | `notebook.astro` | The Study Desk preview's notebook page. noindex, out of the sitemap (a `notebook/` prefix rule in `astro.config.mjs`) and Pagefind (Layout's default); empty for anyone without the preview (`?desk=on`). See "The rules", rule 13 |
 | `/study/help` | `study/help.astro` (`desk-help.css`) | **One help page for the whole desk** (the Notebook, Study, sheets, the Greek; BVJ, 2026-11-07). `/notebook/help/` redirects to it (`redirects` in `astro.config.mjs`; the static redirect page drops a `#fragment`, so link `HELP_HREF`/`WAYS_HREF`, never the old address). A static page that reads without the desk: noindex, out of the sitemap (`study/help` in the filter) and Pagefind. **A feature that adds a pane, a menu item, or a sheet tool gets its sentence there**; counts come from `MAX_PANES`, `MAX_FOLLOWING`, `TRASH_DAYS`, never typed. Eight parts of topics with a contents list (`parts` in its frontmatter; E125): a new topic gets a row there, an old `id` stays on its topic's heading, and nothing is folded away (`test/desk-help-page.test.js`) |
-| `/study` | `study.astro` | Study, the Study Desk as a page of its own (D9): its title row, its sidebar, and one to three panes of tabs. Same treatment as `/notebook`: noindex, out of the sitemap and Pagefind, and a short note without the preview. `?desk-tour` starts its tour; `?sheet-tour`, `?sheet=` and `?collection=` forward to their pages. **`/desk` and `/desk/help`, its addresses until Phase 9c, don't forward** (ST-12): they are the 404 page, which guesses nothing for them. See "The rules", rule 18 |
+| `/study` | `study.astro` | Study, the Study Desk as a page of its own (D9): its title row, its sidebar, and one to three panes of tabs. Same treatment as `/notebook`: noindex, out of the sitemap and Pagefind, and a short note without the preview. `?desk-tour` starts its tour; `?notebook`, `?sheet=`, `?collection=` and `?trash` are its places (rule 18), and `?sheet-tour` forwards to /sheets. **`/desk` and `/desk/help`, its addresses until Phase 9c, don't forward** (ST-12): they are the 404 page, which guesses nothing for them. See "The rules", rule 18 |
 | `/sheets` | `sheets.astro` | A sheet's own address (3i): the list of the reader's sheets, one sheet (`?id=`, with `&view=present`, `presenter` or `edit`), a shared one (`#share1.<data>`), and `?sheet-tour`. Same treatment as `/study`. Routes in full: `sheets/CLAUDE.md`, rules 19 and 21 |
 | `/collections` | `collections.astro` | The reader's collections (D13): the list, and one collection (`?id=`). Same treatment as `/study`: noindex, out of the sitemap (a `collections` rule in `astro.config.mjs`) and Pagefind, and a short note without the preview. Its rules: `collections/CLAUDE.md` |
 | `/settings` | `settings.astro` (`pages/settings.css`) | All settings (Featherboa's Phase 4): every reader's shortcuts switch (`src/scripts/settings-page.js`), then, with the preview, Study's part (`desk/settings-page.js`, which `desk-gate.js` loads on `[data-settings-page]`). noindex, out of the sitemap (`astro.config.mjs`) and Pagefind |
@@ -965,10 +965,10 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      present. It isn't a reading surface (no Notebook panel; not in
      `READING_SURFACES`), and the announcement gate treats it as scripture.
      Featherboa remakes it as "Study" (`SITE-FEATHERBOA.md`, "The Study
-     Desk," "Study and its places"): Phase 9b built Scripture's place, one
-     to three panes of tabs; 9c moved it to /study under the site's header,
-     beside a sidebar that folds; 9d makes the Notebook, sheets, collections
-     and Trash places of their own. Until then, what is here holds.
+     Desk," "Study and its places"): 9b built Scripture's place, one to
+     three panes of tabs; 9c moved it to /study under the site's header,
+     beside a sidebar that folds; 9d made the Notebook, a sheet, a
+     collection, and the Trash places of their own (below).
      - **`src/lib/desk-study.mjs` is the one set of rules** (pure, tested;
        its head says what the state holds), kept in
        `localStorage['lit-desk-layout']` (`STATE_KEY`, named in /privacy)
@@ -1006,6 +1006,23 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        shows, then kept, hidden, behind the others (`shown` tells one that
        skipped work meanwhile). Its styles are `desk-panes.css`
        (`src/styles/CLAUDE.md`).
+     - **The other places** (9d; `SITE-FEATHERBOA.md`, "What each place
+       shows beside it"): the place's own pane first (`place-pane.js`: Notes
+       over the whole notebook, a sheet's Sheets pane, a collection's
+       Collections pane, `trash-pane.js`), made again only for another
+       record, then one pane of tabs ("Panes 1 2"; the Trash has none), which
+       a tab brought forward shows (`bringForward`). It opens as
+       `openingPlace` says, then as left; a sheet opened from its
+       collection brings that collection. **The address names the place**
+       (`placeAddress`: `?notebook`, `?sheet=`, `?collection=`, `?trash`):
+       replaced on arrival, pushed on a move, so Back is the place before;
+       other parameters stay. The sidebar's rows are those addresses (a
+       plain press opens the place here), and the title row's Sheets or
+       Collections is a menu of the ten others most recent, New…, and All. Only
+       Scripture's LIT tab moves Continue reading or a bookmark; Greek from
+       a sheet or collection, and `/` or ← → in the Trash, go to Scripture.
+       A sheet or collection deleted is forgotten (`refreshRecords`), and
+       a closed editor's late answer is ignored (`gone`).
      - **`?place=`** (E8; BVJ, 2026-11-02): `/study/?place=romans-8`
        (`parsePlaceParam`; also `romans-8:16`, `romans-8-v16`) takes the LIT
        tab the others follow there, or opens one, and never changes the panes
@@ -1014,9 +1031,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        is taken off the address once read. The place line's "Study John 3"
        carries the chapter (`ScriptureLayout.astro`'s `deskPlaceHref`), as
        does the header's Study menu's Scripture row (`deskHref`); a new link
-       into /study at a passage uses `place`. Until 9d, an old `?sheet=` or
-       `?collection=` forwards to its page and `?sheet-tour` to /sheets
-       (`forwardTo`). The Reading layout went in 9b, and Justify is the
+       into /study at a passage uses `place`. Only `?sheet-tour` forwards,
+       to /sheets (`forwardTo`). The Reading layout went in 9b, and Justify is the
        Display tray's switch (RP-40). The LIT tab's reading line and the
        shared `keepReadingPlace` line are both 10% down, as Continue
        reading's (`LINE` in `lit-pane.js`).
@@ -1044,9 +1060,9 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      **Study's Notes tab is the Notebook panel's Notes** (ST-69;
        `tab-mine.js` with `inPanel`): "This chapter · John 3" for the chapter
        it follows, and "All 128 in the Notebook," which opens /notebook in a
-       new tab (`notebookInNewTab`). The old pane's Everything choice (E119)
-       and its following row (E22, `followTarget`) are left in `tab-mine.js`,
-       unused, for 9d's Notebook place. `kept-list.js` remains, but only the
+       new tab (`notebookInNewTab`). The Notebook place's own pane is the
+       whole notebook (`everything`: E119's choice, E22's following row).
+       `kept-list.js` remains, but only the
        notebook page draws it. **Notes lists no sheets** (`withoutSheets`,
        BVJ, 2026-11-07): the notebook page's list shows them under "Sheets"
        (S12). A layout saved with the retired kind `kept` reads back as
@@ -1197,16 +1213,16 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        site's header (no "View" in its tray), then **the title row**
        (`title-row.js`), the page's line on the place line's classes:
        "Fold sidebar," "Study / Scripture" (`setLine`; a part may link or be
-       a menu, for 9d), "Panes 1 2 3," and **Full screen** (E43; BVJ,
+       a menu, `lines`), "Panes 1 2 3," and **Full screen** (E43; BVJ,
        2026-11-06: the browser's own, "Exit full screen" only for one it
        entered, none without the API, a refusal naming the key; the Browser
        pane never answers, so check a real browser). The heading is
        study.astro's sr-only "Study." Then `.desk-ws__body`: **the sidebar**
-       (`sidebar.js`) beside the panes. Scripture is marked, the followed
-       passage at its right, and a press on it focuses the working pane;
-       Notebook has its count and a dot for What's new; Sheets and
-       Collections their counts, three most recent, and "All"; Trash. Each
-       links today's page in this tab until 9d. At its foot, New… and Help
+       (`sidebar.js`) beside the panes. The open place is marked;
+       Scripture has the followed passage at its right, and a press on it
+       there focuses the working pane; Notebook has its count and a dot for
+       What's new; Sheets and Collections their counts, three most recent,
+       and "All" (their pages); Trash. At its foot, New… and Help
        (`floatMenu`; Help is the help page, "Start here," which starts the
        tour in place, E24, and feedback), the stage badge (`DESK_STAGE`, none
        when empty), and the Notebook's foot line with the sync's slot.

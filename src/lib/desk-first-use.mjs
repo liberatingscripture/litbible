@@ -460,8 +460,9 @@ function countsInWords(n) {
  * Featherboa's Phase 9b took out the steps whose subject went with the tree
  * of split panes (Stay here, New sheet's chooser in a pane, Add pane, and
  * Layout). Since Phase 9c the Sheets and Collections cards point at the
- * sidebar's rows, which open their own pages until Phase 9d, and the
- * commands card at the title row and the sidebar's foot; their ids and
+ * sidebar's rows (a group's row is its page; since Phase 9d a recent sheet
+ * or collection opens its place), and the commands card at the title row and
+ * the sidebar's foot; their ids and
  * `since` stay, so none is offered again as new. A stored list's retired
  * ids are ignored. Phase 13 rewrites the tour.
  */

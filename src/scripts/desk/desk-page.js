@@ -1,27 +1,43 @@
 // src/scripts/desk/desk-page.js
 //
-// Study's Scripture, at /study/ (STUDY-DESK.md, D9; Featherboa's Phases 9b
-// and 9c, SITE-FEATHERBOA.md, "The Study Desk," "The sidebar," "Panes of
-// tabs" and "Opening, moving, and following"). Loaded by desk-gate.js on a
-// computer with the preview switched on, when the page carries
-// [data-desk-page]. It isn't a reading surface, so there is no Notebook panel
-// here: under the site's header, the page is Study's title row, then the
-// sidebar beside one to three panes, each one row of tabs with one open, and
-// this module opens the notebook for them.
+// Study, at /study/ (STUDY-DESK.md, D9; Featherboa's Phases 9b to 9d,
+// SITE-FEATHERBOA.md, "The Study Desk," "Study and its places," "The
+// sidebar," "Panes of tabs" and "Opening, moving, and following"). Loaded by
+// desk-gate.js on a computer with the preview switched on, when the page
+// carries [data-desk-page]. It isn't a reading surface, so there is no
+// Notebook panel here: under the site's header, the page is Study's title
+// row, then the sidebar beside the place that is open, and this module opens
+// the notebook for them.
 //
 // The rules are src/lib/desk-study.mjs's (pure, tested), over the state kept
 // in localStorage['lit-desk-layout'] (named in /privacy): read with
 // `readState`, which also opens a layout the old tree of split panes saved
 // (`migrateLayout`), and written with `writeState` on every change. This
-// draws Scripture's place:
+// draws the open place (Phase 9d):
+// - **Scripture** is one to three panes, each one row of tabs with one open.
+// - **The Notebook, a sheet, and a collection** are the place's own pane
+//   (place-pane.js: Notes over the whole notebook, the Sheets pane at the
+//   sheet, the Collections pane at the collection), then one pane of tabs
+//   beside it, which "Panes 1 2" shows or hides; beside a sheet that pane
+//   keeps its own width (`columnWidths`). A sheet or collection opened from
+//   the own pane's list, a collection's sheet, and a sheet made from a
+//   search open that record's place (`goToPlace`, `showSheet`), and the own
+//   pane stays where it shows that record already.
+// - **The Trash** is its own pane alone (trash-pane.js), with no count.
+// - **The address names the place** (`placeAddress`): moving to another
+//   pushes it, so Back returns, and a reload or a kept link opens it again
+//   (`parseAddress`, `arrive`). `?sheet-tour` goes on to /sheets.
 // - **The title row** (title-row.js): "Fold sidebar," the line ("Study /
-//   Scripture"), "Panes 1 2 3" (pane-count.js), and Full screen. A count the
-//   window can't hold is unavailable, with its reason; a saved count wider
-//   than the window draws the largest that fits and keeps the saved one
-//   (`drawnPanes`). The room the panes share is beside the sidebar.
-// - **The sidebar** (sidebar.js): Study's places, Scripture marked with the
-//   followed passage, and its foot (New…, Help, the stage, the foot line).
-//   Folded or open is kept in the state (`setFolded`).
+//   Scripture," "Study / Sheets ▾ / Advent handout," its menu the other
+//   sheets, New sheet…, and All sheets), "Panes 1 2 3" (pane-count.js), and
+//   Full screen. A count the window can't hold is unavailable, with its
+//   reason; a saved count wider than the window draws the largest that fits
+//   and keeps the saved one (`drawnPanes`). The room the columns share is
+//   beside the sidebar.
+// - **The sidebar** (sidebar.js): Study's places, the open one marked,
+//   Scripture with the followed passage, and its foot (New…, Help, the
+//   stage, the foot line); a plain press on a place opens it here
+//   (`onPlace`). Folded or open is kept in the state (`setFolded`).
 // - **Print…** is in a LIT tab's More (SD-11): the Print menu
 //   (print-menu.js), its picker at that tab's chapter, hanging under More.
 // - **Each pane is one row of tabs** (study-tabs.js). More opens something in
@@ -45,19 +61,22 @@
 //   last moved in**, unless "Follow reading" is off, which pins the tab to
 //   its passage (`pin.at`). They lead back too: a picker, This verse's
 //   Previous and Next, a footnote's verse, the Greek's scrolling.
-// - **A bookmark that moves as the reader reads follows that LIT tab** (E28,
-//   E153; desk-lead.js): the opening place and the tour report nothing.
+// - **A bookmark that moves as the reader reads follows Scripture's LIT tab
+//   the others follow** (E28, E153; desk-lead.js), as Continue reading does:
+//   the opening place and the tour report nothing, and a LIT tab beside the
+//   Notebook, a sheet, or a collection shows a passage beside the reader's
+//   own work, which isn't where they are reading.
 // - **A jump gives a LIT tab a way back** (E168): a move from elsewhere is
 //   committed with `commitJump`, which `follow` passes on.
 // - **A tab's body is drawn once it is first shown**, and kept while the tab
 //   is open, behind the others in its pane. One that skips drawing while
 //   hidden catches up when it comes forward (`shown`), and a tab is moved
-//   with the reading only while it shows.
-// Sheets and collections are places of their own now (ST-65): an old
-// `?sheet=` or `?collection=` link forwards to its page, and `?sheet-tour` to
-// /sheets, until Phase 9d draws them inside Study.
+//   with the reading only while it shows. A tab's id is its place's own, so
+//   every body goes when another place opens.
 
 import { recordReference } from "../../lib/desk-store-core.mjs";
+import { collectionName, holdsItem } from "../../lib/desk-collections.mjs";
+import { sheetName } from "../../lib/desk-sheet-passages.mjs";
 import {
   FOLLOWERS,
   STATE_KEY,
@@ -66,25 +85,33 @@ import {
   closeTab,
   columnWidths,
   countFits,
+  countsFor,
   dragLine,
   drawnPanes,
   findTab,
   followedPassage,
+  forgetPlace,
+  getPlace,
   goTo,
   goToBeside,
   isFollowing,
+  kindAllowed,
   largestFit,
   leadLit,
   lineBounds,
   lineIsDefault,
   moveTab,
   offerGroups,
+  openInScripture,
+  openPlace,
   openThing,
   paneNames,
   parseAddress,
   passageOf,
+  placeAddress,
   readState,
   resetLine,
+  samePlace,
   searchFromHeader,
   selectTab,
   setCount,
@@ -95,10 +122,12 @@ import {
   setPlacePassage,
   setTabMark,
   setTabQuery,
+  setTabRecord,
   setWorking,
   showBeside,
   tabHides,
   tabsOf,
+  withPlace,
   writeState,
 } from "../../lib/desk-study.mjs";
 import { formatPassage, parsePassage, passageLabel, sameChapter, startingPassage, stepChapter } from "../../lib/desk-passage.mjs";
@@ -123,21 +152,32 @@ import { initUndo } from "./undo-bar.js";
 import { el } from "./dom.js";
 import { buttonMenuPlace } from "./button-menu.js";
 import { createTitleRow } from "./title-row.js";
-import { createSidebar } from "./sidebar.js";
+import { createSidebar, sidebarLists } from "./sidebar.js";
 import { createLeadReporter } from "./desk-lead.js";
 import { startTabMove } from "./pane-move.js";
 import { createTabPane } from "./study-tabs.js";
 import { createPaneCount } from "./pane-count.js";
 import { createPaneLine } from "./pane-lines.js";
+import { createOwnPane } from "./place-pane.js";
+import { setCollectionOpener } from "./collections/add-passage.js";
 
-/** The place this page draws (Study's other places are Phase 9d's). */
+/** Scripture's place: where "Open in Scripture" goes, and the Trash's Search. */
 const SCRIPTURE = Object.freeze({ kind: "scripture" });
+
+/** The line's word for a place there is one of (a sheet's and a collection's line is its group and its name). */
+const PLACE_WORDS = { scripture: "Scripture", notebook: "Notebook", trash: "Trash" };
+
+/** How many sheets or collections the line's menu lists, most recent first. */
+const MENU_MAX = 10;
+
+/** The address's parameters this page reads, which a place's address leaves out; any other is kept. */
+const PAGE_PARAMS = ["place", "layout", "greek", "intro", "desk-tour", "notebook", "trash", "sheet", "collection"];
 
 /** The least height the panes are cut to (fitHeight). */
 const MIN_HEIGHT = 160;
 
-/** Each kind's name, as its tab and the pane's list say it (SD-18). A LIT tab is named by its chapter ("Luke 3"). */
-const NAMES = { lit: "The LIT", greek: "Greek", footnotes: "Footnotes", verse: "This verse", mine: "Notes", search: "Search" };
+/** Each kind's name, as its tab and the pane's list say it (SD-18). A LIT tab is named by its chapter ("Luke 3"), a sheet or collection beside a sheet by its own. */
+const NAMES = { lit: "The LIT", greek: "Greek", footnotes: "Footnotes", verse: "This verse", mine: "Notes", search: "Search", sheet: "Sheet", collection: "Collection" };
 
 /** The list's groups' headings (ST-65): Scripture, Yours, and Search on a line of its own. */
 const HEADINGS = { scripture: "Scripture", yours: "Yours" };
@@ -162,20 +202,13 @@ function writeKey(text) {
 const inTour = (node) => node instanceof Element && Boolean(node.closest(".desk-tour"));
 
 /**
- * Where an old link into /desk goes now (ST-65): a sheet's to its page, a
- * collection's to its page, and the Sheets tour to /sheets, which starts it.
- * Null for an address this page answers itself. Exported for its test.
+ * Where an address of /study goes instead: the Sheets tour to /sheets, which
+ * starts it. Null for one this page answers itself, a sheet's and a
+ * collection's among them (places here since Phase 9d). Exported for its
+ * test.
  */
 export function forwardTo(search) {
   const q = new URLSearchParams(search);
-  if (q.has("sheet")) {
-    const id = q.get("sheet");
-    return id ? `/sheets/?id=${encodeURIComponent(id)}` : "/sheets/";
-  }
-  if (q.has("collection")) {
-    const id = q.get("collection");
-    return id ? `/collections/?id=${encodeURIComponent(id)}` : "/collections/";
-  }
   if (q.has("sheet-tour")) return "/sheets/?sheet-tour";
   return null;
 }
@@ -231,23 +264,101 @@ async function start() {
   const reading = formatPassage(startingPassage(lastRead));
   const stored = readKey();
   let state = readState(stored, { passage: reading });
-  // A link carrying a passage (`?place=romans-8`, E8) takes the LIT tab the
-  // others follow there, or opens one; it never changes the panes. A Greek
-  // word beside it (`&greek=16.7`) is opened once the tabs are drawn (below);
-  // `&layout=reading`, which stood for Read View, is ignored (RP-43).
-  const address = parseAddress("/study", location.search);
-  state = arrive(state, { place: SCRIPTURE, at: address.at, greek: null });
-  // Taken off the address, so a reload doesn't pull the tabs back to it.
-  const params = new URLSearchParams(location.search);
-  const wantsTour = params.has("desk-tour");
-  const strip = ["place", "layout", "greek", "intro", "desk-tour"].filter((k) => params.has(k));
-  if (strip.length) {
+
+  /** The place on screen, `{ kind, id? }`, and its state. */
+  const here = () => state.open;
+  const cur = () => getPlace(state);
+
+  // ---- the reader's sheets and collections (Phase 9d) ----
+
+  // Their names, for the line ("Sheets ▾ / Advent handout"), its menu, and a
+  // tab beside a sheet; and which collections hold a sheet, which open
+  // beside it the first time (`openingPlace`'s `memberOf`). Read before
+  // arriving, then again a moment after either changes, since a sheet's
+  // typing writes it every few hundred milliseconds.
+  let names = new Map(); // "sheet:<id>" or "collection:<id>" → its name
+  let collections = []; // the collection records, for `memberOf`
+  let lists = sidebarLists([], MENU_MAX);
+  /** Read them again; false where the browser keeps no notebook or the read failed. */
+  async function readRecords() {
+    if (!store) return false;
+    let all;
     try {
-      const url = new URL(location.href);
-      for (const k of strip) url.searchParams.delete(k);
-      history.replaceState(history.state, "", url);
+      all = await store.all();
+    } catch (_) {
+      return false;
+    }
+    const named = new Map();
+    for (const r of all) {
+      if (r?.kind === "sheet") named.set(`sheet:${r.id}`, sheetName(r));
+      else if (r?.kind === "collection") named.set(`collection:${r.id}`, collectionName(r));
+    }
+    names = named;
+    collections = all.filter((r) => r?.kind === "collection");
+    lists = sidebarLists(all, MENU_MAX);
+    return true;
+  }
+  /** The collections holding a sheet, the one changed last at the end (where it was most likely added last). */
+  const memberOf = (sheetId) =>
+    collections
+      .filter((c) => holdsItem(c, sheetId))
+      .sort((a, b) => String(a.modified ?? "").localeCompare(String(b.modified ?? "")))
+      .map((c) => c.id);
+  await readRecords();
+
+  /**
+   * What opening a place needs to know (`openPlace`'s `ctx`): where a new
+   * place's LIT starts (the passage the reader is at), a sheet's
+   * collections, and the place the reader comes from (a sheet opened from
+   * its collection's place opens with that collection beside it).
+   */
+  function placeCtx(ref, from = state.open) {
+    const p = getPlace(state);
+    return {
+      passage: (p ? followedPassage(p) : null) ?? followedPassage(state.scripture) ?? reading,
+      memberOf: ref?.kind === "sheet" ? memberOf(ref.id) : [],
+      from,
+    };
+  }
+
+  // The address names the place (`?notebook`, `?trash`, `?sheet=`,
+  // `?collection=`, else Scripture). A passage beside it (`?place=romans-8`,
+  // E8) takes the place's LIT tab the others follow there, or opens one; it
+  // never changes the panes. A Greek word beside that (`&greek=16.7`) is
+  // opened once the tabs are drawn (below); `&layout=reading`, which stood
+  // for Read View, is ignored (RP-43).
+  const address = parseAddress("/study", location.search);
+  const arrival = address.place ?? SCRIPTURE;
+  state = arrive(state, { place: arrival, at: address.at, greek: null }, placeCtx(arrival, null));
+  const wantsTour = new URLSearchParams(location.search).has("desk-tour");
+
+  // ---- the address ----
+
+  // Kept on the place on screen (`placeAddress`): replaced as the page
+  // arrives, so the parameters it read are gone and a reload doesn't pull
+  // the tabs back to them; then pushed as the reader moves to another place,
+  // so Back returns to the one before. The tour moves nothing here.
+  let arrived = false;
+  let popping = false;
+  /** A place's address: Study's own for it, then any parameter the page doesn't read, and the fragment. */
+  function addressOf(ref) {
+    const base = placeAddress(ref);
+    const rest = new URLSearchParams(location.search);
+    for (const k of PAGE_PARAMS) rest.delete(k);
+    const more = rest.toString();
+    return `${base}${more ? `${base.includes("?") ? "&" : "?"}${more}` : ""}${location.hash}`;
+  }
+  function syncAddress() {
+    if (frozen || popping) return;
+    if (arrived && samePlace(parseAddress(location.pathname, location.search).place, state.open)) return;
+    const to = addressOf(state.open);
+    if (to === `${location.pathname}${location.search}${location.hash}`) return;
+    try {
+      if (arrived) history.pushState(null, "", to);
+      else history.replaceState(history.state, "", to);
     } catch (_) {}
   }
+  syncAddress();
 
   document.documentElement.dataset.deskWorkspace = "";
   root.replaceChildren();
@@ -256,7 +367,8 @@ async function start() {
   // ---- what the LIT tab being read tells the page (desk-lead.js) ----
 
   // A bookmark that moves as the reader reads (E28) and Continue reading
-  // follow the LIT tab the others follow; told after each commit.
+  // follow Scripture's LIT tab the others follow, whatever place is open;
+  // told after each commit.
   const leading = createLeadReporter({ store, ctx, drafts, getPlace: () => state.scripture, frozen: () => frozen });
 
   // ---- the Print menu ----
@@ -279,7 +391,7 @@ async function start() {
 
   /** The chapter to start from: the LIT tab's whose More opened it, else the followed one's, else the shared passage. */
   function printChapter() {
-    const p = printFrom ? passageFor(printFrom.id) : parsePassage(followedPassage(state.scripture) ?? reading);
+    const p = printFrom ? passageFor(printFrom.id) : parsePassage(followedPassage(cur() ?? state.scripture) ?? reading);
     return p?.bookKey && p.chapter ? p : null;
   }
 
@@ -372,13 +484,14 @@ async function start() {
     onFold: (on) => commit(setFolded(state, on)),
   });
   // The sidebar (sidebar.js): Study's places and its foot. A plain press on
-  // Scripture, the place this page draws, takes focus to the working pane.
-  // "Start here" reads the tour when it is pressed, since that is made later.
+  // a place opens it here, focus going to it (Scripture's working pane, or
+  // the place's own pane), the open one too. "Start here" reads the tour
+  // when it is pressed, since that is made later.
   const sidebar = createSidebar({
     store,
     folded: Boolean(state.folded),
     startTour: () => tour?.start(),
-    onScripture: () => uis[drawn.working]?.focusTab(),
+    onPlace: (ref) => goToPlace(ref, { focus: true }),
   });
   // The sidebar and the panes in one box that pins (desk-frame.css).
   const body = el("div", "desk-ws__body");
@@ -386,45 +499,70 @@ async function start() {
   root.append(titleRow.el, body, status);
   sidebar.placed();
 
-  const recs = new Map(); // tab id → { id, kind, box, inst, at, back, jump }: each tab's body
+  const recs = new Map(); // tab id → { id, kind, place, box, inst, at, back, jump, word }: each tab's body
   const uis = []; // the drawn panes' rows of tabs (study-tabs.js), left to right
-  const lines = []; // the lines between them (pane-lines.js)
+  const lines = []; // the lines between the columns (pane-lines.js)
   const views = []; // what each row was last handed, as text, so an unchanged row isn't redrawn
   let drawn = { panes: [], working: 0 }; // `drawnPanes`, as last drawn
   let drawnWidth = 0;
+  let drawnRef = null; // the place last drawn
+  // The place's own pane (place-pane.js) beside the Notebook's, a sheet's,
+  // a collection's, and the Trash's panes; none in Scripture. `ownStale`:
+  // its record changed under it, so the next draw makes it again; `ownAt`:
+  // the passage it was last told.
+  let own = null;
+  let ownStale = false;
+  let ownAt = null;
   // The LIT tabs the commit under way moves by a jump (E168), which `follow`
   // tells each so its bar offers the way back. None while a tour runs.
   const jumping = new Set();
 
-  /** The width the panes share: the room beside the sidebar. */
+  /** The width the columns share: the room beside the sidebar. */
   const available = () => panesBox.clientWidth || document.documentElement.clientWidth || window.innerWidth;
 
-  /** How many of a place's panes are drawn: its count, or the most the room holds (SD-16). */
-  const shownFor = (p) => Math.max(1, Math.min(p.count, largestFit("scripture", available()), p.panes.length));
-  const shownCount = () => shownFor(state.scripture);
+  /** The columns drawn, left to right: the place's own pane, then its panes of tabs. */
+  const columnEls = () => [...(own ? [own.el] : []), ...uis.map((ui) => ui.el)];
 
-  /** What `goToBeside` and `showBeside` need to know of the window: the panes drawn, and how many it holds. */
-  const besideRoom = (p = state.scripture) => ({ shown: shownFor(p), fits: largestFit("scripture", available()) });
+  /**
+   * How many of a place's panes of tabs are drawn: Scripture's count, or the
+   * most the room holds (SD-16); beside the Notebook, a sheet, or a
+   * collection its one pane, while the count is two and the room holds both
+   * columns; none in the Trash.
+   */
+  function shownFor(p, kind = here().kind) {
+    if (!p?.panes.length) return 0;
+    if (kind === "scripture") return Math.max(1, Math.min(p.count, largestFit(kind, available()), p.panes.length));
+    return p.count >= 2 && largestFit(kind, available()) >= 2 ? 1 : 0;
+  }
+
+  /** What `goToBeside` and `showBeside` need to know of the window: the panes of tabs drawn, and how many it holds (of place `p`, a `kind`). */
+  const besideRoom = (p = cur(), kind = here().kind) => ({ shown: Math.max(1, shownFor(p, kind)), fits: largestFit(kind, available()) });
 
   /** Whether two tabs are drawn in one pane (a saved count wider than the window draws some together). */
   function drawnTogether(p, a, b) {
-    const { panes } = drawnPanes(p, shownFor(p));
+    const n = shownFor(p);
+    if (!n) return false;
+    const { panes } = drawnPanes(p, n);
     const at = (id) => panes.findIndex((dp) => dp.tabs.some((t) => t.id === id));
     return at(a) >= 0 && at(a) === at(b);
   }
 
-  /** A pane's name, for its region and its row: "Left pane", or "Pane" alone. */
-  const paneLabel = (j, n) => (n === 1 ? "Pane" : `${cap(paneNames(n)[j])} pane`);
+  /** A pane's name, for its region and its row: "Left pane", or "Pane" alone; beside a place's own pane, "Right pane." */
+  const paneLabel = (j, n) => (here().kind !== "scripture" ? "Right pane" : n === 1 ? "Pane" : `${cap(paneNames(n)[j])} pane`);
 
-  /** The passage a tab shows: a LIT tab's own, a following tab's the shared one, a pinned tab's its own. */
-  function passageFor(id) {
-    const p = state.scripture;
-    const tab = findTab(p, id)?.tab;
+  /** The passage a tab of place `p` shows: a LIT tab's own, a following tab's the shared one, a pinned tab's its own. */
+  function passageFor(id, p = cur()) {
+    const tab = p && id ? findTab(p, id)?.tab : null;
     const at = tab ? (tab.kind === "lit" ? tab.at ?? followedPassage(p) : passageOf(p, tab)) : null;
-    return parsePassage(at ?? followedPassage(p) ?? reading) ?? startingPassage(null);
+    return parsePassage(at ?? (p ? followedPassage(p) : null) ?? reading) ?? startingPassage(null);
   }
 
-  const tabName = (tab) => (tab.kind === "lit" ? passageLabel({ ...passageFor(tab.id), verse: null }) : NAMES[tab.kind] ?? "Tab");
+  function tabName(tab) {
+    if (tab.kind === "lit") return passageLabel({ ...passageFor(tab.id), verse: null });
+    if (tab.kind === "sheet") return names.get(`sheet:${tab.sheet}`) ?? NAMES.sheet;
+    if (tab.kind === "collection") return names.get(`collection:${tab.collection}`) ?? NAMES.collection;
+    return NAMES[tab.kind] ?? "Tab";
+  }
 
   /** The open tab's keys at the row's end (SD-22): a LIT tab's previous and next chapter. */
   function keysFor(tab) {
@@ -436,13 +574,22 @@ async function start() {
     });
   }
 
-  const OFFER = offerGroups("scripture").map((g) => ({
-    heading: HEADINGS[g.group] ?? null,
-    kinds: g.kinds.map((kind) => ({ kind, label: NAMES[kind] })),
-  }));
+  /**
+   * What an empty pane and "Open in this pane" offer in a place, Scripture's
+   * grouped (ST-65). Beside a sheet, another sheet and a collection open
+   * only with the place, until a pane can choose which (queued for Phase 11).
+   */
+  const offerFor = (kind) =>
+    offerGroups(kind)
+      .map((g) => ({
+        heading: HEADINGS[g.group] ?? null,
+        kinds: g.kinds.filter((k) => k !== "sheet" && k !== "collection").map((k) => ({ kind: k, label: NAMES[k] })),
+      }))
+      .filter((g) => g.kinds.length);
 
   function paneView(j, n) {
     const dp = drawn.panes[j];
+    const kind = here().kind;
     return {
       index: j,
       label: paneLabel(j, n),
@@ -450,16 +597,21 @@ async function start() {
       tabs: dp.tabs.map((t) => ({ id: t.id, kind: t.kind, name: tabName(t), follows: FOLLOWERS.includes(t.kind) ? !t.pin : null })),
       open: dp.open,
       keys: keysFor(dp.tabs.find((t) => t.id === dp.open)),
-      offer: OFFER,
-      moves: n > 1 ? paneNames(n).filter((_, k) => k !== j).map((name) => ({ name, label: cap(name) })) : [],
+      offer: offerFor(kind),
+      moves: kind === "scripture" && n > 1 ? paneNames(n).filter((_, k) => k !== j).map((name) => ({ name, label: cap(name) })) : [],
     };
   }
 
-  /** The place as drawn: a saved count wider than the window is drawn as the count that fits, and its widths are that count's (SD-36). */
+  /**
+   * The place as drawn: where the room holds fewer columns than its count, it
+   * is drawn as the count that fits, and its widths are that count's
+   * (SD-36). The widths' functions read it with the open place's ref (null).
+   */
   function drawnState(base = state) {
-    const p = base.scripture;
-    const n = drawn.panes.length || 1;
-    return n >= p.count ? base : { ...base, scripture: { ...p, count: n, panes: p.panes.slice(0, n) } };
+    const p = getPlace(base);
+    const n = Math.max(1, columnEls().length);
+    if (!p || n >= p.count) return base;
+    return withPlace(base, null, { ...p, count: n, panes: base.open.kind === "scripture" ? p.panes.slice(0, n) : p.panes });
   }
 
   /** A change of widths made to the place as drawn, kept on the place as it is (its count unchanged). */
@@ -467,14 +619,19 @@ async function start() {
     const d = drawnState(base);
     const next = fn(d);
     if (next === d) return base;
-    return d === base ? next : { ...base, scripture: { ...base.scripture, widths: next.scripture.widths } };
+    if (d === base) return next;
+    const changed = getPlace(next);
+    const kept = { ...getPlace(base), widths: changed.widths };
+    if (changed.side === undefined) delete kept.side;
+    else kept.side = changed.side;
+    return withPlace(base, null, kept);
   }
 
   /** A drawn pane's place in the state: the pane its open tab is in, else the last it stands for. */
   function placeOfDrawn(j) {
     const dp = drawn.panes[j];
     if (!dp) return null;
-    return findTab(state.scripture, dp.open)?.pane ?? dp.from.at(-1);
+    return findTab(cur(), dp.open)?.pane ?? dp.from.at(-1);
   }
 
   const drawnPaneOf = (id) => drawn.panes.findIndex((dp) => dp.tabs.some((t) => t.id === id));
@@ -482,7 +639,7 @@ async function start() {
   function makeUi() {
     const ui = createTabPane({
       on: {
-        select: (id) => commit(selectTab(state, SCRIPTURE, id)),
+        select: (id) => commit(selectTab(state, here(), id)),
         close: (id) => closeIt(id),
         step: (id, dir) => stepIt(id, dir),
         open: (kind) => openHere(uis.indexOf(ui), kind),
@@ -497,45 +654,57 @@ async function start() {
 
   /**
    * What a tab adds to its More (study-tabs.js): a LIT tab's own (its View
-   * switches and "Open on its page," lit-pane.js), then "Print…" (SD-11),
-   * the Print menu at the tab's chapter, opened under More.
+   * switches and "Open on its page," lit-pane.js), then outside Scripture
+   * "Open in Scripture" (the passage in Scripture's LIT tab), then "Print…"
+   * (SD-11), the Print menu at the tab's chapter, opened under More.
    */
   function moreLines(id) {
     const rec = recs.get(id);
     if (rec?.kind !== "lit") return [];
-    const own = rec.inst?.more?.() ?? [];
-    return [...own, { label: "Print…", key: "print", run: (button) => openPrintMenu(id, button) }];
+    const lines = [...(rec.inst?.more?.() ?? [])];
+    if (here().kind !== "scripture") lines.push({ label: "Open in Scripture", key: "scripture", run: () => openLitInScripture(id) });
+    lines.push({ label: "Print…", key: "print", run: (button) => openPrintMenu(id, button) });
+    return lines;
+  }
+
+  /** "Open in Scripture": the place's LIT tab's passage in Scripture's, which comes forward there, focused. */
+  function openLitInScripture(id) {
+    const at = formatPassage(passageFor(id));
+    if (!at) return;
+    commitJump(openInScripture(state, { kind: "lit", at }), null);
+    const lead = leadLit(state.scripture);
+    if (lead) uis[drawnPaneOf(lead.id)]?.focusTab(lead.id);
   }
 
   function makeLine(i) {
     const width = () => available();
     return createPaneLine({
       index: i,
-      count: () => drawn.panes.length,
+      count: () => columnEls().length,
       bounds: () => {
         const d = drawnState();
-        const b = lineBounds(d, SCRIPTURE, i, width());
+        const b = lineBounds(d, null, i, width());
         if (!b) return null;
-        const px = columnWidths(d, SCRIPTURE, width());
+        const px = columnWidths(d, null, width());
         return { ...b, next: px[i + 1], room: px.reduce((a, w) => a + w, 0) };
       },
       begin: () => state,
       drag: (base, dx) => {
-        state = onDrawn(base, (s) => dragLine(s, SCRIPTURE, i, dx, width()));
+        state = onDrawn(base, (s) => dragLine(s, null, i, dx, width()));
         sizeColumns();
       },
       end: (_, moved) => { if (moved) save(); },
       step: (px) => {
-        state = onDrawn(state, (s) => dragLine(s, SCRIPTURE, i, px, width()));
+        state = onDrawn(state, (s) => dragLine(s, null, i, px, width()));
         sizeColumns();
         save();
       },
       reset: () => {
-        state = onDrawn(state, (s) => resetLine(s, SCRIPTURE, i));
+        state = onDrawn(state, (s) => resetLine(s, null, i));
         sizeColumns();
         save();
       },
-      isDefault: () => lineIsDefault(drawnState(), SCRIPTURE, i),
+      isDefault: () => lineIsDefault(drawnState(), null, i),
     });
   }
 
@@ -549,16 +718,18 @@ async function start() {
     box.setAttribute("aria-labelledby", `deskTab-${tab.id}`);
     box.hidden = true;
     // `word`: a Greek word chosen while the tab was behind another (Q201), chosen once it shows.
-    rec = { id: tab.id, kind: tab.kind, box, inst: null, at: null, back: null, jump: false, word: null };
+    // `place`: the place the tab is one of, whose state its body reads and writes.
+    rec = { id: tab.id, kind: tab.kind, place: here(), box, inst: null, at: null, back: null, jump: false, word: null };
     recs.set(tab.id, rec);
     if (tab.kind === "lit") {
       // The LIT tab the reader works in is the one followed (D9, "Phase 3a's
       // answers", 6). Not "scroll": the text scrolls itself when it loads a
       // chapter above or is sent somewhere, and that isn't the reader.
+      const { place } = rec;
       const touch = () => {
-        const p = state.scripture;
-        const t = findTab(p, tab.id)?.tab;
-        if (t && p.lit !== tab.id) commit(setLitAt(state, SCRIPTURE, tab.id, t.at ?? formatPassage(passageFor(tab.id))));
+        const p = getPlace(state, place);
+        const t = p ? findTab(p, tab.id)?.tab : null;
+        if (t && p.lit !== tab.id) commit(setLitAt(state, place, tab.id, t.at ?? formatPassage(passageFor(tab.id, p))));
       };
       for (const type of ["pointerdown", "focusin", "keydown"]) box.addEventListener(type, touch);
       box.addEventListener("wheel", touch, { passive: true });
@@ -567,19 +738,31 @@ async function start() {
   }
 
   function mount(rec) {
-    const id = rec.id;
-    rec.at = formatPassage(passageFor(id));
+    const { id, place } = rec;
+    const placeNow = () => getPlace(state, place);
+    const tabNow = () => {
+      const p = placeNow();
+      return p ? findTab(p, id)?.tab ?? null : null;
+    };
+    rec.at = formatPassage(passageFor(id, placeNow()));
     rec.inst = mountPane(rec.kind, rec.box, env, {
       id,
-      get: () => passageFor(id),
-      set: (passage, how) => setPassageOf(id, passage, how),
+      get: () => passageFor(id, placeNow()),
+      set: (passage, how) => setPassageOf(id, passage, how, place),
       // What a LIT tab's text shows is its own (E108), kept with it.
-      getHide: () => tabHides(findTab(state.scripture, id)?.tab),
-      setMark: (mark, on) => commit(setTabMark(state, SCRIPTURE, id, mark, on)),
+      getHide: () => tabHides(tabNow()),
+      setMark: (mark, on) => commit(setTabMark(state, place, id, mark, on)),
       // A Search tab's question and the tab of results chosen in it (Q211),
       // kept with it, so a reload runs the search again.
-      getSearch: () => findTab(state.scripture, id)?.tab.query ?? null,
-      setSearch: (query) => commit(setTabQuery(state, SCRIPTURE, id, query)),
+      getSearch: () => tabNow()?.query ?? null,
+      setSearch: (query) => commit(setTabQuery(state, place, id, query)),
+      // The sheet or collection a tab beside a sheet shows, and another
+      // chosen in it, kept with the tab (Phase 9d).
+      record: () => {
+        const t = tabNow();
+        return t?.sheet ?? t?.collection ?? null;
+      },
+      setRecord: (other) => commit(setTabRecord(state, place, id, other)),
     });
   }
 
@@ -628,11 +811,11 @@ async function start() {
     while (panesBox.children.length > want.length) panesBox.lastElementChild.remove();
   }
 
-  /** Each drawn pane's width, from the place's widths for the count drawn, and the lines' values. */
+  /** Each drawn column's width, from the place's widths for the count drawn, and the lines' values. */
   function sizeColumns() {
-    const n = uis.length;
-    const px = columnWidths(drawnState(), SCRIPTURE, available());
-    uis.forEach((ui, j) => { ui.el.style.flex = n > 1 ? `0 0 ${px[j]}px` : "1 1 0px"; });
+    const cols = columnEls();
+    const px = columnWidths(drawnState(), null, available());
+    cols.forEach((col, j) => { col.style.flex = cols.length > 1 ? `0 0 ${px[j]}px` : "1 1 0px"; });
     for (const line of lines) line.update();
   }
 
@@ -657,26 +840,96 @@ async function start() {
     }
   }
 
-  /** The title row and the sidebar as the state has them: folded or open, and Scripture's passage ("Luke 3"). */
+  /** The title row and the sidebar as the state has them: folded or open, the place open, and Scripture's passage ("Luke 3"). */
   function drawFrame() {
     const folded = Boolean(state.folded);
     titleRow.setFolded(folded);
     const at = parsePassage(followedPassage(state.scripture) ?? reading) ?? startingPassage(null);
-    sidebar.update({ folded, passage: passageLabel({ ...at, verse: null }) });
+    sidebar.update({ folded, passage: passageLabel({ ...at, verse: null }), open: state.open });
+  }
+
+  let lineKey = "";
+  /**
+   * The line names the place (title-row.js's `setLine`): "Scripture,"
+   * "Notebook," "Trash"; a sheet's or a collection's group as a menu, then
+   * the one its own pane shows ("Sheets ▾ / Advent handout"; only the group
+   * while the pane shows its list). Set again only when it changes, since
+   * setting it closes its menu.
+   */
+  function drawTitle() {
+    const { kind, id } = here();
+    const listed = kind === "sheet" || kind === "collection";
+    const shows = listed ? (own ? own.shows() : id ?? null) : null;
+    const name = shows ? names.get(`${kind}:${shows}`) ?? (kind === "sheet" ? "Untitled sheet" : "Untitled collection") : null;
+    const key = JSON.stringify([kind, shows, name]);
+    if (key === lineKey) return;
+    lineKey = key;
+    if (!listed) {
+      titleRow.setLine([{ text: PLACE_WORDS[kind] ?? PLACE_WORDS.scripture }]);
+      return;
+    }
+    const group = kind === "sheet" ? "Sheets" : "Collections";
+    const parts = [{ text: group, label: group, lines: () => recordLines(kind, shows) }];
+    if (shows) parts.push({ text: name });
+    titleRow.setLine(parts);
+  }
+
+  /** The line's menu: the other sheets (or collections) kept most recently, then New… and All, which leave Study. */
+  function recordLines(kind, shows) {
+    const recent = kind === "sheet" ? lists.sheets.recent : lists.collections.recent;
+    const others = recent
+      .filter((r) => r.id !== shows)
+      .map((r) => ({ label: r.name, key: `${kind}-${r.id}`, run: () => goToPlace({ kind, id: r.id }, { focus: true }) }));
+    const away =
+      kind === "sheet"
+        ? [{ label: "New sheet…", key: "new", href: "/sheets/?new", newTab: true }, { label: "All sheets", key: "all", href: "/sheets/" }]
+        : [{ label: "New collection…", key: "new", href: "/collections/", newTab: true }, { label: "All collections", key: "all", href: "/collections/" }];
+    return others.length ? [...others, { rule: true }, ...away] : away;
   }
 
   function drawPanes() {
-    const p = state.scripture;
+    const ref = here();
+    const p = cur();
     // The frame first: folding the sidebar changes the room the panes share.
     drawFrame();
-    const n = shownCount();
-    drawn = drawnPanes(p, n);
+    // Another place: a tab's id is its place's own, so every tab's body goes,
+    // and the own pane too, unless it shows the new place's record already (a
+    // sheet chosen from the list in a sheet's own pane opens that sheet's
+    // place, and its editor stays).
+    if (!drawnRef || !samePlace(drawnRef, ref)) {
+      for (const rec of [...recs.values()]) destroyRec(rec);
+      for (const ui of uis.splice(0)) ui.destroy();
+      views.length = 0;
+      lines.length = 0;
+      if (own && !(ref.id && own.kind === ref.kind && own.shows() === ref.id)) {
+        own.destroy();
+        own = null;
+      }
+      own?.rekey(ref);
+      drawnRef = { ...ref };
+    }
+    if (own && ownStale) {
+      own.destroy();
+      own = null;
+    }
+    ownStale = false;
+    if (!own && ref.kind !== "scripture") {
+      own = createOwnPane(ref, {
+        env,
+        announce,
+        passage: () => parsePassage(followedPassage(cur()) ?? reading) ?? startingPassage(null),
+        onRecord,
+      });
+      ownAt = null;
+    }
+    const n = shownFor(p);
+    drawn = n ? drawnPanes(p, n) : { panes: [], working: null };
     drawnWidth = available();
     // A tab closed, or another kind under its id, loses its body. While the
     // tour has the panes, the reader's own are only put aside, to come back
     // as they were.
     for (const rec of [...recs.values()]) {
-      const tab = findTab(p, rec.id)?.tab;
+      const tab = p ? findTab(p, rec.id)?.tab : null;
       if (tab && tab.kind === rec.kind) continue;
       if (!tab && frozen) {
         if (rec.box.isConnected && !rec.box.hidden) rec.back = keepScroll(rec);
@@ -698,6 +951,16 @@ async function start() {
       for (const tab of dp.tabs) plan.push({ rec: recFor(tab), parent: uis[j].bodies, show: tab.id === dp.open, note: null });
     });
     const focused = panesBox.contains(document.activeElement) ? document.activeElement : null;
+    // A tab of the place in no pane drawn ("Panes 1" beside the Notebook,
+    // a sheet, or a collection) is put aside with its scrolling noted, to
+    // come back as it was.
+    const planned = new Set(plan.map((step) => step.rec));
+    for (const rec of recs.values()) {
+      if (planned.has(rec) || !rec.box.isConnected) continue;
+      if (!rec.box.hidden) rec.back = keepScroll(rec);
+      rec.box.hidden = true;
+      rec.box.remove();
+    }
     for (const step of plan) {
       const { box } = step.rec;
       if (box.isConnected && !box.hidden && (box.parentElement !== step.parent || !step.show)) step.note = keepScroll(step.rec);
@@ -708,9 +971,10 @@ async function start() {
     }
     for (const ui of uis.splice(n)) ui.destroy();
     views.splice(n);
-    while (lines.length < n - 1) lines.push(makeLine(lines.length));
-    lines.splice(Math.max(0, n - 1));
-    arrange(uis.flatMap((ui, j) => (j ? [lines[j - 1].el, ui.el] : [ui.el])));
+    const cols = columnEls();
+    while (lines.length < cols.length - 1) lines.push(makeLine(lines.length));
+    lines.splice(Math.max(0, cols.length - 1));
+    arrange(cols.flatMap((col, j) => (j ? [lines[j - 1].el, col] : [col])));
     sizeColumns();
     uis.forEach((ui, j) => {
       const view = paneView(j, n);
@@ -742,8 +1006,9 @@ async function start() {
       chooseKeptWord(rec);
     }
     if (focused?.isConnected && document.activeElement !== focused) focused.focus({ preventScroll: true });
-    count.update({ fits: countFits("scripture", available()), shown: n });
+    count.update({ fits: countFits(ref.kind, available()), shown: cols.length, counts: countsFor(ref.kind) });
     follow();
+    drawTitle();
   }
 
   /**
@@ -751,9 +1016,20 @@ async function start() {
    * tab the marks its text hides. A tab behind another catches up when it
    * comes forward, a jump meanwhile kept for it. A LIT tab never saved with
    * a place of its own keeps where it opened, as every LIT tab keeps its own.
+   * The own pane (the Notebook's Notes) is told the passage the LIT tab
+   * beside it shows, whose chapter's rows it marks.
    */
   function follow() {
-    for (const { tab } of tabsOf(state.scripture)) {
+    const place = cur();
+    if (!place) return;
+    if (own) {
+      const at = followedPassage(place) ?? reading;
+      if (at !== ownAt) {
+        ownAt = at;
+        own.follow(parsePassage(at) ?? startingPassage(null));
+      }
+    }
+    for (const { tab } of tabsOf(place)) {
       const rec = recs.get(tab.id);
       if (!rec?.inst) continue;
       if (tab.kind === "lit") rec.inst.setMarks?.(tabHides(tab));
@@ -780,13 +1056,14 @@ async function start() {
     writeKey(text);
   }
 
-  /** Take a new state: kept at once, and drawn. */
+  /** Take a new state: kept at once, drawn, and the address kept on the place. */
   function commit(next) {
     if (!next || next === state) return;
     state = next;
     save();
     draw();
     leading.tell();
+    syncAddress();
   }
 
   /** `commit`, as a jump of the LIT tab `tabId` (or of none, for null). */
@@ -809,22 +1086,23 @@ async function start() {
    * pinned tab moves only itself; one that follows moves the LIT tab it
    * follows (or, with none open, the shared passage), and with it every tab
    * that follows. `jump`: a place typed or picked there, which gives that
-   * LIT tab its way back (E168).
+   * LIT tab its way back (E168). `place`: the place the tab is one of.
    */
-  function setPassageOf(id, passage, { jump = false } = {}) {
+  function setPassageOf(id, passage, { jump = false } = {}, place = here()) {
     const at = formatPassage(passage);
-    const tab = findTab(state.scripture, id)?.tab;
+    const p = getPlace(state, place);
+    const tab = p ? findTab(p, id)?.tab : null;
     if (!at || !tab) return;
     if (tab.kind === "lit") {
       const rec = recs.get(id);
-      if (rec) rec.at = at; // it is there already
-      commit(setLitAt(state, SCRIPTURE, id, at));
+      if (rec && samePlace(rec.place, place)) rec.at = at; // it is there already
+      commit(setLitAt(state, place, id, at));
     } else if (tab.pin) {
-      commit(setPinnedAt(state, SCRIPTURE, id, at));
+      commit(setPinnedAt(state, place, id, at));
     } else {
-      const lead = leadLit(state.scripture);
-      if (lead) commitJump(setLitAt(state, SCRIPTURE, lead.id, at), jump ? lead.id : null);
-      else commit(setPlacePassage(state, SCRIPTURE, at));
+      const lead = leadLit(p);
+      if (lead) commitJump(setLitAt(state, place, lead.id, at), jump ? lead.id : null);
+      else commit(setPlacePassage(state, place, at));
     }
   }
 
@@ -834,12 +1112,12 @@ async function start() {
   const focusFell = () => !document.activeElement || document.activeElement === document.body;
 
   function closeIt(id) {
-    const tab = findTab(state.scripture, id)?.tab;
+    const tab = findTab(cur(), id)?.tab;
     if (!tab) return;
     const name = tabName(tab);
     const ui = uis[drawnPaneOf(id)];
     const held = Boolean(ui?.el.contains(document.activeElement));
-    commit(closeTab(state, SCRIPTURE, id));
+    commit(closeTab(state, here(), id));
     announce(`${name} closed.`);
     // Focus goes to the tab that took its place, or the pane's list.
     if ((held || focusFell()) && ui?.el.isConnected && !ui.el.contains(document.activeElement)) ui.focusTab();
@@ -856,14 +1134,14 @@ async function start() {
   function openHere(j, kind) {
     const pane = placeOfDrawn(j);
     if (pane === null || pane < 0) return;
-    const p = state.scripture;
+    const p = cur();
     const before = new Set(tabsOf(p).map((t) => t.tab.id));
     // A new LIT tab opens where the reader is (SD-34's following stays with the one moved in last).
     const thing = kind === "lit" ? { kind, at: followedPassage(p) ?? reading } : { kind };
-    let next = openThing(state, SCRIPTURE, thing, { pane, fresh: true });
+    let next = openThing(state, here(), thing, { pane, fresh: true });
     if (next === state) return;
-    next = setWorking(next, SCRIPTURE, pane);
-    const made = tabsOf(next.scripture).find((t) => !before.has(t.tab.id))?.tab ?? null;
+    next = setWorking(next, here(), pane);
+    const made = tabsOf(getPlace(next)).find((t) => !before.has(t.tab.id))?.tab ?? null;
     commit(next);
     if (made) uis[drawnPaneOf(made.id)]?.focusTab(made.id);
   }
@@ -872,39 +1150,40 @@ async function start() {
   function moveIt(id, name) {
     const k = paneNames(drawn.panes.length).indexOf(name);
     const to = drawn.panes[k]?.from.at(-1);
-    const tab = findTab(state.scripture, id)?.tab;
+    const tab = findTab(cur(), id)?.tab;
     if (to === undefined || !tab) return;
-    commit(moveTab(state, SCRIPTURE, id, to));
+    commit(moveTab(state, here(), id, to));
     announce(`${tabName(tab)} moved to the ${name} pane.`);
     uis[drawnPaneOf(id)]?.focusTab(id);
   }
 
   /** The "Follow reading" switch (CT-12): off pins the tab to the passage it shows; on, it follows again. */
   function followIt(id, on) {
-    const tab = findTab(state.scripture, id)?.tab;
+    const tab = findTab(cur(), id)?.tab;
     if (!tab) return;
-    commit(setFollowing(state, SCRIPTURE, id, on));
+    commit(setFollowing(state, here(), id, on));
     announce(on ? `${tabName(tab)} follows your reading again.` : `${tabName(tab)} stays at ${passageLabel(passageFor(id))}.`);
   }
 
   /** Dragging a tab onto another pane (SD-32, SD-61; pane-move.js). */
   function dragIt(e, id, j) {
     const n = drawn.panes.length;
-    const tab = findTab(state.scripture, id)?.tab;
+    const tab = findTab(cur(), id)?.tab;
     if (n < 2 || !tab) return;
-    const names = paneNames(n);
+    const paneWords = paneNames(n);
     startTabMove(e, id, {
       panesBox, from: j, drop, miss, name: tabName(tab),
-      paneName: (k) => `${names[k]} pane`,
-      move: (tabId, k) => commit(moveTab(state, SCRIPTURE, tabId, drawn.panes[k]?.from.at(-1) ?? k)),
+      paneName: (k) => `${paneWords[k]} pane`,
+      move: (tabId, k) => commit(moveTab(state, here(), tabId, drawn.panes[k]?.from.at(-1) ?? k)),
       announce,
     });
   }
 
-  /** "Panes 1 2 3" (SD-15, SD-33): everything is kept, going down or up. */
+  /** "Panes 1 2 3" (SD-15, SD-33), or beside a place's own pane "Panes 1 2": everything is kept, going down or up. */
   function chooseCount(n) {
-    if (n === state.scripture.count && n === drawn.panes.length) return;
-    const next = setCount(state, SCRIPTURE, n, { available: available() });
+    const p = cur();
+    if (!p || (n === p.count && n === columnEls().length)) return;
+    const next = setCount(state, here(), n, { available: available() });
     if (next === state) return;
     commit(next);
     announce(`${numberWord(n, { capital: true })} ${n === 1 ? "pane" : "panes"}.`);
@@ -920,25 +1199,69 @@ async function start() {
    * beside when the two share one, and with one pane the second opens where
    * two fit (SITE-FEATHERBOA.md, "The passage beside it"; `goToBeside`).
    * Returns what happened, for the Search tab to say (E34): "moved" or
-   * "opened", or null for a passage that isn't one.
+   * "opened", or null for a passage that isn't one. In a place that shows
+   * no LIT tab (the Trash) it goes to Scripture's.
    */
   const showPassage = (passage, { beside = null } = {}) => {
     const at = formatPassage(passage);
     if (!at) return null;
-    const had = Boolean(leadLit(state.scripture));
-    const next = beside && findTab(state.scripture, beside)
-      ? goToBeside(state, SCRIPTURE, at, beside, besideRoom())
-      : goTo(state, SCRIPTURE, at);
-    commitJump(next, leadLit(next.scripture)?.id ?? null);
+    let base = state;
+    let ref = here();
+    if (!kindAllowed(ref.kind, "lit")) {
+      base = openPlace(state, SCRIPTURE);
+      ref = SCRIPTURE;
+    }
+    const p = getPlace(base, ref);
+    const had = Boolean(leadLit(p));
+    const next = beside && findTab(p, beside)
+      ? goToBeside(base, ref, at, beside, besideRoom(p, ref.kind))
+      : goTo(base, ref, at);
+    commitJump(next, leadLit(getPlace(next, ref))?.id ?? null);
     return had ? "moved" : "opened";
   };
 
   /**
-   * A sheet made from a search (E117) opens on its own page until Phase 9d
-   * draws sheets inside Study (ST-65): the Search tab's bar says so, with
-   * the link to the sheet.
+   * A sheet opened from a pane (a sheet in a collection, a sheet made from a
+   * search, E117): its own place, the place it came from kept for Back. The
+   * Search tab's undo bar takes the sheet away with `undoLayout`, which goes
+   * back to that place and forgets the sheet's (desk-panes.js's `env`).
    */
-  const showSheet = () => ({ outcome: "none", reason: "page", replaced: null, changed: false, undoLayout: () => {} });
+  const showSheet = (sheetId) => {
+    const ref = { kind: "sheet", id: sheetId };
+    const from = state.open;
+    const before = state;
+    goToPlace(ref);
+    const changed = state !== before;
+    return {
+      outcome: changed ? "opened" : "none",
+      reason: null,
+      replaced: null,
+      changed,
+      undoLayout: () => commit(forgetPlace(openPlace(state, from, placeCtx(from)), ref)),
+    };
+  };
+
+  /**
+   * "From My Notes" in a collection (E177): Notes beside it, in the pane of
+   * tabs, which opens if it was hidden; the collection keeps its place.
+   * Whether anything changed.
+   */
+  const showMine = () => {
+    const next = openThing(state, here(), { kind: "mine" });
+    if (next === state) return false;
+    commit(next);
+    return true;
+  };
+
+  /** A following Greek tab of place `ref` in `next` brought forward, or one opened (`opts`: openThing's); its id is `found`. */
+  function greekTab(next, ref, opts = { fresh: true }) {
+    const p = getPlace(next, ref);
+    const id = tabsOf(p).find((t) => t.tab.kind === "greek" && isFollowing(t.tab))?.tab.id ?? null;
+    if (id) return { next, found: id, opened: false };
+    const before = new Set(tabsOf(p).map((t) => t.tab.id));
+    const after = openThing(next, ref, { kind: "greek" }, opts);
+    return { next: after, found: tabsOf(getPlace(after, ref)).find((t) => !before.has(t.tab.id))?.tab.id ?? null, opened: true };
+  }
 
   /**
    * A Greek word in the Greek tab that follows: the LIT tab moves to the
@@ -948,24 +1271,27 @@ async function start() {
    * jump), the LIT tab shows beside the list as a row's passage does, and
    * the Greek tab comes forward only where it doesn't share the list's pane:
    * sharing it, its word is chosen behind the list, one press away (Q201);
-   * with none, one opens right after the list, behind it.
+   * with none, one opens right after the list, behind it. A place that shows
+   * no Greek (a sheet, a collection) sends it to Scripture's.
    */
   function showGreekWord(hit, { jump = true, from = null } = {}) {
     const passage = { bookKey: hit.book, chapter: hit.chapter, verse: hit.verse };
     const at = formatPassage(passage);
     if (!at) return;
-    const list = from && findTab(state.scripture, from) ? from : null;
-    let next = list ? goToBeside(state, SCRIPTURE, at, list, besideRoom()) : goTo(state, SCRIPTURE, at);
-    const p = next.scripture;
-    let id = tabsOf(p).find((t) => t.tab.kind === "greek" && isFollowing(t.tab))?.tab.id ?? null;
-    if (id) {
-      if (!list || !drawnTogether(p, id, list)) next = bringForward(next, SCRIPTURE, id);
-    } else {
-      const before = new Set(tabsOf(p).map((t) => t.tab.id));
-      next = openThing(next, SCRIPTURE, { kind: "greek" }, list ? { fresh: true, after: list, forward: false } : { fresh: true });
-      id = tabsOf(next.scripture).find((t) => !before.has(t.tab.id))?.tab.id ?? null;
+    let base = state;
+    let ref = here();
+    if (!kindAllowed(ref.kind, "greek")) {
+      base = openPlace(state, SCRIPTURE);
+      ref = SCRIPTURE;
     }
-    const lead = jump ? leadLit(next.scripture)?.id ?? null : null;
+    const list = from && samePlace(ref, here()) && findTab(cur(), from) ? from : null;
+    let next = list ? goToBeside(base, ref, at, list, besideRoom()) : goTo(base, ref, at);
+    const p = getPlace(next, ref);
+    const greek = greekTab(next, ref, list ? { fresh: true, after: list, forward: false } : { fresh: true });
+    const id = greek.found;
+    next = greek.next;
+    if (id && !greek.opened && (!list || !drawnTogether(p, id, list))) next = bringForward(next, ref, id);
+    const lead = jump ? leadLit(getPlace(next, ref))?.id ?? null : null;
     commitJump(next, lead);
     const rec = id ? recs.get(id) : null;
     if (!rec) return;
@@ -980,24 +1306,30 @@ async function start() {
    * A run of drafts' line in a LIT tab ("Read its Greek," WB-32): the Greek
    * tab that follows, else a new one, shown beside that LIT tab at the
    * chapter, which the LIT tab names as where its reader is without moving
-   * (the reader is at the entry whose line was pressed).
+   * (the reader is at the entry whose line was pressed). In a place that
+   * shows no Greek (a sheet, a collection), Scripture's LIT tab goes to the
+   * chapter and its Greek tab shows beside it.
    */
   function openDraftGreek(passage, litId) {
     const at = formatPassage({ ...passage, verse: null });
-    const lit = findTab(state.scripture, litId)?.tab;
+    const lit = findTab(cur(), litId)?.tab;
     if (!at || lit?.kind !== "lit") return;
-    if (state.scripture.lit !== litId || !sameChapter(passageFor(litId), passage)) setPassageOf(litId, { ...passage, verse: null });
-    let next = state;
-    let id = tabsOf(next.scripture).find((t) => t.tab.kind === "greek" && isFollowing(t.tab))?.tab.id ?? null;
-    if (!id) {
-      const before = new Set(tabsOf(next.scripture).map((t) => t.tab.id));
-      next = openThing(next, SCRIPTURE, { kind: "greek" }, { fresh: true });
-      id = tabsOf(next.scripture).find((t) => !before.has(t.tab.id))?.tab.id ?? null;
-      if (!id) return;
+    const said = () => announce(`Greek shows ${passageLabel({ ...passage, verse: null })}.`);
+    if (!kindAllowed(here().kind, "greek")) {
+      let next = goTo(openPlace(state, SCRIPTURE), SCRIPTURE, at);
+      const lead = leadLit(next.scripture)?.id ?? null;
+      const greek = greekTab(next, SCRIPTURE);
+      if (!greek.found) return;
+      next = showBeside(greek.next, SCRIPTURE, greek.found, lead, besideRoom(greek.next.scripture, "scripture"));
+      commitJump(next, lead);
+      said();
+      return;
     }
-    next = showBeside(next, SCRIPTURE, id, litId, besideRoom(next.scripture));
-    commit(next);
-    announce(`Greek shows ${passageLabel({ ...passage, verse: null })}.`);
+    if (cur().lit !== litId || !sameChapter(passageFor(litId), passage)) setPassageOf(litId, { ...passage, verse: null });
+    const greek = greekTab(state, here());
+    if (!greek.found) return;
+    commit(showBeside(greek.next, here(), greek.found, litId, besideRoom(getPlace(greek.next))));
+    said();
   }
 
   /**
@@ -1007,23 +1339,26 @@ async function start() {
    * panel's Footnotes tab answers it beside a chapter (panel.js).
    */
   function showNoteHome(id, where, fromId) {
-    const p = state.scripture;
+    const p = cur();
     const all = tabsOf(p).filter((t) => t.tab.kind === "footnotes");
     let tabId = (all.find((t) => isFollowing(t.tab)) ?? all[0])?.tab.id ?? null;
     let next = state;
     if (!tabId) {
       const before = new Set(tabsOf(p).map((t) => t.tab.id));
-      next = openThing(next, SCRIPTURE, { kind: "footnotes" }, { fresh: true });
-      tabId = tabsOf(next.scripture).find((t) => !before.has(t.tab.id))?.tab.id ?? null;
+      next = openThing(next, here(), { kind: "footnotes" }, { fresh: true });
+      tabId = tabsOf(getPlace(next)).find((t) => !before.has(t.tab.id))?.tab.id ?? null;
       if (!tabId) return;
     }
-    commit(showBeside(next, SCRIPTURE, tabId, fromId, besideRoom(next.scripture)));
+    commit(showBeside(next, here(), tabId, fromId, besideRoom(getPlace(next))));
     recs.get(tabId)?.inst?.showNote?.(id, where);
   }
 
+  // Only Scripture shows Footnotes: in another place's LIT tab the link is
+  // left alone, and goes to the note in the list at its chapter's end
+  // (margin-footnote.js; queued for BVJ, Phase 9d).
   document.addEventListener("lit:footnote-home", (e) => {
     const d = e.detail;
-    if (e.defaultPrevented || !d?.id || !d.book || !d.chapter) return;
+    if (e.defaultPrevented || !d?.id || !d.book || !d.chapter || !kindAllowed(here().kind, "footnotes")) return;
     // The letter that opened the footnote, still the panel's trigger while
     // the event is sent (margin-footnote.js closes it afterward).
     const trigger = currentPanel()?.trigger;
@@ -1040,17 +1375,19 @@ async function start() {
    * word's chapter isn't the one the others follow (a pinned This verse).
    */
   function openGreekWord(passage, t) {
-    const p = state.scripture;
+    const p = cur();
+    const ref = here();
+    if (!kindAllowed(ref.kind, "greek")) return;
     const all = tabsOf(p).filter((x) => x.tab.kind === "greek" && sameChapter(passageFor(x.tab.id), passage));
     let id = (all.find((x) => isFollowing(x.tab)) ?? all[0])?.tab.id ?? null;
-    if (id) commit(bringForward(state, SCRIPTURE, id));
+    if (id) commit(bringForward(state, ref, id));
     else {
       const before = new Set(tabsOf(p).map((x) => x.tab.id));
-      let next = openThing(state, SCRIPTURE, { kind: "greek" }, { fresh: true });
-      id = tabsOf(next.scripture).find((x) => !before.has(x.tab.id))?.tab.id ?? null;
+      let next = openThing(state, ref, { kind: "greek" }, { fresh: true });
+      id = tabsOf(getPlace(next)).find((x) => !before.has(x.tab.id))?.tab.id ?? null;
       if (!id) return;
-      if (!sameChapter(parsePassage(followedPassage(next.scripture) ?? reading), passage)) {
-        next = setPinnedAt(setFollowing(next, SCRIPTURE, id, false), SCRIPTURE, id, formatPassage(passage));
+      if (!sameChapter(parsePassage(followedPassage(getPlace(next)) ?? reading), passage)) {
+        next = setPinnedAt(setFollowing(next, ref, id, false), ref, id, formatPassage(passage));
       }
       commit(next);
     }
@@ -1059,45 +1396,134 @@ async function start() {
 
   /** Where the followed LIT tab's way back goes (E168), for the Search tab's line. */
   const backPlace = () => {
-    const lead = leadLit(state.scripture);
+    const p = cur();
+    const lead = p ? leadLit(p) : null;
     return lead ? recs.get(lead.id)?.inst?.backPlace?.() ?? null : null;
   };
 
   const env = {
-    store, storeError, onEdit, ctx, openGreekWord, drafts, showPassage, showSheet, openGreekHit, backPlace,
+    store, storeError, onEdit, ctx, openGreekWord, drafts, showPassage, showSheet, showMine, openGreekHit, backPlace,
     onGreekDraft: openDraftGreek,
   };
 
+  // ---- the places (Phase 9d) ----
+
+  /** Focus to the place on screen: Scripture's working pane's open tab, else the place's own pane. */
+  function focusPlace() {
+    if (here().kind === "scripture") uis[drawn.working ?? 0]?.focusTab();
+    else own?.focus();
+  }
+
+  /**
+   * Go to a place (the sidebar's rows, the line's menu, a collection's
+   * sheet, the undo bar's "Open the collection"): it opens as the reader
+   * left it, or as it "Opens with" the first time (`openPlace`). The place
+   * on screen stays, its own pane made again where it shows another record
+   * (a sheet's list) than the place's. `focus` takes focus to it.
+   */
+  function goToPlace(ref, { focus = false } = {}) {
+    if (!ref) return;
+    if (samePlace(ref, state.open)) {
+      if (own && ref.id && own.shows() !== ref.id) {
+        ownStale = true;
+        draw();
+      }
+    } else {
+      commit(openPlace(state, ref, placeCtx(ref)));
+    }
+    if (focus) focusPlace();
+  }
+
+  /**
+   * The own pane went to a record (a sheet or collection chosen from its
+   * list, a new sheet's first save) or to its list (null). A record opens
+   * its own place, which keeps this pane; the list stays in this place and
+   * the line drops the name. A name not yet read is read now.
+   */
+  function onRecord(kind, id) {
+    if (id && !names.has(`${kind}:${id}`)) refreshRecords(0);
+    if (!id || samePlace({ kind, id }, state.open)) {
+      drawTitle();
+      return;
+    }
+    commit(openPlace(state, { kind, id }, placeCtx({ kind, id })));
+  }
+
+  // Their names and memberships read again a moment after a sheet or a
+  // collection changes; a kept place whose record is gone is forgotten
+  // (`forgetPlace`), but the one on screen, whose own pane says so itself.
+  let recordsTimer = 0;
+  function refreshRecords(delay = 400) {
+    clearTimeout(recordsTimer);
+    recordsTimer = setTimeout(async () => {
+      if (!(await readRecords())) return;
+      let next = state;
+      for (const [kind, list] of [["sheet", state.sheets], ["collection", state.collections]]) {
+        for (const e of list) {
+          const ref = { kind, id: e.id };
+          if (!names.has(`${kind}:${e.id}`) && !samePlace(ref, next.open)) next = forgetPlace(next, ref);
+        }
+      }
+      if (next !== state) commit(next);
+      else draw();
+    }, delay);
+  }
+  if (store) store.subscribe(() => refreshRecords(), { kinds: ["sheet", "collection"] });
+
+  // The undo bar's "Open the collection" (collections/add-passage.js) opens
+  // the collection's place here rather than its page.
+  setCollectionOpener((id) => goToPlace({ kind: "collection", id }, { focus: true }));
+
+  // Back and Forward between places: the address names one.
+  window.addEventListener("popstate", () => {
+    if (frozen) return;
+    const ref = parseAddress(location.pathname, location.search).place ?? SCRIPTURE;
+    if (samePlace(ref, state.open)) return;
+    popping = true;
+    try {
+      commit(openPlace(state, ref, placeCtx(ref)));
+    } finally {
+      popping = false;
+    }
+  });
+
   // ---- the keys (keyboard-shortcuts.js) ----
 
-  // `lit:desk-search`, the one way into Search (SD-40; `/` sends it, and 9c's
-  // magnifier will): the Search tab holding focus, else the first, comes
-  // forward, its field focused; with none, one opens in the working pane
-  // (3m). The shared reader code only sends the event; nothing of the desk is
-  // imported there. `detail` may carry words to search (`q`, with the tab of
-  // results to show, `tab`, and the Greek's `exact` and `prefer`), which go
-  // in the field and run (`setQuery`), and `after`, a tab's id: the Search
-  // tab right after that tab, else a new one there (GK-19's way in, for the
-  // Greek's "Find this word," Phase 12).
+  // `lit:desk-search`, the one way into Search (SD-40; `/` and the header's
+  // magnifier send it): in the place on screen, the Search tab holding focus,
+  // else the first, comes forward, its field focused; with none, one opens in
+  // the working pane (3m), beside the Notebook, a sheet, or a collection in
+  // the pane beside its own, which shows; from the Trash, in Scripture
+  // (`searchFromHeader`). The shared reader code only sends the event;
+  // nothing of the desk is imported there. `detail` may carry words to search
+  // (`q`, with the tab of results to show, `tab`, and the Greek's `exact` and
+  // `prefer`), which go in the field and run (`setQuery`), and `after`, a
+  // tab's id: the Search tab right after that tab, else a new one there
+  // (GK-19's way in, for the Greek's "Find this word," Phase 12).
   document.addEventListener("lit:desk-search", (e) => {
     e.preventDefault();
     const d = e.detail ?? {};
-    const after = typeof d.after === "string" && findTab(state.scripture, d.after) ? d.after : null;
+    if (!kindAllowed(here().kind, "search")) commit(openPlace(state, SCRIPTURE));
+    const ref = here();
+    const p = cur();
+    if (!p) return;
+    const after = typeof d.after === "string" && findTab(p, d.after) ? d.after : null;
     let id = null;
     if (after) {
-      commit(openThing(state, SCRIPTURE, { kind: "search" }, { after }));
-      const loc = findTab(state.scripture, after);
-      const next = loc ? state.scripture.panes[loc.pane].tabs[loc.index + 1] : null;
+      commit(openThing(state, ref, { kind: "search" }, { after }));
+      const now = cur();
+      const loc = findTab(now, after);
+      const next = loc ? now.panes[loc.pane].tabs[loc.index + 1] : null;
       id = next?.kind === "search" ? next.id : null;
     } else {
-      const all = tabsOf(state.scripture).filter((t) => t.tab.kind === "search");
+      const all = tabsOf(p).filter((t) => t.tab.kind === "search");
       const holding = all.find((t) => recs.get(t.tab.id)?.box.contains(document.activeElement));
       id = (holding ?? all[0])?.tab.id ?? null;
-      if (id) commit(bringForward(state, SCRIPTURE, id));
+      if (id) commit(bringForward(state, ref, id));
       else {
-        const before = new Set(tabsOf(state.scripture).map((t) => t.tab.id));
+        const before = new Set(tabsOf(p).map((t) => t.tab.id));
         commit(searchFromHeader(state));
-        id = tabsOf(state.scripture).find((t) => !before.has(t.tab.id))?.tab.id ?? null;
+        id = tabsOf(cur()).find((t) => !before.has(t.tab.id))?.tab.id ?? null;
       }
     }
     const inst = id ? recs.get(id)?.inst : null;
@@ -1121,13 +1547,15 @@ async function start() {
       const open = ui && drawn.panes[uis.indexOf(ui)]?.open;
       return open ? recs.get(open)?.box.querySelector(`.desk-passage__step[data-step="${dir}"]`) ?? null : null;
     };
+    const p = cur();
+    if (!p) return;
     const holding = uis.find((ui) => ui.el.contains(document.activeElement)) ?? null;
-    const lead = leadLit(state.scripture);
+    const lead = leadLit(p);
     const leadBox = lead ? recs.get(lead.id)?.box : null;
     const leadUi = leadBox?.isConnected && !leadBox.hidden ? uis[drawnPaneOf(lead.id)] ?? null : null;
     const following = uis.filter((ui) => {
       const open = drawn.panes[uis.indexOf(ui)]?.open;
-      const tab = open && findTab(state.scripture, open)?.tab;
+      const tab = open && findTab(p, open)?.tab;
       return tab && isFollowing(tab);
     });
     const button = rowStep(holding) ?? barStep(holding) ?? rowStep(leadUi) ?? following.map(barStep).find(Boolean) ?? null;
@@ -1200,6 +1628,9 @@ async function start() {
   if (arrivalChapter) {
     showGreekWord({ book: arrivalChapter.bookKey, chapter: arrivalChapter.chapter, verse: address.greek.verse, t: address.greek.t }, { jump: false });
   }
+  // From here a move to another place is pushed onto the history, so Back
+  // returns to the place before.
+  arrived = true;
 
   // ---- the Study Desk tour (E24) ----
 

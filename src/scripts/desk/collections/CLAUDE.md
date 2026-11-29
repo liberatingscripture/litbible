@@ -243,33 +243,34 @@ keep:
 
 ## The Collections pane (the pane's step 4)
 
-`collection-pane.js` is the pane: `createCollectionPane`, mounted by
-`desk-panes.js` with the layout field handed in (`getCollection`,
-`setCollection`, over `setPaneCollection` in `desk-layout.mjs`, which
-`checkLayout` keeps on a Collections pane only). It is the views' host with
+`collection-pane.js` is the pane: `createCollectionPane`. On /study since
+Phase 9d it is a collection's own pane (`place-pane.js`;
+`src/scripts/desk/CLAUDE.md`, rule 18), and a tab beside a sheet, which
+the sheet's place keeps when it was opened from the collection
+(`mountCollection` in `desk-panes.js`, the tab's record handed in as
+`getCollection` and `setCollection`). It is the views' host with
 the pane's id as `idSuffix`, and keeps what only a pane has:
 
 - **References are jumps** (decision 29): a passage or a record goes to
   `env.showPassage(…, { beside, asker: "collection" })`, so the LIT pane's bar
   offers the way back (E168), and a notice with no room names "this
-  collection." A sheet goes to `env.showSheet(id, paneId)` by E127's rule, the
-  pane saying what it took the place of (Undo is the layout's, `keyless`).
-- **"Open the collection" acts in place only on /desk**: `collectionLink(id)`
+  collection." A sheet goes to `env.showSheet(id, paneId)`: its own place, this
+  collection beside it. The notices for a pane's place taken, or none free,
+  are unused since then (Phase 11).
+- **"Open the collection" acts in place only on /study**: `collectionLink(id)`
   in `add-passage.js` is the one way the undo bar's link is made, and
-  `desk-page.js` hands it `setCollectionOpener(showCollectionPane)`, which
-  shows the collection by `showCollection` (E127: the pane showing it, the
-  first Collections pane, a new one, another's place, or the notice with the
-  page). Elsewhere there is no opener and the link opens the page in a new
+  `desk-page.js` hands it `setCollectionOpener`, which opens the
+  collection's place. Elsewhere there is no opener and the link opens the page in a new
   tab. A new place that offers "Open the collection" uses `collectionLink`.
 - **"From My Notes"** (E177; BVJ: "On /desk, it should open the My Notes
-  pane") is `env.showMine(paneId)`, `showMine` in `desk-page.js`: the My
-  Notes pane open, else one by E127's rule (never in the asker's place, the
-  notice's link My Notebook), focus on its search field (the mount's
-  `focusField`) or else its name.
-- **`/desk/?collection=<id>`** shows it the same way at load, saying so in
-  the arrival bar beside `?sheet=`'s; the parameter is stripped.
-- **"New collection…" in the command row** (decision 28) is `newCollection`
-  in `command-row.js`: `collectionPaneFor` (an open one, else a column, else
+  pane") is `env.showMine(paneId)`, `showMine` in `desk-page.js`: since Phase
+  9d a Notes tab beside the collection, in its pane of tabs (shown if
+  hidden), the collection keeping its place.
+- **`/study/?collection=<id>`** is the collection's place (Phase 9d), an
+  address it keeps while it shows.
+- **"New collection…" in the command row** (decision 28; the row went in
+  Phase 9c, the sidebar's New collection… opens /collections, and nothing
+  sends the event until Phase 11) was `newCollection`: `collectionPaneFor` (an open one, else a column, else
   a row), then `desk:collection-new` with `{ paneId }`, which the pane
   answers by showing its list with the New collection form open and focus
   in Name (E190), as `desk:sheet-new` opens a Sheets pane's templates;

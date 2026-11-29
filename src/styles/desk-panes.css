@@ -146,6 +146,12 @@
   border-radius: 0 0 var(--radius-float) var(--radius-float);
 }
 
+/* A place's own pane (place-pane.js; Phase 9d) has no row of tabs over its
+   body, so the body takes the pane's top corners too. */
+.desk-pane--own > .desk-pane__body {
+  border-radius: var(--radius-float);
+}
+
 /* A tab with a bar of its own (the LIT, This verse, Greek; desk-panes.js):
    the bar stays at its top while the part below scrolls. */
 .desk-pane__body--fill {
@@ -324,6 +330,13 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
+}
+
+/* A place shows only its own counts (the Notebook, a sheet, and a
+   collection 1 and 2; the Trash none: pane-count.js's `counts`). */
+.desk-count[hidden],
+.desk-count .desk-count__choice[hidden] {
+  display: none;
 }
 
 .desk-count__label {
@@ -544,3 +557,80 @@ html.desk-ws--moving * {
   margin: 0 0 var(--space-2);
 }
 /* ── end of the Search tab ── */
+
+/* ── The Trash place's pane (trash-pane.js; Featherboa's Phase 9d) ── */
+/* The pane's body pads it, as it does every tab's. Alone in Study's width,
+   its words keep a reading line (the text column, at the pane's size). */
+.desk-trash-pane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: calc(var(--col-text) * var(--desk-ui, 1));
+}
+
+.desk-trash-pane__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.desk-trash-pane__lede {
+  flex: 1 1 16rem;
+  margin: 0;
+  font-size: calc(var(--size-margin) * var(--desk-ui, 1));
+  line-height: calc(1.5 + var(--desk-leading, 0));
+}
+
+.desk-trash-pane__empty {
+  margin-inline-start: auto;
+}
+
+.desk-trash-pane__empty[hidden],
+.desk-trash-pane__ask[hidden] {
+  display: none;
+}
+
+/* A question asked in its own place (ask-in-place.js): All settings' Delete
+   in bulk and the Trash pane's "Empty trash…", one look for both. On /settings
+   it takes the page's sizes; in a pane, the pane's (E109). */
+.desk-ask {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-float);
+}
+
+.desk-ask .desk-ask__text {
+  margin: 0;
+  font-weight: 600;
+}
+
+.desk-ask__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.desk-ask .desk-ask__error {
+  margin: 0;
+  color: var(--color-danger);
+}
+
+.desk-ask__error[hidden] {
+  display: none;
+}
+
+.desk-pane .desk-ask__text,
+.desk-pane .desk-ask__error {
+  font-size: calc(var(--size-margin) * var(--desk-ui, 1));
+  line-height: calc(1.5 + var(--desk-leading, 0));
+}
+
+.desk-trash-pane__lede:focus-visible {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: 2px;
+}

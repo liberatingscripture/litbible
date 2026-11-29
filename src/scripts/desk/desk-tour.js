@@ -24,9 +24,10 @@
 //
 // Featherboa's Phase 9b took out the cards whose subject went with the tree
 // of split panes (Stay here, New sheet's chooser, Add pane, Layout). Since
-// Phase 9c the Sheets and Collections cards point at the sidebar's rows,
-// which open their own pages until Phase 9d, and the commands card at the
-// title row and the sidebar's foot. Phase 13 rewrites the tour.
+// Phase 9c the Sheets and Collections cards point at the sidebar's rows
+// (a group's row is its page; since Phase 9d a recent sheet or collection
+// opens its place here), and the commands card at the title row and the
+// sidebar's foot. Phase 13 rewrites the tour.
 //
 // The tour is started by the reader: "Start here" in the sidebar's Help,
 // `?desk-tour` on /study's address (the help page links to it), or "Take the

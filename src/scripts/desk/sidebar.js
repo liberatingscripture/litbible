@@ -5,9 +5,8 @@
 // SZ-23, NB-33, NB-34, SU-10, SU-11, NX-24): Study's places, left of the
 // panes, top to bottom:
 // - **Scripture**, the followed passage at its right ("Luke 3"). It is the
-//   place this page draws, so it is marked (`aria-current`: the row's tint
-//   and a green bar, kit.css), and a plain press takes focus to the working
-//   pane rather than loading the page again.
+//   place the page opens with, so it is marked at first (`aria-current`: the
+//   row's tint and a green bar, kit.css), as any place is while it is open.
 // - **Notebook**, its count (what Notes' "All 128 in the Notebook" counts)
 //   and a dot while there is news (what "What's new for you" counts,
 //   whats-new.js's `panelLine`; Phase 10 renames it "Changed since you
@@ -16,9 +15,15 @@
 // - **Sheets** and **Collections**, each its count, the three most recent
 //   (newest change first), and "All sheets" or "All collections."
 // - **Trash**.
-// Until 9d makes them places of this page, every row but Scripture links to
-// today's page, in this tab, as the header's Study menu's rows do; none can
-// be dragged onto a pane (ST-68).
+// Phase 9d makes the Notebook, a sheet, a collection, and the Trash places
+// of this page. Each such row links to its place's own address
+// (`placeAddress`: /study/?notebook, /study/?sheet=<id>, …), and a plain
+// press on one calls `onPlace(ref)` and keeps the page from loading, so the
+// page opens the place in its panes; a modified press is the browser's (a new
+// tab), and without `onPlace` the rows are plain links. "All sheets," "All
+// collections," and the foot's menus stay today's pages. The place open is
+// marked by `update({ open })` (the row's tint and green bar; folded, the
+// group's icon); none can be dragged onto a pane (ST-68).
 //
 // At its foot: "New…" (New sheet… and New collection…, today's ways, in a
 // new tab), Help (the help page, "Start here," which is Study's tour, and
@@ -40,6 +45,7 @@ import { isOwnTemplate } from "../../lib/desk-sheets.mjs";
 import { collectionName } from "../../lib/desk-collections.mjs";
 import { DESK_STAGE, FEEDBACK_HREF, FEEDBACK_LABEL, HELP_HREF } from "../../lib/desk-first-use.mjs";
 import { iconNode } from "../../lib/icons.mjs";
+import { placeAddress, samePlace } from "../../lib/desk-study.mjs";
 import { createFootLine } from "./first-use.js";
 import { floatMenu } from "./study-tabs.js";
 import { make } from "./dom.js";
@@ -62,15 +68,16 @@ const byChange = (a, b) =>
  * templates) and collections, the count and the most recent.
  *
  * @param {object[]} records
+ * @param {number} [max] how many recent each lists: the sidebar's three, or the title row's menus' more
  * @returns {{ notebook: number,
  *   sheets: { count: number, recent: { id: string, name: string }[] },
  *   collections: { count: number, recent: { id: string, name: string }[] } }}
  */
-export function sidebarLists(records) {
+export function sidebarLists(records, max = RECENT) {
   const all = Array.isArray(records) ? records : [];
   const sheets = sortSheets(all.filter((r) => r?.kind === "sheet" && !isOwnTemplate(r)));
   const collections = all.filter((r) => r?.kind === "collection").sort(byChange);
-  const recent = (list, name) => list.slice(0, RECENT).map((r) => ({ id: String(r.id), name: name(r) }));
+  const recent = (list, name) => list.slice(0, max).map((r) => ({ id: String(r.id), name: name(r) }));
   return {
     notebook: listable(withoutSheets(liveRecords(all))).length,
     sheets: { count: sheets.length, recent: recent(sheets, sheetName) },
@@ -78,30 +85,39 @@ export function sidebarLists(records) {
   };
 }
 
-/** The places, top to bottom: key, word, icon, and today's page. */
+/**
+ * The places, top to bottom: key, word, icon, and where a row goes. A place
+ * with a `ref` is a place of this page (its address is `placeAddress`'s);
+ * Sheets and Collections are groups, whose rows are the "All" page and each
+ * recent one's place (`kind`).
+ */
 const PLACES = Object.freeze([
-  { key: "scripture", word: "Scripture", icon: "read", href: "/study/" },
-  { key: "notebook", word: "Notebook", icon: "notebook", href: "/notebook/" },
-  { key: "sheets", word: "Sheets", icon: "sheet", href: "/sheets/", all: "All sheets", item: (id) => `/sheets/?id=${encodeURIComponent(id)}` },
-  { key: "collections", word: "Collections", icon: "collection", href: "/collections/", all: "All collections", item: (id) => `/collections/?id=${encodeURIComponent(id)}` },
-  { key: "trash", word: "Trash", icon: "trash", href: "/notebook/#trash" },
+  { key: "scripture", word: "Scripture", icon: "read", ref: { kind: "scripture" } },
+  { key: "notebook", word: "Notebook", icon: "notebook", ref: { kind: "notebook" } },
+  { key: "sheets", word: "Sheets", icon: "sheet", href: "/sheets/", all: "All sheets", kind: "sheet" },
+  { key: "collections", word: "Collections", icon: "collection", href: "/collections/", all: "All collections", kind: "collection" },
+  { key: "trash", word: "Trash", icon: "trash", ref: { kind: "trash" } },
 ]);
 
 /**
- * @param {{ store: object | null, startTour?: () => void, onScripture?: () => void,
+ * @param {{ store: object | null, startTour?: () => void,
+ *   onPlace?: (ref: { kind: string, id?: string }) => void,
  *   stage?: string, folded?: boolean }} options
  *   `store` null (a browser that keeps no notebook) counts nothing and hides
- *   the foot line; `startTour` is "Start here"; `onScripture` hears a plain
- *   press on Scripture; `stage` is the badge's (DESK_STAGE unless a test
- *   gives another).
+ *   the foot line; `startTour` is "Start here"; `onPlace` hears a plain press
+ *   on Scripture, Notebook, Trash, or a recent sheet or collection, with that
+ *   place (`{ kind }` or `{ kind, id }`), and the page isn't loaded; without
+ *   it those rows are plain links; `stage` is the badge's (DESK_STAGE unless a
+ *   test gives another).
  * @returns {{ el: HTMLElement, helpButton: HTMLButtonElement, newButton: HTMLButtonElement,
- *   update: (o: { passage?: string | null, folded?: boolean }) => void,
+ *   update: (o: { passage?: string | null, folded?: boolean,
+ *     open?: { kind: string, id?: string } }) => void,
  *   refresh: () => Promise<void>, placed: () => void, closeMenu: (o?: { refocus?: boolean }) => void,
  *   destroy: () => void }}
  *   `placed` is called once the sidebar is in the page (the foot line's sync
  *   slot asks to know).
  */
-export function createSidebar({ store = null, startTour = () => {}, onScripture = () => {}, stage = DESK_STAGE, folded = false } = {}) {
+export function createSidebar({ store = null, startTour = () => {}, onPlace = null, stage = DESK_STAGE, folded = false } = {}) {
   const el = make("nav", "desk-side");
   el.id = "deskSidebar";
   el.setAttribute("aria-label", "Sidebar");
@@ -115,8 +131,9 @@ export function createSidebar({ store = null, startTour = () => {}, onScripture 
   for (const place of PLACES) {
     const li = make("li", "desk-side__group");
     const row = make("a", "kit-row kit-row--side desk-side__place");
-    row.href = place.href;
+    row.href = place.ref ? placeAddress(place.ref) : place.href;
     row.draggable = false;
+    if (place.ref) row.dataset.placeKind = place.ref.kind;
     row.dataset.place = place.key;
     row.dataset.tour = `place-${place.key}`;
     row.append(iconNode(place.icon), make("span", "desk-side__word", place.word));
@@ -132,12 +149,16 @@ export function createSidebar({ store = null, startTour = () => {}, onScripture 
     rows[place.key] = { place, row, aside, items, sig: "" };
     list.append(li);
   }
-  const scripture = rows.scripture.row;
-  scripture.setAttribute("aria-current", "page");
-  scripture.addEventListener("click", (e) => {
-    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  // A plain press on a row that is a place of this page opens it in place
+  // (Enter on a focused link fires `click` too); a modified one is the
+  // browser's, a new tab. One listener serves the rows and the recent lists,
+  // which are drawn again.
+  list.addEventListener("click", (e) => {
+    if (!onPlace || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target instanceof Element ? e.target.closest("a[data-place-kind]") : null;
+    if (!a || !list.contains(a)) return;
     e.preventDefault();
-    onScripture();
+    onPlace(a.dataset.placeId === undefined ? { kind: a.dataset.placeKind } : { kind: a.dataset.placeKind, id: a.dataset.placeId });
   });
   const notebook = rows.notebook.row;
   notebook.setAttribute("data-desk-notebook-item", "");
@@ -171,20 +192,51 @@ export function createSidebar({ store = null, startTour = () => {}, onScripture 
     r.items.replaceChildren();
     r.items.hidden = !group.count;
     if (group.count) {
-      for (const it of group.recent) r.items.append(itemRow(it.name, r.place.item(it.id)));
+      for (const it of group.recent) r.items.append(itemRow(it.name, placeAddress({ kind: r.place.kind, id: it.id }), { kind: r.place.kind, id: it.id }));
       r.items.append(itemRow(r.place.all, r.place.href));
     }
+    markOpen();
     if (had >= 0) {
       const links = r.items.querySelectorAll("a");
       (links[Math.min(had, links.length - 1)] ?? r.row).focus({ preventScroll: true });
     }
   }
 
-  function itemRow(text, href) {
+  /** The place open, which `markOpen` marks: Scripture until the page says. */
+  let current = { kind: "scripture" };
+
+  /**
+   * `aria-current` on the open place's row and on no other. A sheet or
+   * collection among the recent ones is marked on its own line; one that
+   * isn't listed, or whose line is hidden because the sidebar is folded,
+   * marks its group's row, which is what a folded sidebar draws (its icon).
+   * Run again after every redraw of the recent lists.
+   */
+  function markOpen() {
+    for (const a of el.querySelectorAll("a[aria-current]")) a.removeAttribute("aria-current");
+    const kind = current.kind;
+    let target = null;
+    if (kind === "sheet" || kind === "collection") {
+      const group = rows[kind === "sheet" ? "sheets" : "collections"];
+      if (!el.classList.contains("desk-side--folded")) {
+        target = Array.from(group.items.querySelectorAll("a[data-place-id]")).find((a) => a.dataset.placeId === current.id) ?? null;
+      }
+      target ??= group.row;
+    } else {
+      target = rows[kind]?.row ?? null;
+    }
+    target?.setAttribute("aria-current", "page");
+  }
+
+  function itemRow(text, href, ref = null) {
     const li = make("li");
     const a = make("a", "kit-row kit-row--side desk-side__item");
     a.href = href;
     a.draggable = false;
+    if (ref) {
+      a.dataset.placeKind = ref.kind;
+      a.dataset.placeId = ref.id;
+    }
     a.append(make("span", "desk-side__word", text));
     li.append(a);
     return li;
@@ -272,8 +324,9 @@ export function createSidebar({ store = null, startTour = () => {}, onScripture 
 
   newButton.addEventListener("click", () =>
     openMenu(newButton, "New", [
-      // Today's ways until 9d draws both inside Study (ST-65): the Sheets
-      // page with its template chooser, and the Collections page.
+      // Today's ways, which Phase 9d keeps (a new tab): the Sheets page
+      // with its template chooser, and the Collections page. Phase 11 may
+      // bring them inside Study.
       away("New sheet…", "new-sheet", "/sheets/?new"),
       away("New collection…", "new-collection", "/collections/"),
     ]),
@@ -333,15 +386,27 @@ export function createSidebar({ store = null, startTour = () => {}, onScripture 
     refresh();
   }
 
-  /** Scripture's passage, and folded or open (a menu open as it folds or opens closes). */
-  function update({ passage, folded: fold } = {}) {
+  /**
+   * Scripture's passage, folded or open (a menu open as it folds or opens
+   * closes), and the place open (`open`, `{ kind, id? }`), which moves the
+   * mark. With no `open` the mark stays where it is.
+   */
+  function update({ passage, folded: fold, open: place } = {}) {
     if (passage !== undefined) setAside("scripture", passage);
+    let moved = false;
     if (fold !== undefined && Boolean(fold) !== el.classList.contains("desk-side--folded")) {
       closeMenu();
       el.classList.toggle("desk-side--folded", Boolean(fold));
+      moved = true;
     }
+    if (place && !samePlace(place, current)) {
+      current = place.id === undefined ? { kind: place.kind } : { kind: place.kind, id: String(place.id) };
+      moved = true;
+    }
+    if (moved) markOpen();
   }
   update({ folded });
+  markOpen();
 
   return {
     el,

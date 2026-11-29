@@ -42,8 +42,9 @@
 //   /search's (desk-sheet-gather.mjs). /search's own Select
 //   (sheets/search-sheet.js) is a singleton on the page's fixed ids and cannot
 //   take a tab's root, so the tab draws its own from the same rules. A sheet
-//   a Sheets pane shows is added to by name; a new one opens on its own page
-//   (Q203; `env.showSheet`, a stub until Phase 9d). A Greek verse matched
+//   a Sheets pane shows is added to by name (a sheet's own pane, beside
+//   it); a new one opens as its place (Q203; `env.showSheet`, Phase 9d),
+//   Back returning to the search. A Greek verse matched
 //   twice has two rows and one check, since the verse is what goes (E166).
 // - **The Greek** (rules 15 and 17 of the desk's CLAUDE.md; only while
 //   greekSearchEnabled()): one query never gets both English and Greek. It is

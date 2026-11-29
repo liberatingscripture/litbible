@@ -188,9 +188,10 @@ export function passageMoveMessage(outcome, label, back = "") {
 /**
  * Each kind's name as the old panes' menus named it, for the words of a pane
  * the desk opened in another's place (E127). Only the Collections pane still
- * asks (collections/collection-pane.js), and nothing draws it on /desk since
- * Phase 9b: Phase 9d draws collections as places. Scripture's tabs are named
- * by desk-page.js.
+ * asks (collections/collection-pane.js), and since Phase 9d it never needs
+ * to: a sheet in a collection opens as its own place, in no pane's place
+ * (desk-page.js's `showSheet`). Phase 11 takes this out with the pane's
+ * redraw. Scripture's tabs are named by desk-page.js.
  */
 const KIND_LABELS = Object.freeze({
   lit: "The LIT",
@@ -226,10 +227,10 @@ const NO_WAY = {
 /**
  * The notice for something the desk couldn't show in a pane: why, and the
  * way on (the notice's link, `noWayLinkLabel`). `reason` "page": it opens on
- * its own page, as a sheet and a collection do until Phase 9d draws them
- * inside Study (desk-page.js's `showSheet`). The Collections pane, parked
- * since Phase 9b, gave the other two: "full" (no pane could make way) and
- * "window" (the window can't hold another).
+ * its own page; "full": no pane could make way; "window": the window can't
+ * hold another. Since Phase 9d no caller gives a reason (a sheet and a
+ * collection are places, desk-page.js's `showSheet`); the Collections pane
+ * keeps the branch until Phase 11 redraws it.
  */
 export function noWayMessage(kind, reason) {
   const w = NO_WAY[kind] ?? { a: "another pane", open: "open it on its page" };

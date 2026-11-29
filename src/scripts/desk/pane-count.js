@@ -10,6 +10,8 @@
 // pointer sees it in the tooltip; pressing it does nothing but say so. A
 // saved count wider than the window isn't lost: the page draws the largest
 // count that fits, which is the one pressed here, and keeps the saved one.
+// The Notebook, a sheet, and a collection show "Panes 1 2" (Phase 9d; its
+// own pane, and the one beside it), and the Trash none (`counts`).
 
 import { make } from "./dom.js";
 import { setTip } from "../tip.js";
@@ -19,7 +21,9 @@ const WHY = { wider: "Needs a wider window" };
 /**
  * @param {{ onChoose: (count: number) => void, announce?: (text: string) => void }} options
  * @returns {{ el: HTMLElement, buttons: HTMLButtonElement[],
- *   update: (state: { fits: { count: number, fits: boolean, reason: string | null }[], shown: number }) => void }}
+ *   update: (state: { fits: { count: number, fits: boolean, reason: string | null }[], shown: number, counts?: number[] }) => void }}
+ *   `counts` are the place's (desk-study.mjs's `countsFor`): a choice it
+ *   lacks isn't drawn, and with none the control isn't.
  */
 export function createPaneCount({ onChoose, announce = () => {} }) {
   const el = make("div", "desk-count");
@@ -49,12 +53,15 @@ export function createPaneCount({ onChoose, announce = () => {} }) {
   });
   el.append(label, choices);
 
-  function update({ fits, shown }) {
+  function update({ fits, shown, counts = [1, 2, 3] }) {
+    el.hidden = !counts.length;
     for (const b of buttons) {
       const n = Number(b.dataset.count);
+      b.hidden = !counts.includes(n);
       const f = fits.find((c) => c.count === n);
       const why = f && !f.fits ? (WHY[f.reason] ?? WHY.wider) : "";
       const note = b.nextElementSibling;
+      note.hidden = b.hidden;
       note.textContent = why;
       if (why) {
         b.setAttribute("aria-disabled", "true");

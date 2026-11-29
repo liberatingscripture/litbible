@@ -5,12 +5,12 @@ import { greekHref } from "../src/lib/greek-search.mjs";
 import { greekWordHref } from "../src/lib/greek-detect.mjs";
 import {
   HANDLE, MAX_KEPT, MAX_PANES, MIN_WIDTH, QUERY_MAX, SIDE_WIDTH, STATE_KEY, KINDS, PLACES,
-  arrive, checkState, closeTab, columnWidths, countFits, countsFor, dragLine, findTab, followedPassage, forgetPlace,
+  arrive, bringForward, checkState, closeTab, columnWidths, countFits, countsFor, dragLine, findTab, followedPassage, forgetPlace,
   freshState, getPlace, goTo, goToBeside, isFollowing, kindAllowed, largestFit, leadLit, lineBounds, lineIsDefault,
   migrateLayout, moveTab, moveTabTo, moveTargets, neededWidth, offerGroups, offers, openInScripture, openPlace,
-  openThing, openingPlace, parseAddress, passageOf, paneNames, readState, resetLine, searchFromHeader, selectTab,
-  setCount, setFolded, setFollowing, setGreekWord, setLitAt, setPlacePassage, setTabMark, setTabQuery, setTabScope, setWorking,
-  showBeside, tabHides, tabsOf, writeState,
+  openThing, openingPlace, parseAddress, passageOf, paneNames, placeAddress, readState, resetLine, samePlace, searchFromHeader,
+  selectTab, setCount, setFolded, setFollowing, setGreekWord, setLitAt, setPlacePassage, setTabMark, setTabQuery, setTabScope,
+  setTabRecord, setWorking, showBeside, tabHides, tabsOf, withPlace, writeState,
 } from "../src/lib/desk-study.mjs";
 
 const SCRIPTURE = { kind: "scripture" };
@@ -137,6 +137,29 @@ test("places keep their own state, and Scripture keeps its panes while the reade
   assert.equal(getPlace(s, NOTEBOOK).count, 1);
   assert.equal(getPlace(s, sheet("s1")).count, 2);
   assert.equal(getPlace(s, sheet("nope")), null);
+});
+
+test("a tab brought forward beside a place's own pane shows the pane of tabs it is in", () => {
+  let s = openPlace(freshState(), NOTEBOOK);
+  s = setCount(s, NOTEBOOK, 1);
+  const p = getPlace(s, NOTEBOOK);
+  const open = p.panes[0].open;
+  const other = p.panes[0].tabs.find((t) => t.id !== open);
+  // The open tab, hidden: nothing to bring forward but the pane, which shows.
+  const shown = bringForward(s, NOTEBOOK, open);
+  assert.equal(getPlace(shown, NOTEBOOK).count, 2);
+  assert.equal(getPlace(shown, NOTEBOOK).panes[0].open, open);
+  // Another tab, hidden: it opens, and the pane shows.
+  const brought = bringForward(s, NOTEBOOK, other.id);
+  assert.equal(getPlace(brought, NOTEBOOK).count, 2);
+  assert.equal(getPlace(brought, NOTEBOOK).panes[0].open, other.id);
+  // Open and shown already: nothing changes.
+  assert.ok(bringForward(shown, NOTEBOOK, open) === shown);
+  // Scripture has no own pane, so its count is never touched.
+  let t = setCount(freshState(), SCRIPTURE, 1);
+  const lit = getPlace(t, SCRIPTURE).panes[0].tabs.find((x) => x.kind !== "lit") ?? getPlace(t, SCRIPTURE).panes[0].tabs[0];
+  t = bringForward(t, SCRIPTURE, lit.id);
+  assert.equal(getPlace(t, SCRIPTURE).count, 1);
 });
 
 test("only the most recent sheets and collections keep a state", () => {
@@ -675,8 +698,62 @@ test("an address names a place and an arrival", () => {
   assert.deepEqual(parseAddress("/sheets", "?id=<script>").list, "sheets");
   assert.equal(parseAddress("/study", "?sheet=s1").place.id, "s1");
   assert.equal(parseAddress("/study", "?collection=c1").place.kind, "collection");
+  assert.deepEqual(parseAddress("/study", "?notebook").place, NOTEBOOK, "the Notebook's own address in Study (9d)");
+  assert.deepEqual(parseAddress("/study/", "?trash&place=john-3").place, TRASH);
+  assert.deepEqual(parseAddress("/study", "?sheet=s1&notebook").place, sheet("s1"), "a sheet's id comes first");
+  assert.deepEqual(parseAddress("/study", "?sheet=<x>&notebook").place, NOTEBOOK, "an id that isn't one names no sheet");
   assert.deepEqual(parseAddress("/about", "?place=john-3"), { place: null, at: null, greek: null, list: null });
   assert.equal(parseAddress(undefined, undefined).place, null);
+});
+
+test("each place has its own address in Study, which parseAddress reads back (9d, ST-06)", () => {
+  assert.equal(placeAddress(SCRIPTURE), "/study/");
+  assert.equal(placeAddress(NOTEBOOK), "/study/?notebook");
+  assert.equal(placeAddress(TRASH), "/study/?trash");
+  assert.equal(placeAddress(sheet("s-1")), "/study/?sheet=s-1");
+  assert.equal(placeAddress(collection("c_9")), "/study/?collection=c_9");
+  assert.equal(placeAddress(sheet("<x>")), "/study/", "not a place: Scripture's");
+  assert.equal(placeAddress(null), "/study/");
+  assert.equal(placeAddress({ kind: "nowhere" }), "/study/");
+  assert.equal(placeAddress(NOTEBOOK, { studyPath: "/elsewhere/" }), "/elsewhere/?notebook", "the page's path is one argument");
+  for (const ref of [SCRIPTURE, NOTEBOOK, TRASH, sheet("s1"), collection("c1")]) {
+    const url = new URL(placeAddress(ref), "https://x.test");
+    assert.deepEqual(parseAddress(url.pathname, url.search).place, ref, ref.kind);
+  }
+});
+
+test("samePlace and withPlace: a place by its kind and id, and its state put back", () => {
+  assert.equal(samePlace(sheet("a"), sheet("a")), true);
+  assert.equal(samePlace(sheet("a"), sheet("b")), false);
+  assert.equal(samePlace(sheet("a"), collection("a")), false);
+  assert.equal(samePlace(SCRIPTURE, { kind: "scripture", id: null }), true);
+  assert.equal(samePlace(SCRIPTURE, null), false);
+  const s = deepFreeze(openPlace(freshState(), sheet("s1"), { memberOf: ["c1"] }));
+  const narrowed = withPlace(s, null, { ...getPlace(s), count: 1 });
+  assert.equal(getPlace(narrowed).count, 1, "the open place by default");
+  assert.equal(getPlace(s).count, 2, "the state given is unchanged");
+  assert.equal(narrowed.scripture, s.scripture, "the other places are the same objects");
+  assert.equal(withPlace(s, NOTEBOOK, { ...s.notebook, count: 1 }).notebook.count, 1);
+  assert.equal(columnWidths(narrowed, null, 1200).length, 1, "the widths read the place put back");
+});
+
+test("setTabRecord: the sheet or collection a tab beside a sheet shows, kept", () => {
+  let s = deepFreeze(openPlace(freshState(), sheet("s1"), { memberOf: ["c1"] }));
+  const tabOf = (st, kind) => tabsOf(getPlace(st)).find((t) => t.tab.kind === kind).tab;
+  const col = tabOf(s, "collection");
+  assert.equal(col.collection, "c1");
+  s = setTabRecord(s, null, col.id, "c2");
+  assert.equal(tabOf(s, "collection").collection, "c2");
+  assert.equal(roundTrip(s).sheets[0].panes[0].tabs.find((t) => t.kind === "collection").collection, "c2", "kept over a reload");
+  assert.equal(setTabRecord(s, null, col.id, "c2"), s, "the same record changes nothing");
+  assert.equal(setTabRecord(s, null, col.id, "no good!"), s, "an id that isn't one");
+  assert.equal(setTabRecord(s, null, col.id, null), s, "the list (null) isn't kept");
+  s = openThing(s, null, { kind: "sheet", sheet: "s2" });
+  const other = tabOf(s, "sheet");
+  assert.equal(setTabRecord(s, null, other.id, "s1"), s, "never the sheet it stands beside");
+  assert.equal(tabOf(setTabRecord(s, null, other.id, "s3"), "sheet").sheet, "s3");
+  const lit = tabOf(s, "lit");
+  assert.equal(setTabRecord(s, null, lit.id, "s3"), s, "another kind");
 });
 
 test("a Greek word's link (greekHref, greekWordHref) is an address parseAddress reads", () => {

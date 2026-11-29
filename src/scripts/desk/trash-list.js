@@ -28,7 +28,13 @@ import { showUndo } from "./undo-bar.js";
 import { el } from "./dom.js";
 import { busy, isBusy } from "./focus-keep.js";
 import { plural } from "./desk-text.js";
+import { TRASH_DAYS } from "../../lib/desk-records.mjs";
 
+
+/** The sentence that opens the Trash, on the notebook page and in Study's Trash pane. */
+export function trashLede() {
+  return `What you delete waits here for ${TRASH_DAYS} days. Restore an item to put it back where it was; after ${TRASH_DAYS} days only a record that it was deleted remains, and a backup is the only way back.`;
+}
 
 /** Why a restore was refused, as a sentence. */
 const REFUSED = {
@@ -41,7 +47,7 @@ const REFUSED = {
 
 const MOVES_NO_MORE = `It doesn’t move as you read, because ${MAX_FOLLOWING} bookmarks already do.`;
 
-/** "Deleted Oct 28, 21 days left": when it went and how long its words stay. */
+// "Deleted Oct 28, 21 days left": when it went and how long its words stay.
 export function whenLine(trash, now = new Date().toISOString()) {
   const day = new Date(trash.deletedAt);
   const date = Number.isNaN(day.getTime()) ? "" : day.toLocaleDateString(undefined, { dateStyle: "medium" });

@@ -160,35 +160,8 @@ html[data-desk="on"] .settings-page__loading {
   margin: 0 0 var(--space-5);
 }
 
-.settings-page__ask {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--color-danger);
-  border-radius: var(--radius-float);
-}
-
-.settings-page .settings-page__ask-text {
-  margin: 0;
-  font-weight: 600;
-}
-
-.settings-page__ask-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.settings-page .settings-page__error {
-  margin: 0;
-  color: var(--color-danger);
-}
-
-.settings-page__error[hidden] {
-  display: none;
-}
+/* The question each asks in its place is `.desk-ask` (ask-in-place.js), in
+   desk-panes.css, which the Trash pane shares. */
 
 .settings-page .settings-page__none {
   margin: 0;
