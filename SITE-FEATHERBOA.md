@@ -1266,7 +1266,7 @@ its quieter redraw) was the other option and is not taken.
   results"). The visible title and the instruction go; **a "Search"
   heading stays for screen readers**.
 - **One row of tabs under it does the filtering**: **Scripture**,
-  **Chapters about it**, **Glossary**, **Articles**, **Introductions**, and,
+  **Chapters**, **Glossary**, **Articles**, **Introductions**, and,
   with the Study Desk on, **My Notebook** and **Greek** (below). They
   replace the type filter, its help button, and the list of result groups.
   **Every tab shows its count**; a tab with none reads 0 and is dimmed. The
@@ -1281,8 +1281,14 @@ its quieter redraw) was the other option and is not taken.
 - **Results are reading**: each match is the verse in the book face with
   its reference, the matched word bold with a green underline. **No
   sunshine on a match**: yellow means "yours" ("Green is ink").
-- **"Chapters about it"** is today's "Topic matches," the proposal's name
-  kept. It avoids the word "topic," so it holds if topics become tags.
+- **"Chapters"** is today's "Topic matches" (BVJ, 2026-11-29, in place
+  of the proposal's "Chapters about it": “I don't like ‘Chapters about
+  it’ as a replacement for ‘Topics,’” and, after Fable's list of other
+  names, “I guess Chapters.”). It names the kind of result, as
+  "Scripture" does, and avoids the word "topic," which BVJ is considering
+  keeping for a curated set later (“like ‘dating’ or ‘politics’ or
+  ‘discrimination’”), a thought and not a decision. The line over the
+  verses (below) and each row's matched label keep their words.
 - **On a phone** the tabs scroll sideways in one row, with the book and
   sort menus on a row under them.
 
@@ -1321,7 +1327,7 @@ its quieter redraw) was the other option and is not taken.
 
 **"Select" sits at the right end of the tab row, with the Study Desk on
 only.** The proposal said "the page's menu," which /search doesn't have.
-It puts a box on each row of Scripture and Chapters about it, and a bar at
+It puts a box on each row of Scripture and Chapters, and a bar at
 the foot reads "3 chosen · Add to a sheet… · Cancel." A reader who is only
 looking sees no boxes. One verse still goes to a sheet from its own verse
 menu.
@@ -2722,6 +2728,14 @@ section above, this one holds.
   right under the claim and the name, John 1 after them.
 - **New addresses**: `/license`, `/colophon`, `/settings` for All
   settings, `/study/help` for the help page, and `/whats-new`.
+
+Decided later, outside a checkpoint:
+
+- **/search's tab for chapters is "Chapters"** (BVJ, 2026-11-29: “I
+  guess Chapters.”), not "Chapters about it" ("Search," "The page").
+  Keeping "Topics" for a curated set later is BVJ's thought, not a
+  decision; `TOPICS.md` and the `topics` field the apps read are
+  unchanged.
 
 ## Decided at Checkpoint A (2026-11-28)
 
