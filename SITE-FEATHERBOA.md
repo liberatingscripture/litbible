@@ -636,6 +636,9 @@ working; the margin footnote is the new behavior.
 
 ### The margin
 
+BVJ replaced this with the Read page’s three panes at Checkpoint A; see
+"Decided at Checkpoint A."
+
 Footnotes and the reader's notes share the 320 margin, one place for
 everything about a line.
 
@@ -812,6 +815,9 @@ This replaces E39's "Copy text" split row and the Share flyout as the
 menu's layout, and E112's order of the Notebook's rows.
 
 ### The Notebook panel
+
+BVJ replaced this with the Read page’s three panes at Checkpoint A; see
+"Decided at Checkpoint A."
 
 - **Four tabs, in BVJ's order: Notes, Footnotes, This verse, Greek** (“yes
   but in this order”). Notes, Footnotes, and Greek each list the chapter one
@@ -2773,15 +2779,117 @@ a section above, this one holds.
   The What's New drafts stay for that phase to review (“keep for now”).
 - **Old-style figures and a smaller Fraunces file** are cut with fonttools
   once Fraunces's settings are settled.
+- **The Read page's three panes** (BVJ, 2026-11-29: “To clarify, instead of
+  a notebook panel, the reading page should be divided into three panes,
+  with only user notes and bookmarks icons in the left pane, the text in
+  the center pane, and what was the notebook panel in the right pane with
+  no option to ‘close’ or ‘minimize’ it. The lines between panes should be
+  draggable. When a user clicks on a footnote marker, it was supposed to
+  open the footnote hovering over the left pane. If the window narrows
+  enough, the left pane is supposed to be collapsed, only wide enough to
+  show the bookmark icon and note icon, and footnotes open hovering over
+  the righthand pane instead.”). With Study, the page is three panes: the
+  reader’s note and bookmark icons on the left, the text in the middle, and
+  what was the Notebook panel on the right, with no close or minimize. The
+  lines between them drag. A footnote opens over the left pane, or over the
+  right pane where the window has folded the left pane to its icons. This
+  replaces the Notebook panel and the notes in the right margin (“The
+  margin,” “The Notebook panel”). To be built, after Phase 9c.
+- **The verse menu's lines** (BVJ, Q149: “let’s have the menu be organized
+  with Highlight, Note, and bookmark at the top, as they are shown in the
+  preview. Then the next line is Copy and Share, both with their
+  sub-options opening in line. Then the dividing line, and the other three
+  items.”). Share acts like Copy: pressing it shares nothing, and its
+  choices, Share text…, Share image…, and Study’s Print…, open beneath it.
+  Add to sheet…, Add to collection…, and Show in Notebook follow the
+  dividing line. A finger with Study off keeps its list (Copy, then Share
+  text… and Share image…). Built.
+- **A printed chapter's text is 12pt** (BVJ, Q158: “I think it’s just a tad
+  bigger than it needs to be as the default. 12pt would probably be
+  right.”), times the Display tray’s size, in place of the 12.8pt refit to
+  Source Sans 3's letter height (“Off the screen”). Built.
+- **The passage picker's books run down in columns, Mark under Matthew**
+  (BVJ: “Make it columns, with Mark below Matthew.”), and **a phone takes
+  the books and the chapters one step at a time** (Q187: “It should not
+  display the chapter numbers at first; they should replace the book names
+  when a book is selected. Introduction should do the same. Release notes
+  can be at the bottom at both stages.”). **Go deeper's sheet and panel put
+  Footnotes first** (Q174: “they should swap, with Footnotes tab left, then
+  Go deeper to the right.”). Built.
+- **Fraunces's wonk is on for page titles and Home's claim and question
+  only** (BVJ, Q168, from a mock of variations: “Home claim and question:
+  Today / Chapter title and drop numeral: Today, except wonk off. / Drop
+  numeral alone: Today, except wonk off. / Glossary pair: Today, except
+  wonk off / Page title: today / Section heading: today, except wonk
+  off.”). Built.
+- **“Ways to read the LIT” leaves Home** (BVJ, Q162: “the Ways to read the
+  LIT card has become irrelevant. The Study card takes care of one of the
+  options, and chapter view is becoming ‘read’ and read view is
+  retiring.”). Home's question is set apart from its claim and given more
+  room after it (“there should be a little something else to set it apart.
+  Italics or indented or spaced further down, or something. You decide what
+  to try and I’ll see if it works at the next checkpoint”). The look built,
+  further down and indented as a reply from 820px, is Claude's try, not a
+  decision: BVJ judges it at Checkpoint B.
+- **An introduction's title, and a draft's, sit at the left**, as an
+  article's does (Q97, “yes”). **Search and the colophon go in the footer,
+  and /app-support has no way in from the site** (BVJ, Q27: “/app-support
+  doesn’t need a way in from the site. It’s actually intended for app
+  users, and it’s linked in the apps. I suppose we could add a link near
+  the bottom of the page on /apps… /search and /colophon can go in the
+  footer.”); the link near the foot of /apps is to be built with the /apps
+  overhaul. A page in no place is in none of the header's menus, so the
+  line under the header names it alone (BVJ: “I think you mean that they
+  aren’t in the header; that’s correct”).
+- **A link that opens a new tab ends in the icon set's new-tab mark** (Q6,
+  “yes”), on screen only, as Site 2.0 drew one; punctuation after such a
+  link comes before the mark. Built.
+- **The header returns on a scroll up, and the Read page's place line stays
+  at the top.** BVJ on the header: “There should be a way to have the
+  header show quickly, whether it opens down like a tray when the scrolling
+  up, or there's a ‘back to top’ button like in the glossary, or something
+  else.” On the place line (Q85): “The place line should move with it;
+  scripture picker, < and > buttons, magnifying glass, Study [book chapter]
+  all need to be accessible as a user scrolls.” To be built.
+- **/read is the Read page with the books** (BVJ, Q169: “The /read page
+  should be what opens when someone clicks ‘read’ in the header. But it
+  should look like the scripture page, including the places line and
+  everything above it in every way, except that where the chapter would be
+  displayed … it’s the current books grid. The effect should be that
+  picking a book and chapter should appear to just open it in the same
+  location, even though the site is actually navigating. My paragraph
+  explaining the project and its heading, and the logo can be retired.”).
+  To be built.
+- **/about's sticky line is the glossary's**, back to top included (BVJ:
+  “The sticky TOC on the /about page wasn't updated. It should match the
+  design of the sticky line on /glossary, including the back to top button
+  like on /glossary.”). To be built.
+- **Justify is drawn unavailable where it can't apply, and the words say
+  “left aligned”** (BVJ, Q106: “It should be disabled visibly. It’s left
+  aligned, not ‘ragged.’”). **The Display tray's group headings are set
+  apart from its controls** (Q105: “It’s a bit hard to tell what is a
+  heading and what is a control.”). Each to be built.
+- **/apps gets the same overhaul, and the mirror principle with the
+  Liberating Scripture Collective changes.** BVJ: “You know what, /apps
+  should get the same overhaul. I think most of what it will affect is
+  fonts, spacing, and buttons, but there might be more. Analyze it based on
+  site-featherboa.md principles and update it to the same fidelity
+  standards based on site-featherboa-build.md.” And: “We'll want to update
+  the mirror principle with LSC so that it mirrors content and
+  page-specific design, but site design elements stay with LSC convention,
+  including fonts, buttons, colors, etc.” So the two sites' /apps pages
+  share their content and the page's own design, with litbible's copy the
+  one LSC takes, while each site keeps its own design elements (fonts,
+  buttons, colors). To be built (`src/components/apps/CLAUDE.md` holds
+  today's mirror rule).
 - **Everything else the run built as recommended, and everything the
   build settled** (the checkpoint's sections C and D), is approved
   (“Sections C and D from checkpoint A are approved.”).
 
 ## Open
 
-- **Fraunces's settings**, adjusted on the preview from the starting
-  values above. The cut of its file, and of a Source Sans 3 file with
-  old-style figures, waits for them.
+- **Fraunces's cut**: BVJ has picked its settings (above). The cut of
+  its file, and of a Source Sans 3 file with old-style figures, follows.
 - **What else names Inter**, beyond the two settled: the verse image's
   name and address take Source Sans 3 ("Off the screen"), and the margin
   notes' Plain face goes with Playpen Sans ("The reading page"). A search
@@ -2791,8 +2899,19 @@ a section above, this one holds.
   one that has them is cut (above).
 - **The phone banner's button**: “Get the app” with the banner's gaps at
   8 in place of 12, or “Get app” (the queue, Q181).
-- **The choices to look at on the preview**: the checkpoint's section B
-  (the queue).
+- **Extra large in OpenDyslexic** (BVJ, Q146: “I’m starting to wonder if it
+  would be better to disable ‘extra large’ when using OpenDyslexic. It
+  already enlarges itself by design. Thoughts?”). BVJ's question; Claude
+  answers it separately.
+- **The footer's “Books” link** (BVJ, Q169: “I’m not sure what to do with
+  the ‘books’ link in the footer; maybe leave it, maybe rename it, maybe
+  remove it.”).
+- **The account button's tooltip** (BVJ, Q28: “Nothing actually happens
+  when I hover over the Sign in button if that’s what you’re talking
+  about.”). Claude answers BVJ separately.
+- **Home's question and the choices to look at**: the look of the question
+  (above) is for BVJ to judge at Checkpoint B, with the rest of the
+  checkpoint's section B (the queue).
 - **The What's New page's words and the launch's**: the entries drafted in
   the build, the launch's announcement and its set times, and Study's
   stage, all decided in Study Desk Phase 6 (above).

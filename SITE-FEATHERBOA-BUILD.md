@@ -733,11 +733,13 @@ How a question waits. The run adds to it; BVJ answers at a checkpoint.
 - **Checkpoint A** (2026-11-28): BVJ answered section A's questions one by
   one, each entry ending with the answer; approved section C (“Built as
   recommended”) and section D (“Settled by the build”) whole, each entry so
-  marked; and has section B, the choices to look at on the preview, still to
-  answer (Q6, Q11, Q12, Q22, Q23, Q27, Q28, Q36, Q38, Q56, Q84, Q85, Q93,
-  Q97, Q105, Q106, Q130, Q138, Q144, Q145, Q146, Q149, Q158, Q162, Q163,
-  Q168, Q169, Q171, Q173, Q174, Q186, Q187, Q195, and Q196), and Q181, open
-  again. Section E was BDR's.
+  marked. Section B, the choices to look at on the preview, BVJ answered
+  the same day, each entry ending with the answer (Q6, Q11, Q12, Q22, Q23,
+  Q27, Q28, Q36, Q38, Q56, Q84, Q85, Q93, Q97, Q105, Q106, Q130, Q138,
+  Q144, Q145, Q146, Q149, Q158, Q162, Q163, Q168, Q169, Q171, Q173, Q174,
+  Q180, Q186, Q187, Q195, and Q196), and the margin question by a message
+  on 2026-11-29 (three panes: Q138, Q144, and Q145); Q28 and Q146's
+  question stay open. Q181 is open again. Section E was BDR's.
 
 Entered before the run, from BVJ's answers:
 
@@ -800,6 +802,11 @@ Entered by the run:
   link's last word, kept off pictures, icons, and /apps' body as D7 was.
   Cost: one rule and one icon; the period-after-a-link case 2.0 handled
   (BVJ, 2026-11-17) comes back with it.
+  **Checkpoint A** (BVJ, 2026-11-28): yes. Built (b56b437a): `kit.css`
+  draws the icon set’s new-tab mark after every link that opens a new tab,
+  on screen only, kept off pictures, icons, store buttons, /apps’ body, and
+  Study’s own mark. Punctuation after such a link comes before the mark
+  (`.newtab-tail`), as 2.0’s did.
 - **Q7. Old-style figures** (SZ-24, OP-04). "Sizes" asks for old-style
   figures in running text and lining figures in counts and dates, but the
   Source Sans 3 files Fontsource serves have none (no `onum` feature);
@@ -853,6 +860,7 @@ Entered by the run:
   1.4. John 1 on the preview is the specimen, ready for BVJ's look and the
   five-reader test. Meanwhile: built. Recommendation: accept, and adjust by
   eye if a size reads large.
+  **Checkpoint A** (BVJ, 2026-11-28): yes. Approved as built.
 - **Q12. The motion pass's calls** (MO rows). Each moving thing took the
   nearest of the four speeds. Large: the launch and welcome dialogs, the
   menu's overlay and side tray, Read View's phone tools sheet, and present
@@ -866,6 +874,7 @@ Entered by the run:
   1.6 s). Meanwhile: built. Other choices: per item. Cost: one token each.
   Recommendation: accept, but look at the notes' flash, which may now be
   too short to notice.
+  **Checkpoint A** (BVJ, 2026-11-28): yes. Approved as built.
 - **Q13. A doc under a hard stop** (`src/data/chapters/CLAUDE.md`,
   "Bracketed passages"). It says the ⟦ ⟧ patch is registered in
   `global.css` under Inter; Phase 1 moved it to `faces.css` under Source
@@ -1008,6 +1017,7 @@ Entered by the run:
   cards (`build-og-images.mjs`), which no decision names, keep the cream.
   Other choice: today's `#F2F0E9`. Cost: two values. Recommendation: the
   record's two colors, so an image matches the page it came from.
+  **Checkpoint A** (BVJ, 2026-11-28): yes. Approved as built.
 - **Q23. The pages no decision draws, as drawn** (BP-07; question 8).
   They take the foundations with today's words and order, and five calls
   came with it. A page's name is at the Title size, 48 to 62px ("Type":
@@ -1022,6 +1032,7 @@ Entered by the run:
   the capitals, ledes at the Subhead size, 6px corners. Cost: a line
   each. Recommendation: as built; BVJ looks at each page on the preview
   and names any to redraw, which becomes its own decision.
+  **Checkpoint A** (BVJ, 2026-11-28): yes. Approved as built.
 - **Q24. Read is a link until the picker** (HD-02, FP-15, HD-29). The
   record makes Read open the passage picker in place, which Phase 4
   builds. Meanwhile: Read is a link to /read, the footer's Read group
@@ -1063,11 +1074,24 @@ Entered by the run:
   choices: /app-support under About and Apps, since it is the apps'
   support page, and /search under Read. Cost: a line each.
   Recommendation: /app-support under About and Apps; the rest as built.
+  **Checkpoint A** (BVJ, 2026-11-28): “/app-support doesn’t need a way in
+  from the site. It’s actually intended for app users, and it’s linked in
+  the apps. I suppose we could add a link near the bottom of the page on
+  /apps. When you say ‘show their own name alone’ what do you mean? I think
+  you mean that they aren’t in the header; that’s correct. /search and
+  /colophon can go in the footer.” So these pages stay in no place, and
+  /app-support gets no way in from the site. Built (b56b437a): Search joins
+  What’s New and the colophon among the pages in no place, in the footer.
+  Still to come: the link near the foot of /apps goes with the /apps
+  overhaul (“Decided at Checkpoint A” in `SITE-FEATHERBOA.md`).
 - **Q28. The account button's tooltip repeats “Account”** (CT-19). A
   tooltip that repeats the button's own word adds nothing. Meanwhile:
   kept, because removing it changes sync's `test/desk-sync-gate.test.js`,
   and sync is off limits to this run. Other choice: drop it now. Cost: an
   import and a test line. Recommendation: drop it in sync's next change.
+  **Checkpoint A** (BVJ, 2026-11-28): “Nothing actually happens when I
+  hover over the Sign in button if that’s what you’re talking about.” Still
+  open: Claude answers BVJ separately, and the entry waits for the reply.
 - **Q29. The account entry shows from 700px** (HD-12). It showed from
   760px; the full header now starts at 700px, and the entry comes with it.
   In OpenDyslexic, from 700 to 899px, it sits in the phone's row.
@@ -1140,6 +1164,7 @@ Entered by the run:
   Aa's tray, or the menu is open, or while keyboard focus is in either
   bar. Other choices: 2.0's every pixel, or a 16 to 24px give.
   Recommendation: keep 8, and feel it on a real iPhone and Android phone.
+  **Checkpoint A** (BVJ, 2026-11-28): yes. Approved as built.
 - **Q37. The top row's measures** (PH-01, PH-02, PH-06). The record names
   the row's contents, not its measures. Meanwhile: sticky through CSS, so
   it holds without JavaScript; 52px and a hairline, on the page's surface;
@@ -1157,6 +1182,7 @@ Entered by the run:
   has no `viewport-fit=cover`. Other choice: hide a missing button, which
   moves the others. Recommendation: keep, and check the band above an
   iPhone's home indicator.
+  **Checkpoint A** (BVJ, 2026-11-28): yes. Approved as built.
 - **Q39. OpenDyslexic on the narrowest phones** (PH-03, PH-15). The bar's
   four words need 360px in OpenDyslexic with its edges and gaps, so Next
   overran 320 by 12px, and the header's “Menu” cut 8px off “LIT Bible” at
@@ -1301,6 +1327,8 @@ Entered by the run:
   Other choice: “Go to Matthew’s introduction.” Cost: a word, and the
   arrows would differ. Recommendation: keep, unless BVJ prefers the
   possessive.
+  **Checkpoint A** (BVJ, 2026-11-28): yes. Approved as built. Q236 brings
+  /search’s and Study’s “Go to Matthew” in line with it, still to come.
 - **Q57. Escape empties the field first, then closes** (FP-13), as the
   search box closes its results first. Other choice: Escape always closes.
   Cost: none to build. Recommendation: keep.
@@ -1508,6 +1536,7 @@ Entered by the run:
   75. Other choice: 88, by 13px more under the heading. Cost: one margin.
   Recommendation: keep 75; both are close beside the first drawing's 141,
   which BVJ found too big.
+  **Checkpoint A** (BVJ, 2026-11-28): yes. Approved as built.
 - **Q85. The progress line on a computer** (WB-33). It runs along the
   place line's bottom edge as the record says, and on a computer the line
   scrolls away with the page, so the progress line is out of sight while
@@ -1519,6 +1548,12 @@ Entered by the run:
   height over the text all the time, which BVJ has kept off reading pages.
   Recommendation: the first, since a line that is seen only at a
   chapter's top hardly says how far through the book the reader is.
+  **Checkpoint A** (BVJ, 2026-11-28): “The place line should move with it;
+  scripture picker, < and > buttons, magnifying glass, Study [book chapter]
+  all need to be accessible as a user scrolls.” Still to come: on the Read
+  page the place line stays at the window’s top, with the header returning
+  above it on a scroll up (BVJ’s note on the header, “Decided at Checkpoint
+  A” in `SITE-FEATHERBOA.md`).
 - **Q86. A draft's Greek link opens Study at the chapter, not its Greek**
   (WB-32, ST-63). “Read its Greek in Study” goes to `/desk/?place=acts-2`,
   which moves Study's leading text pane to that chapter in the layout the
@@ -1611,6 +1646,7 @@ Entered by the run:
   few lines reusing `phone-bars.js`'s rule. Recommendation: keep it; a
   reader moves about the glossary more than reading it straight through,
   and the line is how they do it and where it says what they are reading.
+  **Checkpoint A** (BVJ, 2026-11-28): yes. Approved as built.
 - **Q94. “Copy link” shows its words** (GL-10). The record keeps the
   button “as today,” and today's is a copy icon with hover text (BVJ,
   2026-10-09). The kit lets only five icons stand alone (search, close,
@@ -1645,6 +1681,8 @@ Entered by the run:
   `ScriptureHeader.astro`. Recommendation: left, so an introduction reads
   as an article does. At Checkpoint A the title took the Title size, as an
   article's (ed02c887); it stays centered until this is answered.
+  **Checkpoint A** (BVJ, 2026-11-28): yes. Built (b56b437a): an
+  introduction’s title and a draft’s sit at the left, as an article’s does.
 - **Q98. An article's footnotes would sit at the margin's top** (GL-25).
   No article has any, so this is a place made ready: from 1300px with
   Study off a footnotes section sits in the margin beside the article's
@@ -1705,6 +1743,9 @@ Entered by the run:
   scrolls inside itself, stopping 8px from the foot. Meanwhile: that.
   Other choice: tighter rows in OpenDyslexic. Cost: a few rules.
   Recommendation: look at it in the pane first.
+  **Checkpoint A** (BVJ, 2026-11-28): “The scroll is ok. It’s a bit hard to
+  tell what is a heading and what is a control.” The scroll stays. Still to
+  come: the tray’s group headings set apart from its controls.
 - **Q106. Justify where it can't apply** (RP-38). On most phones (a 390px
   phone's column is too narrow) and in Atkinson or OpenDyslexic, the
   switch does nothing visible, by E106's rule. Meanwhile: the switch shows
@@ -1712,6 +1753,10 @@ Entered by the run:
   it can't apply (“Your text is set ragged at this width,” say), or the
   switch unavailable with that reason. Cost: a few lines.
   Recommendation: the quiet line.
+  **Checkpoint A** (BVJ, 2026-11-28): “A quiet line? It should be disabled
+  visibly. It’s left aligned, not ‘ragged.’” Still to come: Justify drawn
+  unavailable where it can’t apply, with its reason, and “left aligned” in
+  every word that says “ragged.”
 - **Q107. A smaller size near a chapter's top loads the chapter above**
   (WB, the tray). Keeping the reader's place scrolls the page up there,
   which reading on takes for the reader nearing the top. The place holds
@@ -1894,6 +1939,7 @@ Entered by the run:
   and check OpenDyslexic at Extra large at 1100 at Checkpoint A. Checked
   there: at 1100 OpenDyslexic takes two rows at every size, each tab
   whole on its line; the other faces, and all three at 1440, one row.
+  **Checkpoint A** (BVJ, 2026-11-28): yes. Approved as built.
 - **Q131. Where the lines about keeping went** (BS-21, DI-17). Safari's
   seven-day line, “Ask this browser to keep it,” and the line to an
   account moved from the Settings tab to the backup section on /notebook
@@ -1964,6 +2010,13 @@ Entered by the run:
   the margin gives way, with footnotes over the text up to about 1200.
   Cost: none now. Recommendation: as built, since the record's table puts
   the margin at 1100.
+  **Checkpoint A** (BVJ, 2026-11-28): “maybe this is still to come in
+  phases 9-14, but the ‘notebook’ panel is supposed to go away and be
+  replaced by a right-margin column. Isn’t that right? What you said is
+  fine, as long as that’s going to transition.” Settled by BVJ’s message of
+  2026-11-29, which makes the Read page three panes (“Decided at Checkpoint
+  A” in `SITE-FEATHERBOA.md`). Still to come, after Phase 9c; the widths
+  above stand until then.
 - **Q139. Nothing animates leaving** (MO-03). The margin footnote and a
   note's circle popover slide 8 pixels and fade in at Settled, the popover
   fades in at Quick, and each goes at once on closing, since the shared
@@ -2016,6 +2069,13 @@ Entered by the run:
   note looks the same, on the right. Meanwhile: that. Other choice: a
   colored dot for the marker, as RP-20's words have it. Recommendation: as
   built.
+  **Checkpoint A** (BVJ, 2026-11-28): “The left margin does not display
+  anything right now. I added a note, nothing there. I clicked a footnote
+  marker, nothing there; it opened a window over the notebook panel. That’s
+  only supposed to happen if there’s not room in the left margin.” Settled
+  by the same message of 2026-11-29: the reader’s notes and bookmarks go to
+  the left pane, and a footnote opens over it. Still to come, after Phase
+  9c.
 - **Q145. The column when the Notebook opens near 1100** (MO-08, BS-15).
   Part two left the column moving 124px when the Notebook opened at 1100,
   since it placed the column as the side-keeping rule did. Meanwhile: with
@@ -2025,6 +2085,10 @@ Entered by the run:
   the column's padding, the gap, and the window's edge are taken, under its
   least width, 280, hence the 16. Other choice: let the panel take 264
   there, which changes where it floats. Recommendation: as built.
+  **Checkpoint A** (BVJ, 2026-11-28): The same answer as Q138’s (“as long
+  as that’s going to transition”). The three panes replace the Notebook
+  panel and this column’s opening, so what is built stays until they do.
+  Still to come, after Phase 9c.
 - **Q146. OpenDyslexic's column** (SZ-17, DI-24; Q101). The drag holds
   exactly 45 to 75 of the face's characters in every face, and 45
   OpenDyslexic characters are wider than 660 (705, 784, and 901 pixels at
@@ -2032,6 +2096,11 @@ Entered by the run:
   than 660, and the Notebook floats over the text in narrower windows.
   Meanwhile: that. Other choice: hold it to 660 and let its line fall
   under 45 characters. Recommendation: as built.
+  **Checkpoint A** (BVJ, 2026-11-28): yes. Approved as built. BVJ also
+  asks: “I’m starting to wonder if it would be better to disable ‘extra
+  large’ when using OpenDyslexic. It already enlarges itself by design.
+  Thoughts?” Open: Claude answers it separately (“Open” in
+  `SITE-FEATHERBOA.md`).
 - **Q147. The undo bar with the Notebook closed** (BS-15). The bar centered
   on the window, about 50 pixels off the text's center. Meanwhile: built
   in Checkpoint A's fixes (dce4228c): it centers on the text, the Notebook
@@ -2053,6 +2122,19 @@ Entered by the run:
   Meanwhile: flyouts. Other choice: Share's three opening in place under
   its row. Cost: a few lines. Recommendation: BVJ's call; as built until
   then.
+  **Checkpoint A** (BVJ, 2026-11-28): “this is what it was already doing. I
+  think it should act like ‘copy’ instead of like ‘Add to sheet…’ or ‘add
+  to collection…’. So let’s have the menu be organized with Highlight,
+  Note, and bookmark at the top, as they are shown in the preview. Then the
+  next line is Copy and Share, both with their sub-options opening in line.
+  Then the dividing line, and the other three items.” Built (c7d4aa90): the
+  one list in `verse-actions.mjs` puts Highlight, Note, and Bookmark on a
+  line each, then Copy and Share; pressing Share, like Copy, shares
+  nothing, and its choices (Share text…, Share image…, and Study’s Print…)
+  open beneath it; a hairline, then Add to sheet…, Add to collection…, and
+  Show in Notebook. A finger with Study off keeps PH-20, since this was
+  about the computer’s menu. The menu holds its 420px whatever its choices
+  hold.
 - **Q150. Note and Bookmark** (CT-08, BS-01). The record's two rows
   differ: BS-01 names the top row's “Note” and “Bookmark,” and CT-08
   renames “Add a note” to “Add note.” The menu says “Note” and
@@ -2120,8 +2202,13 @@ Entered by the run:
   Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q158. The printed size, on a real printer** (OS-02). 12pt refit to
   Source Sans 3's letter height is 12.8pt (its small letters stand 0.484
-  of the em, the proposal's face 0.516). Meanwhile: 12.8pt.
-  Recommendation: BVJ prints John 1 from the preview and adjusts by eye.
+  of the em, the proposal's face 0.516). Meanwhile: 12.8pt, until BVJ's
+  answer below. Recommendation: BVJ prints John 1 from the preview and
+  adjusts by eye.
+  **Checkpoint A** (BVJ, 2026-11-28): “I think it’s just a tad bigger than
+  it needs to be as the default. 12pt would probably be right.” Built
+  (b56b437a): print sets the text at 12pt times the Display tray’s size,
+  not the 12.8pt refit.
 - **Q159. The head and foot with OpenDyslexic chosen** (OS-03, OS-05).
   The text prints in the reader's face, the numeral included; the head and
   foot stay in Fraunces and Source Sans 3. Meanwhile: that. Other choice:
@@ -2159,6 +2246,17 @@ Entered by the run:
   phone's first screen is the two lines, the name and the buttons next
   (BP-16). Other choice: both at the Headline size, with the name and the
   text under the first screen. Recommendation: as built.
+  **Checkpoint A** (BVJ, 2026-11-28): yes, with more. “there should be a
+  little something else to set it apart. Italics or indented or spaced
+  further down, or something. You decide what to try and I’ll see if it
+  works at the next checkpoint. Also, there definitely needs to be more
+  space after it before the ‘Introducing…’ and John 1 band begins.” And:
+  “the Ways to read the LIT card has become irrelevant.” Built (b56b437a)
+  as Claude’s try, for BVJ to judge at Checkpoint B: the question sits
+  further down and, from 820px, indented as a reply, with more room after
+  it. It is not italic, since the record keeps Home’s one italic line the
+  letter’s first (“The dares,” viii). “Ways to read” left Home, so its
+  panels are two, three with Study. Not a decision until BVJ says it works.
 - **Q163. The “Conversation” note is open, whole, and scrolls** (FR-09,
   DA-08). It is John 1:1's footnote a, on “Conversation,” some 600 words.
   Meanwhile: drawn as the Read page opens a footnote in its margin (296
@@ -2172,6 +2270,7 @@ Entered by the run:
   wider than the passage ever is. Other choice: the note's first
   sentences and “Read the whole note,” which isn't the note as the Read
   page shows it. Recommendation: as built.
+  **Checkpoint A** (BVJ, 2026-11-28): yes. Approved as built.
 - **Q164. Home's John 1 is a picture of reading, not a Read page**
   (FR-09). Meanwhile: the Read page's own text component draws it, but
   none of the reader's tools load: no verse menu, footnote popover, or key
@@ -2226,6 +2325,15 @@ Entered by the run:
   on the preview; Fraunces's file is cut to what the site uses after
   that (Q7, Q8). Recommendation: look at Home's claim, a chapter's title,
   and the glossary's pairs, then say softer, sharper, or no wonk.
+  **Checkpoint A** (BVJ, 2026-11-28): BVJ asked for “a mock up of
+  variations side by side,” and then picked: “Home claim and question:
+  Today / Chapter title and drop numeral: Today, except wonk off. / Drop
+  numeral alone: Today, except wonk off. / Glossary pair: Today, except
+  wonk off / Page title: today / Section heading: today, except wonk off.”
+  Built (61d38d6e): the wonk is on for page titles and Home’s claim and
+  question only (`--fraunces-title`), off for every other heading and the
+  numerals. Home’s name line is a heading in size, so its ampersand changes
+  shape: Q241.
 - **Q169. The pages built, for BVJ's review** (BP-10). Meanwhile: every
   public page is drawn as the record has it (Home, the Read page, /read,
   /search, the glossary, articles and introductions, About and the pages
@@ -2233,6 +2341,18 @@ Entered by the run:
   What's New, the license, Release Notes, the 404, and paper). Any BVJ
   wants redrawn becomes its own decision. Recommendation: look through
   them on the preview, at a computer and on a phone, by day and by night.
+  **Checkpoint A** (BVJ, 2026-11-28): “The /read page should be what opens
+  when someone clicks ‘read’ in the header. But it should look like the
+  scripture page, including the places line and everything above it in
+  every way, except that where the chapter would be displayed … along with
+  whatever would be in the right and left margins on a scripture page, it’s
+  the current books grid. The effect should be that picking a book and
+  chapter should appear to just open it in the same location, even though
+  the site is actually navigating. My paragraph explaining the project and
+  its heading, and the logo can be retired. I’m not sure what to do with
+  the ‘books’ link in the footer; maybe leave it, maybe rename it, maybe
+  remove it.” Still to come. The footer’s Books link is open (“Open” in
+  `SITE-FEATHERBOA.md`).
 - **Q170. “Copy” or “Copy text” on a phone** (PH-16, PH-17, BS-10). The
   record's phone list says “Copy text,” and PH-17 asks for one name per
   action everywhere, while the computer's menu and every list call the
@@ -2258,6 +2378,11 @@ Entered by the run:
   the whole width, a word with no icon. The icons are Lucide's copy, link,
   share, and image (link and image new in `icons.mjs`). Other choice: four
   across, each icon over its word. Recommendation: as built.
+  **Checkpoint A** (BVJ, 2026-11-28): “Copy with footnotes should come
+  directly after the other copy buttons. Otherwise, it looks good.” As
+  built: Copy opens its three choices together, Copy text, Copy link, and
+  Copy with footnotes (Q170); c7d4aa90 kept PH-20’s phone list for a finger
+  with Study off.
 - **Q172. Where the five apply** (PH-16, PH-19, PH-20). Meanwhile:
   wherever a finger opens a verse's panel or the selection panel with
   Study off: a phone's sheet, a tablet's card, and a touchscreen laptop
@@ -2283,6 +2408,7 @@ Entered by the run:
   dim that catches taps; the bars left where they were; the sheet seated
   on the bottom bar so its four stay usable; travel down on every close.
   Recommendation: as built.
+  **Checkpoint A** (BVJ, 2026-11-28): yes. Approved as built.
 - **Q174. Go deeper's sheet and panel** (PH-23 to PH-25, WB-18, WB-21,
   WB-22). Meanwhile: under 1100px without Study, a chapter's Go deeper and
   footnote list leave the flow on the screen (paper keeps them, and they
@@ -2303,6 +2429,9 @@ Entered by the run:
   Other choices: a panel beside the text that isn't modal; a sheet as
   tall as its tab; previews drawn over the dialog. Recommendation: as
   built.
+  **Checkpoint A** (BVJ, 2026-11-28): yes, “except that they should swap,
+  with Footnotes tab left, then Go deeper to the right.” Built (c777e98d):
+  the sheet and the panel put Footnotes first and Go deeper second.
 - **Q175. The menu's and the picker's sheets have no grip** (PH-11,
   PH-21). Part three's sheets have a grip and drag; Phase 3's menu sheet
   and Phase 4's picker sheet have neither. Meanwhile: as they were. Other
@@ -2389,6 +2518,7 @@ Entered by the run:
   **Checkpoint A** (BVJ, 2026-11-28): yes. A slash between two letters in a
   footnote takes a break after it where `[slug].astro` draws the notes
   (`breakSlashRuns`, 71d46a0a); web addresses and links are left alone.
+  **Checkpoint A** (BVJ, 2026-11-28): yes. Approved as built.
 - **Q181. The app's button has three names** (CT-04). Home's apps panel
   says “Get the apps,” the phone's banner “Get app,” both as on `main`,
   and the menu sheet, the footer, and the launch window “Get the app,” the
@@ -2454,6 +2584,7 @@ Entered by the run:
   Meanwhile: as a margin footnote looks, since Home's John 1 is a picture
   of reading (Q164). Other choice: the float's surface and edge without
   the shadow. Cost: one rule. Recommendation: as built.
+  **Checkpoint A** (BVJ, 2026-11-28): yes. Approved as built.
 - **Q187. The phone's picker sheet scrolls** (FP-08, PH-10). The record
   has the 27 books “fitting the panel with no scrolling,” and on a phone
   the picker “a sheet rising nearly to the top” holding the field,
@@ -2463,6 +2594,15 @@ Entered by the run:
   and nothing scrolls. Other choice: the chapter grid in place of the
   books once a book is chosen, so each fits. Cost: a second step on the
   phone. Recommendation: as built.
+  **Checkpoint A** (BVJ, 2026-11-28): “It should not display the chapter
+  numbers at first; they should replace the book names when a book is
+  selected. Introduction should do the same. Release notes can be at the
+  bottom at both stages.” Built (c777e98d): where the books and the
+  chapters would stack (a phone’s sheet, /read on a phone, OpenDyslexic’s
+  stacked panes) they come one step at a time. Every opening shows the
+  books; a book chosen puts its chapters and its introduction in their
+  place, with focus on them and “Books” to go back; Release Notes stays at
+  the foot of both. A computer’s panel is unchanged.
 - **Q188. An article page's own search box** (FP-31, HD-13; extends Q30).
   An article page keeps `main`'s “Search…” box (articles first) above
   its title, which the record's article doesn't draw; under Q30 the
@@ -2538,6 +2678,7 @@ Entered by the run:
   about rather than title a place (ed02c887). Other choice: Subhead in
   Fraunces for those too, 21 pixels over a 14.5-pixel menu. Cost: one
   rule. Recommendation: as built.
+  **Checkpoint A** (BVJ, 2026-11-28): yes. Approved as built.
 - **Q196. A book introduction set as an article** (GL-01, GL-24, SZ-06).
   An introduction's lines were the old page's (1.75 for its paragraphs,
   1.6 for its lists) and its sections' names the browser's 1.5em, where
@@ -2546,6 +2687,7 @@ Entered by the run:
   spacing (2a713798), so an introduction's lines sit closer: 27 pixels
   apart in place of 32 at Medium. Other choice: the old lines.
   Recommendation: as built.
+  **Checkpoint A** (BVJ, 2026-11-28): yes. Approved as built.
 - **Q197. The following control** (SD-26, CT-12, KT-15). SD-26 puts “Pin
   to this passage” in More; CT-12 and KT-15 make “Follow reading” a switch
   in place of “Stay here,” the kit's one round control. The model keeps
@@ -2570,6 +2712,7 @@ Entered by the run:
   to 9c's picker and the rest into More. Cost: they would move twice,
   since SD-39 redraws the LIT tab. Recommendation: leave them until SD-39
   (9b2).
+  Built (e8b548d2): 9b2 moved nothing. Q216 says where each part goes.
 - **Q200. A saved count wider than the window** (SD-15, SD-17, SD-33).
   Meanwhile: the page draws the largest count that fits and keeps the
   saved one; the tabs of panes not drawn go at the end of the last drawn
@@ -2586,6 +2729,9 @@ Entered by the run:
   LIT tab still moves to the verse. Cost: one condition. Recommendation:
   as built for This verse; the other choice for a Greek result, since a
   reader works down a list of results, built with SD-42 (9b2).
+  Built (e8b548d2): the other choice for a Greek result. It chooses its
+  word in the Greek tab without bringing it forward where the two share a
+  pane; the LIT tab still moves to the verse. With no Greek tab open, Q222.
 - **Q202. This verse's Greek word with no Greek tab at its chapter**
   (SD-30, SD-34). Before, a notice asked the reader to open a Greek pane.
   Meanwhile: a Greek tab opens in the working pane at the word, following,
@@ -2643,6 +2789,9 @@ Entered by the run:
   `query` to `checkTab` and run it again on load. Cost: a line and its
   test, and a hook in search-pane.js. Recommendation: the other choice,
   built with SD-42 (9b2).
+  Built (e8b548d2): the other choice. A Search tab keeps its question and
+  its chosen tab over a reload and runs the search again; Q226 caps the
+  question.
 - **Q212. CT-12's “Stop following”** (CT-12). The phrase is the moving
   bookmark's link (`src/scripts/desk/CLAUDE.md`, “"Stop following" and
   "Start following" are one quiet link”; BVJ, 2026-11-04; E44), not a
@@ -2664,6 +2813,148 @@ Entered by the run:
   same key and the same kind of setting, never sent), so the effective
   date stays. Recommendation: the new words, changed with Q88's line in
   9e if BVJ approves them by then, else at Checkpoint B.
+- **Q214. How far a LIT tab reads on** (SD-39). The old tab scrolled the
+  whole New Testament; the Read page reads one book. Meanwhile: one book,
+  as the Read page does; a passage in another book starts the tab again
+  there, and the book's end carries its way on. Other choice: run on
+  across books. Recommendation: one book.
+- **Q215. What a LIT tab keeps for itself** (SD-39, E108). Meanwhile: the
+  face, size, line spacing, and Justify come from the Display tray (/desk's
+  tray has no View group), and each tab keeps its own marks (numbers,
+  footnote letters, key terms, and highlights, E108's "Show ▾"). Other
+  choice: one set of marks, the tray's, for every tab. Recommendation:
+  keep E108, which was BVJ's call.
+- **Q216. Where the LIT tab's bar goes** (Q199, SD-22, SD-39). Meanwhile:
+  9b2 moved nothing; the bar keeps the field, the way back ("← John
+  3:16"), "Show ▾," and "Open on its page." Proposal: Show's four switches
+  go into the tab's More as a group and "Open on its page" as a row; the
+  field and the way back go to a header picker once one can send the LIT
+  tab, and stay until then. Other choice: keep the bar. Recommendation:
+  the proposal; Phase 9c moves the two into More.
+- **Q217. The reader's notes in a LIT tab's margin** (3g, E28). The tab now
+  has the Read page's margin. Meanwhile: no notes there; the Notes tab
+  follows instead (E28). Other choice: draw them, as on the Read page.
+  Recommendation: keep E28 unless BVJ wants the margin used; ask at
+  Checkpoint B.
+- **Q218. A LIT tab's chapter headings** (SD-39). Meanwhile: plain, as the
+  Read page's are; "Open on its page" opens the chapter. Other choice: the
+  old new-tab links. Recommendation: plain.
+- **Q219. "Read their Greek" in a LIT tab** (WB-32). Meanwhile: a run of
+  drafts' link opens the Greek tab beside the LIT tab at the run's first
+  chapter and says so ("Greek shows Luke 23."). Other choice: the Read
+  page's link to Study. Recommendation: beside.
+- **Q220. The LIT tab's column** (SD-39, SZ-13). Meanwhile: the Read page's
+  660px, held to 45 to 75 characters, in three columns of 220, 660, and
+  320; a footnote floats in the margin where the tab is about 960px wide,
+  and opens as the popover where it is narrower (two panes at 1440). Other
+  choice: the old 52-character measure with no margin. Recommendation: as
+  built.
+- **Q221. How the Read page's reading-on styles reach Study** (SD-39).
+  Meanwhile: `reading-page.css` is added once on /desk
+  (`style[data-reading-page]`). Other choice: copy its rules into
+  `desk.css`. Recommendation: as built, one source.
+- **Q222. A Greek result with no Greek tab open** (Q201, SD-42). Meanwhile:
+  a Greek tab opens right after the Search tab and behind it, so the list
+  stays in view; the LIT tab moves beside to the verse, and the Greek tab
+  draws the word when shown. Other choice: open it forward in the pane
+  beside. Recommendation: as built.
+- **Q223. How far "beside" reaches** (SD-30, SD-42). Meanwhile: Search's
+  rows, "In the footnotes ↓," and a draft's "Read their Greek" show what
+  they ask for beside the asker; Notes' rows, This verse, and a footnote's
+  references still move the LIT tab the others follow. Other choice: every
+  asker. Recommendation: Notes' rows too, in Phase 9d.
+- **Q224. The Greek tab's searches open beside it** (GK-19). Meanwhile:
+  only the model's half is built (`openThing`'s `after`, and `after` in
+  `lit:desk-search`). Other choice: route the Greek tab's four searches
+  now. Recommendation: Phase 12, as planned.
+- **Q225. Where focus goes when Study is sent a search** (SD-40).
+  Meanwhile: the Search tab's field, always. Other choice: the first row.
+  Recommendation: the field, as /search does.
+- **Q226. How much of a question a Search tab keeps** (Q211). Meanwhile: up
+  to 1,000 characters. Other choice: no cap, or a smaller one.
+  Recommendation: 1,000.
+- **Q227. /privacy's `lit-desk-layout` line, again** (Q213, Q211). Since
+  9b2 the key also holds each Search tab's last question and its tab, so
+  Q213's draft needs a clause for it. Meanwhile: the line as it is (the
+  words are BVJ's). Draft: “how you’ve laid out Study’s panes (how many it
+  shows, the tabs in each and their widths, the passages they show, and
+  which stay at a passage rather than follow your reading), what each LIT
+  tab’s ‘Show’ has turned off, and the words each Search tab last searched
+  for, with the tab of results it showed.” No key is added, so the storage
+  keys' test needs nothing. Recommendation: these words, with Q213's, in
+  9e if BVJ approves them by then.
+- **Q228. The Sheets doc's "Search pane"** (`src/scripts/desk/sheets/CLAUDE.md`).
+  It still names the old pane and its strips. Meanwhile: left.
+  Recommendation: fix in Phase 9d.
+- **Q229. Select in the Search tab** (SE-31). `search-sheet.js` serves one
+  page, on fixed ids. Meanwhile: the tab has its own Select and foot bar.
+  Other choice: make `search-sheet.js` take a root. Recommendation: that,
+  when a third surface needs it.
+- **Q230. The old "open its page" link beside a passage row** (SE-31).
+  Meanwhile: dropped; a row is a real link, so a modified click opens its
+  page. Recommendation: dropped.
+- **Q231. E115's link to /search from Study's Search** (E115). Meanwhile:
+  gone, since the tab now shows what /search shows. Other choice: a "See
+  it on /search" link. Recommendation: gone.
+- **Q232. "Build a search…" looks different in two places** (GK-37). The
+  tab draws it as an inline link (`kit-inline`), /search as a plain button
+  (`kit-btn--plain`). Recommendation: /search's matches the tab's.
+- **Q233. Paging and Sort in the Search tab** (SE-31). Meanwhile: 20 rows,
+  then "Show 20 more"; Sort shows on Scripture only. Other choice: /search's
+  numbered pages. Recommendation: as built, since a pane has no room for
+  the pages.
+- **Q234. "Build a search…" after a Greek search fails** (GK-44). The old
+  pane opened the builder filtered to the error. Meanwhile: unfiltered.
+  Other choice: pass the filter (`openBuilder(filter)` exists).
+  Recommendation: pass it, a small later fix.
+- **Q235. A search sent from outside resets the chosen tab** (SD-40).
+  Meanwhile: unless the sender names a tab, as /search does.
+  Recommendation: as built.
+- **Q236. A typed "Matthew intro" reads "Go to Matthew"** (E123, Q56). The
+  label is the shared `search-rows.mjs`'s, which /search, the search box,
+  and Study all draw; the old Study pane said "Go to Matthew
+  introduction." Recommendation: "Go to Matthew introduction" in
+  `search-rows.mjs`, for all three at once, as Q56's answer has it.
+- **Q237. The new-tab mark on the Search tab's article and introduction
+  rows** (Q6, E71). The kit's rule draws its mark after a link, which put it
+  on a line of its own under an introduction's excerpt. Meanwhile: Study's
+  own mark (E71) and "(opens in a new tab)" sit on the title's line, before
+  the excerpt, and the kit's rule leaves Study's mark alone. Other choice:
+  give the kit a way to mark a row's title. Recommendation: as built until
+  the kit has one.
+- **Q238. The LIT tab's links that answer in place** (SD-39). They had
+  `target="_blank"`, so they would draw the new-tab mark though a plain
+  press stays in Study. Meanwhile: no target; a modified click still opens
+  the page, as `footnote-links.js` does for references. Other choice: keep
+  the target and exclude them in `kit.css`. Recommendation: as built.
+- **Q239. The Greek word search said its count twice** (SE-31), in the
+  status line and over the rows. Meanwhile: the status line alone ("143
+  times in the New Testament"). Other choice: /search's words, "143 Greek
+  occurrences of πίστις," with the word set as Greek, which needs the
+  status line to take more than plain text. Recommendation: /search's
+  words.
+- **Q240. The Search tab's tabs wrap in a narrow pane** (SE-31). At 1163
+  with two panes, "Greek" sits alone on a second row under "Scripture";
+  /search's tabs scroll sideways on a phone. Meanwhile: they wrap.
+  Other choice: scroll sideways, as on a phone. Recommendation: as built
+  until Phase 13's small screens look again.
+- **Q241. Home's name line and Fraunces's wonk** (Q168). “Introducing the
+  Liberation & Inclusion Translation” is Home's h1 but a heading in size
+  and weight, so it took the headings' setting (wonk off), and its
+  ampersand changes shape. Meanwhile: the headings' setting. Other choice:
+  the titles' (wonk on), as Home's claim and question have it.
+  Recommendation: as built; BVJ looks at Checkpoint B.
+- **Q242. The longest word in Home's question on a 320px phone** (Q162).
+  “authoritarianism,” fills 98.5% of the column in the default face (it
+  did before Q162; the stylesheet's comment says 97%). Meanwhile: as it
+  is. Other choice: ease the question's size on the narrowest phones.
+  Recommendation: as it is; it fits.
+- **Q243. /license without its slash in the dev server** (BP-04). On
+  Windows, `astro dev` answers /license with the repository's own
+  `LICENSE` file (the file system ignores case), which Vite fails to read
+  as a module: a 500. /license/ works there, and the built site serves
+  both addresses. Meanwhile: nothing, since only the dev server on Windows
+  does it. Recommendation: nothing to change.
 
 ## Questions answered before the run
 
@@ -2779,10 +3070,21 @@ with its last commit when done; never delete a line.
   Q196, sent to BVJ by number on 2026-11-28, the run going on meanwhile;
   BVJ's answers the same day: section A's built in 3d8341dd, ada80946,
   13e1a1b0 (with f8b207f9), 71d46a0a, and afe4ba53, with the docs in
-  9a732257 and 02fd44be; sections C and D approved whole; section B and
-  Q181 still open)
+  9a732257 and 02fd44be; sections C and D approved whole; Q181 still
+  open. Section B answered the same day and partly built: the books in
+  columns, e6893f7e; Go deeper's Footnotes first and the phone's picker
+  in two steps, c777e98d; the verse menu's lines, c7d4aa90; Fraunces's
+  wonk, 61d38d6e; Home's question, introductions' titles, print at 12pt,
+  the footer's Search, and the new-tab mark, b56b437a. Still to build: the
+  three panes (BVJ's message of 2026-11-29, after Phase 9c), the header's
+  quick return and the place line staying at the top, /read as the Read
+  page with the books, /about's line, the tray's headings and Justify's
+  unavailable look, the “left aligned” words, Q236, and the /apps
+  overhaul with the mirror principle's change. Q28 and Q146's question
+  are open)
 - [ ] Phase 9: Study's frame (the model, 7ed9170a; Scripture's panes of
-  tabs, 3a1569f6)
+  tabs, 3a1569f6; the LIT tab reads on and the Search tab is /search's,
+  Phase 9b2, e8b548d2; Phase 9c under way)
 - [ ] Phase 10: The Notebook place
 - [ ] Phase 11: Sheets, collections, and shared sheets
 - [ ] Phase 12: The Greek in Study
