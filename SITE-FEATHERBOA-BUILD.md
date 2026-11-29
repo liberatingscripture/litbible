@@ -2781,7 +2781,8 @@ with its last commit when done; never delete a line.
   13e1a1b0 (with f8b207f9), 71d46a0a, and afe4ba53, with the docs in
   9a732257 and 02fd44be; sections C and D approved whole; section B and
   Q181 still open)
-- [ ] Phase 9: Study's frame (the model, 7ed9170a)
+- [ ] Phase 9: Study's frame (the model, 7ed9170a; Scripture's panes of
+  tabs, 3a1569f6)
 - [ ] Phase 10: The Notebook place
 - [ ] Phase 11: Sheets, collections, and shared sheets
 - [ ] Phase 12: The Greek in Study

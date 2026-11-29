@@ -381,7 +381,7 @@ to Q160.
 ### Phase 9, part one: what the model leaves
 
 Study's model (7ed9170a) is `src/lib/desk-study.mjs`, pure, with
-`test/desk-study.test.js`; nothing imports it yet. Its rows (SD-15 to
+`test/desk-study.test.js`; /desk's Scripture reads it since 9b (3a1569f6). Its rows (SD-15 to
 SD-18, SD-20, SD-29 to SD-38, SD-58 to SD-63, SZ-22, ST-08, ST-24, ST-26,
 ST-28, ST-33, ST-53, ST-65, ST-68, RP-41 to RP-43, CT-13) stay open until a
 reader can see them, each checked when 9b to 9d draw it. Queue Q110 to Q117.
@@ -397,7 +397,8 @@ reader can see them, each checked when 9b to 9d draw it. Queue Q110 to Q117.
   or both, is 9b's: the model holds one state (`pin`). A saved count wider
   than the window isn't forced down by the model: draw the largest count
   that fits, keeping the saved one. A LIT tab opened with no passage has
-  none (`passageOf` is null): open it at the followed passage.
+  none (`passageOf` is null): open it at the followed passage. Done in
+  3a1569f6; what it leaves is the next section's.
 - **9c (the frame)**: the room the panes share, with the sidebar open or
   folded, is the page's arithmetic, passed in as `available`;
   `parseAddress` takes the Study page's path as data (`studyPath`, "/desk"
@@ -405,6 +406,40 @@ reader can see them, each checked when 9b to 9d draw it. Queue Q110 to Q117.
 - **9d (the places)**: `/sheets` and `/collections` with no `?id=` name no
   place (`parseAddress` gives `list`), so what they open is 9d's; reading
   `location` into `parseAddress` and `arrive` is too.
+
+### Phase 9b: what Scripture's panes leave
+
+/desk's Scripture is panes of tabs (3a1569f6), its calls queued Q197 to Q213.
+
+- **9b2 (the LIT tab and the Search tab)**: SD-39 and SD-42. The LIT tab
+  keeps its passage bar under the row until then (Q199): the field, “Show
+  ▾,” “Open on its page,” and the way back. With SD-42, a Greek search
+  result chooses its word in the Greek tab without bringing it forward
+  where the two share a pane (Q201), and a Search tab keeps its question
+  over a reload (`query` in `checkTab`, Q211).
+- **9c (the frame)**: “Panes 1 2 3” moves from the command row to the
+  title row (SD-15); the sidebar (SD-44 to SD-46, SZ-22), the magnifier
+  and “/” (SD-40, ST-52), dragging from the sidebar gone (ST-68), /study,
+  the header and `command-row.js`, and two stale comments: desk.astro's
+  (“one to four panes”) and title-menu.js's (kind-menu.js, Add pane).
+- **9d (the places)**: ST-24, ST-26, ST-54, and ST-28 and ST-53 in the
+  other places. `sheets/sheet-pane.js` is unused but still sends
+  `desk:sheet-tour`; `collections/collection-pane.js` calls
+  `way.undoLayout()`; `setCollectionOpener` is no longer set, so “Open
+  the collection” opens the Collections page; tab-mine.js's Notes scope
+  code (E119, E22) is unused. Stale words: `sheets/CLAUDE.md` (the Sheets
+  tour on /desk), `collections/CLAUDE.md` (`setCollectionOpener` on
+  /desk), and comments in sheet-page.js (about lines 75 and 1402),
+  sheet-tour.js, insert-menu.js, and my-sheets.js.
+- **9e (help and words)**: help.astro still describes the Layout window,
+  Add pane, Reading, “Stay here,” and `/desk/?sheet-tour`;
+  bookmark-follow.js says “LIT pane”; /privacy's `lit-desk-layout` line
+  (Q213) goes with Q88's.
+- **Phase 13**: the tours are rewritten (Q204).
+- **Checkpoint B**, what the build couldn't check: a tab dragged with a
+  real mouse, × on hover, Extra large and OpenDyslexic in 280-pixel
+  panes, a screen reader, Print…, the whole tour, a moving bookmark with
+  two LIT tabs, the way back after a jump, and Q201's flows.
 
 ### Where the record is unclear
 
@@ -574,7 +609,7 @@ run's best reading, entered in the plan's queue with what was done.
 | SZ-19 | Tablet, 700 to 1099: text 660, centered; notes and footnotes a panel that slides over the right edge; the full header | 3, 5 | The preview at 820 | built (0c4c37ec): under 1100 without Study, Go deeper's panel slides over the right edge, the margin's 320 at the reading scale, and a single footnote keeps its popover (Q174); the text centered at 660 and the full header as before; checked at 820 |
 | SZ-20 | Computer, 1100 and up: text 660; the 320 margin, beside the line; the full header and the place line | 4, 5 | The preview at 1100 and 1440 | built (2106840a, c2c0b48f): from an 1100px window the text is 660 (OpenDyslexic's 45 characters wider) and the margin 320 beside it, the quiet side giving way under a 1200px page, for every reader (Q138); a footnote opens in the margin from 1100, 280 wide there; the column keeps 38px on its left, so OpenDyslexic at Large and Extra large gives up some margin near 1100 (Q153); the glossary takes the same rule (a7f24ec5, Q92); an introduction and articles keep Phase 4's placement (Q152) |
 | SZ-21 | Study, 1100 and up: two panes share what is left; the companion pane; “A 236 sidebar that never moves” | 9 | None; see SD-46 | superseded → SD-46 |
-| SZ-22 | Study's row as changed with proposal 21: one to three panes of tabs, and a sidebar that folds | 9 | Covered by SD-15 and SD-46 | open |
+| SZ-22 | Study's row as changed with proposal 21: one to three panes of tabs, and a sidebar that folds | 9 | Covered by SD-15 and SD-46 | the panes built (3a1569f6); the sidebar with SD-46 (9c) |
 | SZ-23 | Anything pressed is 36px tall with a mouse, 44 on touch, and 32 only inside the Study sidebar | 2, 9 | Measure controls at 1440 and 390, sidebar rows at 1440 | the kit's classes built (7216b1ef); the old names keep their size until their surface's redraw (Q15); the sidebar's 32px in Phase 9 |
 | SZ-24 | Old-style figures in running text, lining figures in the interface (counts and dates) | 1 | `font-variant-numeric` on text and on labels, once OP-04 is answered | waits for OP-01: BVJ said yes to a Source Sans 3 file with old-style figures, cut with Q8's (Q7); lining figures meanwhile |
 
@@ -593,8 +628,8 @@ run's best reading, entered in the plan's queue with what was done.
 | CT-09 | Rename: Open in Study Desk, Edit in Study Desk, and Open the Study Desk become one label, the verb with its passage, “Study Romans 8”; the proposal's “Open in Desk” is not taken | 4, 9 | `test/featherboa-labels.test.js`: no “Study Desk” a reader sees | the place line's built (246ab483), and Search's second row (f1a6b2af); Home's “Study John 1” (Q185, ada80946); Study's own labels with Phase 9 |
 | CT-10 | Rename: “Show” (four different controls) becomes View for what a page displays and Filter for lists | 4, 10 | No reader-facing “Show” heading in the tray or a list | built for the tray (96b343e1): its heading is “View”; Phase 10's lists to come |
 | CT-11 | Rename: Display settings, Display, and Display options become Display | 4 | The tray and its button say “Display” | built (96b343e1): the tray's heading and Aa's name are “Display,” and its close button “Close Display” (Q108, 3d8341dd); /desk's title menu is Phase 9's (SD-12) |
-| CT-12 | Rename: Stay here and Stop following become one switch, Follow reading | 9 | A following tab offers the switch; no “Stay here” or “Stop following” | open |
-| CT-13 | Rename: Layout… and Make this pane wider become a layout switch in view (the pane count) and dragging the divider | 9 | No “Layout…” or “Make this pane wider” in Study | open |
+| CT-12 | Rename: Stay here and Stop following become one switch, Follow reading | 9 | A following tab offers the switch; no “Stay here” or “Stop following” | built (3a1569f6); Q197, Q212 |
+| CT-13 | Rename: Layout… and Make this pane wider become a layout switch in view (the pane count) and dragging the divider | 9 | No “Layout…” or “Make this pane wider” in Study | built (3a1569f6); Q205 |
 | CT-14 | This reverses “My Notes” (BA138, BA139) and “My Notebook” (E70), which `src/scripts/desk/CLAUDE.md` holds until Featherboa is built | 9, 10 | The desk file's rules rewritten in the same commit | open |
 | CT-15 | “Notes” is the reader's and “footnotes” the translation's; the two words are never used for each other | all (2) | Checkpoint audits of labels and the help page | held from Phase 2 (f47df065); checked at Checkpoint A: the record's own “In the notes ↓” is now “In the footnotes ↓” (Q184, ada80946, 02fd44be) |
 | CT-16 | The workspace is “Study”; the proposal's “Desk” (“Open in Desk,” and Desk among the places) is not taken | 9 | `test/featherboa-labels.test.js` | open |
@@ -627,7 +662,7 @@ run's best reading, entered in the plan's queue with what was done.
 | KT-12 | This settles E160: a chosen segment and a lone toggle that is on share one look (a fill or a green underline with a heavier weight) | 2 | A chosen segment beside an on switch at 1440 | built (7216b1ef, f47df065) |
 | KT-13 | Everything pressed has 6-pixel corners | 2 | `test/featherboa-shapes.test.js` | built (7216b1ef, f47df065); the shapes test holds it |
 | KT-14 | The only round things are switches, color dots, and the emblem | 2 | `test/featherboa-shapes.test.js`: a full round only on those three | built (7216b1ef, f47df065); the shapes test holds it |
-| KT-15 | This changes E141: chips take the 6-pixel corner too, and a real switch (“Follow reading,” in place of the Stay here toggle) is the one round control | 2, 9 | Chips at 6px; the Follow reading switch round | chips built (f47df065); the Follow reading switch in Phase 9 |
+| KT-15 | This changes E141: chips take the 6-pixel corner too, and a real switch (“Follow reading,” in place of the Stay here toggle) is the one round control | 2, 9 | Chips at 6px; the Follow reading switch round | chips built (f47df065); the Follow reading switch (3a1569f6) |
 
 ## Motion (MO)
 
@@ -749,10 +784,10 @@ run's best reading, entered in the plan's queue with what was done.
 | RP-37 | Justify brings hyphenation with it, as E106 does | 4 | `hyphens: auto` with Justify on, seen in headless Chrome (the Browser pane draws no hyphens) | built (96b343e1): `text-align: justify` and `hyphens: auto` in headless Chrome (Romans 3) |
 | RP-38 | E106's exceptions stay: poetry, OpenDyslexic and Atkinson, and a column under 22em are never justified | 4 | Kept: `test/desk-reading-justify.test.js` rewritten for the switch | built (96b343e1): never poetry, Atkinson, OpenDyslexic, or a column under 22em (a container query; a 390 phone stays ragged, Q106); the test rewritten |
 | RP-39 | Justify is off by default | 4 | A fresh profile: text is left-aligned | built (96b343e1): `lit-justify` is stored only as “on”; a fresh profile reads left-aligned |
-| RP-40 | Justify reaches Study's LIT panes too, like the face and the size; it replaces E106 there and is typography, not one of the marks each pane keeps | 9 | Turn it on; a LIT tab in Study follows | open |
-| RP-41 | /desk's Reading layout (E8) goes (“Retire it”) | 9 | Grep: no Reading layout code or label | open |
-| RP-42 | The Layout window loses its “Reading” row | 9 | Covered by SD-60 | open |
-| RP-43 | Reading's own rules go: the mark that tells it from One pane (E107), turning the marks off and restoring only those, the undo bar naming them, and the `&layout=reading` arrival (E114) | 9 | Grep: no `layout=reading` handling; an old link opens Study at its passage | open |
+| RP-40 | Justify reaches Study's LIT panes too, like the face and the size; it replaces E106 there and is typography, not one of the marks each pane keeps | 9 | Turn it on; a LIT tab in Study follows | built (96b343e1); its test for Justify alone (3a1569f6) |
+| RP-41 | /desk's Reading layout (E8) goes (“Retire it”) | 9 | Grep: no Reading layout code or label | built (3a1569f6) |
+| RP-42 | The Layout window loses its “Reading” row | 9 | Covered by SD-60 | built (3a1569f6), with SD-60 |
+| RP-43 | Reading's own rules go: the mark that tells it from One pane (E107), turning the marks off and restoring only those, the undo bar naming them, and the `&layout=reading` arrival (E114) | 9 | Grep: no `layout=reading` handling; an old link opens Study at its passage | built (3a1569f6): `&layout=reading` ignored and the address cleaned; `undoOldReading` kept for `lit-desk-reading-off` |
 | RP-44 | E106's justification of Reading alone becomes the Justify switch everywhere | 4, 9 | Covered by RP-36 and RP-40 | built for Phase 4 (96b343e1): E106's rule follows `html[data-justify]` on chapter pages and in Study's LIT panes; Reading's retirement is Phase 9's |
 | RP-45 | The links that stood for Read View (the search's second jump and the picker's footer, E114) open Study at the passage like every other link into it, keeping the reader's own layout | 6, 9 | `test/desk-e114-reading-links-search.test.js` and `-tray` rewritten | Search's built (f1a6b2af): “Study John 3:16” opens `/desk/?place=john-3:16` with no `&layout=reading` (both E114 tests rewritten); ReadMenu's footer leaves with Read View (Q70) |
 | RP-46 | The search's second row reads “Open in Study Desk” | 6 | None; see ST-15 | superseded → ST-15 |
@@ -1124,30 +1159,30 @@ run's best reading, entered in the plan's queue with what was done.
 | SD-12 | Display options is the header's Aa, as on every page | 9 | Aa on Study at 1440 | open |
 | SD-13 | My Notebook is the sidebar's Notebook | 9 | The sidebar's Notebook row | open |
 | SD-14 | Help, the tour, and feedback go to the sidebar's foot | 9 | Covered by SD-45 | open |
-| SD-15 | One, two, or three panes, chosen with “Panes 1 2 3” on the title row, always in view and in words (E68's reason) | 9 | Press each count at 1440 | open |
-| SD-16 | A pane is at least 280px wide | 9 | Narrow the window: no pane under 280px | open |
-| SD-17 | A count the window can't hold is dimmed, its reason (“Needs a wider window”) reachable without a pointer | 9 | Narrow the window until “3” dims; Tab to it | open |
-| SD-18 | Every pane is one row of tabs, and a tab is one thing: the LIT at a place (“Luke 3”), Greek, Footnotes, This verse, Notes, or Search | 9 | Open each kind | open |
+| SD-15 | One, two, or three panes, chosen with “Panes 1 2 3” on the title row, always in view and in words (E68's reason) | 9 | Press each count at 1440 | the count built in the command row (3a1569f6); on the title row with 9c |
+| SD-16 | A pane is at least 280px wide | 9 | Narrow the window: no pane under 280px | built (3a1569f6) |
+| SD-17 | A count the window can't hold is dimmed, its reason (“Needs a wider window”) reachable without a pointer | 9 | Narrow the window until “3” dims; Tab to it | built (3a1569f6); Q207 |
+| SD-18 | Every pane is one row of tabs, and a tab is one thing: the LIT at a place (“Luke 3”), Greek, Footnotes, This verse, Notes, or Search | 9 | Open each kind | built (3a1569f6) |
 | SD-19 | A sheet or a collection (by its name) as a tab in any pane | 9 | None; see ST-23 | superseded → ST-23 |
-| SD-20 | Any kind can be in any pane, any number of times: two LIT tabs compare passages, and two searches keep two questions open | 9 | Open two LIT tabs and two Search tabs | open |
+| SD-20 | Any kind can be in any pane, any number of times: two LIT tabs compare passages, and two searches keep two questions open | 9 | Open two LIT tabs and two Search tabs | built (3a1569f6) |
 | SD-21 | Two sheets in panes, so a reader can copy from one to the other | 11 | None; see ST-67 | superseded → ST-67 |
-| SD-22 | The row is the pane's only bar: the tabs, then at its right end the open tab's one or two key actions (the LIT's ‹ ›; in a list, the commands for what is chosen; a sheet's, SH-24), then More (⋯) | 9 | Each kind's row at 1440 | open |
-| SD-23 | Tabs are plain words; the open tab in each pane is underlined in ink | 9 | Two panes at 1440 | open |
-| SD-24 | In the pane the reader is working in, the underline is green, and it also shows where something new will open | 9 | Click into each pane, then open a verse's Greek | open |
-| SD-25 | × shows on hover or focus only | 9 | Hover a tab, and Tab to one | open |
-| SD-26 | Everything else a tab can do is in More: “Open in this pane ▸,” “Move this tab to” Left, Middle, or Right, “Pin to this passage” on a tab that follows, and Close | 9 | Open More on a following tab | open |
-| SD-27 | Tabs that don't fit fold into “2 more ▾,” and the open tab always shows | 9 | Open eight tabs in a 280px pane | open |
+| SD-22 | The row is the pane's only bar: the tabs, then at its right end the open tab's one or two key actions (the LIT's ‹ ›; in a list, the commands for what is chosen; a sheet's, SH-24), then More (⋯) | 9 | Each kind's row at 1440 | built (3a1569f6); the LIT tab's bar stays until SD-39 (Q199) |
+| SD-23 | Tabs are plain words; the open tab in each pane is underlined in ink | 9 | Two panes at 1440 | built (3a1569f6); Q198, Q209 |
+| SD-24 | In the pane the reader is working in, the underline is green, and it also shows where something new will open | 9 | Click into each pane, then open a verse's Greek | built (3a1569f6); Q201, Q208 |
+| SD-25 | × shows on hover or focus only | 9 | Hover a tab, and Tab to one | built (3a1569f6); Q206 |
+| SD-26 | Everything else a tab can do is in More: “Open in this pane ▸,” “Move this tab to” Left, Middle, or Right, “Pin to this passage” on a tab that follows, and Close | 9 | Open More on a following tab | built as Q197 (3a1569f6): the switch, no “Pin to this passage” |
+| SD-27 | Tabs that don't fit fold into “2 more ▾,” and the open tab always shows | 9 | Open eight tabs in a 280px pane | built (3a1569f6) |
 | SD-28 | What a pane can show is one grouped list: Scripture (The LIT, Greek, Footnotes, This verse), Yours (Notes, Sheets, Collections), and Search | 9 | None; see ST-65 | superseded → ST-65 |
-| SD-29 | More's “Open in this pane ▸” holds the list, and an empty pane shows it whole | 9 | An empty pane at 1440 | open |
-| SD-30 | Nothing is ever replaced, so nothing needs an undo: opening something brings its tab forward if it is open in any pane, else adds a tab to the pane marked green | 9 | Open the same chapter twice | open |
+| SD-29 | More's “Open in this pane ▸” holds the list, and an empty pane shows it whole | 9 | An empty pane at 1440 | built (3a1569f6) |
+| SD-30 | Nothing is ever replaced, so nothing needs an undo: opening something brings its tab forward if it is open in any pane, else adds a tab to the pane marked green | 9 | Open the same chapter twice | built (3a1569f6); E127's undo bars gone; Q201, Q202 |
 | SD-31 | To choose the pane, drag the item from the sidebar onto it | 9 | None; see ST-68 | superseded → ST-68 |
-| SD-32 | Tabs move between panes by dragging, or with “Move this tab to,” which is how panes switch places | 9 | Drag a tab; then move one from the keyboard | open |
-| SD-33 | Changing the count keeps everything: going down a pane moves its tabs into the last pane still open, and a new pane opens empty, showing the list | 9 | Three panes to two and back | open |
-| SD-34 | Following stays: Notes (on “This chapter”), This verse, Footnotes, and Greek follow the LIT tab the reader last moved in, unless pinned | 9 | Kept: move in a LIT tab, each follows; pin one | open |
-| SD-35 | Widths still drag: each line between panes has its menu of steps and its own reset, as on the reading page (E189) | 9 | Kept: `test/desk-e189-lines.test.js` green | open |
-| SD-36 | Each pane count remembers its own widths, so three panes to two and back returns the three-pane sizes | 9 | Drag, change the count, and return | open |
-| SD-37 | A new reader starts with two panes: the LIT, and beside it Notes, Footnotes, This verse, and Greek, the reading page's own panel | 9 | A fresh profile at 1440 | open |
-| SD-38 | After that, the page reopens as the reader left it | 9 | Reload | open |
+| SD-32 | Tabs move between panes by dragging, or with “Move this tab to,” which is how panes switch places | 9 | Drag a tab; then move one from the keyboard | built (3a1569f6); a real mouse's drag at Checkpoint B |
+| SD-33 | Changing the count keeps everything: going down a pane moves its tabs into the last pane still open, and a new pane opens empty, showing the list | 9 | Three panes to two and back | built (3a1569f6); Q200 |
+| SD-34 | Following stays: Notes (on “This chapter”), This verse, Footnotes, and Greek follow the LIT tab the reader last moved in, unless pinned | 9 | Kept: move in a LIT tab, each follows; pin one | built (3a1569f6); Q197, Q198 |
+| SD-35 | Widths still drag: each line between panes has its menu of steps and its own reset, as on the reading page (E189) | 9 | Kept: `test/desk-e189-lines.test.js` green | built (3a1569f6); Q205 |
+| SD-36 | Each pane count remembers its own widths, so three panes to two and back returns the three-pane sizes | 9 | Drag, change the count, and return | built (3a1569f6) |
+| SD-37 | A new reader starts with two panes: the LIT, and beside it Notes, Footnotes, This verse, and Greek, the reading page's own panel | 9 | A fresh profile at 1440 | built (3a1569f6) |
+| SD-38 | After that, the page reopens as the reader left it | 9 | Reload | built (3a1569f6); a Search tab's question with SD-42 (Q211) |
 | SD-39 | The LIT tab is the reading page's text: chapters read on, footnotes float in the margin, and Display reaches it | 9 | Scroll a LIT tab past a chapter's end; change the text size | open |
 | SD-40 | Search is a tab: the header's magnifier, or “/”, brings it forward or opens one in the pane marked green | 9 | Press “/” on Study | open |
 | SD-41 | The sidebar has no field of its own, so the page keeps one way in (audit U6) | 9 | No field in the sidebar | open |
@@ -1167,16 +1202,16 @@ run's best reading, entered in the plan's queue with what was done.
 | SD-55 | What's new for you moves to the top of the list, with the dot on Notebook, renamed “Changed since you marked it” | 10 | Covered by NB-16 and ST-70 | open |
 | SD-56 | The Notebook panel's start setting goes to All settings | 4 | Covered by NB-25 | built (96b343e1), with NB-25 |
 | SD-57 | Print… on the Notes tab's More menu | 10 | None; see ST-70 | superseded → ST-70 |
-| SD-58 | 8 of the 11 arrangements go: the seven with rows, and four panes | 9 | `test/desk-layout.test.js` rewritten | open |
-| SD-59 | The fourth pane goes, reversing BVJ's 2026-10-18 arrangements and the four-pane limit (`MAX_PANES`) | 9 | `MAX_PANES` is 3 | open |
-| SD-60 | The Layout window, and Add pane with its four directions, go; the pane count replaces both | 9 | Grep: no Layout window or Add pane | open |
-| SD-61 | Dragging a pane onto another's edge to split it goes; dropping a tab on a pane moves it there | 9 | Drop a tab on a pane's edge | open |
-| SD-62 | “My default” goes; the page reopens as the reader left it | 9 | Grep: no “My default” | open |
-| SD-63 | No saved data needs moving (the preview has one user); a saved layout with rows reopens as panes | 9 | Load a saved layout with rows | open |
+| SD-58 | 8 of the 11 arrangements go: the seven with rows, and four panes | 9 | `test/desk-layout.test.js` rewritten | built (3a1569f6): `desk-layout.mjs` and its test gone |
+| SD-59 | The fourth pane goes, reversing BVJ's 2026-10-18 arrangements and the four-pane limit (`MAX_PANES`) | 9 | `MAX_PANES` is 3 | built (3a1569f6): `MAX_PANES` is 3 |
+| SD-60 | The Layout window, and Add pane with its four directions, go; the pane count replaces both | 9 | Grep: no Layout window or Add pane | built (3a1569f6); help.astro's words in 9e |
+| SD-61 | Dragging a pane onto another's edge to split it goes; dropping a tab on a pane moves it there | 9 | Drop a tab on a pane's edge | built (3a1569f6) |
+| SD-62 | “My default” goes; the page reopens as the reader left it | 9 | Grep: no “My default” | built (3a1569f6) |
+| SD-63 | No saved data needs moving (the preview has one user); a saved layout with rows reopens as panes | 9 | Load a saved layout with rows | built (3a1569f6): every old shape opens as panes |
 | SD-64 | Every address and link (/notebook, /sheets, /collections, a sheet's `?id=`, present mode, and shared sheets' links) opens the workspace on what it names; /desk is the exception (ST-12) | 9 | Kept: open each with the preview | open |
 | SD-65 | Tablets and phones are proposal 26's (“Small screens”): the website's study tools are for computers | 13 | Covered by SM-01 | open |
 | SD-66 | When it is built is decided with the beta's launch date, so beta readers learn the desk only once | 14 | None; settled by BP-01 | superseded → BP-01 |
-| SD-67 | More (⋯) is one of the five icons that may stand alone ("Controls"), so a pane's row carries it as an icon with no word | 9 | More on a tab at 1440 is an icon alone; no other pane control is | open |
+| SD-67 | More (⋯) is one of the five icons that may stand alone ("Controls"), so a pane's row carries it as an icon with no word | 9 | More on a tab at 1440 is an icon alone; no other pane control is | built (3a1569f6) |
 | SD-68 | The site's ordinary header replaces the desk's own at no cost in height: today a header plus the command row, now a header plus the title row | 9 | Study's header and title row at 1440 measured against `main`'s header and command row: no taller | open |
 
 ## The Notebook (NB)
@@ -1283,7 +1318,7 @@ run's best reading, entered in the plan's queue with what was done.
 | ST-05 | The title row has no heading: “Fold sidebar” at its left, the pane count and “Full screen” at its right | 9 | None; see HD-17 | superseded → HD-17 |
 | ST-06 | A place's name is its pane's title (“Advent 2 handout ▾”), and the sidebar marks the place | 9 | A sheet's place at 1440 | open |
 | ST-07 | The page keeps “Study” as a heading for screen readers, out of sight | 9 | `read_page` finds the heading | open |
-| ST-08 | The word is “pane,” not “column”: “Panes 1 2 3” (“Panes 1 2” in a place), “Open in this pane ▸,” and “This pane is empty.” | 9 | `test/featherboa-labels.test.js`: no “column” in Study's labels | open |
+| ST-08 | The word is “pane,” not “column”: “Panes 1 2 3” (“Panes 1 2” in a place), “Open in this pane ▸,” and “This pane is empty.” | 9 | `test/featherboa-labels.test.js`: no “column” in Study's labels | built in Scripture (3a1569f6); the places' words with 9d |
 | ST-09 | The reading page keeps “column” for its text column, a layout | 4 | Display's column labels | held (9b7c10ed): Display's column labels unchanged |
 | ST-10 | The reading page is “the Read page,” replacing E130's “Scripture page(s)” | 4, 9 | `test/featherboa-labels.test.js`: no “Scripture page” | Phase 4's part held (9b7c10ed): the reader's words say “the Read page”; Study's labels keep “Scripture page(s)” until Phase 9 |
 | ST-11 | Each label is worded case by case, a verb often serving better than the name (“Read Romans 8,” not “Read Romans 8 on its Read page”) | all (4) | The checkpoints' label audits | checked at Checkpoint A for the public pages (Q181 to Q185); Study's with Phases 9 to 13 |
@@ -1303,12 +1338,12 @@ run's best reading, entered in the plan's queue with what was done.
 | ST-25 | A sheet starts with one pane, or two when it is in a collection; the Notebook and a collection start with two, the list and the passage beside it | 10, 11 | A fresh profile: open each | open |
 | ST-26 | Each place keeps its own count and what is beside it, and Scripture keeps its panes while the reader is elsewhere | 9 | Change Scripture's panes, open a sheet, and come back | open |
 | ST-27 | Beside a sheet, the pane keeps its own width (320px at first) and the page takes the rest; the Notebook and a collection start half and half | 10, 11 | Measure each at 1440 | open |
-| ST-28 | Every line drags, with its menu and its reset (E189) | 9 | Kept: `test/desk-e189-lines.test.js` green; drag one in a place | open |
+| ST-28 | Every line drags, with its menu and its reset (E189) | 9 | Kept: `test/desk-e189-lines.test.js` green; drag one in a place | Scripture's built (3a1569f6); the other places in 9d |
 | ST-29 | The pane beside is on the right, as drawn | 9 | Each place at 1440 | open |
 | ST-30 | The Trash is one pane, with no Panes control: each row with Restore, and “Empty trash…” at the row's end, which asks first | 9 | Open the Trash; restore one; empty it | open |
 | ST-31 | The header's magnifier and “/” open Search beside the place's own pane, making the second pane if there was one | 9 | Press “/” on a sheet alone | open |
 | ST-32 | In the Trash they open Search in Scripture; in Scripture they work as “The Study Desk” says | 9 | Press “/” in the Trash | open |
-| ST-33 | Scripture (study a passage): beside it the LIT, Greek, Footnotes, This verse, Notes, and Search; it opens as “The Study Desk” says | 9 | Its pane list | open |
+| ST-33 | Scripture (study a passage): beside it the LIT, Greek, Footnotes, This verse, Notes, and Search; it opens as “The Study Desk” says | 9 | Its pane list | built (3a1569f6) |
 | ST-34 | Notebook (reread and tend what is kept): beside it the LIT, This verse, Greek, and Search; it opens with the LIT and This verse | 10 | The pane list; a fresh profile | open |
 | ST-35 | A collection (gather around a theme): beside it the LIT, Search, and Notes; it opens with the LIT and Search | 11 | The pane list; a new collection | open |
 | ST-36 | A sheet (build a handout): beside it the LIT, Search, Notes, a collection, and another sheet; it opens with its collection, the LIT, Search, and Notes | 11 | The pane list; a sheet in a collection | open |
@@ -1328,7 +1363,7 @@ run's best reading, entered in the plan's queue with what was done.
 | ST-50 | No Notes beside the Notebook, which is the notes | 10 | The Notebook's pane list | open |
 | ST-51 | No Footnotes outside Scripture: the LIT floats a verse's footnotes in its margin, This verse lists them, and a sheet's passage chooses its own with “Footnotes…” | 9, 11 | Each place's pane list | open |
 | ST-52 | Search is in every set, so the magnifier never takes the reader away from their work | 9 | Press the magnifier in each place | open |
-| ST-53 | The empty pane and “Open in this pane ▸” list only the place's set | 9 | An empty pane in each place | open |
+| ST-53 | The empty pane and “Open in this pane ▸” list only the place's set | 9 | An empty pane in each place | Scripture's built (3a1569f6); the other places in 9d |
 | ST-54 | The LIT tab's More offers “Open in Scripture” at the same passage, for anything a place doesn't hold | 9 | More on a LIT tab beside a sheet | open |
 | ST-55 | No Greek beside a sheet | 11 | A sheet's pane list | open |
 | ST-56 | Alone, a sheet's page shows at true size wherever the pane holds the paper and its margin (a Letter page needs about 880px) | 11 | A Letter sheet alone at 1440 | open |
@@ -1340,11 +1375,11 @@ run's best reading, entered in the plan's queue with what was done.
 | ST-62 | This verse's Greek words open Study at that verse, with the Greek tab at the word | 5, 9 | Press a Greek word in This verse | built (a095c300): `/desk/?place=john-3:16&greek=16.7` opens the Greek pane at the word; Study's tab with Phase 9 |
 | ST-63 | A draft chapter's line links to that chapter's Greek in Study | 4 | Covered by WB-32 | built (9b7c10ed), by WB-32 |
 | ST-64 | Study keeps the Greek: Scripture's panes start with it beside the LIT, and it is beside the Notebook | 9, 10 | A fresh profile; the Notebook's pane list | open |
-| ST-65 | Sheets and collections leave the panes: a pane can show Scripture (The LIT, Greek, Footnotes, This verse), Yours (Notes), and Search | 9 | An empty pane in Scripture | open |
+| ST-65 | Sheets and collections leave the panes: a pane can show Scripture (The LIT, Greek, Footnotes, This verse), Yours (Notes), and Search | 9 | An empty pane in Scripture | built (3a1569f6); Q203 |
 | ST-66 | “A Sheets or Collections tab opens the last one” becomes the place's title, whose name is still a menu (another, a new one, or all) | 11 | Press a sheet's title | open |
 | ST-67 | Two sheets side by side are now a sheet with another beside it | 11 | Covered by ST-39 | open |
 | ST-68 | Dragging an item from the sidebar onto a pane goes | 9 | Drag a sidebar row: nothing opens | open |
-| ST-69 | The Notes tab lists the chapter (“This chapter”), with a link to the Notebook (“All 128 in the Notebook”) | 5, 9 | The panel's and Study's Notes tab on John 3 | the panel's built (a095c300); Study's with Phase 9 |
+| ST-69 | The Notes tab lists the chapter (“This chapter”), with a link to the Notebook (“All 128 in the Notebook”) | 5, 9 | The panel's and Study's Notes tab on John 3 | the panel's built (a095c300); Study's (3a1569f6) |
 | ST-70 | “Everything” is the Notebook place: the list and its filters, Manage labels…, Print…, and “Changed since you marked it” go there | 10 | Each in the Notebook place | open |
 | ST-71 | The Trash is a place rather than a tab | 9 | Covered by ST-30 | open |
 | ST-72 | Every address keeps working but /desk, now /study | 9 | Covered by ST-12 | open |
