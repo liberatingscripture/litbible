@@ -2,7 +2,7 @@
 import ScriptureLayout from "../layouts/ScriptureLayout.astro";
 import Icon from "../components/Icon.astro";
 import { BOOKS as books, bookKeyToLabel } from "../data/books.js";
-import { prepareStudyParagraph } from "../lib/chapter-html";
+import { breakSlashRuns, prepareStudyParagraph } from "../lib/chapter-html";
 import { linkRefs } from "../lib/scripture-refs-data.mjs";
 import ChapterCtas from "../components/ChapterCtas.astro";
 import ChapterText from "../components/ChapterText.astro";
@@ -131,11 +131,13 @@ const paragraphs = paragraphsRaw.map((html) =>
 );
 
 // References in a note ("Romans 2:24") link at render; the JSON the apps
-// read keeps its plain text. See src/lib/scripture-refs.mjs.
+// read keeps its plain text. See src/lib/scripture-refs.mjs. A slash between
+// two letters takes a <wbr> after it (queue Q180), so a run such as
+// "affliction/oppression/suffering" can wrap on a phone.
 const footnotes = (Array.isArray(chapterData?.footnotes)
   ? chapterData!.footnotes
   : []
-).map((fn) => ({ ...fn, html: linkRefs(fn.html) }));
+).map((fn) => ({ ...fn, html: breakSlashRuns(linkRefs(fn.html)) }));
 
 // A draft (or a chapter with no text yet) gets the draft page instead of its
 // stored placeholder; see src/components/DraftPage.astro.

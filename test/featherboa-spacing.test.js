@@ -65,9 +65,9 @@ const LATER = new Set([
 ]);
 
 /** Rules a later phase redraws wherever they are (Study's own, its floating
- *  windows, and its Greek, Phases 9 and 12), and the poetry and chiasm
- *  indents, which are BVJ's to choose (the queue). */
-const LATER_RULE = /\.desk-|\.lit-window|\.greek-|\[lang="grc"\]|blockquote\.hbq|\.chiasm-line/;
+ *  windows, and its Greek, Phases 9 and 12). The poetry and chiasm indents
+ *  are on the scale since BVJ chose them (queue Q193). */
+const LATER_RULE = /\.desk-|\.lit-window|\.greek-|\[lang="grc"\]/;
 
 /** A margin worked out from the column's, the window's, or the notebook's
  *  width places a box (the column's left edge, a full-bleed band); it is
@@ -86,6 +86,7 @@ const EXEMPT = new Map([
   [".font-tray__hint|padding-left|calc(36px + var(--space-3))", "sets the line in as far as its switch's words: the 36px track and the kit's gap"],
   [".fit-platforms|margin-top|-170px", "the podcast's cover rides up over its photo (queue Q23)"],
   [".fit-platforms|margin-top|-40px", "the podcast's cover rides up over its photo (queue Q23)"],
+  ["blockquote.hbq .hbq-line, .chapter-paragraphs blockquote.hbq .hbq-line|padding-left|calc(var(--hbq-vn-gutter) + var(--hbq-wrap-indent))", "a poem's line: the verse number's gutter and its wrapped lines' hang, inside the indents queue Q193 set"],
   // Optical alignment of a glyph with the text beside it.
   [".go-deeper dt|padding-top|0.2em", "optical: lines the label up with its text"],
   [".applaunch-feature-icon|margin-top|2px", "optical: aligns the icon with the first line"],
