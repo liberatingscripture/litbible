@@ -1260,11 +1260,10 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
     }
     const entry = store.lastEntry();
     let text = gatherMessage({ made, name: sheetName(sheet), added: result.passages.length, leftOut: result.leftOut, unread: result.unknown ?? 0 });
-    // Its results stay on screen: this pane never gives its place to the sheet
-    // (`keep`). By the one rule for a pane the desk opens (E127) the sheet is
-    // shown in a Sheets pane, in a new one, or in place of another pane, said
-    // in this one bar whose Undo takes back both the sheet and the layout; with
-    // no pane to give its place the bar says why and links to the sheet's page.
+    // Its results stay on screen. Since Featherboa's Phase 9b a sheet opens on
+    // its own page (ST-65): `showSheet` changes no pane, and the bar says so
+    // with the sheet's link (`noWayMessage`). A host that shows it in a pane
+    // (E127's rule, before) hands back `undoLayout`, and Undo takes back both.
     let link = null;
     let undoLayout = null;
     // A sheet picked in "Choose a sheet…" is shown the same way (E167).

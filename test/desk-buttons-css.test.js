@@ -53,8 +53,6 @@ const TINTED = [
 const PLAIN = [
   ".desk-cmdrow__btn", // the command row, its New sheet… included
   ".desk-lit__show", // the LIT pane's Show ▾
-  ".desk-pane__pin", // Stay here, a toggle
-  ".desk-pane__page", // the Sheets and Collections panes' page link (E180)
   ".desk-item__edit",
   ".desk-verse__step", // This verse's Previous and Next (E141)
   ".desk-mine__more-button",
@@ -75,7 +73,6 @@ const PLAIN = [
   ".desk-tour__back",
   ".desk-offer__later", // the tour offer's Later
   ".desk-labels__add",
-  ".desk-ws__menu-actions button",
   ".desk-rich-link__button:not(.desk-rich-link__button--primary)",
   ".desk-gather__btn:not(.desk-gather__btn--primary, .desk-gather__btn--quiet)", // /search's Cancel and Undo
   ".desk-tab", // the minimized Notebook (its panel's controls carry the kit's classes)
@@ -92,7 +89,7 @@ const DANGER = [
 // A command, a template, a sheet to add to, a print: each a list row.
 const ROW = [".desk-cmds__row", ".desk-command", ".desk-sheet__from-item", ".desk-gather__sheet", ".desk-print-menu__choices > :is(a, button)"];
 // A row of choices, each a tab: the chosen one underlined and heavier.
-const TAB = [".desk-seg__option", ".desk-greek__choice", ".desk-search__choice", ".desk-ws__shape", ".desk-editor__marker"];
+const TAB = [".desk-seg__option", ".desk-greek__choice", ".desk-search__choice", ".desk-editor__marker"];
 // A press inside a line of words.
 const INLINE = [".desk-search__pick-clear", ".desk-gather__btn--quiet"];
 
@@ -104,8 +101,8 @@ test("every button in the desk's inventory takes one level of the kit", () => {
   takes("row", ROW);
   takes("tab", TAB);
   takes("inline", INLINE);
-  // A toggle is a button with aria-pressed, which the kit draws on: Stay
-  // here, Bible order and the Greek's word choices among them.
+  // A toggle is a button with aria-pressed, which the kit draws on: Bible
+  // order, the Greek's word choices, and "Panes 1 2 3" among them.
   takes("tab-on", [".desk-seg__option:has(:checked)", ".desk-editor__marker:has(:checked)"]);
 });
 
@@ -210,7 +207,7 @@ test("E169: a highlight color's swatch is the kit's color dot, and paints no fil
   }
 });
 
-test("E141: a button's corner is the kit's, so the arrows, every Pin and the lock are never a circle or a pill", () => {
+test("E141: a button's corner is the kit's, so the arrows and every Pin are never a circle or a pill", () => {
   // BVJ, 2026-11-17: "The next/previous and pin buttons in the notebook are
   // still circles/ovals instead of rounded rectangles." The kit gives every
   // button and chip the pressed corner (6px); no desk rule sets its own.
@@ -224,7 +221,7 @@ test("E141: a button's corner is the kit's, so the arrows, every Pin and the loc
     [...plain.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
       .filter((m) => m[1].split(",").some((s) => new RegExp(`${sel.replace(/\./g, "\\.")}(?![\\w-])`).test(s) && !/::?(before|after)/.test(s)))
       .flatMap((m) => [...m[2].matchAll(/border-radius:\s*([^;]+)/g)].map((r) => r[1].trim()));
-  for (const sel of [".desk-verse__step", ".desk-pin", ".desk-pane__pin", ".desk-greek__show-sources", ".desk-mine__label", ".desk-sheet__chip"]) {
+  for (const sel of [".desk-verse__step", ".desk-pin", ".desk-greek__show-sources", ".desk-mine__label", ".desk-sheet__chip"]) {
     assert.deepEqual(radii(sel), [], `${sel} takes the kit's corner`);
   }
 });

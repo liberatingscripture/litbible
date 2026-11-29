@@ -1,35 +1,37 @@
-// What /desk's leading LIT pane tells the page, driven (Audit 8, LG8-8: cut
-// from desk-page.js into desk/desk-lead.js). The follow's own rules are
-// bookmark-follow's; these hold the reporting: only a move of the leading
-// pane's place is told, the opening place isn't, and a tour tells nothing.
-// Continue reading (desk-last-read.js) is what shows it here.
+// What Study's followed LIT tab tells the page, driven (Audit 8, LG8-8: cut
+// from desk-page.js into desk/desk-lead.js; over the panes of tabs since
+// Featherboa's Phase 9b). The follow's own rules are bookmark-follow's; these
+// hold the reporting: only a move of the followed LIT tab's place is told,
+// the opening place isn't, and a tour tells nothing. Continue reading
+// (desk-last-read.js) is what shows it here.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { settle, resetDom } from "./helpers/browser-env.mjs";
 
 const { createLeadReporter } = await import("../src/scripts/desk/desk-lead.js");
-const { originalLayout, panes, setActive, setKind, setLitAt } = await import("../src/lib/desk-layout.mjs");
+const { freshState, getPlace, leadLit, openThing, selectTab, setLitAt, tabsOf } = await import("../src/lib/desk-study.mjs");
 const { LAST_READ_WAIT_MS } = await import("../src/scripts/desk/desk-last-read.js");
 
 const ctx = () => ({ client: "web/test", contentVersion: "v1" });
 const lastRead = () => JSON.parse(localStorage.getItem("lit_last_read") ?? "null");
+const SCRIPTURE = { kind: "scripture" };
 
 function desk({ frozen = false } = {}) {
   resetDom("http://localhost/desk/");
   localStorage.clear();
-  let layout = originalLayout("john 3:16");
-  const lit = panes(layout.root).find((p) => p.kind === "lit");
-  const reporter = createLeadReporter({ store: null, ctx, drafts: { mark: [16] }, getLayout: () => layout, frozen: () => frozen });
-  return { reporter, move: (at) => { layout = setLitAt(layout, lit.id, at); }, unfreeze: () => { frozen = false; } };
+  let state = freshState({ passage: "john 3:16" });
+  const lit = leadLit(getPlace(state, SCRIPTURE));
+  const reporter = createLeadReporter({ store: null, ctx, drafts: { mark: [16] }, getPlace: () => getPlace(state, SCRIPTURE), frozen: () => frozen });
+  return { reporter, move: (at) => { state = setLitAt(state, SCRIPTURE, lit.id, at); }, unfreeze: () => { frozen = false; } };
 }
 
-test("the leading pane's place, in last-read's shape", () => {
+test("the followed LIT tab's place, in last-read's shape", () => {
   const { reporter } = desk();
   assert.deepEqual(reporter.position(), { book: "john", chapter: 3, verse: 16, view: "desk" });
 });
 
-test("a commit that doesn't move the leading pane tells nothing; one that does is kept for Continue reading", async () => {
+test("a commit that doesn't move the followed LIT tab tells nothing; one that does is kept for Continue reading", async () => {
   const { reporter, move } = desk();
   reporter.tell();
   await settle(LAST_READ_WAIT_MS + 50);
@@ -43,8 +45,9 @@ test("a commit that doesn't move the leading pane tells nothing; one that does i
 });
 
 // E153 (BVJ, 2026-11-18): “scrolling a second LIT pane moves the bookmark to
-// follow it with no dialog.” Driven through the page's own reporting.
-test("E153: a second LIT pane taking the lead and scrolling on from the bookmark pauses it and asks, and never moves it", async () => {
+// follow it with no dialog.” A second LIT tab now. Driven through the page's
+// own reporting.
+test("E153: a second LIT tab taking the lead and scrolling on from the bookmark pauses it and asks, and never moves it", async () => {
   resetDom("http://localhost/desk/");
   localStorage.clear();
   sessionStorage.clear();
@@ -58,19 +61,23 @@ test("E153: a second LIT pane taking the lead and scrolling on from the bookmark
     },
   };
   sessionStorage.setItem("lit-desk-follow", JSON.stringify({ id: "r1", bookKey: "romans" }));
-  let layout = originalLayout("romans 8:30");
-  const [a, notes] = panes(layout.root);
-  layout = setKind(layout, notes.id, "lit"); // a second LIT pane, at the same place
-  const reporter = createLeadReporter({ store, ctx, drafts: {}, getLayout: () => layout, frozen: () => false });
+  let state = freshState({ passage: "romans 8:30" });
+  const first = leadLit(getPlace(state, SCRIPTURE));
+  // A second LIT tab, in the second pane, at the same place: opened fresh, it
+  // is not the one followed while another LIT tab is.
+  state = openThing(state, SCRIPTURE, { kind: "lit", at: "romans 8:30" }, { pane: 1, fresh: true });
+  const second = tabsOf(getPlace(state, SCRIPTURE)).find((t) => t.tab.kind === "lit" && t.tab.id !== first.id).tab;
+  assert.equal(leadLit(getPlace(state, SCRIPTURE)).id, first.id, "a fresh LIT tab doesn't take the lead");
+  const reporter = createLeadReporter({ store, ctx, drafts: {}, getPlace: () => getPlace(state, SCRIPTURE), frozen: () => false });
   const flag = () => JSON.parse(sessionStorage.getItem("lit-desk-follow"));
-  assert.equal(flag().pane, a.id, "it follows the pane leading when the page opens");
+  assert.equal(flag().pane, first.id, "it follows the LIT tab followed when the page opens");
 
-  layout = setActive(layout, notes.id);
+  state = selectTab(state, SCRIPTURE, second.id); // the reader clicks the second LIT tab
   reporter.tell();
-  layout = setLitAt(layout, notes.id, "romans 8:33");
+  state = setLitAt(state, SCRIPTURE, second.id, "romans 8:33");
   reporter.tell();
   await settle(400); // past the wait for a duplicated tab's answer
-  layout = setLitAt(layout, notes.id, "romans 8:36");
+  state = setLitAt(state, SCRIPTURE, second.id, "romans 8:36");
   reporter.tell();
   await settle(LAST_READ_WAIT_MS + 50); // and Continue reading's save, so it lands in this test
   assert.equal(writes.length, 0, "the bookmark never moved");

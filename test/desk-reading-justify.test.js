@@ -1,16 +1,18 @@
 // test/desk-reading-justify.test.js
 //
 // The Display tray's Justify (RP-36 to RP-39, RP-44): with the switch on,
-// the Read page's prose and every one of Study's LIT panes is justified and
+// the Read page's prose and every one of Study's LIT tabs is justified and
 // hyphenated, by E106's rule, which was the Reading layout's alone until
-// Featherboa made it the switch everywhere. It is CSS alone, and a
+// Featherboa made it the switch everywhere (RP-40). It is CSS alone, and a
 // stylesheet has no behavior to run in node (happy-dom lays nothing out), so
-// what is held here is the source that carries each of BVJ's three limits,
-// the switch it hangs on, and the one line of script Reading still stamps.
+// what is held here is the source that carries each of BVJ's three limits
+// and the switch it hangs on. The Reading layout itself went in Phase 9b
+// (RP-41 to RP-43), and an old link to it opens Study at its passage.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { arrive, freshState, getPlace, parseAddress } from "../src/lib/desk-study.mjs";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const desk = read("src/styles/desk.css");
@@ -79,14 +81,19 @@ test("Justify is off by default and stamped before first paint (RP-39)", () => {
   assert.equal([...layout.matchAll(/data-justify/g)].length, 1);
 });
 
-test("the page still stamps Reading after noting each pane's place and before putting it back", () => {
-  // Reading still turns the marks off (Phase 9 retires it), and that rewrap
-  // moves every line above the reader's, so the order is the fix: note (old
-  // wrap), stamp, restore (new wrap).
-  const draw = page.slice(page.indexOf("function draw()"), page.indexOf("function mark()"));
-  const note = draw.indexOf("keepScroll(rec)");
-  const stamp = draw.indexOf('root.toggleAttribute("data-desk-reading", arrangementOf(layout) === "reading")');
-  const restore = draw.indexOf("for (const back of putBack) back?.()");
-  assert.ok(note > -1 && stamp > -1 && restore > -1, "draw() notes, stamps and restores");
-  assert.ok(note < stamp && stamp < restore, "in that order");
+test("Reading is gone, and a link that asked for it opens Study at its passage (RP-41, RP-43)", () => {
+  // Nothing stamps or styles Reading: Justify is the switch alone.
+  assert.doesNotMatch(page, /data-desk-reading|readingLayout|readingArrival|arrangementOf/);
+  assert.doesNotMatch(desk, /data-desk-reading/);
+  // `&layout=reading` (E114) is read as no more than its `place`, and the
+  // panes stay as they were: the LIT tab the others follow moves there.
+  const address = parseAddress("/desk", "?place=romans-8&layout=reading");
+  assert.deepEqual(address, { place: { kind: "scripture" }, at: "romans 8", greek: null, list: null });
+  const before = getPlace(freshState({ passage: "john 3:16" }), { kind: "scripture" });
+  const after = getPlace(arrive(freshState({ passage: "john 3:16" }), { place: address.place, at: address.at, greek: null }), { kind: "scripture" });
+  assert.equal(after.count, before.count);
+  assert.deepEqual(after.panes.map((p) => p.tabs.map((t) => t.kind)), before.panes.map((p) => p.tabs.map((t) => t.kind)));
+  assert.equal(after.panes[0].tabs[0].at, "romans 8");
+  // The page takes `layout` off the address with the rest.
+  assert.match(page, /const strip = \[[^\]]*"layout"/);
 });

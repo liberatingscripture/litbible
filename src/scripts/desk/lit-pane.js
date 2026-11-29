@@ -48,7 +48,7 @@
 // - **What the text shows is the pane's own** (E108; BVJ, 2026-11-12):
 //   verse and chapter numbers, footnote letters, key terms and highlights,
 //   each turned on or off by "Show" on this pane's bar, for this pane alone.
-//   The layout keeps the list with the pane (desk-layout.mjs, `hide`); the
+//   The state keeps the list with the tab (desk-study.mjs, `hide`); the
 //   pane stamps it on its element (lit-marks.js), where desk.css and the
 //   highlights read it, and holds its verse through the rewrap.
 // - **A jump offers the way back** (E168; BVJ, 2026-11-19): a move the page
@@ -60,7 +60,7 @@
 
 import { corpusUnits, draftStubText, indexAtLine, litPrefix, prepareLitBlocks, unitHeading, unitIndex } from "../../lib/read-on.mjs";
 import { markList } from "../../lib/desk-lit-marks.mjs";
-import { checkPassage, passageLabel, sameChapter } from "../../lib/desk-passage.mjs";
+import { checkPassage, passageLabel, sameChapter, stepChapter } from "../../lib/desk-passage.mjs";
 import { pageAnchorText } from "../../lib/desk-anchor-dom.mjs";
 import { bookKeyToLabel } from "../../data/books.js";
 import { attachVerseTools } from "../chapter-tools.js";
@@ -108,14 +108,16 @@ const PARK_NEAR = 2;
  *   is the marks this pane's text opens without (desk-lit-marks.mjs), and
  *   `onMark` hears each change its "Show" asks for: the page keeps it with
  *   the pane in the layout and hands the new list back through `setMarks`.
- *   Without `onMark` the pane keeps its own.
+ *   Without `onMark` the pane keeps its own. `steps` false leaves the
+ *   bar's ‹ › out, for a tab whose row carries them (Study, study-tabs.js),
+ *   which steps it with `step`.
  * @returns {{ el: HTMLElement, goTo: (passage: object, options?: { force?: boolean, jump?: boolean }) => void,
- *   keep: () => () => void, setMarks: (hide: string[]) => void,
+ *   keep: () => () => void, setMarks: (hide: string[]) => void, step: (dir: number) => boolean,
  *   backPlace: () => object | null, forgetBack: () => void, destroy: () => void }}
  *   `goTo`'s `jump` marks a move from elsewhere, which offers the way back
  *   (E168); `backPlace` is where that goes, and `forgetBack` drops it (a tour).
  */
-export function createLitPane({ paneId, start, drafts, onPlace, showPassage = null, hide = [], onMark = null }) {
+export function createLitPane({ paneId, start, drafts, onPlace, showPassage = null, hide = [], onMark = null, steps = true }) {
   const units = corpusUnits(drafts);
   const el = make("div", "desk-lit");
   let hidden = markList(hide); // the marks this pane's text doesn't show
@@ -157,6 +159,7 @@ export function createLitPane({ paneId, start, drafts, onPlace, showPassage = nu
     },
     extra: [openPage, show.el],
     lead: back.el,
+    steps,
   });
   /** The field and the link to the page both name `p`. */
   function showPlace(p) {
@@ -724,6 +727,15 @@ export function createLitPane({ paneId, start, drafts, onPlace, showPassage = nu
     goTo,
     keep,
     setMarks,
+    // The previous or next chapter, as the bar's arrow moves it (not a jump):
+    // false at an end, or before the pane knows its place.
+    step(dir) {
+      const to = told && stepChapter(told, dir < 0 ? -1 : 1);
+      if (!to) return false;
+      goTo(to, { force: true });
+      tell(to);
+      return true;
+    },
     backPlace: () => back.place(),
     forgetBack: () => back.forget(),
     destroy() {

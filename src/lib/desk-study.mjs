@@ -176,10 +176,13 @@ function put(p, paneIndex, tab, open = true) {
  * the LIT starts, "john 3:16"; without one the page starts it at Continue
  * reading), and for a sheet `memberOf` (the ids of the collections it is in,
  * the one it was added to last at the end) and `from` (the place the reader
- * came from, `{ kind, id }`).
+ * came from, `{ kind, id }`). `seq` is the first tab number: the tour's
+ * place numbers its tabs past the reader's (desk-tour.js), so the page
+ * never takes one of them for one of the reader's own.
  */
 export function openingPlace(kind, id = null, ctx = {}) {
   const p = shell(kind, SIDE_PLACES.has(kind) && kind !== "notebook" ? id : null);
+  if (Number.isInteger(ctx.seq) && ctx.seq > 1 && ctx.seq < 900000) p.seq = ctx.seq;
   const at = validAt(ctx.passage);
   if (at) p.at = at;
   const litFields = at ? { at } : {};
@@ -298,6 +301,54 @@ export const paneCount = (p) => (p.panes.length ? p.count : 0);
 /** The marks a LIT tab hides, in the table's order; none for another kind. */
 export const tabHides = (tab) => (tab?.kind === "lit" ? markList(tab.hide) : []);
 
+// ---- drawing a place ------------------------------------------------------------
+
+/**
+ * The panes as the page draws them in a room that holds only `shown` of them
+ * (SD-15: a saved count wider than the window isn't forced down). The first
+ * `shown - 1` panes are as they are; the last drawn pane holds its own tabs
+ * and then the hidden panes' tabs, in order, and shows the working pane's open
+ * tab when the working pane is one of them. Each drawn pane lists the panes it
+ * stands for (`from`); `working` is the drawn index. Nothing is changed: the
+ * place keeps its count, so a wider window draws every pane again.
+ */
+export function drawnPanes(p, shown) {
+  const n = Math.max(1, Math.min(Math.trunc(shown) || 1, p.panes.length));
+  const panes = p.panes.slice(0, n - 1).map((pane, i) => ({ tabs: pane.tabs.slice(), open: pane.open, from: [i] }));
+  const rest = p.panes.slice(n - 1);
+  if (rest.length) {
+    const from = rest.map((_, k) => n - 1 + k);
+    const open = (from.includes(p.working) ? p.panes[p.working].open : null) ?? rest.find((pane) => pane.open)?.open ?? null;
+    panes.push({ tabs: rest.flatMap((pane) => pane.tabs), open, from });
+  }
+  return { panes, working: p.working === null ? null : Math.min(p.working, n - 1) };
+}
+
+/**
+ * Which tabs of a row show when they don't all fit (SD-27, "2 more ▾"):
+ * `widths` are the tabs' widths in order, `room` the row's room for tabs, and
+ * `more` the width of the button the rest fold into. All show when all fit;
+ * otherwise as many as fit from the left beside the button, and the open tab
+ * (`open`, an index) always shows, in its place, taking the room of the last
+ * ones that fit. The indexes that show, in order.
+ */
+export function foldTabs(widths, room, open, more) {
+  const total = widths.reduce((a, b) => a + b, 0);
+  if (total <= room) return widths.map((_, i) => i);
+  const limit = room - more;
+  const shown = [];
+  let used = 0;
+  for (let i = 0; i < widths.length && used + widths[i] <= limit; i++) {
+    shown.push(i);
+    used += widths[i];
+  }
+  if (Number.isInteger(open) && open >= 0 && open < widths.length && !shown.includes(open)) {
+    while (shown.length && used + widths[open] > limit) used -= widths[shown.pop()];
+    shown.push(open);
+  }
+  return shown.sort((a, b) => a - b);
+}
+
 // ---- opening, selecting, moving, closing -------------------------------------
 
 /** Whether an existing tab is the thing being opened. */
@@ -368,7 +419,9 @@ function showSide(p, kind) {
  * of the same chapter takes the passage's verse); otherwise a new tab goes to
  * the working pane, or to `pane` when one is named. Nothing is replaced, and
  * the working pane does not change. `fresh` adds a tab even when one is open
- * (two LIT tabs to compare, two searches). In the Notebook, a sheet, and a
+ * (two LIT tabs to compare, two searches); a fresh LIT tab is followed only
+ * where no LIT tab is, since it opens where the reader already is (the page
+ * hands it that passage). In the Notebook, a sheet, and a
  * collection the second pane opens if there was one pane. A thing the place
  * can't show, or a sheet beside itself, leaves the state as it was.
  */
@@ -390,7 +443,7 @@ export function openThing(state, ref, thing, { pane = null, fresh = false } = {}
     }
     const index = Number.isInteger(pane) && pane >= 0 && pane < c.panes.length ? pane : c.working;
     const tab = put(c, index, mkTab(c, want.kind, fieldsFor(want)));
-    if (want.kind === "lit" && (want.at || !c.lit)) moveLead(c, tab);
+    if (want.kind === "lit" && ((want.at && !fresh) || !c.lit)) moveLead(c, tab);
     showSide(c, r.kind);
     return true;
   });
@@ -429,6 +482,19 @@ export function selectTab(state, ref, tabId) {
     c.panes[loc.pane].open = tabId;
     c.working = loc.pane;
     if (loc.tab.kind === "lit") moveLead(c, loc.tab);
+  });
+}
+
+/**
+ * Bring a tab forward in its pane, as opening what is already open does
+ * (SD-30), with nothing else changed: the working pane (Q112) and the LIT tab
+ * the others follow stay. Unchanged when it is forward already.
+ */
+export function bringForward(state, ref, tabId) {
+  return edit(state, ref, (c) => {
+    const loc = findTab(c, tabId);
+    if (!loc || c.panes[loc.pane].open === tabId) return false;
+    c.panes[loc.pane].open = tabId;
   });
 }
 
@@ -689,6 +755,20 @@ export function setFollowing(state, ref, tabId, follows) {
     if (!loc || !isFollower(loc.tab.kind) || isFollowing(loc.tab) === Boolean(follows)) return false;
     if (follows) delete loc.tab.pin;
     else loc.tab.pin = { at: followedPassage(c) };
+  });
+}
+
+/**
+ * A pinned tab's own passage, moved from the tab itself (its picker, This
+ * verse's Previous and Next, a footnote's verse): only that tab moves.
+ * Unchanged for a tab that follows, or one already there.
+ */
+export function setPinnedAt(state, ref, tabId, at) {
+  const to = validAt(at);
+  return edit(state, ref, (c) => {
+    const loc = findTab(c, tabId);
+    if (!to || !loc?.tab.pin || loc.tab.pin.at === to) return false;
+    loc.tab.pin = { at: to };
   });
 }
 

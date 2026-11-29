@@ -47,6 +47,8 @@ const NEW = [
   "src/styles/pages/settings.css",
   // The articles index (Phase 9 sweep).
   "src/styles/articles.css",
+  // Scripture's panes of tabs on Study (Phase 9b).
+  "src/styles/desk-panes.css",
 ];
 
 /** Stylesheets a later phase redraws: Study's own and its pages' (Phases 9

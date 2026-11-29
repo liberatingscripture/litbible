@@ -51,7 +51,7 @@ root's Important Files row covers it by its `STUDY-DESK-AUDIT-*.md` name).
 |-------|------|---------|
 | `/notebook` | `notebook.astro` | The Study Desk preview's notebook page. noindex, out of the sitemap (a `notebook/` prefix rule in `astro.config.mjs`) and Pagefind (Layout's default); empty for anyone without the preview (`?desk=on`). See "The rules", rule 13 |
 | `/desk/help` | `desk/help.astro` (`desk-help.css`) | **One help page for the whole desk** (the Notebook, /desk, sheets, the Greek; BVJ, 2026-11-07). `/notebook/help/` redirects to it (`redirects` in `astro.config.mjs`; the static redirect page drops a `#fragment`, so link `HELP_HREF`/`WAYS_HREF`, never the old address). A static page that reads without the desk: noindex, out of the sitemap (`desk/help` in the filter) and Pagefind. **A feature that adds a pane, a menu item, or a sheet tool gets its sentence there**; counts come from `MAX_PANES`, `MAX_FOLLOWING`, `TRASH_DAYS`, never typed. Eight parts of topics with a contents list (`parts` in its frontmatter; E125): a new topic gets a row there, an old `id` stays on its topic's heading, and nothing is folded away (`test/desk-help-page.test.js`) |
-| `/desk` | `desk.astro` | The Study Desk as a page of its own (D9): one to four panes. Same treatment as `/notebook`: noindex, out of the sitemap and Pagefind, and a short note without the preview. `?desk-tour` and `?sheet-tour` start its two tours. See "The rules", rule 18 |
+| `/desk` | `desk.astro` | The Study Desk as a page of its own (D9): one to three panes of tabs. Same treatment as `/notebook`: noindex, out of the sitemap and Pagefind, and a short note without the preview. `?desk-tour` starts its tour; `?sheet-tour`, `?sheet=` and `?collection=` forward to their pages. See "The rules", rule 18 |
 | `/sheets` | `sheets.astro` | A sheet's own address (3i): the list of the reader's sheets, one sheet (`?id=`, with `&view=present`, `presenter` or `edit`), a shared one (`#share1.<data>`), and `?sheet-tour`. Same treatment as `/desk`. Routes in full: `sheets/CLAUDE.md`, rules 19 and 21 |
 | `/collections` | `collections.astro` | The reader's collections (D13): the list, and one collection (`?id=`). Same treatment as `/desk`: noindex, out of the sitemap (a `collections` rule in `astro.config.mjs`) and Pagefind, and a short note without the preview. Its rules: `collections/CLAUDE.md` |
 | `/settings` | `settings.astro` (`pages/settings.css`) | All settings (Featherboa's Phase 4): every reader's shortcuts switch (`src/scripts/settings-page.js`), then, with the preview, Study's part (`desk/settings-page.js`, which `desk-gate.js` loads on `[data-settings-page]`). noindex, out of the sitemap (`astro.config.mjs`) and Pagefind |
@@ -292,7 +292,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      preview, the quiet side giving way from 1100px, the notebook open or
      closed, the panel taking the margin. Intros, articles, the glossary
      and Home keep their own columns too (Checkpoint A; from E124 they had
-     the release's 52, which is now /desk's LIT panes' alone:
+     the release's 52, which is now /desk's LIT tabs' alone:
      `--reading-measure` × `--ch` on `.desk-lit__text`).
      `html[data-desk-expanded]`, which Layout.astro's pre-paint script
      stamps so a page opening with the notebook open never reflows, and
@@ -332,8 +332,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      (`desk/line-menu.js`; XA8-1, WCAG 2.5.7; E189, BVJ 2026-11-19): the two
      margin lines, the floating notebook's edge, the Greek tab's line and
      /desk's pane lines. A drag moves it; a press released without moving,
-     or Enter or Space, opens a small menu of steps ("Wider text", "Make the
-     LIT wider", and the line's reset); the arrow keys across it step it
+     or Enter or Space, opens a small menu of steps ("Wider text", "Widen
+     left pane", and the line's reset); the arrow keys across it step it
      (Shift for more; the text's line by whole characters from the count it
      says, so a press changes "Text 74 characters wide" by exactly one), and
      Home and End take it to its ends, left or top first. Steps keep the menu open, say the line's `aria-valuetext`, and
@@ -450,7 +450,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      under "Your marks" (Featherboa's Phase 4 took the panel's and the tray's
      "My highlights"); Read View's own (`lit-desk-read-highlights`) is still
      put back by the hide, though no page offers it (queue Q88). On /desk
-     each LIT pane has its own (rule 18, E108).
+     each LIT tab has its own (rule 18, E108).
   8. **Notes on a glossary entry or an article** (N11) are **out of
      version 1** (BVJ, 2026-10-29; maybe version 2), and **switched off,
      not removed**: `PROSE_NOTES` in `desk-frame.js` is `false`, so
@@ -462,14 +462,14 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      No Notebook panel shows on /glossary, an article or an intro (E124).
      **The records are kept whole**: `proseTarget`, the export, the merge
      and the format's principle 6 still carry a reader's existing notes,
-     My Notes and /notebook list them, and the editor still opens them.
+     Notes and /notebook list them, and the editor still opens them.
      Version 2 turns the switch back on and restores the three steps' "prose"
      view and its test in `desk-first-use.test.js` (N11 in `STUDY-DESK.md`).
   9. **Pinned footnotes** (`desk/pins.js`, rules in
      `src/lib/desk-footnotes.mjs`) reach the footnote a letter opens the same
      way as rule 6: `margin-footnote.js` dispatches `lit:footnote-actions`
      with it, in the margin or as the popover, before placing it, and only
-     the desk listens (Pin comes first). Its "In the notes ↓" sends
+     the desk listens (Pin comes first). Its "In the footnotes ↓" sends
      `lit:footnote-home`, which `panel.js` answers by opening Footnotes at
      the note where the page's list is out of the flow (under 1100px
      without the preview, `go-deeper-sheet.js` does). Every chapter the
@@ -530,8 +530,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      what the reader has kept ("Back up my notebook," "Search my
      notebook") or the feature as a whole. The reader's notes are "Notes" in
      the panel, its tab and This verse's subhead (Featherboa drops "My":
-     `SITE-FEATHERBOA.md`, "Controls"); /desk's pane keeps "My Notes" and
-     the /notebook page "My Notebook" (E70) until Phase 9
+     `SITE-FEATHERBOA.md`, "Controls"), and Study's tab since Phase 9b;
+     the /notebook page keeps "My Notebook" (E70) until Phase 9
      (`test/featherboa-labels.test.js`). The margin's switch and its region
      are "Notes in the margin."
      **Words used here** (Audit 2, CP-11): "Study Desk" is the feature
@@ -719,7 +719,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        bookmark stays on its verse unless that switch is on** (BVJ,
        2026-11-02). The old ribbon (`place` with `ribbon: true`) is read as a
        bookmark that follows by `migrateRecord`; the website never writes a
-       `place`. A bookmark is a row in My Notes and the notebook page's list,
+       `place`. A bookmark is a row in Notes and the notebook page's list,
        its state line one short word ("Stays put", "Moves", "Following";
        `bookmarkState`) so it never wraps (BVJ, 2026-11-04), with **Edit**
        (`bookmark-form.js`). **The form moves a bookmark to another verse**
@@ -771,12 +771,13 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        outline for a followed one, solid red for a mover not followed, gold for
        one that stays put (`bookmark-mark.js`); **the rows carry the same
        colors** (E28; BVJ, 2026-11-06: `drawBookmarkLine`, `bookmarkLook`).
-       **On /desk the leading LIT pane is the reader** (E28; BVJ, 2026-11-06):
-       `desk-lead.js` (for `desk-page.js`) runs the follower with `page: DESK_PAGE` and reports the
-       leading pane's place and id (`hear`). It follows the flag's `pane`
-       (E153): another LIT pane only pauses it, with the bar, and never moves
+       **On /desk the LIT tab the others follow is the reader** (E28; BVJ,
+       2026-11-06): `desk-lead.js` (for `desk-page.js`) runs the follower
+       with `page: DESK_PAGE` and reports that tab's place and id (`hear`).
+       It follows the flag's `pane`, a tab's id since 9b (E153): another LIT
+       tab only pauses it, with the bar, and never moves
        or resumes it; the opening place, a restore and the tour report
-       nothing. "Move it here" takes the leading pane and its place.
+       nothing. "Move it here" takes the followed tab and its place.
        **The menus' Bookmark acts in one press** (BVJ, 2026-11-04; BS-04): on
        a verse with none it adds one that stays put and opens its form; on one
        with any it shows a line for each beneath it (Remove, Edit…, and Start
@@ -791,7 +792,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        Starting is `followBookmark` with no link: the next report decides. It
        is offered only where the page follows the reader (`followsHere`), so
        /notebook shows the stop alone; on /desk a moving bookmark's row moves
-       the leading LIT pane to it and then starts the follow (`tab-mine.js`).
+       the followed LIT tab to it and then starts the follow (`tab-mine.js`).
        **Every way the flag drops redraws the rows** (`dropFlag`); a Back or
        reload doesn't write verse 1 over the bookmark before the scroll is
        restored, and a restored page reports its own last place (`pageshow`).
@@ -872,17 +873,18 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        command context reads as `keeps` (BA34).
      - **Three tours** (E24, E63; BVJ, 2026-11-02, 2026-11-09): the notebook
        tour (`tour.js`) stays on the chapter pages; the **Study Desk tour**
-       (`desk/desk-tour.js`) and the **Sheets tour** (`sheets/sheet-tour.js`,
-       its rules in `sheets/CLAUDE.md`) run on /desk, and the Sheets tour on
-       /sheets too (its page host is in `sheets/sheet-page.js`). Each has
-       **its own steps and seen list** (the two on /desk an offer too): `TOUR_STEPS`/`lit-desk-tour`,
+       (`desk/desk-tour.js`) runs on /desk and the **Sheets tour**
+       (`sheets/sheet-tour.js`, its rules in `sheets/CLAUDE.md`) on /sheets
+       (its host is `sheets/sheet-page.js`; /desk forwards `?sheet-tour`
+       there since 9b). Each has
+       **its own steps and seen list** (the last two an offer too): `TOUR_STEPS`/`lit-desk-tour`,
        `DESK_TOUR_STEPS`/`lit-desk-page-tour` and
        `SHEET_TOUR_STEPS`/`lit-desk-sheet-tour` (`desk-first-use.mjs`;
        `parseTourState`, `tourOffer` and `planTour` take the step list), so
        finishing one says nothing about the others and no "Don't show this
-       again" silences two. Ids may not collide (a test holds it). **Each /desk
-       tour's `start()` returns while `html[data-desk-tour]` is set** (TR7-6),
-       so neither runs over the other. **The card, the way through the steps,
+       again" silences two. Ids may not collide (a test holds it). **The
+       Study Desk and Sheets tours' `start()` returns while
+       `html[data-desk-tour]` is set** (TR7-6). **The card, the way through the steps,
        placement and the ending are `desk/tour-runner.js`**, shared; a tour
        brings `act(step, { live })` (an act that waits checks `live()` after
        each await and stops once its run has ended; a `later` closer added
@@ -896,11 +898,13 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        - **The desk tour acts fully and writes nothing** (BVJ: "make sure
          everything is in the default layout, then begin the demonstration. At
          the end of the tour, it should put everything back the way it found
-         it"). It switches the desk to `originalLayout` for the run, acts out
-         each of `DESK_TOUR_STEPS` (the list is under E24), undoing each step
-         before the next, and at the end commits the reader's own layout back. **What keeps that off disk is `layoutFrozen` in
-         desk-page.js**: `save()`, `writeKey`, the "When this page opens" radios
-         and "Make this my default" all do nothing while it is on, so a reload
+         it"). It shows a new reader's panes for the run (`openingPlace`, its
+         tabs numbered past the reader's), acts out
+         each of `DESK_TOUR_STEPS` (the list is under E24; 9b dropped the
+         cards for what went with the split panes), undoing each step
+         before the next, and at the end commits the reader's own state back. **What keeps that off disk is `frozen` in
+         desk-page.js** (the tour's `freeze`): `save()` and `writeKey` do
+         nothing while it is on, so a reload
          mid-tour leaves `lit-desk-layout` as it was (BA33). A new step that changes anything goes
          through the page's `commit` and is undone with `later`, never a direct
          write. The menus' "click elsewhere" and `focusout` closers ignore the
@@ -914,7 +918,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
          Study Desk? Take the tour", and "Not now", which is "never"), shown
          until the tour is taken or declined (`lineWanted`, `declineLine`).
          `?desk-tour` on /desk starts it after load (the help page links to it)
-         and is stripped from the address; `?sheet-tour` does the same.
+         and is stripped from the address; `?sheet-tour` does the same on /sheets.
        - **Privacy**: `lit-desk-page-tour` and `lit-desk-sheet-tour` are named
          in /privacy's paragraph beside `lit-desk-tour`.
      - **N8, the hidden passage, is dropped** (2026-11-23), and kind 3 left
@@ -959,145 +963,108 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      fills with `src/scripts/desk/desk-page.js` when `[data-desk-page]` is
      present. It isn't a reading surface (no Notebook panel; not in
      `READING_SURFACES`), and the announcement gate treats it as scripture.
-     Featherboa remakes it as "Study" (/study): one to three panes of tabs
-     beside a sidebar that folds, under the site's header, with no command
-     row, rows, fourth pane, Layout window, edge split or "My default", and
-     the Notebook, sheets, collections and Trash as places of their own
-     (`SITE-FEATHERBOA.md`, "The Study Desk," "Study and its places"); until
-     it is built, this holds.
-     - **`src/lib/desk-layout.mjs` is the one set of rules** (pure, tested):
-       a layout is a tree of panes and normalized splits; the Layout menu's
-       arrangements (`ARRANGEMENTS`; four rows left out, BVJ 2026-10-18);
-       dragging a pane over another (`pane-move.js`), where `dropZone` says an edge band
-       splits it (`splitPane`) and the middle swaps the two (`swapPanes`;
-       E25, BVJ 2026-11-02), and `neighborIn`
-       for the pane menu's Move left, right, up, and down (the keyboard's
-       swap; only a pane touching this one counts). **The pane menu is the
-       kinds plus three flyout lines, Add pane, Move and Size** (BVJ,
-       2026-11-04; `kind-menu.js`, built by desk-page.js's `start()` with `getLayout` and `commit` handed in): hover opens one
-       without taking focus, a click or the right arrow moves in, left or
-       Escape steps back. A flyout is a sibling of the menu, never a child,
-       since the menu scrolls and would clip it. **Add pane there is
-       `addBeside`/`addBesideNeeds`** (desk-layout.mjs): left, right, above or
-       below the pane, joining the nearest row or column running that way (or
-       turning what is there into a two-part stack), with the room shared
-       evenly, so nothing is split off the chosen pane alone. `dropZone` takes the
-       zone the pointer was in and holds it 8px past its edge, so the line
-       between zones doesn't flicker; a drop is planned again at release;
-       the 280 by 160
-       minimum (`needs`, `fitSizes`, `resize`); and which panes follow the
-       active LIT pane unless pinned (`KINDS`, `leaderFor`). A new
-       arrangement or kind goes there, never in the page.
-     - **Reading and `?place=`** (E8, 8a; BVJ, 2026-11-02). Featherboa
-       retires the Reading layout, with its marks rule, E106, E107 and
-       `&layout=reading`; Justify becomes a Display switch
-       (`SITE-FEATHERBOA.md`, "The reading page"). Until it is built, the
-       rules here hold. "Reading" is the
-       first row of the Layout window, one LIT pane (`readingLayout`); it is
-       One pane's shape, told apart by the layout's `reading` mark (E107; BVJ,
-       2026-11-12), which only that row sets and `settleActive` drops, so one
-       LIT pane reached any other way is One pane. **Choosing it also turns
-       off its pane's verse numbers, footnote letters, key terms, and
-       highlights** (BVJ, 2026-11-04; `readingLayout`), and **leaving
-       Reading by any way** (a row, Reset, Add pane, a drag, a pane's kind,
-       a link's `?sheet=`; `settleActive`; BVJ, 2026-11-07,
-       DK3-2) turns back on only those it turned off (the pane's
-       `readingHid`) that are still off. A second press adds to that list,
-       never replaces it (LV3-2). The undo bar names them, and Undo
-       reverses them.
-       **In Reading the prose is justified and hyphenated** (E106; BVJ,
-       2026-11-11), by CSS alone: `draw()` stamps `data-desk-reading` on
-       `.desk-ws`, and the rule (`desk.css`) leaves out poetry, the two
-       accessibility fonts, and a column under 22em. The LIT pane's reading
-       line and the shared `keepReadingPlace` line are both 10% down, as
-       Continue reading's (`LINE` in `lit-pane.js`). `/desk/?place=romans-8` (`parsePlaceParam`; also `romans-8:16`,
-       `romans-8-v16`) is what a link to the desk carries: whatever the page
-       would have opened (last, default, or the original for a first visit)
-       keeps its panes and sizes, and only the active LIT pane and the
-       shared place move (`arrivalLayout`; BVJ, 2026-11-02: a link never
-       forces an arrangement). **Only the links that stood for Read View add
-       `&layout=reading`** (E114, BVJ 2026-11-12: the search's second jump;
-       ReadMenu's Chapter View footer, which no page draws since Featherboa's
-       Phase 4): arriving presses the Reading row, undo bar too
-       (`readingArrival`). desk-page.js saves either as the last layout,
-       strips both. The place line's "Study John 3" carries the chapter
-       (`ScriptureLayout.astro`'s `deskPlaceHref`), as does the header's Study
-       menu's Scripture row (`deskHref`; BVJ, 2026-11-10: alike). A new link into /desk at a passage uses `place`, never the
-       stored layout.
+     Featherboa remakes it as "Study" (`SITE-FEATHERBOA.md`, "The Study
+     Desk," "Study and its places"): Phase 9b built Scripture's place, one
+     to three panes of tabs; 9c moves it to /study under the site's header,
+     beside a sidebar that folds; 9d makes the Notebook, sheets, collections
+     and Trash places of their own. Until then, what is here holds.
+     - **`src/lib/desk-study.mjs` is the one set of rules** (pure, tested;
+       its head says what the state holds), kept in
+       `localStorage['lit-desk-layout']` (`STATE_KEY`, named in /privacy)
+       and written on every change: places of panes, each pane a row of
+       tabs with one open. Scripture shows one to three ("Panes 1 2 3,"
+       `pane-count.js`). A count the window can't hold (`neededWidth`, 280px
+       a pane) is the kit's unavailable choice, "Needs a wider window," and a
+       saved count wider than the window draws the largest that fits, the
+       others' tabs in its last pane (`drawnPanes`), keeping the count. Going
+       down a count moves the closed panes' tabs into the last pane left, in
+       order; a pane with no tabs shows its list. **Nothing is ever replaced,
+       so nothing needs an undo** (`openThing`): what opens comes forward
+       where its tab is, else is added to the working pane (its open tab
+       underlined in green, the others' in ink, `.kit-tabs--away`). **Notes,
+       Footnotes, This verse and Greek follow the LIT tab last moved in**
+       (`lit`, `FOLLOWERS`) unless "Follow reading" is off, which pins the
+       tab to its passage (`pin.at`; CT-12). Each count keeps its own widths,
+       as fractions. A layout from the tree of split panes opens through
+       `migrateLayout`: its panes in reading order, at most three, sheets and
+       collections left out, Reading's marks still off; "My default" is not
+       read. A new kind or rule goes there, never in the page.
+     - **`desk-page.js` draws Scripture** from it. A pane's row is
+       `study-tabs.js`: the tabs in words, × on hover or focus, then the LIT
+       tab's ‹ › and More at its end; tabs that don't fit fold into "N more,"
+       the open one always shown (`foldTabs`). More holds "Open in this
+       pane," "Move this tab to" Left, Middle or Right, the "Follow reading"
+       switch and Close; a tab dragged onto another pane moves there
+       (`pane-move.js`); the lines are `pane-lines.js` over `wireLine`
+       (rule 4), each with its own reset. A tab's body is drawn when it first
+       shows, then kept, hidden, behind the others (`shown` tells one that
+       skipped work meanwhile). Its styles are `desk-panes.css`
+       (`src/styles/CLAUDE.md`).
+     - **`?place=`** (E8; BVJ, 2026-11-02): `/desk/?place=romans-8`
+       (`parsePlaceParam`; also `romans-8:16`, `romans-8-v16`) takes the LIT
+       tab the others follow there, or opens one, and never changes the panes
+       (`arrive`); `&greek=16.7` beside it brings a Greek tab to that word,
+       and `&layout=reading`, Read View's old link, is ignored (RP-43). Each
+       is taken off the address once read. The place line's "Study John 3"
+       carries the chapter (`ScriptureLayout.astro`'s `deskPlaceHref`), as
+       does the header's Study menu's Scripture row (`deskHref`); a new link
+       into /desk at a passage uses `place`. Until 9d, an old `?sheet=` or
+       `?collection=` forwards to its page and `?sheet-tour` to /sheets
+       (`forwardTo`). The Reading layout went in 9b, and Justify is the
+       Display tray's switch (RP-40). The LIT tab's reading line and the
+       shared `keepReadingPlace` line are both 10% down, as Continue
+       reading's (`LINE` in `lit-pane.js`).
      - **Read View retired** in Featherboa's Phase 4 (E8; "Launching", 11).
-     - **A pane's body comes from `desk/desk-panes.js`**, which mounts the
-       Notebook's own modules rather than copies, so a pane and its tab
-       can't drift apart: My Notes is `tab-mine.js`, This verse
+     - **A tab's body comes from `desk/desk-panes.js`**, which mounts the
+       Notebook's own modules rather than copies, so a tab and the panel's
+       can't drift apart: Notes is `tab-mine.js`, This verse
        `tab-verse.js` (with "This chapter", the chapter's Go deeper, at its
-       foot), and Greek `tab-greek.js`. Collections is
-       `collections/collection-pane.js` (`collections/CLAUDE.md`). Those tabs take a `source` and an
+       foot), and Greek `tab-greek.js`. Those tabs take a `source` and an
        `idSuffix` for this; a change to one must keep both callers working.
-       **No pane shows a book's introduction** (E173; BVJ, 2026-11-19, which
-       took E53's Book Intro pane out to leave the menus room for
-       Collections): an introduction opens on its page in a new tab, and a
-       layout saved with an `intro` pane reads back with This verse there
-       (`RETIRED_KINDS`). An old `?intro=` is stripped and ignored.
+       **No tab shows a book's introduction** (E173; BVJ, 2026-11-19): an
+       introduction opens on its page in a new tab, and a layout saved with
+       an `intro` pane reads back with This verse there (`RETIRED_KINDS`). An
+       old `?intro=` is stripped and ignored.
        A plain click on a scripture reference in a footnote on /desk (the
-       Footnotes pane, This verse as a pane, the LIT pane's footnote popover;
-       `footnote-links.js`; Audit 8, DK8-2; BVJ 2026-11-10) moves the LIT pane
+       Footnotes tab, This verse, the LIT tab's footnote popover;
+       `footnote-links.js`; Audit 8, DK8-2; BVJ 2026-11-10) moves the LIT tab
        (`env.showPassage`), and any other link in a footnote opens a new tab.
-       **One rule for a pane the desk opens by itself** (E127, BVJ,
-       2026-11-12; Sheets, a LIT or Greek result, Search from
-       `/`, a collection): use one open; else open one with room; else take the place of
-       the last non-LIT pane, never the asker (`keep`, which a Greek result
-       widens to its Greek pane) or a "Stay here" pane (`makeWayFor`). The
-       undo bar says "Sheets shown in place of Greek." and Undo restores
-       the layout (`replacedMessage`); if none can, `showNotice` says why,
-       with both ways on and the page's link (`noWayMessage`).
-       **Long My Notes and notebook lists page** (LG8-2, BVJ, 2026-11-10): 200
+       **Long lists of notes page** (LG8-2, BVJ, 2026-11-10): 200
        rows, then "Show N more" (`LIST_PAGE_SIZE`, `pageRows`, `pagedEntries`,
        `desk-notebook.mjs`), by rows not groups, so a heading shows only with a
        row. Counts and filters cover the whole list; a filter resets to a page;
-       `follow` reveals the row it needs. A pane's `onDeskChapters` redraw skips
+       `follow` reveals the row it needs. A tab's `onDeskChapters` redraw skips
        chapters holding none of its records (`touchesChapters`).
-     **There is one notes pane, My Notes** (E17, BVJ, 2026-11-02):
-       `tab-mine.js`. `kept-list.js` remains, but only the notebook page draws it. **My Notes lists no sheets** (`withoutSheets`, BVJ,
-       2026-11-07): they have /sheets and the Sheets pane, and the notebook
-       page's list shows them under "Sheets" (S12). A layout saved with the retired kind `kept` reads back
-       as `mine` (`RETIRED_KINDS`, applied in `checkLayout`, so the last
-       layout and "My default" are both migrated); one that held both panes
-       keeps two My Notes panes. A new feature of the notebook's list goes in
-       both `tab-mine.js` and, if the page needs it, `kept-list.js`.
-       **The pane has the panel's This chapter / Everything choice** (E119;
-       BVJ, 2026-11-12): it starts on Everything; "this chapter" is the
-       leading LIT pane's, redrawn when that pane moves chapter; and the
-       choice is kept on the pane in the layout (`scope: "chapter"`,
-       `paneScope`). The list has no "Open all" (E118): a note or a pinned
-       footnote opens one at a time by its caret.
-       **My Notes' follow** (E22): the row it follows to is `followTarget`
-       (`desk-notebook.mjs`): the first record at or after the LIT pane's
-       reading line, by the end of its verses, across books, or the last
-       before it. It scrolls there only when that row is out of view, marks
-       it `aria-current="location"` when it is in the chapter being read, and
-       says "Nothing kept in Matthew 9." when the chapter holds nothing, while
-       still bringing the nearest records up. A
+     **Study's Notes tab is the Notebook panel's Notes** (ST-69;
+       `tab-mine.js` with `inPanel`): "This chapter · John 3" for the chapter
+       it follows, and "All 128 in the Notebook," which opens /notebook in a
+       new tab (`notebookInNewTab`). The old pane's Everything choice (E119)
+       and its following row (E22, `followTarget`) are left in `tab-mine.js`,
+       unused, for 9d's Notebook place. `kept-list.js` remains, but only the
+       notebook page draws it. **Notes lists no sheets** (`withoutSheets`,
+       BVJ, 2026-11-07): the notebook page's list shows them under "Sheets"
+       (S12). A layout saved with the retired kind `kept` reads back as
+       `mine` (`RETIRED_KINDS`). A new feature of the notebook's list goes in
+       both `tab-mine.js` and, if the page needs it, `kept-list.js`. A
        heading is a row of the list (`li.desk-mine__heading`), so a row is
-       found by `.desk-item` and its record id, never by its position.
-       A record's reference in My Notes moves the LIT
-       pane there (`goToRecord`, passed as `goHere`; BA124), never leaving
-       /desk; the notebook page's list keeps plain links. The "Show in this
-       pane" menu is `position: fixed` (`placeKindMenu` in kind-menu.js), above
-       its button where it doesn't fit below, since the panes box scrolls
-       (BA122); any scroll or resize closes it.
+       found by `.desk-item` and its record id, never by its position. A
+       record's reference in Notes moves the LIT tab there (`goToRecord`,
+       passed as `goHere`; BA124), never leaving /desk; the notebook page's
+       list keeps plain links.
        **The three tabs each return a `destroy`** that takes off what they
-       add to the window or the document, called when the pane closes or
-       builds a new tab for another chapter (BA31, BA115); a listener a tab
+       add to the window or the document, called when the tab closes or
+       builds anew for another chapter (BA31, BA115); a listener a tab
        adds outside its own element goes in it.
-       **A pane's scroller must be positioned** (`position: relative`, on the Greek's, the Sheet's and `.desk-pane__body`): `.sr-only` is absolute, so a hidden label below the fold
+       **A tab's scroller must be positioned** (`position: relative`, on the Greek's, the Sheet's and `.desk-pane__body`): `.sr-only` is absolute, so a hidden label below the fold
        otherwise escapes the scroller's clipping and stretches the panes box.
-       Check a new pane kind with `.desk-ws__panes`' `scrollHeight` against its
+       Check a new kind with `.desk-ws__panes`' `scrollHeight` against its
        `clientHeight`.
-       **A LIT pane stops drawing chapters far from its window** (DK-15):
+       **A LIT tab stops drawing chapters far from its window** (DK-15):
        past 40 on the page, one more than 3 pane heights away gets
        `display: none` on its text and keeps its height (`park`, `balance` in
        `lit-pane.js`), and is drawn again within 2. The text stays in the
        DOM, so marks, labels and anchors read it as before; browser find does
-       not search it. A new reader of a pane's text that
+       not search it. A new reader of a tab's text that
        needs it drawn (a rect, a selection) must handle a parked chapter.
        **`desk/dom.js` holds `make`/`el`, `escapeHtml`, `buttons(cls)` and
        `describe`** (LG-13, LG8-6, LG8-7), `desk/desk-text.js` `plural` and
@@ -1105,9 +1072,9 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        `highlightedWords`: import them, don't write another copy. `announce`
        and `say` are not shared on purpose (the copies differ), nor are
        `first-use.js`, `desk-tour.js` and `sheet-text.js`'s `el`/`make`.
-       The LIT pane is `desk/lit-pane.js`, Footnotes
-       `desk/footnotes-view.js` (3e), and Sheets `desk/sheets/sheet-pane.js` (3f),
-       whose rules
+       The LIT tab is `desk/lit-pane.js`, Footnotes
+       `desk/footnotes-view.js` (3e), and the Sheets pane
+       `desk/sheets/sheet-pane.js` (3f; no tab since ST-65), whose rules
        (the editor, blanks, the gap's Add menu, Duplicate and templates) are in
        `src/scripts/desk/sheets/CLAUDE.md`, rule 18.
      - **A chapter's address is built from a stored book key only through
@@ -1122,38 +1089,33 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        null, and `chapterCodes` prints no code. A new place that turns a
        record's book key into a link or a fetch uses the same helper;
        `test/desk-chapter-address.test.js` holds each sink.
-     - **Every pane reads a chapter from its built Chapter View page**,
+     - **Every tab reads a chapter from its built Chapter View page**,
        fetched and parsed once a visit (`desk/chapter-page.js`), so what it
-       shows is character-identical to Chapter View. Only the parts the panes
+       shows is character-identical to Chapter View. Only the parts the tabs
        read are kept, moved into a document of their own (`keepParts`: the
        text, the footnotes and Go deeper; BA65), so a new reader of `doc`
        finds nothing else there, **and each part is made inert there**
-       (`makeInert`, `src/lib/desk-inert.mjs`; SEC3-2), as the Search pane's
-       glossary entry is, so no pane scrubs on its own and a new fetch of a site
-       page goes through it before anything is imported. Each LIT pane keeps
-       where its reader is (`at` on the pane), and the active one's is the
-       shared passage, `layout.place` ("john 3:16",
-       `src/lib/desk-passage.mjs`), which the panes that aren't pinned
-       follow. **Every LIT pane has an `at` once there is a shared place**
-       (`placeLitPanes` in `desk-layout.mjs`, BA52): a new one, or one saved
-       without, starts at the shared place and keeps it, so it never
-       follows the active pane. "Reset to the original layout" keeps the
-       place (`originalLayout(place)`, BA55). **A redraw keeps every pane's
-       scrolling** (BA51): `draw()` takes each pane off the page, which
-       resets it, so `keepScroll` notes it first and puts it back, with the
-       pane's own `keep()` where its scrolling tells where its reader is
-       (the LIT pane by its verse at the reading line, the Greek by not
-       reporting the restored scroll). A new pane kind that reports its
-       place on scroll needs a `keep` too. They lead back: their picker (`desk/passage-bar.js`), This
-       verse's Previous and Next, a footnote's verse, or scrolling the Greek
-       move the active LIT pane. With no LIT pane open they share the place
-       among themselves (BVJ, 2026-10-19, option A); a pinned pane keeps
-       its own in `pin.at`.
-     - **The LIT pane scrolls the whole New Testament**, a chapter fetched
+       (`makeInert`, `src/lib/desk-inert.mjs`; SEC3-2), as the Search tab's
+       glossary entry is, so no tab scrubs on its own and a new fetch of a site
+       page goes through it before anything is imported. Each LIT tab keeps
+       where its reader is (`at`), and the one last moved in gives the
+       passage the following tabs share (`at` on the place, "john 3:16",
+       `src/lib/desk-passage.mjs`). A LIT tab opened from More starts there
+       and keeps its own place from then on (BA52). **Moving or hiding a
+       tab's body keeps its scrolling** (BA51): `keepScroll` notes it first
+       and puts it back, with the tab's own `keep()` where its scrolling
+       tells where its reader is (the LIT by its verse at the reading line,
+       the Greek by not reporting the restored scroll). A new kind that
+       reports its place on scroll needs a `keep` too. They lead back: their
+       picker (`desk/passage-bar.js`), This verse's Previous and Next, a
+       footnote's verse, or scrolling the Greek move the LIT tab they follow.
+       With no LIT tab open they share the place among themselves (BVJ,
+       2026-10-19, option A); a pinned tab keeps its own in `pin.at`.
+     - **A LIT tab scrolls the whole New Testament**, a chapter fetched
        as the reader nears it (`src/lib/read-on.mjs`: a run of drafts in
        one book is one stub, from the draft list `desk.astro` writes at
        build), as a chapter's page reads on (`src/scripts/read-on.js`).
-       Its text is the page's own with every id prefixed by pane and
+       Its text is the page's own with every id prefixed by tab and
        chapter (`prepareLitBlocks`), which
        `test/desk-anchor-dom.test.js` sweeps as a third view; **a new
        render-time change to the chapter text must pass that sweep too.** A
@@ -1172,35 +1134,35 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        **Its bar has "Open on its page"** (E35; `extra` in `passage-bar.js`):
        the chapter's page at the verse the field names (`showPlace`, which
        every move of the field goes through), in a new tab, as the chapter
-       headings' links do.
-       **What marks up the LIT text is set on the pane, never in a menu's
+       headings' links do. Its ‹ › are its row's (`steps: false`, `step`).
+       **What marks up the LIT text is set on the tab, never in a menu's
        menu** (E108; BVJ, 2026-11-12): "Show ▾" ends the bar
        (`lit-show.js`) with four checkboxes: numbers, footnote letters, key
-       terms, My highlights. **Each LIT pane
-       keeps its own**: `hide` on its pane in the layout
+       terms, My highlights. **Each LIT tab
+       keeps its own**: `hide` on the tab
        (`desk-lit-marks.mjs`), stamped on its element (`lit-marks.js`,
        `desk.css`). Its text carries `data-own-marks`, so Chapter View's
-       switches never reach it; "Your marks" off still hides every pane's
-       highlights. A switch for one pane kind goes on that pane's bar.
-       Only the reader's own scrolling reports a new place, so panes
+       switches never reach it; "Your marks" off still hides every tab's
+       highlights. A switch for one kind goes on that kind's bar.
+       Only the reader's own scrolling reports a new place, so tabs
        never chase each other.
-       **A jump gives the pane a way back** (E168; BVJ, 2026-11-19): a move
+       **A jump gives the tab a way back** (E168; BVJ, 2026-11-19): a move
        from elsewhere (every `showPassage`, a place typed or picked) is
-       `commitJump`, and `follow` hands the pane `{ jump: true }`; “← John
+       `commitJump`, and `follow` hands the tab `{ jump: true }`; “← John
        3:16” then leads its bar (`lit-back.js`, rules in `desk-way-back.mjs`),
        a history kept in memory, never stored. Scrolling and the arrows never
        add or take one (BVJ); a tour clears it; Ctrl+Z stays the notebook's. A
-       new way to move a LIT pane from elsewhere passes `jump`. Footnote letters open their own chapter's
+       new way to move a LIT tab from elsewhere passes `jump`. Footnote letters open their own chapter's
        note (`footnotePanel`, shared with Chapter View in `panel-pieces.js`);
        key terms are attached per chapter (`attachTermLens` in
        `term-lens.js`). **The verse menu and the selection panel are Study
        View's own** (3f): `attachVerseTools` in `chapter-tools.js` takes the
-       pane as a view whose text holds many chapters (each names its own
+       tab as a view whose text holds many chapters (each names its own
        reference, link and notes), and one set of selection listeners serves
-       every view, so two panes never answer one selection. A change to
-       either panel must keep Chapter View, Read View and the pane working.
-       **A panel opened from a pane's text is pinned to the screen** where it
-       opens (BVJ, 2026-10-26; BA125): the pane's scroller carries
+       every view, so two tabs never answer one selection. A change to
+       either panel must keep Chapter View and the LIT tab working.
+       **A panel opened from a tab's text is pinned to the screen** where it
+       opens (BVJ, 2026-10-26; BA125): the tab's scroller carries
        `data-panels-pin`, and `showPanel` (`lit-panel.js`) pins a panel whose
        trigger is inside it, or one opened with `pinned` (the selection
        panel, whose trigger is a rectangle), since a place in the document
@@ -1209,17 +1171,16 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        (`keepInWindow`). Its footnote letters
        are `aria-haspopup="dialog"`, as Chapter View's, and a middle-click on
        one is cancelled, so it never opens another /desk (BA126). No
-       reader's notes or bookmarks beside the pane's text, by BVJ's choice
-       (3g, kept in E28, though the leading pane now moves a following
-       bookmark and the rows carry its colors): My Notes follows instead
-       ("My Notes' follow", above).
-     - **The reader's marks reach the LIT pane through `page.js`** (3g): each
-       pane registers its text (`addDeskText`), `deskChapterBoxes()` lists
-       every chapter the panes show, and `chapterTextFor` reads the first. A
-       pane says when it gains a chapter or clears its text
+       reader's notes or bookmarks beside the tab's text, by BVJ's choice
+       (3g, kept in E28, though the followed LIT tab moves a following
+       bookmark and the rows carry its colors): the Notes tab follows instead.
+     - **The reader's marks reach the LIT tab through `page.js`** (3g): each
+       LIT tab registers its text (`addDeskText`), `deskChapterBoxes()` lists
+       every chapter the tabs show, and `chapterTextFor` reads the first. A
+       tab says when it gains a chapter or clears its text
        (`deskChaptersMoved`), and **a view that judges records against the text
-       redraws when the chapters shown change** (`onDeskChapters`; the My
-       Notes and This verse panes, BA121); a new such view needs it too.
+       redraws when the chapters shown change** (`onDeskChapters`; the Notes
+       and This verse tabs, BA121); a new such view needs it too.
        `desk/lit-records.js` keeps each chapter's records for whatever draws on
        them (BA123; `highlights.js` and `verse-labels.js` have a /desk mode on
        it). **A chapter's page that reads on is one such text**: its column
@@ -1232,23 +1193,6 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        change notice is judged on /desk.
      - **A sheet's passages come from the live text**: in
        `src/scripts/desk/sheets/CLAUDE.md`, rule 18.
-     - **The layout is `localStorage['lit-desk-layout']`**: the last
-       layout, the reader's default and which opens the page, written on
-       every change (the shared passage, each LIT pane's place, each
-       Sheets pane's sheet and each Collections pane's collection included) and checked on the way
-       back in (`checkLayout`). **"My default" is an arrangement, not a
-       passage** (BVJ, 2026-10-26; BA53): it opens at the last place on the
-       desk, or Continue reading's (`openingLayout`, `atPlace`), keeping its
-       pins and sheets; a
-       layout that fails the check falls back to the original, the LIT
-       beside My Notes, 60/40 (sizes whose sum overflows are made even,
-       BA58). Named in /privacy's paragraph. **The layout keeps the
-       reader's sizes; only the drawing is fitted** (BA61): `drawn` in
-       desk-page.js is `fitSizes` of the layout for the room there is, so a
-       narrow window squeezes the panes without the squeeze being saved, and
-       a line the reader moves starts from its drawn sizes. `/desk/?sheet=`
-       splits off a Sheets pane only where the width holds another column
-       (`showSheet`'s `width`, BA60).
      - **The desk has its own header** (BVJ, 2026-10-21; `deskTitle` on
        Layout and SiteHeader), at every width: the emblem and "LIT Bible"
        as the home link, "Study Desk" centered as the page's h1, then the
@@ -1257,9 +1201,10 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        "View" group here (no `scriptureControls`; E108).
      - **The command row and the title menu** (E68, 2026-11-10, reversing
        E15's "everything in the title"). Under the header, `command-row.js`
-       draws worded buttons: Add pane ▾, Layout…, New sheet…, New
-       collection…, Print… and Help
-       (new tab), since hidden commands are found far less (NN/g). The h1's
+       draws "Panes 1 2 3" and worded commands: New sheet… and New
+       collection… (until 9d, `/sheets/?new` and `/collections/` in a new
+       tab, ST-65), Print… and Help (new tab), since hidden commands are
+       found far less (NN/g); 9c moves the count to the title row. The h1's
        text is a button, `Study Desk ▾` (`.desk-title`; desk-page.js swaps the
        heading for a wrapper so the menu takes the header's type), and
        `title-menu.js` holds the rest: Display options, Full screen, then My
@@ -1273,26 +1218,14 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        **There is no Settings window and no "Where my notebook is kept"
        item** (BVJ, 2026-11-02). **Display options is the header's own Aa
        button moved into the menu whole**, so the tray's listeners stay on
-       it (`data-tray-anchor=".desk-title__button"`). **The Layout and Print
-       windows hang from the row**, each under its own button (`hang`), and
-       Escape returns focus to that button. **New sheet…** (SH5-5) acts at
-       once: it uses the desk's Sheets pane, or adds one as a column (else a
-       row), then sends `desk:sheet-new` with the pane's id, which the pane
-       answers by opening its template chooser; New collection… does the
-       same with `desk:collection-new` and the name window. **Add pane** asks "Add
-       column" or "Add row", then which kind; each kind, here and in the pane
-       menu, carries a one-line description (`about` in `KINDS`), heard as the
-       item's description (`addPane`, pure in desk-layout.mjs). `addPaneNeeds`
-       says why one can't be added: `FULL_TEXT`, "Four is the most" from
-       `MAX_PANES` (compare the reason, never the words) or "Needs a
-       wider/taller/larger window". Add pane and the two New… are disabled, not
-       hidden, with the reason in their tooltip and description; a direction
-       that doesn't fit shows its reason beside it. `/notebook`, `/sheets`: neither.
+       it (`data-tray-anchor=".desk-title__button"`). **The Print window
+       hangs from the row**, under its button (`hang`), and Escape returns
+       focus there. `/notebook`, `/sheets`: neither.
      - **The Display tray's text size and line spacing reach every pane,
        and the Notebook panel beside a chapter** (E109; BVJ, 2026-11-12,
        which answers Audit 2's question 4). On /desk
-       that is each pane's words, its bar and menus, the command row, the
-       Layout and Print windows and the undo bar, as on the whole /sheets
+       that is each pane's words, its row and menus, the command row, the
+       Print window and the undo bar, as on the whole /sheets
        page (E101); in the panel, everything inside it. Two variables carry them, set on `html[data-desk-workspace]`, on
        `.desk-panel`, and since E110 (BVJ, 2026-11-12, with the rest of the
        site's pages) on `.notebook-page` and on /search's results
@@ -1308,8 +1241,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        that doesn't, so a new one does the same. Six things to keep:
        1. **A pane sets its size once**, on `.desk-pane`. `.desk-lit__text`
           sets none, or the scale is squared.
-       2. **A bar keeps its line** (`.desk-pane__head`, `.desk-passage`,
-          `.desk-panel__head`, `.desk-panel__tabs` set a plain 1.5), so its
+       2. **A bar keeps its line** (`.desk-passage`, `.desk-panel__head`,
+          `.desk-panel__tabs` set a plain 1.5; a row's kit tabs their own), so its
           height never moves with line spacing. A control in a pane's content
           with no line height of its own inherits the roomier one.
        3. **The Sheets pane's own words follow through `--sheet-ui`**, set
@@ -1328,9 +1261,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
           and badge share one clipped row (`.desk-panel__name`): the badge
           wraps out of sight whole, and the title's menu and the
           minimize button stay. Its tabs wrap to more rows, and a `.desk-seg`
-          pill stacks its choices. The 280 by 160 pane floor is unchanged
-          (a 286px pane's bar shortens the passage field and the My Notes
-          chapter at the largest OpenDyslexic size). Check a new row of controls at Extra large in OpenDyslexic at
+          pill stacks its choices. The 280px pane floor is unchanged, a
+          row's tabs folding into "N more" first. Check a new row of controls at Extra large in OpenDyslexic at
           280px.
        6. **`/desk/help` follows both behind the gate** (E110): its sizes
           multiply by `--help-scale` and its text adds `--help-leading`
@@ -1344,7 +1276,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        fill the window less that gutter above and below (16px; BVJ,
        2026-10-22), and then they move up to show the notice. Scroll
        anchoring is off there.
-     - **The Search pane is phase 3m**:
+     - **The Search tab is phase 3m**:
        `desk/search-pane.js`, a third UI beside `searchbar.js` and
        `search.js`, reached only from `desk-panes.js`. It calls
        `search-core.js` and never copies its parsing or bucketing; a new
@@ -1355,8 +1287,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        **It keeps nothing about a search** (no key, no layout field), so /privacy
        doesn't name it. **It stands alone**: not a follower. **A passage result
        offers both ways to read it** (E34; BVJ, 2026-11-05): a plain click moves
-       the leading LIT pane through `env.showPassage`, or opens one by E127's
-       rule (above), and the note line says which (`passageMoveMessage`); a small link
+       the LIT tab the others follow through `env.showPassage`, or opens one
+       in the working pane, and the note line says which (`passageMoveMessage`); a small link
        beside the row (`awayLink`) opens its page in a new tab. Rows stay real
        links, so a modified click opens a tab and `ref-preview.js` previews them
        (on /desk the preview's "Open John 3" opens in a new tab, E136). A
@@ -1369,8 +1301,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        verses, E166) are the Sheets' (`addTarget`; `sheets/CLAUDE.md`, rule 18;
        their looks, the kit's, are in its "How the Sheets look"). `/` reaches it as a `lit:desk-search` event from
        `keyboard-shortcuts.js`, which imports nothing of the desk; ← → and
-       `[` `]` come the same way as `lit:desk-chapter`, a press of the passage
-       bar's arrow in the pane being read.
+       `[` `]` come the same way as `lit:desk-chapter`, a press of the ‹ ›
+       where the reader is (the row's for a LIT tab, else the passage bar's).
   19. **Phase 3i, a sheet on paper** (/sheets): in `src/scripts/desk/sheets/CLAUDE.md`.
      Its printing that needs no sheet stays here, since its code is `desk/print-*.js`:
      - **Printing with my notes (M6) needs no sheet**: "Print with my notes"
@@ -1396,7 +1328,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        (E40; BVJ, 2026-11-06; BS-07): a step, as Share image… is, whose three
        choices take its place (`printChoices` in `desk/actions.js`; a finger's
        chips get the three flat under a "Print" subheading). The Read page's
-       own chapter only: not one it has read on into, not /desk's LIT pane (a
+       own chapter only: not one it has read on into, not /desk's LIT tab (a
        print there would need a new-tab route like the Print menu's), and not
        the glossary. The labels come
        from `partChoices` (`src/lib/desk-print-part.mjs`, pure and tested); the page side
@@ -1426,7 +1358,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        (`passage-bar.js`), then
        three choices: the chapter plainly, with my notes, with room to write
        (`PRINT_KINDS`). The picker starts at a chapter given by the host each
-       time the menu opens (on /desk the leading LIT pane's, else the shared
+       time the menu opens (on /desk the followed LIT tab's, else the shared
        place; in the Notebook this page's) and changes only what is printed,
        never a pane or the page; a draft chapter (the list is /desk's alone)
        or no chapter leaves the choices off, with a line saying why, and "With
@@ -1469,16 +1401,15 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      Three things to know:
      - **Pin shows its state, not the press to come** (E67, reversing E18's
        struck-through glyph): one thumbtack, outlined, then filled and tinted
-       green while pinned, always named "Pin footnote a" with `aria-pressed`;
-       the pane lock (E21) takes the same tint. The thumbtack means pinning
+       green while pinned, always named "Pin footnote a" with `aria-pressed`
+       (Study's pane lock, E21, went in 9b). The thumbtack means pinning
        and nothing else. **Glyph controls carry the shared tooltip**
        (`setTip`, `src/scripts/tip.js`, E72; shown on hover and keyboard
        focus, never on touch, `aria-hidden` since the name says it), never
        `title`; the word "Pin" shows beside the glyph in the lists (the
-       Footnotes list, the Footnotes pane, This verse), not the popover, as
+       Footnotes list, the Footnotes tab, This verse), not the popover, as
        "Note" does on This verse's "Add a note on this verse"
-       (`tab-verse.js`). A pane header wider than 26rem shows "Stay here"
-       beside its lock, and My Notes' header names its chapter (E69). Pin
+       (`tab-verse.js`). Pin
        sits beside `.fn-body`, never in it, so a footnote's text, the handout
        and `footnoteList()` read only the footnote.
      - **In the Footnotes list, Pin sits in the left margin** (BVJ,

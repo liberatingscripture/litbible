@@ -2,8 +2,8 @@
 // a browser DOM: the four switches that mark up the LIT text are set on the
 // pane, each pane has its own, each press changes that pane and leaves the
 // menu open, and the Display tray on /desk no longer carries them. What the
-// layout keeps for each pane, and what Reading does to it, is
-// test/desk-layout.test.js's.
+// state keeps for each tab, and how an old Reading layout opens, is
+// test/desk-study.test.js's and test/desk-study-drawing.test.js's.
 
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";

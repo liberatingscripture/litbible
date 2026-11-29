@@ -8,10 +8,10 @@
 //
 // BVJ's answers (2026-11-01, 3m):
 // - the pane stands alone, and its book menu offers "The book I’m reading
-//   (John)", which sets the filter to that book and keeps it when the LIT pane
+//   (John)", which sets the filter to that book and keeps it when the LIT tab
 //   moves;
 // - a glossary result opens in the pane, an article result in a new tab, and
-//   a verse or topic result moves the LIT pane; an intro result opens in a
+//   a verse or topic result moves the LIT tab; an intro result opens in a
 //   new tab like an article's (a Book Intro pane showed it from E53 to E173);
 // - results can go on an open Sheets pane's sheet: the checked ones, from the
 //   strip under the verse group's title (E117), or one with a row's +. The
@@ -19,7 +19,6 @@
 
 import { BOOKS, BOOK_ORDER, bookKeyToLabel } from "../data/books.js";
 import { hasGreek } from "./greek-detect.mjs";
-import { kindLabel } from "./desk-layout.mjs";
 import { checkedVerses } from "./desk-sheet-gather.mjs";
 
 /** The shortest query searched as the tray does (a Greek query has no minimum). */
@@ -148,28 +147,44 @@ export function nextPage(shown, total, page = PAGE) {
 
 /**
  * What a plain click on a passage result says it did (E34; BVJ, 2026-11-05:
- * a result offers the LIT pane or the passage's page, and the LIT pane choice
+ * a result offers the LIT tab or the passage's page, and the LIT tab choice
  * says which happened). `outcome` is desk-page.js's `showPassage`: "moved"
- * the leading LIT pane, "opened" a new one, "replaced" (no LIT pane, none could
- * open, and one took another pane's place) or "placed" (no LIT pane, and no
- * room for one). `label` is the passage, "John 3:16". Empty for anything else,
- * and for the last two: the undo bar and the no-room notice say those
- * (E127: `replacedMessage`, `noWayMessage`), where everyone sees them.
- * `back` names where the moved pane's “←” goes (E168), given once a visit by
- * the pane, so the reader learns where the button is.
+ * the LIT tab the others follow, or "opened" a new one in the working pane
+ * (Featherboa's Phase 9b: nothing is replaced, so nothing else can happen).
+ * `label` is the passage, "John 3:16". Empty for anything else. `back` names
+ * where the moved tab's “←” goes (E168), given once a visit by the pane, so
+ * the reader learns where the button is.
  */
 export function passageMoveMessage(outcome, label, back = "") {
-  if (outcome === "moved" && back) return `The LIT pane moved to ${label}. To go back to ${back}, press ← on its bar.`;
-  if (outcome === "moved") return `The LIT pane moved to ${label}.`;
-  if (outcome === "opened") return `A LIT pane opened at ${label}.`;
+  if (outcome === "moved" && back) return `The LIT tab moved to ${label}. To go back to ${back}, press ← on its bar.`;
+  if (outcome === "moved") return `The LIT tab moved to ${label}.`;
+  if (outcome === "opened") return `A LIT tab opened at ${label}.`;
   return "";
 }
 
 /**
+ * Each kind's name as the old panes' menus named it, for the words of a pane
+ * the desk opened in another's place (E127). Only the Collections pane still
+ * asks (collections/collection-pane.js), and nothing draws it on /desk since
+ * Phase 9b: Phase 9d draws collections as places. Scripture's tabs are named
+ * by desk-page.js.
+ */
+const KIND_LABELS = Object.freeze({
+  lit: "The LIT",
+  mine: "Notes",
+  verse: "This verse",
+  footnotes: "Footnotes",
+  greek: "Greek",
+  sheet: "Sheets",
+  collection: "Collections",
+  search: "Search",
+});
+const kindLabel = (kind) => KIND_LABELS[kind] ?? kind;
+
+/**
  * The undo bar's words for a pane the desk opened in place of another (E127;
- * BVJ, 2026-11-12): "Sheets shown in place of Greek.", each kind named as
- * its "Show in this pane" menu names it. `extra` is a sentence of what else
- * happened; `at` is the passage a LIT pane opened at.
+ * BVJ, 2026-11-12): "Sheets shown in place of Greek." `extra` is a sentence
+ * of what else happened; `at` is the passage a LIT pane opened at.
  */
 export function replacedMessage(kind, replacedKind, { at = "", extra = "" } = {}) {
   const what = kind === "lit" && at ? `${kindLabel(kind)} shown at ${at}` : `${kindLabel(kind)} shown`;
@@ -178,31 +193,28 @@ export function replacedMessage(kind, replacedKind, { at = "", extra = "" } = {}
 
 const NO_WAY = {
   lit: { a: "a LIT pane", open: "open the passage on its page" },
-  sheet: { a: "a Sheets pane", open: "open the sheet on its page" },
-  collection: { a: "a Collections pane", open: "open the collection on its page" },
+  sheet: { a: "a Sheets pane", open: "open the sheet on its page", page: "Sheets open on their own page." },
+  collection: { a: "a Collections pane", open: "open the collection on its page", page: "Collections open on their own page." },
   greek: { a: "a Greek pane", open: "open the word on its page" },
   search: { a: "a Search pane", open: "use the search page" },
-  mine: { a: "a My Notes pane", open: "open My Notebook" },
+  mine: { a: "a Notes pane", open: "open My Notebook" },
 };
 
 /**
- * The notice for a pane that couldn't open and had none to take the place of
- * (E127): why, and both ways on, closing a pane and trying again or opening it
- * on its page (the notice's link). `reason` is `makeWayFor`'s: "full" (four
- * panes) or "window" (fewer, and the window can't hold another). `search`: a
- * Search pane asked, so it keeps its place too; `collection`, a Collections
- * pane did (D13, decision 29).
+ * The notice for something the desk couldn't show in a pane: why, and the
+ * way on (the notice's link, `noWayLinkLabel`). `reason` "page": it opens on
+ * its own page, as a sheet and a collection do until Phase 9d draws them
+ * inside Study (desk-page.js's `showSheet`). The Collections pane, parked
+ * since Phase 9b, gave the other two: "full" (no pane could make way) and
+ * "window" (the window can't hold another).
  */
-export function noWayMessage(kind, reason, { search = false, collection = false } = {}) {
+export function noWayMessage(kind, reason) {
   const w = NO_WAY[kind] ?? { a: "another pane", open: "open it on its page" };
-  const asker = search ? "this search" : collection ? "this collection" : null;
-  const keeps = asker
-    ? `LIT panes, panes set to “Stay here,” and ${asker} keep their places`
-    : "LIT panes and panes set to “Stay here” keep their places";
+  if (reason === "page") return w.page ?? "It opens on its own page.";
   if (reason === "window") {
-    return `There’s no room for ${w.a} in a window this size, and no pane can make way: ${keeps}. Make the window larger or close a pane and try again, or ${w.open}.`;
+    return `There’s no room for ${w.a} in a window this size. Make the window larger or close a pane and try again, or ${w.open}.`;
   }
-  return `There’s no room for ${w.a}, and no pane can make way: ${keeps}. Close a pane and try again, or ${w.open}.`;
+  return `There’s no room for ${w.a}. Close a pane and try again, or ${w.open}.`;
 }
 
 /**

@@ -273,7 +273,7 @@ test("with no room for a Sheets pane, the notice says why and offers the sheet's
   const p = pane("p2", { shows: c.id, sheetWay: { outcome: "none", reason: "pinned" } });
   await until(() => byText(p.el, ".desk-item__ref", "Week 2"));
   click(byText(p.el, ".desk-item__ref", "Week 2"));
-  assert.match(barText(), /this collection keep their places/);
+  assert.match(barText(), /There’s no room for a Sheets pane\. Close a pane and try again, or open the sheet on its page\./);
   const link = document.querySelector(".desk-undo__link");
   assert.equal(link.textContent.trim().startsWith("Open the sheet"), true);
   assert.equal(link.getAttribute("href"), `/sheets/?id=${encodeURIComponent(sheet.id)}`);

@@ -3,7 +3,7 @@
 // A passage on /desk (STUDY-DESK.md, D9; "Order of work", 3d): the chapter
 // and verse a following pane (This verse, Greek) shows. It is kept in the
 // layout as a short string, "john 3:16", either as the place the following
-// panes share or as a pinned pane's own (`pin.at`, src/lib/desk-layout.mjs).
+// tabs share or as a pinned tab's own (`pin.at`, src/lib/desk-study.mjs).
 // This reads and writes that string, names it for a reader, and steps from
 // chapter to chapter across the books. Pure and unit-tested.
 

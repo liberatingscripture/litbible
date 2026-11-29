@@ -1,37 +1,36 @@
 // src/scripts/desk/desk-panes.js
 //
-// What each kind of pane on /desk draws (STUDY-DESK.md, D9; "Order of work",
-// 3c to 3f). The kinds, their names and which of them follow the LIT pane are
-// src/lib/desk-layout.mjs's; this says what fills a pane's body.
+// What each kind of tab in Study's Scripture draws (STUDY-DESK.md, D9; "Order
+// of work", 3c to 3f; Featherboa's Phase 9b made each pane a row of tabs,
+// study-tabs.js). The kinds, and which of them follow the LIT tab, are
+// src/lib/desk-study.mjs's; this says what fills a tab's body.
 //
-// Every pane mounts the Notebook's own module, never a copy, so a pane and
-// the tab or list it comes from can't drift apart:
-// - My Notes is tab-mine.js (3c), following the LIT pane by scrolling its
-//   list (3g). It is also what "What I've kept" was, searched, filtered and
-//   grouped by chapter (E17, 2026-11-02); kept-list.js remains the notebook
-//   page's list;
+// Every tab mounts the Notebook's own module, never a copy, so a tab and the
+// panel's tab or list it comes from can't drift apart:
+// - Notes is tab-mine.js as the Notebook panel draws it (ST-69): the chapter
+//   it follows, "This chapter · John 3," with "All 128 in the Notebook";
 // - This verse is tab-verse.js, with a "This chapter" section at its foot
 //   holding the chapter's Go deeper (D9, "Phase 3a's answers", 3) (3d);
 // - Greek is tab-greek.js (3d);
-// - the LIT text is lit-pane.js, the whole corpus in one scroll (3e);
+// - the LIT text is lit-pane.js, the whole corpus in one scroll (3e), its
+//   previous and next chapter at the end of its pane's row (study-tabs.js);
 // - Footnotes is footnotes-view.js, the chapter's notes with the reader's
 //   verse marked (X11; 3e);
-// - Sheet is sheet-pane.js, the sheet editor (S1; 3f; sheet-editor.js) in a
-//   pane, showing the sheet the layout names for it, or the list of sheets;
 // - Search is search-pane.js, the site's search with results that move the
-//   LIT pane (3m). It stands alone, and keeps nothing of a search;
-// - Collections is collections/collection-pane.js (D13, decisions 26 to 36),
-//   the /collections page's list and view in a pane, showing the collection
-//   the layout names for it, or the list. It stands alone too.
-// The following panes (This verse, Greek, Footnotes) read their chapter from
+//   LIT tab (3m). It stands alone, and keeps nothing of a search.
+// Sheets and collections left the panes (ST-65): they are places of their
+// own, which Phase 9d draws beside the Notebook; until then their pages are.
+// The following tabs (This verse, Greek, Footnotes) read their chapter from
 // its fetched Chapter View page (chapter-page.js), and show the passage
 // desk-page.js gives them, with a passage picker at their top
 // (passage-bar.js). Each mount returns { destroy },
-// plus setPassage for a pane that is moved: a following pane, or a LIT pane
-// that the panes following it lead back (the Greek's scrolling, a picker).
-// A pane whose scrolling tells where its reader is also returns keep, which
-// desk-page.js calls before it redraws the panes (BA51): it notes where the
-// pane is and returns what puts it back, untold.
+// plus setPassage for a tab that is moved: a following tab, or a LIT tab
+// that the tabs following it lead back (the Greek's scrolling, a picker).
+// A tab whose scrolling tells where its reader is also returns keep, which
+// desk-page.js calls before it moves or hides the tab (BA51): it notes where
+// the tab is and returns what puts it back, untold. A tab that skips drawing
+// while it is hidden behind another returns `shown`, which the page calls
+// when it comes forward again.
 
 import { sameChapter, passageLabel } from "../../lib/desk-passage.mjs";
 import { chapterHref, loadChapterPage } from "./chapter-page.js";
@@ -40,8 +39,6 @@ import { createLitPane } from "./lit-pane.js";
 import { openNoteEditor } from "./note-editor.js";
 import { createPassageBar } from "./passage-bar.js";
 import { createSearchPane } from "./search-pane.js";
-import { createSheetPane } from "./sheets/sheet-pane.js";
-import { createCollectionPane } from "./collections/collection-pane.js";
 import { createGreekTab } from "./tab-greek.js";
 import { createMineTab } from "./tab-mine.js";
 import { onDeskChapters } from "./page.js";
@@ -70,6 +67,9 @@ function status(text, retry) {
 }
 
 const hereOf = (p) => ({ bookKey: p.bookKey, chapter: p.chapter, label: passageLabel({ ...p, verse: null }) });
+
+/** Whether a tab's body can be seen: on the page, and not behind the tab open in its pane. */
+const seen = (body) => body.isConnected && !body.closest("[hidden]");
 
 /**
  * "This chapter" at the foot of This verse: the chapter's Go deeper rows
@@ -142,14 +142,14 @@ function mountVerse(body, env, pane) {
     }
     if (n !== seq) return;
     if (source.draft) {
-      content.replaceChildren(status(`${hereOf(p).label} is still being translated. Its Greek is ready in a Greek pane.`));
+      content.replaceChildren(status(`${hereOf(p).label} is still being translated. Its Greek is ready in a Greek tab.`));
       return;
     }
     const here = hereOf(p);
     tab = createVerseTab({
       store: env.store,
       here,
-      visible: () => body.isConnected,
+      visible: () => seen(body),
       panelOpen: () => false,
       onEdit: env.onEdit,
       onAddNote: env.store
@@ -184,6 +184,8 @@ function mountVerse(body, env, pane) {
   queueMicrotask(() => show(pane.get()));
   return {
     setPassage: show,
+    // A change made while it was behind another tab wasn't drawn.
+    shown: () => tab?.render(),
     destroy: () => {
       seq++;
       unsubscribe?.();
@@ -381,9 +383,11 @@ function mountLit(body, env, pane) {
     drafts: env.drafts,
     onPlace: pane.set,
     showPassage: env.showPassage,
-    // What its text shows is the pane's own, kept in the layout (E108).
+    // What its text shows is the tab's own, kept with it (E108).
     hide: pane.getHide(),
     onMark: pane.setMark,
+    // Its previous and next chapter are at the end of its pane's row of tabs (study-tabs.js).
+    steps: false,
   });
   body.append(lit.el);
   return {
@@ -391,40 +395,11 @@ function mountLit(body, env, pane) {
     setPassage: (p, { jump = false } = {}) => lit.goTo(p, { jump }),
     keep: () => lit.keep(),
     setMarks: (hide) => lit.setMarks(hide),
+    step: (dir) => lit.step(dir),
     backPlace: () => lit.backPlace(),
     forgetBack: () => lit.forgetBack(),
     destroy: () => lit.destroy(),
   };
-}
-
-function mountSheet(body, env, pane) {
-  body.classList.add("desk-pane__body--fill");
-  const sheet = createSheetPane({
-    store: env.store,
-    ctx: env.ctx,
-    paneId: pane.id,
-    getSheet: pane.getSheet,
-    setSheet: pane.setSheet,
-    showPassage: env.showPassage,
-  });
-  body.append(sheet.el);
-  // The editor, for the Sheets tour (E63), which acts through it.
-  return { destroy: () => sheet.destroy(), editor: sheet.editor };
-}
-
-function mountCollection(body, env, pane) {
-  const view = createCollectionPane({
-    store: env.store,
-    ctx: env.ctx,
-    paneId: pane.id,
-    getCollection: pane.getCollection,
-    setCollection: pane.setCollection,
-    showPassage: env.showPassage,
-    showSheet: env.showSheet,
-    showMine: env.showMine,
-  });
-  body.append(view.el);
-  return { show: (id, options) => view.show(id, options), destroy: () => view.destroy() };
 }
 
 function mountSearch(body, env, pane) {
@@ -447,29 +422,37 @@ function goToRecord(env) {
 }
 
 /**
- * The My Notes pane's "This chapter / Everything" choice (E119): "this
- * chapter" is the leading LIT pane's, which `follow` passes in as it moves, so
- * the list is drawn again when that pane reaches another chapter. It starts
- * on Everything, and the choice is kept on the pane in the layout
- * (`getScope`, `setScope`), which already holds each pane's own settings.
+ * What Study's Notes tab lists (ST-69): the chapter it follows, as the
+ * Notebook panel's Notes lists the chapter in view, drawn again when that
+ * chapter changes, with the panel's lines for a chapter holding nothing and
+ * for a draft. E119's "Everything" and E22's following row went with Phase
+ * 9b: the whole notebook is the Notebook's own place ("All 128 in the
+ * Notebook" opens it).
  */
-function mineScope(pane) {
+function notesScope(env, pane) {
   const chapterOf = (p) => (p?.bookKey && p.chapter ? p : null);
+  const draft = (p) => Boolean(env.drafts?.[p.bookKey]?.includes?.(p.chapter));
   return {
     label: "This chapter",
     dynamic: true,
-    start: pane.getScope?.() ?? "everything",
-    onChoose: (scope) => pane.setScope?.(scope),
+    start: "chapter",
     empty: (p) => {
-      const at = chapterOf(p);
-      return at ? `Nothing kept in ${passageLabel({ bookKey: at.bookKey, chapter: at.chapter })}.` : "No LIT pane is open to say which chapter.";
+      const at = chapterOf(p) ?? chapterOf(pane.get());
+      if (!at) return "Nothing kept here yet.";
+      const label = passageLabel({ bookKey: at.bookKey, chapter: at.chapter });
+      return draft(at)
+        ? `${label} is still being translated.`
+        : `No notes on ${label} yet. Select a verse number or any words, then choose Note, Highlight, or Bookmark.`;
     },
     load: async (st, p) => {
       const at = chapterOf(p) ?? chapterOf(pane.get());
-      return at ? forChapter(await st.byChapter(at.bookKey, at.chapter), at.bookKey, at.chapter) : [];
+      return at && !draft(at) ? forChapter(await st.byChapter(at.bookKey, at.chapter), at.bookKey, at.chapter) : [];
     },
   };
 }
+
+/** The passage Notes follows, with the chapter's name its head shows ("This chapter · John 3"). */
+const chapterHere = (p) => ({ ...p, label: passageLabel({ ...p, verse: null }) });
 
 /**
  * Fill a pane's body with a kind.
@@ -480,26 +463,24 @@ function mineScope(pane) {
  *   onEdit: ((record: object, trigger: Element) => void) | null,
  *   ctx: () => { client: string, contentVersion: string },
  *   openGreekWord: (passage: object, t: number) => void,
- *   showPassage: (passage: object, options?: { beside?: string, quiet?: boolean }) => "moved" | "opened" | "replaced" | "placed" | null,
- *   showSheet: (sheetId: string, keep?: string) => { outcome: string, replaced: object | null, reason: string | null, changed: boolean, undoLayout: () => void },
- *   showMine?: (keep: string) => unknown,
+ *   showPassage: (passage: object) => "moved" | "opened" | null,
+ *   showSheet: (sheetId: string) => { outcome: string, replaced: null, reason: string | null, changed: boolean, undoLayout: () => void },
  *   openGreekHit: (hit: object, paneId: string) => void,
  *   drafts: Record<string, number[]> }} env
  * @param {{ id: string, get: () => object, set: (passage: object, how?: { jump: boolean }) => void,
- *   getSheet: () => string | null, setSheet: (id: string | null) => void,
- *   getCollection: () => string | null, setCollection: (id: string | null) => void }} pane
- *   `get` and `set` are the passage the pane shows (desk-page.js): for a LIT
- *   pane, `set` is where its reader now is; a following pane's `set` with
- *   `{ jump: true }` moves the LIT pane as a jump (E168). `getSheet` and
- *   `setSheet` are the sheet a Sheets pane shows, `getCollection` and
- *   `setCollection` the collection a Collections pane shows.
+ *   getHide: () => string[], setMark: (id: string, on: boolean) => void }} pane
+ *   `get` and `set` are the passage the tab shows (desk-page.js): for a LIT
+ *   tab, `set` is where its reader now is; a following tab's `set` with
+ *   `{ jump: true }` moves the LIT tab as a jump (E168). `getHide` and
+ *   `setMark` are what a LIT tab's text leaves out (E108).
  * @returns {{ destroy: () => void, setPassage?: (passage: object, how?: { jump: boolean }) => void,
- *   keep?: () => () => void, editor?: object, backPlace?: () => object | null, forgetBack?: () => void,
- *   focusField?: () => Promise<boolean> | void,
- *   show?: (collectionId: string | null, options?: { focus?: boolean }) => Promise<void> }}
- *   `editor` is a Sheets pane's sheet editor (sheet-editor.js); `backPlace`
- *   and `forgetBack` are a LIT pane's way back (E168); `show` puts a
- *   collection in a Collections pane already open.
+ *   keep?: () => () => void, shown?: () => void, step?: (dir: number) => boolean,
+ *   backPlace?: () => object | null, forgetBack?: () => void,
+ *   focusField?: () => Promise<boolean> | void, chapter?: () => object | null,
+ *   selectWord?: (verse: number, t: number, o?: object) => Promise<boolean>,
+ *   goToWord?: (passage: object, t: number) => Promise<boolean> }}
+ *   `step` is a LIT tab's previous or next chapter (its row's arrows);
+ *   `backPlace` and `forgetBack` are its way back (E168).
  */
 export function mountPane(kind, body, env, pane) {
   body.classList.remove("desk-pane__body--fill");
@@ -508,23 +489,24 @@ export function mountPane(kind, body, env, pane) {
       store: env.store,
       storeError: env.storeError,
       inReadView: false,
-      // Drawn whenever it is on the page; a closed pane is taken off it.
-      visible: () => body.isConnected,
+      // Drawn only while it can be seen: behind another tab, or closed, it
+      // waits, and coming forward draws it (`shown`).
+      visible: () => seen(body),
       onEdit: env.onEdit,
       ctx: env.ctx,
       goHere: goToRecord(env),
-      scope: mineScope(pane),
+      scope: notesScope(env, pane),
+      // The panel's list of one chapter (ST-69).
+      inPanel: true,
       // Leaving the desk opens beside it, as the title menu's "My Notebook" does (E176).
       notebookInNewTab: true,
     });
     body.append(tab.el);
-    // It follows the LIT pane (3g; BVJ, 2026-10-19): the records on the
-    // passage being read are kept in view, the list otherwise unchanged.
-    tab.follow(pane.get());
-    // The pane goes on the page right after this returns, and a tab draws
-    // only once it is there.
-    const drawn = new Promise((resolve) => queueMicrotask(() => resolve(tab.render())));
-    // A bookmark moving as the reader reads in the leading LIT pane (E28) is
+    // It follows the LIT tab (3g; BVJ, 2026-10-19): its chapter, under "This chapter."
+    tab.follow(chapterHere(pane.get()));
+    // The tab goes on the page right after this returns, and draws only once it is there.
+    queueMicrotask(() => tab.render());
+    // A bookmark moving as the reader reads in the followed LIT tab (E28) is
     // written as often as every 2 seconds: its row is drawn once the reading
     // pauses (redrawAfterMove), as the margin's mark is, not on every write.
     const unsubscribe = env.store?.subscribe(() => tab.render(), { except: [...NO_CHAPTER_KINDS, MOVE_KIND] });
@@ -537,17 +519,8 @@ export function mountPane(kind, body, env, pane) {
       if (tab.touchesChapters(changed)) tab.render();
     });
     return {
-      setPassage: (p) => tab.follow(p),
-      // Focus to the list's search field once the first drawing has shown it
-      // (its filters start hidden, and stay so for an empty notebook), for a
-      // collection's "Add ▾ › From My Notes" (E177). Resolves to whether it did.
-      focusField: async () => {
-        await drawn.catch(() => {});
-        const box = tab.el.querySelector(".desk-mine__filters input[type=\"search\"]");
-        if (!box || box.closest("[hidden]") || !box.isConnected) return false;
-        box.focus();
-        return true;
-      },
+      setPassage: (p) => tab.follow(chapterHere(p)),
+      shown: () => tab.render(),
       destroy: () => {
         unsubscribe?.();
         offMoves?.();
@@ -561,9 +534,9 @@ export function mountPane(kind, body, env, pane) {
   if (kind === "greek") return mountGreek(body, env, pane);
   if (kind === "lit") return mountLit(body, env, pane);
   if (kind === "footnotes") return mountFootnotes(body, env, pane);
-  if (kind === "sheet") return mountSheet(body, env, pane);
   if (kind === "search") return mountSearch(body, env, pane);
-  if (kind === "collection") return mountCollection(body, env, pane);
-  // A pane saved by a later version of the page, which this copy doesn't know.
-  return message(body, "This pane needs a newer copy of the page. Reload to get it.");
+  // A tab saved by a later version of the page, which this copy doesn't know.
+  // (A sheet or a collection is never one: Scripture doesn't hold them,
+  // desk-study.mjs's `kindAllowed`; Phase 9d draws them in places of their own.)
+  return message(body, "This tab needs a newer copy of the page. Reload to get it.");
 }

@@ -7,12 +7,12 @@
 //
 // **Each LIT pane keeps its own** (BVJ, 2026-11-12: "Different LIT panes open
 // at the same time should be able to have different settings active
-// simultaneously"). A pane's record in the layout lists the marks it hides
+// simultaneously"). A LIT tab's record in the state lists the marks it hides
 // (`hide`, ids in this table's order; absent while it shows everything), so
-// the list is kept with the layout and travels with the pane through every
-// change to it (desk-layout.mjs, which also has Reading turn them off and
-// back on). Chapter View's switches, in its Display tray, are the chapter
-// pages' own and never set a pane.
+// the list travels with the tab wherever it moves (desk-study.mjs; an old
+// Reading layout's turned-off marks stay off, `migrateLayout`). Chapter
+// View's switches, in its Display tray, are the chapter pages' own and never
+// set a tab.
 //
 // Pure: the table, and the list a layout keeps.
 

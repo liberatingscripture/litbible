@@ -356,7 +356,9 @@ test("the Study Desk tour has its own steps, wording and parts", () => {
   const ids = DESK_TOUR_STEPS.map((s) => s.id);
   // Sheets and New sheet joined on 2026-11-08 (E59; BVJ: the tour should have a step about sheets),
   // and Collections and Adding to a collection on 2026-11-19 (D13, decision 22's second answer).
-  assert.deepEqual(ids, ["panes", "mine", "sync", "stay", "sheets", "collections", "collect", "title", "newsheet", "add", "layout"]);
+  // Featherboa's Phase 9b took out the cards whose subject went with the
+  // tree of split panes: Stay here, New sheet's chooser, Add pane, and Layout.
+  assert.deepEqual(ids, ["panes", "mine", "sync", "sheets", "collections", "collect", "title"]);
   assert.equal(new Set(ids).size, ids.length);
   for (const s of DESK_TOUR_STEPS) {
     assert.ok(DESK_TOUR_PARTS[s.part], s.id);
@@ -367,10 +369,11 @@ test("the Study Desk tour has its own steps, wording and parts", () => {
   }
   // Parts run in order, never interleaved.
   assert.deepEqual(DESK_TOUR_STEPS.map((s) => s.part), [...DESK_TOUR_STEPS.map((s) => s.part)].sort());
-  // The wording BVJ chose for the third step (2026-11-02), with the clause
-  // saying the second LIT pane is the tour's (Audit 4, TR4-6; BVJ, 2026-11-07).
+  // The wording BVJ chose for the third step (2026-11-02), kept where it is
+  // still true; since Phase 9b the LIT is a tab, the tour opens one, and a
+  // tab stops following by its More's switch (CT-12).
   assert.equal(DESK_TOUR_STEPS[2].title, "Reading in sync");
-  assert.match(stepBody(DESK_TOUR_STEPS[2], null), /follow the LIT pane\. Move through the LIT, and they move with it\. With two LIT panes open, as here for the tour, the one you selected most recently is marked with a flag\.$/);
+  assert.match(stepBody(DESK_TOUR_STEPS[2], null), /follow the LIT\. Move through the LIT, and they move with it\. With two LIT tabs open, they follow the one you moved in last\. Turn off “Follow reading” in a tab’s More, and it stays where it is\.$/);
 });
 
 test("the three tours share no step id, so each one's list means only its own", () => {
@@ -415,26 +418,26 @@ test("the Study Desk tour's offer follows the same markers: later, never, new st
   const some = DESK_TOUR_STEPS.map((s) => s.id).slice(0, -1);
   const offer = tourOffer(JSON.stringify(some), { steps: DESK_TOUR_STEPS });
   assert.equal(offer.kind, "new");
-  assert.deepEqual(offer.ids, ["layout"]);
+  assert.deepEqual(offer.ids, ["title"]);
   assert.equal(tourOffer(JSON.stringify(withOffered(some, offer.ids)), { steps: DESK_TOUR_STEPS }).kind, null);
 });
 
 test("planning the Study Desk tour numbers its steps, splits it in two parts and leaves out what can't be shown", () => {
   const all = new Set(DESK_TOUR_STEPS.map((s) => s.id));
   const plan = planTour({ available: all, steps: DESK_TOUR_STEPS, parts: DESK_TOUR_PARTS });
-  assert.deepEqual(plan.map((s) => `${s.number} of ${s.of}`), Array.from({ length: 11 }, (_, i) => `${i + 1} of 11`));
+  assert.deepEqual(plan.map((s) => `${s.number} of ${s.of}`), Array.from({ length: 7 }, (_, i) => `${i + 1} of 7`));
   assert.equal(plan[0].partName, "What’s on the desk");
-  assert.equal(plan[0].nextPart, 7);
-  assert.equal(plan[7].partName, "Changing the desk");
+  assert.equal(plan[0].nextPart, 6);
+  assert.equal(plan[6].partName, "Changing the desk");
   assert.equal(plan.at(-1).nextPart, null);
-  // Where the browser keeps no notebook, My Notes is left out.
+  // Where the browser keeps no notebook, Notes and the two collection cards
+  // (a collection is kept in the notebook) are left out.
   const bare = planTour({ available: all, canKeep: false, steps: DESK_TOUR_STEPS, parts: DESK_TOUR_PARTS });
-  // My Notes, the two collection cards and New sheet (a sheet and a collection are kept in the notebook) are left out.
-  assert.deepEqual(bare.map((s) => s.id), ["panes", "sync", "stay", "sheets", "title", "add", "layout"]);
-  // A step whose target isn't there (no room for another pane) is left out.
+  assert.deepEqual(bare.map((s) => s.id), ["panes", "sync", "sheets", "title"]);
+  // A step the page says it can't show is left out.
   const cramped = new Set(all);
-  cramped.delete("add");
-  assert.ok(!planTour({ available: cramped, steps: DESK_TOUR_STEPS, parts: DESK_TOUR_PARTS }).some((s) => s.id === "add"));
+  cramped.delete("collect");
+  assert.ok(!planTour({ available: cramped, steps: DESK_TOUR_STEPS, parts: DESK_TOUR_PARTS }).some((s) => s.id === "collect"));
 });
 
 test("Audit 7's wording: the desk tour's cards name what the page has now, and the notebook tour's first names Add to sheet", () => {
@@ -442,11 +445,13 @@ test("Audit 7's wording: the desk tour's cards name what the page has now, and t
   // TR7-5: the Sheets card links the Sheets tour, as My Notes links the notebook tour.
   assert.equal(desk("sheets").more, "See one made, printed, and presented: the Sheets tour");
   assert.ok(desk("mine").more);
-  // TR7-1: seven templates since Audit 5, so the card lists none of them in full.
-  assert.doesNotMatch(stepBody(desk("newsheet"), null), /sermon preparation, a class session/);
+  // TR7-1: seven templates since Audit 5, so no card lists them in full (the
+  // chooser's own card went in Phase 9b, with the chooser on /desk).
+  for (const s of DESK_TOUR_STEPS) assert.doesNotMatch(stepBody(s, null), /sermon preparation, a class session/, s.id);
   // TR7-2: Full screen (E43) and My notebook page are in the title menu; E68:
-  // the card names the command row first, New collection (D13) included.
-  assert.match(stepBody(desk("title"), null), /^Under the header: Add pane, Layout, New sheet, New collection, Print, and Help\./);
+  // the card names the command row first, New collection (D13) included, and
+  // since Phase 9b the pane count in place of Add pane and Layout.
+  assert.match(stepBody(desk("title"), null), /^Under the header: Panes \(one, two, or three\), New sheet, New collection, Print, and Help\./);
   assert.match(stepBody(desk("title"), null), /full screen/);
   assert.match(stepBody(desk("title"), null), /My Notebook/);
   // E180: the title menu has no "My collections"; each pane's header opens its page.
@@ -461,11 +466,12 @@ test("D13's tour cards: two in the Study Desk tour, offered as new to a reader w
   // A collection is kept in the notebook, so both are left out where the browser keeps none.
   assert.ok(desk("collections").notebook && desk("collect").notebook);
   assert.match(stepBody(desk("collections"), null), /Nothing is copied/);
-  assert.match(stepBody(desk("collections"), null), /shown here only for the tour\.$/);
+  // A collection opens on its own page until Phase 9d draws it in Study.
+  assert.match(stepBody(desk("collections"), null), /“New collection…” under the header opens your collections\.$/);
   assert.equal(desk("collections").more, "More on the help page: How collections work");
   assert.match(stepBody(desk("collect"), null), /“Add to collection…”/);
   assert.match(stepBody(desk("collect"), null), /Nothing is added here\.$/);
-  // A reader who took the nine-card tour is offered just these two.
+  // A reader who took the nine-card tour (four of its cards gone since) is offered just these two.
   const nine = ["panes", "mine", "sync", "stay", "sheets", "title", "newsheet", "add", "layout"];
   const offer = tourOffer(JSON.stringify(nine), { steps: DESK_TOUR_STEPS });
   assert.equal(offer.kind, "new");

@@ -28,11 +28,13 @@ test("pageLinkText: the link to /search says what it does before and after a sea
   assert.equal(pageLinkText("loved"), "See results on the search page");
 });
 
-test("passageMoveMessage: says which LIT pane took the passage (E34)", () => {
-  assert.equal(passageMoveMessage("moved", "John 3:16"), "The LIT pane moved to John 3:16.");
-  assert.equal(passageMoveMessage("opened", "John 3:16"), "A LIT pane opened at John 3:16.");
-  assert.equal(passageMoveMessage("placed", "John 3:16"), "", "the notice says it (E127)");
-  assert.equal(passageMoveMessage("replaced", "John 3:16"), "", "the undo bar says it (E127)");
+test("passageMoveMessage: says which LIT tab took the passage (E34; Featherboa's Phase 9b)", () => {
+  assert.equal(passageMoveMessage("moved", "John 3:16"), "The LIT tab moved to John 3:16.");
+  assert.equal(passageMoveMessage("opened", "John 3:16"), "A LIT tab opened at John 3:16.");
+  // Nothing is replaced since Phase 9b (SD-30), so a passage is moved to or
+  // opened, and nothing else is said.
+  assert.equal(passageMoveMessage("placed", "John 3:16"), "");
+  assert.equal(passageMoveMessage("replaced", "John 3:16"), "");
   assert.equal(passageMoveMessage(null, "John 3:16"), "");
 });
 
@@ -134,11 +136,11 @@ test("nextPage: 20 at a time", () => {
   assert.deepEqual(nextPage(0, 3), { shown: 3, hidden: 0 });
 });
 
-test("E127: replacedMessage names each kind as its menu does, and what else happened", () => {
+test("E127: replacedMessage names each kind as its tab does, and what else happened (the parked Collections pane's)", () => {
   assert.equal(replacedMessage("sheet", "greek"), "Sheets shown in place of Greek.");
   assert.equal(replacedMessage("sheet", "verse"), "Sheets shown in place of This verse.");
   assert.equal(replacedMessage("search", "footnotes"), "Search shown in place of Footnotes.");
-  assert.equal(replacedMessage("greek", "mine"), "Greek shown in place of My Notes.");
+  assert.equal(replacedMessage("greek", "mine"), "Greek shown in place of Notes.");
   assert.equal(replacedMessage("lit", "greek", { at: "John 3:16" }), "The LIT shown at John 3:16 in place of Greek.");
   assert.equal(
     replacedMessage("sheet", "greek", { extra: "The LIT moved to Romans 1." }),
@@ -146,30 +148,42 @@ test("E127: replacedMessage names each kind as its menu does, and what else happ
   );
 });
 
-test("E127: noWayMessage says why and both ways on, and names the search only when it asked", () => {
+test("noWayMessage: a sheet and a collection open on their own page (Phase 9b), and the parked pane's reasons say why and both ways on", () => {
+  // Sheets and collections are places of their own (ST-65): until Phase 9d
+  // draws them inside Study, a sheet the Search pane made says where it is,
+  // with its page's link (desk-page.js's showSheet).
+  assert.equal(noWayMessage("sheet", "page"), "Sheets open on their own page.");
+  assert.equal(noWayMessage("sheet", "page", { search: true }), "Sheets open on their own page.", "the asker no longer matters");
+  assert.equal(noWayMessage("collection", "page"), "Collections open on their own page.");
+  assert.equal(noWayMessage("greek", "page"), "It opens on its own page.");
   assert.equal(
-    noWayMessage("sheet", "full", { search: true }),
-    "There’s no room for a Sheets pane, and no pane can make way: LIT panes, panes set to “Stay here,” and this search keep their places. Close a pane and try again, or open the sheet on its page.",
+    noWayMessage("sheet", "full"),
+    "There’s no room for a Sheets pane. Close a pane and try again, or open the sheet on its page.",
   );
   assert.equal(
     noWayMessage("search", "full"),
-    "There’s no room for a Search pane, and no pane can make way: LIT panes and panes set to “Stay here” keep their places. Close a pane and try again, or use the search page.",
+    "There’s no room for a Search pane. Close a pane and try again, or use the search page.",
   );
-  assert.match(noWayMessage("greek", "window", { search: true }), /^There’s no room for a Greek pane in a window this size, and no pane can make way: .*Make the window larger or close a pane and try again, or open the word on its page\.$/);
-  for (const kind of ["lit", "sheet", "greek", "search"]) {
+  assert.equal(
+    noWayMessage("greek", "window"),
+    "There’s no room for a Greek pane in a window this size. Make the window larger or close a pane and try again, or open the word on its page.",
+  );
+  for (const kind of ["lit", "sheet", "greek", "search", "mine", "collection"]) {
     for (const reason of ["full", "window"]) {
       const text = noWayMessage(kind, reason);
       assert.match(text, /close a pane and try again, or /i, `${kind} ${reason}: both ways`);
       assert.doesNotMatch(text, /—/);
+      // No pane is set to stay since Phase 9b: a tab follows reading or doesn't (CT-12).
+      assert.doesNotMatch(text, /Stay here|make way/);
     }
   }
 });
 
-test("D13: a Collections pane that asked names itself, and a Collections pane has its own words", () => {
-  assert.match(noWayMessage("lit", "full", { collection: true }), /“Stay here,” and this collection keep their places\./);
+test("D13: a Collections pane has its own words, whoever asked", () => {
+  assert.equal(noWayMessage("lit", "full", { collection: true }), noWayMessage("lit", "full"));
   assert.equal(
     noWayMessage("collection", "full"),
-    "There’s no room for a Collections pane, and no pane can make way: LIT panes and panes set to “Stay here” keep their places. Close a pane and try again, or open the collection on its page.",
+    "There’s no room for a Collections pane. Close a pane and try again, or open the collection on its page.",
   );
   assert.equal(noWayLinkLabel("collection"), "Open the collection");
 });

@@ -84,9 +84,10 @@ test("the desk's fields, cards and controls stand apart from what they sit on (E
   // Controls are the kit's, which holds every state to 4.5:1 words and 3:1
   // edges (test/featherboa-kit.test.js; test/desk-buttons-css.test.js holds
   // the desk's inventory): the template choices are list rows, the command
-  // row and the panes' lock plain buttons, and the chips tinted.
+  // row's buttons plain, and the chips tinted. A pane's row of tabs is the
+  // kit's by class (study-tabs.js), with no other name (Phase 9b).
   takes("row", [".desk-sheet__from-item"]);
-  takes("plain", [".desk-cmdrow__btn", ".desk-pane__pin", ".desk-sheet__btn:not(.desk-sheet__btn--primary, [data-focus-key^=\"delete\"])"]);
+  takes("plain", [".desk-cmdrow__btn", ".desk-sheet__btn:not(.desk-sheet__btn--primary, [data-focus-key^=\"delete\"])"]);
   takes("tinted", [".desk-pin", ".desk-sheet__chip"]);
   // The layers' dark values are declared in both of desk.css's dark blocks;
   // the buttons' own (--desk-control and the rest) went with the kinds.
@@ -98,7 +99,7 @@ test("the desk's fields, cards and controls stand apart from what they sit on (E
 // Featherboa's grays (Phase 1, "Color") put both in the third ink, which is
 // 5.1:1 on the page by day and 5.7:1 or more by night.
 test("small secondary text takes the third ink, 4.5:1 or more on every surface (XA8-3)", () => {
-  for (const sel of [".desk-cmds__hint", ".desk-item__kind", ".desk-sheet__saved", ".desk-sheet__from-kind", ".desk-title__hint--about"]) {
+  for (const sel of [".desk-cmds__hint", ".desk-item__kind", ".desk-sheet__saved", ".desk-sheet__from-kind"]) {
     assert.match(rule(sel), /color:\s*rgba\(var\(--ink-rgb\), var\(--text-3-alpha\)\)/, sel);
   }
 });

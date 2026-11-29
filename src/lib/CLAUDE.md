@@ -123,11 +123,10 @@
                      #   over the notes', bookmarks', and highlights'
                      #   settings (desk-marks); the Greek tab's helpers
                      #   (desk-greek) and a note started from its words
-                     #   (desk-note-from-greek); /desk's panes and their
-                     #   layouts (desk-layout, which Phase 9b retires for
-                     #   desk-study: Study's places, panes, and tabs, the
-                     #   saved state under the same key, and the old
-                     #   tree's migration), the passages they show
+                     #   (desk-note-from-greek); Study's places, panes,
+                     #   and tabs (desk-study: the model, the saved state
+                     #   under the old layout's key, and the migration of
+                     #   the old tree of split panes), the passages they show
                      #   (desk-passage), the search pane's rules
                      #   (desk-search-pane), and what each LIT pane's text
                      #   shows (desk-lit-marks; its corpus and text are

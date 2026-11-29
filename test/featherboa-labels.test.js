@@ -26,7 +26,6 @@ export const LATER = new Map([
   ["src/lib/desk-export.mjs", 10], // the Notebook
   ["src/lib/desk-first-stage.mjs", 13], // first visit, the tours, and help
   ["src/lib/desk-first-use.mjs", 13], // first visit, the tours, and help
-  ["src/lib/desk-layout.mjs", 9], // Study's frame
   ["src/lib/desk-lit-marks.mjs", 10], // the Notebook
   ["src/lib/desk-print-part.mjs", 11], // Sheets
   ["src/lib/desk-search-pane.mjs", 9], // Study's search pane
@@ -58,7 +57,6 @@ export const LATER = new Map([
   ["src/scripts/desk/collections/collection-view.js", 11], // collections
   ["src/scripts/desk/collections/collections-popover.js", 11], // collections
   ["src/scripts/desk/collections/new-collection.js", 11], // collections
-  ["src/scripts/desk/command-row.js", 9], // Study's frame
   ["src/scripts/desk/desk-page.js", 9], // Study's frame
   ["src/scripts/desk/desk-panes.js", 9], // Study's frame: "on its Scripture page" (ST-10)
   ["src/scripts/desk/desk-tour.js", 13], // first visit, the tours, and help

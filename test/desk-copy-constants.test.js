@@ -14,7 +14,7 @@ import { TRASH_DAYS } from "../src/lib/desk-records.mjs";
 import { DESK_TOUR_STEPS, REMIND_AFTER_DAYS } from "../src/lib/desk-first-use.mjs";
 import { MAX_TERMS } from "../src/lib/greek-query.mjs";
 import { MAX_FOLLOWING } from "../src/lib/desk-bookmarks.mjs";
-import { MAX_PANES } from "../src/lib/desk-layout.mjs";
+import { MAX_PANES } from "../src/lib/desk-study.mjs";
 import { FOLLOW_LIMIT_REACHED } from "../src/lib/desk-bookmark-change.mjs";
 import { numberWord } from "../src/lib/desk-wording.mjs";
 
@@ -88,13 +88,17 @@ test("the bookmark limit's sentences are built from MAX_FOLLOWING (CP3-2, CP3-3)
   }
 });
 
-test("the Add pane tour step's \"Four panes fit\" is built from MAX_PANES (CP3-5)", () => {
-  const add = DESK_TOUR_STEPS.find((s) => s.id === "add");
-  assert.ok(add, "the Study Desk tour has an Add pane step");
-  assert.ok(
-    add.body.default.includes(`${numberWord(MAX_PANES, { capital: true })} panes fit when the window has room.`),
-    "the step names MAX_PANES",
-  );
-  assert.match(read("src/lib/desk-first-use.mjs"), /import \{ MAX_PANES \} from "\.\/desk-layout\.mjs"/);
-  assert.doesNotMatch(read("src/lib/desk-first-use.mjs"), /Four panes fit/);
+// Add pane and its tour card went in Featherboa's Phase 9b; the commands card
+// names the pane count's choices instead.
+test("the commands card's \"Panes (one, two, or three)\" is built from MAX_PANES (CP3-5)", () => {
+  const card = DESK_TOUR_STEPS.find((s) => s.id === "title");
+  assert.ok(card, "the Study Desk tour has its commands card");
+  assert.equal(DESK_TOUR_STEPS.find((s) => s.id === "add"), undefined, "no Add pane card");
+  const words = Array.from({ length: MAX_PANES }, (_, i) => numberWord(i + 1));
+  const list = words.length < 3 ? words.join(" or ") : `${words.slice(0, -1).join(", ")}, or ${words.at(-1)}`;
+  assert.ok(card.body.default.includes(`Panes (${list})`), "the card names MAX_PANES");
+  const src = read("src/lib/desk-first-use.mjs");
+  assert.match(src, /import \{ MAX_PANES \} from "\.\/desk-study\.mjs"/);
+  const code = src.replace(/\/\*[\s\S]*?\*\//g, "").split("\n").filter((line) => !line.trimStart().startsWith("//")).join("\n");
+  assert.doesNotMatch(code, /Four panes fit|one, two, or three/, "no typed count");
 });

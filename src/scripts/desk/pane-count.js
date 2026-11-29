@@ -1,0 +1,70 @@
+// src/scripts/desk/pane-count.js
+//
+// "Panes 1 2 3" (Featherboa, Phase 9b; SITE-FEATHERBOA.md, "Panes of tabs";
+// SD-15 to SD-17): how many panes Scripture shows, in words and always in
+// view. It sits in the command row until 9c moves it to the title row. The
+// count drawn is pressed. A count the window can't hold is the kit's
+// unavailable choice: dimmed, `aria-disabled`, and its reason, "Needs a wider
+// window," is its description, so a keyboard reader hears it on Tab and a
+// pointer sees it in the tooltip; pressing it does nothing but say so. A
+// saved count wider than the window isn't lost: the page draws the largest
+// count that fits, which is the one pressed here, and keeps the saved one.
+
+import { make } from "./dom.js";
+import { setTip } from "../tip.js";
+
+const WHY = { wider: "Needs a wider window" };
+
+/**
+ * @param {{ onChoose: (count: number) => void, announce?: (text: string) => void }} options
+ * @returns {{ el: HTMLElement, buttons: HTMLButtonElement[],
+ *   update: (state: { fits: { count: number, fits: boolean, reason: string | null }[], shown: number }) => void }}
+ */
+export function createPaneCount({ onChoose, announce = () => {} }) {
+  const el = make("div", "desk-count");
+  el.setAttribute("role", "group");
+  const label = make("span", "desk-count__label", "Panes");
+  label.id = "deskCountLabel";
+  el.setAttribute("aria-labelledby", label.id);
+  const choices = make("span", "kit-choices desk-count__choices");
+  const buttons = [1, 2, 3].map((n) => {
+    const b = make("button", "kit-tab desk-count__choice", String(n));
+    b.type = "button";
+    b.dataset.count = String(n);
+    b.setAttribute("aria-label", n === 1 ? "1 pane" : `${n} panes`);
+    b.setAttribute("aria-pressed", "false");
+    const why = make("span", "sr-only desk-count__why");
+    why.id = `deskCountWhy-${n}`;
+    b.addEventListener("click", () => {
+      if (b.getAttribute("aria-disabled") === "true") {
+        announce(`${b.getAttribute("aria-label")}: ${why.textContent.toLowerCase()}.`);
+        return;
+      }
+      onChoose(n);
+    });
+    choices.append(b, why);
+    return b;
+  });
+  el.append(label, choices);
+
+  function update({ fits, shown }) {
+    for (const b of buttons) {
+      const n = Number(b.dataset.count);
+      const f = fits.find((c) => c.count === n);
+      const why = f && !f.fits ? (WHY[f.reason] ?? WHY.wider) : "";
+      const note = b.nextElementSibling;
+      note.textContent = why;
+      if (why) {
+        b.setAttribute("aria-disabled", "true");
+        b.setAttribute("aria-describedby", note.id);
+      } else {
+        b.removeAttribute("aria-disabled");
+        b.removeAttribute("aria-describedby");
+      }
+      setTip(b, why);
+      b.setAttribute("aria-pressed", String(n === shown));
+    }
+  }
+
+  return { el, buttons, update };
+}

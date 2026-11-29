@@ -121,7 +121,9 @@ test("running text adds the tray's line spacing; bars, controls and a sheet's pa
   // one on purpose: a bar, whose height must not move with the setting; a
   // control (one of the kit's names), for the same reason; and a sheet's
   // passage, which is the sheet's and not the pane's.
-  const kept = /^\.desk-pane__head, \.desk-passage, \.desk-panel__head, \.desk-panel__tabs$|desk-sheet__words/;
+  // (A pane's row of tabs is the kit's, at the kit's own line, in
+  // desk-panes.css since Phase 9b.)
+  const kept = /^\.desk-passage, \.desk-panel__head, \.desk-panel__tabs$|desk-sheet__words/;
   for (const [name, css] of [["desk.css", desk], ["desk-search.css", search]]) {
     const plain = [];
     for (const [sel, ruleBody] of screenRules(css)) {
@@ -130,7 +132,7 @@ test("running text adds the tray's line spacing; bars, controls and a sheet's pa
     }
     assert.deepEqual(plain, [], `${name}: add var(--desk-leading, 0) to a block of text's line height`);
   }
-  assert.match(body(".desk-pane__head, .desk-passage, .desk-panel__head, .desk-panel__tabs"), /line-height:\s*1\.5;/);
+  assert.match(body(".desk-passage, .desk-panel__head, .desk-panel__tabs"), /line-height:\s*1\.5;/);
 });
 
 test("a pane sets its size once, so the LIT's text is scaled once", () => {

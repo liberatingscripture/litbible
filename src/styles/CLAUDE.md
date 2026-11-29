@@ -689,6 +689,16 @@
   records, and with every menu, window, and tab opened**
   (`scripts/kit-audit.js`): E159's sweep of empty pages missed the
   collections page's buttons and the Highlight swatches (E169).
+- **Scripture's panes of tabs have their own stylesheet, `desk-panes.css`**
+  (Featherboa's Phase 9b): the panes, each pane's row of tabs and its
+  "N more," the tabs' menus, the lines between the panes, and "Panes 1 2
+  3." `boot.js` adds it beside `desk.css` as `style[data-desk-panes]`, for
+  the same reason (`src/scripts/desk/CLAUDE.md`, rule 2). A new rule for
+  how Study's panes are laid out goes there, never back in `desk.css`;
+  what a tab shows (the LIT's text and its measure, Notes, the Greek)
+  stays in `desk.css`. `featherboa-sizes` and `featherboa-spacing` hold
+  it whole: tokens only. The open tab of a pane that isn't the working
+  one is underlined in ink, not green: `.kit-tabs--away` in `kit.css`.
 
 ## Site 2.0 is gone
 

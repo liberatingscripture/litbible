@@ -25,7 +25,8 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-import { LAYOUT_KEY } from "../src/lib/desk-layout.mjs";
+// Study's state (desk-study.mjs, Featherboa's Phase 9b) keeps the old layout's key.
+import { STATE_KEY as LAYOUT_KEY } from "../src/lib/desk-study.mjs";
 import { GREEK_NOTES_KEY } from "../src/lib/desk-greek-notes.mjs";
 import { SYNC_DB } from "../src/lib/desk-sync-link.mjs";
 
@@ -139,7 +140,7 @@ test("every key /privacy names in code is still in the code", () => {
   }
 });
 
-test("the two keys the layout and Greek-notes rules export are the ones /privacy names", () => {
+test("the two keys Study's state and the Greek-notes rules export are the ones /privacy names", () => {
   assert.ok(privacy.includes(`<code>${LAYOUT_KEY}</code>`));
   assert.ok(privacy.includes(`<code>${GREEK_NOTES_KEY}</code>`));
 });

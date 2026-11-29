@@ -2546,6 +2546,124 @@ Entered by the run:
   spacing (2a713798), so an introduction's lines sit closer: 27 pixels
   apart in place of 32 at Medium. Other choice: the old lines.
   Recommendation: as built.
+- **Q197. The following control** (SD-26, CT-12, KT-15). SD-26 puts “Pin
+  to this passage” in More; CT-12 and KT-15 make “Follow reading” a switch
+  in place of “Stay here,” the kit's one round control. The model keeps
+  one state (`pin`). Meanwhile: the switch alone, a `kit-switch` line in
+  More on a tab that follows (Notes, This verse, Footnotes, Greek), on by
+  default; off keeps the tab at the passage it shows, which its passage
+  bar names, and the row marks nothing. Other choice: both, two controls
+  for one state; or the pin alone, which leaves KT-15's switch no home.
+  Cost: one line. Recommendation: as built.
+- **Q198. Nothing marks the LIT tab the others follow** (SD-23, SD-34).
+  With two LIT panes open, the old page flagged the followed one
+  “Leading,” with a tooltip; the record keeps no flag, and tabs are plain
+  words. Meanwhile: no mark. The others follow the LIT tab last moved in,
+  by pointer, key, wheel, or focus (opening a tab doesn't count), and a
+  following tab's bar names its passage. Other choice: a quiet mark, or
+  words in the tab's accessible name. Cost: small. Recommendation: as
+  built.
+- **Q199. The LIT tab keeps its passage bar under the row** (SD-22,
+  SD-39). Meanwhile: only ‹ › moved into the row; the field, “Show ▾,”
+  “Open on its page,” and the way back stay on a bar under it, and
+  following tabs keep their bars. Other choice: move them now, the field
+  to 9c's picker and the rest into More. Cost: they would move twice,
+  since SD-39 redraws the LIT tab. Recommendation: leave them until SD-39
+  (9b2).
+- **Q200. A saved count wider than the window** (SD-15, SD-17, SD-33).
+  Meanwhile: the page draws the largest count that fits and keeps the
+  saved one; the tabs of panes not drawn go at the end of the last drawn
+  pane. The drawn count is pressed, pressing it saves it, and a wider
+  window brings the saved count back. Other choice: keep those tabs out of
+  view. Cost: none. Recommendation: as built.
+- **Q201. A tab brought forward over the one that asked** (SD-24, SD-30).
+  A new reader's second pane holds This verse and Greek, and “/” opens
+  Search there too, so a word in This verse's Greek, or a Greek search
+  result, brings the Greek tab forward over the tab that asked, and the
+  next result is a click on Search away. The old page kept a Search pane
+  in view. Meanwhile: as SD-30 says. Other choice: where the two share a
+  pane, choose the word in the Greek tab without bringing it forward; the
+  LIT tab still moves to the verse. Cost: one condition. Recommendation:
+  as built for This verse; the other choice for a Greek result, since a
+  reader works down a list of results, built with SD-42 (9b2).
+- **Q202. This verse's Greek word with no Greek tab at its chapter**
+  (SD-30, SD-34). Before, a notice asked the reader to open a Greek pane.
+  Meanwhile: a Greek tab opens in the working pane at the word, following,
+  or pinned to the verse when the word's chapter isn't the followed one.
+  Other choice: the notice. Cost: none. Recommendation: as built.
+- **Q203. Sheets and collections until 9d** (ST-65). Meanwhile: “New
+  sheet…” opens /sheets/?new, and “New collection…” /collections/ (which
+  has no `?new`); /desk/?sheet= and ?collection= forward to /sheets/?id=
+  and /collections/?id=, and ?sheet-tour to /sheets/?sheet-tour; a Search
+  tab's new sheet says “Sheets open on their own page.” with “Open the
+  sheet”; “Add to sheet…” already linked to the sheet's page; and “Open
+  the collection” opens the Collections page. Other choice: hide those
+  items until 9d. Cost: none. Recommendation: as built.
+- **Q204. The tours' cards about split panes** (SD-58 to SD-62).
+  Meanwhile: Study's tour drops its cards for “Stay here,” Add pane, the
+  New sheet chooser in a pane, and the Layout window; its Sheets and
+  Collections cards point at the command row's links; the kept cards'
+  words were made true, and no `since` moved. The Sheets tour no longer
+  runs on /desk. Other choice: new cards now. Recommendation: as built;
+  Phase 13 rewrites the tours.
+- **Q205. The lines' words** (SD-35, CT-13, ST-08). The old steps named
+  panes by kind (“Make the LIT wider”), and the reset said “Make the
+  columns the same width.” Meanwhile: “Resize left and middle panes,” its
+  menu “Pane widths,” the steps “Widen left pane” and “Widen middle pane,”
+  and “Reset widths.” Other choice: the old words with “pane.” Cost: none.
+  Recommendation: as built.
+- **Q206. A tab keeps room for its hidden ×** (SD-25, SD-27). Meanwhile:
+  the row never shifts under the pointer; with three panes at 1440, the
+  middle pane folds two of its four tabs into “2 more.” Other choice: the
+  × takes room only while shown, so more tabs fit, but the row reflows on
+  hover. Cost: one rule. Recommendation: as built.
+- **Q207. “3” dims below about 898 pixels, not at 900** (SD-16, SD-17).
+  Three 280-pixel panes and their two 6-pixel lines need 852, and a
+  900-pixel window leaves them 853, so “3” is still offered at 900, where
+  the brief expected it dimmed; the dimming was checked at 880. Meanwhile:
+  the model's arithmetic. Other choice: a larger minimum. Recommendation:
+  as built; 9c's sidebar takes its width from the panes.
+- **Q208. An empty working pane shows no green** (SD-24, SD-29). When the
+  reader closes the working pane's last tab, new things still open there,
+  but no underline shows it. Meanwhile: “This pane is empty.” and the
+  list. Other choice: a green mark on the empty working pane. Cost: one
+  rule. Recommendation: as built.
+- **Q209. The ink underline is the kit's** (SD-23, SD-24). Meanwhile:
+  `.kit-tabs--away` in kit.css. Other choice: a rule in desk-panes.css.
+  Recommendation: as built, since the kit owns how its tabs look.
+- **Q210. The tab row at the kit's sizes** (SD-22, E109). The old pane
+  header took the pane's size, which the Display tray scales
+  (`--desk-ui`). Meanwhile: the row, its menus, and the count stay at the
+  kit's sizes, and a tab's body still scales. Other choice: scale the row.
+  Cost: one rule. Recommendation: as built.
+- **Q211. A Search tab's question over a reload** (SD-20, SD-38). The
+  model saves only what `checkTab` lists, and today's Search “keeps
+  nothing of a search.” Meanwhile: a hidden tab keeps its body while the
+  page is open, but a reload opens Search tabs empty. Other choice: add
+  `query` to `checkTab` and run it again on load. Cost: a line and its
+  test, and a hook in search-pane.js. Recommendation: the other choice,
+  built with SD-42 (9b2).
+- **Q212. CT-12's “Stop following”** (CT-12). The phrase is the moving
+  bookmark's link (`src/scripts/desk/CLAUDE.md`, “"Stop following" and
+  "Start following" are one quiet link”; BVJ, 2026-11-04; E44), not a
+  tab's control; the old panes said only “Stay
+  here.” Meanwhile: the link unchanged. Other choice: a switch on the
+  bookmark too. Recommendation: as built.
+- **Q213. /privacy's line for `lit-desk-layout`** (SD-58 to SD-63). The
+  line still describes the old panes: “how you arranged the panes on the
+  Study Desk page, your default arrangement, the passages its panes show,
+  which sheet each sheet pane shows, and what each LIT pane’s ‘Show’ has
+  turned off.” The key is the same and stays on the device; since 9b it
+  holds no default arrangement and no sheet panes, but each pane's tabs,
+  the count, the widths, and which tabs follow. /privacy's words are
+  BVJ's. Meanwhile: the line as it is. Other choice: “how you’ve laid out
+  Study’s panes (how many it shows, the tabs in each and their widths, the
+  passages they show, and which stay at a passage rather than follow your
+  reading) and what each LIT tab’s ‘Show’ has turned off” (from 9b's
+  draft). Cost: one line, and an LSC issue at merge; not material (the
+  same key and the same kind of setting, never sent), so the effective
+  date stays. Recommendation: the new words, changed with Q88's line in
+  9e if BVJ approves them by then, else at Checkpoint B.
 
 ## Questions answered before the run
 

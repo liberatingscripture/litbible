@@ -28,6 +28,13 @@ const LATER = new Map([
  *  its Greek, in search as on /desk (Phase 12). */
 const LATER_RULE = /\.desk-|\.lit-window|\.greek-|\[lang="grc"\]/;
 
+/** Study's stylesheets a phase has redrawn, held whole: no rule in them
+ *  waits for a later phase, whatever its class says. */
+const WHOLE = new Set([
+  // Scripture's panes of tabs (Phase 9b).
+  "src/styles/desk-panes.css",
+]);
+
 /** Sizes that aren't text's, with why. */
 const NOT_TEXT = new Map([
   // The kit's field: 16px keeps a phone from zooming in on it (kit.css), and
@@ -65,7 +72,7 @@ function offList() {
       if (d.prop !== "font-size" && d.prop !== "font") continue;
       if (d.context.some((c) => /^@media print|^@page/.test(c) || /@media[^{]*\bprint\b/.test(c))) continue;
       const rule = d.context[d.context.length - 1] || "";
-      if (LATER_RULE.test(rule)) continue;
+      if (!WHOLE.has(rel) && LATER_RULE.test(rule)) continue;
       const value = (d.prop === "font" ? shorthandSize(d.value) : d.value.trim())?.replace(/\s*!important$/, "");
       if (value === null || value === undefined) continue;
       if (NOT_TEXT.get(rule) === value) continue;
@@ -79,6 +86,14 @@ function offList() {
 test("every text size is one of the ten (Checkpoint A)", () => {
   const bad = offList();
   assert.deepEqual(bad, [], `${bad.length} sizes off the ten:\n${bad.join("\n")}`);
+});
+
+test("a stylesheet held whole is read, rule by rule, and isn't waiting for a later phase", () => {
+  const read = new Set(styleSources().map((s) => s.rel));
+  for (const rel of WHOLE) {
+    assert.ok(read.has(rel), `${rel} is not among the stylesheets read`);
+    assert.ok(!LATER.has(rel), `${rel} is held whole and later too`);
+  }
 });
 
 test("the size reader takes the tokens and refuses the rest", () => {

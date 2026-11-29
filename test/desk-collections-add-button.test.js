@@ -260,11 +260,11 @@ test("a host with no way to the notebook's list has no fourth line", async () =>
   key(document.activeElement, "Escape");
 });
 
-test("a My Notes pane the desk can't open or puts in another's place is said as the other kinds are (E127)", () => {
-  assert.equal(replacedMessage("mine", "greek"), "My Notes shown in place of Greek.");
+test("a Notes pane the desk can't open or puts in another's place is said as the other kinds are (E127; named as its tab is since Phase 9b)", () => {
+  assert.equal(replacedMessage("mine", "greek"), "Notes shown in place of Greek.");
   const said = noWayMessage("mine", "full", { collection: true });
-  assert.match(said, /^There’s no room for a My Notes pane/);
-  assert.match(said, /this collection keep their places/);
+  assert.match(said, /^There’s no room for a Notes pane\. /);
+  assert.doesNotMatch(said, /Stay here|keep their places/, "no pane is set to stay since Phase 9b");
   assert.match(said, /or open My Notebook\.$/);
   assert.equal(noWayLinkLabel("mine"), "Open My Notebook");
 });

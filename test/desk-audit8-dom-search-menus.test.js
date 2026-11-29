@@ -5,7 +5,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { settle, window } from "./helpers/browser-env.mjs";
-import { originalLayout } from "../src/lib/desk-layout.mjs";
 
 const { createTitleMenu } = await import("../src/scripts/desk/title-menu.js");
 const { openCommands } = await import("../src/scripts/desk/notebook-search.js");
@@ -21,13 +20,9 @@ function titleMenu() {
   document.body.innerHTML = `<div class="desk-title"><h1><button type="button" class="desk-title__button" aria-expanded="false"><span>Study Desk</span></button></h1></div><div id="panes"></div>`;
   const wrap = document.querySelector(".desk-title");
   const titleButton = wrap.querySelector("button");
-  const layout = originalLayout();
   const menu = createTitleMenu({
     wrap,
     titleButton,
-    getLayout: () => layout,
-    panesBox: document.getElementById("panes"),
-    commit: () => {},
     announce: () => {},
     getTour: () => null,
     inTour: () => false,
@@ -56,98 +51,72 @@ for (const [name, text] of [["My Notebook", "notebook"], ["Send feedback on the 
   });
 }
 
-// ---- the command row (E68) ----
+// ---- the command row (E68; Featherboa's Phase 9b) ----
 
 const { createCommandRow } = await import("../src/scripts/desk/command-row.js");
 
-function commandRow({ width = 1400, height = 800 } = {}) {
-  document.body.innerHTML = `<div id="row"></div><div id="panes"></div>`;
-  const panesBox = document.getElementById("panes");
-  // A desk-sized room, so Add pane is available.
-  panesBox.getBoundingClientRect = () => ({ left: 0, top: 0, right: width, bottom: height, width, height });
-  let layout = originalLayout();
+function commandRow({ count = null } = {}) {
+  document.body.innerHTML = `<div id="row"></div>`;
   const opened = [];
   const row = createCommandRow({
     row: document.getElementById("row"),
-    getLayout: () => layout,
-    panesBox,
-    commit: (next) => { layout = next; },
-    announce: () => {},
-    inTour: () => false,
-    layoutWindow: { open: () => opened.push("layout"), close() {} },
+    count,
     printWindow: { open: () => opened.push("print"), close() {} },
   });
-  return { row, opened, layout: () => layout };
+  return { row, opened };
 }
 
-test("E68: the command row holds Add pane, Layout…, New sheet…, New collection…, Print… and Help, in words", () => {
-  const { row } = commandRow();
+const linkNamed = (row, words) => [...row.el.querySelectorAll("a.desk-cmdrow__btn")].find((a) => a.textContent.includes(words));
+
+test("E68 and Phase 9b: the command row holds the pane count, then New sheet…, New collection…, Print… and Help, in words", () => {
+  const count = document.createElement("div");
+  count.className = "desk-count";
+  const { row } = commandRow({ count });
+  same(row.el.firstElementChild, count, "the count comes first");
   const words = [...row.el.querySelectorAll(".desk-cmdrow__label")].map((n) => n.textContent);
-  assert.deepEqual(words, ["Add pane", "Layout…", "New sheet…", "New collection…", "Print…", "Help"]);
-  const help = row.el.querySelector("a.desk-cmdrow__btn");
+  assert.deepEqual(words, ["New sheet…", "New collection…", "Print…", "Help"]);
+  // The count replaces Add pane and Layout… (SD-15; "What goes from today's desk").
+  assert.doesNotMatch(row.el.textContent, /Add pane|Layout/);
+  const help = linkNamed(row, "Help");
   assert.equal(help.target, "_blank");
+  assert.equal(help.rel, "noopener noreferrer");
   assert.ok(help.textContent.includes("(opens in a new tab)"), "the new tab is said in words too");
   assert.ok(help.querySelector(".desk-newtab"), "and to the eye (E71)");
 });
 
-test("E68: Layout… and Print… open their windows", () => {
-  const { row, opened } = commandRow();
-  click(row.layoutButton);
-  click(row.printButton);
-  assert.deepEqual(opened, ["layout", "print"]);
-});
-
-test("E68: Add pane opens its menu at column or row, then the kinds; Escape steps back, then closes onto the button", () => {
+test("Phase 9b: New sheet… and New collection… open their pages in a new tab and add no pane (ST-65)", () => {
   const { row } = commandRow();
-  click(row.addButton);
-  assert.equal(row.addMenu.hidden, false);
-  assert.equal(row.addButton.getAttribute("aria-expanded"), "true");
-  const first = row.addMenu.querySelector("[role=menuitem]");
-  same(document.activeElement, first, "focus is on the first line");
-  assert.equal(first.textContent.trim().startsWith("Add column"), true);
-  click(first);
-  assert.ok([...row.addMenu.querySelectorAll("[role=menuitem]")].some((b) => b.querySelector("svg[data-icon=back]") && b.textContent.trim() === "Add column"), "the kinds, with a way back");
-  const esc = () => row.addMenu.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
-  document.activeElement.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
-  assert.ok(!row.addMenu.querySelector("svg[data-icon=back]"), "back at column or row");
-  assert.equal(row.addMenu.hidden, false);
-  esc();
-  assert.equal(row.addMenu.hidden, true);
-  same(document.activeElement, row.addButton, "focus is back on Add pane");
-});
-
-test("D13, decision 28: New collection… adds a Collections pane and asks it to open its New collection form (E190)", () => {
-  const { row, layout } = commandRow();
-  const asked = [];
-  const hear = (e) => asked.push(e.detail);
-  document.addEventListener("desk:collection-new", hear);
-  const button = [...row.el.querySelectorAll(".desk-cmdrow__btn")].find((b) => b.textContent.includes("New collection…"));
-  click(button);
-  document.removeEventListener("desk:collection-new", hear);
-  const made = layout().root.children?.find((n) => n.pane?.kind === "collection")?.pane;
-  assert.ok(made, "a Collections pane was added as a column");
-  assert.equal(asked.length, 1);
-  assert.equal(asked[0].paneId, made.id);
-  // The form opens in the pane, and its Cancel gives focus to the pane's own
-  // button, as New sheet…'s templates do, so the event names no button here.
-  assert.equal(asked[0].back, undefined);
-  // With a Collections pane open, it uses that one and adds nothing.
-  const before = layout();
-  assert.equal(row.newCollection(), made.id);
-  assert.equal(layout(), before);
-});
-
-test("D13, decision 28: with no room for a pane, New collection… is disabled and says why", () => {
-  const { row } = commandRow({ width: 500, height: 200 });
-  const button = [...row.el.querySelectorAll(".desk-cmdrow__btn")].find((b) => b.textContent.includes("New collection…"));
-  assert.equal(button.getAttribute("aria-disabled"), "true");
-  assert.match(button.querySelector(".desk-cmdrow__why").textContent, /^Unavailable: /);
+  const where = (a) => {
+    const u = new URL(a.getAttribute("href"), "http://localhost/");
+    return u.pathname + u.search;
+  };
+  const sheet = linkNamed(row, "New sheet…");
+  const collection = linkNamed(row, "New collection…");
+  assert.equal(where(sheet), "/sheets/?new", "the Sheets page at its template chooser");
+  assert.equal(where(collection), "/collections/");
+  for (const a of [sheet, collection]) {
+    assert.equal(a.target, "_blank");
+    assert.equal(a.rel, "noopener noreferrer");
+    assert.ok(a.textContent.includes("(opens in a new tab)"));
+  }
   let asked = 0;
   const hear = () => asked++;
   document.addEventListener("desk:collection-new", hear);
-  click(button);
+  document.addEventListener("desk:sheet-new", hear);
+  for (const a of [sheet, collection]) {
+    a.addEventListener("click", (e) => e.preventDefault(), { once: true });
+    click(a);
+  }
   document.removeEventListener("desk:collection-new", hear);
-  assert.equal(asked, 0);
+  document.removeEventListener("desk:sheet-new", hear);
+  assert.equal(asked, 0, "no pane is asked to open a form");
+});
+
+test("E68: Print… opens its window", () => {
+  const { row, opened } = commandRow();
+  assert.equal(row.printButton.getAttribute("aria-haspopup"), "dialog");
+  click(row.printButton);
+  assert.deepEqual(opened, ["print"]);
 });
 
 // ---- the Notebook actions window ----

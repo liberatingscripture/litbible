@@ -15,7 +15,7 @@
 // floating offer. Where the notebook is kept is the foot line's first state,
 // and the tour waits behind "Start here" and the empty state's "Show me how."
 
-import { MAX_PANES } from "./desk-layout.mjs";
+import { MAX_PANES } from "./desk-study.mjs";
 import { numberWord } from "./desk-wording.mjs";
 
 export * from "./desk-reminder.mjs";
@@ -58,7 +58,11 @@ export const TOUR_LINK = "/john-3/?desk-tour";
 /** The start of the Study Desk tour: `?desk-tour` on /desk starts it after load. */
 export const DESK_TOUR_LINK = "/desk/?desk-tour";
 
-/** The start of the Sheets tour (E63): `?sheet-tour` on /desk starts it after load. */
+/**
+ * The Sheets tour's old address on /desk (E63), which forwards to the Sheets
+ * page's since sheets left Scripture's panes (Featherboa's Phase 9b): kept
+ * so a link to it still starts the tour.
+ */
 export const SHEET_TOUR_LINK = "/desk/?sheet-tour";
 
 /** The Sheets tour on the Sheets page, which runs it too (E63): `?sheet-tour` on /sheets. */
@@ -438,12 +442,26 @@ export function planTour({ available, only = null, view = null, canKeep = true, 
  */
 export const DESK_TOUR_PARTS = ["What’s on the desk", "Changing the desk"];
 
+/** "one, two, or three": the counts the pane count offers, in words (CP3-5: never typed). */
+function countsInWords(n) {
+  const words = Array.from({ length: n }, (_, i) => numberWord(i + 1));
+  if (words.length < 3) return words.join(" or ");
+  return `${words.slice(0, -1).join(", ")}, or ${words.at(-1)}`;
+}
+
 /**
  * The steps, in order. Unlike the notebook tour's they have no `views`: /desk
  * is one page. Like it, they act on the real page and leave nothing behind:
- * the desk shows its original layout for the tour, nothing is saved while it
- * runs, and the reader's own layout comes back at the end. `notebook` marks a
- * step that needs the notebook kept (My Notes), left out where it isn't.
+ * Study shows the panes a new reader starts with for the tour, nothing is
+ * saved while it runs, and the reader's own panes come back at the end.
+ * `notebook` marks a step that needs the notebook kept (Notes), left out
+ * where it isn't.
+ *
+ * Featherboa's Phase 9b took out the steps whose subject went with the tree
+ * of split panes (Stay here, New sheet's chooser in a pane, Add pane, and
+ * Layout); the Sheets and Collections cards point at the command row's
+ * links, since sheets and collections open on their own pages until Phase
+ * 9d. A stored list's retired ids are ignored. Phase 13 rewrites the tour.
  */
 export const DESK_TOUR_STEPS = [
   {
@@ -453,7 +471,7 @@ export const DESK_TOUR_STEPS = [
     title: "Your panes",
     body: {
       default:
-        "Each pane shows one thing: the LIT, the Greek, your notes, and more. A pane’s name is a menu for showing something else there. Drag a pane by its header to move it, and × closes it. For the tour the desk shows its original layout, and yours comes back at the end.",
+        "Each pane is a row of tabs, and each tab shows one thing: the LIT, the Greek, your notes, and more. More, at the end of a row, opens something else in the pane or moves the tab there; drag a tab onto another pane to move it, and × closes it. For the tour, Study shows the panes a new reader starts with, and yours come back at the end.",
     },
   },
   {
@@ -461,10 +479,10 @@ export const DESK_TOUR_STEPS = [
     part: 0,
     since: "e24",
     notebook: true,
-    title: "My Notes",
+    title: "Notes",
     body: {
       default:
-        "What you’ve kept in the chapter you’re reading, or everything: notes, highlights, bookmarks, and pinned footnotes. A bookmark can “Move as I read,” so it keeps your place through a book.",
+        "What you’ve kept in the chapter you’re reading: notes, highlights, bookmarks, and pinned footnotes, with a link to all of it in the Notebook. A bookmark can “Move as I read,” so it keeps your place through a book.",
     },
     more: "See how to make them: the notebook tour",
   },
@@ -475,22 +493,11 @@ export const DESK_TOUR_STEPS = [
     title: "Reading in sync",
     body: {
       default:
-        "My Notes, This verse, Greek, and Footnotes follow the LIT pane. Move through the LIT, and they move with it. With two LIT panes open, as here for the tour, the one you selected most recently is marked with a flag.",
+        "Notes, This verse, Greek, and Footnotes follow the LIT. Move through the LIT, and they move with it. With two LIT tabs open, they follow the one you moved in last. Turn off “Follow reading” in a tab’s More, and it stays where it is.",
     },
   },
-  {
-    id: "stay",
-    part: 0,
-    since: "e24",
-    title: "Stay here",
-    body: {
-      default:
-        "The lock keeps a pane where it is while the LIT moves on, so a verse or a Greek word stays in view. Select it again to follow. It is on here only for the tour.",
-    },
-  },
-  // Sheets (E59; BVJ, 2026-11-08): what one is, with a Sheets pane shown. Its
-  // link opens the Sheets tour (Audit 7, TR7-5), as My Notes' opens the
-  // notebook tour.
+  // Sheets (E59; BVJ, 2026-11-08): what one is. Its link opens the Sheets
+  // tour (Audit 7, TR7-5), as Notes' opens the notebook tour.
   {
     id: "sheets",
     part: 0,
@@ -498,15 +505,13 @@ export const DESK_TOUR_STEPS = [
     title: "Sheets",
     body: {
       default:
-        "A sheet is a handout you make here: passages from the LIT, your own words, questions, and blanks to fill in. Print it, present it to a room, or share it as a link or a file. A Sheets pane is shown here only for the tour.",
+        "A sheet is a handout you make: passages from the LIT, your own words, questions, and blanks to fill in. Print it, present it to a room, or share it as a link or a file. “New sheet…” under the header starts one on the Sheets page.",
     },
     more: "See one made, printed, and presented: the Sheets tour",
   },
   // Collections (D13, decision 22's second answer; BVJ, 2026-11-19: "Add to
-  // the desk tour"): what one is, with a Collections pane shown as the Sheets
-  // card shows a Sheets pane, then the way in from the LIT pane, which this
-  // tour shows nowhere else. Both are new ids, so a reader who has taken the
-  // tour is offered the two of them. The rest (orders, headings, a label's
+  // the desk tour"): what one is, then the way in from the LIT, which this
+  // tour shows nowhere else. The rest (orders, headings, a label's
   // bookmarks) is the help page's, where the first card's link goes.
   {
     id: "collections",
@@ -516,7 +521,7 @@ export const DESK_TOUR_STEPS = [
     title: "Collections",
     body: {
       default:
-        "A collection gathers notes, highlights, bookmarks, sheets, and passages for one purpose, such as a class or a sermon series. Nothing is copied: change a note, and the collection shows the change. Select a reference in one, and the LIT pane goes there; “Add to sheet…” puts it all on a sheet. A Collections pane is shown here only for the tour.",
+        "A collection gathers notes, highlights, bookmarks, sheets, and passages for one purpose, such as a class or a sermon series. Nothing is copied: change a note, and the collection shows the change. “New collection…” under the header opens your collections.",
     },
     more: "More on the help page: How collections work",
   },
@@ -528,7 +533,7 @@ export const DESK_TOUR_STEPS = [
     title: "Adding to a collection",
     body: {
       default:
-        "Select a verse number in the LIT pane to open its menu: “Add to collection…” puts the verse in one of your collections, or a new one. In My Notes, a row’s “Collections…” does the same for what you’ve kept, and a collection’s own “Add” brings in a sheet or a label’s bookmarks. Nothing is added here.",
+        "Select a verse number in the LIT to open its menu: “Add to collection…” puts the verse in one of your collections, or a new one. In Notes, a row’s “Collections…” does the same for what you’ve kept, and a collection’s own “Add” brings in a sheet or a label’s bookmarks. Nothing is added here.",
     },
   },
   // The commands moved out of the title menu into a row under the header
@@ -540,41 +545,7 @@ export const DESK_TOUR_STEPS = [
     title: "The commands",
     body: {
       default:
-        "Under the header: Add pane, Layout, New sheet, New collection, Print, and Help. “Study Desk” above them is a menu for the rest: display options, full screen, My Notebook, and this tour.",
-    },
-  },
-  // How a sheet starts (E59): the command row's "New sheet…" and its template
-  // chooser. It names no count of templates (Audit 7, TR7-1: it listed five
-  // when there were seven), so it needn't follow the template module.
-  {
-    id: "newsheet",
-    part: 1,
-    since: "e59",
-    notebook: true,
-    title: "New sheet",
-    body: {
-      default:
-        "“New sheet…” under the header starts one. Choose a template, from a Bible study to lectio divina, or a blank canvas, and the sheet opens with its parts ready to fill. The chooser is open here only for the tour; nothing is made.",
-    },
-  },
-  {
-    id: "add",
-    part: 1,
-    since: "e24",
-    title: "Add pane",
-    body: {
-      default:
-        `Add a column at the right or a row along the bottom, then choose what it shows. ${numberWord(MAX_PANES, { capital: true })} panes fit when the window has room. A pane is added here only for the tour.`,
-    },
-  },
-  {
-    id: "layout",
-    part: 1,
-    since: "e24",
-    title: "Layout",
-    body: {
-      default:
-        "Choose an arrangement and your panes move into it. Grayed ones need a bigger window. “Make this my default” keeps one for next time. An arrangement is applied here only for the tour.",
+        `Under the header: Panes (${countsInWords(MAX_PANES)}), New sheet, New collection, Print, and Help. “Study Desk” above them is a menu for the rest: display options, full screen, My Notebook, and this tour.`,
     },
   },
 ];

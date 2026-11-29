@@ -259,13 +259,26 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
   const notebookLink = linksLine.querySelector("a");
   // The panel's link to the notebook page is in its head ("All 128 in the Notebook").
   if (inPanel) notebookLink.hidden = true;
+  // The words of the head's link, apart from the new-tab mark it may carry.
+  let allWords = null;
   if (notebookInNewTab) {
-    notebookLink.target = "_blank";
-    notebookLink.rel = "noopener noreferrer";
-    const say = document.createElement("span");
-    say.className = "sr-only";
-    say.textContent = " (opens in a new tab)";
-    notebookLink.append(newTabMark(), say);
+    // Study's Notes tab (/desk) opens the notebook page beside the desk, as
+    // every way off it does (E176), the head's link (ST-69) as well as the
+    // links line's; the panel beside a chapter has neither.
+    const away = (a) => {
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      const say = document.createElement("span");
+      say.className = "sr-only";
+      say.textContent = " (opens in a new tab)";
+      a.append(newTabMark(), say);
+    };
+    away(notebookLink);
+    if (allLink) {
+      allWords = document.createElement("span");
+      allLink.append(allWords);
+      away(allLink);
+    }
   }
   // The records the list shows now that a collection can hold, for “Add these 12 to a collection…”.
   let addable = [];
@@ -710,7 +723,7 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
     lastTotal = total;
     chapterName.textContent = following?.label ?? pageScope?.label ?? "";
     allLink.hidden = !store || total === 0;
-    allLink.textContent = total === 1 ? "1 in the Notebook" : `All ${total} in the Notebook`;
+    (allWords ?? allLink).textContent = total === 1 ? "1 in the Notebook" : `All ${total} in the Notebook`;
   }
 
   // A chapter's heading among the rows. Not a list item to a screen reader

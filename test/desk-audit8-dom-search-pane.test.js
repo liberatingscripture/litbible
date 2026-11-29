@@ -266,14 +266,14 @@ test("GF8a-5: a loaded glossary entry keeps the Back button, and focus on it", a
   assert.ok($(".desk-search__entry-bar").contains($(".desk-search__open")), "with Open in the glossary beside it");
 });
 
-test("GF8a-6: a passage link in an open entry says where the LIT pane went, on a line that shows", async () => {
+test("GF8a-6: a passage link in an open entry says where the LIT tab went, on a line that shows", async () => {
   const { pane, $ } = await openGrace();
   assert.equal($(".desk-search__top").hidden, true, "the pane's own note line is hidden while an entry shows");
   click($(".desk-search__entry a[href='/john-3#v16']"));
   assert.deepEqual(moves, [{ bookKey: "john", chapter: 3, verse: 16 }]);
   const line = $(".desk-search__entry .desk-search__note");
   assert.equal(line.hidden, false);
-  assert.equal(line.textContent, "The LIT pane moved to John 3:16.");
+  assert.equal(line.textContent, "The LIT tab moved to John 3:16.");
   const live = $("[role=status]");
   assert.equal(live.closest(".desk-search__top"), null, "the live region is outside the hidden part");
   await until(() => live.textContent === line.textContent);

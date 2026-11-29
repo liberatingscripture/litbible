@@ -278,13 +278,12 @@ over a disabled item** (`disabled` or `aria-disabled="true"`; BVJ,
 disabled line that can't be used shows its reason beside it for the eye.
 **That reason is also the menu's description**, since a reader who arrows
 never lands on the line: the menu carries `aria-describedby` to a visually
-hidden note that says "Add pane is unavailable: needs a larger window." for
+hidden note that says "Widen left pane is unavailable: it goes no further." for
 each such line (`describeUnavailable` in `desk/menu-reasons.js`; call
 `refresh()` whenever a line's state or reason changes while the menu is
 open). A line disabled with no reason (a busy button) adds nothing. **No
 menu or flyout runs past the window's foot** (E179; BVJ, 2026-11-19): one
-whose lines change while it is open (Add pane's sides, then its kinds) is
-placed again at each step, and one taller than its room stops 8px from the
+whose lines change while it is open is placed again at each step, and one taller than its room stops 8px from the
 window's edge and scrolls inside itself. A menu fixed to the window closes
 on any scroll outside it, so a foot off the screen could never be read; one
 hanging in a scrolling page could be, but only by scrolling the page. A new
@@ -843,14 +842,17 @@ notice there or nowhere.
   JavaScript a page is one chapter with the way on at its foot.
 - **Keyboard shortcuts** (`src/scripts/keyboard-shortcuts.js`, audit U4, owner
   2026-09-28): `/` search (the place line's Search on a chapter or an
-  introduction, the bar's on a phone, a Search pane on /desk), `g` the
+  introduction, the bar's on a phone, and on /desk a Search tab, brought
+  forward or opened in the working pane), `g` the
   passage picker (a `lit:picker-open` event that `passage-picker.js`
   answers), and
   ← → or `[` `]` for the
   previous and next chapter (the place line's ‹ ›, found by
   `.place-line a[rel="prev"]` / `[rel="next"]`, or on
   /desk a `lit:desk-chapter` event that `desk-page.js` answers by pressing the
-  passage bar's arrow of the pane holding focus, else the leading LIT pane).
+  ‹ › of the pane holding focus, in its row or else its open tab's passage
+  bar; failing that, the row's of the LIT tab the others follow, then a
+  following tab's bar).
   On a chapter's page they go to the start of the neighboring chapter,
   loading it first (read-on.js answers the line's arrows).
   `h` is Study's "Your marks" (it hides or shows them) and does nothing unless

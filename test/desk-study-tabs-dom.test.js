@@ -1,0 +1,344 @@
+// A pane of tabs on Study (study-tabs.js; Featherboa's Phase 9b,
+// SITE-FEATHERBOA.md, "Panes of tabs"; SD-22 to SD-27, SD-29, SD-67, ST-08,
+// ST-53), driven in a browser DOM: the row of tabs in plain words with one
+// open, a × on each and Delete, the arrows along the row, More (Open in this
+// pane and its list, Move this tab to, Follow reading, Close), the tabs that
+// don't fit folding into "N more", the open tab's ‹ ›, and the empty pane.
+//
+// happy-dom lays nothing out, so a test that folds hands the pane its
+// measures and gives the row a width.
+
+import { test, afterEach } from "node:test";
+import assert from "node:assert/strict";
+import { window } from "./helpers/browser-env.mjs";
+
+const { createTabPane } = await import("../src/scripts/desk/study-tabs.js");
+
+const OFFER = [
+  { heading: "Scripture", kinds: [{ kind: "lit", label: "The LIT" }, { kind: "greek", label: "Greek" }, { kind: "footnotes", label: "Footnotes" }, { kind: "verse", label: "This verse" }] },
+  { heading: "Yours", kinds: [{ kind: "mine", label: "Notes" }] },
+  { heading: null, kinds: [{ kind: "search", label: "Search" }] },
+];
+
+const TABS = [
+  { id: "t2", kind: "mine", name: "Notes", follows: true },
+  { id: "t3", kind: "footnotes", name: "Footnotes", follows: true },
+  { id: "t4", kind: "verse", name: "This verse", follows: false },
+  { id: "t5", kind: "greek", name: "Greek", follows: true },
+];
+
+const VIEW = {
+  index: 1,
+  label: "Right pane",
+  working: true,
+  tabs: TABS,
+  open: "t2",
+  keys: [],
+  offer: OFFER,
+  moves: [{ name: "left", label: "Left" }],
+};
+
+let made = [];
+afterEach(() => {
+  for (const p of made) p.destroy();
+  made = [];
+  document.body.innerHTML = "";
+});
+
+/** A pane drawn with `view`, and what it told the page. */
+function pane(view = {}, { measure } = {}) {
+  const heard = [];
+  const on = Object.fromEntries(["select", "close", "step", "open", "move", "follow"].map((k) => [k, (...a) => heard.push([k, ...a])]));
+  const p = createTabPane({ on, ...(measure ? { measure } : {}) });
+  made.push(p);
+  document.body.append(p.el);
+  p.update({ ...VIEW, ...view });
+  return { p, heard };
+}
+
+const tabsOf = (p) => [...p.row.querySelectorAll('[role="tab"]')];
+const shown = (p) => tabsOf(p).filter((b) => !b.hidden).map((b) => b.textContent.trim());
+const key = (target, k, init = {}) => target.dispatchEvent(new window.KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true, ...init }));
+const focused = () => document.activeElement?.textContent?.trim() ?? null;
+const menu = (label) => document.querySelector(`.desk-tabmenu[aria-label="${label}"]`);
+const line = (m, k) => m.querySelector(`[data-key="${k}"]`);
+
+test("the row is the pane's tabs in plain words, one open, with one tab stop, and the working pane's underline is green", () => {
+  const { p } = pane();
+  const list = p.row.querySelector('[role="tablist"]');
+  assert.equal(list.getAttribute("aria-label"), "Right pane: tabs");
+  assert.equal(p.el.getAttribute("aria-label"), "Right pane");
+  assert.deepEqual(shown(p), ["Notes", "Footnotes", "This verse", "Greek"]);
+  assert.deepEqual(tabsOf(p).map((b) => b.getAttribute("aria-selected")), ["true", "false", "false", "false"]);
+  assert.deepEqual(tabsOf(p).map((b) => b.tabIndex), [0, -1, -1, -1]);
+  assert.equal(tabsOf(p)[0].getAttribute("aria-controls"), "deskTabPanel-t2");
+  assert.deepEqual(tabsOf(p).map((b) => b.dataset.kind), ["mine", "footnotes", "verse", "greek"]);
+  // The working pane is where something new opens: its open tab's underline is green.
+  assert.ok(p.el.classList.contains("desk-pane--working"));
+  assert.equal(list.classList.contains("kit-tabs--away"), false);
+  // Another pane's is ink.
+  p.update({ working: false, label: "Left pane", index: 0 });
+  assert.equal(p.el.classList.contains("desk-pane--working"), false);
+  assert.ok(list.classList.contains("kit-tabs--away"));
+  // More is one icon, named in words.
+  const more = p.row.querySelector(".desk-tabrow__more");
+  assert.equal(more.getAttribute("aria-label"), "More");
+  assert.equal(more.getAttribute("aria-haspopup"), "menu");
+});
+
+test("a click opens a tab and its × closes it; Delete closes the tab with focus, and the tab beside takes the stop", () => {
+  const { p, heard } = pane();
+  tabsOf(p)[1].click();
+  assert.deepEqual(heard.pop(), ["select", "t3"]);
+  tabsOf(p)[2].querySelector(".desk-tabrow__x").click();
+  assert.deepEqual(heard.pop(), ["close", "t4"], "the × closes, and opens nothing");
+  assert.equal(heard.length, 0);
+  // Delete, on the tab with focus.
+  tabsOf(p)[2].focus();
+  key(tabsOf(p)[2], "Delete");
+  assert.deepEqual(heard.pop(), ["close", "t4"]);
+  // The page closes it; the tab after it holds the row's stop and takes focus.
+  p.update({ tabs: TABS.filter((t) => t.id !== "t4") });
+  assert.deepEqual(shown(p), ["Notes", "Footnotes", "Greek"]);
+  assert.deepEqual(tabsOf(p).map((b) => b.tabIndex), [-1, -1, 0]);
+  assert.ok(p.focusTab());
+  assert.equal(focused(), "Greek");
+});
+
+test("the arrows, Home and End move along the row, round at its ends, and open nothing on the way", () => {
+  const { p, heard } = pane();
+  tabsOf(p)[0].focus();
+  key(tabsOf(p)[0], "ArrowRight");
+  assert.equal(focused(), "Footnotes");
+  assert.deepEqual(tabsOf(p).map((b) => b.tabIndex), [-1, 0, -1, -1], "the stop moves with focus");
+  key(document.activeElement, "End");
+  assert.equal(focused(), "Greek");
+  key(document.activeElement, "ArrowRight");
+  assert.equal(focused(), "Notes", "round from the last to the first");
+  key(document.activeElement, "ArrowLeft");
+  assert.equal(focused(), "Greek");
+  key(document.activeElement, "Home");
+  assert.equal(focused(), "Notes");
+  assert.deepEqual(heard, [], "Enter or Space opens a tab (a button's own click), the arrows don't");
+});
+
+test("More holds Open in this pane, Move this tab to, Follow reading, and Close, and the arrows go down it", () => {
+  const { p } = pane();
+  const more = p.row.querySelector(".desk-tabrow__more");
+  more.click();
+  const m = menu("More");
+  assert.ok(m, "More opened");
+  assert.equal(m.getAttribute("role"), "menu");
+  assert.equal(more.getAttribute("aria-expanded"), "true");
+  const items = [...m.querySelectorAll("button")];
+  assert.deepEqual(items.map((b) => b.textContent.trim()), ["Open in this pane", "Left", "Follow reading", "Close"]);
+  assert.equal(focused(), "Open in this pane", "focus goes to the first line");
+  assert.equal(line(m, "open").getAttribute("aria-haspopup"), "menu");
+  // "Move this tab to" heads its lines; each says where in full.
+  const group = line(m, "move-left").closest('[role="group"]');
+  assert.equal(document.getElementById(group.getAttribute("aria-labelledby")).textContent, "Move this tab to");
+  assert.equal(line(m, "move-left").getAttribute("aria-label"), "Move this tab to the left pane");
+  // Follow reading is a switch, on for a tab that follows.
+  const follow = line(m, "follow");
+  assert.equal(follow.getAttribute("role"), "menuitemcheckbox");
+  assert.equal(follow.getAttribute("aria-checked"), "true");
+  assert.ok(follow.classList.contains("kit-switch"));
+  assert.equal(line(m, "close").getAttribute("aria-label"), "Close Notes");
+  // Down and up go along the lines and round.
+  key(document.activeElement, "ArrowDown");
+  assert.equal(focused(), "Left");
+  key(document.activeElement, "ArrowUp");
+  key(document.activeElement, "ArrowUp");
+  assert.equal(focused(), "Close");
+  // Escape puts it away and gives focus back to More.
+  key(document.activeElement, "Escape");
+  assert.ok(!menu("More"));
+  assert.ok(document.activeElement === more);
+  assert.equal(more.getAttribute("aria-expanded"), "false");
+});
+
+test("More's lines tell the page: move the tab, switch Follow reading off and on, and close it", () => {
+  const { p, heard } = pane();
+  p.openMore();
+  line(menu("More"), "move-left").click();
+  assert.deepEqual(heard.pop(), ["move", "t2", "left"]);
+  assert.ok(!menu("More"), "a move closes the menu");
+
+  p.openMore();
+  const follow = line(menu("More"), "follow");
+  follow.click();
+  assert.deepEqual(heard.pop(), ["follow", "t2", false]);
+  assert.equal(follow.getAttribute("aria-checked"), "false", "the switch shows what it did");
+  assert.ok(menu("More"), "a switch keeps the menu open");
+  follow.click();
+  assert.deepEqual(heard.pop(), ["follow", "t2", true]);
+
+  line(menu("More"), "close").click();
+  assert.deepEqual(heard.pop(), ["close", "t2"]);
+  assert.ok(!menu("More"));
+  // A pinned tab's switch is off.
+  p.update({ open: "t4" });
+  p.openMore();
+  assert.equal(line(menu("More"), "follow").getAttribute("aria-checked"), "false");
+  assert.equal(line(menu("More"), "close").getAttribute("aria-label"), "Close This verse");
+  p.closeMenus();
+});
+
+test("Open in this pane lists the kinds in their groups, and a choice opens one here", () => {
+  const { p, heard } = pane();
+  p.openMore();
+  const opener = line(menu("More"), "open");
+  key(opener, "ArrowRight");
+  const list = menu("Open in this pane");
+  assert.ok(list, "the right arrow opens the list");
+  assert.ok(list.classList.contains("desk-tabmenu--sub"));
+  assert.equal(opener.getAttribute("aria-expanded"), "true");
+  assert.deepEqual([...list.querySelectorAll(".desk-tabmenu__heading")].map((h) => h.textContent), ["Scripture", "Yours"]);
+  assert.deepEqual([...list.querySelectorAll("button")].map((b) => b.textContent.trim()), ["The LIT", "Greek", "Footnotes", "This verse", "Notes", "Search"]);
+  assert.equal(focused(), "The LIT");
+  // The left arrow steps back to the line it came from.
+  key(document.activeElement, "ArrowLeft");
+  assert.ok(!menu("Open in this pane"));
+  assert.ok(menu("More"), "More stays");
+  assert.equal(focused(), "Open in this pane");
+  // A choice opens that kind in this pane, and every menu closes.
+  opener.click();
+  line(menu("Open in this pane"), "open-greek").click();
+  assert.deepEqual(heard.pop(), ["open", "greek"]);
+  assert.ok(!menu("More"));
+  assert.ok(!menu("Open in this pane"));
+});
+
+test("a tab that can't follow has no switch, and a lone pane has nowhere to move a tab", () => {
+  const { p } = pane({
+    index: 0,
+    label: "Pane",
+    tabs: [{ id: "t1", kind: "lit", name: "John 3", follows: null }, ...TABS],
+    open: "t1",
+    moves: [],
+  });
+  p.openMore();
+  const items = [...menu("More").querySelectorAll("button")].map((b) => b.textContent.trim());
+  assert.deepEqual(items, ["Open in this pane", "Close"]);
+  assert.equal(line(menu("More"), "close").getAttribute("aria-label"), "Close John 3");
+  p.closeMenus();
+  // Three panes: two places to go, in order.
+  p.update({ moves: [{ name: "middle", label: "Middle" }, { name: "right", label: "Right" }] });
+  p.openMore();
+  assert.deepEqual([...menu("More").querySelectorAll('[data-key^="move-"]')].map((b) => b.getAttribute("aria-label")), ["Move this tab to the middle pane", "Move this tab to the right pane"]);
+  p.closeMenus();
+});
+
+test("the open tab's ‹ › say where they go, and one at an end says it can't", () => {
+  const { p, heard } = pane({
+    tabs: [{ id: "t1", kind: "lit", name: "Revelation 22", follows: null }],
+    open: "t1",
+    keys: [{ dir: -1, name: "Previous chapter", to: "Revelation 21" }, { dir: 1, name: "Next chapter", to: null }],
+  });
+  const [prev, next] = p.row.querySelectorAll(".desk-tabrow__step");
+  assert.equal(prev.getAttribute("aria-label"), "Previous chapter, Revelation 21");
+  assert.equal(prev.getAttribute("aria-disabled"), "false");
+  assert.equal(next.getAttribute("aria-label"), "Next chapter");
+  assert.equal(next.getAttribute("aria-disabled"), "true", "unavailable, not disabled, so it keeps its place in the order");
+  assert.equal(next.disabled, false);
+  prev.click();
+  next.click();
+  assert.deepEqual(heard, [["step", "t1", -1]]);
+  // Another kind has no keys.
+  p.update({ tabs: TABS, open: "t2", keys: [] });
+  assert.equal(p.row.querySelector(".desk-tabrow__keys").hidden, true);
+  assert.equal(p.row.querySelectorAll(".desk-tabrow__step").length, 0);
+});
+
+test("eight tabs in a narrow pane fold into “N more”, the open tab always shown, and its menu opens one", () => {
+  const eight = Array.from({ length: 8 }, (_, i) => ({ id: `t${i + 2}`, kind: "search", name: `Tab ${i + 1}`, follows: null }));
+  // Each tab 100px, "N more" 70px, and room for 330px of tabs (a 280px pane is less).
+  const measure = { tab: () => 100, more: () => 70, room: () => 330 };
+  const { p, heard } = pane({ tabs: eight, open: "t9" }, { measure });
+  // Nothing folds in a row that isn't laid out.
+  assert.equal(p.row.querySelector(".desk-tabrow__fold").hidden, true);
+  Object.defineProperty(p.row, "clientWidth", { configurable: true, value: 400 });
+  p.fold();
+  assert.deepEqual(shown(p), ["Tab 1", "Tab 8"], "as many as fit from the left, and the open one in its place");
+  const fold = p.row.querySelector(".desk-tabrow__fold");
+  assert.equal(fold.hidden, false);
+  assert.equal(fold.textContent.trim(), "6 more");
+  assert.equal(fold.getAttribute("aria-label"), "6 more tabs");
+  assert.equal(fold.getAttribute("aria-haspopup"), "menu");
+  // The arrows pass over the folded tabs.
+  tabsOf(p)[0].focus();
+  key(document.activeElement, "ArrowRight");
+  assert.equal(focused(), "Tab 8");
+  // Its menu lists them in order; a choice opens one.
+  fold.click();
+  const m = menu("6 more tabs");
+  assert.deepEqual([...m.querySelectorAll("button")].map((b) => b.textContent.trim()), ["Tab 2", "Tab 3", "Tab 4", "Tab 5", "Tab 6", "Tab 7"]);
+  assert.equal(fold.getAttribute("aria-expanded"), "true");
+  m.querySelectorAll("button")[2].click();
+  assert.deepEqual(heard.pop(), ["select", "t5"], "Tab 4");
+  assert.ok(!menu("6 more tabs"));
+  // The page opens it: now that one shows, and the rest fold.
+  p.update({ open: "t5" });
+  assert.deepEqual(shown(p), ["Tab 1", "Tab 4"]);
+  assert.equal(fold.textContent.trim(), "6 more");
+  // With room for all, none fold.
+  p.update({ tabs: eight.slice(0, 3) });
+  assert.deepEqual(shown(p), ["Tab 1", "Tab 2", "Tab 3"]);
+  assert.equal(fold.hidden, true);
+});
+
+test("the tab stop is never on a folded tab", () => {
+  const eight = Array.from({ length: 8 }, (_, i) => ({ id: `t${i + 2}`, kind: "search", name: `Tab ${i + 1}`, follows: null }));
+  const measure = { tab: () => 100, more: () => 70, room: () => 330 };
+  const { p } = pane({ tabs: eight, open: "t2" }, { measure });
+  Object.defineProperty(p.row, "clientWidth", { configurable: true, value: 400 });
+  // The stop sits on Tab 5, which the next fold puts away.
+  tabsOf(p)[4].focus();
+  p.fold();
+  assert.equal(tabsOf(p)[4].hidden, true);
+  assert.deepEqual(tabsOf(p).filter((b) => b.tabIndex === 0).map((b) => b.textContent.trim()), ["Tab 1"], "the open tab holds it");
+});
+
+test("a pane with no tabs shows the list whole under “This pane is empty.”", () => {
+  const { p, heard } = pane({ tabs: [], open: null });
+  const empty = p.el.querySelector(".desk-pane__empty");
+  assert.equal(empty.hidden, false);
+  assert.equal(empty.querySelector(".desk-pane__empty-head").textContent, "This pane is empty.");
+  assert.deepEqual([...empty.querySelectorAll("h3")].map((h) => h.textContent), ["Scripture", "Yours"]);
+  assert.deepEqual([...empty.querySelectorAll("button")].map((b) => b.textContent), ["The LIT", "Greek", "Footnotes", "This verse", "Notes", "Search"]);
+  assert.equal(p.row.querySelector(".desk-tabrow__more").hidden, true, "no More with nothing to act on");
+  assert.equal(p.bodies.hidden, true);
+  // Focus goes to its first choice, and a choice opens that kind here.
+  assert.ok(p.focusTab());
+  assert.equal(focused(), "The LIT");
+  empty.querySelectorAll("button")[4].click();
+  assert.deepEqual(heard.pop(), ["open", "mine"]);
+  // A tab opened, the list goes.
+  p.update({ tabs: [TABS[0]], open: "t2" });
+  assert.equal(empty.hidden, true);
+  assert.equal(p.bodies.hidden, false);
+  assert.equal(p.row.querySelector(".desk-tabrow__more").hidden, false);
+});
+
+test("focusTab focuses the tab named, else the row's stop, else the open one", () => {
+  const { p } = pane();
+  assert.ok(p.focusTab("t5"));
+  assert.equal(focused(), "Greek");
+  document.body.focus();
+  assert.ok(p.focusTab());
+  assert.equal(focused(), "Greek", "the stop moved with focus");
+  p.update({ tabs: TABS.filter((t) => t.id !== "t5") });
+  assert.ok(p.focusTab());
+  assert.equal(focused(), "Notes", "the stop's tab gone, the open one");
+});
+
+test("a press outside or a scroll elsewhere puts More away", () => {
+  const { p } = pane();
+  p.openMore();
+  assert.ok(menu("More"));
+  document.body.dispatchEvent(new window.PointerEvent("pointerdown", { bubbles: true }));
+  assert.ok(!menu("More"));
+  p.openMore();
+  document.dispatchEvent(new window.Event("scroll"));
+  assert.ok(!menu("More"));
+});

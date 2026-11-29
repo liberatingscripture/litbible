@@ -1,12 +1,13 @@
-// My Notes driven in a browser DOM: E118 (no "Open all" / "Close all"; a pinned
-// footnote has the caret a note has) and E119 (the /desk pane's "This chapter /
-// Everything" choice, which follows the leading LIT pane's chapter).
+// Notes (tab-mine.js) driven in a browser DOM: E118 (no "Open all" / "Close
+// all"; a pinned footnote has the caret a note has), E119's "This chapter /
+// Everything" choice, which tab-mine.js still draws for a page that asks for
+// it, and Study's Notes tab, which since Featherboa's Phase 9b is the
+// Notebook panel's list of one chapter (ST-69), following the LIT tab.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { settle, window } from "./helpers/browser-env.mjs";
 import { createRecord } from "../src/lib/desk-records.mjs";
-import { setPaneScope, paneScope, checkLayout, originalLayout } from "../src/lib/desk-layout.mjs";
 
 const { createMineTab } = await import("../src/scripts/desk/tab-mine.js");
 
@@ -173,16 +174,27 @@ test("a pane starting on This chapter, and the panel's own scope, still work", a
   panel.el.remove();
 });
 
-test("the pane's choice is kept in the layout, and only for a My Notes pane", () => {
-  const layout = originalLayout();
-  const mine = JSON.parse(JSON.stringify(layout));
-  const find = (node) => (node.pane ? (node.pane.kind === "mine" ? node.pane : null) : node.children.map(find).find(Boolean));
-  const pane = find(mine.root);
-  assert.ok(pane, "the original layout has a My Notes pane");
-  assert.equal(paneScope(layout, pane.id), "everything");
-  const chosen = setPaneScope(layout, pane.id, "chapter");
-  assert.equal(paneScope(chosen, pane.id), "chapter");
-  assert.equal(paneScope(checkLayout(JSON.parse(JSON.stringify(chosen))), pane.id), "chapter", "survives the check on the way back in");
-  assert.equal(paneScope(setPaneScope(chosen, pane.id, "everything"), pane.id), "everything");
-  assert.ok(setPaneScope(layout, "nope", "chapter") === layout);
+test("ST-69: Study's Notes tab lists the chapter the LIT tab reads, as the panel's Notes does, and follows it", async () => {
+  const { mountPane } = await import("../src/scripts/desk/desk-panes.js");
+  const records = [note("john", 3, "in john three"), note("john", 4, "in john four"), note("romans", 8, "in romans")];
+  const body = document.createElement("div");
+  document.body.append(body);
+  let at = { bookKey: "john", chapter: 3, verse: 1 };
+  const env = { store: fakeStore(records), storeError: null, ctx, drafts: {}, showPassage: () => null, onEdit: () => {} };
+  const tab = mountPane("mine", body, env, { id: "t5", get: () => at });
+  await settle(30);
+  const list = { el: body };
+  assert.equal(body.querySelector(".desk-mine__scope"), null, "no This chapter / Everything choice (E119's went with Phase 9b)");
+  assert.equal(body.querySelector(".desk-mine__title").textContent.replace(/\s+/g, " "), "This chapter · , John 3");
+  assert.deepEqual(bodies(list).map((t) => t.includes("in john three")), [true]);
+  const all = body.querySelector(".desk-mine__all");
+  assert.match(all.textContent, /^All 3 in the Notebook\s+\(opens in a new tab\)$/, "the whole notebook is the Notebook's, beside Study (E176)");
+  assert.equal(all.target, "_blank");
+  at = { bookKey: "john", chapter: 4, verse: 1 };
+  tab.setPassage(at);
+  await settle(30);
+  assert.deepEqual(bodies(list).map((t) => t.includes("in john four")), [true], "it follows the LIT tab's chapter");
+  assert.match(body.querySelector(".desk-mine__chapter").textContent, /^John 4$/);
+  tab.destroy();
+  body.remove();
 });

@@ -2286,8 +2286,7 @@ html:has(.desk-gutter--dragging, .desk-panel__edge--dragging) {
 
 /* It shows its state, not the press to come (E67): the thumbtack outlined
    while the footnote isn't pinned and filled once it is, with the flat
-   toggles' on look (sunk, the text green's edge and words), as the pane lock
-   (.desk-pane__pin) has. */
+   toggles' on look (sunk, the text green's edge and words). */
 .desk-pin[aria-pressed="true"] .desk-pin__head {
   fill: currentColor;
 }
@@ -4479,10 +4478,10 @@ html[data-desk-workspace] {
   --desk-leading: 0;
 }
 
-/* A bar is controls, not running text: a pane's header and passage bar, and
-   the Notebook panel's header and tabs, keep their line whatever the tray's
-   line spacing, so a bar's height never moves with it. */
-.desk-pane__head,
+/* A bar is controls, not running text: a tab's passage bar, and the
+   Notebook panel's header and tabs, keep their line whatever the tray's line
+   spacing, so a bar's height never moves with it. A pane's row of tabs is
+   the kit's, at the kit's own line (desk-panes.css). */
 .desk-passage,
 .desk-panel__head,
 .desk-panel__tabs {
@@ -4611,35 +4610,11 @@ html[data-desk-workspace] .desk-page__notice {
   white-space: nowrap;
 }
 
-.desk-title__more {
-  display: inline-flex;
-  margin-left: auto;
-}
-
-/* A kind's one-line description under its name in the Add pane flyout and
-   the pane menu (Audit 5, SH5-5): greyed like a reason, though the line is
-   usable, and allowed to wrap where a menu is narrow. */
 /* "+ Key terms box" names why it is disabled beside itself (Audit 5, SH5-17). */
 .desk-sheet__add-row .desk-title__hint {
   margin-left: 0;
   align-self: center;
   color: rgba(var(--ink-rgb), var(--text-3-alpha));
-}
-
-.desk-title__hint--about {
-  margin-left: 0;
-  color: rgba(var(--ink-rgb), var(--text-3-alpha));
-  font-weight: 400;
-  white-space: normal;
-  max-width: 22em;
-}
-
-.desk-title__hint + .desk-title__more {
-  margin-left: 0;
-}
-
-.desk-title__item[aria-disabled="true"] .desk-title__more {
-  display: none;
 }
 
 .desk-title__rule {
@@ -4677,9 +4652,9 @@ html[data-desk-workspace] .desk-page__notice {
 }
 
 /* The command row under /desk's header (E68; command-row.js): worded,
-   quiet buttons, the title menu keeping the rest. The Layout and Print
-   windows hang from it, each under its own button (`hang`, which sets
-   `left`), and Add pane's menu under Add pane. */
+   quiet buttons, the title menu keeping the rest. "Panes 1 2 3" leads it
+   (desk-panes.css), and the Print window hangs from it, under its button
+   (`hang`, which sets `left`). */
 .desk-cmdrow {
   position: relative;
   display: flex;
@@ -4687,10 +4662,6 @@ html[data-desk-workspace] .desk-page__notice {
   align-items: center;
   gap: 6px;
   margin-bottom: 8px;
-}
-
-.desk-cmdrow__sub {
-  position: relative;
 }
 
 .desk-cmdrow__btn {
@@ -4725,101 +4696,6 @@ html[data-desk-workspace] .desk-page__notice {
   transform: none;
   overflow-y: auto;
   overscroll-behavior: contain;
-}
-
-/* Column and row, then the kinds of pane, in one menu under Add pane; a
-   reason sits under its choice, so it stays narrow. */
-.desk-cmdrow .desk-cmdrow__menu {
-  width: min(250px, calc(100vw - 32px));
-  padding: 6px;
-}
-
-.desk-cmdrow__menu .desk-title__item {
-  flex-wrap: wrap;
-  gap: 0 10px;
-}
-
-.desk-cmdrow__menu .desk-title__hint {
-  flex-basis: 100%;
-  margin-left: 0;
-}
-
-.desk-ws__shapes {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-  gap: 6px;
-}
-
-.desk-ws__shape {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 8px 6px;
-  font-size: calc(0.8125rem * var(--desk-ui, 1));
-  line-height: 1.25;
-  text-align: center;
-  cursor: pointer;
-}
-
-.desk-ws__shape[aria-disabled="true"] {
-  cursor: not-allowed;
-}
-
-.desk-ws__shape-svg rect {
-  fill: rgba(var(--ink-rgb), 0.12);
-  stroke: currentColor;
-  stroke-width: 1;
-}
-
-.desk-ws__shape[aria-pressed="true"] .desk-ws__shape-svg rect {
-  fill: rgba(var(--ink-rgb), 0.24);
-}
-
-/* The only reason the arrangement can't be chosen, so it is lifted above
-   the dimmed button's own text, to 4.5:1 (BA143). */
-.desk-ws__shape-needs {
-  color: rgba(var(--ink-rgb), var(--text-2-alpha));
-  font-size: calc(0.75rem * var(--desk-ui, 1));
-}
-
-.desk-ws__shape-needs:empty {
-  display: none;
-}
-
-.desk-ws__menu-note {
-  margin: 10px 2px;
-  color: rgba(var(--ink-rgb), var(--text-2-alpha));
-  font-size: calc(0.875rem * var(--desk-ui, 1));
-}
-
-.desk-ws__start {
-  margin: 0 0 10px;
-  padding: 8px 12px;
-  border: 1px solid rgba(var(--ink-rgb), 0.14);
-  border-radius: var(--radius-press);
-}
-
-.desk-ws__start legend {
-  padding: 0 4px;
-  font-weight: 600;
-}
-
-.desk-ws__start label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-right: 16px;
-}
-
-.desk-ws__start label:has(input:disabled) {
-  color: rgba(var(--ink-rgb), var(--text-3-alpha));
-}
-
-.desk-ws__menu-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
 }
 
 /* The Print menu (BVJ, 2026-10-29; E16): a chapter to print, then three
@@ -4883,318 +4759,18 @@ html[data-desk-workspace] .desk-page__notice {
   line-height: calc(1.4 + var(--desk-leading, 0));
 }
 
-.desk-ws__menu-actions button {
-  padding: 6px 12px;
-  line-height: inherit;
-  font-size: calc(0.875rem * var(--desk-ui, 1));
-  cursor: pointer;
-}
-
-/* The panes pin a gutter (16px, fitHeight's `gutter`) below the window's top
-   once the header and the command row have scrolled away, so there is a place
-   to stop where they fill the window less a gutter above and below and neither
-   the row nor the license band shows. A sticky box only moves as far as its
-   parent has room after it, so the ::after spacer is that room: it must be
-   taller than the row's last margin plus a little (the row is gone about 11px
-   after the pin starts). The notice follows the spacer. */
-.desk-ws:has(> .desk-ws__panes)::after {
-  content: "";
-  display: block;
-  height: 40px;
-}
-
-.desk-ws__panes {
-  position: sticky;
-  top: 16px;
-  display: flex;
-  min-height: 160px;
-  overflow: auto;
-}
-
-.desk-split {
-  display: flex;
-  min-width: 0;
-  min-height: 0;
-}
-
-.desk-split--columns {
-  flex-direction: row;
-}
-
-.desk-split--rows {
-  flex-direction: column;
-}
-
-.desk-split__handle {
-  flex: 0 0 6px;
-  position: relative;
-  border-radius: var(--radius-press);
-  background: transparent;
-  touch-action: none;
-}
-
-/* A larger target than the 6px line: 20px across, centered on it (DK-8). */
-.desk-split--columns > .desk-split__handle::before {
-  content: "";
-  position: absolute;
-  inset: 0 -7px;
-}
-
-.desk-split--rows > .desk-split__handle::before {
-  content: "";
-  position: absolute;
-  inset: -7px 0;
-}
-
-.desk-split--columns > .desk-split__handle {
-  cursor: col-resize;
-}
-
-.desk-split--rows > .desk-split__handle {
-  cursor: row-resize;
-}
-
-.desk-split__handle:hover,
-.desk-split__handle:focus-visible {
-  background: rgba(var(--ink-rgb), 0.16);
-}
-
-/* The handle is the whole gap between two panes, which would cover a ring
-   drawn outside it, so its ring is drawn inside. */
-.desk-split__handle:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: -2px;
-}
-
-html.desk-ws--resizing-x,
-html.desk-ws--resizing-x * {
-  cursor: col-resize !important;
-  user-select: none;
-}
-
-html.desk-ws--resizing-y,
-html.desk-ws--resizing-y * {
-  cursor: row-resize !important;
-  user-select: none;
-}
-
-html.desk-ws--moving,
-html.desk-ws--moving * {
-  cursor: grabbing !important;
-  user-select: none;
-}
-
-/* A pane: at least 280 by 160 (src/lib/desk-layout.mjs), its body scrolling
-   on its own. */
+/* A pane's words: the Display tray's text size and line spacing reach every
+   tab's (E109; `--desk-ui`, `--desk-leading`), set once here, so no tab's
+   text sets its own. The pane's frame, its row of tabs, and the lines
+   between panes are desk-panes.css's (Featherboa's Phase 9b). */
 .desk-pane {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  min-width: 280px;
-  min-height: 160px;
-  background: var(--surface-raised);
-  color: var(--text);
-  border: 1px solid rgba(var(--ink-rgb), 0.14);
-  border-radius: var(--radius-float);
   font-size: calc(0.9375rem * var(--desk-ui, 1));
   line-height: calc(1.5 + var(--desk-leading, 0));
 }
 
-.desk-pane--leading {
-  border-color: rgba(var(--ink-rgb), 0.34);
-}
-
-.desk-pane--moving {
-  opacity: 0.55;
-}
-
-.desk-pane__head {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 6px 6px 8px;
-  border-bottom: 1px solid rgba(var(--ink-rgb), 0.1);
-  cursor: grab;
-  touch-action: none;
-}
-
-.desk-pane__grip {
-  display: inline-flex;
-  color: rgba(var(--ink-rgb), var(--text-3-alpha));
-}
-
-.desk-pane__title {
-  margin: 0;
-  font-size: calc(1rem * var(--desk-ui, 1));
-  font-weight: 700;
-  line-height: 1.2;
-}
-
-.desk-pane__kind {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 6px;
-  font-size: inherit;
-  line-height: inherit;
-  cursor: pointer;
-}
-
-/* Where a My Notes pane is (E69): the chapter, muted, after the pane's name,
-   cut short rather than pushing the lock and × out of a narrow header. */
-.desk-pane__at {
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  color: rgba(var(--ink-rgb), var(--text-3-alpha));
-  font-size: calc(0.875rem * var(--desk-ui, 1));
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.desk-pane__at[hidden] {
-  display: none;
-}
-
-.desk-pane__head > .desk-pane__title {
-  flex: none;
-}
-
-/* The leading LIT pane's flag: a glyph and no words, as the lock is. */
-.desk-pane__lead {
-  /* The lock's own box, so the flag sits exactly where the lock does on the
-     other panes (the two are never on one pane). */
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  margin-left: auto;
-  color: rgba(var(--ink-rgb), var(--text-2-alpha));
-}
-
-.desk-pane__lead svg {
-  display: block;
-}
-
-.desk-pane__lead[hidden],
-.desk-pane__pin[hidden],
-.desk-pane__page[hidden],
-.desk-pane__close[hidden] {
-  display: none;
-}
-
-/* "Stay here": a lock glyph and no words (E21), closed while the pane stays. */
-.desk-pane__pin {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  margin-left: auto;
-  padding: 0;
-  /* A plain button, in the kit, on while the pane stays, since an open and a
-     closed lock differ by a few pixels at 14px. */
-  cursor: pointer;
-}
-
-.desk-pane__pin svg {
-  display: block;
-}
-
-.desk-pane__pin-glyph {
-  display: inline-flex;
-}
-
-/* "Stay here" beside the lock where the header has room (E72); a narrow
-   pane keeps the glyph alone, with the shared tooltip. */
-.desk-pane__pin-word {
-  display: none;
-  font: 500 calc(0.8125rem * var(--desk-ui, 1))/1 var(--font-control);
-  white-space: nowrap;
-}
-
-/* The Sheets and Collections panes' page, in a new tab (E180; BVJ,
-   2026-11-19): a link drawn as the kit's plain button, the lock's box, with
-   "Sheets page" or "Collections page" beside the glyph where the header has
-   room, as "Stay here" has. */
-.desk-pane__page {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  margin-left: auto;
-  padding: 0;
-  text-decoration: none;
-}
-
-.desk-pane__pin:not([hidden]) ~ .desk-pane__page {
-  margin-left: 0;
-}
-
-.desk-pane__page svg {
-  display: block;
-}
-
-.desk-pane__page-glyph {
-  display: inline-flex;
-}
-
-.desk-pane__page-word {
-  display: none;
-  font: 500 calc(0.8125rem * var(--desk-ui, 1))/1 var(--font-control);
-  white-space: nowrap;
-}
-
-@supports (container-type: inline-size) {
-  .desk-pane__head {
-    container: deskPaneHead / inline-size;
-  }
-
-  @container deskPaneHead (min-width: 26rem) {
-    .desk-pane__pin {
-      gap: 5px;
-      width: auto;
-      padding: 0 10px 0 8px;
-    }
-
-    .desk-pane__pin-word {
-      display: inline;
-    }
-
-    .desk-pane__page {
-      gap: 5px;
-      width: auto;
-      padding: 0 10px 0 8px;
-    }
-
-    .desk-pane__page-word {
-      display: inline;
-    }
-  }
-}
-
-.desk-pane__close {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  margin-left: auto;
-  cursor: pointer;
-}
-
-.desk-pane__lead:not([hidden]) ~ .desk-pane__close,
-.desk-pane__pin:not([hidden]) ~ .desk-pane__close,
-.desk-pane__page:not([hidden]) ~ .desk-pane__close {
-  margin-left: 0;
-}
-
-/* Placed on the screen by kind-menu.js (placeKindMenu), clear of the panes
-   box's scrolling, which cut it off below a bottom-row pane (BA122). */
+/* Placed on the screen by what opens it (button-menu.js, line-menu.js,
+   lit-show.js), clear of the panes box's scrolling, which cut it off below a
+   bottom-row pane (BA122). */
 .desk-pane__menu {
   position: fixed;
   z-index: 20;
@@ -5233,41 +4809,7 @@ html.desk-ws--moving * {
   margin-left: 0;
 }
 
-/* Add pane, Move and Size open flyouts beside the menu, as the title menu's
-   Add pane does: the label, a chevron at the end, a reason under the label. */
-.desk-pane__menu-item--fly {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.desk-pane__menu-item--fly .desk-title__more {
-  margin-left: auto;
-}
-
-.desk-pane__menu-item--fly .desk-title__hint {
-  flex-basis: 100%;
-  order: 3;
-}
-
-.desk-pane__menu-item--fly[aria-disabled="true"] .desk-title__more {
-  display: none;
-}
-
-/* kind-menu.js's placeFly keeps it inside the window, placing it again at
-   each step and capping its height there; past that it scrolls, as the menu
-   does (`.desk-pane__menu`). */
-.desk-pane__fly {
-  min-width: 170px;
-}
-
-/* The kinds and the Move items (E25) are each a group, which draws as plain rows. */
-.desk-pane__menu-group {
-  display: flex;
-  flex-direction: column;
-}
-
-/* The Move items sit under a hairline, with no dot: they aren't a choice of kind. */
+/* A hairline over a line menu's reset (line-menu.js), apart from its steps. */
 .desk-pane__menu-line {
   margin: 4px 6px;
   border-top: 1px solid rgba(var(--ink-rgb), 0.12);
@@ -5285,31 +4827,10 @@ html.desk-ws--moving * {
   outline-offset: 2px;
 }
 
-/* Positioned, as a guard: a pane's hidden labels and hints (.sr-only is
-   absolute) are placed and clipped by the body even where the pane's own
-   scroller forgot to be positioned, instead of stretching the panes box. */
-.desk-pane__body {
-  position: relative;
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow: auto;
-  padding: 12px 14px;
-  border-radius: 0 0 var(--radius-float) var(--radius-float);
-}
-
 .desk-pane__later {
   margin: 0;
   max-width: calc(48 * var(--ch));
   color: rgba(var(--ink-rgb), var(--text-2-alpha));
-}
-
-/* A following pane (This verse, Greek; desk-panes.js): the passage picker
-   stays at its top while the part below scrolls. */
-.desk-pane__body--fill {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  padding: 0;
 }
 
 .desk-passage {
@@ -5656,65 +5177,6 @@ html.desk-ws--moving * {
   border-top: 1px solid rgba(var(--ink-rgb), 0.1);
 }
 
-/* Where a dragged pane would land: half of the pane under the pointer. */
-.desk-ws__drop {
-  position: absolute;
-  z-index: 10;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 2px dashed var(--green-text);
-  border-radius: var(--radius-float);
-  background: rgba(var(--ink-rgb), 0.06);
-  color: var(--text);
-  font-weight: 600;
-  pointer-events: none;
-  padding: 8px;
-  text-align: center;
-}
-
-.desk-ws__drop[hidden] {
-  display: none;
-}
-
-.desk-ws__drop--refused {
-  border-color: rgba(var(--ink-rgb), 0.4);
-}
-
-/* A swap covers the whole pane and draws solid, so it reads as a different
-   drop from a split's dashed half (E25). */
-.desk-ws__drop--swap {
-  border-style: solid;
-}
-
-/* Beside the pointer while a dragged pane is over nothing it can land on. */
-.desk-ws__miss {
-  position: absolute;
-  z-index: 11;
-  padding: 4px 10px;
-  border-radius: var(--radius-press);
-  background: var(--surface-raised);
-  box-shadow: 0 0 0 1px rgba(var(--ink-rgb), 0.3);
-  color: var(--text);
-  font-size: calc(0.875rem * var(--desk-ui, 1));
-  font-weight: 600;
-  white-space: nowrap;
-  pointer-events: none;
-}
-
-.desk-ws__miss[hidden] {
-  display: none;
-}
-
-.desk-ws__drop-label {
-  padding: 4px 10px;
-  border-radius: var(--radius-press);
-  background: var(--surface-raised);
-  box-shadow: 0 0 0 1px rgba(var(--ink-rgb), 0.16);
-  font-size: calc(0.875rem * var(--desk-ui, 1));
-}
-
 /* The LIT pane on /desk (phase 3e; src/scripts/desk/lit-pane.js): Study
    View's text, a chapter after another, scrolling in the pane. Its text size
    and spacing follow the Display tray as Chapter View's do, and the column
@@ -5756,7 +5218,9 @@ html.desk-ws--moving * {
 :is(
   .desk-panel__body,
   .desk-pane__body,
+  .desk-pane__empty,
   .desk-pane__menu,
+  .desk-tabmenu,
   .desk-ws__panes,
   .desk-lit__scroll,
   .desk-greek__scroller,

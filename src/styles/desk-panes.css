@@ -1,0 +1,382 @@
+/* =========================================================
+   Scripture's panes of tabs on Study (Featherboa's Phase 9b; SITE-FEATHERBOA.md,
+   "Panes of tabs" and "Opening, moving, and following"): one to three panes
+   side by side, each a row of tabs over the open tab's body, the lines
+   between them, "Panes 1 2 3," and the tabs' menus. boot.js adds it as a
+   <style> beside desk.css (style[data-desk-panes]), for the reason desk.css
+   is one (src/scripts/desk/CLAUDE.md, rule 2).
+
+   What a tab shows stays in desk.css: the LIT's text and its measure, Notes,
+   This verse, the Greek, Search, and a pane's words' size (`.desk-pane`
+   there, which the Display tray's text size reaches, E109). Every size,
+   step, color, corner, and speed here is a token (tokens.css), and the
+   controls are the kit's, which draws their looks (kit.css); a rule here
+   says only where one sits. test/featherboa-sizes.test.js and
+   test/featherboa-spacing.test.js hold this file whole.
+   ========================================================= */
+
+/* ---------- The panes ----------
+   The panes pin a gutter below the window's top once the header and the
+   command row have scrolled away, so there is a place to stop where they
+   fill the window less a gutter above and below (fitHeight in desk-page.js
+   sets their height). A sticky box only moves as far as its parent has room
+   after it, so the ::after spacer is that room: taller than the row's last
+   margin plus a little. The notice follows the spacer. */
+.desk-ws:has(> .desk-ws__panes)::after {
+  content: "";
+  display: block;
+  height: var(--space-7);
+}
+
+.desk-ws__panes {
+  position: sticky;
+  top: var(--space-4);
+  display: flex;
+  min-height: 160px;
+  overflow: auto;
+}
+
+/* A pane: at least 280px wide (MIN_WIDTH, src/lib/desk-study.mjs), which the
+   page never draws narrower, since a count the window can't hold isn't
+   drawn. desk-page.js sets each pane's width from the place's widths for
+   the count shown. The open tab's body scrolls on its own. */
+.desk-pane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-width: 280px;
+  min-height: 160px;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-float);
+  background: var(--color-page);
+  color: var(--color-text);
+}
+
+/* ---------- The row of tabs (SD-22 to SD-27, SD-67) ----------
+   The pane's only bar: the tabs, "N more" where they don't fit, the open
+   tab's keys (the LIT's ‹ ›), and More. The row draws the tabs' hairline
+   whole, under the keys and More too. */
+.desk-tabrow {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-1) var(--space-1) 0;
+  border-bottom: 1px solid var(--color-hairline);
+}
+
+.desk-tabrow__tabs {
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  align-self: stretch;
+  min-width: 0;
+  border-bottom: 0;
+}
+
+/* A tab keeps its width, and those that don't fit fold (foldTabs). Only the
+   open one gives way, cutting its name short, where it is the only one left
+   and still too wide (a long book's name in a 280px pane beside the LIT's
+   keys). While the row measures, every tab keeps its own width. */
+.desk-tabrow__tab {
+  flex: none;
+  max-width: 100%;
+}
+
+.desk-tabrow__tab[aria-selected="true"] {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.desk-tabrow--measuring .desk-tabrow__tab {
+  flex: none;
+}
+
+.desk-tabrow__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* × shows on hover or focus only (SD-25): kept in its place, so a tab is the
+   same width with it and without. */
+.desk-tabrow__x {
+  display: inline-flex;
+  flex: none;
+  visibility: hidden;
+}
+
+.desk-tabrow__tab:is(:hover, :focus-visible) .desk-tabrow__x {
+  visibility: visible;
+}
+
+.desk-tabrow__fold,
+.desk-tabrow__keys,
+.desk-tabrow__more {
+  flex: none;
+}
+
+.desk-tabrow__keys {
+  display: flex;
+}
+
+/* The kit's controls set their own display, which would show them hidden. */
+.desk-tabrow__tab[hidden],
+.desk-tabrow__fold[hidden],
+.desk-tabrow__keys[hidden],
+.desk-tabrow__more[hidden] {
+  display: none;
+}
+
+/* ---------- The open tab's body ---------- */
+.desk-pane__bodies {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* Positioned, as a guard: a tab's hidden labels and hints (.sr-only is
+   absolute) are placed and clipped by the body even where the tab's own
+   scroller forgot to be positioned, instead of stretching the panes box. */
+.desk-pane__body {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--space-3);
+  border-radius: 0 0 var(--radius-float) var(--radius-float);
+}
+
+/* A tab with a bar of its own (the LIT, This verse, Greek; desk-panes.js):
+   the bar stays at its top while the part below scrolls. */
+.desk-pane__body--fill {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+}
+
+.desk-pane__bodies[hidden],
+.desk-pane__body[hidden] {
+  display: none;
+}
+
+/* ---------- An empty pane (SD-29, ST-53) ----------
+   "This pane is empty." over the list, grouped as More's "Open in this
+   pane ▸" groups it: Scripture, Yours, and Search on its own line. */
+.desk-pane__empty {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-4);
+}
+
+.desk-pane__empty[hidden] {
+  display: none;
+}
+
+.desk-pane__empty-head {
+  margin: 0 0 var(--space-3);
+  color: var(--color-text-2);
+}
+
+.desk-pane__offer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 20rem;
+}
+
+.desk-pane__offer-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.desk-pane__offer-heading,
+.desk-tabmenu__heading {
+  margin: 0;
+  padding: 0 var(--space-3) var(--space-1);
+  color: var(--color-text-3);
+  font-family: var(--font-control);
+  font-size: var(--size-small-label);
+  font-weight: 600;
+  line-height: var(--leading-small-label);
+}
+
+/* ---------- More, "N more," and "Open in this pane ▸" ----------
+   Fixed to the window beside their button (study-tabs.js places them), so
+   no pane's scrolling cuts one off; taller than their room, they scroll.
+   They sit above floating windows (955), under the tour (960), as the
+   lines' menus do. Opening is Quick ("Motion"): a fade, rising 4px toward
+   the button from under it, or coming down onto it where there was no room
+   under it (Checkpoint A, as the header's menus and the picker do); closing
+   is at once. */
+.desk-tabmenu {
+  position: fixed;
+  z-index: 958;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-width: 13rem;
+  max-width: calc(100vw - var(--space-4));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-1);
+  border: 1px solid var(--color-float-edge);
+  border-radius: var(--radius-float);
+  background: var(--color-float);
+  color: var(--color-text);
+  box-shadow: var(--shadow-float);
+  animation: desk-tabmenu-in var(--dur-quick) var(--ease);
+}
+
+@keyframes desk-tabmenu-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-1));
+  }
+}
+
+.desk-tabmenu--above {
+  animation-name: desk-tabmenu-drop;
+}
+
+@keyframes desk-tabmenu-drop {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--space-1)));
+  }
+}
+
+.desk-tabmenu__group {
+  display: flex;
+  flex-direction: column;
+}
+
+.desk-tabmenu__heading {
+  padding-top: var(--space-2);
+}
+
+.desk-tabmenu__label {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.desk-tabmenu__rule {
+  margin: var(--space-1) var(--space-2);
+  border-top: 1px solid var(--color-hairline);
+}
+
+/* "Follow reading" (CT-12, KT-15): the kit's switch, set in as far as the
+   rows' words. */
+.desk-tabmenu__switch {
+  margin: 0 var(--space-3);
+}
+
+/* ---------- "Panes 1 2 3" (SD-15 to SD-17) ----------
+   In the command row until Phase 9c's title row: the word, then the kit's
+   row of choices, the count drawn pressed and one the window can't hold
+   the kit's unavailable choice. */
+.desk-count {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.desk-count__label {
+  color: var(--color-text-2);
+  font-family: var(--font-control);
+  font-size: var(--size-label);
+  font-weight: 600;
+  line-height: var(--leading-label);
+}
+
+/* ---------- The lines between panes (SD-35, SD-36) ----------
+   As wide as HANDLE (src/lib/desk-study.mjs), which the widths leave for it,
+   with a 20px target centered on it (DK-8). wireLine (line-menu.js) makes
+   it drag, step, and open its menu. It is the whole gap between two panes,
+   which would cover a ring drawn outside it, so its ring is drawn inside. */
+.desk-panes__line {
+  position: relative;
+  flex: 0 0 6px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.desk-panes__line::before {
+  content: "";
+  position: absolute;
+  inset: 0 -7px;
+}
+
+.desk-panes__line:hover,
+.desk-panes__line:focus-visible,
+.desk-panes__line--dragging {
+  background: var(--color-hairline);
+}
+
+.desk-panes__line:focus-visible {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: calc(-1 * var(--focus-offset));
+}
+
+html.desk-ws--resizing,
+html.desk-ws--resizing * {
+  cursor: col-resize !important;
+  user-select: none;
+}
+
+/* ---------- Moving a tab (SD-32, SD-61; pane-move.js) ----------
+   The box covers the pane a drop would move the tab to, its words on a chip
+   of their own over the pane's text; over anything else, a label beside the
+   pointer says where a tab can land. */
+html.desk-ws--moving,
+html.desk-ws--moving * {
+  cursor: grabbing !important;
+  user-select: none;
+}
+
+.desk-ws__drop {
+  position: absolute;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: var(--space-2);
+  border: 2px dashed var(--color-press);
+  border-radius: var(--radius-float);
+  background: var(--color-tint);
+  pointer-events: none;
+}
+
+.desk-ws__drop-label,
+.desk-ws__miss {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-float-edge);
+  border-radius: var(--radius-float);
+  background: var(--color-float);
+  color: var(--color-text);
+  box-shadow: var(--shadow-float);
+  font-family: var(--font-control);
+  font-size: var(--size-label);
+  font-weight: 600;
+  line-height: var(--leading-label);
+  white-space: nowrap;
+}
+
+.desk-ws__miss {
+  position: absolute;
+  z-index: 11;
+  pointer-events: none;
+}
+
+.desk-ws__drop[hidden],
+.desk-ws__miss[hidden] {
+  display: none;
+}

@@ -9,6 +9,9 @@
 // every page's stylesheet by Astro, dynamic import or not, which would have
 // every reader download the desk's styles.
 import deskCss from "../../styles/desk.css?inline";
+// Scripture's panes of tabs on Study (Featherboa's Phase 9b), a sheet of its
+// own beside desk.css so the panes' rules are held whole by the tests.
+import panesCss from "../../styles/desk-panes.css?inline";
 import { addTabStyle } from "./notebook-tab.js";
 import { addSearchStyle } from "./search-style.js";
 import { addSheetViewStyle } from "./sheets/sheet-view-style.js";
@@ -25,7 +28,8 @@ export { deskCtx } from "./desk-ctx.js";
  * Add the desk's stylesheets to the page, once each: the tab's (which the
  * first stage may have added already), the search rows' (desk-search.css,
  * which /search adds by itself; LG8-10), a sheet's look (desk-sheet-view.css,
- * which a phone showing a shared sheet adds by itself; LG8-10), and the rest.
+ * which a phone showing a shared sheet adds by itself; LG8-10), and the rest:
+ * desk.css, then the panes' (desk-panes.css), after it so its rules win a tie.
  */
 export function addDeskStyle() {
   addTabStyle();
@@ -35,5 +39,8 @@ export function addDeskStyle() {
   const style = document.createElement("style");
   style.dataset.desk = "";
   style.textContent = deskCss;
-  document.head.append(style);
+  const panes = document.createElement("style");
+  panes.dataset.deskPanes = "";
+  panes.textContent = panesCss;
+  document.head.append(style, panes);
 }
