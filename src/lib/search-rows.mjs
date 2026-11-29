@@ -34,7 +34,7 @@ import { BOOKS } from "../data/books.js";
  */
 export const TABS = [
   { id: "keyword", mode: "keyword", label: "Scripture" },
-  { id: "subject", mode: "subject", label: "Chapters about it" },
+  { id: "subject", mode: "subject", label: "Chapters" },
   { id: "glossary", mode: "glossary", label: "Glossary" },
   { id: "article", mode: "article", label: "Articles" },
   { id: "intro", mode: "intro", label: "Introductions" },

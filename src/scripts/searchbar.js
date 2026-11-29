@@ -471,7 +471,7 @@ const _initSearchbars = async () => {
       if (show("subject") && counts.subject) {
         out +=
           activeMode === "subject"
-            ? group("Chapters about it", subject)
+            ? group("Chapters", subject)
             : `<p class="search-line">${chaptersLineHtml({
                 first: subject[0].title,
                 count: counts.subject,
@@ -957,7 +957,7 @@ const _initSearchbars = async () => {
           status.textContent =
             hasJump && !sCount
               ? ""
-              : `${sCount} ${sCount === 1 ? "chapter" : "chapters"} about it`;
+              : `${sCount} ${sCount === 1 ? "chapter" : "chapters"}`;
 
           renderGroups({
             glossary: [],
@@ -1103,7 +1103,7 @@ const _initSearchbars = async () => {
         if (showG && gCount)
           parts.push(`${gCount} glossary ${gCount === 1 ? "entry" : "entries"}`);
         if (showS && (sCount || !(hasJump || commands.length)))
-          parts.push(`${sCount} ${sCount === 1 ? "chapter" : "chapters"} about it`);
+          parts.push(`${sCount} ${sCount === 1 ? "chapter" : "chapters"}`);
         if (showI && iCount)
           parts.push(`${iCount} ${iCount === 1 ? "introduction" : "introductions"}`);
         if (showA && aCount)

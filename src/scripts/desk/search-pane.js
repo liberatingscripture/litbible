@@ -13,8 +13,8 @@
 // a reader without the preview downloads none of it.
 //
 // What it is: one field; one row of tabs with their counts (Scripture,
-// Chapters about it, Glossary, Articles, Introductions, Notebook, and Greek
-// where the Greek is searched), a search opening on `openingTab`; the book
+// Chapters, Glossary, Articles, Introductions, Notebook, and Greek where the
+// Greek is searched), a search opening on `openingTab`; the book
 // menu and the sort at the row's right end, then Select. A Greek query (Greek
 // letters, a Strong’s number, a command) is searched in the Greek alone, the
 // other tabs drawn unavailable with their reason (Q77). "Build a search…"
@@ -37,7 +37,7 @@
 //   tab’s way back is, “← John 3:16” on its bar (E168; `env.backPlace`).
 // - **Results go on a sheet** as /search's Select does (SE-27, SE-28, Q79):
 //   "Select" at the tab row's right end draws a box on each Scripture,
-//   Chapters about it, and Greek row, and a foot bar reads "3 chosen · Add to
+//   Chapters, and Greek row, and a foot bar reads "3 chosen · Add to
 //   sheet… · Cancel". The rules and the one transaction are the same as
 //   /search's (desk-sheet-gather.mjs). /search's own Select
 //   (sheets/search-sheet.js) is a singleton on the page's fixed ids and cannot

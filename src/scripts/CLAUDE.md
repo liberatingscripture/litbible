@@ -725,7 +725,7 @@ notice there or nowhere.
     actions beside it; the field and everything under it share one column
     (`SearchLayout.astro`), whose size `.scripture-main` alone scales. Under
     it one row of kit tabs with
-    counts (Scripture, Chapters about it, Glossary, Articles, Introductions;
+    counts (Scripture, Chapters, Glossary, Articles, Introductions;
     with the preview Notebook and Greek), a tab with none dimmed but still
     opening, the page opening on Scripture or the first tab with results; at
     the row's right end the book menu, the sort (Relevance, Bible order; book

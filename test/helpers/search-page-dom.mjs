@@ -11,7 +11,7 @@ export const SEARCH_PAGE_HTML = `
     <div class="searchbar__filters">
       <select id="searchbar-book" class="searchbar__book"><option value="">All books</option></select>
       <select id="searchbar-mode" class="searchbar__mode">
-        <option value="all">All results</option><option value="subject">Chapters about it</option>
+        <option value="all">All results</option><option value="subject">Chapters</option>
         <option value="keyword">Scripture</option><option value="glossary">Glossary</option>
         <option value="article">Articles</option><option value="intro">Introductions</option>
       </select>
