@@ -803,6 +803,20 @@ Read View has already retired in Phase 4.
   `STUDY-DESK.md`'s "Before launch," and Cloudflare's 404s and
   `/read/<book>` traffic to watch in the first weeks.
 - **The queue to BVJ.**
+- **BDR's notes, word for word** (BVJ passed them on, 2026-11-29, to be
+  addressed here):
+
+  > * The color blocks on the front page should not have attempted to replicate the color blocks on the apps page. Their colors are drawn from the hex codes for liturgical seasons in the apps. They stand out and don't fit on the home screen. Please offer a suite of colors which will compliment LIT's signature green and whose contrasts are sufficient to either host black or white text on them.
+  >
+  > * Review web and design best practices, including for accessibility, for how to display links not embedded in a text block. Namely the green ones on the home screen. BDR suggests a right-arrow character after each one, or a thin underline, or the established button style. What is faithful to best practices and to our emerging visual design language?
+  >
+  > * Add Apple (, etc) and Android symbols which link to their respective apps, alongside the social media links in the footer.
+  >
+  > * Format menu items Size, Line Spacing, and Justify do not have clear visual distinction from one another. Their subheaders being adjacent to selectable items Normal and Roomy (or Auto Light Dark) but only being nominally different dilutes distinction. Vertical padding and/or thin horizontal lines or something like that may help. More broadly we should review selection indicators within our wider hierarchy, menu, and (adjustable) design decisions. The wide underline for a selection, for example, is easily confusable with a section-separating partial line. Consider a different option for selection indicators for this menu, and also site-wide. They don't need to be the same everywhere (probably shouldn't be!) but they should ease user orientation and delight within a coherent design language.
+  >
+  > * Selected dot on size in Format menu – should it be green as well?
+  >
+  > * Rename "Text" as "Typeface" in format menu.
 
 ## Checks
 
