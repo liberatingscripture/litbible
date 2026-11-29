@@ -30,7 +30,9 @@ import Icon from "./Icon.astro";
       <strong>LIT Bible</strong>
       <span>Free. No account, no ads.</span>
     </div>
-    <a class="kit-btn kit-btn--filled litab__cta" href="https://play.google.com/store/apps/details?id=com.litbible.app&pcampaignid=web_share" target="_blank" rel="external noopener noreferrer">Get the app</a>
+    {/* "Get app," not the menu's "Get the app": at 320 the longer word wraps
+         "LIT Bible" onto two lines (queue Q181). */}
+    <a class="kit-btn kit-btn--filled litab__cta" href="https://play.google.com/store/apps/details?id=com.litbible.app&pcampaignid=web_share" target="_blank" rel="external noopener noreferrer">Get app</a>
     <button class="kit-icon litab__x" type="button" aria-label="Dismiss"><Icon name="close" /></button>
   </div>
 </aside>
