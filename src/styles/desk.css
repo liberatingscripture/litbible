@@ -75,6 +75,14 @@
   padding: var(--space-3) var(--space-2) var(--space-2);
 }
 
+/* Beside the text the Notebook is the Read page's right pane, which never
+   folds (BVJ, 2026-11-29: "with no option to close or minimize it";
+   html[data-desk-panes], margin.js), so its minimize is left out there. It
+   comes back where the Notebook floats, folding it to its tab. */
+html[data-desk-panes] .desk-panel__collapse {
+  display: none;
+}
+
 /* The title and its badge share what the minimize button leaves. The panel's
    words follow the Display tray's text size (E109), so the row can ask for
    more than a narrow panel has, sooner still in OpenDyslexic. Then the badge

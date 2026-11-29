@@ -121,12 +121,8 @@ means each of these, in one change:
     only that wording; comments and docs follow.
     Featherboa says "Read page," case by case (`SITE-FEATHERBOA.md`,
     "Study and its places").
-14. *(Done.)* The site restyle (E132) and its `data-restyle` stamp were
-    removed with Site 2.0 in Featherboa's Phase 0
-    (`SITE-FEATHERBOA-BUILD.md`); nothing is left to launch.
-15. *(Done.)* Site 2.0's layouts and markup went in the same phase
-    (`SITE-2.0.md` stays as the record). Featherboa launches with Study, in
-    one merge (`SITE-FEATHERBOA-BUILD.md`, "Branch, preview, and launch").
+14. **Featherboa launches with Study, in one merge**
+    (`SITE-FEATHERBOA-BUILD.md`, "Branch, preview, and launch").
 
 After the change, re-run `grep -rnE "lit-desk-preview|data-desk|dataset.desk|deskEnabled|desk=on|desk=off" src test scripts astro.config.mjs`.
 `lit-desk-preview`, `desk=on` and `desk=off` should be gone everywhere; the
@@ -213,9 +209,12 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      import**, which is how the first build shipped it to everyone. The
      Notebook buttons are in every page's markup, hidden by one rule in
      global.css unless the desk is on and the page has a reading column.
-  3. **The Notebook panel sits in the right margin, beside the reading
-     column, and moves nothing where the margin is wide enough** (BVJ,
-     2026-10-06: "fill the margin, not just push everything aside"). `src/lib/desk-margin.mjs` is
+  3. **On a chapter's page the Notebook is the right pane of the Read
+     page's three** (BVJ, 2026-11-29): the reader's note and bookmark icons
+     in the left pane, the text's own margin, which moves with it; the text;
+     and the Notebook, scrolling on its own, always open, with no close or
+     minimize. It fills the right margin and moves nothing where that is
+     wide enough (BVJ, 2026-10-06). `src/lib/desk-margin.mjs` is
      the rule and `src/scripts/desk/margin.js` places it: a card in an
      absolutely positioned rail down the margin to the end of `<main>`,
      sticky inside it 16px below the bars at the window's top (the header
@@ -223,40 +222,41 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      "Notebook" heading level with the page's heading by the tops of their
      capitals. Where the margin is too narrow for its 280px minimum, the
      column moves left only as far as needed, by a `translate` on the page's
-     `move` elements (desk-frame.js). Never pad `<main>` or move a wrapper
+     `move` elements (desk-frame.js), keeping the left pane folded to its
+     icons (`KEEP_LEFT`, 70px). Never pad `<main>` or move a wrapper
      holding a full-width band: that cut the license band short and showed
      cream beside it. Nested move elements are kept to the outermost, or the
-     inner one moves twice.
+     inner one moves twice. **`html[data-desk-panes]` says the panes
+     hold**: stamped before paint (`firstPaint`'s `panes`; from a 1082px
+     page in the default face) and kept in step by margin.js, it hides the
+     panel's minimize and the place line's Notebook and loads the shell at
+     once (`loadAtOnce`). Write it with `html`: /study's
+     `style[data-desk-panes]` is another thing.
      **Where even moving the column leaves no room, the notebook floats**
      (BVJ, 2026-10-07): expanded, it lies over the line ends; collapsed, it
-     is a tab at the window's edge (`placeFloating`, `nextCollapsed`), and
-     it collapses by itself whenever it starts floating unasked.
+     is a tab at the window's edge (`placeFloating`, `nextCollapsed`). It
+     starts folded and folds by itself whenever it starts floating; only
+     there do the tab, "Minimize the Notebook," and Escape fold and expand
+     it, and nothing about it is remembered.
      **While it floats expanded the reader can drag its left edge to change
      its width** (BVJ, 2026-10-14; `desk/float-resize.js`, rules in
      `desk-margin.mjs`'s `floatWidth`): the right edge stays put, the width
      is kept for the visit (`lit-desk-float-width`, in /privacy) and
      "Reset widths" forgets it.
-     **In the margin the reader can minimize it to the same tab**
-     ("Minimize the Notebook"; BVJ, 2026-10-09), remembered in `lit-desk-min`.
-     **It starts open and minimized** (BVJ, 2026-10-13): `lit-desk-panel`
-     is "closed" only once the reader closes it, and `lit-desk-min` is "0"
-     only once they restore it, so an absent key means the default. All
-     settings lets the reader fix the start instead (`lit-desk-start`),
-     and `src/lib/desk-start.mjs` is the one rule, which Layout.astro's
-     pre-paint script repeats.
-     **The open notebook keeps its room, minimized or expanded** (BS-15,
-     Featherboa's Phase 5, reversing BVJ's "only the expanded notebook makes
-     room" of 2026-10-14): the column is the same open or closed (rule 4), so
-     where the margin holds the panel (from about 1247px windows at the
-     default face and size) opening, minimizing, and closing it move no
-     scripture, and below that only opening and closing do (16px at most
-     from 1100, SZ-20). The dragged widths and the
-     column's move left hold while it is open, the minimized tab at the
-     window's edge; floating, the column moves only as far as the tab needs
-     (`placeFloating`).
+     **The start setting went with the panes**: nothing reads
+     `lit-desk-start`, `lit-desk-panel` or `lit-desk-min`, and
+     `forgetStart` (`desk-start.mjs`, run by `note-settings.js`) removes
+     them; /privacy names them until BVJ rewords it (queue Q294).
+     **The open notebook keeps its room** (BS-15, reversing BVJ's "only the
+     expanded notebook makes room" of 2026-10-14): the column is the same
+     open or closed (rule 4), so where the margin holds the panel opening
+     and closing it (the tour putting things back) move no scripture, and
+     16px at most from 1100 (SZ-20). The dragged widths and the column's
+     move left hold while it is open; floating, the column moves only as
+     far as the tab needs (`placeFloating`).
      `<html data-desk-expanded>` is that switch, owned by `desk/margin.js`
      (`setExpanded`, inside `keepReadingPlace`) and stamped before paint
-     whenever it opens; `data-desk-panel` means open-or-minimized, and
+     whenever it opens; `data-desk-panel` means open, folded or not, and
      `data-desk-shown` (`panel.js`) that the panel itself shows (rule 7).
      **It appears only on the pages `READING_SURFACES`
      (`src/scripts/desk-frame.js`) lists**: a chapter's page. Intros, articles and the glossary wait in `ALL_SURFACES`, marked
@@ -311,13 +311,13 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      **It stamps the column's move too** (E137): `firstPaint`'s `shift` goes on
      `<html>` as `--desk-move` (a `translate` that global.css draws on the
      chapter's `move` list), with `--desk-bar-center` (the undo bar's
-     center: the column's, the Notebook open, minimized, or closed), so the
+     center: the column's, the Notebook open, folded, or closed), so the
      page paints once, in place. `firstPaint` throws without the face's
      `char`. margin.js takes it over as the rail is made
      (`takeOverMove`), and `standDown()` removes it. A chapter's page only.
-     **On a chapter's page, with the Notebook expanded in the margin, the
-     reader can drag two lines**, the text's left edge and the line between
-     the text and the Notebook (`desk/widths.js`, rules in
+     **On a chapter's page, with the Notebook beside the text, the reader
+     can drag the lines between the three panes**, the text's left edge and
+     the line between the text and the Notebook (`desk/widths.js`, rules in
      `desk-margin.mjs`): kept in `sessionStorage` for the visit, stamped
      before first paint as `data-desk-widths` with `--desk-measure` and
      `--desk-width`, and global.css sets the column's measure and right
@@ -389,8 +389,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      their first word (`src/lib/desk-notes.mjs` holds the rules,
      `notes-margin.js` draws), and the words a note hangs on are lit with
      the CSS Custom Highlight API. Copy, the handout and the desk's
-     anchor reader all read the verses off the page. **They lie in the 320
-     margin right of the text** (RP-19 to RP-22): 296px wide, `--space-5`
+     anchor reader all read the verses off the page. **Without the panes
+     they lie in the 320 margin right of the text** (RP-19 to RP-22): 296px wide, `--space-5`
      from the text, narrower where the window's edge or the minimized
      Notebook's tab leaves less (`freeBeside`), then circles (the kit's
      icon button), then none. Each is flat on `--color-own-tint` with a
@@ -402,11 +402,14 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      lanes on the text's left (Q120). Their face is the
      reader's Display face at the Margin size (`--font-text`, which
      `html[data-font]` overrides): the lettering choice and
-     `lit-desk-note-font` went in Featherboa's Phase 5 (DI-17). **While the
-     Notebook panel shows, its Notes are the chapter's notes and the margin
-     draws none** (BS-15; `html[data-desk-shown]`, `notesInMargin` in
-     `notes-margin.js`); bookmarks and highlights stay, and minimizing the
-     panel brings the notes back. Bookmarks show in the same `<aside>` as a red mark
+     `lit-desk-note-font` went in Featherboa's Phase 5 (DI-17). **On the panes
+     each note is its circle in the left pane** (BVJ, 2026-11-29; `paneIcons`,
+     `desk-notes.mjs`), nearest the text, one under another, the lanes
+     outward of the circles whether or not the chapter has notes; a circle's
+     popover lies over the left pane, else over the Notebook
+     (`panePopover`). **Where the Notebook floats and shows, the margin
+     draws no notes** (BS-15; `notesInMargin` in `notes-margin.js`);
+     bookmarks and highlights stay, and folding it brings the notes back. Bookmarks show in the same `<aside>` as a red mark
      (gold if they stay put; see "Bookmarks, and Continue reading"), with their
      own switch (`data-desk-bookmarks`).
      **A stack of notes on one line shows five** (GF8b-6, BVJ, 2026-11-10):
@@ -416,8 +419,6 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      through below its place** (E151, `--desk-note-slot`). **One note stays
      open at a time** (E156): opening one folds the last, and a click outside
      it folds it.
-     **Bookmarks are the one piece of marginalia Read View shows**
-     (`desk/read-marks.js`; BVJ, 2026-10-08): notes stay a Chapter View tool.
      The notes' setting (`data-desk-notes`) has no pre-paint script. Turning "Your marks" off (M1, key H; the tray and All
      settings, `desk-marks.mjs`) saves, turns off and puts back "Notes in the
      margin", "Bookmarks" and both views' highlights (`note-settings.js`). Going to a note
@@ -508,11 +509,11 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      no Settings tab** (DI-17): its switches are the Display tray's and All
      settings', its lines about keeping the backup section's (`mountBackup`,
      `export-import.js`), and where the notebook is kept is the foot line
-     (rule 13). **The Notebook has no Close** (BVJ, 2026-10-29): no ×, no
-     "Close the Notebook" command; Escape and the place line's Notebook
-     minimize it. (`close()` stays for the tour's restore and a reader's
-     saved "Closed" start; "Your marks" off and H fold it to its tab and
-     turning them on opens it again, NB-1; BVJ, 2026-11-03.) **A way into
+     (rule 13). **The Notebook has no Close** (BVJ, 2026-10-29), and beside
+     the text no minimize (rule 3); floating, Escape and the place line's
+     Notebook fold it. (`close()` stays for the tour's restore; "Your
+     marks" off and H fold a floating one to its tab and turning them on
+     opens it again, NB-1, and leave the right pane be, queue Q296.) **A way into
      Study is a link to /study, never a toggle** (BVJ, 2026-10-30, E50; the
      panel wires `button[data-desk-toggle]` only), and the panel's head has
      none since Phase 5. **Every page's header has Study** (from 1100px; its Scripture
@@ -860,10 +861,10 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        if a key or what is stored changes. **The tour's steps act, and leave nothing behind** (BVJ,
        2026-10-13): they open real menus, the note editor (in an example mode
        that can't save), the panel's tabs and the search tray, and end by
-       undoing all of it (`panel.js`'s `snapshot`/`restore`). **It opens and
-       expands the Notebook with `remember: false`** (`open`, `showTab`, the
-       rail's `show` and `expand`), which writes none of its keys, since a tour
-       cut short by a reload never reaches `restore` (BA33). While it runs, `data-desk-tour` on `<html>` makes
+       undoing all of it (`panel.js`'s `snapshot`/`restore`). **It shows the
+       Notebook's tabs with `remember: false`** (`showTab`), which leaves
+       the tab's key alone, since a tour cut short by a reload never reaches
+       `restore` (BA33). While it runs, `data-desk-tour` on `<html>` makes
        `saveLastRead` record nothing. A
        new step that changes anything must undo it the same way (`later` in
        `tour.js`), and must never write a record. It won't start over a note

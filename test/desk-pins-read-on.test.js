@@ -62,7 +62,6 @@ const john5 = () =>
 resetDom("http://localhost/john-3/");
 localStorage.clear();
 sessionStorage.clear();
-localStorage.setItem("lit-desk-min", "0");
 document.body.innerHTML = `
   <main id="main"><div class="scripture-layout scripture-layout--scripture"><div class="scripture-main">
     <h1 id="chapter-title">John 3</h1>

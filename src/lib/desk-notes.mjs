@@ -26,7 +26,12 @@
 //   - a note opened from its circle opens above or below, whichever keeps its
 //     words clear and fits the window;
 //   - a bookmark's mark and a highlight's flag stay in their lanes on the
-//     text's left wherever the notes go (Q120: they are on the text).
+//     text's left wherever the notes go (Q120: they are on the text);
+//   - while the Notebook is the Read page's right pane (BVJ, 2026-11-29),
+//     the margin right of the text is the Notebook's, so the notes are
+//     circles in the left pane, nearest the text, the lanes going out from
+//     them (paneIcons), and a circle's note opens over that pane
+//     (panePopover).
 
 import { EDGE, FIRST_PAINT, GAP, TAB_EDGE, TAB_GAP, TAB_WIDTH } from "./desk-margin.mjs";
 
@@ -77,6 +82,81 @@ export const NOTE_LINES = 3;
 export const MARK_GAP = GAP;
 export const BOOKMARK_MARK = 14;
 export const BOOKMARK_LANE = BOOKMARK_MARK + 6;
+
+/**
+ * The left pane of the Read page's three panes (BVJ, 2026-11-29: "only user
+ * notes and bookmarks icons in the left pane"), which is the text's own
+ * margin and moves with it: the reader's notes as circles nearest the text,
+ * their right edge PANE_NOTE_GAP from it, one under another, and outward from
+ * them the bookmarks' marks and the highlights' flags in their lanes, the
+ * first lane's right edge PANE_LANE_GAP left of the circles. The gap is less
+ * than the margin's NOTE_GAP so the circles clear the text's draggable edge
+ * (widths.js, TEXT_HANDLE) and the pane still holds its icons at an 1100px
+ * window. PANE_ICONS is how far a circle and the first lane reach left of the
+ * text, and with PANE_EDGE kept from the window's edge it is the narrowest
+ * the pane folds to ("only wide enough to show the bookmark icon and note
+ * icon"): KEEP_LEFT (desk-margin.mjs) restates it from the column's box,
+ * whose text starts half its padding in; test/desk-margin.test.js holds the
+ * two together.
+ */
+export const PANE_NOTE_GAP = 18;
+export const PANE_LANE_GAP = 6;
+export const PANE_ICONS = PANE_NOTE_GAP + CIRCLE + PANE_LANE_GAP + BOOKMARK_MARK;
+export const PANE_EDGE = 12;
+/** How far a note opened from its circle keeps from the circles. */
+export const PANE_POP_GAP = 8;
+/**
+ * The narrowest a note opened over the left pane gets: a footnote's least in
+ * the margin (FOOTNOTE_LEAST, margin-footnote.js, which shared code keeps to
+ * itself; test/desk-notes.test.js holds the two together).
+ */
+export const PANE_POP_LEAST = 240;
+
+/**
+ * Where the left pane's icons go, in window px, from the text's left edge
+ * (`textLeft`): the circles' left edge, and `laneLeft(lane, width)`, the left
+ * edge of a mark `width` wide in a lane, BOOKMARK_LANE further out each lane.
+ * A lane that would leave the window stays `least` inside its edge, over the
+ * lane within it: the pane keeps room for one lane (KEEP_LEFT), so only a
+ * second mark on one line, in the narrowest windows, comes to that.
+ *
+ * @param {{ textLeft: number, size?: number, least?: number }} m `size` is a
+ *   circle's, where the page's differs
+ * @returns {{ circleLeft: number, laneLeft: (lane: number, width?: number) => number }}
+ */
+export function paneIcons({ textLeft, size = CIRCLE, least = 2 }) {
+  const circleLeft = textLeft - PANE_NOTE_GAP - size;
+  const laneRight = circleLeft - PANE_LANE_GAP;
+  return {
+    circleLeft,
+    laneLeft: (lane, width = BOOKMARK_MARK) => Math.max(least, laneRight - width - lane * BOOKMARK_LANE),
+  };
+}
+
+/**
+ * Where a note opened from its circle in the left pane lies: over the left
+ * pane, its right edge PANE_POP_GAP left of the circles, as wide as a note in
+ * the margin (NOTE_WIDTH) where the pane holds that, narrower down to
+ * PANE_POP_LEAST; where the pane holds less, over the right pane, the
+ * Notebook's, just where a footnote opens there: NOTE_GAP right of the text
+ * (`textRight`), NOTE_WIDTH wide, less what the window's edge takes
+ * (marginSpot, margin-footnote.js). Either way it lies beside the text, not
+ * on it, so its top is level with the circle's, kept inside the window. All
+ * in viewport px.
+ *
+ * @param {{ circleLeft: number, circleTop: number, height: number,
+ *   textRight: number, viewport: number, viewTop?: number, viewBottom: number,
+ *   pad?: number }} m
+ * @returns {{ side: "left" | "right", left: number, width: number, top: number }}
+ */
+export function panePopover({ circleLeft, circleTop, height, textRight, viewport, viewTop = 0, viewBottom, pad = 8 }) {
+  const top = Math.max(viewTop + pad, Math.min(circleTop, viewBottom - pad - height));
+  const right = circleLeft - PANE_POP_GAP;
+  const onLeft = Math.min(NOTE_WIDTH, right - EDGE);
+  if (onLeft >= PANE_POP_LEAST) return { side: "left", left: right - onLeft, width: onLeft, top };
+  const left = textRight + NOTE_GAP;
+  return { side: "right", left, width: Math.max(0, Math.min(NOTE_WIDTH, viewport - EDGE - left)), top };
+}
 
 /**
  * The free space right of the text, in px: from its right edge to the

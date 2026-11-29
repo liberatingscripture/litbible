@@ -13,7 +13,11 @@
 // says where the card goes when neither side of `el` holds it whole: above `el`
 // (else below), its right edge at `el`'s, rather than over `el`'s side (the
 // Sheets page's column, which leaves too little room beside it; BVJ,
-// 2026-11-13). Without it the card is pushed over the target. What a step opens
+// 2026-11-13). Without it the card is pushed over the target. `tight: "left"`
+// does the same whenever the left side can't hold it, however wide the right
+// is, and narrows the card to the room left of the target's right edge where
+// that is FIT_LEAST or more: a note's circle in the Read page's left pane,
+// whose right side is the text the note is on. What a step opens
 // is undone by a function it hands to `later`, which runs before the next step
 // and at the end. The tour ends by calling `finish`, where the caller puts its
 // own page back, then the scroll goes back and focus returns.
@@ -34,6 +38,12 @@ import { hideStandingBar } from "./undo-bar.js";
 
 const GAP = 12;
 const EDGE = 12;
+/**
+ * The narrowest a card kept left of its target (`tight: "left"`) gets, so as
+ * not to lie over what is right of the target; with less room it keeps its
+ * width and lies over that, as any card may.
+ */
+const FIT_LEAST = 260;
 
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
@@ -314,12 +324,21 @@ export function createTourRunner() {
     const card = run.card;
     const vw = document.documentElement.clientWidth;
     const vh = window.innerHeight;
+    const t = run.target;
+    // Kept left of its target, the card narrows to the room there, its right
+    // edge level with the target's, rather than lie over the first letters
+    // of the text beside a note's circle; first, since its width sets its
+    // height.
+    card.style.width = "";
+    if (t?.tight === "left" && t.el?.isConnected) {
+      const fit = Math.floor(t.el.getBoundingClientRect().right - EDGE);
+      if (fit < card.offsetWidth && fit >= FIT_LEAST) card.style.width = `${fit}px`;
+    }
     const cw = card.offsetWidth;
     const ch = card.offsetHeight;
     const clamp = (v, lo, hi) => Math.max(lo, Math.min(v, Math.max(lo, hi)));
     let x = (vw - cw) / 2;
     let y = (vh - ch) / 2;
-    const t = run.target;
     if (t?.el?.isConnected) {
       const r = t.el.getBoundingClientRect();
       const tall = r.height > vh * 0.5 || r.width > vw * 0.5;
@@ -329,7 +348,7 @@ export function createTourRunner() {
         const wantRight = t.side === "right" ? roomRight >= cw + GAP || roomRight >= roomLeft : t.side === "left" ? roomLeft < cw + GAP && roomRight > roomLeft : roomRight >= roomLeft;
         return wantRight ? r.right + GAP : r.left - cw - GAP;
       };
-      const cramped = t.tight && roomRight < cw + GAP && roomLeft < cw + GAP;
+      const cramped = t.tight && roomLeft < cw + GAP && (t.tight === "left" || roomRight < cw + GAP);
       const endX = () => clamp(r.right - cw, EDGE, vw - cw - EDGE);
       if (cramped && r.top - GAP - ch >= EDGE) {
         x = endX();

@@ -14,8 +14,18 @@ import {
   NOTE_LEAST,
   NOTE_LINES,
   NOTE_WIDTH,
+  BOOKMARK_LANE,
+  BOOKMARK_MARK,
+  PANE_EDGE,
+  PANE_ICONS,
+  PANE_LANE_GAP,
+  PANE_NOTE_GAP,
+  PANE_POP_GAP,
+  PANE_POP_LEAST,
   STACK_GAP,
   circlesPerRow,
+  paneIcons,
+  panePopover,
   freeBeside,
   headingMarker,
   layoutCircles,
@@ -256,4 +266,58 @@ test("every note marker has the name a reader sees, and the retired ribbon has n
   assert.equal(markerName("ribbon"), "Note");
   assert.equal(markerName("bookmark"), "Note");
   assert.equal(markerName("question"), "Question");
+});
+
+/* ── The left pane of the Read page's three panes (BVJ, 2026-11-29) ─────── */
+
+test("the left pane: a note's circle nearest the text, then the bookmarks' lanes going out", () => {
+  // A text starting 86px in: the narrowest pane, KEEP_LEFT's 70 and the
+  // column's 16 of padding.
+  const at = paneIcons({ textLeft: 86 });
+  assert.equal(at.circleLeft, 86 - PANE_NOTE_GAP - CIRCLE, "the circle ends PANE_NOTE_GAP before the text");
+  // The first lane ends PANE_LANE_GAP before the circles.
+  assert.equal(at.laneLeft(0), at.circleLeft - PANE_LANE_GAP - BOOKMARK_MARK);
+  assert.equal(at.laneLeft(0), 86 - PANE_ICONS);
+  assert.equal(at.laneLeft(0), PANE_EDGE, "it keeps PANE_EDGE from the window's edge");
+  // A highlight's flag, wider than a bookmark's mark, reaches a little further.
+  assert.equal(at.laneLeft(0, 18), PANE_EDGE - 4);
+  // A second mark on the line takes the next lane out, where the window has
+  // it, and stays at the window's edge where it hasn't.
+  assert.equal(paneIcons({ textLeft: 300 }).laneLeft(1), 300 - PANE_ICONS - BOOKMARK_LANE);
+  assert.equal(at.laneLeft(1), 2);
+  // A touch-sized circle (44) moves the lanes out by the difference.
+  assert.equal(paneIcons({ textLeft: 300, size: 44 }).laneLeft(0), 300 - PANE_ICONS - 8);
+});
+
+test("a note opened from the left pane lies over that pane, else over the Notebook's", () => {
+  const view = { viewport: 1425, viewBottom: 900, height: 200, textRight: 992.5 };
+  // At 1440 the text starts at 332.5 and the circles at 278.5, so the note,
+  // 8px from them and 16 from the window's edge, is 254.5 wide, short of its
+  // full 296 but over PANE_POP_LEAST.
+  const wide = panePopover({ ...view, circleLeft: 278.5, circleTop: 300 });
+  assert.equal(wide.side, "left");
+  assert.equal(wide.left + wide.width, 278.5 - PANE_POP_GAP, "it ends PANE_POP_GAP before the circles");
+  assert.equal(wide.left, EDGE);
+  assert.equal(wide.width, 278.5 - PANE_POP_GAP - EDGE);
+  assert.equal(wide.top, 300, "level with its circle");
+  // A wider window gives the full width, ending at the same gap.
+  const wider = panePopover({ ...view, viewport: 1905, circleLeft: 500, circleTop: 300 });
+  assert.deepEqual(wider, { side: "left", left: 500 - PANE_POP_GAP - NOTE_WIDTH, width: NOTE_WIDTH, top: 300 });
+  // Under PANE_POP_LEAST it goes over the Notebook's pane, NOTE_GAP right of
+  // the text, where a footnote opens there (test/margin-footnote.test.js
+  // holds the two spots together).
+  const narrow = panePopover({ ...view, viewport: 1265, textRight: 860, circleLeft: 230, circleTop: 300 });
+  assert.equal(230 - PANE_POP_GAP - EDGE < PANE_POP_LEAST, true);
+  assert.deepEqual(narrow, { side: "right", left: 860 + NOTE_GAP, width: NOTE_WIDTH, top: 300 });
+  // An 1100px window's page: the Notebook's 280 and the 40 before it hold the
+  // whole width, the window's edge kept.
+  assert.deepEqual(panePopover({ ...view, viewport: 1085, textRight: 749, circleLeft: 35, circleTop: 300 }), {
+    side: "right",
+    left: 749 + NOTE_GAP,
+    width: 1085 - EDGE - (749 + NOTE_GAP),
+    top: 300,
+  });
+  // Kept inside the window: a circle near the foot lifts the note.
+  assert.equal(panePopover({ ...view, circleLeft: 278.5, circleTop: 850 }).top, 900 - 8 - 200);
+  assert.equal(panePopover({ ...view, circleLeft: 278.5, circleTop: -20 }).top, 8);
 });

@@ -25,11 +25,12 @@
 //   - The note editor opens in its example mode (note-editor.js's
 //     setEditorPreview): read-only words, and Save does nothing.
 //   - The example note is drawn by the tour, outside the notebook (a
-//     `desk-tour-demo` element), and removed with the step.
+//     `desk-tour-demo` element), and removed with the step: on the three
+//     panes, its circle in the left pane; elsewhere, the note in the margin.
 //   - Menus, the footnote popover and any selection it made are closed.
-//   - The Notebook goes back as it was, shown, minimized or closed, on the
-//     same tab, with the keys that remember those unchanged (panel.js's
-//     snapshot and restore).
+//   - The Notebook goes back as it was, shown or folded, on the same tab,
+//     with the key that remembers the tab unchanged (panel.js's snapshot and
+//     restore).
 //   - The search box gets its words back and its tray closes.
 //   - The page scrolls back to where the reader was, and while the tour runs
 //     `data-desk-tour` on <html> keeps "Continue reading" (and a bookmark that
@@ -53,11 +54,13 @@ import { closePanel, currentPanel } from "../lit-panel.js";
 import { createTourRunner } from "./tour-runner.js";
 import { readingSurface } from "../desk-frame.js";
 import { WAYS_HREF, parseTourState, planTour, withSeen, TOUR_STEPS } from "../../lib/desk-first-use.mjs";
-import { NOTE_GAP, NOTE_LINES, freeBeside, marginMode, noteHeading, noteWidth } from "../../lib/desk-notes.mjs";
+import { NOTE_GAP, NOTE_LINES, freeBeside, layoutCircles, marginMode, noteHeading, noteWidth, paneIcons } from "../../lib/desk-notes.mjs";
 import { COMMAND_EVENT, getTourRaw, saveTourList } from "./first-use.js";
 import { SYNC_META, readLink } from "../../lib/desk-sync-link.mjs";
 import { editorHolds, setEditorPreview } from "./note-editor.js";
 import { pageChapter } from "./page.js";
+import { glyph } from "./glyphs.js";
+import { targetSize } from "./notes-margin.js";
 import { prosePage } from "./note-sources.js";
 
 const SETTLE_MS = 450; // a selection panel opens 200ms after the selection settles
@@ -254,6 +257,30 @@ export function createTour({ panel, canKeep = true, store = null }) {
     return note;
   }
 
+  // An example note on the three panes (html[data-desk-panes]), drawn as
+  // notes-margin.js draws one there: its marker's glyph alone, the kit's icon
+  // button, in the left pane beside `line`, nearest the text (paneIcons).
+  function exampleCircle(line) {
+    const col = document.querySelector("article.chapter > .chapter-paragraphs");
+    const box = col?.getBoundingClientRect();
+    if (!box || !line) return null;
+    const size = targetSize();
+    const lineHeight = parseFloat(getComputedStyle(col).lineHeight) || 30;
+    const [{ y }] = layoutCircles([{ id: "demo", top: line.getBoundingClientRect().top + window.scrollY, lineHeight }], { size });
+    const wrap = document.createElement("div");
+    wrap.className = "desk-notes desk-tour-demo";
+    wrap.setAttribute("aria-hidden", "true");
+    const circle = document.createElement("span");
+    circle.className = "kit-icon desk-circle";
+    circle.innerHTML = glyph("note");
+    circle.style.top = `${y}px`;
+    circle.style.left = `${window.scrollX + paneIcons({ textLeft: box.left, size }).circleLeft}px`;
+    wrap.append(circle);
+    document.body.append(wrap);
+    later(() => wrap.remove());
+    return circle;
+  }
+
   // Each step's act: what it opens or draws, and what its card points at.
   // `el` places the card; `marks` are outlined (default: el, when small).
   // Only controls are outlined (E30): where a step lands on the page's own
@@ -287,14 +314,23 @@ export function createTour({ panel, canKeep = true, store = null }) {
 
     async margin(live) {
       closePanel();
-      const real = Array.from(document.querySelectorAll("aside.desk-notes .desk-note")).find((e) => visible(e) && inView(e));
-      // The notes are right of the text: the card goes on past the note where
-      // the window has room for it there, and over the text where it doesn't.
-      if (real) return { el: real, side: "right" };
+      // On the three panes a note is its circle in the left pane, the text's
+      // own margin (BVJ, 2026-11-29), and the card stays in that pane, beside
+      // the circle or above it, off the words the note is on (`tight: "left"`).
+      const panes = document.documentElement.hasAttribute("data-desk-panes");
+      const inPane = (el) => ({ el, side: "left", tight: "left" });
+      const real = Array.from(document.querySelectorAll(`aside.desk-notes ${panes ? ".desk-circle" : ".desk-note"}`)).find(
+        (e) => visible(e) && inView(e),
+      );
+      // Elsewhere the notes are right of the text: the card goes on past the
+      // note where the window has room for it there, and over the text where
+      // it doesn't.
+      if (real) return panes ? inPane(real) : { el: real, side: "right" };
       const line = view === "study" ? state.verse : textParagraphs().find(inView) ?? textParagraphs()[0];
       await bringIntoView(line);
       if (!live()) return null;
-      const demo = exampleNote(line);
+      const demo = panes ? exampleCircle(line) : exampleNote(line);
+      if (demo && panes) return inPane(demo);
       // Below the note, in the margin, rather than beside it over the text.
       return demo ? { el: demo } : column() && { el: column(), side: "right" };
     },
@@ -320,8 +356,8 @@ export function createTour({ panel, canKeep = true, store = null }) {
     async panel() {
       closePanel();
       panel.showTab("mine", { focus: false, remember: false });
-      // The title's menu and the minimize button, which the card names.
-      const marks = [".desk-panel__title-button", ".desk-panel__collapse"].map((s) => panel.el.querySelector(s)).filter(visible);
+      // The title's menu, which the card names.
+      const marks = [panel.el.querySelector(".desk-panel__title-button")].filter(visible);
       return { el: panel.el, side: "left", marks };
     },
 
@@ -444,7 +480,7 @@ export function createTour({ panel, canKeep = true, store = null }) {
         closePanel();
         setEditorPreview(null);
       },
-      // The Notebook back as it was, shown, minimized or closed.
+      // The Notebook back as it was, shown or folded.
       finish: () => panel.restore(state.snap),
       // Where the tour was started from ("Start here," which the tour takes
       // away, a row of the title menu, which closes, or a panel it folds

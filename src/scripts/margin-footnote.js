@@ -31,6 +31,14 @@
 // Either way it stops at the window's edges and scrolls inside itself when
 // the note is taller than the window, as menus do (E179).
 //
+// On the Read page's three panes (BVJ, 2026-11-29; html[data-desk-panes],
+// which Study stamps where the Notebook is the right pane beside the text),
+// it hovers over the left pane instead, mirrored: its right edge --space-5
+// left of the text, over the reader's icons there (leftSpot). Where that
+// pane holds less than FOOTNOTE_LEAST, which it does as the window narrows
+// and the pane folds toward its icons, it hovers over the right pane, the
+// Notebook's, from the same spot right of the text as before.
+//
 // "In the footnotes ↓" sends `lit:footnote-home` on document, cancelable, with
 // `{ id, book, chapter }`: `id` is the note's id on the page (prefixed on a
 // chapter read on into, `john-4-fn-a`), `book` and `chapter` its chapter.
@@ -78,6 +86,23 @@ export function marginSpot({ textRight, viewport, column = 320, gap = 24, tab = 
 }
 
 /**
+ * Where a footnote opens over the left pane of the Read page's three panes,
+ * in window px: its right edge `gap` left of the text, as wide as the
+ * margin's spot where the pane holds that, narrower down to FOOTNOTE_LEAST,
+ * keeping MARGIN_EDGE from the window's left edge; null where the pane holds
+ * less, so the footnote goes over the right pane (marginSpot).
+ *
+ * @param {{ textLeft: number, column?: number, gap?: number }} m `textLeft`
+ *   is the text's left edge; `column` and `gap` as marginSpot's
+ * @returns {{ left: number, width: number } | null}
+ */
+export function leftSpot({ textLeft, column = 320, gap = 24 }) {
+  const right = textLeft - gap;
+  const width = Math.min(column - gap, right - MARGIN_EDGE);
+  return width >= FOOTNOTE_LEAST ? { left: right - width, width } : null;
+}
+
+/**
  * Its top, in window px: level with its letter's line (`lineTop`), moved up
  * only as far as keeps its foot inside the window, and never above the
  * window's top; a note taller than the window starts at the top and scrolls
@@ -101,6 +126,11 @@ function marginTokens() {
 function tabAtEdge() {
   const root = document.documentElement;
   return root.hasAttribute("data-desk-panel") && !root.hasAttribute("data-desk-shown");
+}
+
+/** Whether the page is the Read page's three panes, the Notebook the right one (Study stamps it). */
+function besidePanes() {
+  return document.documentElement.hasAttribute("data-desk-panes");
 }
 
 /** The page's own chapter, from its article (published chapters carry it). */
@@ -235,11 +265,15 @@ export function openFootnote({ a, note, noteId, container, chapter = null, edge 
     : { panel, note, ref: a };
   document.dispatchEvent(new CustomEvent("lit:footnote-actions", { detail }));
 
-  // A box's own edge has no Notebook tab beside it.
+  // A box's own edge has no Notebook tab beside it, and no panes: the left
+  // pane is the Read page's alone.
   const viewport = edge ?? (document.documentElement.clientWidth || window.innerWidth);
+  const box = container.getBoundingClientRect();
+  const tokens = marginTokens();
+  const left = !isSmallScreen() && edge == null && besidePanes() ? leftSpot({ textLeft: box.left, ...tokens }) : null;
   const spot = isSmallScreen()
     ? null
-    : marginSpot({ textRight: container.getBoundingClientRect().right, viewport, ...marginTokens(), tab: edge == null && tabAtEdge() });
+    : left ?? marginSpot({ textRight: box.right, viewport, ...tokens, tab: edge == null && tabAtEdge() });
 
   const header = panel.querySelector(".lit-panel__header");
   const sheet = !spot && isSmallScreen();
@@ -252,6 +286,8 @@ export function openFootnote({ a, note, noteId, container, chapter = null, edge 
 
   if (spot) {
     panel.classList.add("lit-panel--margin");
+    // Over the left pane it slides in from the text's side too, the other way.
+    if (left) panel.classList.add("lit-panel--left");
     showPanel(a, panel, {
       restoreFocus: a,
       extra: { kind: "footnote" },

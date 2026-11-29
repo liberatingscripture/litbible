@@ -20,6 +20,7 @@ import {
   CHAR, LINE_CHARS, MEASURE_RANGES, measureChars, measureRange, openingColumn,
 } from "../src/lib/desk-margin.mjs";
 import { PILL_OFFSET, PIN_MARGIN } from "../src/lib/desk-footnote-pills.mjs";
+import { BOOKMARK_MARK, CIRCLE, PANE_EDGE, PANE_ICONS, PANE_NOTE_GAP } from "../src/lib/desk-notes.mjs";
 
 /** A column `width` wide, centred in a page `viewport` wide, moved left by `shift`. */
 function centred(viewport, width, shift = 0) {
@@ -185,13 +186,14 @@ test("the notebook collapses when it starts floating, unless the reader is openi
   // Already floating: as the reader left it.
   assert.equal(nextCollapsed({ floating: true, wasFloating: true, collapsed: false, opening: false }), false);
   assert.equal(nextCollapsed({ floating: true, wasFloating: true, collapsed: true, opening: false }), true);
-  // In the margin it is collapsed only when the reader minimized it.
+  // Beside the text it is the Read page's right pane, never folded (BVJ,
+  // 2026-11-29: no close or minimize), however it was left.
   assert.equal(nextCollapsed({ floating: false, wasFloating: true, collapsed: true, opening: false }), false);
-  assert.equal(nextCollapsed({ floating: false, wasFloating: false, collapsed: false, opening: false, minimized: true }), true);
-  // Minimized, then the window narrows: still a tab.
-  assert.equal(nextCollapsed({ floating: true, wasFloating: false, collapsed: true, opening: false, minimized: true }), true);
+  assert.equal(nextCollapsed({ floating: false, wasFloating: false, collapsed: true, opening: false }), false);
+  // Folded, then the window narrows: still a tab.
+  assert.equal(nextCollapsed({ floating: true, wasFloating: false, collapsed: true, opening: false }), true);
   // The reader pressing Notebook always opens it expanded.
-  assert.equal(nextCollapsed({ floating: false, wasFloating: false, collapsed: true, opening: true, minimized: true }), false);
+  assert.equal(nextCollapsed({ floating: true, wasFloating: true, collapsed: true, opening: true }), false);
 });
 
 /* ── Widths the reader drags (Chapter View, the notebook open) ─────────── */
@@ -334,15 +336,17 @@ test("openingColumn: from an 1100px window the quiet side gives way and the marg
   assert.equal(textOf(1090, 1105).left, 110);
   assert.equal(textOf(1090, 1090).left, 215);
   assert.equal(openingColumn({ viewport: 1090, char: defaultChar }).left, textOf(1090, 1090).left - FIRST_PAINT.pad / 2, "the page's width, when no window is given");
-  // The box keeps KEEP_LEFT on its left, as the desk's placements do:
-  // OpenDyslexic's 45 characters at Large (784px) and Extra large (901px)
-  // start 54px in, the margin taking what's left; a tablet's window has no
-  // such floor, its column centered.
+  // The box keeps FIRST_PAINT.keepLeft on its left: OpenDyslexic's 45
+  // characters at Large (784px) and Extra large (901px) start 54px in, the
+  // margin taking what's left; a tablet's window has no such floor, its
+  // column centered. The Read page's panes keep more (KEEP_LEFT), so there
+  // the Notebook floats.
   const dys = (size) => CHAR.dyslexic * FIRST_PAINT.scale[size] * FIRST_PAINT.body * 16;
   for (const size of ["lg", "xl"]) {
     const wide = openingColumn({ viewport: 1085, windowWidth: 1100, char: dys(size) });
     assert.equal(wide.left, FIRST_PAINT.keepLeft, size);
-    assert.equal(wide.left, KEEP_LEFT, size);
+    const ch = FIRST_PAINT.ch.dyslexic * FIRST_PAINT.scale[size] * FIRST_PAINT.body * 16;
+    assert.equal(firstPaint({ viewport: 1085, windowWidth: 1100, ch, char: dys(size) }).panes, false, size);
   }
   near(openingColumn({ viewport: 1084, windowWidth: 1099, char: dys("xl") }).left, (1084 - 901 - FIRST_PAINT.pad) / 2, 1);
 });
@@ -787,10 +791,12 @@ test("E137: firstPaint's move is the one placeInMargin makes, for every font, si
         const where = `${ch} ${viewport} ${scrollbar}`;
         if (at.over) {
           // It floats: still stamped expanded (BS-15), but no move, since the
-          // tab's own (placeFloating) is another, smaller one, made by the first stage.
-          assert.deepEqual(fp, { expanded: true, widths: null, shift: 0, center: null }, where);
+          // tab's own (placeFloating) is another, smaller one, made by the
+          // first stage; and not the Read page's panes.
+          assert.deepEqual(fp, { expanded: true, panes: false, widths: null, shift: 0, center: null }, where);
           continue;
         }
+        assert.equal(fp.panes, true, where);
         assert.equal(fp.shift, at.shift, where);
         // Where it stays where the page puts it there is no center to stamp:
         // margin.js's first placement sets it.
@@ -855,9 +861,9 @@ test("E137: the move ends where the margin holds the notebook, a 1232px page (ab
   assert.equal(firstPaint({ viewport: 1199, windowWidth: 1214, ch, char: (ch * CHAR[""]) / FIRST_PAINT.ch[""] }).shift, 16);
   assert.equal(firstPaint({ viewport: 1216, windowWidth: 1231, ch, char: (ch * CHAR[""]) / FIRST_PAINT.ch[""] }).shift, 8);
   assert.equal(firstPaint({ viewport: 1231, windowWidth: 1246, ch, char: (ch * CHAR[""]) / FIRST_PAINT.ch[""] }).shift, 1);
-  assert.deepEqual(firstPaint({ viewport: 1232, windowWidth: 1247, ch, char: (ch * CHAR[""]) / FIRST_PAINT.ch[""] }), { expanded: true, widths: null, shift: 0, center: null });
+  assert.deepEqual(firstPaint({ viewport: 1232, windowWidth: 1247, ch, char: (ch * CHAR[""]) / FIRST_PAINT.ch[""] }), { expanded: true, panes: true, widths: null, shift: 0, center: null });
   // At 1440 nothing moves: the 320 margin holds the panel, 376px wide.
-  assert.deepEqual(firstPaint({ viewport: 1425, ch, char: (ch * CHAR[""]) / FIRST_PAINT.ch[""] }), { expanded: true, widths: null, shift: 0, center: null });
+  assert.deepEqual(firstPaint({ viewport: 1425, ch, char: (ch * CHAR[""]) / FIRST_PAINT.ch[""] }), { expanded: true, panes: true, widths: null, shift: 0, center: null });
   const at = placeInMargin({ ...opening(1425, defaultChar), keepLeft: KEEP_LEFT });
   assert.deepEqual(at, { left: 1032.5, width: 376.5, shift: 0, over: false });
 });
@@ -879,27 +885,47 @@ test("E137: the reader's widths move nothing, and say where the column's center 
   }
 });
 
-// 897px until E81, when the column began keeping KEEP_LEFT (38px) on its
-// left, and 898px until Featherboa's Phase 5, when the column a chapter
-// opens at widened from the desk's 48 measure (540px) to 660. SZ-20 left it
-// there: the notebook fits wherever the page holds the column, KEEP_LEFT and
-// the panel with its gap and edge, wherever the column opens, and a 1050px
-// page is a tablet's window, the column centered.
-test("BS-15: the default font and size float the notebook below a 1050px page, and it is stamped expanded either side", () => {
+// 897px until E81, when the column began keeping 38px on its left; 898px
+// until Featherboa's Phase 5, when the column a chapter opens at widened
+// from the desk's 48 measure (540px) to 660; 1050px until the Read page's
+// three panes (BVJ, 2026-11-29), whose left pane keeps KEEP_LEFT (70px) for
+// its icons. The panes fit wherever the page holds the column, KEEP_LEFT and
+// the panel with its gap and edge, wherever the column opens, and a 1082px
+// page is a tablet's window, the column centered and moved 125px for them.
+test("BS-15: the default font and size float the notebook below a 1082px page, and it is stamped expanded either side", () => {
   const ch = FIRST_PAINT.ch[""] * FIRST_PAINT.body * 16;
+  const char = (ch * CHAR[""]) / FIRST_PAINT.ch[""];
   for (const scrollbar of [0, 15]) {
-    const below = firstPaint({ viewport: 1049, windowWidth: 1049 + scrollbar, ch, char: (ch * CHAR[""]) / FIRST_PAINT.ch[""] });
-    assert.deepEqual(below, { expanded: true, widths: null, shift: 0, center: null });
-    const at = firstPaint({ viewport: 1050, windowWidth: 1050 + scrollbar, ch, char: (ch * CHAR[""]) / FIRST_PAINT.ch[""] });
+    const below = firstPaint({ viewport: 1081, windowWidth: 1081 + scrollbar, ch, char });
+    assert.deepEqual(below, { expanded: true, panes: false, widths: null, shift: 0, center: null });
+    const at = firstPaint({ viewport: 1082, windowWidth: 1082 + scrollbar, ch, char });
     assert.equal(at.expanded, true);
-    assert.ok(at.shift > 0, "from 1050px the margin holds it, with the column moved");
+    assert.equal(at.panes, true);
+    assert.equal(at.shift, 125, "from a 1082px page the panes hold, the column moved");
   }
+  // An 1100px window, a computer's: the column keeps the margin's 320 and
+  // moves 16px for the Notebook, as before the panes.
+  assert.deepEqual(firstPaint({ viewport: 1085, windowWidth: 1100, ch, char }), { expanded: true, panes: true, widths: null, shift: 16, center: 419 });
 });
 
 // E81 (BVJ, 2026-11-10): the left margin never gets too narrow for a
-// footnote's Pin as a thumbtack alone.
-test("KEEP_LEFT is the thumbtack's margin, less the column's own padding", () => {
-  assert.equal(KEEP_LEFT, PIN_MARGIN - FIRST_PAINT.pad / 2);
+// footnote's Pin as a thumbtack alone; the opening column still keeps that.
+test("FIRST_PAINT.keepLeft is the thumbtack's margin, less the column's own padding", () => {
+  assert.equal(FIRST_PAINT.keepLeft, PIN_MARGIN - FIRST_PAINT.pad / 2);
+});
+
+// The Read page's three panes (BVJ, 2026-11-29): the left pane folds no
+// narrower than its icons ("only wide enough to show the bookmark icon and
+// note icon"), which every placement on a chapter keeps beside the column.
+test("KEEP_LEFT is the left pane folded to its icons, less the column's own padding, plus the window's edge", () => {
+  assert.equal(FIRST_PAINT.paneLeft, PANE_ICONS - FIRST_PAINT.pad / 2 + PANE_EDGE);
+  assert.equal(KEEP_LEFT, FIRST_PAINT.paneLeft);
+  assert.equal(PANE_ICONS, PANE_NOTE_GAP + CIRCLE + 6 + BOOKMARK_MARK);
+  assert.ok(KEEP_LEFT >= FIRST_PAINT.keepLeft, "the pane holds a footnote's Pin too");
+  // The circles clear the text's draggable edge, which lies in the column's
+  // padding: their right edge is PANE_NOTE_GAP left of the text.
+  const textStart = FIRST_PAINT.pad / 2; // from the column's left edge
+  assert.ok(textStart - PANE_NOTE_GAP <= TEXT_HANDLE.inset, "the circles end before the line starts");
 });
 
 // E83: the line took the clicks meant for the right edge of a footnote's Pin.

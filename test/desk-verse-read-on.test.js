@@ -74,8 +74,6 @@ function readOn(chapter, verses, notes, rows = null) {
 resetDom("http://localhost/john-3/#v35");
 localStorage.clear();
 sessionStorage.clear();
-// Expanded from the start, as a reader who restored it left it.
-localStorage.setItem("lit-desk-min", "0");
 document.body.innerHTML = `
   <a class="skip-link" href="#main">Skip to content</a>
   <main id="main"><div class="scripture-layout scripture-layout--scripture"><div class="scripture-main">

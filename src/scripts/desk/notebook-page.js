@@ -14,7 +14,8 @@
 // your notebook and Merge a backup (export-import.js, which All settings shows too); and
 // Trash, where a deleted item can be restored for its 30 days (trash-list.js; E12). How the
 // Notebook panel starts and Delete in bulk moved to All settings in Featherboa's Phase 4
-// (NB-25 to NB-27; desk/settings-page.js), and the page's last line says so.
+// (NB-25 to NB-27; desk/settings-page.js), and the page's last line says where Delete in
+// bulk is; the start retired with the Read page's three panes (BVJ, 2026-11-29).
 //
 // It keeps in step with the other tabs (store.subscribe). Every write goes
 // through the store, so Ctrl+Z undoes it, and a deletion offers the undo bar.
@@ -124,7 +125,7 @@ async function start() {
       <p>What you delete waits here for ${TRASH_DAYS} days. Restore an item to put it back where it was; after ${TRASH_DAYS} days only a record that it was deleted remains, and a backup is the only way back.</p>
       <div data-np-trash-list></div>
     </section>
-    <p class="desk-np__moved" data-np-moved>How the Notebook panel opens on each page, and Delete in bulk (“Empty the trash now” among its choices), are in <a href="${SETTINGS_HREF}">All settings</a>.</p>
+    <p class="desk-np__moved" data-np-moved>Delete in bulk (“Empty the trash now” among its choices) is in <a href="${SETTINGS_HREF}">All settings</a>.</p>
     <p class="sr-only" role="status" data-np-status></p>`;
   // The synced notebook's status line takes its slot, in a browser linked to an
   // account (sync/status-line.js); nothing hears this anywhere else.

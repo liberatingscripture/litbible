@@ -6,13 +6,20 @@
 // the shell (src/scripts/desk/margin.js) measures the page and applies the
 // answer.
 //
+// On a chapter's page the panel is the right pane of the Read page's three
+// panes (BVJ, 2026-11-29): the reader's note and bookmark icons in the left
+// pane, the text in the middle, the Notebook on the right, always open, with
+// no close or minimize, wherever rules 1 and 2 below place it; only where
+// they can't (rule 3) does it float and fold, as before.
+//
 // The rule, in order:
 //   1. The margin is wide enough (MIN_WIDTH): the panel fills it, from a gap
 //      after the column to just short of the window's edge, up to MAX_WIDTH,
 //      and keeps to the text's side when the margin is wider than that.
 //      Nothing on the page moves.
 //   2. It isn't: the column moves left only as far as the panel needs, and no
-//      further than the column's own left margin allows. Only the column moves
+//      further than the column's own left margin allows (on a chapter, the
+//      left pane folded to its icons, KEEP_LEFT). Only the column moves
 //      (a translate on its own elements, so nothing reflows): the header, the
 //      tool row and the full-width bands, the license band above the footer
 //      among them, stay where they are and keep their full width. An earlier
@@ -180,19 +187,19 @@ export function dragFloatEdge({ width, dx, viewport }) {
 
 /**
  * Whether the open notebook is collapsed to its tab after a placement. The
- * reader opening it just now asks to see it, so it opens expanded. In the
- * margin it is collapsed only when the reader minimized it (BVJ,
- * 2026-10-09: the panel is minimizable anywhere, to the same tab).
- * Floating, it collapses whenever it starts floating, so it never lands on
- * the text unasked: a page opening with the notebook remembered open, or a
- * window narrowed under it; otherwise it stays as the reader left it.
+ * reader opening it just now asks to see it, so it opens expanded. Beside
+ * the text it is never collapsed: it is the Read page's right pane, with no
+ * way to close or minimize it (BVJ, 2026-11-29; until then the reader could
+ * minimize it anywhere, BVJ 2026-10-09). Floating, it collapses whenever it
+ * starts floating, so it never lands on the text unasked: a page opening in
+ * a window too narrow for the panes, or a window narrowed under it;
+ * otherwise it stays as the reader left it.
  *
  * @param {{ floating: boolean, wasFloating: boolean, collapsed: boolean,
- *   opening: boolean, minimized?: boolean }} s
+ *   opening: boolean }} s
  */
-export function nextCollapsed({ floating, wasFloating, collapsed, opening, minimized = false }) {
-  if (opening) return false;
-  if (!floating) return minimized;
+export function nextCollapsed({ floating, wasFloating, collapsed, opening }) {
+  if (opening || !floating) return false;
   if (!wasFloating) return true;
   return collapsed;
 }
@@ -384,7 +391,13 @@ export function widestMeasure({ viewport, parentLeft, ch, pad, width, keepLeft =
 // keeps its room minimized as well as expanded (BS-15: opening and closing
 // the panel moves no scripture; margin.js), so it is stamped wherever the
 // notebook opens, in any window, and folding it by itself where it floats
-// never reflows the column (once BA25). Widths kept in a wider window opened
+// never reflows the column (once BA25). Since the Read page's three panes
+// (BVJ, 2026-11-29) it opens on every chapter's page, and the script also
+// stamps <html data-desk-panes> where it will be the right pane beside the
+// text rather than float (`panes` below), so the rules that hang on the
+// panes (the place line's Notebook button and the minimize button hidden,
+// the first stage loading the panel at once) hold from the first paint.
+// Widths kept in a wider window opened
 // the column off center until widths.js gave way (BA30). So the script works
 // out, before anything is laid out, what the first placement will decide:
 // firstPaint below, which it repeats, since it can't import
@@ -432,21 +445,32 @@ export const FIRST_PAINT = {
   range: MEASURE_RANGES,
   // --reading-scale, by data-size (global.css; "" is Medium)
   scale: { "": 1, sm: 16 / 18, lg: 20 / 18, xl: 23 / 18 },
-  // KEEP_LEFT below: the margin the column keeps on its left. PIN_MARGIN
-  // (desk-footnote-pills.mjs, 54) less half of `pad`, written out because
-  // Layout.astro imports this file and shared code imports no other desk
-  // module; test/desk-margin.test.js holds the two together.
+  // The least margin the opening column's box keeps on its left on a
+  // computer (openingColumn): PIN_MARGIN (desk-footnote-pills.mjs, 54) less
+  // half of `pad`, written out because Layout.astro imports this file and
+  // shared code imports no other desk module; test/desk-margin.test.js holds
+  // the two together.
   keepLeft: 38,
+  // KEEP_LEFT below: the left pane folded to its icons, the most the panes'
+  // placements let the column's box come to the window's left edge. The
+  // icons reach 58px out from the box (desk-notes.mjs's PANE_ICONS: a note's
+  // circle, then a bookmark's lane), and 12px are kept from the window's
+  // edge; test/desk-margin.test.js holds the two together.
+  paneLeft: 70,
 };
 
 /**
- * The margin a Chapter View column keeps on its left, whatever the Notebook
- * and the reader's widths ask of it (BVJ, 2026-11-10; E81): enough for a
- * footnote's Pin as a thumbtack alone (PIN_MARGIN), measured from the
- * column's box, whose text starts half its padding in. The placements above
- * take it as `keepLeft`; margin.js and widths.js pass it on a chapter.
+ * The margin a chapter's column keeps on its left, whatever the Notebook
+ * and the reader's widths ask of it: the left pane of the Read page's three
+ * panes, folded to its icons (BVJ, 2026-11-29: "only wide enough to show the
+ * bookmark icon and note icon"), measured from the column's box, whose text
+ * starts half its padding in. The placements above take it as `keepLeft`;
+ * margin.js and widths.js pass it on a chapter. It was a footnote's Pin as a
+ * thumbtack alone (E81, 38px) until the panes; the opening column still
+ * keeps that much (FIRST_PAINT.keepLeft), so a window that leaves the column
+ * less than this floats the Notebook instead.
  */
-export const KEEP_LEFT = FIRST_PAINT.keepLeft;
+export const KEEP_LEFT = FIRST_PAINT.paneLeft;
 
 /**
  * The line the reader drags or presses to set the text's width (widths.js):
@@ -511,9 +535,11 @@ export function openingColumn({ viewport, windowWidth = viewport, char, pad = FI
 }
 
 /**
- * What the first placement will make of a chapter's page opening with the
- * notebook open, expanded or minimized: its room (`expanded`, always, since
- * the open notebook keeps its room; BS-15), the widths to draw the page with
+ * What the first placement will make of a chapter's page, the Notebook open
+ * as it always is there (the Read page's three panes; BVJ, 2026-11-29): its
+ * room (`expanded`, always, since the open notebook keeps its room; BS-15),
+ * whether it will be the right pane beside the text (`panes`) or float, the
+ * widths to draw the page with
  * (`widths`: the kept ones, given way as placeWithWidths gives them, or null
  * where they don't fit and the ordinary placement takes over), how far left
  * the column will be moved (`shift`, in px: what placeInMargin decides for
@@ -536,20 +562,24 @@ export function openingColumn({ viewport, windowWidth = viewport, char, pad = FI
  *   least MIN_WIDTH; a measure outside `range` is held to it
  * @param {{ min: number, max: number }} [m.range] the LIT's range in the
  *   reader's face (FIRST_PAINT.range); the default face's when not given
- * @returns {{ expanded: boolean, widths: { measure: number, width: number } | null,
- *   shift: number, center: number | null }}
+ * @returns {{ expanded: boolean, panes: boolean,
+ *   widths: { measure: number, width: number } | null,
+ *   shift: number, center: number | null }} `panes`: the Notebook will sit
+ *   beside the text as the Read page's right pane (html[data-desk-panes]),
+ *   false where it floats
  */
 export function firstPaint({ viewport, windowWidth = viewport, ch, char, kept = null, range = DEFAULT_RANGE }) {
   // Required: the face's character is not the default face's, and a caller
   // that leaves it out would be drawn wrong for Atkinson and OpenDyslexic.
   if (!(typeof char === "number" && char > 0)) throw new TypeError(`firstPaint needs the face's char, a positive number (got ${char})`);
-  const keepLeft = FIRST_PAINT.keepLeft;
+  // The left pane folded to its icons, which the placements keep.
+  const keepLeft = KEEP_LEFT;
   const lay = kept ? placeWithWidths({ viewport, parentLeft: 0, ch, pad: FIRST_PAINT.pad, keepLeft, range, ...kept }) : null;
   if (lay && !lay.over) {
     // The column ends GAP before the notebook (global.css's margin-right),
     // written out in the pre-paint script's order so the two agree exactly.
     const center = viewport - EDGE - lay.width - GAP - (lay.measure * ch + FIRST_PAINT.pad) / 2;
-    return { expanded: true, widths: { measure: lay.measure, width: lay.width }, shift: 0, center };
+    return { expanded: true, panes: true, widths: { measure: lay.measure, width: lay.width }, shift: 0, center };
   }
   // placeInMargin's rule for the opening column, free to move left to the
   // margin it keeps (keepLeft): where the room right of it is short of
@@ -559,11 +589,11 @@ export function firstPaint({ viewport, windowWidth = viewport, ch, char, kept = 
   // placement, as before.
   const { left, right } = openingColumn({ viewport, windowWidth, char });
   const need = MIN_WIDTH - (viewport - EDGE - (right + GAP));
-  if (need > Math.max(0, left - keepLeft)) return { expanded: true, widths: null, shift: 0, center: null };
+  if (need > Math.max(0, left - keepLeft)) return { expanded: true, panes: false, widths: null, shift: 0, center: null };
   // And its move: what MIN_WIDTH lacks of that room, which the left margin
   // can give.
   const shift = need > 0 ? Math.round(need) : 0;
-  return { expanded: true, widths: null, shift, center: shift ? (left + right) / 2 - shift : null };
+  return { expanded: true, panes: true, widths: null, shift, center: shift ? (left + right) / 2 - shift : null };
 }
 
 // Measures are kept to a tenth: enough for a smooth drag, short in storage.

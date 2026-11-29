@@ -558,6 +558,14 @@ a.place-line__page {
   html[data-desk] .place-line__study {
     display: inline-flex;
   }
+
+  /* Beside the text the Notebook is the right pane and always shows (BVJ,
+     2026-11-29; html[data-desk-panes], margin.js), so the line's Notebook,
+     which folds and unfolds it, gives way; it is back where the Notebook
+     floats, folded to its tab. */
+  html[data-desk][data-desk-panes] .place-line__notebook {
+    display: none;
+  }
 }
 
 /* Search in place of the line (FP-30; place-line.js): the page's one

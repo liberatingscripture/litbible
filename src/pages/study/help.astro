@@ -269,8 +269,11 @@ const parts = [
               </p>
               <ul>
                 <li>A <strong>note</strong> appears in the margin beside its
-                  words. Click it to read it in full; it folds again when you
-                  open another note or click anywhere else.</li>
+                  words, as its marker, left of the text. Click it to read it
+                  in full; it folds again when you open another note or click
+                  anywhere else. (Where the window is too narrow for the
+                  Notebook to sit beside the text, notes appear in the margin
+                  on the right.)</li>
                 <li>A <strong>highlight</strong> tints them.</li>
                 <li>A <strong>bookmark</strong> shows beside the verse, in gold
                   if it stays put and in red if it moves as you read (see
@@ -357,10 +360,11 @@ const parts = [
                 <li><strong>In that list, the Notebook’s Footnotes and “This
                   verse” tabs, and the Study Desk’s Footnotes pane</strong>, it
                   carries the word “Pin” too.</li>
-                <li><strong>In the footnote a letter opens</strong> (in the
-                  margin beside its line, or over the text where there is no
-                  margin), it is the icon alone, and pointing at it, or
-                  reaching it with Tab, shows its name.</li>
+                <li><strong>In the footnote a letter opens</strong> (beside
+                  its line, over the margin on the left or over the Notebook,
+                  or over the text where there is no room beside it), it is
+                  the icon alone, and pointing at it, or reaching it with Tab,
+                  shows its name.</li>
               </ul>
               <p>Read View has no footnotes, so it has no pins.</p>
             </section>
@@ -368,9 +372,13 @@ const parts = [
             <section class="nbhelp__topic" aria-labelledby="panel">
               <h3 id="panel">The Notebook panel</h3>
               <p>
-                The Notebook sits in the margin beside the text on Scripture
-                pages. (A book’s introduction, an article, and the glossary
-                have no Notebook.) It has three tabs:
+                On Scripture pages the Notebook sits beside the text, the
+                right one of three panes: the margin on the left, which holds
+                your notes’ markers and your bookmarks, the text in the
+                middle, and the Notebook, which scrolls on its own. The margin
+                and the text move together. (A book’s introduction, an
+                article, and the glossary have no Notebook.) It has three
+                tabs:
               </p>
               <ul>
                 <li><strong>Notes</strong> lists what you have kept in the
@@ -381,9 +389,10 @@ const parts = [
                   everything. A long note or pinned footnote opens with its
                   caret, one at a time. A chapter where you have kept nothing
                   says how to begin, with “Show me how,” which takes the tour.
-                  While the Notebook is showing, your notes are listed here
-                  and not in the margin; minimize it and they are back beside
-                  their words.</li>
+                  Your notes are listed here, and their markers show in the
+                  margin beside their words. Where the Notebook lies over the
+                  text, the margin shows them only while it is folded to its
+                  tab.</li>
                 <li><strong>Footnotes</strong> lists the footnotes of the
                   chapter you are reading, each in full, with its verse
                   (“Verse 3” takes you there) and its Pin.</li>
@@ -413,17 +422,18 @@ const parts = [
                 change, but it never moves.
               </p>
               <p>
-                “Minimize the Notebook,” the button at the end of its title
-                bar, folds it to a tab at the window’s edge (Escape does the
-                same), and that tab brings it back, as the “Notebook” button
-                on the line under the header does. The text beside it stays
-                where it is either way. <a href="/settings/#panel">All
-                settings</a> sets how it opens on each page: open, minimized,
-                or as you left it. “Study John 3,” at that line’s end,
-                opens the <a href="#desk-page">Study Desk page</a>, where panes
-                sit side by side. The panel’s words follow the text
-                size and line spacing you choose in the Display settings (the
-                “Aa” button), as the text beside it does.
+                Beside the text the Notebook is always open: nothing closes or
+                minimizes it. Where the window is too narrow for the three
+                panes, it lies over the line ends instead, folded to a tab at
+                the window’s edge until you select that tab or the “Notebook”
+                button on the line under the header. There “Minimize the
+                Notebook,” at the end of its title bar, and Escape fold it
+                again, and widening the window puts it back beside the text.
+                “Study John 3,” at the end of the line under the header, opens
+                the <a href="#desk-page">Study Desk page</a>, where panes sit
+                side by side. The panel’s words follow the text size and line
+                spacing you choose in the Display settings (the “Aa” button),
+                as the text beside it does.
               </p>
 
               <h4>Your marks</h4>
@@ -439,9 +449,10 @@ const parts = [
 
               <h4>Widths</h4>
               <p>
-                On a Scripture page, with the Notebook open, you can drag the
-                text’s left edge, and the edge between the text and the
-                Notebook, to make each wider or narrower. If dragging is hard, click an edge instead (or press
+                On a Scripture page, with the Notebook beside the text, you
+                can drag the lines between the three panes, the text’s left
+                edge and the edge between the text and the Notebook, to make
+                each wider or narrower. If dragging is hard, click an edge instead (or press
                 Enter on it): a small menu offers “Wider” and “Narrower,” a
                 step at a time. From the keyboard, the arrow keys move an edge
                 (Shift for larger steps), and Home and End take it as far as it

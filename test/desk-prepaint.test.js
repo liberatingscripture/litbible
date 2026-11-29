@@ -193,40 +193,34 @@ test("the flag no longer stamps data-restyle, on any device", () => {
   assert.deepEqual(run({ href: "https://litbible.net/romans-8/?desk=on", ua: UA.iphone, touch: 5 }).attrs, {});
 });
 
-test("an open notebook is stamped before paint, minimized or expanded, and marked as making room (BS-15)", () => {
-  const open = run({ stored: { "lit-desk-preview": "on", "lit-desk-panel": "open" } });
-  assert.deepEqual(open.attrs, { "data-desk": "on", "data-desk-panel": "open", "data-desk-expanded": "" });
-  // It starts open (and minimized) until the reader closes it (BVJ, 2026-10-13).
-  const fresh = run({ stored: { "lit-desk-preview": "on" } });
-  assert.deepEqual(fresh.attrs, { "data-desk": "on", "data-desk-panel": "open", "data-desk-expanded": "" });
-  const closed = run({ stored: { "lit-desk-preview": "on", "lit-desk-panel": "closed" } });
-  assert.deepEqual(closed.attrs, { "data-desk": "on" });
-  // A start the reader chose on the notebook page wins (src/lib/desk-start.mjs).
-  const chosenClosed = run({ stored: { "lit-desk-preview": "on", "lit-desk-panel": "open", "lit-desk-start": "closed" } });
-  assert.deepEqual(chosenClosed.attrs, { "data-desk": "on" });
-  for (const start of ["min", "open"]) {
-    const r = run({ stored: { "lit-desk-preview": "on", "lit-desk-panel": "closed", "lit-desk-start": start } });
-    assert.deepEqual(r.attrs["data-desk-panel"], "open", start);
+// The Read page's three panes (BVJ, 2026-11-29): the Notebook is the right
+// pane, "with no option to close or minimize it," so a chapter's page opens
+// with it whatever the reader kept before: the start setting and the keys it
+// read (lit-desk-panel, lit-desk-min, lit-desk-start) retired with it.
+const PANES = { "data-desk": "on", "data-desk-panel": "open", "data-desk-expanded": "", "data-desk-panes": "" };
+
+test("the Notebook is stamped open before paint on every chapter, as the right pane, whatever was kept (BVJ, 2026-11-29)", () => {
+  const kept = [
+    {},
+    { "lit-desk-panel": "open" },
+    { "lit-desk-panel": "closed" },
+    { "lit-desk-min": "0" },
+    { "lit-desk-min": "1" },
+    { "lit-desk-start": "closed" },
+    { "lit-desk-start": "min" },
+    { "lit-desk-start": "open" },
+    { "lit-desk-start": "left", "lit-desk-panel": "closed" },
+    { "lit-desk-show": "off", "lit-desk-start": "closed" },
+  ];
+  for (const k of kept) {
+    const r = run({ stored: { "lit-desk-preview": "on", ...k } });
+    assert.deepEqual(r.attrs, PANES, JSON.stringify(k));
+    // The script reads them no more, and leaves the removing to the desk.
+    assert.deepEqual(r.stored, { "lit-desk-preview": "on", ...k }, JSON.stringify(k));
   }
-  // Minimized or expanded, an open notebook keeps its room: data-desk-expanded
-  // (what global.css keys the kept widths and the column's move on) goes on with data-desk-panel (BS-15,
-  // reversing BVJ's 2026-10-14 rule that only the expanded one made room).
-  const expanded = run({ stored: { "lit-desk-preview": "on", "lit-desk-min": "0" } });
-  assert.deepEqual(expanded.attrs, { "data-desk": "on", "data-desk-panel": "open", "data-desk-expanded": "" });
-  const chosenOpen = run({ stored: { "lit-desk-preview": "on", "lit-desk-start": "open" } });
-  assert.deepEqual(chosenOpen.attrs, { "data-desk": "on", "data-desk-panel": "open", "data-desk-expanded": "" });
-  const chosenMin = run({ stored: { "lit-desk-preview": "on", "lit-desk-start": "min", "lit-desk-min": "0" } });
-  assert.deepEqual(chosenMin.attrs, { "data-desk": "on", "data-desk-panel": "open", "data-desk-expanded": "" });
+  assert.equal(/lit-desk-(?:panel|min|start)'/.test(match[1].replace("s.removeItem('lit-desk-panel')", "")), false, "no start key is read");
   const phone = run({ ua: UA.iphone, touch: 5, stored: { "lit-desk-preview": "on", "lit-desk-panel": "open" } });
   assert.deepEqual(phone.attrs, {});
-  // "Show the Notebook" left the Display tray (DI-16): a stored "off" is read
-  // as shown, and nothing stamps data-desk-show any more.
-  for (const start of ["min", "left"]) {
-    const shown = run({ stored: { "lit-desk-preview": "on", "lit-desk-show": "off", "lit-desk-start": start } });
-    assert.deepEqual(shown.attrs, { "data-desk": "on", "data-desk-panel": "open", "data-desk-expanded": "" }, start);
-  }
-  const shownClosed = run({ stored: { "lit-desk-preview": "on", "lit-desk-show": "off", "lit-desk-start": "closed" } });
-  assert.deepEqual(shownClosed.attrs, { "data-desk": "on" });
 });
 
 // E124 (BVJ, 2026-11-12): book introductions, articles and the glossary have no
@@ -258,12 +252,12 @@ test("a page without the Notebook panel gets data-desk alone, whatever the reade
     assert.deepEqual(on.attrs, { "data-desk": "on" });
     assert.equal(on.stored["lit-desk-min"], "0");
   }
-  // The same reader on a chapter gets the panel as before. Read View, which
-  // had it too, retired in Featherboa's Phase 4.
+  // The same reader on a chapter gets the panes. Read View, which had the
+  // panel too, retired in Featherboa's Phase 4.
   assert.equal(hasPanel("read"), false);
   for (const kind of ["chapter"]) {
     const r = run({ surface: kind, stored: { "lit-desk-preview": "on", "lit-desk-min": "0" } });
-    assert.deepEqual(r.attrs, { "data-desk": "on", "data-desk-panel": "open", "data-desk-expanded": "" }, kind);
+    assert.deepEqual(r.attrs, PANES, kind);
   }
 });
 
@@ -285,35 +279,24 @@ test("Layout hands the script hasPanel of the page's deskSurface, and each readi
 
 test("a width dragged in the notebook is stamped before paint, with its measure", () => {
   const r = run({
-    stored: { "lit-desk-preview": "on", "lit-desk-panel": "open", "lit-desk-min": "0" },
+    stored: { "lit-desk-preview": "on" },
     session: { "lit-desk-measure": "50", "lit-desk-width": "360" },
   });
-  assert.deepEqual(r.attrs, { "data-desk": "on", "data-desk-panel": "open", "data-desk-expanded": "", "data-desk-widths": "" });
+  assert.deepEqual(r.attrs, { ...PANES, "data-desk-widths": "" });
   assert.equal(r.props["--desk-measure"], "50");
   assert.equal(r.props["--desk-width"], "360px");
   // The widths place the column without a move (global.css's margin-right).
   assert.equal(MOVE_PROP in r.props, false);
 });
 
-test("a dragged width is applied while the notebook is minimized, as when expanded (BS-15)", () => {
+test("a dragged width is applied whatever start was kept, since the Notebook always opens (BVJ, 2026-11-29)", () => {
   const session = { "lit-desk-measure": "50", "lit-desk-width": "360" };
-  const r = run({ stored: { "lit-desk-preview": "on", "lit-desk-panel": "open" }, session });
-  assert.deepEqual(r.attrs, { "data-desk": "on", "data-desk-panel": "open", "data-desk-expanded": "", "data-desk-widths": "" });
-  assert.equal(r.props["--desk-measure"], "50");
-  assert.equal(r.props["--desk-width"], "360px");
-  assert.equal(MOVE_PROP in r.props, false);
-  const expandedRun = run({ stored: { "lit-desk-preview": "on", "lit-desk-panel": "open", "lit-desk-min": "0" }, session });
-  assert.deepEqual(r.attrs, expandedRun.attrs);
-  assert.deepEqual(r.props, expandedRun.props);
-});
-
-test("a dragged width is not applied while the notebook is closed", () => {
-  const r = run({
-    stored: { "lit-desk-preview": "on", "lit-desk-panel": "closed" },
-    session: { "lit-desk-measure": "50", "lit-desk-width": "360" },
-  });
-  assert.deepEqual(r.attrs, { "data-desk": "on" });
-  assert.deepEqual(r.props, {});
+  const r = run({ stored: { "lit-desk-preview": "on" }, session });
+  for (const k of [{ "lit-desk-panel": "closed" }, { "lit-desk-start": "closed" }, { "lit-desk-min": "1" }]) {
+    const other = run({ stored: { "lit-desk-preview": "on", ...k }, session });
+    assert.deepEqual(other.attrs, r.attrs, JSON.stringify(k));
+    assert.deepEqual(other.props, r.props, JSON.stringify(k));
+  }
 });
 
 test("a dragged width under MIN_WIDTH, or not a number, sets nothing", () => {
@@ -327,7 +310,7 @@ test("a dragged width under MIN_WIDTH, or not a number, sets nothing", () => {
   ];
   for (const session of cases) {
     const r = run({ stored, session });
-    assert.deepEqual(r.attrs, { "data-desk": "on", "data-desk-panel": "open", "data-desk-expanded": "" }, JSON.stringify(session));
+    assert.deepEqual(r.attrs, PANES, JSON.stringify(session));
     assert.deepEqual(r.props, {}, JSON.stringify(session));
   }
 });
@@ -449,7 +432,8 @@ test("an ?account= value the switch doesn't know is left alone, address and stor
 
 /* ── Only where the window holds it (BA25, BA30) ─────────────────────── */
 
-const expandedStart = { "lit-desk-preview": "on", "lit-desk-min": "0" };
+// The desk on: a chapter opens with the Notebook beside it (BVJ, 2026-11-29).
+const deskOn = { "lit-desk-preview": "on" };
 
 /** px per measure unit (one --ch) on a chapter, as the script works it out. */
 function chPx({ font = "", size = "", rootPx = 16 } = {}) {
@@ -478,35 +462,36 @@ function stamps(want) {
   return props;
 }
 
-test("in a window too narrow for the margin, the notebook is still stamped expanded, unmoved (BS-15, once BA25)", () => {
-  // 280 + 16 + 24 + 38 + 660 + 32 = 1050 at the default font and size: the
-  // notebook, its edge and gap, the margin the column keeps on its left for a
-  // footnote's Pin (E81), and the column, centered there (openingColumn).
-  // Where it floats it is stamped expanded all the same, with no move: the
-  // folded tab and its few pixels come with the first placement.
-  const narrowRun = run({ stored: expandedStart, viewport: 1049 });
+test("in a window too narrow for the panes, the notebook is still stamped expanded, unmoved, and floats (BS-15, once BA25)", () => {
+  // 280 + 16 + 24 + 70 + 660 + 32 = 1082 at the default font and size: the
+  // notebook, its edge and gap, the left pane folded to its icons (KEEP_LEFT;
+  // the three panes, BVJ 2026-11-29), and the column, centered there
+  // (openingColumn). Where it floats it is stamped expanded all the same,
+  // with no move and no panes: the folded tab and its few pixels come with
+  // the first placement.
+  const narrowRun = run({ stored: deskOn, viewport: 1081 });
   assert.deepEqual(narrowRun.attrs, { "data-desk": "on", "data-desk-panel": "open", "data-desk-expanded": "" });
   assert.deepEqual(narrowRun.props, {});
-  assert.deepEqual(run({ stored: expandedStart, viewport: 1050 }).attrs, { "data-desk": "on", "data-desk-panel": "open", "data-desk-expanded": "" });
-  assert.ok(MOVE_PROP in run({ stored: expandedStart, viewport: 1050 }).props, "from 1050px the margin holds it, with the column moved");
+  assert.deepEqual(run({ stored: deskOn, viewport: 1082 }).attrs, PANES);
+  assert.ok(MOVE_PROP in run({ stored: deskOn, viewport: 1082 }).props, "from 1082px the panes hold, with the column moved");
   // What counts is the width less the scrollbar, which the script measures.
-  assert.equal(MOVE_PROP in run({ stored: expandedStart, viewport: 1049, scrollbar: 0 }).props, false);
-  assert.equal(MOVE_PROP in run({ stored: expandedStart, viewport: 1050, scrollbar: 0 }).props, true);
-  assert.equal("data-desk-expanded" in run({ stored: expandedStart, viewport: 1049, scrollbar: 0 }).attrs, true);
+  assert.equal(MOVE_PROP in run({ stored: deskOn, viewport: 1081, scrollbar: 0 }).props, false);
+  assert.equal(MOVE_PROP in run({ stored: deskOn, viewport: 1082, scrollbar: 0 }).props, true);
+  assert.equal("data-desk-expanded" in run({ stored: deskOn, viewport: 1081, scrollbar: 0 }).attrs, true);
   // A wider column floats it in a wider window: OpenDyslexic's 45 characters
-  // are 705px at Medium, so it floats below 1096px.
+  // are 705px at Medium, so it floats below a 1128px page (a 1143px window).
   const dyslexic = { "data-font": "dyslexic" };
-  assert.equal(MOVE_PROP in run({ stored: expandedStart, viewport: 1095, html: dyslexic }).props, false);
-  assert.equal(MOVE_PROP in run({ stored: expandedStart, viewport: 1096, html: dyslexic }).props, true);
-  assert.equal("data-desk-expanded" in run({ stored: expandedStart, viewport: 1095, html: dyslexic }).attrs, true);
+  assert.equal("data-desk-panes" in run({ stored: deskOn, viewport: 1127, html: dyslexic }).attrs, false);
+  assert.equal("data-desk-panes" in run({ stored: deskOn, viewport: 1128, html: dyslexic }).attrs, true);
+  assert.equal("data-desk-expanded" in run({ stored: deskOn, viewport: 1127, html: dyslexic }).attrs, true);
 });
 
 test("widths kept in a wider window are given way as widths.js gives them, or left off (BA30)", () => {
   const session = { "lit-desk-measure": "60", "lit-desk-width": "600" };
-  const wide = run({ stored: expandedStart, session, viewport: 1440 });
+  const wide = run({ stored: deskOn, session, viewport: 1440 });
   assert.equal(wide.props["--desk-measure"], "60");
   assert.equal(wide.props["--desk-width"], "600px");
-  const mid = run({ stored: expandedStart, session, viewport: 1085 });
+  const mid = run({ stored: deskOn, session, viewport: 1085 });
   const want = firstPaint({ viewport: 1085, ch: chPx(), char: charPx(), kept: { measure: 60, width: 600 } });
   assert.ok(want.widths.width < 600);
   assert.deepEqual(mid.props, stamps(want));
@@ -515,11 +500,9 @@ test("widths kept in a wider window are given way as widths.js gives them, or le
   assert.equal(mid.attrs["data-desk-widths"], "");
   // Too narrow for even the narrowest widths: none, and the column the
   // chapter opens at floats, still stamped expanded (BS-15) but unmoved.
-  const narrow = run({ stored: expandedStart, session, viewport: 600 });
+  const narrow = run({ stored: deskOn, session, viewport: 600 });
   assert.deepEqual(narrow.props, {});
   assert.deepEqual(narrow.attrs, { "data-desk": "on", "data-desk-panel": "open", "data-desk-expanded": "" });
-  // A minimized notebook is given the same widths, the same way (BS-15).
-  assert.deepEqual(run({ stored: { "lit-desk-preview": "on" }, session, viewport: 1085 }).props, mid.props);
 });
 
 test("the script decides as firstPaint does, for every font, size and window", () => {
@@ -539,11 +522,12 @@ test("the script decides as firstPaint does, for every font, size and window", (
         for (const kept of keptCases) {
           const session = kept ? { "lit-desk-measure": String(kept.measure), "lit-desk-width": String(kept.width) } : {};
           for (let viewport = 600; viewport <= 1800; viewport += 7) {
-            const r = run({ stored: expandedStart, session, viewport, html, rootPx });
+            const r = run({ stored: deskOn, session, viewport, html, rootPx });
             // The window, as the media query reads it: the page and run()'s 15px scrollbar.
             const want = firstPaint({ viewport, windowWidth: viewport + 15, ch, char, kept, range });
             const at = JSON.stringify({ font, size, rootPx, kept, viewport });
             assert.equal("data-desk-expanded" in r.attrs, want.expanded, at);
+            assert.equal("data-desk-panes" in r.attrs, want.panes, at);
             assert.equal("data-desk-widths" in r.attrs, Boolean(want.widths), at);
             assert.deepEqual(r.props, stamps(want), at);
           }
@@ -558,19 +542,19 @@ test("the script decides as firstPaint does, for every font, size and window", (
 // scrollbar. The script asks the same query, so the two can't part at a
 // fractional zoom, and firstPaint is handed the same window.
 test("SZ-20: the script asks the stylesheet's media query, so the window's scrollbar counts as it does there", () => {
-  assert.deepEqual(run({ stored: expandedStart, viewport: 1085 }).asked, [`(min-width:${FIRST_PAINT.computer}px)`]);
+  assert.deepEqual(run({ stored: deskOn, viewport: 1085 }).asked, [`(min-width:${FIRST_PAINT.computer}px)`]);
   // A 1090px page is a computer's in a 1105px window, its margin kept whole
   // and the column moved 16px; with no scrollbar it is a tablet's, centered,
   // and the column moves as far as the panel needs.
   for (const [scrollbar, move] of [[15, 16], [0, 121]]) {
-    const r = run({ stored: expandedStart, viewport: 1090, scrollbar });
+    const r = run({ stored: deskOn, viewport: 1090, scrollbar });
     const want = firstPaint({ viewport: 1090, windowWidth: 1090 + scrollbar, ch: chPx(), char: charPx() });
     assert.equal(want.shift, move, String(scrollbar));
     assert.deepEqual(r.props, stamps(want), String(scrollbar));
   }
   // Nothing is asked where no column is placed: no desk, or kept widths.
   assert.deepEqual(run({ stored: { "lit-desk-min": "0" }, viewport: 1085 }).asked, []);
-  assert.deepEqual(run({ stored: expandedStart, session: { "lit-desk-measure": "50", "lit-desk-width": "360" }, viewport: 1440 }).asked, []);
+  assert.deepEqual(run({ stored: deskOn, session: { "lit-desk-measure": "50", "lit-desk-width": "360" }, viewport: 1440 }).asked, []);
 });
 
 /* ── Painted once, in place (E137) ───────────────────────────────────── */
@@ -617,7 +601,7 @@ test("E137: the move left is stamped before paint exactly as placeInMargin will 
       WINDOWS.forEach((win, i) => {
         const at = `${fontName} ${sizeName} ${win}`;
         const viewport = win - 15;
-        const r = run({ stored: expandedStart, viewport, scrollbar: 15, html });
+        const r = run({ stored: deskOn, viewport, scrollbar: 15, html });
         // The first placement, from the page as it would be measured: the
         // column where the three columns put it, nothing moved yet.
         const { left, right } = opening({ viewport, font, size });
@@ -631,7 +615,7 @@ test("E137: the move left is stamped before paint exactly as placeInMargin will 
         }
         assert.equal(placed.over, false, at);
         assert.equal(placed.shift, shift, at);
-        assert.equal("data-desk-expanded" in r.attrs, true, at);
+        assert.deepEqual(r.attrs, PANES, at);
         if (shift === 0) {
           // Wide enough: nothing moves, and nothing new is stamped.
           assert.deepEqual(r.props, {}, at);
@@ -657,7 +641,7 @@ test("E137: every font, size and window gets the move placeInMargin makes", () =
     for (const size of Object.keys(FIRST_PAINT.scale)) {
       const html = { ...(font ? { "data-font": font } : {}), ...(size ? { "data-size": size } : {}) };
       for (let viewport = 700; viewport <= 1600; viewport += 1) {
-        const r = run({ stored: expandedStart, viewport, html });
+        const r = run({ stored: deskOn, viewport, html });
         const { left, right } = opening({ viewport, font, size });
         const placed = placeInMargin({ viewport, column: { left, right }, main: { left: 0 }, keepLeft: KEEP_LEFT });
         const at = JSON.stringify({ font, size, viewport });
@@ -674,63 +658,53 @@ test("Featherboa's Phase 5: where the margin holds the notebook, opening it move
   // From a 1232px page at the default face and size the margin (336px there,
   // the three columns centered), less the column's padding, the gap and the
   // edge, holds the notebook at its 280px or more, so nothing is stamped but
-  // the open notebook itself, minimized or expanded.
+  // the panes themselves.
   for (const viewport of [1232, 1265, 1425, 1600]) {
-    for (const stored of [expandedStart, { "lit-desk-preview": "on" }]) {
-      const r = run({ stored, viewport });
-      assert.deepEqual(r.props, {}, `${viewport} ${JSON.stringify(stored)}`);
-      assert.deepEqual(r.attrs, { "data-desk": "on", "data-desk-panel": "open", "data-desk-expanded": "" });
-    }
+    const r = run({ stored: deskOn, viewport });
+    assert.deepEqual(r.props, {}, String(viewport));
+    assert.deepEqual(r.attrs, PANES, String(viewport));
   }
   // A pixel narrower, the column moves the one pixel the notebook needs.
-  assert.equal(run({ stored: expandedStart, viewport: 1231 }).props[MOVE_PROP], "-1px 0");
+  assert.equal(run({ stored: deskOn, viewport: 1231 }).props[MOVE_PROP], "-1px 0");
   // From a 1200px page the move grows as the margin narrows to 320, and from
   // there to an 1100px window the column keeps the whole 320 (SZ-20), which
   // leaves the panel 264 beside the column's padding, the gap and the edge:
   // the column moves those 16px, minimized or expanded, and no further.
-  assert.equal(run({ stored: expandedStart, viewport: 1216 }).props[MOVE_PROP], "-8px 0");
+  assert.equal(run({ stored: deskOn, viewport: 1216 }).props[MOVE_PROP], "-8px 0");
   for (const viewport of [1085, 1100, 1150, 1185, 1199]) {
-    for (const stored of [expandedStart, { "lit-desk-preview": "on" }]) {
-      assert.equal(run({ stored, viewport }).props[MOVE_PROP], "-16px 0", `${viewport} ${JSON.stringify(stored)}`);
-    }
+    assert.equal(run({ stored: deskOn, viewport }).props[MOVE_PROP], "-16px 0", String(viewport));
   }
 });
 
-test("BS-15: a minimized Notebook is stamped exactly as an expanded one; nothing for a closed one or with the desk off", () => {
-  // 1085px (an 1100px window less its scrollbar): where an open notebook moves
+test("the panes are stamped alike whatever start was kept; nothing with the desk off", () => {
+  // 1085px (an 1100px window less its scrollbar): where the Notebook moves
   // the column 16px (SZ-20: the margin kept at 320 leaves the panel 264).
-  const moved = run({ stored: expandedStart, viewport: 1085 });
+  const moved = run({ stored: deskOn, viewport: 1085 });
   assert.equal(moved.props[MOVE_PROP], "-16px 0");
-  const minimized = [
-    { "lit-desk-preview": "on" }, // open and minimized, the default
+  assert.deepEqual(moved.attrs, PANES);
+  const kept = [
     { "lit-desk-preview": "on", "lit-desk-min": "1" },
     { "lit-desk-preview": "on", "lit-desk-min": "0", "lit-desk-start": "min" },
+    { "lit-desk-preview": "on", "lit-desk-min": "0", "lit-desk-panel": "closed" },
+    { "lit-desk-preview": "on", "lit-desk-min": "0", "lit-desk-start": "closed" },
   ];
-  for (const stored of minimized) {
+  for (const stored of kept) {
     const r = run({ stored, viewport: 1085 });
     assert.deepEqual(r.props, moved.props, JSON.stringify(stored));
     assert.deepEqual(r.attrs, moved.attrs, JSON.stringify(stored));
-    assert.equal("data-desk-expanded" in r.attrs, true, JSON.stringify(stored));
   }
-  const states = [
-    { "lit-desk-preview": "on", "lit-desk-min": "0", "lit-desk-panel": "closed" },
-    { "lit-desk-preview": "on", "lit-desk-min": "0", "lit-desk-start": "closed" },
-    { "lit-desk-min": "0" }, // the desk off
-  ];
-  for (const stored of states) {
-    const r = run({ stored, viewport: 1085 });
-    assert.deepEqual(r.props, {}, JSON.stringify(stored));
-    assert.equal("data-desk-expanded" in r.attrs, false, JSON.stringify(stored));
-  }
+  const off = run({ stored: { "lit-desk-min": "0" }, viewport: 1085 }); // the desk off
+  assert.deepEqual(off.props, {});
+  assert.deepEqual(off.attrs, {});
   // A phone or tablet never has the desk.
-  assert.deepEqual(run({ ua: UA.iphone, touch: 5, stored: expandedStart, viewport: 1085 }).props, {});
-  assert.deepEqual(run({ ua: UA.mac, touch: 5, stored: expandedStart, viewport: 1085 }).props, {});
+  assert.deepEqual(run({ ua: UA.iphone, touch: 5, stored: deskOn, viewport: 1085 }).props, {});
+  assert.deepEqual(run({ ua: UA.mac, touch: 5, stored: deskOn, viewport: 1085 }).props, {});
 });
 
 test("E137: the reader's widths stamp the column's center, since they leave it off center, and no move", () => {
   const session = { "lit-desk-measure": "50", "lit-desk-width": "360" };
   for (const viewport of [1009, 1085, 1265, 1440]) {
-    const r = run({ stored: expandedStart, session, viewport });
+    const r = run({ stored: deskOn, session, viewport });
     const want = firstPaint({ viewport, ch: chPx(), char: charPx(), kept: { measure: 50, width: 360 } });
     assert.ok(want.widths, String(viewport));
     assert.equal(MOVE_PROP in r.props, false, String(viewport));

@@ -1,54 +1,55 @@
+// The Notebook's start, retired with the Read page's three panes (BVJ,
+// 2026-11-29; src/lib/desk-start.mjs): the Notebook is always open on a
+// chapter's page, so nothing reads or writes the keys the start kept, and
+// the desk removes them as it starts (desk/note-settings.js).
+
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { START_CHOICES, shownStartChoices, startChoice, startState } from "../src/lib/desk-start.mjs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
+import * as start from "../src/lib/desk-start.mjs";
 
-const from = (stored) => (key) => (key in stored ? stored[key] : null);
+const { MIN_KEY, OPEN_KEY, RETIRED_START_KEYS, START_KEY, forgetStart } = start;
 
-test("with nothing stored the notebook starts open and minimized", () => {
-  assert.deepEqual(startState(from({})), { open: true, minimized: true });
+test("the retired keys are the three the start kept, named as /privacy names them", () => {
+  assert.deepEqual(RETIRED_START_KEYS, ["lit-desk-start", "lit-desk-panel", "lit-desk-min"]);
+  assert.deepEqual([START_KEY, OPEN_KEY, MIN_KEY], RETIRED_START_KEYS);
+  // No rule is left to read them by.
+  assert.deepEqual(Object.keys(start).sort(), ["MIN_KEY", "OPEN_KEY", "RETIRED_START_KEYS", "START_KEY", "forgetStart"]);
 });
 
-test("as the reader left it: closed, or restored", () => {
-  assert.deepEqual(startState(from({ "lit-desk-panel": "closed" })).open, false);
-  assert.deepEqual(startState(from({ "lit-desk-min": "0" })), { open: true, minimized: false });
+test("forgetStart removes each key, and a storage that refuses is left as it is", () => {
+  const stored = new Map([["lit-desk-start", "closed"], ["lit-desk-panel", "closed"], ["lit-desk-min", "0"], ["lit-desk-tab", "notes"]]);
+  forgetStart((k) => stored.delete(k));
+  assert.deepEqual([...stored.keys()], ["lit-desk-tab"], "the Notebook's tab is still the reader's");
+  let asked = 0;
+  forgetStart(() => {
+    asked += 1;
+    throw new Error("refused");
+  });
+  assert.equal(asked, 3, "a refusal of one key doesn't stop the others");
 });
 
-test("a chosen start wins over what the reader did last", () => {
-  const left = { "lit-desk-panel": "closed", "lit-desk-min": "0" };
-  assert.deepEqual(startState(from({ ...left, "lit-desk-start": "min" })), { open: true, minimized: true });
-  assert.deepEqual(startState(from({ ...left, "lit-desk-start": "open" })), { open: true, minimized: false });
-  assert.equal(startState(from({ "lit-desk-start": "closed" })).open, false);
-});
-
-test("an unknown choice reads as the default", () => {
-  assert.equal(startChoice(from({ "lit-desk-start": "sideways" })), "left");
-  assert.equal(startChoice(from({})), "left");
-});
-
-// "Show the Notebook" left the Display tray (DI-16): the place line's
-// Notebook button opens the panel, so a stored "off" is read as shown, and
-// no reader is left with the Notebook hidden and no switch to bring it back.
-test("a stored Show the Notebook off is read as shown: the start choice decides", () => {
-  assert.deepEqual(startState(from({ "lit-desk-show": "off" })), { open: true, minimized: true });
-  assert.deepEqual(startState(from({ "lit-desk-show": "off", "lit-desk-start": "open" })), { open: true, minimized: false });
-  assert.deepEqual(startState(from({ "lit-desk-show": "off", "lit-desk-start": "min" })), { open: true, minimized: true });
-  assert.equal(startState(from({ "lit-desk-show": "off", "lit-desk-start": "closed" })).open, false);
-  assert.equal(startState(from({ "lit-desk-show": "off", "lit-desk-panel": "closed" })).open, false);
-});
-
-// All settings (NB-25): "When a page opens, the Notebook panel is" Open,
-// Minimized, or As I left it, in that order. A reader who chose "Closed"
-// before the Notebook lost its Close keeps it, and sees it offered.
-test("All settings offers Open, Minimized, and As I left it, and Closed only to a reader who has it", () => {
-  const labels = (current) => shownStartChoices(current).map((c) => c.label);
-  assert.deepEqual(labels("left"), ["Open", "Minimized", "As I left it"]);
-  assert.deepEqual(labels("open"), ["Open", "Minimized", "As I left it"]);
-  assert.deepEqual(labels("min"), ["Open", "Minimized", "As I left it"]);
-  assert.deepEqual(labels("closed"), ["Open", "Minimized", "As I left it", "Closed"]);
-  // Every stored value has a choice to show it, so the page never shows none chosen.
-  for (const stored of ["open", "min", "closed", null, "sideways"]) {
-    const current = startChoice(from(stored == null ? {} : { "lit-desk-start": stored }));
-    assert.ok(shownStartChoices(current).some((c) => c.value === current), String(stored));
+// Every file in src/ that names a key by its words, so a new reader of the
+// start can't come back unseen. The pre-paint script's `?desk=off` still
+// clears lit-desk-panel with the preview, which is a removal.
+const SRC = new URL("../src", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
+function sources(dir, out = []) {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) sources(p, out);
+    else if (/\.(js|mjs|astro|ts)$/.test(name)) out.push(p);
   }
-  assert.deepEqual(START_CHOICES.map((c) => c.value).sort(), ["closed", "left", "min", "open"]);
+  return out;
+}
+
+test("nothing in the site reads or writes the start's keys; only removing them is left", () => {
+  const keys = /\b(?:getItem|setItem)\(\s*(?:["'`]lit-desk-(?:start|panel|min)["'`]|START_KEY|OPEN_KEY|MIN_KEY)\b/;
+  const imports = /import\s*\{[^}]*\b(?:START_KEY|OPEN_KEY|MIN_KEY)\b[^}]*\}\s*from\s*["'][^"']*desk-start\.mjs["']/;
+  const found = [];
+  for (const file of sources(SRC)) {
+    const text = readFileSync(file, "utf8");
+    if (keys.test(text) || imports.test(text)) found.push(file.replaceAll("\\", "/").replace(/^.*\/src\//, "src/"));
+  }
+  assert.deepEqual(found, []);
 });

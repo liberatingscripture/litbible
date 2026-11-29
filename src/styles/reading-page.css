@@ -511,6 +511,19 @@ html:has(.deeper-sheet[open]) {
   }
 }
 
+/* Over the left pane of the Read page's three panes (margin-footnote.js's
+   leftSpot), the text's side is its right. */
+.lit-panel--margin.lit-panel--left {
+  animation-name: lit-fn-in-left;
+}
+
+@keyframes lit-fn-in-left {
+  from {
+    opacity: 0;
+    translate: var(--space-2) 0;
+  }
+}
+
 .lit-panel--fn:not(.lit-panel--margin, .lit-panel--sheet) {
   animation: lit-fn-pop var(--dur-quick) var(--ease);
 }

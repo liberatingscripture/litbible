@@ -17,8 +17,10 @@ From the root's project tree.
                      #   search-core + searchbar + search — see "Search" below;
                      #   lit-panel, the one floating panel every reader tool
                      #   shares; margin-footnote, the footnote a letter
-                     #   opens, in the margin beside its line or as the
-                     #   popover where there is no margin, or a phone's
+                     #   opens, in the margin beside its line (left of
+                     #   the text on Study's three panes, `leftSpot`, and
+                     #   else right of it) or as the popover where there is
+                     #   no margin, or a phone's
                      #   sheet (its Pin is Study's; "In the footnotes ↓" sends
                      #   lit:footnote-home; `edge` is the right edge its
                      #   margin is measured to, the window's unless given:

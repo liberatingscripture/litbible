@@ -6,7 +6,9 @@
 // scrolling inside itself past the window's height; "In the footnotes ↓" at its
 // foot, which Study, or on a phone or a tablet the Go deeper sheet
 // (go-deeper-sheet.js; test/go-deeper-sheet.test.js), may answer, else it
-// goes to the list. happy-dom has no layout, so the text's and the letter's boxes are
+// goes to the list. On the Read page's three panes (BVJ, 2026-11-29) it
+// hovers over the left pane where that holds it, else over the Notebook's.
+// happy-dom has no layout, so the text's and the letter's boxes are
 // stand-ins the test sets. Compare ids and booleans, never two elements.
 
 import { test, beforeEach, afterEach } from "node:test";
@@ -19,7 +21,7 @@ let small = false;
 window.matchMedia = (q) => ({ matches: /max-width:\s*699px/.test(q) ? small : false, addEventListener() {}, removeEventListener() {} });
 globalThis.matchMedia = window.matchMedia;
 
-const { marginSpot, marginTop, FOOTNOTE_LEAST, MARGIN_EDGE, TAB_ROOM } = await import("../src/scripts/margin-footnote.js");
+const { leftSpot, marginSpot, marginTop, FOOTNOTE_LEAST, MARGIN_EDGE, TAB_ROOM } = await import("../src/scripts/margin-footnote.js");
 const { attachChapter } = await import("../src/scripts/chapter-tools.js");
 const { closePanel, currentPanel, keepClearOfDock } = await import("../src/scripts/lit-panel.js");
 const notes = await import("../src/lib/desk-notes.mjs");
@@ -35,7 +37,7 @@ beforeEach(() => {
   resetDom();
   small = false;
   viewport = 1425;
-  for (const a of ["data-desk", "data-desk-panel", "data-desk-shown"]) root.removeAttribute(a);
+  for (const a of ["data-desk", "data-desk-panel", "data-desk-panes", "data-desk-shown"]) root.removeAttribute(a);
 });
 
 afterEach(() => closePanel({ force: true }));
@@ -101,6 +103,41 @@ test("it keeps the reader's notes' width, edge, and tab room (src/lib/desk-notes
   assert.equal(TAB_ROOM, notes.TAB_ROOM);
   assert.equal(marginSpot({ textRight: 0, viewport: 10000 }).width, notes.NOTE_WIDTH);
   assert.equal(marginSpot({ textRight: 0, viewport: 10000 }).left, notes.NOTE_GAP);
+});
+
+test("the left pane's spot: mirrored, its right edge --space-5 left of the text, the margin's 296 wide, narrower to the room, and none under the least", () => {
+  // A wide window: the pane holds the whole width.
+  assert.deepEqual(leftSpot({ textLeft: 400 }), { left: 400 - 24 - 296, width: 296 });
+  // A 1440px window: the text starts at 332.5, and the window's edge takes a little.
+  assert.deepEqual(leftSpot({ textLeft: 332.5 }), { left: MARGIN_EDGE, width: 332.5 - 24 - MARGIN_EDGE });
+  // Narrower, it keeps MARGIN_EDGE from the window's left edge.
+  const least = 24 + FOOTNOTE_LEAST + MARGIN_EDGE;
+  assert.deepEqual(leftSpot({ textLeft: least }), { left: MARGIN_EDGE, width: FOOTNOTE_LEAST });
+  // Folded toward its icons, the pane holds no footnote: it goes over the right pane.
+  assert.equal(leftSpot({ textLeft: least - 1 }), null);
+  assert.equal(leftSpot({ textLeft: 89 }), null, "an 1100px window");
+  // The note a circle opens there keeps the same least (desk-notes.mjs).
+  assert.equal(notes.PANE_POP_LEAST, FOOTNOTE_LEAST);
+});
+
+test("a note opened from its circle lies where a footnote does, over either pane (desk-notes.mjs's panePopover)", () => {
+  const circle = (textLeft) => notes.paneIcons({ textLeft }).circleLeft;
+  const pop = (textLeft, textRight, viewport) =>
+    notes.panePopover({ circleLeft: circle(textLeft), circleTop: 300, height: 100, textRight, viewport, viewBottom: 900 });
+  // Over the left pane at 1440: its right edge nearer the circles than the
+  // footnote's, beside the same text.
+  const wide = pop(332.5, 992.5, 1425);
+  assert.equal(wide.side, "left");
+  assert.ok(leftSpot({ textLeft: 332.5 }));
+  // Where the left pane holds neither (1280 and 1100), both open over the
+  // Notebook from one spot, one width.
+  for (const [textLeft, textRight, viewport] of [[252.5, 912.5, 1265], [89, 749, 1085]]) {
+    assert.equal(leftSpot({ textLeft }), null);
+    const note = pop(textLeft, textRight, viewport);
+    const footnote = marginSpot({ textRight, viewport });
+    assert.equal(note.side, "right");
+    assert.deepEqual({ left: note.left, width: note.width }, footnote, `at a ${viewport}px page`);
+  }
 });
 
 test("its top is level with the letter's line, moved up to keep its foot in the window, never above its top", () => {
@@ -343,4 +380,46 @@ test("no “Read the whole note” anywhere (RP-18)", () => {
   };
   walk(join(repo, "src"));
   assert.deepEqual(found, []);
+});
+
+// ---------- The Read page's three panes ----------
+
+test("on the three panes a letter opens its footnote over the left pane, sliding in from the text's side", () => {
+  root.setAttribute("data-desk", "on");
+  root.setAttribute("data-desk-panel", "open");
+  root.setAttribute("data-desk-shown", "");
+  root.setAttribute("data-desk-panes", "");
+  const ch = chapter(); // the text from 332.5 to 992.5, as at 1440
+  attachChapter(ch.text);
+  click(ch.letter("a"));
+  const p = panel();
+  assert.equal(p.classList.contains("lit-panel--margin"), true);
+  assert.equal(p.classList.contains("lit-panel--left"), true);
+  assert.equal(p.style.left, `${MARGIN_EDGE}px`);
+  assert.equal(p.style.width, `${332.5 - 24 - MARGIN_EDGE}px`, "its right edge --space-5 left of the text");
+  assert.equal(p.style.top, "307px", "level with the letter's line");
+});
+
+test("on the three panes, where the left pane holds too little, it hovers over the right pane instead", () => {
+  root.setAttribute("data-desk", "on");
+  root.setAttribute("data-desk-panel", "open");
+  root.setAttribute("data-desk-shown", "");
+  root.setAttribute("data-desk-panes", "");
+  viewport = 1185; // a 1200px window: the text from 205 to 865
+  const ch = chapter({ textRight: 865 });
+  attachChapter(ch.text);
+  click(ch.letter("a"));
+  const p = panel();
+  assert.equal(p.classList.contains("lit-panel--left"), false);
+  assert.equal(p.style.left, `${865 + 24}px`, "--space-5 right of the text, over the Notebook");
+  assert.equal(p.style.width, `${1185 - MARGIN_EDGE - 865 - 24}px`);
+});
+
+test("a box with its own edge (Study's LIT tab) never takes the left pane's spot", async () => {
+  root.setAttribute("data-desk-panes", "");
+  const { openFootnote } = await import("../src/scripts/margin-footnote.js");
+  const ch = chapter();
+  openFootnote({ a: ch.letter("a"), note: ch.note("a"), noteId: "fn-a", container: ch.text, edge: 1400 });
+  assert.equal(panel().classList.contains("lit-panel--left"), false);
+  assert.equal(panel().style.left, "1016.5px");
 });

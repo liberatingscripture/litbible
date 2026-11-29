@@ -10,9 +10,12 @@
 // desk.css, comes only when there is something to draw on this page or the
 // reader reaches for it. The rules are src/lib/desk-first-stage.mjs.
 //
-// The shell loads at once, with no tab drawn here, when the Notebook starts
-// expanded, a bookmark is following, or the address asks for a desk action
-// (`loadAtOnce`). Otherwise it loads when:
+// The shell loads at once, with no tab drawn here, when the Notebook opens
+// beside the text as the Read page's right pane (html[data-desk-panes],
+// stamped before paint wherever the window holds the three panes; BVJ,
+// 2026-11-29), a bookmark is following, or the address asks for a desk
+// action (`loadAtOnce`). Where the window can't hold the panes the Notebook
+// floats, folded to the tab drawn here, and the shell loads when:
 //   - the notebook holds records this page draws (`peekNotebook`: this
 //     chapter's in Chapter View, the book's in Read View; nothing elsewhere
 //     while N11 is off), or can't say, or another tab writes to it;
@@ -33,7 +36,6 @@
 
 import { standDown } from "../desk-frame.js";
 import { currentPanel } from "../lit-panel.js";
-import { startState } from "../../lib/desk-start.mjs";
 import {
   CHANNEL, grownPanelShift, loadAtOnce, loadStageTwo, peekNotebook,
 } from "../../lib/desk-first-stage.mjs";
@@ -44,9 +46,6 @@ import { addTabStyle, notebookTab } from "./notebook-tab.js";
 import { initNoteSettings } from "./note-settings.js";
 
 const root = document.documentElement;
-const readLocal = (k) => {
-  try { return localStorage.getItem(k); } catch (_) { return null; }
-};
 const readSession = (k) => {
   try { return sessionStorage.getItem(k); } catch (_) { return null; }
 };
@@ -93,16 +92,15 @@ export async function start({ importShell = () => import("./shell.js") } = {}) {
   initNoteSettings();
 
   const where = drawnHere();
-  let state = { open: true, minimized: true };
-  try { state = startState(readLocal); } catch (_) {}
-  const now = loadAtOnce({ start: state, session: readSession, params: new URL(window.location.href).searchParams });
+  const panes = root.hasAttribute("data-desk-panes");
+  const now = loadAtOnce({ panes, session: readSession, params: new URL(window.location.href).searchParams });
   if (now) {
     await loadStageTwo(importShell, { stand: standDown });
     return;
   }
   const leave = { rail: null, skip: null, teardown: () => {} };
   try {
-    await drawAndWait({ where, state, importShell, leave });
+    await drawAndWait({ where, importShell, leave });
   } catch (err) {
     // Gone before the page stands down (desk-gate.js), or the rail would
     // place itself again on the next resize.
@@ -113,7 +111,7 @@ export async function start({ importShell = () => import("./shell.js") } = {}) {
   }
 }
 
-async function drawAndWait({ where, state, importShell, leave }) {
+async function drawAndWait({ where, importShell, leave }) {
   /* ── The tab ─────────────────────────────────────────────────────── */
 
   // A stand-in for the panel, which the rail needs and never shows: the tab
@@ -123,9 +121,14 @@ async function drawAndWait({ where, state, importShell, leave }) {
   stub.className = "desk-panel";
   stub.hidden = true;
   const tab = notebookTab();
-  const rail = createRail(stub, tab, () => {}, { widths: false });
+  // What the rail says of each placement, heard once the shell can be asked
+  // for (below).
+  let onPlace = () => {};
+  const rail = createRail(stub, tab, (s) => onPlace(s), { widths: false });
   leave.rail = rail;
-  if (state.open) rail.show();
+  // Always open on a chapter's page (BVJ, 2026-11-29); floating, the rail
+  // folds it to the tab by itself.
+  rail.show();
 
   // A way in for a keyboard reader, as panel.js adds (NB-4).
   const skip = document.createElement("a");
@@ -248,6 +251,14 @@ async function drawAndWait({ where, state, importShell, leave }) {
   }
   // A head start: the pointer on its way to the tab.
   on(tab, "pointerenter", () => want());
+  // The panes hold (the window widened, or the first placement found room
+  // the first paint didn't): the Notebook is then the Read page's right
+  // pane, open beside the text, which only the shell draws (BVJ,
+  // 2026-11-29).
+  onPlace = (s) => {
+    if (!s.floating) want();
+  };
+  if (!rail.state().floating) want();
 
   // Toward a menu the desk adds a row to (a head start; the events below are
   // the guarantee). Only where the desk adds one: Chapter View and Read View.

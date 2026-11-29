@@ -4,8 +4,11 @@
 // Audit 3, LG3-2; BVJ, 2026-11-07, decision 3): a reading page loads only the
 // Notebook's tab and a look at the notebook, and the rest of the desk (the
 // shell and desk.css) only when there is something to draw or the reader
-// reaches for it. Pure, apart from the IndexedDB read, which is handed its
-// factory, so the tests run it against fake-indexeddb.
+// reaches for it. Since the Read page's three panes (BVJ, 2026-11-29) the
+// Notebook is open beside the text wherever the window holds them, so there
+// the shell loads at once; the first stage waits only where the Notebook
+// floats, folded to its tab. Pure, apart from the IndexedDB read, which is
+// handed its factory, so the tests run it against fake-indexeddb.
 
 // The notebook's database, as src/scripts/desk/store.js opens it, and its
 // change channel (CHANNEL in desk-store-core.mjs). Repeated here so the first
@@ -26,12 +29,16 @@ export const PEEK_TIMEOUT_MS = 3000;
 
 /**
  * Why the shell loads at once, or null when the first stage can wait.
- * @param {{ start: { open: boolean, minimized: boolean },
- *   session: (key: string) => string | null, params: URLSearchParams }} page
- *   `start` is startState's answer (src/lib/desk-start.mjs)
+ * @param {{ panes: boolean, session: (key: string) => string | null,
+ *   params: URLSearchParams }} page `panes`: the page opens with the
+ *   Notebook beside the text, the Read page's right pane
+ *   (html[data-desk-panes], which Layout.astro's pre-paint script stamps;
+ *   BVJ, 2026-11-29), which only the shell draws. Where the window can't
+ *   hold the panes the Notebook floats folded to its tab, which this stage
+ *   draws, and waits.
  */
-export function loadAtOnce({ start, session, params }) {
-  if (start.open && !start.minimized) return "expanded";
+export function loadAtOnce({ panes, session, params }) {
+  if (panes) return "panes";
   if (session(FOLLOW_KEY) != null) return "following";
   const p = LOAD_PARAMS.find((name) => params.has(name));
   return p ? `param:${p}` : null;

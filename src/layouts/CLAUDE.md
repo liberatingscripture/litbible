@@ -20,8 +20,10 @@
   buttons at the foot stay. **The Notebook and "Study John 3"** (a link to
   `/study/?place=john-3`; "Study John" at chapter 1 on an introduction,
   `deskPlaceHref`) show only from 1100px under `html[data-desk]`
-  (`header.css`), the Notebook only beside a reading column (`global.css`),
-  so a tablet's line is the picker, Search, and the arrows. **The line
+  (`header.css`), the Notebook only beside a reading column (`global.css`)
+  and only where it floats: on Study's three panes it is always open beside
+  the text, so the button goes (`html[data-desk-panes]`; BVJ, 2026-11-29).
+  A tablet's line is the picker, Search, and the arrows. **The line
   stays at the window's top** (BVJ, Q85: the picker, ‹ ›, Search, and Study
   "accessible as a user scrolls"), under the header while that shows
   (`src/components/CLAUDE.md`, "The header comes back"), and the page's

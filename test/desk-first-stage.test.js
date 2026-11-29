@@ -61,20 +61,20 @@ test("the first stage names the store's database, channel, follow flag and print
   assert.ok(LOAD_PARAMS.includes(PRINT_PARAM));
 });
 
-test("the shell loads at once only when the Notebook starts expanded, a bookmark follows, or the address asks", () => {
+test("the shell loads at once only where the Notebook is the right pane, a bookmark follows, or the address asks", () => {
   const session = (v = null) => () => v;
   const params = (q = "") => new URLSearchParams(q);
-  const min = { open: true, minimized: true };
-  assert.equal(loadAtOnce({ start: min, session: session(), params: params() }), null);
-  assert.equal(loadAtOnce({ start: { open: false, minimized: true }, session: session(), params: params() }), null);
-  assert.equal(loadAtOnce({ start: { open: true, minimized: false }, session: session(), params: params() }), "expanded");
-  assert.equal(loadAtOnce({ start: min, session: session('{"id":"r1"}'), params: params() }), "following");
+  // Floating, folded to its tab (a window too narrow for the three panes),
+  // the first stage waits.
+  assert.equal(loadAtOnce({ panes: false, session: session(), params: params() }), null);
+  // Beside the text it is open, so the shell draws it (BVJ, 2026-11-29).
+  assert.equal(loadAtOnce({ panes: true, session: session(), params: params() }), "panes");
+  assert.equal(loadAtOnce({ panes: true, session: session('{"id":"r1"}'), params: params("desk-tour") }), "panes");
+  assert.equal(loadAtOnce({ panes: false, session: session('{"id":"r1"}'), params: params() }), "following");
   // A Greek word is /desk's (ST-61), not a reason to load a reading page's shell.
-  assert.equal(loadAtOnce({ start: min, session: session(), params: params("greek=16.7") }), null);
-  assert.equal(loadAtOnce({ start: min, session: session(), params: params("desk-tour") }), "param:desk-tour");
-  assert.equal(loadAtOnce({ start: min, session: session(), params: params("print=notes") }), "param:print");
-  // Closed and expanded can't both be: closed waits like minimized.
-  assert.equal(loadAtOnce({ start: { open: false, minimized: false }, session: session(), params: params() }), null);
+  assert.equal(loadAtOnce({ panes: false, session: session(), params: params("greek=16.7") }), null);
+  assert.equal(loadAtOnce({ panes: false, session: session(), params: params("desk-tour") }), "param:desk-tour");
+  assert.equal(loadAtOnce({ panes: false, session: session(), params: params("print=notes") }), "param:print");
 });
 
 test("a browser that has kept nothing has nothing to draw, and the look leaves no database behind", async () => {

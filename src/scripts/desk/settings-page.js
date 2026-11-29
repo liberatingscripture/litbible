@@ -11,8 +11,6 @@
 //     the same section as My Notebook's).
 //   - Account: a link to the account pages, which this doesn't replace, only
 //     where accounts are open in this browser (DI-21, AC-22).
-//   - The Notebook panel: how it starts on each page (NB-25;
-//     src/lib/desk-start.mjs), which was My Notebook's until Phase 4.
 //   - Delete in bulk, last, in red words (NB-26, NB-27): today's four
 //     choices, each asking again on the page before it acts, named as the
 //     record names them (NB-19: "notes, highlights, and bookmarks," never
@@ -37,7 +35,6 @@ import {
   planEmptyTrashNow,
   trashHeld,
 } from "../../lib/desk-notebook.mjs";
-import { START_KEY, shownStartChoices, startChoice } from "../../lib/desk-start.mjs";
 import { planWrite, QUIET_KINDS } from "../../lib/desk-store-core.mjs";
 import { TRASH_DAYS } from "../../lib/desk-records.mjs";
 import { SYNC_META, readLink } from "../../lib/desk-sync-link.mjs";
@@ -55,91 +52,6 @@ function section(id, title) {
   box.setAttribute("aria-labelledby", h2.id);
   box.append(h2);
   return box;
-}
-
-/* ── How the Notebook panel starts ─────────────────────────────── */
-
-const readStart = () => {
-  try {
-    return startChoice((k) => localStorage.getItem(k));
-  } catch {
-    return "left";
-  }
-};
-
-function writeStart(value) {
-  try {
-    if (value === "left") localStorage.removeItem(START_KEY);
-    else localStorage.setItem(START_KEY, value);
-  } catch {
-    /* storage refused: the choice reads back as it was */
-  }
-}
-
-/**
- * "When a page opens, the Notebook panel is" Open, Minimized, or As I left it
- * (NB-25), as a row of choices (the kit's, as the Display tray's Theme): one
- * press each, the arrow keys and Home and End moving the choice along it.
- * "Closed" shows too for a reader who chose it before the Notebook lost its
- * Close (shownStartChoices), and stays for the visit once they pick another.
- */
-export function startChoices() {
-  const wrap = el("div", "settings-page__start");
-  const label = el("p", "settings-page__label", "When a page opens, the Notebook panel is");
-  label.id = "settingsStartLabel";
-  const group = el("div", "kit-choices");
-  group.setAttribute("role", "radiogroup");
-  group.setAttribute("aria-labelledby", label.id);
-  group.dataset.settingsChoices = "start";
-  for (const { value, label: words } of shownStartChoices(readStart())) {
-    const b = el("button", "kit-tab", words);
-    b.type = "button";
-    b.setAttribute("role", "radio");
-    b.dataset.settingsChoice = value;
-    group.append(b);
-  }
-  const items = () => Array.from(group.querySelectorAll('[role="radio"]'));
-  const sync = () => {
-    const now = readStart();
-    for (const b of items()) {
-      const on = b.dataset.settingsChoice === now;
-      b.setAttribute("aria-checked", String(on));
-      b.tabIndex = on ? 0 : -1;
-    }
-  };
-  const pick = (b) => {
-    writeStart(b.dataset.settingsChoice);
-    sync();
-  };
-  group.addEventListener("click", (e) => {
-    const b = e.target instanceof Element ? e.target.closest('[role="radio"]') : null;
-    if (b && group.contains(b)) pick(b);
-  });
-  group.addEventListener("keydown", (e) => {
-    const list = items();
-    const at = list.indexOf(document.activeElement);
-    if (at < 0 || e.altKey || e.ctrlKey || e.metaKey) return;
-    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-    let to;
-    if (step) to = (at + step + list.length) % list.length;
-    else if (e.key === "Home") to = 0;
-    else if (e.key === "End") to = list.length - 1;
-    else return;
-    e.preventDefault();
-    list[to].focus();
-    pick(list[to]);
-  });
-  window.addEventListener("storage", (e) => {
-    if (e.key === START_KEY || e.key === null) sync();
-  });
-  sync();
-  const note = el(
-    "p",
-    "settings-page__note",
-    "“As I left it” starts minimized, then follows what you last did: a panel you minimize stays minimized, and one you open out stays open.",
-  );
-  wrap.append(label, group, note);
-  return wrap;
 }
 
 /* ── Delete in bulk ────────────────────────────────────────────── */
@@ -425,10 +337,6 @@ async function start() {
     account.append(line);
     root.append(account);
   }
-
-  const panel = section("panel", "The Notebook panel");
-  panel.append(startChoices());
-  root.append(panel);
 
   const bulk = section("delete-in-bulk", "Delete in bulk");
   root.append(bulk, status);

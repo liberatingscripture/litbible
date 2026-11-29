@@ -8,21 +8,24 @@
 //
 // Not modal: the reader goes on reading with it open, so focus moves in when
 // it opens and back to its button when it closes, and nothing is trapped.
-// It starts open and minimized (BVJ, 2026-10-13), and a reader who closes
-// it is remembered in localStorage['lit-desk-panel'] ("closed", or "open"
-// once they open it again), so the next page opens the same way, unless the
-// reader chose a start of their own on All settings (src/lib/desk-start.mjs).
+// On a chapter's page it is the Read page's right pane (BVJ, 2026-11-29: the
+// reader's note and bookmark icons in the left pane, the text in the middle,
+// and the Notebook on the right, "with no option to close or minimize it"):
+// always open, beside the text wherever the window holds the three panes
+// (html[data-desk-panes], margin.js), with no minimize button there, and
+// neither Escape, H, nor the place line's Notebook (hidden there) folds it.
+// The start setting and its keys retired with that (src/lib/desk-start.mjs).
 // Where the margin is wide enough, which it is on most computers, nothing
 // moves when it appears.
 //
-// The reader can minimize it to a tab at the window's edge and restore it
-// (BVJ, 2026-10-09), the same tab a window too narrow for it uses: there
-// (margin.js says when) it floats, and the reader can collapse and expand it
-// the same way (BVJ, 2026-10-07). It collapses by itself whenever it starts
-// floating without the reader asking to see it, so it never lands on the text
-// unasked. The Notebook buttons then expand it, and Escape collapses it. The
-// column keeps the open notebook's measure whether it is expanded or
-// minimized, so opening and minimizing it move no scripture (BS-15).
+// Where the window can't hold the panes (margin.js says when) it floats over
+// the ends of the lines, folded to a tab at the window's edge, and the
+// reader expands and folds it there (BVJ, 2026-10-07): the tab and the
+// Notebook buttons expand it, and its minimize and Escape fold it. It folds
+// by itself whenever it starts floating without the reader asking to see
+// it, so it never lands on the text unasked; nothing about it is
+// remembered. The column keeps the open notebook's measure either way, so
+// folding and expanding it move no scripture (BS-15).
 //
 // Featherboa's Phase 5 (SITE-FEATHERBOA.md, "The Notebook panel" and "Nothing
 // interrupts the reader") made it this:
@@ -42,9 +45,10 @@
 //     `lit:footnote-home` (WB-21): where the page's list is out of the flow,
 //     the Footnotes tab answers it, at that note in its own chapter.
 //   - The panel takes the margin's column (BS-15): while it is shown
-//     (expanded, not folded to its tab) <html data-desk-shown> says so, and
-//     the margin leaves the notes to its Notes list (notes-margin.js);
-//     minimizing it brings them back.
+//     (expanded, not folded to its tab) <html data-desk-shown> says so.
+//     Beside the text the reader's notes are circles in the left pane
+//     (notes-margin.js); floating and expanded, the margin leaves them to
+//     its Notes list, and folding it brings them back.
 //   - Its title is a menu, "Notebook ▾" (notebook-menu.js; BS-25 to BS-31):
 //     Print…, the whole notebook, Notebook actions, Take the tour, Help, and
 //     Feedback. The Settings tab is gone and nothing in it is lost (DI-17):
@@ -58,8 +62,9 @@
 //     the tab, the backup reminder's bar and dots, and the tour's floating
 //     offer are gone.
 //
-// The Notebook has no way to close from its own controls (BVJ, 2026-10-29): it
-// only minimizes to its tab, and Escape minimizes too.
+// The Notebook has no way to close from its own controls (BVJ, 2026-10-29),
+// and beside the text none to minimize either (BVJ, 2026-11-29); floating,
+// its minimize and Escape fold it to its tab.
 
 import { keepReadingPlace } from "../keep-reading-place.js";
 import { currentPanel } from "../lit-panel.js";
@@ -74,7 +79,6 @@ import { createMineTab } from "./tab-mine.js";
 import { createFootnotesTab } from "./tab-footnotes.js";
 import { notebookTab } from "./notebook-tab.js";
 import { createNotebookMenu } from "./notebook-menu.js";
-import { MIN_KEY, OPEN_KEY, startState } from "../../lib/desk-start.mjs";
 import { DESK_STAGE, SHOW_ME_HOW } from "../../lib/desk-first-use.mjs";
 import { greekWordHref } from "../../lib/greek-detect.mjs";
 import { icon } from "../../lib/icons.mjs";
@@ -110,7 +114,7 @@ const FOOT_DELAY_MS = 400;
  *   `goHere` takes the reader to a record on this page without leaving it,
  *   where it can (`can`). Elsewhere a record's links go to its verse on its
  *   chapter's page.
- * @returns {{ open: (from?: Element | null, opts?: { focus?: boolean, remember?: boolean }) => void,
+ * @returns {{ open: (from?: Element | null, opts?: { focus?: boolean }) => void,
  *   close: () => void,
  *   showTab: (id: string, opts?: { focus?: boolean, remember?: boolean }) => boolean,
  *   showVerse: ((verse: number, opts?: { notes?: boolean, book?: string, bookKey?: string,
@@ -146,9 +150,9 @@ export function createPanel({ store, storeError, onEdit = null, onAddNote = null
   panel.setAttribute("data-desk-dock", "");
   panel.setAttribute("aria-labelledby", "deskPanelTitle");
   panel.tabIndex = -1;
-  let startOpen = true;
-  try { startOpen = startState((k) => localStorage.getItem(k)).open; } catch (_) {}
-  panel.hidden = !startOpen;
+  // Always open (BVJ, 2026-11-29): the Read page's right pane beside the
+  // text, and floating, the rail starts it folded to its tab.
+  panel.hidden = false;
 
   const visible = () => !panel.hidden;
 
@@ -387,8 +391,9 @@ export function createPanel({ store, storeError, onEdit = null, onAddNote = null
   function syncToggles() {
     const on = shown();
     for (const t of toggles) t.setAttribute("aria-expanded", String(on));
-    // While it shows, the notes are its Notes list, not beside their lines
-    // (BS-15; notes-margin.js reads this).
+    // notes-margin.js reads this: floating and expanded, the notes are its
+    // Notes list, not beside their lines (BS-15); beside the text they are
+    // circles in the left pane whatever this says.
     root.toggleAttribute("data-desk-shown", on);
     if (!on) {
       menu.close({ focus: false });
@@ -404,30 +409,28 @@ export function createPanel({ store, storeError, onEdit = null, onAddNote = null
   }
   panel.addEventListener("animationend", () => panel.classList.remove("desk-panel--opening"));
 
-  // The column keeps the open notebook's measure, minimized or expanded
+  // The column keeps the open notebook's measure, folded or expanded
   // (global.css; BS-15). The rail owns that switch (data-desk-expanded,
-  // margin.js) and keeps the line being read where it was.
-  // `remember: false` (the tour) opens it on this page alone, writing neither
-  // key, so a tour cut short leaves nothing behind (BA33).
-  function open(from, { focus = true, remember = true } = {}) {
+  // margin.js) and keeps the line being read where it was. Nothing is
+  // written: the start retired with the three panes (BVJ, 2026-11-29).
+  function open(from, { focus = true } = {}) {
     lastToggle = from ?? lastToggle;
     keepReadingPlace(() => root.setAttribute("data-desk-panel", "open"));
     panel.hidden = false;
     fadeIn();
-    rail.show({ expand: true, remember });
-    if (remember) {
-      try { localStorage.setItem(OPEN_KEY, "open"); } catch (_) {}
-    }
+    rail.show({ expand: true });
     syncToggles();
     render();
     if (focus) panel.focus({ preventScroll: true });
   }
 
+  // Only the tour's restore of a page it found closed calls this now: the
+  // Notebook has no Close (BVJ, 2026-10-29) and is always open on a
+  // chapter's page (BVJ, 2026-11-29).
   function close() {
     keepReadingPlace(() => root.removeAttribute("data-desk-panel"));
     panel.hidden = true;
     rail.hide();
-    try { localStorage.setItem(OPEN_KEY, "closed"); } catch (_) {}
     syncToggles();
     // Back to the button that opened it, or the first one showing, unless
     // focus has already gone elsewhere (M1's shortcut closes it from the page).
@@ -442,13 +445,19 @@ export function createPanel({ store, storeError, onEdit = null, onAddNote = null
     panel.focus({ preventScroll: true });
   }
 
+  // Folding is for the floating Notebook alone: beside the text it is the
+  // right pane, never folded (BVJ, 2026-11-29).
+  const folds = () => rail.state().floating;
+
   function collapse() {
+    if (!folds()) return;
     rail.collapse();
     tab.focus({ preventScroll: true });
   }
 
   // A Notebook button opens the panel, expands it when it's folded to its
-  // tab, and minimizes it when it's showing.
+  // tab, and folds it when it's showing over the text. Beside the text the
+  // place line's is hidden (header.css), and folding does nothing there.
   for (const t of toggles) {
     t.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -456,7 +465,8 @@ export function createPanel({ store, storeError, onEdit = null, onAddNote = null
       else if (rail.state().collapsed) {
         lastToggle = t;
         expand();
-      } else collapse();
+      } else if (folds()) collapse();
+      else panel.focus({ preventScroll: true });
     });
   }
   tab.addEventListener("click", (e) => {
@@ -467,15 +477,16 @@ export function createPanel({ store, storeError, onEdit = null, onAddNote = null
   setTip(collapseButton, "Minimize the Notebook");
   collapseButton.addEventListener("click", collapse);
 
-  // Escape minimizes the panel when focus is in it and nothing floating is open
-  // over it; a floating panel (lit-panel.js) or the Display tray takes its own
-  // Escape first, and so do the title menu and its Print window. A floating
-  // window (float-window.js: the Notebook actions) wears the panels' class but
-  // not their slot, and takes Escape only from inside itself, so it doesn't
-  // count here (BA24). Floating, it collapses instead, the way a floating window
-  // gets out of the way: the text comes back and the notebook stays a tab
-  // away. Stopped here, so the reading page's Escape fallback (clearing a
-  // selected verse) doesn't run as well.
+  // Escape folds the floating panel when focus is in it and nothing floating
+  // is open over it, the way a floating window gets out of the way: the text
+  // comes back and the notebook stays a tab away. A floating panel
+  // (lit-panel.js) or the Display tray takes its own Escape first, and so do
+  // the title menu and its Print window. A floating window (float-window.js:
+  // the Notebook actions) wears the panels' class but not their slot, and
+  // takes Escape only from inside itself, so it doesn't count here (BA24).
+  // Stopped here, so the reading page's Escape fallback (clearing a selected
+  // verse) doesn't run as well. Beside the text, the right pane, Escape folds
+  // nothing (BVJ, 2026-11-29) and goes on to the page.
   panel.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
     if (currentPanel()) return;
@@ -493,6 +504,7 @@ export function createPanel({ store, storeError, onEdit = null, onAddNote = null
       t.dispatchEvent(new Event("input", { bubbles: true }));
       return;
     }
+    if (!folds()) return;
     e.stopPropagation();
     collapse();
   });
@@ -540,13 +552,14 @@ export function createPanel({ store, storeError, onEdit = null, onAddNote = null
   // 2026-11-03: decision 1 of Audit 2). It used to close, and with the header's
   // Notebook buttons now links to /desk nothing on the page brought it back.
   // Un-hiding opens it again only if hiding was what folded it. Focus stays
-  // where it is, as the close did.
+  // where it is, as the close did. Beside the text, the right pane, nothing
+  // folds it (BVJ, 2026-11-29), so hiding leaves it be (queue Q296).
   // (`foldedByHide` and `foldingByHide` are declared above the rail, whose
   // change callback clears the first on any other fold or expand; NB3-7.)
   document.addEventListener(HIDE_EVENT, (e) => {
     if (e.detail?.from === "panel") return;
     if (e.detail?.hidden) {
-      if (panel.hidden || rail.state().collapsed) return;
+      if (panel.hidden || rail.state().collapsed || !folds()) return;
       foldingByHide = true;
       try { rail.collapse(); } finally { foldingByHide = false; }
       foldedByHide = true;
@@ -624,10 +637,9 @@ export function createPanel({ store, storeError, onEdit = null, onAddNote = null
   // Another tab opening or closing the panel doesn't move this one: each tab
   // keeps its own layout until the next page load.
 
-  if (startOpen) {
-    root.setAttribute("data-desk-panel", "open");
-    rail.show();
-  }
+  // Always open (BVJ, 2026-11-29); floating, the rail starts it folded.
+  root.setAttribute("data-desk-panel", "open");
+  rail.show();
   selectTab(activeTab, { remember: false });
   syncToggles();
   // The sync's status line draws into the foot's slot in a browser that
@@ -696,9 +708,10 @@ export function createPanel({ store, storeError, onEdit = null, onAddNote = null
   /* ── The tour's snapshot ─────────────────────────────────────────── */
 
   // The tour opens the panel and its tabs to show them, then puts everything
-  // back as it was: the panel shown, minimized or closed, the tab, and the
-  // three keys that remember them, so nothing the tour did is remembered.
-  const TOUR_KEYS = [OPEN_KEY, MIN_KEY, TAB_KEY];
+  // back as it was: the panel shown or folded, the tab, and the key that
+  // remembers the tab, so nothing the tour did is remembered. (The open and
+  // minimized keys retired with the three panes, BVJ, 2026-11-29.)
+  const TOUR_KEYS = [TAB_KEY];
   function snapshot() {
     const keys = {};
     for (const k of TOUR_KEYS) {
@@ -728,16 +741,15 @@ export function createPanel({ store, storeError, onEdit = null, onAddNote = null
   /**
    * Open the panel on a tab (the search box's commands, and the tour). With
    * `focus`, focus goes to the tab; the tour keeps it on its own card and
-   * passes `remember: false`, so the reader's last tab is kept, and so is
-   * whether the Notebook was closed or minimized. False where this page has
-   * no such tab.
+   * passes `remember: false`, so the reader's last tab is kept. False where
+   * this page has no such tab.
    */
   function showTab(id, { focus = true, remember = true } = {}) {
     if (!tabs.has(id)) return false;
-    if (panel.hidden) open(null, { focus: false, remember });
+    if (panel.hidden) open(null, { focus: false });
     else if (rail.state().collapsed) {
       fadeIn();
-      rail.expand({ remember });
+      rail.expand();
     }
     selectTab(id, { focus, remember });
     return true;

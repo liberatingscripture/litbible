@@ -186,9 +186,9 @@ export const TOUR_STEPS = [
     title: "Your notes in the margin",
     body: {
       study:
-        "A note sits in the margin beside the words it’s on, and shows three lines. Hover over it or select it to read the rest, then “Edit” to change or delete it. Nothing is added to the scripture.",
+        "A note shows in the margin beside the words it’s on. Select it to read it, then “Edit” to change or delete it. Nothing is added to the scripture.",
       prose:
-        "A note sits in the margin beside the words it’s on, and shows three lines. Hover over it or select it to read the rest, then “Edit” to change or delete it. Nothing is added to the page’s own text.",
+        "A note shows in the margin beside the words it’s on. Select it to read it, then “Edit” to change or delete it. Nothing is added to the page’s own text.",
     },
   },
   {
@@ -199,9 +199,9 @@ export const TOUR_STEPS = [
     title: "The Notebook",
     body: {
       study:
-        "“Notes” lists what you’ve kept in the chapter you’re reading, with a link to everything in the Notebook. Select one to go to it. The title, “Notebook,” opens a menu of the rest: printing, Notebook actions, this tour, and help. “Minimize the Notebook,” at its top right, folds it to a tab at the window’s edge, and selecting that tab brings it back.",
+        "“Notes” lists what you’ve kept in the chapter you’re reading, with a link to everything in the Notebook. Select one to go to it. The title, “Notebook,” opens a menu of the rest: printing, Notebook actions, this tour, and help.",
       default:
-        "This lists what you’ve kept. Select one to go to it. “Minimize the Notebook,” at its top right, folds it to a tab at the window’s edge, and selecting that tab brings it back.",
+        "This lists what you’ve kept. Select one to go to it.",
     },
   },
   {

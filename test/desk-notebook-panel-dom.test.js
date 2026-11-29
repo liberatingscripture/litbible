@@ -33,8 +33,6 @@ const make = (kind, fields) => createRecord(kind, fields, { ...ctx(), id: `00000
 resetDom("http://localhost/john-3/");
 localStorage.clear();
 sessionStorage.clear();
-// Expanded from the start, as a reader who restored it left it.
-localStorage.setItem("lit-desk-min", "0");
 document.body.innerHTML = `
   <a class="skip-link" href="#main">Skip to content</a>
   <button type="button" data-desk-toggle aria-expanded="false">Notebook</button>
@@ -210,7 +208,7 @@ test("a pinned footnote's link shows its note in the Footnotes tab where the pag
   }
 });
 
-test("while the panel shows, the margin draws no notes; minimizing gives them back and moves no text", async () => {
+test("floating, while the panel shows the margin draws no notes; folding it gives them back and moves no text", async () => {
   assert.equal(root.hasAttribute("data-desk-shown"), true);
   assert.equal(root.getAttribute("data-desk-panel"), "open");
   $(".desk-panel__collapse").click();

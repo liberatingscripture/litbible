@@ -36,6 +36,7 @@
 import { announce } from "./undo-bar.js";
 import { prosePage, readBook } from "./page-kind.js";
 import { FINER_MARKS, HIDE_KEY, MARK_SETTINGS, hideMarks, marksOn, readHidden, showMarks } from "../../lib/desk-marks.mjs";
+import { forgetStart } from "../../lib/desk-start.mjs";
 
 const SETTINGS = {
   notes: { attr: "data-desk-notes", key: MARK_SETTINGS.notes.key, fallback: MARK_SETTINGS.notes.fallback },
@@ -48,9 +49,11 @@ const SETTINGS = {
   },
 };
 
-// "Show the Notebook" left the Display tray (DI-16): the place line's Notebook
-// button opens and folds the Notebook, and a stored "off" is read as shown
-// (src/lib/desk-start.mjs), so the key is removed as the desk starts.
+// "Show the Notebook" left the Display tray (DI-16), and nothing reads a
+// stored "off," so the key is removed as the desk starts. So are the three
+// the Notebook's start kept, which retired with the Read page's three panes
+// (BVJ, 2026-11-29: the Notebook always open on a chapter's page;
+// src/lib/desk-start.mjs).
 const OLD_SHOW_KEY = "lit-desk-show";
 
 export const SETTINGS_EVENT = "desk:settings";
@@ -170,6 +173,7 @@ export function initNoteSettings() {
     applyAttr(name, v || SETTINGS[name].fallback);
   }
   try { localStorage.removeItem(OLD_SHOW_KEY); } catch (_) {}
+  try { forgetStart((k) => localStorage.removeItem(k)); } catch (_) {}
   window.addEventListener("storage", (e) => {
     const name = Object.keys(SETTINGS).find((n) => SETTINGS[n].key === e.key);
     if (!name) return;

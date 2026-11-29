@@ -20,12 +20,22 @@
 // For a screen reader, each note opens with the words it hangs on, hidden
 // from view ("Your note on ‘nothing is now a verdict,’ Romans 8:1: ").
 //
-// While the Notebook panel is expanded beside the text (html[data-desk-shown],
-// panel.js), the notes are its Notes list rather than beside their lines
-// (Featherboa's Phase 5, BS-15: the panel takes the margin's column), so the
-// margin draws none, as with "Notes in the margin" off; minimizing the panel
-// brings them back, clear of its tab. Bookmarks and the flags of highlights
-// stay, on the text's left (Q120).
+// On the Read page's three panes (BVJ, 2026-11-29; html[data-desk-panes],
+// margin.js), the Notebook is the right pane and the reader's marks are the
+// left pane's, "only user notes and bookmarks icons in the left pane": each
+// note its glyph alone, a circle beside its line nearest the text, and
+// outward from them the bookmarks' marks and the highlights' flags in their
+// lanes (paneIcons, desk-notes.mjs). That pane is the text's own margin and
+// scrolls with it. A circle's note opens over the left pane, or over the
+// Notebook's where the pane holds too little (panePopover). Nothing is drawn
+// right of the text there.
+//
+// Where the Notebook floats instead, the old margin holds: while it is
+// expanded over the text (html[data-desk-shown], panel.js) the notes are its
+// Notes list rather than beside their lines (Featherboa's Phase 5, BS-15),
+// so the margin draws none, as with "Notes in the margin" off; folding the
+// panel brings them back, clear of its tab. Bookmarks and the flags of
+// highlights stay, on the text's left (Q120).
 //
 // The same margin serves a glossary entry's or an article's own text (N11,
 // provisional; decision 9 under "the margin switch"): the page's `source`
@@ -67,6 +77,8 @@ import {
   noteHeading,
   noteOpening,
   noteWidth,
+  paneIcons,
+  panePopover,
   popoverPlace,
 } from "../../lib/desk-notes.mjs";
 import { closePanel, currentPanel, showPanel } from "../lit-panel.js";
@@ -80,13 +92,17 @@ const LIT = "desk-note-words";
 const supportsHighlight = typeof CSS !== "undefined" && "highlights" in CSS && typeof Highlight !== "undefined";
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const root = document.documentElement;
-// Whether the notes are drawn beside their lines: their switch is on and the
-// Notebook panel isn't showing them as its list.
-const notesInMargin = () => getSetting("notes") === "on" && !root.hasAttribute("data-desk-shown");
-// Whether the minimized Notebook's tab waits at the window's right edge: the
-// panel is open but not shown (margin.js places the tab TAB_EDGE from the
-// edge, expanded beside the text or floating alike).
-const tabShown = () => root.hasAttribute("data-desk-panel") && !root.hasAttribute("data-desk-shown");
+// The Read page's three panes: the Notebook beside the text as the right
+// pane, the reader's marks in the left (margin.js stamps it).
+const panes = () => root.hasAttribute("data-desk-panes");
+// Whether the notes are drawn beside their lines: their switch is on, and
+// either they are the left pane's or the floating Notebook isn't showing
+// them as its list.
+const notesInMargin = () => getSetting("notes") === "on" && (panes() || !root.hasAttribute("data-desk-shown"));
+// Whether the folded Notebook's tab waits at the window's right edge: the
+// panel is open but not shown, which only a floating one is (margin.js
+// places the tab TAB_EDGE from the edge).
+const tabShown = () => !panes() && root.hasAttribute("data-desk-panel") && !root.hasAttribute("data-desk-shown");
 // A highlight's flag beside the text: wide enough to read as a mark beside a
 // bookmark's (BOOKMARK_MARK), with BOOKMARK_LANE between lanes. Its hit area is
 // widened in desk.css.
@@ -102,7 +118,7 @@ const HEAD_LINE = 17.5;
  * notes" (kit-btn): --target, or --target-touch where the pointer is coarse
  * (kit.css), read from the page so the two never part.
  */
-function targetSize() {
+export function targetSize() {
   const coarse = window.matchMedia?.("(pointer: coarse)").matches;
   const v = parseFloat(getComputedStyle(root).getPropertyValue(coarse ? "--target-touch" : "--target"));
   return v > 0 ? v : CIRCLE;
@@ -203,12 +219,15 @@ export function createNotesMargin({ store, source, onEdit, ctx = null, showInTex
     const flagged =
       highlights.length && getSetting(highlightSetting()) === "on" ? drawnNotices(highlights) : [];
     const box = textRect();
-    // The notes are right of the text, in the room the window leaves there:
-    // its edge, or the minimized Notebook's tab (freeBeside).
+    const target = targetSize();
+    // On the three panes the notes are circles in the left pane, the text's
+    // own margin (paneIcons). Otherwise they are right of the text, in the
+    // room the window leaves there: its edge, or the folded Notebook's tab
+    // (freeBeside).
+    const pane = panes() ? paneIcons({ textLeft: box.left, size: target }) : null;
     const viewport = root.clientWidth || window.innerWidth;
     const free = freeBeside({ right: box.right, viewport, tab: tabShown() });
-    const target = targetSize();
-    mode = notesOn ? marginMode(free, { circle: target }) : "none";
+    mode = !notesOn ? "none" : pane ? "pane" : marginMode(free, { circle: target });
     const lineHeight = parseFloat(getComputedStyle(source.lineEl()).lineHeight) || 30;
     const sx = window.scrollX;
     const sy = window.scrollY;
@@ -221,7 +240,9 @@ export function createNotesMargin({ store, source, onEdit, ctx = null, showInTex
     // leaves them be. They are on the text, so they stay on its left, whatever
     // the notes do (Q120): each in a lane MARK_GAP from the text (or just
     // clear of it, where the window leaves less), and a flag whose line a
-    // bookmark (or another flag) already holds takes the next lane out.
+    // bookmark (or another flag) already holds takes the next lane out. In
+    // the left pane the lanes start outward from the notes' circles, where
+    // they stay whether or not a chapter has notes, so nothing jumps.
     const marks = getSetting("bookmarks") === "on" ? placed(bookmarks) : [];
     const ribbon = (record) => {
       const mark = document.createElement("span");
@@ -234,8 +255,11 @@ export function createNotesMargin({ store, source, onEdit, ctx = null, showInTex
       aside.append(mark);
       return mark;
     };
-    if ((marks.length || flagged.length) && box.left >= BOOKMARK_MARK + 12) {
+    if ((marks.length || flagged.length) && (pane || box.left >= BOOKMARK_MARK + 12)) {
       const right = box.left >= MARK_GAP + BOOKMARK_MARK + 8 ? MARK_GAP : 6;
+      // A mark `width` wide in its lane, in page px.
+      const laneAt = (lane, width) =>
+        pane ? sx + pane.laneLeft(lane, width) : box.left + sx - right - width - lane * BOOKMARK_LANE;
       const spots = [];
       for (const { record, range } of marks) {
         const mark = ribbon(record);
@@ -246,7 +270,7 @@ export function createNotesMargin({ store, source, onEdit, ctx = null, showInTex
         while (spots.some((s) => s.lane === lane && Math.abs(s.top - top) < BOOKMARK_MARK)) lane++;
         spots.push({ top, lane });
         mark.style.top = `${top}px`;
-        mark.style.left = `${box.left + sx - right - BOOKMARK_MARK - lane * BOOKMARK_LANE}px`;
+        mark.style.left = `${laneAt(lane, BOOKMARK_MARK)}px`;
       }
       for (const { record, notice, range } of flagged) {
         const top = lineTop(range) + (lineHeight - FLAG) / 2;
@@ -255,7 +279,7 @@ export function createNotesMargin({ store, source, onEdit, ctx = null, showInTex
         spots.push({ top, lane });
         const flag = flagElement(record, notice);
         flag.style.top = `${top}px`;
-        flag.style.left = `${box.left + sx - right - FLAG - lane * BOOKMARK_LANE}px`;
+        flag.style.left = `${laneAt(lane, FLAG)}px`;
       }
     }
 
@@ -420,6 +444,22 @@ export function createNotesMargin({ store, source, onEdit, ctx = null, showInTex
         // card, it fades at the foot, and a click opens it to scroll.
         el.style.setProperty("--desk-note-slot", `${keep + foot}px`);
         el.classList.toggle("desk-note--long", wholeHeight(el) > hoverMax() + 0.5);
+      }
+    } else if (mode === "pane") {
+      // The left pane (BVJ, 2026-11-29): each note its glyph alone, the kit's
+      // icon button, beside its line nearest the text, and the notes on one
+      // line one under another.
+      const laid = layoutCircles(
+        items.map(({ record, range }) => ({ id: record.id, top: lineTop(range), lineHeight })),
+        { perRow: 1, size: target },
+      );
+      const recById = new Map(items.map(({ record }) => [record.id, record]));
+      for (const l of laid) {
+        const record = recById.get(l.id);
+        const el = circleElement(record, noticed.get(record.id));
+        el.style.top = `${l.y}px`;
+        el.style.left = `${sx + pane.circleLeft}px`;
+        aside.append(el);
       }
     } else {
       // No room for notes in full: each is its glyph alone, the kit's icon
@@ -797,6 +837,19 @@ export function createNotesMargin({ store, source, onEdit, ctx = null, showInTex
       extra: { kind: "desk-note" },
       place: (el) => {
         const c = anchor.getBoundingClientRect();
+        if (panes()) {
+          // From its circle in the left pane: over that pane, left of the
+          // circles and level with them, or where the pane holds too little,
+          // over the Notebook's pane where a footnote opens there, right of
+          // the text (panePopover). Its width first, since that sets its height.
+          const viewport = root.clientWidth || window.innerWidth;
+          const textRight = textRect().right;
+          const at = (height) =>
+            panePopover({ circleLeft: c.left, circleTop: c.top, height, textRight, viewport, viewBottom: window.innerHeight });
+          el.style.width = `${at(0).width}px`;
+          const { left, top } = at(el.offsetHeight);
+          return { left: window.scrollX + left, top: window.scrollY + top };
+        }
         const w = words?.getBoundingClientRect() ?? c;
         const { top } = popoverPlace({
           circleTop: c.top,
@@ -884,7 +937,7 @@ export function createNotesMargin({ store, source, onEdit, ctx = null, showInTex
   // Notebook's state says whether the notes show and where its tab is.
   new MutationObserver(schedule).observe(root, {
     attributes: true,
-    attributeFilter: ["data-size", "data-leading", "data-justify", "data-font", "data-vn", "data-fn", "data-desk-panel", "data-desk-expanded", "data-desk-shown"],
+    attributeFilter: ["data-size", "data-leading", "data-justify", "data-font", "data-vn", "data-fn", "data-desk-panel", "data-desk-panes", "data-desk-expanded", "data-desk-shown"],
   });
   load();
 

@@ -181,7 +181,7 @@ test("the Notebook's Escape asks currentPanel(), not whether anything wears the 
  */
 function deskPage(surface = ".scripture-layout--scripture .scripture-main") {
   const attrs = new Map([
-    ["data-desk", "on"], ["data-desk-panel", "open"], ["data-desk-expanded", ""], ["data-desk-widths", ""],
+    ["data-desk", "on"], ["data-desk-panel", "open"], ["data-desk-panes", ""], ["data-desk-expanded", ""], ["data-desk-widths", ""],
     ["data-desk-no-notebook", ""], ["data-theme", "dark"], ["data-size", "lg"],
   ]);
   const props = new Map([

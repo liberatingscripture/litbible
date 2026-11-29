@@ -1,4 +1,4 @@
-// A chapter opening with the Notebook open (minimized or expanded, BS-15) paints once, in place (E137).
+// A chapter opening with the Notebook open paints once, in place (E137).
 // BVJ, 2026-11-17, clicking from chapter to chapter in a window about 1120px
 // wide: each page loaded "without the notebook and then a second later adds
 // the notebook," the text shifting back and forth. Where the margin is too
@@ -20,7 +20,6 @@ import { settle, resetDom } from "./helpers/browser-env.mjs";
 
 const { createRail } = await import("../src/scripts/desk/margin.js");
 const { standDown } = await import("../src/scripts/desk-frame.js");
-const { MIN_KEY } = await import("../src/lib/desk-start.mjs");
 const { FIRST_PAINT, MOVE_PROP, firstPaint, openingColumn } = await import("../src/lib/desk-margin.mjs");
 
 const root = document.documentElement;
@@ -36,7 +35,7 @@ Object.defineProperty(root, "clientWidth", { get: () => viewport, configurable: 
 /** A chapter's page, laid out as the browser would. */
 function page() {
   resetDom();
-  for (const a of ["data-desk", "data-desk-panel", "data-desk-expanded", "data-desk-widths"]) root.removeAttribute(a);
+  for (const a of ["data-desk", "data-desk-panel", "data-desk-panes", "data-desk-expanded", "data-desk-widths"]) root.removeAttribute(a);
   root.removeAttribute("style");
   localStorage.clear();
   document.body.innerHTML = `<main><div class="scripture-layout scripture-layout--scripture"><div class="scripture-main">
@@ -70,7 +69,7 @@ function prePaint() {
   if (fp.expanded) root.setAttribute("data-desk-expanded", "");
   if (fp.shift) root.style.setProperty(MOVE_PROP, `${-fp.shift}px 0`);
   if (fp.center !== null) root.style.setProperty("--desk-bar-center", `${fp.center}px`);
-  localStorage.setItem(MIN_KEY, "0"); // the reader left it expanded
+  if (fp.panes) root.setAttribute("data-desk-panes", "");
   return fp;
 }
 
@@ -97,8 +96,9 @@ test("E137: the rail takes over the move the page was painted with, and the colu
   assert.equal(root.style.getPropertyValue(MOVE_PROP), "");
   assert.equal(column.getBoundingClientRect().left, painted, "in the same place");
 
-  rail.show(); // as the panel does on a page that starts open
+  rail.show(); // as the panel does on every chapter's page
   assert.deepEqual(rail.state(), { floating: false, collapsed: false }, "expanded, in the margin");
+  assert.equal(root.hasAttribute("data-desk-panes"), true, "the right pane beside the text");
   assert.equal(column.style.translate, "-16px 0", "the first placement makes the same move");
   assert.equal(column.getBoundingClientRect().left, painted);
   assert.equal(root.hasAttribute("data-desk-expanded"), true);
@@ -123,26 +123,27 @@ test("E137: the rail takes over the move the page was painted with, and the colu
   rail.destroy();
 });
 
-test("BS-15: minimizing the Notebook leaves the column where it is; hiding it puts the column back", () => {
+test("the three panes: beside the text the Notebook never folds and the column stays; hiding it puts the column back", () => {
   viewport = 1085;
   const { column, panel, tab } = page();
   prePaint();
   const rail = createRail(panel, tab);
   rail.show();
   assert.equal(column.style.translate, "-16px 0");
-  // Minimized to its tab, the notebook keeps its room (BS-15: opening and
-  // minimizing move no scripture): the same column, still moved.
+  // The right pane has no way to fold (BVJ, 2026-11-29): asking changes
+  // nothing, and the column keeps its place (BS-15).
   rail.collapse();
+  assert.deepEqual(rail.state(), { floating: false, collapsed: false });
+  assert.equal(root.hasAttribute("data-desk-panes"), true);
   assert.equal(root.hasAttribute("data-desk-expanded"), true);
   assert.equal(column.style.translate, "-16px 0");
   rail.expand();
-  assert.equal(root.hasAttribute("data-desk-expanded"), true);
   assert.equal(column.style.translate, "-16px 0");
-  rail.collapse();
-  assert.equal(column.style.translate, "-16px 0");
-  // Only closing it gives the room back.
+  // Only taking it away (the tour's restore of a page found closed) gives
+  // the room back, and the panes with it.
   rail.hide();
   assert.equal(root.hasAttribute("data-desk-expanded"), false);
+  assert.equal(root.hasAttribute("data-desk-panes"), false);
   assert.equal(column.style.translate, "");
   // The undo bar stays under the text, not the window, with the Notebook
   // closed (CPA fix 1): the column's center, where it now stands.
@@ -155,7 +156,8 @@ test("BS-15: minimizing the Notebook leaves the column where it is; hiding it pu
 test("Q147: a page that opens with the Notebook closed centers the undo bar on the text, and keeps it there as the window changes", async () => {
   viewport = 1425;
   const { column, panel, tab } = page();
-  // Never shown: a reader's "Closed" start, so nothing is placed.
+  // Never shown (no chapter's page starts so since the three panes, BVJ,
+  // 2026-11-29; the tour's restore can leave it so), so nothing is placed.
   const rail = createRail(panel, tab);
   const center = () => {
     const box = column.getBoundingClientRect();
@@ -173,7 +175,7 @@ test("Q147: a page that opens with the Notebook closed centers the undo bar on t
   rail.destroy();
 });
 
-test("Featherboa's Phase 5: where the margin holds the Notebook, opening, minimizing, and closing it move nothing", () => {
+test("Featherboa's Phase 5: where the margin holds the Notebook, opening and closing it move nothing", () => {
   viewport = 1425; // a 1440px window less its scrollbar
   const { column, panel, tab } = page();
   assert.equal(prePaint().shift, 0);

@@ -1,7 +1,8 @@
 // All settings' Study part (src/scripts/desk/settings-page.js; Featherboa,
 // Phase 4, part three) driven in a browser DOM, on the real store over
 // fake-indexeddb: its sections and their order, Your marks and its finer
-// choices, how the Notebook panel starts, and Delete in bulk, which came from
+// choices, and Delete in bulk (how the Notebook panel started retired with
+// the Read page's three panes, BVJ 2026-11-29), which came from
 // My Notebook with its tests (GF8a-2, Audit 8 decision 8, D13, E183) and took
 // NB-19's words. The part every reader gets is test/settings-page.test.js.
 // The page starts itself when imported, so each test imports a fresh copy
@@ -16,7 +17,7 @@ const { createRecord, TRASH_DAYS } = await import("../src/lib/desk-records.mjs")
 const { createSheet } = await import("../src/lib/desk-sheets.mjs");
 const { createCollection } = await import("../src/lib/desk-collections.mjs");
 const { HIDE_KEY, MARK_SETTINGS } = await import("../src/lib/desk-marks.mjs");
-const { START_KEY } = await import("../src/lib/desk-start.mjs");
+const { RETIRED_START_KEYS } = await import("../src/lib/desk-start.mjs");
 
 // An open channel keeps node alive; the stores here are never closed.
 const RealChannel = globalThis.BroadcastChannel;
@@ -48,7 +49,7 @@ const aCollection = () => createCollection({ name: "Advent series" }, seedCtx);
 // each test starts from the defaults by clearing both.
 const MARK_ATTRS = ["data-desk-notes", "data-desk-bookmarks", "data-desk-highlights", "data-desk-read-highlights"];
 
-async function openPage({ seed = [], url = "http://localhost/settings/", account = false, start = null, noNotebook = false } = {}) {
+async function openPage({ seed = [], url = "http://localhost/settings/", account = false, noNotebook = false } = {}) {
   globalThis.indexedDB = noNotebook ? undefined : new IDBFactory();
   if (seed.length) {
     // Records already kept when the page opens, written through the real store.
@@ -57,7 +58,6 @@ async function openPage({ seed = [], url = "http://localhost/settings/", account
     await store.commit({ put: seed, remove: [] }, { record: false });
   }
   localStorage.clear();
-  if (start) localStorage.setItem(START_KEY, start);
   const html = document.documentElement;
   for (const a of [...MARK_ATTRS, "data-account"]) html.removeAttribute(a);
   html.dataset.contentVersion = "v1";
@@ -70,7 +70,7 @@ async function openPage({ seed = [], url = "http://localhost/settings/", account
     "afterbegin",
     `<div class="settings-page"><div class="settings-page__inner"><h1 class="settings-page__title">All settings</h1>
       <div class="settings-page__desk" data-settings-page><p class="settings-page__loading">Loading Study’s settings…</p>
-      <span id="marks" hidden></span><span id="backup" hidden></span><span id="panel" hidden></span><span id="delete-in-bulk" hidden></span></div>
+      <span id="marks" hidden></span><span id="backup" hidden></span><span id="delete-in-bulk" hidden></span></div>
     </div></div>`,
   );
   const page = await import(`../src/scripts/desk/settings-page.js?n=${++n}`);
@@ -132,10 +132,10 @@ test("a bulk deletion offers its Undo in the bar, and Undo brings everything bac
 
 /* ── The page ── */
 
-test("Study's sections, in order: Your marks, the backup, the Notebook panel, and Delete in bulk last (NB-24 to NB-29)", async () => {
+test("Study's sections, in order: Your marks, the backup, and Delete in bulk last (NB-24 to NB-29)", async () => {
   await openPage();
   assert.equal(q(".settings-page__loading"), null, "the loading line gives way");
-  assert.deepEqual(sectionIds(), ["marks", "backup", "panel", "delete-in-bulk"]);
+  assert.deepEqual(sectionIds(), ["marks", "backup", "delete-in-bulk"]);
   assert.ok(
     sectionIds().every((id) => document.querySelectorAll(`[id="${id}"]`).length === 1),
     "the page's empty ids for the help page's links give way to the sections",
@@ -143,7 +143,7 @@ test("Study's sections, in order: Your marks, the backup, the Notebook panel, an
   const sections = [...document.querySelectorAll("[data-settings-page] > section")];
   assert.deepEqual(
     sections.map((s) => document.getElementById(s.getAttribute("aria-labelledby"))?.textContent),
-    ["Your marks", "Back up your notebook", "The Notebook panel", "Delete in bulk"],
+    ["Your marks", "Back up your notebook", "Delete in bulk"],
     "each section is named by its heading",
   );
   assert.ok(sections.every((s) => s.firstElementChild.tagName === "H2"), "each opens with its heading");
@@ -151,7 +151,7 @@ test("Study's sections, in order: Your marks, the backup, the Notebook panel, an
 
 test("where accounts are open, a link to them follows the backup (DI-21)", async () => {
   await openPage({ account: true });
-  assert.deepEqual(sectionIds(), ["marks", "backup", "account", "panel", "delete-in-bulk"]);
+  assert.deepEqual(sectionIds(), ["marks", "backup", "account", "delete-in-bulk"]);
   const link = q("#account a");
   assert.equal(link.getAttribute("href"), "/account/");
   assert.equal(link.textContent, "Account and devices");
@@ -159,7 +159,7 @@ test("where accounts are open, a link to them follows the backup (DI-21)", async
 
 test("where the browser keeps no notebook, there is no backup, and Delete in bulk says why", quiet(async () => {
   await openPage({ noNotebook: true });
-  assert.deepEqual(sectionIds(), ["marks", "panel", "delete-in-bulk"]);
+  assert.deepEqual(sectionIds(), ["marks", "delete-in-bulk"]);
   assert.match(q("#delete-in-bulk .settings-page__none").textContent, /isn’t letting the site keep a notebook/);
   assert.equal(q("[data-settings-delete]"), null);
   assert.ok(q('[data-settings-switch="marks"]'), "the settings that need no notebook still work");
@@ -231,56 +231,15 @@ test("Highlights says where the browser can't draw them, and the line under Your
   assert.equal(hint(), "Your notes, highlights, and bookmarks. Hiding them deletes nothing.");
 });
 
-/* ── How the Notebook panel starts (NB-25) ── */
+/* ── The Notebook's start, retired (NB-25; BVJ, 2026-11-29) ── */
 
-const choices = (group) => [...group.querySelectorAll('[role="radio"]')];
-const chosen = (group) => choices(group).filter((b) => b.getAttribute("aria-checked") === "true").map((b) => b.dataset.settingsChoice);
-const choice = (group, value) => group.querySelector(`[data-settings-choice="${value}"]`);
-
-test("the start: Open, Minimized, or As I left it, which stores nothing; the arrows, Home, and End choose as they go", async () => {
+test("the Notebook's start is gone with the three panes: no section, no choices, and nothing kept", async () => {
   await openPage();
-  const group = q('[data-settings-choices="start"]');
-  assert.equal(group.getAttribute("role"), "radiogroup");
-  assert.equal(group.className, "kit-choices");
-  assert.equal(document.getElementById(group.getAttribute("aria-labelledby")).textContent, "When a page opens, the Notebook panel is");
-  assert.deepEqual(choices(group).map((b) => b.textContent), ["Open", "Minimized", "As I left it"]);
-  assert.ok(choices(group).every((b) => b.className === "kit-tab"));
-  assert.deepEqual(chosen(group), ["left"]);
-  assert.deepEqual(choices(group).map((b) => b.tabIndex), [-1, -1, 0], "one stop, on the choice");
-
-  click(choice(group, "open"));
-  assert.equal(localStorage.getItem(START_KEY), "open");
-  assert.deepEqual(chosen(group), ["open"]);
-  click(choice(group, "left"));
-  assert.equal(localStorage.getItem(START_KEY), null, "As I left it stores nothing");
-
-  choice(group, "left").focus();
-  key(document.activeElement, "ArrowLeft");
-  assert.equal(document.activeElement.dataset.settingsChoice, "min");
-  assert.equal(localStorage.getItem(START_KEY), "min");
-  key(document.activeElement, "Home");
-  assert.equal(document.activeElement.dataset.settingsChoice, "open");
-  assert.equal(localStorage.getItem(START_KEY), "open");
-  key(document.activeElement, "ArrowLeft");
-  assert.equal(document.activeElement.dataset.settingsChoice, "left", "the arrows wrap");
-  assert.equal(localStorage.getItem(START_KEY), null);
-  key(document.activeElement, "End");
-  assert.deepEqual(chosen(group), ["left"]);
-
-  // Another tab's choice.
-  localStorage.setItem(START_KEY, "min");
-  window.dispatchEvent(new window.StorageEvent("storage", { key: START_KEY }));
-  assert.deepEqual(chosen(group), ["min"]);
-});
-
-test("a reader who chose Closed before the Notebook lost its Close still sees it, last, for the visit", async () => {
-  await openPage({ start: "closed" });
-  const group = q('[data-settings-choices="start"]');
-  assert.deepEqual(choices(group).map((b) => b.dataset.settingsChoice), ["open", "min", "left", "closed"]);
-  assert.deepEqual(chosen(group), ["closed"]);
-  click(choice(group, "min"));
-  assert.equal(localStorage.getItem(START_KEY), "min");
-  assert.ok(choice(group, "closed"), "it stays until the page is left");
+  assert.equal(q("#panel"), null);
+  assert.equal(q('[data-settings-choices="start"]'), null);
+  assert.equal(q(".settings-page__start"), null);
+  assert.doesNotMatch(q("[data-settings-page]").textContent, /When a page opens|As I left it|Minimized/);
+  for (const key of RETIRED_START_KEYS) assert.equal(localStorage.getItem(key), null, key);
 });
 
 /* ── Delete in bulk (NB-26, NB-27; Audit 8 decision 8; D13; NB-19's words) ── */

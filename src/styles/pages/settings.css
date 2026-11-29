@@ -153,10 +153,6 @@ html[data-desk="on"] .settings-page__loading {
   line-height: var(--leading-margin);
 }
 
-.settings-page .settings-page__label {
-  margin: 0 0 var(--space-2);
-}
-
 /* Delete in bulk: each choice its heading, what it takes, and a red button
    (the kit's danger: red words, never filled; NB-27) that asks again in its
    place. */

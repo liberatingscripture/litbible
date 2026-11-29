@@ -424,10 +424,14 @@
   the text and the 320 margin are centered together; narrower, the quiet
   side gives way: the text's left edge is the smaller of the centered
   three's and the page less the margin and the text, the column's box never
-  nearer the page's left edge than 38px (`KEEP_LEFT`, the desk's room for
-  its marks and a footnote's Pin), so OpenDyslexic at Large and Extra large,
+  nearer the page's left edge than 38px (`FIRST_PAINT.keepLeft`, room for
+  a footnote's Pin), so OpenDyslexic at Large and Extra large,
   whose 45 characters are wider than 660, gives up some of the margin near
-  1100 instead. The breakpoint is the window's width as the
+  1100 instead. **With Study's three panes** (`src/scripts/desk/CLAUDE.md`,
+  rule 3) the quiet side is the left pane, the text's own margin, holding
+  the reader's note circles and bookmark lanes (`paneIcons`,
+  `desk-notes.mjs`); the desk's placements keep it 70px (`KEEP_LEFT`, its
+  icons), and a window that leaves less floats the Notebook. The breakpoint is the window's width as the
   media query reads it, scrollbar included, and it is a jump: under 1100 the
   column centers, as on a tablet, whose notes and footnotes are a panel over
   the right edge (the record's table). An introduction keeps Phase 4's
@@ -456,9 +460,14 @@
   it appears," and an article's footnotes all take it, narrower only where
   the window holds less: on a chapter, from an 1100px window at the default
   face, a footnote gets at least 280 with the Notebook closed (the window's
-  16px edge taken) and 256 beside the minimized Notebook's tab (the column
-  moved 16px for it), so it opens in the margin and the notes draw whole. A
-  new thing in the margin takes it too. The glossary's note narrows
+  16px edge taken) and 256 beside the floating Notebook's tab (the column
+  moved 16px for it), so it opens in the margin and the notes draw whole.
+  **On Study's three panes a footnote opens over the left pane** instead,
+  its right edge 24px left of the text (`leftSpot`, `margin-footnote.js`),
+  where that holds 240 (from about a 1320px page in the default face; its
+  icons lie under it), and else right of the text, over the Notebook; a
+  note's circle popover does the same (`panePopover`). A new thing in the
+  margin takes the one width too. The glossary's note narrows
   exactly: its entries' section is a size container, and the note's width
   is the smaller of 296 and the room left of the window's 16px edge, worked
   out from the column's own formula in `cqw` (the text's width is passed in
@@ -709,7 +718,8 @@
 - **Scripture's panes of tabs have their own stylesheet, `desk-panes.css`**
   (Featherboa's Phase 9b): the panes, each pane's row of tabs and its
   "N more," the tabs' menus, the lines between the panes, and "Panes 1 2
-  3." `boot.js` adds it beside `desk.css` as `style[data-desk-panes]`, for
+  3." `boot.js` adds it beside `desk.css` as `style[data-desk-panes]` (not
+  `html[data-desk-panes]`, the Read page's three panes), for
   the same reason (`src/scripts/desk/CLAUDE.md`, rule 2). A new rule for
   how Study's panes are laid out goes there, never back in `desk.css`;
   what a tab shows (the LIT's text and its measure, Notes, the Greek)
