@@ -35,7 +35,8 @@ const globalCss = read("src/styles/global.css");
 test("the places are places.mjs's, in its order: Read a link, the others menus with ▾", () => {
   assert.deepEqual(PLACES.map((p) => p.label), ["Read", "Study", "Learn", "About"]);
   assert.ok(header.includes("{PLACES.map((place) =>"), "the header draws every place from the one list");
-  assert.ok(header.includes('<a class="kit-tab site-nav__place" href={place.href} aria-current={placeCurrent(place)} data-picker-open={place.key === "read" ? "books" : undefined}>{place.label}</a>'), "a place with no menu is a link (HD-02), and Read opens the passage picker (FP-15)");
+  assert.ok(header.includes('<a class="kit-tab site-nav__place" href={place.href} aria-current={placeCurrent(place)}>{place.label}</a>'), "a place with no menu is a link (HD-02), and Read leads to /read, the Read page with the books (BVJ, Q169)");
+  assert.doesNotMatch(header.slice(header.indexOf('<nav class="site-nav"'), header.indexOf("</nav>")), /data-picker-open/, "no place opens the passage picker's panel since Q169 (FP-15 superseded)");
   assert.ok(header.includes('<details class="site-nav__group" name="site-nav" data-nav-group={place.key}>'), "a menu opens without JavaScript, one at a time where the browser can");
   assert.ok(header.includes('<summary class="kit-tab site-nav__place" aria-current={placeCurrent(place)}>'));
   assert.ok(header.includes('{place.label}<Icon name="down" />'), "the menu's ▾ is the icon set's, never a typed glyph");

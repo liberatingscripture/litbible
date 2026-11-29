@@ -1,47 +1,31 @@
 /* =========================================================
-   /read (SITE-FEATHERBOA.md, "The ways in, and /read"; FP-16, BP-08): the
-   page's title and the owner's lede, then the passage picker at full size
-   (.picker--full), which picker.css draws and this places. Like the other
-   pages of short display type it is left to browser zoom rather than the
-   Display tray's text size (src/styles/CLAUDE.md, "The Display tray").
+   /read, the Read page with the books (BVJ, Checkpoint A, Q169): under a
+   chapter's header and place line, the passage picker at full size
+   (.picker--full, which picker.css draws and this places) where a chapter
+   and its margins would be, centered as their three columns are, so a
+   chapter picked opens where the grid was. Like the other pages of short
+   display type it is left to browser zoom rather than the Display tray's
+   text size (src/styles/CLAUDE.md, "The Display tray").
    ========================================================= */
 
+/* The picker's own 16 of padding puts its words where a chapter's text
+   stands at the column's sides: 16 under 360px, 24 on a phone (SZ-18), and
+   it starts under the line where a chapter's heading does. */
 .read-page {
   box-sizing: border-box;
   max-width: 60rem;
   margin: 0 auto;
-  padding: var(--space-7) var(--space-4) var(--space-8);
+  padding: var(--space-3) 0 var(--space-8);
 }
 
-.read-hero {
-  max-width: calc(68 * var(--ch));
-  margin: 0 auto var(--space-5);
-  text-align: center;
+@media screen and (min-width: 360px) and (max-width: 699px) {
+  .read-page {
+    padding-inline: var(--space-2);
+  }
 }
 
-.read-logo {
-  display: block;
-  width: 100%;
-  max-width: 200px;
-  height: auto;
-  margin: 0 auto var(--space-4);
-}
-
-/* Title, a page's name ("Ten sizes"). */
-.read-title {
-  margin: 0 0 var(--space-3);
-  font-size: var(--size-title);
-  line-height: var(--leading-title);
-}
-
-.read-lede {
-  margin: 0;
-  color: var(--color-text-2);
-  font-size: var(--size-text);
-  line-height: var(--leading-text);
-}
-
-.read-lede a {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+@media screen and (min-width: 700px) {
+  .read-page {
+    padding-inline: var(--space-4);
+  }
 }

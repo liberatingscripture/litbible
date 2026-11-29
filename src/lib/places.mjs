@@ -7,12 +7,12 @@
 // page joins or leaves a place here and nowhere else. Pure: no DOM, no Astro.
 // test/places.test.js holds every page under src/pages to an answer.
 //
-// - Read has no menu: the header's Read opens the passage picker on a
-//   computer with JavaScript, and is a link to /read, the picker at full
-//   size, without it (FP-15, FP-16). Its rows are the footer's Read group:
-//   the books, and Release Notes, which sits at the foot of Read's picker as
-//   well as under About (HD-29). Release Notes is About's page, so a row
-//   listed in two places names its home with `also`.
+// - Read has no menu: the header's Read is a link to /read, the Read page
+//   with the books in the chapter's place (BVJ, Checkpoint A, Q169; until
+//   then it opened the passage picker's panel, FP-15). Its rows are the
+//   footer's Read group: the books, and Release Notes, which sits at the foot
+//   of Read's picker as well as under About (HD-29). Release Notes is About's
+//   page, so a row listed in two places names its home with `also`.
 // - Study's rows are the Study sidebar's places (HD-07). "Help for study
 //   tools" left the menu for the sidebar's foot in Phase 9c (HD-09; Q25), so
 //   the help page is Study's without being a row (STUDY_PAGES). Study shows
@@ -237,11 +237,12 @@ export function rowOf(placeKey, rowKey) {
  * - `name`: what the line under the header calls the page;
  * - `up`: where that name links, for a page inside another, or null;
  * - `line`: whether the line that names the page shows (never on Home,
- *   the Read page, whose chapters and introductions draw the place line
- *   from their passage instead (Layout's `readingLine`), or Study's pages,
- *   whose title row is their line in Phase 9);
- * - `readPage`: a chapter, an introduction, or Read View, which has no
- *   header magnifier (HD-13);
+ *   the Read page, whose chapters, introductions, and /read draw the place
+ *   line instead (Layout's `readingLine`), or Study's pages, whose title row
+ *   is their line in Phase 9);
+ * - `readPage`: a chapter, an introduction, Read View, or /read, the Read
+ *   page with the books (BVJ, Q169), which have no header magnifier (HD-13):
+ *   their search is the place line's;
  * - `home`: the front page.
  *
  * @param {string} path
@@ -254,6 +255,13 @@ export function placeOf(path) {
   const where = { place: null, row: null, current: null, name: null, up: null, line: false, readPage: false, home: false };
   if (p === "/") return { ...where, home: true };
   if (readPageBook(p)) return { ...where, place: "read", readPage: true };
+  // /read is the Read page too, the books in the chapter's place (BVJ,
+  // Checkpoint A, Q169): Books is its row and its name, and its line is the
+  // place line, which names no passage there.
+  const books = rowOf("read", "books");
+  if (p === normalizePath(books.href)) {
+    return { ...where, place: "read", row: books.key, current: "page", name: books.label, readPage: true };
+  }
 
   for (const place of PLACES) {
     for (const row of place.rows) {

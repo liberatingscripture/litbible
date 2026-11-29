@@ -13,7 +13,7 @@
                      #   a data-verse span), draft-chapters.mjs (single source
                      #   for indexed:false draft data, and for draft intros —
                      #   used by astro.config.mjs, the passage picker,
-                     #   and the /read lede), claude-docs-guard.mjs
+                     #   and the /about FAQ), claude-docs-guard.mjs
                      #   (keeps every CLAUDE.md out of the built site, for
                      #   astro.config.mjs and check:links: scripts/CLAUDE.md,
                      #   "Build Pipeline"),
@@ -408,7 +408,8 @@
      contain straight quotes, so a quotation ends where the grammar allows,
      never at the first `"`.
   2. **Entry ids are permalinks** (`/release-notes/#2026-09-26`, used by the
-     feed and /read's "What's new"). A second publish on one day gets `-2`,
+     feed, Home's "Latest change," and Study's What's new). A second
+     publish on one day gets `-2`,
      counted from the oldest entry so prepending never renumbers one.
   3. **The filters read a row's book from `location`, else from the
      description's leading label**, since older rows and intro and

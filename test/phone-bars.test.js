@@ -103,7 +103,7 @@ test("the bar: Previous, Search, Menu, and Next, each the kit's plain button wit
 });
 
 test("Previous and Next follow the one rule and name where they go; at either end of the book one is drawn unavailable in its place", () => {
-  assert.ok(bar.includes("const { prev, next } = navFor(key, chapter);"));
+  assert.ok(bar.includes("const { prev, next } = key && chapter !== undefined ? navFor(key, chapter) : { prev: null, next: null };"), "the one rule; on /read, which names no passage, both unavailable (Q169)");
   assert.ok(bar.includes('href={prev.href} rel="prev" aria-label={`Previous: ${prev.label}`}'));
   assert.ok(bar.includes('href={next.href} rel="next" aria-label={`Next: ${next.label}`}'));
   assert.equal(bar.split('role="link" aria-disabled="true"').length - 1, 2, "no href, so never a stop or a press");

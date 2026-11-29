@@ -263,8 +263,9 @@
      **Left to browser zoom, on purpose**: the header and its menus, the
      footer, the Display tray, tooltips, buttons and form fields, the place
      line, and the passage picker, whose controls are the kit's at the
-     kit's sizes (`src/components/CLAUDE.md`). So are the designed pages of short display type:
-     home, /read, /courses, /support, the contact forms, the podcast page,
+     kit's sizes (`src/components/CLAUDE.md`), and so /read, which is those
+     two alone since BVJ's Q169. So are the designed pages of short display type:
+     home, /courses, /support, the contact forms, the podcast page,
      the articles index, and /apps, which is mirrored with the LSC site.
 
      **A floating panel takes the size from `--panel-scale`**, not by

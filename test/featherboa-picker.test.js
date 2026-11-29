@@ -208,9 +208,10 @@ function picker({ full = false, book = "", chapter, drafts } = {}) {
 }
 
 /** A page with the dialog Layout.astro draws, its picker kept in a
- *  <template> until the first opening: on John 3 (the header's Read, the
- *  place line's book and chapter, and its ›), or with `book: ""` a page that
- *  names no passage (the header's Read alone). */
+ *  <template> until the first opening: on John 3 (the place line's book and
+ *  chapter, and its ›), or with `book: ""` a page that names no passage
+ *  (Home's “Choose a passage”). The header's Read is a link to /read on
+ *  both (BVJ, Q169). */
 function page({ book = "john", chapter = 3, drafts } = {}) {
   const line = book
     ? `<div class="place-line place-line--reading" data-place-line>
@@ -221,19 +222,24 @@ function page({ book = "john", chapter = 3, drafts } = {}) {
         <nav class="place-line__turn" aria-label="Chapters"><a class="kit-icon" id="line-next" href="/john-4/" rel="next" aria-label="Next: John 4">›</a></nav>
       </div>`
     : "";
+  const main = book
+    ? `<h1>John 3</h1>`
+    : `<h1>A Bible that’s FOR everyone</h1><a class="kit-btn kit-btn--tinted" id="choose" href="/read/" data-picker-open="chapters">Choose a passage</a>`;
   document.body.innerHTML = `
-    <header class="site-header"><nav class="site-nav"><a class="kit-tab site-nav__place" id="header-read" href="/read/" data-picker-open="books">Read</a></nav></header>
+    <header class="site-header"><nav class="site-nav"><a class="kit-tab site-nav__place" id="header-read" href="/read/">Read</a></nav></header>
     ${line}
-    <main id="main-content"><h1>John 3</h1></main>
+    <main id="main-content">${main}</main>
     <dialog class="picker-dialog" id="passagePicker" aria-label="Choose passage" data-picker-dialog><template data-picker-template>${picker({ book, chapter: book ? chapter : undefined, drafts })}</template></dialog>`;
 }
 
-/** /read: the picker at full size under the page's title. */
+/** /read, the Read page with the books (BVJ, Q169): the header's Read, the
+ *  phone row's “Books” (SiteHeader's picker), and the picker at full size
+ *  where a chapter would be, under a heading for screen readers. */
 function readPage(url = "http://localhost/read/") {
   resetDom(url);
   document.body.innerHTML = `
-    <header class="site-header"><nav class="site-nav"><a class="kit-tab site-nav__place" id="header-read" href="/read/" aria-current="page" data-picker-open="books">Read</a></nav></header>
-    <main id="main-content"><h1>Read the LIT Online</h1>${picker({ full: true })}</main>`;
+    <header class="site-header site-header--reading"><nav class="site-nav"><a class="kit-tab site-nav__place" id="header-read" href="/read/" aria-current="page">Read</a></nav><a class="kit-btn kit-btn--plain site-header__picker" id="row-books" href="/read/" data-picker-open="chapters">Books</a></header>
+    <main id="main-content"><div class="read-page"><h1 class="sr-only">Books</h1>${picker({ full: true })}</div></main>`;
 }
 
 const $ = (selector) => document.querySelector(selector);
@@ -292,12 +298,12 @@ test("the place line's book opens the panel at the books, with focus in the fiel
   assert.equal(book.getAttribute("role"), "button");
   assert.equal(book.getAttribute("aria-controls"), "passagePicker");
   assert.equal(book.getAttribute("aria-haspopup"), "dialog");
-  assert.deepEqual(expanded(), ["false", "false", "false"]);
+  assert.deepEqual(expanded(), ["false", "false"]);
   book.click();
   assert.equal(clicks.at(-1), true, "the press went no further");
   assert.equal(dialog().open, true);
   assert.equal(focusedId(), "picker-field");
-  assert.deepEqual(expanded(), ["true", "true", "true"], "every way in says it is open");
+  assert.deepEqual(expanded(), ["true", "true"], "every way in says it is open");
   assert.equal($("#picker-tab-john").getAttribute("aria-selected"), "true", "the page's book is chosen");
   assert.equal(shown(), "john");
   assert.equal($("[data-picker]").hasAttribute("data-picker-ready"), true);
@@ -317,14 +323,24 @@ test("the place line's chapter opens it at the page's chapter, one stop in the g
   );
 });
 
-test("the header's Read opens the same panel (FP-15, HD-03)", () => {
-  page();
+test("the header's Read is a link to /read, and Home's “Choose a passage” opens the panel (BVJ, Q169; FR-06)", () => {
+  page({ book: "" });
   begin();
-  $("#header-read").click();
+  const read = $("#header-read");
+  assert.equal(read.hasAttribute("role"), false, "a link, not a button");
+  assert.equal(read.hasAttribute("aria-haspopup"), false);
+  read.click();
+  assert.equal(clicks.at(-1), false, "nothing took the press: it goes to /read");
+  assert.equal(dialog().open, false);
+  const choose = $("#choose");
+  assert.equal(choose.getAttribute("aria-haspopup"), "dialog");
+  choose.click();
+  assert.equal(clicks.at(-1), true);
   assert.equal(dialog().open, true);
-  assert.equal(focusedId(), "picker-field");
+  assert.equal(document.activeElement?.dataset.pickerChapter, "1", "Matthew 1, the chapters' first, with nothing to continue");
   key(field(), "Escape");
-  assert.equal(focusedId(), "header-read", "and gives focus back to it");
+  assert.equal(dialog().open, false);
+  assert.equal(focusedId(), "choose", "and gives focus back to it");
 });
 
 test("the dialog's picker waits in its template until it first opens, then stays (FP-02)", () => {
@@ -332,7 +348,7 @@ test("the dialog's picker waits in its template until it first opens, then stays
   begin();
   assert.equal(document.querySelectorAll("[data-picker-dialog] a").length, 0, "none of its links is in the page yet");
   assert.equal(field() === null, true);
-  $("#header-read").click();
+  $("#line-book").click();
   assert.equal(dialog().open, true);
   assert.equal($("[data-picker-dialog] template") === null, true, "put in place");
   assert.equal(focusedId(), "picker-field");
@@ -382,7 +398,7 @@ test("Escape empties the field first, then closes, and focus goes back to what o
   key(field(), "Escape");
   assert.equal(dialog().open, false);
   assert.equal(focusedId(), "line-book");
-  assert.deepEqual(expanded(), ["false", "false", "false"]);
+  assert.deepEqual(expanded(), ["false", "false"]);
 });
 
 test("“rom 8” offers “Go to Romans 8” at once, shows Romans, and Enter goes there (FP-03)", () => {
@@ -670,12 +686,12 @@ test("on a page that names no passage the picker opens at the reader's book, els
   record("romans", 8);
   page({ book: "" });
   begin();
-  $("#header-read").click();
+  $("#choose").click();
   assert.equal(shown(), "romans");
   assert.equal($("[data-picker-continue]").hidden, false);
   key(field(), "Escape");
   localStorage.clear();
-  $("#header-read").click();
+  $("#choose").click();
   assert.equal(shown(), "matthew");
   assert.equal($("[data-picker-continue]").hidden, true, "nothing to continue");
 });
@@ -703,10 +719,12 @@ test("/read is the picker at full size: the book its address names, else the rea
   assert.equal(shown(), "matthew");
 });
 
-test("on /read, Read and G come to the field, and typing goes as in the panel (FP-15, FP-16)", () => {
+test("on /read, the phone row's “Books” and G come to the field, the header's Read is only a link, and typing goes as in the panel (BVJ, Q169; FP-16)", () => {
   readPage();
   begin();
   $("#header-read").click();
+  assert.equal(clicks.at(-1), false, "the header's Read: a link to the page it is on");
+  $("#row-books").click();
   assert.equal(clicks.at(-1), true);
   assert.equal(focusedId(), "picker-field");
   field().blur();
@@ -1006,13 +1024,32 @@ test("the test's picker is the component's: every hook the script reads is in Pa
   assert.ok(pickerSource.includes("const bookHref = (key: string) => (full ? `#picker-${key}` : `/read/#picker-${key}`);"));
 });
 
-test("/read is the page's title, the owner's lede, and the picker at full size, and nothing else (FP-16, FP-22, FP-25, BP-08)", () => {
-  assert.match(readSource, /<Layout[^>]*\bpickerInPage\b[^>]*>/);
+test("/read is the Read page with the books: a chapter's frame, and the picker at full size where the chapter would be (BVJ, Q169; FP-16, FP-22)", () => {
+  assert.match(readSource, /<Layout[^>]*\bpickerInPage\b[^>]*>/, "the picker is the page, so no dialog");
+  assert.match(readSource, /<Layout[^>]*\breadingLine=\{\{ books: true \}\}[^>]*>/, "the place line, naming no passage");
+  assert.match(readSource, /<Layout[^>]*\bpicker=\{name\}[^>]*>/, "a phone's reading row, named for the page");
+  assert.ok(readMarkup.includes('<h1 class="sr-only">{name}</h1>'), "a heading for screen readers alone");
   assert.ok(readMarkup.includes("<PassagePicker full />"));
-  assert.ok(readMarkup.includes('<h1 class="read-title">Read the LIT Online</h1>'));
-  assert.ok(readMarkup.includes('<p class="read-lede">'));
+  assert.ok(readMarkup.includes("<PhoneBar />"), "a phone's bar at the thumb, its arrows unavailable");
+  assert.ok(readMarkup.includes('import "../scripts/place-line.js";'), "the line's Search");
+  assert.doesNotMatch(readMarkup, /read-hero|read-lede|read-title|Read the LIT Online|lit-logo/, "the emblem, the heading, and the owner's lede retired with Q169");
   assert.doesNotMatch(readMarkup, /view-card|ContinueReading|whats-new|Read View|Chapter View|Study Desk/, "no card, chip, or disclosure left");
   assert.ok(readMarkup.includes('location.replace("/license/"+h)'), "the license's old addresses still forward (FP-19)");
+
+  // A chapter picked is fetched on intent, so it opens where the grid was.
+  const at = readMarkup.indexOf('type="speculationrules"');
+  const rules = readMarkup.slice(at, readMarkup.indexOf("</script>", at));
+  assert.ok(at > 0 && rules.includes('"prefetch"'));
+  assert.doesNotMatch(rules, /prerender/, "never prerendered, for ScriptureLayout's reasons (src/layouts/CLAUDE.md)");
+  for (const selector of ['".picker__chapter"', '".picker__intro"', '".picker__continue"']) assert.ok(rules.includes(selector), selector);
+
+  // The line: "Read / Books," Search, and ‹ › unavailable; the Notebook and
+  // Study wait for a passage.
+  assert.ok(placeLine.includes("const passage = Boolean(reading) && !reading.books;"));
+  assert.ok(placeLine.includes("const turn = passage ? navFor(book, reading.chapter) : null;"));
+  assert.ok(readingLine.includes('<p class="place-line__trail place-line__trail--page">'), "the page named as other pages' lines name theirs");
+  assert.match(readingLine, /\{passage && \(\s*<>\s*<button type="button" class="kit-btn kit-btn--plain place-line__notebook"/);
+  assert.match(headerCss, /\.place-line--reading \.place-line__trail--page \{/);
 });
 
 test("the panel opens at Quick speed and the phone's sheet at Large, rising nearly to the top (FP-02, FP-14, PH-10)", () => {
@@ -1021,6 +1058,12 @@ test("the panel opens at Quick speed and the phone's sheet at Large, rising near
   assert.match(pickerCss, /\.picker-dialog\[open\] \{\s*transform: none;\s*transition:\s*transform var\(--dur-large\) var\(--ease\)/);
   assert.match(pickerCss, /html:has\(\.picker-dialog\[open\]\) \{\s*overflow: hidden;/, "the page behind stays still");
   assert.match(pickerCss, /\.picker:not\(\[data-picker-ready\]\) \.picker__section:target,/, "without JavaScript, /read shows the book its address names");
+  assert.match(
+    pickerCss,
+    /\.picker:not\(\[data-picker-ready\]\):not\(:has\(\.picker__section:target\)\) \.picker__section:first-of-type,/,
+    "else Matthew's, the first section: “Books,” the way back from the chapters, is the box's first child, so :first-child showed none",
+  );
+  assert.ok(pickerSource.indexOf("data-picker-back") < pickerSource.indexOf("<section class=\"picker__section\""), "the way back comes first");
 });
 
 test("the books stand in three columns of nine wherever the picker is wide enough, read downward (FP-08; BVJ, Checkpoint A)", () => {

@@ -30,6 +30,18 @@
   `keepReadingPlace` holds stay clear of them. The toolbar, its "Go to passage" (ReadMenu), "Switch to
   Read View," and the title's round ‹ › are gone, and Read View retired in
   Phase 4.
+- **/read is a Read page too, the books in the chapter's place** (BVJ,
+  Checkpoint A, Q169). `read.astro` passes Layout `readingLine`
+  `{ books: true }`, `picker` ("Books", from `placeOf`), and `pickerInPage`,
+  and draws `PhoneBar` with no passage, so it has a chapter's frame: from
+  700px the place line naming no passage ("Read / Books," Search, and ‹ ›
+  drawn unavailable; `PlaceLine.astro`), and under 700px the two bars, the
+  row's name taking the reader to the picker's field and the bar's arrows
+  unavailable. Where the chapter would be is the passage picker at full
+  size, and its speculation rules prefetch a chapter, an introduction, or
+  Continue reading on intent (prefetch, never prerender, as below), so a
+  chapter picked opens under the same header and line where the grid was.
+  The header has no magnifier there (`placeOf`'s `readPage`).
 - **On a chapter's page the line follows the chapter being read**, since the
   page reads on into the chapters around it (`src/scripts/read-on.js`;
   `src/scripts/CLAUDE.md`, "Reading on through a book"). "Chapter 4 ▾,"

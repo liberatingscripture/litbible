@@ -1,33 +1,34 @@
 ---
 // src/pages/read.astro
 //
-// /read (SITE-FEATHERBOA.md, "The ways in, and /read"; FP-16, FP-25, BP-08):
-// the page's title and the owner's lede, then the passage picker at full
-// size, which is all the page is for. It is where the header's Read leads
-// without JavaScript, and where a picker's book links go then
-// (/read/#picker-john). Continue reading is the picker's first row; what else
-// /read held went where its subject lives ("Latest text changes" with Release
-// Notes and on Home, "Ways to read" to the front page until BVJ dropped it
-// at Checkpoint A, Read View's card with Read View).
+// /read, the Read page with the books (BVJ, Checkpoint A, Q169: “The /read
+// page should be what opens when someone clicks ‘read’ in the header. But it
+// should look like the scripture page, including the places line and
+// everything above it in every way, except that where the chapter would be
+// displayed … it’s the current books grid.”). The header's Read leads here.
+// Its frame is a chapter's: from 700px the place line, naming the page
+// ("Read / Books") with Search and ‹ ›, which go nowhere without a passage
+// and are drawn unavailable; under 700px the phone's two bars, the row
+// naming the page (SiteHeader's `picker`) over the bar at the thumb
+// (PhoneBar.astro). In the chapter's place is the passage picker at full
+// size, so a chapter picked opens where the grid was, under the same header
+// and line. The emblem, the heading, and the owner's lede retired with
+// Q169; the h1 is for screen readers. Without JavaScript every way into the
+// picker leads here, and a book's link shows its chapters on the page
+// (/read/#picker-john). What else /read once held went where its subject
+// lives ("Latest text changes" with Release Notes and on Home, "Ways to
+// read" to the front page until BVJ dropped it at Checkpoint A, Read View's
+// card with Read View).
 import Layout from "../layouts/Layout.astro";
 import PassagePicker from "../components/PassagePicker.astro";
+import PhoneBar from "../components/PhoneBar.astro";
+import { placeOf } from "../lib/places.mjs";
 import "../styles/pages/read.css";
-import { scanDraftChapters } from "../lib/draft-chapters.mjs";
-import { joinList, unfinishedTexts } from "../lib/chapter-nav.mjs";
 
 const title = "Read | Liberation and Inclusion Translation";
-const description =
-  "Read the Liberation and Inclusion Translation (LIT) online.";
-
-// The lede names what isn't finished yet. It comes from the chapters' own
-// indexed:false flags, so it stays true as drafts land: the hand-written
-// "part of Luke" had come to mean exactly Luke 23–24. The /about FAQ
-// prints the same list (unfinishedTexts in chapter-nav.mjs).
-const unfinished = unfinishedTexts(scanDraftChapters()).map(
-  (label) => `<strong>${label}</strong>`,
-);
-const unfinishedList = joinList(unfinished);
-const exceptHtml = unfinished.length ? ` (all except ${unfinishedList})` : "";
+const description = "Read the Liberation and Inclusion Translation (LIT) online.";
+// The page's name, as its line, the phone's row, and the menus give it.
+const name = placeOf(Astro.url.pathname).name ?? "Books";
 ---
 
 <Layout
@@ -35,6 +36,8 @@ const exceptHtml = unfinished.length ? ` (all except ${unfinishedList})` : "";
   description={description}
   pagefindIndex={false}
   pickerInPage
+  readingLine={{ books: true }}
+  picker={name}
 >
   {/* The license moved to /license; the old addresses forward there, as early as a script can run so /read doesn't flash first. Inline on purpose (the enforced policy has no script-src; the report-only one allows inline). */}
   <script
@@ -42,33 +45,36 @@ const exceptHtml = unfinished.length ? ` (all except ${unfinishedList})` : "";
     is:inline
     set:html={`try{var h=location.hash;if(h==="#license"||h==="#license-terms"||h==="#sblgnt-disclaimer")location.replace("/license/"+h)}catch(_){}`}
   />
-  <link slot="head" rel="preload" as="image" type="image/svg+xml" href="/images/lit-logo-2026-ring.svg" fetchpriority="high" />
+
+  {/* A chapter, an introduction, or Continue reading is fetched as soon as
+      a reader shows intent (hover, or pointer-down on touch), so it opens
+      where the grid was without a wait: prefetch, never prerender, for
+      ScriptureLayout's reasons (src/layouts/CLAUDE.md). */}
+  <script is:inline type="speculationrules" slot="head">
+    {
+      "prefetch": [
+        {
+          "where": {
+            "selector_matches": [
+              ".picker__chapter",
+              ".picker__intro",
+              ".picker__continue"
+            ]
+          },
+          "eagerness": "moderate"
+        }
+      ]
+    }
+  </script>
 
   <div class="read-page">
-    <header class="read-hero">
-      <img
-        class="read-logo"
-        src="/images/lit-logo-2026-ring.svg"
-        alt="Liberation and Inclusion Translation logo"
-        width="220"
-        height="220"
-        loading="eager"
-        decoding="async"
-        fetchpriority="high"
-      />
-
-      <h1 class="read-title">Read the LIT Online</h1>
-
-      <p class="read-lede">
-        I’ve got solid drafts of {unfinished.length ? "most of " : ""}the New
-        Testament<Fragment set:html={exceptHtml} /> ready for you to study,
-        scrutinize, celebrate, and use in your faith circles. This is a living
-        project, so check back over time for the latest version. Questions,
-        comments, or insights?
-        <a href="/contact" style="white-space:nowrap">Drop me a line</a>.
-      </p>
-    </header>
-
+    <h1 class="sr-only">{name}</h1>
     <PassagePicker full />
   </div>
+
+  <PhoneBar />
+
+  <script>
+    import "../scripts/place-line.js";
+  </script>
 </Layout>

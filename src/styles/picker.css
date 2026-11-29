@@ -239,13 +239,15 @@ html[data-font="dyslexic"] .picker {
 }
 
 /* Without JavaScript (/read): the book the address names, else Matthew.
-   With it, the script shows one and marks the picker ready. */
+   With it, the script shows one and marks the picker ready. Matthew's is
+   the first section, never the box's first child: "Books," the button
+   back from the chapters (Q187), comes before it. */
 .picker__section {
   display: none;
 }
 
 .picker:not([data-picker-ready]) .picker__section:target,
-.picker:not([data-picker-ready]):not(:has(.picker__section:target)) .picker__section:first-child,
+.picker:not([data-picker-ready]):not(:has(.picker__section:target)) .picker__section:first-of-type,
 .picker[data-picker-ready] .picker__section[data-shown] {
   display: block;
 }

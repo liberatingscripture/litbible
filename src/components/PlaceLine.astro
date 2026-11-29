@@ -23,13 +23,21 @@
 // Study "all need to be accessible as a user scrolls"). Under 700px it isn't
 // drawn: the phone's two bars do its work.
 //
+// On /read, the Read page with the books in the chapter's place (BVJ,
+// Checkpoint A, Q169), it is the same line naming no passage: the page's
+// name as other pages give theirs ("Read / Books"), then Search and ‹ ›,
+// which go nowhere there and are drawn unavailable, so the line stands as a
+// chapter's does when one is picked. The Notebook and Study's way in need a
+// passage, and wait for one.
+//
 // On /glossary and /about it is the contents line, which lists the page's
 // parts, names the one in view, and stays at the window's top too
 // (GlossaryLine.astro, AboutLine.astro; src/scripts/contents-line.js).
 //
 // where: placeOf()'s answer for this page (src/lib/places.mjs).
 // reading: the passage, on a chapter or an introduction ({ book, chapter,
-// studyHref }; ScriptureLayout.astro), which makes it the place line.
+// studyHref }; ScriptureLayout.astro), which makes it the place line; on
+// /read `{ books: true }`, the place line with no passage.
 import Icon from "./Icon.astro";
 import AboutLine from "./AboutLine.astro";
 import GlossaryLine from "./GlossaryLine.astro";
@@ -45,23 +53,34 @@ const commands = Astro.slots.has("commands");
 const book = reading?.book ?? "";
 const bookName = book ? bookKeyToLabel(book) : "";
 const intro = reading?.chapter === "intro";
+// A chapter or an introduction; /read names none.
+const passage = Boolean(reading) && !reading.books;
 // Previous and Next come from the one shared rule (src/lib/chapter-nav.mjs),
 // as the phone's bar and the foot's do, and are named for where they go.
-const turn = reading ? navFor(book, reading.chapter) : null;
+const turn = passage ? navFor(book, reading.chapter) : null;
 const studyName = intro ? `Study ${bookName}` : `Study ${bookName} ${reading?.chapter}`;
 ---
 
 {reading ? (
   <div class="place-line place-line--reading place-line--sticky" data-place-line data-pagefind-ignore>
     <div class="place-line__inner">
-      <p class="place-line__trail">
-        <a class="kit-btn kit-btn--plain place-line__pick" href="/read/" data-picker-open="books">
-          <span class="sr-only">Book: </span>{bookName}<Icon name="down" />
-        </a><span class="sr-only">, </span><span class="place-line__sep" aria-hidden="true">/</span>
-        <a class="kit-btn kit-btn--plain place-line__pick" href={`/read/#picker-${book}`} data-picker-open="chapters">
-          {intro ? "Introduction" : `Chapter ${reading.chapter}`}<Icon name="down" />
-        </a>
-      </p>
+      {passage ? (
+        <p class="place-line__trail">
+          <a class="kit-btn kit-btn--plain place-line__pick" href="/read/" data-picker-open="books">
+            <span class="sr-only">Book: </span>{bookName}<Icon name="down" />
+          </a><span class="sr-only">, </span><span class="place-line__sep" aria-hidden="true">/</span>
+          <a class="kit-btn kit-btn--plain place-line__pick" href={`/read/#picker-${book}`} data-picker-open="chapters">
+            {intro ? "Introduction" : `Chapter ${reading.chapter}`}<Icon name="down" />
+          </a>
+        </p>
+      ) : (
+        <p class="place-line__trail place-line__trail--page">
+          <span class="place-line__place">{place?.label}</span><span class="sr-only">, </span><span
+            class="place-line__sep"
+            aria-hidden="true">/</span>
+          <span class="place-line__page" aria-current="page">{where.name}</span>
+        </p>
+      )}
       <div class="place-line__commands">
         <a class="kit-btn kit-btn--plain" href="/search" data-line-search>
           <Icon name="search" />Search
@@ -89,11 +108,15 @@ const studyName = intro ? `Study ${bookName}` : `Study ${bookName} ${reading?.ch
         {/* The Notebook and Study: in the markup for everyone, shown only on
             a computer with the Study preview on (header.css; the Notebook
             only where the page has the panel, global.css). The desk wires
-            every button[data-desk-toggle] itself. */}
-        <button type="button" class="kit-btn kit-btn--plain place-line__notebook" data-desk-toggle aria-expanded="false" aria-controls="deskPanel">
-          <Icon name="notebook" />Notebook
-        </button>
-        <a class="kit-btn kit-btn--plain place-line__study" href={reading.studyHref} data-study-place>{studyName}</a>
+            every button[data-desk-toggle] itself. Both need a passage. */}
+        {passage && (
+          <>
+            <button type="button" class="kit-btn kit-btn--plain place-line__notebook" data-desk-toggle aria-expanded="false" aria-controls="deskPanel">
+              <Icon name="notebook" />Notebook
+            </button>
+            <a class="kit-btn kit-btn--plain place-line__study" href={reading.studyHref} data-study-place>{studyName}</a>
+          </>
+        )}
       </div>
       <div class="place-line__find" id="lineFind" data-line-find hidden>
         <SearchBar placeholder="Search the LIT, or go to a passage" />

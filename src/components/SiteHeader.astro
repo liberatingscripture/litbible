@@ -13,19 +13,19 @@ import { trayHtml } from "../lib/display-tray.mjs";
 // src/lib/places.mjs, which the line under the header (PlaceLine.astro) and
 // the footer read too.
 //
-// - Read opens the passage picker's panel (passage-picker.js; FP-15), and
-//   is a link to /read, the picker at full size, without JavaScript. Learn,
-//   Study, and About are <details> menus, so they open without JavaScript;
-//   header-menus.js adds the keys, one open at a time, and closing on a
-//   press elsewhere.
+// - Read is a link to /read, the Read page with the books in the chapter's
+//   place (BVJ, Checkpoint A, Q169; until then it opened the passage
+//   picker's panel, FP-15). Learn, Study, and About are <details> menus, so
+//   they open without JavaScript; header-menus.js adds the keys, one open at
+//   a time, and closing on a press elsewhere.
 // - Study shows only on a computer with the Study preview on (html[data-desk],
 //   stamped before paint, at 1100px and up; header.css), so nothing moves.
 // - The full header holds from 700px (900px in OpenDyslexic). Below that
 //   the row is the brand, the magnifier, Aa, and "Menu," which opens the
 //   menu sheet (MenuSheet.astro, drawn after the header) from the window's
 //   foot.
-// - On a phone's reading page (a chapter or an introduction, under 700px)
-//   the row is the phone's top bar (SITE-FEATHERBOA.md, "The phone"; PH-01):
+// - On a phone's reading page (a chapter, an introduction, or /read, under
+//   700px) the row is the phone's top bar (SITE-FEATHERBOA.md, "The phone"; PH-01):
 //   the emblem, named "Home," the chapter's name as the picker, and Aa.
 //   "LIT Bible" leaves it, and "Menu" is the bar's at the thumb
 //   (PhoneBar.astro); phone-bars.js opens the search field in the row's
@@ -54,8 +54,9 @@ import { trayHtml } from "../lib/display-tray.mjs";
 // verse and chapter numbers, footnote letters, and key terms; its numbers
 // switch hides the chapters' headings too, reading-page.css).
 // picker: the chapter's name on a chapter or an introduction ("John 3,"
-// "John · Intro"), which makes the row the phone's top bar under 700px.
-// It opens the passage picker's sheet at the chapter's grid
+// "John · Intro"), and on /read the page's ("Books"), which makes the row
+// the phone's top bar under 700px. It opens the passage picker's sheet at
+// the chapter's grid, or on /read takes the reader to the picker's field
 // (passage-picker.js), and is a link to /read without JavaScript.
 const { class: className = "", scriptureControls, search = "strip", picker, deskHref = STUDY_HREF } = Astro.props;
 
@@ -134,7 +135,7 @@ const returns = !studyPage;
         {PLACES.map((place) =>
           !place.menu ? (
             <li class={`site-nav__item site-nav__item--${place.key}`}>
-              <a class="kit-tab site-nav__place" href={place.href} aria-current={placeCurrent(place)} data-picker-open={place.key === "read" ? "books" : undefined}>{place.label}</a>
+              <a class="kit-tab site-nav__place" href={place.href} aria-current={placeCurrent(place)}>{place.label}</a>
             </li>
           ) : (
             <li class={`site-nav__item site-nav__item--${place.key}`}>

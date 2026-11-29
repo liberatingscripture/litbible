@@ -81,13 +81,21 @@ test("the Read page: a chapter, an introduction, or Read View, and nothing that 
   assert.equal(readPageBook("/read/revelation/"), "revelation");
   assert.equal(readPageBook("/read/nope"), null);
   assert.equal(readPageBook("/nope-1"), null);
-  assert.equal(readPageBook("/read"), null, "/read is Read's, but not the Read page");
-  for (const path of ["/john-3", "/philemon-1", "/john-intro", "/read/john"]) {
+  assert.equal(readPageBook("/read"), null, "/read names no book");
+  for (const path of ["/john-3", "/philemon-1", "/john-intro", "/read/john", "/read"]) {
     const where = placeOf(path);
     assert.equal(where.place, "read", path);
     assert.equal(where.readPage, true, path);
-    assert.equal(where.line, false, `${path}: no line naming the page (a chapter's place line comes from its passage, ScriptureLayout's readingLine)`);
+    assert.equal(where.line, false, `${path}: no line naming the page (a chapter's place line comes from its passage, ScriptureLayout's readingLine; /read's from read.astro's)`);
   }
+});
+
+test("/read is the Read page with the books (BVJ, Q169): Books is its row and its name", () => {
+  const where = placeOf("/read");
+  assert.equal(where.row, "books");
+  assert.equal(where.current, "page", "the header's Read and the menus' Books mark it as the page itself");
+  assert.equal(where.name, "Books", "the name its line, the phone's row, and its h1 give it");
+  assert.deepEqual(placeOf("/read/"), where);
 });
 
 /**
@@ -100,7 +108,7 @@ const PAGES = {
   "[slug].astro": { path: "/romans-8", place: "read", line: false },
   "[book]-intro.astro": { path: "/romans-intro", place: "read", line: false },
   "read/[book].astro": { path: "/read/romans", place: "read", line: false },
-  "read.astro": { path: "/read", place: "read", name: "Books" },
+  "read.astro": { path: "/read", place: "read", name: "Books", line: false },
   "study.astro": { path: "/study", place: "study", line: false },
   "study/help.astro": { path: "/study/help", place: "study", line: false },
   "notebook.astro": { path: "/notebook", place: "study", line: false },

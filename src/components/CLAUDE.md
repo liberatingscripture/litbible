@@ -22,8 +22,10 @@ introduction on a phone has the phone's two bars instead
   place's menu, a page inside a row (`INSIDE`, as an article is inside
   Articles), or a page in no place (`NO_PLACE`, with its name).
   `test/places.test.js` fails on a page under `src/pages/` with none. Read
-  is not a menu (HD-02): it opens the passage picker (below), and is a link
-  to /read without JavaScript. Study's menu has no Help row since Phase 9c
+  is not a menu (HD-02): it is a link to /read, the Read page with the
+  books (BVJ, Checkpoint A, Q169; it opened the passage picker's panel
+  before, FP-15), which `placeOf` counts as a Read page (`readPage`, row
+  and name "Books"). Study's menu has no Help row since Phase 9c
   (HD-09, Q25): help is the sidebar's, and /study/help marks Study with no
   row (`STUDY_PAGES`).
 - **The header** (`SiteHeader.astro`, `header.css`): "LIT Bible" always
@@ -47,13 +49,16 @@ introduction on a phone has the phone's two bars instead
   430px in OpenDyslexic, measured)
   takes the places' room.
 - **A phone's reading row** (PH-01, PH-05 to PH-09): a page that passes
-  Layout a `picker` (a chapter or an introduction, `ScriptureLayout`) gets
+  Layout a `picker` (a chapter or an introduction, `ScriptureLayout`, and
+  /read, `read.astro`) gets
   `site-header--reading`, which under 700px is the emblem alone (named
   "Home"), the chapter's name centered as the picker, and Aa, sticky at the
   window's top below the app banner (`AppInstallBanner.astro`, which scrolls
   away), with `PhoneBar.astro` at the thumb (Previous, Search, Menu, Next).
   Without JavaScript the picker is a link to /read; with it, it opens the
-  passage picker's sheet at the chapter (PH-10, below). The row's
+  passage picker's sheet at the chapter (PH-10, below). On /read the row
+  names the page ("Books"), its press goes to the picker's field, and the
+  bar's Previous and Next are drawn unavailable (Q169). The row's
   `site-header__find` is where the bar's Search puts the page's search
   field (`phone-bars.js`). The header's own "Menu" isn't drawn there: the
   bar's is.
@@ -105,7 +110,8 @@ introduction on a phone has the phone's two bars instead
   `"strip"` opens the search strip under the header (`header-search.js`);
   `"page"`, on a page passing `pageSearch`, takes the reader to the page's
   own box, since `SearchBar` renders once a page; `"none"` on the Read page
-  (a chapter or an introduction, whose search is the place line's Search).
+  (a chapter, an introduction, or /read, whose search is the place line's
+  Search).
   On /study, once Study is up, the strip's press opens a Search tab instead
   (`lit:desk-search`, SD-40; `src/scripts/desk/CLAUDE.md`, rule 18). Without
   JavaScript it is a link to /search.
@@ -116,7 +122,11 @@ introduction on a phone has the phone's two bars instead
 - **The line under the header** (`PlaceLine.astro`; HD-14, HD-22) is on
   every page but Home and Study's pages (/study draws its title row there,
   `desk/title-row.js`, on the same classes). On a chapter or an
-  introduction it is the place line (`readingLine`; `src/layouts/CLAUDE.md`).
+  introduction it is the place line (`readingLine`; `src/layouts/CLAUDE.md`),
+  and on /read the same line naming no passage (`readingLine` `{ books:
+  true }`): "Read / Books" in the trail's place, then Search and ‹ ›, drawn
+  unavailable, without the Notebook or Study's way in, which need a passage
+  (BVJ, Q169).
   On /glossary and /about it is **the contents line**, sticky under the
   header (`src/scripts/contents-line.js`): the page's name opens a native
   `<details>` list of its parts, the part in view is named after it, ‹ ›
@@ -185,7 +195,10 @@ introduction on a phone has the phone's two bars instead
 Featherboa's Phase 4 (`SITE-FEATHERBOA.md`, "Finding a passage"; FP-01 to
 FP-16; `test/featherboa-picker.test.js`). **One component,
 `PassagePicker.astro`, and one script, `src/scripts/passage-picker.js`, in
-three places**: /read, where it is the page (`full`); a panel hanging from
+three places**: /read, the Read page with the books, where it is the page
+(`full`), standing where a chapter would under a chapter's header and place
+line, so a chapter picked opens where the grid was (BVJ, Checkpoint A,
+Q169; `read.astro` prefetches a chapter on intent); a panel hanging from
 what opened it, from 700px, at Quick speed; and a sheet rising nearly to the
 top under 700px, at Large speed (`picker.css`). The panel and the sheet are
 one modal `<dialog>` that `Layout.astro` draws, closed, on every page but
@@ -195,10 +208,11 @@ that never opens it carries none of its thousand-odd elements, only about
 58 KB of markup (under 4 KB gzipped); Layout loads the script, since inside
 the template it would never run. Its ways in are links marked
 `data-picker-open` ("books" or "chapters": where it opens and what takes
-focus), which go to /read without JavaScript: the header's Read, the place
-line's book and chapter, and the phone row's name. G sends
-`lit:picker-open` (`keyboard-shortcuts.js`), which the dialog answers, or on
-/read the field.
+focus), which go to /read without JavaScript: the place line's book and
+chapter, the phone row's name, and Home's "Choose a passage" (the header's
+Read is a plain link to /read since Q169). G sends `lit:picker-open`
+(`keyboard-shortcuts.js`), which the dialog answers, or on /read the
+field, as the phone row's "Books" does there.
 
 - **Top to bottom**: the field ("book, chapter, or verse"), where typing
   wins over picking: `readTyping` (`src/lib/passage-picker.mjs`) reads it as

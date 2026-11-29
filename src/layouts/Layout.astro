@@ -40,7 +40,8 @@ const {
   // the place line; Read View, /search, articles). The header's magnifier
   // takes the reader to that box there, and opens its own strip everywhere
   // else, so a page never shows two (audit U6). The Read page (chapters,
-  // intros, Read View) has no magnifier at all (HD-13).
+  // intros, /read) has no magnifier at all (HD-13): its search is the
+  // place line's.
   pageSearch = false,
   // Where the header's Study menu sends "Scripture": a chapter or an
   // introduction passes the place line's "Study John 3" address
@@ -48,15 +49,17 @@ const {
   deskHref,
   // The passage on a chapter or an introduction ({ book, chapter,
   // studyHref }; ScriptureLayout), which makes the line under the header
-  // the place line (PlaceLine.astro) and opens the passage picker at it.
+  // the place line (PlaceLine.astro) and opens the passage picker at it; on
+  // /read `{ books: true }`, the place line naming no passage (Q169).
   readingLine,
   // True on /read, where the passage picker is the page, so no other is
   // drawn: everywhere else, Study's page included (Phase 9c), the picker
   // waits in a closed dialog for its ways in (PassagePicker.astro).
   pickerInPage = false,
-  // The chapter's name on a chapter or an introduction ("John 3"), which
-  // makes the header's row the phone's top bar under 700px (SiteHeader's
-  // picker; ScriptureLayout passes it, with the bar at the thumb).
+  // The chapter's name on a chapter or an introduction ("John 3"), or on
+  // /read the page's, which makes the header's row the phone's top bar
+  // under 700px (SiteHeader's picker; ScriptureLayout and /read pass it,
+  // with the bar at the thumb).
   picker,
   // Which reading surface this page is, for the Study Desk ("chapter",
   // "intro", "read", "article", "glossary"; the kinds in desk-frame.js's

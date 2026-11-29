@@ -3,13 +3,15 @@
 // The passage picker (PassagePicker.astro; SITE-FEATHERBOA.md, "Finding a
 // passage"). One script for its three places:
 //
-// - /read, where the picker is the page ([data-picker-full]);
+// - /read, the Read page with the books, where the picker is the page
+//   ([data-picker-full]; BVJ, Q169);
 // - the panel a computer opens, from 700px: hanging from what opened it (the
-//   place line's book or chapter, or the header's Read), at Quick speed;
+//   place line's book or chapter, or Home's "Choose a passage"), at Quick
+//   speed; the header's Read is a link to /read since Q169;
 // - the sheet a phone opens from its top row's "John 3 ▾", under 700px.
 //
 // The panel and the sheet are one modal <dialog> (Layout.astro, on every
-// page but /read and Study's own), whose picker waits in a <template> that
+// page but /read, Study's included), whose picker waits in a <template> that
 // the first opening puts in place. Its ways in are [data-picker-open] links
 // ("books" or "chapters": where it opens and what takes focus), which work
 // as links to /read without JavaScript, and G (keyboard-shortcuts.js sends
@@ -368,7 +370,7 @@ export function start({ doc = globalThis.document, win = globalThis.window, go }
       },
       { signal },
     );
-    // Read and G come to the field.
+    // The phone row's "Books" and G come to the field.
     const toField = (event) => {
       event.preventDefault();
       picker.focusField();
@@ -417,8 +419,9 @@ export function start({ doc = globalThis.document, win = globalThis.window, go }
   };
 
   /** Hangs the panel under `from`, kept inside the window; opened by G, under
-   *  the place line's book where it shows, else the header's Read, else
-   *  centered at the window's top. The sheet needs no place. */
+   *  the place line's book where it shows, else another way in that shows
+   *  (Home's "Choose a passage"), else centered at the window's top. The
+   *  sheet needs no place. */
   function place(from) {
     if (phone.matches) {
       dialog.style.removeProperty("--picker-top");
