@@ -909,10 +909,13 @@ row, as a sheet rising nearly to the top ("The phone").
   JavaScript. BVJ called the idea “good overall” and asked how people would
   then reach /read (“We could potentially rename the /read page if that
   would help differentiate”); the answer was to split the page, so the
-  panel is all /read is for.
+  panel is all /read is for. Superseded at Checkpoint A: Read leads to
+  /read, the Read page with the books (“Decided at Checkpoint A”).
 - **/read becomes the picker at full size**, which is also where "Read"
   leads without JavaScript. Home has the picker too, as "Choose a passage
-  ▾" on its first screen ("The front page").
+  ▾" on its first screen ("The front page"). At Checkpoint A it took a
+  chapter's frame, the picker where the chapter would be (“Decided at
+  Checkpoint A”).
 - **The license gets its own page, "License,"** under About and in the
   footer, with the owner's words unchanged. Today it sits folded at the foot
   of /read, which "Read" doesn't name. The old addresses (`/read#license`,
@@ -2710,6 +2713,8 @@ section above, this one holds.
   footer, with their words and order as today. /read is the picker at full
   size under its lede, and /license the owner's words in the reading
   column. BVJ reviews them built, and any redrawn becomes its own decision.
+  At Checkpoint A BVJ redrew /read as the Read page with the books, its
+  lede, heading, and emblem retired (“Decided at Checkpoint A”).
 - **/apps keeps its own look and faces** inside the new header and footer,
   since its stylesheet is the LSC site's too. Superseded at Checkpoint A:
   /apps gets the same overhaul (“Decided at Checkpoint A”).
@@ -2885,7 +2890,13 @@ a section above, this one holds.
   picking a book and chapter should appear to just open it in the same
   location, even though the site is actually navigating. My paragraph
   explaining the project and its heading, and the logo can be retired.”).
-  To be built.
+  Built (516d168a): the header's Read is a link to /read, which has a chapter's
+  header and place line (“Read / Books,” then Search and ‹ ›, drawn
+  unavailable) and on a phone its two bars, with the passage picker at
+  full size where the chapter and its margins would be. A chapter picked
+  is fetched as the reader points at it, so it opens under the same header
+  and line where the grid was. The emblem, the heading, and the lede are
+  gone.
 - **/about's sticky line is the glossary's**, back to top included (BVJ:
   “The sticky TOC on the /about page wasn't updated. It should match the
   design of the sticky line on /glossary, including the back to top button
@@ -2939,7 +2950,8 @@ a section above, this one holds.
   answers it separately.
 - **The footer's “Books” link** (BVJ, Q169: “I’m not sure what to do with
   the ‘books’ link in the footer; maybe leave it, maybe rename it, maybe
-  remove it.”).
+  remove it.”). The choices, with Claude's recommendation, are the queue's
+  Q290.
 - **The account button's tooltip** (BVJ, Q28: “Nothing actually happens
   when I hover over the Sign in button if that’s what you’re talking
   about.”). Claude answers BVJ separately.

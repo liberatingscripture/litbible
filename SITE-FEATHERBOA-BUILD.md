@@ -1047,6 +1047,9 @@ Entered by the run:
   stays the link to /read, which is now the picker at full size, so
   “Books” still names it.
   Approved at Checkpoint A (BVJ, 2026-11-28; “Settled by the build”).
+  Since Q169 (516d168a) Read is a link to /read at every width, with
+  JavaScript or without, and /read's line reads “Read / Books” over the
+  picker; “Read the LIT Online” retired.
 - **Q25. Study's menu keeps “Help for study tools” until Phase 9**
   (HD-09). The record puts help at the foot of Study's sidebar, which
   Phase 9 builds. Meanwhile: it is the menu's last row, below a line, and
@@ -1359,6 +1362,9 @@ Entered by the run:
   the kit's rules forbid. Recommendation: keep, and measure Extra large in
   the accessibility pass.
   Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
+  Q169 (516d168a) replaced the frame with a chapter's header and place line,
+  the emblem, title, and lede gone; the picker keeps its 60rem, centered
+  inside the three columns' span.
 - **Q62. /read without JavaScript** (FP-16). Each book links to
   `#picker-<book>` and is shown by `:target` (Matthew's first), and the
   field is a form to /search. Other choice: all 27 books' chapters at
@@ -1374,6 +1380,8 @@ Entered by the run:
   its field searches too. Cost: none to build, but /read would break
   FP-31's rule. Recommendation: keep.
   Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
+  Superseded by Q169 (516d168a): /read is a Read page, whose Search is its
+  place line's, so the header has no magnifier there.
 - **Q65. “Study John” on an introduction opens chapter 1** (ST-15, CT-09),
   since no pane shows an introduction (E173). Other choice: no Study link
   on an introduction. Cost: no way into Study from one. Recommendation:
@@ -2359,8 +2367,16 @@ Entered by the run:
   the site is actually navigating. My paragraph explaining the project and
   its heading, and the logo can be retired. I’m not sure what to do with
   the ‘books’ link in the footer; maybe leave it, maybe rename it, maybe
-  remove it.” Still to come. The footer’s Books link is open (“Open” in
-  `SITE-FEATHERBOA.md`).
+  remove it.” Built (516d168a): the header's Read is a link to /read, which
+  has a chapter's header and, from 700px, its place line naming the page
+  (“Read / Books,” then Search and ‹ ›, drawn unavailable); under 700px the
+  phone's row, named “Books,” over the bar. The passage picker at full size
+  stands where the chapter would be, and a chapter picked is prefetched on
+  intent, so it opens where the grid was. The emblem, the heading, and the
+  lede are gone, the h1 kept for screen readers. The footer’s Books link is
+  open (“Open” in `SITE-FEATHERBOA.md`; Q290), and what the build chose is
+  Q287 to Q293. Without JavaScript Matthew's chapters had stopped showing
+  on /read when the picker came in two steps (c777e98d); they show again.
 - **Q170. “Copy” or “Copy text” on a phone** (PH-16, PH-17, BS-10). The
   record's phone list says “Copy text,” and PH-17 asks for one name per
   action everywhere, while the computer's menu and every list call the
@@ -3171,6 +3187,54 @@ Entered by the run:
   there as before. Other choice: a block as wide as the band, about
   three lines at 1440, each line twice the text's. Recommendation: as
   built.
+- **Q287. /read's line names the page** (BP-23). From 700px the line's
+  left reads “Read / Books,” as every other page's line names its place
+  and page, the first word where a chapter's book stands. Other choices:
+  “Books” alone; or the place line's two buttons as “Choose a book ▾,”
+  which would open nothing the page doesn't already show. Recommendation:
+  as built.
+- **Q288. The arrows on /read are drawn unavailable** (BP-23; RP-30,
+  PH-03). The line's ‹ › and the phone bar's Previous and Next have
+  nowhere to go, so they stand dimmed, as at a book's ends, and the line
+  and the bar keep a chapter's shape. Other choice: leave them out, so
+  the line ends with Search and the bar holds Search and Menu. Cost:
+  none either way. Recommendation: as built, so nothing on either bar
+  moves when a chapter opens.
+- **Q289. The Notebook and Study's way in on /read** (BP-23; RP-32). Both
+  need a passage, so /read's line leaves them out; with Study's preview on,
+  which the launch makes every computer's, a chapter picked adds them, and
+  Search and ‹ › move about 230px left as it opens (at 1440). Options: as
+  built; hold their room unseen on /read, so Search and the arrows stand
+  where a chapter's do; or draw them unavailable. Cost: one rule in
+  `header.css`. Recommendation: hold their room, since BVJ asked that a
+  chapter picked seem to open in place.
+- **Q290. The footer's “Books” link** (BVJ's question in Q169). Options:
+  leave it, since /read's line, the phone's row, and the menu sheet's
+  Read group all name the page “Books”; rename it “Read,” which the group
+  is already headed; or remove it, leaving the group Release Notes alone,
+  with /read reached from the header's Read. Cost: a word in
+  `places.mjs` either way. Recommendation: leave it, the one name the page
+  has everywhere.
+- **Q291. A crossfade between /read and a chapter** (BP-23; MO-01). Not
+  built: picking a chapter is an ordinary page load, which with the
+  prefetch draws the same header and line at once and the chapter where
+  the grid was. A cross-document view transition could hold the header
+  and line still while the grid fades into the chapter, in Chrome, Edge,
+  and Safari (Firefox would load as now). Cost: an opt-in rule on both
+  pages, names for the header and the line, and reduced motion's off
+  switch; every chapter's page would then fade on any page load from the
+  site. Recommendation: try it for BVJ to see, limited to /read and a
+  chapter, at the Settled speed.
+- **Q292. /read and the three panes** (BP-23; BVJ's message of
+  2026-11-29). When the Read page becomes three panes, /read keeps the
+  books where the three are, as BVJ's Q169 asked (“along with whatever
+  would be in the right and left margins”), with no panes or lines
+  between them drawn, since nothing of the reader's lies beside the books.
+  Recommendation: as described, built with the panes.
+- **Q293. The phone row's “Books ▾” on /read** (BP-23; PH-05). Its press
+  goes to the picker's field, as G does, since the picker is the page;
+  its chevron stays, so the row looks as a chapter's does. Other choice:
+  drop the chevron on /read. Recommendation: as built.
 
 ## Questions answered before the run
 
@@ -3297,11 +3361,11 @@ with its last commit when done; never delete a line.
   comes back and the place line staying at the top, d3b4a9a0; /about's
   line, the glossary's contents line, with a press in the line keeping
   the header as it is, 07bc59e9; /apps under the mirror's new principle,
-  af7be978, with its way to App support, f7fe42b9. Still to build: the
-  three panes (BVJ's message of 2026-11-29, after Phase 9c), /read as
-  the Read page with the books, the tray's headings and Justify's
-  unavailable look, the “left aligned” words, and Q236. Q28 and Q146's
-  question are open. BVJ's two calls of 2026-11-29, outside the
+  af7be978, with its way to App support, f7fe42b9; /read as the Read
+  page with the books, 516d168a. Still to build: the three panes (BVJ's
+  message of 2026-11-29, after Phase 9c), the tray's headings and
+  Justify's unavailable look, the “left aligned” words, and Q236. Q28
+  and Q146's question are open. BVJ's two calls of 2026-11-29, outside the
   checkpoint: /search's “Chapters,” 92a6bea9, and the SBLGNT's credit
   in the band under every page's footer, f50ab0f9)
 - [ ] Phase 9: Study's frame (the model, 7ed9170a; Scripture's panes of

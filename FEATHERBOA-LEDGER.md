@@ -122,7 +122,10 @@ surface:
 
 Phase 4's first part (246ab483) made /read the picker at full size under its
 lede, so these left the page; FP-23 and FP-24 bring them to Home.
-`git show 7da9c1b7:src/pages/read.astro` holds them whole.
+`git show 7da9c1b7:src/pages/read.astro` holds them whole. BP-23 (516d168a,
+BVJ's Q169) retired the emblem, the title “Read the LIT Online,” and the
+owner's lede as well; `git show 505575bd:src/pages/read.astro` holds that
+page whole, the lede's words included.
 
 - **“Ways to read”** (FP-24, FR-13): the lede “Read the LIT however suits
   you: two ways on the web, plus free apps for iPhone and Android,” and
@@ -143,7 +146,8 @@ lede, so these left the page; FP-23 and FP-24 bring them to Home.
   linked to /release-notes/#id, then “See all release notes →” (FP-23:
   “Latest text changes” stays on Home and with Release Notes).
 - **ReadLayout's search bar and its Study Desk pill**: gone with the
-  layout; /read keeps the header's magnifier (queue Q64).
+  layout; /read kept the header's magnifier (queue Q64) until BP-23 made
+  it a Read page, whose Search is its place line's.
 
 ### Phase 4, part two: what reading on leaves
 
@@ -862,8 +866,8 @@ run's best reading, entered in the plan's queue with what was done.
 | FP-12 | Release Notes at its foot | 4 | The picker's last row | built (246ab483): Release Notes is the picker's last row |
 | FP-13 | Keys stay: G opens the picker, / opens Search, and the arrows turn the chapter | 4 | Kept: `test/desk-keyboard-chapter.test.js` green; press each | built (246ab483): G, /, ← →, and [ ] pressed on John 3; `test/desk-keyboard-chapter.test.js` green; Escape empties the field first (Q57), and G in Read View keeps its own picker (Q69) |
 | FP-14 | On a phone the picker opens from the chapter's name in the top row, as a sheet rising nearly to the top | 4 | Covered by PH-10 | built (246ab483), by PH-10 |
-| FP-15 | “Read” in the header opens the picker panel on a computer with JavaScript | 3, 4 | Press Read at 1440 | built (246ab483): Read hangs the panel under it from 700px |
-| FP-16 | /read becomes the picker at full size, which is also where “Read” leads without JavaScript | 4 | /read at 1440, and Read with JavaScript off | built (246ab483): /read is the emblem, the title, the owner's lede unchanged, and the picker at full size, with no dialog; without JavaScript each book shows its chapters by `:target` (Q62); its frame queued (Q61) |
+| FP-15 | “Read” in the header opens the picker panel on a computer with JavaScript | 3, 4 | None; see BP-23 | superseded → BP-23: Read is a link to /read since 516d168a; from 246ab483 it hung the panel under it from 700px |
+| FP-16 | /read becomes the picker at full size, which is also where “Read” leads without JavaScript | 4 | /read at 1440, and Read with JavaScript off | built (246ab483): /read is the emblem, the title, the owner's lede unchanged, and the picker at full size, with no dialog; without JavaScript each book shows its chapters by `:target` (Q62); its frame queued (Q61); redrawn as BP-23 (516d168a): a chapter's frame over the picker, the emblem, title, and lede gone, and Read leads here with JavaScript too; without JavaScript Matthew's chapters show again, which the two-step picker's “Books” had hidden |
 | FP-17 | Home has the picker too, as “Choose a passage ▾” on its first screen | 7 | Covered by FR-06 | built (9c94eefe): it opens the picker at 1440 and 390 |
 | FP-18 | The license gets its own page, “License,” under About and in the footer, with the owner's words unchanged | 4 | Diff /license's words against /read's license section on `main` | built (de0085a8): its words match /read's on `main` word for word (466) |
 | FP-19 | `/read#license`, `#license-terms`, and `#sblgnt-disclaimer` forward to it, because the apps and Study link them | 4 | `test/featherboa-old-addresses.test.js` | built (de0085a8): `test/featherboa-old-addresses.test.js`, and a real load of /read#license-terms on dist lands on /license with the terms open |
@@ -1096,7 +1100,7 @@ run's best reading, entered in the plan's queue with what was done.
 |---|---|---|---|---|
 | HD-01 | Read, Study, Learn, and About, the current one underlined in green (the mark's green) | 3 | The header at 1440 on a page in each place | built (ec3378b6); widths measured in three fonts: 700px, 900 in OpenDyslexic, 1100 with Study |
 | HD-02 | The black “Read” button goes: Read is a place like the others | 3 | No filled button in the header | built (ec3378b6) |
-| HD-03 | Read opens the passage picker, as “Finding a passage” decided | 3, 4 | Covered by FP-15 | built (246ab483), by FP-15; a link to /read without JavaScript and under 700px (Q24) |
+| HD-03 | Read opens the passage picker, as “Finding a passage” decided | 3, 4 | None; see BP-23 | superseded → BP-23 (516d168a); until then built (246ab483), by FP-15, a link to /read without JavaScript and under 700px (Q24) |
 | HD-04 | The proposal's “Read View becomes a whole-book switch” falls away, since every chapter reads on into the next | 4 | No such switch built | built (9b7c10ed): no such switch |
 | HD-05 | Learn, Study, and About open menus, and keep their ▾ | 3 | `test/header-menus.test.js` rewritten; each menu at 1440 | built (ec3378b6) |
 | HD-06 | No address changes, so no page gathers Learn's or About's pages for the word to lead to | 3 | No /learn page; `npm run check:links` passes | built (ec3378b6) |
@@ -1106,7 +1110,7 @@ run's best reading, entered in the plan's queue with what was done.
 | HD-10 | The name in the header is always “LIT Bible,” reversing E138 (the full name where it fits); the script that chooses between the two retires | 3 | `test/header-title.test.js` retires with the script; the header at 1440 and 1024 | built (ec3378b6) |
 | HD-11 | The full name stays in every page's tab title | 3 | Kept: each page's `<title>` | built (ec3378b6, kept) |
 | HD-12 | The right end always holds Aa and the account (“Sign in” until a reader signs in) | 3 | The header at 1440, signed out and in | built (ec3378b6); the entry from 700px (Q29) |
-| HD-13 | The magnifier is there on every page but the Read page, whose Search is on its place line (one way in per page) | 3 | /about and John 3 at 1440 | built (ec3378b6); on a page with its own box it goes to that box (Q30) |
+| HD-13 | The magnifier is there on every page but the Read page, whose Search is on its place line (one way in per page) | 3 | /about and John 3 at 1440 | built (ec3378b6); on a page with its own box it goes to that box (Q30); /read is a Read page since BP-23 (516d168a), so none there either (Q64 superseded) |
 | HD-14 | Every page but Home has one line under the header that names the page, its one or two main commands at the right (“Learn / Glossary ▾ / trust,” “About / Contact”) | 3 | Each page at 1440; none on Home | built (ec3378b6); each page's commands with its phase |
 | HD-15 | The Read page's place line is this line | 4 | Covered by RP-29 | built (246ab483), by RP-29 |
 | HD-16 | A part with ▾ is a menu of what sits beside the page: “Glossary ▾” lists the entries | 3, 7 | Covered by GL-05 | built (2be9767b): “Glossary ▾” lists the entries |
@@ -1527,9 +1531,9 @@ run's best reading, entered in the plan's queue with what was done.
 | BP-05 | The What's New page is built with the rest, its entries written by hand, with no feed, at `/whats-new` | 7 | /whats-new builds, with no feed | built (1253bf85) |
 | BP-06 | Its entries: the apps, dated to their release; the new site (“Featherboa” isn't a public name); and the Study page and its features as a mock-up near the end (words in OP-07) | 7, 13 | The three entries on /whats-new | two of three drafted (1253bf85) and kept for now (Q3); Study's with Phase 13; Study Desk Phase 6 reviews them all |
 | BP-07 | The pages no section draws (About, Commitments, the Collective, Contact, App support, Support, Courses, Podcast, Privacy, Terms, Unsubscribe, the 404 page, Release Notes, the delete-account page, and the account pages) take the foundations, the header and its line, and the footer, with their words and order as today | 7 | Each page at 1440 and 390; words diffed against `main` | built (bae1d1cb; the account pages, cf6f21c8); words unchanged |
-| BP-08 | /read is the picker at full size under its lede | 4 | /read at 1440 | built (246ab483), by FP-16 |
+| BP-08 | /read is the picker at full size under its lede | 4 | None; see BP-23 | built (246ab483), by FP-16; superseded → BP-23, the lede retired (516d168a) |
 | BP-09 | /license is the owner's words in the reading column | 4 | /license at 1440 | built (de0085a8; its terms at the reading size in 94a0069e): seen at 1440 on dist |
-| BP-10 | BVJ reviews those pages built, and any redrawn becomes its own decision | 7 | At Checkpoint A | queued (Q169): the pages built, for BVJ's review on the preview |
+| BP-10 | BVJ reviews those pages built, and any redrawn becomes its own decision | 7 | At Checkpoint A | answered at Checkpoint A (Q169): BVJ redrew /read (BP-23, built in 516d168a) and left the footer's Books link open (Q290) |
 | BP-11 | /apps keeps its own look and faces inside the new header and footer, since its stylesheet is the LSC site's too | 7 | /apps at 1440: only the header and footer change | built (c1bb5383); superseded at Checkpoint A (BVJ, 2026-11-28) by the /apps overhaul (af7be978; the AP rows) |
 | BP-12 | The icons are Lucide's (ISC license) at a 1.5-pixel stroke, credited in the colophon (the set for CT-17) | 2, 7 | `test/featherboa-icons.test.js`; the colophon's credit | the icons built (7216b1ef); credited in the colophon (b8fcd43b) |
 | BP-13 | Fraunces starts at the specimen's settings: softness 50 and wonk on for headings, softness 100 for the paper's numeral, for BVJ to adjust on the preview (settles TY-15's start) | 1, 8 | Computed `font-variation-settings` on a heading and the numeral | built (c1bb5383); the paper's numeral at softness 100 (4c6c2447); BVJ's picks from the side-by-side mock are built (61d38d6e): wonk on for page titles and Home's claim and question only (`--fraunces-title`), off for every other heading and the numerals |
@@ -1542,6 +1546,7 @@ run's best reading, entered in the plan's queue with what was done.
 | BP-20 | New address: `/study/help` for the help page (ST-13) | 9 | The page builds; `npm run check:links` passes | built (426417d0): /study/help builds, and `npm run check:links` passes (363 pages) |
 | BP-21 | New address: `/whats-new` (BP-05) | 7 | The page builds; `npm run check:links` passes | built (1253bf85) |
 | BP-22 | The SBLGNT's credit is in the band under every page's footer: the source-text notice's one sentence beside BVJ's CC BY-NC-ND line, with “Source text and license” to the whole credit on /license, in the words they had; the notice at the end of the Read page and Study, /license's whole credit, and the print's notice stay (BVJ, 2026-11-29, following Fable's licensing research) | 3 | The sentence in the band on /, /john-3/, /glossary/, /search/, an article, and /whats-new/ at 1440 and 390, by day and by night; `test/sblgnt-credit.test.js`; `npm run check:links` | built (f50ab0f9): on all six, at both widths, both themes; the band is the emblem beside a block as wide as the text column (Q285, Q286) |
+| BP-23 | /read is what the header's Read opens, and looks like the Read page in every way above where the chapter would be (the header, the place line, and on a phone the two bars), with the books grid where the chapter and its margins would be, so that a chapter picked seems to open in place; the lede, its heading, and the emblem retire (BVJ, Checkpoint A, Q169; supersedes FP-15, HD-03, and BP-08) | 4 | /read at 1440, 820, and 375, by day and by night, and without JavaScript: the line, the bars, a chapter picked, “/” and G; `test/featherboa-picker.test.js`, `test/places.test.js` | built (516d168a): checked on dist at 1440 by day, 820 and 375 by night, and without JavaScript at 1440; Romans 8 picked opens under the same header and line; the queue's Q287 to Q293 |
 
 ## /apps under the mirror's new principle (AP)
 
