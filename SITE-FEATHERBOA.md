@@ -2705,7 +2705,8 @@ section above, this one holds.
   size under its lede, and /license the owner's words in the reading
   column. BVJ reviews them built, and any redrawn becomes its own decision.
 - **/apps keeps its own look and faces** inside the new header and footer,
-  since its stylesheet is the LSC site's too.
+  since its stylesheet is the LSC site's too. Superseded at Checkpoint A:
+  /apps gets the same overhaul (“Decided at Checkpoint A”).
 - **The icons are Lucide's** (ISC license) at a 1.5-pixel stroke, credited
   in the colophon ("Controls").
 - **Fraunces starts at the specimen's settings**: softness 50 and wonk on
@@ -2837,8 +2838,8 @@ a section above, this one holds.
   doesn’t need a way in from the site. It’s actually intended for app
   users, and it’s linked in the apps. I suppose we could add a link near
   the bottom of the page on /apps… /search and /colophon can go in the
-  footer.”); the link near the foot of /apps is to be built with the /apps
-  overhaul. A page in no place is in none of the header's menus, so the
+  footer.”); the link near the foot of /apps is built (f7fe42b9), a line
+  of litbible.net's own under the mirror's sections. A page in no place is in none of the header's menus, so the
   line under the header names it alone (BVJ: “I think you mean that they
   aren’t in the header; that’s correct”).
 - **A link that opens a new tab ends in the icon set's new-tab mark** (Q6,
@@ -2886,8 +2887,13 @@ a section above, this one holds.
   including fonts, buttons, colors, etc.” So the two sites' /apps pages
   share their content and the page's own design, with litbible's copy the
   one LSC takes, while each site keeps its own design elements (fonts,
-  buttons, colors). To be built (`src/components/apps/CLAUDE.md` holds
-  today's mirror rule).
+  buttons, colors). Built (af7be978): the mirrored files read hooks,
+  custom properties listed at the head of `apps.css`, which each site
+  answers in a stylesheet of its own (litbible's `pages/apps-site.css`,
+  with Featherboa's tokens), and each site's page passes the class names
+  of its own buttons and tabs (`src/components/apps/CLAUDE.md`, the
+  ledger's AP rows). The LSC site answers the hooks before its next copy
+  (queue Q274).
 - **Everything else the run built as recommended, and everything the
   build settled** (the checkpoint's sections C and D), is approved
   (“Sections C and D from checkpoint A are approved.”).
@@ -2899,7 +2905,8 @@ a section above, this one holds.
 - **What else names Inter**, beyond the two settled: the verse image's
   name and address take Source Sans 3 ("Off the screen"), and the margin
   notes' Plain face goes with Playpen Sans ("The reading page"). A search
-  of the code when it is built answers it; /apps keeps it (above).
+  of the code when it is built answers it; /apps no longer names it
+  (af7be978).
 - **Whether Source Sans 3 has the SBLGNT's text-critical signs** ("Sizes,
   space, and the measure"). Its served file has no old-style figures, so
   one that has them is cut (above).

@@ -593,8 +593,8 @@ run's best reading, entered in the plan's queue with what was done.
 | SU-07 | No ornament: the Marks go | 0, 1 | Grep: no Marks markup or rule | built (63d07ac0) |
 | SU-08 | No ornament: the emblem watermark (Site 2.0's 404 and forms) goes | 0, 7 | The 404, Contact, and App support pages show no watermark | built (63d07ac0) |
 | SU-09 | One exception: a sheet's page in its editor sits on a tinted desk | 11 | A sheet at 1440: a white page on a tinted desk | open |
-| SU-10 | The stage badge stays while Study is in a stage (“It's not a decoration. It's information.”) | 9 | The badge shows while `DESK_STAGE` is set | open |
-| SU-11 | The badge's place: once, at the foot of the Study sidebar (NX-24) | 9 | The badge appears only at the sidebar's foot | open |
+| SU-10 | The stage badge stays while Study is in a stage (“It's not a decoration. It's information.”) | 9 | The badge shows while `DESK_STAGE` is set | Study's built (426417d0): the stage badge only at the sidebar's foot; the Read page's panel with Phase 10 (Q266) |
+| SU-11 | The badge's place: once, at the foot of the Study sidebar (NX-24) | 9 | The badge appears only at the sidebar's foot | Study's built (426417d0): the stage badge only at the sidebar's foot; the Read page's panel with Phase 10 (Q266) |
 | SU-12 | The badge's word turns from “preview” to “beta” at the public opening (`STUDY-DESK.md`, "Launching") | 14 | `DESK_STAGE` reads “beta” at Phase 14 | open |
 | SU-13 | Whether a beta stage is left if the opening and sync land on the same day (open in `STUDY-DESK.md`) | 14 | BVJ's answer at Checkpoint B | moved to Study Desk Phase 6 (Q5, BVJ 2026-11-28): the badge reads `DESK_STAGE` and draws nothing for an empty string (Phase 9's third part) |
 
@@ -624,7 +624,7 @@ run's best reading, entered in the plan's queue with what was done.
 | SZ-20 | Computer, 1100 and up: text 660; the 320 margin, beside the line; the full header and the place line | 4, 5 | The preview at 1100 and 1440 | built (2106840a, c2c0b48f): from an 1100px window the text is 660 (OpenDyslexic's 45 characters wider) and the margin 320 beside it, the quiet side giving way under a 1200px page, for every reader (Q138); a footnote opens in the margin from 1100, 280 wide there; the column keeps 38px on its left, so OpenDyslexic at Large and Extra large gives up some margin near 1100 (Q153); the glossary takes the same rule (a7f24ec5, Q92); an introduction and articles keep Phase 4's placement (Q152) |
 | SZ-21 | Study, 1100 and up: two panes share what is left; the companion pane; “A 236 sidebar that never moves” | 9 | None; see SD-46 | superseded → SD-46 |
 | SZ-22 | Study's row as changed with proposal 21: one to three panes of tabs, and a sidebar that folds | 9 | Covered by SD-15 and SD-46 | the panes built (3a1569f6); the sidebar with SD-46 (9c) |
-| SZ-23 | Anything pressed is 36px tall with a mouse, 44 on touch, and 32 only inside the Study sidebar | 2, 9 | Measure controls at 1440 and 390, sidebar rows at 1440 | the kit's classes built (7216b1ef); the old names keep their size until their surface's redraw (Q15); the sidebar's 32px in Phase 9 |
+| SZ-23 | Anything pressed is 36px tall with a mouse, 44 on touch, and 32 only inside the Study sidebar | 2, 9 | Measure controls at 1440 and 390, sidebar rows at 1440 | the kit's classes built (7216b1ef); the old names keep their size until their surface's redraw (Q15); the sidebar's rows 32px with a mouse, 44px by touch (426417d0) |
 | SZ-24 | Old-style figures in running text, lining figures in the interface (counts and dates) | 1 | `font-variant-numeric` on text and on labels, once OP-04 is answered | waits for OP-01: BVJ said yes to a Source Sans 3 file with old-style figures, cut with Q8's (Q7); lining figures meanwhile |
 
 ## Controls (CT)
@@ -743,7 +743,7 @@ run's best reading, entered in the plan's queue with what was done.
 | NX-21 | A reply at the first use: the first highlight, note, or bookmark adds “New here? Take the tour” to the line the action brings (“Highlighted · Undo”) | 5 | A fresh profile with the preview: highlight a verse | built (a095c300) |
 | NX-22 | The front door: Study's way in on Home (its panel) and the header's Study menu offer “Take the tour” to a first-time visitor | 3, 7 | A fresh profile with the preview: Home's Study panel and the Study menu | Home's Study panel built (9c94eefe): “Take the tour” until a step of the notebook tour is seen; the Study menu's row with the tours in Phase 13 (Q26) |
 | NX-23 | The app banner stays on phones, dismissed for 90 days as today | 3 | Kept: the banner at 390 with an Android user agent; dismiss and reload | built (ec3378b6, kept) |
-| NX-24 | The stage badge is shown once, at the foot of the Study sidebar, not on every panel | 9 | The Notebook panel and Study's panes show no badge | open |
+| NX-24 | The stage badge is shown once, at the foot of the Study sidebar, not on every panel | 9 | The Notebook panel and Study's panes show no badge | Study's half built (426417d0): the badge only at the sidebar's foot; the panel's half with Phase 10 (Q266) |
 | NX-25 | News shows where its subject lives, and a launch adds the window (“Yes, both”) | 3, 14 | Covered by the rows below | built (ec3378b6), by the rows below; the launch's window with Phase 14 |
 | NX-26 | Ordinary news is marked on the place it is about: a dot on the header menu that holds what changed and “New” beside the item inside it, the dot clearing once the reader opens that menu | 3 | Put an entry in the news data file; open the menu; reload | built (ec3378b6), tested; the menu sheet's marks and the Menu buttons' dots (782271a5), tested with entries; when “New” goes queued (Q31) |
 | NX-27 | A new article or episode marks Learn; a Study feature marks Study | 3 | The same, with a Learn entry and a Study entry | built (ec3378b6), tested with Learn and Study entries |
@@ -1100,9 +1100,9 @@ run's best reading, entered in the plan's queue with what was done.
 | HD-04 | The proposal's “Read View becomes a whole-book switch” falls away, since every chapter reads on into the next | 4 | No such switch built | built (9b7c10ed): no such switch |
 | HD-05 | Learn, Study, and About open menus, and keep their ▾ | 3 | `test/header-menus.test.js` rewritten; each menu at 1440 | built (ec3378b6) |
 | HD-06 | No address changes, so no page gathers Learn's or About's pages for the word to lead to | 3 | No /learn page; `npm run check:links` passes | built (ec3378b6) |
-| HD-07 | Study's rows are the Study sidebar's places: Scripture, Notebook, Sheets, and Collections | 3, 9 | Study ▾ at 1440 with `?desk=on` | built (ec3378b6) |
+| HD-07 | Study's rows are the Study sidebar's places: Scripture, Notebook, Sheets, and Collections | 3, 9 | Study ▾ at 1440 with `?desk=on` | built (ec3378b6); Scripture opens /study/ since Phase 9c (426417d0) |
 | HD-08 | So the decisions that assumed a Study menu hold: “New” beside a Study feature, “Take the tour” for a first-time visitor, and sheets within reach from any page | 3 | Covered by NX-27 and NX-22 | NX-27 built (ec3378b6); NX-22 queued (Q26) |
-| HD-09 | “Help for study tools” leaves the menu for the foot of Study's sidebar | 3, 9 | Study ▾ has no Help row; covered by SD-45 | queued (Q25): the row stays until Phase 9 |
+| HD-09 | “Help for study tools” leaves the menu for the foot of Study's sidebar | 3, 9 | Study ▾ has no Help row; covered by SD-45 | built (426417d0): Help has left the Study menu; it is the sidebar's Help (Q25) |
 | HD-10 | The name in the header is always “LIT Bible,” reversing E138 (the full name where it fits); the script that chooses between the two retires | 3 | `test/header-title.test.js` retires with the script; the header at 1440 and 1024 | built (ec3378b6) |
 | HD-11 | The full name stays in every page's tab title | 3 | Kept: each page's `<title>` | built (ec3378b6, kept) |
 | HD-12 | The right end always holds Aa and the account (“Sign in” until a reader signs in) | 3 | The header at 1440, signed out and in | built (ec3378b6); the entry from 700px (Q29) |
@@ -1110,10 +1110,10 @@ run's best reading, entered in the plan's queue with what was done.
 | HD-14 | Every page but Home has one line under the header that names the page, its one or two main commands at the right (“Learn / Glossary ▾ / trust,” “About / Contact”) | 3 | Each page at 1440; none on Home | built (ec3378b6); each page's commands with its phase |
 | HD-15 | The Read page's place line is this line | 4 | Covered by RP-29 | built (246ab483), by RP-29 |
 | HD-16 | A part with ▾ is a menu of what sits beside the page: “Glossary ▾” lists the entries | 3, 7 | Covered by GL-05 | built (2be9767b): “Glossary ▾” lists the entries |
-| HD-17 | On Study, the title row is the line: “Fold sidebar” at its left, then “Study / Sheets ▾ / Advent 2 handout,” then the pane count and Full screen at its right | 9 | Study at 1440 with a sheet open | open |
+| HD-17 | On Study, the title row is the line: “Fold sidebar” at its left, then “Study / Sheets ▾ / Advent 2 handout,” then the pane count and Full screen at its right | 9 | Study at 1440 with a sheet open | Scripture's built (426417d0): “Study / Scripture,” plain; a sheet's line with 9d and Phase 11 |
 | HD-18 | “Sheets ▾” lists the reader's sheets and “Collections ▾” their collections, so a reader switches without the sidebar | 9, 11 | Fold the sidebar; switch sheets from the line | open |
-| HD-19 | Scripture, Notebook, and Trash list nothing, so their line reads plainly (“Study / Notebook”) | 9 | Each place's line at 1440 | open |
-| HD-20 | Study's line adds no height, since the row is there already | 9 | The title row's height against `main`'s | open |
+| HD-19 | Scripture, Notebook, and Trash list nothing, so their line reads plainly (“Study / Notebook”) | 9 | Each place's line at 1440 | Scripture's built (426417d0); the Notebook's and the Trash's lines with 9d (Q245) |
+| HD-20 | Study's line adds no height, since the row is there already | 9 | The title row's height against `main`'s | built (426417d0): the site's header on /study |
 | HD-21 | A sheet's own row (its name, “saved,” Print…, Share…, and Present) stays with its pane; alone, the sheet's name shows in both | 11 | A sheet alone and beside another at 1440 | open |
 | HD-22 | A page in no menu marks no place: Privacy, the Terms of Use, the account pages, and the 404 page | 3 | Each at 1440: nothing underlined | built (ec3378b6); the pages the record doesn't place queued (Q27) |
 | HD-23 | A menu's names match the pages they open; Study's: Notebook, Sheets, and Collections, without “My” | 3 | `test/featherboa-labels.test.js`; each menu's rows | built (ec3378b6) |
@@ -1159,20 +1159,20 @@ run's best reading, entered in the plan's queue with what was done.
 
 | ID | Decision | Phase | Check | State |
 |---|---|---|---|---|
-| SD-01 | The Notebook, Sheets, Collections, and the Study Desk become one workspace: the site's header, a sidebar of the reader's things, and scripture beside the work, in panes of tabs | 9 | Covered by the rows below | open |
-| SD-02 | “Study and its places” changes this section: the page is “Study,” the Notebook, sheets, collections, and the Trash open as places, and what follows holds for Scripture's panes | 9 | Read with ST-20 | open |
+| SD-01 | The Notebook, Sheets, Collections, and the Study Desk become one workspace: the site's header, a sidebar of the reader's things, and scripture beside the work, in panes of tabs | 9 | Covered by the rows below | the frame built (426417d0); the places become the page's own in 9d |
+| SD-02 | “Study and its places” changes this section: the page is “Study,” the Notebook, sheets, collections, and the Trash open as places, and what follows holds for Scripture's panes | 9 | Read with ST-20 | the frame built (426417d0); the places become the page's own in 9d |
 | SD-03 | The workspace keeps the name “Study Desk,” settling what “Controls” left open, and its ways in keep “Open in Study Desk” | 9 | None; see ST-02 and ST-15 | superseded → ST-02 |
-| SD-04 | The site's ordinary header replaces the desk's own, reversing BVJ's 2026-10-21 decision; one header everywhere marks where the reader is | 9 | Study at 1440 shows the site's header; `SiteHeader`'s `deskTitle` gone | open |
-| SD-05 | The title row starts with “Fold sidebar” (icon and word) | 9 | Study at 1440 | open |
+| SD-04 | The site's ordinary header replaces the desk's own, reversing BVJ's 2026-10-21 decision; one header everywhere marks where the reader is | 9 | Study at 1440 shows the site's header; `SiteHeader`'s `deskTitle` gone | built (426417d0): the site's header on /study; with the title row 116px (80 and 36), as the header and the command row were, at 1440 and 1163, day and night |
+| SD-05 | The title row starts with “Fold sidebar” (icon and word) | 9 | Study at 1440 | built (426417d0): the title row reads “Fold sidebar · Study / Scripture … Panes 1 2 3 · Full screen” |
 | SD-06 | The title row's heading, “Study Desk” | 9 | None; see HD-17 | superseded → HD-17 |
-| SD-07 | At the title row's right, “Panes 1 2 3” and “Full screen” (the browser's own, E43) | 9 | Press Full screen; Esc leaves it | open |
-| SD-08 | The command row and the title menu go (E68's row, and “Study Desk ▾”), each command to a home | 9 | `command-row.js` and `title-menu.js` gone | open |
-| SD-09 | Add pane and Layout… become the pane count | 9 | Covered by SD-15 | open |
-| SD-10 | New sheet… and New collection… go to “New…” in the sidebar | 9 | Press New… at 1440 | open |
-| SD-11 | Print… goes on what it prints (drawn first as a sheet's Share… and the Notes tab's More menu; now SH-24 and ST-70) | 10, 11 | Print a sheet and the Notebook's list | open |
-| SD-12 | Display options is the header's Aa, as on every page | 9 | Aa on Study at 1440 | open |
-| SD-13 | My Notebook is the sidebar's Notebook | 9 | The sidebar's Notebook row | open |
-| SD-14 | Help, the tour, and feedback go to the sidebar's foot | 9 | Covered by SD-45 | open |
+| SD-07 | At the title row's right, “Panes 1 2 3” and “Full screen” (the browser's own, E43) | 9 | Press Full screen; Esc leaves it | built (426417d0): the title row reads “Fold sidebar · Study / Scripture … Panes 1 2 3 · Full screen” |
+| SD-08 | The command row and the title menu go (E68's row, and “Study Desk ▾”), each command to a home | 9 | `command-row.js` and `title-menu.js` gone | built (426417d0): the command row and the title menu are gone |
+| SD-09 | Add pane and Layout… become the pane count | 9 | Covered by SD-15 | built (426417d0): the title row reads “Fold sidebar · Study / Scripture … Panes 1 2 3 · Full screen” (Q256, Q257) |
+| SD-10 | New sheet… and New collection… go to “New…” in the sidebar | 9 | Press New… at 1440 | built (426417d0): New… holds New sheet… and New collection…, each in a new tab until 9d (Q265) |
+| SD-11 | Print… goes on what it prints (drawn first as a sheet's Share… and the Notes tab's More menu; now SH-24 and ST-70) | 10, 11 | Print a sheet and the Notebook's list | Study's built (426417d0): Print… is the last line of a LIT tab's More (Q267); the Notes list's and a sheet's with Phases 10 and 11 |
+| SD-12 | Display options is the header's Aa, as on every page | 9 | Aa on Study at 1440 | built (426417d0): the header's Aa on /study shows Justify and no View group, checked headless (Q247) |
+| SD-13 | My Notebook is the sidebar's Notebook | 9 | The sidebar's Notebook row | built (426417d0): the sidebar's Notebook row, its count and its news dot (Q255) |
+| SD-14 | Help, the tour, and feedback go to the sidebar's foot | 9 | Covered by SD-45 | built (426417d0): the sidebar's foot: New…, Help (the help page, “Start here,” feedback), the “Preview” badge, and “Kept in this browser only.” (Q252, Q261) |
 | SD-15 | One, two, or three panes, chosen with “Panes 1 2 3” on the title row, always in view and in words (E68's reason) | 9 | Press each count at 1440 | the count built in the command row (3a1569f6); on the title row with 9c |
 | SD-16 | A pane is at least 280px wide | 9 | Narrow the window: no pane under 280px | built (3a1569f6) |
 | SD-17 | A count the window can't hold is dimmed, its reason (“Needs a wider window”) reachable without a pointer | 9 | Narrow the window until “3” dims; Tab to it | built (3a1569f6); Q207 |
@@ -1198,13 +1198,13 @@ run's best reading, entered in the plan's queue with what was done.
 | SD-37 | A new reader starts with two panes: the LIT, and beside it Notes, Footnotes, This verse, and Greek, the reading page's own panel | 9 | A fresh profile at 1440 | built (3a1569f6) |
 | SD-38 | After that, the page reopens as the reader left it | 9 | Reload | built (3a1569f6); a Search tab's question and chosen tab with SD-42 (e8b548d2; Q211, Q226) |
 | SD-39 | The LIT tab is the reading page's text: chapters read on, footnotes float in the margin, and Display reaches it | 9 | Scroll a LIT tab past a chapter's end; change the text size | built (e8b548d2): the tab reads on through its book on the Read page's engine (`readOn(host)`, one for the page and the tab), in the page's type and column and its three columns, a footnote floating in the margin from about 960px and opening as the popover where the tab is narrower; the Display tray's face, size, spacing, and Justify reach it (Q214 to Q221) |
-| SD-40 | Search is a tab: the header's magnifier, or “/”, brings it forward or opens one in the pane marked green | 9 | Press “/” on Study | open |
-| SD-41 | The sidebar has no field of its own, so the page keeps one way in (audit U6) | 9 | No field in the sidebar | open |
+| SD-40 | Search is a tab: the header's magnifier, or “/”, brings it forward or opens one in the pane marked green | 9 | Press “/” on Study | Scripture's built (426417d0): “/” and the magnifier open a Search tab, the strip staying shut; the other places with 9d |
+| SD-41 | The sidebar has no field of its own, so the page keeps one way in (audit U6) | 9 | No field in the sidebar | Scripture's built (426417d0): the sidebar has no field; the header's magnifier is the way in |
 | SD-42 | The Search tab shows /search's tabs and rows | 6, 9 | Covered by SE-31 | built (e8b548d2): the Search tab draws /search's tabs, menus, and rows from the same modules (`search-rows.mjs` over `search-core.js`), with its own Select and foot bar (Q222 to Q235) |
 | SD-43 | A Sheets or Collections tab opens the last one the reader had there, or the list, and its name is a menu (another sheet, a new one, or all of them) | 11 | None; see ST-66 | superseded → ST-66 |
-| SD-44 | The sidebar, top to bottom: Notebook (its count, and a dot while there is news), Sheets (its count, the three most recent, and All sheets), Collections (the same), and Trash, with Scripture added first (ST-17) | 9 | The sidebar at 1440 | open |
-| SD-45 | At the sidebar's foot: “New…,” Help with “Start here” (the tour) and Feedback, the stage badge, and the line “Kept in this browser only. Back up….” | 9 | The foot at 1440 | open |
-| SD-46 | The sidebar folds to a strip of icons, each with its word, and the page remembers whether it is folded | 9 | Fold and reload; at 1163, three panes are about 300px each open and 360 folded | open |
+| SD-44 | The sidebar, top to bottom: Notebook (its count, and a dot while there is news), Sheets (its count, the three most recent, and All sheets), Collections (the same), and Trash, with Scripture added first (ST-17) | 9 | The sidebar at 1440 | built (426417d0): Scripture with its passage, Notebook, Sheets, Collections, and Trash, with counts and the three most recent (unit-tested; Q253) |
+| SD-45 | At the sidebar's foot: “New…,” Help with “Start here” (the tour) and Feedback, the stage badge, and the line “Kept in this browser only. Back up….” | 9 | The foot at 1440 | built (426417d0): the sidebar's foot: New… and Help, the badge, and the foot line with the sync's slot (Q259) |
+| SD-46 | The sidebar folds to a strip of icons, each with its word, and the page remembers whether it is folded | 9 | Fold and reload; at 1163, three panes are about 300px each open and 360 folded | built (426417d0): it folds to 95px of icons with their words, kept after a reload; three panes at 1163 are 286px open, 333px folded (Q260, Q272, Q273) |
 | SD-47 | Each of /notebook's tools goes where its subject lives, not to the account page | 10 | Covered by the table's rows below | open |
 | SD-48 | One kind, “Notes,” with “This chapter / Everything” at its top, serves the passage and the whole list | 10 | None; see ST-69 | superseded → ST-69 |
 | SD-49 | The list and its filters (words, kind, color, label) become Notes on “Everything,” opened by the sidebar's Notebook | 10 | None; see ST-70 | superseded → ST-70 |
@@ -1226,7 +1226,7 @@ run's best reading, entered in the plan's queue with what was done.
 | SD-65 | Tablets and phones are proposal 26's (“Small screens”): the website's study tools are for computers | 13 | Covered by SM-01 | open |
 | SD-66 | When it is built is decided with the beta's launch date, so beta readers learn the desk only once | 14 | None; settled by BP-01 | superseded → BP-01 |
 | SD-67 | More (⋯) is one of the five icons that may stand alone ("Controls"), so a pane's row carries it as an icon with no word | 9 | More on a tab at 1440 is an icon alone; no other pane control is | built (3a1569f6) |
-| SD-68 | The site's ordinary header replaces the desk's own at no cost in height: today a header plus the command row, now a header plus the title row | 9 | Study's header and title row at 1440 measured against `main`'s header and command row: no taller | open |
+| SD-68 | The site's ordinary header replaces the desk's own at no cost in height: today a header plus the command row, now a header plus the title row | 9 | Study's header and title row at 1440 measured against `main`'s header and command row: no taller | built (426417d0): the header and the title row are 116px at 1440 and 1163, the row's hairline inside it (Q249) |
 
 ## The Notebook (NB)
 
@@ -1264,8 +1264,8 @@ run's best reading, entered in the plan's queue with what was done.
 | NB-30 | Every /notebook link keeps working, its anchors too: `#backup` opens Back up, `#whats-new` “Changed since you marked it,” `#q=` the list filtered by its words, `#labels` Manage labels…, and any other the list | 10 | `test/featherboa-old-addresses.test.js`; open each | open |
 | NB-31 | Printing the list, drawn first from the Notes tab's More menu (now the Notebook place, ST-70) | 10 | Kept: print the Notebook's list | open |
 | NB-32 | Continue reading, already the picker's first row and Home's | 4, 7 | Kept: covered by NX-12 | the picker's row built (246ab483), and Home's (9c94eefe) |
-| NB-33 | The Trash's 30 days, in the sidebar | 9 | Kept: an item older than 30 days is gone from the Trash | open |
-| NB-34 | The foot line says “browser,” not the drawing's “computer,” since a notebook is kept in one browser | 5, 9 | Grep labels: no “this computer” | the panel's built (a095c300): “Kept in this browser only.”; Study's with Phase 9 |
+| NB-33 | The Trash's 30 days, in the sidebar | 9 | Kept: an item older than 30 days is gone from the Trash | built (426417d0): the sidebar's Trash row, to /notebook/#trash until 9d |
+| NB-34 | The foot line says “browser,” not the drawing's “computer,” since a notebook is kept in one browser | 5, 9 | Grep labels: no “this computer” | the panel's built (a095c300): “Kept in this browser only.”; Study's built (426417d0), at the sidebar's foot |
 
 ## Sheets (SH)
 
@@ -1326,27 +1326,27 @@ run's best reading, entered in the plan's queue with what was done.
 | ID | Decision | Phase | Check | State |
 |---|---|---|---|---|
 | ST-01 | A “place” is one of the things the sidebar opens; the word is the record's, not a label a reader sees | 9 | No label calls one a “place” | open |
-| ST-02 | The page is “Study,” and the header's “Study” leads to it, reversing “The workspace keeps the name ‘Study Desk’” | 9 | `test/featherboa-labels.test.js`: no “Study Desk” a reader sees | open |
+| ST-02 | The page is “Study,” and the header's “Study” leads to it, reversing “The workspace keeps the name ‘Study Desk’” | 9 | `test/featherboa-labels.test.js`: no “Study Desk” a reader sees | built (426417d0): the title is “Study” |
 | ST-03 | Only what a reader sees changes: the help page (about fifty mentions), the tours, the account pages, Privacy (four), and the Terms of Use (one) | 9 | Grep reader text in `src/pages/`, `src/components/`, and `src/scripts/` for “Study Desk” | open |
 | ST-04 | Code and records keep the old name (`desk-*`, `data-desk`, `STUDY-DESK.md`) | 9 | No file, attribute, or key renamed | open |
 | ST-05 | The title row has no heading: “Fold sidebar” at its left, the pane count and “Full screen” at its right | 9 | None; see HD-17 | superseded → HD-17 |
 | ST-06 | A place's name is its pane's title (“Advent 2 handout ▾”), and the sidebar marks the place | 9 | A sheet's place at 1440 | open |
-| ST-07 | The page keeps “Study” as a heading for screen readers, out of sight | 9 | `read_page` finds the heading | open |
+| ST-07 | The page keeps “Study” as a heading for screen readers, out of sight | 9 | `read_page` finds the heading | built (426417d0): an sr-only h1, “Study” (Q248) |
 | ST-08 | The word is “pane,” not “column”: “Panes 1 2 3” (“Panes 1 2” in a place), “Open in this pane ▸,” and “This pane is empty.” | 9 | `test/featherboa-labels.test.js`: no “column” in Study's labels | built in Scripture (3a1569f6); the places' words with 9d |
 | ST-09 | The reading page keeps “column” for its text column, a layout | 4 | Display's column labels | held (9b7c10ed): Display's column labels unchanged |
 | ST-10 | The reading page is “the Read page,” replacing E130's “Scripture page(s)” | 4, 9 | `test/featherboa-labels.test.js`: no “Scripture page” | Phase 4's part held (9b7c10ed): the reader's words say “the Read page”; Study's labels keep “Scripture page(s)” until Phase 9 |
 | ST-11 | Each label is worded case by case, a verb often serving better than the name (“Read Romans 8,” not “Read Romans 8 on its Read page”) | all (4) | The checkpoints' label audits | checked at Checkpoint A for the public pages (Q181 to Q185); Study's with Phases 9 to 13 |
-| ST-12 | The address is /study, and /desk does not forward to it | 9 | `test/featherboa-old-addresses.test.js`: /study builds, /desk is the 404 page | open |
-| ST-13 | The help page moves with it (BP-20) | 9 | `test/desk-help-page.test.js` rewritten for /study/help | open |
+| ST-12 | The address is /study, and /desk does not forward to it | 9 | `test/featherboa-old-addresses.test.js`: /study builds, /desk is the 404 page | built (426417d0): /study builds; /desk, /desk/, and /desk/help/ are the 404 page, which guesses nothing for them |
+| ST-13 | The help page moves with it (BP-20) | 9 | `test/desk-help-page.test.js` rewritten for /study/help | built (426417d0): /study/help builds; its words with 9e (Q271) |
 | ST-14 | /notebook, /sheets (with a sheet's `?id=`, present mode, and shared links), and /collections open their places on the Study page | 9 | Open each with the preview | open |
 | ST-15 | The link that opens a passage in Study is the verb and the passage, “Study Romans 8,” as the Read page's is “Read Romans 8” (not “Open study”); it only ever opens a passage | 4, 6, 9 | The place line and Search's second row, with the preview | the place line's built (246ab483): “Study John 3,” and “Study John” on an introduction, to its chapter 1 (Q65); Search's second row (f1a6b2af), “Study John 3:16”; Study's own with Phase 9 |
 | ST-16 | Where no passage is named, the header's “Study” is the way in | 3 | Covered by HD-01 | built (ec3378b6) |
-| ST-17 | The sidebar, top to bottom: Scripture, Notebook, Sheets (the three most recent, and All sheets), Collections (the same), and Trash, with the foot “The Study Desk” drew | 9 | The sidebar at 1440 | open |
+| ST-17 | The sidebar, top to bottom: Scripture, Notebook, Sheets (the three most recent, and All sheets), Collections (the same), and Trash, with the foot “The Study Desk” drew | 9 | The sidebar at 1440 | built (426417d0): the sidebar's places, their counts and recent lists; 9d makes them places of the page (Q251) |
 | ST-18 | Each sidebar row opens its place in the page's panes | 9 | Press each row | open |
-| ST-19 | The sidebar marks the open place with a tint and a green bar; folded, it marks the group's icon | 9 | Open a sheet, with the sidebar open and folded | open |
+| ST-19 | The sidebar marks the open place with a tint and a green bar; folded, it marks the group's icon | 9 | Open a sheet, with the sidebar open and folded | Scripture's built (426417d0): a tint and a green bar, open and folded |
 | ST-20 | Scripture is “The Study Desk”'s panes of tabs: Panes 1 2 3, any of its kinds in any pane, following, and the widths | 9 | Covered by SD-15 and the rows after it | open |
 | ST-21 | “Scripture” is also the word the place's own lists use: the first group of what a pane can show, and Search's first tab | 6, 9 | An empty pane's list; Search's tabs | Search's built (f1a6b2af): “Scripture” is its first tab; an empty pane's list with Phase 9 |
-| ST-22 | Scripture's row shows the passage it holds at its right (“Scripture … Luke 3”) | 9 | The sidebar with Luke 3 open | open |
+| ST-22 | Scripture's row shows the passage it holds at its right (“Scripture … Luke 3”) | 9 | The sidebar with Luke 3 open | built (426417d0): the sidebar's places, their counts and recent lists; 9d makes them places of the page |
 | ST-23 | The Notebook, a sheet, and a collection are places of their own: the place's own pane, and beside it a pane of tabs | 9 | Open each at 1440 | open |
 | ST-24 | A place's title row shows “Panes 1 2,” never 3 | 9 | The title row in each place | open |
 | ST-25 | A sheet starts with one pane, or two when it is in a collection; the Notebook and a collection start with two, the list and the passage beside it | 10, 11 | A fresh profile: open each | open |
@@ -1376,7 +1376,7 @@ run's best reading, entered in the plan's queue with what was done.
 | ST-49 | A sheet and a collection stay two places, since a collection holds more than sheets and a sheet can be in several collections or none | 11 | A sheet in two collections opens from each | open |
 | ST-50 | No Notes beside the Notebook, which is the notes | 10 | The Notebook's pane list | open |
 | ST-51 | No Footnotes outside Scripture: the LIT floats a verse's footnotes in its margin, This verse lists them, and a sheet's passage chooses its own with “Footnotes…” | 9, 11 | Each place's pane list | open |
-| ST-52 | Search is in every set, so the magnifier never takes the reader away from their work | 9 | Press the magnifier in each place | open |
+| ST-52 | Search is in every set, so the magnifier never takes the reader away from their work | 9 | Press the magnifier in each place | Scripture's half built (426417d0): “/” and the magnifier focus a Search tab's field; the other places with 9d |
 | ST-53 | The empty pane and “Open in this pane ▸” list only the place's set | 9 | An empty pane in each place | Scripture's built (3a1569f6); the other places in 9d |
 | ST-54 | The LIT tab's More offers “Open in Scripture” at the same passage, for anything a place doesn't hold | 9 | More on a LIT tab beside a sheet | open |
 | ST-55 | No Greek beside a sheet | 11 | A sheet's pane list | open |
@@ -1392,11 +1392,11 @@ run's best reading, entered in the plan's queue with what was done.
 | ST-65 | Sheets and collections leave the panes: a pane can show Scripture (The LIT, Greek, Footnotes, This verse), Yours (Notes), and Search | 9 | An empty pane in Scripture | built (3a1569f6); Q203 |
 | ST-66 | “A Sheets or Collections tab opens the last one” becomes the place's title, whose name is still a menu (another, a new one, or all) | 11 | Press a sheet's title | open |
 | ST-67 | Two sheets side by side are now a sheet with another beside it | 11 | Covered by ST-39 | open |
-| ST-68 | Dragging an item from the sidebar onto a pane goes | 9 | Drag a sidebar row: nothing opens | open |
+| ST-68 | Dragging an item from the sidebar onto a pane goes | 9 | Drag a sidebar row: nothing opens | built (426417d0): the sidebar's rows don't drag (`draggable=false`) |
 | ST-69 | The Notes tab lists the chapter (“This chapter”), with a link to the Notebook (“All 128 in the Notebook”) | 5, 9 | The panel's and Study's Notes tab on John 3 | the panel's built (a095c300); Study's (3a1569f6) |
 | ST-70 | “Everything” is the Notebook place: the list and its filters, Manage labels…, Print…, and “Changed since you marked it” go there | 10 | Each in the Notebook place | open |
 | ST-71 | The Trash is a place rather than a tab | 9 | Covered by ST-30 | open |
-| ST-72 | Every address keeps working but /desk, now /study | 9 | Covered by ST-12 | open |
+| ST-72 | Every address keeps working but /desk, now /study | 9 | Covered by ST-12 | built (426417d0): /study builds; /desk answers the 404 page |
 | ST-73 | The title row has no heading (restated in the changes to “The Study Desk”) | 9 | None; see HD-17 | superseded → HD-17 |
 | ST-74 | The Notebook is a place, not the Notes tab on “Everything”: choosing a note takes the LIT tab beside it to the note's verse, and with one pane it opens the second | 10 | Choose a note with one pane and with two | open |
 | ST-75 | The rule for a LIT tab sharing the list's pane goes | 10 | Covered by ST-74 | open |
@@ -1530,7 +1530,7 @@ run's best reading, entered in the plan's queue with what was done.
 | BP-08 | /read is the picker at full size under its lede | 4 | /read at 1440 | built (246ab483), by FP-16 |
 | BP-09 | /license is the owner's words in the reading column | 4 | /license at 1440 | built (de0085a8; its terms at the reading size in 94a0069e): seen at 1440 on dist |
 | BP-10 | BVJ reviews those pages built, and any redrawn becomes its own decision | 7 | At Checkpoint A | queued (Q169): the pages built, for BVJ's review on the preview |
-| BP-11 | /apps keeps its own look and faces inside the new header and footer, since its stylesheet is the LSC site's too | 7 | /apps at 1440: only the header and footer change | built (c1bb5383): the mirrored files are unchanged from main (`git diff origin/main...HEAD` empty), and `pages/apps-legacy.css` pins the faces and the colors they read; at 1440 by day /apps matches main but for the header and the place line (the same 80px Fraunces title at the same x, the 23px Crimson Text lead, #FAFAF8 page, #F2F2EE bands); at night the page behind its unbanded sections is the site's night (#111411; main's was #1D1D1F), so its soft bands (#161617) sit a hair lighter than the page, not darker (Q161) |
+| BP-11 | /apps keeps its own look and faces inside the new header and footer, since its stylesheet is the LSC site's too | 7 | /apps at 1440: only the header and footer change | built (c1bb5383); superseded at Checkpoint A (BVJ, 2026-11-28) by the /apps overhaul (af7be978; the AP rows) |
 | BP-12 | The icons are Lucide's (ISC license) at a 1.5-pixel stroke, credited in the colophon (the set for CT-17) | 2, 7 | `test/featherboa-icons.test.js`; the colophon's credit | the icons built (7216b1ef); credited in the colophon (b8fcd43b) |
 | BP-13 | Fraunces starts at the specimen's settings: softness 50 and wonk on for headings, softness 100 for the paper's numeral, for BVJ to adjust on the preview (settles TY-15's start) | 1, 8 | Computed `font-variation-settings` on a heading and the numeral | built (c1bb5383); the paper's numeral at softness 100 (4c6c2447); BVJ's picks from the side-by-side mock are built (61d38d6e): wonk on for page titles and Home's claim and question only (`--fraunces-title`), off for every other heading and the numerals |
 | BP-14 | The italic lines are each page's own words: on Home the letter's first line, set as its opening; on About “So… who am I?”; on the 404 page “Page not found.” (settles DA-03) | 7 | Each page at 1440 | built (bae1d1cb, 9c94eefe) |
@@ -1539,15 +1539,65 @@ run's best reading, entered in the plan's queue with what was done.
 | BP-17 | New address: `/license` (for FP-18) | 4 | The page builds; `npm run check:links` passes | built (de0085a8): the page builds, and `check:links` passes (362 pages) |
 | BP-18 | New address: `/colophon` (for DA-04) | 7 | The page builds; `npm run check:links` passes | built (b8fcd43b): the page builds, and `check:links` passes (362 pages) |
 | BP-19 | New address: `/settings` for All settings (DI-19) | 4 | The page builds; `npm run check:links` passes | built (96b343e1): it builds, and `npm run check:links` passes |
-| BP-20 | New address: `/study/help` for the help page (ST-13) | 9 | The page builds; `npm run check:links` passes | open |
+| BP-20 | New address: `/study/help` for the help page (ST-13) | 9 | The page builds; `npm run check:links` passes | built (426417d0): /study/help builds, and `npm run check:links` passes (363 pages) |
 | BP-21 | New address: `/whats-new` (BP-05) | 7 | The page builds; `npm run check:links` passes | built (1253bf85) |
+
+## /apps under the mirror's new principle (AP)
+
+BVJ at Checkpoint A (2026-11-28): /apps takes the same overhaul as every
+page, to the same standards, and the mirror with the LSC site carries the
+content and the page's own design while each site keeps its own design
+(`SITE-FEATHERBOA.md`, Checkpoint A's section B). The rows are the
+record's rules as they meet /apps. They supersede BP-11.
+
+| ID | Decision | Phase | Check | State |
+|---|---|---|---|---|
+| AP-01 | The mirror carries the content and the page's own design; site design (faces, sizes, inks, links, buttons, corners, shadows, speeds, spacing) is each site's, reaching the page through `--apps-*` hooks the mirror reads and each site answers | 7 | `test/featherboa-apps.test.js`: the hooks the mirror reads are exactly those `pages/apps-site.css` and the Studio's board answer, and the mirror defines none | built (af7be978): 33 hooks, listed at the head of `apps.css`; LSC's bridge answers them before its next copy (Q274) |
+| AP-02 | Every hook litbible answers is a decided token | 7 | The same test: each answer is a size, leading, face, color, corner, speed, curve, gutter, or `--ch` token, or `none` or `normal` | built (af7be978) |
+| AP-03 | The mirror writes no site design: no face, size, weight, tracking, capitals, corner, shadow, filter, speed, link, or button look, and no color but the page's own | 7 | The same test reads every mirrored stylesheet | built (af7be978): the page's own exceptions are named in the test (the app icons' corners, a device picture's 18px, the dot's circle and ring, white on a band) |
+| AP-04 | Reading text in Source Sans 3 (TY-05): the body, the ledes, and the comparison's texts | 7 | `test/featherboa-fonts.test.js` with no /apps exemption; computed families at 1440 and 390 | built (af7be978): `pages/apps-legacy.css` is deleted, so Inter and Crimson Text leave /apps |
+| AP-05 | Serif for headings only (TY-01): the serif ledes, the comparison's texts, the negations, and emphasis leave Crimson Text | 7 | The same | built (af7be978) |
+| AP-06 | Headings in Fraunces, the variable font (TY-04): the title with the titles' axes, the other titles with the headings' (Q168) | 7 | Computed `font-variation-settings` on the h1 and an h2 | built (af7be978): `--apps-axes-hero` and `--apps-axes-display`, set after the `font` shorthand, which resets them |
+| AP-07 | Controls in Atkinson Hyperlegible Next (TY-06): the store buttons, the seasons, and the small labels | 7 | Computed family on a button, a season, an eyebrow | built (af7be978): the buttons and the seasons are the kit's; the eyebrows and the comparison's labels are Small label |
+| AP-08 | The ten sizes: every text size on /apps is one of them, and the page's private scale goes | 7 | `test/featherboa-sizes.test.js` with no /apps exemption; the mirror's sizes only through `--apps-type-*` | built (af7be978): nine roles; the private relaxing at 640px went, since Title and Heading set their own |
+| AP-09 | The page's title is a Title (SZ-02), not the front door's Headline (SZ-01) | 7 | Measured: 62px at 1440, 48px at 390, leading 1 | built (af7be978) (Q275) |
+| AP-10 | Sections' titles at Heading, cards' at Subhead (SZ-03, SZ-04): the callouts', the carousel's, the comparison's reference | 7 | Computed sizes at 1440 | built (af7be978) (Q276) |
+| AP-11 | Text columns in `--ch`, never the `ch` unit | 7 | The apps test: no `ch` width in the mirror, each `calc(N * var(--apps-ch))` | built (af7be978) |
+| AP-12 | What can be pressed is deep green, and nothing else is (CO-19): the eyebrows, the negations, and the LIT column's label in the second ink, in sentence case | 7 | Computed color and `text-transform` of an eyebrow | built (af7be978): `--apps-accent` is the second ink, `--apps-case-small` `none` |
+| AP-13 | The grays are the ink at 78 and 66 percent; the page, the tint, and the hairline are the site's | 7 | No color in `apps-site.css` but tokens | built (af7be978) |
+| AP-14 | Night is the site's (NI-01): /apps' night page, bands, and cards come from the tokens | 7 | /apps at night: no seam at the header or the footer | built (af7be978): Q161 is superseded |
+| AP-15 | The season colors and bands are the iOS app's, the page's own design, and stay in the mirror | 7 | `test/apps-studio.test.js`; CO-08's grep | held (af7be978) |
+| AP-16 | Words on a band reach 4.5:1 | 7 | The apps test: white on each band by day and by night, at rest and under a pointed season's wash | built (af7be978) but Easter's gold by day, 3.8:1, BDR's color (Q278) |
+| AP-17 | One spacing scale (SZ-12): the page's private steps go, and it reads each site's | 7 | `test/featherboa-spacing.test.js` over the mirror, each value that places a box named | built (af7be978): `--space-8` is now the site's 64 |
+| AP-18 | Two corners (SU-04): a card's is the floating 10, a control's the pressed 6 | 7 | The apps test; the kit's own | built (af7be978): the callouts, the carousel's card, and the comparison's columns take `--apps-radius-card`; the app icons' corners and the devices' 18px are the pictures' own |
+| AP-19 | One shadow, for what floats (SU-05): the devices' pictures cast none | 7 | Computed `filter` on a device's picture | built (af7be978) (Q280) |
+| AP-20 | Space first, a hairline second, a tint third (SU-03): the comparison's columns | 7 | Both columns at 1440 by day and by night | built (af7be978): the LIT's on the page with a hairline, the traditional text on the tint (Q281) |
+| AP-21 | The kit's buttons (KT-02): the mirror draws none, and each site passes its class names | 7 | The apps test: `apps.astro` passes the kit's names, and no stylesheet here draws the fallbacks | built (af7be978): `classes` (`render.ts`) |
+| AP-22 | A view uses filled once: App Store filled, Google Play tinted | 7 | The hero's and the closing section's pairs at 1440 and 390 | built (af7be978) (Q277) |
+| AP-23 | Pointed at is one step stronger, at once (KT-05, MO-01) | 7 | `test/featherboa-motion.test.js` | built (af7be978): the links' fade and the buttons' transitions left with their rules |
+| AP-24 | Links are deep green, underlined when pointed at | 7 | Computed color of a link in /apps' body | built (af7be978): `.apps a` left the mirror |
+| AP-25 | Brands' marks from simple-icons | 7 | The Apple and Android marks' paths; `board/page.js` in step | open: BDR's markup (Q282) |
+| AP-26 | The seasons are tabs: they change what the stage shows | 7 | A tablist with the arrow keys; `page.js` in step | the kit's tab look built (af7be978); still buttons with `aria-pressed` in a list, BDR's markup (Q282) |
+| AP-27 | The seasons take the kit's target and corner, white on their band | 7 | Measured at 1440 and 390; contrast on every band | built (af7be978): `kit-tab`, the kit's inks pinned to white on their row |
+| AP-28 | Four speeds, one curve (MO) | 7 | The apps test: the carousel's transitions read `--apps-dur-*` and `--apps-ease` | built (af7be978): its crossfade at Settled, its change of season at Large |
+| AP-29 | Nothing loops (MO-07) | 7 | The carousel rests after the decided passes; a keyboard can stop it | open (Q279) |
+| AP-30 | Emphasis is each site's; the comparison's note is upright | 7 | Computed `font-style` | built (af7be978) |
+| AP-31 | Dead rules go | 7 | No rule left for markup that is gone | built (af7be978): `.btn--soon`, `.hero__beta`, `.apps .greek`, and the unread tokens |
+| AP-32 | Night in both selectors | all (1) | `test/featherboa-css-rules.test.js`, which now reads the mirror and `apps-site.css` | held (af7be978) |
+| AP-33 | The Display tray leaves designed pages to the browser's zoom | 4 | The tray at its largest leaves /apps as it is | held |
+| AP-34 | BP-11 is superseded | 7 | BP-11's row and Q161 | done with the record |
+| AP-35 | /apps no longer names Inter (OP-02) | 1 | `test/featherboa-fonts.test.js` without /apps | built (af7be978) |
+| AP-36 | The Studio's board draws the page as it ships | 7 | `test/apps-studio.test.js` | built (af7be978): `board-css.mjs`'s `BASE` answers every hook at litbible's numbers in system faces, with stand-in controls, and `page.css` is regenerated; republishing the board from BDR's account is open (Q274) |
+| AP-37 | The docs move with the code | all (0) | `src/components/apps/CLAUDE.md`, `src/styles/CLAUDE.md`, `BDR-ONBOARDING.md` | built (af7be978) |
+| AP-38 | The words and pictures are BDR's | 7 | `git diff origin/main` over `src/content/` and `public/assets/` is empty | held (af7be978) |
+| AP-39 | A way to App support near the foot of /apps (BVJ, Q27), the site's own | 7 | `test/featherboa-apps.test.js`: the line after the sections links /app-support, and nothing mirrored does | built (f7fe42b9) (Q284) |
 
 ## Open (OP)
 
 | ID | Decision | Phase | Check | State |
 |---|---|---|---|---|
 | OP-01 | Fraunces's settings, adjusted on the preview from the starting values (BP-13) | 1 | BVJ on the preview | built (61d38d6e): BVJ's picks from the side-by-side mock (Q168); the file's cut follows (Q7, Q8); Home's name line took the headings' setting, which BVJ looks at on the preview (Q241) |
-| OP-02 | What else names Inter, beyond the two settled: the verse image's name and address (OS-19) and the margin notes' Plain face (RP-23); /apps keeps it | 1 | A search of the code when it is built | answered (c1bb5383): print and the verse image (Phase 8), a sheet's faces (Phase 11), and /apps; the fonts test's `LATER` map lists them |
+| OP-02 | What else names Inter, beyond the two settled: the verse image's name and address (OS-19) and the margin notes' Plain face (RP-23); /apps keeps it | 1 | A search of the code when it is built | answered (c1bb5383): print and the verse image (Phase 8), a sheet's faces (Phase 11), and /apps; the fonts test's `LATER` map lists them; /apps no longer names it (af7be978) |
 | OP-03 | Whether Source Sans 3 has the SBLGNT's text-critical signs | 12 | ⸀ and its kin drawn in Source Sans 3, or Cardo kept (TY-20) | open |
 | OP-04 | Whether Source Sans 3's served file has old-style figures | 1 | The served file's `onum` feature, for SZ-24 | answered: no; BVJ said yes to cutting a file that has them, after OP-01 (Q7) |
 | OP-05 | The glossary's third opening paragraph: Claude's draft (“As you look through the entries below…”) for BVJ to approve or rewrite at the build's review | 7 | BVJ's answer at Checkpoint A | answered: BVJ approved the draft (Q1, ada80946) |

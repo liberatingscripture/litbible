@@ -1084,8 +1084,8 @@ Entered by the run:
   /colophon can go in the footer.” So these pages stay in no place, and
   /app-support gets no way in from the site. Built (b56b437a): Search joins
   What’s New and the colophon among the pages in no place, in the footer.
-  Still to come: the link near the foot of /apps goes with the /apps
-  overhaul (“Decided at Checkpoint A” in `SITE-FEATHERBOA.md`).
+  The link near the foot of /apps is built (f7fe42b9): a line under the
+  page's last section, litbible.net's own, outside the mirror (Q284).
 - **Q28. The account button's tooltip repeats “Account”** (CT-19). A
   tooltip that repeats the button's own word adds nothing. Meanwhile:
   kept, because removing it changes sync's `test/desk-sync-gate.test.js`,
@@ -2240,6 +2240,9 @@ Entered by the run:
   and the footer. Recommendation: as built; moving /apps to Featherboa's
   colors is BDR's and BVJ's later change on both sites.
   Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
+  Superseded the same day: /apps took the same overhaul as every page
+  (af7be978; the ledger's AP rows), so its sections and soft bands lie on
+  Featherboa's night as every page's do.
 - **Q162. The first screen's two lines at two sizes** (FR-02, SZ-01). The
   record sets BVJ's claim and question in large, light Fraunces; both at
   the Headline size fill a 1440 by 900 window before the name. Meanwhile:
@@ -2960,6 +2963,194 @@ Entered by the run:
   as a module: a 500. /license/ works there, and the built site serves
   both addresses. Meanwhile: nothing, since only the dev server on Windows
   does it. Recommendation: nothing to change.
+- **Q244. The draft's Greek link on Study** (Q86, WB-32). A run of drafts'
+  “Read its Greek” needs a word to open the Greek tab at. Meanwhile: the
+  run's first chapter at its first word (`&greek=1.1`). Other choice: a
+  Greek tab with no word chosen, which needs a change to the model.
+  Recommendation: as built.
+- **Q245. /study/help's place** (HD-19). The help page marks Study in the
+  header and draws no line under it (`STUDY_PAGES`). Other choice: a
+  “Study / Help” line. Recommendation: no line until Phase 9e rewrites the
+  page.
+- **Q246. The passage picker on /study** (FP). The header's Read row and G
+  open it there, and a chapter chosen goes to the Read page. Other choice:
+  no picker on /study until it can move the LIT tab. Recommendation: keep
+  it, and let 9d or Phase 10 decide whether it moves the LIT tab.
+- **Q247. Justify in Study's Aa** (SD-12). The tray shows Justify on
+  Study's page by the page's place (`studyPage`). Other choice: a prop
+  from study.astro. Recommendation: as built.
+- **Q248. Study's heading** (ST-07). An sr-only h1, “Study,” with the line
+  as words beside it, as on every page. Other choice: a visible h1 in the
+  line. Recommendation: as built.
+- **Q249. The title row's hairline** (SD-68). Drawn inside its 36px, so
+  the header and the row are 116px, as the header and the command row
+  were. Other choice: a border outside it (117px). Recommendation: as
+  built.
+- **Q250. One box for the sidebar and the panes**. One sticky box holds
+  both, and `fitHeight` sizes it. Other choice: a sidebar sticky on its
+  own. Recommendation: as built.
+- **Q251. Where the sidebar's rows open** (ST-14, ST-18). Notebook,
+  Sheets, Collections, Trash, the recent items, and “All…” open today's
+  pages in this tab, as the header's Study rows do; New… and Help's lines
+  open a new tab. That departs from E176's “every way off Study opens
+  beside it.” Other choice: new tabs for the rows too. Recommendation: this
+  tab, since 9d makes them places of this page.
+- **Q252. “Start here” in Help** (NX-19). Always there, named “Start here:
+  take the tour,” and the offer's “Remind me later” asks again another
+  day. Other choice: only until the tour is taken. Recommendation: always.
+- **Q253. A count of zero** (SD-44). The sidebar shows nothing for none.
+  Other choice: “0.” Recommendation: as built.
+- **Q254. The sidebar's landmark name**. “Sidebar.” Other choice: “Study.”
+  Recommendation: as built.
+- **Q255. The Notebook row's news dot to a screen reader** (SD-13). It
+  says What's new's panel line (“, One change touches your verses”). Other
+  choice: one fixed word. Recommendation: as built.
+- **Q256. Full screen's words** (E43). “Full screen” and “Exit full
+  screen,” without “(F11)”; the key is named only when the browser
+  refuses. Other choice: the key in the label. Recommendation: as built.
+- **Q257. “Fold sidebar”** (SD-46). Keeps its words while pressed
+  (`aria-pressed`) and announces nothing. Other choice: words that change
+  to “Open sidebar.” Recommendation: as built.
+- **Q258. The frame's sizes** (SD-68, DI). The title row and the sidebar
+  keep the kit's sizes, as the header does, so the Display tray's size
+  (`--desk-ui`) doesn't reach them. Other choice: follow it.
+  Recommendation: as built, which holds SD-68.
+- **Q259. Chevrons on the sidebar's two menus**. New… and Help have down
+  chevrons, and New… a plus as well. Other choice: no chevrons.
+  Recommendation: keep them.
+- **Q260. What folding hides** (SD-46). The counts, the passage, the
+  recent lists, the chevrons, and the foot line; the badge stays. Other
+  choice: keep the foot line as an icon. Recommendation: as built.
+- **Q261. The feedback line without a stage** (SD-14). `FEEDBACK_LABEL`
+  is “Send feedback on the ” plus the stage, so an empty stage reads
+  wrong. Meanwhile: left, since it is shared. Recommendation: derive “Send
+  feedback” for an empty stage at the launch (Phase 14).
+- **Q262. A dead selector in the sync's files**. `desk-sync.css` and
+  `sync/notice-parts.js` still name the title menu's button, now gone; the
+  dot finds the sidebar's Notebook row by `data-desk-notebook-item`.
+  Meanwhile: left, since the sync's files are outside the run.
+  Recommendation: drop it in the next change to the sync.
+- **Q263. Unavailable lines in Study's floating menus**. The arrows, Home,
+  and End pass over a disabled line, and its reason is its hint and the
+  menu's reasons note. Other choice: focusable `aria-disabled` lines.
+  Recommendation: as built, the site's rule for every menu.
+- **Q264. The switches' heading in More** (E108). The four switches are
+  “View.” Other choice: E108's “Show.” Recommendation: as built.
+- **Q265. New collection… until 9d** (ST-65). It opens /collections/, and
+  New sheet… opens /sheets/?new, both in a new tab. Recommendation: as
+  built until 9d.
+- **Q266. The stage badge on the Read page's Notebook panel** (NX-24).
+  The panel still draws its own badge, and `panel.js` is Phase 10's.
+  Recommendation: Phase 10 drops it.
+- **Q267. Where a chapter's Print… sits on Study** (SD-11). The last line
+  of a LIT tab's More; its menu hangs under More at that tab's chapter,
+  and Escape returns to More. Other choice: the title row.
+  Recommendation: as built.
+- **Q268. The Study tour's cards** (Phase 13b). The commands card points
+  at the title row and the sidebar's foot, and the Sheets and Collections
+  cards at the sidebar's rows; their ids and `since` are kept, and the
+  tour gives focus back to Help. Other choice: skip the commands card.
+  Recommendation: as built until Phase 13.
+- **Q269. New words for BVJ to read** (CT). The tour's commands card:
+  “Under the header: “Fold sidebar,” Panes (…), and Full screen. At the
+  sidebar’s foot, “New…” starts a sheet or a collection, and Help has the
+  help page, this tour, and feedback. To print a chapter, choose “Print…”
+  in its LIT tab’s More.” The Sheets and Collections cards: “…, in the
+  sidebar, lists your newest, and “New…” at its foot starts one…” The
+  paper notice: “To print a chapter from Study, choose “Print…” in the
+  More menu of its tab.” Recommendation: as built, for BVJ's reading.
+- **Q270. “My highlights” in View** (CT-04). The LIT tab's highlights
+  switch still reads “My highlights” (`desk-lit-marks.mjs`, Phase 10's).
+  Recommendation: “Highlights,” in Phase 10.
+- **Q271. The help page describes the old frame** (ST-13). /study/help
+  still speaks of the title menu, “Show,” and Print in the command row.
+  Meanwhile: left. Recommendation: Phase 9e rewrites it.
+- **Q272. The panes' widths beside the sidebar** (SD-46). At 1163, three
+  panes are 286px with the sidebar open and 333px folded (the ledger's
+  “about 300 / 360”); at 1440, 378 and 425: the page's 16px margins, the
+  scrollbar, and the folded strip's 95px of words. Other choice: a
+  narrower strip. Recommendation: as built.
+- **Q273. Help has no icon** (SD-46). The icon set has none, so folded,
+  Help is its word alone. Other choice: Lucide's circle-help, through
+  `build:icons`. Recommendation: add it in 9e or Phase 13.
+- **Q274. /apps' seam with the LSC site** (AP-01, AP-36). BVJ's principle
+  (Checkpoint A, section B) is built as hooks: 33 `--apps-*` custom
+  properties that the mirrored files read and each site answers, listed
+  at the head of `apps.css`, with the store buttons' and the seasons'
+  class names passed in by each site's page. LSC's page keeps its look
+  only if its `apps-bridge.css` answers every hook, and takes the rules
+  that left the mirror, before its next copy (the block is in PR #736's
+  description); the Studio's board, regenerated here, is republished from
+  BDR's account. Four small changes reach LSC with the copy: the
+  comparison's title is set a little tighter (U1), the negations' lines
+  too (U2), the showcase's and the carousel's words at 1.5 (U3), and two
+  link lines at the body size (U4). Other choice: each site edits its copy
+  by hand, which the mirror exists to prevent. Recommendation: as built,
+  with BDR told before the merge.
+- **Q275. /apps' title at Title** (AP-09; SZ-01, SZ-02). The record gives
+  the Headline to the front door and the Title to a page's name; /apps'
+  title was 80px. Meanwhile: Title (62px at 1440, 48 on a phone), as About
+  and Support have it, the wonk kept. Other choice: Headline, which makes
+  /apps a second front door. Recommendation: as built.
+- **Q276. /apps' card titles at Subhead** (AP-10; SZ-03, SZ-04). The
+  callouts', the carousel's, and the comparison's reference are cards'
+  titles, so 21px, down from 30; in the callouts' large bands they read
+  quietly. Other choice: Heading (28px), the sections' size.
+  Recommendation: as built; BVJ looks on the preview.
+- **Q277. /apps' store buttons** (AP-22; KT-02). A view uses filled once,
+  and the two stores are one action twice. Meanwhile: App Store filled,
+  Google Play tinted, the order the page had. Other choice: both tinted.
+  Recommendation: as built.
+- **Q278. Easter's gold under white words** (AP-16). BDR matched the iOS
+  app's gold, `#A67C00`, and white on it is 3.8:1 (3.3:1 under a pointed
+  season's wash); every other band passes by day and by night
+  (`test/featherboa-apps.test.js` names Easter's by day as the one known
+  miss). Options: keep the app's gold (BDR's call); a web gold, `#946F00`,
+  4.6:1 at rest but 3.9:1 pointed at; or the app's own high-contrast
+  amber, `#7A5C0F`, which the file uses for “increase contrast,” 6.2:1 and
+  5.0:1. Meanwhile: the app's gold. Recommendation: the amber, by day, on
+  the bands only (the season's dot and tint keep the gold), with BDR's
+  agreement, since the color is BDR's.
+- **Q279. The seasons' carousel cycles without end** (AP-29; MO-07). It
+  moves on every 3.8 seconds while the page is open (resting when pointed
+  at, off screen, and with reduced motion); the record says nothing
+  loops, and a keyboard or touch reader can't pause it (WCAG 2.2.2).
+  Options: one pass through the five seasons, then rest; the loop with a
+  Pause button; as it is. Meanwhile: as it was. Recommendation: one pass,
+  then rest, the seasons' tabs still working; BDR's to agree, since the
+  demonstration is BDR's.
+- **Q280. The devices cast no shadow** (AP-19; SU-05). Each tablet's and
+  foldable's picture had two soft shadows; the record keeps its one
+  shadow for what floats. Meanwhile: none, the devices' own bezels
+  separating them where they overlap. Other choice: keep them as the
+  pictures' art. Recommendation: as built.
+- **Q281. The comparison's two columns** (AP-20; SU-03). The LIT's column
+  had a faint green wash and the traditional text a gray card. Meanwhile:
+  the LIT's on the page with a hairline, the traditional text on the
+  tint, each labeled, since green is for what can be pressed. Other
+  choice: keep the green wash. Recommendation: as built.
+- **Q282. BDR's markup on /apps** (AP-25, AP-26). Two links end in a typed
+  arrow (→), which the record retires; the callouts' headings come after
+  the comparison's h2, so the outline puts them under it; the seasons are
+  buttons in a list with `aria-pressed`, where tabs would be a tablist
+  with the arrow keys; and the store marks are drawn by hand, not
+  simple-icons'. Meanwhile: unchanged, since the markup is BDR's and the
+  board's `page.js` writes the same. Recommendation: for BDR, in one /apps
+  PR with `page.js` in step.
+- **Q283. Home's red panel when its button is pointed at** (CO-08, KT-05).
+  White words on “Listen now” fall to 4.3:1 when pointed at and 3.9:1
+  while pressed (the kit's tinted fill is white at 16% and 22% there); the
+  green panel's pressed state is 4.35:1. Meanwhile: as built at
+  Checkpoint A. Other choice: leave it, since pointing and pressing pass.
+  Recommendation: Home's red a step darker, `#AA2720` (5.8:1 at rest, 4.5:1
+  pressed), and its green `#17601F`, the app's colors staying on /apps.
+- **Q284. The way to App support on /apps** (Q27; AP-39). The line under
+  the closing section reads “Something not working, or an idea for the
+  app? Write to App support.”, after App support's own first words, at
+  the margin's size in the second ink, a step under the store buttons.
+  It is litbible.net's own line, outside the mirror. Other choice: put it
+  in the mirror's closing section, which carries it to the LSC site too.
+  Recommendation: as built, for BVJ to read the words.
 
 ## Questions answered before the run
 
@@ -3006,7 +3197,9 @@ recommendation, and BVJ's answers. The run follows them.
 9. **/apps keeps its own look and faces**, inside the new header and
    footer, since its stylesheet is a byte-for-byte mirror of the LSC site's
    and names Inter and Crimson Text; moving it is a change on both sites,
-   for BDR and BVJ later. BVJ: yes.
+   for BDR and BVJ later. BVJ: yes. Reversed at Checkpoint A (BVJ,
+   2026-11-28): /apps takes the same overhaul, through hooks the mirror
+   reads and each site answers (af7be978; the ledger's AP rows).
 10. **The icons come from Lucide** (an open set under the ISC license, drawn
     on a 24-pixel grid with round ends), set to the 1.5-pixel stroke and
     credited in the colophon, rather than drawn from scratch. BVJ: yes.
@@ -3083,15 +3276,16 @@ with its last commit when done; never delete a line.
   the footer's Search, and the new-tab mark, b56b437a; the header that
   comes back and the place line staying at the top, d3b4a9a0; /about's
   line, the glossary's contents line, with a press in the line keeping
-  the header as it is, in the commit after it. Still to
-  build: the three panes (BVJ's message of 2026-11-29, after Phase 9c),
-  /read as the Read page with the books, the tray's headings and Justify's
-  unavailable look, the “left aligned” words, Q236, and the /apps
-  overhaul with the mirror principle's change. Q28 and Q146's question
-  are open)
+  the header as it is, 07bc59e9; /apps under the mirror's new principle,
+  af7be978, with its way to App support, f7fe42b9. Still to build: the
+  three panes (BVJ's message of 2026-11-29, after Phase 9c), /read as
+  the Read page with the books, the tray's headings and Justify's
+  unavailable look, the “left aligned” words, and Q236. Q28 and Q146's
+  question are open)
 - [ ] Phase 9: Study's frame (the model, 7ed9170a; Scripture's panes of
   tabs, 3a1569f6; the LIT tab reads on and the Search tab is /search's,
-  Phase 9b2, e8b548d2; Phase 9c under way)
+  Phase 9b2, e8b548d2; Study at /study under the site's header, with
+  its title row and sidebar, Phase 9c, 426417d0)
 - [ ] Phase 10: The Notebook place
 - [ ] Phase 11: Sheets, collections, and shared sheets
 - [ ] Phase 12: The Greek in Study
