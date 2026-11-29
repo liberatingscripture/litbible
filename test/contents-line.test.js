@@ -252,7 +252,7 @@ test("About's line lists the page's four sections, by their headings' ids, in th
   const h2 = [...page.matchAll(/<h2 id="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(h2, PARTS.map((p) => p.id), "every section is an h2 on the page, in order");
   assert.match(line, /class="place-line place-line--about place-line--contents place-line--sticky"/);
-  assert.match(line, /<details class="line-list" data-line-list>/);
+  assert.match(line, /<details class="line-list" name="place-line-lists" data-line-list>/, "the page's list shares the place's list's name, one open at a time (HD-40)");
   assert.match(line, /aria-label="Previous section" data-line-step="-1"/);
   assert.match(line, /aria-label="Next section" data-line-step="1"/);
   assert.match(line, /data-line-turn hidden/, "‹ › wait for the script");

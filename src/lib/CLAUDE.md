@@ -168,8 +168,10 @@
                      #   stamped on <html> for desk records, and its build
                      #   time, for a sheet's "Text as of" day),
                      #   places.mjs (the header's four places, their menus'
-                     #   rows, and which place and name a page has: the
-                     #   header, the line under it, the footer and the menu
+                     #   rows, and which place and name a page has, and
+                     #   whether its line lists the place's pages and
+                     #   About's rail stands beside it: the header, the
+                     #   line under it, the rail, the footer and the menu
                      #   sheet draw from it) + news.mjs (the header's news
                      #   marks, empty until there is news; both in
                      #   `src/components/CLAUDE.md`), whats-new.mjs (the

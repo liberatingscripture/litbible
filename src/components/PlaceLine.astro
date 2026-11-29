@@ -34,6 +34,11 @@
 // parts, names the one in view, and stays at the window's top too
 // (GlossaryLine.astro, AboutLine.astro; src/scripts/contents-line.js).
 //
+// On every page in Learn or About the place's name is a list of the place's
+// pages, "About ▾ / License" (PlaceList.astro; HD-38 to HD-41): the header
+// menu's rows, from where the reader is. Read's line, Study's title row, and
+// a page in no place keep the place as words, or have none.
+//
 // where: placeOf()'s answer for this page (src/lib/places.mjs).
 // reading: the passage, on a chapter or an introduction ({ book, chapter,
 // studyHref }; ScriptureLayout.astro), which makes it the place line; on
@@ -41,6 +46,7 @@
 import Icon from "./Icon.astro";
 import AboutLine from "./AboutLine.astro";
 import GlossaryLine from "./GlossaryLine.astro";
+import PlaceList from "./PlaceList.astro";
 import SearchBar from "./SearchBar.astro";
 import { bookKeyToLabel } from "../data/books.js";
 import { navFor } from "../lib/chapter-nav-data.mjs";
@@ -59,6 +65,8 @@ const passage = Boolean(reading) && !reading.books;
 // as the phone's bar and the foot's do, and are named for where they go.
 const turn = passage ? navFor(book, reading.chapter) : null;
 const studyName = intro ? `Study ${bookName}` : `Study ${bookName} ${reading?.chapter}`;
+// A line that lists its place holds a <details>, which a <p> can't.
+const Trail = where.list ? "div" : "p";
 ---
 
 {reading ? (
@@ -133,12 +141,11 @@ const studyName = intro ? `Study ${bookName}` : `Study ${bookName} ${reading?.ch
 ) : (
   <div class="place-line">
     <div class="place-line__inner">
-      <p class="place-line__trail">
+      <Trail class="place-line__trail">
         {place && (
           <>
-            <span class="place-line__place">{place.label}</span><span class="sr-only">, </span><span
-              class="place-line__sep"
-              aria-hidden="true">/</span>
+            {where.list ? <PlaceList place={place} where={where} /> : <span class="place-line__place">{place.label}</span>}<span
+              class="sr-only">, </span><span class="place-line__sep" aria-hidden="true">/</span>
           </>
         )}
         {where.up ? (
@@ -146,7 +153,7 @@ const studyName = intro ? `Study ${bookName}` : `Study ${bookName} ${reading?.ch
         ) : (
           <span class="place-line__page" aria-current="page">{where.name}</span>
         )}
-      </p>
+      </Trail>
       {commands && (
         <div class="place-line__commands">
           <slot name="commands" />

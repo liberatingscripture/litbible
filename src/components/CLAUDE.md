@@ -15,9 +15,11 @@ introduction on a phone has the phone's two bars instead
 
 - **One list of places, `src/lib/places.mjs`** (pure; `test/places.test.js`):
   Read, Study, Learn, and About with their rows, and `placeOf(path)`, which
-  says which place a page is in, which row it is, its name, and whether it
-  gets the line under the header. The header, the line, the footer, and the
-  menu sheet all draw from it, so a page's name or a row's address changes
+  says which place a page is in, which row it is, its name, whether it
+  gets the line under the header, whether that line lists the place's
+  pages (`list`), and whether About's rail stands beside it (`rail`). The
+  header, the line, the rail, the footer, and the menu sheet all draw from
+  it, so a page's name or a row's address changes
   there and nowhere else. **A new page needs an answer there**: a row in a
   place's menu, a page inside a row (`INSIDE`, as an article is inside
   Articles), or a page in no place (`NO_PLACE`, with its name).
@@ -132,19 +134,62 @@ introduction on a phone has the phone's two bars instead
   `<details>` list of its parts, the part in view is named after it, ‹ ›
   step from part to part, and the page's Back to top floats at the
   window's foot once the first part has scrolled away. The glossary's is
-  `GlossaryLine.astro` ("Learn / Glossary ▾ / trust": the entries, with
+  `GlossaryLine.astro` ("Learn ▾ / Glossary ▾ / trust": the entries, with
   the order switch, `glossary-line.js`); About's is `AboutLine.astro`
-  ("About / The LIT ▾ / About this site": the page's four sections, which
+  ("About ▾ / The LIT ▾ / About this site": the page's four sections, which
   took the place of its contents panel and of the "Back to top" links at
   the sections' ends; BVJ, Checkpoint A; `about-line.js`). **Its
   stylesheet, `src/styles/contents-line.css`, is the page's to import**:
   PlaceLine is on every page, and a component's stylesheet goes wherever
-  the component is imported. Elsewhere it names the place and the page ("Learn / Glossary"), or the page alone for a page in
-  no place, the place a link up when the page is inside a row ("Learn /
+  the component is imported. Elsewhere it names the place and the page
+  ("Learn ▾ / Glossary"), or the page alone for a page in no place, the
+  page's name a link up when the page is inside a row ("Learn ▾ /
   Articles" over an article). Its right end takes one or two of the page's
   main commands through Layout's `place-line` slot (none does yet); nothing
   else goes at its left. A page keeps its own heading. It never prints, and
   the menu sheet, a modal dialog, makes it inert while open.
+- **On a page in Learn or About the place's name is a list of the
+  place's pages** (`PlaceList.astro`, `src/scripts/place-list.js`; BVJ,
+  2026-11-29, HD-37 to HD-41): "About ▾ / License," the header menu's rows
+  from `places.mjs` in its order, the page's own marked (`aria-current`
+  "page", or "true" on Articles' row over an article), `placeOf()`'s
+  `list` saying where. It is the contents line's native `<details>`, never
+  Study's floating menu, so its links work without JavaScript; the script
+  adds the header menus' keys and closes it as theirs close. **Its hook is
+  `data-place-list`, never `data-line-list`**, which `contents-line.js`
+  takes as the page's parts; on /about and /glossary both lists share one
+  `name` (`place-line-lists`), so one is open at a time, and the script
+  closes the other where a browser doesn't. No news marks: those stay the
+  header's and the menu sheet's. The lists' look is `header.css`'s
+  (`.line-list`, moved there from `contents-line.css` since the place's
+  is on every page of the two places), and a line that lists its place
+  starts a step nearer its edge, so the name inside its button stands
+  where the line's words stand elsewhere. The plain line is placed and
+  over the page (`z-index` 920), so its list floats over what follows and
+  hangs from the line's own edges under 480px. Read's line, Study's title
+  row (Q307), and a page in no place keep the place as words.
+- **About's rail** (`PlaceRail.astro`, `src/styles/place-rail.css`; HD-42
+  to HD-45): beside The LIT, Commitments, License, and The Collective
+  (`rail: true` on their rows, `placeOf()`'s `rail`), from 1100px on
+  screen, every one of About's pages as plain rows, the page's own on (the
+  plain row's look, never Study's `kit-row--side`); no heading, fold,
+  script, or storage. `Layout.astro` wraps such a page's `<main>` in
+  `.place-shell`, the rail first and outside `<main>`, so the skip link
+  passes it and Pagefind doesn't hold it. From 1100px the shell is three
+  columns, `minmax(220px, 1fr) minmax(0, var(--place-page)) minmax(0,
+  1fr)`: each page's stylesheet sets `--place-page` to its own widest
+  column, so the page stays centered while there is room and moves right
+  only as far as the rail needs; the rail hugs the page's left edge and is
+  sticky under the header and the line. **Beside the rail `<main>` is a
+  size container (`place-page`)**, and Commitments' rules that count the
+  window have `@container` twins with the same numbers
+  (`test/place-list.test.js` holds each pair alike), so its grid counts
+  the page's own room; under 1100px there is no container, and the pages
+  are as they were. A new rule there that counts the window needs a twin
+  where the rail takes the room it counted, as it does Commitments' grid,
+  and not where the thing lies inside the page's column: the Collective's
+  moving row has none, since twins gave it a tablet's cards on every
+  computer.
 - **News marks** (`src/lib/news.mjs`; NX-26, NX-27, NX-29, HD-31): a list,
   empty until there is news, of `{ id, place, row, until }`. SiteHeader draws
   a dot on the place, "New" beside the row, and "See what’s new →" at the

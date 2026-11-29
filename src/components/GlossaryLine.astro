@@ -1,8 +1,10 @@
 ---
 // The line under the header on /glossary (SITE-FEATHERBOA.md, "The glossary
 // and articles" and "The line under the header"; GL-04 to GL-06, GL-09,
-// HD-16): "Learn / Glossary ▾ / trust", the third part naming the entry in
+// HD-16): "Learn ▾ / Glossary ▾ / trust", the third part naming the entry in
 // view while the reader scrolls, and ‹ › stepping from entry to entry.
+// "Learn ▾" lists Learn's pages (PlaceList.astro; HD-40), so the line has
+// both lists, one open at a time: the page's shares the place's `name`.
 // "Glossary ▾" lists the entries, with the order switch (by the LIT word or
 // by the traditional word) at its top, in place of the old jump list. It is
 // the contents line (src/scripts/contents-line.js), which About's line shares
@@ -16,7 +18,13 @@
 // shows them. PlaceLine.astro draws this for the glossary alone.
 import { getCollection } from "astro:content";
 import Icon from "./Icon.astro";
+import PlaceList from "./PlaceList.astro";
 import { compareGlossaryLabels } from "../lib/glossary-sort.mjs";
+import { placeBy, placeOf } from "../lib/places.mjs";
+
+// The place's list, from the page's own answer (only /glossary draws this).
+const where = placeOf(Astro.url.pathname);
+const listed = where.list && where.place ? placeBy(where.place) : null;
 
 const entries = (await getCollection("glossary")).filter((e) => !e.data.draft);
 const byLit = [...entries].sort((a, b) => compareGlossaryLabels(a.data.litMenu, b.data.litMenu));
@@ -31,10 +39,9 @@ const nameOf = (e: (typeof entries)[number]) => e.data.lit.split(" / ")[0];
 <div class="place-line place-line--glossary place-line--contents place-line--sticky" data-place-line data-gloss-line data-pagefind-ignore>
   <div class="place-line__inner">
     <div class="place-line__trail">
-      <span class="place-line__place">Learn</span><span class="sr-only">, </span><span
-        class="place-line__sep"
-        aria-hidden="true">/</span>
-      <details class="line-list" data-line-list>
+      {listed ? <PlaceList place={listed} where={where} /> : <span class="place-line__place">Learn</span>}<span
+        class="sr-only">, </span><span class="place-line__sep" aria-hidden="true">/</span>
+      <details class="line-list" name="place-line-lists" data-line-list>
         <summary class="kit-btn kit-btn--plain line-list__button">
           <span class="place-line__page">Glossary</span><Icon name="down" />
         </summary>

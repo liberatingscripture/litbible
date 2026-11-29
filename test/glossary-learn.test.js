@@ -129,7 +129,7 @@ test("the line: Learn / Glossary / the entry in view, ‹ ›, and the order swi
   assert.match(line, /data-order="lit"/);
   assert.match(line, /data-order="traditional"/);
   // Without JS the list still reaches every entry, and the switch waits hidden.
-  assert.match(line, /<details class="line-list" data-line-list>/);
+  assert.match(line, /<details class="line-list" name="place-line-lists" data-line-list>/, "the page's list shares the place's list's name, one open at a time (HD-40)");
   assert.match(line, /data-gloss-order hidden/);
   assert.match(line, /data-line-turn hidden/);
   assert.match(lineJs, /orderBox\.hidden = false/);

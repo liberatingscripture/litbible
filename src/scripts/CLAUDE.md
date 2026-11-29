@@ -41,7 +41,10 @@ From the root's project tree.
                      #   a Search tab);
                      #   header-menus, the header's Learn, Study, and
                      #   About menus, the menu sheet every "Menu" opens,
-                     #   and their news marks; phone-bars, a phone's two
+                     #   and their news marks; place-list, the place's
+                     #   list in the line on a page in Learn or About
+                     #   ("About ▾"), with the menus' keys, imports
+                     #   nothing (`src/components/CLAUDE.md`); phone-bars, a phone's two
                      #   reading bars (Search in the top row, hiding
                      #   together on a scroll down); header-return, the
                      #   header that comes back on any scroll up, with the

@@ -3,10 +3,12 @@ import "../styles/tokens.css";
 import "../styles/global.css";
 import "../styles/kit.css";
 import "../styles/header.css";
+import "../styles/place-rail.css";
 import "../styles/footer.css";
 import "../styles/print.css";
 import SiteHeader from "../components/SiteHeader.astro";
 import PlaceLine from "../components/PlaceLine.astro";
+import PlaceRail from "../components/PlaceRail.astro";
 import PassagePicker from "../components/PassagePicker.astro";
 import { placeOf } from "../lib/places.mjs";
 import sourceSansLatinUrl from "@fontsource-variable/source-sans-3/files/source-sans-3-latin-wght-normal.woff2";
@@ -330,9 +332,21 @@ const deskChapter = deskPanel && deskSurface === READING_SURFACES[0].kind;
       import "../scripts/passage-picker.js";
     </script>
 
-    <main id="main-content" data-pagefind-body={pagefindIndex ? true : undefined}>
-      <slot />
-    </main>
+    {/* About's rail (PlaceRail.astro; HD-42): beside four of About's pages,
+        from 1100px, outside <main>, so the skip link passes it and Pagefind
+        doesn't index it. place-rail.css lays the shell out. */}
+    {where.rail ? (
+      <div class="place-shell">
+        <PlaceRail where={where} />
+        <main id="main-content" class="place-shell__page" data-pagefind-body={pagefindIndex ? true : undefined}>
+          <slot />
+        </main>
+      </div>
+    ) : (
+      <main id="main-content" data-pagefind-body={pagefindIndex ? true : undefined}>
+        <slot />
+      </main>
+    )}
 
     <SiteFooter hideNewsletter={hideFooterNewsletter} />
     <AppsLaunchPopover />

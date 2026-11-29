@@ -512,6 +512,114 @@ a.place-line__page {
   margin-left: auto;
 }
 
+/* ---------- The lists in the line ----------
+   The place's (PlaceList.astro, place-list.js; HD-38 to HD-41): on a page
+   in Learn or About, "About ▾" or "Learn ▾" lists the place's pages. And
+   the page's own, on /glossary and /about (the contents line's;
+   contents-line.css keeps what is that line's alone). Both are native
+   <details>, the kit's plain button over a float of the kit's rows; one
+   is open at a time. They live here, beside the line, since the place's
+   is on pages that never load the contents line's file.
+
+   A line that lists its place starts a step nearer its edge, so the place's
+   name inside its button stands where the line's words stand on other
+   pages (12px, as Read's do), but for the kit's 1px edge on the button,
+   and its parts center on one another. The plain line (no page's parts) is placed, and over the page,
+   so its list floats over what follows and hangs from the line's own
+   edges on a narrow phone; a sticky line is both already. */
+
+.place-line__inner:has(> .place-line__trail > [data-place-list]) {
+  padding-inline-start: var(--space-1);
+}
+
+.place-line__trail:has(> [data-place-list]) {
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.place-line:has([data-place-list]):not(.place-line--sticky) {
+  position: relative;
+  z-index: 920;
+}
+
+.line-list {
+  position: relative;
+}
+
+.line-list__button {
+  list-style: none;
+  cursor: pointer;
+}
+
+.line-list__button::-webkit-details-marker {
+  display: none;
+}
+
+.line-list[open] .line-list__button .icon {
+  transform: rotate(180deg);
+}
+
+.line-list__panel {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  left: 0;
+  z-index: 30;
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 16rem;
+  max-width: calc(100vw - var(--space-4));
+  max-height: min(70vh, 32rem);
+  overflow-y: auto;
+  padding: var(--space-2);
+  background: var(--color-float);
+  border: 1px solid var(--color-float-edge);
+  border-radius: var(--radius-float);
+  box-shadow: var(--shadow-float);
+  font-family: var(--font-control);
+}
+
+.line-list__rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line-list__rows[hidden] {
+  display: none;
+}
+
+.line-list__rows .kit-row {
+  display: flex;
+  width: 100%;
+}
+
+/* On a narrow phone a list hangs from the line's own edges, not from its
+   button, so it stays inside the window whatever its words' width (from
+   "Glossary," 62px in, its own width ran 46px past a 320px window). */
+@media (max-width: 480px) {
+  .line-list {
+    position: static;
+  }
+
+  .line-list__panel {
+    left: var(--space-2);
+    right: var(--space-2);
+    width: auto;
+    min-width: 0;
+    max-width: none;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .line-list__panel {
+    box-shadow: none;
+  }
+}
+
+:root[data-theme="dark"] .line-list__panel {
+  box-shadow: none;
+}
+
 /* ---------- The place line on a reading page ----------
    A chapter or a book's introduction (RP-29 to RP-32, FP-27, FP-28):
    "John ▾ / Chapter 3 ▾," each part the kit's plain button (it opens the

@@ -20,6 +20,12 @@
   padding-inline: var(--space-5);
 }
 
+/* Beside About's rail, from 1100px (src/styles/place-rail.css), the page
+   gets a column as wide as itself: its essay column, at the page's text size, and its sides (HD-44). */
+.place-shell {
+  --place-page: calc(60 * var(--ch) * var(--reading-scale, 1) + 2 * var(--space-5));
+}
+
 /* =========================================================
    Hero: the question, set in Fraunces's italic, and its answer
    ========================================================= */

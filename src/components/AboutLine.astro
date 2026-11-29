@@ -11,6 +11,9 @@
 // and its stylesheet is the page's to import (src/styles/contents-line.css,
 // about.astro), with the page's Back to top.
 //
+// "About ▾" lists About's pages (PlaceList.astro; HD-40), so the line has
+// both lists, one open at a time: the page's shares the place's `name`.
+//
 // Without JavaScript the list is a native disclosure that still reaches
 // every section; the section's name and ‹ › wait hidden. PlaceLine.astro
 // draws this for /about alone, and passes the place's and the page's names
@@ -19,6 +22,8 @@
 // SECTIONS: each is an <h2> on the page, by its id (test/contents-line.test.js
 // holds them to about.astro).
 import Icon from "./Icon.astro";
+import PlaceList from "./PlaceList.astro";
+import { placeBy, placeOf } from "../lib/places.mjs";
 
 const SECTIONS = [
   { id: "about-translator", label: "About the translator" },
@@ -28,15 +33,17 @@ const SECTIONS = [
 ];
 
 const { place, name } = Astro.props;
+// The place's list, from the page's own answer (only /about draws this).
+const where = placeOf(Astro.url.pathname);
+const listed = where.list && where.place ? placeBy(where.place) : null;
 ---
 
 <div class="place-line place-line--about place-line--contents place-line--sticky" data-place-line data-about-line data-pagefind-ignore>
   <div class="place-line__inner">
     <div class="place-line__trail">
-      <span class="place-line__place">{place}</span><span class="sr-only">, </span><span
-        class="place-line__sep"
-        aria-hidden="true">/</span>
-      <details class="line-list" data-line-list>
+      {listed ? <PlaceList place={listed} where={where} /> : <span class="place-line__place">{place}</span>}<span
+        class="sr-only">, </span><span class="place-line__sep" aria-hidden="true">/</span>
+      <details class="line-list" name="place-line-lists" data-line-list>
         <summary class="kit-btn kit-btn--plain line-list__button">
           <span class="place-line__page">{name}</span><Icon name="down" />
         </summary>
