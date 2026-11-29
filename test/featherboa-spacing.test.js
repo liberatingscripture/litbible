@@ -36,6 +36,8 @@ const NEW = [
   "src/styles/pages/article.css",
   "src/styles/pages/glossary.css",
   "src/styles/glossary-pair.css",
+  // The glossary's and About's line under the header, and Back to top.
+  "src/styles/contents-line.css",
   "src/styles/pages/home.css",
   "src/styles/pages/liberating-scripture-collective.css",
   "src/styles/pages/privacy.css",

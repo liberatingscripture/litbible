@@ -90,7 +90,8 @@ test("every header but Study's own page's comes back, and the lines the reader w
   assert.match(header, /\$\{returns \? "site-header--returns" : ""\}/);
   assert.match(header, /import "\.\.\/scripts\/header-return\.js";/);
   assert.match(read("src/components/PlaceLine.astro"), /class="place-line place-line--reading place-line--sticky"/);
-  assert.match(read("src/components/GlossaryLine.astro"), /class="place-line place-line--glossary place-line--sticky"/);
+  assert.match(read("src/components/GlossaryLine.astro"), /class="place-line place-line--glossary place-line--contents place-line--sticky"/);
+  assert.match(read("src/components/AboutLine.astro"), /class="place-line place-line--about place-line--contents place-line--sticky"/);
 });
 
 test("the header stays only where scripts run; away it rises 8px and fades at Settled and takes no clicks (MO-03)", () => {
@@ -127,7 +128,8 @@ function draw({ reading = false, desk = false, line = true } = {}) {
       </div>
     </header>
     ${line ? `<div class="place-line place-line--reading place-line--sticky" data-place-line>
-      <div class="place-line__inner"><nav class="place-line__turn"><a class="kit-icon" href="/john-4" rel="next" id="next">Next</a></nav>
+      <div class="place-line__inner"><details class="line-list" data-line-list><summary>The LIT</summary></details>
+      <nav class="place-line__turn"><a class="kit-icon" href="/john-4" rel="next" id="next">Next</a></nav>
       <button type="button" class="place-line__notebook" data-desk-toggle aria-expanded="false" aria-controls="deskPanel" id="notebook">Notebook</button></div>
     </div>` : ""}
     <dialog id="picker"></dialog>
@@ -143,6 +145,7 @@ function draw({ reading = false, desk = false, line = true } = {}) {
     header,
     placeLine,
     menu: document.querySelector("details"),
+    list: document.querySelector("[data-line-list]"),
     aa: document.querySelector("[data-font-toggle]"),
     next: document.getElementById("next"),
     notebook: document.getElementById("notebook"),
@@ -239,7 +242,7 @@ test("it measures the header and the line, from which the line, the scroll paddi
     assert.equal(root.style.getPropertyValue("--stuck-line"), `${LINE}px`);
   }));
 
-test("a press in the line holds both, so ‹ › never slide away under the pointer; the reader's next scroll lets go", () =>
+test("a press in the header or the line holds both as they are, so ‹ › step with the line where it was; the reader's next scroll lets go", () =>
   withHeader({}, ({ win, top, next, text }) => {
     win.wheel();
     win.scrollTo(400);
@@ -251,15 +254,29 @@ test("a press in the line holds both, so ‹ › never slide away under the poin
     win.wheel();
     win.scrollTo(900);
     assert.equal(top(), "away afloat lifted", "a wheel is the reader's own: away again");
-    win.scrollTo(850);
+    // The header away. Had the press brought it back, the header would have
+    // covered the line at once and taken the click: a real press, in
+    // Chrome, stepped nowhere.
+    press(next);
+    next.dispatchEvent(new Event("focusin", { bubbles: true }));
+    assert.equal(top(), "away afloat lifted", "pressed while away: still away, the line where it was");
+    win.scrollTo(1300);
+    assert.equal(top(), "away afloat lifted", "› lands on the next part");
+    win.scrollTo(1000);
+    assert.equal(top(), "away afloat lifted", "‹ lands on the one before, a scroll up: still away");
+    win.wheel();
+    win.scrollTo(980);
+    assert.equal(top(), "afloat lifted", "the reader's own scroll up brings it back");
+    win.scrollTo(1100);
+    assert.equal(top(), "away afloat lifted");
     press(next);
     press(text);
-    win.scrollTo(1300);
-    assert.equal(top(), "away afloat lifted", "a press elsewhere lets go too");
+    win.scrollTo(1000);
+    assert.equal(top(), "afloat lifted", "a press elsewhere lets go too: a scroll up brings it back again");
   }));
 
-test("an open menu, Display tray, or dialog, or a keyboard's focus in the header or the line, holds it", () =>
-  withHeader({}, ({ win, top, menu, aa, picker, next }) => {
+test("a menu or the Display tray open in the header, or a keyboard's focus in it, brings it back and keeps it", () =>
+  withHeader({}, ({ win, top, menu, aa }) => {
     win.wheel();
     win.scrollTo(600);
     assert.equal(top(), "away afloat lifted");
@@ -272,21 +289,48 @@ test("an open menu, Display tray, or dialog, or a keyboard's focus in the header
     win.scrollTo(1300);
     assert.equal(top(), "afloat lifted", "the Display tray is open");
     aa.setAttribute("aria-expanded", "false");
-    picker.setAttribute("open", "");
+    win.wheel();
     win.scrollTo(1700);
-    assert.equal(top(), "afloat lifted", "the passage picker is open");
-    picker.removeAttribute("open");
-    win.wheel();
+    assert.equal(top(), "away afloat lifted");
+    aa.focus();
     win.scrollTo(2100);
-    assert.equal(top(), "away afloat lifted");
-    win.scrollTo(2000);
-    next.focus();
-    win.wheel();
+    assert.equal(top(), "afloat lifted", "a Tab into the faded header brings it back");
+    aa.blur();
     win.scrollTo(2500);
-    assert.equal(top(), "afloat lifted", "a keyboard in the line keeps it");
-    next.blur();
-    win.scrollTo(2900);
     assert.equal(top(), "away afloat lifted");
+  }));
+
+test("the line's list or search, a dialog, or a keyboard's focus in the line keeps the header as it is, shown or away", () =>
+  withHeader({}, ({ win, top, list, picker, next, placeLine }) => {
+    win.wheel();
+    win.scrollTo(600);
+    assert.equal(top(), "away afloat lifted");
+    picker.setAttribute("open", "");
+    win.scrollTo(500);
+    assert.equal(top(), "away afloat lifted", "the passage picker, drawn under the line: the line stays where it was");
+    picker.removeAttribute("open");
+    win.scrollTo(450);
+    assert.equal(top(), "afloat lifted", "closed, a scroll up brings it back");
+    picker.setAttribute("open", "");
+    win.scrollTo(900);
+    assert.equal(top(), "afloat lifted", "opened with the header showing, it stays");
+    picker.removeAttribute("open");
+    win.scrollTo(1000);
+    assert.equal(top(), "away afloat lifted");
+    list.open = true;
+    win.scrollTo(950);
+    assert.equal(top(), "away afloat lifted", "the line's list is open");
+    list.open = false;
+    placeLine.setAttribute("data-search-open", "");
+    win.scrollTo(900);
+    assert.equal(top(), "away afloat lifted", "the line's search is open");
+    placeLine.removeAttribute("data-search-open");
+    next.focus();
+    win.scrollTo(850);
+    assert.equal(top(), "away afloat lifted", "a keyboard's focus is in the line");
+    next.blur();
+    win.scrollTo(800);
+    assert.equal(top(), "afloat lifted", "and then a scroll up brings it back");
   }));
 
 test("the Notebook docked open beside the text holds nothing, though its button in the line says it's expanded", () =>

@@ -23,10 +23,15 @@
 // Study "all need to be accessible as a user scrolls"). Under 700px it isn't
 // drawn: the phone's two bars do its work.
 //
+// On /glossary and /about it is the contents line, which lists the page's
+// parts, names the one in view, and stays at the window's top too
+// (GlossaryLine.astro, AboutLine.astro; src/scripts/contents-line.js).
+//
 // where: placeOf()'s answer for this page (src/lib/places.mjs).
 // reading: the passage, on a chapter or an introduction ({ book, chapter,
 // studyHref }; ScriptureLayout.astro), which makes it the place line.
 import Icon from "./Icon.astro";
+import AboutLine from "./AboutLine.astro";
 import GlossaryLine from "./GlossaryLine.astro";
 import SearchBar from "./SearchBar.astro";
 import { bookKeyToLabel } from "../data/books.js";
@@ -100,6 +105,8 @@ const studyName = intro ? `Study ${bookName}` : `Study ${bookName} ${reading?.ch
   </div>
 ) : where.place === "learn" && where.row === "glossary" ? (
   <GlossaryLine />
+) : where.place === "about" && where.row === "lit" && !where.up ? (
+  <AboutLine place={place?.label} name={where.name} />
 ) : (
   <div class="place-line">
     <div class="place-line__inner">

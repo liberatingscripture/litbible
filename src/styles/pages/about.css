@@ -1,11 +1,12 @@
 /* =========================================================
    About page: an essay in the reading column, drawn with Featherboa's
    tokens. Its title is the page's one italic line ("Type": Fraunces's
-   italic, large, once on a front-door page). The contents' controls carry
-   the kit's own classes, and the disclosures take its plain look by name
-   (`.faq-q`), so this file says where they sit, and how big a disclosure's
-   question is: the Text size, following the Display tray as its answer
-   does, as /license's are.
+   italic, large, once on a front-door page). The disclosures take the
+   kit's plain look by name (`.faq-q`), so this file says where they sit,
+   and how big a disclosure's question is: the Text size, following the
+   Display tray as its answer does, as /license's are. The line under the
+   header that lists the sections, and Back to top, are the contents line's
+   (src/styles/contents-line.css; AboutLine.astro).
    ========================================================= */
 
 /* The page follows the Display tray's text size and line spacing through
@@ -150,141 +151,9 @@
   margin-top: var(--space-9);
 }
 
-.about-faq .about-back {
-  margin-top: var(--space-7);
-}
-
-/* The last "Back to top" follows the article, outside its sections; it
-   sits in the text's column, as the others do. */
-.about-page > .about-back {
-  max-width: calc(60 * var(--ch));
-  margin-inline: auto;
-}
-
-/* =========================================================
-   Contents: sticky, always open on a computer, behind a toggle on a phone
-   ========================================================= */
-
-.about-toc {
-  position: sticky;
-  /* Under the header while that shows (header.css, "The header that comes
-     back"), whose height the page's scroll padding adds to every jump. */
-  top: calc(var(--header-shown, 0px) + var(--space-4));
-  z-index: 10;
-  transition: top var(--dur-settled) var(--ease);
-  margin: var(--space-5) auto var(--space-4);
-  max-width: calc(60 * var(--ch));
-
-  /* Anchor math: keeps a jump target below the sticky contents. */
-  --toc-top-gap: var(--space-4);
-}
-
-@media (min-width: 901px) {
-  .about-toc {
-    max-width: calc(65 * var(--ch));
-  }
-}
-
-:root[data-top~="away"] .about-toc {
-  transition: top var(--dur-settled-out) var(--ease);
-}
-
-/* An opaque panel, so the text it passes over never shows through. */
-.about-toc__inner {
-  background: var(--color-page);
-  border: 1px solid var(--color-hairline);
-  border-radius: var(--radius-float);
-  overflow: hidden;
-}
-
-.about-toc__bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-3);
-}
-
-.about-toc__label {
-  margin: 0;
-  font-family: var(--font-control);
-  font-weight: 600;
-  font-size: calc(var(--size-small-label) * var(--reading-scale, 1));
-  line-height: var(--leading-small-label);
-  color: var(--color-text-3);
-}
-
-/* The toggle is the kit's plain button, on a phone only, in place of the
-   label: "On this page" and its chevron, across the bar as the FAQs'
-   questions are, the chevron turning when the tray is open (a chevron may
-   not stand alone in the kit). */
-.about-toc__toggle {
-  display: none;
-}
-
-.about-toc__toggle[aria-expanded="true"] .icon {
-  transform: rotate(180deg);
-}
-
-.about-toc__tray {
-  padding: 0 var(--space-3) var(--space-3);
-}
-
-.about-toc__list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-/* A computer: the tray is always there, whatever the hidden attribute says. */
-@media (min-width: 901px) {
-  .about-toc__tray {
-    display: block !important;
-  }
-}
-
-/* A phone: a compact bar, the tray toggled. */
-@media (max-width: 900px) {
-  .about-toc {
-    top: calc(var(--header-shown, 0px) + var(--space-2));
-    margin: var(--space-4) auto var(--space-3);
-    --toc-top-gap: var(--space-2);
-  }
-
-  .about-toc__label {
-    display: none;
-  }
-
-  .about-toc__toggle {
-    display: inline-flex;
-    width: 100%;
-    justify-content: space-between;
-  }
-
-  .about-toc__tray {
-    border-top: 1px solid var(--color-hairline);
-  }
-
-  .about-toc__list {
-    flex-direction: column;
-  }
-
-  .about-toc .about-toc__cta {
-    width: 100%;
-    justify-content: center;
-  }
-}
-
-/* A jump target stays clear of the sticky contents. */
-.about-page h2[id] {
-  scroll-margin-top: calc(var(--space-9) + var(--space-8));
-}
-
-@media (max-width: 900px) {
-  .about-page h2[id] {
-    scroll-margin-top: calc(var(--space-9) + var(--space-6) + var(--space-1));
-  }
+/* A link to a section or a heading lands this far below the header and
+   the line (the page's scroll padding, header.css), as the glossary's
+   entries do. */
+.about-page :is(h2, h3)[id] {
+  scroll-margin-top: var(--space-6);
 }

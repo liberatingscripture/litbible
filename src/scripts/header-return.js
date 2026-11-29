@@ -11,22 +11,24 @@
 //   phone bars' rule and nudge. Nothing leaves before the reader first
 //   scrolls, touches, clicks, or types, so a link to a verse or an entry
 //   arrives with the header showing.
-// - It never leaves while one of its menus, the search strip, the Display
-//   tray, the menu sheet, the passage picker, or a phone's sheet is open,
-//   nor while the list or the search of the line under it is, nor while a
-//   keyboard's focus is in either. A hidden header has faded where it was,
-//   as the phone's bars do, so focus still reaches it and brings it back.
-// - A press in the header or the line holds both until the reader next
-//   scrolls, touches, clicks, or types elsewhere: the place line's ‹ › land
-//   on the next chapter by a scroll down, and the line must not slide up
-//   from under the pointer that pressed it.
+// - It comes back, and stays, while one of its menus, the search strip, or
+//   the Display tray is open, or while a keyboard's focus is in it. A hidden
+//   header has faded where it was, as the phone's bars do, so focus still
+//   reaches it and brings it back.
+// - The header and the line stay as they are, shown or away, while the
+//   line's list or search is open, the menu sheet, the passage picker, or a
+//   phone's sheet is, or a keyboard's focus is in the line; and after a
+//   press in either, until the reader next scrolls, touches, clicks, or
+//   types elsewhere. The line's ‹ › then step from part to part with the
+//   line where it was: had the header come back as the button was pressed,
+//   it would have covered the button and taken the click.
 // - The page's own moves aren't the reader's (`stepped`): a scroll that
 //   holds the reader's line (keepReadingPlace; a chapter read on into
 //   above, which read-on.js announces just before) changes nothing, and a
 //   jump of more than a window brings the header back only going up.
 // - It measures the header and the line that stays under it
-//   (.place-line--sticky: the Read page's place line from 700px, and the
-//   glossary's) as --stuck-header and --stuck-line on <html>,
+//   (.place-line--sticky: the Read page's place line from 700px, the
+//   glossary's, and About's) as --stuck-header and --stuck-line on <html>,
 //   from which header.css places that line under the header while it shows,
 //   gives the page its scroll padding (a link to a verse or a heading stops
 //   below both), and Study pins the Notebook below them.
@@ -108,15 +110,24 @@ export function start({ doc = globalThis.document, win = globalThis.window, hold
    *  rather than one over it, and holds nothing. */
   const opened = (el) => Boolean(el?.querySelector('[aria-expanded="true"]:not([data-desk-toggle]), details[open]'));
 
-  const held = () =>
-    !engaged ||
+  /** What brings the header back and keeps it: the time before the reader
+   *  first scrolls or presses, one of its menus, its search strip, or the
+   *  Display tray open, or a keyboard's focus in it (a hidden header has
+   *  faded where it was, so a Tab still reaches it). */
+  const shows = () => !engaged || opened(header) || keyboardIn(header);
+
+  /** What holds the header and the line as they are, shown or away: a press
+   *  in either, the line's list or search open, a dialog or a sheet open
+   *  over the page, or a keyboard's focus in the line. Bringing the header
+   *  back then would slide the line down from under the pointer that
+   *  pressed it (the press would land on the header, which takes clicks
+   *  again at once), or away from a passage picker opened under it. */
+  const keeps = () =>
     pressed ||
-    opened(header) ||
     opened(line) ||
     Boolean(line?.hasAttribute("data-search-open")) ||
     doc.querySelector("dialog[open]") !== null ||
     root.hasAttribute("data-sheet-open") ||
-    keyboardIn(header) ||
     keyboardIn(line);
 
   function measure() {
@@ -138,9 +149,9 @@ export function start({ doc = globalThis.document, win = globalThis.window, hold
       root.removeAttribute("data-top");
       return;
     }
-    const hold = rebase || holding();
+    const hold = rebase || holding() || keeps();
     rebase = false;
-    state = stepped({ y, last, height: win.innerHeight, mark: state.mark, home: home(), away: state.away, held: held(), hold });
+    state = stepped({ y, last, height: win.innerHeight, mark: state.mark, home: home(), away: state.away, held: shows(), hold });
     last = y;
     root.setAttribute("data-top", topValue({ ...state, lifted: y > place() + 0.5 }));
   }

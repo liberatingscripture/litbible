@@ -383,53 +383,12 @@
   margin-left: var(--space-6);
 }
 
-/* ---------- The line's list ("Glossary ▾"; GlossaryLine.astro) ----------
-   The line stays at the window's top, under the header while that shows
-   (.place-line--sticky, header.css's "The header that comes back"). */
+/* ---------- The order switch, at the top of "Glossary ▾" ----------
+   The line and its list are the contents line's (src/styles/contents-line.css,
+   which the page imports, and GlossaryLine.astro); the order switch is the
+   glossary's own. */
 
-.place-line--glossary .place-line__trail {
-  flex-wrap: nowrap;
-  align-items: center;
-  gap: var(--space-1);
-}
-
-.gloss-menu {
-  position: relative;
-}
-
-.gloss-menu__button {
-  list-style: none;
-  cursor: pointer;
-}
-
-.gloss-menu__button::-webkit-details-marker {
-  display: none;
-}
-
-.gloss-menu[open] .gloss-menu__button .icon {
-  transform: rotate(180deg);
-}
-
-.gloss-menu__panel {
-  position: absolute;
-  top: calc(100% + var(--space-1));
-  left: 0;
-  z-index: 30;
-  box-sizing: border-box;
-  width: max-content;
-  min-width: 16rem;
-  max-width: calc(100vw - var(--space-4));
-  max-height: min(70vh, 32rem);
-  overflow-y: auto;
-  padding: var(--space-2);
-  background: var(--color-float);
-  border: 1px solid var(--color-float-edge);
-  border-radius: var(--radius-float);
-  box-shadow: var(--shadow-float);
-  font-family: var(--font-control);
-}
-
-.gloss-menu__order {
+.gloss-order {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
@@ -438,82 +397,14 @@
   border-bottom: 1px solid var(--color-hairline);
 }
 
-.gloss-menu__order[hidden],
-.gloss-menu__list[hidden] {
+.gloss-order[hidden] {
   display: none;
 }
 
-.gloss-menu__order-label {
+.gloss-order__label {
   font-size: var(--size-small-label);
   line-height: var(--leading-small-label);
   color: var(--color-text-2);
-}
-
-.gloss-menu__list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.gloss-menu__list .kit-row {
-  display: flex;
-  width: 100%;
-}
-
-.place-line--glossary [data-gloss-current] {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* ---------- Back to top ----------
-   Sits at the window's foot once the first entry has scrolled away
-   (glossary-line.js adds .is-visible); with no script it never shows. It
-   stays while the reader scrolls, so it has the float's surface and edge
-   but no shadow, which only what goes away wears ("Surfaces"; Checkpoint
-   A). */
-
-.gloss-top {
-  position: fixed;
-  right: var(--space-4);
-  bottom: var(--space-4);
-  z-index: 15;
-  display: none;
-  background: var(--color-float);
-  border: 1px solid var(--color-float-edge);
-  border-radius: var(--radius-float);
-}
-
-.gloss-top.is-visible {
-  display: block;
-}
-
-/* ---------- A phone ----------
-   Each word of the LIT's pair on its own line, the slash becoming the break
-   between them; the pair stacks, the copy-link button under it. */
-
-@media (max-width: 780px) {
-  .gloss-top {
-    right: var(--space-3);
-    bottom: var(--space-3);
-  }
-}
-
-/* On a narrow phone the list hangs from the line's own edges, not from
-   "Glossary ▾," so it stays inside the window whatever its words' width
-   (from "Glossary," 62px in, its own width ran 46px past a 320px window). */
-@media (max-width: 480px) {
-  .gloss-menu {
-    position: static;
-  }
-
-  .gloss-menu__panel {
-    left: var(--space-2);
-    right: var(--space-2);
-    width: auto;
-    min-width: 0;
-    max-width: none;
-  }
 }
 
 /* OpenDyslexic only (src/styles/CLAUDE.md, the font's rule 3): its
@@ -524,20 +415,7 @@ html[data-font="dyslexic"] .entry-title {
   font-size: min(calc(var(--size-heading) * var(--heading-scale, 1)), 7vw);
 }
 
-/* ---------- Night ---------- */
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .gloss-menu__panel {
-    box-shadow: none;
-  }
-}
-
-:root[data-theme="dark"] .gloss-menu__panel {
-  box-shadow: none;
-}
-
 @media print {
-  .gloss-top,
   .entry-link,
   .entry-places,
   .entry-occ__all {

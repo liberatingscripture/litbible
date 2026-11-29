@@ -73,13 +73,14 @@ test("what wears the shadow is a float: the float's surface in the same rule", (
   assert.deepEqual(bad, []);
 });
 
-test("what stays while the page scrolls casts no shadow: the glossary's Back to top (Checkpoint A)", () => {
-  const glossary = styleSources().find((s) => s.rel === "src/styles/pages/glossary.css");
-  assert.ok(glossary, "glossary.css is read");
-  for (const d of declarations(glossary.css)) {
+test("what stays while the page scrolls casts no shadow: the glossary's and About's Back to top (Checkpoint A)", () => {
+  const contents = styleSources().find((s) => s.rel === "src/styles/contents-line.css");
+  assert.ok(contents, "contents-line.css is read");
+  assert.match(contents.css, /\.back-to-top \{/, "Back to top is drawn there");
+  for (const d of declarations(contents.css)) {
     if (d.prop !== "box-shadow") continue;
     const rule = d.context[d.context.length - 1] || "";
-    assert.doesNotMatch(rule, /\.gloss-top/, `${rule} { box-shadow: ${d.value} }`);
+    assert.doesNotMatch(rule, /\.back-to-top/, `${rule} { box-shadow: ${d.value} }`);
   }
 });
 

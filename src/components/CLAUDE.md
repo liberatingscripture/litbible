@@ -63,19 +63,25 @@ introduction on a phone has the phone's two bars instead
   scroll inside themselves) stays at the window's top, leaves on a scroll
   down past its place (rising 8px and fading at Settled, as the phone's
   bars do, and taking no clicks), and comes back on any scroll up. **The
-  lines the reader works stay too** (`place-line--sticky`: the place line
-  and the glossary's), at the window's top while the header is away and
-  under it while it shows (`--header-shown`). It never leaves before the
-  reader's own first scroll or press, while a menu, the Display tray,
-  search, or a dialog is open, while keyboard focus is in the header or the
-  line, or after a press in either until the reader's next scroll or press
-  elsewhere, so ‹ › never slide away under the pointer. The page's own
-  scrolls (`keepReadingPlace`, a chapter read on into above) change
-  nothing, and a jump of more than a window shows it only going up. The
-  script measures both (`--stuck-header`, `--stuck-line`), and the root's
-  scroll padding is their sum: a link lands below them, a page's own
-  `scroll-margin-top` is only its breathing room, and the Notebook pins
-  below them. A phone's reading page keeps its two bars
+  lines the reader works stay too** (`place-line--sticky`: the place line,
+  the glossary's, and About's), at the window's top while the header is away and
+  under it while it shows (`--header-shown`). Two kinds of hold: the
+  header **shows** before the reader's own first scroll or press, and
+  comes back and stays while one of its menus, its search, or the Display
+  tray is open or a keyboard's focus is in it; the header and the line
+  **stay as they are**, shown or away, while the line's list or search, a
+  dialog, or a sheet is open, while a keyboard's focus is in the line, and
+  after a press in either until the reader's next scroll or press
+  elsewhere. So ‹ › step with the line where it was: a header that came
+  back under the pointer would cover the line at once and take the click.
+  The page's own scrolls (`keepReadingPlace`, a chapter read on into
+  above) change nothing, and a jump of more than a window shows it only
+  going up. The script measures both (`--stuck-header`, `--stuck-line`),
+  and the root's scroll padding is their sum whether the header shows or
+  not: a link lands below where the header comes back to (links scroll
+  smoothly, a frame at a time, so the header may come back on the way), a
+  page's own `scroll-margin-top` is only its breathing room, and the
+  Notebook pins below them. A phone's reading page keeps its two bars
   (`src/layouts/CLAUDE.md`). Without JavaScript the header scrolls away
   and the line sticks at the top.
 - **The menu sheet** (`MenuSheet.astro`, drawn by SiteHeader after the
@@ -109,10 +115,19 @@ introduction on a phone has the phone's two bars instead
 - **The line under the header** (`PlaceLine.astro`; HD-14, HD-22) is on
   every page but Home and Study's own pages. On a chapter or an
   introduction it is the place line (`readingLine`; `src/layouts/CLAUDE.md`).
-  On /glossary it is `GlossaryLine.astro` ("Learn / Glossary ▾ / trust": a
-  native `<details>` list of the entries with the order switch, the entry in
-  view, and ‹ ›; `src/scripts/glossary-line.js`), sticky under the header.
-  Elsewhere it names the place and the page ("Learn / Glossary"), or the page alone for a page in
+  On /glossary and /about it is **the contents line**, sticky under the
+  header (`src/scripts/contents-line.js`): the page's name opens a native
+  `<details>` list of its parts, the part in view is named after it, ‹ ›
+  step from part to part, and the page's Back to top floats at the
+  window's foot once the first part has scrolled away. The glossary's is
+  `GlossaryLine.astro` ("Learn / Glossary ▾ / trust": the entries, with
+  the order switch, `glossary-line.js`); About's is `AboutLine.astro`
+  ("About / The LIT ▾ / About this site": the page's four sections, which
+  took the place of its contents panel and of the "Back to top" links at
+  the sections' ends; BVJ, Checkpoint A; `about-line.js`). **Its
+  stylesheet, `src/styles/contents-line.css`, is the page's to import**:
+  PlaceLine is on every page, and a component's stylesheet goes wherever
+  the component is imported. Elsewhere it names the place and the page ("Learn / Glossary"), or the page alone for a page in
   no place, the place a link up when the page is inside a row ("Learn /
   Articles" over an article). Its right end takes one or two of the page's
   main commands through Layout's `place-line` slot (none does yet); nothing

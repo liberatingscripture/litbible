@@ -37,13 +37,22 @@ export function returnsHere({ desk, reading, phone }) {
  *
  * - `hold`: a scroll the page made to keep the reader's line where it was
  *   (keepReadingPlace, as the Display tray changes the size; a chapter read
- *   on into above). It neither hides the header nor brings it back: the
- *   reader didn't move.
+ *   on into above), or any scroll while something holds the header and the
+ *   line as they are (header-return.js: a press in either, the line's list
+ *   or search open, a dialog or a sheet open, a keyboard's focus in the
+ *   line). It neither hides the header nor brings it back: the reader
+ *   didn't move, or the line must not move from under the pointer that
+ *   pressed it.
  * - A jump, more than a window's height between two frames (`last` to `y`;
- *   a link to a verse or an entry, the place line's ‹ › landing on a
- *   chapter). Up, it brings the header back, as any scroll up does; down,
- *   it leaves the header as it was, so a reader who pressed a link in the
- *   header or the line, which hold both (`held`), still has them.
+ *   a chapter the place line's ‹ › land on, a link's scroll where the
+ *   reader turned smooth scrolling off). Up, it brings the header back, as
+ *   any scroll up does; down, it leaves the header as it was. Either way
+ *   the link lands below where the header comes back to, since the scroll
+ *   padding always counts it (header.css).
+ *
+ * `held` brings the header back and keeps it there: the time before the
+ * reader first scrolls or presses, a menu or the Display tray open in it,
+ * a keyboard's focus in it.
  *
  * @param {{ y: number, last: number, height: number, mark: number, home: number, away: boolean, held: boolean, hold?: boolean, nudge?: number }} s
  * @returns {{ afloat: boolean, away: boolean, mark: number }}

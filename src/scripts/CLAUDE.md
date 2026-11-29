@@ -61,9 +61,12 @@ From the root's project tree.
                      #   verse-image, which draws and
                      #   hands on "Share image…"; panel-flyout, the one
                      #   flyout row the panels share; glossary-entry-links, the
-                     #   copy-link buttons on /glossary; glossary-line, its line under
-                     #   the header (the entry in view, ‹ ›, the order switch,
-                     #   Back to top); glossary-selection,
+                     #   copy-link buttons on /glossary; contents-line, the
+                     #   line under the header on a page read in parts (the
+                     #   part in view, ‹ ›, the list, Back to top), whose
+                     #   hosts are glossary-line (the glossary's, with its
+                     #   order switch) and about-line (About's sections;
+                     #   `src/components/CLAUDE.md`); glossary-selection,
                      #   its selection panel; panel-pieces, what every
                      #   panel is built from; keep-reading-place,
                      #   which holds the reader's line through a reflow;

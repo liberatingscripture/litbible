@@ -10,6 +10,8 @@ import { gatedOccurrences } from "../lib/alignment-gate.mjs";
 import { compareGlossaryLabels, glossarySortKey } from "../lib/glossary-sort.mjs";
 import GlossaryPair from "../components/GlossaryPair.astro";
 import GlossaryGreek from "../components/GlossaryGreek.astro";
+// The line under the header and Back to top (GlossaryLine.astro).
+import "../styles/contents-line.css";
 import "../styles/pages/glossary.css";
 
 // `draft: true` entries stay in the collection (build-alignment.mjs seeds off
@@ -408,10 +410,10 @@ const entries = await Promise.all(
     </section>
   </div>
 
-  {/* Back to top: shown by the line's script once the first entry has
-      scrolled away; with no script it never shows (the line's list reaches
-      every entry). */}
-  <div class="gloss-top" data-gloss-top data-pagefind-ignore>
+  {/* Back to top: shown by the line's script (contents-line.js) once the
+      first entry has scrolled away; with no script it never shows (the
+      line's list reaches every entry). */}
+  <div class="back-to-top" data-line-top data-pagefind-ignore>
     <button type="button" class="kit-btn kit-btn--plain"><Icon name="up" />Back to top</button>
   </div>
 

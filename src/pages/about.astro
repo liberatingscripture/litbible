@@ -1,6 +1,8 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import Icon from "../components/Icon.astro";
+// The line under the header and Back to top (AboutLine.astro).
+import "../styles/contents-line.css";
 import "../styles/pages/about.css";
 import { scanDraftChapters } from "../lib/draft-chapters.mjs";
 import { joinList, unfinishedTexts } from "../lib/chapter-nav.mjs";
@@ -43,7 +45,7 @@ const unfinishedList = joinList(unfinished);
     {/* HERO: question + short answer + arc */}
     <header class="about-hero" id="top">
       <div class="about-hero__inner">
-        <h1 class="about-hero__title">So… who am I?</h1>
+        <h1 class="about-hero__title" id="about-title">So… who am I?</h1>
 
         <div class="about-hero__answer">
           <p>
@@ -54,44 +56,6 @@ const unfinishedList = joinList(unfinished);
         </div>
       </div>
     </header>
-
-    <nav class="about-toc" aria-label="On this page">
-      <div class="about-toc__inner">
-        <div class="about-toc__bar">
-          <p class="about-toc__label">On this page</p>
-
-          <button
-            class="about-toc__toggle kit-btn kit-btn--plain"
-            type="button"
-            aria-expanded="false"
-            aria-controls="about-toc-tray"
-          >
-            On this page<Icon name="down" />
-          </button>
-        </div>
-
-        <div class="about-toc__tray" id="about-toc-tray" hidden>
-          <ul class="about-toc__list">
-            <li>
-              <a class="about-toc__cta kit-btn kit-btn--tinted" href="#about-translator"
-                >About the translator</a
-              >
-            </li>
-            <li>
-              <a class="about-toc__cta kit-btn kit-btn--tinted" href="#about-lit"
-                >About the LIT Bible</a
-              >
-            </li>
-            <li>
-              <a class="about-toc__cta kit-btn kit-btn--tinted" href="#about-site"
-                >About this site</a
-              >
-            </li>
-            <li><a class="about-toc__cta kit-btn kit-btn--tinted" href="#faq">FAQs</a></li>
-          </ul>
-        </div>
-      </div>
-    </nav>
 
     {/* CONTENT: stacked sections */}
     <section class="about-body" aria-labelledby="about-translator">
@@ -226,9 +190,6 @@ const unfinishedList = joinList(unfinished);
           >Liberating Scripture Collective</a
         >, a 501(c)(3) nonprofit that stewards the LIT and the open-access,
         trauma-informed resources growing up around it.
-      </p>
-      <p class="about-back">
-        <a href="#top">Back to top</a>
       </p>
     </section>
 
@@ -453,9 +414,6 @@ const unfinishedList = joinList(unfinished);
         >
       </p>
 
-      <p class="about-back">
-        <a href="#top">Back to top</a>
-      </p>
     </section>
 
     <section class="about-body about-site" aria-labelledby="about-site">
@@ -513,9 +471,6 @@ const unfinishedList = joinList(unfinished);
         meant to be read.
       </p>
 
-      <p class="about-back">
-        <a href="#top">Back to top</a>
-      </p>
     </section>
 
     <section class="about-body about-faq" aria-labelledby="faq">
@@ -786,49 +741,13 @@ const unfinishedList = joinList(unfinished);
       </div>
     </section>
 
-    <p class="about-back">
-      <a href="#top">Back to top</a>
-    </p>
   </article>
 
-  <script>
-    (() => {
-      const toc = document.querySelector(".about-toc");
-      if (!toc) return;
+  {/* Back to top: shown by the line's script (contents-line.js) once the
+      first section has scrolled away; with no script it never shows (the
+      line's list reaches every section). */}
+  <div class="back-to-top" data-line-top data-pagefind-ignore>
+    <button type="button" class="kit-btn kit-btn--plain"><Icon name="up" />Back to top</button>
+  </div>
 
-      const toggle = toc.querySelector(".about-toc__toggle");
-      const tray = toc.querySelector("#about-toc-tray");
-      const links = toc.querySelectorAll('a[href^="#"]');
-
-      // Type narrowing + safety
-      if (!(toggle instanceof HTMLButtonElement)) return;
-      if (!(tray instanceof HTMLElement)) return;
-
-      const openTray = () => {
-        toggle.setAttribute("aria-expanded", "true");
-        toc.classList.add("is-open");
-        tray.hidden = false;
-      };
-
-      const closeTray = () => {
-        toggle.setAttribute("aria-expanded", "false");
-        toc.classList.remove("is-open");
-        tray.hidden = true;
-      };
-
-      toggle.addEventListener("click", () => {
-        const isOpen = toggle.getAttribute("aria-expanded") === "true";
-        if (isOpen) closeTray();
-        else openTray();
-      });
-
-      links.forEach((a) => {
-        a.addEventListener("click", () => closeTray());
-      });
-
-      document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") closeTray();
-      });
-    })();
-  </script>
 </Layout>

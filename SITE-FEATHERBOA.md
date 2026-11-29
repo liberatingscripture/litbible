@@ -2851,8 +2851,10 @@ a section above, this one holds.
   else.” On the place line (Q85): “The place line should move with it;
   scripture picker, < and > buttons, magnifying glass, Study [book chapter]
   all need to be accessible as a user scrolls.” Built: on every page but
-  Study's own the header comes back, with the Read page's place line and
-  the glossary's line under it; a phone's reading page keeps its two bars.
+  Study's own the header comes back, with the line the reader works under
+  it (the Read page's place line, the glossary's, and About's); a phone's
+  reading page keeps its two bars. A press in that line keeps the header
+  as it is, shown or away, so ‹ › step with the line where it was.
 - **/read is the Read page with the books** (BVJ, Q169: “The /read page
   should be what opens when someone clicks ‘read’ in the header. But it
   should look like the scripture page, including the places line and
@@ -2865,7 +2867,9 @@ a section above, this one holds.
 - **/about's sticky line is the glossary's**, back to top included (BVJ:
   “The sticky TOC on the /about page wasn't updated. It should match the
   design of the sticky line on /glossary, including the back to top button
-  like on /glossary.”). To be built.
+  like on /glossary.”). Built: "About / The LIT ▾ / About this site," the
+  glossary's own line over About's four sections, and Back to top floating
+  as the glossary's does, in place of the links at the sections' ends.
 - **Justify is drawn unavailable where it can't apply, and the words say
   “left aligned”** (BVJ, Q106: “It should be disabled visibly. It’s left
   aligned, not ‘ragged.’”). **The Display tray's group headings are set

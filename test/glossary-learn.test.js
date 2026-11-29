@@ -121,19 +121,22 @@ test("Where it appears: today's numbers, in the margin on a computer, under the 
 test("the line: Learn / Glossary / the entry in view, ‹ ›, and the order switch in the list", () => {
   assert.match(line, />Learn</);
   assert.match(line, /Glossary/);
-  assert.match(line, /data-gloss-current/);
-  assert.match(line, /data-gloss-step="-1"/);
-  assert.match(line, /data-gloss-step="1"/);
+  // The contents line's hooks (src/scripts/contents-line.js, which About's
+  // line shares; test/contents-line.test.js drives it).
+  assert.match(line, /data-line-current/);
+  assert.match(line, /data-line-step="-1"/);
+  assert.match(line, /data-line-step="1"/);
   assert.match(line, /data-order="lit"/);
   assert.match(line, /data-order="traditional"/);
   // Without JS the list still reaches every entry, and the switch waits hidden.
-  assert.match(line, /<details class="gloss-menu"/);
+  assert.match(line, /<details class="line-list" data-line-list>/);
   assert.match(line, /data-gloss-order hidden/);
-  assert.match(line, /data-gloss-turn hidden/);
+  assert.match(line, /data-line-turn hidden/);
   assert.match(lineJs, /orderBox\.hidden = false/);
+  assert.match(lineJs, /contentsLine\(/);
   // The line stays at the window's top as the page scrolls, under the
   // header while that shows (header.css, "The header that comes back").
-  assert.match(line, /class="place-line place-line--glossary place-line--sticky"/);
+  assert.match(line, /class="place-line place-line--glossary place-line--contents place-line--sticky"/);
   assert.match(read("src/styles/header.css"), /\.place-line--sticky \{\s*position: sticky;\s*top: var\(--header-shown\);/);
 });
 

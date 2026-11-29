@@ -1,0 +1,63 @@
+---
+// The line under the header on /about (BVJ, Featherboa's Checkpoint A: “The
+// sticky TOC on the /about page wasn't updated. It should match the design
+// of the sticky line on /glossary, including the back to top button like on
+// /glossary.”): "About / The LIT ▾ / About this site", the third part naming
+// the section in view while the reader scrolls, and ‹ › stepping from
+// section to section. "The LIT ▾" lists the page's four sections, in place
+// of the contents panel the page had under its title ("On this page"), with
+// that panel's words. It is the contents line, as the glossary's is
+// (GlossaryLine.astro; src/scripts/contents-line.js, through about-line.js),
+// and its stylesheet is the page's to import (src/styles/contents-line.css,
+// about.astro), with the page's Back to top.
+//
+// Without JavaScript the list is a native disclosure that still reaches
+// every section; the section's name and ‹ › wait hidden. PlaceLine.astro
+// draws this for /about alone, and passes the place's and the page's names
+// from src/lib/places.mjs.
+//
+// SECTIONS: each is an <h2> on the page, by its id (test/contents-line.test.js
+// holds them to about.astro).
+import Icon from "./Icon.astro";
+
+const SECTIONS = [
+  { id: "about-translator", label: "About the translator" },
+  { id: "about-lit", label: "About the LIT Bible" },
+  { id: "about-site", label: "About this site" },
+  { id: "faq", label: "FAQs" },
+];
+
+const { place, name } = Astro.props;
+---
+
+<div class="place-line place-line--about place-line--contents place-line--sticky" data-place-line data-about-line data-pagefind-ignore>
+  <div class="place-line__inner">
+    <div class="place-line__trail">
+      <span class="place-line__place">{place}</span><span class="sr-only">, </span><span
+        class="place-line__sep"
+        aria-hidden="true">/</span>
+      <details class="line-list" data-line-list>
+        <summary class="kit-btn kit-btn--plain line-list__button">
+          <span class="place-line__page">{name}</span><Icon name="down" />
+        </summary>
+        <div class="line-list__panel">
+          <ul class="line-list__rows" aria-label="On this page">
+            {SECTIONS.map((s) => (
+              <li><a class="kit-row" href={`#${s.id}`} data-line-target={s.id}>{s.label}</a></li>
+            ))}
+          </ul>
+        </div>
+      </details>
+      <span class="place-line__sep" aria-hidden="true" data-line-sep hidden>/</span>
+      <span class="place-line__page" data-line-current hidden></span>
+    </div>
+    <nav class="place-line__turn" aria-label="Sections" data-line-turn hidden>
+      <button class="kit-icon" type="button" aria-label="Previous section" data-line-step="-1"><Icon name="back" /></button>
+      <button class="kit-icon" type="button" aria-label="Next section" data-line-step="1"><Icon name="forward" /></button>
+    </nav>
+  </div>
+</div>
+
+<script>
+  import "../scripts/about-line.js";
+</script>

@@ -4,7 +4,11 @@
 // HD-16): "Learn / Glossary ▾ / trust", the third part naming the entry in
 // view while the reader scrolls, and ‹ › stepping from entry to entry.
 // "Glossary ▾" lists the entries, with the order switch (by the LIT word or
-// by the traditional word) at its top, in place of the old jump list.
+// by the traditional word) at its top, in place of the old jump list. It is
+// the contents line (src/scripts/contents-line.js), which About's line shares
+// (AboutLine.astro); its stylesheet, src/styles/contents-line.css, is the
+// page's to import (glossary.astro), since PlaceLine.astro is on every page
+// and a component's stylesheet goes wherever the component is imported.
 //
 // Without JavaScript the list is a native disclosure: it still reaches every
 // entry (the LIT order), and the line names the page. The switch, the entry's
@@ -24,42 +28,42 @@ const byTraditional = [...entries].sort((a, b) =>
 const nameOf = (e: (typeof entries)[number]) => e.data.lit.split(" / ")[0];
 ---
 
-<div class="place-line place-line--glossary place-line--sticky" data-place-line data-gloss-line data-pagefind-ignore>
+<div class="place-line place-line--glossary place-line--contents place-line--sticky" data-place-line data-gloss-line data-pagefind-ignore>
   <div class="place-line__inner">
     <div class="place-line__trail">
       <span class="place-line__place">Learn</span><span class="sr-only">, </span><span
         class="place-line__sep"
         aria-hidden="true">/</span>
-      <details class="gloss-menu" data-gloss-menu>
-        <summary class="kit-btn kit-btn--plain gloss-menu__button">
+      <details class="line-list" data-line-list>
+        <summary class="kit-btn kit-btn--plain line-list__button">
           <span class="place-line__page">Glossary</span><Icon name="down" />
         </summary>
-        <div class="gloss-menu__panel">
-          <div class="gloss-menu__order" data-gloss-order hidden>
-            <span class="gloss-menu__order-label" id="gloss-order-label">Order by</span>
+        <div class="line-list__panel">
+          <div class="gloss-order" data-gloss-order hidden>
+            <span class="gloss-order__label" id="gloss-order-label">Order by</span>
             <div class="kit-choices" role="group" aria-labelledby="gloss-order-label">
               <button class="kit-tab" type="button" data-order="lit" aria-pressed="true">LIT word</button>
               <button class="kit-tab" type="button" data-order="traditional" aria-pressed="false">Traditional word</button>
             </div>
           </div>
-          <ul class="gloss-menu__list" data-gloss-list="lit" aria-label="Entries by the LIT word">
+          <ul class="line-list__rows" data-gloss-list="lit" aria-label="Entries by the LIT word">
             {byLit.map((e) => (
-              <li><a class="kit-row" href={`#${e.data.id}`} data-gloss-target={e.data.id}>{e.data.litMenu}</a></li>
+              <li><a class="kit-row" href={`#${e.data.id}`} data-line-target={e.data.id}>{e.data.litMenu}</a></li>
             ))}
           </ul>
-          <ul class="gloss-menu__list" data-gloss-list="traditional" aria-label="Entries by the traditional word" hidden>
+          <ul class="line-list__rows" data-gloss-list="traditional" aria-label="Entries by the traditional word" hidden>
             {byTraditional.map((e) => (
-              <li><a class="kit-row" href={`#${e.data.id}`} data-gloss-target={e.data.id}>{e.data.menuTraditional ?? e.data.traditional}</a></li>
+              <li><a class="kit-row" href={`#${e.data.id}`} data-line-target={e.data.id}>{e.data.menuTraditional ?? e.data.traditional}</a></li>
             ))}
           </ul>
         </div>
       </details>
-      <span class="place-line__sep" aria-hidden="true" data-gloss-sep hidden>/</span>
-      <span class="place-line__page" data-gloss-current hidden></span>
+      <span class="place-line__sep" aria-hidden="true" data-line-sep hidden>/</span>
+      <span class="place-line__page" data-line-current hidden></span>
     </div>
-    <nav class="place-line__turn" aria-label="Entries" data-gloss-turn hidden>
-      <button class="kit-icon" type="button" aria-label="Previous entry" data-gloss-step="-1"><Icon name="back" /></button>
-      <button class="kit-icon" type="button" aria-label="Next entry" data-gloss-step="1"><Icon name="forward" /></button>
+    <nav class="place-line__turn" aria-label="Entries" data-line-turn hidden>
+      <button class="kit-icon" type="button" aria-label="Previous entry" data-line-step="-1"><Icon name="back" /></button>
+      <button class="kit-icon" type="button" aria-label="Next entry" data-line-step="1"><Icon name="forward" /></button>
     </nav>
     {/* Entry names for the line, so the script needn't read them off the page */}
     <script

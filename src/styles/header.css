@@ -656,8 +656,8 @@ a.place-line__page {
    rises 8px and fades at Settled, leaving two thirds as long, as a phone's
    bars do (MO-03), and takes no clicks; a keyboard's focus still reaches it
    and brings it back. The line the reader works while reading
-   (.place-line--sticky: the Read page's place line from 700px, and the
-   glossary's) stays at the window's top too, under the header
+   (.place-line--sticky: the Read page's place line from 700px, the
+   glossary's, and About's) stays at the window's top too, under the header
    while that shows. header-return.js measures the two as --stuck-header
    and --stuck-line on <html>; the values here are the first paint's.
    Without JavaScript the header scrolls with the page, and the line stays

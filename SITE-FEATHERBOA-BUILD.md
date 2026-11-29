@@ -970,6 +970,8 @@ Entered by the run:
   index's featured card, the ledger's other note, is no longer a link
   drawn as a button (2e2bd8df).
   Approved at Checkpoint A (BVJ, 2026-11-28; “Settled by the build”).
+  Then About's contents became the glossary's line, Back to top included
+  (BVJ, section B; “Decided at Checkpoint A” in `SITE-FEATHERBOA.md`).
 - **Q19. The LIT pane's way back is tinted at every width** (CT-22,
   CT-23, E168). On 2026-11-19 BVJ found the way back's arrow alone, drawn
   quietly, “subtle and easy to miss,” and had it read as a button whenever
@@ -3078,10 +3080,12 @@ with its last commit when done; never delete a line.
   columns, e6893f7e; Go deeper's Footnotes first and the phone's picker
   in two steps, c777e98d; the verse menu's lines, c7d4aa90; Fraunces's
   wonk, 61d38d6e; Home's question, introductions' titles, print at 12pt,
-  the footer's Search, and the new-tab mark, b56b437a. Still to build: the
-  three panes (BVJ's message of 2026-11-29, after Phase 9c), the header's
-  quick return and the place line staying at the top, /read as the Read
-  page with the books, /about's line, the tray's headings and Justify's
+  the footer's Search, and the new-tab mark, b56b437a; the header that
+  comes back and the place line staying at the top, d3b4a9a0; /about's
+  line, the glossary's contents line, with a press in the line keeping
+  the header as it is, in the commit after it. Still to
+  build: the three panes (BVJ's message of 2026-11-29, after Phase 9c),
+  /read as the Read page with the books, the tray's headings and Justify's
   unavailable look, the “left aligned” words, Q236, and the /apps
   overhaul with the mirror principle's change. Q28 and Q146's question
   are open)
