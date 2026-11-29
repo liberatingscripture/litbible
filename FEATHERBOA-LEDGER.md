@@ -1541,6 +1541,7 @@ run's best reading, entered in the plan's queue with what was done.
 | BP-19 | New address: `/settings` for All settings (DI-19) | 4 | The page builds; `npm run check:links` passes | built (96b343e1): it builds, and `npm run check:links` passes |
 | BP-20 | New address: `/study/help` for the help page (ST-13) | 9 | The page builds; `npm run check:links` passes | built (426417d0): /study/help builds, and `npm run check:links` passes (363 pages) |
 | BP-21 | New address: `/whats-new` (BP-05) | 7 | The page builds; `npm run check:links` passes | built (1253bf85) |
+| BP-22 | The SBLGNT's credit is in the band under every page's footer: the source-text notice's one sentence beside BVJ's CC BY-NC-ND line, with “Source text and license” to the whole credit on /license, in the words they had; the notice at the end of the Read page and Study, /license's whole credit, and the print's notice stay (BVJ, 2026-11-29, following Fable's licensing research) | 3 | The sentence in the band on /, /john-3/, /glossary/, /search/, an article, and /whats-new/ at 1440 and 390, by day and by night; `test/sblgnt-credit.test.js`; `npm run check:links` | built (f50ab0f9): on all six, at both widths, both themes; the band is the emblem beside a block as wide as the text column (Q285, Q286) |
 
 ## /apps under the mirror's new principle (AP)
 

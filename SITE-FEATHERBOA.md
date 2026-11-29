@@ -2736,6 +2736,13 @@ Decided later, outside a checkpoint:
   Keeping "Topics" for a curated set later is BVJ's thought, not a
   decision; `TOPICS.md` and the `topics` field the apps read are
   unchanged.
+- **The SBLGNT's credit is in the band under every page's footer** (BVJ,
+  2026-11-29, following Fable's licensing research: “Yes, send it”):
+  the source-text notice's one sentence beside BVJ's CC BY-NC-ND line,
+  with "Source text and license" to the whole credit on /license, in
+  the words they had. The notice at the end of the Read page and Study,
+  the whole credit on /license, and the notice at the end of a print
+  stay as they were.
 
 ## Decided at Checkpoint A (2026-11-28)
 

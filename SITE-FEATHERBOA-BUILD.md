@@ -3151,6 +3151,26 @@ Entered by the run:
   It is litbible.net's own line, outside the mirror. Other choice: put it
   in the mirror's closing section, which carries it to the LSC site too.
   Recommendation: as built, for BVJ to read the words.
+- **Q285. The SBLGNT's sentence twice at a chapter's end** (BP-22). With
+  the credit in the band under every page's footer (BVJ, 2026-11-29), a
+  chapter, an introduction, and /study end with the source-text
+  notice's sentence, then the footer, then the same sentence in the
+  band. Meanwhile: both, as decided. Options: leave both; leave the
+  band's sentence out where the notice is drawn above it (one rule),
+  the notice being those pages' credit; or drop the notice's sentence
+  and keep only its “Source text and license” disclosure. Cost: one
+  rule either way. Recommendation: leave the band's sentence out where
+  the notice is drawn, since the notice carries the same sentence with
+  the whole credit a press away; BVJ looks at John 3's end on the
+  preview.
+- **Q286. The footer's band with the credit** (BP-22). The band was the
+  emblem beside one line; now the emblem sits beside a block no wider
+  than the text column (660px), BVJ's line, then the sentence with
+  “Source text and license” after it on its line, kept whole: five
+  lines at 1440, and nine on a phone, with the emblem above the words
+  there as before. Other choice: a block as wide as the band, about
+  three lines at 1440, each line twice the text's. Recommendation: as
+  built.
 
 ## Questions answered before the run
 
@@ -3281,7 +3301,9 @@ with its last commit when done; never delete a line.
   three panes (BVJ's message of 2026-11-29, after Phase 9c), /read as
   the Read page with the books, the tray's headings and Justify's
   unavailable look, the “left aligned” words, and Q236. Q28 and Q146's
-  question are open)
+  question are open. BVJ's two calls of 2026-11-29, outside the
+  checkpoint: /search's “Chapters,” 92a6bea9, and the SBLGNT's credit
+  in the band under every page's footer, f50ab0f9)
 - [ ] Phase 9: Study's frame (the model, 7ed9170a; Scripture's panes of
   tabs, 3a1569f6; the LIT tab reads on and the Search tab is /search's,
   Phase 9b2, e8b548d2; Study at /study under the site's header, with

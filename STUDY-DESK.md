@@ -6518,6 +6518,24 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
    17. **The stores' forms at each setting** (new; BDR's, Audit 9's
        decision 9): how the notebook is declared for a reader who keeps the
        default, and for one with the option on.
+   18. **Where the SBLGNT's credit goes** (new, 2026-11-29; answered).
+       Fable's research: CC BY 4.0 asks for the credit wherever the
+       adaptation is shared, in a way reasonable for the medium (§3(a)(1)
+       and (2)), and a bare “License” link credits weakly; the reading
+       page now reads on, so the notice at its end can be far from the
+       text read, and Home quotes John 1:1 to 5 with no credit. BVJ:
+       “Yes, send it.” Built (f50ab0f9): the notice's one sentence is in
+       the band under every page's footer, beside BVJ's CC BY-NC-ND
+       line, with “Source text and license” to the whole credit on
+       /license; the notice at the end of the Read page and Study, and
+       /license's whole credit, stay (`SITE-FEATHERBOA.md`, “Decided with
+       the build plan”). Sources: CC BY 4.0 §3(a)(1) and (2); Creative
+       Commons' FAQ on attribution and where it goes; its wiki's
+       “Recommended practices for attribution”; sblgnt.com/license
+       (archived 2026-10-27). Untested, and left as it is: whether a
+       translation of a critical edition counts as Adapted Material; the
+       site keeps its cautious reading that it does. Fable's research,
+       not legal advice.
 
    **As it stood before 2026-11-23**: Starts once plan A or C is chosen and, if the Zoom
    wants plan A tested, the proofs (P1 to P3, now the spikes, paused
