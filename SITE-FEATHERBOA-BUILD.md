@@ -3137,7 +3137,9 @@ Entered by the run:
 - **Q245. /study/help's place** (HD-19). The help page marks Study in the
   header and draws no line under it (`STUDY_PAGES`). Other choice: a
   “Study / Help” line. Recommendation: no line until Phase 9e rewrites the
-  page.
+  page. **Phase 9e kept it so** (44096928): none of Study's pages draws
+  the line, the header marks Study, and the h1 names the page.
+  Recommendation: as built.
 - **Q246. The passage picker on /study** (FP). The header's Read row and G
   open it there, and a chapter chosen goes to the Read page. Other choice:
   no picker on /study until it can move the LIT tab. Recommendation: keep
@@ -3233,7 +3235,10 @@ Entered by the run:
   Recommendation: “Highlights,” in Phase 10.
 - **Q271. The help page describes the old frame** (ST-13). /study/help
   still speaks of the title menu, “Show,” and Print in the command row.
-  Meanwhile: left. Recommendation: Phase 9e rewrites it.
+  Meanwhile: left. Recommendation: Phase 9e rewrites it. **Built in 9e**
+  (44096928): a new topic, “Places and the sidebar,” and the panes, tabs,
+  the Search tab, and the Trash as they are now; the Layout window, Add
+  pane, Reading, “Stay here,” and `/desk/?sheet-tour` gone from it.
 - **Q272. The panes' widths beside the sidebar** (SD-46). At 1163, three
   panes are 286px with the sidebar open and 333px folded (the ledger's
   “about 300 / 360”); at 1440, 378 and 425: the page's 16px margins, the
@@ -3515,7 +3520,10 @@ Entered by the run:
   and Inclusion Translation” in every place. Other choice: the place's
   name first, as /sheets names a sheet (a sheet's or collection's title,
   else Notebook or Trash). Recommendation: name the place, in 9e, so the
-  browser's tabs and history tell places apart.
+  browser's tabs and history tell places apart. **Built in 9e**: “Notebook ·
+  Study | …,” “Trash · Study | …,” a sheet's or a collection's name first
+  (“Sheets” or “Collections” while its pane shows the list), and
+  Scripture's title as it was.
 - **Q315. /notebook, /sheets, and /collections** (Phase 9d; ST-14, SD-64,
   Q251). They are still their own pages: /notebook opens Study's Notebook
   place in Phase 10, and /sheets and /collections theirs in Phase 11, and
@@ -3545,6 +3553,61 @@ Entered by the run:
   52608fb7). It sent an event nothing on /study heard after 9b; it now goes
   to /sheets/?sheet-tour in this tab, as `?sheet-tour` forwards.
   Recommendation: as built until Phase 13.
+- **Q321. “Edit in Study” and “Open in Study”** (Phase 9e; CT-09,
+  CT-16). CT-09's label is the verb with its passage (“Study Romans 8”),
+  but a sheet or a collection has none, so /sheets' link reads “Edit in
+  Study” (it was “Edit in Study Desk”), a collection's “Open in Study,”
+  and /notebook's “Open Study” (it was “Open the Study Desk”). The LIT
+  tab's This chapter offers “Read John 3” for the chapter's page. Other
+  choice: “Study this sheet.” Recommendation: as built.
+- **Q322. The Contact form's line for Study** (Phase 9e; CT-16).
+  `?about=study-desk` now starts the message “About Study: ” (it was
+  “About the Study Desk: ”). The address is kept, so links to it still
+  work. An inbox rule that sorts on the old words needs the new ones.
+  Recommendation: as built.
+- **Q323. “Show Notebook” and “Open Notebook”** (Phase 9e; CT-05, CT-06).
+  The commands were “Open the Notebook” (the panel) and “Open My
+  Notebook” (/notebook), and two commands can't share one name. Now
+  “Show Notebook” brings up the panel and “Open Notebook” goes to the
+  page. Recommendation: as built until Phase 10, when /notebook becomes
+  the Notebook place and the two may be one.
+- **Q324. “Choose sheet”** (Phase 9e; CT-05). The window that asks which
+  sheet takes what was chosen was “Choose a sheet” in three places (the
+  Search tab's Select and two of a collection's windows). Recommendation:
+  as built.
+- **Q325. “Choose a result first.”** (Phase 9e; CT-05). A message is a
+  sentence, so it keeps its article and takes a period, the same in the
+  Search tab and on /search (E166). Recommendation: as built.
+- **Q326. “Start over” in “Build a search”** (Phase 9e; CT-05). The
+  builder's button after a search was “Start a new search.”
+  Recommendation: as built.
+- **Q327. The maker's name in a saved file** (Phase 9e; CT-16). A sheet
+  saved as a document or slides (ODT, ODP) names its maker “LIT Bible
+  Study” (it was “LIT Bible Study Desk”), which a word processor shows in
+  the file's properties. Recommendation: as built.
+- **Q328. Read View's code in Study is gone** (Phase 9e; E8). Read View
+  retired in Phase 4, but Study still carried its part: `read-marks.js`
+  (its bookmarks and highlights), which `shell.js` still started, and
+  every reader of its page (`[data-rm-root]`). Removed: `read-marks.js`,
+  and Read View's paths in the first stage, the highlights, the verse
+  menu's actions, the print menu and printing with notes or room to write,
+  the tour and first use's steps, and Notes' links (`inReadView`,
+  `recordReadHref`), with their print rules in `desk.css`. Kept:
+  `/read/<book>` still forwards, an old Continue reading record still
+  leads to its chapter, and the hide still puts back Read View's highlight
+  switch (`lit-desk-read-highlights`, Q88). Recommendation: as built.
+- **Q329. Words 9e leaves** (Phase 9e; CT-04, CT-05, CT-16; SK5). The
+  plan's 9e names /privacy's four “Study Desk” and the Terms' one, but
+  they are BVJ's words and SK5 (AC-24) holds the privacy and account words
+  for Phase 13 (/privacy has five; the account pages' words have one).
+  The sync code's console lines keep “Study Desk:”, since sync is off
+  limits. Left by phase, each file on the labels test's LATER: Phase 10's
+  “My Notebook” (tab-mine.js's link, /notebook's title) and Q270's “My
+  highlights”; Phase 11's “the LIT pane” in the Sheets' words (the empty
+  list, the reading part's prompt, the unread passage's step); Phase 12's
+  “Add a note on verse 16 with this word” (`desk-note-from-greek.mjs`,
+  which the test's pattern misses); and Phase 13's first-use texts, which
+  say “LIT pane.” Recommendation: as planned.
 
 ## Questions answered before the run
 
@@ -3683,7 +3746,8 @@ with its last commit when done; never delete a line.
   Phase 9b2, e8b548d2; Study at /study under the site's header, with
   its title row and sidebar, Phase 9c, 426417d0; the Notebook, a sheet,
   a collection, and the Trash as places, Phase 9d, 2b60bc6b, with
-  52608fb7 and Q309 to Q320; the plan for 9f, the places' lists and
+  52608fb7 and Q309 to Q320; Study's help and words, Phase 9e,
+  44096928, with Q321 to Q329; the plan for 9f, the places' lists and
   About's rail (BVJ, 2026-11-29), 0b1fbb37)
 - [ ] Phase 10: The Notebook place
 - [ ] Phase 11: Sheets, collections, and shared sheets

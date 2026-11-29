@@ -195,8 +195,8 @@ event and `pageTextBox` (`desk/page.js`).
   `desk/first-stage.js`, `highlights.js`, `page-kind.js`, `panel.js` (its
   `inReadView`, which sends `desk/tab-mine.js` to `recordReadHref` in
   `desk-store-core.mjs`, tested in `test/desk-chapter-address.test.js`),
-  `print-notes.js`, `read-marks.js`, and `tour.js`. Take them out with Read
-  View's other Study code. Also the draft's Greek arrival (queue Q86); and
+  `print-notes.js`, `read-marks.js`, and `tour.js`. Removed in 9e (44096928,
+  Q328). Also the draft's Greek arrival (queue Q86); and
   `desk.css`'s `html[data-desk-workspace]` turns scroll anchoring off on
   the root alone, the shape that held the Read page at its end; probed in
   headless Chrome at 40, 120, and 400px down and at the end, /desk holds,
@@ -232,8 +232,8 @@ choices are buttons, so click them.
 - **Phase 5 (beside scripture)**: the opening columns (220, 660, 320) set
   in each face's characters settles OpenDyslexic's narrow end (Q101); the
   notes' lettering stays in the panel's Settings tab (“View,” with the
-  All settings link) until Playpen Sans goes (DI-17); `footnote-pills.js`,
-  `notes-margin.js`, and `read-marks.js` re-measure on `data-justify`, so
+  All settings link) until Playpen Sans goes (DI-17); `footnote-pills.js`
+  and `notes-margin.js` re-measure on `data-justify`, so
   keep it in any rewrite's attribute filter; and reading on should ignore
   a scroll while `isHoldingPlace()` is true (Q107).
 - **Phase 9 (Study's frame)**: stale copy left for the sweep:
@@ -353,15 +353,14 @@ headless check: `.lit-panel--margin` (a footnote in the margin),
 - **Names left for their phases**: Pin keeps `.desk-pin` and its
   hand-drawn glyph until CT-19, and a footnote's × keeps `lit-panel__close`
   beside `kit-icon`; the × in `float-window.js`, `ref-preview.js`, and
-  `term-lens.js` isn't the kit's; old words in code that is off or later:
-  `prose-actions.js` (“My Notebook,” “Add a note”; off in version 1), the
+  `term-lens.js` isn't the kit's; old words in code that is off or later: the
   glossary's “Copied ✓,” “Add to collection” without its ellipsis in
   `collection-page.js` and `collection-list.js` (Phase 10), and
   `glossary-selection.js`'s comments naming Chapter View; the
-  desk-tour-collections test's stub uses the old names. `read-marks.js`
-  serves retired Read View, yet `shell.js` still starts it (Phase 9).
-- **The docs**: `src/scripts/desk/CLAUDE.md` is about 113 KB of its 114,688
-  (`test/claude-docs.test.js`).
+  desk-tour-collections test's stub uses the old names. `prose-actions.js`'s
+  words and `read-marks.js` went in 9e (44096928; Q328).
+- **The docs**: `src/scripts/desk/CLAUDE.md` is about 106 KB of its 114,688
+  (`test/claude-docs.test.js`) since 9e trimmed its history (44096928).
 
 ### The three panes reopen Phase 5
 
@@ -455,10 +454,13 @@ reader can see them, each checked when 9b to 9d draw it. Queue Q110 to Q117.
   `collections/collection-pane.js`'s `way.undoLayout()` and its replaced
   and no-way notices, unused (Q319); for Phase 10, Notes' rows beside
   their list, if BVJ takes Q223's recommendation.
-- **9e (help and words)**: help.astro still describes the Layout window,
-  Add pane, Reading, “Stay here,” and `/desk/?sheet-tour`;
-  bookmark-follow.js says “LIT pane”; /privacy's `lit-desk-layout` line
-  (Q213) goes with Q88's; and the tab's title names the place (Q314).
+- **9e (help and words)**: done in 44096928, its calls queued Q321 to Q329:
+  /study/help says what Study does now (Q271), the Layout window, Add
+  pane, Reading, “Stay here,” and `/desk/?sheet-tour` gone from it;
+  Study's labels and every “Study Desk” a reader sees but BVJ's words;
+  the tab's title names the place (Q314); and Read View's
+  code is gone (Q328). /privacy's `lit-desk-layout` line (Q213) goes with
+  Q88's, in BVJ's words.
 - **Phase 13**: the tours are rewritten (Q204).
 - **Checkpoint B**, what the build couldn't check: a tab dragged with a
   real mouse, × on hover, Extra large and OpenDyslexic in 280-pixel
@@ -644,19 +646,19 @@ run's best reading, entered in the plan's queue with what was done.
 | CT-01 | Labels: verb, then thing (“Add note,” “Copy verse,” “Print sheet”) | all (2) | Checkpoint audits of every label | held from Phase 2 (f47df065) for the shared pieces; checked at Checkpoint A (Q181 to Q185) |
 | CT-02 | Sentence case; capitals only for the names of places (the Notebook, Sheets, Collections) | all (2) | Checkpoint audits of every label | held from Phase 2 (f47df065) for the shared pieces; checked at Checkpoint A: the podcast's season names in sentence case (ed02c887) |
 | CT-03 | An ellipsis only when the command needs more from the reader before it acts (“Add to sheet…,” “Share…”) | all (2) | Checkpoint audits: every label with “…” asks for more | held from Phase 2 (f47df065) for the shared pieces; checked at Checkpoint A |
-| CT-04 | One name per thing, and no “My”; inside Study everything is the reader's | all (2) | `test/featherboa-labels.test.js`: no reader-facing “My ” but the record's own exceptions | built for the shared pieces (7216b1ef, f47df065); each surface's phase takes its files off the test's LATER; at Checkpoint A one name for the front page, “Home” (Q182, ada80946), and “Get the app” on Home's panel (Q181, ada80946); the phone's banner keeps “Get app” until its 320 fit is settled (Q181, open again for Checkpoint B) |
-| CT-05 | No articles: “Add note,” not “Add a note” | all (2) | `test/featherboa-labels.test.js` | built for the shared pieces (7216b1ef, f47df065); each surface's phase takes its files off the test's LATER; checked at Checkpoint A: links that read as phrases (Q183) |
-| CT-06 | Rename: Notebook, My Notebook, the Notebook, and My Notes become Notebook (the place) and Notes (what is in it) | 2, 5, 9, 10 | `test/featherboa-labels.test.js` | the header's part built (f47df065); the panel's built (a095c300): “Notebook ▾,” “Whole notebook,” “All 12 in the Notebook,” This verse's “Notes”; Study's with Phases 9 and 10 |
+| CT-04 | One name per thing, and no “My”; inside Study everything is the reader's | all (2) | `test/featherboa-labels.test.js`: no reader-facing “My ” but the record's own exceptions | built for the shared pieces (7216b1ef, f47df065); each surface's phase takes its files off the test's LATER; at Checkpoint A one name for the front page, “Home” (Q182, ada80946), and “Get the app” on Home's panel (Q181, ada80946); the phone's banner keeps “Get app” until its 320 fit is settled (Q181, open again for Checkpoint B); Study's own in 9e (44096928): the Notebook search group, the change notice's “Your note,” and “Choose sheet” (Q324); Phases 10 to 13 take the rest (Q329) |
+| CT-05 | No articles: “Add note,” not “Add a note” | all (2) | `test/featherboa-labels.test.js` | built for the shared pieces (7216b1ef, f47df065); each surface's phase takes its files off the test's LATER; checked at Checkpoint A: links that read as phrases (Q183); Study's in 9e (44096928): “Add note on this verse,” “Add note on this article,” “Choose sheet,” and “Start over,” with “Choose a result first.” kept as a sentence (Q324 to Q326) |
+| CT-06 | Rename: Notebook, My Notebook, the Notebook, and My Notes become Notebook (the place) and Notes (what is in it) | 2, 5, 9, 10 | `test/featherboa-labels.test.js` | the header's part built (f47df065); the panel's built (a095c300): “Notebook ▾,” “Whole notebook,” “All 12 in the Notebook,” This verse's “Notes”; Study's built in 9e (44096928): the commands “Show Notebook” and “Open Notebook” (Q323) and search's “Notebook” group; /notebook's with Phase 10 |
 | CT-07 | Rename: Sheets, My sheets, and Sheets page become Sheets | 9, 11 | `test/featherboa-labels.test.js` | open |
 | CT-08 | Rename: Add a note, Add bookmark, and Add a bookmark that moves become Add note and Add bookmark | 5 | The verse menu's and the selection panel's labels | built (2106840a): “Note” and “Bookmark” on the menu, and “Add bookmark” for the kind a verse lacks (Q150) |
-| CT-09 | Rename: Open in Study Desk, Edit in Study Desk, and Open the Study Desk become one label, the verb with its passage, “Study Romans 8”; the proposal's “Open in Desk” is not taken | 4, 9 | `test/featherboa-labels.test.js`: no “Study Desk” a reader sees | the place line's built (246ab483), and Search's second row (f1a6b2af); Home's “Study John 1” (Q185, ada80946); Study's own labels with Phase 9 |
+| CT-09 | Rename: Open in Study Desk, Edit in Study Desk, and Open the Study Desk become one label, the verb with its passage, “Study Romans 8”; the proposal's “Open in Desk” is not taken | 4, 9 | `test/featherboa-labels.test.js`: no “Study Desk” a reader sees | the place line's built (246ab483), and Search's second row (f1a6b2af); Home's “Study John 1” (Q185, ada80946); Study's own built in 9e (44096928): “Edit in Study,” “Open in Study,” “Open Study,” and the LIT tab's “Read John 3” (Q321) |
 | CT-10 | Rename: “Show” (four different controls) becomes View for what a page displays and Filter for lists | 4, 10 | No reader-facing “Show” heading in the tray or a list | built for the tray (96b343e1): its heading is “View”; Phase 10's lists to come |
 | CT-11 | Rename: Display settings, Display, and Display options become Display | 4 | The tray and its button say “Display” | built (96b343e1): the tray's heading and Aa's name are “Display,” and its close button “Close Display” (Q108, 3d8341dd); /desk's title menu is Phase 9's (SD-12) |
 | CT-12 | Rename: Stay here and Stop following become one switch, Follow reading | 9 | A following tab offers the switch; no “Stay here” or “Stop following” | built (3a1569f6); Q197, Q212 |
 | CT-13 | Rename: Layout… and Make this pane wider become a layout switch in view (the pane count) and dragging the divider | 9 | No “Layout…” or “Make this pane wider” in Study | built (3a1569f6); Q205 |
-| CT-14 | This reverses “My Notes” (BA138, BA139) and “My Notebook” (E70), which `src/scripts/desk/CLAUDE.md` holds until Featherboa is built | 9, 10 | The desk file's rules rewritten in the same commit | open |
+| CT-14 | This reverses “My Notes” (BA138, BA139) and “My Notebook” (E70), which `src/scripts/desk/CLAUDE.md` holds until Featherboa is built | 9, 10 | The desk file's rules rewritten in the same commit | built in 9e (44096928): the desk file's “Words used here” and its rules carry the new labels; “My Notebook” (E70) stays on /notebook until Phase 10 |
 | CT-15 | “Notes” is the reader's and “footnotes” the translation's; the two words are never used for each other | all (2) | Checkpoint audits of labels and the help page | held from Phase 2 (f47df065); checked at Checkpoint A: the record's own “In the notes ↓” is now “In the footnotes ↓” (Q184, ada80946, 02fd44be) |
-| CT-16 | The workspace is “Study”; the proposal's “Desk” (“Open in Desk,” and Desk among the places) is not taken | 9 | `test/featherboa-labels.test.js` | open |
+| CT-16 | The workspace is “Study”; the proposal's “Desk” (“Open in Desk,” and Desk among the places) is not taken | 9 | `test/featherboa-labels.test.js` | built in 9e (44096928): every “Study Desk” a reader sees, the help page's included, but /privacy's, the Terms', and the account pages' (SK5, Phase 13; Q329) |
 | CT-17 | One icon set, in place of the sixteen scattered today: a 24-pixel grid, a 1.5-pixel stroke, round ends, sized to sit beside its label (Lucide's, BP-12) | 2 | `test/featherboa-icons.test.js`: every icon comes from `src/lib/icons.mjs` | the set built (7216b1ef); every shared piece draws from it (f47df065); Study's icons still drawn by hand go with their phases (Q20, the notes above) |
 | CT-18 | Typed glyphs (× ‹ › ▾) stop standing in for icons | 2 | Grep the markup and scripts for typed ×, ‹, ›, and ▾ drawn as controls | built (f47df065) |
 | CT-19 | An icon stands alone only if it is one of five everyone knows (search, close, back, forward, and more); every other icon keeps its word | 2 | `test/featherboa-icons.test.js`: an icon-only control is one of the five and has an accessible name | built (7216b1ef, f47df065; the four Q18 left for Phase 7, 2be9767b and 2e2bd8df); a note's “Show all” caret in the Notebook panel waits for Phase 5 (the notes above) |
@@ -1031,7 +1033,7 @@ run's best reading, entered in the plan's queue with what was done.
 | SE-22 | Book introductions keep a group of their own, now the “Introductions” tab, so an introduction is never mistaken for scripture | 6 | Search a word found in an intro | built (f1a6b2af): the Introductions tab |
 | SE-23 | With Study on, the notebook stays in search: its tab (matches in the reader's own notes), the “Notebook actions” link in the field's row, and “>” in the field offering commands | 6 | /search with the preview; type “>” | built (f1a6b2af, 24408884): with the preview, the Notebook tab (page state, not an address: Q82), “Notebook actions” in the field's row, and “>” listing the notebook's commands where the results go, Enter running the first (`test/search-page-commands.test.js`) |
 | SE-24 | The Greek tab shows only where the Greek search runs, with Study on, as today; a Greek word or a Strong's number typed there opens it | 6 | Kept: `test/search-greek-auto.test.js` green | built (f1a6b2af): kept; `test/search-greek-auto.test.js` unchanged and green |
-| SE-25 | Underneath, nothing changes: the verse index, Pagefind, and the Greek search (`search-core.js`'s logic) | 6 | Kept: `test/search-core.test.js` unchanged and green | built (f1a6b2af): `search-core.js` unchanged (git diff); the verse index, Pagefind, and the Greek search as they were |
+| SE-25 | Underneath, nothing changes: the verse index, Pagefind, and the Greek search (`search-core.js`'s logic) | 6 | Kept: `test/search-core.test.js` unchanged and green | built (f1a6b2af): `search-core.js` unchanged (git diff); the verse index, Pagefind, and the Greek search as they were; 9e (44096928) changed only its console lines (“Study:”) |
 | SE-26 | The page links stay, and so do the “Showing results for ‘jerusalem’” note, related forms, and the topics a chapter matched | 6 | Kept: a misspelled search, and “liberation” | built (f1a6b2af): the page links (Q80), “Showing results for “jerusalem.”” on a misspelling, related forms for “liberation,” and the topics a chapter matched, seen |
 | SE-27 | “Select” sits at the right end of the tab row, with Study on only | 6 | /search with and without the preview | built (f1a6b2af): Select ends the menus' line, with the preview only (Q76) |
 | SE-28 | Select puts a box on each row of Scripture and Chapters, and a bar at the foot reads “3 chosen · Add to a sheet… · Cancel” | 6 | Choose three rows | built (f1a6b2af): boxes on Scripture, Chapters, and Greek rows (Q79) while Select is on, and the foot bar “3 chosen · Add to sheet… · Cancel” (no article, as the verse menu's Add to sheet…) |
@@ -1120,7 +1122,7 @@ run's best reading, entered in the plan's queue with what was done.
 | HD-14 | Every page but Home has one line under the header that names the page, its one or two main commands at the right (“Learn / Glossary ▾ / trust,” “About / Contact”) | 3 | Each page at 1440; none on Home | built (ec3378b6); each page's commands with its phase |
 | HD-15 | The Read page's place line is this line | 4 | Covered by RP-29 | built (246ab483), by RP-29 |
 | HD-16 | A part with ▾ is a menu of what sits beside the page: “Glossary ▾” lists the entries | 3, 7 | Covered by GL-05 | built (2be9767b): “Glossary ▾” lists the entries |
-| HD-17 | On Study, the title row is the line: “Fold sidebar” at its left, then “Study / Sheets ▾ / Advent 2 handout,” then the pane count and Full screen at its right | 9 | Study at 1440 with a sheet open | built (426417d0, 2b60bc6b): “Study / Scripture”; a sheet's “Study / Sheets ▾ / Alpha study” and a collection's alike, seen at 1440 on dist |
+| HD-17 | On Study, the title row is the line: “Fold sidebar” at its left, then “Study / Sheets ▾ / Advent 2 handout,” then the pane count and Full screen at its right | 9 | Study at 1440 with a sheet open | built (426417d0, 2b60bc6b): “Study / Scripture”; a sheet's “Study / Sheets ▾ / Alpha study” and a collection's alike, seen at 1440 on dist; the tab's title names the place (Q314, 44096928) |
 | HD-18 | “Sheets ▾” lists the reader's sheets and “Collections ▾” their collections, so a reader switches without the sidebar | 9, 11 | Fold the sidebar; switch sheets from the line | open |
 | HD-19 | Scripture, Notebook, and Trash list nothing, so their line reads plainly (“Study / Notebook”) | 9 | Each place's line at 1440 | built (426417d0, 2b60bc6b): “Study / Notebook” and “Study / Trash,” seen at 1440 on dist; the help page's line is Q245's |
 | HD-20 | Study's line adds no height, since the row is there already | 9 | The title row's height against `main`'s | built (426417d0): the site's header on /study |
@@ -1353,10 +1355,10 @@ run's best reading, entered in the plan's queue with what was done.
 | ST-07 | The page keeps “Study” as a heading for screen readers, out of sight | 9 | `read_page` finds the heading | built (426417d0): an sr-only h1, “Study” (Q248) |
 | ST-08 | The word is “pane,” not “column”: “Panes 1 2 3” (“Panes 1 2” in a place), “Open in this pane ▸,” and “This pane is empty.” | 9 | `test/featherboa-labels.test.js`: no “column” in Study's labels | built in Scripture (3a1569f6); the places' words with 9d |
 | ST-09 | The reading page keeps “column” for its text column, a layout | 4 | Display's column labels | held (9b7c10ed): Display's column labels unchanged |
-| ST-10 | The reading page is “the Read page,” replacing E130's “Scripture page(s)” | 4, 9 | `test/featherboa-labels.test.js`: no “Scripture page” | Phase 4's part held (9b7c10ed): the reader's words say “the Read page”; Study's labels keep “Scripture page(s)” until Phase 9 |
+| ST-10 | The reading page is “the Read page,” replacing E130's “Scripture page(s)” | 4, 9 | `test/featherboa-labels.test.js`: no “Scripture page” | Phase 4's part held (9b7c10ed): the reader's words say “the Read page”; Study's labels keep “Scripture page(s)” until Phase 9; Study's in 9e (44096928): none of Study's words says “Scripture page” now, the help page's included |
 | ST-11 | Each label is worded case by case, a verb often serving better than the name (“Read Romans 8,” not “Read Romans 8 on its Read page”) | all (4) | The checkpoints' label audits | checked at Checkpoint A for the public pages (Q181 to Q185); Study's with Phases 9 to 13 |
 | ST-12 | The address is /study, and /desk does not forward to it | 9 | `test/featherboa-old-addresses.test.js`: /study builds, /desk is the 404 page | built (426417d0): /study builds; /desk, /desk/, and /desk/help/ are the 404 page, which guesses nothing for them |
-| ST-13 | The help page moves with it (BP-20) | 9 | `test/desk-help-page.test.js` rewritten for /study/help | built (426417d0): /study/help builds; its words with 9e (Q271) |
+| ST-13 | The help page moves with it (BP-20) | 9 | `test/desk-help-page.test.js` rewritten for /study/help | built (426417d0): /study/help builds; its words rewritten for the new frame in 9e (the places and the sidebar, panes and tabs, the Search tab, and the Trash) (44096928, Q271) |
 | ST-14 | /notebook, /sheets (with a sheet's `?id=`, present mode, and shared links), and /collections open their places on the Study page | 9 | Open each with the preview | open: the places it opens built (2b60bc6b); /notebook forwards in Phase 10, /sheets and /collections in Phase 11 (Q315) |
 | ST-15 | The link that opens a passage in Study is the verb and the passage, “Study Romans 8,” as the Read page's is “Read Romans 8” (not “Open study”); it only ever opens a passage | 4, 6, 9 | The place line and Search's second row, with the preview | the place line's built (246ab483): “Study John 3,” and “Study John” on an introduction, to its chapter 1 (Q65); Search's second row (f1a6b2af), “Study John 3:16”; Study's own with Phase 9 |
 | ST-16 | Where no passage is named, the header's “Study” is the way in | 3 | Covered by HD-01 | built (ec3378b6) |
