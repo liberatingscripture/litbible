@@ -265,8 +265,8 @@ test("a Notes pane the desk can't open or puts in another's place is said as the
   const said = noWayMessage("mine", "full", { collection: true });
   assert.match(said, /^There’s no room for a Notes pane\. /);
   assert.doesNotMatch(said, /Stay here|keep their places/, "no pane is set to stay since Phase 9b");
-  assert.match(said, /or open My Notebook\.$/);
-  assert.equal(noWayLinkLabel("mine"), "Open My Notebook");
+  assert.match(said, /or open the Notebook\.$/);
+  assert.equal(noWayLinkLabel("mine"), "Open Notebook");
 });
 
 test("the button menu: a link line is a link, a click on a line closes the menu first, and a menu with every line disabled still takes focus", async () => {

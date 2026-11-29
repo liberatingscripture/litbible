@@ -107,8 +107,8 @@ export const TOUR_PARTS = ["Marking the text", "The Notebook", "Finding and keep
  * The steps, in order. A step names no element: the tour (tour.js) finds each
  * one's target on the page in front of the reader, shows it working there
  * (opening the verse menu, a demo note, a tab), and leaves the step out when
- * it can't. `views` are where it can appear: "study" (a chapter), "read"
- * (Read View) and "prose" (an article or the glossary). `since` is the phase
+ * it can't. `views` are where it can appear: "study" (a chapter) and "prose"
+ * (an article or the glossary). `since` is the phase
  * that added it, so a later phase adds a step with a newer one and a reader
  * who has seen the tour is offered just that. `body` is what it says, with a
  * different wording for a view where the thing works differently.
@@ -135,12 +135,11 @@ export const TOUR_PARTS = ["Marking the text", "The Notebook", "Finding and keep
  * pins, rather than before the Notebook has been shown. Still 10 steps.
  *
  * Audit 7 (TR7-3, 2026-11-09): "Open the menu" names “Add to sheet”, which
- * PR #520 put in Chapter View's verse menu and selection panel after Print.
- * Read View has none, so its wording is unchanged.
+ * PR #520 put in a chapter's verse menu and selection panel after Print.
  *
  * D13 (decision 22; BVJ, 2026-11-19: no tour of its own for now): "Open the
- * menu" names “Add to collection” beside “Add to sheet”, which Read View
- * lacks too, and "My Notebook, and where it’s kept" names collections. Ids
+ * menu" names “Add to collection” beside “Add to sheet”, and "My Notebook,
+ * and where it’s kept" names collections. Ids
  * are unchanged, so neither is offered again as new. When the Study Desk tour
  * gained its two collection cards (decision 22's second answer, 2026-11-19),
  * "This verse" named the collections it lists, again under its own id.
@@ -154,14 +153,13 @@ export const TOUR_STEPS = [
   {
     id: "actions",
     part: 0,
-    views: ["study", "read"],
+    views: ["study"],
     since: "1d",
     notebook: true,
     title: "Open the menu",
     body: {
       study:
         "Select a verse number to open its menu. “Highlight,” “Note,” “Bookmark,” and “Copy” act in one press, then show their choices beneath. Select any words instead, and they work on just those words. “Add to sheet…” puts the verse on one of your sheets, and “Add to collection…” in one of your collections.",
-      read: "Select any words. The panel that opens has “Highlight” while “My highlights” is on in Display options, and “Bookmark.”",
       prose: "Select any words. The panel that opens has a “My Notebook” row with “Add a note.”",
     },
   },
@@ -194,7 +192,7 @@ export const TOUR_STEPS = [
   {
     id: "panel",
     part: 1,
-    views: ["study", "read", "prose"],
+    views: ["study", "prose"],
     since: "1d",
     title: "The Notebook",
     body: {
@@ -244,7 +242,7 @@ export const TOUR_STEPS = [
   {
     id: "undo",
     part: 2,
-    views: ["study", "read", "prose"],
+    views: ["study", "prose"],
     since: "1h",
     notebook: true,
     title: "Undo, and Your marks",
@@ -256,7 +254,7 @@ export const TOUR_STEPS = [
   {
     id: "search",
     part: 2,
-    views: ["study", "read", "prose"],
+    views: ["study", "prose"],
     since: "1d",
     title: "Search and commands",
     body: {
@@ -267,7 +265,7 @@ export const TOUR_STEPS = [
   {
     id: "kept",
     part: 2,
-    views: ["study", "read", "prose"],
+    views: ["study", "prose"],
     since: "1d",
     notebook: true,
     title: "The whole notebook, and where it’s kept",
@@ -283,7 +281,7 @@ export const TOUR_STEPS = [
 ];
 
 /**
- * The wording of a step for this view: "study", "read" or "prose". A step
+ * The wording of a step for this view: "study" or "prose". A step
  * with a `linked` wording takes it in a browser whose notebook syncs with an
  * account, whatever the view.
  * @param {{ linked?: boolean }} [opts]
@@ -595,7 +593,7 @@ export const SHEET_TOUR_STEPS = [
       default:
         "A sheet gathers passages and your own words into a handout for a study, a class, or a sermon. Yours are listed here and on the Sheets page: open one to work on it, “Duplicate” it, or “Delete” it. A Sheets pane is shown here only for the tour.",
       page:
-        "A sheet gathers passages and your own words into a handout for a study, a class, or a sermon. Yours are listed here, and in the Study Desk’s Sheets pane, where the LIT sits beside them. Open one to print, present, or share it, and “Edit” beside it to work on it, or “Duplicate” or “Delete” it. A file someone sent you opens with “Import a sheet file.”",
+        "A sheet gathers passages and your own words into a handout for a study, a class, or a sermon. Yours are listed here, and in Study, where the LIT sits beside them. Open one to print, present, or share it, and “Edit” beside it to work on it, or “Duplicate” or “Delete” it. A file someone sent you opens with “Import a sheet file.”",
     },
   },
   {
@@ -630,9 +628,9 @@ export const SHEET_TOUR_STEPS = [
     title: "Add a passage",
     body: {
       default:
-        "In the LIT pane, “Add to sheet…” in a verse’s menu lists your sheets, with “New sheet…” to start one, and selected words add just those words. Or type a reference in the form under “Reading.” On a Scripture page, the verse menu has “Add to sheet…” as well.",
+        "In the LIT pane, “Add to sheet…” in a verse’s menu lists your sheets, with “New sheet…” to start one, and selected words add just those words. Or type a reference in the form under “Reading.” On the Read page, the verse menu has “Add to sheet…” as well.",
       page:
-        "Type a reference in the form under “Reading,” or choose one of your notes, highlights, or bookmarks listed beneath it. In the Study Desk’s LIT pane and on a Scripture page, “Add to sheet…” in a verse’s menu lists your sheets.",
+        "Type a reference in the form under “Reading,” or choose one of your notes, highlights, or bookmarks listed beneath it. In Study’s LIT pane and on the Read page, “Add to sheet…” in a verse’s menu lists your sheets.",
     },
   },
   {

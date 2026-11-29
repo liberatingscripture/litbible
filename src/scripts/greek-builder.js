@@ -516,7 +516,7 @@ export function createGreekBuilder({ put, announce }) {
       boxes.length = 0;
       const note = make("div", "greek-builder__note");
       note.append(make("p", "greek-builder__why", cannotSay(cannot)));
-      const again = make("button", "greek-builder__again", "Start a new search");
+      const again = make("button", "greek-builder__again", "Start over");
       again.dataset.key = "again";
       note.append(pressable(again, () => startOver()));
       wanted.push(note);

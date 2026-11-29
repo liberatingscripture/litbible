@@ -203,12 +203,12 @@ test("D13: a Collections pane has its own words, whoever asked", () => {
     noWayMessage("collection", "full"),
     "There’s no room for a Collections pane. Close a pane and try again, or open the collection on its page.",
   );
-  assert.equal(noWayLinkLabel("collection"), "Open the collection");
+  assert.equal(noWayLinkLabel("collection"), "Open collection");
 });
 
 test("E127: noWayLinkLabel names the page", () => {
   assert.equal(noWayLinkLabel("lit", "John 3:16"), "Open John 3:16");
-  assert.equal(noWayLinkLabel("sheet"), "Open the sheet");
-  assert.equal(noWayLinkLabel("greek"), "Open the Greek word");
-  assert.equal(noWayLinkLabel("search"), "Open the search page");
+  assert.equal(noWayLinkLabel("sheet"), "Open sheet");
+  assert.equal(noWayLinkLabel("greek"), "Open Greek word");
+  assert.equal(noWayLinkLabel("search"), "Open search page");
 });

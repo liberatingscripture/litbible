@@ -54,12 +54,12 @@ function readingPage() {
 test("GF8a-7: the open Notebook actions window draws again when the Notebook opens, and when a setting changes", async () => {
   const opener = readingPage();
   openCommands({ opener });
-  assert.ok(rowsOf().includes("Open the Notebook"), "offered while the Notebook is closed");
+  assert.ok(rowsOf().includes("Show Notebook"), "offered while the Notebook is closed");
   // The Notebook opens (the shell stamps <html>): the window is still up and is drawn again.
   document.documentElement.setAttribute("data-desk-panel", "");
-  await until(() => !rowsOf().includes("Open the Notebook"));
+  await until(() => !rowsOf().includes("Show Notebook"));
   document.documentElement.removeAttribute("data-desk-panel");
-  await until(() => rowsOf().includes("Open the Notebook"));
+  await until(() => rowsOf().includes("Show Notebook"));
   // A setting changes (note-settings.js announces desk:settings), here the marks being hidden.
   const before = rowsOf().join("|");
   localStorage.setItem("lit-desk-notes", "off");
@@ -76,7 +76,7 @@ test("GF8a-7: the open Notebook actions window draws again when the Notebook ope
 test("GF8a-8: a chosen command takes the window away and, if nothing else took focus, the opener has it back", async () => {
   const opener = readingPage();
   openCommands({ opener });
-  const row = [...document.querySelectorAll("button.desk-cmds__row")].find((b) => b.textContent.includes("Open the Notebook"));
+  const row = [...document.querySelectorAll("button.desk-cmds__row")].find((b) => b.textContent.includes("Show Notebook"));
   assert.ok(row);
   row.focus();
   click(row); // runs the command (the shell would act on lit:desk-command) and closes the window

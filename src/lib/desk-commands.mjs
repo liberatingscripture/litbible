@@ -32,7 +32,7 @@ import { searchTokens } from "./desk-search.mjs";
 export const COMMANDS = Object.freeze([
   {
     id: "open-notebook",
-    name: () => "Open the Notebook",
+    name: () => "Show Notebook",
     keywords: ["panel"],
     needs: "surface",
     show: (ctx) => !ctx.panelOpen,
@@ -85,7 +85,7 @@ export const COMMANDS = Object.freeze([
   },
   {
     id: "notebook-page",
-    name: () => "Open My Notebook",
+    name: () => "Open Notebook",
     keywords: ["everything", "all"],
     needs: null,
     href: "/notebook/",
@@ -119,7 +119,7 @@ function offered(command, ctx) {
   if (command.needs === "study" && !ctx.study) return false;
   if (command.needs === "greek" && !(ctx.greek ?? ctx.study)) return false;
   // Printing (with notes, or with room to write) works on a Chapter View
-  // chapter and in Read View. With room to write needs no notebook; with my
+  // chapter. With room to write needs no notebook; with my
   // notes says so itself (`show`).
   if (command.needs === "print" && !(ctx.print ?? ctx.study)) return false;
   return command.show ? command.show(ctx) : true;

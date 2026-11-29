@@ -1,14 +1,14 @@
 // src/scripts/desk/print-notes.js
 //
-// "Print with my notes" (STUDY-DESK.md, M6): a Chapter View chapter, or the book
-// Read View shows, printed with the reader's notes in a column beside the
+// "Print with my notes" (STUDY-DESK.md, M6): a chapter's page, printed with
+// the reader's notes in a column beside the
 // text and their highlights tinted. The rules are src/lib/desk-print-notes.mjs;
 // this file reads the page and the notebook, builds what print needs, asks
 // the browser to print, and takes all of it away again. The look is the end
 // of desk.css, under @media print and `html[data-desk-print="notes"]`.
 //
 // What it does, in order:
-//   1. reads the chapter's notes and highlights (a book's, in Read View) and
+//   1. reads the chapter's notes and highlights and
 //      finds each note's first word on the page, the way the margin does
 //      (placeRecord against the page's own anchor text), so a note lands
 //      beside the block that holds those words;
@@ -29,10 +29,9 @@
 //      leaving the page as it was (or at the reader's next move, where no
 //      dialog opened; print-look.js, BA35). It never writes a record.
 //
-// The reader's screen switches ("Notes in the margin", "My highlights", Read View's own,
-// "Hide my marks") do not apply: the reader asked for notes on paper, and
-// Read View hides highlights by default only so the book reads straight
-// through. Plain printing (Ctrl+P) is untouched and stays the text and its
+// The reader's screen switches ("Notes in the margin", "My highlights",
+// "Hide my marks") do not apply: the reader asked for notes on paper.
+// Plain printing (Ctrl+P) is untouched and stays the text and its
 // footnotes. Every print that says "with my notes" prints them, the verse
 // menu's, the selection panel's, and one asked for by an address included
 // (BVJ, 2026-11-10): "Hide my marks" is about the screen only.
@@ -40,7 +39,7 @@
 import { offsetsToRange } from "../../lib/desk-anchor-dom.mjs";
 import { markerName } from "../../lib/desk-notes.mjs";
 import { COLORS, placeRecord } from "../../lib/desk-records.mjs";
-import { forChapter, liveRecords, recordReference } from "../../lib/desk-store-core.mjs";
+import { forChapter, recordReference } from "../../lib/desk-store-core.mjs";
 import {
   STRAYS_TITLE,
   blockForVerse,
@@ -51,7 +50,7 @@ import {
 import { markPieces } from "../../lib/desk-print-notes.mjs";
 import { glyph } from "./glyphs.js";
 import { fillNoteWords } from "./note-words.js";
-import { chapterBlocks, chapterTextFor, pageChapter, pageTextBox, readBook, readChapterBlocks } from "./page.js";
+import { chapterBlocks, chapterTextFor, pageChapter, pageTextBox } from "./page.js";
 import { onVerses } from "../../lib/desk-print-part.mjs";
 import { printLook } from "./print-look.js";
 
@@ -153,24 +152,15 @@ function wrapMarks(byNode, byElement = new Map()) {
   };
 }
 
-/** Where this page's chapters are, or null: Chapter View's chapter, or the book in Read View. */
+/** Where this page's chapter is, or null: the page's own chapter. */
 export function surface() {
   const here = pageChapter();
-  if (here) {
-    return {
-      bookKey: here.bookKey,
-      container: pageTextBox(),
-      blocksOf: () => Array.from(chapterBlocks()).filter((b) => !b.matches("[data-desk-print-extra]")),
-      only: here.chapter,
-    };
-  }
-  const book = readBook();
-  if (!book) return null;
+  if (!here) return null;
   return {
-    bookKey: book,
-    container: document.querySelector("[data-rm-root] [data-rm-text]"),
-    blocksOf: (chapter) => Array.from(readChapterBlocks(chapter)),
-    only: null,
+    bookKey: here.bookKey,
+    container: pageTextBox(),
+    blocksOf: () => Array.from(chapterBlocks()).filter((b) => !b.matches("[data-desk-print-extra]")),
+    only: here.chapter,
   };
 }
 
@@ -241,7 +231,7 @@ export async function printFonts(noteText = "") {
 export function createPrintNotes({ store }) {
   if (!store) return null;
 
-  /** Whether this page can print with notes: a Chapter View chapter, or Read View. */
+  /** Whether this page can print with notes: a chapter's page. */
   const can = () => Boolean(surface()?.container);
 
   /**
@@ -251,9 +241,7 @@ export function createPrintNotes({ store }) {
    * the notes of just the verses it keeps (print-part.js, E40).
    */
   async function build(s, only = null) {
-    const all = s.only
-      ? forChapter(await store.byChapter(s.bookKey, s.only), s.bookKey, s.only)
-      : liveRecords(await store.all()).filter((r) => r.bookKey === s.bookKey);
+    const all = forChapter(await store.byChapter(s.bookKey, s.only), s.bookKey, s.only);
     const mine = only ? all.filter((r) => onVerses(r, only.start, only.end)) : all;
     const notes = mine.filter((r) => r.kind === "note");
     const marks = mine.filter((r) => r.kind === "highlight");

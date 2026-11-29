@@ -76,7 +76,7 @@ here hold.
   changed last, "New collection…" (`openNewCollection` with the passage as
   `firstMember`), and "All collections…" past five (E154's pick window). It
   shows in Chapter View and /desk's LIT pane (whose panel gives `textFor`),
-  never Read View or the glossary. A selection's offsets only find its first
+  never the glossary. A selection's offsets only find its first
   and last verse; the passage is rebuilt whole with `passageFromVerses`, so
   no `quote` (decision 20). Every pick goes through `addPassageToCollection`.
   A finger's chips are flat, as Add to sheet's. Test:
@@ -217,8 +217,8 @@ keep:
   `title` is the document title, which a pane ignores. Test:
   `test/desk-collections-host.test.js` (two hosts at once).
 - **The two homes differ only by host fields** (decisions 26, 27, 29, 32 and
-  36): the page gives `deskHref` ("Open in Study Desk," last, in this
-  tab, as /sheets' "Edit in Study Desk" is drawn: a green link set apart
+  36): the page gives `deskHref` ("Open in Study," last, in this
+  tab, as /sheets' "Edit in Study" is drawn: a green link set apart
   from the buttons, E210); the pane gives `ownPageHref` ("Open on its own page," a new tab, in
   Print's place) and `goHere` (a plain click on a reference runs it), and `listHead` (E186:
   the list's title and "New collection" in one row, no ellipsis, as a Sheets
@@ -369,7 +369,7 @@ Test: `test/desk-collections-pane.test.js`; a collection's place is in
   collection's change wakes no view of marks (`NO_CHAPTER_KINDS`).
 - **Markdown lists collections for people and never reads them back**, like
   Places and Labels.
-- **No tour of its own; two cards in the Study Desk tour** (decision 22;
+- **No tour of its own; two cards in the Study tour** (decision 22;
   BVJ, 2026-11-19: "don't build a separate tour for now," then, with the
   pane built, "Add to the desk tour"). "Collections" shows a Collections
   pane for the step (`showKind` in `desk-tour.js`, the Sheets card's way)
@@ -377,7 +377,7 @@ Test: `test/desk-collections-pane.test.js`; a collection's place is in
   collection" opens the LIT pane's verse menu with its row marked, never
   pressed. Elsewhere the tours name collections where they meet them: the
   notebook tour's "Open the menu," "This verse," and "My Notebook, and
-  where it’s kept," the Study Desk tour's command card ("New
+  where it’s kept," the Study tour's command card ("New
   collection"), and the Sheets tour's "Your own words, and more" (a whole
   collection from "From my notes…"). Text in `desk-first-use.mjs`; a
   changed card keeps its id, so it is not offered again as new, while a

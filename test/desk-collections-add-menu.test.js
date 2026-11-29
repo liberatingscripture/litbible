@@ -235,13 +235,11 @@ test("a finger's chips are flat: a heading, then each choice as a row, with no f
   assert.deepEqual(labels(panel), ["“Chip”", "New collection…"]);
 });
 
-test("/desk's LIT pane has the row, after Add to sheet's (E170); Read View has none", async () => {
+test("/desk's LIT pane has the row, after Add to sheet's (E170); the glossary has none", async () => {
   await clearAll();
   const desk = await openMenu({ view: "desk" });
   assert.ok(desk.box);
   assert.deepEqual(menu.rowKeys(desk.panel), ["sheet", "collection"], "Add to sheet…'s row, then this one");
-  const read = await openMenu({ view: "read" });
-  assert.equal(read.box, null);
   const glossary = await openMenu({ view: "glossary" });
   assert.equal(glossary.box, null);
 });

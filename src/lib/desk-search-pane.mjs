@@ -221,7 +221,7 @@ const NO_WAY = {
   collection: { a: "a Collections pane", open: "open the collection on its page", page: "Collections open on their own page." },
   greek: { a: "a Greek pane", open: "open the word on its page" },
   search: { a: "a Search pane", open: "use the search page" },
-  mine: { a: "a Notes pane", open: "open My Notebook" },
+  mine: { a: "a Notes pane", open: "open the Notebook" },
 };
 
 /**
@@ -247,9 +247,9 @@ export function noWayMessage(kind, reason) {
  */
 export function noWayLinkLabel(kind, what = "") {
   if (kind === "lit") return `Open ${what}`;
-  if (kind === "sheet") return "Open the sheet";
-  if (kind === "collection") return "Open the collection";
-  if (kind === "greek") return "Open the Greek word";
-  if (kind === "mine") return "Open My Notebook";
-  return "Open the search page";
+  if (kind === "sheet") return "Open sheet";
+  if (kind === "collection") return "Open collection";
+  if (kind === "greek") return "Open Greek word";
+  if (kind === "mine") return "Open Notebook";
+  return "Open search page";
 }

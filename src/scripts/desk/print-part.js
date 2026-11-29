@@ -67,7 +67,7 @@ function heading(ref) {
  *     bookKey: string, chapter: number, richText: string }): Promise<void> }}
  */
 export function createPrintPart({ store, printNotes }) {
-  /** Whether this page can print a part: a Chapter View chapter, or Read View. */
+  /** Whether this page can print a part: a chapter's page. */
   const can = () => Boolean(surface()?.container);
 
   /** True when `kind` may go ahead; otherwise says why not. */
@@ -89,7 +89,7 @@ export function createPrintPart({ store, printNotes }) {
           const skip = skipper(undo);
           const root = document.documentElement;
           // The blocks and spans the verses don't need.
-          const blocks = Array.from(s.blocksOf(s.only ?? undefined));
+          const blocks = Array.from(s.blocksOf());
           const spans = blocks.map((b) => Array.from(b.querySelectorAll("[data-verse]")));
           const plan = planVerses(
             spans.map((list) => list.map((el) => Number(el.getAttribute("data-verse")))),

@@ -102,7 +102,7 @@ function thisChapter(source, paneId) {
     section.append(copy);
   }
   const open = make("p", "desk-chapter__open");
-  const a = make("a", null, `Read ${passageLabel({ bookKey: source.bookKey, chapter: source.chapter })} on its Scripture page`);
+  const a = make("a", null, `Read ${passageLabel({ bookKey: source.bookKey, chapter: source.chapter })}`);
   const href = chapterHref(source.bookKey, source.chapter);
   if (href) a.href = href;
   open.append(a);
@@ -606,7 +606,6 @@ export function mountPane(kind, body, env, pane) {
     const tab = createMineTab({
       store: env.store,
       storeError: env.storeError,
-      inReadView: false,
       // Drawn only while it can be seen: behind another tab, or closed, it
       // waits, and coming forward draws it (`shown`).
       visible: () => seen(body),

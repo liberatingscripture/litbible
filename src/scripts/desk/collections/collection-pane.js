@@ -132,7 +132,7 @@ export function createCollectionPane({ store, ctx, paneId, getCollection, setCol
     try {
       view = shows ? await collectionView(host, shows) : await collectionList(host);
     } catch (err) {
-      console.error("Study Desk: the Collections pane couldn’t be drawn", err);
+      console.error("Study: the Collections pane couldn’t be drawn", err);
       if (n === seq && !destroyed) el.replaceChildren(make("p", "desk-pane__later", "Your collections couldn’t be read just now. Try again in a moment."));
       return;
     }

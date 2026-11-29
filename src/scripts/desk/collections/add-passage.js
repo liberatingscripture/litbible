@@ -109,7 +109,7 @@ export async function addPassageToCollection({ store, ctx, collectionId, fields,
       return plan.changed ? plan : null;
     });
   } catch (err) {
-    if (!collectionTooBig(err)) console.error("Study Desk: the passage couldn’t be added to the collection", err);
+    if (!collectionTooBig(err)) console.error("Study: the passage couldn’t be added to the collection", err);
     plan = { refused: err };
   }
   if (!plan || plan.gone) {

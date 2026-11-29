@@ -1287,7 +1287,7 @@ export function loadDeskSearch() {
   if (!deskEnabled()) return null;
   // A failed import is forgotten, so a page left open across a deploy tries again (GK-14).
   deskSearchPromise ||= import("./desk/notebook-search.js").catch((err) => {
-    console.error("Study Desk: search couldn't load its part", err);
+    console.error("Study: search couldn't load its part", err);
     deskSearchPromise = null;
     return null;
   });
@@ -1311,7 +1311,7 @@ export function deskEnabled() {
 export function loadDeskSheets() {
   if (!deskEnabled()) return null;
   deskSheetsPromise ||= import("./desk/sheets/search-sheet.js").catch((err) => {
-    console.error("Study Desk: search couldn't load its sheets", err);
+    console.error("Study: search couldn't load its sheets", err);
     deskSheetsPromise = null;
     return null;
   });

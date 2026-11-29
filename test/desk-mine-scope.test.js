@@ -30,7 +30,7 @@ const bodies = (tab) => [...tab.el.querySelectorAll(".desk-list:not(.desk-mine__
 
 test("My Notes has no Open all or Close all, and a stored lit-desk-list is ignored", async () => {
   window.localStorage.setItem("lit-desk-list", "full");
-  const tab = createMineTab({ store: fakeStore([note("john", 3, "light")]), storeError: null, inReadView: false, visible: () => true });
+  const tab = createMineTab({ store: fakeStore([note("john", 3, "light")]), storeError: null, visible: () => true });
   document.body.append(tab.el);
   await tab.render();
   assert.equal(tab.el.querySelector(".desk-mine__all"), null);
@@ -49,7 +49,7 @@ test("a pinned footnote that is cut shows a caret that opens that one for the vi
     const tab = createMineTab({
       store: fakeStore([pin("john", 3, "A long pinned footnote."), pin("john", 4, "Another.")]),
       storeError: null,
-      inReadView: false,
+     
       visible: () => true,
     });
     document.body.append(tab.el);
@@ -73,7 +73,7 @@ test("a pinned footnote that is cut shows a caret that opens that one for the vi
 });
 
 test("a pin that is not cut has no caret", async () => {
-  const tab = createMineTab({ store: fakeStore([pin("john", 3, "Short.")]), storeError: null, inReadView: false, visible: () => true });
+  const tab = createMineTab({ store: fakeStore([pin("john", 3, "Short.")]), storeError: null, visible: () => true });
   document.body.append(tab.el);
   await tab.render();
   await settle(30);
@@ -99,7 +99,7 @@ test("the pane starts on Everything, switches to This chapter, and redraws when 
   const tab = createMineTab({
     store: fakeStore(records),
     storeError: null,
-    inReadView: false,
+   
     visible: () => true,
     scope: paneScopeOptions(chosen),
   });
@@ -144,7 +144,7 @@ test("a pane starting on This chapter, and the panel's own scope, still work", a
   const tab = createMineTab({
     store: fakeStore(records),
     storeError: null,
-    inReadView: false,
+   
     visible: () => true,
     scope: { ...paneScopeOptions([]), start: "chapter" },
   });
@@ -160,7 +160,7 @@ test("a pane starting on This chapter, and the panel's own scope, still work", a
   const panel = createMineTab({
     store: fakeStore(records),
     storeError: null,
-    inReadView: false,
+   
     visible: () => true,
     scope: { label: "John 3", empty: "none", load: async (st) => st.byChapter("john", 3) },
   });

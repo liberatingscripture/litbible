@@ -120,7 +120,7 @@ import "../styles/pages/contact.css";
           const about = new URLSearchParams(location.search).get("about");
           const box = form.querySelector('textarea[name="message"]');
           if (about === "study-desk" && box && !box.value) {
-            box.value = "About the Study Desk: ";
+            box.value = "About Study: ";
             box.setSelectionRange(box.value.length, box.value.length);
           }
 

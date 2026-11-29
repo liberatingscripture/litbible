@@ -71,7 +71,7 @@ export async function saveFile({ store, ctx, format = FULL_BACKUP }) {
   try {
     await store.setMeta?.(LAST_EXPORT_KEY, exported);
   } catch (err) {
-    console.error("Study Desk: the time of the backup wasn’t kept", err);
+    console.error("Study: the time of the backup wasn’t kept", err);
   }
   return { name, exported };
 }

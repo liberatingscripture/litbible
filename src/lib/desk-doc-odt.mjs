@@ -349,7 +349,7 @@ export function odtParts(doc, { title = doc.title, version = "", paper = "letter
   const when = docDate(date).replace(/Z$/, "");
   const meta =
     `${XML}<office:document-meta ${NS} office:version="1.2"><office:meta>` +
-    `<meta:generator>LIT Bible Study Desk</meta:generator><dc:title>${x(title)}</dc:title>` +
+    `<meta:generator>LIT Bible Study</meta:generator><dc:title>${x(title)}</dc:title>` +
     (version ? `<dc:subject>${x(version)}</dc:subject>` : "") +
     `<dc:description>${x(DOC_CREDIT)}</dc:description><dc:language>en-US</dc:language>` +
     `<meta:creation-date>${when}</meta:creation-date><dc:date>${when}</dc:date>` +

@@ -25,7 +25,7 @@ import { matchNouns, NOTEBOOK_GROUP_TITLE, notebookSearchHref, searchNotebook } 
 import { readingSurface } from "../desk-frame.js";
 import { followBookmark, stopFollowing } from "./bookmark-follow.js";
 import { openCommandsWindow } from "./commands-window.js";
-import { greekChapter, pageChapter, readBook } from "./page.js";
+import { greekChapter, pageChapter } from "./page.js";
 import { readRecords } from "./readonly-notebook.js";
 import { addSearchStyle } from "./search-style.js";
 
@@ -46,8 +46,8 @@ const ensureStyles = addSearchStyle;
 // "Hide my marks" (M1) as it stands in the saved settings. note-settings.js
 // has the same test over the attributes it stamps on <html>, but it runs only
 // where the desk's shell does, and this file also runs on /search; the saved
-// values are what the attributes mirror. Read View's highlights are off by
-// default, so only "on" counts as showing.
+// values are what the attributes mirror. The old Read View highlights
+// setting is off by default, so only "on" counts as showing.
 function notesHidden() {
   const get = (key) => {
     try {
@@ -126,7 +126,7 @@ function commandContext() {
     surface: Boolean(readingSurface()),
     study: Boolean(pageChapter()),
     greek: Boolean(greekChapter()),
-    print: Boolean(pageChapter() || readBook()),
+    print: Boolean(pageChapter()),
     // The shell marks a browser that keeps no notebook (shell.js).
     keeps: !document.documentElement.hasAttribute("data-desk-no-notebook"),
     panelOpen: document.documentElement.hasAttribute("data-desk-panel"),

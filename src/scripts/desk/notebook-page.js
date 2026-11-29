@@ -60,7 +60,7 @@ async function start() {
   // The way back to Study, /study (BVJ, 2026-11-06): the header's Study Desk link is
   // on the home page only since E50, and this page is one of the desk's own,
   // as /sheets is with its "Edit in Study Desk".
-  const back = el("a", "notebook-page__desk", "Open the Study Desk");
+  const back = el("a", "notebook-page__desk", "Open Study");
   back.href = `${String(import.meta.env.BASE_URL || "/").replace(/\/?$/, "/")}study/`;
   const backLine = el("p", "notebook-page__desk-line");
   backLine.append(back);
@@ -70,7 +70,7 @@ async function start() {
   try {
     store = await openStore({ ctx });
   } catch (err) {
-    console.error("Study Desk: the notebook didn’t open", err);
+    console.error("Study: the notebook didn’t open", err);
   }
   if (!store) {
     root.append(el("p", "desk-panel__empty", "This browser isn’t letting the site keep a notebook. Private windows sometimes don’t. Open the site in a regular window to keep notes."));
@@ -373,7 +373,7 @@ async function start() {
       );
     } catch (err) {
       // The transaction aborted: nothing was written, and the reader is told (GF8a-2).
-      console.error("Study Desk: the notebook write failed", err);
+      console.error("Study: the notebook write failed", err);
       return { ok: false, reason: "failed" };
     }
     return made;

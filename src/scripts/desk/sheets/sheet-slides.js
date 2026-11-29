@@ -117,7 +117,7 @@ async function codesWithPng(codes) {
       out.push({ ...c, png });
     } catch (err) {
       missing += 1;
-      console.error("Study Desk: a code to scan couldn't be drawn for the slides", err);
+      console.error("Study: a code to scan couldn't be drawn for the slides", err);
     }
   }
   return { codes: out, missing };

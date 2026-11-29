@@ -55,7 +55,7 @@ export function loadShell(importer, stand = standDown) {
     .then(
       () => {},
       (err) => {
-        console.error("Study Desk: the desk didn't load", err);
+        console.error("Study: the desk didn't load", err);
         stand();
       },
     );
@@ -71,7 +71,7 @@ if (document.documentElement.dataset.desk === "on" && document.documentElement.d
   import("./desk/account/header-entry.js")
     .then((m) => m.start())
     .catch((err) => {
-      console.error("Study Desk: the header’s account entry didn’t load", err);
+      console.error("Study: the header’s account entry didn’t load", err);
       // The plain link still works without the script, so it shows.
       for (const entry of document.querySelectorAll("[data-account-entry]")) entry.setAttribute("data-account-state", "out");
     });
@@ -86,13 +86,13 @@ if (shellHere) {
   // The notebook page (/notebook/) is not a reading surface: it has no panel
   // and its own module opens the notebook.
   import("./desk/notebook-page.js").catch((err) => {
-    console.error("Study Desk: the notebook page didn't load", err);
+    console.error("Study: the notebook page didn't load", err);
     standDown(); // its "Loading" line gives way to the note again (BA153)
   });
 } else if (document.documentElement.dataset.desk === "on" && document.querySelector("[data-desk-page]")) {
   // The desk as a page of its own (/desk/, D9): panes rather than a panel.
   import("./desk/desk-page.js").catch((err) => {
-    console.error("Study Desk: the desk page didn't load", err);
+    console.error("Study: the desk page didn't load", err);
     standDown(); // its "Loading" line gives way to the note again (BA153)
   });
 } else if (document.documentElement.dataset.desk === "on" && document.querySelector("[data-sheet-page]")) {
@@ -101,7 +101,7 @@ if (shellHere) {
   // here too so it runs beside the page's; sheet-page.js handles a failure.
   import("./desk/boot.js").catch(() => {});
   import("./desk/sheets/sheet-page.js").catch((err) => {
-    console.error("Study Desk: the sheet page didn't load", err);
+    console.error("Study: the sheet page didn't load", err);
     standDown(); // its "Loading" line gives way to the note again (BA153)
   });
 } else if (document.documentElement.dataset.desk === "on" && document.querySelector("[data-settings-page]")) {
@@ -109,13 +109,13 @@ if (shellHere) {
   // script; Study's (the finer marks, backup, the Notebook panel's start,
   // Delete in bulk) is this one.
   import("./desk/settings-page.js").catch((err) => {
-    console.error("Study Desk: All settings didn't load", err);
+    console.error("Study: All settings didn't load", err);
     standDown(); // its "Loading" line goes, and the page is every reader's again (BA153)
   });
 } else if (document.documentElement.dataset.desk === "on" && document.querySelector("[data-collections-page]")) {
   // The collections page (/collections/, D13): the list, and one collection.
   import("./desk/collections/collection-page.js").catch((err) => {
-    console.error("Study Desk: the collections page didn't load", err);
+    console.error("Study: the collections page didn't load", err);
     standDown(); // its "Loading" line gives way to the note again (BA153)
   });
 } else if (document.documentElement.dataset.desk === "on" && document.querySelector(".glossary-entries")) {
@@ -125,5 +125,5 @@ if (shellHere) {
   // Unfitted headings still read, so a failure is only logged.
   import("./desk/glossary-titles.js")
     .then((m) => m.fitGlossaryTitles())
-    .catch((err) => console.error("Study Desk: the glossary's headings didn't fit", err));
+    .catch((err) => console.error("Study: the glossary's headings didn't fit", err));
 }

@@ -6,7 +6,6 @@ import { bookKeyToLabel } from "../../data/books.js";
 import { pageAnchorText } from "../../lib/desk-anchor-dom.mjs";
 import { footnotesFromDom } from "../../lib/desk-footnotes.mjs";
 import { readOnPrefix } from "../../lib/read-on.mjs";
-import { readBook } from "./page-kind.js";
 
 /**
  * The page's own chapter's text. A chapter's page reads on into the chapters
@@ -69,14 +68,6 @@ export function footnoteList() {
     clone.querySelector(".footnote-backlink")?.remove();
     return clone.innerHTML;
   });
-}
-
-/** The book Read View shows on this page, or null anywhere else (page-kind.js, which the first stage carries). */
-export { readBook };
-
-/** One chapter's blocks in Read View, where a whole book shares the page. */
-export function readChapterBlocks(chapter) {
-  return document.querySelectorAll(`[data-rm-text] .rm-block[data-chapter="${Number(chapter)}"]`);
 }
 
 /* ── /desk's LIT panes ───────────────────────────────────────────── */
@@ -365,9 +356,7 @@ export function chapterTextFor(bookKey, chapter) {
     const at = deskChapterBoxes().find((c) => c.bookKey === bookKey && c.chapter === chapter);
     return at ? pageAnchorText(at.box.children) : null;
   }
-  if (readBook() !== bookKey) return null;
-  const blocks = readChapterBlocks(chapter);
-  return blocks.length ? pageAnchorText(blocks) : null;
+  return null;
 }
 
 const LINE = "p, blockquote, li, h1, h2, h3, h4, h5, h6";

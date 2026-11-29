@@ -1,11 +1,19 @@
 ---
-// Help for the Study Desk preview (STUDY-DESK.md M12, D6; Audit 3, NB3-4 and
-// decision 5): one page for the whole desk, the Notebook, /study, sheets and
-// the Greek. It was /notebook/help/ (that address redirects here), then
-// /desk/help/ until Phase 9c (that one doesn't forward). A static
-// page that reads without the desk: it is noindex, out of the sitemap
-// (astro.config.mjs), and (as every generic page) out of Pagefind. The
-// Notebook's title menu, the tours and Study's sidebar foot link here.
+// Help for Study, the preview of study tools (STUDY-DESK.md M12, D6; Audit 3,
+// NB3-4 and decision 5): one page for all of it, the Notebook, Study's
+// places, sheets, collections, and the Greek. It was /notebook/help/ (that
+// address redirects here), then /desk/help/ until Phase 9c (that one doesn't
+// forward). A static page that reads without the preview: it is noindex, out
+// of the sitemap (astro.config.mjs), and (as every generic page) out of
+// Pagefind. The Notebook's title menu, the tours, and Study's sidebar foot
+// link here.
+//
+// Featherboa's Phase 9 rewrote what it says of Study's frame (places, the
+// sidebar, the title row, panes of tabs; SITE-FEATHERBOA-BUILD.md, Q271):
+// part 3 kept its id (#desk-page) and the ids of the topics it still holds,
+// and lost #desk-full and #desk-layout with the things they described (a
+// full desk, layouts). Each sentence says what the code does now, so a
+// change to a label or a behavior it names changes this page too.
 //
 // Its shape (E125; BVJ, 2026-11-12): eight parts in the order a reader meets
 // them, each a few topics, with a contents list (`parts`, below) that sits
@@ -29,7 +37,7 @@ const parts = [
     id: "start",
     title: "Getting started",
     topics: [
-      { id: "what-it-is", title: "What the Study Desk is" },
+      { id: "what-it-is", title: "What Study is" },
       { id: "where-things-are", title: "Where to find each part" },
       { id: "tour", title: "Take a tour" },
     ],
@@ -48,16 +56,15 @@ const parts = [
   },
   {
     id: "desk-page",
-    title: "The Study Desk page",
+    title: "Places, panes, and tabs",
     topics: [
-      { id: "desk-open", title: "Opening it" },
-      { id: "desk-panes", title: "The kinds of pane" },
-      { id: "desk-following", title: "Panes that follow, and “Stay here”" },
-      { id: "desk-arrange", title: "Adding, moving, and sizing panes" },
-      { id: "desk-full", title: "When the desk is full" },
-      { id: "desk-layout", title: "Layouts and Reading" },
+      { id: "desk-open", title: "Opening Study" },
+      { id: "study-places", title: "Places and the sidebar" },
+      { id: "desk-panes", title: "Panes and tabs" },
+      { id: "desk-following", title: "Tabs that follow, and the way back" },
+      { id: "desk-arrange", title: "Opening, moving, and sizing" },
       { id: "desk-show", title: "What the text shows" },
-      { id: "desk-menus", title: "Menus, keys, and printing" },
+      { id: "desk-menus", title: "Keys, printing, and full screen" },
     ],
   },
   {
@@ -92,7 +99,7 @@ const parts = [
     title: "Search and commands",
     topics: [
       { id: "search-box", title: "The search box" },
-      { id: "search-pane", title: "The Search pane" },
+      { id: "search-pane", title: "The Search tab" },
       { id: "search-sheet", title: "Search results on a sheet" },
       { id: "commands", title: "Commands" },
     ],
@@ -117,8 +124,8 @@ const parts = [
 ---
 
 <Layout
-  title="Study Desk help | Liberation and Inclusion Translation"
-  description="Help for the Study Desk preview: the desk page and its panes, sheets, the Notebook, where your notes are kept, backing up your notebook, and what each part does."
+  title="Study help | Liberation and Inclusion Translation"
+  description="Help for Study, a preview of study tools for reading on a computer: its places, panes, and tabs, the Notebook, sheets, collections, the Greek, where your notes are kept, and backing up your notebook."
   canonical="https://litbible.net/study/help/"
   robotsNoindex={true}
 >
@@ -129,12 +136,11 @@ const parts = [
           screen reader meet the page's name before its list. On a wide
           window the grid puts the contents beside both (desk-help.css). */}
       <header class="nbhelp__header">
-        <h1 id="nbhelp-title" class="nbhelp__title">Study Desk help</h1>
+        <h1 id="nbhelp-title" class="nbhelp__title">Study help</h1>
         <p class="nbhelp__lede">
-          The Study Desk is a preview of study tools for reading on a
-          computer. It is switched on for a few readers while it is tried
-          out. This page explains it, and you can read it whether or not it
-          is on for you.
+          Study is a preview of study tools for reading on a computer. It is
+          switched on for a few readers while it is tried out. This page
+          explains it, and you can read it whether or not it is on for you.
         </p>
       </header>
 
@@ -163,17 +169,19 @@ const parts = [
             <h2 id="start">Getting started</h2>
 
             <section class="nbhelp__topic" aria-labelledby="what-it-is">
-              <h3 id="what-it-is">What the Study Desk is</h3>
-              <p>The Study Desk has four parts:</p>
+              <h3 id="what-it-is">What Study is</h3>
+              <p>Study has five parts:</p>
               <ul>
-                <li><strong>A notebook</strong> that holds your notes, highlights,
-                  bookmarks, and pinned footnotes, and stays with you as you
-                  read.</li>
-                <li><strong>The Study Desk page</strong>, where panes sit side by
-                  side: the text, your notes, the footnotes, the Greek, and
-                  more.</li>
+                <li><strong>The Notebook</strong>, which holds your notes,
+                  highlights, bookmarks, and pinned footnotes, and stays with
+                  you as you read.</li>
+                <li><strong>Study’s own page</strong>, where panes of tabs sit
+                  side by side: the text, your notes, the footnotes, the Greek,
+                  a search, and more.</li>
                 <li><strong>Sheets</strong>, handouts you can print, present, or
                   share.</li>
+                <li><strong>Collections</strong>, which gather what you have
+                  kept for one purpose, such as a class.</li>
                 <li><strong>The Greek text</strong>, with each word’s details
                   and a lexicon.</li>
               </ul>
@@ -182,7 +190,7 @@ const parts = [
                 Unless you sync it with an account (being tested, and not open
                 to everyone yet), nothing is sent to the LIT Bible team or
                 anywhere else, so
-                <a href="#copies">back up your notebook</a> now and then. The Study Desk
+                <a href="#copies">back up your notebook</a> now and then. Study
                 is for computers.
               </p>
             </section>
@@ -190,19 +198,25 @@ const parts = [
             <section class="nbhelp__topic" aria-labelledby="where-things-are">
               <h3 id="where-things-are">Where to find each part</h3>
               <ul>
-                <li><strong>On a Scripture page</strong> (one chapter) and in
-                  Read View, <a href="#panel">the Notebook</a> sits beside the
-                  text, and the verse menu and the selection panel have
-                  “Highlight,” “Note,” and “Bookmark” across their tops.</li>
-                <li><strong>The header’s “Study” menu</strong> lists the
-                  <a href="/study/">Study Desk</a>, <a href="/sheets/">My
-                  sheets</a>, <a href="/notebook/">My Notebook</a> (everything
-                  you have kept, on one page), <a href="/collections/">My
-                  collections</a>, and this help.</li>
+                <li><strong>On a chapter’s page</strong>,
+                  <a href="#panel">the Notebook</a> sits beside the text, and
+                  the verse menu and the selection panel have “Highlight,”
+                  “Note,” and “Bookmark” across their tops.</li>
                 <li><strong>“Study John 3”</strong> (named for the chapter you’re
-                  reading), at the end of the line under a Scripture page’s
-                  header, opens the <a href="#desk-page">Study Desk page</a> at
-                  that chapter.</li>
+                  reading), at the end of the line under a chapter’s header,
+                  opens <a href="#desk-page">Study</a> at that chapter.</li>
+                <li><strong>The header’s “Study” menu</strong> lists
+                  <a href="/study/">Scripture</a> (Study itself, and from a
+                  chapter’s page, Study at that chapter),
+                  <a href="/notebook/">Notebook</a>
+                  (everything you have kept, on one page),
+                  <a href="/sheets/">Sheets</a>, and
+                  <a href="/collections/">Collections</a>.</li>
+                <li><strong>In Study</strong>, the sidebar at the left lists its
+                  places: Scripture, Notebook, Sheets, Collections, and Trash
+                  (see <a href="#study-places">Places and the sidebar</a>).
+                  “Help,” at its foot, has “Help for study tools,” which opens
+                  this page.</li>
               </ul>
             </section>
 
@@ -222,26 +236,23 @@ const parts = [
                   heads the Notebook, and after that the Notebook’s title menu
                   has “Take the tour.”
                   <a href="/john-3/?desk-tour">Take the notebook tour</a> on
-                  John 3. It needs the Study Desk preview to be on for you.</li>
-                <li><strong>The Study Desk tour</strong> runs on the Study Desk
-                  page, in two parts: what is on the desk, then how to change
-                  it. It shows the original layout while it runs, adds a pane,
-                  shows a Sheets pane, a Collections pane, a verse’s menu, and
-                  the template chooser, and tries a layout, and it puts your
-                  own layout back when it ends. The
-                  first time the Study Desk opens it offers the tour, and after
-                  that the page’s title menu has “Take the tour.”
-                  <a href="/study/?desk-tour">Take the Study Desk tour</a>.</li>
-                <li><strong>The Sheets tour</strong> runs on the Study Desk page,
-                  in a Sheets pane, and on the Sheets page, in two parts:
-                  making a sheet (the list, the templates, the parts, a passage
-                  and its blanks, your own words) and using one (printing,
-                  sharing, presenting). The sheet it works on is the tour’s own
-                  and is never saved. The first time a Sheets pane or the
-                  Sheets page opens it offers the tour, and each page’s list of
-                  sheets has “Take the Sheets tour.”
-                  <a href="/study/?sheet-tour">Take it in the Study Desk</a> or
-                  <a href="/sheets/?sheet-tour">on the Sheets page</a>.</li>
+                  John 3. It needs the Study preview to be on for you.</li>
+                <li><strong>The Study tour</strong> runs in Study, in two
+                  parts: what is on the desk, then how to change it. While it
+                  runs it shows the panes a new reader starts with and opens a
+                  verse’s menu, and it puts your own panes back when it ends.
+                  The first time Study opens it offers the tour, and after that
+                  “Start here,” under “Help” at the foot of the sidebar, starts
+                  it. <a href="/study/?desk-tour">Take the Study tour</a>.</li>
+                <li><strong>The Sheets tour</strong> runs on the Sheets page,
+                  in two parts: making a sheet (the list, the templates, the
+                  parts, a passage and its blanks, your own words) and using
+                  one (printing, sharing, presenting). The sheet it works on is
+                  the tour’s own and is never saved. The first time the Sheets
+                  page opens it offers the tour. The page’s list of sheets has
+                  “Take the Sheets tour,” and so does the list in a sheet’s
+                  place in Study, which takes you to the Sheets page for it.
+                  <a href="/sheets/?sheet-tour">Take the Sheets tour</a>.</li>
               </ul>
             </section>
 
@@ -256,7 +267,8 @@ const parts = [
               <h3 id="making-marks">Notes, highlights, and bookmarks</h3>
               <p>
                 <strong>To mark a verse</strong>, select its number on a
-                Scripture page. At the top of the menu that opens are
+                chapter’s page, or in a LIT tab in Study. At the top of the
+                menu that opens are
                 “Highlight,” “Note,” and “Bookmark,” and under them “Copy” and
                 “Share.” “Highlight” marks the verse in the color you used last
                 and then offers the others; “Copy” and “Share” show their
@@ -280,16 +292,15 @@ const parts = [
                   <a href="#bookmarks">Bookmarks that keep your place</a>).</li>
               </ul>
               <p>
-                In Read View you can bookmark and highlight (“Highlight” shows
-                there while “My highlights” is on in the Display settings), but
-                notes belong to Scripture pages. Notes go on a verse or on words you select,
-                not on a footnote.
+                Notes go on a verse or on words you select, not on a footnote.
               </p>
               <p>
-                <strong>To take one away</strong>, find it in “My Notes” and
-                delete it. Deleting can be undone with Ctrl+Z (⌘Z on a Mac), or
-                with the Undo button that appears for a few seconds. Ctrl+Y
-                (⇧⌘Z on a Mac) does it again. What you delete waits in
+                <strong>To take one away</strong>, find it in Notes, the
+                Notebook’s list of what you have kept, and press “Delete” on a
+                note or “Remove” on a highlight or a bookmark. That can be
+                undone with Ctrl+Z (⌘Z on a Mac), or with the Undo button that
+                appears for a few seconds. Ctrl+Y (⇧⌘Z on a Mac) does it again.
+                What you take away waits in
                 <a href="#delete-everything">the trash</a>.
               </p>
             </section>
@@ -315,10 +326,9 @@ const parts = [
                 it is only resting where you are. Reading on to the next
                 chapter carries it along. Looking something up, such as a note
                 in another chapter, pauses it where you left off, and a bar
-                offers to move it to where you are. On the Study Desk page it
-                follows the LIT pane you started it in: reading in another LIT
-                pane pauses it the same way, and “Move it here” has it follow
-                that pane instead.
+                offers to move it to where you are. In Study it follows the LIT
+                tab you started it in: reading in another LIT tab pauses it the
+                same way, and “Move it here” has it follow that tab instead.
               </p>
               <p>
                 “Continue reading” is not a bookmark. It is the one place that
@@ -332,7 +342,7 @@ const parts = [
               <p>
                 Labels are your own words for sorting your bookmarks. Give a
                 bookmark a label with its Labels… button, and filter by it in
-                the Notebook and in My Notebook. They belong to you; they are
+                the Notebook and on the Notebook page. They belong to you; they are
                 not the topics the site uses for its own chapters.
               </p>
             </section>
@@ -345,9 +355,9 @@ const parts = [
                 is pinned, and pressing it again unpins it.
               </p>
               <p>
-                A pinned footnote is kept under “Pinned footnotes” in “My
-                Notes,” with its reference and the footnote as it read when you
-                pinned it. If the LIT later revises that footnote, the pin says
+                A pinned footnote is kept under “Pinned footnotes” in Notes,
+                with its reference and the footnote as it read when you pinned
+                it. If the LIT later revises that footnote, the pin says
                 so.
               </p>
               <p>Where the thumbtack is:</p>
@@ -358,21 +368,20 @@ const parts = [
                   with Tab. A pinned footnote’s thumbtack always shows. When
                   there isn’t room, it sits on the footnote’s own line.</li>
                 <li><strong>In that list, the Notebook’s Footnotes and “This
-                  verse” tabs, and the Study Desk’s Footnotes pane</strong>, it
-                  carries the word “Pin” too.</li>
+                  verse” tabs, and Study’s Footnotes tab</strong>, it carries
+                  the word “Pin” too.</li>
                 <li><strong>In the footnote a letter opens</strong> (beside
                   its line, over the margin on the left or over the Notebook,
                   or over the text where there is no room beside it), it is
                   the icon alone, and pointing at it, or reaching it with Tab,
                   shows its name.</li>
               </ul>
-              <p>Read View has no footnotes, so it has no pins.</p>
             </section>
 
             <section class="nbhelp__topic" aria-labelledby="panel">
               <h3 id="panel">The Notebook panel</h3>
               <p>
-                On Scripture pages the Notebook sits beside the text, the
+                On a chapter’s page the Notebook sits beside the text, the
                 right one of three panes: the margin on the left, which holds
                 your notes’ markers and your bookmarks, the text in the
                 middle, and the Notebook, which scrolls on its own. The margin
@@ -385,7 +394,7 @@ const parts = [
                   chapter you are reading, and moves on with you as you read
                   on into the next. Beside the chapter’s name, a link such as
                   “All 12 in the Notebook” opens
-                  <a href="/notebook/">My Notebook</a>, which holds
+                  <a href="/notebook/">the Notebook page</a>, which holds
                   everything. A long note or pinned footnote opens with its
                   caret, one at a time. A chapter where you have kept nothing
                   says how to begin, with “Show me how,” which takes the tour.
@@ -397,14 +406,14 @@ const parts = [
                   chapter you are reading, each in full, with its verse
                   (“Verse 3” takes you there) and its Pin.</li>
                 <li><strong>This verse</strong> shows everything for the verse
-                  you are on, its Greek included. A Greek word there opens the
-                  <a href="#desk-page">Study Desk page</a> with its Greek pane
-                  at that word (see <a href="#greek">The Greek</a>).</li>
+                  you are on, its Greek included. A Greek word there opens
+                  <a href="#desk-page">Study</a> with its Greek tab at that
+                  word (see <a href="#greek">The Greek</a>).</li>
               </ul>
               <p>
                 <strong>Its title is a menu.</strong> “Notebook ▾” holds
                 “Print…” (see <a href="#print-part">Printing with your
-                notes</a>), “Whole notebook,” which opens My Notebook,
+                notes</a>), “Whole notebook,” which opens the Notebook page,
                 “Notebook actions” (see <a href="#commands">Commands</a>),
                 “Take the tour,” “Help,” which opens this page, and
                 “{FEEDBACK_LABEL}.” The arrow keys move through it, and
@@ -414,8 +423,8 @@ const parts = [
                 <strong>Its foot</strong> says where your notebook is kept,
                 “Kept in this browser only,” and once you have kept something
                 it has “Back up…” beside that, which opens
-                <a href="/notebook/#backup">Back up your notebook</a> on My
-                Notebook. When a backup is due, it says instead how long it
+                <a href="/notebook/#backup">Back up your notebook</a> on the
+                Notebook page. When a backup is due, it says instead how long it
                 has been since your last one (see
                 <a href="#copies">Backing up your notebook</a>). In a browser
                 that syncs with your account, it shows the sync. Its words
@@ -430,8 +439,8 @@ const parts = [
                 Notebook,” at the end of its title bar, and Escape fold it
                 again, and widening the window puts it back beside the text.
                 “Study John 3,” at the end of the line under the header, opens
-                the <a href="#desk-page">Study Desk page</a>, where panes sit
-                side by side. The panel’s words follow the text size and line
+                <a href="#desk-page">Study</a> at that chapter, where panes
+                sit side by side. The panel’s words follow the text size and line
                 spacing you choose in the Display settings (the “Aa” button),
                 as the text beside it does.
               </p>
@@ -449,7 +458,7 @@ const parts = [
 
               <h4>Widths</h4>
               <p>
-                On a Scripture page, with the Notebook beside the text, you
+                On a chapter’s page, with the Notebook beside the text, you
                 can drag the lines between the three panes, the text’s left
                 edge and the edge between the text and the Notebook, to make
                 each wider or narrower. If dragging is hard, click an edge instead (or press
@@ -458,7 +467,7 @@ const parts = [
                 (Shift for larger steps), and Home and End take it as far as it
                 goes. Every line you can drag works this way: the Notebook’s
                 edge when it lies over the text, the line between the Greek and
-                a word’s entry, and the lines between the Study Desk’s panes.
+                a word’s entry, and the lines between Study’s panes.
                 The text stays between 45 and 75 characters a line. “Reset
                 widths,” the last choice in each edge’s menu, puts them back.
               </p>
@@ -470,7 +479,7 @@ const parts = [
 
               <h4>From the keyboard</h4>
               <p>
-                Tabbing from the top of a Scripture page reaches “Skip to
+                Tabbing from the top of a chapter’s page reaches “Skip to
                 content” and then “Skip to the Notebook,” which opens the
                 Notebook and moves into it.
               </p>
@@ -479,7 +488,7 @@ const parts = [
             <section class="nbhelp__topic" aria-labelledby="print-part">
               <h3 id="print-part">Printing with your notes</h3>
               <p>
-                <strong>Part of a chapter.</strong> On a Scripture page,
+                <strong>Part of a chapter.</strong> On a chapter’s page,
                 “Share” in a verse’s menu has a “Print…” choice, and so does
                 the selection panel there.
               </p>
@@ -501,244 +510,279 @@ const parts = [
               </p>
               <p>
                 <strong>A whole chapter.</strong> Use your browser’s print, or
-                the “Print…” choice on the Study Desk page or in the Notebook’s
-                title menu.
+                “Print…” in the Notebook’s title menu, or in Study, in a LIT
+                tab’s More (see <a href="#desk-menus">Keys, printing, and full
+                screen</a>).
               </p>
             </section>
 
             <p class="nbhelp__back"><a href="#contents">Back to contents</a></p>
           </section>
 
-          {/* ============ 3. The Study Desk page ============ */}
+          {/* ============ 3. Places, panes, and tabs ============ */}
           <section class="nbhelp__part" aria-labelledby="desk-page">
-            <h2 id="desk-page">The Study Desk page</h2>
+            <h2 id="desk-page">Places, panes, and tabs</h2>
             <p>
-              The <a href="/study/">Study Desk page</a> sets up to {MAX_PANES}
-              panes side by side, each a different tool, and each scrolls on
-              its own.
+              <a href="/study/">Study</a> shows one place at a time:
+              Scripture, the Notebook, a sheet, a collection, or the Trash.
+              Scripture sets up to {MAX_PANES} panes side by side, each a row
+              of tabs, and each pane scrolls on its own.
             </p>
 
             <section class="nbhelp__topic" aria-labelledby="desk-open">
-              <h3 id="desk-open">Opening it</h3>
+              <h3 id="desk-open">Opening Study</h3>
               <ul>
                 <li>“Study John 3,” named for the chapter you’re reading, at the
-                  end of the line under a Scripture page’s header, opens it at
-                  that chapter. On a book’s introduction it reads “Study John”
-                  and opens it at the book’s first chapter.</li>
-                <li>The header’s “Study” menu, which also lists your sheets,
-                  your notebook, your collections, and this help.</li>
+                  end of the line under a chapter’s header, opens it at that
+                  chapter. On a book’s introduction it reads “Study John” and
+                  opens it at the book’s first chapter.</li>
+                <li>“Scripture,” in the header’s “Study” menu, opens it too, at
+                  the chapter you’re reading when you are on a chapter’s
+                  page.</li>
+                <li>A search for a reference offers “Study John 3:16” (see
+                  <a href="#search-box">The search box</a>).</li>
               </ul>
               <p>
-                These open the desk as you left it, and move only the LIT pane.
-                A few links open it in its <a href="#desk-layout">Reading
-                layout</a> instead: the search box’s second choice for a
-                reference (“in Study Desk, Reading layout,” or Shift+Enter),
-                and the search page’s “Study Desk, Reading layout.”
+                Each opens Scripture as you left it, and moves only the LIT tab
+                the others follow, or opens one where there is none. Study’s
+                address names the place you are in, so a reload or a link you
+                keep comes back to it, and your browser’s Back returns to the
+                place before.
+              </p>
+            </section>
+
+            <section class="nbhelp__topic" aria-labelledby="study-places">
+              <h3 id="study-places">Places and the sidebar</h3>
+              <p>
+                <strong>The sidebar</strong>, at the left, lists the places.
+                Press one to open it here; with Ctrl or ⌘ held, or with the
+                middle button, it opens in a new tab. The place you are in is
+                marked.
+              </p>
+              <ul>
+                <li><strong>Scripture</strong> is the text and what you read
+                  beside it, in up to {MAX_PANES} panes. Its row names the
+                  passage the tabs follow, such as “Luke 3.”</li>
+                <li><strong>Notebook</strong>, with its count, is your whole
+                  notebook in a pane of its own, with one pane of tabs beside
+                  it: at first the LIT and This verse. A row’s reference takes
+                  that LIT tab there, and the rows of the chapter it shows are
+                  marked.</li>
+                <li><strong>Sheets</strong> and <strong>Collections</strong>
+                  each show a count, the three you changed most recently, and
+                  “All sheets” or “All collections,” which open the Sheets page
+                  or the Collections page. A sheet opens as a place of its own,
+                  in the sheet editor (see <a href="#sheets">Sheets</a>), with
+                  the collection it is in beside it, if it is in one. A
+                  collection opens with the LIT and Search beside it (see
+                  <a href="#collections">How collections work</a>).</li>
+                <li><strong>Trash</strong> holds what you have deleted or
+                  removed, for {TRASH_DAYS} days (see
+                  <a href="#delete-everything">The trash, and deleting
+                  everything</a>).</li>
+              </ul>
+              <p>
+                <strong>Its foot</strong> has “New…,” whose “New sheet…” and
+                “New collection…” open the Sheets page and the Collections page
+                in a new tab, and “Help,” with “Help for study tools” (this
+                page), “Start here” (the Study tour), and “{FEEDBACK_LABEL}.”
+                Under them is the line that says where your notebook is kept,
+                as at the Notebook’s foot. “Fold sidebar,” at the left of the
+                title row, folds the sidebar to a strip of icons.
+              </p>
+              <p>
+                <strong>The title row</strong>, across the top, names the place:
+                “Study / Scripture,” “Study / Notebook,” or “Study / Trash.” In
+                a sheet or a collection, “Sheets ▾” or “Collections ▾” comes
+                before its name: a menu of the others you changed most
+                recently, then “New sheet…” and “All sheets” (or “New
+                collection…” and “All collections”). At the row’s right are
+                the pane count and “Full screen.”
               </p>
             </section>
 
             <section class="nbhelp__topic" aria-labelledby="desk-panes">
-              <h3 id="desk-panes">The kinds of pane</h3>
+              <h3 id="desk-panes">Panes and tabs</h3>
+              <p>
+                <strong>Panes.</strong> “Panes 1 2 3,” at the right of the
+                title row, sets how many panes Scripture shows. The first time,
+                it shows two: the LIT on the left, and on the right Notes,
+                Footnotes, This verse, and Greek. A count the window can’t hold
+                is dimmed, and pointing at it or reaching it with Tab says
+                “Needs a wider window.” A count you chose in a wider window is
+                kept, and Study shows the most panes that fit. Going down a
+                count moves the tabs of the panes that close into the last one
+                left, and going up adds an empty pane. The Notebook, a sheet,
+                and a collection have “Panes 1 2”: their own pane alone, or
+                with one pane of tabs beside it. The Trash has no count.
+              </p>
+              <p>
+                <strong>Tabs.</strong> Each pane is a row of tabs, named in
+                words, and each tab shows one thing:
+              </p>
               <ul>
-                <li><strong>The LIT</strong> is a chapter of the translation,
-                  with the verse menu and the selection tools of Scripture
-                  pages. With more than one, the one you last worked in
-                  leads.</li>
-                <li><strong>My Notes</strong> lists what you have kept:
-                  “Everything,” or “This chapter,” which is the leading LIT
-                  pane’s chapter and changes as that pane moves.</li>
+                <li><strong>The LIT</strong>, named for its chapter (“Luke
+                  3”), is the translation, reading on through its book, with a
+                  chapter page’s verse menu and selection tools, but for “Show
+                  in Notebook” (This verse is a tab of its own) and Print
+                  (“Print…” is in the tab’s More). The ‹ and › at the end of its
+                  row go to the previous and next chapter.</li>
+                <li><strong>Notes</strong> lists what you have kept in the
+                  chapter the LIT shows (“This chapter · John 3”), with a link
+                  to everything, such as “All 128 in the Notebook,” which opens
+                  the Notebook page in a new tab.</li>
                 <li><strong>This verse</strong> shows everything for one
                   verse. A verse the LIT leaves out, such as Matthew 17:21,
                   says so and shows the footnote that explains why.</li>
                 <li><strong>Footnotes</strong> lists the chapter’s footnotes,
                   each with a way to pin it or add a note.</li>
                 <li><strong>Greek</strong> is the chapter in Greek, the text
-                  the LIT is translated from, as in the Notebook. Asked for a
-                  verse the Greek doesn’t have, it shows the one before and
-                  says so under the passage.</li>
-                <li><strong>Sheets</strong> is where you make and edit
-                  <a href="#sheets">sheets</a>.</li>
-                <li><strong>Collections</strong> shows your
-                  <a href="#collections">collections</a>: the list of them, or
-                  one collection and what it gathers.</li>
+                  the LIT is translated from. Asked for a verse the Greek
+                  doesn’t have, it shows the one before and says so under the
+                  passage.</li>
                 <li><strong>Search</strong> searches the translation, the
-                  glossary, the articles, the book introductions, and the
-                  Greek (see <a href="#search-pane">The Search pane</a>).</li>
+                  glossary, the articles, the book introductions, your
+                  notebook, and the Greek (see <a href="#search-pane">The
+                  Search tab</a>).</li>
               </ul>
               <p>
-                Each kind has a short description under its name in the menus.
+                In Scripture a pane can show any of the six. Beside the
+                Notebook it can show the LIT, This verse, Greek, and Search,
+                and beside a sheet or a collection, the LIT, Search, and Notes.
               </p>
+              <p>
+                <strong>The working pane.</strong> The open tab in each pane is
+                underlined: in green in the working pane, where anything new
+                opens, and in ink in the others. Pressing a tab brings it
+                forward and makes its pane the working one.
+              </p>
+              <p>
+                <strong>Closing and finding tabs.</strong> A tab’s × shows when
+                you point at the tab or reach it with Tab, and closes it, as
+                the Delete key does. In a row, the arrow keys, Home, and End
+                move from tab to tab, and Enter or Space opens one. When a row
+                has more tabs than room, the rest fold into a menu at its end,
+                such as “2 more,” and the open tab always shows. A pane with no
+                tabs says “This pane is empty.” and lists what it can show.
+              </p>
+              <p>
+                <strong>More</strong>, the last button in a row, holds what the
+                open tab can do:
+              </p>
+              <ul>
+                <li>“Open in this pane,” with a list of what the pane can
+                  show.</li>
+                <li>“Move this tab to” another pane, in Scripture with more
+                  than one.</li>
+                <li>On a LIT tab, “View” (see <a href="#desk-show">What the
+                  text shows</a>), “Open on its page,” which opens the
+                  chapter’s page in a new tab at the verse its field names, and
+                  “Print…” (see <a href="#desk-menus">Keys, printing, and full
+                  screen</a>). Beside the Notebook, a sheet, or a collection it
+                  also has “Open in Scripture,” which opens its passage in
+                  Scripture.</li>
+                <li>On Notes, This verse, Footnotes, and Greek, the “Follow
+                  reading” switch (see <a href="#desk-following">Tabs that
+                  follow</a>).</li>
+                <li>“Close.”</li>
+              </ul>
             </section>
 
             <section class="nbhelp__topic" aria-labelledby="desk-following">
-              <h3 id="desk-following">Panes that follow, and “Stay here”</h3>
+              <h3 id="desk-following">Tabs that follow, and the way back</h3>
               <p>
-                My Notes, This verse, Footnotes, and Greek follow the place of
-                the leading LIT pane. A My Notes pane names the chapter it is
-                on after its name.
+                Notes, This verse, Footnotes, and Greek follow the LIT: move
+                through the LIT, and they move with it. With two LIT tabs open,
+                they follow the one you moved in last. Turn off “Follow
+                reading” in a tab’s More, and that tab stays where it is; turn
+                it on, and it follows again.
               </p>
               <p>
-                The lock in a pane’s header, “Stay here,” keeps that pane where
-                it is while the others move on. Press it again and the pane
-                follows again. While it is on, the lock is closed and tinted
-                green, and in a wide pane the words “Stay here” sit beside it.
-              </p>
-              <p>
-                <strong>Going back.</strong> When a LIT pane moves to a search
-                result, to a reference in My Notes, a collection, or a
-                footnote, or to a passage you type or pick, its bar starts with
-                a way back, such as “← John 3:16” (the arrow alone in a narrow
-                pane). Press it to return to where you were, and the panes that
-                follow it come too. Scrolling around the new place keeps it
-                there. If you read on and move again, it steps back one place at
-                a time. The chapter arrows add none, since the other arrow goes
-                back. It lasts for this visit, and Ctrl+Z leaves it alone.
+                <strong>Going back.</strong> When a LIT tab moves to a search
+                result, to a reference in Notes, a collection, or a footnote,
+                or to a passage you type or pick, its bar starts with a way
+                back, such as “← John 3:16” (the arrow alone where the bar is
+                narrow). Press it to return to where you were, and the tabs
+                that follow it come too. Scrolling around the new place keeps
+                it there. If you read on and move again, it steps back one
+                place at a time. The chapter arrows add none, since the other
+                arrow goes back. It lasts for this visit, and Ctrl+Z leaves it
+                alone.
               </p>
             </section>
 
             <section class="nbhelp__topic" aria-labelledby="desk-arrange">
-              <h3 id="desk-arrange">Adding, moving, and sizing panes</h3>
+              <h3 id="desk-arrange">Opening, moving, and sizing</h3>
               <p>
-                <strong>The commands.</strong> A row under the page’s header
-                holds “Add pane,” “Layout…,” “New sheet…,” “New
-                collection…,” “Print…,” and “Help.”
+                <strong>Nothing is replaced.</strong> Opening something that is
+                already open brings its tab forward where it is. Anything else
+                opens as a new tab in the working pane, beside the tabs already
+                there.
               </p>
               <ul>
-                <li><strong>“Add pane”</strong> asks for a column (a
-                  full-height pane at the right edge) or a row (a full-width
-                  pane along the bottom), then for the kind. It is grayed out,
-                  with the reason in its tooltip, when there are already
-                  {MAX_PANES} panes or the window is too small to give a new
-                  one room.</li>
-                <li><strong>“New sheet…”</strong> starts a sheet at once: it
-                  opens a Sheets pane (or uses the one you have) and asks which
-                  template to begin from.</li>
-                <li><strong>“New collection…”</strong> asks for a name (and,
-                  if you like, a description) at the top of a Collections pane
-                  (the one you have, or a new one), then shows the new
-                  collection there.</li>
+                <li>A passage you choose in a Search tab moves the LIT tab the
+                  others follow there, and shows it beside the list, not over
+                  it. With one pane, a second opens where the window has
+                  room.</li>
+                <li>“In the footnotes ↓,” in a footnote a letter opens, shows
+                  the Footnotes tab beside the LIT tab it came from.</li>
               </ul>
               <p>
-                <strong>Each pane’s menu.</strong> Select a pane’s name to show
-                something else in it, or to use:
-              </p>
-              <ul>
-                <li><strong>“Add pane”</strong> beside this one: left, right,
-                  above, or below.</li>
-                <li><strong>“Move”</strong> left, right, up, or down, swapping
-                  places with the pane next to it.</li>
-                <li><strong>“Size”</strong>: wider, narrower, taller, or
-                  shorter.</li>
-              </ul>
-              <p>
-                <strong>With the mouse.</strong> Drag a pane by its header:
-                onto the edge of another to split it, onto its middle to swap
-                the two. Drag the line between two panes to resize them, or
-                click it for a menu of steps, which ends with one that makes
-                the panes the same size again. The × in a pane’s header closes
-                it.
+                <strong>Moving a tab.</strong> Drag it onto another pane, or
+                use “Move this tab to” in its More. The pane it lands in
+                becomes the working one.
               </p>
               <p>
-                <strong>From the keyboard.</strong> Tab to the line between two
-                panes: the arrow keys move it (Shift for larger steps), Home
-                and End take it as far as it goes, and Enter opens its menu.
-              </p>
-            </section>
-
-            <section class="nbhelp__topic" aria-labelledby="desk-full">
-              <h3 id="desk-full">When the desk is full</h3>
-              <p>
-                Some things open a pane for you: a sheet sent to the desk (from
-                the Sheets page, a Search pane’s “New sheet of 3 verses,” or a
-                collection), a collection (from “Open the collection,” or
-                “Open in Study Desk” on its page), a search result that
-                needs a LIT or Greek pane, and Search from the / key. One rule covers all of them:
-              </p>
-              <ol>
-                <li>A pane of that kind that is already open is used.</li>
-                <li>Otherwise a new pane opens, if there is room.</li>
-                <li>Otherwise, with {MAX_PANES} panes open or a window too
-                  small for another, the new pane takes the place of the last
-                  pane that isn’t a LIT pane. It never takes the pane you asked
-                  from, or one set to “Stay here.”</li>
-              </ol>
-              <p>
-                The bar at the bottom says what happened (“Sheets shown in
-                place of Greek.”), and its Undo puts the layout back. That bar
-                stays until you close it, since Ctrl+Z undoes changes to your
-                notebook, not to the layout. Where no
-                pane can give up its place, a notice says why and offers both
-                ways on: close a pane and try again, or open the thing on its
-                own page. “Add pane,” “New sheet…,” and “New collection…” are
-                commands, so on a full desk they are grayed out instead.
-              </p>
-            </section>
-
-            <section class="nbhelp__topic" aria-labelledby="desk-layout">
-              <h3 id="desk-layout">Layouts and Reading</h3>
-              <p>
-                “Layout…” offers ready-made arrangements. An arrangement that
-                does not fit the window is grayed out, with the reason.
-              </p>
-              <p>
-                <strong>Reading</strong> is one LIT pane with verse numbers,
-                footnote letters, key terms, and highlights turned off. Leaving
-                it turns back on only what it turned off. It also sets the text
-                like a page of a book, with both edges even and long words
-                hyphenated at the ends of lines, in the default font and where
-                the window is wide enough. “Show” is on its bar as in every
-                layout, so any of the four can come back while you stay in
-                Reading.
-              </p>
-              <p>
-                “One pane” showing the LIT is not Reading: it leaves the text
-                and its marks as you have them.
-              </p>
-              <p>
-                <strong>Your own default.</strong> The same window sets whether
-                the page opens with your last layout or your own default, with
-                “Make this my default” and “Reset to the original layout.” Your
-                layout is kept in this browser.
+                <strong>Widths.</strong> Drag the line between two panes to
+                change their widths, or click it (or press Enter on it) for its
+                menu, which widens one pane or the other a step at a time and
+                ends with “Reset widths,” which shares the two panes’ room
+                evenly again. From the keyboard, Tab to the line: the arrow
+                keys move it (Shift for larger steps), and Home and End take it
+                as far as it goes. No pane gets narrower than its smallest
+                width, and each count of panes keeps its own widths. Your panes
+                and their widths are kept in this browser.
               </p>
             </section>
 
             <section class="nbhelp__topic" aria-labelledby="desk-show">
               <h3 id="desk-show">What the text shows</h3>
               <p>
-                “Show,” at the end of a LIT pane’s bar beside its passage,
-                turns verse and chapter numbers, footnote letters, key terms,
-                and your highlights on or off for that pane, in every layout.
-                Each LIT pane keeps its own, so with two open, one can be plain
-                text beside one with everything showing. They are kept with
-                your layout, apart from the Scripture pages’ own settings.
+                The “View” switches, in a LIT tab’s More, turn verse and
+                chapter numbers, footnote letters, key terms, and your
+                highlights on or off for that tab. Each LIT tab keeps its own,
+                so with two open, one can be plain text beside one with
+                everything showing. They are kept with the tab, apart from the
+                settings of a chapter’s page.
               </p>
               <p>
                 The font, theme, text size, and line spacing are for every
-                pane, in “Display options,” in the title menu.
+                pane, in Display (the “Aa” button in the header).
               </p>
             </section>
 
             <section class="nbhelp__topic" aria-labelledby="desk-menus">
-              <h3 id="desk-menus">Menus, keys, and printing</h3>
-              <p>
-                <strong>The title menu.</strong> “Study Desk ▾” in the page’s
-                header opens a menu for the rest: “Display options,” “Full
-                screen,” “My Notebook,” “Take the tour,” and the feedback link.
-                “Full screen” uses the browser’s own full screen, and Escape
-                leaves it.
-              </p>
+              <h3 id="desk-menus">Keys, printing, and full screen</h3>
               <p>
                 <strong>Keys.</strong> With keyboard shortcuts on (All
-                settings, at the foot of “Display options”), the left and
-                right arrows, or [ and ], go to the
-                previous or next chapter in the leading LIT pane, as the arrows
-                beside its passage do, and / opens a Search pane.
+                settings, at the foot of Display), the left and right arrows,
+                or [ and ], go to the previous or next chapter in the pane you
+                are in, as its ‹ and › do, or else in the LIT tab the others
+                follow. / brings a Search tab forward, or opens one in the
+                working pane, and so does the header’s magnifier. Beside the
+                Notebook, a sheet, or a collection, it opens in the pane beside
+                it, and from the Trash, in Scripture.
               </p>
               <p>
-                <strong>Print.</strong> “Print…” asks for a chapter, then
-                offers to print it plainly, with your notes, or with room to
-                write. Each choice opens the chapter in a new tab and prints
-                there.
+                <strong>Print.</strong> “Print…,” in a LIT tab’s More, asks
+                for a chapter, starting at the tab’s own, then offers to print
+                it plainly, with your notes, or with room to write. Each choice
+                opens the chapter in a new tab and prints there.
+              </p>
+              <p>
+                <strong>Full screen.</strong> “Full screen,” at the right of
+                the title row, uses the browser’s own full screen. “Exit full
+                screen,” or Escape, leaves it.
               </p>
             </section>
 
@@ -752,37 +796,44 @@ const parts = [
               A sheet gathers passages and your own words into a handout for a
               study, a class, or a sermon.
               <a href="/sheets/?sheet-tour">The Sheets tour</a> shows all of
-              this in a minute, on the Sheets page or in the Study Desk.
+              this in a minute, on the Sheets page.
             </p>
 
             <section class="nbhelp__topic" aria-labelledby="sheet-make">
               <h3 id="sheet-make">Making a sheet</h3>
               <p>
-                Make one in a Sheets pane with “New sheet,” or with “New
-                sheet…” on the <a href="/sheets/">Sheets page</a>. Either
-                starts from a template: Bible study, Sermon preparation, Class
-                session, Lectio divina, Swedish method, Contextual Bible Study,
-                Blank canvas, or one of your own. While the templates are
-                showing, the button reads “Cancel.”
+                Make one with “New sheet…” on the
+                <a href="/sheets/">Sheets page</a> (in Study, “New…” at the foot
+                of the sidebar has “New sheet…,” which opens it there in a new
+                tab), or with “New sheet” beside the title of the list in a
+                sheet’s place in Study. Either starts from a template: Bible
+                study, Sermon preparation, Class session, Lectio divina, Swedish
+                method, Contextual Bible Study, Blank canvas, or one of your
+                own. While the templates are showing, the button reads
+                “Cancel.”
               </p>
               <p>
                 <strong>Finding your sheets.</strong> They are listed on the
-                Sheets page and in a Sheets pane. My Notebook lists them under
-                their own heading, and the header’s “Study” menu links the
-                Sheets page. In the list, “Duplicate” makes a copy of a sheet, and
-                “Delete” moves it to the trash, like a note. On the Sheets page,
-                a sheet’s name opens its leader and participant versions, and
-                “Edit” beside it opens it for editing.
+                Sheets page, and in Study under “Sheets” in the sidebar (the
+                three you changed most recently) and in a sheet’s place, where
+                “All sheets” shows the list. The Notebook page lists them under
+                their own heading, and “Sheets,” in the header’s “Study” menu,
+                opens the Sheets page. In the list, “Duplicate” makes a copy of
+                a sheet, and “Delete” moves it to the trash, like a note. On the
+                Sheets page, a sheet’s name opens its leader and participant
+                versions, and “Edit” beside it opens it for editing. In Study, a
+                sheet opens as a place of its own (see
+                <a href="#study-places">Places and the sidebar</a>).
               </p>
             </section>
 
             <section class="nbhelp__topic" aria-labelledby="sheet-parts">
               <h3 id="sheet-parts">Adding passages and parts</h3>
-              <p><strong>A passage</strong> can come from four places:</p>
+              <p><strong>A passage</strong> can come from three places:</p>
               <ul>
                 <li><strong>The sheet itself:</strong> “+ Passage,” then type a
                   reference.</li>
-                <li><strong>A Scripture page or a LIT pane:</strong> “Add to
+                <li><strong>A chapter’s page or a LIT tab:</strong> “Add to
                   sheet…” in the verse menu and a selection’s panel lists your
                   latest sheets, and adds the passage without leaving the page.
                   “New sheet…” asks for a title (it starts as the passage’s
@@ -860,8 +911,9 @@ const parts = [
                 top of a sheet you are editing, keeps the sheet’s parts, without
                 its passages, as a template of your own (a sheet marked “This is
                 for a commercial project” passes that on). The sheet stays open.
-                The template is listed under “My templates,” where New sheet
-                offers it and where you can open it to change it or delete it.
+                The template is listed with your own templates, under their own
+                heading, where New sheet offers it and where you can open it to
+                change it or delete it.
                 A sheet of passages alone has nothing to keep, so add a part of
                 your own first.
               </p>
@@ -883,8 +935,8 @@ const parts = [
                   the Greek word behind it, in its dictionary form:
                   “traditionally believe” beneath “trusted.” It is not checked
                   against any one Bible, so where yours words the verse
-                  differently, choose “My own hint…” and change the word it
-                  starts from.</li>
+                  differently, choose your own hint in the blank’s menu and
+                  change the word it starts from.</li>
                 <li>Where the verse leaves more than one word possible, the
                   blank has no hint until you pick one from its menu.</li>
                 <li>Where the LIT keeps the traditional word itself
@@ -940,9 +992,9 @@ const parts = [
             <section class="nbhelp__topic" aria-labelledby="sheet-versions">
               <h3 id="sheet-versions">Leader and participant versions</h3>
               <p>
-                “Print or share” and “Present” in a Sheets pane open the
-                sheet’s own page in a new tab (the small arrow out of a box
-                after a label means that). On the sheet’s page you choose a
+                “Print or share” and “Present,” at the top of a sheet in Study,
+                open the sheet’s own page in a new tab (the small arrow out of a
+                box after a label means that). On the sheet’s page you choose a
                 version, “Leader version” or “Participant version.”
               </p>
               <ul>
@@ -958,11 +1010,10 @@ const parts = [
               <p>
                 <strong>Going back to editing.</strong> “Edit” on the sheet’s
                 page changes the sheet there, and “Preview” brings you back.
-                “Edit in Study Desk” opens it in a Sheets pane, with the LIT
-                beside it. A Sheets pane’s “Open on its own page” edits it on
-                the Sheets page in a new tab, and the button at the right of
-                the pane’s header (“Sheets page” where the pane is wide) opens
-                the Sheets page’s list of your sheets in a new tab.
+                “Edit in Study” opens it in Study, as a place of its own. In
+                Study, “Open on its own page,” at the top of a sheet, edits it
+                on the Sheets page in a new tab, and “All sheets” goes back to
+                the list of your sheets.
               </p>
             </section>
 
@@ -1055,11 +1106,11 @@ const parts = [
                 what you can add: “Passage…” takes a reference, “Sheet…” one
                 of your sheets, and “A label’s bookmarks…” every bookmark with
                 one label, either only those it has now or those and any you
-                give it from now on. “From My Notebook” goes to My Notebook,
+                give it from now on. Its last line goes to the Notebook page,
                 where a note, highlight, bookmark, or pinned footnote has
                 “Collections…” in its row. Each thing lies on a sheet of its
                 own, as the parts of a sheet do: things of one kind touch, and
-                a new kind starts after a small gap. A passage shows its words as a Scripture page does, with its
+                a new kind starts after a small gap. A passage shows its words as a chapter’s page does, with its
                 verse numbers and without footnote letters, and a highlight
                 keeps the lines of a poem. Past three lines a passage or a
                 pinned footnote is cut, and its arrow shows the rest; a printed collection
@@ -1068,28 +1119,25 @@ const parts = [
                 notebook.
               </p>
               <p>
-                <strong>On the Study Desk:</strong> a Collections pane shows
-                your collections beside the text. Choose “Collections” from
-                “Add pane” or a pane’s menu, or use “New collection…” in the
-                row of commands. The pane has the page’s buttons, with “Open
-                on its own page” (in a new tab) where Print would be, and
-                “From My Notes” where “Add” has “From My Notebook,” which
-                shows your notes in a My Notes pane beside it; on the
-                page, “Open in Study Desk” brings the collection back.
-                The pane’s header names the collection it shows. The button at the right of the header, beside its ×,
-                opens the Collections page in a new tab (“Collections page”
-                sits beside it where the pane is wide). Select a reference to take the leading LIT pane there, or a
-                sheet to open it in a Sheets pane. On the Study Desk, the
-                bar’s “Open the collection” shows it in a Collections pane
-                instead of a new tab. Two Collections panes can show two
-                collections side by side. In a narrow pane each thing takes
-                three lines: its reference, then its kind with its buttons,
-                then its words.
+                <strong>In Study</strong>, a collection opens as a place of its
+                own: from “Collections” in the sidebar, from the menu in the
+                title row, or from “Open in Study” at the end of the
+                collection’s page. It opens with the LIT and Search beside it.
+                It has the page’s buttons, with “Open on its own page” (in a
+                new tab) where Print would be, and the last line of its “Add”
+                shows Notes beside it instead of going to the Notebook page.
+                “All collections,” at its top, shows the list of your
+                collections in the same pane. Select a reference to take the
+                LIT tab beside it there, or a sheet to open that sheet’s place.
+                After you add to a collection in Study, the bar’s “Open the
+                collection” opens its place there instead of its page. In a
+                narrow pane each thing takes three lines: its reference, then
+                its kind with its buttons, then its words.
               </p>
               <p>
                 <strong>From a verse:</strong> “Add to collection…” in the verse
-                menu, or beside a selection, on a Scripture page or in a LIT
-                pane, lists “New collection…” after the five collections you
+                menu, or beside a selection, on a chapter’s page or in a LIT
+                tab, lists “New collection…” after the five collections you
                 changed last. Once you have more, “All collections…” opens a
                 window of every one. It always adds whole verses, even when
                 you select part of one, and the bar at the bottom then offers
@@ -1105,22 +1153,24 @@ const parts = [
                 Bible; a note, highlight, bookmark, or smaller passage that
                 lies wholly inside a passage in the collection sits on that
                 passage’s sheet, under its words, and one that runs past it
-                stands on its own. “By type” groups the collection by kind. “My order” is
-                the one you arrange: drag a row by the line at its top, use the
-                up and down buttons, or press Alt+↑ or Alt+↓ anywhere in a row.
-                You can do that in any order, and the collection switches to My
-                order. The first time, My order starts from the order you were
-                looking at, with your move made; once you have arranged it, a
-                move made in another order goes into your own arrangement, next
-                to the row you moved it past. In My order, point to the space
-                between two rows, or Tab to it, for “+ Heading,” which adds a
-                heading of your own right there to divide it. Changing the
-                order never moves anything you arranged.
+                stands on its own. “By type” groups the collection by kind. The
+                third setting is your own order, the one you arrange: drag a
+                row by the line at its top, use the up and down buttons, or
+                press Alt+↑ or Alt+↓ anywhere in a row. You can do that in any
+                order, and the collection switches to your own. The first time,
+                your order starts from the order you were looking at, with your
+                move made; once you have arranged it, a move made in another
+                order goes into your own arrangement, next to the row you moved
+                it past. In your own order, point to the space between two
+                rows, or Tab to it, for “+ Heading,” which adds a heading of
+                your own right there to divide it. Changing the order never
+                moves anything you arranged.
               </p>
               <p>
                 <strong>From your notebook:</strong> a note, highlight, bookmark,
-                pinned footnote, or sheet has “Collections…” in its row, in My Notes,
-                My Notebook, and the lists of sheets. Once it is in one, the
+                pinned footnote, or sheet has “Collections…” in its row, in
+                Notes, on the Notebook page, and in the lists of sheets. Once
+                it is in one, the
                 button names it (“In Advent small group”) or counts them (“In 2
                 collections”). Tick the collections it belongs
                 in, untick one to take it out, or type a name to start a new collection
@@ -1129,22 +1179,23 @@ const parts = [
                 verse in one.
               </p>
               <p>
-                <strong>From a label:</strong> My Notebook lists your collections
-                in a Collections section, with “New collection…” and “All my
-                collections.” While My Notes or My Notebook is narrowed by a search or a label,
+                <strong>From a label:</strong> the Notebook page lists your
+                collections in a Collections section, with “New collection…”
+                and “All my collections.” While Notes or the Notebook page is
+                narrowed by a search or a label,
                 “Add these 12 to a collection…” puts everything the list shows in
                 one. A label’s “Add all bookmarks labeled Advent…” asks which you
                 mean: “Only the 12 labeled Advent now,” or “These 12, and any you
                 label Advent from now on.” The second makes a rule.
               </p>
               <p>
-                <strong>Finding things:</strong> a collection’s page, or a
-                Collections pane on the Study Desk, shows everything it holds. Searching My Notebook finds collections by
-                name: they appear in a small
+                <strong>Finding things:</strong> a collection’s page, or its
+                place in Study, shows everything it holds. Searching the
+                Notebook page finds collections by name: they appear in a small
                 “Collections” group as links to their pages, and never as rows
-                of the list. The header’s “Study” menu links the Collections
-                page, and on the Study Desk a Collections pane’s header opens
-                it.
+                of the list. “Collections,” in the header’s “Study” menu, opens
+                the Collections page, and so does “All collections” under
+                “Collections” in Study’s sidebar.
               </p>
               <p>
                 A rule shows as a line at the top of the collection, “Every
@@ -1160,7 +1211,8 @@ const parts = [
               </p>
               <p>
                 <strong>Onto a sheet:</strong> “Add to sheet…” on a
-                collection’s page, or in its pane, opens a list of your sheets and adds the
+                collection’s page, or in its place in Study, opens a list of
+                your sheets and adds the
                 collection to the one you pick. “New sheet,” at the top of
                 the list, turns the whole collection into a new sheet named
                 after it. Each passage becomes a passage part, a bookmark or highlight
@@ -1191,13 +1243,13 @@ const parts = [
             <section class="nbhelp__topic" aria-labelledby="greek-text">
               <h3 id="greek-text">Reading the Greek</h3>
               <p>
-                The Study Desk page’s Greek pane shows the chapter in the Greek
-                of the SBL Greek New Testament (SBLGNT), in its own paragraphs.
-                It opens at the verse you are reading, and a “Go to verse”
-                button brings you back to it. On a Scripture page, the
-                Notebook’s “This verse” shows the Greek of the verse you are
-                on, and a word there opens the Greek pane at that word. Like
-                the rest of the notebook, it is for computers.
+                Study’s Greek tab shows the chapter in the Greek of the SBL
+                Greek New Testament (SBLGNT), in its own paragraphs. It follows
+                the LIT tab, as This verse does: it opens at the verse the LIT
+                shows, and scrolling the Greek moves the LIT with it. On a
+                chapter’s page, the Notebook’s “This verse” shows the Greek of
+                the verse you are on, and a word there opens Study’s Greek tab
+                at that word. Like the rest of Study, it is for computers.
               </p>
               <p>
                 A text-critical sign in the Greek opens the apparatus at the
@@ -1210,15 +1262,15 @@ const parts = [
               <h3 id="greek-word">A word’s details</h3>
               <p>
                 Select a word, or move through the words with the arrow keys,
-                to see its details at the foot of the pane. They show:
+                to see its details at the foot of the tab. They show:
               </p>
               <ul>
                 <li>its dictionary form, its parsing in words, and its Strong’s
                   number;</li>
                 <li>an entry from a lexicon (see
                   <a href="#greek-sources">Lexicons and sources</a>);</li>
-                <li>the LIT’s footnote letters for that verse, which open “This
-                  verse”;</li>
+                <li>the LIT’s footnote letters for that verse, which take the
+                  LIT tab to that verse;</li>
                 <li>for a word the glossary covers, how the LIT renders it in
                   that verse.</li>
               </ul>
@@ -1253,7 +1305,7 @@ const parts = [
                 The note is on the verse or verses, like a note you make from
                 a verse number, and it starts with the Greek in quotation
                 marks, your cursor ready on the next line. It shows in the
-                margin, My Notes, and This verse like your other notes. A
+                margin, in Notes, and in This verse, like your other notes. A
                 chapter still being translated has no verses in the LIT to
                 hold a note yet, so on its Greek the note button and the
                 small menu show as unavailable and say why.
@@ -1262,14 +1314,18 @@ const parts = [
 
             <section class="nbhelp__topic" aria-labelledby="greek-search">
               <h3 id="greek-search">Searching the Greek</h3>
-              <p>To search the Greek, use the site’s search box.</p>
+              <p>
+                To search the Greek, use the site’s search box, the search
+                page, or Study’s Search tab.
+              </p>
               <ul>
                 <li><strong>A Greek word</strong>, with or without accents,
                   finds every form of it. So does a Strong’s number such as
-                  G4102. The site’s search then shows the Greek alone.</li>
+                  G4102. The search then shows the Greek alone.</li>
                 <li><strong>A transliteration</strong> such as pistis, or
                   <strong>an English word</strong>: choose “Greek” in the
-                  search’s type menu. An English word finds the Greek the LIT
+                  search box’s type menu, or the Greek tab on the search page
+                  and in Study’s Search tab. An English word finds the Greek the LIT
                   renders that way for the glossary’s terms, such as justness
                   or self-preservation, then the Greek words a lexicon glosses
                   that way, such as faith.</li>
@@ -1277,7 +1333,7 @@ const parts = [
                   it occurs: select its form, its dictionary form, its Strong’s
                   number, or its parsing, and the results take the place of the
                   text until you choose the chapter’s name at the top, such as “← Acts 2.” A result in another
-                  chapter moves the pane to that chapter, at the
+                  chapter moves the tab to that chapter, at the
                   word.</li>
               </ul>
             </section>
@@ -1311,69 +1367,75 @@ const parts = [
             <section class="nbhelp__topic" aria-labelledby="search-box">
               <h3 id="search-box">The search box</h3>
               <p>
-                With the Study Desk on, the site’s search box also looks in
-                your notebook. A reference gives two choices: the Scripture
-                page, or the Study Desk in its Reading layout. A book’s name
-                with “intro” or “introduction” (“Matthew intro”) goes to that
-                book’s introduction.
+                With Study on, the site’s search box also looks in your
+                notebook. A reference gives two choices: “Go to John 3:16,”
+                which opens its chapter’s page, and “Study John 3:16,” which
+                opens Study at that passage. In the search box, Enter takes
+                the first, and Shift+Enter the second. A book’s name with
+                “intro” or “introduction” (“Matthew intro”) goes to that book’s
+                introduction.
               </p>
             </section>
 
             <section class="nbhelp__topic" aria-labelledby="search-pane">
-              <h3 id="search-pane">The Search pane</h3>
+              <h3 id="search-pane">The Search tab</h3>
               <p>
-                On the Study Desk page, a Search pane searches the translation,
-                the glossary, the articles, the book introductions, and the
-                Greek. It stands alone and keeps nothing about what you
-                searched for.
+                Study’s Search tab is the search page in a tab: the same field,
+                the same row of tabs (Scripture, Chapters, Glossary, Articles,
+                Introductions, Notebook, and Greek), the same book menu and
+                sort, and the same rows. Its book menu also offers the book
+                you are reading, such as “The book I’m reading (John),” which
+                keeps to that book while the LIT moves. What you searched for,
+                and the tab you chose, are still there after a reload.
               </p>
               <ul>
-                <li>A verse you choose moves the leading LIT pane, or opens one
-                  if there is none. A pane that moved offers
+                <li>A verse or a chapter you choose moves the LIT tab the
+                  others follow, beside the list, or opens one if there is
+                  none. A tab that moved offers
                   <a href="#desk-following">a way back</a> on its bar.</li>
-                <li>A book introduction, or a search such as “Matthew intro,”
-                  opens the introduction on its own page, in a new tab, as an
-                  article does.</li>
-                <li>A Greek result shows the word in a Greek pane.</li>
-                <li>A passage result also has a link that opens the passage on
-                  its own page, in a new tab.</li>
-                <li>The pane’s link to the search page reads “Open the search
-                  page” until you search, and “See results on the search page”
-                  after.</li>
+                <li>A glossary result opens in the tab, with “Back to results”
+                  and “Open in the glossary.”</li>
+                <li>An article or a book introduction, or a search such as
+                  “Matthew intro,” opens on its own page, in a new tab.</li>
+                <li>A Greek result shows the word in a Greek tab, and moves
+                  the LIT tab to its verse.</li>
+                <li>To open a result’s page instead, in a new tab, click it
+                  with Ctrl or ⌘ held, or with the middle button.</li>
               </ul>
-              <p>
-                If the desk is full, a pane it opens follows
-                <a href="#desk-full">the rule for a full desk</a>.
-              </p>
             </section>
 
             <section class="nbhelp__topic" aria-labelledby="search-sheet">
               <h3 id="search-sheet">Search results on a sheet</h3>
               <p>
-                Each verse a search finds has a checkbox. Only the verses you
-                check go to a sheet. With none checked the buttons are grayed
-                out, and pressing one says how to check. The box at the head of
-                the list checks every verse. On the search page, chapters found
-                by topic have no boxes, since each chapter goes whole.
+                On the search page and in the Search tab, “Select,” at the
+                right end of the row of tabs, puts a box on each result under
+                Scripture, Chapters, and Greek, and a bar at the foot counts
+                what you choose: “3 chosen · Add to sheet… · Cancel.” Only what
+                you choose goes to a sheet, and a chapter found by topic goes
+                whole. Until you choose something, “Add to sheet…” only says
+                “Choose a result first.” Pressed after that, it lists your
+                sheets, with “New sheet” at the top. “Cancel” puts the boxes
+                away.
               </p>
               <ul>
-                <li><strong>On the search page</strong>, the button carries the
-                  count: “Add 4 verses to a sheet…” It asks which sheet, or a
-                  new one, and then offers “Open the sheet” on the Sheets page,
-                  with the Study Desk beside it.</li>
-                <li><strong>In the Search pane</strong>, “New sheet of 3
-                  verses” opens the sheet in a Sheets pane. While a Sheets pane
-                  is showing a sheet, “Add 3 verses to” that sheet leads, and
-                  the + on a verse adds that one verse.</li>
+                <li><strong>On the search page</strong>, the line that says
+                  what was added offers “Open the sheet” (on the Sheets page)
+                  or “open it in Study,” and Undo.</li>
+                <li><strong>In the Search tab</strong>, the sheet then opens as
+                  its own place in Study, and your browser’s Back returns to
+                  the search. Undo, on the bar that says what was added, takes
+                  it all back. In a sheet’s place, the bar has one more button,
+                  named for that sheet (“Add to ‘Romans 8 study’”), which
+                  adds to it.</li>
               </ul>
             </section>
 
             <section class="nbhelp__topic" aria-labelledby="commands">
               <h3 id="commands">Commands</h3>
               <p>
-                The search box understands a few commands. On a Scripture page
-                or in Read View, for example, type “&gt;tour” and press Enter
-                to take the tour again; other pages don’t offer it.
+                The search box understands a few commands. On a chapter’s page,
+                for example, type “&gt;tour” and press Enter to take the tour
+                again; other pages don’t offer it.
               </p>
               <p>
                 “Notebook actions,” in the Notebook’s title menu, in the search
@@ -1408,8 +1470,8 @@ const parts = [
                   <a href="#account">An account</a>, below.</li>
               </ul>
               <p>
-                <strong>You don’t need an account.</strong> Everything in the
-                Study Desk works without one.
+                <strong>You don’t need an account.</strong> Everything in
+                Study works without one.
               </p>
               <p><strong>What can clear it from this browser:</strong></p>
               <ul>
@@ -1434,7 +1496,7 @@ const parts = [
             <section class="nbhelp__topic" aria-labelledby="copies">
               <h3 id="copies">Backing up your notebook</h3>
               <p>
-                <a href="/notebook/#backup">My Notebook</a> and
+                <a href="/notebook/#backup">The Notebook page</a> and
                 <a href="/settings/#backup">All settings</a> have “Back up your
                 notebook,” where “Download a full backup” saves a file (JSON)
                 that holds everything. It can also save two other formats,
@@ -1457,8 +1519,8 @@ const parts = [
                 backup, or, if you have never made one, a week after your
                 oldest note or mark, the foot of the Notebook says how long it
                 has been since your last backup, or that you haven’t made one
-                yet. Its “Back up…” opens “Back up your notebook” on My
-                Notebook.
+                yet. Its “Back up…” opens “Back up your notebook” on the
+                Notebook page.
                 Nothing pops up, and nothing asks for an answer. In a browser
                 that syncs with your account, the foot shows the sync
                 instead.
@@ -1540,9 +1602,10 @@ const parts = [
               </p>
               <ul>
                 <li>Undo (or Ctrl+Z, ⌘Z on a Mac) puts it back right away.</li>
-                <li>After that, open the Trash in
-                  <a href="/notebook/">My Notebook</a> and press Restore, on
-                  one item or on all of them.</li>
+                <li>After that, open the Trash, in Study’s sidebar or on
+                  <a href="/notebook/">the Notebook page</a>, and press
+                  “Restore” on one item, or “Restore all.” In Study, “Empty
+                  trash…” deletes them all for good, after asking.</li>
                 <li>After {TRASH_DAYS} days only a record that it was deleted
                   remains, so a backup is the only way back.</li>
               </ul>
@@ -1574,13 +1637,13 @@ const parts = [
           <section class="nbhelp__part" aria-labelledby="missing">
             <h2 id="missing">Send feedback</h2>
             <p>
-              The Study Desk is in {DESK_STAGE}, and the site deliberately
-              doesn’t measure who uses what, so we only hear what you tell us.
-              If something is broken, confusing, or missing,
+              Study is in {DESK_STAGE}, and the site deliberately doesn’t
+              measure who uses what, so we only hear what you tell us. If
+              something is broken, confusing, or missing,
               <a href={FEEDBACK_HREF} target="_blank" rel="noopener noreferrer">{FEEDBACK_LABEL.toLowerCase()}</a>
-              (it opens the contact form in a new tab). The same link is in the
-              Study Desk menu on the desk page and in the Notebook’s title
-              menu.
+              (it opens the contact form in a new tab). The same link is under
+              “Help” at the foot of Study’s sidebar, and in the Notebook’s
+              title menu.
             </p>
             <p class="nbhelp__back"><a href="#contents">Back to contents</a></p>
           </section>

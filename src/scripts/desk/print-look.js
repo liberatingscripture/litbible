@@ -49,7 +49,7 @@ export async function printLook(kind, { build = async () => null, ready = async 
     try {
       built?.undo?.();
     } catch (err) {
-      console.error(`Study Desk: ${what} didn't clean up`, err);
+      console.error(`Study: ${what} didn't clean up`, err);
     }
     current = null;
   };
@@ -62,7 +62,7 @@ export async function printLook(kind, { build = async () => null, ready = async 
     win.print();
     if (!done) for (const type of NEXT) win.addEventListener(type, finish, true);
   } catch (err) {
-    console.error(`Study Desk: ${what} didn't start`, err);
+    console.error(`Study: ${what} didn't start`, err);
     finish();
   }
   return true;

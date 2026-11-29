@@ -338,7 +338,7 @@ function drawFoot() {
       if (!kind) return;
       const bar = ensureBar(kind);
       if (!ticked[kind].size) {
-        count.textContent = "Choose a result first";
+        count.textContent = "Choose a result first.";
         return;
       }
       if (bar.panel) closePanel(bar);
@@ -550,7 +550,7 @@ async function openPanel(bar) {
     const store = await notebook();
     sheets = sortSheets((await store.all()).filter((r) => r.kind === "sheet" && !isOwnTemplate(r)));
   } catch (err) {
-    console.error("Study Desk: couldn’t read the sheets", err);
+    console.error("Study: couldn’t read the sheets", err);
     if (bar.panel === panel) {
       intro.textContent = "This browser isn’t letting the site keep a notebook, so sheets can’t be saved here. Private windows sometimes don’t. Open the site in a regular window to keep sheets.";
       fresh.disabled = true;
@@ -612,7 +612,7 @@ async function gather(bar, into) {
   try {
     store = await notebook();
   } catch (err) {
-    console.error("Study Desk: couldn’t open the notebook", err);
+    console.error("Study: couldn’t open the notebook", err);
     fail("This browser isn’t letting the site keep a notebook, so sheets can’t be saved here. Private windows sometimes don’t. Open the site in a regular window to keep sheets.");
     return;
   }
@@ -645,7 +645,7 @@ async function gather(bar, into) {
       return { result, ...plan };
     });
   } catch (err) {
-    console.error("Study Desk: the sheet couldn’t be made", err);
+    console.error("Study: the sheet couldn’t be made", err);
     fail("The sheet couldn’t be saved. Nothing was changed. Try again in a moment.");
     return;
   }
@@ -682,7 +682,7 @@ function say(bar, text, { sheet = null, entry = null } = {}) {
     // offered beside it (S12, part 2; BVJ, 2026-11-08, decision 4).
     const open = make("a", "desk-gather__link", "Open the sheet");
     open.href = `${BASE}sheets/?id=${encodeURIComponent(sheet.id)}`;
-    const desk = make("a", "desk-gather__link", "open it in the Study Desk");
+    const desk = make("a", "desk-gather__link", "open it in Study");
     desk.href = `${BASE}study/?sheet=${encodeURIComponent(sheet.id)}`;
     line.append(" ", open, ", or ", desk, ".");
     target = open;
@@ -694,7 +694,7 @@ function say(bar, text, { sheet = null, entry = null } = {}) {
         try {
           ok = await undoEntry(entry);
         } catch (err) {
-          console.error("Study Desk: couldn’t undo the sheet", err);
+          console.error("Study: couldn’t undo the sheet", err);
         }
         if (ok) line.replaceChildren(make("span", null, "Undone."));
         else line.replaceChildren(make("span", null, "That couldn’t be undone here, so the sheet is as it was."), " ", open, make("span", null, " to change it."));

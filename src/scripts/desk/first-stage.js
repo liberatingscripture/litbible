@@ -17,11 +17,11 @@
 // action (`loadAtOnce`). Where the window can't hold the panes the Notebook
 // floats, folded to the tab drawn here, and the shell loads when:
 //   - the notebook holds records this page draws (`peekNotebook`: this
-//     chapter's in Chapter View, the book's in Read View; nothing elsewhere
-//     while N11 is off), or can't say, or another tab writes to it;
-//   - the reader presses the tab, a Notebook button (the place line's or
-//     Read View's) or "Skip to the Notebook" (which the Notebook then opens
-//     for, so no press is lost);
+//     chapter's; nothing elsewhere while N11 is off), or can't say, or
+//     another tab writes to it;
+//   - the reader presses the tab, the place line's Notebook button, or
+//     "Skip to the Notebook" (which the Notebook then opens for, so no
+//     press is lost);
 //   - the reader starts toward a menu the desk adds to: a verse number or a
 //     footnote letter pressed or focused, or words selected (a head start);
 //   - the chapter's Footnotes list comes within a screen of the window,
@@ -51,16 +51,14 @@ const readSession = (k) => {
 };
 
 // Where this page's records are drawn, read as page.js reads it (which this
-// file doesn't import, to stay small): a Chapter View chapter, or Read View's
-// book, or null (an intro, an article, the glossary).
+// file doesn't import, to stay small): the page's own chapter, or null (an
+// intro, an article, the glossary).
 function drawnHere() {
   const article = document.querySelector("article.chapter[data-last-read-book]");
   const chapter = Number(article?.dataset.lastReadChapter);
   if (article?.dataset.lastReadBook && chapter && document.querySelector(".chapter-paragraphs")) {
     return { bookKey: article.dataset.lastReadBook, chapter };
   }
-  const rm = document.querySelector("[data-rm-root]");
-  if (rm?.dataset.rmBook && rm.querySelector("[data-rm-text]")) return { bookKey: rm.dataset.rmBook };
   return null;
 }
 
@@ -76,7 +74,7 @@ function beginSync() {
   if (!globalThis.indexedDB) return;
   peekLinked({ idb: indexedDB })
     .then((linked) => (linked ? import("./sync/start.js").then((m) => m.startSyncAlone()) : null))
-    .catch((err) => console.error("Study Desk: syncing didn’t start", err));
+    .catch((err) => console.error("Study: syncing didn’t start", err));
 }
 
 /**
@@ -241,8 +239,8 @@ async function drawAndWait({ where, importShell, leave }) {
     e.preventDefault();
     openWhenUp(null, tab);
   });
-  // The Notebook buttons: the place line's and Read View's (the header's
-  // Study is a link to /desk).
+  // The Notebook buttons: the place line's (the header's
+  // Study is a link to /study).
   for (const t of document.querySelectorAll("button[data-desk-toggle]")) {
     on(t, "click", (e) => {
       e.stopPropagation();
@@ -261,7 +259,7 @@ async function drawAndWait({ where, importShell, leave }) {
   if (!rail.state().floating) want();
 
   // Toward a menu the desk adds a row to (a head start; the events below are
-  // the guarantee). Only where the desk adds one: Chapter View and Read View.
+  // the guarantee). Only where the desk adds one: a chapter's page.
   if (where) {
     const toward = (e) => {
       if (e.target instanceof Element && e.target.closest("sup.vn, .fn-ref a")) want();
@@ -273,7 +271,7 @@ async function drawAndWait({ where, importShell, leave }) {
       if (!sel || sel.isCollapsed || !sel.rangeCount) return;
       const node = sel.getRangeAt(0).commonAncestorContainer;
       const el = node instanceof Element ? node : node.parentElement;
-      if (el?.closest(".chapter-paragraphs, [data-rm-text]")) want();
+      if (el?.closest(".chapter-paragraphs")) want();
     });
   }
 
@@ -281,7 +279,7 @@ async function drawAndWait({ where, importShell, leave }) {
   // loaded as the list nears the window, a screen ahead, so the buttons are
   // there when the reader arrives by scrolling, "See in footnotes," or a link
   // to a note. Nothing else says the reader is headed there.
-  const notes = where?.chapter ? document.querySelector(".footnotes-wrap ol.footnotes") : null;
+  const notes = where ? document.querySelector(".footnotes-wrap ol.footnotes") : null;
   if (notes && typeof IntersectionObserver === "function") {
     const near = new IntersectionObserver(
       (entries) => {
@@ -300,18 +298,18 @@ async function drawAndWait({ where, importShell, leave }) {
       held.push({ type, detail: e.detail });
       want();
     });
-  // The verse menu and the selection panel: "My Notebook" (actions.js), in
-  // Chapter View and Read View only (the glossary's row is N11's, off).
-  hold("lit:panel-actions", { ifHere: (d) => Boolean(where) && (d?.view === "study" || d?.view === "read") });
+  // The verse menu and the selection panel: "Show in Notebook" (actions.js), in
+  // a chapter's page only (the glossary's row is N11's, off).
+  hold("lit:panel-actions", { ifHere: (d) => Boolean(where) && d?.view === "study" });
   // A footnote's Pin (pins.js), on a chapter.
-  hold("lit:footnote-actions", { ifHere: () => Boolean(where?.chapter) });
+  hold("lit:footnote-actions", { ifHere: () => Boolean(where) });
   hold("lit:desk-command");
   // A footnote's "In the footnotes ↓" (margin-footnote.js, WB-21): where the
   // chapter's list is out of the flow, the shell opens the Notebook's
   // Footnotes tab at the note (panel.js). Taken here, so the footnote closes
   // as it would, and sent again once the shell is up. Where the list is in
   // the flow, the link goes there itself and nothing waits.
-  if (where?.chapter) {
+  if (where) {
     on(document, "lit:footnote-home", (e) => {
       if (up || e.defaultPrevented || !e.detail?.id) return;
       const li = document.getElementById(e.detail.id);

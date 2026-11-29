@@ -328,7 +328,7 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
       try {
         made = await write;
       } catch (err) {
-        console.error("Study Desk: the sheet couldn’t be saved", err);
+        console.error("Study: the sheet couldn’t be saved", err);
         if (n === seq && !destroyed) failed(err, source);
         return false;
       }
@@ -339,7 +339,7 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
         return false;
       }
       if (made.refused) {
-        console.error("Study Desk: the sheet refused a change", made.refused);
+        console.error("Study: the sheet refused a change", made.refused);
         // Seen beside Saved as well as heard, as a failed save is (CP-13).
         const why = made.refused.message ?? "";
         status.textContent = /holds at most \d+ modules/.test(why)
@@ -406,7 +406,7 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
     // trying again can't help until a reload, and the words stay on screen,
     // not taken back, so they can be copied first.
     if (err?.name === NOTEBOOK_UPGRADED) {
-      status.textContent = "Not saved: a newer Study Desk opened in another tab. Copy anything you need from here, then reload this page.";
+      status.textContent = "Not saved: a newer version of Study opened in another tab. Copy anything you need from here, then reload this page.";
       say(status.textContent);
       return;
     }
@@ -499,7 +499,7 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
     try {
       all = (await store.all()).filter((r) => r.kind === "sheet");
     } catch (err) {
-      console.error("Study Desk: couldn't read the sheets", err);
+      console.error("Study: couldn't read the sheets", err);
     }
     if (n !== seq || destroyed) return;
     // The reader's own templates are sheet records too (Audit 5, D #1); they
@@ -535,7 +535,7 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
     try {
       s = sheetFromTemplate((await store.get(template.id)) ?? template, opCtx());
     } catch (err) {
-      console.error("Study Desk: couldn't make a sheet from a template", err);
+      console.error("Study: couldn't make a sheet from a template", err);
       listProblem(listHost, "The sheet couldn’t be made in this browser. Try again in a moment.");
       return;
     }
@@ -636,7 +636,7 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
 
   /** Why "Save as template" can't keep the sheet shown, or null when it can. */
   function keepWhyNot() {
-    if (readOnly) return "Made with a newer version of the Study Desk, so it can’t be kept as a template here.";
+    if (readOnly) return "Made with a newer version of Study, so it can’t be kept as a template here.";
     // The Sheets tour writes nothing (E63), a template included.
     if (example) return "This is the tour’s example sheet, which is never saved, so it can’t be kept as a template.";
     // A template is a sheet without its passages, so a sheet of passages alone would make an empty one (DK6-8).
@@ -683,7 +683,7 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
       t = templateFromSheet(current, opCtx());
       await store.save(t);
     } catch (err) {
-      console.error("Study Desk: couldn't keep a sheet as a template", err);
+      console.error("Study: couldn't keep a sheet as a template", err);
       keepSaving = false;
       drawKeep();
       // Seen beside Saved as well as heard, as a failed save is (CP-13).
@@ -774,7 +774,7 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
     draft = null;
     store.save(d).then(
       () => { if (n === seq && !destroyed && sheet?.id === d.id) setSheet(d.id); },
-      (err) => console.error("Study Desk: couldn't save a new sheet", err),
+      (err) => console.error("Study: couldn't save a new sheet", err),
     );
   }
 
@@ -1076,7 +1076,7 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
     try {
       store.writeNow(plan);
     } catch (err) {
-      console.error("Study Desk: the sheet couldn’t be saved as the page closed", err);
+      console.error("Study: the sheet couldn’t be saved as the page closed", err);
     }
   }
 

@@ -12,7 +12,7 @@
 // where reader code keeps it (localStorage `lit_last_read`, last-read.js) and
 // is only read here; it is not a notebook record. It links to where the reader
 // was, in the view it was kept in, and moves as they read. Where it names
-// what is already on screen (`here`: this chapter, Read View's book, /desk's
+// what is already on screen (`here`: this chapter, /desk's
 // LIT pane) it is left out (Audit 4, FU4-2), so a first visit doesn't show a
 // row that looks like a bookmark the reader never made.
 

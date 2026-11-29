@@ -421,8 +421,8 @@ The header's Study group is part 3's, built with header C.
   flyout (a hover flyout closes on a scroll, NB3-12) and a trip to /sheets
   were weighed and declined.
 - **/search's sheet opens on /sheets**: the line after its head row's
-  "Add 4 verses to a sheet…" says "Open the sheet, or open it in the Study
-  Desk." (rule 21).
+  "Add 4 verses to a sheet…" says "Open the sheet, or open it in Study."
+  (rule 21).
 - **/notebook lists sheets under "Sheets"** with "New sheet…" and "All my
   sheets" (`kept-list.js`), shown too while nothing narrows the list. "New
   sheet…" is `/sheets/?new`, which opens the list's templates at once and
@@ -431,7 +431,7 @@ The header's Study group is part 3's, built with header C.
   `/sheets/?id=<id>&view=edit&from=desk` in a new tab, and `from=desk` skips
   the two-tab question for that first open (`askFirst: false`), since the
   pane is the other tab and the reader sent it; the page drops the marker,
-  so a reload asks as usual. /sheets keeps "Edit in Study Desk". **A Sheets
+  so a reload asks as usual. /sheets keeps "Edit in Study". **A Sheets
   pane's header opens the list, `/sheets/`, in a new tab** (E180; BVJ,
   2026-11-19): a link before the ×, "Sheets page" beside its glyph in a wide
   header; a Collections pane's opens `/collections/` the same way. Which
@@ -509,7 +509,7 @@ a notebook record, so with no store the tour never starts.
   so `passage` shows the Reading part's passage form, with the chapter from
   `loadLastRead()` (else John 3:16). `print` and `present` draw the versions
   view for the unsaved sheet: **`drawSheet`'s `demo` mode** leaves out the
-  shared banner and the links row ("‹ My sheets," "Edit in Study Desk,"
+  shared banner and the links row ("‹ My sheets," "Edit in Study,"
   which leave the tour, the second naming an unsaved id), makes "Edit" return
   to the tour's editor, and skips the `history.replaceState` when Present
   closes; everything else works as for a reader's sheet and writes no record.
@@ -521,7 +521,7 @@ a notebook record, so with no store the tour never starts.
   minutes box, the × and the Add button (BVJ, 2026-11-13).
 - **The offer** is a `float-window.js` window, 1.6 s after a draw, only with a
   store, no tour running (`html[data-desk-tour]`, desk), no other offer up
-  (the Study Desk tour's, on /desk), the layout unfrozen (desk), and
+  (the Study tour's, on /study), the layout unfrozen (desk), and
   `tourOffer` saying there is something to offer. It sits beside the Sheets
   pane; on /sheets, beside the page's content (right, else left, else over its
   top right corner), and only after the **list or a sheet's versions** is drawn
@@ -952,7 +952,7 @@ M5, M9, S8 and "Order of work", 3k). Four things to know:
   goes as a chapter; it joins the Search tab's `PICKS` too (rule 18,
   E166). search.js announces no results when it clears the page,
   so no head row outlives its search. What it made opens where the search
-  was: "Open the sheet" is `/sheets/?id=<id>`, and "open it in the Study Desk" beside
+  was: "Open the sheet" is `/sheets/?id=<id>`, and "open it in Study" beside
   it is `/study/?sheet=<id>`, the sheet's place in Study (Phase 9d; S12).
 - **Sharing** (S8) is `src/lib/desk-sheet-share.mjs` (pure, tested;
   format in STUDY-DESK-FORMAT.md, "Sharing a sheet"): the sheet, less

@@ -51,7 +51,7 @@ export function createCommercialGate({ getSheet, counts }) {
     try {
       c = await pending;
     } catch (err) {
-      console.error("Study Desk: the commercial check didn't finish", err);
+      console.error("Study: the commercial check didn't finish", err);
       return true;
     }
     const over = commercialFindings(c).filter((f) => f.over);

@@ -200,7 +200,7 @@ export async function openStore({ ctx }) {
       try {
         fn(key, origin);
       } catch (err) {
-        console.error("Study Desk: a meta listener failed", err);
+        console.error("Study: a meta listener failed", err);
       }
     }
   };
@@ -314,7 +314,7 @@ export async function openStore({ ctx }) {
           try {
             fn(entry);
           } catch (err) {
-            console.error("Study Desk: a history listener failed", err);
+            console.error("Study: a history listener failed", err);
           }
         }
       }
@@ -550,7 +550,7 @@ export async function openStore({ ctx }) {
     syncLoaded = true;
     await startSync({ store });
   };
-  const followLinkSafely = () => followLink().catch((err) => console.error("Study Desk: syncing didn’t start", err));
+  const followLinkSafely = () => followLink().catch((err) => console.error("Study: syncing didn’t start", err));
   // Linked or unlinked from here on, in this tab (the account pages) or another.
   metaListeners.add((key) => {
     if (key === SYNC_META) followLinkSafely();

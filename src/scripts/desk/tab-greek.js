@@ -366,7 +366,7 @@ export function createGreekTab({
         f.open(opts);
       },
       (err) => {
-        console.error("Study Desk: the Greek search couldn't load", err);
+        console.error("Study: the Greek search couldn't load", err);
         if (ask !== findAsk || destroyed) return;
         findNote.textContent = "The Greek search couldn’t be loaded. Try again.";
       },

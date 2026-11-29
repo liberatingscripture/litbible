@@ -86,8 +86,8 @@ test("E187: the page describes the feature under its title, as /sheets does, wit
   let { root, page } = await mount();
   const intro = () => root.querySelector("h1 + .desk-np__intro");
   assert.match(intro().textContent, /^A collection gathers your notes, highlights, bookmarks, sheets, and passages for one purpose/);
-  assert.match(intro().textContent, /“Add to collection” in a verse’s menu or “Collections…” on a row in My Notebook\. Each can be printed or put on a sheet, and a Collections pane in the Study Desk shows one beside the LIT\./);
-  assert.equal(byText(intro(), "a", "the Study Desk").getAttribute("href"), "/study/");
+  assert.match(intro().textContent, /“Add to collection” in a verse’s menu or “Collections…” on a row in My Notebook\. Each can be printed or put on a sheet, and a Collections pane in Study shows one beside the LIT\./);
+  assert.equal(byText(intro(), "a", "Study").getAttribute("href"), "/study/");
   assert.equal(byText(intro(), "a", "How collections work").getAttribute("href"), "/study/help/#collections");
   assert.equal(intro().nextElementSibling.className, "collection-page__actions", "New collection… under it");
   const form = intro().nextElementSibling.nextElementSibling;
@@ -354,14 +354,14 @@ test("a passage shows its words, ↓ moves it in My order, and Remove takes it o
   page.destroy();
 });
 
-test("a collection's page ends its actions with Open in Study Desk, a link in this tab drawn as /sheets' Edit in Study Desk (decision 27, E210)", async () => {
+test("a collection's page ends its actions with Open in Study, a link in this tab drawn as /sheets' Edit in Study (decision 27, E210)", async () => {
   await clearAll();
   const c = createCollection({ name: "Advent series", members: [passageMember({ bookKey: "john", chapter: 3, verse: 16, endVerse: 16 })] }, { now: new Date().toISOString(), ...ctx() });
   await store.change(async () => planSave(c));
   const { root, page } = await mount(`?id=${encodeURIComponent(c.id)}`);
   const actions = root.querySelector(".collection-page__actions");
   const words = [...actions.children].map((n) => n.textContent.trim());
-  assert.deepEqual(words, ["Add", "Add to sheet…", "Rename…", "Print", "Delete", "Open in Study Desk"]);
+  assert.deepEqual(words, ["Add", "Add to sheet…", "Rename…", "Print", "Delete", "Open in Study"]);
   const desk = actions.lastElementChild;
   assert.equal(desk.tagName, "A");
   assert.equal(desk.getAttribute("href"), `/study/?collection=${encodeURIComponent(c.id)}`);

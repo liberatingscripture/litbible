@@ -72,7 +72,7 @@ async function mineOfTwo() {
     onMeta: () => () => {},
     lastEntry: () => null,
   };
-  const tab = createMineTab({ store, storeError: null, inReadView: false, visible: () => true });
+  const tab = createMineTab({ store, storeError: null, visible: () => true });
   document.body.append(tab.el);
   await tab.render();
   await settle();

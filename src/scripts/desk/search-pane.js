@@ -1347,7 +1347,7 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
   /** A press on an add button that can't act: with none chosen it says so, as /search's does. */
   function refused(b) {
     if (b.getAttribute("aria-disabled") !== "true") return false;
-    if (!busy) pickCount.textContent = "Choose a result first";
+    if (!busy) pickCount.textContent = "Choose a result first.";
     return true;
   }
 
@@ -1382,14 +1382,14 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
     const add = (target) => {
       const refs = checkedRefs(kind);
       if (!refs.length) {
-        pickCount.textContent = "Choose a result first";
+        pickCount.textContent = "Choose a result first.";
         return;
       }
       gather(kind, refs, target, { show: true });
     };
     chooser = openPickWindow({
       heading: "Add to sheet",
-      title: "Choose a sheet",
+      title: "Choose sheet",
       lead: `Choose the sheet for the chosen ${noun}s.`,
       noun: ["sheet", "sheets"],
       items: addableSheets(records).map((s) => ({ id: s.id, name: s.name, detail: s.modified && dateWords(s.modified) ? `Changed ${dateWords(s.modified)}` : "" })),
@@ -1475,10 +1475,10 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
     }
     const entry = store.lastEntry();
     let text = gatherMessage({ made, name: sheetName(sheet), added: result.passages.length, leftOut: result.leftOut, unread: result.unknown ?? 0 });
-    // Its results stay on screen. Since Featherboa's Phase 9b a sheet opens on
-    // its own page (Q203): `showSheet` changes no pane, and the bar says so
-    // with the sheet's link (`noWayMessage`). A host that shows it in a pane
-    // hands back `undoLayout`, and Undo takes back both.
+    // Its results stay on screen. Since Featherboa's Phase 9d a sheet is a
+    // place of its own (Q203): `showSheet` opens it and hands back
+    // `undoLayout`, so Undo takes back both. A "none" with a reason and a
+    // "replaced" were the old panes' answers, unused since (Q319).
     let link = null;
     let undoLayout = null;
     if (show && !destroyed) {

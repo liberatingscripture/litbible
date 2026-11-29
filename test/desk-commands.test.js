@@ -65,7 +65,7 @@ test("the registry has unique ids", () => {
   assert.equal(new Set(COMMANDS.map((c) => c.id)).size, COMMANDS.length);
 });
 
-test("printing with notes, and with room to write, are offered on a chapter and in Read View, and nowhere else", () => {
+test("printing with notes, and with room to write, are offered on a chapter, and nowhere else", () => {
   const both = ["print-with-notes", "print-with-room"];
   assert.deepEqual(ids("print", chapter), both);
   assert.deepEqual(ids("paper", chapter), both, "through their keyword");
@@ -75,8 +75,8 @@ test("printing with notes, and with room to write, are offered on a chapter and 
   assert.deepEqual(ids("journaling", chapter), ["print-with-room"], "through its own keywords");
   assert.deepEqual(ids("ruled", chapter), ["print-with-room"]);
   assert.deepEqual(ids("annotated", chapter), ["print-with-notes"]);
-  const readView = { ...chapter, study: false, print: true };
-  assert.deepEqual(ids("print with", readView), both, "Read View has no Chapter View tabs but can print");
+  const printOnly = { ...chapter, study: false, print: true };
+  assert.deepEqual(ids("print with", printOnly), both, "a page with no Study tabs can still print");
   assert.deepEqual(ids("print", { ...chapter, study: false, greek: true }), [], "a draft chapter has no notes to print");
   assert.deepEqual(ids("print", page), []);
   assert.equal(matchCommands("print", chapter)[0].href, null, "a command, not a link");

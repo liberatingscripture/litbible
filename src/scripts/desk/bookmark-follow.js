@@ -9,8 +9,8 @@
 // The rule is src/lib/desk-bookmarks.mjs. This file keeps the tab's flag
 // (sessionStorage['lit-desk-follow']: the bookmark's id and its book), clears it
 // on the first page outside that book, and listens for the one signal both
-// views already send, `lit:last-read` (last-read.js, from Chapter View's
-// scrolling and from Read View's saves), to write the bookmark's new verse.
+// views already send, `lit:last-read` (last-read.js, from a chapter
+// page's scrolling), to write the bookmark's new verse.
 //
 // Moving is the reader reading, so it edits the record (`modified` moves, and
 // a copy of the notebook elsewhere will see the bookmark moved) but is written
@@ -243,7 +243,7 @@ function dropFlag() {
 
 /**
  * Whether the page this tab is on follows the reader at all: true on a chapter
- * page, Read View and /desk (E28), false on pages that set up no follower
+ * page and /desk (E28), false on pages that set up no follower
  * (/notebook), where a link opened in place moves nothing, so a row must not
  * start a follow it can't carry out.
  */
@@ -376,7 +376,7 @@ export function initBookmarkFollow({ store, ctx, tell = null, page: pageKind = n
   let latest = null; // where the reader last was, as { bookKey, chapter, verse }
   let latestPane = null; // on /desk, the LIT pane that report came from
   // The last report the follower accepted as reading, for telling a scroll from a
-  // jump (Read View's long page). Set only when a report is judged, never as it
+  // jump (a long page read on). Set only when a report is judged, never as it
   // arrives: a page that lands on a far verse reports twice before the first
   // judgment, and the second would count the first as reading and move the
   // bookmark there instead of pausing it.
@@ -428,7 +428,7 @@ export function initBookmarkFollow({ store, ctx, tell = null, page: pageKind = n
         { record: false, kinds: [MOVE_KIND] },
       );
     } catch (err) {
-      console.error("Study Desk: the bookmark couldn't follow the reader", err);
+      console.error("Study: the bookmark couldn't follow the reader", err);
     }
     if (moved) lastWrite = Date.now();
     if (gone && flag?.id === id) return dropFlag();

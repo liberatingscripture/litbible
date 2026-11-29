@@ -21,63 +21,26 @@ const ALLOWED = [{ file: "src/pages/about.astro", why: "BVJ's own story, in the 
 /** Files whose words wait for their surface's phase, by phase. */
 export const LATER = new Map([
   ["src/lib/desk-account-words.mjs", 13], // signing in and the account
-  ["src/lib/desk-commands.mjs", 9], // Study's frame
-  ["src/lib/desk-doc-odt.mjs", 11], // Sheets
   ["src/lib/desk-export.mjs", 10], // the Notebook
-  ["src/lib/desk-first-stage.mjs", 13], // first visit, the tours, and help
   ["src/lib/desk-first-use.mjs", 13], // first visit, the tours, and help
   ["src/lib/desk-lit-marks.mjs", 10], // the Notebook
   ["src/lib/desk-print-part.mjs", 11], // Sheets
-  ["src/lib/desk-search-pane.mjs", 9], // Study's search pane
-  ["src/lib/desk-search.mjs", 9], // Study's search pane
-  ["src/lib/desk-sheet-check.mjs", 11], // Sheets
-  ["src/lib/desk-slides-odp.mjs", 11], // Sheets
   ["src/pages/account/connect.astro", 13], // signing in and the account
   ["src/pages/collections.astro", 11], // collections
-  ["src/pages/contact.astro", 7], // every other page
-  ["src/pages/study.astro", 9], // Study's frame
-  ["src/pages/study/help.astro", 13], // first visit, the tours, and help
   ["src/pages/notebook.astro", 10], // the Notebook
   ["src/pages/privacy.astro", 13], // privacy words wait for SK5
   ["src/pages/sheets.astro", 11], // Sheets
   ["src/pages/terms.astro", 13], // privacy words wait for SK5
-  ["src/scripts/desk-gate.js", 9], // Study's frame
-  ["src/scripts/desk/actions.js", 9], // Study's frame
-  ["src/scripts/desk/backup-file.js", 10], // the Notebook
-  ["src/scripts/desk/bookmark-follow.js", 10], // the Notebook
-  ["src/scripts/desk/bookmark-form.js", 10], // the Notebook
-  ["src/scripts/desk/change-notice.js", 9], // Study's frame
   ["src/scripts/desk/collections/add-passage.js", 11], // collections
   ["src/scripts/desk/collections/add-records.js", 11], // collections
-  ["src/scripts/desk/collections/collection-add.js", 11], // collections
   ["src/scripts/desk/collections/collection-list.js", 11], // collections
-  ["src/scripts/desk/collections/collection-page.js", 11], // collections
-  ["src/scripts/desk/collections/collection-pane.js", 11], // collections
   ["src/scripts/desk/collections/collection-sheet.js", 11], // collections
   ["src/scripts/desk/collections/collection-view.js", 11], // collections
-  ["src/scripts/desk/collections/collections-popover.js", 11], // collections
-  ["src/scripts/desk/collections/new-collection.js", 11], // collections
-  ["src/scripts/desk/desk-page.js", 9], // Study's frame
-  ["src/scripts/desk/desk-panes.js", 9], // Study's frame: "on its Scripture page" (ST-10)
-  ["src/scripts/desk/desk-tour.js", 13], // first visit, the tours, and help
-  ["src/scripts/desk/export-import.js", 10], // the Notebook
-  ["src/scripts/desk/first-stage.js", 13], // first visit, the tours, and help
-  ["src/scripts/desk/history.js", 9], // Study's frame
   ["src/scripts/desk/kept-list.js", 10], // the Notebook
-  ["src/scripts/desk/labels-ui.js", 10], // the Notebook
   ["src/scripts/desk/note-editor.js", 10], // the Notebook
   ["src/scripts/desk/notebook-page.js", 10], // the Notebook
   ["src/scripts/desk/notebook-search.js", 10], // the Notebook
-  ["src/scripts/desk/panel.js", 9], // Study's frame
-  ["src/scripts/desk/pins.js", 9], // Study's frame
-  ["src/scripts/desk/print-link.js", 9], // Study's frame
-  ["src/scripts/desk/print-look.js", 9], // Study's frame
-  ["src/scripts/desk/print-menu.js", 9], // Study's frame
-  ["src/scripts/desk/prose-actions.js", 9], // Study's frame
-  ["src/scripts/desk/read-marks.js", 10], // the Notebook
-  ["src/scripts/desk/search-pane.js", 9], // Study's search pane
   ["src/scripts/desk/sheets/add-bar.js", 11], // Sheets
-  ["src/scripts/desk/sheets/commercial-confirm.js", 11], // Sheets
   ["src/scripts/desk/sheets/insert-menu.js", 11], // Sheets
   ["src/scripts/desk/sheets/my-sheets.js", 11], // Sheets
   ["src/scripts/desk/sheets/search-sheet.js", 11], // Sheets
@@ -88,22 +51,12 @@ export const LATER = new Map([
   ["src/scripts/desk/sheets/sheet-page-edit.js", 11], // Sheets
   ["src/scripts/desk/sheets/sheet-page.js", 11], // Sheets
   ["src/scripts/desk/sheets/sheet-save.js", 11], // Sheets
-  ["src/scripts/desk/sheets/sheet-slides.js", 11], // Sheets
-  ["src/scripts/desk/shell.js", 9], // Study's frame
-  ["src/scripts/desk/store.js", 9], // Study's frame
   ["src/scripts/desk/sync/account-notice.js", 13], // signing in and the account
   ["src/scripts/desk/sync/connector.js", 13], // signing in and the account
   ["src/scripts/desk/sync/status-line.js", 13], // signing in and the account
   ["src/scripts/desk/sync/stopped-notice.js", 13], // signing in and the account
   ["src/scripts/desk/tab-greek.js", 12], // the Greek
   ["src/scripts/desk/tab-mine.js", 10], // the Notebook
-  ["src/scripts/desk/tab-verse.js", 9], // Study's frame
-  ["src/scripts/desk/tour-runner.js", 13], // first visit, the tours, and help
-  ["src/scripts/desk/trash-list.js", 10], // the Notebook
-  ["src/scripts/desk/undo-bar.js", 9], // Study's frame
-  ["src/scripts/greek-builder.js", 6], // Search: the Greek builder
-  ["src/scripts/search-core.js", 6], // Search
-  ["src/scripts/search.js", 6], // Search
   ["src/scripts/sheet-share-gate.js", 11], // Sheets
 ]);
 

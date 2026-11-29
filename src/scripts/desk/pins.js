@@ -36,8 +36,7 @@
 // notes get their Pin as the chapter comes (`lit:read-on`), named by the
 // note's id on its chapter's own page (`fn-a`), and its footnotes are read
 // off that list. The footnotes of a chapter the page doesn't hold come from
-// its fetched Study View page (chapter-page.js). Read View has no footnotes,
-// and intros, drafts, the glossary and articles have none to pin.
+// its fetched Study View page (chapter-page.js). Intros, drafts, the glossary and articles have none to pin.
 
 import { createRecord } from "../../lib/desk-records.mjs";
 import { findPin, pinFields, placePins } from "../../lib/desk-footnotes.mjs";
@@ -215,7 +214,7 @@ export function pinButton(id, label, where = pageChapter()) {
     try {
       await toggle(id, label, at);
     } catch (err) {
-      console.error("Study Desk: the footnote couldn't be pinned or unpinned", err);
+      console.error("Study: the footnote couldn't be pinned or unpinned", err);
       showNotice("The pin couldn’t be saved in this browser, so nothing changed. Try again.");
     } finally {
       done();

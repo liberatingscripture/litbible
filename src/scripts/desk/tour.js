@@ -73,9 +73,8 @@ const visible = (e) => Boolean(e && e.getClientRects().length && e.getBoundingCl
 const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/** "study" (a chapter), "read" (Read View) or "prose" (an article or the glossary). */
+/** "study" (a chapter) or "prose" (an article or the glossary). */
 function viewOfPage() {
-  if (document.querySelector("[data-rm-root]")) return "read";
   return pageChapter() ? "study" : "prose";
 }
 
@@ -123,14 +122,14 @@ export function createTour({ panel, canKeep = true, store = null }) {
     return r.top >= 90 && r.bottom <= window.innerHeight - 40;
   };
 
-  // The text a selection is made in: Chapter View's or Read View's paragraphs,
-  // or an article's or a glossary entry's own words.
+  // The text a selection is made in: a chapter's paragraphs, or an article's
+  // or a glossary entry's own words.
   const textParagraphs = () => {
     if (view === "prose") {
       const page = prosePage();
       return page ? page.targets.flatMap((t) => Array.from(t.root.querySelectorAll("p"))) : [];
     }
-    const root = view === "read" ? document.querySelector(".rm-reader") : document.querySelector("article.chapter > .chapter-paragraphs");
+    const root = document.querySelector("article.chapter > .chapter-paragraphs");
     return root ? Array.from(root.querySelectorAll("p")) : [];
   };
 
@@ -387,8 +386,7 @@ export function createTour({ panel, canKeep = true, store = null }) {
       closePanel();
       const input = document.getElementById("site-search-input");
       // On a chapter the field waits behind the place line's Search, which
-      // the step presses and puts back (place-line.js); Read View's toolbar
-      // shows it. A phone's waits behind its bar's Search, but the desk is
+      // the step presses and puts back (place-line.js). A phone's waits behind its bar's Search, but the desk is
       // off under 768px.
       const lineSearch = document.querySelector("[data-line-search]");
       if (!visible(input) && !visible(lineSearch)) return null;

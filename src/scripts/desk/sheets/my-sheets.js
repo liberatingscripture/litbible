@@ -203,7 +203,7 @@ export function sheetRow(host, s, ul) {
   dup.dataset.focusKey = `duplicate-${s.id}`;
   const hints = [];
   // A sheet of a newer sheet format can't be changed here, so it isn't copied either.
-  if (!canEdit(s)) hints.push(unavailable(host, dup, "Made with a newer version of the Study Desk, so it can’t be duplicated here."));
+  if (!canEdit(s)) hints.push(unavailable(host, dup, "Made with a newer version of Study, so it can’t be duplicated here."));
   dup.addEventListener("click", () => {
     if (!isBusy(dup)) duplicate(host, s);
   });
@@ -220,7 +220,7 @@ export function sheetRow(host, s, ul) {
     // The visible words first, so a voice command naming the button finds it (Audit 8, XA8-4).
     b.setAttribute("aria-label", `Edit ${sheetName(s)}`);
     b.dataset.focusKey = `edit-${s.id}`;
-    if (!canEdit(s)) hints.push(unavailable(host, b, "Made with a newer version of the Study Desk, so it can’t be edited here."));
+    if (!canEdit(s)) hints.push(unavailable(host, b, "Made with a newer version of Study, so it can’t be edited here."));
     b.addEventListener("click", () => {
       if (!isBusy(b)) host.openSheet(s.id, { focusTitle: true });
     });
@@ -313,7 +313,7 @@ async function removeRow(host, record, said, ul, open, del) {
   try {
     trash = await host.store.remove(record.id);
   } catch (err) {
-    console.error("Study Desk: couldn't delete a sheet", err);
+    console.error("Study: couldn't delete a sheet", err);
     done();
     listProblem(host, `The ${isOwnTemplate(record) ? "template" : "sheet"} couldn’t be deleted in this browser. Try again in a moment.`);
     return;
@@ -336,7 +336,7 @@ async function duplicate(host, source) {
     copy = duplicateSheet(current, host.opCtx());
     await host.store.save(copy);
   } catch (err) {
-    console.error("Study Desk: couldn't duplicate a sheet", err);
+    console.error("Study: couldn't duplicate a sheet", err);
     const text = sheetTooBig(err)
       ? "That sheet is too big to duplicate."
       : "The sheet couldn’t be duplicated in this browser. Try again in a moment.";

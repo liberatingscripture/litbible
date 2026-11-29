@@ -128,7 +128,7 @@ test("E117: with nothing chosen the add buttons are unavailable and a press says
   const add = v.$(".search-pickbar__add");
   assert.equal(add.getAttribute("aria-disabled"), "true");
   click(add);
-  assert.equal(v.$(".search-pickbar__count").textContent, "Choose a result first");
+  assert.equal(v.$(".search-pickbar__count").textContent, "Choose a result first.");
   toggle(boxes(v.$$)[0], true);
   assert.equal(add.hasAttribute("aria-disabled"), false);
 });

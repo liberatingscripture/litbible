@@ -206,13 +206,12 @@ export function createPanel({ store, storeError, onEdit = null, onAddNote = null
           storeError,
           scope: mineScope,
           addAction: prose?.kind === "article" && onAddNote ? {
-            label: "Add a note on this article",
+            label: "Add note on this article",
             run: (trigger) => {
               const t = prose.targets[0];
               onAddNote({ [t.type]: t.id, targetTitle: t.title }, trigger);
             },
           } : null,
-          inReadView: false,
           inPanel: Boolean(own),
           // "Show me how" (NX-13): the tour, under the line a chapter with
           // nothing kept shows; a draft has nothing to mark yet.
@@ -323,7 +322,7 @@ export function createPanel({ store, storeError, onEdit = null, onAddNote = null
     try {
       t.view = t.make();
     } catch (err) {
-      console.error(`Study Desk: the ${t.label} tab didn't load`, err);
+      console.error(`Study: the ${t.label} tab didn't load`, err);
       t.view = brokenTab();
     }
     t.body.append(t.view.el);
@@ -826,7 +825,7 @@ function lazyTab(load, { listensForVerse } = {}, options) {
         return real;
       })
       .catch((err) => {
-        console.error("Study Desk: a tab didn't load", err);
+        console.error("Study: a tab didn't load", err);
         loading = null; // the next draw asks again
         const broken = brokenTab();
         el.replaceChildren(broken.el);

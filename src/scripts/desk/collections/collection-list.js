@@ -138,7 +138,7 @@ function helpLink(host) {
  * page's section last, where /sheets has its tour.
  */
 function pageIntro(host) {
-  const desk = make("a", null, "the Study Desk");
+  const desk = make("a", null, "Study");
   desk.href = `${host.base}study/`;
   const p = make("p", "desk-np__intro");
   p.append(
@@ -176,7 +176,7 @@ function listRow(host, c, records, ul) {
     try {
       trash = await host.store.remove(c.id);
     } catch (err) {
-      console.error("Study Desk: couldn’t delete a collection", err);
+      console.error("Study: couldn’t delete a collection", err);
       showNotice("The collection couldn’t be deleted in this browser. Try again in a moment.");
       return;
     }

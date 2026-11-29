@@ -970,7 +970,7 @@ function showGreekNotebook() {
   // "My notes" unchecked (E11): the Greek alone.
   if (!deskApi.greekNotesOn()) return;
   groupNotebook.hidden = false;
-  groupNotebook.querySelector(".group-title").textContent = notebook.title ?? "My Notebook";
+  groupNotebook.querySelector(".group-title").textContent = notebook.title ?? "Notebook";
   deskApi.renderPageGroup(notebookEl, notebook);
 }
 

@@ -26,7 +26,7 @@ const { STATE_KEY, readState } = await import("../src/lib/desk-study.mjs");
 const PAGE = `
 <header class="site-header"></header>
 <main><div class="desk-page"><h1 class="sr-only">Study</h1><script type="application/json" id="desk-drafts">{}</script>
-<div data-desk-page><p class="desk-page__loading">Loading the Study Desk…</p></div></div></main>`;
+<div data-desk-page><p class="desk-page__loading">Loading Study…</p></div></div></main>`;
 
 /** A chapter's page, as the LIT tab fetches it (chapter-page.js keeps its text). */
 const chapterPage = (path) => {

@@ -62,7 +62,7 @@ const page = (drafts = {}) => `
 <header class="site-header"><a href="/search/" class="site-header__search" data-search-toggle aria-label="Search">Search</a></header>
 <div id="headerSearch" hidden><div data-searchbar><input type="search" id="stripSearch" /></div><button type="button" class="site-header__search-close">Close</button></div>
 <main><div class="desk-page"><script type="application/json" id="desk-drafts">${JSON.stringify(drafts)}</script>
-<div data-desk-page><p class="desk-page__loading">Loading the Study Desk…</p></div></div></main>`;
+<div data-desk-page><p class="desk-page__loading">Loading Study…</p></div></div></main>`;
 
 /** A chapter's page as the tabs fetch it: three verses, a footnote on the second. */
 function chapterPage(book, chapter) {

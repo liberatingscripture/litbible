@@ -82,7 +82,7 @@ async function write(store, planFor) {
       return plan.changed ? plan : null;
     });
   } catch (err) {
-    if (!collectionTooBig(err)) console.error("Study Desk: the records couldn’t be added to the collection", err);
+    if (!collectionTooBig(err)) console.error("Study: the records couldn’t be added to the collection", err);
     return { refused: err };
   }
   return plan ?? { failed: true };
@@ -318,7 +318,7 @@ export async function openAddSheet({ store, ctx, collection, near = null, back =
   try {
     records = await store.all();
   } catch (err) {
-    console.error("Study Desk: couldn’t read the sheets", err);
+    console.error("Study: couldn’t read the sheets", err);
   }
   const sheets = sheetsToAdd(records);
   // The collection as it is now, which a view drawn a moment ago may not show yet.
@@ -327,7 +327,7 @@ export async function openAddSheet({ store, ctx, collection, near = null, back =
   const held = heldIds(now);
   return openPickWindow({
     heading: "Add to collection",
-    title: "Choose a sheet",
+    title: "Choose sheet",
     lead: `Choose the sheet to add to ${name}.`,
     noun: ["sheet", "sheets"],
     items: sheets.map((s) => ({
@@ -355,7 +355,7 @@ export async function openAddLabels({ store, ctx, collection, near = null, back 
   try {
     records = await store.all();
   } catch (err) {
-    console.error("Study Desk: couldn’t read the labels", err);
+    console.error("Study: couldn’t read the labels", err);
   }
   const now = latest(records, collection);
   const name = collectionName(now);

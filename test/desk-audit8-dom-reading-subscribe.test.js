@@ -41,11 +41,6 @@ function chapterPage() {
     </div></div></main>`;
 }
 
-/** Read View's page, as createReadMarks finds it. */
-function readPage() {
-  document.body.innerHTML = `<div data-rm-root data-rm-book="john"><div data-rm-text><div class="rm-block" data-chapter="3"><span data-verse="16">16</span> text</div></div></div>`;
-}
-
 /** What each kind of change does to a view: how many reads it set off. */
 async function readsAfter(store, kinds) {
   await settle(20);
@@ -70,15 +65,6 @@ test("NB8-1: the verse labels hear notes but not sheets, places or bookmark move
   const { createVerseLabels } = await import("../src/scripts/desk/verse-labels.js");
   assert.ok(createVerseLabels({ store }));
   await assertHearsOnlyContent(store, "verse labels");
-});
-
-test("NB8-1: the Read View bookmarks hear bookmarks but not sheets, places or bookmark moves", async () => {
-  resetDom();
-  readPage();
-  const store = countingStore();
-  const { createReadMarks } = await import("../src/scripts/desk/read-marks.js");
-  assert.ok(createReadMarks({ store }));
-  await assertHearsOnlyContent(store, "read marks");
 });
 
 test("NB8-1: the highlights hear highlights but not sheets, places or bookmark moves", async () => {

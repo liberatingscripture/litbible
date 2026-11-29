@@ -38,7 +38,6 @@ import {
   readChangeMessage,
   readMetaMessage,
   recordHref,
-  recordReadHref,
   recordReference,
   takeOff,
   touched,
@@ -325,12 +324,10 @@ test("a note on an article reads as its title, or its slug, and links to the art
   assert.equal(recordReference({ ...titled, targetTitle: "" }), "many-and-all");
 });
 
-test("a prose target wins over verse fields, and a prose note has no Read View address", () => {
+test("a prose target wins over verse fields, and a prose note has no verse address", () => {
   const stray = { glossaryEntry: "flesh-body", bookKey: "romans", chapter: 8, verse: 3 };
   assert.equal(recordReference(stray), "Glossary: flesh-body");
   assert.equal(recordHref(stray), "/glossary/#flesh-body");
-  assert.equal(recordReadHref({ glossaryEntry: "flesh-body" }), null);
-  assert.equal(recordReadHref({ article: "many-and-all" }), null);
   assert.equal(recordReference({ article: 5 }), "", "a target that isn't text is no target");
   assert.equal(recordHref({ article: 5 }), null);
 });

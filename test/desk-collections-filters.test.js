@@ -147,7 +147,7 @@ test("My Notes has no collection filter: no row of collections, and every record
   };
   resetDom("http://localhost/study/");
   const { createMineTab } = await import("../src/scripts/desk/tab-mine.js");
-  const tab = createMineTab({ store, storeError: null, inReadView: false, visible: () => true });
+  const tab = createMineTab({ store, storeError: null, visible: () => true });
   document.body.append(tab.el);
   await tab.render();
   const pressed = [...tab.el.querySelectorAll("button")].map((b) => b.textContent);

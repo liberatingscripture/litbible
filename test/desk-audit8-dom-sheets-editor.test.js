@@ -229,7 +229,7 @@ test("a save the upgraded notebook refused says to reload, and the words typed s
   const editable = card(part).querySelector(".desk-rich");
   type(editable, "<p>Words not yet saved</p>");
   await quietly(() => until(() => el.querySelector(".desk-sheet__saved")?.textContent.startsWith("Not saved"), 3000, "the failed save"));
-  assert.match(el.querySelector(".desk-sheet__saved").textContent, /newer Study Desk opened in another tab.*reload this page/);
+  assert.match(el.querySelector(".desk-sheet__saved").textContent, /newer version of Study opened in another tab.*reload this page/);
   assert.match(card(part).querySelector(".desk-rich").textContent, /Words not yet saved/);
 });
 

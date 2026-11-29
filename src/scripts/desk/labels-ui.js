@@ -117,7 +117,7 @@ export async function openLabelsPopover({ trigger, store, ctx, recordId, name = 
         return say(MESSAGES[done.reason] ?? "That couldn’t be changed. Close this and try again.");
       }
     } catch (err) {
-      console.error("Study Desk: the label wasn’t changed", err);
+      console.error("Study: the label wasn’t changed", err);
       box.checked = !box.checked;
       say("That couldn’t be saved in this browser, so nothing changed. Try again.");
     }
@@ -139,7 +139,7 @@ export async function openLabelsPopover({ trigger, store, ctx, recordId, name = 
       input.value = "";
       input.focus({ preventScroll: true });
     } catch (err) {
-      console.error("Study Desk: the label wasn’t added", err);
+      console.error("Study: the label wasn’t added", err);
       say("The label couldn’t be saved in this browser. Its name is still in the field: try again.");
     }
   });

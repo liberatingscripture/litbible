@@ -159,7 +159,7 @@ export function openBookmarkForm({ trigger, store, ctx, record, restoreFocus = n
           ? "It’s already following you in this tab, paused where you left off."
           : "It’s already following you in this tab."
         : !followsHere()
-          ? "It can start following from a chapter or Read View page."
+          ? "It can start following from the Read page."
           : atLimit
             ? `${numberWord(MAX_FOLLOWING, { capital: true })} of your bookmarks already move as you read, so this one can’t follow until you turn that off on one of them.`
             : null;
@@ -217,7 +217,7 @@ export function openBookmarkForm({ trigger, store, ctx, record, restoreFocus = n
         return outcome.plan;
       });
     } catch (err) {
-      console.error("Study Desk: the bookmark wasn't saved", err);
+      console.error("Study: the bookmark wasn't saved", err);
       error.hidden = false;
       error.textContent = "The bookmark couldn’t be saved in this browser. Try again.";
       release();

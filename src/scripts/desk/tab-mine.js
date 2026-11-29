@@ -25,8 +25,8 @@
 // flag under its words, "Wording changed · Review" (or "Not in the text ·
 // Review" when its verses are gone), which opens the card beside it, and a
 // line above the list counts them. A notice is judged only where the
-// chapter's text is on the page, so on Chapter View's "Everything" list only
-// this chapter's records can carry one, and in Read View only this book's.
+// chapter's text is on the page, so on a chapter page's "Everything" list only
+// this chapter's records can carry one.
 //
 // When a publish since the reader last looked touched their verses, one line
 // says so, linking to the notebook page's "What's new for you" (whats-new.js).
@@ -106,7 +106,6 @@ import {
   kindName,
   liveRecords,
   recordHref,
-  recordReadHref,
   recordReference,
   takeOff,
 } from "../../lib/desk-store-core.mjs";
@@ -143,7 +142,7 @@ let seq = 0;
  *     load: (store: object, p: object | null) => Promise<object[]>,
  *     dynamic?: boolean, start?: "chapter" | "everything", onChoose?: (scope: string) => void } | null,
  *   addAction?: { label: string, run: (trigger: Element) => void } | null,
- *   inReadView: boolean, visible: () => boolean, afterRender?: () => void,
+ *   visible: () => boolean, afterRender?: () => void,
  *   onEdit?: (record: object, trigger: Element) => void,
  *   goHere?: { can(record: object): boolean, go(record: object): void } | null,
  *   ctx?: (() => object) | null,
@@ -162,7 +161,7 @@ let seq = 0;
  * @returns {{ el: HTMLElement, render: (opts?: { focusIndex?: number | null }) => Promise<void>,
  *   follow: (passage: object) => void, destroy: () => void }}
  */
-export function createMineTab({ store, storeError, scope: pageScope = null, addAction = null, inReadView, visible, afterRender = () => {}, onEdit = null, goHere = null, ctx = null, showInText = null, notebookInNewTab = false, inPanel = false, emptyAction = null, readLines = readChapterLines }) {
+export function createMineTab({ store, storeError, scope: pageScope = null, addAction = null, visible, afterRender = () => {}, onEdit = null, goHere = null, ctx = null, showInText = null, notebookInNewTab = false, inPanel = false, emptyAction = null, readLines = readChapterLines }) {
   const n = ++seq;
   // Which colour the list is narrowed to (null: everything), and the label
   // (an id; null: everything). Each tab's own, so two My Notes panes on /desk
@@ -501,7 +500,7 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
       empty.hidden = false;
       empty.textContent =
         "This browser isn’t letting the site keep a notebook. Private windows sometimes don’t. Open the site in a regular window to keep notes.";
-      if (storeError) console.error("Study Desk: the notebook didn't open", storeError);
+      if (storeError) console.error("Study: the notebook didn't open", storeError);
       return;
     }
     const everyRecord = await store.all(); // once a render: a clone of every sheet too (DK-5)
@@ -796,7 +795,7 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
     try {
       line = await (await import("./whats-new.js")).panelLine(store, records); // a chunk of its own (LG-10)
     } catch (err) {
-      console.error("Study Desk: what's new couldn't be worked out", err);
+      console.error("Study: what's new couldn't be worked out", err);
     }
     if (seq !== renderSeq) return;
     whatsNew.hidden = !line;
@@ -860,14 +859,13 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
     li.className = "desk-item";
     li.dataset.id = r.id;
     const ref = recordReference(r);
-    const href = inReadView ? recordReadHref(r) ?? recordHref(r) : recordHref(r);
+    const href = recordHref(r);
     const head = document.createElement(href ? "a" : "span");
     head.className = "desk-item__ref";
     head.textContent = ref || kindName(r.kind);
     if (href) head.href = href;
-    // A record on this page (a note on this Chapter View chapter, a verse of
-    // the book Read View shows) is gone to in place, scrolled to and marked,
-    // rather than reloading. Otherwise it is an ordinary link.
+    // A record on this page (a note on this chapter) is gone to in place,
+    // scrolled to and marked, rather than reloading. Otherwise it is an ordinary link.
     const goTo = (e) => {
       if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
       e.preventDefault();
@@ -1028,7 +1026,7 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
     li.className = "desk-item desk-item--pin";
     li.dataset.id = r.id;
     const ref = recordReference(r);
-    const href = inReadView ? recordReadHref(r) ?? recordHref(r) : recordHref(r);
+    const href = recordHref(r);
     const head = document.createElement(href ? "a" : "span");
     head.className = "desk-item__ref";
     head.textContent = ref || kindName(r.kind);

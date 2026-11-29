@@ -56,7 +56,7 @@ export function initPrintLink({ printNotes, printRoom }) {
         if (pageChapter()) await printPlain();
       }
     } catch (err) {
-      console.error("Study Desk: the chapter didn't print", err);
+      console.error("Study: the chapter didn't print", err);
     }
   };
   if (document.readyState === "complete") go();

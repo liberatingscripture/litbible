@@ -156,14 +156,12 @@ test("the tour's steps have unique ids and wording for every view they may meet"
   const ids = TOUR_STEPS.map((s) => s.id);
   assert.equal(new Set(ids).size, ids.length);
   for (const s of TOUR_STEPS) {
-    assert.ok(s.views.length && s.views.every((v) => ["study", "read", "prose"].includes(v)), s.id);
+    assert.ok(s.views.length && s.views.every((v) => ["study", "prose"].includes(v)), s.id);
     assert.ok(TOUR_PARTS[s.part], s.id);
     for (const view of s.views) assert.ok(stepBody(s, view).length > 20, `${s.id}/${view}`);
     // Reader-facing prose: no em dashes, no straight quotes.
     for (const text of [s.title, ...Object.values(s.body)]) assert.doesNotMatch(text, /[—"']/);
   }
-  assert.match(stepBody(TOUR_STEPS[0], "read"), /“Highlight” while “My highlights” is on in Display options, and “Bookmark\.”/);
-  assert.doesNotMatch(stepBody(TOUR_STEPS[0], "read"), /Note/);
 });
 
 test("the tour state reads a list of strings and nothing else", () => {
@@ -297,9 +295,6 @@ test("a tour takes the steps whose target is on the page, numbered", () => {
 
 test("a tour leaves out the steps that don't belong to the page's view", () => {
   const all = new Set(TOUR_STEPS.map((s) => s.id));
-  const read = planTour({ available: all, view: "read" }).map((s) => s.id);
-  assert.ok(read.includes("actions"));
-  for (const id of ["note", "margin", "pin", "verse", "footnotes"]) assert.ok(!read.includes(id), id);
   // An article or the glossary: no notes there in version 1 (N11, BVJ 2026-10-29),
   // so nothing from "Marking the text".
   const prose = planTour({ available: all, view: "prose" }).map((s) => s.id);
@@ -309,7 +304,7 @@ test("a tour leaves out the steps that don't belong to the page's view", () => {
 
 test("where the browser keeps no notebook, the tour leaves out marking the text and keeping it (BA34)", () => {
   const all = new Set(TOUR_STEPS.map((s) => s.id));
-  for (const view of ["study", "read", "prose"]) {
+  for (const view of ["study", "prose"]) {
     const ids = planTour({ available: all, view, canKeep: false }).map((s) => s.id);
     assert.ok(ids.length, view);
     for (const s of TOUR_STEPS) {
@@ -458,9 +453,8 @@ test("Audit 7's wording: the desk tour's cards name what the page has now, and t
   assert.match(stepBody(desk("title"), null), /“Print…” in its LIT tab’s More\.$/);
   // E180: Study has no "My collections", nor any "My" since Featherboa.
   assert.doesNotMatch(stepBody(desk("title"), null), /\bMy\b/);
-  // TR7-3: "Add to sheet…" in Chapter View's verse menu (PR #520); Read View has none.
+  // TR7-3: "Add to sheet…" in a chapter's verse menu (PR #520).
   assert.match(stepBody(TOUR_STEPS[0], "study"), /“Add to sheet…”/);
-  assert.doesNotMatch(stepBody(TOUR_STEPS[0], "read"), /Add to sheet/);
 });
 
 test("D13's tour cards: two in the Study Desk tour, offered as new to a reader who took it, and the other tours name collections", () => {
@@ -577,7 +571,7 @@ test("the notebook tour was cut from 14 steps to 10 (BVJ, 2026-11-02), and retir
   assert.match(stepBody(TOUR_STEPS[0], "study"), /“Highlight,” “Note,” “Bookmark,” and “Copy”/);
   assert.doesNotMatch(stepBody(TOUR_STEPS[0], "study"), /My Notebook|Add a note/);
   assert.match(stepBody(TOUR_STEPS.find((s) => s.id === "note"), "study"), /^“Note” opens this\./);
-  for (const view of ["study", "read"]) assert.doesNotMatch(stepBody(TOUR_STEPS[0], view), /Move as I read/);
+  assert.doesNotMatch(stepBody(TOUR_STEPS[0], "study"), /Move as I read/);
   // A reader who took the 14-step tour has the retired ids stored: ignored, kept, and no "new" offer.
   const retired = ["highlight", "bookmark", "widths", "notebook-page"];
   const stored = [...TOUR_STEPS.map((s) => s.id), ...retired];

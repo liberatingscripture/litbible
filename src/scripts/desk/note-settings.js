@@ -15,10 +15,10 @@
 //     (whether the page draws them). The most recent action wins without more
 //     code: turning one on while the marks are hidden brings back that one
 //     alone, and the switch is on again.
-//   - Read View's own highlights (`readHighlights`, hidden by default; audit
+//   - Read View's old highlights (`readHighlights`, hidden by default; audit
 //     C2/H1), which no page offers since Read View retired, but which the hide
 //     still remembers and puts back with the rest (queue Q88).
-//     `highlightSetting()` names the one this page uses.
+//     `highlightSetting()` is always "highlights".
 //   - The notes' lettering is not a setting (DI-17): margin notes follow the
 //     reader's Display face (--font-text, which the Display tray's Atkinson
 //     and OpenDyslexic override under html[data-font]) at the Margin size.
@@ -34,7 +34,7 @@
 // none of which reaches the store or the page's text. Keep it that way
 // (test/desk-first-stage.test.js holds it).
 import { announce } from "./undo-bar.js";
-import { prosePage, readBook } from "./page-kind.js";
+import { prosePage } from "./page-kind.js";
 import { FINER_MARKS, HIDE_KEY, MARK_SETTINGS, hideMarks, marksOn, readHidden, showMarks } from "../../lib/desk-marks.mjs";
 import { forgetStart } from "../../lib/desk-start.mjs";
 
@@ -71,12 +71,11 @@ const HIDDEN_BY_M1 = Object.keys(MARK_SETTINGS);
 const FINER_LABELS = { notes: "Notes in the margin", bookmarks: "Bookmarks", highlights: "Highlights" };
 
 /**
- * The setting that switches highlights on this page: Read View's own in Read
- * View, and the Read page's everywhere else. Callers needn't know which view
- * they are in; read it when you need it, never keep it.
+ * The setting that switches highlights on this page. (Read View had its own,
+ * `readHighlights`; no page uses it now, so this is always "highlights".)
  */
 export function highlightSetting() {
-  return readBook() ? "readHighlights" : "highlights";
+  return "highlights";
 }
 
 export function getSetting(name) {
@@ -303,7 +302,7 @@ function injectProseView() {
 /**
  * All settings' marks (DI-13): "Your marks," then its finer choices, "Notes
  * in the margin," "Bookmarks," and "Highlights," as kit switches that follow
- * their settings wherever they change. /settings isn't Read View, so its
+ * their settings wherever they change. Its
  * "Highlights" is the Read page's.
  */
 export function settingsMarkControls() {

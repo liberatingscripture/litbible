@@ -6,7 +6,8 @@
 // the Trash (its own pane alone, no count, and `/` going to Scripture's
 // Search), and a sheet's address (the Sheets pane at the sheet, the line
 // naming it, the line's menu opening another sheet's place, and its list's
-// "Take the Sheets tour" going to the Sheets page).
+// "Take the Sheets tour" going to the Sheets page). The tab's title names
+// each place but Scripture (Q314).
 //
 // As in test/desk-study-page-dom.test.js, each boot is a fresh copy of the
 // page module over a fresh body, and the copies before it keep their
@@ -35,7 +36,7 @@ const { openStore } = await import("../src/scripts/desk/store.js");
 const PAGE = `
 <header class="site-header"></header>
 <main><div class="desk-page"><h1 class="sr-only">Study</h1><script type="application/json" id="desk-drafts">{}</script>
-<div data-desk-page><p class="desk-page__loading">Loading the Study Desk…</p></div></div></main>`;
+<div data-desk-page><p class="desk-page__loading">Loading Study…</p></div></div></main>`;
 
 const chapterPage = (path) => {
   const [, book, chapter] = /^\/([a-z0-9]+)-(\d+)\/$/.exec(path) ?? [null, "john", "1"];
@@ -53,11 +54,15 @@ Object.defineProperty(window.HTMLElement.prototype, "clientWidth", {
   },
 });
 
+/** The page's own title, as study.astro writes it. */
+const TITLE = "Study | Liberation and Inclusion Translation";
+
 let run = 0;
 async function boot(url = "http://localhost/study/") {
   window.happyDOM.setURL(url);
   document.documentElement.setAttribute("data-desk", "on");
   document.body.innerHTML = PAGE;
+  document.title = TITLE;
   run++;
   await import(`../src/scripts/desk/desk-page.js?places=${run}`);
   await settle(80);
@@ -99,6 +104,7 @@ test("the Notebook from the sidebar: its own pane, the LIT and This verse beside
   assert.deepEqual(rows(), ["Matthew 1 | This verse"], "one pane of tabs beside it, as it opens the first time");
   assert.equal(tabPanes()[0].getAttribute("aria-label"), "Right pane");
   assert.deepEqual(line(), ["Study", "Notebook"]);
+  assert.equal(document.title, `Notebook · ${TITLE}`, "the tab's title names the place (Q314)");
   assert.equal(sideRow("notebook").getAttribute("aria-current"), "page");
   assert.equal(document.querySelectorAll(".desk-side [aria-current]").length, 1, "and no other row");
   assert.deepEqual(countChoices(), [1, 2], "Panes 1 2 beside the Notebook");
@@ -115,6 +121,7 @@ test("the Notebook from the sidebar: its own pane, the LIT and This verse beside
   assert.deepEqual(rows(), ["Matthew 1", "Notes | Footnotes | This verse | Greek"]);
   assert.deepEqual(line(), ["Study", "Scripture"]);
   assert.deepEqual(countChoices(), [1, 2, 3]);
+  assert.equal(document.title, TITLE, "Scripture keeps the page's own title");
   assert.equal(`${location.pathname}${location.search}`, "/study/", "Back pushed nothing");
   assert.deepEqual(stored().open, { kind: "scripture" });
 });
@@ -144,6 +151,7 @@ test("the Trash: its own pane alone, no count; / there opens Search in Scripture
   assert.equal(columns().length, 1, "no pane of tabs beside it");
   assert.equal(document.querySelector(".desk-count").hidden, true, "no Panes in the Trash");
   assert.deepEqual(line(), ["Study", "Trash"]);
+  assert.equal(document.title, `Trash · ${TITLE}`);
   assert.equal(sideRow("trash").getAttribute("aria-current"), "page");
   assert.equal(`${location.pathname}${location.search}`, "/study/?trash");
   document.dispatchEvent(new window.CustomEvent("lit:desk-search", { cancelable: true, detail: {} }));
@@ -180,6 +188,7 @@ test("a sheet's address opens its place: the Sheets pane at the sheet, the line 
   await boot(`http://localhost/study/?sheet=${encodeURIComponent(alpha.id)}`);
   await until(() => own()?.classList.contains("desk-pane--sheet"), 4000, "the sheet's own pane");
   assert.deepEqual(line(), ["Study", "Sheets", "Alpha study"]);
+  assert.equal(document.title, `Alpha study · ${TITLE}`, "the sheet's name first");
   assert.equal(document.querySelector(".desk-titlerow [aria-current]")?.textContent, "Alpha study");
   assert.equal(`${location.pathname}${location.search}`, `/study/?sheet=${encodeURIComponent(alpha.id)}`);
   assert.deepEqual(countChoices(), [1, 2]);
@@ -194,6 +203,7 @@ test("a sheet's address opens its place: the Sheets pane at the sheet, the line 
   assert.deepEqual(words, ["Beta study", "New sheet… (opens in a new tab)", "All sheets"]);
   menu.querySelector(`[data-key="sheet-${beta.id}"]`).click();
   await until(() => line().at(-1) === "Beta study", 4000, "the other sheet's place");
+  assert.equal(document.title, `Beta study · ${TITLE}`);
   assert.equal(`${location.pathname}${location.search}`, `/study/?sheet=${encodeURIComponent(beta.id)}`, "pushed");
   const s = stored();
   assert.deepEqual(s.open, { kind: "sheet", id: beta.id });

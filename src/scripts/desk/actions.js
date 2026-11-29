@@ -109,7 +109,7 @@ export function initActions({ store, ctx, showVerse = null, printPart = null, pa
     const own = d.view === "study" && Boolean(here) && (!d.chapter || (d.book === here.bookKey && d.chapter === here.chapter));
     const where = own
       ? { bookKey: here.bookKey, chapter: here.chapter }
-      : (d.view === "study" || d.view === "read" || d.view === "desk") && d.book && d.chapter
+      : (d.view === "study" || d.view === "desk") && d.book && d.chapter
         ? { bookKey: d.book, chapter: d.chapter }
         : null;
     if (!where) return;
@@ -123,9 +123,8 @@ export function initActions({ store, ctx, showVerse = null, printPart = null, pa
 
     // Across the top, in the list's order: Highlight, Note, Bookmark. No
     // Highlight where this page can't read the words (a mark can't be placed
-    // without them), nor in a selection panel where the page's highlights
-    // are hidden on a page that doesn't turn them on (Read View's, retired).
-    if (highlightsSupported() && (d.view !== "read" || getSetting(highlightSetting()) === "on") && markOf(d, where)) {
+    // without them).
+    if (highlightsSupported() && markOf(d, where)) {
       d.action("highlight", ({ show }) => pressHighlight(d, where, show));
     }
     if (notes) {
@@ -146,7 +145,7 @@ export function initActions({ store, ctx, showVerse = null, printPart = null, pa
       try {
         await work(btn);
       } catch (err) {
-        console.error("Study Desk: the bookmark couldn't be changed", err);
+        console.error("Study: the bookmark couldn't be changed", err);
         // Said in the bar, as the editor says it in its own place (NB8-2). The
         // menu stays open, so the press can be tried again.
         showNotice("That couldn’t be saved in this browser, so nothing changed. Try again.");
@@ -267,7 +266,7 @@ export function initActions({ store, ctx, showVerse = null, printPart = null, pa
       try {
         records = await store.byChapter(where.bookKey, where.chapter);
       } catch (err) {
-        console.error("Study Desk: the verse menu couldn't read the verse's bookmarks", err);
+        console.error("Study: the verse menu couldn't read the verse's bookmarks", err);
         showNotice("That couldn’t be read in this browser, so nothing changed. Try again.");
         return;
       }
@@ -314,7 +313,7 @@ export function initActions({ store, ctx, showVerse = null, printPart = null, pa
   function printChoices(d, where, chips) {
     if (!printPart?.can()) return null;
     const verses = d.kind === "verse" && d.view === "study";
-    const words = d.kind === "selection" && (d.view === "study" || d.view === "read") && Boolean(d.richText);
+    const words = d.kind === "selection" && d.view === "study" && Boolean(d.richText);
     if (!verses && !words) return null;
     const run = (kind) => {
       d.acting?.();
@@ -330,7 +329,7 @@ export function initActions({ store, ctx, showVerse = null, printPart = null, pa
       partChoices({ what: words ? "selection" : "verse", start: d.start, end: d.end, notebook: true }).map((c) => {
         const b = kitButton(c.label, { level: chips ? "tinted" : "plain" });
         b.addEventListener("click", () => {
-          run(c.kind).catch((err) => console.error("Study Desk: the print didn't start", err));
+          run(c.kind).catch((err) => console.error("Study: the print didn't start", err));
         });
         return b;
       });
@@ -394,7 +393,7 @@ export function initActions({ store, ctx, showVerse = null, printPart = null, pa
         const offsets = rangeToOffsets(text, d.range);
         if (offsets) draft = { ...where, ...quoteFields(text, offsets[0], offsets[1]) };
       } catch (err) {
-        console.error("Study Desk: couldn't read the selection; the note covers its verses", err);
+        console.error("Study: couldn't read the selection; the note covers its verses", err);
       }
     }
     // Opens beside what the menu was opened from: the verse number, or the
@@ -427,13 +426,13 @@ export function initActions({ store, ctx, showVerse = null, printPart = null, pa
         try {
           offsets = rangeToOffsets(text, d.range);
         } catch (err) {
-          console.error("Study Desk: couldn't read the selection; the highlight covers its verses", err);
+          console.error("Study: couldn't read the selection; the highlight covers its verses", err);
         }
       }
       offsets ??= rangeOf(text, d.start, d.end);
       return offsets ? { text, start: offsets[0], end: offsets[1] } : null;
     } catch (err) {
-      console.error("Study Desk: couldn't read the page for a highlight", err);
+      console.error("Study: couldn't read the page for a highlight", err);
       return null;
     }
   }
@@ -538,7 +537,7 @@ export function initActions({ store, ctx, showVerse = null, printPart = null, pa
       afterHighlight(plan, d, where, plan ? current : null);
       show(highlightChoices(d, where, current));
     } catch (err) {
-      console.error("Study Desk: couldn't change the highlight", err);
+      console.error("Study: couldn't change the highlight", err);
       showNotice("The highlight couldn’t be saved in this browser, so nothing changed. Try again.");
     } finally {
       busy = false;
@@ -562,7 +561,7 @@ export function initActions({ store, ctx, showVerse = null, printPart = null, pa
         afterHighlight(plan, d, where, color);
       }
     } catch (err) {
-      console.error("Study Desk: couldn't change the highlight", err);
+      console.error("Study: couldn't change the highlight", err);
       showNotice("The highlight couldn’t be saved in this browser, so nothing changed. Try again.");
     } finally {
       busy = false;

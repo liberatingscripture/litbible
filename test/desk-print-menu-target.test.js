@@ -41,12 +41,3 @@ test("on /desk, with no chapter of its own, every choice opens a new tab", () =>
     assert.equal(a.getAttribute("rel"), "noopener");
   }
 });
-
-test("Read View's book choices are buttons, with no target", () => {
-  const menu = createPrintMenu({ id: "t4", book: "john", inPlace: { plain() {}, notes() {}, room() {} } });
-  menu.open();
-  for (const b of choices(menu)) {
-    assert.equal(b.tagName, "BUTTON");
-    assert.equal(b.getAttribute("target"), null);
-  }
-});

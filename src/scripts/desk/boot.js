@@ -19,8 +19,8 @@ import { addTabStyle } from "./notebook-tab.js";
 import { addSearchStyle } from "./search-style.js";
 import { addSheetViewStyle } from "./sheets/sheet-view-style.js";
 // Previews for the references in a reader's notes (N4). Chapter View, intros,
-// articles and the glossary load it already; Read View and the notebook page
-// don't, and a module loads once wherever it is asked for.
+// articles and the glossary load it already; the notebook page
+// doesn't, and a module loads once wherever it is asked for.
 import "../ref-preview.js";
 
 // What every record this page writes is stamped with (desk-ctx.js, its own

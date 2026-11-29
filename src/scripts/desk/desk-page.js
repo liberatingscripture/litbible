@@ -233,7 +233,7 @@ async function start() {
     store = await openStore({ ctx });
   } catch (err) {
     storeError = err;
-    console.error("Study Desk: the notebook didn’t open", err);
+    console.error("Study: the notebook didn’t open", err);
   }
   if (store) createHistory({ store, ctx });
   // The LIT tab's verse menu and selection panel get Study's actions (3f, 3g):
@@ -849,12 +849,16 @@ async function start() {
   }
 
   let lineKey = "";
+  /** The page's own title ("Study | Liberation and Inclusion Translation"), which Scripture keeps. */
+  const pageTitle = document.title;
   /**
    * The line names the place (title-row.js's `setLine`): "Scripture,"
    * "Notebook," "Trash"; a sheet's or a collection's group as a menu, then
    * the one its own pane shows ("Sheets ▾ / Advent handout"; only the group
    * while the pane shows its list). Set again only when it changes, since
-   * setting it closes its menu.
+   * setting it closes its menu. The tab's title names it too, the line's
+   * last part first (Q314: "Advent handout · Study | …," "Trash · Study | …"),
+   * so the browser's tabs and history tell the places apart.
    */
   function drawTitle() {
     const { kind, id } = here();
@@ -864,6 +868,8 @@ async function start() {
     const key = JSON.stringify([kind, shows, name]);
     if (key === lineKey) return;
     lineKey = key;
+    const words = listed ? name ?? (kind === "sheet" ? "Sheets" : "Collections") : kind === "scripture" ? null : PLACE_WORDS[kind] ?? null;
+    document.title = words ? `${words} · ${pageTitle}` : pageTitle;
     if (!listed) {
       titleRow.setLine([{ text: PLACE_WORDS[kind] ?? PLACE_WORDS.scripture }]);
       return;

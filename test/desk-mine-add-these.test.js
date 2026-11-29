@@ -49,7 +49,7 @@ async function openTab(options = {}) {
   document.documentElement.dataset.contentVersion = "v1";
   document.body.append(undoBar);
   const { createMineTab } = await import(`../src/scripts/desk/tab-mine.js?n=${++n}`);
-  const tab = createMineTab({ store, storeError: null, inReadView: false, visible: () => true, ctx, ...options });
+  const tab = createMineTab({ store, storeError: null, visible: () => true, ctx, ...options });
   document.body.append(tab.el);
   await tab.render();
   return { tab, store, label, marks, note, collection };
@@ -129,7 +129,7 @@ test("a label alone offers it too, and a search that finds one says â€œthis oneâ
 test("without a notebook there is no line at all", async () => {
   resetDom("http://localhost/study/");
   const { createMineTab } = await import(`../src/scripts/desk/tab-mine.js?n=${++n}`);
-  const tab = createMineTab({ store: null, storeError: null, inReadView: false, visible: () => true, ctx });
+  const tab = createMineTab({ store: null, storeError: null, visible: () => true, ctx });
   document.body.append(tab.el);
   await tab.render();
   assert.equal(line(tab).hidden, true);

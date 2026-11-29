@@ -276,7 +276,7 @@ export async function openCollectionsPopover({ trigger, store, ctx, recordId, na
         return plan.changed ? plan : null;
       });
     } catch (err) {
-      if (!collectionTooBig(err)) console.error("Study Desk: the collection wasn’t changed", err);
+      if (!collectionTooBig(err)) console.error("Study: the collection wasn’t changed", err);
       plan = { refused: err };
     }
     if (plan?.changed || (plan && !plan.gone && !plan.refused && !plan.missing)) return; // written, or already as asked
@@ -306,7 +306,7 @@ export async function openCollectionsPopover({ trigger, store, ctx, recordId, na
       input.value = "";
       input.focus({ preventScroll: true });
     } catch (err) {
-      console.error("Study Desk: the collection wasn’t made", err);
+      console.error("Study: the collection wasn’t made", err);
       say("The collection couldn’t be saved in this browser. Its name is still in the field: try again.");
     }
   });

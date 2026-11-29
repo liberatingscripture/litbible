@@ -51,7 +51,7 @@ export function createCollectionAdd({ store, ctx }) {
       .byKind("collection")
       .then((records) => (collections = addableCollections(records)))
       .catch((err) => {
-        console.error("Study Desk: the verse menu couldn’t read the collections", err);
+        console.error("Study: the verse menu couldn’t read the collections", err);
         return [];
       })
       .finally(() => { reading = null; }));
@@ -64,7 +64,7 @@ export function createCollectionAdd({ store, ctx }) {
         .then((records) => {
           if (picker?.isOpen()) picker.update(pickItems(addableCollections(records)));
         })
-        .catch((err) => console.error("Study Desk: the collections window couldn’t read the collections", err));
+        .catch((err) => console.error("Study: the collections window couldn’t read the collections", err));
     },
     { kinds: ["collection"] },
   );
@@ -142,7 +142,7 @@ export function createCollectionAdd({ store, ctx }) {
       }
       return passageFromVerses(text, where, first, last, contentVersion);
     } catch (err) {
-      console.error("Study Desk: couldn’t read the passage for the collection", err);
+      console.error("Study: couldn’t read the passage for the collection", err);
       return passageFromVerses(null, where, d.start, d.end);
     }
   }

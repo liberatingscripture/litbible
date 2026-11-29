@@ -202,7 +202,7 @@ export function showUndo(message, onAction, { label = "Undo", link = null, keyle
         announce(DONE[label] ?? "Done.");
       }
     } catch (err) {
-      console.error(`Study Desk: ${label.toLowerCase()} failed`, err);
+      console.error(`Study: ${label.toLowerCase()} failed`, err);
       if (shown !== mine) return;
       text.textContent = `That couldn’t be ${label === "Redo" ? "redone" : "undone"}, so nothing changed. Try again.`;
       announce(text.textContent);
@@ -266,7 +266,7 @@ export function showChoices(message, choices, { onClose = null } = {}) {
         await c.onPress();
         if (shown === mine) hideUndo();
       } catch (err) {
-        console.error(`Study Desk: ${c.label.toLowerCase()} failed`, err);
+        console.error(`Study: ${c.label.toLowerCase()} failed`, err);
         if (shown !== mine) return;
         text.textContent = "That didn’t work. Try again.";
         announce(text.textContent);

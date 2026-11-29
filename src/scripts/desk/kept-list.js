@@ -417,7 +417,7 @@ export function createKeptList({ store, ctx, idPrefix = "deskNp", goHere = null 
     try {
       trash = await store.remove(r.id);
     } catch (err) {
-      console.error("Study Desk: the item wasn't deleted", err);
+      console.error("Study: the item wasn't deleted", err);
       deleteError.hidden = false;
       deleteError.textContent = "That item couldn’t be taken off in this browser, so it is still in your notebook. Try again.";
       return;

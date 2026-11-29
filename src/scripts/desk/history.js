@@ -203,7 +203,7 @@ export function createHistory({ store, ctx }) {
     });
 
   const failed = (err, what) => {
-    console.error(`Study Desk: ${what} failed`, err);
+    console.error(`Study: ${what} failed`, err);
     showNotice(`That couldn’t be ${what === "undo" ? "undone" : "redone"}, so nothing changed. Try again.`);
   };
 

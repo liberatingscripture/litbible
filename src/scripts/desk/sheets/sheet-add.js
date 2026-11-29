@@ -22,7 +22,7 @@
 //
 // On /desk a pick of the sheet a Sheets pane shows goes through that pane's
 // editor (`paneSheet`, sheet-pane.js, handed in by desk-page.js), so the passage
-// shows there at once. Read View and the glossary get no row.
+// shows there at once. The glossary gets no row.
 
 import { rangeToOffsets } from "../../../lib/desk-anchor-dom.mjs";
 import { ADD_MENU_SHEETS, addableSheets, addedMessage, needsAllSheets, newSheetWithPassage, planAddToSheet } from "../../../lib/desk-sheet-add.mjs";
@@ -71,7 +71,7 @@ export function createSheetAdd({ store, ctx, paneSheet = null }) {
       .byKind("sheet")
       .then((records) => (sheets = addableSheets(records)))
       .catch((err) => {
-        console.error("Study Desk: the verse menu couldn't read the sheets", err);
+        console.error("Study: the verse menu couldn't read the sheets", err);
         return [];
       })
       .finally(() => { reading = null; }));
@@ -86,7 +86,7 @@ export function createSheetAdd({ store, ctx, paneSheet = null }) {
         .then((records) => {
           if (picker?.isOpen()) picker.update(pickItems(addableSheets(records)));
         })
-        .catch((err) => console.error("Study Desk: the sheets window couldn't read the sheets", err));
+        .catch((err) => console.error("Study: the sheets window couldn't read the sheets", err));
     },
     { kinds: ["sheet"] },
   );
@@ -158,7 +158,7 @@ export function createSheetAdd({ store, ctx, paneSheet = null }) {
       }
       return passageFromVerses(text, where, d.start, d.end, contentVersion);
     } catch (err) {
-      console.error("Study Desk: couldn't read the passage for the sheet", err);
+      console.error("Study: couldn't read the passage for the sheet", err);
       return passageFromVerses(null, where, d.start, d.end);
     }
   }
@@ -207,7 +207,7 @@ export function createSheetAdd({ store, ctx, paneSheet = null }) {
     try {
       added = await inPane.add(fields);
     } catch (err) {
-      console.error("Study Desk: the passage couldn't be added to the sheet", err);
+      console.error("Study: the passage couldn't be added to the sheet", err);
     }
     const again = added?.again === true;
     if (added) btn.replaceChildren(iconNode("check"), again ? "Added again" : "Added");
@@ -297,7 +297,7 @@ export function createSheetAdd({ store, ctx, paneSheet = null }) {
         return plan;
       });
     } catch (err) {
-      console.error("Study Desk: the passage couldn't be added to the sheet", err);
+      console.error("Study: the passage couldn't be added to the sheet", err);
       why = "failed";
     }
     if (!outcome?.sheet) {

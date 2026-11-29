@@ -89,7 +89,7 @@ test("a browser that has kept nothing has nothing to draw, and the look leaves n
   assert.equal((await s.byChapter("romans", 8)).length, 1);
 });
 
-test("the look finds this chapter's records in Chapter View and the book's in Read View", async () => {
+test("the look finds this chapter's records", async () => {
   const idb = new IDBFactory();
   globalThis.indexedDB = idb;
   const s = await store.openStore({ ctx });
@@ -97,9 +97,9 @@ test("the look finds this chapter's records in Chapter View and the book's in Re
   assert.equal(await peek(idb, { bookKey: "romans", chapter: 8 }), true);
   assert.equal(await peek(idb, { bookKey: "romans", chapter: 9 }), false, "another chapter");
   assert.equal(await peek(idb, { bookKey: "john", chapter: 8 }), false, "another book");
-  assert.equal(await peek(idb, { bookKey: "romans" }), true, "Read View: the book");
-  assert.equal(await peek(idb, { bookKey: "roman" }), false, "a book key that is a prefix isn't the book");
-  assert.equal(await peek(idb, { bookKey: "1john" }), false);
+  assert.equal(await peek(idb, { bookKey: "roman", chapter: 8 }), false, "a book key that is a prefix isn't the book");
+  assert.equal(await peek(idb, { bookKey: "1john", chapter: 8 }), false);
+  assert.equal(await peek(idb, { bookKey: "romans" }), false, "no chapter, nothing drawn");
   assert.equal(await peek(idb, null), false, "a page that draws no records");
 });
 
@@ -109,7 +109,6 @@ test("a sheet or a label, which sit on no chapter, draws nothing on a reading pa
   const s = await store.openStore({ ctx });
   await s.save(createRecord("label", { name: "Advent" }, { ...ctx(), now: "2026-11-07T12:00:00.000Z" }));
   assert.equal(await peek(idb, { bookKey: "romans", chapter: 8 }), false);
-  assert.equal(await peek(idb, { bookKey: "romans" }), false);
 });
 
 test("a look that can't tell says so, and the shell is loaded", async () => {

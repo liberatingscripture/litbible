@@ -46,15 +46,12 @@ export function loadAtOnce({ panes, session, params }) {
 
 /**
  * The key range of the records drawn on this page, by the store's `chapter`
- * index ([bookKey, chapter]): one chapter in Chapter View, a whole book in
- * Read View. `IDBKeyRange` is passed in (the browser's or fake-indexeddb's).
+ * index ([bookKey, chapter]): the page's one chapter. `IDBKeyRange` is passed
+ * in (the browser's or fake-indexeddb's).
  */
 export function drawnRange(where, KeyRange) {
-  if (!where?.bookKey) return null;
-  if (Number.isInteger(where.chapter)) return KeyRange.only([where.bookKey, where.chapter]);
-  // Every [bookKey, n]: an array sorts above every number, so [bookKey, []]
-  // closes the range after the book's last chapter.
-  return KeyRange.bound([where.bookKey], [where.bookKey, []]);
+  if (!where?.bookKey || !Number.isInteger(where.chapter)) return null;
+  return KeyRange.only([where.bookKey, where.chapter]);
 }
 
 /**
@@ -66,10 +63,11 @@ export function drawnRange(where, KeyRange) {
  * So creation is aborted, which leaves nothing behind.
  *
  * @param {{ idb: IDBFactory, KeyRange: typeof IDBKeyRange,
- *   where: { bookKey: string, chapter?: number } | null, timeout?: number }} options
+ *   where: { bookKey: string, chapter: number } | null, timeout?: number }} options
  */
 export function peekNotebook({ idb, KeyRange, where, timeout = PEEK_TIMEOUT_MS }) {
-  if (!where) return Promise.resolve(false);
+  const range = drawnRange(where, KeyRange);
+  if (!range) return Promise.resolve(false);
   return new Promise((resolve) => {
     let done = false;
     const finish = (answer, db = null) => {
@@ -105,7 +103,7 @@ export function peekNotebook({ idb, KeyRange, where, timeout = PEEK_TIMEOUT_MS }
           .transaction(RECORDS, "readonly")
           .objectStore(RECORDS)
           .index(CHAPTER_INDEX)
-          .count(drawnRange(where, KeyRange));
+          .count(range);
         req.onsuccess = () => finish(req.result > 0, db);
         req.onerror = () => finish(null, db);
       } catch (_) {
@@ -160,7 +158,7 @@ export function loadStageTwo(importer, { handOver = null, stand }) {
         return api ?? null;
       },
       (err) => {
-        console.error("Study Desk: the notebook didn't load", err);
+        console.error("Study: the notebook didn't load", err);
         stand();
         return null;
       },

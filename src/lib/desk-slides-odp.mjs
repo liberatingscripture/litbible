@@ -297,7 +297,7 @@ export function odpParts(deck, { title = deck.title ?? "", date = Date.now() } =
   const when = docDate(date).replace(/Z$/, "");
   const meta =
     `${XML}<office:document-meta ${NS} office:version="1.2"><office:meta>` +
-    `<meta:generator>LIT Bible Study Desk</meta:generator><dc:title>${x(title)}</dc:title><dc:subject>Slides</dc:subject>` +
+    `<meta:generator>LIT Bible Study</meta:generator><dc:title>${x(title)}</dc:title><dc:subject>Slides</dc:subject>` +
     `<dc:description>${x(DOC_CREDIT)}</dc:description><dc:language>en-US</dc:language>` +
     `<meta:creation-date>${when}</meta:creation-date><dc:date>${when}</dc:date>` +
     `<meta:user-defined meta:name="Rights">${x(DOC_CREDIT)}</meta:user-defined>` +

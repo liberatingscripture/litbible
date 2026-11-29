@@ -50,7 +50,7 @@ if (typeof shared === "string" && shared && box && document.documentElement.data
     on.href = `${location.pathname}?desk=on#${shared}`;
     on.textContent = "Switch the preview on and open the sheet";
     p.append(
-      document.createTextNode("Someone shared a sheet with you. Sheets are part of the Study Desk preview, which isn’t switched on in this browser. "),
+      document.createTextNode("Someone shared a sheet with you. Sheets are part of the Study preview, which isn’t switched on in this browser. "),
       on,
       document.createTextNode("."),
     );

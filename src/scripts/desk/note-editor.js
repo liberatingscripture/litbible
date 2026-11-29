@@ -152,7 +152,7 @@ export function openNoteEditor({
   }
 
   const failed = (err) => {
-    console.error("Study Desk: the note wasn't saved", err);
+    console.error("Study: the note wasn't saved", err);
     error.hidden = false;
     error.textContent = /too long/i.test(err?.message ?? "")
       ? `That note is too long to keep (over ${MAX_NOTE_BODY.toLocaleString("en-US")} characters). Shorten it, or split it into two notes.`

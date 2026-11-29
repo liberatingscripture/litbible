@@ -181,7 +181,7 @@ export function mountBackup(el, { store, ctx, linked = false, account = true }) 
     try {
       text = await chosen.text();
     } catch (err) {
-      console.error("Study Desk: the file couldn’t be read", err);
+      console.error("Study: the file couldn’t be read", err);
       return showResult({ message: "That file couldn’t be read. Choose a file made by “Download a full backup.”" });
     }
     showResult({ name: chosen.name, text, opened: await plan(text) });
@@ -195,7 +195,7 @@ export function mountBackup(el, { store, ctx, linked = false, account = true }) 
       const local = await store.all();
       return planOpen(text, { local, ctx: ctx(), now: new Date().toISOString() });
     } catch (err) {
-      console.error("Study Desk: the file couldn’t be merged", err);
+      console.error("Study: the file couldn’t be merged", err);
       return { message: "That file couldn’t be read. Choose a file made by “Download a full backup.”" };
     }
   }
@@ -285,7 +285,7 @@ export function mountBackup(el, { store, ctx, linked = false, account = true }) 
         return planWrite(opened.planned.plan);
       });
     } catch (err) {
-      console.error("Study Desk: the backup wasn’t merged", err);
+      console.error("Study: the backup wasn’t merged", err);
       go.disabled = false;
       return announce("That couldn’t be saved in this browser. Nothing was changed. Choose Merge this backup to try again.");
     }

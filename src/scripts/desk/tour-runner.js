@@ -210,10 +210,10 @@ export function createTourRunner() {
     try {
       done = finish();
     } catch (err) {
-      console.error("Study Desk: the tour couldn’t put the page back", err);
+      console.error("Study: the tour couldn’t put the page back", err);
     }
     Promise.resolve(done).catch((err) => {
-      console.error("Study Desk: the tour couldn’t put the page back", err);
+      console.error("Study: the tour couldn’t put the page back", err);
     }).then(() => requestAnimationFrame(() => {
       window.scrollTo({ left: scroll.x, top: scroll.y, behavior: "instant" });
       // Back to where the reader was if that is still showing, else the
@@ -278,7 +278,7 @@ export function createTourRunner() {
     try {
       target = (await run.act(step, { live })) ?? null;
     } catch (err) {
-      console.error("Study Desk: a tour step couldn't show itself", err);
+      console.error("Study: a tour step couldn't show itself", err);
     }
     // The reader moved on while this step was opening.
     if (!run || token !== run.token) return;

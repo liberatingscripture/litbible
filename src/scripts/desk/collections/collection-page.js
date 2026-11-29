@@ -139,7 +139,7 @@ async function start() {
   try {
     store = await openStore({ ctx: deskCtx });
   } catch (err) {
-    console.error("Study Desk: the notebook didn’t open", err);
+    console.error("Study: the notebook didn’t open", err);
   }
   if (!store) {
     root.replaceChildren(
@@ -151,7 +151,7 @@ async function start() {
   try {
     await mountCollectionsPage(root, { store });
   } catch (err) {
-    console.error("Study Desk: the collections page didn’t draw", err);
+    console.error("Study: the collections page didn’t draw", err);
     standDown(); // its "Loading" line gives way to the note again
   }
 }

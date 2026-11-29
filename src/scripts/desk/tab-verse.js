@@ -231,7 +231,7 @@ export function createVerseTab({
       <h4 class="desk-verse__subhead" id="deskVerseMineTitle${idSuffix}" tabindex="-1">Notes</h4>
       <ul class="desk-verse__mine"></ul>
       <p class="desk-verse__empty" hidden>No notes of yours on this verse.</p>
-      <button type="button" class="desk-pin desk-pin--glyph desk-verse__add" aria-label="Add a note on this verse">${glyph("note", "desk-verse__add-glyph")}<span class="desk-pin__word" aria-hidden="true">Note</span></button>
+      <button type="button" class="desk-pin desk-pin--glyph desk-verse__add" aria-label="Add note on this verse">${glyph("note", "desk-verse__add-glyph")}<span class="desk-pin__word" aria-hidden="true">Note</span></button>
     </section>
     <section class="desk-verse__section desk-verse__collections" aria-labelledby="deskVerseCollectionsTitle${idSuffix}" hidden>
       <h4 class="desk-verse__subhead" id="deskVerseCollectionsTitle${idSuffix}">Collections</h4>
@@ -255,7 +255,7 @@ export function createVerseTab({
   const notesHead = notesSection.querySelector(".desk-verse__subhead");
   const empty = el.querySelector(".desk-verse__empty");
   const add = el.querySelector(".desk-verse__add");
-  setTip(add, "Add a note on this verse");
+  setTip(add, "Add note on this verse");
   const chainsSection = el.querySelector(".desk-verse__chains");
   const mentions = el.querySelector(".desk-verse__mentions");
   const steps = Array.from(el.querySelectorAll(".desk-verse__step"));
@@ -441,7 +441,7 @@ export function createVerseTab({
   const offCollections = store?.subscribe?.(
     () => {
       if (!visible()) return;
-      store.all().then((records) => visible() && drawCollections(records)).catch((err) => console.error("Study Desk: the Collections line wasn’t drawn", err));
+      store.all().then((records) => visible() && drawCollections(records)).catch((err) => console.error("Study: the Collections line wasn’t drawn", err));
     },
     { kinds: ["collection"] },
   );
@@ -456,7 +456,7 @@ export function createVerseTab({
     try {
       fields = passageFromVerses(c.readText(), where, v, v, ctx().contentVersion);
     } catch (err) {
-      console.error("Study Desk: couldn’t read the verse for the collection", err);
+      console.error("Study: couldn’t read the verse for the collection", err);
       fields = passageFromVerses(null, where, v, v);
     }
     const reference = passageReference(fields);

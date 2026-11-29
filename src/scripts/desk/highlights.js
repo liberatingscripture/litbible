@@ -29,14 +29,14 @@ import { forChapter, MOVE_KIND, NO_CHAPTER_KINDS } from "../../lib/desk-store-co
 import { SETTINGS_EVENT, getSetting, highlightSetting, highlightsSupported } from "./note-settings.js";
 import { highlightsShownIn } from "./lit-marks.js";
 import { watchLitRecords } from "./lit-records.js";
-import { chapterTextFor, pageChapter, pageTextBox, readBook, readsOnPage } from "./page.js";
+import { chapterTextFor, pageChapter, pageTextBox, readsOnPage } from "./page.js";
 
 const nameOf = (color) => `desk-hl-${color}`;
 
 /**
  * @param {{ store: object }} options
  * @returns {{ refresh(): void } | null} null where the page has no highlights
- *   to draw (not a Chapter View chapter, Read View or /desk, or a browser
+ *   to draw (not a chapter's page or /study, or a browser
  *   without the CSS Custom Highlight API)
  */
 export function createHighlights({ store }) {
@@ -44,9 +44,8 @@ export function createHighlights({ store }) {
   // Many chapters: /desk's panes, and a chapter's page that reads on.
   if (document.querySelector("[data-desk-page]") || readsOnPage()) return deskHighlights(store);
   const study = pageChapter();
-  const book = study ? null : readBook();
-  if (!(study || book)) return null;
-  const textBox = study ? pageTextBox() : document.querySelector("[data-rm-root] [data-rm-text]");
+  if (!study) return null;
+  const textBox = pageTextBox();
   if (!textBox) return null;
 
   let records = []; // this page's highlight records
@@ -56,11 +55,9 @@ export function createHighlights({ store }) {
 
   async function load() {
     const mine = ++loading;
-    const found = study
-      ? forChapter(await store.byChapter(study.bookKey, study.chapter), study.bookKey, study.chapter)
-      : await store.all();
+    const found = forChapter(await store.byChapter(study.bookKey, study.chapter), study.bookKey, study.chapter);
     if (mine !== loading) return; // a newer read has overtaken this one
-    records = found.filter((r) => r.kind === "highlight" && (study || r.bookKey === book));
+    records = found.filter((r) => r.kind === "highlight");
     schedule();
   }
 
@@ -146,7 +143,7 @@ function clear() {
 function paint(items) {
   const byColor = new Map();
   for (const { text, record: r } of items) {
-    if (!COLORS.includes(r.color) || !text) continue; // a chapter this page doesn't show (a draft in Read View)
+    if (!COLORS.includes(r.color) || !text) continue; // a chapter this page doesn't show
     try {
       const at = placeRecord(text, r);
       if (at.status === "lost" || at.start == null) continue;

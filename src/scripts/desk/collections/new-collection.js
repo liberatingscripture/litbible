@@ -54,7 +54,7 @@ async function writeNew({ store, ctx, name, description = "", members = [], onCr
     });
   } catch (err) {
     if (collectionTooBig(err)) return "That collection is too big to keep.";
-    console.error("Study Desk: the collection couldn’t be made", err);
+    console.error("Study: the collection couldn’t be made", err);
     return FAILED;
   }
   onCreated(made, store.lastEntry?.() ?? null);

@@ -13,7 +13,7 @@
 //   random one that means nothing outside this browser's notebook.
 // - **Edit** (S12, part 1, step 2; BVJ, 2026-11-08, decision 1) turns the
 //   page into the sheet editor, `/sheets/?id=<id>&view=edit`, and Preview turns
-//   it back; "Edit in Study Desk" stays beside it for the fuller
+//   it back; "Edit in Study" stays beside it for the fuller
 //   workspace. **New sheet…** on the list offers the templates and opens the
 //   new sheet in the editor. The editor's code (sheet-page-edit.js, which
 //   holds sheet-editor.js) is a dynamic import made only then, so a page
@@ -247,7 +247,7 @@ async function showList(root, store, { onPick = null, focusKey = null } = {}) {
   const first = await readList(store);
   // Another view was drawn while the sheets were read.
   if (n !== viewSeq) return;
-  const desk = make("a", null, "the Study Desk");
+  const desk = make("a", null, "Study");
   desk.href = `${BASE}study/`;
   const intro = make("p", "sheets-page__intro");
   intro.append(
@@ -330,7 +330,7 @@ async function readList(store) {
   try {
     all = (await store.all()).filter((r) => r.kind === "sheet");
   } catch (err) {
-    console.error("Study Desk: couldn't read the sheets", err);
+    console.error("Study: couldn't read the sheets", err);
   }
   const sheets = sortSheets(all.filter((r) => !isOwnTemplate(r)));
   const mine = sortSheets(all.filter(isOwnTemplate));
@@ -339,7 +339,7 @@ async function readList(store) {
     try {
       rows = await import("./sheet-page-list.js");
     } catch (err) {
-      console.error("Study Desk: the list's actions didn’t load", err);
+      console.error("Study: the list's actions didn’t load", err);
     }
   }
   return { sheets, mine, rows };
@@ -421,7 +421,7 @@ function newSheetRow(root, store, { onPick = null } = {}) {
           }),
         });
       } catch (err) {
-        console.error("Study Desk: the sheet editor didn’t load", err);
+        console.error("Study: the sheet editor didn’t load", err);
         status.textContent = "The editor didn’t load. Check your connection, then try again.";
         return;
       } finally {
@@ -485,8 +485,8 @@ async function showShared(root, store, fragment, { phone = false } = {}) {
   try {
     opened = await openShare(fragment, ctx());
   } catch (err) {
-    if (!(err instanceof ShareError)) console.error("Study Desk: the shared sheet couldn't be read", err);
-    else if (err.detail) console.warn("Study Desk: the shared sheet was refused:", err.detail);
+    if (!(err instanceof ShareError)) console.error("Study: the shared sheet couldn't be read", err);
+    else if (err.detail) console.warn("Study: the shared sheet was refused:", err.detail);
     root.replaceChildren(make("h1", "sheets-page__title", "A shared sheet"));
     const p = make("p", "sheets-page__intro", err instanceof ShareError ? err.message : SHARE_ERRORS.invalid);
     root.append(p);
@@ -563,7 +563,7 @@ function lineUpChecks(bar, rows, checks) {
  *
  * `demo` is the Sheets tour's (E63): the versions of the tour's sheet, which
  * is never saved, drawn as for the reader's own. It leaves out the links row
- * ("‹ My sheets" and "Edit in Study Desk" leave the tour, and the second
+ * ("‹ My sheets" and "Edit in Study" leave the tour, and the second
  * names an id no notebook holds), its Edit returns to the tour's editor
  * (`demo.onEdit`) without touching the address, and nothing here writes a
  * record: Print, Copy, Save as, Share and Present work on the sheet in hand.
@@ -589,9 +589,9 @@ async function drawSheet(root, { sheet, store, view = null, shared = null, share
   const back = make("a", "sheets-page__back", "My sheets");
   back.prepend(iconNode("back"));
   back.href = `${BASE}sheets/`;
-  const edit = make("a", "sheets-page__back", "Edit in Study Desk");
+  const edit = make("a", "sheets-page__back", "Edit in Study");
   edit.href = `${BASE}study/?sheet=${encodeURIComponent(id)}`;
-  // "Edit in Study Desk" follows Share… in the buttons' row (BVJ,
+  // "Edit in Study" follows Share… in the buttons' row (BVJ,
   // 2026-11-11); "‹ My sheets" leads the choices' row.
   edit.classList.add("sheets-page__desk-link");
 
@@ -760,14 +760,14 @@ async function drawSheet(root, { sheet, store, view = null, shared = null, share
         if (copy === "participant" && !shared) {
           // Never on a shared link: the notice names the answer (SH6-2).
           // Quiet and best effort: a failure here never costs the reader their copy.
-          copyLeaks(sheet, el).then((leaks) => { if (n === seq) drawLeaks(leaksBox, leaks); }).catch((err) => console.error("Study Desk: the what-prints check didn't finish", err));
+          copyLeaks(sheet, el).then((leaks) => { if (n === seq) drawLeaks(leaksBox, leaks); }).catch((err) => console.error("Study: the what-prints check didn't finish", err));
         }
         if (shared) return;
         const checks = await copyChecks(sheet, copy);
         if (n === seq) drawCheck(checkBox, checks, edit.href);
       })
       .catch((err) => {
-        console.error("Study Desk: the sheet couldn't be drawn", err);
+        console.error("Study: the sheet couldn't be drawn", err);
         if (n === seq) paperBox.replaceChildren(make("p", "sheets-page__empty", "This sheet couldn’t be drawn. Reload the page to try again."));
       })
       .finally(() => {
@@ -872,7 +872,7 @@ async function drawSheet(root, { sheet, store, view = null, shared = null, share
       download(bytes, item.mime, name);
       say(`Saved ${name}.${doc.codesMissing ? ` ${CODES_MISSING}` : ""}`);
     } catch (err) {
-      console.error("Study Desk: couldn't make the file", err);
+      console.error("Study: couldn't make the file", err);
       say("The file couldn’t be made. The sheet is unchanged: try again in a moment.");
     }
   }
@@ -897,7 +897,7 @@ async function drawSheet(root, { sheet, store, view = null, shared = null, share
       download(await write(deck, { title: sheetName(sheet), date: Date.now() }), item.mime, name);
       say(`Saved ${name}.${deck.codesMissing ? ` ${CODES_MISSING}` : ""}`);
     } catch (err) {
-      console.error("Study Desk: couldn't make the slides", err);
+      console.error("Study: couldn't make the slides", err);
       say("The slides couldn’t be made. The sheet is unchanged: try again in a moment.");
     }
   }
@@ -960,7 +960,7 @@ function drawCheck(box, checks, deskHref) {
     list.append(li);
   }
   const advice = make("p", "sheets-page__check-advice", `${summary.advice} `);
-  const link = make("a", null, "Open it in the Study Desk");
+  const link = make("a", null, "Open it in Study");
   link.href = deskHref;
   advice.append(link);
   box.replaceChildren(head, list, advice);
@@ -999,7 +999,7 @@ async function sharePhone(sheet, fragment, say, { received, chosen }) {
     try {
       url = await shareLink(sheet, { origin: location.origin, base: BASE, scope: "participant" });
     } catch (err) {
-      console.error("Study Desk: couldn't make the participant's link", err);
+      console.error("Study: couldn't make the participant's link", err);
       say("The participant’s link couldn’t be made in this browser.");
       return;
     }
@@ -1055,7 +1055,7 @@ function sharedBanner(root, sheet, store, scope, { phone = false, answerKey = fa
     try {
       await store.save(mine);
     } catch (err) {
-      console.error("Study Desk: couldn't import the shared sheet", err);
+      console.error("Study: couldn't import the shared sheet", err);
       status.textContent = "The sheet couldn’t be imported into your notebook. It is still here to print: try again in a moment.";
       take.disabled = false;
       return;
@@ -1067,7 +1067,7 @@ function sharedBanner(root, sheet, store, scope, { phone = false, answerKey = fa
     // A sentence, not the banner's row of pieces: `--line` keeps its words,
     // link and period running as text (E105).
     const done = make("p", "sheets-page__shared sheets-page__shared--line");
-    const open = make("a", null, "the Study Desk");
+    const open = make("a", null, "Study");
     open.href = `${BASE}study/?sheet=${encodeURIComponent(mine.id)}`;
     done.append(document.createTextNode("Copied into your notebook. Change it here with Edit, or in "), open, document.createTextNode("."));
     root.prepend(done);
@@ -1076,7 +1076,7 @@ function sharedBanner(root, sheet, store, scope, { phone = false, answerKey = fa
     // A status line put in with its words already in it is seldom read out,
     // and the focus move would speak over it, so the undo bar's live region,
     // always in the page, says it (Audit 8, XA8-8).
-    announce("Copied into your notebook. Change it here with Edit, or in the Study Desk.");
+    announce("Copied into your notebook. Change it here with Edit, or in Study.");
   });
   box.append(p, take, status);
   return box;
@@ -1196,7 +1196,7 @@ function openShareDialog(sheet, opener) {
       if (n !== seq) return;
       link = made;
     } catch (err) {
-      console.error("Study Desk: couldn't make the link", err);
+      console.error("Study: couldn't make the link", err);
       status.textContent = `The link couldn’t be made in this browser. Choose ${EXPORT_LABEL} instead.`;
       return;
     }
@@ -1236,7 +1236,7 @@ function openShareDialog(sheet, opener) {
       setTimeout(() => URL.revokeObjectURL(a.href), 10000);
       status.textContent = `Saved ${a.download}${o.answerKey ? ", with the answer key" : ""}. Send it as an attachment.`;
     } catch (err) {
-      console.error("Study Desk: couldn't save the file", err);
+      console.error("Study: couldn't save the file", err);
       status.textContent = copyLink.disabled
         ? "The file couldn’t be made. The sheet is unchanged: try again in a moment."
         : "The file couldn’t be made. The sheet is unchanged: choose Copy link instead.";
@@ -1261,7 +1261,7 @@ async function start() {
   try {
     (await import("../boot.js")).addDeskStyle();
   } catch (err) {
-    console.error("Study Desk: the desk's styles didn't load", err);
+    console.error("Study: the desk's styles didn't load", err);
     standDown(); // the page's "Loading" line gives way to its note (BA153)
     return;
   }
@@ -1270,7 +1270,7 @@ async function start() {
   try {
     store = await openStore({ ctx });
   } catch (err) {
-    console.error("Study Desk: the notebook didn’t open", err);
+    console.error("Study: the notebook didn’t open", err);
   }
   // `/sheets/?sheet-tour` (the help page's link) starts the Sheets tour once
   // the page is drawn (E63), and leaves the address.
@@ -1325,7 +1325,7 @@ async function route(root, store, { template = null, focus = null, offer = true 
     try {
       ({ editSheet } = await import("./sheet-page-edit.js"));
     } catch (err) {
-      console.error("Study Desk: the sheet editor didn’t load", err);
+      console.error("Study: the sheet editor didn’t load", err);
       root.replaceChildren(make("h1", "sheets-page__title", "Sheets"), make("p", "sheets-page__empty", "The editor didn’t load. Check your connection, then reload the page."));
       return;
     }
@@ -1383,7 +1383,7 @@ async function pageTour(root, store) {
     try {
       ({ createSheetTour } = await import("./sheet-tour.js"));
     } catch (err) {
-      console.error("Study Desk: the Sheets tour didn’t load", err);
+      console.error("Study: the Sheets tour didn’t load", err);
       return null;
     }
     sheetTour ??= createSheetTour({ host: tourHost(root, store) });
@@ -1411,7 +1411,7 @@ function offerTourLater(root, store) {
     try {
       rules = await import("../../../lib/desk-first-use.mjs");
     } catch (err) {
-      console.error("Study Desk: the Sheets tour’s rules didn’t load", err);
+      console.error("Study: the Sheets tour’s rules didn’t load", err);
       return;
     }
     let raw = null;
@@ -1468,7 +1468,7 @@ function tourHost(root, store) {
         try {
           ({ editSheet } = await import("./sheet-page-edit.js"));
         } catch (err) {
-          console.error("Study Desk: the sheet editor didn’t load", err);
+          console.error("Study: the sheet editor didn’t load", err);
           return null;
         }
         if (live && !live()) return null;
@@ -1553,7 +1553,7 @@ function tourHost(root, store) {
       nextView();
       tourRow = null;
       drawSheet(root, { sheet, store, demo: { onEdit: () => host.editor() } }).catch((err) =>
-        console.error("Study Desk: the tour’s sheet couldn’t be drawn", err),
+        console.error("Study: the tour’s sheet couldn’t be drawn", err),
       );
       const bar = root.querySelector(":scope > .sheets-page__bar");
       if (!bar) return null;

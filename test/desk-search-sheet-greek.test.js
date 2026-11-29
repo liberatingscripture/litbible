@@ -177,7 +177,7 @@ test("E165: a new sheet holds only the checked verses, in Bible order and joined
   assert.equal(q(".desk-gather__go").getAttribute("aria-label"), "Add 3 verses to a sheet…");
   const { panel, done } = await newSheet(q);
   assert.equal(panel.querySelector(".desk-gather__title").textContent, "Add 3 verses to a sheet");
-  assert.match(done.textContent, /^Made “Greek: ‘πίστις’” with 2 passages\. Open the sheet, or open it in the Study Desk\./);
+  assert.match(done.textContent, /^Made “Greek: ‘πίστις’” with 2 passages\. Open the sheet, or open it in Study\./);
   const sheet = await sheetTitled("Greek: “πίστις”");
   assert.ok(sheet, "named for the word, not “Search:”");
   assert.equal(sheet.template, "search");

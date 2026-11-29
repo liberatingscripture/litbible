@@ -16,7 +16,6 @@ import { createHistory } from "./history.js";
 import { initNoteSettings } from "./note-settings.js";
 import { initActions } from "./actions.js";
 import { createNotesMargin } from "./notes-margin.js";
-import { createReadMarks } from "./read-marks.js";
 import { openBookmarkForm } from "./bookmark-form.js";
 import { openNoteEditor } from "./note-editor.js";
 import { createVerseLabels } from "./verse-labels.js";
@@ -142,29 +141,23 @@ async function start({ handOver }) {
       text: draft?.bookKey && draft.chapter ? () => chapterTextFor(draft.bookKey, draft.chapter) : undefined,
     });
   let margin = null;
-  let readMarks = null;
   let pins = null;
   // What the change notice's "Show in the text" does (change-notice.js): a
   // note in the margin, a highlight to its verse, a pinned footnote to its
   // note in the Footnotes list (or the Notebook's Footnotes tab, where that
-  // list is out of the flow), a glossary or article note in its margin, and
-  // in Read View the verse in the book. `can` says whether this page can, so
-  // the card offers the button only then.
+  // list is out of the flow), and a glossary or article note in its margin.
+  // `can` says whether this page can, so the card offers the button only then.
   const showInText = {
     can: (r) =>
       r.kind === "footnotePin"
         ? Boolean(pins?.canReveal(r))
-        : margin
-          ? (r.kind === "note" ? margin.canReveal(r) : holdsChapter(r))
-          : Boolean(readMarks?.canReveal(r)),
+        : Boolean(margin) && (r.kind === "note" ? margin.canReveal(r) : holdsChapter(r)),
     go: (r) => {
       if (r.kind === "footnotePin") {
         pins?.reveal(r);
       } else if (margin) {
         if (r.kind === "note") margin.reveal(r.id);
         else goToVerse(r);
-      } else {
-        readMarks?.reveal(r);
       }
     },
   };
@@ -180,12 +173,8 @@ async function start({ handOver }) {
         showVerse: (verse, how) => api?.panel?.showVerse?.(verse, how),
       })
     : null;
-  readMarks = store && !margin ? createReadMarks({ store }) : null;
   // Before the panel: its tabs ask for Pin buttons as they draw.
   pins = initPins({ store, ctx });
-  // What the panel's links can do without leaving the page: Chapter View
-  // shows a note on its chapter; Read View scrolls to a verse in its book.
-  const here = margin ?? readMarks;
   // "Print with my notes" (M6): the panel's button and the command both start it.
   const printNotes = createPrintNotes({ store });
   // "Print with room to write" (N9): the blank version, which reads no notebook.
@@ -200,10 +189,12 @@ async function start({ handOver }) {
     storeError,
     onEdit: store ? edit : null,
     onAddNote: store ? addNote : null,
-    goHere: here
+    // What the panel's links can do without leaving the page: a chapter's
+    // page shows a note on its chapter.
+    goHere: margin
       ? {
-          can: (r) => here.canReveal(r),
-          go: (r) => (margin ? margin.reveal(r.id) : readMarks.reveal(r)),
+          can: (r) => margin.canReveal(r),
+          go: (r) => margin.reveal(r.id),
         }
       : null,
     ctx,
@@ -225,7 +216,7 @@ async function start({ handOver }) {
   // The tour (D8): started by the reader, never by itself (tour.js).
   tryStart("the tour", () => createTour({ panel, canKeep: Boolean(store), store }));
   if (store) tryStart("the verse labels", () => createVerseLabels({ store }));
-  // Painted on a Chapter View chapter or in Read View; after initNoteSettings,
+  // Painted on a chapter's page; after initNoteSettings,
   // so the switches are already on <html>.
   if (store) tryStart("the highlights", () => createHighlights({ store }));
   // A chapter opened from /desk's Print menu prints itself (print-link.js).
@@ -238,7 +229,7 @@ function tryStart(what, fn) {
   try {
     return fn();
   } catch (err) {
-    console.error(`Study Desk: ${what} didn't start`, err);
+    console.error(`Study: ${what} didn't start`, err);
     return null;
   }
 }
@@ -253,7 +244,7 @@ function tryStart(what, fn) {
 let started = null;
 export function startShell({ handOver = null } = {}) {
   started ??= start({ handOver }).catch((err) => {
-    console.error("Study Desk: the notebook didn't start", err);
+    console.error("Study: the notebook didn't start", err);
     if (!panelUp) standDown();
     return api;
   });

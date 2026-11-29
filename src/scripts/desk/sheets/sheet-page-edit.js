@@ -79,7 +79,7 @@ export async function newSheetChooser({ opener, store, onPick }) {
   try {
     mine = sortSheets((await store.all()).filter((r) => r.kind === "sheet" && isOwnTemplate(r)));
   } catch (err) {
-    console.error("Study Desk: couldn't read the templates", err);
+    console.error("Study: couldn't read the templates", err);
   }
   return templateChooser({ opener, mine, idSuffix: "page", onPick });
 }

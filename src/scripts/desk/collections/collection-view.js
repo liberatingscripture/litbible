@@ -54,7 +54,7 @@
 //   (the page); `backLabel`; `headingTag` and `headingClass` for the title;
 //   `newTabLinks`, which opens the help link in a new tab;
 // - optional, for the two homes' differences (D13, decisions 26, 27, 29, 32
-//   and 36): `deskHref(id)`, the page's "Open in Study Desk" link after
+//   and 36): `deskHref(id)`, the page's "Open in Study" link after
 //   its actions (E210); `ownPageHref(id)`, the pane's "Open on its own page" (a new
 //   tab) in Print's place, since a print from /desk prints the desk;
 //   and `goHere`, `{ can(member),
@@ -164,7 +164,7 @@ async function readPassageWords(where) {
     return passageWords(view, m)?.el ?? null;
   } catch (err) {
     // Said aloud: a quiet failure here once hid that no live words were ever read.
-    console.error("Study Desk: a collection's passage couldn’t be read", err);
+    console.error("Study: a collection's passage couldn’t be read", err);
     return null;
   }
 }
@@ -290,7 +290,7 @@ export async function writePlan(host, plan) {
     });
   } catch (err) {
     if (collectionTooBig(err)) return { refused: err };
-    console.error("Study Desk: the collection couldn’t be changed", err);
+    console.error("Study: the collection couldn’t be changed", err);
     return { failed: true };
   }
   return made ?? { failed: true };
@@ -376,7 +376,7 @@ export async function collectionView(host, id) {
   } else {
     actions.append(add, toSheet, rename, print, del);
     if (host.deskHref) {
-      const desk = make("a", "collection-page__desk-link", "Open in Study Desk");
+      const desk = make("a", "collection-page__desk-link", "Open in Study");
       desk.href = host.deskHref(id);
       desk.dataset.focusKey = key("desk");
       actions.append(desk);
@@ -474,7 +474,7 @@ export async function collectionView(host, id) {
     try {
       trash = await host.store.remove(id);
     } catch (err) {
-      console.error("Study Desk: couldn’t delete a collection", err);
+      console.error("Study: couldn’t delete a collection", err);
       showNotice("The collection couldn’t be deleted in this browser. Try again in a moment.");
       return;
     }
@@ -768,7 +768,7 @@ function ruleLine(host, c, info) {
       write((col) => removeRule(col, id, opCtx(host)), `The rule “${label}” was removed from ${where}. Bookmarks added by hand stay.`),
     );
   if (!info.known) {
-    line.textContent = "This collection has a rule from a newer version of the Study Desk, which this version can’t show.";
+    line.textContent = "This collection has a rule from a newer version of Study, which this version can’t show.";
     return line;
   }
   if (info.gone) {

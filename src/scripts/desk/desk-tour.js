@@ -250,8 +250,8 @@ export function createDeskTour(api) {
   /* ── The offer ────────────────────────────────────────────────── */
 
   const offerWin = createFloatWindow({
-    heading: "Study Desk tour",
-    title: "Take a short tour of the Study Desk?",
+    heading: "Study tour",
+    title: "Take a short tour of Study?",
     className: "desk-offer",
     attrs: { "data-desk-dock": "" },
     place: placeOffer,
@@ -281,7 +281,7 @@ export function createDeskTour(api) {
     // leaving it, or going on to the next page, never brings it straight back.
     saveDeskTourList(withLater(o.list, today()));
     offer = o;
-    offerWin.title.textContent = o.kind === "first" ? "Take a short tour of the Study Desk?" : "There’s something new in the tour.";
+    offerWin.title.textContent = o.kind === "first" ? "Take a short tour of Study?" : "There’s something new in the tour.";
     offerText.textContent =
       o.kind === "first"
         ? "It takes a minute and shows you the panes and their tabs, sheets, collections, and the commands. Nothing it does is saved."

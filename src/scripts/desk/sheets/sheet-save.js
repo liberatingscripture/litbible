@@ -78,7 +78,7 @@ export async function drawCodes(doc) {
       Object.assign(b, await codePng(b.svg));
     } catch (err) {
       missing += 1;
-      console.error("Study Desk: a code to scan couldn't be drawn for the file", err);
+      console.error("Study: a code to scan couldn't be drawn for the file", err);
     }
   }
   if (missing) doc.codesMissing = missing;
@@ -163,7 +163,7 @@ export function createSaveMenu({ version, onChoose }) {
         close({ focus: true });
         Promise.resolve()
           .then(() => onChoose(item))
-          .catch((err) => console.error("Study Desk: Save as didn't finish", err));
+          .catch((err) => console.error("Study: Save as didn't finish", err));
       });
       box.append(b);
       items.push(b);

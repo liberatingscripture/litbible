@@ -55,11 +55,11 @@ export function initProseActions({ store, addNote }) {
       const range = d.range.cloneRange();
       const heading = document.createElement("p");
       heading.className = "lit-panel__subheading";
-      heading.textContent = "My Notebook";
+      heading.textContent = "Notebook";
       const add = document.createElement("button");
       add.type = "button";
       add.className = "lit-panel__btn";
-      add.textContent = "Add a note";
+      add.textContent = "Add note";
       add.addEventListener("click", () => {
         d.acting?.();
         closePanel();
@@ -124,11 +124,11 @@ export function initProseActions({ store, addNote }) {
     panel.classList.add("lit-panel--menu", "desk-prose-pick");
     const heading = document.createElement("p");
     heading.className = "lit-panel__subheading";
-    heading.textContent = "My Notebook";
+    heading.textContent = "Notebook";
     const add = document.createElement("button");
     add.type = "button";
     add.className = "lit-panel__btn";
-    add.textContent = "Add a note";
+    add.textContent = "Add note";
     panel.append(heading, add);
     // Pressing a button would otherwise clear the selection first.
     panel.addEventListener("mousedown", (e) => e.preventDefault());
