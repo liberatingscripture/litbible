@@ -1,6 +1,7 @@
 ---
 import { siFacebook, siThreads, siBluesky, siInstagram } from "simple-icons";
-import { FOOTER_PAGES, LEGAL, PLACES } from "../lib/places.mjs";
+import { FOOTER_PAGES, LEGAL, LICENSE_HREF, PLACES } from "../lib/places.mjs";
+import SblgntCredits from "./SblgntCredits.astro";
 
 /**
  * The footer (SITE-FEATHERBOA.md, "The phone and the footer"; HD-36, BS-24):
@@ -217,7 +218,12 @@ const SOCIAL = [
     off here rather than sitting as a centerpiece above: the footer surface is
     --surface-raised, the same color as the emblem's own disc, so a large mark
     reads as a bare green ring. alt="" because it's decorative — the header
-    carries the named logo, and the text beside it already names the work. */}
+    carries the named logo, and the text beside it already names the work.
+    Beside the mark: BVJ's license line, then the SBLGNT's credit in its one
+    sentence and the way to the whole credit on /license (BVJ, 2026-11-29,
+    following Fable's licensing research: the translation is on every page
+    that reads on, and Home quotes John 1, so the attribution goes where
+    every page ends; SblgntCredits.astro). */}
 <div class="footer-license-band">
   <div class="footer-license-band__inner">
     {/* data-pagefind-meta="image:" sets every page's search `image` to
@@ -237,17 +243,23 @@ const SOCIAL = [
       loading="lazy"
       decoding="async"
     />
-    <p class="footer-license-band__text">
-      The <strong>Liberation and Inclusion Translation of the Bible (LIT)</strong
-      >™ © 2024 by Brandon C. Vélez&nbsp;Johnson is licensed under
-      <a
-        href="https://creativecommons.org/licenses/by-nc-nd/4.0/"
-        rel="license noopener noreferrer"
-        target="_blank"
-      >
-        CC BY-NC-ND 4.0
-      </a>
-    </p>
+    <div class="footer-license-band__text">
+      <p>
+        The <strong>Liberation and Inclusion Translation of the Bible (LIT)</strong
+        >™ © 2024 by Brandon C. Vélez&nbsp;Johnson is licensed under
+        <a
+          href="https://creativecommons.org/licenses/by-nc-nd/4.0/"
+          rel="license noopener noreferrer"
+          target="_blank"
+        >
+          CC BY-NC-ND 4.0
+        </a>
+      </p>
+      <div class="footer-license-band__source">
+        <SblgntCredits part="line" />
+        <a href={`${LICENSE_HREF}#sblgnt-disclaimer`}>Source text and license</a>
+      </div>
+    </div>
   </div>
 </div>
 

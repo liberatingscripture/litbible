@@ -117,7 +117,8 @@ the old page had them. Rules:
 
 The license notice, in the owner's words, moved off the foot of /read
 (Featherboa, "The ways in, and /read"). Its ids (`license`, `license-terms`,
-`sblgnt-disclaimer`) are addresses the apps and Study link, so they stay.
+`sblgnt-disclaimer`) are addresses the apps, Study, and the band under
+every page's footer link, so they stay.
 **`/read` forwards the three old fragments** with `location.replace` from an
 `is:inline` script in its head (so /read doesn't flash first). Inline is safe
 there: the enforced policy has no `script-src`, and the report-only one allows

@@ -711,19 +711,40 @@ html[data-font="dyslexic"] .font-tray {
 }
 
 /* Margin, the size fine print takes on every page (/privacy's date, the
-   Collective's fine print). */
+   Collective's fine print). Beside the mark, BVJ's license line, then the
+   SBLGNT's credit: SblgntCredits' one sentence, with the way to the whole
+   credit on /license after it on its line. The block is no wider than the
+   text column, so a line of fine print is no longer than a line of the
+   translation. */
 .footer-license-band__text {
-  margin: 0;
+  max-width: var(--col-text);
   font-size: var(--size-margin);
   line-height: var(--leading-margin);
   color: var(--text);
   text-align: left;
 }
 
-/* The license's name is short and is one thing, so it stays on one line. */
+.footer-license-band__text p {
+  margin: 0;
+}
+
+.footer-license-band__source {
+  margin-top: var(--space-2);
+}
+
+.footer-license-band__source .sblgnt-line {
+  display: inline;
+}
+
 .footer-license-band__text a {
   color: var(--green-text);
   text-decoration: underline;
+}
+
+/* A license's name is short and is one thing, so it stays on one line, as
+   does the way to the whole credit. */
+.footer-license-band__text a[href^="https://creativecommons.org/"],
+.footer-license-band__source > a {
   white-space: nowrap;
 }
 

@@ -7,9 +7,11 @@
 //
 // `part="line"` does all of that in one sentence, so it can stand alone:
 // SblgntNotice shows it after every chapter, with `part="rest"` in a
-// disclosure beneath it. /read prints the whole credit (`part="all"`).
-// print.css writes out each link's address after the line, since a link
-// on paper can't be followed.
+// disclosure beneath it, and the band under every page's footer shows it
+// with a link to the whole credit (SiteFooter.astro; BVJ, 2026-11-29).
+// /license prints the whole credit (`part="all"`). print.css writes out
+// each link's address after the line, since a link on paper can't be
+// followed (the footer's band doesn't print).
 interface Props {
   part?: "all" | "line" | "rest";
 }

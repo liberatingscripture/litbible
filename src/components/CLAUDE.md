@@ -157,7 +157,12 @@ introduction on a phone has the phone's two bars instead
   the brand marks, with the newsletter beside them from 1100px and under
   them below that. All of it works without
   JavaScript. The newsletter's own rules and the license band under the
-  footer stay in `global.css`.
+  footer stay in `global.css`. **The band carries the SBLGNT's credit on
+  every page** (BVJ, 2026-11-29, following Fable's licensing research):
+  beside the emblem, BVJ's CC BY-NC-ND line, then `SblgntCredits`'
+  one sentence (`part="line"`) and "Source text and license" to
+  `/license#sblgnt-disclaimer`, its words unchanged. A chapter, an
+  introduction, and /study still end with `SblgntNotice` above it.
 - **Home lies on the page's own color** since Phase 7. `header.css` still
   pins the ink on the places and the tools of a green header
   (`body.bg-green`), which no page uses now.
