@@ -207,37 +207,40 @@ screen-reader route to the same copy.
 The verse menu and the selection panel offer **the same actions under the
 same names, in the same order** (owner, 2026-09-29; Featherboa's BS-09),
 **built from one list, `src/lib/verse-actions.mjs`** (`SITE-FEATHERBOA.md`,
-"Beside scripture"): **Highlight, Note, Bookmark, and Copy across the top**,
-an icon and a word each, then the rows **Add to sheet…, Add to collection…,
-Share…, and Show in Notebook**. The list is pure (keys, words, icons, and
-which are Study's), so shared code imports it, and
+"Beside scripture"): **Highlight, Note, and Bookmark on the first line,
+Copy and Share on the second** (BVJ, Checkpoint A, Q149), an icon and a
+word each, then a hairline and the rows **Add to sheet…, Add to
+collection…, and Show in Notebook**. The list is pure (keys, words, icons,
+lines, and which are Study's), so shared code imports it, and
 `test/desk-verse-menu-order.test.js` holds both panels to it. An action's
 name, order or icon changes there and nowhere else; `labelOf(key)` names one
 anywhere. Only the verse menu's extras are its own: the range hint and "Or
 copy one part" (under Copy's choices), both about whole verses. **The two
-panels are 420px wide** (times `--panel-scale`; a footnote's is 380), so the
-four keep one line in the controls' face (they need 384px); OpenDyslexic's
-wrap whole, and a phone's sheet keeps its full width (`global.css`).
+panels are 420px wide** (times `--panel-scale`; a footnote's is 380)
+whatever their choices hold, so opening them never moves an edge;
+OpenDyslexic's lines wrap whole, and a phone's sheet keeps its full width
+(`global.css`).
 
-**`verseActions` (`panel-pieces.js`) builds the frame**: the top row with
-every action hidden, and an empty place for each row. `chapter-tools.js`
-takes Copy and Share… itself (`panelActions`) and offers the panel through
+**`verseActions` (`panel-pieces.js`) builds the frame**: the two lines with
+every action hidden (a line with none showing is hidden too), and an empty
+place for each row. `chapter-tools.js` takes Copy and Share itself
+(`panelActions`) and offers the panel through
 `lit:panel-actions` with two functions, by which Study takes the rest by key
 (`desk/actions.js`, `desk/sheets/sheet-add.js`,
 `desk/collections/collection-add.js`): `action(key, onPress, { choices,
 reset })` shows a top action and runs `onPress({ button, show, hide })` on
-each press, and `place(key, node)` fills a row (`"print"` goes inside
-Share…). A place is fixed, so the order holds whenever Study answers
+each press, and `place(key, node)` fills a row (`"print"` joins Share's
+choices). A place is fixed, so the order holds whenever Study answers
 (`desk/first-stage.js` replays the event into a panel already open).
 `append` stays for a listener that only adds at the foot (the glossary's,
-below). **Without Study the top row is Copy alone** and Share… the one row;
-this file never imports desk code.
+below). **Without Study the panel is Copy and Share on one line**, with no
+rows; this file never imports desk code.
 
 **Each top action acts in one press, then shows its choices beneath it**
-(BS-02), one action's at a time, **except Copy, which copies nothing**
-(BVJ, Q170, 2026-11-28: it opens the next options, never auto-copies).
-Pressing **Copy** always opens its choices (a disclosure: `aria-expanded`
-and `aria-controls`, no `aria-haspopup`, since they are no menu), focus
+(BS-02), one action's at a time, **except Copy and Share, which only open
+theirs** (BVJ, Q170, 2026-11-28: Copy never copies by itself; Share the
+same since Q149). Pressing **Copy** always opens its choices (a
+disclosure: `aria-expanded` and `aria-controls`, no `aria-haspopup`, since they are no menu), focus
 going to the first: **Copy text** (the words, the
 reference and the verse link, in both clipboard flavors; "Copy verse"
 couldn't name half a verse), **Copy link**, **Copy with footnotes** (the
@@ -264,17 +267,18 @@ clear, and goes below the verse once it no longer fits above; one below its
 verse, or one the reader has dragged, stays put, moved up only as far as the
 window's foot needs (E179).
 
-**Share… is a flyout** of **Share text…** (the share sheet, with the words
-and the link, E39; only where the browser has one), **Share image…** (its
-ellipsis because it opens questions, E111), and Study's **Print…** (the Read
-page's own chapter only; `desk/CLAUDE.md`, rule 19). Share image…'s
-questions (Ink or Paper, then Square or Story) replace it inside the flyout,
-and Print…'s three choices replace it the same way; starting one step puts
-the other back, and closing the flyout puts both back (`flyoutRow`'s
-`onClose`). With no share sheet and no Print, Share… holds Share image…
-alone. **Add to sheet… and Add to collection… are flyouts too** (Study's;
-SE-30). **Show in Notebook**, the last row, opens the Notebook's This verse
-at the menu's first verse, on every chapter the page holds (BS-08, BS-20,
+**Share's choices open beneath its line, as Copy's do** (Q149, c7d4aa90):
+**Share text…** (the share sheet, with the words and the link, E39; only
+where the browser has one), **Share image…** (its ellipsis because it opens
+questions, E111), and Study's **Print…** (the Read page's own chapter only;
+`desk/CLAUDE.md`, rule 19). Share image…'s questions (Ink or Paper, then
+Square or Story) take its place on a line of their own, and Print…'s three
+choices take Print…'s the same way; starting one step puts the other back,
+putting Share's choices away puts both back (its `reset`), and Escape in
+them returns focus to Share. With no share sheet and no Print, Share holds
+Share image… alone. **Add to sheet… and Add to collection… are flyouts**
+(Study's; SE-30). **Show in Notebook**, the last row, opens the Notebook's
+This verse at the menu's first verse, on every chapter the page holds (BS-08, BS-20,
 WB-14). Study's LIT tab has neither it nor Print (its More has Print…).
 
 **`flyoutRow` (`panel-flyout.js`) is the one flyout**, the panels' and
@@ -311,9 +315,9 @@ focus goes back to the row first. A row of buttons in it is `role="none"`
 and a line of words describes the menu (`aria-describedby`) rather than
 sitting in it (NB3-11). **A failed image gives Share text… back** (NB3-2):
 when the image step ends in "Too long" or "Couldn't make the image", the
-reason takes the step's place in the flyout with Share text… still above it
-and a keyboard reader's focus on the reason; in the chip layout the step
-drops `lit-image--open`, which gives the Share text… chip back beside it. No
+reason takes the step's place among Share's choices, with Share text…
+still there and a keyboard reader's focus on the reason; in the chip
+layout the step drops `lit-image--open`, which gives the Share text… chip back beside it. No
 explanatory hint text is added to either panel. The verse-number menu stays
 the keyboard and screen-reader route to all of it.
 
@@ -336,7 +340,7 @@ reads as a link that goes somewhere.
 Study's actions absent** (BS-10, PH-16 to PH-20, Q170): **Copy** alone
 across the top (the kit's tinted button with its icon, opening its three
 choices beneath it), then **Share text…** and **Share image…** in one row
-of exact halves. No Share… group, no flyout, and no Print: a phone's own
+of exact halves. No Share and no Print: a phone's own
 share sheet prints. That is the phone's verse sheet, a tablet's card, and a
 finger's selection panel; with no share sheet, Share image… is the row's
 alone, and a single verse in parts keeps "Or copy one part" under Copy's
@@ -345,10 +349,10 @@ choices.
 **Opened by a finger with Study on, both use the chip layout**
 (`.lit-panel--chips`): the
 same actions as the kit's tinted buttons, flat, with no flyouts (E39). The
-four across the top share their line and wrap whole, and a pressed one's
-choices show beneath it as they do for a mouse. Share text… and Share
-image… share Share's row (`panelRow`); once pressed, Share image…'s
-questions take the row over from Share text…, so the panel keeps its
+top actions keep their two lines, each wrapping whole, and a pressed one's
+choices show beneath its line as they do for a mouse. Share's choices are
+Share text… and Share image… in one row (`panelRow`); once pressed,
+Share image…'s questions take the row over from Share text…, so the panel keeps its
 height, and a missing Share text… (no share sheet) leaves Share image… the
 whole row. Study's Print puts its three there flat, under a small heading,
 "Print," as Add to sheet… and Add to collection… put their lines under

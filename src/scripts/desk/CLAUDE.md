@@ -348,7 +348,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      `src/scripts/desk/actions.js` listens, filling Study's places by key
      in the one list's order (`src/lib/verse-actions.mjs`; `src/scripts/CLAUDE.md`,
      "One set of actions, two ways in"; BS-11), so
-     without Study a menu holds Copy and Share… alone. The Notebook's "This verse" tab
+     without Study a menu holds Copy and Share alone. The Notebook's "This verse" tab
      (`desk/tab-verse.js`) listens too: a verse menu opened while the
      notebook is open moves the tab to that verse. Keep the event before `showPanel`, or the panel is measured
      without the row. A panel opened with `extra: { stay: true }` (the note
@@ -1286,7 +1286,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        leaves them behind (BA146). **Not a grid**: `desk.css` floats each
        aside right beside its block, because Firefox moves a whole grid row
        to the next page (BA151).
-     - **Print… inside Share…, in the verse menu and the selection panel**
+     - **Print… among Share's choices, in the verse menu and the selection panel**
        (E40; BVJ, 2026-11-06; BS-07): a step, as Share image… is, whose three
        choices take its place (`printChoices` in `desk/actions.js`; a finger's
        chips get the three flat under a "Print" subheading). The Read page's
