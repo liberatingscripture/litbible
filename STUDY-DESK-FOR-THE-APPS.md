@@ -255,8 +255,8 @@ because nothing carried them there. This file is what carries them now.
     below): the preview accepted a passkey used from the iOS app, the
     JSON forms are no burden, and iOS has never met a passkey whose
     count went backward. BDR's word on each is still to come.
-    **BDR answered 50, 51, 52, and 55** (2026-11-29, the first entry in
-    the list below). The rest of this group is still to come.
+    **BDR answered 50, 51, 52, and 55, and said yes to the rest of the
+    group as built** (2026-11-29, the first entry in the list below).
 14. **The fifteen choices the account work had to make** (asked
     2026-11-24, the first entry below): `STUDY-DESK-ENCRYPTION.md`,
     “Still open,” 59 to 73. Every one was the website's Claude's.
@@ -503,7 +503,8 @@ because nothing carried them there. This file is what carries them now.
 **BDR's word, carried here by BDR's Claude.** BDR answered these on
 2026-11-29 on a private page in BDR's claude.ai account (BVJ can't open
 it), which put each open call in plain words beside BVJ's view, the
-website's Claude's, and this Claude's. BDR answered 37 of its 43 entries.
+website's Claude's, and this Claude's. BDR answered 37 of its 43 entries,
+and a few more in a second pass the same day.
 Where BDR wrote a note it is quoted whole. Where a line is this Claude's
 reading and not BDR's word, it says so. Docs only: this file, nothing
 else. What is still to come is listed last.
@@ -530,8 +531,9 @@ else. What is still to come is listed last.
   two labels with one name shown as one; a trash record that can't be
   read kept as a bare marker; undo as a fresh change): **keep all six.**
 
-**Asks 2, 7, 9, 14, and 16: the choices BVJ said yes to.** BDR's answer
-to each group was “OK as built.” By the spec's “Still open” numbers:
+**Asks 2, 7, 9, 13, 14, and 16: the choices BVJ said yes to.** BDR's
+answer to each group was “OK as built.” By the spec's “Still open”
+numbers:
 
 - **1 to 15** (ask 2). 1 to 3 as the spare key leaves them, for readers
   who turn on “End-to-end encryption.” 14's tie is under ask 11 below.
@@ -539,6 +541,8 @@ to each group was “OK as built.” By the spec's “Still open” numbers:
   to come.
 - **32 to 40, and 69** (ask 9). **92** too: BDR's answer to (a) is
   **“Match the website.”** BDR gave no words for the reader yet.
+- **42 to 49, 53, 54, and 56 to 58** (ask 13), the three BVJ left to BDR
+  among them (45, 48, and 53), which the iOS session had since built to.
 - **59, 60, 61, 63, 64, 66, and 67** (ask 14).
 - **74 to 80, 82, and 91** (ask 16, and Audit 9's three client changes).
 
@@ -624,20 +628,29 @@ that the page lacks: “I don't know.”
   Whether the iOS app uses Apple's standard license agreement is still
   to be looked up.
 
+**From BDR's iPad, for asks 5 and 12.** BDR: “Apple and Google sign-in
+works great on iPad.” That is the iPad mini, on iPadOS 26.5, in the iOS
+session's run of 2026-11-29; its note has each request and is BDR's to
+forward. One passkey's secret on iOS 26 is not tried yet. For 21, BDR
+uses neither 1Password nor Bitwarden, so BDR's devices can't answer it.
+For 20, scanning a code with an iPhone to sign in on a computer waits
+until BDR can try it against the website.
+
 **Still to come from BDR.** These were left open, or BDR asked for a
 plainer question, which the page now has:
 
 - **62**, what a waiting request says (BDR: “Provide more context for
   this please.”).
-- **42 to 49, 53, 54, and 56 to 58** (ask 13's group; 45, 48, and 53
-  among them).
 - **Ask 21 part 1**, the app sections of `/privacy`.
-- **Asks 6 and 10**, the rollback; **ask 12**, Apple's new key, the
-  Services ID, and Google's remaining steps; and Android's facts (asks
-  4, 5, 8, 12, and 22). BDR marked none of these done.
+- **Asks 6 and 10**, the rollback; and **ask 12**, Apple's new key, the
+  Services ID, and Google's remaining steps. BDR marked none of these
+  done.
 - From iOS's entry of 2026-11-24: the guard's words for the reinstall
   check, and whether every client must record which service a session
-  is for.
+  is for. BDR is asking the iOS session for both.
+
+Android's facts (asks 4, 5, 8, 12, and 22) came separately the same day,
+from BDR's Android session, as pull request 742.
 
 ### 2026-11-28, Sign in with Google is on in the preview, and iOS's first sign-ins
 
