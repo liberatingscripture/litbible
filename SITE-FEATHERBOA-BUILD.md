@@ -2247,7 +2247,9 @@ Entered by the run:
   open the three options.” Copy now copies nothing itself and opens its
   three choices everywhere, with a mouse or a finger, with Study on or off,
   and the flat five are gone (13e1a1b0). The record's phone list changes
-  with it (`SITE-FEATHERBOA.md`, “Decided at Checkpoint A”).
+  with it (`SITE-FEATHERBOA.md`, “Decided at Checkpoint A”). The close a
+  beat after a copy now closes only its own panel, since the next verse's
+  menu, opened within the beat, was closing too (f8b207f9).
 - **Q171. The phone's five, laid out** (PH-16, PH-18). Four across with
   their icons need 384 pixels on a 390 phone, and the sheet holds about
   370. Meanwhile: two pairs in exact halves, Copy beside Copy link and
@@ -2658,9 +2660,9 @@ with its last commit when done; never delete a line.
   00df0212, and 2a713798; its judgments Q181 to Q196; the queue, Q1 to
   Q196, sent to BVJ by number on 2026-11-28, the run going on meanwhile;
   BVJ's answers the same day: section A's built in 3d8341dd, ada80946,
-  13e1a1b0, 71d46a0a, and afe4ba53, with the docs in 9a732257 and
-  02fd44be; sections C and D approved whole; section B and Q181 still
-  open)
+  13e1a1b0 (with f8b207f9), 71d46a0a, and afe4ba53, with the docs in
+  9a732257 and 02fd44be; sections C and D approved whole; section B and
+  Q181 still open)
 - [ ] Phase 9: Study's frame (the model, 7ed9170a)
 - [ ] Phase 10: The Notebook place
 - [ ] Phase 11: Sheets, collections, and shared sheets
