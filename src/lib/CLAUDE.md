@@ -177,7 +177,10 @@
                      #   `src/pages/CLAUDE.md`), phone-bars.mjs (the rule
                      #   by which a phone's two reading bars hide together
                      #   on a scroll down and come back on any scroll up;
-                     #   `src/layouts/CLAUDE.md`), display-tray.mjs (the
+                     #   `src/layouts/CLAUDE.md`), header-return.mjs (the
+                     #   same rule for the header and the line under it on
+                     #   every other page; `src/components/CLAUDE.md`),
+                     #   display-tray.mjs (the
                      #   Display tray's markup and its settings' keys, pure;
                      #   `src/styles/CLAUDE.md`, "The Display tray"),
                      #   print-head.mjs (the printed page's running head

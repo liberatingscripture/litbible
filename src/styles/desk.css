@@ -16,13 +16,16 @@
 /* ── The rail and the panel ───────────────────────────────────── */
 
 /* A card in the margin. Sticky, so it starts level with the text and pins
-   16px from the top of the window as the reader scrolls (EDGE in
+   16px below the header and the place line as the reader scrolls (EDGE in
    src/lib/desk-margin.mjs, the same gap it keeps from the window's right
-   edge). margin.js sets its height so it reaches 16px above the bottom of
-   the window; the list scrolls inside it. */
+   edge). The two stay at the window's top, the header leaving and coming
+   back (header.css, "The header that comes back"); the panel pins below
+   both and stays there, so it never moves with them. margin.js reads this
+   top back and sets the height so it reaches 16px above the bottom of the
+   window; the list scrolls inside it. */
 .desk-panel {
   position: sticky;
-  top: 16px;
+  top: calc(var(--stuck-header, 0px) + var(--stuck-line, 0px) + 16px);
   box-sizing: border-box;
   width: 100%;
   display: flex;

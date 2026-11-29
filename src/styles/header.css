@@ -7,6 +7,9 @@
    header's width the row is the brand, the tools, and "Menu," which opens
    the menu sheet; a phone's reading page has the phone's two bars instead
    (SITE-FEATHERBOA.md, "The phone"). Both are at the end of this file.
+   Everywhere but Study's own page the header stays at the window's top,
+   leaves on a scroll down, and comes back on any scroll up, with the line
+   under it that the reader works ("The header that comes back," below).
 
    Widths ("Sizes, space, and the measure"): the full header from 700px,
    from 900px in OpenDyslexic, whose places are wider; Study at 1100px and
@@ -16,9 +19,10 @@
 
 .site-header {
   position: relative;
-  /* Above scripture's and Read View's toolbars (up to about 320), so a menu
-     hanging over them stays pressable. The menu sheet is a modal dialog, in
-     the top layer above everything. */
+  /* Above the page's own bars (up to about 320), so a menu hanging over
+     them stays pressable; the header that comes back sits higher, over the
+     margin's notes ("The header that comes back," below). The menu sheet
+     is a modal dialog, in the top layer above everything. */
   z-index: 500;
 }
 
@@ -491,11 +495,8 @@ body.bg-green .site-header :is(.site-nav__place, .site-header__actions > .kit-bt
    --read-progress (0 to 1) on <html>; without it nothing is drawn. It is a
    pseudo-element, so screen readers skip it: the line names the chapter. On
    a phone it rides the top row's bottom edge instead (below), so it goes and
-   comes back with the row (phone-bars.js). Instant, as a scroll is. */
-.place-line--reading {
-  position: relative;
-}
-
+   comes back with the row (phone-bars.js). Instant, as a scroll is. The
+   line is sticky (.place-line--sticky, below), which places it. */
 .place-line--reading::after {
   content: "";
   position: absolute;
@@ -627,8 +628,8 @@ a.place-line__page {
   min-width: 0;
 }
 
+/* Its results tray hangs over the page and the header's foot. */
 .place-line--reading:has(.place-line__find:not([hidden])) {
-  position: relative;
   z-index: 1000;
 }
 
@@ -637,6 +638,131 @@ a.place-line__page {
 @media screen and (max-width: 699px) {
   .place-line--reading {
     display: none;
+  }
+}
+
+/* =========================================================
+   The header that comes back (BVJ, Checkpoint A: "There should be a way to
+   have the header show quickly, whether it opens down like a tray when the
+   scrolling up, or there's a 'back to top' button like in the glossary, or
+   something else"; and Q85, the place line "accessible as a user
+   scrolls"). SiteHeader.astro marks every header but Study's own
+   .site-header--returns, and header-return.js (its rule
+   src/lib/header-return.mjs) writes html[data-top]: "lifted" once the page
+   has scrolled, "afloat" once it has scrolled past the header's own place,
+   and "away" from a scroll down the reader makes to the next scroll up.
+
+   Wherever scripts run, the header stays at the window's top. Leaving, it
+   rises 8px and fades at Settled, leaving two thirds as long, as a phone's
+   bars do (MO-03), and takes no clicks; a keyboard's focus still reaches it
+   and brings it back. The line the reader works while reading
+   (.place-line--sticky: the Read page's place line from 700px, and the
+   glossary's) stays at the window's top too, under the header
+   while that shows. header-return.js measures the two as --stuck-header
+   and --stuck-line on <html>; the values here are the first paint's.
+   Without JavaScript the header scrolls with the page, and the line stays
+   at the window's top. A phone's reading page keeps its own two bars
+   (below), and reduced motion moves nothing (global.css).
+   ========================================================= */
+
+:root {
+  --stuck-header: 0px;
+  --stuck-line: 0px;
+  --header-shown: var(--stuck-header);
+  /* A link to a verse, a footnote, an entry, or a heading stops below the
+     header and the line, wherever the header is as it lands, and so does a
+     control a keyboard's focus scrolls to. */
+  scroll-padding-top: calc(var(--stuck-header) + var(--stuck-line));
+}
+
+:root[data-top~="away"] {
+  --header-shown: 0px;
+}
+
+:root:has(.place-line--sticky) {
+  --stuck-line: calc(var(--target) + 1px);
+}
+
+@media screen and (scripting: enabled) {
+  :root:has(.site-header--returns) {
+    --stuck-header: 80px;
+  }
+
+  .site-header--returns {
+    position: sticky;
+    top: 0;
+    /* Over what the page scrolls under it, the margin's notes (800) and the
+       Notebook's rail (900); under Study's bars, windows, and tour (950 and
+       up). An open menu or search lifts it to 1000 (above). */
+    z-index: 940;
+    background: var(--color-page);
+    transition:
+      transform var(--dur-settled) var(--ease),
+      opacity var(--dur-settled) var(--ease);
+  }
+
+  :root[data-top~="away"] .site-header--returns {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(calc(-1 * var(--space-2)));
+    transition:
+      transform var(--dur-settled-out) var(--ease),
+      opacity var(--dur-settled-out) var(--ease);
+  }
+
+  /* Its hairline, once it lies over the page with no line under it to draw
+     one. Instant, as a scroll is. */
+  .site-header--returns::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 1px;
+    background: var(--color-hairline);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  :root[data-top~="lifted"]:not(:has(.place-line--sticky)) .site-header--returns::before {
+    opacity: 1;
+  }
+
+  /* The header no longer scrolls away from its menus and the search
+     strip's results, so they stop above the window's foot and scroll
+     inside themselves, as every menu does (E179). */
+  .site-header--returns :is(.site-nav__menu, .searchbar__panel-inner) {
+    max-height: calc(100dvh - var(--stuck-header) - var(--space-5));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+/* The line that stays, at the header's speeds. Over the margin's notes and
+   the Notebook's rail, under the header and its menus. */
+.place-line--sticky {
+  position: sticky;
+  top: var(--header-shown);
+  z-index: 930;
+  background: var(--color-page);
+  transition: top var(--dur-settled) var(--ease);
+}
+
+:root[data-top~="away"] .place-line--sticky {
+  transition: top var(--dur-settled-out) var(--ease);
+}
+
+.place-line--sticky .searchbar__panel-inner {
+  max-height: calc(100dvh - var(--header-shown) - var(--stuck-line) - var(--space-5));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* A phone's reading page: its top row and the bar at the thumb do this
+   work (phone-bars.js), and the place line isn't drawn. */
+@media screen and (max-width: 699px) {
+  :root:has(.site-header--reading) {
+    --stuck-header: 0px;
+    --stuck-line: 0px;
   }
 }
 

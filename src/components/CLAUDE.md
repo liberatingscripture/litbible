@@ -56,6 +56,28 @@ introduction on a phone has the phone's two bars instead
   `site-header__find` is where the bar's Search puts the page's search
   field (`phone-bars.js`). The header's own "Menu" isn't drawn there: the
   bar's is.
+- **The header comes back** (BVJ, Checkpoint A, and Q85; `header.css`,
+  "The header that comes back"; the rule is `src/lib/header-return.mjs`,
+  and `src/scripts/header-return.js` writes `html[data-top]`). Every
+  header but Study's own page's (`site-header--returns`; that page's panes
+  scroll inside themselves) stays at the window's top, leaves on a scroll
+  down past its place (rising 8px and fading at Settled, as the phone's
+  bars do, and taking no clicks), and comes back on any scroll up. **The
+  lines the reader works stay too** (`place-line--sticky`: the place line
+  and the glossary's), at the window's top while the header is away and
+  under it while it shows (`--header-shown`). It never leaves before the
+  reader's own first scroll or press, while a menu, the Display tray,
+  search, or a dialog is open, while keyboard focus is in the header or the
+  line, or after a press in either until the reader's next scroll or press
+  elsewhere, so ‹ › never slide away under the pointer. The page's own
+  scrolls (`keepReadingPlace`, a chapter read on into above) change
+  nothing, and a jump of more than a window shows it only going up. The
+  script measures both (`--stuck-header`, `--stuck-line`), and the root's
+  scroll padding is their sum: a link lands below them, a page's own
+  `scroll-margin-top` is only its breathing room, and the Notebook pins
+  below them. A phone's reading page keeps its two bars
+  (`src/layouts/CLAUDE.md`). Without JavaScript the header scrolls away
+  and the line sticks at the top.
 - **The menu sheet** (`MenuSheet.astro`, drawn by SiteHeader after the
   header; `header-menus.js`; PH-11 to PH-15, HD-35): one sheet rising from
   the window's foot for every "Menu" button (the header's, narrower than the

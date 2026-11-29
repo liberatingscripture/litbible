@@ -260,9 +260,12 @@ export function createRail(panel, tab, onChange = () => {}, { widths: withWidths
     document.dispatchEvent(new CustomEvent("desk:column-moved"));
   }
 
-  // Down to EDGE above the bottom of the window, wherever the panel's top is.
+  // Down to EDGE above the bottom of the window, wherever the panel's top is:
+  // it pins EDGE below the header and the place line, which stay at the
+  // window's top (desk.css, `.desk-panel`'s sticky top, read back here).
   function fitHeight() {
-    panel.style.height = `${panelHeight(rail.getBoundingClientRect(), window.innerHeight)}px`;
+    const pin = Number.parseFloat(getComputedStyle(panel).top);
+    panel.style.height = `${panelHeight(rail.getBoundingClientRect(), window.innerHeight, Number.isFinite(pin) ? pin : EDGE)}px`;
   }
 
   // The room the last placement kept, to tell when the Notebook grows.

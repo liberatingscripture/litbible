@@ -218,7 +218,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      2026-10-06: "fill the margin, not just push everything aside"). `src/lib/desk-margin.mjs` is
      the rule and `src/scripts/desk/margin.js` places it: a card in an
      absolutely positioned rail down the margin to the end of `<main>`,
-     sticky inside it, reaching 16px above the bottom of the window, with its
+     sticky inside it 16px below the bars at the window's top (the header
+     and the line that come back), reaching 16px above its bottom, with its
      "Notebook" heading level with the page's heading by the tops of their
      capitals. Where the margin is too narrow for its 280px minimum, the
      column moves left only as far as needed, by a `translate` on the page's

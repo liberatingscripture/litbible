@@ -254,7 +254,8 @@ test("E168: the way back as the arrow alone is the bar's square, and the kit's t
 });
 
 test("E116, E117: the strips stay in view, a long label ends in “…”, and checked rows take the green rule", () => {
-  assert.match(search, /\.desk-gather--head \{[^}]*position:\s*sticky[^}]*top:\s*0/);
+  // Under the header while that shows (header.css, "The header that comes back").
+  assert.match(search, /\.desk-gather--head \{[^}]*position:\s*sticky[^}]*top:\s*var\(--header-shown, 0px\)/);
   // No button wraps inside: one line, cut with "…", over invisible copies
   // of the longest label it can read, so its width never moves.
   assert.match(search, /\.desk-gather__go \{[^}]*white-space:\s*nowrap/);

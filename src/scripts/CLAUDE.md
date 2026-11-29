@@ -40,7 +40,10 @@ From the root's project tree.
                      #   About menus, the menu sheet every "Menu" opens,
                      #   and their news marks; phone-bars, a phone's two
                      #   reading bars (Search in the top row, hiding
-                     #   together on a scroll down); link-button, a link
+                     #   together on a scroll down); header-return, the
+                     #   header that comes back on any scroll up, with the
+                     #   line under it, on every other page but Study's
+                     #   own (`src/components/CLAUDE.md`); link-button, a link
                      #   that answers as a button once a script takes it
                      #   over (the bar's Search and Menu, the place line's
                      #   Search, the picker's ways in); passage-picker,
@@ -789,7 +792,8 @@ notice there or nowhere.
   verse) and as the reader scrolls, taking the last verse number above the
   reading line, 10% of the way down the window (BVJ, 2026-10-29; it was 30%)
   but never above where a link to a verse puts its number (`readingLine`),
-  which counts the scroll padding a phone's top row adds.
+  which counts the scroll padding of the bars at the window's top (a
+  phone's top row, or the header and the line that come back).
   On a page that has read on, the verse is the one at that line in
   whichever chapter holds it (read-on.js's `placeNow`). Read View wrote
   `view: "read"` records until it retired; they still lead to the

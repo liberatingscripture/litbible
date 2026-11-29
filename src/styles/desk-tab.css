@@ -27,7 +27,8 @@
 
 /* The collapsed notebook: a tab at the window's edge, clear of the text
    (TAB_WIDTH and TAB_EDGE in src/lib/desk-margin.mjs), starting level with
-   the page's heading and pinned 16px from the top as the reader scrolls,
+   the page's heading and pinned 16px below the header and the place line
+   as the reader scrolls,
    like the panel it stands for. A plain button, the kit's. */
 .desk-tab {
   display: none;
@@ -35,7 +36,8 @@
 
 .desk-rail--collapsed .desk-tab {
   position: sticky;
-  top: 16px;
+  /* Below the header and the place line, as the panel (desk.css). */
+  top: calc(var(--stuck-header, 0px) + var(--stuck-line, 0px) + 16px);
   box-sizing: border-box;
   width: 100%;
   display: flex;

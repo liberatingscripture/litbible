@@ -33,8 +33,9 @@
 
 .whats-new-entry {
   margin: 0 0 var(--space-7);
-  /* A linked entry scrolls clear of the sticky header. */
-  scroll-margin-top: var(--space-9);
+  /* A linked entry lands this far below the header (the page's scroll
+     padding, header.css). */
+  scroll-margin-top: var(--space-4);
 }
 
 .whats-new-date {

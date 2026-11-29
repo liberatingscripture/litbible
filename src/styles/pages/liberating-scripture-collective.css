@@ -360,5 +360,6 @@
 }
 
 .lsc-detail[id] {
-  scroll-margin-top: calc(var(--space-9) + var(--space-5));
+  /* Below the header (the page's scroll padding, header.css). */
+  scroll-margin-top: var(--space-6);
 }

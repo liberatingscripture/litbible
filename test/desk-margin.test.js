@@ -88,6 +88,15 @@ test("scrolled past the start, it pins EDGE from the top and fills the window le
   assert.equal(panelHeight({ top: -1500, bottom: 3000 }, 860), 860 - 2 * EDGE);
 });
 
+test("under the header and the place line that stay at the window's top, it pins below them", () => {
+  // header.css's "The header that comes back": the panel's sticky top is
+  // the header's 80, the line's 37, and EDGE (desk.css's .desk-panel).
+  const pin = 80 + 37 + EDGE;
+  assert.equal(panelHeight({ top: -1500, bottom: 3000 }, 860, pin), 860 - EDGE - pin);
+  assert.equal(panelHeight({ top: 202, bottom: 5000 }, 860, pin), 860 - EDGE - 202, "its own top lower: from there");
+  assert.equal(panelHeight({ top: -4000, bottom: 600 }, 860, pin), 600 - pin, "at the footer, the rail's end");
+});
+
 test("at the footer it ends with the rail, until it would get shorter than MIN_HEIGHT", () => {
   assert.equal(panelHeight({ top: -4000, bottom: 600 }, 860), 600 - EDGE);
   assert.equal(panelHeight({ top: -4000, bottom: 100 }, 860), MIN_HEIGHT);

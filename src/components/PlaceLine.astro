@@ -17,8 +17,11 @@
 // ‹ ›, the Notebook, and "Study John 3" (a link to /desk at the passage),
 // the last two only with the Study preview, on a computer. Search opens the
 // page's one search field in place of the line (place-line.js), and the
-// phone's top row borrows that same field (phone-bars.js). Under 700px it
-// isn't drawn: the phone's two bars do its work.
+// phone's top row borrows that same field (phone-bars.js). It stays at the
+// window's top as the reader scrolls, under the header while that shows
+// (.place-line--sticky; BVJ, Checkpoint A, Q85: the picker, ‹ ›, Search, and
+// Study "all need to be accessible as a user scrolls"). Under 700px it isn't
+// drawn: the phone's two bars do its work.
 //
 // where: placeOf()'s answer for this page (src/lib/places.mjs).
 // reading: the passage, on a chapter or an introduction ({ book, chapter,
@@ -44,7 +47,7 @@ const studyName = intro ? `Study ${bookName}` : `Study ${bookName} ${reading?.ch
 ---
 
 {reading ? (
-  <div class="place-line place-line--reading" data-place-line data-pagefind-ignore>
+  <div class="place-line place-line--reading place-line--sticky" data-place-line data-pagefind-ignore>
     <div class="place-line__inner">
       <p class="place-line__trail">
         <a class="kit-btn kit-btn--plain place-line__pick" href="/read/" data-picker-open="books">

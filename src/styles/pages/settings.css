@@ -44,8 +44,9 @@ html[data-desk] .settings-page {
 
 .settings-page__section {
   margin: 0 0 var(--space-7);
-  /* A linked section (#backup, #delete-in-bulk) scrolls clear of the sticky header. */
-  scroll-margin-top: var(--space-9);
+  /* A linked section (#backup, #delete-in-bulk) lands this far below the
+     header (the page's scroll padding, header.css). */
+  scroll-margin-top: var(--space-4);
 }
 
 /* The backup section's headings are export-import.js's (desk-np__h2 and

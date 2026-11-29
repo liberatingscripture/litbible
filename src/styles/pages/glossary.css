@@ -127,9 +127,10 @@
   flex: 1 1 auto;
   min-width: 0;
   margin: 0;
-  /* Keeps a heading clear of the sticky line when a link scrolls to it; the
-     every-place list (.entry-places) takes the same. */
-  scroll-margin-top: calc(var(--target) + var(--space-6));
+  /* A link to a heading lands this far below the header and the line (the
+     page's scroll padding, header.css); the every-place list
+     (.entry-places) takes the same. */
+  scroll-margin-top: var(--space-6);
   font-family: var(--font-display);
   font-size: calc(var(--size-heading) * var(--heading-scale, 1));
   font-weight: 500;
@@ -303,7 +304,7 @@
 .entry-places {
   display: none;
   margin-top: var(--space-4);
-  scroll-margin-top: calc(var(--target) + var(--space-6));
+  scroll-margin-top: var(--space-6);
   font-family: var(--font-control);
   font-size: calc(var(--size-margin) * var(--reading-scale, 1));
   line-height: var(--leading-margin);
@@ -382,14 +383,9 @@
   margin-left: var(--space-6);
 }
 
-/* ---------- The line's list ("Glossary ▾"; GlossaryLine.astro) ---------- */
-
-.place-line--glossary {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  background: var(--color-page);
-}
+/* ---------- The line's list ("Glossary ▾"; GlossaryLine.astro) ----------
+   The line stays at the window's top, under the header while that shows
+   (.place-line--sticky, header.css's "The header that comes back"). */
 
 .place-line--glossary .place-line__trail {
   flex-wrap: nowrap;

@@ -89,7 +89,9 @@ export function placeInMargin({ viewport, column, main, shift = 0, keepLeft = 0 
 
 /**
  * The panel's height, given where its rail sits in the window: from its top
- * (never above EDGE, since the panel pins there) to EDGE above the window's
+ * (never above `pin`, where the panel pins: EDGE below the header and the
+ * place line that stay at the window's top, header.css's "The header that
+ * comes back," or EDGE from the window's top) to EDGE above the window's
  * bottom. When the page's heading is low on the screen the panel is short,
  * and it grows as the reader scrolls.
  *
@@ -99,9 +101,10 @@ export function placeInMargin({ viewport, column, main, shift = 0, keepLeft = 0 
  *
  * @param {{ top: number, bottom: number }} rail the rail's box in the window
  * @param {number} windowHeight
+ * @param {number} [pin] the panel's sticky top, in px from the window's top
  */
-export function panelHeight(rail, windowHeight) {
-  const top = Math.max(EDGE, rail.top);
+export function panelHeight(rail, windowHeight, pin = EDGE) {
+  const top = Math.max(pin, rail.top);
   const windowBottom = windowHeight - EDGE;
   if (rail.bottom >= windowBottom) return Math.round(Math.max(0, windowBottom - top));
   const floor = Math.min(MIN_HEIGHT, Math.max(0, rail.bottom - rail.top));

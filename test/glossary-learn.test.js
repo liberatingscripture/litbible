@@ -131,8 +131,10 @@ test("the line: Learn / Glossary / the entry in view, ‹ ›, and the order swi
   assert.match(line, /data-gloss-order hidden/);
   assert.match(line, /data-gloss-turn hidden/);
   assert.match(lineJs, /orderBox\.hidden = false/);
-  // The line stays under the header as the page scrolls.
-  assert.match(css, /\.place-line--glossary\s*\{[^}]*position: sticky/s);
+  // The line stays at the window's top as the page scrolls, under the
+  // header while that shows (header.css, "The header that comes back").
+  assert.match(line, /class="place-line place-line--glossary place-line--sticky"/);
+  assert.match(read("src/styles/header.css"), /\.place-line--sticky \{\s*position: sticky;\s*top: var\(--header-shown\);/);
 });
 
 test("BVJ's opening words are verbatim, the third paragraph untouched (Q1)", () => {

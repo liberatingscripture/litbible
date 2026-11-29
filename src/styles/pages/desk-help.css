@@ -168,8 +168,10 @@ html[data-desk] .nbhelp {
     grid-column: 1;
     grid-row: 1 / span 2;
     position: sticky;
-    top: 1rem;
-    max-height: calc(100vh - 2rem);
+    /* Below the header, which stays at the window's top (header.css, "The
+       header that comes back"). */
+    top: calc(var(--stuck-header, 0px) + var(--stuck-line, 0px) + 1rem);
+    max-height: calc(100vh - var(--stuck-header, 0px) - var(--stuck-line, 0px) - 2rem);
     overflow-y: auto;
     /* A window shorter than the list gets a quiet bar, in the theme's ink. */
     scrollbar-width: thin;

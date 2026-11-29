@@ -2850,7 +2850,9 @@ a section above, this one holds.
   up, or there's a ‘back to top’ button like in the glossary, or something
   else.” On the place line (Q85): “The place line should move with it;
   scripture picker, < and > buttons, magnifying glass, Study [book chapter]
-  all need to be accessible as a user scrolls.” To be built.
+  all need to be accessible as a user scrolls.” Built: on every page but
+  Study's own the header comes back, with the Read page's place line and
+  the glossary's line under it; a phone's reading page keeps its two bars.
 - **/read is the Read page with the books** (BVJ, Q169: “The /read page
   should be what opens when someone clicks ‘read’ in the header. But it
   should look like the scripture page, including the places line and

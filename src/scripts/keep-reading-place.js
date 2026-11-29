@@ -7,7 +7,8 @@
 // has read on, several chapters' worth).
 //
 // It pins the line of text at the reading line (10% down, as last-read.js's;
-// BVJ, 2026-11-04, it was 30%, just inside the text column) and scrolls it back to where it was. A paragraph's top is not
+// BVJ, 2026-11-04, it was 30%, just inside the text column; never under the
+// header and the line that stay at the window's top) and scrolls it back to where it was. A paragraph's top is not
 // enough: a long paragraph grows below its top, so the line being read still
 // drifts. Moved here from SiteHeader.astro's Display tray when the desk's
 // panel needed the same thing (phase 1b).
@@ -27,6 +28,20 @@ export function isHoldingPlace() {
   return holding;
 }
 
+// How far down the window the line is held: 10%, but never under the header
+// and the place line, which stay at the window's top and would be hit in
+// place of the text. The page's scroll padding is their height (header.css,
+// "The header that comes back"; on a phone's reading page, its top row's).
+function holdLine() {
+  let below = 0;
+  try {
+    below = (Number.parseFloat(window.getComputedStyle(document.documentElement).scrollPaddingTop) || 0) + 8;
+  } catch {
+    /* no styles to read: the fraction alone */
+  }
+  return Math.max(window.innerHeight * 0.1, below);
+}
+
 // The text at the reading line, as a one-character range. `overlay`, if
 // given, is taken out of hit-testing while measuring, since it can sit over
 // the text (the tray on a phone).
@@ -34,7 +49,7 @@ function lineAt(overlay) {
   const surface = READING_SURFACES.map((s) => document.querySelector(s)).find(Boolean);
   if (!surface) return null;
   const x = surface.getBoundingClientRect().left + 24;
-  const y = window.innerHeight * 0.1;
+  const y = holdLine();
   if (overlay) overlay.style.pointerEvents = "none";
   let node = null;
   let offset = 0;

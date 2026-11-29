@@ -43,12 +43,13 @@
   border: 1px solid var(--color-hairline);
   border-radius: var(--radius-float);
   overflow: hidden;
-  /* A linked disclosure scrolls clear of the sticky header. */
-  scroll-margin-top: var(--space-9);
+  /* A linked disclosure lands this far below the header (the page's
+     scroll padding, header.css). */
+  scroll-margin-top: var(--space-4);
 }
 
 #license {
-  scroll-margin-top: var(--space-9);
+  scroll-margin-top: var(--space-4);
 }
 
 .license-faq-q {

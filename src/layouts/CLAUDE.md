@@ -21,9 +21,13 @@
   `/desk/?place=john-3`; "Study John" at chapter 1 on an introduction,
   `deskPlaceHref`) show only from 1100px under `html[data-desk]`
   (`header.css`), the Notebook only beside a reading column (`global.css`),
-  so a tablet's line is the picker, Search, and the arrows. The line isn't
-  sticky, so the reading line of Continue reading (`last-read.js`) needs
-  nothing for it. The toolbar, its "Go to passage" (ReadMenu), "Switch to
+  so a tablet's line is the picker, Search, and the arrows. **The line
+  stays at the window's top** (BVJ, Q85: the picker, ‹ ›, Search, and Study
+  "accessible as a user scrolls"), under the header while that shows
+  (`src/components/CLAUDE.md`, "The header comes back"), and the page's
+  scroll padding is the two, so a verse's link lands below them, and
+  Continue reading's line (`readingLine`, `last-read.js`) and the line
+  `keepReadingPlace` holds stay clear of them. The toolbar, its "Go to passage" (ReadMenu), "Switch to
   Read View," and the title's round ‹ › are gone, and Read View retired in
   Phase 4.
 - **On a chapter's page the line follows the chapter being read**, since the

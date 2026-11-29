@@ -1550,10 +1550,11 @@ Entered by the run:
   chapter's top hardly says how far through the book the reader is.
   **Checkpoint A** (BVJ, 2026-11-28): “The place line should move with it;
   scripture picker, < and > buttons, magnifying glass, Study [book chapter]
-  all need to be accessible as a user scrolls.” Still to come: on the Read
-  page the place line stays at the window’s top, with the header returning
-  above it on a scroll up (BVJ’s note on the header, “Decided at Checkpoint
-  A” in `SITE-FEATHERBOA.md`).
+  all need to be accessible as a user scrolls.” Built: from 700px the
+  place line stays at the window’s top, under the header, which leaves on a
+  scroll down and comes back on any scroll up (BVJ’s note on the header,
+  “Decided at Checkpoint A” in `SITE-FEATHERBOA.md`). The progress line
+  goes with it, and G hangs the picker under the line’s book.
 - **Q86. A draft's Greek link opens Study at the chapter, not its Greek**
   (WB-32, ST-63). “Read its Greek in Study” goes to `/desk/?place=acts-2`,
   which moves Study's leading text pane to that chapter in the layout the
@@ -1646,7 +1647,9 @@ Entered by the run:
   few lines reusing `phone-bars.js`'s rule. Recommendation: keep it; a
   reader moves about the glossary more than reading it straight through,
   and the line is how they do it and where it says what they are reading.
-  **Checkpoint A** (BVJ, 2026-11-28): yes. Approved as built.
+  **Checkpoint A** (BVJ, 2026-11-28): yes. Approved as built. Since then
+  the Read page's line stays too, under the header that comes back (Q85),
+  and this line goes under that header the same way.
 - **Q94. “Copy link” shows its words** (GL-10). The record keeps the
   button “as today,” and today's is a copy icon with hover text (BVJ,
   2026-10-09). The kit lets only five icons stand alone (search, close,
