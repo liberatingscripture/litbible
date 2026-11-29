@@ -184,7 +184,8 @@ function picker({ full = false, book = "", chapter, drafts } = {}) {
         )
         .join("")}
       </ol>
-      <div class="picker__chapters">${books
+      <div class="picker__chapters">
+        <button type="button" class="kit-btn kit-btn--plain picker__back" data-picker-back>Books</button>${books
         .map(
           (b) => `
         <section class="picker__section" id="picker-${b.key}" data-picker-section="${b.key}">
@@ -507,6 +508,40 @@ test("the books are tabs: the arrows, Home, and End show and focus one, and Spac
   assert.equal(shown(), "luke");
   assert.equal(focusedBook(), "luke");
   assert.equal(document.querySelectorAll("[data-picker-section][data-shown]").length, 1);
+});
+
+test("where the two would stack (a phone), the books come first and a chosen book's chapters take their place, “Books” going back (Q187)", () => {
+  page();
+  begin();
+  $("#line-chapter").click();
+  const root = () => $("[data-picker]");
+  const focusedBook = () => document.activeElement?.dataset.pickerBook;
+  assert.equal(root().dataset.pickerStep, "books", "every opening starts on the books");
+  assert.equal(document.activeElement?.dataset.pickerChapter, "3", "side by side, the page's chapter takes focus as before");
+  key(document.activeElement, "Escape");
+  // picker.css says the steps show by --picker-steps (a phone).
+  $(".picker__panes").style.setProperty("--picker-steps", "1");
+  $("#line-chapter").click();
+  assert.equal(root().dataset.pickerStep, "books", "no chapters at first");
+  assert.equal(focusedBook(), "john", "focus on the page's book, among the books");
+  $("#picker-tab-acts").click();
+  assert.equal(root().dataset.pickerStep, "chapters", "a book chosen: its chapters in the books' place");
+  assert.equal(shown(), "acts");
+  assert.equal(document.activeElement?.closest("[data-picker-section]")?.dataset.pickerSection, "acts");
+  assert.equal(document.activeElement?.dataset.pickerChapter, "1", "focus on its first chapter");
+  $("[data-picker-back]").click();
+  assert.equal(root().dataset.pickerStep, "books", "“Books” goes back");
+  assert.equal(focusedBook(), "acts", "on the book that was chosen");
+  key($("#picker-tab-acts"), "ArrowDown");
+  assert.equal(root().dataset.pickerStep, "books", "the arrows move among the books without leaving them");
+  key(document.activeElement, " ");
+  assert.equal(root().dataset.pickerStep, "chapters", "Space chooses, as a press does");
+  assert.equal(shown(), "romans");
+  key(document.activeElement, "Escape");
+  $("#line-chapter").click();
+  assert.equal(root().dataset.pickerStep, "books", "and it opens on the books again");
+  $(".picker__panes").style.removeProperty("--picker-steps");
+  key(document.activeElement, "Escape");
 });
 
 test("a press outside, its ×, and a chapter chosen close it; a press for a new tab leaves it open", async () => {

@@ -8,7 +8,10 @@
 // ‘…’" (src/lib/passage-picker.mjs reads it). Then Continue reading, the 27
 // books in canonical order with no groups, the chosen book's chapters as a
 // grid with its introduction under it, and Release Notes at the foot. A
-// draft is dimmed, still opens, and says "in progress."
+// draft is dimmed, still opens, and says "in progress." Where the books and
+// the chapters would stack (a phone), they come one step at a time: the
+// books, then a chosen book's chapters and introduction in their place,
+// with "Books" to go back (BVJ, Checkpoint A, Q187).
 //
 // Without JavaScript (on /read) the field is a search form for /search, each
 // book a link to its chapters on the page (#picker-john, shown by :target,
@@ -102,6 +105,9 @@ const bookHref = (key: string) => (full ? `#picker-${key}` : `/read/#picker-${ke
     </ol>
 
     <div class="picker__chapters">
+      <button type="button" class="kit-btn kit-btn--plain picker__back" data-picker-back>
+        <Icon name="back" />Books
+      </button>
       {books.map((b) => (
         <section class="picker__section" id={`picker-${b.key}`} aria-labelledby={`picker-name-${b.key}`} data-picker-section={b.key}>
           <h2 class="picker__name" id={`picker-name-${b.key}`}>{b.label}</h2>

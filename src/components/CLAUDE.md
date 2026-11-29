@@ -166,7 +166,15 @@ line's book and chapter, and the phone row's name. G sends
   640px or wider (a grid flowing by column, `picker.css`), and elsewhere as
   many columns as fit (CSS columns), so ↓ is the next book and → the one a
   column on (`stepIndex` given the rows, which `rowsOf` counts from where
-  the books are drawn).
+  the books are drawn). **Where the two would stack** (a phone's sheet,
+  /read on a phone, OpenDyslexic's stacked panes) **they come one step at a
+  time** (BVJ, Checkpoint A, Q187): every opening shows the books, a book
+  chosen (a press, Enter, or Space; the arrows only move) puts its chapters
+  and introduction in their place with focus on them, and "Books" over
+  them goes back. The script keeps `data-picker-step` ("books" or
+  "chapters") on the picker always; `picker.css` hides by it only inside
+  the container queries where the panes stack, and says so to the script
+  by `--picker-steps`. Release Notes stays at the foot in both steps.
 - **A draft is dimmed, still opens, and says "in progress"**:
   `kit-tab--draft` and `kit-row--draft` (`kit.css`) take the third ink, never
   `opacity`; the words show beside a book or an introduction, and a

@@ -7,9 +7,10 @@
 // runs), a chapter's Go deeper section and its list of footnotes leave the
 // reading flow (reading-page.css) and open here instead: one sheet
 // rising from the window's foot on a phone (under 700px), a panel sliding
-// over the window's right edge on a tablet (700 to 1099), with two tabs, "Go
-// deeper" (Listen, Read, Key terms, and Book) and "Footnotes" (the chapter's
-// whole list, each note whole). Three ways in:
+// over the window's right edge on a tablet (700 to 1099), with two tabs,
+// "Footnotes" (the chapter's whole list, each note whole) and then "Go
+// deeper" (Listen, Read, Key terms, and Book; BVJ put Footnotes first at
+// Checkpoint A, Q174). Three ways in:
 //
 // - The heading's "Go deeper" (ScriptureHeader.astro's, and read-on.js's on
 //   a chapter it loads), at the Go deeper tab. This hears the click first,
@@ -50,8 +51,8 @@ import { closePanel } from "./lit-panel.js";
 export const SHEET_QUERY = "(max-width: 1099px)";
 
 const TABS = [
-  { key: "deeper", label: "Go deeper" },
   { key: "notes", label: "Footnotes" },
+  { key: "deeper", label: "Go deeper" },
 ];
 
 /**

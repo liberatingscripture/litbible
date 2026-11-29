@@ -83,8 +83,22 @@ export function wirePicker(root, { doc, win, signal, go }) {
   const tablist = root.querySelector("[data-picker-books]");
   const tabs = [...root.querySelectorAll("[data-picker-book]")];
   const sections = new Map([...root.querySelectorAll("[data-picker-section]")].map((s) => [s.dataset.pickerSection, s]));
+  const panes = root.querySelector(".picker__panes");
+  const back = root.querySelector("[data-picker-back]");
   const pageBook = root.dataset.book || null;
   let shown = null;
+
+  // ---------- One step at a time, where the two would stack ----------
+
+  /** Whether the books and the chapters come one step at a time now (a
+   *  phone; picker.css says so by --picker-steps). */
+  const stepped = () => win.getComputedStyle?.(panes)?.getPropertyValue("--picker-steps").trim() === "1";
+
+  /** Puts the picker at `to`, "books" or "chapters". */
+  function step(to) {
+    root.dataset.pickerStep = to;
+  }
+  step("books");
 
   // ---------- The books, as tabs over their chapters ----------
 
@@ -118,17 +132,49 @@ export function wirePicker(root, { doc, win, signal, go }) {
     for (const cell of cells) cell.tabIndex = cell === stop ? 0 : -1;
   }
 
+  /** Focus on the page's chapter, or its introduction, else the first; where
+   *  the steps show the books, on the book shown. */
+  function focusChapter() {
+    if (stepped() && root.dataset.pickerStep !== "chapters") {
+      tabs.find((t) => t.dataset.pickerBook === shown)?.focus();
+      return;
+    }
+    const cells = cellsOf(shown);
+    const intro = sections.get(shown)?.querySelector('.picker__intro[aria-current="page"]');
+    const target = cells.find((c) => c.tabIndex === 0 && c.getAttribute("aria-current") === "page") ?? intro ?? cells[0];
+    target?.focus();
+  }
+
+  /** A book chosen (a press, Enter, or Space): its chapters, which take the
+   *  books' place where the steps show, focus going to them there. */
+  function pick(key) {
+    const one = stepped();
+    show(key, { focus: !one });
+    step("chapters");
+    if (one) focusChapter();
+  }
+
   for (const tab of tabs) {
     tab.addEventListener(
       "click",
       (event) => {
         if (modified(event)) return;
         event.preventDefault();
-        show(tab.dataset.pickerBook, { focus: true });
+        pick(tab.dataset.pickerBook);
       },
       { signal },
     );
   }
+
+  // "Books": back to them, on the book that was chosen.
+  back?.addEventListener(
+    "click",
+    () => {
+      step("books");
+      tabs.find((t) => t.dataset.pickerBook === shown)?.focus();
+    },
+    { signal },
+  );
 
   tablist.addEventListener(
     "keydown",
@@ -137,7 +183,7 @@ export function wirePicker(root, { doc, win, signal, go }) {
       if (index < 0) return;
       if (event.key === " ") {
         event.preventDefault();
-        show(tabs[index].dataset.pickerBook, { focus: true });
+        pick(tabs[index].dataset.pickerBook);
         return;
       }
       const to = stepIndex(event.key, index, tabs.length, 1, rowsOf(tabs));
@@ -279,18 +325,13 @@ export function wirePicker(root, { doc, win, signal, go }) {
   return {
     root,
     show,
+    step,
     reset,
     refreshContinue,
     pageBook,
     shown: () => shown,
     focusField: () => field.focus(),
-    /** Focus on the page's chapter, or its introduction, else the first. */
-    focusChapter() {
-      const cells = cellsOf(shown);
-      const intro = sections.get(shown)?.querySelector('.picker__intro[aria-current="page"]');
-      const target = cells.find((c) => c.tabIndex === 0 && c.getAttribute("aria-current") === "page") ?? intro ?? cells[0];
-      target?.focus();
-    },
+    focusChapter,
   };
 }
 
@@ -314,9 +355,19 @@ export function start({ doc = globalThis.document, win = globalThis.window, go }
   if (fullRoot) {
     const picker = wirePicker(fullRoot, { doc, win, signal, go: follow });
     const named = () => /^#picker-([0-9a-z]+)$/.exec(win.location.hash)?.[1];
-    // The book the address names, else where the reader was, else Matthew.
+    // The book the address names, its chapters at once, else where the
+    // reader was, else Matthew, under the books.
     picker.show(named() ?? picker.refreshContinue()?.book ?? "matthew");
-    win.addEventListener("hashchange", () => named() && picker.show(named()), { signal });
+    if (named()) picker.step("chapters");
+    win.addEventListener(
+      "hashchange",
+      () => {
+        if (!named()) return;
+        picker.show(named());
+        picker.step("chapters");
+      },
+      { signal },
+    );
     // Read and G come to the field.
     const toField = (event) => {
       event.preventDefault();
@@ -395,6 +446,8 @@ export function start({ doc = globalThis.document, win = globalThis.window, go }
     picker.reset();
     const record = picker.refreshContinue();
     picker.show(picker.pageBook ?? record?.book ?? "matthew");
+    // A phone opens on the books, never the chapters (Q187).
+    picker.step("books");
     dialog.showModal();
     for (const b of openers) b.setAttribute("aria-expanded", "true");
     place(from);

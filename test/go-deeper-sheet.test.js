@@ -132,7 +132,7 @@ test("the heading's Go deeper opens it at its tab: the chapter's name, the two t
   assert.equal(dialog().open, true);
   assert.equal(dialog().querySelector("#deeper-sheet-title").textContent, "Mark 1");
   assert.equal(dialog().getAttribute("aria-labelledby"), "deeper-sheet-title");
-  assert.deepEqual(tabWords(), ["Go deeper (on)", "Footnotes"]);
+  assert.deepEqual(tabWords(), ["Footnotes", "Go deeper (on)"], "Footnotes first (Q174), Go deeper shown");
   assert.deepEqual(shownPanes(), ["deeper-sheet-pane-deeper"]);
   const rows = dialog().querySelector("#deeper-sheet-pane-deeper .go-deeper.go-deeper--sheet");
   assert.ok(rows, "the section, cloned");
@@ -148,15 +148,15 @@ test("the heading's Go deeper opens it at its tab: the chapter's name, the two t
 test("the arrow keys, Home, and End move between the two tabs, each shown as it is reached", () => {
   begin();
   press(heading());
-  key(focused(), "ArrowRight");
-  assert.deepEqual(tabWords(), ["Go deeper", "Footnotes (on)"]);
+  key(focused(), "ArrowLeft");
+  assert.deepEqual(tabWords(), ["Footnotes (on)", "Go deeper"]);
   assert.deepEqual(shownPanes(), ["deeper-sheet-pane-notes"]);
   assert.equal(focused()?.id, "deeper-sheet-tab-notes");
-  key(focused(), "ArrowRight");
-  assert.equal(focused()?.id, "deeper-sheet-tab-deeper", "round to the first");
-  key(focused(), "End");
-  assert.equal(focused()?.id, "deeper-sheet-tab-notes");
+  key(focused(), "ArrowLeft");
+  assert.equal(focused()?.id, "deeper-sheet-tab-deeper", "round to the last");
   key(focused(), "Home");
+  assert.equal(focused()?.id, "deeper-sheet-tab-notes");
+  key(focused(), "End");
   assert.equal(focused()?.id, "deeper-sheet-tab-deeper");
   assert.equal(dialog().querySelector("#deeper-sheet-tab-notes").tabIndex, -1, "one Tab stop");
 });
@@ -194,7 +194,7 @@ test("“In the footnotes ↓” is answered and canceled: the Footnotes tab, it
   const e = footnoteHome({ id: "fn-b", book: "mark", chapter: 1 });
   assert.equal(e.defaultPrevented, true, "the footnote's own way (the list on the page) stands aside");
   assert.equal(dialog().open, true);
-  assert.deepEqual(tabWords(), ["Go deeper", "Footnotes (on)"]);
+  assert.deepEqual(tabWords(), ["Footnotes (on)", "Go deeper"]);
   const marked = [...dialog().querySelectorAll('.deeper-notes__item[aria-current="true"]')].map((li) => li.dataset.fn);
   assert.deepEqual(marked, ["fn-b"]);
   assert.equal(focused()?.dataset.fn, "fn-b", "focus on the note");
@@ -300,6 +300,6 @@ test("an address naming a note opens the Footnotes tab there", () => {
   window.location.hash = "#fn-a";
   window.dispatchEvent(new window.Event("hashchange"));
   assert.equal(dialog().open, true);
-  assert.deepEqual(tabWords(), ["Go deeper", "Footnotes (on)"]);
+  assert.deepEqual(tabWords(), ["Footnotes (on)", "Go deeper"]);
   assert.equal(focused()?.dataset.fn, "fn-a");
 });

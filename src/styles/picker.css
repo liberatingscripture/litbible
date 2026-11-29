@@ -146,6 +146,50 @@ html[data-font="dyslexic"] .picker {
   }
 }
 
+/* ---------- One step at a time, where the two would stack ---------- */
+
+/* A phone's sheet, /read on a phone, and OpenDyslexic's stacked panes take
+   the books and the chapters one step at a time (BVJ, Checkpoint A, Q187):
+   the books first, then a chosen book's chapters and introduction in their
+   place, under "Books" to go back. passage-picker.js keeps the step on the
+   picker and reads --picker-steps to know whether the steps are showing;
+   without JavaScript there is no step and both stay. Release Notes stays at
+   the foot through both. */
+.picker .picker__back {
+  display: none;
+  margin-block-end: var(--space-2);
+}
+
+@container picker (max-width: 639px) {
+  .picker__panes {
+    --picker-steps: 1;
+  }
+
+  .picker[data-picker-step="books"] .picker__chapters,
+  .picker[data-picker-step="chapters"] .picker__books {
+    display: none;
+  }
+
+  .picker[data-picker-step="chapters"] .picker__back {
+    display: inline-flex;
+  }
+}
+
+@container picker (max-width: 879px) {
+  html[data-font="dyslexic"] .picker__panes {
+    --picker-steps: 1;
+  }
+
+  html[data-font="dyslexic"] .picker[data-picker-step="books"] .picker__chapters,
+  html[data-font="dyslexic"] .picker[data-picker-step="chapters"] .picker__books {
+    display: none;
+  }
+
+  html[data-font="dyslexic"] .picker[data-picker-step="chapters"] .picker__back {
+    display: inline-flex;
+  }
+}
+
 /* The books and chapters are links drawn as the kit's tabs, which (being
    buttons elsewhere) say nothing of a link's underline. */
 .picker__book,
