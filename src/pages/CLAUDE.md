@@ -88,7 +88,7 @@ the old page had them. Rules:
    (`.home-fn`), not `margin-footnote.js`: the float's surface, edge,
    corners, and shadow, 296 wide, "Footnote a," the whole note with its
    references linked (`linkRefs`, as the Read page links a note's), and
-   "In the notes ↓" to `/john-1/#fn-a`. It has no × or grip, since it
+   "In the footnotes ↓" to `/john-1/#fn-a`. It has no × or grip, since it
    never closes. Its words scroll inside it (a focusable region), so it
    never outgrows the passage. It stands beside the text, as tall as the
    passage (`contain: size`), only where the text keeps 45 characters a
@@ -134,10 +134,10 @@ the record** (`SITE-FEATHERBOA.md`: "Type," "Color," "Night," "Motion,"
 change the page: `test/colophon.test.js` holds the faces to `faces.css` and
 `tokens.css`, the colors, speeds, and target sizes to the tokens, and the
 licenses to the font packages and `icons.mjs`. Say only what the code does;
-a promise the site doesn't keep yet stays off the page. **Its sentence that
-an AI writes much of the code, and the one after it saying who translates
-the text, are BVJ's to word, keep, or drop** (`SITE-FEATHERBOA-BUILD.md`,
-Q2); they stay together, and "Who makes it" is marked in the file.
+a promise the site doesn't keep yet stays off the page. **It says nothing
+about who makes the site**: BVJ dropped the drafted sentences on AI and on
+who translates, with their section (`SITE-FEATHERBOA-BUILD.md`, Q2), so
+words of that kind are BVJ's to add.
 
 ## The What's New page (`whats-new.astro`)
 

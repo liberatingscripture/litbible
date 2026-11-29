@@ -56,8 +56,9 @@ Each file in `src/data/chapters/` follows this structure:
   (`id="v41b"`): every consumer matches `id="v(\d+)"`, so a suffixed marker is
   invisible to the verse split (its digits leak into the extracted text as a
   stray number, and into the search vocabulary as a word), gets no `data-osis`,
-  is never namespaced in Read View, and makes the changelog blame the next
-  verse. The validator rejects it. To let a reader share just part of a verse,
+  is never prefixed when a chapter is read on into (`john-4-v16`,
+  `prepareLitBlocks` in `read-on.mjs`) or shown in a Study pane, and makes
+  the changelog blame the next verse. The validator rejects it. To let a reader share just part of a verse,
   see `src/scripts/CLAUDE.md`, "Sharing part of a verse."
 - **`topics`** are free-text labels (e.g. `"Nicodemus"`), not pre-slugged.
   `build-topics-index.mjs` normalizes them into slugs and groups chapters that
@@ -75,24 +76,16 @@ Each file in `src/data/chapters/` follows this structure:
   `indexed: false` has seven downstream effects, so handle it carefully:
   1. `build-verse-index.mjs` excludes the chapter from the verse search index
      (kept out of search).
-  2. `astro.config.mjs` excludes the slug from the sitemap, and a `/read/<book>`
-     page is excluded only when *every* chapter of that book is a draft.
+  2. `astro.config.mjs` excludes the slug from the sitemap (every
+     `/read/<book>` address is out of it, since each forwards to a chapter's
+     page).
   3. The page is `noindex`'d.
-  4. `ReadMenu.astro` (the "Go to passage" picker — a popover with a book
-     grid then a chapter grid, server-rendered as a plain link for no-JS)
-     dims the chapter with a dot marker in its chapter grid, keeps "(draft)"
-     in the cell's accessible name, and dims a book in the book grid when
-     *every* chapter of that book is a draft. The picker has two modes: the
-     default standalone pill on Study/Search pages, and `mode="read"` — a
-     compact trigger embedded in the Read View toolbar whose label IS the
-     live "Book N" readout, in the form Chapter View's picker uses
-     (`read-mode.js` keeps the label and the
-     root's `data-current-chapter` updated on scroll, and intercepts
-     same-book chapter picks for an in-page scroll; other books navigate to
-     `/read/<book>#ch-N`). Featherboa makes the picker the place line's
-     panel, with a typing field and "in progress" beside a draft, and /read
-     its full-size page (`SITE-FEATHERBOA.md`, "Finding a passage"); until
-     it is built, this holds.
+  4. The passage picker (`PassagePicker.astro`, the place line's panel and
+     /read's full-size page; `src/components/CLAUDE.md`, "The passage
+     picker") dims a draft chapter in the third ink, and it still opens; its
+     number says "in progress" to a screen reader, and the words show beside
+     a book wholly in draft ("Revelation in progress") and a draft
+     introduction (`kit-tab--draft`, `kit-row--draft`).
   5. The `/read` lede names what isn't finished ("all except Acts
      and Revelation"), built from `scanDraftChapters()` at
      build time: whole books first, then partly drafted books with their
@@ -107,10 +100,11 @@ Each file in `src/data/chapters/` follows this structure:
      website only**: the placeholder paragraphs stay in the JSON because the
      apps show them, and their last line ("part of Luke") went stale, which
      is why the website stopped printing it.
-  7. Read View (`read/[book].astro`) prints a run of drafts as one stub
-     ("Chapters 23–24"), keeping an empty `#ch-N` anchor for every chapter so
-     ReadMenu's in-page jumps and saved positions still resolve. Stacked
-     anchors must not take the sibling margin (`read-mode.css`).
+  7. A chapter's page reads on through a run of drafts as one entry ("Luke
+     23–24"; `src/scripts/CLAUDE.md`, "Reading on through a book"); the
+     address names the run's first chapter, and Continue reading keeps the
+     last published verse passed. Read View's old `/read/<book>#ch-N`
+     forwards to the chapter's page (`read-view-retirement.mjs`).
   **Flip it to `true`** (do not delete the field) when real content lands.
 
   **Book intros have no flag, so a draft intro is recognised by its
@@ -192,9 +186,12 @@ class="hbq">` holding one `<p class="hbq-line">` per line. `addHbqAria` adds
 `role="group" aria-label="Poetry"` and points `aria-describedby` at
 "Formatted as Hebrew and Semitic poetry with indented parallel lines", so the
 markup is a **claim about the text**, not a styling choice, and a screen
-reader repeats it. Both views run that pass and both carry the
-`#hbq-description` target, so keep them in step (a Chapter View-only,
-class-first-only pass once left 98 of 108 rendered blocks silent). Attribute
+reader repeats it. Both pipelines run that pass (`prepareStudyParagraph`,
+the Read page's and Study's, and `prepareReadParagraph`, which only tests
+call since Read View retired), and every page that draws poetry carries the
+`#hbq-description` target, so keep them in step (a pass in one pipeline
+alone, matching the class only when it came first, once left 98 of 108
+rendered blocks silent). Attribute
 order must never decide this. Three further
 rules:
 
@@ -322,13 +319,12 @@ exists to prevent.
 
 **Every page that prints the translation ends with the source-text notice**,
 `src/components/SblgntNotice.astro`, which credits the SBLGNT under its CC BY
-4.0 license: Chapter View chapters and intros (through `ScriptureLayout`) and
-Read View. Read View needs it too, since it prints
-whole books; a new surface that prints scripture needs it too. It is one
+4.0 license: a chapter's page and an introduction (through `ScriptureLayout`,
+once however many chapters the page reads on into) and Study's page
+(`desk.astro`); a new surface that prints scripture needs it too. It is one
 sentence with the rest of the credit in a "Source text and license"
 disclosure (FIXLIST V5), and the wording lives in
-`src/components/SblgntCredits.astro`, which /read's license section renders
-too. **The requirement is CC BY 4.0's own**, since SBL asks for nothing
+`src/components/SblgntCredits.astro`, which /license renders too. **The requirement is CC BY 4.0's own**, since SBL asks for nothing
 beyond the license (owner, 2026-09-28): name the creators, keep the copyright
 notice, link the source text and the license, and say the work was adapted.
 The sentence (`part="line"`) does all of that by itself, so it must never
@@ -397,20 +393,21 @@ Two things hold the line, and they are deliberately different in kind:
 Converting the masters is a Word-side back-port, not a repo change; until that
 happens, expect the old form on the master side of any reconcile diff.
 
-**None of the site's self-hosted webfonts contain these codepoints** — every
-text font here (Inter, Crimson Text, Fraunces, OpenDyslexic, Atkinson
-Hyperlegible Next) ships as a Latin-only subset (see the font-import comment at
-the top of `global.css`), and U+27E6/U+27E7 sit in Miscellaneous Mathematical
-Symbols-A, well outside Latin. Rather than ship a whole symbols font (gated by
+**None of the site's self-hosted webfonts contain these codepoints**: every
+text font here (Source Sans 3, Fraunces, OpenDyslexic, Atkinson Hyperlegible
+Next) is served as its Latin subsets (`src/styles/faces.css`; Source Sans 3
+adds Latin Extended), and U+27E6/U+27E7 sit in Miscellaneous Mathematical
+Symbols-A, well outside both. Rather than ship a whole symbols font (gated by
 `unicode-range` or not), `scripts/build-bracket-marker-font.mjs` subsets just
 those two glyphs out of Noto Sans Math (SIL OFL, pulled in as a devDependency
 used only by that script) into a ~1.7KB `public/fonts/bracket-markers.otf`.
-Three small `@font-face` rules in `global.css` — one each for `"Inter"`,
-`"OpenDyslexic"`, and `"Atkinson Hyperlegible Next Variable"`, every family
-that can actually render scripture body text — patch that file in under a
-`unicode-range: U+27E6-27E7` restriction, registered under the SAME
-`font-family` name as the real face, and at the same weight and style:
-Atkinson's rule declares its variable range, `200 800`. A browser joins faces
+Three small `@font-face` rules in `src/styles/faces.css`, one each for
+`"Source Sans 3 Variable"`, `"OpenDyslexic"`, and `"Atkinson Hyperlegible
+Next Variable"`, every family that can render scripture's text, patch that
+file in under a `unicode-range: U+27E6-27E7` restriction, registered under
+the SAME `font-family` name as the real face, and at the same weight and
+style: the two variable faces' rules declare their ranges (`200 900` and
+`200 800`). A browser joins faces
 of one family only when those descriptors match exactly; without them the
 brackets draw from a system font. The browser only fetches the patch file
 on a page that actually contains one of these two characters (six chapter

@@ -6587,7 +6587,17 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
    help page's "Send feedback" section. It opens in a new tab.
 
    **Before launch**
-   - **What's new names new site features** (BVJ, 2026-11-08). Today
+   - **What's new names new site features** (BVJ, 2026-11-08). **Review
+     the drafts; don't build it from scratch** (BVJ, 2026-11-28, at
+     Featherboa's Checkpoint A, `SITE-FEATHERBOA-BUILD.md`, Q3): Featherboa
+     built `/whats-new`, its entries written by hand in
+     `src/lib/whats-new.mjs` with no feed (`src/pages/CLAUDE.md`, "The What's
+     New page"), and /release-notes keeps the text's changes. Its draft
+     entries stay for now: the apps' (dated July 20, 2026, the day the site
+     announced them; the stores' own date is BVJ's or BDR's) and the new
+     site's (dated the launch), with the Study entry Featherboa's Phase 13
+     drafts. This item is now to read them, reword or drop each, and confirm
+     the dates. What follows is the brief from before it was built. Today
      `/release-notes` and its feed record only changes to the text
      (`text_updated`, `footnote_added`, `glossary_updated` and the rest,
      drawn from the content diff), so the Study Desk, the Sheets or a new
@@ -6653,7 +6663,19 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      whether the site's one announcement popover, now the apps' launch,
      changes to the Study Desk for a while; it never shows over scripture
      (`src/components/CLAUDE.md`), and a desk announcement would have to
-     skip phones and tablets, which never get the desk.
+     skip phones and tablets, which never get the desk. **The launch's words
+     and times are decided here** (BVJ, 2026-11-28, at Featherboa's
+     Checkpoint A, `SITE-FEATHERBOA-BUILD.md`, Q4 and Q5): the
+     announcement window's words, the green band's and the header's news
+     mark's set times, and Study's stage at launch ("beta," unless the
+     opening and the sync land on the same day). Featherboa's Phase 14
+     builds what shows them, with no words or times of its own.
+   - **/privacy names `lit-news-seen` with the first news entry** (BVJ,
+     2026-11-28, at Featherboa's Checkpoint A, Q32). Opening a header menu
+     that holds news keeps what was seen under that key, on the reader's
+     device, once `src/lib/news.mjs` holds an entry; it holds none, so
+     nothing is kept yet, and `test/news.test.js` fails if an entry goes in
+     before /privacy names the key. BVJ words that line in this phase.
    - **Optional housekeeping**: move this file's settled phases into an
      archive file (Audit 3's note; it is read only by grep), and give the
      README a short "The Study Desk" section (launch item 10 names the

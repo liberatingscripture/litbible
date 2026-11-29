@@ -47,8 +47,10 @@
   Study's own pages): a value nearest its step, a tie to the smaller; a
   margin worked out from a column's or the window's width places a box and
   is no gap, and its `EXEMPT` names the few that are optical (a glyph
-  lined up with its text) or hide a box. The poetry and chiasm indents stay
-  off the scale until BVJ chooses (the queue). `global.css`'s older names (`--text`, `--page-bg`,
+  lined up with its text), hide a box, or are a poem's line's own geometry
+  (its verse number's gutter and its wrapped lines' hang). The poetry and
+  chiasm indents are on the scale since BVJ chose them at Checkpoint A
+  (queue Q193). `global.css`'s older names (`--text`, `--page-bg`,
   `--green-text`, `--ink-rgb`, `--surface-raised` and the rest) point at
   them; new code uses the tokens. `test/featherboa-tokens.test.js` holds the
   values to the record, and `test/featherboa-contrast.test.js` works out the
@@ -199,7 +201,7 @@
   by `Layout.astro`, absent for the default, mirrored to one `localStorage`
   key each (`data-size` sm | lg | xl in `lit-size`; `data-leading` roomy in
   `lit-leading`; `data-justify` on in `lit-justify`; `data-vn` off in
-  `lit-verse-numbers`, Read View's keys its fallbacks (rule 6); `data-fn`
+  `lit-verse-numbers` (rule 6); `data-fn`
   off in `lit-fn-letters`; `data-terms` off in `lit-terms`, the term lens's
   switch). `TRAY_SETTINGS` in `src/lib/display-tray.mjs`, which draws the
   tray (`src/scripts/display-tray.js` runs it), lists each with the older
