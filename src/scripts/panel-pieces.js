@@ -190,7 +190,9 @@ let choiceIds = 0;
  *   runs `onPress({ button, show, hide })` on each press; `show(nodes)` puts
  *   its choices beneath, `hide()` takes them away. `choices: false` (Note,
  *   which opens the editor) gives it no disclosure state; `reset` runs when
- *   its choices give way to another's.
+ *   its choices give way to another's. `escapeBack` (Copy, whose press moves
+ *   focus into its choices) makes Escape in them put them away and return
+ *   focus to the action.
  * - `place(key, node)`: puts `node` in the row of that key.
  *
  * `onResize(before)` runs after the choices change the panel's height, with
@@ -208,6 +210,7 @@ export function verseActions({ chips = false, onResize = () => {} } = {}) {
 
   const buttons = new Map();
   const resets = new Map();
+  const escapeBacks = new Set();
   let showing = null;
 
   for (const a of TOP_ACTIONS) {
@@ -219,6 +222,15 @@ export function verseActions({ chips = false, onResize = () => {} } = {}) {
     buttons.set(a.key, b);
   }
   top.append(box);
+  // An action that moved focus into its choices (Copy) takes Escape there: its
+  // choices go away and focus returns to it, and the panel stays open.
+  box.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !showing || !escapeBacks.has(showing)) return;
+    e.stopPropagation();
+    const back = buttons.get(showing);
+    hide();
+    back.focus();
+  });
 
   const rows = ROW_ACTIONS.map((a) => {
     const slot = document.createElement("div");
@@ -258,7 +270,7 @@ export function verseActions({ chips = false, onResize = () => {} } = {}) {
     onResize(before);
   }
 
-  function action(key, onPress, { choices = true, reset = null } = {}) {
+  function action(key, onPress, { choices = true, reset = null, escapeBack = false } = {}) {
     const button = buttons.get(key);
     if (!button) throw new Error(`no top action "${key}"`);
     button.hidden = false;
@@ -267,6 +279,7 @@ export function verseActions({ chips = false, onResize = () => {} } = {}) {
       button.setAttribute("aria-controls", box.id);
     }
     if (reset) resets.set(key, reset);
+    if (escapeBack) escapeBacks.add(key);
     button.addEventListener("click", () => onPress({ button, show: (nodes) => show(key, nodes), hide }));
     return button;
   }

@@ -172,10 +172,10 @@ test("with no share sheet Share… holds Share image… alone; a finger's chips 
   assert.deepEqual(labels(flyout(plain.shareRow)), ["Share image…"]);
   shareSheet(true);
   menu.chapterPage();
-  // Without Study a finger gets the flat five (test/verse-sheet.test.js).
+  // Without Study a finger gets the chips with Study's actions absent (test/verse-sheet.test.js).
   const chips = await build(16, 16, { pointerType: "touch" });
   assert.equal(chips.panel.classList.contains("lit-panel--chips"), true);
   assert.equal(chips.panel.querySelector(".lit-flyout__menu"), null, "no flyout");
-  const shares = [...chips.panel.querySelectorAll("[data-action]")].map((b) => b.textContent.trim()).filter((w) => w.startsWith("Share"));
+  const shares = [...chips.panel.querySelectorAll('.lit-panel__slot[data-slot="share"] button')].map((b) => b.textContent.trim());
   assert.deepEqual(shares, ["Share text…", "Share image…"]);
 });

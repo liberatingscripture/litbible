@@ -1718,37 +1718,6 @@ html[data-font="dyslexic"] .lit-panel--chips .lit-panel__btn {
   flex: 1 1 auto;
 }
 
-/* A finger's five where Study is off (chapter-tools.js, flatActions; BS-10,
-   PH-16 to PH-20): Copy and Copy link, Share text… and Share image…, each
-   pair in exact halves with an icon beside each word, then Copy with
-   footnotes the panel's width. A word that can't fit its half
-   (OpenDyslexic on a narrow phone) takes a second line rather than pushing
-   the panel wider (PH-18). Share image…'s questions take its pair over, as
-   in the chips' row. */
-.lit-panel__flat {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
-.lit-panel__pair {
-  display: flex;
-  gap: var(--space-1);
-}
-
-.lit-panel__flat .lit-panel__pair > * {
-  flex: 1 1 calc(50% - var(--space-1) / 2);
-  min-width: 0;
-}
-
-.lit-panel__flat .kit-btn {
-  white-space: normal;
-}
-
-.lit-panel__pair:has(> .lit-image--open) > .lit-panel__share {
-  display: none;
-}
-
 .lit-image__group {
   display: flex;
   gap: var(--space-1);

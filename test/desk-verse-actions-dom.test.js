@@ -64,42 +64,68 @@ beforeEach(() => {
   refuse = false;
 });
 
-test("BS-05: Copy copies the text in one press, says “Copied,” and shows Copy link and Copy with footnotes beneath it, focus staying on Copy", async () => {
+test("BS-05 (Q170): Copy copies nothing, opens Copy text, Copy link, and Copy with footnotes beneath it, and focus goes to Copy text", async () => {
   const panel = await openVerse(14);
   const copy = act(panel, "copy");
   copy.focus();
   copy.click();
-  // The clipboard takes the words as the press starts; the word changes once it has.
-  await until(() => copy.textContent.trim() === "Copied", "the copy");
-  assert.equal(clipboard.length, 1);
-  assert.match(clipboard[0], /\n— John 3:14 \(LIT\)\nhttp:\/\/localhost\/john-3#v14$/, "the words, the reference and the link");
-  assert.equal(copy.textContent.trim(), "Copied");
-  assert.ok(copy.querySelector("svg"), "beside the check icon");
+  await until(() => choiceWords(panel).length === 3, "Copy's choices");
+  assert.equal(clipboard.length, 0, "the press copied nothing");
+  assert.equal(copy.textContent.trim(), "Copy", "Copy keeps its word");
   assert.equal(copy.getAttribute("aria-expanded"), "true");
-  assert.deepEqual(choiceWords(panel), ["Copy link", "Copy with footnotes"]);
-  assert.equal(document.activeElement === copy, true, "focus stays on Copy");
+  assert.equal(copy.hasAttribute("aria-haspopup"), false, "a disclosure, not a menu");
+  assert.deepEqual(choiceWords(panel), ["Copy text", "Copy link", "Copy with footnotes"]);
+  assert.equal(document.activeElement === choiceButton(panel, "Copy text"), true, "focus is on Copy text");
   assert.equal(copy.nextElementSibling?.classList.contains("lit-panel__choices"), true, "its choices come next in the tab order");
-  await until(() => said("Copied."), "what the press did, said");
 
-  choiceButton(panel, "Copy link").click();
-  await until(() => clipboard.length === 2, "the link");
-  assert.equal(clipboard[1], "http://localhost/john-3#v14");
+  choiceButton(panel, "Copy text").click();
+  await until(() => clipboard.length === 1, "the text");
+  assert.match(clipboard[0], /\n— John 3:14 \(LIT\)\nhttp:\/\/localhost\/john-3#v14$/, "the words, the reference and the link");
+  await until(() => said("Copied."), "what the press did, said");
   assert.equal(choiceButton(panel, "Copied") !== undefined, true, "the choice says what it did");
   await until(() => !panel.isConnected, "the menu to close a beat later");
 });
 
-test("a copy the browser refuses says so above Copy's choices, and Copy keeps its word", async () => {
-  refuse = true;
+test("Copy link and Copy with footnotes copy the link and the handout", async () => {
+  let panel = await openVerse(14);
+  act(panel, "copy").click();
+  await until(() => choiceButton(panel, "Copy link"), "Copy's choices");
+  choiceButton(panel, "Copy link").click();
+  await until(() => clipboard.length === 1, "the link");
+  assert.equal(clipboard[0], "http://localhost/john-3#v14");
+  await until(() => !panel.isConnected, "the menu to close");
+  menu.chapterPage();
+  panel = await openVerse(14);
+  act(panel, "copy").click();
+  await until(() => choiceButton(panel, "Copy with footnotes"), "Copy's choices");
+  choiceButton(panel, "Copy with footnotes").click();
+  await until(() => clipboard.length === 2, "the handout");
+  assert.match(clipboard[1], /John 3:14/);
+});
+
+test("Escape in Copy's choices puts them away and returns focus to Copy, leaving the menu open", async () => {
   const panel = await openVerse(14);
   const copy = act(panel, "copy");
   copy.click();
-  await until(() => panel.querySelector('.lit-panel__choices [role="alert"]'), "the reason");
-  assert.equal(panel.querySelector('.lit-panel__choices [role="alert"]').textContent, "Couldn’t copy. Try selecting the text.");
-  assert.equal(copy.textContent.trim(), "Copy");
-  assert.deepEqual(choiceWords(panel), ["Copy link", "Copy with footnotes"]);
+  await until(() => choiceWords(panel).length === 3, "Copy's choices");
+  choiceButton(panel, "Copy text").dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  assert.equal(copy.getAttribute("aria-expanded"), "false");
+  assert.equal(choiceWords(panel).length, 0);
+  assert.equal(document.activeElement === copy, true, "focus back on Copy");
+  assert.equal(panel.isConnected, true, "the menu stays");
 });
 
-test("BS-02: one action's choices at a time: a press of another puts the first's away and gives Copy its word back", async () => {
+test("a copy the browser refuses says so on the choice that copied", async () => {
+  refuse = true;
+  const panel = await openVerse(14);
+  act(panel, "copy").click();
+  await until(() => choiceButton(panel, "Copy text"), "Copy's choices");
+  choiceButton(panel, "Copy text").click();
+  await until(() => choiceButton(panel, "Couldn’t copy. Try selecting the text."), "the reason, on the choice");
+  assert.equal(panel.isConnected, true, "the menu stays open");
+});
+
+test("BS-02: one action's choices at a time: a press of another puts the first's away", async () => {
   const panel = await openVerse(12);
   const copy = act(panel, "copy");
   copy.click();

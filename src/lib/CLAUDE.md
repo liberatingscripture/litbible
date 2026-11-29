@@ -155,8 +155,8 @@
                      #   mouse selection of scripture ends when the drag
                      #   finishes off the text; chapter-tools.js),
                      #   verse-actions.mjs (the one list the verse menu
-                     #   and the selection panel build from, FLAT_ACTIONS,
-                     #   a finger's five where Study is off, and how a
+                     #   and the selection panel build from, with
+                     #   Copy's three choices (COPY_CHOICES), and how a
                      #   panel moves as its choices grow it;
                      #   `src/scripts/CLAUDE.md`, "One set of actions,
                      #   two ways in"),

@@ -14,7 +14,7 @@ test("the list: four across the top, then four rows, Study's marked, one name pe
   assert.deepEqual(TOP_ACTIONS.filter((a) => !a.study).map((a) => a.key), ["copy"], "without Study the top row is Copy alone");
   assert.deepEqual(ROW_ACTIONS.map((a) => a.label), ["Add to sheet…", "Add to collection…", "Share…", "Show in Notebook"]);
   assert.deepEqual(ROW_ACTIONS.filter((a) => !a.study).map((a) => a.key), ["share"]);
-  assert.deepEqual(COPY_CHOICES.map((a) => a.label), ["Copy link", "Copy with footnotes"]);
+  assert.deepEqual(COPY_CHOICES.map((a) => a.label), ["Copy text", "Copy link", "Copy with footnotes"], "Copy only opens these, in this order (Q170)");
   assert.deepEqual(SHARE_ITEMS.map((a) => a.label), ["Share text…", "Share image…", "Print…"]);
   const all = [...TOP_ACTIONS, ...ROW_ACTIONS, ...COPY_CHOICES, ...SHARE_ITEMS];
   assert.equal(new Set(all.map((a) => a.key)).size, all.length, "every key is one action's");
@@ -26,6 +26,8 @@ test("labelOf names any action by key and throws on a key none has; actionOf fin
   assert.equal(labelOf("note"), "Note");
   assert.equal(labelOf("collection"), "Add to collection…");
   assert.equal(labelOf("text"), "Share text…");
+  assert.equal(labelOf("copytext"), "Copy text");
+  assert.equal(labelOf("copy"), "Copy");
   assert.equal(labelOf("print"), "Print…");
   assert.throws(() => labelOf("swatch"), /no verse action "swatch"/);
   assert.equal(actionOf("bookmark").label, "Bookmark");

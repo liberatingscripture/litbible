@@ -222,13 +222,19 @@ below). **Without Study the top row is Copy alone** and Share… the one row;
 this file never imports desk code.
 
 **Each top action acts in one press, then shows its choices beneath it**
-(BS-02), one action's at a time. **Copy** copies the text (the words, the
+(BS-02), one action's at a time, **except Copy, which copies nothing**
+(BVJ, Q170, 2026-11-28: it opens the next options, never auto-copies).
+Pressing **Copy** always opens its choices (a disclosure: `aria-expanded`
+and `aria-controls`, no `aria-haspopup`, since they are no menu), focus
+going to the first: **Copy text** (the words, the
 reference and the verse link, in both clipboard flavors; "Copy verse"
-couldn't name half a verse), its word turns to "Copied" with a check, and
-its choices are **Copy link**, **Copy with footnotes** (the handout; see
-"Printing and handouts"), and a single verse's parts. A copy the browser
-refuses puts "Couldn’t copy. Try selecting the text." over the choices
-(`role="alert"`), and Copy keeps its word. **Highlight, Note, and Bookmark
+couldn't name half a verse), **Copy link**, **Copy with footnotes** (the
+handout; see "Printing and handouts"), then a single verse's parts
+(`COPY_CHOICES`, `verse-actions.mjs`). Escape in them puts them away and
+returns focus to Copy (`escapeBack`, `verseActions`), the menu staying
+open. The choice that copied turns to "Copied" with a check, or says
+"Couldn’t copy. Try selecting the text." on itself (`copyButton`), and the
+panel closes a beat after a copy. **Highlight, Note, and Bookmark
 are Study's** (`desk/actions.js`; bookmarks are `desk/CLAUDE.md`, rule 13):
 Highlight marks in the last color used and offers the four colors and Remove
 highlight; Bookmark adds one to a verse with none and opens its form, or
@@ -237,7 +243,7 @@ it has no choices (`aria-haspopup="dialog"`). **Focus stays on the pressed
 button** (`aria-expanded`, `aria-controls`), and the box of choices
 (`.lit-panel__choices`) moves to just after it, so Tab reaches them next
 while the stylesheet draws them under the whole row. Pressing another action
-puts the first's choices away and gives Copy its word back. What a press did
+puts the first's choices away. What a press did
 is said (`say`, a polite live region), since a button's new word isn't
 announced. **A panel whose choices change its height is placed again**
 (`panelShift`): one above its verse keeps its foot, so the verse stays
@@ -314,17 +320,15 @@ alone, `Icon.astro`), so it has no tooltip; it was a copy icon with a chain
 on its front sheet and hover text (owner, 2026-10-09), since a bare chain
 reads as a link that goes somewhere.
 
-**Opened by a finger where Study is off, both hold five actions, flat**
-(`flatActions` in `chapter-tools.js`, from `FLAT_ACTIONS` in
-`verse-actions.mjs`; BS-10, PH-16 to PH-20): Copy and Copy link, then Share
-text… and Share image…, two by two, each the kit's tinted button with its
-icon beside its word, then Copy with footnotes the panel's width, its word
-alone (`.lit-panel--flat`). Each acts in one press. No Share… group, no
-flyout, and no Print: a phone's own share sheet prints. That is the phone's
-verse sheet, a tablet's card, and a finger's selection panel; with no share
-sheet, Share image… is its pair alone, and a single verse in parts keeps
-"Or copy one part" under them. In OpenDyslexic a label may take two lines.
-The words are the list's, so Copy is "Copy" (queue: "Copy text").
+**Opened by a finger where Study is off, both use the chip layout with
+Study's actions absent** (BS-10, PH-16 to PH-20, Q170): **Copy** alone
+across the top (the kit's tinted button with its icon, opening its three
+choices beneath it), then **Share text…** and **Share image…** in one row
+of exact halves. No Share… group, no flyout, and no Print: a phone's own
+share sheet prints. That is the phone's verse sheet, a tablet's card, and a
+finger's selection panel; with no share sheet, Share image… is the row's
+alone, and a single verse in parts keeps "Or copy one part" under Copy's
+choices.
 
 **Opened by a finger with Study on, both use the chip layout**
 (`.lit-panel--chips`): the

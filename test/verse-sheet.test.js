@@ -1,9 +1,9 @@
 // The phone's verse sheet, and a finger's panels wherever Study is off
-// (chapter-tools.js, flatActions; FLAT_ACTIONS in src/lib/verse-actions.mjs;
-// SITE-FEATHERBOA.md, "The phone" and "Beside the text"; BS-10, PH-16 to
-// PH-20): Copy and Copy link, then Share text… and Share image…, two by two
-// with an icon beside each word, then Copy with footnotes the panel's width;
-// no Print, no Share… group, and no flyout, each acting in one press; and the
+// (chapter-tools.js, panelActions; SITE-FEATHERBOA.md, "The phone" and "Beside
+// the text"; BS-10, PH-16 to PH-20; Q170): the chips with Study's actions
+// absent, so Copy alone across the top (it copies nothing: it opens Copy text,
+// Copy link, and Copy with footnotes), then Share text… and Share image… in
+// one row of exact halves; no Print, no Share… group, and no flyout; and the
 // sheet itself: the page dimmed, the bars held, Escape closing it with focus
 // back on the verse number. Driven through the real chapter-tools.js on John
 // 3 (test/helpers/verse-menu.mjs), opened by a finger. Compare keys, words,
@@ -12,7 +12,7 @@
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { settle, window } from "./helpers/browser-env.mjs";
-import { FLAT_ACTIONS, labelOf } from "../src/lib/verse-actions.mjs";
+import { COPY_CHOICES, labelOf } from "../src/lib/verse-actions.mjs";
 
 // A phone: every query matches (under 700px, and reduced motion, so a sheet
 // comes and goes at once).
@@ -36,13 +36,13 @@ const shareSheet = (on) =>
 const menu = await import("./helpers/verse-menu.mjs");
 const { currentPanel, openVerse, until } = menu;
 
-const KEYS = FLAT_ACTIONS.map((a) => a.key);
-const keys = (panel) => [...panel.querySelectorAll("[data-action]")].map((b) => b.dataset.action);
-const words = (panel) => [...panel.querySelectorAll("[data-action]")].map((b) => b.textContent.trim());
-const button = (panel, key) => panel.querySelector(`[data-action="${key}"]`);
-/** The button an action is pressed by (Share image… is a step that holds its button). */
-const pressable = (panel, key) => { const el = button(panel, key); return el.matches("button") ? el : el.querySelector("button"); };
-const pairs = (panel) => [...panel.querySelectorAll(".lit-panel__pair")].map((p) => [...p.querySelectorAll("[data-action]")].map((b) => b.dataset.action));
+const words = (nodes) => [...nodes].map((b) => b.textContent.trim());
+const act = (panel, key) => panel.querySelector(`.lit-panel__act[data-action="${key}"]`);
+const shown = (panel) => words([...panel.querySelectorAll(".lit-panel__act")].filter((b) => !b.hidden));
+const shareRow = (panel) => panel.querySelector('.lit-panel__slot[data-slot="share"]');
+const shareWords = (panel) => words(shareRow(panel).querySelectorAll("button"));
+const choiceWords = (panel) => words(panel.querySelectorAll(".lit-panel__choices button"));
+const choice = (panel, label) => [...panel.querySelectorAll(".lit-panel__choices button")].find((b) => b.textContent.trim() === label);
 
 /** The selection panel over verse `n`'s words, selected by a finger. */
 async function selectByFinger(n) {
@@ -67,76 +67,101 @@ beforeEach(() => {
   menu.chapterPage();
 });
 
-test("the list: Copy, Copy link, Share text…, and Share image… across, each with an icon, then Copy with footnotes alone; no Print", () => {
-  assert.deepEqual(KEYS, ["copy", "link", "text", "image", "footnotes"]);
-  assert.deepEqual(KEYS.map(labelOf), ["Copy", "Copy link", "Share text…", "Share image…", "Copy with footnotes"]);
-  assert.deepEqual(FLAT_ACTIONS.filter((a) => a.across).map((a) => a.icon), ["copy", "link", "share", "image"]);
-  assert.equal(FLAT_ACTIONS.find((a) => a.key === "footnotes").icon, null);
-  assert.equal(FLAT_ACTIONS.some((a) => a.key === "print"), false);
-});
-
-test("a finger's verse sheet without Study: the five, two by two with their icons, then Copy with footnotes the sheet's width (PH-16 to PH-20)", async () => {
+test("a finger's verse sheet without Study: Copy alone across the top, then Share text… and Share image… in one row, tinted, with no Print and no flyout (PH-16 to PH-20, Q170)", async () => {
   const panel = await openVerse(16, 16, { pointerType: "touch" });
   assert.equal(panel.classList.contains("lit-panel--sheet"), true, "a bottom sheet");
-  assert.equal(panel.classList.contains("lit-panel--flat"), true);
-  assert.deepEqual(keys(panel), KEYS);
-  assert.deepEqual(words(panel), KEYS.map(labelOf), "the list's words, one name per action");
-  assert.deepEqual(pairs(panel), [["copy", "link"], ["text", "image"]]);
-  assert.equal(button(panel, "footnotes").parentElement.classList.contains("lit-panel__flat"), true, "its own line");
-  for (const key of ["copy", "link", "text", "image"]) assert.ok(button(panel, key).querySelector("svg"), `${key} has its icon`);
-  assert.equal(button(panel, "footnotes").querySelector("svg"), null, "Copy with footnotes is its word alone");
-  for (const key of KEYS) assert.equal(pressable(panel, key).classList.contains("kit-btn--tinted"), true, `${key} is the kit's tinted button`);
+  assert.equal(panel.classList.contains("lit-panel--chips"), true);
+  assert.deepEqual(shown(panel), [labelOf("copy")], "Copy alone across the top");
+  assert.ok(act(panel, "copy").querySelector("svg"), "Copy has its icon");
+  assert.equal(act(panel, "copy").classList.contains("kit-btn--tinted"), true, "the kit's tinted button");
+  assert.deepEqual(shareWords(panel), [labelOf("text"), labelOf("image")], "Share's two, one name per action");
+  assert.equal(shareRow(panel).querySelector(".lit-panel__row--halves") !== null, true, "in exact halves");
   assert.equal(panel.querySelector(".lit-flyout"), null, "no flyout");
-  assert.equal(panel.querySelector(".lit-panel__slot"), null, "no rows");
+  assert.equal(panel.querySelector(".lit-panel--flat, .lit-panel__flat"), null, "no flat layout");
+  assert.equal(choiceWords(panel).length, 0, "no choices until Copy is pressed");
   assert.equal([...panel.querySelectorAll("button")].some((b) => /^Print/.test(b.textContent.trim())), false, "no Print");
 });
 
-test("each acts in one press: Copy the words, the reference, and the link; Copy link the link; Copy with footnotes the handout", async () => {
+test("Copy copies nothing: it opens Copy text, Copy link, and Copy with footnotes, with focus on Copy text; Copy text copies the words", async () => {
   const panel = await openVerse(16, 16, { pointerType: "touch" });
-  button(panel, "copy").click();
-  await until(() => clipboard.length === 1, "the copy");
+  const copy = act(panel, "copy");
+  copy.click();
+  await until(() => choiceWords(panel).length === 3, "Copy's choices");
+  assert.equal(clipboard.length, 0, "the press copied nothing");
+  assert.deepEqual(choiceWords(panel), COPY_CHOICES.map((c) => c.label));
+  assert.deepEqual(choiceWords(panel), ["Copy text", "Copy link", "Copy with footnotes"]);
+  assert.equal(copy.getAttribute("aria-expanded"), "true");
+  assert.equal(copy.hasAttribute("aria-haspopup"), false, "a disclosure, not a menu");
+  assert.equal(document.activeElement === choice(panel, "Copy text"), true, "focus on Copy text");
+  choice(panel, "Copy text").click();
+  await until(() => clipboard.length === 1, "the text");
   assert.match(clipboard[0], /\n— John 3:16 \(LIT\)\nhttp:\/\/localhost\/john-3#v16$/);
-  await until(() => button(panel, "copy").textContent.trim() === "Copied", "Copy's word");
-  button(panel, "link").click();
-  await until(() => clipboard.length === 2, "the link");
-  assert.equal(clipboard[1], "http://localhost/john-3#v16");
-  button(panel, "footnotes").click();
-  await until(() => clipboard.length === 3, "the handout");
-  assert.match(clipboard[2], /John 3:16/);
-  assert.match(clipboard[2], /http:\/\/localhost\/john-3#v16/);
 });
 
-test("Share text… hands the share sheet the words and the link; with no share sheet it isn't drawn, and Share image… keeps its pair", async () => {
+test("Copy link copies the link and Copy with footnotes the handout", async () => {
   let panel = await openVerse(16, 16, { pointerType: "touch" });
-  button(panel, "text").click();
+  act(panel, "copy").click();
+  await until(() => choice(panel, "Copy link"), "Copy's choices");
+  choice(panel, "Copy link").click();
+  await until(() => clipboard.length === 1, "the link");
+  assert.equal(clipboard[0], "http://localhost/john-3#v16");
+  menu.chapterPage();
+  panel = await openVerse(16, 16, { pointerType: "touch" });
+  act(panel, "copy").click();
+  await until(() => choice(panel, "Copy with footnotes"), "Copy's choices");
+  choice(panel, "Copy with footnotes").click();
+  await until(() => clipboard.length === 2, "the handout");
+  assert.match(clipboard[1], /John 3:16/);
+  assert.match(clipboard[1], /http:\/\/localhost\/john-3#v16/);
+});
+
+test("Escape in Copy's choices puts them away and returns focus to Copy; a second Escape closes the sheet", async () => {
+  const panel = await openVerse(16, 16, { pointerType: "touch" });
+  const copy = act(panel, "copy");
+  copy.click();
+  await until(() => choiceWords(panel).length === 3, "Copy's choices");
+  choice(panel, "Copy text").dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  assert.equal(choiceWords(panel).length, 0);
+  assert.equal(copy.getAttribute("aria-expanded"), "false");
+  assert.equal(document.activeElement === copy, true, "focus back on Copy");
+  assert.equal(currentPanel() !== null, true, "the sheet stays");
+  copy.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  await settle(20);
+  assert.equal(currentPanel(), null, "the second Escape closes it");
+});
+
+test("Share text… hands the share sheet the words and the link; with no share sheet it isn't drawn, and Share image… is the row's alone", async () => {
+  let panel = await openVerse(16, 16, { pointerType: "touch" });
+  [...shareRow(panel).querySelectorAll("button")].find((b) => b.textContent.trim() === "Share text…").click();
   await until(() => shared.length === 1, "the share sheet");
   assert.equal(shared[0].url, "http://localhost/john-3#v16");
   assert.match(shared[0].text, /John 3:16 \(LIT\)/);
   shareSheet(false);
   menu.chapterPage();
   panel = await openVerse(16, 16, { pointerType: "touch" });
-  assert.deepEqual(keys(panel), ["copy", "link", "image", "footnotes"]);
-  assert.deepEqual(pairs(panel), [["copy", "link"], ["image"]]);
+  assert.deepEqual(shareWords(panel), ["Share image…"]);
+  assert.equal(shareRow(panel).querySelector(".lit-panel__row--halves"), null, "alone, the row's width");
 });
 
-test("the selection panel, opened by a finger without Study, holds the same five", async () => {
+test("the selection panel, opened by a finger without Study, holds the same: Copy, then Share's two", async () => {
   const panel = await selectByFinger(16);
   assert.ok(panel, "the selection panel opened");
-  assert.equal(panel.classList.contains("lit-panel--flat"), true);
-  assert.deepEqual(keys(panel), KEYS);
-  assert.deepEqual(words(panel), KEYS.map(labelOf));
+  assert.deepEqual(shown(panel), ["Copy"]);
+  assert.deepEqual(shareWords(panel), ["Share text…", "Share image…"]);
+  act(panel, "copy").click();
+  await until(() => choiceWords(panel).length >= 3, "Copy's choices");
+  assert.deepEqual(choiceWords(panel).slice(0, 3), ["Copy text", "Copy link", "Copy with footnotes"]);
+  assert.equal(clipboard.length, 0, "the press copied nothing");
 });
 
-test("with Study's preview on a finger keeps Study's chips, and a mouse keeps Copy and Share… at any width", async () => {
+test("with Study's preview on a finger keeps the same chips, and a mouse keeps Copy and Share… at any width", async () => {
   document.documentElement.dataset.desk = "on";
   let panel = await openVerse(16, 16, { pointerType: "touch" });
   assert.equal(panel.classList.contains("lit-panel--chips"), true);
-  assert.equal(panel.classList.contains("lit-panel--flat"), false);
   assert.ok(panel.querySelector('.lit-panel__slot[data-slot="share"]'), "Share's row");
   delete document.documentElement.dataset.desk;
   menu.chapterPage();
   panel = await openVerse(16, 16, { pointerType: "mouse" });
-  assert.equal(panel.classList.contains("lit-panel--flat"), false);
   assert.equal(panel.classList.contains("lit-panel--chips"), false);
 });
 

@@ -6,8 +6,11 @@
 // answers `lit:panel-actions` with `action(key, …)` and `place(key, …)`).
 // Featherboa's "Beside scripture" (SITE-FEATHERBOA.md; BS-01 to BS-09): four
 // across the top, each doing its usual thing in one press and then showing its
-// choices beneath; then the rows, Show in Notebook last. The selection panel
-// has the same actions under the same names, in the same order (BS-09).
+// choices beneath (Copy alone only opens its choices: Copy text, Copy link,
+// Copy with footnotes, Q170); then the rows, Show in Notebook last. The
+// selection panel has the same actions under the same names, in the same order
+// (BS-09). A finger's panel without Study is the same list with Study's
+// actions absent: Copy alone across the top, then Share's two.
 //
 // Pure, with no DOM and no imports, so shared reader code imports it (it never
 // imports Study's code) and a test holds both panels to it.
@@ -32,10 +35,16 @@ export const ROW_ACTIONS = Object.freeze([
   Object.freeze({ key: "notebook", label: "Show in Notebook", icon: "notebook", study: true }),
 ]);
 
-/** Copy's choices, shown once its press has copied the text (E39's three copies). */
+/**
+ * Copy's choices, shown when it is pressed (BVJ, Q170, 2026-11-28): Copy copies
+ * nothing itself, it only opens these three, in this order. "copytext" is the
+ * key of Copy text, since "text" is Share text…'s; its run is the copies'
+ * `text`.
+ */
 export const COPY_CHOICES = Object.freeze([
-  Object.freeze({ key: "link", label: "Copy link" }),
-  Object.freeze({ key: "footnotes", label: "Copy with footnotes" }),
+  Object.freeze({ key: "copytext", label: "Copy text", run: "text" }),
+  Object.freeze({ key: "link", label: "Copy link", run: "link" }),
+  Object.freeze({ key: "footnotes", label: "Copy with footnotes", run: "footnotes" }),
 ]);
 
 /** Under Copy's choices, for a single verse set in parts. */
@@ -50,25 +59,6 @@ export const SHARE_ITEMS = Object.freeze([
   Object.freeze({ key: "text", label: "Share text…" }),
   Object.freeze({ key: "image", label: "Share image…" }),
   Object.freeze({ key: "print", label: "Print…", study: true }),
-]);
-
-/**
- * Where Study is off (a phone, a tablet, or a computer without its preview),
- * a finger's panel holds five actions, flat (SITE-FEATHERBOA.md, "The
- * phone," "Beside the text"; BS-10, PH-16 to PH-20): Copy, Copy link, Share
- * text…, and Share image… across (`across`), two by two with an icon beside
- * each word, then Copy with footnotes the panel's width, its word alone. No
- * Print, which is Study's, and no Share… group: a phone's own
- * share sheet prints. Keys and icons only, since the words are the lists'
- * (labelOf), one name per action everywhere; `copy` is Copy, which copies
- * the text.
- */
-export const FLAT_ACTIONS = Object.freeze([
-  Object.freeze({ key: "copy", icon: "copy", across: true }),
-  Object.freeze({ key: "link", icon: "link", across: true }),
-  Object.freeze({ key: "text", icon: "share", across: true }),
-  Object.freeze({ key: "image", icon: "image", across: true }),
-  Object.freeze({ key: "footnotes", icon: null, across: false }),
 ]);
 
 // Every key is one action's, across the four lists, so one lookup names any.

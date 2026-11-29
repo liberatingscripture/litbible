@@ -14,15 +14,16 @@
 // 2. Verse menu — tapping a verse number opens the verse's actions, from the
 //    one list (src/lib/verse-actions.mjs): Highlight, Note, Bookmark (Study's)
 //    and Copy across the top, each showing its choices beneath once pressed
-//    (Copy's are Copy link and Copy with footnotes), then Add to sheet…, Add
+//    (Copy copies nothing itself: it opens Copy text, Copy link, and Copy
+//    with footnotes, Q170), then Add to sheet…, Add
 //    to collection… (Study's), Share… (Share text… / Share image…, and
 //    Study's Print), and Show in Notebook (Study's). Tapping more verse
 //    numbers while the menu is open extends the selection to a range (e.g.
 //    John 3:16–18). Its layout follows the input: a finger gets chips, a
 //    mouse the rows of a computer's menu. Where Study is off (a phone, a
-//    tablet), a finger gets five actions flat instead (BS-10): Copy, Copy
-//    link, Share text…, Share image…, and Copy with footnotes, on a phone
-//    as a sheet at the thumb (bottom-sheet.js).
+//    tablet), a finger gets the same chips with Study's actions absent
+//    (BS-10): Copy across the top, then Share text… and Share image… in a
+//    row, on a phone as a sheet at the thumb (bottom-sheet.js).
 // 3. Footnotes — tapping a footnote letter opens the note in the margin
 //    beside its line, or a popover where there is no margin (a bottom sheet
 //    on small screens), with "In the notes ↓" (margin-footnote.js).
@@ -47,9 +48,8 @@ import { makeDraggable, pinToScreen } from "./panel-drag.js";
 import { openFootnote } from "./margin-footnote.js";
 import { iconNode } from "../lib/icons.mjs";
 import { flyoutRow } from "./panel-flyout.js";
-import { COPY_CHOICES, FLAT_ACTIONS, PARTS_LABEL, labelOf, panelShift } from "../lib/verse-actions.mjs";
+import { COPY_CHOICES, PARTS_LABEL, labelOf, panelShift } from "../lib/verse-actions.mjs";
 import {
-  COPY_FAILED,
   PANEL_EDGE,
   copyButton,
   copyToClipboard,
@@ -58,7 +58,6 @@ import {
   placeBesideTouchSelection,
   placeClearOfSelection,
   pointerType,
-  say,
   snapToWords,
   verseActions,
   withReference,
@@ -580,7 +579,7 @@ async function copyRichLater(markedPromise) {
 /**
  * A "Share text…" button for the native share sheet, or null where there is
  * none: a menu's row in the Share… flyout, a tinted chip in a finger's chips
- * (with `icon` where Study is off, flatActions).
+ * (with `icon` when one is given).
  */
 function shareButton(ref, url, getText, { level = "row", icon = null } = {}) {
   if (!navigator.share) return null;
@@ -626,80 +625,18 @@ function offerActions(panel, detail) {
   );
 }
 
-/** A top button's icon and word, swapped in place ("Copy", then "Copied"). */
-function sayOn(button, word, icon) {
-  button.replaceChildren(iconNode(icon), word);
-}
-
-/** Whether Study is switched on (a computer with the preview), whose actions a panel then takes. */
-const studyOn = () => document.documentElement.dataset.desk === "on";
-
-/**
- * Where Study is off (a phone, a tablet, a computer without the preview), a
- * finger's panel holds five actions, flat (FLAT_ACTIONS in verse-actions.mjs;
- * SITE-FEATHERBOA.md, "Beside the text"; BS-10, PH-16 to PH-20): Copy and
- * Copy link, then Share text… and Share image…, two by two with an icon
- * beside each word, then Copy with footnotes the panel's width. Each does its
- * thing in one press. No Share… group and no Print: a phone's own share sheet
- * prints. A single verse set in parts keeps "Or copy one part" under them.
- * The words are the lists' (labelOf), so an action has one name everywhere.
- * Returns what panelActions returns, for `lit:panel-actions`, which nothing
- * answers without Study.
- */
-function flatActions(panel, { ref, url, copies, shareText, image, parts = null, acting = () => {} }) {
-  panel.classList.add("lit-panel--flat");
-  const level = "tinted";
-  const runs = { copy: copies.text, link: copies.link, footnotes: copies.footnotes };
-  const made = new Map();
-  for (const a of FLAT_ACTIONS) {
-    let node;
-    if (a.key === "text") {
-      node = shareButton(ref, url, () => {
-        acting();
-        return shareText();
-      }, { level, icon: a.icon });
-    } else if (a.key === "image") {
-      node = imageStep({
-        content: image.content,
-        onStart: () => image.onStart?.(),
-        onDone: closePanel,
-        level,
-        icon: a.icon,
-      });
-    } else {
-      node = copyButton(labelOf(a.key), () => {
-        acting();
-        return runs[a.key]();
-      }, { level, icon: a.icon });
-    }
-    if (!node) continue; // Share text… where the browser has no share sheet
-    node.dataset.action = a.key;
-    made.set(a.key, node);
-  }
-  const box = document.createElement("div");
-  box.className = "lit-panel__flat";
-  const across = FLAT_ACTIONS.filter((a) => a.across).map((a) => made.get(a.key));
-  for (let i = 0; i < across.length; i += 2) {
-    const pair = document.createElement("div");
-    pair.className = "lit-panel__pair";
-    pair.append(...across.slice(i, i + 2).filter(Boolean));
-    if (pair.childElementCount) box.append(pair);
-  }
-  box.append(...FLAT_ACTIONS.filter((a) => !a.across).map((a) => made.get(a.key)).filter(Boolean));
-  panel.append(box, ...(parts?.() ?? []));
-  return { action: () => null, place: () => {} };
-}
-
 /**
  * The actions the verse menu and the selection panel both offer, built from
  * the one list (src/lib/verse-actions.mjs) through `verseActions`
- * (panel-pieces.js), and appended to `panel`. Copy across the top copies the
- * text in one press and then shows Copy link, Copy with footnotes, and a
- * single verse's parts beneath it. Share… is a row: a flyout of Share text…
+ * (panel-pieces.js), and appended to `panel`. Copy across the top copies
+ * nothing: a press opens its choices beneath it, Copy text, Copy link, and
+ * Copy with footnotes, then a single verse's parts, with focus on Copy text
+ * (Escape puts them away and focus back on Copy). Share… is a row: a flyout of Share text…
  * (where the browser has a share sheet) and Share image…, whose questions take
  * its place inside the flyout (E111), and Study's Print, a step the same way;
  * a finger's chips keep them flat, Share text… and Share image… in one row.
- * Where Study is off a finger gets flatActions' five instead.
+ * Where Study is off a finger gets the same chips, with Study's actions absent:
+ * Copy across the top, then Share's two.
  * Returns the `action` and `place` that `lit:panel-actions` hands Study.
  *
  * @param {HTMLElement} panel
@@ -713,7 +650,6 @@ function flatActions(panel, { ref, url, copies, shareText, image, parts = null, 
  *   dragged it, for placing it again when its choices change its height.
  */
 function panelActions(panel, { touch, ref, url, copies, shareText, image, parts = null, acting = () => {}, pointerFocus = true, trigger, moved }) {
-  if (touch && !studyOn()) return flatActions(panel, { ref, url, copies, shareText, image, parts, acting });
   const level = touch ? "tinted" : "plain";
   const acts = verseActions({
     chips: touch,
@@ -732,33 +668,25 @@ function panelActions(panel, { touch, ref, url, copies, shareText, image, parts 
   });
   panel.append(acts.top, ...acts.rows);
 
-  // Copy: the text, at once (words, reference and link, in both clipboard
-  // flavors), then its choices beneath. Its word says what the press did.
+  // Copy: only opens its choices (Q170), Copy text first, then Copy link and
+  // Copy with footnotes, then a single verse's parts. A choice copies, says
+  // "Copied" (or why not, on itself), and closes the panel (copyButton).
   const copy = acts.action(
     "copy",
-    async ({ show }) => {
-      acting();
-      const done = await copies.text();
-      if (done !== false) {
-        sayOn(copy, "Copied", "check");
-        say("Copied.");
-      }
-      const failed = document.createElement("p");
-      failed.className = "lit-panel__hint";
-      failed.setAttribute("role", "alert");
-      failed.textContent = COPY_FAILED;
-      show([
-        ...(done === false ? [failed] : []),
+    ({ show }) => {
+      const choices = [
         ...COPY_CHOICES.map((c) =>
           copyButton(c.label, () => {
             acting();
-            return copies[c.key]();
+            return copies[c.run]();
           }, { level }),
         ),
         ...(parts?.() ?? []),
-      ]);
+      ];
+      show(choices);
+      choices[0].focus();
     },
-    { reset: () => sayOn(copy, labelOf("copy"), "copy") },
+    { escapeBack: true },
   );
 
   // Share…: Share text…, Share image…, and Study's Print once it answers.
