@@ -86,7 +86,7 @@ test("More's View group holds four switches, all on by default, after Open in th
     "Verse and chapter numbers": "true",
     "Footnote letters": "true",
     "Key terms": "true",
-    "My highlights": "true",
+    "Highlights": "true",
   });
   const lines = [...more().querySelectorAll('[role^="menuitem"]')].map((b) => b.dataset.key);
   assert.deepEqual(lines, ["open", "view-vn", "view-fn", "view-terms", "view-highlights", "close"]);
@@ -101,7 +101,7 @@ test("a press turns that mark off and on in its own tab, and leaves More open", 
 
   item("Footnote letters").click();
   item("Key terms").click();
-  item("My highlights").click();
+  item("Highlights").click();
   assert.deepEqual([...tab.hidden], ["vn", "fn", "terms", "highlights"]);
 
   item("Verse and chapter numbers").click();
@@ -143,24 +143,24 @@ test("More opens showing what its tab shows now, and reads the switches again wh
 
 test("“Hide my marks” hides highlights in every tab; checking the switch brings them back", () => {
   const pane = rowWith(() => [viewGroup(tab)]);
-  assert.equal(checked()["My highlights"], "true");
+  assert.equal(checked()["Highlights"], "true");
   setHideAll(true); // the key H
   assert.equal(allHidden(), true);
   pane.refreshMenus();
-  assert.equal(checked()["My highlights"], "false", "nothing is drawn now");
+  assert.equal(checked()["Highlights"], "false", "nothing is drawn now");
   assert.equal(tab.isOn("highlights"), true, "the tab's own switch is as it was");
 
-  item("My highlights").click();
+  item("Highlights").click();
   assert.equal(allHidden(), false, "asking for highlights shows highlights again");
   assert.equal(getSetting("highlights"), "on");
-  assert.equal(checked()["My highlights"], "true");
+  assert.equal(checked()["Highlights"], "true");
   assert.equal(tab.isOn("highlights"), true);
 
   // Off in this tab and hidden everywhere: one press turns both around.
   tab.hidden.add("highlights");
   setHideAll(true);
   pane.refreshMenus();
-  item("My highlights").click();
+  item("Highlights").click();
   assert.equal(tab.isOn("highlights"), true);
   assert.equal(allHidden(), false);
 });
@@ -168,16 +168,16 @@ test("“Hide my marks” hides highlights in every tab; checking the switch bri
 test("a browser that can't draw highlights gets the line unavailable, with the reason seen and heard, and the arrows pass over it", () => {
   highlights(false);
   rowWith(() => [viewGroup(tab)]);
-  const b = item("My highlights");
+  const b = item("Highlights");
   assert.equal(b.getAttribute("aria-disabled"), "true");
   assert.equal(b.querySelector(".desk-tabmenu__hint").textContent, NO_HIGHLIGHTS);
   b.click();
   assert.equal(tab.isOn("highlights"), true, "a press changes nothing");
   const note = document.getElementById(more().getAttribute("aria-describedby"));
-  assert.match(note.textContent, /My highlights is unavailable: this browser can’t draw them\./);
+  assert.match(note.textContent, /Highlights is unavailable: this browser can’t draw them\./);
   item("Key terms").focus();
   key(item("Key terms"), "ArrowDown");
-  assert.equal(document.activeElement?.dataset?.key, "close", "past My highlights, to Close");
+  assert.equal(document.activeElement?.dataset?.key, "close", "past Highlights, to Close");
 });
 
 test("Escape closes More and gives focus back to its button", () => {
@@ -230,7 +230,7 @@ test("a LIT tab gives More its View group, then “Open on its page” in a new 
   document.body.replaceChildren(made.el);
   const [view, page, ...rest] = made.moreLines();
   assert.equal(view.heading, VIEW_HEADING);
-  assert.deepEqual(view.lines.map((l) => l.label), ["Verse and chapter numbers", "Footnote letters", "Key terms", "My highlights"]);
+  assert.deepEqual(view.lines.map((l) => l.label), ["Verse and chapter numbers", "Footnote letters", "Key terms", "Highlights"]);
   assert.equal(page.label, "Open on its page");
   assert.equal(page.href, "/john-3/", "the passage the field names");
   assert.equal(page.newTab, true);
@@ -251,7 +251,7 @@ test("two LIT tabs open at once show different marks, each from its own View", a
 
   const rowA = rowWith(() => a.moreLines());
   item("Verse and chapter numbers").click();
-  item("My highlights").click();
+  item("Highlights").click();
   assert.deepEqual(a.asked, [["vn", false], ["highlights", false]], "the page hears each change, to keep with the tab");
   assert.deepEqual(marksOn(a.el), ["off", null, null, "off"]);
   assert.deepEqual(marksOn(b.el), [null, null, "off", null], "the other tab is as it was");

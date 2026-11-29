@@ -199,7 +199,7 @@ test("an annotation the notebook didn't make is reported, not guessed at", () =>
 test("the Markdown file reads as the mocked file does", () => {
   const md = toMarkdown(everything, opts);
   const lines = md.split("\n");
-  assert.equal(lines[0], "# My LIT notebook");
+  assert.equal(lines[0], "# LIT notebook");
   assert.equal(lines[1], "<!-- lit-notebook 1 · saved 2026-10-12 12:04 · 2026-10-12T12:04:00.000Z -->");
   assert.match(md, /^## Romans 8:3–4\n<!-- lit:id=00000000-0000-4000-8000-\d{12} modified=2026-09-12T08:00:00\.000Z -->\nhttps:\/\/litbible\.net\/romans-8\/#v3-4\nNote · 2026-09-12 · Labels: Prayer\n\n> rendered a verdict\n\nSelf-preservation as the drive\nto protect my standing\./m);
   assert.match(md, /^## John 3:16$/m);
@@ -314,7 +314,7 @@ test("a note missing from the file is never deleted", () => {
 
 test("a new well-formed entry becomes a new note; a malformed one goes to the problems with its line", () => {
   const text = [
-    "# My LIT notebook",
+    "# LIT notebook",
     "",
     "## 1 Cor 13:4–7",
     "> Love is patient",
@@ -357,7 +357,7 @@ test("a new well-formed entry becomes a new note; a malformed one goes to the pr
 
 test("a new entry on a glossary entry or an article is read from its link", () => {
   const text = [
-    "# My LIT notebook",
+    "# LIT notebook",
     "## Glossary: Flesh",
     "https://litbible.net/glossary/#flesh-body",
     "Note · 2026-10-01",
@@ -376,8 +376,20 @@ test("a new entry on a glossary entry or an article is read from its link", () =
   assert.equal(back.records[1].article, "some-article");
 });
 
+test("a Markdown file under the old title “My LIT notebook” is still recognized and parsed", () => {
+  const withHeader = "# My LIT notebook\n<!-- lit-notebook 1 · saved 2026-10-12 12:04 · 2026-10-12T12:04:00.000Z -->\n## Romans 8:1\nNote · 2026-10-01\n\nHello.\n";
+  const withoutHeader = "# My LIT notebook\n## Romans 8:1\nNote · 2026-10-01\n\nHello.\n";
+  for (const text of [withHeader, withoutHeader]) {
+    const back = parseImport(text, { local: [], ctx });
+    assert.equal(back.kind, "markdown");
+    assert.deepEqual(back.problems, []);
+    assert.equal(back.records.length, 1);
+    assert.equal(back.records[0].body, "Hello.");
+  }
+});
+
 test("a Markdown entry with an unknown id and kind Note keeps that id, so a second import matches it", () => {
-  const text = `# My LIT notebook\n## Romans 8:1\n<!-- lit:id=11111111-1111-4111-8111-111111111111 -->\nNote · 2026-10-01\n\nHello.\n`;
+  const text = `# LIT notebook\n## Romans 8:1\n<!-- lit:id=11111111-1111-4111-8111-111111111111 -->\nNote · 2026-10-01\n\nHello.\n`;
   const first = parseImport(text, { local: [], ctx });
   assert.equal(first.records[0].id, "11111111-1111-4111-8111-111111111111");
   const second = planImport(first.records, parseImport(text, { local: first.records, ctx }).records, {});
@@ -433,7 +445,7 @@ for (const oldName of ["ribbon", "bookmark"]) {
   test(`4d: Markdown says a plain Note for one marked ${oldName}, and an old copy's “Note (${oldName})” reads as note`, () => {
     const old = make("note", { bookKey: "luke", chapter: 15, verse: 20, endVerse: 20, body: "Ran to meet him.", marker: oldName });
     assert.match(toMarkdown([old], opts), /^Note · /m);
-    const text = `# My LIT notebook
+    const text = `# LIT notebook
 ## Luke 15:20
 Note (${oldName}) · 2026-10-01
 
@@ -455,7 +467,7 @@ test("an unknown marker is still skipped from a backup, and is a plain note from
   assert.equal(out.skipped[0].record, spark);
   assert.equal(out.skipped[0].reason, "It has a marker the notebook doesn’t know.");
   assert.match(out.skipped[0].detail, /^Marker "spark" is not one of note, emphasis, question, heart, lightbulb, flame\.$/);
-  const text = "# My LIT notebook\n## Luke 15:20\nNote (spark) · 2026-10-01\n\nRan to meet him.\n";
+  const text = "# LIT notebook\n## Luke 15:20\nNote (spark) · 2026-10-01\n\nRan to meet him.\n";
   const unknown = parseImport(text, { local: [], ctx });
   assert.equal(unknown.records[0].marker, "note", "an unknown marker in Markdown is a plain note, as before");
 });
@@ -791,7 +803,7 @@ test("an annotation list that isn't a list is a problem, not a throw (BA9)", () 
 });
 
 test("a Markdown file of 80,000 headings is read in linear time (BA10)", () => {
-  const text = ["# My LIT notebook", ...Array.from({ length: 80000 }, () => "## Romans 8:3")].join("\n");
+  const text = ["# LIT notebook", ...Array.from({ length: 80000 }, () => "## Romans 8:3")].join("\n");
   const start = performance.now();
   const back = parseImport(text, { local: [], ctx });
   const ms = performance.now() - start;

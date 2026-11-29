@@ -19,7 +19,7 @@ import assert from "node:assert/strict";
 import { settle, resetDom } from "./helpers/browser-env.mjs";
 
 const { createSidebar, sidebarLists, RECENT } = await import("../src/scripts/desk/sidebar.js");
-const { DESK_STAGE, FEEDBACK_HREF, FEEDBACK_LABEL, HELP_HREF, BACKUP_HREF } = await import("../src/lib/desk-first-use.mjs");
+const { DESK_STAGE, FEEDBACK_HREF, FEEDBACK_LABEL, HELP_HREF } = await import("../src/lib/desk-first-use.mjs");
 const { KEPT_HERE, BACK_UP } = await import("../src/lib/desk-reminder.mjs");
 const { QUIET_KINDS } = await import("../src/lib/desk-store-core.mjs");
 const { SLOT_EVENT } = await import("../src/lib/desk-sync-link.mjs");
@@ -553,7 +553,7 @@ test("the foot: New… and Help, the badge, then the Notebook's foot line, which
   const backUp = line.querySelector(".desk-panel__backup");
   assert.equal(backUp.hidden, false, "a notebook with records can be backed up");
   assert.equal(backUp.textContent, BACK_UP);
-  assert.equal(backUp.getAttribute("href"), BACKUP_HREF);
+  assert.equal(backUp.localName, "button", "it opens the Back up window");
   assert.ok(line.querySelector("[data-desk-sync-slot]"), "the sync's slot, as the panel's");
   side.destroy();
 

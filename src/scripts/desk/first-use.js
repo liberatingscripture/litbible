@@ -29,7 +29,7 @@
 // steps about keeping.
 
 import {
-  BACKUP_HREF, DESK_TOUR_KEY, NEW_HERE, SHEET_TOUR_KEY, START_HERE, TOUR_KEY,
+  DESK_TOUR_KEY, NEW_HERE, SHEET_TOUR_KEY, START_HERE, TOUR_KEY,
   footLine, parseTourState, startHereShown, withNever,
 } from "../../lib/desk-first-use.mjs";
 import { BACK_UP } from "../../lib/desk-reminder.mjs";
@@ -160,9 +160,18 @@ export function createFootLine({ store, now = () => new Date() }) {
   }
   const line = el("p", "desk-panel__foot-line");
   const text = el("span", "desk-panel__foot-text");
-  const backUp = el("a", "kit-inline desk-panel__backup", BACK_UP);
-  backUp.href = BACKUP_HREF;
+  const backUp = el("button", "kit-inline desk-panel__backup", BACK_UP);
+  backUp.type = "button";
   backUp.hidden = true;
+  // The window's code is fetched only now, so the shell's first load stays small.
+  backUp.addEventListener("click", async () => {
+    try {
+      const { openBackup } = await import("./backup-window.js");
+      await openBackup({ store, trigger: backUp });
+    } catch (err) {
+      console.error("Study: the Back up window couldn’t open", err);
+    }
+  });
   line.append(text, " ", backUp);
   // A browser that syncs draws its status line here (sync/status-line.js,
   // which no other browser loads), in the line's place: the line's own words

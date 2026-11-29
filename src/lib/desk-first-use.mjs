@@ -20,7 +20,6 @@ import { numberWord } from "./desk-wording.mjs";
 
 export * from "./desk-reminder.mjs";
 
-export const BACKUP_HREF = "/notebook/#backup";
 export const HELP_HREF = "/study/help/";
 export const WAYS_HREF = "/study/help/#ways-to-keep";
 export const CONTACT_HREF = "/contact/";

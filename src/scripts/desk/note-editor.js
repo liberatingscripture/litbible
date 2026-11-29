@@ -116,7 +116,7 @@ export function openNoteEditor({
         ).join("")}
       </div>
     </fieldset>
-    <label class="sr-only" for="deskEditorBody${n}">My note</label>
+    <label class="sr-only" for="deskEditorBody${n}">Note</label>
     <textarea class="desk-editor__body" id="deskEditorBody${n}" rows="4" placeholder="Write your note…"></textarea>
     <p class="desk-editor__error" role="alert" hidden></p>
     <div class="desk-editor__actions">

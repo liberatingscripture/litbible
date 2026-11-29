@@ -11,7 +11,7 @@ import assert from "node:assert/strict";
 import { settle, window as happyWindow } from "./helpers/browser-env.mjs";
 
 import {
-  BACKUP_HREF, BACK_UP, KEPT_HERE, KEPT_LINKED, NEW_HERE, START_HERE, TOUR_KEY, withNever, withSeen,
+  BACK_UP, KEPT_HERE, KEPT_LINKED, NEW_HERE, START_HERE, TOUR_KEY, withNever, withSeen,
 } from "../src/lib/desk-first-use.mjs";
 import { SERVICES, SLOT_EVENT, SYNC_META, makeLink } from "../src/lib/desk-sync-link.mjs";
 
@@ -82,8 +82,8 @@ test("the foot line, with something kept and no backup due: the same words, and 
   assert.equal(words(), KEPT_HERE);
   assert.equal(backUp().hidden, false);
   assert.equal(backUp().textContent, BACK_UP);
-  assert.equal(backUp().getAttribute("href"), BACKUP_HREF);
-  assert.equal(backUp().getAttribute("href"), "/notebook/#backup");
+  assert.equal(backUp().localName, "button", "it opens a window, so it isn’t a link");
+  assert.equal(backUp().hasAttribute("href"), false);
   assert.equal(line.el.hasAttribute("data-due"), false);
 });
 

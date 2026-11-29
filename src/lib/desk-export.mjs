@@ -190,7 +190,7 @@ export function webAnnotationCollection(records, { exported = isoNow(), contentV
   return {
     "@context": ANNO_CONTEXT,
     type: "AnnotationCollection",
-    label: "My LIT notebook",
+    label: "LIT notebook",
     created: exported,
     total: items.length,
     first: { type: "AnnotationPage", items },
@@ -204,7 +204,7 @@ export function toWebAnnotation(records, opts) {
 
 /* ── Markdown ────────────────────────────────────────────────────────── */
 
-const MD_TITLE = "# My LIT notebook";
+const MD_TITLE = "# LIT notebook";
 const MD_END = "<!-- lit-notebook end -->";
 // An entry's comment carries its record's `modified` (BA1), so opening an
 // older copy can tell an edit made in the file from words changed here since.
@@ -633,7 +633,7 @@ export function parseImport(text, opts = {}) {
     if (isAnnotation(data)) return parseAnnotations(data);
     return { kind: "unknown", records: [], problems: [fail(null, "This isn’t a notebook file this page knows how to open.")], notes: [] };
   }
-  if (/^\s*#\s+My LIT notebook\b/m.test(source) || /<!--\s*lit-notebook\b/.test(source)) return parseMarkdown(source, opts);
+  if (/^\s*#\s+(?:My )?LIT notebook\b/m.test(source) || /<!--\s*lit-notebook\b/.test(source)) return parseMarkdown(source, opts);
   return { kind: "unknown", records: [], problems: [fail(null, "This isn’t a notebook file this page knows how to open.")], notes: [] };
 }
 

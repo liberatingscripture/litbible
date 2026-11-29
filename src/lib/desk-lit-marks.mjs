@@ -24,7 +24,7 @@ export const LIT_MARKS = [
   { id: "vn", label: "Verse and chapter numbers", name: "verse numbers" },
   { id: "fn", label: "Footnote letters", name: "footnote letters" },
   { id: "terms", label: "Key terms", name: "key terms" },
-  { id: "highlights", label: "My highlights", name: "highlights" },
+  { id: "highlights", label: "Highlights", name: "highlights" },
 ];
 
 export const MARK_IDS = LIT_MARKS.map((mark) => mark.id);

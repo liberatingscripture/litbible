@@ -60,7 +60,7 @@ export function mountBackup(el, { store, ctx, linked = false, account = true }) 
     <ul class="desk-backup__formats" data-backup-main></ul>
     <p class="desk-backup__account" data-backup-account hidden><a href="${ACCOUNT_HREF}">${ACCOUNT_LINE}</a></p>
     <h3 class="desk-np__h3" id="deskOtherTitle">Other formats</h3>
-    <p>These are for reading, editing, or other tools. They aren’t backups, and the notebook page can’t restore everything from them.</p>
+    <p>These are for reading, editing, or other tools. They aren’t backups, and Study can’t restore everything from them.</p>
     <ul class="desk-backup__formats" data-backup-other></ul>
     <h3 class="desk-np__h3" id="deskOpenTitle">Merge a backup into this notebook</h3>
     <p>Adds what the backup holds to this notebook, keeping the newer copy of anything that’s in both. Nothing here is removed, and anything deleted since the backup stays deleted.</p>

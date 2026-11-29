@@ -115,7 +115,7 @@ export function greekNotesSwitch() {
   box.type = "checkbox";
   box.checked = greekNotesOn();
   box.dataset.greekNotes = "";
-  label.append(box, document.createTextNode("My Notes"));
+  label.append(box, document.createTextNode("Notes"));
   return label;
 }
 

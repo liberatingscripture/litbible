@@ -21,9 +21,7 @@ const ALLOWED = [{ file: "src/pages/about.astro", why: "BVJ's own story, in the 
 /** Files whose words wait for their surface's phase, by phase. */
 export const LATER = new Map([
   ["src/lib/desk-account-words.mjs", 13], // signing in and the account
-  ["src/lib/desk-export.mjs", 10], // the Notebook
   ["src/lib/desk-first-use.mjs", 13], // first visit, the tours, and help
-  ["src/lib/desk-lit-marks.mjs", 10], // the Notebook
   ["src/lib/desk-print-part.mjs", 11], // Sheets
   ["src/pages/account/connect.astro", 13], // signing in and the account
   ["src/pages/collections.astro", 11], // collections
@@ -37,9 +35,7 @@ export const LATER = new Map([
   ["src/scripts/desk/collections/collection-sheet.js", 11], // collections
   ["src/scripts/desk/collections/collection-view.js", 11], // collections
   ["src/scripts/desk/kept-list.js", 10], // the Notebook
-  ["src/scripts/desk/note-editor.js", 10], // the Notebook
   ["src/scripts/desk/notebook-page.js", 10], // the Notebook
-  ["src/scripts/desk/notebook-search.js", 10], // the Notebook
   ["src/scripts/desk/sheets/add-bar.js", 11], // Sheets
   ["src/scripts/desk/sheets/insert-menu.js", 11], // Sheets
   ["src/scripts/desk/sheets/my-sheets.js", 11], // Sheets

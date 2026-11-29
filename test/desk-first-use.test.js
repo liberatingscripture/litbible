@@ -11,7 +11,7 @@ import {
   CONTACT_HREF, DESK_STAGE, DESK_TOUR_LINK, DESK_TOUR_PARTS, DESK_TOUR_STEPS, REMIND_AFTER_DAYS, SAFARI_LINE,
   DESK_TOUR_KEY, SHEET_TOUR_KEY, SHEET_TOUR_LINK, SHEET_TOUR_PAGE_LINK, SHEET_TOUR_PARTS, SHEET_TOUR_STEPS,
   TOUR_KEY, TOUR_LINK, TOUR_PARTS, TOUR_STEPS,
-  BACKUP_HREF, BACK_UP, KEPT_HERE, KEPT_LINKED, NEW_HERE, SHOW_ME_HOW, START_HERE,
+  BACK_UP, KEPT_HERE, KEPT_LINKED, NEW_HERE, SHOW_ME_HOW, START_HERE,
   FEEDBACK_HREF, FEEDBACK_LABEL, agoPhrase, backupDue, daysSince, footLine, isDesktopSafari, localDay, parseTourState, planTour, readLastExport,
   savedLine, startHereShown, stepBody, tourOffer, withLater, withNever, withOffered, withSeen,
 } from "../src/lib/desk-first-use.mjs";
@@ -44,7 +44,6 @@ test("the foot line's words: where the notebook is kept, and the way to the back
   assert.equal(KEPT_HERE, "Kept in this browser only.");
   assert.equal(KEPT_LINKED, "Kept in this browser and in your account.");
   assert.equal(BACK_UP, "Back up…");
-  assert.equal(BACKUP_HREF, "/notebook/#backup");
 });
 
 test("the foot line, unlinked and not due: where the notebook is kept, with a way to back up once it holds something", () => {

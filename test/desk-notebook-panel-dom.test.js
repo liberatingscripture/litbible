@@ -300,6 +300,6 @@ test("the foot line sits under every tab and says where the notebook is kept", a
   const backUp = $(".desk-panel__backup");
   assert.equal(backUp.hidden, false, "the notebook holds something to back up");
   assert.equal(backUp.textContent, "Back up…");
-  assert.equal(backUp.getAttribute("href"), "/notebook/#backup");
+  assert.equal(backUp.localName, "button", "it opens the Back up window");
   assert.equal(foot.hasAttribute("data-due"), false, "nothing is due for a notebook begun a minute ago");
 });

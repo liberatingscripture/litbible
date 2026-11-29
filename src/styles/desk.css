@@ -7655,3 +7655,121 @@ mark.desk-print-mark {
   cursor: default;
 }
 
+
+/* ── The Back up window (Featherboa Phase 10; backup-window.js) ───────
+   The notebook's backup, other formats, and Merge a backup, in a floating
+   window opened from the sidebar foot's "Back up…." Wider than the shared
+   300px window, which is too narrow for the formats' lines; it scrolls
+   inside itself when it is taller than the room it has (its max-height is
+   set where it is placed). */
+.lit-window.desk-backup-window {
+  width: calc(30rem * var(--desk-ui, 1));
+  display: flex;
+  flex-direction: column;
+}
+
+.desk-backup-window .lit-window__body {
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: var(--space-2);
+}
+
+/* ── Manage labels (src/scripts/desk/manage-labels.js) ──────────────────
+   The window the Notebook place's filter row opens: make, rename, and
+   delete a label. Its controls are the kit's; this block only lays them out
+   and sets the words' sizes. A float window is 300px by default. */
+.desk-manage-labels {
+  width: 440px;
+}
+
+.desk-manage-labels .lit-window__body {
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: var(--space-2);
+}
+
+.desk-manage-labels__lede,
+.desk-manage-labels__empty,
+.desk-manage-labels__ask-text {
+  margin: 0 0 var(--space-3);
+  font-size: calc(var(--size-label) * var(--desk-ui, 1));
+  line-height: calc(1.45 + var(--desk-leading, 0));
+}
+
+.desk-manage-labels__new {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  font-size: calc(var(--size-label) * var(--desk-ui, 1));
+}
+
+.desk-manage-labels__new .kit-field,
+.desk-manage-labels__rename .kit-field {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+
+.desk-manage-labels__error {
+  margin: 0 0 var(--space-2);
+  color: var(--color-danger);
+  font-size: calc(var(--size-label) * var(--desk-ui, 1));
+  line-height: calc(1.45 + var(--desk-leading, 0));
+}
+
+.desk-manage-labels__error[hidden] {
+  display: none;
+}
+
+.desk-manage-labels__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.desk-manage-labels__label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-hairline);
+}
+
+.desk-manage-labels__name {
+  flex: 1 1 8rem;
+  font-size: calc(var(--size-label) * var(--desk-ui, 1));
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.desk-manage-labels__used {
+  color: var(--color-text-2);
+  font-size: calc(var(--size-small-label) * var(--desk-ui, 1));
+}
+
+.desk-manage-labels__rename {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* The question asked in a label's row before it goes. */
+.desk-manage-labels__ask {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-float);
+}
+
+.desk-manage-labels__ask-text {
+  flex: 1 1 100%;
+  margin: 0;
+  font-weight: 600;
+}
