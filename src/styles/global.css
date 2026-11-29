@@ -1413,12 +1413,16 @@ html[data-terms="off"] .chapter-paragraphs:not([data-own-marks]) .term {
   gap: var(--space-1);
 }
 
-/* The verse menu and the selection panel hold their four actions on one line
-   at the default size (BS-01): in the controls' face the four need 384px of
-   the panel's inner width (headless Chrome, 2026-11-28), more than a
-   footnote's 380px panel gives, so these are wider. OpenDyslexic's four
-   (485px) wrap whole, as a phone's sheet, which keeps its full width, may. */
+/* The verse menu and the selection panel are 420px wide (BS-01), and hold
+   that width whatever their choices are, so opening an action's choices
+   beneath its line (Q149) never moves the panel's edge: by its words alone
+   the panel would be 326px with Study's three on a line and grow to 420 when
+   Copy's opened. In the controls' face Copy's three choices need 319px of the
+   inner width (394px) and keep one line (the Browser pane, 2026-11-28);
+   OpenDyslexic's wrap whole, as a phone's sheet, which keeps its full width,
+   may. */
 .lit-panel--menu:not(.lit-panel--sheet):has(> .lit-panel__acts) {
+  width: min(calc(420px * var(--panel-scale, 1)), calc(100vw - 24px));
   max-width: calc(420px * var(--panel-scale, 1));
 }
 
@@ -1454,17 +1458,32 @@ html[data-terms="off"] .chapter-paragraphs:not([data-own-marks]) .term {
 
 /* The verse menu's and the selection panel's actions (Featherboa, "Beside
    scripture"; src/lib/verse-actions.mjs, drawn by verseActions in
-   panel-pieces.js). Across the top, an icon and a word each: the kit's plain
-   buttons with a mouse, its tinted chips with a finger, on one line that
-   wraps whole where it is too narrow (an accessibility face at the largest
-   size). A hairline sets them apart from the rows under them. */
+   panel-pieces.js), on two lines (BVJ, Checkpoint A, Q149): Highlight,
+   Note, and Bookmark, then Copy and Share, an icon and a word each: the
+   kit's plain buttons with a mouse, its tinted chips with a finger, each
+   line wrapping whole where it is too narrow (an accessibility face at the
+   largest size). A line with nothing on it (Study's, without Study) is
+   hidden. Where rows follow (Study's), a hairline sets them apart. */
 .lit-panel__acts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.lit-panel__acts--rows {
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-hairline);
+}
+
+.lit-panel__actline {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-1);
-  padding-bottom: var(--space-2);
-  border-bottom: 1px solid var(--color-hairline);
+}
+
+.lit-panel__actline[hidden] {
+  display: none;
 }
 
 /* The kit's controls take their own display, which beats the hidden
@@ -1475,7 +1494,7 @@ html[data-terms="off"] .chapter-paragraphs:not([data-own-marks]) .term {
 }
 
 /* What a pressed action shows beneath (one at a time): the box follows the
-   pressed button in the tab order and is drawn under the whole line. */
+   pressed button in the tab order and is drawn under that whole line. */
 .lit-panel__choices {
   order: 1;
   flex: 1 0 100%;
@@ -1490,7 +1509,14 @@ html[data-terms="off"] .chapter-paragraphs:not([data-own-marks]) .term {
   display: none;
 }
 
-.lit-panel__choices > :is(.lit-panel__line, .lit-panel__hint, .lit-panel__subheading, .lit-panel__parts) {
+.lit-panel__choices > :is(.lit-panel__line, .lit-panel__hint, .lit-panel__subheading, .lit-panel__parts, .lit-panel__row, .desk-print-part) {
+  flex: 1 0 100%;
+}
+
+/* Share's choices (Q149) side by side, as Copy's are: Share text…, Share
+   image…, and Study's Print…. A step that has opened (Share image…'s
+   questions, Print…'s three) takes a line of its own. */
+.lit-panel__choices > :is(.lit-image--open, .lit-panel__step--open) {
   flex: 1 0 100%;
 }
 
@@ -1517,8 +1543,8 @@ html[data-terms="off"] .chapter-paragraphs:not([data-own-marks]) .term {
   text-align: left;
 }
 
-/* The rows under the actions (Add to sheet…, Add to collection…, Share…, Show
-   in Notebook), each in its place by the list's order, empty until filled.
+/* The rows under the actions (Add to sheet…, Add to collection…, Show in
+   Notebook), each in its place by the list's order, empty until filled.
    With a mouse each is the kit's plain button as wide as the menu, its icon
    and words at the start, a flyout's chevron at the end. */
 .lit-panel__slot {
@@ -1530,9 +1556,10 @@ html[data-terms="off"] .chapter-paragraphs:not([data-own-marks]) .term {
   justify-content: flex-start;
 }
 
-/* A finger's actions share their line. */
+/* A finger's actions share their line evenly, two in exact halves, never
+   narrower than a label. */
 .lit-panel--chips .lit-panel__act {
-  flex: 1 1 auto;
+  flex: 1 1 0;
 }
 
 .lit-panel__body {
@@ -1573,7 +1600,7 @@ html[data-terms="off"] .chapter-paragraphs:not([data-own-marks]) .term {
 }
 
 /* The verse menu's and the selection panel's card, as wide as their mouse
-   form (above), so the four actions keep one line there too. */
+   form (above), so their lines and choices lie as they do there. */
 .lit-panel--chips:not(.lit-panel--sheet):has(> .lit-panel__acts) {
   width: min(calc(420px * var(--panel-scale, 1)), calc(100vw - 24px));
 }
@@ -1616,9 +1643,9 @@ html[data-font="dyslexic"] .lit-panel--chips .lit-panel__btn {
   display: none;
 }
 
-/* A flyout row (panel-flyout.js): the verse menu's and the selection panel's
-   "Share…", and Study's "Add to sheet…" and "Add to collection…". A mouse's
-   rows only; a finger's chips stay flat. The menu is fixed to the window
+/* A flyout row (panel-flyout.js): Study's "Add to sheet…" and "Add to
+   collection…" in the verse menu and the selection panel. A mouse's rows
+   only; a finger's chips stay flat. The menu is fixed to the window
    beside its row, so the panel's scrolling never clips it. Its colors are
    theme tokens, so both dark-mode selectors reach it. */
 

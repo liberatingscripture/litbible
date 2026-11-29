@@ -12,18 +12,19 @@
 //    unsupported; the scroll still works). A floating chip (or Esc)
 //    clears the highlight.
 // 2. Verse menu — tapping a verse number opens the verse's actions, from the
-//    one list (src/lib/verse-actions.mjs): Highlight, Note, Bookmark (Study's)
-//    and Copy across the top, each showing its choices beneath once pressed
-//    (Copy copies nothing itself: it opens Copy text, Copy link, and Copy
-//    with footnotes, Q170), then Add to sheet…, Add
-//    to collection… (Study's), Share… (Share text… / Share image…, and
-//    Study's Print), and Show in Notebook (Study's). Tapping more verse
-//    numbers while the menu is open extends the selection to a range (e.g.
-//    John 3:16–18). Its layout follows the input: a finger gets chips, a
-//    mouse the rows of a computer's menu. Where Study is off (a phone, a
-//    tablet), a finger gets the same chips with Study's actions absent
-//    (BS-10): Copy across the top, then Share text… and Share image… in a
-//    row, on a phone as a sheet at the thumb (bottom-sheet.js).
+//    one list (src/lib/verse-actions.mjs): Highlight, Note, and Bookmark
+//    (Study's) on one line, Copy and Share on the next, each showing its
+//    choices beneath its line once pressed (Copy and Share act on nothing
+//    themselves: Copy opens Copy text, Copy link, and Copy with footnotes,
+//    Q170; Share opens Share text…, Share image…, and Study's Print…, Q149),
+//    then past a line Add to sheet…, Add to collection…, and Show in
+//    Notebook (Study's). Tapping more verse numbers while the menu is open
+//    extends the selection to a range (e.g. John 3:16–18). Its layout
+//    follows the input: a finger gets chips, a mouse the rows of a
+//    computer's menu. Where Study is off (a phone, a tablet), a finger gets
+//    the chips with Study's actions absent (BS-10, PH-20): Copy alone, then
+//    Share text… and Share image… standing on their own in a row, on a phone
+//    as a sheet at the thumb (bottom-sheet.js).
 // 3. Footnotes — tapping a footnote letter opens the note in the margin
 //    beside its line, or a popover where there is no margin (a bottom sheet
 //    on small screens), with "In the footnotes ↓" (margin-footnote.js).
@@ -47,7 +48,6 @@ import { imageStep } from "./verse-image.js";
 import { makeDraggable, pinToScreen } from "./panel-drag.js";
 import { openFootnote } from "./margin-footnote.js";
 import { iconNode } from "../lib/icons.mjs";
-import { flyoutRow } from "./panel-flyout.js";
 import { COPY_CHOICES, PARTS_LABEL, labelOf, panelShift } from "../lib/verse-actions.mjs";
 import {
   PANEL_EDGE,
@@ -578,8 +578,8 @@ async function copyRichLater(markedPromise) {
 
 /**
  * A "Share text…" button for the native share sheet, or null where there is
- * none: a menu's row in the Share… flyout, a tinted chip in a finger's chips
- * (with `icon` when one is given).
+ * none: a plain button among Share's choices, a tinted chip in a finger's
+ * chips (with `icon` when one is given).
  */
 function shareButton(ref, url, getText, { level = "row", icon = null } = {}) {
   if (!navigator.share) return null;
@@ -609,7 +609,8 @@ function shareButton(ref, url, getText, { level = "row", icon = null } = {}) {
  * carries `action(key, onPress, options)`, which shows a top action and runs
  * `onPress({ button, show, hide })` on its press, and `place(key, node)`,
  * which puts a node in the row the list names (verse-actions.mjs; "print"
- * goes in Share…); `append` adds to the panel's end, for any other listener.
+ * goes among Share's choices); `append` adds to the panel's end, for any
+ * other listener.
  * Both stay usable while the panel is open, since Study may answer late
  * (desk/first-stage.js replays the event into the panel still open). The verse
  * menu sends `kind: "verse"`, the selection panel `kind: "selection"`, with
@@ -628,15 +629,16 @@ function offerActions(panel, detail) {
 /**
  * The actions the verse menu and the selection panel both offer, built from
  * the one list (src/lib/verse-actions.mjs) through `verseActions`
- * (panel-pieces.js), and appended to `panel`. Copy across the top copies
- * nothing: a press opens its choices beneath it, Copy text, Copy link, and
- * Copy with footnotes, then a single verse's parts, with focus on Copy text
- * (Escape puts them away and focus back on Copy). Share… is a row: a flyout of Share text…
- * (where the browser has a share sheet) and Share image…, whose questions take
- * its place inside the flyout (E111), and Study's Print, a step the same way;
- * a finger's chips keep them flat, Share text… and Share image… in one row.
- * Where Study is off a finger gets the same chips, with Study's actions absent:
- * Copy across the top, then Share's two.
+ * (panel-pieces.js), and appended to `panel`. Copy and Share share a line
+ * under Study's three (BVJ, Checkpoint A, Q149), and neither acts on its own
+ * press: each opens its choices beneath the line, with focus on the first
+ * (Escape puts them away and focus back on the action). Copy's are Copy text,
+ * Copy link, and Copy with footnotes, then a single verse's parts; Share's are
+ * Share text… (where the browser has a share sheet), Share image…, whose
+ * questions take its place (E111), and Study's Print…, a step the same way.
+ * A finger's chips draw the same, tinted, Share text… and Share image… in one
+ * row. Where Study is off a finger keeps PH-20 (a phone's sheet): Copy alone
+ * on its line, then Share text… and Share image… standing on their own.
  * Returns the `action` and `place` that `lit:panel-actions` hands Study.
  *
  * @param {HTMLElement} panel
@@ -668,12 +670,24 @@ function panelActions(panel, { touch, ref, url, copies, shareText, image, parts 
   });
   panel.append(acts.top, ...acts.rows);
 
+  // Focus goes to an action's first choice on a keyboard's press, and on any
+  // in the verse menu; a mouse's click in the selection panel leaves it where
+  // it is (`pointerFocus: false`: that panel never takes focus).
+  const focusFirst = (nodes, event) => {
+    if (!pointerFocus && event?.detail !== 0) return;
+    const first = nodes[0];
+    (first?.matches?.("button") ? first : first?.querySelector?.("button"))?.focus();
+  };
+
   // Copy: only opens its choices (Q170), Copy text first, then Copy link and
   // Copy with footnotes, then a single verse's parts. A choice copies, says
-  // "Copied" (or why not, on itself), and closes the panel (copyButton).
-  const copy = acts.action(
+  // "Copied" (or why not, on itself), and closes the panel (copyButton). The
+  // press keeps a selection's panel open, since a finger's tap clears the
+  // selection.
+  acts.action(
     "copy",
-    ({ show }) => {
+    ({ show, event }) => {
+      acting();
       const choices = [
         ...COPY_CHOICES.map((c) =>
           copyButton(c.label, () => {
@@ -684,16 +698,21 @@ function panelActions(panel, { touch, ref, url, copies, shareText, image, parts 
         ...(parts?.() ?? []),
       ];
       show(choices);
-      choices[0].focus();
+      focusFirst(choices, event);
     },
     { escapeBack: true },
   );
 
-  // Share…: Share text…, Share image…, and Study's Print once it answers.
+  // Share's choices: Share text…, Share image…, and Study's Print… once it
+  // answers. A step's questions (or a failure's reason) replace its button in
+  // place (E111), and a step that has opened takes a line of its own; starting
+  // one puts the other back, and so does putting Share's choices away. A
+  // failed image leaves Share text… beside its reason, and the step takes
+  // focus (NB3-2).
   const shareBtn = shareButton(ref, url, () => {
     acting();
     return shareText();
-  }, { level: touch ? "tinted" : "row" });
+  }, { level });
   const steps = [];
   const picture = imageStep({
     content: image.content,
@@ -702,27 +721,40 @@ function panelActions(panel, { touch, ref, url, copies, shareText, image, parts 
       for (const s of steps) if (s !== picture) s.reset?.();
     },
     onDone: closePanel,
-    level: touch ? "tinted" : "row",
+    level,
   });
+  picture.classList.add("lit-panel__step");
   steps.push(picture);
+  const resetSteps = () => steps.forEach((s) => s.reset?.());
+  // A finger's chips keep Share text… and Share image… in one row of halves.
+  const items = touch ? [panelRow(shareBtn, picture)] : [shareBtn, picture].filter(Boolean);
+
   let addToShare;
-  if (touch) {
-    acts.place("share", panelRow(shareBtn, picture));
-    addToShare = (node) => acts.place("share", node);
+  if (touch && document.documentElement.dataset.desk !== "on") {
+    // Where Study is off a finger keeps PH-20, a phone's sheet: Share's two
+    // stand on their own under Copy, past the line, with no Share and no
+    // Print (Study's, which never comes here).
+    acts.top.after(items[0]);
+    acts.top.classList.add("lit-panel__acts--rows");
+    addToShare = (node) => items[0].after(node);
   } else {
-    // The steps live in the flyout, and a step's questions (or a failure's
-    // reason) replace its button in place (E111). Closing the flyout puts
-    // every step back. A failed image leaves Share text… above its reason,
-    // and the step takes focus (NB3-2).
-    picture.itemRole = "menuitem";
-    const row = flyoutRow("Share", [shareBtn, picture].filter(Boolean), {
-      label: labelOf("share"),
-      icon: "share",
-      pointerFocus,
-      onClose: () => steps.forEach((s) => s.reset?.()),
-    });
-    acts.place("share", row);
-    addToShare = (node) => row.addItem(node);
+    let showShare = null;
+    acts.action(
+      "share",
+      ({ show, event }) => {
+        acting();
+        showShare = show;
+        show(items);
+        focusFirst(items, event);
+      },
+      { escapeBack: true, reset: resetSteps },
+    );
+    // Study may answer while Share's choices are showing (first-stage.js
+    // replays the event): the new step joins them at once.
+    addToShare = (node) => {
+      items.push(node);
+      if (acts.showing() === "share") showShare?.(items);
+    };
   }
 
   return {

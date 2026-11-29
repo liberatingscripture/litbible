@@ -126,10 +126,21 @@ export function closePanel({ force = false } = {}) {
 // A panel opened with `extra: { stay: true }` (the Study Desk's note editor,
 // which may hold unsaved words) ignores outside clicks; its own buttons and
 // Escape close it.
+//
+// Inside is judged by the path the click was pressed along, fixed as it
+// started, not by where its target is now: a button that puts something in
+// its own place as it is pressed (Print… its three choices, a step of Share
+// image… its next question) has left the panel by the time its click arrives
+// here, and pressing it once closed the whole menu. A path that no longer
+// reaches the page can't say where the press was (a DOM that works the path
+// out afresh, as the tests' does), and the panel stays.
 document.addEventListener("click", (e) => {
   if (inDock(e.target)) return;
   if (openPanel?.stay) return;
-  if (openPanel && !openPanel.el.contains(e.target) && e.target !== openPanel.trigger && !openPanel.trigger?.contains?.(e.target)) {
+  const path = e.composedPath();
+  if (!path.includes(document)) return;
+  const within = (el) => !!el && (path.includes(el) || el === e.target || !!el.contains?.(e.target));
+  if (openPanel && !within(openPanel.el) && !within(openPanel.trigger)) {
     openPanel.restoreFocus = null;
     closePanel();
   }

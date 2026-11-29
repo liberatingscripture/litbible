@@ -188,8 +188,6 @@ function swap(step, build, after = () => {}) {
   const next = () => {
     step.replaceChildren(...build());
     step.inert = false;
-    // A step held in a menu (the Share flyout) makes its buttons menu items.
-    if (step.itemRole) for (const b of step.querySelectorAll("button")) b.setAttribute("role", step.itemRole);
     if (hadFocus) /** @type {HTMLElement | null} */ (step.querySelector("button, [tabindex]"))?.focus();
     if (!reduceMotion()) {
       step.animate(
@@ -207,8 +205,8 @@ function swap(step, build, after = () => {}) {
   step.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 80, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" } /* --dur-quick-out */).finished.then(next, next);
 }
 
-// The kit's classes (src/styles/CLAUDE.md, "The kit"): a menu's row in the
-// Share… flyout, a tinted chip in a finger's chips.
+// The kit's classes (src/styles/CLAUDE.md, "The kit"): a plain button among
+// Share's choices, a tinted chip in a finger's chips, or a menu's row.
 function kitStepButton(label, { swatch = null, shape = null, level = "row" } = {}) {
   const btn = document.createElement("button");
   btn.type = "button";
@@ -279,8 +277,9 @@ function note(text) {
  * @param {() => void} [o.onStart]  called on the first tap (the selection
  *   panel marks itself busy, so clearing the selection doesn't close it)
  * @param {() => void} o.onDone  called once the image has gone
- * @param {"row" | "tinted"} [o.level]  the kit's level of its buttons: a row
- *   in the Share… flyout, a tinted chip in a finger's chips
+ * @param {"row" | "plain" | "tinted"} [o.level]  the kit's level of its
+ *   buttons: plain among Share's choices (Q149), a tinted chip in a finger's
+ *   chips
  * @param {string | null} [o.icon]  an icon before its first button's words
  *   (icons.mjs), as a phone's verse sheet draws its five (BS-10)
  * @returns {HTMLElement} the step. A caller that hid something for it sets
@@ -324,8 +323,8 @@ export function imageStep({ content, onStart = () => {}, onDone, level = "row", 
   step.appendChild(start);
   step.begin = begin;
   step.onFail = null;
-  // Back to the first button, for a flyout that closed mid-question (E111):
-  // opening it again shows "Share image…" again.
+  // Back to the first button, for Share's choices put away mid-question
+  // (E111, Q149): opening them again shows "Share image…" again.
   step.reset = () => {
     if (step.firstChild === start && !step.classList.contains("lit-image--open")) return;
     gen++;

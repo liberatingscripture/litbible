@@ -1,12 +1,14 @@
 // The verse menu and the selection panel, built from one list
-// (src/lib/verse-actions.mjs; SITE-FEATHERBOA.md, "Beside scripture"):
-// Highlight, Note, Bookmark, and Copy across the top, each an icon and a word,
-// then the rows Add to sheet…, Add to collection…, Share… (Share text…, Share
-// image…, and Print), and Show in Notebook last (BS-01, BS-07, BS-08); the
-// selection panel the same, under the same names, in the same order (BS-09).
-// This replaces E112's order of the "My Notebook" rows (BS-11). Over the real
-// chapter-tools.js and desk/actions.js, opened as a reader opens them, with a
-// notebook that holds nothing. Compare keys and words, never two elements.
+// (src/lib/verse-actions.mjs; SITE-FEATHERBOA.md, "Beside scripture"), as BVJ
+// laid it out at Checkpoint A (Q149): Highlight, Note, and Bookmark on one
+// line, Copy and Share on the next, each an icon and a word, Share's choices
+// (Share text…, Share image…, and Print…) opening beneath its line as Copy's
+// do; then a line, and the rows Add to sheet…, Add to collection…, and Show
+// in Notebook last (BS-01, BS-07, BS-08); the selection panel the same, under
+// the same names, in the same order (BS-09). This replaces E112's order of the
+// "My Notebook" rows (BS-11). Over the real chapter-tools.js and
+// desk/actions.js, opened as a reader opens them, with a notebook that holds
+// nothing. Compare keys and words, never two elements.
 
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
@@ -17,11 +19,11 @@ import { pageAnchorText } from "../src/lib/desk-anchor-dom.mjs";
 
 globalThis.Highlight = class Highlight {};
 CSS.highlights = new Map();
-// A share sheet, so Share… holds Share text… as it does on a phone or in Chrome.
+// A share sheet, so Share's choices hold Share text… as on a phone or in Chrome.
 Object.defineProperty(window.navigator, "share", { configurable: true, value: async () => {} });
 
 const menu = await import("./helpers/verse-menu.mjs");
-const { act, flyoutWords, openVerse, press, row, rowKeys, selectVerses, topKeys, topWords } = menu;
+const { act, choiceWords, openVerse, press, row, rowKeys, selectVerses, topKeys, topLines, topWords } = menu;
 
 const ctx = () => ({ client: "web/test", contentVersion: "v1" });
 
@@ -65,6 +67,7 @@ beforeEach(() => {
 });
 
 const TOP = TOP_ACTIONS.map((a) => a.key);
+const LINES = [1, 2].map((n) => TOP_ACTIONS.filter((a) => a.line === n).map((a) => a.key));
 const ROWS = ROW_ACTIONS.map((a) => a.key);
 const shareItems = (...keys) => SHARE_ITEMS.filter((i) => keys.includes(i.key)).map((i) => i.label);
 
@@ -76,14 +79,22 @@ function rowWords(panel) {
   });
 }
 
+/** Share's choices, as a press of Share shows them (Q149). */
+async function shareWords(panel) {
+  act(panel, "share").click();
+  await settle(20);
+  return choiceWords(panel);
+}
+
 /** What a panel shows, for comparing two of them. */
-const layout = (panel) => ({
+const layout = async (panel) => ({
+  lines: topLines(panel),
   top: topWords(panel),
   rows: rowWords(panel),
-  share: flyoutWords(row(panel, "share")).items,
+  share: await shareWords(panel),
 });
 
-test("BS-01, BS-07, BS-08: the verse menu is the list: four across the top, each an icon and a word, then the four rows, Show in Notebook last", async () => {
+test("BS-01, BS-07, BS-08, Q149: the verse menu is the list: Study's three, then Copy and Share, each an icon and a word, then a line and the three rows, Show in Notebook last", async () => {
   const panel = await openVerse(16);
   assert.ok(panel, "the menu opened");
   assert.equal(panel.querySelector(".lit-panel__heading").textContent, "John 3:16 (LIT)");
@@ -91,34 +102,56 @@ test("BS-01, BS-07, BS-08: the verse menu is the list: four across the top, each
   assert.equal(panel.querySelector(".lit-panel__close").classList.contains("kit-icon"), true, "the kit's × closes it");
 
   assert.deepEqual(topKeys(panel), TOP);
+  assert.deepEqual(topLines(panel), LINES);
+  assert.deepEqual(LINES, [["highlight", "note", "bookmark"], ["copy", "share"]]);
   assert.deepEqual(topWords(panel), TOP_ACTIONS.map((a) => a.label));
   for (const key of TOP) assert.ok(act(panel, key).querySelector("svg"), `${key} has its icon`);
-  // A press shows choices beneath, all but Note, which opens the editor.
-  for (const key of ["highlight", "bookmark", "copy"]) assert.equal(act(panel, key).getAttribute("aria-expanded"), "false", key);
+  // A press shows choices beneath its line, all but Note, which opens the editor.
+  for (const key of ["highlight", "bookmark", "copy", "share"]) assert.equal(act(panel, key).getAttribute("aria-expanded"), "false", key);
   assert.equal(act(panel, "note").getAttribute("aria-haspopup"), "dialog");
   assert.equal(act(panel, "note").hasAttribute("aria-expanded"), false);
+  assert.equal(panel.querySelector(".lit-panel__acts").classList.contains("lit-panel__acts--rows"), true, "a line over the rows");
 
   assert.deepEqual(rowKeys(panel), ROWS);
   assert.deepEqual(rowWords(panel), ROW_ACTIONS.map((a) => a.label));
-  assert.deepEqual(flyoutWords(row(panel, "share")).items, shareItems("text", "image", "print"));
+  assert.deepEqual(await shareWords(panel), shareItems("text", "image", "print"));
 });
 
-test("where the page can't print, Share… holds Share text… and Share image…, and nothing else moves", async () => {
+test("Q149: Share's choices open beneath its line, and Print… takes them over as Share image…'s questions do", async () => {
+  const panel = await openVerse(16);
+  const share = act(panel, "share");
+  assert.deepEqual(await shareWords(panel), shareItems("text", "image", "print"));
+  assert.equal(share.nextElementSibling?.classList.contains("lit-panel__choices"), true, "after Share in the tab order");
+  const print = [...panel.querySelectorAll(".lit-panel__choices button")].find((b) => b.textContent.trim() === "Print…");
+  press(print);
+  await settle(20);
+  assert.equal(menu.currentPanel()?.kind, "verse", "the menu stays open, though Print… left it as it was pressed");
+  assert.deepEqual(choiceWords(panel), ["Share text…", "Share image…", "This verse", "This verse with my notes", "This verse with room to write"]);
+  assert.equal(panel.querySelector(".desk-print-step").classList.contains("lit-panel__step--open"), true, "on a line of its own");
+  assert.equal([...panel.querySelectorAll(".lit-panel__choices button")].some((b) => b.hasAttribute("role")), false, "no menu items");
+  // Putting the choices away puts Print… back.
+  act(panel, "copy").click();
+  await settle(20);
+  assert.deepEqual(await shareWords(panel), shareItems("text", "image", "print"));
+  assert.equal(panel.querySelector(".desk-print-step").classList.contains("lit-panel__step--open"), false);
+});
+
+test("where the page can't print, Share's choices are Share text… and Share image…, and nothing else moves", async () => {
   printOn = false;
   const panel = await openVerse(16);
   assert.deepEqual(topKeys(panel), TOP);
   assert.deepEqual(rowKeys(panel), ROWS);
-  assert.deepEqual(flyoutWords(row(panel, "share")).items, shareItems("text", "image"));
+  assert.deepEqual(await shareWords(panel), shareItems("text", "image"));
 });
 
 test("BS-09: the selection panel has the same actions under the same names, in the same order, and no ×", async () => {
   const verse = await openVerse(16);
-  const want = layout(verse);
+  const want = await layout(verse);
   menu.closePanel();
   const panel = await selectVerses(16);
   assert.ok(panel, "the selection panel opened");
   assert.deepEqual(topKeys(panel), TOP);
-  assert.deepEqual(layout(panel), want);
+  assert.deepEqual(await layout(panel), want);
   assert.equal(panel.querySelector(".lit-panel__close"), null, "it closes with the selection");
 });
 
@@ -141,7 +174,7 @@ test("BS-20, WB-14: on a chapter the page has read on into, Show in Notebook nam
   const panel = menu.currentPanel()?.el;
   assert.equal(panel?.querySelector(".lit-panel__heading").textContent, "John 4:7 (LIT)");
   assert.equal(rowKeys(panel).at(-1), "notebook");
-  assert.deepEqual(flyoutWords(row(panel, "share")).items, shareItems("text", "image"));
+  assert.deepEqual(await shareWords(panel), shareItems("text", "image"));
   row(panel, "notebook").querySelector("button").click();
   assert.deepEqual(shown, [{ verse: 7, book: "john", chapter: 4 }]);
 });
@@ -176,7 +209,7 @@ function litPane() {
   };
 }
 
-test("/desk's LIT pane: the same four across the top and Share…, Add to sheet… and Add to collection…, and no Print or Show in Notebook", async () => {
+test("/desk's LIT pane: the same five over Add to sheet… and Add to collection…, and no Print or Show in Notebook", async () => {
   const done = litPane();
   try {
     press(document.querySelector("#p1-john-3-v16"));
@@ -184,24 +217,24 @@ test("/desk's LIT pane: the same four across the top and Share…, Add to sheet�
     const panel = menu.currentPanel()?.el;
     assert.ok(panel, "the pane's menu opened");
     assert.deepEqual(topKeys(panel), TOP);
-    assert.deepEqual(rowKeys(panel), ["sheet", "collection", "share"]);
-    assert.deepEqual(flyoutWords(row(panel, "share")).items, shareItems("text", "image"));
+    assert.deepEqual(topLines(panel), LINES);
+    assert.deepEqual(rowKeys(panel), ["sheet", "collection"]);
+    assert.deepEqual(await shareWords(panel), shareItems("text", "image"));
   } finally {
     done();
   }
 });
 
-test("a finger's chips: the same four, tinted; Share text… and Share image… flat in Share's row, Print's three under “Print,” then Show in Notebook", async () => {
+test("a finger's chips with Study: the same five, tinted, on the same lines; Share's choices hold Share text… and Share image… in one row, and Print's three under “Print”", async () => {
   const panel = await openVerse(16, 16, { pointerType: "touch" });
   assert.equal(panel.classList.contains("lit-panel--chips"), true);
   assert.deepEqual(topKeys(panel), TOP);
+  assert.deepEqual(topLines(panel), LINES);
   for (const key of TOP) assert.equal(act(panel, key).classList.contains("kit-btn--tinted"), true, key);
   assert.deepEqual(rowKeys(panel), ROWS);
-  const share = row(panel, "share");
-  assert.equal(share.querySelector(".lit-flyout__menu"), null, "no flyout");
-  assert.deepEqual(
-    [...share.querySelectorAll("button")].map((b) => b.textContent.trim()),
-    ["Share text…", "Share image…", "This verse", "This verse with my notes", "This verse with room to write"],
-  );
-  assert.equal(share.querySelector(".lit-panel__subheading")?.textContent, "Print");
+  assert.deepEqual(await shareWords(panel), ["Share text…", "Share image…", "This verse", "This verse with my notes", "This verse with room to write"]);
+  const choices = panel.querySelector(".lit-panel__choices");
+  assert.equal(choices.querySelector(".lit-flyout__menu"), null, "no flyout");
+  assert.equal(choices.querySelector(".lit-panel__row--halves")?.childElementCount, 2, "Share text… and Share image… in halves");
+  assert.equal(choices.querySelector(".lit-panel__subheading")?.textContent, "Print");
 });

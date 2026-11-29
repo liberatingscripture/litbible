@@ -4,34 +4,37 @@
 // icons, the one list both panels build from (chapter-tools.js, through
 // `verseActions` in panel-pieces.js) and Study fills by key (desk/actions.js
 // answers `lit:panel-actions` with `action(key, …)` and `place(key, …)`).
-// Featherboa's "Beside scripture" (SITE-FEATHERBOA.md; BS-01 to BS-09): four
-// across the top, each doing its usual thing in one press and then showing its
-// choices beneath (Copy alone only opens its choices: Copy text, Copy link,
-// Copy with footnotes, Q170); then the rows, Show in Notebook last. The
+// Featherboa's "Beside scripture" (SITE-FEATHERBOA.md; BS-01 to BS-09), as BVJ
+// laid it out at Checkpoint A (Q149): Highlight, Note, and Bookmark on the
+// first line, Copy and Share on the second, each doing its usual thing in one
+// press and then showing its choices beneath its line (Copy and Share only
+// open theirs: Copy text, Copy link, Copy with footnotes, Q170; Share text…,
+// Share image…, Print…); then a line, and the rows, Show in Notebook last. The
 // selection panel has the same actions under the same names, in the same order
-// (BS-09). A finger's panel without Study is the same list with Study's
-// actions absent: Copy alone across the top, then Share's two.
+// (BS-09). A finger's panel without Study (a phone's) keeps PH-20: Copy alone
+// on its line, then Share text… and Share image… standing on their own.
 //
 // Pure, with no DOM and no imports, so shared reader code imports it (it never
 // imports Study's code) and a test holds both panels to it.
 
 /**
- * Across the top, icon and word. A `study` action is Study's and shows only
- * once Study answers the panel, so without Study the row is Copy alone (the
- * record: "the top row would be Copy alone").
+ * The actions over the rows, icon and word, on two lines (`line`; BVJ,
+ * Checkpoint A, Q149): Highlight, Note, and Bookmark, then Copy and Share. A
+ * `study` action is Study's and shows only once Study answers the panel, so
+ * without Study the first line is empty and the second is Copy and Share.
  */
 export const TOP_ACTIONS = Object.freeze([
-  Object.freeze({ key: "highlight", label: "Highlight", icon: "highlight", study: true }),
-  Object.freeze({ key: "note", label: "Note", icon: "note", study: true }),
-  Object.freeze({ key: "bookmark", label: "Bookmark", icon: "bookmark", study: true }),
-  Object.freeze({ key: "copy", label: "Copy", icon: "copy", study: false }),
+  Object.freeze({ key: "highlight", label: "Highlight", icon: "highlight", study: true, line: 1 }),
+  Object.freeze({ key: "note", label: "Note", icon: "note", study: true, line: 1 }),
+  Object.freeze({ key: "bookmark", label: "Bookmark", icon: "bookmark", study: true, line: 1 }),
+  Object.freeze({ key: "copy", label: "Copy", icon: "copy", study: false, line: 2 }),
+  Object.freeze({ key: "share", label: "Share", icon: "share", study: false, line: 2 }),
 ]);
 
-/** The rows under them, in order; a `study` row is a place Study fills. */
+/** The rows under them, past a line, in order; each a place Study fills. */
 export const ROW_ACTIONS = Object.freeze([
   Object.freeze({ key: "sheet", label: "Add to sheet…", icon: "sheet", study: true }),
   Object.freeze({ key: "collection", label: "Add to collection…", icon: "collection", study: true }),
-  Object.freeze({ key: "share", label: "Share…", icon: "share", study: false }),
   Object.freeze({ key: "notebook", label: "Show in Notebook", icon: "notebook", study: true }),
 ]);
 
@@ -51,9 +54,10 @@ export const COPY_CHOICES = Object.freeze([
 export const PARTS_LABEL = "Or copy one part";
 
 /**
- * What Share… holds. Share text… only where the browser has a share sheet;
- * Print is Study's (its three, `partChoices` in desk-print-part.mjs), a step
- * that its choices take the place of, as Share image…'s questions do (E111).
+ * Share's choices, shown when it is pressed (Q149), as Copy's are: Share
+ * text… only where the browser has a share sheet; Print is Study's (its
+ * three, `partChoices` in desk-print-part.mjs), a step that its choices take
+ * the place of, as Share image…'s questions do (E111).
  */
 export const SHARE_ITEMS = Object.freeze([
   Object.freeze({ key: "text", label: "Share text…" }),
@@ -68,7 +72,7 @@ const LABELS = new Map(
 
 /**
  * The label of an action by key (a top action, a row, one of Copy's choices,
- * or an item of Share…: "text" is Share text…); throws on a key none has.
+ * or one of Share's: "text" is Share text…); throws on a key none has.
  */
 export function labelOf(key) {
   const label = LABELS.get(key);

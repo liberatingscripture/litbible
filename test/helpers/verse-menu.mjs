@@ -107,9 +107,9 @@ export async function selectVerses(start, end = start) {
 /**
  * A panel's frame built from the one list, as chapter-tools.js builds it,
  * offered to Study with `fields` (`view`, `kind`, `start`, `end`, `book`,
- * `chapter`, …) and then shown beside verse `start`'s number. Print goes into
- * the Share row, as the Read page puts it inside Share…. Returns the panel
- * once Study's part is drawn.
+ * `chapter`, …) and then shown beside verse `start`'s number. Print joins
+ * Share's choices, as the Read page puts it (Q149), and Share shows them when
+ * pressed. Returns the panel once Study's part is drawn.
  */
 export async function offerPanel(fields, { chips = false } = {}) {
   const panel = document.createElement("div");
@@ -117,11 +117,13 @@ export async function offerPanel(fields, { chips = false } = {}) {
   if (chips) panel.classList.add("lit-panel--chips");
   const acts = verseActions({ chips });
   panel.append(acts.top, ...acts.rows);
+  const shares = [];
+  acts.action("share", ({ show }) => show(shares));
   const detail = {
     panel,
     append: (node) => panel.append(node),
     action: acts.action,
-    place: (key, node) => acts.place(key === "print" ? "share" : key, node),
+    place: (key, node) => (key === "print" ? shares.push(node) : acts.place(key, node)),
     ...fields,
   };
   document.dispatchEvent(new CustomEvent("lit:panel-actions", { detail }));
@@ -132,11 +134,17 @@ export async function offerPanel(fields, { chips = false } = {}) {
 
 const shown = (panel) => [...panel.querySelectorAll(".lit-panel__act")].filter((b) => !b.hidden);
 
-/** The actions across a panel's top, by key, in order. */
+/** The actions over a panel's rows, by key, in order. */
 export const topKeys = (panel) => shown(panel).map((b) => b.dataset.action);
 
 /** Their words, as a reader sees them. */
 export const topWords = (panel) => shown(panel).map((b) => b.textContent.trim());
+
+/** The actions on each of the lines that shows, by key (Q149: Study's three, then Copy and Share). */
+export const topLines = (panel) =>
+  [...panel.querySelectorAll(".lit-panel__actline")]
+    .filter((l) => !l.hidden)
+    .map((l) => [...l.querySelectorAll(".lit-panel__act")].filter((b) => !b.hidden).map((b) => b.dataset.action));
 
 /** A top action's button. */
 export const act = (panel, key) => panel.querySelector(`.lit-panel__act[data-action="${key}"]`);
@@ -148,10 +156,16 @@ export const rowKeys = (panel) =>
 /** A row's slot. */
 export const row = (panel, key) => panel.querySelector(`.lit-panel__slot[data-slot="${key}"]`);
 
-/** What shows beneath the top row (one action's choices at a time): its buttons' words. */
+/** What shows beneath the pressed action's line (one action's choices at a time): its buttons' words. */
 export function choiceWords(panel) {
   const box = panel.querySelector(".lit-panel__choices");
   return box.hidden ? [] : [...box.querySelectorAll("button")].map((b) => b.textContent.trim());
+}
+
+/** Which action's choices are showing, by key, or null. */
+export function choicesOf(panel) {
+  const box = panel.querySelector(".lit-panel__choices");
+  return box.hidden ? null : (panel.querySelector(".lit-panel__act[aria-expanded='true']")?.dataset.action ?? null);
 }
 
 /** The words of a flyout row's trigger and of the buttons in its menu. */

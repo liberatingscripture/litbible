@@ -3,7 +3,7 @@
 // the text"; BS-10, PH-16 to PH-20; Q170): the chips with Study's actions
 // absent, so Copy alone across the top (it copies nothing: it opens Copy text,
 // Copy link, and Copy with footnotes), then Share text… and Share image… in
-// one row of exact halves; no Print, no Share… group, and no flyout; and the
+// one row of exact halves; no Share, no Print, and no flyout; and the
 // sheet itself: the page dimmed, the bars held, Escape closing it with focus
 // back on the verse number. Driven through the real chapter-tools.js on John
 // 3 (test/helpers/verse-menu.mjs), opened by a finger. Compare keys, words,
@@ -39,7 +39,8 @@ const { currentPanel, openVerse, until } = menu;
 const words = (nodes) => [...nodes].map((b) => b.textContent.trim());
 const act = (panel, key) => panel.querySelector(`.lit-panel__act[data-action="${key}"]`);
 const shown = (panel) => words([...panel.querySelectorAll(".lit-panel__act")].filter((b) => !b.hidden));
-const shareRow = (panel) => panel.querySelector('.lit-panel__slot[data-slot="share"]');
+// PH-20's row: Share's two standing on their own after the actions.
+const shareRow = (panel) => panel.querySelector(".lit-panel__acts + .lit-panel__row");
 const shareWords = (panel) => words(shareRow(panel).querySelectorAll("button"));
 const choiceWords = (panel) => words(panel.querySelectorAll(".lit-panel__choices button"));
 const choice = (panel, label) => [...panel.querySelectorAll(".lit-panel__choices button")].find((b) => b.textContent.trim() === label);
@@ -75,7 +76,7 @@ test("a finger's verse sheet without Study: Copy alone across the top, then Shar
   assert.ok(act(panel, "copy").querySelector("svg"), "Copy has its icon");
   assert.equal(act(panel, "copy").classList.contains("kit-btn--tinted"), true, "the kit's tinted button");
   assert.deepEqual(shareWords(panel), [labelOf("text"), labelOf("image")], "Share's two, one name per action");
-  assert.equal(shareRow(panel).querySelector(".lit-panel__row--halves") !== null, true, "in exact halves");
+  assert.equal(shareRow(panel).classList.contains("lit-panel__row--halves"), true, "in exact halves");
   assert.equal(panel.querySelector(".lit-flyout"), null, "no flyout");
   assert.equal(panel.querySelector(".lit-panel--flat, .lit-panel__flat"), null, "no flat layout");
   assert.equal(choiceWords(panel).length, 0, "no choices until Copy is pressed");
@@ -140,7 +141,7 @@ test("Share text… hands the share sheet the words and the link; with no share 
   menu.chapterPage();
   panel = await openVerse(16, 16, { pointerType: "touch" });
   assert.deepEqual(shareWords(panel), ["Share image…"]);
-  assert.equal(shareRow(panel).querySelector(".lit-panel__row--halves"), null, "alone, the row's width");
+  assert.equal(shareRow(panel).classList.contains("lit-panel__row--halves"), false, "alone, the row's width");
 });
 
 test("the selection panel, opened by a finger without Study, holds the same: Copy, then Share's two", async () => {
@@ -154,15 +155,22 @@ test("the selection panel, opened by a finger without Study, holds the same: Cop
   assert.equal(clipboard.length, 0, "the press copied nothing");
 });
 
-test("with Study's preview on a finger keeps the same chips, and a mouse keeps Copy and Share… at any width", async () => {
+test("with Study's preview on a finger's chips put Share beside Copy, its choices beneath their line (Q149), and a mouse keeps Copy and Share at any width", async () => {
   document.documentElement.dataset.desk = "on";
   let panel = await openVerse(16, 16, { pointerType: "touch" });
   assert.equal(panel.classList.contains("lit-panel--chips"), true);
-  assert.ok(panel.querySelector('.lit-panel__slot[data-slot="share"]'), "Share's row");
+  assert.deepEqual(shown(panel), ["Copy", "Share"]);
+  assert.equal(shareRow(panel), null, "no row of Share's own");
+  act(panel, "share").click();
+  await until(() => choiceWords(panel).length === 2, "Share's choices");
+  assert.deepEqual(choiceWords(panel), ["Share text…", "Share image…"]);
+  assert.equal(shared.length, 0, "the press shared nothing");
   delete document.documentElement.dataset.desk;
   menu.chapterPage();
   panel = await openVerse(16, 16, { pointerType: "mouse" });
   assert.equal(panel.classList.contains("lit-panel--chips"), false);
+  assert.deepEqual(shown(panel), ["Copy", "Share"]);
+  assert.equal(shareRow(panel), null);
 });
 
 test("the sheet dims the page and holds the bars while open; Escape closes it, with focus back on the verse number", async () => {

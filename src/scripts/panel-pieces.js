@@ -188,24 +188,27 @@ let choiceIds = 0;
  * The verse menu's and the selection panel's actions, built from the one list
  * (src/lib/verse-actions.mjs; SITE-FEATHERBOA.md, "Beside scripture").
  *
- * `top` is the row across the top, an icon and a word for each action. Each
- * acts in one press and then shows its choices beneath the row, one action's
+ * `top` holds the actions on their lines (BVJ, Checkpoint A, Q149: Highlight,
+ * Note, and Bookmark, then Copy and Share), an icon and a word for each. Each
+ * acts in one press and then shows its choices beneath its line, one action's
  * at a time: the box of choices moves to just after the pressed button, so
  * the choices follow it in the tab order, and the stylesheet draws them under
- * the whole row (`.lit-panel__choices`). Every action stays hidden until its
- * owner takes it (`action`): the panel takes Copy, and Study takes Highlight,
- * Note, and Bookmark, so without Study the row is Copy alone.
+ * that whole line (`.lit-panel__choices`). Every action stays hidden until its
+ * owner takes it (`action`), and a line with none showing is hidden too: the
+ * panel takes Copy and Share, and Study takes Highlight, Note, and Bookmark,
+ * so without Study there is one line, Copy and Share.
  *
- * `rows` are the places under it, in the list's order (Add to sheet…, Add to
- * collection…, Share…, Show in Notebook), each empty until `place` fills it.
+ * `rows` are the places under them, in the list's order (Add to sheet…, Add
+ * to collection…, Show in Notebook), each empty until `place` fills it; the
+ * first filled draws a line between the actions and the rows.
  *
  * - `action(key, onPress, { choices, reset })`: shows the action's button and
  *   runs `onPress({ button, show, hide })` on each press; `show(nodes)` puts
  *   its choices beneath, `hide()` takes them away. `choices: false` (Note,
  *   which opens the editor) gives it no disclosure state; `reset` runs when
- *   its choices give way to another's. `escapeBack` (Copy, whose press moves
- *   focus into its choices) makes Escape in them put them away and return
- *   focus to the action.
+ *   its choices give way to another's. `escapeBack` (Copy and Share, whose
+ *   presses move focus into their choices) makes Escape in them put them away
+ *   and return focus to the action.
  * - `place(key, node)`: puts `node` in the row of that key.
  *
  * `onResize(before)` runs after the choices change the panel's height, with
@@ -224,14 +227,23 @@ export function verseActions({ chips = false, onResize = () => {} } = {}) {
   const buttons = new Map();
   const resets = new Map();
   const escapeBacks = new Set();
+  const lines = new Map();
   let showing = null;
 
   for (const a of TOP_ACTIONS) {
+    let line = lines.get(a.line);
+    if (!line) {
+      line = document.createElement("div");
+      line.className = "lit-panel__actline";
+      line.hidden = true;
+      lines.set(a.line, line);
+      top.append(line);
+    }
     const b = kitButton(a.label, { level: chips ? "tinted" : "plain", icon: a.icon });
     b.classList.add("lit-panel__act");
     b.dataset.action = a.key;
     b.hidden = true;
-    top.append(b);
+    line.append(b);
     buttons.set(a.key, b);
   }
   top.append(box);
@@ -287,13 +299,14 @@ export function verseActions({ chips = false, onResize = () => {} } = {}) {
     const button = buttons.get(key);
     if (!button) throw new Error(`no top action "${key}"`);
     button.hidden = false;
+    button.parentElement.hidden = false;
     if (choices) {
       button.setAttribute("aria-expanded", "false");
       button.setAttribute("aria-controls", box.id);
     }
     if (reset) resets.set(key, reset);
     if (escapeBack) escapeBacks.add(key);
-    button.addEventListener("click", () => onPress({ button, show: (nodes) => show(key, nodes), hide }));
+    button.addEventListener("click", (event) => onPress({ button, show: (nodes) => show(key, nodes), hide, event }));
     return button;
   }
 
@@ -301,6 +314,8 @@ export function verseActions({ chips = false, onResize = () => {} } = {}) {
     const slot = rows.find((r) => r.dataset.slot === key);
     if (!slot) throw new Error(`no row "${key}"`);
     slot.append(node);
+    // A line between the actions and the rows, once there are rows (Q149).
+    top.classList.add("lit-panel__acts--rows");
   }
 
   return { top, rows, action, place, hide, showing: () => showing };

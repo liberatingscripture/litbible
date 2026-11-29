@@ -214,7 +214,7 @@ async function start({ handOver }) {
   // A pinned footnote's link shows its note in the Footnotes tab where the
   // page's list is out of the flow (WB-18, WB-20).
   if (panel.showFootnote) setFootnoteHome(panel.showFootnote);
-  // "Print…" under Share… in the verse menu and the selection panel (E40).
+  // "Print…" among Share's choices in the verse menu and the selection panel (E40, Q149).
   // Each part starts on its own, as each tab of the panel does: one that fails
   // is logged and the rest still start (NB8-10).
   const printPart = tryStart("the Print menu in the verse menu", () => createPrintPart({ store, printNotes }));

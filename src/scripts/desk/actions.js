@@ -33,7 +33,7 @@
 //     collections/collection-add.js), on the Read page and /desk's LIT pane,
 //     where a pick of the Sheets pane's sheet goes through that pane
 //     (`paneSheet`, which desk-page.js hands in).
-//   - Print, a step inside Share… (E40, print-part.js): this verse or range,
+//   - Print…, a step among Share's choices (E40, Q149; print-part.js): this verse or range,
 //     or the selected words, plainly, with my notes, or with room to write.
 //     The Read page's own chapter only, never /desk.
 //   - Show in Notebook, the last row: This verse at the verse, on every
@@ -281,7 +281,8 @@ export function initActions({ store, ctx, showVerse = null, printPart = null, pa
     });
 
     // The rows, in the list's order: Add to sheet… (S12; E170), Add to
-    // collection… (D13), Print inside Share… (E40), and Show in Notebook last.
+    // collection… (D13), and Show in Notebook last; and Print… among Share's
+    // choices (E40, Q149).
     const sheetBox = sheetRow(d, where);
     if (sheetBox) d.place("sheet", sheetBox);
     const collectionBox = collectionRow(d, where);
@@ -302,12 +303,13 @@ export function initActions({ store, ctx, showVerse = null, printPart = null, pa
   /**
    * Print (E40): the verse or range (the Read page's verse menu) or the
    * selected words (its selection panel) printed plainly, with my notes, or
-   * with room to write (desk/print-part.js). A step inside Share…: "Print…"
-   * gives its place to the three, as Share image… does to its questions, and
-   * the flyout's closing puts it back (`reset`; `onBegin` is the panel's, to
-   * put Share image… back). A finger's chips get the three flat, under a
-   * small "Print" heading. Null where the page can't print a part, and for a
-   * panel whose words it can't read.
+   * with room to write (desk/print-part.js). A step among Share's choices
+   * (Q149): "Print…" gives its place to the three, as Share image… does to its
+   * questions, on a line of their own, and Share's choices going away put it
+   * back (`reset`; `onBegin` is the panel's, to put Share image… back). A
+   * finger's chips get the three flat, under a small "Print" heading. Null
+   * where the page can't print a part, and for a panel whose words it can't
+   * read.
    */
   function printChoices(d, where, chips) {
     if (!printPart?.can()) return null;
@@ -326,8 +328,7 @@ export function initActions({ store, ctx, showVerse = null, printPart = null, pa
     };
     const choices = () =>
       partChoices({ what: words ? "selection" : "verse", start: d.start, end: d.end, notebook: true }).map((c) => {
-        const b = kitButton(c.label, { level: chips ? "tinted" : "row" });
-        if (!chips) b.setAttribute("role", "menuitem");
+        const b = kitButton(c.label, { level: chips ? "tinted" : "plain" });
         b.addEventListener("click", () => {
           run(c.kind).catch((err) => console.error("Study Desk: the print didn't start", err));
         });
@@ -349,23 +350,24 @@ export function initActions({ store, ctx, showVerse = null, printPart = null, pa
       return box;
     }
     const step = document.createElement("div");
-    step.className = "desk-print-step";
-    const start = kitButton(labelOf("print"), { level: "row" });
-    start.setAttribute("role", "menuitem");
+    step.className = "desk-print-step lit-panel__step";
+    const start = kitButton(labelOf("print"), { level: "plain" });
     start.addEventListener("click", () => {
       const hadFocus = step.contains(document.activeElement);
       d.acting?.();
       step.onBegin?.();
       const group = document.createElement("div");
-      group.className = "desk-print-step__choices";
+      group.className = "desk-print-step__choices lit-panel__line";
       group.setAttribute("role", "group");
       group.setAttribute("aria-label", "Print");
       group.append(...choices());
       step.replaceChildren(group);
+      step.classList.add("lit-panel__step--open");
       if (hadFocus) group.querySelector("button")?.focus();
     });
     step.append(start);
     step.reset = () => {
+      step.classList.remove("lit-panel__step--open");
       if (step.firstChild !== start) step.replaceChildren(start);
     };
     return step;
