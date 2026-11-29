@@ -441,8 +441,11 @@ The header's Study group is part 3's, built with header C.
 ## The Sheets tour (E63)
 
 The third tour (BVJ, 2026-11-09; the shared tour rules are
-`src/scripts/desk/CLAUDE.md`, rule 13, "Three tours"). **It runs on /desk, in a Sheets pane, and on
-/sheets**, acting on that page's list, editor and versions view (BVJ,
+`src/scripts/desk/CLAUDE.md`, rule 13, "Three tours"). **It runs on /sheets alone since Featherboa's
+Phase 9b** (Q204): Study's `?sheet-tour` forwards there, and a Sheets pane's
+"Take the Sheets tour" goes there; Phase 13 rewrites it, and what follows
+of /desk is the record until then. It ran on /desk, in a Sheets pane, and
+on /sheets, acting on that page's list, editor and versions view (BVJ,
 2026-11-09): since header C's Study menu and the ways in above, a reader can
 meet the Sheets on the Sheets page first, and an offer there that sent them
 to /desk was weighed and declined. The eight steps are the same on both,
@@ -461,18 +464,16 @@ a notebook record, so with no store the tour never starts.
   `working`, `canOffer`, `otherOffer`; `verseMenu` and `control` on /desk,
   `versions` on /sheets; the header of `sheet-tour.js` says what each takes
   and returns) and **imports nothing from `lit-panel.js`,
-  `sheet-pane.js` or `desk-layout.mjs`**, which are the desk's and would pull
-  the editor into the Sheets page's graph (a test holds it). The desk host is
-  `sheet-tour-desk.js` (`createDeskSheetTour(api)`, which `desk-page.js`
-  imports); the page host is built inside `sheet-page.js`, which owns `route`,
+  `sheet-pane.js`, `desk-study.mjs` or `desk-page.js`**, which are the desk's
+  and would pull the editor into the Sheets page's graph (a test holds it).
+  The desk host, `sheet-tour-desk.js`, went in Phase 9b; the page host is built inside `sheet-page.js`, which owns `route`,
   `showList`, `drawSheet` and `editing`. **`sheet-page.js` reaches
   `sheet-tour.js` only by `import()`**, after it has drawn the list or a
   sheet's versions: a page opened to print or present loads none of the tour,
   and no editor until Edit (the static-import test guards it). **The offer's
   rules come by `import()` too**, 1.6 s after the draw: `desk-first-use.mjs`
   (which declares the three tour keys; `first-use.js` re-exports them) brings
-  `desk-layout.mjs` with it for the desk tour's "Add pane" card, 49 KB of
-  source that a page opened to print or present, or a phone showing a shared
+  `desk-study.mjs` with it for `MAX_PANES`, source that a page opened to print or present, or a phone showing a shared
   sheet, has no use for. The same goes for `last-read.js`, read for the tour's
   passage.
 - **It writes nothing, not even its own sheet**, on either page. **The tour's

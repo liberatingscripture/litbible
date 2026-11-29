@@ -31,7 +31,7 @@
 //   was added is named above the paper, with what moved, and the copy's foot
 //   says the day its text is from. The notice is for the screen only; the
 //   copy prints today's wording either way, and the new wording is kept
-//   when the sheet is next opened in an editor (Edit, or on /desk).
+//   when the sheet is next opened in an editor (Edit, or in Study).
 // - **Print**, which prints the copy on screen, and **Copy** (S9; E36 renamed
 //   it from "Copy for Word"), which puts the same copy on the clipboard as
 //   formatted text and as plain.
@@ -72,7 +72,7 @@
 //   when the reader starts it ("Take the Sheets tour" in the list's intro,
 //   `/sheets/?sheet-tour`). The rules that decide the offer
 //   (`desk-first-use.mjs`) come by `import()` too, 1.6 s after the draw: with
-//   them comes `desk-layout.mjs`, and neither is any use to a page opened to
+//   them comes `desk-study.mjs`, and neither is any use to a page opened to
 //   print or present, or to a phone showing a shared sheet. It never changes
 //   the address or history, and ends with `route()`.
 
@@ -902,7 +902,7 @@ async function drawSheet(root, { sheet, store, view = null, shared = null, share
     }
   }
 
-  // A change made on /desk in another tab shows here too.
+  // A change made in Study in another tab shows here too.
   // Until the page draws another view (`route`).
   // The tour's sheet (`demo`) is in no notebook, so nothing changes it there.
   const stop = shared || demo ? null : store.subscribe(async (ids) => {
@@ -1296,7 +1296,7 @@ async function start() {
   // which reloads the page for it.
   addEventListener("popstate", () => route(root, store));
   // Started by the address: no offer then, and the tour 600 ms after the
-  // first view, as on /desk.
+  // first view, as Study's own tour.
   await route(root, store, { offer: !wantsTour });
   if (wantsTour) setTimeout(async () => (await pageTour(root, store))?.start(), 600);
 }
@@ -1399,7 +1399,7 @@ const tourViewShown = (root) =>
 /**
  * The tour's offer, 1.6 seconds after the list or a sheet's versions is
  * drawn, when the seen list (one for both pages) says there is something to
- * offer. The rules are loaded then (they bring `desk-layout.mjs` with them,
+ * offer. The rules are loaded then (they bring `desk-study.mjs` with them,
  * which the page has no other use for), and the tour only if they say so.
  * Another view drawn meanwhile (`route`) cancels it, and the tour checks the
  * rest when it comes.

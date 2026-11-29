@@ -299,9 +299,8 @@ the pane's id as `idSuffix`, and keeps what only a pane has:
   sheet part's does. The page never matches it. Check a change at 280px in
   OpenDyslexic at Extra large.
 
-Test: `test/desk-collections-pane.test.js`; the layout rules are in
-`test/desk-layout.test.js`, the command row's in
-`test/desk-audit8-dom-search-menus.test.js`.
+Test: `test/desk-collections-pane.test.js`; a collection's place is in
+`test/desk-study.test.js`.
 
 ## Rules this step settled, and why
 

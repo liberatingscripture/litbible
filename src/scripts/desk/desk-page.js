@@ -1534,6 +1534,13 @@ async function start() {
     inst.focusField?.();
   });
 
+  // "Take the Sheets tour" at the foot of a Sheets pane's list (E63): the
+  // tour runs on the Sheets page since Phase 9b (Q204), so the press goes
+  // there, as `?sheet-tour` forwards (`forwardTo`).
+  document.addEventListener("desk:sheet-tour", () => {
+    location.assign(forwardTo("?sheet-tour"));
+  });
+
   // ← → and [ ]: the previous or next chapter where the reader is, as the
   // arrows would move it: the open tab of the pane holding focus (a LIT tab's
   // at the row's end, a following tab's on its passage bar), else the LIT tab

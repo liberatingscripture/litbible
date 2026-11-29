@@ -158,8 +158,7 @@ export function mySheetsList(host, { sheets, mine }) {
   }
   if (mine.length) list.append(ownTemplatesList(host, mine));
   // The standing way into the Sheets tour (E63): a quiet link at the foot,
-  // since the title menu's "Take the tour" is the Study Desk tour's and the
-  // Sheets tour has no line there.
+  // since Study's Help starts Study's own tour and has no line for this one.
   if (host.onTour) {
     const line = make("p", "desk-sheet__tour-line");
     const tour = button("Take the Sheets tour", "desk-sheet__tour");

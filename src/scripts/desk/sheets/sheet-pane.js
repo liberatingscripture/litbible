@@ -9,12 +9,14 @@
 //   (`addTarget`, `onAddTarget`). In the LIT pane's "Add to sheet" flyout a
 //   pick of its sheet goes through it (`paneSheet`, sheet-add.js), but nothing
 //   there adds to it in one press (E172).
-// - **The command row's "New sheet…" names a pane** (`desk:sheet-new` with
-//   its `paneId`), which opens that pane's template chooser.
+// - **`desk:sheet-new` names a pane** (its `paneId`) and opens that pane's
+//   template chooser; the command row that sent it went in Phase 9c, and
+//   Study's New sheet… opens /sheets (Phase 11).
 // - **Which sheet it shows is the layout's** (`setPaneSheet`, handed in by
 //   desk-panes.js as `getSheet` and `setSheet`), and its ids carry its pane id.
 // - **"Take the Sheets tour"** at the foot of its list sends `desk:sheet-tour`
-//   (E63), which desk-page.js answers; the tour itself is sheet-tour.js.
+//   (E63), which desk-page.js answers by going to the Sheets page's tour
+//   (Q204); the tour itself is sheet-tour.js.
 
 import { sheetName } from "../../../lib/desk-sheet-passages.mjs";
 import { buttons } from "../dom.js";

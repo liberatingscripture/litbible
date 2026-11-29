@@ -3,8 +3,8 @@
 // What the tours share (E24, BVJ 2026-11-02): the card, the way through its
 // steps, where it sits beside what a step points at, and how a tour ends. The
 // notebook tour (tour.js, on a chapter page), the Study Desk tour
-// (desk-tour.js, on /desk) and the Sheets tour (sheets/sheet-tour.js, on /desk
-// too; E63) each bring their own steps and their own acts; this does not know
+// (desk-tour.js, on /study) and the Sheets tour (sheets/sheet-tour.js, on
+// /sheets; E63) each bring their own steps and their own acts; this does not know
 // what any of them opens.
 //
 // A step's `act(step)` opens whatever the step shows and returns where its card

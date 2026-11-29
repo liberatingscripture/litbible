@@ -8,8 +8,11 @@
 // where a passage comes from, a passage's blanks and footnotes, the add bar,
 // then printing and presenting.
 //
-// **It runs on two pages, through a host** (BVJ, 2026-11-09): on /desk, in a
-// Sheets pane (sheet-tour-desk.js), and on the Sheets page, acting on that
+// **It runs on the Sheets page alone since Featherboa's Phase 9b** (Q204):
+// Study's `?sheet-tour` forwards there, and a Sheets pane's "Take the Sheets
+// tour" goes there (desk-page.js); Phase 13 rewrites it, and its `view:
+// "desk"` branches are left until then. It ran on two pages, through a host
+// (BVJ, 2026-11-09): on /desk, in a Sheets pane, and on the Sheets page, acting on that
 // page's own list, editor and versions view (its host is built in
 // sheet-page.js, which owns them). Since header C's Study menu and S12's ways
 // in, a reader may meet the Sheets on the Sheets page first; an offer there
@@ -18,8 +21,8 @@
 // passage, the offer, the seen list and the runner. What differs is the
 // host's: where the list and the chooser are, the LIT pane's verse menu (the
 // desk's alone), the versions view (the page's alone), and how the page is
-// put back. **It imports nothing from lit-panel.js, sheet-pane.js or
-// desk-layout.mjs**: those are the desk's, and the Sheets page loads this file
+// put back. **It imports nothing from lit-panel.js, sheet-pane.js,
+// desk-study.mjs or desk-page.js**: those are the desk's, and the Sheets page loads this file
 // (by `import()` alone, when it offers or starts the tour) without them. A
 // test holds it.
 //

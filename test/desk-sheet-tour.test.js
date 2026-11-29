@@ -10,8 +10,8 @@
 //
 // It ran on /desk and on the Sheets page (BVJ, 2026-11-09), with a host for
 // each. Since Featherboa's Phase 9b sheets are a place of their own (ST-65),
-// so the Sheets page is its one host (in sheet-page.js), and /desk forwards
-// `?sheet-tour` there. The tour imports nothing that is the desk's alone, and
+// so the Sheets page is its one host (in sheet-page.js), and /study forwards
+// `?sheet-tour` there, as a Sheets pane's "Take the Sheets tour" goes there. The tour imports nothing that is the desk's alone, and
 // the page reaches it only by `import()`, so a page opened to print or present
 // loads none of it.
 
@@ -108,11 +108,13 @@ test("the sheet editor's example mode changes nothing in the store", () => {
   assert.doesNotMatch(inMemory, /\bstore\./);
 });
 
-test("/desk forwards `?sheet-tour` to the Sheets page, which starts it (ST-65)", () => {
-  // The forward itself is driven in desk-study-page-dom.test.js.
-  assert.match(code("src/scripts/desk/desk-page.js"), /if \(q\.has\("sheet-tour"\)\) return "\/sheets\/\?sheet-tour";/);
+test("/study forwards `?sheet-tour` to the Sheets page, which starts it, and a Sheets pane's link goes there too (ST-65, Q204)", () => {
+  // The forward is driven in desk-study-page-dom.test.js, and the Sheets
+  // pane's "Take the Sheets tour" in desk-study-places-dom.test.js.
+  const page = code("src/scripts/desk/desk-page.js");
+  assert.match(page, /if \(q\.has\("sheet-tour"\)\) return "\/sheets\/\?sheet-tour";/);
   assert.match(code("src/scripts/desk/sheets/sheet-page.js"), /new URLSearchParams\(location\.search\)\.has\("sheet-tour"\)/);
-  assert.doesNotMatch(code("src/scripts/desk/desk-page.js"), /desk:sheet-tour/);
+  assert.match(page, /addEventListener\("desk:sheet-tour", \(\) => \{\s*location\.assign\(forwardTo\("\?sheet-tour"\)\);/);
 });
 
 test("the tours' rules import no sheet module, so a chapter page loads none", () => {

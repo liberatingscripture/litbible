@@ -5,7 +5,8 @@
 // the pane of tabs beside it, the line, the address, and Back to Scripture),
 // the Trash (its own pane alone, no count, and `/` going to Scripture's
 // Search), and a sheet's address (the Sheets pane at the sheet, the line
-// naming it, and the line's menu opening another sheet's place).
+// naming it, the line's menu opening another sheet's place, and its list's
+// "Take the Sheets tour" going to the Sheets page).
 //
 // As in test/desk-study-page-dom.test.js, each boot is a fresh copy of the
 // page module over a fresh body, and the copies before it keep their
@@ -205,4 +206,25 @@ test("a sheet's address opens its place: the Sheets pane at the sheet, the line 
   assert.ok(own() === pane, "the same own pane, never made again");
   assert.equal(line().at(-1), "Beta study", "still the second sheet");
   assert.deepEqual(stored().open, { kind: "sheet", id: beta.id });
+});
+
+test("the Sheets pane's “Take the Sheets tour” goes to the Sheets page's tour, which no longer runs in Study (Q204)", async () => {
+  const ctx = { client: "web/test", contentVersion: "v1" };
+  const store = await openStore({ ctx });
+  const gamma = createSheet({ title: "Gamma study", modules: [makeModule("text", { html: "<p>Words</p>" })] }, { now: new Date().toISOString(), ...ctx });
+  await store.save(gamma);
+  await boot(`http://localhost/study/?sheet=${encodeURIComponent(gamma.id)}`);
+  await until(() => own()?.querySelector(".desk-sheet__btn--quiet"), 4000, "the sheet's editor");
+  [...own().querySelectorAll("button")].find((b) => b.textContent.trim() === "All sheets").click();
+  await until(() => own().querySelector(".desk-sheet__tour"), 4000, "the list's tour link");
+  let went = null;
+  window.location.assign = (to) => {
+    went = to;
+  };
+  try {
+    own().querySelector(".desk-sheet__tour").click();
+    assert.equal(went, "/sheets/?sheet-tour");
+  } finally {
+    delete window.location.assign;
+  }
 });
