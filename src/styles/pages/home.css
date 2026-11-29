@@ -33,7 +33,7 @@
 .home-question {
   margin: 0;
   font-family: var(--font-display);
-  font-variation-settings: var(--fraunces-heading);
+  font-variation-settings: var(--fraunces-title);
   font-weight: 300;
   color: var(--color-text);
   text-wrap: balance;

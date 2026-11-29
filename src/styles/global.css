@@ -174,7 +174,8 @@ body {
    Chapter View and Read View). Text figures are lining, the only kind the
    served Source Sans 3 has. Fraunces's softness and wonk are set once here:
    the property inherits, and the other faces have no such axes, so they
-   ignore it; anything set in Fraunces takes them (the numeral sets its own). */
+   ignore it; anything set in Fraunces takes them (the numeral sets its own,
+   and a page's title its wonk, below). */
 body {
   background: var(--page-bg);
   color: var(--text);
@@ -252,10 +253,11 @@ main {
 }
 
 /* ---------- Headings (Fraunces) ----------
-   With its softness and wonk set as the specimen had them (tokens.css). A
-   page's title is the Title (400); a section's heading and a panel's title
-   are 500. Each page still sets its headings' sizes until its phase draws
-   it from the ten sizes. */
+   With its softness and wonk as BVJ chose them (tokens.css, Q168). A page's
+   title is the Title (400), and keeps the wonk; a section's heading and a
+   panel's title are 500, without it, as is a chapter's title
+   (ScriptureHeader.astro). Each page still sets its headings' sizes until
+   its phase draws it from the ten sizes. */
 h1,
 h2,
 h3,
@@ -270,6 +272,7 @@ h4 {
 h1 {
   font-weight: 400;
   line-height: var(--leading-title);
+  font-variation-settings: var(--fraunces-title);
 }
 
 h3,

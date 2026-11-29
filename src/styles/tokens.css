@@ -105,10 +105,14 @@
   --font-control: "Atkinson Hyperlegible Next Variable", "Atkinson Hyperlegible Next Fallback",
     system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 
-  /* Fraunces's softness and wonk: the specimen's settings, for BVJ to
-     adjust on the preview (SITE-FEATHERBOA-BUILD.md, question 12). */
-  --fraunces-heading: "SOFT" 50, "WONK" 1;
-  --fraunces-numeral: "SOFT" 100, "WONK" 1;
+  /* Fraunces's softness and wonk, as BVJ chose them from the mock at
+     Checkpoint A (queue Q168): the specimen's softness everywhere, 50 and
+     the numeral's 100, and the wonk only on a page's title and Home's claim
+     and question (`--fraunces-title`). A chapter's title, the drop
+     numeral, the glossary's pairs, and every other heading have it off. */
+  --fraunces-heading: "SOFT" 50, "WONK" 0;
+  --fraunces-title: "SOFT" 50, "WONK" 1;
+  --fraunces-numeral: "SOFT" 100, "WONK" 0;
 
   /* ---------- Ten sizes, each with a job ----------
      Headline, Title, Heading, and Subhead are Fraunces; Scripture, Text,

@@ -5,6 +5,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { readTokens, resolve, parseColor } from "./helpers/featherboa-css.mjs";
 
 const { day, night, byFont } = readTokens();
@@ -138,7 +139,13 @@ test("--ch is per face: Source Sans 3, OpenDyslexic, Atkinson", () => {
   assert.equal(byFont.get('html[data-font="atkinson"] --ch'), "0.648em");
 });
 
-test("Fraunces's softness and wonk start at the specimen's", () => {
-  assert.equal(val("--fraunces-heading"), '"SOFT" 50, "WONK" 1');
-  assert.equal(val("--fraunces-numeral"), '"SOFT" 100, "WONK" 1');
+test("Fraunces's softness and wonk, as BVJ chose them (Q168): the specimen's softness, the wonk on a page's title and Home's claim and question only", () => {
+  assert.equal(val("--fraunces-heading"), '"SOFT" 50, "WONK" 0');
+  assert.equal(val("--fraunces-title"), '"SOFT" 50, "WONK" 1');
+  assert.equal(val("--fraunces-numeral"), '"SOFT" 100, "WONK" 0');
+  const css = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+  assert.match(css("src/styles/global.css"), /\nh1 \{[^}]*font-variation-settings: var\(--fraunces-title\);/, "a page's title keeps the wonk");
+  assert.match(css("src/components/ScriptureHeader.astro"), /\.scripture-header--reads-on \.chapter-title \{[^}]*font-variation-settings: var\(--fraunces-heading\);/, "a chapter's title doesn't");
+  assert.match(css("src/styles/pages/home.css"), /\.home-claim,\s*\.home-question \{[^}]*font-variation-settings: var\(--fraunces-title\);/, "Home's claim and question keep it");
+  assert.match(css("src/styles/print.css"), /h1:not\(\.chapter-head__title\) \{\s*font-variation-settings: var\(--fraunces-title\) !important;/, "and paper follows the screen");
 });

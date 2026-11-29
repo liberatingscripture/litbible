@@ -135,12 +135,15 @@ const headingText = !bookKey
     margin: var(--space-2) 0 var(--space-3);
   }
 
+  /* A chapter's title has the headings' Fraunces, without the wonk a page's
+     title keeps (BVJ, Q168); an introduction's and a draft's are pages'. */
   .scripture-header--reads-on .chapter-title {
     font-size: calc(var(--size-subhead) * var(--reading-scale, 1));
     font-weight: 500;
     line-height: 1.2;
     padding: 0;
     text-align: start;
+    font-variation-settings: var(--fraunces-heading);
   }
 
   /* Once a chapter has loaded above it (read-on.js), the title is a heading

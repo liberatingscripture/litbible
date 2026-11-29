@@ -137,6 +137,12 @@
     font-variation-settings: var(--fraunces-heading) !important;
   }
 
+  /* A page's title keeps its wonk on paper, as on the screen; a chapter's
+     doesn't (Q168). */
+  html:not([data-font]) body h1:not(.chapter-head__title) {
+    font-variation-settings: var(--fraunces-title) !important;
+  }
+
   /* Links print as their text; a URL on paper is only useful in the credit.
      Verse numbers lose their dotted "tappable" underline for the same reason. */
   a,

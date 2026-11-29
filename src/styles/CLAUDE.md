@@ -16,8 +16,11 @@
   allows only the three, `inherit`, a monospace stack, and the Display tray's
   two `!important` stacks. Each stack ends in a fallback face fitted to its
   webfont (`faces.css`), so the swap moves nothing. Fraunces's softness and
-  wonk (`--fraunces-heading`) are set once on `body`; the other faces ignore
-  the axes. The tray's OpenDyslexic and Atkinson still replace all three.
+  wonk (`--fraunces-heading`, the wonk off) are set once on `body`; the other
+  faces ignore the axes. Only a page's title (every `h1` but a chapter's,
+  `ScriptureHeader.astro`) and Home's claim and question take
+  `--fraunces-title`, which keeps the wonk, and the drop numeral its own
+  `--fraunces-numeral` (BVJ, Checkpoint A, Q168; print.css follows). The tray's OpenDyslexic and Atkinson still replace all three.
   Playpen Sans is left only for the Sheets (Phase 11); margin notes follow
   the Display face since Phase 5 (DI-17). Every face is served
   Latin only, save Source Sans 3's Greek, from rules written out with their
