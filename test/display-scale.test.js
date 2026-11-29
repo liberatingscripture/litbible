@@ -110,7 +110,7 @@ test("the panel's width is the stylesheet's, read back by the scripts that place
 });
 
 test("the preview's own pages follow only behind the gate", () => {
-  // /desk/help reads without the desk, so its two factors are 1 and 0 there.
+  // /study/help reads without the desk, so its two factors are 1 and 0 there.
   const help = css("styles/pages/desk-help.css");
   const helpRules = rules(help);
   const base = helpRules.find(([s]) => s === ".nbhelp");

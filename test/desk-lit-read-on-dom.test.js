@@ -196,7 +196,7 @@ test("a run of drafts is one entry whose line opens its Greek beside (WB-29, WB-
   // a plain click answers here with the Greek tab beside this one.
   const link = run.querySelector(".read-on__greek a");
   assert.equal(link.textContent, "Read their Greek");
-  assert.equal(link.getAttribute("href"), "/desk/?place=luke-23");
+  assert.equal(link.getAttribute("href"), "/study/?place=luke-23&greek=1.1");
   assert.equal(link.hasAttribute("target"), false, "no new-tab target, so no new-tab mark: a plain press stays in Study");
   const modified = click(link, { ctrlKey: true });
   assert.equal(modified, true, "a modified click is the browser's: a new tab");

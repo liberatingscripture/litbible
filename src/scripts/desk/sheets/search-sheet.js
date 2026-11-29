@@ -88,10 +88,10 @@ const chapterKey = (r) => `${r.bookKey} ${r.chapter}`;
 // search-style.js; all of desk.css until LG8-10).
 const ensureStyles = addSearchStyle;
 
-/** A verse result's address: "/john-3#v16", or a Greek one's "/desk/?place=john-3:16&greek=16.7", is John 3:16. */
+/** A verse result's address: "/john-3#v16", or a Greek one's "/study/?place=john-3:16&greek=16.7", is John 3:16. */
 function refOfLink(href) {
   const text = String(href ?? "");
-  const greek = /^\/desk\/?\?place=([0-9]?[a-z]+)-(\d+):(\d+)&greek=\d+\.\d+$/i.exec(text);
+  const greek = /^\/study\/?\?place=([0-9]?[a-z]+)-(\d+):(\d+)&greek=\d+\.\d+$/i.exec(text);
   const m = greek ?? /^\/?([0-9]?[a-z]+)-(\d+)\/?(?:\?[^#]*)?#v(\d+)$/i.exec(text);
   return m ? { bookKey: m[1].toLowerCase(), chapter: Number(m[2]), verse: Number(m[3]) } : null;
 }
@@ -683,7 +683,7 @@ function say(bar, text, { sheet = null, entry = null } = {}) {
     const open = make("a", "desk-gather__link", "Open the sheet");
     open.href = `${BASE}sheets/?id=${encodeURIComponent(sheet.id)}`;
     const desk = make("a", "desk-gather__link", "open it in the Study Desk");
-    desk.href = `${BASE}desk/?sheet=${encodeURIComponent(sheet.id)}`;
+    desk.href = `${BASE}study/?sheet=${encodeURIComponent(sheet.id)}`;
     line.append(" ", open, ", or ", desk, ".");
     target = open;
     if (entry) {

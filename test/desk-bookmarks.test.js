@@ -170,7 +170,7 @@ test("the reader's position counts only on the page it was recorded for", () => 
 });
 
 test("E28: on /desk the leading LIT pane's place counts in any book, and only a chapter the book has", () => {
-  assert.equal(pageBookOf("/desk/"), null, "/desk is no book's page");
+  assert.equal(pageBookOf("/study/"), null, "/study is no book's page");
   const desk = (book, chapter, verse = null) => ({ book, chapter, verse, view: "desk" });
   assert.deepEqual(positionOnPage(desk("romans", 8, 12), DESK_PAGE), { bookKey: "romans", chapter: 8, verse: 12 });
   assert.deepEqual(positionOnPage(desk("jude", 1), DESK_PAGE), { bookKey: "jude", chapter: 1, verse: 1 }, "a chapter alone is verse 1");

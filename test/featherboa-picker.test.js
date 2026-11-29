@@ -918,20 +918,20 @@ test("a reading page's one search field waits in the line, and the header has no
     /<div class="place-line__find" id="lineFind" data-line-find hidden>\s*<SearchBar placeholder="Search the LIT, or go to a passage" \/>\s*<button type="button" class="kit-icon place-line__find-close" aria-label="Close search" data-line-find-close>/,
   );
   assert.doesNotMatch(scriptureLayout, /<SearchBar\b/, "no field in the reading row");
-  assert.ok(layout.includes('const search = deskTitle || where.readPage ? "none" : pageSearch ? "page" : "strip";'), "every other page keeps the header's magnifier");
+  assert.ok(layout.includes('const search = where.readPage ? "none" : pageSearch ? "page" : "strip";'), "every other page keeps the header's magnifier, Study's included (Phase 9c)");
   assert.match(headerCss, /@media screen and \(max-width: 699px\) \{\s*\.place-line--reading \{\s*display: none;/, "a phone's bars do the line's work (PH-10)");
 });
 
-test("Layout draws the line on a chapter and the picker's dialog on every page but /read and Study's own (FP-02, FP-15)", () => {
-  assert.match(layout, /\{readingLine && !deskTitle \? \(\s*<PlaceLine where=\{where\} reading=\{readingLine\} \/>/);
+test("Layout draws the line on a chapter and the picker's dialog on every page but /read (FP-02, FP-15)", () => {
+  assert.match(layout, /\{readingLine \? \(\s*<PlaceLine where=\{where\} reading=\{readingLine\} \/>/);
   assert.match(
     layout,
-    /\{!deskTitle && !pickerInPage && \(\s*<dialog class="picker-dialog" id="passagePicker" aria-label="Choose passage" data-picker-dialog data-pagefind-ignore>\s*<template data-picker-template>\s*<PassagePicker book=\{readingLine\?\.book\} chapter=\{readingLine\?\.chapter\} \/>\s*<\/template>/,
+    /\{!pickerInPage && \(\s*<dialog class="picker-dialog" id="passagePicker" aria-label="Choose passage" data-picker-dialog data-pagefind-ignore>\s*<template data-picker-template>\s*<PassagePicker book=\{readingLine\?\.book\} chapter=\{readingLine\?\.chapter\} \/>\s*<\/template>/,
     "kept in a template until it first opens",
   );
   assert.match(
     layout,
-    /\{!deskTitle && \(\s*<script>\s*import "\.\.\/scripts\/passage-picker\.js";\s*<\/script>/,
+    /<\/dialog>\s*\)\}\s*<script>\s*import "\.\.\/scripts\/passage-picker\.js";\s*<\/script>/,
     "the script, outside the template, on every page with a picker",
   );
   assert.doesNotMatch(pickerSource, /<script\b/, "inside the template no script would run");

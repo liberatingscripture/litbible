@@ -8,8 +8,7 @@ import { NEWS, WHATS_NEW_HREF } from "../lib/news.mjs";
 // one sheet rising from the foot of the window, whichever menu button opens
 // it, so the menu looks the same everywhere. On a reading page that is the
 // phone bar's Menu (PhoneBar.astro); on any other page narrower than the full
-// header, and in Study's own header at every width, the header's menu
-// button (SiteHeader.astro).
+// header, the header's menu button (SiteHeader.astro).
 //
 // Its groups are the places (src/lib/places.mjs), each with its rows: Read,
 // Learn, and About, and Study only where the header shows it (a computer
@@ -35,9 +34,8 @@ import { NEWS, WHATS_NEW_HREF } from "../lib/news.mjs";
 //
 // search: SiteHeader's mode ("strip", "page", or "none"); only a page whose
 // magnifier opens the strip has the Search row. deskHref: where Study's
-// "Scripture" goes, as in the header. account: false in Study's own header,
-// which shows the account's entry at every width.
-const { search = "strip", deskHref = STUDY_HREF, account = true } = Astro.props;
+// "Scripture" goes, as in the header.
+const { search = "strip", deskHref = STUDY_HREF } = Astro.props;
 
 type Place = (typeof PLACES)[number];
 type Row = Place["rows"][number];
@@ -108,7 +106,7 @@ const newsRows = new Set(NEWS.map((entry) => `${entry.place}:${entry.row}`));
         {search === "strip" && (
           <li class="menu-sheet__search"><a class="kit-row" href="/search" data-search-toggle>Search</a></li>
         )}
-        {account && <li class="menu-sheet__account"><a class="kit-row" href="/account/">Account</a></li>}
+        <li class="menu-sheet__account"><a class="kit-row" href="/account/">Account</a></li>
         <li><a class="kit-row" href="/apps">Get the app</a></li>
       </ul>
     </nav>

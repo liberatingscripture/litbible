@@ -119,13 +119,13 @@ if (headerKind === "chapter") {
 }
 
 // "Study John 3"'s address on the place line (ST-15, CT-09; E50's pill
-// before it): /desk at the chapter being read (E8's ?place=), and on a
+// before it): /study at the chapter being read (E8's ?place=), and on a
 // book's introduction at chapter 1 (the desk has no pane for an
 // introduction; E173 retired E53's ?intro=). The line draws it for every
 // reader and shows it only on a computer with the Study preview on. The
 // header's Study group takes the same address, so the two never disagree.
 const deskPlaceChapter = headerKind === "chapter" ? (headerChapter ?? 1) : 1;
-const deskPlaceHref = `/desk/?place=${pagefindBook}-${deskPlaceChapter}`;
+const deskPlaceHref = `/study/?place=${pagefindBook}-${deskPlaceChapter}`;
 // The passage, for the place line and the passage picker (Layout.astro).
 const readingLine = isScriptureLike
   ? { book: pagefindBook, chapter: headerKind === "intro" ? "intro" : (headerChapter ?? 1), studyHref: deskPlaceHref }

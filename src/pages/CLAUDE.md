@@ -210,7 +210,10 @@ forwards (`src/lib/read-view-retirement.mjs`): the chapter's page, and a
 book alone at its chapter 1 rather than its introduction. A known book
 with a chapter it doesn't have (`/john-30`) gets "Did you mean John?"
 instead of a redirect; anything else, and no JS, leaves the page as it
-was.
+was. **`/desk` and `/desk/help`, Study's addresses until Featherboa's Phase
+9c, land here on purpose** (ST-12; only the preview's few readers knew
+them): nothing forwards them, and the guesser finds no scripture in them
+(`test/featherboa-old-addresses.test.js`).
 
 ## Measuring the Read page
 

@@ -1,6 +1,6 @@
-// E176: My Notes (tab-mine.js, the Notebook panel's tab and /desk's pane) has the line under its count that My
+// E176: My Notes (tab-mine.js, the Notebook panel's tab and Study's Notes tab) has the line under its count that My
 // Notebook's list has: "Add these N to a collection…" while the search or a label narrows the list, and a link to
-// My Notebook, which opens in a new tab on /desk. Driven over the real store on fake-indexeddb.
+// My Notebook, which opens in a new tab on /study. Driven over the real store on fake-indexeddb.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -45,7 +45,7 @@ async function openTab(options = {}) {
   const { openStore } = await import(`../src/scripts/desk/store.js?seed=${++n}`);
   const store = await openStore({ ctx });
   await store.commit({ put: [label, ...marks, note, collection], remove: [] }, { record: false });
-  resetDom("http://localhost/desk/");
+  resetDom("http://localhost/study/");
   document.documentElement.dataset.contentVersion = "v1";
   document.body.append(undoBar);
   const { createMineTab } = await import(`../src/scripts/desk/tab-mine.js?n=${++n}`);
@@ -127,7 +127,7 @@ test("a label alone offers it too, and a search that finds one says “this one�
 });
 
 test("without a notebook there is no line at all", async () => {
-  resetDom("http://localhost/desk/");
+  resetDom("http://localhost/study/");
   const { createMineTab } = await import(`../src/scripts/desk/tab-mine.js?n=${++n}`);
   const tab = createMineTab({ store: null, storeError: null, inReadView: false, visible: () => true, ctx });
   document.body.append(tab.el);

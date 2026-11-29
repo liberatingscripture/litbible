@@ -122,7 +122,7 @@ export async function collectionList(host) {
 /** "How collections work", the help page's section; in a pane in a new tab, saying so (the desk's other help links do). */
 function helpLink(host) {
   const link = make("a", null, "How collections work");
-  link.href = `${host.base}desk/help/#collections`;
+  link.href = `${host.base}study/help/#collections`;
   if (host.newTabLinks) {
     link.target = "_blank";
     link.rel = "noopener noreferrer";
@@ -139,7 +139,7 @@ function helpLink(host) {
  */
 function pageIntro(host) {
   const desk = make("a", null, "the Study Desk");
-  desk.href = `${host.base}desk/`;
+  desk.href = `${host.base}study/`;
   const p = make("p", "desk-np__intro");
   p.append(
     "A collection gathers your notes, highlights, bookmarks, sheets, and passages for one purpose, such as a class, a sermon series, or a season. Add to one with “Add to collection” in a verse’s menu or “Collections…” on a row in My Notebook. Each can be printed or put on a sheet, and a Collections pane in ",

@@ -62,18 +62,18 @@ test("preview on: Go to the verse, then Study it (no Reading layout)", async () 
   const links = await linksFor("John 3:16", true);
   assert.deepEqual(links, [
     { href: "/john-3#v16", text: "Go to John 3:16" },
-    { href: "/desk/?place=john-3:16", text: "Study John 3:16" },
+    { href: "/study/?place=john-3:16", text: "Study John 3:16" },
   ]);
 });
 
 test("preview on: a range opens at its first verse, a chapter at the chapter", async () => {
-  assert.equal((await linksFor("Romans 8:16-18", true))[1].href, "/desk/?place=romans-8:16");
-  assert.equal((await linksFor("Romans 8", true))[1].href, "/desk/?place=romans-8");
+  assert.equal((await linksFor("Romans 8:16-18", true))[1].href, "/study/?place=romans-8:16");
+  assert.equal((await linksFor("Romans 8", true))[1].href, "/study/?place=romans-8");
 });
 
 test("preview on: a book's Study link opens chapter 1", async () => {
   const links = await linksFor("Romans", true);
-  assert.equal(links[1].href, "/desk/?place=romans-1");
+  assert.equal(links[1].href, "/study/?place=romans-1");
 });
 
 test("preview on: a book's introduction offers only the introduction (E123)", async () => {

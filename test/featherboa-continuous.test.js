@@ -130,7 +130,7 @@ function chapterPage(book, n, count, drafts = []) {
   <span class="place-line__turn"><a href="${prev}" rel="prev" aria-label="Previous">‹</a><a href="${next}" rel="next" aria-label="Next">›</a></span>
 </nav>
 <span class="site-header__picker-label">${name(book)} ${n}</span>
-<a data-study-place href="/desk/?place=${book}-${n}">Study ${name(book)} ${n}</a>
+<a data-study-place href="/study/?place=${book}-${n}">Study ${name(book)} ${n}</a>
 <div class="scripture-layout scripture-layout--scripture">
   <div class="scripture-main" aria-labelledby="chapter-title">
     <div data-pagefind-ignore><header class="scripture-header scripture-header--reads-on"><div class="chapter-head">
@@ -298,7 +298,7 @@ test("the address follows the chapter being read by replaceState, adding nothing
     assert.equal(turn("next")?.getAttribute("href"), "/john-6/");
     assert.equal(turn("next")?.getAttribute("aria-label"), "Next: John 6");
     assert.equal(document.querySelector(".site-header__picker-label").textContent, "John 5");
-    assert.equal(document.querySelector("a[data-study-place]").getAttribute("href"), "/desk/?place=john-5");
+    assert.equal(document.querySelector("a[data-study-place]").getAttribute("href"), "/study/?place=john-5");
     assert.equal(document.querySelector("a[data-study-place]").textContent, "Study John 5");
     assert.deepEqual(reading.placeNow(), { book: "john", chapter: 5, verse: 10 });
     assert.equal(document.documentElement.style.getPropertyValue("--read-progress"), String(bookProgress("john", 5, 10)));
@@ -402,7 +402,7 @@ test("a run of drafts is one entry, never fetched, and the book's way on follows
     [...draft.querySelectorAll(".read-on__stub")].map((p) => p.textContent),
     ["These chapters are still being translated.", "Read their Greek in Study"],
   );
-  assert.equal(draft.querySelector(".read-on__greek a")?.getAttribute("href"), "/desk/?place=luke-23");
+  assert.equal(draft.querySelector(".read-on__greek a")?.getAttribute("href"), "/study/?place=luke-23&greek=1.1");
   assert.deepEqual(fetched.filter((u) => /luke-2[34]/.test(u)), [], "a draft's page is never fetched");
 
   // The book's way on comes after its last chapter.
@@ -678,11 +678,11 @@ test("the chapter beside one is the next unit in its book: a run of drafts is on
 });
 
 test("a draft's entry links its Greek in Study, worded for one chapter, a run, or a whole book", () => {
-  assert.deepEqual(draftGreekLink({ bookKey: "luke", chapters: [24], draft: true }), { label: "Read its Greek in Study", href: "/desk/?place=luke-24" });
-  assert.deepEqual(draftGreekLink({ bookKey: "luke", chapters: [23, 24], draft: true }), { label: "Read their Greek in Study", href: "/desk/?place=luke-23" });
+  assert.deepEqual(draftGreekLink({ bookKey: "luke", chapters: [24], draft: true }), { label: "Read its Greek in Study", href: "/study/?place=luke-24&greek=1.1" });
+  assert.deepEqual(draftGreekLink({ bookKey: "luke", chapters: [23, 24], draft: true }), { label: "Read their Greek in Study", href: "/study/?place=luke-23&greek=1.1" });
   const [titus] = bookUnits("titus", [1, 2, 3]);
   assert.deepEqual(titus.chapters, [1, 2, 3]);
-  assert.deepEqual(draftGreekLink(titus), { label: "Read its Greek in Study", href: "/desk/?place=titus-1" });
+  assert.deepEqual(draftGreekLink(titus), { label: "Read its Greek in Study", href: "/study/?place=titus-1&greek=1.1" });
 });
 
 test("the progress line counts verses through the book, so a long chapter counts for more (WB-34)", () => {

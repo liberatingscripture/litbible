@@ -50,8 +50,10 @@ const TINTED = [
   ".desk-lit__back", // E168's way back: quiet, the arrow alone was easy to miss (queue Q19)
 ];
 const PLAIN = [
-  ".desk-cmdrow__btn", // the command row, its New sheet… included
-  ".desk-lit__show", // the LIT pane's Show ▾
+  // The sidebar's New… and Help, and a pane's row (study-tabs.js), carry
+  // the kit's classes in their markup since Featherboa's Phase 9, so they
+  // are in no list; the command row's buttons and the LIT tab's Show went in
+  // Phase 9c.
   ".desk-item__edit",
   ".desk-verse__step", // This verse's Previous and Next (E141)
   ".desk-mine__more-button",

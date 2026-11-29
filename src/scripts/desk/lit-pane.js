@@ -24,7 +24,7 @@
 //   page's own rules for what reads on come with it, reading-page.css).
 // - **Where the reader is** is the verse at the reading line, a tenth of the
 //   way down (BVJ, 2026-11-04), read from the verses' `[data-verse]` spans,
-//   never their numbers, which "Show" may hide (E29). It is told to `onPlace`
+//   never their numbers, which View may hide (E29). It is told to `onPlace`
 //   only when the reader's own scrolling moved it (the Greek tab's rule), so
 //   a tab sent somewhere never chases the tabs that follow it; the tab's
 //   label and passage follow it. A chapter in a run of drafts is told only
@@ -47,8 +47,10 @@
 //   reader's sits beside the text (BVJ, 2026-10-19): Notes follows this tab.
 // - **What the text shows is the tab's own** (E108; BVJ, 2026-11-12): verse
 //   and chapter numbers, footnote letters, key terms and highlights, each
-//   turned on or off by "Show" on this tab's bar, kept with the tab
-//   (desk-study.mjs, `hide`) and stamped on its element (lit-marks.js).
+//   turned on or off in the View group of this tab's More (lit-show.js,
+//   Q216), kept with the tab (desk-study.mjs, `hide`) and stamped on its
+//   element (lit-marks.js). More's "Open on its page" is `moreLines`' too:
+//   the chapter's page at the verse the field names, in a new tab (E35).
 // - **A jump offers the way back** (E168; BVJ, 2026-11-19): a move the page
 //   marks as a jump (`goTo`'s `jump`) or a place typed in this bar puts
 //   “← John 3:16” first on the bar (lit-back.js), back to where the reader
@@ -69,7 +71,7 @@ import "../ref-preview.js";
 import { attachTermLens } from "../term-lens.js";
 // The Read page's look for what reads on (a chapter's heading, a run of
 // drafts, a chapter that didn't load) and for a footnote opened from its
-// letter, which /desk doesn't load otherwise. As text, as boot.js adds
+// letter, which /study doesn't load otherwise. As text, as boot.js adds
 // desk.css, so only a page running Study downloads it this way.
 import readingCss from "../../styles/reading-page.css?inline";
 import { routeFootnoteLinks } from "./footnote-links.js";
@@ -77,12 +79,11 @@ import { chapterHref, loadChapterPage } from "./chapter-page.js";
 import { addDeskText, deskChaptersMoved } from "./page.js";
 import { createPassageBar } from "./passage-bar.js";
 import { stampMarks } from "./lit-marks.js";
-import { createShowButton } from "./lit-show.js";
+import { viewGroup } from "./lit-show.js";
 import { createBackButton } from "./lit-back.js";
 import { announce } from "./undo-bar.js";
 import { SETTINGS_EVENT } from "./note-settings.js";
 import { make } from "./dom.js";
-import { OPEN_PAGE_ICON } from "./glyphs.js";
 
 /** How far down the tab the reading line sits. */
 const LINE = 0.1;
@@ -110,43 +111,40 @@ function addReadingStyle() {
  *   onGreek?: ((passage: object, fromId: string) => void) | null, hide?: string[],
  *   onMark?: (id: string, on: boolean) => void, steps?: boolean }} options
  *   `start` is the passage it opens at; `drafts` the draft chapters of each
- *   book (desk.astro writes them at build); `onPlace` hears where the
+ *   book (study.astro writes them at build); `onPlace` hears where the
  *   reader is, and every passage the picker or the reader asks for.
  *   `showPassage` takes a reference in a footnote (desk-page.js's), and
  *   `onGreek` a run of drafts' "Read its Greek," with this tab's id. `hide`
  *   is the marks this tab's text opens without (desk-lit-marks.mjs), and
- *   `onMark` hears each change its "Show" asks for: the page keeps it with
+ *   `onMark` hears each change its View switches ask for: the page keeps it with
  *   the tab and hands the new list back through `setMarks`. Without `onMark`
  *   the tab keeps its own. `steps` false leaves the bar's ‹ › out, for a tab
  *   whose row carries them (study-tabs.js), which steps it with `step`.
  * @returns {{ el: HTMLElement, goTo: (passage: object, options?: { force?: boolean, jump?: boolean }) => Promise<void>,
  *   keep: () => () => void, setMarks: (hide: string[]) => void, step: (dir: number) => boolean,
- *   backPlace: () => object | null, forgetBack: () => void, destroy: () => void }}
+ *   backPlace: () => object | null, forgetBack: () => void, moreLines: () => object[],
+ *   destroy: () => void }}
  *   `goTo`'s `jump` marks a move from elsewhere, which offers the way back
  *   (E168); `backPlace` is where that goes, and `forgetBack` drops it (a tour).
+ *   `moreLines` is what the tab adds to its More (study-tabs.js): the View
+ *   group and "Open on its page."
  */
 export function createLitPane({ paneId, start, drafts, onPlace, showPassage = null, onGreek = null, hide = [], onMark = null, steps = true }) {
   addReadingStyle();
   const el = make("div", "desk-lit");
   let hidden = markList(hide); // the marks this tab's text doesn't show
   stampMarks(el, hidden);
-  // The passage on its own page, at the verse the field names (E35): a new
-  // tab, as every link that leaves Study opens, so the layout stays.
-  const openPage = make("a", "desk-passage__step desk-lit__open");
-  openPage.target = "_blank";
-  openPage.rel = "noopener noreferrer";
-  openPage.title = "Open on its page";
-  openPage.innerHTML = OPEN_PAGE_ICON;
   // What the text carries (E108): verse and chapter numbers, footnote letters,
   // key terms and the reader's highlights, set on the tab they change, for
-  // this tab alone.
-  const show = createShowButton({
+  // this tab alone, from its More (Q216).
+  const viewSwitches = viewGroup({
     isOn: (id) => !hidden.includes(id),
     set: (id, on) => {
       if (onMark) onMark(id, on);
       else setMarks(on ? hidden.filter((m) => m !== id) : [...hidden, id]);
     },
   });
+  let shown = null; // the passage the field names, for "Open on its page"
   // Where the reader was before a jump (E168): first on the bar, until pressed.
   const back = createBackButton({
     go: (p, { focus }) => {
@@ -164,20 +162,33 @@ export function createLitPane({ paneId, start, drafts, onPlace, showPassage = nu
       goTo(p, { force: true, jump });
       tell(p);
     },
-    extra: [openPage, show.el],
     lead: back.el,
     steps,
   });
-  /** The field and the link to the page both name `p`. */
+  /** The field and More's link to the page both name `p`. */
   function showPlace(p) {
     bar.update(p);
-    const href = chapterHref(p.bookKey, p.chapter);
-    if (!href) {
-      openPage.removeAttribute("href");
-      return;
+    shown = p;
+  }
+
+  /**
+   * More's lines for this tab: the View group, then the passage on its own
+   * page, at the verse the field names (E35), in a new tab, as every link
+   * that leaves Study opens, so the layout stays. Read each time More opens.
+   */
+  function moreLines() {
+    const lines = [viewSwitches];
+    const href = shown && chapterHref(shown.bookKey, shown.chapter);
+    if (href) {
+      lines.push({
+        label: "Open on its page",
+        key: "open-page",
+        href: shown.verse ? `${href}#v${shown.verse}` : href,
+        newTab: true,
+        name: `Open ${passageLabel(shown)} on its page, in a new tab`,
+      });
     }
-    openPage.href = p.verse ? `${href}#v${p.verse}` : href;
-    openPage.setAttribute("aria-label", `Open ${passageLabel(p)} on its page, in a new tab`);
+    return lines;
   }
   const scroller = make("div", "desk-lit__scroll");
   // A panel opened from the text (the verse menu, the selection panel, a
@@ -605,7 +616,7 @@ export function createLitPane({ paneId, start, drafts, onPlace, showPassage = nu
 
   /**
    * What this tab's text shows: `list` is the marks it hides now (its
-   * "Show"). Verse numbers or footnote letters going or coming rewrap every
+   * View). Verse numbers or footnote letters going or coming rewrap every
    * chapter above the reading line without a new size, so the verse noted
    * there is put back as a new size puts it back, in this task, and the text
    * is never seen to jump.
@@ -615,9 +626,9 @@ export function createLitPane({ paneId, start, drafts, onPlace, showPassage = nu
     if (next.length === hidden.length && next.every((id, i) => id === hidden[i])) return;
     hidden = next;
     stampMarks(el, hidden);
-    show.sync();
     // Highlights and the verse numbers' names are drawn by others
-    // (highlights.js, verse-labels.js), which redraw on a setting's change.
+    // (highlights.js, verse-labels.js), which redraw on a setting's change;
+    // an open More reads its View switches again on the same event.
     document.dispatchEvent(new CustomEvent(SETTINGS_EVENT, { detail: { name: "paneMarks", paneId } }));
     if (destroyed || !scroller.clientHeight) return;
     held?.back();
@@ -643,11 +654,11 @@ export function createLitPane({ paneId, start, drafts, onPlace, showPassage = nu
     },
     backPlace: () => back.place(),
     forgetBack: () => back.forget(),
+    moreLines,
     destroy() {
       destroyed = true;
       seq++;
       ro.disconnect();
-      show.destroy();
       reading?.destroy();
       clearTimeout(stubWait);
       document.removeEventListener("lit:footnote-actions", routeNote);

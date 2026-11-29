@@ -13,7 +13,8 @@
 //     open: { kind, id? },          the place on screen
 //     scripture, notebook, trash,   one state each, always there
 //     sheets: [place, ...],         one per sheet the reader has opened, the
-//     collections: [place, ...] }   most recent first, at most MAX_KEPT each
+//     collections: [place, ...],    most recent first, at most MAX_KEPT each
+//     folded? }                     true while the sidebar is folded (SD-46)
 //
 // A place (`kind`: "scripture", "notebook", "sheet", "collection", "trash"):
 //
@@ -1001,6 +1002,17 @@ export function searchFromHeader(state) {
   return openThing(state, r, { kind: "search" });
 }
 
+/**
+ * Fold the sidebar to its strip of icons, or open it again (SD-46). Kept in
+ * the state, not a key of its own, so the page reopens as the reader left
+ * it and /privacy names nothing new; an open sidebar keeps no field.
+ */
+export function setFolded(state, folded) {
+  if (Boolean(state.folded) === Boolean(folded)) return state;
+  const { folded: _, ...rest } = state;
+  return folded ? { ...rest, folded: true } : rest;
+}
+
 // ---- addresses and arrival --------------------------------------------------------
 
 /** A Greek word's param, "16.7", as `{ verse, t }`; null for anything else. */
@@ -1015,11 +1027,11 @@ function parseWord(value) {
  * passage ("john 3:16") from `?place=`, and `greek` `{ verse, t }` from
  * `&greek=16.7` (only with a passage); `list` is "sheets" or "collections"
  * for the address of their pages with no `?id=`, which names no place.
- * The Study page's own path is data so its rename is one line: `studyPath`
- * (default "/desk", /study from the rename). `&layout=reading` is ignored, so
+ * The Study page's own path is data, so its rename was one line: `studyPath`
+ * ("/study" since Phase 9c; /desk before). `&layout=reading` is ignored, so
  * an old link opens the passage (RP-43). Unknown addresses give nothing.
  */
-export function parseAddress(pathname, search = "", { studyPath = "/desk" } = {}) {
+export function parseAddress(pathname, search = "", { studyPath = "/study" } = {}) {
   const path = String(pathname ?? "").replace(/\/+$/, "").toLowerCase() || "/";
   const q = new URLSearchParams(String(search ?? ""));
   const at = validAt(parsePlaceParam(q.get("place")));
@@ -1184,6 +1196,8 @@ export function checkState(value, ctx = {}) {
   };
   const open = checkRef(v.open);
   if (open && (open.kind !== "sheet" && open.kind !== "collection" ? true : getPlace(state, open))) state.open = open;
+  // The sidebar folded to its strip (SD-46), kept only while it is.
+  if (v.folded === true) state.folded = true;
   return state;
 }
 

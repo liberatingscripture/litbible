@@ -38,7 +38,7 @@ below unless it is already loaded.** Rules that keep this from decaying:
 |------|-------------------|
 | `src/data/chapters/CLAUDE.md` | Chapter JSON: its format, `indexed` (drafts), curly quotes, en dashes, the validator's rules, poetry blocks (`hbq`), topics, the SBLGNT policy, bracketed passages, verse-number gaps |
 | `src/scripts/CLAUDE.md` | Reader tools in `src/scripts/` (the verse menu, the selection panel, sharing, verse images, the phone's sheets and the tablet's panel, printing and handouts, search, Continue reading, reading on through a book, keyboard shortcuts) and the module map of `src/scripts/` |
-| `src/scripts/desk/CLAUDE.md` | Anything to do with the Study Desk, wherever it lives: `src/lib/desk-*.mjs`, the /desk and /notebook pages, `desk.css`, printing with notes |
+| `src/scripts/desk/CLAUDE.md` | Anything to do with the Study Desk, wherever it lives: `src/lib/desk-*.mjs`, the /study and /notebook pages, `desk.css`, printing with notes |
 | `public/greek/CLAUDE.md` | The Study Desk's Greek (read the desk file too): the Greek tab, `public/greek/` and `build:greek`, searching the Greek and its commands, `src/lib/greek-*.mjs` |
 | `src/scripts/desk/sheets/CLAUDE.md` | The Sheets (read the desk file too): the Sheets pane and its editor, the /sheets page, paper copies, Copy and Save as, present mode, templates, sharing, the print check, `src/lib/desk-sheet*.mjs` |
 | `src/scripts/desk/collections/CLAUDE.md` | Collections (D13): the record, its model, its page and ways in |
@@ -224,7 +224,7 @@ workers/             # Cloudflare Workers, deployed separately, each with its ow
 | `/articles`, `/articles/<slug>` | `articles.astro`, `articles/[...slug].astro` | Articles |
 | `/glossary` | `glossary.astro` | Glossary |
 | `/search` | `search.astro` | Full search UI (verse index + Pagefind) |
-| `/notebook`, `/desk`, `/sheets`, `/collections` | `notebook.astro`, `desk.astro`, `sheets.astro`, `collections.astro` | The Study Desk preview's pages (noindex, out of the sitemap and Pagefind, empty without `?desk=on`; `src/scripts/desk/CLAUDE.md`, "Routes") |
+| `/study`, `/notebook`, `/sheets`, `/collections` | `study.astro`, `notebook.astro`, `sheets.astro`, `collections.astro` | The Study Desk preview's pages (noindex, out of the sitemap and Pagefind, empty without `?desk=on`; `/desk`, Study's old address, is the 404 page; `src/scripts/desk/CLAUDE.md`, "Routes") |
 | `/account`, `/account/connect` | `account.astro`, `account/connect.astro` | The account pages (noindex, out of the sitemap and Pagefind, one line without `?account=preview`; `src/scripts/desk/account/CLAUDE.md`, "Routes") |
 | `/settings` | `settings.astro` | All settings, from the Display tray's foot: every reader's keyboard shortcuts switch, and Study's settings with the preview on (noindex, out of the sitemap and Pagefind; `src/scripts/desk/CLAUDE.md`, "Routes") |
 | `/release-notes` | `release-notes.astro` | The release notes by month, filterable; `/translation-updates.xml` is the same record as RSS |

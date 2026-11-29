@@ -111,7 +111,7 @@ test("isVerseDeepLink reads location.hash by default", () => {
 
 /* ── isOverScripture ───────────────────────────────────────────────────── */
 
-test("isOverScripture asks for a chapter or intro, Read View, /desk, a sheet's page, and Home's passage", () => {
+test("isOverScripture asks for a chapter or intro, Read View, Study's page, a sheet's page, and Home's passage", () => {
   let asked = "";
   const root = { querySelector: (sel) => ((asked = sel), null) };
   assert.equal(isOverScripture(root), false);
@@ -201,8 +201,8 @@ test("shouldAnnounce: never on a shared verse link", () => {
   assert.equal(shouldAnnounce({ cookie: COOKIE }), false);
 });
 
-test("shouldAnnounce: never on /apps, /privacy, the notebook page or the desk's help (E73)", () => {
-  for (const pathname of ["/apps", "/apps/", "/privacy", "/privacy/", "/terms", "/terms/", "/delete-account", "/delete-account/", "/account", "/account/", "/account/connect", "/account/connect/", "/notebook", "/notebook/", "/desk/help", "/desk/help/", "/settings", "/settings/"]) {
+test("shouldAnnounce: never on /apps, /privacy, Study, its help, or its places' pages (E73, Phase 9c)", () => {
+  for (const pathname of ["/apps", "/apps/", "/privacy", "/privacy/", "/terms", "/terms/", "/delete-account", "/delete-account/", "/account", "/account/", "/account/connect", "/account/connect/", "/study", "/study/", "/study/help", "/study/help/", "/notebook", "/notebook/", "/sheets", "/sheets/", "/collections", "/collections/", "/settings", "/settings/"]) {
     page({ pathname });
     assert.equal(shouldAnnounce({ cookie: COOKIE }), false, pathname);
   }

@@ -4433,25 +4433,25 @@ html:has(.desk-greek__split--dragging) {
   margin: 0 0 1rem;
 }
 
-/* ── The desk page (/desk/) ───────────────────────────────────── */
+/* ── Study's page (/study/) ───────────────────────────────────── */
 
-/* src/scripts/desk/desk-page.js (STUDY-DESK.md, D9; phase 3c): one to four
-   panes below the desk's own header, which holds the page's title and the
-   Layout menu (SiteHeader's deskTitle). The source-text notice and the LIT's
-   license line follow the panes, then the site's footer (E143; BVJ,
-   2026-11-17: it was hidden while the desk was drawn, from when the page
-   filled the window).
-   The panes grow as the header scrolls away (fitHeight), and
-   scroll anchoring is off so the browser doesn't answer that growth with a
-   scroll of its own. Without the preview the page is its ordinary short
-   note. */
+/* src/scripts/desk/desk-page.js (STUDY-DESK.md, D9; phase 3c; Featherboa's
+   Phases 9b and 9c): under the site's header, Study's title row, then the
+   sidebar beside one to three panes (desk-frame.css and desk-panes.css).
+   The source-text notice and the LIT's license line follow them, then the
+   site's footer (E143; BVJ, 2026-11-17: it was hidden while the desk was
+   drawn, from when the page filled the window).
+   The sidebar and the panes grow as the header scrolls away (fitHeight),
+   and scroll anchoring is off so the browser doesn't answer that growth
+   with a scroll of its own. Without the preview the page is its ordinary
+   short note. */
 
 html[data-desk-workspace] {
   overflow-anchor: none;
   /* The Display tray's text size reaches every pane (E109; BVJ, 2026-11-12:
      it "affects some panes but not all"), as it reaches the whole /sheets
-     page (E101): each pane's own words, its bar and menus, and the row of
-     commands above the panes. Every size this file sets in rem multiplies by
+     page (E101): each pane's own words, its bar and menus, and the Print
+     menu a LIT tab's More opens. Every size this file sets in rem multiplies by
      --desk-ui (test/desk-text-size.test.js holds it to that), which is the
      tray's scale here and unset, so 1, wherever nothing sets it: the Notebook
      panel beside a chapter sets it for itself (.desk-panel), and so do the
@@ -4505,96 +4505,15 @@ html[data-desk-workspace] .desk-page__notice {
   position: relative;
 }
 
-.desk-ws__bar {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 10px;
-}
-
-.desk-ws__menu {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-}
-
-/* The title menu hangs centered under the page's title, which is its button
-   (E15); the command row's windows share the look (E68). */
-:is(.desk-title, .desk-cmdrow) .desk-ws__menu {
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 1000;
-  box-sizing: border-box;
-  width: min(560px, calc(100vw - 32px));
-  padding: 14px;
-  background: var(--color-float);
-  color: var(--text);
-  border: 1px solid rgba(var(--ink-rgb), 0.14);
-  border-radius: var(--radius-float);
-  box-shadow: var(--shadow-float);
-  font-size: calc(0.9375rem * var(--desk-ui, 1));
-}
-
-.desk-ws__menu[hidden] {
-  display: none;
-}
-
-/* The page's title is a menu button (E15, E14; BVJ, 2026-11-02): the h1 holds
-   the button, and the menus sit beside the h1 in the header's own type. */
-.desk-title {
-  position: relative;
-  min-width: 0;
-  text-align: center;
-}
-
-.desk-title__button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  max-width: 100%;
-  padding: 2px 8px;
-  font-size: inherit;
-  line-height: inherit;
-  cursor: pointer;
-}
-
-.desk-title__button > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.desk-title .desk-title__menu {
-  width: min(270px, calc(100vw - 32px));
-  padding: 6px;
-}
-
-.desk-title__item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  box-sizing: border-box;
-  width: 100%;
-  padding: 8px 10px;
-  font-size: calc(0.9375rem * var(--desk-ui, 1));
-  letter-spacing: normal;
-  line-height: 1.3;
-  text-align: left;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.desk-title__item[aria-disabled="true"] {
-  cursor: default;
-}
-
+/* A worded menu line's label (button-menu.js, line-menu.js, the Greek's
+   menus), which keeps to one line. */
 .desk-title__label {
   white-space: nowrap;
 }
 
 /* The open-page mark after a worded link that opens a new tab (E71;
-   glyphs.js, newTabMark): the LIT pane's "Open on its page" icon, at the
-   label's size. */
+   glyphs.js, newTabMark): the Greek tab's "See results on the search
+   page," at the label's size. */
 .desk-newtab {
   display: inline-flex;
   margin-left: 0.3em;
@@ -4620,97 +4539,13 @@ html[data-desk-workspace] .desk-page__notice {
   color: rgba(var(--ink-rgb), var(--text-3-alpha));
 }
 
-.desk-title__rule {
-  height: 1px;
-  margin: 5px 6px;
-  background: rgba(var(--ink-rgb), 0.12);
-}
-
-/* The quiet line at the top of the title menu while the Study Desk tour hasn't
-   been taken or put off for good (E24, desk-tour.js). */
-.desk-title__line {
-  margin-bottom: 5px;
-  padding-bottom: 5px;
-  border-bottom: 1px solid rgba(var(--ink-rgb), 0.12);
-}
-
-.desk-title__line[hidden] {
-  display: none;
-}
-
-.desk-title__line .desk-title__label {
-  white-space: normal;
-}
-
-.desk-title__line-go {
-  color: var(--green-text);
-  font-size: calc(0.875rem * var(--desk-ui, 1));
-}
-
-.desk-title__line-no {
-  width: auto;
-  padding: 4px 10px;
-  color: rgba(var(--ink-rgb), var(--text-3-alpha));
-  font-size: calc(0.8125rem * var(--desk-ui, 1));
-}
-
-/* The command row under /desk's header (E68; command-row.js): worded,
-   quiet buttons, the title menu keeping the rest. "Panes 1 2 3" leads it
-   (desk-panes.css), and the Print window hangs from it, under its button
-   (`hang`, which sets `left`). */
-.desk-cmdrow {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 8px;
-}
-
-.desk-cmdrow__btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  box-sizing: border-box;
-  min-height: 30px;
-  margin: 0;
-  padding: 4px 12px;
-  /* A plain button, in the kit. */
-  font-size: calc(0.875rem * var(--desk-ui, 1));
-  line-height: 1.2;
-  text-decoration: none;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.desk-cmdrow__btn[aria-disabled="true"] {
-  cursor: default;
-}
-
-.desk-cmdrow__btn svg {
-  display: block;
-}
-
-/* The windows open under their buttons, not centered under the title, and
-   scroll inside themselves past the window's foot (command-row.js, fitBelow,
-   which sets their max-height). */
-.desk-cmdrow .desk-ws__menu {
-  left: 0;
-  transform: none;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-/* The Print menu (BVJ, 2026-10-29; E16): a chapter to print, then three
-   choices, each opening the chapter in a new tab that prints itself. The
-   menu's own parts are .desk-print-menu__*, shared with the Notebook's
-   Settings tab. */
-.desk-title .desk-ws__print-menu {
-  width: min(300px, calc(100vw - 32px));
-}
-
-/* The picker keeps its arrows on the field's row even in the Notebook's narrow
-   panel, where the panes' flex-wrapped bar would drop one to a second line. */
+/* The Print menu (BVJ, 2026-10-29; E16; print-menu.js): a chapter to print,
+   then three choices, each opening the chapter in a new tab that prints
+   itself. Its parts are .desk-print-menu__*, the Notebook's menu's and the
+   one a LIT tab's More opens on /study (desk-panes.css, .desk-printfloat).
+   The picker keeps its arrows on the field's row even in the Notebook's
+   narrow panel, where the panes' flex-wrapped bar would drop one to a second
+   line. */
 .desk-print-menu__picker.desk-passage {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -4771,9 +4606,9 @@ html[data-desk-workspace] .desk-page__notice {
   line-height: calc(1.5 + var(--desk-leading, 0));
 }
 
-/* Placed on the screen by what opens it (button-menu.js, line-menu.js,
-   lit-show.js), clear of the panes box's scrolling, which cut it off below a
-   bottom-row pane (BA122). */
+/* Placed on the screen by what opens it (button-menu.js, line-menu.js),
+   clear of the panes box's scrolling, which cut it off below a bottom-row
+   pane (BA122). */
 .desk-pane__menu {
   position: fixed;
   z-index: 20;
@@ -4801,8 +4636,8 @@ html[data-desk-workspace] .desk-page__notice {
   cursor: pointer;
 }
 
-/* A choice the page has no room for, as the title menu draws one: greyed, no
-   hover, the reason in small type under its label. */
+/* A choice the page has no room for: greyed, no hover, the reason in small
+   type under its label. */
 .desk-pane__menu-item[aria-disabled="true"] {
   cursor: default;
 }
@@ -4876,33 +4711,7 @@ html[data-desk-workspace] .desk-page__notice {
   display: none;
 }
 
-/* "Show" at the end of the LIT pane's bar (lit-show.js, E108): a worded
-   button in the command row's look, the height of the bar's arrows, opening
-   the menu of what the text carries. It adds no height above the text. */
-.desk-lit__show {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  box-sizing: border-box;
-  height: 30px;
-  margin: 0 0 0 2px;
-  padding: 0 8px 0 10px;
-  /* A plain button, in the kit, on while its menu is open. */
-  font-size: calc(0.875rem * var(--desk-ui, 1));
-  line-height: 1;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.desk-lit__show svg {
-  display: block;
-}
-
-.desk-lit__show-glyph {
-  display: none;
-}
-
-/* The bar's field gives way before "Show" wraps under it in a narrow pane. */
+/* The bar's field gives way in a narrow pane, so the way back keeps its row. */
 .desk-lit .desk-passage__field {
   flex-basis: 4rem;
 }
@@ -4949,9 +4758,8 @@ html[data-desk-workspace] .desk-page__notice {
   text-underline-offset: 2px;
 }
 
-/* A bar under 22rem (a LIT pane among three or four columns) keeps the room
-   for its passage: "Show" is an eye there, the size of the arrows, with the
-   shared tooltip naming it (E72's rule for "Stay here", the other way round). */
+/* The LIT tab's bar is a size container, so the way back can give up its
+   words where the bar is narrow (below). */
 @supports (container-type: inline-size) {
   .desk-lit > .desk-passage {
     container: deskLitBar / inline-size;
@@ -4985,78 +4793,6 @@ html[data-desk-workspace] .desk-page__notice {
       display: none;
     }
   }
-
-  @container deskLitBar (max-width: 22rem) {
-    .desk-lit__show {
-      justify-content: center;
-      width: 30px;
-      padding: 0;
-    }
-
-    .desk-lit__show-glyph {
-      display: inline-flex;
-    }
-
-    .desk-lit__show-word,
-    .desk-lit__show-caret {
-      display: none;
-    }
-  }
-}
-
-/* Its menu: four checkboxes, on <body> and fixed under the button. Above the
-   panes and the page's header, under floating windows and the tour. */
-.desk-lit-show {
-  z-index: 900;
-  font: 400 calc(0.9375rem * var(--desk-ui, 1))/1.3 var(--font-control);
-}
-
-.desk-lit-show__item {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 8px;
-  padding: 6px 12px 6px 8px;
-}
-
-/* The box is drawn in the text's color, so it holds in both themes and in
-   forced colors; the tick shows only while the item is checked. */
-.desk-lit-show__box {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  box-sizing: border-box;
-  width: 16px;
-  height: 16px;
-  border: 1.5px solid var(--field-border);
-  border-radius: var(--radius-press);
-  color: var(--text);
-}
-
-.desk-lit-show__box svg {
-  display: block;
-  visibility: hidden;
-}
-
-.desk-lit-show__item[aria-checked="true"] .desk-lit-show__box {
-  border-color: var(--text);
-}
-
-.desk-lit-show__item[aria-checked="true"] .desk-lit-show__box svg {
-  visibility: visible;
-}
-
-.desk-lit-show__item .desk-title__hint {
-  flex-basis: 100%;
-  margin-left: 24px;
-}
-
-/* An item fills the menu edge to edge, so its ring is drawn inside it,
-   where an outside one would be clipped. */
-.desk-lit-show__item:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: -2px;
 }
 
 .desk-dp__content {
@@ -5851,7 +5587,7 @@ html[data-desk-workspace] .desk-page__notice {
 /* The desk's layers (E89; BVJ, 2026-11-11: "fields, cards, and controls
    with the same color as the page background"). The list of sheets, the
    template chooser and the editor, in the Sheets pane and on /sheets, a
-   sheet's versions view, /desk's command row and the panes' bars are built
+   sheet's versions view and the panes' bars are built
    from these, each a step apart from whatever it sits on:
    - card: a part, a row of the list, the chooser, a form (one inside a part
      included), with a hairline edge; a container, so no 3:1 is owed. On
@@ -7771,16 +7507,16 @@ mark.desk-print-mark {
   }
 }
 
-/* Ctrl+P on /desk (DK-12): the workspace's panes are scroll containers with
-   on-screen heights and would print cut off. The page's title menu has the
-   Print routes that make a chapter or a sheet, so the paper says so. */
+/* Ctrl+P on /study (DK-12): the workspace's panes are scroll containers with
+   on-screen heights and would print cut off. A LIT tab's More has the Print
+   menu that makes a chapter (SD-11), so the paper says so. */
 @media print {
   html[data-desk-workspace] .desk-ws > * {
     display: none !important;
   }
 
   html[data-desk-workspace] .desk-ws::before {
-    content: "To print from the Study Desk, open the page’s title menu and choose Print.";
+    content: "To print a chapter from Study, choose “Print…” in the More menu of its tab.";
     display: block;
     padding: 1em 0;
     color: #000;

@@ -81,7 +81,7 @@ labeled rows, its four word searches gathered under one "Find this word ▾"
   finds its note at the nearest verse at or before its own
   (`noteVerseFor`, BA111), and a passage naming a verse the Greek lacks
   (Matthew 17:21) opens at the nearest before it (`nearestVerse`, BA120)
-  and says so on /desk; This verse shows a gap (`gapNote`, E157).
+  and says so on /study; This verse shows a gap (`gapNote`, E157).
 - **A note starts from a chosen word or a selection of the Greek** (4k):
   its button (and, for a selection, a small menu inside the scroller,
   never a tab stop) opens the ordinary editor on the LIT's whole
@@ -158,9 +158,9 @@ labeled rows, its four word searches gathered under one "Find this word ▾"
   the verses the LIT renders it so, and a lemma that never occurs in
   those verses is dropped. Verse-level until alignment phase 2 covers
   every word, when the bridge widens.
-- **A result is a link to Study at the word**: `/desk/?place=<book>-<chapter>:<verse>&greek=<verse>.<t>`
+- **A result is a link to Study at the word**: `/study/?place=<book>-<chapter>:<verse>&greek=<verse>.<t>`
   (`greekHref`, from `greekWordHref` in the light `greek-detect.mjs`, so
-  `tab-verse.js` can build it without `greek-search.mjs`). /desk reads it as an
+  `tab-verse.js` can build it without `greek-search.mjs`). /study reads it as an
   arrival (`parseAddress`, Study's model in `desk-study.mjs`, the one parser of
   the address; `desk-page.js`): the `place`
   moves the LIT pane, then `openGreekHit` opens the Greek pane at the word by

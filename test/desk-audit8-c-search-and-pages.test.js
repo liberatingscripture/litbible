@@ -80,7 +80,7 @@ test("DK8-3: the Study Desk tour's sync step needs no second pane (Phase 9b)", (
 });
 
 test("DK8-6 and DK8-8: the help page names the Read page and says every Print choice opens a tab", () => {
-  const help = read("src/pages/desk/help.astro");
+  const help = read("src/pages/study/help.astro");
   assert.ok(!/“Go to passage” in Read View/.test(help));
   assert.match(help, /Each choice opens the\s+chapter in a new tab and prints\s+there/);
   assert.ok(!help.includes("A chapter other than"));

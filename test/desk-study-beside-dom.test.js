@@ -1,10 +1,11 @@
-// Study's Scripture at /desk (desk-page.js; Featherboa's Phase 9b2), the
+// Study's Scripture at /study (desk-page.js; Featherboa's Phase 9b2), the
 // whole page booted in a browser DOM, for what one tab asks of the tabs
 // beside it: a Search row's press takes the LIT tab beside the list (SD-42,
 // "one pane opens the second"), a Greek result chooses its word without
 // bringing Greek forward in a shared pane (Q201), a Search tab keeps its
 // question and its tab of results over a reload (Q211), `lit:desk-search`
-// (the way in 9c's magnifier takes) fills and focuses it, "In the footnotes ↓"
+// (the way in the header's magnifier and "/" take, Phase 9c) fills and
+// focuses it, "In the footnotes ↓"
 // under a LIT tab's footnote opens the Footnotes tab at the note, a run of
 // drafts' line opens Greek beside (WB-32), and the LIT tab's label and the
 // tabs that follow it go with the reader's scrolling. The model's rules
@@ -58,7 +59,8 @@ function quietBefore(run) {
 /* ── The page, its chapters, and the search's files ─────────────────── */
 
 const page = (drafts = {}) => `
-<header class="site-header"><h1 class="site-header__page-title">Study Desk</h1><div data-desk-header-tools></div></header>
+<header class="site-header"><a href="/search/" class="site-header__search" data-search-toggle aria-label="Search">Search</a></header>
+<div id="headerSearch" hidden><div data-searchbar><input type="search" id="stripSearch" /></div><button type="button" class="site-header__search-close">Close</button></div>
 <main><div class="desk-page"><script type="application/json" id="desk-drafts">${JSON.stringify(drafts)}</script>
 <div data-desk-page><p class="desk-page__loading">Loading the Study Desk…</p></div></div></main>`;
 
@@ -105,7 +107,7 @@ installLitLayout(window);
 let run = 0;
 /** The page as it opens, with what is in storage now. */
 async function boot({ drafts = {} } = {}) {
-  window.happyDOM.setURL("http://localhost/desk/");
+  window.happyDOM.setURL("http://localhost/study/");
   document.documentElement.setAttribute("data-desk", "on");
   document.body.innerHTML = page(drafts);
   run++;
@@ -335,4 +337,41 @@ test("the LIT tab's label and the tabs that follow it go with the reader's scrol
   assert.equal(stored().scripture.at, "matthew 2:2");
   tab("Footnotes").click();
   await until(() => panes()[1].querySelector(".desk-passage__field")?.value === "Matthew 2:2", "Footnotes at Matthew 2:2");
+});
+// Last in the file: keyboard-shortcuts.js, once imported, hears every key the
+// tests above would press.
+test("on Study the header's magnifier opens a Search tab, not the strip (SD-40), and “/” brings it forward (SD-41)", async () => {
+  await boot();
+  await import(`../src/scripts/header-search.js?run=${run}`);
+  const magnifier = document.querySelector("[data-search-toggle]");
+  click(magnifier);
+  await settle(20);
+  assert.equal(document.getElementById("headerSearch").hidden, true, "the strip stays shut");
+  assert.equal(magnifier.getAttribute("aria-expanded"), "false");
+  assert.deepEqual(openTabs(), ["Matthew 1", "Search"], "a Search tab in the working pane");
+  assert.ok(document.activeElement?.classList.contains("desk-stab__input"), "its field holds focus");
+  // From the page, “/” brings that tab forward rather than opening another.
+  await import("../src/scripts/keyboard-shortcuts.js");
+  tab("Notes").click();
+  await settle(20);
+  assert.deepEqual(openTabs(), ["Matthew 1", "Notes"]);
+  const key = new window.KeyboardEvent("keydown", { key: "/", bubbles: true, cancelable: true });
+  document.body.dispatchEvent(key);
+  await settle(20);
+  assert.equal(key.defaultPrevented, true, "the shortcut took the key");
+  assert.deepEqual(openTabs(), ["Matthew 1", "Search"]);
+  assert.equal(searchTabs().length, 1, "one Search tab still");
+  assert.equal(document.getElementById("headerSearch").hidden, true);
+  assert.ok(document.activeElement?.classList.contains("desk-stab__input"));
+});
+
+test("before Study is up (or wherever it isn't), the magnifier opens the strip as on every other page", async () => {
+  document.documentElement.setAttribute("data-desk", "on");
+  document.body.innerHTML = page();
+  run++;
+  quietBefore(run); // no copy of the page left to answer
+  await import(`../src/scripts/header-search.js?run=${run}`);
+  click(document.querySelector("[data-search-toggle]"));
+  assert.equal(document.getElementById("headerSearch").hidden, false, "the strip opens");
+  assert.ok(document.activeElement === document.getElementById("stripSearch"), "its field has focus");
 });

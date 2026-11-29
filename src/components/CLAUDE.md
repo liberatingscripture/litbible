@@ -23,8 +23,9 @@ introduction on a phone has the phone's two bars instead
   Articles), or a page in no place (`NO_PLACE`, with its name).
   `test/places.test.js` fails on a page under `src/pages/` with none. Read
   is not a menu (HD-02): it opens the passage picker (below), and is a link
-  to /read without JavaScript; Study's "Help for study tools" sits below a
-  line until Phase 9 moves help.
+  to /read without JavaScript. Study's menu has no Help row since Phase 9c
+  (HD-09, Q25): help is the sidebar's, and /study/help marks Study with no
+  row (`STUDY_PAGES`).
 - **The header** (`SiteHeader.astro`, `header.css`): "LIT Bible" always
   (HD-10; a visually hidden tail names the translation in full, and every
   `<title>` keeps the full name, HD-11). The places are the kit's tabs; the
@@ -87,8 +88,7 @@ introduction on a phone has the phone's two bars instead
 - **The menu sheet** (`MenuSheet.astro`, drawn by SiteHeader after the
   header; `header-menus.js`; PH-11 to PH-15, HD-35): one sheet rising from
   the window's foot for every "Menu" button (the header's, narrower than the
-  full header and in Study's own header at every width, and the phone
-  bar's), no wider than the text column. A modal `<dialog>` titled "Menu"
+  full header, and the phone bar's), no wider than the text column. A modal `<dialog>` titled "Menu"
   with its ×: the page behind dims and goes inert, focus moves to the × and
   stays inside, and Escape, a tap on the dimmed page, the ×, or one of its
   links closes it and gives focus back to the button that opened it. Its
@@ -97,7 +97,7 @@ introduction on a phone has the phone's two bars instead
   the page is in underlined in LIT Green and the page's row on; then Search
   (under 360px, 380px in OpenDyslexic, on a page whose magnifier opens the
   strip), Account (under
-  700px with accounts open; not in Study's header, which has the entry), and
+  700px with accounts open), and
   "Get the app" (NX-11). Continue reading isn't there: it is the passage
   picker's first row (PH-14). Without a modal dialog or JavaScript it never opens,
   and the bar's Menu stays a link to the footer's links.
@@ -105,15 +105,17 @@ introduction on a phone has the phone's two bars instead
   `"strip"` opens the search strip under the header (`header-search.js`);
   `"page"`, on a page passing `pageSearch`, takes the reader to the page's
   own box, since `SearchBar` renders once a page; `"none"` on the Read page
-  (a chapter or an introduction, whose search is the place line's Search)
-  and in Study's own header. Without
+  (a chapter or an introduction, whose search is the place line's Search).
+  On /study, once Study is up, the strip's press opens a Search tab instead
+  (`lit:desk-search`, SD-40; `src/scripts/desk/CLAUDE.md`, rule 18). Without
   JavaScript it is a link to /search.
 - **Without JavaScript**, Aa and the menu button go (a `<noscript>` style),
   and below the full header's width a row of two links stands in: Read, and
   Menu, which goes to the footer's links (`#footer-nav`). A phone's reading
   row doesn't draw them: its picker and the bar's four links do that work.
 - **The line under the header** (`PlaceLine.astro`; HD-14, HD-22) is on
-  every page but Home and Study's own pages. On a chapter or an
+  every page but Home and Study's pages (/study draws its title row there,
+  `desk/title-row.js`, on the same classes). On a chapter or an
   introduction it is the place line (`readingLine`; `src/layouts/CLAUDE.md`).
   On /glossary and /about it is **the contents line**, sticky under the
   header (`src/scripts/contents-line.js`): the page's name opens a native
@@ -182,7 +184,7 @@ three places**: /read, where it is the page (`full`); a panel hanging from
 what opened it, from 700px, at Quick speed; and a sheet rising nearly to the
 top under 700px, at Large speed (`picker.css`). The panel and the sheet are
 one modal `<dialog>` that `Layout.astro` draws, closed, on every page but
-/read (`pickerInPage`) and Study's own, so G works anywhere. **Its picker
+/read (`pickerInPage`), Study's included (queue Q246), so G works anywhere. **Its picker
 waits in a `<template>`** that the first opening puts in place, so a page
 that never opens it carries none of its thousand-odd elements, only about
 58 KB of markup (under 4 KB gzipped); Layout loads the script, since inside
@@ -258,12 +260,12 @@ Featherboa is built, this section holds as written.
   2. never on a link shared into scripture (`#v16`, a range `#v16-17`, a part
      anchor `#john-8-p9`, a Read View verse `#john-3-v16`);
   3. never on `/apps`, its own CTA destination, or `/privacy`, which people
-     open to read terms rather than to be pitched to, nor on `/notebook`,
-     `/desk/help`, All settings (`/settings`), or the account pages
+     open to read terms rather than to be pitched to, nor on Study's pages
+     (`/study`, `/study/help`, `/notebook`, `/sheets`, `/collections`), All settings (`/settings`), or the account pages
      (`/account`, `/account/connect`, `/delete-account`), opened mid-task
      (E73; `SUPPRESSED_PATHS`);
   4. **never over scripture**: a chapter or an intro, or Read View (owner,
-     2026-09-28), /desk and a sheet's page, and Home, whose first screen
+     2026-09-28), /study and a sheet's page, and Home, whose first screen
      holds John 1:1–5 (`data-home-passage`; Featherboa, "Nothing appears
      over scripture unless the reader asked for it"). A reader who chose a
      passage came to read it. An announcement can opt out with

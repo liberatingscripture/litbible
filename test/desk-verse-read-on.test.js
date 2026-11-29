@@ -189,12 +189,12 @@ test("showVerse with a book and chapter opens that chapter's verse, its notes, t
   // Its Greek, each word a link into Study at that word of John 4:1.
   const word = await until(() => $(".desk-verse__greek-text a.desk-verse__gw"), "John 4:1's Greek");
   assert.equal(word.textContent, "Ὡς");
-  assert.equal(word.getAttribute("href"), "/desk/?place=john-4:1&greek=1.1");
+  assert.equal(word.getAttribute("href"), "/study/?place=john-4:1&greek=1.1");
 
   // Without a chapter, the page's own, as before.
   panel.showVerse(36);
   await until(() => heading() === "John 3:36", "the page's own chapter");
-  await until(() => $(".desk-verse__greek-text a.desk-verse__gw")?.getAttribute("href")?.startsWith("/desk/?place=john-3:36&"), "John 3:36's Greek");
+  await until(() => $(".desk-verse__greek-text a.desk-verse__gw")?.getAttribute("href")?.startsWith("/study/?place=john-3:36&"), "John 3:36's Greek");
   // A record names its chapter by `bookKey`, and a chapter may come as a string.
   panel.showVerse(2, { bookKey: "john", chapter: "4" });
   await until(() => heading() === "John 4:2", "John 4:2");

@@ -70,8 +70,8 @@
 // `.desk-item`, never by its position.
 //
 // Under the count, one quiet line (E176; BVJ, 2026-11-19): “My Notebook,” a link
-// to the notebook page (in a new tab on /desk, as its title menu's is; the
-// panel's is in its head instead), and, while the search or a label narrows
+// to the notebook page (in a new tab in Study, as its title menu's was until
+// Phase 9c; the panel's is in its head instead), and, while the search or a label narrows
 // the list, “Add these 12 to a collection…” before it, as My Notebook's list
 // has (D13, step 5).
 //

@@ -1,10 +1,11 @@
 ---
 // Help for the Study Desk preview (STUDY-DESK.md M12, D6; Audit 3, NB3-4 and
-// decision 5): one page for the whole desk, the Notebook, /desk, sheets and
-// the Greek. It was /notebook/help/ (that address redirects here). A static
+// decision 5): one page for the whole desk, the Notebook, /study, sheets and
+// the Greek. It was /notebook/help/ (that address redirects here), then
+// /desk/help/ until Phase 9c (that one doesn't forward). A static
 // page that reads without the desk: it is noindex, out of the sitemap
 // (astro.config.mjs), and (as every generic page) out of Pagefind. The
-// Notebook's title menu, the tours and /desk's command row link here.
+// Notebook's title menu, the tours and Study's sidebar foot link here.
 //
 // Its shape (E125; BVJ, 2026-11-12): eight parts in the order a reader meets
 // them, each a few topics, with a contents list (`parts`, below) that sits
@@ -118,7 +119,7 @@ const parts = [
 <Layout
   title="Study Desk help | Liberation and Inclusion Translation"
   description="Help for the Study Desk preview: the desk page and its panes, sheets, the Notebook, where your notes are kept, backing up your notebook, and what each part does."
-  canonical="https://litbible.net/desk/help/"
+  canonical="https://litbible.net/study/help/"
   robotsNoindex={true}
 >
   <article class="nbhelp" aria-labelledby="nbhelp-title">
@@ -194,7 +195,7 @@ const parts = [
                   text, and the verse menu and the selection panel have
                   “Highlight,” “Note,” and “Bookmark” across their tops.</li>
                 <li><strong>The header’s “Study” menu</strong> lists the
-                  <a href="/desk/">Study Desk</a>, <a href="/sheets/">My
+                  <a href="/study/">Study Desk</a>, <a href="/sheets/">My
                   sheets</a>, <a href="/notebook/">My Notebook</a> (everything
                   you have kept, on one page), <a href="/collections/">My
                   collections</a>, and this help.</li>
@@ -230,7 +231,7 @@ const parts = [
                   own layout back when it ends. The
                   first time the Study Desk opens it offers the tour, and after
                   that the page’s title menu has “Take the tour.”
-                  <a href="/desk/?desk-tour">Take the Study Desk tour</a>.</li>
+                  <a href="/study/?desk-tour">Take the Study Desk tour</a>.</li>
                 <li><strong>The Sheets tour</strong> runs on the Study Desk page,
                   in a Sheets pane, and on the Sheets page, in two parts:
                   making a sheet (the list, the templates, the parts, a passage
@@ -239,7 +240,7 @@ const parts = [
                   and is never saved. The first time a Sheets pane or the
                   Sheets page opens it offers the tour, and each page’s list of
                   sheets has “Take the Sheets tour.”
-                  <a href="/desk/?sheet-tour">Take it in the Study Desk</a> or
+                  <a href="/study/?sheet-tour">Take it in the Study Desk</a> or
                   <a href="/sheets/?sheet-tour">on the Sheets page</a>.</li>
               </ul>
             </section>
@@ -501,7 +502,7 @@ const parts = [
           <section class="nbhelp__part" aria-labelledby="desk-page">
             <h2 id="desk-page">The Study Desk page</h2>
             <p>
-              The <a href="/desk/">Study Desk page</a> sets up to {MAX_PANES}
+              The <a href="/study/">Study Desk page</a> sets up to {MAX_PANES}
               panes side by side, each a different tool, and each scrolls on
               its own.
             </p>

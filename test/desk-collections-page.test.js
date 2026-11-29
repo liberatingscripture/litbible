@@ -75,7 +75,7 @@ test("with no collections the page says what they are, offers New collection…,
   assert.equal(root.querySelector("h1").textContent, "My collections");
   assert.ok(byText(root, "button", "New collection…"));
   const link = byText(root, "a", "How collections work");
-  assert.equal(link.getAttribute("href"), "/desk/help/#collections");
+  assert.equal(link.getAttribute("href"), "/study/help/#collections");
   assert.equal(root.querySelectorAll(".desk-sheet__sheet").length, 0);
   assert.ok(!byText(root, "button", "Make a sheet"));
   page.destroy();
@@ -87,8 +87,8 @@ test("E187: the page describes the feature under its title, as /sheets does, wit
   const intro = () => root.querySelector("h1 + .desk-np__intro");
   assert.match(intro().textContent, /^A collection gathers your notes, highlights, bookmarks, sheets, and passages for one purpose/);
   assert.match(intro().textContent, /“Add to collection” in a verse’s menu or “Collections…” on a row in My Notebook\. Each can be printed or put on a sheet, and a Collections pane in the Study Desk shows one beside the LIT\./);
-  assert.equal(byText(intro(), "a", "the Study Desk").getAttribute("href"), "/desk/");
-  assert.equal(byText(intro(), "a", "How collections work").getAttribute("href"), "/desk/help/#collections");
+  assert.equal(byText(intro(), "a", "the Study Desk").getAttribute("href"), "/study/");
+  assert.equal(byText(intro(), "a", "How collections work").getAttribute("href"), "/study/help/#collections");
   assert.equal(intro().nextElementSibling.className, "collection-page__actions", "New collection… under it");
   const form = intro().nextElementSibling.nextElementSibling;
   assert.ok(form.classList.contains("collection-page__new") && form.hidden, "its form, shut, under the button (E190)");
@@ -364,7 +364,7 @@ test("a collection's page ends its actions with Open in Study Desk, a link in th
   assert.deepEqual(words, ["Add", "Add to sheet…", "Rename…", "Print", "Delete", "Open in Study Desk"]);
   const desk = actions.lastElementChild;
   assert.equal(desk.tagName, "A");
-  assert.equal(desk.getAttribute("href"), `/desk/?collection=${encodeURIComponent(c.id)}`);
+  assert.equal(desk.getAttribute("href"), `/study/?collection=${encodeURIComponent(c.id)}`);
   assert.equal(desk.target, "", "the same tab, as a sheet's Edit in Study Desk");
   assert.ok(desk.classList.contains("collection-page__desk-link"));
   assert.ok(!desk.classList.contains("desk-sheet__btn"), "a link, not a button's look");

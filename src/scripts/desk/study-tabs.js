@@ -15,8 +15,10 @@
 //   always shown (`foldTabs`, desk-study.mjs).
 // - **More** holds "Open in this pane" and its list (grouped: Scripture,
 //   Yours, and Search on its own line), "Move this tab to" Left, Middle, or
-//   Right (the keyboard's way to move a tab; dragging is pane-move.js), the
-//   "Follow reading" switch on a tab that follows, and Close.
+//   Right (the keyboard's way to move a tab; dragging is pane-move.js), what
+//   the open tab adds (`on.more`: the LIT tab's View switches, "Open on its
+//   page," and Print…, Q216), the "Follow reading" switch on a tab that
+//   follows, and Close. Its button is named for the tours (`data-tour`).
 // - **A pane with no tabs shows the list whole** under "This pane is empty."
 //
 // It only draws and hears: desk-page.js owns the model (desk-study.mjs),
@@ -27,6 +29,7 @@ import { iconNode } from "../../lib/icons.mjs";
 import { foldTabs } from "../../lib/desk-study.mjs";
 import { buttonMenuPlace } from "./button-menu.js";
 import { make } from "./dom.js";
+import { unavailableSentences } from "./menu-reasons.js";
 import { setTip } from "../tip.js";
 
 /** The kit's gap between tabs (`.kit-tabs`, --space-1) and between the row's parts. */
@@ -52,15 +55,22 @@ const MEASURE = {
 };
 
 /**
- * A menu floating from a button: kit rows, headed groups, a switch, and a
- * row that opens a second menu beside it. One open at a time per pane.
+ * A menu floating from a button: kit rows, headed groups, a switch, a link
+ * (`href`, and `newTab` for one that opens beside Study), and a row that
+ * opens a second menu beside it. One open at a time per pane. A line that
+ * can't be used now is `disabled`, and `hint` says why in words, beside it
+ * and as its description. A switch's `checked` may be a function, read again
+ * by the menu's `refresh`. Its right edge is under its button's (More ends a
+ * row), or with `align: "start"` its left edge (Study's sidebar, sidebar.js,
+ * whose New… and Help open one).
  */
-function floatMenu({ button, label, className = "", lines, sub = false, onClose }) {
+export function floatMenu({ button, label, className = "", lines, sub = false, onClose, align = "end" }) {
   const menu = make("div", `desk-tabmenu${sub ? " desk-tabmenu--sub" : ""} ${className}`.trim());
   menu.setAttribute("role", "menu");
   menu.setAttribute("aria-label", label);
   menu.id = `deskTabMenu${++count}`;
   const items = [];
+  const toggles = []; // each switch, and how it reads whether it is on
   for (const line of lines) {
     if (line.heading) {
       // A group's name: words, not a choice (the arrows pass over it).
@@ -80,20 +90,46 @@ function floatMenu({ button, label, className = "", lines, sub = false, onClose 
     } else menu.append(item(line));
   }
   function item(line) {
-    const b = make("button", line.toggle ? "kit-switch desk-tabmenu__switch" : "kit-row desk-tabmenu__item");
-    b.type = "button";
+    const link = Boolean(line.href);
+    const b = make(link ? "a" : "button", line.toggle ? "kit-switch desk-tabmenu__switch" : "kit-row desk-tabmenu__item");
+    if (link) {
+      b.href = line.href;
+      if (line.newTab) {
+        b.target = "_blank";
+        b.rel = "noopener noreferrer";
+      }
+    } else b.type = "button";
     b.tabIndex = -1;
     b.setAttribute("role", line.toggle ? "menuitemcheckbox" : "menuitem");
-    if (line.toggle) b.setAttribute("aria-checked", String(Boolean(line.checked)));
+    const checked = () => Boolean(typeof line.checked === "function" ? line.checked() : line.checked);
+    if (line.toggle) {
+      b.setAttribute("aria-checked", String(checked()));
+      toggles.push({ b, checked });
+    }
     b.append(make("span", "desk-tabmenu__label", line.label));
+    // The new-tab mark is kit.css's; a screen reader hears it in words.
+    if (link && line.newTab && !line.name) b.append(make("span", "sr-only", " (opens in a new tab)"));
     if (line.name) b.setAttribute("aria-label", line.name);
     if (line.key) b.dataset.key = line.key;
+    if (line.hint) {
+      const why = make("span", "desk-tabmenu__hint", line.hint);
+      why.id = `${menu.id}-why${items.length}`;
+      b.append(why);
+      b.setAttribute("aria-describedby", why.id);
+    }
+    if (line.disabled) b.setAttribute("aria-disabled", "true");
     if (line.opens) {
       b.setAttribute("aria-haspopup", "menu");
       b.setAttribute("aria-expanded", "false");
       b.append(iconNode("forward"));
     }
-    b.addEventListener("click", () => line.run(b));
+    b.addEventListener("click", (e) => {
+      if (b.getAttribute("aria-disabled") === "true") {
+        e.preventDefault();
+        return;
+      }
+      line.run?.(b);
+    });
     if (line.hover) {
       let timer = 0;
       b.addEventListener("pointerenter", (e) => {
@@ -107,16 +143,17 @@ function floatMenu({ button, label, className = "", lines, sub = false, onClose 
     return b;
   }
   menu.addEventListener("keydown", (e) => {
-    const i = items.indexOf(document.activeElement);
+    const live = items.filter(usable);
+    const i = live.indexOf(document.activeElement);
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
-      items[(i + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length]?.focus();
+      live[(i + (e.key === "ArrowDown" ? 1 : live.length - 1)) % live.length]?.focus();
     } else if (e.key === "Home" || e.key === "End") {
       e.preventDefault();
-      items[e.key === "Home" ? 0 : items.length - 1]?.focus();
-    } else if (e.key === "ArrowRight" && items[i]?.getAttribute("aria-haspopup") === "menu") {
+      live[e.key === "Home" ? 0 : live.length - 1]?.focus();
+    } else if (e.key === "ArrowRight" && live[i]?.getAttribute("aria-haspopup") === "menu") {
       e.preventDefault();
-      items[i].click();
+      live[i].click();
     } else if (e.key === "Escape" || (sub && e.key === "ArrowLeft")) {
       e.preventDefault();
       e.stopPropagation();
@@ -125,7 +162,22 @@ function floatMenu({ button, label, className = "", lines, sub = false, onClose 
       onClose?.({ refocus: false, all: true });
     }
   });
+  // The arrows pass over a line that can't be used (DK3-7), so its reason is
+  // also the menu's description, a sentence a screen reader hears on entering
+  // it (menu-reasons.js), beside the menu, since a menu's children are its lines.
+  const reasons = unavailableSentences(
+    lines
+      .flatMap((l) => (l.heading ? l.lines : [l]))
+      .filter((l) => l.disabled && l.hint)
+      .map((l) => ({ label: l.label, why: l.hint })),
+  );
+  const note = reasons.length ? make("span", "sr-only", reasons.join(" ")) : null;
+  if (note) {
+    note.id = `${menu.id}-reasons`;
+    menu.setAttribute("aria-describedby", note.id);
+  }
   document.body.append(menu);
+  if (note) menu.after(note);
   // Placed under its button (or beside its row, for the second menu),
   // inside the window, scrolling inside itself where it is taller.
   const at = button.getBoundingClientRect();
@@ -141,25 +193,43 @@ function floatMenu({ button, label, className = "", lines, sub = false, onClose 
     const top = Math.max(8, Math.min(at.top - 4, view.height - Math.min(menu.offsetHeight, room) - 8));
     Object.assign(menu.style, { left: `${left}px`, top: `${top}px` });
   } else {
-    const place = buttonMenuPlace({ left: at.right - menu.offsetWidth, top: at.top, bottom: at.bottom }, menu.offsetWidth, menu.offsetHeight, view);
+    const left = align === "start" ? at.left : at.right - menu.offsetWidth;
+    const place = buttonMenuPlace({ left, top: at.top, bottom: at.bottom }, menu.offsetWidth, menu.offsetHeight, view);
     Object.assign(menu.style, { left: `${place.left}px`, top: `${place.top}px` });
     if (place.maxHeight !== undefined) menu.style.maxHeight = `${place.maxHeight}px`;
     // Over its button, it comes down onto it rather than rising (desk-panes.css).
     menu.classList.toggle("desk-tabmenu--above", place.top < at.top);
   }
-  return { el: menu, items };
+  /** Each switch says again whether it is on (a change made elsewhere). */
+  function refresh() {
+    for (const t of toggles) t.b.setAttribute("aria-checked", String(t.checked()));
+  }
+  /** The menu, and its description, gone. */
+  function destroy() {
+    menu.remove();
+    note?.remove();
+  }
+  // `first` is the line focus goes to on opening: the first that can be used.
+  return { el: menu, items, first: () => items.find(usable) ?? null, refresh, destroy };
 }
+
+/** Whether a menu's line can be used now. */
+const usable = (b) => b.getAttribute("aria-disabled") !== "true";
 
 /**
  * @param {{ on: {
  *     select: (tabId: string) => void, close: (tabId: string) => void,
  *     step: (tabId: string, dir: number) => void, open: (kind: string) => void,
  *     move: (tabId: string, name: string) => void, follow: (tabId: string, on: boolean) => void,
- *     drag?: (e: PointerEvent, tabId: string) => void },
+ *     drag?: (e: PointerEvent, tabId: string) => void, more?: (tabId: string) => object[] },
  *   measure?: typeof MEASURE }} options
+ *   `more` gives the lines the open tab adds to More, as floatMenu takes them:
+ *   a switch keeps the menu open, and any other line closes it first (a link
+ *   giving focus back to More) and is run with More's button.
  * @returns {{ el: HTMLElement, row: HTMLElement, bodies: HTMLElement,
  *   update: (view: object) => void, fold: () => void, openMore: () => void,
- *   closeMenus: (o?: { refocus?: boolean }) => void, focusTab: (tabId?: string) => boolean, destroy: () => void }}
+ *   closeMenus: (o?: { refocus?: boolean }) => void, refreshMenus: () => void,
+ *   focusTab: (tabId?: string) => boolean, destroy: () => void }}
  *   `view`: `{ index, label, working, tabs: [{ id, kind, name, follows }], open,
  *   keys: [{ dir, name, to }], offer: [{ heading?, kinds: [{ kind, label }] }],
  *   moves: [{ name, label }] }`; a tab's `follows` is true or false for a tab
@@ -184,6 +254,7 @@ export function createTabPane({ on, measure = MEASURE }) {
   more.setAttribute("aria-label", "More");
   more.setAttribute("aria-haspopup", "menu");
   more.setAttribute("aria-expanded", "false");
+  more.dataset.tour = "more";
   more.append(iconNode("more"));
   setTip(more, "More");
   row.append(tabs, fold, keys, more);
@@ -392,7 +463,7 @@ export function createTabPane({ on, measure = MEASURE }) {
     // again: the list is emptied before anything is removed.
     const all = menus;
     menus = [];
-    for (const m of all) m.el.remove();
+    for (const m of all) m.destroy();
     more.setAttribute("aria-expanded", "false");
     fold.setAttribute("aria-expanded", "false");
     document.removeEventListener("pointerdown", outside, true);
@@ -464,6 +535,8 @@ export function createTabPane({ on, measure = MEASURE }) {
       });
     }
     if (tab) {
+      const own = (on.more?.(tab.id) ?? []).map(ownLine);
+      if (own.length) lines.push({ rule: true }, ...own);
       lines.push({ rule: true });
       if (tab.follows !== null && tab.follows !== undefined) {
         lines.push({
@@ -498,11 +571,26 @@ export function createTabPane({ on, measure = MEASURE }) {
       if (b === opener) continue;
       b.addEventListener("pointerenter", () => {
         if (!menus[1]) return;
-        for (const s of menus.splice(1)) s.el.remove();
+        for (const s of menus.splice(1)) s.destroy();
         opener?.setAttribute("aria-expanded", "false");
       });
     }
     m.items[0]?.focus();
+  }
+
+  /** A line the open tab adds (`on.more`), made to close the menu or keep it open. */
+  function ownLine(line) {
+    if (line.heading !== undefined) return { ...line, lines: line.lines.map(ownLine) };
+    if (line.rule) return line;
+    if (line.toggle) {
+      return { ...line, run: (b) => { line.run?.(b); refreshMenus(); } };
+    }
+    return { ...line, run: () => { closeMenus({ refocus: Boolean(line.href) }); line.run?.(more); } };
+  }
+
+  /** The open menus' switches read their state again. */
+  function refreshMenus() {
+    for (const m of menus) m.refresh?.();
   }
 
   function openOffer(parent, { focus }) {
@@ -510,7 +598,7 @@ export function createTabPane({ on, measure = MEASURE }) {
       if (focus) menus[1].items[0]?.focus();
       return;
     }
-    for (const m of menus.splice(1)) m.el.remove();
+    for (const m of menus.splice(1)) m.destroy();
     const lines = view.offer.map((g) =>
       g.heading
         ? { heading: g.heading, lines: g.kinds.map((k) => offerLine(k)) }
@@ -528,7 +616,7 @@ export function createTabPane({ on, measure = MEASURE }) {
           return;
         }
         // Escape or the left arrow step back to the line it came from.
-        for (const s of menus.splice(1)) s.el.remove();
+        for (const s of menus.splice(1)) s.destroy();
         parent.setAttribute("aria-expanded", "false");
         if (refocus || key) parent.focus();
       },
@@ -606,6 +694,7 @@ export function createTabPane({ on, measure = MEASURE }) {
     fold: doFold,
     openMore,
     closeMenus,
+    refreshMenus,
     focusTab,
     destroy() {
       closeMenus();

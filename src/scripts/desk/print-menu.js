@@ -1,7 +1,7 @@
 // src/scripts/desk/print-menu.js
 //
-// The Print menu (STUDY-DESK-FIXES.md, E16), one piece of code for /desk's header
-// and the Notebook's title menu: a chapter to print, picked in the same
+// The Print menu (STUDY-DESK-FIXES.md, E16), one piece of code for Study (a LIT
+// tab's More, since Phase 9c) and the Notebook's title menu: a chapter to print, picked in the same
 // passage field the panes use, then the three prints (the chapter plainly,
 // with my notes, with room to write). The picker starts at `start()` each
 // time the menu opens and changes only what is printed; it never moves a pane

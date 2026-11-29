@@ -385,7 +385,7 @@ test("the three tours share no step id, so each one's list means only its own", 
 });
 
 test("the Study Desk tour has an address of its own, beside the notebook tour's", () => {
-  assert.equal(DESK_TOUR_LINK, "/desk/?desk-tour");
+  assert.equal(DESK_TOUR_LINK, "/study/?desk-tour");
   assert.equal(TOUR_LINK, "/john-3/?desk-tour");
 });
 
@@ -408,7 +408,7 @@ test("the Study Desk tour's offer follows the same markers: later, never, new st
   // "Remind me later" is written as soon as the offer is shown.
   const waiting = JSON.stringify(withLater(first.list, "2026-11-02"));
   assert.equal(tourOffer(waiting, { today: "2026-11-02", steps: DESK_TOUR_STEPS }).snoozed, true);
-  // Without a day (the title menu's quiet line asks this), the reader is still owed the tour.
+  // Without a day, the later marker isn't honored: the reader is still owed the tour.
   assert.equal(tourOffer(waiting, { steps: DESK_TOUR_STEPS }).kind, "first");
   assert.equal(tourOffer(waiting, { today: "2026-11-03", steps: DESK_TOUR_STEPS }).kind, "first");
   // "Don't show this again" ends the line and the offers of new steps.
@@ -448,14 +448,16 @@ test("Audit 7's wording: the desk tour's cards name what the page has now, and t
   // TR7-1: seven templates since Audit 5, so no card lists them in full (the
   // chooser's own card went in Phase 9b, with the chooser on /desk).
   for (const s of DESK_TOUR_STEPS) assert.doesNotMatch(stepBody(s, null), /sermon preparation, a class session/, s.id);
-  // TR7-2: Full screen (E43) and My notebook page are in the title menu; E68:
-  // the card names the command row first, New collection (D13) included, and
-  // since Phase 9b the pane count in place of Add pane and Layout.
-  assert.match(stepBody(desk("title"), null), /^Under the header: Panes \(one, two, or three\), New sheet, New collection, Print, and Help\./);
-  assert.match(stepBody(desk("title"), null), /full screen/);
-  assert.match(stepBody(desk("title"), null), /My Notebook/);
-  // E180: the title menu has no "My collections"; each pane's header opens its page.
-  assert.doesNotMatch(stepBody(desk("title"), null), /My collections/);
+  // TR7-2 and E68, since Phase 9c: the card names the title row first (its
+  // fold, the pane count in place of Add pane and Layout, and Full screen,
+  // E43), then the sidebar's foot (New…, a collection included, D13; Help,
+  // with this tour), and where Print… went (SD-11).
+  assert.match(stepBody(desk("title"), null), /^Under the header: “Fold sidebar,” Panes \(one, two, or three\), and Full screen\./);
+  assert.match(stepBody(desk("title"), null), /“New…” starts a sheet or a collection/);
+  assert.match(stepBody(desk("title"), null), /Help has the help page, this tour, and feedback/);
+  assert.match(stepBody(desk("title"), null), /“Print…” in its LIT tab’s More\.$/);
+  // E180: Study has no "My collections", nor any "My" since Featherboa.
+  assert.doesNotMatch(stepBody(desk("title"), null), /\bMy\b/);
   // TR7-3: "Add to sheet…" in Chapter View's verse menu (PR #520); Read View has none.
   assert.match(stepBody(TOUR_STEPS[0], "study"), /“Add to sheet…”/);
   assert.doesNotMatch(stepBody(TOUR_STEPS[0], "read"), /Add to sheet/);
@@ -466,8 +468,9 @@ test("D13's tour cards: two in the Study Desk tour, offered as new to a reader w
   // A collection is kept in the notebook, so both are left out where the browser keeps none.
   assert.ok(desk("collections").notebook && desk("collect").notebook);
   assert.match(stepBody(desk("collections"), null), /Nothing is copied/);
-  // A collection opens on its own page until Phase 9d draws it in Study.
-  assert.match(stepBody(desk("collections"), null), /“New collection…” under the header opens your collections\.$/);
+  // A collection opens on its own page until Phase 9d draws it in Study: the
+  // sidebar lists them, and New… at its foot starts one (Phase 9c).
+  assert.match(stepBody(desk("collections"), null), /Collections, in the sidebar, lists your newest, and “New…” at its foot starts one\.$/);
   assert.equal(desk("collections").more, "More on the help page: How collections work");
   assert.match(stepBody(desk("collect"), null), /“Add to collection…”/);
   assert.match(stepBody(desk("collect"), null), /Nothing is added here\.$/);
@@ -512,7 +515,7 @@ test("the Sheets tour has its own eight steps, wording and parts", () => {
 });
 
 test("the Sheets tour has an address of its own on /desk, and one on the Sheets page", () => {
-  assert.equal(SHEET_TOUR_LINK, "/desk/?sheet-tour");
+  assert.equal(SHEET_TOUR_LINK, "/study/?sheet-tour");
   assert.equal(SHEET_TOUR_PAGE_LINK, "/sheets/?sheet-tour");
 });
 

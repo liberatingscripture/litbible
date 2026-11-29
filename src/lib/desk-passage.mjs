@@ -55,7 +55,7 @@ export function parsePassage(at) {
 }
 
 /**
- * The passage a link to /desk names (E8: `/desk/?place=romans-8`): a chapter's
+ * The passage a link to Study names (E8: `/study/?place=romans-8`): a chapter's
  * address as Chapter View spells it, with a verse as `romans-8:16`,
  * `romans-8-v16` or `romans-8#v16`, or the layout's own "romans 8:16". The
  * result is the layout's string ("romans 8:16"), or null when it names no
@@ -69,11 +69,11 @@ export function parsePlaceParam(value) {
   return formatPassage({ bookKey: m[1], chapter: Number(m[2]), verse: m[3] ? Number(m[3]) : null });
 }
 
-/** The address of a passage for a link to /desk: `/desk/?place=romans-8` or `…=romans-8:16`. */
+/** The address of a passage for a link to Study: `/study/?place=romans-8` or `…=romans-8:16`. */
 export function deskPlaceHref(p) {
   const ok = checkPassage(p);
-  if (!ok) return "/desk/";
-  return `/desk/?place=${ok.bookKey}-${ok.chapter}${ok.verse ? `:${ok.verse}` : ""}`;
+  if (!ok) return "/study/";
+  return `/study/?place=${ok.bookKey}-${ok.chapter}${ok.verse ? `:${ok.verse}` : ""}`;
 }
 
 /** A passage as the layout keeps it: "john 3:16", or null when it isn't one. */

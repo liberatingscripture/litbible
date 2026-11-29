@@ -2,8 +2,9 @@
 //
 // "Panes 1 2 3" (Featherboa, Phase 9b; SITE-FEATHERBOA.md, "Panes of tabs";
 // SD-15 to SD-17): how many panes Scripture shows, in words and always in
-// view. It sits in the command row until 9c moves it to the title row. The
-// count drawn is pressed. A count the window can't hold is the kit's
+// view, at the title row's right (title-row.js, Phase 9c), named for the
+// tours (`data-tour`). The count drawn is pressed. A count the window
+// can't hold (the room the panes share, beside the sidebar) is the kit's
 // unavailable choice: dimmed, `aria-disabled`, and its reason, "Needs a wider
 // window," is its description, so a keyboard reader hears it on Tab and a
 // pointer sees it in the tooltip; pressing it does nothing but say so. A
@@ -23,6 +24,7 @@ const WHY = { wider: "Needs a wider window" };
 export function createPaneCount({ onChoose, announce = () => {} }) {
   const el = make("div", "desk-count");
   el.setAttribute("role", "group");
+  el.dataset.tour = "pane-count";
   const label = make("span", "desk-count__label", "Panes");
   label.id = "deskCountLabel";
   el.setAttribute("aria-labelledby", label.id);

@@ -31,6 +31,7 @@ const LATER_RULE = /\.desk-|\.lit-window|\.greek-|\[lang="grc"\]/;
 const WHOLE = new Set([
   // Scripture's panes of tabs (Phase 9b).
   "src/styles/desk-panes.css",
+  "src/styles/desk-frame.css",
 ]);
 
 /** Sizes that aren't text's, with why. */

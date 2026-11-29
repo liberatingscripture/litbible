@@ -1,0 +1,63 @@
+---
+import Layout from "../layouts/Layout.astro";
+import SblgntNotice from "../components/SblgntNotice.astro";
+import { scanDraftChapters } from "../lib/draft-chapters.mjs";
+import "../styles/pages/desk-page.css";
+
+/**
+ * Study, a page of its own (SITE-FEATHERBOA.md, "The Study Desk"; STUDY-DESK.md,
+ * D9): the sidebar of its places at the left, and beside it Scripture's panes
+ * of tabs, up to three, under the title row, which is the page's line ("Study
+ * / Scripture"). It was /desk until Featherboa's Phase 9c, and /desk doesn't
+ * forward (ST-12). Everything on it is drawn in the browser by
+ * src/scripts/desk/desk-page.js, which desk-gate.js loads only when the Study
+ * preview is switched on (?desk=on), on a computer. For everyone else, and
+ * with JS off, this is the whole page: a short note saying Study is part of a
+ * preview. noindex, out of the sitemap (astro.config.mjs) and out of Pagefind
+ * (Layout's default).
+ *
+ * The page carries two things the LIT tab needs (phase 3e): the draft
+ * chapters of each book, so a run of them shows as one stub without
+ * fetching each, and the description a poetry block's aria-describedby
+ * names, as a chapter page does.
+ *
+ * Its header is every page's (Phase 9c), with Study underlined: its
+ * magnifier brings Study's Search tab forward or opens one
+ * (header-search.js), and Aa opens the Display tray with Justify and no View
+ * group (no `scriptureControls`), since the switches that mark up the LIT's
+ * text are each LIT tab's own (E108; lit-show.js). Layout.astro's pre-paint
+ * script still stamps the chapter page's on <html> here as on every page,
+ * and a tab's text leaves them alone (global.css, data-own-marks). "Study" is
+ * the page's heading for screen readers (ST-07), as the line names it for the
+ * eye; every page's line is words beside its heading, never the heading. The
+ * source-text notice follows the panes, as it follows every page that prints
+ * the translation, so the page scrolls: desk-page.js grows the panes as the
+ * header scrolls away, and the notice comes up after them, then the footer
+ * (E143).
+ */
+const draftsJson = JSON.stringify(scanDraftChapters().draftChaptersByBook);
+---
+
+<Layout
+  title="Study | Liberation and Inclusion Translation"
+  description="Study on the LIT Bible: the text, your notes, and the Greek side by side."
+  robotsNoindex={true}
+>
+  <div class="desk-page">
+    <h1 class="sr-only">Study</h1>
+    <div id="hbq-description" hidden>Formatted as Hebrew and Semitic poetry with indented parallel lines</div>
+    <script type="application/json" id="desk-drafts" set:html={draftsJson} />
+    <div data-desk-page>
+      <!-- With the preview on, the page says it is loading rather than that the
+           preview is off, until the desk's code replaces both (BA153). -->
+      <p class="desk-page__loading">Loading the Study Desk…</p>
+      <p class="desk-page__off">
+        The Study Desk is a preview that isn’t switched on in this browser, so
+        there is nothing to show here yet.
+      </p>
+    </div>
+  </div>
+  <div class="desk-page__notice">
+    <SblgntNotice />
+  </div>
+</Layout>

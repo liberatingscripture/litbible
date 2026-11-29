@@ -64,8 +64,9 @@ export async function mountCollectionsPage(root, { store, ctx = deskCtx, base = 
     href,
     // The list's description of the feature, as /sheets has one (E187).
     listIntro: true,
-    // "Open in Study Desk" (decision 27, E210): /desk shows it in a Collections pane.
-    deskHref: (id) => `${base}desk/?collection=${encodeURIComponent(id)}`,
+    // "Open in Study Desk" (decision 27, E210): Study forwards it to this page
+    // until 9d makes a collection its place (desk-page.js, forwardTo).
+    deskHref: (id) => `${base}study/?collection=${encodeURIComponent(id)}`,
     // "Add ▾ › From My Notebook" (E177; BVJ: "On /collections it should Go to
     // My Notebook"), in this tab, where a row's "Collections…" and "Add these
     // N to a collection…" add to it.

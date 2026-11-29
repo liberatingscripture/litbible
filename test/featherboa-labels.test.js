@@ -35,8 +35,8 @@ export const LATER = new Map([
   ["src/pages/account/connect.astro", 13], // signing in and the account
   ["src/pages/collections.astro", 11], // collections
   ["src/pages/contact.astro", 7], // every other page
-  ["src/pages/desk.astro", 9], // Study's frame
-  ["src/pages/desk/help.astro", 13], // first visit, the tours, and help
+  ["src/pages/study.astro", 9], // Study's frame
+  ["src/pages/study/help.astro", 13], // first visit, the tours, and help
   ["src/pages/notebook.astro", 10], // the Notebook
   ["src/pages/privacy.astro", 13], // privacy words wait for SK5
   ["src/pages/sheets.astro", 11], // Sheets
@@ -98,7 +98,6 @@ export const LATER = new Map([
   ["src/scripts/desk/tab-greek.js", 12], // the Greek
   ["src/scripts/desk/tab-mine.js", 10], // the Notebook
   ["src/scripts/desk/tab-verse.js", 9], // Study's frame
-  ["src/scripts/desk/title-menu.js", 9], // Study's frame
   ["src/scripts/desk/tour-runner.js", 13], // first visit, the tours, and help
   ["src/scripts/desk/trash-list.js", 10], // the Notebook
   ["src/scripts/desk/undo-bar.js", 9], // Study's frame

@@ -1,0 +1,489 @@
+// test/desk-sidebar.test.js
+//
+// Study's sidebar (src/scripts/desk/sidebar.js; Featherboa's Phase 9c,
+// SITE-FEATHERBOA.md, "The sidebar" and "Study and its places"; SD-44 to
+// SD-46, ST-17 to ST-19, ST-22, ST-68, NB-33, NB-34, SU-10, SU-11, NX-24),
+// driven in a browser DOM over a fake notebook: its five places and where
+// each goes, the one marked (Scripture, the followed passage at its right),
+// the counts and the three most recent sheets and collections (none drawn for
+// a count of none, redrawn when the notebook changes, focus kept), the news
+// dot, folding (a menu open closes only when the fold changes), the foot's
+// two menus by keyboard and pointer, the stage badge (DESK_STAGE, and nothing
+// for an empty stage), the Notebook's foot line, and the tour's names. The
+// sidebar inside the page (its place in the frame, Fold sidebar's memory) is
+// test/desk-study-page-dom.test.js's.
+
+import { test } from "node:test";
+import assert from "node:assert/strict";
+
+import { settle, resetDom } from "./helpers/browser-env.mjs";
+
+const { createSidebar, sidebarLists, RECENT } = await import("../src/scripts/desk/sidebar.js");
+const { DESK_STAGE, FEEDBACK_HREF, FEEDBACK_LABEL, HELP_HREF, BACKUP_HREF } = await import("../src/lib/desk-first-use.mjs");
+const { KEPT_HERE, BACK_UP } = await import("../src/lib/desk-reminder.mjs");
+const { QUIET_KINDS } = await import("../src/lib/desk-store-core.mjs");
+const { SLOT_EVENT } = await import("../src/lib/desk-sync-link.mjs");
+
+// The release notes the news dot reads, kept for this tab as release-feed.js
+// keeps them, so nothing is fetched: one change on the verse the note is on.
+document.documentElement.dataset.contentVersion = "v20261101.abcdef12";
+const FEED = [
+  {
+    version: "v20260801.00000000",
+    date: "2026-08-01",
+    label: "August 1, 2026",
+    changes: [{ type: "text_updated", description: "Romans 4:6–9 — text updated", location: { bookKey: "romans", chapter: 4 } }],
+  },
+];
+sessionStorage.setItem("lit-desk-release-feed", JSON.stringify({ v: "v20261101.abcdef12", entries: FEED }));
+
+// A press on a link would load its page: every link pressed here stays put.
+// The places' own presses are let through to the document first, so a test
+// can tell whether the sidebar kept the page from loading.
+let placePrevented = null;
+document.addEventListener(
+  "click",
+  (e) => {
+    const a = e.target.closest?.("a");
+    if (a && !a.matches(".desk-side__place")) e.preventDefault();
+  },
+  true,
+);
+document.addEventListener("click", (e) => {
+  if (!e.target.closest?.("a.desk-side__place")) return;
+  placePrevented = e.defaultPrevented;
+  e.preventDefault();
+});
+
+const at = "2026-08-01T09:00:00.000Z";
+const RECORDS = [
+  { id: "n1", kind: "note", bookKey: "romans", chapter: 4, verse: 7, text: "Credited", created: at, modified: at },
+  { id: "n2", kind: "note", bookKey: "john", chapter: 3, verse: 16, text: "Loved", created: at, modified: at },
+  { id: "h1", kind: "highlight", bookKey: "john", chapter: 3, verse: 17, color: "yellow", created: at, modified: at },
+  { id: "b1", kind: "bookmark", bookKey: "john", chapter: 1, verse: 1, created: at, modified: at },
+  { id: "l1", kind: "label", name: "Advent", created: at, modified: at },
+  { id: "t1", kind: "trash", deletedAt: at, record: { id: "n0", kind: "note" }, created: at, modified: at },
+  { id: "s1", kind: "sheet", title: "Old sheet", created: at, modified: "2026-01-01T00:00:00.000Z" },
+  { id: "s2", kind: "sheet", title: "Advent 2 handout", created: at, modified: "2026-11-20T00:00:00.000Z" },
+  { id: "s3", kind: "sheet", title: "", created: at, modified: "2026-11-01T00:00:00.000Z" },
+  { id: "s4", kind: "sheet", title: "Lent study", created: at, modified: "2026-11-10T00:00:00.000Z" },
+  { id: "s5", kind: "sheet", title: "My template", isTemplate: true, created: at, modified: "2026-11-25T00:00:00.000Z" },
+  { id: "c1", kind: "collection", name: "Gifts of the Spirit", created: at, modified: "2026-10-01T00:00:00.000Z" },
+  { id: "c2", kind: "collection", name: "Advent series", created: at, modified: "2026-11-15T00:00:00.000Z" },
+];
+
+/** A notebook with what the sidebar asks of one: its records, its meta values, and word of a change. */
+function fakeStore(records = RECORDS, meta = {}) {
+  const subs = new Set();
+  const metaSubs = new Set();
+  return {
+    records,
+    meta: { lastExport: new Date().toISOString(), ...meta },
+    asked: null,
+    async all() {
+      return this.records.map((r) => ({ ...r }));
+    },
+    async getMeta(key) {
+      return this.meta[key];
+    },
+    subscribe(fn, opts) {
+      this.asked = opts;
+      subs.add(fn);
+      return () => subs.delete(fn);
+    },
+    onMeta(fn) {
+      metaSubs.add(fn);
+      return () => metaSubs.delete(fn);
+    },
+    tell() {
+      for (const fn of subs) fn({ kinds: ["sheet"] });
+    },
+    tellMeta() {
+      for (const fn of metaSubs) fn();
+    },
+    listening: () => subs.size + metaSubs.size,
+  };
+}
+
+/** A sidebar in the page, its first count done. */
+async function mount(options = {}) {
+  resetDom("http://localhost/study/");
+  const side = createSidebar({ store: fakeStore(), ...options });
+  document.body.append(side.el);
+  side.placed();
+  await side.refresh();
+  await settle(10);
+  return side;
+}
+
+const row = (side, key) => side.el.querySelector(`.desk-side__place[data-place="${key}"]`);
+const aside = (side, key) => row(side, key).querySelector(".desk-side__aside");
+const items = (side, key) => row(side, key).closest("li").querySelector(".desk-side__items");
+const itemLinks = (side, key) => [...items(side, key).querySelectorAll("a")];
+const openMenus = () => [...document.querySelectorAll('.desk-tabmenu[role="menu"]')];
+const lines = (menu) => [...menu.querySelectorAll('[role^="menuitem"]')];
+const label = (line) => line.querySelector(".desk-tabmenu__label").textContent;
+const key = (name) =>
+  document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: name, bubbles: true, cancelable: true }));
+
+test("sidebarLists counts what Notes counts, and lists the three most recent sheets (not templates) and collections", () => {
+  const lists = sidebarLists(RECORDS);
+  assert.equal(lists.notebook, 4, "the notes, the highlight, and the bookmark: no label, no trash, no sheet, no collection");
+  assert.equal(RECENT, 3);
+  assert.equal(lists.sheets.count, 4, "the reader's template is not a sheet of theirs here");
+  assert.deepEqual(lists.sheets.recent, [
+    { id: "s2", name: "Advent 2 handout" },
+    { id: "s4", name: "Lent study" },
+    { id: "s3", name: "Untitled sheet" },
+  ]);
+  assert.equal(lists.collections.count, 2);
+  assert.deepEqual(lists.collections.recent, [
+    { id: "c2", name: "Advent series" },
+    { id: "c1", name: "Gifts of the Spirit" },
+  ]);
+  assert.deepEqual(sidebarLists(null), { notebook: 0, sheets: { count: 0, recent: [] }, collections: { count: 0, recent: [] } });
+});
+
+test("the places, top to bottom, each a row of the kit's that goes to today's page in this tab and can't be dragged onto a pane", async () => {
+  const side = await mount();
+  assert.equal(side.el.tagName, "NAV");
+  assert.equal(side.el.getAttribute("aria-label"), "Sidebar");
+  assert.equal(side.el.id, "deskSidebar", "what Fold sidebar controls");
+  const rows = [...side.el.querySelectorAll(".desk-side__place")];
+  assert.deepEqual(
+    rows.map((r) => [r.dataset.place, r.querySelector(".desk-side__word").textContent, r.getAttribute("href")]),
+    [
+      ["scripture", "Scripture", "/study/"],
+      ["notebook", "Notebook", "/notebook/"],
+      ["sheets", "Sheets", "/sheets/"],
+      ["collections", "Collections", "/collections/"],
+      ["trash", "Trash", "/notebook/#trash"],
+    ],
+  );
+  for (const r of rows) {
+    assert.ok(r.classList.contains("kit-row") && r.classList.contains("kit-row--side"), `${r.dataset.place}: the kit's row`);
+    assert.ok(r.querySelector("svg"), `${r.dataset.place}: its icon`);
+    assert.equal(r.getAttribute("target"), null, `${r.dataset.place}: in this tab`);
+    assert.equal(r.draggable, false, `${r.dataset.place}: not draggable`);
+  }
+  for (const a of side.el.querySelectorAll(".desk-side__item")) assert.equal(a.draggable, false, `${a.textContent}: not draggable`);
+  assert.ok(row(side, "notebook").hasAttribute("data-desk-notebook-item"), "where the sync's dot looks");
+  assert.ok(!side.el.textContent.includes("My "), "no “My”");
+  side.destroy();
+});
+
+test("Scripture is the place marked, its passage at its right; a plain press on it stays on the page and hands focus on", async () => {
+  let pressed = 0;
+  const side = await mount({ onScripture: () => pressed++ });
+  const scripture = row(side, "scripture");
+  assert.equal(scripture.getAttribute("aria-current"), "page");
+  assert.equal(side.el.querySelectorAll("[aria-current]").length, 1, "the one place marked");
+  assert.equal(aside(side, "scripture").textContent, "", "no passage until the page says");
+  side.update({ passage: "Romans 8" });
+  assert.equal(aside(side, "scripture").dataset.text, "Romans 8");
+  assert.equal(aside(side, "scripture").textContent, ", Romans 8", "a screen reader hears “Scripture, Romans 8”");
+  assert.equal(aside(side, "scripture").querySelector(".sr-only").textContent, ", ");
+  side.update({ passage: "Luke 3" });
+  assert.equal(aside(side, "scripture").textContent, ", Luke 3");
+
+  placePrevented = null;
+  scripture.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 }));
+  assert.equal(pressed, 1);
+  assert.equal(placePrevented, true, "the page isn't loaded again");
+  placePrevented = null;
+  scripture.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: 0, ctrlKey: true }));
+  assert.equal(pressed, 1, "a modified press is the browser's");
+  assert.equal(placePrevented, false);
+  placePrevented = null;
+  row(side, "notebook").dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 }));
+  assert.equal(placePrevented, false, "the other places are links to their pages");
+  assert.equal(pressed, 1);
+  side.destroy();
+});
+
+test("the counts, and the three most recent sheets and collections, then their “All”; Trash has no count", async () => {
+  const side = await mount();
+  assert.equal(aside(side, "notebook").textContent, ", 4");
+  assert.equal(aside(side, "sheets").textContent, ", 4");
+  assert.equal(aside(side, "collections").textContent, ", 2");
+  assert.equal(aside(side, "trash").textContent, "");
+  assert.equal(items(side, "sheets").hidden, false);
+  assert.deepEqual(
+    itemLinks(side, "sheets").map((a) => [a.textContent, a.getAttribute("href")]),
+    [
+      ["Advent 2 handout", "/sheets/?id=s2"],
+      ["Lent study", "/sheets/?id=s4"],
+      ["Untitled sheet", "/sheets/?id=s3"],
+      ["All sheets", "/sheets/"],
+    ],
+  );
+  assert.deepEqual(
+    itemLinks(side, "collections").map((a) => [a.textContent, a.getAttribute("href")]),
+    [
+      ["Advent series", "/collections/?id=c2"],
+      ["Gifts of the Spirit", "/collections/?id=c1"],
+      ["All collections", "/collections/"],
+    ],
+  );
+  for (const a of side.el.querySelectorAll(".desk-side__item")) {
+    assert.ok(a.classList.contains("kit-row--side"), `${a.textContent}: the kit's row`);
+    assert.equal(a.getAttribute("target"), null, `${a.textContent}: in this tab`);
+  }
+  side.destroy();
+});
+
+test("a count of none draws nothing: no number, no list, no “All”", async () => {
+  resetDom("http://localhost/study/");
+  const store = fakeStore(RECORDS.filter((r) => r.kind === "label"));
+  const side = createSidebar({ store });
+  document.body.append(side.el);
+  await side.refresh();
+  for (const k of ["notebook", "sheets", "collections"]) assert.equal(aside(side, k).textContent, "", `${k}: no “0”`);
+  assert.equal(items(side, "sheets").hidden, true);
+  assert.equal(items(side, "collections").hidden, true);
+  assert.equal(itemLinks(side, "sheets").length, 0);
+  side.destroy();
+});
+
+test("a change to the notebook counts again a moment later, rebuilding a list only when it changed and keeping focus on its line", async () => {
+  resetDom("http://localhost/study/");
+  const book = fakeStore();
+  const live = createSidebar({ store: book });
+  document.body.append(live.el);
+  await live.refresh();
+  assert.deepEqual([...book.asked.except].sort(), [...QUIET_KINDS].sort(), "a place's and a bookmark's moves change nothing here");
+
+  // Told of a change that changed nothing here: the lines are the same nodes.
+  const first = itemLinks(live, "sheets")[0];
+  book.tell();
+  await settle(500);
+  assert.ok(first.isConnected, "nothing was rebuilt");
+
+  // A sheet renamed, with focus on its line: the list is rebuilt, focus kept.
+  const lent = itemLinks(live, "sheets")[1];
+  lent.focus();
+  book.records = book.records.map((r) => (r.id === "s4" ? { ...r, title: "Lent study, week 2" } : r));
+  book.tell();
+  assert.equal(itemLinks(live, "sheets")[1].textContent, "Lent study", "not at once: a sheet autosaves as it is typed in");
+  await settle(500);
+  const now = itemLinks(live, "sheets");
+  assert.equal(now[1].textContent, "Lent study, week 2");
+  assert.ok(!lent.isConnected);
+  assert.ok(document.activeElement === now[1], "focus on the same line, drawn again");
+
+  // A new collection and a note gone: the counts follow.
+  book.records = [
+    ...book.records.filter((r) => r.id !== "n2"),
+    { id: "c3", kind: "collection", name: "Psalms in the NT", created: at, modified: "2026-11-28T00:00:00.000Z" },
+  ];
+  book.tell();
+  await settle(500);
+  assert.equal(aside(live, "notebook").textContent, ", 3");
+  assert.equal(aside(live, "collections").textContent, ", 3");
+  assert.deepEqual(itemLinks(live, "collections").map((a) => a.textContent), ["Psalms in the NT", "Advent series", "Gifts of the Spirit", "All collections"]);
+
+  live.destroy();
+  assert.equal(book.listening(), 0, "destroy stops listening");
+  assert.equal(live.el.isConnected, false);
+});
+
+test("Notebook carries a dot while “What's new for you” has something, said in words to a screen reader; looking takes it away", async () => {
+  resetDom("http://localhost/study/");
+  const book = fakeStore();
+  const side = createSidebar({ store: book });
+  document.body.append(side.el);
+  await side.refresh();
+  const dot = row(side, "notebook").querySelector(".desk-side__dot");
+  assert.equal(dot.hidden, false, "the change on Romans 4:7 touches the note there");
+  assert.equal(dot.getAttribute("aria-hidden"), "true");
+  assert.equal(dot.nextElementSibling.className, "sr-only");
+  assert.equal(dot.nextElementSibling.textContent, ", One change touches your verses");
+  // The notebook page opened ("last looked" moves on): the dot goes.
+  book.meta.whatsNewSeen = "2026-08-01+1";
+  book.tellMeta();
+  await settle(500);
+  assert.equal(dot.hidden, true);
+  assert.equal(dot.nextElementSibling.textContent, "");
+  side.destroy();
+});
+
+test("it folds and opens on the page's word; a menu open closes only when the fold changes", async () => {
+  resetDom("http://localhost/study/");
+  const side = createSidebar({ store: null, folded: true });
+  document.body.append(side.el);
+  assert.ok(side.el.classList.contains("desk-side--folded"), "folded from the start, as the page kept it");
+  side.update({ folded: false });
+  assert.equal(side.el.classList.contains("desk-side--folded"), false);
+  side.newButton.click();
+  assert.equal(openMenus().length, 1);
+  side.update({ passage: "John 3" });
+  side.update({ folded: false });
+  assert.equal(openMenus().length, 1, "a new passage, or the same fold, leaves it open");
+  side.update({ folded: true });
+  assert.equal(openMenus().length, 0, "folding closes it");
+  assert.equal(side.newButton.getAttribute("aria-expanded"), "false");
+  assert.ok(side.el.classList.contains("desk-side--folded"));
+  for (const r of side.el.querySelectorAll(".desk-side__place")) assert.ok(r.querySelector(".desk-side__word").textContent, "each icon keeps its word");
+  side.destroy();
+});
+
+test("New… is a menu of today's two ways, by keyboard: focus on its first line, the arrows, and Escape back to New…", async () => {
+  const side = await mount();
+  assert.equal(side.newButton.getAttribute("aria-haspopup"), "menu");
+  assert.equal(side.newButton.querySelector(".desk-side__word").textContent, "New…");
+  side.newButton.focus();
+  side.newButton.click();
+  const [menu] = openMenus();
+  assert.equal(menu.getAttribute("aria-label"), "New");
+  assert.equal(side.newButton.getAttribute("aria-expanded"), "true");
+  const all = lines(menu);
+  assert.deepEqual(all.map(label), ["New sheet…", "New collection…"]);
+  assert.deepEqual(all.map((a) => a.getAttribute("href")), ["/sheets/?new", "/collections/"]);
+  for (const a of all) {
+    assert.equal(a.target, "_blank");
+    assert.equal(a.rel, "noopener noreferrer");
+    assert.match(a.textContent, /\(opens in a new tab\)$/);
+  }
+  assert.ok(document.activeElement === all[0], "focus on its first line");
+  key("ArrowDown");
+  assert.ok(document.activeElement === all[1]);
+  key("ArrowDown");
+  assert.ok(document.activeElement === all[0], "round to the first");
+  key("End");
+  assert.ok(document.activeElement === all[1]);
+  key("Escape");
+  assert.equal(openMenus().length, 0);
+  assert.ok(document.activeElement === side.newButton, "focus back on New…");
+  assert.equal(side.newButton.getAttribute("aria-expanded"), "false");
+  // A line pressed opens its page apart, and focus comes back to the button.
+  side.newButton.click();
+  lines(openMenus()[0])[0].click();
+  assert.equal(openMenus().length, 0);
+  assert.ok(document.activeElement === side.newButton);
+  side.destroy();
+});
+
+test("Help has the help page, “Start here” (Study's tour), and feedback; Start here closes the menu and starts the tour", async () => {
+  let tours = 0;
+  const side = await mount({ startTour: () => tours++ });
+  side.helpButton.click();
+  const [menu] = openMenus();
+  assert.equal(menu.getAttribute("aria-label"), "Help");
+  const all = lines(menu);
+  assert.deepEqual(all.map(label), ["Help for study tools", "Start here", FEEDBACK_LABEL]);
+  assert.equal(all[0].getAttribute("href"), HELP_HREF);
+  assert.equal(all[0].target, "_blank");
+  assert.equal(all[1].tagName, "BUTTON");
+  assert.equal(all[1].getAttribute("aria-label"), "Start here: take the tour");
+  assert.equal(all[2].getAttribute("href"), FEEDBACK_HREF);
+  assert.equal(all[2].target, "_blank");
+  assert.equal(all[2].rel, "noopener noreferrer");
+  assert.ok(document.activeElement === all[0]);
+  key("ArrowDown");
+  assert.ok(document.activeElement === all[1]);
+  document.activeElement.click();
+  assert.equal(tours, 1);
+  assert.equal(openMenus().length, 0);
+  assert.equal(side.helpButton.getAttribute("aria-expanded"), "false");
+  side.destroy();
+});
+
+test("one foot menu at a time: its button shuts it, the other's opens in its place, and a press, a scroll, a resize, or Tab elsewhere closes it", async () => {
+  const side = await mount();
+  side.newButton.click();
+  side.newButton.click();
+  assert.equal(openMenus().length, 0, "its own button shuts it");
+  side.newButton.click();
+  side.helpButton.click();
+  assert.equal(openMenus().length, 1);
+  assert.equal(openMenus()[0].getAttribute("aria-label"), "Help");
+  assert.equal(side.newButton.getAttribute("aria-expanded"), "false");
+  assert.equal(side.helpButton.getAttribute("aria-expanded"), "true");
+
+  const menu = openMenus()[0];
+  menu.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+  side.helpButton.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+  menu.dispatchEvent(new Event("scroll"));
+  assert.equal(openMenus().length, 1, "a press on it or its button, or a scroll inside it, leaves it open");
+  document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+  assert.equal(openMenus().length, 0, "a press elsewhere");
+  assert.equal(side.helpButton.getAttribute("aria-expanded"), "false");
+
+  side.newButton.click();
+  document.dispatchEvent(new Event("scroll"));
+  assert.equal(openMenus().length, 0, "a scroll of the page");
+  side.newButton.click();
+  window.dispatchEvent(new Event("resize"));
+  assert.equal(openMenus().length, 0, "a resize");
+  side.newButton.click();
+  key("Tab");
+  assert.equal(openMenus().length, 0, "Tab out of it");
+  assert.equal(side.newButton.getAttribute("aria-expanded"), "false");
+  side.destroy();
+});
+
+test("the stage badge says DESK_STAGE once, in the foot, and is not drawn for an empty stage", async () => {
+  resetDom("http://localhost/study/");
+  const badge = (stage) => {
+    const side = createSidebar({ store: null, ...(stage === undefined ? {} : { stage }) });
+    const b = side.el.querySelector(".desk-side__stage");
+    const out = b ? { text: b.textContent, word: b.querySelector(".desk-side__badge").textContent, inFoot: b.parentElement.classList.contains("desk-side__foot") } : null;
+    side.destroy();
+    return out;
+  };
+  assert.deepEqual(badge("preview"), { text: "Study is in Preview", word: "Preview", inFoot: true });
+  assert.deepEqual(badge("beta"), { text: "Study is in Beta", word: "Beta", inFoot: true });
+  assert.equal(badge(""), null, "nothing for an empty stage");
+  assert.equal(badge("  "), null);
+  assert.equal(Boolean(badge()), Boolean(DESK_STAGE.trim()), "the default is DESK_STAGE's");
+  if (DESK_STAGE.trim()) assert.equal(badge().word.toLowerCase(), DESK_STAGE.trim().toLowerCase());
+});
+
+test("the foot: New… and Help, the badge, then the Notebook's foot line, which a browser keeping no notebook doesn't draw", async () => {
+  const side = await mount();
+  const foot = side.el.querySelector(".desk-side__foot");
+  assert.ok(foot.parentElement === side.el && side.el.lastElementChild === foot, "at the sidebar's foot");
+  const kids = [...foot.children].map((c) => c.className);
+  assert.deepEqual(kids, ["desk-side__commands", "desk-side__stage", "desk-panel__foot"]);
+  assert.deepEqual([...foot.querySelector(".desk-side__commands").children].map((b) => b.querySelector(".desk-side__word").textContent), ["New…", "Help"]);
+  const line = foot.querySelector(".desk-panel__foot");
+  assert.equal(line.hidden, false);
+  assert.equal(line.querySelector(".desk-panel__foot-text").textContent, KEPT_HERE);
+  const backUp = line.querySelector(".desk-panel__backup");
+  assert.equal(backUp.hidden, false, "a notebook with records can be backed up");
+  assert.equal(backUp.textContent, BACK_UP);
+  assert.equal(backUp.getAttribute("href"), BACKUP_HREF);
+  assert.ok(line.querySelector("[data-desk-sync-slot]"), "the sync's slot, as the panel's");
+  side.destroy();
+
+  // placed() tells the sync its slot is in the page.
+  let told = 0;
+  const hear = () => told++;
+  document.addEventListener(SLOT_EVENT, hear);
+  const again = createSidebar({ store: fakeStore() });
+  document.body.append(again.el);
+  again.placed();
+  assert.equal(told, 1);
+  document.removeEventListener(SLOT_EVENT, hear);
+  again.destroy();
+
+  resetDom("http://localhost/study/");
+  const none = createSidebar({ store: null });
+  document.body.append(none.el);
+  await none.refresh();
+  assert.equal(none.el.querySelector(".desk-panel__foot").hidden, true);
+  for (const k of ["notebook", "sheets", "collections"]) assert.equal(aside(none, k).textContent, "", `${k}: nothing counted`);
+  none.destroy();
+});
+
+test("each part a tour points at has its name", async () => {
+  const side = await mount();
+  assert.equal(side.el.dataset.tour, "sidebar");
+  assert.deepEqual(
+    [...side.el.querySelectorAll(".desk-side__place")].map((r) => r.dataset.tour),
+    ["place-scripture", "place-notebook", "place-sheets", "place-collections", "place-trash"],
+  );
+  assert.equal(side.newButton.dataset.tour, "new");
+  assert.equal(side.helpButton.dataset.tour, "help");
+  side.destroy();
+});

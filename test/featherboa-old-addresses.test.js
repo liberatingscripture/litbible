@@ -4,7 +4,10 @@
 // fragments are here (FP-19); Read View's /read/<book>, with its #ch-N and
 // verse anchors, since Phase 4 (WB-44); the /notebook anchors join in
 // Phase 10. The rules themselves are tested in read-view-retirement.test.js;
-// here the page's own script runs at each address.
+// here the page's own script runs at each address. One old address is the
+// exception: Study left /desk for /study in Phase 9c, and /desk and
+// /desk/help answer the 404 page (ST-12), since only the preview's few
+// readers ever had them.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -86,6 +89,30 @@ test("nothing the site serves or links from still points at /read#license", () =
   const old = /\/read\/?#(license|license-terms|sblgnt-disclaimer)\b/;
   const left = files.filter((rel) => old.test(read(rel)));
   assert.deepEqual(left, []);
+});
+
+// ---------- Study's address (Phase 9c, ST-12) ----------
+
+test("Study is built at /study and its help at /study/help; /desk and /desk/help are not", () => {
+  assert.ok(existsSync(join(repo, "src/pages/study.astro")), "/study is built");
+  assert.ok(existsSync(join(repo, "src/pages/study/help.astro")), "/study/help is built");
+  for (const rel of ["src/pages/desk.astro", "src/pages/desk", "src/pages/desk/index.astro", "src/pages/desk/help.astro"]) {
+    assert.ok(!existsSync(join(repo, rel)), `${rel} builds nothing`);
+  }
+});
+
+test("/notebook/help forwards to /study/help; /desk and /desk/help forward nowhere", async () => {
+  const config = read("astro.config.mjs");
+  const block = /redirects:\s*\{([^}]*)\}/.exec(config)?.[1];
+  assert.ok(block, "astro.config.mjs has a redirects block");
+  assert.match(block, /'\/notebook\/help':\s*'\/study\/help\/'/, "the help page's first address lands on its own");
+  assert.doesNotMatch(block, /['"]\/desk/, "no redirect from /desk (ST-12)");
+  assert.ok(!existsSync(join(repo, "public/_redirects")), "and no _redirects file to hold one");
+  // The 404 page guesses scripture addresses alone, so /desk lands on it.
+  const { resolveMistypedPath } = await import(pathToFileURL(join(repo, "src/scripts/search-core.js")).href);
+  for (const path of ["/desk", "/desk/", "/desk/help", "/desk/help/"]) {
+    assert.equal(resolveMistypedPath(path), null, `${path} answers the 404 page`);
+  }
 });
 
 // ---------- Read View's /read/<book> (Phase 4, WB-44) ----------

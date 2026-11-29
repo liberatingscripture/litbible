@@ -1,0 +1,214 @@
+/* =========================================================
+   Study's frame (Featherboa's Phase 9c; SITE-FEATHERBOA.md, "The Study
+   Desk" and "The sidebar"): the title row, which is the page's line
+   (src/scripts/desk/title-row.js), the sidebar of Study's places beside the
+   panes (sidebar.js), and the box that holds the two together and pins
+   them. boot.js adds it as a <style> beside desk.css (style[data-desk-frame]),
+   for the reason desk.css is one (src/scripts/desk/CLAUDE.md, rule 2). The
+   panes themselves are desk-panes.css's.
+
+   Every size, step, color, corner, and speed here is a token (tokens.css),
+   and the controls are the kit's, which draws their looks (kit.css): a rule
+   here says only where one sits. test/featherboa-sizes.test.js and
+   test/featherboa-spacing.test.js hold this file whole. Nothing here needs
+   its own dark rule: every color is a token the themes set.
+   ========================================================= */
+
+/* ---------- The title row (HD-17, HD-19, HD-20, SD-05, SD-68) ----------
+   The place line's own look (header.css, .place-line), across the window as
+   every page's line is, so it runs out past the page's gutters, its words
+   starting where the sidebar's do ("Fold sidebar"'s icon over the places'
+   icons). Its hairline is drawn inside it, so the row is one control tall
+   and the header and the row together are no taller than the header and
+   the command row were (SD-68). */
+.desk-titlerow {
+  margin: 0 calc(-1 * var(--space-4)) var(--space-3);
+  border-bottom: 0;
+  box-shadow: inset 0 -1px 0 var(--color-hairline);
+}
+
+.desk-titlerow .place-line__inner {
+  justify-content: flex-start;
+  gap: var(--space-3);
+  max-width: none;
+  padding: 0 var(--space-4);
+}
+
+.desk-titlerow .place-line__trail {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+/* ---------- The sidebar and the panes together ----------
+   They pin a gutter below the window's top once the header and the title
+   row have scrolled away, so there is a place to stop where they fill the
+   window less a gutter above and below (fitHeight in desk-page.js sets the
+   box's height, and both stretch to it). A sticky box only moves as far as
+   its parent has room after it, so the ::after spacer is that room: taller
+   than the row's last margin plus a little. The notice follows the spacer. */
+.desk-ws:has(> .desk-ws__body)::after {
+  content: "";
+  display: block;
+  height: var(--space-7);
+}
+
+.desk-ws__body {
+  position: sticky;
+  top: var(--space-4);
+  display: flex;
+  gap: var(--space-3);
+  min-height: 160px;
+}
+
+/* ---------- The sidebar (SD-44 to SD-46, ST-17 to ST-19, SZ-23) ----------
+   The places at its top, scrolling inside themselves where the window is
+   short, and its foot at the bottom. Rows are the kit's 32px rows
+   (.kit-row--side); the place open has the tint and the green bar (kit.css).
+   Its controls' words are the kit's face; a count or a passage stands at a
+   row's right in the quiet ink. */
+.desk-side {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: var(--col-sidebar);
+  min-height: 0;
+}
+
+/* Out by a step and in by one, so a row's focus ring isn't clipped by the
+   list's scrolling while the rows stay under the title row's words. */
+.desk-side__places {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0 calc(-1 * var(--space-1));
+  padding: var(--space-1);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.desk-side__items {
+  margin: 0;
+  padding: 0 0 0 var(--space-6);
+  list-style: none;
+}
+
+.desk-side__items[hidden] {
+  display: none;
+}
+
+.desk-side__word {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.desk-side__aside {
+  flex: none;
+  margin-left: auto;
+  color: var(--color-text-3);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The Notebook's news (what "What's new for you" counts): the header's news
+   dot (header.css, .site-nav__dot), set after the word. */
+.desk-side__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-round);
+  background: var(--color-press);
+}
+
+.desk-side__dot[hidden] {
+  display: none;
+}
+
+@media (forced-colors: active) {
+  .desk-side__dot {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+}
+
+/* ---------- The sidebar's foot (SU-10, SU-11, NB-34, NX-24) ----------
+   "New…" and Help, the stage badge, then the Notebook's foot line, as the
+   panel's (desk.css, .desk-panel__foot), without its rule: the foot's own
+   hairline sets the whole foot off the places. */
+.desk-side__foot {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2) 0 0;
+  border-top: 1px solid var(--color-hairline);
+}
+
+.desk-side__commands {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.desk-side__stage {
+  margin: 0;
+  padding: 0 var(--space-2);
+}
+
+/* The stage in words, as the Notebook panel drew it (desk.css,
+   .desk-panel__badge). */
+.desk-side__badge {
+  display: inline-block;
+  padding: 0 var(--space-2);
+  border: 1px solid rgba(var(--color-text-rgb), 0.3);
+  border-radius: var(--radius-press);
+  color: var(--color-text-2);
+  font-family: var(--font-control);
+  font-size: var(--size-small-label);
+  font-weight: 700;
+  line-height: var(--leading-small-label);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.desk-side .desk-panel__foot {
+  padding: 0 var(--space-2) var(--space-2);
+  border-top: 0;
+}
+
+/* ---------- Folded (SD-46) ----------
+   A strip of icons, each with its word under it: the places, "New…," and
+   Help. What a row says at its right, a group's most recent, the down
+   icons, and the foot line wait for the sidebar to open. The badge stays. */
+.desk-side--folded {
+  width: auto;
+}
+
+.desk-side--folded :is(.desk-side__place, .desk-side__new, .desk-side__help) {
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-1);
+  text-align: center;
+}
+
+.desk-side--folded .desk-side__word {
+  font-size: var(--size-small-label);
+  line-height: var(--leading-small-label);
+}
+
+.desk-side--folded :is(.desk-side__aside, .desk-side__items, .desk-panel__foot),
+.desk-side--folded :is(.desk-side__new, .desk-side__help) > .icon[data-icon="down"] {
+  display: none;
+}
+
+.desk-side--folded .desk-side__commands {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.desk-side--folded .desk-side__stage {
+  text-align: center;
+}

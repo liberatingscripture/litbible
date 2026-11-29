@@ -1,21 +1,29 @@
 // src/scripts/desk/desk-page.js
 //
-// Study's Scripture, at /desk/ (STUDY-DESK.md, D9; Featherboa's Phase 9b,
-// SITE-FEATHERBOA.md, "Panes of tabs" and "Opening, moving, and following").
-// Loaded by desk-gate.js on a computer with the preview switched on, when the
-// page carries [data-desk-page]. It isn't a reading surface, so there is no
-// Notebook panel here: the page is one to three panes side by side, each one
-// row of tabs with one open, and this module opens the notebook for them.
+// Study's Scripture, at /study/ (STUDY-DESK.md, D9; Featherboa's Phases 9b
+// and 9c, SITE-FEATHERBOA.md, "The Study Desk," "The sidebar," "Panes of
+// tabs" and "Opening, moving, and following"). Loaded by desk-gate.js on a
+// computer with the preview switched on, when the page carries
+// [data-desk-page]. It isn't a reading surface, so there is no Notebook panel
+// here: under the site's header, the page is Study's title row, then the
+// sidebar beside one to three panes, each one row of tabs with one open, and
+// this module opens the notebook for them.
 //
 // The rules are src/lib/desk-study.mjs's (pure, tested), over the state kept
 // in localStorage['lit-desk-layout'] (named in /privacy): read with
 // `readState`, which also opens a layout the old tree of split panes saved
 // (`migrateLayout`), and written with `writeState` on every change. This
 // draws Scripture's place:
-// - **"Panes 1 2 3"** (pane-count.js), in the command row until Phase 9c
-//   moves it to the title row. A count the window can't hold is unavailable,
-//   with its reason; a saved count wider than the window draws the largest
-//   that fits and keeps the saved one (`drawnPanes`).
+// - **The title row** (title-row.js): "Fold sidebar," the line ("Study /
+//   Scripture"), "Panes 1 2 3" (pane-count.js), and Full screen. A count the
+//   window can't hold is unavailable, with its reason; a saved count wider
+//   than the window draws the largest that fits and keeps the saved one
+//   (`drawnPanes`). The room the panes share is beside the sidebar.
+// - **The sidebar** (sidebar.js): Study's places, Scripture marked with the
+//   followed passage, and its foot (New…, Help, the stage, the foot line).
+//   Folded or open is kept in the state (`setFolded`).
+// - **Print…** is in a LIT tab's More (SD-11): the Print menu
+//   (print-menu.js), its picker at that tab's chapter, hanging under More.
 // - **Each pane is one row of tabs** (study-tabs.js). More opens something in
 //   the pane, moves the tab, and on a tab that follows holds the "Follow
 //   reading" switch; × closes; tabs that don't fit fold away. Dragging a tab
@@ -49,7 +57,6 @@
 // `?sheet=` or `?collection=` link forwards to its page, and `?sheet-tour` to
 // /sheets, until Phase 9d draws them inside Study.
 
-import { icon } from "../../lib/icons.mjs";
 import { recordReference } from "../../lib/desk-store-core.mjs";
 import {
   FOLLOWERS,
@@ -81,6 +88,7 @@ import {
   searchFromHeader,
   selectTab,
   setCount,
+  setFolded,
   setFollowing,
   setLitAt,
   setPinnedAt,
@@ -105,7 +113,7 @@ import { addDeskStyle, deskCtx as ctx } from "./boot.js";
 import { createDeskTour } from "./desk-tour.js";
 import { mountPane } from "./desk-panes.js";
 import { createHistory } from "./history.js";
-import { initNoteSettings } from "./note-settings.js";
+import { SETTINGS_EVENT, initNoteSettings } from "./note-settings.js";
 import { undoOldReading } from "./lit-marks.js";
 import { openBookmarkForm } from "./bookmark-form.js";
 import { openNoteEditor } from "./note-editor.js";
@@ -113,15 +121,14 @@ import { initPins } from "./pins.js";
 import { openStore } from "./store.js";
 import { initUndo } from "./undo-bar.js";
 import { el } from "./dom.js";
-import { createTitleMenu } from "./title-menu.js";
-import { createCommandRow } from "./command-row.js";
+import { buttonMenuPlace } from "./button-menu.js";
+import { createTitleRow } from "./title-row.js";
+import { createSidebar } from "./sidebar.js";
 import { createLeadReporter } from "./desk-lead.js";
 import { startTabMove } from "./pane-move.js";
 import { createTabPane } from "./study-tabs.js";
 import { createPaneCount } from "./pane-count.js";
 import { createPaneLine } from "./pane-lines.js";
-
-const ICON_CARET = icon("down", { size: 14 });
 
 /** The place this page draws (Study's other places are Phase 9d's). */
 const SCRIPTURE = Object.freeze({ kind: "scripture" });
@@ -228,7 +235,7 @@ async function start() {
   // others follow there, or opens one; it never changes the panes. A Greek
   // word beside it (`&greek=16.7`) is opened once the tabs are drawn (below);
   // `&layout=reading`, which stood for Read View, is ignored (RP-43).
-  const address = parseAddress("/desk", location.search);
+  const address = parseAddress("/study", location.search);
   state = arrive(state, { place: SCRIPTURE, at: address.at, greek: null });
   // Taken off the address, so a reload doesn't pull the tabs back to it.
   const params = new URLSearchParams(location.search);
@@ -252,57 +259,27 @@ async function start() {
   // follow the LIT tab the others follow; told after each commit.
   const leading = createLeadReporter({ store, ctx, drafts, getPlace: () => state.scripture, frozen: () => frozen });
 
-  // ---- the title ----
-
-  // The page's title is a menu (E15; BVJ, 2026-11-02). Since E68 it holds
-  // what the command row doesn't (title-menu.js): Display options, Full
-  // screen, the notebook page, the tour, and feedback.
-  const bar = document.querySelector("[data-desk-header-tools]") ?? el("div", "desk-ws__bar");
-  const titleHost = document.querySelector(".site-header__page-title");
-  const wrap = el("div", "desk-title");
-  const titleButton = el("button", "desk-title__button");
-  titleButton.type = "button";
-  titleButton.setAttribute("aria-haspopup", "menu");
-  titleButton.setAttribute("aria-expanded", "false");
-  titleButton.setAttribute("aria-controls", "deskTitleMenu");
-  titleButton.innerHTML = `<span></span>${ICON_CARET}`;
-  titleButton.firstElementChild.textContent = titleHost?.textContent.trim() || "Study Desk";
-  if (titleHost) {
-    // The heading keeps its place and its type; the menus sit beside it in
-    // the header's own type, not the heading's.
-    const heading = el("h1", titleHost.className);
-    heading.append(titleButton);
-    wrap.prepend(heading);
-    titleHost.replaceWith(wrap);
-  } else {
-    wrap.append(titleButton);
-    bar.append(wrap);
-  }
-
-  // The command row under the header (E68; command-row.js): the pane count,
-  // New sheet…, New collection…, Print…, and Help, worded and in view. The
-  // Print window hangs from it, under its button, and Escape returns there.
-  const cmdRow = el("div");
-  let commands = null;
-
   // ---- the Print menu ----
 
-  // The shared Print menu (print-menu.js; E16): a chapter to print, which
-  // starts at the one the LIT tab being read shows (else the place the
-  // following tabs share) and can be changed to any other, then the three
+  // The shared Print menu (print-menu.js; E16), from "Print…" in a LIT tab's
+  // More (SD-11: Print… goes on what it prints): a chapter to print, which
+  // starts at that tab's and can be changed to any other, then the three
   // prints. Each choice opens that chapter in a new tab, which prints itself
-  // (print-link.js; BVJ, 2026-10-29). A draft has no text to print.
-  const printMenu = el("div", "desk-ws__menu desk-ws__print-menu");
+  // (print-link.js; BVJ, 2026-10-29). A draft has no text to print. It hangs
+  // under More, fixed to the window as the tab menus are, and Escape gives
+  // focus back to More. It is a popup that closes when focus leaves it
+  // (BA63), not a modal dialog, so there is no trap to wrap Tab (RC-7).
+  const printMenu = el("div", "desk-printfloat");
   printMenu.id = "deskPrintMenu";
   printMenu.setAttribute("role", "dialog");
   printMenu.setAttribute("aria-label", "Print");
   printMenu.tabIndex = -1;
   printMenu.hidden = true;
-  cmdRow.append(printMenu);
+  let printFrom = null; // { id, button }: the LIT tab whose More opened it, and its More
 
-  /** The chapter to start from: the followed LIT tab's, else the shared passage. */
+  /** The chapter to start from: the LIT tab's whose More opened it, else the followed one's, else the shared passage. */
   function printChapter() {
-    const p = parsePassage(followedPassage(state.scripture) ?? reading);
+    const p = printFrom ? passageFor(printFrom.id) : parsePassage(followedPassage(state.scripture) ?? reading);
     return p?.bookKey && p.chapter ? p : null;
   }
 
@@ -315,33 +292,55 @@ async function start() {
   });
   printMenu.append(printContents.el);
 
-  function openPrintMenu() {
+  /** Opened from a LIT tab's More (`button`), under it. */
+  function openPrintMenu(id, button) {
+    closePrintMenu({ focus: false });
+    printFrom = { id, button };
+    if (!printMenu.isConnected) document.body.append(printMenu);
     printContents.open();
     printMenu.hidden = false;
-    commands?.hang(printMenu, commands.printButton);
-    printContents.focusTarget().focus?.();
+    printMenu.style.maxHeight = "";
+    const at = button.getBoundingClientRect();
+    const view = { width: document.documentElement.clientWidth || window.innerWidth, height: window.innerHeight };
+    const place = buttonMenuPlace({ left: at.right - printMenu.offsetWidth, top: at.top, bottom: at.bottom }, printMenu.offsetWidth, printMenu.offsetHeight, view);
+    Object.assign(printMenu.style, { left: `${place.left}px`, top: `${place.top}px` });
+    if (place.maxHeight !== undefined) printMenu.style.maxHeight = `${place.maxHeight}px`;
+    printMenu.classList.toggle("desk-printfloat--above", place.top < at.top);
+    button.setAttribute("aria-expanded", "true");
+    document.addEventListener("pointerdown", printOutside, true);
+    document.addEventListener("scroll", printScrolled, true);
+    window.addEventListener("resize", printResized);
+    (printContents.focusTarget() ?? printMenu).focus?.();
   }
 
   function closePrintMenu({ focus = true } = {}) {
     if (printMenu.hidden) return;
     printMenu.hidden = true;
-    if (focus) (commands?.printButton ?? titleButton).focus();
+    document.removeEventListener("pointerdown", printOutside, true);
+    document.removeEventListener("scroll", printScrolled, true);
+    window.removeEventListener("resize", printResized);
+    const button = printFrom?.button ?? null;
+    printFrom = null;
+    button?.setAttribute("aria-expanded", "false");
+    if (focus && button?.isConnected) button.focus();
   }
 
+  // A press elsewhere, or the page or a pane scrolling (which would leave it
+  // hanging away from More), closes it, as the tab menus close.
+  const printOutside = (e) => {
+    if (inTour(e.target) || printMenu.contains(e.target)) return;
+    closePrintMenu({ focus: false });
+  };
+  const printScrolled = (e) => {
+    if (!(e.target instanceof Node && printMenu.contains(e.target))) closePrintMenu({ focus: false });
+  };
+  const printResized = () => closePrintMenu({ focus: false });
   printMenu.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") { e.stopPropagation(); closePrintMenu(); }
-  });
-  // Escape from elsewhere in the row, where focus can sit while the window is
-  // open (Shift+Tab back to its button), closes it as from inside (DK-13).
-  // It is a popup that closes when focus leaves it (BA63), not a modal
-  // dialog, so there is no trap to wrap Tab (RC-7).
-  cmdRow.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape" || e.defaultPrevented) return;
-    if (!printMenu.hidden) { e.stopPropagation(); closePrintMenu(); }
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closePrintMenu(); }
   });
   printMenu.addEventListener("focusout", (e) => {
     const to = e.relatedTarget;
-    if (to instanceof Node && !printMenu.contains(to) && !cmdRow.contains(to) && !inTour(to)) closePrintMenu({ focus: false });
+    if (to instanceof Node && !printMenu.contains(to) && !inTour(to)) closePrintMenu({ focus: false });
   });
 
   let tour = null; // the Study Desk tour, made once the panes exist (below)
@@ -361,23 +360,31 @@ async function start() {
 
   const count = createPaneCount({ onChoose: (n) => chooseCount(n), announce });
 
-  // The title menu (title-menu.js). It reads the tour when it needs it, since
-  // that is made later. The Layout window went with Phase 9b, the pane count
-  // replacing it; Phase 9c's title row takes this menu over.
-  const titleMenu = createTitleMenu({
-    wrap, titleButton, announce, getTour: () => tour, inTour,
-    layoutWindow: { open() {}, close() {} },
-    printWindow: { open: openPrintMenu, close: closePrintMenu },
-  });
-  commands = createCommandRow({ row: cmdRow, count: count.el, printWindow: { open: openPrintMenu, close: closePrintMenu } });
-  if (bar.isConnected) root.append(cmdRow, panesBox, status);
-  else root.append(bar, cmdRow, panesBox, status);
+  // ---- Study's frame (Phase 9c) ----
 
-  document.addEventListener("pointerdown", (e) => {
-    if (inTour(e.target)) return;
-    if (!wrap.contains(e.target)) titleMenu.close({ focus: false });
-    if (!cmdRow.contains(e.target)) closePrintMenu({ focus: false });
+  // The title row (title-row.js): "Fold sidebar," the line, the pane count,
+  // and Full screen. Folding is kept in the state, so it is remembered.
+  const titleRow = createTitleRow({
+    count,
+    folded: Boolean(state.folded),
+    announce,
+    // Its pressed state says folded or open; nothing else needs saying.
+    onFold: (on) => commit(setFolded(state, on)),
   });
+  // The sidebar (sidebar.js): Study's places and its foot. A plain press on
+  // Scripture, the place this page draws, takes focus to the working pane.
+  // "Start here" reads the tour when it is pressed, since that is made later.
+  const sidebar = createSidebar({
+    store,
+    folded: Boolean(state.folded),
+    startTour: () => tour?.start(),
+    onScripture: () => uis[drawn.working]?.focusTab(),
+  });
+  // The sidebar and the panes in one box that pins (desk-frame.css).
+  const body = el("div", "desk-ws__body");
+  body.append(sidebar.el, panesBox);
+  root.append(titleRow.el, body, status);
+  sidebar.placed();
 
   const recs = new Map(); // tab id → { id, kind, box, inst, at, back, jump }: each tab's body
   const uis = []; // the drawn panes' rows of tabs (study-tabs.js), left to right
@@ -389,7 +396,7 @@ async function start() {
   // tells each so its bar offers the way back. None while a tour runs.
   const jumping = new Set();
 
-  /** The width the panes share. */
+  /** The width the panes share: the room beside the sidebar. */
   const available = () => panesBox.clientWidth || document.documentElement.clientWidth || window.innerWidth;
 
   /** How many of a place's panes are drawn: its count, or the most the room holds (SD-16). */
@@ -482,9 +489,22 @@ async function start() {
         move: (id, name) => moveIt(id, name),
         follow: (id, on) => followIt(id, on),
         drag: (e, id) => dragIt(e, id, uis.indexOf(ui)),
+        more: (id) => moreLines(id),
       },
     });
     return ui;
+  }
+
+  /**
+   * What a tab adds to its More (study-tabs.js): a LIT tab's own (its View
+   * switches and "Open on its page," lit-pane.js), then "Print…" (SD-11),
+   * the Print menu at the tab's chapter, opened under More.
+   */
+  function moreLines(id) {
+    const rec = recs.get(id);
+    if (rec?.kind !== "lit") return [];
+    const own = rec.inst?.more?.() ?? [];
+    return [...own, { label: "Print…", key: "print", run: (button) => openPrintMenu(id, button) }];
   }
 
   function makeLine(i) {
@@ -637,8 +657,18 @@ async function start() {
     }
   }
 
+  /** The title row and the sidebar as the state has them: folded or open, and Scripture's passage ("Luke 3"). */
+  function drawFrame() {
+    const folded = Boolean(state.folded);
+    titleRow.setFolded(folded);
+    const at = parsePassage(followedPassage(state.scripture) ?? reading) ?? startingPassage(null);
+    sidebar.update({ folded, passage: passageLabel({ ...at, verse: null }) });
+  }
+
   function drawPanes() {
     const p = state.scripture;
+    // The frame first: folding the sidebar changes the room the panes share.
+    drawFrame();
     const n = shownCount();
     drawn = drawnPanes(p, n);
     drawnWidth = available();
@@ -1113,21 +1143,22 @@ async function start() {
 
   // ---- the page's height ----
 
-  // The panes run from where they start to a gutter above the bottom of the
-  // window. The source-text notice follows them, so the page scrolls: as the
-  // header scrolls away the panes grow, their foot staying put, until they
-  // fill the window less a gutter above and below, the same as the page's
-  // side gutter (BVJ, 2026-10-22); scrolling on, they move up with the page
-  // to show the notice (BVJ, 2026-10-21). Each pane keeps its own scrolling,
-  // so the page scrolls from the header, the gutters, the keyboard, or the
-  // scrollbar. desk.css turns scroll anchoring off, or the browser would
-  // answer the growth with scrolling of its own.
+  // The sidebar and the panes run from where they start to a gutter above
+  // the bottom of the window. The source-text notice follows them, so the
+  // page scrolls: as the header and the title row scroll away they grow,
+  // their foot staying put, until they fill the window less a gutter above
+  // and below, the same as the page's side gutter (BVJ, 2026-10-22);
+  // scrolling on, they move up with the page to show the notice (BVJ,
+  // 2026-10-21). Each pane keeps its own scrolling, so the page scrolls from
+  // the header, the gutters, the keyboard, or the scrollbar. desk.css turns
+  // scroll anchoring off, or the browser would answer the growth with
+  // scrolling of its own.
   const gutter = () => parseFloat(getComputedStyle(root.closest(".desk-page") ?? root).paddingLeft) || 16;
   function fitHeight() {
     const gap = gutter();
-    const top = Math.max(gap, panesBox.getBoundingClientRect().top);
+    const top = Math.max(gap, body.getBoundingClientRect().top);
     const height = `${Math.max(MIN_HEIGHT, window.innerHeight - top - gap)}px`;
-    if (panesBox.style.height !== height) panesBox.style.height = height;
+    if (body.style.height !== height) body.style.height = height;
   }
   let fitting = false;
   window.addEventListener("scroll", () => {
@@ -1152,6 +1183,10 @@ async function start() {
     }).observe(panesBox);
   }
 
+  // A View switch turned in the Display tray or by H ("Your marks") reads
+  // again in a More that is open.
+  document.addEventListener(SETTINGS_EVENT, () => { for (const ui of uis) ui.refreshMenus(); });
+
   fitHeight();
   draw();
   // Kept as it opened: a state read from an older shape is written in this
@@ -1168,9 +1203,10 @@ async function start() {
 
   // ---- the Study Desk tour (E24) ----
 
-  // Started from the title menu, `?desk-tour` on the address (the help page
-  // links to it), or the offer. It acts through the page's own pieces and
-  // freezes the state's saving while it runs (desk-tour.js).
+  // Started from "Start here" in the sidebar's Help, `?desk-tour` on the
+  // address (the help page links to it), or the offer. It acts through the
+  // page's own pieces and freezes the state's saving while it runs
+  // (desk-tour.js).
   tour = createDeskTour({
     canKeep: Boolean(store),
     getState: () => state,
@@ -1184,13 +1220,14 @@ async function start() {
     reading,
     panesBox,
     tabBody: (id) => recs.get(id)?.box ?? null,
-    titleButton,
-    titleMenu: titleMenu.el,
-    commandRow: cmdRow,
-    openTitleMenu: titleMenu.open,
-    closeTitleMenu: titleMenu.close,
-    closePrintMenu: () => closePrintMenu({ focus: false }),
-    onLineChange: titleMenu.refreshTourLine,
+    sidebar: sidebar.el,
+    titleRow: titleRow.el,
+    helpButton: sidebar.helpButton,
+    closeMenus: () => {
+      sidebar.closeMenu();
+      for (const ui of uis) ui.closeMenus();
+      closePrintMenu({ focus: false });
+    },
   });
 
   if (wantsTour) {
@@ -1198,7 +1235,7 @@ async function start() {
     // no offer then.
     setTimeout(() => tour.start(), 600);
   } else {
-    // The first time /desk opens, an offer; a window the reader can put off.
+    // The first time Study opens, an offer; a window the reader can put off.
     setTimeout(() => tour.maybeOffer(), 1200);
   }
 }

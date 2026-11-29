@@ -1,10 +1,13 @@
-// Study's Scripture at /desk (desk-page.js; Featherboa's Phase 9b,
-// SITE-FEATHERBOA.md, "Panes of tabs" and "Opening, moving, and following"),
-// the whole page booted in a browser DOM: a new reader's two panes, the count
-// from two to three and back (the third's tabs joining the second, in order),
-// a tab moved with "Move this tab to", one pinned with "Follow reading", all
-// of it kept across a reload, a narrow window's count, layouts saved in the old
-// shape, and the old addresses that forward to a sheet's or a collection's page.
+// Study's Scripture at /study (desk-page.js; Featherboa's Phases 9b and 9c,
+// SITE-FEATHERBOA.md, "Panes of tabs," "Opening, moving, and following," and
+// "The sidebar"), the whole page booted in a browser DOM: a new reader's two
+// panes, the count from two to three and back (the third's tabs joining the
+// second, in order), a tab moved with "Move this tab to", one pinned with
+// "Follow reading", all of it kept across a reload, a narrow window's count,
+// layouts saved in the old shape, Study's frame (the title row, the sidebar,
+// folding it and its memory), Print… in a LIT tab's More, and the old
+// addresses that forward to a sheet's or a collection's page. The sidebar
+// alone is test/desk-sidebar.test.js's, the title row test/desk-title-row.test.js's.
 //
 // Each boot is a fresh copy of the page module (a query on its address), over
 // a fresh body; the copies before it keep their listeners on the window, so
@@ -21,8 +24,8 @@ globalThis.indexedDB = new IDBFactory();
 const { STATE_KEY, readState } = await import("../src/lib/desk-study.mjs");
 
 const PAGE = `
-<header class="site-header"><h1 class="site-header__page-title">Study Desk</h1><div data-desk-header-tools></div></header>
-<main><div class="desk-page"><script type="application/json" id="desk-drafts">{}</script>
+<header class="site-header"></header>
+<main><div class="desk-page"><h1 class="sr-only">Study</h1><script type="application/json" id="desk-drafts">{}</script>
 <div data-desk-page><p class="desk-page__loading">Loading the Study Desk…</p></div></div></main>`;
 
 /** A chapter's page, as the LIT tab fetches it (chapter-page.js keeps its text). */
@@ -46,7 +49,7 @@ Object.defineProperty(window.HTMLElement.prototype, "clientWidth", {
 
 let run = 0;
 /** The page as it opens at `url`, with what is in storage now. */
-async function boot(url = "http://localhost/desk/") {
+async function boot(url = "http://localhost/study/") {
   window.happyDOM.setURL(url);
   document.documentElement.setAttribute("data-desk", "on");
   document.body.innerHTML = PAGE;
@@ -245,7 +248,95 @@ test("junk in storage opens a new reader's panes", async () => {
   assert.equal(stored().scripture.count, 2);
 });
 
-test("old links into /desk forward: a sheet's and a collection's to their pages, the Sheets tour to the Sheets page (ST-65)", async () => {
+/* ── Study's frame (Phase 9c) ─────────────────────────────────────── */
+
+const frame = () => document.querySelector("[data-desk-page]");
+const side = () => frame().querySelector(".desk-side");
+const foldButton = () => frame().querySelector(".desk-titlerow__fold");
+const scriptureRow = () => side().querySelector('[data-place="scripture"]');
+
+test("Study's frame: the title row says where the reader is, then the sidebar beside the panes, Scripture marked at the passage the tabs follow", async () => {
+  await boot("http://localhost/study/?place=romans-8");
+  const kids = [...frame().children];
+  assert.ok(kids[0].classList.contains("desk-titlerow") && kids[0].classList.contains("place-line"), "the title row first, the place line's own");
+  assert.ok(kids[1].classList.contains("desk-ws__body"), "then the box that holds the sidebar and the panes");
+  assert.deepEqual([...kids[1].children].map((c) => c.classList[0]), ["desk-side", "desk-ws__panes"]);
+  // The line: Study / Scripture, the place this page draws, marked.
+  const words = [...frame().querySelectorAll(".desk-titlerow .place-line__trail > :not(.sr-only, .place-line__sep)")].map((n) => n.textContent);
+  assert.deepEqual(words, ["Study", "Scripture"]);
+  assert.equal(frame().querySelector('.desk-titlerow [aria-current="page"]').textContent, "Scripture");
+  // Fold sidebar at its left, the pane count at its right.
+  assert.ok(frame().querySelector(".desk-titlerow .place-line__inner").firstElementChild === foldButton(), "Fold sidebar first");
+  assert.ok(frame().querySelector(".desk-titlerow .place-line__commands > .desk-count"), "Panes 1 2 3 at its right");
+  assert.equal(foldButton().getAttribute("aria-controls"), side().id);
+  // Scripture is the place marked, the followed passage at its right.
+  assert.equal(scriptureRow().getAttribute("aria-current"), "page");
+  assert.equal(scriptureRow().querySelector(".desk-side__aside").dataset.text, "Romans 8");
+  assert.equal(side().querySelectorAll('[aria-current]').length, 1, "and no other");
+  // A plain press on it takes focus to the working pane's open tab.
+  scriptureRow().dispatchEvent(new window.MouseEvent("click", { bubbles: true, cancelable: true, button: 0 }));
+  const notes = panes()[1].querySelector('[role="tab"][aria-selected="true"]');
+  assert.ok(document.activeElement === notes, "focus on Notes, the working pane's open tab");
+});
+
+test("Fold sidebar folds it to its icons and is kept across a reload; a second press opens it again and keeps nothing", async () => {
+  await boot();
+  assert.equal(foldButton().getAttribute("aria-pressed"), "false");
+  assert.equal(side().classList.contains("desk-side--folded"), false);
+  foldButton().click();
+  await settle(20);
+  assert.equal(foldButton().getAttribute("aria-pressed"), "true");
+  assert.equal(foldButton().textContent.trim(), "Fold sidebar", "its words stay; its pressed state says it");
+  assert.ok(side().classList.contains("desk-side--folded"));
+  assert.equal(stored().folded, true);
+  await boot();
+  assert.ok(side().classList.contains("desk-side--folded"), "folded after a reload");
+  assert.equal(foldButton().getAttribute("aria-pressed"), "true");
+  assert.deepEqual(rows(), ["Matthew 1", "Notes | Footnotes | This verse | Greek"], "the panes as they were");
+  foldButton().click();
+  await settle(20);
+  assert.equal(side().classList.contains("desk-side--folded"), false);
+  assert.equal(stored().folded, undefined, "open is the default, and nothing is kept for it");
+});
+
+test("Print… in a LIT tab's More opens the Print menu under More, its picker at the tab's chapter; Escape gives focus back to More", async () => {
+  await boot();
+  const moreButton = panes()[0].querySelector(".desk-tabrow__more");
+  moreButton.click();
+  const keys = [...openMenu().querySelectorAll('[role^="menuitem"]')].map((b) => b.dataset.key);
+  assert.deepEqual(keys.slice(-3), ["open-page", "print", "close"], "after the tab's View and Open on its page, before Close");
+  const print = openMenu().querySelector('[data-key="print"]');
+  assert.equal(print.textContent, "Print…");
+  print.click();
+  await settle(20);
+  const menu = document.getElementById("deskPrintMenu");
+  assert.ok(menu && !menu.hidden, "the Print menu is open");
+  assert.equal(openMenu(), null, "More is put away");
+  assert.equal(moreButton.getAttribute("aria-expanded"), "true", "More says what it opened");
+  assert.ok(menu.contains(document.activeElement), "focus is in the Print menu");
+  assert.match(menu.querySelector(".desk-passage__field").value, /^Matthew 1\b/);
+  menu.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+  assert.equal(menu.hidden, true);
+  assert.ok(document.activeElement === moreButton, "focus back on More");
+  assert.equal(moreButton.getAttribute("aria-expanded"), "false");
+  // A tab that isn't the LIT has no Print… in its More.
+  panes()[1].querySelector(".desk-tabrow__more").click();
+  assert.equal(openMenu().querySelector('[data-key="print"]'), null);
+});
+
+test("an open More reads its View switches again when a setting changes (H hides the marks)", async () => {
+  const { setHideAll } = await import("../src/scripts/desk/note-settings.js");
+  await boot();
+  panes()[0].querySelector(".desk-tabrow__more").click();
+  const highlights = openMenu().querySelector('[data-key="view-highlights"]');
+  assert.equal(highlights.getAttribute("aria-checked"), "true");
+  setHideAll(true);
+  assert.equal(highlights.getAttribute("aria-checked"), "false", "nothing of the reader's is drawn now");
+  setHideAll(false);
+  assert.equal(highlights.getAttribute("aria-checked"), "true");
+});
+
+test("old links into Study forward: a sheet's and a collection's to their pages, the Sheets tour to the Sheets page (ST-65)", async () => {
   // With no [data-desk-page] on the page, the module draws nothing.
   document.body.innerHTML = "";
   const { forwardTo } = await import(`../src/scripts/desk/desk-page.js?run=forward`);

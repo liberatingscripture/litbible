@@ -1,11 +1,12 @@
-// The Study Desk's help page (src/pages/desk/help.astro; E125, BVJ 2026-11-12):
+// The Study Desk's help page (src/pages/study/help.astro, /desk/help until
+// Phase 9c; E125, BVJ 2026-11-12):
 // its contents list reaches every heading, and every address a link or a
 // record may cite still lands on its topic.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const src = readFileSync(new URL("../src/pages/desk/help.astro", import.meta.url), "utf8");
+const src = readFileSync(new URL("../src/pages/study/help.astro", import.meta.url), "utf8");
 const [, front, body] = src.split(/^---\r?$/m);
 
 /** The ids the contents list names (`parts` in the frontmatter). */
@@ -28,7 +29,7 @@ test("every address the help page had before E125 is still a heading's", () => {
   ];
   for (const id of old) assert.ok(headings.includes(id), `#${id} is gone`);
   const firstUse = readFileSync(new URL("../src/lib/desk-first-use.mjs", import.meta.url), "utf8");
-  assert.ok(firstUse.includes('"/desk/help/#ways-to-keep"'), "WAYS_HREF still names the address checked here");
+  assert.ok(firstUse.includes('"/study/help/#ways-to-keep"'), "WAYS_HREF still names the address checked here");
 });
 
 test("every link within the help page lands on an id it has", () => {

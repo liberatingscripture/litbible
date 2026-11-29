@@ -228,17 +228,17 @@ without the switch. The announcement popover stays off all three
     header's tools, only with the Study Desk on, on a computer, with
     accounts open (AC-23); once the browser is linked, “Account ▾,” whose
     menu holds the sync's status (the status line's own slot), “Account and
-    devices,” and “Sign out.” “Study Desk ▾” is unchanged. Below the full
+    devices,” and “Sign out.” “Study ▾” is unchanged. Below the full
     header's width (700px), with accounts open, it is an “Account” row at
-    the foot of the menu sheet (`MenuSheet.astro`, `header.css`); Study's
-    own header, which shows the entry at every width, leaves that row out.
+    the foot of the menu sheet (`MenuSheet.astro`, `header.css`), on /study
+    too since Phase 9c put Study under the site's header.
     Five things to keep:
     - **It reads only the link** (`peekLink`), so it brings no encryption
       and starts no sync, and `test/desk-sync-gate.test.js` holds its two
       imports. A reader signed in but not yet linked still sees “Sign in.”
     - **It is in the markup once**, at the end of the header's tools
       (`SiteHeader.astro`), and shown by one rule in `header.css` from
-      the full header's width (in Study's own header at every width). Until
+      the full header's width. Until
       its state is known it keeps its room and shows nothing, so the row
       never moves.
     - **It is as wide as what it shows, and the room is right from the

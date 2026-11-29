@@ -18,7 +18,7 @@ const lastRead = () => JSON.parse(localStorage.getItem("lit_last_read") ?? "null
 const SCRIPTURE = { kind: "scripture" };
 
 function desk({ frozen = false } = {}) {
-  resetDom("http://localhost/desk/");
+  resetDom("http://localhost/study/");
   localStorage.clear();
   let state = freshState({ passage: "john 3:16" });
   const lit = leadLit(getPlace(state, SCRIPTURE));
@@ -48,7 +48,7 @@ test("a commit that doesn't move the followed LIT tab tells nothing; one that do
 // follow it with no dialog.” A second LIT tab now. Driven through the page's
 // own reporting.
 test("E153: a second LIT tab taking the lead and scrolling on from the bookmark pauses it and asks, and never moves it", async () => {
-  resetDom("http://localhost/desk/");
+  resetDom("http://localhost/study/");
   localStorage.clear();
   sessionStorage.clear();
   const record = { schema: 1, created: "2026-10-01T00:00:00Z", modified: "2026-10-01T00:00:00Z", client: "web/test", contentVersion: "v1", labels: [], id: "r1", kind: "bookmark", follow: true, bookKey: "romans", chapter: 8, verse: 30, endVerse: 30 };

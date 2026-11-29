@@ -13,8 +13,9 @@
 //   the books, and Release Notes, which sits at the foot of Read's picker as
 //   well as under About (HD-29). Release Notes is About's page, so a row
 //   listed in two places names its home with `also`.
-// - Study's rows are the Study sidebar's places (HD-07), and "Help for study
-//   tools" until Phase 9 moves it to the sidebar's foot (HD-09). Study shows
+// - Study's rows are the Study sidebar's places (HD-07). "Help for study
+//   tools" left the menu for the sidebar's foot in Phase 9c (HD-09; Q25), so
+//   the help page is Study's without being a row (STUDY_PAGES). Study shows
 //   only on a computer with the Study preview on.
 // - A page in no menu marks no place (HD-22): Home, Privacy, the Terms of
 //   Use, the account pages, the 404 page, and Courses until a course opens
@@ -28,8 +29,9 @@ import { BOOKS } from "../data/books.js";
 export const LICENSE_HREF = "/license";
 
 /** Study's first page. A chapter or an introduction puts its own address
- *  here (?place=) in the header, so the header and the page agree. */
-export const STUDY_HREF = "/desk/";
+ *  here (?place=) in the header, so the header and the page agree. /desk
+ *  was its address until Phase 9c, and doesn't forward (ST-12). */
+export const STUDY_HREF = "/study/";
 
 /**
  * A row of a place's menu and of its group in the footer.
@@ -95,7 +97,6 @@ export const PLACES = deepFreeze([
       { key: "notebook", label: "Notebook", href: "/notebook/" },
       { key: "sheets", label: "Sheets", href: "/sheets/" },
       { key: "collections", label: "Collections", href: "/collections/" },
-      { key: "help", label: "Help for study tools", href: "/desk/help/", separate: true },
     ],
   },
   {
@@ -171,6 +172,11 @@ const NO_PLACE = deepFreeze({
   // All settings, reached from the Display tray's foot (DI-19, BP-19).
   "/settings": { name: "All settings" },
 });
+
+/** Study's pages that no menu lists: the help page, which the sidebar's
+ *  foot opens (HD-09). The header marks Study there, and like Study's other
+ *  pages it has no line naming it. */
+const STUDY_PAGES = deepFreeze(["/study/help"]);
 
 /** Pages inside a place's row: the row they belong to, which the line names
  *  as a link back to it. An article is under Articles. */
@@ -258,7 +264,9 @@ export function placeOf(path) {
         row: row.key,
         current: "page",
         name: row.label,
-        // Study's pages have no line until Phase 9 makes their title row it.
+        // Study's pages draw no line here: /study's title row is its line,
+        // drawn with the page (desk/title-row.js, Phase 9c), and the others
+        // become its places in 9d.
         line: !place.study,
       };
     }
@@ -268,6 +276,7 @@ export function placeOf(path) {
     const row = rowOf(inside.place, inside.row);
     return { ...where, place: inside.place, row: row.key, current: "true", name: row.label, up: row.href, line: true };
   }
+  if (STUDY_PAGES.includes(p)) return { ...where, place: "study" };
   const alone = NO_PLACE[p];
   if (alone) return { ...where, name: alone.name, up: alone.up ?? null, line: true };
   return where;

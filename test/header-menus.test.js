@@ -66,7 +66,7 @@ test("the full header holds from 700px, 900px in OpenDyslexic; narrower, the row
   assert.match(headerCss, /@media \(min-width: 700px\) \{[^@]*html:not\(\[data-font="dyslexic"\]\) \.site-nav \{\s*display: flex;[^@]*html:not\(\[data-font="dyslexic"\]\) \.site-header__menu-toggle \{\s*display: none;/);
   assert.match(headerCss, /@media \(min-width: 900px\) \{[^@]*html\[data-font="dyslexic"\] \.site-nav \{\s*display: flex;[^@]*html\[data-font="dyslexic"\] \.site-header__menu-toggle \{\s*display: none;/);
   assert.match(header, /<button\s+class="kit-btn kit-btn--plain site-header__menu-toggle"\s+type="button"\s+aria-controls="menuSheet"\s+aria-expanded="false"\s+aria-haspopup="dialog"\s+data-menu-toggle\s*>\s*<Icon name="menu" \/>Menu/, "the kit's plain button: its icon and its word");
-  assert.ok(header.includes("<MenuSheet search={search} deskHref={deskHref} account={!deskTitle} />"), "the header draws the sheet, after itself");
+  assert.ok(header.includes("<MenuSheet search={search} deskHref={deskHref} />"), "the header draws the sheet, after itself");
   assert.doesNotMatch(header + globalCss + headerCss, /menu-overlay|mobileMenu|menu-open/, "the menu overlay is gone");
 });
 
@@ -94,8 +94,8 @@ test("Study's Scripture row goes where the place line's Study link goes", () => 
   assert.match(scripture, /studyHref: deskPlaceHref/, "the same address the place line's Study link takes");
 });
 
-test("the magnifier: a strip, the page's own box, or none on the Read page and in Study's header (HD-13)", () => {
-  assert.ok(layout.includes('const search = deskTitle || where.readPage ? "none" : pageSearch ? "page" : "strip";'));
+test("the magnifier: a strip, the page's own box, or none on the Read page (HD-13)", () => {
+  assert.ok(layout.includes('const search = where.readPage ? "none" : pageSearch ? "page" : "strip";'));
   assert.ok(header.includes('{search === "strip" && (\n        <a href="/search" class="kit-icon site-header__search" data-search-toggle aria-label="Search">'));
   assert.ok(header.includes('{search === "page" && (\n        <a href="/search" class="kit-icon site-header__search" data-search-here aria-label="Search">'));
   assert.equal(header.split('id="headerSearch"').length - 1, 1, "one strip, drawn only in strip mode");
@@ -110,7 +110,7 @@ test("without JavaScript the menus are links in <details>, and below the full he
 
 test("the line under the header is on every page but Home and Study's own, a chapter's the place line, and never on paper", () => {
   assert.ok(layout.includes('import PlaceLine from "../components/PlaceLine.astro";'));
-  assert.match(layout, /\{readingLine && !deskTitle \? \(\s*<PlaceLine where=\{where\} reading=\{readingLine\} \/>\s*\) : where\.line && !deskTitle && \(/);
+  assert.match(layout, /\{readingLine \? \(\s*<PlaceLine where=\{where\} reading=\{readingLine\} \/>\s*\) : where\.line && \(/);
   assert.match(read("src/styles/print.css"), /\.site-header,\s*\.place-line,/);
   // The menu sheet is a modal dialog, so the rest of the page, the line
   // included, is inert while it is open (the sheet's test, above).
@@ -263,11 +263,11 @@ test("Tab out of a menu closes it; moving within it doesn't", () =>
     assert.equal(about.el.open, false);
   }));
 
-test("Study's last row, help, is set apart, and the arrows reach it", () =>
+test("Study's rows are its four places, its help gone to the sidebar's foot (HD-07, HD-09, Q25), and the arrows reach the last", () =>
   withHeader({}, ({ study }) => {
     const rows = study.rows();
-    assert.deepEqual(rows.map((a) => a.textContent), ["Scripture", "Notebook", "Sheets", "Collections", "Help for study tools"]);
-    assert.equal(study.menu.querySelectorAll('[role="separator"]').length, 1);
+    assert.deepEqual(rows.map((a) => a.textContent), ["Scripture", "Notebook", "Sheets", "Collections"]);
+    assert.equal(study.menu.querySelectorAll('[role="separator"]').length, 0);
     key(study.summary, "ArrowUp");
     assert.equal(document.activeElement === rows.at(-1), true);
   }));

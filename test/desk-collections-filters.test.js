@@ -1,5 +1,6 @@
 // D13 step 6: the notebook search finding collections by name (kept-list.js, drawn on /notebook), the pure
-// helpers under it, and no "My collections" in /desk's title menu (E180). My Notebook's list and My Notes (tab-mine.js)
+// helpers under it, and no "My collections" in Study (E180; its sidebar since Featherboa's Phase 9c, where the
+// title menu that held My Notebook went). My Notebook's list and My Notes (tab-mine.js)
 // have no collection filter (E175: BVJ took it out, since a collection's page and the Collections pane show what
 // it holds), so those tests hold that it is gone.
 
@@ -144,7 +145,7 @@ test("My Notes has no collection filter: no row of collections, and every record
     subscribe: () => () => {},
     lastEntry: () => null,
   };
-  resetDom("http://localhost/desk/");
+  resetDom("http://localhost/study/");
   const { createMineTab } = await import("../src/scripts/desk/tab-mine.js");
   const tab = createMineTab({ store, storeError: null, inReadView: false, visible: () => true });
   document.body.append(tab.el);
@@ -158,23 +159,13 @@ test("My Notes has no collection filter: no row of collections, and every record
   tab.el.remove();
 });
 
-test("/desk's title menu has no My collections, as it has no My sheets (E180)", async () => {
-  resetDom("http://localhost/desk/");
-  document.body.innerHTML = `<div class="desk-title"><button class="desk-title__button"><span>Study Desk</span></button></div>`;
-  const { createTitleMenu } = await import(`../src/scripts/desk/title-menu.js?n=${++n}`);
-  const wrap = document.querySelector(".desk-title");
-  const menu = createTitleMenu({
-    wrap,
-    titleButton: wrap.querySelector("button"),
-    announce: () => {},
-    getTour: () => null,
-    inTour: () => false,
-    layoutWindow: { close() {} },
-    printWindow: { close() {} },
-  });
-  const items = [...menu.el.querySelectorAll("a.desk-title__item")];
-  const labels = items.map((a) => a.querySelector(".desk-title__label").textContent);
-  assert.ok(labels.some((l) => l.startsWith("My Notebook")), "My Notebook stays");
-  assert.ok(!labels.some((l) => /My (collections|sheets)/.test(l)), "neither list page is in the title menu");
-  assert.ok(!items.some((a) => /^\/(collections|sheets)\//.test(a.getAttribute("href") ?? "")));
+test("Study has no My collections, as it has no My sheets: its sidebar names the places (E180, Phase 9c)", async () => {
+  resetDom("http://localhost/study/");
+  const { createSidebar } = await import(`../src/scripts/desk/sidebar.js?n=${++n}`);
+  const side = createSidebar({ store: null });
+  document.body.append(side.el);
+  const words = [...side.el.querySelectorAll(".desk-side__place .desk-side__word")].map((w) => w.textContent);
+  assert.deepEqual(words, ["Scripture", "Notebook", "Sheets", "Collections", "Trash"]);
+  assert.ok(!side.el.textContent.includes("My "), "no place, row, or command says “My”");
+  side.destroy();
 });

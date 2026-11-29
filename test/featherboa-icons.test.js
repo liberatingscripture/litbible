@@ -71,7 +71,7 @@ test("each drawing is Lucide's, as lucide-static ships it (npm run build:icons)"
 /** Typed glyphs that may stay, each with its reason: never on a control.
  *  An entry with no text covers its whole file. */
 const ALLOWED = [
-  { file: "src/pages/desk/help.astro", why: "help's prose names the icons a reader sees (Phase 13 rewrites help)" },
+  { file: "src/pages/study/help.astro", why: "help's prose names the icons a reader sees (Phase 13 rewrites help)" },
   { file: "src/lib/desk-first-use.mjs", text: "× closes it", why: "a tour's prose names the close icon (Phase 13 rewrites the tours)" },
   { file: "src/lib/desk-first-use.mjs", text: "× removes it", why: "a tour's prose names the close icon (Phase 13 rewrites the tours)" },
   { file: "src/scripts/desk/tab-greek.js", text: '.join(" › ")', why: "a separator between a domain and its subdomain in a line of text" },

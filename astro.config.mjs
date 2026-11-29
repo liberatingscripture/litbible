@@ -64,8 +64,9 @@ export default defineConfig({
   redirects: {
     '/read-now': '/read',
     '/podcast': '/found-in-translation-podcast',
-    // The Study Desk's help page was /notebook/help/ until it covered the whole desk.
-    '/notebook/help': '/desk/help/',
+    // Study's help page was /notebook/help/ until it covered the whole desk, and
+    // /desk/help/ until Study moved to /study (Phase 9c; /desk itself doesn't forward).
+    '/notebook/help': '/study/help/',
   },
   integrations: [
     sitemap({
@@ -82,8 +83,8 @@ export default defineConfig({
         if (slug === 'account' || slug.startsWith('account/')) return false;
         // The Study Desk's notebook page and everything under it (noindex utility pages)
         if (slug === 'notebook' || slug.startsWith('notebook/')) return false;
-        // The Study Desk as a page of its own (noindex, a preview)
-        if (slug === 'desk' || slug === 'desk/help') return false;
+        // Study, a page of its own, and its help page (noindex, a preview)
+        if (slug === 'study' || slug === 'study/help') return false;
         // A sheet's own address (noindex, a preview, and only the reader's own sheets)
         if (slug === 'sheets' || slug.startsWith('sheets/')) return false;
         // The collections page (noindex, a preview, and only the reader's own collections)

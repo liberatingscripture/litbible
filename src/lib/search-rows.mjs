@@ -224,7 +224,7 @@ export function studyHrefFor(jump) {
   if (jump.kind === "book" && jump.intro === true) return null;
   const real = jump.kind !== "book" && jump.chapter <= (BOOKS[jump.bookKey] || 0);
   const at = real ? `${jump.chapter}${jump.verse ? `:${jump.verse}` : ""}` : "1";
-  return `/desk/?place=${jump.bookKey}-${at}`;
+  return `/study/?place=${jump.bookKey}-${at}`;
 }
 
 /**

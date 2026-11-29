@@ -694,7 +694,7 @@ export function startReadingOn(root) {
     if (label) label.textContent = `${bookName} ${n}`;
     for (const study of document.querySelectorAll("a[data-study-place]")) {
       study.textContent = `Study ${bookName} ${n}`;
-      study.setAttribute("href", `/desk/?place=${book}-${n}`);
+      study.setAttribute("href", `/study/?place=${book}-${n}`);
     }
     document.title = entry.title;
     followPicker(n);

@@ -117,11 +117,11 @@ export function parsingQuery(pos, parse) {
 
 /**
  * Where a Greek word opens: Study at the word's verse, with the Greek pane at
- * the word, `/desk/?place=john-3:16&greek=16.7`. Light and pure, so a tab in
+ * the word, `/study/?place=john-3:16&greek=16.7`. Light and pure, so a tab in
  * the Notebook can build the link without the Greek search; `greekHref` in
  * greek-search.mjs is this. Study's model reads it (`parseAddress`,
  * desk-study.mjs), the one parser of the address.
  */
 export function greekWordHref({ book, chapter, verse, t }) {
-  return `/desk/?place=${book}-${chapter}:${verse}&greek=${verse}.${t}`;
+  return `/study/?place=${book}-${chapter}:${verse}&greek=${verse}.${t}`;
 }

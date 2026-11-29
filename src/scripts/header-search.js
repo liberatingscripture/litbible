@@ -11,6 +11,12 @@
 // strip. The strip is in the page flow, so it scrolls with the header rather
 // than floating over the text. Other scripts can open it with the
 // "lit:search-open" event (the "/" keyboard shortcut does).
+//
+// On Study's page the magnifier is Study's way into Search (SD-40), as "/"
+// is (keyboard-shortcuts.js): it sends `lit:desk-search`, which Study
+// answers by bringing a Search tab forward or opening one in the pane
+// marked green. Only Study's page listens, so anywhere else, and before
+// Study is up, the strip opens as ever.
 
 for (const here of document.querySelectorAll("[data-search-here]")) {
   here.addEventListener("click", (event) => {
@@ -40,6 +46,14 @@ if (strip && toggles.length) {
   }
 
   const isOpen = () => !strip.hidden;
+
+  /** Whether Study took the press (its page's listener cancels the event). */
+  function studyAnswers() {
+    if (!document.documentElement.hasAttribute("data-desk")) return false;
+    const ev = new CustomEvent("lit:desk-search", { cancelable: true });
+    document.dispatchEvent(ev);
+    return ev.defaultPrevented;
+  }
 
   function open(from) {
     opener =
@@ -71,10 +85,11 @@ if (strip && toggles.length) {
       // row goes with the sheet.
       if (toggle.closest(".menu-sheet")) {
         const menuButton = document.querySelector(".site-header__menu-toggle");
-        requestAnimationFrame(() => requestAnimationFrame(() => open(menuButton)));
+        requestAnimationFrame(() => requestAnimationFrame(() => studyAnswers() || open(menuButton)));
         return;
       }
-      isOpen() ? close() : open(toggle);
+      if (isOpen()) close();
+      else if (!studyAnswers()) open(toggle);
     });
     // A link doesn't answer Space the way a button does.
     toggle.addEventListener("keydown", (event) => {

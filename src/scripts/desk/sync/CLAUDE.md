@@ -233,9 +233,9 @@ makes or shows one (the Notebook's Settings tab, `/notebook`, the account's
 home, and the header's account menu when it opens). An unlinked browser
 never loads the code that fills it. `/sheets` shows nothing of a stop but
 the header's dot, since the notice never comes up over a sheet's page.
-**On /desk and every other page the place is the header's account menu**
+**On /study and every other page the place is the header's account menu**
 (BVJ, 2026-11-24, of Claude's pick: the status lives in that menu and
-"Study Desk ▾" stays as it is; it settles the earlier "tied to the page
+"Study ▾" stays as it is; it settles the earlier "tied to the page
 menu"). The entry is `src/scripts/desk/account/CLAUDE.md`, rule 17. On a
 page that runs no connector (About, say) the menu holds its two links and
 no status. **On the account page the stop is the page's to show**: the

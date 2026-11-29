@@ -1,13 +1,15 @@
 // Menus and flyouts stay inside the window (E179; BVJ, 2026-11-19): the pane
 // menu's Add pane flyout grew from its four sides to the eight kinds without
 // being placed again, so its foot ran off the screen, and any scroll closes
-// the menu, so it could not be reached. The windows that hang from the
+// the menu, so it could not be reached. The windows that hung from the
 // command row had no cap either, nor had /sheets' Save as menu. Since
 // Featherboa's Phase 9b a pane's menu is its row of tabs' More, with "Open in
-// this pane ▸" beside it (study-tabs.js), held to the same.
+// this pane ▸" beside it (study-tabs.js), and since 9c the sidebar's foot
+// has New… and Help (sidebar.js), each held to the same.
 //
 // happy-dom has no layout, so each test gives the elements it measures a size:
-// a menu or flyout is 50px a line, cut to its max-height, placed where its
+// a menu or flyout is 50px a line (a button, or a link that is a menu's line),
+// cut to its max-height, placed where its
 // style puts it.
 
 import { test, afterEach } from "node:test";
@@ -15,7 +17,7 @@ import assert from "node:assert/strict";
 import { window } from "./helpers/browser-env.mjs";
 
 const { createTabPane } = await import("../src/scripts/desk/study-tabs.js");
-const { createCommandRow } = await import("../src/scripts/desk/command-row.js");
+const { createSidebar } = await import("../src/scripts/desk/sidebar.js");
 const { createSaveMenu } = await import("../src/scripts/desk/sheets/sheet-save.js");
 
 const click = (el) => el.dispatchEvent(new window.MouseEvent("click", { bubbles: true, cancelable: true, button: 0 }));
@@ -46,7 +48,7 @@ afterEach(() => {
 function fakeLayout({ width = 1200, height }, rectOf) {
   Object.defineProperty(window, "innerHeight", { value: height, configurable: true });
   Object.defineProperty(window, "innerWidth", { value: width, configurable: true });
-  const lines = (el) => el.querySelectorAll("button").length * LINE;
+  const lines = (el) => el.querySelectorAll("button, a[role=menuitem]").length * LINE;
   const tall = (el) => {
     const cap = parseFloat(el.style.maxHeight);
     return Number.isFinite(cap) ? Math.min(lines(el), cap) : lines(el);
@@ -130,29 +132,36 @@ test("\"Open in this pane\", taller than the window, stops 8px from each edge an
   pane.closeMenus();
 });
 
-// ---- the command row ----
+// ---- the sidebar's foot ----
 
-function commandRow(height) {
-  fakeLayout({ height }, (el) => {
-    if (el.id === "win") return { left: 16, top: 116, right: 266, bottom: 116 + el.offsetHeight };
-    return null;
-  });
-  document.body.innerHTML = `<div id="row"></div><div id="win"></div>`;
-  return createCommandRow({
-    row: document.getElementById("row"),
-    printWindow: { open() {}, close() {} },
-  });
+/** The sidebar's Help, its button at `top` (36px tall), in a window `height` tall; its menu open. */
+function sidebarHelp(height, top) {
+  fakeLayout({ height }, (el) => (el.matches?.(".desk-side__help") ? { left: 24, top, right: 100, bottom: top + 36 } : null));
+  document.body.innerHTML = "";
+  const side = createSidebar({ store: null });
+  document.body.append(side.el);
+  click(side.helpButton);
+  const menu = document.querySelector('.desk-tabmenu[aria-label="Help"]');
+  assert.ok(menu, "Help opened");
+  return { side, menu };
 }
 
-test("a window hung from the command row (Print…) stops at the window's foot", () => {
-  const row = commandRow(400);
-  const win = document.getElementById("win");
-  win.innerHTML = "<button></button>".repeat(12);
-  row.hang(win, row.printButton);
-  assert.equal(win.style.maxHeight, `${400 - 116 - 8}px`);
-  win.innerHTML = "<button></button>".repeat(2);
-  row.hang(win, row.printButton);
-  assert.equal(win.style.maxHeight, "", "no cap where it fits");
+test("the sidebar's Help, at the window's foot, opens over its button from its left edge and comes down onto it", () => {
+  // Help for study tools, Start here, Send feedback: three lines, 150px.
+  const { side, menu } = sidebarHelp(600, 520);
+  assert.equal(menu.style.left, "24px", "from the button's left edge");
+  assert.equal(menu.style.top, `${520 - 4 - 150}px`, "4px over its button");
+  assert.equal(menu.style.maxHeight, "", "it fits");
+  assert.ok(menu.classList.contains("desk-tabmenu--above"));
+  side.closeMenu();
+});
+
+test("the sidebar's Help, in a window too short for it on either side, stops 8px from the top and scrolls", () => {
+  const { side, menu } = sidebarHelp(160, 100);
+  assert.equal(menu.style.top, "8px");
+  assert.equal(menu.style.maxHeight, `${100 - 4 - 8}px`);
+  assert.equal(footOf(menu), 100 - 4, "its foot 4px over its button");
+  side.closeMenu();
 });
 
 // ---- /sheets' Save as ▾ ----

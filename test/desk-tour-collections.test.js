@@ -1,8 +1,9 @@
 // The Study Desk tour's two collection cards (D13, decision 22's second answer;
 // BVJ, 2026-11-19: "Add to the desk tour"), driven with the real tour and
-// runner over a stand-in page. Since Featherboa's Phase 9b collections open on
-// their own page (ST-65), so the first card points at the command row's "New
-// collection…" link; the second opens the LIT tab's verse menu at its "Add to
+// runner over a stand-in page. Collections open on their own page until
+// Featherboa's Phase 9d (ST-65), so the first card points at the sidebar's
+// Collections (Phase 9c; sidebar.js names it `place-collections` for the
+// tour); the second opens the LIT tab's verse menu at its "Add to
 // collection" row and closes it; and the reader's own panes come back.
 
 import { test } from "node:test";
@@ -16,7 +17,7 @@ const { currentPanel, showPanel } = await import("../src/scripts/lit-panel.js");
 const rect = (r) => () => ({ ...r, width: r.right - r.left, height: r.bottom - r.top, x: r.left, y: r.top });
 const SCRIPTURE = { kind: "scripture" };
 
-test("the collection cards mark New collection…, then the verse menu's Add to collection, and leave nothing behind", async () => {
+test("the collection cards mark the sidebar's Collections, then the verse menu's Add to collection, and leave nothing behind", async () => {
   resetDom();
   localStorage.clear();
   sessionStorage.clear();
@@ -24,9 +25,12 @@ test("the collection cards mark New collection…, then the verse menu's Add to 
   const panesBox = document.createElement("div");
   panesBox.getBoundingClientRect = rect({ left: 0, right: 1400, top: 100, bottom: 900 });
   document.body.append(panesBox);
-  const commandRow = document.createElement("div");
-  commandRow.innerHTML = `<a href="/sheets/?new" target="_blank">New sheet…</a><a href="/collections/" target="_blank">New collection…</a>`;
-  document.body.append(commandRow);
+  // Study's frame as sidebar.js and title-row.js draw it, in short.
+  const sidebar = document.createElement("nav");
+  sidebar.innerHTML = `<a href="/sheets/" data-tour="place-sheets">Sheets</a><a href="/collections/" data-tour="place-collections">Collections</a>
+    <div class="desk-side__foot"><button type="button" data-tour="help">Help</button></div>`;
+  const titleRow = document.createElement("div");
+  document.body.append(titleRow, sidebar);
 
   // The reader's own panes: a new reader's, with Search opened beside Notes.
   const mine = openThing(freshState({ passage: "romans 8:1" }), SCRIPTURE, { kind: "search" });
@@ -78,7 +82,7 @@ test("the collection cards mark New collection…, then the verse menu's Add to 
   }
   draw();
 
-  const div = () => document.body.appendChild(document.createElement("div"));
+  let menusClosed = 0;
   const frozen = [];
   const tour = createDeskTour({
     canKeep: true,
@@ -91,17 +95,17 @@ test("the collection cards mark New collection…, then the verse menu's Add to 
     reading: "john 1:1",
     panesBox,
     tabBody: (id) => bodies.get(id) ?? null,
-    titleButton: document.body.appendChild(document.createElement("button")),
-    titleMenu: div(),
-    commandRow,
-    openTitleMenu() {},
-    closeTitleMenu() {},
+    sidebar,
+    titleRow,
+    helpButton: sidebar.querySelector('[data-tour="help"]'),
+    closeMenus: () => menusClosed++,
   });
 
   tour.start({ only: ["collections", "collect"] });
   await settle(30);
   const card = document.querySelector(".desk-tour");
   assert.ok(card, "the tour's card is up");
+  assert.equal(menusClosed, 1, "the page's menus were put away first");
 
   // The tour runs on a new reader's panes, at the reader's passage, with tab
   // ids past the reader's own, so nothing of theirs is taken for it.
@@ -111,14 +115,14 @@ test("the collection cards mark New collection…, then the verse menu's Add to 
   const ours = tabsOf(getPlace(mine, SCRIPTURE)).map((t) => Number(t.tab.id.slice(1)));
   assert.ok(tabsOf(base).every((t) => Number(t.tab.id.slice(1)) > Math.max(...ours)));
 
-  // Card 1: the command row's New collection…, marked; its link goes to the help page.
+  // Card 1: the sidebar's Collections, marked; its link goes to the help page.
   const title = () => card.querySelector(".desk-tour__title").textContent;
   assert.equal(title(), "Collections");
-  const link = commandRow.querySelector('a[href="/collections/"]');
+  const link = sidebar.querySelector('[data-tour="place-collections"]');
   assert.ok(link.classList.contains("desk-tour-target"));
-  assert.ok(!commandRow.querySelector('a[href="/sheets/?new"]').classList.contains("desk-tour-target"));
+  assert.ok(!sidebar.querySelector('[data-tour="place-sheets"]').classList.contains("desk-tour-target"));
   const more = card.querySelector(".desk-tour__more a");
-  assert.equal(more.getAttribute("href"), "/desk/help/#collections");
+  assert.equal(more.getAttribute("href"), "/study/help/#collections");
   assert.equal(more.target, "_blank");
   assert.equal(more.rel, "noopener noreferrer");
 

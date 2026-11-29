@@ -273,7 +273,7 @@ test("decodeParseGroup reads a group file into words, and refuses another format
 
 test("a result links to the verse, naming the word", () => {
   // Study's model reads it (parseAddress, desk-study.mjs; its test).
-  assert.equal(greekHref({ book: "john", chapter: 3, verse: 16, t: 7 }), "/desk/?place=john-3:16&greek=16.7");
+  assert.equal(greekHref({ book: "john", chapter: 3, verse: 16, t: 7 }), "/study/?place=john-3:16&greek=16.7");
 });
 
 test("occShard names the file a lemma's verses are in", () => {

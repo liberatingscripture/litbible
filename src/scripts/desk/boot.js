@@ -12,6 +12,9 @@ import deskCss from "../../styles/desk.css?inline";
 // Scripture's panes of tabs on Study (Featherboa's Phase 9b), a sheet of its
 // own beside desk.css so the panes' rules are held whole by the tests.
 import panesCss from "../../styles/desk-panes.css?inline";
+// Study's frame (Phase 9c): the title row, the sidebar, and the box that
+// pins them with the panes; its own sheet for the same reason.
+import frameCss from "../../styles/desk-frame.css?inline";
 import { addTabStyle } from "./notebook-tab.js";
 import { addSearchStyle } from "./search-style.js";
 import { addSheetViewStyle } from "./sheets/sheet-view-style.js";
@@ -29,7 +32,8 @@ export { deskCtx } from "./desk-ctx.js";
  * first stage may have added already), the search rows' (desk-search.css,
  * which /search adds by itself; LG8-10), a sheet's look (desk-sheet-view.css,
  * which a phone showing a shared sheet adds by itself; LG8-10), and the rest:
- * desk.css, then the panes' (desk-panes.css), after it so its rules win a tie.
+ * desk.css, then the panes' (desk-panes.css) and Study's frame's
+ * (desk-frame.css), after it so their rules win a tie.
  */
 export function addDeskStyle() {
   addTabStyle();
@@ -42,5 +46,8 @@ export function addDeskStyle() {
   const panes = document.createElement("style");
   panes.dataset.deskPanes = "";
   panes.textContent = panesCss;
-  document.head.append(style, panes);
+  const frame = document.createElement("style");
+  frame.dataset.deskFrame = "";
+  frame.textContent = frameCss;
+  document.head.append(style, panes, frame);
 }

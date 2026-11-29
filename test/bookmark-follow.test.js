@@ -319,7 +319,7 @@ function deskPanes(state) {
 
 test("E28: on /desk only the page's own reports count, and another pane taking the lead pauses the follow", async () => {
   const session = storage({ "lit-desk-follow": flagFor(bookmark()) });
-  tab("/desk/", { session });
+  tab("/study/", { session });
   const store = fakeStore([bookmark()]);
   const told = [];
   const state = { leading: "a", lit: ["a", "b"] };
@@ -353,7 +353,7 @@ test("E28: on /desk only the page's own reports count, and another pane taking t
 // the pause its taking the lead had made.
 test("E153: scrolling another LIT pane on from the bookmark never moves it; it waits and asks, and “Move it here” makes that pane its own", async () => {
   const session = storage({ "lit-desk-follow": flagFor(bookmark()) });
-  tab("/desk/", { session });
+  tab("/study/", { session });
   const store = fakeStore([bookmark()]);
   const told = [];
   const state = { leading: "a", lit: ["a", "b"] };
@@ -392,7 +392,7 @@ test("E153: scrolling another LIT pane on from the bookmark never moves it; it w
 test("E153: a follow whose pane has closed takes the leading pane; one from a chapter page takes /desk's leading pane", async () => {
   // Followed from pane "gone", which the layout no longer has.
   const session = storage({ "lit-desk-follow": JSON.stringify({ id: "r1", bookKey: "romans", pane: "gone" }) });
-  tab("/desk/", { session });
+  tab("/study/", { session });
   const store = fakeStore([bookmark()]);
   const state = { leading: "b", lit: ["b"] };
   const { initBookmarkFollow } = await loadFollower();
@@ -411,7 +411,7 @@ test("E153: a follow whose pane has closed takes the leading pane; one from a ch
 
 test("E28: a far jump on /desk pauses at once, and “Move it here” takes the leading pane's place now", async () => {
   const session = storage({ "lit-desk-follow": flagFor(bookmark()) });
-  tab("/desk/", { session });
+  tab("/study/", { session });
   const store = fakeStore([bookmark()]);
   const told = [];
   let leading = deskAt("john", 3, 16);

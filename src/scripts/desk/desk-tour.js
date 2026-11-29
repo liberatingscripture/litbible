@@ -1,8 +1,9 @@
 // src/scripts/desk/desk-tour.js
 //
-// The Study Desk tour (STUDY-DESK-FIXES.md E24; BVJ, 2026-11-02): a tour of /desk
-// itself, apart from the notebook tour (tour.js), which stays on the chapter
-// pages. Its cards (`DESK_TOUR_STEPS`, desk-first-use.mjs) come in two parts,
+// The Study Desk tour (STUDY-DESK-FIXES.md E24; BVJ, 2026-11-02): a tour of
+// Study's Scripture (/study) itself, apart from the notebook tour (tour.js),
+// which stays on the chapter pages. Its cards (`DESK_TOUR_STEPS`,
+// desk-first-use.mjs) come in two parts,
 // what is on the desk and the commands that change it, run by the same card
 // as the notebook's (tour-runner.js), each beside the thing it is about.
 //
@@ -22,21 +23,23 @@
 // the places it passes.
 //
 // Featherboa's Phase 9b took out the cards whose subject went with the tree
-// of split panes (Stay here, New sheet's chooser, Add pane, Layout), and the
-// Sheets and Collections cards point at the command row's links, since both
-// open on their own pages until Phase 9d. Phase 13 rewrites the tour.
+// of split panes (Stay here, New sheet's chooser, Add pane, Layout). Since
+// Phase 9c the Sheets and Collections cards point at the sidebar's rows,
+// which open their own pages until Phase 9d, and the commands card at the
+// title row and the sidebar's foot. Phase 13 rewrites the tour.
 //
-// The tour is started by the reader: "Take the tour" in the page's title menu,
-// `?desk-tour` on /desk's address (the help page links to it), or "Take the
+// The tour is started by the reader: "Start here" in the sidebar's Help,
+// `?desk-tour` on /study's address (the help page links to it), or "Take the
 // tour now" in the offer. The offer is a window (float-window.js, as the
-// notebook's) the first time /desk opens; "Remind me later", the ×, Escape, or
-// leaving all mean the same, and leave a quiet line at the top of the title
-// menu (`lineWanted`) until the tour is taken or the reader says "Not now."
-// "Don't show this again" is `never`, which also ends the offers of new steps.
+// notebook's) the first time Study opens; "Remind me later", the ×, Escape,
+// or leaving all mean the same, and the offer comes again another day.
+// "Start here" stays in Help whatever the reader answers (the title menu's
+// quiet line it stands for went with that menu in Phase 9c). "Don't show
+// this again" is `never`, which also ends the offers of new steps.
 //
 // "Seen" is its own list, `lit-desk-page-tour` (first-use.js), in the notebook
 // tour's shape, so finishing one tour says nothing about the others. The
-// Sheets tour runs on the Sheets page (sheets/sheet-tour.js), where /desk's
+// Sheets tour runs on the Sheets page (sheets/sheet-tour.js), where Study's
 // `?sheet-tour` forwards.
 
 import {
@@ -89,12 +92,14 @@ async function settled(find, ms = 600) {
  * @param {{ canKeep: boolean, getState: () => object, setState: (next: object) => void,
  *   freeze: (on: boolean) => void, reading: string, panesBox: HTMLElement,
  *   tabBody: (tabId: string) => HTMLElement | null,
- *   titleButton: HTMLElement, titleMenu: HTMLElement, commandRow: HTMLElement,
- *   openTitleMenu: () => void, closeTitleMenu: (o?: object) => void, closePrintMenu?: () => void,
- *   onLineChange?: () => void }} api
+ *   sidebar: HTMLElement, titleRow: HTMLElement, helpButton: HTMLElement,
+ *   closeMenus?: () => void }} api
  *   The page's own pieces, so the tour acts through the same code a reader's
  *   clicks do. `setState` is the page's `commit`; `freeze` stops its saving;
- *   `reading` is where a new reader's LIT starts; `tabBody` a tab's body.
+ *   `reading` is where a new reader's LIT starts; `tabBody` a tab's body;
+ *   `sidebar` and `titleRow` are Study's frame (sidebar.js, title-row.js),
+ *   whose parts carry `data-tour` names; `helpButton` is where focus comes
+ *   back to; `closeMenus` puts away every menu the page has open.
  */
 export function createDeskTour(api) {
   const runner = createTourRunner();
@@ -110,8 +115,8 @@ export function createDeskTour(api) {
     return tab.hidden ? tab.closest(".desk-tabrow")?.querySelector(".desk-tabrow__fold") ?? null : tab;
   }
 
-  /** A command row link to `path`'s page (New sheet…, New collection…). */
-  const commandLink = (path) => api.commandRow.querySelector(`a[href^="${path}"]`);
+  /** A sidebar's place by its key ("sheets", "collections"): its `data-tour` name. */
+  const place = (key) => api.sidebar.querySelector(`[data-tour="place-${key}"]`);
 
   // A verse number the reader can see in a LIT tab's text (a hidden one is a
   // 1px box), or null while its chapter is still coming.
@@ -155,16 +160,16 @@ export function createDeskTour(api) {
       return marks.length ? { el: marks[0], marks } : null;
     },
 
-    // New sheet… under the header, which opens the Sheets page (E59).
+    // The sidebar's Sheets, which opens the Sheets page (E59).
     async sheets() {
-      const link = commandLink("/sheets/");
-      return link ? { el: link, marks: [link] } : null;
+      const row = place("sheets");
+      return row ? { el: row, marks: [row] } : null;
     },
 
-    // New collection… under the header, which opens the Collections page (D13).
+    // The sidebar's Collections, which opens the Collections page (D13).
     async collections() {
-      const link = commandLink("/collections/");
-      return link ? { el: link, marks: [link] } : null;
+      const row = place("collections");
+      return row ? { el: row, marks: [row] } : null;
     },
 
     // The LIT tab's verse menu, opened as a reader opens it, with its "Add to
@@ -194,10 +199,11 @@ export function createDeskTour(api) {
       return { el: menu, side: "right", marks: row ? [row] : [] };
     },
 
-    // The command row under the header (E68), and the title button that
-    // holds the rest.
+    // The title row under the header (Phase 9c), and the sidebar's foot,
+    // with New… and Help.
     async title() {
-      return { el: api.commandRow, marks: [api.commandRow, api.titleButton] };
+      const foot = api.sidebar.querySelector(".desk-side__foot");
+      return { el: api.titleRow, marks: [api.titleRow, foot].filter(Boolean) };
     },
   };
 
@@ -220,17 +226,15 @@ export function createDeskTour(api) {
 
     // Seen from the moment it starts, so ending early is the same as ending.
     saveDeskTourList(withSeen(parseTourState(getDeskTourRaw(), DESK_TOUR_STEPS).list, DESK_TOUR_STEPS.map((s) => s.id)));
-    api.onLineChange?.();
     state = { mine, base };
-    api.closeTitleMenu({ focus: false });
-    api.closePrintMenu?.();
+    api.closeMenus?.();
     api.freeze(true);
     api.setState(base);
     runner.start({
       steps,
       act: (step, o) => STEPS[step.id]?.(o) ?? null,
       more: (step) => (step.more && MORE_LINKS[step.id] ? { href: MORE_LINKS[step.id], text: step.more, external: true } : null),
-      returnTo: api.titleButton,
+      returnTo: api.helpButton,
       // The reader's own panes back, then saving on again.
       finish: () => {
         try {
@@ -252,7 +256,6 @@ export function createDeskTour(api) {
     place: placeOffer,
     onClose: () => {
       offer = null;
-      api.onLineChange?.();
     },
   });
   const offerText = el("p", "desk-offer__lead");
@@ -268,7 +271,7 @@ export function createDeskTour(api) {
 
   let offer = null; // { kind, ids } while the offer is up
 
-  /** The offer is made when /desk has opened and nothing is in the way. */
+  /** The offer is made when Study has opened and nothing is in the way. */
   function maybeOffer() {
     if (offer || runner.running() || touring()) return;
     const o = tourOffer(getDeskTourRaw(), { today: today(), steps: DESK_TOUR_STEPS });
@@ -284,7 +287,6 @@ export function createDeskTour(api) {
         : "Want a look at what’s new?";
     yes.textContent = o.kind === "first" ? "Take the tour now" : "Show me what’s new";
     offerWin.show();
-    api.onLineChange?.();
   }
 
   // At the bottom right of the panes, clear of every pane's row of tabs
@@ -313,21 +315,5 @@ export function createDeskTour(api) {
     offerWin.close("never");
   });
 
-  /* ── The quiet line in the title menu ─────────────────────────── */
-
-  /**
-   * Whether the title menu carries its line: there is a tour to offer (never
-   * taken, or with steps the reader hasn't seen), the reader hasn't said "Not
-   * now" or "Don't show this again," and the offer isn't on the screen.
-   */
-  const lineWanted = () =>
-    !offer && !runner.running() && Boolean(tourOffer(getDeskTourRaw(), { steps: DESK_TOUR_STEPS }).kind);
-
-  /** "Not now": the same as "Don't show this again." */
-  function declineLine() {
-    saveDeskTourList(withNever(parseTourState(getDeskTourRaw(), DESK_TOUR_STEPS).list));
-    api.onLineChange?.();
-  }
-
-  return { start, maybeOffer, lineWanted, declineLine, running: runner.running, offering: () => Boolean(offer) };
+  return { start, maybeOffer, running: runner.running, offering: () => Boolean(offer) };
 }

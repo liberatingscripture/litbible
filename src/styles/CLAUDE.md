@@ -222,8 +222,8 @@
   arrows, Home and End inside), a switch a `kit-switch`. "Show the
   Notebook" and "Reset widths" are gone; each draggable line's menu keeps
   its own reset (`src/scripts/desk/CLAUDE.md`, rule 4). **Justify shows
-  where the LIT text is** (a chapter, /desk) and justifies and hyphenates
-  the prose (`reading-page.css`, and /desk's LIT panes in `desk.css`),
+  where the LIT text is** (a chapter, /study) and justifies and hyphenates
+  the prose (`reading-page.css`, and Study's LIT tabs in `desk.css`),
   leaving poetry alone, the two accessibility faces ragged, and a line
   under about 45 characters (22em) ragged. There is **one panel**: every
   "Aa" (a `data-font-toggle`, the header's two) opens this same tray, which
@@ -291,7 +291,7 @@
      **The Study Desk follows the size whole**, its own words and controls
      included, through a variable set from `--reading-scale` only where it
      applies: the /sheets page (`--sheet-ui`, E101) and the /collections
-     page, which sets it the same way (E188), and /desk's panes, the
+     page, which sets it the same way (E188), and Study's panes, the
      Notebook panel beside a chapter, the /notebook page and the rows the
      desk adds to /search's results (`--desk-ui`, E109 and E110, with
      `--desk-leading` for line spacing, which /sheets does not follow). The
@@ -325,9 +325,9 @@
      the same way (rule 6).
   5. **Scripture pages pass `scriptureControls`** down through the layouts:
      `"study"` from a chapter page with text. Other
-     pages don't show the "View" group at all, /desk included: each LIT
-     pane there has its own four switches on its bar (`desk/lit-show.js`,
-     E108), which mark up that pane alone. **These three attributes on
+     pages don't show the "View" group at all, /study included: each LIT
+     tab there has its own four switches, View in its More
+     (`desk/lit-show.js`, E108), which mark up that tab alone. **These three attributes on
      `<html>` are the chapter page's and never reach a LIT pane**: the rules
      keyed on them in `global.css` leave out a text that carries
      `data-own-marks`, as each chapter in a LIT pane does, and `desk.css`
@@ -347,7 +347,7 @@
      are left, and nothing reads them.
      **Chapter headings follow the numbers wherever chapters run together**
      (BVJ, 2026-11-05; STUDY-DESK-FIXES.md E29; WB-24 to WB-26): the
-     reading page and /desk's LIT pane, where numbers off means one unbroken
+     reading page and Study's LIT tab, where numbers off means one unbroken
      text. Both hide a heading the way rule 4 hides a number
      (`reading-page.css`, `desk.css`): out of the flow, adding no height,
      still a heading and a focus stop (the page's Go deeper; in a tab, the
@@ -715,6 +715,14 @@
   stays in `desk.css`. `featherboa-sizes` and `featherboa-spacing` hold
   it whole: tokens only. The open tab of a pane that isn't the working
   one is underlined in ink, not green: `.kit-tabs--away` in `kit.css`.
+- **Study's frame has its own too, `desk-frame.css`** (Phase 9c): the
+  title row (on the place line's classes, its hairline drawn inside it so
+  the header and the row are no taller than the header and the command
+  row were, SD-68), the body that holds the sidebar beside the panes, and
+  the sidebar (its `kit-row--side` rows, 32px with a mouse, SZ-23; its
+  foot; folded to its icons). `boot.js` adds it as `style[data-desk-frame]`.
+  It keeps the kit's sizes, as the header does, so it doesn't follow the
+  Display tray's size (`--desk-ui`); the two tests hold it whole.
 
 ## Site 2.0 is gone
 

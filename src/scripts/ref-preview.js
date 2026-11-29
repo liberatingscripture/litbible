@@ -26,7 +26,7 @@ import { showPanel, closePanel, currentPanel } from "./lit-panel.js";
 import { iconNode } from "../lib/icons.mjs";
 
 // The Greek tab's search results are previewed too (they link a verse, with a
-// Study address (greekHref: /desk/?place=john-3:16&greek=16.7), read as its
+// Study address (greekHref: /study/?place=john-3:16&greek=16.7), read as its
 // verse; one for the chapter on screen is
 // a button, so it names its verse in data-preview-href instead). So are the
 // Study Desk's Search pane's links to a verse, a topic's chapter, a Greek
@@ -34,7 +34,7 @@ import { iconNode } from "../lib/icons.mjs";
 // there that isn't scripture has no preview, as parseRef finds.
 const SELECTOR = "a.sref, .article__body a[href], .desk-greek__hit, .desk-search__link";
 const HREF_RE = /^\/([0-9a-z]+)-(\d+)\/?(?:\?[^#]*)?(?:#v(\d+)(?:-(\d+))?)?$/;
-const GREEK_RE = /^\/desk\/?\?place=([0-9a-z]+)-(\d+):(\d+)&greek=\d+\.\d+$/;
+const GREEK_RE = /^\/study\/?\?place=([0-9a-z]+)-(\d+):(\d+)&greek=\d+\.\d+$/;
 const MAX_VERSES = 6;
 const OPEN_DELAY = 350;
 const CLOSE_DELAY = 250;

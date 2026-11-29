@@ -87,7 +87,7 @@ test("Reading is gone, and a link that asked for it opens Study at its passage (
   assert.doesNotMatch(desk, /data-desk-reading/);
   // `&layout=reading` (E114) is read as no more than its `place`, and the
   // panes stay as they were: the LIT tab the others follow moves there.
-  const address = parseAddress("/desk", "?place=romans-8&layout=reading");
+  const address = parseAddress("/study", "?place=romans-8&layout=reading");
   assert.deepEqual(address, { place: { kind: "scripture" }, at: "romans 8", greek: null, list: null });
   const before = getPlace(freshState({ passage: "john 3:16" }), { kind: "scripture" });
   const after = getPlace(arrive(freshState({ passage: "john 3:16" }), { place: address.place, at: address.at, greek: null }), { kind: "scripture" });

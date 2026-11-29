@@ -248,7 +248,7 @@ async function showList(root, store, { onPick = null, focusKey = null } = {}) {
   // Another view was drawn while the sheets were read.
   if (n !== viewSeq) return;
   const desk = make("a", null, "the Study Desk");
-  desk.href = `${BASE}desk/`;
+  desk.href = `${BASE}study/`;
   const intro = make("p", "sheets-page__intro");
   intro.append(
     document.createTextNode("Each sheet here can be changed, printed as a leader’s version or a participant’s version, copied, or saved as a document for Word or another program. A Sheets pane in "),
@@ -590,7 +590,7 @@ async function drawSheet(root, { sheet, store, view = null, shared = null, share
   back.prepend(iconNode("back"));
   back.href = `${BASE}sheets/`;
   const edit = make("a", "sheets-page__back", "Edit in Study Desk");
-  edit.href = `${BASE}desk/?sheet=${encodeURIComponent(id)}`;
+  edit.href = `${BASE}study/?sheet=${encodeURIComponent(id)}`;
   // "Edit in Study Desk" follows Share… in the buttons' row (BVJ,
   // 2026-11-11); "‹ My sheets" leads the choices' row.
   edit.classList.add("sheets-page__desk-link");
@@ -1068,7 +1068,7 @@ function sharedBanner(root, sheet, store, scope, { phone = false, answerKey = fa
     // link and period running as text (E105).
     const done = make("p", "sheets-page__shared sheets-page__shared--line");
     const open = make("a", null, "the Study Desk");
-    open.href = `${BASE}desk/?sheet=${encodeURIComponent(mine.id)}`;
+    open.href = `${BASE}study/?sheet=${encodeURIComponent(mine.id)}`;
     done.append(document.createTextNode("Copied into your notebook. Change it here with Edit, or in "), open, document.createTextNode("."));
     root.prepend(done);
     // The Import button is gone with the banner, so focus would fall to the top of the page (SH5-10).

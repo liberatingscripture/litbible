@@ -83,11 +83,12 @@ test("the desk's fields, cards and controls stand apart from what they sit on (E
   assert.doesNotMatch(paneCards, /background/);
   // Controls are the kit's, which holds every state to 4.5:1 words and 3:1
   // edges (test/featherboa-kit.test.js; test/desk-buttons-css.test.js holds
-  // the desk's inventory): the template choices are list rows, the command
-  // row's buttons plain, and the chips tinted. A pane's row of tabs is the
-  // kit's by class (study-tabs.js), with no other name (Phase 9b).
+  // the desk's inventory): the template choices are list rows, a sheet's
+  // buttons plain, and the chips tinted. A pane's row of tabs and Study's
+  // sidebar are the kit's by class (study-tabs.js, sidebar.js), with no
+  // other name (Phases 9b and 9c).
   takes("row", [".desk-sheet__from-item"]);
-  takes("plain", [".desk-cmdrow__btn", ".desk-sheet__btn:not(.desk-sheet__btn--primary, [data-focus-key^=\"delete\"])"]);
+  takes("plain", [".desk-sheet__btn:not(.desk-sheet__btn--primary, [data-focus-key^=\"delete\"])"]);
   takes("tinted", [".desk-pin", ".desk-sheet__chip"]);
   // The layers' dark values are declared in both of desk.css's dark blocks;
   // the buttons' own (--desk-control and the rest) went with the kinds.

@@ -92,7 +92,7 @@ test("Study's part has its place and its loading line, which shows only while St
 test("every /settings/#part the help page links to is in the page's markup, inside Study's place, until Study draws it", async () => {
   await openPage();
   const desk = q("[data-settings-page]");
-  const parts = new Set([...read("src/pages/desk/help.astro").matchAll(/href="\/settings\/#([^"]+)"/g)].map((m) => m[1]));
+  const parts = new Set([...read("src/pages/study/help.astro").matchAll(/href="\/settings\/#([^"]+)"/g)].map((m) => m[1]));
   assert.ok(parts.size > 0, "the help page links to parts of /settings");
   for (const id of parts) {
     const at = document.getElementById(id);

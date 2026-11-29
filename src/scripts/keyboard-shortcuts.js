@@ -3,12 +3,12 @@
 // Keyboard shortcuts for reading (audit U4), on every page:
 //   /          search (the place line's Search on a chapter or an
 //              introduction, the phone bar's there on a phone, the page's
-//              own box, or the header's search strip; on /desk, a Search pane)
+//              own box, or the header's search strip; on /study, a Search tab)
 //   g          the passage picker (passage-picker.js)
 //   ← → [ ]    previous and next chapter: the place line's ‹ › (on a
 //              chapter's page, the start of the chapter before or after the
-//              one being read, loaded first: read-on.js), or on /desk the
-//              pane being read (the leading LIT pane)
+//              one being read, loaded first: read-on.js), or on /study the
+//              tab being read (the LIT tab the others follow)
 //   h          hide or show your marks ("Your marks"), where Study is on (M1)
 //
 // On by default, with a "Keyboard shortcuts" switch on All settings
@@ -62,9 +62,10 @@ function busy(target) {
 const visible = (el) => Boolean(el) && el.offsetParent !== null;
 
 function openSearch() {
-  // /desk has no search box in its header: it answers with a Search pane
-  // (focused if one is open, else opened), and says why when it can't (3m).
-  // Only where the desk is on; the page that listens is the desk's.
+  // /study's search is a tab (SD-40): it answers with its Search tab
+  // (brought forward if one is open, else opened), as the header's
+  // magnifier does there (header-search.js). Only where Study is on; the
+  // page that listens is Study's.
   if (document.documentElement.hasAttribute("data-desk")) {
     const ev = new CustomEvent("lit:desk-search", { cancelable: true });
     document.dispatchEvent(ev);
@@ -102,7 +103,7 @@ function openSearch() {
 function openPicker() {
   // The passage picker answers (passage-picker.js): the panel or the phone's
   // sheet opens at the books, or /read's field takes focus. Nothing answers
-  // before its script runs, or on /desk.
+  // before its script runs.
   const ev = new CustomEvent("lit:picker-open", { cancelable: true });
   document.dispatchEvent(ev);
   return ev.defaultPrevented;
@@ -118,9 +119,9 @@ function goToChapter(step) {
     link.click();
     return true;
   }
-  // /desk has no Previous/Next of the page: the pane being read steps, as its
-  // passage bar's arrows would. Only where the desk is on; the page that
-  // listens is the desk's, so nothing of the desk is imported here.
+  // /study has no Previous/Next of the page: the tab being read steps, as
+  // its arrows would. Only where Study is on; the page that listens is
+  // Study's, so nothing of it is imported here.
   if (document.documentElement.hasAttribute("data-desk")) {
     const ev = new CustomEvent("lit:desk-chapter", { cancelable: true, detail: { step } });
     document.dispatchEvent(ev);

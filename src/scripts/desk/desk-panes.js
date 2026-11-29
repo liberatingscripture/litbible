@@ -435,6 +435,8 @@ function mountLit(body, env, pane) {
     step: (dir) => lit.step(dir),
     backPlace: () => lit.backPlace(),
     forgetBack: () => lit.forgetBack(),
+    // What the tab adds to its More: the View group and "Open on its page" (Q216).
+    more: () => lit.moreLines(),
     destroy: () => lit.destroy(),
   };
 }
@@ -554,7 +556,7 @@ export function mountPane(kind, body, env, pane) {
       scope: notesScope(env, pane),
       // The panel's list of one chapter (ST-69).
       inPanel: true,
-      // Leaving the desk opens beside it, as the title menu's "My Notebook" does (E176).
+      // Leaving Study opens beside it (E176), as the title menu's "My Notebook" did until Phase 9c.
       notebookInNewTab: true,
     });
     body.append(tab.el);

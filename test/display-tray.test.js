@@ -78,7 +78,8 @@ test("View is a chapter's page's, and Justify is where the LIT's text is", () =>
   assert.equal(study.querySelector("[data-tray-view]"), null);
   // The header passes the two from its props.
   const header = readFileSync(new URL("../src/components/SiteHeader.astro", import.meta.url), "utf8");
-  assert.match(header, /trayHtml\(\{ view: scriptureControls === "study", justify: Boolean\(scriptureControls \|\| deskTitle\) \}\)/);
+  assert.match(header, /trayHtml\(\{ view: scriptureControls === "study", justify: Boolean\(scriptureControls\) \|\| studyPage \}\)/);
+  assert.match(header, /const studyPage = where\.place === "study" && where\.row === "scripture";/, "Study's page, by its place (Phase 9c)");
   assert.match(header, /<Fragment set:html=\{tray\} \/>/);
 });
 

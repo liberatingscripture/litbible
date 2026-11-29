@@ -1,31 +1,31 @@
-// "Show" on the LIT pane's bar (src/scripts/desk/lit-show.js; E108), driven in
-// a browser DOM: the four switches that mark up the LIT text are set on the
-// pane, each pane has its own, each press changes that pane and leaves the
-// menu open, and the Display tray on /desk no longer carries them. What the
-// state keeps for each tab, and how an old Reading layout opens, is
-// test/desk-study.test.js's and test/desk-study-drawing.test.js's.
+// What a LIT tab's text shows (src/scripts/desk/lit-show.js; E108, Q216),
+// driven in a browser DOM: since Featherboa's Phase 9c the four switches that
+// mark up the LIT text are a group headed "View" in the tab's More
+// (study-tabs.js), where a worded "Show" on the tab's bar opened them before.
+// Each tab has its own, each press changes that tab and leaves More open, and
+// Study's Display tray doesn't carry them. More's own lines and keys are
+// test/desk-menu-fit-dom.test.js's and test/desk-study-page-dom.test.js's (the
+// page reading the switches again on a setting's change); what the state keeps
+// for each tab is test/desk-study.test.js's.
 
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import "./helpers/browser-env.mjs";
+import { settle } from "./helpers/browser-env.mjs";
 
-const { createShowButton } = await import("../src/scripts/desk/lit-show.js");
-const { createPassageBar } = await import("../src/scripts/desk/passage-bar.js");
+const { viewGroup, VIEW_HEADING, NO_HIGHLIGHTS } = await import("../src/scripts/desk/lit-show.js");
+const { createTabPane } = await import("../src/scripts/desk/study-tabs.js");
 const { highlightsShownIn, stampMarks, undoOldReading } = await import("../src/scripts/desk/lit-marks.js");
 const { SETTINGS_EVENT, allHidden, getSetting, setHideAll, setSetting } = await import("../src/scripts/desk/note-settings.js");
 
 const root = document.documentElement;
 const key = (el, k) => el.dispatchEvent(new window.KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
-const menu = () => document.querySelector('[role="menu"].desk-lit-show');
-const items = () => [...menu().querySelectorAll('[role="menuitemcheckbox"]')];
-const item = (label) => items().find((b) => b.querySelector(".desk-title__label").textContent === label);
-const checked = () => Object.fromEntries(items().map((b) => [b.querySelector(".desk-title__label").textContent, b.getAttribute("aria-checked")]));
-
-// Where focus is, as a place in the menu (or -1), or the button. Comparing
-// the elements themselves makes a failed assertion print a whole DOM.
-const focusAt = () => items().indexOf(document.activeElement);
-const onButton = () => document.activeElement === show.el;
+const more = () => document.querySelector('.desk-tabmenu[aria-label="More"]');
+const group = () =>
+  [...more().querySelectorAll('[role="group"]')].find((g) => document.getElementById(g.getAttribute("aria-labelledby"))?.textContent === VIEW_HEADING);
+const items = () => [...group().querySelectorAll('[role="menuitemcheckbox"]')];
+const item = (label) => items().find((b) => b.querySelector(".desk-tabmenu__label").textContent === label);
+const checked = () => Object.fromEntries(items().map((b) => [b.querySelector(".desk-tabmenu__label").textContent, b.getAttribute("aria-checked")]));
 
 // A browser that can draw highlights, unless a test takes it away. The code
 // reads the global `CSS`, which the helper set once from the window's.
@@ -39,7 +39,7 @@ function highlights(on) {
   }
 }
 
-/** A pane's own switches, as the LIT pane hands them to its button. */
+/** A tab's own switches, as the LIT tab hands them to its group. */
 function switches() {
   const hidden = new Set();
   return {
@@ -49,196 +49,146 @@ function switches() {
   };
 }
 
-// What Chapter View's switches set, which a pane must never touch.
+const panes = [];
+/** A pane's row with one LIT tab open, its More adding `lines()` (a tab's own); More opened. */
+function rowWith(lines) {
+  const noop = () => {};
+  const pane = createTabPane({
+    on: { select: noop, close: noop, step: noop, open: noop, move: noop, follow: noop, more: () => lines() },
+    measure: { tab: () => 80, more: () => 60, room: () => 1000 },
+  });
+  document.body.append(pane.el);
+  pane.update({ index: 0, label: "Left pane", working: true, tabs: [{ id: "t1", kind: "lit", name: "John 3", follows: null }], open: "t1", keys: [], offer: [], moves: [] });
+  pane.openMore();
+  panes.push(pane);
+  return pane;
+}
+
+// What Chapter View's switches set, which a tab must never touch.
 const PAGE_ATTRS = ["data-vn", "data-fn", "data-terms"];
 const NOTE_ATTRS = ["data-desk-notes", "data-desk-bookmarks", "data-desk-highlights", "data-desk-read-highlights"];
 
-let show;
-let pane;
+let tab;
 
 beforeEach(() => {
-  show?.destroy();
+  for (const p of panes.splice(0)) p.destroy();
   for (const attr of [...PAGE_ATTRS, ...NOTE_ATTRS]) root.removeAttribute(attr);
   localStorage.clear();
+  document.body.replaceChildren();
   highlights(true);
-  pane = switches();
-  show = createShowButton(pane);
-  document.body.replaceChildren(show.el);
+  tab = switches();
 });
 
-test("the button is worded, names what it is about, and opens a menu of four checkboxes, all on by default", () => {
-  assert.equal(show.el.textContent.trim(), "Show");
-  assert.equal(show.el.dataset.tip, show.el.getAttribute("aria-label"), "the tooltip says the name, for the narrow pane's glyph");
-  assert.match(show.el.getAttribute("aria-label"), /^Show\b/, "the name starts with the word on the button");
-  assert.match(show.el.getAttribute("aria-label"), /this pane/, "and says it is this pane's");
-  assert.equal(show.el.getAttribute("aria-haspopup"), "menu");
-  assert.equal(show.el.getAttribute("aria-expanded"), "false");
-  assert.equal(menu(), null, "nothing is on the page until it is pressed");
-
-  show.el.click();
-  assert.equal(show.el.getAttribute("aria-expanded"), "true");
-  assert.equal(show.el.getAttribute("aria-controls"), menu().id);
+test("More's View group holds four switches, all on by default, after Open in this pane", () => {
+  rowWith(() => [viewGroup(tab)]);
+  assert.ok(group(), "a group named View");
   assert.deepEqual(checked(), {
     "Verse and chapter numbers": "true",
     "Footnote letters": "true",
     "Key terms": "true",
     "My highlights": "true",
   });
-  assert.equal(focusAt(), 0, "focus goes to the first checkbox");
+  const lines = [...more().querySelectorAll('[role^="menuitem"]')].map((b) => b.dataset.key);
+  assert.deepEqual(lines, ["open", "view-vn", "view-fn", "view-terms", "view-highlights", "close"]);
 });
 
-test("a press turns that mark off and on in its own pane, and leaves the menu open", () => {
-  show.el.click();
+test("a press turns that mark off and on in its own tab, and leaves More open", () => {
+  rowWith(() => [viewGroup(tab)]);
   item("Verse and chapter numbers").click();
-  assert.deepEqual([...pane.hidden], ["vn"]);
+  assert.deepEqual([...tab.hidden], ["vn"]);
   assert.equal(item("Verse and chapter numbers").getAttribute("aria-checked"), "false");
-  assert.ok(menu(), "still open, for the next one");
+  assert.ok(more(), "still open, for the next one");
 
   item("Footnote letters").click();
   item("Key terms").click();
   item("My highlights").click();
-  assert.deepEqual([...pane.hidden], ["vn", "fn", "terms", "highlights"]);
+  assert.deepEqual([...tab.hidden], ["vn", "fn", "terms", "highlights"]);
 
   item("Verse and chapter numbers").click();
-  assert.deepEqual([...pane.hidden], ["fn", "terms", "highlights"], "on again");
+  assert.deepEqual([...tab.hidden], ["fn", "terms", "highlights"], "on again");
   assert.equal(item("Verse and chapter numbers").getAttribute("aria-checked"), "true");
 });
 
-test("a pane's switches are its own: the chapter pages' settings are never touched", () => {
-  show.el.click();
+test("a tab's switches are its own: the chapter pages' settings are never touched", () => {
+  rowWith(() => [viewGroup(tab)]);
   for (const b of items()) b.click();
   for (const attr of [...PAGE_ATTRS, "data-desk-highlights"]) assert.equal(root.hasAttribute(attr), false, attr);
   assert.equal(localStorage.length, 0, "and nothing is kept under the Display tray's keys");
 });
 
-test("two panes' buttons keep two sets of switches", () => {
+test("two tabs' More keep two sets of switches", () => {
   const other = switches();
-  const second = createShowButton(other);
-  document.body.append(second.el);
-  show.el.click();
+  const first = rowWith(() => [viewGroup(tab)]);
   item("Footnote letters").click();
-  show.close();
-  second.el.click();
-  assert.equal(checked()["Footnote letters"], "true", "the second pane still shows them");
+  first.closeMenus();
+  const second = rowWith(() => [viewGroup(other)]);
+  assert.equal(checked()["Footnote letters"], "true", "the second tab still shows them");
   item("Key terms").click();
-  second.close();
-  assert.deepEqual([...pane.hidden], ["fn"]);
+  second.closeMenus();
+  assert.deepEqual([...tab.hidden], ["fn"]);
   assert.deepEqual([...other.hidden], ["terms"]);
-  second.destroy();
 });
 
-test("the menu opens showing what its pane shows now, and follows a change made while it is open", () => {
-  pane.hidden.add("fn");
-  show.el.click();
+test("More opens showing what its tab shows now, and reads the switches again when asked", () => {
+  tab.hidden.add("fn");
+  const pane = rowWith(() => [viewGroup(tab)]);
   assert.equal(checked()["Footnote letters"], "false");
   assert.equal(checked()["Key terms"], "true");
-  // The Reading arrangement turns the rest off behind the open menu.
-  for (const id of ["vn", "terms", "highlights"]) pane.hidden.add(id);
-  show.sync();
+  // The page turns the rest off behind the open menu (an undo, say), and asks
+  // every row to read its switches again on the setting's change (desk-page.js).
+  for (const id of ["vn", "terms", "highlights"]) tab.hidden.add(id);
+  pane.refreshMenus();
   assert.deepEqual(Object.values(checked()), ["false", "false", "false", "false"]);
 });
 
-test("“Hide my marks” hides highlights in every pane; checking the box brings them back", () => {
-  show.el.click();
+test("“Hide my marks” hides highlights in every tab; checking the switch brings them back", () => {
+  const pane = rowWith(() => [viewGroup(tab)]);
   assert.equal(checked()["My highlights"], "true");
   setHideAll(true); // the key H
   assert.equal(allHidden(), true);
-  assert.equal(checked()["My highlights"], "false", "the open menu follows: nothing is drawn now");
-  assert.equal(pane.isOn("highlights"), true, "the pane's own switch is as it was");
+  pane.refreshMenus();
+  assert.equal(checked()["My highlights"], "false", "nothing is drawn now");
+  assert.equal(tab.isOn("highlights"), true, "the tab's own switch is as it was");
 
   item("My highlights").click();
   assert.equal(allHidden(), false, "asking for highlights shows highlights again");
   assert.equal(getSetting("highlights"), "on");
   assert.equal(checked()["My highlights"], "true");
-  assert.equal(pane.isOn("highlights"), true);
+  assert.equal(tab.isOn("highlights"), true);
 
-  // Off in this pane and hidden everywhere: one press turns both around.
-  pane.hidden.add("highlights");
+  // Off in this tab and hidden everywhere: one press turns both around.
+  tab.hidden.add("highlights");
   setHideAll(true);
+  pane.refreshMenus();
   item("My highlights").click();
-  assert.equal(pane.isOn("highlights"), true);
+  assert.equal(tab.isOn("highlights"), true);
   assert.equal(allHidden(), false);
 });
 
-test("a browser that can't draw highlights gets the line disabled, with the reason seen and heard", () => {
+test("a browser that can't draw highlights gets the line unavailable, with the reason seen and heard, and the arrows pass over it", () => {
   highlights(false);
-  show.el.click();
+  rowWith(() => [viewGroup(tab)]);
   const b = item("My highlights");
   assert.equal(b.getAttribute("aria-disabled"), "true");
-  assert.match(b.querySelector(".desk-title__hint").textContent, /can’t draw them/);
+  assert.equal(b.querySelector(".desk-tabmenu__hint").textContent, NO_HIGHLIGHTS);
   b.click();
-  assert.equal(pane.isOn("highlights"), true, "a press changes nothing");
-  const note = document.getElementById(menu().getAttribute("aria-describedby"));
-  assert.match(note.textContent, /My highlights is unavailable/);
-  // The arrows pass over it.
-  items()[2].focus();
-  key(items()[2], "ArrowDown");
-  assert.equal(focusAt(), 0);
+  assert.equal(tab.isOn("highlights"), true, "a press changes nothing");
+  const note = document.getElementById(more().getAttribute("aria-describedby"));
+  assert.match(note.textContent, /My highlights is unavailable: this browser can’t draw them\./);
+  item("Key terms").focus();
+  key(item("Key terms"), "ArrowDown");
+  assert.equal(document.activeElement?.dataset?.key, "close", "past My highlights, to Close");
 });
 
-test("arrows, Home and End move among the checkboxes; Escape closes and returns focus to the button", () => {
-  show.el.click();
-  const list = items();
-  key(list[0], "ArrowDown");
-  assert.equal(focusAt(), 1);
-  key(list[1], "End");
-  assert.equal(focusAt(), 3);
-  key(list[3], "ArrowDown");
-  assert.equal(focusAt(), 0, "it wraps");
-  key(list[0], "ArrowUp");
-  assert.equal(focusAt(), 3, "both ways");
-  key(list[3], "Home");
-  assert.equal(focusAt(), 0);
-  key(list[0], "Escape");
-  assert.equal(menu(), null);
-  assert.equal(show.el.getAttribute("aria-expanded"), "false");
-  assert.ok(onButton());
+test("Escape closes More and gives focus back to its button", () => {
+  const pane = rowWith(() => [viewGroup(tab)]);
+  item("Key terms").focus();
+  key(item("Key terms"), "Escape");
+  assert.equal(more(), null);
+  assert.ok(document.activeElement === pane.el.querySelector(".desk-tabrow__more"), "focus is on More");
 });
 
-test("a second press of the button, a press elsewhere, and Tab each close the menu", () => {
-  show.el.click();
-  show.el.click();
-  assert.equal(menu(), null, "the button toggles");
-
-  show.el.click();
-  menu().dispatchEvent(new window.Event("pointerdown", { bubbles: true }));
-  assert.ok(menu(), "a press in the menu keeps it");
-  document.body.dispatchEvent(new window.Event("pointerdown", { bubbles: true }));
-  assert.equal(menu(), null, "a press elsewhere closes it");
-
-  show.el.click();
-  key(items()[0], "Tab");
-  assert.equal(menu(), null);
-  assert.ok(onButton(), "so Tab moves on from the bar");
-});
-
-test("a scroll that leaves the button where it is keeps the menu; one that moves it, or a new window size, closes it", () => {
-  // The pane puts its verse back with a scroll of its own when numbers go,
-  // and its text scrolls under the open menu.
-  show.el.click();
-  window.dispatchEvent(new window.Event("scroll"));
-  assert.ok(menu(), "the button hasn't moved");
-  show.el.getBoundingClientRect = () => ({ left: 0, top: 60, right: 40, bottom: 90, width: 40, height: 30 });
-  window.dispatchEvent(new window.Event("scroll"));
-  assert.equal(menu(), null, "the page scrolled the button away");
-
-  show.el.click();
-  window.dispatchEvent(new window.Event("resize"));
-  assert.equal(menu(), null);
-});
-
-test("the LIT pane's bar takes Show after its other control, before the error line", () => {
-  const openPage = document.createElement("a");
-  const bar = createPassageBar({ id: "t", set: () => {}, extra: [openPage, show.el] });
-  const kids = [...bar.el.children];
-  assert.equal(kids.indexOf(show.el), kids.indexOf(openPage) + 1);
-  assert.equal(kids.at(-1).className, "desk-passage__error");
-  // One control still works, as the Print menu passes none or one.
-  const one = createPassageBar({ id: "u", set: () => {}, extra: document.createElement("a") });
-  assert.equal(one.el.querySelectorAll("a").length, 1);
-});
-
-// ---- the pane itself ----------------------------------------------------------
+// ---- the LIT tab itself ----------------------------------------------------------
 
 class FakeResizeObserver {
   observe() {}
@@ -247,7 +197,7 @@ class FakeResizeObserver {
 globalThis.ResizeObserver ??= FakeResizeObserver;
 window.ResizeObserver ??= FakeResizeObserver;
 
-/** A LIT pane with the page behind it: a change is kept, then handed back, as desk-page.js does. */
+/** A LIT tab with the page behind it: a change is kept, then handed back, as desk-page.js does. */
 async function litPane(paneId, hide = []) {
   globalThis.fetch = () => new Promise(() => {}); // no chapter ever arrives; the bar doesn't wait for one
   const { createLitPane } = await import("../src/scripts/desk/lit-pane.js");
@@ -265,71 +215,70 @@ async function litPane(paneId, hide = []) {
       made.setMarks(kept);
     },
   });
-  // The page's own changes (Reading, an undo) go through its layout as well.
+  // The page's own changes (an undo) go through its layout as well.
   const setMarks = (list) => {
     kept = [...list];
     made.setMarks(list);
   };
+  await settle(0); // it goes to its passage in a microtask
   return { ...made, setMarks, asked, kept: () => kept };
 }
 const marksOn = (el) => ["data-vn", "data-fn", "data-terms", "data-highlights"].map((a) => el.getAttribute(a));
 
-test("every LIT pane carries Show on its bar, whatever the layout, and takes its menu away when it closes", async () => {
-  // A layout only says which panes there are: Reading's one pane is this same
-  // pane (BVJ, 2026-11-12: "every layout, including Reading").
+test("a LIT tab gives More its View group, then “Open on its page” in a new tab; its bar has neither", async () => {
   const made = await litPane("p9");
   document.body.replaceChildren(made.el);
-  const button = made.el.querySelector(".desk-passage > .desk-lit__show");
-  assert.ok(button, "on the bar, beside the passage");
-  assert.equal(button.previousElementSibling.className, "desk-passage__step desk-lit__open", "after Open on its page");
-
-  button.click();
-  assert.equal(items().length, 4);
+  const [view, page, ...rest] = made.moreLines();
+  assert.equal(view.heading, VIEW_HEADING);
+  assert.deepEqual(view.lines.map((l) => l.label), ["Verse and chapter numbers", "Footnote letters", "Key terms", "My highlights"]);
+  assert.equal(page.label, "Open on its page");
+  assert.equal(page.href, "/john-3/", "the passage the field names");
+  assert.equal(page.newTab, true);
+  assert.equal(page.name, "Open John 3 on its page, in a new tab");
+  assert.equal(rest.length, 0);
+  assert.equal(made.el.querySelector(".desk-passage .desk-lit__show, .desk-passage a"), null, "the bar holds the passage alone");
   made.destroy();
-  assert.equal(menu(), null, "a closed pane leaves no menu on the page");
 });
 
-test("two LIT panes open at once show different marks, each from its own Show", async () => {
+test("two LIT tabs open at once show different marks, each from its own View", async () => {
   // BVJ, 2026-11-12: "Different LIT panes open at the same time should be
   // able to have different settings active simultaneously."
   const a = await litPane("p1");
   const b = await litPane("p2", ["terms"]);
   document.body.replaceChildren(a.el, b.el);
-  assert.deepEqual(marksOn(a.el), [null, null, null, null], "a pane shows everything until told otherwise");
+  assert.deepEqual(marksOn(a.el), [null, null, null, null], "a tab shows everything until told otherwise");
   assert.deepEqual(marksOn(b.el), [null, null, "off", null], "and opens as the layout kept it");
 
-  a.el.querySelector(".desk-lit__show").click();
+  const rowA = rowWith(() => a.moreLines());
   item("Verse and chapter numbers").click();
   item("My highlights").click();
-  assert.deepEqual(a.asked, [["vn", false], ["highlights", false]], "the page hears each change, to keep with the pane");
+  assert.deepEqual(a.asked, [["vn", false], ["highlights", false]], "the page hears each change, to keep with the tab");
   assert.deepEqual(marksOn(a.el), ["off", null, null, "off"]);
-  assert.deepEqual(marksOn(b.el), [null, null, "off", null], "the other pane is as it was");
-  assert.deepEqual(Object.values(checked()), ["false", "true", "true", "false"], "the open menu follows its pane");
+  assert.deepEqual(marksOn(b.el), [null, null, "off", null], "the other tab is as it was");
+  assert.deepEqual(Object.values(checked()), ["false", "true", "true", "false"], "the open menu follows its tab");
   for (const attr of PAGE_ATTRS) assert.equal(root.hasAttribute(attr), false, `${attr} is the chapter pages', and stays theirs`);
+  rowA.closeMenus();
 
-  // The other pane's menu says what the other pane shows. The press that
-  // opens it lands outside the first menu, which closes.
-  b.el.dispatchEvent(new window.Event("pointerdown", { bubbles: true }));
-  b.el.querySelector(".desk-lit__show").click();
-  assert.deepEqual(Object.values(checked()), ["true", "true", "false", "true"]);
+  rowWith(() => b.moreLines());
+  assert.deepEqual(Object.values(checked()), ["true", "true", "false", "true"], "the other tab's More says what it shows");
   a.destroy();
   b.destroy();
 });
 
-test("the page sets a pane's marks too (Reading, an undo), and the pane tells whoever draws on its text", async () => {
+test("the page sets a tab's marks too (an undo), and the tab tells whoever draws on its text", async () => {
   const made = await litPane("p3");
   document.body.replaceChildren(made.el);
   let heard = 0;
   const hear = (e) => { if (e.detail?.name === "paneMarks" && e.detail.paneId === "p3") heard++; };
   document.addEventListener(SETTINGS_EVENT, hear);
-  made.setMarks(["vn", "fn", "terms", "highlights"]); // choosing Reading
+  made.setMarks(["vn", "fn", "terms", "highlights"]);
   assert.deepEqual(marksOn(made.el), ["off", "off", "off", "off"]);
   assert.equal(heard, 1);
   made.setMarks(["highlights", "terms", "fn", "vn"]);
   assert.equal(heard, 1, "the same marks again change nothing");
   assert.deepEqual(made.kept().toSorted(), ["fn", "highlights", "terms", "vn"]);
-  // In Reading, Show says the four are off and turns any of them back on.
-  made.el.querySelector(".desk-lit__show").click();
+  // View says the four are off and turns any of them back on.
+  rowWith(() => made.moreLines());
   assert.deepEqual(Object.values(checked()), ["false", "false", "false", "false"]);
   item("Footnote letters").click();
   assert.deepEqual(marksOn(made.el), ["off", null, "off", "off"]);
@@ -338,7 +287,7 @@ test("the page sets a pane's marks too (Reading, an undo), and the pane tells wh
   made.destroy();
 });
 
-test("a pane's highlights are drawn by its own switch, and by none while “Hide my marks” is on", () => {
+test("a tab's highlights are drawn by its own switch, and by none while “Hide my marks” is on", () => {
   const a = document.createElement("div");
   a.className = "desk-lit";
   const b = a.cloneNode();
@@ -355,7 +304,7 @@ test("a pane's highlights are drawn by its own switch, and by none while “Hide
   assert.equal(highlightsShownIn(b.querySelector("p")), true, "and a mark taken off the list shows again");
 });
 
-test("a Reading left on from before panes kept their own marks gives the chapter pages their switches back, once", () => {
+test("a Reading left on from before tabs kept their own marks gives the chapter pages their switches back, once", () => {
   // The old Reading turned Chapter View's switches off and listed them.
   for (const [attr, k] of [["data-vn", "lit-verse-numbers"], ["data-fn", "lit-fn-letters"], ["data-terms", "lit-terms"]]) {
     root.setAttribute(attr, "off");
@@ -384,22 +333,22 @@ test("a Reading left on from before panes kept their own marks gives the chapter
 
 // ---- what the browser can't be asked here: the page's markup and the stylesheets ----
 
-test("/desk's Display tray carries no Show group: the page passes no scriptureControls", () => {
+test("Study's Display tray carries no View group of the text's marks: the page passes no scriptureControls", () => {
   // The tray is drawn at build by SiteHeader.astro, which happy-dom can't run.
-  const page = readFileSync(new URL("../src/pages/desk.astro", import.meta.url), "utf8");
+  const page = readFileSync(new URL("../src/pages/study.astro", import.meta.url), "utf8");
   assert.doesNotMatch(page, /scriptureControls=/);
 });
 
-test("a pane's text follows its pane's switches, never the chapter pages' (the stylesheets)", () => {
+test("a tab's text follows its tab's switches, never the chapter pages' (the stylesheets)", () => {
   const css = (name) => readFileSync(new URL(`../src/styles/${name}`, import.meta.url), "utf8");
   const global = css("global.css");
   const desk = css("desk.css");
   // Chapter View's rules leave out a text with switches of its own. Every
-  // rule keyed on the page's switch says so, or a pane would follow the page.
+  // rule keyed on the page's switch says so, or a tab would follow the page.
   const pageRules = global.match(/html\[data-(?:vn|fn|terms)="off"\][^{,]*/g) ?? [];
   assert.equal(pageRules.length, 4, "numbers, letters, the gap after a number, and key terms");
   for (const rule of pageRules) assert.match(rule, /\.chapter-paragraphs:not\(\[data-own-marks\]\)/, rule.trim());
-  // The pane's own, one for each mark the text itself draws.
+  // The tab's own, one for each mark the text itself draws.
   for (const sel of [
     '.desk-lit[data-vn="off"] .chapter-paragraphs sup.vn:not(:focus-visible)',
     '.desk-lit[data-fn="off"] .chapter-paragraphs sup.fn-ref:not(:focus-within)',
@@ -408,7 +357,7 @@ test("a pane's text follows its pane's switches, never the chapter pages' (the s
     '.desk-lit[data-vn="off"] .desk-lit__heading',
   ]) assert.ok(desk.includes(sel), sel);
   assert.doesNotMatch(desk, /html\[data-(?:vn|fn|terms)=/, "nothing in the desk's stylesheet reads the page's switches");
-  // And the pane marks each chapter's text as its own.
+  // And the tab marks each chapter's text as its own.
   const pane = readFileSync(new URL("../src/scripts/desk/lit-pane.js", import.meta.url), "utf8");
   assert.match(pane, /box\.dataset\.ownMarks = ""/);
 });

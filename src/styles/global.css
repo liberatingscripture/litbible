@@ -2367,8 +2367,7 @@ button.greek-cmd {
    back to it only with PROSE_NOTES (E124).
    !important because each button sits under a more specific display rule of
    its own (Read View's toolbar buttons). */
-html:not([data-desk]) [data-desk-toggle],
-.site-header--desk [data-desk-toggle] {
+html:not([data-desk]) [data-desk-toggle] {
   display: none !important;
 }
 /* Its own rule (LG-7): in a selector list one :has() an old engine can't parse
@@ -2377,7 +2376,7 @@ html:not([data-desk]) [data-desk-toggle],
 body:not(:has(.scripture-layout--scripture .scripture-main)) button[data-desk-toggle] {
   display: none !important;
 }
-/* The ways into Study are links to /desk, so they need no reading column:
+/* The ways into Study are links to /study, so they need no reading column:
    the header's Study menu and the place line's "Study John 3" (a computer
    with the preview on; header.css). Only the buttons that open the panel
    (the place line's Notebook, Read View's toolbar's) are held to the

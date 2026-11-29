@@ -12,14 +12,15 @@
 //     (#v16-17), part of a verse (#john-8-p9), a Read View verse
 //     (#john-3-v16)
 //   - never on /apps, /privacy, /terms, or /delete-account, which people open to act on or to read
-//     terms, not to be pitched to, nor on the Study Desk's notebook page or
-//     its help page (E73, 2026-11-10), which people open in the middle of a
-//     task, nor on the account pages (/account, /account/connect; step 4h,
-//     2026-11-25: it came up over a device list in the middle of a removal),
-//     nor on All settings (/settings; Featherboa's Phase 4), opened to change
-//     one
+//     terms, not to be pitched to, nor on Study's pages (/study, its help
+//     page, and its places' own addresses: /notebook, which holds the Trash,
+//     /sheets, and /collections; E73, 2026-11-10, and Featherboa's Phase 9c),
+//     which people open in the middle of a task, nor on the account pages
+//     (/account, /account/connect; step 4h, 2026-11-25: it came up over a
+//     device list in the middle of a removal), nor on All settings
+//     (/settings; Featherboa's Phase 4), opened to change one
 //   - never over scripture: a chapter or an intro, or Read View. A reader
-//     who chose a passage came to read it (audit F5). /desk counts too,
+//     who chose a passage came to read it (audit F5). /study counts too,
 //     since its panes hold the text (STUDY-DESK.md, D9), and so does a
 //     sheet's own page, /sheets/, which prints passages, and Home, whose
 //     first screen holds John 1:1–5 (Featherboa: "Nothing appears over
@@ -30,7 +31,7 @@
 // with the Android banner, say) is passed in as `skip`, so nothing about one
 // announcement is written into the slot itself.
 
-const SUPPRESSED_PATHS = /^\/(apps|privacy|terms|delete-account|account|account\/connect|notebook|collections|desk\/help|settings)\/?$/;
+const SUPPRESSED_PATHS = /^\/(apps|privacy|terms|delete-account|account|account\/connect|study|study\/help|notebook|sheets|collections|settings)\/?$/;
 const VERSE_LINK = /^#(?:v\d+(?:-\d+)?|[0-9a-z]+-\d+-[pv]\d+)$/;
 const SCRIPTURE_SURFACES = ".scripture-layout--scripture, .scripture-layout--intro, .rm-page, [data-desk-page], [data-sheet-page], [data-home-passage]";
 

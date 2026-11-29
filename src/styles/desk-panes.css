@@ -2,9 +2,11 @@
    Scripture's panes of tabs on Study (Featherboa's Phase 9b; SITE-FEATHERBOA.md,
    "Panes of tabs" and "Opening, moving, and following"): one to three panes
    side by side, each a row of tabs over the open tab's body, the lines
-   between them, "Panes 1 2 3," and the tabs' menus. boot.js adds it as a
-   <style> beside desk.css (style[data-desk-panes]), for the reason desk.css
-   is one (src/scripts/desk/CLAUDE.md, rule 2).
+   between them, "Panes 1 2 3," the tabs' menus, and the Print menu a LIT
+   tab's More opens. boot.js adds it as a <style> beside desk.css
+   (style[data-desk-panes]), for the reason desk.css is one
+   (src/scripts/desk/CLAUDE.md, rule 2). The title row and the sidebar are
+   desk-frame.css's (Phase 9c).
 
    What a tab shows stays in desk.css: the LIT's text and its measure, Notes,
    This verse, the Greek, Search, and a pane's words' size (`.desk-pane`
@@ -16,22 +18,15 @@
    ========================================================= */
 
 /* ---------- The panes ----------
-   The panes pin a gutter below the window's top once the header and the
-   command row have scrolled away, so there is a place to stop where they
-   fill the window less a gutter above and below (fitHeight in desk-page.js
-   sets their height). A sticky box only moves as far as its parent has room
-   after it, so the ::after spacer is that room: taller than the row's last
-   margin plus a little. The notice follows the spacer. */
-.desk-ws:has(> .desk-ws__panes)::after {
-  content: "";
-  display: block;
-  height: var(--space-7);
-}
-
+   Beside the sidebar, taking the room it leaves, in the box that pins the
+   two a gutter below the window's top (desk-frame.css, .desk-ws__body,
+   whose height fitHeight in desk-page.js sets); they stretch to its
+   height. Positioned, for the drop's and the miss's marks. */
 .desk-ws__panes {
-  position: sticky;
-  top: var(--space-4);
+  position: relative;
   display: flex;
+  flex: 1 1 0;
+  min-width: 0;
   min-height: 160px;
   overflow: auto;
 }
@@ -267,6 +262,18 @@
   min-width: 0;
 }
 
+/* Why a line can't be used now, at its right in the quiet ink (a View
+   switch where the browser draws no highlights). */
+.desk-tabmenu__hint {
+  flex: none;
+  margin-left: auto;
+  color: var(--color-text-3);
+  font-size: var(--size-small-label);
+  font-weight: 400;
+  line-height: var(--leading-small-label);
+  white-space: nowrap;
+}
+
 .desk-tabmenu__rule {
   margin: var(--space-1) var(--space-2);
   border-top: 1px solid var(--color-hairline);
@@ -278,10 +285,41 @@
   margin: 0 var(--space-3);
 }
 
+/* ---------- The Print menu (SD-11) ----------
+   "Print…" in a LIT tab's More opens the Print menu (print-menu.js) under
+   More, fixed to the window and placed as the tab menus are (desk-page.js,
+   with button-menu.js's buttonMenuPlace), coming in at their speed. Its
+   picker and its choices are desk.css's (.desk-print-menu__*), whose
+   choices take this size, the Display tray's text size with it. */
+.desk-printfloat {
+  position: fixed;
+  z-index: 958;
+  box-sizing: border-box;
+  width: min(300px, calc(100vw - 2 * var(--space-4)));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-3);
+  border: 1px solid var(--color-float-edge);
+  border-radius: var(--radius-float);
+  background: var(--color-float);
+  color: var(--color-text);
+  font-size: calc(var(--size-label) * var(--desk-ui, 1));
+  box-shadow: var(--shadow-float);
+  animation: desk-tabmenu-in var(--dur-quick) var(--ease);
+}
+
+.desk-printfloat--above {
+  animation-name: desk-tabmenu-drop;
+}
+
+.desk-printfloat[hidden] {
+  display: none;
+}
+
 /* ---------- "Panes 1 2 3" (SD-15 to SD-17) ----------
-   In the command row until Phase 9c's title row: the word, then the kit's
-   row of choices, the count drawn pressed and one the window can't hold
-   the kit's unavailable choice. */
+   At the title row's right (title-row.js): the word, then the kit's row
+   of choices, the count drawn pressed and one the window can't hold the
+   kit's unavailable choice. */
 .desk-count {
   display: inline-flex;
   align-items: center;

@@ -23,7 +23,7 @@ import { trayHtml } from "../lib/display-tray.mjs";
 // - The full header holds from 700px (900px in OpenDyslexic). Below that
 //   the row is the brand, the magnifier, Aa, and "Menu," which opens the
 //   menu sheet (MenuSheet.astro, drawn after the header) from the window's
-//   foot, as it does in Study's own header at every width.
+//   foot.
 // - On a phone's reading page (a chapter or an introduction, under 700px)
 //   the row is the phone's top bar (SITE-FEATHERBOA.md, "The phone"; PH-01):
 //   the emblem, named "Home," the chapter's name as the picker, and Aa.
@@ -39,16 +39,14 @@ import { trayHtml } from "../lib/display-tray.mjs";
 //   header.css, "The header that comes back"). A phone's reading row keeps
 //   its own bars.
 //
-// search: "strip" (the magnifier opens a search strip under the header),
-// "page" (the page has its own search box, which the magnifier takes the
-// reader to), or "none" (the Read page, whose search is its place line's or
-// its toolbar's, and Study's own header). Without JavaScript the magnifier
-// is a link to /search.
-// deskTitle: Study's own header (/desk, BVJ 2026-10-21), at every width: the
-// emblem and "LIT Bible" as the home link, the page's title centered, and
-// then the menu button. desk-page.js turns the title into a menu and moves
-// Aa into it (E15), so Aa is in the markup but leaves the bar once Study is
-// up. No places and no search.
+// search: "strip" (the magnifier opens a search strip under the header; on
+// Study's page it brings Study's Search tab forward instead, or opens one,
+// as "/" does: header-search.js), "page" (the page has its own search box,
+// which the magnifier takes the reader to), or "none" (the Read page, whose
+// search is its place line's). Without JavaScript the magnifier is a link
+// to /search. Study's page (/study) has this header since Featherboa's
+// Phase 9c, Study underlined; its title row, drawn with the page, is its
+// line (desk/title-row.js).
 // deskHref: where Study's "Scripture" goes. A chapter or an introduction
 // passes its place line's "Study John 3" address (?place=), so the two
 // never disagree.
@@ -59,7 +57,7 @@ import { trayHtml } from "../lib/display-tray.mjs";
 // "John · Intro"), which makes the row the phone's top bar under 700px.
 // It opens the passage picker's sheet at the chapter's grid
 // (passage-picker.js), and is a link to /read without JavaScript.
-const { class: className = "", scriptureControls, search = "strip", deskTitle, picker, deskHref = STUDY_HREF } = Astro.props;
+const { class: className = "", scriptureControls, search = "strip", picker, deskHref = STUDY_HREF } = Astro.props;
 
 type Place = (typeof PLACES)[number];
 type Row = Place["rows"][number];
@@ -81,17 +79,20 @@ const placeCurrent = (place: Place) =>
 const newsPlaces = new Set(NEWS.map((entry) => entry.place));
 const newsRows = new Set(NEWS.map((entry) => `${entry.place}:${entry.row}`));
 
+// Study's own page (/study, Scripture's): the LIT's text is in its panes.
+const studyPage = where.place === "study" && where.row === "scripture";
+
 // The Display tray (src/lib/display-tray.mjs, which the tests render too):
 // View on a chapter's page, and Justify wherever the LIT's text is, a
-// chapter's page or Study.
-const tray = trayHtml({ view: scriptureControls === "study", justify: Boolean(scriptureControls || deskTitle) });
+// chapter's page or Study's (whose tabs keep their own View, E108).
+const tray = trayHtml({ view: scriptureControls === "study", justify: Boolean(scriptureControls) || studyPage });
 
-// The header that comes back, everywhere but Study's own page (deskTitle),
-// whose panes scroll inside themselves.
-const returns = !deskTitle;
+// The header that comes back, everywhere but Study's own page, whose panes
+// scroll inside themselves while its header scrolls away above them (E143).
+const returns = !studyPage;
 ---
 
-<header class={`site-header ${deskTitle ? "site-header--desk" : ""} ${returns ? "site-header--returns" : ""} ${picker ? "site-header--reading" : ""} ${className}`.replace(/\s+/g, " ").trim()}>
+<header class={`site-header ${returns ? "site-header--returns" : ""} ${picker ? "site-header--reading" : ""} ${className}`.replace(/\s+/g, " ").trim()}>
   <div class="site-header__inner">
     {/* "LIT Bible" always (HD-10); the full name is in every page's tab title (HD-11).
         On a phone's reading page the name leaves the row and the emblem alone
@@ -128,58 +129,53 @@ const returns = !deskTitle;
       </div>
     )}
 
-    {deskTitle && <h1 class="site-header__page-title">{deskTitle}</h1>}
-
-    {!deskTitle && (
-      <nav class="site-nav" aria-label="Primary">
-        <ul class="site-nav__list">
-          {PLACES.map((place) =>
-            !place.menu ? (
-              <li class={`site-nav__item site-nav__item--${place.key}`}>
-                <a class="kit-tab site-nav__place" href={place.href} aria-current={placeCurrent(place)} data-picker-open={place.key === "read" ? "books" : undefined}>{place.label}</a>
-              </li>
-            ) : (
-              <li class={`site-nav__item site-nav__item--${place.key}`}>
-                <details class="site-nav__group" name="site-nav" data-nav-group={place.key}>
-                  <summary class="kit-tab site-nav__place" aria-current={placeCurrent(place)}>
-                    {place.label}<Icon name="down" />
-                    {newsPlaces.has(place.key) && (
-                      <span class="site-nav__dot" data-news-dot={place.key} hidden><span class="sr-only">, new</span></span>
-                    )}
-                  </summary>
-                  <ul class="site-nav__menu">
-                    {place.rows.map((row) => (
-                      <>
-                        {row.separate && <li class="site-nav__menu-sep" role="separator"></li>}
-                        <li>
-                          <a class="kit-row" href={hrefOf(row)} aria-current={currentOf(row)}>
-                            {row.label}
-                            {newsRows.has(`${place.key}:${row.key}`) && (
-                              <span class="site-nav__new" data-news-row={`${place.key}:${row.key}`} hidden><span class="sr-only">, </span>New</span>
-                            )}
-                          </a>
-                        </li>
-                      </>
-                    ))}
-                    {newsPlaces.has(place.key) && (
-                      <>
-                        <li class="site-nav__menu-sep" role="separator" data-news-more={place.key} hidden></li>
-                        <li data-news-more={place.key} hidden>
-                          <a class="kit-row" href={WHATS_NEW_HREF}>See what’s new →</a>
-                        </li>
-                      </>
-                    )}
-                  </ul>
-                </details>
-              </li>
-            ),
-          )}
-        </ul>
-      </nav>
-    )}
+    <nav class="site-nav" aria-label="Primary">
+      <ul class="site-nav__list">
+        {PLACES.map((place) =>
+          !place.menu ? (
+            <li class={`site-nav__item site-nav__item--${place.key}`}>
+              <a class="kit-tab site-nav__place" href={place.href} aria-current={placeCurrent(place)} data-picker-open={place.key === "read" ? "books" : undefined}>{place.label}</a>
+            </li>
+          ) : (
+            <li class={`site-nav__item site-nav__item--${place.key}`}>
+              <details class="site-nav__group" name="site-nav" data-nav-group={place.key}>
+                <summary class="kit-tab site-nav__place" aria-current={placeCurrent(place)}>
+                  {place.label}<Icon name="down" />
+                  {newsPlaces.has(place.key) && (
+                    <span class="site-nav__dot" data-news-dot={place.key} hidden><span class="sr-only">, new</span></span>
+                  )}
+                </summary>
+                <ul class="site-nav__menu">
+                  {place.rows.map((row) => (
+                    <>
+                      {row.separate && <li class="site-nav__menu-sep" role="separator"></li>}
+                      <li>
+                        <a class="kit-row" href={hrefOf(row)} aria-current={currentOf(row)}>
+                          {row.label}
+                          {newsRows.has(`${place.key}:${row.key}`) && (
+                            <span class="site-nav__new" data-news-row={`${place.key}:${row.key}`} hidden><span class="sr-only">, </span>New</span>
+                          )}
+                        </a>
+                      </li>
+                    </>
+                  ))}
+                  {newsPlaces.has(place.key) && (
+                    <>
+                      <li class="site-nav__menu-sep" role="separator" data-news-more={place.key} hidden></li>
+                      <li data-news-more={place.key} hidden>
+                        <a class="kit-row" href={WHATS_NEW_HREF}>See what’s new →</a>
+                      </li>
+                    </>
+                  )}
+                </ul>
+              </details>
+            </li>
+          ),
+        )}
+      </ul>
+    </nav>
 
     <div class="site-header__actions">
-      {deskTitle && <div class="site-header__desk-tools" data-desk-header-tools></div>}
       {search === "strip" && (
         <a href="/search" class="kit-icon site-header__search" data-search-toggle aria-label="Search">
           <Icon name="search" />
@@ -274,8 +270,6 @@ const returns = !deskTitle;
       @media (min-width: 700px) {
         .site-header__noscript-nav { display: none; }
       }
-      /* Study's own header has no places at any width. */
-      .site-header--desk .site-header__noscript-nav { display: flex; }
       .site-header--reading .site-header__noscript-nav { display: none; }
     </style>
     <nav class="site-header__noscript-nav" aria-label="Primary">
@@ -285,7 +279,7 @@ const returns = !deskTitle;
   </noscript>
 
   {/* The Display tray, fixed and placed by display-tray.js beside the Aa that
-       opened it (the header's, or Study's title menu's). */}
+       opened it. */}
   <Fragment set:html={tray} />
 
   <script>
@@ -311,4 +305,4 @@ const returns = !deskTitle;
 
 {/* The menu sheet (PH-11 to PH-15): every menu button opens it, the header's
     here and a phone's bar on a reading page. */}
-<MenuSheet search={search} deskHref={deskHref} account={!deskTitle} />
+<MenuSheet search={search} deskHref={deskHref} />

@@ -88,7 +88,7 @@ test("signed out on a computer: two buttons, and that no account is needed is sa
   assert.ok(page.has(WORDS.noAccountBody));
   assert.deepEqual(
     [...page.root.querySelectorAll(".account__aside a")].map((a) => a.getAttribute("href")),
-    ["/desk/help/#ways-to-keep", "/desk/help/#copies"],
+    ["/study/help/#ways-to-keep", "/study/help/#copies"],
   );
   // Under "Create an account," the Terms of Use, as a link (step 4j).
   const hint = page.root.querySelector(".account__hint");

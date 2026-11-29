@@ -109,7 +109,7 @@ test("text is escaped", () => {
 });
 
 test("the reference's rows: Go to, and Study with the preview", () => {
-  const answer = { label: "John 3:16", goHref: "/john-3/#v16", studyHref: "/desk/?place=john-3:16" };
+  const answer = { label: "John 3:16", goHref: "/john-3/#v16", studyHref: "/study/?place=john-3:16" };
   const off = rows.referenceRowsHtml(answer, { desk: false });
   assert.match(off, /Go to <strong>John 3:16/);
   assert.doesNotMatch(off, /Study/);
@@ -120,11 +120,11 @@ test("the reference's rows: Go to, and Study with the preview", () => {
 });
 
 test("where Study opens", () => {
-  assert.equal(rows.studyHrefFor({ kind: "verse", bookKey: "john", chapter: 3, verse: 16 }), "/desk/?place=john-3:16");
-  assert.equal(rows.studyHrefFor({ kind: "chapter", bookKey: "john", chapter: 3, verse: null }), "/desk/?place=john-3");
-  assert.equal(rows.studyHrefFor({ kind: "book", bookKey: "john" }), "/desk/?place=john-1");
+  assert.equal(rows.studyHrefFor({ kind: "verse", bookKey: "john", chapter: 3, verse: 16 }), "/study/?place=john-3:16");
+  assert.equal(rows.studyHrefFor({ kind: "chapter", bookKey: "john", chapter: 3, verse: null }), "/study/?place=john-3");
+  assert.equal(rows.studyHrefFor({ kind: "book", bookKey: "john" }), "/study/?place=john-1");
   assert.equal(rows.studyHrefFor({ kind: "book", bookKey: "john", intro: true }), null);
-  assert.equal(rows.studyHrefFor({ kind: "chapter", bookKey: "john", chapter: 99 }), "/desk/?place=john-1");
+  assert.equal(rows.studyHrefFor({ kind: "chapter", bookKey: "john", chapter: 99 }), "/study/?place=john-1");
 });
 
 test("the chapters line", () => {

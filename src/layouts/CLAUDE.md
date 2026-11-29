@@ -18,7 +18,7 @@
   **‹ ›** are plain icons named for where they go ("Previous: John 2", from
   `navFor`, which steps over drafts), disabled at the ends; the big
   buttons at the foot stay. **The Notebook and "Study John 3"** (a link to
-  `/desk/?place=john-3`; "Study John" at chapter 1 on an introduction,
+  `/study/?place=john-3`; "Study John" at chapter 1 on an introduction,
   `deskPlaceHref`) show only from 1100px under `html[data-desk]`
   (`header.css`), the Notebook only beside a reading column (`global.css`),
   so a tablet's line is the picker, Search, and the arrows. **The line

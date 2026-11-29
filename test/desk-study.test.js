@@ -9,7 +9,7 @@ import {
   freshState, getPlace, goTo, goToBeside, isFollowing, kindAllowed, largestFit, leadLit, lineBounds, lineIsDefault,
   migrateLayout, moveTab, moveTabTo, moveTargets, neededWidth, offerGroups, offers, openInScripture, openPlace,
   openThing, openingPlace, parseAddress, passageOf, paneNames, readState, resetLine, searchFromHeader, selectTab,
-  setCount, setFollowing, setGreekWord, setLitAt, setPlacePassage, setTabMark, setTabQuery, setTabScope, setWorking,
+  setCount, setFolded, setFollowing, setGreekWord, setLitAt, setPlacePassage, setTabMark, setTabQuery, setTabScope, setWorking,
   showBeside, tabHides, tabsOf, writeState,
 } from "../src/lib/desk-study.mjs";
 
@@ -661,20 +661,20 @@ test("a Search tab keeps its question and the tab of results chosen in it (Q211)
 // ---- addresses and arrival -----------------------------------------------------------
 
 test("an address names a place and an arrival", () => {
-  assert.deepEqual(parseAddress("/desk", "?place=romans-8"), { place: SCRIPTURE, at: "romans 8", greek: null, list: null });
-  assert.deepEqual(parseAddress("/desk/", "?place=john-3:16&greek=16.7"), { place: SCRIPTURE, at: "john 3:16", greek: { verse: 16, t: 7 }, list: null });
-  assert.equal(parseAddress("/desk", "?greek=16.7").greek, null, "a word needs a passage");
-  assert.deepEqual(parseAddress("/study", "?place=romans-8", { studyPath: "/study" }).place, SCRIPTURE);
-  assert.equal(parseAddress("/desk", "", { studyPath: "/study" }).place, null, "the rename is one argument");
-  assert.deepEqual(parseAddress("/desk", "?place=romans-8&layout=reading").at, "romans 8", "an old Reading link opens the passage");
+  assert.deepEqual(parseAddress("/study", "?place=romans-8"), { place: SCRIPTURE, at: "romans 8", greek: null, list: null });
+  assert.deepEqual(parseAddress("/study/", "?place=john-3:16&greek=16.7"), { place: SCRIPTURE, at: "john 3:16", greek: { verse: 16, t: 7 }, list: null });
+  assert.equal(parseAddress("/study", "?greek=16.7").greek, null, "a word needs a passage");
+  assert.deepEqual(parseAddress("/elsewhere", "?place=romans-8", { studyPath: "/elsewhere" }).place, SCRIPTURE, "the page's path is one argument");
+  assert.deepEqual(parseAddress("/desk", "?place=romans-8"), { place: null, at: null, greek: null, list: null }, "/desk is no address since Phase 9c (ST-12)");
+  assert.deepEqual(parseAddress("/study", "?place=romans-8&layout=reading").at, "romans 8", "an old Reading link opens the passage");
   assert.deepEqual(parseAddress("/notebook", "").place, NOTEBOOK);
   assert.deepEqual(parseAddress("/sheets/", "?id=abc-123").place, sheet("abc-123"));
   assert.deepEqual(parseAddress("/sheets", ""), { place: null, at: null, greek: null, list: "sheets" });
   assert.deepEqual(parseAddress("/collections", "?id=c_9").place, collection("c_9"));
   assert.equal(parseAddress("/collections", "").list, "collections");
   assert.deepEqual(parseAddress("/sheets", "?id=<script>").list, "sheets");
-  assert.equal(parseAddress("/desk", "?sheet=s1").place.id, "s1");
-  assert.equal(parseAddress("/desk", "?collection=c1").place.kind, "collection");
+  assert.equal(parseAddress("/study", "?sheet=s1").place.id, "s1");
+  assert.equal(parseAddress("/study", "?collection=c1").place.kind, "collection");
   assert.deepEqual(parseAddress("/about", "?place=john-3"), { place: null, at: null, greek: null, list: null });
   assert.equal(parseAddress(undefined, undefined).place, null);
 });
@@ -683,17 +683,17 @@ test("a Greek word's link (greekHref, greekWordHref) is an address parseAddress 
   const word = { book: "john", chapter: 3, verse: 16, t: 7 };
   assert.equal(greekWordHref(word), greekHref(word), "the light builder and greekHref are one address");
   const url = new URL(greekHref(word), "https://x.test");
-  assert.equal(url.pathname, "/desk/");
+  assert.equal(url.pathname, "/study/");
   assert.deepEqual(parseAddress(url.pathname, url.search), { place: SCRIPTURE, at: "john 3:16", greek: { verse: 16, t: 7 }, list: null });
   // The word's verse is its own, whatever verse the place names (desk-page.js).
-  assert.deepEqual(parseAddress("/desk", "?place=1john-4:8&greek=10.2").greek, { verse: 10, t: 2 });
+  assert.deepEqual(parseAddress("/study", "?place=1john-4:8&greek=10.2").greek, { verse: 10, t: 2 });
   for (const search of ["?place=john-3", "?place=john-3&greek=16", "?place=john-3&greek=x.7", "?place=genesis-1&greek=1.1", "?place=john-3&greek="]) {
-    assert.equal(parseAddress("/desk", search).greek, null, search);
+    assert.equal(parseAddress("/study", search).greek, null, search);
   }
 });
 
 test("arrival at a passage moves the LIT tab, or opens one; the places keep their own", () => {
-  let s = arrive(freshState(), parseAddress("/desk", "?place=romans-8"));
+  let s = arrive(freshState(), parseAddress("/study", "?place=romans-8"));
   assert.equal(leadLit(s.scripture).at, "romans 8");
   assert.equal(s.scripture.at, "romans 8");
   assert.equal(tabsOf(s.scripture).filter((t) => t.tab.kind === "lit").length, 1);
@@ -710,7 +710,7 @@ test("arrival at a passage moves the LIT tab, or opens one; the places keep thei
 });
 
 test("arrival at a Greek word: the verse, and the Greek tab at the word", () => {
-  let s = arrive(freshState(), parseAddress("/desk", "?place=john-3:16&greek=16.7"));
+  let s = arrive(freshState(), parseAddress("/study", "?place=john-3:16&greek=16.7"));
   assert.equal(passageOf(s.scripture, s.scripture.panes[1].tabs[3]), "john 3:16");
   const greek = s.scripture.panes[1].tabs[3];
   assert.deepEqual(greek.word, { verse: 16, t: 7 });
@@ -718,7 +718,7 @@ test("arrival at a Greek word: the verse, and the Greek tab at the word", () => 
   assert.equal(tabsOf(s.scripture).filter((t) => t.tab.kind === "greek").length, 1);
   // Pinned Greek tabs stay; a following one is added.
   let p = setFollowing(freshState(), SCRIPTURE, freshState().scripture.panes[1].tabs[3].id, false);
-  p = arrive(p, parseAddress("/desk", "?place=john-3:16&greek=2.1"));
+  p = arrive(p, parseAddress("/study", "?place=john-3:16&greek=2.1"));
   assert.equal(tabsOf(p.scripture).filter((t) => t.tab.kind === "greek").length, 2);
   // The Notebook holds the Greek; a sheet does not.
   const nb = arrive(freshState(), parseAddress("/notebook", "?place=john-3:16&greek=16.7"));
@@ -753,6 +753,28 @@ test("a state survives a save and a read unchanged", () => {
   assert.deepEqual(JSON.parse(writeState(s)), JSON.parse(JSON.stringify(s)));
   assert.equal(typeof writeState(s), "string");
   assert.deepEqual(readState(JSON.parse(writeState(s))), s);
+});
+
+test("the sidebar's fold is kept with the state, and only while it is folded (SD-46)", () => {
+  const open = freshState();
+  assert.equal("folded" in open, false, "a new reader's sidebar is open");
+  const folded = setFolded(open, true);
+  assert.equal(folded.folded, true);
+  assert.equal(setFolded(folded, true), folded, "folding a folded sidebar changes nothing");
+  assert.equal(setFolded(open, false), open);
+  assert.deepEqual(roundTrip(folded), folded, "a reload finds it folded");
+  assert.equal(JSON.parse(writeState(folded)).folded, true);
+  const again = setFolded(folded, false);
+  assert.equal("folded" in again, false, "open again, the state keeps no field");
+  assert.deepEqual(again, open);
+  assert.equal("folded" in JSON.parse(writeState(again)), false);
+  // Anything but true is an open sidebar.
+  for (const junk of [false, "true", 1, null, {}, []]) {
+    assert.equal("folded" in checkState({ ...open, folded: junk }), false, JSON.stringify(junk));
+  }
+  assert.equal(checkState({ ...open, folded: true }).folded, true);
+  // Kept by the other changes: the panes' own moves never unfold it.
+  assert.equal(setCount(folded, SCRIPTURE, 3).folded, true);
 });
 
 test("a saved state is repaired: counts, widths, kinds, repeats, and ids", () => {
@@ -1033,7 +1055,7 @@ test("invariants hold over generated sequences of operations", () => {
         () => openPlace(s, pick(refs), { memberOf: r() < 0.5 ? [...collIds] : [], from: r() < 0.5 ? collection(pick(collIds)) : null }),
         () => searchFromHeader(s),
         () => openInScripture(s, { kind: pick(["lit", "greek", "footnotes", "search"]), at: pick(passages) }),
-        () => arrive(s, parseAddress("/desk", `?place=${pick(["john-3:16", "luke-3", "romans-8:28"])}${r() < 0.4 ? "&greek=3.4" : ""}`), {}),
+        () => arrive(s, parseAddress("/study", `?place=${pick(["john-3:16", "luke-3", "romans-8:28"])}${r() < 0.4 ? "&greek=3.4" : ""}`), {}),
         () => forgetPlace(s, pick(refs)),
         () => setGreekWord(s, ref, tab, { verse: 1 + Math.floor(r() * 5), t: 1 + Math.floor(r() * 9) }),
         () => openThing(s, ref, { kind: pick(KINDS), at: r() < 0.5 ? pick(passages) : undefined }, { after: tab, forward: r() < 0.5, fresh: r() < 0.2 }),
@@ -1063,7 +1085,7 @@ test("no function changes what it is given", () => {
   setFollowing(s, SCRIPTURE, s.scripture.panes[1].tabs[0].id, false);
   openPlace(s, collection("c1"));
   searchFromHeader(s);
-  arrive(s, parseAddress("/desk", "?place=john-3:16&greek=16.7"));
+  arrive(s, parseAddress("/study", "?place=john-3:16&greek=16.7"));
   const lit = s.scripture.panes[0].tabs[0].id;
   openThing(s, SCRIPTURE, { kind: "search" }, { after: lit, forward: false });
   const one = deepFreeze(setCount(s, SCRIPTURE, 1));

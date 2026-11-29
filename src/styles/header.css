@@ -261,13 +261,13 @@
    in," or "Account" with a menu once this browser's notebook is linked to an
    account. It shows only with the Study preview on (data-desk) and accounts
    opened in this browser (data-account), both stamped before paint, from
-   the full header's width (and in Study's own header at every width); a
-   narrower window has "Account" in the menu sheet. It is drawn hidden until
-   desk/account/header-entry.js has read which of the two this browser gets
-   (data-account-state). It is as wide as what it shows (E231), and until it
-   is drawn it holds the room of what this browser showed last: the button's
-   where data-account-last says "in" (stamped before paint from that module's
-   note), the words' otherwise. So nothing beside it moves when it is drawn. */
+   the full header's width; a narrower window has "Account" in the menu
+   sheet. It is drawn hidden until desk/account/header-entry.js has read
+   which of the two this browser gets (data-account-state). It is as wide as
+   what it shows (E231), and until it is drawn it holds the room of what
+   this browser showed last: the button's where data-account-last says "in"
+   (stamped before paint from that module's note), the words' otherwise. So
+   nothing beside it moves when it is drawn. */
 .site-header__account {
   display: none;
   position: relative;
@@ -305,12 +305,7 @@ html[data-account-last="in"] .site-header__account:not([data-account-state]) .si
   }
 }
 
-html[data-desk][data-account="open"] .site-header--desk .site-header__account {
-  display: inline-flex;
-}
-
-/* So the menu sheet's Account row stands in for it under 700px (Study's
-   own header, which shows it at every width, draws its sheet without one). */
+/* So the menu sheet's Account row stands in for it under 700px. */
 .menu-sheet__account {
   display: none;
 }
@@ -425,43 +420,6 @@ html[data-desk][data-account="open"] .site-header--desk .site-header__account {
 .site-header__search-inner .searchbar {
   flex: 1 1 auto;
   min-width: 0;
-}
-
-/* ---------- Study's own header (/desk; deskTitle) ----------
-   At every width: brand | the page's title, centered | Study's tools, Aa,
-   and the menu button. The outer columns share what is left equally, so
-   the title sits on the window's center line, and the row spans the window
-   as the panes below it do. The selector outranks the full header's grid. */
-html .site-header.site-header--desk .site-header__inner {
-  max-width: none;
-  padding-left: var(--space-4);
-  padding-right: var(--space-4);
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-}
-
-html .site-header.site-header--desk .site-header__menu-toggle {
-  display: inline-flex;
-}
-
-/* Subhead, a pane's title ("Ten sizes"). */
-.site-header__page-title {
-  min-width: 0;
-  margin: 0;
-  overflow: hidden;
-  font-size: var(--size-subhead);
-  line-height: var(--leading-subhead);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.site-header--desk .site-header__actions {
-  justify-self: end;
-}
-
-.site-header__desk-tools {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
 }
 
 /* ---------- Home's green ----------

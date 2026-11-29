@@ -21,8 +21,8 @@ import { numberWord } from "./desk-wording.mjs";
 export * from "./desk-reminder.mjs";
 
 export const BACKUP_HREF = "/notebook/#backup";
-export const HELP_HREF = "/desk/help/";
-export const WAYS_HREF = "/desk/help/#ways-to-keep";
+export const HELP_HREF = "/study/help/";
+export const WAYS_HREF = "/study/help/#ways-to-keep";
 export const CONTACT_HREF = "/contact/";
 /** The account pages. */
 export const ACCOUNT_HREF = "/account/";
@@ -49,21 +49,21 @@ export const DESK_STAGE = "preview";
 /** The contact form, opened about the Study Desk (it starts the message for the sender). */
 export const FEEDBACK_HREF = `${CONTACT_HREF}?about=study-desk`;
 
-/** The invitation's words, the same in /desk's title menu and the help page. */
+/** The invitation's words, the same in Study's Help (the sidebar's foot) and the help page. */
 export const FEEDBACK_LABEL = `Send feedback on the ${DESK_STAGE}`;
 
 /** The start of the notebook tour from a chapter page: `?desk-tour` starts it after load. */
 export const TOUR_LINK = "/john-3/?desk-tour";
 
-/** The start of the Study Desk tour: `?desk-tour` on /desk starts it after load. */
-export const DESK_TOUR_LINK = "/desk/?desk-tour";
+/** The start of the Study Desk tour: `?desk-tour` on /study starts it after load. */
+export const DESK_TOUR_LINK = "/study/?desk-tour";
 
 /**
- * The Sheets tour's old address on /desk (E63), which forwards to the Sheets
- * page's since sheets left Scripture's panes (Featherboa's Phase 9b): kept
- * so a link to it still starts the tour.
+ * The Sheets tour by way of Study (E63), which forwards to the Sheets page's
+ * since sheets left Scripture's panes (Featherboa's Phase 9b): kept so a link
+ * to it still starts the tour. It was on /desk until Phase 9c.
  */
-export const SHEET_TOUR_LINK = "/desk/?sheet-tour";
+export const SHEET_TOUR_LINK = "/study/?sheet-tour";
 
 /** The Sheets tour on the Sheets page, which runs it too (E63): `?sheet-tour` on /sheets. */
 export const SHEET_TOUR_PAGE_LINK = "/sheets/?sheet-tour";
@@ -435,7 +435,7 @@ export function planTour({ available, only = null, view = null, canKeep = true, 
 /* ── The Study Desk tour (E24) ───────────────────────────────────── */
 
 /**
- * The Study Desk tour's parts. It runs on /desk (desk/desk-tour.js) and is a
+ * The Study Desk tour's parts. It runs on /study (desk/desk-tour.js) and is a
  * tour of its own (BVJ, 2026-11-02): its own steps, its own seen list
  * (`lit-desk-page-tour`, same shape as the notebook tour's) and its own offer,
  * so finishing one says nothing about the other.
@@ -450,8 +450,8 @@ function countsInWords(n) {
 }
 
 /**
- * The steps, in order. Unlike the notebook tour's they have no `views`: /desk
- * is one page. Like it, they act on the real page and leave nothing behind:
+ * The steps, in order. Unlike the notebook tour's they have no `views`:
+ * /study is one page. Like it, they act on the real page and leave nothing behind:
  * Study shows the panes a new reader starts with for the tour, nothing is
  * saved while it runs, and the reader's own panes come back at the end.
  * `notebook` marks a step that needs the notebook kept (Notes), left out
@@ -459,9 +459,11 @@ function countsInWords(n) {
  *
  * Featherboa's Phase 9b took out the steps whose subject went with the tree
  * of split panes (Stay here, New sheet's chooser in a pane, Add pane, and
- * Layout); the Sheets and Collections cards point at the command row's
- * links, since sheets and collections open on their own pages until Phase
- * 9d. A stored list's retired ids are ignored. Phase 13 rewrites the tour.
+ * Layout). Since Phase 9c the Sheets and Collections cards point at the
+ * sidebar's rows, which open their own pages until Phase 9d, and the
+ * commands card at the title row and the sidebar's foot; their ids and
+ * `since` stay, so none is offered again as new. A stored list's retired
+ * ids are ignored. Phase 13 rewrites the tour.
  */
 export const DESK_TOUR_STEPS = [
   {
@@ -505,7 +507,7 @@ export const DESK_TOUR_STEPS = [
     title: "Sheets",
     body: {
       default:
-        "A sheet is a handout you make: passages from the LIT, your own words, questions, and blanks to fill in. Print it, present it to a room, or share it as a link or a file. “New sheet…” under the header starts one on the Sheets page.",
+        "A sheet is a handout you make: passages from the LIT, your own words, questions, and blanks to fill in. Print it, present it to a room, or share it as a link or a file. Sheets, in the sidebar, lists your newest, and “New…” at its foot starts one on the Sheets page.",
     },
     more: "See one made, printed, and presented: the Sheets tour",
   },
@@ -521,7 +523,7 @@ export const DESK_TOUR_STEPS = [
     title: "Collections",
     body: {
       default:
-        "A collection gathers notes, highlights, bookmarks, sheets, and passages for one purpose, such as a class or a sermon series. Nothing is copied: change a note, and the collection shows the change. “New collection…” under the header opens your collections.",
+        "A collection gathers notes, highlights, bookmarks, sheets, and passages for one purpose, such as a class or a sermon series. Nothing is copied: change a note, and the collection shows the change. Collections, in the sidebar, lists your newest, and “New…” at its foot starts one.",
     },
     more: "More on the help page: How collections work",
   },
@@ -538,6 +540,8 @@ export const DESK_TOUR_STEPS = [
   },
   // The commands moved out of the title menu into a row under the header
   // (E68, 2026-11-10), so this card is new since then and offered again.
+  // Phase 9c moved them to the title row and the sidebar's foot, and Print…
+  // into a LIT tab's More (SD-11).
   {
     id: "title",
     part: 1,
@@ -545,7 +549,7 @@ export const DESK_TOUR_STEPS = [
     title: "The commands",
     body: {
       default:
-        `Under the header: Panes (${countsInWords(MAX_PANES)}), New sheet, New collection, Print, and Help. “Study Desk” above them is a menu for the rest: display options, full screen, My Notebook, and this tour.`,
+        `Under the header: “Fold sidebar,” Panes (${countsInWords(MAX_PANES)}), and Full screen. At the sidebar’s foot, “New…” starts a sheet or a collection, and Help has the help page, this tour, and feedback. To print a chapter, choose “Print…” in its LIT tab’s More.`,
     },
   },
 ];
@@ -553,8 +557,9 @@ export const DESK_TOUR_STEPS = [
 /* ── The Sheets tour (E63) ───────────────────────────────────────── */
 
 /**
- * The Sheets tour's parts. It runs on /desk, in a Sheets pane
- * (desk/sheets/sheet-tour.js; BVJ, 2026-11-09: "a third tour for Sheets is
+ * The Sheets tour's parts. It runs on the Sheets page (/sheets; it ran in
+ * /desk's Sheets pane until Phase 9b) (desk/sheets/sheet-tour.js; BVJ,
+ * 2026-11-09: "a third tour for Sheets is
  * warranted, though it will likely be shorter"), and is a tour of its own,
  * as the Study Desk tour is: its own steps, its own seen list
  * (`lit-desk-sheet-tour`, the same shape) and its own offer.

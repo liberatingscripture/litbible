@@ -51,6 +51,7 @@ const NEW = [
   "src/styles/articles.css",
   // Scripture's panes of tabs on Study (Phase 9b).
   "src/styles/desk-panes.css",
+  "src/styles/desk-frame.css",
 ];
 
 /** Stylesheets a later phase redraws: Study's own and its pages' (Phases 9

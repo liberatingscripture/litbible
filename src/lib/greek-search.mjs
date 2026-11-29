@@ -613,7 +613,7 @@ export function hasOtherForms(entry, form) {
 
 /**
  * The link a Greek result opens: Study at the verse, with the Greek pane at
- * the word, `/desk/?place=john-3:16&greek=16.7`. /desk reads both and takes
+ * the word, `/study/?place=john-3:16&greek=16.7`. Study reads both and takes
  * them off the address (desk-page.js). The one builder is `greekWordHref`
  * (greek-detect.mjs, light enough for the Notebook's This verse to import).
  */

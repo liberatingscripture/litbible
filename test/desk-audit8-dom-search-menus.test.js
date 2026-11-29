@@ -1,12 +1,14 @@
-// The title menu (title-menu.js, DK8-4) and the Notebook actions window
+// The sidebar's Help menu (sidebar.js; DK8-4's rule, which the title menu kept
+// until Featherboa's Phase 9c) and the Notebook actions window
 // (commands-window.js through notebook-search.js, GF8a-7 and GF8a-8) driven in
-// a browser DOM.
+// a browser DOM. The rest of the sidebar is test/desk-sidebar.test.js's.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { settle, window } from "./helpers/browser-env.mjs";
 
-const { createTitleMenu } = await import("../src/scripts/desk/title-menu.js");
+const { createSidebar } = await import("../src/scripts/desk/sidebar.js");
+const { FEEDBACK_LABEL } = await import("../src/lib/desk-first-use.mjs");
 const { openCommands } = await import("../src/scripts/desk/notebook-search.js");
 const { closeCommandsWindow } = await import("../src/scripts/desk/commands-window.js");
 
@@ -14,110 +16,32 @@ const same = (a, b, message) => assert.ok(a === b, message ?? "not the same elem
 const click = (el) => el.dispatchEvent(new window.MouseEvent("click", { bubbles: true, cancelable: true, button: 0 }));
 const rowsOf = () => [...document.querySelectorAll(".desk-cmds__name")].map((n) => n.textContent);
 
-// ---- the title menu ----
+// The links open a new tab; here the click is only observed.
+document.addEventListener("click", (e) => e.target.closest?.("a") && e.preventDefault());
 
-function titleMenu() {
-  document.body.innerHTML = `<div class="desk-title"><h1><button type="button" class="desk-title__button" aria-expanded="false"><span>Study Desk</span></button></h1></div><div id="panes"></div>`;
-  const wrap = document.querySelector(".desk-title");
-  const titleButton = wrap.querySelector("button");
-  const menu = createTitleMenu({
-    wrap,
-    titleButton,
-    announce: () => {},
-    getTour: () => null,
-    inTour: () => false,
-    layoutWindow: { open() {}, close() {} },
-    printWindow: { open() {}, close() {} },
-  });
-  // The links open a new tab; here the click is only observed.
-  wrap.addEventListener("click", (e) => e.target.closest?.("a") && e.preventDefault());
-  return { menu, wrap, titleButton };
-}
+// ---- the sidebar's Help menu ----
 
-// Help moved to the command row under the header (E68); its test is below.
-for (const [name, text] of [["My Notebook", "notebook"], ["Send feedback on the preview", "feedback"]]) {
-  test(`DK8-4: choosing "${name}" (a new-tab link) closes the menu and gives focus back to the title button`, () => {
-    const { menu, titleButton } = titleMenu();
-    click(titleButton);
-    assert.equal(menu.el.hidden, false, "the menu is open");
-    const link = [...menu.el.querySelectorAll("a[role=menuitem]")].find((a) => a.textContent.includes(name));
-    assert.ok(link, text);
+for (const name of ["Help for study tools", FEEDBACK_LABEL]) {
+  test(`DK8-4: choosing "${name}" in the sidebar's Help (a new-tab link) closes the menu and gives focus back to Help`, () => {
+    document.body.innerHTML = "";
+    const side = createSidebar({ store: null });
+    document.body.append(side.el);
+    click(side.helpButton);
+    const menu = () => document.querySelector('.desk-tabmenu[aria-label="Help"]');
+    assert.ok(menu(), "the menu is open");
+    assert.equal(side.helpButton.getAttribute("aria-expanded"), "true");
+    const link = [...menu().querySelectorAll("a[role=menuitem]")].find((a) => a.textContent.includes(name));
+    assert.ok(link, name);
     assert.equal(link.target, "_blank");
+    assert.equal(link.rel, "noopener noreferrer");
     link.focus();
     click(link);
-    assert.equal(menu.el.hidden, true, "the menu closed");
-    same(document.activeElement, titleButton, "focus is on the title button, not lost to the page");
-    assert.equal(titleButton.getAttribute("aria-expanded"), "false");
+    assert.equal(menu(), null, "the menu closed");
+    same(document.activeElement, side.helpButton, "focus is on Help, not lost to the page");
+    assert.equal(side.helpButton.getAttribute("aria-expanded"), "false");
+    side.destroy();
   });
 }
-
-// ---- the command row (E68; Featherboa's Phase 9b) ----
-
-const { createCommandRow } = await import("../src/scripts/desk/command-row.js");
-
-function commandRow({ count = null } = {}) {
-  document.body.innerHTML = `<div id="row"></div>`;
-  const opened = [];
-  const row = createCommandRow({
-    row: document.getElementById("row"),
-    count,
-    printWindow: { open: () => opened.push("print"), close() {} },
-  });
-  return { row, opened };
-}
-
-const linkNamed = (row, words) => [...row.el.querySelectorAll("a.desk-cmdrow__btn")].find((a) => a.textContent.includes(words));
-
-test("E68 and Phase 9b: the command row holds the pane count, then New sheet…, New collection…, Print… and Help, in words", () => {
-  const count = document.createElement("div");
-  count.className = "desk-count";
-  const { row } = commandRow({ count });
-  same(row.el.firstElementChild, count, "the count comes first");
-  const words = [...row.el.querySelectorAll(".desk-cmdrow__label")].map((n) => n.textContent);
-  assert.deepEqual(words, ["New sheet…", "New collection…", "Print…", "Help"]);
-  // The count replaces Add pane and Layout… (SD-15; "What goes from today's desk").
-  assert.doesNotMatch(row.el.textContent, /Add pane|Layout/);
-  const help = linkNamed(row, "Help");
-  assert.equal(help.target, "_blank");
-  assert.equal(help.rel, "noopener noreferrer");
-  assert.ok(help.textContent.includes("(opens in a new tab)"), "the new tab is said in words too");
-  assert.ok(help.querySelector(".desk-newtab"), "and to the eye (E71)");
-});
-
-test("Phase 9b: New sheet… and New collection… open their pages in a new tab and add no pane (ST-65)", () => {
-  const { row } = commandRow();
-  const where = (a) => {
-    const u = new URL(a.getAttribute("href"), "http://localhost/");
-    return u.pathname + u.search;
-  };
-  const sheet = linkNamed(row, "New sheet…");
-  const collection = linkNamed(row, "New collection…");
-  assert.equal(where(sheet), "/sheets/?new", "the Sheets page at its template chooser");
-  assert.equal(where(collection), "/collections/");
-  for (const a of [sheet, collection]) {
-    assert.equal(a.target, "_blank");
-    assert.equal(a.rel, "noopener noreferrer");
-    assert.ok(a.textContent.includes("(opens in a new tab)"));
-  }
-  let asked = 0;
-  const hear = () => asked++;
-  document.addEventListener("desk:collection-new", hear);
-  document.addEventListener("desk:sheet-new", hear);
-  for (const a of [sheet, collection]) {
-    a.addEventListener("click", (e) => e.preventDefault(), { once: true });
-    click(a);
-  }
-  document.removeEventListener("desk:collection-new", hear);
-  document.removeEventListener("desk:sheet-new", hear);
-  assert.equal(asked, 0, "no pane is asked to open a form");
-});
-
-test("E68: Print… opens its window", () => {
-  const { row, opened } = commandRow();
-  assert.equal(row.printButton.getAttribute("aria-haspopup"), "dialog");
-  click(row.printButton);
-  assert.deepEqual(opened, ["print"]);
-});
 
 // ---- the Notebook actions window ----
 

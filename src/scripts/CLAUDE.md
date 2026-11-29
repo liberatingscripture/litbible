@@ -35,7 +35,8 @@ From the root's project tree.
                      #   last-read + continue-reading, "Continue reading";
                      #   term-lens, the reading page's term underline and card;
                      #   header-search, the header's magnifier (its
-                     #   search strip, or the page's own box);
+                     #   search strip, the page's own box, or on /study
+                     #   a Search tab);
                      #   header-menus, the header's Learn, Study, and
                      #   About menus, the menu sheet every "Menu" opens,
                      #   and their news marks; phone-bars, a phone's two
@@ -122,7 +123,7 @@ The general form of the above: select any run of scripture text and a panel
 offers the verse menu's actions under the same names (see "One set of
 actions, two ways in," below), for a half-sentence, a phrase crossing two
 verses, or part of a poetry quotation. It runs on every chapter the page
-holds, each a view of its own (`attachChapter`), and in /desk's LIT panes.
+holds, each a view of its own (`attachChapter`), and in Study's LIT tabs.
 A selection crossing two chapters shares one chapter's part of it, since one
 reference names one chapter, and every link it produces, Copy link's
 included, is that chapter's verse link (`/john-3#v16`).
@@ -172,7 +173,7 @@ it** (BA23; `endOffText` in `chapter-tools.js`, rule in
 `src/lib/selection-end.mjs`). A browser puts a selection's end at the
 element under the pointer in document order, so a drag ending over
 something drawn over the page but written at the end of `<body>` (a Study
-Desk window, a margin note) or over another /desk pane put the end after
+Desk window, a margin note) or over another Study pane put the end after
 the rest of the chapter, and a note saved on it covered every verse to the
 end. The pointer's last caret over a view's text is kept during the drag,
 and the page's own selection is moved there, so what is highlighted is
@@ -272,7 +273,7 @@ the other back, and closing the flyout puts both back (`flyoutRow`'s
 alone. **Add to sheet… and Add to collection… are flyouts too** (Study's;
 SE-30). **Show in Notebook**, the last row, opens the Notebook's This verse
 at the menu's first verse, on every chapter the page holds (BS-08, BS-20,
-WB-14). /desk's LIT pane has neither it nor Print.
+WB-14). Study's LIT tab has neither it nor Print (its More has Print…).
 
 **`flyoutRow` (`panel-flyout.js`) is the one flyout**, the panels' and
 Study's rows' (desk code imports it): a kit button with its icon, its words
@@ -612,7 +613,7 @@ notice there or nowhere.
   bracket-marker strip (`tidyLines`, not `cleanForShare`), since a note is
   quoted as it stands. Both layouts go through `assembleHandout`.
 - **The selection bar copies a handout too** (`selectionHandout`), wherever
-  it opens, so a handout can start mid-verse. In a LIT pane on /desk the
+  it opens, so a handout can start mid-verse. In a LIT tab on /study the
   handout reads the notes from the chapter's page, fetched when the bar
   opens (the view's `scope`, `chapter-tools.js`). Three things make that
   work:
@@ -678,8 +679,8 @@ notice there or nowhere.
     /search then offer only the introduction (no second link), and
     Study's Search tab opens its page in a new tab (E173).
     Otherwise /search's answer is "Go to John 3:16," and with the Study
-    preview on a second row, "Study John 3:16," opens /desk at the passage
-    (`/desk/?place=john-3:16`, a book at chapter 1, no `&layout=reading`); the
+    preview on a second row, "Study John 3:16," opens /study at the passage
+    (`/study/?place=john-3:16`, a book at chapter 1, no `&layout=reading`); the
     tray's Enter goes and Shift+Enter studies (`studyHrefFor` in
     `search-rows.mjs`).
     The passage picker's field reads the same parse first (`readTyping`,
@@ -744,7 +745,7 @@ notice there or nowhere.
     `src/lib/search-rows.mjs`**, shared with the tray (tested once in
     `test/search-rows.test.js`): reading rows with the matched word bold and
     underlined in green, the reference answer first ("Go to John 3:16," then
-    with the preview "Study John 3:16" at `/desk/?place=john-3:16`), then
+    with the preview "Study John 3:16" at `/study/?place=john-3:16`), then
     over the verses the glossary line and the chapters line. **The glossary
     line is only for an entry whose own word was typed** (its traditional
     word, a LIT word, or its transliteration: “Trust is in the glossary →”),
@@ -770,8 +771,8 @@ notice there or nowhere.
     them, are fixed), so a page that carries its own box passes `pageSearch`
     to `Layout`: chapters, intros and drafts (through `ScriptureLayout`),
     `/search`, and the articles pages. The header's magnifier
-    beside "Aa" is on every page but the Read page (HD-13) and /desk, whose
-    search is a pane. **A chapter's or an introduction's way in is "Search"
+    beside "Aa" is on every page but the Read page (HD-13); on /study it
+    opens a Search tab (`lit:desk-search`). **A chapter's or an introduction's way in is "Search"
     on the place line** (FP-27 to FP-31), which opens the box in place of
     the line (`place-line.js`), and `/` presses it. On a phone the line isn't drawn, and the bar's Search moves
     that same box into the top row while it is open (`phone-bars.js`), so
@@ -807,7 +808,7 @@ notice there or nowhere.
   (PH-14). `ContinueReading.astro` is Home's first row too (FR-07), the kit's
   tinted link with nothing to forget. It is hidden until a record exists,
   so no JS or no storage means nothing renders. Home's passage is not a
-  chapter and records nothing (`src/pages/CLAUDE.md`, "The front page"). The record is unchanged. The Study Desk's LIT pane on /desk writes it too
+  chapter and records nothing (`src/pages/CLAUDE.md`, "The front page"). The record is unchanged. Study's LIT tab on /study writes it too
   (`desk/desk-last-read.js`, through `saveLastRead`: the leading pane's place,
   `view: "study"`, after 500 ms, never a draft; BVJ, 2026-11-10). Each save also dispatches a `lit:last-read` window
   event, which only the Study Desk (places, when the preview is on) hears. The privacy page's storage paragraph names it: keep
@@ -865,14 +866,14 @@ notice there or nowhere.
   `test/desk-lit-read-on-dom.test.js` the tab.
 - **Keyboard shortcuts** (`src/scripts/keyboard-shortcuts.js`, audit U4, owner
   2026-09-28): `/` search (the place line's Search on a chapter or an
-  introduction, the bar's on a phone, and on /desk a Search tab, brought
+  introduction, the bar's on a phone, and on /study a Search tab, brought
   forward or opened in the working pane), `g` the
   passage picker (a `lit:picker-open` event that `passage-picker.js`
   answers), and
   ← → or `[` `]` for the
   previous and next chapter (the place line's ‹ ›, found by
   `.place-line a[rel="prev"]` / `[rel="next"]`, or on
-  /desk a `lit:desk-chapter` event that `desk-page.js` answers by pressing the
+  /study a `lit:desk-chapter` event that `desk-page.js` answers by pressing the
   ‹ › of the pane holding focus, in its row or else its open tab's passage
   bar; failing that, the row's of the LIT tab the others follow, then a
   following tab's bar).

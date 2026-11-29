@@ -141,9 +141,10 @@ export function initDisplayTray() {
   // Below the button, or above it when there isn't room below; aligned to
   // the button's right edge, or its left where that would run off the
   // screen. A toggle can name another element to hang the tray from
-  // (data-tray-anchor="<selector>"): Study moves its Aa into the page
-  // title's menu, which closes as the tray opens, so the tray hangs from the
-  // title and focus returns to it.
+  // (data-tray-anchor="<selector>"), for an Aa moved into a menu that closes
+  // as the tray opens, so the tray hangs from the menu's button and focus
+  // returns to it. Study's title menu did that until Phase 9c, when Study
+  // kept the header's own Aa; nothing sets it now.
   const anchorOf = (btn) => (btn.dataset.trayAnchor && document.querySelector(btn.dataset.trayAnchor)) || btn;
 
   const positionTray = (btn) => {

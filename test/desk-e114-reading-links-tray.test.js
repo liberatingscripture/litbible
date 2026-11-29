@@ -81,14 +81,14 @@ test("preview on: Go to the verse, then Study it", async () => {
   const row = await jumpFor("John 3:16", true);
   assert.equal(row.count, 2);
   assert.equal(row.first, "/john-3#v16");
-  assert.equal(row.href, "/desk/?place=john-3:16");
+  assert.equal(row.href, "/study/?place=john-3:16");
   assert.equal(row.text, "Study John 3:16");
   assert.equal(row.keys, "Enter: Go to · Shift+Enter: Study");
 });
 
 test("preview on: a range opens at its first verse, a chapter at the chapter", async () => {
-  assert.equal((await jumpFor("Romans 8:16-18", true)).href, "/desk/?place=romans-8:16");
-  assert.equal((await jumpFor("1 Cor 13", true)).href, "/desk/?place=1corinthians-13");
+  assert.equal((await jumpFor("Romans 8:16-18", true)).href, "/study/?place=romans-8:16");
+  assert.equal((await jumpFor("1 Cor 13", true)).href, "/study/?place=1corinthians-13");
 });
 
 test("preview on: a book's introduction has no Study link (E123)", async () => {
@@ -117,5 +117,5 @@ test("Shift+Enter follows Study, Enter the first", async () => {
   } finally {
     delete window.location;
   }
-  assert.deepEqual(went, ["/desk/?place=john-3:16", "/john-3#v16"]);
+  assert.deepEqual(went, ["/study/?place=john-3:16", "/john-3#v16"]);
 });
