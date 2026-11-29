@@ -2821,7 +2821,8 @@ a section above, this one holds.
   lines between them drag. A footnote opens over the left pane, or over the
   right pane where the window has folded the left pane to its icons. This
   replaces the Notebook panel and the notes in the right margin (“The
-  margin,” “The Notebook panel”). To be built, after Phase 9c.
+  margin,” “The Notebook panel”). Built (f74d6e3b); what the build chose is
+  the queue's Q294 to Q303.
 - **The verse menu's lines** (BVJ, Q149: “let’s have the menu be organized
   with Highlight, Note, and bookmark at the top, as they are shown in the
   preview. Then the next line is Copy and Share, both with their

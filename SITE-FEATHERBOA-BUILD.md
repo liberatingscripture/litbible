@@ -3235,6 +3235,68 @@ Entered by the run:
   goes to the picker's field, as G does, since the picker is the page;
   its chevron stays, so the row looks as a chapter's does. Other choice:
   drop the chevron on /read. Recommendation: as built.
+- **Q294. /privacy's three keys for the Notebook's start** (the three
+  panes; BP-24). `lit-desk-panel`, `lit-desk-min`, and `lit-desk-start`
+  are read by nothing now, and `forgetStart` removes them when a chapter's
+  page loads; /privacy still names them, in BVJ's words, and a change to it
+  files an LSC issue. Recommendation: at the launch's /privacy pass (Phase
+  14), say once that they are removed, and drop them when `forgetStart`
+  goes.
+- **Q295. All settings' “How the Notebook opens” is gone** (BP-24; DI-19).
+  Its three starts (open, minimized, as left) meant nothing once the
+  Notebook never closes or minimizes beside the text, and where it floats
+  it starts folded. Other choice: keep the setting for the floating
+  Notebook alone. Recommendation: as built.
+- **Q296. H and “Your marks” off on the panes** (BP-24; NB-1). They folded
+  the Notebook with the marks; beside the text it can't fold, so H hides
+  the marks on the text and in the left pane, and the Notes tab still
+  lists the reader's notes. Other choice: the Notes tab says the marks are
+  hidden and lists nothing until they're back. Recommendation: as built,
+  since the list is the Notebook, not the page.
+- **Q297. Too narrow for the panes, the Notebook floats** (BP-24; BVJ's
+  message: “If the window narrows enough, the left pane is supposed to be
+  collapsed”). The left pane folds to its icons first (70px, `KEEP_LEFT`);
+  below a 1082px page in the default face (1128 in OpenDyslexic at Medium)
+  even that leaves the Notebook under its 280px, so it lies over the line
+  ends, folded to a tab at the window's edge, with its minimize, Escape,
+  and the place line's Notebook, as before. Other choice: let the Notebook
+  narrow under 280. Recommendation: as built; under 1100px the column
+  centers as on a tablet anyway.
+- **Q298. The place line's Notebook button on the panes** (BP-24; RP-32).
+  It goes where the panes hold, since the Notebook is always open there,
+  and shows where it floats. Other choice: keep it, moving focus into the
+  Notebook, which the skip link already does. Recommendation: as built.
+- **Q299. A note opened from its circle** (BP-24; RP-19 to RP-21). It lies
+  over the left pane, its right edge 8px left of the circles, 296 wide
+  where the pane holds that and at least 240, level with the circle;
+  where the pane holds less, over the Notebook just where a footnote
+  opens there, 24px right of the text and 296 wide (one test holds the
+  two spots together). Recommendation: as built.
+- **Q300. A footnote over the left pane needs about a 1320px page**
+  (BP-24; RP-11). Its right edge is 24px left of the text, and it opens
+  there only where that leaves it 240 wide (296 at most); narrower, it
+  opens right of the text over the Notebook, as BVJ's message has it for a
+  folded left pane. It lies over the reader's icons on its lines. Other
+  choice: let it narrow further before it moves to the Notebook.
+  Recommendation: as built.
+- **Q301. The left pane's order** (BP-24; Q120). Each note's circle is
+  nearest the text, 18px from it; a bookmark's mark and a highlight's
+  changed-wording flag are in lanes 6px further out, fixed whether or not
+  the chapter has notes, so nothing jumps as notes come and go; notes on
+  one line stand one under another. Other choice: the lanes nearest the
+  text, the circles outside them. Recommendation: as built.
+- **Q302. The Notebook's look as the right pane** (BP-24). It keeps the
+  panel's card in the margin, sticky under the header, its foot 16px above
+  the window's, so only the line between it and the text says it is a
+  pane. Other choice: a full-height pane with a hairline down its left
+  edge and no card. Recommendation: keep the card until Phase 10 draws
+  the Notebook place, then draw the two alike.
+- **Q303. The shell loads at once beside the text** (BP-24; LG3-2). The
+  Notebook is drawn wherever the panes hold, so a chapter's page loads
+  Study's shell and `desk.css` at once, as it did when the Notebook
+  started expanded; the first stage alone serves a window too narrow for
+  the panes. Recommendation: measure the two stages again in Phase 14
+  (LG6-4's figures).
 
 ## Questions answered before the run
 
@@ -3362,10 +3424,10 @@ with its last commit when done; never delete a line.
   line, the glossary's contents line, with a press in the line keeping
   the header as it is, 07bc59e9; /apps under the mirror's new principle,
   af7be978, with its way to App support, f7fe42b9; /read as the Read
-  page with the books, 516d168a. Still to build: the three panes (BVJ's
-  message of 2026-11-29, after Phase 9c), the tray's headings and
-  Justify's unavailable look, the “left aligned” words, and Q236. Q28
-  and Q146's question are open. BVJ's two calls of 2026-11-29, outside the
+  page with the books, 516d168a; the Read page's three panes (BVJ's
+  message of 2026-11-29), f74d6e3b, with Q294 to Q303. Still to build: the
+  tray's headings and Justify's unavailable look, the “left aligned”
+  words, and Q236. Q28 and Q146's question are open. BVJ's two calls of 2026-11-29, outside the
   checkpoint: /search's “Chapters,” 92a6bea9, and the SBLGNT's credit
   in the band under every page's footer, f50ab0f9)
 - [ ] Phase 9: Study's frame (the model, 7ed9170a; Scripture's panes of
