@@ -26,7 +26,7 @@
 //    row, on a phone as a sheet at the thumb (bottom-sheet.js).
 // 3. Footnotes — tapping a footnote letter opens the note in the margin
 //    beside its line, or a popover where there is no margin (a bottom sheet
-//    on small screens), with "In the notes ↓" (margin-footnote.js).
+//    on small screens), with "In the footnotes ↓" (margin-footnote.js).
 // 4. Selection sharing — selecting any run of scripture text offers the
 //    verse menu's actions under the same names, in the same order, for a
 //    half-sentence or a phrase crossing two verses, which the verse menu

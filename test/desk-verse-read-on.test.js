@@ -4,7 +4,7 @@
 // id prefixed, `john-4-v1`), with that chapter's words, footnotes, Pin, Greek,
 // and notes. Before a verse is picked it keeps to the chapter in view; a pick
 // stays put (N10). Previous and Next cross between the chapters on the page,
-// Go deeper's This chapter lands on that chapter's rows, and "In the notes ↓"
+// Go deeper's This chapter lands on that chapter's rows, and "In the footnotes ↓"
 // (`lit:footnote-home`, WB-21) opens Footnotes at its note where the page's
 // list is out of the flow. Opening a footnote changes nothing in Footnotes
 // (BS-16).

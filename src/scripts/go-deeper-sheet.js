@@ -15,7 +15,7 @@
 //   a chapter it loads), at the Go deeper tab. This hears the click first,
 //   in the capture phase, so read-on.js's own answer (scrolling to the
 //   section) stands aside.
-// - "In the notes ↓" under a footnote (margin-footnote.js): this answers its
+// - "In the footnotes ↓" under a footnote (margin-footnote.js): this answers its
 //   `lit:footnote-home` and cancels it, at the Footnotes tab, with the note
 //   marked and focus on it.
 // - An address naming a note or the section (#fn-a, #go-deeper-title), as a
@@ -374,7 +374,7 @@ export function start({ doc = globalThis.document, win = globalThis.window } = {
     { capture: true, signal },
   );
 
-  // "In the notes ↓": the Footnotes tab at its note. A chapter without a Go
+  // "In the footnotes ↓": the Footnotes tab at its note. A chapter without a Go
   // deeper section keeps its list in the flow, so the link goes there.
   doc.addEventListener(
     "lit:footnote-home",

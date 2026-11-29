@@ -7,7 +7,7 @@
 // (lit-panel.js): another letter swaps it, and its ×, Escape, or a press
 // elsewhere closes it. Either way it shows the whole note, drags aside by its
 // header, carries Study's Pin (the `lit:footnote-actions` event, which only
-// desk/pins.js hears), and ends in "In the notes ↓", the other way to read
+// desk/pins.js hears), and ends in "In the footnotes ↓", the other way to read
 // it. The old popover's link to read the rest is gone (RP-18): the note is
 // whole already.
 //
@@ -31,7 +31,7 @@
 // Either way it stops at the window's edges and scrolls inside itself when
 // the note is taller than the window, as menus do (E179).
 //
-// "In the notes ↓" sends `lit:footnote-home` on document, cancelable, with
+// "In the footnotes ↓" sends `lit:footnote-home` on document, cancelable, with
 // `{ id, book, chapter }`: `id` is the note's id on the page (prefixed on a
 // chapter read on into, `john-4-fn-a`), `book` and `chapter` its chapter.
 // Whoever reads the note elsewhere answers it and cancels it: where the
@@ -165,7 +165,7 @@ function forgetWord() {
 }
 
 /**
- * "In the notes ↓": where Study's panel, or a phone's or tablet's Footnotes
+ * "In the footnotes ↓": where Study's panel, or a phone's or tablet's Footnotes
  * sheet or panel, reads the note, they answer `lit:footnote-home`; else it
  * goes to the note in the list at its chapter's end, if the list is in the
  * flow.

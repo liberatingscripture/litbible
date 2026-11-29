@@ -18,7 +18,7 @@ From the root's project tree.
                      #   shares; margin-footnote, the footnote a letter
                      #   opens, in the margin beside its line or as the
                      #   popover where there is no margin, or a phone's
-                     #   sheet (its Pin is Study's; "In the notes ↓" sends
+                     #   sheet (its Pin is Study's; "In the footnotes ↓" sends
                      #   lit:footnote-home);
                      #   bottom-sheet, what the phone's sheets share (the
                      #   handle and a finger's drag, the dim, holding the
@@ -425,7 +425,7 @@ whole, with its letter and "Verse 16," which closes it and goes to the
 verse). Three ways in: the heading's Go deeper, heard in the capture phase
 so `read-on.js`'s scroll stands aside (on a phone the page's own chapter
 draws no heading row until one loads above, so a stand-in "Go deeper" waits
-where the section was); "In the notes ↓," whose `lit:footnote-home` it
+where the section was); "In the footnotes ↓," whose `lit:footnote-home` it
 answers and cancels, opening Footnotes with the note marked and focused; and
 an address naming a note or the section. A tablet's footnote keeps its
 popover. A link in it goes where it says, with no reference preview, which

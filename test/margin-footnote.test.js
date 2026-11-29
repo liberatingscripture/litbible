@@ -3,7 +3,7 @@
 // src/scripts/margin-footnote.js): in the 320 margin beside its line where
 // the window has one, else the popover; one at a time, swapped by another
 // letter, closed by its ×, Escape, or a press elsewhere; the whole note,
-// scrolling inside itself past the window's height; "In the notes ↓" at its
+// scrolling inside itself past the window's height; "In the footnotes ↓" at its
 // foot, which Study, or on a phone or a tablet the Go deeper sheet
 // (go-deeper-sheet.js; test/go-deeper-sheet.test.js), may answer, else it
 // goes to the list. happy-dom has no layout, so the text's and the letter's boxes are
