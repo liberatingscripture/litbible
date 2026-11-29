@@ -730,6 +730,14 @@ How a question waits. The run adds to it; BVJ answers at a checkpoint.
 - **Asked at Checkpoints A and B**, all at once, in plain words with a
   recommendation for each, as BVJ prefers; answers recorded here and in
   the record when they are decisions, and built.
+- **Checkpoint A** (2026-11-28): BVJ answered section A's questions one by
+  one, each entry ending with the answer; approved section C (“Built as
+  recommended”) and section D (“Settled by the build”) whole, each entry so
+  marked; and has section B, the choices to look at on the preview, still to
+  answer (Q6, Q11, Q12, Q22, Q23, Q27, Q28, Q36, Q38, Q56, Q84, Q85, Q93,
+  Q97, Q105, Q106, Q130, Q138, Q144, Q145, Q146, Q149, Q158, Q162, Q163,
+  Q168, Q169, Q171, Q173, Q174, Q186, Q187, Q195, and Q196), and Q181, open
+  again. Section E was BDR's.
 
 Entered before the run, from BVJ's answers:
 
@@ -741,6 +749,8 @@ Entered before the run, from BVJ's answers:
   uses in its place most often (it can change based on context), and
   under them the Greek behind it.” (“First,” not “on the left,” since a
   phone stacks the pair.)
+  **Checkpoint A** (BVJ, 2026-11-28): yes. The draft is the glossary's
+  third paragraph (ada80946).
 - **Q2. The colophon's sentence about AI** (BVJ: “ask me at the review.
   You can draft it, but we'll see what is decided”). The run drafts it and
   puts it in place, marked here; BVJ words it, keeps it, or drops it. If it
@@ -749,6 +759,9 @@ Entered before the run, from BVJ's answers:
   is written with Claude, an AI model made by Anthropic. The translation is
   not: Brandon translates every word of the LIT.”
   In place: /colophon's “Who makes it” (b8fcd43b).
+  **Checkpoint A** (BVJ, 2026-11-28): “Drop it.” The sentences are gone,
+  and with them “Who makes it,” the section made for them (ada80946); words
+  of that kind are BVJ's to add.
 - **Q3. The What's New page's words**: the apps' entry and its date, the
   new site's entry, and the Study entry as a mock-up (Phase 7 and Phase
   13).
@@ -759,10 +772,22 @@ Entered before the run, from BVJ's answers:
   paragraph on Display and the phone's bar is checked then against what
   Phases 3 and 4 built. Both entries' words are drafts: BVJ keeps,
   rewords, or drops each.
+  **Checkpoint A** (BVJ, 2026-11-28): “keep for now. Update the Phase 6
+  entry about that point to make it about reviewing the draft instead of
+  building it from scratch.” Both entries stay as drafted.
+  `STUDY-DESK.md`'s Phase 6 item is now a review of the drafts (9a732257),
+  and Phase 13 still drafts the Study entry for it.
 - **Q4. The launch's words**: the announcement window, and the band's and
   the mark's set time (Phase 14).
+  **Checkpoint A** (BVJ, 2026-11-28): “Study Desk Phase 6,” with Q5. The
+  launch's words and set times are decided in `STUDY-DESK.md`'s Phase 6
+  (9a732257). Phase 14 builds what shows them, with none of its own: a
+  window with no words, and a band and a mark with no set time.
 - **Q5. Study's stage at launch**: "beta," unless the opening and sync land
   on the same day (Phase 14; `STUDY-DESK.md`, "Launching").
+  **Checkpoint A** (BVJ, 2026-11-28): “Study Desk Phase 6,” with Q4. The
+  stage badge reads `DESK_STAGE` and draws nothing for an empty string
+  (Phase 9's third part builds it).
 
 Entered by the run:
 
@@ -785,6 +810,9 @@ Entered by the run:
   the script needs fonttools (Python), which isn't installed here and is
   BVJ's go-ahead to install; one session. Recommendation: cut it with
   Q8's file, since both need the same tool.
+  **Checkpoint A** (BVJ, 2026-11-28): yes. fonttools is installed (4.69.1,
+  on the owner's machine, not in the repo); this file and Q8's are cut
+  together once OP-01 is settled.
 - **Q8. Fraunces's file size** (TY-04, TY-14, OP-01). Only Fontsource's
   "full" files carry softness and wonk; the Latin one is 121 KB, with all
   four axes at every weight, and it is preloaded. The plan says to serve
@@ -794,6 +822,7 @@ Entered by the run:
   used, wonk fixed on, into `public/fonts/` by a script run by hand. Cost:
   fonttools (BVJ's go-ahead), one script, and a new cut if the settings
   change later. Recommendation: cut it after OP-01, together with Q7.
+  **Checkpoint A** (BVJ, 2026-11-28): yes, after OP-01, with Q7's file.
 - **Q9. Source Sans 3's Latin Extended** (TY-05). The plan names Latin and
   polytonic Greek; 29 chapters' footnotes have transliterations with ē, ō,
   and their kin, which drew those letters from a system face in the middle
@@ -801,6 +830,7 @@ Entered by the run:
   that leave out the Latin file's, so a page fetches it (60 KB) only for
   such a letter. Other choice: drop its two rules. Cost: none either way.
   Recommendation: keep it.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q10. Values the record gives only as ratios or ranges** (CO and NI
   rows, SZ-01, SZ-02). The run chose them and the tests hold them: the
   night press green `#4DD383` (9.7:1 on the night page; the table says 9.6
@@ -815,6 +845,7 @@ Entered by the run:
   highlighter colors, and today's yellow gives 13.4. Meanwhile: built as
   listed (`tokens.css`). Recommendation: accept; any of them changes in
   `tokens.css` alone.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q11. The reading sizes** (SZ-05 to SZ-07, SZ-11, TY-12; question 11).
   Refit so Source Sans 3's small letters stand as tall as the proposal drew
   them in Literata, each keeping the proposal's line in pixels: Scripture
@@ -854,6 +885,9 @@ Entered by the run:
   1300px with Study off (under the entry otherwise), and the full list a
   `div.entry-places` at `#places-<id>`, opened by `:target` or the
   script's `data-open` (`src/pages/glossary.astro`).
+  **Checkpoint A** (BVJ, 2026-11-28): yes, docs only. The chapters' and the
+  alignment's `CLAUDE.md` say what is built (9a732257), and the hard stop's
+  check leaves `src/data/**/CLAUDE.md` out.
 - **Q14. Tabs and list rows keep the ink** (KT-06; "Color"). "Color"
   makes deep green the color of what can be pressed, and the kit draws the
   words of filled, tinted, plain, and red buttons in it. A tab's and a
@@ -863,6 +897,7 @@ Entered by the run:
   word in deep green, tabs and rows too. Cost: two declarations in
   `kit.css`. Recommendation: keep the ink, since a menu of green words
   reads as a page of links.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q15. The kit's other names** (KT-04; Phase 2's "Done when").
   Rewriting every control's markup with the kit's classes now would touch
   some 300 places that the phases after this one redraw anyway.
@@ -874,6 +909,7 @@ Entered by the run:
   target arrive with each redraw. Other choice: rewrite the markup now.
   Cost: about two sessions more now, and the same markup redrawn again by
   its phase. Recommendation: accept.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q16. Two controls the record doesn't list** (KT-01, KT-02). The ten
   have no place for a press inside a line of text (a footnote letter, a
   key term, a reference, a "More" at a paragraph's end) or for a color dot
@@ -893,6 +929,7 @@ Entered by the run:
   deep green. Other choices: inline presses as plain buttons (a box in the
   line), and dots as tinted chips. Cost: none now; each is one set of
   rules in `kit.css`. Recommendation: accept both.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q17. The footer's brand marks stand alone** (CT-19). Facebook,
   Threads, Bluesky, and Instagram are four links in the footer, each a
   brand's mark with no word beside it. "Icons" lets an icon stand alone
@@ -904,6 +941,7 @@ Entered by the run:
   had. Other choice: a word beside each mark ("Facebook"). Cost: four
   short words in the footer, which Phase 3 redraws anyway.
   Recommendation: keep the marks alone.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q18. Four controls wait for Phase 7** (CT-19, KT-02; Phase 2's "Done
   when"). On the glossary, the sort switch (a green track whose two
   labels fade to 0.7), the "Where it appears" rows (in capitals, at 0.9),
@@ -922,6 +960,7 @@ Entered by the run:
   this page” beside its chevron on a phone (2e2bd8df), and the articles
   index's featured card, the ledger's other note, is no longer a link
   drawn as a button (2e2bd8df).
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Settled by the build”).
 - **Q19. The LIT pane's way back is tinted at every width** (CT-22,
   CT-23, E168). On 2026-11-19 BVJ found the way back's arrow alone, drawn
   quietly, “subtle and easy to miss,” and had it read as a button whenever
@@ -932,6 +971,7 @@ Entered by the run:
   arrow, not the set's back chevron, since the bar's chevrons step a
   chapter. Other choice: plain at every width, as every other icon alone.
   Cost: one line in `kit.css`. Recommendation: tinted, for BVJ's reason.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q20. Icons the record doesn't name** (CT-17, CT-20, KT-01). The
   record's sixteen lack some the screens need: forward (one of the five
   that may stand alone), the ▾ that marks a menu and its twin pointing up,
@@ -944,6 +984,7 @@ Entered by the run:
   takes Lucide's for them as it redraws the surface (the ledger's notes
   list them). Other choice: only the sixteen, with words where an icon is
   missing. Cost: none now. Recommendation: accept.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q21. About names the Read page for the license** (FP-21). About says
   licensing details are “on the Read page,” twice (the LIT's license, and
   the SBLGNT text's credits), in BVJ's words. The record moves About's
@@ -956,6 +997,8 @@ Entered by the run:
   Other choice: leave About's links on /read's old anchors, which forward
   to /license (the words still name a page that no longer holds it).
   Cost: two words. Recommendation: “on the License page” in both.
+  **Checkpoint A** (BVJ, 2026-11-28): yes. Both name the License page
+  (ada80946).
 - **Q22. The verse image's Paper and Ink take Featherboa's two colors**
   (OS-20, "Color"). "The rest stays: Ink and Paper" could keep today's
   colors, the share cards' bright cream `#F2F0E9`; "Color" gives Paper
@@ -990,12 +1033,14 @@ Entered by the run:
   JavaScript from 700px Read opens the picker's panel, and otherwise it
   stays the link to /read, which is now the picker at full size, so
   “Books” still names it.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Settled by the build”).
 - **Q25. Study's menu keeps “Help for study tools” until Phase 9**
   (HD-09). The record puts help at the foot of Study's sidebar, which
   Phase 9 builds. Meanwhile: it is the menu's last row, below a line, and
   it is in the footer's Study group. Other choice: drop it now, which
   leaves help reachable only from /desk's title menu. Cost: a row and a
   test line in Phase 9. Recommendation: keep it until then.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Settled by the build”).
 - **Q26. “Take the tour” waits for Home's Study panel** (NX-22). Knowing
   who is visiting for the first time means reading Study's tour state on
   every page, and Study's code loads only behind its gate. Meanwhile:
@@ -1009,6 +1054,7 @@ Entered by the run:
   with the preview on (`src/scripts/home-study.js`). The Study menu's row
   comes with the tours in Phase 13: the menu draws on every page, and its
   rows are the sidebar's places (HD-07).
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Settled by the build”).
 - **Q27. Pages the record doesn't place** (HD-22). Meanwhile, each of
   these is in no place, and its line gives its name alone: /search,
   /app-support and its thank-you page, /unsubscribe, /courses,
@@ -1027,17 +1073,20 @@ Entered by the run:
   In OpenDyslexic, from 700 to 899px, it sits in the phone's row.
   Other choice: keep it in the menu there. Cost: none now, since Phase 3's
   second part redraws the phone. Recommendation: keep.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q30. The magnifier on a page with its own box** (HD-13; the feature
   audit's U6). /read, /search, /articles, and an article had no
   magnifier, since each has its own search box. Meanwhile: the magnifier
   takes the reader to the page's box, and without JavaScript it is a link
   to /search. Other choice: no magnifier there, as before. Cost: none.
   Recommendation: keep it, so the header is the same on every page.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q31. When “New” goes** (NX-26). Meanwhile: a place's dot goes as soon
   as its menu opens; a row's “New” stays while that menu is open, and an
   entry's `until` date ends it everywhere. The phone's menu shows no marks
   until Phase 3's second part. Other choice: clear “New” with the dot.
   Cost: none. Recommendation: keep.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q32. /privacy names `lit-news-seen` before the first news entry**
   (NX-25 to NX-27). Opening a menu that holds news keeps what was seen
   under that key, on the reader's device, and /privacy lists every key
@@ -1045,12 +1094,16 @@ Entered by the run:
   /privacy names it. /privacy is BVJ's page and words, so the run adds
   nothing there, and the news list is empty, so nothing is kept yet.
   Recommendation: BVJ words the line when the first entry goes in.
+  **Checkpoint A** (BVJ, 2026-11-28): “This should go in Study Desk Phase
+  6.” It is an item there (9a732257). The run adds no news entry, so
+  nothing is kept under the key.
 - **Q33. The footer's layout** (HD-36). From 1100px the four groups sit
   in a row with the newsletter beside them; below that the groups come
   first and the newsletter under them, and a phone sets the groups two by
   two. Release Notes is in both the Read and About groups (HD-29).
   Other choice: the newsletter first on a phone. Cost: a line.
   Recommendation: as built (seen at 390, 820, and 1440).
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q34. A disclosure's question is at the Text size** (SZ-08; About's
   and /license's questions). “Sizes” puts every button, tab, and menu row
   at the Label size, 14.5px, and a disclosure's summary takes the kit's
@@ -1062,6 +1115,7 @@ Entered by the run:
   command, not a question, stays at the Label size as a plain control:
   the account page's “Enter a code from the other device instead” and
   “I can’t do any of these” (cf6f21c8).
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q35. The passage picker before Phase 4** (PH-01, PH-10, PH-26). “John
   3 ▾” in a phone's top row must open something until Phase 4's picker
   sheet. Meanwhile: with JavaScript, ReadMenu makes the row's link a
@@ -1073,6 +1127,7 @@ Entered by the run:
   Phase 4 removes it. Recommendation: keep until Phase 4. Done in 246ab483:
   the row's “John 3 ▾” opens the picker's sheet, ReadMenu's second button
   (`data-rm-also`) is gone, and ReadMenu serves Read View alone.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Settled by the build”).
 - **Q36. How far a scroll moves the bars** (PH-05; the ledger's “Where the
   record is unclear”). The record says any scroll up brings them back;
   Site 2.0 answered every pixel. Meanwhile: the ledger's `barState`, plus
@@ -1093,6 +1148,7 @@ Entered by the run:
   3” loses 31px); the page's h1 visually hidden under 700px. Other choice:
   no hairline. Recommendation: keep; Phase 4's progress line takes the
   hairline's place.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q38. The bar's drawing** (PH-03, PH-04). Meanwhile: the kit's plain
   buttons, the icon over the word at the Label size, in four columns on
   the page's surface under a hairline; a missing Previous or Next keeps
@@ -1114,6 +1170,7 @@ Entered by the run:
   choices: smaller OpenDyslexic type, which the styles' rules make the
   last resort, or the overrun. Recommendation: keep; it breaks “a word
   under each” only in OpenDyslexic under 360px.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q40. Where a link's target stops** (PH-05). The plan said
   `scroll-margin-top`. Meanwhile: `scroll-padding-top` and
   `scroll-padding-bottom` of 53px on `html` on a phone's reading pages,
@@ -1121,6 +1178,7 @@ Entered by the run:
   Other choice: `scroll-margin-top` on `main [id]`, as Site 2.0 had.
   Recommendation: keep. The place line isn't sticky (246ab483), so Continue
   reading's line needs nothing more on a computer.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q41. Search in place of the top row** (PH-09, HD-13). A page's
   SearchBar renders once, with fixed ids, and its toolbar is hidden on a
   phone. Meanwhile: the bar's Search moves that one SearchBar into the row
@@ -1128,6 +1186,7 @@ Entered by the run:
   from 53 to 60px (68 in OpenDyslexic) while it is open, since the field
   is that tall. Other choice: a second SearchBar, which repeats ids.
   Recommendation: keep; Phase 6's field takes the row's height.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q42. One sheet wherever a “Menu” shows** (PH-11, PH-15). The record
   says the same sheet rises “from the bottom, so the menu looks the same
   everywhere.” The header's Menu also shows in Study's own header at every
@@ -1138,10 +1197,12 @@ Entered by the run:
   hang it from its button like the header's menus. Cost: at 1440px it
   opens far from its button. Recommendation: keep until Phase 9 redraws
   Study's header.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q43. The sheet's head and focus** (PH-11). Meanwhile: the title “Menu”
   and a ×; opening moves focus to the ×, Tab stays inside, and closing
   gives focus back to the button that opened it. Other choice: focus the
   first row. Recommendation: keep.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q44. The sheet's groups and marks** (PH-12, HD-35, NI-18, NX-26; the
   ledger's “Where the record is unclear”). Meanwhile: two columns, Read
   and Learn on the left and About on the right, with Study a third only
@@ -1151,6 +1212,7 @@ Entered by the run:
   new →” at the group's foot), with a dot on both Menu buttons, and
   opening the sheet sees what it shows. Other choice: one column, 20 rows
   long. Recommendation: keep.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q45. The sheet's foot** (PH-13, NX-11). Meanwhile: Search under 360px
   (380px in OpenDyslexic) on a page whose magnifier opens the strip;
   Account under 700px with accounts open (a phone never has the preview,
@@ -1158,17 +1220,20 @@ Entered by the run:
   header, which shows the entry itself; and “Get the app” at every width.
   Other choice: “Get the app” under 700px only. Recommendation: at every
   width.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q46. The dim behind the sheet** (PH-11). tokens.css has no scrim
   color. Meanwhile: 40% black by day and night, fading at the Large speed.
   Other choice: a `--color-scrim` token now. Recommendation: add the token
   when Phase 5's phone sheets need a dim too. Done (0c4c37ec):
   `--color-scrim`, under every sheet's dim (Q176).
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Settled by the build”).
 - **Q47. The header's “Menu”** (PH-15). The old button was three bars
   drawn with backgrounds, its word hidden, which the record's icon rule
   forbids. Meanwhile: the kit's plain button with the `menu` icon and the
   word “Menu,” the word alone under 400px (430px in OpenDyslexic), where
   the icon stops fitting. Other choice: the word alone at every phone
   width. Recommendation: keep.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q48. Read View on a phone until Phase 4** (PH-06). Today's phone
   toolbar had an icon-only “Switch to Read View,” and that toolbar is gone
   on a phone. Meanwhile: Read View is reached from /read. Other choice: a
@@ -1176,6 +1241,7 @@ Entered by the run:
   phone, until Phase 4 makes the two views one. Recommendation: keep.
   Since 246ab483 /read has no Read View card, so Read View is reached only
   from search's second link and from old links until it retires.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Settled by the build”).
 - **Q49. The kit's draft state** (FP-10). The record wants drafts dimmed
   and saying “in progress,” and the kit had no draft state. Meanwhile:
   `.kit-tab--draft` and `.kit-row--draft`, whose words take the third ink
@@ -1183,6 +1249,7 @@ Entered by the run:
   5.11:1 by day and 5.68:1 on the night panel. Other choice: no new state,
   “in progress” at full ink. Cost: drafts read as finished at a glance in
   the grid. Recommendation: keep, as a kit state.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q50. The picker's markup on every page** (FP-02, FP-15). G and Read
   open it anywhere, and the whole picker is 59 KB raw (3.7 KB gzipped) and
   1,018 elements. Meanwhile: it waits in a `<template>` that its first
@@ -1191,6 +1258,7 @@ Entered by the run:
   anyway. Other choice: fetch /read's picker on the first opening. Cost: a
   wait and a loading state on the first G, and a failure path.
   Recommendation: keep.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q51. “Show the Notebook” stays in the tray for now** (DI-16).
   Meanwhile: the Notebook button is on the line, the tray's switch stays,
   and turning it off hides the line's Notebook with the tab. Other choice:
@@ -1199,6 +1267,7 @@ Entered by the run:
   the Display tray's part of Phase 4 removes it. Done (96b343e1): the tray
   has no such switch, and a stored `lit-desk-show` “off” is read as shown
   and removed once.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Settled by the build”).
 - **Q52. The phone's “John 3 ▾” focuses chapter 3** (PH-10, FP-14). The
   sheet's order is as written, the field first, but focus starts on the
   chapter, as “Chapter 3” does on a computer, so at 390 the sheet opens
@@ -1207,11 +1276,13 @@ Entered by the run:
   grid at once; or focus the sheet's ×, as the menu sheet does, which
   shows the field and Continue but puts the chapters a scroll away.
   Recommendation: keep.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q53. A tablet's line has no Notebook or Study** (RP-32, ST-15). From
   700 to 1099px the line is the picker, Search, and the arrows, matching
   ST-16; Read opens the panel from 700px. Other choice: show both from
   700px. Cost: Study is made for a computer, and a tablet never gets the
   preview's stamp. Recommendation: keep.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q54. A whole draft's tab** (FP-10). Revelation's tab reads “Revelation
   in progress.” Measured: one line at 1440 and 820 in the text face and at
   1440 in OpenDyslexic; at 768 in OpenDyslexic it wraps inside its tab,
@@ -1219,10 +1290,12 @@ Entered by the run:
   keep the words for screen readers and the note under the grid. Cost: a
   test change. Recommendation: keep; the wrap stays inside the tab and
   moves nothing else.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q55. A book alone offers chapter 1 first** (FP-04, FP-05). “romans”
   offers Romans 1, then its introduction. Other choice: the introduction
   first. Cost: the search box's jump goes to chapter 1, so the two would
   disagree. Recommendation: keep.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q56. “Go to Matthew introduction”** (FP-05). Labels take no articles,
   and the line's arrows already say “Previous: Matthew introduction.”
   Other choice: “Go to Matthew’s introduction.” Cost: a word, and the
@@ -1231,18 +1304,22 @@ Entered by the run:
 - **Q57. Escape empties the field first, then closes** (FP-13), as the
   search box closes its results first. Other choice: Escape always closes.
   Cost: none to build. Recommendation: keep.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q58. Where the panel hangs** (FP-02, FP-15). Meanwhile: 8px under what
   opened it and kept 16px inside the window; G hangs it under the line's
   book, else the header's Read, and where both are scrolled away, centered
   at the window's top. Other choice: a centered dialog every time. Cost:
   the panel loses its tie to what opened it. Recommendation: keep.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q59. Continue hides when it names this page** (FP-07, NX-12). Other
   choice: always show it. Cost: a row that goes nowhere. Recommendation:
   keep.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q60. The dialog's names** (FP-02). The dialog is “Choose passage,” its
   × “Close picker,” and the field “Book, chapter, or verse.” Other choice:
   “Find a passage” and “Close.” Cost: a word change. Recommendation: keep
   (a verb, then a thing).
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q61. /read's frame, and the picker's size** (FP-16, BP-08). Meanwhile:
   /read keeps its emblem and title over the lede, at 60rem rather than the
   content width, and like the other display pages is left to browser zoom;
@@ -1251,26 +1328,32 @@ Entered by the run:
   `--control-scale`. Cost: picker.css would size the kit's controls, which
   the kit's rules forbid. Recommendation: keep, and measure Extra large in
   the accessibility pass.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q62. /read without JavaScript** (FP-16). Each book links to
   `#picker-<book>` and is shown by `:target` (Matthew's first), and the
   field is a form to /search. Other choice: all 27 books' chapters at
   once. Cost: a long page of 260 numbers. Recommendation: keep.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q63. /read with JavaScript opens at the reader's book** (FP-07,
   FP-16): the address's `#picker-luke`, else Continue's book, else
   Matthew. Other choice: always Matthew. Cost: a returning reader picks
   their book again. Recommendation: keep.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q64. /read keeps the header's magnifier** (FP-31), the strip, as on
   every page that isn't a reading page. Other choice: none on /read, since
   its field searches too. Cost: none to build, but /read would break
   FP-31's rule. Recommendation: keep.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q65. “Study John” on an introduction opens chapter 1** (ST-15, CT-09),
   since no pane shows an introduction (E173). Other choice: no Study link
   on an introduction. Cost: no way into Study from one. Recommendation:
   keep.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q66. The book's name heads its grid** (FP-09): an h2 in Fraunces at
   the subhead size, which also names the grid to a screen reader. Other
   choice: no visible heading. Cost: the grid loses its name.
   Recommendation: keep.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q67. The line's Search keeps today's box** (FP-30). Meanwhile: the
   SearchBar's height and its submit button under 900px, so at 1440 the
   line grows from 37 to 59px while Search is open and the page below moves
@@ -1278,20 +1361,24 @@ Entered by the run:
   redraw lands early. Recommendation: leave it to Phase 6, whose field
   takes the line's height. Done in f1a6b2af: the field takes the line's
   height (`--target`), so at 1440 the line stays 37px with Search open.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Settled by the build”).
 - **Q68. /search loses “Go to passage” until Phase 6** (FP-01). Its field
   still jumps to a reference, G and Read open the picker, and its toolbar
   stays. Other choice: keep ReadMenu on /search. Cost: ReadMenu's Chapter
   View mode stays alive. Recommendation: keep it removed.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Settled by the build”).
 - **Q69. G in Read View presses Read View's own picker** (FP-13). The
   dialog is on that page too, but G uses ReadMenu's trigger there. Other
   choice: the passage picker. Cost: two pickers that disagree on one page.
   Recommendation: keep until Read View retires, later in Phase 4.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Settled by the build”).
 - **Q70. ReadMenu's Chapter View mode is dead code** (FP-01, FP-11). Its
   Chapter View footer, with the preview's “Open Romans in Study Desk →”
   and `&layout=reading` (E114), is never drawn now; E114's link lives only
   in search's second jump. Other choice: strip it now. Cost: a riskier
   diff in a file Read View still uses. Recommendation: remove it with Read
   View.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Settled by the build”).
 - **Q71. Study help's sentences** (RP-32, ST-15). `desk/help.astro` named
   the toolbar's “Open in Study Desk” and /read's “Study Desk” button.
   Meanwhile: four sentences name the line's “Notebook” and “Study John 3”
@@ -1300,14 +1387,17 @@ Entered by the run:
   Desk →” is gone. Other choice: leave them until Phase 9. Cost: help
   describes buttons that are gone. Recommendation: keep; BVJ skims the
   four sentences.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q72. The tour's search step presses the line's Search** (FP-30): it
   shows “>” in the field, and on skip or end puts back the reader's words
   and closes the line. Other choice: skip the step on chapters. Cost: the
   tour loses its search step there. Recommendation: keep.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q73. FP-01's grep still finds “Go to passage,”** in ReadMenu.astro
   alone (Read View's trigger). Other choice: leave FP-01 open until Read
   View retires. Cost: the row stays open for a page that is leaving.
   Recommendation: mark it built for every page but Read View.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Settled by the build”).
 - **Q74. The picker's two ×** (FP-02). Its field is `type="search"`, so
   Chrome draws its own clear × inside the field, beside the picker's
   “Close picker” ×: two × a few pixels apart, one clearing and one closing
@@ -1319,6 +1409,7 @@ Entered by the run:
   Done: the line's field leaves it out (f1a6b2af), and the picker's
   (e896463b) in the panel, the dialog, and the phone's sheet; /read's
   picker has no close, and keeps it.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Settled by the build”).
 - **Q75. OpenDyslexic's picker** (FP-08, FP-09). At 50rem its three
   columns of book names took about 630px, leaving the chapters two to a
   row, so a long book's panel scrolled, and at 768 a chapter cell was
@@ -1328,6 +1419,7 @@ Entered by the run:
   1100 by 700 the panel shows all 27 books without scrolling. Other
   choice: smaller book names in OpenDyslexic. Cost: the styles' rules make
   shrinking that font's type the last resort. Recommendation: keep.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 
 - **Q76. One row of tabs, and the menus** (SE-04, SE-09, SE-27). The
   record puts the tabs, then “All books ▾,” the sort, and with Study on
@@ -1341,6 +1433,7 @@ Entered by the run:
   hides tabs on a computer; a wider top parts the field from the results'
   edge, which this review joined; menus in the results move as the tab
   changes. Recommendation: keep.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q77. A Greek search and the other tabs** (SE-07). A query in Greek
   letters or a Strong's number is searched in the Greek alone, as before
   (BA40), with the reader's notes holding it listed above. Meanwhile: the
@@ -1355,6 +1448,7 @@ Entered by the run:
   not one, so its tabs stay and the reader can leave the Greek. The
   reason, drafted for BVJ: “Greek letters, Strong’s numbers, and search
   commands are searched in the Greek only.”
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q78. Study's Search pane waits for Phase 9** (SD-42, GK-37, GK-38,
   GK-44). The record gives Study's Search tab /search's tabs and rows and
   the one “Build a search…” link; that pane is part of Study's frame,
@@ -1363,16 +1457,19 @@ Entered by the run:
   the same window, now titled “Build a search.” Other choice: redraw the
   pane now. Cost: Phase 9's frame work done twice. Recommendation: keep
   until Phase 9.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q79. Select also boxes Greek rows** (SE-28 names Scripture and
   Chapters about it). Before Phase 6 the Greek results could already be
   gathered for a sheet (`test/desk-search-sheet-greek.test.js`), so Select
   keeps them. Other choice: Scripture and Chapters about it only. Cost:
   the Greek loses its way to a sheet. Recommendation: keep.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q80. The page links** (SE-26). Meanwhile: Previous, the numbers, and
   Next are plain kit buttons, the current page tinted and named as current
   (`aria-current`), since the kit has no “on” for a button. Other choice:
   the numbers as a kit tab row. Cost: a tab row says “one of these views,”
   not “a page of a list.” Recommendation: keep.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q81. When the glossary line shows** (SE-21: “when a term matches”).
   Meanwhile (24408884): only when what was typed is one of an entry's own
   words (its traditional word, a LIT word, or its transliteration), named
@@ -1386,12 +1483,14 @@ Entered by the run:
   in the term map SearchBar embeds, shows the line in the tray too (which
   had named any matching entry's title after the chapters line), and
   after “No results for “pistis.”” when nothing else matched.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q82. The Notebook tab is not an address** (SE-23, BP-03). The URL's
   `mode` names the other tabs; the Notebook's is page state, since
   `search-core.js` and its hidden `#searchbar-mode` select have no
   notebook mode, and a link to it would open an empty tab for anyone
   without the preview. Other choice: `?mode=notebook`. Cost: a new mode in
   `search-core.js`, which Phase 6 left unchanged. Recommendation: keep.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q83. The Greek tab's hits are rows** (SE-13). Phase 6 had left them
   bordered cards, under the class name of the builder's word cards.
   Meanwhile (563f837b): a row like the others: its reference drawn as a
@@ -1400,6 +1499,7 @@ Entered by the run:
   step more space between hits than between verse rows, since a hit is
   four lines. Other choice: the cards. Cost: the one place results looked
   unlike the rest. Recommendation: keep.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q84. The gap between chapters** (WB-15). The record's mock measured
   88px from one chapter's last line to the next one's first. Built from
   the record's own values (the next chapter's name in Fraunces at the
@@ -1427,6 +1527,7 @@ Entered by the run:
   an arrival that opens the Greek pane at the chapter. Cost: a new
   parameter in /desk's arrival, which is Phase 9's frame. Recommendation:
   build it in Phase 9 and point the link at it then.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q87. A draft entry's place** (WB-04, WB-05, WB-29). With the reading
   line in “Acts 2–28,” the address and the place line name the run's
   first chapter (/acts-2/, a draft's own page), and Continue reading keeps
@@ -1435,6 +1536,7 @@ Entered by the run:
   published chapter until the next one is reached. Cost: a branch in
   read-on.js's address. Recommendation: keep; a reload there opens Acts
   2's own page, which says the same thing the entry does.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q88. Two Read View clauses left on /privacy** (WB-43). The phase took
   out the Focus phrase. Two more describe what retired with Read View:
   “the place you last reached in each book in Read View” (nothing writes
@@ -1446,6 +1548,10 @@ Entered by the run:
   (96b343e1), the key is kept in “Your marks”' memory with the rest and read by
   the search box's notebook results (`desk/notebook-search.js`), so if
   its line goes, the key goes with Study's frame (Phase 9).
+  **Checkpoint A** (BVJ, 2026-11-28): yes. The place clause is gone
+  (3d8341dd). `lit-desk-read-highlights` and its line go together in Phase
+  9's fifth part: until Study's frame replaces it, “Your marks” still keeps
+  the key and the notebook's search results read it.
 - **Q89. Read View's verse-number setting still reaches the Read page**
   (`src/styles/CLAUDE.md`, “The Display tray,” rule 6). The plan keeps
   every reader setting, so a reader who hid verse numbers in Read View
@@ -1457,6 +1563,9 @@ Entered by the run:
   Cost: one line in Layout.astro's first-paint script and one in the
   tray. Recommendation: drop them; the setting was for a whole-book page
   that is gone.
+  **Checkpoint A** (BVJ, 2026-11-28): yes. The page reads
+  `lit-verse-numbers` alone; Read View's keys are left where a browser
+  holds them, and nothing reads them (3d8341dd).
 - **Q90. Analytics count each chapter read on into** (`src/pages/CLAUDE.md`,
   on page views). In a browser with the Navigation API, Cloudflare's
   beacon hears each `replaceState` as the address moves to the next
@@ -1466,6 +1575,7 @@ Entered by the run:
   single-page counting off. Cost: turning off the automatic beacon in
   Cloudflare's dashboard, which is BVJ's. Recommendation: keep; a chapter
   read is a fair page view, and the note says how to read the numbers.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q91. The glossary's line names the LIT word in either order** (GL-04,
   GL-09). It names the entry in view by its LIT word's first option
   (“trust” for “trust / faithfulness”), as the record's example does, and
@@ -1474,6 +1584,7 @@ Entered by the run:
   word while the page is in that order. Cost: a second name per entry in
   the line's data. Recommendation: keep; the LIT word is the entry's
   answer, and the list under “Glossary ▾” already shows the order chosen.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q92. “Where it appears” takes the margin from 1100px** (GL-20, GL-23).
   It needs the 320px margin beside the text. From an 1100px window with
   Study off, the glossary's column takes the Read page's rule (SZ-20), so
@@ -1491,6 +1602,7 @@ Entered by the run:
   it). Other choice: 1300px, leaving the glossary's margin narrower than a
   chapter's between 1100 and 1300. Cost: none either way. Recommendation:
   as built.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q93. The glossary's line stays at the window's top** (GL-04). It names
   the entry in view and steps between entries, so it sticks under the
   header at every width (37px). The Read page's line scrolls away on a
@@ -1506,12 +1618,14 @@ Entered by the run:
   hover text. Meanwhile: the words. Other choice: the icon alone with its
   tooltip, an exception to the kit. Cost: none either way.
   Recommendation: the words.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q95. The glossary keeps “Back to top”** (GL-03). Today's page has one
   and the record doesn't mention it. Meanwhile: the kit's plain button,
   floating at the window's bottom right once the first entry has passed
   the top, which puts focus on the page's title. Other choice: drop it,
   since the line's “Glossary ▾” reaches every entry. Cost: none.
   Recommendation: keep; 47 entries make a long page, on a phone above all.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q96. An article's lead paragraph stays** (GL-26). The record puts the
   author and date on one small line under the title, and every article's
   own `author` names BVJ, so all 13 now show “Brandon C. Vélez Johnson ·
@@ -1521,6 +1635,7 @@ Entered by the run:
   drop it, since search results and shared links show it too. Cost: none.
   Recommendation: keep; it says what the article argues before the
   picture.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q97. An introduction's title stays centered** (GL-01, GL-24). Its text
   now has the Read page's column, faces, and measure, but its title is
   today's, “Mark — Introduction,” centered in Fraunces at 32px, where an
@@ -1537,6 +1652,7 @@ Entered by the run:
   note beside the line that calls it, as Phase 5 sets a chapter's notes.
   Cost: Phase 5's code, reused. Recommendation: reuse Phase 5's when an
   article first has footnotes.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q99. A stored “Closed” start is still honored** (NB-25, SD-56). The
   record names three ways the Notebook panel opens (Open, Minimized, As I
   left it); before it, a reader could also choose Closed. Meanwhile: a
@@ -1544,6 +1660,7 @@ Entered by the run:
   works; everyone else sees three. Other choice: change a stored Closed
   to “As I left it” once and drop the code. Cost: a few lines either way.
   Recommendation: keep it until the launch, then change it once.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q100. “Reset widths” stays in each line's own menu** (DI-25, DI-23).
   DI-25's check is “no Reset widths,” but DI-23 and E189 keep each drag
   line's menu, whose last choice is “Reset widths” (tested in
@@ -1552,6 +1669,7 @@ Entered by the run:
   the menus' choice. Cost: one label and its test. Recommendation: keep
   the name, and read DI-25's check as “no Reset widths outside the line
   menus.”
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q101. OpenDyslexic's narrowest column** (SZ-17, DI-24). The text drags
   within 45 to 75 of the face's own characters, but 45 OpenDyslexic
   characters are wider than the column every page opens with, so its
@@ -1561,6 +1679,7 @@ Entered by the run:
   Cost: Phase 5 sets the opening columns anyway. Recommendation: Phase 5
   sets them in each face's characters, which settles this. Settled in part
   two (2106840a): Q146.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Settled by the build”).
 - **Q102. The text column's width is spoken in characters** (SZ-17). The
   drag line tells a screen reader “Text 74 characters wide” (at 1440 since
   part two's 660 column), counting the
@@ -1569,15 +1688,18 @@ Entered by the run:
   opens, where it used to be dropped. Meanwhile: that. Other choice: the
   page's own units. Cost: none. Recommendation: keep; characters are the
   record's measure.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q103. Delete in bulk and how the panel opens moved, not copied**
   (NB-25, NB-27). They left /notebook for All settings, which a line on
   /notebook points to; backup is on both pages. Meanwhile: moved.
   Other choice: on both pages. Cost: none. Recommendation: keep; one
   home each.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q104. All settings links the account page only where accounts are
   open** (DI-21, AC-22). Elsewhere the link would reach a page that says
   accounts aren't open. Meanwhile: hidden until then. Other choice: always
   shown. Cost: none. Recommendation: keep until accounts open.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q105. The tray scrolls in OpenDyslexic with Study on** (DI-01). At a
   1440 by 900 window it is 360px wide and taller than the window, so it
   scrolls inside itself, stopping 8px from the foot. Meanwhile: that.
@@ -1597,10 +1719,12 @@ Entered by the run:
   in Phase 5, part one (a095c300; Q118): reading on ignores the scroll
   that holds the place. Other choice: as it was. Cost: none now.
   Recommendation: as built.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Settled by the build”).
 - **Q108. The tray's close button says “Close display settings”**
   (CT-11). The tray and its button say “Display.” Meanwhile: today's
   words. Other choice: “Close Display.” Cost: one label.
   Recommendation: “Close Display,” so the names agree.
+  **Checkpoint A** (BVJ, 2026-11-28): yes, “Close Display” (3d8341dd).
 - **Q109. /privacy's words for the new and changed settings** (DI-18;
   `src/pages/CLAUDE.md`, “The privacy page”). /privacy names every key
   the site keeps, so three lines changed, drafted for BVJ: the display
@@ -1615,52 +1739,63 @@ Entered by the run:
   for the keys (a test holds /privacy to them). Recommendation: approve
   the three; reword the sentence to “with the “Delete in bulk” buttons on
   All settings”; call it not a material change, so the date stays.
+  **Checkpoint A** (BVJ, 2026-11-28): yes to the three drafts and the
+  reworded sentence (“with the ‘Delete in bulk’ buttons on All settings”),
+  and not a material change, so the effective date stays (3d8341dd).
 - **Q110. A pane hidden beside a place keeps its tabs** (SD-33, ST-24).
   The Notebook, a sheet, and a collection have “Panes 1 2.” Going to one
   hides the pane beside rather than emptying it, so going back to two
   returns its tabs. Meanwhile: kept, hidden (7ed9170a). Other choice:
   close them. Cost: none. Recommendation: keep, since “changing the count
   keeps everything.”
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q111. Where a new reader's green underline starts** (SD-37). A new
   reader's two panes are the LIT and, beside it, Notes, Footnotes, This
   verse, and Greek. The underline, where something new opens, starts on
   the pane beside, so the header's search opens next to the text, not over
   it. Meanwhile: beside. Other choice: on the LIT's pane, as today's
   active pane is. Cost: none. Recommendation: beside.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q112. Opening what is already open leaves the underline** (SD-30).
   Opening something open in another pane brings its tab forward there; the
   green underline stays where it was, and only a click on a tab moves it.
   Meanwhile: that. Other choice: the underline goes with every tab
   brought forward. Cost: none. Recommendation: as built, so opening from
   the sidebar doesn't move where the next thing opens.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q113. A saved layout's sheet and collection panes** (SD-63). Sheets
   and collections are places now, so a pane that held one isn't carried
   over, and the sheet opens as it first does. The preview's few readers
   lose only which sheet sat in a pane. Meanwhile: dropped. Other choice:
   start that sheet's place from the pane. Cost: a little code.
   Recommendation: drop.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q114. A Reading layout's hidden marks stay hidden** (RP-41, SD-63). A
   layout saved with the Reading layout on had turned its LIT pane's marks
   off for reading. It reopens with them still off in that tab, so no
   notes or highlights reappear unasked. Meanwhile: that. Other choice: the
   marks come back, since the Reading layout is gone. Cost: none.
   Recommendation: keep them off.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q115. One LIT tab per chapter when opening a passage** (SD-30).
   Opening a passage in a chapter a LIT tab already shows brings that tab
   forward at the verse; another chapter adds a tab, and so does choosing
   to open a second (to compare). Meanwhile: that. Other choice: one per
   passage, so Romans 8:1 and 8:28 are two tabs. Cost: none.
   Recommendation: per chapter.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q116. Widths are kept as shares of the room** (SD-36). Each pane count
   keeps its widths as fractions, so a dragged width keeps its share when
   the window changes; the pane beside a sheet keeps its pixels (320 at
   first). Meanwhile: that. Other choice: pixels, which drift as the window
   changes. Cost: none. Recommendation: as built.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q117. Twenty sheets and twenty collections keep their panes** (ST-26).
   Each place keeps its own panes, and the saved layout keeps the 20
   sheets and the 20 collections opened most recently, so it can't grow
   without end; an older one opens as it first did. Meanwhile: 20 each.
   Other choice: another number. Cost: none. Recommendation: 20.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q118. What reading on ignores while the place is held** (Q107, WB).
   The scroll that holds the reader's line no longer counts as a scroll up,
   so a smaller size near a chapter's top loads nothing above. Only the
@@ -1668,6 +1803,7 @@ Entered by the run:
   still follow the scroll. Meanwhile: that (a095c300). Other choice:
   ignore that whole moment of scrolling. Cost: none. Recommendation: as
   built.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q119. The column stays 48 while the Notebook is open** (BS-15). So
   that opening and minimizing the Notebook move no scripture, the column
   is 48 whenever it is open, minimized included, where BVJ's rule of
@@ -1678,11 +1814,13 @@ Entered by the run:
   Recommendation: keep 48 until the 220, 660, and 320 columns are built
   (SZ-20), then measure again. Superseded in part two (2106840a): the column
   is the record's 660 whether the Notebook is open, minimized, or closed.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Settled by the build”).
 - **Q120. What leaves the margin while the Notebook shows** (BS-15). Only
   the notes, which Notes lists: bookmarks and highlights stay on the text.
   Meanwhile: that. Other choice: every mark leaves. Cost: a line.
   Recommendation: as built, since a highlight is on the words themselves
   and a bookmark marks a place.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q121. This verse and a chapter read on into** (BS-20). This verse
   keeps to the page's own chapter, as Phase 4 left it, and that has a
   fault: on a chapter read on into, the margin's “N more notes” opens This
@@ -1693,17 +1831,20 @@ Entered by the run:
   “N more notes” opens that chapter's page at the verse. Cost: part two's
   work either way. Recommendation: This verse follows the chapter in view,
   with BS-08 and RP-22, which fixes it. Built in part two (2106840a): Q148.
+  Settled by Q148, which BVJ approved at Checkpoint A (2026-11-28).
 - **Q122. /desk loses its backup reminder for now** (NX-07). The
   reminder's bar and the title's dot are gone everywhere, so /desk says
   nothing about backups until Study's sidebar has the foot line (Phase 9);
   /notebook's backup section stays. Meanwhile: that. Other choice: keep
   /desk's bar until then. Cost: a few lines back. Recommendation: as built.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q123. Where a Greek result leads** (ST-61, ST-62). Every Greek result
   (the tray, /search, Study's Search pane, and Add to sheet) and every
   Greek word in This verse opens Study at the verse with the Greek pane at
   the word. An old `?greek=` link to a chapter lands on its verse, the
   parameter left unread. Meanwhile: that. Other choice: the chapter's page
   at the verse. Cost: none. Recommendation: as built.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q124. The Notebook's title** (BS-30). “Notebook ▾” is the kit's plain
   button in the controls' face; the “Preview” badge stays until NX-24
   (Phase 9); the head's link to Study is gone, since the header's Study
@@ -1712,17 +1853,20 @@ Entered by the run:
   /desk's “Study Desk ▾” is set. Cost: a few lines. Recommendation:
   Fraunces for the word, the button and chevron the kit's, in part two.
   Built in part two (2106840a).
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Settled by the build”).
 - **Q125. The title menu's words** (BS-30). “Whole notebook” stands for
   the record's “the whole notebook,” since “Notebook” alone reads as the
   panel; Feedback keeps the shared “Send feedback on the preview.”
   Meanwhile: that. Other choice: “Open the notebook page.” Cost: one
   label. Recommendation: keep, and make Feedback's “Send feedback” when the
   stage word goes (NX-24).
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q126. What Notes' count counts** (ST-69). “All 128 in the Notebook”
   counts everything the notebook lists but sheets, says “1 in the
   Notebook” for one, and hides while the notebook is empty. Meanwhile:
   that. Other choice: notes, highlights, and bookmarks only. Cost: none.
   Recommendation: as built, so the number matches the page it opens.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q127. The empty state's names** (NX-08, NX-13). “No notes on John 3
   yet. Select a verse number or any words, then choose Note, Highlight, or
   Bookmark.” uses the record's names, while the verse menu says “Add a
@@ -1730,17 +1874,20 @@ Entered by the run:
   how” is tinted, since “Take the tour” above it is the view's one filled
   button. Meanwhile: that. Recommendation: keep; part two makes the menu
   agree. It does (2106840a): “Note” and “Bookmark” (Q150).
+  Settled by Q150, which BVJ approved at Checkpoint A (2026-11-28).
 - **Q128. Where “Start here” stands** (NX-19, NX-20). Under the title, on
   every tab, until any step of the tour is seen or the reader chooses “I
   know my way around”; the reply to a first mark comes only while it
   stands. Meanwhile: that. Other choice: on Notes only. Cost: none.
   Recommendation: as built.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q129. The foot line's “Back up…”** (NX-16, NB-34). It opens
   /notebook's backup section in the same tab, and shows only when the
   notebook holds something and the browser doesn't sync. The line reads
   the notebook again on a mark, on its settings, and when the window takes
   focus, not on each sheet or collection save, which can come every few
   hundred milliseconds. Meanwhile: that. Recommendation: as built.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q130. Three tabs in a narrow panel** (BS-13). At 280px and the largest
   sizes the tabs can wrap to two rows. Meanwhile: they wrap. Other choice:
   a row that scrolls sideways. Cost: a few rules. Recommendation: keep,
@@ -1752,14 +1899,17 @@ Entered by the run:
   account moved from the Settings tab to the backup section on /notebook
   and All settings. Meanwhile: there. Other choice: the foot line, which
   would need more than its one line. Recommendation: as built.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q132. The tours' offers** (NX-18). The notebook tour's Greek step is a
   Footnotes step now, and the Read page's floating offer is gone; /desk's
   and the Sheets' offers stay until Phase 13. Meanwhile: that.
   Recommendation: as built.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q133. Continue reading left Notes** (NX-12). Notes no longer starts
   with it; the passage picker's first row is the way back. /notebook's
   section and Home's card stay until Phases 9 and 7. Meanwhile: that.
   Recommendation: as built.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q134. Three lines of /privacy name keys nothing writes now** (DI-17,
   NX-07): `lit-desk-home` (where the notebook is kept), `lit-desk-remind`
   (the reminder put off), and `lit-desk-note-font` (the notes' lettering).
@@ -1768,6 +1918,9 @@ Entered by the run:
   Meanwhile: that. Other choice: clear the old values when a page loads.
   Cost: a few lines. Recommendation: BVJ drops the three lines, then the
   test's list goes; not a material change, so the date stays.
+  **Checkpoint A** (BVJ, 2026-11-28): yes. The three lines are gone and the
+  storage test names none (3d8341dd); not a material change, so the date
+  stays.
 - **Q135. The sync's leftovers** (NX-15). The sync is outside this run, so
   its status line keeps today's words, and its stopped or waiting dot
   still names places that are gone (the minimized tab, the Notebook
@@ -1776,6 +1929,9 @@ Entered by the run:
   `stopped-notice.js`, and the sync's doc; two sync tests fake a Settings
   tab. Meanwhile: untouched. Recommendation: a session on the sync after
   the run, with NX-15's words.
+  **Checkpoint A** (BVJ, 2026-11-28): yes. A session on the sync after the
+  run, with NX-15's words. The run reads that as moving AC-13, AC-17, and
+  NX-15 to the session, so Phase 13 changes no sync code or notice.
 - **Q136. A pinned footnote's link from 1100px** (WB-18, WB-21). The
   page's footnote list leaves the flow there, so a pinned footnote's link
   (a Notes row, or a change notice's “Show in the text”) opens the
@@ -1783,11 +1939,14 @@ Entered by the run:
   the page's list as before. Meanwhile: that. Recommendation: as built
   until part two's WB-21. Part two built WB-21 (2106840a): a footnote's “In the
   notes ↓” does the same.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”), with
+  the link's words Q184 gave: “In the footnotes ↓.”
 - **Q137. All settings has no row in the title menu** (BS-21). The
   record's table gives the Settings tab's link to All settings no home;
   the Display tray's foot reaches /settings for every reader. Meanwhile:
   no row. Other choice: an “All settings” row in the menu. Cost: one row.
   Recommendation: as built.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 
 - **Q138. What gives way between 1100 and 1200** (SZ-13, SZ-20). The
   record puts footnotes and notes in “the 320 margin, beside the line” from
@@ -1812,6 +1971,7 @@ Entered by the run:
   Other choice: one leave step there for every floating panel. Cost: a
   small change shared by every panel. Recommendation: as built, since the
   record's motion names the opening.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q140. The verse number's target** (BS-01). A verse number is about 12
   pixels wide (24 with its invisible target), under the record's 36 for
   anything pressed; a target inside a line of text is excused by WCAG.
@@ -1823,6 +1983,7 @@ Entered by the run:
   with part three's touch work. Part three left it as it was (0c4c37ec):
   a finger's tap on the number opens the five, so it stays for a real
   phone (“What the build can't check”).
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q141. “In the notes ↓” on every footnote** (RP-16, WB-21). It shows on
   every margin footnote and popover: where the Notebook panel runs it opens
   the Footnotes tab at the note, elsewhere it goes to the chapter's list on
@@ -1830,17 +1991,21 @@ Entered by the run:
   that. Recommendation: as built. Done (0c4c37ec): under 1100px without
   Study it opens the Go deeper sheet, or a tablet's panel, at its note
   (Q174).
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”), with
+  the link's words Q184 gave: “In the footnotes ↓.”
 - **Q142. Study's help page, reworded** (BS-18, DI-23). Pin's paragraph
   drops the margin note's case; the footnotes paragraph says a letter opens
   its footnote “in the margin beside its line, or over the text where there
   is no margin”; the widths paragraph says “drag the text's left edge, and
   the edge between the text and the Notebook.” Meanwhile: those words.
   Recommendation: keep; Phase 13 reads all of help again.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q143. The lines' names** (DI-23, SZ-16). With the notes on the right,
   the two lines a reader drags are the text's left edge, “Resize the text,”
   and the edge between the text and the Notebook, “Resize the text and the
   Notebook”; the record still speaks of a line at “their notes' margin.”
   Meanwhile: those two names. Recommendation: keep.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q144. The notes' look** (RP-19, RP-20, RP-22). A note lies on
   `--color-own-tint`, sunshine at 20% by day and 12% at night (its
   faintest words 4.96:1 and 5.31:1), with a 3px sunshine bar, which is
@@ -1872,6 +2037,7 @@ Entered by the run:
   in Checkpoint A's fixes (dce4228c): it centers on the text, the Notebook
   open, minimized, or closed. Other choice: the window's center. Cost:
   none now. Recommendation: as built.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Settled by the build”).
 - **Q148. This verse across chapters** (BS-08, BS-20, RP-22; Q121). Until
   the reader picks a verse, This verse follows the verse being read, into
   each chapter read on into; a picked verse stays, and Go deeper's “This
@@ -1879,6 +2045,7 @@ Entered by the run:
   failed to load and stop at the page's ends; Footnotes keeps another
   chapter's note until the chapter in view changes; revealing a pin there
   leaves the address alone. Meanwhile: that. Recommendation: as built.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q149. Share… and the other flyouts** (BS-07). The record lists Share…
   with Share text…, Share image…, and Print…, which may mean a row whose
   three open under it in place. Share… is a flyout, as Add to sheet… and
@@ -1892,6 +2059,7 @@ Entered by the run:
   “Bookmark,” with “Add bookmark” among Bookmark's choices for the kind a
   verse lacks; “Add note” appears nowhere. Meanwhile: that.
   Recommendation: as built.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q151. The menu's smaller calls** (BS-02 to BS-05, BS-09). Highlight
   takes the last color the notebook holds, with no new setting; on a verse
   already highlighted it writes nothing and shows the choices. “Print…”
@@ -1901,6 +2069,7 @@ Entered by the run:
   above its verse grows upward (E179); both panels are 420 wide, since at
   380 the top row takes two lines. Meanwhile: that. Recommendation: as
   built.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q152. An introduction keeps Phase 4's placement** (SZ-13, SZ-20).
   Nothing is drawn in an introduction's margin, so it keeps the rule by
   which the margin gives way first and then the column centers, as
@@ -1910,6 +2079,7 @@ Entered by the run:
   20px at 1100 to 1119 and adds a 59px step at 1100. Recommendation: as
   built, until introductions use their margin; then move introductions
   and articles together.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q153. OpenDyslexic at Large and Extra large near 1100** (SZ-17, SZ-20;
   Q146). Their 45 characters (784 and 901 pixels) leave no room for the
   whole margin until about an 1173 and a 1290 window. Meanwhile: the
@@ -1922,6 +2092,7 @@ Entered by the run:
   and leaves Study no room for its bookmark marks), or centered until the
   margin can hold a footnote, which CSS can't say simply. Recommendation:
   as built.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q154. The end notice prints in Chrome too** (OS-08). The credit
   line and the address print once at the end for a browser that can't
   draw page margins, and CSS can't tell which browsers can, so Chrome
@@ -1929,20 +2100,24 @@ Entered by the run:
   always printed (4c6c2447). Other choice: hide the end notice where margin
   boxes work, which needs a test CSS doesn't have. Recommendation: as
   built; the license asks for the notice, and a second copy is harmless.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q155. A chapter's heading isn't printed** (OS-04, OS-06). The head
   names the passage on every page and the drop numeral opens the text, so
   the heading row is hidden on paper; an introduction keeps its title.
   Meanwhile: that. Other choice: a “John 1” title over the numeral.
   Recommendation: as built.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q156. A long footnote breaks across columns and pages** (OS-11,
   OS-13). It runs on, whole, rather than being held together and leaving
   a gap (E178's rule). Meanwhile: that. Other choice: `break-inside:
   avoid` on each note, which leaves gaps as long as the note.
   Recommendation: as built.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q157. Page 1's number** (OS-10). It is the first line of the centered
   foot, at the foot's size, over the address and the credit line.
   Meanwhile: that. Other choice: a box of its own, larger.
   Recommendation: as built.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q158. The printed size, on a real printer** (OS-02). 12pt refit to
   Source Sans 3's letter height is 12.8pt (its small letters stand 0.484
   of the em, the proposal's face 0.516). Meanwhile: 12.8pt.
@@ -1952,6 +2127,7 @@ Entered by the run:
   foot stay in Fraunces and Source Sans 3. Meanwhile: that. Other choice:
   the head and foot follow the reader's face too. Recommendation: as
   built.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q160. What the glossary's and an article's head say** (OS-05, OS-06).
   They have no passage. Meanwhile: the page's title alone across the head
   (“Glossary”; an article's title, which at its longest needs the head's
@@ -1959,6 +2135,7 @@ Entered by the run:
   and page numbers as a chapter. Other choice: the translation's name at
   the center, as a chapter has, with a short title or none at the left.
   Recommendation: as built.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q161. /apps at night sits on the site's night** (BP-11). Its
   stylesheet is the LSC site's, unchanged, and leaves the page's color to
   the site; main's night page was #1D1D1F, Featherboa's is #111411, so
@@ -1970,6 +2147,7 @@ Entered by the run:
   own file), which keeps its bands' step but draws a seam at the header
   and the footer. Recommendation: as built; moving /apps to Featherboa's
   colors is BDR's and BVJ's later change on both sites.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q162. The first screen's two lines at two sizes** (FR-02, SZ-01). The
   record sets BVJ's claim and question in large, light Fraunces; both at
   the Headline size fill a 1440 by 900 window before the name. Meanwhile:
@@ -2002,6 +2180,7 @@ Entered by the run:
   note on /john-1/. Other choice: load the Read page's tools on Home,
   which makes Home a chapter for Continue reading and for Study's marks.
   Recommendation: as built.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q165. Home's words that aren't the old page's** (FR-13, FP-24,
   NX-22). The panels and the questions keep the old page's words, and the
   Study panel takes /read's old Study Desk card's (“The whole New
@@ -2016,6 +2195,12 @@ Entered by the run:
   tour”; and two headings only a screen reader hears name the pairs
   (“Three words in the LIT”) and the panels (“Ways in”). Meanwhile: as
   written. Recommendation: BVJ words them at the review.
+  **Checkpoint A** (BVJ, 2026-11-28): “Keep most. ‘Read a chapter’ is
+  outdated. You can decide what to do with that, and I’ll edit it later if
+  needed.” The run's call: one row, “Read a book,” whose line says what the
+  two did (any chapter, with its footnotes, key terms, and linked
+  references, reading on into the next, with nothing to set up)
+  (ada80946). The rest stays.
 - **Q166. The letter at the reading width, and the callout gone** (FR-10,
   BP-14). Meanwhile: the letter, every line as on `main`, is one column at
   the reading width in the Scripture size, “Hi there. I'm Brandon.” at the
@@ -2026,12 +2211,14 @@ Entered by the run:
   pairs and “Read John 1” is the page's one filled button. Other choice:
   keep the callout's line between the letter and the pairs.
   Recommendation: as built.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q167. The panels' grid** (FR-13, CO-08). Meanwhile: three across from
   820px and one column on a phone; with the Study preview two by two from
   820 and four across from 1100. “Ways to read” lies on the page's tint,
   the other three on their seasons' colors under white words. Other
   choice: four across from 820 with the preview, each about 170px wide.
   Recommendation: as built.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q168. Fraunces's look** (OP-01, BP-13). Meanwhile: the specimen's
   starting settings, headings at softness 50 with the wonk on and
   numerals at softness 100 (`--fraunces-heading` and
@@ -2054,6 +2241,13 @@ Entered by the run:
   the action “Copy text” everywhere, the computer's menu too, which reads
   better beside “Copy link” in the phone's row. Cost: one word and its
   tests. Recommendation: BVJ's call; “Copy text” everywhere reads best.
+  **Checkpoint A** (BVJ, 2026-11-28): “It should be ‘copy’ because it’s
+  supposed to open the next options of Copy text, copy link, or copy with
+  footnotes. Don’t have it auto copy on that first click. It should always
+  open the three options.” Copy now copies nothing itself and opens its
+  three choices everywhere, with a mouse or a finger, with Study on or off,
+  and the flat five are gone (13e1a1b0). The record's phone list changes
+  with it (`SITE-FEATHERBOA.md`, “Decided at Checkpoint A”).
 - **Q171. The phone's five, laid out** (PH-16, PH-18). Four across with
   their icons need 384 pixels on a 390 phone, and the sheet holds about
   370. Meanwhile: two pairs in exact halves, Copy beside Copy link and
@@ -2069,6 +2263,9 @@ Entered by the run:
   shared panel's sheet now runs under 700px, the record's phone width (it
   was 640 and under). Other choice: by width alone, the five under 700
   whatever the pointer. Recommendation: as built.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”), as
+  Q170 changed it: the five are gone, and a finger's panel with Study off
+  is Copy across the top, then Share text… and Share image… beneath it.
 - **Q173. How a phone's verse and footnote sheets behave** (PH-21, MO-04,
   SZ-18). Meanwhile: neither is modal. The page dims behind them, but the
   dim takes no taps, so a tap on another verse extends the range and a tap
@@ -2110,16 +2307,20 @@ Entered by the run:
   choice: the same grip and drag on both, so every sheet behaves as one
   family. Cost: small, since `bottom-sheet.js` has both. Recommendation:
   do it in Phase 13's pass over small screens.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”):
+  Phase 13a's pass over small screens, with Q194.
 - **Q176. The dim behind every sheet** (PH-11, MO-04; settles Q46).
   Meanwhile: `--color-scrim` in `tokens.css`, 40% black by day and night,
   under the menu's sheet, the picker's, and part three's. Other choice: a
   darker dim at night. Recommendation: as built.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q177. How fast the phone's bars go** (MO-03). The record's Settled
   speed is 180ms. Meanwhile: the bars slide 8 pixels and fade, going at
   two thirds of it (120ms, `--dur-settled-out`) and coming back at 180; a
   faded bar takes no taps, so a tap there reaches the text, and focus
   inside one brings both back; with reduced motion they show and go at
   once. Other choice: 180 both ways. Recommendation: as built.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q178. A verse's first word joined by dashes, on a 320 phone** (SZ-18).
   A verse number shares one unbreakable line with its verse's first word
   (`.vglue`, so a number never ends a line alone). Where that word is a
@@ -2141,6 +2342,10 @@ Entered by the run:
   notes' anchors (`desk-anchor-dom.mjs`), which read the drawn text, see
   the same letters, so their tests must stay green as they are.
   Recommendation: (b).
+  **Checkpoint A** (BVJ, 2026-11-28): yes. A number is glued to its first
+  word's first piece, up to and including the first dash, in eleven verses;
+  the letters drawn, the notes' anchors, and the alignment are unchanged
+  (71d46a0a).
 - **Q179. A phone's sides under 360px, and words wider than any column**
   (SZ-18). Meanwhile: 24 at each side from 360 to 699px on the Read page,
   the glossary, and an article, and on every page laid out on `--gutter`
@@ -2159,6 +2364,7 @@ Entered by the run:
   such words broken inside a letter run there, which the fonts' rule
   (`src/styles/CLAUDE.md`, rule 4 of the reader font's list) keeps for
   runs that aren't words. Recommendation: as built.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q180. The panels of text at the Margin size, and runs joined by
   slashes** (SZ-06, SZ-07, RP-27, PH-21). A footnote's popover, its margin
   note, and a phone's footnote sheet, with a key term's card and a
@@ -2178,6 +2384,9 @@ Entered by the run:
   slash between letters (`<wbr>`, which copying leaves out) where
   footnotes are drawn. Cost: a few lines and their tests.
   Recommendation: the Margin size as built, and the `<wbr>`.
+  **Checkpoint A** (BVJ, 2026-11-28): yes. A slash between two letters in a
+  footnote takes a break after it where `[slug].astro` draws the notes
+  (`breakSlashRuns`, 71d46a0a); web addresses and links are left alone.
 - **Q181. The app's button has three names** (CT-04). Home's apps panel
   says “Get the apps,” the phone's banner “Get app,” both as on `main`,
   and the menu sheet, the footer, and the launch window “Get the app,” the
@@ -2186,12 +2395,20 @@ Entered by the run:
   “LIT Bible” and its line, so it is measured at 320 when it changes.
   Recommendation: “Get the app” on all three, if the banner keeps one
   line at 320.
+  **Checkpoint A** (BVJ, 2026-11-28): yes, “as long as the banner still
+  fits a 320 phone on one line.” Home's panel says “Get the app”
+  (ada80946). The banner doesn't fit: at 320 its “LIT Bible” wraps, 1.8
+  pixels short, so it keeps “Get app” (afe4ba53). **Open again, for
+  Checkpoint B**: the banner's gaps at 8 in place of 12 make room for “Get
+  the app”; or the banner keeps “Get app.”
 - **Q182. The front page's name in three links** (CT-01, CT-04, CT-05).
   The 404 says “Go to the home page,” and the two thank-you pages “Back to
   the homepage,” as on `main`; the header names its way there “Home”
   (PH-01). Meanwhile: as they are. Other choice: “Go to Home” on all
   three, the verb and then the page's name. Cost: three labels.
   Recommendation: “Go to Home.”
+  **Checkpoint A** (BVJ, 2026-11-28): yes. “Go to Home” on the 404 and both
+  thank-you pages (ada80946).
 - **Q183. Links that read as phrases keep their articles** (CT-01, CT-05;
   extends Q165). The rule's examples are commands (“Add note,” “Copy
   verse,” “Print sheet”), and the record's own links keep their articles
@@ -2207,12 +2424,17 @@ Entered by the run:
   Commitments”), which reads clipped where a link ends a paragraph, and
   “I'm just a person” answers its question's joke. Cost: ten labels.
   Recommendation: as built, the rule written down as the commands'.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”); its
+  example “Read a chapter” has left Home (Q165).
 - **Q184. “In the notes ↓” calls footnotes notes** (CT-15). The record's
   own label, at a margin footnote's foot and under Home's “Conversation”
   note, uses “notes” for the translation's footnotes, which its rule
   keeps for the reader's own. Meanwhile: the record's words. Other
   choice: “In the footnotes ↓.” Cost: one label and its tests (fourteen
   mention it). Recommendation: “In the footnotes ↓.”
+  **Checkpoint A** (BVJ, 2026-11-28): yes. “In the footnotes ↓” under a
+  margin footnote and Home's note (ada80946), and in the comments and docs
+  that quote it (02fd44be).
 - **Q185. Home's “Open Study”** (CT-09, ST-15; extends Q165). The record
   makes every way into Study the verb with its passage (“Study Romans
   8”), and the link “only ever opens a passage”; Home's Study panel has no
@@ -2220,6 +2442,8 @@ Entered by the run:
   “Open Study.” Other choice: “Study John 1,” the passage Home's first
   screen shows, opening Study there. Cost: one link. Recommendation:
   “Study John 1.”
+  **Checkpoint A** (BVJ, 2026-11-28): yes. “Study John 1,” opening Study at
+  John 1 (ada80946).
 - **Q186. The “Conversation” note's shadow** (SU-05, FR-09; extends
   Q163). Home draws the note as a margin footnote is drawn, with the float's
   shadow and its 10-pixel corner, but it never closes; the record's one
@@ -2245,12 +2469,15 @@ Entered by the run:
   Other choice: the article page without its box, its magnifier opening
   the header's strip as on /about. Cost: the box and its rules.
   Recommendation: remove the article page's box; keep the index's.
+  **Checkpoint A** (BVJ, 2026-11-28): yes. The article page's box is gone
+  (ada80946); /articles keeps its own.
 - **Q189. The Greek tab shows no count until it opens** (SE-07). “Every
   tab shows its count”; the Greek's search downloads its index (5.8 MB)
   only when its tab is chosen, so its tab has no number until then.
   Meanwhile: that. Other choice: count the Greek with the other tabs,
   which downloads the index for every search with Study on. Cost: the
   download. Recommendation: as built.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q190. The search tray keeps its two menus** (SE-06, SE-31). The
   header's tray has “All books” and a menu of kinds (“All results,”
   “Chapters about it,” and the rest), and its count line names verses
@@ -2259,6 +2486,7 @@ Entered by the run:
   underlined, books in Bible order), which it has. Meanwhile: as Phase 6
   left it. Other choice: the tray with /search's tabs. Cost: the tray's
   room, which is a dropdown's. Recommendation: as built.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q191. An introduction's way back, and chapter 1's chevron** (WB-40,
   WB-41). The record ends an introduction with “Mark 1 →” and opens
   chapter 1 with “Introduction to Mark →.” Meanwhile: an introduction
@@ -2267,6 +2495,7 @@ Entered by the run:
   arrows stopped standing in for icons (CT-18). Other choice: the way on
   alone at an introduction's foot. Cost: one line of the template.
   Recommendation: as built.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q192. The header's menus and the picker close at once** (MO-06;
   extends Q139). Leaving takes two thirds of arriving, and the leaving
   speeds are tokens (`--dur-quick-out`, 80ms), but the header's menus, the
@@ -2274,6 +2503,7 @@ Entered by the run:
   Q139. Other choice: a leave for the header's menus and the picker,
   which close by a class and could fade. Cost: a few rules, and a menu
   kept in the page until it has faded. Recommendation: as Q139.
+  Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
 - **Q193. The poetry and chiasm indents** (SZ-12). A poetry quotation
   (`blockquote.hbq`) sits 9.6 pixels in, with 15.2 to its rule and 9.6
   and 14.4 above and below it; 1 Corinthians 11's chiasm, in a footnote,
@@ -2282,6 +2512,10 @@ Entered by the run:
   and 16 below; the chiasm 16, 32, 48, and 64, each a step and still even.
   Cost: two rules, and the poetry's verse numbers checked in Luke 1 and
   Romans 3. Recommendation: the steps.
+  **Checkpoint A** (BVJ, 2026-11-28): yes. A poem sits 8 in, 16 to its
+  rule, 8 above and 16 below; the chiasm steps 16, 32, 48, and 64, its
+  lines 4 apart (were 2.4) with an 8 gap; a poem's numbers now end exactly
+  at its rule, where they were 0.4 pixels short (71d46a0a).
 - **Q194. The verse menu, a key term's card, a reference's preview, and
   a tooltip appear at once** (MO-02). Quick is for “menus, popovers,
   tooltips”: a fade and a 4-pixel rise toward the trigger, which the
@@ -2292,6 +2526,8 @@ Entered by the run:
   opening and none when one panel replaces another, as the phone's
   sheets do. Cost: a few lines in `lit-panel.js` and one rule.
   Recommendation: the rise, in Phase 13's pass.
+  **Checkpoint A** (BVJ, 2026-11-28): yes, in Phase 13's pass over small
+  screens (13a), with Q175.
 - **Q195. A floating panel's name at Label** (SZ-04, SZ-08). The record's
   Subhead is for “panel and pane titles.” Meanwhile: the Notebook
   panel's and Study's panes' titles at Subhead in Fraunces (Q124), and
@@ -2420,7 +2656,11 @@ with its last commit when done; never delete a line.
 - [x] Checkpoint A: the public site (the audit's fixes 8f8120fc, 38b13308,
   b4e2308c, 0b3b1521, 34a42c74, 4ad94201, ac755911, 270e94d5, ed02c887,
   00df0212, and 2a713798; its judgments Q181 to Q196; the queue, Q1 to
-  Q196, sent to BVJ by number on 2026-11-28, the run going on meanwhile)
+  Q196, sent to BVJ by number on 2026-11-28, the run going on meanwhile;
+  BVJ's answers the same day: section A's built in 3d8341dd, ada80946,
+  13e1a1b0, 71d46a0a, and afe4ba53, with the docs in 9a732257 and
+  02fd44be; sections C and D approved whole; section B and Q181 still
+  open)
 - [ ] Phase 9: Study's frame (the model, 7ed9170a)
 - [ ] Phase 10: The Notebook place
 - [ ] Phase 11: Sheets, collections, and shared sheets

@@ -789,7 +789,9 @@ panel for the foot of the Study sidebar ("Nothing interrupts the reader").
     it shows the choices of today's "Bookmark ▸" flyout (BVJ, 2026-11-04):
     Remove, Edit, Add another that moves or stays put, and Leave it here.
   - **Copy** copies the text, then offers Copy link and Copy with footnotes,
-    so E39's three copies stay together.
+    so E39's three copies stay together. (Changed at Checkpoint A: Copy
+    copies nothing itself and opens its three choices; "Decided at
+    Checkpoint A.")
   - **Note** opens the editor.
 - **Rows below**: Add to sheet…, Add to collection…, Share… (Share text…,
   Share image…, and Print), and **Show in Notebook last**, the one-press
@@ -802,7 +804,9 @@ panel for the foot of the Study sidebar ("Nothing interrupts the reader").
   15 draws it as a sheet at the thumb with Copy text, Copy link, Share
   text…, Share image…, and Copy with footnotes, and **revisits Share**
   (“7, yes, with revisiting share at 15”): on a phone its two actions stand
-  alone, with no Print ("The phone").
+  alone, with no Print ("The phone"). (Changed at Checkpoint A: Copy
+  across the top, opening its three choices, then Share text… and Share
+  image…; "Decided at Checkpoint A.")
 
 This replaces E39's "Copy text" split row and the Share flyout as the
 menu's layout, and E112's order of the Notebook's rows.
@@ -1210,7 +1214,9 @@ thumb. Claude recommended it with ten adjustments, and BVJ took them all
   **Copy with footnotes**. The names are the computer's, by BVJ's rule that
   an action has one name everywhere (2026-09-29; E39, E111); the proposal's
   were Copy, Link, Share, and Image. In OpenDyslexic a label may take two
-  lines. The selection panel matches, as today.
+  lines. The selection panel matches, as today. (Changed at Checkpoint A: Copy
+  across the top, opening Copy text, Copy link, and Copy with footnotes,
+  then Share text… and Share image…; "Decided at Checkpoint A.")
 - **Share, revisited** (as BVJ asked with proposal 11): on a phone, Share
   text… and Share image… stand on their own, with no "Share…" group and no
   Print, since the phone's own share sheet offers printing. The computer
@@ -2710,28 +2716,86 @@ section above, this one holds.
 - **New addresses**: `/license`, `/colophon`, `/settings` for All
   settings, `/study/help` for the help page, and `/whats-new`.
 
+## Decided at Checkpoint A (2026-11-28)
+
+BVJ answered the build's first checkpoint (`SITE-FEATHERBOA-BUILD.md`,
+"The queue"): the questions that needed words or a go-ahead one by one,
+and what the run built as recommended or the build settled approved
+whole. These are the ones that decide the design; where one differs from
+a section above, this one holds.
+
+- **Copy opens its three choices, always** (BVJ: “Don’t have it auto copy
+  on that first click. It should always open the three options.”). Copy
+  copies nothing itself: a press opens Copy text, Copy link, and Copy with
+  footnotes beneath it, in the verse menu and the selection panel, with a
+  mouse or a finger, with Study on or off. A phone's verse sheet ("Beside
+  the text") is Copy across the top, then Share text… and Share image…
+  side by side, three buttons where it held five; "The verse menu"'s
+  “Copy copies the text, then offers Copy link and Copy with footnotes”
+  no longer holds.
+- **A footnote's way to the chapter's list is “In the footnotes ↓,”**
+  since the record keeps "notes" for the reader's own.
+- **The front page is "Home" wherever a link names it**: “Go to Home” on
+  the 404 page and the two thank-you pages. Home's Study button says
+  “Study John 1” and opens Study there, the verb with its passage like
+  every other way in, and "Ways to read" is one row, “Read a book,” since
+  BVJ called “Read a chapter” outdated.
+- **The app's button is “Get the app,”** Home's apps panel included. The
+  phone's banner keeps “Get app” for now: BVJ's yes held “as long as the
+  banner still fits a 320 phone on one line,” and the longer words wrap
+  its title there ("Open," below).
+- **An article page draws no search box of its own**: the header's
+  magnifier takes the reader to search, and /articles keeps the filter on
+  its list.
+- **The Display tray's close button is “Close Display.”**
+- **Read View's hidden verse numbers no longer reach a chapter's page**: a
+  reader who hid them there sees them again and turns them off once, since
+  a hidden number is too small for a finger to open the verse menu.
+- **A verse's number keeps to its first word's first piece**: where the
+  first word is a run joined by dashes (“Then—unexpectedly—there,” Matthew
+  8:24), the number is held to the run up to its first dash, so the rest
+  can wrap on a 320 phone.
+- **A footnote's run joined by slashes**
+  (“affliction/oppression/suffering/distress”) breaks after a slash
+  between letters, never inside a word.
+- **Poetry and the chiasm are on the spacing scale**: a poem 8 in and 16
+  to its rule; 1 Corinthians 11's chiasm 16, 32, 48, and 64 in.
+- **The small panels rise on a first opening**: the verse menu, a key
+  term's card, a reference's preview, and a tooltip take Quick's fade and
+  4-pixel rise when they open, and none when one replaces another. The
+  menu's and the picker's sheets take the grip and drag the others have.
+  Both come in the build's pass over small screens (Phase 13).
+- **The colophon says nothing about who makes the site** (“Drop it”), and
+  the glossary's third paragraph is Claude's draft (“yes”).
+- **The launch's words and times, and Study's stage at launch, are decided
+  in Study Desk Phase 6** (`STUDY-DESK.md`, "Before launch"), as is
+  /privacy's line for the news marks; the build supplies none of them.
+  The What's New drafts stay for that phase to review (“keep for now”).
+- **Old-style figures and a smaller Fraunces file** are cut with fonttools
+  once Fraunces's settings are settled.
+- **Everything else the run built as recommended, and everything the
+  build settled** (the checkpoint's sections C and D), is approved
+  (“Sections C and D from checkpoint A are approved.”).
+
 ## Open
 
 - **Fraunces's settings**, adjusted on the preview from the starting
-  values above.
+  values above. The cut of its file, and of a Source Sans 3 file with
+  old-style figures, waits for them.
 - **What else names Inter**, beyond the two settled: the verse image's
   name and address take Source Sans 3 ("Off the screen"), and the margin
   notes' Plain face goes with Playpen Sans ("The reading page"). A search
   of the code when it is built answers it; /apps keeps it (above).
-- **Whether Source Sans 3 has the SBLGNT's text-critical signs**, and
-  whether its served file has old-style figures ("Sizes, space, and the
-  measure").
-- **The glossary's third opening paragraph** ("The glossary and
-  articles"), asked at the build's review (BVJ: “ask me at the review”).
-  Claude's draft, for BVJ to approve or rewrite: “As you look through the
-  entries below, you’ll find the traditional word on the left and, on the
-  right, what the LIT Bible uses in its place most often (it can change
-  based on context). Under them is the Greek behind it.”
-- **The colophon's sentence about how the site is made** ("The dares,"
-  ix), asked at the build's review (BVJ: “You can draft it, but we'll see
-  what is decided”).
-- **The What's New page's words**: its three entries, and the launch's
-  announcement, drafted in the build.
+- **Whether Source Sans 3 has the SBLGNT's text-critical signs** ("Sizes,
+  space, and the measure"). Its served file has no old-style figures, so
+  one that has them is cut (above).
+- **The phone banner's button**: “Get the app” with the banner's gaps at
+  8 in place of 12, or “Get app” (the queue, Q181).
+- **The choices to look at on the preview**: the checkpoint's section B
+  (the queue).
+- **The What's New page's words and the launch's**: the entries drafted in
+  the build, the launch's announcement and its set times, and Study's
+  stage, all decided in Study Desk Phase 6 (above).
 
 When a part is built, its rules go into the area file for its code
 (`src/styles/CLAUDE.md` for fonts), and this file keeps the decisions and
