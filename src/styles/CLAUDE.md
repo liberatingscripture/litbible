@@ -304,11 +304,11 @@
      text face's own at that size.
   3. **Read View used to keep its own three settings** (`lit_rm_fontSize`,
      `lit_rm_lineHeight`, `lit_rm_markers`). The pre-paint script still reads
-     them as fallbacks and the tray deletes each on change, the same
-     arrangement as `dyslexic-font`. Don't drop the fallbacks.
-     `lit_rm_markers`, after `lit-read-numbers`, is now the chapter page's
-     numbers fallback (rule 6), deleted when its switch is set. Focus mode
-     retired with Read View, and `lit_rm_focus` with it (WB-42).
+     the first two as fallbacks and the tray deletes each on change, the same
+     arrangement as `dyslexic-font`. Don't drop those two. Its numbers
+     (`lit_rm_markers`, and `lit-read-numbers` after it) no longer carry
+     over (rule 6). Focus mode retired with Read View, and `lit_rm_focus`
+     with it (WB-42).
   4. **A hidden verse number or footnote letter on a chapter's page is still a
      control and a scroll target** (the verse menu's button, `#v16`, a
      footnote's backlink), so it is clipped rather than removed, stays in the
@@ -329,16 +329,16 @@
      (`.desk-lit[data-vn="off"]`). A new rule keyed on the page's switch
      needs the same `:not([data-own-marks])`.
   6. **Verse numbers were one setting per view** (owner, 2026-09-30) until
-     Read View retired into the chapter's page (Featherboa's Phase 4). As one
-     switch, hiding numbers to read a book straight through had also hidden
-     them in Chapter View, where (rule 4) a hidden number is a 1px box a
-     finger can't tap, and the verse menu vanished from touch screens with
-     nothing on the page saying why. Now one page reads `lit-verse-numbers`
-     (stored only when off), then Read View's `lit-read-numbers`, then
-     `lit_rm_markers`, so a reader who hid them for a whole book keeps that
-     until the switch is next set, which deletes both (no reader setting is
-     lost: `SITE-FEATHERBOA-BUILD.md`, Phase 4). Such a reader meets the
-     old cost on a touch screen until they turn numbers back on.
+     Read View retired into the chapter's page (Featherboa's Phase 4). Now
+     the page reads `lit-verse-numbers` alone (stored only when off). Read
+     View's own (`lit-read-numbers`, and `lit_rm_markers` before it)
+     carried over until BVJ dropped them at Checkpoint A
+     (`SITE-FEATHERBOA-BUILD.md`, Q89): a reader who hid numbers to read a
+     whole book had them hidden on every chapter's page, where (rule 4) a
+     hidden number is a 1px box a finger can't tap, so the verse menu
+     vanished from touch screens with nothing saying why. Such a reader now
+     sees numbers and turns them off once; the old values a browser holds
+     are left, and nothing reads them.
      **Chapter headings follow the numbers wherever chapters run together**
      (BVJ, 2026-11-05; STUDY-DESK-FIXES.md E29; WB-24 to WB-26): the
      reading page and /desk's LIT pane, where numbers off means one unbroken

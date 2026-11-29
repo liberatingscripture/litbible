@@ -96,7 +96,7 @@ test("every control is the kit's: rows, choices, switches, an icon alone, and a 
   for (const s of tray.querySelectorAll('[role="switch"]')) assert.ok(s.classList.contains("kit-switch"));
   const close = tray.querySelector(".font-tray__close");
   assert.ok(close.classList.contains("kit-icon"));
-  assert.equal(close.getAttribute("aria-label"), "Close display settings");
+  assert.equal(close.getAttribute("aria-label"), "Close Display"); // the tray's own name (queue Q108)
   assert.ok(close.querySelector('svg[data-icon="close"]'));
   assert.ok(tray.querySelector(".font-tray__all").classList.contains("kit-btn--plain"));
   // Every radio group names a setting the tray knows, and so does every switch.
@@ -112,8 +112,9 @@ test("each setting is the attribute and key the head's script stamps before firs
     for (const old of legacy) assert.ok(layout.includes(old), `${old}, a fallback, is not read before first paint`);
     assert.ok(layout.includes(attr) || layout.includes(attr.replace(/^data-/, "")), attr);
   }
-  // Read View's numbers stay the numbers' fallbacks (queue Q89).
-  assert.deepEqual(TRAY_SETTINGS.vn.legacy, ["lit-read-numbers", "lit_rm_markers"]);
+  // Read View's numbers no longer carry over (queue Q89): the numbers read their own key alone.
+  assert.deepEqual(TRAY_SETTINGS.vn.legacy, []);
+  assert.ok(!layout.includes("lit-read-numbers") && !layout.includes("lit_rm_markers"), "Read View's numbers are not read");
 });
 
 // ---------- Behavior ----------
@@ -129,8 +130,7 @@ localStorage.clear();
 root.setAttribute("data-size", "lg");
 root.setAttribute("data-vn", "off");
 localStorage.setItem("lit-size", "lg");
-localStorage.setItem("lit-read-numbers", "off");
-localStorage.setItem("lit_rm_markers", "off");
+localStorage.setItem("lit-verse-numbers", "off");
 initDisplayTray();
 const tray = document.getElementById("fontTray");
 const toggle = document.querySelector("[data-font-toggle]");
@@ -218,14 +218,12 @@ test("Theme sets the attribute and the color scheme, and Auto clears both", () =
   assert.equal(localStorage.getItem("lit-theme"), null);
 });
 
-test("a switch flips its setting; the numbers' switch clears Read View's fallbacks", () => {
+test("a switch flips its setting", () => {
   const vn = tray.querySelector('[data-tray-switch="vn"]');
   vn.click();
   assert.equal(vn.getAttribute("aria-checked"), "true");
   assert.equal(root.hasAttribute("data-vn"), false);
   assert.equal(localStorage.getItem("lit-verse-numbers"), null);
-  assert.equal(localStorage.getItem("lit-read-numbers"), null);
-  assert.equal(localStorage.getItem("lit_rm_markers"), null);
   vn.click();
   assert.equal(root.getAttribute("data-vn"), "off");
   assert.equal(localStorage.getItem("lit-verse-numbers"), "off");

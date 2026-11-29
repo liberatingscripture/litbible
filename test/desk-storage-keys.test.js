@@ -41,13 +41,11 @@ const ALLOWLIST = new Map([
   ["lit-size", "display setting: text size (prose on /privacy)"],
   ["lit-leading", "display setting: line spacing (prose on /privacy)"],
   ["lit-justify", "display setting: Justify (prose on /privacy, justification)"],
-  ["lit-verse-numbers", "display setting: verse numbers in Chapter View (prose on /privacy, what the page shows)"],
-  ["lit-read-numbers", "display setting: Read View's verse numbers, read as the chapter page's fallback since Read View retired and cleared once its switch is set (prose on /privacy, what the page shows)"],
+  ["lit-verse-numbers", "display setting: verse numbers on the Read page (prose on /privacy, what the page shows)"],
   ["lit-fn-letters", "display setting: footnote letters (prose on /privacy, what the page shows)"],
   ["lit-terms", "display setting: term underlines (prose on /privacy, what the page shows)"],
   ["lit_rm_fontSize", "Read View's legacy text size key, read once and moved to lit-size (display settings, prose on /privacy)"],
   ["lit_rm_lineHeight", "Read View's legacy line spacing key, read once and moved to lit-leading (display settings, prose on /privacy)"],
-  ["lit_rm_markers", "Read View's legacy verse-number key, read as the chapter page's last fallback and cleared once its switch is set (display settings, prose on /privacy)"],
   ["lit-shortcuts", "keyboard shortcuts switch (prose on /privacy: whether you have turned keyboard shortcuts off)"],
   ["lit_last_read", "the chapter you last read (prose on /privacy; the record is src/scripts/last-read.js)"],
   ["lit_app_banner_dismissed", "the Android app banner, closed (prose on /privacy)"],
@@ -131,13 +129,9 @@ test("every allowlisted key is still in the code and not already named on /priva
 
 // Keys /privacy still names that the code no longer uses. /privacy's lines are BVJ's words, queued
 // for BVJ to remove; drop each key here when its line goes.
-const NAMED_UNTIL_BVJ_EDITS = new Set([
-  "lit-desk-note-font", // the notes' lettering choice left with Playpen Sans (DI-17)
-  // The first-use card's choice and the backup reminder's "not now" left with
-  // them (Featherboa's Phase 5: the foot line, NX-07 and NX-16).
-  "lit-desk-home",
-  "lit-desk-remind",
-]);
+// Empty since BVJ dropped the last three (lit-desk-note-font, lit-desk-home,
+// lit-desk-remind) at Featherboa's Checkpoint A (queue Q134).
+const NAMED_UNTIL_BVJ_EDITS = new Set([]);
 
 test("every key /privacy names in code is still in the code", () => {
   for (const key of privacyCodeKeys().filter((k) => KEY_START.test(k) && !NAMED_UNTIL_BVJ_EDITS.has(k))) {

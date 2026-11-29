@@ -31,7 +31,7 @@ export const TRAY_SETTINGS = Object.freeze({
   leading: { attr: "data-leading", key: "lit-leading", legacy: ["lit_rm_lineHeight"], fallback: "normal" },
   justify: { attr: "data-justify", key: "lit-justify", legacy: [], fallback: "off" },
   theme: { attr: "data-theme", key: "lit-theme", legacy: [], fallback: "system" },
-  vn: { attr: "data-vn", key: "lit-verse-numbers", legacy: ["lit-read-numbers", "lit_rm_markers"], fallback: "on" },
+  vn: { attr: "data-vn", key: "lit-verse-numbers", legacy: [], fallback: "on" },
   fn: { attr: "data-fn", key: "lit-fn-letters", legacy: [], fallback: "on" },
   terms: { attr: "data-terms", key: "lit-terms", legacy: [], fallback: "on" },
 });
@@ -110,7 +110,7 @@ export function trayHtml({ view = false, justify = false } = {}) {
     { group: "kit-choices font-tray__dots", item: "kit-tab font-tray__dot", inner: () => `<span class="font-tray__dot-mark" aria-hidden="true"></span>`, named: true },
   )}<span class="font-tray__size-a font-tray__size-a--large" aria-hidden="true">A</span></div>`;
   const parts = [
-    `<div class="font-tray__header"><p class="font-tray__heading" id="fontTrayHeading">Display</p><button type="button" class="kit-icon font-tray__close" aria-label="Close display settings">${icon("close")}</button></div>`,
+    `<div class="font-tray__header"><p class="font-tray__heading" id="fontTrayHeading">Display</p><button type="button" class="kit-icon font-tray__close" aria-label="Close Display">${icon("close")}</button></div>`,
     row("fontTrayText", "Text", faces),
     row("fontTraySize", "Size", sizes),
     row("fontTrayLeading", "Line spacing", choices("leading", "fontTrayLeading", TRAY_SPACINGS)),
