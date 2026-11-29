@@ -51,11 +51,29 @@
   max-width: 16em;
 }
 
+/* The question is set apart from the claim (BVJ, Checkpoint A, Q162: "a
+   little something else to set it apart," for BVJ to judge at the next
+   checkpoint): further down, and on a computer indented, as a reply. Not
+   in italic: Home's one italic line is the letter's first (SITE-FEATHERBOA.md,
+   "The dares," viii). */
 .home-question {
-  margin-top: var(--space-5);
+  margin-top: var(--space-7);
   font-size: min(calc(var(--size-title) * var(--heading-scale, 1)), 12.8cqi);
   line-height: var(--leading-title);
   max-width: 20em;
+}
+
+/* The indent waits for a column that holds the longest word beside it; on
+   a phone the room above sets the question apart alone. */
+@media (min-width: 820px) {
+  .home-question {
+    margin-inline-start: var(--space-8);
+  }
+}
+
+/* More room after the question, before the name and John 1 begin (Q162). */
+.home-first__claim {
+  margin-bottom: var(--space-6);
 }
 
 .home-name {
@@ -374,7 +392,9 @@
    The apps' cobalt, the podcast's red, and Study's forest (the season
    bands' values; by night their deeper ones), each under white words. The
    kit's tokens are pinned to white on a panel, so its buttons draw as
-   everywhere else, white on color. "Ways to read" has no color of its own. */
+   everywhere else, white on color. "Ways to read" left at Checkpoint A
+   (BVJ, Q162: Study's panel offers one way, and the Read page is the
+   other). */
 .home-panels {
   margin-top: var(--space-8);
   --panel-apps: #1A4FA0;
@@ -443,27 +463,6 @@
   gap: var(--space-2);
 }
 
-.home-panel__rows {
-  display: grid;
-  gap: var(--space-1);
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.home-row__text {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-width: 0;
-}
-
-.home-row__text > span {
-  color: var(--color-text-2);
-  font-weight: 400;
-}
-
 /* Study draws only on a computer with the preview on: the page's
    pre-paint script sets html[data-desk="on"] there and nowhere else. */
 .home-panel--study {
@@ -474,21 +473,14 @@ html[data-desk="on"] .home-panel--study {
   display: flex;
 }
 
-/* Three panels in a row; with Study's, two rows of two until there is room
-   for four. */
+/* The two panels in a row, and with Study's, the three. */
 @media (min-width: 820px) {
   .home-panels__grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  html[data-desk="on"] .home-panels__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-}
 
-@media (min-width: 1100px) {
   html[data-desk="on"] .home-panels__grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 

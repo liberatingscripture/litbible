@@ -21,7 +21,8 @@ const version = JSON.parse(readFileSync(join(pkgDir, "package.json"), "utf8")).v
 // sixteen are the set "Icons" draws; the rest are the ones the build needs
 // where a typed glyph stood in (▾, ›, the trash), the header's menu, and
 // the phone's verse sheet, whose four across each have an icon (Copy link's
-// and Share image…'s; Phase 5).
+// and Share image…'s; Phase 5), and the mark after a link that opens a new
+// tab, which kit.css draws from this drawing (BVJ, Checkpoint A, Q6).
 const SET = [
   ["read", "book-open"],
   ["notebook", "notebook"],
@@ -47,6 +48,7 @@ const SET = [
   ["menu", "menu"],
   ["link", "link"],
   ["image", "image"],
+  ["new-tab", "external-link"],
 ];
 
 function drawing(file) {

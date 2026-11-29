@@ -112,26 +112,25 @@ const headingText = !bookKey
 <style>
   .scripture-header {
     position: relative;
-    text-align: center;
+    text-align: start;
     margin: var(--space-1) 0 var(--space-2);
   }
 
   /* An introduction's title, and a draft's: Title, a book's or a page's
-     name, as an article's is ("Ten sizes"). Follows the Display tray's text
-     size through --heading-scale (see src/styles/CLAUDE.md). */
+     name, left-aligned as an article's is ("Ten sizes"; BVJ, Checkpoint A,
+     Q97). Follows the Display tray's text size through --heading-scale
+     (see src/styles/CLAUDE.md). */
   .chapter-title {
     font-size: calc(var(--size-title) * var(--heading-scale, 1));
     line-height: var(--leading-title);
     margin: 0;
     padding: var(--space-2) 0;
-    text-align: center;
+    text-align: start;
   }
 
   /* The reading page's title is a chapter heading (reading-page.css draws the
-     row); these undo the centered page title, at every width (the phone's
-     rules, below, hide it). */
+     row), at every width (the phone's rules, below, hide it). */
   .scripture-header--reads-on {
-    text-align: start;
     margin: var(--space-2) 0 var(--space-3);
   }
 
@@ -142,7 +141,6 @@ const headingText = !bookKey
     font-weight: 500;
     line-height: 1.2;
     padding: 0;
-    text-align: start;
     font-variation-settings: var(--fraunces-heading);
   }
 

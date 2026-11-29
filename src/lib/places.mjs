@@ -135,12 +135,13 @@ export const LEGAL = deepFreeze([
 ]);
 
 /**
- * Two more pages in no place that the footer links, before those two: the
- * What's New page (HD-33), which no menu lists (HD-30), and the colophon
- * (DA-04).
+ * Three more pages in no place that the footer links, before those two:
+ * Search (BVJ, Checkpoint A, Q27), the What's New page (HD-33), which no
+ * menu lists (HD-30), and the colophon (DA-04).
  * @type {readonly Row[]}
  */
 export const FOOTER_PAGES = deepFreeze([
+  { key: "search", label: "Search", href: "/search" },
   { key: "whats-new", label: "What’s new", href: "/whats-new" },
   { key: "colophon", label: "How this site is made", href: "/colophon" },
 ]);
@@ -149,8 +150,9 @@ export const FOOTER_PAGES = deepFreeze([
  * Pages in no menu, by path: the name the line under the header gives each,
  * and for a page inside another (a thank-you page, a step of the account),
  * that page's address, so the name leads back to it. /search, /app-support,
- * /unsubscribe, and the thank-you pages are in no menu either; the record
- * doesn't place them (the queue's entry says so).
+ * /unsubscribe, and the thank-you pages are in no menu either (BVJ,
+ * Checkpoint A, Q27): /search is in the footer, and /app-support is the
+ * apps' own page, which they link.
  */
 const NO_PLACE = deepFreeze({
   "/privacy": { name: "Privacy" },

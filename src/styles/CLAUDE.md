@@ -664,6 +664,16 @@
   close, back, forward, or more, with a name for screen readers; every
   other icon keeps its word. Typed glyphs (× ‹ › ▾ ▸) never stand in for
   one.
+- **A link that opens a new tab carries the set's new-tab mark** after its
+  last word, from one rule in `kit.css` (BVJ, Checkpoint A, Q6), on screen
+  only: `print.css` clears every `::after`'s background, so a mark on paper
+  would hold its room and draw nothing (E215). Punctuation that follows
+  such a link comes before the mark (`.newtab-tail`; `src/lib/CLAUDE.md`,
+  "Every link that leaves the site opens in a new tab"). It keeps off a
+  link that is a picture or an icon, a store button, /apps' body, and a
+  link that draws Study's own mark (`newTabMark`, E71).
+  `test/featherboa-newtab.test.js` holds the rule to the set's drawing and
+  fails on a hand-written link that leaves its punctuation outside.
 - **The tests**: `test/featherboa-kit.test.js` (each control and state,
   the lists alike, no look outside `kit.css`, no `accent-color` outside it
   either (it colors only a form's controls, whatever the selector is

@@ -16,6 +16,9 @@
 // Pure: no fs, no Astro. The hand-written anchors in .astro files can't pass
 // through it (they aren't a string at build time), so they carry the same two
 // attributes by hand; keep the two in step.
+//
+// holdNewTabTails, below, keeps the punctuation after such a link with it,
+// for the new-tab mark kit.css draws (BVJ, Checkpoint A, Q6).
 
 const OWN_HOSTS = new Set(["litbible.net", "www.litbible.net"]);
 
@@ -51,6 +54,38 @@ function withRel(tag) {
   const have = (m[3] ?? m[4]).split(/\s+/).filter(Boolean);
   const merged = [...have, ...wanted.filter((w) => !have.includes(w))];
   return tag.replace(ATTR_RE("rel"), `$1"${merged.join(" ")}"`);
+}
+
+/** Punctuation that closes on the word before it, with no space between. */
+const TAIL_RE = /^[.,;:!?)\]”’]+/;
+const TAIL_OPEN = '<span class="newtab-tail">';
+
+/**
+ * Wraps a link that opens a new tab, with the punctuation that follows it at
+ * once, in `<span class="newtab-tail">`, so the new-tab mark (kit.css) comes
+ * after the punctuation instead of between the link's last word and it (BVJ,
+ * 2026-11-17, of the license's link: "The period should be up against the
+ * '4.0'"; Checkpoint A, Q6). A link followed by a space or a word is left
+ * alone, and so is one already held, so running it twice changes nothing.
+ */
+export function holdNewTabTails(html) {
+  if (!html || !html.includes("_blank")) return html;
+  let out = "";
+  let from = 0;
+  for (const m of html.matchAll(ANCHOR_RE)) {
+    const start = m.index;
+    if (start < from) continue;
+    const tag = m[0];
+    if (attrValue(tag, "target") !== "_blank") continue;
+    const close = html.toLowerCase().indexOf("</a>", start + tag.length);
+    if (close < 0) continue;
+    const end = close + "</a>".length;
+    const tail = TAIL_RE.exec(html.slice(end));
+    if (!tail || html.slice(0, start).endsWith(TAIL_OPEN)) continue;
+    out += html.slice(from, start) + TAIL_OPEN + html.slice(start, end) + tail[0] + "</span>";
+    from = end + tail[0].length;
+  }
+  return out + html.slice(from);
 }
 
 /** Adds target="_blank" and rel="noopener noreferrer" to the external anchors in `html`. */

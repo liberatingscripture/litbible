@@ -16,8 +16,8 @@
    - The footnotes, as the endnote list they already are, each with its letter.
    - The SBLGNT source notice (SblgntNotice.astro) after a chapter or an
      intro: the Greek text's license asks for it.
-   - The reader's text size (as a multiple of 12pt, refit to Source Sans 3's
-     letter height) and accessibility font. The default fonts print as they
+   - The reader's text size (as a multiple of 12pt, BVJ's size, Q158) and
+     accessibility font. The default fonts print as they
      do on the screen: Source Sans 3 for the text, Fraunces for headings
      (Featherboa's Phase 8, SITE-FEATHERBOA.md, "Off the screen").
    - The drop numeral: the chapter's number, a drop capital in Fraunces
@@ -153,15 +153,14 @@
   }
 
   /* The reading surfaces fill the page's text block. Their size follows the
-     Display tray: 12pt at the default, refit to Source Sans 3. Its small
-     letters stand 0.484 of the em and the proposal's face (Literata) drew
-     them at 0.516, so 12pt there is 12 x 0.516 / 0.484 = 12.8pt here, as the
-     screen's reading sizes are refit (tokens.css). */
+     Display tray: 12pt at the default (BVJ, Checkpoint A, Q158: the 12.8pt
+     refit to Source Sans 3's letter height, 12 x 0.516 / 0.484, was "a tad
+     bigger than it needs to be"). */
   .scripture-main {
     max-width: none !important;
     margin: 0 !important;
     padding: 0 !important;
-    font-size: calc(12.8pt * var(--reading-scale, 1)) !important;
+    font-size: calc(12pt * var(--reading-scale, 1)) !important;
   }
 
   /* The layout's widths and gutters give way to the sheet's text block. */
@@ -211,7 +210,7 @@
   }
 
   .scripture-main h3 {
-    font-size: calc(12.8pt * var(--reading-scale, 1)) !important;
+    font-size: calc(12pt * var(--reading-scale, 1)) !important;
     margin: 12pt 0 4pt !important;
   }
 

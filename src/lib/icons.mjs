@@ -10,7 +10,7 @@
 // longer stand in for icons. Both .astro files (src/components/Icon.astro)
 // and client scripts import this module.
 //
-// Lucide's drawing behind each name: read book-open, notebook notebook, sheet file-text, collection library, highlight highlighter, note sticky-note, bookmark bookmark, copy copy, share share, print printer, layout columns-2, new plus, search search, close x, back chevron-left, more ellipsis, forward chevron-right, down chevron-down, up chevron-up, trash trash-2, check check, menu menu, link link, image image.
+// Lucide's drawing behind each name: read book-open, notebook notebook, sheet file-text, collection library, highlight highlighter, note sticky-note, bookmark bookmark, copy copy, share share, print printer, layout columns-2, new plus, search search, close x, back chevron-left, more ellipsis, forward chevron-right, down chevron-down, up chevron-up, trash trash-2, check check, menu menu, link link, image image, new-tab external-link.
 
 /** The drawing inside each icon's 24-pixel box, by name. */
 export const ICONS = Object.freeze({
@@ -38,6 +38,7 @@ export const ICONS = Object.freeze({
   "menu": "<path d=\"M4 5h16\"/><path d=\"M4 12h16\"/><path d=\"M4 19h16\"/>",
   "link": "<path d=\"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71\"/><path d=\"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71\"/>",
   "image": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/><path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\"/>",
+  "new-tab": "<path d=\"M15 3h6v6\"/><path d=\"M10 14 21 3\"/><path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"/>",
 });
 
 /** The five icons that may stand alone on a control ("Icons"). */

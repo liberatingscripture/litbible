@@ -555,6 +555,59 @@
   cursor: not-allowed;
 }
 
+/* ---------- A link that opens a new tab ----------
+   The icon set's new-tab mark after the link's last word, in its color
+   (BVJ, Checkpoint A, Q6; E71's mark, which Site 2.0 drew everywhere as
+   D7 of E132), on screen only: a printed link opens nothing, and print.css
+   clears every ::after's background, so a mark there would hold its room
+   and draw nothing (E215). Kept off a link that is a picture or an icon (it
+   names itself), the Android banner's store button and /apps' body (a
+   store link says where it goes, and the mark made /apps' hero buttons too
+   wide to share a row), and a link that draws Study's own mark (E71, E135)
+   or sits in a LIT pane's chapter heading, whose bar has the one (BVJ,
+   2026-11-16: "It only needs one").
+
+   Where punctuation follows the link, the mark follows the punctuation:
+   holdNewTabTails (src/lib/external-links.mjs) wraps the two in
+   .newtab-tail, and a hand-written link takes the same span (BVJ,
+   2026-11-17: "The period should be up against the '4.0'"). The drawing is
+   src/lib/icons.mjs's "new-tab" at the set's stroke; test/featherboa-
+   newtab.test.js holds the two alike. */
+@media screen {
+  a[target="_blank"]:not(:has(img, picture, .desk-newtab, .desk-open-icon), .kit-icon, .social-links a, .litab__cta, .apps a, .desk-lit__heading a, .newtab-tail > a)::after,
+  .newtab-tail::after {
+    content: "";
+    display: inline-block;
+    width: 0.9em;
+    height: 0.9em;
+    margin-inline-start: var(--space-1);
+    vertical-align: -0.1em;
+    background-color: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 3h6v6'/%3E%3Cpath d='M10 14 21 3'/%3E%3Cpath d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 3h6v6'/%3E%3Cpath d='M10 14 21 3'/%3E%3Cpath d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+
+  /* The held punctuation is the sentence's, so the mark takes a link's
+     color by name. */
+  .newtab-tail::after {
+    background-color: var(--link);
+  }
+
+  /* In a button the button's own gap sets it off. */
+  .kit-btn[target="_blank"]::after {
+    margin-inline-start: 0;
+  }
+}
+
+/* A background draws nothing in forced colors (BA149). */
+@media screen and (forced-colors: active) {
+  a[target="_blank"]:not(:has(img, picture, .desk-newtab, .desk-open-icon), .kit-icon, .social-links a, .litab__cta, .apps a, .desk-lit__heading a, .newtab-tail > a)::after,
+  .newtab-tail::after {
+    forced-color-adjust: none;
+    background-color: LinkText;
+  }
+}
+
 /* ---------- Forced colors ----------
    Backgrounds and shadows draw nothing there, so an edge says what a fill
    said (BA149): every control a button's border, on and chosen ones

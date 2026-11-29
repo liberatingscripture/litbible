@@ -113,8 +113,10 @@ introduction on a phone has the phone's two bars instead
   sheet's own marks when it closes.
 - **The footer** (`SiteFooter.astro`, `footer.css`; HD-36, BS-24): the same
   four places as groups under their names (Study as in the header), then
-  Privacy, the Terms of Use, and the brand marks, with the newsletter beside
-  them from 1100px and under them below that. All of it works without
+  Search, What's New, and the colophon (`FOOTER_PAGES`; BVJ put Search
+  there at Checkpoint A, Q27), Privacy and the Terms of Use (`LEGAL`), and
+  the brand marks, with the newsletter beside them from 1100px and under
+  them below that. All of it works without
   JavaScript. The newsletter's own rules and the license band under the
   footer stay in `global.css`.
 - **Home lies on the page's own color** since Phase 7. `header.css` still

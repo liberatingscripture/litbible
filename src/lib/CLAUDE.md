@@ -348,7 +348,13 @@
   decision. Anchors written by hand in `.astro` files can't pass through a
   string transform, so they carry the same two attributes in the markup; a
   new one needs them too. Check with a scan of built `dist/` HTML for an
-  external anchor missing either.
+  external anchor missing either. **The mark that says so is kit.css's**
+  (`src/styles/CLAUDE.md`, "The kit"), and the punctuation after such a
+  link comes before it: `holdNewTabTails`, run after `openExternalLinks` in
+  `linkRefs` and in the Greek credit (`creditHtml`), wraps the link and the
+  punctuation that follows it in `.newtab-tail` (BVJ, Checkpoint A, Q6). A
+  hand-written anchor followed by punctuation takes the span itself.
+  Notes and a sheet's copy call `openExternalLinks` alone.
 - **"Go deeper" closes every published chapter** (audit X3, owner
   2026-09-28): `GoDeeper.astro`, right after Previous/Next and above the
   notes, with one row per kind that has something (Listen, Read, Key terms,

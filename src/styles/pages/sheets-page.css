@@ -462,15 +462,18 @@
 }
 
 /* A link to another site (a footnote's Isaiah or Deuteronomy, which the linker
-   sends to Sefaria) had Site 2.0's new-tab mark after it, and the paper has no
-   use for one: a box filled with the text color, which print.css clears from
-   every ::after, so on paper it drew nothing and still held 1.2em of the line,
-   a gap before the semicolon that follows the reference (E215). The rule stays
-   so no mark drawn later can do the same, on screen too, so the preview breaks
-   its lines and pages as the paper does. The saved files and Copy never had
-   it: they read the elements, and a pseudo-element isn't one. !important,
-   since a mark is named by the link's target. */
-.sheet-copy a[target="_blank"]::after {
+   sends to Sefaria) takes the kit's new-tab mark on screen (kit.css; BVJ,
+   Checkpoint A, Q6), and the paper has no use for one. Site 2.0's mark was a
+   box filled with the text color, which print.css clears from every ::after,
+   so on paper it drew nothing and still held 1.2em of the line, a gap before
+   the semicolon that follows the reference (E215). The kit's is drawn on
+   screen only; this rule keeps it off the preview too, so the preview breaks
+   its lines and pages as the paper does, on the link and on the punctuation
+   held with it (.newtab-tail, src/lib/external-links.mjs). The saved files and
+   Copy never had it: they read the elements, and a pseudo-element isn't one.
+   !important, since a mark is named by the link's target. */
+.sheet-copy a[target="_blank"]::after,
+.sheet-copy .newtab-tail::after {
   display: none !important;
 }
 

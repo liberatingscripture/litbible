@@ -82,7 +82,9 @@
   padding: var(--space-1) 0;
 }
 
-/* ---------- Privacy, the Terms of Use, and the brand marks ---------- */
+/* ---------- The pages in no place, and the brand marks ----------
+   Search, What's New, the colophon, Privacy, and the Terms of Use
+   (FOOTER_PAGES and LEGAL, src/lib/places.mjs). */
 
 .footer-legal {
   display: flex;

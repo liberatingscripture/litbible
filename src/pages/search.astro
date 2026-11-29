@@ -1,10 +1,14 @@
 ---
 // src/pages/search.astro
 import SearchLayout from "../layouts/SearchLayout.astro";
-import { SEARCH_CREDIT, isExternal } from "../lib/greek-credits.mjs";
+import { creditHtml } from "../lib/greek-credits.mjs";
 
 const title = "Search | Liberation and Inclusion Translation";
 const description = "Search the Liberation & Inclusion Translation (LIT).";
+
+// The Greek tab's credit, drawn as the search box and Study draw it.
+const escapeText = (s: string) =>
+  String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 ---
 
 <SearchLayout
@@ -88,11 +92,7 @@ const description = "Search the Liberation & Inclusion Translation (LIT).";
            nothing to list (search.js). */}
       <div class="greek-help" id="greek-help" hidden></div>
       {/* Who the Greek comes from (BA46): the Greek tab's names and links. */}
-      <p class="greek-credit">{SEARCH_CREDIT.map((p) =>
-        typeof p === "string" ? p
-        : isExternal(p.href) ? <a href={p.href} target="_blank" rel="noopener noreferrer">{p.text}</a>
-        : <a href={p.href}>{p.text}</a>
-      )}</p>
+      <p class="greek-credit" set:html={creditHtml(escapeText)}></p>
     </div>
 
     {/* Select's foot bar (Study preview): "3 chosen · Add to sheet… · Cancel" */}

@@ -57,7 +57,7 @@ test("every row, and the footer's own four, opens a page the site builds", () =>
   for (const place of PLACES) for (const row of place.rows) assert.ok(page(row.href), `${place.label} / ${row.label}: ${row.href}`);
   for (const row of [...FOOTER_PAGES, ...LEGAL]) assert.ok(page(row.href), `${row.label}: ${row.href}`);
   assert.deepEqual(LEGAL.map((r) => r.label), ["Privacy", "Terms of Use"]);
-  assert.deepEqual(FOOTER_PAGES.map((r) => r.label), ["What’s new", "How this site is made"], "HD-33, DA-04");
+  assert.deepEqual(FOOTER_PAGES.map((r) => r.label), ["Search", "What’s new", "How this site is made"], "Q27, HD-33, DA-04");
   for (const row of FOOTER_PAGES) assert.equal(placeOf(row.href).place, null, `${row.label} is in no place (HD-30)`);
 });
 

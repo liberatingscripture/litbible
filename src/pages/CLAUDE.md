@@ -59,13 +59,15 @@ reader. Six things to keep:
 
 Featherboa's Phase 7 (`SITE-FEATHERBOA.md`, "The front page"; FR-01 to
 FR-19; `test/home-front.test.js`). Top to bottom: BVJ's claim and question
-(Fraunces 300; the claim at the Headline size, the question at Title, since
-both at Headline fill the first screen), the name, "A Bible that's FOR
+(Fraunces 300 with the wonk; the claim at the Headline size, the question at
+Title, since both at Headline fill the first screen; the question set apart
+further down and, from 820px, indented, with more room after it, Q162,
+never in italic, since the letter's first line is Home's one), the name, "A Bible that's FOR
 everyone," the buttons ("Read John 1," the page's one filled button;
 "Choose a passage ▾," which opens the picker; "Continue: Romans 8" for a
 returning reader, with nothing to forget), the quiet "Latest change" line,
-John 1:1 to 5 with the "Conversation" note, the letter, three pairs, three
-panels (four with the Study preview), and four questions. No green band: a
+John 1:1 to 5 with the "Conversation" note, the letter, three pairs, two
+panels (three with the Study preview), and four questions. No green band: a
 launch's band is `LAUNCH_BAND` in the page's frontmatter, off until Phase
 14. **The words are BVJ's**: the claim, the letter, and the questions are as
 the old page had them. Rules:
@@ -106,7 +108,7 @@ the old page had them. Rules:
    the bands' deeper values at night) under white words, and re-pin the
    kit's custom properties (`--color-press`, `--color-tint`,
    `--focus-ring`) so a kit button draws white on color. "Ways to read"
-   is on the page's tint. The Study panel is `display: none` unless
+   left at Checkpoint A (BVJ, Q162). The Study panel is `display: none` unless
    `html[data-desk="on"]`; its "Take the tour" appears from
    `src/scripts/home-study.js`, which loads the Notebook panel's rule
    (`startHereShown`) by a dynamic import, only with the preview on.
