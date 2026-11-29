@@ -86,10 +86,12 @@ test("the licenses it names: the faces' packages are OFL, the icons are Lucide's
   assert.match(readFileSync(join(repo, "src/lib/icons.mjs"), "utf8"), /lucide-static[\s\S]{0,40}\(ISC/);
 });
 
-test("the page's own facts: its title, its address, and the sentence about who translates", () => {
+test("the page's own facts: its title, its address, and no “Who makes it” (BVJ dropped it: queue Q2)", () => {
   assert.match(page, /<h1 class="colophon-title"[^>]*>How this site is made<\/h1>/);
   assert.ok(page.includes("https://litbible.net/colophon/"));
-  assert.ok(page.includes("Brandon translates every word of the LIT"), "Q2's sentence says who translates");
+  assert.ok(!page.includes("Brandon translates every word of the LIT"), "Q2's sentences are gone");
+  assert.ok(!page.includes("an AI model made by Anthropic"), "Q2's sentences are gone");
+  assert.ok(!page.includes("Who makes it"), "and the section that held them");
   assert.ok(!/Featherboa|Study Desk/.test(page.replace(/^---[\s\S]*?---/, "")), "no private names in what a reader sees");
   assert.ok(!/—/.test(page), "no em dashes");
 });

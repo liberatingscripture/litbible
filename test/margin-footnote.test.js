@@ -72,7 +72,7 @@ function chapter({ prefix = "", textRight = 992.5 } = {}) {
 const panel = () => document.querySelector(".lit-panel");
 const panels = () => document.querySelectorAll(".lit-panel").length;
 const click = (el) => el.dispatchEvent(new window.MouseEvent("click", { bubbles: true, cancelable: true }));
-const link = () => [...panel().querySelectorAll("a")].find((x) => x.textContent === "In the notes ↓");
+const link = () => [...panel().querySelectorAll("a")].find((x) => x.textContent === "In the footnotes ↓");
 
 // ---------- Where it opens ----------
 
@@ -112,7 +112,7 @@ test("its top is level with the letter's line, moved up to keep its foot in the 
 
 // ---------- Opening, swapping, closing ----------
 
-test("a letter opens its footnote in the margin beside its line, whole, with its grip and “In the notes ↓”", () => {
+test("a letter opens its footnote in the margin beside its line, whole, with its grip and “In the footnotes ↓”", () => {
   const ch = chapter();
   attachChapter(ch.text);
   click(ch.letter("a"));
@@ -125,7 +125,7 @@ test("a letter opens its footnote in the margin beside its line, whole, with its
   assert.equal(p.style.top, "307px", "level with the letter's line");
   assert.equal(p.querySelector(".lit-panel__heading").textContent, "Footnote a");
   assert.match(p.querySelector(".lit-panel__body").textContent, /The first note, whole\./);
-  assert.ok(link(), "“In the notes ↓” at its foot");
+  assert.ok(link(), "“In the footnotes ↓” at its foot");
   assert.equal(link().getAttribute("href"), "#fn-a");
   assert.equal(link().classList.contains("kit-btn") && link().classList.contains("kit-btn--plain"), true, "the kit's plain button");
   assert.equal(/Read the whole note/.test(p.textContent), false);
@@ -208,7 +208,7 @@ test("the minimized Notebook's tab narrows it; with no room it opens as the popo
   click(ch.letter("a"));
   assert.equal(panel().classList.contains("lit-panel--margin"), false, "the popover");
   assert.equal(panel().classList.contains("lit-panel--fn"), true);
-  assert.ok(link(), "the same “In the notes ↓”");
+  assert.ok(link(), "the same “In the footnotes ↓”");
   assert.equal(panel().querySelector(".lit-panel__header").classList.contains("lit-panel__header--drag"), true, "it drags too");
 });
 
@@ -255,9 +255,9 @@ test("the phone's sheet dims the page and holds the bars while open; Escape clos
   assert.equal(document.activeElement?.id, "fnref-a", "focus back on its letter");
 });
 
-// ---------- "In the notes ↓" ----------
+// ---------- "In the footnotes ↓" ----------
 
-test("“In the notes ↓” asks first: Study answering it opens the note there, and the footnote closes", () => {
+test("“In the footnotes ↓” asks first: Study answering it opens the note there, and the footnote closes", () => {
   const ch = chapter();
   attachChapter(ch.text);
   click(ch.letter("a"));

@@ -33,7 +33,6 @@ export const LATER = new Map([
   ["src/lib/desk-search.mjs", 9], // Study's search pane
   ["src/lib/desk-sheet-check.mjs", 11], // Sheets
   ["src/lib/desk-slides-odp.mjs", 11], // Sheets
-  ["src/pages/404.astro", 7], // every other page
   ["src/pages/account/connect.astro", 13], // signing in and the account
   ["src/pages/collections.astro", 11], // collections
   ["src/pages/contact.astro", 7], // every other page

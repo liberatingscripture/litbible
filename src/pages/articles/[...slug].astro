@@ -1,6 +1,5 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import SearchBar from "../../components/SearchBar.astro";
 import Icon from "../../components/Icon.astro";
 import "../../styles/pages/article.css";
 
@@ -86,7 +85,6 @@ const indexTagsJoined = hyphensToSpacesForIndex(tags.join(", "));
   title={pageTitle}
   description={pageDescription}
   bg="cream"
-  pageSearch
   ogImage={heroImage ? `${siteOrigin}${heroImage}` : undefined}
   ogType="article"
   twitterCard={heroImage ? "summary_large_image" : "summary"}
@@ -118,18 +116,6 @@ const indexTagsJoined = hyphensToSpacesForIndex(tags.join(", "));
     })} />
   </Fragment>
   <div class="article-shell">
-    <div class="article-top">
-      <div class="article-top__inner">
-        <div class="article-top__search">
-          <SearchBar
-            placeholder="Search…"
-            fullSearchHref="/search"
-            defaultMode="article"
-          />
-        </div>
-      </div>
-    </div>
-
     {/* The page is the reading column (Phase 7, "The glossary and articles"):
         no card, the title in Fraunces, the words in Source Sans 3 at the
         reading measure. .article__card stays the column's name because the

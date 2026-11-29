@@ -174,7 +174,7 @@ function notesLink(noteId, note, chapter) {
   const link = document.createElement("a");
   link.className = "kit-btn kit-btn--plain lit-panel__jump";
   link.href = "#" + noteId;
-  link.textContent = "In the notes ↓";
+  link.textContent = "In the footnotes ↓";
   link.addEventListener("click", (ev) => {
     ev.preventDefault();
     const where = chapter ?? pageChapter();

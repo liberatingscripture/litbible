@@ -263,7 +263,7 @@ test("Go deeper's This chapter for a chapter read on into opens This verse in th
   assert.equal($("#deskTabpanel-verse .desk-chapter__rows a").textContent, "Cosmos");
 });
 
-test("In the notes ↓ opens Footnotes at its note, in its own chapter, only where the page's list is out of the flow", async () => {
+test("In the footnotes ↓ opens Footnotes at its note, in its own chapter, only where the page's list is out of the flow", async () => {
   tabButton("mine").click();
   place(3);
   await settle(20);

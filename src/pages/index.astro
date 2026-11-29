@@ -179,7 +179,7 @@ const QUESTIONS = [
               aria-labelledby="home-fn-head"
               set:html={conversationHtml}
             />
-            <a class="kit-btn kit-btn--plain home-fn__jump" href={`/john-1/#${conversation.id}`}>In the notes ↓</a>
+            <a class="kit-btn kit-btn--plain home-fn__jump" href={`/john-1/#${conversation.id}`}>In the footnotes ↓</a>
           </div>
         </div>
       </div>
@@ -236,7 +236,7 @@ const QUESTIONS = [
             The whole translation lives in free iPhone and Android apps,
             offline, with notes, highlights, and daily and Lectionary readings.
           </p>
-          <a class="kit-btn kit-btn--tinted" href="/apps">Get the apps</a>
+          <a class="kit-btn kit-btn--tinted" href="/apps">Get the app</a>
         </div>
 
         <div class="home-panel home-panel--podcast">
@@ -253,18 +253,10 @@ const QUESTIONS = [
           <p>Read the LIT however suits you.</p>
           <ul class="home-panel__rows">
             <li>
-              <a class="kit-row" href="/matthew-5/">
-                <span class="home-row__text">
-                  <strong>Read a chapter</strong>
-                  <span>One chapter at a time, with its footnotes, key terms, and linked references. Nothing to set up, and it works on any device.</span>
-                </span>
-              </a>
-            </li>
-            <li>
               <a class="kit-row" href="/read/">
                 <span class="home-row__text">
                   <strong>Read a book</strong>
-                  <span>A chapter reads on into the next, so a whole book reads straight through.</span>
+                  <span>Start at any chapter, with its footnotes, key terms, and linked references, and it reads on into the next, so a whole book reads straight through. Nothing to set up, and it works on any device.</span>
                 </span>
               </a>
             </li>
@@ -278,7 +270,7 @@ const QUESTIONS = [
             Greek alongside when you want them.
           </p>
           <div class="home-panel__actions">
-            <a class="kit-btn kit-btn--tinted" href={STUDY_HREF}>Open Study</a>
+            <a class="kit-btn kit-btn--tinted" href={`${STUDY_HREF}?place=john-1`}>Study John 1</a>
             <a class="kit-btn kit-btn--plain" href="/john-3/?desk-tour" data-home-tour hidden>Take the tour</a>
           </div>
         </div>

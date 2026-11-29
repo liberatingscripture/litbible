@@ -189,7 +189,7 @@ test("“Verse 1” closes it and takes the reader to the verse, focus on its nu
   assert.equal(html.hasAttribute("data-sheet-open"), false);
 });
 
-test("“In the notes ↓” is answered and canceled: the Footnotes tab, its note marked and focused", () => {
+test("“In the footnotes ↓” is answered and canceled: the Footnotes tab, its note marked and focused", () => {
   begin();
   const e = footnoteHome({ id: "fn-b", book: "mark", chapter: 1 });
   assert.equal(e.defaultPrevented, true, "the footnote's own way (the list on the page) stands aside");
@@ -286,7 +286,7 @@ test("a chapter read on into opens its own: its name, its rows, its notes by the
   assert.equal(focused()?.dataset.fn, "mark-2-fn-a");
 });
 
-test("a chapter with no footnotes says so in its tab, and “In the notes ↓” is left to the page", () => {
+test("a chapter with no footnotes says so in its tab, and “In the footnotes ↓” is left to the page", () => {
   begin({ notes: false });
   press(heading());
   dialog().querySelector("#deeper-sheet-tab-notes").click();

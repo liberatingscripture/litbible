@@ -136,5 +136,5 @@ test("the line: Learn / Glossary / the entry in view, ‹ ›, and the order swi
 });
 
 test("BVJ's opening words are verbatim, the third paragraph untouched (Q1)", () => {
-  assert.match(page, /As you look through the entries below, in bold, you’ll find the\s+traditional word\. In italics is the Greek behind it\. Underlined,\s+you’ll see what the LIT Bible uses in its place most often \(it can\s+change based on context\)\./);
+  assert.match(page, /As you look through the entries below, you’ll find the traditional\s+word first, then what the LIT Bible uses in its place most often \(it\s+can\s+change based on context\), and under them the Greek behind it\./);
 });

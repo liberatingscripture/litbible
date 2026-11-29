@@ -34,7 +34,7 @@ test("the glossary's column and an article's take the same 24 on a phone", () =>
   assert.match(gloss.body, /padding-inline: var\(--space-5\);/);
   const article = phoneRules(read("src/styles/pages/article.css")).find((r) => /\.article__card/.test(r.selector));
   assert.ok(article, "a phone rule for the article's column");
-  assert.match(article.selector, /\.article-top__inner,\s*\.article__card/);
+  assert.equal(article.selector, ".article__card");
   assert.match(article.body, /padding-inline: var\(--space-5\);/);
 });
 
