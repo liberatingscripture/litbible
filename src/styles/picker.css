@@ -87,39 +87,62 @@ html[data-font="dyslexic"] .picker {
   align-items: start;
 }
 
+/* The books run down in columns, Matthew over Mark (BVJ, Checkpoint A):
+   as many columns as fit, each at least a book's cell wide. */
 .picker__books {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(var(--picker-book), 1fr));
-  gap: var(--space-1);
+  columns: var(--picker-book);
+  column-gap: var(--space-1);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+.picker__book-item {
+  break-inside: avoid;
+}
+
+.picker__book-item + .picker__book-item {
+  margin-block-start: var(--space-1);
+}
+
 /* Side by side wherever the picker is wide enough: the books keep the
-   width their names need, three to a row, and the chapters take the rest.
-   After the rules it changes: a container query adds no weight, so the
-   later rule of the two would win. */
+   width their names need, three columns of nine read downward, and the
+   chapters take the rest. A grid here rather than columns, since columns
+   in a track sized to its content come out differently from one browser
+   to the next. After the rules it changes: a container query adds no
+   weight, so the later rule of the two would win. */
 @container picker (min-width: 640px) {
   .picker__panes {
     grid-template-columns: max-content minmax(0, 1fr);
   }
 
   .picker__books {
+    display: grid;
     grid-template-columns: repeat(3, max-content);
+    grid-template-rows: repeat(9, auto);
+    grid-auto-flow: column;
+    gap: var(--space-1);
+  }
+
+  .picker__book-item + .picker__book-item {
+    margin-block-start: 0;
   }
 }
 
 /* OpenDyslexic's three columns of names take about 630px, so its two panes
    stand side by side only where four chapters still fit beside them, and
-   stack below that (a tablet held upright). */
+   stack below that (a tablet held upright), its books in columns again. */
 @container picker (max-width: 879px) {
   html[data-font="dyslexic"] .picker__panes {
     grid-template-columns: minmax(0, 1fr);
   }
 
   html[data-font="dyslexic"] .picker__books {
-    grid-template-columns: repeat(auto-fill, minmax(var(--picker-book), 1fr));
+    display: block;
+  }
+
+  html[data-font="dyslexic"] .picker__book-item + .picker__book-item {
+    margin-block-start: var(--space-1);
   }
 }
 

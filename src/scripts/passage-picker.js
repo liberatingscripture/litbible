@@ -44,12 +44,24 @@ function columnsOf(grid, win) {
   return Math.max(1, count);
 }
 
-/** Where an arrow key takes focus among `cells` (an index), or null. */
-export function stepIndex(key, index, length, columns) {
-  if (key === "ArrowRight") return Math.min(index + 1, length - 1);
-  if (key === "ArrowLeft") return Math.max(index - 1, 0);
-  if (key === "ArrowDown") return Math.min(index + columns, length - 1);
-  if (key === "ArrowUp") return Math.max(index - columns, 0);
+/** How many of `items` run down the first column: the books read downward,
+ *  Matthew over Mark (all of them where nothing is laid out). */
+function rowsOf(items) {
+  const left = items[0]?.getBoundingClientRect().left ?? 0;
+  const next = items.findIndex((item) => Math.abs(item.getBoundingClientRect().left - left) >= 1);
+  return next < 0 ? items.length : next;
+}
+
+/** Where an arrow key takes focus among `cells` (an index), or null: across
+ *  rows of `columns` (the chapters), or, given `rows`, down columns of that
+ *  many (the books), where ↓ is the next and → the one a column on. */
+export function stepIndex(key, index, length, columns, rows = 0) {
+  const across = rows || 1;
+  const down = rows ? 1 : columns;
+  if (key === "ArrowRight") return Math.min(index + across, length - 1);
+  if (key === "ArrowLeft") return Math.max(index - across, 0);
+  if (key === "ArrowDown") return Math.min(index + down, length - 1);
+  if (key === "ArrowUp") return Math.max(index - down, 0);
   if (key === "Home") return 0;
   if (key === "End") return length - 1;
   return null;
@@ -128,7 +140,7 @@ export function wirePicker(root, { doc, win, signal, go }) {
         show(tabs[index].dataset.pickerBook, { focus: true });
         return;
       }
-      const to = stepIndex(event.key, index, tabs.length, columnsOf(tablist, win));
+      const to = stepIndex(event.key, index, tabs.length, 1, rowsOf(tabs));
       if (to === null) return;
       event.preventDefault();
       show(tabs[to].dataset.pickerBook, { focus: true });

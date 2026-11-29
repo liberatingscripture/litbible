@@ -140,6 +140,18 @@ test("the arrows step through a grid by its columns, and Home and End go to its 
   assert.equal(stepIndex("Enter", 9, 27, 3), null);
 });
 
+test("the books read downward, so ↓ is the next book and → the one a column on (BVJ, Checkpoint A)", () => {
+  // Three columns of nine: Matthew (0) over Mark (1), and Ephesians (9)
+  // beside Matthew, a column on.
+  assert.equal(stepIndex("ArrowDown", 0, 27, 1, 9), 1, "Mark under Matthew");
+  assert.equal(stepIndex("ArrowUp", 1, 27, 1, 9), 0);
+  assert.equal(stepIndex("ArrowRight", 0, 27, 1, 9), 9);
+  assert.equal(stepIndex("ArrowLeft", 9, 27, 1, 9), 0);
+  assert.equal(stepIndex("ArrowRight", 20, 27, 1, 9), 26, "no further than the last");
+  assert.equal(stepIndex("ArrowLeft", 3, 27, 1, 9), 0);
+  assert.equal(stepIndex("ArrowDown", 8, 27, 1, 9), 9, "the foot of a column goes on to the next one's top");
+});
+
 // ── The picker on a page ───────────────────────────────────────────────
 
 /** The picker as PassagePicker.astro draws it (its hooks are held to the
@@ -467,9 +479,20 @@ test("the books are tabs: the arrows, Home, and End show and focus one, and Spac
     "one stop: the book shown",
   );
   tab("john").focus();
-  assert.equal(key(tab("john"), "ArrowRight"), true);
-  assert.equal(shown(), "acts");
+  assert.equal(key(tab("john"), "ArrowDown"), true);
+  assert.equal(shown(), "acts", "the books read downward: Acts under John");
   assert.equal(focusedBook(), "acts");
+  // Laid out three columns of nine, → goes a column on (John to 1 Thessalonians).
+  const tabs = [...document.querySelectorAll("[data-picker-book]")];
+  tabs.forEach((t, i) => {
+    t.getBoundingClientRect = () => ({ top: (i % 9) * 40, bottom: (i % 9) * 40 + 36, left: Math.floor(i / 9) * 160, right: Math.floor(i / 9) * 160 + 156, width: 156, height: 36 });
+  });
+  tab("john").focus();
+  key(tab("john"), "ArrowRight");
+  assert.equal(shown(), "1thessalonians");
+  key(document.activeElement, "ArrowLeft");
+  assert.equal(shown(), "john");
+  tabs.forEach((t) => delete t.getBoundingClientRect);
   key(document.activeElement, "End");
   assert.equal(shown(), "revelation");
   key(document.activeElement, "Home");
@@ -965,7 +988,7 @@ test("the panel opens at Quick speed and the phone's sheet at Large, rising near
   assert.match(pickerCss, /\.picker:not\(\[data-picker-ready\]\) \.picker__section:target,/, "without JavaScript, /read shows the book its address names");
 });
 
-test("the books stand three to a row wherever the picker is wide enough (FP-08)", () => {
+test("the books stand in three columns of nine wherever the picker is wide enough, read downward (FP-08; BVJ, Checkpoint A)", () => {
   // A container query adds no weight, so its rule must come after the one it
   // changes: written first, the books stood in one column and the panel
   // scrolled.
@@ -973,5 +996,9 @@ test("the books stand three to a row wherever the picker is wide enough (FP-08)"
   const base = pickerCss.indexOf(".picker__books {");
   assert.ok(wide > 0 && base > 0, "both rules are there");
   assert.ok(base < wide, "the three-column rule comes after the books' own");
-  assert.match(pickerCss.slice(wide), /\.picker__books \{\s*grid-template-columns: repeat\(3, max-content\);/);
+  assert.match(pickerCss.slice(base, wide), /\.picker__books \{\s*columns: var\(--picker-book\);/, "narrower, as many columns as fit, Mark under Matthew");
+  assert.match(
+    pickerCss.slice(wide),
+    /\.picker__books \{\s*display: grid;\s*grid-template-columns: repeat\(3, max-content\);\s*grid-template-rows: repeat\(9, auto\);\s*grid-auto-flow: column;/,
+  );
 });

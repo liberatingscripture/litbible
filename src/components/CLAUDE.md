@@ -161,7 +161,12 @@ line's book and chapter, and the phone row's name. G sends
   and anything else offers "Search for ‘…’." Then Continue reading from
   `lit_last_read` (hidden when it names the page being read), the 27 books
   as tabs, the chosen book's chapters as a grid with its introduction under
-  it, and Release Notes last.
+  it, and Release Notes last. **The books read downward, Matthew over
+  Mark** (BVJ, Checkpoint A): three columns of nine where the picker is
+  640px or wider (a grid flowing by column, `picker.css`), and elsewhere as
+  many columns as fit (CSS columns), so ↓ is the next book and → the one a
+  column on (`stepIndex` given the rows, which `rowsOf` counts from where
+  the books are drawn).
 - **A draft is dimmed, still opens, and says "in progress"**:
   `kit-tab--draft` and `kit-row--draft` (`kit.css`) take the third ink, never
   `opacity`; the words show beside a book or an introduction, and a
