@@ -9,12 +9,13 @@
 //   shadow, speed, link, or button of its own, and no color but the page's;
 // - litbible's answers are Featherboa's tokens;
 // - the controls are the kit's, by the class names apps.astro passes;
+// - the way to App support is litbible.net's own line, outside the mirror;
 // - white words on the season bands, where the seasons' tabs lie, reach
 //   4.5:1, but on Easter's gold by day (BDR's, the app's own; queue Q5).
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { declarations, isMirrored, repo, styleSources } from "./helpers/featherboa-css.mjs";
 import { DEFAULT_CLASSES } from "../src/components/apps/render.ts";
@@ -139,6 +140,30 @@ test("the page's controls are the kit's, by the names apps.astro passes", () => 
     }
   }
   assert.deepEqual([...new Set(bad)], []);
+});
+
+test("the way to App support is litbible.net's own line, under the mirror's sections (Q27)", () => {
+  const page = read("src/pages/apps.astro");
+  assert.match(
+    page,
+    /<AppsPage classes=\{classes\} \/>\n\s*<p class="container apps-help">[^<]+<a href="\/app-support">[^<]+<\/a>\.<\/p>\n<\/Layout>/,
+    "one line after the sections, linking /app-support",
+  );
+  // App support is litbible.net's page, so nothing mirrored links it.
+  const linked = [];
+  (function walk(dir) {
+    for (const e of readdirSync(join(repo, dir), { withFileTypes: true })) {
+      const rel = `${dir}/${e.name}`;
+      if (e.isDirectory()) walk(rel);
+      else if (read(rel).includes("app-support")) linked.push(rel);
+    }
+  })("src/components/apps");
+  for (const dir of ["apps-sections", "callouts", "examples", "seasons"]) {
+    for (const name of readdirSync(join(repo, "src/content", dir))) {
+      if (read(`src/content/${dir}/${name}`).includes("app-support")) linked.push(`src/content/${dir}/${name}`);
+    }
+  }
+  assert.deepEqual(linked.filter((rel) => !rel.endsWith("CLAUDE.md")), []);
 });
 
 // ---------- white words on the season bands ----------

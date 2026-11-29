@@ -16,7 +16,9 @@
   under `public/assets/`. Edit them **here**; LSC copies them across. What is
   deliberately NOT mirrored: `src/pages/apps.astro` (two sites can't share a
   canonical URL, so LSC keeps its own Layout props and JSON-LD; besides
-  those, each site's page renders `<AppsPage />` with its control classes),
+  those, each site's page renders `<AppsPage />` with its control classes,
+  and litbible's adds one line of its own after it, the way to its App
+  support page, which the site's menus leave out; BVJ, Q27),
   and each site's answer to the hooks, litbible's
   `src/styles/pages/apps-site.css` and LSC's `apps-bridge.css`.
 - **The mirror carries the page; each site keeps its own design** (BVJ,
