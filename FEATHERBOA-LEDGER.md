@@ -425,7 +425,10 @@ reader can see them, each checked when 9b to 9d draw it. Queue Q110 to Q117.
   until the rename).
 - **9d (the places)**: `/sheets` and `/collections` with no `?id=` name no
   place (`parseAddress` gives `list`), so what they open is 9d's; reading
-  `location` into `parseAddress` and `arrive` is too.
+  `location` into `parseAddress` and `arrive` is too. Done in 2b60bc6b for
+  Study's own addresses (`?notebook`, `?sheet=`, `?collection=`, `?trash`);
+  /notebook, /sheets, and /collections stay their pages until Phases 10
+  and 11 (Q315).
 
 ### Phase 9b: what Scripture's panes leave
 
@@ -442,19 +445,20 @@ reader can see them, each checked when 9b to 9d draw it. Queue Q110 to Q117.
   and “/” (SD-40, ST-52), dragging from the sidebar gone (ST-68), /study,
   the header and `command-row.js`, and two stale comments: desk.astro's
   (“one to four panes”) and title-menu.js's (kind-menu.js, Add pane).
-- **9d (the places)**: ST-24, ST-26, ST-54, and ST-28 and ST-53 in the
-  other places. `sheets/sheet-pane.js` is unused but still sends
-  `desk:sheet-tour`; `collections/collection-pane.js` calls
-  `way.undoLayout()`; `setCollectionOpener` is no longer set, so “Open
-  the collection” opens the Collections page; tab-mine.js's Notes scope
-  code (E119, E22) is unused. Stale words: `sheets/CLAUDE.md` (the Sheets
-  tour on /desk), `collections/CLAUDE.md` (`setCollectionOpener` on
-  /desk), and comments in sheet-page.js (about lines 75 and 1402),
-  sheet-tour.js, insert-menu.js, and my-sheets.js.
+- **9d (the places)**: built in 2b60bc6b and 52608fb7, its calls queued
+  Q309 to Q320. The Sheets pane is a sheet's own pane again, and its “Take
+  the Sheets tour” goes to /sheets (Q204, Q320); `setCollectionOpener`
+  opens the collection's place; tab-mine.js's whole notebook (E119, E22)
+  is the Notebook place's own pane. The stale words are fixed
+  (insert-menu.js's comment was true: `button-menu.js` exists), and the
+  Sheets doc's Search tab with them (Q228). Left for Phase 11:
+  `collections/collection-pane.js`'s `way.undoLayout()` and its replaced
+  and no-way notices, unused (Q319); for Phase 10, Notes' rows beside
+  their list, if BVJ takes Q223's recommendation.
 - **9e (help and words)**: help.astro still describes the Layout window,
   Add pane, Reading, “Stay here,” and `/desk/?sheet-tour`;
   bookmark-follow.js says “LIT pane”; /privacy's `lit-desk-layout` line
-  (Q213) goes with Q88's.
+  (Q213) goes with Q88's; and the tab's title names the place (Q314).
 - **Phase 13**: the tours are rewritten (Q204).
 - **Checkpoint B**, what the build couldn't check: a tab dragged with a
   real mouse, × on hover, Extra large and OpenDyslexic in 280-pixel
@@ -1116,9 +1120,9 @@ run's best reading, entered in the plan's queue with what was done.
 | HD-14 | Every page but Home has one line under the header that names the page, its one or two main commands at the right (“Learn / Glossary ▾ / trust,” “About / Contact”) | 3 | Each page at 1440; none on Home | built (ec3378b6); each page's commands with its phase |
 | HD-15 | The Read page's place line is this line | 4 | Covered by RP-29 | built (246ab483), by RP-29 |
 | HD-16 | A part with ▾ is a menu of what sits beside the page: “Glossary ▾” lists the entries | 3, 7 | Covered by GL-05 | built (2be9767b): “Glossary ▾” lists the entries |
-| HD-17 | On Study, the title row is the line: “Fold sidebar” at its left, then “Study / Sheets ▾ / Advent 2 handout,” then the pane count and Full screen at its right | 9 | Study at 1440 with a sheet open | Scripture's built (426417d0): “Study / Scripture,” plain; a sheet's line with 9d and Phase 11 |
+| HD-17 | On Study, the title row is the line: “Fold sidebar” at its left, then “Study / Sheets ▾ / Advent 2 handout,” then the pane count and Full screen at its right | 9 | Study at 1440 with a sheet open | built (426417d0, 2b60bc6b): “Study / Scripture”; a sheet's “Study / Sheets ▾ / Alpha study” and a collection's alike, seen at 1440 on dist |
 | HD-18 | “Sheets ▾” lists the reader's sheets and “Collections ▾” their collections, so a reader switches without the sidebar | 9, 11 | Fold the sidebar; switch sheets from the line | open |
-| HD-19 | Scripture, Notebook, and Trash list nothing, so their line reads plainly (“Study / Notebook”) | 9 | Each place's line at 1440 | Scripture's built (426417d0); the Notebook's and the Trash's lines with 9d (Q245) |
+| HD-19 | Scripture, Notebook, and Trash list nothing, so their line reads plainly (“Study / Notebook”) | 9 | Each place's line at 1440 | built (426417d0, 2b60bc6b): “Study / Notebook” and “Study / Trash,” seen at 1440 on dist; the help page's line is Q245's |
 | HD-20 | Study's line adds no height, since the row is there already | 9 | The title row's height against `main`'s | built (426417d0): the site's header on /study |
 | HD-21 | A sheet's own row (its name, “saved,” Print…, Share…, and Present) stays with its pane; alone, the sheet's name shows in both | 11 | A sheet alone and beside another at 1440 | open |
 | HD-22 | A page in no menu marks no place: Privacy, the Terms of Use, the account pages, and the 404 page | 3 | Each at 1440: nothing underlined | built (ec3378b6); the pages the record doesn't place queued (Q27) |
@@ -1237,7 +1241,7 @@ run's best reading, entered in the plan's queue with what was done.
 | SD-61 | Dragging a pane onto another's edge to split it goes; dropping a tab on a pane moves it there | 9 | Drop a tab on a pane's edge | built (3a1569f6) |
 | SD-62 | “My default” goes; the page reopens as the reader left it | 9 | Grep: no “My default” | built (3a1569f6) |
 | SD-63 | No saved data needs moving (the preview has one user); a saved layout with rows reopens as panes | 9 | Load a saved layout with rows | built (3a1569f6): every old shape opens as panes |
-| SD-64 | Every address and link (/notebook, /sheets, /collections, a sheet's `?id=`, present mode, and shared sheets' links) opens the workspace on what it names; /desk is the exception (ST-12) | 9 | Kept: open each with the preview | open |
+| SD-64 | Every address and link (/notebook, /sheets, /collections, a sheet's `?id=`, present mode, and shared sheets' links) opens the workspace on what it names; /desk is the exception (ST-12) | 9 | Kept: open each with the preview | partly built (2b60bc6b): /study's own addresses (`?notebook`, `?sheet=`, `?collection=`, `?trash`) open their places; /notebook in Phase 10, /sheets and /collections in Phase 11 |
 | SD-65 | Tablets and phones are proposal 26's (“Small screens”): the website's study tools are for computers | 13 | Covered by SM-01 | open |
 | SD-66 | When it is built is decided with the beta's launch date, so beta readers learn the desk only once | 14 | None; settled by BP-01 | superseded → BP-01 |
 | SD-67 | More (⋯) is one of the five icons that may stand alone ("Controls"), so a pane's row carries it as an icon with no word | 9 | More on a tab at 1440 is an icon alone; no other pane control is | built (3a1569f6) |
@@ -1279,7 +1283,7 @@ run's best reading, entered in the plan's queue with what was done.
 | NB-30 | Every /notebook link keeps working, its anchors too: `#backup` opens Back up, `#whats-new` “Changed since you marked it,” `#q=` the list filtered by its words, `#labels` Manage labels…, and any other the list | 10 | `test/featherboa-old-addresses.test.js`; open each | open |
 | NB-31 | Printing the list, drawn first from the Notes tab's More menu (now the Notebook place, ST-70) | 10 | Kept: print the Notebook's list | open |
 | NB-32 | Continue reading, already the picker's first row and Home's | 4, 7 | Kept: covered by NX-12 | the picker's row built (246ab483), and Home's (9c94eefe) |
-| NB-33 | The Trash's 30 days, in the sidebar | 9 | Kept: an item older than 30 days is gone from the Trash | built (426417d0): the sidebar's Trash row, to /notebook/#trash until 9d |
+| NB-33 | The Trash's 30 days, in the sidebar | 9 | Kept: an item older than 30 days is gone from the Trash | built (426417d0, 2b60bc6b): the sidebar's Trash row opens the Trash place, whose lede says 30 days (`TRASH_DAYS`) |
 | NB-34 | The foot line says “browser,” not the drawing's “computer,” since a notebook is kept in one browser | 5, 9 | Grep labels: no “this computer” | the panel's built (a095c300): “Kept in this browser only.”; Study's built (426417d0), at the sidebar's foot |
 
 ## Sheets (SH)
@@ -1345,7 +1349,7 @@ run's best reading, entered in the plan's queue with what was done.
 | ST-03 | Only what a reader sees changes: the help page (about fifty mentions), the tours, the account pages, Privacy (four), and the Terms of Use (one) | 9 | Grep reader text in `src/pages/`, `src/components/`, and `src/scripts/` for “Study Desk” | open |
 | ST-04 | Code and records keep the old name (`desk-*`, `data-desk`, `STUDY-DESK.md`) | 9 | No file, attribute, or key renamed | open |
 | ST-05 | The title row has no heading: “Fold sidebar” at its left, the pane count and “Full screen” at its right | 9 | None; see HD-17 | superseded → HD-17 |
-| ST-06 | A place's name is its pane's title (“Advent 2 handout ▾”), and the sidebar marks the place | 9 | A sheet's place at 1440 | open |
+| ST-06 | A place's name is its pane's title (“Advent 2 handout ▾”), and the sidebar marks the place | 9 | A sheet's place at 1440 | built (2b60bc6b), as “Four places: the header” reverses it: the name is the title row's last part (HD-17), not a pane's title, and the sidebar marks the place (ST-19) |
 | ST-07 | The page keeps “Study” as a heading for screen readers, out of sight | 9 | `read_page` finds the heading | built (426417d0): an sr-only h1, “Study” (Q248) |
 | ST-08 | The word is “pane,” not “column”: “Panes 1 2 3” (“Panes 1 2” in a place), “Open in this pane ▸,” and “This pane is empty.” | 9 | `test/featherboa-labels.test.js`: no “column” in Study's labels | built in Scripture (3a1569f6); the places' words with 9d |
 | ST-09 | The reading page keeps “column” for its text column, a layout | 4 | Display's column labels | held (9b7c10ed): Display's column labels unchanged |
@@ -1353,30 +1357,30 @@ run's best reading, entered in the plan's queue with what was done.
 | ST-11 | Each label is worded case by case, a verb often serving better than the name (“Read Romans 8,” not “Read Romans 8 on its Read page”) | all (4) | The checkpoints' label audits | checked at Checkpoint A for the public pages (Q181 to Q185); Study's with Phases 9 to 13 |
 | ST-12 | The address is /study, and /desk does not forward to it | 9 | `test/featherboa-old-addresses.test.js`: /study builds, /desk is the 404 page | built (426417d0): /study builds; /desk, /desk/, and /desk/help/ are the 404 page, which guesses nothing for them |
 | ST-13 | The help page moves with it (BP-20) | 9 | `test/desk-help-page.test.js` rewritten for /study/help | built (426417d0): /study/help builds; its words with 9e (Q271) |
-| ST-14 | /notebook, /sheets (with a sheet's `?id=`, present mode, and shared links), and /collections open their places on the Study page | 9 | Open each with the preview | open |
+| ST-14 | /notebook, /sheets (with a sheet's `?id=`, present mode, and shared links), and /collections open their places on the Study page | 9 | Open each with the preview | open: the places it opens built (2b60bc6b); /notebook forwards in Phase 10, /sheets and /collections in Phase 11 (Q315) |
 | ST-15 | The link that opens a passage in Study is the verb and the passage, “Study Romans 8,” as the Read page's is “Read Romans 8” (not “Open study”); it only ever opens a passage | 4, 6, 9 | The place line and Search's second row, with the preview | the place line's built (246ab483): “Study John 3,” and “Study John” on an introduction, to its chapter 1 (Q65); Search's second row (f1a6b2af), “Study John 3:16”; Study's own with Phase 9 |
 | ST-16 | Where no passage is named, the header's “Study” is the way in | 3 | Covered by HD-01 | built (ec3378b6) |
 | ST-17 | The sidebar, top to bottom: Scripture, Notebook, Sheets (the three most recent, and All sheets), Collections (the same), and Trash, with the foot “The Study Desk” drew | 9 | The sidebar at 1440 | built (426417d0): the sidebar's places, their counts and recent lists; 9d makes them places of the page (Q251) |
-| ST-18 | Each sidebar row opens its place in the page's panes | 9 | Press each row | open |
-| ST-19 | The sidebar marks the open place with a tint and a green bar; folded, it marks the group's icon | 9 | Open a sheet, with the sidebar open and folded | Scripture's built (426417d0): a tint and a green bar, open and folded |
+| ST-18 | Each sidebar row opens its place in the page's panes | 9 | Press each row | built (2b60bc6b): Scripture, Notebook, a recent sheet or collection, and Trash open their places here; “All sheets” and “All collections” open their pages until Phase 11 (Q251) |
+| ST-19 | The sidebar marks the open place with a tint and a green bar; folded, it marks the group's icon | 9 | Open a sheet, with the sidebar open and folded | built (426417d0, 2b60bc6b): every place's row, and folded its group's icon (`test/desk-sidebar.test.js`) |
 | ST-20 | Scripture is “The Study Desk”'s panes of tabs: Panes 1 2 3, any of its kinds in any pane, following, and the widths | 9 | Covered by SD-15 and the rows after it | open |
 | ST-21 | “Scripture” is also the word the place's own lists use: the first group of what a pane can show, and Search's first tab | 6, 9 | An empty pane's list; Search's tabs | Search's built (f1a6b2af): “Scripture” is its first tab; an empty pane's list with Phase 9 |
 | ST-22 | Scripture's row shows the passage it holds at its right (“Scripture … Luke 3”) | 9 | The sidebar with Luke 3 open | built (426417d0): the sidebar's places, their counts and recent lists; 9d makes them places of the page |
-| ST-23 | The Notebook, a sheet, and a collection are places of their own: the place's own pane, and beside it a pane of tabs | 9 | Open each at 1440 | open |
-| ST-24 | A place's title row shows “Panes 1 2,” never 3 | 9 | The title row in each place | open |
+| ST-23 | The Notebook, a sheet, and a collection are places of their own: the place's own pane, and beside it a pane of tabs | 9 | Open each at 1440 | built (2b60bc6b): seen at 1440 on dist (`test/desk-study-places-dom.test.js`) |
+| ST-24 | A place's title row shows “Panes 1 2,” never 3 | 9 | The title row in each place | built (2b60bc6b): “Panes 1 2” in the Notebook, a sheet, and a collection, none in the Trash; seen at 1440 |
 | ST-25 | A sheet starts with one pane, or two when it is in a collection; the Notebook and a collection start with two, the list and the passage beside it | 10, 11 | A fresh profile: open each | open |
-| ST-26 | Each place keeps its own count and what is beside it, and Scripture keeps its panes while the reader is elsewhere | 9 | Change Scripture's panes, open a sheet, and come back | open |
+| ST-26 | Each place keeps its own count and what is beside it, and Scripture keeps its panes while the reader is elsewhere | 9 | Change Scripture's panes, open a sheet, and come back | built (2b60bc6b): each place's own count and tabs in the state; Scripture as it was after the Notebook (`test/desk-study-places-dom.test.js`) |
 | ST-27 | Beside a sheet, the pane keeps its own width (320px at first) and the page takes the rest; the Notebook and a collection start half and half | 10, 11 | Measure each at 1440 | open |
-| ST-28 | Every line drags, with its menu and its reset (E189) | 9 | Kept: `test/desk-e189-lines.test.js` green; drag one in a place | Scripture's built (3a1569f6); the other places in 9d |
-| ST-29 | The pane beside is on the right, as drawn | 9 | Each place at 1440 | open |
-| ST-30 | The Trash is one pane, with no Panes control: each row with Restore, and “Empty trash…” at the row's end, which asks first | 9 | Open the Trash; restore one; empty it | open |
-| ST-31 | The header's magnifier and “/” open Search beside the place's own pane, making the second pane if there was one | 9 | Press “/” on a sheet alone | open |
-| ST-32 | In the Trash they open Search in Scripture; in Scripture they work as “The Study Desk” says | 9 | Press “/” in the Trash | open |
+| ST-28 | Every line drags, with its menu and its reset (E189) | 9 | Kept: `test/desk-e189-lines.test.js` green; drag one in a place | built (3a1569f6, 2b60bc6b): the line beside a place's own pane is drawn as Scripture's, beside a sheet keeping 320 (`test/desk-study.test.js`); not dragged by hand (Checkpoint B) |
+| ST-29 | The pane beside is on the right, as drawn | 9 | Each place at 1440 | built (2b60bc6b): seen at 1440 |
+| ST-30 | The Trash is one pane, with no Panes control: each row with Restore, and “Empty trash…” at the row's end, which asks first | 9 | Open the Trash; restore one; empty it | built (2b60bc6b): `trash-pane.js`, “Empty trash…” at its head row's end, asking in place (`test/desk-trash-pane-dom.test.js`); seen at 1440, empty |
+| ST-31 | The header's magnifier and “/” open Search beside the place's own pane, making the second pane if there was one | 9 | Press “/” on a sheet alone | built (2b60bc6b): `test/desk-study-places-dom.test.js` (“/ beside the Notebook”) |
+| ST-32 | In the Trash they open Search in Scripture; in Scripture they work as “The Study Desk” says | 9 | Press “/” in the Trash | built (2b60bc6b): `test/desk-study-places-dom.test.js` (the Trash) |
 | ST-33 | Scripture (study a passage): beside it the LIT, Greek, Footnotes, This verse, Notes, and Search; it opens as “The Study Desk” says | 9 | Its pane list | built (3a1569f6) |
 | ST-34 | Notebook (reread and tend what is kept): beside it the LIT, This verse, Greek, and Search; it opens with the LIT and This verse | 10 | The pane list; a fresh profile | open |
 | ST-35 | A collection (gather around a theme): beside it the LIT, Search, and Notes; it opens with the LIT and Search | 11 | The pane list; a new collection | open |
 | ST-36 | A sheet (build a handout): beside it the LIT, Search, Notes, a collection, and another sheet; it opens with its collection, the LIT, Search, and Notes | 11 | The pane list; a sheet in a collection | open |
-| ST-37 | Trash (restore or empty): nothing beside it | 9 | Covered by ST-30 | open |
+| ST-37 | Trash (restore or empty): nothing beside it | 9 | Covered by ST-30 | built (2b60bc6b), by ST-30 |
 | ST-38 | A collection beside a sheet (BVJ's addition): its passages and notes go onto the page as Search's and Notes' do | 11 | Add a collection's passage to a sheet | open |
 | ST-39 | Another sheet beside a sheet is there to copy from | 11 | Copy a part from one sheet into another | open |
 | ST-40 | A sheet in a collection opens with that collection beside it: from the collection's place always, from the sidebar or All sheets at first, and after that as the reader left it | 11 | Open one from each way in | open |
@@ -1391,9 +1395,9 @@ run's best reading, entered in the plan's queue with what was done.
 | ST-49 | A sheet and a collection stay two places, since a collection holds more than sheets and a sheet can be in several collections or none | 11 | A sheet in two collections opens from each | open |
 | ST-50 | No Notes beside the Notebook, which is the notes | 10 | The Notebook's pane list | open |
 | ST-51 | No Footnotes outside Scripture: the LIT floats a verse's footnotes in its margin, This verse lists them, and a sheet's passage chooses its own with “Footnotes…” | 9, 11 | Each place's pane list | open |
-| ST-52 | Search is in every set, so the magnifier never takes the reader away from their work | 9 | Press the magnifier in each place | Scripture's half built (426417d0): “/” and the magnifier focus a Search tab's field; the other places with 9d |
-| ST-53 | The empty pane and “Open in this pane ▸” list only the place's set | 9 | An empty pane in each place | Scripture's built (3a1569f6); the other places in 9d |
-| ST-54 | The LIT tab's More offers “Open in Scripture” at the same passage, for anything a place doesn't hold | 9 | More on a LIT tab beside a sheet | open |
+| ST-52 | Search is in every set, so the magnifier never takes the reader away from their work | 9 | Press the magnifier in each place | built (426417d0, 2b60bc6b): Search is in every place's set; from the Trash it opens in Scripture |
+| ST-53 | The empty pane and “Open in this pane ▸” list only the place's set | 9 | An empty pane in each place | built (3a1569f6, 2b60bc6b): an empty pane beside a sheet lists the LIT, Search, and Notes; “Open in this pane” leaves out sheet and collection until Phase 11 (Q312) |
+| ST-54 | The LIT tab's More offers “Open in Scripture” at the same passage, for anything a place doesn't hold | 9 | More on a LIT tab beside a sheet | built (2b60bc6b): “Open in Scripture” in a LIT tab's More outside Scripture (`test/desk-study.test.js`) |
 | ST-55 | No Greek beside a sheet | 11 | A sheet's pane list | open |
 | ST-56 | Alone, a sheet's page shows at true size wherever the pane holds the paper and its margin (a Letter page needs about 880px) | 11 | A Letter sheet alone at 1440 | open |
 | ST-57 | With a pane beside it, the page scales down to 80% at most, then reflows at true type size with no page breaks drawn | 11 | At 1163: reflowed with the sidebar open, about 86% with it folded | open |
@@ -1410,7 +1414,7 @@ run's best reading, entered in the plan's queue with what was done.
 | ST-68 | Dragging an item from the sidebar onto a pane goes | 9 | Drag a sidebar row: nothing opens | built (426417d0): the sidebar's rows don't drag (`draggable=false`) |
 | ST-69 | The Notes tab lists the chapter (“This chapter”), with a link to the Notebook (“All 128 in the Notebook”) | 5, 9 | The panel's and Study's Notes tab on John 3 | the panel's built (a095c300); Study's (3a1569f6) |
 | ST-70 | “Everything” is the Notebook place: the list and its filters, Manage labels…, Print…, and “Changed since you marked it” go there | 10 | Each in the Notebook place | open |
-| ST-71 | The Trash is a place rather than a tab | 9 | Covered by ST-30 | open |
+| ST-71 | The Trash is a place rather than a tab | 9 | Covered by ST-30 | built (2b60bc6b), by ST-30 |
 | ST-72 | Every address keeps working but /desk, now /study | 9 | Covered by ST-12 | built (426417d0): /study builds; /desk answers the 404 page |
 | ST-73 | The title row has no heading (restated in the changes to “The Study Desk”) | 9 | None; see HD-17 | superseded → HD-17 |
 | ST-74 | The Notebook is a place, not the Notes tab on “Everything”: choosing a note takes the LIT tab beside it to the note's verse, and with one pane it opens the second | 10 | Choose a note with one pane and with two | open |

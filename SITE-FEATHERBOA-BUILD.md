@@ -2909,7 +2909,11 @@ Entered by the run:
   tab's new sheet says “Sheets open on their own page.” with “Open the
   sheet”; “Add to sheet…” already linked to the sheet's page; and “Open
   the collection” opens the Collections page. Other choice: hide those
-  items until 9d. Cost: none. Recommendation: as built.
+  items until 9d. Cost: none. Recommendation: as built. Phase 9d
+  (2b60bc6b): `?sheet=` and `?collection=` are places now, a Search tab's
+  new sheet opens as its place, and “Open the collection” opens the
+  collection's place; New sheet… and New collection… still open their
+  pages in a new tab (Q313), and `?sheet-tour` still forwards.
 - **Q204. The tours' cards about split panes** (SD-58 to SD-62).
   Meanwhile: Study's tour drops its cards for “Stay here,” Add pane, the
   New sheet chooser in a pane, and the Layout window; its Sheets and
@@ -3027,7 +3031,11 @@ Entered by the run:
   rows, "In the footnotes ↓," and a draft's "Read their Greek" show what
   they ask for beside the asker; Notes' rows, This verse, and a footnote's
   references still move the LIT tab the others follow. Other choice: every
-  asker. Recommendation: Notes' rows too, in Phase 9d.
+  asker. Recommendation: Notes' rows too, in Phase 9d. Phase 9d kept the
+  meanwhile, the question being open: in the Notebook place a row moves
+  the LIT tab beside it, the place's only one; in Scripture, Notes' rows
+  still move the one the others follow. Taken, it is a small change
+  (`goToRecord` passing its tab as `beside`), in Phase 10.
 - **Q224. The Greek tab's searches open beside it** (GK-19). Meanwhile:
   only the model's half is built (`openThing`'s `after`, and `after` in
   `lit:desk-search`). Other choice: route the Greek tab's four searches
@@ -3050,7 +3058,8 @@ Entered by the run:
   9e if BVJ approves them by then.
 - **Q228. The Sheets doc's "Search pane"** (`src/scripts/desk/sheets/CLAUDE.md`).
   It still names the old pane and its strips. Meanwhile: left.
-  Recommendation: fix in Phase 9d.
+  Recommendation: fix in Phase 9d. Done with 9d's record: rule 18
+  describes the Search tab's Select and its foot bar.
 - **Q229. Select in the Search tab** (SE-31). `search-sheet.js` serves one
   page, on fixed ids. Meanwhile: the tab has its own Select and foot bar.
   Other choice: make `search-sheet.js` take a root. Recommendation: that,
@@ -3132,7 +3141,8 @@ Entered by the run:
 - **Q246. The passage picker on /study** (FP). The header's Read row and G
   open it there, and a chapter chosen goes to the Read page. Other choice:
   no picker on /study until it can move the LIT tab. Recommendation: keep
-  it, and let 9d or Phase 10 decide whether it moves the LIT tab.
+  it, and let 9d or Phase 10 decide whether it moves the LIT tab. Phase
+  9d left it as it is; Phase 10 decides.
 - **Q247. Justify in Study's Aa** (SD-12). The tray shows Justify on
   Study's page by the page's place (`studyPage`). Other choice: a prop
   from study.astro. Recommendation: as built.
@@ -3151,7 +3161,9 @@ Entered by the run:
   pages in this tab, as the header's Study rows do; New… and Help's lines
   open a new tab. That departs from E176's “every way off Study opens
   beside it.” Other choice: new tabs for the rows too. Recommendation: this
-  tab, since 9d makes them places of this page.
+  tab, since 9d makes them places of this page. Phase 9d (2b60bc6b): the
+  places open here; “All sheets” and “All collections” open their pages
+  in this tab until Phase 11.
 - **Q252. “Start here” in Help** (NX-19). Always there, named “Start here:
   take the tour,” and the offer's “Remind me later” asks again another
   day. Other choice: only until the tour is taken. Recommendation: always.
@@ -3195,7 +3207,7 @@ Entered by the run:
   “View.” Other choice: E108's “Show.” Recommendation: as built.
 - **Q265. New collection… until 9d** (ST-65). It opens /collections/, and
   New sheet… opens /sheets/?new, both in a new tab. Recommendation: as
-  built until 9d.
+  built until 9d. Phase 9d left both as they are (Q313).
 - **Q266. The stage badge on the Read page's Notebook panel** (NX-24).
   The panel still draws its own badge, and `panel.js` is Phase 10's.
   Recommendation: Phase 10 drops it.
@@ -3467,6 +3479,72 @@ Entered by the run:
   question). The header's menus and the menu sheet mark what is new
   (`src/lib/news.mjs`); the line's list could too. Meanwhile: none.
   Recommendation: none, so a mark shows in one place.
+- **Q309. What moves Continue reading and a moving bookmark** (Phase 9d;
+  ST-26; E28). Only Scripture's LIT tab the others follow moves them
+  (`desk-lead.js`, `desk-last-read.js`); a LIT tab beside the Notebook, a
+  sheet, or a collection moves neither. Other choice: the open place's LIT
+  tab. Recommendation: as built, since a passage looked up beside a sheet
+  is not where the reader is reading.
+- **Q310. Greek from a sheet or a collection** (Phase 9d; ST-52, ST-53,
+  WB-32). A sheet's and a collection's sets have no Greek, so a Greek
+  result in a Search tab beside them, or a run of drafts' “Read its
+  Greek,” opens the Greek in Scripture, which comes forward; the
+  Notebook's set has Greek, so there it opens beside the Notebook. Other
+  choice: Greek in a sheet's set too. Recommendation: as built, as “What
+  each place shows beside it” lists the sets.
+- **Q311. “In the footnotes ↓” outside Scripture** (Phase 9d; SD-30; the
+  desk's rule 9). Footnotes are Scripture's alone, so in a LIT tab beside
+  the Notebook, a sheet, or a collection, “In the footnotes ↓” goes to the
+  note in the list at its chapter's end, in that tab (margin-footnote.js's
+  own way). Other choice: Scripture's Footnotes tab at the note, leaving
+  the place. Recommendation: as built: the reader stays where they are.
+- **Q312. What an empty pane beside a sheet offers** (Phase 9d; ST-53).
+  It lists the LIT, Search, and Notes, and so does “Open in this pane”;
+  another sheet and a collection, which the set holds, are left out, since
+  each needs a way to choose which. Meanwhile they come beside a sheet
+  only with its place (a sheet opened from its collection brings the
+  collection). Other choice: a list of the reader's sheets or collections
+  in the pane. Recommendation: that, in Phase 11, with the Sheets' own
+  chooser.
+- **Q313. New sheet… and New collection…** (Phase 9d; ST-65; Q203,
+  Q265). The title row's Sheets ▾ and Collections ▾ and the sidebar's
+  New… still open their pages in a new tab (/sheets/?new, /collections/).
+  Other choice: a new sheet's place here. Recommendation: Phase 11, with
+  the template chooser.
+- **Q314. The tab's title** (Phase 9d; HD-17). It reads “Study | Liberation
+  and Inclusion Translation” in every place. Other choice: the place's
+  name first, as /sheets names a sheet (a sheet's or collection's title,
+  else Notebook or Trash). Recommendation: name the place, in 9e, so the
+  browser's tabs and history tell places apart.
+- **Q315. /notebook, /sheets, and /collections** (Phase 9d; ST-14, SD-64,
+  Q251). They are still their own pages: /notebook opens Study's Notebook
+  place in Phase 10, and /sheets and /collections theirs in Phase 11, and
+  “All sheets” and “All collections” open those pages in this tab until
+  then. Recommendation: as planned.
+- **Q316. A tab brought forward in a place with one pane** (Phase 9d;
+  ST-24, ST-31). Beside a place's own pane with Panes 1, what opens or
+  brings forward a tab there (“/”, the magnifier, a collection's “From My
+  Notes”) shows the pane of tabs again (Panes 2). Other choice: show the
+  tab in place of the own pane. Recommendation: as built, since the
+  place's own pane is never replaced.
+- **Q317. Study's tour from another place** (Phase 9d; Q204). The tour
+  runs in a new reader's Scripture, so started in the Notebook, a sheet,
+  or a collection, it opens Scripture for the run and comes back to the
+  place, its own pane drawn again. Recommendation: as built until Phase 13
+  rewrites the tours.
+- **Q318. A sheet with Panes 2 and no tabs** (Phase 9d; ST-53). The pane
+  beside it shows the empty pane's list (the LIT, Search, and Notes). Other
+  choice: Panes 1 once its last tab closes. Recommendation: as built, as
+  in Scripture, where a pane with no tabs shows its list.
+- **Q319. The Collections pane's unused notices** (Phase 9d). Since a
+  sheet opened from a collection opens its place, the pane's replaced and
+  no-way notices and `way.undoLayout()` (`collection-pane.js`) are never
+  reached. Recommendation: remove them in Phase 11, when Collections are
+  rebuilt.
+- **Q320. “Take the Sheets tour” in a Sheets pane** (Phase 9d; Q204;
+  52608fb7). It sent an event nothing on /study heard after 9b; it now goes
+  to /sheets/?sheet-tour in this tab, as `?sheet-tour` forwards.
+  Recommendation: as built until Phase 13.
 
 ## Questions answered before the run
 
@@ -3603,7 +3681,10 @@ with its last commit when done; never delete a line.
 - [ ] Phase 9: Study's frame (the model, 7ed9170a; Scripture's panes of
   tabs, 3a1569f6; the LIT tab reads on and the Search tab is /search's,
   Phase 9b2, e8b548d2; Study at /study under the site's header, with
-  its title row and sidebar, Phase 9c, 426417d0)
+  its title row and sidebar, Phase 9c, 426417d0; the Notebook, a sheet,
+  a collection, and the Trash as places, Phase 9d, 2b60bc6b, with
+  52608fb7 and Q309 to Q320; the plan for 9f, the places' lists and
+  About's rail (BVJ, 2026-11-29), 0b1fbb37)
 - [ ] Phase 10: The Notebook place
 - [ ] Phase 11: Sheets, collections, and shared sheets
 - [ ] Phase 12: The Greek in Study

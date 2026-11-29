@@ -85,8 +85,8 @@ inventory and that no desk rule paints a control.
    Sheets pane's New sheet, Add and Continue, /search's chooser's New sheet,
    the note editor's Save, the change notice's Keep, a tour's Next, the
    tour offer's Take the tour, and the Notebook's "Start here" (NX-19).
-2. **Tinted**: the usual next step: the Search pane strip's and /search's
-   Go, every Pin (the reading pages' too), the Greek's Show sources, label
+2. **Tinted**: the usual next step: the Search tab's “Add to sheet…” beside
+   a sheet it names, every Pin (the reading pages' too), the Greek's Show sources, label
    and blank chips, the empty state's "Show me how," the swatches' "All,"
    and the LIT pane's way back (E168: queue Q19), whose arrow stays an
    arrow, since the bar's chevrons step a chapter.
@@ -112,7 +112,7 @@ the color of the page).
 
 ## Rule 18: the Sheets pane
 
-Part of desk rule 18 (phases 3c to 3g, /desk); the rest of it, the panes
+Part of desk rule 18 (phases 3c to 3g, /study); the rest of it, the panes
 and the layout, is in `src/scripts/desk/CLAUDE.md`.
 
 - **The sheet editor is `sheet-editor.js`, and the Sheets pane is
@@ -131,46 +131,46 @@ and the layout, is in `src/scripts/desk/CLAUDE.md`.
   The editor's late answers check `destroyed`, since a place left closes it
   mid-load. **What only a pane has
   stays in `sheet-pane.js`**: the list of open panes behind `addTarget`,
-  `onAddTarget` and `paneSheet` (the Search pane's add buttons, and the pane a
-  pick of its sheet in the LIT pane's "Add to sheet" flyout goes through,
-  never a one-press add, E172), and `desk:sheet-new` (E68), which names a pane and calls its editor's
-  `newSheet` (nothing sends it since Phase 9c took the command row; the
-  sidebar's New sheet… opens /sheets; Phase 11). The Search pane's add buttons read the
-  target the same way as “Add to sheet” and write in one `store.change`, and
-  the sheet it just made opens as its own place (`showSheet`, Phase 9d),
-  Back returning to the search. **They add only
-  checked verses** (E117; BVJ, 2026-11-12): every verse has a box and keeps
-  its +, Bible order sits small at the right of the title line, and a sticky
-  strip under it holds the box that checks them all, the count line and the
-  buttons: “Add 3 verses to ‘Faith’” (the primary) and “New sheet of 3
-  verses” while a Sheets pane shows a sheet, else “New sheet of 3 verses”
-  alone as the primary, which goes through `env.showSheet`. A third,
-  “Choose a sheet…” (E167), opens the pick window (`openPickWindow`, E154)
-  with New sheet and every sheet `addableSheets` lists, as /search's
-  chooser does; the sheet picked is shown by the same `env.showSheet`. With none
-  checked they add nothing, as /search's head row (rule 21); no label wraps,
-  and a long sheet name ends in “…” with the whole label in the tooltip and
-  the accessible name. Checks clear on a new query and when the box is
-  emptied. **The chapters by topic and the Greek's verses have the same**
-  (E166; BVJ, 2026-11-19: “full parity with the search page”): each group
-  its own checks and strip (`PICKS` in `search-pane.js`, the pane's `KINDS`),
-  a + on each row, “chapter” for “verse” in the topic group's words, a
-  chapter going whole to its last verse (`verseCount`, so no fetch), and
-  each new sheet named as /search names it (`commonLabel` for a topic,
-  Greek: “…” for the word). A Greek verse matched twice has two rows and
-  one check, and its strip sits under the group's title, above the word.
-  A Greek row shows /search's card in short (E167): the parsing after the
-  form, then three words of the Greek either side of the word on one line
-  (`verseGreek`'s `around`). It shows no line of the LIT, whose start isn't
-  the words rendering the Greek one (BVJ, 2026-11-19): its reference is
-  drawn as a scripture link instead, and the row previews the verse on
-  hover (`ref-preview.js`). A line showing the LIT words that render the
-  Greek one waits for more of the alignment (alignment phase 1b, BVJ).
-  An introduction among the topic's results has no box. Both find the
+  `onAddTarget` and `paneSheet` (the Search tab's Select, and the pane a
+  pick of its sheet in the LIT tab's "Add to sheet" flyout goes through,
+  never a one-press add, E172), and `desk:sheet-new` (E68), which names a
+  pane and calls its editor's `newSheet` (nothing sends it since Phase 9c
+  took the command row; the sidebar's New sheet… opens /sheets; Phase 11).
+  **Study's Search tab puts results on a sheet as /search's Select does**
+  (Phase 9b2; SE-27, SE-28, Q79; `search-pane.js`): Select at the tab
+  row's right end draws a box on each Scripture, Chapters, and Greek row,
+  and a foot bar reads “3 chosen · Add to sheet… · Cancel.” While a Sheets
+  pane shows a sheet (in a sheet's place), the bar names it first, “Add to
+  ‘Faith’” (`addToNamedLabel`, the primary, from `addTarget`), with “Add
+  to sheet…” tinted beside it. “Add to sheet…” opens the pick window
+  (`openPickWindow`, E154; E167) with New sheet and every sheet
+  `addableSheets` lists, as /search's chooser does. A press reads the
+  target as “Add to sheet” does and writes in one `store.change`, and a
+  new sheet opens as its own place (`showSheet`, Phase 9d), Back returning
+  to the search. **Only checked results go** (E117; BVJ, 2026-11-12): with
+  none checked a press adds nothing and says “Choose a result first,” and
+  checks clear on a new query, on Cancel, and for a result the results no
+  longer hold. The tab draws its own Select from the same rules
+  (`desk-sheet-gather.mjs`), since /search's (`search-sheet.js`) serves
+  one page on fixed ids (Q229). **The chapters by topic and the Greek's
+  verses go the same way** (E166; BVJ, 2026-11-19: “full parity with the
+  search page”): each kind keeps its own checks (`PICKS` in
+  `search-pane.js`, /search's `KINDS`), a chapter going whole to its last
+  verse (`verseCount`, so no fetch), and each new sheet named as /search
+  names it (`commonLabel` for a topic, Greek: “…” for the word). A Greek
+  verse matched twice has two rows and one check. A Greek row shows
+  /search's card in short (E167): the parsing after the form, then three
+  words of the Greek either side of the word on one line (`verseGreek`'s
+  `around`). It shows no line of the LIT, whose start isn't the words
+  rendering the Greek one (BVJ, 2026-11-19): its reference is drawn as a
+  scripture link instead, and the row previews the verse on hover
+  (`ref-preview.js`). A line showing the LIT words that render the Greek
+  one waits for more of the alignment (alignment phase 1b, BVJ). An
+  introduction among the topic's results has no box. Both find the
   chapters by topic with one function, `topicMatches` in `search-core.js`
   (a one-word query finds every topic holding it, and a row names those
-  topics), so the two lists can't drift apart. A new group that
-  can go on a sheet joins `PICKS` here and `KINDS` on /search together. A new feature of the editor goes in
+  topics), so the two lists can't drift apart. A new group that can go on a
+  sheet joins `PICKS` in the tab and `KINDS` on /search together. A new feature of the editor goes in
   `sheet-editor.js`, never in a host. **The other host is
   `sheet-page-edit.js`, the editor on /sheets** (S12, part 1, step 2; rule
   19): it passes `onList` and `onDone`, so "‹ All sheets" and a "Preview"
@@ -930,8 +930,7 @@ M5, M9, S8 and "Order of work", 3k). Four things to know:
   `aria-disabled`, stays focusable, is described by the line, and a press
   says how to check; its label reads "checked verses" there, never "0
   verses", and invisible copies of its longest labels hold its width (the
-  Search pane's strip, E117, does the same; the words are shared in
-  `desk-sheet-gather.mjs`). The card and the checked rows share a green
+  words are in `desk-sheet-gather.mjs`). The card and the checked rows share a green
   rule (E163). **The chapters by topic are checked the same way** (E163; BVJ,
   2026-11-18: “It should match the keyword results behavior”): a box on
   each chapter and the same head row, words and disabled button, with
@@ -950,7 +949,7 @@ M5, M9, S8 and "Order of work", 3k). Four things to know:
   `ticked` in `search-sheet.js`), and a new group that can go on a sheet
   joins `KINDS` rather than getting a row of its own: its rows, its link,
   its key, its noun, and its sheet's `title`, and `whole` if each result
-  goes as a chapter; it joins the Search pane's `PICKS` too (rule 18,
+  goes as a chapter; it joins the Search tab's `PICKS` too (rule 18,
   E166). search.js announces no results when it clears the page,
   so no head row outlives its search. What it made opens where the search
   was: "Open the sheet" is `/sheets/?id=<id>`, and "open it in the Study Desk" beside
