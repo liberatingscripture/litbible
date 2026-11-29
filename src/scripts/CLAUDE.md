@@ -234,7 +234,8 @@ handout; see "Printing and handouts"), then a single verse's parts
 returns focus to Copy (`escapeBack`, `verseActions`), the menu staying
 open. The choice that copied turns to "Copied" with a check, or says
 "Couldn’t copy. Try selecting the text." on itself (`copyButton`), and the
-panel closes a beat after a copy. **Highlight, Note, and Bookmark
+panel closes a beat after a copy: that panel only (`closeAfterCopy`), so the
+next verse's menu, opened within the beat, stays open. **Highlight, Note, and Bookmark
 are Study's** (`desk/actions.js`; bookmarks are `desk/CLAUDE.md`, rule 13):
 Highlight marks in the last color used and offers the four colors and Remove
 highlight; Bookmark adds one to a verse with none and opens its form, or

@@ -13,7 +13,7 @@
 // The footnote's frame is here too, since /desk's LIT pane opens the same
 // popover (desk/lit-pane.js, phase 3e).
 
-import { closePanel, panelMaxWidth } from "./lit-panel.js";
+import { closePanel, currentPanel, panelMaxWidth } from "./lit-panel.js";
 import { panelRoom } from "./desk-frame.js";
 import { iconNode } from "../lib/icons.mjs";
 import { TOP_ACTIONS, ROW_ACTIONS } from "../lib/verse-actions.mjs";
@@ -63,6 +63,19 @@ export async function copyToClipboard(text, html = null) {
 export const COPY_FAILED = "Couldn’t copy. Try selecting the text.";
 
 /**
+ * Close the panel `btn` copied from a beat after the copy, the beat that
+ * shows "Copied": only that panel, still open and still holding `btn`. A
+ * reader may open the next verse's menu within the beat, and a bare
+ * `setTimeout(closePanel)` closed that one instead.
+ */
+function closeAfterCopy(btn) {
+  const open = currentPanel();
+  setTimeout(() => {
+    if (open && currentPanel() === open && open.el.contains(btn)) closePanel();
+  }, 700);
+}
+
+/**
  * A button that copies (its `onClick` returns false when the clipboard
  * refused), says so in its own words, and closes the panel: the glossary's
  * selection panel's. The verse menu's are `copyButton`.
@@ -83,7 +96,7 @@ export function menuButton(label, onClick) {
     }
     btn.textContent = "Copied ✓";
     btn.classList.add("lit-panel__btn--done");
-    setTimeout(closePanel, 700);
+    closeAfterCopy(btn);
   });
   return btn;
 }
@@ -140,7 +153,7 @@ export function copyButton(label, run, { level = "plain", icon = null } = {}) {
     }
     btn.replaceChildren(iconNode("check"), "Copied");
     say("Copied.");
-    setTimeout(closePanel, 700);
+    closeAfterCopy(btn);
   });
   return btn;
 }

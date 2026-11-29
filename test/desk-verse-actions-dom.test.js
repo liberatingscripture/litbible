@@ -103,6 +103,19 @@ test("Copy link and Copy with footnotes copy the link and the handout", async ()
   assert.match(clipboard[1], /John 3:14/);
 });
 
+test("a copy closes only its own menu: the next verse's, opened within the beat, stays open", async () => {
+  const panel = await openVerse(14);
+  act(panel, "copy").click();
+  await until(() => choiceButton(panel, "Copy link"), "Copy's choices");
+  choiceButton(panel, "Copy link").click();
+  await until(() => clipboard.length === 1, "the link");
+  const next = await openVerse(16);
+  assert.equal(panel.isConnected, false, "the first menu gave way to the next");
+  assert.ok(next, "the next verse's menu opened");
+  await settle(800);
+  assert.equal(next.isConnected, true, "still open once the first copy's beat has passed");
+});
+
 test("Escape in Copy's choices puts them away and returns focus to Copy, leaving the menu open", async () => {
   const panel = await openVerse(14);
   const copy = act(panel, "copy");
