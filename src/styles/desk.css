@@ -15,19 +15,24 @@
 
 /* ── The rail and the panel ───────────────────────────────────── */
 
-/* A card in the margin. Sticky, so it starts level with the text and pins
-   16px below the header and the place line as the reader scrolls (EDGE in
-   src/lib/desk-margin.mjs, the same gap it keeps from the window's right
-   edge). The two stay at the window's top, the header leaving and coming
-   back (header.css, "The header that comes back"); the panel pins below
-   both and stays there, so it never moves with them. margin.js reads this
-   top back and sets the height so it reaches 16px above the bottom of the
-   window; the list scrolls inside it. */
+/* A card in the margin, where the Notebook isn't the Read page's right pane
+   (floating, below). Sticky, so it pins 16px below the header and the place
+   line as the reader scrolls (EDGE in src/lib/desk-margin.mjs, the same gap
+   it keeps from the window's right edge). The two stay at the window's top,
+   the header leaving and coming back (header.css, "The header that comes
+   back"); the card pins below both and stays there, so it never moves with
+   them. Its height is fixed (BVJ, 2026-11-29: "it shouldn't be height
+   adjustable anymore"): the window less the two bars and a gap above and
+   below, the most it can show, or the rail where that is shorter. What the
+   page can't show is hidden above or below the window; the list scrolls
+   inside it. */
 .desk-panel {
   position: sticky;
   top: calc(var(--stuck-header, 0px) + var(--stuck-line, 0px) + 16px);
   box-sizing: border-box;
   width: 100%;
+  height: calc(100dvh - var(--stuck-header, 0px) - var(--stuck-line, 0px) - 2 * 16px);
+  max-height: 100%;
   display: flex;
   flex-direction: column;
   pointer-events: auto;
@@ -49,10 +54,51 @@
 
 /* Where the margin can't hold it, it floats (BVJ, 2026-10-07): expanded, it
    lies over the ends of the lines, and a firmer shadow says it's on top;
-   collapsed, only its tab shows. */
+   collapsed, only its tab shows. The rail runs from right under the place
+   line to the license band (desk-frame.js), and the card keeps 16px inside
+   it at both ends. */
 .desk-rail--floating .desk-panel {
+  margin-block: 16px;
+  max-height: calc(100% - 2 * 16px);
   box-shadow: var(--shadow-float);
   background: var(--color-float);
+}
+
+/* Beside the text the Notebook is the Read page's right pane, with no box of
+   its own (BVJ, 2026-11-29: "the right pane (notebook) should not be
+   enclosed by its own box. It should be separated from the text by the thin
+   line"): the page's background, no edge or corners, and the rail's line
+   (below) between it and the text. It pins right under the place line,
+   moving with it as the header comes and goes, at the line's speeds, and is
+   always the window's height less the line, the most it can show: while the
+   header shows its foot is hidden below the window, and at the license band
+   its head goes up under the place line. */
+html[data-desk-panes] .desk-panel {
+  top: calc(var(--header-shown, 0px) + var(--stuck-line, 0px));
+  height: calc(100dvh - var(--stuck-line, 0px));
+  border: 0;
+  border-radius: 0;
+  transition: top var(--dur-settled) var(--ease);
+}
+
+html[data-desk-panes][data-top~="away"] .desk-panel {
+  transition: top var(--dur-settled-out) var(--ease);
+}
+
+/* The line between the text and the right pane (BVJ, 2026-11-29: it "should
+   intersect with the horizontal line that serves as a progress bar at the
+   top, and another horizontal line that separates the license bar from the
+   text"): down the rail's left edge, from right under the place line, whose
+   bottom edge the progress line rides, to the license band's top line
+   (SblgntNotice), drawn over the pane's own edge. */
+html[data-desk-panes] .desk-rail:not(.desk-rail--floating)::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset-block: 0;
+  left: 0;
+  width: 1px;
+  background: var(--color-hairline);
 }
 
 /* The panel takes focus as a landing point when it opens (so a screen
@@ -1734,9 +1780,10 @@ a.desk-item__highlight:hover {
 
 /* src/scripts/desk/widths.js (BVJ, 2026-10-08): on a Chapter View chapter with
    the notebook open in the margin, a handle in each gap trades width between
-   its neighbours. Nothing shows between the columns at rest; the pointer in a
-   gap gets the resize cursor and a small grip beside it, and a hairline
-   shows only while dragging. */
+   its neighbours. Nothing shows between the columns at rest but the right
+   pane's own line (BVJ, 2026-11-29; above); the pointer in a gap gets the
+   resize cursor and a small grip beside it, and the text's line shows a
+   hairline only while dragging. */
 
 /* A zero-width box in document coordinates (the script sets its top and
    height), so only the handles take room. Below the margin notes (800), so
@@ -1778,8 +1825,6 @@ a.desk-item__highlight:hover {
   position: absolute;
   top: 0;
   bottom: 0;
-  /* --grip-x: where the Notebook's line draws itself, the space between the
-     sheet and the Notebook (widths.js). */
   left: var(--grip-x, 50%);
   width: 1px;
   transform: translateX(-50%);
@@ -1790,6 +1835,13 @@ a.desk-item__highlight:hover {
 
 .desk-gutter--dragging .desk-gutter__line {
   opacity: 1;
+}
+
+/* The Notebook's line is the right pane's own (the rail's, above), which
+   moves as the handle is dragged; its grip lies against it (--grip-x,
+   widths.js). */
+.desk-gutter--book .desk-gutter__line {
+  display: none;
 }
 
 /* A small vertical pill beside the pointer (--grip-y is set from its
@@ -4449,10 +4501,13 @@ html:has(.desk-greek__split--dragging) {
    The source-text notice and the LIT's license line follow them, then the
    site's footer (E143; BVJ, 2026-11-17: it was hidden while the desk was
    drawn, from when the page filled the window).
-   The sidebar and the panes grow as the header scrolls away (fitHeight),
-   and scroll anchoring is off so the browser doesn't answer that growth
-   with a scroll of its own. Without the preview the page is its ordinary
-   short note. */
+   The sidebar and the panes are always the window's height less the title
+   row (fitHeight; BVJ, 2026-11-29, of the Notebook beside the text: always
+   its most, "the rest ... hidden above or below the screen"), the notice
+   right under them, its line meeting theirs. Scroll anchoring stays off,
+   as it was while they grew with the page's scroll, so the page never
+   scrolls by itself. Without the preview the page is its ordinary short
+   note. */
 
 html[data-desk-workspace] {
   overflow-anchor: none;
@@ -4504,9 +4559,11 @@ html[data-desk-workspace] .desk-page {
   padding: 0 16px;
 }
 
+/* Right under the panes, so the lines that part them meet its own along
+   its top (SblgntNotice; BVJ, 2026-11-29). */
 html[data-desk-workspace] .desk-page__notice {
   display: block;
-  margin-top: 16px;
+  margin-top: 0;
 }
 
 .desk-ws {

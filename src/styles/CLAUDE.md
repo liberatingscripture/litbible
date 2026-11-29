@@ -729,9 +729,12 @@
 - **Study's frame has its own too, `desk-frame.css`** (Phase 9c): the
   title row (on the place line's classes, its hairline drawn inside it so
   the header and the row are no taller than the header and the command
-  row were, SD-68), the body that holds the sidebar beside the panes, and
-  the sidebar (its `kit-row--side` rows, 32px with a mouse, SZ-23; its
-  foot; folded to its icons). `boot.js` adds it as `style[data-desk-frame]`.
+  row were, SD-68; sticky at the window's top), the body that holds the
+  sidebar beside the panes, and the sidebar (its `kit-row--side` rows, 32px
+  with a mouse, SZ-23; its foot; folded to its icons). **Nothing in Study is
+  a box** (BVJ, 2026-11-29): the sidebar's edge and the lines between the
+  panes (`desk-panes.css`) part them, from the title row's line to the
+  notice's. `boot.js` adds it as `style[data-desk-frame]`.
   It keeps the kit's sizes, as the header does, so it doesn't follow the
   Display tray's size (`--desk-ui`); the two tests hold it whole.
 

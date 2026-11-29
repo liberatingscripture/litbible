@@ -18,9 +18,9 @@
    ========================================================= */
 
 /* ---------- The panes ----------
-   Beside the sidebar, taking the room it leaves, in the box that pins the
-   two a gutter below the window's top (desk-frame.css, .desk-ws__body,
-   whose height fitHeight in desk-page.js sets); they stretch to its
+   Beside the sidebar, taking the room it leaves, in the box under the
+   title row (desk-frame.css, .desk-ws__body, whose height fitHeight in
+   desk-page.js sets: the window less the title row); they stretch to its
    height. Positioned, for the drop's and the miss's marks. */
 .desk-ws__panes {
   position: relative;
@@ -34,7 +34,11 @@
 /* A pane: at least 280px wide (MIN_WIDTH, src/lib/desk-study.mjs), which the
    page never draws narrower, since a count the window can't hold isn't
    drawn. desk-page.js sets each pane's width from the place's widths for
-   the count shown. The open tab's body scrolls on its own. */
+   the count shown. The open tab's body scrolls on its own. It has no box
+   of its own (BVJ, 2026-11-29: "just the background separated by lines
+   that intersect at right angles"): the line between two panes (below) and
+   the sidebar's part them, running from the title row's line to the
+   source-text notice's. */
 .desk-pane {
   position: relative;
   display: flex;
@@ -42,8 +46,6 @@
   box-sizing: border-box;
   min-width: 280px;
   min-height: 160px;
-  border: 1px solid var(--color-hairline);
-  border-radius: var(--radius-float);
   background: var(--color-page);
   color: var(--color-text);
 }
@@ -143,13 +145,6 @@
   min-height: 0;
   overflow: auto;
   padding: var(--space-3);
-  border-radius: 0 0 var(--radius-float) var(--radius-float);
-}
-
-/* A place's own pane (place-pane.js; Phase 9d) has no row of tabs over its
-   body, so the body takes the pane's top corners too. */
-.desk-pane--own > .desk-pane__body {
-  border-radius: var(--radius-float);
 }
 
 /* A tab with a bar of its own (the LIT, This verse, Greek; desk-panes.js):
@@ -351,7 +346,10 @@
    As wide as HANDLE (src/lib/desk-study.mjs), which the widths leave for it,
    with a 20px target centered on it (DK-8). wireLine (line-menu.js) makes
    it drag, step, and open its menu. It is the whole gap between two panes,
-   which would cover a ring drawn outside it, so its ring is drawn inside. */
+   which would cover a ring drawn outside it, so its ring is drawn inside.
+   A hairline down its middle is the line the panes are parted by, always
+   drawn (BVJ, 2026-11-29); pointed at, focused, or dragged, the whole gap
+   darkens. */
 .desk-panes__line {
   position: relative;
   flex: 0 0 6px;
@@ -363,6 +361,15 @@
   content: "";
   position: absolute;
   inset: 0 -7px;
+}
+
+.desk-panes__line::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: calc(50% - 0.5px);
+  width: 1px;
+  background: var(--color-hairline);
 }
 
 .desk-panes__line:hover,

@@ -50,6 +50,9 @@ export const PROSE_NOTES = false;
 // top. On the glossary it is the end of the cream band, and on an article
 // the panel stops exactly at the bottom of the card. Without an `end`, or
 // if its element is missing, the panel stops 16px above the end of <main>.
+// A chapter's rail meets the band with no gap (BVJ, 2026-11-29): beside the
+// text the Notebook is the right pane, and its line runs down to the band's
+// own; floating, the card keeps its 16px inside the rail (desk.css).
 const LICENSE_BAND = { selector: ".scripture-disclaimer", at: "top", gap: 16 };
 
 // Every page that has had the panel, Chapter View first (margin.js tells it
@@ -58,8 +61,12 @@ export const ALL_SURFACES = [
   {
     kind: "chapter",
     column: [".scripture-layout--scripture .scripture-main"],
-    title: "#chapter-title",
-    end: LICENSE_BAND,
+    // From the top of <main>, right under the place line (BVJ, 2026-11-29):
+    // the right pane's line meets the line's progress line, and the rail
+    // runs beside every chapter the page reads on into, those above its own
+    // included. A chapter's heading (#chapter-title) was its start before.
+    start: "main",
+    end: { ...LICENSE_BAND, gap: 0 },
     move: [".scripture-layout--scripture .scripture-main"],
   },
   {

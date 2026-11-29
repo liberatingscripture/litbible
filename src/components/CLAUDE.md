@@ -126,9 +126,9 @@ introduction on a phone has the phone's two bars instead
   `desk/title-row.js`, on the same classes). On a chapter or an
   introduction it is the place line (`readingLine`; `src/layouts/CLAUDE.md`),
   and on /read the same line naming no passage (`readingLine` `{ books:
-  true }`): "Read / Books" in the trail's place, then Search and ‹ ›, drawn
-  unavailable, without the Notebook or Study's way in, which need a passage
-  (BVJ, Q169).
+  true }`): "Read / Books" in the trail's place, then ‹ ›, drawn
+  unavailable, and Search over the picker's right edge, without the
+  Notebook or Study's way in, which need a passage (BVJ, Q169).
   On /glossary and /about it is **the contents line**, sticky under the
   header (`src/scripts/contents-line.js`): the page's name opens a native
   `<details>` list of its parts, the part in view is named after it, ‹ ›

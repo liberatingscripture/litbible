@@ -11,10 +11,20 @@
   `"intro"` on an introduction), and Layout draws `PlaceLine.astro`'s
   reading half under the header, drafts included: "John ▾ / Chapter 3 ▾"
   (each part opens the passage picker, the book at the books and the
-  chapter at its grid; links to /read without JS), then Search, ‹ ›, the
-  Notebook, and "Study John 3". **Search** opens the page's one `SearchBar`
-  ("Search the LIT, or go to a passage") in place of the line
-  (`place-line.js`; a link to /search without JS), and `/` presses it.
+  chapter at its grid; links to /read without JS) with ‹ › right after it,
+  then Search over the text's right edge, and at the line's right the
+  Notebook and "Study John 3" (BVJ, 2026-11-29). **Search stands where the
+  text column ends as the page opens it**, at the window's width and the
+  reader's size and face, moved with the column when Study moves it for the
+  Notebook, and never with a dragged line (BVJ: "it should not move if the
+  user resizes the panes"): `place-line.js` measures the column, or, on a
+  chapter whose widths were dragged (`html[data-desk-widths]`), works the
+  opening column out by Study's own rules (`openingColumn` and `firstPaint`,
+  `src/lib/desk-margin.mjs`, imported only with the preview on). Where it
+  would meet the passage or the commands, and without JS, it stays with the
+  commands at the line's right. It opens the page's one `SearchBar`
+  ("Search the LIT, or go to a passage") in place of the line (a link to
+  /search without JS), and `/` presses it.
   **‹ ›** are plain icons named for where they go ("Previous: John 2", from
   `navFor`, which steps over drafts), disabled at the ends; the big
   buttons at the foot stay. **The Notebook and "Study John 3"** (a link to
@@ -23,7 +33,7 @@
   (`header.css`), the Notebook only beside a reading column (`global.css`)
   and only where it floats: on Study's three panes it is always open beside
   the text, so the button goes (`html[data-desk-panes]`; BVJ, 2026-11-29).
-  A tablet's line is the picker, Search, and the arrows. **The line
+  A tablet's line is the picker, the arrows, and Search. **The line
   stays at the window's top** (BVJ, Q85: the picker, ‹ ›, Search, and Study
   "accessible as a user scrolls"), under the header while that shows
   (`src/components/CLAUDE.md`, "The header comes back"), and the page's
@@ -36,8 +46,9 @@
   Checkpoint A, Q169). `read.astro` passes Layout `readingLine`
   `{ books: true }`, `picker` ("Books", from `placeOf`), and `pickerInPage`,
   and draws `PhoneBar` with no passage, so it has a chapter's frame: from
-  700px the place line naming no passage ("Read / Books," Search, and ‹ ›
-  drawn unavailable; `PlaceLine.astro`), and under 700px the two bars, the
+  700px the place line naming no passage ("Read / Books," ‹ › drawn
+  unavailable, and Search over the picker's right edge; `PlaceLine.astro`),
+  and under 700px the two bars, the
   row's name taking the reader to the picker's field and the bar's arrows
   unavailable. Where the chapter would be is the passage picker at full
   size, and its speculation rules prefetch a chapter, an introduction, or

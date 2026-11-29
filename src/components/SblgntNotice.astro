@@ -26,8 +26,13 @@ import Icon from "./Icon.astro";
 </section>
 
 <style>
+  /* A hairline along its top parts it from the text (BVJ, 2026-11-29: "another
+     horizontal line that separates the license bar from the text"): the
+     line the Read page's right pane and Study's panes run down to, theirs
+     meeting it at right angles. */
   .scripture-disclaimer {
     background: var(--surface-raised);
+    border-top: 1px solid var(--color-hairline);
     padding: var(--space-6) var(--space-4) var(--space-7);
   }
 

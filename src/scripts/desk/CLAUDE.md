@@ -196,12 +196,13 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      and the Notebook, scrolling on its own, always open, with no close or
      minimize. It fills the right margin and moves nothing where that is
      wide enough (BVJ, 2026-10-06). `src/lib/desk-margin.mjs` is
-     the rule and `src/scripts/desk/margin.js` places it: a card in an
-     absolutely positioned rail down the margin to the end of `<main>`,
-     sticky inside it 16px below the bars at the window's top (the header
-     and the line that come back), reaching 16px above its bottom, with its
-     "Notebook" heading level with the page's heading by the tops of their
-     capitals. Where the margin is too narrow for its 280px minimum, the
+     the rule and `src/scripts/desk/margin.js` places it: an absolutely
+     positioned rail from the top of `<main>` to the license band, whose
+     left edge is the line between the text and the pane, meeting the
+     progress line and the band's line (no box: BVJ, 2026-11-29); the pane
+     sticks under the bars at the window's top, always the window's height
+     less them, and is not resizable (`desk.css`). Where the margin is too
+     narrow for its 280px minimum, the
      column moves left only as far as needed, by a `translate` on the page's
      `move` elements (desk-frame.js), keeping the left pane folded to its
      icons (`KEEP_LEFT`, 70px). Never pad `<main>` or move a wrapper
@@ -1234,12 +1235,12 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      - **The panes, then the source-text notice** (`SblgntNotice`, with the
        LIT's license line), then the site's footer, newsletter and all, as
        on /notebook and /sheets (E143, BVJ 2026-11-17). Each pane scrolls on
-       its own, so the page scrolls from the header, the gutters, the keyboard
-       or the scrollbar: `fitHeight` grows the panes and the sidebar as the header scrolls
-       away, their foot a gutter above the window's bottom edge, until they
-       fill the window less that gutter above and below (16px; BVJ,
-       2026-10-22), and then they move up to show the notice. Scroll
-       anchoring is off there.
+       its own, so the page scrolls from the header, the keyboard or the
+       scrollbar. The title row sticks at the window's top, and the sidebar
+       and the panes are always the window's height less it (`fitHeight`;
+       BVJ, 2026-11-29: always their most), parted by lines, not boxes, that
+       meet the row's line and the notice's (`desk-frame.css`,
+       `desk-panes.css`). Scroll anchoring is off there.
      - **The Search tab is /search's** (SD-42, SE-31):
        `desk/search-pane.js`, a third UI beside `searchbar.js` and `search.js`,
        reached only from `desk-panes.js`, drawing /search's tab row and rows

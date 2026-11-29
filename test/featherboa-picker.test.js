@@ -746,13 +746,15 @@ function linePage() {
   document.body.innerHTML = `
     <div class="place-line place-line--reading" data-place-line>
       <div class="place-line__inner">
-        <p class="place-line__trail"><a class="kit-btn kit-btn--plain place-line__pick" href="/read/" data-picker-open="books">John</a></p>
-        <div class="place-line__commands">
-          <a class="kit-btn kit-btn--plain" id="line-search" href="/search" data-line-search>Search</a>
+        <div class="place-line__lead">
+          <p class="place-line__trail"><a class="kit-btn kit-btn--plain place-line__pick" href="/read/" data-picker-open="books">John</a></p>
           <nav class="place-line__turn" aria-label="Chapters">
             <a class="kit-icon" id="line-prev" href="/john-2/" rel="prev" aria-label="Previous: John 2">‹</a>
             <a class="kit-icon" id="line-next" href="/john-4/" rel="next" aria-label="Next: John 4">›</a>
           </nav>
+        </div>
+        <div class="place-line__commands">
+          <a class="kit-btn kit-btn--plain place-line__search" id="line-search" href="/search" data-line-search style="padding: 0 8px">Search</a>
         </div>
         <div class="place-line__find" id="lineFind" data-line-find hidden>
           <div class="searchbar" data-searchbar data-open="false"><input type="search" id="site-search-input"><button type="button" class="searchbar__close">Close results</button></div>
@@ -853,6 +855,142 @@ test("the field closes when the window narrows to a phone's, whose top row borro
   assert.notEqual(focusedId(), "line-search", "the line isn't drawn there, so focus isn't sent to it");
 });
 
+// ── Search over the text's right edge (BVJ, 2026-11-29) ────────────────
+
+/** A box as a browser would give it; happy-dom lays nothing out. */
+const box = (left, width) => ({ left, width, right: left + width, top: 0, bottom: 40, height: 40, x: left, y: 0 });
+
+/**
+ * The line over a chapter's column (or an introduction's), with the boxes a
+ * 1400px window gives them: the line from the window's left edge, the
+ * passage and ‹ › ending at 300, Search 90 wide with 8px inside its right
+ * edge, and the column's box where the test puts it (`setColumn`).
+ */
+function columnPage({ kind = "scripture" } = {}) {
+  linePage();
+  $("main").insertAdjacentHTML(
+    "beforeend",
+    `<div class="scripture-layout scripture-layout--${kind}"><div class="scripture-main" style="padding: 0 16px; font-size: 21.28px">In the beginning</div></div>`,
+  );
+  $("[data-place-line]").getBoundingClientRect = () => box(0, 1385);
+  $(".place-line__lead").getBoundingClientRect = () => box(0, 300);
+  Object.defineProperty($("#line-search"), "offsetWidth", { configurable: true, get: () => 90 });
+  let column = box(0, 0);
+  $(".scripture-main").getBoundingClientRect = () => column;
+  return {
+    setColumn: (left, width) => {
+      column = box(left, width);
+    },
+  };
+}
+
+const searchX = () => $("[data-place-line]").style.getPropertyValue("--line-search-x");
+const searchOver = () => $("[data-place-line]").hasAttribute("data-search-at");
+
+/** The window's width and the page's, held for one test. */
+function windowOf(width, page = width - 15) {
+  const root = document.documentElement;
+  const had = Object.getOwnPropertyDescriptor(window, "innerWidth");
+  Object.defineProperty(window, "innerWidth", { configurable: true, get: () => width });
+  Object.defineProperty(root, "clientWidth", { configurable: true, get: () => page });
+  return () => {
+    if (had) Object.defineProperty(window, "innerWidth", had);
+    else delete window.innerWidth;
+    delete root.clientWidth;
+  };
+}
+
+test("Search stands over the text's right edge, and follows Study's move for the Notebook", async () => {
+  const { setColumn } = columnPage();
+  setColumn(89, 692);
+  stop = startLine({ doc: document, win: window });
+  assert.equal(searchOver(), true);
+  // The text ends at 781 less the column's 16 of padding; the word's end, 8px
+  // inside Search, stands over it.
+  assert.equal(searchX(), `${765 + 8 - 90}px`);
+  // Study moves the column 16px left for the Notebook (margin.js), which is
+  // the panes' own default: Search goes with it.
+  setColumn(73, 692);
+  document.dispatchEvent(new CustomEvent("desk:column-moved"));
+  await settle();
+  assert.equal(searchX(), `${749 + 8 - 90}px`);
+  // Where it would meet the passage and ‹ ›, it stays with the commands.
+  setColumn(0, 380);
+  document.dispatchEvent(new CustomEvent("desk:column-moved"));
+  await settle();
+  assert.equal(searchOver(), false);
+});
+
+test("dragging the panes' lines never moves Search: it keeps the column the page opens at (BVJ, 2026-11-29)", async () => {
+  const root = document.documentElement;
+  const restore = windowOf(1400);
+  try {
+    const { setColumn } = columnPage();
+    // Where the page opens it, worked out by Study's own rules, as the
+    // pre-paint script does (desk-margin.mjs).
+    const { FIRST_PAINT, firstPaint, openingColumn } = await import("../src/lib/desk-margin.mjs");
+    const size = 21.28;
+    const char = FIRST_PAINT.char[""] * size;
+    const ch = FIRST_PAINT.ch[""] * size;
+    const opening = openingColumn({ viewport: 1385, windowWidth: 1400, char });
+    const { shift } = firstPaint({ viewport: 1385, windowWidth: 1400, ch, char });
+    const home = opening.right - FIRST_PAINT.pad / 2 - shift;
+    const expected = `${Math.round(home + 8 - 90)}px`;
+    setColumn(opening.left - shift, opening.right - opening.left);
+    root.setAttribute("data-desk", "on");
+    root.setAttribute("data-desk-expanded", "");
+    stop = startLine({ doc: document, win: window });
+    await settle();
+    assert.equal(searchX(), expected, "undragged, the column as it stands");
+    // The reader drags the text narrower and the Notebook wider (widths.js).
+    root.setAttribute("data-desk-widths", "");
+    setColumn(opening.left - 40, 520);
+    document.dispatchEvent(new CustomEvent("desk:widths", { detail: { kept: true } }));
+    await settle();
+    assert.equal(searchOver(), true);
+    assert.equal(searchX(), expected, "dragged, the column the page would open at");
+    // A wider window moves the opening column, and Search with it.
+    const wider = windowOf(1600);
+    try {
+      window.dispatchEvent(new Event("resize"));
+      await settle();
+      const wide = openingColumn({ viewport: 1585, windowWidth: 1600, char });
+      const moved = firstPaint({ viewport: 1585, windowWidth: 1600, ch, char }).shift;
+      assert.equal(searchX(), `${Math.round(wide.right - FIRST_PAINT.pad / 2 - moved + 8 - 90)}px`);
+    } finally {
+      wider();
+    }
+    // The widths reset: measured again, where the column is back.
+    root.removeAttribute("data-desk-widths");
+    setColumn(opening.left - shift, opening.right - opening.left);
+    document.dispatchEvent(new CustomEvent("desk:widths", { detail: { kept: false } }));
+    await settle();
+    assert.equal(searchX(), expected);
+  } finally {
+    root.removeAttribute("data-desk");
+    root.removeAttribute("data-desk-expanded");
+    root.removeAttribute("data-desk-widths");
+    restore();
+  }
+});
+
+test("an introduction's column is measured, since only a chapter's widths drag", () => {
+  const root = document.documentElement;
+  try {
+    const { setColumn } = columnPage({ kind: "intro" });
+    root.setAttribute("data-desk", "on");
+    root.setAttribute("data-desk-expanded", "");
+    root.setAttribute("data-desk-widths", "");
+    setColumn(204, 692);
+    stop = startLine({ doc: document, win: window });
+    assert.equal(searchX(), `${880 + 8 - 90}px`);
+  } finally {
+    root.removeAttribute("data-desk");
+    root.removeAttribute("data-desk-expanded");
+    root.removeAttribute("data-desk-widths");
+  }
+});
+
 // ── The markup and the stylesheets ─────────────────────────────────────
 
 const placeLine = read("src/components/PlaceLine.astro");
@@ -879,14 +1017,16 @@ function filesUnder(dir, exts) {
   return out;
 }
 
-test("the place line: “John ▾ / Chapter 3 ▾,” then Search, ‹ ›, the Notebook, and “Study John 3” (RP-29, FP-28, RP-32)", () => {
+test("the place line: “John ▾ / Chapter 3 ▾” and ‹ › together, then Search, the Notebook, and “Study John 3” (RP-29, FP-28, RP-32, BP-28)", () => {
   const order = [
+    'class="place-line__lead"',
     'data-picker-open="books"',
     'data-picker-open="chapters"',
-    "data-line-search",
     'class="place-line__turn"',
     'rel="prev"',
     'rel="next"',
+    'class="place-line__commands"',
+    "data-line-search",
     "place-line__notebook",
     "data-study-place",
     "data-line-find",
@@ -905,7 +1045,10 @@ test("the place line: “John ▾ / Chapter 3 ▾,” then Search, ‹ ›, the 
   assert.ok(readingLine.includes('<a class="kit-btn kit-btn--plain place-line__pick" href="/read/" data-picker-open="books">'), "the book: /read without JavaScript");
   assert.ok(readingLine.includes('href={`/read/#picker-${book}`} data-picker-open="chapters">'), "the chapter: the book's chapters on /read");
   assert.ok(readingLine.includes('{intro ? "Introduction" : `Chapter ${reading.chapter}`}<Icon name="down" />'));
-  assert.ok(readingLine.includes('<a class="kit-btn kit-btn--plain" href="/search" data-line-search>'), "Search: /search without JavaScript");
+  assert.ok(
+    readingLine.includes('<a class="kit-btn kit-btn--plain place-line__search" href="/search" data-line-search>'),
+    "Search: /search without JavaScript",
+  );
 });
 
 test("the line's arrows are plain icons named for where they go, and say when there is nowhere (RP-30, CO-11)", () => {

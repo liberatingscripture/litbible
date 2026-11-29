@@ -2,15 +2,24 @@
 //
 // Puts the Notebook panel in the right margin beside the reading column
 // (src/lib/desk-margin.mjs has the rules). The panel sits in a "rail": an
-// absolutely positioned strip running down the margin to just above the seam
-// where the page meets the footer's colour (a license band above the footer
-// counts as footer; on an article it ends at the bottom of the card; see
-// desk-frame.js). It starts so that the panel's "Notebook" heading lines up
-// with the top of the page's own heading ("Romans 8"; BVJ, 2026-10-06).
-// Inside it the panel is sticky, so it starts there and pins EDGE from the
-// top of the window as the reader scrolls. Its height is set so its bottom
-// stays EDGE above the bottom of the window, or at the rail's end once that
-// comes into view.
+// absolutely positioned strip running down the margin to the seam where the
+// page meets the footer's colour (a license band above the footer counts as
+// footer; on an article it ends at the bottom of the card; see
+// desk-frame.js). On a chapter it starts at the top of <main>, right under
+// the place line (the surface's `start`), so it runs beside every chapter
+// the page has read on into, above the page's own as well as below (BVJ,
+// 2026-11-29: John 3, opened from the passage picker, had no Notebook beside
+// chapters 1 and 2 while the rail started at its heading). Elsewhere it
+// starts so that the panel's "Notebook" heading lines up with the top of the
+// page's own heading (BVJ, 2026-10-06).
+//
+// Inside it the panel is sticky, and its height never changes as the reader
+// scrolls (BVJ, 2026-11-29: "it shouldn't be height adjustable anymore"):
+// beside the text it is the window's height less the place line, pinned
+// under the line, and floating it is a card of the window's height less the
+// header, the line, and a gap above and below (desk.css). Where the page
+// can't show all of it, at the top of the page or the license band, the
+// rest is hidden above or below the window.
 //
 // The rail is re-placed whenever the column or the page changes size (a new
 // text size from the Display tray, a window resize, the header's search strip
@@ -28,7 +37,10 @@
 // Beside the text it is the Read page's right pane (BVJ, 2026-11-29: three
 // panes, the reader's note and bookmark icons on the left, the text in the
 // middle, the Notebook on the right "with no option to close or minimize
-// it"), so there it is never folded: <html data-desk-panes> says so, which
+// it"), so there it is never folded. It has no box of its own there (BVJ,
+// 2026-11-29): the page's background, and a hairline down the rail's left
+// edge (desk.css) that meets the place line's progress line at the top and
+// the license band's line at the bottom. <html data-desk-panes> says so, which
 // Layout.astro's pre-paint script stamps where the first placement will
 // hold the panes (firstPaint's `panes`) and this file keeps in step, on
 // while the Notebook is open beside the text and off where it floats. Only
@@ -80,7 +92,6 @@ import {
   KEEP_LEFT,
   MOVE_PROP,
   nextCollapsed,
-  panelHeight,
   placeFloating,
   placeInMargin,
 } from "../../lib/desk-margin.mjs";
@@ -132,8 +143,9 @@ export function createRail(panel, tab, onChange = () => {}, { widths: withWidths
   const main = document.querySelector("main");
   const surface = readingSurface();
   const columnEls = surface.column.map((s) => document.querySelector(s)).filter(Boolean);
-  // Where the panel starts: its "Notebook" heading level with the page's
-  // heading, or (`start`) its top edge level with an element's top edge.
+  // Where the rail starts: (`start`) level with an element's top edge, as a
+  // chapter's starts with <main>, or else with the panel's "Notebook"
+  // heading level with the page's heading.
   const startEl = surface.start ? document.querySelector(surface.start) : null;
   const titleEl = (surface.title && document.querySelector(surface.title)) || main;
   // An element inside another one that moves would move twice, and the next
@@ -249,14 +261,6 @@ export function createRail(panel, tab, onChange = () => {}, { widths: withWidths
     document.dispatchEvent(new CustomEvent("desk:column-moved"));
   }
 
-  // Down to EDGE above the bottom of the window, wherever the panel's top is:
-  // it pins EDGE below the header and the place line, which stay at the
-  // window's top (desk.css, `.desk-panel`'s sticky top, read back here).
-  function fitHeight() {
-    const pin = Number.parseFloat(getComputedStyle(panel).top);
-    panel.style.height = `${panelHeight(rail.getBoundingClientRect(), window.innerHeight, Number.isFinite(pin) ? pin : EDGE)}px`;
-  }
-
   // The room the last placement kept, to tell when the Notebook grows.
   let lastDock = 0;
 
@@ -317,10 +321,10 @@ export function createRail(panel, tab, onChange = () => {}, { widths: withWidths
     root.toggleAttribute("data-desk-panes", !!studyColumn && !floating);
     setShift(box.shift);
 
-    // Measured after the move, in document coordinates. The panel is shown
-    // first so its own heading can be measured: the rail starts that far
-    // above the page's heading. The collapsed tab starts level with the top
-    // of the heading's capitals.
+    // Measured after the move, in document coordinates. Without a `start`,
+    // the panel is shown first so its own heading can be measured: the rail
+    // starts that far above the page's heading, and the collapsed tab level
+    // with the top of the heading's capitals. Its height is desk.css's.
     rail.style.left = `${box.left + window.scrollX}px`;
     rail.style.width = `${box.width}px`;
     rail.classList.toggle("desk-rail--floating", floating);
@@ -334,7 +338,6 @@ export function createRail(panel, tab, onChange = () => {}, { widths: withWidths
     const bottom = endY();
     rail.style.top = `${top}px`;
     rail.style.height = `${Math.max(0, bottom - top)}px`;
-    if (!collapsed) fitHeight();
     // The handles run down the same stretch as the panel, in the margin only.
     if (widths && !floating && !collapsed) {
       widths.placeHandles({ top, height: bottom - top, column: columnBox(), panelLeft: box.left });
@@ -390,19 +393,6 @@ export function createRail(panel, tab, onChange = () => {}, { widths: withWidths
   // the web fonts are in.
   document.fonts?.ready.then(schedule);
 
-  // Scrolling moves the panel's top (natively, being sticky) until it pins,
-  // and brings the rail's end into view at the footer; the height follows.
-  let fitting = false;
-  const onScroll = () => {
-    if (!open || collapsed || fitting) return;
-    fitting = true;
-    requestAnimationFrame(() => {
-      fitting = false;
-      fitHeight();
-    });
-  };
-  window.addEventListener("scroll", onScroll, { passive: true });
-
   /** Fold to the tab, where it floats; beside the text it is never folded. */
   function fold() {
     if (collapsed || !floating) return;
@@ -455,7 +445,6 @@ export function createRail(panel, tab, onChange = () => {}, { widths: withWidths
       observer.disconnect();
       window.removeEventListener("resize", schedule);
       window.removeEventListener("load", schedule);
-      window.removeEventListener("scroll", onScroll);
       document.removeEventListener(WIDTHS_EVENT, onWidths);
       document.removeEventListener("focusin", onFocusIn);
       rail.remove();

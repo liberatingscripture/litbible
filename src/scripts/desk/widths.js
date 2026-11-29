@@ -397,19 +397,13 @@ export function createWidths({ column, panel, onChange }) {
     const bookWidth = Math.max(12, panelLeft - col.right + 6);
     bookEdge.style.left = `${col.right + sx - 6}px`;
     bookEdge.style.width = `${bookWidth}px`;
-    // Its grip and hairline are drawn in the narrow space between the sheet
-    // and the Notebook, not at the middle of the line's own reach, which
-    // begins inside the sheet (BVJ, 2026-11-17: "the field of where the mouse
-    // is located when it becomes active is good, but the location of the
-    // adjuster itself should be in that narrow space between the sheet and
-    // the notebook panel"). With no sheet drawn they keep the middle.
-    const sheet = sheetEdges(col);
-    if (sheet && panelLeft > sheet.right) {
-      const mid = (sheet.right + panelLeft) / 2 - (col.right - 6);
-      bookEdge.style.setProperty("--grip-x", `${Math.min(bookWidth - 3, Math.max(3, mid))}px`);
-    } else {
-      bookEdge.style.removeProperty("--grip-x");
-    }
+    // Its grip lies against the right pane's line, the Notebook's left edge
+    // (BVJ, 2026-11-29: the panes are parted by lines; desk.css), just left
+    // of it, since the pane lies over the handles; the line's reach is
+    // unchanged (BVJ, 2026-11-17: "the field of where the mouse is located
+    // when it becomes active is good"). The pane's own line moves with a
+    // drag, so this handle draws no second one (desk.css).
+    bookEdge.style.setProperty("--grip-x", `${Math.max(3, bookWidth - 4)}px`);
 
     const m = measures();
     const now = keptWidths() ? layout() : null;

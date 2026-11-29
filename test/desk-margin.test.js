@@ -13,8 +13,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 import {
-  EDGE, FIRST_PAINT, GAP, MAX_MEASURE, MAX_WIDTH, MIN_HEIGHT, MIN_MEASURE, MIN_WIDTH, TAB_EDGE, TAB_GAP, TAB_WIDTH,
-  dragFloatEdge, dragNotebookEdge, dragTextEdge, firstPaint, floatBounds, floatWidth, nextCollapsed, panelHeight, placeFloating, placeInMargin,
+  EDGE, FIRST_PAINT, GAP, MAX_MEASURE, MAX_WIDTH, MIN_MEASURE, MIN_WIDTH, TAB_EDGE, TAB_GAP, TAB_WIDTH,
+  dragFloatEdge, dragNotebookEdge, dragTextEdge, firstPaint, floatBounds, floatWidth, nextCollapsed, placeFloating, placeInMargin,
   placeWithWidths, widestMeasure, widthsFromLayout,
   KEEP_LEFT, TEXT_HANDLE,
   CHAR, LINE_CHARS, MEASURE_RANGES, measureChars, measureRange, openingColumn,
@@ -78,39 +78,28 @@ test("a window too narrow to move far enough: the panel lies over the line ends"
   assert.equal(at.width, MIN_WIDTH);
 });
 
-/* ── Height: down to EDGE above the window's bottom ─────────────────── */
+/* ── Height: fixed, never fitted to the scroll ──────────────────────── */
 
-test("at the top of the page the panel starts level with the text and reaches EDGE above the bottom", () => {
-  // The rail starts 202px down (Romans 8's title) and runs far below.
-  assert.equal(panelHeight({ top: 202, bottom: 5000 }, 860), 860 - EDGE - 202);
-});
-
-test("scrolled past the start, it pins EDGE from the top and fills the window less both gaps", () => {
-  assert.equal(panelHeight({ top: -1500, bottom: 3000 }, 860), 860 - 2 * EDGE);
-});
-
-test("under the header and the place line that stay at the window's top, it pins below them", () => {
-  // header.css's "The header that comes back": the panel's sticky top is
-  // the header's 80, the line's 37, and EDGE (desk.css's .desk-panel).
-  const pin = 80 + 37 + EDGE;
-  assert.equal(panelHeight({ top: -1500, bottom: 3000 }, 860, pin), 860 - EDGE - pin);
-  assert.equal(panelHeight({ top: 202, bottom: 5000 }, 860, pin), 860 - EDGE - 202, "its own top lower: from there");
-  assert.equal(panelHeight({ top: -4000, bottom: 600 }, 860, pin), 600 - pin, "at the footer, the rail's end");
-});
-
-test("at the footer it ends with the rail, until it would get shorter than MIN_HEIGHT", () => {
-  assert.equal(panelHeight({ top: -4000, bottom: 600 }, 860), 600 - EDGE);
-  assert.equal(panelHeight({ top: -4000, bottom: 100 }, 860), MIN_HEIGHT);
-});
-
-test("a heading low on the screen still ends the panel EDGE above the bottom, short until scrolled", () => {
-  // An article title 735px down an 860px window.
-  assert.equal(panelHeight({ top: 735, bottom: 6000 }, 860), 860 - EDGE - 735);
-  assert.equal(panelHeight({ top: 900, bottom: 6000 }, 860), 0, "below the window: nothing to show yet");
-});
-
-test("a rail ending on screen and shorter than MIN_HEIGHT caps the floor at its own height", () => {
-  assert.equal(panelHeight({ top: 300, bottom: 400 }, 860), 100);
+// BVJ, 2026-11-29: "it should always be what its current maximum height
+// would be, and if scrolling above or below where it can show that much, the
+// rest should be hidden above or below the screen ... it shouldn't be height
+// adjustable anymore." The stylesheet sets the height (a CSS rule, which
+// happy-dom can't lay out), and no script fits it as the page scrolls.
+test("the Notebook's height is the stylesheet's alone: the pane the window less the place line", () => {
+  const css = readFileSync(new URL("../src/styles/desk.css", import.meta.url), "utf8");
+  const rule = (sel) => {
+    const at = css.indexOf(`${sel} {`);
+    assert.ok(at >= 0, `desk.css has ${sel}`);
+    return css.slice(at, css.indexOf("}", at));
+  };
+  const pane = rule("html[data-desk-panes] .desk-panel");
+  assert.match(pane, /top: calc\(var\(--header-shown, 0px\) \+ var\(--stuck-line, 0px\)\);/, "pinned under the line, moving with it");
+  assert.match(pane, /height: calc\(100dvh - var\(--stuck-line, 0px\)\);/);
+  assert.match(pane, /border: 0;/, "no box of its own beside the text");
+  const card = rule(".desk-panel");
+  assert.match(card, /height: calc\(100dvh - var\(--stuck-header, 0px\) - var\(--stuck-line, 0px\) - 2 \* 16px\);/, "floating: the bars and two gaps less");
+  const script = readFileSync(new URL("../src/scripts/desk/margin.js", import.meta.url), "utf8");
+  assert.doesNotMatch(script, /panel\.style\.height|addEventListener\("scroll"/, "nothing fits it as the page scrolls");
 });
 
 /* ── A narrow window: the floating notebook ─────────────────────────── */

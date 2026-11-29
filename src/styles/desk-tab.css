@@ -8,9 +8,11 @@
    Every colour is a theme token, so light and dark need no rules here. */
 
 /* The strip of right margin the panel lives in, placed by
-   src/scripts/desk/margin.js: from the top of the reading area to the end of
-   <main>, in document coordinates. It lets clicks through; only the panel
-   takes them. */
+   src/scripts/desk/margin.js: from the top of the reading area (on a
+   chapter, the top of <main>, right under the place line) to the license
+   band or the end of <main>, in document coordinates. It lets clicks
+   through; only the panel takes them. Beside the text its left edge is the
+   right pane's line (desk.css). */
 .desk-rail {
   position: absolute;
   /* Above the page and Read View's sticky toolbar (70), below the shared
@@ -26,10 +28,10 @@
 }
 
 /* The collapsed notebook: a tab at the window's edge, clear of the text
-   (TAB_WIDTH and TAB_EDGE in src/lib/desk-margin.mjs), starting level with
-   the page's heading and pinned 16px below the header and the place line
-   as the reader scrolls,
-   like the panel it stands for. A plain button, the kit's. */
+   (TAB_WIDTH and TAB_EDGE in src/lib/desk-margin.mjs), starting 16px into
+   the rail and pinned 16px below the header and the place line as the
+   reader scrolls, like the floating card it stands for (desk.css). A plain
+   button, the kit's. */
 .desk-tab {
   display: none;
 }
@@ -38,6 +40,7 @@
   position: sticky;
   /* Below the header and the place line, as the panel (desk.css). */
   top: calc(var(--stuck-header, 0px) + var(--stuck-line, 0px) + 16px);
+  margin-top: 16px;
   box-sizing: border-box;
   width: 100%;
   display: flex;

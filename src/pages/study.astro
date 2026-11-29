@@ -31,9 +31,9 @@ import "../styles/pages/desk-page.css";
  * the page's heading for screen readers (ST-07), as the line names it for the
  * eye; every page's line is words beside its heading, never the heading. The
  * source-text notice follows the panes, as it follows every page that prints
- * the translation, so the page scrolls: desk-page.js grows the panes as the
- * header scrolls away, and the notice comes up after them, then the footer
- * (E143).
+ * the translation, so the page scrolls: the panes are always the window's
+ * height less the title row, which stays at the window's top (desk-page.js's
+ * fitHeight), and the notice comes up after them, then the footer (E143).
  */
 const draftsJson = JSON.stringify(scanDraftChapters().draftChaptersByBook);
 ---

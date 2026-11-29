@@ -101,11 +101,21 @@ test("each page names the elements that make up its column, and never a full-wid
 
 test("each page names where its reading area ends; the license band counts as footer", () => {
   const ends = Object.fromEntries(ALL_SURFACES.map((s) => [s.column[0], s.end]));
-  for (const page of [".scripture-layout--scripture .scripture-main", ".scripture-layout--intro .scripture-main"]) {
-    assert.deepEqual(ends[page], { selector: ".scripture-disclaimer", at: "top", gap: 16 }, page);
-  }
+  // A chapter's right pane runs down to the band's own line (BVJ, 2026-11-29).
+  assert.deepEqual(ends[".scripture-layout--scripture .scripture-main"], { selector: ".scripture-disclaimer", at: "top", gap: 0 });
+  assert.deepEqual(ends[".scripture-layout--intro .scripture-main"], { selector: ".scripture-disclaimer", at: "top", gap: 16 });
   assert.deepEqual(ends[".article__card"], { selector: ".article__card", at: "bottom", gap: 0 });
   assert.equal(ends[".glossary-entries .entries-wrap"].at, "bottom");
+});
+
+// BVJ, 2026-11-29: picked from the passage picker, John 3 had no Notebook
+// beside chapters 1 and 2 once they were read on into above it, since the
+// rail started at the page's own heading. It starts at the top of <main>,
+// right under the place line, whose progress line the pane's line meets.
+test("a chapter's Notebook starts at the top of <main>, above every chapter read on into", () => {
+  const chapter = ALL_SURFACES.find((s) => s.kind === "chapter");
+  assert.equal(chapter.start, "main");
+  assert.equal(chapter.title, undefined, "no heading to line up with: the page's own may not be the first");
 });
 
 // How much window a floating panel (the verse menu, a footnote popover) may use

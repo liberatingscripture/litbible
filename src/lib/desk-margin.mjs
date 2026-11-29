@@ -34,9 +34,12 @@
 // Only pages with a reading column have the panel at all
 // (src/scripts/desk-frame.js, READING_SURFACES); BVJ, 2026-10-06.
 //
-// Vertically, the panel runs from level with the text (or EDGE from the top
-// once the reader has scrolled past that) to EDGE above the bottom of the
-// window, the same gap it keeps from the window's right edge.
+// Vertically, the panel's height is fixed, never fitted to the scroll (BVJ,
+// 2026-11-29): beside the text, the right pane is the window's height less
+// the place line, and floating, a card of the window's height less the
+// header, the line, and EDGE above and below. The stylesheet sets both
+// (desk.css, `.desk-panel`); what the page can't show is hidden above or
+// below the window.
 
 export const GAP = 24; // between the column and the panel
 export const EDGE = 16; // between the panel and the window's edge
@@ -56,7 +59,6 @@ export const EDGE = 16; // between the panel and the window's edge
 // while it was open, from 2026-10-08, nothing moved from about 1194px.)
 export const MIN_WIDTH = 280;
 export const MAX_WIDTH = 440;
-export const MIN_HEIGHT = 240;
 
 /**
  * @param {object} m measurements, in px from the viewport's left edge
@@ -92,30 +94,6 @@ export function placeInMargin({ viewport, column, main, shift = 0, keepLeft = 0 
     shift: Math.round(move),
     over: move < need,
   };
-}
-
-/**
- * The panel's height, given where its rail sits in the window: from its top
- * (never above `pin`, where the panel pins: EDGE below the header and the
- * place line that stay at the window's top, header.css's "The header that
- * comes back," or EDGE from the window's top) to EDGE above the window's
- * bottom. When the page's heading is low on the screen the panel is short,
- * and it grows as the reader scrolls.
- *
- * Once the rail's end is on screen (the footer coming into view), the panel
- * ends with it instead, but no shorter than MIN_HEIGHT (or the rail itself),
- * so it rides up with the page rather than shrinking to nothing.
- *
- * @param {{ top: number, bottom: number }} rail the rail's box in the window
- * @param {number} windowHeight
- * @param {number} [pin] the panel's sticky top, in px from the window's top
- */
-export function panelHeight(rail, windowHeight, pin = EDGE) {
-  const top = Math.max(pin, rail.top);
-  const windowBottom = windowHeight - EDGE;
-  if (rail.bottom >= windowBottom) return Math.round(Math.max(0, windowBottom - top));
-  const floor = Math.min(MIN_HEIGHT, Math.max(0, rail.bottom - rail.top));
-  return Math.round(Math.max(floor, rail.bottom - top));
 }
 
 /* ── A narrow window: the floating notebook ─────────────────────────── */

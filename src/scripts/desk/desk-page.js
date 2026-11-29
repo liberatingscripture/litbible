@@ -493,7 +493,8 @@ async function start() {
     startTour: () => tour?.start(),
     onPlace: (ref) => goToPlace(ref, { focus: true }),
   });
-  // The sidebar and the panes in one box that pins (desk-frame.css).
+  // The sidebar and the panes in one box, right under the title row
+  // (desk-frame.css), its height fitHeight's (below).
   const body = el("div", "desk-ws__body");
   body.append(sidebar.el, panesBox);
   root.append(titleRow.el, body, status);
@@ -1584,33 +1585,26 @@ async function start() {
 
   // ---- the page's height ----
 
-  // The sidebar and the panes run from where they start to a gutter above
-  // the bottom of the window. The source-text notice follows them, so the
-  // page scrolls: as the header and the title row scroll away they grow,
-  // their foot staying put, until they fill the window less a gutter above
-  // and below, the same as the page's side gutter (BVJ, 2026-10-22);
-  // scrolling on, they move up with the page to show the notice (BVJ,
-  // 2026-10-21). Each pane keeps its own scrolling, so the page scrolls from
-  // the header, the gutters, the keyboard, or the scrollbar. desk.css turns
-  // scroll anchoring off, or the browser would answer the growth with
-  // scrolling of its own.
-  const gutter = () => parseFloat(getComputedStyle(root.closest(".desk-page") ?? root).paddingLeft) || 16;
+  // The sidebar and the panes are always the most the window shows under
+  // the title row, which stays at the window's top once the header has
+  // scrolled away (desk-frame.css): the window's height less the row's. As
+  // the Notebook beside a chapter is (BVJ, 2026-11-29: "always what its
+  // current maximum height would be," the rest "hidden above or below the
+  // screen"), their height never changes as the page scrolls: while the
+  // header shows, their foot is below the window, and scrolling on to the
+  // source-text notice takes their top up under the row. Each pane keeps
+  // its own scrolling, so the page scrolls from the header, the title row,
+  // the keyboard, or the scrollbar. It was a gutter short of the window,
+  // growing as the header scrolled away (BVJ, 2026-10-21 and 2026-10-22),
+  // until the panes became lines meeting the row's and the notice's.
   function fitHeight() {
-    const gap = gutter();
-    const top = Math.max(gap, body.getBoundingClientRect().top);
-    const height = `${Math.max(MIN_HEIGHT, window.innerHeight - top - gap)}px`;
+    const row = titleRow.el.getBoundingClientRect().height;
+    const height = `${Math.max(MIN_HEIGHT, Math.round(window.innerHeight - row))}px`;
     if (body.style.height !== height) body.style.height = height;
   }
-  let fitting = false;
-  window.addEventListener("scroll", () => {
-    if (fitting) return;
-    fitting = true;
-    requestAnimationFrame(() => {
-      fitting = false;
-      fitHeight();
-    });
-  }, { passive: true });
   window.addEventListener("resize", fitHeight);
+  // The row's height moves with its fonts loading, or a line that wraps.
+  if (typeof ResizeObserver === "function") new ResizeObserver(fitHeight).observe(titleRow.el);
   // A new width can change how many panes fit and how wide each is.
   if (typeof ResizeObserver === "function") {
     let queued = false;

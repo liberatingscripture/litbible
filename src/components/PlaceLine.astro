@@ -13,9 +13,12 @@
 // (SITE-FEATHERBOA.md, "The reading page" and "Finding a passage"; RP-29 to
 // RP-32, FP-27, FP-28): "John ▾ / Chapter 3 ▾" (or "Introduction ▾"), each
 // part opening the passage picker (the book at the books, the chapter at
-// its grid; links to /read without JavaScript), then at its right Search,
-// ‹ ›, the Notebook, and "Study John 3" (a link to /study at the passage),
-// the last two only with the Study preview, on a computer. Search opens the
+// its grid; links to /read without JavaScript), and ‹ › right after it
+// (BVJ, 2026-11-29), then Search over the text column's right edge (BVJ,
+// 2026-11-29; at the line's right where that has no room, and without
+// JavaScript), and at its right the Notebook and "Study John 3" (a link to
+// /study at the passage), those two only with the Study preview, on a
+// computer. Search opens the
 // page's one search field in place of the line (place-line.js), and the
 // phone's top row borrows that same field (phone-bars.js). It stays at the
 // window's top as the reader scrolls, under the header while that shows
@@ -25,8 +28,8 @@
 //
 // On /read, the Read page with the books in the chapter's place (BVJ,
 // Checkpoint A, Q169), it is the same line naming no passage: the page's
-// name as other pages give theirs ("Read / Books"), then Search and ‹ ›,
-// which go nowhere there and are drawn unavailable, so the line stands as a
+// name as other pages give theirs ("Read / Books"), then ‹ › and Search,
+// the arrows going nowhere there and drawn unavailable, so the line stands as a
 // chapter's does when one is picked. The Notebook and Study's way in need a
 // passage, and wait for one.
 //
@@ -72,27 +75,26 @@ const Trail = where.list ? "div" : "p";
 {reading ? (
   <div class="place-line place-line--reading place-line--sticky" data-place-line data-pagefind-ignore>
     <div class="place-line__inner">
-      {passage ? (
-        <p class="place-line__trail">
-          <a class="kit-btn kit-btn--plain place-line__pick" href="/read/" data-picker-open="books">
-            <span class="sr-only">Book: </span>{bookName}<Icon name="down" />
-          </a><span class="sr-only">, </span><span class="place-line__sep" aria-hidden="true">/</span>
-          <a class="kit-btn kit-btn--plain place-line__pick" href={`/read/#picker-${book}`} data-picker-open="chapters">
-            {intro ? "Introduction" : `Chapter ${reading.chapter}`}<Icon name="down" />
-          </a>
-        </p>
-      ) : (
-        <p class="place-line__trail place-line__trail--page">
-          <span class="place-line__place">{place?.label}</span><span class="sr-only">, </span><span
-            class="place-line__sep"
-            aria-hidden="true">/</span>
-          <span class="place-line__page" aria-current="page">{where.name}</span>
-        </p>
-      )}
-      <div class="place-line__commands">
-        <a class="kit-btn kit-btn--plain" href="/search" data-line-search>
-          <Icon name="search" />Search
-        </a>
+      {/* The passage and ‹ › together at the line's left (BVJ, 2026-11-29):
+          the arrows follow the picker, so they move with a book's name. */}
+      <div class="place-line__lead">
+        {passage ? (
+          <p class="place-line__trail">
+            <a class="kit-btn kit-btn--plain place-line__pick" href="/read/" data-picker-open="books">
+              <span class="sr-only">Book: </span>{bookName}<Icon name="down" />
+            </a><span class="sr-only">, </span><span class="place-line__sep" aria-hidden="true">/</span>
+            <a class="kit-btn kit-btn--plain place-line__pick" href={`/read/#picker-${book}`} data-picker-open="chapters">
+              {intro ? "Introduction" : `Chapter ${reading.chapter}`}<Icon name="down" />
+            </a>
+          </p>
+        ) : (
+          <p class="place-line__trail place-line__trail--page">
+            <span class="place-line__place">{place?.label}</span><span class="sr-only">, </span><span
+              class="place-line__sep"
+              aria-hidden="true">/</span>
+            <span class="place-line__page" aria-current="page">{where.name}</span>
+          </p>
+        )}
         <nav class="place-line__turn" aria-label="Chapters">
           {turn?.prev ? (
             <a class="kit-icon" href={turn.prev.href} rel="prev" aria-label={`Previous: ${turn.prev.label}`}>
@@ -113,6 +115,13 @@ const Trail = where.list ? "div" : "p";
             </a>
           )}
         </nav>
+      </div>
+      <div class="place-line__commands">
+        {/* Over the text column's right edge where there is room (BVJ,
+            2026-11-29; place-line.js places it), else here at the right. */}
+        <a class="kit-btn kit-btn--plain place-line__search" href="/search" data-line-search>
+          <Icon name="search" />Search
+        </a>
         {/* The Notebook and Study: in the markup for everyone, shown only on
             a computer with the Study preview on (header.css; the Notebook
             only where the page has the panel, global.css). The desk wires
