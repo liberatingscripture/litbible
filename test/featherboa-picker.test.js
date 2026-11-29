@@ -1017,7 +1017,7 @@ function filesUnder(dir, exts) {
   return out;
 }
 
-test("the place line: “John ▾ / Chapter 3 ▾” and ‹ › together, then Search, the Notebook, and “Study John 3” (RP-29, FP-28, RP-32, BP-28)", () => {
+test("the place line: “John ▾ / Chapter 3 ▾” and ‹ › together, then Search, the Notebook, and “Study John 3” (RP-29, FP-28, RP-32, BP-25)", () => {
   const order = [
     'class="place-line__lead"',
     'data-picker-open="books"',

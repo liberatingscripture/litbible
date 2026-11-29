@@ -3748,7 +3748,10 @@ recommendation, and BVJ's answers. The run follows them.
    the footer, with their words and order as today and no new layouts. /read
    is the picker at full size under its lede, and /license the owner's words
    in the reading column. BVJ looks at them on the preview, and any BVJ
-   wants redrawn becomes its own decision. BVJ: yes.
+   wants redrawn becomes its own decision. BVJ: yes. Courses since hidden
+   (BVJ, 2026-11-29, answering the docs audit): in no menu, the footer,
+   search, or the sitemap, and noindex until a course opens (the ledger's
+   BP-29).
 9. **/apps keeps its own look and faces**, inside the new header and
    footer, since its stylesheet is a byte-for-byte mirror of the LSC site's
    and names Inter and Crimson Text; moving it is a change on both sites,
@@ -3848,7 +3851,12 @@ with its last commit when done; never delete a line.
   44096928, with Q321 to Q329; the plan for 9f, the places' lists and
   About's rail (BVJ, 2026-11-29), 0b1fbb37, built in 96488cc3, with Q304
   to Q308, put to BVJ the same day; BDR's notes for Checkpoint B,
-  dbdf254d)
+  dbdf254d; BVJ's notes of 2026-11-29 on the Read page and Study (‹ ›
+  after the picker and Search over the text, lines not boxes, the
+  Notebook's full height, and the John 3 bug), db9d1ff6, with Q330 and
+  Q331; the docs audit's findings (/courses hidden, a sheet's two
+  thirds, Luke 3 confirmed, and the record's gaps), d9fe99ca, with Q332;
+  their ledger rows, BP-25 to BP-30, in the commit after)
 - [ ] Phase 10: The Notebook place
 - [ ] Phase 11: Sheets, collections, and shared sheets
 - [ ] Phase 12: The Greek in Study
