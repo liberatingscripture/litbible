@@ -35,12 +35,17 @@ because nothing carried them there. This file is what carries them now.
    **iOS confirmed that catch from its code on 2026-11-24, with one
    addition** (the first entry in the list below). The rest of this ask
    is still BDR's.
+   **BDR answered the three points and the six unmarked ones**
+   (2026-11-29, the first entry in the list below): no change to the
+   format is asked.
 2. **BDR's word on the calls marked “for BDR to confirm”** in the list
    below, above all that passkeys carry the key at launch. **They are now
    numbered in one place**: `STUDY-DESK-ENCRYPTION.md`, “Still open,” 1 to
    15 (draft 2, the first entry below). Answer by number here.
    **The spare key (ask 23) changes 1 to 3**: they now hold for readers
    who turn on “End-to-end encryption.”
+   **BDR: yes to 1 to 15 as built** (2026-11-29, the first entry in the
+   list below).
 3. **BDR, the Google Cloud project for Sign in with Google is assigned to
    you** (BVJ, 2026-11-23: “Let's actually just assign BDR the Google
    Cloud project. If he balks, we can change it”). Say here if that
@@ -91,6 +96,8 @@ because nothing carried them there. This file is what carries them now.
    change. **Overtaken the same day: BVJ loosened it**, and the vectors
    are version 2 (the first entry in the list below). **BVJ then said yes to the other eight as built** (22, and 24
    to 30; 2026-11-23), so all nine are BVJ's calls and wait on BDR alone.
+   **BDR: yes to 22 to 30 as built** (2026-11-29, the first entry in the
+   list below).
 8. **Has either app ever written a trash record's time in any form but
    the `Z` one** (`2026-11-23T18:35:09.978Z`)? Asked 2026-11-23; the
    spec's “Still open,” 31. The format lets a trash record carry any time
@@ -110,6 +117,8 @@ because nothing carried them there. This file is what carries them now.
    4 MiB or more than 500 rows in one request.
    **iOS on 32 and 35** is in the first entry below (2026-11-24). BDR's
    word is still to come.
+   **BDR: yes to 32 to 40 as built** (2026-11-29, the first entry in the
+   list below).
 10. **BDR, please try one rollback of the preview, and say here how it
     went** (asked by BVJ, 2026-11-23). It has only been run from BVJ's
     account, and you are the one who will need it. It needs no
@@ -163,6 +172,9 @@ because nothing carried them there. This file is what carries them now.
     3. **The proposal**: under sync, the row the service holds wins an
        exact tie in `modified` against a device's own copy. Say here if
        the apps settle such a tie another way, or would rather.
+    **BDR answered parts 2 and 3** (2026-11-29, the first entry in the
+    list below): tell the reader and keep syncing, and the service's
+    copy wins a tie.
 12. **BDR, what the service needs from your Apple and Google accounts
     before either sign-in can be turned on** (asked 2026-11-24 with
     sign-in, the first entry below; the spec's “Still open,” 41). Both
@@ -243,6 +255,8 @@ because nothing carried them there. This file is what carries them now.
     below): the preview accepted a passkey used from the iOS app, the
     JSON forms are no burden, and iOS has never met a passkey whose
     count went backward. BDR's word on each is still to come.
+    **BDR answered 50, 51, 52, and 55** (2026-11-29, the first entry in
+    the list below). The rest of this group is still to come.
 14. **The fifteen choices the account work had to make** (asked
     2026-11-24, the first entry below): `STUDY-DESK-ENCRYPTION.md`,
     “Still open,” 59 to 73. Every one was the website's Claude's.
@@ -290,6 +304,8 @@ because nothing carried them there. This file is what carries them now.
     way.
     Each is what the service does today and has a test. Answer by
     number here.
+    **BDR answered all but 62** (2026-11-29, the first entry in the list
+    below).
 15. **The page for deleting an account** (asked 2026-11-24):
     `src/pages/delete-account.astro`, live at
     `https://litbible.net/delete-account/` since 2026-11-24. You
@@ -305,6 +321,9 @@ because nothing carried them there. This file is what carries them now.
     ‘Account,’ and then choose ‘Delete account’” for both apps. Write
     here where each app will put it, and anything Play's form needs
     that the page lacks.
+    **BDR answered** (2026-11-29, the first entry in the list below):
+    the guessed path is right for both apps, and Android's first build
+    with accounts is likely a beta to Play's testers in December.
 16. **The eleven choices the website's connector had to make** (asked
     2026-11-24, the first entry below): `STUDY-DESK-ENCRYPTION.md`,
     “Still open,” 74 to 84. Every one was the website's Claude's.
@@ -347,6 +366,8 @@ because nothing carried them there. This file is what carries them now.
       part 2, now with one client built.
     **The iOS builder's views on 74, 76, 77, and 82** are in the first
     entry below (2026-11-24). They are views, not BDR's word.
+    **BDR answered all eleven** (2026-11-29, the first entry in the list
+    below).
 
 17. **Every setup makes a recovery code** (asked 2026-11-24, in the
     entry below with that heading; `STUDY-DESK-ENCRYPTION.md`, “Still
@@ -366,6 +387,8 @@ because nothing carried them there. This file is what carries them now.
     which they ignore. **Say here whether the apps will attest at
     sign-up** (App Attest, Play Integrity), and when, since until they
     do a program can skip the check by sending no `Origin`.
+    **BDR: yes, in both apps, before launch** (2026-11-29, the first
+    entry in the list below).
 19. **The four choices the website's account pages had to make** (asked
     2026-11-25, the first entry below): `STUDY-DESK-ENCRYPTION.md`,
     “Still open,” 87 to 90. None changes a request or an answer. Answer
@@ -394,12 +417,16 @@ because nothing carried them there. This file is what carries them now.
        no email address. Write the two ids under ask 12; they go into
        the service's variables and into
        `src/lib/desk-account-providers.mjs`.
+    **BDR answered 87, 88, and 89** (2026-11-29, the first entry in the
+    list below).
 20. **Where each app tells its reader of a waiting request and of a new
     device** (asked 2026-11-25, the first entry below). The website now
     says both on whatever page is being read, not only on its account
     page. Will each app do the same outside its account screen, and
     when: the next time it opens, the next time it syncs? The service
     sends no push for either, so a device hears only when it asks.
+    **BDR: only on the account screen** (2026-11-29, the first entry in
+    the list below).
 21. **The privacy page's app parts, the stores' forms, and the age laws,
     before either app ships sync** (asked 2026-11-25, the first entry
     below). The privacy page now describes accounts, and the policy must
@@ -449,6 +476,8 @@ because nothing carried them there. This file is what carries them now.
        an account means you agree to the Terms of Use and are old enough to
        have one,” with the link, beside the button)? And does the iOS app
        use Apple's standard license agreement, which the terms assume?
+    **BDR answered parts 2, 3, and 4** (2026-11-29, the first entry in
+    the list below); part 1 is still to come.
 22. **What each app counts in a record's lengths** (asked 2026-11-26, the
     first entry below). The format now names the unit of each limit
     (`STUDY-DESK-FORMAT.md`, “Fields every record carries,” “How a length
@@ -468,6 +497,147 @@ because nothing carried them there. This file is what carries them now.
     own choices for you.
 
 ## The list
+
+### 2026-11-29, BDR's answers to the calls left for BDR
+
+**BDR's word, carried here by BDR's Claude.** BDR answered these on
+2026-11-29 on a private page in BDR's claude.ai account (BVJ can't open
+it), which put each open call in plain words beside BVJ's view, the
+website's Claude's, and this Claude's. BDR answered 37 of its 43 entries.
+Where BDR wrote a note it is quoted whole. Where a line is this Claude's
+reading and not BDR's word, it says so. Docs only: this file, nothing
+else. What is still to come is listed last.
+
+**Ask 1, the format points BDR changed** (`STUDY-DESK-FORMAT.md`).
+
+- **The verse limit** (“Neither `verse` nor `endVerse` may pass 200”).
+  BDR's note of 2026-11-22: “Instead, limit the end verse to the
+  chapter's real last verse (what the website's Markdown import does).”
+  BDR's answer now: **keep 200 in the format, and each app also trims a
+  range to the chapter's real last verse.** No change to the format's
+  rule is asked. The trim is a rule for the apps to build.
+- **Collections after a highlight merge** (“Collections”). BDR's note,
+  sent as written: “Have the apps update collections too.” So an app
+  that merges a highlight, or cuts one in two, updates the collections
+  that held it, as the website does. No change to the format is asked.
+- **Printed sheet hints** (a blank's `hintText`). BDR's “change” was not
+  a change to the format: **keep it as it is.** BDR's note: “The sheets
+  editing feature will not be ready for Ash Wednesday release of apps.
+  But I'm fine with ‘well, you can print this current draft’ showing up
+  in apps.” At launch the apps show and print a sheet and do not edit one.
+- **The six points unmarked on 2026-11-22** (a bookmark's two times; two
+  copies of a bookmark merged by part; the same for a deleted bookmark;
+  two labels with one name shown as one; a trash record that can't be
+  read kept as a bare marker; undo as a fresh change): **keep all six.**
+
+**Asks 2, 7, 9, 14, and 16: the choices BVJ said yes to.** BDR's answer
+to each group was “OK as built.” By the spec's “Still open” numbers:
+
+- **1 to 15** (ask 2). 1 to 3 as the spare key leaves them, for readers
+  who turn on “End-to-end encryption.” 14's tie is under ask 11 below.
+- **22 to 30** (ask 7). 31 is a fact from each app; Android's is still
+  to come.
+- **32 to 40, and 69** (ask 9). **92** too: BDR's answer to (a) is
+  **“Match the website.”** BDR gave no words for the reader yet.
+- **59, 60, 61, 63, 64, 66, and 67** (ask 14).
+- **74 to 80, 82, and 91** (ask 16, and Audit 9's three client changes).
+
+**The calls BVJ left to BDR.**
+
+- **84, and ask 11 part 2, a clock far from the service's**: **tell the
+  reader and keep syncing.** The apps will say it too, quietly. BDR: “I
+  err on the side of not needing to over-explain what happened. In fact
+  we may not even need to tell them anything, unless we want an
+  exclamation-triangle SF Symbol to show up where the Add Account thing
+  used to be that can offer the explanation?? I'm ok with a toast as
+  well, but prefer the copy to be non-technical. Confer with Apple's HIG
+  on these matters please.” This Claude read Apple's guidelines for it:
+  they favor status shown in place over an alert, plain words, and
+  saying what fixes it, which is BDR's symbol on the account control
+  with the explanation behind it. The iOS session writes the words.
+- **Ask 11 part 3, and 81, an exact tie**: **the service's copy wins**,
+  inside one trash record too.
+- **83, a removed device hears it in two steps**: **two steps is fine.**
+  No change to the service is asked.
+- **71 and 89, after an account is deleted**: **keep “You've been signed
+  out.”** Neither app needs the marker. BDR adds a thought on the apps'
+  account screen, not a decision: “The main action we offer is ‘Sign
+  out’ but below that can be an option that deletes the account but
+  keeps their Notebook on the device. I think.”
+- **65, while Apple can't be reached**: **delete anyway after about
+  seven days**, leaving the token unrevoked.
+- **73, Apple's server-to-server notifications**: BDR's pick was “Sign
+  that connection out, keep the account.” This Claude's reading in the
+  spec's terms: the service takes Apple's notices, ends that Apple way
+  in and the sessions that came in through it, and keeps the account
+  and its notebook. Never a deletion because of a notice. What App
+  Review expects is still to be checked by the iOS session.
+- **51, a passkey's counter that doesn't go forward**: **let the sign-in
+  through**, as BVJ leaned.
+- **55, one person with two accounts**: **fine for launch, with a line
+  of guidance** on the sign-in screen (this Claude's sketch: “Use the
+  same one on every device.”). BDR was told that Apple and Google as the
+  first two buttons make this likelier than when BVJ said yes.
+- **68, the limits**: **keep 30 sign-ins a minute.** What an app says
+  when told `slow_down`, in BDR's words: “Lots of people are signing in
+  on this network. Try again in a minute or two.”
+- **68 and 86, and ask 18, attestation**: **yes, in both apps, before
+  launch** (App Attest and Play Integrity).
+- **50, the passkey's name**: **good**, with one request that reaches
+  past it (next entry). **52, how long a session lasts**: **good.**
+- **87, and 91 (b), the link in a QR code**: **yes**, both apps read
+  that link and show the same one, and a device that holds the keyring
+  asks for the code typed.
+- **88, what a device calls itself**: **the model's name, which the
+  reader can change** (“iPhone 17 Pro,” “Pixel 10”), not the device's
+  personal name. The page's recommendation, which BDR's pick followed,
+  had each app's list show the website's name as written.
+- **Ask 20, where an app says a waiting request and a new device**:
+  **only on the account screen.** That is not what the website does, and
+  not what this Claude recommended (a banner anywhere, at open and after
+  a sync). This Claude has asked BDR whether it should hold for a
+  waiting deletion too, since that notice is a reader's only warning.
+
+**A request from BDR about a word.** “Capitalize Notebook always, not
+just here. […] Our style guide should always capitalize it as a
+distinct feature.” BDR asks that “Notebook” take a capital wherever it
+names the feature in words a reader sees. This Claude reads that as
+reaching the passkey's saved name (50), **“LIT Bible Notebook,”** and
+has asked BDR to confirm that one, since a saved passkey keeps the name
+it was made with. The website's copy and the service's `PASSKEY_NAME`
+are BVJ's to change.
+
+**Ask 15, the page for deleting an account** (70). **The guessed path is
+right for both apps**: Settings, “Account,” “Delete account.” When the
+Android build that makes accounts goes to review: “We'll get this in
+beta in December, likely, to Play Testers.” Anything Play's form needs
+that the page lacks: “I don't know.”
+
+**Ask 21, the stores and the policies.**
+
+- **Part 2, the stores' forms**: BDR will **wait for the legal research
+  before filing.** BDR was told the draft answers assumed LIT could
+  never open a notebook, which the spare key changes for a reader who
+  keeps the default.
+- **Part 3, the age**: BDR asks BVJ to **send the full report first.**
+- **Part 4, the Terms of Use**: **yes, the same line in both apps.**
+  Whether the iOS app uses Apple's standard license agreement is still
+  to be looked up.
+
+**Still to come from BDR.** These were left open, or BDR asked for a
+plainer question, which the page now has:
+
+- **62**, what a waiting request says (BDR: “Provide more context for
+  this please.”).
+- **42 to 49, 53, 54, and 56 to 58** (ask 13's group; 45, 48, and 53
+  among them).
+- **Ask 21 part 1**, the app sections of `/privacy`.
+- **Asks 6 and 10**, the rollback; **ask 12**, Apple's new key, the
+  Services ID, and Google's remaining steps; and Android's facts (asks
+  4, 5, 8, 12, and 22). BDR marked none of these done.
+- From iOS's entry of 2026-11-24: the guard's words for the reinstall
+  check, and whether every client must record which service a session
+  is for.
 
 ### 2026-11-28, Sign in with Google is on in the preview, and iOS's first sign-ins
 
