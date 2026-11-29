@@ -5,7 +5,8 @@
  *
  * The card is the showing season's band (--band-*, apps.css "Season bands"),
  * as the iOS Today card is, lettered white; light and dark differ only in the
- * band tokens themselves.
+ * band tokens themselves. The chips are the site's own controls: `chip` is
+ * the class names the site draws them with (render.ts, `Classes`).
  */
 
 import { getCollection } from 'astro:content';
@@ -13,8 +14,9 @@ import { inline, type Section } from './render';
 
 interface Props {
   carousel: Section<'reader'>['carousel'];
+  chip: string;
 }
-const { carousel } = Astro.props;
+const { carousel, chip } = Astro.props;
 const { frame } = carousel;
 
 const seasons = (await getCollection('seasons')).sort(
@@ -35,7 +37,7 @@ const seasons = (await getCollection('seasons')).sort(
     <div class="church-year__chips" role="list">
       {seasons.map((s, i) => (
         <button
-          class="church-year__chip"
+          class:list={['church-year__chip', chip]}
           role="listitem"
           data-index={String(i)}
           data-accent-var={s.data.colorVar}
@@ -171,12 +173,12 @@ const seasons = (await getCollection('seasons')).sort(
     grid-template-columns: 1fr;
     gap: var(--space-8);
     align-items: center;
-    border-radius: var(--radius-lg);
+    border-radius: var(--apps-radius-card);
     padding: var(--space-7) var(--space-6);
     background: linear-gradient(to bottom, transparent, rgb(0 0 0 / var(--band-shade))) var(--cy-band);
     color: #fff;
     --focus-ring: #fff;
-    transition: background-color 0.7s ease;
+    transition: background-color var(--apps-dur-tint) var(--apps-ease);
   }
   @media (min-width: 760px) {
     .church-year {
@@ -188,76 +190,34 @@ const seasons = (await getCollection('seasons')).sort(
 
   /* ---- Copy ---- */
   .church-year__title {
-    font-family: var(--font-serif);
-    font-size: var(--text-2xl);
-    font-weight: 500;
-    letter-spacing: var(--tracking-tight);
+    font: var(--apps-type-card);
+    font-variation-settings: var(--apps-axes-display);
+    letter-spacing: var(--apps-track-card);
     color: inherit;
     margin-bottom: var(--space-4);
   }
   .church-year__body {
-    font-size: var(--text-lg);
-    line-height: var(--leading-loose);
+    font: var(--apps-type-body);
     color: inherit;
-    max-width: 42ch;
+    max-width: calc(42 * var(--apps-ch));
     margin-bottom: var(--space-6);
   }
 
-  /* ---- Chip row ---- */
+  /* ---- Chip row ----
+     Where the chips sit; how each looks is the site's (`chip`). A chip's
+     dot is the season's own color, ringed in white so the showing season's
+     dot stays visible on its band. */
   .church-year__chips {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
-  }
-  .church-year__chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.3rem 0.75rem;
-    border-radius: 99px;
-    border: 1.5px solid rgb(255 255 255 / 0.4);
-    background: transparent;
-    color: rgb(255 255 255 / 0.88);
-    font-size: var(--text-sm);
-    font-family: inherit;
-    cursor: pointer;
-    transition: border-color 0.2s ease, color 0.2s ease;
-    line-height: 1;
-  }
-  .church-year__chip:hover {
-    border-color: currentColor;
-  }
-  /* Touch: enlarge the pill to a comfortable tap target. */
-  @media (pointer: coarse) {
-    .church-year__chip {
-      min-height: 44px;
-      padding-inline: var(--space-4);
-    }
   }
   .church-year__dot {
     width: 0.45rem;
     height: 0.45rem;
     border-radius: 50%;
     flex-shrink: 0;
-    transition: transform 0.2s ease;
-  }
-  .church-year__chip.is-active {
-    border-color: #fff;
-    background: rgb(255 255 255 / 0.16);
-    color: #fff;
-  }
-  /* A white ring, so the showing season's own dot stays visible on its band. */
-  .church-year__dot {
     box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.9);
-  }
-  .church-year__chip.is-active .church-year__dot {
-    transform: scale(1.3);
-  }
-  .church-year__chip-label {
-    font-weight: inherit;
-  }
-  .church-year__chip.is-active .church-year__chip-label {
-    font-weight: 500;
   }
 
   /* ---- Screenshot stage ----
@@ -273,7 +233,7 @@ const seasons = (await getCollection('seasons')).sort(
     position: absolute;
     inset: 0;
     opacity: 0;
-    transition: opacity 0.5s ease;
+    transition: opacity var(--apps-dur-fade) var(--apps-ease);
   }
   .church-year__frame.is-active {
     opacity: 1;

@@ -11,7 +11,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { styleSources, declarations, isMirrored } from "./helpers/featherboa-css.mjs";
+import { styleSources, declarations } from "./helpers/featherboa-css.mjs";
 
 /** Stylesheets a later phase redraws: its number. */
 const LATER = new Map([
@@ -19,8 +19,6 @@ const LATER = new Map([
   ["src/styles/pages/desk-help.css", 9],
   ["src/styles/desk-sheet-view.css", 11],
   ["src/styles/pages/sheets-page.css", 11],
-  // /apps keeps its own look inside the new header and footer (question 9).
-  ["src/styles/pages/apps-legacy.css", 0],
 ]);
 
 /** A rule a later phase redraws, wherever it is: Study's own (Phase 9), its
@@ -67,7 +65,7 @@ function shorthandSize(value) {
 function offList() {
   const bad = [];
   for (const { rel, css } of styleSources()) {
-    if (isMirrored(rel) || LATER.has(rel) || rel === "src/styles/tokens.css") continue;
+    if (LATER.has(rel) || rel === "src/styles/tokens.css") continue;
     for (const d of declarations(css)) {
       if (d.prop !== "font-size" && d.prop !== "font") continue;
       if (d.context.some((c) => /^@media print|^@page/.test(c) || /@media[^{]*\bprint\b/.test(c))) continue;

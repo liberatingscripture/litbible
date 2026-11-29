@@ -3,7 +3,7 @@
 // controls, and a reading face is never a serif. Every font-family in the
 // site's styles is one of the three tokens (or a monospace, the Display
 // tray's own choice, or a form's inherit); Inter and Crimson Text are gone
-// but from /apps and the places a later phase moves; and each face that sets
+// but from the places a later phase moves; and each face that sets
 // text carries Greek and Hebrew by range, as greek-hebrew-fonts.css's rules
 // say.
 
@@ -18,17 +18,15 @@ import {
   declarations,
   splitTop,
   inFontFace,
-  isMirrored,
 } from "./helpers/featherboa-css.mjs";
 
-// The face files themselves, and /apps, which keeps its faces inside the new
-// header and footer (SITE-FEATHERBOA-BUILD.md, question 9).
+// The face files themselves. (/apps names no face: its mirrored files read
+// the hooks pages/apps-site.css answers with the three tokens.)
 const FACE_FILES = new Set([
   "src/styles/tokens.css",
   "src/styles/faces.css",
   "src/styles/greek-hebrew-fonts.css",
   "src/styles/legacy-faces.css",
-  "src/styles/pages/apps-legacy.css",
 ]);
 // Kept until the phase that moves them (SITE-FEATHERBOA-BUILD.md, Phase 1):
 // a sheet's stored faces in Phase 11 (paper and the verse image left in Phase 8).
@@ -45,7 +43,7 @@ const LATER = new Map([
   ["src/lib/desk-slides-odp.mjs", 11],
   ["src/scripts/desk/sheets/sheet-slides.js", 11],
 ]);
-const exempt = (rel) => isMirrored(rel) || FACE_FILES.has(rel) || LATER.has(rel);
+const exempt = (rel) => FACE_FILES.has(rel) || LATER.has(rel);
 
 const TOKENS = /^var\(--font-(display|text|control)\)$/;
 const allowed = (value) =>
@@ -72,7 +70,7 @@ test("every font-family is one of the three faces (TY-01: no serif on reading te
   assert.deepEqual(bad, []);
 });
 
-test("Inter, Crimson Text, and the static Fraunces leave every page but /apps", () => {
+test("Inter, Crimson Text, and the static Fraunces leave every page", () => {
   const bad = [];
   const OLD = /(["'`]|\b)(Inter|Inter Fallback|Crimson Text|Crimson Fallback|Fraunces)(["'`,]|\s+\d)/;
   for (const { rel, css } of styleSources()) {

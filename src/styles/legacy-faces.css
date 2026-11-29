@@ -1,8 +1,8 @@
 /* =========================================================
    The faces the site no longer reads in: Inter, Crimson Text, and the static
    Fraunces (SITE-FEATHERBOA.md, "Type"). Nothing on a page's screen is drawn
-   in them but /apps, which keeps its own look and faces inside the new header
-   and footer (SITE-FEATHERBOA-BUILD.md, question 9; apps-legacy.css). They
+   in them (/apps left them when its mirror began reading each site's faces,
+   src/components/apps/CLAUDE.md). They
    stay declared, with their Greek and Hebrew, for what moves to Featherboa's
    faces in a later phase: a sheet's stored "Sans" and "Serif," its paper
    copy, its slides, and its files (Phase 11, "Sheets"). Printing, the

@@ -1,8 +1,18 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import "../styles/pages/apps.css";
-import "../styles/pages/apps-legacy.css";
+import "../styles/pages/apps-site.css";
 import AppsPage from "../components/apps/AppsPage.astro";
+
+// The page's controls are the kit's (src/styles/CLAUDE.md, "The kit"): a
+// pair of store buttons is one filled and one tinted, and the carousel's
+// seasons are tabs. The mirror writes these names and draws neither
+// (src/components/apps/render.ts, `Classes`).
+const classes = {
+  primary: "kit-btn kit-btn--filled",
+  secondary: "kit-btn kit-btn--tinted",
+  chip: "kit-tab",
+};
 ---
 
 <Layout
@@ -13,5 +23,5 @@ import AppsPage from "../components/apps/AppsPage.astro";
   twitterCard="summary_large_image"
   bg="white"
 >
-  <AppsPage />
+  <AppsPage classes={classes} />
 </Layout>

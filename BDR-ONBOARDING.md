@@ -226,7 +226,15 @@ Everything is still a branch and a reviewed pull request, like every change.
   their helpers). Each carries its own *scoped* styles that don't leak out.
 - `src/styles/pages/apps.css` — the apps page's stylesheet. **Every rule in it is
   wrapped under `.apps`**, so it physically cannot restyle other pages. This is
-  your main place for styling work.
+  your main place for styling the page itself: its sections, grids, device
+  stage, callouts, carousel, and season colors. Since the new site design
+  (Featherboa) it and the components carry no site's design: faces, sizes,
+  inks, corners, speeds, and the buttons reach the page through `--apps-*`
+  hooks listed at the head of `apps.css`, which each site answers in a file
+  of its own. Here that is `src/styles/pages/apps-site.css`, which follows
+  the site's design tokens and so changes with the site; on the LSC site it
+  is `apps-bridge.css`. A new kind of site design on the page (a new face or
+  color role) is a new hook, answered on both sites.
 - `src/content/callouts/*.md`, `src/content/examples/*.md`,
   `src/content/seasons/*.md` — the *text and data* for the apps page's sections
   (feature cards, translation comparisons, church-year frames). Editing the words

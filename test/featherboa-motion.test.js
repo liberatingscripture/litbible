@@ -2,7 +2,8 @@
 // and animation in the site's styles runs at one of the four duration tokens
 // (or not at all) on the one easing token, nothing loops, and reduced motion
 // keeps its own zeroing; scripts that move things use the same numbers. The
-// /apps files are a mirror of the LSC site's and keep their own.
+// /apps mirror's transitions read the speeds each site gives it
+// (test/featherboa-apps.test.js); litbible's answer is held here.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";

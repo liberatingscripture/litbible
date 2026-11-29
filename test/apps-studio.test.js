@@ -14,7 +14,7 @@ import {
   smartQuotes, textWarnings, validateModel, writeModel, fitCarouselFrame, imagePaths,
 } from "../scripts/apps-studio/core.mjs";
 import { buildBoardCss, SOURCES } from "../scripts/apps-studio/board-css.mjs";
-import { inline, band, leavesSite } from "../src/components/apps/render.ts";
+import { inline, band, leavesSite, DEFAULT_CLASSES } from "../src/components/apps/render.ts";
 import { inline as boardInline, band as boardBand, smartQuotes as boardQuotes, renderPage } from "../scripts/apps-studio/board/page.js";
 
 const repo = fileURLToPath(new URL("..", import.meta.url));
@@ -426,6 +426,9 @@ test("the board draws the page with the components' own class names", () => {
   const components = readdirSync(join(repo, "src/components/apps")).filter((f) => f.endsWith(".astro"));
   const fromComponents = new Set();
   for (const f of components) for (const c of templateClasses(readFileSync(join(repo, "src/components/apps", f), "utf8"))) fromComponents.add(c);
+  // The site's controls take the class names a site passes (render.ts, `Classes`);
+  // the board writes the names the components fall back to when none is passed.
+  for (const names of Object.values(DEFAULT_CLASSES)) for (const c of names.split(/\s+/).filter(Boolean)) fromComponents.add(c);
   const html = renderPage(readModel(repoFiles()));
   const fromBoard = new Set([...html.matchAll(/\bclass="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/)).filter(Boolean));
   // Names the data decides at render time: a section's band, a callout's side, the carousel's live frame.

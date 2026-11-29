@@ -10,7 +10,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { declarations, isMirrored, repo, splitTop, styleSources } from "./helpers/featherboa-css.mjs";
+import { declarations, repo, splitTop, styleSources } from "./helpers/featherboa-css.mjs";
 
 /** Featherboa's new stylesheets, each held to the scale whole. */
 const NEW = [
@@ -54,8 +54,8 @@ const NEW = [
 ];
 
 /** Stylesheets a later phase redraws: Study's own and its pages' (Phases 9
- *  to 11), /apps's old look (kept, question 9), and print, which keeps its
- *  points (Phase 8). tokens.css defines the steps. */
+ *  to 11), and print, which keeps its points (Phase 8). tokens.css defines
+ *  the steps. */
 const LATER = new Set([
   "src/styles/desk.css",
   "src/styles/pages/desk-help.css",
@@ -63,7 +63,6 @@ const LATER = new Set([
   "src/styles/pages/sheets-page.css",
   "src/styles/pages/collections.css",
   "src/styles/pages/notebook.css",
-  "src/styles/pages/apps-legacy.css",
   "src/styles/print.css",
   "src/styles/tokens.css",
 ]);
@@ -95,6 +94,16 @@ const EXEMPT = new Map([
   [".go-deeper dt|padding-top|0.2em", "optical: lines the label up with its text"],
   [".applaunch-feature-icon|margin-top|2px", "optical: aligns the icon with the first line"],
   [".welcome-feature-icon|margin-top|2px", "optical: aligns the icon with the first line"],
+  [".platform-icon--apple|margin-top|-0.08em", "optical: sets the Apple mark on its words' line (the /apps mirror)"],
+  // /apps (the mirror, src/components/apps/CLAUDE.md): the page's own
+  // geometry, which both sites share, and the gutter each site gives it.
+  [".hero__phone--front|margin-left|-13%", "the hero's two phones overlap"],
+  [".bigscreens__device--fold|margin-left|calc(var(--pad-h) * -0.15)", "the devices overlap, by a share of the tablet's width"],
+  [".bigscreens__stage--trio .bigscreens__device--fold|margin-right|calc(var(--pad-h) * -0.15)", "the devices overlap, by a share of the tablet's width"],
+  [".bigscreens__device--duo|margin-left|calc(var(--pad-h) * -0.15)", "the devices overlap, by a share of the tablet's width"],
+  [".app-icons|gap|calc(var(--icon-size) * 0.14)", "the app icons' pair, spaced as a share of their size"],
+  [".app-icons__icon--android|padding|var(--icon-pad)", "the Android icon's art: its glyph's inset in its tile"],
+  [".apps .container|padding-inline|var(--apps-gutter)", "each site's gutter, through the mirror's hook: litbible's is --gutter (pages/apps-site.css)"],
 ]);
 
 const SPACING = /^(margin|padding)(-(top|right|bottom|left|block|inline)(-(start|end))?)?$|^(gap|row-gap|column-gap)$/;
@@ -133,7 +142,7 @@ test("every gap, padding, and margin in the site's stylesheets is a step on the 
   const bad = [];
   const used = new Set();
   for (const { rel, css } of styleSources()) {
-    if (isMirrored(rel) || LATER.has(rel)) continue;
+    if (LATER.has(rel)) continue;
     for (const d of declarations(css)) {
       if (d.context.some((c) => /@media[^{]*\bprint\b|^@page/.test(c))) continue;
       const rule = d.context[d.context.length - 1] || "";

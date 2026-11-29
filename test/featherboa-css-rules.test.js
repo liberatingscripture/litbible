@@ -1,6 +1,6 @@
 // Two rules of the site's stylesheets that break silently (CLAUDE.md, "Rules
 // that apply everywhere"; SITE-FEATHERBOA.md, "Night" and "Sizes"), held over
-// every stylesheet but the /apps mirror:
+// every stylesheet, the /apps mirror's included:
 // - a text column is sized with --ch, never the ch unit, which is the "0" of
 //   whichever face is painting and moves the column when the webfont lands;
 // - every dark rule is written twice, for the device's setting (the media
@@ -9,9 +9,9 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { styleSources, declarations, isMirrored } from "./helpers/featherboa-css.mjs";
+import { styleSources, declarations } from "./helpers/featherboa-css.mjs";
 
-const sources = styleSources().filter((s) => !isMirrored(s.rel));
+const sources = styleSources();
 
 test("columns are sized with --ch, never the ch unit (but as a var() fallback)", () => {
   const bad = [];

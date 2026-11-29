@@ -11,8 +11,11 @@ import { fileURLToPath } from "node:url";
 
 export const repo = fileURLToPath(new URL("../..", import.meta.url));
 
-/** The /apps files are a byte-for-byte mirror of the LSC site's
- *  (src/components/apps/CLAUDE.md): the site's rules never reach them. */
+/** The /apps files, mirrored with the LSC site's (src/components/apps/CLAUDE.md).
+ *  They carry no site design, only the hooks each site answers, so the tests
+ *  that judge a look by its values (motion, shapes, the kit) leave them to
+ *  test/featherboa-apps.test.js, and judge litbible's answer
+ *  (pages/apps-site.css) like any stylesheet. */
 export const isMirrored = (rel) =>
   rel.startsWith("src/components/apps/") || rel === "src/styles/pages/apps.css";
 

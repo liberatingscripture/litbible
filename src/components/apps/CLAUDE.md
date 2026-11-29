@@ -13,12 +13,45 @@
   **byte-for-byte identical** in both repos at the same paths: everything under
   `src/components/apps/`, `src/styles/pages/apps.css`, the section content
   in `src/content/{apps-sections,callouts,examples,seasons}/`, and the images
-  under `public/assets/`. Edit them **here**; LSC copies them across. Two
-  things are deliberately NOT mirrored — `src/pages/apps.astro` (two sites
-  can't share a canonical URL, so LSC keeps its own Layout props and JSON-LD,
-  and since 2026-10 nothing else: both pages render `<AppsPage />`) and LSC's
-  `apps-bridge.css` (which exists precisely so `apps.css` can stay a pure
-  mirror).
+  under `public/assets/`. Edit them **here**; LSC copies them across. What is
+  deliberately NOT mirrored: `src/pages/apps.astro` (two sites can't share a
+  canonical URL, so LSC keeps its own Layout props and JSON-LD; besides
+  those, each site's page renders `<AppsPage />` with its control classes),
+  and each site's answer to the hooks, litbible's
+  `src/styles/pages/apps-site.css` and LSC's `apps-bridge.css`.
+- **The mirror carries the page; each site keeps its own design** (BVJ,
+  2026-11-28; `SITE-FEATHERBOA.md`, "/apps"). Mirrored: the content and the
+  page's own design, which is its sections, grids, breakpoints, device stage,
+  callouts and carousel, and the season colors and bands (the iOS app's).
+  Not mirrored: site design, each site's faces, sizes, inks, links, buttons,
+  corners, shadows, speeds, and spacing. It reaches the page through
+  **hooks**, `--apps-*` custom properties the mirror reads and never
+  defines, listed with their jobs at the head of `apps.css`, so the contract
+  travels in the file LSC copies. Each site answers every hook on `.apps`:
+  litbible's `apps-site.css` with Featherboa's tokens, LSC's bridge in its
+  own convention. `--space-1` to `--space-9` are read by name, since both
+  sites define them. **Controls come by class name**: `AppsPage` takes
+  `classes` (`render.ts`, `Classes`: the store buttons' primary and
+  secondary, and the carousel's chip) and hands them to the hero, the
+  closing section, and the carousel. The fallbacks, `DEFAULT_CLASSES`, are
+  LSC's `btn btn-primary` and `btn btn-secondary`; litbible's `apps.astro`
+  passes the kit's (`kit-btn kit-btn--filled`, `kit-btn kit-btn--tinted`,
+  `kit-tab`), and no stylesheet here draws the fallbacks.
+  `test/featherboa-apps.test.js` holds the seam: the hooks the mirror reads
+  are exactly those `apps-site.css` and the Studio's board answer; the
+  mirror writes no face, size, weight, tracking, capitals, corner, shadow,
+  speed, link, or button look, and no color but the page's (the seasons,
+  the bands, white on a band); litbible's answers are Featherboa's tokens.
+  **A new kind of site design on the page is a new hook**: list it in
+  `apps.css`, answer it in `apps-site.css` and in the board's `BASE`
+  (`scripts/apps-studio/board-css.mjs`), and say in the PR that LSC's bridge
+  must answer it before the copy lands, or LSC draws it unstyled.
+- **The first copy under the hooks** (Featherboa, PR #736) goes in order:
+  LSC's bridge first answers every hook at LSC's look and takes the rules
+  that left the mirror (the page's base type, links, emphasis, selection,
+  the store buttons, and the chips), and only then do the mirrored files
+  copy over, so LSC's page is never unstyled between the two. The bridge's
+  block is in the PR's description. Delete this bullet once LSC has copied.
   The screenshot **bytes** under `public/assets/screenshots/` are a third,
   different case. They were an exception until LSC adopted litbible's
   ~2x-display-size copies (FIXLIST O8); the 12 files both repos ship are now
@@ -81,11 +114,12 @@ templates hold no copy at all: **never write a word back into a component.**
 - **Prose takes one inline format, `render.ts`'s `inline`**: `*italic*`, and a
   line break where the text has one (the big-screens heading). Everything
   else is escaped, so a field can't carry markup. Text from `set:html` gets no
-  scoping attribute, which is why the components no longer style `em` inside
-  copy; `apps.css`'s `.apps em` does it for the whole page.
+  scoping attribute, which is why the components don't style `em` inside
+  copy; emphasis is each site's (litbible's is the site's own `em`).
 - **`band()` turns `background` into classes** (`band--soft`, or
   `band--tint band--<season|green>`), drawn in `apps.css` as a wash of the
-  season color: 8% over the surface in light, 15% over `--bg-soft` in dark.
+  season color: 8% over the page (`--apps-page`) in light, 15% over the
+  soft band (`--apps-tint`) in dark.
   The about and humane sections are `soft`; their scoped CSS no longer sets
   a background.
 - **The season colors are the iOS app's** (`LiturgicalSeason.swift`; BDR,
@@ -109,9 +143,9 @@ templates hold no copy at all: **never write a word back into a component.**
   writes each new picture's real size. The carousel's `frame` (603×1311) is a shade taller
   than its screenshots (489×1000), as it always was; the Studio fixes it the
   first time a request changes a carousel screenshot (`fitCarouselFrame`).
-- **The site's global `.container` gives every section 80px of bottom
-  padding**, which `apps.css`'s own `.container` leaves in place. That spacing
-  is part of the page's look, and the board copies it.
+- **Each site's global `.container` pads the foot of every section**
+  (litbible's 64px, `--space-8`), which `apps.css`'s own `.container` leaves
+  in place; the board copies litbible's.
 
 ## The Apps Page Studio
 
@@ -150,7 +184,12 @@ the templates, and would publish without anyone applying this repo's rules.
   markup as the components, and `board/page.css`, generated from the
   components' own styles (`npm run studio:apps -- board-css`: width media
   queries become container queries, `:global` is unwrapped, a `.replica`
-  prefix stands in for Astro's scoping). **A change to a component's markup
+  prefix stands in for Astro's scoping). Its `BASE` answers every hook on
+  `.replica` at litbible's numbers in system faces (an artifact can't load
+  the site's), by day and by night, and draws stand-ins for what the mirror
+  doesn't (links, `.btn`, `.btn-primary`, `.btn-secondary`, the chips), so
+  the board shows litbible's content and layout, not its faces; `page.js`
+  writes the fallback class names. **A change to a component's markup
   needs the same change in `page.js`, and a change to its styles needs
   `board-css` re-run.** `test/apps-studio.test.js` checks both, in two
   different strengths. The generated `page.css` must equal what `board-css`

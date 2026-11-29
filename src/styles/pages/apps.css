@@ -1,94 +1,72 @@
 /* =========================================================
-   /apps — LIT Bible mobile-apps promo page.
+   /apps: the LIT Bible apps' page, the same page on litbible.net and on
+   liberatingscripture.org.
 
-   Design ported from the standalone app-promo (BDRhodes/LIT-app-Promo).
-   Everything here is scoped under `.apps` so the promo's design system does
-   not leak into the rest of the site. The section components carry their own
-   Astro-scoped <style> blocks and reference the token NAMES defined here.
+   This file and the section components (src/components/apps/) are copied
+   byte for byte between the two sites. They carry the page: its sections,
+   grids, breakpoints, the device stage, the callouts and the carousel, and
+   the season colors and bands, which are the iOS app's. They carry no
+   site's design. Each site's faces, sizes, inks, links, buttons, chips,
+   corners, shadows, speeds, and spacing reach the page through the hooks
+   below, which each site defines on `.apps` in a stylesheet it doesn't
+   share (litbible.net: src/styles/pages/apps-site.css; the LSC site:
+   apps-bridge.css). This file and the components read the hooks, define
+   none of them, and write no face, size, corner, shadow, or speed of
+   their own.
 
-   Reconciliation with the site brand:
-   - Structural tokens (type scale, spacing, radii, easings) + the seasonal
-     liturgical colors are kept verbatim from the promo.
-   - Serif maps to the site's Crimson Text (--serif); the hero display cut uses
-     Fraunces, like the homepage.
-   - Sans is Inter (shared already).
-   - Accent maps to the site's a11y green: --green-text (dark enough to double
-     as an accessible surface behind the near-white button/selection text).
-   - Surface/text tokens follow the near-white / near-black brand from
-     global.css; --text is inherited (themes correctly), so it is NOT redefined.
+   The hooks:
+     Type, each a `font` shorthand (style, weight, size/leading, family):
+       --apps-type-hero       the page's title, its one h1
+       --apps-type-section    a section's title (h2)
+       --apps-type-closing    the closing section's title (h2)
+       --apps-type-card       a card's title (h3): a callout's, the
+                              carousel's, the comparison's reference
+       --apps-type-lede       the words under a title, and the line of
+                              negations ("No ads.")
+       --apps-type-body       body copy, and a section's link
+       --apps-type-scripture  the comparison's two texts
+       --apps-type-small      an eyebrow, and a comparison column's label
+       --apps-type-note       the line under the comparison
+     --apps-track-hero, --apps-track-section (the closing title's too),
+     --apps-track-card, --apps-track-small
+                              letter-spacing of those roles
+     --apps-axes-hero, --apps-axes-display
+                              font-variation-settings of the title and of
+                              the other titles: the `font` shorthand resets it
+     --apps-case-small        text-transform of the small labels
+     --apps-ch                a character of the text face, for a column's
+                              width in characters (`1ch` will do)
+     Color:
+       --apps-text, --apps-text-2, --apps-text-3
+                              the ink, and the two lesser inks
+       --apps-accent          words set apart by color: an eyebrow, the
+                              negations, the LIT column's label
+       --apps-page            the page itself, under a season's tint by day
+       --apps-tint            a soft band, and what a season's tint lies on
+                              at night
+       --apps-hairline        a comparison column's edge
+       --apps-card-lit, --apps-card-trad
+                              the comparison columns' surfaces
+       --apps-mark            the LIT green, for a green band
+     --apps-radius-card       a card's corners: the callouts, the carousel,
+                              the comparison's columns
+     --apps-device-filter     what a device's picture casts (`none` will do)
+     --apps-dur-fade, --apps-dur-tint, --apps-ease
+                              the carousel's crossfade, its card's change of
+                              season, and their curve
+     --apps-gutter            the page's sides
+     --space-1 to --space-9   each site's spacing steps, by those names
+   The controls are each site's too. AppsPage takes `classes` (render.ts,
+   `Classes`), the class names of the store buttons and the carousel's
+   chips; each site draws them, and the mirror only places them.
    ========================================================= */
 
 .apps {
-  /* ---- Type scale (verbatim) ---- */
-  --text-xs: 0.8125rem;
-  --text-sm: 0.9375rem;
-  --text-base: 1.0625rem;
-  --text-lg: 1.1875rem;
-  --text-xl: 1.4375rem;
-  --text-2xl: 1.875rem;
-  --text-3xl: 2.5rem;
-  --text-4xl: 3.5rem;
-  --text-5xl: 5rem;
-
-  --leading-tight: 1.15;
-  --leading-snug: 1.30;
-  --leading-normal: 1.50;
-  --leading-loose: 1.70;
-
-  --tracking-tight: -0.02em;
-  --tracking-normal: 0;
-  --tracking-wide: 0.01em;
-  --tracking-caps: 0.08em;
-
-  /* ---- Space (verbatim) ---- */
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.5rem;
-  --space-6: 2rem;
-  --space-7: 3rem;
-  --space-8: 4.5rem;
-  --space-9: 6rem;
-  --space-10: 9rem;
-
-  /* ---- Measures + radii + easings (verbatim) ---- */
+  /* ---- The page's own measures ---- */
   --measure-text: 36rem;
   --measure-prose: 42rem;
   --measure-wide: 64rem;
   --measure-full: 80rem;
-
-  --radius-sm: 6px;
-  --radius-md: 12px;
-  --radius-lg: 20px;
-  --radius-xl: 32px;
-
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-
-  /* ---- Fonts → site families ---- */
-  --font-sans: Inter, "Inter Fallback", system-ui, -apple-system,
-    BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-serif: var(--serif); /* Crimson Text (site reading serif) */
-
-  /* ---- Color → site brand (light) ---- */
-  --accent: var(--green-text); /* a11y green: text + accessible surface */
-  --bg: var(--surface-raised);  /* page surface — used for button/selection text color */
-  --bg-soft: #F2F2EE;           /* subtle section tint base */
-  --text-soft: #5A5A57;
-  --text-faint: #6C6C67;
-  --rule: rgba(26, 26, 26, 0.10);
-  --rule-soft: rgba(26, 26, 26, 0.05);
-
-  /* ---- Comparison cards (the "A first taste" section) ----
-     Two tinted cards on the plain section so the LIT and traditional
-     renderings read as distinct objects to compare. Both must sit on the
-     SAME side of the page background: darker in light mode, lighter in
-     dark. --card-lit is translucent, so it composites over the page and
-     follows automatically; --card-trad is opaque, so it needs its own
-     value in each dark block below. */
-  --card-lit: rgba(32, 157, 80, 0.09); /* faint LIT-green wash */
-  --card-trad: var(--bg-soft);          /* neutral grey card */
 
   /* ---- Seasonal liturgical colors, the iOS app's own (LiturgicalSeason.swift) ---- */
   --season-advent: #1A4FA0;
@@ -125,20 +103,10 @@
   }
 }
 
-/* Dark mode — follow the site's dual mechanism (system pref + data-theme).
-   --text/--bg/--accent already track global.css tokens; only the promo-only
-   surface/text/rule/season tokens need dark values here. */
+/* Dark mode: the seasons' own night colors, by both of the site's
+   mechanisms (the OS's and the reader's choice). */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .apps {
-    --bg-soft: #161617;
-    --text-soft: #A8A8A6;
-    --text-faint: #98988F;
-    --rule: rgba(240, 240, 240, 0.10);
-    --rule-soft: rgba(240, 240, 240, 0.05);
-
-    --card-lit: rgba(77, 184, 77, 0.14);
-    --card-trad: #2F2F31;
-
     --season-advent: #6BA3E8;
     --season-christmas: #F05252;
     --season-lent: #CC66CC;
@@ -154,15 +122,6 @@
   }
 }
 :root[data-theme="dark"] .apps {
-  --bg-soft: #161617;
-  --text-soft: #A8A8A6;
-  --text-faint: #98988F;
-  --rule: rgba(240, 240, 240, 0.10);
-  --rule-soft: rgba(240, 240, 240, 0.05);
-
-  --card-lit: rgba(77, 184, 77, 0.14);
-  --card-trad: #2F2F31;
-
   --season-advent: #6BA3E8;
   --season-christmas: #F05252;
   --season-lent: #CC66CC;
@@ -177,16 +136,7 @@
   --band-shade: 0.24;
 }
 
-/* Hero scale relaxes on narrow viewports (verbatim behavior). */
-@media (max-width: 640px) {
-  .apps {
-    --text-3xl: 2rem;
-    --text-4xl: 2.75rem;
-    --text-5xl: 3.25rem;
-  }
-}
-
-/* ---- Reset bits the promo components assume ---- */
+/* ---- Reset bits the components assume ---- */
 .apps :is(h1, h2, h3, h4, h5, h6, p, figure, blockquote) {
   margin: 0;
 }
@@ -195,129 +145,26 @@
   max-width: 100%;
   height: auto;
 }
-.apps button {
-  font: inherit;
-  color: inherit;
-  background: none;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
-}
-
-/* ---- Base typography (scoped; class specificity wins over global elements) ---- */
-.apps h1,
-.apps h2,
-.apps h3 {
-  font-family: var(--font-serif);
-  font-weight: 500;
-  letter-spacing: var(--tracking-tight);
-  line-height: var(--leading-tight);
-  color: var(--text);
-}
-.apps h1 {
-  font-size: var(--text-5xl);
-  font-weight: 400;
-  letter-spacing: -0.025em;
-}
-.apps h2 {
-  font-size: var(--text-3xl);
-  font-weight: 500;
-}
-.apps h3 {
-  font-size: var(--text-xl);
-  font-weight: 600;
-  font-family: var(--font-sans); /* sans for callout titles */
-  letter-spacing: var(--tracking-normal);
-  line-height: var(--leading-snug);
+.apps :is(h1, h2, h3) {
+  color: var(--apps-text);
 }
 .apps p {
-  line-height: var(--leading-normal);
   max-width: var(--measure-text);
-}
-.apps a {
-  color: var(--green-text);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
-  transition: opacity 200ms var(--ease-out);
-}
-.apps a:hover {
-  opacity: 0.7;
-}
-.apps em,
-.apps .greek {
-  font-style: italic;
-  font-family: var(--font-serif);
-}
-
-/* The hero headline uses the Fraunces display cut (like the homepage). */
-.apps .hero__title {
-  font-family: "Fraunces", "Fraunces Fallback", Georgia, "Times New Roman", serif;
-}
-
-/* ---- Buttons (CTA) ---- */
-.apps .btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  padding: 0.85rem 1.25rem;
-  font-family: var(--font-sans);
-  font-size: var(--text-base);
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: var(--tracking-wide);
-  border-radius: var(--radius-md);
-  /* Name the properties rather than `all`: only these four change on hover,
-     and `all` makes the engine consider every animatable property on each
-     state change. */
-  transition:
-    background-color 200ms var(--ease-out),
-    border-color 200ms var(--ease-out),
-    color 200ms var(--ease-out),
-    opacity 200ms var(--ease-out);
-  text-decoration: none;
-}
-.apps .btn-primary {
-  background: var(--text);
-  color: var(--bg);
-}
-.apps .btn-primary:hover {
-  opacity: 1;
-  background: var(--green-text); /* deep green passes AA behind near-white text */
-  color: var(--bg);
-}
-.apps .btn-secondary {
-  background: transparent;
-  color: var(--text);
-  border: 1px solid var(--rule);
-}
-.apps .btn-secondary:hover {
-  opacity: 1;
-  border-color: var(--text);
-  background: var(--bg-soft);
-}
-/* Non-interactive "coming soon" pill — reads as a button, but static. */
-.apps .btn--soon {
-  background: var(--bg-soft);
-  color: var(--text-soft);
-  border: 1px solid var(--rule);
-  cursor: default;
 }
 
 /* ---- Section bands ----
    A section's `background` (src/content/apps-sections; render.ts's band())
    puts one of these on it. Plain sections take none and show the page.
-   Tints mix the season's color into the surface: 8% over the near-white
-   surface in light, 15% over the elevated surface in dark, where the
-   --season-* tokens are already the brighter accents. (The callout cards
-   used to share this wash; they're season bands now, above.) */
+   Tints mix the season's color into the surface: 8% over the page in
+   light, 15% over the soft band in dark, where the --season-* tokens are
+   already the brighter accents. (The callout cards used to share this
+   wash; they're season bands now, above.) */
 .apps .band--soft {
-  background: var(--bg-soft);
+  background: var(--apps-tint);
 }
 .apps .band--tint {
   --band-tint: 8%;
-  --band-base: var(--surface-raised);
+  --band-base: var(--apps-page);
   background: color-mix(in srgb, var(--band-accent) var(--band-tint), var(--band-base));
 }
 .apps .band--advent { --band-accent: var(--season-advent); }
@@ -325,16 +172,16 @@
 .apps .band--lent { --band-accent: var(--season-lent); }
 .apps .band--easter { --band-accent: var(--season-easter); }
 .apps .band--ot { --band-accent: var(--season-ot); }
-.apps .band--green { --band-accent: var(--green); }
+.apps .band--green { --band-accent: var(--apps-mark); }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .apps .band--tint {
     --band-tint: 15%;
-    --band-base: var(--bg-soft);
+    --band-base: var(--apps-tint);
   }
 }
 :root[data-theme="dark"] .apps .band--tint {
   --band-tint: 15%;
-  --band-base: var(--bg-soft);
+  --band-base: var(--apps-tint);
 }
 
 /* ---- Container ---- */
@@ -342,11 +189,5 @@
   width: 100%;
   max-width: var(--measure-full);
   margin-inline: auto;
-  padding-inline: clamp(1.25rem, 4vw, 3rem);
-}
-
-/* ---- Selection ---- */
-.apps ::selection {
-  background: var(--green);
-  color: var(--bg);
+  padding-inline: var(--apps-gutter);
 }

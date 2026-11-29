@@ -29,10 +29,11 @@
   `legacy-faces.css` for what moves later: a sheet's stored faces, paper,
   slides, and files (Phase 11), listed in the fonts test's `LATER` map,
   which that phase empties (printing and the handouts left them in Phase
-  8, and print.css now prints in the screen's faces); and /apps, whose
-  mirrored files name Inter and Crimson, pinned at their old values in
-  `pages/apps-legacy.css`. Delete an import there when
-  the last thing that names its face has moved.
+  8, and print.css now prints in the screen's faces). /apps names no face:
+  its mirrored files read hooks that `pages/apps-site.css` answers with
+  the three tokens (`src/components/apps/CLAUDE.md`, "The mirror with the
+  LSC site"). Delete an import there when the last thing that names its
+  face has moved.
 - **Featherboa's tokens are in `tokens.css`**, imported before `global.css`:
   the colors by role (`--color-page`, `--color-text`, `--color-mark`,
   `--color-press`, `--color-own` and `--color-own-tint`, what the reader's
@@ -104,8 +105,8 @@
   paint. No JS → no attribute → OS pref governs. When adding a dark-mode style
   anywhere, use BOTH selectors or the toggle's "force light/dark" states will
   leak. In an Astro-scoped `<style>`, write the root half as
-  `:global(:root:not([data-theme="light"])) .x` (as `ScriptureLayout.astro` and
-  the `/apps` components do), so the scoper leaves `:root` alone. The bare
+  `:global(:root:not([data-theme="light"])) .x`, so the scoper leaves
+  `:root` alone. The bare
   media query is the common slip: three components shipped with it, which gave a
   reader who forces light on a dark OS the dark values under light-mode colors.
 
@@ -610,8 +611,9 @@
   `/courses`' updates, `/read`'s license band, the podcast page's section)
   and took their pins away with them: a pin left on a themed surface fails
   at night. LSC defines the same token (its PR #79). The mirrored `/apps`
-  files never name the ring; they get it from each site's global
-  `:focus-visible`, so a mirror copy needs no pin of its own.
+  files draw no ring; they take each site's global `:focus-visible`, and
+  set `--focus-ring` to white only on the season bands (the callouts and
+  the carousel), where both sites' rings would be lost.
 - **A text field's border is `--field-border`** (BA144, BVJ 2026-10-26):
   `rgba(var(--ink-rgb), 0.58)`, chosen as the lowest alpha that cleared
   WCAG's 3:1 for a control's boundary on the old cream; it is 4.0:1 on the
