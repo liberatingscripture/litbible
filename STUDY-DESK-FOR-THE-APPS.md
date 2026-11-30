@@ -470,10 +470,9 @@ because nothing carried them there. This file is what carries them now.
     entry below). Please confirm or change, by number, the spec's “Still
     open,” 94 to 110. Three need words from each app: what its client does
     today with a holder `kind` it doesn't know (109), what it will say to
-    a reader who meets `new_session` if BVJ takes that pick (101), and
-    whether it needs a vector that version 5 doesn't list (110). 100 and
-    101 are BVJ's to decide first, and your view on either is welcome
-    before then.
+    a reader who meets `new_session` (101), and whether it needs a vector
+    that version 5 doesn't list (110). BVJ decided 100 and 101 on
+    2026-11-29, and both are for you to confirm.
 
 ## The list
 
@@ -487,8 +486,11 @@ built against stops working. With the option on, every key, holder, check,
 and request is draft 2's. Its section “Changed for the spare key” lists
 what moved, and “Still open,” 94 to 110, numbers each choice with a pick.
 **Everything below is for BDR to confirm**, by those numbers (ask 24).
-**Two are not decided**, and were put to BVJ the same day: what a stolen
-sign-in may read under the default (100), and what it may change (101).
+**BVJ decided two of them the same day** (`STUDY-DESK.md`, “Decisions,”
+2026-11-29): a device that signs in under the default is handed the key
+at once, with the notice as the reader's warning (100), and for seven
+days it can't make the changes that signing in again can't undo (101).
+BVJ has not gone through the other picks.
 
 **What an app will build, once the service has it (step SK3):**
 
@@ -519,8 +521,8 @@ sign-in may read under the default (100), and what it may change (101).
 7. **A third wording on the screen that removes a device** (107), since
    under the default a removed device that can still sign in gets the key
    again.
-8. **If BVJ takes the pick for 101**: for seven days after it first opens
-   a default notebook, a session is refused (`not_allowed`, rule
+8. **The seven-day rule** (101; BVJ, 2026-11-29): for seven days after it
+   first opens a default notebook, a session is refused (`not_allowed`, rule
    `new_session`, with `until`) when it turns the option on, adds a
    holder, adds or removes a way to sign in, or approves a device, and its
    request to delete the account waits. `GET /account` says so as

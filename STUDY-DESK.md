@@ -6445,9 +6445,9 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      session new to the notebook can't make the changes that signing in
      again can't undo, for seven days, and can't get around that by
      removing the reader's devices or taking over their entries (101).
-     **100 and 101 were put to BVJ
-     that day and are not decided.** The apps' entry is dated 2026-11-29,
-     with ask 24.
+     **100 and 101 were put to BVJ that day, and BVJ took the pick for
+     each** (under “Decisions,” 2026-11-29). The apps' entry is dated
+     2026-11-29, with ask 24.
    - **SK2. The reference and the vectors, version 5**
      (`src/lib/desk-crypto.mjs`, `test/fixtures/notebook-crypto-vectors.json`):
      the service's holder sealed and opened, with its checks. With SK1 if
@@ -8905,6 +8905,39 @@ split itself is still a proposal BVJ worked within but hasn't confirmed.
   reader's accessibility font still wins on screen. Left out: images and
   tables. The set can grow later but never shrink.
 
+### 2026-11-29 (the spare key: what a stolen sign-in may read and change)
+
+**Step SK1 put two questions to BVJ**, as the plan asked, after writing the
+encryption spec's draft 3 to a pick for each (`STUDY-DESK-ENCRYPTION.md`,
+“Still open,” 100 and 101; PR #743). Under the default the service hands
+the key to any device that signs in to the account, so someone who gets
+into a reader's Apple or Google account can open the notebook. **BVJ took
+both picks** (“Yes, both picks”):
+
+- **What it may read (100): everything, at once.** A device that signs in
+  is handed the key with no wait and no approval, and every device of the
+  reader's says that a new device opened the notebook, from a record the
+  service keeps and the newcomer can't erase. The other ways put to BVJ: a
+  wait (an hour, say) whenever another device has been active lately, and
+  a yes from a device that already has the key.
+- **What it may change (101): a seven-day rule.** For seven days after a
+  device first opens the notebook, it can't turn “End-to-end encryption”
+  on, add a recovery code or a passkey that opens the notebook, add or
+  remove a way to sign in, or approve another device, and its request to
+  delete the account waits the seven days. The other ways put to BVJ: no
+  rule, the same for a shorter time, and blocking only the two that can
+  never be mended (turning the option on, and deleting the account). Its
+  cost, as put to BVJ: a reader on a brand-new device waits a week for
+  those five things, or does them from an older device.
+
+**Both are for BDR to confirm** (`STUDY-DESK-FOR-THE-APPS.md`, ask 24).
+How the service keeps the rule is the draft's, not BVJ's decision: a new
+session attaches only to its own device entry, and a device that a
+newcomer removes keeps its standing, shown by the token of its last
+session. So are the draft's other picks (94 to 99, and 102 to 110), which
+BVJ has not gone through; five of them were named to BVJ as ones to look
+at (95, 97, 98, 106, and 107). Nothing is built.
+
 ### 2026-11-26 (synced notes: a spare key by default)
 
 **BDR proposed changing how private the synced notebook is** (2026-11-25,
@@ -8993,6 +9026,7 @@ shared notes, outside the repo):
   open a default reader's notebook**, where today it gets a session that
   can't, and the key proof, the seven-day wait, and removing a device
   protect those readers less. Step SK1 puts the ways to soften that to BVJ.
+  **Answered 2026-11-29** (the entry above).
 - **BDR's facts**: Android 8 has no passkeys (right). Password managers
   vary: in a vendor's tests (Corbado, by its own account “a direction, not
   a benchmark”) 1Password, Proton Pass, Enpass, and Keeper return the

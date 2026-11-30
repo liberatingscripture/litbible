@@ -9,10 +9,10 @@ the website (SK4), and the pages’ words (SK5) follow in that order (`STUDY-DES
 work,” 4, “The spare key”). **Wherever this draft describes the service’s holder it describes
 what is to be built**, and says so where that sits beside something that is built. What changed is
 listed under “Changed for the spare key,” and each choice the draft made has a number under
-“Still open,” from 94, with a pick, for BVJ and then BDR. **Two were put to BVJ on 2026-11-29 and
-are not decided**: what a stolen Apple or Google sign-in may read under the default (100), and
-what it may change (101). The draft is written to the pick for each, so that it can be read
-whole, and each such place names its number.
+“Still open,” from 94, with a pick, for BVJ and then BDR. **Two were put to BVJ on 2026-11-29,
+and BVJ took the pick for each** (“Yes, both picks”): what a stolen Apple or Google sign-in may
+read under the default (100), and what it may change (101). Both are in the decided lists below,
+and both are for BDR to confirm. BVJ has not gone through the other picks.
 
 **Draft 2 (2026-11-23) is what everything built so far was built to, and it still holds for a
 reader who turns the option on**: with “End-to-end encryption” on, the keys, the holders, the
@@ -120,6 +120,16 @@ so those are settled:
 - **Every device still announces a device newly added**, now a reader’s main warning that someone
   else has signed in.
 
+**Decided by BVJ on 2026-11-29**, on the two questions draft 3 put (`STUDY-DESK.md`, “Decisions,”
+that day; “Yes, both picks”). **Each is for BDR to confirm**:
+- **Under the default a device that signs in is handed the key at once**, with no wait and no
+  yes from another device, and every device of the reader’s says that a new device opened the
+  notebook, from a record the newcomer can’t erase (“Still open,” 100).
+- **For seven days after it first opens a default notebook, a device can’t make the changes that
+  signing in again can’t undo**: turn “End-to-end encryption” on, add a recovery code or a
+  passkey that opens the notebook, add or remove a way to sign in, approve another device, or
+  delete the account at once (“Still open,” 101; under “A session new to the notebook”).
+
 **Decided in writing draft 2, and since agreed to by BVJ** (2026-11-23, later the same day);
 **each is still for BDR to confirm.** They are listed at the end, under “Still open.” The largest: a device proves to the service that it
 holds the key before the service lets it change anything (“The key proof”), and only a synced
@@ -166,7 +176,7 @@ full when it means one.
   the default a stolen sign-in can take the key and read the notebook. Every device of the
   reader’s then says that a new device opened it, from a record the newcomer can’t erase, and for
   seven days the newcomer can’t turn the option on, change how the account signs in, or delete
-  the account at once (the picks put to BVJ: “Still open,” 100 and 101).
+  the account at once (BVJ, 2026-11-29; “Still open,” 100 and 101).
 - **Removing a device gives the notebook a new key**, so the removed device can’t read anything
   written afterward, unless it can still get the key the way a new device would: by signing in,
   under the default, or with the reader’s passkey, under “follows my account.” The screen says
@@ -259,8 +269,8 @@ needs in order to ask to join, and none of the records. It can’t push, change 
 remove a way to sign in, or remove a device (under “The key proof”).
 
 **Under the default, a stolen sign-in reads the notebook, and is held back from taking it over**
-(the picks put to BVJ, “Still open,” 100 and 101; not decided). The session is handed the key at
-once, as the reader’s own new device would be. Three things answer it:
+(BVJ, 2026-11-29; “Still open,” 100 and 101; for BDR to confirm). The session is handed the key
+at once, as the reader’s own new device would be. Three things answer it:
 - **Every device of the reader’s says so**, from a record of each hand-over that the service keeps
   and the newcomer can’t erase, even by signing out again (under “The record of hand-overs”).
 - **For seven days the newcomer can’t do what signing in again can’t undo**: turn the option on,
@@ -989,7 +999,7 @@ kind `service` means the default, and none means “End-to-end encryption” is 
 
 ### Turning the option on
 
-From any device that has the key (and, by the pick for “Still open,” 101, a session that isn’t
+From any device that has the key (and, by “Still open,” 101, a session that isn’t
 new to the notebook). It is one change of key, done as under “Removing a device, and changing the
 key,” in which:
 
@@ -1031,7 +1041,8 @@ turned on.
 
 ### A session new to the notebook
 
-**The pick for “Still open,” 101, put to BVJ on 2026-11-29 and not decided.** Under draft 2 a
+**Decided by BVJ on 2026-11-29** (“Still open,” 101), **and for BDR to confirm**: the seven days
+and the five things below. How the service keeps the rule is this draft’s. Under draft 2 a
 session that had the key was one of the reader’s own devices, or someone holding the reader’s
 passkey or recovery code. Under the default any session that signs in can have the key. So
 draft 2’s protections against a stolen sign-in (the key proof, the seven days before an account
@@ -1690,7 +1701,7 @@ protects, and what it doesn’t.” Losing a way to sign in doesn’t touch the 
   has a notebook, adding or removing a way in needs a session that has proved the key, so a stolen
   sign-in can’t add one of its own and stay. Under the default a stolen sign-in can prove the key,
   so there a session new to the notebook can’t add or remove a way in either, for seven days
-  (draft 3; the pick for “Still open,” 101). The last way in can’t be removed. A passkey that
+  (draft 3; BVJ, 2026-11-29; “Still open,” 101). The last way in can’t be removed. A passkey that
   holds the key is removed as a holder first, which changes the key.
 - **A reader who signs in only with a passkey**: setup suggests a second way in (BVJ, 2026-11-23).
   If they lose the passkey they can’t sign in, and the recovery code can’t help by itself. Under
@@ -1823,8 +1834,8 @@ signed-in device:
   can cancel it. A stolen sign-in can’t take a reader’s notebook away while they look the other way
   for a day. The session that asked can cancel its own request too, so a reader who asked by mistake
   can take it back from the same device.
-- **Under the default, a session new to the notebook waits the seven days too** (draft 3; the pick
-  for “Still open,” 101; not decided). There a sign-in alone can open the notebook, so “can open
+- **Under the default, a session new to the notebook waits the seven days too** (draft 3; BVJ,
+  2026-11-29; “Still open,” 101). There a sign-in alone can open the notebook, so “can open
   the notebook” no longer tells the reader’s own device from a stolen sign-in. For seven days
   after a session first opens a default notebook, its request to delete waits as one from a
   session without the key does, and any device can cancel it.
@@ -2501,7 +2512,7 @@ hand-overs”). `through` is the kind of the way in the session came through (`a
 on the device list, or one that never joined or has since left. The hourly run deletes what is
 older than 90 days.
 
-**A session new to the notebook** (the pick for “Still open,” 101; not decided). The service
+**A session new to the notebook** (BVJ, 2026-11-29; “Still open,” 101). The service
 keeps, for each session, when it first became open on the account’s notebook, and whether it is
 one of the three kinds that are never new. For 90 days after a session ends it keeps the hash of
 its token, the entry it was attached to, and its standing, in two cases: the session ran out, or
@@ -3163,7 +3174,7 @@ spare key”), each a pull request of its own, in this order, and each before ac
    it before the freeze. Answers go in `STUDY-DESK-FOR-THE-APPS.md`, by the numbers 94 to 110.
 10. **SK2, the reference and vectors version 5** (under “The test vectors”).
 11. **SK3, the service**: the service key, its holder and the four checks, the hand-over, the
-    record of hand-overs, and what BVJ decides for 100 and 101. BVJ types the secret for the
+    record of hand-overs, and what BVJ decided for 100 and 101. BVJ types the secret for the
     preview first. Its merge redeploys the preview the apps build against.
 12. **SK4, the website**: setup under the default, joining by the spare key, the option on and
     off, the announcements, and Apple and Google first on the sign-in page.
@@ -3694,7 +3705,8 @@ website are as they were, and nothing here is built until steps SK2 to SK5. **No
 is taken away**: with the option on, every key, holder, check, and request is draft 2’s. What BVJ
 decided is in the list at the top. Each choice this draft made to carry it out is marked **(a
 choice)** and has a number under “Still open,” 94 to 110, with a pick, for BVJ to check and then
-BDR to confirm. **Two are not decided** and were put to BVJ on 2026-11-29 (100 and 101).
+BDR to confirm. **Two were put to BVJ on 2026-11-29, and BVJ took the pick for each** (100 and
+101).
 
 1. **A third kind of holder, the service’s** (“The service’s holder”): a holder like the others,
    whose record is sealed with HPKE to a key of the service’s own, named by an id, `sk`. One new
@@ -3716,15 +3728,16 @@ BDR to confirm. **Two are not decided** and were put to BVJ on 2026-11-29 (100 a
 5. **The service keeps a record of each hand-over** (“The record of hand-overs”), which every
    device announces and no session can remove. **(a choice)** (98)
 6. **What a stolen sign-in may read under the default: everything, at once, with that notice**
-   (“What this protects, and what it doesn’t”). **Not decided**: the pick put to BVJ, beside a
-   wait and a yes from another device (100).
+   (“What this protects, and what it doesn’t”). **BVJ, 2026-11-29**: chosen over a wait and a
+   yes from another device (100).
 7. **“A session new to the notebook” is new**: for seven days after it first opens a notebook
    that has the service’s holder, a session can’t turn the option on, add a holder, change the
    ways in, approve a device, or delete the account at once. Two rules stand behind it: a new
    session attaches only to its own device entry, and a device that a newcomer removes keeps its
    standing, which it shows by the token of its last session (`was`). It is how “The key proof,”
    the seven days, and “Removing a device” are rewritten for a session that can get the key by
-   signing in. **Not decided**: the pick put to BVJ (101).
+   signing in. **BVJ, 2026-11-29**: the seven days and the five things (101). The two rules
+   behind them are **(a choice)**.
 8. **“The short version” and “What this protects, and what it doesn’t” are rewritten** for three
    settings, with a table, and say what holds at each. New among what isn’t protected: whoever
    can sign in as the reader, under the default; what the service could already open, once the
@@ -4374,8 +4387,8 @@ Changing one before the freeze is cheap. The numbers go on from 73:
 What BVJ decided on 2026-11-26, and the four points BDR agreed to on 2026-11-27, are in the
 decided list at the top and are not open. Writing them in forced a choice in each of these. Each
 has a pick, the draft is written to it, and none is built, so changing one now changes words
-only. **Two were put to BVJ on 2026-11-29 and are not decided** (100 and 101). The numbers go on
-from 93:
+only. **Two were put to BVJ on 2026-11-29, and BVJ took the pick for each** (100 and 101); BVJ
+has not gone through the others. The numbers go on from 93:
 
 94. **The service’s holder is a holder with a key pair of its own, its record sealed with HPKE to
     the service key** under the label `lit-notebook/1 service` (“The service’s holder”). The two
@@ -4420,8 +4433,8 @@ from 93:
     checks the keyring before it joins. **The pick**: as written. The other way is one request
     that hands over and joins at once: one round trip fewer, and no chance for the device to
     refuse a keyring that fails its checks.
-100. **What a stolen Apple or Google sign-in may read under the default. Put to BVJ on
-     2026-11-29; not decided.** Three ways:
+100. **What a stolen Apple or Google sign-in may read under the default. BVJ, 2026-11-29: (a),
+     “Yes, both picks.” For BDR to confirm.** The three ways put to BVJ:
      - **(a) It is handed the key at once**, as the reader’s own new device is, and every device
        of the reader’s says so, from the record of hand-overs.
      - **(b) It waits** (an hour, say, which the plan names as what Apple’s Stolen Device
@@ -4430,15 +4443,16 @@ from 93:
      - **(c) It needs a yes from a device that has the key**, whenever one has been active
        lately.
 
-     **The pick: (a).** BVJ chose the default so that the notes appear on a new device “with no
+     **The pick was (a).** BVJ chose the default so that the notes appear on a new device “with no
      code and no approval.” (c) is an approval again. (b) makes every reader wait on every new
      device in order to slow a rare thief, who only has to wait too: no client has a way to
      reach a reader whose other devices are closed, so the hour passes unseen unless the reader
      happens to open one. What (a) rests on is the notice, the rule in 101, the reader’s own
      Apple or Google account’s protections, and the option. The draft is written to (a); (b) or
      (c) would change “By the spare key” and one check of `POST /keyring/service`.
-101. **What a stolen sign-in may change under the default: “a session new to the notebook.” Put
-     to BVJ on 2026-11-29; not decided.** Draft 2 kept a stolen sign-in from changing anything
+101. **What a stolen sign-in may change under the default: “a session new to the notebook.” BVJ,
+     2026-11-29: (b), “Yes, both picks.” For BDR to confirm.** Draft 2 kept a stolen sign-in from
+     changing anything
      because it couldn’t get the key. Under the default it can, and with the key it could do
      everything a device may: turn “End-to-end encryption” on while keeping only itself, which
      would lock the reader out of their own synced notes for good; add a way to sign in and
@@ -4456,10 +4470,12 @@ from 93:
      - **(d) Only the two that can never be mended**: turning the option on, and deleting the
        account. A newcomer could still add a way in of its own.
 
-     **The pick: (b).** Seven days is BVJ’s number for the same danger. Its cost is real and is
-     said there: for a week after signing in on a new device, those five things are done from
-     an older device, or wait. **For BVJ**: the rule or not; the seven days; the five. **For
-     BDR**: what each app says to a reader who meets `new_session` (the website’s words are step
+     **The pick was (b).** Seven days is BVJ’s number for the same danger. Its cost is real and
+     is said there: for a week after signing in on a new device, those five things are done
+     from an older device, or wait. BVJ was told that cost, and that a device a newcomer removes
+     keeps its standing; the means (the two rules, and `was`) are this draft’s. **For BDR**: the
+     rule, the two behind it, and what each app says to a reader who meets `new_session` (the
+     website’s words are step
      SK5’s; the sense is “You can do this from a device you’ve used longer, or here after
      [date]”); and that each app keeps the token of its last session until it has opened the
      notebook again or its reader signs it out, sends it as `was`, and on `own_entry` joins as
