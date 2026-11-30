@@ -53,6 +53,34 @@
   Link: </.well-known/api-catalog>; rel="api-catalog"; type="application/linkset+json"
   Link: </llms-full.txt>; rel="service-doc"; type="text/plain"
 
+# The apps' return addresses. The Android app's Sign in with Apple comes back
+# to /app/sign-in/apple/ with Apple's code and token after the `#`, and the
+# page there is seen only when the app didn't catch it (src/pages/CLAUDE.md,
+# "The apps' return address"). It runs no script and must send nothing, so:
+#   - no-transform stops Cloudflare injecting its Web Analytics beacon, which
+#     it does on every HTML page, this path's 404 included (seen 2026-11-30
+#     with a browser's user agent; Cloudflare's Web Analytics FAQ names
+#     no-transform as what stops it). The rest is Pages' default for HTML.
+#   - The site's two policies are detached and replaced by one that allows
+#     the page's own stylesheet, fonts and emblem and nothing else: no
+#     script, no fetch, no frame, no form. 'unsafe-inline' is for styles
+#     only, because Astro writes a stylesheet under 4 kB into the page as a
+#     <style>. It names no report address on purpose (public/CLAUDE.md): a
+#     report is a request, and this page makes none.
+#   - no-referrer, so a link followed from the page tells nobody where the
+#     reader came from (a referrer never carries the `#` part, but the page
+#     needn't be named either).
+# This block must stay AFTER `/*`: a `!` detaches only what an earlier rule
+# added. test/app-return-page.test.js holds it.
+/app/*
+  ! Content-Security-Policy
+  ! Content-Security-Policy-Report-Only
+  ! Reporting-Endpoints
+  ! Referrer-Policy
+  Content-Security-Policy: default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Referrer-Policy: no-referrer
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+
 # RFC 9727 / RFC 9264 — the catalog has no file extension, so set its media type.
 /.well-known/api-catalog
   Content-Type: application/linkset+json
