@@ -581,7 +581,7 @@ because nothing carried them there. This file is what carries them now.
 ### 2026-11-30, the page at Android's return address for Apple
 
 **The website's page at `https://litbible.net/app/sign-in/apple/` is
-built** (PR #NNN), and **it is live once that pull request merges** and
+built** (PR #753), and **it is live once that pull request merges** and
 the site deploys. It is BVJ's yes of the same day (the next entry, 4)
 made into a page. Nothing changes for iOS or in the service.
 

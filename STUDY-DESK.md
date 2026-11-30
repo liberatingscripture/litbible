@@ -6379,7 +6379,7 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      a third return address on the Services ID,
      `https://litbible.net/app/sign-in/apple/` (BDR), and a small page at
      that path on the website (Claude, a PR). **The page is done**
-     (2026-11-30, PR #NNN; `src/pages/CLAUDE.md`, “The apps' return
+     (2026-11-30, PR #753; `src/pages/CLAUDE.md`, “The apps' return
      address”): no script, noindex, and headers that keep Cloudflare's
      analytics off it and allow no request beyond its own stylesheet,
      fonts, and emblem. The Services ID's third address
@@ -8969,7 +8969,7 @@ already answered by BDR's side.** BVJ, to the list as Claude put it:
    lands there by mistake (Android's note: no script, reads nothing after
    the `#`, `noindex`, out of the sitemap and every menu). **The page is
    not built**; it is on “Before accounts open,” with Apple. (**Built the
-   same day**, PR #NNN.)
+   same day**, PR #753.)
 
 Nothing is built by these. 2 and 3 change no words of the spec's
 interface, and 1 and 4 are for steps SK2 to SK5 and the Apple bullet of
