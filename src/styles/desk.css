@@ -6025,6 +6025,116 @@ a.desk-sheet__open {
   }
 }
 
+/* A collection on paper (collection-print.js, Print… in its place; queue
+   Q354): the view drawn again into a copy only paper sees, through
+   print-look.js's printLook, which stamps html[data-desk-print="collection"]
+   for the one print. While the look is on the copy is laid out off screen,
+   as a sheet's is (sheet-copy.css), so its rows are measured, and on paper
+   it is the only thing on the page: the title, the description, and the
+   members in the order shown, each with its kind, its reference, and its
+   words whole. The controls, the order switch, and the rules' lines stay on
+   the screen, and print.css gives it black on white and its faces. */
+.collection-print {
+  display: none;
+}
+
+@media screen {
+  html[data-desk-print="collection"] .collection-print {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: -200vw;
+    width: 17cm;
+    visibility: hidden;
+  }
+}
+
+@media print {
+  html[data-desk-print="collection"] body > :not(.collection-print) {
+    display: none !important;
+  }
+
+  html[data-desk-print="collection"] .collection-print {
+    display: block;
+    font-size: calc(12pt * var(--reading-scale, 1));
+    line-height: 1.45;
+  }
+
+  .collection-print :is(.desk-sheet__top, .collection-page__actions, .collection-page__bar, .collection-page__form, .collection-page__rule, .desk-sheet__empty, .desk-np-row__buttons, .desk-sheet__after, .desk-sheet__drop, .desk-sheet__grip, button) {
+    display: none !important;
+  }
+
+  .collection-print__title {
+    margin: 0 0 4pt;
+    font-size: 18pt;
+    font-weight: 500;
+  }
+
+  .collection-print .collection-page__description {
+    margin: 0 0 12pt;
+  }
+
+  .collection-print .collection-page__members {
+    display: block;
+  }
+
+  .collection-print .collection-page__group,
+  .collection-print .collection-page__heading {
+    display: block;
+    margin: 14pt 0 6pt;
+    break-after: avoid;
+  }
+
+  .collection-print .collection-page__group,
+  .collection-print .collection-page__heading > :is(h2, h3, h4) {
+    font-size: 13pt;
+    font-weight: 500;
+  }
+
+  .collection-print :is(.collection-page__group, .collection-page__heading):first-child {
+    margin-top: 0;
+  }
+
+  /* Each member is a block of its own, not a card: its kind small, then its
+     reference, kept with the words that follow. Only its head and reference
+     are held to what follows, since a long passage breaks like any text. */
+  .collection-print .collection-page__member,
+  .collection-print .collection-page__nested > .desk-item {
+    display: block;
+    margin: 0 0 10pt;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .collection-print .collection-page__head {
+    display: block;
+    margin: 0;
+    font-size: 9pt;
+    break-after: avoid;
+  }
+
+  .collection-print .desk-item__ref {
+    display: block;
+    break-after: avoid;
+  }
+
+  .collection-print .collection-page__nested {
+    margin: 6pt 0 0;
+    padding-left: 12pt;
+  }
+
+  .collection-print .collection-page__nested > .desk-item {
+    margin: 6pt 0 0;
+  }
+
+  .collection-print .desk-sheet__words {
+    border-left: 1pt solid #000;
+    padding-left: 8pt;
+    font-size: 1em;
+  }
+}
+
 /* The pane. Its title sits under "‹ All collections" as a sheet's does under
    "‹ All sheets" (.desk-sheet__top), with the Sheets pane's room under it. */
 .desk-collections .desk-sheet__list-title {

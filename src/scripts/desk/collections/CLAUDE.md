@@ -47,9 +47,9 @@ here hold.
   `/notebook` does: `?id=` to the collection's place, else the list; no
   Layout), so `collection-page.js`, `desk-gate.js`'s
   `[data-collections-page]` branch and `styles/pages/collections.css` are
-  reached only by their tests, and a collection's Print with them, until
-  Phase 11e rebuilds the collection's place (SITE-FEATHERBOA-BUILD.md, the
-  queue, Q354). What follows is the page as it was built.
+  reached only by their tests; a collection's Print… is its place's since
+  Phase 11e (this file's "A collection on paper"). What follows is the page
+  as it was built.
   `collection-page.js` (the entry: `?id=` routing, the address, the
   document's title and history, keeping the view drawn as the store changes;
   `mountCollectionsPage` takes `chapterText`, `passageText` and `parse` so a
@@ -227,10 +227,12 @@ keep:
 - **The two homes differ only by host fields** (decisions 26, 27, 29, 32 and
   36): the page gives `deskHref` ("Open in Study," last, in this
   tab, as /sheets' "Edit in Study" is drawn: a green link set apart
-  from the buttons, E210); the pane gives `print: false` (no Print, since a
-  print from Study prints the page, until Phase 11e, Q354; its "Open on its
-  own page," a new tab in Print's place, went in 11d, when the page began
-  forwarding to the place) and `goHere` (a plain click on a reference runs it), and `listHead` (E186:
+  from the buttons, E210); the pane gives `print(id)` (Print…, which prints
+  the collection alone where a plain print would print Study's page; Phase
+  11e, Q354, this file's "A collection on paper"; its "Open on its own
+  page," a new tab, went in 11d, when the page began forwarding to the
+  place), and a copy drawn for paper `print: false` (no Print… at all), and
+  the pane `goHere` (a plain click on a reference runs it), and `listHead` (E186:
   the list's title and "New collection" in one row, no ellipsis, as a Sheets
   pane's "My sheets" and "New sheet"; the page's "New collection…" sits under
   its title, as /sheets' "New sheet…" does), while the page gives
@@ -369,6 +371,46 @@ sheet," says how "Sheet…" and it choose).
   whose words changed (`data-sig`).
 
 Test: `test/desk-collection-beside-dom.test.js`.
+
+## A collection on paper (Phase 11e)
+
+**Print… among a collection's actions in its place prints the collection
+alone** (queue Q354; `collection-print.js`, which the pane loads by
+`import()` when pressed, its host's `print(id)`), as a sheet's Print…
+prints its copy (`src/scripts/desk/sheets/CLAUDE.md`, "The sheet's row"),
+since a plain print from Study prints Study's page. Five things to keep:
+
+- **The paper is the view drawn again**, `collectionView` with a host of
+  its own: the pane's readers (so the words the place has read are the
+  ones printed), a fresh view state (a form left open or a heading being
+  renamed prints as it reads), `idSuffix` "print", the title an `h1`
+  (`.collection-print__title`), `print: false`, and no ways to act. Its
+  title's `data-collection-shown` is taken off, or the undo bar would think
+  the collection is on the screen (E205). A new piece of the view needs
+  nothing more, but a control in it must be hidden on paper.
+- **It is a container on `<body>`, `.collection-print`, `aria-hidden`**,
+  through `printLook("collection")` (`src/scripts/desk/CLAUDE.md`, rule 19):
+  one desk print at a time, always taken away again. While the look is on,
+  desk.css ("A collection on paper") lays it out off screen, so its rows
+  are measured and its faces start loading, and on paper it is the only
+  thing on the page. **On paper it leaves out every control, the order
+  switch, the grips, the rules' lines, and the empty line**; each member is
+  a block, its kind small and its reference kept with its words, and every
+  passage and pinned footnote whole.
+- **The page's head and foot are a Learn page's** (`printLearnCss`,
+  `src/lib/print-head.mjs`): the collection's name at the top left, cut as
+  a sheet's is (`paperHead`), and the credit line across the foot with no
+  address, since a collection has none a reader of its paper could open.
+  The credit line also ends the paper, for a browser that draws no
+  page-margin boxes, as a chapter's print does.
+- **It waits, but not for long**: for passages' words still being read (5
+  seconds at most), then for the paper's faces (`desk/print-fonts.js`'s
+  `paperFonts`, 2.5 seconds at most, which a sheet's Print… shares).
+- **It says what went wrong**: a collection gone from the notebook ("This
+  collection can't be printed here…") or a print that failed to start
+  ("…Try again in a moment.") is a notice, never only the console.
+
+Test: `test/desk-collections-pane.test.js`.
 
 ## Rules this step settled, and why
 

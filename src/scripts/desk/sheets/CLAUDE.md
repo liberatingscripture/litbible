@@ -175,7 +175,8 @@ second press, or an action gives focus back to More. Seven things to know:
   Print… draws `renderCopy` into `.sheet-copy-print` on `<body>`,
   `aria-hidden`, with the paper's `@page` rule last in the head, through
   `printLook("sheet")` (`src/scripts/desk/CLAUDE.md`, rule 19), and waits
-  up to 2.5 seconds for its faces. Copy and Save as read a detached copy,
+  up to 2.5 seconds for its faces (`desk/print-fonts.js`, which a
+  collection's Print… shares). Copy and Save as read a detached copy,
   since `readCopy` needs no layout.
 - **The paper is the reader's** (`lit-sheet-paper`, rule 19; the editor's
   `setPaper` lays the page out on it at once), and Print…'s description

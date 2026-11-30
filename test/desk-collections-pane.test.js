@@ -2,8 +2,9 @@
 // decisions 26 to 36; step 4 of its order of work), driven in a browser DOM:
 // the list and one collection in a pane, the layout field it keeps, two panes
 // at once, references that move the LIT pane, a sheet shown in a Sheets pane,
-// the command row's "New collection…", the actions without Print, and the one
-// line a browser keeping no notebook gets. Over the real store on
+// the command row's "New collection…", the actions with Print… and what it
+// prints (Phase 11e, Q354), and the one line a browser keeping no notebook
+// gets. Over the real store on
 // fake-indexeddb, with the readers faked.
 
 import { test } from "node:test";
@@ -173,19 +174,88 @@ test("a reload shows the collection the layout kept", async () => {
   await until(() => title(p) === "Lent", 3000, "the kept collection");
 });
 
-test("the place's actions have no Print and no Open on its own page (11d), and its members lie on the pane", async () => {
+test("the place's actions have Print… and no Open on its own page (11d, 11e), and its members lie on the pane", async () => {
   await clearAll();
   const c = await keepCollection("Advent series", [john316()]);
   const p = pane("p2", { shows: c.id });
   await until(() => title(p) === "Advent series");
   const actions = p.el.querySelector(".collection-page__actions");
   const words = [...actions.children].map((b) => b.childNodes[0].textContent.trim());
-  // A print from Study would print the page (11e brings a collection's
-  // print), and its page forwards here, so neither is offered.
-  assert.deepEqual(words, ["Add", "Add to sheet…", "Rename…", "Delete"]);
+  // Print… prints the collection alone (11e, Q354); its page forwards here,
+  // so it isn't offered.
+  assert.deepEqual(words, ["Add", "Add to sheet…", "Rename…", "Print…", "Delete"]);
   assert.equal(actions.querySelector("a"), null);
   // Each member is a sheet of its own, in a pane as on the page (E192).
   assert.equal(p.el.querySelectorAll(".collection-page__member").length, 1);
+});
+
+test("Print… prints the collection alone, under its name and the credit line, in a look that goes again after (Q354)", async () => {
+  await clearAll();
+  const c = await keepCollection("Advent series", [john316()]);
+  const p = pane("p2", { shows: c.id });
+  await until(() => title(p) === "Advent series");
+  const print = byText(p.el, ".collection-page__actions button", "Print…");
+  let atPrint = null;
+  const realPrint = window.print;
+  window.print = () => {
+    const paper = document.querySelector(".collection-print");
+    atPrint = {
+      look: document.documentElement.getAttribute("data-desk-print"),
+      inBody: paper?.parentElement === document.body,
+      text: paper?.textContent ?? null,
+      hidden: paper?.getAttribute("aria-hidden"),
+      title: paper?.querySelector("h1.collection-print__title")?.textContent ?? null,
+      buttons: paper ? paper.querySelectorAll(".collection-page__actions").length : -1,
+      shown: paper ? paper.querySelectorAll("[data-collection-shown]").length : -1,
+      page: document.querySelector("style[data-collection-print-page]")?.textContent ?? "",
+      paneIds: paper ? [...paper.querySelectorAll("[id]")].filter((el) => el.id.endsWith("--p2")).length : -1,
+    };
+  };
+  try {
+    click(print);
+    await until(() => atPrint, 6000, "the print");
+    assert.equal(atPrint.look, "collection");
+    assert.ok(atPrint.inBody, "the paper is on <body>, beside the page");
+    assert.equal(atPrint.hidden, "true", "which no screen reader meets");
+    assert.equal(atPrint.title, "Advent series", "its name heads the paper");
+    assert.match(atPrint.text, /For God so loved the world\./, "with each passage's words");
+    assert.match(atPrint.text, /Scripture and footnote quotations are from the LIT Bible/, "and the credit line at its end");
+    assert.equal(atPrint.shown, 0, "the undo bar isn't told the copy is the collection on screen (E205)");
+    assert.equal(atPrint.paneIds, 0, "the copy's ids are its own, not the pane's");
+    // A Learn page's head and foot: the name at the top left of every page,
+    // the credit line across the foot.
+    assert.match(atPrint.page, /@top-left \{ content: "Advent series"; \}/);
+    assert.match(atPrint.page, /@bottom-center \{ content: counter\(page\) "\\A " "Scripture and footnote quotations are from the LIT Bible/);
+    window.dispatchEvent(new Event("afterprint"));
+    assert.equal(document.documentElement.hasAttribute("data-desk-print"), false);
+    assert.ok(!document.querySelector(".collection-print"), "the paper goes");
+    assert.ok(!document.querySelector("style[data-collection-print-page]"), "and its page rule");
+    assert.equal(title(p), "Advent series", "the place is as it was");
+  } finally {
+    window.print = realPrint;
+  }
+});
+
+test("Print… on a collection deleted meanwhile says so and prints nothing", async () => {
+  await clearAll();
+  const c = await keepCollection("Gone soon", [john316()]);
+  const p = pane("p2", { shows: c.id });
+  await until(() => title(p) === "Gone soon");
+  const print = byText(p.el, ".collection-page__actions button", "Print…");
+  const { printCollection } = await import("../src/scripts/desk/collections/collection-print.js");
+  let printed = false;
+  const realPrint = window.print;
+  window.print = () => (printed = true);
+  try {
+    // As a press that lands after another tab's deletion: the pane's own copy
+    // still shows, but the notebook no longer holds it.
+    await printCollection({ store: { all: async () => [] } }, c.id);
+    assert.equal(printed, false);
+    assert.match(barText(), /can’t be printed here/);
+    assert.ok(print.isConnected, "the place is untouched");
+  } finally {
+    window.print = realPrint;
+  }
 });
 
 test("two Collections panes at once keep their own order switch and keys", async () => {

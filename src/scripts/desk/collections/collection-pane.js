@@ -13,10 +13,11 @@
 // - its id on every id, focus key and radio name (`idSuffix`), and everything
 //   the views look for found inside its own element, so two Collections panes
 //   never answer for each other;
-// - no Print (`print: false`), since a print from Study would print the
-//   page, and no "Open on its own page" (decisions 32 and 36), since the
-//   page forwards to this place (Featherboa's Phase 11d); a collection's
-//   print comes to Study with Phase 11e;
+// - Print… that prints the collection alone (`print(id)`,
+//   collection-print.js, loaded when pressed; Phase 11e, Q354), since a
+//   plain print from Study would print the page, and no "Open on its own
+//   page" (decisions 32 and 36), since the page forwards to this place
+//   (Featherboa's Phase 11d);
 // - the list's "New collection" beside its title (`listHead`, E186), as a
 //   Sheets pane's "New sheet" is;
 // - references that move the leading LIT pane, as a jump, so its bar offers
@@ -102,7 +103,15 @@ export function createCollectionPane({ store, ctx, paneId, getCollection, setCol
     // "My sheets" and "New sheet" do (E186).
     listHead: true,
     newTabLinks: true,
-    print: false,
+    // Print… prints the collection alone, as a sheet's row prints its copy
+    // (collection-print.js, which comes when first pressed).
+    print: (id) =>
+      import("./collection-print.js")
+        .then(({ printCollection }) => printCollection(host, id))
+        .catch((err) => {
+          console.error("Study: couldn’t load the collection’s print", err);
+          showNotice("The collection couldn’t be printed. Try again in a moment.");
+        }),
     // "Add ▾ › From Notes" (E177): a Notes tab beside this one, which
     // keeps its place; desk-page.js says what it took the place of, if anything.
     ...(showMine ? { openNotes: () => showMine(paneId) } : {}),

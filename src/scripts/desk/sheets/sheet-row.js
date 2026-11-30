@@ -48,6 +48,8 @@ import { sheetName } from "../../../lib/desk-sheet-passages.mjs";
 import { commercialCounts } from "./sheet-lit.js";
 import { createCommercialGate } from "./commercial-confirm.js";
 import { printLook, printing } from "../print-look.js";
+// The faces the paper prints in, waited for (up to 2.5 seconds) before the dialog.
+import { paperFonts } from "../print-fonts.js";
 import { showNotice } from "../undo-bar.js";
 import { describe, make, setWords } from "../dom.js";
 import { setTip } from "../../tip.js";
@@ -65,29 +67,6 @@ const load = {
   share: () => import("./sheet-share-dialog.js"),
   menu: () => import("../study-tabs.js"),
 };
-
-/** How long a print waits for its faces before printing in what it has. */
-const FONT_PATIENCE_MS = 2500;
-
-/**
- * Load the faces the paper prints in, for the words it holds: the screen may
- * not have drawn the italic, the bold, or Fraunces's heading yet, and a print
- * started before they arrive comes out in a stand-in (src/scripts/CLAUDE.md,
- * "Printing and handouts"). The copy's own layout asks for the rest (a
- * sheet's named fonts, Greek and Hebrew), which `document.fonts.ready` waits for.
- */
-async function paperFonts(text) {
-  if (!document.fonts?.load) return;
-  const sample = text.slice(0, 30000);
-  const loads = [
-    '12pt "Source Sans 3 Variable"',
-    'italic 12pt "Source Sans 3 Variable"',
-    'bold 12pt "Source Sans 3 Variable"',
-    'bold 12pt "Fraunces Variable"',
-  ].map((font) => document.fonts.load(font, sample).catch(() => []));
-  const patience = new Promise((resolve) => setTimeout(resolve, FONT_PATIENCE_MS));
-  await Promise.race([Promise.all(loads).then(() => document.fonts.ready), patience]);
-}
 
 /** A kit button with its words. */
 function kitButton(label, level) {

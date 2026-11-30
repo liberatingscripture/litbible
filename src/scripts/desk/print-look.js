@@ -1,10 +1,11 @@
 // src/scripts/desk/print-look.js
 //
 // What "Print with my notes" (print-notes.js, M6), "Print with room to
-// write" (print-room.js, N9), the Notebook's list (notebook-list.js), and a
-// sheet's Print… in Study (sheets/sheet-row.js, Featherboa's Phase 11c)
-// share: one desk print at a time, under `data-desk-print` on <html>, and
-// the look always taken away again (BA35).
+// write" (print-room.js, N9), the Notebook's list (notebook-list.js), a
+// sheet's Print… in Study (sheets/sheet-row.js, Featherboa's Phase 11c), and
+// a collection's (collections/collection-print.js, Phase 11e) share: one
+// desk print at a time, under `data-desk-print` on <html>, and the look
+// always taken away again (BA35).
 //
 // `afterprint` is the ordinary end. It never comes when no print dialog opens:
 // printing blocked by policy, or a print the browser refuses because the
@@ -27,7 +28,7 @@ let current = null; // the finish of the print under way
 /**
  * Print with the page in a desk look.
  *
- * @param {"notes" | "room" | "notebook" | "sheet"} kind the value stamped on `data-desk-print`
+ * @param {"notes" | "room" | "notebook" | "sheet" | "collection"} kind the value stamped on `data-desk-print`
  * @param {{ build?: () => Promise<{ undo?: () => void } | null | void>,
  *   ready?: (built: any) => Promise<void>, what?: string }} [steps]
  *   `build` adds what the look needs before the attribute is set, and returns

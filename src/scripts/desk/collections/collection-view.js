@@ -55,10 +55,9 @@
 //   `newTabLinks`, which opens the help link in a new tab;
 // - optional, for the two homes' differences (D13, decisions 26, 27, 29, 32
 //   and 36): `deskHref(id)`, the page's "Open in Study" link after
-//   its actions (E210); `print: false`, Study's place, which has no Print,
-//   since a print from Study prints the page (Phase 11e brings a
-//   collection's print there; its "Open on its own page," in Print's place,
-//   went in 11d, when the page began forwarding to the place);
+//   its actions (E210); `print(id)`, which Print… runs in place of printing
+//   the page (Study's place: collection-print.js, Phase 11e, Q354), and
+//   `print: false`, which draws no Print… at all (the copy drawn for paper);
 //   and `goHere`, `{ can(member),
 //   go(member) }`, which a plain click on a reference (a passage's or a
 //   record's, a sheet's name included) runs in place of following its link,
@@ -328,16 +327,17 @@ export async function collectionView(host, id) {
   toSheet.setAttribute("aria-haspopup", "dialog");
   const rename = button("Rename…");
   rename.dataset.focusKey = key("rename");
-  const print = button("Print");
+  const print = button("Print…");
   print.dataset.focusKey = key("print");
   const del = button("Delete");
   del.dataset.focusKey = key("delete");
   del.setAttribute("aria-label", `Delete ${name}`);
-  // A print from Study would print the page, so its place has no Print
-  // (`print: false`) until Phase 11e brings a collection's print there; the
-  // page kept Print and ended with "Open in Study Desk", in this tab, in the
-  // look of /sheets' "Edit in Study Desk": a green link set apart from the
-  // buttons, since it leaves the page (E210).
+  // Study's place prints the collection alone (`print(id)`, collection-print.js;
+  // Phase 11e, Q354), where a plain print would print Study's page; the page
+  // printed itself, and ended with "Open in Study", in this tab, in the look
+  // of /sheets' "Edit in Study": a green link set apart from the buttons,
+  // since it leaves the page (E210). A copy drawn for paper has none
+  // (`print: false`).
   if (host.print === false) {
     actions.append(add, toSheet, rename, del);
   } else {
@@ -434,7 +434,7 @@ export async function collectionView(host, id) {
     });
   });
 
-  print.addEventListener("click", () => window.print());
+  print.addEventListener("click", () => (typeof host.print === "function" ? host.print(id) : window.print()));
 
   del.addEventListener("click", async () => {
     let trash = null;
@@ -1243,7 +1243,7 @@ function memberRow(host, c, row, { labels, order, rows, rules, nested = false })
  * copy kept with it shows as one plain paragraph. Past three lines the words
  * are cut, with the caret a pinned footnote has (`.desk-item__pin-row`,
  * `.desk-item__more`); shown only when they are cut or open, and kept open
- * for the visit. On paper they are always whole (v2/collections.css).
+ * for the visit. On paper they are always whole (desk.css).
  */
 function wordsOf(host, where, key, ref, fallback = null) {
   const box = make("div", "desk-sheet__words chapter-paragraphs");
