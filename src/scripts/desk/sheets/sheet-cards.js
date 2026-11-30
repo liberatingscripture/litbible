@@ -70,6 +70,20 @@ function focusedHeadControl(cardEl) {
 }
 
 /**
+ * The room a part's formatting bar leaves for its controls line (SH-10,
+ * ST-60): the bar sits over the part, above that line, so the card says how
+ * far above its top the line reaches, as `--sheet-head-room`. Measured on
+ * the screen, in its pixels: the line keeps its size when the page is scaled
+ * (--sheet-unzoom), and so does the bar, which reads the room in its own.
+ */
+function roomForBar(cardEl) {
+  const head = cardEl.querySelector(":scope > .desk-sheet__module-head");
+  if (!head || !cardEl.querySelector(".desk-rich-editor")) return;
+  const room = `${Math.max(0, Math.round(cardEl.getBoundingClientRect().top - head.getBoundingClientRect().top))}px`;
+  if (cardEl.style.getPropertyValue("--sheet-head-room") !== room) cardEl.style.setProperty("--sheet-head-room", room);
+}
+
+/**
  * @param {{
  *   cards: Map<string, object>,
  *   cardHost: object,
@@ -106,6 +120,29 @@ export function createSheetCards(host) {
   // The gap pill that takes Tab (DK6-1): the one last focused, else the
   // first part's.
   let gapStop = null;
+  // The controls line of the part being worked in, watched while focus is in
+  // it, since a line that wraps or a larger size moves the bar above it.
+  let heads = null;
+
+  /** Measure a card's room for its bar now, and again whenever its controls line changes size. */
+  function watchHead(cardEl) {
+    roomForBar(cardEl);
+    if (typeof ResizeObserver !== "function") return;
+    heads ??= new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const cardEl = entry.target.parentElement;
+        if (cardEl?.isConnected) roomForBar(cardEl);
+        else heads.unobserve(entry.target);
+      }
+    });
+    const head = cardEl.querySelector(":scope > .desk-sheet__module-head");
+    if (head) heads.observe(head);
+  }
+
+  function unwatchHead(cardEl) {
+    const head = cardEl.querySelector(":scope > .desk-sheet__module-head");
+    if (head) heads?.unobserve(head);
+  }
 
   /** A new list for a sheet's cards, wired for dragging; the cards go in it. */
   function makeList() {
@@ -138,6 +175,11 @@ export function createSheetCards(host) {
     };
     card.addEventListener("focusin", work);
     card.addEventListener("pointerdown", work);
+    // Where the part's formatting bar goes, kept while focus is in the part.
+    card.addEventListener("focusin", () => watchHead(card));
+    card.addEventListener("focusout", (e) => {
+      if (!card.contains(e.relatedTarget)) unwatchHead(card);
+    });
     const head = make("div", "desk-sheet__module-head");
     const grip = make("span", "desk-sheet__grip");
     grip.setAttribute("aria-hidden", "true");
@@ -386,6 +428,8 @@ export function createSheetCards(host) {
     cards.clear();
     gapStop = null;
     chosen = null;
+    heads?.disconnect();
+    heads = null;
   }
 
   // ---- dragging into order ----

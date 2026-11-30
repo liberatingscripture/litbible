@@ -13,7 +13,10 @@
 // - **A part being typed in is held** (`data-held`): the first key that
 //   changes its words takes its own breaks out, and from then on it is laid
 //   out unbroken where it falls, until focus leaves it, while the parts
-//   around it still break. So no spacer ever moves under the caret.
+//   around it still break. So no spacer ever moves under the caret. A press
+//   in the part's formatting bar holds it too (`desk:rich-command`, which
+//   sheet-text.js sends before it acts), and what the bar changes in itself
+//   lays nothing out, since it lies over the page.
 // - **An undo or a redo takes every part's breaks out first**, not only the
 //   held part's: the browser's undo reaches back into any part it remembers
 //   typing in, and finds its words by the text nodes it typed into, which a
@@ -79,6 +82,29 @@ function undoes(e) {
   if (e.type === "beforeinput") return e.inputType === "historyUndo" || e.inputType === "historyRedo";
   return e.type === "keydown" && (e.ctrlKey || e.metaKey) && !e.altKey && /^[yz]$/i.test(e.key);
 }
+
+/** A part's formatting bar and its link form, laid over the page (sheet-text.js; desk-sheet-page.css). */
+const BAR = ".desk-rich-toolbar, .desk-rich-link";
+/** How far above its top a part's controls line reaches, which only the bar reads (sheet-cards.js). */
+const HEAD_ROOM = /--sheet-head-room:\s*[^;]*;?\s*/g;
+
+/**
+ * Whether a change moves no words: one in a formatting bar (a menu opened, a
+ * message said, a button pressed), the editor's class that shows its bar, or
+ * the part's room for its bar.
+ */
+function onBar(r) {
+  const node = r.target.nodeType === 1 ? r.target : r.target.parentElement;
+  if (node?.closest?.(BAR)) return true;
+  if (r.type !== "attributes") return false;
+  if (r.attributeName === "class") return Boolean(node?.classList?.contains("desk-rich-editor"));
+  if (r.attributeName !== "style") return false;
+  const without = (v) => (v ?? "").replace(HEAD_ROOM, "").trim();
+  return without(r.oldValue) === without(node.getAttribute("style"));
+}
+
+/** Whether an attribute was set to the value it had. */
+const sameValue = (r) => r.oldValue === r.target.getAttribute(r.attributeName);
 
 const topOf = (el) => (el?.isConnected ? el.getBoundingClientRect().top : null);
 const heightOf = (el) => el.getBoundingClientRect().height;
@@ -303,8 +329,13 @@ export function createPageLayout({ desk, page, paper }) {
   const onChange = () => schedule(CHANGE_MS);
   // The ResizeObserver below measures the desk; a window's resize does too, for a page that doesn't hear it.
   const onResize = () => refit();
+  // A press in a part's formatting bar (sheet-text.js) changes the part's
+  // words as a key does, so it holds the part first: the command then acts
+  // on the words whole, not on a text node a break has split.
+  const onCommand = (e) => hold(e.target);
 
   page.addEventListener("keydown", onKey, true);
+  page.addEventListener("desk:rich-command", onCommand);
   for (const type of ["beforeinput", "compositionstart", "paste", "cut", "drop"]) page.addEventListener(type, onEdit, true);
   page.addEventListener("focusout", onFocusOut);
   page.addEventListener("dragstart", onDragStart);
@@ -320,8 +351,10 @@ export function createPageLayout({ desk, page, paper }) {
     // A layout's own changes are taken before they are heard (takeRecords).
     // An attribute set to the value it had changes nothing, so it lays
     // nothing out: a redraw may set some while the reader types, and a
-    // layout ends the browser's undo step (SH-39).
-    const records = all.filter((r) => r.type !== "attributes" || r.oldValue !== r.target.getAttribute(r.attributeName));
+    // layout ends the browser's undo step (SH-39). Nor does what moves no
+    // words: the formatting bar, its menus, and its link form, laid over
+    // the page (onBar).
+    const records = all.filter((r) => !onBar(r) && (r.type !== "attributes" || !sameValue(r)));
     if (!paged() || !records.length) return;
     const typing = document.activeElement?.closest?.(PART);
     const quiet = typing && page.contains(typing) && records.every((r) => typing.contains(r.target));
@@ -355,6 +388,7 @@ export function createPageLayout({ desk, page, paper }) {
       watcher.disconnect();
       sizer?.disconnect();
       page.removeEventListener("keydown", onKey, true);
+      page.removeEventListener("desk:rich-command", onCommand);
       for (const type of ["beforeinput", "compositionstart", "paste", "cut", "drop"]) page.removeEventListener(type, onEdit, true);
       page.removeEventListener("focusout", onFocusOut);
       page.removeEventListener("dragstart", onDragStart);

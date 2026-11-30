@@ -5,7 +5,7 @@
 // element holding words, even the same words, `remove()`, and
 // `replaceChildren` close it). So nothing redrawn while the reader types may
 // replace words that stand, or the reader's every letter is an undo of its
-// own. These hold the pieces that redraw then: setWords, the toolbar's
+// own. These hold the pieces that redraw then: setWords, the formatting bar's
 // Paragraph style button (every letter brings a selectionchange), and the
 // editor's draw after each autosave. The page's own layout is held in
 // desk-sheet-page-layout-dom.test.js.
@@ -119,7 +119,7 @@ test("setWords leaves words that stand alone, and changes a lone text node in pl
   seen.disconnect();
 });
 
-test("the toolbar's Paragraph style button keeps its words where the style is the same, and changes them in place where it isn't", () => {
+test("the formatting bar's Paragraph style button keeps its words where the style is the same, and changes them in place where it isn't", () => {
   text = createSheetText({ html: "<p>One line</p><p>Two lines</p><h2>A heading</h2>", label: "Your text", placeholder: "", idPrefix: "u", onChange: () => {} });
   document.body.replaceChildren(text.el);
   const rich = text.el.querySelector(".desk-rich");

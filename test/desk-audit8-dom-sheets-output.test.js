@@ -1,6 +1,6 @@
 // What a sheet shows beside its parts, driven in a browser DOM (Audit 8):
 // the license card's commercial check (sheet-lit.js), the formatting
-// toolbar's Paragraph style button (sheet-text.js), and the presenter view
+// bar's Paragraph style button (sheet-text.js), and the presenter view
 // (sheet-present.js). These replace the source checks that stood in
 // desk-audit8-b-writers.test.js.
 //
@@ -8,8 +8,8 @@
 // - GF8b-2: unticking the box while a count runs leaves the check empty.
 // - GF8b-13: a share just over half shows a tenth, so "over" has a reason.
 // - XA8-5: the Paragraph style button's name holds the style it shows.
-// - SH-16 to SH-18 (Featherboa): the Style menu's fonts are the four faces, and
-//   a stored font that left the set shows as the default.
+// - SH-16 to SH-18 (Featherboa): More formatting's fonts are the four faces,
+//   and a stored font that left the set shows as the default.
 // - SH8-6, XA8-9: the presenter view moves focus off a control it is about to disable.
 
 import { test } from "node:test";
@@ -134,14 +134,15 @@ test("the Paragraph style button's name follows the style its words show (XA8-5)
   };
   const text = ed.el.querySelector(".desk-rich");
   caretIn(text.querySelector("h2"));
-  assert.match(block.textContent, /Heading/);
+  // The name it shows, apart from the hidden copies that hold its width.
+  assert.equal(block.querySelector(".desk-rich-tool__text").textContent, "Heading");
   assert.equal(block.getAttribute("aria-label"), "Paragraph style: Heading");
   caretIn(text.querySelector("p"));
   assert.equal(block.getAttribute("aria-label"), "Paragraph style: Paragraph");
   ed.destroy();
 });
 
-test("the Style menu's fonts are the four faces, each named and drawn in its own, and a stored font that left the set shows as the default (SH-16 to SH-18)", async () => {
+test("More formatting's fonts are the four faces, each named and drawn in its own, and a stored font that left the set shows as the default (SH-16 to SH-18)", async () => {
   const html = '<p><span data-font="handwriting">By hand</span> and <span data-font="serif">in Literata</span></p>';
   const ed = createSheetText({ html, label: "Your text", placeholder: "", idPrefix: "f", onChange: () => {} });
   document.body.replaceChildren(ed.el);
@@ -156,7 +157,7 @@ test("the Style menu's fonts are the four faces, each named and drawn in its own
     sel.addRange(r);
     document.dispatchEvent(new Event("selectionchange"));
   };
-  const style = [...ed.el.querySelectorAll("button")].find((b) => b.getAttribute("aria-label") === "Style");
+  const style = [...ed.el.querySelectorAll("button")].find((b) => b.textContent.trim() === "More formatting");
   // The Font group's rows: each one's name, the face its name is drawn in, and whether it is checked.
   const fonts = () => {
     style.click();

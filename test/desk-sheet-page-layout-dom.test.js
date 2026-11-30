@@ -380,6 +380,50 @@ test("an attribute set to the value it had lays nothing out; a new value does", 
   runs.stop();
 });
 
+test("a press in a part's formatting bar holds the part before the command acts (desk:rich-command)", () => {
+  const { resize, parts, editorOf } = setup();
+  resize(900);
+  const [a, b] = parts();
+  const p = breakInside(a);
+  // sheet-text.js sends it from the editor before it acts.
+  editorOf(a).dispatchEvent(new CustomEvent("desk:rich-command", { bubbles: true }));
+  assert.equal(a.querySelector(".sheet-page-gap"), null, "its break is gone");
+  assert.equal(p.childNodes.length, 1, "the words the break split are one again");
+  assert.ok(a.hasAttribute("data-held"));
+  assert.ok(!b.hasAttribute("data-held"));
+});
+
+test("what a part's formatting bar changes in itself, the class that shows it, and the part's room for it lay nothing out; the part's words do", async () => {
+  const { page, resize, parts } = setup();
+  resize(900);
+  const [a] = parts();
+  // The bar and its link form, as sheet-text.js draws them beside the text, laid over the page.
+  const editor = a.appendChild(make("div", "desk-rich-editor"));
+  const bar = editor.appendChild(make("div", "desk-rich-toolbar"));
+  const status = bar.appendChild(make("div", "desk-rich-status"));
+  const form = editor.appendChild(make("form", "desk-rich-link"));
+  form.hidden = true;
+  await settle(80);
+  const runs = countLayouts(page);
+  bar.append(make("div", "desk-rich-menu")); // a menu opens
+  status.textContent = "Select words first."; // a message
+  bar.setAttribute("aria-label", "Formatting for Text");
+  form.hidden = false; // the link form takes the bar's place
+  editor.classList.add("desk-rich-editor--tools", "desk-rich-editor--linking");
+  a.style.setProperty("--sheet-head-room", "42px"); // sheet-cards.js measures the room
+  a.style.setProperty("--sheet-head-room", "58px");
+  await settle(80);
+  assert.equal(runs.count, 0, "none of it moves a word");
+  a.querySelector("p").append(" and more");
+  await settle(80);
+  assert.equal(runs.count, 1, "the part's words are laid out");
+  a.style.setProperty("--sheet-head-room", "42px");
+  a.style.marginTop = "12px";
+  await settle(80);
+  assert.equal(runs.count, 2, "a style that does more than the room is laid out");
+  runs.stop();
+});
+
 test("destroyed, it measures and holds nothing", () => {
   const { desk, layout, resize, parts, editorOf } = setup();
   resize(900);

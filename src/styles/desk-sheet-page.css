@@ -748,8 +748,63 @@
   pointer-events: none;
 }
 
-.desk-sheet--page .desk-sheet__module-head .desk-sheet__module-tools {
+/* "Lines to write on" keeps the space it had under a question's words
+   elsewhere; here it sits level with the line's other controls, so a
+   question's line is as tall as any other part's. */
+.desk-sheet--page .desk-sheet__module-head :is(.desk-sheet__module-tools, .desk-sheet__lines) {
   margin: 0;
+}
+
+/* Its controls are the kit's 36px (queue Q343, built meanwhile), as the
+   formatting bar's are, so the page's two bars are one size. */
+.desk-sheet--page .desk-sheet__module-head :is(.desk-sheet__icon, .desk-sheet__btn, input:not([type="checkbox"])) {
+  box-sizing: border-box;
+  min-width: var(--target);
+  height: auto;
+  min-height: var(--target);
+}
+
+@media (pointer: coarse) {
+  .desk-sheet--page .desk-sheet__module-head :is(.desk-sheet__icon, .desk-sheet__btn, input:not([type="checkbox"])) {
+    min-height: var(--target-touch);
+  }
+}
+
+/* ── The formatting bar ────────────────────────────────────────────────── */
+
+/* Over the part holding the cursor, at its left edge and above its controls
+   line (ST-60), so it never covers the words being chosen (SH-14). The
+   editor gives up its place, so the bar hangs from the part itself, and
+   sheet-cards.js measures the controls line's room (--sheet-head-room, in
+   the screen's pixels). Like the line, it takes the page's zoom back. The
+   link form takes its place while it is open (desk.css). */
+.desk-sheet--page .desk-rich-editor {
+  position: static;
+}
+
+.desk-sheet--page :is(.desk-rich-toolbar, .desk-rich-link) {
+  position: absolute;
+  bottom: calc(100% + var(--sheet-head-room, 0px) + var(--space-1));
+  left: 0;
+  z-index: 4;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 100%;
+  margin: 0;
+  padding: var(--space-1);
+  border: 1px solid var(--color-float-edge);
+  border-radius: var(--radius-float);
+  background: var(--color-float);
+  box-shadow: var(--shadow-float);
+  color: var(--color-text);
+  font-family: var(--font-control);
+  font-size: calc(var(--size-small-label) * var(--sheet-ui, 1));
+  line-height: 1.3;
+  zoom: var(--sheet-unzoom, 1);
+}
+
+.desk-sheet--page .desk-rich-status {
+  font-size: inherit;
 }
 
 /* ── A passage's Blanks and Footnotes, floats from the controls line ─── */

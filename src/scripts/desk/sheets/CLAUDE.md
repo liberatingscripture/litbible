@@ -118,8 +118,29 @@ during typing keeps to this; `test/desk-sheet-typing-undo-dom.test.js`
 holds the editor to it. One break is left, as found: typing slowly (keys
 about half a second apart), Chrome starts a second undo step once, early,
 after the first save, with no change of the page's found behind it, and a
-plain editable box on the same page shows it too. The formatting bar and the row are still to come; where the
-rules below disagree with the page, the page holds.
+plain editable box on the same page shows it too.
+
+**The formatting bar** (Phase 11b; SH-10 to SH-15, ST-60; `sheet-text.js`,
+`desk-sheet-page.css`) floats over the part whose words have the cursor, at
+its left edge and `--space-1` above its controls line, out of the flow, so
+showing it moves no words and it covers none of the part's own (it lies over
+the part above's last lines; queue Q346). `roomForBar` (`sheet-cards.js`)
+measures the controls line into the part's `--sheet-head-room`, on focus and
+as the line's size changes, and on a scaled page the bar takes the page's
+zoom back, as the line does. It is Bold, Italic, Link, Paragraph ▾, List ▾,
+and More formatting ▾ (four columns and a foot), BVJ's whole set (SH-12), at
+the kit's 36px, as the controls line's controls now are (Q343). Its status
+line is its top row, so a message moves none of its buttons, and the link
+form takes its place while open. Its menus hang inside it, sharing its zoom,
+placed in its own pixels (`placeMenu`). **A menu going back to its button
+gives the button focus before the menu leaves the page**: the bar shows
+only while its editor holds focus or has a menu or the form open
+(`desk.css`), so a menu removed first left Chrome's focus on the page, the
+bar hidden, and the button unable to take focus. Every command first sends
+`desk:rich-command`, which holds the part (`sheet-page-layout.js`), since
+`execCommand` sends no `beforeinput`; what the bar changes in itself lays
+nothing out (`onBar`). The sheet's row of commands (Phase 11c) is still to
+come; where the rules below disagree with the page, the page holds.
 
 ## The sheet editor runs on `document.execCommand`
 
@@ -137,12 +158,14 @@ item; add a cross-browser golden-file test of the ten commands it calls before i
 A menu's `close()` takes the menu out of `openMenu` before removing it:
 removing the focused item fires blur, the editor's `focusout` closes menus
 too, and in the other order a second `remove()` throws before `pick()` runs,
-so the pick applies nothing (Audit 5, SH5-1). **A part's toolbar shows only while its editor has focus**,
-or while one of its menus or its link form is open, or while a mouse press
-that moved focus away is still down (`desk-rich-editor--tools`); it is drawn
-below the text, so clicking into a part grows the card downward instead of
-moving the words under the pointer, and a menu opens upward when the pane has
-no room below it (SH5-6).
+so the pick applies nothing (Audit 5, SH5-1); going back to its button, it
+focuses the button before removing the menu (the formatting bar, above).
+**A part's formatting bar shows only while its editor has focus**, or while
+one of its menus or its link form is open, or while a mouse press that moved
+focus away is still down (`desk-rich-editor--tools`; SH5-6, SH-13). On a
+sheet's page it floats above the part, so clicking into a part moves no
+words; a menu opens under its button, or above it where there is more room,
+as tall as that room allows.
 
 ## How the Sheets look: the layers and the kit's buttons (E89, Featherboa)
 
@@ -162,8 +185,10 @@ reasoning are in "The desk's layers" in `desk.css`:
 - **Field**: the kit's (`kit.css`), anything typed in or chosen from: the
   page's paper with a 3:1 edge (`--field-border`), in place of
   `--desk-field`'s white (E191), which stood 1.04:1 from the paper by day,
-  so the edge is what makes a field, as before. The rich editor's text box,
-  a field with a toolbar inside, keeps `--desk-field` until Phase 11.
+  so the edge is what makes a field, as before. The rich editor's text box
+  keeps `--desk-field` in `desk.css`, but on a sheet's page, where every
+  editor now is, a part's words have no box (Phase 11a) and its formatting
+  bar floats above the part (Phase 11b).
 The template's description and the License card are notices, not cards:
 the “what prints” notice's tint and green rule (BVJ: keep them so). A new
 part or form in these areas takes these tokens rather than
