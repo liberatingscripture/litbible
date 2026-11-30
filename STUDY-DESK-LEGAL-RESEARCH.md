@@ -120,7 +120,7 @@ range** (questions 6 and 13).
 | 4 | Assent | One sentence, the same on the website and in both apps, directly above the sign-in buttons, covering signing in and creating; no checkbox |
 | 5 | A passkey's credential id | Yes, it is personal data, like every id the account keeps; write the pages that way |
 | 6 | State app-store laws | The apps read the store's age category where a law requires it, and tell the stores before the release that adds accounts (**B; BVJ said yes, 2026-11-30**) |
-| 7 | Who licenses, who contracts | Keep both; one sentence in the Terms says who does which; a signed note in LSC's records backs the license |
+| 7 | Who licenses, who contracts | Keep both; one sentence in the Terms says who does which; a signed note in LSC's records backs the license (**the note: “Version C,” BVJ, 2026-11-30**) |
 | 8 | Notice of a change | 30 days ahead, shown once in the product, never reaching back over synced data (**C; BVJ said yes, 2026-11-30**) |
 | 9 | Suspending or closing | Keep the right; say so on the reader's devices, look again when asked, and narrow “a law” |
 | 10 | Sensitive data | Treat a default notebook as sensitive data everywhere; get consent at setup by a plain line before the button, with no question |
@@ -493,6 +493,36 @@ say that once.
 
 **How sure.** High on the statute; the facts of who wrote what are BVJ's
 to know.
+
+**Decided 2026-11-30: “Version C”** (`STUDY-DESK.md`, “Decisions,” that
+date). BVJ keeps the copyright, gives LSC a lasting written permission to
+publish now, leaves the copyright to LSC by will, and signs a durable power
+of attorney. What that settles here:
+- **Who wrote what.** BVJ wrote all of the published content (the
+  translation, footnotes, book introductions, glossary, and articles), so
+  recommendation 2's first half needs no one else's signature. The note
+  says so in BVJ's own statement. `/read` is to say “as published by” the
+  Collective where “Now,” above, quotes “as written by” (BVJ, the same
+  day; its own pull request).
+- **Work made for hire.** A work “prepared by an employee within the
+  scope of his or her employment” is the employer's unless both “have
+  expressly agreed otherwise in a written instrument signed by them” (101
+  and 201(b)). The note is that instrument: the LIT is BVJ's, whatever
+  BVJ's role at LSC is or becomes.
+- **The note is a nonexclusive license**, which is not a “transfer of
+  copyright ownership” (17 U.S.C. 101), so BVJ stays the owner. It is
+  written and signed because such a license then “prevails over a
+  conflicting transfer of copyright ownership” (205(e)).
+- **Sentence 1 holds as written**: BVJ is still the owner and the one who
+  licenses the LIT to readers. It would change only when the copyright
+  passes to LSC.
+- **Why the will is part of it.** A grant made during life, “otherwise
+  than by will,” can be ended 35 to 40 years after it by the author, or
+  after the author's death by the spouse and children, “notwithstanding
+  any agreement to the contrary” (203(a)). A gift by will can't.
+- **Where it stands.** The note, the will's clauses, and the power of
+  attorney are drafted and not signed. They are BVJ's private papers and
+  are not in this repository.
 
 ## 8. Notice of a change
 
@@ -1197,7 +1227,8 @@ record format.
 - **The players on a press** (11).
 - **Production's database in the United States** (12).
 - **A runbook for a legal demand, and the yearly count** (15).
-- **A signed note on who owns the published text** (7): BVJ's.
+- **A signed note on who owns the published text** (7): BVJ's. BVJ chose
+  “Version C” on 2026-11-30; it is drafted and not signed.
 
 ## Sources
 
@@ -1226,7 +1257,11 @@ Settlement” (2020-11-09):
 https://www.ftc.gov/news-events/news/press-releases/2020/11/ftc-requires-zoom-enhance-its-security-practices-part-settlement.
 18 U.S.C. 2702, 2703, 2705, 2707, and 2711; 42 U.S.C. 14503; 17 U.S.C.
 201 and 204 *(mirror: https://www.law.cornell.edu/uscode/text/18/2702 and
-its sister pages)*.
+its sister pages)*. For section 7's note of 2026-11-30, read that day:
+17 U.S.C. 101 (“transfer of copyright ownership”), 201, 203, 204, and 205,
+from the Copyright Office's own copy of Title 17:
+https://www.copyright.gov/title17/92chap1.html and
+https://www.copyright.gov/title17/92chap2.html.
 
 **The Ninth Circuit** (the court's own copies). *Berman v. Freedom
 Financial Network*, 30 F.4th 849 (2022):

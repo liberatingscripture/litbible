@@ -351,4 +351,4 @@ Area files list their own key modules; these are the cross-cutting ones.
 | `FEATHERBOA-LEDGER.md` | Featherboa's build checklist: one row per decision in `SITE-FEATHERBOA.md`, with its phase, its check, and its state, and notes for later phases. The build keeps it current |
 | `SITE-2.0.md` | Site 2.0, the design Featherboa replaced (built behind a preview stamp, never launched, its code removed in Featherboa's Phase 0): the record of its plan and decisions, none of which carries over |
 | `IMAGE-CREDITS.md` | Source, creator and terms of every image by others; a new stock image gets a row |
-| `DISASTER-RECOVERY.md` | Every dashboard and secret behind the deploy (names only), the DNS inventory, the from-zero redeploy. Update it when an integration, secret, or DNS record changes |
+| `DISASTER-RECOVERY.md` | Every dashboard and secret behind the deploy (names only), the DNS inventory, the from-zero redeploy, and who acts if the owner can't (roles only). Update it when an integration, secret, or DNS record changes |
