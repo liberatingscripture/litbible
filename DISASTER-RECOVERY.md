@@ -12,7 +12,8 @@
 > dashboard, secret, or integration is added or removed.
 >
 > Scenarios it covers: lost laptop, lost account access, a deleted Cloudflare
-> project, or handing the site to someone else.
+> project, handing the site to someone else, or the owner suddenly being
+> unable to act ("If the owner can't act").
 
 ## The one-paragraph version
 
@@ -72,6 +73,72 @@ phone are in the private "Accounts & Recovery" Drive doc):
 - That outside recovery identity (which also holds the Porkbun password)
   has its own recovery configured, pointing to a trusted family member's
   personal address — it's the root of trust for the registrar.
+
+## If the owner can't act
+
+**Decided by BVJ on 2026-11-30** (`STUDY-DESK.md`, "Decisions," that date).
+Everything else in this file assumes the owner can sign in. This section is
+for the day the owner can't: an illness, an accident, or a death. **Today
+no one but the owner has access beyond what this file names** (BVJ,
+2026-11-30): BDR's own accounts in the table above, the shared app-support
+inbox, and the rollback anyone with write access to the repository can run.
+
+**The choice: sealed instructions, not a second standing administrator.**
+A second member of the Cloudflare account could open a reader's default
+notebook, because nothing at Cloudflare separates "may deploy" from "may
+use the key" (`STUDY-DESK-ENCRYPTION.md`, "What this protects, and what it
+doesn't"). So no one is added ahead of need. Access is handed over once,
+with instructions, to the person who also holds the legal authority to act.
+
+- **Who holds them**: the person the owner has named to act for them, as
+  their agent under a durable power of attorney and, after a death, as
+  their personal representative. The name is in the owner's own papers,
+  never here.
+- **Who does the technical work**: BDR, at that person's request, added as
+  an administrator then and not before (BDR's part is BDR's to accept).
+- **Who knows they exist**: the Collective's secretary holds a note saying
+  only that the instructions exist and who has them.
+- **What they cover** (none of it is written in this file): where the
+  password manager's emergency kit and the two-step recovery codes are,
+  and one page of steps. The steps: keep the domain renewed at Porkbun,
+  keep the accounts paid, add the technical person to Cloudflare, Google
+  Workspace, and GitHub, and how to stop the notebook service
+  (`workers/notebook-service/RUNBOOK.md`, 10).
+- **One standing setting**: a successor named on the GitHub account, which
+  gives that person nothing while the owner is active.
+- **An offline copy of the notebook service's secret**, if step SK3
+  decides to keep one (`STUDY-DESK-ENCRYPTION.md`, "Still open," 95), goes
+  in the sealed instructions and nowhere else.
+
+**What still works with no one signed in.** The site keeps serving and the
+notebook service keeps running until a renewal fails, and anyone with
+write access to the repository can roll the service back (below, "Who
+answers when it breaks"). What stops: deploying a fix, switching the
+service off, answering a reader's request about their data, and answering
+a legal demand.
+
+**What each provider asks** (read through a summarizing tool on
+2026-11-30, so open the provider's own page before relying on a line):
+
+- **Porkbun**: after a death, proof that the person asking administers the
+  estate, and a death certificate. It publishes nothing for incapacity, and
+  an account has no second user.
+  https://kb.porkbun.com/article/254-what-happens-to-domains-accounts-when-someone-passes-away
+- **GitHub**: a named successor can manage the account's public
+  repositories once a death is shown.
+  https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/repository-access-and-collaboration/maintaining-ownership-continuity-of-your-personal-accounts-repositories
+- **Google Workspace**: with its only super administrator gone, recovery
+  includes proving control of the domain's DNS, which leads back to Porkbun
+  and Cloudflare.
+  https://knowledge.workspace.google.com/admin/users/security-best-practices-for-administrator-accounts
+- **Cloudflare**: it publishes no route for an account whose only
+  administrator is gone, which is why the instructions matter most here.
+
+**Not done yet** (2026-11-30): the instructions are not written, no
+successor is named, and the dry run has not been held. The three together
+are a gate under "Before accounts open" in `STUDY-DESK.md`. When each is
+done, say so here with its date, and note where the instructions are in the
+private "Accounts & Recovery" doc.
 
 ## Cloudflare (the load-bearing account)
 

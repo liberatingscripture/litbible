@@ -6390,6 +6390,13 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      required of every member of the Cloudflare account (BVJ). **SK1 is
      written** (2026-11-29, the spec's draft 3); SK2 to SK5 are not
      started, and nothing of it is built.
+   - **Someone can act if BVJ can't** (BVJ, 2026-11-30, under “Decisions”;
+     `DISASTER-RECOVERY.md`, “If the owner can't act”). Three things:
+     sealed instructions in the hands of the person BVJ named to act for
+     them; a successor named on the GitHub account; and one dry run, in
+     which that person and BDR follow the instructions without BVJ's help,
+     up to the sign-in. An offline copy of the service's secret, if step
+     SK3 keeps one, goes in the instructions and nowhere else. Not started.
    - **Fable's research on the lawyer questions**, its recommendations in
      the pages (BVJ, 2026-11-26; “The lawyer questions, for Fable,” below).
      **Researched** (2026-11-30, `STUDY-DESK-LEGAL-RESEARCH.md`): every
@@ -8940,6 +8947,40 @@ split itself is still a proposal BVJ worked within but hasn't confirmed.
   reader's accessibility font still wins on screen. Left out: images and
   tables. The set can grow later but never shrink.
 
+### 2026-11-30 (if BVJ can't act: sealed instructions, and a gate)
+
+**What keeps the site and the notebook service running, and stoppable, if
+BVJ suddenly can't act.** It came out of “Version C” (the entry below).
+Claude put three options to BVJ with a pick: sealed instructions; a second
+standing administrator now; or the first now and the second later. **BVJ
+took the pick, and made it a gate** (“yes to all four,” of the choices put
+that day).
+
+- **Sealed instructions, not a second administrator.** With the spare key,
+  anyone who can deploy to the Cloudflare account could open a reader's
+  default notebook (`STUDY-DESK-ENCRYPTION.md`, “What this protects, and
+  what it doesn’t”), so a second member there is a second person the
+  privacy page would have to name. The instructions add no one until they
+  are needed, cost nothing, and put the access in the same hands as the
+  legal authority.
+- **Who.** The person BVJ named to act for them holds the instructions.
+  BDR does the technical work at that person's request, which is BDR's to
+  accept. The Collective's secretary holds a note saying only that they
+  exist. No name goes in this repository.
+- **A gate.** “Before accounts open” has the line: the instructions in
+  their holder's hands, a successor named on the GitHub account, and one
+  dry run without BVJ's help. The reason is that `/privacy` promises
+  things only a person can do (answering a reader's request, telling
+  readers of a breach, switching the service off).
+- **The offline copy of the service's secret** (the spec's “Still open,”
+  95). Whether one is kept is still step SK3's to ask. Where it would go
+  is decided: in the sealed instructions and nowhere else.
+- **Today** (BVJ): “No one has access beyond what's named in
+  disaster-recovery.md.”
+
+`DISASTER-RECOVERY.md`, “If the owner can't act,” has the roles and what
+each provider asks. Nothing is written or set up yet.
+
 ### 2026-11-30 (who owns the published text: “Version C”)
 
 **The legal research's item 7, the signed note**
@@ -8958,6 +8999,13 @@ It has four parts:
    and in the apps, may pass the permission on to whoever publishes each
    app (who that is stays BDR's to say: `STUDY-DESK-FOR-THE-APPS.md`, ask
    25, 8) and to readers on `/read`'s terms, and BVJ can't revoke it.
+   Three terms were Claude's picks, and BVJ said yes to each: it ends only
+   if the Collective dissolves without passing it to a successor, or
+   breaks one of its promises (the LIT free to read online, BVJ's credit
+   shown, the wording left as written) and doesn't mend it within 90 days;
+   the Collective may charge for printed or other editions if the money
+   goes to its mission; and while BVJ can't act, only plain errors in the
+   text are corrected.
 3. **BVJ leaves the copyright to the Collective by will**, together with
    what publishes the LIT: the names and the emblem, the site's code, the
    domain, and the accounts. If the Collective no longer exists, it goes to
@@ -8970,7 +9018,14 @@ It has four parts:
 BVJ wrote all of the published content, which is the translation, the
 footnotes, the book introductions, the glossary, and the articles. So no
 one else signs the note. Site copy is mixed (BVJ's, BDR's, and Claude's at
-BVJ's direction) and is outside the license's list.
+BVJ's direction) and is outside the license's list. Two things follow:
+- **`/read` is to say “as published by”** the Collective where it says the
+  introductions, glossary, and articles are “as written by” it (BVJ:
+  “Update the site language from ‘written’ to ‘published’”; its own pull
+  request).
+- **The note says, over both signatures, that BVJ's work on the LIT is
+  BVJ's own** and not a work made for hire for the Collective (17 U.S.C.
+  201(b)), whatever BVJ's role there is or becomes.
 
 **Why the will matters most.** 17 U.S.C. 203 lets an author, or after the
 author's death the spouse and children, end a grant made during life 35 to

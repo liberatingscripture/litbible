@@ -501,7 +501,14 @@ of attorney. What that settles here:
 - **Who wrote what.** BVJ wrote all of the published content (the
   translation, footnotes, book introductions, glossary, and articles), so
   recommendation 2's first half needs no one else's signature. The note
-  says so in BVJ's own statement.
+  says so in BVJ's own statement. `/read` is to say “as published by” the
+  Collective where “Now,” above, quotes “as written by” (BVJ, the same
+  day; its own pull request).
+- **Work made for hire.** A work “prepared by an employee within the
+  scope of his or her employment” is the employer's unless both “have
+  expressly agreed otherwise in a written instrument signed by them” (101
+  and 201(b)). The note is that instrument: the LIT is BVJ's, whatever
+  BVJ's role at LSC is or becomes.
 - **The note is a nonexclusive license**, which is not a “transfer of
   copyright ownership” (17 U.S.C. 101), so BVJ stays the owner. It is
   written and signed because such a license then “prevails over a

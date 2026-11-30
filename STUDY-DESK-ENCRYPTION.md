@@ -4416,7 +4416,9 @@ and both apps answered 101, 109, and 110 with sentences and six vectors to add
     Worker secret, typed at Wrangler’s prompt and named in `DISASTER-RECOVERY.md`; the id, the
     name, and the two procedures are this draft’s. **The pick**: as written. **BVJ, 2026-11-30**:
     the secret is replaced only for a reason, never on a schedule, since each replacement is a
-    time when two secrets exist. **Still BVJ’s, for step SK3**: whether a copy is kept offline.
+    time when two secrets exist. **Still BVJ’s, for step SK3**: whether a copy is kept offline. If one
+    is kept, it goes in the sealed instructions and nowhere else (BVJ, 2026-11-30;
+    `DISASTER-RECOVERY.md`, “If the owner can’t act”).
     **For BDR**: an app that finds its notebook’s service’s holder `dead`
     makes a new one.
 96. **The service opens and checks its holder whenever one is written, and at each change of key
