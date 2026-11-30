@@ -193,6 +193,14 @@ test("a row's own page is the current page; a page inside it is current within i
   assert.equal(rowOf("study", "notebook").href, "/study/?notebook");
   assert.equal(placeOf("/notebook/").row, null);
   assert.equal(placeOf("/notebook/").place, "study");
+  // So are the lists of sheets and of collections (Phase 11d), whose old
+  // pages forward there.
+  assert.equal(rowOf("study", "sheets").href, "/study/?sheets");
+  assert.equal(rowOf("study", "collections").href, "/study/?collections");
+  for (const old of ["/sheets/", "/collections/"]) {
+    assert.equal(placeOf(old).row, null, old);
+    assert.equal(placeOf(old).place, "study", old);
+  }
   assert.equal(placeOf("/study/").row, "scripture");
   assert.equal(placeOf("/study/help/").row, null, "the help page is Study's, and no row (HD-09)");
   assert.equal(placeOf("/read/").row, "books");

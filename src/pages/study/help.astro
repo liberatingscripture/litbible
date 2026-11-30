@@ -211,8 +211,9 @@ const parts = [
                   chapter’s page, Study at that chapter),
                   <a href="/study/?notebook">Notebook</a>
                   (everything you have kept, as a place in Study),
-                  <a href="/sheets/">Sheets</a>, and
-                  <a href="/collections/">Collections</a>.</li>
+                  <a href="/study/?sheets">Sheets</a>, and
+                  <a href="/study/?collections">Collections</a> (the lists of
+                  your sheets and your collections, as places in Study).</li>
                 <li><strong>In Study</strong>, the sidebar at the left lists its
                   places: Scripture, Notebook, Sheets, Collections, and Trash
                   (see <a href="#study-places">Places and the sidebar</a>).
@@ -245,14 +246,13 @@ const parts = [
                   The first time Study opens it offers the tour, and after that
                   “Start here,” under “Help” at the foot of the sidebar, starts
                   it. <a href="/study/?desk-tour">Take the Study tour</a>.</li>
-                <li><strong>The Sheets tour</strong> runs on the Sheets page,
-                  in two parts: making a sheet (the list, the templates, the
-                  parts, a passage and its blanks, your own words) and using
-                  one (printing, sharing, presenting). The sheet it works on is
-                  the tour’s own and is never saved. The first time the Sheets
-                  page opens it offers the tour. The page’s list of sheets has
-                  “Take the Sheets tour,” and so does the list in a sheet’s
-                  place in Study, which takes you to the Sheets page for it.
+                <li><strong>The Sheets tour</strong> runs on a page of its
+                  own, in two parts: making a sheet (the list, the templates,
+                  the parts, a passage and its blanks, your own words) and
+                  using one (printing, sharing, presenting). The sheet it works
+                  on is the tour’s own and is never saved. “Take the Sheets
+                  tour,” at the foot of your list of sheets in Study, starts
+                  it, and it ends in that list.
                   <a href="/sheets/?sheet-tour">Take the Sheets tour</a>.</li>
               </ul>
             </section>
@@ -845,7 +845,7 @@ const parts = [
               A sheet gathers passages and your own words into a handout for a
               study, a class, or a sermon.
               <a href="/sheets/?sheet-tour">The Sheets tour</a> shows all of
-              this in a minute, on the Sheets page.
+              this in a minute.
             </p>
 
             <section class="nbhelp__topic" aria-labelledby="sheet-make">
@@ -866,13 +866,10 @@ const parts = [
                 sidebar lists the three you changed most recently, then “All
                 sheets,” which lists every one in a place of its own, and
                 “Sheets ▾” in the title row lists them too. “Sheets,” in
-                the header’s
-                “Study” menu, opens the Sheets page. In the list, “Duplicate” makes a copy of
-                a sheet, and “Delete” moves it to the trash, like a note. On the
-                Sheets page, a sheet’s name opens its leader’s and participant’s
-                copies, and “Edit” beside it opens it for editing. In Study, a
-                sheet opens as a place of its own (see
-                <a href="#study-places">Places and the sidebar</a>).
+                the header’s “Study” menu, opens “All sheets” too. In the
+                list, “Duplicate” makes a copy of a sheet, and “Delete” moves
+                it to the trash, like a note. A sheet opens as a place of its
+                own (see <a href="#study-places">Places and the sidebar</a>).
               </p>
             </section>
 
@@ -889,7 +886,7 @@ const parts = [
                   reference) and makes a sheet holding the passage. Once you
                   have more sheets than it lists, “All sheets…” opens a window
                   of every one, where typing part of a title finds it. The bar
-                  at the bottom then offers “Open the sheet.”</li>
+                  at the bottom then offers “Open sheet.”</li>
                 <li><strong>A search:</strong> the verses you check (see
                   <a href="#search-sheet">Search results on a sheet</a>).</li>
               </ul>
@@ -965,8 +962,7 @@ const parts = [
               </ul>
               <p>
                 <strong>Your own templates.</strong> “Save as template,” the
-                last line of a sheet’s “More” in Study (at the top of a sheet
-                you are editing on the Sheets page), keeps the sheet’s parts,
+                last line of a sheet’s “More,” keeps the sheet’s parts,
                 without its passages, as a template of your own (a sheet marked
                 “This is for a commercial project” passes that on). The sheet
                 stays open.
@@ -1020,16 +1016,15 @@ const parts = [
               <h3 id="sheet-size">Text size</h3>
               <p>
                 “Text size” sets how big the whole sheet prints, from 11 points
-                to 18 (large print). In Study it is in a sheet’s “More,” and
-                when you edit on the Sheets page it is above the sheet. It sizes
+                to 18 (large print), and it is in a sheet’s “More.” It sizes
                 the sheet’s title, passages, and text on the page and on paper,
                 and Copy and Save as use it too. It is saved with the sheet, so
                 a copy or a shared link keeps it.
               </p>
               <p>
-                The text size in the Display settings sizes the rest of the
-                Sheets page (its lists, choices, buttons, and labels), never
-                the sheet.
+                The text size in the Display settings sizes the rest of
+                Study (its lists, choices, buttons, and labels), never the
+                sheet.
               </p>
             </section>
 
@@ -1053,8 +1048,8 @@ const parts = [
               <h3 id="sheet-copies">Leader’s and participant’s copies</h3>
               <p>
                 A sheet has two copies, “Leader’s copy” and “Participant’s
-                copy.” You choose the one you see above the sheet, in Study and
-                on the sheet’s own page, and Print, Copy, and Save as use it.
+                copy.” You choose the one you see above the sheet, and Print,
+                Copy, and Save as use it.
               </p>
               <ul>
                 <li>The participant’s leaves out the answers and the parts
@@ -1151,7 +1146,7 @@ const parts = [
                 book, whether every footnote prints, and whether it leaves
                 blanks. Once it is checked, a sheet that goes beyond those
                 terms asks before you print, copy, save, share, or present it,
-                in Study or on its page, and you can go ahead anyway.
+                and you can go ahead anyway.
               </p>
             </section>
 
@@ -1166,41 +1161,39 @@ const parts = [
                 delete leaves its collections.
               </p>
               <p>
-                Start one on the <a href="/collections/">Collections page</a>
-                with “New collection,” which asks for a name and, if you
-                like, a description. Open it to add to it, rename it or
-                change its description, and print it. Its “Add” button lists
-                what you can add: “Passage…” takes a reference, “Sheet…” one
-                of your sheets, and “A label’s bookmarks…” every bookmark with
-                one label, either only those it has now or those and any you
-                give it from now on. Its last line, “From the Notebook,” goes
-                to the Notebook in Study, where “Add to collection…” adds the
-                rows you choose. Each thing lies on a sheet of its
+                Your collections are in Study, in
+                <a href="/study/?collections">a place of their own</a>.
+                Start one there with “New collection,” which asks for a name
+                and, if you like, a description, or with “New collection…” in
+                “New…,” at the foot of Study’s sidebar. Open it to add to it,
+                or to rename it or change its description. Its “Add” button
+                lists what you can add: “Passage…” takes a reference,
+                “Sheet…” one of your sheets, and “A label’s bookmarks…” every
+                bookmark with one label, either only those it has now or those
+                and any you give it from now on. Its last line, “From Notes,”
+                shows Notes beside it. Each thing lies on a sheet of its
                 own, as the parts of a sheet do: things of one kind touch, and
                 a new kind starts after a small gap. A passage shows its words as a chapter’s page does, with its
                 verse numbers and without footnote letters, and a highlight
                 keeps the lines of a poem. Past three lines a passage or a
-                pinned footnote is cut, and its arrow shows the rest; a printed collection
-                always shows them whole. Each thing has Remove,
+                pinned footnote is cut, and its arrow shows the rest. Each
+                thing has Remove,
                 which takes it out of the collection and leaves it in your
                 notebook.
               </p>
               <p>
                 <strong>In Study</strong>, a collection opens as a place of its
-                own: from “Collections” in the sidebar, from the menu in the
-                title row, or from “Open in Study” at the end of the
-                collection’s page. It opens with the LIT and Search beside it.
-                It has the page’s buttons, with “Open on its own page” (in a
-                new tab) where Print would be, and the last line of its “Add,”
-                “From Notes,” shows Notes beside it instead of going to the
-                Notebook.
+                own: from “Collections” in the sidebar, or from the menu in
+                the title row. It opens with the LIT and Search beside it. Its
+                buttons are “Add,” “Add to sheet…,” “Rename…,” and “Delete.”
                 “All collections,” at its top, shows the list of your
                 collections in the same pane. Select a reference to take the
                 LIT tab beside it there, or a sheet to open that sheet’s place.
-                After you add to a collection in Study, the bar’s “Open the
-                collection” opens its place there instead of its page. In a
-                narrow pane each thing takes three lines: its reference, then
-                its kind with its buttons, then its words.
+                After you add to a collection, the bar’s “Open the collection”
+                opens its place: right there when you are in Study, and in a
+                new tab from a chapter’s page. In a narrow pane each thing
+                takes three lines: its reference, then its kind with its
+                buttons, then its words.
               </p>
               <p>
                 <strong>From a verse:</strong> “Add to collection…” in the verse
@@ -1256,11 +1249,10 @@ const parts = [
                 label Advent from now on.” The second makes a rule.
               </p>
               <p>
-                <strong>Finding things:</strong> a collection’s page, or its
-                place in Study, shows everything it holds. “Collections,” in
-                the header’s “Study” menu, opens
-                the Collections page, and in Study “All collections,” under
-                “Collections” in the sidebar, lists them in a place of its own.
+                <strong>Finding things:</strong> a collection’s place in Study
+                shows everything it holds. “All collections,” under
+                “Collections” in Study’s sidebar, lists them in a place of its
+                own, and so does “Collections” in the header’s “Study” menu.
               </p>
               <p>
                 A rule shows as a line at the top of the collection, “Every
@@ -1275,9 +1267,9 @@ const parts = [
                 bookmarks in the collection.
               </p>
               <p>
-                <strong>Onto a sheet:</strong> “Add to sheet…” on a
-                collection’s page, or in its place in Study, opens a list of
-                your sheets and adds the
+                <strong>Onto a sheet:</strong> “Add to sheet…” in a
+                collection’s place in Study opens a list of your sheets and
+                adds the
                 collection to the one you pick. “New sheet,” at the top of
                 the list, turns the whole collection into a new sheet named
                 after it. Each passage becomes a passage part, a bookmark or highlight
@@ -1285,7 +1277,7 @@ const parts = [
                 Question part, and a heading becomes a heading. Anything the
                 sheet already holds isn’t added again, and a sheet in the
                 collection isn’t added, since sheets aren’t merged. The bar at
-                the bottom offers “Undo” and “Open the sheet.” You can also
+                the bottom offers “Undo” and “Open sheet.” You can also
                 add a whole collection from “+ From my notes…” while editing a
                 sheet.
               </p>
@@ -1484,8 +1476,8 @@ const parts = [
               </p>
               <ul>
                 <li><strong>On the search page</strong>, the line that says
-                  what was added offers “Open the sheet” (on the Sheets page)
-                  or “open it in Study,” and Undo.</li>
+                  what was added offers “Open sheet,” its place in Study, and
+                  Undo.</li>
                 <li><strong>In the Search tab</strong>, the sheet then opens as
                   its own place in Study, and your browser’s Back returns to
                   the search. Undo, on the bar that says what was added, takes

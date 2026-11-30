@@ -85,7 +85,7 @@ import { make, scroller } from "./dom.js";
 import { followLinkButton, moveItHereButton } from "./bookmark-stop.js";
 import { labelsSubject, openLabelsPopover } from "./labels-ui.js";
 import { collectionsTag } from "./collections/collections-popover.js";
-import { collectionHref, collectionLink, addPassageToCollection } from "./collections/add-passage.js";
+import { collectionHref, collectionLink, addPassageToCollection, openCollectionHere } from "./collections/add-passage.js";
 import { openNewCollection } from "./collections/new-collection.js";
 import { openPickWindow } from "./pick-window.js";
 import { dateWords } from "./desk-text.js";
@@ -430,6 +430,11 @@ export function createVerseTab({
       if (i > 0) nodes.push(names.length === 2 ? " and " : i === names.length - 1 ? ", and " : ", ");
       const a = make("a", "desk-verse__mention-ref", c.name);
       a.href = collectionHref(c.id);
+      // On /study its place opens here, without loading the page again.
+      a.addEventListener("click", (e) => {
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        if (openCollectionHere(c.id)) e.preventDefault();
+      });
       nodes.push(a);
     });
     nodes.push(".");

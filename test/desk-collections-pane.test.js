@@ -2,7 +2,7 @@
 // decisions 26 to 36; step 4 of its order of work), driven in a browser DOM:
 // the list and one collection in a pane, the layout field it keeps, two panes
 // at once, references that move the LIT pane, a sheet shown in a Sheets pane,
-// the command row's "New collection…", "Open on its own page", and the one
+// the command row's "New collection…", the actions without Print, and the one
 // line a browser keeping no notebook gets. Over the real store on
 // fake-indexeddb, with the readers faked.
 
@@ -173,19 +173,17 @@ test("a reload shows the collection the layout kept", async () => {
   await until(() => title(p) === "Lent", 3000, "the kept collection");
 });
 
-test("the pane's actions end with Open on its own page in a new tab, in Print's place, and its members lie on the pane", async () => {
+test("the place's actions have no Print and no Open on its own page (11d), and its members lie on the pane", async () => {
   await clearAll();
   const c = await keepCollection("Advent series", [john316()]);
   const p = pane("p2", { shows: c.id });
   await until(() => title(p) === "Advent series");
   const actions = p.el.querySelector(".collection-page__actions");
   const words = [...actions.children].map((b) => b.childNodes[0].textContent.trim());
-  assert.deepEqual(words, ["Add", "Add to sheet…", "Rename…", "Delete", "Open on its own page"]);
-  const own = actions.lastElementChild;
-  assert.equal(own.tagName, "A");
-  assert.equal(own.getAttribute("href"), `/collections/?id=${encodeURIComponent(c.id)}`);
-  assert.equal(own.target, "_blank");
-  assert.match(own.textContent, /\(opens in a new tab\)/);
+  // A print from Study would print the page (11e brings a collection's
+  // print), and its page forwards here, so neither is offered.
+  assert.deepEqual(words, ["Add", "Add to sheet…", "Rename…", "Delete"]);
+  assert.equal(actions.querySelector("a"), null);
   // Each member is a sheet of its own, in a pane as on the page (E192).
   assert.equal(p.el.querySelectorAll(".collection-page__member").length, 1);
 });
@@ -276,7 +274,7 @@ test("with no room for a Sheets pane, the notice says why and offers the sheet's
   assert.match(barText(), /There’s no room for a Sheets pane\. Close a pane and try again, or open the sheet on its page\./);
   const link = document.querySelector(".desk-undo__link");
   assert.equal(link.textContent.trim().startsWith("Open sheet"), true);
-  assert.equal(link.getAttribute("href"), `/sheets/?id=${encodeURIComponent(sheet.id)}`);
+  assert.equal(link.getAttribute("href"), `/study/?sheet=${encodeURIComponent(sheet.id)}`);
 });
 
 test("desk:collection-new for this pane opens the list's form there (E190), and Create shows the new collection here", async () => {

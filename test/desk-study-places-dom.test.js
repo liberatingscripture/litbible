@@ -10,7 +10,8 @@
 // and of collections (Phase 11d: their addresses, a sheet opened from the
 // list in the same pane, Back to the list, and New sheet… and New
 // collection… opening the templates and the form). The tab's title names
-// each place but Scripture (Q314).
+// each place but Scripture (Q314). A sheet's address asking it to present
+// (`&present`) is test/desk-study-present-arrival-dom.test.js.
 //
 // As in test/desk-study-page-dom.test.js, each boot is a fresh copy of the
 // page module over a fresh body, and the copies before it keep their

@@ -127,7 +127,8 @@ test("a pick adds the verse, with Undo and Open the collection; a repeat is refu
   await until(() => labels(panel).length === 2, 3000, "the flyout");
   await pressed(itemsOf(panel)[0]);
   await until(() => barText() === "John 3:16 added to Advent series.", 3000, "the undo bar");
-  assert.match(barLink(), new RegExp(`collections/\\?id=${c.id}`));
+  // The collection's place in Study (Phase 11d: its page forwards there).
+  assert.match(barLink(), new RegExp(`/study/\\?collection=${c.id}$`));
   const [saved] = await collections();
   assert.deepEqual(
     saved.members.map((m) => [m.type, m.bookKey, m.chapter, m.verse, m.endVerse]),
@@ -203,7 +204,7 @@ test("New collection… makes one with the passage as its first member, and says
   assert.equal(saved.name, "From a verse");
   assert.equal(saved.description, "Verses on love.");
   assert.deepEqual(saved.members.map((m) => [m.type, m.verse]), [["passage", 16]]);
-  assert.match(barLink(), new RegExp(`collections/\\?id=${saved.id}`));
+  assert.match(barLink(), new RegExp(`/study/\\?collection=${saved.id}$`));
 });
 
 test("All collections… opens E154's window over every collection, and a pick there adds as a flyout pick does", async () => {

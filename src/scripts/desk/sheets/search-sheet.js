@@ -71,6 +71,7 @@ import { openStore } from "../store.js";
 import { buttons, make } from "../dom.js";
 import { plural } from "../desk-text.js";
 import { addSearchStyle } from "../search-style.js";
+import { sheetHref } from "./sheet-link.js";
 
 const button = buttons("desk-gather__btn");
 
@@ -678,13 +679,12 @@ function say(bar, text, { sheet = null, entry = null } = {}) {
   line.append(make("span", null, text));
   let target = null;
   if (sheet) {
-    // It opens where the search was, on /sheets, and the Study Desk is
-    // offered beside it (S12, part 2; BVJ, 2026-11-08, decision 4).
-    const open = make("a", "desk-gather__link", "Open the sheet");
-    open.href = `${BASE}sheets/?id=${encodeURIComponent(sheet.id)}`;
-    const desk = make("a", "desk-gather__link", "open it in Study");
-    desk.href = `${BASE}study/?sheet=${encodeURIComponent(sheet.id)}`;
-    line.append(" ", open, ", or ", desk, ".");
+    // It opens in this tab, at the sheet's place in Study (Phase 11d: the
+    // sheet's page and Study's were two ways to it, S12, part 2, until
+    // /sheets forwarded to Study).
+    const open = make("a", "desk-gather__link", "Open sheet");
+    open.href = sheetHref(sheet.id);
+    line.append(" ", open);
     target = open;
     if (entry) {
       const undo = button("Undo");
@@ -697,7 +697,7 @@ function say(bar, text, { sheet = null, entry = null } = {}) {
           console.error("Study: couldn’t undo the sheet", err);
         }
         if (ok) line.replaceChildren(make("span", null, "Undone."));
-        else line.replaceChildren(make("span", null, "That couldn’t be undone here, so the sheet is as it was."), " ", open, make("span", null, " to change it."));
+        else line.replaceChildren(make("span", null, "That couldn’t be undone here, so the sheet is as it was."), " ", open);
       });
       line.append(" ", undo);
       target ??= undo;

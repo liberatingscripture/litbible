@@ -13,7 +13,10 @@
 // - its id on every id, focus key and radio name (`idSuffix`), and everything
 //   the views look for found inside its own element, so two Collections panes
 //   never answer for each other;
-// - "Open on its own page" (a new tab) in Print's place (decisions 32 and 36);
+// - no Print (`print: false`), since a print from Study would print the
+//   page, and no "Open on its own page" (decisions 32 and 36), since the
+//   page forwards to this place (Featherboa's Phase 11d); a collection's
+//   print comes to Study with Phase 11e;
 // - the list's "New collection" beside its title (`listHead`, E186), as a
 //   Sheets pane's "New sheet" is;
 // - references that move the leading LIT pane, as a jump, so its bar offers
@@ -34,7 +37,7 @@ import { QUIET_KINDS } from "../../../lib/desk-store-core.mjs";
 import { showNotice, showUndo } from "../undo-bar.js";
 import { make } from "../dom.js";
 import { collectionName } from "../../../lib/desk-collections.mjs";
-import { collectionHref } from "./add-passage.js";
+import { sheetHref } from "../sheets/sheet-link.js";
 import { collectionList } from "./collection-list.js";
 import { collectionView, focusKey, viewHost } from "./collection-view.js";
 
@@ -83,7 +86,7 @@ export function createCollectionPane({ store, ctx, paneId, getCollection, setCol
       showUndo(replacedMessage("sheet", way.replaced.kind), () => way.undoLayout(), { keyless: true });
     } else if (way?.outcome === "none" && way.reason) {
       showNotice(noWayMessage("sheet", way.reason, { collection: true }), {
-        link: { label: noWayLinkLabel("sheet"), href: `${BASE}sheets/?id=${encodeURIComponent(sheetId)}` },
+        link: { label: noWayLinkLabel("sheet"), href: sheetHref(sheetId) },
       });
     }
   }
@@ -99,7 +102,7 @@ export function createCollectionPane({ store, ctx, paneId, getCollection, setCol
     // "My sheets" and "New sheet" do (E186).
     listHead: true,
     newTabLinks: true,
-    ownPageHref: collectionHref,
+    print: false,
     // "Add ▾ › From Notes" (E177): a Notes tab beside this one, which
     // keeps its place; desk-page.js says what it took the place of, if anything.
     ...(showMine ? { openNotes: () => showMine(paneId) } : {}),

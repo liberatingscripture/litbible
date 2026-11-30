@@ -96,7 +96,7 @@ test("New sheet writes a sheet named after the collection, without Blank canvas'
   assert.deepEqual(sheet.modules.map((m) => m.type), ["passage"]);
   assert.equal(sheet.modules[0].verse, 16);
   await until(() => /Advent series is on a new sheet/.test(barText()), 3000, "the bar");
-  assert.equal(barLink(), `/sheets/?id=${encodeURIComponent(sheet.id)}`);
+  assert.equal(barLink(), `/study/?sheet=${encodeURIComponent(sheet.id)}`);
   page.destroy();
 });
 
@@ -127,7 +127,7 @@ test("Add to sheet… lists the sheets and a New sheet row; a pick appends the p
   const [after] = await byKind("sheet");
   assert.equal(after.modules[1].type, "passage");
   await until(() => /Advent series added to “Week 1\.”/.test(barText()), 3000, "the bar");
-  assert.equal(barLink(), `/sheets/?id=${encodeURIComponent(mine.id)}`);
+  assert.equal(barLink(), `/study/?sheet=${encodeURIComponent(mine.id)}`);
 
   byText(root, "button", "Add to sheet…").click();
   await until(() => document.querySelector(".desk-pick .desk-pick__row:not(.desk-pick__action)"), 3000, "the window again");
@@ -159,7 +159,7 @@ function fakeHost(sheet) {
   return { host, said };
 }
 
-test("From my notes… with no collections says so in one line, linking the Collections page", async () => {
+test("From my notes… with no collections says so in one line, linking Study's Collections", async () => {
   await clearAll();
   const sheet = createSheet({ title: "S", template: "blank", modules: [makeModule("text")] }, opCtx());
   const { host } = fakeHost(sheet);
@@ -168,7 +168,7 @@ test("From my notes… with no collections says so in one line, linking the Coll
   await openFromNotes(host, box, () => {});
   const line = [...box.querySelectorAll("p")].find((p) => /no collections yet/.test(p.textContent));
   assert.ok(line);
-  assert.equal(line.querySelector("a").getAttribute("href"), "/collections/");
+  assert.equal(line.querySelector("a").getAttribute("href"), "/study/?collections");
   assert.equal(line.querySelector("a").getAttribute("rel"), "noopener noreferrer");
   box.remove();
 });

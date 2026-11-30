@@ -55,8 +55,10 @@
 //   `newTabLinks`, which opens the help link in a new tab;
 // - optional, for the two homes' differences (D13, decisions 26, 27, 29, 32
 //   and 36): `deskHref(id)`, the page's "Open in Study" link after
-//   its actions (E210); `ownPageHref(id)`, the pane's "Open on its own page" (a new
-//   tab) in Print's place, since a print from /desk prints the desk;
+//   its actions (E210); `print: false`, Study's place, which has no Print,
+//   since a print from Study prints the page (Phase 11e brings a
+//   collection's print there; its "Open on its own page," in Print's place,
+//   went in 11d, when the page began forwarding to the place);
 //   and `goHere`, `{ can(member),
 //   go(member) }`, which a plain click on a reference (a passage's or a
 //   record's, a sheet's name included) runs in place of following its link,
@@ -113,7 +115,6 @@ import { showNotice, showUndo } from "../undo-bar.js";
 import { buttons, make } from "../dom.js";
 import { setTip } from "../../tip.js";
 import { plural } from "../desk-text.js";
-import { newTabMark } from "../glyphs.js";
 import { parseReference } from "../../search-core.js";
 import { openButtonMenu } from "../button-menu.js";
 import { labelsToAdd, openAddLabels, openAddSheet, sheetsToAdd } from "./add-records.js";
@@ -245,16 +246,6 @@ function backTo(host) {
   return top;
 }
 
-/** The pane's "Open on its own page", in a new tab: the Sheets pane's quiet link. */
-function ownPageLink(href) {
-  const a = make("a", "desk-sheet__btn desk-sheet__btn--quiet desk-sheet__print", "Open on its own page");
-  a.href = href;
-  a.target = "_blank";
-  a.rel = "noopener";
-  a.append(newTabMark(), make("span", "sr-only", " (opens in a new tab)"));
-  return a;
-}
-
 // Each row's words measured again when their box changes size (the window, the
 // Display tray's text size, a font arriving), for whether they are cut.
 const measures = new WeakMap();
@@ -364,15 +355,13 @@ export async function collectionView(host, id) {
   const del = button("Delete");
   del.dataset.focusKey = key("delete");
   del.setAttribute("aria-label", `Delete ${name}`);
-  // Each home offers the other (decision 27). A print from /desk would print
-  // the desk, so the pane has "Open on its own page" in Print's place
-  // (decisions 32 and 36); the page keeps Print and ends with "Open in Study
-  // Desk", in this tab, in the look of /sheets' "Edit in Study Desk": a green
-  // link set apart from the buttons, since it leaves the page (E210).
-  if (host.ownPageHref) {
-    const own = ownPageLink(host.ownPageHref(id));
-    own.dataset.focusKey = key("own-page");
-    actions.append(add, toSheet, rename, del, own);
+  // A print from Study would print the page, so its place has no Print
+  // (`print: false`) until Phase 11e brings a collection's print there; the
+  // page kept Print and ended with "Open in Study Desk", in this tab, in the
+  // look of /sheets' "Edit in Study Desk": a green link set apart from the
+  // buttons, since it leaves the page (E210).
+  if (host.print === false) {
+    actions.append(add, toSheet, rename, del);
   } else {
     actions.append(add, toSheet, rename, print, del);
     if (host.deskHref) {

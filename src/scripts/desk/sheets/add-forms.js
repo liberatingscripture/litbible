@@ -52,7 +52,7 @@ async function chapterText(bookKey, chapter) {
  * of parts, in one change, through the same converter a collection's "Add to
  * sheet…" uses
  * (desk-collection-sheet.mjs), run over the sheet as saved. With no
- * collections it is one plain line and a link to /collections/. Its words say
+ * collections it is one plain line and a link to Study's Collections. Its words say
  * the whole collection goes, at once (E181; BVJ, 2026-11-19: "From a
  * collection" read as picking from one), since the rows above are checked
  * one by one and added by Add.
@@ -64,8 +64,8 @@ function collectionChoice(host, records, box, close) {
     .filter((r) => r?.kind === "collection" && !r.deleted && Array.isArray(r.members))
     .sort((a, b) => String(b.modified ?? "").localeCompare(String(a.modified ?? "")) || collectionName(a).localeCompare(collectionName(b)));
   if (!list.length) {
-    const line = make("p", "desk-sheet__empty", "You have no collections yet. Make one on the ");
-    const link = make("a", "", "Collections page");
+    const line = make("p", "desk-sheet__empty", "You have no collections yet. Make one in ");
+    const link = make("a", "", "Collections");
     link.href = collectionsHref;
     link.target = "_blank";
     link.rel = "noopener noreferrer";

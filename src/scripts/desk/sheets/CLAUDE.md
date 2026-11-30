@@ -582,8 +582,10 @@ The header's Study group is part 3's, built with header C.
   `store.change` over the sheet as read there (`planAddToSheet`; the passage
   goes where `passageInsertIndex` says, since nobody is working in the
   sheet), and the undo bar says "John 3:16 added to “Lent.”" (a new sheet
-  too) with Undo and an "Open the sheet" link (`showUndo`'s `link`, to
-  `/sheets/?id=`).
+  too) with Undo and an "Open sheet" link (`sheetLink` in `sheet-link.js`:
+  the sheet's place in Study, opened in this tab on /study and in a new
+  tab elsewhere; "Open the sheet" until Phase 11d, CT-05). A collection's
+  Add to sheet… and /search's Select say it from there too.
   **Past five, the flyout ends in "All sheets…"** (E154; BVJ, 2026-11-18),
   shown only when there are more sheets than it lists (`needsAllSheets`). It
   reads the passage at once (the selection goes with the menu), closes the
@@ -602,21 +604,32 @@ The header's Study group is part 3's, built with header C.
   callback), so D13's "All collections…" opens the same one; a scrolling
   flyout (a hover flyout closes on a scroll, NB3-12) and a trip to /sheets
   were weighed and declined.
-- **/search's sheet opens on /sheets**: the line after its head row's
-  "Add 4 verses to a sheet…" says "Open the sheet, or open it in Study."
-  (rule 21).
+- **/search's sheet opens in Study**: the line after its head row's
+  "Add 4 verses to a sheet…" ends in "Open sheet," the sheet's place, in
+  that tab (rule 21). It offered /sheets and Study both until /sheets
+  forwarded (Phase 11d).
 - **"New sheet…" is Study's list with its templates open** (Phase 11d):
   the sidebar's New… and the title row's "Sheets ▾" open "All sheets"
   (`/study/?sheets`) and its chooser (`newRecord` in `desk-page.js`), and
-  `/study/?sheets&new` does the same by address. `/sheets/?new` still
-  opens /sheets' list with its templates until 11d forwards it.
-- **/sheets offers Study, and Study no longer offers /sheets** (Phase
-  11c): /sheets keeps "Edit in Study", and Study's row has no "Open on its
-  own page", since its commands act in place ("The sheet's row"). That link
-  was `/sheets/?id=<id>&view=edit&from=desk` in a new tab, and until Phase
-  11d retires /sheets' editor the page still reads `from=desk`, which skips
-  the two-tab question for that first open (`askFirst: false`); the page
-  drops the marker, so a reload asks as usual. **The list is a place of
+  `/study/?sheets&new` does the same by address, and `/sheets/?new`
+  forwards there.
+- **/sheets forwards to Study** (Phase 11d; the head script in
+  `sheets.astro`, run at each address by
+  `test/featherboa-old-addresses.test.js`): `?id=` to the sheet's place
+  (`&view=present` presenting it there, `&present`, without full screen,
+  which a browser grants only on a click; `&view=edit` the same place,
+  since Study's sheet is its editor), `?new` to the list with its
+  templates open, anything else to the list, as is an id Study can't name,
+  keeping the other parameters and the fragment and dropping `from` (the
+  Sheets pane's "Open on its own page," gone in 11c, which skipped the
+  two-tab question). **It stays for three things only it hosts**: the
+  presenter view's window (`&view=presenter`, rule 20), the Sheets tour
+  (`?sheet-tour`, "The Sheets tour"), and a shared sheet (`#share1.`, or
+  its history entry on a reload; rule 21). While it forwards, `<html
+  data-forwarding>` keeps `sheet-page.js` from drawing anything or
+  writing history, which could stop the forwarding (SITE-FEATHERBOA-BUILD.md,
+  the queue, Q353). The header's Study menu and the help page link the
+  lists' places (`src/lib/places.mjs`). **The list is a place of
   Study since Phase 11d**: "All sheets" (`/study/?sheets`, the
   `sheet-list` place), from the sidebar's Sheets row and its "All sheets"
   and the title row's "Sheets ▾", is the Sheets pane on its list, alone,
@@ -681,15 +694,18 @@ a notebook record, so with no store the tour never starts.
   no list). The pane returns its `editor` so the host can hold it in example
   mode. The passage is the leading LIT pane's chapter from the verse it is at
   (`litPassage`), two verses.
-- **On /sheets the tour never changes the address or history.** It draws its
-  own views into `root` and ends with `route()`, which redraws whatever the
-  address names. **One editor instance** (`editSheet` in `sheet-page-edit.js`,
+- **On /sheets the tour never changes the address or history** until it
+  ends. It draws its own views into `root` and ends in Study's list
+  (`finish`: `location.replace` to `/study/?sheets`, Phase 11d), since the
+  page's own list forwards there; until Phase 13 rewrites the tour for
+  Study, it runs on /sheets' old views, and its offer, which came with
+  those views, waits too (Q353). **One editor instance** (`editSheet` in `sheet-page-edit.js`,
   which returns `{ destroy, editor }`) **stays alive across the tour's views**,
   its sheet living in it, and only `finish` destroys it: the list and the
-  versions view detach it, and the host's `editor()` puts it back. **`finish`
-  returns `route()`'s promise**, and the runner waits for a `finish` that
-  returns one before it returns focus, so focus lands on the view that stays,
-  never on one about to be replaced (TR7-9). The list's
+  versions view detach it, and the host's `editor()` puts it back. The
+  runner waits for a `finish` that returns a promise before it returns
+  focus, so focus lands on the view that stays, never on one about to be
+  replaced (TR7-9); /sheets' `finish` leaves the page instead. The list's
   `newSheetRow` takes an `onPick`, which starts the tour's sheet from the
   picked template in that editor instead of routing. There is no verse menu,
   so `passage` shows the Reading part's passage form, with the chapter from

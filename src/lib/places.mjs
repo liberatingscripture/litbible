@@ -102,8 +102,8 @@ export const PLACES = deepFreeze([
     rows: [
       { key: "scripture", label: "Scripture", href: STUDY_HREF },
       { key: "notebook", label: "Notebook", href: "/study/?notebook" },
-      { key: "sheets", label: "Sheets", href: "/sheets/" },
-      { key: "collections", label: "Collections", href: "/collections/" },
+      { key: "sheets", label: "Sheets", href: "/study/?sheets" },
+      { key: "collections", label: "Collections", href: "/study/?collections" },
     ],
   },
   {
@@ -181,11 +181,14 @@ const NO_PLACE = deepFreeze({
 });
 
 /** Study's pages that no menu lists: the help page, which the sidebar's
- *  foot opens (HD-09), and /notebook, the Notebook's old page, which
- *  forwards to its place in Study since Phase 10 (NB-30) and draws no header
- *  of its own. The header marks Study on the help page, and like Study's
- *  other pages it has no line naming it. */
-const STUDY_PAGES = deepFreeze(["/study/help", "/notebook"]);
+ *  foot opens (HD-09); /notebook, the Notebook's old page, which forwards to
+ *  its place in Study since Phase 10 (NB-30) and draws no header of its own;
+ *  and /sheets and /collections, whose lists and records are Study's places
+ *  since Phase 11d and which forward there (/sheets keeps the presenter's
+ *  window, the Sheets tour, and a phone's shared sheet). The header marks
+ *  Study on them, and like Study's other pages they have no line naming
+ *  them. */
+const STUDY_PAGES = deepFreeze(["/study/help", "/notebook", "/sheets", "/collections"]);
 
 /** Pages inside a place's row: the row they belong to, which the line names
  *  as a link back to it. An article is under Articles. */
@@ -293,10 +296,10 @@ export function placeOf(path) {
         current: "page",
         name: row.label,
         // Study's pages draw no line here: /study's title row is its line,
-        // drawn with the page (desk/title-row.js, Phase 9c), and the others
-        // are its places since 9d: the Notebook's row is its place's address
-        // since Phase 10 (/notebook forwards there), and Phase 11 forwards
-        // the Sheets' and Collections' pages.
+        // drawn with the page (desk/title-row.js, Phase 9c), and its other
+        // rows are its places' addresses: the Notebook's since Phase 10
+        // (/notebook forwards there), and the Sheets' and Collections' lists
+        // since Phase 11d (their pages forward there).
         line: !place.study,
         list: place.menu && !place.study,
         rail: Boolean(row.rail),

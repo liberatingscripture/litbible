@@ -32,7 +32,10 @@
 //   or its form (`newRecord`).
 // - **The address names the place** (`placeAddress`): moving to another
 //   pushes it, so Back returns, and a reload or a kept link opens it again
-//   (`parseAddress`, `arrive`). `?sheet-tour` goes on to /sheets.
+//   (`parseAddress`, `arrive`). `?sheet-tour` goes on to /sheets. The old
+//   pages forward here (Phase 11d): /sheets to a sheet's place or the list
+//   (`&present` presenting, as `&view=present` did there), and
+//   /collections to a collection's place or its list.
 // - **The title row** (title-row.js): "Fold sidebar," the line ("Study /
 //   Scripture," "Study / Sheets ▾ / Advent handout," its menu the other
 //   sheets, New sheet…, and All sheets), "Panes 1 2 3" (pane-count.js), and
@@ -168,6 +171,7 @@ import { createPaneCount } from "./pane-count.js";
 import { createPaneLine } from "./pane-lines.js";
 import { createOwnPane } from "./place-pane.js";
 import { setCollectionOpener } from "./collections/add-passage.js";
+import { setSheetOpener } from "./sheets/sheet-link.js";
 
 /** Scripture's place: where "Open in Scripture" goes, and the Trash's Search. */
 const SCRIPTURE = Object.freeze({ kind: "scripture" });
@@ -182,7 +186,7 @@ const GROUPS = { sheet: "Sheets", collection: "Collections" };
 const MENU_MAX = 10;
 
 /** The address's parameters this page reads, which a place's address leaves out; any other is kept. */
-const PAGE_PARAMS = ["place", "layout", "greek", "intro", "desk-tour", "notebook", "trash", "sheet", "collection", "sheets", "collections", "new"];
+const PAGE_PARAMS = ["place", "layout", "greek", "intro", "desk-tour", "notebook", "trash", "sheet", "collection", "sheets", "collections", "new", "present"];
 
 /** The least height the panes are cut to (fitHeight). */
 const MIN_HEIGHT = 160;
@@ -1515,6 +1519,8 @@ async function start() {
   // The undo bar's "Open the collection" (collections/add-passage.js) opens
   // the collection's place here rather than its page.
   setCollectionOpener((id) => goToPlace({ kind: "collection", id }, { focus: true }));
+  // And its "Open the sheet" (sheets/sheet-link.js), the sheet's place.
+  setSheetOpener((id) => goToPlace({ kind: "sheet", id }, { focus: true }));
 
   // Back and Forward between places: the address names one.
   window.addEventListener("popstate", () => {
@@ -1664,8 +1670,11 @@ async function start() {
   save();
   // New sheet… or New collection… by address (`?sheets&new`, and the old
   // /sheets/?new, which forwards here): the list, its templates or its
-  // form open.
-  if (address.startNew) own?.startNew();
+  // form open. A sheet asked to present (`&present`, and the old
+  // `&view=present`): present mode once the sheet is drawn, full screen
+  // waiting for the leader's first click, which a browser requires.
+  if (address.start === "new") own?.startNew();
+  else if (address.start === "present") own?.present();
   // A Greek word in the address (`&greek=16.7` beside `?place=john-3:16`, the
   // link a Greek search result and a This verse word carry, greekWordHref):
   // its tab at that word. It needs the place's passage; the word's verse is

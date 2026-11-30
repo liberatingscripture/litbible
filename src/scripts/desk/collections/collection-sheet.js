@@ -32,8 +32,7 @@ import { undoEntry } from "../history.js";
 import { openPickWindow } from "../pick-window.js";
 import { showNotice, showUndo } from "../undo-bar.js";
 import { dateWords, plural } from "../desk-text.js";
-
-const BASE = String(import.meta.env.BASE_URL || "/").replace(/\/?$/, "/");
+import { sheetLink } from "../sheets/sheet-link.js";
 
 /** The pick window's rows: each sheet's name, and when it was last changed. */
 const pickItems = (list) =>
@@ -71,7 +70,7 @@ export function extras(result, { full = false } = {}) {
   return bits.length ? ` ${bits.join(" ")}` : "";
 }
 
-const openLink = (id) => ({ label: "Open the sheet", href: `${BASE}sheets/?id=${encodeURIComponent(id)}` });
+const openLink = sheetLink;
 
 /** The notice for a collection that puts nothing on the sheet. */
 export function nothingAdded(name, sheetName, result) {

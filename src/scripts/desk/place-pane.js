@@ -25,7 +25,8 @@
 //   on their lists. The pane's `kind` is the kind it lists, so a sheet or
 //   collection opened from the list opens its own place in this pane, as a
 //   sheet's own pane does, and `startNew` opens the list's templates or its
-//   New collection form (New sheet… and New collection…).
+//   New collection form (New sheet… and New collection…). A sheet's pane
+//   `present`s it once drawn (`&present` in the address).
 // - **the Trash**: trash-pane.js, its rows with Restore, and "Empty trash…"
 //   at its head's end, which asks first.
 // desk-page.js makes one for the place it draws and destroys it when another
@@ -52,7 +53,7 @@ const FOCUSABLE = 'button:not([disabled]), a[href], input:not([disabled]), selec
  *   sheet or collection the pane has gone to (null: its list).
  * @returns {{ el: HTMLElement, kind: string, shows: () => string | null,
  *   rekey: (ref: { kind: string, id?: string }) => void, follow: (passage: object) => void,
- *   startNew: () => void, shown: () => void, focus: () => void, destroy: () => void }}
+ *   startNew: () => void, present: () => void, shown: () => void, focus: () => void, destroy: () => void }}
  *   `kind` is the place's, or for a list the kind it lists ("sheet");
  *   `shows` is the record the pane shows (a sheet's or a collection's id,
  *   null for its list and for the Notebook and the Trash); `rekey` makes it
@@ -107,7 +108,12 @@ export function createOwnPane(ref, { env, announce, passage, onRecord = () => {}
       showPassage: env.showPassage,
     });
     body.append(sheet.el);
-    inst = { destroy: () => sheet.destroy(), editor: sheet.editor, startNew: () => sheet.editor.newSheet() };
+    inst = {
+      destroy: () => sheet.destroy(),
+      editor: sheet.editor,
+      startNew: () => sheet.editor.newSheet(),
+      present: () => sheet.editor.present(),
+    };
   } else if (kind === "collection") {
     const view = createCollectionPane({
       store: env.store,
@@ -152,6 +158,7 @@ export function createOwnPane(ref, { env, announce, passage, onRecord = () => {}
       }
     },
     startNew: () => inst.startNew?.(),
+    present: () => inst.present?.(),
     follow: (p) => inst.setPassage?.(p),
     shown: () => inst.shown?.(),
     focus() {

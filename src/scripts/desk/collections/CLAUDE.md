@@ -43,6 +43,13 @@ here hold.
   `test/desk-collection-format.test.js`, `test/desk-collections.test.js`, and
   the carry in `test/desk-highlights.test.js`.
 - **Step 2, the page (`/collections/`, `src/pages/collections.astro`):**
+  **since Featherboa's Phase 11d the page forwards to Study** (as
+  `/notebook` does: `?id=` to the collection's place, else the list; no
+  Layout), so `collection-page.js`, `desk-gate.js`'s
+  `[data-collections-page]` branch and `styles/pages/collections.css` are
+  reached only by their tests, and a collection's Print with them, until
+  Phase 11e rebuilds the collection's place (SITE-FEATHERBOA-BUILD.md, the
+  queue, Q354). What follows is the page as it was built.
   `collection-page.js` (the entry: `?id=` routing, the address, the
   document's title and history, keeping the view drawn as the store changes;
   `mountCollectionsPage` takes `chapterText`, `passageText` and `parse` so a
@@ -145,10 +152,12 @@ here hold.
   collections by name (`collectionsNamed`) until the page went in Phase 10;
   the Notebook's words field filters its records alone. `/collections/` is "Collections" in header C's
   Study group (the Notebook's Settings tab, which also linked it, went in
-  Featherboa's Phase 5; BS-24). **Not /desk's title menu** (BVJ, 2026-11-19, E180:
-  "Or if it does, sheets should too"): a Collections pane's header opens
-  `/collections/` in a new tab, as a Sheets pane's opens `/sheets/` (`page`
-  on the kind in `KINDS`, read by `kindPage`).
+  Featherboa's Phase 5; BS-24); since Phase 11d the row is the list's
+  place, `/study/?collections` (`src/lib/places.mjs`). **Not /desk's title
+  menu** (BVJ, 2026-11-19, E180: "Or if it does, sheets should too"): a
+  Collections pane's header opened `/collections/` in a new tab, as a
+  Sheets pane's opened `/sheets/`, until the panes' headers went in Phase
+  9b; the sidebar and the title row's "Collections ▾" are the ways in now.
   **There is no collection filter** (BVJ, 2026-11-19, E175): step 6 built one
   in My Notes (the panel and /desk's pane) and My Notebook's list, and BVJ
   took it out as clutter, since a collection's page and the Collections pane
@@ -173,7 +182,7 @@ here hold.
   says so and writes nothing. `add-forms.js`' "+ From my notes…" has a
   section, "Or add a whole collection" (E181; `src/scripts/desk/sheets/CLAUDE.md`,
   rule 23; a line under it says choosing one adds everything at once), a
-  button per collection, or one line and a link to `/collections/`, adding the block through the editor's own change at its
+  button per collection, or one line and a link to Study's Collections (`/study/?collections`), adding the block through the editor's own change at its
   `insertIndex`. The converter puts a word joiner (U+2060) after a collection
   heading whose words are a template's reading-part words, so `readingPart`
   never takes it for the reading part; leave it, it is the owner's to decide.
@@ -218,8 +227,10 @@ keep:
 - **The two homes differ only by host fields** (decisions 26, 27, 29, 32 and
   36): the page gives `deskHref` ("Open in Study," last, in this
   tab, as /sheets' "Edit in Study" is drawn: a green link set apart
-  from the buttons, E210); the pane gives `ownPageHref` ("Open on its own page," a new tab, in
-  Print's place) and `goHere` (a plain click on a reference runs it), and `listHead` (E186:
+  from the buttons, E210); the pane gives `print: false` (no Print, since a
+  print from Study prints the page, until Phase 11e, Q354; its "Open on its
+  own page," a new tab in Print's place, went in 11d, when the page began
+  forwarding to the place) and `goHere` (a plain click on a reference runs it), and `listHead` (E186:
   the list's title and "New collection" in one row, no ellipsis, as a Sheets
   pane's "My sheets" and "New sheet"; the page's "New collection…" sits under
   its title, as /sheets' "New sheet…" does), while the page gives
@@ -260,8 +271,9 @@ the pane's id as `idSuffix`, and keeps what only a pane has:
 - **"Open the collection" acts in place only on /study**: `collectionLink(id)`
   in `add-passage.js` is the one way the undo bar's link is made, and
   `desk-page.js` hands it `setCollectionOpener`, which opens the
-  collection's place. Elsewhere there is no opener and the link opens the page in a new
-  tab. A new place that offers "Open the collection" uses `collectionLink`.
+  collection's place. Elsewhere there is no opener and the link opens the
+  collection's place in a new tab (`/study/?collection=<id>`; its page's
+  address until Phase 11d). A new place that offers "Open the collection" uses `collectionLink`.
 - **"From Notes"** (E177; BVJ: "On /desk, it should open the My Notes
   pane") is `env.showMine(paneId)`, `showMine` in `desk-page.js`: since Phase
   9d a Notes tab beside the collection, in its pane of tabs (shown if

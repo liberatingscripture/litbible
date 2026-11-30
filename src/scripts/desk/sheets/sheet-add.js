@@ -39,8 +39,7 @@ import { chapterTextFor } from "../page.js";
 import { openPickWindow } from "../pick-window.js";
 import { showNotice, showUndo } from "../undo-bar.js";
 import { dateWords } from "../desk-text.js";
-
-const BASE = String(import.meta.env.BASE_URL || "/").replace(/\/?$/, "/");
+import { sheetLink } from "./sheet-link.js";
 
 /** The pick window's rows: each sheet's name, and when it was last changed. */
 const pickItems = (list) =>
@@ -309,7 +308,7 @@ export function createSheetAdd({ store, ctx, paneSheet = null }) {
     }
     const entry = store.lastEntry();
     showUndo(addedMessage(fields, sheetName(outcome.sheet), { again: outcome.again }), () => undoEntry(entry), {
-      link: { label: "Open the sheet", href: `${BASE}sheets/?id=${encodeURIComponent(outcome.sheet.id)}` },
+      link: sheetLink(outcome.sheet.id),
     });
     return null;
   }

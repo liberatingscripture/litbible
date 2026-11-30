@@ -1,5 +1,12 @@
 // src/scripts/desk/sheets/sheet-page.js
 //
+// **Since Featherboa's Phase 11d /sheets forwards to Study** (sheets.astro's
+// head script) but for the presenter view's window, the Sheets tour, and a
+// shared sheet, so those three are what still draw the views below: the tour
+// acts on this page's own list, editor and versions view (`tourHost`) until
+// Phase 13 rewrites it, and ends in Study's list. A page being forwarded
+// (`<html data-forwarding>`) draws nothing.
+//
 // A sheet's own address, /sheets/ (STUDY-DESK.md, D9, "Phase 3a's answers",
 // 2; "Order of work", 3i). Loaded by desk-gate.js on a computer with the
 // preview switched on, when the page carries [data-sheet-page]. This page
@@ -1034,7 +1041,9 @@ function sharedBanner(root, sheet, store, scope, { phone = false, answerKey = fa
 
 async function start() {
   const root = document.querySelector("[data-sheet-page]");
-  if (!root) return;
+  // On its way to Study (sheets.astro's head script): nothing drawn, and no
+  // history written, which could stop that.
+  if (!root || document.documentElement.hasAttribute("data-forwarding")) return;
   // All of the desk's styles: the list, the editor and the tour need them.
   // desk-gate.js starts this download beside this file's.
   try {
@@ -1354,14 +1363,15 @@ function tourHost(root, store) {
       return r ? { bookKey: r.book, chapter: r.chapter, verse: r.verse ?? null } : { bookKey: "john", chapter: 3, verse: 16 };
     },
 
-    // The tour's editor taken down, and the page back to what its address names.
+    // The tour's editor taken down, and the reader on to Study's list of
+    // sheets (Phase 11d), which this page's own list now forwards to.
     finish() {
       editing?.destroy();
       editing = null;
       tourEditing = null;
       tourRow = null;
       shown = null;
-      route(root, store);
+      location.replace(`${BASE}study/?sheets`);
     },
 
     returnFallback() {

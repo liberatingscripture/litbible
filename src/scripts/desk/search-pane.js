@@ -147,6 +147,7 @@ import {
   VERSES_FAILED,
 } from "../search-core.js";
 import { addTarget, onAddTarget } from "./sheets/sheet-pane.js";
+import { sheetHref } from "./sheets/sheet-link.js";
 import { undoEntry } from "./history.js";
 import { showUndo } from "./undo-bar.js";
 import { buttons, make } from "./dom.js";
@@ -1487,7 +1488,7 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
       if (way?.outcome === "replaced") text += ` ${replacedMessage("sheet", way.replaced.kind)}`;
       else if (way?.outcome === "none" && way.reason) {
         text += ` ${noWayMessage("sheet", way.reason)}`;
-        link = { label: noWayLinkLabel("sheet"), href: `/sheets/?id=${encodeURIComponent(sheet.id)}` };
+        link = { label: noWayLinkLabel("sheet"), href: sheetHref(sheet.id) };
       }
     }
     // What was chosen is on the sheet: Select ends, as /search's does.

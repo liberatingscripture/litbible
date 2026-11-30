@@ -200,6 +200,7 @@ test("E117, Q203: “Add to sheet…” opens a chooser whose New sheet makes a 
   assert.match(text, /Sheets open on their own page\./);
   assert.equal(v.shown.length, 1, "the host was asked to show it");
   const link = document.querySelector(".desk-undo a");
-  assert.match(link?.getAttribute("href") ?? "", /^\/sheets\/\?id=/);
+  // The sheet's place in Study (Phase 11d: /sheets forwards there).
+  assert.match(link?.getAttribute("href") ?? "", /^\/study\/\?sheet=/);
   assert.ok(document.querySelector(".desk-undo__undo"), "Undo is offered");
 });

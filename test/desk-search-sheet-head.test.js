@@ -195,7 +195,8 @@ test("E116: the chooser names what it adds, and a new sheet holds only the check
   await until(() => panel.querySelector(".desk-gather__note")?.textContent !== "Reading your sheets…");
   click(buttons[0]);
   const done = await until(() => pk(".desk-gather__done"));
-  assert.match(done.textContent, /Open the sheet, or open it in Study\./);
+  assert.match(done.textContent, /\. Open sheet( |$)/);
+  assert.match(done.querySelector("a").getAttribute("href"), /^\/study\/\?sheet=/, "Study's place, in this tab");
   const store = await openStore({ ctx: () => ({ client: "web/test", contentVersion: "v1" }) });
   const sheets = (await store.all()).filter((r) => r.kind === "sheet");
   assert.equal(sheets.length, 1);

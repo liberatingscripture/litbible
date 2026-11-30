@@ -172,7 +172,7 @@ test("on paper every passage is whole and the caret is gone", () => {
   assert.match(css, /\.desk-sheet__words > :first-child > :first-child \{\s*margin-top: 0;/);
 });
 
-test("the page carries the poetry blocks' description, as /sheets does", () => {
-  const astro = readFileSync(new URL("../src/pages/collections.astro", import.meta.url), "utf8");
+test("Study, where a collection is a place (11d), carries the poetry blocks' description, as /sheets does", () => {
+  const astro = readFileSync(new URL("../src/pages/study.astro", import.meta.url), "utf8");
   assert.match(astro, /<div id="hbq-description" hidden>/);
 });

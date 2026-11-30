@@ -196,9 +196,10 @@ const json = (x) => JSON.stringify(x);
  *   contentVersion: () => string, addPassage: (fields: object, target?: object | null) => Promise<false | { message: string, again: boolean }>,
  *   newSheet: () => Promise<void>, startFrom: (template: string | object) => void,
  *   showList: (options?: { focus?: string | null, chooser?: boolean }) => Promise<void>,
- *   setExample: (on: boolean) => void, endExample: () => void, destroy: () => void }}
- *   `showList` shows the list of sheets in place; `setExample` and `endExample`
- *   are the Sheets tour's (E63).
+ *   present: () => void, setExample: (on: boolean) => void, endExample: () => void, destroy: () => void }}
+ *   `showList` shows the list of sheets in place; `present` shows the sheet
+ *   to a room once its row is drawn (`&present` in Study's address);
+ *   `setExample` and `endExample` are the Sheets tour's (E63).
  */
 export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, showPassage = null, onSheetChange = () => {}, onList = null, onDone = null, onCancel = null, onTour = null, askFirst = true }) {
   const el = make("div", "desk-sheet");
@@ -508,6 +509,7 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
 
   /** Back to the sheets: the host's list where it has one, else the editor's. */
   function toList(options) {
+    presentAsked = false;
     setSheet(null);
     if (onList) onList();
     else showList(options);
@@ -518,6 +520,7 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
 
   async function showList({ focus = null, chooser: openChooser = false } = {}) {
     const n = ++seq;
+    presentAsked = false;
     sheet = null;
     heard = null;
     draft = null;
@@ -625,6 +628,8 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
   let header = null;
   // Study's sheet's row (sheet-row.js), or null where the host has its own (`onDone`).
   let row = null;
+  // Present asked for before the sheet's row was drawn (`me.present`).
+  let presentAsked = false;
   let moduleList = null;
   let titleInput = null;
   let subtitleInput = null;
@@ -881,6 +886,10 @@ ${about.about}`;
     draw();
     pageLayout?.now();
     if (focusTitle) titleInput?.focus();
+    if (presentAsked) {
+      presentAsked = false;
+      row?.present({ fullscreen: false });
+    }
   }
 
   /** The view is no longer a sheet's page. */
@@ -1517,6 +1526,17 @@ ${about.about}`;
       if (destroyed) return;
     }
     openSheet(id);
+  };
+
+  // Present on arrival (`?sheet=<id>&present`, and /sheets' old
+  // `&view=present`, which forwards there; Featherboa's Phase 11d): the
+  // row's Present, without full screen, which a browser grants only on a
+  // click. Asked before the sheet is drawn, it waits for the sheet's row,
+  // once; the list, or a sheet that never opens, drops it.
+  me.present = () => {
+    if (destroyed) return;
+    if (row && sheet && !draft) row.present({ fullscreen: false });
+    else presentAsked = true;
   };
 
   // "New sheet…": back to the list, with the templates open and focus on the

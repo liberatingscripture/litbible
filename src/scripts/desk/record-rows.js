@@ -25,6 +25,7 @@ import { drawBookmarkLine, followBookmark, stopFollowing } from "./bookmark-foll
 import { followLinkButton, moveItHereButton } from "./bookmark-stop.js";
 import { addKindGlyph, glyph } from "./glyphs.js";
 import { fillNoteWords } from "./note-words.js";
+import { sheetHref } from "./sheets/sheet-link.js";
 import { colorOf, highlightedWords, keepLines, nameOf, readChapterLines } from "./record-words.js";
 
 const button = (className, text, label, onClick) => {
@@ -61,11 +62,11 @@ export function recordRow(record, { labels, onEdit = null, onLabels, onDelete, g
   const li = document.createElement("li");
   li.className = "desk-item desk-np-row";
   li.dataset.id = r.id;
-  // A sheet is a page of its own (/sheets/?id=), listed by its name, so its
-  // row and its buttons say which sheet they are (LV-3).
+  // A sheet is a place of its own (/study/?sheet=), listed by its name, so
+  // its row and its buttons say which sheet they are (LV-3).
   const isSheet = r.kind === "sheet";
   const ref = isSheet ? sheetName(r) : recordReference(r);
-  const href = isSheet ? `/sheets/?id=${encodeURIComponent(r.id)}` : recordHref(r);
+  const href = isSheet ? sheetHref(r.id) : recordHref(r);
   const subject = isSheet ? `sheet “${sheetName(r)}”` : `${nameOf(r).toLowerCase()}${ref ? ` on ${ref}` : ""}`;
 
   const head = document.createElement(href ? "a" : "span");

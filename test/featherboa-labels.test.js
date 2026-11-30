@@ -23,16 +23,12 @@ export const LATER = new Map([
   ["src/lib/desk-account-words.mjs", 13], // signing in and the account
   ["src/lib/desk-first-use.mjs", 13], // first visit, the tours, and help
   ["src/pages/account/connect.astro", 13], // signing in and the account
-  ["src/pages/collections.astro", 11], // collections
   ["src/pages/privacy.astro", 13], // privacy words wait for SK5
   ["src/pages/terms.astro", 13], // privacy words wait for SK5
   ["src/scripts/desk/collections/add-passage.js", 11], // collections
   ["src/scripts/desk/collections/add-records.js", 11], // collections
   ["src/scripts/desk/collections/collection-list.js", 11], // collections
-  ["src/scripts/desk/collections/collection-sheet.js", 11], // collections
   ["src/scripts/desk/collections/collection-view.js", 11], // collections
-  ["src/scripts/desk/sheets/search-sheet.js", 11], // Sheets: its link to /sheets/?id= moves with the address (11d)
-  ["src/scripts/desk/sheets/sheet-add.js", 11], // Sheets: its link to /sheets/?id= moves with the address (11d)
   ["src/scripts/desk/sync/account-notice.js", 13], // signing in and the account
   ["src/scripts/desk/sync/connector.js", 13], // signing in and the account
   ["src/scripts/desk/sync/status-line.js", 13], // signing in and the account

@@ -3,7 +3,9 @@
 // them, so each one lands where what it named went. The license's three
 // fragments are here (FP-19); Read View's /read/<book>, with its #ch-N and
 // verse anchors, since Phase 4 (WB-44); /notebook, forwarding with its
-// anchors to the Notebook's place in Study, since Phase 10 (NB-30). Read
+// anchors to the Notebook's place in Study, since Phase 10 (NB-30); and
+// /sheets and /collections, forwarding to their lists and records in Study,
+// since Phase 11d (/sheets keeping what only it hosts). Read
 // View's rules themselves are tested in read-view-retirement.test.js; here
 // each page's own script runs at each address. One old address is the
 // exception: Study left /desk for /study in Phase 9c, and /desk and
@@ -251,4 +253,121 @@ test("/notebook works without scripts, is never indexed, and is no page of its o
   assert.match(page, /<a href=\{place\}>/, "a plain link for anyone the refresh doesn't move");
   assert.doesNotMatch(page, /data-notebook-page|import Layout/, "no Layout, and nothing for the desk's gate");
   assert.doesNotMatch(read("src/scripts/desk-gate.js"), /notebook-page/, "the gate loads no notebook page");
+});
+
+// ---------- /sheets and /collections (Phase 11d, ST-14, HD-18) ----------
+
+/** A page's inline forwarding script, as its frontmatter writes it. */
+function pageForward(rel) {
+  const body = /const forward = `([^`]+)`;/.exec(read(rel))?.[1];
+  assert.ok(body, `${rel} has its forwarding script`);
+  return body;
+}
+
+/**
+ * Runs a page's script at an address, with a history entry; returns where it
+ * sent the reader (null where it stayed) and whether it marked the page as
+ * being forwarded.
+ */
+function forwardFrom(rel, search, hash = "", state = null) {
+  let to = null;
+  const marks = [];
+  const location = {
+    search,
+    hash,
+    replace(url) {
+      to = url;
+    },
+  };
+  const document = { documentElement: { setAttribute: (name) => marks.push(name) } };
+  runInNewContext(pageForward(rel), { location, history: { state }, document, URLSearchParams });
+  return { to, marked: marks.includes("data-forwarding") };
+}
+
+/** Study reads the landing as the old page's address named it: the same place, and the same start. */
+function sameArrival(oldPath, search, landing) {
+  const was = parseAddress(oldPath, search);
+  const url = new URL(landing, "https://litbible.net");
+  const now = parseAddress(url.pathname, url.search);
+  assert.deepEqual(now.place, was.place, `${oldPath}${search}: the place`);
+  assert.equal(now.start, was.start, `${oldPath}${search}: what it starts`);
+}
+
+test("/sheets forwards a sheet, its present mode, and the list to their places in Study", () => {
+  const cases = [
+    ["", "", "/study/?sheets"],
+    ["?id=s-1", "", "/study/?sheet=s-1"],
+    ["?id=s-1&view=present", "", "/study/?sheet=s-1&present"],
+    ["?id=s-1&view=edit", "", "/study/?sheet=s-1"],
+    ["?id=s-1&view=edit&from=desk", "", "/study/?sheet=s-1"],
+    ["?new", "", "/study/?sheets&new"],
+    ["?view=edit", "", "/study/?sheets"],
+    ["?desk=on&id=s-1", "#x", "/study/?sheet=s-1&desk=on#x"],
+    // An id Study can't name lands on the list, as the old address reads.
+    ["?id=a%20b", "", "/study/?sheets"],
+    [`?id=${"x".repeat(81)}`, "", "/study/?sheets"],
+    ["?id=a%20b&view=present", "", "/study/?sheets"],
+  ];
+  for (const [search, hash, want] of cases) {
+    const { to, marked } = forwardFrom("src/pages/sheets.astro", search, hash);
+    assert.equal(to, want, search || "(no query)");
+    assert.ok(marked, `${search || "(no query)"}: the page is marked, so sheet-page.js draws nothing`);
+    sameArrival("/sheets/", search, to);
+  }
+  assert.equal(placeAddress({ kind: "sheet-list" }), "/study/?sheets", "the list's own address");
+  assert.equal(placeAddress({ kind: "sheet", id: "s-1" }), "/study/?sheet=s-1", "a sheet's own address");
+});
+
+test("/sheets stays for the presenter's window, the Sheets tour, and a shared sheet", () => {
+  const stays = [
+    ["?id=s-1&view=presenter", "", null, "the presenter view's window"],
+    ["?sheet-tour", "", null, "the Sheets tour"],
+    ["", "#share1.abc", null, "a shared link, before its fragment is taken"],
+    ["", "", { litSharedSheet: "share1.abc" }, "a shared sheet, reloaded"],
+  ];
+  for (const [search, hash, state, why] of stays) {
+    const { to, marked } = forwardFrom("src/pages/sheets.astro", search, hash, state);
+    assert.equal(to, null, why);
+    assert.equal(marked, false, `${why}: unmarked, so the page draws it`);
+  }
+  assert.match(read("src/scripts/desk/sheets/sheet-page.js"), /hasAttribute\("data-forwarding"\)\) return;/, "the page's script stands aside while it forwards");
+});
+
+test("/sheets' forwarding never throws, even where location or history can't be read", () => {
+  assert.doesNotThrow(() => runInNewContext(pageForward("src/pages/sheets.astro"), {}));
+});
+
+test("/sheets runs its forwarding in the head, before anything paints", () => {
+  assert.match(read("src/pages/sheets.astro"), /<script slot="head" is:inline set:html=\{forward\} \/>/);
+});
+
+test("/collections forwards the list and each collection to their places in Study", () => {
+  const cases = [
+    ["", "", "/study/?collections"],
+    ["?id=c-1", "", "/study/?collection=c-1"],
+    ["?desk=on", "", "/study/?collections&desk=on"],
+    ["?id=c-1&desk=on", "#x", "/study/?collection=c-1&desk=on#x"],
+    ["?", "", "/study/?collections"],
+    ["?id=a%20b", "", "/study/?collections"],
+  ];
+  for (const [search, hash, want] of cases) {
+    const { to } = forwardFrom("src/pages/collections.astro", search, hash);
+    assert.equal(to, want, search || "(no query)");
+    sameArrival("/collections/", search, to);
+  }
+  const place = /const place = "([^"]+)";/.exec(read("src/pages/collections.astro"))?.[1];
+  assert.equal(place, placeAddress({ kind: "collection-list" }), "its link and its refresh are the list's own address");
+});
+
+test("/collections' forwarding never throws, even where location can't be read", () => {
+  assert.doesNotThrow(() => runInNewContext(pageForward("src/pages/collections.astro"), {}));
+});
+
+test("/collections works without scripts, is never indexed, and is no page of its own", () => {
+  const page = read("src/pages/collections.astro");
+  assert.match(page, /<noscript><meta http-equiv="refresh" content=\{`0; url=\$\{place\}`\} \/><\/noscript>/, "a meta refresh without scripts");
+  assert.match(page, /<meta name="robots" content="noindex" \/>/, "never indexed");
+  assert.match(page, /<script is:inline set:html=\{forward\} \/>/, "the script runs before anything paints");
+  assert.match(page, /<a href=\{place\}>/, "a plain link for anyone the refresh doesn't move");
+  assert.doesNotMatch(page, /data-collections-page|import Layout/, "no Layout, and nothing for the desk's gate");
 });

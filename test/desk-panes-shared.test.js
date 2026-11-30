@@ -5,6 +5,12 @@
 // process, so the globals set here don't leak.
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
+import { register } from "node:module";
+
+// record-rows.js links a sheet through sheets/sheet-link.js, which reads
+// Vite's `import.meta.env`; the hooks give a module under src/ one in Node,
+// as test/helpers/browser-env.mjs registers them for the DOM tests.
+register("./helpers/vite-hooks.mjs", import.meta.url);
 
 // ---- Stubs ---------------------------------------------------------------
 

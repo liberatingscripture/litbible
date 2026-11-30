@@ -6,7 +6,8 @@
 // More holds Copy, Save as ▸, Show QR codes, Add answer key (the
 // participant's copy only), the paper, Text size ▸, and Save as template
 // (desk-e208-template.test.js); a switch or a choice keeps it open, and an
-// action closes it first.
+// action closes it first. The editor's `present`, which Study's address
+// asks for on arrival (`&present`, Phase 11d), waits for the row.
 
 import { test, afterEach } from "node:test";
 import assert from "node:assert/strict";
@@ -384,4 +385,79 @@ test("a template's More has no Save as template", async () => {
   const menu = await openMore(row);
   assert.ok(!lineOf(menu, "Save as template"));
   assert.equal(labelsOf(menu).at(-1), "Text size");
+});
+
+/** Records each full screen asked for, over whatever the browser has. */
+function watchFullscreen() {
+  const proto = window.HTMLElement.prototype;
+  const had = Object.hasOwn(proto, "requestFullscreen");
+  const real = proto.requestFullscreen;
+  const asked = [];
+  proto.requestFullscreen = function () {
+    asked.push(this);
+    return Promise.resolve();
+  };
+  return {
+    asked,
+    restore() {
+      if (had) proto.requestFullscreen = real;
+      else delete proto.requestFullscreen;
+    },
+  };
+}
+
+test("present() asked before the sheet is drawn waits for its row, then opens present mode without full screen (11d)", async () => {
+  const sheet = sheetOf("Arrival psalm");
+  await here.save(sheet);
+  const full = watchFullscreen();
+  try {
+    let shown = sheet.id;
+    editor = createSheetEditor({
+      store: here,
+      ctx,
+      idSuffix: "t",
+      getSheet: () => shown,
+      setSheet: (id) => {
+        shown = id;
+      },
+      askFirst: false,
+    });
+    host.replaceChildren(editor.el);
+    // As desk-page.js asks on arrival: in the same tick, before the first view.
+    editor.present();
+    const stage = await until(() => document.querySelector(".present-stage"), 5000, "present mode");
+    assert.equal(stage.getAttribute("aria-label"), "Presenting Arrival psalm");
+    assert.equal(full.asked.length, 0, "full screen waits for the leader's click, which a browser requires");
+    stage.querySelector(".present-btn--close").click();
+    await until(() => !document.querySelector(".present-stage"), 3000, "present mode to close");
+    // Asked once: the sheet drawn again presents nothing more.
+    editor.show(sheetOf("Another").id);
+    await new Promise((r) => setTimeout(r, 60));
+    assert.equal(document.querySelector(".present-stage"), null);
+  } finally {
+    full.restore();
+  }
+});
+
+test("present() on the list is dropped, so a sheet opened from it later doesn't present (11d)", async () => {
+  const sheet = sheetOf("Later psalm");
+  await here.save(sheet);
+  let shown = null;
+  editor = createSheetEditor({
+    store: here,
+    ctx,
+    idSuffix: "t",
+    getSheet: () => shown,
+    setSheet: (id) => {
+      shown = id;
+    },
+    askFirst: false,
+  });
+  host.replaceChildren(editor.el);
+  editor.present();
+  await until(() => editor.el.querySelector(".desk-sheet__list, .desk-sheet__templates, [data-focus-key^='open-']"), 3000, "the list");
+  editor.show(sheet.id);
+  await until(() => editor.el.querySelector(".desk-sheet__title"), 3000, "the sheet");
+  await new Promise((r) => setTimeout(r, 60));
+  assert.equal(document.querySelector(".present-stage"), null, "no present mode");
 });

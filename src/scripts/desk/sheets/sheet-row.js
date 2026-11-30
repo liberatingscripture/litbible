@@ -99,10 +99,12 @@ function kitButton(label, level) {
  *   `textSize.set` changes the sheet's Text size; `keep` is Save as template
  *   (its short reason when it can't, whether a save is under way, and the
  *   save), or null on a template.
- * @returns {{ el: HTMLElement, keyNote: HTMLElement, draw: () => void, destroy: () => void }}
+ * @returns {{ el: HTMLElement, keyNote: HTMLElement, draw: () => void,
+ *   present: (options?: { fullscreen?: boolean }) => Promise<void>, destroy: () => void }}
  *   `keyNote` is the line that says where the answer key prints, for the
  *   editor to put above the page; `draw` brings the row in line with the
- *   sheet and the copy shown.
+ *   sheet and the copy shown; `present` is Present's press, which the
+ *   editor makes on arrival (`&present`) without full screen.
  */
 export function createSheetRow({ store, getSheet, getCopy, readOnly, ready, paper, textSize, keep = null }) {
   const el = make("div", "desk-sheet__top desk-sheet__row");
@@ -250,8 +252,14 @@ export function createSheetRow({ store, getSheet, getCopy, readOnly, ready, pape
 
   // ---- Present ----
 
-  presentBtn.addEventListener("click", async () => {
-    if (presenting) return;
+  /**
+   * Show the sheet to a room (sheet-present.js): Present's press, and the
+   * editor's on arrival (`&present`, Featherboa's Phase 11d), which passes
+   * `fullscreen: false` because a browser grants full screen only on a
+   * click; the stage's own Full screen waits for the leader's.
+   */
+  async function present({ fullscreen = true } = {}) {
+    if (presenting || destroyed) return;
     presenting = true;
     try {
       if (!(await cleared(presentBtn, "Present"))) {
@@ -269,7 +277,7 @@ export function createSheetRow({ store, getSheet, getCopy, readOnly, ready, pape
       await openPresentation({
         sheet,
         store,
-        fullscreen: true,
+        fullscreen,
         onClose: () => {
           presenting = false;
           if (presentBtn.isConnected && !el.contains(document.activeElement)) presentBtn.focus();
@@ -280,7 +288,8 @@ export function createSheetRow({ store, getSheet, getCopy, readOnly, ready, pape
       console.error("Study: present mode couldn't open", err);
       if (!destroyed) showNotice("Present mode couldn’t open. Try again in a moment.");
     }
-  });
+  }
+  presentBtn.addEventListener("click", () => present());
 
   // ---- Copy ----
 
@@ -701,6 +710,7 @@ export function createSheetRow({ store, getSheet, getCopy, readOnly, ready, pape
     el,
     keyNote,
     draw,
+    present,
     destroy() {
       destroyed = true;
       closeMenus();

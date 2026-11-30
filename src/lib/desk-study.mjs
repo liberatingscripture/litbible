@@ -1078,13 +1078,16 @@ function parseWord(value) {
 
 /**
  * What an address names (`location.pathname` and `location.search`):
- * `{ place, at, greek, startNew }`. `place` is `{ kind, id? }` or null; `at`
+ * `{ place, at, greek, start }`. `place` is `{ kind, id? }` or null; `at`
  * a passage ("john 3:16") from `?place=`, and `greek` `{ verse, t }` from
- * `&greek=16.7` (only with a passage); `startNew` is true where a list is
- * asked to begin a new sheet or collection (`?sheets&new`, the old
- * `/sheets/?new`). The old pages' addresses name the places they became
- * (Phase 11d): `/sheets/?id=` a sheet and `/sheets/` the list of sheets, and
- * `/collections/` the same. The Study page's own path is data, so its rename
+ * `&greek=16.7` (only with a passage); `start` is what the place begins on
+ * arrival, else null: "new" where a list is asked to begin a new sheet or
+ * collection (`?sheets&new`), and "present" where a sheet is asked to show
+ * itself to a room (`?sheet=<id>&present`) (Phase 11d). The old pages'
+ * addresses name the places they became (11d): `/sheets/?id=` a sheet
+ * (`&view=present` presenting), `/sheets/` the list of sheets (`?new`
+ * beginning one), and `/collections/` the same, which their pages forward
+ * to (sheets.astro, collections.astro). The Study page's own path is data, so its rename
  * was one line: `studyPath` ("/study" since Phase 9c; /desk before). Study's
  * own addresses for its places are `placeAddress`'s (Phase 9d).
  * `&layout=reading` is ignored, so an old link opens the passage (RP-43).
@@ -1094,7 +1097,7 @@ export function parseAddress(pathname, search = "", { studyPath = "/study" } = {
   const path = String(pathname ?? "").replace(/\/+$/, "").toLowerCase() || "/";
   const q = new URLSearchParams(String(search ?? ""));
   const at = validAt(parsePlaceParam(q.get("place")));
-  const out = { place: null, at, greek: at ? parseWord(q.get("greek")) : null, startNew: false };
+  const out = { place: null, at, greek: at ? parseWord(q.get("greek")) : null, start: null };
   const id = q.get("id");
   if (path === studyPath.replace(/\/+$/, "").toLowerCase()) {
     const sheet = q.get("sheet");
@@ -1113,9 +1116,10 @@ export function parseAddress(pathname, search = "", { studyPath = "/study" } = {
   } else if (path === "/collections") {
     out.place = validId(id) ? { kind: "collection", id } : { kind: "collection-list" };
   } else {
-    return { place: null, at: null, greek: null, startNew: false };
+    return { place: null, at: null, greek: null, start: null };
   }
-  out.startNew = Object.hasOwn(LISTS, out.place.kind) && q.has("new");
+  if (Object.hasOwn(LISTS, out.place.kind) && q.has("new")) out.start = "new";
+  else if (out.place.kind === "sheet" && (path === "/sheets" ? q.get("view") === "present" : q.has("present"))) out.start = "present";
   return out;
 }
 
