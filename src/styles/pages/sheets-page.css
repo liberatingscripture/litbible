@@ -14,9 +14,7 @@
    take away the toolbar and the notices. */
 
 .sheets-page {
-  /* The page's side margin, which a phone's desk runs out to (below). */
-  --sheets-page-gutter: clamp(1rem, 4vw, 2rem);
-  padding: clamp(1.5rem, 3vw, 2.5rem) var(--sheets-page-gutter) 5rem;
+  padding: clamp(1.5rem, 3vw, 2.5rem) clamp(1rem, 4vw, 2rem) 5rem;
   max-width: calc(90 * var(--ch));
   margin: 0 auto;
   /* The Display tray's text size reaches this page's own words (E101): the
@@ -236,14 +234,16 @@
 }
 
 /* The copy tabs and the desk run to the screen's edges, the tabs' hairline
-   over the desk's tint. */
+   over the desk's tint, and what they hold lines up with the page's column
+   above: on a phone 16px from the edge, as Study's reflowed page sits in a
+   narrow pane. A tablet's column is narrower than its screen (the page's
+   max-width), so the edges are the window's, not the column's: 100vw is
+   the screen's width here, since the viewer runs only on phones and
+   tablets, whose scrollbars lie over the page. */
 .sheets-page--phone .sheets-page__copies,
 .sheets-page--phone .sheets-page__desk {
-  margin-inline: calc(-1 * var(--sheets-page-gutter));
-}
-
-.sheets-page--phone .sheets-page__copies {
-  padding-inline: var(--sheets-page-gutter);
+  margin-inline: calc(50% - 50vw);
+  padding-inline: calc(50vw - 50%);
 }
 
 .sheets-page__desk {
