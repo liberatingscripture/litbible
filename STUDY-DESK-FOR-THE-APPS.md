@@ -156,6 +156,8 @@ because nothing carried them there. This file is what carries them now.
     database. In a real break: roll back first, tell BVJ second. A fix
     still goes through a pull request that BVJ merges, and the merge
     deploys it.
+    **BDR, 2026-11-30: not until the website's rebuild (#736) is done.** BDR
+    would rather run it after that.
 11. **The freeze work's points, one question, and one proposal** (asked
     2026-11-24 with step 4d, the first entry below). Answer part by part.
     1. **BDR's word on each of four points**: a `hidden` record read as a
@@ -229,7 +231,8 @@ because nothing carried them there. This file is what carries them now.
       ids; on in the preview 2026-11-28, the entry of that date in the
       list). Still owed: **Android's client id**, the one Credential
       Manager is given as its server client id; the consent screen's
-      brand verification and its move to Production, before launch.
+      brand verification and its move to Production, before launch. **BDR
+      added BVJ as a test user** (2026-11-30).
     - **Apple's revoke has run from iOS, and Google's first sign-in
       from a phone** (2026-11-29, the entry of that date from the iOS
       app, in the list below): removing the Apple way took LIT Bible off
@@ -721,7 +724,8 @@ is the one to follow. Docs only.
   yet, so it was tested with made-up answers in draft 3's shape. Keeping
   unknown holders at a change of key is still to be built.
 
-**Not answered yet**: ask 27 (#754); asks 6 and 10, the rollback; ask 12's
+**Not answered yet**: ask 27 (#754); asks 6 and 10, the rollback, which BDR
+leaves until the website's rebuild (#736) is done; ask 12's
 remaining Google steps (Apple's key and Services ID are under ask 12);
 and Android's half of ask 5.
 
