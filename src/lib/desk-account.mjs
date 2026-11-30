@@ -422,6 +422,12 @@ export async function acceptApproval({ call, device, asked }) {
  * entry whose card doesn't open has `opens: false` and no name: the page
  * shows it as unknown, and a change of key removes it. `raw` is the answer
  * itself, which a change of key works from.
+ *
+ * A card opens only under the current key, never an older one this device
+ * still holds (the spec: "a card that opens under the current key"). Every
+ * change of key seals each kept card again, so a card under an older key is
+ * an entry the service kept, or put back, after a change removed it; believed,
+ * it would be shown as open and sealed the next keyring.
  */
 export async function readLists({ call, held }) {
   const raw = await must(call, "GET", "/devices");
@@ -431,9 +437,8 @@ export async function readLists({ call, held }) {
   for (const entry of raw.devices ?? []) {
     const base = { id: entry.id, added: entry.added, how: entry.how, by: entry.by ?? null, seen: entry.seen ?? null };
     try {
-      const key = keyOf(held, entry.card.kid);
-      if (!key) throw new Refusal("missingKey");
-      const opened = await openDeviceCard({ notebookKey: key, kid: entry.card.kid, notebook, deviceId: entry.id, ...sealedBytes(entry.card) });
+      const key = cardKey(held, entry);
+      const opened = await openDeviceCard({ notebookKey: key, kid: held.current, notebook, deviceId: entry.id, ...sealedBytes(entry.card) });
       devices.push({ ...base, opens: true, name: opened.card.name, platform: opened.card.platform, public: opened.public, card: opened.card });
     } catch (error) {
       if (!(error instanceof Refusal)) throw error;
@@ -444,9 +449,8 @@ export async function readLists({ call, held }) {
   for (const entry of raw.holders ?? []) {
     const base = { id: entry.id, kind: entry.kind, credential: entry.credential ?? null, added: entry.added, by: entry.by ?? null };
     try {
-      const key = keyOf(held, entry.card.kid);
-      if (!key) throw new Refusal("missingKey");
-      const opened = await openHolderCard({ notebookKey: key, kid: entry.card.kid, notebook, holderId: entry.id, ...sealedBytes(entry.card) });
+      const key = cardKey(held, entry);
+      const opened = await openHolderCard({ notebookKey: key, kid: held.current, notebook, holderId: entry.id, ...sealedBytes(entry.card) });
       // The card, not the service, says what a holder is, and which passkey it is for.
       if (opened.card.kind !== entry.kind) throw new Refusal("card", "kind");
       if (entry.kind === "passkey" && opened.card.credential !== entry.credential) throw new Refusal("card", "credential");
@@ -457,6 +461,14 @@ export async function readLists({ call, held }) {
     }
   }
   return { kid: raw.kid, lists: raw.lists, devices, holders, raw };
+}
+
+/** The key an entry's card must open under: the current one, or a Refusal. */
+function cardKey(held, entry) {
+  if (entry.card?.kid !== held.current) throw new Refusal("card", "not under the current key");
+  const key = keyOf(held, held.current);
+  if (!key) throw new Refusal("missingKey");
+  return key;
 }
 
 /**
