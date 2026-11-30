@@ -145,7 +145,7 @@ export function mySheetsList(host, { sheets, mine }) {
   const head = make("div", "desk-sheet__list-head");
   const heading = make("h3", "desk-sheet__list-title", "Sheets");
   heading.tabIndex = -1;
-  const fresh = button("New sheet", "desk-sheet__btn desk-sheet__btn--primary");
+  const fresh = button("New sheet…", "desk-sheet__btn desk-sheet__btn--primary");
   fresh.setAttribute("aria-expanded", "false");
   fresh.dataset.focusKey = "new-sheet";
   const chooser = templateChooser({ opener: fresh, mine, idSuffix: host.idSuffix, onPick: host.startFrom });

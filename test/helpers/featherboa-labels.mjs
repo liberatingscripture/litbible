@@ -15,13 +15,15 @@ export const OUTSIDE = (rel) => rel.startsWith("src/components/apps/") || rel.st
 
 /**
  * Text with its comments blanked, lines kept: block comments (and markup's
- * braced ones), HTML comments, whole-line // comments, and a // comment at
- * the end of a line when it stands outside a string.
+ * braced ones), HTML comments in markup (`html`, an .astro file's), whole-line
+ * // comments, and a // comment at the end of a line when it stands outside a
+ * string. A script's `<!--` is in a string (a sheet file's marker, an export's
+ * note), so taking it for a comment there would blank every line to the next
+ * `-->`, words a reader sees among them.
  */
-export function withoutComments(text) {
-  const blanked = text
-    .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " "))
-    .replace(/<!--[\s\S]*?-->/g, (m) => m.replace(/[^\n]/g, " "));
+export function withoutComments(text, { html = true } = {}) {
+  const blocked = text.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " "));
+  const blanked = html ? blocked.replace(/<!--[\s\S]*?-->/g, (m) => m.replace(/[^\n]/g, " ")) : blocked;
   return blanked
     .split("\n")
     .map((line) => {
@@ -50,7 +52,8 @@ export function labelSources() {
       if (OUTSIDE(rel)) continue;
       if (e.isDirectory()) walk(rel);
       else if (/\.(astro|js|mjs|ts)$/.test(e.name)) {
-        out.push({ rel, lines: withoutComments(readFileSync(join(repo, rel), "utf8")).split("\n") });
+        const html = e.name.endsWith(".astro");
+        out.push({ rel, lines: withoutComments(readFileSync(join(repo, rel), "utf8"), { html }).split("\n") });
       }
     }
   })("src");

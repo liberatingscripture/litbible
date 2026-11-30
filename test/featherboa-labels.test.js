@@ -57,6 +57,9 @@ test("the rules' reader leaves comments out and keeps what a reader sees", () =>
   assert.match(withoutComments('fetch("https://example.org/a//b")'), /a\/\/b/);
   assert.equal(withoutComments("/* My order */ x").trim(), "x");
   assert.equal(withoutComments("<!-- Study Desk --> y").trim(), "y");
+  // A script's "<!--" is in a string, so the words after it still count.
+  const script = 'const mark = "<!-- sheet";\nconst said = "Open the Study Desk.";\nconst end = "-->";';
+  assert.match(withoutComments(script, { html: false }), /Open the Study Desk/);
   const find = (line, id) => findLabels([{ rel: "x.js", lines: [line] }]).filter((f) => f.rule === id).map((f) => f.text);
   assert.deepEqual(find('label: "My sheets"', "my"), ["My sheets"]);
   assert.deepEqual(find('label: "my sheets"', "my"), []);

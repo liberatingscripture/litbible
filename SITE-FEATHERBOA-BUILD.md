@@ -4096,6 +4096,102 @@ Entered by the run:
   sheet,” to Study in the same tab. “Open the collection” keeps its words
   until 11e renames a collection's commands. Other choice: “Open in Study.”
   Recommendation: as built.
+- **Q356. A shared link's way into Study** (SH-42; 04ed2db4; `sheets.astro`,
+  `shared-sheet.js`, `desk-page.js`). A shared link is `/sheets/#share1.…`,
+  the sheet itself in the fragment, which never reaches a server.
+  Meanwhile: on a computer with Study's preview on, /sheets' head script
+  moves the fragment into the tab's history entry, gives the entry
+  `/study/?shared`, and reloads it, so the sheet never rides in Study's
+  address, a bookmark, or a request, and a reload or Back still finds it.
+  The line reads “Study / Shared sheet / <its name>,” with no menu, since
+  the sheet is in none of the reader's lists, and the tab's title starts
+  with the name. `/study/?shared` with no sheet in its entry (a bookmark,
+  or the address typed) says “There is no shared sheet in this tab. Open
+  the link you were sent again to see it.” A phone, a tablet, or a
+  computer without the preview stays on /sheets (11f's viewer). Other
+  choices: carry the fragment into Study's address
+  (`/study/?shared#share1.…`), where a bookmark or a copied address would
+  hold the sheet; or open it in a pane beside the reader's own place.
+  Recommendation: as built.
+- **Q357. What a shared sheet shows** (SH-25, SH-37, SH-42; 04ed2db4;
+  `sheet-editor.js`'s shared mode, `sheet-row.js`). Meanwhile: read only
+  and never written; a participant's share shows the participant's copy
+  alone, a leader's both copies. “Shared with you.” stands above the page
+  where a sheet's template description would, saying which copy it is and
+  that it isn't in the reader's notebook until imported. There is no
+  License card (the commercial check is the sharer's) and no add row;
+  parts show no drag grip, and the page no word on the gaps' keys. The row
+  has Print…, “Import into my notebook” (its one filled button, where
+  Share… and Present stand on the reader's own sheets, both waiting for the
+  import), and More, without Add answer key (a share brings its key or
+  not, E122), Text size, or Save as template, which change the sheet or are
+  the reader's own to add, and without “Import a sheet file,” beside the
+  row's Import. SH-37's “my” stays, as its own words, though CT-04 keeps
+  “My” out of labels. Other choices: Present a shared sheet as it is, read
+  only; or Text size for this tab alone. Recommendation: as built.
+- **Q358. After Import** (SH-37; 04ed2db4; `desk-page.js`'s `onImported`).
+  Meanwhile: Import opens the copy's own place in the same history entry,
+  so Back doesn't return to the read-only sheet, whose Import would make a
+  second copy; it says “Imported into your notebook. The sheet is yours to
+  change now.” and puts focus in the sheet's pane. Other choices: a new
+  history entry, Back showing the shared sheet again; or focus on the
+  sheet's title, to rename it at once. Recommendation: as built.
+- **Q359. Import a sheet file** (SH-25, CT-05; c0e79082; `sheet-file.js`).
+  A sheet file (.md) is what the Share dialog's “Export a sheet file (.md)”
+  saves, for a sheet sent by email rather than as a link. Meanwhile:
+  “Import a sheet file” opens one as a shared link opens, in Study's shared
+  place, in a history entry of its own, so Back returns. It stands at the
+  head of All sheets beside New sheet…, in a sheet's More before Save as
+  template (never a shared sheet's), and in the shared place when it has
+  nothing to show, with what was wrong with a file said under it. The pair
+  keep their articles, as BVJ named them (2026-11-06), though CT-05 (“Add
+  note,” not “Add a note”) came after; the labels test's verbs don't
+  include Import or Export. Other choices: “Import sheet file” and “Export
+  sheet file (.md),” by CT-05; or Import in More alone. Recommendation:
+  “Import sheet file” and “Export sheet file (.md),” CT-05 being the later
+  and general rule.
+- **Q360. The paper's parts on Study's page** (SH-06, SH-35; c0e79082;
+  `sheet-page-paper.js`, `desk-sheet-leaks.mjs`). With Edit and Preview
+  gone, the page being edited shows what its paper prints. Meanwhile: each
+  passage's QR code under its reference, where the paper puts it, marked
+  for one copy where only one prints it; the answer key as the
+  participant's copy's last page, after the foot, while Add answer key is
+  on; and the “what prints” notice above the page on the participant's
+  copy, never on a shared sheet, worked out half a second after the sheet
+  settles and at once on a change of copy. The notice names a question by
+  its first six words, so a sentence that ends on one reads “A blank’s
+  words also print in the question ‘What does trust do in verses….’”: an
+  ellipsis, then the period inside the quote. Other choices: name a part
+  by its place (“the second question”); or the notice on both copies.
+  Recommendation: as built.
+- **Q361. Study's name in a sheet file** (CT-16; c0e79082;
+  `desk-sheet-share.mjs`, `sheet-share-dialog.js`). A sheet file begins with
+  a few lines for someone who opens it as text. Meanwhile, they read: “A
+  sheet made in Study on litbible.net. To open it, go to
+  https://litbible.net/study/?sheets on a computer and choose ‘Import a
+  sheet file.’” The Share dialog says the file opens with “Import a sheet
+  file” in Study, and a link or file that holds no sheet says “This link or
+  file doesn’t hold a sheet from Study.” Until launch that address shows
+  Study only with the preview on, as /sheets did; a file saved before names
+  /sheets/, which forwards there. Other choice: https://litbible.net/study/
+  alone. Recommendation: as built.
+- **Q362. A sheet's running head and footer** (OS-21, TY-10; 298e6ebc;
+  `desk-sheet-copy.mjs`'s `pageRule` and `paperHead`, `sheet-pages.js`). A
+  chapter's paper carries the passage and the translation's name across
+  the head, and the page's address and the credit line at the foot.
+  Meanwhile: a sheet's head is its name alone, at the top left, as an
+  article's title is (Q160), its spaces evened out and cut at a word's end
+  to 72 characters with “…”, so the page's number keeps its corner. The
+  foot is the credit line, page 1's number over it, later pages' numbers at
+  the top right. No translation's name, which the credit gives, and no
+  address, since a sheet has none its reader could open. The head prints
+  on page 1 too, just above the title that repeats it, as an article's
+  does. Study's page draws both where they print, and /sheets' print has
+  them too. Copy, the saved files, and the slides carry neither (the files
+  have their page numbers, and the credit at the end). Other choices: no
+  head on page 1 (an `@page :first` rule), since the title stands under
+  it; the sheet's passages in the head; the head in the saved files too.
+  Recommendation: as built.
 
 ## Questions answered before the run
 
@@ -4270,7 +4366,10 @@ with its last commit when done; never delete a line.
   record in the commit after; all sheets and all collections as places of
   Study, f8017c62, and /sheets and /collections forwarding there, with a
   sheet presented by its address, 1bafe95a, their record in the commit
-  after; queue Q340 to Q355)
+  after; a shared sheet as a place of Study, with Import into it,
+  04ed2db4, the paper's parts on Study's page and Import a sheet file,
+  c0e79082, and a sheet's running head and footer, 298e6ebc, their record
+  in the commit after; queue Q340 to Q362)
 - [ ] Phase 12: The Greek in Study
 - [ ] Phase 13: First visit, signing in, status, small screens, and the tours
 - [ ] Phase 14: The launch switch

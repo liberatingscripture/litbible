@@ -129,7 +129,7 @@ test("All sheets' head has Import a sheet file beside New sheet, and a file's pr
   studyOpens();
   head = await listOn();
   const acts = head.querySelector(".desk-sheet__list-acts");
-  assert.deepEqual([...acts.querySelectorAll("button")].map((b) => b.textContent), [IMPORT_LABEL, "New sheet"]);
+  assert.deepEqual([...acts.querySelectorAll("button")].map((b) => b.textContent), [IMPORT_LABEL, "New sheet…"]);
   const file = byText(acts, IMPORT_LABEL);
   assert.match(document.getElementById(file.getAttribute("aria-describedby"))?.textContent ?? "", /someone sent you as a sheet file \(\.md\)/);
   file.click();
