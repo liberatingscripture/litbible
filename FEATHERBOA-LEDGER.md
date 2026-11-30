@@ -480,6 +480,25 @@ reader can see them, each checked when 9b to 9d draw it. Queue Q110 to Q117.
   place's list and the rail with a screen reader, and the list on a real
   phone's touch.
 
+### Phase 10: what the Notebook place leaves
+
+- **Phase 11, the collections' and sheets' lists (NB-11).** `record-rows.js`
+  still draws Edit, Labels…, Collections…, and Delete for a host that asks,
+  but since the notebook page went none does: a collection's list clears
+  them, and the Trash draws Restore alone. When those lists choose rows,
+  then act (`desk-choose.mjs`), the buttons and `onCollections` can go,
+  with the two tests in `test/desk-collections-rows.test.js` that draw them.
+- **A label that waits** (`test/featherboa-labels.test.js`, `LATER`):
+  `SELECTION_NOTES_TITLE`, “My Notes” over a selection's printed notes, is
+  Phase 11's with the rest of `desk-print-part.mjs`.
+- **Sync, when it next changes.** `src/scripts/desk/sync/status-line.js`'s
+  header and `sync/CLAUDE.md` still name /notebook and the Notebook's
+  Settings tab among the status line's slots; both went (Phases 5 and 10).
+  Sync was off limits to this build, so they wait for its next change.
+- **Notes' `start: "everything"`** has had no caller but a test since the
+  Notebook stopped being Notes on “Everything” (ST-74), though the scope
+  stays the reader's choice; drop the option when the tab next changes.
+
 ### Where the record is unclear
 
 Found while writing and checking this ledger. Each is settled when its phase
@@ -536,6 +555,7 @@ run's best reading, entered in the plan's queue with what was done.
   the switch and the pin are one state, the controls 9b's; and Search from
   the Trash opens in Scripture, as “The places” says.
 - **Phase 10, the Notebook place.** Where Print… sits once it moves there.
+  Settled (664b4526): in More at the pane row's end, whatever is chosen (Q335).
 - **Phase 11, Sheets.** The leader's paper label: E95's paper said "Leader
   copy"; the record says the paper "keeps the other half" but quotes
   "Leader's copy."
@@ -661,15 +681,15 @@ run's best reading, entered in the plan's queue with what was done.
 | CT-03 | An ellipsis only when the command needs more from the reader before it acts (“Add to sheet…,” “Share…”) | all (2) | Checkpoint audits: every label with “…” asks for more | held from Phase 2 (f47df065) for the shared pieces; checked at Checkpoint A |
 | CT-04 | One name per thing, and no “My”; inside Study everything is the reader's | all (2) | `test/featherboa-labels.test.js`: no reader-facing “My ” but the record's own exceptions | built for the shared pieces (7216b1ef, f47df065); each surface's phase takes its files off the test's LATER; at Checkpoint A one name for the front page, “Home” (Q182, ada80946), and “Get the app” on Home's panel (Q181, ada80946); the phone's banner keeps “Get app” until its 320 fit is settled (Q181, open again for Checkpoint B); Study's own in 9e (44096928): the Notebook search group, the change notice's “Your note,” and “Choose sheet” (Q324); Phases 10 to 13 take the rest (Q329) |
 | CT-05 | No articles: “Add note,” not “Add a note” | all (2) | `test/featherboa-labels.test.js` | built for the shared pieces (7216b1ef, f47df065); each surface's phase takes its files off the test's LATER; checked at Checkpoint A: links that read as phrases (Q183); Study's in 9e (44096928): “Add note on this verse,” “Add note on this article,” “Choose sheet,” and “Start over,” with “Choose a result first.” kept as a sentence (Q324 to Q326) |
-| CT-06 | Rename: Notebook, My Notebook, the Notebook, and My Notes become Notebook (the place) and Notes (what is in it) | 2, 5, 9, 10 | `test/featherboa-labels.test.js` | the header's part built (f47df065); the panel's built (a095c300): “Notebook ▾,” “Whole notebook,” “All 12 in the Notebook,” This verse's “Notes”; Study's built in 9e (44096928): the commands “Show Notebook” and “Open Notebook” (Q323) and search's “Notebook” group; /notebook's with Phase 10 |
+| CT-06 | Rename: Notebook, My Notebook, the Notebook, and My Notes become Notebook (the place) and Notes (what is in it) | 2, 5, 9, 10 | `test/featherboa-labels.test.js` | the header's part built (f47df065); the panel's built (a095c300): “Notebook ▾,” “Whole notebook,” “All 12 in the Notebook,” This verse's “Notes”; Study's built in 9e (44096928): the commands “Show Notebook” and “Open Notebook” (Q323) and search's “Notebook” group; the Notebook place's in Phase 10 (664b4526), and /notebook, which said “My Notebook,” forwards to it |
 | CT-07 | Rename: Sheets, My sheets, and Sheets page become Sheets | 9, 11 | `test/featherboa-labels.test.js` | open |
 | CT-08 | Rename: Add a note, Add bookmark, and Add a bookmark that moves become Add note and Add bookmark | 5 | The verse menu's and the selection panel's labels | built (2106840a): “Note” and “Bookmark” on the menu, and “Add bookmark” for the kind a verse lacks (Q150) |
 | CT-09 | Rename: Open in Study Desk, Edit in Study Desk, and Open the Study Desk become one label, the verb with its passage, “Study Romans 8”; the proposal's “Open in Desk” is not taken | 4, 9 | `test/featherboa-labels.test.js`: no “Study Desk” a reader sees | the place line's built (246ab483), and Search's second row (f1a6b2af); Home's “Study John 1” (Q185, ada80946); Study's own built in 9e (44096928): “Edit in Study,” “Open in Study,” “Open Study,” and the LIT tab's “Read John 3” (Q321) |
-| CT-10 | Rename: “Show” (four different controls) becomes View for what a page displays and Filter for lists | 4, 10 | No reader-facing “Show” heading in the tray or a list | built for the tray (96b343e1): its heading is “View”; Phase 10's lists to come |
+| CT-10 | Rename: “Show” (four different controls) becomes View for what a page displays and Filter for lists | 4, 10 | No reader-facing “Show” heading in the tray or a list | built for the tray (96b343e1): its heading is “View”; the Notebook's list (664b4526) filters by words and by Kind ▾, Color ▾, and Label ▾, with no “Show” heading (its notice's Show button, Q336) |
 | CT-11 | Rename: Display settings, Display, and Display options become Display | 4 | The tray and its button say “Display” | built (96b343e1): the tray's heading and Aa's name are “Display,” and its close button “Close Display” (Q108, 3d8341dd); /desk's title menu is Phase 9's (SD-12) |
 | CT-12 | Rename: Stay here and Stop following become one switch, Follow reading | 9 | A following tab offers the switch; no “Stay here” or “Stop following” | built (3a1569f6); Q197, Q212 |
 | CT-13 | Rename: Layout… and Make this pane wider become a layout switch in view (the pane count) and dragging the divider | 9 | No “Layout…” or “Make this pane wider” in Study | built (3a1569f6); Q205 |
-| CT-14 | This reverses “My Notes” (BA138, BA139) and “My Notebook” (E70), which `src/scripts/desk/CLAUDE.md` holds until Featherboa is built | 9, 10 | The desk file's rules rewritten in the same commit | built in 9e (44096928): the desk file's “Words used here” and its rules carry the new labels; “My Notebook” (E70) stays on /notebook until Phase 10 |
+| CT-14 | This reverses “My Notes” (BA138, BA139) and “My Notebook” (E70), which `src/scripts/desk/CLAUDE.md` holds until Featherboa is built | 9, 10 | The desk file's rules rewritten in the same commit | built in 9e (44096928): the desk file's “Words used here” and its rules carry the new labels; “My Notebook” (E70) went with the notebook page in Phase 10 (664b4526), and the desk file says so |
 | CT-15 | “Notes” is the reader's and “footnotes” the translation's; the two words are never used for each other | all (2) | Checkpoint audits of labels and the help page | held from Phase 2 (f47df065); checked at Checkpoint A: the record's own “In the notes ↓” is now “In the footnotes ↓” (Q184, ada80946, 02fd44be) |
 | CT-16 | The workspace is “Study”; the proposal's “Desk” (“Open in Desk,” and Desk among the places) is not taken | 9 | `test/featherboa-labels.test.js` | built in 9e (44096928): every “Study Desk” a reader sees, the help page's included, but /privacy's, the Terms', and the account pages' (SK5, Phase 13; Q329) |
 | CT-17 | One icon set, in place of the sixteen scattered today: a 24-pixel grid, a 1.5-pixel stroke, round ends, sized to sit beside its label (Lucide's, BP-12) | 2 | `test/featherboa-icons.test.js`: every icon comes from `src/lib/icons.mjs` | the set built (7216b1ef); every shared piece draws from it (f47df065); Study's icons still drawn by hand go with their phases (Q20, the notes above) |
@@ -753,7 +773,7 @@ run's best reading, entered in the plan's queue with what was done.
 | NX-06 | Two more exceptions, never over scripture: a launch's announcement window, and the app banner on phones | 5, 14 | `test/announcement-gate.test.js` kept green; the banner at 390 | the gate kept (a095c300; `announcement-gate` green) and the window's controls the kit's; the app banner checked at 390 on Android (0c4c37ec): above the row, which sticks under it once the banner scrolls away, and a verse's sheet leaves it alone; the launch's window with Phase 14 |
 | NX-07 | Status: one line at the foot of the thing it is about, changing its words, never its place (in place of the notice card atop the Notebook panel, the reminder checkbox, and a dot on a tab) | 5, 13 | The panel's foot line in each state; no notice card | the Notebook's built (a095c300): one foot line, the card, the reminder's bar and checkbox, and the dots gone (the sync's dot stays for a session on the sync after the run, Q135); Study's with Phase 13 |
 | NX-08 | Teaching: the empty state, one sentence and one button, shown exactly when there is nothing else to show; Help holds the rest (tour cards over the page, with Take the tour now, Remind me later, and Don't show this again, go) | 5, 13 | A fresh profile with the preview: no tour card; the empty state shows | the Notebook's built (a095c300): Notes' empty state is one sentence and “Show me how,” and Help lists the tour; Study's with Phase 13 |
-| NX-09 | News: where its subject lives, and a “Changed since you marked it” filter in the Notebook; nothing opens by itself, save a launch's window | 3, 10 | The header's popover never opens outside a launch | the header's part built (ec3378b6); the Notebook's filter with Phase 10 |
+| NX-09 | News: where its subject lives, and a “Changed since you marked it” filter in the Notebook; nothing opens by itself, save a launch's window | 3, 10 | The header's popover never opens outside a launch | the header's part built (ec3378b6); the Notebook's filter built (664b4526): “Changed since you marked it” (Q336) |
 | NX-10 | News behind a dot beside About (the proposal's) | 3 | None; see NX-26 | superseded → NX-26 |
 | NX-11 | Asks: the front page and the footer, never above scripture; the phone menu carries one “Get the app” row | 3, 7 | The newsletter in the footer; no ask above scripture at 390 and 1440 | the footer's newsletter kept (ec3378b6); the menu sheet's row built (782271a5); Home's two panels, the apps' and the podcast's, under its first screen (9c94eefe) |
 | NX-12 | Your place: “Continue: Romans 8” is the first row of the book picker and of Home, in place of “Continue reading” chips to dismiss | 4, 7 | Read Romans 8, then open the picker and Home | the picker's row built (246ab483), and Home's (9c94eefe), with nothing to forget |
@@ -1239,15 +1259,15 @@ run's best reading, entered in the plan's queue with what was done.
 | SD-44 | The sidebar, top to bottom: Notebook (its count, and a dot while there is news), Sheets (its count, the three most recent, and All sheets), Collections (the same), and Trash, with Scripture added first (ST-17) | 9 | The sidebar at 1440 | built (426417d0): Scripture with its passage, Notebook, Sheets, Collections, and Trash, with counts and the three most recent (unit-tested; Q253) |
 | SD-45 | At the sidebar's foot: “New…,” Help with “Start here” (the tour) and Feedback, the stage badge, and the line “Kept in this browser only. Back up….” | 9 | The foot at 1440 | built (426417d0): the sidebar's foot: New… and Help, the badge, and the foot line with the sync's slot (Q259) |
 | SD-46 | The sidebar folds to a strip of icons, each with its word, and the page remembers whether it is folded | 9 | Fold and reload; at 1163, three panes are about 300px each open and 360 folded | built (426417d0): it folds to 95px of icons with their words, kept after a reload; three panes at 1163 are 286px open, 333px folded (Q260, Q272, Q273) |
-| SD-47 | Each of /notebook's tools goes where its subject lives, not to the account page | 10 | Covered by the table's rows below | open |
+| SD-47 | Each of /notebook's tools goes where its subject lives, not to the account page | 10 | Covered by the table's rows below | built (b1d4a319, 664b4526): covered by SD-50, SD-51, SD-53, and SD-55; nothing went to the account page |
 | SD-48 | One kind, “Notes,” with “This chapter / Everything” at its top, serves the passage and the whole list | 10 | None; see ST-69 | superseded → ST-69 |
 | SD-49 | The list and its filters (words, kind, color, label) become Notes on “Everything,” opened by the sidebar's Notebook | 10 | None; see ST-70 | superseded → ST-70 |
-| SD-50 | Labels (make, rename, delete) become “Manage labels…” beside the filters | 10 | Make, rename, and delete a label | open |
-| SD-51 | Deleting becomes choosing rows, then Delete…, for what is chosen | 10 | Choose three rows, then Delete… | open |
+| SD-50 | Labels (make, rename, delete) become “Manage labels…” beside the filters | 10 | Make, rename, and delete a label | built (b1d4a319): Manage labels… (`manage-labels.js`) at the filter row's end makes, renames, and deletes a label |
+| SD-51 | Deleting becomes choosing rows, then Delete…, for what is chosen | 10 | Choose three rows, then Delete… | built (664b4526): choose rows, then Delete… |
 | SD-52 | The bulk deletes reached by choosing rows (the table's first answer) | 4 | None; see NB-27 | superseded → NB-27 |
-| SD-53 | Back up, its “Other formats” (Markdown, and Web Annotation for other tools), and Merge a backup become the sidebar foot's “Back up…,” one window holding all three (the other formats named by the docs audit, 2026-11-29) | 9, 10 | Press Back up…; download each format; merge a backup file | open |
+| SD-53 | Back up, its “Other formats” (Markdown, and Web Annotation for other tools), and Merge a backup become the sidebar foot's “Back up…,” one window holding all three (the other formats named by the docs audit, 2026-11-29) | 9, 10 | Press Back up…; download each format; merge a backup file | built (b1d4a319): one Back up window (`backup-window.js`) from the foot line's “Back up…,” holding Back up, Other formats, and Merge a backup; `#backup` opens it (664b4526) |
 | SD-54 | The Trash (30 days) in the sidebar, opening as a tab | 9 | None; see ST-30 | superseded → ST-30 |
-| SD-55 | What's new for you moves to the top of the list, with the dot on Notebook, renamed “Changed since you marked it” | 10 | Covered by NB-16 and ST-70 | open |
+| SD-55 | What's new for you moves to the top of the list, with the dot on Notebook, renamed “Changed since you marked it” | 10 | Covered by NB-16 and ST-70 | built (664b4526): covered by NB-16 and ST-70 |
 | SD-56 | The Notebook panel's start setting goes to All settings | 4 | Covered by NB-25 | built (96b343e1), with NB-25 |
 | SD-57 | Print… on the Notes tab's More menu | 10 | None; see ST-70 | superseded → ST-70 |
 | SD-58 | 8 of the 11 arrangements go: the seven with rows, and four panes | 9 | `test/desk-layout.test.js` rewritten | built (3a1569f6): `desk-layout.mjs` and its test gone |
@@ -1266,37 +1286,37 @@ run's best reading, entered in the plan's queue with what was done.
 
 | ID | Decision | Phase | Check | State |
 |---|---|---|---|---|
-| NB-01 | The Notebook is only the reader's notes, in Bible order, each opening its passage beside it | 10 | Covered by the rows below | open |
+| NB-01 | The Notebook is only the reader's notes, in Bible order, each opening its passage beside it | 10 | Covered by the rows below | built (664b4526): the Notebook place lists the reader's notes, highlights, bookmarks, and pinned footnotes in Bible order, and a row chosen opens its passage beside (ST-74) |
 | NB-02 | The Notebook is the Notes tab on “Everything” | 10 | None; see ST-74 | superseded → ST-74 |
-| NB-03 | Kinds, colors, and labels stay a filter row (Kind ▾, Color ▾, Label ▾), each choice with its count (“Notes 41”) | 10 | The Notebook at 1440 | open |
-| NB-04 | The filters are not sidebar rows, as drawn | 10 | The sidebar has no filter rows | open |
-| NB-05 | No “Search your notebook” field: the list filters by words, and the header's magnifier opens Search | 10 | Filter by a word; press the magnifier | open |
-| NB-06 | “128 kept, in Bible order” heads the list, and Bible order stays the only order, as today | 10 | The count matches the rows | open |
-| NB-07 | A row carries only the reader's words, with a small line under them: the kind, the date, and a bookmark's label chips | 10 | A note, a highlight, and a labeled bookmark | open |
-| NB-08 | Clicking a row chooses it, in place of each row's Edit, Labels…, Collections…, and Delete; Ctrl- or Shift-click adds more, and Space does the same from the keyboard | 10 | Choose rows by mouse and by keyboard | open |
-| NB-09 | While anything is chosen, four commands sit at the end of the pane's row: Edit, Label…, Add to collection…, and Delete… | 10 | Choose one row, then two | open |
-| NB-10 | Edit acts on one row, and Label… only on bookmarks; a command that can't act is dimmed with its reason | 10 | Choose two notes: Edit and Label… dimmed, with reasons | open |
+| NB-03 | Kinds, colors, and labels stay a filter row (Kind ▾, Color ▾, Label ▾), each choice with its count (“Notes 41”) | 10 | The Notebook at 1440 | built (664b4526): Kind ▾, Color ▾ (with highlights), and Label ▾ (with labels), each choice with its count (`kindChoices`, `colorChoices`, `labelChoices`) |
+| NB-04 | The filters are not sidebar rows, as drawn | 10 | The sidebar has no filter rows | built (664b4526): the sidebar's Notebook row has its count and dot, and no filters |
+| NB-05 | No “Search your notebook” field: the list filters by words, and the header's magnifier opens Search | 10 | Filter by a word; press the magnifier | built (664b4526): the field is “Filter by words” (Q333); the header's magnifier opens Search |
+| NB-06 | “128 kept, in Bible order” heads the list, and Bible order stays the only order, as today | 10 | The count matches the rows | built (664b4526): “128 kept, in Bible order,” or “12 of 128 kept…” while a filter narrows it (`keptLine`) |
+| NB-07 | A row carries only the reader's words, with a small line under them: the kind, the date, and a bookmark's label chips | 10 | A note, a highlight, and a labeled bookmark | built (664b4526): the words, then a small line of the reference, the kind, the day kept, and a bookmark's labels (Q333) |
+| NB-08 | Clicking a row chooses it, in place of each row's Edit, Labels…, Collections…, and Delete; Ctrl- or Shift-click adds more, and Space does the same from the keyboard | 10 | Choose rows by mouse and by keyboard | built (664b4526): `desk-choose.mjs`; a click chooses, Ctrl or ⌘ adds, Shift reaches, Space and Shift+Space from the keyboard, Escape lets go (Q334) |
+| NB-09 | While anything is chosen, four commands sit at the end of the pane's row: Edit, Label…, Add to collection…, and Delete… | 10 | Choose one row, then two | built (664b4526) |
+| NB-10 | Edit acts on one row, and Label… only on bookmarks; a command that can't act is dimmed with its reason | 10 | Choose two notes: Edit and Label… dimmed, with reasons | built (664b4526): a command that can't act says why (`commandsFor`); Label… for bookmarks alone (Q335) |
 | NB-11 | The sheets' and collections' lists work the same way | 11 | All sheets, and a collection's list | open |
-| NB-12 | This replaces the “Select” button drawn for “The Study Desk” | 10 | No Select button in Study | open |
-| NB-13 | Choosing a note takes the LIT tab the reader last read in to its verse, with the note in the margin; it is not a pane inside the list | 10 | Choose a note on Luke 3:8 | open |
+| NB-12 | This replaces the “Select” button drawn for “The Study Desk” | 10 | No Select button in Study | built (664b4526): no Select button in Study |
+| NB-13 | Choosing a note takes the LIT tab the reader last read in to its verse, with the note in the margin; it is not a pane inside the list | 10 | Choose a note on Luke 3:8 | built in part (664b4526): the LIT tab beside moves to the verse (ST-74); the note in the margin waits on Q217 (Q334) |
 | NB-14 | If that LIT tab shares the list's pane, the passage opens in the pane beside instead; with one pane, the LIT tab comes forward | 10 | None; see ST-75 | superseded → ST-75 |
-| NB-15 | The drawing's toggle button isn't needed | 10 | No toggle in the Notebook | open |
-| NB-16 | What's new for you is renamed “Changed since you marked it,” the filter the notice at the top of the list opens; the dot stays on Notebook in the sidebar | 10 | `test/desk-whats-new.test.js` rewritten | open |
-| NB-17 | A changed row says “Text changed Nov 1,” as a link to that release note, so its green is a link's | 10 | A row on a changed verse | open |
-| NB-18 | “Notebook” is the place; “Notes,” “Highlights,” and “Bookmarks” are what it holds, and “kept” counts them together (“128 kept”) | 10 | `test/featherboa-labels.test.js` | open |
+| NB-15 | The drawing's toggle button isn't needed | 10 | No toggle in the Notebook | built (664b4526): no toggle |
+| NB-16 | What's new for you is renamed “Changed since you marked it,” the filter the notice at the top of the list opens; the dot stays on Notebook in the sidebar | 10 | `test/desk-whats-new.test.js` rewritten | built (664b4526): the notice and the sidebar's dot (`changedNotice`, `test/desk-notebook-place.test.js`; Q336) |
+| NB-17 | A changed row says “Text changed Nov 1,” as a link to that release note, so its green is a link's | 10 | A row on a changed verse | built (664b4526): “Text changed Nov 1” or “Footnote changed Nov 1,” a link to the release note, in a new tab (Q336) |
+| NB-18 | “Notebook” is the place; “Notes,” “Highlights,” and “Bookmarks” are what it holds, and “kept” counts them together (“128 kept”) | 10 | `test/featherboa-labels.test.js` | built (664b4526): “kept” counts the three; `test/featherboa-labels.test.js` green |
 | NB-19 | “Marks” stops naming the things kept: “Delete all notes and marks” becomes “Delete all notes, highlights, and bookmarks” | 4, 10 | Grep labels: “marks” only in “Your marks” | built for Phase 4 (96b343e1): “Delete all notes, highlights, and bookmarks”; /settings' group is “Which of your marks show” |
 | NB-20 | The tab is still “Notes,” holding all three kinds as it does on the reading page | 5, 9 | The panel's tab and Study's | the panel's built (a095c300); Study's with Phase 9 |
 | NB-21 | The Display tray's “Your marks” stays, since it names what is drawn on the text | 4 | Covered by DI-11 | built (96b343e1) |
-| NB-22 | Labels stay on bookmarks (E149), so the drawing's labels on notes aren't taken: Label… acts on bookmarks, the Label filter counts bookmarks, and renaming and deleting stay in “Manage labels…” | 10 | Kept: `test/desk-labels.test.js` green | open |
-| NB-23 | The format and the apps' sync are untouched | 10 | No change to `STUDY-DESK-FORMAT.md` or the sync code | open |
+| NB-22 | Labels stay on bookmarks (E149), so the drawing's labels on notes aren't taken: Label… acts on bookmarks, the Label filter counts bookmarks, and renaming and deleting stay in “Manage labels…” | 10 | Kept: `test/desk-labels.test.js` green | kept (b1d4a319, 664b4526): Label… acts on bookmarks, the Label filter counts bookmarks, and Manage labels… renames and deletes |
+| NB-23 | The format and the apps' sync are untouched | 10 | No change to `STUDY-DESK-FORMAT.md` or the sync code | kept: Phase 10 changed neither `STUDY-DESK-FORMAT.md` nor the sync code (b1d4a319, 664b4526) |
 | NB-24 | The drawing's Settings is All settings, not a new sidebar row | 4, 9 | No Settings row in the sidebar | built for Phase 4 (96b343e1): /settings is a page; the sidebar is Phase 9's |
 | NB-25 | The Notebook panel's start setting (“When a page opens, the Notebook panel is” Open, Minimized, or As I left it) goes to All settings | 4 | Set each, then open a chapter | built (96b343e1): Open, Minimized, As I left it; a stored Closed still shows, last (Q99) |
 | NB-26 | The bulk deletes choosing rows can't reach (labels, the reader's own templates, and “Empty the trash now”) go to All settings | 4 | Covered by NB-27 | built (96b343e1), with NB-27 |
 | NB-27 | Delete in bulk is All settings' last section, in red words, with today's four choices: all notes, highlights, and bookmarks (with pinned footnotes and labels), all sheets (with templates), all collections, and Empty the trash now | 4 | /settings with the preview: the four choices, in red | built (96b343e1): last, in red words, each asking again in place; unit-tested (the headless notebook was empty) |
-| NB-28 | Choosing rows still deletes whatever is chosen | 10 | Covered by SD-51 | open |
+| NB-28 | Choosing rows still deletes whatever is chosen | 10 | Covered by SD-51 | built (664b4526): Delete… removes whatever is chosen, asking in place, as one undoable change (Q335) |
 | NB-29 | All settings is reached from the Aa tray, as on every page | 4 | Covered by DI-15 | built (96b343e1) |
-| NB-30 | Every /notebook link keeps working, its anchors too: `#backup` opens Back up, `#whats-new` “Changed since you marked it,” `#q=` the list filtered by its words, `#labels` Manage labels…, and any other the list | 10 | `test/featherboa-old-addresses.test.js`; open each | open |
-| NB-31 | Printing the list, drawn first from the Notes tab's More menu (now the Notebook place, ST-70) | 10 | Kept: print the Notebook's list | open |
+| NB-30 | Every /notebook link keeps working, its anchors too: `#backup` opens Back up, `#whats-new` “Changed since you marked it,” `#q=` the list filtered by its words, `#labels` Manage labels…, and any other the list | 10 | `test/featherboa-old-addresses.test.js`; open each | built (664b4526): /notebook forwards with its query and anchor, which `notebookAnchor` opens; `test/featherboa-old-addresses.test.js` (Q337) |
+| NB-31 | Printing the list, drawn first from the Notes tab's More menu (now the Notebook place, ST-70) | 10 | Kept: print the Notebook's list | built (664b4526): More's Print… prints the list as filtered, every row of it (Q335) |
 | NB-32 | Continue reading, already the picker's first row and Home's | 4, 7 | Kept: covered by NX-12 | the picker's row built (246ab483), and Home's (9c94eefe) |
 | NB-33 | The Trash's 30 days, in the sidebar | 9 | Kept: an item older than 30 days is gone from the Trash | built (426417d0, 2b60bc6b): the sidebar's Trash row opens the Trash place, whose lede says 30 days (`TRASH_DAYS`) |
 | NB-34 | The foot line says “browser,” not the drawing's “computer,” since a notebook is kept in one browser | 5, 9 | Grep labels: no “this computer” | the panel's built (a095c300): “Kept in this browser only.”; Study's built (426417d0), at the sidebar's foot |
@@ -1372,7 +1392,7 @@ run's best reading, entered in the plan's queue with what was done.
 | ST-11 | Each label is worded case by case, a verb often serving better than the name (“Read Romans 8,” not “Read Romans 8 on its Read page”) | all (4) | The checkpoints' label audits | checked at Checkpoint A for the public pages (Q181 to Q185); Study's with Phases 9 to 13 |
 | ST-12 | The address is /study, and /desk does not forward to it | 9 | `test/featherboa-old-addresses.test.js`: /study builds, /desk is the 404 page | built (426417d0): /study builds; /desk, /desk/, and /desk/help/ are the 404 page, which guesses nothing for them |
 | ST-13 | The help page moves with it (BP-20) | 9 | `test/desk-help-page.test.js` rewritten for /study/help | built (426417d0): /study/help builds; its words rewritten for the new frame in 9e (the places and the sidebar, panes and tabs, the Search tab, and the Trash) (44096928, Q271) |
-| ST-14 | /notebook, /sheets (with a sheet's `?id=`, present mode, and shared links), and /collections open their places on the Study page | 9 | Open each with the preview | open: the places it opens built (2b60bc6b); /notebook forwards in Phase 10, /sheets and /collections in Phase 11 (Q315) |
+| ST-14 | /notebook, /sheets (with a sheet's `?id=`, present mode, and shared links), and /collections open their places on the Study page | 9 | Open each with the preview | open: the places it opens built (2b60bc6b); /notebook forwards (664b4526); /sheets and /collections in Phase 11 (Q315) |
 | ST-15 | The link that opens a passage in Study is the verb and the passage, “Study Romans 8,” as the Read page's is “Read Romans 8” (not “Open study”); it only ever opens a passage | 4, 6, 9 | The place line and Search's second row, with the preview | the place line's built (246ab483): “Study John 3,” and “Study John” on an introduction, to its chapter 1 (Q65); Search's second row (f1a6b2af), “Study John 3:16”; Study's own with Phase 9 |
 | ST-16 | Where no passage is named, the header's “Study” is the way in | 3 | Covered by HD-01 | built (ec3378b6) |
 | ST-17 | The sidebar, top to bottom: Scripture, Notebook, Sheets (the three most recent, and All sheets), Collections (the same), and Trash, with the foot “The Study Desk” drew | 9 | The sidebar at 1440 | built (426417d0): the sidebar's places, their counts and recent lists; 9d makes them places of the page (Q251) |
@@ -1383,16 +1403,16 @@ run's best reading, entered in the plan's queue with what was done.
 | ST-22 | Scripture's row shows the passage it holds at its right (“Scripture … Luke 3”) | 9 | The sidebar with Luke 3 open | built (426417d0): the sidebar's places, their counts and recent lists; 9d makes them places of the page |
 | ST-23 | The Notebook, a sheet, and a collection are places of their own: the place's own pane, and beside it a pane of tabs | 9 | Open each at 1440 | built (2b60bc6b): seen at 1440 on dist (`test/desk-study-places-dom.test.js`) |
 | ST-24 | A place's title row shows “Panes 1 2,” never 3 | 9 | The title row in each place | built (2b60bc6b): “Panes 1 2” in the Notebook, a sheet, and a collection, none in the Trash; seen at 1440 |
-| ST-25 | A sheet starts with one pane, or two when it is in a collection; the Notebook and a collection start with two, the list and the passage beside it | 10, 11 | A fresh profile: open each | open |
+| ST-25 | A sheet starts with one pane, or two when it is in a collection; the Notebook and a collection start with two, the list and the passage beside it | 10, 11 | A fresh profile: open each | built in part (7ed9170a, 664b4526): the Notebook opens with two panes, its list and the LIT with This verse beside (`openingPlace`, `test/desk-study.test.js`); a sheet's and a collection's are checked with Phase 11 |
 | ST-26 | Each place keeps its own count and what is beside it, and Scripture keeps its panes while the reader is elsewhere | 9 | Change Scripture's panes, open a sheet, and come back | built (2b60bc6b): each place's own count and tabs in the state; Scripture as it was after the Notebook (`test/desk-study-places-dom.test.js`) |
-| ST-27 | Beside a sheet, the pane keeps its own width (320px at first) and the page takes the rest; the Notebook and a collection start half and half | 10, 11 | Measure each at 1440 | open |
+| ST-27 | Beside a sheet, the pane keeps its own width (320px at first) and the page takes the rest; the Notebook and a collection start half and half | 10, 11 | Measure each at 1440 | built in part (664b4526): at 1440 the Notebook opens half and half, 570 and 569px of 1145; a sheet's and a collection's are checked with Phase 11 |
 | ST-28 | Every line drags, with its menu and its reset (E189) | 9 | Kept: `test/desk-e189-lines.test.js` green; drag one in a place | built (3a1569f6, 2b60bc6b): the line beside a place's own pane is drawn as Scripture's, beside a sheet keeping 320 (`test/desk-study.test.js`); not dragged by hand (Checkpoint B) |
 | ST-29 | The pane beside is on the right, as drawn | 9 | Each place at 1440 | built (2b60bc6b): seen at 1440 |
 | ST-30 | The Trash is one pane, with no Panes control: each row with Restore, and “Empty trash…” at the row's end, which asks first | 9 | Open the Trash; restore one; empty it | built (2b60bc6b): `trash-pane.js`, “Empty trash…” at its head row's end, asking in place (`test/desk-trash-pane-dom.test.js`); seen at 1440, empty |
 | ST-31 | The header's magnifier and “/” open Search beside the place's own pane, making the second pane if there was one | 9 | Press “/” on a sheet alone | built (2b60bc6b): `test/desk-study-places-dom.test.js` (“/ beside the Notebook”) |
 | ST-32 | In the Trash they open Search in Scripture; in Scripture they work as “The Study Desk” says | 9 | Press “/” in the Trash | built (2b60bc6b): `test/desk-study-places-dom.test.js` (the Trash) |
 | ST-33 | Scripture (study a passage): beside it the LIT, Greek, Footnotes, This verse, Notes, and Search; it opens as “The Study Desk” says | 9 | Its pane list | built (3a1569f6) |
-| ST-34 | Notebook (reread and tend what is kept): beside it the LIT, This verse, Greek, and Search; it opens with the LIT and This verse | 10 | The pane list; a fresh profile | open |
+| ST-34 | Notebook (reread and tend what is kept): beside it the LIT, This verse, Greek, and Search; it opens with the LIT and This verse | 10 | The pane list; a fresh profile | built (7ed9170a): `OFFERS.notebook` and `openingPlace` (`test/desk-study.test.js`, “Opens with”); the place drawn in 664b4526 |
 | ST-35 | A collection (gather around a theme): beside it the LIT, Search, and Notes; it opens with the LIT and Search | 11 | The pane list; a new collection | open |
 | ST-36 | A sheet (build a handout): beside it the LIT, Search, Notes, a collection, and another sheet; it opens with its collection, the LIT, Search, and Notes | 11 | The pane list; a sheet in a collection | open |
 | ST-37 | Trash (restore or empty): nothing beside it | 9 | Covered by ST-30 | built (2b60bc6b), by ST-30 |
@@ -1408,7 +1428,7 @@ run's best reading, entered in the plan's queue with what was done.
 | ST-47 | A note goes on as a text part headed “From my notes · Luke 3:8” | 11 | Add a note from the tab | open |
 | ST-48 | Ordering, removing, and renaming stay in the collection's place | 11 | The tab offers none of them | open |
 | ST-49 | A sheet and a collection stay two places, since a collection holds more than sheets and a sheet can be in several collections or none | 11 | A sheet in two collections opens from each | open |
-| ST-50 | No Notes beside the Notebook, which is the notes | 10 | The Notebook's pane list | open |
+| ST-50 | No Notes beside the Notebook, which is the notes | 10 | The Notebook's pane list | built (7ed9170a): `kindAllowed("notebook", "mine")` is false (`test/desk-study.test.js`) |
 | ST-51 | No Footnotes outside Scripture: the LIT floats a verse's footnotes in its margin, This verse lists them, and a sheet's passage chooses its own with “Footnotes…” | 9, 11 | Each place's pane list | open |
 | ST-52 | Search is in every set, so the magnifier never takes the reader away from their work | 9 | Press the magnifier in each place | built (426417d0, 2b60bc6b): Search is in every place's set; from the Trash it opens in Scripture |
 | ST-53 | The empty pane and “Open in this pane ▸” list only the place's set | 9 | An empty pane in each place | built (3a1569f6, 2b60bc6b): an empty pane beside a sheet lists the LIT, Search, and Notes; “Open in this pane” leaves out sheet and collection until Phase 11 (Q312) |
@@ -1422,19 +1442,19 @@ run's best reading, entered in the plan's queue with what was done.
 | ST-61 | The Read page's Notebook panel loses its Greek tab, leaving Notes, Footnotes, and This verse (reversing BVJ's four in “Beside scripture”) | 5 | The panel with the preview | built (a095c300) |
 | ST-62 | This verse's Greek words open Study at that verse, with the Greek tab at the word | 5, 9 | Press a Greek word in This verse | built (a095c300): `/desk/?place=john-3:16&greek=16.7` opens the Greek pane at the word; Study's tab with Phase 9 |
 | ST-63 | A draft chapter's line links to that chapter's Greek in Study | 4 | Covered by WB-32 | built (9b7c10ed), by WB-32 |
-| ST-64 | Study keeps the Greek: Scripture's panes start with it beside the LIT, and it is beside the Notebook | 9, 10 | A fresh profile; the Notebook's pane list | open |
+| ST-64 | Study keeps the Greek: Scripture's panes start with it beside the LIT, and it is beside the Notebook | 9, 10 | A fresh profile; the Notebook's pane list | built (7ed9170a): Scripture opens with the Greek in the pane beside the LIT (`openingPlace`), and the Notebook's pane list holds it (`OFFERS.notebook`) |
 | ST-65 | Sheets and collections leave the panes: a pane can show Scripture (The LIT, Greek, Footnotes, This verse), Yours (Notes), and Search | 9 | An empty pane in Scripture | built (3a1569f6); Q203 |
 | ST-66 | “A Sheets or Collections tab opens the last one” becomes the place's title, whose name is still a menu (another, a new one, or all) | 11 | Press a sheet's title | open |
 | ST-67 | Two sheets side by side are now a sheet with another beside it | 11 | Covered by ST-39 | open |
 | ST-68 | Dragging an item from the sidebar onto a pane goes | 9 | Drag a sidebar row: nothing opens | built (426417d0): the sidebar's rows don't drag (`draggable=false`) |
 | ST-69 | The Notes tab lists the chapter (“This chapter”), with a link to the Notebook (“All 128 in the Notebook”) | 5, 9 | The panel's and Study's Notes tab on John 3 | the panel's built (a095c300); Study's (3a1569f6) |
-| ST-70 | “Everything” is the Notebook place: the list and its filters, Manage labels…, Print…, and “Changed since you marked it” go there | 10 | Each in the Notebook place | open |
+| ST-70 | “Everything” is the Notebook place: the list and its filters, Manage labels…, Print…, and “Changed since you marked it” go there | 10 | Each in the Notebook place | built (b1d4a319, 664b4526): the list and its filters, Manage labels…, Print…, and “Changed since you marked it” are the Notebook place's |
 | ST-71 | The Trash is a place rather than a tab | 9 | Covered by ST-30 | built (2b60bc6b), by ST-30 |
 | ST-72 | Every address keeps working but /desk, now /study | 9 | Covered by ST-12 | built (426417d0): /study builds; /desk answers the 404 page |
 | ST-73 | The title row has no heading (restated in the changes to “The Study Desk”) | 9 | None; see HD-17 | superseded → HD-17 |
-| ST-74 | The Notebook is a place, not the Notes tab on “Everything”: choosing a note takes the LIT tab beside it to the note's verse, and with one pane it opens the second | 10 | Choose a note with one pane and with two | open |
-| ST-75 | The rule for a LIT tab sharing the list's pane goes | 10 | Covered by ST-74 | open |
-| ST-76 | When the commands for what is chosen don't fit the pane, the count goes first, then “Add to collection…” and “Label…” move into More | 10 | Narrow the Notebook's pane with rows chosen | open |
+| ST-74 | The Notebook is a place, not the Notes tab on “Everything”: choosing a note takes the LIT tab beside it to the note's verse, and with one pane it opens the second | 10 | Choose a note with one pane and with two | built (664b4526): a plain choice takes the LIT tab beside to the verse, and with one pane opens the second (`showPassage`) |
+| ST-75 | The rule for a LIT tab sharing the list's pane goes | 10 | Covered by ST-74 | built (664b4526): covered by ST-74 |
+| ST-76 | When the commands for what is chosen don't fit the pane, the count goes first, then “Add to collection…” and “Label…” move into More | 10 | Narrow the Notebook's pane with rows chosen | built (664b4526): `foldRow`: the count first, then Add to collection… and Label… into More |
 | ST-77 | A sheet's page at true size with a pane beside it (320px) needs a window about 1,450px wide with the sidebar open or 1,275px folded; at 80%, about 1,280px or 1,110px | 11 | Measure at 1,450 and 1,275 (true size) and 1,280 and 1,110 (80%), the sidebar open and folded | open |
 
 ## The Greek (GK)
@@ -1545,7 +1565,7 @@ run's best reading, entered in the plan's queue with what was done.
 | DA-08 | Declined, i: the front page is John 1 (“The front page” took John 1 open on the first screen) | 7 | Covered by FR-09 | built (9c94eefe): covered by FR-09 |
 | DA-09 | Declined, ii: a reader's edition by default (Display's “Verse and chapter numbers” and “Footnote letters” put it one switch away) | 4 | Both switches on by default | kept (9b7c10ed): both switches on by default |
 | DA-10 | Declined for now, iii: show the argument (a “Compare” switch), revisited with the word links | 4 | No Compare switch | kept (9b7c10ed): no Compare switch |
-| DA-11 | Declined where it is left, iv: “Notebook” doesn't become “Notes” | 9, 10 | Covered by NB-18 | open |
+| DA-11 | Declined where it is left, iv: “Notebook” doesn't become “Notes” | 9, 10 | Covered by NB-18 | kept (664b4526): the place is “Notebook,” its tab “Notes” |
 | DA-12 | Declined, v: one highlighter (“Color” kept the four highlighter colors and the six note markers) | 1 | Covered by CO-13 | built (c1bb5383, kept) |
 | DA-13 | Declined, vi: pages, not a scroll | 4 | Covered by WB-01 | kept (9b7c10ed): every chapter keeps its page; by WB-01 |
 | DA-14 | Declined, vii: retire the header while you read | 3 | The header stays on John 3 at 1440 | built (ec3378b6, kept) |

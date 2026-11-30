@@ -3706,6 +3706,88 @@ Entered by the run:
   agreed words name each line's menu and its reset (E189). Built: the menu
   alone. Recommendation: no double-click, since a thin line is easily
   double-clicked by accident while dragging.
+- **Q333. The Notebook's list, as drawn** (Phase 10; NB-05, NB-07).
+  (1) **The pane's row sticks**: “128 kept, in Bible order,” the commands
+  for what is chosen, and More stay at the pane's top while the rows
+  scroll, so the commands are in reach wherever the choice was made. Other
+  choice: the row scrolls away with the list. (2) **The field says
+  “Filter by words,”** its placeholder and its name, since it narrows the
+  list rather than searching (NB-05; the header's magnifier is Search).
+  Other choice: “Filter.” (3) **A row's small line leads with the
+  reference** (“John 3:16 · Note · Nov 1”): the drawing's line was the kind
+  and the date, but a list of words in Bible order needs to say where each
+  is. (4) **A changed pinned footnote says “Footnote changed Nov 1,”** not
+  “Text changed,” since its verse's words may be the same. Built: each as
+  described (`notebook-list.js`, `desk-notebook-place.mjs`). Cost: none.
+  Recommendation: as built.
+- **Q334. Choosing rows** (Phase 10; NB-08, NB-13, ST-74;
+  `desk-choose.mjs`). The list is a listbox, each row an option, so a link
+  inside a row (a reference in a note's words, “Text changed”) is out of the
+  Tab order, and More's “Open release note” is the keyboard's way to a
+  changed row's note. Shift with an arrow reaches, as in a file list;
+  Escape lets go, as does More's “Clear choice”; Ctrl+A chooses every row.
+  A chosen row takes the kit's chosen tint. **Only a plain choice moves the
+  LIT tab beside**: a Ctrl or Shift choice gathers rows without moving the
+  text under them. **Choosing a bookmark neither starts nor stops a
+  follow**, which stays the bookmark's own link in Notes. The chapter the
+  LIT tab shows wears a small dot in the mark's green beside its heading
+  (“you are here”). The note in the margin beside the moved text waits on
+  Q217. Other choice: a follow started by choosing a moving bookmark, which
+  would move it on a click meant to look. Cost: none. Recommendation: as
+  built.
+- **Q335. The commands for what is chosen** (Phase 10; NB-10, NB-28,
+  NB-31, ST-76; and the ledger's “where Print… sits”). Edit acts on one note
+  or bookmark, and Label… on bookmarks alone (E149); a command that can't
+  act is unavailable and says why. **Delete… asks in place** under the
+  pane's row, then removes every row chosen as one undoable change, with
+  the undo bar; for a pinned footnote its words are “Unpin the footnote.”
+  **Print… is in More**, whatever is chosen, and prints the list as
+  filtered, every row of it, through a copy only paper sees, so the screen
+  never changes. Other choice: a window asking before Delete…; Print…
+  beside the count. Cost: none. Recommendation: as built.
+- **Q336. “Changed since you marked it”** (Phase 10; NB-16, NB-17, NX-09,
+  CT-10). The notice heads the list while any publish has touched a marked
+  verse since it was marked: “Changed since you marked it: 3 · Show.” Show
+  (named “Show 3 rows changed since you marked them”) narrows the list to
+  those rows and counts as looking, which takes the sidebar's dot away. A
+  changed row's “Text changed Nov 1” is a link to that release note, which
+  opens in a new tab, since the release notes are a page outside Study.
+  Other choice: “View” for Show (CT-10 takes “Show” off headings, and this
+  is a button that narrows a list); the release note in this tab. Cost:
+  none. Recommendation: as built.
+- **Q337. The old address** (Phase 10; NB-30, ST-14). /notebook forwards
+  to `/study/?notebook` before anything draws, keeping its other
+  parameters and its anchor, which `notebookAnchor` opens: `#backup` the
+  Back up window, `#labels` Manage labels…, `#whats-new` “Changed since
+  you marked it,” and `#q=` the words. The place also answers a later
+  change of anchor (`hashchange`), so a help link followed while it is
+  open works. An old `?q=` query, which the site never wrote, isn't read.
+  Links to “Back up my notebook” stay `/study/?notebook#backup`. Without
+  scripts the page says “The Notebook is now in Study.” with “Open
+  Notebook,” and a meta refresh goes to the place without the anchor.
+  Other choice: Astro's `redirects`, whose static page drops the anchor
+  (as /notebook/help's does). Cost: none. Recommendation: as built.
+- **Q338. The ways in** (Phase 10; ST-69, CT-06, E176, E177). Notes'
+  “All 12 in the Notebook” opens the place in this tab, since it is now a
+  place of the same page; E176 opened /notebook in a new tab beside Study.
+  From a chapter's page it goes to Study, and Back returns. A collection's
+  “Add ▾” ends “From the Notebook” on its page (a link to the place) and
+  “From Notes” in its pane (a Notes tab beside). The header's Study menu
+  marks its Scripture row current on every /study address, the Notebook's
+  included, since a row is found by its path (`placeOf`); the sidebar
+  marks the open place. Other choice: the new tab kept; a Notebook row
+  current in the header. Cost: a header that reads the query, for the
+  second. Recommendation: as built.
+- **Q339. What the list leaves out** (Phase 10; NB-01, DK-5, D13 step 6).
+  The list hears no sheet's autosave, no collection, and no bookmark
+  moving as the reader reads, since it draws none of them, as the old
+  page's list ignored moves. **Searching collections by name went with the
+  page** (`collectionsNamed`, D13 step 6): a collection is a place in the
+  sidebar, and the words field filters records alone. /collections' intro
+  now names the Notebook's “Add to collection…” (it named “Collections…”
+  on a row in My Notebook). Other choice: a “Collections” group under the
+  words field. Cost: restoring `collectionsNamed` from history.
+  Recommendation: as built.
 
 ## Questions answered before the run
 
@@ -3857,7 +3939,10 @@ with its last commit when done; never delete a line.
   Q331; the docs audit's findings (/courses hidden, a sheet's two
   thirds, Luke 3 confirmed, and the record's gaps), d9fe99ca, with Q332;
   their ledger rows, BP-25 to BP-30, in the commit after)
-- [ ] Phase 10: The Notebook place
+- [x] Phase 10: The Notebook place (the Back up window and Manage
+  labels, b1d4a319; the place's list, choosing rows, and /notebook
+  forwarding, with the old page retired, 664b4526, with Q333 to Q339; the
+  note in the margin beside a chosen note waits on Q217)
 - [ ] Phase 11: Sheets, collections, and shared sheets
 - [ ] Phase 12: The Greek in Study
 - [ ] Phase 13: First visit, signing in, status, small screens, and the tours
