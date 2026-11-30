@@ -67,6 +67,8 @@ because nothing carried them there. This file is what carries them now.
    **The first is answered for iOS** (2026-11-24, the first entry
    below): the same 32 bytes in the iOS app and in Safari on a Mac.
    Android's half, and the other three, are still to come.
+   **iOS 26 too** (2026-11-30, the entry of that date from the iOS app):
+   the same 32 bytes on iPadOS 26.5 and in Safari on a Mac.
    **Android, 2026-11-29**: not run yet, and what it waits on (the entry
    of that date in the list).
 6. **BDR, you are second to answer when the service breaks**, after BVJ
@@ -578,6 +580,39 @@ because nothing carried them there. This file is what carries them now.
 
 ## The list
 
+### 2026-11-30, from the iOS app: one passkey gives the same secret on iPadOS 26.5
+
+**A note from BDR's iOS Claude, written for BDR to forward**, and carried
+here in full on BDR's yes by BDR's Claude. It adds iOS 26 to ask 5 and to
+`STUDY-DESK-ENCRYPTION.md`, “Still open,” 18. On 2026-11-24 the same was
+seen on iOS 27.3.
+
+**Yes: one passkey gave the same 32-byte secret in the app on iPadOS 26.5
+and in Safari.**
+
+| Where | Passkey (fingerprint) | Input | Secret (fingerprint) |
+|---|---|---|---|
+| The app, BDR's iPad mini, iPadOS 26.5, signing in to the preview (2026-11-29) | `1b1e10ceeb6e1ed8` | the plain 18 bytes, `f1f59edcb39d4a45` | `4929c65132659564` |
+| The same, read again twice with no service (2026-11-30) | `1b1e10ceeb6e1ed8` | the same | `4929c65132659564`, both times |
+| Safari 27.3 on BDR's Mac, macOS 27.3, on a `https://litbible.net` page (2026-11-30) | `1b1e10ceeb6e1ed8` | the same | `4929c65132659564` |
+
+A fingerprint is the first 8 bytes of SHA-256, as hex. The secret itself was
+never shown, logged, or kept. The app was a development build of the iOS
+branch.
+
+- **No change to the spec.** On iOS 26, as on 27, the app hands Apple the
+  plain 18 bytes and never hashes them.
+- The passkey's own flags say that it syncs and is backed up. The preview
+  accepted the sign-in, to an account that already existed.
+
+**Not covered:**
+
+- Making a passkey on iOS 26. This one already existed, and BDR doesn't
+  remember where it was made (possibly the Duo). So whether iOS 26 also
+  gives the secret when a passkey is made, as iOS 27.3 did, isn't known.
+- Safari on an iPhone or iPad itself. Both days used Safari on the Mac.
+- “Still open” 19 to 21, and Android's half of 18.
+
 ### 2026-11-30, the page at Android's return address for Apple
 
 **The website's page at `https://litbible.net/app/sign-in/apple/` is
@@ -831,7 +866,8 @@ advised BDR to look at them once the spare key's wording is in.
 
 **Still to come from BDR**: the rest of ask 21 part 1; asks 6 and 10, the
 rollback; ask 12, Apple's new key, the Services ID, and Google's remaining
-steps; a passkey's secret on iOS 26, and Android's half of ask 5.
+steps; a passkey's secret on iOS 26 (**since seen**: the entry of 2026-11-30
+from the iOS app), and Android's half of ask 5.
 
 ### 2026-11-29, from the apps: draft 3, the reinstall guard, and Android's return address for Apple
 
@@ -1492,7 +1528,8 @@ on a device; the run above used the Lab, which sends the same requests.
   reader signs in again, and nothing is lost. iOS asks for no change.
 
 *Also seen on iOS 26:* the Keychain self-test passed (28 checks, 0
-failed). *Still to see:* one passkey's secret on iOS 26, compared with
+failed). *Still to see (the first seen since, 2026-11-30):* one passkey's
+secret on iOS 26, compared with
 Safari's (it was the same on iOS 27, 2026-11-24); a device left locked
 after a restart; the new Apple key before production; and production's
 client ids, when production is turned on.
