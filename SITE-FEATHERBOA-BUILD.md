@@ -4192,6 +4192,36 @@ Entered by the run:
   head on page 1 (an `@page :first` rule), since the title stands under
   it; the sheet's passages in the head; the head in the saved files too.
   Recommendation: as built.
+- **Q363. The Collection tab's first line** (ST-43; 81bf5e13;
+  `collections/collection-beside.js`). ST-43 words it for a sheet in the
+  collection, “The collection this sheet is in,” over “Open Advent
+  series,” the collection's place. A sheet's place can also hold a
+  collection the sheet isn't in: a tab kept after the sheet was taken out
+  of it, and later one opened beside it on purpose. Meanwhile that line
+  reads “A collection this sheet isn’t in,” over the same link, and turns
+  to the other the moment the sheet goes in or comes out. Other choices:
+  the collection's name alone, for both; or no first line for one the
+  sheet isn't in. Recommendation: as built.
+- **Q364. Another sheet in the Collection tab** (ST-38, ST-44; 81bf5e13;
+  `desk-collection-sheet.mjs`'s `only`, `collection-beside.js`). A
+  collection can hold other sheets, and a sheet can't go onto a sheet.
+  Meanwhile another sheet's row is offered as the collection's own “Add to
+  sheet…” offers it: it goes on as a Leader only line naming it, “Also in
+  this collection: the sheet ‘Echo study.’” The notice says why it went on
+  that way: “1 part added from Works and trust. 1 sheet wasn’t added; it is
+  a sheet of its own.” That notice shows only when a sheet was named or
+  something was left out; otherwise what was added is only announced.
+  Other choices: draw another sheet's row as this sheet's is, shown but not
+  offered; or leave other sheets out of the tab. Recommendation: as built.
+- **Q365. Which collection a sheet in several opens beside** (ST-41;
+  `openingPlace`, built in 9d; `memberOf` in `desk-page.js`). ST-41 says
+  the one the reader came from, else the one the sheet was added to last.
+  A collection's members carry no date, and the record format is frozen.
+  Meanwhile the collection changed last stands for it (its `modified`), so
+  one renamed or added to since comes first. Checked in Chrome from each
+  way in: the sidebar and All sheets the first time, a collection's place
+  always, and a sheet in none with one pane. Other choice: a date on each
+  member, a change to the format after launch. Recommendation: as built.
 
 ## Questions answered before the run
 
@@ -4369,7 +4399,10 @@ with its last commit when done; never delete a line.
   after; a shared sheet as a place of Study, with Import into it,
   04ed2db4, the paper's parts on Study's page and Import a sheet file,
   c0e79082, and a sheet's running head and footer, 298e6ebc, their record
-  in the commit after; queue Q340 to Q362)
+  in the commit after; the Collection tab beside a sheet, its rows added or
+  dragged onto the page, 81bf5e13, its record, with each way into a sheet's
+  place checked (ST-40, ST-41) and the lists' rows set from the left, in
+  the commit after; queue Q340 to Q365)
 - [ ] Phase 12: The Greek in Study
 - [ ] Phase 13: First visit, signing in, status, small screens, and the tours
 - [ ] Phase 14: The launch switch

@@ -779,6 +779,7 @@ html.desk-ws--moving * {
 .desk-nb__row {
   display: flex;
   flex-direction: column;
+  align-items: stretch; /* the kit's row centers; a short name and the small line read from the left */
   gap: var(--space-1);
   padding: var(--space-2) var(--space-3);
   text-align: start;
