@@ -4034,6 +4034,68 @@ Entered by the run:
   as a dimmed pane count says “Needs a wider window” (“Panes of tabs”).
   Other choice: /sheets' whole sentences under the line, which make More
   wide or tall for one line. Recommendation: as built.
+- **Q351. The lists' places and their addresses** (ST-14, HD-18, NB-11;
+  f8017c62; `desk-study.mjs`, `place-pane.js`). The record has the
+  sidebar's “All sheets” and “All collections” open lists of their own,
+  and ST-14 brings /sheets' and /collections' addresses into Study, but it
+  names no address for a list. Meanwhile: each list is a place of Study,
+  with a kind of its own (`sheet-list`, `collection-list`) and an address,
+  `/study/?sheets` and `/study/?collections`, which the header's “Sheets”
+  and “Collections” open. A list keeps nothing (no tabs, no count), as the
+  Trash keeps none, so it is drawn again from its address. A sheet or a
+  collection opened from it becomes the place in the same pane, and Back
+  is the list again. `&new` opens a list with its templates, or with its
+  New collection form. Other choice: a list as a view inside a sheet's or
+  a collection's place, with no address, as it was before 11d.
+  Recommendation: as built.
+- **Q352. A place whose sheet or collection is gone** (ST-14; f8017c62,
+  1bafe95a). A sheet or collection can be deleted in another tab, and an
+  old link can name one long gone; since /sheets and /collections forward,
+  such links land in Study. Meanwhile: a sheet's place shows the list of
+  sheets in its pane, and the line names the group alone; a collection's
+  place says “Collection not found,” with “All collections” above it, and
+  the line and the tab's title still call it “Untitled collection.” Both
+  keep the id in the address. Other choice: either place becomes its list
+  (`/study/?sheets`, `/study/?collections`), replacing the address, so a
+  reload and Back show the list too. Recommendation: the other choice, built
+  with 11e's collection place, so the two are alike.
+- **Q353. What /sheets still hosts** (ST-14, SH-40, SH-42; 1bafe95a;
+  `sheets.astro`, `sheet-page.js`). ST-14 moves /sheets' addresses into
+  Study, but three things live only on /sheets: the presenter view's window
+  (`&view=presenter`, which Present's “Presenter view” opens), the Sheets
+  tour (`?sheet-tour`, which SH-40 rewrites for Study in Phase 13), and a
+  shared sheet (`#share1.`, which SH-42 brings to Study on a computer, the
+  next step of 11d). Meanwhile: /sheets forwards every other address before
+  it draws (`data-forwarding` keeps `sheet-page.js` from writing history,
+  which would cancel the forwarding). The tour runs on /sheets' old views,
+  as it did, and ends in Study's list; the tour's offer on a first visit,
+  which came with /sheets' list, waits for Phase 13. Other choices: keep
+  /sheets whole until Phase 13, with two editors meanwhile; or give the
+  presenter's window a /study address now. Recommendation: as built, the
+  presenter's window and a phone's shared sheet (11f) staying on /sheets
+  for good, since neither needs Study's panes.
+- **Q354. A collection's Print waits for 11e** (ST-14; 1bafe95a;
+  `collection-pane.js`, `collection-view.js`). The collections page had
+  Print, and Study's collection place had “Open on its own page” (a new
+  tab) where Print would be, since a print from Study prints Study's page.
+  With /collections forwarding to the place, that link would come back to
+  Study. Meanwhile: the place's buttons are Add, Add to sheet…, Rename…,
+  and Delete, with no Print, and the help page says nothing of printing a
+  collection. The page's code (`collection-page.js`, `desk-gate.js`'s
+  `[data-collections-page]` branch, `styles/pages/collections.css`) stays,
+  reached only by its tests, until 11e takes what it needs and removes the
+  rest. Other choice: keep /collections/?id= as a page for printing alone,
+  which the place's Print opens in a new tab. Recommendation: as built,
+  11e printing a collection from its place as a sheet's Print… does.
+- **Q355. “Open sheet”** (CT-05; 1bafe95a; `sheet-link.js`,
+  `search-sheet.js`). The undo bar's link read “Open the sheet,” and
+  /search's line, after its Select added to a sheet, offered “Open the
+  sheet” (on /sheets) or “open it in Study.” Meanwhile: “Open sheet,” made
+  one way (`sheetLink`), opens the sheet's place: in the same tab on
+  /study, in a new tab elsewhere. /search's line has the one link, “Open
+  sheet,” to Study in the same tab. “Open the collection” keeps its words
+  until 11e renames a collection's commands. Other choice: “Open in Study.”
+  Recommendation: as built.
 
 ## Questions answered before the run
 
@@ -4205,7 +4267,10 @@ with its last commit when done; never delete a line.
   a sheet's copies by name, the Add row, and “Sheets,” cb81ec46, and its
   row in Study, with Print…, Share…, Present, and More, the paper's and
   present mode's stylesheets split from /sheets' own, dab8ce83, their
-  record in the commit after; queue Q340 to Q350)
+  record in the commit after; all sheets and all collections as places of
+  Study, f8017c62, and /sheets and /collections forwarding there, with a
+  sheet presented by its address, 1bafe95a, their record in the commit
+  after; queue Q340 to Q355)
 - [ ] Phase 12: The Greek in Study
 - [ ] Phase 13: First visit, signing in, status, small screens, and the tours
 - [ ] Phase 14: The launch switch
