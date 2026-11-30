@@ -24,6 +24,29 @@ places"), not a tab in a desk pane: alone, its page at true size; beside a
 pane of The LIT, Search, Notes, a collection, or another sheet, it scales
 down to 80% and then reflows. Until it is built, the rules here hold.
 
+**Built so far: a sheet is drawn as its page** (Phase 11a; `sheet-editor.js`,
+`desk-sheet-page.css`). Under the sheet's row, **the copies bar**: kit tabs,
+"Leader’s copy" and "Participant’s copy" (which copy the page shows is the
+editor's alone, never stored), with the template's name and the saved line at
+its right. Then **the desk**, a tinted surface holding the size row, the
+template's description (the app's note, never on the page), **the page**, the
+add row, and the License card. The page is white paper at the reader's paper's
+width, height, and margins (`PAPERS`, `lit-sheet-paper`, set on the desk as
+`--sheet-paper-*`), its head (title, subtitle, the leader's line) and parts
+set as they print, in print's points. **The part last focused or pressed is
+chosen** (`choose` in `sheet-cards.js`, `data-chosen`): its green bar and
+its controls line show, the line laid over the part above, never in the
+flow, so choosing moves no words. **The controls line holds the part's own
+settings**: a passage's Blank and Unblank and its Blanks and Footnotes
+floats (`floatTool` in `part-cards.js`; `createPassageBody`'s `place`
+puts the boxes there), a question's or a space's "Lines to write on,"
+Leader only, the minutes, Move, and Remove. A Leader only part carries a
+"Leader only" tag where the leader's paper prints it, and **the
+participant's copy leaves out Leader only parts, answers, and the leader's
+line, and draws a blank as the line it prints as**. The page's scaling
+beside a pane, its pages, the formatting bar, and the row are still to
+come; where the rules below disagree with the page, the page holds.
+
 ## The sheet editor runs on `document.execCommand`
 
 **The sheet editor runs on `document.execCommand`** (12 calls through
@@ -861,7 +884,8 @@ M5, M9, S8 and "Order of work", 3k). Four things to know:
   above a sheet's parts** (E84; BVJ, 2026-11-10: the chooser's line is gone
   by the time the parts are on screen): each built-in template's `about`
   (who it is for, how a session moves, what lands on the page; none for
-  Blank canvas), between the subtitle and the first part, with a × that
+  Blank canvas), on the desk above the page since Featherboa's Phase 11a
+  (between the subtitle and the first part before), with a × that
   hides it on that sheet. **It is drawn as a notice from the app, never as
   the sheet's own words** (E86): the tint, green left rule and rounded right
   corners of /sheets' “what prints” notice, so keep it that way. `templateAbout(sheet)` decides, and **only

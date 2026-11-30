@@ -17,6 +17,7 @@ import { sheetHtmlForShow } from "../../../lib/desk-sheet-copy.mjs";
 import { SHEET_LIMITS } from "../../../lib/desk-sheet-format.mjs";
 import { moveModule, updateModule } from "../../../lib/desk-sheets.mjs";
 import { keyTermsPlacement } from "../../../lib/desk-sheet-templates.mjs";
+import { passageReference } from "../../../lib/desk-sheet-passages.mjs";
 import { createKeyTermsBody, createPassageBody } from "./sheet-lit.js";
 import { createSheetText } from "./sheet-text.js";
 import { buttons, describe, make } from "../dom.js";
@@ -120,13 +121,43 @@ export function cardBody(host, card, m) {
 const updater = (host, m) => (fields, announce) => host.change((s) => updateModule(s, m.id, fields, host.opCtx()), { announce });
 
 function passageCard(host, card, m) {
+  // Its reference on the page, as the paper's heading over the words; the
+  // controls line names the part to a screen reader, so this is for the eye.
+  const ref = make("p", "desk-sheet__passage-ref", passageReference(m));
+  ref.setAttribute("aria-hidden", "true");
   const body = make("div");
-  card.append(body);
+  card.append(ref, body);
+  const tools = card.querySelector(".desk-sheet__module-tools");
   if (host.showPassage) {
     const go = button("Show in the LIT", "desk-sheet__btn desk-sheet__btn--quiet desk-sheet__show");
     go.addEventListener("click", () => host.showPassage({ bookKey: m.bookKey, chapter: m.chapter, verse: m.verse }));
-    card.querySelector(".desk-sheet__module-tools").prepend(go);
+    tools.prepend(go);
   }
+  // Its Blanks and Footnotes are floats from the controls line, and Blank and
+  // Unblank sit in the line itself, so the page holds only what prints.
+  const id = (what) => `deskSheet${what}-${host.idSuffix}-${m.id}`;
+  const blanks = floatTool("Blanks", id("Blanks"), "The words left blank in this passage, and their hints");
+  const notes = floatTool("Footnotes", id("Notes"), "Which of this passage’s footnotes print");
+  const pair = [blanks, notes];
+  for (const f of pair) f.onOpen = () => pair.forEach((g) => g !== f && g.close(false));
+  const actions = make("span", "desk-sheet__blank-tools");
+  const passageTools = make("span", "desk-sheet__passage-tools");
+  passageTools.append(actions, blanks.el, notes.el);
+  passageTools.hidden = true;
+  tools.prepend(passageTools);
+  const place = (boxes) => {
+    passageTools.hidden = !boxes;
+    if (!boxes) {
+      pair.forEach((f) => f.close(false));
+      return;
+    }
+    // Moved only when they aren't there yet: moving a box that holds focus
+    // would drop it to the page.
+    if (boxes.blanks.parentNode !== blanks.float) blanks.float.append(boxes.blanks);
+    if (boxes.notes.parentNode !== notes.float) notes.float.append(boxes.notes);
+    if (boxes.actions && boxes.actions.parentNode !== actions) actions.append(boxes.actions);
+    actions.hidden = !boxes.actions;
+  };
   const inst = createPassageBody({
     m,
     readOnly: host.readOnly(),
@@ -134,9 +165,72 @@ function passageCard(host, card, m) {
     update: updater(host, m),
     fill: (fields) => host.change((s) => updateModule(s, m.id, fields, host.opCtx()), { quiet: true }),
     say: host.say,
+    place,
   });
   body.replaceWith(inst.el);
-  return inst;
+  return {
+    ...inst,
+    // A float left open is closed with its card, so its listener goes too.
+    destroy: () => {
+      pair.forEach((f) => f.close(false));
+      inst.destroy?.();
+    },
+  };
+}
+
+/**
+ * A control in a chosen part's controls line that opens a float under it (a
+ * passage's Blanks and Footnotes; Featherboa's page): the kit's plain button,
+ * a disclosure (`aria-expanded`, `aria-controls`), and the float, which
+ * closes on Escape (focus back to the button), on a press outside it, and
+ * when focus leaves the part. `onOpen` hears it open.
+ */
+function floatTool(label, id, description) {
+  const el = make("span", "desk-sheet__float-host");
+  const toggle = button(label, "desk-sheet__btn desk-sheet__btn--quiet desk-sheet__float-btn");
+  toggle.setAttribute("aria-expanded", "false");
+  toggle.setAttribute("aria-controls", id);
+  toggle.title = description;
+  const float = make("div", "desk-sheet__float");
+  float.id = id;
+  float.hidden = true;
+  float.setAttribute("role", "group");
+  float.setAttribute("aria-label", label);
+  el.append(toggle, float);
+  const tool = { el, float, onOpen: null, open: () => set(true), close: (refocus) => set(false, refocus) };
+  const outside = (e) => {
+    if (!el.contains(e.target)) set(false);
+  };
+  function set(open, refocus = false) {
+    if (open === !float.hidden) return;
+    float.hidden = !open;
+    toggle.setAttribute("aria-expanded", String(open));
+    if (open) {
+      tool.onOpen?.();
+      document.addEventListener("pointerdown", outside, true);
+    } else {
+      document.removeEventListener("pointerdown", outside, true);
+      if (refocus) toggle.focus();
+    }
+  }
+  toggle.addEventListener("click", () => set(float.hidden));
+  el.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || float.hidden) return;
+    e.preventDefault();
+    e.stopPropagation();
+    set(false, true);
+  });
+  // Focus leaving the part closes it; a redraw that drops focus for a moment
+  // (to the page) doesn't, since the passage puts it back.
+  el.addEventListener("focusout", () => {
+    setTimeout(() => {
+      const at = document.activeElement;
+      if (float.hidden || !at || at === document.body) return;
+      const part = el.closest(".desk-sheet__module");
+      if (part ? !part.contains(at) : !el.contains(at)) set(false);
+    });
+  });
+  return tool;
 }
 
 function keyTermsCard(host, card, m) {
@@ -298,7 +392,13 @@ function questionCard(host, card, m) {
   // accessible name already says this, so the label is hidden from it.
   const answerLabel = make("p", "desk-sheet__field-label", "Answer (leader’s version only)");
   answerLabel.setAttribute("aria-hidden", "true");
-  card.append(q.el, answerLabel, a.el, lines.el, ruled);
+  // On the page the answer is set as the leader's paper sets it, and the
+  // participant's copy leaves it out.
+  a.el.classList.add("desk-sheet__answer");
+  // How many lines print is set from the part's controls line; the page
+  // shows only the lines themselves.
+  toolsOf(card).prepend(lines.el);
+  card.append(q.el, answerLabel, a.el, ruled);
   return Object.assign(group(q, a, lines), { fields: { html: q, answer: a } });
 }
 
@@ -309,6 +409,10 @@ function spaceCard(host, card, m) {
   const lines = linesField(host, m, { min: 1, max: SHEET_LIMITS.spaceLines, label: "Lines to write on", onLines: preview });
   preview(m.lines);
   ruled.setAttribute("aria-hidden", "true");
-  card.append(lines.el, ruled);
+  toolsOf(card).prepend(lines.el);
+  card.append(ruled);
   return lines;
 }
+
+/** A card's controls line (sheet-cards.js's head), where a part's own settings go. */
+const toolsOf = (card) => card.querySelector(".desk-sheet__module-tools") ?? card;

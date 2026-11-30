@@ -52,7 +52,14 @@ const NEW = [
   // Scripture's panes of tabs on Study (Phase 9b).
   "src/styles/desk-panes.css",
   "src/styles/desk-frame.css",
+  // A sheet's page, but for the page's own rules, which keep the paper's
+  // points (Phase 11a; `onPaper`).
+  "src/styles/desk-sheet-page.css",
 ];
+
+/** The page a sheet is edited on stands for the paper (desk-sheet-page.css),
+ *  so a rule whose every selector starts at it keeps print's points. */
+const onPaper = (rule) => splitTop(rule, ",").every((sel) => /^\.desk-sheet__page\b/.test(sel));
 
 /** Stylesheets a later phase redraws: Study's own and its pages' (Phases 9
  *  to 11), and print, which keeps its points (Phase 8). tokens.css defines
@@ -131,6 +138,7 @@ test("every gap, padding, and margin in the new stylesheets is a step on the sca
   const bad = [];
   for (const rel of NEW) {
     for (const d of declarations(readFileSync(join(repo, rel), "utf8"))) {
+      if (onPaper(d.context[d.context.length - 1] || "")) continue;
       const why = offScale(d.prop, d.value);
       if (why) bad.push(`${rel}:${d.line} ${d.prop}: ${d.value} (${why})`);
     }

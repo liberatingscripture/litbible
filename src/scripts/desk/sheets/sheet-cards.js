@@ -93,6 +93,16 @@ function focusedHeadControl(cardEl) {
 export function createSheetCards(host) {
   const { cards, cardHost, idSuffix } = host;
   let list = null;
+  // The part chosen on the page (Featherboa's Phase 11): the one last focused
+  // or pressed, whose green bar and controls line show until another part is
+  // chosen or the page is pressed outside every part.
+  let chosen = null;
+
+  /** Choose a part by its id, or none; each card says so as `data-chosen`. */
+  function choose(id) {
+    chosen = id ?? null;
+    for (const [key, card] of cards) card.el.toggleAttribute("data-chosen", key === chosen);
+  }
   // The gap pill that takes Tab (DK6-1): the one last focused, else the
   // first part's.
   let gapStop = null;
@@ -121,8 +131,13 @@ export function createSheetCards(host) {
     const card = make("div", `desk-sheet__module desk-sheet__module--${known ? m.type : "unknown"}`);
     card.setAttribute("role", "listitem");
     card.dataset.moduleId = m.id;
-    card.addEventListener("focusin", () => host.worked(m.id));
-    card.addEventListener("pointerdown", () => host.worked(m.id));
+    card.toggleAttribute("data-chosen", chosen === m.id);
+    const work = () => {
+      host.worked(m.id);
+      if (chosen !== m.id) choose(m.id);
+    };
+    card.addEventListener("focusin", work);
+    card.addEventListener("pointerdown", work);
     const head = make("div", "desk-sheet__module-head");
     const grip = make("span", "desk-sheet__grip");
     grip.setAttribute("aria-hidden", "true");
@@ -162,7 +177,24 @@ export function createSheetCards(host) {
       tools.append(up, down, remove);
     }
     head.append(tools);
-    card.append(head);
+    // A leader-only part says so where the leader's paper prints its tag, and
+    // the participant's copy leaves it out (`data-leader-only`). The words are
+    // for the eye: the Leader only box in the controls line says it to a
+    // screen reader.
+    const only = make("p", "desk-sheet__only", "Leader only");
+    only.setAttribute("aria-hidden", "true");
+    const markLeader = (next) => {
+      const on = next.leaderOnly === true && m.type !== "pageBreak";
+      card.toggleAttribute("data-leader-only", on);
+      only.hidden = !on;
+    };
+    markLeader(m);
+    const showHead = setHead;
+    setHead = (next) => {
+      showHead?.(next);
+      markLeader(next);
+    };
+    card.append(head, only);
 
     const inst = cardBody(cardHost, card, m);
 
@@ -296,6 +328,7 @@ export function createSheetCards(host) {
     });
     for (const [id, card] of cards) {
       if (seen.has(id)) continue;
+      if (chosen === id) chosen = null;
       if (host.insertForm()?.after === id) host.forgetForm();
       card.inst?.destroy?.();
       card.el.remove();
@@ -347,6 +380,7 @@ export function createSheetCards(host) {
     for (const card of cards.values()) card.inst?.destroy?.();
     cards.clear();
     gapStop = null;
+    chosen = null;
   }
 
   // ---- dragging into order ----
@@ -402,5 +436,5 @@ export function createSheetCards(host) {
     el.addEventListener("dragend", end);
   }
 
-  return { makeList, draw, syncGapStop, settled, clear, list: () => list };
+  return { makeList, draw, syncGapStop, settled, clear, choose, list: () => list };
 }

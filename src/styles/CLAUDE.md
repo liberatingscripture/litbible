@@ -737,6 +737,14 @@
   notice's. `boot.js` adds it as `style[data-desk-frame]`.
   It keeps the kit's sizes, as the header does, so it doesn't follow the
   Display tray's size (`--desk-ui`); the two tests hold it whole.
+- **A sheet's page has its own too, `desk-sheet-page.css`** (Phase 11a;
+  `src/scripts/desk/sheets/CLAUDE.md`): the copies bar, the desk, the page,
+  a part as it prints, the chosen part's bar and controls line, and the
+  floats. `boot.js` adds it last, as `style[data-desk-sheet-page]`, so its
+  rules win a tie with the cards' in `desk.css`. **A rule whose every
+  selector starts at `.desk-sheet__page` stands for the paper and keeps
+  print's points** (`onPaper` in `featherboa-sizes` and
+  `featherboa-spacing`); everything else in it is held to the tokens.
 
 ## Site 2.0 is gone
 

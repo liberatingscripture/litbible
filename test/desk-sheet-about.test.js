@@ -58,13 +58,17 @@ async function editorOn(sheet) {
 const from = (id) => createSheet({ title: "Study", template: id, modules: templateModules(id) }, opCtx());
 const bibleStudy = TEMPLATES.find((t) => t.id === "bible-study");
 
-test("a sheet from a template says what the template is for, between its title and its parts", async () => {
+test("a sheet from a template says what the template is for, on the desk above its page", async () => {
   const box = await editorOn(from("bible-study"));
   assert.equal(box.hidden, false);
   assert.equal(box.getAttribute("role"), "note");
   assert.equal(box.querySelector("p").textContent, `${bibleStudy.name}. ${bibleStudy.about}`);
-  const order = [...editor.el.querySelectorAll(".desk-sheet__subtitle, .desk-sheet__about, .desk-sheet__modules")].map((n) => n.className);
-  assert.deepEqual(order, ["desk-sheet__subtitle", "desk-sheet__about", "desk-sheet__modules"]);
+  // The app's note, not the sheet's words (E86), so it lies on the desk
+  // over the page that holds the title and the parts (Phase 11a).
+  const order = [...editor.el.querySelectorAll(".desk-sheet__about, .desk-sheet__subtitle, .desk-sheet__modules")].map((n) => n.className);
+  assert.deepEqual(order, ["desk-sheet__about", "desk-sheet__subtitle", "desk-sheet__modules"]);
+  assert.ok(!box.closest(".desk-sheet__page"), "not on the page");
+  assert.ok(editor.el.querySelector(".desk-sheet__page").contains(editor.el.querySelector(".desk-sheet__modules")), "the parts are");
   assert.equal(box.querySelector("button").getAttribute("aria-label"), "Hide this description");
 });
 

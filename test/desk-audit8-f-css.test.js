@@ -47,9 +47,10 @@ function rule(selector) {
 test("the Sheets editor's text fields take --field-border (XA8-2, BA144)", () => {
   // Every field's edge is the kit's: --field-border, all the way round.
   assert.match(kitLook(".kit-field"), /border:\s*1px solid var\(--field-border\)/);
-  // The minutes, the sheet's Text size select (E101) and the hint's, and
-  // Title and Subtitle (a whole edge since E89; they had a bottom line only).
-  takes("field", [".desk-sheet__minutes input", ".desk-sheet__hint", ".desk-sheet__size-select", ".desk-sheet__hint-text", ".desk-sheet__title", ".desk-sheet__subtitle"]);
+  // The minutes, the sheet's Text size select (E101) and the hint's. Title
+  // and Subtitle left the fields in Phase 11a: the page sets them as they
+  // print, edited in place (desk-sheet-page.css).
+  takes("field", [".desk-sheet__minutes input", ".desk-sheet__hint", ".desk-sheet__size-select", ".desk-sheet__hint-text"]);
   // The rich text editor is a field with its toolbar inside, which the kit
   // has no level for, so it draws the field's edge itself.
   assert.match(rule(".desk-rich-editor"), /border:\s*1px solid var\(--field-border\)/);

@@ -11,7 +11,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { styleSources, declarations } from "./helpers/featherboa-css.mjs";
+import { styleSources, declarations, splitTop } from "./helpers/featherboa-css.mjs";
 
 /** Stylesheets a later phase redraws: its number. */
 const LATER = new Map([
@@ -32,7 +32,13 @@ const WHOLE = new Set([
   // Scripture's panes of tabs (Phase 9b).
   "src/styles/desk-panes.css",
   "src/styles/desk-frame.css",
+  // A sheet's page (Phase 11a).
+  "src/styles/desk-sheet-page.css",
 ]);
+
+/** The page a sheet is edited on stands for the paper (desk-sheet-page.css),
+ *  so a rule whose every selector starts at it keeps print's points. */
+const onPaper = (rule) => splitTop(rule, ",").every((sel) => /^\.desk-sheet__page\b/.test(sel));
 
 /** Sizes that aren't text's, with why. */
 const NOT_TEXT = new Map([
@@ -72,6 +78,7 @@ function offList() {
       if (d.context.some((c) => /^@media print|^@page/.test(c) || /@media[^{]*\bprint\b/.test(c))) continue;
       const rule = d.context[d.context.length - 1] || "";
       if (!WHOLE.has(rel) && LATER_RULE.test(rule)) continue;
+      if (onPaper(rule)) continue;
       const value = (d.prop === "font" ? shorthandSize(d.value) : d.value.trim())?.replace(/\s*!important$/, "");
       if (value === null || value === undefined) continue;
       if (NOT_TEXT.get(rule) === value) continue;

@@ -398,18 +398,29 @@ function wordingNotice(view, mod, { readOnly, update }) {
  * @returns {{ el: HTMLElement, update: (m: object) => void, sheetChanged: () => void,
  *   hasFocus: () => boolean, destroy: () => void }}
  */
-export function createPassageBody({ m, readOnly, getSheet, update, say, fill = null }) {
+export function createPassageBody({ m, readOnly, getSheet, update, say, fill = null, place = null }) {
   const el = make("div", "desk-sheet__passage");
   el.append(make("p", "desk-sheet__status", "Reading the passage…"));
   let gone = false;
   let mod = m;
   let view = null;
   let words = null; // { el, base }
-  let blanksBox = null;
-  let notesBox = null;
-  let notesOpen = false;
+  // The passage's Blanks and its footnote list, made once and filled at each
+  // draw. With `place` (Featherboa's page: the chosen part's controls line)
+  // they go where it puts them, with Blank and Unblank and the line saying
+  // why a blank wasn't made in a box of their own (`actionsBox`), and the
+  // footnote list shows whole; without it they follow the words, as before.
+  const blanksBox = make("div", "desk-sheet__blanks");
+  // In its float the list is always shown, under a line that says what
+  // prints; without one it folds under a summary, as before.
+  const notesBox = make(place ? "div" : "details", "desk-sheet__notes");
+  const actionsBox = place ? make("span", "desk-sheet__blank-actions") : null;
   let blankNote = null; // under the Blanks heading: why a blank wasn't made
   let seq = 0;
+  /** Whether a node is the passage's: its words, or its Blanks, footnotes or buttons wherever they were put. */
+  const holds = (node) => Boolean(node) && [el, blanksBox, notesBox, actionsBox].some((box) => box?.contains(node));
+  /** Where focus is found again after a draw: the whole part, where the boxes are placed in it. */
+  const focusRoot = () => (place ? el.closest(".desk-sheet__module") ?? el : el);
 
   const ownBlanks = () => (view ? locateBlanks(view, mod) : []);
 
@@ -430,11 +441,12 @@ export function createPassageBody({ m, readOnly, getSheet, update, say, fill = n
     const inputs = notesInputs();
     const [v, blanks] = await Promise.all([readPassage(mod), sheetPrintingBlanks(getSheet())]);
     if (gone || n !== seq) return;
-    const focusKey = el.contains(document.activeElement) ? document.activeElement?.dataset.focusKey : null;
+    const focusKey = holds(document.activeElement) ? document.activeElement?.dataset.focusKey : null;
     blankRanges.delete(el);
     if (!v.ok) {
       view = null;
       el.replaceChildren(make("p", "desk-sheet__status", v.message));
+      place?.(null);
       drawBlankHighlight();
       return;
     }
@@ -446,13 +458,14 @@ export function createPassageBody({ m, readOnly, getSheet, update, say, fill = n
     if (!words) {
       box.append(make("p", "desk-sheet__status", readOnly ? UNREAD_PASSAGE : UNREAD_PASSAGE_STEP));
       el.replaceChildren(box);
+      place?.(null);
       return;
     }
     box.append(words.el);
     if (!readOnly && words.base != null) {
       // An instruction, drawn as the sheet's other notes are, so it never
-      // reads as more of the passage (E129).
-      box.append(make("p", "desk-sheet__how", "Click a word, double-click it, or drag across words to choose them. With the keyboard: Tab to the passage, move by word with the left and right arrows and by line with up and down (Shift extends), and press Enter to blank them, or to unblank words that are already blank."));
+      // reads as more of the passage (E129); on the page, with the Blanks.
+      if (!place) box.append(howNote());
       armWordCursor();
     }
     if (v.check.state === "changed") {
@@ -464,16 +477,22 @@ export function createPassageBody({ m, readOnly, getSheet, update, say, fill = n
       const fields = freshCopy(v.chapter, mod, v.contentVersion);
       if (fields) fill(fields);
     }
-    blanksBox = make("div", "desk-sheet__blanks");
-    notesBox = make("details", "desk-sheet__notes");
-    notesBox.open = notesOpen;
-    notesBox.addEventListener("toggle", () => { notesOpen = notesBox.open; });
-    el.replaceChildren(box, blanksBox, notesBox);
+    if (place) {
+      el.replaceChildren(box);
+      place({ blanks: blanksBox, notes: notesBox, actions: readOnly ? null : actionsBox });
+    } else {
+      el.replaceChildren(box, blanksBox, notesBox);
+    }
     drawBlanks();
     ++notesSeq; // a list still being worked out is out of date now
     paintNotes(blanks, inputs, null);
     // A removed blank's row is gone: focus goes to the button that makes one.
-    restoreFocus(el, focusKey, "blank-selection");
+    restoreFocus(focusRoot(), focusKey, "blank-selection");
+  }
+
+  /** How to choose words to blank, by pointer and by keyboard (E129). */
+  function howNote() {
+    return make("p", "desk-sheet__how", "Click a word, double-click it, or drag across words to choose them. With the keyboard: Tab to the passage, move by word with the left and right arrows and by line with up and down (Shift extends), and press Enter to blank them, or to unblank words that are already blank.");
   }
 
   function markBlanks(located) {
@@ -779,6 +798,10 @@ export function createPassageBody({ m, readOnly, getSheet, update, say, fill = n
     blanksBox.replaceChildren();
     const head = make("div", "desk-sheet__lit-head");
     head.append(make("span", "desk-sheet__lit-title", "Fill in the blank"));
+    // On the page Blank and Unblank are in the part's controls line, one
+    // press from the words, and the line says why a blank wasn't made.
+    const buttonsAt = actionsBox ?? head;
+    actionsBox?.replaceChildren();
     if (!readOnly) {
       const pick = button("Blank");
       pick.dataset.focusKey = "blank-selection";
@@ -786,17 +809,23 @@ export function createPassageBody({ m, readOnly, getSheet, update, say, fill = n
       // Keep the selection: pressing the button would otherwise clear it first.
       pick.addEventListener("mousedown", (e) => e.preventDefault());
       pick.addEventListener("click", blankSelection);
-      head.append(pick, describe(pick, "Leaves the words you’ve chosen in this passage blank on the participant’s version."));
+      buttonsAt.append(pick, describe(pick, "Leaves the words you’ve chosen in this passage blank on the participant’s version."));
       const unpick = button("Unblank");
       unpick.dataset.focusKey = "fill-in-selection";
       unpick.title = "Print the blanked words you’ve chosen in this passage in full again";
       unpick.addEventListener("mousedown", (e) => e.preventDefault());
       unpick.addEventListener("click", fillInSelection);
-      head.append(unpick, describe(unpick, "Prints the blanked words you’ve chosen in this passage in full again, on the participant’s version too."));
+      buttonsAt.append(unpick, describe(unpick, "Prints the blanked words you’ve chosen in this passage in full again, on the participant’s version too."));
     }
-    blankNote = make("p", "desk-sheet__empty");
+    blankNote = make(actionsBox ? "span" : "p", "desk-sheet__empty");
     blankNote.hidden = true;
-    blanksBox.append(head, blankNote);
+    if (actionsBox) {
+      actionsBox.append(blankNote);
+      blanksBox.append(head);
+      if (!readOnly && words?.base != null) blanksBox.append(howNote());
+    } else {
+      blanksBox.append(head, blankNote);
+    }
 
     // The key terms in the passage, one button each: the LIT-only kind of
     // blank, with the traditional word beneath as the hint (S10).
@@ -1028,7 +1057,9 @@ export function createPassageBody({ m, readOnly, getSheet, update, say, fill = n
     const printing = rows.filter((r) => r.print).length;
     const flagged = rows.filter((r) => r.givesAway.length && !r.decided).length;
     notesBox.replaceChildren();
-    const summary = make("summary", "desk-sheet__notes-summary");
+    const summary = place ? make("p", "desk-sheet__notes-head") : make("summary", "desk-sheet__notes-summary");
+    // The float's first line takes focus when a redraw drops it (restoreFocus).
+    if (place) summary.tabIndex = -1;
     summary.append(make("span", null, rows.length ? `Footnotes: ${printing} of ${rows.length} print` : "Footnotes: none in these verses"));
     if (flagged) summary.append(document.createTextNode(" · "), make("span", "desk-sheet__flag", `${plural(flagged, "footnote")} would give a blank away`));
     summary.dataset.focusKey = "notes-summary";
@@ -1096,16 +1127,18 @@ export function createPassageBody({ m, readOnly, getSheet, update, say, fill = n
 
   // A hint being typed isn't redrawn under the reader: the change waits
   // until they leave the field.
-  const typing = () => el.contains(document.activeElement) && document.activeElement?.matches("input[type=text]");
+  const typing = () => holds(document.activeElement) && document.activeElement?.matches("input[type=text]");
   let pending = false;
-  el.addEventListener("focusout", () => {
-    setTimeout(() => {
-      if (pending && !typing() && !gone) {
-        pending = false;
-        render();
-      }
+  for (const box of [el, blanksBox, notesBox]) {
+    box.addEventListener("focusout", () => {
+      setTimeout(() => {
+        if (pending && !typing() && !gone) {
+          pending = false;
+          render();
+        }
+      });
     });
-  });
+  }
 
   render();
   return {

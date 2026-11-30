@@ -15,6 +15,15 @@
 // - **The editor shows one sheet, or the list of them.** Which one is the
 //   host's to keep (on /desk, the layout's `setPaneSheet`), so the page
 //   opens on it again.
+// - **A sheet is drawn as its page** (Featherboa's Phase 11; SITE-FEATHERBOA.md,
+//   "A sheet's page"): under the sheet's row, the copies bar ("Leader’s copy,"
+//   "Participant’s copy," and at its right end the template's name and the
+//   saved line), then the desk, a tinted surface holding the white page at the
+//   paper's proportions, its head and parts set as they print
+//   (desk-sheet-page.css). The part last focused or pressed is chosen
+//   (sheet-cards.js's `choose`): its bar and its controls line show. The
+//   participant's copy leaves out what only the leader's prints. Which copy
+//   the page shows is the editor's alone, never stored.
 // - **Passages come from the live text** (format rule 1): a passage module
 //   holds a reference, and its words are read from the chapter's Chapter View
 //   page whenever it is drawn (desk-sheet-passages.mjs's locatePassage). They
@@ -97,7 +106,8 @@ import {
   sheetTooBig,
   templateFromSheet,
 } from "../../../lib/desk-sheets.mjs";
-import { readingPart, templateAbout, templateModules } from "../../../lib/desk-sheet-templates.mjs";
+import { TEMPLATES, readingPart, templateAbout, templateModules } from "../../../lib/desk-sheet-templates.mjs";
+import { PAPERS, defaultPaper } from "../../../lib/desk-sheet-copy.mjs";
 import {
   passageInsertIndex,
   passageReference,
@@ -130,6 +140,25 @@ const ABOUT_HIDDEN_KEY = "sheetAboutHidden";
 const ABOUT_HIDDEN_MAX = 500;
 
 const BASE = String(import.meta.env.BASE_URL || "/").replace(/\/?$/, "/");
+
+// The paper the reader prints on (sheet-page.js's `PAPER_KEY`): the page is
+// drawn at its width, height, and margins.
+const PAPER_KEY = "lit-sheet-paper";
+
+/** The reader's paper: the one chosen on the Sheets page, else the guess from their languages. */
+function readPaper() {
+  let kept = null;
+  try {
+    kept = localStorage.getItem(PAPER_KEY);
+  } catch (_) {}
+  return PAPERS[kept] ? kept : defaultPaper(navigator.languages);
+}
+
+/** The two copies the page shows, as the copies bar names them. */
+const PAGE_COPIES = [
+  { key: "leader", name: "Leader’s copy" },
+  { key: "participant", name: "Participant’s copy" },
+];
 
 /** How long typing in the title waits before it is saved. */
 const TITLE_DELAY = 500;
@@ -491,6 +520,7 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
     sheetCards.clear();
     license = null;
     addBarView = null;
+    el.classList.remove("desk-sheet--page");
     // The button just pressed is gone with the view it was in, so the list
     // names where focus goes (DK-3); "loading" holds it meanwhile.
     const loading = make("p", "desk-sheet__status", "Loading your sheets…");
@@ -591,6 +621,13 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
   let sizeSelect = null;
   let sheetView = null;
   let plannedLine = null;
+  // The page (Phase 11): the copy it shows, the tabs that choose it, the page
+  // itself, the desk it lies on, and the template's name in the copies bar.
+  let copy = "leader";
+  let copyTabs = [];
+  let page = null;
+  let deskEl = null;
+  let templateLine = null;
   // "Save as template" in the header (E208), its description, and whether a
   // save from it is under way; drawKeep() keeps them in line with the sheet.
   let keep = null;
@@ -750,6 +787,7 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
   /** "Already open in another tab" (sheet-conflict.js): true for Continue, false for Cancel. */
   function askContinue(n) {
     asked.add(n);
+    el.classList.remove("desk-sheet--page");
     return askContinueView({ content, idSuffix });
   }
 
@@ -795,6 +833,7 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
   }
 
   function buildSheet() {
+    el.classList.add("desk-sheet--page");
     const wrap = make("div", "desk-sheet__sheet-view");
     sheetView = wrap;
     header = make("div", "desk-sheet__top");
@@ -874,13 +913,13 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
         if (!destroyed && sheet) onDone(sheet.id);
       });
       const end = make("span", "desk-sheet__top-end");
-      end.append(status, done);
+      end.append(done);
       header.append(back, ...keepParts, end, doneHint);
     } else {
-      header.append(back, present, print, ownPage, ...keepParts, status, printHint, presentHint, ownHint);
+      header.append(back, present, print, ownPage, ...keepParts, printHint, presentHint, ownHint);
     }
     if (keepHint) header.append(keepHint);
-    wrap.append(header);
+    wrap.append(header, copiesBar());
 
     if (readOnly) {
       wrap.append(make("p", "desk-sheet__status", "This sheet was made by a newer version of the LIT. Reload the page to edit it."));
@@ -947,15 +986,36 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
     setTip(hide, "Hide this description");
     hide.addEventListener("click", hideAbout);
     aboutBox.append(aboutWords, hide);
-    wrap.append(titleInput, subtitleInput, sizeRow(), plannedLine, aboutBox);
 
+    // The desk, and on it the page: the paper's width, height, and margins,
+    // with the editor's own lines above it and the add row and the License
+    // card under it.
+    deskEl = make("div", "desk-sheet__desk");
+    const paper = PAPERS[readPaper()];
+    deskEl.style.setProperty("--sheet-paper-width", paper.width);
+    deskEl.style.setProperty("--sheet-page-height", paper.height);
+    deskEl.style.setProperty("--sheet-paper-margin", paper.margin);
+    page = make("div", "desk-sheet__page");
+    page.id = `deskSheetPage-${idSuffix}`;
+    page.setAttribute("role", "tabpanel");
+    page.dataset.copy = copy;
+    const pageHead = make("div", "desk-sheet__page-head");
+    pageHead.append(titleInput, subtitleInput, plannedLine);
+    // The head's bar shows while focus is in it, so no part stays chosen beside it.
+    pageHead.addEventListener("focusin", () => sheetCards.choose(null));
     moduleList = sheetCards.makeList();
     const gapKeys = make("span", "sr-only", "Up and down arrows move to the places between the other parts.");
     gapKeys.id = `deskSheetGapKeys-${idSuffix}`;
-    wrap.append(gapKeys, moduleList);
+    page.append(pageHead, gapKeys, moduleList);
+    deskEl.append(sizeRow(), aboutBox, page);
+    // A press on the desk or the page outside every part chooses none.
+    deskEl.addEventListener("pointerdown", (e) => {
+      if (!e.target.closest?.(".desk-sheet__module")) sheetCards.choose(null);
+    });
+    wrap.append(deskEl);
     if (!readOnly) {
       addBarView = createAddBar({ addPart, addHost, idSuffix });
-      wrap.append(addBarView.el);
+      deskEl.append(addBarView.el);
     }
     license = createLicenseCard({
       getSheet: () => sheet,
@@ -966,8 +1026,81 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
           announce: on ? "Marked as a commercial project; the commercial check is on." : "No longer marked as a commercial project.",
         }),
     });
-    wrap.append(license.el);
+    deskEl.append(license.el);
     content.replaceChildren(wrap);
+    showCopy(copy);
+  }
+
+  /**
+   * The copies bar under the sheet's row (Phase 11): a tab for each copy the
+   * page shows, and at its right end the sheet's template and the saved line.
+   * The kit's tabs: one Tab stop, the arrows, Home, and End choose.
+   */
+  function copiesBar() {
+    const bar = make("div", "desk-sheet__copies");
+    const tabs = make("div", "kit-tabs");
+    tabs.setAttribute("role", "tablist");
+    tabs.setAttribute("aria-label", "Which copy the page shows");
+    copyTabs = PAGE_COPIES.map(({ key, name }) => {
+      const tab = make("button", "kit-tab desk-sheet__copy-tab", name);
+      tab.type = "button";
+      tab.id = `deskSheetCopy-${key}-${idSuffix}`;
+      tab.dataset.copy = key;
+      tab.setAttribute("role", "tab");
+      tab.setAttribute("aria-controls", `deskSheetPage-${idSuffix}`);
+      tab.addEventListener("click", () => showCopy(key));
+      return tab;
+    });
+    tabs.addEventListener("keydown", (e) => {
+      const at = copyTabs.indexOf(document.activeElement);
+      if (at < 0) return;
+      const last = copyTabs.length - 1;
+      const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: last }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      const next = copyTabs[(to + copyTabs.length) % copyTabs.length];
+      showCopy(next.dataset.copy);
+      next.focus();
+    });
+    tabs.append(...copyTabs);
+    const end = make("p", "desk-sheet__copies-end");
+    templateLine = make("span", "desk-sheet__template");
+    end.append(templateLine, status);
+    bar.append(tabs, end);
+    return bar;
+  }
+
+  /** Show one copy on the page: the participant's leaves out Leader only parts, answers, and the leader's line. */
+  function showCopy(key) {
+    copy = PAGE_COPIES.some((c) => c.key === key) ? key : "leader";
+    if (page) {
+      page.dataset.copy = copy;
+      page.setAttribute("aria-labelledby", `deskSheetCopy-${copy}-${idSuffix}`);
+    }
+    for (const tab of copyTabs) {
+      const on = tab.dataset.copy === copy;
+      tab.setAttribute("aria-selected", String(on));
+      tab.tabIndex = on ? 0 : -1;
+    }
+    drawPlanned();
+  }
+
+  /**
+   * The leader's copy's line under the subtitle, as the leader's paper prints
+   * it in its head: the copy's name and the minutes planned (Audit 5, D #2).
+   * The participant's copy has none.
+   */
+  function drawPlanned() {
+    if (!plannedLine || !sheet) return;
+    const total = plannedTotal(sheet);
+    plannedLine.hidden = copy !== "leader";
+    plannedLine.textContent = ["Leader’s copy", total ? `Planned ${total} min` : ""].filter(Boolean).join(" · ");
+  }
+
+  /** The built-in template a sheet was started from, by name, or "" (Blank canvas and the reader's own say nothing). */
+  function templateName(s) {
+    const t = s?.template && s.template !== "blank" ? TEMPLATES.find((x) => x.id === s.template) : null;
+    return t?.name ?? "";
   }
 
   /**
@@ -1012,11 +1145,8 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
     if (subtitleInput && document.activeElement !== subtitleInput) subtitleInput.value = sheet.subtitle ?? "";
     if (sizeSelect) sizeSelect.value = String(sheetTextSize(sheet));
     sheetView?.style.setProperty("--sheet-text-scale", String(sheetTextScale(sheet)));
-    if (plannedLine) {
-      const total = plannedTotal(sheet);
-      plannedLine.hidden = !total;
-      plannedLine.textContent = total ? `Planned time: ${total} min (leader’s version and presenter view only)` : "";
-    }
+    drawPlanned();
+    if (templateLine) templateLine.textContent = templateName(sheet);
     drawAbout();
     drawKeep();
     sheetCards.draw(from);

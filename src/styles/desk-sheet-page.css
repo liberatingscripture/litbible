@@ -1,0 +1,515 @@
+/* src/styles/desk-sheet-page.css
+ *
+ * A sheet's page (Featherboa's Phase 11; SITE-FEATHERBOA.md, "Sheets" and
+ * "A sheet's page"): the editor is the page. White paper at the paper's
+ * proportions in either theme, on a tinted desk, its parts set as they print
+ * rather than as cards. A chosen part has a green bar at its left and its
+ * own controls in a small line over its top, none of which prints; a
+ * leader-only part has a dashed rule and a plain label, and the participant's
+ * copy leaves it out. boot.js adds this sheet after desk.css and the panes'
+ * and frame's, as style[data-desk-sheet-page], so it wins a tie with the
+ * cards' rules there.
+ *
+ * The page keeps print's points: it stands for the paper, so its text is
+ * 12pt at the sheet's Text size and its margins are the paper's, and every
+ * rule whose selectors all start at .desk-sheet__page is held to the paper's
+ * sizes rather than the screen's ten (test/featherboa-sizes.test.js and
+ * test/featherboa-spacing.test.js, PAPER). Everything around it (the desk,
+ * the bars, the controls line, the floats) takes the tokens.
+ */
+
+/* ── The view: the sheet's row, the copies bar, and the desk ──────────── */
+
+/* While a sheet shows, the editor is a column: its row and the copies bar
+   stay put, and the desk under them scrolls. The list keeps the old box. */
+.desk-sheet--page {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+
+.desk-sheet--page > .desk-sheet__content,
+.desk-sheet--page .desk-sheet__sheet-view {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.desk-sheet--page .desk-sheet__top {
+  margin: 0;
+  padding: var(--space-2) var(--space-4) 0;
+}
+
+/* The copy tabs under the row, with the template's name and the saved line
+   at the bar's right end ("Bible study · saved"). */
+.desk-sheet__copies {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-2) var(--space-4) 0;
+  border-bottom: 1px solid var(--color-hairline);
+}
+
+.desk-sheet__copies > .kit-tabs {
+  border-bottom: 0;
+}
+
+.desk-sheet__copies-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0 0 0 auto;
+  padding: 0 0 var(--space-2);
+  font-size: calc(var(--size-small-label) * var(--sheet-ui, 1));
+  color: rgba(var(--ink-rgb), var(--text-3-alpha));
+}
+
+.desk-sheet__copies-end .desk-sheet__saved {
+  font-size: inherit;
+}
+
+.desk-sheet__template:not(:empty) + .desk-sheet__saved:not(:empty)::before {
+  content: "\00a0·\00a0";
+}
+
+.desk-sheet--page > .desk-sheet__content .desk-sheet__status {
+  margin: var(--space-2) var(--space-4) 0;
+}
+
+/* The desk: the one tinted surface in Study (the record's exception to
+   "Surfaces"), under the page and around it, scrolling on its own. */
+.desk-sheet__desk {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overflow-anchor: none;
+  padding: var(--space-5) var(--space-4) var(--space-7);
+  background: var(--color-tint-strong);
+}
+
+/* What sits on the desk with the page is as wide as the page: the editor's
+   own lines above it (the text size, the template's description), and the
+   add row and the License card under it. */
+.desk-sheet__desk > :not(.desk-sheet__page) {
+  box-sizing: border-box;
+  width: min(100%, var(--sheet-paper-width, 8.5in));
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.desk-sheet__desk > .desk-sheet__size {
+  margin-top: 0;
+  margin-bottom: var(--space-3);
+}
+
+.desk-sheet__desk > .desk-sheet__about {
+  margin-top: 0;
+  margin-bottom: var(--space-4);
+}
+
+.desk-sheet__desk > .desk-sheet__add,
+.desk-sheet__desk > .desk-sheet__license {
+  margin-top: var(--space-5);
+}
+
+/* ── The page ─────────────────────────────────────────────────────────── */
+
+/* White paper in either theme, so the light theme's colors are pinned on it,
+   for the sheet's words and for every control drawn on it (the controls line,
+   the copy tag, the answer's label), the way .sheet-copy pins them. The
+   page's edge is a hairline: nothing on Study casts a blurred shadow. */
+.desk-sheet__page {
+  --color-page: #ffffff;
+  --color-page-rgb: 255, 255, 255;
+  --color-text: #1d231c;
+  --color-text-rgb: 29, 35, 28;
+  --text-2-alpha: 0.78;
+  --text-3-alpha: 0.66;
+  --color-text-2: rgba(29, 35, 28, 0.78);
+  --color-text-3: rgba(29, 35, 28, 0.66);
+  --color-mark: #209d50;
+  --color-press: #0f6b33;
+  --color-on-press: #ffffff;
+  --color-danger: #b3261e;
+  --color-own-tint: color-mix(in srgb, var(--color-own) 20%, #ffffff);
+  --color-hairline: rgba(29, 35, 28, 0.14);
+  --color-tint: rgba(29, 35, 28, 0.04);
+  --color-tint-strong: rgba(29, 35, 28, 0.075);
+  --color-float: #fafaf8;
+  --color-float-edge: rgba(29, 35, 28, 0.14);
+  --shadow-float: 0 1px 2px rgba(29, 35, 28, 0.08), 0 8px 28px rgba(29, 35, 28, 0.12);
+  --hl-yellow: rgba(255, 210, 0, 0.36);
+  --hl-green: rgba(160, 210, 40, 0.36);
+  --hl-blue: rgba(70, 150, 255, 0.26);
+  --hl-pink: rgba(255, 95, 165, 0.24);
+  --focus-ring: #0f6b33;
+  --field-border: rgba(29, 35, 28, 0.58);
+  --text: #1d231c;
+  --text-strong: #000000;
+  --ink-rgb: 29, 35, 28;
+  --green-text: #0f6b33;
+  --link: #0f6b33;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --desk-field: #ffffff;
+  --desk-card: #fafaf8;
+  --desk-card-edge: rgba(29, 35, 28, 0.14);
+  --desk-rich-red: #b3261e;
+  --desk-rich-blue: #1d4fb8;
+  --desk-rich-green: #0f6b33;
+  --desk-rich-purple: #6b3fa0;
+  --desk-rich-gray: #595e57;
+  --desk-rich-mark-yellow: rgba(255, 210, 0, 0.36);
+  --desk-rich-mark-green: rgba(160, 210, 40, 0.36);
+  --desk-rich-mark-blue: rgba(70, 150, 255, 0.26);
+  --desk-rich-mark-pink: rgba(255, 95, 165, 0.24);
+  position: relative;
+  box-sizing: border-box;
+  width: var(--sheet-paper-width, 8.5in);
+  max-width: 100%;
+  min-height: var(--sheet-page-height, 11in);
+  margin: 0 auto;
+  padding: var(--sheet-paper-margin, 0.75in);
+  background: #ffffff;
+  box-shadow: 0 0 0 1px rgba(29, 35, 28, 0.16);
+  color: #1d231c;
+  color-scheme: light;
+  font-family: var(--font-text);
+  font-size: calc(12pt * var(--sheet-text-scale, 1));
+  line-height: 1.45;
+}
+
+/* A page narrower than the paper (a narrow pane, or a pane beside it that
+   leaves less than 80%) fills the desk at its words' true size, with a
+   margin of its own and no page height (sheet-page-layout.js, `reflow`). */
+.desk-sheet__page[data-reflow] {
+  width: 100%;
+  min-height: 0;
+  padding: 24pt 18pt;
+}
+
+/* The head, as the paper's: the title, the subtitle, and on the leader's
+   copy its name and the planned minutes, over a rule. Edited in place, set
+   as they print: no field's edge, and the part's green bar while focus is
+   in it. */
+.desk-sheet__page .desk-sheet__page-head {
+  position: relative;
+  margin: 0 0 18pt;
+  padding: 0 0 8pt;
+  border-bottom: 0.75pt solid #1d231c;
+}
+
+.desk-sheet__page .desk-sheet__title,
+.desk-sheet__page .desk-sheet__subtitle {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.desk-sheet__page .desk-sheet__title {
+  font-family: var(--font-display);
+  font-size: calc(24pt * var(--sheet-text-scale, 1));
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.desk-sheet__page .desk-sheet__subtitle {
+  margin: 4pt 0 0;
+  font-style: italic;
+}
+
+.desk-sheet__page :is(.desk-sheet__title, .desk-sheet__subtitle)::placeholder {
+  color: rgba(29, 35, 28, 0.66);
+  opacity: 1;
+}
+
+/* Where the eye finds the cursor in the head is the chosen part's bar, so
+   the field's own ring is drawn transparent: it shows only in forced
+   colors, where it is the ring. */
+.desk-sheet__page :is(.desk-sheet__title, .desk-sheet__subtitle):focus-visible {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+
+.desk-sheet__page .desk-sheet__planned {
+  margin: 2pt 0 0;
+  color: inherit;
+  font-size: inherit;
+  font-style: italic;
+}
+
+.desk-sheet__page[data-copy="participant"] .desk-sheet__planned {
+  display: none;
+}
+
+/* ── The parts, set as they print ─────────────────────────────────────── */
+
+.desk-sheet__page .desk-sheet__modules {
+  display: block;
+}
+
+.desk-sheet__page .desk-sheet__module {
+  position: relative;
+  margin: 0 0 14pt;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+/* The bar at a chosen part's left, in the page's margin (and the head's
+   while focus is in it). */
+.desk-sheet__page :is(.desk-sheet__module[data-chosen], .desk-sheet__page-head:focus-within)::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -12pt;
+  width: 3px;
+  background: var(--color-mark);
+}
+
+/* A leader-only part: a dashed rule in the margin and a plain label over it,
+   where the leader's paper prints its tag. */
+.desk-sheet__page .desk-sheet__module[data-leader-only]:not([data-chosen])::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -12pt;
+  border-left: 1.5pt dashed rgba(29, 35, 28, 0.5);
+}
+
+.desk-sheet__page .desk-sheet__only {
+  margin: 0 0 4pt;
+  font-family: var(--font-control);
+  font-size: calc(8pt * var(--sheet-text-scale, 1));
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: rgba(29, 35, 28, 0.78);
+}
+
+/* The participant's copy leaves out what the leader's alone prints. */
+.desk-sheet__page[data-copy="participant"] :is(
+  .desk-sheet__module[data-leader-only],
+  .desk-sheet__answer,
+  .desk-sheet__field-label
+) {
+  display: none;
+}
+
+/* A part's text: the words alone, no box. */
+.desk-sheet__page .desk-rich-editor {
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.desk-sheet__page .desk-rich-editor > .desk-rich,
+.desk-sheet__page .desk-rich-editor:is(:focus-within, .desk-rich-editor--tools) > .desk-rich {
+  min-height: 1.45em;
+  padding: 0;
+  border-radius: 0;
+  font-size: inherit;
+  line-height: 1.45;
+}
+
+.desk-sheet__page .desk-rich[data-empty]::before {
+  top: 0;
+  right: 0;
+  left: 0;
+}
+
+.desk-sheet__page .desk-rich p {
+  margin: 0 0 6pt;
+}
+
+.desk-sheet__page .desk-rich :is(h2, h3) {
+  margin: 0 0 4pt;
+  font-family: var(--font-display);
+  line-height: 1.2;
+}
+
+/* The bar over the part and the chosen part's bar show where the cursor is,
+   so the text's own ring is drawn transparent, as the head's fields'. */
+.desk-sheet__page .desk-rich-editor > .desk-rich:focus-visible {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+
+/* A question's answer: the leader's, as the paper sets it. */
+.desk-sheet__page .desk-sheet__field-label {
+  margin: 6pt 0 2pt 12pt;
+  font-family: var(--font-control);
+  font-size: calc(8pt * var(--sheet-text-scale, 1));
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #1d231c;
+}
+
+.desk-sheet__page .desk-sheet__answer {
+  margin: 0 0 0 12pt;
+  padding: 4pt 8pt;
+  border-left: 2pt solid #0f6b33;
+}
+
+/* Lines to write on, as the paper rules them. */
+.desk-sheet__page .desk-sheet__ruled {
+  height: calc(var(--lines, 4) * 24pt);
+  margin: 4pt 0 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(24pt - 0.5pt),
+    #8a8e88 calc(24pt - 0.5pt),
+    #8a8e88 24pt
+  );
+}
+
+/* A page break is the paper's: where it falls, the next page starts. */
+.desk-sheet__page .desk-sheet__break {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-top: 0.75pt dashed rgba(29, 35, 28, 0.5);
+  font-size: 0;
+}
+
+/* A passage: its reference as the paper's h3, then its words. */
+.desk-sheet__page .desk-sheet__passage-ref {
+  margin: 0 0 4pt;
+  font-family: var(--font-display);
+  font-size: calc(13pt * var(--sheet-text-scale, 1));
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.desk-sheet__page .desk-sheet__words,
+.desk-pane .desk-sheet__page .desk-sheet__words {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: inherit;
+  line-height: 1.45;
+}
+
+.desk-sheet__page .desk-sheet__words :is(p, blockquote) {
+  margin: 0 0 6pt;
+}
+
+/* ── The chosen part's controls line ───────────────────────────────────── */
+
+/* Over the part's top, never in its flow, so choosing a part moves no words
+   and the page breaks where print breaks it. It is in the page, so it takes
+   the page's zoom back (--sheet-unzoom, sheet-page-layout.js) and stays at
+   the controls' own size. Unchosen, it is out of sight but still reached by
+   Tab, which chooses its part. */
+.desk-sheet--page .desk-sheet__module-head {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 0 0 var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-float-edge);
+  border-radius: var(--radius-float);
+  background: var(--color-float);
+  box-shadow: var(--shadow-float);
+  color: var(--color-text);
+  font-family: var(--font-control);
+  font-size: calc(var(--size-small-label) * var(--sheet-ui, 1));
+  line-height: 1.3;
+  zoom: var(--sheet-unzoom, 1);
+}
+
+.desk-sheet--page .desk-sheet__module:not([data-chosen]):not(:focus-within) > .desk-sheet__module-head {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.desk-sheet--page .desk-sheet__module-head .desk-sheet__module-tools {
+  margin: 0;
+}
+
+/* ── A passage's Blanks and Footnotes, floats from the controls line ─── */
+
+.desk-sheet__float-host {
+  position: relative;
+  display: inline-flex;
+}
+
+.desk-sheet__float {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 3;
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 18rem;
+  max-width: min(32rem, 80vw);
+  max-height: 60vh;
+  overflow: auto;
+  margin: var(--space-1) 0 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-float-edge);
+  border-radius: var(--radius-float);
+  background: var(--color-float);
+  box-shadow: var(--shadow-float);
+  color: var(--color-text);
+  white-space: normal;
+}
+
+.desk-sheet__float[hidden] {
+  display: none;
+}
+
+.desk-sheet__float :is(.desk-sheet__blanks, .desk-sheet__notes) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* The footnote list's first line: how many print, and any that would give a
+   blank away. A line, not a control: the float's button folds the list. */
+.desk-sheet__float .desk-sheet__notes-head {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-control);
+  font-size: calc(var(--size-small-label) * var(--sheet-ui, 1));
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.desk-sheet__float .desk-sheet__notes-head .desk-sheet__flag {
+  margin-left: var(--space-2);
+  font-weight: 400;
+}
+
+/* ── What the participant's copy prints for a blank ───────────────────── */
+
+/* The words a blank covers print as a line on the participant's copy, so
+   here they show as one: the words drawn in the paper's white, over an
+   underline in its ink. */
+.desk-sheet__page[data-copy="participant"] ::highlight(desk-sheet-blank) {
+  background-color: transparent;
+  color: #ffffff;
+  text-decoration: underline 0.75pt #1d231c;
+}
