@@ -4,11 +4,13 @@
 // (Featherboa's Phase 10; SITE-FEATHERBOA.md, "Select, then act"; NB-08). What
 // these guard: a plain press chooses one row alone; Ctrl (or Space) adds or
 // takes away; Shift reaches from the row last chosen, alone or (with Ctrl)
-// added to what is chosen; what is chosen is always in the list's order; and a
-// filter that hides a chosen row takes it out of the choice.
+// added to what is chosen; what is chosen is always in the list's order; a
+// filter that hides a chosen row takes it out of the choice; and once the
+// chosen rows are deleted, focus goes to the nearest row left (every list
+// that chooses: the Notebook's, the sheets', and the collections').
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { NOTHING, chooseAll, chooseRow, chosenWords, keepChosen } from "../src/lib/desk-choose.mjs";
+import { NOTHING, chooseAll, chooseRow, chosenWords, focusAfter, keepChosen } from "../src/lib/desk-choose.mjs";
 
 const ORDER = ["a", "b", "c", "d", "e"];
 
@@ -71,4 +73,16 @@ test("a filter that hides a chosen row takes it out, and the anchor with it", ()
 test("the count in words", () => {
   assert.equal(chosenWords(1), "1 chosen");
   assert.equal(chosenWords(12), "12 chosen");
+});
+
+test("focus after a delete: the first row left after the last deleted, else the nearest left before it", () => {
+  assert.equal(focusAfter(ORDER, ["b"]), "c");
+  assert.equal(focusAfter(ORDER, ["b", "d"]), "e", "past the last deleted");
+  assert.equal(focusAfter(ORDER, ["d", "e"]), "c", "none after: the nearest before");
+  // The first and the last deleted, rows left between: one of those, never none.
+  assert.equal(focusAfter(ORDER, ["a", "c", "e"]), "d");
+  assert.equal(focusAfter(ORDER, ["e", "a"]), "d", "whatever order they were chosen in");
+  assert.equal(focusAfter(ORDER, ORDER), null, "no row left");
+  assert.equal(focusAfter(ORDER, []), null);
+  assert.equal(focusAfter(ORDER, ["z"]), null, "none of this list's");
 });

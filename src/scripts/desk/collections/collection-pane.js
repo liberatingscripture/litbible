@@ -201,6 +201,8 @@ export function createCollectionPane({ store, ctx, paneId, getCollection, setCol
     const next = typeof id === "string" && id ? id : null;
     const changed = next !== shows;
     shows = next;
+    // The list's rows chosen are for the list as it stands: going to a collection, or coming back, starts with none.
+    if (changed) host.listState.choice = null;
     setCollection?.(shows, how);
     const drawn = refresh(focus);
     if (!changed) return drawn;
@@ -217,12 +219,15 @@ export function createCollectionPane({ store, ctx, paneId, getCollection, setCol
   // command-row.js sends the event right after its commit (DK6-10).
   const onNew = (e) => {
     if (e.detail?.paneId !== paneId) return;
-    const form = shows ? null : el.querySelector(".collection-page__new");
+    // Rows chosen hold the button's place (NB-11): the choice goes, and the list is drawn with its form.
+    const chosen = Boolean(host.listState.choice?.chosen?.length);
+    const form = shows || chosen ? null : el.querySelector(".collection-page__new");
     if (form) {
       form.show();
       return;
     }
-    // A collection is showing, or the list is still being drawn.
+    // A collection is showing, rows are chosen, or the list is still being drawn.
+    host.listState.choice = null;
     host.listState.open = true;
     show(null, [focusKey(host, "new-name")]);
   };

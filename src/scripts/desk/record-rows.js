@@ -4,23 +4,22 @@
 // (collection-view.js) and the Trash (trash-list.js), as the notebook page's
 // lists were until Featherboa's Phase 10 (the Notebook's place draws its own
 // rows, notebook-list.js). The record's reference, linked to its verse, its
-// kind, its words, its labels as small chips, and the buttons its host asks
-// for: Edit (notes and bookmarks), Labels… (bookmarks, E149), Collections…
-// and Delete (Unpin for a pinned footnote). The same facts Notes shows
-// (tab-mine.js), set out for a page rather than a narrow column, so the
-// words are in full.
+// kind, its words, its labels as small chips, and an empty place for its
+// buttons (`.desk-np-row__buttons`), which a collection fills with its moves
+// and the Trash with Restore. The same facts Notes shows (tab-mine.js), set
+// out for a page rather than a narrow column, so the words are in full. A
+// row's own Edit, Labels…, Collections…, and Delete went when every list
+// came to choose rows, then act (Featherboa's Phase 11e, NB-11).
 //
 // Everything a reader wrote goes on the page as text, never as HTML (a note's
 // body is escaped and its scripture references linked, note-words.js). The
 // build-up is deliberately plain: the page decides what happens when a button
 // is pressed (`actions`), this only draws.
 
-import { canEdit } from "../../lib/desk-records.mjs";
 import { isFollowing } from "../../lib/desk-bookmarks.mjs";
-import { ITEM_KINDS } from "../../lib/desk-collections.mjs";
-import { shownLabels, takesLabels } from "../../lib/desk-labels.mjs";
+import { shownLabels } from "../../lib/desk-labels.mjs";
 import { sheetName } from "../../lib/desk-sheet-passages.mjs";
-import { kindName, recordHref, takeOff, recordReference } from "../../lib/desk-store-core.mjs";
+import { kindName, recordHref, recordReference } from "../../lib/desk-store-core.mjs";
 import { drawBookmarkLine, followBookmark, stopFollowing } from "./bookmark-follow.js";
 import { followLinkButton, moveItHereButton } from "./bookmark-stop.js";
 import { addKindGlyph, glyph } from "./glyphs.js";
@@ -41,10 +40,6 @@ const button = (className, text, label, onClick) => {
 /**
  * @param {object} record
  * @param {{ labels: Map<string, object>,
- *   onEdit?: (record: object, trigger: Element) => void,
- *   onLabels: (record: object, trigger: Element) => void,
- *   onCollections?: ((record: object, trigger: Element) => void) | null,
- *   onDelete: (record: object, li: Element) => void,
  *   goHere?: { can(record: object): boolean, go(record: object): void } | null,
  *   trash?: { when: string, onRestore: (record: object, trigger: Element) => void } | null,
  *   readLines?: Function }} actions
@@ -57,7 +52,7 @@ const button = (className, text, label, onClick) => {
  *   lines for a highlight's words (record-words.js `keepLines`); a test hands one.
  * @returns {HTMLLIElement}
  */
-export function recordRow(record, { labels, onEdit = null, onLabels, onDelete, goHere = null, trash = null, onCollections = null, readLines = readChapterLines }) {
+export function recordRow(record, { labels, goHere = null, trash = null, readLines = readChapterLines }) {
   const r = record;
   const li = document.createElement("li");
   li.className = "desk-item desk-np-row";
@@ -171,30 +166,7 @@ export function recordRow(record, { labels, onEdit = null, onLabels, onDelete, g
 
   const buttons = document.createElement("div");
   buttons.className = "desk-np-row__buttons";
-  if (trash) {
-    buttons.append(button("desk-item__edit desk-item__restore", "Restore", `Restore ${subject}`, (b) => trash.onRestore(r, b)));
-    li.append(buttons);
-    return li;
-  }
-  if ((r.kind === "note" || r.kind === "bookmark") && onEdit && canEdit(r)) {
-    buttons.append(button("desk-item__edit", "Edit", `Edit ${subject}`, (b) => onEdit(r, b)));
-  }
-  if (takesLabels(r) && canEdit(r)) {
-    buttons.append(button("desk-item__edit desk-item__labels", "Labels…", `Labels for ${subject}`, (b) => onLabels(r, b)));
-  }
-  // Collections… after Labels… (D13, decision 24). A list that gives no
-  // handler, as a collection's own page doesn't, has none.
-  if (onCollections && ITEM_KINDS.includes(r.kind) && canEdit(r)) {
-    buttons.append(button("desk-item__edit desk-item__collections", "Collections…", `Collections for ${subject}`, (b) => onCollections(r, b)));
-  }
-  buttons.append(
-    button(
-      "desk-item__delete",
-      takeOff(r.kind)[0],
-      `${takeOff(r.kind)[0]} ${subject}`,
-      () => onDelete(r, li),
-    ),
-  );
+  if (trash) buttons.append(button("desk-item__edit desk-item__restore", "Restore", `Restore ${subject}`, (b) => trash.onRestore(r, b)));
   li.append(buttons);
   return li;
 }

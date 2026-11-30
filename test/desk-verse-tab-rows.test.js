@@ -153,14 +153,13 @@ test("E147: showNotes puts focus on the verse's notes and tints them for a momen
   assert.ok(row(note.id), "the notes are drawn");
 });
 
-test("E149: My Notebook's rows show labels and Labels… on a bookmark, never on a note", async () => {
+test("E149: a record's row (a collection's, the Trash's) shows labels on a bookmark, never on a note", async () => {
   const { recordRow } = await import("../src/scripts/desk/record-rows.js");
   const labels = new Map([[label.id, label]]);
-  const actions = { labels, onLabels() {}, onDelete() {} };
-  const markRow = recordRow(bookmark, actions);
-  const noteRow = recordRow(note, actions);
+  const markRow = recordRow(bookmark, { labels });
+  const noteRow = recordRow(note, { labels });
   assert.deepEqual(texts(markRow, ".desk-chip"), ["False teachers"]);
-  assert.ok(markRow.querySelector(".desk-item__labels"), "a bookmark takes Labels…");
   assert.equal(noteRow.querySelector(".desk-chip"), null);
-  assert.equal(noteRow.querySelector(".desk-item__labels"), null);
+  // Label… is the Notebook’s command on the rows chosen, never a row’s own (NB-11).
+  assert.equal(markRow.querySelector(".desk-item__labels"), null);
 });

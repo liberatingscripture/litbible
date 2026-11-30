@@ -10,6 +10,7 @@ import assert from "node:assert/strict";
 import { settle } from "./helpers/browser-env.mjs";
 import { IDBFactory, IDBKeyRange } from "fake-indexeddb";
 import { createCollection, passageMember } from "../src/lib/desk-collections.mjs";
+import { TRASH_DAYS } from "../src/lib/desk-records.mjs";
 import { planSave } from "../src/lib/desk-store-core.mjs";
 
 globalThis.indexedDB = new IDBFactory();
@@ -103,7 +104,8 @@ test("with no collections the pane says what they are, offers New collection…,
   assert.equal(link.getAttribute("href"), "/study/help/#collections");
   assert.equal(link.target, "_blank");
   assert.equal(link.rel, "noopener noreferrer");
-  assert.equal(root.querySelectorAll(".desk-sheet__sheet").length, 0);
+  assert.equal(root.querySelectorAll('[role="option"]').length, 0);
+  assert.equal(root.querySelector('[role="listbox"]'), null, "no list to choose from");
   assert.ok(!byText(root, "button", "Make a sheet"));
   page.destroy();
 });
@@ -221,7 +223,7 @@ test("E190: a change elsewhere draws the list again with the form still open, it
   const before = newForm(root);
   // Another tab makes a collection: the list is drawn again.
   await store.change(async () => planSave(createCollection({ name: "Lent" }, opCtx())));
-  await until(() => root.querySelector(".desk-sheet__sheet"), 3000, "the other tab's collection");
+  await until(() => root.querySelector('[role="option"]'), 3000, "the other tab's collection");
   assert.ok(newForm(root) !== before, "a new form");
   assert.equal(newForm(root).hidden, false, "still open");
   assert.equal(field(root, "name").value, "Holy Week");
@@ -233,20 +235,34 @@ test("E190: a change elsewhere draws the list again with the form still open, it
   page.destroy();
 });
 
-test("the list shows name, description, count and when it changed, and Delete trashes with an undo", async () => {
+test("the list shows name, description, count and when it changed; Delete… on the rows chosen asks, then trashes them with an undo (NB-11)", async () => {
   await clearAll();
   const made = createCollection({ name: "Lent", description: "Forty days", members: [] }, opCtx());
   await store.change(async () => planSave(made));
   const { root, page } = await mount();
-  const card = root.querySelector(".desk-sheet__sheet");
-  assert.match(card.querySelector(".desk-sheet__open-name").textContent, /Lent/);
-  const meta = card.querySelector(".desk-sheet__open-meta").textContent;
+  await until(() => root.querySelector('[role="option"]'), 3000, "the row");
+  const row = root.querySelector('[role="option"]');
+  assert.equal(row.querySelector(".desk-lists__name").textContent, "Lent");
+  const meta = row.querySelector(".desk-nb__line").textContent;
   assert.match(meta, /Forty days/);
   assert.match(meta, /0 items|none|nothing/i);
-  byText(card, "button", "Delete").click();
-  await until(() => root.querySelectorAll(".desk-sheet__sheet").length === 0, 3000, "the card to go");
+  // Ctrl chooses rather than opens, and New collection… gives its place to what can be done.
+  click(row, { ctrlKey: true });
+  assert.equal(row.getAttribute("aria-selected"), "true");
+  assert.equal(page.field.value, null, "nothing opened");
+  const bar = root.querySelector(".desk-choice");
+  assert.equal(bar.hidden, false);
+  assert.equal(root.querySelector(".desk-sheet__list-acts").hidden, true);
+  click(byText(bar, "button", "Delete…"));
+  const ask = root.querySelector(".desk-lists__ask");
+  assert.equal(ask.hidden, false);
+  assert.equal(ask.querySelector(".desk-ask__text").textContent, `Delete the collection “Lent”? It waits in the Trash for ${TRASH_DAYS} days.`);
+  assert.ok(focused(byText(ask, "button", "Cancel")), "Cancel first, under the reader's hand");
+  click(byText(ask, "button", "Delete"));
+  await until(() => !root.querySelector('[role="option"]'), 3000, "the row to go");
   assert.equal((await collections()).length, 0);
   assert.equal(document.querySelector(".desk-undo__text").textContent, "Lent deleted.");
+  assert.ok(focused(byText(root, "button", "New collection…")), "focus on New collection…, with no row left");
   page.destroy();
 });
 

@@ -1,7 +1,10 @@
-// The lists of sheets driven in a browser DOM (Audit 8): a row's buttons
-// (my-sheets.js, shared by a Sheets pane and /sheets/) with a fake store, and
-// /sheets/' own list (sheet-page.js) over the real notebook store on
-// fake-indexeddb, with a second store on the same database as another tab.
+// The lists of sheets driven in a browser DOM (Audit 8): /sheets/' own cards
+// (my-sheets.js's `sheetRow`, as sheet-page-list.js draws them) with a fake
+// store, Study's list (`mySheetsList`) where Audit 8 touched it, and /sheets/'
+// own list (sheet-page.js) over the real notebook store on fake-indexeddb,
+// with a second store on the same database as another tab. Study's list
+// chooses rows, then acts (Featherboa's Phase 11e, NB-11), which
+// desk-lists-choose-dom.test.js drives.
 //
 // - SH8-1 (LV8-1): a save anywhere redraws /sheets/' rows alone, off the
 //   page, and only when they changed; "New sheet…"'s chooser and focus stay.
@@ -31,7 +34,7 @@ globalThis.BroadcastChannel = class extends RealChannel {
 // The Sheets tour's offer has nothing to offer (its seen list says never).
 localStorage.setItem("lit-desk-sheet-tour", "never");
 
-const { mySheetsList } = await import("../src/scripts/desk/sheets/my-sheets.js");
+const { mySheetsList, sheetRow } = await import("../src/scripts/desk/sheets/my-sheets.js");
 const { openStore } = await import("../src/scripts/desk/store.js");
 
 const ctx = () => ({ client: "web/test", contentVersion: "v1" });
@@ -48,12 +51,8 @@ async function until(fn, ms = 3000, what = "the condition") {
   }
 }
 
-/**
- * A Sheets pane's list, with a host whose store the test answers; `host`
- * adds to the host (`sheetHref` makes it /sheets/' list).
- */
-function paneList(sheets, store = {}, more = {}) {
-  const content = document.createElement("div");
+/** A list's host, whose store the test answers; `more` adds to it. */
+function hostFor(content, store = {}, more = {}) {
   const said = [];
   const opened = [];
   const host = {
@@ -68,29 +67,52 @@ function paneList(sheets, store = {}, more = {}) {
     onTour: null,
     ...more,
   };
+  return { host, said, opened };
+}
+
+/**
+ * /sheets/' cards as sheet-page-list.js draws them: each a `sheetRow`, its
+ * name a link to the sheet's versions (`sheetHref`), under the row a problem
+ * goes after, which the page marks on its "New sheet…" row.
+ */
+function pageCards(sheets, store = {}) {
+  const content = document.createElement("div");
+  const { host, said, opened } = hostFor(content, store, { sheetHref: (s) => `/sheets/?id=${s.id}` });
+  const problems = document.createElement("div");
+  problems.dataset.listProblems = "";
+  const ul = document.createElement("ul");
+  ul.className = "desk-sheet__sheets";
+  for (const s of sheets) ul.append(sheetRow(host, s, ul));
+  content.append(problems, ul);
+  document.body.replaceChildren(content);
+  return { content, said, host, opened };
+}
+
+/** Study's list of sheets (`mySheetsList`). */
+function studyList(sheets, store = {}) {
+  const content = document.createElement("div");
+  const { host, said, opened } = hostFor(content, store);
   const { list } = mySheetsList(host, { sheets, mine: [] });
   content.append(list);
   document.body.replaceChildren(content);
   return { content, said, host, opened };
 }
 
-/** /sheets/' list: a row's name links to the sheet's versions. */
-const pageList = (sheets, store = {}) => paneList(sheets, store, { sheetHref: (s) => `/sheets/?id=${s.id}` });
-
 const rowButton = (content, label) =>
   [...content.querySelectorAll(".desk-sheet__sheet button")].find((b) => b.textContent === label);
 const rowLabels = (li) => [...li.querySelectorAll("button")].map((b) => b.textContent);
 
-test("a row has no Save as template, on /sheets/ or in a pane: it is the editor's (E208)", () => {
-  for (const list of [paneList, pageList]) {
-    const { content } = list([sheetOf("Romans 8 study")]);
-    assert.equal(rowButton(content, "Save as template"), undefined);
-  }
+test("no row has Save as template, on /sheets/ or in Study's list: it is the editor's (E208)", () => {
+  const cards = pageCards([sheetOf("Romans 8 study")]);
+  assert.equal(rowButton(cards.content, "Save as template"), undefined);
+  const study = studyList([sheetOf("Romans 8 study")]);
+  const words = [...study.content.querySelectorAll("button")].map((b) => b.textContent);
+  assert.ok(!words.includes("Save as template"), words.join(", "));
 });
 
 test("/sheets/' rows have Edit first after the name, named by its visible words first, and a press opens the editor (E208, XA8-4)", () => {
   const s = sheetOf("Romans 8 study");
-  const { content, opened } = pageList([s]);
+  const { content, opened } = pageCards([s]);
   const li = content.querySelector(".desk-sheet__sheet");
   assert.deepEqual(rowLabels(li), ["Edit", "Duplicate", "Collections…", "Delete"]);
   const edit = rowButton(content, "Edit");
@@ -102,18 +124,21 @@ test("/sheets/' rows have Edit first after the name, named by its visible words 
   assert.deepEqual(opened, [s.id]);
 });
 
-test("a Sheets pane's rows have no Edit: the name opens the editor there (E208)", () => {
-  const { content } = paneList([sheetOf("Romans 8 study")]);
-  const li = content.querySelector(".desk-sheet__sheet");
-  assert.deepEqual(rowLabels(li).slice(1), ["Duplicate", "Collections…", "Delete"]);
-  assert.equal(li.querySelector(".desk-sheet__open").tagName, "BUTTON", "the name itself opens the sheet");
+test("Study's rows hold no buttons of their own: a plain press opens the sheet, as its name did (E208, NB-11)", () => {
+  const s = sheetOf("Romans 8 study");
+  const { content, opened } = studyList([s]);
+  const row = content.querySelector('[role="listbox"] [role="option"]');
+  assert.equal(row.querySelector("a, button"), null);
+  assert.equal(row.dataset.focusKey, `open-${s.id}`, "the key ‹ All sheets gives focus back to");
+  row.click();
+  assert.deepEqual(opened, [s.id]);
 });
 
 test("a row button that can't be used stays reachable, says why, and does nothing when pressed (XA8-15)", async () => {
   // A sheet of a newer format can't be copied, or edited here.
   let reads = 0;
   const newer = sheetOf("From the future", undefined, { sheetFormat: 99 });
-  const { content, opened } = pageList([newer], { get: async () => (reads++, null) });
+  const { content, opened } = pageCards([newer], { get: async () => (reads++, null) });
   const li = content.querySelector(".desk-sheet__sheet");
   for (const [label, why] of [["Duplicate", /newer version/], ["Edit", /newer version.*can’t be edited/]]) {
     const b = [...li.querySelectorAll("button")].find((x) => x.textContent === label);
@@ -132,10 +157,10 @@ test("a row button that can't be used stays reachable, says why, and does nothin
   assert.deepEqual(opened, [], "and none opened the editor");
 });
 
-test("a Delete that fails says so under the heading, and a second press while it runs sends nothing (SH8-5)", async () => {
+test("a Delete that fails says so under the list's head, and a second press while it runs sends nothing (SH8-5)", async () => {
   let calls = 0;
   let fail;
-  const { content, said } = paneList([sheetOf("Psalm study")], {
+  const { content, said } = pageCards([sheetOf("Psalm study")], {
     remove: () => {
       calls++;
       return new Promise((_, reject) => { fail = reject; });
@@ -155,8 +180,8 @@ test("a Delete that fails says so under the heading, and a second press while it
   } finally {
     console.error = error;
   }
-  const line = content.querySelector(".desk-sheet__list-head + .desk-sheet__made-not");
-  assert.ok(line, "a problem line under the list's heading");
+  const line = content.querySelector("[data-list-problems] + .desk-sheet__made-not");
+  assert.ok(line, "a problem line under the list's head");
   assert.match(line.textContent, /The sheet couldn’t be deleted in this browser/);
   assert.ok(said.includes(line.textContent), "and it is heard");
   assert.equal(del.hasAttribute("aria-disabled"), false, "Delete can be pressed again");

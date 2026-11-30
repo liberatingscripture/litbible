@@ -38,7 +38,7 @@
 // every row of it, through a copy only paper sees (`printLook`).
 
 import { icon } from "../../lib/icons.mjs";
-import { NOTHING, chooseAll, chooseRow, chosenWords, keepChosen } from "../../lib/desk-choose.mjs";
+import { NOTHING, chooseAll, chooseRow, chosenWords, focusAfter, keepChosen } from "../../lib/desk-choose.mjs";
 import { labelMap, liveLabels, shownLabels } from "../../lib/desk-labels.mjs";
 import { LIST_PAGE_SIZE, moreRowsText, pageRows, pagedEntries } from "../../lib/desk-notebook.mjs";
 import {
@@ -598,10 +598,8 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
     if (asking) return;
     const ids = chosen.map((r) => r.id);
     const words = deleteWords(chosen, chosen.length === 1 ? recordReference(chosen[0]) : "");
-    // Where focus goes once they're gone: the next row not chosen, else the one before.
-    const last = Math.max(...ids.map((id) => order.indexOf(id)));
-    const first = Math.min(...ids.map((id) => order.indexOf(id)));
-    const after = order.slice(last + 1).find((id) => !ids.includes(id)) ?? order.slice(0, first).reverse().find((id) => !ids.includes(id)) ?? null;
+    // Where focus goes once they're gone: the next row not chosen, else the nearest before.
+    const after = focusAfter(order, ids);
     asking = true;
     askSlot.hidden = false;
     openAskInPlace({

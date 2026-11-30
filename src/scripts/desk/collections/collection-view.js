@@ -66,7 +66,8 @@
 //   "From Notes," which opens a Notes tab beside it;
 // - from `viewHost`: `viewState(id)` (what a view keeps while it is drawn
 //   again: an open form, a heading being renamed), `listState` (the list's
-//   New collection form, E190: open or not, and its words), `openWords` (the passages
+//   New collection form, E190: open or not, and its words; and the rows
+//   chosen, NB-11), `openWords` (the passages
 //   shown whole, by row key, for the visit), `chapterText` (a chapter's anchor
 //   text, for checking a typed reference), `passageText` (a passage's words,
 //   read once a place), and `parse` (the reference reader). A test replaces
@@ -173,8 +174,9 @@ export function viewHost({ store, ctx, base, chapterText = readChapterText, pass
       if (!states.has(id)) states.set(id, { adding: false, typed: "", heading: false, headingText: "", editing: null });
       return states.get(id);
     },
-    // The list's New collection form (E190): open or not, and what is typed in it.
-    listState: { open: false, name: "", description: "" },
+    // The list's New collection form (E190): open or not, and what is typed
+    // in it; and the collections chosen (NB-11), a desk-choose.mjs choice.
+    listState: { open: false, name: "", description: "", choice: null },
   };
 }
 
@@ -1170,9 +1172,8 @@ function memberRow(host, c, row, { labels, order, rows, rules, nested = false })
     if (!nested) li.append(wordsOf(host, row.member, row.key, ref, row.member.verseCopy));
     li.append(make("div", "desk-np-row__buttons"));
   } else {
-    li = recordRow(row.record, { labels, onDelete: () => {}, onLabels: () => {}, goHere: host.goHere ?? null });
-    // A collection's rows have Remove alone: the record itself is changed in the Notebook.
-    li.querySelector(".desk-np-row__buttons")?.replaceChildren();
+    // A collection's rows have their moves and Remove alone: the record itself is changed in the Notebook.
+    li = recordRow(row.record, { labels, goHere: host.goHere ?? null });
     if (row.record.kind === "bookmark" && Number.isInteger(row.record.verse) && !nested) {
       li.append(wordsOf(host, row.record, row.key, recordReference(row.record), row.record.quote?.exact));
     }

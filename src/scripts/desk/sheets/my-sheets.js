@@ -2,14 +2,29 @@
 //
 // The sheet editor's list view (Audit 6, LG6-2, taken out of
 // `createSheetEditor` as kind-menu.js was taken out of desk-page.js's
-// `start()`): "My sheets" with each sheet's Duplicate, Collections… and
-// Delete (and Edit on /sheets/), the reader's own templates under it ("My
-// templates"; "Save as template" is the editor's, E208), and the
-// template chooser New sheet opens, which /sheets/ uses too. It draws the
-// list and acts on its rows; what the editor shows, and when, stays the
-// editor's, handed in as `host`. /sheets/'s own list draws its rows with
-// `sheetRow` and `ownTemplatesList` too (through sheet-page-list.js), so a
-// sheet has the same actions on the page as in a Sheets pane. The host:
+// `start()`), and the template chooser New sheet opens, which /sheets/ uses
+// too. It draws the list and acts on its rows; what the editor shows, and
+// when, stays the editor's, handed in as `host`.
+//
+// - **Study's list** (`mySheetsList`: the Sheets place's pane, and All
+//   sheets, `?sheets`) **chooses rows, then acts** (Featherboa's Phase 11e;
+//   SITE-FEATHERBOA.md, "Select, then act"; NB-11; ../choose-rows.js). Its
+//   rows are the kit's, as the Notebook's are, in one listbox: the sheets,
+//   newest change first, then the reader's own templates as a group of it
+//   under "Your templates" ("Save as template" is the editor's, E208). A
+//   plain press, or Enter, opens a row, as its button did; Ctrl (⌘), Shift,
+//   and Space choose. While any are chosen, the head row's "Import a sheet
+//   file" and "New sheet…" give their place to "3 chosen," Duplicate (one
+//   sheet), Add to collection… (sheets, not templates), Delete…, and Clear,
+//   each unavailable with its reason where it can't act
+//   (desk-list-choice.mjs). Delete… asks above the rows and deletes them
+//   all in one change, which one Ctrl+Z, or the bar's Undo, brings back.
+// - **/sheets/' own list** (sheet-page-list.js) still draws a card a sheet,
+//   `sheetRow` and `ownTemplatesList`, each with its buttons (Edit,
+//   Duplicate, Collections…, Delete), until the Sheets tour comes into Study
+//   (SH-40) and the page's list goes.
+//
+// The host:
 //
 // - `store`, `opCtx` and `idSuffix`, as the editor has them;
 // - `say(text)`, the editor's live region;
@@ -18,11 +33,12 @@
 //   the editor's own, which a row's action ends in;
 // - `onTour`, the host's way to start the Sheets tour (E63), or null: the
 //   Sheets pane passes it, and /sheets/' editor doesn't;
-// - `sheetHref(record)`, optional: where a row's name links to. /sheets/
-//   passes it, so a row is a link (a sheet's versions, a template's editor)
-//   rather than a button calling `openSheet`, and a sheet's row gains an
-//   Edit button, which calls `openSheet` (E208);
-// - `headingTag`, optional: "My templates"' heading, "h3" unless given.
+// - `sheetHref(record)`, /sheets/' alone: where a card's name links to, so
+//   a card is a link (a sheet's versions, a template's editor) rather than a
+//   button calling `openSheet`, and a sheet's card gains an Edit button,
+//   which calls `openSheet` (E208);
+// - `headingTag`, optional: "Your templates"' heading on /sheets/, "h3"
+//   unless given.
 //
 // Where the page can open a sheet file (Study's; sheet-file.js), the list's
 // head has "Import a sheet file" beside New sheet (SH-25, Phase 11d).
@@ -33,10 +49,13 @@
 import { canEdit } from "../../../lib/desk-records.mjs";
 import { duplicateSheet, isOwnTemplate, sheetTooBig } from "../../../lib/desk-sheets.mjs";
 import { TEMPLATES } from "../../../lib/desk-sheet-templates.mjs";
+import { focusAfter } from "../../../lib/desk-choose.mjs";
+import { SHEET_COMMANDS, listDeleteWords, sheetCommandsFor } from "../../../lib/desk-list-choice.mjs";
 import { sheetName, sortSheets } from "../../../lib/desk-sheet-passages.mjs";
 import { undoEntry } from "../history.js";
 import { showUndo } from "../undo-bar.js";
 import { busy, isBusy } from "../focus-keep.js";
+import { askDelete, choiceBar, chooseRows } from "../choose-rows.js";
 import { buttons, describe, make } from "../dom.js";
 import { dateWords } from "../desk-text.js";
 import { canImportFile, IMPORT_HINT, IMPORT_LABEL, importSheetFile } from "./sheet-file.js";
@@ -130,20 +149,31 @@ export function templateChooser({ opener, mine = [], idSuffix, onPick }) {
       close();
     }
   };
+  // Put away where focus is elsewhere: rows chosen in Study's list take its opener's place.
+  box.shut = () => {
+    if (box.hidden) return;
+    box.hidden = true;
+    showState(false);
+  };
   showState(false);
   return box;
 }
 
 /**
- * The list view: "My sheets" with New sheet and its chooser, a row per sheet,
- * and "My templates" when the reader has any. `sheets` and `mine` are the
- * reader's sheets and own templates, already told apart. Returns the list,
- * its chooser, and its heading, which takes focus when nothing else should.
+ * Study's list view: "Sheets" with New sheet and its chooser, then one
+ * listbox of the reader's sheets, newest change first, and their own
+ * templates as a group of it under "Your templates." A plain press, or
+ * Enter, opens a row; Ctrl (⌘), Shift, and Space choose rows, and while any
+ * are chosen the head row holds what can be done with them (this file's
+ * header). `sheets` and `mine` are the reader's sheets and own templates,
+ * already told apart. Returns the list, its chooser, and its heading, which
+ * takes focus when nothing else should.
  */
 export function mySheetsList(host, { sheets, mine }) {
-  const list = make("div", "desk-sheet__list");
-  const head = make("div", "desk-sheet__list-head");
+  const list = make("div", "desk-sheet__list desk-lists");
+  const head = make("div", "desk-sheet__list-head desk-lists__head");
   const heading = make("h3", "desk-sheet__list-title", "Sheets");
+  heading.id = `deskSheetsTitle-${host.idSuffix}`;
   heading.tabIndex = -1;
   const fresh = button("New sheet…", "desk-sheet__btn desk-sheet__btn--primary");
   fresh.setAttribute("aria-expanded", "false");
@@ -161,16 +191,39 @@ export function mySheetsList(host, { sheets, mine }) {
     acts.append(file, describe(file, IMPORT_HINT));
   }
   acts.append(fresh);
-  head.append(heading, acts);
+
+  const sorted = sortSheets(sheets);
+  const records = [...sorted, ...mine];
+  const byId = new Map(records.map((r) => [r.id, r]));
+  const order = records.map((r) => r.id);
+  const chosen = () => rows.choice.chosen.map((id) => byId.get(id)).filter(Boolean);
+  let writing = false; // Duplicate's write is under way
+  let asking = false; // Delete…'s question is open
+
+  // Rows chosen: the head row's own buttons give their place to what can be done with them.
+  const bar = choiceBar({
+    id: `deskSheetsWhy-${host.idSuffix}`,
+    commands: SHEET_COMMANDS,
+    onRun: (key, trigger) => run(key, trigger),
+    onClear: () => {
+      rows.clear();
+      rows.refocus();
+    },
+  });
+  const ask = make("div", "desk-lists__ask");
+  ask.hidden = true;
+  head.append(heading, acts, bar.el, bar.live);
   list.append(head, chooser);
   if (!sheets.length) {
-    list.append(make("p", "desk-sheet__empty", "A sheet gathers passages and your own words into a handout for a study, a class, or a sermon. Start one with New sheet, then add passages from the LIT pane’s verse numbers or by selecting words."));
-  } else {
-    const ul = make("ul", "desk-sheet__sheets");
-    for (const s of sortSheets(sheets)) ul.append(sheetRow(host, s, ul));
-    list.append(ul);
+    list.append(make("p", "desk-sheet__empty", "A sheet gathers passages and your own words into a handout for a study, a class, or a sermon. Start one with “New sheet…,” then add passages from a LIT tab’s verse numbers or by selecting words."));
   }
-  if (mine.length) list.append(ownTemplatesList(host, mine));
+  const box = make("div", "desk-nb__list desk-lists__rows");
+  box.setAttribute("role", "listbox");
+  box.setAttribute("aria-multiselectable", "true");
+  box.setAttribute("aria-labelledby", heading.id);
+  for (const s of sorted) box.append(listRow(s, sheetMeta(s)));
+  if (mine.length) box.append(templatesGroup(host, mine));
+  if (records.length) list.append(ask, box);
   // The standing way into the Sheets tour (E63): a quiet link at the foot,
   // since Study's Help starts Study's own tour and has no line for this one.
   if (host.onTour) {
@@ -180,7 +233,133 @@ export function mySheetsList(host, { sheets, mine }) {
     line.append(tour);
     list.append(line);
   }
+
+  const rows = chooseRows({
+    list: box,
+    // A plain press opens the row, as its button did.
+    plain: (id) => {
+      if (!byId.has(id)) return false;
+      host.openSheet(id, { focusTitle: true });
+      return true;
+    },
+    onChange: (choice) => {
+      const n = choice.chosen.length;
+      acts.hidden = n > 0;
+      if (n) chooser.shut();
+      bar.draw(sheetCommandsFor(chosen()), n);
+    },
+  });
+  rows.setOrder(order);
+  rows.draw();
+  // "New sheet…" asked for while rows are chosen (the title row's New…): the
+  // choice goes, and the button is back to open its templates.
+  const open = chooser.toggle;
+  chooser.toggle = () => {
+    if (rows.choice.chosen.length) rows.clear();
+    open();
+  };
+
+  function run(key, trigger) {
+    const these = chosen();
+    if (!these.length) return;
+    if (key === "duplicate") duplicateChosen(these[0], trigger);
+    else if (key === "collect") collect(these, trigger);
+    else if (key === "delete") askDeleteHere(these, trigger);
+  }
+
+  /** Duplicate the one sheet chosen, and open the copy; unavailable while its write runs (NB8-8). */
+  async function duplicateChosen(s, trigger) {
+    if (writing) return;
+    writing = true;
+    trigger.setAttribute("aria-disabled", "true");
+    try {
+      await duplicate(host, s);
+    } finally {
+      writing = false;
+      if (trigger.isConnected) rows.draw();
+    }
+  }
+
+  /** Add to collection…: the pick window over the sheets chosen (add-records.js), loaded when pressed. */
+  async function collect(these, trigger) {
+    const at = trigger.getBoundingClientRect();
+    try {
+      const { openAddRecords } = await import("../collections/add-records.js");
+      await openAddRecords({ store: host.store, ctx: host.opCtx, recordIds: these.map((r) => r.id), near: { left: at.left, top: at.bottom + 8 }, back: () => trigger });
+    } catch (err) {
+      console.error("Study: couldn’t open Add to collection", err);
+      listProblem(host, "The collections couldn’t be read just now. Try again in a moment.");
+    }
+  }
+
+  /** Delete…, asked above the rows; focus then goes to the next row not chosen, else the one before, else New sheet. */
+  function askDeleteHere(these, trigger) {
+    if (asking) return;
+    asking = true;
+    const after = focusAfter(order, these.map((r) => r.id));
+    askDelete({
+      slot: ask,
+      store: host.store,
+      ctx: host.opCtx,
+      records: these,
+      words: listDeleteWords(these),
+      onCancel: () => {
+        asking = false;
+        if (trigger.isConnected) trigger.focus();
+      },
+      onDone: () => {
+        asking = false;
+        host.showList({ focus: after ? `open-${after}` : "new-sheet" });
+      },
+    });
+  }
+
   return { list, chooser, heading };
+}
+
+/** A sheet's small line: its subtitle, the template an untitled one came from, its passages, and when it changed. */
+function sheetMeta(s) {
+  const passages = s.modules?.filter((m) => m?.type === "passage").length ?? 0;
+  // An untitled sheet names its template, so two can be told apart (SH6-7).
+  const from = s.title?.trim() ? null : TEMPLATES.find((t) => t.id === s.template && t.id !== "blank")?.name;
+  return [s.subtitle, from, `${passages} ${passages === 1 ? "passage" : "passages"}`, s.modified ? `changed ${dateWords(s.modified)}` : ""].filter(Boolean).join(" · ");
+}
+
+/** A template's small line: its parts and when it changed. */
+function templateMeta(t) {
+  const parts = t.modules?.length ?? 0;
+  return [`${parts} ${parts === 1 ? "part" : "parts"}`, t.modified ? `changed ${dateWords(t.modified)}` : ""].filter(Boolean).join(" · ");
+}
+
+/**
+ * One row of Study's list, the kit's row as the Notebook's are: the name as
+ * the reader wrote it, then its small line. Its focus key is the one a sheet
+ * left gives back ("‹ All sheets," `open-<id>`).
+ */
+function listRow(r, line) {
+  const node = make("div", "kit-row desk-nb__row desk-lists__row");
+  node.setAttribute("role", "option");
+  node.dataset.key = r.id;
+  node.dataset.focusKey = `open-${r.id}`;
+  node.tabIndex = -1;
+  node.setAttribute("aria-selected", "false");
+  node.append(make("p", "desk-nb__words desk-lists__name", sheetName(r)), make("div", "desk-nb__line", line));
+  return node;
+}
+
+/** The reader's own templates, a group of the list under "Your templates," as the Notebook's chapters are. */
+function templatesGroup(host, mine) {
+  const section = make("div", "desk-nb__section");
+  section.setAttribute("role", "presentation");
+  const title = make("div", "desk-nb__heading", "Your templates");
+  title.id = `deskSheetsOwn-${host.idSuffix}`;
+  title.setAttribute("role", "presentation");
+  const group = make("div", "desk-nb__group");
+  group.setAttribute("role", "group");
+  group.setAttribute("aria-labelledby", title.id);
+  for (const t of mine) group.append(listRow(t, templateMeta(t)));
+  section.append(title, group);
+  return section;
 }
 
 /**
@@ -199,16 +378,12 @@ function opener(host, record) {
   return b;
 }
 
-/** One sheet's row: open it, Edit (on /sheets/), Duplicate, Collections…, Delete. */
+/** One sheet's card on /sheets/' list (sheet-page-list.js): open it, Edit, Duplicate, Collections…, Delete. */
 export function sheetRow(host, s, ul) {
   const li = make("li", "desk-sheet__sheet");
   const open = opener(host, s);
   open.append(make("span", "desk-sheet__open-name", sheetName(s)));
-  const passages = s.modules?.filter((m) => m?.type === "passage").length ?? 0;
-  // An untitled sheet names its template, so two can be told apart (SH6-7).
-  const from = s.title?.trim() ? null : TEMPLATES.find((t) => t.id === s.template && t.id !== "blank")?.name;
-  const bits = [s.subtitle, from, `${passages} ${passages === 1 ? "passage" : "passages"}`, s.modified ? `changed ${dateWords(s.modified)}` : ""].filter(Boolean);
-  open.append(make("span", "desk-sheet__open-meta", bits.join(" · ")));
+  open.append(make("span", "desk-sheet__open-meta", sheetMeta(s)));
   open.dataset.focusKey = `open-${s.id}`;
   // Each button has a key of its own, so a list drawn again keeps focus on
   // the button it was on, not its row's name (Audit 8, SH8-1).
@@ -286,7 +461,7 @@ function unavailable(host, b, reason) {
 }
 
 /**
- * The reader's own templates under the sheets (Audit 5, D #1): open one to
+ * The reader's own templates under the sheets on /sheets/ (Audit 5, D #1): open one to
  * change it, or delete it. New sheet starts from them.
  */
 export function ownTemplatesList(host, mine) {

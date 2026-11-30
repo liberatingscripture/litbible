@@ -183,6 +183,15 @@ export function newCollectionForm({ store, ctx, opener, idSuffix = "", state, ke
     if (focus) name.focus();
   };
   box.toggle = () => (box.hidden ? box.show() : close());
+  // Put away with no word lost, where focus is elsewhere: rows chosen in the
+  // list take its opener's place (NB-11). Not Cancel: what was typed waits in
+  // `state` for the next "New collection…".
+  box.shut = () => {
+    if (box.hidden) return;
+    state.open = false;
+    box.hidden = true;
+    showState(false);
+  };
   box.hidden = !state.open;
   showState(state.open);
   return box;

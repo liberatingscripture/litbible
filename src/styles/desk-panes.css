@@ -843,6 +843,48 @@ html.desk-ws--moving * {
   align-self: flex-start;
 }
 
+/* ── Study's lists of sheets and of collections (Featherboa's Phase 11e) ── */
+/* sheets/my-sheets.js and collections/collection-list.js (NB-11): rows
+   chosen, then acted on (choose-rows.js), drawn as the Notebook's are (the
+   .desk-nb__ rules above). The head row's end holds the list's own buttons,
+   or, while rows are chosen, "3 chosen," the commands, and Clear
+   (.desk-choice), which wrap under each other where the pane is narrow, as
+   the buttons do. */
+.desk-choice {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.desk-choice[hidden],
+.desk-lists__head > .desk-sheet__list-acts[hidden],
+.desk-lists__ask[hidden] {
+  display: none;
+}
+
+.desk-choice__count {
+  font-family: var(--font-control);
+  font-size: calc(var(--size-label) * var(--desk-ui, 1));
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* The rows lie as close as a group's do; the templates' group stands apart. */
+.desk-lists__rows {
+  gap: var(--space-1);
+}
+
+.desk-lists__rows > .desk-nb__section {
+  margin-top: var(--space-3);
+}
+
+/* Delete…'s question, just above the rows. */
+.desk-lists__ask {
+  margin-bottom: var(--space-3);
+}
+
 /* ── A tab beside a sheet (Featherboa's Phase 11e) ── */
 /* The Collection tab (collections/collection-beside.js; ST-42 to ST-48) and
    the Sheet tab (sheets/sheet-beside.js; ST-39) in a sheet's place: a first

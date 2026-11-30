@@ -8,7 +8,7 @@
 // can't be chosen `aria-disabled`), with its words and `smallLine` under them,
 // as the Notebook's rows are; `offerRows` wires the rest, one way for both:
 //
-// - **Rows are chosen as the Notebook's are** (NB-08, desk-choose.mjs): a
+// - **Rows are chosen as the Notebook's are** (NB-08, ../choose-rows.js): a
 //   click chooses a row, Ctrl (⌘) adds, Shift reaches; the arrows, Home,
 //   End, Space, Shift+Space, Enter, Ctrl+A, and Escape from the keyboard.
 //   Choosing moves no other tab (the LIT tab may share this pane).
@@ -25,8 +25,9 @@
 // - **Choosing changes attributes and words only**, so nothing here takes a
 //   node out of the page while the reader types (SH-39).
 
-import { NOTHING, chooseAll, chooseRow, chosenWords, keepChosen } from "../../../lib/desk-choose.mjs";
+import { chosenWords } from "../../../lib/desk-choose.mjs";
 import { canEdit } from "../../../lib/desk-records.mjs";
+import { chooseRows } from "../choose-rows.js";
 import { make, setWords } from "../dom.js";
 import { showNotice } from "../undo-bar.js";
 import { setTip } from "../../tip.js";
@@ -171,9 +172,6 @@ export function offerRows({ list, id, here, offerOf, home, cannot = () => "" }) 
   barRow.append(count, clearBtn, add, why);
   bar.append(barRow);
 
-  let order = []; // the keys that can be chosen, in the list's order
-  let choice = NOTHING;
-  let focusAt = null; // the row the keyboard is on
   let dragToken = null;
   let busy = false; // Add's write is under way
   let destroyed = false;
@@ -181,26 +179,19 @@ export function offerRows({ list, id, here, offerOf, home, cannot = () => "" }) 
   const rowEls = () => [...list.querySelectorAll('[role="option"]')];
   const rowEl = (key) => (key ? list.querySelector(`[role="option"][data-key="${CSS.escape(key)}"]`) : null);
   const homeEl = () => home?.() ?? null;
+  /** Where focus goes once the choice is taken away: the row it was on, else the first, else the tab's link. */
+  const back = () => rowEl(rows.focused()) ?? rowEls()[0] ?? homeEl();
 
-  /** What is chosen, shown: the rows' state, the foot bar, the Tab stop. Attributes and words only. */
-  function draw() {
-    const on = new Set(choice.chosen);
-    const drawn = rowEls();
-    for (const node of drawn) {
-      const sel = String(on.has(node.dataset.key));
-      if (node.getAttribute("aria-selected") !== sel) node.setAttribute("aria-selected", sel);
-    }
-    const n = choice.chosen.length;
-    if (bar.hidden !== (n === 0)) bar.hidden = n === 0;
-    setWords(count, n ? chosenWords(n) : "");
-    drawAdd();
-    // One row takes Tab: the one the keyboard was on, else the first chosen, else the first.
-    const stop = rowEl(focusAt) ?? rowEl(choice.chosen[0]) ?? drawn[0] ?? null;
-    for (const node of drawn) {
-      const t = node === stop ? 0 : -1;
-      if (node.tabIndex !== t) node.tabIndex = t;
-    }
-  }
+  // The rows' state and the Tab stop are choose-rows.js's; the foot bar is drawn here.
+  const rows = chooseRows({
+    list,
+    onChange: (choice) => {
+      const n = choice.chosen.length;
+      if (bar.hidden !== (n === 0)) bar.hidden = n === 0;
+      setWords(count, n ? chosenWords(n) : "");
+      drawAdd();
+    },
+  });
 
   /** Why Add to sheet can't act now, or "". */
   function addReason() {
@@ -229,82 +220,9 @@ export function offerRows({ list, id, here, offerOf, home, cannot = () => "" }) 
     setTip(add, reason);
   }
 
-  function press(key, { add: adding = false, reach = false } = {}) {
-    if (!key || !order.includes(key)) return;
-    choice = chooseRow(choice, key, { order, add: adding, reach });
-    focusAt = key;
-    draw();
-  }
-
-  function focusRow(key) {
-    const node = rowEl(key);
-    if (!node) return;
-    focusAt = key;
-    for (const r of rowEls()) {
-      const t = r === node ? 0 : -1;
-      if (r.tabIndex !== t) r.tabIndex = t;
-    }
-    node.focus();
-  }
-
-  function clear() {
-    choice = NOTHING;
-    draw();
-  }
-
-  // A press on a row chooses it; a link in it is the link's.
-  list.addEventListener("click", (e) => {
-    const node = e.target instanceof Element ? e.target.closest('[role="option"]') : null;
-    if (!node || e.target.closest("a")) return;
-    if (node.getAttribute("aria-disabled") !== "true") press(node.dataset.key, { add: e.ctrlKey || e.metaKey, reach: e.shiftKey });
-    focusAt = node.dataset.key;
-    node.focus({ preventScroll: true });
-  });
-  // Shift-click reaches rather than selecting the words between.
-  list.addEventListener("mousedown", (e) => {
-    if (e.shiftKey && e.target instanceof Element && e.target.closest('[role="option"]')) e.preventDefault();
-  });
-  list.addEventListener("focusin", (e) => {
-    const node = e.target instanceof Element ? e.target.closest('[role="option"]') : null;
-    if (node) focusAt = node.dataset.key;
-  });
-  list.addEventListener("keydown", (e) => {
-    const node = e.target instanceof Element ? e.target.closest('[role="option"]') : null;
-    if (!node) return;
-    const drawn = rowEls();
-    const i = drawn.indexOf(node);
-    const adding = e.ctrlKey || e.metaKey;
-    const step = (to) => {
-      const target = drawn[Math.max(0, Math.min(drawn.length - 1, to))];
-      if (!target) return;
-      e.preventDefault();
-      if (e.shiftKey) press(target.dataset.key, { reach: true, add: adding });
-      focusRow(target.dataset.key);
-    };
-    if (e.key === "ArrowDown") step(i + 1);
-    else if (e.key === "ArrowUp") step(i - 1);
-    else if (e.key === "Home") step(0);
-    else if (e.key === "End") step(drawn.length - 1);
-    else if (e.key === " ") {
-      e.preventDefault();
-      press(node.dataset.key, e.shiftKey ? { reach: true, add: adding } : { add: true });
-    } else if (e.key === "Enter") {
-      e.preventDefault();
-      press(node.dataset.key);
-    } else if ((e.key === "a" || e.key === "A") && adding) {
-      e.preventDefault();
-      choice = chooseAll(choice, order);
-      draw();
-    } else if (e.key === "Escape" && choice.chosen.length) {
-      e.preventDefault();
-      e.stopPropagation();
-      clear();
-    }
-  });
-
   clearBtn.addEventListener("click", () => {
-    clear();
-    (rowEl(focusAt) ?? rowEls()[0] ?? homeEl())?.focus();
+    rows.clear();
+    back()?.focus();
   });
 
   /** The tab's offer for `keys`, which clears the choice once it lands when it was the choice. */
@@ -318,8 +236,8 @@ export function offerRows({ list, id, here, offerOf, home, cannot = () => "" }) 
         offer.done?.(r);
         if (!chosen) return;
         const inBar = bar.contains(document.activeElement);
-        clear();
-        if (inBar) (rowEl(focusAt) ?? rowEls()[0] ?? homeEl())?.focus({ preventScroll: true });
+        rows.clear();
+        if (inBar) back()?.focus({ preventScroll: true });
       },
     };
   }
@@ -332,7 +250,7 @@ export function offerRows({ list, id, here, offerOf, home, cannot = () => "" }) 
       showNotice(reason);
       return;
     }
-    const offer = offerFor(choice.chosen, { chosen: true });
+    const offer = offerFor(rows.choice.chosen, { chosen: true });
     const put = offer ? here()?.editor?.putParts : null;
     if (!put) return;
     busy = true;
@@ -352,8 +270,9 @@ export function offerRows({ list, id, here, offerOf, home, cannot = () => "" }) 
     const node = e.target instanceof Element ? e.target.closest('[role="option"]') : null;
     if (!node || node.getAttribute("aria-disabled") === "true" || !e.dataTransfer) return;
     const key = node.dataset.key;
-    const fromChoice = choice.chosen.includes(key);
-    const offer = offerFor(fromChoice ? choice.chosen : [key], { chosen: fromChoice });
+    const { chosen } = rows.choice;
+    const fromChoice = chosen.includes(key);
+    const offer = offerFor(fromChoice ? chosen : [key], { chosen: fromChoice });
     if (!offer) {
       e.preventDefault();
       return;
@@ -370,15 +289,10 @@ export function offerRows({ list, id, here, offerOf, home, cannot = () => "" }) 
 
   return {
     bar,
-    setOrder(next) {
-      order = next;
-      choice = keepChosen(choice, order);
-    },
-    draw,
-    clear,
-    refocus() {
-      (rowEl(focusAt) ?? rowEls()[0])?.focus({ preventScroll: true });
-    },
+    setOrder: rows.setOrder,
+    draw: rows.draw,
+    clear: rows.clear,
+    refocus: rows.refocus,
     destroy() {
       destroyed = true;
       if (dragToken) releaseOffer(dragToken);

@@ -124,7 +124,7 @@ test("a host with no id keeps the plain words for its keys", async () => {
   assert.equal(h.root.querySelector(".desk-seg__input").name, "collection-order");
 });
 
-test("the list's rows and the way back are buttons that call open and toList", async () => {
+test("a press on the list's row calls open, and the way back, a button, calls toList (NB-11)", async () => {
   await clearAll();
   const c = await keep("Lent");
   const h = paneHost("p1");
@@ -133,9 +133,11 @@ test("the list's rows and the way back are buttons that call open and toList", a
   const head = h.root.querySelector(".desk-sheet__list-head");
   assert.ok(head && head === h.root.firstElementChild, "the head row comes first");
   assert.ok(byText(head, "button", "New collection…"), "its button, with the ellipsis");
-  assert.equal(h.root.querySelector(".desk-sheet__sheet a"), null);
-  const row = h.root.querySelector("button.desk-sheet__open");
+  // A row is an option of one listbox, holding no control of its own: it is chosen, then acted on.
+  const row = h.root.querySelector('[role="listbox"] [role="option"]');
+  assert.equal(row.querySelector("a, button"), null);
   assert.match(row.textContent, /Lent/);
+  assert.equal(row.dataset.focusKey, `open-${c.id}--p1`, "the key ‹ All collections gives focus back to");
   row.click();
   await until(() => h.root.querySelector(".sheets-page__title")?.textContent === "Lent", 3000, "the collection");
   assert.deepEqual(h.calls, [["open", c.id]]);

@@ -88,11 +88,11 @@ its first home, forwards there since Phase 11d, and its code went in 11e.
   `my-sheets.js` call too): **every such button shares one listener and one
   read per store**, dropped once off the page, so a list of hundreds costs one
   read per change to a collection; keep it so.
-  `record-rows.js` takes `onCollections`, which no list has passed since
-  the notebook page went (Phase 10), and a collection's own rows keep no
-  buttons;
-  `sheets/my-sheets.js`' `sheetRow` (the Sheets pane and /sheets/) loads
-  the popover when pressed. This verse's Collections section
+  `record-rows.js` draws no Collections… since NB-11 (a row of a
+  collection or the Trash keeps only the buttons its list gives it), and
+  Study's list of sheets adds the sheets chosen with Add to collection…
+  (`openAddRecords`, step 5); `sheets/my-sheets.js`' `sheetRow` (/sheets/'
+  cards, until SH-40) loads the popover when pressed. This verse's Collections section
   (`tab-verse.js`) names the collections holding the verse
   (`collectionsHolding`) as links, with "Add to collection…": E154's pick
   window, whose optional `action` row ("New collection…") no filter hides,
@@ -199,8 +199,9 @@ passages shown whole for the visit); the header of `collection-view.js`
 lists every field. What to keep:
 
 - **`open(id)` and `toList()`, never an address.** The pane turns them
-  into its place (`setCollection`); the list's rows and "‹ All
-  collections" are buttons that call them.
+  into its place (`setCollection`); the list's rows (options a press or
+  Enter opens: this file's "The list chooses, then acts") and "‹ All
+  collections," a button, call them.
 - **Everything a view looks for is inside `host.root`** (`keyed`): the button
   a window gives focus back to, and the focus keys `refresh` hands focus to.
   Never `document.querySelector`, or a second Collections pane answers for
@@ -289,15 +290,37 @@ the pane's id as `idSuffix`, and keeps what only a pane has:
   look while it is open (E121), so Create is the one primary. The list is
   drawn again at every change, so the form's words live in the host's
   `listState` (`viewHost`) and a redraw keeps it open with them; Cancel,
-  Escape or the opener forget them. **The name window stays** where there is
+  Escape or the opener forget them. Choosing rows puts it away
+  (`box.shut`), keeping the words, and "New collection…" asked for while
+  rows are chosen (the opener, or `desk:collection-new`) clears them
+  first. **The name window stays** where there is
   no list: "Add to collection ▸ New collection…", the pick window's, and
   Rename….
 - **Every change to the notebook draws it again** but a reading place's
   (`QUIET_KINDS`), so a passage added from the LIT pane appears at once.
 - **Its cards take the Sheets pane's card color** (E185; BVJ, 2026-11-19):
   `--desk-pane-card`, set by the one rule that sets it for the Sheets pane
-  (`.desk-pane :is(.desk-sheet, .desk-collections)`), so a list drawn from
-  the same classes looks the same in both panes.
+  (`.desk-pane :is(.desk-sheet, .desk-collections)`), so what is drawn from
+  the same classes looks the same in both panes: a collection's things,
+  the New collection form. The list's rows are the kit's, as the
+  Notebook's are, since NB-11.
+- **The list chooses, then acts** (Phase 11e; NB-11, Q370;
+  `SITE-FEATHERBOA.md`, "Select, then act"): its rows are options of one
+  listbox (`div.desk-lists__rows`, named by the list's heading), chosen by
+  `../choose-rows.js` over the Notebook's rules (`desk-choose.mjs`). A
+  plain press, or Enter, opens a collection; Ctrl (⌘), Shift, Space, and
+  Ctrl+A choose, and Escape clears. While any are chosen, the head row's
+  "New collection…" gives its place to `choiceBar`'s "N chosen," Delete…,
+  and Clear (`desk-list-choice.mjs`), and Delete… asks just above the rows
+  (`askDelete`), Cancel first, then deletes them all in one `store.change`
+  with the undo bar, focus going to the row `focusAfter` names, else "New
+  collection…". **The choice lives in `listState.choice`**, since the pane
+  is drawn again at every change; `show()` sets it back to none whenever
+  the view changes, so a collection opened and left starts the list with
+  none. Another tab's write while Delete… asks draws the list again and
+  drops the question (accepted); the choice stays. A collection's own
+  things keep their moves and Remove. Test:
+  `test/desk-lists-choose-dom.test.js`.
 - **The narrow rows** (decision 35) are a container query on
   `.desk-collections` (`deskCollection`, 26em of the pane's own type, so a
   larger text size turns them narrow sooner). Since E211 it holds only a

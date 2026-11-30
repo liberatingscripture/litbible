@@ -505,8 +505,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      what the reader has kept ("Back up my notebook," "Search my
      notebook") or the feature as a whole. The reader's notes are "Notes" in
      the panel, its tab and This verse's subhead (Featherboa drops "My":
-     `SITE-FEATHERBOA.md`, "Controls"), and Study's tab since Phase 9b;
-     "My Notebook" (E70) went with the notebook page in Phase 10
+     `SITE-FEATHERBOA.md`, "Controls"), and Study's tab
      (`test/featherboa-labels.test.js`). The margin's switch and its region
      are "Notes in the margin."
      **Words used here** (Audit 2, CP-11): the feature is "Study," never
@@ -625,7 +624,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        the gate's `standDown()` takes the stamp off and the note is back.
        Shared pieces: `desk/boot.js` (the stylesheet and context the shell
        and the desk's pages need), `record-rows.js` (a collection's rows and
-       the Trash's), `labels-ui.js`.
+       the Trash's), `labels-ui.js`, `choose-rows.js` (the lists of sheets
+       and collections choosing; `collections/CLAUDE.md`).
      - **Back up and merge a backup** (`src/lib/desk-export.mjs`, pure; format in
        STUDY-DESK-FORMAT.md, "The export file"): Markdown, Web Annotation
        and a full backup, the last the only one carrying trash. Opening
@@ -1035,7 +1035,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      **Study's Notes tab is the Notebook panel's Notes** (ST-69;
        `tab-mine.js` with `inPanel`): "This chapter · John 3" for the chapter
        it follows, and "All 128 in the Notebook," which opens the Notebook's
-       place in this tab (`openNotebook`; a new tab until Phase 10, E176).
+       place in this tab (`openNotebook`).
        **Notes lists no sheets** (`withoutSheets`, BVJ, 2026-11-07), nor
        does the Notebook: a sheet is a place. A layout saved with the retired
        kind `kept` reads back as `mine` (`RETIRED_KINDS`). A new feature of

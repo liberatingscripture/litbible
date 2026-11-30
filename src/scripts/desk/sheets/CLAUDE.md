@@ -288,7 +288,8 @@ offer and token, never a drag of its own.
 listbox, each a `rowShell` (`[role="option"]`, its key and `data-sig`, one
 that can't be chosen `aria-disabled`) holding its words and `smallLine`,
 as the Notebook's rows are, and `offerRows` wires the rest once for both:
-choosing (the Notebook's, `desk-choose.mjs`, moving no other tab), the
+choosing (`../choose-rows.js`, the Notebook's rules in `desk-choose.mjs`,
+which Study's lists of sheets and collections choose by too, moving no other tab), the
 foot bar "2 chosen · Clear · Add to sheet" (the Search tab's
 `.desk-stab__pickbar`, at the pane's foot because in the tab row, at
 320px, it cut off the open tab's name), and a row's drag (the chosen rows
@@ -517,11 +518,30 @@ and the layout, is in `src/scripts/desk/CLAUDE.md`.
   (E121; `showState` is its one state change). **The chooser holds no Cancel
   of its own** (E218; BVJ, 2026-11-21: "Pick one"; the top one stayed): that
   button is the only Cancel, and Escape closes the list too. **The editor's own list
-  view is `my-sheets.js`** (Audit 6, LG6-2): "My sheets", "My templates",
-  each row's actions and `templateChooser`, handed the editor's pieces as
-  `listHost`; the editor keeps only clearing its sheet view first. **/sheets'
-  list draws its rows with the same `sheetRow` and `ownTemplatesList`** (E64),
-  so a sheet has the same actions in both places; `my-sheets.js` imports nothing of the editor's
+  view is `my-sheets.js`** (Audit 6, LG6-2): `mySheetsList` and
+  `templateChooser`, handed the editor's pieces as `listHost`; the editor
+  keeps only clearing its sheet view first. **Study's list chooses rows,
+  then acts** (Phase 11e; NB-11, Q370; `../choose-rows.js`, its commands,
+  reasons and words `desk-list-choice.mjs`): one listbox of kit rows, the
+  sheets newest first, then "Your templates" as a group of it. A plain
+  press, or Enter, opens a row; Ctrl (⌘), Shift, Space, and Ctrl+A choose.
+  While any are chosen, the head row's "Import a sheet file" and "New
+  sheet…" give their place to `choiceBar`'s "N chosen," Duplicate (one
+  sheet), Add to collection… (sheets alone: `openAddRecords`), Delete…, and
+  Clear, an unavailable one `aria-disabled` with its reason described and
+  said when pressed. Delete… asks just above the rows (`askDelete`, over
+  `openAskInPlace`), Cancel first, and deletes them all in one
+  `store.change`, focus then going to the row `focusAfter` names, else
+  "New sheet…"; a failed write keeps the question. The choice lives in the
+  list's closure, since the editor's list is drawn again only by
+  `showList`. Choosing rows puts an open chooser away, and "New sheet…"
+  asked for while rows are chosen clears them first (a wrapper on
+  `chooser.toggle`, which the editor's `newSheet` and
+  `showList({ chooser: true })` go through). Test:
+  `test/desk-lists-choose-dom.test.js`. **/sheets' list still draws a card
+  a sheet, `sheetRow` and `ownTemplatesList`** (E64), each with its own
+  buttons, until SH-40 brings the Sheets tour into Study and the page's
+  list goes; `my-sheets.js` imports nothing of the editor's
   (its `button` comes from `dom.js`, as every module's does), so it stays
   light enough for the page (rule 19). No module imports `sheet-editor.js`
   for a helper, which keeps the editor out of an import cycle (LG8-6). **The passage form and "+ From my notes…" are
@@ -675,13 +695,17 @@ and the layout, is in `src/scripts/desk/CLAUDE.md`.
   like a glitch; each passage it adds goes after the card and then after
   the one just added (`addPassage`'s `target`), and the form is put back
   on its card after a redraw (`insertForm`). The bar's own buttons add
-  after the part last worked in, else at the end. **My sheets lists
-  Duplicate beside Delete** (BVJ, 2026-11-04; `duplicateSheet` in
-  `desk-sheets.mjs`): the same parts under fresh ids, "<title> (copy)"
-  (cut to the title limit), everything else kept (a passage's
-  `verseCopy` carries, so the copy is still checked against the wording
-  it was made on). It reads the sheet from the store at the click and
-  refuses a sheet of a newer format (the button is disabled). **"Save as
+  after the part last worked in, else at the end. **Duplicate copies one
+  sheet** (BVJ, 2026-11-04; `duplicateSheet` in `desk-sheets.mjs`): in
+  Study's list a command on the one sheet chosen (NB-11), and on /sheets'
+  cards a button beside Delete until SH-40. The same parts under fresh
+  ids, "<title> (copy)" (cut to the title limit), everything else kept (a
+  passage's `verseCopy` carries, so the copy is still checked against the
+  wording it was made on), and the copy opens with focus in its title. It
+  reads the sheet from the store at the press. A template or a sheet of a
+  newer format isn't copied: in Study's list Duplicate is unavailable with
+  its reason, and on /sheets a template's card has none and a newer
+  format's has it unavailable. **"Save as
   template" is the sheet's own, with its other commands** (Audit 5, D
   #1; `templateFromSheet`; E208, BVJ 2026-11-20, moved from the list's
   rows): More's last line in Study, after a rule ("The sheet's row"), and
@@ -694,7 +718,7 @@ and the layout, is in `src/scripts/desk/CLAUDE.md`.
   a press saves waiting typing first, makes the template from the sheet as
   stored, keeps the sheet open, and says so in the undo bar. It writes a
   sheet record with `isTemplate: true` and no passages: listed apart as
-  "My templates", offered in New sheet, and kept off every other list of
+  "Your templates", offered in New sheet, and kept off every other list of
   sheets (`isOwnTemplate`); a new list of sheets must filter it too.
 - **A sheet's passages come from the live text** (format rule 1):
   `src/lib/desk-sheet-passages.mjs` makes one from a verse menu, a
@@ -925,13 +949,15 @@ my notebook"**. Twelve things to know:
   and the editor in place (`route`), each a history entry, and a view
   drawn earlier stops listening for changes (`viewSeq`). A shared sheet
   has no Edit until it is imported.
-- **The list has a Sheets pane's rows** (E64; BVJ, 2026-11-09): Duplicate,
-  Collections… (D13) and Delete on each sheet, **with Edit first, on this
-  page alone** (E208; BVJ, 2026-11-20): a row's name here opens the
-  sheet's versions, so Edit opens the editor (`openSheet`), where a pane's
-  name already does. Edit is a button, never a link: the grid's
+- **The list keeps the cards a Sheets pane had until NB-11** (E64; BVJ,
+  2026-11-09; until SH-40 retires the page's list; Study's list chooses
+  rows instead, rule 18, "The editor's own list view"): Duplicate,
+  Collections… (D13) and Delete on each sheet, **with Edit first**
+  (E208; BVJ, 2026-11-20): a card's name here opens the
+  sheet's versions, so Edit opens the editor (`openSheet`). Edit is a
+  button, never a link: the grid's
   `.desk-sheet__btn:last-of-type` rule, which keeps Delete in the last
-  column, would take the row's only button-classed link there too. "My
+  column, would take the row's only button-classed link there too. "Your
   templates" comes after the
   sheets, from `my-sheets.js` through `sheet-page-list.js`, which the page
   reaches **only by `import()`** when it draws the list: the rows bring the

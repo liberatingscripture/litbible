@@ -1,9 +1,10 @@
-// "Collections…" on a row (D13, step 4, decision 24): the button on each kind
-// of row and its place after Labels…, and its popover (collections-popover.js):
-// a checkbox per collection that writes the collection alone, an inline New
-// collection. One collection's rows in Study's Collections pane (the
-// /collections page went in Featherboa's Phase 11e) have no buttons of the
-// kind. Over the real store on fake-indexeddb.
+// "Collections…" (D13, step 4, decision 24): its popover
+// (collections-popover.js), a checkbox per collection that writes the
+// collection alone and an inline New collection, and a /sheets/ card's button
+// that opens it. A record's row (record-rows.js) has no Labels… or
+// Collections… of its own since Featherboa's Phase 11e, when Study's lists
+// came to choose rows, then act (NB-11), and one collection's rows in Study's
+// Collections pane have none either. Over the real store on fake-indexeddb.
 
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
@@ -75,30 +76,14 @@ const buttonsOf = (li) => [...li.querySelectorAll(".desk-np-row__buttons button"
 const boxes = (panel) => [...panel.querySelectorAll("input[type=checkbox]")];
 const rowsText = (panel) => boxes(panel).map((b) => b.parentElement.textContent);
 
-test("a row has Collections… after Labels… and before Delete: bookmark, note, highlight, pinned footnote, sheet", () => {
-  const actions = { labels: new Map(), onEdit() {}, onLabels() {}, onCollections() {}, onDelete() {} };
-  const labelAt = (li) => buttonsOf(li).indexOf("Labels…");
-  const collAt = (li) => buttonsOf(li).indexOf("Collections…");
-  const bm = recordRow(bookmark, actions);
-  assert.ok(labelAt(bm) >= 0 && collAt(bm) === labelAt(bm) + 1, "after Labels…");
-  assert.equal(collAt(bm), buttonsOf(bm).length - 2, "and before Delete");
-  for (const r of [note, highlight, pin, sheet]) {
-    const li = recordRow(r, actions);
-    assert.ok(collAt(li) >= 0, `${r.kind} has Collections…`);
-    assert.equal(labelAt(li), -1, `${r.kind} has no Labels…`);
-    assert.equal(collAt(li), buttonsOf(li).length - 2, `${r.kind}: before Delete`);
+test("a record's row has no Edit, Labels…, Collections…, or Delete of its own: the lists choose rows, then act (NB-11)", () => {
+  for (const r of [bookmark, note, highlight, pin, sheet]) {
+    assert.deepEqual(buttonsOf(recordRow(r, { labels: new Map() })), [], `${r.kind}'s row`);
   }
-});
-
-test("the row names its subject in its label, as Labels… does, and carries the class and no handler no button", () => {
-  const li = recordRow(note, { labels: new Map(), onLabels() {}, onCollections() {}, onDelete() {} });
-  const b = li.querySelector(".desk-item__collections");
-  assert.equal(b.className, "desk-item__edit desk-item__collections");
-  assert.equal(b.getAttribute("aria-label"), "Collections for note on John 3:16");
-  assert.equal(recordRow(sheet, { labels: new Map(), onLabels() {}, onCollections() {}, onDelete() {} }).querySelector(".desk-item__collections").getAttribute("aria-label"), "Collections for sheet “Sunday handout”");
-  // A list that gives no handler (a collection's own page, the Trash) has none.
-  const none = recordRow(note, { labels: new Map(), onLabels() {}, onDelete() {} });
-  assert.ok(!none.querySelector(".desk-item__collections"));
+  // The Trash's rows keep Restore, which names its subject.
+  const trashed = recordRow(note, { labels: new Map(), trash: { when: "Deleted today", onRestore() {} } });
+  assert.deepEqual(buttonsOf(trashed), ["Restore"]);
+  assert.equal(trashed.querySelector(".desk-item__restore").getAttribute("aria-label"), "Restore note on John 3:16");
 });
 
 test("a collection's rows in the pane still have no buttons", async () => {

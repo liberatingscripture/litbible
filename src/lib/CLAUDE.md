@@ -119,7 +119,9 @@
                      #   footnote again (desk-footnotes); the notebook's
                      #   lists and files (desk-notebook, desk-export,
                      #   desk-labels), the Notebook's place (desk-notebook-place)
-                     #   and choosing rows, then acting (desk-choose),
+                     #   and choosing rows, then acting (desk-choose,
+                     #   and desk-list-choice, the commands of Study's
+                     #   lists of sheets and collections),
                      #   bookmarks (desk-bookmarks,
                      #   desk-bookmark-change), the
                      #   notebook search and commands

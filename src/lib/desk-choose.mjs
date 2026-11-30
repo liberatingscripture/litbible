@@ -6,8 +6,10 @@
 // Mac) adds a row or takes it away, and Shift reaches from the row last
 // chosen to this one. From the keyboard, Space adds or takes away the row
 // with focus, Shift+Space reaches, and Enter chooses that row alone, as a
-// plain click does. The Notebook's list is the first to work this way; the
-// sheets' and collections' lists follow in Phase 11 (NB-11).
+// plain click does. The Notebook's list was the first to work this way; the
+// sheets' and collections' lists followed in Phase 11e (NB-11;
+// src/scripts/desk/choose-rows.js), where a plain press, or Enter, opens
+// the row instead.
 //
 // Pure: a choice is `{ chosen, anchor }`, the ids chosen in the list's
 // order and the row a Shift reach starts from. Nothing here knows rows,
@@ -65,6 +67,19 @@ export function keepChosen(choice, order) {
   const anchor = choice.anchor && order.includes(choice.anchor) ? choice.anchor : null;
   if (anchor === choice.anchor && chosen.length === choice.chosen.length) return choice;
   return { chosen, anchor };
+}
+
+/**
+ * Where focus goes once the rows `gone` are deleted: the first row after
+ * the last of them that stays, else the nearest before it that stays, else
+ * null. `order` is every row's id in the list's order.
+ */
+export function focusAfter(order, gone) {
+  const out = new Set(gone);
+  const last = order.reduce((at, id, i) => (out.has(id) ? i : at), -1);
+  if (last < 0) return null;
+  const stays = (id) => !out.has(id);
+  return order.slice(last + 1).find(stays) ?? order.slice(0, last).reverse().find(stays) ?? null;
 }
 
 /** "3 chosen." */

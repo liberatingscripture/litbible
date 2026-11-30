@@ -106,7 +106,8 @@ test("the pane opens on the list; a row opens its collection and keeps it in the
   const p = pane("p2");
   await until(() => title(p) === "Collections", 3000, "the list");
   assert.equal(p.el.querySelector(".desk-sheet__list-title").tagName, "H3", "a pane's title is under its bar's");
-  const row = p.el.querySelector("button.desk-sheet__open");
+  // A row is an option of the list, and a plain press opens it (NB-11).
+  const row = p.el.querySelector('[role="listbox"] [role="option"]');
   click(row);
   await until(() => title(p) === "Advent series", 3000, "the collection");
   assert.equal(p.field.value, c.id, "kept on the pane in the layout (decision 26)");
@@ -124,7 +125,9 @@ test("E186: the list's New collection… sits beside its title, as the Sheets li
   const p = pane("p2");
   await until(() => title(p) === "Collections", 3000, "the empty list");
   const head = () => p.el.querySelector(".desk-sheet__list-head");
-  const words = () => [...head().children].map((n) => n.textContent.trim());
+  // What the row shows: the choice's bar waits there, hidden, and its live
+  // region, empty, until rows are chosen (NB-11).
+  const words = () => [...head().children].filter((n) => !n.hidden && !n.classList.contains("sr-only")).map((n) => n.textContent.trim());
   assert.deepEqual(words(), ["Collections", "New collection…"], "one row, the ellipsis since Phase 11e (CT-03)");
   assert.ok(head().querySelector("button").classList.contains("desk-sheet__btn--primary"));
   assert.equal(p.el.firstElementChild, head(), "the row comes first");
@@ -133,9 +136,11 @@ test("E186: the list's New collection… sits beside its title, as the Sheets li
   assert.equal(form.nextElementSibling.className, "desk-np__intro", "the intro under it");
   assert.equal(p.el.querySelector(".collection-page__actions"), null, "no second row of its own");
   await keepCollection("Advent series", [john316()]);
-  await until(() => p.el.querySelector(".desk-sheet__sheet"), 3000, "the row");
+  await until(() => p.el.querySelector('[role="option"]'), 3000, "the row");
   assert.deepEqual(words(), ["Collections", "New collection…"]);
-  assert.equal(head().nextElementSibling.nextElementSibling.className, "desk-sheet__sheets", "the cards under it");
+  const ask = head().nextElementSibling.nextElementSibling;
+  assert.ok(ask.classList.contains("desk-lists__ask") && ask.hidden, "Delete…'s place, empty, above the rows (NB-11)");
+  assert.equal(ask.nextElementSibling.getAttribute("role"), "listbox", "the rows under it");
 });
 
 test("E190: the pane's New collection… opens its form under the title row, as a Sheets pane's New sheet… opens its templates; Create shows the new one here", async () => {
