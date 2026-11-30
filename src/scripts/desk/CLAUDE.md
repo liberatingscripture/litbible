@@ -989,7 +989,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        full screen waiting for a click; `own.present()`), both taken off
        the address (`PAGE_PARAMS`). The old pages forward here
        (`sheets.astro`, `collections.astro`), and the undo bar's "Open
-       sheet" and "Open the collection" open the place in this tab
+       sheet" and "Open collection" open the place in this tab
        (`setSheetOpener`, `setCollectionOpener`), as a collection named in
        This verse does (`openCollectionHere`). The sidebar's rows are those addresses (a
        plain press opens the place here), and the title row's Sheets or

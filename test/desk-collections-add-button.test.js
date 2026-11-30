@@ -154,7 +154,7 @@ test("Passage… shows the field with focus in it; its × and Escape close it an
   assert.ok(!form().hidden);
   const input = root.querySelector('[data-focus-key^="add-input"]');
   assert.ok(document.activeElement === input, "focus");
-  assert.equal(root.querySelector(".desk-sheet__insert-title").textContent, "Add a passage");
+  assert.equal(root.querySelector(".desk-sheet__insert-title").textContent, "Add passage");
   const shut = form().querySelector('.desk-sheet__icon[aria-label="Close"]');
   assert.ok(shut, "a × named Close");
   shut.click();

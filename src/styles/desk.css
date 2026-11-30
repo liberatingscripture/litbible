@@ -5858,7 +5858,7 @@ a.desk-sheet__open {
   margin: 0 0 16px;
 }
 
-/* The order switch, and My order's Add a heading beside it. */
+/* The order switch, and My order's Add heading beside it. */
 .collection-page__bar {
   display: flex;
   flex-wrap: wrap;

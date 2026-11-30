@@ -1,10 +1,10 @@
 // src/scripts/desk/collections/collection-view.js
 //
 // One collection (STUDY-DESK.md, D13, mock part b), drawn by both of its homes:
-// "‹ My collections", its name and description, its actions (Add ▾,
-// Add to sheet…, Rename…, Print, Delete), the order switch, and its members,
+// "‹ All collections", its name and description, its actions (Add ▾,
+// Add to sheet…, Rename…, Print…, Delete), the order switch, and its members,
 // each on a sheet of its own in the Sheets editor's part look (E192), as the
-// desk's own rows (record-rows.js, as My Notebook draws them). In Bible order
+// desk's own rows (record-rows.js, as the Notebook draws them). In Bible order
 // a record inside a collected passage lies on that passage's sheet (E193).
 // There is no "Make a sheet" (D13, decision 36; BVJ, 2026-11-19): Add to
 // sheet…'s "New sheet" row makes that sheet.
@@ -50,7 +50,7 @@
 //   row into view (E200), and `drawn` runs as soon as the view is in, before
 //   anything is awaited (E213's hold);
 // - optional: `listHref` and `href(id)`, the list's and a collection's
-//   addresses, which make "‹ My collections" and a row of the list links
+//   addresses, which make "‹ Collections" and a row of the list links
 //   (the page); `backLabel`; `headingTag` and `headingClass` for the title;
 //   `newTabLinks`, which opens the help link in a new tab;
 // - optional, for the two homes' differences (D13, decisions 26, 27, 29, 32
@@ -127,7 +127,7 @@ import { readPassageWords } from "../sheets/offer-rows.js";
 
 const button = buttons("desk-sheet__btn");
 
-const ORDER_NAMES = { bible: "Bible order", type: "By type", mine: "My order" };
+const ORDER_NAMES = { bible: "Bible order", type: "By type", mine: "Your order" };
 const FAILED = "That couldn’t be saved in this browser, so nothing changed. Try again.";
 const FULL = "This collection is full, so nothing was added.";
 const UNREAD = "These verses couldn’t be read just now.";
@@ -200,12 +200,13 @@ export const heading = (host, text) => make(host.headingTag ?? "h1", host.headin
 export { follow };
 
 /**
- * "My collections" with the back icon: a link where the host gives the list's address, else a
+ * The way back to the list, with the back icon ("‹ All collections" in Study's
+ * pane, its `backLabel`): a link where the host gives the list's address, else a
  * button in the Sheets pane's top row (`desk-sheet__top`), whose spacing puts
  * the title where a sheet's title sits under "‹ All sheets" (the mock).
  */
 function backTo(host) {
-  const label = host.backLabel ?? "My collections";
+  const label = host.backLabel ?? "Collections";
   if (host.listHref) {
     const back = make("a", "sheets-page__back", label);
     back.prepend(iconNode("back"));
@@ -302,7 +303,7 @@ export async function collectionView(host, id) {
   const state = host.viewState(id);
   const title = heading(host, name);
   title.dataset.focusKey = key("title");
-  // The undo bar leaves out "Open the collection" while it is on screen (E205; add-passage.js).
+  // The undo bar leaves out "Open collection" while it is on screen (E205; add-passage.js).
   title.dataset.collectionShown = id;
   const nodes = [back, title];
   if (c.description) nodes.push(make("p", "desk-np__intro collection-page__description", c.description));
@@ -479,7 +480,7 @@ export async function collectionView(host, id) {
   const mine = shown.order === "mine";
   nodes.push(bar);
   if (mine) {
-    const addHeading = button("Add a heading");
+    const addHeading = button("Add heading");
     addHeading.dataset.focusKey = key("heading");
     addHeading.setAttribute("aria-expanded", String(state.heading));
     bar.append(addHeading);
@@ -607,12 +608,12 @@ function gapPills(host, c, state, rows) {
     const z = make("div", "desk-sheet__after collection-page__gap");
     const pill = button("+ Heading", "desk-sheet__after-btn");
     const where = row ? `after ${nameOfRow(row)}` : "at the top";
-    pill.setAttribute("aria-label", `Add a heading ${where}`);
+    pill.setAttribute("aria-label", `Add heading ${where}`);
     pill.setAttribute("aria-describedby", keysId);
     pill.setAttribute("aria-expanded", String(state.headingAt === at(row)));
     pill.dataset.gap = at(row);
     pill.dataset.focusKey = focusKey(host, `gap-${at(row)}`);
-    setTip(pill, "Add a heading here");
+    setTip(pill, "Add heading here");
     pill.addEventListener("focus", () => {
       state.gapStop = at(row);
       sync();
@@ -642,7 +643,7 @@ function gapPills(host, c, state, rows) {
     };
     const wrap = make("div", "collection-page__form collection-page__gap-form");
     const head = make("div", "desk-sheet__insert-head");
-    const title = make("p", "desk-sheet__insert-title", row ? `Add a heading after ${nameOfRow(row)}` : "Add a heading at the top");
+    const title = make("p", "desk-sheet__insert-title", row ? `Add heading after ${nameOfRow(row)}` : "Add heading at the top");
     title.id = `collectionGapTitle${suffix}`;
     const shut = button(iconNode("close"), "desk-sheet__icon");
     shut.setAttribute("aria-label", "Close");
@@ -731,7 +732,7 @@ function ruleLine(host, c, info) {
     host.refresh(focus.map((k) => focusKey(host, k)));
   };
   const remove = (label) =>
-    link("Remove", `rule-remove-${id}`, `Remove the rule “${label}” from ${where}`, () =>
+    link("Remove", `rule-remove-${id}`, `Remove rule “${label}” from ${where}`, () =>
       write((col) => removeRule(col, id, opCtx(host)), `The rule “${label}” was removed from ${where}. Bookmarks added by hand stay.`),
     );
   if (!info.known) {
@@ -826,7 +827,7 @@ function passageForm(host, c, state, close) {
   form.append(input, go);
   const wrap = make("div", "collection-page__form");
   const head = make("div", "desk-sheet__insert-head");
-  const title = make("p", "desk-sheet__insert-title", "Add a passage");
+  const title = make("p", "desk-sheet__insert-title", "Add passage");
   title.id = `collectionAddTitle${host.idSuffix ? `-${host.idSuffix}` : ""}`;
   const shut = button(iconNode("close"), "desk-sheet__icon");
   shut.setAttribute("aria-label", "Close");
@@ -1106,7 +1107,7 @@ async function moveTo(host, c, order, key, pick, keys, at = screenTop(host, key)
   else if (plan.changed && order !== "mine" && row) {
     const entry = host.store.lastEntry();
     const name = nameOfRow(row);
-    const words = arranged ? `${name} moved in My order.` : `${name} moved. My order now starts from ${ORDER_NAMES[order]}.`;
+    const words = arranged ? `${name} moved in your order.` : `${name} moved. Your order now starts from ${ORDER_NAMES[order]}.`;
     if (entry) showUndo(words, () => undoEntry(entry));
   }
   const held = row?.type === "record" && !row.member ? next?.members.find((m) => m?.type === "item" && m.recordId === row.record.id) : null;

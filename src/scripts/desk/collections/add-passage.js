@@ -6,7 +6,7 @@
 // words. It is one write (planAddPassage, over the notebook as the write's
 // own transaction reads it), so one Ctrl+Z takes it back, and the undo bar
 // says where it went: "John 3:16 added to Advent series." with Undo and
-// "Open the collection" (decision 12, as Add to sheet's "Open the sheet").
+// "Open collection" (decision 12, as Add to sheet's "Open sheet"; CT-05).
 // Verses the collection already holds are not added twice, and the reader is
 // told so, with the same link. The collection page's own "Add ▾ › Passage…" says
 // the same words in its field.
@@ -30,25 +30,25 @@ export const collectionsHref = `${BASE}study/?collections`;
 /** A collection's place in Study (/collections/?id= forwards there). */
 export const collectionHref = (id) => `${BASE}study/?collection=${encodeURIComponent(id)}`;
 
-// What "Open the collection" does on a plain click where the page has said
+// What "Open collection" does on a plain click where the page has said
 // (D13, decision 27): on /study it opens the collection's place
 // (desk-page.js sets it); everywhere else it is the link to that place, in
 // a new tab.
 let opener = null;
 
-/** Make the bar's "Open the collection" act here, or (null) go back to the link. */
+/** Make the bar's "Open collection" act here, or (null) go back to the link. */
 export function setCollectionOpener(fn) {
   opener = typeof fn === "function" ? fn : null;
 }
 
 /**
- * The undo bar's "Open the collection" for collection `id`, every place that
+ * The undo bar's "Open collection" for collection `id`, every place that
  * says it, or null where that collection's view is on screen already (the
  * view carries `data-collection-shown`): then the notice has no link.
  */
 export function collectionLink(id) {
   if (document.querySelector(`[data-collection-shown="${CSS.escape(id)}"]`)) return null;
-  const link = { label: "Open the collection", href: collectionHref(id) };
+  const link = { label: "Open collection", href: collectionHref(id) };
   if (opener) {
     const open = opener;
     link.open = () => open(id);
@@ -58,7 +58,7 @@ export function collectionLink(id) {
 
 /**
  * A plain click on a link to collection `id`, on /study: its place opens
- * here, as "Open the collection" does, and true says so; elsewhere false,
+ * here, as "Open collection" does, and true says so; elsewhere false,
  * and the link goes on.
  */
 export function openCollectionHere(id) {

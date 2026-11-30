@@ -200,7 +200,7 @@ test("E196, E200: My order puts a “+ Heading” pill in every gap, one Tab sto
     pills.map((p) => p.textContent),
     Array(6).fill("+ Heading"),
   );
-  assert.equal(pills[0].getAttribute("aria-label"), "Add a heading at the top");
+  assert.equal(pills[0].getAttribute("aria-label"), "Add heading at the top");
   const up = root.querySelector('[data-focus-key^="up-"]');
   assert.equal(up.dataset.tip, "Move up (Alt+↑)");
   assert.equal(root.querySelector('[data-focus-key^="down-"]').dataset.tip, "Move down (Alt+↓)");
@@ -215,7 +215,7 @@ test("E196, E200: My order puts a “+ Heading” pill in every gap, one Tab sto
   pills[1].click();
   await until(() => root.querySelector('[data-focus-key^="gap-input--"]'), 3000, "the gap's field");
   const title = root.querySelector(".collection-page__gap-form .desk-sheet__insert-title").textContent;
-  assert.match(title, /^Add a heading after /);
+  assert.match(title, /^Add heading after /);
   const input = root.querySelector('[data-focus-key^="gap-input--"]');
   input.value = "Week 1: Hope";
   input.dispatchEvent(new Event("input", { bubbles: true }));
@@ -279,7 +279,7 @@ test("E212: a move in Bible order starts My order from the screen; once arranged
   // Not arranged: ↓ on the passage puts it under the note it lies over, and My order is the screen's order.
   root.querySelector(`[data-focus-key="down-${passage.id}--${page.paneId}"]`).click();
   await until(() => document.querySelector(".desk-undo__text")?.textContent.includes("moved"), 3000, "the undo bar");
-  assert.equal(document.querySelector(".desk-undo__text").textContent, "Luke 1:46–55 moved. My order now starts from Bible order.");
+  assert.equal(document.querySelector(".desk-undo__text").textContent, "Luke 1:46–55 moved. Your order now starts from Bible order.");
   let saved = (await collections())[0];
   assert.equal(saved.order, "mine");
   assert.equal(saved.arranged, true);
@@ -295,7 +295,7 @@ test("E212: a move in Bible order starts My order from the screen; once arranged
   await until(() => root.querySelector(".collection-page__nested [data-focus-key^='up-']"), 3000, "Bible order");
   const before = order((await collections())[0]);
   root.querySelector(`[data-focus-key="up-${acrossKey}--${page.paneId}"]`).click();
-  await until(() => /moved in My order\.$/.test(document.querySelector(".desk-undo__text")?.textContent ?? ""), 3000, "the undo bar's words");
+  await until(() => /moved in your order\.$/.test(document.querySelector(".desk-undo__text")?.textContent ?? ""), 3000, "the undo bar's words");
   saved = (await collections())[0];
   assert.equal(saved.order, "mine");
   const mark = before[before.length - 2];

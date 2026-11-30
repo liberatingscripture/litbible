@@ -55,7 +55,7 @@ const BASE = String(import.meta.env.BASE_URL || "/").replace(/\/?$/, "/");
  *   the last three are `viewHost`'s readers, which a test replaces.
  * @returns {{ el: HTMLElement, show: (id: string | null, options?: { focus?: boolean }) => Promise<void>, destroy: () => void }}
  *   `show` puts a collection (or, null, the list) in the pane from outside,
- *   as the undo bar's "Open the collection" does; `focus` takes focus to its
+ *   as the undo bar's "Open collection" does; `focus` takes focus to its
  *   title.
  */
 export function createCollectionPane({ store, ctx, paneId, getCollection, setCollection, showPassage = null, showSheet = null, showMine = null, chapterText, passageText, parse }) {

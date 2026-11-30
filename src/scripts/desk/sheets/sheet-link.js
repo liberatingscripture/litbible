@@ -9,7 +9,7 @@
 // undo bar's links do (undo-bar.js, `linkEl`). Add to sheet… (sheet-add.js),
 // a collection's Add to sheet… (../collections/collection-sheet.js), and
 // /search's Select (search-sheet.js) all say it from here, so they say the
-// same words. A collection's "Open the collection" is its twin
+// same words. A collection's "Open collection" is its twin
 // (../collections/add-passage.js).
 
 const BASE = String(import.meta.env.BASE_URL || "/").replace(/\/?$/, "/");

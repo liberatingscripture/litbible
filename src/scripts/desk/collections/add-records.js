@@ -365,7 +365,7 @@ export async function openAddLabels({ store, ctx, collection, near = null, back 
   const ruled = new Set((now?.members ?? []).filter(isBookmarkRule).map((m) => m.match.label));
   return openPickWindow({
     heading: "Add to collection",
-    title: "Choose a label",
+    title: "Choose label",
     lead: `Choose the label whose bookmarks go in ${name}.`,
     noun: ["label", "labels"],
     filterLabel: "Filter by name",

@@ -138,7 +138,7 @@ test("with no addresses, the list's rows and the way back are buttons that call 
   const back = byText(h.root, "button", "All collections");
   assert.ok(back);
   back.click();
-  await until(() => h.root.querySelector(".sheets-page__title")?.textContent === "My collections", 3000, "the list");
+  await until(() => h.root.querySelector(".sheets-page__title")?.textContent === "Collections", 3000, "the list");
   assert.deepEqual(h.calls.at(-1), ["list"]);
 });
 

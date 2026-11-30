@@ -65,7 +65,7 @@ export async function collectionList(host) {
   const { store, ctx } = host;
   const records = await store.all();
   const all = records.filter((r) => r?.kind === "collection").sort(byChange);
-  const title = heading(host, "My collections");
+  const title = heading(host, "Collections");
   title.dataset.focusKey = focusKey(host, "title");
   // The pane's title and button share a row (`desk-sheet__list-head`, the
   // Sheets pane's); the page's button has a row of its own under the title.
@@ -111,12 +111,12 @@ export async function collectionList(host) {
       help.append(helpLink(host));
       nodes.push(help);
     }
-    return { nodes, title: `My collections | ${TITLE}`, focus: title };
+    return { nodes, title: `Collections | ${TITLE}`, focus: title };
   }
   const ul = make("ul", "desk-sheet__sheets");
   for (const c of all) ul.append(listRow(host, c, records, ul));
   nodes.push(ul);
-  return { nodes, title: `My collections | ${TITLE}`, focus: title };
+  return { nodes, title: `Collections | ${TITLE}`, focus: title };
 }
 
 /** "How collections work", the help page's section; in a pane in a new tab, saying so (the desk's other help links do). */

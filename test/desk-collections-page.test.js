@@ -83,7 +83,7 @@ async function mount(search = "") {
   await until(() => page.el.firstElementChild, 3000, "the pane's first draw");
   const toList = async () => {
     click(byText(page.el, "button", "All collections"));
-    await until(() => title(page.el) === "My collections", 3000, "the list");
+    await until(() => title(page.el) === "Collections", 3000, "the list");
   };
   return { root: page.el, page: { destroy: page.destroy, toList, paneId, field } };
 }
@@ -96,7 +96,7 @@ const byText = (root, sel, text) => [...root.querySelectorAll(sel)].find((el) =>
 test("with no collections the pane says what they are, offers New collection, and links the help in a new tab", async () => {
   await clearAll();
   const { root, page } = await mount();
-  assert.equal(root.querySelector("h3").textContent, "My collections");
+  assert.equal(root.querySelector("h3").textContent, "Collections");
   assert.ok(byText(root, "button", "New collection"));
   assert.match(root.querySelector(".desk-np__intro").textContent, /^A collection gathers your notes, highlights, bookmarks, sheets, and passages for one purpose/);
   const link = [...root.querySelectorAll("a")].find((a) => a.textContent.startsWith("How collections work"));
@@ -285,13 +285,13 @@ test("the order switch writes the collection's order and My order shows the head
   const made = createCollection({ name: "Ordered", members: [] }, opCtx());
   await store.change(async () => planSave(made));
   const { root, page } = await mount(`?id=${made.id}`);
-  assert.ok(!byText(root, "button", "Add a heading"), "no headings outside My order");
+  assert.ok(!byText(root, "button", "Add heading"), "no headings outside My order");
   const mine = [...root.querySelectorAll(".desk-seg__input")].find((i) => i.value === "mine");
   mine.checked = true;
   mine.dispatchEvent(new Event("change", { bubbles: true }));
-  await until(() => byText(root, "button", "Add a heading"), 3000, "My order's heading button");
+  await until(() => byText(root, "button", "Add heading"), 3000, "My order's heading button");
   assert.equal((await collections())[0].order, "mine");
-  byText(root, "button", "Add a heading").click();
+  byText(root, "button", "Add heading").click();
   const input = root.querySelector('[data-focus-key^="heading-input--"]');
   input.value = "Week 1";
   input.closest("form").requestSubmit();
@@ -315,7 +315,7 @@ test("Rename… changes the name and description, and Delete goes back to the li
   await until(() => root.querySelector("h3")?.textContent === "New name", 3000, "the renamed title");
   assert.match(root.querySelector(".collection-page__description").textContent, /About it/);
   byText(root, "button", "Delete").click();
-  await until(() => root.querySelector("h3")?.textContent === "My collections", 3000, "the list");
+  await until(() => root.querySelector("h3")?.textContent === "Collections", 3000, "the list");
   assert.equal((await collections()).length, 0);
   page.destroy();
 });

@@ -62,7 +62,7 @@ here hold.
   reuses with `firstMember` and `lead`; one write serves both),
   `add-passage.js` (`addPassageToCollection`: the one way a passage goes
   in from outside the page, the verse menu's and This verse's, so both say
-  "John 3:16 added to Advent series." with Open the collection, or that it
+  "John 3:16 added to Advent series." with Open collection, or that it
   is there already; `alsoInside` adds "It’s also inside Luke 1:46–55.",
   E194). Styles: the rows' rules (the actions row, the order
   bar, headings, a passage's cut at three lines) are `desk.css`'s
@@ -125,7 +125,7 @@ here hold.
   Advent from now on" chosen to start, as the mock drew it. A pick is one
   `store.change` (`planAddItems`, or `addRule` through `planCollectionChange`,
   the bookmarks read in that transaction), and the bar says "12 added to
-  Advent series." with Open the collection. **A collection's "Add ▾" adds two
+  Advent series." with Open collection. **A collection's "Add ▾" adds two
   more windows** (E177): `openAddSheet` (Sheet…: the reader's sheets but
   templates, the last changed first, one held saying "In Readings already")
   and `openAddLabels` (A label's bookmarks…: the labels in use, with the
@@ -209,7 +209,7 @@ keep:
 
 - **`open(id)` and `toList()`, never an address.** The page turns them into its address and a history entry, and the pane
   into its layout field. A host that gives `listHref` and
-  `href(id)` (the page) gets links for "‹ My collections" and the list's
+  `href(id)` (the page) gets links for "‹ Collections" and the list's
   rows, a plain click running `open` or `toList` in place (`follow`); one
   that doesn't gets buttons.
 - **Everything a view looks for is inside `host.root`** (`keyed`): the button
@@ -269,12 +269,12 @@ the pane's id as `idSuffix`, and keeps what only a pane has:
   collection." A sheet goes to `env.showSheet(id, paneId)`: its own place, this
   collection beside it. The notices for a pane's place taken, or none free,
   are unused since then (Phase 11).
-- **"Open the collection" acts in place only on /study**: `collectionLink(id)`
+- **"Open collection" acts in place only on /study**: `collectionLink(id)`
   in `add-passage.js` is the one way the undo bar's link is made, and
   `desk-page.js` hands it `setCollectionOpener`, which opens the
   collection's place. Elsewhere there is no opener and the link opens the
   collection's place in a new tab (`/study/?collection=<id>`; its page's
-  address until Phase 11d). A new place that offers "Open the collection" uses `collectionLink`.
+  address until Phase 11d). A new place that offers "Open collection" uses `collectionLink`.
 - **"From Notes"** (E177; BVJ: "On /desk, it should open the My Notes
   pane") is `env.showMine(paneId)`, `showMine` in `desk-page.js`: since Phase
   9d a Notes tab beside the collection, in its pane of tabs (shown if
@@ -430,6 +430,9 @@ Test: `test/desk-collections-pane.test.js`.
   passage before a record on one verse, then what has no verse), By type, and
   My order. Moving or adding a heading switches to My order; the other two
   never rewrite `members`. An unknown order is kept and shown as Bible order.
+  **The switch says “Your order”** (Featherboa's Phase 11e: no “My,” CT-04;
+  queue Q368), and so do the undo bar and the help page; the record (D13,
+  `order: "mine"`), the code, and these docs keep the name My order.
 - **A row moves in every order** (E212; BVJ, 2026-11-20), by `moveShown`,
   which counts places in `shownRows` (the rows as drawn: Bible order's nested
   rows right after their passage, no group labels). Until the reader has
@@ -439,8 +442,8 @@ Test: `test/desk-collections-pane.test.js`.
   above the row it now sits above; down, just below the row it passed; the
   rest, headings included, stays. The flag is needed because `members` keeps
   the order things were added in, which looks just like an arrangement. A
-  move from another order says so in the undo bar ("… moved. My order now
-  starts from Bible order." or "… moved in My order."), since the view
+  move from another order says so in the undo bar ("… moved. Your order now
+  starts from Bible order." or "… moved in your order."), since the view
   changes under it.
 - **A move from another order keeps the row where it was on screen** (E213;
   BVJ, 2026-11-20: the jump to the top and the scroll back were
@@ -505,7 +508,7 @@ pattern it copies; if none fits, ask BVJ rather than drawing one. What the
 second draft of the mocks takes from where:
 
 - **The page**: My sheets' title, "New…" button and rows (`desk-sheet__*`);
-  "‹ My collections" is `sheets-page__back`. **Each view has one filled
+  "‹ Collections" is `sheets-page__back`. **Each view has one filled
   button** (E126's primary, now the kit's filled; BVJ, 2026-11-19, E169): "New collection…" on the list,
   as "New sheet…" is on My sheets, and "Add ▾" on one collection,
   whose passage form's Add stays plain. Its menu is the desk's button
@@ -555,7 +558,7 @@ second draft of the mocks takes from where:
 - **One collection's page has the sheet editor's column** (E207; BVJ: "match
   the column width while editing a sheet on the /sheets page"), keyed on the
   title's `data-collection-shown`, which also tells `collectionLink` to leave
-  "Open the collection" off the undo bar (E205). The list keeps My sheets'.
+  "Open collection" off the undo bar (E205). The list keeps My sheets'.
 - **The order switch** is `.desk-seg` (Notes' segmented choice). Sky
   never marks a toggle (E160).
 - **Moving a row**, in any order (E212), is the sheet editor's head to drag

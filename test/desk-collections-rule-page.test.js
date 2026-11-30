@@ -156,7 +156,7 @@ test("addLabelToCollection adds the bookmarks as items, or the rule, and says wh
   const items = await aCollection("Items");
   assert.equal(await addLabelToCollection({ store, ctx, collectionId: items.id, label: { id: advent.id, name: "Advent" }, rule: false }), "added");
   assert.equal(barText(), "3 added to Items.");
-  assert.match(barLink(), /^Open the collection/);
+  assert.match(barLink(), /^Open collection/);
   assert.deepEqual((await reread(items.id)).members.map((m) => m.type), ["item", "item", "item"]);
   assert.equal(await addLabelToCollection({ store, ctx, collectionId: items.id, label: { id: advent.id, name: "Advent" }, rule: false }), "again");
   assert.match(barText(), /already\.$/);

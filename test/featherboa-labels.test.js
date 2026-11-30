@@ -25,10 +25,6 @@ export const LATER = new Map([
   ["src/pages/account/connect.astro", 13], // signing in and the account
   ["src/pages/privacy.astro", 13], // privacy words wait for SK5
   ["src/pages/terms.astro", 13], // privacy words wait for SK5
-  ["src/scripts/desk/collections/add-passage.js", 11], // collections
-  ["src/scripts/desk/collections/add-records.js", 11], // collections
-  ["src/scripts/desk/collections/collection-list.js", 11], // collections
-  ["src/scripts/desk/collections/collection-view.js", 11], // collections
   ["src/scripts/desk/sync/account-notice.js", 13], // signing in and the account
   ["src/scripts/desk/sync/connector.js", 13], // signing in and the account
   ["src/scripts/desk/sync/status-line.js", 13], // signing in and the account

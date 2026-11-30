@@ -120,7 +120,7 @@ test("the flyout lists the five changed last, then New collection…, and All co
   assert.deepEqual(labels(panel), ["“C6”", "“C5”", "“C4”", "“C3”", "“C2”", "New collection…", "All collections…"]);
 });
 
-test("a pick adds the verse, with Undo and Open the collection; a repeat is refused; the row never remembers the pick", async () => {
+test("a pick adds the verse, with Undo and Open collection; a repeat is refused; the row never remembers the pick", async () => {
   await clearAll();
   const c = await aCollection("Advent series", "2026-11-01T00:00:00.000Z");
   let { panel } = await openMenu();

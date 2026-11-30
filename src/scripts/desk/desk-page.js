@@ -1564,7 +1564,7 @@ async function start() {
 
   /**
    * Go to a place (the sidebar's rows, the line's menu, a collection's
-   * sheet, the undo bar's "Open the collection"): it opens as the reader
+   * sheet, the undo bar's "Open collection"): it opens as the reader
    * left it, or as it "Opens with" the first time (`openPlace`). The place
    * on screen stays, its own pane made again where it shows another record
    * (a sheet's list) than the place's. `focus` takes focus to it.
@@ -1636,7 +1636,7 @@ async function start() {
   }
   if (store) store.subscribe(() => refreshRecords(), { kinds: ["sheet", "collection"] });
 
-  // The undo bar's "Open the collection" (collections/add-passage.js) opens
+  // The undo bar's "Open collection" (collections/add-passage.js) opens
   // the collection's place here rather than its page.
   setCollectionOpener((id) => goToPlace({ kind: "collection", id }, { focus: true }));
   // And its "Open the sheet" (sheets/sheet-link.js), the sheet's place.
