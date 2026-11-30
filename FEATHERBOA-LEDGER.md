@@ -252,8 +252,10 @@ choices are buttons, so click them.
 - **Every later phase's docs**: `src/scripts/desk/CLAUDE.md` is 111,752
   bytes against its 114,688 limit (`test/claude-docs.test.js`) since Phase
   5, part one, so prune before adding to it.
-- **The launch (Phase 14)**: change a stored Closed start to “As I left
-  it” once (Q99); show the account link when accounts open (Q104).
+- **The launch** (`STUDY-DESK.md`, Phase 6, "At launch," where Phase 14's
+  list moved, BVJ 2026-11-30): change a stored Closed start to “As I left
+  it” once (Q99). The account link shows when accounts open, by their
+  stamp (Q104; `src/scripts/desk/account/CLAUDE.md`, rule 11).
 
 ### Phase 7: what Learn leaves
 
@@ -780,8 +782,8 @@ run's best reading, entered in the plan's queue with what was done.
 | SU-09 | One exception: a sheet's page in its editor sits on a tinted desk | 11 | A sheet at 1440: a white page on a tinted desk | built (d8d96e1a): the desk, a tinted surface, holds the white page at the paper's size |
 | SU-10 | The stage badge stays while Study is in a stage (“It's not a decoration. It's information.”) | 9 | The badge shows while `DESK_STAGE` is set | Study's built (426417d0): the stage badge only at the sidebar's foot; the Read page's panel with Phase 10 (Q266) |
 | SU-11 | The badge's place: once, at the foot of the Study sidebar (NX-24) | 9 | The badge appears only at the sidebar's foot | Study's built (426417d0): the stage badge only at the sidebar's foot; the Read page's panel with Phase 10 (Q266) |
-| SU-12 | The badge's word turns from “preview” to “beta” at the public opening (`STUDY-DESK.md`, "Launching") | 14 | `DESK_STAGE` reads “beta” at Phase 14 | open |
-| SU-13 | Whether a beta stage is left if the opening and sync land on the same day (open in `STUDY-DESK.md`) | 14 | BVJ's answer at Checkpoint B | moved to Study Desk Phase 6 (Q5, BVJ 2026-11-28): the badge reads `DESK_STAGE` and draws nothing for an empty string (Phase 9's third part) |
+| SU-12 | The badge's word turns from “preview” to “beta” at the public opening (`STUDY-DESK.md`, "Launching") | 14 | `DESK_STAGE` reads “beta” at the launch | moved to Study Desk Phase 6, "At launch" (BVJ 2026-11-30) |
+| SU-13 | Whether a beta stage is left if the opening and sync land on the same day (open in `STUDY-DESK.md`) | 14 | BVJ's answer at Checkpoint B | moved to Study Desk Phase 6 (Q5, BVJ 2026-11-28): the badge reads `DESK_STAGE` and draws nothing for an empty string (Phase 9's third part); live now, since the opening and the sync land on the same day (BVJ 2026-11-30) |
 
 ## Sizes, space, and the measure (SZ)
 
@@ -910,7 +912,7 @@ run's best reading, entered in the plan's queue with what was done.
 | NX-03 | If a message matters, it has a permanent place; if it does not, it is not shown | all (5) | Checkpoint audits | checked at Checkpoint A: the Notebook panel's foot line says “Kept in this browser only.” as the record's drawing does, with “Back up…” once there is something to keep (Q129) |
 | NX-04 | Pull, and push: a message waits in its place; what a reader doesn't know exists, or doesn't know is ready, is pushed, once and never over scripture; any new message is tested by which of the two it is | all (5) | Each new message's queue entry says which it is | checked at Checkpoint A: the launch window is the one push, never on a session's first page or over scripture (38b13308), and dims the page with the one scrim (270e94d5) |
 | NX-05 | Anything that would lose a reader's writing (a failed save, a notebook this computer can no longer open) may interrupt, once, in plain words, with the fix as its button | 5, 13 | Kept: force a failed save; one notice, its fix the button | kept (a095c300), unchanged |
-| NX-06 | Two more exceptions, never over scripture: a launch's announcement window, and the app banner on phones | 5, 14 | `test/announcement-gate.test.js` kept green; the banner at 390 | the gate kept (a095c300; `announcement-gate` green) and the window's controls the kit's; the app banner checked at 390 on Android (0c4c37ec): above the row, which sticks under it once the banner scrolls away, and a verse's sheet leaves it alone; the launch's window with Phase 14 |
+| NX-06 | Two more exceptions, never over scripture: a launch's announcement window, and the app banner on phones | 5, 14 | `test/announcement-gate.test.js` kept green; the banner at 390 | the gate kept (a095c300; `announcement-gate` green) and the window's controls the kit's; the app banner checked at 390 on Android (0c4c37ec): above the row, which sticks under it once the banner scrolls away, and a verse's sheet leaves it alone; the launch's window moved to Study Desk Phase 6, "At launch" (BVJ 2026-11-30) |
 | NX-07 | Status: one line at the foot of the thing it is about, changing its words, never its place (in place of the notice card atop the Notebook panel, the reminder checkbox, and a dot on a tab) | 5, 13 | The panel's foot line in each state; no notice card | the Notebook's built (a095c300): one foot line, the card, the reminder's bar and checkbox, and the dots gone (the sync's dot stays for a session on the sync after the run, Q135); Study's with Phase 13 |
 | NX-08 | Teaching: the empty state, one sentence and one button, shown exactly when there is nothing else to show; Help holds the rest (tour cards over the page, with Take the tour now, Remind me later, and Don't show this again, go) | 5, 13 | A fresh profile with the preview: no tour card; the empty state shows | the Notebook's built (a095c300): Notes' empty state is one sentence and “Show me how,” and Help lists the tour; Study's with Phase 13 |
 | NX-09 | News: where its subject lives, and a “Changed since you marked it” filter in the Notebook; nothing opens by itself, save a launch's window | 3, 10 | The header's popover never opens outside a launch | the header's part built (ec3378b6); the Notebook's filter built (664b4526): “Changed since you marked it” (Q336) |
@@ -929,15 +931,15 @@ run's best reading, entered in the plan's queue with what was done.
 | NX-22 | The front door: Study's way in on Home (its panel) and the header's Study menu offer “Take the tour” to a first-time visitor | 3, 7 | A fresh profile with the preview: Home's Study panel and the Study menu | Home's Study panel built (9c94eefe): “Take the tour” until a step of the notebook tour is seen; the Study menu's row with the tours in Phase 13 (Q26) |
 | NX-23 | The app banner stays on phones, dismissed for 90 days as today | 3 | Kept: the banner at 390 with an Android user agent; dismiss and reload | built (ec3378b6, kept) |
 | NX-24 | The stage badge is shown once, at the foot of the Study sidebar, not on every panel | 9 | The Notebook panel and Study's panes show no badge | Study's half built (426417d0): the badge only at the sidebar's foot; the panel's half with Phase 10 (Q266) |
-| NX-25 | News shows where its subject lives, and a launch adds the window (“Yes, both”) | 3, 14 | Covered by the rows below | built (ec3378b6), by the rows below; the launch's window with Phase 14 |
+| NX-25 | News shows where its subject lives, and a launch adds the window (“Yes, both”) | 3, 14 | Covered by the rows below | built (ec3378b6), by the rows below; the launch's window moved to Study Desk Phase 6, "At launch" (BVJ 2026-11-30) |
 | NX-26 | Ordinary news is marked on the place it is about: a dot on the header menu that holds what changed and “New” beside the item inside it, the dot clearing once the reader opens that menu | 3 | Put an entry in the news data file; open the menu; reload | built (ec3378b6), tested; the menu sheet's marks and the Menu buttons' dots (782271a5), tested with entries; when “New” goes queued (Q31) |
 | NX-27 | A new article or episode marks Learn; a Study feature marks Study | 3 | The same, with a Learn entry and a Study entry | built (ec3378b6), tested with Learn and Study entries |
 | NX-28 | Text changes stay where reading starts, as Release Notes already is (/read's “Latest text changes,” Home's “Latest change,” and the footer; /read's moves by FP-23) | 3, 4, 7 | Release Notes reachable from the picker, Home, and the footer | the footer built (ec3378b6), the picker (246ab483), and Home's line (9c94eefe) |
 | NX-29 | Never only under About: the preview's About menu drops its “What's new” link | 3 | The About menu with the preview has no “What's new” row | built (ec3378b6) |
-| NX-30 | A launch (the apps, Study's opening, the What's New page itself; BVJ names each) spells its mark out on its menu (“Study · New”) for a set time | 14 | The Study menu with the launch's entry set | open |
-| NX-31 | A launch adds the front page's band for its set time | 7, 14 | Home with the launch's entry set | Home's place for it built (9c94eefe): `LAUNCH_BAND`, off; Phase 14 turns it on |
-| NX-32 | A launch adds the announcement window, kept for launches only under today's rules (one at a time, never on a session's first page or over scripture, once per reader) | 5, 14 | `test/announcement-gate.test.js` kept green | the gate kept (a095c300; `announcement-gate` green), its close and “Get the app” the kit's; the launch's window with Phase 14 |
-| NX-33 | The window announcing the What's New page is how readers learn it exists; after that the marks point to it | 14 | The launch window links /whats-new | open |
+| NX-30 | A launch (the apps, Study's opening, the What's New page itself; BVJ names each) spells its mark out on its menu (“Study · New”) for a set time | 14 | The Study menu with the launch's entry set | moved to Study Desk Phase 6, "At launch" (BVJ 2026-11-30) |
+| NX-31 | A launch adds the front page's band for its set time | 7, 14 | Home with the launch's entry set | Home's place for it built (9c94eefe): `LAUNCH_BAND`, off; the launch turns it on (Study Desk Phase 6, "At launch"; BVJ 2026-11-30) |
+| NX-32 | A launch adds the announcement window, kept for launches only under today's rules (one at a time, never on a session's first page or over scripture, once per reader) | 5, 14 | `test/announcement-gate.test.js` kept green | the gate kept (a095c300; `announcement-gate` green), its close and “Get the app” the kit's; the launch's window moved to Study Desk Phase 6, "At launch" (BVJ 2026-11-30) |
+| NX-33 | The window announcing the What's New page is how readers learn it exists; after that the marks point to it | 14 | The launch window links /whats-new | moved to Study Desk Phase 6, "At launch" (BVJ 2026-11-30) |
 | NX-34 | Home's “Continue” sits on the front page's first screen | 7 | Covered by FR-07 | built (9c94eefe) |
 
 ## The reading page (RP)
@@ -1312,7 +1314,7 @@ run's best reading, entered in the plan's queue with what was done.
 | HD-31 | A menu carrying a “New” mark ends with “See what's new →” | 3 | Mark a menu with a news entry, at 1440 | built (ec3378b6), tested with entries; the list is empty |
 | HD-32 | An app update marks About's Apps row | 3, 7 | An app-update entry marks Apps | built (ec3378b6), tested with an Apps entry |
 | HD-33 | The footer links the What's New page | 3 | The footer at 1440 | built (1253bf85) |
-| HD-34 | The launch window introduces the What's New page when it opens | 14 | Covered by NX-33 | open |
+| HD-34 | The launch window introduces the What's New page when it opens | 14 | Covered by NX-33 | moved to Study Desk Phase 6, "At launch," with NX-33 (BVJ 2026-11-30) |
 | HD-35 | On a phone the menu sheet lists Read, Learn, and About, each with its rows, the current place marked, then “Get the app”; Study stays off it | 3 | Covered by PH-12 and PH-13 | built (782271a5), by PH-12 and PH-13 |
 | HD-36 | The footer takes the same four groups and names, plus Privacy, the Terms of Use, and the newsletter | 3 | The footer at 1440 and 390 | built (ec3378b6); seen at 1440, 820, and 390 (Q33) |
 | HD-37 | Learn and About get no Study-style frame: the sidebar, its places, and their panes stay Study's alone, and still no page gathers Learn's or About's pages (BVJ, 2026-11-29; HD-06 holds) | 9f | No /learn page and no sidebar outside Study's pages; `npm run check:links` passes | built (96488cc3): no /learn page and no sidebar outside Study's pages; `npm run check:links` passes |
@@ -1343,7 +1345,7 @@ run's best reading, entered in the plan's queue with what was done.
 | FR-12 | B's first pair, Word → Conversation, isn't taken: it has no entry, and John 1 shows it on the first screen | 7 | Three pairs only | built (9c94eefe) |
 | FR-13 | Three panels in /apps' colors: the apps (cobalt) and the podcast (red), the “Ways to read” /read hands to the front page, and, on a computer, Study (forest), offering “Take the tour” to a first-time visitor | 7 | Home at 1440 with and without the preview, and at 390 | built (9c94eefe): three panels, four with the preview; at 1440, 1000, 820, and 390 (Q165, Q167); Study's button says “Study John 1” (Q185) and the apps' “Get the app” (Q181) (ada80946) |
 | FR-14 | The questions as a list, their pictures gone: four of today's six (the values, who is translating, who keeps it going, and the work shown) | 7 | Home's questions | built (9c94eefe): the four as on `main`, with no pictures |
-| FR-15 | No green band, save a launch's, under the first screen for its set time | 7, 14 | Home with and without the launch's band | no green band built (9c94eefe); a launch's, `LAUNCH_BAND`, waits for Phase 14 |
+| FR-15 | No green band, save a launch's, under the first screen for its set time | 7, 14 | Home with and without the launch's band | no green band built (9c94eefe); a launch's, `LAUNCH_BAND`, waits for the launch (Study Desk Phase 6, "At launch"; BVJ 2026-11-30) |
 | FR-16 | Left out: the conversation, and the Luke 3:4–6 after it | 7 | Neither on Home | built (9c94eefe); the passage's leaving confirmed (BVJ, 2026-11-29, answering the docs audit: “Luke 3 doesn't need to be on the front page”) |
 | FR-17 | Left out: C's book list, since “Choose a passage” opens the same picker and /read is the picker at full size | 7 | No book list on Home | built (9c94eefe) |
 | FR-18 | Left out: “This Sunday,” until the site has the lectionary data the apps already have | 7 | None on Home | built (9c94eefe) |
@@ -1418,7 +1420,7 @@ run's best reading, entered in the plan's queue with what was done.
 | SD-63 | No saved data needs moving (the preview has one user); a saved layout with rows reopens as panes | 9 | Load a saved layout with rows | built (3a1569f6): every old shape opens as panes |
 | SD-64 | Every address and link (/notebook, /sheets, /collections, a sheet's `?id=`, present mode, and shared sheets' links) opens the workspace on what it names; /desk is the exception (ST-12) | 9 | Kept: open each with the preview | partly built (2b60bc6b): /study's own addresses (`?notebook`, `?sheet=`, `?collection=`, `?trash`) open their places; /notebook in Phase 10, /sheets and /collections in Phase 11 |
 | SD-65 | Tablets and phones are proposal 26's (“Small screens”): the website's study tools are for computers | 13 | Covered by SM-01 | open |
-| SD-66 | When it is built is decided with the beta's launch date, so beta readers learn the desk only once | 14 | None; settled by BP-01 | superseded → BP-01 |
+| SD-66 | When it is built is decided with the beta's launch date, so beta readers learn the desk only once | 14 | None; settled by BP-31 | superseded → BP-31 |
 | SD-67 | More (⋯) is one of the five icons that may stand alone ("Controls"), so a pane's row carries it as an icon with no word | 9 | More on a tab at 1440 is an icon alone; no other pane control is | built (3a1569f6) |
 | SD-68 | The site's ordinary header replaces the desk's own at no cost in height: today a header plus the command row, now a header plus the title row | 9 | Study's header and title row at 1440 measured against `main`'s header and command row: no taller | built (426417d0): the header and the title row are 116px at 1440 and 1163, the row's hairline inside it (Q249) |
 
@@ -1714,7 +1716,7 @@ run's best reading, entered in the plan's queue with what was done.
 
 | ID | Decision | Phase | Check | State |
 |---|---|---|---|---|
-| BP-01 | Featherboa and Study launch together, in one merge that is also Study's public beta, so no computer ever has the new site without Study (settles SD-66) | 14 | Phase 14's launch list | open |
+| BP-01 | Featherboa and Study launch together, in one merge that is also Study's public beta, so no computer ever has the new site without Study (settles SD-66) | 14 | Phase 14's launch list | superseded → BP-31 |
 | BP-02 | Site 2.0's code is removed, and `SITE-2.0.md` stays as the record (settles WS-03) | 0 | No `data-restyle`, `restyle.css`, or `v2/` left; `SITE-2.0.md` kept | built (63d07ac0) |
 | BP-03 | Search's tab for the reader's notes is “Notebook,” not “My Notebook,” by “Controls”' rule of no “My” (overrides SE-05) | 6 | /search with the preview | built (f1a6b2af): the tab is “Notebook” |
 | BP-04 | About's rows include License: The LIT, Commitments, License, The Collective, Apps, Release Notes, Support, Contact (overrides HD-24; FP-18 put it under About) | 3 | About ▾ at 1440; `test/featherboa-labels.test.js` | built (ec3378b6) |
@@ -1744,6 +1746,7 @@ run's best reading, entered in the plan's queue with what was done.
 | BP-28 | The Notebook pane runs beside every chapter the page holds, a chapter read on into above included (BVJ's bug of 2026-11-29: after picking John 3, John 1 and 2 had none) | 9 | `test/desk-frame.test.js` (the Notebook starts at the top of `<main>`); John 3 scrolled up into John 1 at 1440 | built (db9d1ff6) |
 | BP-29 | /courses is hidden until a course opens: in no menu, not in the footer, out of search and the sitemap, and noindex, all of which goes when a course opens and Courses joins Learn (BVJ, 2026-11-29, answering the docs audit: “courses should be kept out of the footer, search, and sitemap” and “no index until courses are developed”; amends BP-07 for Courses) | 7 | `test/courses-hidden.test.js` | built (d9fe99ca) |
 | BP-30 | A sheet always keeps at least two thirds of Study's space: the pane beside a sheet drags, or steps by the line's menu, no wider than a third of the panes' width (the sidebar not counted), the 280px floor still holding; the Notebook and a collection keep the floor alone (BVJ, 2026-11-29, answering the docs audit: “Yes, cap it”) | 9 | `test/desk-study.test.js`: “a sheet always keeps two thirds” (`lineBounds` and `dragLine`, which the drag, the arrow keys, and the menu's steps share) and “the Notebook and a collection keep the 280px floor alone” | built (d9fe99ca) |
+| BP-31 | Featherboa, Study, and accounts go public together on the day sync launches, by the steps in `STUDY-DESK.md`'s Phase 6, "At launch," which take Phase 14's list; merging PR #736 changes nothing for most visitors, the three active only with the preview on (BVJ, 2026-11-30: “When PR 736 merges, there should be no changes for most site visitors. Only with previews turned on in the browser.”; amends BP-01, settles SD-66) | 14 | `STUDY-DESK.md`'s "At launch" holds the list; when the merge comes is Q373 | queued (Q373): the build goes on as if the merge waits, so Phase 14 builds nothing until BVJ answers |
 
 ## /apps under the mirror's new principle (AP)
 
@@ -1806,5 +1809,5 @@ record's rules as they meet /apps. They supersede BP-11.
 | OP-05 | The glossary's third opening paragraph: Claude's draft (“As you look through the entries below…”) for BVJ to approve or rewrite at the build's review | 7 | BVJ's answer at Checkpoint A | answered: BVJ approved the draft (Q1, ada80946) |
 | OP-06 | The colophon's sentence about how the site is made: Claude drafts it, and it is decided at the build's review | 7 | BVJ's answer at Checkpoint A | answered: “Drop it” (Q2); the section is gone (ada80946) |
 | OP-07 | The What's New page's words: its three entries, drafted in the build | 7, 13 | BVJ's answer at Checkpoint A | answered: kept for now, and reviewed in Study Desk Phase 6 (Q3) |
-| OP-08 | The launch's announcement, drafted in the build | 14 | BVJ's answer at Checkpoint B | moved to Study Desk Phase 6 (Q4, BVJ 2026-11-28); Phase 14 builds what shows it, with no words of its own |
+| OP-08 | The launch's announcement, drafted in the build | 14 | BVJ's answer at Checkpoint B | moved to Study Desk Phase 6 (Q4, BVJ 2026-11-28), and what shows it too (BVJ 2026-11-30) |
 | OP-09 | When a part is built, its rules go into the area file for its code (`src/styles/CLAUDE.md` for fonts), and the record keeps the decisions and their reasons | all (1) | Each phase's commit updates its area file | held: each phase's commit updates its area file; at Checkpoint A `src/styles/CLAUDE.md` took the ten sizes and the nine steps (ed02c887, 00df0212) |

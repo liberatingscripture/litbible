@@ -18,11 +18,14 @@ One branch, `claude/featherboa-build`, cut from `main` in a fresh worktree,
 with a draft pull request opened at once so CI runs on every push and
 Cloudflare Pages keeps a preview of the branch at
 `claude-featherboa-build.litbible.pages.dev`. Fifteen phases (0 to 14),
-foundations first, then the public site, then Study, then the switch that
-opens Study to every computer, since **Featherboa and Study's public beta
-launch together, by one merge** (BVJ, 2026-11-27). Each phase starts by
-merging `main` in, ends with every check green and the preview updated, and
-marks its rows in the ledger. Where the record doesn't settle something,
+foundations first, then the public site, then Study, then the last, which
+waits on how the merge stays unseen (Q373), since **Featherboa, Study, and
+accounts go public together on the day sync launches, and merging changes
+nothing for most visitors** (BVJ, 2026-11-30, amending 2026-11-27's one
+merge that launched the site and Study's public beta at once); the steps
+that make them public are `STUDY-DESK.md`'s, Phase 6, "At launch." Each
+phase starts by merging `main` in, ends with every check green and the
+preview updated, and marks its rows in the ledger. Where the record doesn't settle something,
 the run takes the most reversible choice that follows the record's own
 rules, writes it in "The queue," and keeps going; the queue goes to BVJ at
 the two checkpoints. Nothing goes to `main` until BVJ merges the pull
@@ -168,14 +171,24 @@ an earlier one.
   beyond”): the queue is sent as a file, and the run doesn't wait for it.
 - **Checkpoint B** comes after Phase 14: the final audit, the queue, and
   the launch list.
-- **The launch is BVJ's merge, and it launches both** (BVJ, 2026-11-27:
-  the public site and Study "launch together"). Until Phase 14, the branch
-  keeps Study behind the preview switch, as `main` does, so the preview
-  shows Study with `?desk=on`; Phase 14 makes it every computer's, so that
-  merging is Study's public beta too (`STUDY-DESK.md`, "Launching"). There
-  is no state in which a computer has the new site without Study, so none
-  is designed. The merge method is a merge commit, so each phase stays a
-  unit for a later bisect. The merge commit touches
+- **The launch is the day sync launches, not the merge** (BVJ,
+  2026-11-30: “All of featherboa is waiting until the sync launch, not just
+  the desk.” “When PR 736 merges, there should be no changes for most site
+  visitors. Only with previews turned on in the browser. With previews on,
+  account, desk, and featherboa should become active; but it’s all gated
+  behind the preview switch.”). It amends 2026-11-27's plan, in which the
+  merge launched the site and Study's public beta at once. The steps that
+  make the three public are `STUDY-DESK.md`'s, Phase 6, "At launch" (BVJ:
+  “The steps that actually make it public should be logged in
+  Study-Desk.md under phase 6.”), Phase 14's old list among them. The
+  branch keeps Study and accounts behind their preview switches, as `main`
+  does. **How the merge changes nothing for most visitors is Q373**:
+  merging to `main` publishes, and the branch replaced today's site rather
+  than sitting beside it, so either the merge waits for the launch day or
+  today's site stays in the code beside Featherboa until then. Either way
+  no computer has the new site without Study, so none is designed. The
+  merge method is a merge commit, so each phase stays a unit for a later
+  bisect. The merge commit touches
   `src/data/release-notes-skip.md` (a design isn't a text change) and logs
   why there. BVJ times the merge.
 - **Study work on `main` continues meanwhile** (the sync, the service, and
@@ -305,7 +318,7 @@ draws from the kit; the icon module serves both sides.
   retires** (its inline script, and `test/header-title.test.js`); Aa and
   the account at the right; the magnifier on every page but the Read page.
   **Study shows on a computer only**, never on a phone or tablet; until
-  Phase 14 that means with the preview on.
+  the launch (`STUDY-DESK.md`, Phase 6) that means with the preview on.
 - **The line under the header**, one component, on every page but Home,
   naming the page, with the page's one or two main commands at its right;
   pages in no menu mark no place.
@@ -773,33 +786,22 @@ with their own layouts unchanged below it.
   until taken, the Study tour, and the Sheets tour (E63).
 - The What's New page's Study entry, as a mock-up (Phase 7).
 
-### Phase 14: The launch switch
+### Phase 14: The merge, unseen (was the launch switch)
 
-Study's public beta, so that the one merge launches both. The list is the
-desk's own, `src/scripts/desk/CLAUDE.md`, "Launching," items 1 to 12, then
-its grep, read with the record. Featherboa changes two of its items: "Show
-the Notebook" is now the Notebook button on the place line ("Display"), and
-Read View has already retired in Phase 4.
+**The launch switch moved to `STUDY-DESK.md`, Phase 6, "At launch"**
+(BVJ, 2026-11-30; "Branch, preview, and launch"). Its list (the stamp and
+every reader of it, `DESK_STAGE`, indexing and the docs, the announcement
+window, the mark, and the band, and the check of "Before launch") is that
+phase's now, brought up to date with what Featherboa changed, and runs on
+the sync's launch day with accounts' opening and the new site's. None of
+it is built here.
 
-- The pre-paint stamp stops requiring the preview on a computer; phones and
-  tablets stay without Study; `?desk=on`, `?desk=off`, and
-  `lit-desk-preview` retire, and `/privacy` drops the key.
-- Every reader of the stamp (`search-core.js`'s gates, `desk-gate.js`,
-  `desk-frame.js`, the keyboard's `h`, the shared sheet's gate, the
-  layouts, the header) works for every computer; the pages' preview copy
-  goes.
-- `DESK_STAGE` reads "beta" (the badge at the sidebar's foot). Whether a
-  beta stage is left if the opening and sync land on the same day is open
-  in `STUDY-DESK.md`, so it goes in the queue.
-- Indexing for /study and its help (a decision in that list), `llms.txt`,
-  the README, and every "preview" in the docs.
-- **The launch's announcement window** (launches only, under
-  `src/components/CLAUDE.md`'s rules): Study's opening and the What's New
-  page, one window, its words a draft in the queue; "Study · New" on the
-  header's menu and the front page's band for a set time that BVJ names.
-- `STUDY-DESK.md`'s "Before launch" list is checked: what is done, and what
-  is BVJ's or BDR's (the trusted readers, the real-device audit, BDR's
-  review of the format) goes in the launch list.
+What this phase builds waits on Q373: nothing, if the merge waits for the
+launch day (the run then keeps the branch current with `main` until the
+day); or, if the merge comes sooner, today's site kept in the code beside
+Featherboa with the preview switch choosing per browser, so that merging
+changes nothing for most visitors, with its removal written into "At
+launch."
 
 ### Checkpoint B: the whole build
 
@@ -811,14 +813,14 @@ Read View has already retired in Phase 4.
   section with the commit; the memory updated.
 - The weight measured against Phase 0's baselines, and the fonts trimmed to
   what is used.
-- **The launch list** for BVJ: the merge (the site and Study's public beta
-  at once), the release-notes skip, the LSC notice for `/privacy`, BDR's
-  note about `/license` and the Sheets' font set (BDR, 2026-11-29, on PR
-  #736: “We can point both apps to the new litbible.net/license as soon
-  as we need it”; `/read`'s forward to `/license` is built and stays
-  for installs not yet updated), what is left of
-  `STUDY-DESK.md`'s "Before launch," and Cloudflare's 404s and
-  `/read/<book>` traffic to watch in the first weeks.
+- **The launch list** for BVJ: the merge, and when it comes (Q373), the
+  release-notes skip, the LSC notice for `/privacy`, BDR's note about
+  `/license` and the Sheets' font set (BDR, 2026-11-29, on PR #736: “We
+  can point both apps to the new litbible.net/license as soon as we need
+  it”; `/read`'s forward to `/license` is built and stays for installs
+  not yet updated), and the launch day's steps, which are `STUDY-DESK.md`'s
+  Phase 6, "At launch," with what is left of its "Before launch" and the
+  watch on Cloudflare's 404s and `/read/<book>` traffic in the first weeks.
 - **The testers' preview checklists rewritten**: the long tester list and
   the short friends list (Claude docs outside the repo, not repo files)
   describe today's screens, so they are rewritten for the new ones after
@@ -954,7 +956,8 @@ Entered before the run, from BVJ's answers:
   In place: /whats-new, its entries in `src/lib/whats-new.mjs`. The apps'
   entry is dated July 20, 2026, the day the site announced them (PR #27);
   the stores' own date is BVJ's or BDR's to give. The new site's entry is
-  dated February 10, 2027, the launch date Phase 14 sets, and its
+  dated February 10, 2027, the sync's launch date, when the new site goes
+  public too (BVJ, 2026-11-30; set to the day once it is fixed), and its
   paragraph on Display and the phone's bar is checked then against what
   Phases 3 and 4 built. Both entries' words are drafts: BVJ keeps,
   rewords, or drops each.
@@ -970,12 +973,16 @@ Entered before the run, from BVJ's answers:
   **Checkpoint A** (BVJ, 2026-11-28): “Study Desk Phase 6,” with Q5. The
   launch's words and set times are decided in `STUDY-DESK.md`'s Phase 6
   (9a732257). Phase 14 builds what shows them, with none of its own: a
-  window with no words, and a band and a mark with no set time.
+  window with no words, and a band and a mark with no set time. **Since
+  2026-11-30 that is built at the launch too** (`STUDY-DESK.md`, Phase 6,
+  "At launch"), since Phase 14's list moved there; the band's place,
+  `LAUNCH_BAND`, stays built and off.
 - **Q5. Study's stage at launch**: "beta," unless the opening and sync land
   on the same day (Phase 14; `STUDY-DESK.md`, "Launching").
   **Checkpoint A** (BVJ, 2026-11-28): “Study Desk Phase 6,” with Q4. The
   stage badge reads `DESK_STAGE` and draws nothing for an empty string
-  (Phase 9's third part builds it).
+  (Phase 9's third part builds it). The opening and the sync now land on
+  the same day (BVJ, 2026-11-30), so that question is live there.
 
 Entered by the run:
 
@@ -3240,7 +3247,8 @@ Entered by the run:
 - **Q261. The feedback line without a stage** (SD-14). `FEEDBACK_LABEL`
   is “Send feedback on the ” plus the stage, so an empty stage reads
   wrong. Meanwhile: left, since it is shared. Recommendation: derive “Send
-  feedback” for an empty stage at the launch (Phase 14).
+  feedback” for an empty stage at the launch (`STUDY-DESK.md`, Phase 6,
+  "At launch").
 - **Q262. A dead selector in the sync's files**. `desk-sync.css` and
   `sync/notice-parts.js` still name the title menu's button, now gone; the
   dot finds the sidebar's Notebook row by `data-desk-notebook-item`.
@@ -3533,8 +3541,9 @@ Entered by the run:
   Notebook is drawn wherever the panes hold, so a chapter's page loads
   Study's shell and `desk.css` at once, as it did when the Notebook
   started expanded; the first stage alone serves a window too narrow for
-  the panes. Recommendation: measure the two stages again in Phase 14
-  (LG6-4's figures).
+  the panes. Recommendation: measure the two stages again at Checkpoint B
+  and at the launch (LG6-4's figures; `STUDY-DESK.md`, Phase 6, "At
+  launch").
 - **Q304. The rail lists all of About's pages** (Phase 9f; HD-42, HD-43;
   Fable's question). The rail on The LIT, Commitments, License, and The
   Collective lists every row of About's menu (Apps, Release Notes,
@@ -4327,6 +4336,72 @@ Entered by the run:
   the copy tabs, and the paper. Other choice: layout A's order, the copy
   tabs first. Recommendation: as built: tabs sit on what they switch, and
   the buttons part the two rows that name the same two copies.
+- **Q373. How the merge stays unseen until the launch** (BVJ,
+  2026-11-30; BP-31; "Branch, preview, and launch"). Featherboa, Study,
+  and accounts go public together on the day sync launches, and merging
+  should change nothing for most visitors before then. Merging to `main`
+  publishes (the Pages project builds `main` for litbible.net), and the
+  branch replaced today's site rather than sitting beside it behind a
+  switch (question 1), so there are two ways:
+  1. **Wait to merge.** The pull request, reviewed at Checkpoint B, stays
+     open until the launch day and keeps taking in `main`; its merge is
+     the day's first step. No new code. Testers see the new site on the
+     branch's preview address, and Study there with `?desk=on`.
+  2. **Merge sooner, behind the preview.** Today's site stays in the code
+     beside Featherboa until the launch (the branch changes some 440 of
+     the site's own source files), both built together, with something
+     choosing a whole page by the preview switch: a small Cloudflare
+     function reading a cookie (a second cookie, which `/privacy`, the
+     LSC mirror's file, would have to name), or a service worker for
+     testers alone. Two or three sessions to build and check, every change
+     to today's pages made twice until the launch, and the copy and the
+     chooser removed on the day. It lets other work build on Featherboa
+     sooner, and testers use litbible.net itself.
+
+  BVJ: “I suppose we could just wait to merge it,” asking what about six
+  weeks of waiting would risk. **The risks of waiting**, each with what
+  keeps it small:
+  - **`main` moves under the branch.** The sync's steps, BDR's work, and
+    fixes land on `main` meanwhile, some in files the branch rewrote
+    (Study's frame, its help page, and `Layout.astro`). Each merge keeps
+    `main`'s behavior, as each phase's has, but a fix in a rewritten file
+    can merge without a conflict and still be lost. Kept small by merging
+    `main` every week rather than once a phase, running the whole suite
+    each time, and checking each of `main`'s commits since the last merge
+    against the branch.
+  - **Study's interface work done twice.** A change to Study on `main`
+    (the sync's words or controls) is made in today's frame, which never
+    goes public, and carried into Featherboa's at the next merge. Kept
+    small by doing Study's interface work on this branch or on branches
+    cut from it, and keeping `main`'s sync work to the service and the
+    reference.
+  - **The new site and real accounts meet first on the launch day.** The
+    notebook service takes only `https://litbible.net` (and, on its
+    preview, `http://localhost:4321`), and passkeys and the Turnstile
+    widget belong to `litbible.net`, so the branch's preview address can't
+    sign in or sync. Kept small by running the account file's rig (a local
+    service, a built `dist/`, and a stand-in passkey;
+    `src/scripts/desk/account/CLAUDE.md`) on the branch, and by a
+    rehearsal of "At launch" on a copy of the branch. Closer still, an
+    address under litbible.net pointed at the branch's preview for the
+    last weeks, if Pages allows it for a branch (BVJ's DNS and Pages
+    settings, and the service's and Turnstile's lists of hosts).
+  - **One large launch day**: the merge, Study's switch, accounts, and
+    sync together, so a fault is harder to place. Kept small by that
+    rehearsal and a known way back: Pages can return the site to the
+    previous deployment at once, and the merge commit can be reverted.
+  - **Testers' notes stay where they were made.** A notebook belongs to one
+    address, so what testers make on the preview address doesn't come to
+    litbible.net; they back it up there and import it after. Notebooks
+    made on litbible.net with the preview on open in the new frame on the
+    day, since Featherboa keeps the record format.
+
+  Meanwhile the build goes on (BVJ: “After you weigh in, keep going with
+  the build”) as if the merge waits, so Phase 14 builds nothing until BVJ
+  answers. Recommendation: wait to merge. A
+  few weeks of keeping the branch current costs less than building a
+  second copy of the site and taking it out again, and the launch then
+  changes the site in one step that can be undone at once.
 
 ## Questions answered before the run
 
@@ -4338,6 +4413,11 @@ recommendation, and BVJ's answers. The run follows them.
    2.0 had, which keeps two versions of every page in the code). BVJ: **the
    site and Study "launch together,"** so Checkpoint A offers no early
    launch, and Phase 14 makes the one merge Study's public beta too.
+   **Amended** (BVJ, 2026-11-30): they still launch together, now with
+   accounts, on the day sync launches, and the merge is not the launch:
+   “When PR 736 merges, there should be no changes for most site
+   visitors.” Phase 14's list moved to `STUDY-DESK.md`, Phase 6, and how
+   the merge stays unseen is Q373 ("Branch, preview, and launch").
 2. **Site 2.0's code is removed** at the start, its phone bar's scroll
    logic kept for the new bars, and `SITE-2.0.md` kept as the record. BVJ:
    yes.
@@ -4529,7 +4609,9 @@ with its last commit when done; never delete a line.
   commit after; queue Q340 to Q372)
 - [ ] Phase 12: The Greek in Study
 - [ ] Phase 13: First visit, signing in, status, small screens, and the tours
-- [ ] Phase 14: The launch switch
+- [ ] Phase 14: The merge, unseen (the launch switch's list moved to
+  `STUDY-DESK.md`, Phase 6, "At launch," BVJ 2026-11-30; what is built
+  here waits on Q373)
 - [ ] Checkpoint B: the whole build
 
 **Baselines** (Phase 0), from a build of `main` at `18166ff7`, gzip at

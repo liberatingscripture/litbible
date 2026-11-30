@@ -281,7 +281,8 @@
   }
 }
 
-/* A launch's band, for its set time (off until Phase 14). */
+/* A launch's band, for its set time (off until the launch, STUDY-DESK.md,
+   Phase 6, "At launch"). */
 .home-launch {
   display: flex;
   flex-wrap: wrap;

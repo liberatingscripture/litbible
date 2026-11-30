@@ -104,8 +104,9 @@ means each of these, in one change:
     John 3," go live with the flip by themselves: their rules read
     `html[data-desk]` (from 1100px), which item 1 keeps; a tablet, which
     never gets the stamp, has Read, Learn, and About.
-12. **Featherboa launches with Study, in one merge**
-    (`SITE-FEATHERBOA-BUILD.md`, "Branch, preview, and launch").
+12. **The flip is the sync's launch day, not Featherboa's merge** (BVJ,
+    2026-11-30): the new site and accounts go public with it, and the
+    day's steps are `STUDY-DESK.md`, Phase 6, "At launch."
 
 After the change, re-run `grep -rnE "lit-desk-preview|data-desk|dataset.desk|deskEnabled|desk=on|desk=off" src test scripts astro.config.mjs`.
 `lit-desk-preview`, `desk=on` and `desk=off` should be gone everywhere; the

@@ -2776,7 +2776,12 @@ section above, this one holds.
 
 - **Featherboa and Study launch together** (BVJ: “they launch together”),
   in one merge that is also Study's public beta, so no computer ever has
-  the new site without Study.
+  the new site without Study. **Amended 2026-11-30** (BVJ): they still
+  launch together, with accounts, on the day sync launches, and the merge
+  is not the launch: “When PR 736 merges, there should be no changes for
+  most site visitors. Only with previews turned on in the browser.” The
+  steps that make them public are `STUDY-DESK.md`'s, Phase 6, "At launch";
+  when the merge comes is `SITE-FEATHERBOA-BUILD.md`'s Q373.
 - **Site 2.0's code is removed**, and `SITE-2.0.md` stays as the record.
 - **Search's tab for the reader's notes is "Notebook,"** not "My Notebook"
   ("Search"), by "Controls"' rule of no "My."

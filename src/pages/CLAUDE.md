@@ -107,8 +107,8 @@ everyone," the buttons ("Read John 1," the page's one filled button;
 returning reader, with nothing to forget), the quiet "Latest change" line,
 John 1:1 to 5 with the "Conversation" note, the letter, three pairs, two
 panels (three with the Study preview), and four questions. No green band: a
-launch's band is `LAUNCH_BAND` in the page's frontmatter, off until Phase
-14. **The words are BVJ's**: the claim, the letter, and the questions are as
+launch's band is `LAUNCH_BAND` in the page's frontmatter, off until the
+launch (`STUDY-DESK.md`, Phase 6, "At launch"). **The words are BVJ's**: the claim, the letter, and the questions are as
 the old page had them. Rules:
 
 1. **John 1:1 to 5 is the Read page's own text, but Home is not a Read
