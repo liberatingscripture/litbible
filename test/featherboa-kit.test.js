@@ -38,7 +38,6 @@ const kitCss = readFileSync(join(repo, KIT), "utf8");
 /** Stylesheets the kit reaches in a later phase (SITE-FEATHERBOA-BUILD.md),
  *  by the phase that draws them. Each phase empties its entries. */
 export const LATER = new Map([
-  ["src/styles/sheet-present.css", 11], // present mode's buttons (.present-btn)
 ]);
 
 // ---------- Reading selectors ----------

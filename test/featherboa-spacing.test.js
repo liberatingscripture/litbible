@@ -4,13 +4,15 @@
 // stylesheets (NEW) are held whole; since Checkpoint A every other stylesheet
 // and component style is held too, but for Study's own, its Greek, and print,
 // which the phases that redraw them bring under the rule (each deletes its
-// lines here), and a few values that place a box rather than space it.
+// lines here), a sheet's paper and the screens present mode shows a room,
+// which keep their own units (onPaper, onSlide; Phase 11), and a few values
+// that place a box rather than space it.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { declarations, repo, splitTop, styleSources } from "./helpers/featherboa-css.mjs";
+import { declarations, onPaper, onSlide, repo, splitTop, styleSources, unguarded } from "./helpers/featherboa-css.mjs";
 
 /** Featherboa's new stylesheets, each held to the scale whole. */
 const NEW = [
@@ -57,20 +59,15 @@ const NEW = [
   "src/styles/desk-sheet-page.css",
 ];
 
-/** The page a sheet is edited on stands for the paper (desk-sheet-page.css),
- *  so a rule whose every selector starts at it keeps print's points. */
-const onPaper = (rule) => splitTop(rule, ",").every((sel) => /^\.desk-sheet__page\b/.test(sel));
-
 /** Stylesheets a later phase redraws: Study's own and its pages' (Phases 9
  *  to 11), and print, which keeps its points (Phase 8). tokens.css defines
  *  the steps. */
 const LATER = new Set([
   "src/styles/desk.css",
   "src/styles/pages/desk-help.css",
-  "src/styles/desk-sheet-view.css",
+  // /sheets' own list and editor, which only the Sheets tour still shows,
+  // until Phase 13 brings the tour into Study (SH-40) and they go.
   "src/styles/pages/sheets-page.css",
-  "src/styles/sheet-copy.css",
-  "src/styles/sheet-present.css",
   "src/styles/print.css",
   "src/styles/tokens.css",
 ]);
@@ -154,7 +151,7 @@ test("every gap, padding, and margin in the site's stylesheets is a step on the 
     for (const d of declarations(css)) {
       if (d.context.some((c) => /@media[^{]*\bprint\b|^@page/.test(c))) continue;
       const rule = d.context[d.context.length - 1] || "";
-      if (LATER_RULE.test(rule) || PLACES.test(d.value)) continue;
+      if (LATER_RULE.test(unguarded(rule)) || PLACES.test(d.value) || onPaper(rule) || onSlide(rule)) continue;
       const why = offScale(d.prop, d.value);
       if (!why) continue;
       const key = `${rule}|${d.prop}|${d.value}`;

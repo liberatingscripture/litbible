@@ -439,7 +439,10 @@ rounded rectangles.
 **`.desk-sheet__btn` takes the kit wherever it is**, inside a sheet or not
 (a collection's place, a window, the search's add bar, /sheets' own
 views), with its size from `desk-sheet-view.css`; a phone showing a shared
-sheet draws the kit's classes themselves (Phase 11f; rule 21). Don't give
+sheet draws the kit's classes themselves (Phase 11f; rule 21), and so does
+present mode (Phase 11g; rule 20): every control on its strip and in the
+presenter view is the kit's plain button, `present-btn` only naming them,
+the touch strip's arrows and close the kit's icon alone. Don't give
 it a look in either file: `desk-sheet-view.css` loads after `kit.css`, so
 a rule there outranks the kit's names (E169 found the same when a scope
 left buttons the color of the page).
@@ -1113,7 +1116,9 @@ my notebook"**. Twelve things to know:
   notices and dialogs, the editor's labels, buttons, menus and notes
   (`desk.css`, the sheet button rule in `desk-sheet-view.css`) and the
   presenter view, a phone's shared sheet included. Never a sheet field, the
-  paper or the room's screen (the stage and the presenter's previews).
+  paper or the room's screen (the stage and the presenter's previews). A
+  control drawn with the kit's own classes (present mode's, the phone
+  viewer's) keeps the kit's size, as the kit's controls do everywhere.
   /desk's Sheets pane has it too (E109, set with `--desk-ui` in `desk.css`),
   so the pane's own words follow the tray like every other pane's, its line
   spacing too (`--desk-leading`, which the /sheets page does not have); a
@@ -1244,7 +1249,13 @@ gives no note; a part with only a heading or a rule still shows
   working.
 - **The room's screen is dark in either theme**: its colors and its
   focus ring are pinned on `.present-stage` in `sheet-present.css`, which
-  the presenter view's previews share (`.present-preview__surface`). Each
+  the presenter view's previews share (`.present-preview__surface`), and
+  the kit's colors with them, rebuilt from the stage's own, since its
+  controls are the kit's (Phase 11g; `src/styles/CLAUDE.md`, "The kit").
+  A control a screen doesn't need (Reveal with no blank, Footnotes with
+  none) is `hidden`, which `.present-btn[hidden]` keeps against the kit's
+  display. The strip is as wide as its controls (`width: max-content`),
+  since from the stage's middle it would wrap at half the stage. Each
   screen is set at the largest type that fits (`fitScreen`); footnotes
   come up in a box of their own over the screen and are fitted
   separately, so they never shrink the verses.

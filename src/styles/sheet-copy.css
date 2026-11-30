@@ -28,7 +28,7 @@
   padding: var(--sheet-paper-margin, 0.75in);
   background: #fff;
   color: #1d231c;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 0 0 1px rgba(29, 35, 28, 0.16);
   /* The paper takes the screen's faces, as a chapter's print does
      (print.css): Source Sans 3 for its text, everything small included, and
      Fraunces for its title and every heading (global.css's h1 to h3). */
@@ -65,19 +65,36 @@
 /* Print layout (BVJ, 2026-11-10): on a computer the copy is laid out as pages
    of the chosen paper (sheet-pages.js), one under another with a gap, as a
    word processor shows a document. The sheets are the copy's background, its
-   height a whole number of them; the drop shadow follows the sheets' edges, not
-   the box's, so each page casts its own. Spacers push what would cross a page's
+   height a whole number of them; each page has the hairline edge the paper has
+   on its own (as .desk-sheet__page[data-paged] draws it). Spacers push what would cross a page's
    foot to the next page's top; on paper they are gone (below). */
 .sheet-copy[data-paged] {
-  background: repeating-linear-gradient(
-    to bottom,
-    #fff 0,
-    #fff var(--sheet-page-height),
-    transparent var(--sheet-page-height),
-    transparent calc(var(--sheet-page-height) + var(--sheet-page-gap))
-  );
+  --page-edge: rgba(29, 35, 28, 0.16);
+  --page-step: calc(var(--sheet-page-height) + var(--sheet-page-gap));
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      var(--page-edge) 0 1px,
+      transparent 1px calc(var(--sheet-page-height) - 1px),
+      var(--page-edge) calc(var(--sheet-page-height) - 1px) var(--sheet-page-height),
+      transparent var(--sheet-page-height) var(--page-step)
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      var(--page-edge) 0 var(--sheet-page-height),
+      transparent var(--sheet-page-height) var(--page-step)
+    ) left top / 1px 100% no-repeat,
+    repeating-linear-gradient(
+      to bottom,
+      var(--page-edge) 0 var(--sheet-page-height),
+      transparent var(--sheet-page-height) var(--page-step)
+    ) right top / 1px 100% no-repeat,
+    repeating-linear-gradient(
+      to bottom,
+      #fff 0 var(--sheet-page-height),
+      transparent var(--sheet-page-height) var(--page-step)
+    );
   box-shadow: none;
-  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.22));
   position: relative;
 }
 
@@ -183,7 +200,7 @@
   margin: 0 0 4pt;
   padding: 0 5pt;
   border: 0.75pt solid #595e57;
-  border-radius: 3pt;
+  border-radius: var(--radius-press);
   font-size: calc(8pt * var(--sheet-text-scale, 1));
   letter-spacing: 0.02em;
   text-transform: uppercase;
@@ -571,7 +588,7 @@
 .sheets-page__choice {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 0.75rem;
+  gap: var(--space-1) var(--space-3);
   margin: 0;
   padding: 0;
   border: 0;
@@ -579,7 +596,7 @@
 
 .sheets-page__choice legend {
   float: left;
-  margin-right: 0.5rem;
+  margin-right: var(--space-2);
   font-weight: 600;
 }
 
@@ -595,27 +612,30 @@
 }
 
 .sheets-page__status {
-  font-size: calc(0.9rem * var(--sheet-ui, 1));
+  font-size: calc(var(--size-label) * var(--sheet-ui, 1));
 }
 
+/* A dialog floats and goes away, so it is the float ("Color"): its surface,
+   its edge, its corners, and the one shadow, over the scrim. */
 .sheets-page__dialog {
   width: min(32rem, calc(100vw - 2rem));
-  padding: 1.25rem 1.5rem;
-  border: 1px solid rgba(var(--ink-rgb), 0.2);
-  border-radius: 12px;
-  background: var(--surface-raised);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-float-edge);
+  border-radius: var(--radius-float);
+  background: var(--color-float);
+  box-shadow: var(--shadow-float);
   color: var(--text);
   line-height: 1.5;
 }
 
 .sheets-page__dialog::backdrop {
-  background: rgba(0, 0, 0, 0.4);
+  background: var(--color-scrim);
 }
 
 .sheets-page__dialog h2 {
-  margin: 0 0 0.75rem;
-  padding-right: 2.25rem;
-  font-size: calc(1.25rem * var(--sheet-ui, 1));
+  margin: 0 0 var(--space-3);
+  padding-right: var(--space-7);
+  font-size: calc(var(--size-subhead) * var(--sheet-ui, 1));
 }
 
 /* The corner close (×); the dialog is positioned, so it holds it. */
@@ -627,13 +647,13 @@
 
 .sheets-page__dialog .sheets-page__choice {
   display: grid;
-  gap: 0.35rem;
-  margin: 0 0 0.75rem;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-3);
 }
 
 .sheets-page__dialog .sheets-page__choice legend {
   float: none;
-  margin: 0 0 0.25rem;
+  margin: 0 0 var(--space-1);
 }
 
 .sheets-page__dialog .sheets-page__choice label {
@@ -641,20 +661,20 @@
 }
 
 .sheets-page__dialog-note {
-  margin: 0 0 0.75rem;
-  font-size: calc(0.875rem * var(--sheet-ui, 1));
-  opacity: 0.85;
+  margin: 0 0 var(--space-3);
+  font-size: calc(var(--size-label) * var(--sheet-ui, 1));
+  color: rgba(var(--ink-rgb), var(--text-2-alpha));
 }
 
 /* The note after the buttons' row keeps the step the notes above have. */
 .sheets-page__dialog-note--after {
-  margin-top: 0.75rem;
+  margin-top: var(--space-3);
 }
 
 /* The Share dialog's "Include the answer key" (E122): a step in, under the
    participant's version, which it belongs to. */
 .sheets-page__dialog .sheets-page__choice .sheets-page__dialog-key {
-  margin-left: 1.6rem;
+  margin-left: var(--space-5);
 }
 
 .sheets-page__dialog-key[hidden] {
@@ -664,48 +684,48 @@
 /* "Sends: …" (E122): what the choice puts in the link, as a notice from the
    app, with the "what prints" notice's tint and green rule. */
 .sheets-page__dialog-sends {
-  margin: 0 0 0.75rem;
-  padding: 0.5rem 0.65rem;
+  margin: 0 0 var(--space-3);
+  padding: var(--space-2) var(--space-3);
   border-left: 3px solid var(--green-text);
-  border-radius: 0 6px 6px 0;
+  border-radius: 0 var(--radius-press) var(--radius-press) 0;
   background: rgba(var(--ink-rgb), 0.05);
-  font-size: calc(0.875rem * var(--sheet-ui, 1));
+  font-size: calc(var(--size-label) * var(--sheet-ui, 1));
 }
 
 .sheets-page__dialog-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 /* The commercial confirmation's findings (E94): the License card's sentences. */
 .sheets-page__commercial-list {
-  margin: 0 0 0.75rem;
-  padding-left: 1.25rem;
+  margin: 0 0 var(--space-3);
+  padding-left: var(--space-4);
 }
 
 .sheets-page__commercial-list li + li {
-  margin-top: 0.35rem;
+  margin-top: var(--space-1);
 }
 
 .sheets-page__dialog .sheets-page__status {
   min-height: 1.5em;
-  margin: 0.5rem 0 0;
+  margin: var(--space-2) 0 0;
 }
 
 .sheets-page__share-code {
-  margin: 0.5rem 0 0;
+  margin: var(--space-2) 0 0;
 }
 
 .sheets-page__share-code img {
   display: block;
   background: #fff;
-  border-radius: 4px;
+  border-radius: 0;
 }
 
 .sheets-page__share-code figcaption {
-  margin-top: 0.35rem;
-  font-size: calc(0.875rem * var(--sheet-ui, 1));
+  margin-top: var(--space-1);
+  font-size: calc(var(--size-small-label) * var(--sheet-ui, 1));
 }
 
 /* ── On paper ──────────────────────────────────────────────────────────── */

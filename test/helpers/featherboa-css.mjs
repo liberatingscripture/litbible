@@ -120,6 +120,33 @@ export function splitTop(value, sep = ",") {
   return parts;
 }
 
+/** A sheet's paper keeps print's points on screen too: Study's page
+ *  (desk-sheet-page.css, Phase 11a) and the copy (`.sheet-copy` and its
+ *  parts, its page numbers, running head and foot, and blanks;
+ *  sheet-copy.css, Phase 11g). A rule whose every selector starts at one of
+ *  them is the paper's, which the sizes and spacing tests leave to it. */
+export const onPaper = (rule) =>
+  splitTop(unguarded(rule), ",").every((sel) =>
+    /^\.desk-sheet__page\b|^\.(?:sheet-copy|sheet-blank)(?:__[a-z-]+)?(?![\w-])|^\.sheet-page-(?:number|head|foot)(?![\w-])/.test(sel),
+  );
+
+/** A rule as the tests read it: the guard that keeps a rule of
+ *  sheet-copy.css off Study's page (`:where(:not(.desk-sheet__page *))`;
+ *  src/styles/CLAUDE.md, "Study's buttons") says where the rule doesn't
+ *  reach, so its `.desk-` never makes the rule Study's. */
+export const unguarded = (rule) => rule.replace(/:where\(:not\(\.desk-sheet__page \*\)\)/g, "");
+
+/** A screen present mode puts before a room keeps its own proportions
+ *  (sheet-present.css, Phase 11g): it is set at the largest size that fits
+ *  (`--present-size`) and measured in em from it, its preview on a 1600 by 900
+ *  stand-in screen, and its printed slides in inches. A rule whose every
+ *  selector starts at one of them is the screen's. Its controls (the strip,
+ *  the presenter view) are held to the tokens. */
+export const onSlide = (rule) =>
+  splitTop(rule, ",").every((sel) =>
+    /^\.(?:present-screen(?:__[a-z-]+)?|present-preview__(?:surface|none)|sheet-blank--present|sheet-slide(?:__[a-z-]+)?)(?![\w-])/.test(sel),
+  );
+
 export const inReducedMotion = (context) => context.some((p) => /prefers-reduced-motion:\s*reduce/.test(p));
 export const inFontFace = (context) => context.some((p) => p.startsWith("@font-face"));
 

@@ -5,22 +5,22 @@
 // may cap a token (min() or clamp() with the token as the size), and the
 // few sizes below are not text's: an icon's, a field's, a lockup's. Study's
 // own stylesheets and its Greek take the ten in the phases that redraw them
-// (SITE-FEATHERBOA-BUILD.md, Phases 9 to 12), and print keeps its points
-// (Phase 8; src/scripts/CLAUDE.md, "Printing and handouts"). Each phase
-// deletes its lines here.
+// (SITE-FEATHERBOA-BUILD.md, Phases 9 to 13), and print keeps its points
+// (Phase 8; src/scripts/CLAUDE.md, "Printing and handouts"), as a sheet's
+// paper and the screens present mode shows a room keep their own (onPaper,
+// onSlide; Phase 11). Each phase deletes its lines here.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { styleSources, declarations, splitTop } from "./helpers/featherboa-css.mjs";
+import { styleSources, declarations, onPaper, onSlide, unguarded } from "./helpers/featherboa-css.mjs";
 
 /** Stylesheets a later phase redraws: its number. */
 const LATER = new Map([
   ["src/styles/desk.css", 9],
   ["src/styles/pages/desk-help.css", 9],
-  ["src/styles/desk-sheet-view.css", 11],
-  ["src/styles/pages/sheets-page.css", 11],
-  ["src/styles/sheet-copy.css", 11],
-  ["src/styles/sheet-present.css", 11],
+  // /sheets' own list and editor, which only the Sheets tour still shows,
+  // until Phase 13 brings the tour into Study (SH-40) and they go.
+  ["src/styles/pages/sheets-page.css", 13],
 ]);
 
 /** A rule a later phase redraws, wherever it is: Study's own (Phase 9), its
@@ -38,9 +38,6 @@ const WHOLE = new Set([
   "src/styles/desk-sheet-page.css",
 ]);
 
-/** The page a sheet is edited on stands for the paper (desk-sheet-page.css),
- *  so a rule whose every selector starts at it keeps print's points. */
-const onPaper = (rule) => splitTop(rule, ",").every((sel) => /^\.desk-sheet__page\b/.test(sel));
 
 /** Sizes that aren't text's, with why. */
 const NOT_TEXT = new Map([
@@ -79,8 +76,8 @@ function offList() {
       if (d.prop !== "font-size" && d.prop !== "font") continue;
       if (d.context.some((c) => /^@media print|^@page/.test(c) || /@media[^{]*\bprint\b/.test(c))) continue;
       const rule = d.context[d.context.length - 1] || "";
-      if (!WHOLE.has(rel) && LATER_RULE.test(rule)) continue;
-      if (onPaper(rule)) continue;
+      if (!WHOLE.has(rel) && LATER_RULE.test(unguarded(rule))) continue;
+      if (onPaper(rule) || onSlide(rule)) continue;
       const value = (d.prop === "font" ? shorthandSize(d.value) : d.value.trim())?.replace(/\s*!important$/, "");
       if (value === null || value === undefined) continue;
       if (NOT_TEXT.get(rule) === value) continue;

@@ -1,8 +1,8 @@
 // "Surfaces" (SITE-FEATHERBOA.md): one shadow, and it means "this floats over
 // the page and will go away." Every shadow in the site's stylesheets is the
 // float's token, none, or a line drawn without blur (an edge or a ring, not a
-// shadow), but for the places a later phase replaces: the Sheets' paper and
-// present mode (Phase 11). Each phase deletes its lines here. And two corner
+// shadow), but for /sheets' own list and editor, which go when the Sheets
+// tour moves into Study (Phase 13). Each phase deletes its lines here. And two corner
 // radii ("Surfaces," "Shapes"): 6px on what is pressed, 10px on what floats,
 // and round only for a switch, a color dot, and the emblem.
 
@@ -11,10 +11,9 @@ import assert from "node:assert/strict";
 import { styleSources, declarations, splitTop, isMirrored } from "./helpers/featherboa-css.mjs";
 
 const LATER = new Map([
-  ["src/styles/pages/sheets-page.css", 11],
-  ["src/styles/sheet-copy.css", 11],
-  ["src/styles/sheet-present.css", 11],
-  ["src/styles/desk-sheet-view.css", 11],
+  // /sheets' own list and editor, which only the Sheets tour still shows,
+  // until Phase 13 brings the tour into Study (SH-40) and they go.
+  ["src/styles/pages/sheets-page.css", 13],
 ]);
 
 /** The blur of one shadow: its third length, 0 when it has none. */

@@ -17,9 +17,11 @@
    presenter view's previews draw the same screens at projector proportions,
    so they share these rules. Type is sized per screen by the script
    (--present-size, the largest that fits), and every part of a screen is
-   measured in em from it. Its faces are the screen's (SH-32): the words in
-   the text face, the titles and headings in Fraunces, the strip's controls
-   in the controls' face. */
+   measured in em from it, which the sizes and spacing tests leave to it
+   (`onSlide`). Its faces are the screen's (SH-32): the words in the text
+   face, the titles and headings in Fraunces, the strip's controls in the
+   controls' face. The strip's controls are the kit's (Phase 11g), drawn as
+   at night: the kit's colors are pinned to the stage's below. */
 
 html[data-presenting],
 html[data-presenting] body {
@@ -41,6 +43,17 @@ html[data-presenting] body {
   --text-3-alpha: 0.578;
   --green-text: var(--present-accent);
   --focus-ring: var(--green);
+  /* The kit's colors (kit.css), as tokens.css builds them, from the stage's
+     own: they resolve on :root, so the stage restates each. */
+  --color-page: var(--present-ground);
+  --color-text: var(--present-words);
+  --color-text-rgb: 242, 238, 228;
+  --color-press: var(--present-accent);
+  --color-on-press: var(--present-ground);
+  --color-hairline: rgba(242, 238, 228, 0.16);
+  --color-tint: rgba(242, 238, 228, 0.04);
+  --color-tint-strong: rgba(242, 238, 228, 0.075);
+  --link: var(--present-accent);
   --desk-rich-red: #ff8a80;
   --desk-rich-blue: #8ab4ff;
   --desk-rich-green: #7ed69c;
@@ -144,10 +157,6 @@ html[data-presenting] body {
   color: var(--present-words);
 }
 
-.present-screen .sheet-copy__code-art svg {
-  border-radius: 0.12em;
-}
-
 .present-screen .sheet-copy__code figcaption {
   margin-top: 0.3em;
   font-size: 0.5em;
@@ -224,9 +233,8 @@ html[data-presenting] body {
   padding: 0.8em 1.1em;
   overflow: auto;
   border: 1px solid rgba(242, 238, 228, 0.28);
-  border-radius: 0.5em;
+  border-radius: var(--radius-float);
   background: #1b211b;
-  box-shadow: 0 -0.6em 2em rgba(0, 0, 0, 0.55);
   list-style: none;
   font-size: var(--present-notes-size, 0.55em);
   line-height: 1.4;
@@ -308,7 +316,6 @@ html[data-presenting] body {
 .sheet-blank--present[data-revealed="true"] > .sheet-blank__answer {
   color: #fff;
   background: rgba(95, 207, 134, 0.22);
-  border-radius: 0.12em;
   box-shadow: 0 0 0 0.08em rgba(95, 207, 134, 0.22);
 }
 
@@ -345,7 +352,9 @@ html[data-presenting] body {
 }
 
 /* The strip of controls: out of sight until the pointer moves or a control
-   has focus, so a still screen shows only the text. */
+   has focus, so a still screen shows only the text. It floats over the
+   screen and goes away, so it takes the float's corners; its buttons are
+   the kit's (sheet-present.js), in the stage's colors. */
 .present-stage__strip {
   position: absolute;
   left: 50%;
@@ -354,16 +363,20 @@ html[data-presenting] body {
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
+  gap: var(--space-2);
+  /* As wide as its controls, wrapping only where the stage is narrower:
+     placed from the middle (left: 50%), it would otherwise wrap at half the
+     stage's width. */
+  width: max-content;
   max-width: calc(100% - 2rem);
-  padding: 0.45rem 0.6rem;
+  padding: var(--space-2);
   transform: translateX(-50%);
-  border-radius: 0.6rem;
+  border-radius: var(--radius-float);
   background: rgba(0, 0, 0, 0.78);
   opacity: 0;
   transition: opacity var(--dur-large) var(--ease);
   font-family: var(--font-control);
-  font-size: 0.9rem;
+  font-size: var(--size-label);
 }
 
 .present-stage.is-awake .present-stage__strip,
@@ -379,73 +392,49 @@ html[data-presenting] body {
   left: 0;
   right: 0;
   bottom: 0;
+  width: auto;
   max-width: none;
   transform: none;
-  gap: 0.3rem;
-  padding: 0.4rem 0.5rem calc(0.4rem + env(safe-area-inset-bottom, 0px));
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-2) calc(var(--space-2) + env(safe-area-inset-bottom));
   border-radius: 0;
 }
 
-.present-stage--touch .present-btn {
-  min-height: 40px;
-  padding: 0.3rem 0.6rem;
+/* The kit's buttons set their own display, which outranks the browser's
+   [hidden] rule, so a control a screen doesn't need (Reveal and Cover again
+   with no blank, Footnotes with none) is taken out here, in the strip and
+   the presenter view alike. */
+.present-btn[hidden] {
+  display: none;
 }
 
 .present-stage__where {
-  padding: 0 0.4rem;
+  padding: 0 var(--space-2);
   color: var(--present-quiet);
   font-variant-numeric: tabular-nums;
 }
 
-.present-btn {
-  padding: 0.4rem 0.75rem;
-  border: 1px solid rgba(242, 238, 228, 0.35);
-  border-radius: 0.4rem;
-  background: rgba(242, 238, 228, 0.08);
-  color: var(--present-words);
-  font: inherit;
-  cursor: pointer;
-}
-
-.present-btn:hover {
-  background: rgba(242, 238, 228, 0.18);
-}
-
-.present-btn:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
-.present-btn[aria-pressed="true"] {
-  border-color: var(--present-accent);
-  background: rgba(95, 207, 134, 0.22);
-}
-
-.present-btn:focus-visible {
-  outline: 3px solid var(--focus-ring);
-  outline-offset: 2px;
-}
-
 /* ── The presenter view (M2) ─────────────────────────────────────────────
    An ordinary page in the reader's own theme, on the leader's screen, with
-   the room's screens previewed dark. */
+   the room's screens previewed dark. Its controls are the kit's, in the
+   page's colors, and nothing on it is a box (BVJ, 2026-11-29). */
 
 html[data-presenter] .sheets-page {
   max-width: none;
-  padding-bottom: 2rem;
+  padding-bottom: var(--space-6);
 }
 
 .present-presenter__head {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.5rem 1.25rem;
-  margin-bottom: 0.75rem;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-3);
 }
 
 .present-presenter__title {
   margin: 0;
-  font-size: calc(1.5rem * var(--sheet-ui, 1));
+  font-size: calc(var(--size-heading) * var(--sheet-ui, 1));
 }
 
 .present-presenter__where {
@@ -455,7 +444,7 @@ html[data-presenter] .sheets-page {
 
 .present-presenter__clock {
   margin: 0;
-  font-size: calc(1.6rem * var(--sheet-ui, 1));
+  font-size: calc(var(--size-heading) * var(--sheet-ui, 1));
   font-variant-numeric: tabular-nums;
 }
 
@@ -472,8 +461,8 @@ html[data-presenter] .sheets-page {
 }
 
 .present-presenter__blank {
-  margin: 0.5rem 0 0;
-  padding: 0.4rem 0.75rem;
+  margin: var(--space-2) 0 0;
+  padding: var(--space-2) var(--space-3);
   border-left: 3px solid var(--green-text);
   background: rgba(var(--ink-rgb), 0.05);
 }
@@ -496,8 +485,8 @@ html[data-presenter] .sheets-page {
 }
 
 .present-presenter__status {
-  margin: 0 0 0.75rem;
-  padding: 0.5rem 0.75rem;
+  margin: 0 0 var(--space-3);
+  padding: var(--space-2) var(--space-3);
   border-left: 3px solid var(--green-text);
   background: rgba(var(--ink-rgb), 0.05);
 }
@@ -505,7 +494,7 @@ html[data-presenter] .sheets-page {
 .present-presenter__main {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  gap: 1.5rem;
+  gap: var(--space-5);
   align-items: start;
 }
 
@@ -520,7 +509,7 @@ html[data-presenter] .sheets-page {
 }
 
 .present-preview__caption {
-  margin: 0 0 0.35rem;
+  margin: 0 0 var(--space-1);
   font-weight: 600;
 }
 
@@ -528,9 +517,9 @@ html[data-presenter] .sheets-page {
   position: relative;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border-radius: 0.5rem;
   background: #111511;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  /* The room's screen, dark on a dark page too, has the hairline's edge. */
+  box-shadow: 0 0 0 1px var(--color-hairline);
 }
 
 .present-preview__none {
@@ -543,60 +532,27 @@ html[data-presenter] .sheets-page {
 .present-presenter__controls {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.75rem;
-}
-
-.present-presenter .present-btn,
-.present-btn--quiet {
-  border-color: rgba(var(--ink-rgb), 0.3);
-  background: var(--surface-raised);
-  color: var(--text);
-}
-
-.present-presenter .present-btn:hover {
-  background: rgba(var(--ink-rgb), 0.08);
-}
-
-.present-presenter .present-btn[aria-pressed="true"] {
-  border-color: var(--green-text);
-  background: rgba(var(--ink-rgb), 0.08);
-}
-
-/* The Notes toggle in forced colors (BA141): its pressed state is a
-   background and a border color, which forced colors replaces, so it takes
-   the selection's pair. Both selectors, since the presenter view's rule is
-   the more specific. */
-@media (forced-colors: active) {
-  .present-btn[aria-pressed="true"],
-  .present-presenter .present-btn[aria-pressed="true"] {
-    border-color: Highlight;
-    background: Highlight;
-    color: HighlightText;
-  }
+  gap: var(--space-2);
+  margin-top: var(--space-3);
 }
 
 .present-notes {
-  margin-bottom: 1.5rem;
-  padding: 0.75rem 1rem;
-  border-radius: 0.5rem;
-  background: var(--surface-raised);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  margin-bottom: var(--space-5);
 }
 
 .present-notes__title {
-  margin: 0 0 0.5rem;
-  font-size: calc(1.1rem * var(--sheet-ui, 1));
+  margin: 0 0 var(--space-2);
+  font-size: calc(var(--size-subhead) * var(--sheet-ui, 1));
 }
 
 .present-notes__head {
-  margin: 0.75rem 0 0.25rem;
-  font-size: calc(1rem * var(--sheet-ui, 1));
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: calc(var(--size-label) * var(--sheet-ui, 1));
 }
 
 .present-notes__blanks {
   margin: 0;
-  padding-left: 1.4rem;
+  padding-left: var(--space-5);
 }
 
 /* 0.7 keeps it at 4.5:1 or more on the light page (BA143). */
@@ -606,29 +562,29 @@ html[data-presenter] .sheets-page {
 
 .present-notes__line,
 .present-notes__none {
-  margin: 0.5rem 0 0;
+  margin: var(--space-2) 0 0;
   color: rgba(var(--ink-rgb), var(--text-2-alpha));
 }
 
 .present-notes__part {
-  margin-top: 0.75rem;
-  padding-top: 0.5rem;
-  border-top: 1px solid rgba(var(--ink-rgb), 0.15);
+  margin-top: var(--space-3);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-hairline);
 }
 
 .present-notes__part .sheet-copy__tag {
   display: inline-block;
-  padding: 0 0.35rem;
+  padding: 0 var(--space-1);
   border: 1px solid rgba(var(--ink-rgb), 0.4);
-  border-radius: 3px;
-  font-size: calc(0.7rem * var(--sheet-ui, 1));
+  border-radius: var(--radius-press);
+  font-size: calc(var(--size-small-label) * var(--sheet-ui, 1));
   letter-spacing: 0.02em;
   text-transform: uppercase;
 }
 
 .present-presenter__keys {
-  margin: 1.25rem 0 0;
-  font-size: calc(0.9rem * var(--sheet-ui, 1));
+  margin: var(--space-4) 0 0;
+  font-size: calc(var(--size-label) * var(--sheet-ui, 1));
   color: rgba(var(--ink-rgb), var(--text-2-alpha));
 }
 

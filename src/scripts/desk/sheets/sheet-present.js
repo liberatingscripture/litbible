@@ -60,7 +60,12 @@ import { passageReference, sheetName } from "../../../lib/desk-sheet-passages.mj
 import { codeFigure, keyTermsSection, presentPassage, printingBlanks, readAll, rich } from "./sheet-copy.js";
 import { buttons, make } from "../dom.js";
 
-const button = buttons("present-btn");
+// Every control here is the kit's plain button (Featherboa's Phase 11g),
+// drawn on the dark stage in the stage's colors (sheet-present.css) and in
+// the presenter view in the page's. `present-btn` only names them.
+const PLAIN = "kit-btn kit-btn--plain present-btn";
+const ICON = "kit-icon present-btn";
+const button = buttons(PLAIN);
 
 const BASE = String(import.meta.env.BASE_URL || "/").replace(/\/?$/, "/");
 
@@ -465,7 +470,7 @@ export async function openPresentation({ sheet, store, fullscreen = true, touch 
   presenter.title = "Open the presenter view in a window of its own: your notes, what comes next, and a clock";
   const full = button("Full screen");
   const where = make("span", "present-stage__where");
-  const close = button("Close", "present-btn present-btn--close");
+  const close = button("Close", `${PLAIN} present-btn--close`);
   close.title = "Leave present mode (Escape)";
   close.setAttribute("aria-keyshortcuts", "Escape");
   // What the titles say beyond the labels, for a screen reader too (CP-9).
@@ -489,6 +494,8 @@ export async function openPresentation({ sheet, store, fullscreen = true, touch 
     next.setAttribute("aria-label", "Next");
     close.replaceChildren(iconNode("close"));
     close.setAttribute("aria-label", "Close");
+    prev.className = next.className = ICON;
+    close.className = `${ICON} present-btn--close`;
   }
   const clearStrip = () => { if (touch) frame.style.bottom = `${strip.offsetHeight}px`; };
   stage.append(frame, strip, live, ...hints);
@@ -831,7 +838,7 @@ export async function showPresenterView({ root, sheet, store }) {
   const partTime = make("p", "present-presenter__part-time");
   const planned = plannedTotal(sheet);
   plan.hidden = partTime.hidden = true;
-  const restart = button("Restart clock", "present-btn present-btn--quiet");
+  const restart = button("Restart clock");
   head.append(title, where, clock, plan, partTime, restart);
 
   const status = make("p", "present-presenter__status");

@@ -372,8 +372,8 @@
   background-color: var(--desk-rich-mark-pink);
 }
 
+/* Square, as a highlight on the text is (desk.css's ::highlight). */
 .desk-rich span[data-mark] {
-  border-radius: 2px;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
@@ -384,7 +384,8 @@
    danger Delete, and plain the rest), in Study and on /sheets' own views; a
    phone showing a shared sheet draws the kit's classes themselves since
    Featherboa's Phase 11f. Only their size is here, which the Sheets' text
-   size scales (--sheet-ui), until Phase 11 redraws them. */
+   size scales (--sheet-ui); its values come onto the tokens with Study's
+   other rules still off them (SITE-FEATHERBOA-BUILD.md, queue Q374). */
 .desk-sheet__btn {
   padding: 4px 10px;
   font-size: calc(0.8125rem * var(--sheet-ui, 1));

@@ -148,7 +148,7 @@ test("on /sheets every size the page sets for its own words follows the Display 
   // The dialogs and the presenter view are the copy's and present mode's
   // files now, which the page loads with its own (Phase 11c).
   const css = [page, strip("../src/styles/sheet-copy.css"), strip("../src/styles/sheet-present.css")].join("\n");
-  const ownSizes = /sheet-copy|sheet-blank|sheet-page|present-stage|present-screen|present-preview|present-btn/;
+  const ownSizes = /sheet-copy|sheet-blank|sheet-page|present-stage|present-screen|present-preview/;
   const fixed = [];
   for (const [, sel, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     const size = body.match(/font-size:\s*[0-9.]+(?:rem|px|pt)\s*;/);
