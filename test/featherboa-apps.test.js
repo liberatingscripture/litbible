@@ -224,3 +224,26 @@ test("white words on the season bands reach 4.5:1, at rest and pointed at, but E
   }
   assert.deepEqual(bad, []);
 });
+
+// BDR's markup (queue Q282, 2026-11-29; AP-25, AP-26). The board's side is
+// held in test/apps-studio.test.js, and the tabs' keys in
+// test/featherboa-apps-carousel.test.js.
+test("the cards' titles are h2s, the seasons are tabs, and the store marks are simple-icons'", async () => {
+  const callouts = read("src/components/apps/ReaderCallouts.astro");
+  const carousel = read("src/components/apps/ChurchYearCarousel.astro");
+  assert.match(callouts, /<h2 class="callout__title">/);
+  assert.match(carousel, /<h2 class="church-year__title" id="church-year-title"/);
+  assert.doesNotMatch(callouts + carousel, /<h3\b/, "the reader section has no title of its own, so an h3 there falls under the comparison's");
+
+  assert.match(carousel, /role="tablist" aria-labelledby="church-year-title"/);
+  for (const attr of ['role="tab"', "id={`church-year-tab-${i}`}", "aria-controls={`church-year-frame-${i}`}", "aria-selected=", "tabindex=", 'role="tabpanel"', "id={`church-year-frame-${i}`}", "aria-labelledby={`church-year-tab-${i}`}"]) {
+    assert.ok(carousel.includes(attr), attr);
+  }
+  assert.doesNotMatch(carousel, /aria-pressed|role="list(item)?"/, "no longer a list of pressed buttons");
+
+  const { siApple, siAndroid } = await import("simple-icons");
+  const { APPLE, ANDROID } = await import("../scripts/apps-studio/board/page.js");
+  const marks = [...read("src/components/apps/PlatformIcon.astro").matchAll(/<svg[\s\S]*?<\/svg>/g)].map((m) => m[0].replace(/>\s+</g, "><"));
+  assert.deepEqual(marks, [APPLE, ANDROID], "the board draws the component's marks");
+  assert.deepEqual(marks.map((svg) => /\bd="([^"]+)"/.exec(svg)[1]), [siApple.path, siAndroid.path], "simple-icons' own paths");
+});

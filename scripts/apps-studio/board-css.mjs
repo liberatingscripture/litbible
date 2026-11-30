@@ -159,7 +159,7 @@ const BASE = `.replica {
   background: transparent;
   color: #FFFFFF;
 }
-.replica .church-year__chip[aria-pressed="true"] {
+.replica .church-year__chip[aria-selected="true"] {
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 0;
   box-shadow: inset 0 -2px 0 #FFFFFF;

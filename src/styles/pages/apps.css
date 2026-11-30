@@ -19,8 +19,9 @@
        --apps-type-hero       the page's title, its one h1
        --apps-type-section    a section's title (h2)
        --apps-type-closing    the closing section's title (h2)
-       --apps-type-card       a card's title (h3): a callout's, the
-                              carousel's, the comparison's reference
+       --apps-type-card       a card's title: a callout's and the
+                              carousel's (h2), the comparison's
+                              reference (h3)
        --apps-type-lede       the words under a title, and the line of
                               negations ("No ads.")
        --apps-type-body       body copy, and a section's link

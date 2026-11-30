@@ -4,6 +4,11 @@
  * pass and then at rest, since nothing loops (BDR, 2026-11-29). Background,
  * chip, and screenshot update together.
  *
+ * The seasons are tabs (BDR, 2026-11-29): a tablist named by the title, each
+ * season a tab whose panel is its screenshot on the stage, and one Tab stop,
+ * the showing season, with the arrows, Home, and End inside. The showing
+ * chip and frame keep `is-active`, which LSC's bridge draws the chip by.
+ *
  * The card is the showing season's band (--band-*, apps.css "Season bands"),
  * as the iOS Today card is, lettered white; light and dark differ only in the
  * band tokens themselves. The chips are the site's own controls: `chip` is
@@ -31,18 +36,21 @@ const seasons = (await getCollection('seasons')).sort(
   style={`--cy-band: var(${seasons[0].data.colorVar.replace('--season-', '--band-')});`}
 >
   <div class="church-year__copy">
-    <h3 class="church-year__title" set:html={inline(carousel.title)}></h3>
+    <h2 class="church-year__title" id="church-year-title" set:html={inline(carousel.title)}></h2>
     <p class="church-year__body" set:html={inline(carousel.text)}></p>
 
-    <!-- Chip row -->
-    <div class="church-year__chips" role="list">
+    <!-- The seasons' tabs -->
+    <div class="church-year__chips" role="tablist" aria-labelledby="church-year-title">
       {seasons.map((s, i) => (
         <button
-          class:list={['church-year__chip', chip]}
-          role="listitem"
+          class:list={['church-year__chip', chip, { 'is-active': i === 0 }]}
+          role="tab"
+          id={`church-year-tab-${i}`}
+          aria-controls={`church-year-frame-${i}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? '0' : '-1'}
           data-index={String(i)}
           data-accent-var={s.data.colorVar}
-          aria-pressed={i === 0 ? 'true' : 'false'}
         >
           <span
             class="church-year__dot"
@@ -65,8 +73,11 @@ const seasons = (await getCollection('seasons')).sort(
     {seasons.map((s, i) => (
       <div
         class={`church-year__frame${i === 0 ? ' is-active' : ''}`}
+        role="tabpanel"
+        id={`church-year-frame-${i}`}
+        aria-labelledby={`church-year-tab-${i}`}
+        aria-hidden={i === 0 ? undefined : 'true'}
         data-index={String(i)}
-        aria-label={`${carousel.passage} with ${s.data.name} accent color`}
       >
         <img
           src={s.data.image}
@@ -104,7 +115,16 @@ const seasons = (await getCollection('seasons')).sort(
 
     function applyChip(chip: HTMLButtonElement, active: boolean) {
       chip.classList.toggle('is-active', active);
-      chip.setAttribute('aria-pressed', active ? 'true' : 'false');
+      chip.setAttribute('aria-selected', active ? 'true' : 'false');
+      // The row is one Tab stop, the showing season.
+      chip.tabIndex = active ? 0 : -1;
+    }
+
+    // The pictures not showing are faded out, so a screen reader skips them too.
+    function applyFrame(frame: HTMLElement, active: boolean) {
+      frame.classList.toggle('is-active', active);
+      if (active) frame.removeAttribute('aria-hidden');
+      else frame.setAttribute('aria-hidden', 'true');
     }
 
     // Point the card at the current season's band. Light and dark are the
@@ -117,11 +137,11 @@ const seasons = (await getCollection('seasons')).sort(
 
     function goTo(index: number) {
       applyChip(chips[current], false);
-      frames[current].classList.remove('is-active');
+      applyFrame(frames[current], false);
 
       current = ((index % frames.length) + frames.length) % frames.length;
 
-      frames[current].classList.add('is-active');
+      applyFrame(frames[current], true);
       applyChip(chips[current], true);
       setAccent();
     }
@@ -154,8 +174,25 @@ const seasons = (await getCollection('seasons')).sort(
       timer = setInterval(step, DURATION) as unknown as number;
     }
 
+    // The arrows show the next or the previous season, wrapping at the ends
+    // (goTo wraps), and Home and End the first and the last.
+    const KEYS: Record<string, (i: number) => number> = {
+      ArrowRight: (i) => i + 1,
+      ArrowLeft: (i) => i - 1,
+      Home: () => 0,
+      End: () => chips.length - 1,
+    };
+
     chips.forEach((chip, i) => {
       chip.addEventListener('click', () => { finish(); goTo(i); });
+      chip.addEventListener('keydown', (event) => {
+        const to = KEYS[event.key];
+        if (!to || event.altKey || event.ctrlKey || event.metaKey) return;
+        event.preventDefault();
+        finish();
+        goTo(to(i));
+        chips[current].focus();
+      });
     });
     carousel.addEventListener('focusin', finish);
 

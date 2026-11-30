@@ -138,7 +138,23 @@ templates hold no copy at all: **never write a word back into a component.**
   (BDR, 2026-11-29, queue Q279; nothing loops, MO-07). The pointer pauses
   it; a press on a season or keyboard focus among them ends it, so a reader
   without a pointer can stop it (WCAG 2.2.2); reduced motion never starts
-  it. `test/featherboa-apps-carousel.test.js` runs the component's script.
+  it. **Its seasons are tabs** (BDR, queue Q282): a tablist named by the
+  carousel's title, one Tab stop (the season showing), the arrows, Home,
+  and End inside, each tab's panel its screenshot, the others
+  `aria-hidden`. The showing chip and frame keep `is-active`, which LSC's
+  bridge draws the chip by, so the tabs asked nothing of the bridge.
+  `test/featherboa-apps-carousel.test.js` runs the component's script.
+- **The page's outline is one h1, then h2s** (BDR, queue Q282): the
+  callouts' and the carousel's titles are h2s, since the reader section has
+  no title of its own and an h3 there fell under the comparison's; the only
+  h3 is a comparison's reference, inside its section.
+- **The store marks are simple-icons'** (Apple and Android, CC0; BDR, queue
+  Q282), written out in `PlatformIcon.astro` rather than imported, since
+  LSC copies the file and needn't have the package, each viewBox cropped to
+  its mark so a height is the mark's. `test/featherboa-apps.test.js` holds
+  them, and `page.js`'s, to the installed package's paths, as the icon test
+  holds Lucide's: a simple-icons update that redraws one fails there until
+  the new path is copied into both.
 - **Kinds that can be copied** into a second section, and removed again, are
   `about`, `bigscreens` and `humane` (core.mjs's `RULES.duplicable`). The
   others only hide: `hero` and `examples` carry page-wide meaning, `reader`'s

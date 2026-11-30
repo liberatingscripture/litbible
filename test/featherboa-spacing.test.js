@@ -101,7 +101,6 @@ const EXEMPT = new Map([
   [".go-deeper dt|padding-top|0.2em", "optical: lines the label up with its text"],
   [".applaunch-feature-icon|margin-top|2px", "optical: aligns the icon with the first line"],
   [".welcome-feature-icon|margin-top|2px", "optical: aligns the icon with the first line"],
-  [".platform-icon--apple|margin-top|-0.08em", "optical: sets the Apple mark on its words' line (the /apps mirror)"],
   // /apps (the mirror, src/components/apps/CLAUDE.md): the page's own
   // geometry, which both sites share, and the gutter each site gives it.
   [".hero__phone--front|margin-left|-13%", "the hero's two phones overlap"],

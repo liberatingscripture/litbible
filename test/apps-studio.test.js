@@ -437,6 +437,33 @@ test("the board draws the page with the components' own class names", () => {
   assert.deepEqual([...fromBoard].filter((c) => !fromComponents.has(c) && !fromData.test(c)).sort(), [], "class names board/page.js writes and the components don't");
 });
 
+test("the board writes the page's outline and the seasons' tabs as the components do (queue Q282)", () => {
+  for (const season of [0, 2]) {
+    const html = renderPage(readModel(repoFiles()), { season });
+    // One h1, then h2s; an h3 only for a comparison's reference, inside its section.
+    const headings = [...html.matchAll(/<h([1-6])\b([^>]*)>/g)].map((m) => [Number(m[1]), /class="([^"\s]*)/.exec(m[2])?.[1] ?? ""]);
+    assert.equal(headings.filter(([level]) => level === 1).length, 1, "one h1");
+    for (const [level, name] of headings) if (level > 2) assert.equal(name, "example__reference", `an h${level} for ${name}`);
+    for (const name of ["callout__title", "church-year__title"]) assert.ok(headings.some(([level, n]) => level === 2 && n === name), name);
+
+    // Each tab names its panel, which names it back; one selected and the
+    // row's one Tab stop; the other panels hidden from a screen reader.
+    assert.match(html, /<h2 class="church-year__title" id="church-year-title"/);
+    assert.match(html, /<div class="church-year__chips" role="tablist" aria-labelledby="church-year-title">/);
+    const tabs = [...html.matchAll(/<button class="church-year__chip[^"]*" role="tab" id="([^"]+)" aria-controls="([^"]+)" aria-selected="(true|false)" tabindex="(0|-1)"/g)];
+    const panels = new Map([...html.matchAll(/<div class="church-year__frame[^"]*" role="tabpanel" id="([^"]+)" aria-labelledby="([^"]+)"( aria-hidden="true")?/g)].map((m) => [m[1], { by: m[2], hidden: Boolean(m[3]) }]));
+    assert.ok(tabs.length > 1, "the seasons are tabs");
+    assert.equal(panels.size, tabs.length, "a panel for each");
+    for (const [, id, controls, selected, stop] of tabs) {
+      assert.equal(panels.get(controls)?.by, id, `${id}'s panel names it`);
+      assert.equal(stop, selected === "true" ? "0" : "-1", `${id}'s Tab stop`);
+      assert.equal(panels.get(controls).hidden, selected !== "true", `${id}'s panel hidden but when showing`);
+    }
+    assert.deepEqual(tabs.map((m) => m[3] === "true"), tabs.map((_, i) => i === season), "the board's season is the one selected");
+    assert.doesNotMatch(html, /aria-pressed/);
+  }
+});
+
 test("render.ts and the board draw the inline format identically", () => {
   for (const s of ["A New Testament that’s *for* everyone.", "Expand your views,\nand your view.", "Fish & <loaves>", "*a* and *b*", "no marks"]) {
     assert.equal(boardInline(s), inline(s), s);

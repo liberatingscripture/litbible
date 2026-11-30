@@ -74,8 +74,8 @@
   --apps-gutter: var(--gutter);
 }
 
-/* The carousel's seasons are the kit's tabs (a row of choices: which
-   season the stage shows) on the showing season's band. White is their
+/* The carousel's seasons are the kit's tabs (each shows its season on
+   the stage; queue Q282) on the showing season's band. White is their
    ink there: at full strength at rest, so the words keep the band's own
    contrast (the second ink's 78% falls under 4.5:1 on Christmas's red by
    day), the underline of the one showing white, and a pointer's wash a
