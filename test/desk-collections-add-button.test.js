@@ -1,7 +1,7 @@
 // A collection's "Add ▾" (STUDY-DESK-FIXES.md, E177; BVJ, 2026-11-19), driven
-// in a browser DOM on the /collections page and in /desk's Collections pane:
-// the menu and its keys, Passage… and its ×, Sheet… and A label's bookmarks…
-// (E154's pick window), the page's From the Notebook link, and the pane's
+// in a browser DOM through Study's Collections pane (the /collections page went
+// in Featherboa's Phase 11e): the menu and its keys, Passage… and its ×,
+// Sheet… and A label's bookmarks… (E154's pick window), and the pane's
 // From Notes. Over the real store on fake-indexeddb, with the readers faked. The
 // menu is the desk's one button menu (button-menu.js), which the sheet's gap
 // pill uses too.
@@ -26,7 +26,6 @@ globalThis.BroadcastChannel = class extends RealChannel {
   }
 };
 
-const { mountCollectionsPage } = await import("../src/scripts/desk/collections/collection-page.js");
 const { createCollectionPane } = await import("../src/scripts/desk/collections/collection-pane.js");
 const { openButtonMenu } = await import("../src/scripts/desk/button-menu.js");
 const { openStore } = await import("../src/scripts/desk/store.js");
@@ -61,21 +60,11 @@ async function keep(record) {
 const keepCollection = (name, members = []) => keep(createCollection({ name, members }, opCtx()));
 const collection = async (id) => (await store.all()).find((r) => r.id === id);
 
-async function page(id) {
-  history.replaceState(null, "", `/collections/?id=${encodeURIComponent(id)}`);
-  const root = document.createElement("div");
-  root.dataset.testRoot = "";
-  document.body.append(root);
-  const p = await mountCollectionsPage(root, {
-    store,
-    ctx,
-    base: "/",
-    chapterText: async () => null,
-    passageText: async () => "For God so loved the world.",
-    parse: () => null,
-  });
-  live.push(p);
-  return root;
+/** A pane showing collection `id`, as the old page's helper did; returns its element. */
+async function page(id, options = {}) {
+  const p = pane(`pg${++n}`, id, options);
+  await until(() => p.el.firstElementChild, 3000, "the pane's first draw");
+  return p.el;
 }
 
 function pane(paneId, shows, { showMine } = {}) {
@@ -107,10 +96,10 @@ const lineNamed = (words) => lines().find((b) => b.querySelector(".desk-title__l
 const key = (el, k) => el.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
 const barText = () => document.querySelector(".desk-undo__text")?.textContent ?? "";
 
-test("Add ▾ is the page's one primary button, and opens a menu of four: Passage…, Sheet…, A label's bookmarks…, From the Notebook", async () => {
+test("Add ▾ is the pane's one primary button, and opens a menu of four: Passage…, Sheet…, A label's bookmarks…, From Notes", async () => {
   await clearAll();
   const c = await keepCollection("Readings");
-  const root = await page(c.id);
+  const root = await page(c.id, { showMine: () => null });
   await until(() => addButton(root), 3000, "the collection");
   const add = addButton(root);
   assert.equal(add.textContent.trim(), "Add");
@@ -123,8 +112,8 @@ test("Add ▾ is the page's one primary button, and opens a menu of four: Passag
   assert.equal(menuEl().getAttribute("aria-label"), "Add to Readings");
   assert.equal(add.getAttribute("aria-expanded"), "true");
   assert.equal(add.getAttribute("aria-controls"), menuEl().id);
-  assert.deepEqual(lineWords(), ["Passage…", "Sheet…", "A label’s bookmarks…", "From the Notebook"]);
-  assert.equal(document.activeElement, lineNamed("Passage…"), "focus on its first line");
+  assert.deepEqual(lineWords(), ["Passage…", "Sheet…", "A label’s bookmarks…", "From Notes"]);
+  assert.ok(document.activeElement === lineNamed("Passage…"), "focus on its first line");
   // Nothing to choose from: each says why, beside it and in its description.
   const sheet = lineNamed("Sheet…");
   assert.equal(sheet.getAttribute("aria-disabled"), "true");
@@ -133,21 +122,18 @@ test("Add ▾ is the page's one primary button, and opens a menu of four: Passag
   assert.equal(label.getAttribute("aria-disabled"), "true");
   assert.equal(label.querySelector(".desk-title__hint").textContent, "no labeled bookmarks yet");
   assert.notEqual(sheet.getAttribute("aria-describedby"), label.getAttribute("aria-describedby"), "each reason has its own id");
-  // BVJ: "On /collections it should Go to My Notebook": a link, in this tab,
-  // to the Notebook's place in Study since Phase 10.
-  const notebook = lineNamed("From the Notebook");
-  assert.equal(notebook.tagName, "A");
-  assert.equal(notebook.getAttribute("href"), "/study/?notebook");
-  assert.equal(notebook.target, "");
+  // BVJ: "On /desk, it should open the My Notes pane": a button, not a link.
+  const notebook = lineNamed("From Notes");
+  assert.equal(notebook.tagName, "BUTTON");
   // The arrows pass over the disabled lines.
   key(document.activeElement, "ArrowDown");
-  assert.equal(document.activeElement, notebook);
+  assert.ok(document.activeElement === notebook, "focus");
   key(document.activeElement, "ArrowDown");
-  assert.equal(document.activeElement, lineNamed("Passage…"), "and wrap");
+  assert.ok(document.activeElement === lineNamed("Passage…"), "and wrap");
   // Escape closes it and hands focus back to Add.
   key(document.activeElement, "Escape");
   assert.equal(menuEl(), null);
-  assert.equal(document.activeElement, add);
+  assert.ok(document.activeElement === add, "focus");
   assert.equal(add.getAttribute("aria-expanded"), "false");
   // A second press while it is open closes it.
   add.click();
@@ -166,20 +152,20 @@ test("Passage… shows the field with focus in it; its × and Escape close it an
   lineNamed("Passage…").click();
   assert.equal(menuEl(), null, "the menu closes first");
   assert.ok(!form().hidden);
-  const input = root.querySelector('[data-focus-key="add-input"]');
-  assert.equal(document.activeElement, input);
+  const input = root.querySelector('[data-focus-key^="add-input"]');
+  assert.ok(document.activeElement === input, "focus");
   assert.equal(root.querySelector(".desk-sheet__insert-title").textContent, "Add a passage");
   const shut = form().querySelector('.desk-sheet__icon[aria-label="Close"]');
   assert.ok(shut, "a × named Close");
   shut.click();
   assert.ok(form().hidden);
-  assert.equal(document.activeElement, addButton(root));
+  assert.ok(document.activeElement === addButton(root), "focus");
   addButton(root).click();
   lineNamed("Passage…").click();
   assert.ok(!form().hidden);
   key(input, "Escape");
   assert.ok(form().hidden);
-  assert.equal(document.activeElement, addButton(root));
+  assert.ok(document.activeElement === addButton(root), "focus");
 });
 
 test("Sheet… lists the reader's sheets, no templates; a pick adds the sheet, and the bar says so", async () => {
@@ -293,9 +279,9 @@ test("the button menu: a link line is a link, a click on a line closes the menu 
   lineNamed("One").click();
   assert.deepEqual(picked, [["one", false]], "closed before the pick runs");
   openButtonMenu({ button, id: "testMenu2", label: "Test", items: [{ label: "Only", type: "x", disabled: true, why: "no" }], onPick: () => {} });
-  assert.equal(document.activeElement, menuEl());
+  assert.ok(document.activeElement === menuEl(), "focus");
   key(menuEl(), "Escape");
-  assert.equal(document.activeElement, button);
+  assert.ok(document.activeElement === button, "focus");
   button.remove();
   await settle();
 });

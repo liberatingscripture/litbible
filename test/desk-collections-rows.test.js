@@ -1,7 +1,9 @@
 // "Collections…" on a row (D13, step 4, decision 24): the button on each kind
 // of row and its place after Labels…, and its popover (collections-popover.js):
 // a checkbox per collection that writes the collection alone, an inline New
-// collection. Over the real store on fake-indexeddb.
+// collection. One collection's rows in Study's Collections pane (the
+// /collections page went in Featherboa's Phase 11e) have no buttons of the
+// kind. Over the real store on fake-indexeddb.
 
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
@@ -26,7 +28,7 @@ const { openStore } = await import("../src/scripts/desk/store.js");
 const { createHistory } = await import("../src/scripts/desk/history.js");
 const { recordRow } = await import("../src/scripts/desk/record-rows.js");
 const { openCollectionsPopover, collectionsSubject } = await import("../src/scripts/desk/collections/collections-popover.js");
-const { mountCollectionsPage } = await import("../src/scripts/desk/collections/collection-page.js");
+const { createCollectionPane } = await import("../src/scripts/desk/collections/collection-pane.js");
 const { closePanel } = await import("../src/scripts/lit-panel.js");
 
 let n = 0;
@@ -99,19 +101,20 @@ test("the row names its subject in its label, as Labels… does, and carries the
   assert.ok(!none.querySelector(".desk-item__collections"));
 });
 
-test("the collection page's rows still have no buttons", async () => {
+test("a collection's rows in the pane still have no buttons", async () => {
   const c = await aCollection("Advent series", [itemMember(note.id), itemMember(bookmark.id)]);
-  history.replaceState(null, "", `/collections/?id=${encodeURIComponent(c.id)}`);
-  const root = document.createElement("div");
-  document.body.append(root);
-  const page = await mountCollectionsPage(root, {
+  const page = createCollectionPane({
     store,
     ctx,
-    base: "/",
+    paneId: "pr",
+    getCollection: () => c.id,
+    setCollection: () => {},
     chapterText: async () => null,
     passageText: async () => "",
     parse: () => null,
   });
+  const root = page.el;
+  document.body.append(root);
   await until(() => root.querySelectorAll(".desk-np-row").length >= 2, 3000, "the rows");
   assert.ok(!root.querySelector(".desk-item__collections"), "no Collections…");
   assert.ok(!root.querySelector(".desk-item__labels"), "no Labels…");

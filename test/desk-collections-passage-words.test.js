@@ -1,4 +1,5 @@
-// A collection's passage, drawn as a scripture page sets it (STUDY-DESK-FIXES.md
+// A collection's passage in Study's Collections pane (the /collections page went
+// in Featherboa's Phase 11e), drawn as a scripture page sets it (STUDY-DESK-FIXES.md
 // E171; BVJ, 2026-11-19): its paragraphs and poetry lines, italics, and verse
 // numbers, with no footnote letters, cut at three lines with a caret that
 // shows all of it, and whole on paper. Over the real store on fake-indexeddb,
@@ -37,12 +38,13 @@ Object.defineProperty(HTMLElement.prototype, "clientHeight", {
   get() { return isWords(this) ? (opened(this) ? wordsHeight : Math.min(wordsHeight, 80)) : 0; },
 });
 
-const { mountCollectionsPage } = await import("../src/scripts/desk/collections/collection-page.js");
+const { createCollectionPane } = await import("../src/scripts/desk/collections/collection-pane.js");
 const { openStore } = await import("../src/scripts/desk/store.js");
 
 const ctx = () => ({ client: "web/test", contentVersion: "v1" });
 const opCtx = () => ({ now: new Date().toISOString(), ...ctx() });
 const store = await openStore({ ctx });
+const live = [];
 
 async function until(fn, ms = 3000, what = "the condition") {
   const end = Date.now() + ms;
@@ -67,28 +69,31 @@ function matthew5() {
   return el;
 }
 
-/** One collection holding Matthew 5:1–4, on its page; `words` is what the passage reader gives. */
+/** One collection holding Matthew 5:1–4, in a pane; `words` is what the passage reader gives. */
 async function mountOne(words) {
+  for (const p of live.splice(0)) p.destroy();
   for (const r of await store.all()) await store.remove(r.id).catch(() => {});
   for (const old of document.querySelectorAll("[data-test-root]")) old.remove();
   const member = passageMember({ bookKey: "matthew", chapter: 5, verse: 1, endVerse: 4, verseCopy: "Having seen the crowds" });
   const made = createCollection({ name: "Beatitudes", members: [member] }, opCtx());
   await store.change(async () => planSave(made));
-  history.replaceState(null, "", `/collections/?id=${encodeURIComponent(made.id)}`);
-  const root = document.createElement("div");
-  root.dataset.testRoot = "";
-  document.body.append(root);
-  const page = await mountCollectionsPage(root, {
+  const page = createCollectionPane({
     store,
     ctx,
-    base: "/",
+    paneId: "pw",
+    getCollection: () => made.id,
+    setCollection: () => {},
     chapterText: async () => null,
     passageText: async () => words(),
     parse: () => null,
   });
+  const root = page.el;
+  root.dataset.testRoot = "";
+  document.body.append(root);
+  live.push(page);
   await until(() => root.querySelector(".desk-np-row .desk-sheet__words p"), 3000, "the passage's words");
   await settle(5);
-  return { root, page, row: () => root.querySelector(".desk-np-row") };
+  return { root, page, id: made.id, row: () => root.querySelector(".desk-np-row") };
 }
 
 test("a passage's words keep their paragraphs, poetry lines, italics, and verse numbers", async () => {
@@ -127,7 +132,7 @@ test("words that fit in three lines have no caret", async () => {
 
 test("words past three lines are cut, and the caret shows all of them and keeps them open through a redraw", async () => {
   wordsHeight = 200;
-  const { page, row } = await mountOne(matthew5);
+  const { page, row, id } = await mountOne(matthew5);
   await settle(5);
   let caret = row().querySelector(".desk-item__more");
   assert.ok(!caret.hidden, "a caret where the words are cut");
@@ -142,7 +147,7 @@ test("words past three lines are cut, and the caret shows all of them and keeps 
   assert.ok(!row().querySelector(".desk-item__pin-row--cut"), "no fade while open");
   assert.ok(!caret.hidden, "the caret stays to close it");
   // A redraw keeps it open for the visit.
-  page.refresh();
+  page.show(id);
   await until(() => row()?.querySelector(".desk-sheet__words p"), 3000, "the redraw");
   await settle(5);
   caret = row().querySelector(".desk-item__more");

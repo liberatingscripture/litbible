@@ -1,5 +1,6 @@
-// A collection onto a sheet, driven in a browser DOM (D13, step 7): the
-// collection page's "Add to sheet…" and its window's "New sheet" row (there is
+// A collection onto a sheet, driven in a browser DOM through Study's Collections
+// pane (D13, step 7; the /collections page went in Featherboa's Phase 11e): the
+// pane's "Add to sheet…" and its window's "New sheet" row (there is
 // no "Make a sheet" button, decision 36), and the Collection
 // choice in the Sheets pane's "+ From my notes…". The converter's own rules are
 // test/desk-collection-sheet.test.js; these are the wiring: the buttons, the
@@ -25,9 +26,10 @@ globalThis.BroadcastChannel = class extends RealChannel {
   }
 };
 
-const { mountCollectionsPage } = await import("../src/scripts/desk/collections/collection-page.js");
+const { createCollectionPane } = await import("../src/scripts/desk/collections/collection-pane.js");
 const { openFromNotes } = await import("../src/scripts/desk/sheets/add-forms.js");
 const { openStore } = await import("../src/scripts/desk/store.js");
+const { initUndo } = await import("../src/scripts/desk/undo-bar.js");
 
 const ctx = () => ({ client: "web/test", contentVersion: "v1" });
 const opCtx = () => ({ now: new Date().toISOString(), ...ctx() });
@@ -41,21 +43,35 @@ async function until(fn, ms = 3000, what = "the condition") {
 }
 
 const store = await openStore({ ctx });
+initUndo();
 const byKind = async (kind) => (await store.all()).filter((r) => r.kind === kind && !r.deleted);
 
+const live = [];
 async function clearAll() {
+  for (const p of live.splice(0)) p.destroy();
   for (const r of await store.all()) await store.remove(r.id).catch(() => {});
 }
 
 const byText = (root, sel, text) => [...root.querySelectorAll(sel)].find((el) => el.textContent.trim() === text);
 
+let serial = 0;
 async function mount(id) {
   for (const old of document.querySelectorAll("[data-test-root], .desk-pick")) old.remove();
-  history.replaceState(null, "", `/collections/?id=${encodeURIComponent(id)}`);
-  const root = document.createElement("div");
+  const page = createCollectionPane({
+    store,
+    ctx,
+    paneId: `sw${++serial}`,
+    getCollection: () => id,
+    setCollection: () => {},
+    chapterText: async () => null,
+    passageText: async () => "",
+    parse: () => null,
+  });
+  const root = page.el;
   root.dataset.testRoot = "";
   document.body.append(root);
-  const page = await mountCollectionsPage(root, { store, ctx, base: "/", chapterText: async () => null, passageText: async () => "", parse: () => null });
+  live.push(page);
+  await until(() => root.firstElementChild, 3000, "the pane's first draw");
   return { root, page };
 }
 

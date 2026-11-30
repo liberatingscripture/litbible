@@ -1,4 +1,5 @@
-// The live rule on the collection's page and the ways a label's bookmarks get
+// The live rule in Study's Collections pane (the /collections page went in
+// Featherboa's Phase 11e) and the ways a label's bookmarks get
 // in (D13, step 5): the rule's line ("Every bookmark labeled Advent · 2"), "from
 // Advent", "Leave it out of this collection" and bringing one back, "Stop adding
 // new ones" and "Remove"; addLabelToCollection and addRecordsToCollection; and
@@ -23,16 +24,20 @@ globalThis.BroadcastChannel = class extends RealChannel {
   }
 };
 
-const { mountCollectionsPage } = await import("../src/scripts/desk/collections/collection-page.js");
+const { createCollectionPane } = await import("../src/scripts/desk/collections/collection-pane.js");
 const { addLabelToCollection, addRecordsToCollection, openAddLabel, openAddRecords } = await import("../src/scripts/desk/collections/add-records.js");
 const { openPickWindow, closePickWindow } = await import("../src/scripts/desk/pick-window.js");
 const { openStore } = await import("../src/scripts/desk/store.js");
+const { createHistory } = await import("../src/scripts/desk/history.js");
+const { initUndo } = await import("../src/scripts/desk/undo-bar.js");
 
 let n = 0;
 const ctx = () => ({ client: "web/test", contentVersion: "v1" });
 const opCtx = () => ({ now: new Date().toISOString(), ...ctx() });
 const make = (kind, fields) => createRecord(kind, fields, { ...opCtx(), id: `00000000-0000-4000-8000-${String(++n).padStart(12, "0")}` });
 const store = await openStore({ ctx });
+initUndo();
+createHistory({ store, ctx });
 
 async function until(fn, ms = 3000, what = "the condition") {
   const end = Date.now() + ms;
@@ -62,18 +67,20 @@ const byText = (root, sel, text) => [...root.querySelectorAll(sel)].find((el) =>
 
 async function mount(id) {
   for (const old of document.querySelectorAll("[data-test-root], .desk-pick")) old.remove();
-  history.replaceState(null, "", `/collections/?id=${id}`);
-  const root = document.createElement("div");
-  root.dataset.testRoot = "";
-  document.body.append(root);
-  const page = await mountCollectionsPage(root, {
+  const page = createCollectionPane({
     store,
     ctx,
-    base: "/",
+    paneId: `rp${++n}`,
+    getCollection: () => id,
+    setCollection: () => {},
     chapterText: async () => null,
     passageText: async () => "words",
     parse: () => null,
   });
+  const root = page.el;
+  root.dataset.testRoot = "";
+  document.body.append(root);
+  await until(() => root.firstElementChild, 3000, "the pane's first draw");
   return { root, page };
 }
 
