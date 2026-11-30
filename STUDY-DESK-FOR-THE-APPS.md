@@ -469,6 +469,32 @@ because nothing carried them there. This file is what carries them now.
 
 ## The list
 
+### 2026-11-29, a sheet's fonts: `sans` and `handwriting` leave the format
+
+**A sheet's `data-font` now takes three names**: `serif`, `display`, and
+`atkinson`, with no attribute the default (`STUDY-DESK-FORMAT.md`,
+“Formatted text,” the set and its table). `sans` and `handwriting` left
+it, since their faces (Inter and Playpen Sans) left the website (BVJ,
+2026-11-26: “The apps haven't built anything with sheets yet, so no need
+to keep anything for the apps' sake”; `SITE-FEATHERBOA.md`, “Sheets”). It
+is the one time the set has shrunk, a call BVJ made without BDR, so **for
+BDR to confirm**.
+
+- **What an app does when it builds sheets**: its sanitizer keeps
+  `data-font` only with one of the three, and drops any other value, as
+  it does any value outside a list. A span the website's preview stored
+  with `sans` or `handwriting` then shows in the default face, and the
+  sheet's next edit writes it without. `sheetFormat` stays 1: what the
+  website writes now is canonical under the old set too.
+- **The faces in the format's table are the website's** (the default is
+  Source Sans 3, `serif` Literata, `display` Fraunces, `atkinson`
+  Atkinson Hyperlegible Next); the format stores the names alone. The
+  website's paper, Copy, saved files, and slides now name Source Sans 3
+  for the words and Fraunces for headings and titles, where they named
+  Crimson Text and Inter.
+- **If an app wants either name back**, say so under “Waiting to hear from
+  the apps”: the set can grow again (`sheetFormat` 2).
+
 ### 2026-11-28, Sign in with Google is on in the preview, and iOS's first sign-ins
 
 `notebook-preview.litbible.net` now takes Sign in with Google (ask 12).

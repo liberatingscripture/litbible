@@ -413,6 +413,9 @@ test("pageRule: page 1's number centered at the foot, the rest's at the top righ
   const rule = pageRule("letter");
   assert.match(rule, /^@page \{[^@]*@top-right \{ content: counter\(page\);/);
   assert.match(rule, /@page :first \{ @top-right \{ content: none; \} @bottom-center \{ content: counter\(page\);[^}]*\} \}$/);
+  // In the paper's text face (Featherboa, Phase 11), as print.css's margin boxes are.
+  assert.equal(rule.match(/font-family: var\(--font-text\);/g)?.length, 2, rule);
+  assert.doesNotMatch(rule, /Inter/);
 });
 
 test("pageRule: letter gives letter, and a bad value falls back to letter", () => {

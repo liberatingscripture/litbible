@@ -23,7 +23,7 @@
 import { DOC_CREDIT, docRuns } from "../../../lib/desk-sheet-doc.mjs";
 import { revealedWords, roomAddresses, roomCodes } from "../../../lib/desk-present.mjs";
 import { passageReference, sheetName } from "../../../lib/desk-sheet-passages.mjs";
-import { SLIDE, SLIDE_FONTS, SLIDE_LOOK, SLIDE_PT, bodyPoints, deckSlides, slideBoxes, slideParagraphs, titlePoints } from "../../../lib/desk-slides.mjs";
+import { SLIDE, SLIDE_LOOK, SLIDE_PT, bodyPoints, deckSlides, slideBoxes, slideParagraphs, titlePoints } from "../../../lib/desk-slides.mjs";
 import { qrSvg } from "../../../lib/qr-svg.mjs";
 import { rich } from "./sheet-copy.js";
 import { prepareDeck } from "./sheet-present.js";
@@ -204,8 +204,8 @@ export async function readSlides(sheet, { participant = false } = {}) {
 /* ── The PDF: the slides printed, one to a page ───────────────────────── */
 
 // Every declaration is !important: print.css sets every color to black, every
-// background to none and every font to the serif, all !important, and only an
-// inline !important outranks that.
+// background to none and every element's face to the text face (a heading's to
+// Fraunces), all !important, and only an inline !important outranks that.
 const css = (o) =>
   Object.entries(o)
     .filter(([, v]) => v != null && v !== "")
@@ -224,7 +224,7 @@ function runHtml(run, look, holder) {
   if (run.script) span.lang = run.script === "greek" ? "grc" : "he";
   span.style.cssText = css({
     color: run.color ?? look.color,
-    "font-family": run.script ? '"Cardo", "Times New Roman", serif' : look.font,
+    "font-family": look.font,
     "font-weight": run.b ? "700" : null,
     "font-style": run.i ? "italic" : null,
     "text-decoration": [run.u ? "underline" : "", run.s ? "line-through" : ""].join(" ").trim() || null,
@@ -262,10 +262,10 @@ function boxEl(box, paras, { pt, color, font, b = false, i = false, align = null
       "font-size": p.scale !== 1 ? `${p.scale}em` : null,
       "font-weight": p.b ? "700" : null,
       "font-style": p.i ? "italic" : null,
-      "font-family": p.heading ? `"${SLIDE_FONTS.heading}", ${SLIDE_FONTS.headingFallback}, serif` : null,
+      "font-family": p.heading ? HEAD_FONT : null,
     });
     if (p.list) pe.append(make("span", "sheet-slide__mark", p.list.label));
-    const pFont = p.heading ? `"${SLIDE_FONTS.heading}", ${SLIDE_FONTS.headingFallback}, serif` : font;
+    const pFont = p.heading ? HEAD_FONT : font;
     if (p.list) pe.firstChild.style.cssText = css({ color, "font-family": pFont });
     for (const run of p.runs) runHtml(run, { color, font: pFont }, pe);
     inner.append(pe);
@@ -276,8 +276,12 @@ function boxEl(box, paras, { pt, color, font, b = false, i = false, align = null
 }
 
 const plain = (text) => [{ runs: docRuns([{ t: "text", text: text ?? "" }]), marL: 0, indent: 0, scale: 1, list: null }];
-const TEXT_FONT = '"Crimson Text", Georgia, serif';
-const HEAD_FONT = `"${SLIDE_FONTS.heading}", ${SLIDE_FONTS.headingFallback}, serif`;
+// Present mode's faces, the ones the files name (SLIDE_FONTS), here by the
+// screen's own tokens, whose families carry Greek and Hebrew by range
+// (greek-hebrew-fonts.css: Source Sans 3's Greek and Noto Sans Hebrew in the
+// words, Cardo in a title), so a run of either names no face of its own.
+const TEXT_FONT = "var(--font-text)";
+const HEAD_FONT = "var(--font-display)";
 
 function slideEl(slide) {
   const el = make("section", "sheet-slide");

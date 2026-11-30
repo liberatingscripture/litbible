@@ -56,6 +56,9 @@ test("LG8-10: a sheet's text, its buttons and the highlight tints are styled in 
     [".desk-rich {", /^\.desk-rich \{/m],
     ["a named color", /\[data-color="red"\] \{/],
     ["a background", /\[data-mark="yellow"\] \{/],
+    // TY-11: a sheet's serif is Literata on a phone's shared sheet too.
+    ["the serif's rule", /\[data-font="serif"\] \{/],
+    ["Literata's faces", /font-family: "Literata Variable";/],
     [".desk-sheet__btn {", /^\.desk-sheet__btn \{/m],
     ["--desk-rich-red", /--desk-rich-red:/],
     ["--desk-hl-yellow", /--desk-hl-yellow:/],

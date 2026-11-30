@@ -13,27 +13,31 @@
   everything read, its polytonic Greek included), and `--font-control`
   (Atkinson Hyperlegible Next Variable: controls and small labels). **A
   stylesheet names a token, never a family**; `test/featherboa-fonts.test.js`
-  allows only the three, `inherit`, a monospace stack, and the Display tray's
-  two `!important` stacks. Each stack ends in a fallback face fitted to its
+  allows only the three, `inherit`, a monospace stack, the Display tray's
+  two `!important` stacks, and a sheet's Literata (below). Each stack ends in a fallback face fitted to its
   webfont (`faces.css`), so the swap moves nothing. Fraunces's softness and
   wonk (`--fraunces-heading`, the wonk off) are set once on `body`; the other
   faces ignore the axes. Only a page's title (every `h1` but a chapter's,
   `ScriptureHeader.astro`) and Home's claim and question take
   `--fraunces-title`, which keeps the wonk, and the drop numeral its own
   `--fraunces-numeral` (BVJ, Checkpoint A, Q168; print.css follows). The tray's OpenDyslexic and Atkinson still replace all three.
-  Playpen Sans is left only for the Sheets (Phase 11); margin notes follow
-  the Display face since Phase 5 (DI-17). Every face is served
-  Latin only, save Source Sans 3's Greek, from rules written out with their
+  Margin notes follow the Display face (DI-17). **One face stands beside
+  the three: Literata, a sheet's serif** (`data-font="serif"`, the words a
+  leader sets in it), declared and named in `desk-sheet-view.css` alone,
+  the one family the fonts test allows outside the tokens
+  (`src/scripts/desk/sheets/CLAUDE.md`, "A sheet's faces are the site's").
+  Every face is served Latin only, save Source Sans 3's Greek and
+  Literata's Latin Extended and Greek, from rules written out with their
   ranges rather than the packages' CSS (see "Greek and Hebrew letters").
-  **Inter, Crimson Text, and the static Fraunces** stay declared in
-  `legacy-faces.css` for what moves later: a sheet's stored faces, paper,
-  slides, and files (Phase 11), listed in the fonts test's `LATER` map,
-  which that phase empties (printing and the handouts left them in Phase
-  8, and print.css now prints in the screen's faces). /apps names no face:
-  its mirrored files read hooks that `pages/apps-site.css` answers with
-  the three tokens (`src/components/apps/CLAUDE.md`, "The mirror with the
-  LSC site"). Delete an import there when the last thing that names its
-  face has moved.
+  /apps names no face: its mirrored files read hooks that
+  `pages/apps-site.css` answers with the three tokens
+  (`src/components/apps/CLAUDE.md`, "The mirror with the LSC site").
+  **Inter, Crimson Text, and the static Fraunces** are still declared in
+  `legacy-faces.css` (imported by `global.css`), though nothing draws in
+  them: the fonts test fails a stylesheet that names one, or a script that
+  names Inter or Crimson Text (a saved file's "Fraunces" names the font in
+  the document, not this face). The file, its import, and its three
+  `@fontsource` packages can go together.
 - **Featherboa's tokens are in `tokens.css`**, imported before `global.css`:
   the colors by role (`--color-page`, `--color-text`, `--color-mark`,
   `--color-press`, `--color-own` and `--color-own-tint`, what the reader's
@@ -484,7 +488,9 @@
   or Hebrew file under an existing family name, the way the ⟦ ⟧ patch does,
   and no font stack anywhere changes. In the text face Greek is Source Sans
   3's own (Atkinson and OpenDyslexic, which have none, take it too), and
-  Hebrew is Noto Sans Hebrew. In Fraunces both come from Cardo. The retired
+  Hebrew is Noto Sans Hebrew. In Fraunces both come from Cardo. A sheet's
+  Literata has its own Greek and takes Cardo's Hebrew, declared beside it
+  in `desk-sheet-view.css`. The retired
   faces keep theirs (Inter's Greek, Cardo under Crimson Text) in
   `legacy-faces.css` until they go. A file loads only on a page with its
   letters; `test/featherboa-fonts.test.js` checks that every face that sets

@@ -23,6 +23,7 @@ import { miniDocument, parseHtml } from "./helpers/mini-dom.js";
 import { findAll, parseXml, textOf } from "./helpers/xml-check.js";
 import {
   DOC_CREDIT,
+  DOC_FONTS,
   SAVE_GROUPS,
   docHref,
   docHtml,
@@ -324,10 +325,99 @@ test(".docx: Greek and Hebrew runs, Hebrew right to left", () => {
   const hebrew = runs.find((r) => textOf(r) === "שָׁלוֹם עֲלֵיכֶם");
   assert.ok(W(hebrew, "rtl").length, "Hebrew is right to left");
   assert.equal(W(hebrew, "lang")[0].attrs["w:bidi"], "he-IL");
-  assert.equal(W(hebrew, "rFonts")[0].attrs["w:cs"], "Cardo");
+  assert.equal(W(hebrew, "rFonts")[0].attrs["w:cs"], "Noto Sans Hebrew");
   const greek = runs.find((r) => textOf(r) === "ἀγάπη τοῦ θεοῦ");
   assert.equal(W(greek, "lang")[0].attrs["w:val"], "el-GR");
+  assert.equal(W(greek, "rFonts")[0].attrs["w:hAnsi"], "Source Sans 3", "Greek in the words' own face");
   assert.ok(!W(greek, "rtl").length);
+});
+
+/* ── The faces every file names (Featherboa, Phase 11) ─────────────────── */
+
+/** A copy with Greek and Hebrew in a heading and in the words. */
+function scriptsDoc() {
+  const both = [
+    { t: "text", text: "Love " },
+    { t: "text", text: "ἀγάπη" },
+    { t: "text", text: " and peace " },
+    { t: "text", text: "שָׁלוֹם" },
+  ];
+  return {
+    title: "Faces",
+    blocks: [
+      { type: "title", text: "Faces" },
+      { type: "heading", level: 2, inlines: both },
+      { type: "para", inlines: both },
+    ],
+  };
+}
+
+test("the files name the screen's faces: Source Sans 3 for the words, Fraunces for headings, Greek and Hebrew as the screen draws them", async () => {
+  assert.deepEqual(
+    { text: DOC_FONTS.text, heading: DOC_FONTS.heading, hebrew: DOC_FONTS.hebrew, headingScript: DOC_FONTS.headingScript },
+    { text: "Source Sans 3", heading: "Fraunces", hebrew: "Noto Sans Hebrew", headingScript: "Cardo" },
+  );
+  const never = /Crimson Text|Inter\b|Playpen/;
+
+  // .docx: the defaults and every heading style, then each run's own.
+  const parts = docxParts(scriptsDoc(), { date: 0 });
+  const styles = parseXml(parts.find((p) => p.name === "word/styles.xml").data);
+  assert.deepEqual(W(findAll(styles, "w:rPrDefault")[0], "rFonts")[0].attrs, {
+    "w:ascii": "Source Sans 3", "w:hAnsi": "Source Sans 3", "w:eastAsia": "Source Sans 3", "w:cs": "Noto Sans Hebrew",
+  });
+  for (const id of ["Heading1", "Heading2", "Heading3"]) {
+    const style = findAll(styles, "w:style").find((s) => s.attrs["w:styleId"] === id);
+    assert.deepEqual(W(style, "rFonts")[0].attrs, { "w:ascii": "Fraunces", "w:hAnsi": "Fraunces", "w:eastAsia": "Fraunces", "w:cs": "Cardo" }, id);
+  }
+  const doc = parseXml(parts.find((p) => p.name === "word/document.xml").data);
+  const [heading, para] = W(doc, "p").filter((p) => textOf(p).startsWith("Love"));
+  const font = (p, text) => W(W(p, "r").find((r) => textOf(r) === text), "rFonts")[0].attrs["w:hAnsi"];
+  assert.equal(font(heading, "ἀγάπη"), "Cardo");
+  assert.equal(font(heading, "שָׁלוֹם"), "Cardo");
+  assert.equal(font(para, "ἀγάπη"), "Source Sans 3");
+  assert.equal(font(para, "שָׁלוֹם"), "Noto Sans Hebrew");
+  const fonts = findAll(parseXml(parts.find((p) => p.name === "word/fontTable.xml").data), "w:font").map((f) => f.attrs["w:name"]);
+  for (const name of ["Source Sans 3", "Fraunces", "Noto Sans Hebrew", "Cardo"]) assert.ok(fonts.includes(name), name);
+  for (const p of parts) if (typeof p.data === "string") assert.doesNotMatch(p.data, never, p.name);
+
+  // .odt: the default, the heading styles, and each run's automatic style.
+  const entries = unzip(await odtFile(scriptsDoc(), { date: 0 }));
+  const odtStyles = xmlOf(entries, "styles.xml");
+  const defaults = findAll(findAll(odtStyles, "style:default-style")[0], "style:text-properties")[0].attrs;
+  assert.equal(defaults["style:font-name"], "Source Sans 3");
+  assert.equal(defaults["style:font-name-complex"], "Noto Sans Hebrew");
+  for (const name of ["Heading_20_1", "Heading_20_2", "Heading_20_3"]) {
+    const style = findAll(odtStyles, "style:style").find((s) => s.attrs["style:name"] === name);
+    const t = findAll(style, "style:text-properties")[0].attrs;
+    assert.deepEqual([t["style:font-name"], t["style:font-name-complex"]], ["Fraunces", "Cardo"], name);
+  }
+  const content = xmlOf(entries, "content.xml");
+  const auto = new Map(findAll(content, "style:style").map((s) => [s.attrs["style:name"], s]));
+  const props = (span) => findAll(auto.get(span.attrs["text:style-name"]), "style:text-properties")[0].attrs;
+  const odtHeading = findAll(content, "text:h").find((h) => textOf(h).startsWith("Love"));
+  const odtPara = findAll(content, "text:p").find((p) => textOf(p).startsWith("Love"));
+  const span = (el, text) => findAll(el, "text:span").find((s) => textOf(s) === text);
+  assert.equal(props(span(odtHeading, "ἀγάπη"))["style:font-name"], "Cardo");
+  assert.equal(props(span(odtHeading, "שָׁלוֹם"))["style:font-name-complex"], "Cardo");
+  assert.equal(props(span(odtPara, "ἀγάπη"))["style:font-name"], "Source Sans 3");
+  assert.equal(props(span(odtPara, "שָׁלוֹם"))["style:font-name-complex"], "Noto Sans Hebrew");
+  const faces = findAll(content, "style:font-face").map((f) => f.attrs["style:name"]);
+  for (const name of ["Source Sans 3", "Fraunces", "Noto Sans Hebrew", "Cardo"]) assert.ok(faces.includes(name), name);
+  for (const e of entries) if (e.name.endsWith(".xml")) assert.doesNotMatch(e.data.toString("utf8"), never, e.name);
+
+  // .rtf: \f0 the words', \f1 the headings', \f2 Hebrew's, \f3 Greek's and Hebrew's in a heading.
+  const rtf = rtfText(scriptsDoc());
+  assert.match(rtf, /\{\\fonttbl\{\\f0\\fswiss\\fcharset0 Source Sans 3\{\\\*\\falt Arial\};\}\{\\f1\\froman\\fcharset0 Fraunces\{\\\*\\falt Georgia\};\}\{\\f2\\fswiss\\fcharset0 Noto Sans Hebrew\{\\\*\\falt Arial\};\}\{\\f3\\froman\\fcharset0 Cardo\{\\\*\\falt Times New Roman\};\}\}/);
+  assert.match(rtf, /\\s1[^ ]*\\f1\\fs40 heading 1;/);
+  const [rtfHeading, rtfPara] = rtf.split("\n").filter((line) => line.includes("{Love }"));
+  assert.match(rtfHeading, /^\\pard\\plain\\s2[^ ]*\\f1\\fs30 /);
+  const greekRtf = rtfEscape("ἀγάπη");
+  const hebrewRtf = rtfEscape("שָׁלוֹם");
+  assert.ok(rtfHeading.includes(`{\\f3\\lang1032 ${greekRtf}}`), "a heading's Greek in Cardo");
+  assert.ok(rtfHeading.includes(`{\\rtlch\\af3\\alang1037\\f3 ${hebrewRtf}}`), "a heading's Hebrew in Cardo");
+  assert.ok(rtfPara.includes(`{\\f0\\lang1032 ${greekRtf}}`), "the words' Greek in Source Sans 3");
+  assert.ok(rtfPara.includes(`{\\rtlch\\af2\\alang1037\\f2 ${hebrewRtf}}`), "the words' Hebrew in Noto Sans Hebrew");
+  assert.doesNotMatch(rtf, never);
 });
 
 test(".docx: links are relationships, a bad one is dropped, and markup in the words is escaped", () => {
@@ -503,7 +593,7 @@ test(".rtf: seven-bit text, balanced, with Greek and Hebrew as \\uN? and Hebrew 
   assert.ok(rtf.startsWith("{\\rtf1\\ansi"));
   assert.ok(balanced(rtf));
   assert.ok(rtf.includes(rtfEscape("ἀγάπη τοῦ θεοῦ")) && rtf.includes("\\lang1032"));
-  assert.match(rtf, /\{\\rtlch\\af1\\alang1037\\f1 \\u1513\?/);
+  assert.match(rtf, /\{\\rtlch\\af2\\alang1037\\f2 \\u1513\?/);
   assert.equal(rtfEscape("שׁ"), "\\u1513?\\u1473?");
   assert.equal(rtfEscape("𝔊"), "\\u-10187?\\u-8950?", "past the BMP as a surrogate pair");
   assert.equal(rtfEscape("a{b}\\c\u00a0d"), "a\\{b\\}\\\\c\\~d");

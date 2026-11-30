@@ -8,6 +8,8 @@
 // - GF8b-2: unticking the box while a count runs leaves the check empty.
 // - GF8b-13: a share just over half shows a tenth, so "over" has a reason.
 // - XA8-5: the Paragraph style button's name holds the style it shows.
+// - SH-16 to SH-18 (Featherboa): the Style menu's fonts are the four faces, and
+//   a stored font that left the set shows as the default.
 // - SH8-6, XA8-9: the presenter view moves focus off a control it is about to disable.
 
 import { test } from "node:test";
@@ -136,6 +138,45 @@ test("the Paragraph style button's name follows the style its words show (XA8-5)
   assert.equal(block.getAttribute("aria-label"), "Paragraph style: Heading");
   caretIn(text.querySelector("p"));
   assert.equal(block.getAttribute("aria-label"), "Paragraph style: Paragraph");
+  ed.destroy();
+});
+
+test("the Style menu's fonts are the four faces, each named and drawn in its own, and a stored font that left the set shows as the default (SH-16 to SH-18)", async () => {
+  const html = '<p><span data-font="handwriting">By hand</span> and <span data-font="serif">in Literata</span></p>';
+  const ed = createSheetText({ html, label: "Your text", placeholder: "", idPrefix: "f", onChange: () => {} });
+  document.body.replaceChildren(ed.el);
+  const text = ed.el.querySelector(".desk-rich");
+  assert.deepEqual([...text.querySelectorAll("[data-font]")].map((s) => s.getAttribute("data-font")), ["serif"], "the handwriting is dropped, the serif kept");
+  const caretIn = (node) => {
+    const r = document.createRange();
+    r.setStart(node.firstChild, 1);
+    r.collapse(true);
+    const sel = document.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(r);
+    document.dispatchEvent(new Event("selectionchange"));
+  };
+  const style = [...ed.el.querySelectorAll("button")].find((b) => b.getAttribute("aria-label") === "Style");
+  // The Font group's rows: each one's name, the face its name is drawn in, and whether it is checked.
+  const fonts = () => {
+    style.click();
+    const group = ed.el.querySelector('.desk-rich-menu [role="group"][aria-label="Font"]');
+    const rows = [...group.querySelectorAll('[role="menuitemradio"]')].map((row) => {
+      const name = row.querySelector(".desk-rich-menu__text");
+      return [name.textContent, name.getAttribute("data-font"), row.getAttribute("aria-checked")];
+    });
+    style.click();
+    return rows;
+  };
+  caretIn(text.querySelector("p"));
+  assert.deepEqual(fonts(), [
+    ["Source Sans 3 (default)", "default", "true"],
+    ["Literata", "serif", "false"],
+    ["Fraunces", "display", "false"],
+    ["Atkinson Next", "atkinson", "false"],
+  ]);
+  caretIn(text.querySelector('[data-font="serif"]'));
+  assert.deepEqual(fonts().map(([name, , checked]) => [name, checked]).filter(([, checked]) => checked === "true"), [["Literata", "true"]]);
   ed.destroy();
 });
 

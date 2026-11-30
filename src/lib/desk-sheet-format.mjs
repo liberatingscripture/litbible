@@ -92,9 +92,14 @@ export const sheetTextScale = (sheet) => sheetTextSize(sheet) / SHEET_TEXT_SIZE;
  * The named styles a `span` may carry, by attribute (`data-font`, `data-size`,
  * `data-color`, `data-mark`, written in this order). A sheet stores names, never
  * values, so each theme, print and the Word copy decide what "red" looks like.
+ * The fonts are Literata (`serif`), Fraunces (`display`) and Atkinson
+ * Hyperlegible Next (`atkinson`); no attribute is the text's own Source Sans 3.
+ * `sans` and `handwriting` left the set (BVJ, 2026-11-26), so a span the
+ * preview stored with one loses it here like any value outside a list: it
+ * shows in the default face, and its sheet's next edit writes it without.
  */
 export const SPAN_STYLES = Object.freeze({
-  font: Object.freeze(["sans", "serif", "display", "handwriting", "atkinson"]),
+  font: Object.freeze(["serif", "display", "atkinson"]),
   size: Object.freeze(["small", "large", "larger"]),
   color: Object.freeze(["red", "blue", "green", "purple", "gray"]),
   mark: Object.freeze(["yellow", "green", "blue", "pink"]),

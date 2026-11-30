@@ -74,7 +74,7 @@ const CANONICAL = [
   "<p>line one<br>line two</p>",
   "<p><br></p>",
   "<p>a &amp; b &lt;c&gt; “quoted” — dash…</p>",
-  '<p><span data-font="handwriting" data-size="large" data-color="red" data-mark="yellow">All four</span> and <span data-color="blue">one</span></p>',
+  '<p><span data-font="serif" data-size="large" data-color="red" data-mark="yellow">All four</span> and <span data-color="blue">one</span></p>',
   '<p><span data-size="small">a <em>b</em></span> <a href="/x"><span data-mark="pink">c</span></a></p>',
   "<p>é is not canonical, é is</p>".replace("é", "é"),
 ];
@@ -230,7 +230,7 @@ test("the named styles are the format's lists, frozen", () => {
   assert.deepEqual(
     { font: [...SPAN_STYLES.font], size: [...SPAN_STYLES.size], color: [...SPAN_STYLES.color], mark: [...SPAN_STYLES.mark] },
     {
-      font: ["sans", "serif", "display", "handwriting", "atkinson"],
+      font: ["serif", "display", "atkinson"],
       size: ["small", "large", "larger"],
       color: ["red", "blue", "green", "purple", "gray"],
       mark: ["yellow", "green", "blue", "pink"],
@@ -1461,6 +1461,20 @@ test("DI3-6: planSheetChange makes its change over the sheet's text in today's c
   const same = planSheetChange(drifted, (cur) => updateModule(cur, "x", { html: "<p>X0</p>" }, at(T1)));
   assert.equal(same.changed, true);
   assert.equal(htmlOf(same.sheet, "y"), "<p>Y0 <strong>bold</strong></p>");
+});
+
+test("SH-17, SH-18: a font that left the set (sans, handwriting) is dropped, so it shows in the default face, and the sheet's next edit writes it without", () => {
+  // The preview's sheets alone can hold one. Shown, the text is sanitized
+  // again (sheetHtmlForShow), so the span is gone there too.
+  assert.equal(clean('<p><span data-font="sans">a</span></p>'), "<p>a</p>");
+  assert.equal(clean('<p><span data-font="handwriting" data-color="red">a</span></p>'), '<p><span data-color="red">a</span></p>');
+  const s = twoTexts();
+  const stored = { ...s, modules: s.modules.map((m) => (m.id === "y" ? { ...m, html: '<p>Y0 <span data-font="handwriting">by hand</span></p>' } : m)) };
+  assert.ok(validateRecord(stored).some((p) => /formatted-text form/.test(p)), "as it stands, it is not in today's form");
+  const out = planSheetChange(stored, (cur) => updateModule(cur, "x", { html: "<p>X1</p>" }, at(T1)));
+  assert.equal(out.changed, true);
+  assert.equal(htmlOf(out.sheet, "y"), "<p>Y0 by hand</p>");
+  assert.deepEqual(validateRecord(out.sheet), []);
 });
 
 test("planSheetChange: a change comes back as a plan to put the new sheet", () => {

@@ -148,28 +148,34 @@ function inlineHtml(nodes) {
   return out;
 }
 
-function blockStyle(b) {
+/** A block's own inline styles: a line of poetry's indent, its alignment. */
+function blockStyles(b) {
   const style = [];
   if (b.poetry) style.push("margin:0 0 0 2em");
   if (b.align) style.push(`text-align:${b.align}`);
-  return style.length ? ` style="${style.join(";")}"` : "";
+  return style;
 }
+
+const styleAttr = (style) => (style.length ? ` style="${style.join(";")}"` : "");
 
 /**
  * The copy as HTML with inline styles, the one form every word processor
  * reads, for the clipboard. Codes are left out; the chapters' addresses at the
- * foot say the same thing in words.
+ * foot say the same thing in words. It names the files' faces (DOC_FONTS):
+ * the words' on the whole, and Fraunces on every heading, which a word
+ * processor would otherwise set in its own heading face.
  */
 export function docHtml(doc) {
   const html = [];
+  const head = `font-family:${DOC_FONTS.heading},${DOC_FONTS.headingFallback},serif`;
   const block = (b) => {
     switch (b.type) {
-      case "title": return html.push(`<h1>${esc(b.text)}</h1>`);
+      case "title": return html.push(`<h1${styleAttr([head])}>${esc(b.text)}</h1>`);
       case "subtitle":
       case "tag": return html.push(`<p><i>${esc(b.text)}</i></p>`);
-      case "section": return html.push(`<h${b.level ?? 2}${b.flush ? ' style="margin-top:0"' : ""}>${esc(b.text)}</h${b.level ?? 2}>`);
-      case "heading": return html.push(`<h${b.level}${blockStyle(b)}>${inlineHtml(b.inlines)}</h${b.level}>`);
-      case "para": return html.push(`<p${blockStyle(b)}>${inlineHtml(b.inlines)}</p>`);
+      case "section": return html.push(`<h${b.level ?? 2}${styleAttr(b.flush ? [head, "margin-top:0"] : [head])}>${esc(b.text)}</h${b.level ?? 2}>`);
+      case "heading": return html.push(`<h${b.level}${styleAttr([head, ...blockStyles(b)])}>${inlineHtml(b.inlines)}</h${b.level}>`);
+      case "para": return html.push(`<p${styleAttr(blockStyles(b))}>${inlineHtml(b.inlines)}</p>`);
       case "quote":
         html.push("<blockquote>");
         b.blocks.forEach(block);
@@ -202,7 +208,7 @@ export function docHtml(doc) {
   // A sheet at another text size than the standard says so (E101); the rest
   // of its sizes are relative to this.
   const size = doc.size && doc.size !== 12 ? `;font-size:${doc.size}pt` : "";
-  return `<meta charset="utf-8"><div style="font-family:Georgia,'Times New Roman',serif${size}">${html.join("\n")}</div>`;
+  return `<meta charset="utf-8"><div style="font-family:'${DOC_FONTS.text}',${DOC_FONTS.textFallback},sans-serif${size}">${html.join("\n")}</div>`;
 }
 
 /**
@@ -424,23 +430,37 @@ export const DOC_PAPERS = Object.freeze({
 /**
  * Page numbers, as the printed copy has them (BVJ, 2026-11-10; pageRule in
  * desk-sheet-copy.mjs): page 1's centered in the bottom margin, every later
- * page's at the top right, in 9pt Inter gray. `line` is the number's line in
+ * page's at the top right, in 9pt gray in the words' face. `line` is the number's line in
  * twips; `pageNumberAt(margin)` is how far its line sits from the paper's
  * edge, so it is centered in the margin and the text area is the copy's.
  */
 export const DOC_PAGE_NUMBER = Object.freeze({ pt: 9, color: "#595e57", line: 216 });
 export const pageNumberAt = (margin) => Math.round((margin - DOC_PAGE_NUMBER.line) / 2);
 
-/** The fonts the files name (never embed): the print face, then what stands in. */
+/**
+ * The fonts the files name (never embed), each with what stands in where it
+ * isn't installed: the screen's and the paper's faces (SITE-FEATHERBOA.md,
+ * "Type"), Source Sans 3 for the words, small ones included, and Fraunces for
+ * the title and every heading. Source Sans 3 has its own Greek; its Hebrew is
+ * Noto Sans Hebrew's, and Fraunces's Greek and Hebrew are Cardo's, as the
+ * screen draws them (greek-hebrew-fonts.css; scriptFont).
+ */
 export const DOC_FONTS = Object.freeze({
-  text: "Crimson Text",
-  textFallback: "Georgia",
-  // Crimson Text has no Greek or Hebrew; the site prints both in Cardo.
-  ancient: "Cardo",
-  ancientFallback: "Times New Roman",
-  small: "Inter",
-  smallFallback: "Arial",
+  text: "Source Sans 3",
+  textFallback: "Arial",
+  heading: "Fraunces",
+  headingFallback: "Georgia",
+  hebrew: "Noto Sans Hebrew",
+  hebrewFallback: "Arial",
+  headingScript: "Cardo",
+  headingScriptFallback: "Times New Roman",
 });
+
+/** The font a run of Greek or Hebrew names: the words' own, or Cardo inside a heading. */
+export function scriptFont(script, heading = false) {
+  if (heading) return DOC_FONTS.headingScript;
+  return script === "hebrew" ? DOC_FONTS.hebrew : DOC_FONTS.text;
+}
 
 /** The width a code to scan prints at on the copy (sheets-page.css, .sheet-copy__code). */
 export const CODE_CM = 2.3;

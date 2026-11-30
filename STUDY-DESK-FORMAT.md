@@ -703,10 +703,14 @@ the named styles the same day). The
 mock's sheet showed bold, italic, headings, bulleted lists, quotations and
 links; the blank canvas wanted more. The same set holds in every text
 module (the record can't tell a canvas from a template), and it can grow
-later (`sheetFormat` 2) but never shrink. (Featherboa takes `sans` and
-`handwriting` out of the fonts and draws `serif` in Literata, BVJ agreeing
-since no app reads sheets yet: `SITE-FEATHERBOA.md`, "Sheets"; until it is
-built, this holds.)
+later (`sheetFormat` 2) but never shrink. **It shrank once, before any app
+read a sheet**: Featherboa took `sans` and `handwriting` out of the fonts
+(BVJ, 2026-11-26: “The apps haven't built anything with sheets yet, so no
+need to keep anything for the apps' sake”; `SITE-FEATHERBOA.md`, "Sheets").
+A span stored with either loses it like any value outside the list (the
+rule above), so its words show in the default face and the sheet's next
+edit writes them without it; `sheetFormat` stays 1. From here the set only
+grows.
 
 | Group | Tags |
 |---|---|
@@ -714,7 +718,7 @@ built, this holds.)
 | Lists | bulleted `ul`, numbered `ol`, items `li`, nested up to three deep |
 | Inline | bold `strong`, italic `em`, underline `u`, strikethrough `s`, superscript `sup`, subscript `sub`, link `a`, line break `br` |
 | Alignment | left (the default), center, right and justified, on paragraphs and headings (`data-align`) |
-| Font (`data-font`) | the default, `sans` (Inter), `serif` (Crimson Text), `display` (Fraunces), `handwriting` (Playpen Sans) and `atkinson` (Atkinson Hyperlegible) |
+| Font (`data-font`) | the default (Source Sans 3), `serif` (Literata), `display` (Fraunces), and `atkinson` (Atkinson Hyperlegible Next) |
 | Size (`data-size`) | `small`, normal (the default), `large` and `larger`, scaled from the reader's own text size |
 | Text color (`data-color`) | the default, `red`, `blue`, `green`, `purple` and `gray` |
 | Background (`data-mark`) | none (the default), `yellow`, `green`, `blue` and `pink`, the notebook's highlight colors |

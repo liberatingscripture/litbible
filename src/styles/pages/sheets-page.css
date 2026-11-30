@@ -258,7 +258,10 @@
   background: #fff;
   color: #1d231c;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
-  font-family: "Crimson Text", "Crimson Fallback", Georgia, "Times New Roman", serif;
+  /* The paper takes the screen's faces, as a chapter's print does
+     (print.css): Source Sans 3 for its text, everything small included, and
+     Fraunces for its title and every heading (global.css's h1 to h3). */
+  font-family: var(--font-text);
   font-size: calc(12pt * var(--sheet-text-scale, 1));
   line-height: 1.45;
   color-scheme: light;
@@ -314,7 +317,6 @@
   position: absolute;
   right: var(--sheet-paper-margin, 0.75in);
   transform: translateY(-50%);
-  font-family: "Inter", "Inter Fallback", system-ui, sans-serif;
   font-size: 9pt;
   line-height: 1;
   color: #595e57;
@@ -348,10 +350,9 @@
   border-bottom: 0.75pt solid #1d231c;
 }
 
-/* The paper names no display face: every title on it is the paper's own
-   Crimson Text, as the sheet's headings are (BVJ, 2026-11-22: it shouldn't use
-   Fraunces at all). Bold is set, not inherited, so the title prints as the
-   other titles do whatever weight a heading is given on the screen. */
+/* The title is Fraunces, as every title on the paper is. Bold is set, not
+   inherited, so the title prints as the other titles do whatever weight a
+   heading is given on the screen. */
 .sheet-copy__title {
   margin: 0;
   font-size: calc(24pt * var(--sheet-text-scale, 1));
@@ -375,7 +376,6 @@
   padding: 0 5pt;
   border: 0.75pt solid #595e57;
   border-radius: 3pt;
-  font-family: "Inter", "Inter Fallback", system-ui, sans-serif;
   font-size: calc(8pt * var(--sheet-text-scale, 1));
   letter-spacing: 0.02em;
   text-transform: uppercase;
@@ -393,11 +393,8 @@
    reference steps down from them in size and in weight. At 14pt and the
    heading's bold it read as one more section heading, and a leader paging
    through the sheet could not tell a section from the passage inside it.
-   It takes the paper's own face, like every heading in a sheet's text, and
-   names no display face (BVJ, 2026-11-22: Site 2.0 removed Fraunces from the
-   site's styles), so it never falls back to Georgia on paper. Nor does any
-   other title on the paper. The answer key's references
-   (.sheet-copy__key-ref) are h3 too, at the same 13pt. */
+   It is Fraunces, like every heading on the paper. The answer key's
+   references (.sheet-copy__key-ref) are h3 too, at the same 13pt. */
 .sheet-copy__ref {
   margin: 0 0 4pt;
   font-size: calc(13pt * var(--sheet-text-scale, 1));
@@ -428,7 +425,6 @@
 }
 
 .sheet-copy__words sup.vn {
-  font-family: "Inter", "Inter Fallback", system-ui, sans-serif;
   font-size: 0.6em;
   font-weight: 600;
   color: #595e57;
@@ -509,7 +505,6 @@
   width: 2.3cm;
   margin: 0 0 6pt 12pt;
   text-align: center;
-  font-family: "Inter", "Inter Fallback", system-ui, sans-serif;
   font-size: calc(7pt * var(--sheet-text-scale, 1));
   line-height: 1.2;
 }
@@ -563,7 +558,6 @@
 }
 
 .sheet-blank__hint {
-  font-family: "Inter", "Inter Fallback", system-ui, sans-serif;
   font-size: calc(7.5pt * var(--sheet-text-scale, 1));
   font-style: italic;
   color: #595e57;
@@ -581,7 +575,6 @@
 
 .sheet-copy__answer-label {
   margin: 0 0 2pt;
-  font-family: "Inter", "Inter Fallback", system-ui, sans-serif;
   font-size: calc(8pt * var(--sheet-text-scale, 1));
   font-weight: 600;
   text-transform: uppercase;
@@ -733,7 +726,7 @@
   margin-inline: auto;
   padding: 0 6px;
   background: #fff;
-  font-family: "Inter", "Inter Fallback", system-ui, sans-serif;
+  font-family: var(--font-control);
   font-size: 0.75rem;
   color: #595e57;
 }
@@ -1181,35 +1174,10 @@
     display: none !important;
   }
 
-  /* print.css sets every font to the serif and every color to black; a
-     sheet's named styles are the leader's choice, so they print (more
-     specific, so these win), with backgrounds kept. */
-  .sheet-copy .desk-rich span[data-font="sans"] {
-    font-family: "Inter", "Inter Fallback", system-ui, sans-serif !important;
-  }
-
-  /* The one display face left on the paper is a leader's own choice of the
-     Display style (a stored font in the sheet's format), not a title. */
-  .sheet-copy .desk-rich span[data-font="display"] {
-    font-family: "Fraunces", "Fraunces Fallback", Georgia, serif !important;
-  }
-
-  .sheet-copy .desk-rich span[data-font="handwriting"] {
-    font-family: "Playpen Sans", Inter, system-ui, sans-serif !important;
-  }
-
-  .sheet-copy .desk-rich span[data-font="atkinson"] {
-    font-family: "Atkinson Hyperlegible Next Variable", Inter, system-ui, sans-serif !important;
-  }
-
-  .sheet-copy .sheet-blank__hint,
-  .sheet-copy .sheet-copy__tag,
-  .sheet-copy .sheet-copy__code,
-  .sheet-copy .sheet-copy__answer-label,
-  .sheet-copy .sheet-copy__words sup.vn {
-    font-family: "Inter", "Inter Fallback", system-ui, sans-serif !important;
-  }
-
+  /* print.css sets every color to black; a sheet's named colors are the
+     leader's choice, so they print (more specific, so these win), with
+     backgrounds kept. Its faces print as on the screen: print.css's own,
+     and a sheet's named fonts by desk-sheet-view.css's print rules. */
   .sheet-copy .desk-rich span[data-color="red"] { color: #b3261e !important; }
   .sheet-copy .desk-rich span[data-color="blue"] { color: #1d4fb8 !important; }
   .sheet-copy .desk-rich span[data-color="green"] { color: #0f6b33 !important; }
@@ -1248,7 +1216,9 @@
    presenter view's previews draw the same screens at projector proportions,
    so they share these rules. Type is sized per screen by the script
    (--present-size, the largest that fits), and every part of a screen is
-   measured in em from it. */
+   measured in em from it. Its faces are the screen's (SH-32): the words in
+   the text face, the titles and headings in Fraunces, the strip's controls
+   in the controls' face. */
 
 html[data-presenting],
 html[data-presenting] body {
@@ -1312,7 +1282,7 @@ html[data-presenting] body {
   height: 100%;
   overflow: auto;
   padding: 6vh 7vw;
-  font-family: "Inter", "Inter Fallback", system-ui, sans-serif;
+  font-family: var(--font-text);
   font-size: var(--present-size, 48px);
   line-height: 1.38;
   scrollbar-width: thin;
@@ -1334,7 +1304,7 @@ html[data-presenting] body {
 
 .present-screen__title {
   margin: 0;
-  font-family: "Fraunces", "Fraunces Fallback", Georgia, serif;
+  font-family: var(--font-display);
   font-size: 1.5em;
   line-height: 1.1;
   color: var(--present-words);
@@ -1390,7 +1360,7 @@ html[data-presenting] body {
 
 .present-screen__ref {
   margin: 0 0 0.45em;
-  font-family: "Fraunces", "Fraunces Fallback", Georgia, serif;
+  font-family: var(--font-display);
   font-size: 0.7em;
   font-weight: 600;
   color: var(--present-accent);
@@ -1474,7 +1444,7 @@ html[data-presenting] body {
 }
 
 .present-screen__rich :is(h2, h3) {
-  font-family: "Fraunces", "Fraunces Fallback", Georgia, serif;
+  font-family: var(--font-display);
   line-height: 1.15;
 }
 
@@ -1485,7 +1455,7 @@ html[data-presenting] body {
 
 .present-screen__terms .sheet-copy__terms-title {
   margin: 0 0 0.5em;
-  font-family: "Fraunces", "Fraunces Fallback", Georgia, serif;
+  font-family: var(--font-display);
   font-size: 0.9em;
   color: var(--present-accent);
 }
@@ -1591,7 +1561,7 @@ html[data-presenting] body {
   background: rgba(0, 0, 0, 0.78);
   opacity: 0;
   transition: opacity var(--dur-large) var(--ease);
-  font-family: "Inter", "Inter Fallback", system-ui, sans-serif;
+  font-family: var(--font-control);
   font-size: 0.9rem;
 }
 
@@ -1949,8 +1919,9 @@ html[data-sheet-slides="measure"] .sheet-slides-print {
     display: block !important;
   }
 
-  /* print.css turns every color to black and every font to the serif; the
-     slides carry their own, set inline on each run and box. */
+  /* print.css turns every color to black and sets every face to the
+     screen's text face; the slides carry their own colors and faces, set
+     inline on each run and box. */
   html[data-sheet-slides="print"] .sheet-slide,
   html[data-sheet-slides="print"] .sheet-slide * {
     print-color-adjust: exact !important;

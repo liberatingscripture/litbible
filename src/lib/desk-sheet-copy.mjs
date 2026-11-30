@@ -229,7 +229,8 @@ export function pageRule(paper) {
     `@page :first { @top-right { content: none; } @bottom-center { ${PAGE_NUMBER} } }`;
 }
 
-const PAGE_NUMBER = 'content: counter(page); font-family: "Inter", system-ui, sans-serif; font-size: 9pt; color: #595e57;';
+// In the paper's text face, as print.css's own margin boxes are.
+const PAGE_NUMBER = "content: counter(page); font-family: var(--font-text); font-size: 9pt; color: #595e57;";
 
 /* ── Plain text (the Word copy's second flavor) ─────────────────────── */
 

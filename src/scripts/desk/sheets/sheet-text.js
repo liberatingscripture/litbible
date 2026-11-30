@@ -44,15 +44,16 @@ const SAVE_DELAY = 400;
 const MAX_LIST_DEPTH = 3;
 const EMPTY_BLOCK = "<p><br></p>";
 
+// The fonts by their faces' names, each drawn in its face (desk-sheet-view.css).
 const STYLE_LABELS = {
-  font: { sans: "Sans", serif: "Serif", display: "Display", handwriting: "Handwriting", atkinson: "Atkinson Hyperlegible" },
+  font: { serif: "Literata", display: "Fraunces", atkinson: "Atkinson Next" },
   size: { small: "Small", large: "Large", larger: "Larger" },
   color: { red: "Red", blue: "Blue", green: "Green", purple: "Purple", gray: "Gray" },
   mark: { yellow: "Yellow", green: "Green", blue: "Blue", pink: "Pink" },
 };
 const STYLE_GROUP_NAMES = { font: "Font", size: "Size", color: "Color", mark: "Background" };
 /** The item that means "no attribute" in each group, and where it sits in the list. */
-const STYLE_DEFAULTS = { font: ["Default", 0], size: ["Normal", 1], color: ["Default", 0], mark: ["None", 0] };
+const STYLE_DEFAULTS = { font: ["Source Sans 3 (default)", 0], size: ["Normal", 1], color: ["Default", 0], mark: ["None", 0] };
 const ALIGN_LABELS = { center: "Center", right: "Right", justify: "Justified" };
 
 const ICONS = {
@@ -1014,7 +1015,8 @@ export function createSheetText({ html, label, placeholder, idPrefix, onChange }
       ...(key === "font" ? { fontSample: value } : {}),
       ...(key === "color" || key === "mark" ? { sample: { [key]: value } } : {}),
     }));
-    items.splice(defaultAt, 0, { label: defaultLabel, value: null });
+    // The default font is named and drawn too, in the text's own face ("default" is a sample's, never a sheet's).
+    items.splice(defaultAt, 0, { label: defaultLabel, value: null, ...(key === "font" ? { fontSample: "default" } : {}) });
     return { key, label: STYLE_GROUP_NAMES[key], items };
   });
   addTool(

@@ -33,7 +33,7 @@
 // dark in either theme, its words, its green for a passage's reference, its
 // colors for a sheet's own colored and highlighted words.
 
-import { DOC_COLORS, DOC_MARKS, docRuns } from "./desk-sheet-doc.mjs";
+import { DOC_COLORS, DOC_FONTS, DOC_MARKS, docRuns } from "./desk-sheet-doc.mjs";
 
 /** The slide: 16:9, 13.333 by 7.5 inches, in EMU (914400 an inch) and inches. */
 export const SLIDE = Object.freeze({ width: 12192000, height: 6858000, inchWidth: 13.333, inchHeight: 7.5 });
@@ -63,8 +63,17 @@ const MARK_ON_DARK = new Map([
   [DOC_MARKS.pink, "#582b3d"],
 ]);
 
-/** The fonts the slides name: present mode's Fraunces for the titles and references. */
-export const SLIDE_FONTS = Object.freeze({ heading: "Fraunces", headingFallback: "Georgia" });
+/**
+ * The fonts the slides name, present mode's and the documents' (DOC_FONTS):
+ * Source Sans 3 for the words, Fraunces for the titles and references, each
+ * with its stand-in. Greek and Hebrew take scriptFont's, as in a document.
+ */
+export const SLIDE_FONTS = Object.freeze({
+  text: DOC_FONTS.text,
+  textFallback: DOC_FONTS.textFallback,
+  heading: DOC_FONTS.heading,
+  headingFallback: DOC_FONTS.headingFallback,
+});
 
 /** Type sizes in points. */
 export const SLIDE_PT = Object.freeze({

@@ -341,6 +341,54 @@ test(".odp: mimetype first and stored, the manifest's parts, each well-formed, o
   assert.ok(entries.some((e) => e.name === "Pictures/code1.png"));
 });
 
+test("the slides name present mode's faces: Source Sans 3 for the words, Fraunces for the titles, Greek and Hebrew as the screen draws them", async () => {
+  const faces = {
+    title: "Faces",
+    slides: deckSlides(
+      [
+        { kind: "start", title: "Love, ἀγάπη", subtitle: "", codes: [], addresses: "", notes: [] },
+        { kind: "passage", heading: "Peace, שָׁלוֹם", revealed: [para(T("Love ἀγάπη and peace שָׁלוֹם"))], covered: null, footnotes: [], notes: [] },
+      ],
+      { credit: DOC_CREDIT },
+    ),
+  };
+  const never = /Crimson Text|Inter\b|Playpen/;
+
+  // .pptx: each run names its face; the master's styles and the theme say the same.
+  const pptx = unzip(await pptxFile(faces, { title: "Faces", date: 0 }));
+  const runFaces = (name, text) =>
+    findAll(xmlOf(pptx, name), "a:r").filter((r) => textOf(r) === text).map((r) => findAll(r, "a:latin")[0].attrs.typeface);
+  assert.deepEqual(runFaces("ppt/slides/slide1.xml", "Love, "), ["Fraunces"]);
+  assert.deepEqual(runFaces("ppt/slides/slide1.xml", "ἀγάπη"), ["Cardo"], "Greek in a title");
+  assert.deepEqual(runFaces("ppt/slides/slide2.xml", "שָׁלוֹם"), ["Cardo", "Noto Sans Hebrew"], "Hebrew in a title, then in the words");
+  assert.deepEqual(runFaces("ppt/slides/slide2.xml", "ἀγάπη"), ["Source Sans 3"], "Greek in the words");
+  assert.deepEqual(runFaces("ppt/slides/slide2.xml", "Love "), ["Source Sans 3"]);
+  const master = xmlOf(pptx, "ppt/slideMasters/slideMaster1.xml");
+  const level1 = (style) => findAll(findAll(findAll(master, style)[0], "a:lvl1pPr")[0], "a:defRPr")[0];
+  assert.equal(findAll(level1("p:titleStyle"), "a:latin")[0].attrs.typeface, "Fraunces");
+  assert.equal(findAll(level1("p:titleStyle"), "a:cs")[0].attrs.typeface, "Cardo");
+  assert.equal(findAll(level1("p:bodyStyle"), "a:latin")[0].attrs.typeface, "Source Sans 3");
+  assert.equal(findAll(level1("p:bodyStyle"), "a:cs")[0].attrs.typeface, "Noto Sans Hebrew");
+  const theme = xmlOf(pptx, "ppt/theme/theme1.xml");
+  assert.equal(findAll(findAll(theme, "a:majorFont")[0], "a:latin")[0].attrs.typeface, "Fraunces");
+  assert.equal(findAll(findAll(theme, "a:minorFont")[0], "a:latin")[0].attrs.typeface, "Source Sans 3");
+  for (const e of pptx) if (/\.xml$/.test(e.name)) assert.doesNotMatch(e.data.toString("utf8"), never, e.name);
+
+  // .odp: each span's automatic style, and the faces declared.
+  const odp = unzip(await odpFile(faces, { title: "Faces", date: 0 }));
+  const content = xmlOf(odp, "content.xml");
+  const auto = new Map(findAll(content, "style:style").map((s) => [s.attrs["style:name"], s]));
+  const props = (span) => findAll(auto.get(span.attrs["text:style-name"]), "style:text-properties")[0].attrs;
+  const spans = (text) => findAll(content, "text:span").filter((s) => textOf(s) === text).map(props);
+  assert.deepEqual(spans("Love, ").map((p) => p["style:font-name"]), ["Fraunces"]);
+  assert.deepEqual(spans("ἀγάπη").map((p) => p["style:font-name"]), ["Cardo", "Source Sans 3"], "Greek in a title, then in the words");
+  assert.deepEqual(spans("שָׁלוֹם").map((p) => p["style:font-name-complex"]), ["Cardo", "Noto Sans Hebrew"], "Hebrew in a title, then in the words");
+  assert.deepEqual(spans("Love ").map((p) => p["style:font-name"]), ["Source Sans 3"]);
+  const declared = findAll(content, "style:font-face").map((f) => f.attrs["style:name"]);
+  for (const name of ["Source Sans 3", "Fraunces", "Noto Sans Hebrew", "Cardo"]) assert.ok(declared.includes(name), name);
+  for (const e of odp) if (e.name.endsWith(".xml")) assert.doesNotMatch(e.data.toString("utf8"), never, e.name);
+});
+
 /* ── The menu, and loading ────────────────────────────────────────────── */
 
 test("Save as has a Slides group: PowerPoint, OpenDocument, and a PDF through Print", () => {

@@ -16,8 +16,10 @@
 //   - Highlights as shading, since Word's own highlight takes only its
 //     sixteen colors; links as hyperlink relationships; codes to scan as PNG
 //     (the caller draws them) beside their caption.
-//   - Fonts named, never embedded (BVJ, 2026-11-06): Crimson Text, with
-//     Georgia as its stand-in, and Cardo for Greek and Hebrew. Hebrew runs are
+//   - Fonts named, never embedded (BVJ, 2026-11-06), each with its stand-in:
+//     the screen's faces (DOC_FONTS), Source Sans 3 for the words and
+//     Fraunces for the headings; Greek in the words' face, Hebrew in Noto
+//     Sans Hebrew, and both in Cardo inside a heading. Hebrew runs are
 //     marked right to left (`w:rtl`) with a Hebrew language.
 //   - Page numbers as the printed copy has them: page 1's centered in a
 //     first-page footer (w:titlePg), every later page's at the right of the
@@ -30,7 +32,7 @@
 // Word refuses a file over small faults, so the order of every element inside
 // w:pPr and w:rPr below is the schema's order. Keep it when adding one.
 
-import { CODE_CM, DOC_BOX, DOC_CREDIT, DOC_FONTS, DOC_PAGE_NUMBER, DOC_PAPERS, docDate, docRuns, pageNumberAt, xmlEscape as x } from "./desk-sheet-doc.mjs";
+import { CODE_CM, DOC_BOX, DOC_CREDIT, DOC_FONTS, DOC_PAGE_NUMBER, DOC_PAPERS, docDate, docRuns, pageNumberAt, scriptFont, xmlEscape as x } from "./desk-sheet-doc.mjs";
 import { zipFiles } from "./desk-zip.mjs";
 
 const NS = {
@@ -79,12 +81,21 @@ const PACKAGE_RELS = `${XML}<Relationships xmlns="${NS.rel}">
 <Relationship Id="rId3" Type="${REL}/custom-properties" Target="docProps/custom.xml"/>
 </Relationships>`;
 
+/** A font table entry: `family` is "swiss" (sans) or "roman" (serif). */
+const fontEntry = (name, family, alt = null) =>
+  `<w:font w:name="${name}">${alt ? `<w:altName w:val="${alt}"/>` : ""}<w:family w:val="${family}"/><w:pitch w:val="variable"/></w:font>`;
+
 const FONT_TABLE = `${XML}<w:fonts xmlns:w="${NS.w}">
-<w:font w:name="${DOC_FONTS.text}"><w:altName w:val="${DOC_FONTS.textFallback}"/><w:family w:val="roman"/><w:pitch w:val="variable"/></w:font>
-<w:font w:name="${DOC_FONTS.textFallback}"><w:family w:val="roman"/><w:pitch w:val="variable"/></w:font>
-<w:font w:name="${DOC_FONTS.ancient}"><w:altName w:val="${DOC_FONTS.ancientFallback}"/><w:family w:val="roman"/><w:pitch w:val="variable"/></w:font>
-<w:font w:name="${DOC_FONTS.small}"><w:altName w:val="${DOC_FONTS.smallFallback}"/><w:family w:val="swiss"/><w:pitch w:val="variable"/></w:font>
+${fontEntry(DOC_FONTS.text, "swiss", DOC_FONTS.textFallback)}
+${fontEntry(DOC_FONTS.heading, "roman", DOC_FONTS.headingFallback)}
+${fontEntry(DOC_FONTS.hebrew, "swiss", DOC_FONTS.hebrewFallback)}
+${fontEntry(DOC_FONTS.headingScript, "roman", DOC_FONTS.headingScriptFallback)}
+${fontEntry(DOC_FONTS.textFallback, "swiss")}
+${fontEntry(DOC_FONTS.headingFallback, "roman")}
 </w:fonts>`;
+
+/** A heading's fonts: Fraunces, and Cardo for the right-to-left Hebrew a heading may hold. */
+const HEADING_FONTS = `<w:rFonts w:ascii="${DOC_FONTS.heading}" w:hAnsi="${DOC_FONTS.heading}" w:eastAsia="${DOC_FONTS.heading}" w:cs="${DOC_FONTS.headingScript}"/>`;
 
 /** A paragraph style. `p` and `r` are w:pPr's and w:rPr's insides. */
 const pStyle = (id, name, { p = "", r = "", next = null, based = "Normal" } = {}) =>
@@ -97,12 +108,12 @@ const RULED = '<w:pBdr><w:bottom w:val="single" w:sz="4" w:space="1" w:color="88
 
 /** The styles part, every text size times `scale`, the sheet's text size over 12 (E101). */
 const stylesXml = (scale = 1) => `${XML}<w:styles xmlns:w="${NS.w}">
-<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="${DOC_FONTS.text}" w:hAnsi="${DOC_FONTS.text}" w:eastAsia="${DOC_FONTS.text}" w:cs="${DOC_FONTS.ancient}"/>${sz(BASE_HALF_POINTS, scale)}<w:lang w:val="en-US" w:eastAsia="en-US" w:bidi="he-IL"/></w:rPr></w:rPrDefault>
+<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="${DOC_FONTS.text}" w:hAnsi="${DOC_FONTS.text}" w:eastAsia="${DOC_FONTS.text}" w:cs="${DOC_FONTS.hebrew}"/>${sz(BASE_HALF_POINTS, scale)}<w:lang w:val="en-US" w:eastAsia="en-US" w:bidi="he-IL"/></w:rPr></w:rPrDefault>
 <w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>
 <w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>
-${pStyle("Heading1", "heading 1", { next: "Normal", p: '<w:keepNext/><w:spacing w:before="0" w:after="120"/><w:outlineLvl w:val="0"/>', r: `<w:b/><w:bCs/>${sz(40, scale)}` })}
-${pStyle("Heading2", "heading 2", { next: "Normal", p: '<w:keepNext/><w:spacing w:before="280" w:after="80"/><w:outlineLvl w:val="1"/>', r: `<w:b/><w:bCs/>${sz(30, scale)}` })}
-${pStyle("Heading3", "heading 3", { next: "Normal", p: '<w:keepNext/><w:spacing w:before="200" w:after="60"/><w:outlineLvl w:val="2"/>', r: `<w:b/><w:bCs/>${sz(26, scale)}` })}
+${pStyle("Heading1", "heading 1", { next: "Normal", p: '<w:keepNext/><w:spacing w:before="0" w:after="120"/><w:outlineLvl w:val="0"/>', r: `${HEADING_FONTS}<w:b/><w:bCs/>${sz(40, scale)}` })}
+${pStyle("Heading2", "heading 2", { next: "Normal", p: '<w:keepNext/><w:spacing w:before="280" w:after="80"/><w:outlineLvl w:val="1"/>', r: `${HEADING_FONTS}<w:b/><w:bCs/>${sz(30, scale)}` })}
+${pStyle("Heading3", "heading 3", { next: "Normal", p: '<w:keepNext/><w:spacing w:before="200" w:after="60"/><w:outlineLvl w:val="2"/>', r: `${HEADING_FONTS}<w:b/><w:bCs/>${sz(26, scale)}` })}
 ${pStyle("Subtitle", "Subtitle", { next: "Normal", r: '<w:i/><w:iCs/><w:color w:val="555555"/>' })}
 ${pStyle("PartTag", "Part tag", { p: '<w:keepNext/>', r: `<w:i/><w:iCs/>${sz(20, scale)}` })}
 ${pStyle("Footnote", "Sheet footnote", { p: '<w:ind w:left="240"/>', r: `${sz(20, scale)}` })}
@@ -112,7 +123,7 @@ ${pStyle("Rule", "Rule", { p: '<w:pBdr><w:bottom w:val="single" w:sz="6" w:space
 ${pStyle("Ruled", "Lines to write on", { p: RULED })}
 ${pStyle("Answer", "Answer", { p: '<w:keepNext/><w:ind w:left="240"/>', r: "<w:b/><w:bCs/>" })}
 ${pStyle("CodeArt", "Code to scan", { p: '<w:keepNext/><w:spacing w:after="0"/><w:jc w:val="right"/>' })}
-${pStyle("CodeCaption", "Code caption", { p: '<w:jc w:val="right"/>', r: `<w:rFonts w:ascii="${DOC_FONTS.small}" w:hAnsi="${DOC_FONTS.small}"/>${sz(14, scale)}` })}
+${pStyle("CodeCaption", "Code caption", { p: '<w:jc w:val="right"/>', r: sz(14, scale) })}
 ${pStyle("Foot", "Sheet foot", { p: '<w:spacing w:after="60"/>', r: `${sz(20, scale)}` })}
 <w:style w:type="character" w:styleId="Hyperlink"><w:name w:val="Hyperlink"/><w:rPr><w:color w:val="1D4FB8"/><w:u w:val="single"/></w:rPr></w:style>
 </w:styles>`;
@@ -125,7 +136,7 @@ ${pStyle("Foot", "Sheet foot", { p: '<w:spacing w:after="60"/>', r: `${sz(20, sc
 function headerFooter(root, align) {
   const half = DOC_PAGE_NUMBER.pt * 2;
   const number = align
-    ? `<w:fldSimple w:instr=" PAGE "><w:r><w:rPr><w:rFonts w:ascii="${DOC_FONTS.small}" w:hAnsi="${DOC_FONTS.small}"/>` +
+    ? `<w:fldSimple w:instr=" PAGE "><w:r><w:rPr>` +
       `<w:color w:val="${hex(DOC_PAGE_NUMBER.color)}"/><w:sz w:val="${half}"/><w:szCs w:val="${half}"/></w:rPr><w:t>1</w:t></w:r></w:fldSimple>`
     : "";
   return (
@@ -140,10 +151,14 @@ const STYLE_SIZE = { Heading1: 40, Heading2: 30, Heading3: 26, PartTag: 20, Foot
 
 /* ── Runs and paragraphs ───────────────────────────────────────────────── */
 
-function runXml(run, halfPoints) {
+/** A run's XML; `heading` when its paragraph is a heading, whose Greek and Hebrew are Cardo's. */
+function runXml(run, halfPoints, heading = false) {
   const p = [];
   if (run.href) p.push('<w:rStyle w:val="Hyperlink"/>');
-  if (run.script) p.push(`<w:rFonts w:ascii="${DOC_FONTS.ancient}" w:hAnsi="${DOC_FONTS.ancient}" w:cs="${DOC_FONTS.ancient}"/>`);
+  if (run.script) {
+    const font = scriptFont(run.script, heading);
+    p.push(`<w:rFonts w:ascii="${font}" w:hAnsi="${font}" w:cs="${font}"/>`);
+  }
   if (run.b) p.push("<w:b/><w:bCs/>");
   if (run.i) p.push("<w:i/><w:iCs/>");
   if (run.s) p.push("<w:strike/>");
@@ -174,6 +189,7 @@ function paragraph(ctx, { style = null, runs = [], align = null, indent = 0, rig
   if (indent || right) p.push(`<w:ind w:left="${indent}"${right ? ` w:right="${right}"` : ""}${hanging ? ` w:hanging="${hanging}"` : ""}/>`);
   if (align && ALIGN[align]) p.push(`<w:jc w:val="${ALIGN[align]}"/>`);
   const size = Math.round((STYLE_SIZE[style] ?? BASE_HALF_POINTS) * (ctx.scale ?? 1));
+  const heading = /^Heading/.test(style ?? "");
   let body = pre;
   let link = null; // the open hyperlink: { href, runs }
   const close = () => {
@@ -190,10 +206,10 @@ function paragraph(ctx, { style = null, runs = [], align = null, indent = 0, rig
     if (run.href) {
       if (link && link.href !== run.href) close();
       link ??= { href: run.href, xml: "" };
-      link.xml += runXml(run, size);
+      link.xml += runXml(run, size, heading);
     } else {
       close();
-      body += runXml(run, size);
+      body += runXml(run, size, heading);
     }
   }
   close();

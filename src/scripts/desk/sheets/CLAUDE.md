@@ -15,14 +15,39 @@ S12, step 0), so older records name the files without `sheets/`.
 **Featherboa remakes the Sheets** (`SITE-FEATHERBOA.md`, "Sheets"): the
 editor becomes the page itself at the paper's proportions, a small bar with
 "More formatting" replaces each part's toolbar (SH5-6), Edit and Preview
-retire (E209), the screen says "Leader's copy" and "Participant's copy"
-(E95), Style's fonts become Source Sans 3, Literata, Fraunces, and Atkinson
-Next (`sans` and `handwriting` leave the format's set), and present mode
-sets its words in Source Sans 3. **A sheet opens as a place of its own on
+retire (E209), and the screen says "Leader's copy" and "Participant's
+copy" (E95). **A sheet opens as a place of its own on
 the Study page** (the desk's new name; `SITE-FEATHERBOA.md`, "Study and its
 places"), not a tab in a desk pane: alone, its page at true size; beside a
 pane of The LIT, Search, Notes, a collection, or another sheet, it scales
 down to 80% and then reflows. Until it is built, the rules here hold.
+
+**A sheet's faces are the site's** (Phase 11; SH-16 to SH-20, TY-11, OS-21,
+SH-32). Style's fonts are Source Sans 3, the default (no attribute),
+Literata (`serif`), Fraunces (`display`), and Atkinson Next (`atkinson`),
+each named in its own face in the menu (`STYLE_LABELS`, `sheet-text.js`).
+**`sans` and `handwriting` left the format's set** (`SPAN_STYLES`;
+STUDY-DESK-FORMAT.md, "Formatted text"; BVJ, 2026-11-26: the apps had
+built nothing with sheets): the sanitizer drops either, so a stored one
+(only the preview's sheets can hold one) shows in the default face and the
+sheet's next edit writes it without (DI3-6). Nothing migrates it, and
+`SHEET_FORMAT` stays 1. **Literata is declared in `desk-sheet-view.css`
+alone**, written out as `faces.css`'s faces are (Latin, Latin Extended, and
+Greek with its accents from `@fontsource-variable/literata`, upright and
+italic; Hebrew from Cardo), so the editor, the paper, and a phone's shared
+sheet draw it, and a page fetches its files only for words set in it
+(`test/featherboa-fonts.test.js` holds it there). On the screen a named
+font gives way to the Display tray's face; on paper it prints as named.
+**Paper takes the screen's faces, as a chapter's print does**
+(`print.css`): Source Sans 3 for the words and everything small, Fraunces
+for the title and every heading (h1 to h3). **Copy, the files, and the
+slides name the same faces**: `DOC_FONTS` (`desk-sheet-doc.mjs`) and
+`SLIDE_FONTS` (`desk-slides.mjs`), Greek in Source Sans 3 and Hebrew in
+Noto Sans Hebrew among the words, both in Cardo in a heading or a title
+(`scriptFont`), as `greek-hebrew-fonts.css` draws them; a leader's named
+fonts never reach Copy or a file. Present mode sets its words in Source
+Sans 3 and its titles in Fraunces (`.present-stage`, which the presenter's
+previews share), and the slides' print view takes the same two tokens.
 
 **Built so far: a sheet is drawn as its page** (Phase 11a; `sheet-editor.js`,
 `desk-sheet-page.css`). Under the sheet's row, **the copies bar**: kit tabs,
@@ -628,21 +653,12 @@ my notebook"**. Twelve things to know:
 - **The paper's headings are an outline** (E222; BVJ, 2026-11-22): the
   sheet's title is the h1, its own headings (“Opening,” “Reading”) are h2,
   and **a passage's reference is an h3** (`.sheet-copy__ref`, 13pt at weight
-  600 in the paper's own Crimson Text, a step down from the h2's 16.2pt and
-  700; the answer key's references are h3 too). **No title on the paper
-  names Fraunces** (BVJ, 2026-11-22: “it shouldn't use Fraunces at all,” after
-  Site 2.0 removed it from the site's styles): the sheet's title (24pt), Key
-  terms, the answer key's title and references and the passage's reference
-  are all the paper's own Crimson Text, so none falls back to Georgia. Bold is
-  set on each, whatever weight the screen gives a heading. **Featherboa reverses
-  this** (BVJ, 2026-11-26; decided, not built): paper takes the screen's
-  faces, Fraunces headings and Source Sans 3 text (`SITE-FEATHERBOA.md`,
-  "Type"). Until it is built, the rule here holds. The print block's
-  Fraunces rule is left holding only the leader's own **Display** text style
-  (`data-font="display"`, a stored value of the sheet's format, so it can't be
-  removed; its look is in `desk-sheet-view.css`), because a font named there
-  with `!important` would override a title's rule on paper. Present mode, the
-  editor's sheet title and the slides still name Fraunces. Copy and the three saved files take the same
+  600, a step down from the h2's 16.2pt and 700; the answer key's references
+  are h3 too). Each is in Fraunces, as every heading on paper is (OS-21; "A
+  sheet's faces are the site's," at the top of this file): the sheet's title
+  (24pt), its own headings, Key terms, the answer key's title and
+  references, and the passage's reference. Bold is set on each, whatever
+  weight the screen gives a heading. Copy and the three saved files take the same
   levels from `readCopy`, where the passage's `section` block carries
   `level: 3` (a `section` with no level is an h2: “Key terms,” “Answer
   key”), so a new title the copy draws gets its level there once. Don't
@@ -720,8 +736,8 @@ my notebook"**. Twelve things to know:
   parts, no list of blanks. The credit line is on the first and last slides and in the
   properties. "PDF…" there is `printSlides`: a print-only copy of the
   slides, the page's `@page` rule swapped for the slide's size, every
-  inline style `!important` (print.css turns everything black serif
-  otherwise), all put back on `afterprint`. **In an .odp, never give
+  inline style `!important` (print.css otherwise turns every color black
+  and every face the text face), all put back on `afterprint`. **In an .odp, never give
   `presentation:notes` (or the master's notes) a `draw:style-name`**:
   Impress paints the slides with it, which turned the dark ground white.
 - **A sheet has a text size of its own, apart from the Display tray**
@@ -754,8 +770,9 @@ my notebook"**. Twelve things to know:
   guessed from the reader's languages until chosen), named in /privacy's
   paragraph. Its `@page` rule is added as the page's last style, after
   print.css. On screen the copy is white paper of that width in either
-  theme, and `sheets-page.css` lets the reader's named fonts, colors and
-  backgrounds print, which print.css otherwise turns to black serif.
+  theme. A sheet's named colors and backgrounds print (`sheets-page.css`),
+  and its named fonts (`desk-sheet-view.css`), which print.css otherwise
+  turns black and sets in the text face.
   **On a computer the copy shows as pages, a print layout** (BVJ,
   2026-11-10; `sheet-pages.js`, never on a phone): sheets of the paper's
   height (`PAPERS`' `height`) one under another, drawn as the copy's

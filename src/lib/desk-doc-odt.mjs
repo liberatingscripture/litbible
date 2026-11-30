@@ -10,8 +10,11 @@
 // continue), ruled lines as borders that don't join (style:join-border),
 // highlights as a background, links, and codes to scan as PNG. The paper is
 // the page layout, and the page numbers are its master pages' (page 1's
-// centered in the footer, every later page's at the top right). Fonts are named, never embedded: Crimson Text with Georgia
-// declared beside it, and Cardo for Greek and Hebrew. ODF has no run
+// centered in the footer, every later page's at the top right). Fonts are
+// named, never embedded: the screen's faces (DOC_FONTS), Source Sans 3 for
+// the words and Fraunces for the headings, each with its stand-in declared
+// beside it; Greek in the words' face, Hebrew in Noto Sans Hebrew, and both in
+// Cardo inside a heading. ODF has no run
 // direction: Hebrew is marked as Hebrew (its complex-script language), and the
 // reading program's bidirectional algorithm sets it right to left.
 // LIT_CREDIT_LINE is the final paragraph, and in meta.xml as the description
@@ -19,7 +22,7 @@
 //
 // The zip's first entry is `mimetype`, stored, as ODF requires.
 
-import { CODE_CM, DOC_BOX, DOC_CREDIT, DOC_FONTS, DOC_PAGE_NUMBER, DOC_PAPERS, docDate, docRuns, pageNumberAt, xmlEscape as x } from "./desk-sheet-doc.mjs";
+import { CODE_CM, DOC_BOX, DOC_CREDIT, DOC_FONTS, DOC_PAGE_NUMBER, DOC_PAPERS, docDate, docRuns, pageNumberAt, scriptFont, xmlEscape as x } from "./desk-sheet-doc.mjs";
 import { zipFiles } from "./desk-zip.mjs";
 
 export const ODT_MIME = "application/vnd.oasis.opendocument.text";
@@ -38,13 +41,22 @@ const NS =
 const BASE_PT = 12;
 const ALIGN = { left: "start", center: "center", right: "end", justify: "justify" };
 
+/** A font face declaration: `generic` is "swiss" (sans) or "roman" (serif); a name with a space is quoted. */
+const fontFace = (name, generic) =>
+  `<style:font-face style:name="${name}" svg:font-family="${name.includes(" ") ? `'${name}'` : name}" style:font-family-generic="${generic}" style:font-pitch="variable"/>`;
+
 const FONT_FACES =
   "<office:font-face-decls>" +
-  `<style:font-face style:name="${DOC_FONTS.text}" svg:font-family="'${DOC_FONTS.text}'" style:font-family-generic="roman" style:font-pitch="variable"/>` +
-  `<style:font-face style:name="${DOC_FONTS.textFallback}" svg:font-family="${DOC_FONTS.textFallback}" style:font-family-generic="roman" style:font-pitch="variable"/>` +
-  `<style:font-face style:name="${DOC_FONTS.ancient}" svg:font-family="${DOC_FONTS.ancient}" style:font-family-generic="roman" style:font-pitch="variable"/>` +
-  `<style:font-face style:name="${DOC_FONTS.small}" svg:font-family="${DOC_FONTS.small}" style:font-family-generic="swiss" style:font-pitch="variable"/>` +
+  fontFace(DOC_FONTS.text, "swiss") +
+  fontFace(DOC_FONTS.textFallback, "swiss") +
+  fontFace(DOC_FONTS.heading, "roman") +
+  fontFace(DOC_FONTS.headingFallback, "roman") +
+  fontFace(DOC_FONTS.hebrew, "swiss") +
+  fontFace(DOC_FONTS.headingScript, "roman") +
   "</office:font-face-decls>";
+
+/** A heading's fonts: Fraunces, and Cardo for the Hebrew a heading may hold (ODF's complex script). */
+const HEADING_FONTS = `style:font-name="${DOC_FONTS.heading}" style:font-name-complex="${DOC_FONTS.headingScript}"`;
 
 /** A paragraph style in office:styles. */
 const pStyle = (name, display, { p = "", t = "", next = null, parent = "Standard", outline = null } = {}) =>
@@ -90,11 +102,11 @@ function stylesXml(paper, scale = 1) {
     `${XML}<office:document-styles ${NS} office:version="1.2">${FONT_FACES}<office:styles>` +
     `<style:default-style style:family="paragraph"><style:paragraph-properties fo:margin-top="0in" fo:margin-bottom="0.08in" fo:line-height="110%"/>` +
     `<style:text-properties style:font-name="${DOC_FONTS.text}" ${at(BASE_PT)} fo:language="en" fo:country="US" ` +
-    `style:font-name-complex="${DOC_FONTS.ancient}" style:language-complex="he" style:country-complex="IL"/></style:default-style>` +
+    `style:font-name-complex="${DOC_FONTS.hebrew}" style:language-complex="he" style:country-complex="IL"/></style:default-style>` +
     pStyle("Standard", "Standard", { parent: null }) +
-    pStyle("Heading_20_1", "Heading 1", { next: "Standard", outline: 1, p: 'fo:margin-bottom="0.08in" fo:keep-with-next="always"', t: `${bold} ${at(20)}` }) +
-    pStyle("Heading_20_2", "Heading 2", { next: "Standard", outline: 2, p: 'fo:margin-top="0.19in" fo:margin-bottom="0.06in" fo:keep-with-next="always"', t: `${bold} ${at(15)}` }) +
-    pStyle("Heading_20_3", "Heading 3", { next: "Standard", outline: 3, p: 'fo:margin-top="0.14in" fo:margin-bottom="0.04in" fo:keep-with-next="always"', t: `${bold} ${at(13)}` }) +
+    pStyle("Heading_20_1", "Heading 1", { next: "Standard", outline: 1, p: 'fo:margin-bottom="0.08in" fo:keep-with-next="always"', t: `${HEADING_FONTS} ${bold} ${at(20)}` }) +
+    pStyle("Heading_20_2", "Heading 2", { next: "Standard", outline: 2, p: 'fo:margin-top="0.19in" fo:margin-bottom="0.06in" fo:keep-with-next="always"', t: `${HEADING_FONTS} ${bold} ${at(15)}` }) +
+    pStyle("Heading_20_3", "Heading 3", { next: "Standard", outline: 3, p: 'fo:margin-top="0.14in" fo:margin-bottom="0.04in" fo:keep-with-next="always"', t: `${HEADING_FONTS} ${bold} ${at(13)}` }) +
     pStyle("Subtitle", "Subtitle", { next: "Standard", t: `${italic} fo:color="#555555"` }) +
     pStyle("Tag", "Part tag", { p: 'fo:keep-with-next="always"', t: `${italic} ${at(10)}` }) +
     pStyle("Note", "Sheet footnote", { p: 'fo:margin-left="0.17in"', t: at(10) }) +
@@ -105,12 +117,12 @@ function stylesXml(paper, scale = 1) {
     pStyle("Answer", "Answer", { p: 'fo:margin-left="0.17in" fo:keep-with-next="always"', t: bold }) +
     pStyle("Break", "Page break", { p: 'fo:break-before="page"' }) +
     pStyle("Code", "Code to scan", { p: 'fo:text-align="end" fo:margin-bottom="0in" fo:keep-with-next="always"' }) +
-    pStyle("Code_20_Caption", "Code caption", { p: 'fo:text-align="end"', t: `style:font-name="${DOC_FONTS.small}" ${at(7)}` }) +
+    pStyle("Code_20_Caption", "Code caption", { p: 'fo:text-align="end"', t: at(7) }) +
     pStyle("Foot", "Sheet foot", { p: 'fo:margin-bottom="0.04in"', t: at(10) }) +
     pStyle("Page_20_Number", "Page number", {
       parent: null,
       p: 'fo:margin-top="0in" fo:margin-bottom="0in" fo:line-height="100%" fo:text-align="end"',
-      t: `style:font-name="${DOC_FONTS.small}" ${size(DOC_PAGE_NUMBER.pt)} fo:color="${DOC_PAGE_NUMBER.color}"`,
+      t: `${size(DOC_PAGE_NUMBER.pt)} fo:color="${DOC_PAGE_NUMBER.color}"`,
     }) +
     pStyle("Page_20_Number_20_First", "Page number, first page", { parent: "Page_20_Number", p: 'fo:text-align="center"' }) +
     `</office:styles><office:automatic-styles>` +
@@ -167,7 +179,8 @@ function autoStyles(boxWidth) {
     quotedList() {
       quotedLists = true;
     },
-    text(run, basePt) {
+    /** A run's text style; `heading` when it lies in a heading, whose Greek and Hebrew are Cardo's. */
+    text(run, basePt, heading = false) {
       const props = [];
       if (run.b) props.push(bold);
       if (run.i) props.push(italic);
@@ -178,8 +191,8 @@ function autoStyles(boxWidth) {
       if (run.color) props.push(`fo:color="${run.color}"`);
       if (run.mark) props.push(`fo:background-color="${run.mark}"`);
       if (run.size && run.size !== 1) props.push(size(Math.round(basePt * run.size * 10) / 10));
-      if (run.script === "greek") props.push(`style:font-name="${DOC_FONTS.ancient}" fo:language="el" fo:country="GR"`);
-      if (run.script === "hebrew") props.push(`style:font-name-complex="${DOC_FONTS.ancient}" style:language-complex="he" style:country-complex="IL"`);
+      if (run.script === "greek") props.push(`style:font-name="${scriptFont("greek", heading)}" fo:language="el" fo:country="GR"`);
+      if (run.script === "hebrew") props.push(`style:font-name-complex="${scriptFont("hebrew", heading)}" style:language-complex="he" style:country-complex="IL"`);
       if (!props.length) return null;
       const key = props.join(" ");
       if (!text.has(key)) text.set(key, `T${text.size + 1}`);
@@ -218,7 +231,7 @@ function autoStyles(boxWidth) {
   };
 }
 
-function runsXml(ctx, runs, basePt) {
+function runsXml(ctx, runs, basePt, heading = false) {
   let out = "";
   let link = null;
   const close = () => {
@@ -232,7 +245,7 @@ function runsXml(ctx, runs, basePt) {
       out += "<text:line-break/>";
       continue;
     }
-    const style = ctx.styles.text(run, basePt);
+    const style = ctx.styles.text(run, basePt, heading);
     const piece = style ? `<text:span text:style-name="${style}">${x(run.text)}</text:span>` : x(run.text);
     if (run.href) {
       if (link && link.href !== run.href) close();
@@ -255,7 +268,7 @@ function p(ctx, style, runs = [], opts = {}) {
 function h(ctx, level, runs, opts = {}) {
   const style = `Heading_20_${level}`;
   const name = ctx.styles.para(style, opts);
-  return `<text:h text:style-name="${name}" text:outline-level="${level}">${runsXml(ctx, runs, STYLE_PT[style] * ctx.scale)}</text:h>`;
+  return `<text:h text:style-name="${name}" text:outline-level="${level}">${runsXml(ctx, runs, STYLE_PT[style] * ctx.scale, true)}</text:h>`;
 }
 
 // A heading or tag that is plain text: spaces as a browser shows them, and Greek or Hebrew marked.
