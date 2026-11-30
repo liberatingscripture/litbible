@@ -1,12 +1,13 @@
 // src/scripts/desk/collections/collection-pane.js
 //
-// /desk's Collections pane (STUDY-DESK.md, D13, "A Collections pane on /desk",
-// decisions 26 to 36): the second home of the list (collection-list.js) and
-// of one collection (collection-view.js), beside the /collections page. It
-// has the Sheets pane's shape (decision 26): it opens on the list, a row opens
-// that collection, and "All collections" goes back. Which collection it
-// shows is the layout's (`setPaneCollection`, handed in by desk-panes.js as
-// `getCollection` and `setCollection`), so a reload keeps it.
+// Study's Collections pane (STUDY-DESK.md, D13, "A Collections pane on
+// /desk", decisions 26 to 36): the home of the list (collection-list.js) and
+// of one collection (collection-view.js), as a collection's place and the
+// lists' (since Featherboa's Phase 11e, the only home: the /collections page
+// went). It has the Sheets pane's shape (decision 26): it opens on the list,
+// a row opens that collection, and "All collections" goes back. Which
+// collection it shows is the place's (`getCollection` and `setCollection`,
+// handed in by place-pane.js), so a reload keeps it.
 //
 // It is the views' host (collection-view.js, "The host"), and keeps what only
 // a pane has:
@@ -22,8 +23,6 @@
 //   plain print from Study would print the page, and no "Open on its own
 //   page" (decisions 32 and 36), since the page forwards to this place
 //   (Featherboa's Phase 11d);
-// - the list's "New collection" beside its title (`listHead`, E186), as a
-//   Sheets pane's "New sheet" is;
 // - references that move the leading LIT pane, as a jump, so its bar offers
 //   the way back (decision 29, E168), or open one by E127's rule where none
 //   is open; a sheet in the collection shown in a Sheets pane by the same rule
@@ -105,13 +104,8 @@ export function createCollectionPane({ store, ctx, paneId, getCollection, setCol
     ...viewHost({ store, ctx, base: BASE, chapterText, passageText, parse }),
     root: el,
     idSuffix: paneId,
-    backLabel: "All collections",
     headingTag: "h3",
     headingClass: "desk-sheet__list-title",
-    // The list's title and "New collection" share a row, as a Sheets pane's
-    // "My sheets" and "New sheet" do (E186).
-    listHead: true,
-    newTabLinks: true,
     // Print… prints the collection alone, as a sheet's row prints its copy
     // (collection-print.js, which comes when first pressed).
     print: (id) =>

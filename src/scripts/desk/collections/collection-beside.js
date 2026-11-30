@@ -36,7 +36,7 @@ import { collectionName, collectionRows, holdsItem } from "../../../lib/desk-col
 import { kindWords } from "../../../lib/desk-notebook-place.mjs";
 import { passageReference, sheetName } from "../../../lib/desk-sheet-passages.mjs";
 import { QUIET_KINDS, recordReference } from "../../../lib/desk-store-core.mjs";
-import { make, setWords } from "../dom.js";
+import { follow, make, setWords } from "../dom.js";
 import { glyph } from "../glyphs.js";
 import { fillNoteWords } from "../note-words.js";
 import { colorOf, highlightedWords } from "../record-words.js";
@@ -44,7 +44,7 @@ import { offerRows, partsWords, rowShell, smallLine, versesOf } from "../sheets/
 import { showNotice } from "../undo-bar.js";
 import { collectionHref } from "./add-passage.js";
 import { extras, readChapters } from "./collection-sheet.js";
-import { follow, viewHost } from "./collection-view.js";
+import { viewHost } from "./collection-view.js";
 
 /** How long a change to the notebook waits before the tab is drawn again, so a burst draws once. */
 const REDRAW_MS = 60;

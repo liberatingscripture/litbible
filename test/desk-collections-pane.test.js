@@ -1,4 +1,4 @@
-// /desk's Collections pane (STUDY-DESK.md, D13, "A Collections pane on /desk",
+// Study's Collections pane (STUDY-DESK.md, D13, "A Collections pane on /desk",
 // decisions 26 to 36; step 4 of its order of work), driven in a browser DOM:
 // the list and one collection in a pane, the layout field it keeps, two panes
 // at once, references that move the LIT pane, a sheet shown in a Sheets pane,
@@ -119,13 +119,13 @@ test("the pane opens on the list; a row opens its collection and keeps it in the
   assert.equal(document.activeElement?.dataset.focusKey, `open-${c.id}--p2`, "back on the row it came from");
 });
 
-test("E186: the list's New collection sits beside its title, as a Sheets pane's New sheet does, with or without collections", async () => {
+test("E186: the list's New collection… sits beside its title, as the Sheets list's New sheet… does, with or without collections (CT-03)", async () => {
   await clearAll();
   const p = pane("p2");
   await until(() => title(p) === "Collections", 3000, "the empty list");
   const head = () => p.el.querySelector(".desk-sheet__list-head");
   const words = () => [...head().children].map((n) => n.textContent.trim());
-  assert.deepEqual(words(), ["Collections", "New collection"], "one row, no ellipsis");
+  assert.deepEqual(words(), ["Collections", "New collection…"], "one row, the ellipsis since Phase 11e (CT-03)");
   assert.ok(head().querySelector("button").classList.contains("desk-sheet__btn--primary"));
   assert.equal(p.el.firstElementChild, head(), "the row comes first");
   const form = head().nextElementSibling;
@@ -134,15 +134,15 @@ test("E186: the list's New collection sits beside its title, as a Sheets pane's 
   assert.equal(p.el.querySelector(".collection-page__actions"), null, "no second row of its own");
   await keepCollection("Advent series", [john316()]);
   await until(() => p.el.querySelector(".desk-sheet__sheet"), 3000, "the row");
-  assert.deepEqual(words(), ["Collections", "New collection"]);
+  assert.deepEqual(words(), ["Collections", "New collection…"]);
   assert.equal(head().nextElementSibling.nextElementSibling.className, "desk-sheet__sheets", "the cards under it");
 });
 
-test("E190: the pane's New collection opens its form under the title row, as a Sheets pane's New sheet opens its templates; Create shows the new one here", async () => {
+test("E190: the pane's New collection… opens its form under the title row, as a Sheets pane's New sheet… opens its templates; Create shows the new one here", async () => {
   await clearAll();
   const p = pane("p2");
   await until(() => title(p) === "Collections", 3000, "the list");
-  const fresh = byText(p.el, "button", "New collection");
+  const fresh = byText(p.el, "button", "New collection…");
   click(fresh);
   const form = p.el.querySelector(".collection-page__new");
   assert.equal(document.querySelector(".desk-pick"), null, "no window");
@@ -164,7 +164,7 @@ test("E190: the pane's New collection opens its form under the title row, as a S
   click(byText(p.el, "button", "All collections"));
   await until(() => title(p) === "Collections", 3000, "the list again");
   assert.equal(p.el.querySelector(".collection-page__new").hidden, true, "shut again");
-  assert.equal(byText(p.el, "button", "New collection").classList.contains("desk-sheet__btn--primary"), true);
+  assert.equal(byText(p.el, "button", "New collection…").classList.contains("desk-sheet__btn--primary"), true);
 });
 
 test("a reload shows the collection the layout kept", async () => {
@@ -387,7 +387,7 @@ test("E190: desk:collection-new while the pane shows a collection goes back to t
   assert.equal(document.activeElement, form.querySelector('[data-focus-key="new-name--p2"]'));
   click(byText(form, "button", "Cancel"));
   assert.equal(form.hidden, true);
-  assert.equal(document.activeElement, byText(p.el, "button", "New collection"), "focus on the pane's own button");
+  assert.equal(document.activeElement, byText(p.el, "button", "New collection…"), "focus on the pane's own button");
   assert.equal(title(p), "Collections");
 });
 

@@ -1,6 +1,6 @@
 // Study's Collections pane driven in a browser DOM (D13, step 2; the
 // /collections page, which these tests first drove, went in Featherboa's
-// Phase 11e): the list and the empty list, "New collection," one collection
+// Phase 11e): the list and the empty list, "New collection…," one collection
 // (add a passage, the order switch, headings, moving, Remove, Rename, Delete).
 // Over the real store on fake-indexeddb, with the chapter reader and the
 // passage reader faked, so nothing touches the network.
@@ -93,11 +93,11 @@ const click = (el, init = {}) => el.dispatchEvent(new MouseEvent("click", { bubb
 
 const byText = (root, sel, text) => [...root.querySelectorAll(sel)].find((el) => el.textContent.trim() === text);
 
-test("with no collections the pane says what they are, offers New collection, and links the help in a new tab", async () => {
+test("with no collections the pane says what they are, offers New collection…, and links the help in a new tab", async () => {
   await clearAll();
   const { root, page } = await mount();
   assert.equal(root.querySelector("h3").textContent, "Collections");
-  assert.ok(byText(root, "button", "New collection"));
+  assert.ok(byText(root, "button", "New collection…"));
   assert.match(root.querySelector(".desk-np__intro").textContent, /^A collection gathers your notes, highlights, bookmarks, sheets, and passages for one purpose/);
   const link = [...root.querySelectorAll("a")].find((a) => a.textContent.startsWith("How collections work"));
   assert.equal(link.getAttribute("href"), "/study/help/#collections");
@@ -119,10 +119,10 @@ const type = (input, text) => {
 const primaries = (root) => root.querySelectorAll(".desk-sheet__btn--primary, .desk-editor__save");
 const focused = (el) => document.activeElement === el;
 
-test("E190: New collection opens its form in place under the title row, as a Sheets pane's New sheet opens its templates", async () => {
+test("E190: New collection… opens its form in place under the title row, as a Sheets pane's New sheet… opens its templates", async () => {
   await clearAll();
   const { root, page } = await mount();
-  const fresh = byText(root, "button", "New collection");
+  const fresh = byText(root, "button", "New collection…");
   assert.equal(fresh.getAttribute("aria-expanded"), "false");
   assert.equal(fresh.getAttribute("aria-controls"), newForm(root).id);
   click(fresh);
@@ -143,7 +143,7 @@ test("E190: New collection opens its form in place under the title row, as a She
   // Pressing it again closes the form, focus staying on it.
   click(fresh);
   assert.equal(newForm(root).hidden, true);
-  assert.equal(fresh.textContent, "New collection");
+  assert.equal(fresh.textContent, "New collection…");
   assert.ok(fresh.classList.contains("desk-sheet__btn--primary"));
   assert.ok(focused(fresh), "focus stays on the button");
   page.destroy();
@@ -152,7 +152,7 @@ test("E190: New collection opens its form in place under the title row, as a She
 test("E190: Create makes the collection, description and all, and shows it in the pane with the undo bar", async () => {
   await clearAll();
   const { root, page } = await mount();
-  click(byText(root, "button", "New collection"));
+  click(byText(root, "button", "New collection…"));
   type(field(root, "name"), "Advent series");
   type(field(root, "description"), "Four weeks of waiting");
   click(byText(newForm(root), "button", "Create"));
@@ -166,7 +166,7 @@ test("E190: Create makes the collection, description and all, and shows it in th
   // Back on the list, the form is shut and empty again.
   await page.toList();
   assert.equal(newForm(root).hidden, true);
-  click(byText(root, "button", "New collection"));
+  click(byText(root, "button", "New collection…"));
   assert.equal(field(root, "name").value, "");
   page.destroy();
 });
@@ -174,7 +174,7 @@ test("E190: Create makes the collection, description and all, and shows it in th
 test("E190: Enter in Name creates, and a description left empty is not kept", async () => {
   await clearAll();
   const { root, page } = await mount();
-  click(byText(root, "button", "New collection"));
+  click(byText(root, "button", "New collection…"));
   type(field(root, "name"), "Lent");
   newForm(root).querySelector("form").requestSubmit();
   await until(() => title(root) === "Lent", 3000, "the new collection in the pane");
@@ -186,7 +186,7 @@ test("E190: Enter in Name creates, and a description left empty is not kept", as
 test("E190: an empty name is told so and nothing is written; Cancel and Escape put the form away and forget the words", async () => {
   await clearAll();
   const { root, page } = await mount();
-  const fresh = byText(root, "button", "New collection");
+  const fresh = byText(root, "button", "New collection…");
   click(fresh);
   type(field(root, "name"), "   ");
   newForm(root).querySelector("form").requestSubmit();
@@ -196,15 +196,15 @@ test("E190: an empty name is told so and nothing is written; Cancel and Escape p
   assert.ok(focused(field(root, "name")), "focus stays in Name");
   click(byText(newForm(root), "button", "Cancel"));
   assert.equal(newForm(root).hidden, true);
-  assert.ok(focused(fresh), "focus back on New collection");
-  assert.equal(fresh.textContent, "New collection");
+  assert.ok(focused(fresh), "focus back on New collection…");
+  assert.equal(fresh.textContent, "New collection…");
   click(fresh);
   assert.equal(field(root, "name").value, "", "Cancel forgot the words");
   assert.equal(newForm(root).querySelector(".desk-sheet__problem").textContent, "", "and the problem line");
   type(field(root, "name"), "Pentecost");
   field(root, "name").dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
   assert.equal(newForm(root).hidden, true);
-  assert.ok(focused(fresh), "focus back on New collection");
+  assert.ok(focused(fresh), "focus back on New collection…");
   click(fresh);
   assert.equal(field(root, "name").value, "");
   assert.equal((await collections()).length, 0);
@@ -214,7 +214,7 @@ test("E190: an empty name is told so and nothing is written; Cancel and Escape p
 test("E190: a change elsewhere draws the list again with the form still open, its words kept and focus in its field", async () => {
   await clearAll();
   const { root, page } = await mount();
-  click(byText(root, "button", "New collection"));
+  click(byText(root, "button", "New collection…"));
   type(field(root, "name"), "Holy Week");
   field(root, "description").focus();
   type(field(root, "description"), "Palm Sunday to Easter");

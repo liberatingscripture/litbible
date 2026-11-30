@@ -436,7 +436,7 @@ only switches, color dots and the emblem are round (Featherboa, "Shapes,"
 which changes E141): a Pin, the lock, and a margin note's circle are
 rounded rectangles.
 **`.desk-sheet__btn` takes the kit wherever it is**, inside a sheet or not
-(the collections page, a window, the search's add bar), and on a phone
+(a collection's place, a window, the search's add bar), and on a phone
 showing a shared sheet, which loads `kit.css` with the site and
 `desk-sheet-view.css` for the buttons' size alone. Don't give it a look in
 either file: `desk-sheet-view.css` loads after `kit.css`, so a rule there

@@ -1,6 +1,7 @@
 // src/scripts/desk/collections/collection-view.js
 //
-// One collection (STUDY-DESK.md, D13, mock part b), drawn by both of its homes:
+// One collection (STUDY-DESK.md, D13, mock part b), drawn in Study's
+// Collections pane (collection-pane.js) and on paper (collection-print.js):
 // "‹ All collections", its name and description, its actions (Add ▾,
 // Add to sheet…, Rename…, Print…, Delete), the order switch, and its members,
 // each on a sheet of its own in the Sheets editor's part look (E192), as the
@@ -9,7 +10,10 @@
 // There is no "Make a sheet" (D13, decision 36; BVJ, 2026-11-19): Add to
 // sheet…'s "New sheet" row makes that sheet.
 // Nothing here has a look of its own (decision 25): every class is one the
-// site already has, and styles/pages/collections.css only places them.
+// site already has, and desk.css's "Collections (D13)" section only places
+// them. The view's own classes keep the name of its first home, the
+// /collections page (`collection-page__*`), which went in Featherboa's
+// Phase 11e.
 //
 // What is shown comes from `collectionRows` (desk-collections.mjs) in the
 // collection's own order: Bible order, By type, or My order. Only My order
@@ -32,47 +36,33 @@
 // "Leave it out of this collection" (its id goes into the rule's `except`);
 // the line then counts "1 left out" and brings each back.
 //
-// The host. The page (collection-page.js) and, from step 4 of the pane's order
-// of work, /desk's Collections pane each hand the view and the list
-// (collection-list.js) one object, the shared part of it made by `viewHost`:
+// The host. Study's Collections pane and the copy drawn for paper each hand
+// the view and the list (collection-list.js) one object, the shared part of
+// it made by `viewHost`:
 // - `store`, `ctx` and `base`;
 // - `root`, the host's own element. Everything a view looks for (focus keys,
 //   the button a window gives focus back to) is found inside it, never with
 //   `document.querySelector`, so two Collections panes never answer for each
 //   other;
 // - `idSuffix`, which ids, the order switch's radio name and focus keys carry
-//   (`focusKey`); none on the page, whose keys are the plain words;
-// - `open(id)` and `toList(how)`, which show one collection or the list (they
-//   replace the page's `go(href)`): the page turns them into its address and
-//   history, the pane into its layout field; "‹ All collections" passes
+//   (`focusKey`): the pane's id, or the paper's "print"; with none, the
+//   keys are the plain words;
+// - `open(id)` and `toList(how)`, which show one collection or the list: the
+//   pane keeps them in its layout field; "‹ All collections" passes
 //   `{ asked: true }`, which Study's place turns into a new history entry,
 //   where a list it falls back to (a deletion) takes the entry it had (Q352);
 // - `refresh(focusKeys, { reveal, drawn })`, which draws the view again and
 //   puts focus on the first of those keys that is there; `reveal` scrolls that
 //   row into view (E200), and `drawn` runs as soon as the view is in, before
 //   anything is awaited (E213's hold);
-// - optional: `listHref` and `href(id)`, the list's and a collection's
-//   addresses, which make "‹ Collections" and a row of the list links
-//   (the page); `backLabel`; `headingTag` and `headingClass` for the title;
-//   `newTabLinks`, which opens the help link in a new tab;
-// - optional, for the two homes' differences (D13, decisions 26, 27, 29, 32
-//   and 36): `deskHref(id)`, the page's "Open in Study" link after
-//   its actions (E210); `print(id)`, which Print… runs in place of printing
-//   the page (Study's place: collection-print.js, Phase 11e, Q354), and
-//   `print: false`, which draws no Print… at all (the copy drawn for paper);
-//   and `goHere`, `{ can(member),
+// - optional: `headingTag` and `headingClass` for the title;
+// - optional: `print(id)`, which Print… runs (Study's place: collection-print.js,
+//   Phase 11e, Q354), Print… drawn only where it is given, so the copy drawn
+//   for paper, which sets `print: false`, has none; and `goHere`, `{ can(member),
 //   go(member) }`, which a plain click on a reference (a passage's or a
 //   record's, a sheet's name included) runs in place of following its link,
-//   as My Notes' `goHere` does (BA124). A modified click still opens the page;
-//   and `listHead`, the list's title and "New collection" in one row, as a
-//   Sheets pane's "My sheets" and "New sheet" are (E186), where the page's
-//   "New collection…" sits under its title, as /sheets' "New sheet…" does;
-//   and `listIntro`, the page's short description of the feature under the
-//   list's title, as /sheets has one (E187);
-// - optional, the last line of "Add ▾" (E177; BVJ, 2026-11-19: "On
-//   /collections it should Go to My Notebook. On /desk, it should open the My
-//   Notes pane."): `notebookHref`, the page's "From the Notebook," a link in
-//   this tab to the Notebook's place in Study, or `openNotes()`, the pane's
+//   as Notes' `goHere` does (BA124). A modified click still opens the page;
+// - optional, the last line of "Add ▾" (E177): `openNotes()`, the pane's
 //   "From Notes," which opens a Notes tab beside it;
 // - from `viewHost`: `viewState(id)` (what a view keeps while it is drawn
 //   again: an open form, a heading being renamed), `listState` (the list's
@@ -195,29 +185,16 @@ export const focusKey = (host, name) => (host.idSuffix ? `${name}--${host.idSuff
 export const keyed = (host, name) =>
   host.root?.querySelector(`[data-focus-key="${CSS.escape(focusKey(host, name))}"]`) ?? null;
 
-/** The view's title: the page's h1, or what the host asks for. */
+/** The view's title: an h1 unless the host asks for another heading. */
 export const heading = (host, text) => make(host.headingTag ?? "h1", host.headingClass ?? "sheets-page__title", text);
 
-// A plain click on a link runs in place; a modified one opens a new tab (dom.js).
-export { follow };
-
 /**
- * The way back to the list, with the back icon ("‹ All collections" in Study's
- * pane, its `backLabel`): a link where the host gives the list's address, else a
- * button in the Sheets pane's top row (`desk-sheet__top`), whose spacing puts
- * the title where a sheet's title sits under "‹ All sheets" (the mock).
+ * The way back to the list, "‹ All collections": a button in the Sheets
+ * pane's top row (`desk-sheet__top`), whose spacing puts the title where a
+ * sheet's title sits under "‹ All sheets" (the mock).
  */
 function backTo(host) {
-  const label = host.backLabel ?? "Collections";
-  if (host.listHref) {
-    const back = make("a", "sheets-page__back", label);
-    back.prepend(iconNode("back"));
-    back.href = host.listHref;
-    back.addEventListener("click", (e) => follow(e, () => host.toList({ asked: true })));
-    back.dataset.focusKey = focusKey(host, "back");
-    return back;
-  }
-  const back = button(label, "desk-sheet__btn desk-sheet__btn--quiet");
+  const back = button("All collections", "desk-sheet__btn desk-sheet__btn--quiet");
   back.prepend(iconNode("back"));
   back.addEventListener("click", () => host.toList({ asked: true }));
   back.dataset.focusKey = focusKey(host, "back");
@@ -287,9 +264,9 @@ const nameOfRow = (row) =>
         : recordReference(row.record) || row.record.kind;
 
 /**
- * The view of collection `id`: { nodes, title, focus }. A collection that
- * isn't there (deleted, or another browser's) is a note with the way back,
- * marked `gone`, which Study's pane never draws: it goes to its list (Q352).
+ * The view of collection `id`: { nodes, focus }. A collection that isn't
+ * there (deleted, or another browser's) is a note with the way back, marked
+ * `gone`, which Study's pane never draws: it goes to its list (Q352).
  */
 export async function collectionView(host, id) {
   const records = await host.store.all();
@@ -299,7 +276,7 @@ export async function collectionView(host, id) {
   if (!c) {
     const title = heading(host, "Collection not found");
     const note = make("p", "desk-np__intro", "This collection isn’t in this browser’s notebook. It may have been deleted.");
-    return { nodes: [back, title, note], title: "Collection not found | Liberation and Inclusion Translation", focus: title, gone: true };
+    return { nodes: [back, title, note], focus: title, gone: true };
   }
   const name = collectionName(c);
   const shown = collectionRows(c, records);
@@ -331,28 +308,21 @@ export async function collectionView(host, id) {
   toSheet.setAttribute("aria-haspopup", "dialog");
   const rename = button("Rename…");
   rename.dataset.focusKey = key("rename");
-  const print = button("Print…");
-  print.dataset.focusKey = key("print");
   const del = button("Delete");
   del.dataset.focusKey = key("delete");
   del.setAttribute("aria-label", `Delete ${name}`);
   // Study's place prints the collection alone (`print(id)`, collection-print.js;
-  // Phase 11e, Q354), where a plain print would print Study's page; the page
-  // printed itself, and ended with "Open in Study", in this tab, in the look
-  // of /sheets' "Edit in Study": a green link set apart from the buttons,
-  // since it leaves the page (E210). A copy drawn for paper has none
-  // (`print: false`).
-  if (host.print === false) {
-    actions.append(add, toSheet, rename, del);
-  } else {
-    actions.append(add, toSheet, rename, print, del);
-    if (host.deskHref) {
-      const desk = make("a", "collection-page__desk-link", "Open in Study");
-      desk.href = host.deskHref(id);
-      desk.dataset.focusKey = key("desk");
-      actions.append(desk);
-    }
+  // Phase 11e, Q354), where a plain print would print Study's page. Print… is
+  // drawn only where the host can print it, so the copy drawn for paper
+  // (`print: false`) has none.
+  actions.append(add, toSheet, rename);
+  if (typeof host.print === "function") {
+    const print = button("Print…");
+    print.dataset.focusKey = key("print");
+    print.addEventListener("click", () => host.print(id));
+    actions.append(print);
   }
+  actions.append(del);
   nodes.push(actions);
 
   const form = passageForm(host, c, state, () => {
@@ -437,8 +407,6 @@ export async function collectionView(host, id) {
       },
     });
   });
-
-  print.addEventListener("click", () => (typeof host.print === "function" ? host.print(id) : window.print()));
 
   del.addEventListener("click", async () => {
     let trash = null;
@@ -580,7 +548,7 @@ export async function collectionView(host, id) {
   }
   wireMoves(host, c, members, shown.order);
   nodes.push(members);
-  return { nodes, title: `${name} | Liberation and Inclusion Translation`, focus: title };
+  return { nodes, focus: title };
 }
 
 /* ── My order's gap pills (E196) ────────────────────────────────── */
@@ -787,7 +755,8 @@ function ruleLine(host, c, info) {
  * The lines of a collection's "Add ▾" (E177), from the notebook as the view
  * was drawn (it is drawn again on every change): Passage…, Sheet… and A
  * label's bookmarks… (each disabled, with its reason, where there is nothing
- * to choose), then the host's way to the notebook's list, if it has one.
+ * to choose), then "From Notes" where the host can open a Notes tab beside
+ * it (`openNotes`).
  */
 export function addLines(host, records) {
   const lines = [
@@ -799,8 +768,7 @@ export function addLines(host, records) {
       ? { label: "A label’s bookmarks…", type: "label" }
       : { label: "A label’s bookmarks…", type: "label", disabled: true, why: "no labeled bookmarks yet" },
   ];
-  if (host.notebookHref) lines.push({ label: "From the Notebook", type: "notebook", href: host.notebookHref });
-  else if (host.openNotes) lines.push({ label: "From Notes", type: "notes" });
+  if (host.openNotes) lines.push({ label: "From Notes", type: "notes" });
   return lines;
 }
 

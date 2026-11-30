@@ -5810,14 +5810,15 @@ a.desk-sheet__open {
   }
 }
 
-/* ── Collections (D13): one collection, on its page and in a pane ──────────
-   collection-view.js draws one collection for both of its homes, the
-   /collections/ page and /desk's Collections pane (collection-pane.js), so
-   the rows' rules are here, where both read them; the page's frame (its
-   widths) stays in v2/collections.css. Every look is one the desk already
-   has (decision 25): each member is a sheet in the Sheets editor's part look
-   (.desk-sheet__module's rule, which names it; BVJ, 2026-11-20, E192), and
-   these place things and cut a passage's words, nothing more. */
+/* ── Collections (D13): one collection, in Study's Collections pane ────────
+   collection-view.js draws one collection in Study's Collections pane
+   (collection-pane.js) and on paper (collection-print.js, "A collection on
+   paper" below). Its classes keep the name of its first home, the
+   /collections page (`collection-page__*`), which went in Featherboa's
+   Phase 11e. Every look is one the desk already has (decision 25): each
+   member is a sheet in the Sheets editor's part look (.desk-sheet__module's
+   rule, which names it; BVJ, 2026-11-20, E192), and these place things and
+   cut a passage's words, nothing more. */
 
 /* The actions, in a row that wraps, as the Sheets pane's top row does. */
 .collection-page__actions {
@@ -5825,18 +5826,6 @@ a.desk-sheet__open {
   flex-wrap: wrap;
   gap: 8px;
   margin: 0 0 18px;
-}
-
-/* The page's "Open in Study Desk" is /sheets' "Edit in Study Desk": a green
-   link, not a button, at that bar's size, and set apart from the buttons
-   that act on the collection here, since it leaves the page (E210; BVJ,
-   2026-11-20: "They should match," and of the wider gap, "that's how it
-   should be"). */
-.collection-page__desk-link {
-  align-self: center;
-  margin-left: 1.25rem;
-  color: var(--green-text);
-  font-size: calc(0.95rem * var(--sheet-ui, 1));
 }
 
 /* "Add ▾" (E177): the word and its caret, as /sheets' "Save as ▾" sets them. */
@@ -6141,34 +6130,24 @@ a.desk-sheet__open {
   margin: 0 0 10px;
 }
 
-/* The list's title shares its row with "New collection", as a Sheets pane's
-   "My sheets" does with "New sheet" (E186), so the row gives the room under it. */
+/* The list's title shares its row with "New collection…", as the Sheets
+   list's "Sheets" does with "New sheet…" (E186), so the row gives the room
+   under it. */
 .desk-collections .desk-sheet__list-head > .desk-sheet__list-title {
   margin: 0;
 }
 
-/* "New collection"'s form, opened in place under its button (E190), as New
+/* "New collection…"'s form, opened in place under its button (E190), as New
    sheet's templates are: the chooser's card (.desk-sheet__passage-form) at
-   the chooser's place, under the pane's title row and 0.5rem under the
-   page's button, at the page's chooser width (sheets-page.css). Its fields
-   and buttons are the name window's (name-window.js, `nameForm`). */
+   the chooser's place, under the list's title row. Its fields and buttons
+   are the name window's (name-window.js, `nameForm`). */
 .desk-sheet__passage-form.collection-page__new {
   margin: 0 0 12px;
 }
 
-.collection-page__actions:has(+ .collection-page__new:not([hidden])) {
-  margin-bottom: 0.5rem;
-}
-
-.collection-page__actions + .desk-sheet__passage-form.collection-page__new {
-  max-width: calc(60 * var(--ch));
-  margin-bottom: 18px;
-}
-
 /* Its two fields alike, at the size of the words around them, as the other
-   fields of a pane and of the page are (.desk-sheet__ref input; the page's
-   .desk-np fields). Their edge and fill are the kit's field (E191's white
-   field is the kit's page color now). */
+   fields of a pane are (.desk-sheet__ref input). Their edge and fill are the
+   kit's field (E191's white field is the kit's page color now). */
 .collection-page__new :is(input, textarea).desk-pick__filter {
   padding: 5px 9px;
   font-size: inherit;
@@ -6206,8 +6185,8 @@ a.desk-sheet__open {
 /* A narrow pane (decision 35; BVJ, 2026-11-19): a heading keeps its name on
    its line, with its buttons under it. The pane measures its own width, in
    its own type, so a larger text size turns the rows narrow sooner. At half a
-   window, and on the page, the rows stay as they are. A member's row needs
-   nothing here since E211: its head wraps as a sheet part's does. */
+   window the rows stay as they are. A member's row needs nothing here since
+   E211: its head wraps as a sheet part's does. */
 @supports (container-type: inline-size) {
   .desk-collections {
     container: deskCollection / inline-size;
