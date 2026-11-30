@@ -3609,7 +3609,9 @@ Entered by the run:
   only with its place (a sheet opened from its collection brings the
   collection). Other choice: a list of the reader's sheets or collections
   in the pane. Recommendation: that, in Phase 11, with the Sheets' own
-  chooser.
+  chooser. **Built in 11e** (792decca): “Collection…” and “Sheet…” in the
+  empty pane and in “Open in this pane,” each asking which in the pick
+  window (Q367).
 - **Q313. New sheet… and New collection…** (Phase 9d; ST-65; Q203,
   Q265). The title row's Sheets ▾ and Collections ▾ and the sidebar's
   New… still open their pages in a new tab (/sheets/?new, /collections/).
@@ -4222,6 +4224,34 @@ Entered by the run:
   way in: the sidebar and All sheets the first time, a collection's place
   always, and a sheet in none with one pane. Other choice: a date on each
   member, a change to the format after launch. Recommendation: as built.
+- **Q366. The Sheet tab beside a sheet** (ST-39, ST-67; 18858e3f;
+  `sheets/sheet-beside.js`, `desk-sheet-from-sheet.mjs`). The record says
+  only “Another sheet is there to copy from.” Meanwhile the tab is the
+  Collection tab's twin: its first line, “A sheet to copy from,” over
+  “Open “Echo study”,” the other sheet's place; its rows the other sheet's
+  parts in its order, each cut at three lines, with a small line naming
+  the part as the page does (“John 3:16–17 · Passage · 2 blanks”); and
+  what is chosen goes on by “Add to sheet” or a drag, as copies under new
+  ids, in the other sheet's order. A part already on the sheet word for
+  word isn't added twice, and a second Key terms box never is. The tab
+  changes nothing in the other sheet, which is edited in its own place, so
+  no sheet is edited in two panes at once. Other choices: a second editor
+  beside the first, as the Sheets pane was before 11e, which edits one
+  sheet in two places at once; or the other sheet's page drawn read only,
+  its parts chosen on the page. Recommendation: as built.
+- **Q367. How “Sheet…” and “Collection…” choose** (ST-36, ST-53; Q312;
+  792decca; `chooseHere` in `desk-page.js`). Q312 recommended a list of
+  the reader's sheets or collections in the pane. Meanwhile each opens the
+  window “All sheets…” opens (E154) under the control pressed: every sheet
+  but the place's own and the templates, or every collection, the one
+  changed last first, each with the date it changed, under a filter box.
+  The one picked opens in that pane, or comes forward where it is open
+  already. One window serves both ways in, the empty pane's list and
+  More's “Open in this pane,” which is a menu. With none to list, the bar
+  at the foot says so (“You have no collections yet.”) and no window
+  opens. Other choices: the list drawn in the empty pane itself, which
+  More's menu can't hold; or a menu of the five changed last and “All
+  sheets…,” as “Add to sheet ▸” has. Recommendation: as built.
 
 ## Questions answered before the run
 
@@ -4402,7 +4432,10 @@ with its last commit when done; never delete a line.
   in the commit after; the Collection tab beside a sheet, its rows added or
   dragged onto the page, 81bf5e13, its record, with each way into a sheet's
   place checked (ST-40, ST-41) and the lists' rows set from the left, in
-  the commit after; queue Q340 to Q365)
+  the commit after; another sheet beside a sheet, its parts onto the page,
+  18858e3f, and “Sheet…” and “Collection…” beside a sheet, chosen in the
+  pick window, 792decca, their record, with each place's set checked
+  (ST-35, ST-36, ST-51, ST-55), in the commit after; queue Q340 to Q367)
 - [ ] Phase 12: The Greek in Study
 - [ ] Phase 13: First visit, signing in, status, small screens, and the tours
 - [ ] Phase 14: The launch switch
