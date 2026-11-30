@@ -749,7 +749,9 @@ with their own layouts unchanged below it.
 - "Leader's copy" and "Participant's copy" on the screen; Print…, Share…,
   and a filled Present, then More; the Add row with Page break; New sheet…
   listing the seven templates; present mode in Source Sans 3 and Fraunces,
-  dark, blanks covered until revealed; the Sheets tour rewritten.
+  dark, blanks covered until revealed. The Sheets tour is rewritten with
+  the other tours in Phase 13 (SH-40), since it still runs on /sheets' own
+  list and editor, which go with it.
 - A collection beside a sheet, as the record draws it, and the collection's
   own place.
 - **The phone's shared-sheet viewer** takes all of it in
@@ -783,8 +785,14 @@ with their own layouts unchanged below it.
 - On a phone or tablet, /study says so in one sentence with the two store
   links (question 16), and the account page uses it.
 - **The tours** rewritten for the new frame: "Start here" heading Study
-  until taken, the Study tour, and the Sheets tour (E63).
+  until taken, the Study tour, and the Sheets tour (E63), which moves into
+  Study (SH-40), so /sheets' own list and editor, and
+  `pages/sheets-page.css`'s rules for them, go.
 - The What's New page's Study entry, as a mock-up (Phase 7).
+- **Study's last rules onto the tokens** (Q374), once this phase and
+  Phase 12 have redrawn theirs: every size and spacing value Study's own
+  stylesheets still set off the ten sizes and the nine steps, so the
+  sizes and spacing tests' `LATER` and `LATER_RULE` empty.
 
 ### Phase 14: The merge, unseen (was the launch switch)
 
@@ -4402,6 +4410,34 @@ Entered by the run:
   few weeks of keeping the branch current costs less than building a
   second copy of the site and taking it out again, and the launch then
   changes the site in one step that can be undone at once.
+- **Q374. Study's own rules that no phase redrew are still off the
+  tokens** (SZ-12, SZ-01 to SZ-10; `test/featherboa-sizes.test.js` and
+  `test/featherboa-spacing.test.js`, their `LATER` and `LATER_RULE`).
+  Phases 9 and 11 redrew Study's panes, frame, a sheet's page, the
+  paper, and present mode onto the tokens, but much of `desk.css` (what a
+  tab shows: the LIT's text, Notes, This verse, the cards and windows)
+  and Study's rules elsewhere were never a phase's to redraw. At Phase
+  11's close (eae8e176) they set 257 text sizes off the ten and 607
+  spacing values off the nine steps: `desk.css` 183 and 443,
+  `global.css`'s Study rules 28 and 38, `pages/sheets-page.css` 12 and 44
+  (with 3 radii; it goes in Phase 13), `desk-help.css` 11 and 28,
+  `desk-search.css` 10 and 31, `desk-sheet-view.css` 6 and 10 (the
+  Sheets' buttons' size among them), `desk-sync.css` 4 and 9, and a few
+  in `desk-tab.css`, `search.css`, and `pages/desk-page.css`. No shadow
+  is off (the shapes test reads Study's rules already). The question is
+  whether they come onto the tokens before the launch, in one pass BVJ
+  first sees at Checkpoint B. What the run does meanwhile: plans that
+  pass at the end of Phase 13 (its last bullet), once Phases 12 and 13 have redrawn the Greek's
+  rules and the tours', each value to its nearest step (a tie to the
+  smaller, as Checkpoint A did for the public pages) and each size to its
+  role (a panel's name Label, a caption Small label, fine print Margin, a
+  card's title Subhead), checked at 1440 in both themes and at Extra
+  large in OpenDyslexic, emptying both tests' lists. Other choice: leave
+  them until after the launch, which keeps those parts of Study as they
+  look today and leaves SZ-12 and the ten sizes unmet there; or bring
+  them on part by part as each is touched, which leaves the tests' lists
+  standing. Recommendation: the pass after Phase 13, so Checkpoint B
+  sees Study whole on the tokens.
 
 ## Questions answered before the run
 
@@ -4565,7 +4601,7 @@ with its last commit when done; never delete a line.
   labels, b1d4a319; the place's list, choosing rows, and /notebook
   forwarding, with the old page retired, 664b4526, with Q333 to Q339; the
   note in the margin beside a chosen note waits on Q217)
-- [ ] Phase 11: Sheets, collections, and shared sheets (under way: a
+- [x] Phase 11: Sheets, collections, and shared sheets (a
   sheet drawn as its page, d8d96e1a, scaled and paged, d3a02d19; a sheet's
   faces, 571192f0, with its old fonts cleaned on a copy or a restore,
   abcd50fb; the record, 18f9da74 and 98c1d38d; an undo reaching a part
@@ -4606,7 +4642,13 @@ with its last commit when done; never delete a line.
   and its desk to a tablet's edges, 2feeaea0, their record, with an
   iPhone at 390 in both themes, a broken link, a browser too old, present
   mode, and an iPad at 820 and 1180 checked in headless Chrome, in the
-  commit after; queue Q340 to Q372)
+  commit after; the paper and present mode on the tokens, present mode's
+  controls the kit's plain buttons, and the Share dialog a float, Phase
+  11g, eae8e176, its record, with the strip, the presenter view, and the
+  dialog by day and by night, an iPad's touch strip, and a Letter sheet
+  alone at true size (ST-56) checked in headless Chrome, in the commit
+  after; the Sheets tour moved to Phase 13 with the other tours (SH-40);
+  queue Q340 to Q372, and Q374)
 - [ ] Phase 12: The Greek in Study
 - [ ] Phase 13: First visit, signing in, status, small screens, and the tours
 - [ ] Phase 14: The merge, unseen (the launch switch's list moved to

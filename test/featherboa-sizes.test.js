@@ -14,18 +14,20 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { styleSources, declarations, onPaper, onSlide, unguarded } from "./helpers/featherboa-css.mjs";
 
-/** Stylesheets a later phase redraws: its number. */
+/** Stylesheets a later phase redraws: its number. Study's own come onto the
+ *  ten in the pass at the end of Phase 13 (SITE-FEATHERBOA-BUILD.md, Q374). */
 const LATER = new Map([
-  ["src/styles/desk.css", 9],
-  ["src/styles/pages/desk-help.css", 9],
+  ["src/styles/desk.css", 13],
+  ["src/styles/pages/desk-help.css", 13],
   // /sheets' own list and editor, which only the Sheets tour still shows,
   // until Phase 13 brings the tour into Study (SH-40) and they go.
   ["src/styles/pages/sheets-page.css", 13],
 ]);
 
-/** A rule a later phase redraws, wherever it is: Study's own (Phase 9), its
- *  floating windows (the tour's offer and the Greek's commands, Phase 9), and
- *  its Greek, in search as on /desk (Phase 12). */
+/** A rule a later phase redraws, wherever it is: its Greek, in search as in
+ *  Study (Phase 12), and Study's own and its floating windows (the tour's
+ *  offer and the Greek's commands), in the pass at the end of Phase 13
+ *  (Q374). */
 const LATER_RULE = /\.desk-|\.lit-window|\.greek-|\[lang="grc"\]/;
 
 /** Study's stylesheets a phase has redrawn, held whole: no rule in them

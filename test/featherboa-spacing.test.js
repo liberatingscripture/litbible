@@ -59,9 +59,9 @@ const NEW = [
   "src/styles/desk-sheet-page.css",
 ];
 
-/** Stylesheets a later phase redraws: Study's own and its pages' (Phases 9
- *  to 11), and print, which keeps its points (Phase 8). tokens.css defines
- *  the steps. */
+/** Stylesheets a later phase redraws: Study's own and its pages' (the pass
+ *  at the end of Phase 13, SITE-FEATHERBOA-BUILD.md, Q374), and print,
+ *  which keeps its points (Phase 8). tokens.css defines the steps. */
 const LATER = new Set([
   "src/styles/desk.css",
   "src/styles/pages/desk-help.css",
@@ -72,9 +72,10 @@ const LATER = new Set([
   "src/styles/tokens.css",
 ]);
 
-/** Rules a later phase redraws wherever they are (Study's own, its floating
- *  windows, and its Greek, Phases 9 and 12). The poetry and chiasm indents
- *  are on the scale since BVJ chose them (queue Q193). */
+/** Rules a later phase redraws wherever they are (its Greek, Phase 12;
+ *  Study's own and its floating windows, the pass at the end of Phase 13,
+ *  Q374). The poetry and chiasm indents are on the scale since BVJ chose
+ *  them (queue Q193). */
 const LATER_RULE = /\.desk-|\.lit-window|\.greek-|\[lang="grc"\]/;
 
 /** A margin worked out from the column's, the window's, or the notebook's
