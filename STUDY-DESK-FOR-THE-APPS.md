@@ -243,6 +243,13 @@ because nothing carried them there. This file is what carries them now.
       is made; the page is the website's, and not built yet.
       **The page is built** (2026-11-30, the entry “The page at Android's
       return address for Apple” below), live once its pull request merges.
+    - **Apple, the rest** (BDR, 2026-11-30): **the Services ID is made**,
+      and BDR sent its identifier to BVJ and to the Android session. **The
+      new key is made**, and BDR sent its `.p8` file to BVJ privately; its
+      key id is in the file's name, as Apple gives it. Neither has been tried
+      yet, as far as BDR's Claude knows. The steps BDR was given name
+      `com.litbible.app` as the primary App ID and all three return
+      addresses. The old key stays until BVJ says nothing uses it.
 13. **The eighteen choices sign-in had to make** (asked 2026-11-24, the
     first entry below): `STUDY-DESK-ENCRYPTION.md`, “Still open,” 41 to
     58. Every one was the website's Claude's. **BVJ has said yes to
@@ -701,9 +708,9 @@ is the one to follow. Docs only.
   checked on a Mac with a stand-in for the Keychain.” The words proposed for
   the spec are the same.
 
-**Not answered yet**: ask 27 (#754); asks 6 and 10, the rollback; ask 12,
-Apple's new key, the Services ID, and Google's remaining steps; and
-Android's half of ask 5.
+**Not answered yet**: ask 27 (#754); asks 6 and 10, the rollback; ask 12's
+remaining Google steps (Apple's key and Services ID are made, under ask 12);
+and Android's half of ask 5.
 
 ### 2026-11-30, from the iOS app: one passkey gives the same secret on iPadOS 26.5
 
@@ -959,8 +966,9 @@ advised BDR to look at them once the spare key's wording is in.
 
 **Still to come from BDR**: the rest of ask 21 part 1; asks 6 and 10, the
 rollback; ask 12, Apple's new key, the Services ID, and Google's remaining
-steps; a passkey's secret on iOS 26 (**since seen**: the entry of 2026-11-30
-from the iOS app), and Android's half of ask 5.
+steps (**Apple's two since done**, 2026-11-30, under ask 12); a passkey's
+secret on iOS 26 (**since seen**: the entry of 2026-11-30 from the iOS app),
+and Android's half of ask 5.
 
 ### 2026-11-29, from the apps: draft 3, the reinstall guard, and Android's return address for Apple
 
