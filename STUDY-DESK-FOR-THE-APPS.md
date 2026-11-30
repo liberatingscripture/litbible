@@ -54,7 +54,8 @@ because nothing carried them there. This file is what carries them now.
 4. **Every note marker name either app has ever written**, still asked in
    `STUDY-DESK-FORMAT.md` under kind 2. It matters more now that one marker
    is leaving (below). **iOS answered on 2026-11-24** (the first entry in the
-   list below). Android's answer is still to come.
+   list below). **Android answered on 2026-11-29** (the entry of that date
+   in the list): the seven it has written are all known names.
 5. **Four things only real devices can show**, asked with the spec's
    draft 2 (its “Still open,” 18 to 21), since the website's side can't
    run the apps: whether one passkey gives the same 32-byte secret in the
@@ -66,6 +67,8 @@ because nothing carried them there. This file is what carries them now.
    **The first is answered for iOS** (2026-11-24, the first entry
    below): the same 32 bytes in the iOS app and in Safari on a Mac.
    Android's half, and the other three, are still to come.
+   **Android, 2026-11-29**: not run yet, and what it waits on (the entry
+   of that date in the list).
 6. **BDR, you are second to answer when the service breaks**, after BVJ
    (BVJ, 2026-11-23). Say here if that doesn't work. **How you roll the
    service back is chosen** (BVJ, 2026-11-23: “Let's go with the GitHub
@@ -105,8 +108,8 @@ because nothing carried them there. This file is what carries them now.
    such a record could never be pushed. If neither app has, the format
    will ask the `Z` form of trash records too; if one has, the service
    relaxes its check for a trash record's row instead.
-   **iOS: never** (2026-11-24, the first entry below). Android's answer
-   is still to come.
+   **iOS: never** (2026-11-24, the first entry below). **Android:
+   never** (2026-11-29, the entry of that date in the list).
 9. **The nine choices the service had to make** (asked 2026-11-23 with
    the service, the first entry below): `STUDY-DESK-ENCRYPTION.md`,
    “Still open,” 32 to 40. Each is what the service does today and has
@@ -206,6 +209,10 @@ because nothing carried them there. This file is what carries them now.
       upload key? And does any other build need to use a passkey (a
       debug or internal build)? Its certificate would have to go into
       `assetlinks.json` and into the service's list together.
+    - **Android, the certificates and Google's id** (2026-11-29, the entry
+      of that date in the list): which certificate is which; no test build
+      needs another; and Android's server client id is the website's own
+      client, so there is none to add.
     - **iOS confirmed (a) and (b) from its code** (2026-11-24, the first
       entry below): the bundle id `com.litbible.app` and the team id
       `9KL9F7A3CR`. The Services ID, the key and its id, and the return
@@ -502,6 +509,8 @@ because nothing carried them there. This file is what carries them now.
     each app, please say what it counts today for a bookmark's label, a
     label's name, and a note's body (code points, UTF-16 units, graphemes,
     or bytes), and whether it can count as the format says.
+    **Android answered** (2026-11-29, the entry of that date in the list):
+    it counts nothing today and can count as the format says.
 23. **Answered 2026-11-27: BDR agreed to all four** (the entry of
     2026-11-28 in the list). **The spare key** (asked 2026-11-26). BVJ took
     BDR's level 2 and Claude's picks for the rest. For BDR to confirm, by
@@ -1527,6 +1536,103 @@ app sections of `/privacy` follow from that table (ask 21.2; step SK5).
 request of its own. The spec's “The test vectors” says what version 5
 will add.
 
+### 2026-11-29, Android's answers, from its code, an emulator, and Play Console
+
+**Facts from the Android app, not decisions.** BDR's Android Claude read
+the Android code (`Tester-debug` at `3837bcb`, every branch head, every
+release tag, and the whole history from 2026-04-07) against this repo's
+`main` at `a3fddac9`, and ran the crypto vectors on `feat/notebook-sync`
+at `ed1e790` (the notebook's client; nothing merged, nothing shipped).
+Paths below are the Android repo's, under
+`app/src/main/java/com/litbible/app`. **Nothing here answers an ask for
+BDR's word.** Most of it was written on 2026-11-24 and 2026-11-27 and never
+sent here; what comes from code was checked again today.
+
+**Ask 4, the marker names.** Android has written seven, and only these:
+`note`, `emphasis`, `question`, `heart`, `bookmark`, `lightbulb`, and
+`flame` (`domain/model/NoteType.kt:29-35`). Markers arrived in one commit
+(2026-06-25), and no name has been added, removed, or renamed in any
+release since. **It has never written `ribbon` or `star`, and it still
+writes `bookmark`**: in 1.4.0, which is live, and in 1.5.0's tester builds.
+Its removal is built on a branch and not yet merged; there Android reads
+`bookmark` and `ribbon` as `note` and `star` as `emphasis`, and writes six
+names. Nothing stored is rewritten until the reader next changes that note.
+Only notes made before 2026-06-25 carry no marker (null), all of them on
+test builds before the app's public release (2026-07-17); nothing writes
+`""`, and Android shows a null or unknown marker as `note`. So
+`RENAMED_MARKERS` covers every name Android has written, as long as
+`bookmark` stays in it; and since `marker` is required, Android's mapping
+to the format (not built) must write `note` for a null and for `bookmark`.
+
+**Ask 8, trash times: no.** Android has never written a deletion's time as
+text, in any form, and no Android build has a sync client or an export. A
+deleted mark is its own row with `isDeleted` set and `updatedAt` in whole
+milliseconds (`data/local/dao/AnnotationDao.kt:49`); no version of its
+database (1 to 11) has a deletion-time column, and the Auto Backup file
+holds the same numbers (`data/backup/AnnotationSnapshot.kt:55-57`). Nothing
+on Android stands in the way of the format asking the `Z` form, and
+Android's client will write `deletedAt` fresh in that form. One thing for
+that mapping: a highlight absorbed by a merge is also a row with
+`isDeleted`, and isn't a reader's deletion.
+
+**Ask 5, Android's half: not answered yet.** The tool is built (a debug
+screen that makes a `litbible.net` passkey through Credential Manager and
+shows the secret's fingerprint, and a script that shows the same in
+Chrome). It needs a person: an Android device with a Google account and a
+screen lock, and the same account in Chrome. It has not been run. **Android
+9 to 13**: there is no such device with a Google account here, and a web
+search found nothing from Google on this point either way, so no answer is
+claimed. BDR decides when both are run.
+
+**Ask 12, the certificates.**
+
+- **`D5:FC:11:49:…:30:94:45` is the upload key**, read with `keytool` from
+  a signed release bundle.
+- **`8B:48:D8:26:…:F9:D7:49` is Play's app signing key**, read in Play
+  Console on 2026-11-28. Every build a reader or tester installs from Play
+  carries it, the testing tracks included.
+- **No test build needs a certificate of its own.** A debug build is signed
+  with one Mac's debug key, which should stay out of `assetlinks.json`; a
+  debug build that has to use a passkey is signed with the upload key, by
+  an option in the build.
+- **Google: Android has no client id to add to `GOOGLE_CLIENT_IDS`.**
+  Credential Manager is given the website's "Web application" client
+  (`…7jm3.apps.googleusercontent.com`) as its server client id, so that id
+  should be the token's audience, and the preview already lists it. The
+  three "Android" clients Google asks for (one for each certificate) were
+  made on 2026-11-28 and are never sent to the service. **Not yet tried**:
+  no Google sign-in has been run from Android, so the audience is read from
+  how it is built, not from a token.
+
+**Ask 7's vectors, and 93: version 4 passes.** `NotebookCryptoVectorsTest`
+runs every group of `notebook-crypto-vectors.json`, byte for byte the file
+on `main` (SHA-256 `d95c0806a7df…`): 20 tests, none failing, on a Mac's JVM
+and, the same day, on an Android 17 emulator with Android's own providers.
+The two checks Kotlin doesn't make by default are made:
+
+- **A lone surrogate** is refused when sealing and when opening, as `json`,
+  in a value or a member's name (`data/notebook/crypto/StrictJson.kt:38`).
+- **A holder's `public` must be `d`'s own**, refused at check 2 as `record`
+  (`Holders.kt:126`): the platform signs with `d` and verifies under
+  `public`, which refuses the point with `y` negated too (`P256.kt:109`).
+
+**One difference no vector covers, found today.** On an Android device
+`\d` in a regular expression matches any Unicode digit; on a JVM, as in
+JavaScript, it matches 0 to 9. So on a device Android's `sameInstant` finds
+`2026-11-23T18:35:09.97٨Z` and `2026-11-23T18:35:09.97٨0Z` (the last digit
+is U+0668) the same instant, where the reference says they aren't. It takes
+a holder of the key to make such a record. **Android's to fix, and not
+fixed yet** (`data/notebook/crypto/Rows.kt:37`). The website may want a
+case for it in `openRefused`.
+
+**Ask 22, lengths: Android counts nothing today, for all three.** It has no
+bookmark records and no labels, and a note's body has no limit
+(`ui/reader/components/NoteEditorSheet.kt:438`). **It can count as the
+format says**: `codePointCount` for a label, `length` (UTF-16 units) for a
+note's body, and UTF-8 bytes for sizes. A note longer than 65,536 units can
+exist on an Android phone, and the format doesn't say what a client does
+with one when it first syncs.
+
 ### 2026-11-28, Sign in with Google is on in the preview, and iOS's first sign-ins
 
 `notebook-preview.litbible.net` now takes Sign in with Google (ask 12).
@@ -1674,7 +1780,9 @@ points (“iOS's answers,” 2026-11-24, below) are now in
 `notebook-crypto-vectors.json`. **iOS already does each one**, so its
 runner should pass version 4 unchanged. **Android: please run it**, and
 see the spec's “Still open,” 93, for the two checks Kotlin doesn't make
-by default. No existing case changed. New cases sit among the old ones,
+by default. **Android ran it on 2026-11-29** (the entry of that
+date): it passes, with one difference no vector covers. No existing
+case changed. New cases sit among the old ones,
 so a runner that numbers cases sees later ones move.
 
 - **A leading byte order mark (`EF BB BF`) is dropped** before sealed
