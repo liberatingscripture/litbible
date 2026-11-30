@@ -525,8 +525,8 @@
   button is `--color-press` under `--color-on-press` words, deep green
   under white by day (6.6:1) and the night's press green under dark words.
   What still takes `--green-deep`, fixed in both themes, is a mark that
-  isn't a control (Study's "New" badge, a sheet's meter) and /sheets' own
-  buttons until Phase 11.
+  isn't a control: a sheet's meter. (/sheets' last button of its own, the
+  phone's "Copy link," became the kit's in Phase 11f.)
   `--green-text` and `--link` are `--color-press`: deep green by day and
   #4DD383 by night, for text and links, never a fill under white words,
   which fail on it at night.

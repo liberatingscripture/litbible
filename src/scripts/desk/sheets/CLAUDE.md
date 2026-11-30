@@ -437,12 +437,12 @@ only switches, color dots and the emblem are round (Featherboa, "Shapes,"
 which changes E141): a Pin, the lock, and a margin note's circle are
 rounded rectangles.
 **`.desk-sheet__btn` takes the kit wherever it is**, inside a sheet or not
-(a collection's place, a window, the search's add bar), and on a phone
-showing a shared sheet, which loads `kit.css` with the site and
-`desk-sheet-view.css` for the buttons' size alone. Don't give it a look in
-either file: `desk-sheet-view.css` loads after `kit.css`, so a rule there
-outranks the kit's names (E169 found the same when a scope left buttons
-the color of the page).
+(a collection's place, a window, the search's add bar, /sheets' own
+views), with its size from `desk-sheet-view.css`; a phone showing a shared
+sheet draws the kit's classes themselves (Phase 11f; rule 21). Don't give
+it a look in either file: `desk-sheet-view.css` loads after `kit.css`, so
+a rule there outranks the kit's names (E169 found the same when a scope
+left buttons the color of the page).
 
 ## Rule 18: the Sheets pane
 
@@ -1465,33 +1465,49 @@ M5, M9, S8 and "Order of work", 3k). Four things to know:
   phone or tablet it shows the sheet** (NB6-8): a dynamic import of
   `sheet-page.js`'s `showSharedOnPhone`, the one way desk code reaches a
   phone, with no notebook opened and nothing that saves (Present with
-  taps and no presenter view, Print, Share…); a test holds the gate.
-  **It loads only `desk-sheet-view.css`, never `desk.css` or `boot.js`**
-  (Audit 8, LG8-10; the other stages' stylesheets are
-  `src/scripts/desk/CLAUDE.md`, "Launching"): the highlight tints, a sheet's formatted text
-  (`.desk-rich` and its colors) and the sheets' buttons
-  (`.desk-sheet__btn`), added by `showSharedOnPhone` through
-  `sheet-view-style.js` and by `boot.js` ahead of `desk.css`. So
-  `sheet-page.js` never imports `boot.js` statically: it reads the desk's
-  context from `desk-ctx.js`, and a computer's sheet page loads `boot.js` by
-  `import()` at the start of `start()`. A rule a phone's shared sheet needs
-  goes in `desk-sheet-view.css`; `test/desk-sheet-view-styles.test.js` holds
-  it. **Its browser floor is Safari 16.4 (iOS 16.4)** (BVJ, 2026-11-10,
-  Audit 8 LG8-9; `src/scripts/desk/CLAUDE.md`, "Launching", item 9): the first with a
-  regular expression lookbehind (the reference linker's) and
-  `CompressionStream`. `sheet-share-gate.js` asks `viewerSupported()` before
-  it imports the viewer, and below the floor says the browser is too old,
-  never to check the connection. On a
-  computer without the preview, a link turns it on (`?desk=on#share1.…`),
-  which the head script then forwards to Study's place. /sheets' own view
-  of a shared sheet on a computer (`sharedBanner` in `sheet-page.js`, read
-  only until "Import into my notebook," which turns the page into that
-  sheet's address) is reached no more, and retires with /sheets' editor
-  (SH-06, SH-07). No storage key is added.
-  **Both viewers take Featherboa's look with the rest of the site**
-  (BVJ, 2026-11-27; `SITE-FEATHERBOA.md`, "Shared sheets"), so when it
-  is built, the phone's rules go in `desk-sheet-view.css` too, within
-  its Safari 16.4 floor; until it is built, this holds.
+  taps and no presenter view, Print…, Share…); a test holds the gate.
+  **It is drawn as Study draws a sheet in a narrow pane** (Featherboa's
+  Phase 11f; SH-43 to SH-45; `SITE-FEATHERBOA.md`, "Shared sheets"):
+  "Shared with you." in the look of Study's notice, then the bar, which
+  on a leader link holds "What to share," the kit's row of choices
+  (`scopeChoices`, the participant's copy first, as above), and Present,
+  Print…, and Share… in one row, plain, plain, and filled (Share…, BVJ's
+  layout A; queue Q371). Under it the copy tabs, the kit's, as Study's
+  copies bar (`copyTabs`; one tab on a participant link), whose panel is
+  the paper (queue Q372), and the paper on a tinted desk that runs to the
+  screen's edges, at the margins and edge of Study's reflowed page, the
+  answer key's line quiet above it. Where the viewer can't load, the
+  gate's "Copy link" is the kit's filled button.
+  `test/desk-sheet-phone-viewer-dom.test.js` drives it. **Its own rules
+  are the page's**, in `pages/sheets-page.css` under `.sheets-page--phone`
+  (every visitor to /sheets loads it), and **what it borrows from Study is
+  `desk-sheet-view.css`'s**, the one of Study's stylesheets it loads, never
+  `desk.css` or `boot.js` (Audit 8, LG8-10; the other stages' stylesheets
+  are `src/scripts/desk/CLAUDE.md`, "Launching"): the highlight tints, a
+  sheet's formatted text (`.desk-rich` and its colors), and Literata,
+  added by `showSharedOnPhone` through `sheet-view-style.js` and by
+  `boot.js` ahead of `desk.css`. So `sheet-page.js` never imports
+  `boot.js` statically: it reads the desk's context from `desk-ctx.js`,
+  and a computer's sheet page loads `boot.js` by `import()` at the start
+  of `start()`. `test/desk-sheet-view-styles.test.js` draws the viewer and
+  fails a class it draws that only Study's stylesheets style (SH-46).
+  **Its browser floor is Safari 16.4 (iOS 16.4)** (BVJ, 2026-11-10, Audit
+  8 LG8-9; `src/scripts/desk/CLAUDE.md`, "Launching", item 9): the first
+  with a regular expression lookbehind (the reference linker's) and
+  `CompressionStream`. `sheet-share-gate.js` asks `viewerSupported()`
+  before it imports the viewer, and below the floor says the browser is
+  too old, never to check the connection. **Nothing it draws with may be
+  newer where Safari 16.4 would drop it**, in its stylesheets (the site's,
+  the page's, and `desk-sheet-view.css`) or its code: what only fails to
+  animate there is allowed, and Vite builds the code's syntax for 16.4,
+  save a regular expression's v flag
+  (`test/desk-audit8-j-viewer-floor.test.js`; SH-47). On a computer
+  without the preview, a link turns it on (`?desk=on#share1.…`), which the
+  head script then forwards to Study's place. /sheets' own view of a
+  shared sheet on a computer (`sharedBanner` in `sheet-page.js`, read only
+  until "Import into my notebook," which turns the page into that sheet's
+  address) is reached no more, and retires with /sheets' editor (SH-06,
+  SH-07). No storage key is added.
 
 ## Rule 22: a sheet checked before printing
 

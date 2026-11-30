@@ -60,9 +60,12 @@ if (typeof shared === "string" && shared && box && document.documentElement.data
   /** The phone's way out when the sheet's code didn't load: reload or update, or take the link elsewhere. */
   function couldNotLoad(why) {
     p.textContent = why;
+    // The kit's filled button (Featherboa's Phase 11f; SH-45): the one
+    // thing left to do here. kit.css comes with the site, so it needs none
+    // of the desk's styles.
     const copy = document.createElement("button");
     copy.type = "button";
-    copy.className = "sheets-page__copy-link";
+    copy.className = "kit-btn kit-btn--filled sheets-page__copy-link";
     copy.textContent = "Copy link";
     const status = document.createElement("span");
     status.setAttribute("role", "status");

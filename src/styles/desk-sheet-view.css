@@ -8,8 +8,9 @@
    loads the desk, adds this file alone (sheets/sheet-view-style.js) rather
    than all of desk.css, about 200 KB, for these few rules. Every desk page
    adds it too, ahead of desk.css (boot.js), so the editor's rules there
-   still come after these. A rule a shared sheet needs on a phone goes here;
-   test/desk-sheet-view-styles.test.js holds the split.
+   still come after these. What a shared sheet on a phone borrows from Study
+   goes here; the phone's own page is pages/sheets-page.css's (Featherboa's
+   Phase 11f). test/desk-sheet-view-styles.test.js holds the split.
 
    The reader's highlight tints are here as well, since a sheet's backgrounds
    are the same tints (desk.css, "Highlights", uses them for the page). */
@@ -380,9 +381,10 @@
 /* ── The sheets' buttons ─────────────────────────────────────── */
 
 /* The kit draws them (kit.css, by name: the filled level takes the primary,
-   danger Delete, and plain the rest), here and on a phone showing a shared
-   sheet, which loads kit.css with the site. Only their size is here, which
-   the Sheets' text size scales (--sheet-ui), until Phase 11 redraws them. */
+   danger Delete, and plain the rest), in Study and on /sheets' own views; a
+   phone showing a shared sheet draws the kit's classes themselves since
+   Featherboa's Phase 11f. Only their size is here, which the Sheets' text
+   size scales (--sheet-ui), until Phase 11 redraws them. */
 .desk-sheet__btn {
   padding: 4px 10px;
   font-size: calc(0.8125rem * var(--sheet-ui, 1));

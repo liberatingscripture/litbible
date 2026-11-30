@@ -334,7 +334,7 @@ test("on a phone, a participant link with the key shows it and is forwarded as i
   const phone2 = document.createElement("div");
   document.body.append(phone2);
   await showSharedOnPhone(phone2, leader);
-  const labels = [...phone2.querySelectorAll('input[name="sheet-phone-share-scope"]')].map((r) => r.parentElement.textContent.trim());
+  const labels = [...phone2.querySelectorAll('[role="radio"][data-scope]')].map((r) => r.textContent.trim());
   assert.deepEqual(labels, ["Participant’s copy", "Leader’s copy"]);
   byText(phone2, "Share…").click();
   await until(() => shared.length === 2, 5000, "the second share");

@@ -72,10 +72,13 @@
 //   from a mock): the one way the desk's code reaches a phone.
 //   sheet-share-gate.js imports this file there for a shared link alone and
 //   calls `showSharedOnPhone`, which never opens the notebook. The sheet is
-//   shown to read, with Present (no presenter view; taps step it), Print and
-//   Share… (the phone's share sheet, with the same link) in one row that
+//   shown to read, with Present (no presenter view; taps step it), Print…
+//   and Share… (the phone's share sheet, with the same link) in one row that
 //   scrolls with the page. Nothing that saves: no Import, Copy, Save as, or
-//   link to the desk, and no paper, code or answer key choices.
+//   link to the desk, and no paper, code or answer key choices. Since
+//   Featherboa's Phase 11f it is drawn as Study draws a sheet in a narrow
+//   pane: the kit's buttons, the copy tabs over the paper, and the paper on
+//   a tinted desk (`copyTabs`, `scopeChoices`; sheets-page.css).
 // - **The Sheets tour runs here too** (STUDY-DESK-FIXES.md E63; BVJ,
 //   2026-11-09), acting on this page's own list, editor and versions view
 //   through the host at the end of this file (`tourHost`). The tour itself is
@@ -520,6 +523,109 @@ function lineUpChecks(bar, rows, checks) {
 }
 
 /**
+ * The copy tabs over a phone's paper (Phase 11f; SH-44): the kit's tabs, as
+ * Study's copies bar draws them (`copiesBar` in sheet-editor.js), one for each
+ * copy the link holds, so a participant link names its one copy too. One Tab
+ * stop; the arrows, Home, and End choose. `panel` is the paper's box, the
+ * tabs' panel, and `choose(key)` draws the copy chosen.
+ */
+function copyTabs(copies, current, panel, choose) {
+  const row = make("div", "kit-tabs sheets-page__copies");
+  row.setAttribute("role", "tablist");
+  row.setAttribute("aria-label", "Which copy the page shows");
+  const tabs = copies.map((key) => {
+    const tab = make("button", "kit-tab", COPY_NAMES[key]);
+    tab.type = "button";
+    tab.id = `sheetsPageCopy-${key}`;
+    tab.dataset.copy = key;
+    tab.setAttribute("role", "tab");
+    tab.setAttribute("aria-controls", panel.id);
+    tab.addEventListener("click", () => pick(key));
+    return tab;
+  });
+  let shown = current;
+  const mark = () => {
+    for (const tab of tabs) {
+      const on = tab.dataset.copy === shown;
+      tab.setAttribute("aria-selected", String(on));
+      tab.tabIndex = on ? 0 : -1;
+    }
+    panel.setAttribute("aria-labelledby", `sheetsPageCopy-${shown}`);
+  };
+  const pick = (key) => {
+    if (key === shown) return;
+    shown = key;
+    mark();
+    choose(key);
+  };
+  row.addEventListener("keydown", (e) => {
+    const at = tabs.indexOf(document.activeElement);
+    if (at < 0 || e.altKey || e.ctrlKey || e.metaKey) return;
+    const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: tabs.length - 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    const next = tabs[(to + tabs.length) % tabs.length];
+    pick(next.dataset.copy);
+    next.focus();
+  });
+  row.append(...tabs);
+  mark();
+  return row;
+}
+
+/**
+ * What a phone's Share… sends from a leader link (Audit 8 decision 5): the
+ * kit's row of choices (Phase 11f; SH-45), one value, as the Display tray's
+ * rows are: one Tab stop, and the arrows, Home, and End choose as they move.
+ * Its label is the Share dialog's, "What to share." `choose(value)` keeps it.
+ */
+function scopeChoices(current, choose) {
+  const box = make("div", "sheets-page__scope");
+  const label = make("span", "sheets-page__scope-label", "What to share");
+  label.id = "sheetsPageScopeLabel";
+  const group = make("div", "kit-choices");
+  group.setAttribute("role", "radiogroup");
+  group.setAttribute("aria-labelledby", label.id);
+  const radios = SHARE_SCOPE_NAMES.map(([value, name]) => {
+    const radio = make("button", "kit-tab", name);
+    radio.type = "button";
+    radio.dataset.scope = value;
+    radio.setAttribute("role", "radio");
+    radio.addEventListener("click", () => pick(value));
+    return radio;
+  });
+  let chosen = current;
+  const mark = () => {
+    for (const radio of radios) {
+      const on = radio.dataset.scope === chosen;
+      radio.setAttribute("aria-checked", String(on));
+      radio.tabIndex = on ? 0 : -1;
+    }
+  };
+  const pick = (value) => {
+    if (value === chosen) return;
+    chosen = value;
+    mark();
+    choose(value);
+  };
+  group.addEventListener("keydown", (e) => {
+    const at = radios.indexOf(document.activeElement);
+    if (at < 0 || e.altKey || e.ctrlKey || e.metaKey) return;
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    const to = step ? at + step : { Home: 0, End: radios.length - 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    const next = radios[(to + radios.length) % radios.length];
+    pick(next.dataset.scope);
+    next.focus();
+  });
+  group.append(...radios);
+  box.append(label, group);
+  mark();
+  return box;
+}
+
+/**
  * The sheet's page: its toolbar and the copy on screen. `shared` is the scope
  * of a sheet someone shared ("leader" or "participant"), which is shown read
  * only with "Import into my notebook"; absent for the reader's own.
@@ -552,7 +658,7 @@ async function drawSheet(root, { sheet, store, view = null, shared = null, share
 
   const bar = make("div", "sheets-page__bar");
   bar.setAttribute("role", "group");
-  bar.setAttribute("aria-label", phone ? "Which copy, presenting, printing, and sharing" : "Which copy, paper, and printing");
+  bar.setAttribute("aria-label", phone ? "Presenting, printing, and sharing" : "Which copy, paper, and printing");
   const back = make("a", "sheets-page__back", "All sheets");
   back.prepend(iconNode("back"));
   back.href = `${BASE}sheets/`;
@@ -620,9 +726,11 @@ async function drawSheet(root, { sheet, store, view = null, shared = null, share
     history.pushState(null, "", `${BASE}sheets/?id=${encodeURIComponent(id)}&view=edit`);
     route(root, store);
   });
-  const present = button("Present");
+  // A phone's three are the kit's (Phase 11f; SH-45): Present and Print…
+  // plain, and Share… the one filled, as BVJ's layout A had it (queue Q371).
+  const present = button("Present", phone ? "kit-btn kit-btn--plain" : undefined);
   present.title = "Show this sheet to a room, full screen, one part at a time";
-  const print = button("Print");
+  const print = phone ? button("Print…", "kit-btn kit-btn--plain") : button("Print");
   const word = button("Copy");
   word.prepend(copyGlyph());
   // The visible "Copy" opens the name, and its description says what is copied.
@@ -630,7 +738,7 @@ async function drawSheet(root, { sheet, store, view = null, shared = null, share
   word.title = "Copy what’s on screen, with its headings, italics, and notice, to paste into Word, Google Docs, or Pages";
   const status = make("span", "sheets-page__status");
   status.setAttribute("role", "status");
-  const share = button("Share…", phone ? "desk-sheet__btn desk-sheet__btn--primary" : "desk-sheet__btn");
+  const share = button("Share…", phone ? "kit-btn kit-btn--filled" : "desk-sheet__btn");
   share.title = phone ? "Send this sheet’s link with your phone’s share sheet" : "Send this sheet to someone as a link or a file";
   // Present is hidden and Share left out on a shared sheet, so theirs are not
   // written (SH6-11); a phone shows both, and has no Copy.
@@ -653,12 +761,12 @@ async function drawSheet(root, { sheet, store, view = null, shared = null, share
   // A leader link forwarded from a phone goes as the participant's copy
   // unless the reader says otherwise (BVJ, 2026-11-10, Audit 8 decision 5).
   let phoneScope = "participant";
-  const phoneScopeChoice = phone && shared === "leader"
-    ? choices("sheet-phone-share-scope", "Share", SHARE_SCOPE_NAMES, phoneScope, (v) => { phoneScope = v; })
-    : null;
+  const phoneScopeChoice = phone && shared === "leader" ? scopeChoices(phoneScope, (v) => { phoneScope = v; }) : null;
   if (phone) {
+    // What Share… sends, then the three buttons; the copy tabs stand over
+    // the paper instead, as Study's copies bar does (Phase 11f; queue Q372).
     root.classList.add("sheets-page--phone");
-    bar.append(...(copies.length > 1 ? [copyChoice] : []), ...(phoneScopeChoice ? [phoneScopeChoice] : []), actions, ...hints);
+    bar.append(...(phoneScopeChoice ? [phoneScopeChoice] : []), actions, ...hints);
   } else {
     // Two rows and a column (BVJ, 2026-11-11): what to show (the choices),
     // then what to do with it (the buttons, the desk link after Share…), and
@@ -695,7 +803,24 @@ async function drawSheet(root, { sheet, store, view = null, shared = null, share
   // A shared sheet's key came with the link (E122): its reader is told only where it prints.
   const keyNote = make("p", "sheets-page__key-note", shared ? "The answer key prints as the last page." : "The answer key prints as the last page. Hold it back if you want the group to fill in the blanks first.");
   keyNote.hidden = true;
-  root.replaceChildren(...(shared && !demo ? [sharedBanner(root, sheet, store, shared, { phone, answerKey: sharedKey })] : []), bar, checkBox, leaksBox, keyNote, paperBox);
+  const banner = shared && !demo ? [sharedBanner(root, sheet, store, shared, { phone, answerKey: sharedKey })] : [];
+  if (phone) {
+    // The paper on a tinted desk, the copy tabs over it, as Study draws a
+    // sheet in a narrow pane (SITE-FEATHERBOA.md, "Shared sheets"): the
+    // answer key's line quiet on the desk above the page. The paper's box is
+    // the tabs' panel.
+    paperBox.id = "sheetsPagePaper";
+    paperBox.setAttribute("role", "tabpanel");
+    const tabs = copyTabs(copies, copy, paperBox, (v) => {
+      copy = v;
+      draw();
+    });
+    const desk = make("div", "sheets-page__desk");
+    desk.append(keyNote, paperBox);
+    root.replaceChildren(...banner, bar, tabs, checkBox, leaksBox, desk);
+  } else {
+    root.replaceChildren(...banner, bar, checkBox, leaksBox, keyNote, paperBox);
+  }
   // A sheet marked commercial asks before it leaves the page when it goes
   // beyond the commercial terms, and never blocks (E94; commercial-confirm.js).
   // A shared sheet and the tour's are not the reader's project.

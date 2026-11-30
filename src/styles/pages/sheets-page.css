@@ -14,7 +14,9 @@
    take away the toolbar and the notices. */
 
 .sheets-page {
-  padding: clamp(1.5rem, 3vw, 2.5rem) clamp(1rem, 4vw, 2rem) 5rem;
+  /* The page's side margin, which a phone's desk runs out to (below). */
+  --sheets-page-gutter: clamp(1rem, 4vw, 2rem);
+  padding: clamp(1.5rem, 3vw, 2.5rem) var(--sheets-page-gutter) 5rem;
   max-width: calc(90 * var(--ch));
   margin: 0 auto;
   /* The Display tray's text size reaches this page's own words (E101): the
@@ -182,24 +184,30 @@
 }
 
 
-/* A shared sheet on a phone or tablet (Audit 6, NB6-8; BVJ picked the mock's
-   layout A): the Version choice, then Present, Print and Share… sharing one
-   row under the banner, scrolling away with the page. */
+/* A shared sheet on a phone or tablet (Audit 6, NB6-8, BVJ's layout A;
+   Featherboa's Phase 11f, SH-43 to SH-45): the banner, then what Share…
+   sends (a leader link's alone) and the three buttons, the kit's, with no
+   box around them; then the copy tabs over the paper, which lies on a
+   tinted desk from edge to edge, as Study draws a sheet in a narrow pane
+   (desk-sheet-page.css). It all scrolls away with the page, and the desk
+   runs down to the notice under it. */
+.sheets-page--phone {
+  padding-bottom: 0;
+}
+
 .sheets-page--phone .sheets-page__bar {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0.6rem;
-  padding: 0.6rem 0.75rem;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+  padding: 0;
+  border-radius: 0;
+  background: none;
 }
 
-.sheets-page--phone .sheets-page__actions {
-  margin-left: 0;
-}
-
-.sheets-page--phone .sheets-page__actions .desk-sheet__btn {
+/* The three share their row evenly, none narrower than its words: one too
+   wide for its share takes a line of its own. */
+.sheets-page--phone .sheets-page__actions > .kit-btn {
   flex: 1 1 0;
-  min-height: 44px;
-  font-size: calc(0.95rem * var(--sheet-ui, 1));
+  min-width: max-content;
 }
 
 .sheets-page--phone .sheets-page__status:empty {
@@ -210,8 +218,69 @@
   flex-basis: 100%;
 }
 
-.sheets-page--phone .sheet-copy {
-  padding: 1.25rem 1rem;
+/* What Share… sends: its label in the look of the Display tray's legends,
+   then the kit's row of choices. */
+.sheets-page__scope {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+.sheets-page__scope-label {
+  color: var(--color-text-2);
+  font-family: var(--font-control);
+  font-size: var(--size-label);
+  font-weight: 700;
+  line-height: var(--leading-label);
+}
+
+/* The copy tabs and the desk run to the screen's edges, the tabs' hairline
+   over the desk's tint. */
+.sheets-page--phone .sheets-page__copies,
+.sheets-page--phone .sheets-page__desk {
+  margin-inline: calc(-1 * var(--sheets-page-gutter));
+}
+
+.sheets-page--phone .sheets-page__copies {
+  padding-inline: var(--sheets-page-gutter);
+}
+
+.sheets-page__desk {
+  padding: var(--space-5) var(--space-4) var(--space-7);
+  background: var(--color-tint-strong);
+}
+
+/* The answer key's line (E122), quiet on the desk above the page, as
+   Study's is. */
+.sheets-page__desk > .sheets-page__key-note {
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--color-text-2);
+  font-size: calc(var(--size-label) * var(--sheet-ui, 1));
+  line-height: var(--leading-label);
+}
+
+/* The banner is the app's note, as Study's "Shared with you." over a
+   shared sheet is (desk.css, .desk-sheet__about). */
+.sheets-page--phone .sheets-page__shared {
+  margin-bottom: var(--space-4);
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text-2);
+  font-size: calc(0.875rem * var(--sheet-ui, 1));
+}
+
+@media screen {
+  /* The page as Study reflows it in a narrow pane (desk-sheet-page.css):
+     white, its words at true size, a hairline for its edge in place of a
+     shadow. On paper the copy's own print rules hold (sheet-copy.css). */
+  .sheets-page--phone .sheet-copy {
+    padding: 24pt 18pt;
+    box-shadow: 0 0 0 1px rgba(29, 35, 28, 0.16);
+  }
 }
 
 /* ── The paper's box: the copy in it is sheet-copy.css's ──────────────── */
@@ -235,7 +304,7 @@
   margin: 0 0 1rem;
   padding: 0.75rem 1rem;
   border-left: 3px solid var(--green-text);
-  border-radius: 0 8px 8px 0;
+  border-radius: 0 var(--radius-press) var(--radius-press) 0;
   background: rgba(var(--ink-rgb), 0.05);
   line-height: 1.5;
 }
@@ -284,7 +353,7 @@
   margin: 0 0 1rem;
   padding: 0.6rem 1rem;
   border-left: 3px solid var(--green-text);
-  border-radius: 0 8px 8px 0;
+  border-radius: 0 var(--radius-press) var(--radius-press) 0;
   background: rgba(var(--ink-rgb), 0.05);
   font-size: calc(0.95rem * var(--sheet-ui, 1));
   line-height: 1.5;
@@ -322,10 +391,9 @@
 }
 
 /* ── Sharing (3k; STUDY-DESK.md, S8) ───────────────────────────────────
-   "Shared with you" above a shared sheet, "Open a shared file" under the
-   list, and the phone's "Copy the link" (sheet-share-gate.js, which runs
-   without desk.css, so its button is styled here). The Share dialog is
-   sheet-copy.css's. */
+   "Shared with you" above a shared sheet and "Open a shared file" under the
+   list. The phone's "Copy link" (sheet-share-gate.js) is the kit's filled
+   button, and the Share dialog is sheet-copy.css's. */
 
 .sheets-page__shared {
   display: flex;
@@ -336,7 +404,7 @@
   padding: 0.75rem 1rem;
   border-left: 3px solid var(--green-text);
   background: rgba(var(--ink-rgb), 0.05);
-  border-radius: 0 8px 8px 0;
+  border-radius: 0 var(--radius-press) var(--radius-press) 0;
   line-height: 1.5;
 }
 
@@ -381,22 +449,6 @@
   gap: 0.5rem 0.75rem;
 }
 
-
-.sheets-page__copy-link {
-  padding: 0.5rem 1rem;
-  border: 0;
-  border-radius: 8px;
-  background: var(--green-deep);
-  color: #fff;
-  font: inherit;
-  font-family: var(--font-control);
-  cursor: pointer;
-}
-
-.sheets-page__copy-link:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-}
 
 /* The copy glyph on the Copy button (E36), set on the text's line. */
 .sheets-page__copy-glyph {
@@ -511,6 +563,7 @@
   }
 
   .sheets-page__bar,
+  .sheets-page__copies,
   .sheets-page__check,
   .sheets-page__leaks,
   .sheets-page__key-note,
@@ -518,6 +571,13 @@
   .sheets-page__title,
   .sheets-page__intro {
     display: none !important;
+  }
+
+  /* A phone's desk is the screen's: on paper the copy is the page. */
+  .sheets-page__desk {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: none !important;
   }
 
   .sheets-page__paper {
