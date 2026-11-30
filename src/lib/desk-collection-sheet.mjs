@@ -255,7 +255,8 @@ function lookup(chapters) {
   return () => null;
 }
 
-function jsonBytes(value) {
+/** A value's size as JSON, in bytes, as a sheet's limit counts it (Infinity for one that can't be written). */
+export function jsonBytes(value) {
   try {
     return new TextEncoder().encode(JSON.stringify(value)).length;
   } catch {
@@ -263,8 +264,11 @@ function jsonBytes(value) {
   }
 }
 
-/** Room left for the sheet's own fields to change as it is written (its title, `modified`, `client`). */
-const SIZE_MARGIN = 2048;
+/**
+ * Room left for the sheet's own fields to change as it is written (its
+ * title, `modified`, `client`). desk-sheet-from-sheet.mjs fits by it too.
+ */
+export const SIZE_MARGIN = 2048;
 
 /**
  * The parts a collection becomes on a sheet, in the collection page's order,

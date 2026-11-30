@@ -112,7 +112,7 @@ import { recordHref, recordReference } from "../../../lib/desk-store-core.mjs";
 import { undoEntry } from "../history.js";
 import { recordRow } from "../record-rows.js";
 import { showNotice, showUndo } from "../undo-bar.js";
-import { buttons, make } from "../dom.js";
+import { buttons, follow, make } from "../dom.js";
 import { setTip } from "../../tip.js";
 import { plural } from "../desk-text.js";
 import { parseReference } from "../../search-core.js";
@@ -121,6 +121,10 @@ import { labelsToAdd, openAddLabels, openAddSheet, sheetsToAdd } from "./add-rec
 import { alsoInside } from "./add-passage.js";
 import { openAddToSheet } from "./collection-sheet.js";
 import { openNameWindow } from "./name-window.js";
+// A passage's words as a scripture page sets them, or null when they can't be
+// read (E171; BVJ, 2026-11-19): its paragraphs and poetry lines, italics, and
+// verse numbers, with no footnote letters. A test may hand back plain text.
+import { readPassageWords } from "../sheets/offer-rows.js";
 
 const button = buttons("desk-sheet__btn");
 
@@ -144,28 +148,6 @@ async function readChapterText(bookKey, chapter) {
     const source = await loadChapterPage(bookKey, chapter);
     return source.textBox ? source.anchorText() : null;
   } catch (_) {
-    return null;
-  }
-}
-
-/**
- * The words of `where` ({ bookKey, chapter, verse, endVerse }) as a scripture
- * page sets them, or null when they can't be read (E171; BVJ, 2026-11-19): an
- * element holding its paragraphs and poetry lines, italics, and verse
- * numbers, with no footnote letters (`passageWords` drops them when asked to
- * keep none). A test may hand back plain text instead.
- */
-async function readPassageWords(where) {
-  try {
-    const { readPassage, passageWords } = await import("../sheets/sheet-lit.js");
-    const m = { bookKey: where.bookKey, chapter: where.chapter, verse: where.verse, endVerse: where.endVerse };
-    const view = await readPassage(m);
-    if (!view.ok) return null;
-    // passageWords gives { el, base }: the words are its element.
-    return passageWords(view, m)?.el ?? null;
-  } catch (err) {
-    // Said aloud: a quiet failure here once hid that no live words were ever read.
-    console.error("Study: a collection's passage couldn’t be read", err);
     return null;
   }
 }
@@ -215,12 +197,8 @@ export const keyed = (host, name) =>
 /** The view's title: the page's h1, or what the host asks for. */
 export const heading = (host, text) => make(host.headingTag ?? "h1", host.headingClass ?? "sheets-page__title", text);
 
-/** A plain click on a link runs `run` in place; a modified one is left to the browser (a new tab). */
-export function follow(e, run) {
-  if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
-  e.preventDefault();
-  run();
-}
+// A plain click on a link runs in place; a modified one opens a new tab (dom.js).
+export { follow };
 
 /**
  * "My collections" with the back icon: a link where the host gives the list's address, else a

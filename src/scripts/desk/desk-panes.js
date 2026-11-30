@@ -22,11 +22,11 @@
 //   the LIT tab beside it (3m, SD-42). It stands alone, and keeps only its
 //   question and the tab of results chosen (Q211; the pane's `getSearch`
 //   and `setSearch`).
-// - beside a sheet (Phase 9d), a Sheet tab is another sheet to copy from
-//   (sheets/sheet-pane.js), keeping the one chosen in it (`pane.setRecord`),
-//   and a Collection tab a collection's rows to put on the sheet
-//   (collections/collection-beside.js; Phase 11e), each showing the record
-//   the tab keeps (`pane.record`).
+// - beside a sheet (Phase 11e), a Sheet tab is another sheet's parts to copy
+//   onto it (sheets/sheet-beside.js; ST-39), and a Collection tab a
+//   collection's rows to put on it (collections/collection-beside.js), each
+//   showing the record the tab keeps (`pane.record`) and choosing rows as
+//   sheets/offer-rows.js does.
 // Sheets and collections are places of their own (ST-65, Phase 9d), whose
 // own panes are place-pane.js's; the Notebook place's is its list
 // (notebook-list.js, Phase 10).
@@ -49,7 +49,7 @@ import { createLitPane } from "./lit-pane.js";
 import { openNoteEditor } from "./note-editor.js";
 import { createPassageBar } from "./passage-bar.js";
 import { createSearchPane } from "./search-pane.js";
-import { createSheetPane } from "./sheets/sheet-pane.js";
+import { createSheetBeside } from "./sheets/sheet-beside.js";
 import { createCollectionBeside } from "./collections/collection-beside.js";
 import { createGreekTab } from "./tab-greek.js";
 import { createMineTab } from "./tab-mine.js";
@@ -450,25 +450,24 @@ function mountLit(body, env, pane) {
 }
 
 /**
- * Another sheet beside a sheet (Phase 9d): the Sheets pane at the sheet the
- * tab keeps. Its list is the pane's own to show; a sheet opened from it is
- * kept with the tab, so a reload shows it again.
+ * Another sheet beside a sheet (Featherboa's Phase 11e; ST-39, ST-67):
+ * sheets/sheet-beside.js at the sheet the tab keeps, there to copy from. Its
+ * parts are chosen and put on the place's sheet (`env.sheetHere`, the
+ * sheet's editor), by its foot bar or a drag onto the page; it edits
+ * nothing, and "Open “Echo study”" goes to the other sheet's place
+ * (`env.openSheet`), where it is edited.
  */
 function mountSheet(body, env, pane) {
   body.classList.add("desk-pane__body--fill");
-  const sheet = createSheetPane({
+  const view = createSheetBeside({
     store: env.store,
-    ctx: env.ctx,
     paneId: pane.id,
     getSheet: () => pane.record?.() ?? null,
-    setSheet: (id) => {
-      if (id) pane.setRecord?.(id);
-    },
-    showPassage: env.showPassage,
+    sheetHere: env.sheetHere,
+    openSheet: env.openSheet,
   });
-  body.append(sheet.el);
-  // The editor, for the Sheets tour (E63), which acts through it.
-  return { destroy: () => sheet.destroy(), editor: sheet.editor };
+  body.append(view.el);
+  return { focus: () => view.focus(), destroy: () => view.destroy() };
 }
 
 /**

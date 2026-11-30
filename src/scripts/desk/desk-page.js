@@ -1479,6 +1479,8 @@ async function start() {
     },
     // A collection's place, from its tab's "Open Wilderness" (ST-43).
     showCollection: (id) => goToPlace({ kind: "collection", id }, { focus: true }),
+    // A sheet's place, from the Sheet tab's "Open “Echo study”" (ST-39).
+    openSheet: (id) => goToPlace({ kind: "sheet", id }, { focus: true }),
   };
 
   // ---- the places (Phase 9d) ----

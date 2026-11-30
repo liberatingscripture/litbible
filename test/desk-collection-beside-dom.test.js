@@ -45,9 +45,10 @@ globalThis.fetch = window.fetch = async (url) => {
   );
 };
 
-const { createCollectionBeside, LEDE_IN, LEDE_OUT, nothingWords, plainWords } = await import(
+const { createCollectionBeside, LEDE_IN, LEDE_OUT, nothingWords } = await import(
   "../src/scripts/desk/collections/collection-beside.js"
 );
+const { plainWords } = await import("../src/scripts/desk/sheets/offer-rows.js");
 const { OFFER_TYPE, holdOffer, offerHeld, releaseOffer, takeOffer } = await import("../src/scripts/desk/sheets/sheet-offers.js");
 const { openStore } = await import("../src/scripts/desk/store.js");
 const { createHistory, undoEntry } = await import("../src/scripts/desk/history.js");
@@ -141,7 +142,7 @@ const rowsOf = (t) => [...t.el.querySelectorAll('[role="option"]')];
 const lineOf = (row) => row.querySelector(".desk-nb__line").textContent;
 const rowLined = (t, line) => rowsOf(t).find((r) => lineOf(r) === line);
 const chosen = (t) => rowsOf(t).filter((r) => r.getAttribute("aria-selected") === "true").map(lineOf);
-const bar = (t) => t.el.querySelector(".desk-cbeside__bar");
+const bar = (t) => t.el.querySelector(".desk-beside__bar");
 const count = (t) => t.el.querySelector(".search-pickbar__count").textContent;
 const buttonNamed = (t, name) => [...t.el.querySelectorAll("button")].find((b) => b.textContent === name);
 const notice = () => document.querySelector(".desk-undo__text")?.textContent ?? "";
@@ -163,7 +164,7 @@ function drag(type, el, dt, clientY = 0) {
   el.dispatchEvent(e);
   return e;
 }
-const drawn = (t) => until(() => rowsOf(t).length > 0 && t.el.querySelector(".desk-cbeside__verses")?.textContent.startsWith("Verse"), 3000, "the rows");
+const drawn = (t) => until(() => rowsOf(t).length > 0 && t.el.querySelector(".desk-beside__verses")?.textContent.startsWith("Verse"), 3000, "the rows");
 
 /* ── Pure pieces ── */
 
@@ -215,9 +216,9 @@ test("its first line says how the two meet and links to the collection's place (
   const opened = [];
   const t = tab(collection.id, { here: { id: page.id, editor: standIn(page) }, showCollection: (id) => opened.push(id) });
   await drawn(t);
-  assert.equal(t.el.querySelector(".desk-cbeside__lede").textContent, LEDE_IN);
+  assert.equal(t.el.querySelector(".desk-beside__lede").textContent, LEDE_IN);
   assert.equal(LEDE_IN, "The collection this sheet is in");
-  const open = t.el.querySelector("a.desk-cbeside__open");
+  const open = t.el.querySelector("a.desk-beside__open");
   assert.equal(open.textContent, "Open Advent series");
   assert.match(open.getAttribute("href"), new RegExp(`study/\\?collection=${collection.id}$`));
   // A plain click opens the place here; a modified one is the link's (a new tab).
@@ -232,7 +233,7 @@ test("beside a sheet it doesn't hold, its first line says so", async () => {
   const elsewhere = await keep(sheetOf("Psalm night"));
   const t = tab(collection.id, { here: { id: elsewhere.id, editor: standIn(elsewhere) } });
   await drawn(t);
-  assert.equal(t.el.querySelector(".desk-cbeside__lede").textContent, LEDE_OUT);
+  assert.equal(t.el.querySelector(".desk-beside__lede").textContent, LEDE_OUT);
   assert.equal(LEDE_OUT, "A collection this sheet isn’t in");
 });
 
@@ -267,7 +268,7 @@ test("in My order its headings are rows too", async () => {
   const t = tab(collection.id, { here: { id: page.id, editor: standIn(page) } });
   await drawn(t);
   assert.deepEqual(rowsOf(t).map(lineOf), ["Heading", "This sheet", "Sheet", "John 3:16 · Passage", "John 3:17 · Note"]);
-  assert.equal(rowsOf(t)[0].querySelector(".desk-cbeside__heading").textContent, "Opening");
+  assert.equal(rowsOf(t)[0].querySelector(".desk-beside__heading").textContent, "Opening");
   assert.equal(t.el.querySelector('[role="group"]'), null, "no groups in My order");
 });
 
@@ -453,7 +454,7 @@ test("a collection gone says so", async () => {
   await store.remove(collection.id);
   await until(() => !t.el.querySelector(".desk-nb__empty").hidden, 3000, "the empty line");
   assert.equal(t.el.querySelector(".desk-nb__empty").textContent, "This collection isn’t in your notebook anymore.");
-  assert.equal(t.el.querySelector(".desk-cbeside__head").hidden, true);
+  assert.equal(t.el.querySelector(".desk-beside__head").hidden, true);
   assert.deepEqual(rowsOf(t), []);
 });
 

@@ -843,19 +843,20 @@ html.desk-ws--moving * {
   align-self: flex-start;
 }
 
-/* ── A collection beside a sheet (collection-beside.js; Featherboa's Phase 11e) ── */
-/* The Collection tab in a sheet's place (ST-42 to ST-48): its first line,
-   then the collection's rows drawn as the Notebook's are (the .desk-nb__
-   rules above), and the Search tab's foot bar (.desk-stab__pickbar), which
-   stays at the pane's foot while the rows scroll. */
-.desk-cbeside {
+/* ── A tab beside a sheet (Featherboa's Phase 11e) ── */
+/* The Collection tab (collections/collection-beside.js; ST-42 to ST-48) and
+   the Sheet tab (sheets/sheet-beside.js; ST-39) in a sheet's place: a first
+   line, then rows drawn as the Notebook's are (the .desk-nb__ rules above),
+   and the Search tab's foot bar (.desk-stab__pickbar), which stays at the
+   pane's foot while the rows scroll (sheets/offer-rows.js). */
+.desk-beside {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
   min-height: 0;
 }
 
-.desk-cbeside__body {
+.desk-beside__body {
   position: relative; /* a hidden label below the fold stays clipped */
   display: flex;
   flex: 1 1 auto;
@@ -867,19 +868,20 @@ html.desk-ws--moving * {
   padding: var(--space-3);
 }
 
-/* "The collection this sheet is in" over "Open Wilderness" (ST-43). */
-.desk-cbeside__head {
+/* "The collection this sheet is in" over "Open Wilderness" (ST-43), or
+   "A sheet to copy from" over "Open Echo study" (queue Q366). */
+.desk-beside__head {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-1);
 }
 
-.desk-cbeside__head[hidden] {
+.desk-beside__head[hidden] {
   display: none;
 }
 
-.desk-cbeside__lede {
+.desk-beside__lede {
   margin: 0;
   font-family: var(--font-control);
   font-size: calc(var(--size-small-label) * var(--desk-ui, 1));
@@ -887,7 +889,7 @@ html.desk-ws--moving * {
   color: rgba(var(--color-text-rgb), var(--text-2-alpha));
 }
 
-.desk-cbeside__open {
+.desk-beside__open {
   font-family: var(--font-control);
   font-size: calc(var(--size-label) * var(--desk-ui, 1));
   font-weight: 600;
@@ -895,24 +897,36 @@ html.desk-ws--moving * {
 
 /* Rows outside a group (My order's) lie as close as a group's do; a group
    stands apart from what is around it. */
-.desk-cbeside__list {
+.desk-beside__list {
   gap: var(--space-1);
 }
 
-.desk-cbeside__list > .desk-nb__section:not(:first-child),
-.desk-cbeside__list > .desk-nb__section + * {
+.desk-beside__list > .desk-nb__section:not(:first-child),
+.desk-beside__list > .desk-nb__section + * {
   margin-top: var(--space-3);
 }
 
 /* A row drags onto the page (ST-46), as a sheet part's head does; this
    sheet's own row is the kit's unavailable row. */
-.desk-cbeside__row[draggable="true"] {
+.desk-beside__row[draggable="true"] {
   cursor: grab;
 }
 
 /* A heading of the collection's own order, in the headings' face. */
-.desk-cbeside__heading {
+.desk-beside__heading {
   font-family: var(--font-display);
   font-weight: 500;
   line-height: var(--leading-subhead);
+}
+
+/* A text part's heading, run in before its words in the headings' face
+   (the Sheet tab). */
+.desk-beside__lead {
+  font-family: var(--font-display);
+  font-weight: 500;
+}
+
+/* A part with no words yet: its prompt, or "No words yet.," quietly. */
+.desk-beside__none {
+  color: rgba(var(--color-text-rgb), var(--text-2-alpha));
 }

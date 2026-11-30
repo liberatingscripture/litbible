@@ -1054,8 +1054,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        Check a new kind with `.desk-ws__panes`' `scrollHeight` against its
        `clientHeight`.
        **`desk/dom.js` holds `make`/`el`, `escapeHtml`, `buttons(cls)`,
-       `describe` and `setWords`** (LG-13, LG8-6, LG8-7; SH-39, in
-       `sheets/CLAUDE.md`), `desk/desk-text.js` `plural` and
+       `describe`, `setWords` and `follow`** (LG-13, LG8-6, LG8-7; SH-39, in
+       `sheets/CLAUDE.md`; `follow`, a link's plain click run in place), `desk/desk-text.js` `plural` and
        `dateWords`, `desk/record-words.js` `nameOf`, `colorOf` and
        `highlightedWords`: import them, don't write another copy. `announce`
        and `say` are not shared on purpose (the copies differ), nor are

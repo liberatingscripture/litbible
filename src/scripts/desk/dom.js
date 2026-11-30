@@ -81,3 +81,14 @@ export function describe(control, text) {
   control.setAttribute("aria-describedby", hint.id);
   return hint;
 }
+
+/**
+ * A plain click on a link runs `run` in place; a modified one (or a middle
+ * click) is left to the browser, which opens a new tab. The collection views'
+ * links and the tabs beside a sheet share it.
+ */
+export function follow(e, run) {
+  if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
+  e.preventDefault();
+  run();
+}

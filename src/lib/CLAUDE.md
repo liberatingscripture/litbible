@@ -71,6 +71,7 @@
                      #   the templates it starts from (desk-sheet-templates),
                      #   a search's or topic's passages (desk-sheet-gather),
                      #   what it takes from the notebook (desk-sheet-from-notes),
+                     #   parts of another sheet put on it (desk-sheet-from-sheet),
                      #   sharing it by link or file (desk-sheet-share),
                      #   two tabs editing it (desk-sheet-tabs),
                      #   a chapter page's "Add to sheet" (desk-sheet-add,

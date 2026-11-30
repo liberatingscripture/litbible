@@ -345,7 +345,10 @@ nothing, and a new command that changes the collection goes in the place.
   other tab. The foot bar is the Search tab's (`.desk-stab__pickbar`),
   “2 chosen · Clear · Add to sheet,” Add to sheet unavailable with its
   reason while the page's editor isn't there or the sheet is a newer
-  format's.
+  format's. Choosing, the bar, a row's drag, and reading a passage's words
+  are `src/scripts/desk/sheets/offer-rows.js`'s, which the Sheet tab
+  shares (`src/scripts/desk/sheets/CLAUDE.md`, “Parts a tab beside
+  offers”); the tab draws its rows and makes its offer.
 - **What is chosen goes on through the page's editor** (ST-45, ST-46;
   `src/scripts/desk/sheets/CLAUDE.md`, “Parts a tab beside offers”): the
   tab hands it an offer whose parts `collectionSheetParts` makes, with

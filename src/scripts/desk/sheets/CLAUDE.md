@@ -262,7 +262,8 @@ notice changes its words in place and hides the lines it no longer needs.
 **A tab beside the sheet puts parts on through the editor's
 `putParts(offer, { before })`** (Phase 11e; ST-45, ST-46; the Collection
 tab, `src/scripts/desk/collections/CLAUDE.md`, "The Collection tab beside
-a sheet"). An offer is `{ ready, parts(sheet, ready), said, none, done }`
+a sheet," and the Sheet tab, this file's "The Sheet tab beside a sheet").
+An offer is `{ ready, parts(sheet, ready), said, none, done }`
 (`sheet-offers.js`), and its parts are made inside the editor's one
 `change`, over the sheet as saved, so nothing put on meanwhile goes on
 twice and one Ctrl+Z takes them all back. With no `before` (a button) they
@@ -281,6 +282,67 @@ part's editor: it shows the green line a card's drag shows
 no part's words take it. A drag of anything else, or onto a page that
 can't be changed, passes by. A new tab that offers parts uses the same
 offer and token, never a drag of its own.
+
+**Both tabs' rows are `offer-rows.js`'s.** A tab draws its rows in a
+listbox, each a `rowShell` (`[role="option"]`, its key and `data-sig`, one
+that can't be chosen `aria-disabled`) holding its words and `smallLine`,
+as the Notebook's rows are, and `offerRows` wires the rest once for both:
+choosing (the Notebook's, `desk-choose.mjs`, moving no other tab), the
+foot bar "2 chosen · Clear · Add to sheet" (the Search tab's
+`.desk-stab__pickbar`, at the pane's foot because in the tab row, at
+320px, it cut off the open tab's name), and a row's drag (the chosen rows
+when it is one of them, else itself alone). **Add is one write at a
+time**: a press while its write runs does nothing, and meanwhile the
+button is `aria-disabled` with no reason (NB8-8), else unavailable with
+its reason (no sheet open, the sheet still opening, a newer format's, or
+the tab's own `cannot`). A passage's words are read once
+(`passageReader` over `readPassageWords`, which loads `sheet-lit.js` the
+first time) and shown as one plain line (`plainWords`: no verse numbers
+or footnote letters), the copy kept with it first. A new tab that offers
+rows uses `offerRows`, never choosing of its own.
+
+## The Sheet tab beside a sheet
+
+`sheet-beside.js` (`createSheetBeside`) is another sheet in a sheet's
+place (Phase 11e; ST-39, ST-67; `SITE-FEATHERBOA.md`, "What each place
+shows beside it": "Another sheet is there to copy from"), mounted by
+`mountSheet` in `desk-panes.js` with desk-page.js's `sheetHere` (the
+place's sheet and its editor) and `openSheet` (a sheet's place). **It
+copies and changes nothing**: the other sheet is edited in its own place,
+which its first line links to, so no sheet is edited in two panes at once.
+
+- **Its first line** (queue Q366): "A sheet to copy from" (`LEDE`) over
+  "Open “Echo study”," the other sheet's place, a plain click opening it
+  in this tab and a modified one a new tab (`follow`, `desk/dom.js`).
+- **Its rows are the other sheet's parts, in its order**, each cut to
+  three lines: a passage's words as its card reads them (the part of the
+  verse a quote names), a text part's heading run in before its words
+  (`.desk-beside__lead`), a question's words, else an empty part's prompt
+  or "No words yet." (`.desk-beside__none`). The small line names the part
+  as the page does (`partKind`: the passage's reference, the kind, its
+  blanks or lines, Leader only). A space to write, a key terms box, and a
+  page break are their small line alone; a part of a type this version
+  doesn't know shows, unavailable.
+- **What is chosen goes on whole** (`sheetParts`,
+  `src/lib/desk-sheet-from-sheet.mjs`): under new ids, in the other
+  sheet's order, cleaned to the canonical form first (DI3-6), the other
+  sheet read again at the press. A part the sheet holds already word for
+  word isn't put on again (`partKey`, counted one for one), though one
+  with no words of its own (a space, a page break, an empty part) always
+  is; a second key terms box never is; the sheet's limits are fitted as a
+  collection's are. The undo bar says "2 parts added from “Echo study.”"
+  and, seen as well as heard, what didn't go on (`fromSheetSaid`,
+  `fromSheetNone`).
+- **In place of rows it says why**: the sheet gone from the notebook
+  (`GONE`), the place's own sheet (`SELF`), a newer format's (`NEWER`),
+  or no parts yet (`EMPTY`).
+- **It never takes a node out of the page while the reader types**
+  (SH-39): it hears only changes that name its own sheet (the place's
+  sheet saves as the reader types), and a draw finding the same parts
+  replaces only the rows whose part changed (`data-sig`).
+
+Tests: `test/desk-sheet-beside-dom.test.js`,
+`test/desk-sheet-from-sheet.test.js`.
 
 ## The sheet editor runs on `document.execCommand`
 
