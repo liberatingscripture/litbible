@@ -68,7 +68,25 @@ puts the boxes there), a question's or a space's "Lines to write on,"
 Leader only, the minutes, Move, and Remove. A Leader only part carries a
 "Leader only" tag where the leader's paper prints it, and **the
 participant's copy leaves out Leader only parts, answers, and the leader's
-line, and draws a blank as the line it prints as**. **The page lies on its
+line, and draws a blank as the line it prints as**. **What the paper prints
+under and after the words, the page draws as the paper does** (Q345): a
+passage's printing notes under its words (`noteItem`, `sheet-lit.js`), only
+their letters left in the words, the boxes that choose them staying in its
+Footnotes float; the key terms box as the paper's (`keyTermList`), its
+boxes in a Terms float on its controls line; and the paper's foot
+(`sheetFoot`). The paper, present mode, and the page draw each with the
+same function. What one copy alone shows carries `data-for-copy`, and the
+page's stylesheet hides the other copy's. **The page's text takes the
+paper's own rules**: a part's text `desk-sheet-view.css`'s `.desk-rich`
+(its line height and its paragraphs' and headings' spacing, never set again
+in `desk-sheet-page.css`), a passage's words the paper's 1.45, a poem set in
+1.5em, and the leader's words on the subtitle's line, as the paper prints
+them. Measured against the paper's own layout, every heading, paragraph, and
+item lies where the paper's does, to the pixel, and the breaks match the
+PDFs (Q345), save near a place to type, which the paper doesn't print: an
+empty answer (its label and box, about 62px), an empty part's prompt, an
+empty subtitle on the participant's copy, and a blank, drawn as a
+highlight. **The page lies on its
 desk by the record's rule** (Phase 11a, part 2; `sheet-page-layout.js`, the
 rule in `src/lib/desk-sheet-page.mjs`): alone, true size wherever the desk
 holds it, else reflowed; beside a pane, scaled down to 80% at most (CSS
@@ -84,8 +102,8 @@ next frame. **A spacer that split a text node says so** (`data-split`), so
 taking the spacers out joins only those words (`removeSpacers`, by
 `normalize`, which keeps the caret and the editor's saved selection), and
 a caret at a page's top goes back there when its line is split again
-(`paginate`). The formatting bar and the row are still to come; where the rules below disagree with the
-page, the page holds.
+(`paginate`). The formatting bar and the row are still to come; where the
+rules below disagree with the page, the page holds.
 
 ## The sheet editor runs on `document.execCommand`
 
@@ -664,7 +682,13 @@ my notebook"**. Twelve things to know:
   `sheet-lit.js` for it, so the editor and the paper can't disagree
   about which words a passage, a blank or a footnote covers.
   `passageWords`' `keepNotes` keeps the printing footnotes' letters as
-  plain superscripts.
+  plain superscripts, and **a letter on the passage's last word is the
+  word's**, as a selection's end takes it (`extendOverNotes`,
+  `chapter-tools.js`): cut off with the words after the passage, a last
+  verse's closing note went unprinted while the Footnotes list said it
+  printed (Q345). A note, a blank, the key terms' list and the foot are
+  drawn by `noteItem`, `blankElement`, `keyTermList` and `sheetFoot`
+  (`sheet-lit.js`), which the editor's page shares.
 - **The paper's headings are an outline** (E222; BVJ, 2026-11-22): the
   sheet's title is the h1, its own headings (“Opening,” “Reading”) are h2,
   and **a passage's reference is an h3** (`.sheet-copy__ref`, 13pt at weight
@@ -801,7 +825,14 @@ my notebook"**. Twelve things to know:
   from computed styles and a screen never sees a print-only rule; break-*
   does nothing on a continuous screen, so they cost nothing there.
   **`paginate` reads `break-after` and never `break-before: avoid`**, so a
-  rule that keeps two blocks together goes on the first. A heading
+  rule that keeps two blocks together goes on the first. **It keeps a
+  paragraph's `orphans` and `widows`** as Chrome's print does (print.css's
+  3 on every p and li, which `sheets-page.css` and `desk-sheet-page.css`
+  repeat on screen; `lineCrossing`): a break leaves at least that many lines
+  on either side, moving sooner or taking the paragraph whole to the next
+  page, unless it began on an earlier page or begins this one; in a
+  browser that keeps neither it breaks anywhere, as that browser's print
+  does. A heading
   never ends a page: a text part ending in one is `.sheet-copy__text--heads`
   (`renderCopy`), and `startNextPage` finds a heading past the edge of the
   box the moving text opens. The answer key is `break-before: page` and

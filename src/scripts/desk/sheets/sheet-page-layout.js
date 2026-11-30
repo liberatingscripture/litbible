@@ -298,7 +298,7 @@ export function createPageLayout({ desk, page, paper }) {
     subtree: true,
     characterData: true,
     attributes: true,
-    attributeFilter: ["class", "hidden", "style", "data-copy", "data-leader-only"],
+    attributeFilter: ["class", "hidden", "style", "data-copy", "data-for-copy", "data-leader-only"],
   });
   const sizer = typeof ResizeObserver === "function" ? new ResizeObserver(() => refit()) : null;
   sizer?.observe(desk);

@@ -234,16 +234,25 @@ function floatTool(label, id, description) {
 }
 
 function keyTermsCard(host, card, m) {
+  // The page draws the box as it prints (Q345), and which terms it lists is a
+  // float from the controls line, as a passage's footnotes are.
+  const tools = card.querySelector(".desk-sheet__module-tools");
+  const terms = floatTool("Terms", `deskSheetTerms-${host.idSuffix}-${m.id}`, "Which key terms the box lists");
   const inst = createKeyTermsBody({
     m,
     readOnly: host.readOnly(),
     getSheet: host.sheet,
     update: updater(host, m),
+    // Moved only when it isn't there yet: moving a box that holds focus would drop it to the page.
+    place: ({ choices }) => {
+      if (choices.parentNode !== terms.float) terms.float.append(choices);
+    },
   });
   // Before or after the reading, decided sheet by sheet in one click (BVJ,
   // 2026-11-08): the group meets the words first, or the passage speaks
-  // first. Redrawn on every change, since a move doesn't rebuild the card.
-  const place = make("div", "desk-sheet__terms-place");
+  // first. Redrawn on every change, since a move doesn't rebuild the card. In
+  // the controls line, beside Terms.
+  const place = make("span", "desk-sheet__terms-move");
   const placeButtons = () => {
     const where = host.readOnly() ? null : keyTermsPlacement(host.sheet());
     const keep = place.contains(document.activeElement) ? document.activeElement.dataset.side : null;
@@ -267,12 +276,18 @@ function keyTermsCard(host, card, m) {
     if (keep) (place.querySelector(`[data-side="${keep}"]`) ?? place.querySelector("button"))?.focus();
   };
   placeButtons();
-  card.append(place, inst.el);
+  tools.prepend(terms.el, place);
+  card.append(inst.el);
   return {
     ...inst,
     sheetChanged: () => {
       placeButtons();
       inst.sheetChanged?.();
+    },
+    // A float left open is closed with its card, so its listener goes too.
+    destroy: () => {
+      terms.close(false);
+      inst.destroy?.();
     },
   };
 }

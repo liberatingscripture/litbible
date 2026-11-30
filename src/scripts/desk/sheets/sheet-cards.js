@@ -180,8 +180,9 @@ export function createSheetCards(host) {
     // A leader-only part says so where the leader's paper prints its tag, and
     // the participant's copy leaves it out (`data-leader-only`). The words are
     // for the eye: the Leader only box in the controls line says it to a
-    // screen reader.
-    const only = make("p", "desk-sheet__only", "Leader only");
+    // screen reader. They are a box in a line of the part's own size, as the
+    // paper's tag is, so the line is as tall as the paper's.
+    const only = make("p", "desk-sheet__only", make("span", "desk-sheet__only-words", "Leader only"));
     only.setAttribute("aria-hidden", "true");
     const markLeader = (next) => {
       const on = next.leaderOnly === true && m.type !== "pageBreak";

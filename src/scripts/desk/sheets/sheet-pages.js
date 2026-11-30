@@ -15,9 +15,12 @@
 // paragraph, before the first word of the line that would cross. The print
 // rules are followed as sheets-page.css states them for print: a sheet's own
 // page break starts a new page, a part marked break-inside: avoid moves whole
-// when it fits on a page, and a heading marked break-after: avoid goes with
-// what follows it. The sheets behind the text are the copy's background
-// (sheets-page.css, `.sheet-copy[data-paged]`), so nothing else is drawn.
+// when it fits on a page, a heading marked break-after: avoid goes with what
+// follows it, and a paragraph breaks only where its orphans and widows let it
+// (print.css's three lines at either side of a break, which sheets-page.css
+// and desk-sheet-page.css repeat). The sheets behind the text are the copy's
+// background (sheets-page.css, `.sheet-copy[data-paged]`), so nothing else is
+// drawn.
 //
 // Copy and Save as read the copy on screen: `unpaged` hands them a copy with
 // the spacers taken out (sheet-word.js), so a file never carries a gap. In
@@ -155,6 +158,17 @@ const inFlow = (el) => {
   const s = getComputedStyle(el);
   return s.display !== "none" && s.position !== "absolute" && s.position !== "fixed";
 };
+/**
+ * How many of a paragraph's lines a page break leaves together: `orphans` at
+ * one page's foot, `widows` at the next one's top, as the browser's print
+ * keeps them (print.css sets 3 on every p and li, which the copy's
+ * stylesheets repeat for the screen; a browser's own is 2). A browser that
+ * keeps neither breaks between any two lines, on paper too: 1.
+ */
+const keep = (el, prop) => {
+  const n = parseInt(getComputedStyle(el)[prop], 10);
+  return n > 0 ? n : 1;
+};
 
 /**
  * Lay the copy out as pages of `paper` ({ height, margin } as CSS lengths).
@@ -240,15 +254,28 @@ export function paginate(article, paper, { zoom = 1, hold = null } = {}) {
 
   /**
    * Where to break a paragraph crossing the foot of `page`'s text: the node to
-   * put a spacer before, `"first"` when the crossing line is its first, or
-   * null when no line crosses.
+   * put a spacer before, `"first"` when the paragraph should start the next
+   * page whole, or null when no line crosses. The break goes before the line
+   * that crosses, or as many lines sooner as leaves `widows` of them to begin
+   * the next page; where that would leave fewer than `orphans` at this page's
+   * foot, the paragraph starts the next page whole, as print does. One that
+   * began on an earlier page, or begins this one, can't, and breaks where its
+   * line crosses.
    */
   function lineCrossing(el, page) {
     const limit = textBottom(page);
     const next = textTop(page + 1);
+    const widows = keep(el, "widows");
     const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     const range = document.createRange();
-    for (let node = walk.nextNode(); node; node = walk.nextNode()) {
+    // The first character of each line, from the paragraph's first: a line
+    // starts where a character's middle is below the lowest point of the line
+    // before (a raised verse number or footnote letter reaches above its
+    // line's words, never into the line above).
+    const lines = [];
+    let foot = -Infinity;
+    let cross = -1;
+    read: for (let node = walk.nextNode(); node; node = walk.nextNode()) {
       const text = node.nodeValue;
       for (let i = 0; i < text.length; i++) {
         if (/\s/.test(text[i])) continue;
@@ -258,30 +285,55 @@ export function paginate(article, paper, { zoom = 1, hold = null } = {}) {
         if (!r.height) continue;
         const top = y(r.top);
         const bottom = y(r.bottom);
-        if (bottom <= limit + EPS) continue;
-        if (top >= next - EPS) return null; // already on the next page
-        // Before the outermost inline that starts with this character (a verse
-        // number, an italic run), or before the atomic inline holding it (a
-        // blank), never inside either. A text node is split only where the
-        // spacer then goes, which says so, so taking the spacers out joins
-        // those words again and no others (removeSpacers).
-        let atomic = null;
-        for (let p = node.parentNode; p && p !== el; p = p.parentNode) if (atomicInline(p)) atomic = p;
-        let at = atomic ?? node;
-        if (!atomic && i > 0 && text.slice(0, i).trim()) {
-          at = node.splitText(i);
-          splitOff.add(at);
-          if (pageTop && at.parentNode === pageTop.within && textBefore(pageTop.within, at) === pageTop.offset) {
-            document.getSelection().collapse(at, 0);
-            pageTop = null;
-          }
+        const mid = (top + bottom) / 2;
+        if (mid > foot) {
+          // As many lines from the one that crosses as the next page needs.
+          if (cross >= 0 && lines.length - cross >= widows) break read;
+          lines.push({ node, i, mid });
+          foot = bottom;
+        } else foot = Math.max(foot, bottom);
+        if (cross < 0 && bottom > limit + EPS) {
+          if (top >= next - EPS) return null; // already on the next page
+          cross = lines.length - 1;
         }
-        while (at.parentNode !== el && !at.previousSibling && !atomicInline(at.parentNode)) at = at.parentNode;
-        if (at.parentNode === el && !hasContentBefore(at)) return "first";
-        return at;
       }
     }
-    return null;
+    if (cross < 0) return null;
+    // The paragraph's first line on this page, and the line the break goes before.
+    const found = lines.findIndex((line) => line.mid > textTop(page));
+    const first = found < 0 ? cross : found;
+    let at = Math.min(cross, lines.length - widows);
+    if (at - first < keep(el, "orphans")) {
+      if (first === 0 && box(el).top > textTop(page) + 1) return "first";
+      at = cross;
+    }
+    return breakBefore(el, lines[at].node, lines[at].i);
+  }
+
+  /**
+   * What a spacer goes before so that the line starting at `node`'s `i`th
+   * character begins the next page, or `"first"` when that is the
+   * paragraph's first line: before the outermost inline that starts with
+   * this character (a verse number, an italic run), or before the atomic
+   * inline holding it (a blank), never inside either. A text node is split
+   * only where the spacer then goes, which says so, so taking the spacers
+   * out joins those words again and no others (removeSpacers).
+   */
+  function breakBefore(el, node, i) {
+    let atomic = null;
+    for (let p = node.parentNode; p && p !== el; p = p.parentNode) if (atomicInline(p)) atomic = p;
+    let at = atomic ?? node;
+    if (!atomic && i > 0 && node.nodeValue.slice(0, i).trim()) {
+      at = node.splitText(i);
+      splitOff.add(at);
+      if (pageTop && at.parentNode === pageTop.within && textBefore(pageTop.within, at) === pageTop.offset) {
+        document.getSelection().collapse(at, 0);
+        pageTop = null;
+      }
+    }
+    while (at.parentNode !== el && !at.previousSibling && !atomicInline(at.parentNode)) at = at.parentNode;
+    if (at.parentNode === el && !hasContentBefore(at)) return "first";
+    return at;
   }
   const hasContentBefore = (node) => {
     for (let p = node.previousSibling; p; p = p.previousSibling) {

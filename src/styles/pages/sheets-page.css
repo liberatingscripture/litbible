@@ -646,6 +646,13 @@
   break-after: avoid;
 }
 
+/* A paragraph or a list's item breaks with three lines at least on either
+   side, as print.css keeps every p and li on paper (a browser's own is 2). */
+.sheet-copy :is(p, li) {
+  orphans: 3;
+  widows: 3;
+}
+
 /* A passage's footnotes may run onto the next page, but never start one:
    the first stays with the verses it explains. */
 .sheet-copy__notes {

@@ -107,7 +107,7 @@ import {
   templateFromSheet,
 } from "../../../lib/desk-sheets.mjs";
 import { TEMPLATES, readingPart, templateAbout, templateModules } from "../../../lib/desk-sheet-templates.mjs";
-import { PAPERS, defaultPaper } from "../../../lib/desk-sheet-copy.mjs";
+import { PAPERS, chapterCodes, defaultPaper, modulesForCopy } from "../../../lib/desk-sheet-copy.mjs";
 import {
   passageInsertIndex,
   passageReference,
@@ -116,7 +116,7 @@ import {
   sortSheets,
 } from "../../../lib/desk-sheet-passages.mjs";
 import { undoEntry } from "../history.js";
-import { createLicenseCard } from "./sheet-lit.js";
+import { createLicenseCard, readPassage, sheetFoot } from "./sheet-lit.js";
 import { createPageLayout } from "./sheet-page-layout.js";
 import { addEditor, editedElsewhere } from "./sheet-tabs.js";
 import { askContinue as askContinueView, showConflict as showConflictLine } from "./sheet-conflict.js";
@@ -628,6 +628,10 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
   let copyTabs = [];
   let page = null;
   let deskEl = null;
+  // The page's foot, the paper's (Q345): drawn again when the passages change.
+  let pageFoot = null;
+  let footKey = null;
+  let footSeq = 0;
   // How the page lies on the desk, and its pages (sheet-page-layout.js).
   let pageLayout = null;
   let templateLine = null;
@@ -983,9 +987,13 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
       });
       input.flush = () => { if (timer) save(); };
     }
-    // The planned minutes' total (Audit 5, D #2), kept by draw().
-    plannedLine = make("p", "desk-sheet__planned");
+    // The leader's copy's name and the planned minutes' total (Audit 5,
+    // D #2), kept by draw(): after the subtitle, on its line, as the
+    // leader's paper prints them.
+    plannedLine = make("span", "desk-sheet__planned");
     plannedLine.hidden = true;
+    const subtitleLine = make("div", "desk-sheet__subtitle-line");
+    subtitleLine.append(subtitleInput, plannedLine);
     // What the sheet's template is for and how a session with it moves
     // (E84; BVJ, 2026-11-10), dimmed like the parts' prompts, until the
     // reader hides it on this sheet or reshapes the sheet. Never printed,
@@ -1013,13 +1021,15 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
     page.setAttribute("role", "tabpanel");
     page.dataset.copy = copy;
     const pageHead = make("div", "desk-sheet__page-head");
-    pageHead.append(titleInput, subtitleInput, plannedLine);
+    pageHead.append(titleInput, subtitleLine);
     // The head's bar shows while focus is in it, so no part stays chosen beside it.
     pageHead.addEventListener("focusin", () => sheetCards.choose(null));
     moduleList = sheetCards.makeList();
     const gapKeys = make("span", "sr-only", "Up and down arrows move to the places between the other parts.");
     gapKeys.id = `deskSheetGapKeys-${idSuffix}`;
-    page.append(pageHead, gapKeys, moduleList);
+    pageFoot = make("div", "desk-sheet__page-foot");
+    footKey = null;
+    page.append(pageHead, gapKeys, moduleList, pageFoot);
     deskEl.append(sizeRow(), aboutBox, page);
     // A press on the desk or the page outside every part chooses none.
     deskEl.addEventListener("pointerdown", (e) => {
@@ -1100,15 +1110,47 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
   }
 
   /**
-   * The leader's copy's line under the subtitle, as the leader's paper prints
-   * it in its head: the copy's name and the minutes planned (Audit 5, D #2).
-   * The participant's copy has none.
+   * The leader's copy's words after the subtitle, as the leader's paper
+   * prints them on the subtitle's line: the copy's name and the minutes
+   * planned (Audit 5, D #2). The participant's copy has none.
    */
   function drawPlanned() {
     if (!plannedLine || !sheet) return;
     const total = plannedTotal(sheet);
     plannedLine.hidden = copy !== "leader";
-    plannedLine.textContent = ["Leader’s copy", total ? `Planned ${total} min` : ""].filter(Boolean).join(" · ");
+    const dot = make("span", "", " · ");
+    dot.setAttribute("aria-hidden", "true");
+    plannedLine.replaceChildren(dot, ["Leader’s copy", total ? `Planned ${total} min` : ""].filter(Boolean).join(" · "));
+  }
+
+  /**
+   * The page ends as each copy's paper does (Q345): the LIT's notice, the
+   * address of each chapter the copy quotes, and the day its text is from
+   * (sheetFoot, the paper's). Drawn again only when the passages change, and
+   * for each copy apart only where the two differ.
+   */
+  async function drawFoot() {
+    if (!pageFoot || !sheet) return;
+    const s = sheet;
+    const passages = s.modules.filter((m) => m?.type === "passage");
+    const key = JSON.stringify(passages.map((m) => [m.bookKey, m.chapter, m.verse, m.endVerse, m.leaderOnly === true]));
+    if (key === footKey) return;
+    footKey = key;
+    const n = ++footSeq;
+    const box = pageFoot;
+    const views = new Map(await Promise.all(passages.map(async (m) => [m.id, await readPassage(m)])));
+    if (n !== footSeq || destroyed || box !== pageFoot) return;
+    const [leader, theirs] = ["leader", "participant"].map((c) => {
+      const modules = modulesForCopy(s, c);
+      return sheetFoot(chapterCodes(modules), modules.filter((m) => m.type === "passage").map((m) => views.get(m.id)));
+    });
+    if (leader.outerHTML === theirs.outerHTML) {
+      box.replaceChildren(leader);
+      return;
+    }
+    leader.dataset.forCopy = "leader";
+    theirs.dataset.forCopy = "participant";
+    box.replaceChildren(leader, theirs);
   }
 
   /** The built-in template a sheet was started from, by name, or "" (Blank canvas and the reader's own say nothing). */
@@ -1176,6 +1218,7 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
     }
     license?.sheetChanged();
     addBarView?.sheetChanged(sheet);
+    drawFoot();
     // The sheet's Text size is set above the page, where no change is heard.
     pageLayout?.changed();
   }

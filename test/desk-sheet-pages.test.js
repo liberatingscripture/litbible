@@ -244,3 +244,93 @@ test("paginate: a caret at a page's top stays there when its paragraph is laid o
     done();
   }
 });
+
+// Print keeps a paragraph's lines together at a break (print.css's orphans
+// and widows, 3, which the copy's stylesheets repeat on screen), and so do
+// the screen's pages, reading the same values. Each word here is a line.
+
+/** A page holding one paragraph of `words`, one a line, each line `height` tall from `top`; `keep` its orphans and widows. */
+function paragraph(words, top, height, keep) {
+  const article = document.body.appendChild(document.createElement("article"));
+  Object.defineProperty(article, "offsetHeight", { value: 1000, configurable: true });
+  const bottom = top + words.length * height;
+  at(article, 0, Math.max(bottom, 1100));
+  const p = at(article.appendChild(document.createElement("p")), top, bottom);
+  p.style.display = "block";
+  if (keep) p.style.orphans = p.style.widows = String(keep);
+  p.textContent = words.join(" ");
+  const text = p.textContent;
+  const offset = (node, i) => {
+    let n = 0;
+    for (const t of p.childNodes) {
+      if (t === node) return n + i;
+      if (t.nodeType === Node.TEXT_NODE) n += t.length;
+    }
+    return Infinity;
+  };
+  const own = Object.getOwnPropertyDescriptor(Range.prototype, "getBoundingClientRect");
+  Range.prototype.getBoundingClientRect = function () {
+    const line = text.slice(0, offset(this.startContainer, this.startOffset)).split(" ").length - 1;
+    const t = top + line * height;
+    return { top: t, bottom: t + height, height, left: 0, right: 8, width: 8, x: 0, y: t };
+  };
+  const done = () => {
+    if (own) Object.defineProperty(Range.prototype, "getBoundingClientRect", own);
+    else delete Range.prototype.getBoundingClientRect;
+    article.remove();
+  };
+  return { article, p, done };
+}
+
+const WORDS = ["alpha", "beta", "gamma", "delta", "epsilon", "zeta", "eta"];
+const firstOnNextPage = (p) => p.querySelector(".sheet-page-gap")?.nextSibling?.data.split(" ")[0];
+
+test("paginate: a paragraph leaves at least its widows to begin the next page, as print does", () => {
+  // Seven lines from 810: the sixth (960 to 990) crosses page 1's foot at 984.
+  const { article, p, done } = paragraph(WORDS, 810, 30);
+  try {
+    assert.equal(paginate(article, PAPER), 2);
+    assert.equal(firstOnNextPage(p), "zeta", "a browser that keeps no widows breaks where the line crosses");
+    p.style.orphans = p.style.widows = "3";
+    assert.equal(paginate(article, PAPER), 2);
+    assert.equal(firstOnNextPage(p), "epsilon", "with three, three lines begin page 2");
+    assert.equal(p.querySelectorAll(".sheet-page-gap").length, 1, "one break");
+  } finally {
+    done();
+  }
+});
+
+test("paginate: a paragraph that would leave fewer than its orphans at a page's foot starts the next page whole", () => {
+  // Six lines from 920: two fit above 984, and the third crosses.
+  const short = paragraph(WORDS.slice(0, 6), 920, 30, 3);
+  try {
+    assert.equal(paginate(short.article, PAPER), 2);
+    assert.ok(gapBefore(short.p), "the spacer goes before the paragraph");
+    assert.equal(short.p.querySelector(".sheet-page-gap"), null, "and nothing splits it");
+  } finally {
+    short.done();
+  }
+  // Five lines from 894: three fit and two cross, so leaving three to begin
+  // page 2 would leave two at page 1's foot.
+  const both = paragraph(WORDS.slice(0, 5), 894, 30, 3);
+  try {
+    paginate(both.article, PAPER);
+    assert.ok(gapBefore(both.p), "too short for both, it moves whole");
+    assert.equal(both.p.querySelector(".sheet-page-gap"), null);
+  } finally {
+    both.done();
+  }
+});
+
+test("paginate: a paragraph that begins its page, and so can't move, breaks where its line crosses", () => {
+  // Lines 300px tall from page 1's text top: the fourth (972 to 1272) crosses,
+  // and three lines can't both stay and begin page 2.
+  const { article, p, done } = paragraph(WORDS.slice(0, 4), 72, 300, 3);
+  try {
+    assert.equal(paginate(article, PAPER), 2);
+    assert.equal(gapBefore(p), null);
+    assert.equal(firstOnNextPage(p), "delta");
+  } finally {
+    done();
+  }
+});
