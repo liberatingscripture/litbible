@@ -1,7 +1,8 @@
 ---
 /**
- * Church-year carousel — Hebrews 1 cycling through 5 liturgical seasons.
- * Background, chip, and screenshot update together.
+ * Church-year carousel: Hebrews 1 in each of 5 liturgical seasons, one
+ * pass and then at rest, since nothing loops (BDR, 2026-11-29). Background,
+ * chip, and screenshot update together.
  *
  * The card is the showing season's band (--band-*, apps.css "Season bands"),
  * as the iOS Today card is, lettered white; light and dark differ only in the
@@ -88,8 +89,14 @@ const seasons = (await getCollection('seasons')).sort(
     const chips  = Array.from(carousel.querySelectorAll<HTMLButtonElement>('.church-year__chip'));
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const DURATION = 3800;
+    // One pass: each season once, then it rests on the last. A press on a
+    // season, or keyboard focus among them, ends the pass for good, so a
+    // reader who isn't using a pointer can stop it too (WCAG 2.2.2).
+    const STEPS = frames.length - 1;
 
     let current = 0;
+    let stepped = 0;
+    let done = false;
     let timer: number | undefined;
     let hovered = false;
     // No IntersectionObserver (very old browser) -> behave as it always did.
@@ -124,21 +131,33 @@ const seasons = (await getCollection('seasons')).sort(
       timer = undefined;
     }
 
+    function finish() {
+      done = true;
+      stopTimer();
+    }
+
+    function step() {
+      goTo(current + 1);
+      stepped += 1;
+      if (stepped >= STEPS) finish();
+    }
+
     // The cycle only runs while the section is actually on screen and the tab is
     // visible. Each tick crossfades two full-height phone screenshots and
     // transitions a color-mix() background across the whole card, so left ungated
-    // it repaints every 3.8s for the life of the page: work that competes with
-    // real interactions, and drains the battery of the very phones this page is
-    // recommending an app to, for a picture nobody is looking at.
+    // the pass would repaint every 3.8s with nobody looking: work that competes
+    // with real interactions, and drains the battery of the very phones this page
+    // is recommending an app to, and the reader would come back to its end.
     function startTimer() {
-      if (prefersReduced || hovered || !onScreen || document.hidden) return;
+      if (done || prefersReduced || hovered || !onScreen || document.hidden) return;
       stopTimer();
-      timer = setInterval(() => goTo(current + 1), DURATION) as unknown as number;
+      timer = setInterval(step, DURATION) as unknown as number;
     }
 
     chips.forEach((chip, i) => {
-      chip.addEventListener('click', () => { goTo(i); startTimer(); });
+      chip.addEventListener('click', () => { finish(); goTo(i); });
     });
+    carousel.addEventListener('focusin', finish);
 
     if (!prefersReduced) {
       carousel.addEventListener('mouseenter', () => { hovered = true; stopTimer(); });

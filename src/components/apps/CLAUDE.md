@@ -129,9 +129,16 @@ templates hold no copy at all: **never write a word back into a component.**
   band** (`SeasonBand.swift`): `--band-*` in `apps.css`, the season's own
   color in light and the app's deep "Glass" shade after dark, lettered
   white, with `--band-shade` deepening the foot. A change to the app's
-  palette is a change here too. White on Easter's light gold measures 3.8
-  to 1, under the 4.5 body-text guideline, as it does in the app by BDR's
-  call; `prefers-contrast: more` swaps in the app's high-contrast amber.
+  palette is a change here too. **Easter's band is a darker web gold,
+  `#946F00`** (BDR, 2026-11-29, queue Q278), where the app's gold
+  (`#A67C00`, still the season's own color) measured 3.8 to 1 under white:
+  4.6 at rest, and 3.9 under a pointed season's wash, the page's one known
+  miss; `prefers-contrast: more` swaps in the app's high-contrast amber.
+- **The seasons' carousel makes one pass, then rests on the last season**
+  (BDR, 2026-11-29, queue Q279; nothing loops, MO-07). The pointer pauses
+  it; a press on a season or keyboard focus among them ends it, so a reader
+  without a pointer can stop it (WCAG 2.2.2); reduced motion never starts
+  it. `test/featherboa-apps-carousel.test.js` runs the component's script.
 - **Kinds that can be copied** into a second section, and removed again, are
   `about`, `bigscreens` and `humane` (core.mjs's `RULES.duplicable`). The
   others only hide: `hero` and `examples` carry page-wide meaning, `reader`'s

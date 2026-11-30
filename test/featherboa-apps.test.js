@@ -11,7 +11,8 @@
 // - the controls are the kit's, by the class names apps.astro passes;
 // - the way to App support is litbible.net's own line, outside the mirror;
 // - white words on the season bands, where the seasons' tabs lie, reach
-//   4.5:1, but on Easter's gold by day (BDR's, the app's own; queue Q5).
+//   4.5:1, but on Easter's gold by day under a pointed season's wash
+//   (BDR's web gold, 3.9:1 there and 4.6:1 at rest; queue Q278).
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -206,8 +207,11 @@ test("white words on the season bands reach 4.5:1, at rest and pointed at, but E
   const { day, night } = bands();
   assert.equal(Object.keys(day).length, 5);
   assert.equal(Object.keys(night).length, 5);
-  // BDR's gold matches the app's, which measures 3.8:1 under white (queue Q5).
+  // BDR chose a web gold, #946F00 (queue Q278): 4.6:1 under white at rest,
+  // 3.9:1 under a pointed season's wash.
   const KNOWN = new Set(["day easter"]);
+  assert.equal(day.easter, "#946F00");
+  assert.ok(ratio(WHITE, hex(day.easter)) >= 4.5, "Easter's band passes at rest");
   const bad = [];
   for (const [when, set] of Object.entries({ day, night })) {
     for (const [season, value] of Object.entries(set)) {

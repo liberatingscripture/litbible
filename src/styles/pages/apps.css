@@ -81,12 +81,14 @@
      over the bottom; the app's 0.14 deepen comes to about 6%). After dark
      it's the app's "Glass": the light color scaled to luminance 0.034, with
      a deeper foot (0.62 of that, about 24% shade). Lettered white in both,
-     as the app is: on Easter's gold that measures 3.8 to 1, so
-     prefers-contrast swaps in the app's high-contrast amber below. ---- */
+     as the app is. Easter's band is a darker web gold than the app's
+     (BDR, 2026-11-29), 4.6 to 1 under white where the app's gold measured
+     3.8; the season's own color keeps the app's, and prefers-contrast
+     swaps in the app's high-contrast amber below. ---- */
   --band-advent: #1A4FA0;
   --band-christmas: #C62D25;
   --band-lent: #800080;
-  --band-easter: #A67C00;
+  --band-easter: #946F00;
   --band-ot: #186420;
   --band-shade: 0.06;
 }
