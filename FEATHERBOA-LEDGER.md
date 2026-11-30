@@ -521,6 +521,16 @@ reader can see them, each checked when 9b to 9d draw it. Queue Q110 to Q117.
   anywhere else. Holding after the commit instead would cost the commit's
   undo, since the words it went into would be joined away. 11b, which takes
   the editor's input in hand, can put the caret at the commit's end itself.
+- **11d, a sheet's running head and footer (OS-21).** A sheet's paper
+  prints its page numbers by the Sheets' rule (`pageRule` in
+  `desk-sheet-copy.mjs`) and its foot once at the end (`sheetFoot`), but
+  not the running head and footer a chapter's paper carries
+  (`printPageCss` in `print-head.mjs`; “Phase 8: what paper leaves”). What
+  a sheet's head reads (its title, or its passages, beside “Liberation and
+  Inclusion Translation”) goes to the queue. Study's page then draws them
+  in its margins, as it draws the numbers (`sheet-pages.js`). They are
+  margin boxes, so Q345's checked breaks hold; print the James 2 check
+  again after (the four PDFs Q345 names).
 
 ### Where the record is unclear
 
@@ -1155,8 +1165,8 @@ run's best reading, entered in the plan's queue with what was done.
 | OS-18 | The green bar goes; the emblem is the green | 8 | The same image | built (60952c32) |
 | OS-19 | Inter leaves the image | 8 | `test/featherboa-fonts.test.js` covers `verse-image.js` | built (60952c32): the fonts test's `LATER` map no longer lists it |
 | OS-20 | The rest stays: Ink and Paper, Square and Story (Story the same layout, taller), the one button that asks each question in turn, the text as large as fits down to a readable floor, and nothing stored | 8 | Kept: each choice makes an image | built (60952c32): Ink and Paper take Featherboa's two colors (Q22); the readable floor kept |
-| OS-21 | A sheet printed from Study uses this same page: the same head, faces, and footer | 8, 11 | PDFs of a sheet's two copies | Phase 8's part built (4c6c2447); a sheet's paper, Copy, saved files, and slides take the screen's faces (571192f0); PDFs of the two copies still to check |
-| OS-22 | Leader and participant copies differ in content, never in look | 11 | The same two PDFs | built on screen (d8d96e1a): the copies bar's two copies differ in what they hold (the participant's leaves out Leader only parts, answers, and the leader's line, and draws a blank as its line); PDFs still to check |
+| OS-21 | A sheet printed from Study uses this same page: the same head, faces, and footer | 8, 11 | PDFs of a sheet's two copies | Phase 8's part built (4c6c2447); a sheet's paper, Copy, saved files, and slides take the screen's faces (571192f0); PDFs of a four-page sheet's two copies, printed from /sheets on Letter and A4 (330e4d72), are in the screen's faces with page numbers by the Sheets' rule, as a chapter's paper is, and break where Study's page of the sheet does, save where the leader types (Q345); still to come, with Print from Study (11d): a chapter's running head and footer (`printPageCss`; “Phase 8: what paper leaves”), which a sheet's paper doesn't print yet |
+| OS-22 | Leader and participant copies differ in content, never in look | 11 | The same two PDFs | built on screen (d8d96e1a): the copies bar's two copies differ in what they hold (the participant's leaves out Leader only parts, answers, and the leader's line, and draws a blank as its line); checked (330e4d72): the two PDFs differ only in what they hold (the leader's line, Leader only parts with their tag, answers, a blank's words), in one look |
 
 ## Four places: the header (HD)
 
@@ -1348,10 +1358,10 @@ run's best reading, entered in the plan's queue with what was done.
 
 | ID | Decision | Phase | Check | State |
 |---|---|---|---|---|
-| SH-01 | The editor is the page: a sheet is edited as it prints, at the paper's proportions (Letter or A4), its parts set as they print rather than as cards | 11 | A sheet alone at 1920, in Letter and in A4 | built (d8d96e1a): the page at the paper's width, height, and margins, its head and parts set as they print; where it still prints otherwise, Q345 |
+| SH-01 | The editor is the page: a sheet is edited as it prints, at the paper's proportions (Letter or A4), its parts set as they print rather than as cards | 11 | A sheet alone at 1920, in Letter and in A4 | built (d8d96e1a): the page at the paper's width, height, and margins, its head and parts set as they print; with the paper's notes, key terms, and foot (330e4d72), every heading, paragraph, and item of a four-page sheet lies where the paper's does, to the pixel on Letter, and its breaks fall where its PDFs' do on Letter and A4 (SH-04); what differs, where the leader types, is Q345 |
 | SH-02 | The page sits on a tinted desk, the one exception to “Surfaces” | 11 | Covered by SU-09 | built (d8d96e1a), as SU-09 |
 | SH-03 | The page stays white paper in either theme, as today | 11 | Kept: a sheet in Night | built (d8d96e1a): the page pins the day's colors, as `.sheet-copy` does |
-| SH-04 | Where the pane holds the paper's width, the page shows as pages, broken where print will break it (today's print layout, BVJ 2026-11-10) | 11 | A three-page sheet: the breaks match its PDF | built (d3a02d19), by the paginator /sheets' copy uses; its breaks can match a PDF's only once the page draws what the paper prints (Q345) |
+| SH-04 | Where the pane holds the paper's width, the page shows as pages, broken where print will break it (today's print layout, BVJ 2026-11-10) | 11 | A three-page sheet: the breaks match its PDF | built (d3a02d19), by the paginator /sheets' copy uses, which keeps print's orphans and widows (330e4d72); checked (330e4d72): a four-page sheet's breaks, both copies, with and without a blank, on Letter and A4, fall where its PDFs' do, save after an empty answer (the leader's copy with two runs to a fifth page on Letter) and beside a blank on A4 (Q345) |
 | SH-05 | In a narrower pane the page fits the pane with its words at their true size and no page breaks drawn, rather than shrinking the type | 11 | With ST-57: a sheet beside a pane at 1163 | built (d3a02d19): at 1163 it reflows with the sidebar folded too (Q340) |
 | SH-06 | Edit and Preview (E209) retire: the page being edited is the preview | 11 | No Edit or Preview switch | open |
 | SH-07 | The drawing's two view icons aren't taken, since the copy tabs already choose what is shown | 11 | No view icons on the sheet's row | open |

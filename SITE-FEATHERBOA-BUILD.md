@@ -3883,30 +3883,55 @@ Entered by the run:
   built, since the page is the page as it prints, and a part's words draw
   no edge either.
 - **Q345. Where the page still prints otherwise** (SH-01, SH-04; d8d96e1a,
-  d3a02d19). The page is drawn as pages broken where print breaks them, but
-  four things print otherwise, so a break can fall elsewhere than on paper:
-  - **A passage's footnotes**: the page shows every letter in the words
-    and keeps the list, with the boxes that choose what prints, in the
-    Footnotes float; the paper prints the chosen notes under the words, at
-    9.5pt under a rule, with only their letters.
-  - **The key terms box**: the page draws a row for each term, with its
-    box, its Greek, and a Glossary link, the unchosen rows dimmed; the
-    paper prints “Key terms” over a plain list of the chosen ones.
-  - **The credit**: the paper ends with the credit line, the chapters'
-    addresses, and the “as of” line; the page draws none.
-  - **Blanks and empty parts**: a blank on the page is a highlight over
-    its words (on the participant's copy, the words in white over a line
-    as wide as they are), where the paper prints a line at least 6em wide,
-    the leader's answer on it over the hint; and an empty text or question
-    part shows its prompt, where the paper prints nothing.
-  Meanwhile: as built. Other choice: the page draws all four as the paper
-  does. Recommendation: draw the first three as the paper does (the
-  footnotes' boxes staying in the passage's float, and the key terms'
-  moving to one on the box's controls line), before SH-04's check against
-  a PDF; keep the blanks as highlights and an empty part's prompt, since a
-  blank's words are the passage's own, chosen by selecting them, and a
-  leader needs a place to type, so near those a break may fall
-  differently from print.
+  d3a02d19, 330e4d72). The page is drawn as pages broken where print
+  breaks them, but it drew four things otherwise than the paper prints
+  them: a passage's footnotes (every letter in the words, the list in the
+  Footnotes float, where the paper prints the chosen notes under the
+  words, at 9.5pt under a rule, with only their letters); the key terms
+  box (a row for each term with its box, its Greek, and a Glossary link,
+  where the paper prints “Key terms” over a plain list of the chosen
+  ones); the credit (the paper ends with the credit line, the chapters'
+  addresses, and the “as of” line); and blanks and empty parts. The
+  recommendation was to draw the first three as the paper does and keep
+  the blanks as highlights and an empty part's prompt, since a blank's
+  words are the passage's own, chosen by selecting them, and a leader
+  needs a place to type.
+  Meanwhile: the first three are drawn as the paper does, as recommended
+  (330e4d72), the footnotes' boxes staying in the passage's Footnotes
+  float and the key terms' in a Terms float on the box's controls line.
+  With them the page took the paper's own line heights and spacing, which
+  it had copied wrong (a part's text at 1.45 for the paper's 1.55, its
+  paragraphs and headings spaced otherwise, and a passage's words at the
+  cards' 1.65 for the paper's 1.45); the leader's words onto the
+  subtitle's line; the Leader only tag as the paper's; and print's
+  orphans and widows in the paginator (three lines at least on either
+  side of a break, as print.css keeps them). A last verse's closing note
+  had gone unprinted, on paper too (`passageWords`), and now prints.
+  Measured against the paper's own layout on Letter, every heading,
+  paragraph, and item lies where the paper's does, to the pixel; against
+  PDFs of a four-page check sheet (James 2, Letter and A4, both copies,
+  with and without a blank), every break falls where the PDF's does. What
+  still differs is where the leader types, which the paper doesn't print:
+  - **An empty answer**: its label and box, about 62px each. The check
+    sheet's leader's copy, with two questions unanswered, runs to a fifth
+    page on Letter, where its PDF has four.
+  - **An empty part's prompt**, and on the participant's copy an empty
+    subtitle's.
+  - **A blank**, a highlight over its words (on the participant's copy,
+    the words in white over a line as wide as they are), where the paper
+    prints a line at least 6em wide: on A4 the lines beside the check
+    sheet's blank wrap otherwise on the participant's copy, so one break
+    falls between the same two lines a word or two apart.
+  - **A title or subtitle long enough to wrap** on paper, since each
+    field holds one line; and a browser without `field-sizing` puts the
+    leader's words on a line of their own.
+  /sheets' own copy, narrower on the screen than its paper, breaks
+  elsewhere until 11d brings a sheet's address to Study (ST-14). Other
+  choice: an empty answer takes no room until opened from its question's
+  controls line, at the cost of the template's cue until it is.
+  Recommendation: as built, since the leader needs the place to type and
+  its cue, and a sheet whose answers are written breaks as its paper
+  does.
 
 ## Questions answered before the run
 
@@ -4068,7 +4093,11 @@ with its last commit when done; never delete a line.
 - [ ] Phase 11: Sheets, collections, and shared sheets (under way: a
   sheet drawn as its page, d8d96e1a, scaled and paged, d3a02d19; a sheet's
   faces, 571192f0, with its old fonts cleaned on a copy or a restore,
-  abcd50fb; the record, 18f9da74 and the commit after; queue Q340 to Q345)
+  abcd50fb; the record, 18f9da74 and 98c1d38d; an undo reaching a part
+  laid out again since, 9d83b12c; the paper's notes, key terms, and foot
+  drawn on the page, with its line heights and print's orphans and
+  widows, its breaks checked against PDFs, 330e4d72, and its record in the
+  commit after; queue Q340 to Q345)
 - [ ] Phase 12: The Greek in Study
 - [ ] Phase 13: First visit, signing in, status, small screens, and the tours
 - [ ] Phase 14: The launch switch

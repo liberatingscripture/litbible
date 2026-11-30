@@ -81,12 +81,12 @@ paper's own rules**: a part's text `desk-sheet-view.css`'s `.desk-rich`
 (its line height and its paragraphs' and headings' spacing, never set again
 in `desk-sheet-page.css`), a passage's words the paper's 1.45, a poem set in
 1.5em, and the leader's words on the subtitle's line, as the paper prints
-them. Measured against the paper's own layout, every heading, paragraph, and
-item lies where the paper's does, to the pixel, and the breaks match the
-PDFs (Q345), save near a place to type, which the paper doesn't print: an
-empty answer (its label and box, about 62px), an empty part's prompt, an
-empty subtitle on the participant's copy, and a blank, drawn as a
-highlight. **The page lies on its
+them. Measured against the paper's own layout on Letter, every heading,
+paragraph, and item lies where the paper's does, to the pixel, and the breaks
+match the PDFs on Letter and A4 (Q345), save near a place to type, which the
+paper doesn't print: an empty answer (its label and box, about 62px), an
+empty part's prompt, an empty subtitle on the participant's copy, and a
+blank, drawn as a highlight. **The page lies on its
 desk by the record's rule** (Phase 11a, part 2; `sheet-page-layout.js`, the
 rule in `src/lib/desk-sheet-page.mjs`): alone, true size wherever the desk
 holds it, else reflowed; beside a pane, scaled down to 80% at most (CSS
