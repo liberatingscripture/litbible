@@ -6129,7 +6129,11 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
         sets a higher age** for using an online service without a
         parent's permission (up to 16 in parts of the EU). Nothing checks
         an age, and the service keeps none. Reading, the apps, and a
-        notebook kept on a device have no age.
+        notebook kept on a device have no age. **Changed for the apps,
+        2026-11-30** (“Decisions,” that date, B): where a law requires it,
+        an app asks the store for the age category and doesn't offer an
+        account on a device marked under 13; it keeps nothing of it. The
+        website checks nothing, and the service keeps no age.
      2. **Everything is live before accounts open, written to be true
         today**: the privacy page and the terms say accounts are being
         tested and not open yet. At launch that sentence comes out and the
@@ -6145,7 +6149,9 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
         the account service ends, unless security or a law forces sooner.
      6. **A policy change is noted in the apps' What's New**, for BDR to
         confirm (`STUDY-DESK-FOR-THE-APPS.md`, ask 21), with a new date and
-        a line at the top of the page for 30 days.
+        a line at the top of the page for 30 days. **Changed 2026-11-30**
+        (“Decisions,” that date, C), once accounts are open: posted 30
+        days before it takes effect and shown once inside the product.
      7. **The privacy page opens with “In short.”**
      8. **Oregon law governs**, LSC's home state. Claude's research the
         same day (a Sonnet subagent, its full report with sources in the
@@ -6375,7 +6381,10 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      started, and nothing of it is built.
    - **Fable's research on the lawyer questions**, its recommendations in
      the pages (BVJ, 2026-11-26; “The lawyer questions, for Fable,” below).
-     Not started.
+     **Researched** (2026-11-30, `STUDY-DESK-LEGAL-RESEARCH.md`): every
+     question has its sources and one recommendation. Three of them change
+     a recorded decision, and BVJ took the pick on each (2026-11-30).
+     The pages are SK5's, not started.
    - **Audit 9's gates** (`STUDY-DESK-AUDIT-9.md`, “Findings by area,” the
      rows marked “gate”), each fixed or with its line above: SEC9-4 is the
      policy's, and LP9b-5 is Turnstile's.
@@ -6495,9 +6504,17 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
    question thoroughly and its recommendation is followed, BVJ
    “acknowledging we understand that it can't give lawyer-level advice.” A
    recommendation that changes a page is built in SK5, and one for the apps
-   goes to BDR in `STUDY-DESK-FOR-THE-APPS.md`. This is the one list, from
-   step 4j's, Study Desk Audit 9's Appendix H, and the spare key; a new
-   question gets a line here:
+   goes to BDR in `STUDY-DESK-FOR-THE-APPS.md`. **The research is in
+   `STUDY-DESK-LEGAL-RESEARCH.md`** (2026-11-30; research, not legal
+   advice), by these numbers: for each, what the pages say now, what the
+   sources say, one recommendation, and what it asks of SK5 or the apps.
+   Its “Waiting on BVJ” holds the three that change a recorded decision
+   (in 6 and 13, 8, and 15), each with its options; BVJ took the pick on
+   all three on 2026-11-30 (“Decisions,” that date); its “What this asks to be built” lists
+   what words alone can't make true. A question added later is researched
+   there under its number. This is the one list, from step 4j's, Study
+   Desk Audit 9's Appendix H, and the spare key; a new question gets a
+   line here:
    1. **The minimum age's wording** (13, or older where a country's law
       says).
    2. **The paragraph limiting liability**: whether it reaches BDR and
@@ -6540,6 +6557,9 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
    17. **The stores' forms at each setting** (new; BDR's, Audit 9's
        decision 9): how the notebook is declared for a reader who keeps the
        default, and for one with the option on.
+   18. **A breach** (new, found in the research, 2026-11-29): what LIT
+       owes readers if the service's secret or a default notebook is ever
+       exposed, where Oregon's breach law would often ask nothing.
 
    **As it stood before 2026-11-23**: Starts once plan A or C is chosen and, if the Zoom
    wants plan A tested, the proofs (P1 to P3, now the spikes, paused
@@ -8905,6 +8925,37 @@ split itself is still a proposal BVJ worked within but hasn't confirmed.
   reader's accessibility font still wins on screen. Left out: images and
   tables. The set can grow later but never shrink.
 
+### 2026-11-30 (the lawyer questions: three picks that change earlier decisions)
+
+**Fable's research on the lawyer questions** (`STUDY-DESK-LEGAL-RESEARCH.md`;
+research, not legal advice) put three of its recommendations to BVJ, because
+each changes a decision already recorded. **BVJ took the pick on all
+three** (“Yes, all three”):
+
+- **A. A legal demand** (question 15). This replaces “challenges demands
+  that go too far” in pick 2 of 2026-11-26: LIT gives only what a valid
+  court order or warrant requires, refuses or narrows a demand that isn't
+  valid or asks for too much, and when that takes a court, looks for legal
+  help to make the fight.
+- **B. The apps and a reader's age range** (questions 6 and 13). This
+  changes “Nothing checks an age” in step 4j's decision 1, for the apps
+  alone: each app asks the store or the system for the age category only
+  where a law requires it, uses it for one thing (a device marked under 13
+  isn't offered an account; reading and the notebook on the device are
+  unchanged), keeps it nowhere, and never sends it to the service. The
+  website still checks nothing, and the service still keeps no age.
+- **C. Notice of a change** (questions 4 and 8). This changes step 4j's
+  decision 6 and Audit 9's decision 11 once accounts are open: a change
+  that matters is posted 30 days before it takes effect; each signed-in
+  reader is shown it once inside the product (the website's account pages
+  and each app); and a change that would let LIT do more with what a
+  reader already synced never applies to that data without the reader's
+  own action. It needs a small notice built on the website and in each
+  app.
+
+**B and C are for BDR to confirm** (`STUDY-DESK-FOR-THE-APPS.md`, ask 25).
+The words are step SK5's, and nothing is built.
+
 ### 2026-11-29 (the spare key: what a stolen sign-in may read and change)
 
 **Step SK1 put two questions to BVJ**, as the plan asked, after writing the
@@ -8977,6 +9028,9 @@ and `STUDY-DESK-FOR-THE-APPS.md` are the answer.
      account; no request or tool lets BVJ, BDR, or anyone else open a
      reader's key. LIT answers a legal demand only as the law requires,
      says so on `/privacy`, and challenges demands that go too far.
+     **Changed 2026-11-30** (above, A): in place of “challenges,” LIT
+     refuses or narrows a demand that isn't valid or asks for too much,
+     and looks for legal help when that takes a court.
   3. **The service's secret**: a Cloudflare Worker secret, typed by BVJ at
      Wrangler's prompt and named in `DISASTER-RECOVERY.md`, with two-step
      sign-in required of every member of the Cloudflare account.
@@ -9168,6 +9222,9 @@ answer; the audit's "Findings by area" carries each finding's state.
   effective date moves to the day it lands, and the line comes off 30 days
   after (`src/pages/CLAUDE.md`, rule 4). `/terms/` now promises the same
   30 days. The apps' What's New note is BDR's (`STUDY-DESK-FOR-THE-APPS.md`).
+  **Changed 2026-11-30** (above, C), once accounts are open: a change that
+  matters is posted 30 days before it takes effect and shown once inside
+  the product. Until step SK5 writes that, the pages and rule 4 stand.
 - **LP9b-6: the spec's two “not even that there was one” sentences** take
   the 30 days of backup history (“as recommended”).
 - **Decision 12, LP9-9 and LP9b-9: the lawyer's list, and the license's

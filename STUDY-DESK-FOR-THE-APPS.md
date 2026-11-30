@@ -473,8 +473,164 @@ because nothing carried them there. This file is what carries them now.
     a reader who meets `new_session` (101), and whether it needs a vector
     that version 5 doesn't list (110). BVJ decided 100 and 101 on
     2026-11-29, and both are for you to confirm.
+25. **What Fable's research on the legal questions asks of the apps**
+    (asked 2026-11-30, the first entry below; research, not legal advice;
+    the full text is `STUDY-DESK-LEGAL-RESEARCH.md`, by question number).
+    Nine things, answered by number here. **BVJ decided 1 and 5 on
+    2026-11-30** (yes to both), since each changes an earlier decision;
+    the rest are Fable's recommendations, which BVJ follows. All nine are
+    **for BDR to confirm**.
+    1. **The age category** (questions 6 and 13; BVJ, 2026-11-30). Each app
+       asks the store or the system for the reader's age category where a
+       law requires it, and only there; a device marked under 13 isn't
+       offered an account; nothing of it is kept or sent to the service.
+       Can each app do this before the release that adds accounts?
+    2. **Telling the stores of a significant change** (question 6), before
+       the release that adds accounts and again before the privacy policy
+       changes for the spare key if that lands apart. Texas asks it now.
+    3. **The stores' forms, answered for the default** (question 17). This
+       replaces ask 21.2's reading: the notebook is declared as collected,
+       and Play's end-to-end exemption isn't used.
+    4. **One sentence above the sign-in buttons** (question 4), the same
+       words as the website's, with both links.
+    5. **A notice inside each app, shown once, when the Terms or the
+       privacy policy change** (question 8; BVJ, 2026-11-30).
+    6. **Apple's standard license stays** (question 14): please confirm no
+       custom license agreement is filed in App Store Connect.
+    7. **Play's audience is 13 and over only** (question 14), outside the
+       Families program; no Kids Category on the App Store. What does each
+       app declare today?
+    8. **Whose name is on each developer account** (questions 7 and 14)?
+       The recommendation is the Liberating Scripture Collective as the
+       developer of record on both stores.
+    9. **Links in each app** to the Terms, the privacy policy, and account
+       deletion, where an account is made and in its settings
+       (question 14).
 
 ## The list
+
+### 2026-11-30, Fable's research on the legal questions: what the apps act on
+
+**Research, not legal advice.** BVJ decided on 2026-11-26 that no lawyer is
+consulted for now and that Fable's research is followed. It is now written:
+`STUDY-DESK-LEGAL-RESEARCH.md`, one section for each question in
+`STUDY-DESK.md`'s list (“Order of work,” 4, “The lawyer questions, for
+Fable”), each with its sources and one recommendation. **Nothing is built
+and no page has changed.** The words of `/privacy` and `/terms/` are step
+SK5's. What follows is the part that is the apps', by ask 25's numbers.
+**BVJ decided 1 and 5 the same day**, yes to both, since each changes an
+earlier decision (that file's “Waiting on BVJ,” B and C; `STUDY-DESK.md`,
+“Decisions,” 2026-11-30). All nine are **for BDR to confirm**.
+
+1. **The age category, where a law requires it** (questions 6 and 13;
+   **BVJ, 2026-11-30**: it ends “Nothing checks an age” for the apps).
+   None of the four state laws exempts a free app, a nonprofit's app, or an
+   app for a general audience.
+   - **When.** Texas now (Bus. & Com. Code ch. 121; in force pending an
+     appeal, and Apple applied it to new Texas accounts from 2026-06-04).
+     California from 2027-01-01 (Civ. Code 1798.500 to 1798.505, as amended
+     by AB 1856 in 2026): ask when the app is downloaded and launched; for
+     an app already installed, before 2027-07-01; don't ask where no law
+     requires it. Utah from 2027-05-06. Louisiana from 2027-07-01.
+   - **With what.** On iOS, the Declared Age Range API (built against the
+     iOS 26.2 SDK or later), which also says whether a law applies to this
+     reader. On Android, the Play Age Signals API (beta).
+   - **What the app does with it.** One thing: a device marked under 13 is
+     not offered an account, and one already signed in there stops syncing
+     with a plain message. Reading and the notebook on the device are
+     unchanged, and a reader of 13 to 17 has the account as anyone does.
+   - **What it never does.** It doesn't store the category past the check,
+     log it, share it, or send it to the notebook service. Texas asks that
+     the store's data be deleted “on completion of the verification.”
+   - **Why it matters past those states.** California treats a developer
+     that receives the signal as knowing the reader's age range, which is
+     what turns on the children's privacy law (COPPA) for a reader marked
+     under 13. `/privacy` says LIT doesn't knowingly collect from children;
+     this is what keeps that true in the apps.
+2. **Tell each store of a significant change before the release that adds
+   accounts** (question 6). Texas asks a developer to notify each store
+   “before making any significant change to the terms of service or
+   privacy policy,” which includes a change in “the type or category of
+   personal data collected, stored, or shared.” Accounts are one. The
+   spare key's change to the privacy policy is another if it lands apart.
+   On iOS that is PermissionKit's Significant Change API (Apple: “it’s the
+   developer’s responsibility to determine when there’s a significant
+   change”), with the server notification for a parent's revoked consent.
+   On Android it is the Age Signals page in Play Console, with no new
+   build. Utah and Louisiana ask the same from their dates.
+3. **The stores' forms, answered for the default** (question 17; **this
+   replaces ask 21.2's reading** and one point of Audit 9's decision 9). A
+   form describes an app, not a reader, so it must be true of a reader who
+   keeps the default, whose notebook the service can open.
+   - *App Store privacy labels*: Identifiers, User ID (the account's id and
+     a passkey's, Apple's, or Google's) and Identifiers, Device ID (each
+     device entry's id, to be cautious); User Content, Other User Content
+     (the notebook). Each: linked to the reader, for App Functionality, not
+     used for tracking. Not Sensitive Info, since the app asks for none;
+     add it if Apple asks.
+   - *Google Play, Data safety*: Personal info, User IDs; App activity,
+     Other user-generated content (Play's own example is “notes”); Device
+     or other IDs. Each: collected, not shared (Cloudflare is a service
+     provider), optional, for App functionality and Account management.
+     Encrypted in transit: yes. A way to delete: yes, in the app and at
+     `https://litbible.net/delete-account/`. **Don't use the end-to-end
+     exemption**: Play allows it only where “only sender and recipient may
+     have necessary keys,” and under the default the service has one.
+   - Each store's listing may say that End-to-end encryption can be turned
+     on and what it changes. It must not describe the notebook as
+     end-to-end encrypted without that condition (question 16; the FTC's
+     case against Zoom was this claim).
+4. **One sentence above the sign-in buttons, the same in both apps and on
+   the website** (question 4). Today an account made in an app agrees to
+   nothing. Fable's draft, whose final words are BVJ's in SK5: “By signing
+   in or creating an account, you agree to our Terms of Use and confirm
+   that you are old enough to have an account. Our Privacy Policy says what
+   we keep.” It sits directly above the Apple, Google, and passkey buttons,
+   in the screen's ordinary text size and color, with both links looking
+   like links (`https://litbible.net/terms/` and
+   `https://litbible.net/privacy/`), and it shows whenever the buttons do.
+   No checkbox. The court that covers Oregon asks that the notice be
+   conspicuous and that the reader be told the tap means agreement.
+5. **A notice inside each app when the Terms or the privacy policy change**
+   (question 8; **BVJ, 2026-11-30**). A changed term binds only a reader
+   who was shown it, and What's New in a store is not that. So once
+   accounts are open, each signed-in reader sees a change once (a
+   sentence, the date it takes effect, and the link), 30 days ahead; What's
+   New stays as a courtesy. How the service tells a
+   client there is one isn't designed; it will be an entry here when it is.
+   The same small notice would carry three other messages the research
+   recommends: an account suspended or closed, a legal demand, and a breach
+   (questions 9, 15, and 18).
+6. **Stay on Apple's standard license** (question 14). The Terms of Use sit
+   beside it as the account's terms. Filing them as a custom license would
+   take on Apple's ten minimum terms for no gain. Please confirm none is
+   filed (the second half of ask 21.4).
+7. **Play's target audience: 13 and over only** (13 to 15, 16 to 17, and
+   18 and over), and outside the Families program; no Kids Category on the
+   App Store (question 14). Play's Families policy bars an app for children
+   and adults from an API “not approved for use in child-directed
+   services” unless it sits behind a neutral age screen, and Google's own
+   example of such an API is a sign-in service built on OAuth, so the
+   sign-in buttons could fall under it. The audience declaration is not an
+   install limit, so it turns no reader away.
+8. **The developer of record** (questions 7 and 14). The Terms and the
+   privacy policy speak as the Liberating Scripture Collective, and Apple's
+   standard license is granted by whoever's account publishes the app.
+   Please say whose name is on each developer account. The recommendation
+   is the Collective on both; if moving an app before 2027-02-10 isn't
+   practical, the Terms will cover whoever “builds or runs” the apps on
+   the Collective's behalf (question 2), and may name the publisher.
+9. **Links in each app** to the Terms, the privacy policy, and account
+   deletion, where an account is made and in its settings. Apple asks for
+   deletion inside the app (guideline 5.1.1(v)); Play also asks for a web
+   link, which is `https://litbible.net/delete-account/`.
+
+**Two things that aren't asks yet.** Setup's one quiet line (ask 24, the
+spec's 102) must say in plain words that the service *can open the
+notebook*, before the button, since pressing the button is the reader's
+consent to it (question 10); its words are SK5's. And question 16's ten
+rules for what may be promised at each setting hold in each app's screens
+and store listing as on the website's pages.
 
 ### 2026-11-29, the encryption spec's draft 3: the spare key, written in (step SK1)
 
