@@ -577,6 +577,18 @@ because nothing carried them there. This file is what carries them now.
     9. **Links in each app** to the Terms, the privacy policy, and account
        deletion, where an account is made and in its settings
        (question 14).
+26. **A part for BDR if BVJ can't act, and one word in the license**
+    (asked 2026-11-30, the first entry in the list below). Two things,
+    answered by number here.
+    1. **BDR, will you take the technical part if BVJ suddenly can't
+       act?** This is for BDR the person, not for either app's session.
+       It means being added as an administrator when the holder of BVJ's
+       instructions asks, and not before, and one dry run with that person
+       before accounts open. Yes or no.
+    2. **Does either app show the license's full terms from a copy of its
+       own?** If so, “as written by the Liberating Scripture Collective”
+       becomes “as published by” there too. An app that links to the
+       page needs nothing.
 
 ## The list
 
@@ -612,6 +624,46 @@ branch.
   gives the secret when a passkey is made, as iOS 27.3 did, isn't known.
 - Safari on an iPhone or iPad itself. Both days used Safari on the Mac.
 - “Still open” 19 to 21, and Android's half of 18.
+
+### 2026-11-30, a part for BDR if BVJ can't act, and one word in the license on `/read`
+
+**Two things from BVJ's decisions of this date.** Neither changes what the
+apps build today. Both are ask 26.
+
+1. **If BVJ can't act, the technical work is BDR's, if BDR accepts** (BDR
+   the person, not either app's session). BVJ decided what keeps the site
+   and the notebook service running, and stoppable, if BVJ suddenly can't
+   act: sealed instructions, held by the person BVJ named to act for them,
+   and no second standing administrator. The record is `STUDY-DESK.md`,
+   “Decisions,” 2026-11-30, “if BVJ can't act,” and
+   `DISASTER-RECOVERY.md`, “If the owner can't act”; both arrive with pull
+   request #754.
+   - **What it asks of BDR, on that day.** When the holder of the
+     instructions asks, BDR is added as an administrator of the Cloudflare
+     account, Google Workspace, and the GitHub repository, and does the
+     technical work: keeping the domain and the accounts going, and
+     switching the notebook service off if it has to be
+     (`workers/notebook-service/RUNBOOK.md`, 10).
+   - **What it asks of BDR before accounts open.** One dry run, which is a
+     gate (`STUDY-DESK.md`, “Before accounts open”): BDR and that person
+     follow the instructions without BVJ's help, up to the sign-in, and
+     say what was unclear.
+   - **What comes with it.** With the spare key, a member of the
+     Cloudflare account could open a reader's default notebook
+     (`STUDY-DESK-ENCRYPTION.md`, “What this protects, and what it
+     doesn’t”). That is why BDR is added only when needed, and why
+     two-step sign-in is required of every member.
+   - **What doesn't change.** Until that day BDR's access is what it is
+     now, which includes rolling the service back from this repository
+     (the runbook, 2). BDR's own accounts stay BDR's.
+2. **The license on `/read` says “as published by”** (this pull request).
+   Its full terms said the book introductions, glossary, and articles are
+   “as written by the Liberating Scripture Collective.” BVJ wrote them and
+   the Collective publishes them, so it now reads “as published by the
+   Liberating Scripture Collective” (BVJ, 2026-11-30). No permission
+   changes. An app that shows those terms from a copy of its own changes
+   the same word; an app that links to `https://litbible.net/read/#license-terms`
+   needs nothing.
 
 ### 2026-11-30, the page at Android's return address for Apple
 
