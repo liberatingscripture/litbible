@@ -29,37 +29,47 @@
 //   `present`s it once drawn (`&present` in the address).
 // - **the Trash**: trash-pane.js, its rows with Restore, and "Empty trash…"
 //   at its head's end, which asks first.
+// - **a sheet someone shared** (Phase 11d, `?shared`): sheets/shared-sheet.js,
+//   the sheet the tab's history entry holds, read only until "Import into my
+//   notebook," which hands the copy's id to `onImported`; `onName` hears its
+//   name for the line.
 // desk-page.js makes one for the place it draws and destroys it when another
 // place opens, unless the new place is the record the pane shows already.
 
 import { createNotebookList } from "./notebook-list.js";
 import { createSheetPane } from "./sheets/sheet-pane.js";
+import { createSharedSheet } from "./sheets/shared-sheet.js";
 import { createCollectionPane } from "./collections/collection-pane.js";
 import { createTrashPane } from "./trash-pane.js";
 import { make } from "./dom.js";
 import { LISTS } from "../../lib/desk-study.mjs";
 
 /** Each own pane's region name. */
-const LABELS = { notebook: "Notebook", sheet: "Sheet", collection: "Collection", trash: "Trash", "sheet-list": "Sheets", "collection-list": "Collections" };
+const LABELS = { notebook: "Notebook", sheet: "Sheet", collection: "Collection", trash: "Trash", "sheet-list": "Sheets", "collection-list": "Collections", shared: "Shared sheet" };
 
 const FOCUSABLE = 'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [contenteditable="true"], [tabindex="0"]';
 
 /**
  * @param {{ kind: string, id?: string }} ref  the place
  * @param {{ env: object, announce: (text: string) => void,
- *   passage: () => object, onRecord?: (kind: string, id: string | null) => void }} deps
+ *   passage: () => object, onRecord?: (kind: string, id: string | null) => void,
+ *   onImported?: (id: string) => void, onName?: () => void }} deps
  *   `env` is desk-page.js's (desk-panes.js's); `passage` the place's
  *   followed passage, which the Notebook's rows mark; `onRecord` hears the
- *   sheet or collection the pane has gone to (null: its list).
+ *   sheet or collection the pane has gone to (null: its list); `onImported`
+ *   the id of a shared sheet's copy once imported, and `onName` that the
+ *   shared sheet's name is known (`title`).
  * @returns {{ el: HTMLElement, kind: string, shows: () => string | null,
  *   rekey: (ref: { kind: string, id?: string }) => void, follow: (passage: object) => void,
- *   startNew: () => void, present: () => void, shown: () => void, focus: () => void, destroy: () => void }}
+ *   startNew: () => void, present: () => void, shown: () => void, focus: () => void,
+ *   title: () => string | null, destroy: () => void }}
  *   `kind` is the place's, or for a list the kind it lists ("sheet");
  *   `shows` is the record the pane shows (a sheet's or a collection's id,
- *   null for its list and for the Notebook and the Trash); `rekey` makes it
- *   the pane of that record's place.
+ *   null for its list and for the Notebook, the Trash, and a shared sheet);
+ *   `rekey` makes it the pane of that record's place; `title` is a shared
+ *   sheet's name, or null.
  */
-export function createOwnPane(ref, { env, announce, passage, onRecord = () => {} }) {
+export function createOwnPane(ref, { env, announce, passage, onRecord = () => {}, onImported = () => {}, onName = () => {} }) {
   const kind = LISTS[ref.kind] ?? ref.kind;
   const el = make("section", `desk-pane desk-pane--own desk-pane--${ref.kind}`);
   el.setAttribute("aria-label", LABELS[ref.kind] ?? "Pane");
@@ -140,6 +150,20 @@ export function createOwnPane(ref, { env, announce, passage, onRecord = () => {}
     const trash = createTrashPane({ store: env.store, storeError: env.storeError, ctx: env.ctx, announce });
     body.append(trash.el);
     inst = { focus: () => trash.focus(), destroy: () => trash.destroy() };
+  } else if (kind === "shared") {
+    body.classList.add("desk-pane__body--fill");
+    const view = createSharedSheet({
+      store: env.store,
+      ctx: env.ctx,
+      onImported: (id) => {
+        if (!gone) onImported(id);
+      },
+      onName: () => {
+        if (!gone) onName();
+      },
+    });
+    body.append(view.el);
+    inst = { title: () => view.name(), destroy: () => view.destroy() };
   }
 
   return {
@@ -161,6 +185,7 @@ export function createOwnPane(ref, { env, announce, passage, onRecord = () => {}
     present: () => inst.present?.(),
     follow: (p) => inst.setPassage?.(p),
     shown: () => inst.shown?.(),
+    title: () => inst.title?.() ?? null,
     focus() {
       if (inst.focus) inst.focus();
       else (body.querySelector(FOCUSABLE) ?? el).focus();

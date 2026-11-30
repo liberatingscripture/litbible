@@ -19,6 +19,13 @@
 //   remembered, E102), the paper (Letter or A4), the sheet's Text size ▸
 //   (E101), and Save as template (E208). A switch or a choice keeps it open;
 //   an action closes it first. More's Import (SH-25) is Phase 11d's.
+// - **A sheet someone shared** (Phase 11d; SH-37, SH-42; shared-sheet.js):
+//   `shared` puts "Import into my notebook" where Share… and Present stand,
+//   as the row's one filled button, and More leaves out what changes the
+//   sheet or is the reader's own to add: Add answer key (a participant share
+//   brings its key or not, E122), the Text size, and Save as template. No
+//   command asks the commercial check, which is about the sharer's project,
+//   as on /sheets.
 //
 // Every command that sends the sheet out asks the commercial check first
 // (commercial-confirm.js, E94), then waits for the reader's typing to be
@@ -92,13 +99,16 @@ function kitButton(label, level) {
  *   ready: () => Promise<void>,
  *   paper: { get: () => string, set: (key: string) => void },
  *   textSize: { set: (pt: number) => unknown },
- *   keep?: { why: () => string | null, busy: () => boolean, run: () => void } | null }} options
+ *   keep?: { why: () => string | null, busy: () => boolean, run: () => void } | null,
+ *   shared?: { answerKey: boolean, take: () => Promise<void>, why?: string | null } | null }} options
  *   `getSheet` and `getCopy` are the sheet and the copy the page shows;
  *   `ready` saves the reader's typing and a new sheet first; `paper` is the
  *   reader's paper (the editor lays the page out again when it changes);
  *   `textSize.set` changes the sheet's Text size; `keep` is Save as template
  *   (its short reason when it can't, whether a save is under way, and the
- *   save), or null on a template.
+ *   save), or null on a template. `shared` is a sheet someone shared: whether
+ *   its participant's copy brings the answer key, the import (which rejects
+ *   when it fails), and `why` it can't be imported here, or null.
  * @returns {{ el: HTMLElement, keyNote: HTMLElement, draw: () => void,
  *   present: (options?: { fullscreen?: boolean }) => Promise<void>, destroy: () => void }}
  *   `keyNote` is the line that says where the answer key prints, for the
@@ -106,7 +116,7 @@ function kitButton(label, level) {
  *   sheet and the copy shown; `present` is Present's press, which the
  *   editor makes on arrival (`&present`) without full screen.
  */
-export function createSheetRow({ store, getSheet, getCopy, readOnly, ready, paper, textSize, keep = null }) {
+export function createSheetRow({ store, getSheet, getCopy, readOnly, ready, paper, textSize, keep = null, shared = null }) {
   const el = make("div", "desk-sheet__top desk-sheet__row");
   const name = make("h2", "desk-sheet__name");
   const end = make("span", "desk-sheet__top-end");
@@ -114,6 +124,9 @@ export function createSheetRow({ store, getSheet, getCopy, readOnly, ready, pape
   const shareBtn = kitButton("Share…", "plain");
   shareBtn.setAttribute("aria-haspopup", "dialog");
   const presentBtn = kitButton("Present", "filled");
+  // A shared sheet's one filled button (SH-37): it is the reader's to change
+  // only once it is in their notebook.
+  const takeBtn = shared ? kitButton("Import into my notebook", "filled") : null;
   const more = make("button", "kit-icon desk-sheet__more");
   more.type = "button";
   more.setAttribute("aria-label", "More");
@@ -122,15 +135,24 @@ export function createSheetRow({ store, getSheet, getCopy, readOnly, ready, pape
   more.append(iconNode("more"));
   setTip(more, "More");
   const printHint = describe(printBtn, "");
-  const shareHint = describe(shareBtn, "Sends this sheet to someone as a link or a file.");
-  const presentHint = describe(presentBtn, "Shows this sheet to a room, full screen, one part at a time.");
-  end.append(printBtn, shareBtn, presentBtn, more);
-  el.append(name, end, printHint, shareHint, presentHint);
+  if (shared) {
+    // Where the browser keeps no notebook, the button says why it can't import.
+    const takeHint = describe(takeBtn, shared.why ?? "Copies this sheet into your notebook, where you can change it.");
+    if (shared.why) takeBtn.setAttribute("aria-disabled", "true");
+    end.append(printBtn, takeBtn, more);
+    el.append(name, end, printHint, takeHint);
+  } else {
+    const shareHint = describe(shareBtn, "Sends this sheet to someone as a link or a file.");
+    const presentHint = describe(presentBtn, "Shows this sheet to a room, full screen, one part at a time.");
+    end.append(printBtn, shareBtn, presentBtn, more);
+    el.append(name, end, printHint, shareHint, presentHint);
+  }
 
   // While the group's answer key is on for the participant's copy, a quiet
   // line says where it prints (E102), since a leader who prints and staples
-  // hands it out; the editor puts it above the page.
-  const keyNote = make("p", "desk-sheet__key-note", "The answer key prints as the last page. Hold it back if you want the group to fill in the blanks first.");
+  // hands it out; the editor puts it above the page. A shared sheet's key came
+  // with the link (E122), so its reader is told only where it prints.
+  const keyNote = make("p", "desk-sheet__key-note", shared ? "The answer key prints as the last page." : "The answer key prints as the last page. Hold it back if you want the group to fill in the blanks first.");
   keyNote.hidden = true;
 
   let codes = true;
@@ -142,12 +164,14 @@ export function createSheetRow({ store, getSheet, getCopy, readOnly, ready, pape
   let chosenSize = null; // a Text size picked whose save hasn't landed
   let destroyed = false;
 
-  const keyOn = () => answerKey && getCopy() === "participant";
+  // A shared sheet's key is the sharer's choice (E122), never the reader's.
+  const keyOn = () => (shared ? shared.answerKey === true : answerKey) && getCopy() === "participant";
   const shownSize = () => chosenSize ?? sheetTextSize(getSheet());
 
   // A sheet marked commercial asks before it leaves, and never blocks (E94).
-  const gate = createCommercialGate({ getSheet, counts: commercialCounts });
-  const cleared = (opener, verb) => gate.ask(opener, verb);
+  // A shared sheet is not the reader's project, so it asks nothing.
+  const gate = shared ? null : createCommercialGate({ getSheet, counts: commercialCounts });
+  const cleared = (opener, verb) => (gate ? gate.ask(opener, verb) : Promise.resolve(true));
 
   // The copy's and present mode's stylesheets (sheet-copy-style.js), added
   // to Study's page once, before anything of theirs is drawn.
@@ -158,10 +182,11 @@ export function createSheetRow({ store, getSheet, getCopy, readOnly, ready, pape
   function warm() {
     if (warmed) return;
     warmed = true;
-    for (const part of [load.style, load.copy, load.word, load.save, load.doc, load.present, load.share, load.menu]) part().catch(() => {});
-    gate.refresh();
+    const parts = shared ? [load.style, load.copy, load.word, load.save, load.doc, load.menu] : [load.style, load.copy, load.word, load.save, load.doc, load.present, load.share, load.menu];
+    for (const part of parts) part().catch(() => {});
+    gate?.refresh();
   }
-  for (const b of [printBtn, shareBtn, presentBtn, more]) {
+  for (const b of shared ? [printBtn, takeBtn, more] : [printBtn, shareBtn, presentBtn, more]) {
     b.addEventListener("pointerenter", warm);
     b.addEventListener("focus", warm);
   }
@@ -259,7 +284,9 @@ export function createSheetRow({ store, getSheet, getCopy, readOnly, ready, pape
    * click; the stage's own Full screen waits for the leader's.
    */
   async function present({ fullscreen = true } = {}) {
-    if (presenting || destroyed) return;
+    // A shared sheet has no Present (SH6-11): presenting needs the presenter
+    // view's window to find the sheet in the notebook.
+    if (presenting || destroyed || shared) return;
     presenting = true;
     try {
       if (!(await cleared(presentBtn, "Present"))) {
@@ -290,6 +317,29 @@ export function createSheetRow({ store, getSheet, getCopy, readOnly, ready, pape
     }
   }
   presentBtn.addEventListener("click", () => present());
+
+  // ---- Import into my notebook (a shared sheet) ----
+
+  // Busy while the copy is written, `aria-disabled` so focus stays on it
+  // (NB8-8); a failure says so and gives the button back. Once imported, the
+  // host opens the reader's own copy in its place, and this row goes.
+  let taking = false;
+  takeBtn?.addEventListener("click", async () => {
+    if (taking || destroyed || takeBtn.getAttribute("aria-disabled") === "true") return;
+    taking = true;
+    takeBtn.setAttribute("aria-disabled", "true");
+    try {
+      await shared.take();
+    } catch (err) {
+      console.error("Study: couldn't import the shared sheet", err);
+      if (!destroyed) {
+        showNotice("The sheet couldn’t be imported into your notebook. It is still here to print: try again in a moment.");
+        takeBtn.removeAttribute("aria-disabled");
+      }
+    } finally {
+      taking = false;
+    }
+  });
 
   // ---- Copy ----
 
@@ -537,7 +587,7 @@ export function createSheetRow({ store, getSheet, getCopy, readOnly, ready, pape
         },
       },
     ];
-    if (getCopy() === "participant") {
+    if (getCopy() === "participant" && !shared) {
       lines.push({
         label: "Add answer key",
         key: "answer-key",
@@ -568,19 +618,24 @@ export function createSheetRow({ store, getSheet, getCopy, readOnly, ready, pape
           },
         })),
       },
-      // A sheet made with a newer version of Study is read only here: its
-      // size shows nothing to choose, and pointing at it opens nothing.
-      ro
-        ? { label: "Text size", key: "size", disabled: true, hint: "Made with a newer version of Study" }
-        : {
-            label: "Text size",
-            key: "size",
-            opens: true,
-            hint: `${shownSize()} pt`,
-            run: (b) => openSize(floatMenu, b, { focus: true }),
-            hover: (b) => openSize(floatMenu, b, { focus: false }),
-          },
     );
+    // A sheet made with a newer version of Study is read only here: its size
+    // shows nothing to choose, and pointing at it opens nothing. A shared
+    // sheet's size is the sharer's, so it has none.
+    if (!shared) {
+      lines.push(
+        ro
+          ? { label: "Text size", key: "size", disabled: true, hint: "Made with a newer version of Study" }
+          : {
+              label: "Text size",
+              key: "size",
+              opens: true,
+              hint: `${shownSize()} pt`,
+              run: (b) => openSize(floatMenu, b, { focus: true }),
+              hover: (b) => openSize(floatMenu, b, { focus: false }),
+            },
+      );
+    }
     if (keep) {
       const why = keep.why();
       lines.push({ rule: true }, {

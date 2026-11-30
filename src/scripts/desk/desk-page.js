@@ -30,6 +30,12 @@
 //   same pane. New sheet… and New collection… (the sidebar's New…, the
 //   line's menu, `&new` in the address) open that list with its templates
 //   or its form (`newRecord`).
+// - **A sheet someone shared** (`?shared`, Phase 11d; SH-42) is a place
+//   alone too, keeping nothing: the sheet the tab's history entry holds
+//   (sheets.astro's head script puts it there), read only in its own pane
+//   (sheets/shared-sheet.js) until "Import into my notebook," which opens the
+//   reader's copy as its sheet's place in that same history entry
+//   (`onImported`), so Back never offers the import again.
 // - **The address names the place** (`placeAddress`): moving to another
 //   pushes it, so Back returns, and a reload or a kept link opens it again
 //   (`parseAddress`, `arrive`). `?sheet-tour` goes on to /sheets. The old
@@ -176,8 +182,8 @@ import { setSheetOpener } from "./sheets/sheet-link.js";
 /** Scripture's place: where "Open in Scripture" goes, and the Trash's Search. */
 const SCRIPTURE = Object.freeze({ kind: "scripture" });
 
-/** The line's word for a place there is one of (a sheet's and a collection's line is its group and its name). */
-const PLACE_WORDS = { scripture: "Scripture", notebook: "Notebook", trash: "Trash" };
+/** The line's word for a place there is one of (a sheet's and a collection's line is its group and its name; a shared sheet's, these words and its name). */
+const PLACE_WORDS = { scripture: "Scripture", notebook: "Notebook", trash: "Trash", shared: "Shared sheet" };
 
 /** Each kind of record's group, as the line names it ("Sheets ▾"). */
 const GROUPS = { sheet: "Sheets", collection: "Collections" };
@@ -186,7 +192,7 @@ const GROUPS = { sheet: "Sheets", collection: "Collections" };
 const MENU_MAX = 10;
 
 /** The address's parameters this page reads, which a place's address leaves out; any other is kept. */
-const PAGE_PARAMS = ["place", "layout", "greek", "intro", "desk-tour", "notebook", "trash", "sheet", "collection", "sheets", "collections", "new", "present"];
+const PAGE_PARAMS = ["place", "layout", "greek", "intro", "desk-tour", "notebook", "trash", "sheet", "collection", "sheets", "collections", "new", "present", "shared"];
 
 /** The least height the panes are cut to (fitHeight). */
 const MIN_HEIGHT = 160;
@@ -876,21 +882,30 @@ async function start() {
    * collections"). Set again only when it changes, since setting it closes
    * its menu. The tab's title names it too, the line's last part first
    * (Q314: "Advent handout · Study | …," "Trash · Study | …"), so the
-   * browser's tabs and history tell the places apart.
+   * browser's tabs and history tell the places apart. A shared sheet's line
+   * is "Shared sheet / Advent handout," with no menu, since the sheet is in
+   * no list of the reader's; its name comes once the sheet is read
+   * (`onName`).
    */
   function drawTitle() {
     const { kind, id } = here();
     // The kind of record the place is, or lists.
     const record = LISTS[kind] ?? (kind === "sheet" || kind === "collection" ? kind : null);
     const shows = record && record === kind ? (own ? own.shows() : id ?? null) : null;
-    const name = shows ? names.get(`${kind}:${shows}`) ?? (kind === "sheet" ? "Untitled sheet" : "Untitled collection") : null;
+    const name = shows
+      ? names.get(`${kind}:${shows}`) ?? (kind === "sheet" ? "Untitled sheet" : "Untitled collection")
+      : kind === "shared"
+        ? own?.title() ?? null
+        : null;
     const key = JSON.stringify([kind, shows, name]);
     if (key === lineKey) return;
     lineKey = key;
-    const words = record ? name ?? GROUPS[record] : kind === "scripture" ? null : PLACE_WORDS[kind] ?? null;
+    const words = record ? name ?? GROUPS[record] : kind === "scripture" ? null : name ?? PLACE_WORDS[kind] ?? null;
     document.title = words ? `${words} · ${pageTitle}` : pageTitle;
     if (!record) {
-      titleRow.setLine([{ text: PLACE_WORDS[kind] ?? PLACE_WORDS.scripture }]);
+      const parts = [{ text: PLACE_WORDS[kind] ?? PLACE_WORDS.scripture }];
+      if (name) parts.push({ text: name });
+      titleRow.setLine(parts);
       return;
     }
     const group = GROUPS[record];
@@ -963,6 +978,8 @@ async function start() {
         announce,
         passage: () => parsePassage(followedPassage(cur()) ?? reading) ?? startingPassage(null),
         onRecord,
+        onImported,
+        onName: () => drawTitle(),
       });
       ownAt = null;
     }
@@ -1493,6 +1510,24 @@ async function start() {
       return;
     }
     commit(openPlace(state, { kind, id }, placeCtx({ kind, id })));
+  }
+
+  /**
+   * A shared sheet imported into the notebook (shared-sheet.js; SH-42): the
+   * reader's copy opens as its sheet's place, its address taking the shared
+   * one's history entry, whose sheet goes with it, so Back never offers the
+   * import again (as /sheets' import replaced its address), and focus goes to
+   * the copy's pane, since the Import button went with the shared one.
+   */
+  function onImported(id) {
+    const ref = { kind: "sheet", id };
+    try {
+      history.replaceState(null, "", addressOf(ref));
+    } catch (_) {}
+    refreshRecords(0);
+    commit(openPlace(state, ref, placeCtx(ref)));
+    announce("Imported into your notebook. The sheet is yours to change now.");
+    focusPlace();
   }
 
   // Their names and memberships read again a moment after a sheet or a

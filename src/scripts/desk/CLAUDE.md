@@ -43,8 +43,8 @@ Important Files row covers it by its `STUDY-DESK-AUDIT-*.md` name).
 |-------|------|---------|
 | `/notebook` | `notebook.astro` | The notebook page's old address: since Phase 10 it forwards at once to `/study/?notebook`, keeping its query and anchor (rule 13). No Layout; noindex, out of the sitemap (a `notebook/` prefix rule in `astro.config.mjs`) and Pagefind |
 | `/study/help` | `study/help.astro` (`desk-help.css`) | **One help page for the whole desk** (the Notebook, Study, sheets, the Greek; BVJ, 2026-11-07). `/notebook/help/` redirects to it (`redirects` in `astro.config.mjs`; the static redirect page drops a `#fragment`, so link `HELP_HREF`/`WAYS_HREF`, never the old address). A static page that reads without the desk: noindex, out of the sitemap (`study/help` in the filter) and Pagefind. **A feature that adds a pane, a menu item, or a sheet tool gets its sentence there**; counts come from `MAX_PANES`, `MAX_FOLLOWING`, `TRASH_DAYS`, never typed. Eight parts of topics with a contents list (`parts` in its frontmatter; E125): a new topic gets a row there, an old `id` stays on its topic's heading, and nothing is folded away (`test/desk-help-page.test.js`) |
-| `/study` | `study.astro` | Study, the Study Desk as a page of its own (D9): its title row, its sidebar, and one to three panes of tabs. noindex, out of the sitemap and Pagefind, and a short note without the preview. `?desk-tour` starts its tour; `?notebook`, `?sheet=`, `?collection=`, `?trash`, and the lists `?sheets` and `?collections` (Phase 11d; `&new` opens a list's templates or its form, and `&present` beside a sheet presents it) are its places (rule 18), and `?sheet-tour` forwards to /sheets. **`/desk` and `/desk/help`, its old addresses, don't forward** (ST-12): they are the 404 page, which guesses nothing for them. See "The rules", rule 18 |
-| `/sheets` | `sheets.astro` | A sheet's own address (3i), which **since Phase 11d forwards to Study** (its head script): `?id=` to the sheet's place (`&view=present` presenting it there, `&view=edit` the same place), `?new` to the list with its templates open, anything else to the list. It stays for what only it hosts: the presenter view's window (`&view=presenter`), a shared sheet (`#share1.<data>`), and `?sheet-tour`. Same treatment as `/study`. Routes in full: `sheets/CLAUDE.md`, "The ways in" and rules 19 and 21 |
+| `/study` | `study.astro` | Study, the Study Desk as a page of its own (D9): its title row, its sidebar, and one to three panes of tabs. noindex, out of the sitemap and Pagefind, and a short note without the preview. `?desk-tour` starts its tour; `?notebook`, `?sheet=`, `?collection=`, `?trash`, `?shared` (a sheet someone shared), and the lists `?sheets` and `?collections` are its places (rule 18, with `&new` and `&present`), and `?sheet-tour` forwards to /sheets. **`/desk` and `/desk/help`, its old addresses, don't forward** (ST-12): they are the 404 page, which guesses nothing for them. See "The rules", rule 18 |
+| `/sheets` | `sheets.astro` | A sheet's own address (3i), which **since Phase 11d forwards to Study** (its head script): a sheet, a list, or a shared sheet (`#share1.<data>`, to `?shared` by its history entry) to its place there. It stays for what only it hosts: the presenter view's window (`&view=presenter`), `?sheet-tour`, and a shared sheet where Study isn't on. Same treatment as `/study`. Routes in full: `sheets/CLAUDE.md`, "The ways in" and rules 19 to 21 |
 | `/collections` | `collections.astro` | The collections page's old address (D13), which **since Phase 11d forwards to Study** as `/notebook` does: `?id=` to the collection's place, anything else to the list, with a meta refresh to the list without scripts and no Layout. noindex, out of the sitemap (a `collections` rule in `astro.config.mjs`). Its rules: `collections/CLAUDE.md` |
 | `/settings` | `settings.astro` (`pages/settings.css`) | All settings: every reader's shortcuts switch (`src/scripts/settings-page.js`), then, with the preview, Study's part (`desk/settings-page.js`, which `desk-gate.js` loads on `[data-settings-page]`). noindex, out of the sitemap (`astro.config.mjs`) and Pagefind |
 
@@ -977,8 +977,10 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        `openingPlace` says, then as left; a sheet opened from its
        collection brings that collection. **The address names the place**
        (`placeAddress`: `?notebook`, `?sheet=`, `?collection=`, `?trash`,
-       and the lists `?sheets` and `?collections`, which keep nothing and
-       whose pane, renamed, becomes the place of a record opened from it):
+       the lists `?sheets` and `?collections`, which keep nothing and
+       whose pane, renamed, becomes the place of a record opened from it,
+       and `?shared`, which keeps nothing and is never restored;
+       `sheets/CLAUDE.md`, rule 21):
        replaced on arrival, pushed on a move, so Back is the place before;
        other parameters stay. **`parseAddress` also says what a place
        starts on arrival** (`start`, 11d): `&new` on a list (its templates
@@ -993,7 +995,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        Collections is a menu of the ten others most recent, New… (the list,
        its templates or its form open: `startNew`), and All. Only
        Scripture's LIT tab moves Continue reading or a bookmark; Greek from
-       a sheet or collection, and `/` or ← → in the Trash, go to Scripture.
+       a sheet or collection, and `/` in the Trash or a shared sheet, go
+       to Scripture (← → do nothing there: it has no panes).
        A sheet or collection deleted is forgotten (`refreshRecords`), and
        a closed editor's late answer is ignored (`gone`).
      - **`?place=`** (E8; BVJ, 2026-11-02): `/study/?place=romans-8`

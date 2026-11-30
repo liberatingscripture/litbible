@@ -187,7 +187,9 @@ export function createSheetCards(host) {
     grip.textContent = "⠿";
     const label = make("span", "desk-sheet__module-name", known ? TYPE_NAMES[m.type] : "Made by a newer version of the LIT");
     if (m.type === "passage") label.textContent = passageLabel(m);
-    head.append(grip, label);
+    // A sheet that can't be changed here (a newer version's, or one someone
+    // shared) has nothing to drag, so its parts show no grip.
+    head.append(...(readOnly ? [] : [grip]), label);
 
     const tools = make("div", "desk-sheet__module-tools");
     const name = label.textContent;

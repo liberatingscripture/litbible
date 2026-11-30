@@ -160,7 +160,7 @@ participant's copy; the Paper heading with US Letter and A4, and Text size
 ▸ ("12 pt (standard)" to "18 pt (large print)"); then, after a rule, Save
 as template (none on a template). They are `floatMenu`'s (`study-tabs.js`):
 a switch or a choice keeps More open, an action closes it, and Escape, a
-second press, or an action gives focus back to More. Six things to know:
+second press, or an action gives focus back to More. Seven things to know:
 
 - **The editor's chunk stays light.** The copy, the files, present mode,
   the Share dialog, the two stylesheets, and the menu come by `import()`
@@ -193,6 +193,11 @@ second press, or an action gives focus back to More. Six things to know:
 - **More closes when what it hangs from moves** (E179): a scroll of the
   page or of anything holding the row, never a scroll inside the sheet's
   desk.
+- **A shared sheet's row** (`shared`; Phase 11d, SH-37, rule 21) has
+  "Import into my notebook," filled, where Share… and Present stand, busy
+  (`aria-disabled`) while its save runs; Print… stays, More leaves out Add
+  answer key and Text size, and nothing asks the commercial question,
+  whose check is the sharer's.
 
 /sheets' own editor (`onDone`) keeps its header ("‹ All sheets," Save as
 template, and Preview) and the size row on its desk until Phase 11d
@@ -622,11 +627,16 @@ The header's Study group is part 3's, built with header C.
   templates open, anything else to the list, as is an id Study can't name,
   keeping the other parameters and the fragment and dropping `from` (the
   Sheets pane's "Open on its own page," gone in 11c, which skipped the
-  two-tab question). **It stays for three things only it hosts**: the
-  presenter view's window (`&view=presenter`, rule 20), the Sheets tour
-  (`?sheet-tour`, "The Sheets tour"), and a shared sheet (`#share1.`, or
-  its history entry on a reload; rule 21). While it forwards, `<html
-  data-forwarding>` keeps `sheet-page.js` from drawing anything or
+  two-tab question). **A shared sheet (`#share1.`, or its history entry
+  on a reload) goes to Study's shared place on a computer with the
+  preview on** (SH-42; rule 21): the script moves the fragment into the
+  history entry, gives the entry `/study/?shared` (keeping the other
+  parameters), and reloads it, so the sheet never enters Study's address.
+  **/sheets stays for what only it hosts**: the presenter view's window
+  (`&view=presenter`, rule 20), the Sheets tour (`?sheet-tour`, "The
+  Sheets tour"), and a shared sheet where Study isn't on (a phone, a
+  tablet, a computer without the preview; rule 21). While it forwards,
+  `<html data-forwarding>` keeps `sheet-page.js` from drawing anything or
   writing history, which could stop the forwarding (SITE-FEATHERBOA-BUILD.md,
   the queue, Q353). The header's Study menu and the help page link the
   lists' places (`src/lib/places.mjs`). **The list is a place of
@@ -1227,8 +1237,31 @@ M5, M9, S8 and "Order of work", 3k). Four things to know:
   navigation fires `popstate` first (BA78). The navigation timing
   entry's `name` still holds the original address, and the beacon didn't
   send it when checked (2026-10-20); recheck if the beacon starts sending
-  timing names. Keep `SHARE_PREFIX` and the inline
-  script in step.
+  timing names. On a computer with the preview the head script forwards
+  first ("The ways in"): it moves the fragment into the same entry, gives
+  the entry `/study/?shared`, and reloads it, so Study reads the sheet from
+  `history.state` and its address never holds it. Keep `SHARE_PREFIX`, the
+  inline script, and the head script's `#share1.` test in step.
+- **On a computer with the preview a shared sheet is a place of Study's**
+  (`/study/?shared`; Phase 11d, SH-42, SH-37; `shared-sheet.js`, which
+  `place-pane.js` makes): the sheet read from the history entry
+  (`openShare`) and shown in the editor's shared mode (`showShared`), its
+  page as it prints, read only and never written. A participant share shows
+  that copy alone; "Shared with you." stands above the page where a
+  template's description would (the app's words, E86); there is no License
+  card, since the commercial check is the sharer's. The row's one filled
+  button is "Import into my notebook," where Share… and Present stand (no
+  Present, SH6-11), and More has no Add answer key (the key is the sharer's
+  choice, E122) and no Text size (the sheet's). Import saves a copy
+  (`copyOfShared`) and opens the copy's own place **in the same history
+  entry** (`onImported` in `desk-page.js`, by `replaceState`), so Back never
+  offers the import again; a failed save says so and gives the button back,
+  and with no notebook the button is unavailable and says why. The place
+  keeps nothing: a saved layout never opens on it (`checkState`), and
+  `/study/?shared` with no sheet in its entry says to open the link again.
+  The line reads "Study / Shared sheet / Echo study."
+  `test/desk-study-shared-dom.test.js` boots it and
+  `test/desk-shared-sheet-dom.test.js` drives the place alone.
 - **Where the desk doesn't run**, `src/scripts/sheet-share-gate.js`
   (loaded by /sheets/ for everyone, small) handles a shared link. **On a
   phone or tablet it shows the sheet** (NB6-8): a dynamic import of
@@ -1251,10 +1284,12 @@ M5, M9, S8 and "Order of work", 3k). Four things to know:
   `CompressionStream`. `sheet-share-gate.js` asks `viewerSupported()` before
   it imports the viewer, and below the floor says the browser is too old,
   never to check the connection. On a
-  computer without the preview, a link turns it on (`?desk=on#share1.…`).
-  A shared sheet shows read only until "Import into my notebook", which saves
-  it as a new sheet (`copyOfShared`) and turns the page into that
-  sheet's own address. No storage key is added.
+  computer without the preview, a link turns it on (`?desk=on#share1.…`),
+  which the head script then forwards to Study's place. /sheets' own view
+  of a shared sheet on a computer (`sharedBanner` in `sheet-page.js`, read
+  only until "Import into my notebook," which turns the page into that
+  sheet's address) is reached no more, and retires with /sheets' editor
+  (SH-06, SH-07). No storage key is added.
   **Both viewers take Featherboa's look with the rest of the site**
   (BVJ, 2026-11-27; `SITE-FEATHERBOA.md`, "Shared sheets"), so when it
   is built, the phone's rules go in `desk-sheet-view.css` too, within

@@ -98,8 +98,9 @@ test("the Sheets page starts the tour from its address, and draws the tour's she
 
 test("the sheet editor's example mode changes nothing in the store", () => {
   const editor = code("src/scripts/desk/sheets/sheet-editor.js");
-  // A change in example mode is made in memory, before anything is written.
-  assert.match(editor, /if \(destroyed \|\| !sheet\) return Promise\.resolve\(false\);\s*if \(example\) return Promise\.resolve\(changeInMemory\(/);
+  // A change in example mode is made in memory, before anything is written
+  // (and a shared sheet, Phase 11d, takes none at all).
+  assert.match(editor, /if \(destroyed \|\| !sheet \|\| shared\) return Promise\.resolve\(false\);\s*if \(example\) return Promise\.resolve\(changeInMemory\(/);
   // And a new sheet is never written while it is on: not by a change, a
   // command of the sheet's row (Print…, Share…, Present, More's), or an add
   // from another pane.

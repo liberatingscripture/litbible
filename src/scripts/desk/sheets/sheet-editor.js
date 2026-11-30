@@ -93,6 +93,12 @@
 //   `endExample`; sheets/sheet-tour.js): there a change is made in memory and
 //   the sheet stays an unwritten draft, which nothing writes (`persistDraft`
 //   does nothing), so the sheet the tour shows goes when it ends.
+// - **A sheet someone shared** (Phase 11d; SH-42; shared-sheet.js, which
+//   calls `showShared`): read only and never written, never the host's to
+//   keep, its row's "Import into my notebook" in place of Share… and
+//   Present, the participant's copy alone for a participant share, and
+//   "Shared with you" on the desk in place of the template's description.
+//   The License card is left out: the commercial check is the sharer's.
 
 import { iconNode } from "../../../lib/icons.mjs";
 import { plannedTotal } from "../../../lib/desk-present.mjs";
@@ -196,10 +202,12 @@ const json = (x) => JSON.stringify(x);
  *   contentVersion: () => string, addPassage: (fields: object, target?: object | null) => Promise<false | { message: string, again: boolean }>,
  *   newSheet: () => Promise<void>, startFrom: (template: string | object) => void,
  *   showList: (options?: { focus?: string | null, chooser?: boolean }) => Promise<void>,
- *   present: () => void, setExample: (on: boolean) => void, endExample: () => void, destroy: () => void }}
+ *   present: () => void, setExample: (on: boolean) => void, endExample: () => void,
+ *   showShared: (record: object, options?: object) => void, destroy: () => void }}
  *   `showList` shows the list of sheets in place; `present` shows the sheet
  *   to a room once its row is drawn (`&present` in Study's address);
- *   `setExample` and `endExample` are the Sheets tour's (E63).
+ *   `setExample` and `endExample` are the Sheets tour's (E63); `showShared`
+ *   shows a sheet someone shared (Phase 11d).
  */
 export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, showPassage = null, onSheetChange = () => {}, onList = null, onDone = null, onCancel = null, onTour = null, askFirst = true }) {
   const el = make("div", "desk-sheet");
@@ -245,6 +253,9 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
   // The Sheets tour's example mode (E63): changes are made in memory and
   // nothing is written (`setExample`).
   let example = false;
+  // A sheet someone shared (`showShared`; Phase 11d): { scope, answerKey,
+  // take, why }, or null. Nothing of it is ever written.
+  let shared = null;
   let lastModule = null; // the part last focused or clicked on this sheet
   let insertMenu = null; // the gap pill's open menu: { close(refocus) } (DK6-2)
   const closeInsertMenu = () => insertMenu?.close(false);
@@ -339,7 +350,7 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
   // reading the sheet as the one before left it, so the saves still land one
   // after another; only this pane's bookkeeping waits its turn.
   function change(op, { announce = null, after = null, source = null, quiet = false } = {}) {
-    if (destroyed || !sheet) return Promise.resolve(false);
+    if (destroyed || !sheet || shared) return Promise.resolve(false);
     if (example) return Promise.resolve(changeInMemory(op, { after, source }));
     const n = seq;
     const id = sheet.id;
@@ -471,7 +482,8 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
    * `origin` is the store's: "this-tab" is another Sheets pane here.
    */
   async function refresh(origin = "other-tab") {
-    if (!sheet || draft) return;
+    // A shared sheet is in no notebook, so there is nothing to read again.
+    if (!sheet || draft || shared) return;
     // While this tab's saves are landing, the sheet is read at once too, for
     // `heard` alone (DI8-4): a read waits only for the writes asked before it,
     // so it holds them, and a closing page then writes over the other tab's
@@ -674,7 +686,7 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
   /** Show the sheet's template description, or none (templateAbout decides which sheets have one). */
   function drawAbout() {
     if (!aboutBox) return;
-    const about = sheet && !aboutHidden.has(sheet.id) ? templateAbout(sheet) : null;
+    const about = sheet && !shared && !aboutHidden.has(sheet.id) ? templateAbout(sheet) : null;
     aboutBox.hidden = !about;
     // Drawn again only when it changes, since draw() runs after every save
     // and replacing words ends the browser's undo step (setWords; SH-39).
@@ -880,7 +892,7 @@ ${about.about}`;
     closeInsertMenu();
     closeInsertForm(false);
     readingDismissed = null;
-    readOnly = !canEdit(record);
+    readOnly = Boolean(shared) || !canEdit(record);
     sheetCards.clear();
     buildSheet();
     draw();
@@ -934,8 +946,11 @@ ${about.about}`;
         textSize: {
           set: (pt) => change((s) => setSheetFields(s, { textSize: pt }, opCtx()), { announce: `Text size ${pt} points.` }),
         },
-        // Save as template (E208), More's last line; a template has none.
-        keep: isOwnTemplate(sheet)
+        // A sheet someone shared: "Import into my notebook" (SH-37).
+        shared: shared ? { answerKey: shared.answerKey, take: shared.take, why: shared.why } : null,
+        // Save as template (E208), More's last line; a template has none,
+        // and nor does a shared sheet, which is imported first.
+        keep: isOwnTemplate(sheet) || shared
           ? null
           : {
               why: keepShortWhy,
@@ -949,10 +964,10 @@ ${about.about}`;
     }
     wrap.append(header, copiesBar());
 
-    if (readOnly) {
+    if (readOnly && !shared) {
       wrap.append(make("p", "desk-sheet__status", "This sheet was made by a newer version of the LIT. Reload the page to edit it."));
     }
-    if (isOwnTemplate(sheet)) {
+    if (isOwnTemplate(sheet) && !shared) {
       wrap.append(make("p", "desk-sheet__status", "This is one of your templates. New sheet starts a sheet from it, so a change here reaches the next sheet made from it."));
     }
 
@@ -1045,10 +1060,11 @@ ${about.about}`;
     gapKeys.id = `deskSheetGapKeys-${idSuffix}`;
     pageFoot = make("div", "desk-sheet__page-foot");
     footKey = null;
-    page.append(pageHead, gapKeys, moduleList, pageFoot);
+    // The gaps' keys are said only where there are gaps to add in.
+    page.append(pageHead, ...(readOnly ? [] : [gapKeys]), moduleList, pageFoot);
     // Study's Text size is in More (sheet-row.js), and the line saying where
     // the answer key prints takes its place; /sheets' editor keeps its row.
-    deskEl.append(row ? row.keyNote : sizeRow(), aboutBox, page);
+    deskEl.append(...(shared ? [sharedNotice()] : []), row ? row.keyNote : sizeRow(), aboutBox, page);
     // A press on the desk or the page outside every part chooses none.
     deskEl.addEventListener("pointerdown", (e) => {
       if (!e.target.closest?.(".desk-sheet__module")) sheetCards.choose(null);
@@ -1058,16 +1074,19 @@ ${about.about}`;
       addBarView = createAddBar({ addPart, addHost, idSuffix });
       deskEl.append(addBarView.el);
     }
-    license = createLicenseCard({
-      getSheet: () => sheet,
-      readOnly,
-      idPrefix: `deskSheet-${idSuffix}`,
-      setCommercial: (on) =>
-        change((s) => setSheetFields(s, { commercial: on }, opCtx()), {
-          announce: on ? "Marked as a commercial project; the commercial check is on." : "No longer marked as a commercial project.",
-        }),
-    });
-    deskEl.append(license.el);
+    // A shared sheet's commercial check is the sharer's, as on /sheets.
+    license = shared
+      ? null
+      : createLicenseCard({
+          getSheet: () => sheet,
+          readOnly,
+          idPrefix: `deskSheet-${idSuffix}`,
+          setCommercial: (on) =>
+            change((s) => setSheetFields(s, { commercial: on }, opCtx()), {
+              announce: on ? "Marked as a commercial project; the commercial check is on." : "No longer marked as a commercial project.",
+            }),
+        });
+    if (license) deskEl.append(license.el);
     content.replaceChildren(wrap);
     showCopy(copy);
     pageLayout = createPageLayout({ desk: deskEl, page, paper });
@@ -1127,16 +1146,36 @@ ${about.about}`;
   }
 
   /**
+   * "Shared with you" on the desk above the page (Phase 11d), in the look of
+   * the template's description (E86), since it is the app's message and not
+   * the sheet's words: whose copy it is, and that it is the reader's only once
+   * imported, as /sheets' banner says.
+   */
+  function sharedNotice() {
+    const box = make("div", "desk-sheet__about desk-sheet__shared");
+    box.setAttribute("role", "note");
+    const words = make("p", "desk-sheet__about-words");
+    const lead = shared.scope === "participant"
+      ? `This is the participant’s copy of a sheet${shared.answerKey ? ", with its answer key" : ""}. It isn’t in your notebook until you import it.`
+      : "This sheet isn’t in your notebook until you import it.";
+    words.append(make("strong", "", "Shared with you."), ` ${lead}${shared.why ? ` ${shared.why}` : ""}`);
+    box.append(words);
+    return box;
+  }
+
+  /**
    * The copies bar under the sheet's row (Phase 11): a tab for each copy the
    * page shows, and at its right end the sheet's template and the saved line.
-   * The kit's tabs: one Tab stop, the arrows, Home, and End choose.
+   * The kit's tabs: one Tab stop, the arrows, Home, and End choose. A
+   * participant share shows the participant's copy alone, as it holds no more.
    */
   function copiesBar() {
     const bar = make("div", "desk-sheet__copies");
     const tabs = make("div", "kit-tabs");
     tabs.setAttribute("role", "tablist");
     tabs.setAttribute("aria-label", "Which copy the page shows");
-    copyTabs = PAGE_COPIES.map(({ key, name }) => {
+    const shown = shared?.scope === "participant" ? PAGE_COPIES.filter((c) => c.key === "participant") : PAGE_COPIES;
+    copyTabs = shown.map(({ key, name }) => {
       const tab = make("button", "kit-tab desk-sheet__copy-tab", name);
       tab.type = "button";
       tab.id = `deskSheetCopy-${key}-${idSuffix}`;
@@ -1491,7 +1530,7 @@ ${about.about}`;
     refresh(origin);
   });
   // Another tab opening this sheet asks whether one is editing it (S12, part 4).
-  const stopCounting = addEditor(() => (sheet && !draft ? sheet.id : null));
+  const stopCounting = addEditor(() => (sheet && !draft && !shared ? sheet.id : null));
   const onVisible = () => {
     // Hidden comes first when a tab closes; this starts the saves, and
     // onPagehide makes sure of them (BA72).
@@ -1534,9 +1573,29 @@ ${about.about}`;
   // click. Asked before the sheet is drawn, it waits for the sheet's row,
   // once; the list, or a sheet that never opens, drops it.
   me.present = () => {
-    if (destroyed) return;
+    if (destroyed || shared) return;
     if (row && sheet && !draft) row.present({ fullscreen: false });
     else presentAsked = true;
+  };
+
+  /**
+   * A sheet someone shared (Phase 11d; SH-42; shared-sheet.js): `record` is
+   * the share's sheet as openShare made it, in no notebook; `scope` and
+   * `answerKey` are the share's (E122); `take` imports it and rejects when
+   * that fails; `why` says why it can't be imported here (no notebook), or
+   * is null. Shown at once, so the editor's first view never runs.
+   */
+  me.showShared = (record, { scope = "leader", answerKey = false, take = null, why = null } = {}) => {
+    if (destroyed || record?.kind !== "sheet") return;
+    ++seq;
+    shared = {
+      scope: scope === "participant" ? "participant" : "leader",
+      answerKey: answerKey === true,
+      take: take ?? (() => Promise.reject(new Error("no notebook"))),
+      why: why ?? null,
+    };
+    copy = shared.scope;
+    showSheet(record);
   };
 
   // "New sheet…": back to the list, with the templates open and focus on the

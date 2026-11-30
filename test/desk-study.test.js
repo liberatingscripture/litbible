@@ -1265,3 +1265,42 @@ test("a sheet opened from its list is a place of its own, and Back is the list a
   assert.deepEqual(s.open, SHEET_LIST);
   assert.equal(s.sheets.length, 1, "the sheet's place is kept as it was left");
 });
+
+// ---- a sheet someone shared (Phase 11d, SH-42) -----------------------------------------
+
+test("a shared sheet is a place of one pane that keeps nothing, and a state read again never opens on it (11d)", () => {
+  const SHARED = { kind: "shared" };
+  assert.ok(PLACES.includes("shared"));
+  assert.deepEqual(offers("shared"), [], "no tabs to offer");
+  assert.deepEqual(countsFor("shared"), [], "no Panes control");
+  assert.equal(kindAllowed("shared", "search"), false);
+  assert.equal(listOf("shared"), null, "it lists nothing");
+  let s = freshState({ passage: "john 3" });
+  s = openPlace(s, SHARED);
+  assert.deepEqual(s.open, SHARED);
+  const p = getPlace(s, SHARED);
+  assert.deepEqual(p.panes, [], "one pane of its own, as the Trash");
+  assert.equal(getPlace(s, SHARED), getPlace(freshState(), SHARED), "the same each time: it keeps nothing");
+  assert.equal(openThing(s, SHARED, { kind: "lit", at: "romans 8" }), s, "nothing opens in it");
+  assert.deepEqual(arrive(s, { place: SHARED, at: "romans 8", greek: { verse: 1, t: 1 } }).open, SHARED, "a passage moves nothing there");
+  const kept = JSON.parse(writeState(s));
+  assert.equal("shared" in kept, false, "nothing of it is written");
+  assert.deepEqual(readState(JSON.stringify(kept)).open, SCRIPTURE, "its sheet is in one tab's history entry, so a state read elsewhere opens on Scripture");
+  // The header's magnifier and "/" go to Scripture, as from the Trash.
+  const searched = searchFromHeader(s);
+  assert.deepEqual(searched.open, SCRIPTURE);
+  assert.ok(tabsOf(getPlace(searched, SCRIPTURE)).some((t) => t.tab.kind === "search"));
+  // Leaving it and coming back (Back) needs nothing kept.
+  s = openPlace(s, NOTEBOOK);
+  s = openPlace(s, SHARED);
+  assert.deepEqual(s.open, SHARED);
+});
+
+test("a shared sheet's address is /study/?shared, read back as its place, with other parameters beside it (11d)", () => {
+  assert.equal(placeAddress({ kind: "shared" }), "/study/?shared");
+  assert.deepEqual(parseAddress("/study/", "?shared").place, { kind: "shared" });
+  assert.deepEqual(parseAddress("/study/", "?shared&utm_source=mail").place, { kind: "shared" });
+  assert.equal(parseAddress("/study/", "?shared").start, null, "it starts nothing");
+  // A sheet's own address names that sheet, whatever else is there.
+  assert.deepEqual(parseAddress("/study/", "?sheet=s-1&shared").place, sheet("s-1"));
+});

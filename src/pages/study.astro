@@ -16,6 +16,11 @@ import "../styles/pages/desk-page.css";
  * preview. noindex, out of the sitemap (astro.config.mjs) and out of Pagefind
  * (Layout's default).
  *
+ * A sheet someone shared opens here as `?shared` (Phase 11d; SH-42), its
+ * sheet in this tab's history entry (`history.state.litSharedSheet`), where
+ * sheets.astro's head script puts it before it reloads the entry at this
+ * address, so the sheet is never in this page's address.
+ *
  * The page carries two things the LIT tab needs (phase 3e): the draft
  * chapters of each book, so a run of them shows as one stub without
  * fetching each, and the description a poetry block's aria-describedby

@@ -17,7 +17,8 @@
 //     folded? }                     true while the sidebar is folded (SD-46)
 //
 // A place (`kind`: "scripture", "notebook", "sheet", "collection", "trash",
-// and the two lists, "sheet-list" and "collection-list"):
+// the two lists, "sheet-list" and "collection-list", and "shared", a sheet
+// someone shared):
 //
 //   { id?,             a sheet's or collection's record id
 //     count,           what the title row's "Panes" control says
@@ -36,7 +37,11 @@
 // its tabs, so 2 to 1 to 2 returns them. The Trash is one pane with no tabs
 // and no count control: `panes` is empty. So are the lists of sheets and of
 // collections (Phase 11d: "All sheets," "All collections"), which keep no
-// state at all: `getPlace` gives each the same empty place (`ALONE`).
+// state at all: `getPlace` gives each the same empty place (`LIST_PLACE`).
+// So is a sheet someone shared (11d, `?shared`), which keeps nothing either:
+// its sheet is in the tab's history entry (`history.state.litSharedSheet`,
+// put there by sheets.astro's head script), never in the state, which never
+// names it as the place open (`checkState`).
 //
 // A tab: { id: "t3", kind, ...what that kind keeps }. The kinds are "lit"
 // (`at`, a passage; `hide`, the marks its text hides, E108), "greek"
@@ -85,7 +90,7 @@ export const MAX_KEPT = 20;
 /** The reason key for a count the window can't hold (desk-layout's NEEDS_TEXT key, "Needs a wider window"). */
 export const NEEDS_WIDER = "wider";
 
-export const PLACES = Object.freeze(["scripture", "notebook", "sheet", "collection", "trash", "sheet-list", "collection-list"]);
+export const PLACES = Object.freeze(["scripture", "notebook", "sheet", "collection", "trash", "sheet-list", "collection-list", "shared"]);
 /** Each list's place, and the kind of record it lists: the list's own pane opens one of those as its place. */
 export const LISTS = Object.freeze({ "sheet-list": "sheet", "collection-list": "collection" });
 /** The list place of a kind of record ("sheet" → "sheet-list"), or null. */
@@ -106,9 +111,9 @@ const OFFERS = {
 };
 
 const SIDE_PLACES = new Set(["notebook", "sheet", "collection"]);
-/** The places that are their own pane alone: no tabs, no count, no passage (the Trash and the two lists). */
-const ALONE = new Set(["trash", "sheet-list", "collection-list"]);
-/** A list's place, the same each time, since a list keeps nothing (`getPlace`). */
+/** The places that are their own pane alone: no tabs, no count, no passage (the Trash, the two lists, and a shared sheet). */
+const ALONE = new Set(["trash", "sheet-list", "collection-list", "shared"]);
+/** A list's place, and a shared sheet's: the same each time, since neither keeps anything (`getPlace`). */
 const LIST_PLACE = Object.freeze({ count: 1, panes: Object.freeze([]), working: null, widths: Object.freeze({}), lit: null, at: null, seq: 1 });
 /** Widths within a tenth of a percent of even count as even (as desk-layout's isEven did). */
 const EVEN_TOL = 0.001;
@@ -274,7 +279,7 @@ export function getPlace(state, ref = null) {
   const r = refOf(state, ref);
   if (r.kind === "sheet") return state.sheets.find((e) => e.id === r.id) ?? null;
   if (r.kind === "collection") return state.collections.find((e) => e.id === r.id) ?? null;
-  if (Object.hasOwn(LISTS, r.kind)) return LIST_PLACE;
+  if (Object.hasOwn(LISTS, r.kind) || r.kind === "shared") return LIST_PLACE;
   return state[r.kind] ?? null;
 }
 
@@ -1049,7 +1054,7 @@ export function openInScripture(state, thing) {
  * The header's magnifier and "/": in Scripture the Search tab comes forward
  * or opens in the working pane; in the Notebook, a sheet, or a collection it
  * opens beside the place's own pane (making the second pane if there was
- * one); in the Trash and the lists it opens in Scripture.
+ * one); in the Trash, the lists, and a shared sheet it opens in Scripture.
  */
 export function searchFromHeader(state) {
   const r = state.open;
@@ -1083,7 +1088,9 @@ function parseWord(value) {
  * `&greek=16.7` (only with a passage); `start` is what the place begins on
  * arrival, else null: "new" where a list is asked to begin a new sheet or
  * collection (`?sheets&new`), and "present" where a sheet is asked to show
- * itself to a room (`?sheet=<id>&present`) (Phase 11d). The old pages'
+ * itself to a room (`?sheet=<id>&present`) (Phase 11d). `?shared` is a sheet
+ * someone shared, which the page reads from the tab's history entry, where
+ * sheets.astro's head script put the link's fragment (11d). The old pages'
  * addresses name the places they became (11d): `/sheets/?id=` a sheet
  * (`&view=present` presenting), `/sheets/` the list of sheets (`?new`
  * beginning one), and `/collections/` the same, which their pages forward
@@ -1104,6 +1111,7 @@ export function parseAddress(pathname, search = "", { studyPath = "/study" } = {
     const collection = q.get("collection");
     if (validId(sheet)) out.place = { kind: "sheet", id: sheet };
     else if (validId(collection)) out.place = { kind: "collection", id: collection };
+    else if (q.has("shared")) out.place = { kind: "shared" };
     else if (q.has("notebook")) out.place = { kind: "notebook" };
     else if (q.has("trash")) out.place = { kind: "trash" };
     else if (q.has("sheets")) out.place = { kind: "sheet-list" };
@@ -1131,15 +1139,16 @@ const LIST_PARAMS = Object.freeze({ "sheet-list": "sheets", "collection-list": "
  * the address bar as the reader moves between places, so Back returns to the
  * place before and a place's address can be kept or shared: "/study/" for
  * Scripture, "/study/?notebook", "/study/?trash", "/study/?sheet=<id>",
- * "/study/?collection=<id>", and the lists, "/study/?sheets" and
- * "/study/?collections" (Phase 11d). `parseAddress` reads each back as its
- * place; anything that isn't one gives Scripture's.
+ * "/study/?collection=<id>", the lists, "/study/?sheets" and
+ * "/study/?collections", and a shared sheet's, "/study/?shared" (Phase 11d).
+ * `parseAddress` reads each back as its place; anything that isn't one gives
+ * Scripture's.
  */
 export function placeAddress(ref, { studyPath = "/study" } = {}) {
   const base = `${String(studyPath).replace(/\/+$/, "")}/`;
   const r = checkRef(ref);
   if (!r || r.kind === "scripture") return base;
-  if (r.kind === "notebook" || r.kind === "trash") return `${base}?${r.kind}`;
+  if (r.kind === "notebook" || r.kind === "trash" || r.kind === "shared") return `${base}?${r.kind}`;
   if (Object.hasOwn(LIST_PARAMS, r.kind)) return `${base}?${LIST_PARAMS[r.kind]}`;
   return `${base}?${r.kind}=${encodeURIComponent(r.id)}`;
 }
@@ -1282,7 +1291,9 @@ export function checkState(value, ctx = {}) {
     collections: checkEntries(v.collections, "collection", ctx),
   };
   const open = checkRef(v.open);
-  if (open && (open.kind !== "sheet" && open.kind !== "collection" ? true : getPlace(state, open))) state.open = open;
+  // A shared sheet is never the place a state opens on: its sheet is in one
+  // tab's history entry, which a state read elsewhere doesn't have (11d).
+  if (open && open.kind !== "shared" && (open.kind !== "sheet" && open.kind !== "collection" ? true : getPlace(state, open))) state.open = open;
   // The sidebar folded to its strip (SD-46), kept only while it is.
   if (v.folded === true) state.folded = true;
   return state;

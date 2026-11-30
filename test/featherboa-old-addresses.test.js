@@ -266,22 +266,43 @@ function pageForward(rel) {
 
 /**
  * Runs a page's script at an address, with a history entry; returns where it
- * sent the reader (null where it stayed) and whether it marked the page as
- * being forwarded.
+ * sent the reader (null where it stayed), whether it marked the page as being
+ * forwarded, and the history entry it left. `desk` is a computer with Study's
+ * preview on (`<html data-desk="on">`, stamped before the script runs). A
+ * script that gives the entry another address and reloads it has sent the
+ * reader to that address, its entry going with it.
  */
-function forwardFrom(rel, search, hash = "", state = null) {
+function forwardFrom(rel, search, hash = "", state = null, { desk = false } = {}) {
   let to = null;
+  let reloaded = false;
   const marks = [];
+  const history = {
+    state,
+    url: null,
+    replaceState(next, _title, url) {
+      this.state = next;
+      this.url = url;
+    },
+  };
   const location = {
     search,
     hash,
     replace(url) {
       to = url;
     },
+    reload() {
+      reloaded = true;
+    },
   };
-  const document = { documentElement: { setAttribute: (name) => marks.push(name) } };
-  runInNewContext(pageForward(rel), { location, history: { state }, document, URLSearchParams });
-  return { to, marked: marks.includes("data-forwarding") };
+  const document = {
+    documentElement: {
+      setAttribute: (name) => marks.push(name),
+      getAttribute: (name) => (name === "data-desk" && desk ? "on" : null),
+    },
+  };
+  runInNewContext(pageForward(rel), { location, history, document, URLSearchParams });
+  if (reloaded) to = history.url;
+  return { to, marked: marks.includes("data-forwarding"), entry: history.state, reloaded };
 }
 
 /** Study reads the landing as the old page's address named it: the same place, and the same start. */
@@ -318,19 +339,41 @@ test("/sheets forwards a sheet, its present mode, and the list to their places i
   assert.equal(placeAddress({ kind: "sheet", id: "s-1" }), "/study/?sheet=s-1", "a sheet's own address");
 });
 
-test("/sheets stays for the presenter's window, the Sheets tour, and a shared sheet", () => {
+test("/sheets stays for the presenter's window, the Sheets tour, and a shared sheet where Study isn't on", () => {
   const stays = [
-    ["?id=s-1&view=presenter", "", null, "the presenter view's window"],
-    ["?sheet-tour", "", null, "the Sheets tour"],
-    ["", "#share1.abc", null, "a shared link, before its fragment is taken"],
-    ["", "", { litSharedSheet: "share1.abc" }, "a shared sheet, reloaded"],
+    ["?id=s-1&view=presenter", "", null, false, "the presenter view's window"],
+    ["?id=s-1&view=presenter", "", null, true, "the presenter view's window, with Study on"],
+    ["?sheet-tour", "", null, true, "the Sheets tour"],
+    ["", "#share1.abc", null, false, "a shared link on a phone, or a computer without Study's preview, before its fragment is taken"],
+    ["", "", { litSharedSheet: "share1.abc" }, false, "a shared sheet there, reloaded"],
+    ["", "", { litSharedSheet: 7 }, true, "a history entry holding no share"],
   ];
-  for (const [search, hash, state, why] of stays) {
-    const { to, marked } = forwardFrom("src/pages/sheets.astro", search, hash, state);
+  for (const [search, hash, state, desk, why] of stays) {
+    const { to, marked, entry } = forwardFrom("src/pages/sheets.astro", search, hash, state, { desk });
     assert.equal(to, null, why);
     assert.equal(marked, false, `${why}: unmarked, so the page draws it`);
+    assert.equal(entry, state, `${why}: the history entry left as it was`);
   }
   assert.match(read("src/scripts/desk/sheets/sheet-page.js"), /hasAttribute\("data-forwarding"\)\) return;/, "the page's script stands aside while it forwards");
+});
+
+test("/sheets opens a shared sheet as Study's shared place on a computer with Study on, its sheet in the history entry, never the address (SH-42)", () => {
+  const cases = [
+    ["", "#share1.abc", null, "/study/?shared", "a shared link"],
+    ["", "", { litSharedSheet: "share1.abc" }, "/study/?shared", "a shared sheet reloaded on /sheets"],
+    ["?utm_source=mail", "#share1.abc", null, "/study/?shared&utm_source=mail", "with another parameter"],
+  ];
+  for (const [search, hash, state, want, why] of cases) {
+    const { to, marked, entry, reloaded } = forwardFrom("src/pages/sheets.astro", search, hash, state, { desk: true });
+    assert.equal(to, want, why);
+    assert.ok(reloaded, `${why}: the entry is reloaded at Study's address`);
+    // Copied out of the script's own context, whose objects have its own prototype.
+    assert.deepEqual({ ...entry }, { litSharedSheet: "share1.abc" }, `${why}: the sheet rides in the history entry`);
+    assert.doesNotMatch(to, /share1/, `${why}: and never in the address`);
+    assert.ok(marked, `${why}: the page is marked, so sheet-page.js draws nothing`);
+    assert.deepEqual(parseAddress("/study/", new URL(to, "https://litbible.net").search).place, { kind: "shared" }, `${why}: Study reads the shared place`);
+  }
+  assert.equal(placeAddress({ kind: "shared" }), "/study/?shared", "the shared place's own address");
 });
 
 test("/sheets' forwarding never throws, even where location or history can't be read", () => {

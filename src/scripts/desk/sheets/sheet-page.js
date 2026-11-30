@@ -1,8 +1,10 @@
 // src/scripts/desk/sheets/sheet-page.js
 //
 // **Since Featherboa's Phase 11d /sheets forwards to Study** (sheets.astro's
-// head script) but for the presenter view's window, the Sheets tour, and a
-// shared sheet, so those three are what still draw the views below: the tour
+// head script), a shared sheet on a computer with the preview included
+// (Study's `?shared` place, shared-sheet.js), but for the presenter view's
+// window, the Sheets tour, and a shared sheet on a phone or tablet, so those
+// three are what still draw the views below: the tour
 // acts on this page's own list, editor and versions view (`tourHost`) until
 // Phase 13 rewrites it, and ends in Study's list. A page being forwarded
 // (`<html data-forwarding>`) draws nothing.
@@ -63,6 +65,9 @@
 //   notebook", which saves it as a new sheet of theirs. A participant share offers
 //   the participant copy only, with the answer key as its last page when the
 //   share says `answerKey` (E122); the imported sheet never keeps that.
+//   Since Phase 11d a link is shown in Study instead (sheets/CLAUDE.md, rule
+//   21), so on a computer this view is reached no more, and it retires with
+//   this page's editor (SH-06, SH-07).
 // - **A shared sheet on a phone or tablet** (BVJ, 2026-11-08, Audit 6 NB6-8,
 //   from a mock): the one way the desk's code reaches a phone.
 //   sheet-share-gate.js imports this file there for a shared link alone and
