@@ -113,7 +113,8 @@ surface:
   present mode its own buttons (`.present-btn`), as `sheet-present.css`
   (split from `sheets-page.css` in 11c) stays on the kit test's LATER;
   the text tools (`sheet-text.js`) and /sheets' copy icon (`sheet-page.js`)
-  are drawn by hand (Q20).
+  are drawn by hand (Q20). Done: the copy link, the kit's filled button
+  since 11f (e310a320).
 - **Phase 12 (the Greek)**: the Greek's words that open their details take
   no level (queue Q16).
 - **Phase 13 (first visit)**: the welcome and launch popovers' feature
@@ -613,6 +614,30 @@ reader can see them, each checked when 9b to 9d draw it. Queue Q110 to Q117.
   (`src/scripts/desk/CLAUDE.md`, rule 11), so rows deleted together and
   brought back by Undo return at the top, in the order the undo wrote
   them. Accepted: each row's “changed” says why.
+
+### Phase 11f: what the phone's viewer leaves
+
+- **Where its rules live (SH-46).** The record puts “every Featherboa rule
+  it needs” in `desk-sheet-view.css`, with its faces, because the viewer
+  never loads `desk.css`. Built as the rule it restates means it
+  (`src/scripts/desk/sheets/CLAUDE.md`, rule 21, from Audit 8's LG8-10):
+  what the viewer borrows from Study goes there (the tints, `.desk-rich`,
+  Literata), and its own page's rules stay /sheets'
+  (`pages/sheets-page.css`, under `.sheets-page--phone`), where the phone's
+  rules always were. Every visitor to /sheets loads that file, and Study's
+  pages don't; they load `desk-sheet-view.css` too (`boot.js`), so the
+  phone's page rules there would ride along on every one of them.
+- **“What to share” before the buttons.** The phone's scope row, “Share”
+  until 11f, takes the words of the Share dialog on a computer
+  (`sheet-share-dialog.js`) and stays above the buttons it governs: the
+  setting, then the act, with the buttons parting it from the copy tabs,
+  which name the same two copies (Q372).
+- **A tablet held wide** shows the reflowed page at the column's width
+  (745px at 1180, under a Letter page's 816), not pages: /sheets lays its
+  copy out as pages on a computer only (`layOutPages` in `sheet-page.js`).
+  The three buttons share the column's width there as on a phone, layout
+  A's row, so each is about 420px wide at 1180. Accepted: a tablet gets the
+  phone's viewer (SM-07).
 
 ### Where the record is unclear
 
@@ -1480,13 +1505,13 @@ run's best reading, entered in the plan's queue with what was done.
 | SH-38 | The warning when another tab has the sheet open | 11 | Kept: `test/desk-audit8-dom-sheet-conflict.test.js` green | kept: the test green after 11a |
 | SH-39 | Undo | 11 | Kept: Ctrl+Z after an edit | checked, with a fix (163279e6): removing a part and Ctrl+Z puts it back, Ctrl+Y takes it out again; typing in a part had become an undo step a letter (a label set at every key, a layout at every save and every pause), and is one step again in headless Chrome at 1000 and 1440, keys 60 and 300 ms apart (`test/desk-sheet-typing-undo-dom.test.js`). Left as found: keys about half a second apart get one more step, once, after the first save (`src/scripts/desk/sheets/CLAUDE.md`) |
 | SH-40 | The Sheets tour (E63) is rewritten for the new page | 11, 13 | `test/desk-sheet-tour.test.js` rewritten; run the tour | open |
-| SH-41 | A shared sheet takes every Featherboa decision the rest of the site does | 11 | Covered by the rows below | open |
+| SH-41 | A shared sheet takes every Featherboa decision the rest of the site does | 11 | Covered by the rows below | built, by SH-42 to SH-47 |
 | SH-42 | On a computer a shared link opens a place on the Study page, read only until “Import into my notebook” | 11 | Open a shared link at 1440 | built (04ed2db4): a shared link on a computer with Study's preview on opens Study's `?shared` place, the sheet kept in the tab's history entry and never in the address (Q356); a phone, a tablet, or a computer without the preview stays on /sheets (11f). Checked in headless Chrome at 1440, James 2: a participant's link lands on `/study/?shared`, the line “Study / Shared sheet / Works that show it,” “Shared with you.” above the page, the participant's copy alone, nothing editable, no License card or grips, Print…, Import into my notebook (the one filled button), and More; a reload keeps it; a leader's link shows both copies; Import lands on `/study/?sheet=<the copy>` in the same history entry, says so, and the copy is editable, with Share… back |
-| SH-43 | On a phone or tablet it opens the viewer that reads, presents with taps, prints, and shares, with nothing saved | 11 | Kept: `test/desk-sheet-phone.test.js` green; a shared link at 390 | open |
-| SH-44 | Each shows the sheet as this section draws it (on a phone, at the screen's width with words at true size), with “Leader's copy” or “Participant's copy,” the stored fonts as Style's set shows them, and present mode's dark screen in Source Sans 3 and Fraunces | 11 | A shared link at 1440 and 390 | open |
-| SH-45 | Its own buttons, its messages (a link that can't be read, a browser too old for the viewer), and its page around the sheet follow “Type,” “Color,” “Controls,” “The kit,” and “Night” | 11 | A broken link at 390, in both themes | open |
-| SH-46 | The phone's viewer loads only `desk-sheet-view.css`, never `desk.css`, so every Featherboa rule it needs, and its faces (Literata among them), go there too | 11 | `test/desk-sheet-view-styles.test.js` extended to hold them | open |
-| SH-47 | The viewer must work at its floor, Safari 16.4, so a newer CSS feature needs a fallback there | 11 | `test/desk-audit8-j-viewer-floor.test.js` green | open |
+| SH-43 | On a phone or tablet it opens the viewer that reads, presents with taps, prints, and shares, with nothing saved | 11 | Kept: `test/desk-sheet-phone.test.js` green; a shared link at 390 | built (e310a320; a tablet's edges, 2feeaea0): it reads, presents with taps and no presenter view, prints (Print…), and shares (Share…, the phone's share sheet with the same link), and saves nothing; `test/desk-sheet-phone.test.js` green and `test/desk-sheet-phone-viewer-dom.test.js` new. Checked in headless Chrome with a James 2 sheet: an iPhone at 390, a leader's link and a participant's, in both themes; an iPad at 820 and at 1180 |
+| SH-44 | Each shows the sheet as this section draws it (on a phone, at the screen's width with words at true size), with “Leader's copy” or “Participant's copy,” the stored fonts as Style's set shows them, and present mode's dark screen in Source Sans 3 and Fraunces | 11 | A shared link at 1440 and 390 | built (e310a320), at 1440 by SH-42: at 390 the page is the screen's width less 16px a side, its words at true size, white with a hairline edge on a tinted desk that runs to the screen's edges, as Study reflows a page in a narrow pane; the copy tabs, “Leader's copy” and “Participant's copy” (one tab on a participant's link), stand over it as Study's copies bar (Q372); Style's faces as stored, Literata, Fraunces, and Atkinson Next, with a color and a mark, computed in Chrome; present mode's dark screen in Source Sans 3 and Fraunces |
+| SH-45 | Its own buttons, its messages (a link that can't be read, a browser too old for the viewer), and its page around the sheet follow “Type,” “Color,” “Controls,” “The kit,” and “Night” | 11 | A broken link at 390, in both themes | built (e310a320): Present and Print… plain and Share… filled, the kit's (Q371); “What to share” the kit's row of choices; “Shared with you.” in the look of Study's notice; a broken link (“This link or file is damaged…”) at 390 in both themes in the page's type; a browser too old for the viewer with the kit's filled “Copy link,” the last button /sheets drew itself; by night the kit's night green, and the desk's tint the night ink at 7.5% |
+| SH-46 | The phone's viewer loads only `desk-sheet-view.css`, never `desk.css`, so every Featherboa rule it needs, and its faces (Literata among them), go there too | 11 | `test/desk-sheet-view-styles.test.js` extended to hold them | built (e310a320), as the rule it restates means it (“Phase 11f: what the phone's viewer leaves”): what the viewer borrows from Study (the tints, `.desk-rich`, Literata) is `desk-sheet-view.css`'s, and its own page's rules are /sheets' (`pages/sheets-page.css`). The test draws the viewer and fails any class it draws that only Study's stylesheets style, and finds Style's seven attributes styled |
+| SH-47 | The viewer must work at its floor, Safari 16.4, so a newer CSS feature needs a fallback there | 11 | `test/desk-audit8-j-viewer-floor.test.js` green | built (e310a320): the test reads the viewer's stylesheets (the site's, the page's, and `desk-sheet-view.css`) and its code's static imports for what Safari 16.4 would drop; allowed are what only fails to animate or wrap there (`@starting-style`, `allow-discrete`, `text-wrap`), header.css's `scripting` query (the header without scripts stays), and print.css's `::details-content`. Vite builds the code's syntax for 16.4, save a regular expression's v flag, which a tokenizer looks for |
 | SH-48 | Claude's sixth adjustment: the sheet a tab in any pane, with Print…, Share…, and Present at its row's right end, and the template's name and “saved” beside the copy tabs | 11 | None; see SH-49 | superseded → SH-49 |
 | SH-49 | A sheet opens as a place of its own on the Study page (BVJ's idea of a sheet's own layout, grown into places) | 11 | Covered by ST-23 | open |
 
@@ -1662,7 +1687,7 @@ run's best reading, entered in the plan's queue with what was done.
 | SM-04 | Once the apps sync, it adds “and, once you sign in, the notebook you keep here.” | 13 | Once the apps sync | open |
 | SM-05 | The sentence's words are BVJ's to approve | 13 | None; settled by BP-15 | superseded → BP-15 |
 | SM-06 | Tablets use the apps too, with no tablet version planned, dropping the version 2 idea of 2026-10-28 | 13 | /study at 820 says so | open |
-| SM-07 | A shared sheet's link opens its viewer on a phone or tablet, as built | 11 | Covered by SH-43 | open |
+| SM-07 | A shared sheet's link opens its viewer on a phone or tablet, as built | 11 | Covered by SH-43 | built (e310a320), as SH-43: an iPad at 820 and 1180 gets the phone's viewer, its desk to the screen's edges since 2feeaea0 |
 | SM-08 | The account page gives a phone the basics (signing in, a request that waits, deleting, and signing out), as built | 13 | Kept: /account at 390 | open |
 | SM-09 | Where that page says where the notebook can be opened, it uses the sentence above | 13 | /account at 390 | open |
 

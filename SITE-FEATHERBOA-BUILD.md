@@ -4307,6 +4307,26 @@ Entered by the run:
   and a double-click, Enter, or an Open command opens. Recommendation: as
   built: opening is what a reader comes to these lists for, and choosing
   is one key away.
+- **Q371. The phone's filled button** (SH-45, ST-58; e310a320;
+  `sheet-page.js`). Study's row fills Present (ST-58: “Print…, Share…, a
+  filled Present, and More”). BVJ's layout A for a shared sheet on a phone
+  (Audit 6, NB6-8, 2026-11-08) has Present, Print, and Share… in one row,
+  and Share… was its filled button. Meanwhile the phone keeps layout A's
+  order and its fill, in the kit's buttons: Present and Print… plain,
+  Share… filled. Someone opening a shared link on a phone is most often
+  reading it or passing it on; presenting from a phone means mirroring its
+  screen (“Shared sheets”). Other choice: fill Present, as Study's row
+  does. Recommendation: as built.
+- **Q372. Where the phone's copy tabs sit** (SH-44; e310a320; `copyTabs`
+  in `sheet-page.js`). Layout A put the Version choice (“Which copy”) first,
+  above Present, Print, and Share…. Meanwhile the copies are the kit's tabs
+  directly over the paper, which is their panel, as Study's copies bar sits
+  over a sheet's page, and a participant's link names its one copy there
+  too. “What to share” (a leader's link only) stays above the buttons it
+  governs. So the order is the notice, “What to share,” the three buttons,
+  the copy tabs, and the paper. Other choice: layout A's order, the copy
+  tabs first. Recommendation: as built: tabs sit on what they switch, and
+  the buttons part the two rows that name the same two copies.
 
 ## Questions answered before the run
 
@@ -4501,7 +4521,12 @@ with its last commit when done; never delete a line.
   after Delete… when rows are left between the ones deleted;
   their record, with a sheet in two collections opening from each
   (ST-49), a collection's print, and a gone place checked in headless
-  Chrome, in the commit after; queue Q340 to Q370)
+  Chrome, in the commit after; a shared sheet on a phone drawn as Study
+  draws a sheet in a narrow pane, with its tests at its floor, e310a320,
+  and its desk to a tablet's edges, 2feeaea0, their record, with an
+  iPhone at 390 in both themes, a broken link, a browser too old, present
+  mode, and an iPad at 820 and 1180 checked in headless Chrome, in the
+  commit after; queue Q340 to Q372)
 - [ ] Phase 12: The Greek in Study
 - [ ] Phase 13: First visit, signing in, status, small screens, and the tours
 - [ ] Phase 14: The launch switch
