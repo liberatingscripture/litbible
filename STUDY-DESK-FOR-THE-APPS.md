@@ -592,39 +592,6 @@ because nothing carried them there. This file is what carries them now.
 
 ## The list
 
-### 2026-11-30, from the iOS app: one passkey gives the same secret on iPadOS 26.5
-
-**A note from BDR's iOS Claude, written for BDR to forward**, and carried
-here in full on BDR's yes by BDR's Claude. It adds iOS 26 to ask 5 and to
-`STUDY-DESK-ENCRYPTION.md`, “Still open,” 18. On 2026-11-24 the same was
-seen on iOS 27.3.
-
-**Yes: one passkey gave the same 32-byte secret in the app on iPadOS 26.5
-and in Safari.**
-
-| Where | Passkey (fingerprint) | Input | Secret (fingerprint) |
-|---|---|---|---|
-| The app, BDR's iPad mini, iPadOS 26.5, signing in to the preview (2026-11-29) | `1b1e10ceeb6e1ed8` | the plain 18 bytes, `f1f59edcb39d4a45` | `4929c65132659564` |
-| The same, read again twice with no service (2026-11-30) | `1b1e10ceeb6e1ed8` | the same | `4929c65132659564`, both times |
-| Safari 27.3 on BDR's Mac, macOS 27.3, on a `https://litbible.net` page (2026-11-30) | `1b1e10ceeb6e1ed8` | the same | `4929c65132659564` |
-
-A fingerprint is the first 8 bytes of SHA-256, as hex. The secret itself was
-never shown, logged, or kept. The app was a development build of the iOS
-branch.
-
-- **No change to the spec.** On iOS 26, as on 27, the app hands Apple the
-  plain 18 bytes and never hashes them.
-- The passkey's own flags say that it syncs and is backed up. The preview
-  accepted the sign-in, to an account that already existed.
-
-**Not covered:**
-
-- Making a passkey on iOS 26. This one already existed, and BDR doesn't
-  remember where it was made (possibly the Duo). So whether iOS 26 also
-  gives the secret when a passkey is made, as iOS 27.3 did, isn't known.
-- Safari on an iPhone or iPad itself. Both days used Safari on the Mac.
-- “Still open” 19 to 21, and Android's half of 18.
-
 ### 2026-11-30, a part for BDR if BVJ can't act, and one word in the license on `/read`
 
 **Two things from BVJ's decisions of this date.** Neither changes what the
@@ -696,6 +663,80 @@ made into a page. Nothing changes for iOS or in the service.
   Android's first device run. If that run ever shows this page during a
   sign-in that worked, Auth Tab or the App Link didn't catch the address:
   say so here.
+
+### 2026-11-30, BDR's answers from the private page (asks 25 and 26), and two lines to read differently
+
+**BDR's word, carried here by BDR's Claude**, from the private page that
+BDR answers on, 10:51 a.m. to 1:12 p.m. Pacific. **The fuller answer is
+#757's** (“BDR confirms the legal research's points”), put to BDR in the
+Android session that afternoon. The two agree, and where #757 says more, it
+is the one to follow. Docs only.
+
+- **25, 1**: “Yes to the approach; timing after the sessions answer.” Both
+  have answered since, so #757 has the timing, and the part on readers of 13
+  to 17 that BDR leaves open.
+- **25, 2 and 3**: agree to both. (Neither app's note covers 3.)
+- **25, 4**: not answered on the page. #757 has BDR's yes.
+- **25, 5**: agree. BDR's pick of a sheet is later, and is in #757.
+- **25, 6**: “As far as I know we use the standard license.” iOS found no
+  custom one.
+- **25, 7**: BDR wrote “Everyone.” Android's note says that is the
+  listing's content rating, and that the target audience in Play Console is
+  13–15, 16–17, and 18 and over.
+- **25, 8, whose name is on each developer account**: **the Collective, on
+  both.** Both apps' notes say the same.
+- **26, 1**: yes.
+
+**Two lines to read differently:**
+
+- **In iOS's note in #757, under “4. The notice,”** BDR's pick on ask 20 is
+  given as “the account screen only.” BDR changed it on 2026-11-29 (“BDR's
+  answers on draft 3,” below): a banner for new devices and waiting
+  deletions, and the account screen for a request to add a device. The note's
+  point stands, that this notice couldn't wait on the account screen, and so
+  does BDR's yes to the sheet.
+- **In iOS's note on the reinstall guard** (2026-11-29, “from the apps,”
+  below), the last line of point 1 is out of date. It now reads: “Its code
+  (Debug-only, not committed yet) follows the wording above since 2026-11-30,
+  checked on a Mac with a stand-in for the Keychain.” The words proposed for
+  the spec are the same.
+
+**Not answered yet**: ask 27 (#754); asks 6 and 10, the rollback; ask 12,
+Apple's new key, the Services ID, and Google's remaining steps; and
+Android's half of ask 5.
+
+### 2026-11-30, from the iOS app: one passkey gives the same secret on iPadOS 26.5
+
+**A note from BDR's iOS Claude, written for BDR to forward**, and carried
+here in full on BDR's yes by BDR's Claude. It adds iOS 26 to ask 5 and to
+`STUDY-DESK-ENCRYPTION.md`, “Still open,” 18. On 2026-11-24 the same was
+seen on iOS 27.3.
+
+**Yes: one passkey gave the same 32-byte secret in the app on iPadOS 26.5
+and in Safari.**
+
+| Where | Passkey (fingerprint) | Input | Secret (fingerprint) |
+|---|---|---|---|
+| The app, BDR's iPad mini, iPadOS 26.5, signing in to the preview (2026-11-29) | `1b1e10ceeb6e1ed8` | the plain 18 bytes, `f1f59edcb39d4a45` | `4929c65132659564` |
+| The same, read again twice with no service (2026-11-30) | `1b1e10ceeb6e1ed8` | the same | `4929c65132659564`, both times |
+| Safari 27.3 on BDR's Mac, macOS 27.3, on a `https://litbible.net` page (2026-11-30) | `1b1e10ceeb6e1ed8` | the same | `4929c65132659564` |
+
+A fingerprint is the first 8 bytes of SHA-256, as hex. The secret itself was
+never shown, logged, or kept. The app was a development build of the iOS
+branch.
+
+- **No change to the spec.** On iOS 26, as on 27, the app hands Apple the
+  plain 18 bytes and never hashes them.
+- The passkey's own flags say that it syncs and is backed up. The preview
+  accepted the sign-in, to an account that already existed.
+
+**Not covered:**
+
+- Making a passkey on iOS 26. This one already existed, and BDR doesn't
+  remember where it was made (possibly the Duo). So whether iOS 26 also
+  gives the secret when a passkey is made, as iOS 27.3 did, isn't known.
+- Safari on an iPhone or iPad itself. Both days used Safari on the Mac.
+- “Still open” 19 to 21, and Android's half of 18.
 
 ### 2026-11-30, BVJ's four yeses: draft 3's other picks, 62, the tie, and Android's address for Apple
 
@@ -1226,6 +1267,7 @@ readable yet" ([thread
 write fails then, and that `UserDefaults` stays empty for the rest of the
 launch, are developers' reports in those threads. iOS hasn't seen any of it
 on a locked phone, and its code (Debug-only) still has the November 24 form.
+(**Since changed**: the entry of 2026-11-30 from the private page.)
 
 *2. A session kept with its service*
 
