@@ -8977,6 +8977,13 @@ that day).
   is decided: in the sealed instructions and nowhere else.
 - **Today** (BVJ): “No one has access beyond what's named in
   disaster-recovery.md.”
+- **BDR's side is asked the same** (BVJ, later that day: “yes ask BDR
+  about the apps and who can act and to ensure it's all documented
+  thoroughly”). The account's Apple and Google sign-in run on BDR's
+  accounts, as the apps do, and nothing records who acts if BDR can't.
+  It is `STUDY-DESK-FOR-THE-APPS.md`, ask 27. BDR is also asked to accept
+  the technical part above (ask 26, 1). Ask 27 is not on “Before accounts
+  open”; whether it joins the gate is BVJ's to say once BDR answers.
 
 `DISASTER-RECOVERY.md`, “If the owner can't act,” has the roles and what
 each provider asks. Nothing is written or set up yet.
