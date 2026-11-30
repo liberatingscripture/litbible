@@ -598,8 +598,8 @@ because nothing carried them there. This file is what carries them now.
        deletion, where an account is made and in its settings
        (question 14).
 26. **A part for BDR if BVJ can't act, and one word in the license**
-    (asked 2026-11-30, the first entry in the list below). Two things,
-    answered by number here.
+    (asked 2026-11-30, the entry of that date, “a part for BDR if BVJ
+    can't act”). Two things, answered by number here.
     1. **BDR, will you take the technical part if BVJ suddenly can't
        act?** This is for BDR the person, not for either app's session.
        It means being added as an administrator when the holder of BVJ's
@@ -611,8 +611,75 @@ because nothing carried them there. This file is what carries them now.
        “as written by the Liberating Scripture Collective”
        becomes “as published by” there too. An app that links to the
        page needs nothing.
+27. **Who can act for the apps if BDR can't, and is it written down?**
+    (asked 2026-11-30, the first entry in the list below; BVJ: “ask BDR
+    about the apps and who can act and to ensure it's all documented
+    thoroughly”). For BDR the person, with each app's session helping on
+    its own part. Four things, answered by number here.
+    1. **A list of everything the apps and the account's sign-in rest on
+       that only BDR can reach**, by name and by the kind of identity that
+       owns it, never a secret's value.
+    2. **For each, who else can act today**, and whether it is in BDR's
+       own name or an organization's (ask 25, 8).
+    3. **What stops, and when, if no one can act**: each renewal,
+       membership, key, and certificate with its date, and what a reader
+       would see.
+    4. **All of it written down where the next person will look**, by
+       pull request, with BDR's own “if BDR can't act.”
 
 ## The list
+
+### 2026-11-30, the same question for BDR's side: who can act for the apps, and is it written down
+
+**BVJ asks BDR for the apps' half of what was decided for the website on
+this date** (“yes ask BDR about the apps and who can act and to ensure it's
+all documented thoroughly”). The website's half is `DISASTER-RECOVERY.md`,
+“If the owner can't act.” Nothing is built by this; it is ask 27, for BDR
+the person, and each app's session can draft its own part.
+
+**Why it matters before accounts open.** The account's first two sign-in
+buttons are Apple and Google, and both run on BDR's accounts: the Apple
+developer account holds the app's identifier, the Services ID with its
+return addresses, and the Sign in with Apple key, and BDR's Google Cloud
+project holds the OAuth clients and the consent screen
+(`DISASTER-RECOVERY.md`, “The notebook service's preview”). If BDR
+suddenly couldn't act, no one could revoke or replace that key, add a
+return address, or change a client, for the apps or for the website.
+
+1. **The list.** Everything the apps and the account's sign-in rest on
+   that only BDR can reach, by name and by the kind of identity that owns
+   it, the way `DISASTER-RECOVERY.md`'s table does, and never a secret's
+   value. What the website's side knows of so far, for BDR to correct and
+   complete:
+   - each store's developer account (App Store Connect and the Play
+     Console), with the apps' signing keys and certificates;
+   - the Apple developer account's identifiers and keys, App Attest when
+     it is built, and the Google Cloud project, with Play Integrity when
+     it is built;
+   - each app's source repository and whatever builds and releases it;
+   - RedCircle (the podcast) and Resend (`send.litbible.net`); and
+   - anything else an app calls, signs with, or is released through.
+2. **Who else can act today.** For each line: is it in BDR's own name or
+   an organization's, and does anyone else hold a role on it? Ask 25, 8
+   recommends the Collective as the developer of record on both stores,
+   and this is one more reason for it.
+3. **What stops, and when.** Each renewal, membership, key, and
+   certificate with its date, and what a reader would see if it lapsed:
+   an app leaving a store, a sign-in button failing, an update that can't
+   be released.
+4. **Written down, thoroughly.** By pull request: an outline in
+   `DISASTER-RECOVERY.md`, “The mobile apps,” which so far covers only
+   how the apps ride out a site outage, with the detail in the
+   apps' own recovery document if that is its better home. It should
+   answer what the website's file answers: every dashboard, every secret
+   by name and place, how to rebuild and release from nothing, who
+   answers when something breaks, and **BDR's own “if BDR can't act”**:
+   who holds the way in, and who does the work. Sign-in addresses and
+   recovery contacts stay out of this public repository, as the website's
+   do.
+
+**This is not a gate yet.** “Before accounts open” has the website's half
+only. Whether BDR's half joins it is BVJ's to say once BDR answers.
 
 ### 2026-11-30, a part for BDR if BVJ can't act, and one word in the license on `/read`
 

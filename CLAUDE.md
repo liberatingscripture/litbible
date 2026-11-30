@@ -353,4 +353,4 @@ Area files list their own key modules; these are the cross-cutting ones.
 | `SITE-FEATHERBOA.md`, `SITE-FEATHERBOA-BUILD.md` | Site Design: Featherboa, the next design, which replaces Site 2.0: BVJ's decisions as they are made, and what is open; then the plan for building it (order of work, checks, the questions' queue). Read the first before a design or font change |
 | `SITE-2.0.md` | Site 2.0 (replaced by Featherboa; built behind `data-restyle`, not launched): the plan, its ground rules, every page's decision, the launch steps |
 | `IMAGE-CREDITS.md` | Source, creator and terms of every image by others; a new stock image gets a row |
-| `DISASTER-RECOVERY.md` | Every dashboard and secret behind the deploy (names only), the DNS inventory, the from-zero redeploy. Update it when an integration, secret, or DNS record changes |
+| `DISASTER-RECOVERY.md` | Every dashboard and secret behind the deploy (names only), the DNS inventory, the from-zero redeploy, and who acts if the owner can't (roles only). Update it when an integration, secret, or DNS record changes |
