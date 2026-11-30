@@ -1639,8 +1639,8 @@ record's rules as they meet /apps. They supersede BP-11.
 | AP-22 | A view uses filled once: App Store filled, Google Play tinted | 7 | The hero's and the closing section's pairs at 1440 and 390 | built (af7be978) (Q277) |
 | AP-23 | Pointed at is one step stronger, at once (KT-05, MO-01) | 7 | `test/featherboa-motion.test.js` | built (af7be978): the links' fade and the buttons' transitions left with their rules |
 | AP-24 | Links are deep green, underlined when pointed at | 7 | Computed color of a link in /apps' body | built (af7be978): `.apps a` left the mirror |
-| AP-25 | Brands' marks from simple-icons | 7 | The Apple and Android marks' paths; `board/page.js` in step | open: BDR asked for the fix (Q282, 2026-11-29) |
-| AP-26 | The seasons are tabs: they change what the stage shows | 7 | A tablist with the arrow keys; `page.js` in step | the kit's tab look built (af7be978); still buttons with `aria-pressed` in a list: BDR asked for tabs (Q282, 2026-11-29) |
+| AP-25 | Brands' marks from simple-icons | 7 | The Apple and Android marks' paths; `board/page.js` in step | built (fde735ea): simple-icons' Apple and Android, written out in the mirror, held to the package by the apps test (Q282, BDR) |
+| AP-26 | The seasons are tabs: they change what the stage shows | 7 | A tablist with the arrow keys; `page.js` in step | built: the kit's tab look (af7be978), and a tablist with the arrows, Home, and End, each tab's panel its screenshot (fde735ea; Q282, BDR) |
 | AP-27 | The seasons take the kit's target and corner, white on their band | 7 | Measured at 1440 and 390; contrast on every band | built (af7be978): `kit-tab`, the kit's inks pinned to white on their row |
 | AP-28 | Four speeds, one curve (MO) | 7 | The apps test: the carousel's transitions read `--apps-dur-*` and `--apps-ease` | built (af7be978): its crossfade at Settled, its change of season at Large |
 | AP-29 | Nothing loops (MO-07) | 7 | The carousel rests after the decided passes; a keyboard can stop it | built (9aadd4f1): one pass, then rest (Q279, BDR); a press or keyboard focus on a season ends it |

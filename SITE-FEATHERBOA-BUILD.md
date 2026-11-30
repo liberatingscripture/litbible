@@ -3372,8 +3372,14 @@ Entered by the run:
   seasons' tabs, and the store logos; leave the typed arrows for now.
   BDR adds: “I lean toward the arrows for non-button non-paragraph-laid
   links” (thin underlines were the other idea), which is BDR's second
-  Checkpoint B note again, for BVJ. The three fixes are open (AP-25,
-  AP-26), with `page.js` in step.
+  Checkpoint B note again, for BVJ. Built (fde735ea), with `page.js` in
+  step: the callouts' and the carousel's titles are h2s (the page is one
+  h1, then h2s, the only h3 a comparison's reference); the seasons are a
+  tablist named by the carousel's title, one Tab stop with the arrows,
+  Home, and End, each tab's panel its screenshot, and `is-active` kept,
+  so LSC's bridge needs no change; and the store marks are simple-icons'
+  Apple and Android, written out in the mirror at the hand-drawn marks'
+  heights. The typed arrows stay, as BDR asked.
 - **Q283. Home's red panel when its button is pointed at** (CO-08, KT-05).
   White words on “Listen now” fall to 4.3:1 when pointed at and 3.9:1
   while pressed (the kit's tinted fill is white at 16% and 22% there); the
@@ -3944,7 +3950,9 @@ with its last commit when done; never delete a line.
   line, the glossary's contents line, with a press in the line keeping
   the header as it is, 07bc59e9; /apps under the mirror's new principle,
   af7be978, with its way to App support, f7fe42b9, and BDR's answers of
-  2026-11-29 (Easter's gold and the carousel's one pass), 9aadd4f1; /read as the Read
+  2026-11-29 (Easter's gold and the carousel's one pass), 9aadd4f1, and
+  BDR's markup (the outline, the seasons as tabs, and simple-icons'
+  marks; Q282), fde735ea; /read as the Read
   page with the books, 516d168a; the Read page's three panes (BVJ's
   message of 2026-11-29), f74d6e3b, with Q294 to Q303. Still to build: the
   tray's headings and Justify's unavailable look, the “left aligned”
