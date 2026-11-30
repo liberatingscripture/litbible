@@ -220,9 +220,11 @@ because nothing carried them there. This file is what carries them now.
       list). Still owed: **Android's client id**, the one Credential
       Manager is given as its server client id; the consent screen's
       brand verification and its move to Production, before launch.
-    - **Apple's revoke has run from iOS** (2026-11-29, the entry of that
-      date from the iOS app, in the list below): removing the Apple way
-      took LIT Bible off the Apple Account's list, on iPadOS 26.5.
+    - **Apple's revoke has run from iOS, and Google's first sign-in
+      from a phone** (2026-11-29, the entry of that date from the iOS
+      app, in the list below): removing the Apple way took LIT Bible off
+      the Apple Account's list, on iPadOS 26.5; and on 2026-11-28 a first
+      Google sign-in made an account.
 13. **The eighteen choices sign-in had to make** (asked 2026-11-24, the
     first entry below): `STUDY-DESK-ENCRYPTION.md`, “Still open,” 41 to
     58. Every one was the website's Claude's. **BVJ has said yes to
@@ -655,13 +657,57 @@ plainer question, which the page now has:
 Android's facts (asks 4, 5, 8, 12, and 22) came separately the same day,
 from BDR's Android session, as pull request 742.
 
-### 2026-11-29, from the iOS app: removing a way in, iOS 26, and the account's words
+### 2026-11-29, from the iOS app: Google from a phone, removing a way in, iOS 26, and the account's words
 
-**Two notes from BDR's iOS Claude, written for BDR to forward**, and
-carried here on BDR's yes by BDR's Claude. They are the iOS session's
-facts and proposals. Where BDR has picked something, or hasn't ruled, it
-says so. The first follows iOS's note of 2026-11-28 on Sign in with Google
-from a phone, which is still BDR's to forward.
+**Three notes from BDR's iOS Claude, written for BDR to forward**, and
+carried here on BDR's yes by BDR's Claude: one of 2026-11-28 and two of
+2026-11-29. They are the iOS session's facts and proposals. Where BDR has
+picked something, or hasn't ruled, it says so.
+
+**Sign in with Google from a phone** (2026-11-28; it answers the preview
+change in #740). Google worked end to end, and nothing on the service
+needs to change: a first sign-in made an account, a returning sign-in
+found it, and deleting it worked at once. The run: BDR's iPhone Duo, iOS
+27.3, a Debug build of `feat/notebook-sync`, the app's Notebook Lab
+against `notebook-preview.litbible.net`, 2026-11-28, 20:33 UTC. No token,
+code, or secret was logged or kept.
+
+1. `GET /sign-in` lists `passkey`, `apple`, `google`.
+2. `POST /sign-in/challenge` gave a challenge. It went to Google as the
+   `nonce`, unchanged.
+3. **Google's identity token**, through the system's web sign-in sheet
+   with the iOS client, scope `openid` alone, and a code traded with PKCE
+   and no client secret: `iss` `https://accounts.google.com`; `aud` the
+   iOS client id (`…avnv.apps.googleusercontent.com`); `nonce`
+   byte-for-byte the challenge; RS256, lifetime one hour.
+4. `POST /sign-in/google`, for an account an earlier try had made: 200,
+   `created: false`, way kind `google`.
+5. `DELETE /account?platform=ios` from that session: deleted at once (no
+   notebook).
+6. The same Google account signed in again: 200, `created: true`, way
+   kind `google`, with the same `sub` (by fingerprint). So a first Google
+   sign-in makes an account, and the service checked Google's signature.
+7. `DELETE /account?platform=ios` again: deleted at once.
+
+Both deletes were reported as done at once; iOS didn't check the
+preview's records any other way.
+
+*One thing on the iOS side, already fixed.* An earlier try at 19:49 UTC
+signed in (200, `created: false`), but the Lab's delete button never
+turned on. Since that try found an account, a still earlier one must have
+made it; the Lab's log doesn't hold that one. The exact cause wasn't
+proven. On the 20:33 run the system's web sign-in sheet took the Lab's
+screen away and put it back as it opened and as it closed, both before
+the service answered. The old Lab held its model in that screen's own
+state, so the likeliest cause is that the returning screen got a new
+model while the sign-in finished in the old one. The Lab now keeps one
+model for the whole app run and drops sessions only when it is closed,
+and the rerun worked. It is a Debug tool, so this changes nothing on the
+service; the app's real screens will keep the session in the account
+engine, not in a view.
+
+*What that note left to see* is the next part: removing a way in from an
+account that has another, and iOS 26.
 
 **Removing a way in, and the first runs on iOS 26.** Both passed, and
 nothing on the service needs to change. The run: BDR's iPad mini (6th
