@@ -55,8 +55,8 @@ reader. Six things to keep:
    a new one gets a line there. **The research is
    `STUDY-DESK-LEGAL-RESEARCH.md`**, by the list's numbers: read a
    question's section before writing the words it governs, and its
-   "Waiting on BVJ" first, since nothing there is decided until BVJ
-   answers. A pull request that rests on one says it is Fable's research,
+   "Waiting on BVJ" first: three picks that change earlier decisions,
+   which BVJ took on 2026-11-30. A pull request that rests on one says it is Fable's research,
    not legal advice.
 
 ## The podcast page (`found-in-translation-podcast.astro`)

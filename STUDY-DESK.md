@@ -6376,8 +6376,8 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
    - **Fable's research on the lawyer questions**, its recommendations in
      the pages (BVJ, 2026-11-26; “The lawyer questions, for Fable,” below).
      **Researched** (2026-11-30, `STUDY-DESK-LEGAL-RESEARCH.md`): every
-     question has its sources and one recommendation. Three of them would
-     change a recorded decision and wait on BVJ (its “Waiting on BVJ”).
+     question has its sources and one recommendation. Three of them change
+     a recorded decision, and BVJ took the pick on each (2026-11-30).
      The pages are SK5's, not started.
    - **Audit 9's gates** (`STUDY-DESK-AUDIT-9.md`, “Findings by area,” the
      rows marked “gate”), each fixed or with its line above: SEC9-4 is the
@@ -6502,9 +6502,9 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
    `STUDY-DESK-LEGAL-RESEARCH.md`** (2026-11-30; research, not legal
    advice), by these numbers: for each, what the pages say now, what the
    sources say, one recommendation, and what it asks of SK5 or the apps.
-   Its “Waiting on BVJ” holds the three that would change a recorded
-   decision (in 6 and 13, 8, and 15), each with options and a pick, and
-   none of the three is decided; its “What this asks to be built” lists
+   Its “Waiting on BVJ” holds the three that change a recorded decision
+   (in 6 and 13, 8, and 15), each with its options; BVJ took the pick on
+   all three on 2026-11-30 (“Decisions,” that date); its “What this asks to be built” lists
    what words alone can't make true. A question added later is researched
    there under its number. This is the one list, from step 4j's, Study
    Desk Audit 9's Appendix H, and the spare key; a new question gets a
@@ -8918,6 +8918,37 @@ split itself is still a proposal BVJ worked within but hasn't confirmed.
   values, so themes, print and contrast decide how they look, and a
   reader's accessibility font still wins on screen. Left out: images and
   tables. The set can grow later but never shrink.
+
+### 2026-11-30 (the lawyer questions: three picks that change earlier decisions)
+
+**Fable's research on the lawyer questions** (`STUDY-DESK-LEGAL-RESEARCH.md`;
+research, not legal advice) put three of its recommendations to BVJ, because
+each changes a decision already recorded. **BVJ took the pick on all
+three** (“Yes, all three”):
+
+- **A. A legal demand** (question 15). This replaces “challenges demands
+  that go too far” in pick 2 of 2026-11-26: LIT gives only what a valid
+  court order or warrant requires, refuses or narrows a demand that isn't
+  valid or asks for too much, and when that takes a court, looks for legal
+  help to make the fight.
+- **B. The apps and a reader's age range** (questions 6 and 13). This
+  changes “Nothing checks an age” in step 4j's decision 1, for the apps
+  alone: each app asks the store or the system for the age category only
+  where a law requires it, uses it for one thing (a device marked under 13
+  isn't offered an account; reading and the notebook on the device are
+  unchanged), keeps it nowhere, and never sends it to the service. The
+  website still checks nothing, and the service still keeps no age.
+- **C. Notice of a change** (questions 4 and 8). This changes step 4j's
+  decision 6 and Audit 9's decision 11 once accounts are open: a change
+  that matters is posted 30 days before it takes effect; each signed-in
+  reader is shown it once inside the product (the website's account pages
+  and each app); and a change that would let LIT do more with what a
+  reader already synced never applies to that data without the reader's
+  own action. It needs a small notice built on the website and in each
+  app.
+
+**B and C are for BDR to confirm** (`STUDY-DESK-FOR-THE-APPS.md`, ask 25).
+The words are step SK5's, and nothing is built.
 
 ### 2026-11-29 (the spare key: what a stolen sign-in may read and change)
 

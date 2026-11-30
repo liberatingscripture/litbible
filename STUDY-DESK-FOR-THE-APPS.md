@@ -476,9 +476,10 @@ because nothing carried them there. This file is what carries them now.
 25. **What Fable's research on the legal questions asks of the apps**
     (asked 2026-11-30, the first entry below; research, not legal advice;
     the full text is `STUDY-DESK-LEGAL-RESEARCH.md`, by question number).
-    Nine things, answered by number here. **1 and 5 wait on BVJ** and are
-    not decided; the rest are Fable's recommendations, which BVJ follows,
-    **for BDR to confirm**.
+    Nine things, answered by number here. **BVJ said yes to 1 and 5 on
+    2026-11-30**, where they are marked as waiting; the rest are Fable's
+    recommendations, which BVJ follows. All nine are **for BDR to
+    confirm**.
     1. **The age category** (questions 6 and 13; waits on BVJ). Each app
        asks the store or the system for the reader's age category where a
        law requires it, and only there; a device marked under 13 isn't
@@ -517,8 +518,10 @@ consulted for now and that Fable's research is followed. It is now written:
 Fable”), each with its sources and one recommendation. **Nothing is built
 and no page has changed.** The words of `/privacy` and `/terms/` are step
 SK5's. What follows is the part that is the apps', by ask 25's numbers.
-**1 and 5 wait on BVJ** (that file's “Waiting on BVJ,” B and C) and are
-not decided. The rest is **for BDR to confirm**.
+**BVJ said yes to 1 and 5 the same day** (that file's “Waiting on BVJ,” B
+and C; `STUDY-DESK.md`, “Decisions,” 2026-11-30), so where they say below
+that they wait on BVJ, they no longer do. All nine are **for BDR to
+confirm**.
 
 1. **The age category, where a law requires it** (questions 6 and 13;
    **waits on BVJ**, because it ends “Nothing checks an age” for the apps).

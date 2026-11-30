@@ -39,12 +39,15 @@ for this, it says so.
   service keeps a spare key and its code can open the notebook, and **the
   option, “End-to-end encryption,”** in its two forms, where it can't.
 
-## Waiting on BVJ
+## Waiting on BVJ: answered 2026-11-30
 
 Three recommendations would change a decision already recorded, so they
-are **not decided** and are not to be built or written into a page until
-BVJ answers. Each has its options and Fable's pick. Everything else in this
-file is followed as it stands.
+were put to BVJ with options and Fable's pick. **BVJ took the pick on all
+three** (2026-11-30: “Yes, all three”; `STUDY-DESK.md`, “Decisions,” that
+date). **A, B, and C are each decided as their Option 1.** The options not
+taken stay here for the record. Wherever this file says below that
+something “waits on BVJ” or holds “if BVJ says yes,” it is now decided
+that way. Everything else in this file is followed as it stands.
 
 **A. What `/privacy` promises about fighting a legal demand** (question 15).
 - *Recorded* (BVJ, 2026-11-26, pick 2): LIT “answers a legal demand only as
