@@ -13,11 +13,11 @@
    desk-sheet-view.css.
 
    Study's editor page draws some of the same parts as the paper
-   (sheet-lit.js's notes, key terms, foot, and blanks; sheet-pages.js's
-   page numbers and gaps) and styles them itself (desk-sheet-page.css). So a
-   rule here whose subject that page draws carries
-   `:where(:not(.desk-sheet__page *))`, which keeps it off the page and adds
-   no specificity (test/desk-sheet-copy-style.test.js). */
+   (sheet-lit.js's notes, key terms, foot, and blanks; sheet-copy.js's codes
+   and answer key; sheet-pages.js's page numbers and gaps) and styles them
+   itself (desk-sheet-page.css). So a rule here whose subject that page draws
+   carries `:where(:not(.desk-sheet__page *))`, which keeps it off the page
+   and adds no specificity (test/desk-sheet-copy-style.test.js). */
 
 /* ── The copy on screen: a sheet of paper ──────────────────────────────── */
 
@@ -271,7 +271,7 @@
 }
 
 /* A code to scan (S5), beside the first passage from its chapter. */
-.sheet-copy__code {
+.sheet-copy__code:where(:not(.desk-sheet__page *)) {
   float: right;
   width: 2.3cm;
   margin: 0 0 6pt 12pt;
@@ -280,13 +280,13 @@
   line-height: 1.2;
 }
 
-.sheet-copy__code-art svg {
+.sheet-copy__code-art:where(:not(.desk-sheet__page *)) svg {
   display: block;
   width: 100%;
   height: auto;
 }
 
-.sheet-copy__code figcaption {
+.sheet-copy__code:where(:not(.desk-sheet__page *)) figcaption {
   margin-top: 2pt;
 }
 
@@ -401,8 +401,8 @@
 .sheet-copy__passage-head,
 .sheet-copy__ref,
 .sheet-copy__terms-title:where(:not(.desk-sheet__page *)),
-.sheet-copy__key-title,
-.sheet-copy__key-ref,
+.sheet-copy__key-title:where(:not(.desk-sheet__page *)),
+.sheet-copy__key-ref:where(:not(.desk-sheet__page *)),
 .sheet-copy .desk-rich :is(h2, h3),
 .sheet-copy__text--heads {
   break-after: avoid;
@@ -432,7 +432,7 @@
 
 .sheet-copy__question,
 .sheet-copy__terms:where(:not(.desk-sheet__page *)),
-.sheet-copy__code,
+.sheet-copy__code:where(:not(.desk-sheet__page *)),
 .sheet-copy__note:where(:not(.desk-sheet__page *)),
 .sheet-copy__foot:where(:not(.desk-sheet__page *)) {
   break-inside: avoid;
@@ -442,48 +442,48 @@
    version: always a page of its own (E100), on paper, on the screen's pages
    and in a Word file. Its title, the sheet's name, then each passage's
    reference over a list of verses and their answers, in two columns. */
-.sheet-copy__key {
+.sheet-copy__key:where(:not(.desk-sheet__page *)) {
   margin-top: 0;
   break-before: page;
 }
 
-.sheet-copy__key-title {
+.sheet-copy__key-title:where(:not(.desk-sheet__page *)) {
   margin: 0 0 2pt;
   font-size: calc(16pt * var(--sheet-text-scale, 1));
   font-weight: 700;
 }
 
-.sheet-copy__key-sheet {
+.sheet-copy__key-sheet:where(:not(.desk-sheet__page *)) {
   margin: 0 0 14pt;
   font-style: italic;
 }
 
-.sheet-copy__key-ref {
+.sheet-copy__key-ref:where(:not(.desk-sheet__page *)) {
   margin: 12pt 0 4pt;
   font-size: calc(13pt * var(--sheet-text-scale, 1));
   font-weight: 600; /* as a passage's reference (.sheet-copy__ref) */
 }
 
-.sheet-copy__key-list {
+.sheet-copy__key-list:where(:not(.desk-sheet__page *)) {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.sheet-copy__key-row {
+.sheet-copy__key-row:where(:not(.desk-sheet__page *)) {
   display: grid;
   grid-template-columns: 4.5em 1fr;
   margin: 0 0 3pt;
   break-inside: avoid;
 }
 
-.sheet-copy__key-verse {
+.sheet-copy__key-verse:where(:not(.desk-sheet__page *)) {
   color: #595e57;
 }
 
 /* The key's own credit, ruled off as the sheet's foot is, since the page
    may be handed out by itself. */
-.sheet-copy__key-credit {
+.sheet-copy__key-credit:where(:not(.desk-sheet__page *)) {
   margin: 20pt 0 0;
   padding-top: 6pt;
   border-top: 0.5pt solid #1d231c;

@@ -17,15 +17,16 @@
 // - **More** holds Copy, Save as ▸ (the documents and the slides), Show QR
 //   codes, Add answer key (on the participant's copy only, and never
 //   remembered, E102), the paper (Letter or A4), the sheet's Text size ▸
-//   (E101), and Save as template (E208). A switch or a choice keeps it open;
-//   an action closes it first. More's Import (SH-25) is Phase 11d's.
+//   (E101), "Import a sheet file" (SH-25, Phase 11d; sheet-file.js, which
+//   opens a file someone sent as their link would open), and Save as template
+//   (E208). A switch or a choice keeps it open; an action closes it first.
 // - **A sheet someone shared** (Phase 11d; SH-37, SH-42; shared-sheet.js):
 //   `shared` puts "Import into my notebook" where Share… and Present stand,
 //   as the row's one filled button, and More leaves out what changes the
 //   sheet or is the reader's own to add: Add answer key (a participant share
-//   brings its key or not, E122), the Text size, and Save as template. No
-//   command asks the commercial check, which is about the sharer's project,
-//   as on /sheets.
+//   brings its key or not, E122), the Text size, and Save as template, and
+//   "Import a sheet file," beside the row's own Import. No command asks the
+//   commercial check, which is about the sharer's project, as on /sheets.
 //
 // Every command that sends the sheet out asks the commercial check first
 // (commercial-confirm.js, E94), then waits for the reader's typing to be
@@ -34,9 +35,10 @@
 // (the copy, the files, present mode, the dialog, the copy's stylesheets,
 // the menu) come by import() when first used, and start coming when the
 // pointer or focus reaches the row, so the editor's own chunk stays light
-// (test/desk-sheet-row-dom.test.js). Until Phase 11d the page itself draws
-// neither the codes nor the key: Show QR codes and Add answer key change what
-// Print…, Copy, and Save as make (src/scripts/desk/sheets/CLAUDE.md, "The
+// (test/desk-sheet-row-dom.test.js). Show QR codes and Add answer key change
+// what Print…, Copy, and Save as make, and the page draws both as the paper
+// does (Phase 11d): the editor reads them from `showing` and hears each
+// change through `onShowing` (src/scripts/desk/sheets/CLAUDE.md, "The
 // sheet's row").
 
 import { iconNode } from "../../../lib/icons.mjs";
@@ -49,6 +51,7 @@ import { printLook, printing } from "../print-look.js";
 import { showNotice } from "../undo-bar.js";
 import { describe, make, setWords } from "../dom.js";
 import { setTip } from "../../tip.js";
+import { canImportFile, IMPORT_LABEL, importSheetFile } from "./sheet-file.js";
 
 /** What the row loads when first used: each a dynamic import, so none is in the editor's chunk. */
 const load = {
@@ -100,7 +103,8 @@ function kitButton(label, level) {
  *   paper: { get: () => string, set: (key: string) => void },
  *   textSize: { set: (pt: number) => unknown },
  *   keep?: { why: () => string | null, busy: () => boolean, run: () => void } | null,
- *   shared?: { answerKey: boolean, take: () => Promise<void>, why?: string | null } | null }} options
+ *   shared?: { answerKey: boolean, take: () => Promise<void>, why?: string | null } | null,
+ *   onShowing?: () => void }} options
  *   `getSheet` and `getCopy` are the sheet and the copy the page shows;
  *   `ready` saves the reader's typing and a new sheet first; `paper` is the
  *   reader's paper (the editor lays the page out again when it changes);
@@ -109,14 +113,19 @@ function kitButton(label, level) {
  *   save), or null on a template. `shared` is a sheet someone shared: whether
  *   its participant's copy brings the answer key, the import (which rejects
  *   when it fails), and `why` it can't be imported here, or null.
+ *   `onShowing` hears that Show QR codes or Add answer key changed.
  * @returns {{ el: HTMLElement, keyNote: HTMLElement, draw: () => void,
+ *   showing: () => { codes: boolean, answerKey: boolean },
  *   present: (options?: { fullscreen?: boolean }) => Promise<void>, destroy: () => void }}
  *   `keyNote` is the line that says where the answer key prints, for the
  *   editor to put above the page; `draw` brings the row in line with the
  *   sheet and the copy shown; `present` is Present's press, which the
- *   editor makes on arrival (`&present`) without full screen.
+ *   editor makes on arrival (`&present`) without full screen. `showing` is
+ *   what the paper carries beyond the parts: the codes, and whether the
+ *   answer key is on for the participant's copy (the reader's box, or the
+ *   key a participant share brought), whichever copy the page shows.
  */
-export function createSheetRow({ store, getSheet, getCopy, readOnly, ready, paper, textSize, keep = null, shared = null }) {
+export function createSheetRow({ store, getSheet, getCopy, readOnly, ready, paper, textSize, keep = null, shared = null, onShowing = () => {} }) {
   const el = make("div", "desk-sheet__top desk-sheet__row");
   const name = make("h2", "desk-sheet__name");
   const end = make("span", "desk-sheet__top-end");
@@ -584,6 +593,7 @@ export function createSheetRow({ store, getSheet, getCopy, readOnly, ready, pape
         run: () => {
           codes = !codes;
           refreshMenus();
+          onShowing();
         },
       },
     ];
@@ -597,6 +607,7 @@ export function createSheetRow({ store, getSheet, getCopy, readOnly, ready, pape
           answerKey = !answerKey;
           drawKeyNote();
           refreshMenus();
+          onShowing();
         },
       });
     }
@@ -636,9 +647,24 @@ export function createSheetRow({ store, getSheet, getCopy, readOnly, ready, pape
             },
       );
     }
+    // Last, the drawing's Import (SH-25), a sheet file someone sent, opened
+    // as their link would be (sheet-file.js), then Save as template. A shared
+    // sheet has neither: its Import is the row's own.
+    const last = [];
+    if (!shared && canImportFile()) {
+      last.push({
+        label: IMPORT_LABEL,
+        key: "import",
+        run: () => {
+          closeMenus({ refocus: true });
+          // From the press itself, since a browser opens its picker only from one.
+          importSheetFile({ problem: (text) => showNotice(text) });
+        },
+      });
+    }
     if (keep) {
       const why = keep.why();
-      lines.push({ rule: true }, {
+      last.push({
         label: "Save as template",
         key: "keep",
         disabled: Boolean(why) || keep.busy(),
@@ -649,6 +675,7 @@ export function createSheetRow({ store, getSheet, getCopy, readOnly, ready, pape
         },
       });
     }
+    if (last.length) lines.push({ rule: true }, ...last);
     return lines;
   }
 
@@ -765,6 +792,7 @@ export function createSheetRow({ store, getSheet, getCopy, readOnly, ready, pape
     el,
     keyNote,
     draw,
+    showing: () => ({ codes, answerKey: shared ? shared.answerKey === true : answerKey }),
     present,
     destroy() {
       destroyed = true;

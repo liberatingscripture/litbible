@@ -183,10 +183,12 @@ second press, or an action gives focus back to More. Seven things to know:
   size picked shows chosen at once and holds once its save lands; a sheet
   made with a newer version of Study shows the line unavailable, "Made with
   a newer version of Study."
-- **Show QR codes and Add answer key change only what leaves the page**
-  until Phase 11d draws them on it. The codes start on; the key starts off
-  and is never remembered (E102), and while it is on its note stands on the
-  desk above the page, where /sheets' editor has its size row.
+- **Show QR codes and Add answer key change the page as they change the
+  paper** (Phase 11d; this file's "What the paper prints around the
+  parts").
+  The codes start on; the key starts off and is never remembered (E102),
+  and while it is on its note stands on the desk above the page, where
+  /sheets' editor has its size row.
 - **Save as template shows its reason beside it** (`keepShortWhy` in the
   editor, read as More opens) and is unavailable while its save is busy
   ("Save as template" under rule 18).
@@ -203,7 +205,55 @@ second press, or an action gives focus back to More. Seven things to know:
 template, and Preview) and the size row on its desk until Phase 11d
 retires it. Study's row has no "All sheets" and no "Open on its own page":
 the sidebar's Sheets and the title row's "Sheets ▾" list the others, and the
-row's commands act in place. More's Import (SH-25) is Phase 11d's.
+row's commands act in place.
+
+**"Import a sheet file" opens a sheet someone sent as a file** (SH-25,
+Phase 11d; `sheet-file.js`): the file's data line is the fragment a link
+carries (`fragmentInFile`), so it opens as the link would, in the shared
+place (rule 21), its sheet in a history entry of its own that Study pushes
+(`setSharedOpener` in `desk-page.js`), so Back returns to where the
+reader was; picked while a shared sheet shows, the place is made again for
+it, as Back between two is. Its homes are All sheets' head, beside New
+sheet (`my-sheets.js`, its problems under the head by `listProblem`),
+More's last group, before Save as template (never on a shared sheet's
+More, whose Import is the row's own), and a shared place with nothing to
+show, which says a file's problem in a status line under it. A page with no
+opener (/sheets' list, the tour's) offers none of them (`canImportFile`).
+The command must be pressed for the picker to open: a browser opens one
+only from a press.
+
+## What the paper prints around the parts
+
+**Study's page draws a sheet's codes, its answer key, and the "what
+prints" notice as /sheets drew them over its paper** (Phase 11d; SH-35;
+`sheet-page-paper.js`, which the editor makes with Study's row). Each
+comes from the paper's own function, so page and paper can't disagree,
+loaded with `sheet-copy.js` by `import()` when first wanted, which keeps
+the editor's chunk light (`test/desk-sheet-copy-style.test.js` reads the
+borrowed functions' classes as the page's: `BORROWED`). The editor calls
+its `draw` after each save and on either switch (`onShowing`), and
+`copyChanged` when the copy shown changes.
+- **A code** (`codeFigure`) stands under each chapter's first passage's
+  reference, floated right in the card as the paper floats it under its
+  heading, the card clearing it. Each copy has its own first passage
+  (`chapterCodes` over each copy's parts), so a code only one copy prints
+  carries `data-for-copy`.
+- **The answer key** (`answerKeySection`) follows the page's foot, a child
+  of the page, with `data-for-copy="participant"`, while Add answer key is
+  on and a passage the participant's copy prints has a blank; its
+  `break-before: page` starts it on a page of its own, and in reflow a
+  dashed rule stands for the break.
+- **The notice** is on the desk above the page (above the key's note and
+  the template's description), the participant's copy's alone and never a
+  shared sheet's (SH6-2): where a blank's words print again on that copy
+  (`copyLeaks`, `leakSentence`), worked out half a second after the sheet
+  holds still. It moves the page, so it changes through the layout's
+  `keep` (`sheet-page-layout.js`), which holds the reader's place.
+**Nothing it draws is taken out of the page while what it draws is
+unchanged** (SH-39): a code or the key is remade only when its passages or
+a switch change, the key's sheet name follows the title in place, and the
+notice changes its words in place and hides the lines it no longer needs.
+`test/desk-sheet-page-paper-dom.test.js` holds each to the paper's own.
 
 ## The sheet editor runs on `document.execCommand`
 
@@ -846,7 +896,8 @@ my notebook"**. Twelve things to know:
   files; `answerKeyGroups` and `answerKeyLine` in `desk-sheet-leaks.mjs`),
   answers in reading order, no blank numbers or hints, and the credit line
   last. A sheet with no printing blanks gets no key. A note under the
-  toolbar (in Study, on the desk above the page) says the key prints as
+  toolbar (in Study, on the desk above the page, which draws the key after
+  its foot) says the key prints as
   the last page. **It never leaves the
   paper, save one way**: present mode and the slides don't carry it, and a
   share link shows it only when the sharer checks the Share dialog's own
@@ -1219,10 +1270,11 @@ M5, M9, S8 and "Order of work", 3k). Four things to know:
   recipient often reads on a phone, where a link opens and a file can't,
   and the dialog's QR code is the link. A link over 4,000 characters adds
   a note that a file is safer; the primary never swaps by length. The Share dialog's button for that
-  file is "Export a sheet file (.md)" and the Sheets page's is
-  "Import a sheet file" (`EXPORT_LABEL`, `IMPORT_LABEL` in
-  `sheet-share-dialog.js`; BVJ, 2026-11-06; "a Study Desk file" until Audit 8
-  decision 9, 2026-11-10), so "Save as" names only a document;
+  file is "Export a sheet file (.md)" (`EXPORT_LABEL`, `sheet-share-dialog.js`)
+  and Study's command that opens one "Import a sheet file" (`IMPORT_LABEL`,
+  `sheet-file.js`; "The sheet's row"; BVJ, 2026-11-06; "a Study Desk file"
+  until Audit 8 decision 9, 2026-11-10), so "Save as" names only a document;
+  the file's own words send its reader to `/study/?sheets` for it;
   the reader-facing name of a `.lit-sheet.md` file is "a sheet file
   (.md)" wherever it is mentioned. The notebook's own copy in that format
   stays "Markdown" beside its two JSON formats: the two files share an

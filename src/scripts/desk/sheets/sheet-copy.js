@@ -411,9 +411,10 @@ export async function copyChecks(sheet, copy) {
  * sheet: the sheet's name, then each passage's reference and a line per
  * verse holding a blank that prints, its answers in reading order, then the
  * credit. A list, so a screen reader hears "Verse 35: hungry, stranger".
- * Null when no passage has a blank that prints.
+ * Null when no passage has a blank that prints. Study's page draws the same
+ * key as its participant's copy's last page (sheet-page-paper.js).
  */
-function answerKeySection(sheet, modules, views) {
+export function answerKeySection(sheet, modules, views) {
   const groups = answerKeyGroups(
     modules
       .filter((m) => m.type === "passage" && views.get(m.id)?.ok)

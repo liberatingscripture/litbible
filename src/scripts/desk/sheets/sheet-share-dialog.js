@@ -11,6 +11,7 @@ import { COPY_NAMES } from "../../../lib/desk-sheet-copy.mjs";
 import { QR_LINK_LIMIT, shareFile, shareFileName, shareLink } from "../../../lib/desk-sheet-share.mjs";
 import { qrSvg } from "../../../lib/qr-svg.mjs";
 import { buttons, describe, make } from "../dom.js";
+import { IMPORT_LABEL } from "./sheet-file.js";
 
 const button = buttons("desk-sheet__btn");
 const BASE = String(import.meta.env.BASE_URL || "/").replace(/\/?$/, "/");
@@ -20,8 +21,8 @@ const BASE = String(import.meta.env.BASE_URL || "/").replace(/\/?$/, "/");
  * apart from Save as). Its messages read it from here, so it changes in one place.
  */
 export const EXPORT_LABEL = "Export a sheet file (.md)";
-/** The button on /sheets/ that opens such a file (BVJ, 2026-11-06, pairing with Export). */
-export const IMPORT_LABEL = "Import a sheet file";
+/** The command in Study that opens such a file (sheet-file.js; BVJ, 2026-11-06, pairing with Export). */
+export { IMPORT_LABEL };
 
 /** A radio group of choices, as one row of the toolbar. */
 export function choices(name, legend, options, current, onChange) {
@@ -118,13 +119,13 @@ export function openShareDialog(sheet, opener) {
   );
   const copyLink = button("Copy link", "desk-sheet__btn desk-sheet__btn--primary");
   const saveFile = button(EXPORT_LABEL);
-  saveFile.title = `A sheet file (.md) of the sheet, which opens on another computer with “${IMPORT_LABEL}” on the Sheets page`;
-  const saveFileHint = describe(saveFile, `A sheet file (.md) of the sheet, which opens on another computer with “${IMPORT_LABEL}” on the Sheets page.`);
+  saveFile.title = `A sheet file (.md) of the sheet, which opens on another computer with “${IMPORT_LABEL}” in Study`;
+  const saveFileHint = describe(saveFile, `A sheet file (.md) of the sheet, which opens on another computer with “${IMPORT_LABEL}” in Study.`);
   // Save as is the other kind of file (E37), and a PDF is there too: say where.
   const fileNote = make(
     "p",
     "sheets-page__dialog-note sheets-page__dialog-note--after",
-    `A sheet file (.md) opens with “${IMPORT_LABEL}” on the Sheets page. For a Word document or a PDF, use Save as.`,
+    `A sheet file (.md) opens with “${IMPORT_LABEL}” in Study. For a Word document or a PDF, use Save as.`,
   );
   const status = make("p", "sheets-page__status");
   status.setAttribute("role", "status");

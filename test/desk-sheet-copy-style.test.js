@@ -10,9 +10,9 @@
 //    stylesheet it adds as it runs, so a rule that ties loses on both pages
 //    alike.
 // 2. Study's editor page draws some of the paper's parts with the paper's
-//    classes (sheet-lit.js's notes, key terms, foot, and blanks;
-//    sheet-pages.js's page numbers and gaps) and styles them in
-//    desk-sheet-page.css. So a rule of sheet-copy.css that could reach one of
+//    classes (sheet-lit.js's notes, key terms, foot, and blanks; sheet-copy.js's
+//    codes and answer key; sheet-pages.js's page numbers and gaps) and styles
+//    them in desk-sheet-page.css. So a rule of sheet-copy.css that could reach one of
 //    them on that page carries `:where(:not(.desk-sheet__page *))`, which
 //    keeps it off and adds no specificity.
 // 3. The editor's own chunk carries none of the row's heavy parts (the copy,
@@ -61,13 +61,25 @@ const GUARD = ":where(:not(.desk-sheet__page *))";
 // own (the copy, /sheets' page, present mode, the slides) and those that
 // draw on <body> (the print container, the Share dialog, the stylesheets).
 const OFF_THE_PAGE = new Set(["sheet-copy.js", "sheet-page.js", "sheet-present.js", "sheet-slides.js", "sheet-row.js", "sheet-share-dialog.js", "sheet-copy-style.js"]);
+// The paper's own functions Study's page draws with (sheet-page-paper.js), by
+// module: their classes are on the page though their module is the paper's.
+const BORROWED = { "sheet-copy.js": ["codeFigure", "answerKeySection"] };
 // What ties a selector to the paper, the print, the room's screen, or /sheets' page, none of which is on Study's page.
 const ANCHOR = /\.sheet-copy(?![\w-])|\.sheet-copy-print(?![\w-])|\.present-|\.sheets-page|html\[data-desk-print/;
 
+/** One function's source, from its `function` line to the brace that closes it at a line's start. */
+function functionSource(src, name) {
+  const at = src.search(new RegExp(`^(?:export )?(?:async )?function ${name}\\(`, "m"));
+  assert.ok(at >= 0, `${name} is in its module`);
+  const end = src.indexOf("\n}\n", at);
+  return src.slice(at, end < 0 ? undefined : end + 2);
+}
+
 /**
  * The paper's classes (sheet-copy…, sheet-blank…, sheet-page…, sheet-code…)
- * Study's page draws, read from every string in its modules, and the
- * prefixes of those a template string finishes (`sheet-blank--${copy}`).
+ * Study's page draws, read from every string in its modules and in the
+ * paper's functions it borrows, and the prefixes of those a template string
+ * finishes (`sheet-blank--${copy}`).
  */
 function drawnOnStudysPage() {
   const dir = join(repo, "src/scripts/desk/sheets");
@@ -75,8 +87,9 @@ function drawnOnStudysPage() {
   const classes = new Set();
   const prefixes = new Set();
   for (const f of readdirSync(dir)) {
-    if (!f.endsWith(".js") || OFF_THE_PAGE.has(f)) continue;
-    const src = readFileSync(join(dir, f), "utf8");
+    if (!f.endsWith(".js") || (OFF_THE_PAGE.has(f) && !BORROWED[f])) continue;
+    let src = readFileSync(join(dir, f), "utf8");
+    if (OFF_THE_PAGE.has(f)) src = BORROWED[f].map((name) => functionSource(src, name)).join("\n");
     for (const m of src.matchAll(/(["'`])((?:(?!\1)[^\\\n])*)\1/g)) {
       for (const word of m[2].split(/\s+/)) {
         const at = word.indexOf("${");
@@ -141,8 +154,13 @@ function exposed() {
 
 test("Study's page draws the paper's parts with the paper's classes (the scan finds them)", () => {
   const { classes } = drawnOnStudysPage();
-  for (const c of ["sheet-blank", "sheet-copy__notes", "sheet-copy__foot", "sheet-page-number", "sheet-page-gap"]) {
+  for (const c of ["sheet-blank", "sheet-copy__notes", "sheet-copy__foot", "sheet-page-number", "sheet-page-gap", "sheet-copy__code", "sheet-copy__key", "sheet-copy__key-title"]) {
     assert.ok(classes.has(c), `Study's page draws .${c}`);
+  }
+  // The borrowed functions are the ones the page draws with.
+  const paper = read("src/scripts/desk/sheets/sheet-page-paper.js");
+  for (const [file, names] of Object.entries(BORROWED)) {
+    for (const name of names) assert.match(paper, new RegExp(`\\.${name}\\(`), `the page draws with ${file}'s ${name}`);
   }
 });
 

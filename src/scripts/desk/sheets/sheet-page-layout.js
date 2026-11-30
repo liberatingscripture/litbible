@@ -129,9 +129,12 @@ function caretTop(range) {
  * @param {{ desk: HTMLElement, page: HTMLElement, paper: { width: string, height: string, margin: string } }} options
  *   `desk`, the scrolling surface the page lies on; `page`, the editor's
  *   page; `paper`, the reader's paper (PAPERS in desk-sheet-copy.mjs)
- * @returns {{ refit: () => void, now: () => void, changed: () => void, destroy: () => void }}
+ * @returns {{ refit: () => void, now: () => void, changed: () => void,
+ *   keep: (work: () => void) => void, destroy: () => void }}
  *   `refit` measures the desk again; `now` lays the pages out at once (a
- *   sheet just drawn); `changed` lays them out in a moment
+ *   sheet just drawn); `changed` lays them out in a moment; `keep` does
+ *   `work`, which changes what lies on the desk above the page, keeping the
+ *   reader's place
  */
 export function createPageLayout({ desk, page, paper }) {
   const paperWidth = lengthPx(paper.width);
@@ -381,6 +384,16 @@ export function createPageLayout({ desk, page, paper }) {
       }
     },
     changed: onChange,
+    keep(work) {
+      // What comes above the page (the "what prints" notice) moves the page,
+      // so what the reader is at is held where it was on the screen; at the
+      // desk's top with nothing in the page focused, the page moves down
+      // instead, so what came is seen.
+      const active = document.activeElement;
+      const inPage = Boolean(active) && active !== page && page.contains(active);
+      if (destroyed || (desk.scrollTop <= 0 && !inPage)) work();
+      else keepPlace(work);
+    },
     destroy() {
       destroyed = true;
       clearTimeout(timer);

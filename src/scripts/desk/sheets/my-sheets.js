@@ -24,6 +24,9 @@
 //   Edit button, which calls `openSheet` (E208);
 // - `headingTag`, optional: "My templates"' heading, "h3" unless given.
 //
+// Where the page can open a sheet file (Study's; sheet-file.js), the list's
+// head has "Import a sheet file" beside New sheet (SH-25, Phase 11d).
+//
 // It imports nothing of the editor's, so /sheets/ can load it to draw its
 // list without the editor (the page loads it by import(), with the history).
 
@@ -34,8 +37,9 @@ import { sheetName, sortSheets } from "../../../lib/desk-sheet-passages.mjs";
 import { undoEntry } from "../history.js";
 import { showUndo } from "../undo-bar.js";
 import { busy, isBusy } from "../focus-keep.js";
-import { buttons, make } from "../dom.js";
+import { buttons, describe, make } from "../dom.js";
 import { dateWords } from "../desk-text.js";
+import { canImportFile, IMPORT_HINT, IMPORT_LABEL, importSheetFile } from "./sheet-file.js";
 
 const button = buttons("desk-sheet__btn");
 
@@ -147,7 +151,17 @@ export function mySheetsList(host, { sheets, mine }) {
   const chooser = templateChooser({ opener: fresh, mine, idSuffix: host.idSuffix, onPick: host.startFrom });
   fresh.setAttribute("aria-controls", chooser.id);
   fresh.addEventListener("click", () => chooser.toggle());
-  head.append(heading, fresh);
+  const acts = make("span", "desk-sheet__list-acts");
+  // A sheet file someone sent (SH-25) opens as their link would, in Study's
+  // shared place; what was wrong with one shows under the head.
+  if (canImportFile()) {
+    const file = button(IMPORT_LABEL);
+    file.dataset.focusKey = "import-file";
+    file.addEventListener("click", () => importSheetFile({ problem: (text) => listProblem(host, text) }));
+    acts.append(file, describe(file, IMPORT_HINT));
+  }
+  acts.append(fresh);
+  head.append(heading, acts);
   list.append(head, chooser);
   if (!sheets.length) {
     list.append(make("p", "desk-sheet__empty", "A sheet gathers passages and your own words into a handout for a study, a class, or a sermon. Start one with New sheet, then add passages from the LIT pane’s verse numbers or by selecting words."));

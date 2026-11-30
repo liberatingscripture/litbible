@@ -157,6 +157,29 @@
   margin-bottom: var(--space-4);
 }
 
+/* The "what prints" notice (sheet-page-paper.js), over the page on the
+   participant's copy while a blank's words print again elsewhere on it, as
+   /sheets' notice stood over its paper: the template description's look
+   (desk.css's .desk-sheet__about), a line over a list, in the full ink,
+   since it is a warning. */
+.desk-sheet__leaks-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.desk-sheet__leaks .desk-sheet__about-words {
+  color: var(--color-text);
+}
+
+.desk-sheet__leaks-head {
+  font-weight: 600;
+}
+
+.desk-sheet__leaks-list {
+  margin-top: var(--space-1);
+  padding-left: var(--space-5);
+}
+
 .desk-sheet__desk > .desk-sheet__add,
 .desk-sheet__desk > .desk-sheet__license {
   margin-top: var(--space-5);
@@ -184,6 +207,16 @@
   font-size: calc(var(--size-subhead) * var(--sheet-ui, 1));
   font-weight: 500;
   line-height: var(--leading-subhead);
+}
+
+/* With no sheet to show, "Import a sheet file" under why (SH-25), and what
+   was wrong with a file under it. */
+.desk-shared__file {
+  margin: var(--space-4) 0 0;
+}
+
+.desk-shared__status {
+  margin: var(--space-2) 0 0;
 }
 
 /* ── The page ─────────────────────────────────────────────────────────── */
@@ -694,6 +727,36 @@
   margin: 0;
 }
 
+/* A code to scan (S5) under a passage's reference, floated at the right of
+   its words, on the first passage from each chapter while More's Show QR
+   codes is on (sheet-page-paper.js, with the paper's codeFigure). */
+.desk-sheet__page .sheet-copy__code {
+  float: right;
+  width: 2.3cm;
+  margin: 0 0 6pt 12pt;
+  text-align: center;
+  font-size: calc(7pt * var(--sheet-text-scale, 1));
+  line-height: 1.2;
+  break-inside: avoid;
+}
+
+.desk-sheet__page .sheet-copy__code-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.desk-sheet__page .sheet-copy__code figcaption {
+  margin-top: 2pt;
+}
+
+/* The passage ends below its code, as the paper's does. */
+.desk-sheet__page .desk-sheet__module--passage::after {
+  content: "";
+  display: block;
+  clear: both;
+}
+
 /* The key terms box as the paper prints it (sheet-lit.js's keyTermList,
    the paper's too): "Key terms" over a plain list, ruled all round; on the
    participant's copy a rendering that would give a blank away is a blank.
@@ -762,6 +825,68 @@
 
 .desk-sheet__page .sheet-copy__foot p {
   margin: 0 0 2pt;
+}
+
+/* The group's answer key (E102) as the paper's last page while More's Add
+   answer key is on (sheet-page-paper.js, with the paper's
+   answerKeySection): after the foot, on the participant's copy alone, and
+   always a page of its own (E100), which the paginator starts as the
+   paper's. Its headings take the paper's sizes over global.css's. */
+.desk-sheet__page .sheet-copy__key {
+  margin-top: 0;
+  break-before: page;
+}
+
+.desk-sheet__page .sheet-copy__key-title {
+  margin: 0 0 2pt;
+  font-size: calc(16pt * var(--sheet-text-scale, 1));
+  font-weight: 700;
+  break-after: avoid;
+}
+
+.desk-sheet__page .sheet-copy__key-sheet {
+  margin: 0 0 14pt;
+  font-style: italic;
+}
+
+.desk-sheet__page .sheet-copy__key-ref {
+  margin: 12pt 0 4pt;
+  font-size: calc(13pt * var(--sheet-text-scale, 1));
+  font-weight: 600;
+  break-after: avoid;
+}
+
+.desk-sheet__page .sheet-copy__key-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.desk-sheet__page .sheet-copy__key-row {
+  display: grid;
+  grid-template-columns: 4.5em 1fr;
+  margin: 0 0 3pt;
+  break-inside: avoid;
+}
+
+.desk-sheet__page .sheet-copy__key-verse {
+  color: #595e57;
+}
+
+.desk-sheet__page .sheet-copy__key-credit {
+  margin: 20pt 0 0;
+  padding-top: 6pt;
+  border-top: 0.5pt solid #1d231c;
+  font-size: calc(8.5pt * var(--sheet-text-scale, 1));
+  line-height: 1.35;
+}
+
+/* A page that reflows has no pages to start, so a dashed rule, a page
+   break's, says where the key's page begins on paper. */
+.desk-sheet__page[data-reflow] .sheet-copy__key {
+  margin-top: 18pt;
+  padding-top: 18pt;
+  border-top: 0.75pt dashed rgba(29, 35, 28, 0.5);
 }
 
 /* A link to another site (a note's Isaiah, which goes to Sefaria) draws no

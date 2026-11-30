@@ -18,11 +18,16 @@
 // to the host (`onImported`), which opens that sheet's own place in this
 // tab's history entry, so Back never offers the import again. A link that
 // can't be read says why, as /sheets does; an entry holding no sheet (the
-// address opened in another tab) says to open the link again.
+// address opened in another tab) says to open the link again. Either way
+// "Import a sheet file" (sheet-file.js; SH-25) is there, for a sheet sent as
+// a file, or a link that came damaged and was sent again as one.
 
 import { sheetName } from "../../../lib/desk-sheet-passages.mjs";
-import { make } from "../dom.js";
+import { buttons, describe, make, setWords } from "../dom.js";
 import { createSheetEditor } from "./sheet-editor.js";
+import { canImportFile, IMPORT_HINT, IMPORT_LABEL, importSheetFile } from "./sheet-file.js";
+
+const button = buttons("desk-sheet__btn");
 
 /** Why a shared sheet can't be imported where the browser keeps no notebook (as /sheets says it). */
 const NO_NOTEBOOK = "This browser isn’t letting the site keep a notebook, so the sheet can be printed but not imported.";
@@ -64,11 +69,22 @@ export function createSharedSheet({ store, ctx, onImported, onName = () => {}, f
   let name = null;
   let gone = false;
 
-  /** The place's words where there is no sheet to show: its heading and why. */
+  /**
+   * The place's words where there is no sheet to show: its heading, why, and
+   * a sheet file to open instead, whose own problem shows under it.
+   */
   function problem(text) {
     const box = make("div", "desk-pane__empty desk-shared__problem");
     const heading = make("h2", "desk-shared__title", "A shared sheet");
     box.append(heading, make("p", "desk-pane__later", text));
+    if (canImportFile()) {
+      const file = button(IMPORT_LABEL);
+      // There before anything is said in it, so what it says is heard.
+      const status = make("p", "desk-sheet__status desk-shared__status");
+      status.setAttribute("role", "status");
+      file.addEventListener("click", () => importSheetFile({ problem: (why) => setWords(status, why) }));
+      box.append(make("p", "desk-shared__file", file), describe(file, IMPORT_HINT), status);
+    }
     el.replaceChildren(box);
   }
 

@@ -45,6 +45,10 @@ afterEach(() => {
   editor = null;
 });
 
+// The template's description; the "what prints" notice above it wears the
+// same look (sheet-page-paper.js), with a class of its own.
+const ABOUT = ".desk-sheet__about:not(.desk-sheet__leaks)";
+
 /** The editor on a saved sheet; returns the description's box. */
 async function editorOn(sheet) {
   await here.save(sheet);
@@ -52,7 +56,7 @@ async function editorOn(sheet) {
   editor = createSheetEditor({ store: here, ctx, idSuffix: "t", getSheet: () => shown, setSheet: (id) => { shown = id; }, askFirst: false });
   document.body.replaceChildren(editor.el);
   await until(() => editor.el.querySelector(".desk-sheet__title"), 3000, "the sheet");
-  return editor.el.querySelector(".desk-sheet__about");
+  return editor.el.querySelector(ABOUT);
 }
 
 const from = (id) => createSheet({ title: "Study", template: id, modules: templateModules(id) }, opCtx());
@@ -65,7 +69,7 @@ test("a sheet from a template says what the template is for, on the desk above i
   assert.equal(box.querySelector("p").textContent, `${bibleStudy.name}. ${bibleStudy.about}`);
   // The app's note, not the sheet's words (E86), so it lies on the desk
   // over the page that holds the title and the parts (Phase 11a).
-  const order = [...editor.el.querySelectorAll(".desk-sheet__about, .desk-sheet__subtitle, .desk-sheet__modules")].map((n) => n.className);
+  const order = [...editor.el.querySelectorAll(`${ABOUT}, .desk-sheet__subtitle, .desk-sheet__modules`)].map((n) => n.className);
   assert.deepEqual(order, ["desk-sheet__about", "desk-sheet__subtitle", "desk-sheet__modules"]);
   assert.ok(!box.closest(".desk-sheet__page"), "not on the page");
   assert.ok(editor.el.querySelector(".desk-sheet__page").contains(editor.el.querySelector(".desk-sheet__modules")), "the parts are");

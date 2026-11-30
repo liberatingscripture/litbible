@@ -765,11 +765,13 @@
   stylesheet it added as it ran, so a tie goes the same way on both pages.
   **Study's page draws some of the paper's parts with the paper's
   classes** (a passage's notes, the key terms, the foot, and the blanks;
-  the page numbers and gaps), styled there by `desk-sheet-page.css`, so a
+  the codes and the answer key; the page numbers and gaps), styled there
+  by `desk-sheet-page.css`, so a
   rule of `sheet-copy.css` that could reach one carries
   `:where(:not(.desk-sheet__page *))`, which keeps it off that page and
   adds no specificity. `test/desk-sheet-copy-style.test.js` finds those
-  classes in the Sheets' modules and fails a rule without the guard. The
+  classes in the Sheets' modules, and in the paper's functions the page
+  borrows (`BORROWED`), and fails a rule without the guard. The
   three stay on the sizes, spacing, and shapes tests' LATER until Phase 11
   redraws them.
 

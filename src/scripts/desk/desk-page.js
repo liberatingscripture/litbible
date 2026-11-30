@@ -35,7 +35,9 @@
 //   (sheets.astro's head script puts it there), read only in its own pane
 //   (sheets/shared-sheet.js) until "Import into my notebook," which opens the
 //   reader's copy as its sheet's place in that same history entry
-//   (`onImported`), so Back never offers the import again.
+//   (`onImported`), so Back never offers the import again. A sheet file
+//   ("Import a sheet file," sheets/sheet-file.js; SH-25) opens there too,
+//   in a history entry of its own.
 // - **The address names the place** (`placeAddress`): moving to another
 //   pushes it, so Back returns, and a reload or a kept link opens it again
 //   (`parseAddress`, `arrive`). `?sheet-tour` goes on to /sheets. The old
@@ -178,6 +180,7 @@ import { createPaneLine } from "./pane-lines.js";
 import { createOwnPane } from "./place-pane.js";
 import { setCollectionOpener } from "./collections/add-passage.js";
 import { setSheetOpener } from "./sheets/sheet-link.js";
+import { setSharedOpener } from "./sheets/sheet-file.js";
 
 /** Scripture's place: where "Open in Scripture" goes, and the Trash's Search. */
 const SCRIPTURE = Object.freeze({ kind: "scripture" });
@@ -1556,12 +1559,38 @@ async function start() {
   setCollectionOpener((id) => goToPlace({ kind: "collection", id }, { focus: true }));
   // And its "Open the sheet" (sheets/sheet-link.js), the sheet's place.
   setSheetOpener((id) => goToPlace({ kind: "sheet", id }, { focus: true }));
+  // A sheet file picked in Study ("Import a sheet file," sheets/sheet-file.js;
+  // SH-25) opens as a shared link does, in the shared place, its sheet in a
+  // history entry of its own, so Back returns to where the reader was. Picked
+  // while a shared sheet shows, the place's own pane is made again for it.
+  setSharedOpener((fragment) => {
+    if (frozen) return;
+    const ref = { kind: "shared" };
+    try {
+      history.pushState({ litSharedSheet: fragment }, "", addressOf(ref));
+    } catch (_) {
+      return;
+    }
+    if (samePlace(ref, state.open)) {
+      ownStale = true;
+      draw();
+    } else commit(openPlace(state, ref, placeCtx(ref)));
+    focusPlace();
+  });
 
-  // Back and Forward between places: the address names one.
+  // Back and Forward between places: the address names one. Between two
+  // shared sheets the place is the same and the sheet is the entry's, so its
+  // own pane is made again.
   window.addEventListener("popstate", () => {
     if (frozen) return;
     const ref = parseAddress(location.pathname, location.search).place ?? SCRIPTURE;
-    if (samePlace(ref, state.open)) return;
+    if (samePlace(ref, state.open)) {
+      if (ref.kind === "shared") {
+        ownStale = true;
+        draw();
+      }
+      return;
+    }
     popping = true;
     try {
       commit(openPlace(state, ref, placeCtx(ref)));

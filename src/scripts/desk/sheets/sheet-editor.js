@@ -130,6 +130,7 @@ import {
 import { undoEntry } from "../history.js";
 import { createLicenseCard, readPassage, sheetFoot } from "./sheet-lit.js";
 import { createPageLayout } from "./sheet-page-layout.js";
+import { createPagePaper } from "./sheet-page-paper.js";
 import { addEditor, editedElsewhere } from "./sheet-tabs.js";
 import { askContinue as askContinueView, showConflict as showConflictLine } from "./sheet-conflict.js";
 import { newerSheet } from "../../../lib/desk-sheet-tabs.mjs";
@@ -661,6 +662,9 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
   let footSeq = 0;
   // How the page lies on the desk, and its pages (sheet-page-layout.js).
   let pageLayout = null;
+  // What the paper prints around the parts, drawn on the page with Study's
+  // row (sheet-page-paper.js): the codes, the answer key, and the notice.
+  let paperParts = null;
   let templateLine = null;
   // "Save as template" in the header (E208), its description, and whether a
   // save from it is under way; drawKeep() keeps them in line with the sheet.
@@ -906,6 +910,8 @@ ${about.about}`;
 
   /** The view is no longer a sheet's page. */
   function dropPage() {
+    paperParts?.destroy();
+    paperParts = null;
     pageLayout?.destroy();
     pageLayout = null;
     row?.destroy();
@@ -914,6 +920,8 @@ ${about.about}`;
   }
 
   function buildSheet() {
+    paperParts?.destroy();
+    paperParts = null;
     pageLayout?.destroy();
     pageLayout = null;
     row?.destroy();
@@ -948,6 +956,8 @@ ${about.about}`;
         },
         // A sheet someone shared: "Import into my notebook" (SH-37).
         shared: shared ? { answerKey: shared.answerKey, take: shared.take, why: shared.why } : null,
+        // Show QR codes and Add answer key: the page draws both.
+        onShowing: () => paperParts?.draw(),
         // Save as template (E208), More's last line; a template has none,
         // and nor does a shared sheet, which is imported first.
         keep: isOwnTemplate(sheet) || shared
@@ -1062,9 +1072,23 @@ ${about.about}`;
     footKey = null;
     // The gaps' keys are said only where there are gaps to add in.
     page.append(pageHead, ...(readOnly ? [] : [gapKeys]), moduleList, pageFoot);
+    // In Study the page draws what the paper prints around the parts, as the
+    // row's More says (Phase 11d): the codes, the answer key after the foot,
+    // and over the page the "what prints" notice.
+    paperParts = row
+      ? createPagePaper({
+          foot: pageFoot,
+          cards,
+          getSheet: () => sheet,
+          getCopy: () => copy,
+          showing: () => row?.showing() ?? { codes: true, answerKey: false },
+          keep: (work) => (pageLayout ? pageLayout.keep(work) : work()),
+          shared: Boolean(shared),
+        })
+      : null;
     // Study's Text size is in More (sheet-row.js), and the line saying where
     // the answer key prints takes its place; /sheets' editor keeps its row.
-    deskEl.append(...(shared ? [sharedNotice()] : []), row ? row.keyNote : sizeRow(), aboutBox, page);
+    deskEl.append(...(shared ? [sharedNotice()] : []), ...(paperParts ? [paperParts.notice] : []), row ? row.keyNote : sizeRow(), aboutBox, page);
     // A press on the desk or the page outside every part chooses none.
     deskEl.addEventListener("pointerdown", (e) => {
       if (!e.target.closest?.(".desk-sheet__module")) sheetCards.choose(null);
@@ -1218,6 +1242,7 @@ ${about.about}`;
     }
     drawPlanned();
     row?.draw(); // what Print… prints, and the answer key's line, follow the copy
+    paperParts?.copyChanged(); // the notice is the participant's copy's
   }
 
   /**
@@ -1338,6 +1363,7 @@ ${about.about}`;
     license?.sheetChanged();
     addBarView?.sheetChanged(sheet);
     drawFoot();
+    paperParts?.draw();
     if (rescaled) pageLayout?.changed();
   }
 
@@ -1660,6 +1686,8 @@ ${about.about}`;
       window.removeEventListener("pageshow", onVisible);
       window.removeEventListener("pagehide", onPagehide);
       sheetCards.clear();
+      paperParts?.destroy();
+      paperParts = null;
       pageLayout?.destroy();
       pageLayout = null;
       row?.destroy();
