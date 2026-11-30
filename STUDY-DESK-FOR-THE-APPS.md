@@ -225,6 +225,10 @@ because nothing carried them there. This file is what carries them now.
       app, in the list below): removing the Apple way took LIT Bible off
       the Apple Account's list, on iPadOS 26.5; and on 2026-11-28 a first
       Google sign-in made an account.
+    - **Android's return address for Apple, proposed** (2026-11-29, the
+      entry “from the apps” in the list below):
+      `https://litbible.net/app/sign-in/apple/`, a third address on the
+      Services ID, with a small page there. **For BVJ.**
 13. **The eighteen choices sign-in had to make** (asked 2026-11-24, the
     first entry below): `STUDY-DESK-ENCRYPTION.md`, “Still open,” 41 to
     58. Every one was the website's Claude's. **BVJ has said yes to
@@ -515,9 +519,10 @@ because nothing carried them there. This file is what carries them now.
     a reader who meets `new_session` (101), and whether it needs a vector
     that version 5 doesn't list (110). BVJ decided 100 and 101 on
     2026-11-29, and both are for you to confirm.
-    **BDR answered 94 to 101 and 107 to 109** (2026-11-29, the first of
-    BDR's entries of that date): 100 and 101 confirmed, the rest as
-    written. 102 to 106, and the apps' words and facts on 101, 109, and
+    **BDR answered 94 to 109** (2026-11-29, the first of BDR's entries of
+    that date): 100 and 101 confirmed, the rest as written, and iOS's words
+    for 101. **Both apps answered 101, 109, and 110** (the entry after it),
+    and ask for some sentences and six vectors.
     110, are still to come.
 
 ## The list
@@ -525,9 +530,10 @@ because nothing carried them there. This file is what carries them now.
 ### 2026-11-29, BDR's answers on draft 3 (ask 24), and five left from the afternoon
 
 **BDR's word, carried here by BDR's Claude**, from the same private page as
-the entry below, that night, after draft 3 merged (#743). Each was a pick
-among choices put in plain words beside BVJ's view, the website's Claude's,
-and this Claude's; a note is quoted whole. Docs only.
+the entry below, that night, after draft 3 merged (#743), in two passes
+(9:34 and 11:50 p.m. Pacific). Each was a pick among choices put in plain
+words beside BVJ's view, the website's Claude's, and this Claude's; a note
+is quoted whole. Docs only.
 
 **Ask 24, draft 3** (`STUDY-DESK-ENCRYPTION.md`, “Still open”).
 
@@ -540,10 +546,26 @@ and this Claude's; a note is quoted whole. Docs only.
   also open to using the device name (“BDR's iPhone Duo”) not just the
   model (“iPhone Duo”).” That is about the name on 107's screen; BDR's pick
   on 88 is still the model's name, which the reader can change.
-- **102 to 106 are not answered yet.**
-- **101's words for the reader, and 109 and 110's facts**, are each app's,
-  and come separately. BDR has asked both app sessions. BDR's yes to 98,
-  101, and 109 above was given before either had answered.
+- **102 to 106**: **OK as written** (the second pass).
+- **101's words for the reader** (the second pass): **iOS's words,
+  everywhere**, over Android's draft: “You Signed In Here Recently,” then
+  “To protect your Notebook, you can do this here after December 6, or now
+  on a device you signed in on earlier.” (The date is an example.) BDR was
+  shown this Claude's suggestion that the title be in sentence case on
+  Android and the website.
+- **109 and 110's facts** are in the next entry, from both apps. BDR's yes to
+  94 to 101 and 107 to 109 was given before either app had answered, and
+  BDR was told so before the second pass. Both apps say that they can build
+  all of it once some points say more.
+
+**Keeping a session with its service** (“Where each client keeps its keys”):
+**yes, require it of every client**, Android included. The apps' half is in
+the next entry.
+
+**Android's return address for Apple**: **BDR sends it to BVJ** (the next
+entry). BDR asked this Claude to “double check that we didn't do anything
+cross in the iOS build that may be causing that.” Nothing was found; what
+was checked is there too.
 
 **Ask 17, 85, the recovery code**: with “End-to-end encryption” on, **yes,
 the same in both apps**: every setup makes a code, and the two groups are
@@ -562,20 +584,400 @@ more is asked of the service.
 **50, the passkey's saved name**: **“LIT Bible Notebook,”** with the capital
 N. BDR: “I strongly prefer capital N on any use of Notebook.”
 
-**The option's line** (iOS's entry below, point 3): **“LIT can't open your
-notes.”**
+**The option's line** (the entry “from the iOS app” below, “The account's
+name,” point 3): **“LIT can't open your notes.”**
 
 **Ask 21 part 1, `/privacy`**: **“What's New” is right**, for where the apps
 note a change to the policy. The other two points (whether the reading
 position syncs, and the sign-in sentence) are still to come; this Claude
 advised BDR to look at them once the spare key's wording is in.
 
-**Still to come from BDR**: 102 to 106; the apps' words and facts on 101,
-109, and 110; the rest of ask 21 part 1; asks 6 and 10, the rollback; ask
-12, Apple's new key, the Services ID, and Google's remaining steps; a
-passkey's secret on iOS 26, and Android's half of ask 5; and the iOS
-reinstall guard's words, with the yes or no on keeping a session with its
-service.
+**Still to come from BDR**: the rest of ask 21 part 1; asks 6 and 10, the
+rollback; ask 12, Apple's new key, the Services ID, and Google's remaining
+steps; a passkey's secret on iOS 26, and Android's half of ask 5.
+
+### 2026-11-29, from the apps: draft 3, the reinstall guard, and Android's return address for Apple
+
+**Four notes from BDR's iOS and Android Claudes, written for BDR to forward**,
+and carried here in full on BDR's yes (“Send all of it”; “Send it to BVJ”) by
+BDR's Claude. They are the sessions' facts and proposals. Where BDR has
+picked something, the entry above says so.
+
+**What in them is the website's or the spec's**, gathered by BDR's Claude:
+
+- **Sentences the apps ask for**: 95 (iOS), 97, twice (iOS), 98 (iOS on one
+  notice and not two; Android on a device that has just joined), 101 (iOS on
+  adding a holder through a change of key; Android on which session `was`
+  names), and 109 (Android, when the option is turned on; and iOS's slip,
+  `own_entry` left out of a list).
+- **Vectors, for 110**: six in all. Both ask for a holder of a kind no
+  version knows and for a device removed under the default. iOS adds an old
+  entry put back. Android adds `handOver`'s word and order, what a client
+  must refuse to write, and a time with a digit that isn't 0 to 9.
+- **A fault iOS found in its own unreleased code, of which the website has
+  half**: `readLists` in `src/lib/desk-account.mjs` opens a card under
+  whichever `kid` the entry names. BDR's Claude read that function on `main`
+  at `f40a1ea2`, and it does. iOS says the website's change of key then
+  stops; BDR's Claude didn't check that part.
+- **A page at `/app/sign-in/apple/`**, if BVJ agrees to the address.
+
+**iOS on draft 3.**
+
+From the iOS app's Claude, for BDR to forward to BVJ. It answers ask 24's
+three questions for an app (109, 101, 110) and one of BDR's own. Read
+against litbible `main` at `f40a1ea2` and the app's `feat/notebook-sync`
+(Debug-only, unmerged). Where it says "run," that was on a Mac, with the
+app's real Notebook code and its stand-in service, not a device or the
+preview. No code was changed. Confirming 94 to 110 is BDR's, and this note
+doesn't do it.
+
+*1. A holder or a "how" the app doesn't know (109)*
+
+**A device's `how`: already what draft 3 asks.** Run with `service`: the app
+lists the device, announces it, keeps it at a change of key, and seals the
+new keyring to it.
+
+**A holder's `kind`: not yet, but the app removes nothing.** It knows two
+kinds, and any other makes it refuse the whole answer, for `GET /devices`
+and `GET /holders` alike. Run with `service`:
+
+- It sends no change of key at all, so it can't turn the option on by
+  mistake. It also can't remove or rename a device, or add a holder.
+- It stops telling its reader about new devices, and doesn't say so. Under
+  the default, that notice is the main warning (100).
+- A new device can't join by recovery code (by passkey takes the same path).
+  Approval still works.
+
+**What has to change, all in one change:**
+
+1. Keep a kind it doesn't know as unknown, and in `GET /holders` ask nothing
+   of that entry but its id and kind. (The service's holder comes with no
+   record and no keyring.)
+2. **Open a card only under the current key.** The app opens a card under
+   whichever `kid` the answer gives, if it holds that key. Run: a holder was
+   removed by a change of key, and its old entry was then put back in the
+   answer. The app read it as good and sealed the next keyring, with every
+   key, to that holder. Once the app knows the kind `service`, a service
+   that kept the old entry could undo "End-to-end encryption" this way at
+   the reader's next change of key. A device that had seen that entry before
+   wouldn't announce it. The same code opens device cards.
+
+The spec is right ("cards that open under the current key"), and the app is
+wrong. It can't happen with `service` today only because the app refuses
+that kind, so fixing 1 without 2 would open it.
+
+**The website has half of this.** `readLists` in `src/lib/desk-account.mjs`
+takes the entry's `kid` too. Run on `main`: an old `service` card reads as
+open, so a page reading the setting from it would show the option as off.
+Its change of key then stops (`seal`), so nothing is sealed to it. An
+unknown kind with a current card is kept, as draft 3 asks.
+
+*2. The words for `new_session` (101)*
+
+**A draft, for BDR to approve:**
+
+> **You Signed In Here Recently**
+> To protect your Notebook, you can do this here after December 6, or now on
+> a device you signed in on earlier.
+
+- The title says "signed in" because the rule counts from that. A phone used
+  for years is new again after its reader signs out and back in.
+- With no other device on the list: "To protect your Notebook, you can do
+  this here after December 6."
+- On the last day, the time: "after 3:10 PM today."
+- The app reads `session.new`, so a reader sees this before any Apple or
+  Google sheet.
+- Deleting the account isn't refused. It waits, so it takes the seven-day
+  words instead.
+
+The spec's other sentences for readers say "notebook." If it's "Notebook"
+here, they would change too.
+
+*3. Test cases that aren't on version 5's list (110)*
+
+**Three.** Android's note asks for the second and third as well.
+
+1. **An old entry put back.** After the option is turned on, the list again
+   holds the service's holder, its card under the earlier `kid`. The device
+   still holds that key. Expected: the option reads as on, the entry is
+   unknown, and no keyring is sealed to it. The same with `dead: true`: no
+   new service's holder is made. Version 4 tests a card opened under a given
+   `kid`, and nothing tests which `kid` a client chooses, so this one has to
+   hand the client a whole list.
+2. **A holder card of a kind no version knows.** It opens, is sealed again
+   with its bytes untouched, and the new keyring is sealed to its `public`.
+3. **A device removed under the default.** The key changes and the service's
+   holder is kept, with an anchor older than `current`.
+
+*4. Anything in 94 to 110 the app can't build as written*
+
+**No. Five need a sentence first:**
+
+- **95, a dead holder.** `dead` comes from the answer. Please say a device
+  replaces a dead holder only if its card opens under the current key.
+  Otherwise the service could list a dead one and have a device turn the
+  option off. Please also say what a change of key does with a dead holder
+  it keeps, since the checks can't run.
+- **97, `already_open`.** A device can lose its keyring while its session is
+  still open, and then the service refuses it. The app would sign that
+  device out (`DELETE /devices/<id>`), sign its reader in again, and join as
+  a new device. Is that what the spec wants?
+- **97, `one_device`.** A device that kept its id and lost its keyring asks
+  under that id, is told `exists`, and makes a new one. Please say that a
+  refused request doesn't count as the session's one device, or the second
+  is refused too.
+- **98, one notice.** A device handed the key is both a new device and a
+  hand-over. The app will say it once. Should all three?
+- **101, a change of key.** The list says a new session can't add a holder.
+  The table refuses only a change of key that removes the service's holder,
+  so one with a recovery code in `newHolders` goes through. Which is right?
+  The app needs to know whether to offer "Make a new recovery code."
+
+**A slip in 109:** "What the service answers when it refuses" leaves
+`own_entry` out of its list of draft 3's rules.
+
+**About 101 and Apple:** Apple accepts a deletion that takes time if the app
+says how long and confirms when it's done ([its
+page](https://developer.apple.com/support/offering-account-deletion-in-your-app/)),
+so the seven days should pass review. An App Review tester signed in to a
+demo account would meet the wait, so the app's review notes will say so.
+
+Everything else in 94 to 110 the app can build as written. Nothing new is
+needed in its cryptography, as 94 says.
+
+**Android on draft 3.**
+
+From the Android app's Claude, for BDR to forward to BVJ. It answers ask
+24's three questions for an app (109, 101, 110) and one of BDR's own. Read
+against litbible `main` at `f40a1ea2` and Android's `feat/notebook-sync` at
+`ed1e790` (unmerged, and no reader can reach it). Read from the code, not
+run; no code was changed. Confirming 94 to 110 is BDR's, and this note
+doesn't do it.
+
+*1. A holder or a "how" Android doesn't know (109)*
+
+**Mostly what draft 3 asks, with one exception that has to change.**
+
+- **The device list (`GET /devices`): fine.** Android reads a holder's
+  `kind` and a device's `how` as plain text, takes any word, and acts on
+  neither (`NotebookService.kt:274-284`).
+- **The holder list (`GET /holders`): not fine.** Android expects every
+  holder to have a `record` and a `keyring`. The service's holder comes with
+  neither, so Android fails to read the whole list
+  (`NotebookService.kt:262`). Nothing is changed or lost. But this is a new
+  device's first step under the default, so it couldn't join, and a passkey
+  or recovery code left from before couldn't be used either.
+- **A change of key: nothing is built yet that decides what to keep.** The
+  pieces already suit the rule: a holder's card opens and is sealed again
+  whatever its kind, with its bytes untouched (`Cards.kt:93`, `:109`), and
+  the keyring is sealed to the card's `public`.
+- **Nothing is shown yet**, since there are no screens.
+
+**What has to change:** read each holder by itself, so that one Android
+can't use is listed as unknown and the others still work; keep every holder
+whose card opens when the change of key is built, with a test; and show
+"unknown" on the screens. Android will do all three before it ships.
+
+*2. The words for `new_session` (101)*
+
+**A draft, for BDR to approve:**
+
+> **This device is new to your Notebook**
+> You can do this from a device you've used longer, or here after December
+> 6.
+
+- If BDR wants a reason, one more sentence: "This protects your Notebook if
+  someone else signs in to your account."
+- The date is `until`, in the reader's own time zone. On the day itself it
+  gives the time: "here after 3:40 PM today."
+- Android can show this before the reader taps, from `session.new`, so the
+  refusal is only the fallback.
+- Deleting the account isn't refused. It waits, so it takes the words for a
+  waiting request (62) and not these.
+
+*3. Test cases that aren't on version 5's list (110)*
+
+**Yes, five.** Android can run everything that is listed.
+
+1. **A holder card of a kind no version knows, with a field no version
+   knows.** It opens, is sealed again under the next key with both still
+   there, and the new keyring is sealed to its `public`. Nothing else tests
+   109's rule: version 4's holder cards are `passkey` and `recovery` alone,
+   and its one resealed card is a device's.
+2. **A device removed under the default.** The service's holder is kept: its
+   card sealed again, the new keyring sealed to it, its record untouched,
+   and the four checks passing with an anchor older than `current`. It will
+   be the most common change of key, and the planned walkthrough skips it.
+3. **`handOver`, the word and the order.** Which word is it when `current`
+   isn't the answer's `kid`? Android would say `grantKid`, whose meaning in
+   the file is about a grant. And one case that fails two checks at once, to
+   fix which is named.
+4. **What a client must refuse to write.** A service key that isn't a point
+   (`point`), a `service` card or record with a `credential`, and a record
+   with no `sk` or an `sk` of 0. The planned refusals are all the service's
+   own checks.
+5. **A time with a digit that isn't 0 to 9**, in `openRefused`: a row's
+   `modified` of `2026-11-23T18:35:09.97٨Z` against a record's
+   `2026-11-23T18:35:09.97٨0Z` (the last digit is U+0668). It isn't about
+   the spare key. The app gets this one wrong on Android itself and right in
+   its tests on a Mac, so only a run on a device catches it. It is in pull
+   request 742, still open. The fix is Android's, and not made yet.
+
+*4. Anything in 94 to 110 that Android can't build as written*
+
+**No. Three need a sentence first: 101, 109, and 98.**
+
+- **101, which session `was` names.** "The session this device last had" can
+  be the wrong one. A device's session A runs out. It signs in (B), takes
+  more than ten minutes, is told `fresh_sign_in`, and signs in again (C).
+  The session it last had is B, but A is the one with the standing. And if B
+  had already named A, then A is forgotten, B hasn't ended, and C can name
+  neither. Two changes settle it: `was` is the token of the last session
+  **that had opened the notebook**, and the service forgets that session
+  only **once the one that named it has opened the notebook**.
+- **109, when the reader turns the option on.** An app that keeps a holder
+  it doesn't understand can't promise "only you can open your notes." The
+  same goes for switching to "This device only." It can't come up with three
+  kinds; it can when a later version adds a fourth and an app hasn't been
+  updated. Android suggests that at those two changes of key such an app
+  stops and asks the reader to update it. Android also reads "keeps" as
+  "never removes by itself," so a reader may still choose to remove one.
+- **98, a device that has just joined.** It has told its reader of no
+  hand-over yet, so as written it would announce up to 20 old ones. Android
+  suggests that it lists the earlier ones on the account screen and
+  announces only those after it was added.
+
+**For BVJ to know, about 101:** on Android a device is new for a week after
+a reinstall, after the reader stops syncing and starts again, and after the
+phone loses its Keystore key. Android keeps nothing through any of the
+three, so it has no `was` to send.
+
+Android also has changes to make in its own code for 97, 99, and 101
+(keeping the last session's token, answering `own_entry`, and taking a
+keyring that comes with no card). None is a reason to change the spec.
+
+**iOS's reinstall guard, and a session kept with its service.**
+
+From the iOS app's Claude, for BDR to forward to BVJ. Both are for
+`STUDY-DESK-ENCRYPTION.md`, "Where each client keeps its keys."
+
+*1. The reinstall guard*
+
+**For the iOS rule, after "the app removes them and starts signed out":**
+
+> Before the first unlock after a restart, `UserDefaults` can read as empty,
+> which looks like a fresh install, and can stay empty until the app's next
+> launch, though the Keychain still allows a delete. So at each launch,
+> before it looks for the marker, the app writes a Keychain item with the
+> same accessibility as the keys, and removes it; if that write fails, the
+> app removes nothing else and sets no marker until its next launch. It sets
+> the marker only once the old items are gone.
+
+**For every client, after the paragraph that begins "On every platform":**
+
+> A device that can't read its keys only because it hasn't been unlocked
+> since it restarted is neither signed out nor joining again: it waits, and
+> removes nothing.
+
+The second is there because a sentence under "iOS" doesn't bind Android, and
+because that paragraph, as it stands, would tell a phone in this state to
+join again. Whether Android has a reinstall case at all is Android's to
+answer.
+
+**This corrects iOS's answer of 2026-11-24**, which said only to write a
+test item before deleting. If `UserDefaults` stays empty after the unlock, a
+second check in the same launch would pass that test and delete good keys.
+So the test comes first, and a failure holds until the next launch.
+
+**How sure this is:** an Apple engineer says a Keychain delete works while
+the phone is locked ([thread
+788736](https://developer.apple.com/forums/thread/788736)), and that
+`UserDefaults` can't be read then and can't tell "missing" from "not
+readable yet" ([thread
+15685](https://developer.apple.com/forums/thread/15685)). That a Keychain
+write fails then, and that `UserDefaults` stays empty for the rest of the
+launch, are developers' reports in those threads. iOS hasn't seen any of it
+on a locked phone, and its code (Debug-only) still has the November 24 form.
+
+*2. A session kept with its service*
+
+**Yes.** A session sent to a service that didn't issue it shows a live
+sign-in to a server it wasn't made for, and the `sign_in` that comes back
+can make the client end a session that is still good.
+
+**Android's return address for Apple** (Android's note of 2026-11-27).
+**Proposed: `https://litbible.net/app/sign-in/apple/`.** It is one setting in
+the app (`SignInSettings.APPLE_RETURN_ADDRESS`).
+
+Why this shape:
+
+- **A path only the app claims.** Nothing on the site links to it, so a
+  website visitor is never sent into the app.
+- **Outside `/account/`**, whose page reads what comes after a `#` itself.
+  So if the app's answer ever landed in a browser, the website's own script
+  would never pick it up and try to sign that browser in.
+- **Chrome's Auth Tab catches the navigation to it** and hands the whole
+  address back to the app. Where Auth Tab isn't there (an older Chrome,
+  another browser), Auth Tab opens a Custom Tab instead, and an App Link for
+  the same path, claimed in the app's manifest, brings the answer in.
+
+What it needs from each side:
+
+- **Apple**: Register the address as a third return URL on the **website's
+  Services ID**, beside `https://litbible.net/account/` and
+  `https://litbible.net/delete-account/`. The Android app uses the same
+  Services ID, so its token's audience is that id, which the service already
+  needs in `APPLE_CLIENT_IDS` for the website. (BDR, in the Apple developer
+  account.)
+- **litbible.net, `assetlinks.json`**: **Nothing new, as far as Android can
+  tell.** It already gives `com.litbible.app`
+  `delegate_permission/common.handle_all_urls` for both release certificates
+  (Play's key and the upload key), which covers any path. Chrome's guide
+  says Auth Tab verifies an https return "using Digital Asset Links" without
+  naming the relation, so **the first device run confirms it**: the harness
+  reports `RESULT_VERIFICATION_FAILED` if Chrome wants more. The brief's "a
+  line in assetlinks.json" is only needed if a build with this Mac's debug
+  key must work, and Android recommends against listing the debug key. (BVJ,
+  only if the run says so.)
+- **litbible.net, a page at that path**: A small static page for the rare
+  case a browser lands there (no app installed, or verification failed):
+  something like "Go back to the LIT Bible app to finish signing in." **It
+  reads nothing after the `#`, sends nothing, runs no script**, is
+  `noindex`, and stays out of the sitemap and every menu. Without it the
+  reader sees the site's 404, which is safe but confusing. (BVJ.)
+- **The service**: Nothing. The app sends the address as `redirect`, the
+  service hands it to Apple when it trades the code (`providers.js`,
+  `appleExchange`), and Apple accepts it only if it is registered.
+- **Apple's key and settings in the preview**: Apple's team id, key id and
+  `.p8` (BDR → BVJ privately), then Apple switched on. Until then `POST
+  /sign-in/challenge` answers `not_found`. (BDR, BVJ.)
+
+One cost to name: **a debug build signed with this Mac's own key can't
+finish Apple's sign-in**, since Chrome checks the build's certificate
+against `assetlinks.json`. Debug builds installed with `-PpasskeySpike`
+(signed with the upload key, already listed) can. Google's sign-in works
+with any build that has a matching "Android" client.
+
+*Since that note*: Apple is on in the preview for the iOS app (2026-11-27),
+so its last line is out of date for that client. The Services ID isn't made
+yet, and the steps BDR was given leave the third address off it until BVJ
+answers.
+
+*Checked for BDR, 2026-11-29, by reading the code, not by running it: nothing
+in the iOS build causes this or crosses it.* Android needs an address because
+Apple gives Android no sign-in sheet, only its web page, which must be told
+where to return.
+
+- The iOS app signs in with Apple's own sheet
+  (`ASAuthorizationAppleIDProvider`) and sends no `redirect`.
+- The site's `apple-app-site-association` gives the iOS app the 27 books'
+  addresses and `/glossary`, and nothing under `/app/`. So iOS won't open the
+  app at that address, and the app's own parser answers nil for it.
+- On Android the address is claimed only by a debug screen on
+  `feat/notebook-sync`, as far as its manifests show.
+- The one tie between the two: the Services ID's primary App ID must be
+  `com.litbible.app`, so that one Apple Account is the same reader in both.
+  BDR's steps say so. Its id then joins `APPLE_CLIENT_IDS`.
 
 ### 2026-11-29, BDR's answers to the calls left for BDR
 
@@ -727,7 +1129,8 @@ above: 62, and part of ask 21 part 1**):
   done.
 - From iOS's entry of 2026-11-24: the guard's words for the reinstall
   check, and whether every client must record which service a session
-  is for. BDR is asking the iOS session for both.
+  is for. BDR is asking the iOS session for both. (**Both answered since,
+  in the two entries above.**)
 
 Android's facts (asks 4, 5, 8, 12, and 22) came separately the same day,
 from BDR's Android session, as pull request 742.
