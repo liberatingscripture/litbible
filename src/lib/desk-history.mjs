@@ -48,6 +48,7 @@
 //     verses, colours and every other field still count; a stamp alone
 //     isn't a change anyone made.
 
+import { cleanSheetText } from "./desk-sheet-format.mjs";
 import { canEdit, laterThanAll, newId as freshId, trashRecord } from "./desk-records.mjs";
 import { deepEqual, kindName, takeOff, liveRecords, recordReference, touched } from "./desk-store-core.mjs";
 
@@ -155,7 +156,8 @@ function restamped(record, replaced, { now, client } = {}) {
   if (!canEdit(record)) return { ...snapshot(record), modified: at, ...by };
   // An undo puts the whole bookmark back, so both of its group stamps move with it.
   const stamps = record.kind === "bookmark" ? { placedAt: at, editedAt: at } : {};
-  return { ...snapshot(record), modified: at, ...by, ...stamps };
+  // A sheet's "before" may hold span fonts since narrowed; what is written back is cleaned as an edit is (DI3-6).
+  return { ...snapshot(cleanSheetText(record)), modified: at, ...by, ...stamps };
 }
 
 /**

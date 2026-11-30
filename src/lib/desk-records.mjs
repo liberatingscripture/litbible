@@ -44,7 +44,7 @@ import { BOOKS } from "../data/books.js";
 import { makeAnchor, rangeOf, resolveAnchor } from "./anchor-core.mjs";
 import { BOOKMARK_NAME_MAX } from "./desk-bookmarks.mjs";
 import { COLLECTION_FORMAT, validateCollection } from "./desk-collection-format.mjs";
-import { MAX_VERSE, SHEET_FORMAT, validateSheet } from "./desk-sheet-format.mjs";
+import { MAX_VERSE, SHEET_FORMAT, cleanSheetText, validateSheet } from "./desk-sheet-format.mjs";
 
 /** The format version this code writes. */
 export const SCHEMA_VERSION = 1;
@@ -332,8 +332,9 @@ export function restoreFromTrash(trash, { now, client } = {}) {
   if (trash.record.id !== trash.deletedId) return null;
   const modified = laterThanAll(now ?? new Date().toISOString(), trash.record.modified, trash.deletedAt);
   if (!canEdit(trash.record)) return { ...trash.record, modified, ...(client ? { client } : {}) };
+  // A sheet deleted before the span fonts narrowed can't be edited in the Trash, so it is cleaned as it comes back (DI3-6).
   return {
-    ...trash.record,
+    ...cleanSheetText(trash.record),
     modified,
     ...(client ? { client } : {}),
     // A restore is the reader acting on the whole bookmark: both stamps move.

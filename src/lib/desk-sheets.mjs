@@ -104,6 +104,8 @@ export function createSheet({ title = "", subtitle = "", template = "blank", com
  */
 export function duplicateSheet(sheet, { now, client, contentVersion, id, newId = newIdDefault } = {}) {
   mustEdit(sheet);
+  // A sheet stored before the span fonts narrowed holds ones that are no longer canonical; a copy is cleaned as an edit is (DI3-6).
+  sheet = cleanSheetText(sheet);
   const { id: _i, kind: _k, schema: _s, created: _c, modified: _m, client: _cl, contentVersion: cv, isTemplate: _t, ...fields } = sheet;
   const title = `${sheet.title?.trim() || "Untitled sheet"} (copy)`;
   const limit = SHEET_LIMITS.title;
@@ -145,6 +147,8 @@ export const hasTemplateParts = (sheet) => sheet?.modules?.some((m) => m?.type !
  */
 export function templateFromSheet(sheet, { now, client, contentVersion, id, newId = newIdDefault } = {}) {
   mustEdit(sheet);
+  // A sheet stored before the span fonts narrowed holds ones that are no longer canonical; a copy is cleaned as an edit is (DI3-6).
+  sheet = cleanSheetText(sheet);
   const { id: _i, kind: _k, schema: _s, created: _c, modified: _m, client: _cl, contentVersion: cv, ...fields } = sheet;
   return createRecord(
     "sheet",
@@ -169,6 +173,8 @@ export function templateFromSheet(sheet, { now, client, contentVersion, id, newI
  */
 export function sheetFromTemplate(template, { now, client, contentVersion, id, newId = newIdDefault } = {}) {
   mustEdit(template);
+  // A sheet stored before the span fonts narrowed holds ones that are no longer canonical; a new sheet is cleaned as an edit is (DI3-6).
+  template = cleanSheetText(template);
   if (!isOwnTemplate(template)) throw new Error("desk-sheets: a sheet starts only from one of the reader's own templates");
   const { id: _i, kind: _k, schema: _s, created: _c, modified: _m, client: _cl, contentVersion: cv, isTemplate: _t, ...fields } = template;
   return createRecord(
