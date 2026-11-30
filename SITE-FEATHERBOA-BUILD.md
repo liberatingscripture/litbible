@@ -3869,21 +3869,23 @@ Entered by the run:
   made in Study whose maker chooses Literata, a serif, for its words.”
   Recommendation: as built, for BVJ to read the words.
 - **Q343. A chosen part's controls line: where it lies, and its size**
-  (SH-08; d8d96e1a; `desk-sheet-page.css`). The record puts a chosen
-  part's controls “in a small line at its top.” Meanwhile: the line floats
-  over the part's top edge, never in the flow, so choosing a part moves no
-  words and the page breaks where print breaks it. Its buttons are the
-  Sheets' own, about 27px tall (the ↑ ↓ × icons 26), under the kit's 36,
-  and the line, about 37px with its edge, reaches past the 14pt gap
-  between parts to cover about the last line of the part above while the
-  part is chosen. A passage's Blanks and Footnotes open from it as floats,
-  down over the chosen part's first lines. Other choices: the line in the
-  flow at the part's top, which pushes the part and everything after it
-  down whenever a part is chosen, so the page's breaks move with the
-  choosing; or the kit's 36px, which makes the line about 46px tall,
-  covering nearer a line and a half above. Recommendation: over the part,
-  as built, at the kit's 36px once the formatting bar comes (11b), so the
-  page's two bars share one size.
+  (SH-08; d8d96e1a, 21549eef; `desk-sheet-page.css`). The record puts a
+  chosen part's controls “in a small line at its top.” Meanwhile: the line
+  floats over the part's top edge, never in the flow, so choosing a part
+  moves no words and the page breaks where print breaks it. Since the
+  formatting bar came (11b, 21549eef) its buttons are the kit's 36px, as
+  the bar's are, so the line is 46px tall with its edge and reaches past
+  the 14pt gap between parts to cover about the last line and a half of
+  the part above while the part is chosen; a question's “Lines to write
+  on” sits level with the line's other controls, so its line is no taller.
+  A passage's Blanks and Footnotes open from it as floats, down over the
+  chosen part's first lines. Other choices: the line in the flow at the
+  part's top, which pushes the part and everything after it down whenever
+  a part is chosen, so the page's breaks move with the choosing; or the
+  Sheets' own buttons, about 27px tall (the ↑ ↓ × icons 26), as before
+  11b, which make the line about 37px and cover about one line above.
+  Recommendation: over the part, as built, at the kit's 36px, so the
+  page's two bars share one size (the bar's looks are Q346).
 - **Q344. The page's title and subtitle have no field's edge** (SH-01;
   d8d96e1a). Meanwhile: both are text fields drawn as the paper's title
   and subtitle, with no edge at rest, when pointed at, or with focus;
@@ -3943,6 +3945,38 @@ Entered by the run:
   Recommendation: as built, since the leader needs the place to type and
   its cue, and a sheet whose answers are written breaks as its paper
   does.
+- **Q346. The formatting bar's looks** (SH-10 to SH-15, ST-60; 21549eef;
+  `sheet-text.js`, `desk-sheet-page.css`, `desk.css`). The record says
+  what the bar holds and where it sits, not how it is drawn. Meanwhile:
+  - **Bold and Italic are their words**, each in its own style, since the
+    kit lets no icon stand alone but search, close, back, forward, and
+    more, and a typed B or I would be a glyph standing in for one. Link is
+    the link icon and its word.
+  - **Paragraph ▾ names the block the cursor is in** (“Heading ▾”), as
+    wide as its longest name, so the bar never shifts as the cursor moves.
+  - **More formatting opens as four columns and a foot**: Underline,
+    Strikethrough, Superscript, Subscript, and Alignment; Font and Size;
+    Text color; Background; then Horizontal line and Clear formatting. The
+    record's “Style (font, size, text color, and background)” is there as
+    its four groups, with no line of its own opening another menu. It is
+    550px wide, every line in view in a 1440 by 900 window; in a shorter
+    one it scrolls inside itself, as every menu does.
+  - **A line that can't be used says why** beside it (Indent and Outdent:
+    “Only in a list”), as the site's other menus do.
+  - **Ctrl+K or Link puts the link form in the bar's place**, and Escape
+    goes back to the words.
+  - **Where it sits** (ST-60): over the part, at its left edge, just above
+    the controls line, both at the kit's 36px (Q343). While a part has the
+    cursor the two cover about 100px above it, about the last three lines
+    of the part before at 12pt. A part taller than the window has its bar
+    at its top, out of view while writing near its foot; Tab from the
+    words still reaches it.
+  Other choices: the bar over the line being written, following the
+  cursor, which covers the lines just above the caret rather than the
+  part before, and moves as the reader types; the letters B and I for
+  Bold and Italic, which would need an exception to the kit's rule for
+  icons; and Style as one line in More formatting opening a menu of its
+  own, a step more to a font or a color. Recommendation: as built.
 
 ## Questions answered before the run
 
@@ -4109,7 +4143,9 @@ with its last commit when done; never delete a line.
   drawn on the page, with its line heights and print's orphans and
   widows, its breaks checked against PDFs, 330e4d72, and its record in the
   commit after; typing in a part one undo step again, 163279e6, with
-  SH-39, ST-25, and ST-27 checked in the commit after; queue Q340 to Q345)
+  SH-39, ST-25, and ST-27 checked in the commit after; the formatting bar
+  over the part with the cursor, 21549eef, its record in the commit after;
+  queue Q340 to Q346)
 - [ ] Phase 12: The Greek in Study
 - [ ] Phase 13: First visit, signing in, status, small screens, and the tours
 - [ ] Phase 14: The launch switch

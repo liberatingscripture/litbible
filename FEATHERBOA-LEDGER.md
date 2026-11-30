@@ -508,7 +508,11 @@ reader can see them, each checked when 9b to 9d draw it. Queue Q110 to Q117.
   a bar outside the part lets it go, so a command would run over words a
   break splits, and the browser's undo of it would find them joined away
   by the next hold. The bar should hold the part (`hold` in
-  `sheet-page-layout.js`) before it acts and while it is in use.
+  `sheet-page-layout.js`) before it acts and while it is in use. Done
+  (21549eef): the bar is still inside the part's editor, floating over the
+  part only on screen, so focus in it keeps the part held, and every
+  command sends `desk:rich-command` first, which holds the part before it
+  acts.
 - **A part's first words that come with no key** (dictation, the emoji
   panel: an input method's commit, whose `beforeinput` follows no keydown)
   can leave the caret one character short of their end. Chrome places the
@@ -519,8 +523,10 @@ reader can see them, each checked when 9b to 9d draw it. Queue Q110 to Q117.
   line's end can put it there) comes out one short. Found in the Browser
   pane with `Input.insertText`; a key press is right, and so is a caret
   anywhere else. Holding after the commit instead would cost the commit's
-  undo, since the words it went into would be joined away. 11b, which takes
-  the editor's input in hand, can put the caret at the commit's end itself.
+  undo, since the words it went into would be joined away. Still open:
+  11b moved the bar and left how the editor takes its input as it was. An
+  editor that takes its input in hand can put the caret at the commit's
+  end itself.
 - **11d, a sheet's running head and footer (OS-21).** A sheet's paper
   prints its page numbers by the Sheets' rule (`pageRule` in
   `desk-sheet-copy.mjs`) and its foot once at the end (`sheetFoot`), but
@@ -1367,12 +1373,12 @@ run's best reading, entered in the plan's queue with what was done.
 | SH-07 | The drawing's two view icons aren't taken, since the copy tabs already choose what is shown | 11 | No view icons on the sheet's row | open |
 | SH-08 | A chosen part has a green bar at its left and its own controls in a small line at its top (Leader only, minutes, Move, Remove, a passage's blanks and footnotes); none of it prints | 11 | Choose a part, then print | built (d8d96e1a): the controls line laid over the part's top (Q343); none of it reaches the paper, which is drawn from the sheet, not the editor |
 | SH-09 | A leader-only part has a dashed rule and a plain label, and is gone from the participant's copy | 11 | Both copies of a sheet with one | built (d8d96e1a): a dashed rule in the margin and a plain label; the participant's copy leaves the part out |
-| SH-10 | A small bar holds Bold, Italic, Link, Paragraph ▾ (Paragraph, Heading, Subheading, Quotation), and List ▾ (bulleted and numbered lists, with indent and outdent) | 11 | The bar on a text part | open |
-| SH-11 | “More formatting ▾” holds the rest: Underline, Strikethrough, Superscript, Subscript, Alignment, Style (font, size, text color, background), Horizontal line, and Clear formatting | 11 | Open the menu | open |
-| SH-12 | BVJ's set (2026-10-18) stays whole, only quieter at first; the proposal's site-set font, size, color, and alignment aren't taken | 11 | Kept: `test/handout-rich.test.js` green | open |
-| SH-13 | The bar shows whenever a part has the cursor, not only over a selection | 11 | Click into a part without selecting | open |
-| SH-14 | Tab from the text reaches the bar, and it never covers the words being chosen | 11 | Tab from a part's text; select its first line | open |
-| SH-15 | The bar replaces today's toolbar under the part (SH5-6) | 11 | No toolbar under a part | open |
+| SH-10 | A small bar holds Bold, Italic, Link, Paragraph ▾ (Paragraph, Heading, Subheading, Quotation), and List ▾ (bulleted and numbered lists, with indent and outdent) | 11 | The bar on a text part | built (21549eef): Bold, Italic, Link, Paragraph ▾ (its four, the button naming the one the cursor is in), and List ▾ (Bulleted list, Numbered list, Indent, Outdent, a line that can't be used saying why), in that order, one Tab stop; checked in headless Chrome at 1440 (Q346) |
+| SH-11 | “More formatting ▾” holds the rest: Underline, Strikethrough, Superscript, Subscript, Alignment, Style (font, size, text color, background), Horizontal line, and Clear formatting | 11 | Open the menu | built (21549eef): four columns (Underline, Strikethrough, Superscript, Subscript, and Alignment; Font and Size; Text color; Background) and a foot (Horizontal line, Clear formatting), 550px wide with every line in view at 1440 by 900 (Q346) |
+| SH-12 | BVJ's set (2026-10-18) stays whole, only quieter at first; the proposal's site-set font, size, color, and alignment aren't taken | 11 | Kept: `test/handout-rich.test.js` green | built (21549eef): every command kept; `test/handout-rich.test.js` green |
+| SH-13 | The bar shows whenever a part has the cursor, not only over a selection | 11 | Click into a part without selecting | built (21549eef): a click into a part's words, nothing selected, shows the bar over the part |
+| SH-14 | Tab from the text reaches the bar, and it never covers the words being chosen | 11 | Tab from a part's text; select its first line | built (21549eef): Tab from the words reaches Bold; the bar lies above the part and its controls line, its foot 54px above the part's first line; Escape goes back to the words, and Escape or Tab in a menu back to its button |
+| SH-15 | The bar replaces today's toolbar under the part (SH5-6) | 11 | No toolbar under a part | built (21549eef): no toolbar under a part; every sheet editor is the page, the bar floating over it |
 | SH-16 | Style's fonts are Source Sans 3 (the default), Literata, Fraunces, and Atkinson Next; Literata is the serif BVJ kept for a sheet's words, the site's reading face staying sans | 11 | Style's font menu; Literata loads only on a sheet | built (571192f0): each named and drawn in its own face |
 | SH-17 | “Sans” (Inter) and “Handwriting” (Playpen Sans) leave the format's set | 11 | Style's menu lists neither | built (571192f0); Playpen Sans and its package are gone |
 | SH-18 | A stored one, which only the preview's sheets can hold, shows in the default face | 11 | A sheet with stored “Sans” text | built (571192f0): the sanitizer drops it, its words show in the default face, and the next edit writes it without; a copy or a restore cleans it too (abcd50fb) |
@@ -1471,7 +1477,7 @@ run's best reading, entered in the plan's queue with what was done.
 | ST-57 | With a pane beside it, the page scales down to 80% at most, then reflows at true type size with no page breaks drawn | 11 | At 1163: reflowed with the sidebar open, about 86% with it folded | built (d3a02d19): 80% at most, then reflowed; at 1163 it reflows with the sidebar folded as well as open, not 86% (Q340) |
 | ST-58 | The sheet's commands are at the right end of its row: Print…, Share…, a filled Present, and More | 11 | Covered by SH-24 | open |
 | ST-59 | Under the row, a bar holds the copy tabs, with the template's name and “saved” at its right (“Bible study · saved”) | 11 | A sheet at 1440 | open |
-| ST-60 | The formatting bar sits over the part holding the cursor, at the part's left edge and above its own controls | 11 | Type in a part: the bar sits above it | open |
+| ST-60 | The formatting bar sits over the part holding the cursor, at the part's left edge and above its own controls | 11 | Type in a part: the bar sits above it | built (21549eef): at the part's left edge, 4px above its controls line, alone at true size and beside a pane (the page at 0.913, the bar at true size) |
 | ST-61 | The Read page's Notebook panel loses its Greek tab, leaving Notes, Footnotes, and This verse (reversing BVJ's four in “Beside scripture”) | 5 | The panel with the preview | built (a095c300) |
 | ST-62 | This verse's Greek words open Study at that verse, with the Greek tab at the word | 5, 9 | Press a Greek word in This verse | built (a095c300): `/desk/?place=john-3:16&greek=16.7` opens the Greek pane at the word; Study's tab with Phase 9 |
 | ST-63 | A draft chapter's line links to that chapter's Greek in Study | 4 | Covered by WB-32 | built (9b7c10ed), by WB-32 |
