@@ -1,0 +1,62 @@
+/* =========================
+   The apps' return address (/app/sign-in/apple/)
+   A page with no layout and no script (src/pages/CLAUDE.md, "The apps'
+   return address"): one centered column on the page color, the emblem, a
+   heading and two lines. Colors come from global.css's tokens, so its dark
+   blocks cover this page and nothing here needs a dark copy.
+   ========================= */
+
+.app-return {
+  box-sizing: border-box;
+  min-height: 100vh;
+  min-height: 100svh;
+  width: min(calc(40 * var(--ch)), 100%);
+  margin-inline: auto;
+  padding: 4.5rem var(--gutter) 3rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.app-return__mark {
+  display: block;
+  width: 88px;
+  height: 88px;
+  margin: 0 0 1.75rem;
+}
+
+.app-return__title {
+  font-size: 2.25rem;
+  margin: 0 0 1rem;
+  text-wrap: balance;
+}
+
+.app-return__lede {
+  font-size: 1.25rem;
+  line-height: 1.5;
+  margin: 0 0 1rem;
+  text-wrap: balance;
+}
+
+.app-return__text {
+  font-size: 1rem;
+  line-height: 1.6;
+  margin: 0 0 2rem;
+  text-wrap: balance;
+}
+
+.app-return__home {
+  font-size: 1rem;
+  margin: 0;
+}
+
+@media (max-width: 480px) {
+  .app-return {
+    padding-top: 3rem;
+  }
+
+  .app-return__title {
+    font-size: 1.875rem;
+  }
+}

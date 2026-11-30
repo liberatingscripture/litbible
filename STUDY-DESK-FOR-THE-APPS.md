@@ -239,6 +239,8 @@ because nothing carried them there. This file is what carries them now.
       Services ID, with a small page there. **BVJ, 2026-11-30: yes** (the
       entry “BVJ's four yeses” below). BDR adds it when the Services ID
       is made; the page is the website's, and not built yet.
+      **The page is built** (2026-11-30, the entry “The page at Android's
+      return address for Apple” below), live once its pull request merges.
 13. **The eighteen choices sign-in had to make** (asked 2026-11-24, the
     first entry below): `STUDY-DESK-ENCRYPTION.md`, “Still open,” 41 to
     58. Every one was the website's Claude's. **BVJ has said yes to
@@ -576,6 +578,38 @@ because nothing carried them there. This file is what carries them now.
 
 ## The list
 
+### 2026-11-30, the page at Android's return address for Apple
+
+**The website's page at `https://litbible.net/app/sign-in/apple/` is
+built** (PR #753), and **it is live once that pull request merges** and
+the site deploys. It is BVJ's yes of the same day (the next entry, 4)
+made into a page. Nothing changes for iOS or in the service.
+
+- **What a browser that lands there shows**: the emblem, “Back to the LIT
+  Bible app,” then “Go back to the LIT Bible app to finish signing in
+  with Apple.” and “If the app says you aren't signed in, try again
+  there. You can close this page.” (Claude's words, for BVJ to approve in
+  the pull request.)
+- **What it doesn't do**, as Android's note asked: it runs no script,
+  reads nothing after the `#`, and sends nothing. Cloudflare injects its
+  analytics script into every page of the site (it was on this path's 404
+  on 2026-11-30), so the path is served with `Cache-Control: no-transform`,
+  which stops that, and a content security policy of its own that allows
+  the page's stylesheet, fonts, and emblem and nothing else. It sends no
+  referrer, is `noindex`, and is out of the sitemap and the site's search,
+  and no page or menu links to it.
+- **Every address under `/app/` is served that way** (`public/_headers`,
+  the `/app/*` rule), so a later return address for an app can sit beside
+  this one.
+- **Register it exactly as written, with its last slash.** Without the
+  slash, the site answers with a redirect to the slashed address first.
+- **Still to come, as before**: BDR adds the address to the website's
+  Services ID as its third return address, beside `/account/` and
+  `/delete-account/`; whether `assetlinks.json` needs a line waits on
+  Android's first device run. If that run ever shows this page during a
+  sign-in that worked, Auth Tab or the App Link didn't catch the address:
+  say so here.
+
 ### 2026-11-30, BVJ's four yeses: draft 3's other picks, 62, the tie, and Android's address for Apple
 
 **BVJ answered four calls that BDR's side had already answered**, each
@@ -604,7 +638,8 @@ only: nothing is built, and nothing the apps were told to build changes.
    (Android's note: no script, reads nothing after the `#`, `noindex`, out
    of the sitemap and every menu), and **it is not built yet**. Whether
    `assetlinks.json` needs a line still waits on Android's first device
-   run, as Android's note said.
+   run, as Android's note said. (**Built the same day**: the entry above,
+   “The page at Android's return address for Apple.”)
 
 ### 2026-11-30, Fable's research on the legal questions: what the apps act on
 
@@ -823,7 +858,8 @@ picked something, the entry above says so.
   stops; BDR's Claude didn't check that part.
 - **A page at `/app/sign-in/apple/`**, if BVJ agrees to the address.
   (**BVJ agreed on 2026-11-30**, the entry “BVJ's four yeses”; the page
-  is not built yet.)
+  is not built yet.) (**Built the same day**: the entry “The page at
+  Android's return address for Apple.”)
 
 **iOS on draft 3.**
 

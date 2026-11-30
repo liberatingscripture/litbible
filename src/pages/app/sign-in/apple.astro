@@ -1,0 +1,69 @@
+---
+// The Android app's return address for Sign in with Apple
+// (https://litbible.net/app/sign-in/apple/; BVJ, 2026-11-30, STUDY-DESK.md,
+// "Decisions," "four yeses," item 4). Apple gives Android no sign-in sheet,
+// only its web page, which sends the reader back here with Apple's answer
+// (a code, and a token) after the `#`. Chrome's Auth Tab, or an App Link for
+// this path, hands the whole address to the app before any page loads. This
+// page is seen only when that fails: no app on the device, or the link's
+// check failed. The proposal is STUDY-DESK-FOR-THE-APPS.md, 2026-11-29,
+// "Android's return address for Apple."
+//
+// SO IT IS A PAGE OF ITS OWN, NOT Layout.astro, and it must stay that way:
+//   - No script at all, of any kind. Layout's pre-paint script reads
+//     location.href and writes the address back with its `#` part, and its
+//     header, footer, banner and popover bring modules of their own. Nothing
+//     here may read what follows the `#`, so nothing here runs. Import
+//     stylesheets only, never a component or a layout.
+//   - It sends nothing: no request leaves the site, and none carries a
+//     referrer. Cloudflare's Web Analytics beacon is injected at the edge
+//     into every HTML page (public/_headers explains), so the `/app/*` rule
+//     there serves this page with `Cache-Control: no-transform`, which stops
+//     the injection, and a policy of its own whose `default-src 'none'`
+//     would block the beacon if it came anyway. `no-referrer` is set twice,
+//     there and below, because `_headers` reaches only the deployed site.
+//   - noindex, out of the sitemap (an `app/` rule in astro.config.mjs) and
+//     out of Pagefind (no data-pagefind-body), and linked from no menu or
+//     page. src/pages/CLAUDE.md, "The apps' return address," has the rules
+//     and test/app-return-page.test.js holds them.
+//
+// Without Layout's pre-paint script a theme forced in the Display tray isn't
+// applied: the page follows the device's light or dark setting, which
+// global.css's dark block already covers.
+import "../../../styles/global.css";
+import "../../../styles/pages/app-return.css";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Finish signing in | Liberation and Inclusion Translation</title>
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body class="bg-cream">
+    <main class="app-return" aria-labelledby="app-return-title">
+      <img
+        class="app-return__mark"
+        src="/images/lit-logo-2026-ring.svg"
+        alt=""
+        width="88"
+        height="88"
+      />
+      <h1 id="app-return-title" class="app-return__title">Back to the LIT Bible app</h1>
+      <p class="app-return__lede">
+        Go back to the LIT Bible app to finish signing in with Apple.
+      </p>
+      <p class="app-return__text">
+        If the app says you aren’t signed in, try again there. You can close
+        this page.
+      </p>
+      <p class="app-return__home"><a href="/">Go to litbible.net</a></p>
+    </main>
+  </body>
+</html>
