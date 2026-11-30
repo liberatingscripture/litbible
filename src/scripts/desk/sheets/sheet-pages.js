@@ -13,13 +13,13 @@
 // foot of one page's text area down to the top of the next, with an empty
 // spacer: before a block that should start the next page, or, inside a
 // paragraph, before the first word of the line that would cross. The print
-// rules are followed as sheets-page.css states them for print: a sheet's own
+// rules are followed as sheet-copy.css states them for print: a sheet's own
 // page break starts a new page, a part marked break-inside: avoid moves whole
 // when it fits on a page, a heading marked break-after: avoid goes with what
 // follows it, and a paragraph breaks only where its orphans and widows let it
-// (print.css's three lines at either side of a break, which sheets-page.css
+// (print.css's three lines at either side of a break, which sheet-copy.css
 // and desk-sheet-page.css repeat). The sheets behind the text are the copy's
-// background (sheets-page.css, `.sheet-copy[data-paged]`), so nothing else is
+// background (sheet-copy.css, `.sheet-copy[data-paged]`), so nothing else is
 // drawn.
 //
 // Copy and Save as read the copy on screen: `unpaged` hands them a copy with

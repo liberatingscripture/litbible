@@ -2,7 +2,7 @@
 
 > Part of this repo's Claude docs; the index is in the root `CLAUDE.md`.
 > Claude Code loads this file by itself the first time a session reads a file
-> in this directory. It governs the Sheets wherever they live: the client code here, the /sheets page (`src/pages/sheets.astro`, `src/styles/pages/sheets-page.css`), the sheet rules in `src/lib/desk-sheet*.mjs`, `desk-present.mjs`, and the document and slide writers (`desk-doc-*.mjs`, `desk-slides*.mjs`).
+> in this directory. It governs the Sheets wherever they live: the client code here, the /sheets page (`src/pages/sheets.astro`, `src/styles/pages/sheets-page.css`), the paper's and present mode's stylesheets (`src/styles/sheet-copy.css`, `sheet-present.css`), the sheet rules in `src/lib/desk-sheet*.mjs`, `desk-present.mjs`, and the document and slide writers (`desk-doc-*.mjs`, `desk-slides*.mjs`).
 > The Sheets are part of the Study Desk, so **`src/scripts/desk/CLAUDE.md` applies here too**
 > (the preview switch, the store, the records, the panes); read it unless it is already loaded.
 > The headings keep the desk file's rule numbers, which STUDY-DESK.md and the
@@ -53,9 +53,11 @@ previews share), and the slides' print view takes the same two tokens.
 `desk-sheet-page.css`). Under the sheet's row, **the copies bar**: kit tabs,
 "Leader’s copy" and "Participant’s copy" (which copy the page shows is the
 editor's alone, never stored), with the template's name and the saved line at
-its right. Then **the desk**, a tinted surface holding the size row, the
-template's description (the app's note, never on the page), **the page**, the
-add row, and the License card. The page is white paper at the reader's paper's
+its right. Then **the desk**, a tinted surface holding the size row on
+/sheets' editor (in Study, where More holds the Text size, the answer key's
+note stands there while the key is on), the template's description (the
+app's note, never on the page), **the page**, the add row, and the License
+card. The page is white paper at the reader's paper's
 width, height, and margins (`PAPERS`, `lit-sheet-paper`, set on the desk as
 `--sheet-paper-*`), its head (title, subtitle, the leader's line) and parts
 set as they print, in print's points. **The part last focused or pressed is
@@ -139,8 +141,64 @@ only while its editor holds focus or has a menu or the form open
 bar hidden, and the button unable to take focus. Every command first sends
 `desk:rich-command`, which holds the part (`sheet-page-layout.js`), since
 `execCommand` sends no `beforeinput`; what the bar changes in itself lays
-nothing out (`onBar`). The sheet's row of commands (Phase 11c) is still to
-come; where the rules below disagree with the page, the page holds.
+nothing out (`onBar`). The sheet's row (Phase 11c) has a section of its
+own, "The sheet's row"; where the rules below disagree with the page, the
+page holds.
+
+## The sheet's row
+
+**In Study a sheet's commands are its row, `sheet-row.js`** (Phase 11c;
+HD-21, SH-24, SH-25, ST-58; `SITE-FEATHERBOA.md`, "Study and its places"
+and "Sheets"): the sheet's name, then Print…, Share…, a filled Present, and
+More (⋯), each acting in place. Print… prints the copy shown on the
+reader's paper; Share… opens /sheets' Share dialog (`sheet-share-dialog.js`,
+moved out of `sheet-page.js`); Present opens present mode over Study (rule
+20); and Share… and Present give focus back to their button when they
+close. **More's lines are grouped**, not in the record's order: Copy and
+Save as ▸ (`SAVE_GROUPS`); Show QR codes, and Add answer key on the
+participant's copy; the Paper heading with US Letter and A4, and Text size
+▸ ("12 pt (standard)" to "18 pt (large print)"); then, after a rule, Save
+as template (none on a template). They are `floatMenu`'s (`study-tabs.js`):
+a switch or a choice keeps More open, an action closes it, and Escape, a
+second press, or an action gives focus back to More. Six things to know:
+
+- **The editor's chunk stays light.** The copy, the files, present mode,
+  the Share dialog, the two stylesheets, and the menu come by `import()`
+  when first used, started when the pointer or focus reaches a command
+  (`warm`, which also starts the commercial count);
+  `test/desk-sheet-copy-style.test.js` holds them out of the editor's
+  static graph.
+- **A command goes out as /sheets' do**: the commercial check first
+  (`createCommercialGate` in `commercial-confirm.js`, which /sheets' page
+  shares; rule 19), then `ready` (a new sheet is written first; the tour's
+  example mode writes nothing), then what it says, through `showNotice`.
+  Print… draws `renderCopy` into `.sheet-copy-print` on `<body>`,
+  `aria-hidden`, with the paper's `@page` rule last in the head, through
+  `printLook("sheet")` (`src/scripts/desk/CLAUDE.md`, rule 19), and waits
+  up to 2.5 seconds for its faces. Copy and Save as read a detached copy,
+  since `readCopy` needs no layout.
+- **The paper is the reader's** (`lit-sheet-paper`, rule 19; the editor's
+  `setPaper` lays the page out on it at once), and Print…'s description
+  names the copy and the paper. **The Text size is the sheet's** (E101): a
+  size picked shows chosen at once and holds once its save lands; a sheet
+  made with a newer version of Study shows the line unavailable, "Made with
+  a newer version of Study."
+- **Show QR codes and Add answer key change only what leaves the page**
+  until Phase 11d draws them on it. The codes start on; the key starts off
+  and is never remembered (E102), and while it is on its note stands on the
+  desk above the page, where /sheets' editor has its size row.
+- **Save as template shows its reason beside it** (`keepShortWhy` in the
+  editor, read as More opens) and is unavailable while its save is busy
+  ("Save as template" under rule 18).
+- **More closes when what it hangs from moves** (E179): a scroll of the
+  page or of anything holding the row, never a scroll inside the sheet's
+  desk.
+
+/sheets' own editor (`onDone`) keeps its header ("‹ All sheets," Save as
+template, and Preview) and the size row on its desk until Phase 11d
+retires it. Study's row has no "All sheets" and no "Open on its own page":
+the sidebar's Sheets and the title row's "Sheets ▾" list the others, and the
+row's commands act in place. More's Import (SH-25) is Phase 11d's.
 
 ## The sheet editor runs on `document.execCommand`
 
@@ -297,7 +355,7 @@ and the layout, is in `src/scripts/desk/CLAUDE.md`.
   `sheet-page-edit.js`, the editor on /sheets** (S12, part 1, step 2; rule
   19): it passes `onList` and `onDone`, so "‹ All sheets" and a "Preview"
   button go to the page's own list and versions instead of the editor's
-  list and its "Present" and "Print or share" (**Preview pairs with the
+  list and Study's row ("The sheet's row"; **Preview pairs with the
   versions view's Edit**, E209, BVJ 2026-11-20: not "Done", which sounds
   finished, nor "Close", which names only what is left), and it
   uses the exported
@@ -471,13 +529,15 @@ and the layout, is in `src/scripts/desk/CLAUDE.md`.
   `verseCopy` carries, so the copy is still checked against the wording
   it was made on). It reads the sheet from the store at the click and
   refuses a sheet of a newer format (the button is disabled). **"Save as
-  template" is the sheet's own, in the editor's header row** (Audit 5, D
+  template" is the sheet's own, with its other commands** (Audit 5, D
   #1; `templateFromSheet`; E208, BVJ 2026-11-20, moved from the list's
-  rows): with Present, Print or share and Open on its own page in a pane,
+  rows): More's last line in Study, after a rule ("The sheet's row"), and
   after "‹ All sheets" on /sheets, and none on a template. **Never at the
-  sheet's foot**, which BVJ declined as too easily missed. `drawKeep` sets
-  it `aria-disabled` with its reason at every draw (a newer format, the
-  tour's example sheet, passages alone), so adding a part makes it usable;
+  sheet's foot**, which BVJ declined as too easily missed. It is
+  unavailable with its reason at every draw (a newer format, the tour's
+  example sheet, passages alone): `drawKeep` sets /sheets' button
+  `aria-disabled` with it, and More reads `keepShortWhy` as it opens, so
+  adding a part makes it usable;
   a press saves waiting typing first, makes the template from the sheet as
   stored, keeps the sheet open, and says so in the undo bar. It writes a
   sheet record with `isTemplate: true` and no passages: listed apart as
@@ -548,16 +608,16 @@ The header's Study group is part 3's, built with header C.
 - **"New sheet…" is `/sheets/?new`**, which opens the list's templates at
   once and drops the parameter: Study's sidebar and its title row's Sheets
   menu link it (the notebook page's Sheets section did until Phase 10).
-- **Each home offers the other**: a Sheets pane's "Open on its own page" is
-  `/sheets/?id=<id>&view=edit&from=desk` in a new tab, and `from=desk` skips
-  the two-tab question for that first open (`askFirst: false`), since the
-  pane is the other tab and the reader sent it; the page drops the marker,
-  so a reload asks as usual. /sheets keeps "Edit in Study". **A Sheets
-  pane's header opens the list, `/sheets/`, in a new tab** (E180; BVJ,
-  2026-11-19): a link before the ×, "Sheets page" beside its glyph in a wide
-  header; a Collections pane's opens `/collections/` the same way. Which
-  kinds have one is `page` in `KINDS`, read by `kindPage`; /desk's title
-  menu names neither page.
+- **/sheets offers Study, and Study no longer offers /sheets** (Phase
+  11c): /sheets keeps "Edit in Study", and Study's row has no "Open on its
+  own page", since its commands act in place ("The sheet's row"). That link
+  was `/sheets/?id=<id>&view=edit&from=desk` in a new tab, and until Phase
+  11d retires /sheets' editor the page still reads `from=desk`, which skips
+  the two-tab question for that first open (`askFirst: false`); the page
+  drops the marker, so a reload asks as usual. The way to the list,
+  `/sheets/`, is the sidebar's "All sheets" and the title row's "Sheets ▾"
+  (`sidebar.js`, `desk-page.js`): the panes' header links to their pages
+  (E180) went with the panes' headers in Phase 9b.
 
 ## The Sheets tour (E63)
 
@@ -600,8 +660,8 @@ a notebook record, so with no store the tour never starts.
 - **It writes nothing, not even its own sheet**, on either page. **The tour's
   sheet is the editor's example mode** (`setExample`, `endExample` on
   `createSheetEditor`): `change` applies an op in memory and says nothing, and
-  `persistDraft` returns at once, so "Print or share," "Present," and "Open
-  on its own page" write nothing either. **A new step that changes the sheet
+  `persistDraft` returns at once, so the sheet's row in Study (Print…,
+  Share…, Present, and More's commands) writes nothing either. **A new step that changes the sheet
   goes through `change` in example mode and is undone by dropping the draft
   at the end, never by a write.** A step's `later` undoes only what the step
   opened (the chooser, the verse menu). A host hands an editor it has just
@@ -666,8 +726,8 @@ a notebook record, so with no store the tour never starts.
 **Phase 3i is a sheet on paper** (STUDY-DESK.md, S4,
 S5, S9, C27 and "Order of work", 3i): `src/pages/sheets.astro`, which
 `desk-gate.js` fills with `src/scripts/desk/sheets/sheet-page.js` when
-`[data-sheet-page]` is present. It shows, prints and copies a sheet (the
-Sheets pane's "Print or share" opens it in a new tab), and **writes a
+`[data-sheet-page]` is present. It shows, prints and copies a sheet (as
+Study's row does in place: "The sheet's row"), and **writes a
 record only in its editor, from its list's row actions, or on "Import into
 my notebook"**. Twelve things to know:
 - **Edit turns the page into the sheet editor** (S12, part 1, step 2; BVJ,
@@ -755,7 +815,8 @@ my notebook"**. Twelve things to know:
   files; `answerKeyGroups` and `answerKeyLine` in `desk-sheet-leaks.mjs`),
   answers in reading order, no blank numbers or hints, and the credit line
   last. A sheet with no printing blanks gets no key. A note under the
-  toolbar says the key prints as the last page. **It never leaves the
+  toolbar (in Study, on the desk above the page) says the key prints as
+  the last page. **It never leaves the
   paper, save one way**: present mode and the slides don't carry it, and a
   share link shows it only when the sharer checks the Share dialog's own
   “Include the answer key” (E122, rule 21), which never reads this box. The
@@ -826,7 +887,8 @@ my notebook"**. Twelve things to know:
   (E101; BVJ, 2026-11-11: “The page display settings would affect the page
   text, not the sheet fields”). The sheet's `textSize` (11, 12, 14, 16 or
   18 points; absent at the standard 12; `SHEET_TEXT_SIZES`, `sheetTextSize`
-  in `desk-sheet-format.mjs`) is set from the editor's “Text size” select
+  in `desk-sheet-format.mjs`) is set from More's “Text size ▸” in Study
+  (the size row's select on /sheets' editor)
   and becomes **`--sheet-text-scale`** (size / 12): on the editor's sheet
   view it scales the title, subtitle, `.desk-rich` text and a passage's
   words; on `.sheet-copy` (`renderCopy`) it scales every paper size but the
@@ -846,13 +908,14 @@ my notebook"**. Twelve things to know:
   spacing too (`--desk-leading`, which the /sheets page does not have); a
   passage's words there are set from the root, as on /sheets. A size set in rem on the
   page multiplies by `--sheet-ui` (`test/desk-sheet-text-size.test.js`
-  holds sheets-page.css to it), and a new sheet field or paper part
+  holds `sheets-page.css`, `sheet-copy.css`, and `sheet-present.css` to
+  it), and a new sheet field or paper part
   multiplies by `--sheet-text-scale`.
 - **The paper is `localStorage['lit-sheet-paper']`** (Letter or A4,
   guessed from the reader's languages until chosen), named in /privacy's
   paragraph. Its `@page` rule is added as the page's last style, after
   print.css. On screen the copy is white paper of that width in either
-  theme. A sheet's named colors and backgrounds print (`sheets-page.css`),
+  theme. A sheet's named colors and backgrounds print (`sheet-copy.css`),
   and its named fonts (`desk-sheet-view.css`), which print.css otherwise
   turns black and sets in the text face.
   **On a computer the copy shows as pages, a print layout** (BVJ,
@@ -864,13 +927,13 @@ my notebook"**. Twelve things to know:
   following print's rules (a page break, `break-inside: avoid` parts moving
   whole, headings kept with what follows, a poem broken only where
   print.css lets it, E178). **Those rules sit outside
-  `@media print`** in `sheets-page.css` (E99), since `paginate` reads them
+  `@media print`** in `sheet-copy.css` (E99), since `paginate` reads them
   from computed styles and a screen never sees a print-only rule; break-*
   does nothing on a continuous screen, so they cost nothing there.
   **`paginate` reads `break-after` and never `break-before: avoid`**, so a
   rule that keeps two blocks together goes on the first. **It keeps a
   paragraph's `orphans` and `widows`** as Chrome's print does (print.css's
-  3 on every p and li, which `sheets-page.css` and `desk-sheet-page.css`
+  3 on every p and li, which `sheet-copy.css` and `desk-sheet-page.css`
   repeat on screen; `lineCrossing`): a break leaves at least that many lines
   on either side, moving sooner or taking the paragraph whole to the next
   page, unless it began on an earlier page or begins this one; in a
@@ -908,7 +971,9 @@ my notebook"**. Twelve things to know:
   the box is the reader's own word, the 50% is of the whole work, and
   written permission allows more. Going ahead holds for the page view until
   the counts change; a failed count goes ahead. A new way for a sheet to
-  leave the page goes through `cleared(opener, verb)` in `drawSheet`.
+  leave the page goes through `cleared(opener, verb)` in `drawSheet`, and
+  in Study through the row's gate (`createCommercialGate`, which both
+  share; "The sheet's row").
 - **Printing without a sheet** (M6 with my notes, Print… in the verse menu,
   the one Print menu, N9 with room to write) stays in `src/scripts/desk/CLAUDE.md`,
   rule 19, since its code is `desk/print-*.js`.
@@ -916,10 +981,12 @@ my notebook"**. Twelve things to know:
 ## Rule 20: present mode
 
 **Phase 3j is present mode** (STUDY-DESK.md, S6, M2,
-M3 and "Order of work", 3j), on the sheet's own page:
+M3 and "Order of work", 3j):
 `src/scripts/desk/sheets/sheet-present.js`, opened by sheet-page.js's
-"Present", or at once for `&view=present` (the Sheets pane's
-"Present") and `&view=presenter` (the presenter view's window). It
+"Present" on the sheet's own page and by a sheet's row over Study ("The
+sheet's row"), or at once for `&view=present` (an address; Study's
+Present sent it until Phase 11c) and `&view=presenter` (the presenter
+view's window). It
 **never writes a record, and stores nothing**:
 where the room is lives in the open windows. An empty text or question
 part (no words and no rule) has no screen, and an empty Leader only part
@@ -948,7 +1015,7 @@ gives no note; a part with only a heading or a rule still shows
   moves nothing. A change to how a copy reads a passage must keep both
   working.
 - **The room's screen is dark in either theme**: its colors and its
-  focus ring are pinned on `.present-stage` in `sheets-page.css`, which
+  focus ring are pinned on `.present-stage` in `sheet-present.css`, which
   the presenter view's previews share (`.present-preview__surface`). Each
   screen is set at the largest type that fits (`fitScreen`); footnotes
   come up in a box of their own over the screen and are fitted
@@ -1123,7 +1190,7 @@ M5, M9, S8 and "Order of work", 3k). Four things to know:
   a note that a file is safer; the primary never swaps by length. The Share dialog's button for that
   file is "Export a sheet file (.md)" and the Sheets page's is
   "Import a sheet file" (`EXPORT_LABEL`, `IMPORT_LABEL` in
-  `sheet-page.js`; BVJ, 2026-11-06; "a Study Desk file" until Audit 8
+  `sheet-share-dialog.js`; BVJ, 2026-11-06; "a Study Desk file" until Audit 8
   decision 9, 2026-11-10), so "Save as" names only a document;
   the reader-facing name of a `.lit-sheet.md` file is "a sheet file
   (.md)" wherever it is mentioned. The notebook's own copy in that format

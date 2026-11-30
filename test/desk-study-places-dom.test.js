@@ -220,12 +220,14 @@ test("a sheet's address opens its place: the Sheets pane at the sheet, the line 
 
 test("the Sheets pane's “Take the Sheets tour” goes to the Sheets page's tour, which no longer runs in Study (Q204)", async () => {
   const ctx = { client: "web/test", contentVersion: "v1" };
-  const store = await openStore({ ctx });
+  const store = await openStore({ ctx: () => ctx });
   const gamma = createSheet({ title: "Gamma study", modules: [makeModule("text", { html: "<p>Words</p>" })] }, { now: new Date().toISOString(), ...ctx });
   await store.save(gamma);
   await boot(`http://localhost/study/?sheet=${encodeURIComponent(gamma.id)}`);
-  await until(() => own()?.querySelector(".desk-sheet__btn--quiet"), 4000, "the sheet's editor");
-  [...own().querySelectorAll("button")].find((b) => b.textContent.trim() === "All sheets").click();
+  await until(() => own()?.querySelector(".desk-sheet__row"), 4000, "the sheet's editor");
+  // Study's row has no way to the list (Phase 11c), so the pane shows it when
+  // its sheet is deleted, here or in another tab, and the place stays.
+  await store.remove(gamma.id);
   await until(() => own().querySelector(".desk-sheet__tour"), 4000, "the list's tour link");
   let went = null;
   window.location.assign = (to) => {

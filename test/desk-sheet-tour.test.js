@@ -100,8 +100,9 @@ test("the sheet editor's example mode changes nothing in the store", () => {
   const editor = code("src/scripts/desk/sheets/sheet-editor.js");
   // A change in example mode is made in memory, before anything is written.
   assert.match(editor, /if \(destroyed \|\| !sheet\) return Promise\.resolve\(false\);\s*if \(example\) return Promise\.resolve\(changeInMemory\(/);
-  // And a new sheet is never written while it is on: not by a change, Print,
-  // Present, Open on its own page, or an add from another pane.
+  // And a new sheet is never written while it is on: not by a change, a
+  // command of the sheet's row (Print…, Share…, Present, More's), or an add
+  // from another pane.
   assert.match(editor, /function persistDraft\(\) \{\s*if \(!draft \|\| example\) return;/);
   const inMemory = editor.slice(editor.indexOf("function changeInMemory"), editor.indexOf("function failed"));
   assert.ok(inMemory.length > 0);

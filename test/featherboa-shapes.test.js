@@ -12,6 +12,8 @@ import { styleSources, declarations, splitTop, isMirrored } from "./helpers/feat
 
 const LATER = new Map([
   ["src/styles/pages/sheets-page.css", 11],
+  ["src/styles/sheet-copy.css", 11],
+  ["src/styles/sheet-present.css", 11],
   ["src/styles/desk-sheet-view.css", 11],
 ]);
 

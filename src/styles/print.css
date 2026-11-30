@@ -269,9 +269,9 @@
      5:3–10 left most of a page blank above it. A verse's first line stays
      with the line after it, and a poem never leaves one line alone at
      either end. Every line is its own paragraph, so orphans and widows
-     can't do this. sheets-page.css repeats it for the Sheets' screen
-     pages, whose paginator reads only break-after. A quotation in an
-     article stays whole. */
+     can't do this. sheet-copy.css and desk-sheet-page.css repeat it for
+     the Sheets' screen pages, whose paginator reads only break-after. A
+     quotation in an article stays whole. */
   blockquote:not(.hbq),
   figure,
   img {

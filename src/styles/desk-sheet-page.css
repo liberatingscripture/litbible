@@ -42,6 +42,33 @@
   padding: var(--space-2) var(--space-4) 0;
 }
 
+/* Study's sheet's row (Phase 11c; sheet-row.js): the sheet's name, a
+   Subhead cut short with an ellipsis, then at the right end Print…, Share…,
+   the filled Present, and More. In a narrow pane the commands go under the
+   name whole, then wrap among themselves, never word by word. */
+.desk-sheet__row {
+  gap: var(--space-2) var(--space-4);
+}
+
+.desk-sheet__name {
+  flex: 1 1 10rem;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: calc(var(--size-subhead) * var(--sheet-ui, 1));
+  font-weight: 500;
+  line-height: var(--leading-subhead);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.desk-sheet__row .desk-sheet__top-end {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
 /* The copy tabs under the row, with the template's name and the saved line
    at the bar's right end ("Bible study · saved"). */
 .desk-sheet__copies {
@@ -113,6 +140,16 @@
 .desk-sheet__desk > .desk-sheet__size {
   margin-top: 0;
   margin-bottom: var(--space-3);
+}
+
+/* Where the answer key prints, while More's "Add answer key" is on for the
+   participant's copy (E102; sheet-row.js): a quiet line over the page. */
+.desk-sheet__desk > .desk-sheet__key-note {
+  margin-top: 0;
+  margin-bottom: var(--space-3);
+  color: rgba(var(--ink-rgb), var(--text-2-alpha));
+  font-size: calc(var(--size-label) * var(--sheet-ui, 1));
+  line-height: var(--leading-label);
 }
 
 .desk-sheet__desk > .desk-sheet__about {
@@ -260,7 +297,7 @@
   background: #ffffff;
 }
 
-/* What stays together on the page, as on paper (sheets-page.css): the
+/* What stays together on the page, as on paper (sheet-copy.css): the
    paginator reads these from computed styles, so they sit outside @media
    print. A heading never ends a page with its text on the next: a
    passage's reference, a heading in a part's text, and a text part that
@@ -574,7 +611,7 @@
   margin-left: 1.5em;
 }
 
-/* Its verse numbers and footnote letters as the paper's (sheets-page.css):
+/* Its verse numbers and footnote letters as the paper's (sheet-copy.css):
    the numbers small, semibold, and gray, a poem's hung in its gutter; the
    letters in the ink, bold, a size up. A letter whose note doesn't print is
    left out, as on paper; the Footnotes float still lists it (Q345). The

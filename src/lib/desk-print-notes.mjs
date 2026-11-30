@@ -171,8 +171,8 @@ export function markPieces(length, pieces) {
 
 // /desk has no chapter page of its own to print, so its Print menu opens the
 // chapter's Chapter View page in a new tab with `?print=<kind>`, and the shell
-// there starts that print once the page has loaded (desk/print-link.js), as a
-// sheet's "Print or share…" opens /sheets/ (BVJ, 2026-10-29).
+// there starts that print once the page has loaded (desk/print-link.js; BVJ,
+// 2026-10-29).
 
 /** The address parameter that asks a Chapter View page to print. */
 export const PRINT_PARAM = "print";

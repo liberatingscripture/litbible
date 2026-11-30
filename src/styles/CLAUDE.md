@@ -68,8 +68,10 @@
     words), the third `var(--text-3-alpha)` (counts, dates, notes, disabled
     words, placeholders), or full ink. Night sets its own strengths. Tokens
     built on others resolve on `:root`, so **a surface that pins `--ink-rgb`
-    for a fixed theme pins the two alphas too** (`.sheet-copy` at the day's,
-    `.present-stage` at the night's, in `sheets-page.css`).
+    for a fixed theme pins the two alphas too** (`.sheet-copy` at the day's
+    in `sheet-copy.css`, `.desk-sheet__page` the same in
+    `desk-sheet-page.css`, `.present-stage` at the night's in
+    `sheet-present.css`).
   - **Space sets things apart first, a hairline second
     (`--color-hairline`), a tint third** (`--color-tint`); no ornament.
     **One shadow, `--shadow-float`, and only on what floats and goes away**
@@ -615,7 +617,8 @@
   | LIT Green header bar (`body.bg-green`, no page uses it since Phase 7) | `global.css`, on `.site-header__inner` | `--ink` | 4.58:1 |
   | Skip link, which paints over that header from `<body>` | `global.css` | `--ink` | 4.58:1 |
   | Home's cobalt, red, and forest panels (`.home-panel--apps`, `--podcast`, `--study`) | `home.css`, as the kit's custom properties | white | 5.5:1 or more |
-  | `.sheet-copy`, the white paper preview on `/sheets` (BA83) | `sheets-page.css` | `#0f6b33` (Deep Green) | 6.6:1 |
+  | `.sheet-copy`, the white paper preview on `/sheets` (BA83) | `sheet-copy.css` | `#0f6b33` (Deep Green) | 6.6:1 |
+  | `.desk-sheet__page`, a sheet's white page in Study (Phase 11a) | `desk-sheet-page.css` | `#0f6b33` (Deep Green) | 6.6:1 |
 
   The default ring fails on LIT Green, which is why ink is the pin there. No
   ink or Deep Green surface holds a control today: every such fill in `src/`
@@ -751,6 +754,24 @@
   selector starts at `.desk-sheet__page` stands for the paper and keeps
   print's points** (`onPaper` in `featherboa-sizes` and
   `featherboa-spacing`); everything else in it is held to the tokens.
+- **The paper and present mode have theirs, `sheet-copy.css` and
+  `sheet-present.css`** (Phase 11c, split from `pages/sheets-page.css`,
+  which keeps /sheets' page alone): the paper on screen and on paper, the
+  Share dialog, the commercial check's window, and the container Study
+  prints a copy from; the room's screen and the presenter view. /sheets
+  bundles the two before its own stylesheet. Study adds them when a
+  sheet's row is first used, as `style[data-sheet-copy]` and
+  `style[data-sheet-present]` (`sheet-copy-style.js`), ahead of every
+  stylesheet it added as it ran, so a tie goes the same way on both pages.
+  **Study's page draws some of the paper's parts with the paper's
+  classes** (a passage's notes, the key terms, the foot, and the blanks;
+  the page numbers and gaps), styled there by `desk-sheet-page.css`, so a
+  rule of `sheet-copy.css` that could reach one carries
+  `:where(:not(.desk-sheet__page *))`, which keeps it off that page and
+  adds no specificity. `test/desk-sheet-copy-style.test.js` finds those
+  classes in the Sheets' modules and fails a rule without the guard. The
+  three stay on the sizes, spacing, and shapes tests' LATER until Phase 11
+  redraws them.
 
 ## Site 2.0 is gone
 

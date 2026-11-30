@@ -1,5 +1,9 @@
 ---
 import Layout from "../layouts/Layout.astro";
+// The copy, its dialogs, and present mode come first: Study loads the same
+// two files (sheet-copy-style.js), and this page's own sheet follows them.
+import "../styles/sheet-copy.css";
+import "../styles/sheet-present.css";
 import "../styles/pages/sheets-page.css";
 
 /**

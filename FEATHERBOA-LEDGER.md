@@ -109,8 +109,9 @@ surface:
   a field with a toolbar inside, keeps `--desk-field`; a sheet's pick row
   whose checkbox is unavailable (`.desk-sheet__pick:has(input:disabled)`)
   has no level; /sheets' copy link (`.sheets-page__copy-link`) draws its
-  own filled button, and present mode its own buttons (`.present-btn`), as
-  `sheets-page.css` stays on the kit test's LATER;
+  own filled button, which the kit test can't see by its class alone, and
+  present mode its own buttons (`.present-btn`), as `sheet-present.css`
+  (split from `sheets-page.css` in 11c) stays on the kit test's LATER;
   the text tools (`sheet-text.js`) and /sheets' copy icon (`sheet-page.js`)
   are drawn by hand (Q20).
 - **Phase 12 (the Greek)**: the Greek's words that open their details take

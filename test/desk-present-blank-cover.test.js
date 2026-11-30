@@ -13,7 +13,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { repo, declarations, splitTop } from "./helpers/featherboa-css.mjs";
 
-const css = readFileSync(join(repo, "src/styles/pages/sheets-page.css"), "utf8");
+const css = readFileSync(join(repo, "src/styles/sheet-present.css"), "utf8");
 const all = [...declarations(css)];
 
 const COVERED = '.sheet-blank--present[data-revealed="false"] > .sheet-blank__answer';

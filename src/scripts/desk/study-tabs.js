@@ -60,9 +60,11 @@ const MEASURE = {
  * opens a second menu beside it. One open at a time per pane. A line that
  * can't be used now is `disabled`, and `hint` says why in words, beside it
  * and as its description. A switch's `checked` may be a function, read again
- * by the menu's `refresh`. Its right edge is under its button's (More ends a
- * row), or with `align: "start"` its left edge (Study's sidebar, sidebar.js,
- * whose New… and Help open one).
+ * by the menu's `refresh`; so may a `radio` line's, one of a set of choices
+ * (the paper, a sheet's text size: sheets/sheet-row.js), drawn on as the
+ * kit's rows are. Its right edge is under its button's (More ends a row), or
+ * with `align: "start"` its left edge (Study's sidebar, sidebar.js, whose
+ * New… and Help open one).
  */
 export function floatMenu({ button, label, className = "", lines, sub = false, onClose, align = "end" }) {
   const menu = make("div", `desk-tabmenu${sub ? " desk-tabmenu--sub" : ""} ${className}`.trim());
@@ -70,7 +72,7 @@ export function floatMenu({ button, label, className = "", lines, sub = false, o
   menu.setAttribute("aria-label", label);
   menu.id = `deskTabMenu${++count}`;
   const items = [];
-  const toggles = []; // each switch, and how it reads whether it is on
+  const toggles = []; // each switch and choice, and how it reads whether it is on
   for (const line of lines) {
     if (line.heading) {
       // A group's name: words, not a choice (the arrows pass over it).
@@ -100,9 +102,9 @@ export function floatMenu({ button, label, className = "", lines, sub = false, o
       }
     } else b.type = "button";
     b.tabIndex = -1;
-    b.setAttribute("role", line.toggle ? "menuitemcheckbox" : "menuitem");
+    b.setAttribute("role", line.toggle ? "menuitemcheckbox" : line.radio ? "menuitemradio" : "menuitem");
     const checked = () => Boolean(typeof line.checked === "function" ? line.checked() : line.checked);
-    if (line.toggle) {
+    if (line.toggle || line.radio) {
       b.setAttribute("aria-checked", String(checked()));
       toggles.push({ b, checked });
     }
@@ -200,7 +202,7 @@ export function floatMenu({ button, label, className = "", lines, sub = false, o
     // Over its button, it comes down onto it rather than rising (desk-panes.css).
     menu.classList.toggle("desk-tabmenu--above", place.top < at.top);
   }
-  /** Each switch says again whether it is on (a change made elsewhere). */
+  /** Each switch and choice says again whether it is on (a change made elsewhere). */
   function refresh() {
     for (const t of toggles) t.b.setAttribute("aria-checked", String(t.checked()));
   }

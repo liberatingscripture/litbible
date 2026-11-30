@@ -54,7 +54,7 @@ import { LIT_CREDIT_LINE } from "./lit-credit.mjs";
 
 /** A sheet's named colors as they print on white. */
 export const DOC_COLORS = Object.freeze({ red: "#b3261e", blue: "#1d4fb8", green: "#0f6b33", purple: "#6b3fa0", gray: "#595e57" });
-/** The highlight tints as they look on white, which is what sheets-page.css prints. */
+/** The highlight tints as they look on white, which is what sheet-copy.css prints. */
 export const DOC_MARKS = Object.freeze({ yellow: "#ffeea3", green: "#ddefb2", blue: "#cfe4ff", pink: "#ffd9e9" });
 /** A sheet's text sizes, against the text around them. */
 export const DOC_SIZES = Object.freeze({ small: 0.85, large: 1.2, larger: 1.45 });
@@ -62,7 +62,7 @@ export const DOC_SIZES = Object.freeze({ small: 0.85, large: 1.2, larger: 1.45 }
 export const HINT_SIZE = 0.8;
 /** A participant's blank: underlined no-break spaces, as Copy has always pasted it. */
 export const BLANK_SPACES = 16;
-/** The key terms box's rule, as the paper copy draws it (sheets-page.css): 0.75pt, 8pt by 10pt inside, and `gap` points of space above it. */
+/** The key terms box's rule, as the paper copy draws it (sheet-copy.css): 0.75pt, 8pt by 10pt inside, and `gap` points of space above it. */
 export const DOC_BOX = Object.freeze({ color: "1D231C", pt: 0.75, padY: 8, padX: 10, gap: 10 });
 const BOX_CSS = `border:${DOC_BOX.pt}pt solid #${DOC_BOX.color};padding:${DOC_BOX.padY}pt ${DOC_BOX.padX}pt`;
 /** One line to write on, in the plain text. */
@@ -462,7 +462,7 @@ export function scriptFont(script, heading = false) {
   return script === "hebrew" ? DOC_FONTS.hebrew : DOC_FONTS.text;
 }
 
-/** The width a code to scan prints at on the copy (sheets-page.css, .sheet-copy__code). */
+/** The width a code to scan prints at on the copy (sheet-copy.css, .sheet-copy__code). */
 export const CODE_CM = 2.3;
 
 /**

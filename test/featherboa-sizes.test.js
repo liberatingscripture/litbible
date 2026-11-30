@@ -19,6 +19,8 @@ const LATER = new Map([
   ["src/styles/pages/desk-help.css", 9],
   ["src/styles/desk-sheet-view.css", 11],
   ["src/styles/pages/sheets-page.css", 11],
+  ["src/styles/sheet-copy.css", 11],
+  ["src/styles/sheet-present.css", 11],
 ]);
 
 /** A rule a later phase redraws, wherever it is: Study's own (Phase 9), its

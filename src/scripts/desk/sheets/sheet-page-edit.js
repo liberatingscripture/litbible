@@ -11,9 +11,9 @@
 //   until then, and the address gains one when it is saved.
 // - **The page's own list and versions stand in for the editor's**: "‹ All
 //   sheets" goes to the page's list (`onList`), and Preview back to the sheet's
-//   versions (`onDone`), where the pane has "Present…" and "Print or share…".
-//   Cancel, when another tab is editing the sheet, goes back to its versions
-//   too (`onCancel`; S12, part 4).
+//   versions (`onDone`), in place of Study's row (sheet-row.js: Print…,
+//   Share…, Present, and More). Cancel, when another tab is editing the
+//   sheet, goes back to its versions too (`onCancel`; S12, part 4).
 // - **Ctrl+Z and the undo bar** start with the first editor, before it can
 //   write anything; the page never writes a record before then.
 // - Nothing here is a pane's: no LIT pane to show a passage in, and no "Add

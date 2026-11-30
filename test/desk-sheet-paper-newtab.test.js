@@ -18,7 +18,8 @@ import { readFileSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
 
-const sheet = read("../src/styles/pages/sheets-page.css");
+// The copy's own stylesheet, which /sheets and Study both load.
+const sheet = read("../src/styles/sheet-copy.css");
 
 /** How many blocks are open where `index` falls (0 is the top level). */
 function depthAt(css, index) {

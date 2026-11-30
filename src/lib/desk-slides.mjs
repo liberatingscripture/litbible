@@ -29,7 +29,7 @@
 // doesn't shrink a text box's words when a file opens; a sentence longer than
 // a slide is cut after a word. A long title is set smaller (`titlePoints`).
 //
-// The look is present mode's room screen (sheets-page.css, .present-stage):
+// The look is present mode's room screen (sheet-present.css, .present-stage):
 // dark in either theme, its words, its green for a passage's reference, its
 // colors for a sheet's own colored and highlighted words.
 
@@ -38,7 +38,7 @@ import { DOC_COLORS, DOC_FONTS, DOC_MARKS, docRuns } from "./desk-sheet-doc.mjs"
 /** The slide: 16:9, 13.333 by 7.5 inches, in EMU (914400 an inch) and inches. */
 export const SLIDE = Object.freeze({ width: 12192000, height: 6858000, inchWidth: 13.333, inchHeight: 7.5 });
 
-/** Present mode's room screen (sheets-page.css, .present-stage), as hex. */
+/** Present mode's room screen (sheet-present.css, .present-stage), as hex. */
 export const SLIDE_LOOK = Object.freeze({
   ground: "#111511",
   words: "#f2eee4",
