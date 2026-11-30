@@ -76,6 +76,8 @@
                      #   a chapter page's "Add to sheet" (desk-sheet-add,
                      #   and desk-pick, the filter of its "All sheets…"
                      #   window, which knows nothing of sheets),
+                     #   how its page lies on the editor's desk (true size,
+                     #   scaled, or reflowed: desk-sheet-page),
                      #   and its copies on paper (desk-sheet-copy, with
                      #   qr-svg.mjs, the one QR drawing), as a document
                      #   (desk-sheet-doc, the model Copy and the files

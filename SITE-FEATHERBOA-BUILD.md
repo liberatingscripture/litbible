@@ -3820,6 +3820,40 @@ Entered by the run:
   on a row in My Notebook). Other choice: a “Collections” group under the
   words field. Cost: restoring `collectionsNamed` from history.
   Recommendation: as built.
+- **Q340. A sheet's page beside a pane: the windows it needs** (ST-77;
+  `SITE-FEATHERBOA.md`, "A sheet's page"). The record estimated that the
+  page at true size beside a 320px pane needs a window about 1,450px wide
+  with the sidebar open or 1,275px folded, and at 80% about 1,280px or
+  1,110px. Measured in Chrome (d3a02d19): 1,516 and 1,375 for true size,
+  1,340 and 1,199 for 80%. The estimates left out part of the open
+  sidebar (about 248px wide, 107 folded), the page's scrollbar (15), the
+  16px Study leaves at each side, the lines between the panes (about 6),
+  and the desk's gutter (15). So the mock's 1,163px window, drawn at 86%,
+  reflows now even with the sidebar folded. Meanwhile: the record's rule
+  with the measured windows. Other choices: take back the 47px of sides
+  and gutter around the desk, which brings 80% to about 1,152px folded,
+  so the mock's window scales; or a floor of 75%, which scales the page
+  there at 76%, a step smaller than the record's floor. Recommendation:
+  as built, the record's numbers corrected; BVJ to say whether the mock's
+  window should scale.
+- **Q341. The part being typed in keeps no page breaks until it is left**
+  (d3a02d19; `src/scripts/desk/sheets/CLAUDE.md`). At true size and
+  scaled, the page is drawn as pages, a part's breaks being spacers.
+  Typing in a part takes its own breaks out at the first key that changes
+  its words, and the part runs on where it falls, past a page's foot if
+  it must, until focus leaves it; then the page is laid out again. So no
+  spacer moves under the caret, and the browser's undo meets the words as
+  they were left. Meanwhile: that. Other choice: lay the page out again at
+  each pause in typing, which moves words under the caret whenever a line
+  crosses a page's foot. Recommendation: as built.
+- **Q342. The colophon names Literata** (TY-11, SH-16; `src/pages/CLAUDE.md`,
+  "The colophon"). The page follows the code, and a sheet's words can now
+  be set in Literata, which the page's test had held off it as a face no
+  longer used. Its credits now name “Literata (for a sheet’s words)”
+  under the SIL Open Font License, and “Why no serif for reading?” ends:
+  “Serifs stay in headings, where they are short and large, and on a sheet
+  made in Study whose maker chooses Literata, a serif, for its words.”
+  Recommendation: as built, for BVJ to read the words.
 
 ## Questions answered before the run
 

@@ -30,10 +30,16 @@ test("every face the page names is one the site serves, under its token", () => 
       assert.match(tokens, new RegExp(`${token}:\\s*"${family}"`), `${token} starts with ${family}`);
     }
   }
+  // A sheet's serif, declared beside the sheet alone (TY-11, SH-16).
+  assert.ok(page.includes("Literata"), "the page names Literata");
+  assert.ok(
+    readFileSync(join(repo, "src/styles/desk-sheet-view.css"), "utf8").includes('font-family: "Literata Variable"'),
+    "desk-sheet-view.css serves Literata Variable",
+  );
 });
 
 test("the page names no face the site no longer uses", () => {
-  for (const gone of ["Inter", "Crimson", "Literata", "Playpen"]) {
+  for (const gone of ["Inter", "Crimson", "Playpen"]) {
     assert.ok(!new RegExp(`\\b${gone}\\b`).test(page.replace(/^---[\s\S]*?---/, "")), `${gone} is not named`);
   }
 });
@@ -76,6 +82,7 @@ test("the licenses it names: the faces' packages are OFL, the icons are Lucide's
     "@fontsource-variable/source-sans-3",
     "@fontsource-variable/atkinson-hyperlegible-next",
     "@fontsource/opendyslexic",
+    "@fontsource-variable/literata",
     "@fontsource-variable/noto-sans-hebrew",
     "@fontsource/cardo",
   ]) {

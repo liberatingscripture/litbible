@@ -589,7 +589,7 @@ run's best reading, entered in the plan's queue with what was done.
 | TY-08 | Hebrew in sans text: Noto Sans Hebrew, as today | 1 | Kept: a footnote with Hebrew still draws it in Noto Sans Hebrew | built (c1bb5383, kept) |
 | TY-09 | Greek and Hebrew in Fraunces: Cardo, as today | 1 | Kept: Greek inside a Fraunces heading draws in Cardo | built (c1bb5383, kept) |
 | TY-10 | Paper (a printed chapter or introduction, handouts, a sheet's paper copy, its slides) and the verse image: the same as the screen, Fraunces headings and Source Sans 3 text (a Read View book's print goes with Read View, WB-44) | 8, 11 | PDFs of a chapter, an intro, and a sheet; the slides; the verse image's fonts | printing and the handouts built (4c6c2447), the verse image (60952c32): PDFs of John 1 and John's introduction in Fraunces headings and Source Sans 3 text; a sheet's paper copy and slides with Phase 11 |
-| TY-11 | A sheet's serif, a leader's choice for a handout's words: Literata, in place of Crimson Text | 11 | Style's serif draws Literata in the editor, the PDF, and the phone's viewer | open |
+| TY-11 | A sheet's serif, a leader's choice for a handout's words: Literata, in place of Crimson Text | 11 | Style's serif draws Literata in the editor, the PDF, and the phone's viewer | built (571192f0): declared in `desk-sheet-view.css` alone, so the editor, the paper, and a phone's shared sheet draw a stored “Serif” in it; the colophon credits it (Q342) |
 | TY-12 | Source Sans 3 is set larger than Inter (about 20.2px matches Inter's 18px), so the change is never the family name alone | 1 | Measure x-heights of the refit sizes against Inter's at the old sizes | built (c1bb5383); Q11 |
 | TY-13 | `--ch` is per face, so Source Sans 3 gets its own, and the reading measure is checked again in it | 1 | `test/featherboa-css-rules.test.js` (`--ch`, never `ch`); count characters a line per face and size | built (c1bb5383) |
 | TY-14 | Fraunces loads as its variable font (`@fontsource-variable`), in place of the static 400 and 500 | 1 | `global.css` loads the variable files only; the package's axes checked | built (c1bb5383); a cut file after OP-01 (Q8, BVJ's yes) |
@@ -637,7 +637,7 @@ run's best reading, entered in the plan's queue with what was done.
 | SU-06 | No ornament: the sunshine bar over titles goes | 1 | No title carries a bar | built (63d07ac0, c1bb5383): no title carries a bar |
 | SU-07 | No ornament: the Marks go | 0, 1 | Grep: no Marks markup or rule | built (63d07ac0) |
 | SU-08 | No ornament: the emblem watermark (Site 2.0's 404 and forms) goes | 0, 7 | The 404, Contact, and App support pages show no watermark | built (63d07ac0) |
-| SU-09 | One exception: a sheet's page in its editor sits on a tinted desk | 11 | A sheet at 1440: a white page on a tinted desk | open |
+| SU-09 | One exception: a sheet's page in its editor sits on a tinted desk | 11 | A sheet at 1440: a white page on a tinted desk | built (d8d96e1a): the desk, a tinted surface, holds the white page at the paper's size |
 | SU-10 | The stage badge stays while Study is in a stage (“It's not a decoration. It's information.”) | 9 | The badge shows while `DESK_STAGE` is set | Study's built (426417d0): the stage badge only at the sidebar's foot; the Read page's panel with Phase 10 (Q266) |
 | SU-11 | The badge's place: once, at the foot of the Study sidebar (NX-24) | 9 | The badge appears only at the sidebar's foot | Study's built (426417d0): the stage badge only at the sidebar's foot; the Read page's panel with Phase 10 (Q266) |
 | SU-12 | The badge's word turns from “preview” to “beta” at the public opening (`STUDY-DESK.md`, "Launching") | 14 | `DESK_STAGE` reads “beta” at Phase 14 | open |
@@ -1132,8 +1132,8 @@ run's best reading, entered in the plan's queue with what was done.
 | OS-18 | The green bar goes; the emblem is the green | 8 | The same image | built (60952c32) |
 | OS-19 | Inter leaves the image | 8 | `test/featherboa-fonts.test.js` covers `verse-image.js` | built (60952c32): the fonts test's `LATER` map no longer lists it |
 | OS-20 | The rest stays: Ink and Paper, Square and Story (Story the same layout, taller), the one button that asks each question in turn, the text as large as fits down to a readable floor, and nothing stored | 8 | Kept: each choice makes an image | built (60952c32): Ink and Paper take Featherboa's two colors (Q22); the readable floor kept |
-| OS-21 | A sheet printed from Study uses this same page: the same head, faces, and footer | 8, 11 | PDFs of a sheet's two copies | Phase 8's part built (4c6c2447): the head, faces, and footer a sheet's paper will share (`printPageCss` takes any head); a sheet's two copies with Phase 11 |
-| OS-22 | Leader and participant copies differ in content, never in look | 11 | The same two PDFs | open |
+| OS-21 | A sheet printed from Study uses this same page: the same head, faces, and footer | 8, 11 | PDFs of a sheet's two copies | Phase 8's part built (4c6c2447); a sheet's paper, Copy, saved files, and slides take the screen's faces (571192f0); PDFs of the two copies still to check |
+| OS-22 | Leader and participant copies differ in content, never in look | 11 | The same two PDFs | built on screen (d8d96e1a): the copies bar's two copies differ in what they hold (the participant's leaves out Leader only parts, answers, and the leader's line, and draws a blank as its line); PDFs still to check |
 
 ## Four places: the header (HD)
 
@@ -1326,7 +1326,7 @@ run's best reading, entered in the plan's queue with what was done.
 | ID | Decision | Phase | Check | State |
 |---|---|---|---|---|
 | SH-01 | The editor is the page: a sheet is edited as it prints, at the paper's proportions (Letter or A4), its parts set as they print rather than as cards | 11 | A sheet alone at 1920, in Letter and in A4 | open |
-| SH-02 | The page sits on a tinted desk, the one exception to “Surfaces” | 11 | Covered by SU-09 | open |
+| SH-02 | The page sits on a tinted desk, the one exception to “Surfaces” | 11 | Covered by SU-09 | built (d8d96e1a), as SU-09 |
 | SH-03 | The page stays white paper in either theme, as today | 11 | Kept: a sheet in Night | open |
 | SH-04 | Where the pane holds the paper's width, the page shows as pages, broken where print will break it (today's print layout, BVJ 2026-11-10) | 11 | A three-page sheet: the breaks match its PDF | open |
 | SH-05 | In a narrower pane the page fits the pane with its words at their true size and no page breaks drawn, rather than shrinking the type | 11 | With ST-57: a sheet beside a pane at 1163 | open |
@@ -1340,11 +1340,11 @@ run's best reading, entered in the plan's queue with what was done.
 | SH-13 | The bar shows whenever a part has the cursor, not only over a selection | 11 | Click into a part without selecting | open |
 | SH-14 | Tab from the text reaches the bar, and it never covers the words being chosen | 11 | Tab from a part's text; select its first line | open |
 | SH-15 | The bar replaces today's toolbar under the part (SH5-6) | 11 | No toolbar under a part | open |
-| SH-16 | Style's fonts are Source Sans 3 (the default), Literata, Fraunces, and Atkinson Next; Literata is the serif BVJ kept for a sheet's words, the site's reading face staying sans | 11 | Style's font menu; Literata loads only on a sheet | open |
-| SH-17 | “Sans” (Inter) and “Handwriting” (Playpen Sans) leave the format's set | 11 | Style's menu lists neither | open |
-| SH-18 | A stored one, which only the preview's sheets can hold, shows in the default face | 11 | A sheet with stored “Sans” text | open |
-| SH-19 | A stored “Serif” is drawn in Literata | 11 | A sheet with stored “Serif” text | open |
-| SH-20 | This changes the set in `STUDY-DESK-FORMAT.md` (“can grow later … but never shrink”) when it is built | 11 | `STUDY-DESK-FORMAT.md` changed in the same commit, with a note for BDR | open |
+| SH-16 | Style's fonts are Source Sans 3 (the default), Literata, Fraunces, and Atkinson Next; Literata is the serif BVJ kept for a sheet's words, the site's reading face staying sans | 11 | Style's font menu; Literata loads only on a sheet | built (571192f0): each named and drawn in its own face |
+| SH-17 | “Sans” (Inter) and “Handwriting” (Playpen Sans) leave the format's set | 11 | Style's menu lists neither | built (571192f0); Playpen Sans and its package are gone |
+| SH-18 | A stored one, which only the preview's sheets can hold, shows in the default face | 11 | A sheet with stored “Sans” text | built (571192f0): the sanitizer drops it, its words show in the default face, and the next edit writes it without; a copy or a restore cleans it too (abcd50fb) |
+| SH-19 | A stored “Serif” is drawn in Literata | 11 | A sheet with stored “Serif” text | built (571192f0) |
+| SH-20 | This changes the set in `STUDY-DESK-FORMAT.md` (“can grow later … but never shrink”) when it is built | 11 | `STUDY-DESK-FORMAT.md` changed in the same commit, with a note for BDR | built (571192f0): `STUDY-DESK-FORMAT.md` says the set shrank once, before any app read a sheet; `STUDY-DESK-FOR-THE-APPS.md` carries the note for BDR |
 | SH-21 | “Leader's copy” and “Participant's copy,” everywhere on screen: the copy tabs, the page's title, Copy's status, a saved file's properties, and the Share dialog's choice (undoing half of E95) | 11 | `test/featherboa-labels.test.js`; each place | open |
 | SH-22 | The paper keeps the other half: the leader's says “Leader's copy,” and the participant's says nothing | 11 | PDFs of both copies | open |
 | SH-23 | “Key terms box” becomes “Key terms” in the Add row | 11 | The Add row | open |
@@ -1356,13 +1356,13 @@ run's best reading, entered in the plan's queue with what was done.
 | SH-29 | The template's longer description stays a notice in the editor (E84) | 11 | Kept: a new sheet from a template | open |
 | SH-30 | The room's screen stays dark in either theme, with today's strip: ‹ ›, Reveal, Footnotes, Blank, the screen count, Presenter view, and Close | 11 | Kept: `test/desk-present.test.js` green | open |
 | SH-31 | The presenter view and its minutes are kept | 11 | Kept: open Presenter view | open |
-| SH-32 | Present's words are Source Sans 3 and its titles Fraunces, as on paper (the drawing set the verses in Literata) | 11 | Present a sheet: the computed faces | open |
-| SH-33 | A blank stays covered until it is revealed (the drawing's gray would let the room read it) | 11 | Present a sheet with a blank | open |
-| SH-34 | The License card and the commercial check (E94) | 11 | Kept: `test/desk-sheet-commercial-confirm.test.js` green | open |
+| SH-32 | Present's words are Source Sans 3 and its titles Fraunces, as on paper (the drawing set the verses in Literata) | 11 | Present a sheet: the computed faces | built (571192f0) |
+| SH-33 | A blank stays covered until it is revealed (the drawing's gray would let the room read it) | 11 | Present a sheet with a blank | held (571192f0): covered until revealed, as it was; a test of it still to add |
+| SH-34 | The License card and the commercial check (E94) | 11 | Kept: `test/desk-sheet-commercial-confirm.test.js` green | kept: the card under the page (d8d96e1a); the test green after 11a |
 | SH-35 | The “what prints” notice | 11 | Kept: the notice on a sheet | open |
-| SH-36 | Sharing and its dialog, with “Include the answer key” | 11 | Kept: `test/desk-sheet-share.test.js` green | open |
+| SH-36 | Sharing and its dialog, with “Include the answer key” | 11 | Kept: `test/desk-sheet-share.test.js` green | kept: the test green after 11a |
 | SH-37 | “Import into my notebook” as a shared sheet's one filled button | 11 | Kept: open a shared link | open |
-| SH-38 | The warning when another tab has the sheet open | 11 | Kept: `test/desk-audit8-dom-sheet-conflict.test.js` green | open |
+| SH-38 | The warning when another tab has the sheet open | 11 | Kept: `test/desk-audit8-dom-sheet-conflict.test.js` green | kept: the test green after 11a |
 | SH-39 | Undo | 11 | Kept: Ctrl+Z after an edit | open |
 | SH-40 | The Sheets tour (E63) is rewritten for the new page | 11, 13 | `test/desk-sheet-tour.test.js` rewritten; run the tour | open |
 | SH-41 | A shared sheet takes every Featherboa decision the rest of the site does | 11 | Covered by the rows below | open |
@@ -1455,7 +1455,7 @@ run's best reading, entered in the plan's queue with what was done.
 | ST-74 | The Notebook is a place, not the Notes tab on “Everything”: choosing a note takes the LIT tab beside it to the note's verse, and with one pane it opens the second | 10 | Choose a note with one pane and with two | built (664b4526): a plain choice takes the LIT tab beside to the verse, and with one pane opens the second (`showPassage`) |
 | ST-75 | The rule for a LIT tab sharing the list's pane goes | 10 | Covered by ST-74 | built (664b4526): covered by ST-74 |
 | ST-76 | When the commands for what is chosen don't fit the pane, the count goes first, then “Add to collection…” and “Label…” move into More | 10 | Narrow the Notebook's pane with rows chosen | built (664b4526): `foldRow`: the count first, then Add to collection… and Label… into More |
-| ST-77 | A sheet's page at true size with a pane beside it (320px) needs a window about 1,450px wide with the sidebar open or 1,275px folded; at 80%, about 1,280px or 1,110px | 11 | Measure at 1,450 and 1,275 (true size) and 1,280 and 1,110 (80%), the sidebar open and folded | open |
+| ST-77 | A sheet's page at true size with a pane beside it (320px) needs a window about 1,450px wide with the sidebar open or 1,275px folded; at 80%, about 1,280px or 1,110px | 11 | Measure at 1,450 and 1,275 (true size) and 1,280 and 1,110 (80%), the sidebar open and folded | measured (d3a02d19): true size needs 1,516px with the sidebar open and 1,375px folded, 80% needs 1,340px and 1,199px, 60 to 100px more than the estimates (Q340) |
 
 ## The Greek (GK)
 
