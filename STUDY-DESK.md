@@ -5377,9 +5377,9 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
           The format already names the store's revision as
           the tiebreaker; it never said how. **Claude proposes that the row
           the service holds wins an exact tie**, written into the format's
-          "Clocks" as a proposal. **BVJ has not decided it, and it is for
-          BDR to confirm**; a vector for it needs the vectors to carry a
-          tiebreak, which they don't yet.
+          "Clocks" as a proposal. **Decided: BDR chose it on 2026-11-29,
+          and BVJ on 2026-11-30** (under “Decisions”); a vector for it
+          needs the vectors to carry a tiebreak, which they don't yet.
      - **For step 4g, the connector** (Claude's notes; the first comes
        from the tests, the rest are worked out and untested, since the
        tests model devices trading copies and not a service):
@@ -5470,8 +5470,8 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      (production's address, `notebook.litbible.net`), and 71; yes to
      Turnstile on the website's sign-in page (68), which step 4h
      builds; “ask BDR” on 61, 65, 67, 70, 73, and the rest of 68; no
-     answer yet on 62. **Still BVJ's**: whether and when production is
-     deployed (the service's README, “Production”). **What was not
+     answer yet on 62 (**yes on 2026-11-30**, under “Decisions”).
+     **Still BVJ's**: whether and when production is deployed (the service's README, “Production”). **What was not
      built**: bot protection at sign-up, which needs the sign-in page of
      4h (“Still open,” 68); and handling Apple's server-to-server
      notifications (73). **What waited on the preview as it merged**:
@@ -6348,7 +6348,8 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      opening with passkeys alone is no longer an option. On the service in
      the preview for the iOS app, Apple since 2026-11-27 and Google since
      2026-11-28; Apple's claims, code, and keys passed from an iPhone on
-     2026-11-28, and its revoke hasn't run. **The website's Google button,
+     2026-11-28, and its revoke ran from the iOS app on 2026-11-29
+     (`STUDY-DESK-FOR-THE-APPS.md`, ask 12). **The website's Google button,
      still to do** (planned 2026-11-28; whose each step is):
      1. **Be a test user** (BDR): add BVJ to the consent screen's test
         users, since it is in Testing. If it is to be tried on the dev
@@ -6372,8 +6373,12 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
         verification (2 to 3 business days), and move it to Production;
         the Android app's client id joins `GOOGLE_CLIENT_IDS`.
      Apple's web button follows the same steps once BDR makes a Services ID
-     with the same two return addresses, and Apple's revoke is tried from
-     the iOS app first. **BDR's new Apple key** comes before production.
+     with the same two return addresses. **BDR's new Apple key** comes
+     before production.
+     **Android's Apple sign-in** (BVJ, 2026-11-30, under “Decisions”):
+     a third return address on the Services ID,
+     `https://litbible.net/app/sign-in/apple/` (BDR), and a small page at
+     that path on the website (Claude, a PR). Not built.
    - **The spare key, built** (a Fable session; SK1 to SK5, below), with
      its secret typed by BVJ for each environment and two-step sign-in
      required of every member of the Cloudflare account (BVJ). **SK1 is
@@ -6456,7 +6461,9 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      removing the reader's devices or taking over their entries (101).
      **100 and 101 were put to BVJ that day, and BVJ took the pick for
      each** (under “Decisions,” 2026-11-29). The apps' entry is dated
-     2026-11-29, with ask 24.
+     2026-11-29, with ask 24. **BVJ took the other picks as written on
+     2026-11-30** (under “Decisions,” that day), all but 95's question of
+     an offline copy, which is SK3's.
    - **SK2. The reference and the vectors, version 5**
      (`src/lib/desk-crypto.mjs`, `test/fixtures/notebook-crypto-vectors.json`):
      the service's holder sealed and opened, with its checks. With SK1 if
@@ -8924,6 +8931,43 @@ split itself is still a proposal BVJ worked within but hasn't confirmed.
   values, so themes, print and contrast decide how they look, and a
   reader's accessibility font still wins on screen. Left out: images and
   tables. The set can grow later but never shrink.
+
+### 2026-11-30 (four yeses: draft 3's other picks, a waiting request, an exact tie, and Android's address for Apple)
+
+**Four calls left open for BVJ, each with a pick or a proposal, and each
+already answered by BDR's side.** BVJ, to the list as Claude put it:
+“1, yes / 2, yes / 3, yes / 4, yes.”
+
+1. **The encryption spec's draft 3, the rest of its picks**
+   (`STUDY-DESK-ENCRYPTION.md`, “Still open,” 94 to 99 and 102 to 110):
+   **as written**, with the numbers in them. So the service's secret is
+   replaced only for a reason (95), a session is handed the key only
+   within ten minutes of signing in (97), the record of hand-overs keeps
+   the newest 20 for 90 days (98), no client offers a recovery code under
+   the default (106), and the removal screen's words for the default are
+   the spec's (107). **Still BVJ's**: whether a copy of the service's
+   secret is kept offline (95), which step SK3 asks. BDR said “OK as
+   written” to 94 to 109 on 2026-11-29.
+2. **What a waiting request says** (the spec's “Still open,” 62): the six
+   facts, `what`, `asked`, `due`, `platform`, `through`, and `mine`,
+   answered to every session of the account. BDR said on 2026-11-29 that
+   the six are enough.
+3. **An exact tie under sync**: the row the service holds wins against a
+   device's own copy (the format's “Clocks”; step 4d's proposal, which
+   step 4g built as `SERVICE_WINS_TIE`). BDR chose the same on
+   2026-11-29. No vector carries it yet.
+4. **Android's return address for Sign in with Apple**:
+   `https://litbible.net/app/sign-in/apple/`, a third return address on
+   the website's Services ID, beside `/account/` and `/delete-account/`.
+   It needs a small page at that path on the website for a browser that
+   lands there by mistake (Android's note: no script, reads nothing after
+   the `#`, `noindex`, out of the sitemap and every menu). **The page is
+   not built**; it is on “Before accounts open,” with Apple.
+
+Nothing is built by these. 2 and 3 change no words of the spec's
+interface, and 1 and 4 are for steps SK2 to SK5 and the Apple bullet of
+“Before accounts open.” BDR's side is told in `STUDY-DESK-FOR-THE-APPS.md`
+(the entry of this date, “BVJ's four yeses”).
 
 ### 2026-11-30 (the lawyer questions: three picks that change earlier decisions)
 

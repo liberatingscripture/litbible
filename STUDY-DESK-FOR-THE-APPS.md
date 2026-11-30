@@ -177,7 +177,8 @@ because nothing carried them there. This file is what carries them now.
        the apps settle such a tie another way, or would rather.
     **BDR answered parts 2 and 3** (2026-11-29, the entry “BDR's answers to
     the calls left for BDR”): tell the reader and keep syncing, and the
-    service's copy wins a tie.
+    service's copy wins a tie. **BVJ chose the same tie rule on
+    2026-11-30** (the entry “BVJ's four yeses”).
 12. **BDR, what the service needs from your Apple and Google accounts
     before either sign-in can be turned on** (asked 2026-11-24 with
     sign-in, the first entry below; the spec's “Still open,” 41). Both
@@ -235,7 +236,9 @@ because nothing carried them there. This file is what carries them now.
     - **Android's return address for Apple, proposed** (2026-11-29, the
       entry “from the apps” in the list below):
       `https://litbible.net/app/sign-in/apple/`, a third address on the
-      Services ID, with a small page there. **For BVJ.**
+      Services ID, with a small page there. **BVJ, 2026-11-30: yes** (the
+      entry “BVJ's four yeses” below). BDR adds it when the Services ID
+      is made; the page is the website's, and not built yet.
 13. **The eighteen choices sign-in had to make** (asked 2026-11-24, the
     first entry below): `STUDY-DESK-ENCRYPTION.md`, “Still open,” 41 to
     58. Every one was the website's Claude's. **BVJ has said yes to
@@ -324,7 +327,8 @@ because nothing carried them there. This file is what carries them now.
     number here.
     **BDR answered all but 62** (2026-11-29, the entry “BDR's answers to the
     calls left for BDR”). **62 since** (the first of BDR's entries of that
-    date): the six facts are enough.
+    date): the six facts are enough. **BVJ said yes to 62 on 2026-11-30**
+    (the entry “BVJ's four yeses”), so all fifteen are answered.
 15. **The page for deleting an account** (asked 2026-11-24):
     `src/pages/delete-account.astro`, live at
     `https://litbible.net/delete-account/` since 2026-11-24. You
@@ -531,10 +535,14 @@ because nothing carried them there. This file is what carries them now.
     **BDR answered 94 to 109** (2026-11-29, the first of BDR's entries of
     that date): 100 and 101 confirmed, the rest as written, and iOS's words
     for 101. **Both apps answered 101, 109, and 110** (the entry after it),
-    and ask for some sentences and six vectors.
+    and ask for some sentences and six vectors. **BVJ took 94 to 99 and 102
+    to 110 as written on 2026-11-30** (the entry “BVJ's four yeses”), so
+    you and BVJ agree on every pick from 94 to 109. The sentences, and the
+    six vectors for 110, are still to be written in.
 25. **What Fable's research on the legal questions asks of the apps**
-    (asked 2026-11-30, the first entry below; research, not legal advice;
-    the full text is `STUDY-DESK-LEGAL-RESEARCH.md`, by question number).
+    (asked 2026-11-30, the entry of that date on the legal questions;
+    research, not legal advice; the full text is
+    `STUDY-DESK-LEGAL-RESEARCH.md`, by question number).
     Nine things, answered by number here. **BVJ decided 1 and 5 on
     2026-11-30** (yes to both), since each changes an earlier decision;
     the rest are Fable's recommendations, which BVJ follows. All nine are
@@ -567,6 +575,36 @@ because nothing carried them there. This file is what carries them now.
        (question 14).
 
 ## The list
+
+### 2026-11-30, BVJ's four yeses: draft 3's other picks, 62, the tie, and Android's address for Apple
+
+**BVJ answered four calls that BDR's side had already answered**, each
+with a yes to the pick or proposal as it stood (“1, yes / 2, yes / 3, yes
+/ 4, yes”; `STUDY-DESK.md`, “Decisions,” 2026-11-30, “four yeses”). Docs
+only: nothing is built, and nothing the apps were told to build changes.
+
+1. **Draft 3's other picks** (ask 24): 94 to 99 and 102 to 110, **as
+   written**, with the numbers in them: the service's secret replaced only
+   for a reason (95), the ten minutes (97), the newest 20 hand-overs for
+   90 days (98), no recovery code offered under the default (106), and the
+   removal screen's words (107). With BVJ's 100 and 101 of 2026-11-29, BVJ
+   has now taken every pick in draft 3. One question in 95 is still BVJ's
+   and changes nothing for the apps: whether a copy of the service's secret
+   is kept offline. **The sentences the apps asked for (95, 97, 98, 101,
+   109) and the six vectors (110) are not written in yet.**
+2. **62, what a waiting request says** (ask 14): yes, the six facts,
+   answered to every session. It matches BDR's answer.
+3. **An exact tie under sync** (ask 11, part 3): yes, the row the service
+   holds wins against a device's own copy. It matches BDR's answer. No
+   vector carries it yet.
+4. **Android's return address for Apple** (ask 12):
+   **yes, `https://litbible.net/app/sign-in/apple/`.** BDR adds it as the
+   third return address when the Services ID is made, beside `/account/`
+   and `/delete-account/`. The small page at that path is the website's
+   (Android's note: no script, reads nothing after the `#`, `noindex`, out
+   of the sitemap and every menu), and **it is not built yet**. Whether
+   `assetlinks.json` needs a line still waits on Android's first device
+   run, as Android's note said.
 
 ### 2026-11-30, Fable's research on the legal questions: what the apps act on
 
@@ -784,6 +822,8 @@ picked something, the entry above says so.
   at `f40a1ea2`, and it does. iOS says the website's change of key then
   stops; BDR's Claude didn't check that part.
 - **A page at `/app/sign-in/apple/`**, if BVJ agrees to the address.
+  (**BVJ agreed on 2026-11-30**, the entry “BVJ's four yeses”; the page
+  is not built yet.)
 
 **iOS on draft 3.**
 
