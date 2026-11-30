@@ -78,14 +78,27 @@
    the stage; queue Q282) on the showing season's band. White is their
    ink there: at full strength at rest, so the words keep the band's own
    contrast (the second ink's 78% falls under 4.5:1 on Christmas's red by
-   day), the underline of the one showing white, and a pointer's wash a
-   tenth of white, the most that keeps 4.5:1 on that red. */
+   day), and the underline of the one showing white. A tab pointed at is
+   shaded, not lit (BDR, 2026-11-30, queue Q278): by day a tenth of black,
+   the band a step deeper as its foot is, so white words gain contrast
+   there (5.5 to 1 on Easter's gold, where a tenth of white measured 3.9,
+   and a white wash faint enough to keep 4.5, about 1.5%, can't be seen);
+   after dark, where a shade of the near-black bands wouldn't show, a
+   tenth of white, which keeps every band above 9 to 1. */
 .apps .church-year__chips {
   --color-text: #FFFFFF;
   --color-text-rgb: 255, 255, 255;
   --text-2-alpha: 1;
   --text-3-alpha: 1;
   --color-press: #FFFFFF;
+  --color-tint: rgba(0, 0, 0, 0.1);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .apps .church-year__chips {
+    --color-tint: rgba(255, 255, 255, 0.1);
+  }
+}
+:root[data-theme="dark"] .apps .church-year__chips {
   --color-tint: rgba(255, 255, 255, 0.1);
 }
 

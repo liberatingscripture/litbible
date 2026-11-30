@@ -132,8 +132,15 @@ templates hold no copy at all: **never write a word back into a component.**
   palette is a change here too. **Easter's band is a darker web gold,
   `#946F00`** (BDR, 2026-11-29, queue Q278), where the app's gold
   (`#A67C00`, still the season's own color) measured 3.8 to 1 under white:
-  4.6 at rest, and 3.9 under a pointed season's wash, the page's one known
-  miss; `prefers-contrast: more` swaps in the app's high-contrast amber.
+  4.6 at rest; `prefers-contrast: more` swaps in the app's high-contrast
+  amber. **A season's tab pointed at shades the band by day and lights it
+  after dark** (BDR, 2026-11-30, Q278: "soften the pointed-at look so white
+  words pass there too"; `apps-site.css`, litbible's own): a tenth of black
+  by day, 5.5 to 1 on the gold where a tenth of white measured 3.9 and a
+  white wash faint enough to pass (about 1.5%) couldn't be seen, and a
+  tenth of white on the near-black night bands, over 9 to 1. So every band
+  passes, by day and by night, at rest and pointed at
+  (`test/featherboa-apps.test.js`).
 - **The seasons' carousel makes one pass, then rests on the last season**
   (BDR, 2026-11-29, queue Q279; nothing loops, MO-07). The pointer pauses
   it; a press on a season or keyboard focus among them ends it, so a reader

@@ -11,8 +11,8 @@
 // - the controls are the kit's, by the class names apps.astro passes;
 // - the way to App support is litbible.net's own line, outside the mirror;
 // - white words on the season bands, where the seasons' tabs lie, reach
-//   4.5:1, but on Easter's gold by day under a pointed season's wash
-//   (BDR's web gold, 3.9:1 there and 4.6:1 at rest; queue Q278).
+//   4.5:1 by day and by night, at rest and with a tab pointed at, which
+//   shades the band by day and lights it after dark (BDR, queue Q278).
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -177,7 +177,12 @@ const ratio = (a, b) => {
   return (hi + 0.05) / (lo + 0.05);
 };
 const WHITE = [255, 255, 255];
-const over = (base, alpha) => base.map((v) => v * (1 - alpha) + 255 * alpha);
+/** A wash written rgba(r, g, b, a): its ink and its strength, or null. */
+const wash = (value) => {
+  const m = /^rgba\((\d+), (\d+), (\d+), ([\d.]+)\)$/.exec(value ?? "");
+  return m && { ink: m.slice(1, 4).map(Number), alpha: Number(m[4]) };
+};
+const over = (base, { ink, alpha }) => base.map((v, i) => v * (1 - alpha) + ink[i] * alpha);
 
 /** The band colors apps.css gives by day (on .apps) and by night (the reader's Dark). */
 function bands() {
@@ -193,33 +198,43 @@ function bands() {
   return { day, night };
 }
 
-test("white words on the season bands reach 4.5:1, at rest and pointed at, but Easter's gold by day", () => {
+test("white words on the season bands reach 4.5:1, by day and by night, at rest and pointed at", () => {
   // The tabs' row pins the kit's inks to white at full strength, and the
-  // pointer's wash to a tenth of white (apps-site.css).
+  // pointer's wash to a tenth of black by day and of white after dark, by
+  // both of the site's mechanisms (apps-site.css).
   const row = new Map();
-  for (const d of declarations(read(SITE))) if (d.context.at(-1) === ".apps .church-year__chips") row.set(d.prop, d.value);
+  const dark = { os: null, chosen: null };
+  for (const d of declarations(read(SITE))) {
+    const where = d.context.join(" ");
+    if (where === ".apps .church-year__chips") row.set(d.prop, d.value);
+    else if (d.prop !== "--color-tint") continue;
+    else if (where === '@media (prefers-color-scheme: dark) :root:not([data-theme="light"]) .apps .church-year__chips') dark.os = d.value;
+    else if (where === ':root[data-theme="dark"] .apps .church-year__chips') dark.chosen = d.value;
+  }
   assert.equal(row.get("--color-text-rgb"), "255, 255, 255");
   assert.equal(row.get("--text-2-alpha"), "1", "a tab's words at rest are full white");
   assert.equal(row.get("--color-press"), "#FFFFFF");
-  const wash = Number(/^rgba\(255, 255, 255, ([\d.]+)\)$/.exec(row.get("--color-tint") ?? "")?.[1]);
-  assert.ok(wash > 0 && wash <= 0.1, "the pointer's wash keeps 4.5:1 on Christmas's red");
+  // BDR, 2026-11-30 (queue Q278): softened so white words pass there too.
+  // By day a white wash faint enough to keep 4.5:1 on Easter's gold (about
+  // 1.5%) can't be seen, so a tab pointed at is shaded instead.
+  const byDay = wash(row.get("--color-tint"));
+  assert.deepEqual(byDay?.ink, [0, 0, 0], "by day a tab pointed at is shaded, never lit");
+  assert.ok(byDay.alpha > 0 && byDay.alpha <= 0.1);
+  assert.equal(dark.os, dark.chosen, "after dark both mechanisms give the same wash");
+  const byNight = wash(dark.chosen);
+  assert.deepEqual(byNight?.ink, [255, 255, 255], "after dark a tab pointed at is lit, since a shade of the near-black bands wouldn't show");
+  assert.ok(byNight.alpha > 0);
 
   const { day, night } = bands();
   assert.equal(Object.keys(day).length, 5);
   assert.equal(Object.keys(night).length, 5);
-  // BDR chose a web gold, #946F00 (queue Q278): 4.6:1 under white at rest,
-  // 3.9:1 under a pointed season's wash.
-  const KNOWN = new Set(["day easter"]);
-  assert.equal(day.easter, "#946F00");
-  assert.ok(ratio(WHITE, hex(day.easter)) >= 4.5, "Easter's band passes at rest");
+  assert.equal(day.easter, "#946F00", "BDR's web gold (queue Q278)");
   const bad = [];
-  for (const [when, set] of Object.entries({ day, night })) {
+  for (const [when, set, pointed] of [["day", day, byDay], ["night", night, byNight]]) {
     for (const [season, value] of Object.entries(set)) {
       const band = hex(value);
-      const worst = Math.min(ratio(WHITE, band), ratio(WHITE, over(band, wash)));
-      const key = `${when} ${season}`;
-      if (KNOWN.has(key)) assert.ok(worst < 4.5, `${key} passes now: take it out of KNOWN`);
-      else if (worst < 4.5) bad.push(`${key} ${value}: ${worst.toFixed(2)}:1`);
+      const worst = Math.min(ratio(WHITE, band), ratio(WHITE, over(band, pointed)));
+      if (worst < 4.5) bad.push(`${when} ${season} ${value}: ${worst.toFixed(2)}:1`);
     }
   }
   assert.deepEqual(bad, []);

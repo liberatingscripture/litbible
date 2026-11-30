@@ -3338,6 +3338,17 @@ Entered by the run:
   app's gold and `prefers-contrast: more` the amber; white on it is 4.6:1
   at rest and 3.9:1 under a pointed season's wash, which the apps test
   keeps as the page's one known miss.
+  **BDR** (2026-11-30, on PR #736): keep the web gold, and soften the
+  pointed-at look so white words pass there too. A white wash that keeps
+  4.5:1 on the gold is about 1.5%, too faint to see, so the pointed-at
+  look is a shade by day instead (`apps-site.css`): a tenth of black, the
+  band a step deeper as its foot is, which gives white words 5.5:1 on the
+  gold and more on every other band; after dark, where a shade of the
+  near-black bands wouldn't show, a tenth of white as before (over 9:1).
+  Every band now passes by day and by night, at rest and pointed at, and
+  the apps test holds them all with no known miss. Other choice: no wash,
+  a hairline ring of white around the tab pointed at. As built; BVJ looks
+  on the preview.
 - **Q279. The seasons' carousel cycles without end** (AP-29; MO-07). It
   moves on every 3.8 seconds while the page is open (resting when pointed
   at, off screen, and with reduced motion); the record says nothing
