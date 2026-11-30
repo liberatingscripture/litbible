@@ -60,7 +60,6 @@ const PLAIN = [
   // A margin note's controls (its row, Edit, "N more notes" and the circle)
   // carry the kit's classes in their markup since Featherboa's Phase 5
   // (notes-margin.js), so they are in no list.
-  ".desk-np__more",
   ".desk-mine__add",
   ".desk-editor__cancel",
   ".desk-greek__goto",
@@ -137,7 +136,7 @@ test("no desk rule paints a control's edge, fill or shadow, a modifier's include
   // The kit's names are read at a class's weight, so a modifier or a second
   // class on the same button (.desk-flag--row, .desk-pin--glyph) would draw
   // over the kit unseen by the kit's own test, which knows controls by name.
-  // A control is a name's subject: in `.desk-np__ask button` the box is not
+  // A control is a name's subject: in `.desk-backup__actions button` the box is not
   // one. A transparent edge, forced colors' system colors, and a mark drawn
   // in a ::before or ::after (a dot that says something is due) are allowed;
   // showing and hiding by opacity is not a look, and fading what can't be

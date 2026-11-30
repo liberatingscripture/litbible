@@ -113,9 +113,11 @@
                      #   the scrub a fetched
                      #   page's parts get before a pane imports them
                      #   (desk-inert); finding a pinned
-                     #   footnote again (desk-footnotes); the notebook page
-                     #   and its files (desk-notebook, desk-export,
-                     #   desk-labels), bookmarks and Continue reading (desk-bookmarks,
+                     #   footnote again (desk-footnotes); the notebook's
+                     #   lists and files (desk-notebook, desk-export,
+                     #   desk-labels), the Notebook's place (desk-notebook-place)
+                     #   and choosing rows, then acting (desk-choose),
+                     #   bookmarks (desk-bookmarks,
                      #   desk-bookmark-change), the
                      #   notebook search and commands
                      #   (desk-search, desk-commands) and first use

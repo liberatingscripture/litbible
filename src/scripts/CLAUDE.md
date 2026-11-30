@@ -810,7 +810,7 @@ notice there or nowhere.
   On a page that has read on, the verse is the one at that line in
   whichever chapter holds it (read-on.js's `placeNow`). Read View wrote
   `view: "read"` records until it retired; they still lead to the
-  chapter's page (`continueHref`, `lastReadHref`). Draft chapters are
+  chapter's page (`continueHref`). Draft chapters are
   never recorded. **The passage picker offers it
   back as its first row** ("Continue: Romans 8"; FP-07, NX-12), with nothing
   to dismiss, unless it names the page being read; the menu sheet doesn't

@@ -74,7 +74,7 @@ export function createNotebookMenu({ button, host, print = null, onTour, beside 
   const printRow = print ? row(MENU_LABELS.print) : null;
   if (printRow) printRow.setAttribute("aria-haspopup", "dialog");
   const notebookRow = row(MENU_LABELS.notebook, "a");
-  notebookRow.href = "/notebook/";
+  notebookRow.href = "/study/?notebook";
   const actionsRow = row(MENU_LABELS.actions);
   actionsRow.setAttribute("aria-haspopup", "dialog");
   const tourRow = row(MENU_LABELS.tour);

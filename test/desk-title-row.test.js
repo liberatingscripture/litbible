@@ -93,7 +93,7 @@ test("setLine: a part with an address links, a part with a menu is the kit's pla
   assert.equal(row.el.querySelectorAll(".place-line__sep").length, 2);
 
   // The page's own part never links to itself.
-  row.setLine([{ text: "Notebook", href: "/notebook/" }]);
+  row.setLine([{ text: "Notebook", href: "/study/?notebook" }]);
   assert.equal(row.el.querySelector(".place-line__trail a"), null);
   assert.equal(row.el.querySelector('[aria-current="page"]').textContent, "Notebook");
 

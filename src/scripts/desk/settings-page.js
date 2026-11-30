@@ -352,6 +352,6 @@ async function start() {
   if (target && root.contains(target)) target.scrollIntoView({ block: "start" });
 }
 
-// A failure after the import is only logged, as My Notebook's is: what was
-// drawn stays, and the gate stands down only when the module can't load.
+// A failure after the import is only logged: what was drawn stays, and the
+// gate stands down only when the module can't load.
 export const ready = start().catch((err) => console.error("Study: All settings didn’t draw", err));

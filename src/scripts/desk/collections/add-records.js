@@ -1,15 +1,17 @@
 // src/scripts/desk/collections/add-records.js
 //
-// Records and a label's bookmarks put into a collection from My Notebook and My
+// Records and a label's bookmarks put into a collection from the Notebook and
 // Notes (D13, step 5; E176; STUDY-DESK.md, "Getting things in"). Two windows,
 // both E154's pick window (pick-window.js, decision 25: no look of their own):
 //
-//   openAddRecords  "Add these 12 to a collection…" under either list's count,
-//                   while its search or label filter is on (kept-list.js,
-//                   tab-mine.js): whatever the list shows that a collection can hold
-//                   (ITEM_KINDS). A pick adds them as items; its "New
-//                   collection…" row makes a collection holding them.
-//   openAddLabel    a label's "Add all bookmarks labeled Advent…": the same
+//   openAddRecords  the Notebook's "Add to collection…" on the rows chosen
+//                   (notebook-list.js, Phase 10), and Notes' "Add these 12 to
+//                   a collection…" under its count while its search or label
+//                   filter is on (tab-mine.js): whatever a collection can
+//                   hold of them (ITEM_KINDS). A pick adds them as items; its
+//                   "New collection…" row makes a collection holding them.
+//   openAddLabel    a label's "Add all bookmarks labeled Advent…," in Manage
+//                   labels… (manage-labels.js): the same
 //                   window with decision 23's two choices above the list, "Only
 //                   the 12 labeled Advent now" (items) and "These 12, and any
 //                   you label Advent from now on" (a rule member).

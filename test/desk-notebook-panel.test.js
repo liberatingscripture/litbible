@@ -33,7 +33,8 @@ test("the Footnotes list's Pin has no ⋯ fold to lose focus behind (NB3-3, unti
 });
 
 test("every list that filters by the search box hears the browser's own clear (LV3-1)", () => {
-  for (const file of ["tab-mine.js", "kept-list.js"]) {
+  // The Notebook's own list is driven instead (test/desk-notebook-list-dom.test.js, LV3-1).
+  for (const file of ["tab-mine.js"]) {
     const src = read(`${dir}${file}`);
     // Typing is debounced (NB8-4, GF8b-8); the browser's clear is drawn at once.
     assert.match(src, /queryBox\.addEventListener\("input", \(\) => \{[\s\S]*?setTimeout\(takeQuery, QUERY_DELAY_MS\)/, file);

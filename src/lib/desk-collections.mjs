@@ -71,7 +71,6 @@ import {
 import { canEdit, createRecord, editRecord, newId, validateRecord } from "./desk-records.mjs";
 import { labelGroups, labelIds, readsAsNothing } from "./desk-labels.mjs";
 import { planSave } from "./desk-store-core.mjs";
-import { fold } from "./desk-notebook.mjs";
 import { nestRows } from "./desk-collection-nest.mjs";
 
 export { collectionOrder, collectionTooBig };
@@ -1116,35 +1115,4 @@ export function collectionsHolding(records, { bookKey, chapter, verse }) {
     if (holds) out.push({ id: c.id, name: collectionName(c) });
   }
   return out.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }) || cmp(a.id, b.id));
-}
-
-/* ── Search (step 6) ──────────────────────────────────────────────────── */
-
-/**
- * Every live collection, by name, then id. A collection a newer format made
- * is listed too, since it can be read. (My Notes and My Notebook had a
- * collection filter that chose from these until E175 took it out.)
- *
- * @returns {{ id: string, name: string }[]}
- */
-export function filterableCollections(records) {
-  const out = [];
-  for (const c of liveById(records).values()) if (c.kind === "collection") out.push({ id: c.id, name: collectionName(c) });
-  return out.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }) || cmp(a.id, b.id));
-}
-
-/**
- * The collections whose name holds every word of `query` (case, accents and
- * spacing ignored, as the notebook's search folds them), for the notebook
- * search's "Collections" group. Nothing for a query with no words.
- *
- * @returns {{ id: string, name: string }[]}
- */
-export function collectionsNamed(records, query) {
-  const words = fold(query).split(" ").filter(Boolean);
-  if (!words.length) return [];
-  return filterableCollections(records).filter((c) => {
-    const hay = fold(c.name);
-    return words.every((w) => hay.includes(w));
-  });
 }

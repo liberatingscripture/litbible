@@ -1411,6 +1411,8 @@ async function start() {
   const env = {
     store, storeError, onEdit, ctx, openGreekWord, drafts, showPassage, showSheet, showMine, openGreekHit, backPlace,
     onGreekDraft: openDraftGreek,
+    // The Notebook's place, from the Notes tab's "All 128 in the Notebook" (Phase 10).
+    showNotebook: () => goToPlace({ kind: "notebook" }, { focus: true }),
   };
 
   // ---- the places (Phase 9d) ----

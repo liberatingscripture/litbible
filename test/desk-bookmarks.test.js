@@ -1,10 +1,11 @@
 // test/desk-bookmarks.test.js
 //
 // src/lib/desk-bookmarks.mjs: the rules for a bookmark that moves as the reader
-// reads (STUDY-DESK-FIXES.md E9, audit C25) and for Continue reading. The ones that
-// matter: a bookmark follows the reader only inside the book it was opened
-// into, a flag from anywhere else is ignored, a bookmark is only written when
-// the verse changed, and Continue reading's address agrees with last-read.js's.
+// reads (STUDY-DESK-FIXES.md E9, audit C25). The ones that matter: a bookmark
+// follows the reader only inside the book it was opened into, a flag from
+// anywhere else is ignored, and a bookmark is only written when the verse
+// changed. The Notebook's Continue reading row went with the notebook page
+// (Featherboa's Phase 10), so its address is last-read.js's alone.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -18,14 +19,11 @@ import {
   PAUSE_EXPIRES_MS,
   canFollowMore,
   cleanBookmarkName,
-  continueIsHere,
-  continueItem,
   followFlagFor,
   followMoveChanges,
   followStep,
   followingOf,
   isFollowing,
-  lastReadHref,
   loseFollow,
   nextFollowState,
   pageBookOf,
@@ -36,7 +34,6 @@ import {
   resumedFlag,
   throttleDelay,
 } from "../src/lib/desk-bookmarks.mjs";
-import { continueHref } from "../src/scripts/last-read.js";
 
 const ctx = { now: "2026-10-12T12:00:00.000Z", client: "web/2026.10", contentVersion: "v20261012.aaaaaaaa" };
 let n = 0;
@@ -212,17 +209,6 @@ test("the throttle waits out the gap since the last write", () => {
   assert.equal(throttleDelay(1000, 1500), 1500);
 });
 
-test("Continue reading's address agrees with last-read.js's", () => {
-  for (const r of [
-    { book: "luke", chapter: 15, verse: 11, view: "study" },
-    { book: "luke", chapter: 15, verse: null, view: "study" },
-    { book: "1corinthians", chapter: 13, verse: 4, view: "read" },
-    { book: "john", chapter: 3, verse: null, view: "read" },
-  ]) {
-    assert.equal(lastReadHref(r), continueHref(r));
-  }
-});
-
 test("loseFollow: a copied tab, or another tab opening the same bookmark, stops this one", () => {
   const flag = { id: "r1", bookKey: "romans", tab: "t1" };
   assert.equal(loseFollow(flag, { taken: "t1" }), true, "another page holds this tab's token: this tab is the copy");
@@ -247,28 +233,3 @@ test("an inherited property name is not a book", () => {
   assert.deepEqual(parseFollowFlag('{"id":"x","bookKey":"romans"}'), { id: "x", bookKey: "romans" });
 });
 
-test("Continue reading is one row, with its address on the chapter's page", () => {
-  const item = continueItem({ book: "luke", chapter: 15, verse: 11, view: "study" });
-  assert.equal(item.title, "Luke 15:11");
-  assert.equal(item.detail, "Continue reading");
-  assert.equal(item.href, "/luke-15/#v11");
-  assert.equal(item.bookKey, "luke");
-  // A record Read View kept before it retired leads to the chapter's page.
-  const read = continueItem({ book: "john", chapter: 3, verse: null, view: "read" });
-  assert.equal(read.title, "John 3");
-  assert.equal(read.detail, "Continue reading");
-  assert.equal(read.href, "/john-3/");
-  assert.equal(continueItem({ book: "john", chapter: 3, verse: 16, view: "read" }).href, "/john-3/#v16");
-  assert.equal(continueItem(null), null);
-});
-
-test("Continue reading is left out where it names what is on screen (FU4-2)", () => {
-  const last = { book: "john", chapter: 3, verse: 16, view: "study" };
-  assert.equal(continueIsHere(last, { bookKey: "john", chapter: 3 }), true, "the chapter being read");
-  assert.equal(continueIsHere(last, { bookKey: "john", chapter: 4 }), false, "another chapter");
-  assert.equal(continueIsHere(last, { bookKey: "luke", chapter: 3 }), false, "another book");
-  assert.equal(continueIsHere(last, { bookKey: "john" }), true, "Read View: the whole book is on the page");
-  assert.equal(continueIsHere(last, { bookKey: "mark" }), false);
-  assert.equal(continueIsHere(last, null), false, "the notebook page keeps it");
-  assert.equal(continueIsHere(null, { bookKey: "john", chapter: 3 }), false);
-});

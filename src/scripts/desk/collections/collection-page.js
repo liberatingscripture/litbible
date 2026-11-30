@@ -67,10 +67,10 @@ export async function mountCollectionsPage(root, { store, ctx = deskCtx, base = 
     // "Open in Study Desk" (decision 27, E210): the collection's place in
     // Study since Phase 9d (desk-page.js reads `?collection=`).
     deskHref: (id) => `${base}study/?collection=${encodeURIComponent(id)}`,
-    // "Add ▾ › From My Notebook" (E177; BVJ: "On /collections it should Go to
-    // My Notebook"), in this tab, where a row's "Collections…" and "Add these
-    // N to a collection…" add to it.
-    notebookHref: `${base}notebook/`,
+    // "Add ▾ › From the Notebook" (E177; BVJ: "On /collections it should Go
+    // to My Notebook"), in this tab: the Notebook's place in Study since
+    // Phase 10, where chosen rows' "Add to collection…" adds to it.
+    notebookHref: `${base}study/?notebook`,
     refresh,
     open: (id) => go(href(id)),
     toList: () => go(listHref),

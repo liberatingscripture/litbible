@@ -1,15 +1,17 @@
 // src/lib/desk-notebook.mjs
 //
-// What the notebook page (/notebook/, src/scripts/desk/notebook-page.js) shows
-// and does, apart from the page: how the records are grouped (Bible order,
-// under a book and chapter; then notes on glossary entries and on articles;
-// pinned footnotes as their own list; places have a section of their own), how a
-// filter narrows them, how the counts read in words, and the bulk deletions,
-// which were the page's foot until All settings took them in Featherboa's
-// Phase 4 (src/scripts/desk/settings-page.js). Pure: no storage, no DOM.
+// What the notebook's lists share, apart from any page: how the records are
+// grouped (Bible order, under a book and chapter; then notes on glossary
+// entries and on articles; pinned footnotes as their own list; places have a
+// section of their own), how a filter narrows them, how the counts read in
+// words, a long list's pages, the Trash's rows, and the bulk deletions in All
+// settings (src/scripts/desk/settings-page.js). Notes (tab-mine.js), the
+// Notebook's place (notebook-list.js, with desk-notebook-place.mjs), and the
+// Trash read it; the notebook page (/notebook/) it was first written for went
+// in Featherboa's Phase 10. Pure: no storage, no DOM.
 //
 // A collection (D13) is never a row in these lists: it holds records rather
-// than marking the text, and gets a section, a page and a filter of its own.
+// than marking the text, and is a place and a page of its own.
 //
 // "Delete all notes, highlights, and bookmarks" ("Delete all notes and marks"
 // until Phase 4's NB-19), "Delete all sheets" (Delete everything until Audit 8
@@ -121,11 +123,6 @@ export function kindsPresent(records) {
   if (!moving || !staying) return kinds;
   const at = kinds.findIndex((k) => k.value === "bookmark") + 1;
   return [...kinds.slice(0, at), ...BOOKMARK_SPLITS, ...kinds.slice(at)];
-}
-
-/** The highlight colours in use, in the format's order. */
-export function colorsPresent(records, colors) {
-  return colors.filter((c) => records.some((r) => r.kind === "highlight" && r.color === c));
 }
 
 /**

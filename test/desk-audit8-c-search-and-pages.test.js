@@ -55,10 +55,11 @@ test("GF8a-9: choosing a Greek word from the find's suggestions gives focus back
 });
 
 test("SEC8-3: the notebook search words travel in the fragment, not the request", () => {
-  assert.equal(notebookSearchHref("grace & peace"), "/notebook/#q=grace%20%26%20peace");
-  assert.equal(notebookSearchHref("  "), "/notebook/");
-  assert.ok(!notebookSearchHref("pistis").includes("?"), "no query string for the server to log");
-  // The page reading the fragment is driven (desk-audit8-dom-search-notebook.test.js).
+  assert.equal(notebookSearchHref("grace & peace"), "/study/?notebook#q=grace%20%26%20peace");
+  assert.equal(notebookSearchHref("  "), "/study/?notebook");
+  // The place's own key is in the request, never the words, so no server logs them.
+  assert.ok(!notebookSearchHref("pistis").split("#")[0].includes("pistis"), "the words never reach the request");
+  // The place reading the fragment is driven (desk-notebook-list-dom.test.js).
 });
 
 test("GK8-2: Enter, Tab and ArrowRight in the tray and /search ignore a composition", () => {

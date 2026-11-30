@@ -63,7 +63,6 @@ const LATER = new Set([
   "src/styles/desk-sheet-view.css",
   "src/styles/pages/sheets-page.css",
   "src/styles/pages/collections.css",
-  "src/styles/pages/notebook.css",
   "src/styles/print.css",
   "src/styles/tokens.css",
 ]);

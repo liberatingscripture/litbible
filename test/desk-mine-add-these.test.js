@@ -1,6 +1,7 @@
-// E176: My Notes (tab-mine.js, the Notebook panel's tab and Study's Notes tab) has the line under its count that My
-// Notebook's list has: "Add these N to a collection…" while the search or a label narrows the list, and a link to
-// My Notebook, which opens in a new tab on /study. Driven over the real store on fake-indexeddb.
+// E176: Notes (tab-mine.js, the Notebook panel's tab and Study's Notes tab) has a line under its count:
+// "Add these N to a collection…" while the search or a label narrows the list, and a link to the Notebook,
+// whose place in Study (Phase 10) a plain press opens in place on /study. Driven over the real store on
+// fake-indexeddb.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -61,12 +62,12 @@ const reread = async (store, id) => (await store.all()).find((r) => r.id === id)
 // The line's words as they show: its hidden parts left out.
 const shownText = (tab) => [...line(tab).children].filter((c) => !c.hidden).map((c) => c.textContent).join("");
 
-test("My Notes links to My Notebook in the same tab, with nothing to add while nothing narrows the list", async () => {
+test("Notes links to the Notebook's place in the same tab, with nothing to add while nothing narrows the list", async () => {
   const { tab } = await openTab();
   assert.equal(line(tab).hidden, false);
   const link = line(tab).querySelector("a");
-  assert.equal(link.textContent, "My Notebook");
-  assert.equal(link.getAttribute("href"), "/notebook/");
+  assert.equal(link.textContent, "Notebook");
+  assert.equal(link.getAttribute("href"), "/study/?notebook");
   assert.equal(link.getAttribute("target"), null);
   assert.equal(addThese(tab).hidden, true);
   // The line sits right under the count.
@@ -74,14 +75,31 @@ test("My Notes links to My Notebook in the same tab, with nothing to add while n
   tab.destroy();
 });
 
-test("on /desk the link opens My Notebook in a new tab and says so", async () => {
-  const { tab } = await openTab({ notebookInNewTab: true });
+test("in Study a plain press opens the Notebook's place here, and a modified one is the link's", async () => {
+  let opened = 0;
+  const { tab } = await openTab({ openNotebook: () => opened++ });
   const link = line(tab).querySelector("a");
-  assert.equal(link.getAttribute("target"), "_blank");
-  assert.match(link.getAttribute("rel"), /noopener/);
-  assert.match(link.getAttribute("rel"), /noreferrer/);
-  assert.equal(link.textContent.replace(/\s+/g, " "), "My Notebook (opens in a new tab)");
-  assert.ok(link.querySelector(".desk-newtab"));
+  // No new tab now that the Notebook is a place of the page (it was, E176).
+  assert.equal(link.getAttribute("target"), null);
+  assert.equal(link.querySelector(".desk-newtab"), null);
+  // Whether the tab kept the press; the window then stops happy-dom from following the link.
+  const press = (init) => {
+    let kept = null;
+    const stop = (e) => {
+      kept = e.defaultPrevented;
+      e.preventDefault();
+    };
+    window.addEventListener("click", stop);
+    link.dispatchEvent(new window.MouseEvent("click", { bubbles: true, cancelable: true, button: 0, ...init }));
+    window.removeEventListener("click", stop);
+    return kept;
+  };
+  assert.equal(press({}), true, "a plain press stays on the page");
+  assert.equal(opened, 1);
+  for (const init of [{ ctrlKey: true }, { metaKey: true }, { shiftKey: true }, { button: 1 }]) {
+    assert.equal(press(init), false, `${JSON.stringify(init)} goes as a link`);
+  }
+  assert.equal(opened, 1);
   tab.destroy();
 });
 
@@ -92,7 +110,7 @@ test("a search offers Add these N, and a pick adds exactly what the list shows",
   box.dispatchEvent(new window.Event("input", { bubbles: true }));
   await until(() => !addThese(tab).hidden);
   assert.equal(addThese(tab).textContent, "Add these 3 to a collection…");
-  assert.equal(shownText(tab), "Add these 3 to a collection… · My Notebook");
+  assert.equal(shownText(tab), "Add these 3 to a collection… · Notebook");
   addThese(tab).click();
   const win = await until(() => document.querySelector(".desk-pick"));
   win.querySelector(`.desk-pick__row[data-pick="${collection.id}"]`).click();
@@ -105,7 +123,7 @@ test("a search offers Add these N, and a pick adds exactly what the list shows",
   box.value = "";
   box.dispatchEvent(new window.Event("search", { bubbles: true }));
   await until(() => addThese(tab).hidden);
-  assert.equal(shownText(tab), "My Notebook");
+  assert.equal(shownText(tab), "Notebook");
   tab.destroy();
 });
 

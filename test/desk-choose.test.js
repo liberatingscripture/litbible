@@ -1,0 +1,74 @@
+// test/desk-choose.test.js
+//
+// src/lib/desk-choose.mjs: choosing rows, then acting on what is chosen
+// (Featherboa's Phase 10; SITE-FEATHERBOA.md, "Select, then act"; NB-08). What
+// these guard: a plain press chooses one row alone; Ctrl (or Space) adds or
+// takes away; Shift reaches from the row last chosen, alone or (with Ctrl)
+// added to what is chosen; what is chosen is always in the list's order; and a
+// filter that hides a chosen row takes it out of the choice.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { NOTHING, chooseAll, chooseRow, chosenWords, keepChosen } from "../src/lib/desk-choose.mjs";
+
+const ORDER = ["a", "b", "c", "d", "e"];
+
+test("a plain press chooses that row alone, and anchors there", () => {
+  let c = chooseRow(NOTHING, "c", { order: ORDER });
+  assert.deepEqual(c, { chosen: ["c"], anchor: "c" });
+  c = chooseRow(c, "a", { order: ORDER });
+  assert.deepEqual(c, { chosen: ["a"], anchor: "a" });
+});
+
+test("Ctrl adds a row or takes it away, keeping the list's order", () => {
+  let c = chooseRow(NOTHING, "d", { order: ORDER });
+  c = chooseRow(c, "b", { order: ORDER, add: true });
+  assert.deepEqual(c.chosen, ["b", "d"]);
+  assert.equal(c.anchor, "b");
+  c = chooseRow(c, "d", { order: ORDER, add: true });
+  assert.deepEqual(c.chosen, ["b"], "a chosen row is taken away");
+  c = chooseRow(c, "b", { order: ORDER, add: true });
+  assert.deepEqual(c.chosen, [], "the last one too");
+});
+
+test("Shift reaches from the anchor to the row, in either direction, and replaces the choice", () => {
+  let c = chooseRow(NOTHING, "b", { order: ORDER });
+  c = chooseRow(c, "d", { order: ORDER, reach: true });
+  assert.deepEqual(c, { chosen: ["b", "c", "d"], anchor: "b" });
+  c = chooseRow(c, "a", { order: ORDER, reach: true });
+  assert.deepEqual(c, { chosen: ["a", "b"], anchor: "b" }, "the anchor stays put as the reach changes");
+});
+
+test("Ctrl and Shift together add the reach to what is chosen", () => {
+  let c = chooseRow(NOTHING, "a", { order: ORDER });
+  c = chooseRow(c, "d", { order: ORDER, add: true });
+  c = chooseRow(c, "e", { order: ORDER, add: true, reach: true });
+  assert.deepEqual(c.chosen, ["a", "d", "e"]);
+});
+
+test("a reach with no anchor in the list starts at the row itself", () => {
+  const c = chooseRow({ chosen: [], anchor: "gone" }, "c", { order: ORDER, reach: true });
+  assert.deepEqual(c, { chosen: ["c"], anchor: "c" });
+});
+
+test("a row not in the list changes nothing but drops what left it", () => {
+  const c = chooseRow({ chosen: ["b", "gone"], anchor: "b" }, "zzz", { order: ORDER });
+  assert.deepEqual(c, { chosen: ["b"], anchor: "b" });
+});
+
+test("Ctrl+A chooses every row, keeping an anchor still in the list", () => {
+  assert.deepEqual(chooseAll({ chosen: ["c"], anchor: "c" }, ORDER), { chosen: ORDER, anchor: "c" });
+  assert.deepEqual(chooseAll(NOTHING, ORDER), { chosen: ORDER, anchor: "a" });
+  assert.deepEqual(chooseAll(NOTHING, []), { chosen: [], anchor: null });
+});
+
+test("a filter that hides a chosen row takes it out, and the anchor with it", () => {
+  const before = { chosen: ["b", "d"], anchor: "d" };
+  assert.equal(keepChosen(before, ORDER), before, "nothing changed: the same object");
+  assert.deepEqual(keepChosen(before, ["a", "b", "c"]), { chosen: ["b"], anchor: null });
+  assert.deepEqual(keepChosen(before, []), { chosen: [], anchor: null });
+});
+
+test("the count in words", () => {
+  assert.equal(chosenWords(1), "1 chosen");
+  assert.equal(chosenWords(12), "12 chosen");
+});

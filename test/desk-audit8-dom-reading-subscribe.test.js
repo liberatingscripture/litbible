@@ -78,12 +78,14 @@ test("NB8-1: the highlights hear highlights but not sheets, places or bookmark m
   await assertHearsOnlyContent(store, "highlights");
 });
 
-test("NB8-1: What's new hears marks but not sheets, places or bookmark moves", async () => {
+test("NB8-1: the Notebook's list hears notes but not sheets, places or bookmark moves", async () => {
   resetDom();
   const store = countingStore();
-  const { mountWhatsNew } = await import("../src/scripts/desk/whats-new.js");
-  mountWhatsNew(document.body.appendChild(document.createElement("section")), { store });
-  await assertHearsOnlyContent(store, "What's new");
+  const { createNotebookList } = await import("../src/scripts/desk/notebook-list.js");
+  const list = createNotebookList({ env: { store, ctx: () => ({ client: "web/test", contentVersion: "v1" }) } });
+  document.body.append(list.el);
+  await assertHearsOnlyContent(store, "the Notebook");
+  list.destroy();
 });
 
 test("NB8-1: the margin notes hear notes but not sheets, places or bookmark moves", async () => {

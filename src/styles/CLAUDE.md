@@ -293,7 +293,7 @@
      included, through a variable set from `--reading-scale` only where it
      applies: the /sheets page (`--sheet-ui`, E101) and the /collections
      page, which sets it the same way (E188), and Study's panes, the
-     Notebook panel beside a chapter, the /notebook page and the rows the
+     Notebook panel beside a chapter, and the rows the
      desk adds to /search's results (`--desk-ui`, E109 and E110, with
      `--desk-leading` for line spacing, which /sheets does not follow). The
      rules are in `src/scripts/desk/sheets/CLAUDE.md` and

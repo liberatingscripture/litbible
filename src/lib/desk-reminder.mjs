@@ -58,19 +58,8 @@ export function savedLine(lastExport, now, { linked = false } = {}) {
 }
 
 /**
- * The first line of the notebook page (notebook-page.js). Unlinked it says the
- * notebook never leaves the browser; in a browser that syncs, that would be
- * false (step 4g's list; the words are step 4j's, BVJ 2026-11-25).
- * @param {boolean} linked
- */
-export function notebookIntro(linked) {
-  return linked
-    ? "Everything the notebook keeps in this browser, in Bible order. It syncs with your account, locked with a key we never have."
-    : "Everything the notebook keeps in this browser, in Bible order. It never leaves this browser unless you back it up.";
-}
-
-/**
- * The lead of the notebook page's "Back up your notebook" (export-import.js).
+ * The lead of "Back up your notebook," in the Back up window and All settings
+ * (export-import.js).
  * A backup file stays the one copy that needs nothing else, with an account or
  * without (step 4j, BVJ 2026-11-25).
  * @param {boolean} linked

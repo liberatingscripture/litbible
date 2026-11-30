@@ -1073,7 +1073,7 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
     for (const hit of hits.slice(0, count)) {
       const li = make("li", "search-row search-row--title");
       const a = make("a", "search-row__link");
-      a.href = hit.href || "/notebook/";
+      a.href = hit.href || "/study/?notebook";
       const title = make("span", "search-row__title", hit.reference);
       const aside = make("span", "search-row__aside");
       aside.textContent = ` · ${hit.label}`;

@@ -25,7 +25,6 @@ export const LATER = new Map([
   ["src/lib/desk-print-part.mjs", 11], // Sheets
   ["src/pages/account/connect.astro", 13], // signing in and the account
   ["src/pages/collections.astro", 11], // collections
-  ["src/pages/notebook.astro", 10], // the Notebook
   ["src/pages/privacy.astro", 13], // privacy words wait for SK5
   ["src/pages/sheets.astro", 11], // Sheets
   ["src/pages/terms.astro", 13], // privacy words wait for SK5
@@ -34,8 +33,6 @@ export const LATER = new Map([
   ["src/scripts/desk/collections/collection-list.js", 11], // collections
   ["src/scripts/desk/collections/collection-sheet.js", 11], // collections
   ["src/scripts/desk/collections/collection-view.js", 11], // collections
-  ["src/scripts/desk/kept-list.js", 10], // the Notebook
-  ["src/scripts/desk/notebook-page.js", 10], // the Notebook
   ["src/scripts/desk/sheets/add-bar.js", 11], // Sheets
   ["src/scripts/desk/sheets/insert-menu.js", 11], // Sheets
   ["src/scripts/desk/sheets/my-sheets.js", 11], // Sheets
@@ -52,7 +49,6 @@ export const LATER = new Map([
   ["src/scripts/desk/sync/status-line.js", 13], // signing in and the account
   ["src/scripts/desk/sync/stopped-notice.js", 13], // signing in and the account
   ["src/scripts/desk/tab-greek.js", 12], // the Greek
-  ["src/scripts/desk/tab-mine.js", 10], // the Notebook
   ["src/scripts/sheet-share-gate.js", 11], // Sheets
 ]);
 

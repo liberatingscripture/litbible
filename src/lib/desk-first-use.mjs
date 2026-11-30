@@ -159,7 +159,7 @@ export const TOUR_STEPS = [
     body: {
       study:
         "Select a verse number to open its menu. “Highlight,” “Note,” “Bookmark,” and “Copy” act in one press, then show their choices beneath. Select any words instead, and they work on just those words. “Add to sheet…” puts the verse on one of your sheets, and “Add to collection…” in one of your collections.",
-      prose: "Select any words. The panel that opens has a “My Notebook” row with “Add a note.”",
+      prose: "Select any words. The panel that opens has a “Notebook” row with “Add a note.”",
     },
   },
   {

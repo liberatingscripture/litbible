@@ -188,8 +188,10 @@ test("ST-69: Study's Notes tab lists the chapter the LIT tab reads, as the panel
   assert.equal(body.querySelector(".desk-mine__title").textContent.replace(/\s+/g, " "), "This chapter · , John 3");
   assert.deepEqual(bodies(list).map((t) => t.includes("in john three")), [true]);
   const all = body.querySelector(".desk-mine__all");
-  assert.match(all.textContent, /^All 3 in the Notebook\s+\(opens in a new tab\)$/, "the whole notebook is the Notebook's, beside Study (E176)");
-  assert.equal(all.target, "_blank");
+  // The whole notebook is the Notebook's place in Study, opened here (Phase 10; it was a new tab, E176).
+  assert.equal(all.textContent.replace(/\s+/g, " ").trim(), "All 3 in the Notebook");
+  assert.equal(all.getAttribute("href"), "/study/?notebook");
+  assert.equal(all.getAttribute("target"), null);
   at = { bookKey: "john", chapter: 4, verse: 1 };
   tab.setPassage(at);
   await settle(30);

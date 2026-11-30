@@ -20,9 +20,13 @@
 //   back on Escape.
 // - `id` the menu's element id (unique on the page).
 // - `label` the menu's accessible name.
-// - `items` its lines, in order: `{ label, type, disabled?, why?, href? }`. A
-//   line with `href` is a link (a click closes the menu and the link goes);
-//   the others are buttons whose press closes the menu and calls `onPick(type)`.
+// - `items` its lines, in order: `{ label, type, disabled?, why?, href?,
+//   checked?, count? }`. A line with `href` is a link (a click closes the menu
+//   and the link goes); the others are buttons whose press closes the menu and
+//   calls `onPick(type)`. A line given `checked` is one of a set of choices
+//   (`menuitemradio`, the kit's "on" look for the checked one, which focus
+//   starts on), as the Notebook's Kind ▾, Color ▾, and Label ▾ are
+//   (notebook-list.js); `count` shows at its end, quiet.
 // - `className` more classes for the menu.
 // - `onPick(type)` a line was chosen, after the menu closed.
 // - `onClose(close)` the menu is closing; `close` is the handle's own, so the
@@ -57,7 +61,8 @@ export function buttonMenuPlace(at, w, h, view) {
 
 /**
  * @param {{ button: HTMLElement, id: string, label: string,
- *   items: { label: string, type: string, disabled?: boolean, why?: string | null, href?: string }[],
+ *   items: { label: string, type: string, disabled?: boolean, why?: string | null, href?: string,
+ *     checked?: boolean, count?: number }[],
  *   className?: string, onPick: (type: string) => void, onClose?: (close: (refocus?: boolean) => void) => void }} options
  * @returns {{ close: (refocus?: boolean) => void }}
  */
@@ -89,13 +94,15 @@ export function openButtonMenu({ button, id, label, items, className = "", onPic
   // The menu is placed once, so any scroll or resize leaves it floating
   // away from its button: close, as the pane menus do (DK6-2).
   const away = (e) => { if (!menu.contains(e.target)) close(false); };
-  items.forEach(({ label: words, type, disabled = false, why = null, href = null }, i) => {
+  items.forEach(({ label: words, type, disabled = false, why = null, href = null, checked = null, count = null }, i) => {
     const line = make(href && !disabled ? "a" : "button", "desk-pane__menu-item");
     if (line.tagName === "A") line.href = href;
     else line.type = "button";
     line.tabIndex = -1;
-    line.setAttribute("role", "menuitem");
+    line.setAttribute("role", checked == null ? "menuitem" : "menuitemradio");
+    if (checked != null) line.setAttribute("aria-checked", String(Boolean(checked)));
     line.append(make("span", "desk-title__label", words));
+    if (count != null) line.append(make("span", "desk-pane__menu-count", String(count)));
     if (disabled) {
       const hint = make("span", "desk-title__hint", why ?? "");
       hint.id = `${menu.id}-why-${i}`;
@@ -147,9 +154,9 @@ export function openButtonMenu({ button, id, label, items, className = "", onPic
   document.addEventListener("pointerdown", outside, true);
   document.addEventListener("scroll", away, true);
   window.addEventListener("resize", away);
-  // Focus starts on the first line that can be used; with none, on the menu
-  // itself, so leaving it still closes it.
-  const first = live()[0];
+  // Focus starts on the checked choice, else on the first line that can be
+  // used; with none, on the menu itself, so leaving it still closes it.
+  const first = live().find((b) => b.getAttribute("aria-checked") === "true") ?? live()[0];
   if (first) first.focus();
   else {
     menu.tabIndex = -1;

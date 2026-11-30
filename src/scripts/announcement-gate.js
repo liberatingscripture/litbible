@@ -13,8 +13,9 @@
 //     (#john-3-v16)
 //   - never on /apps, /privacy, /terms, or /delete-account, which people open to act on or to read
 //     terms, not to be pitched to, nor on Study's pages (/study, its help
-//     page, and its places' own addresses: /notebook, which holds the Trash,
-//     /sheets, and /collections; E73, 2026-11-10, and Featherboa's Phase 9c),
+//     page, and its places' own addresses: /notebook, which forwards to the
+//     Notebook's place, /sheets, and /collections; E73, 2026-11-10, and
+//     Featherboa's Phases 9c and 10),
 //     which people open in the middle of a task, nor on the account pages
 //     (/account, /account/connect; step 4h, 2026-11-25: it came up over a
 //     device list in the middle of a removal), nor on All settings

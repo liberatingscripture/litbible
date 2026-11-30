@@ -142,7 +142,7 @@ function pageIntro(host) {
   desk.href = `${host.base}study/`;
   const p = make("p", "desk-np__intro");
   p.append(
-    "A collection gathers your notes, highlights, bookmarks, sheets, and passages for one purpose, such as a class, a sermon series, or a season. Add to one with “Add to collection” in a verse’s menu or “Collections…” on a row in My Notebook. Each can be printed or put on a sheet, and a Collections pane in ",
+    "A collection gathers your notes, highlights, bookmarks, sheets, and passages for one purpose, such as a class, a sermon series, or a season. Add to one with “Add to collection…” in a verse’s menu or on rows you choose in the Notebook. Each can be printed or put on a sheet, and a Collections pane in ",
     desk,
     " shows one beside the LIT. ",
     helpLink(host),

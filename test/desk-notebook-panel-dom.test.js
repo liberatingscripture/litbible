@@ -133,7 +133,7 @@ test("Notes heads its list with the chapter in view and a link to the whole note
   assert.equal($(".desk-mine__chapter").textContent, "John 3");
   assert.match($(".desk-mine__title").textContent, /^This chapter/);
   assert.equal($(".desk-mine__all").textContent, "1 in the Notebook");
-  assert.equal($(".desk-mine__all").getAttribute("href"), "/notebook/");
+  assert.equal($(".desk-mine__all").getAttribute("href"), "/study/?notebook");
 });
 
 test("a chapter holding nothing says so in one sentence, with Show me how, which asks for the tour", async () => {
@@ -236,7 +236,7 @@ test("the title is the Notebook's menu: its rows in order, the arrows, and Escap
   const label = (r) => r.querySelector(".desk-panel__menu-label").firstChild.textContent;
   assert.deepEqual(rows.map(label), ["Print…", "Whole notebook", "Notebook actions", "Take the tour", "Help", FEEDBACK_LABEL]);
   assert.equal(rows.every((r) => r.classList.contains("kit-row")), true, "the kit's rows");
-  assert.equal(rows[1].getAttribute("href"), "/notebook/");
+  assert.equal(rows[1].getAttribute("href"), "/study/?notebook");
   assert.equal(rows[4].getAttribute("href"), HELP_HREF);
   assert.equal(rows[5].getAttribute("href"), FEEDBACK_HREF);
   assert.equal(rows[5].getAttribute("target"), "_blank");

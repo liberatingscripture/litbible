@@ -75,7 +75,7 @@ belongs to a control wraps with it in one group (the add row's
 `.desk-sheet__add-pair`). `test/desk-audit8-f-css.test.js` holds the layers.
 
 **Every button in the desk is the kit's** (Featherboa Phase 2, in place of
-E126's four kinds), in every pane, on /sheets and /notebook, and in the
+E126's four kinds), in every pane, on /sheets, and in the
 rows the desk adds to /search: each takes one level by name in `kit.css`,
 added with `node scripts/kit-names.mjs add <level> "<selector>"`, and a
 component rule says only its size and place. **A new button takes a level,
@@ -370,8 +370,8 @@ and the layout, is in `src/scripts/desk/CLAUDE.md`.
   turned into offsets (`termMarkOffsets`), so nothing about the text
   is stored but the words a blank covers. "Add to
   sheet" reaches the LIT pane's menus through `lit:panel-actions`, as
-  the "My Notebook" row does, which reads `book`, `chapter` and
-  `textFor` from the detail. Which sheet a Sheets pane shows is `sheet`
+  Study's other actions do (`desk/actions.js`), reading `book`, `chapter`
+  and `textFor` from the detail. Which sheet a Sheets pane shows is `sheet`
   on its pane in the layout (`setPaneSheet`).
 
 ## The ways in (S12, part 2)
@@ -423,10 +423,9 @@ The header's Study group is part 3's, built with header C.
 - **/search's sheet opens on /sheets**: the line after its head row's
   "Add 4 verses to a sheet…" says "Open the sheet, or open it in Study."
   (rule 21).
-- **/notebook lists sheets under "Sheets"** with "New sheet…" and "All my
-  sheets" (`kept-list.js`), shown too while nothing narrows the list. "New
-  sheet…" is `/sheets/?new`, which opens the list's templates at once and
-  drops the parameter.
+- **"New sheet…" is `/sheets/?new`**, which opens the list's templates at
+  once and drops the parameter: Study's sidebar and its title row's Sheets
+  menu link it (the notebook page's Sheets section did until Phase 10).
 - **Each home offers the other**: a Sheets pane's "Open on its own page" is
   `/sheets/?id=<id>&view=edit&from=desk` in a new tab, and `from=desk` skips
   the two-tab question for that first open (`askFirst: false`), since the

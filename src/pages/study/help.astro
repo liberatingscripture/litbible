@@ -60,6 +60,7 @@ const parts = [
     topics: [
       { id: "desk-open", title: "Opening Study" },
       { id: "study-places", title: "Places and the sidebar" },
+      { id: "notebook-place", title: "The Notebook in Study" },
       { id: "desk-panes", title: "Panes and tabs" },
       { id: "desk-following", title: "Tabs that follow, and the way back" },
       { id: "desk-arrange", title: "Opening, moving, and sizing" },
@@ -208,8 +209,8 @@ const parts = [
                 <li><strong>The header’s “Study” menu</strong> lists
                   <a href="/study/">Scripture</a> (Study itself, and from a
                   chapter’s page, Study at that chapter),
-                  <a href="/notebook/">Notebook</a>
-                  (everything you have kept, on one page),
+                  <a href="/study/?notebook">Notebook</a>
+                  (everything you have kept, as a place in Study),
                   <a href="/sheets/">Sheets</a>, and
                   <a href="/collections/">Collections</a>.</li>
                 <li><strong>In Study</strong>, the sidebar at the left lists its
@@ -341,9 +342,11 @@ const parts = [
               <h3 id="labels">Labels</h3>
               <p>
                 Labels are your own words for sorting your bookmarks. Give a
-                bookmark a label with its Labels… button, and filter by it in
-                the Notebook and on the Notebook page. They belong to you; they are
-                not the topics the site uses for its own chapters.
+                bookmark a label with its Labels… button in Notes, or with
+                “Label…” in <a href="#notebook-place">the Notebook in
+                Study</a>, and filter by it in either. In the Notebook,
+                “Manage labels…” renames and deletes them. They belong to you;
+                they are not the topics the site uses for its own chapters.
               </p>
             </section>
 
@@ -394,8 +397,8 @@ const parts = [
                   chapter you are reading, and moves on with you as you read
                   on into the next. Beside the chapter’s name, a link such as
                   “All 12 in the Notebook” opens
-                  <a href="/notebook/">the Notebook page</a>, which holds
-                  everything. A long note or pinned footnote opens with its
+                  <a href="#notebook-place">the Notebook</a> in Study, which
+                  holds everything. A long note or pinned footnote opens with its
                   caret, one at a time. A chapter where you have kept nothing
                   says how to begin, with “Show me how,” which takes the tour.
                   Your notes are listed here, and their markers show in the
@@ -413,7 +416,7 @@ const parts = [
               <p>
                 <strong>Its title is a menu.</strong> “Notebook ▾” holds
                 “Print…” (see <a href="#print-part">Printing with your
-                notes</a>), “Whole notebook,” which opens the Notebook page,
+                notes</a>), “Whole notebook,” which opens the Notebook in Study,
                 “Notebook actions” (see <a href="#commands">Commands</a>),
                 “Take the tour,” “Help,” which opens this page, and
                 “{FEEDBACK_LABEL}.” The arrow keys move through it, and
@@ -422,9 +425,8 @@ const parts = [
               <p>
                 <strong>Its foot</strong> says where your notebook is kept,
                 “Kept in this browser only,” and once you have kept something
-                it has “Back up…” beside that, which opens
-                <a href="/notebook/#backup">Back up your notebook</a> on the
-                Notebook page. When a backup is due, it says instead how long it
+                it has “Back up…” beside that, which opens the Back up
+                window. When a backup is due, it says instead how long it
                 has been since your last one (see
                 <a href="#copies">Backing up your notebook</a>). In a browser
                 that syncs with your account, it shows the sync. Its words
@@ -565,9 +567,8 @@ const parts = [
                   passage the tabs follow, such as “Luke 3.”</li>
                 <li><strong>Notebook</strong>, with its count, is your whole
                   notebook in a pane of its own, with one pane of tabs beside
-                  it: at first the LIT and This verse. A row’s reference takes
-                  that LIT tab there, and the rows of the chapter it shows are
-                  marked.</li>
+                  it: at first the LIT and This verse (see
+                  <a href="#notebook-place">The Notebook in Study</a>).</li>
                 <li><strong>Sheets</strong> and <strong>Collections</strong>
                   each show a count, the three you changed most recently, and
                   “All sheets” or “All collections,” which open the Sheets page
@@ -601,6 +602,51 @@ const parts = [
               </p>
             </section>
 
+            <section class="nbhelp__topic" aria-labelledby="notebook-place">
+              <h3 id="notebook-place">The Notebook in Study</h3>
+              <p>
+                <strong>The Notebook</strong> lists everything you have kept
+                (notes, highlights, and bookmarks) in Bible order, under each
+                chapter’s name, and your pinned footnotes last, with the count
+                at the top: “128 kept, in Bible order.” Each row shows your words (a highlight’s are the words
+                it marks), and under them the reference, the kind, the day you
+                kept it, and a bookmark’s labels.
+              </p>
+              <p>
+                <strong>Choosing rows.</strong> Press a row to choose it alone,
+                and the LIT tab beside it goes to its verse; the chapter that
+                tab shows is marked in the list. Ctrl or ⌘ adds a row or takes
+                it away, and Shift reaches from the last row chosen. With the
+                keyboard, the arrow keys, Home, and End move, Space adds or
+                takes away, Enter chooses one row alone, Ctrl+A (⌘A on a Mac)
+                chooses every row, and Escape clears the choice.
+              </p>
+              <p>
+                <strong>What to do with them.</strong> While rows are chosen,
+                “Edit,” “Label…” (for bookmarks), “Add to collection…,” and
+                “Delete…” sit at the top of the list, and one that can’t act on
+                what is chosen says why. Delete asks first (“Remove” for
+                highlights and bookmarks), is one step to undo, and puts what
+                was chosen in the trash. “More” holds “Print…,” which prints
+                the list as it is filtered.
+              </p>
+              <p>
+                <strong>Filtering.</strong> “Filter by words” narrows the list
+                to the rows with those words, and Kind ▾, Color ▾, and Label ▾
+                narrow it to one kind, one highlight color, or one label, each
+                choice with its count. “Manage labels…” renames and deletes
+                your labels (see <a href="#labels">Labels</a>).
+              </p>
+              <p>
+                <strong>When the text changes.</strong> If the translation
+                changes a verse after you marked it, a line at the top says
+                “Changed since you marked it,” with “Show,” which lists those
+                rows, and each one says “Text changed” with the day, a link to
+                that release note. The dot beside Notebook in the sidebar goes
+                once you have looked.
+              </p>
+            </section>
+
             <section class="nbhelp__topic" aria-labelledby="desk-panes">
               <h3 id="desk-panes">Panes and tabs</h3>
               <p>
@@ -630,7 +676,7 @@ const parts = [
                 <li><strong>Notes</strong> lists what you have kept in the
                   chapter the LIT shows (“This chapter · John 3”), with a link
                   to everything, such as “All 128 in the Notebook,” which opens
-                  the Notebook page in a new tab.</li>
+                  the Notebook here (with Ctrl or ⌘, in a new tab).</li>
                 <li><strong>This verse</strong> shows everything for one
                   verse. A verse the LIT leaves out, such as Matthew 17:21,
                   says so and shows the footnote that explains why.</li>
@@ -816,9 +862,8 @@ const parts = [
                 <strong>Finding your sheets.</strong> They are listed on the
                 Sheets page, and in Study under “Sheets” in the sidebar (the
                 three you changed most recently) and in a sheet’s place, where
-                “All sheets” shows the list. The Notebook page lists them under
-                their own heading, and “Sheets,” in the header’s “Study” menu,
-                opens the Sheets page. In the list, “Duplicate” makes a copy of
+                “All sheets” shows the list. “Sheets,” in the header’s
+                “Study” menu, opens the Sheets page. In the list, “Duplicate” makes a copy of
                 a sheet, and “Delete” moves it to the trash, like a note. On the
                 Sheets page, a sheet’s name opens its leader and participant
                 versions, and “Edit” beside it opens it for editing. In Study, a
@@ -1106,9 +1151,9 @@ const parts = [
                 what you can add: “Passage…” takes a reference, “Sheet…” one
                 of your sheets, and “A label’s bookmarks…” every bookmark with
                 one label, either only those it has now or those and any you
-                give it from now on. Its last line goes to the Notebook page,
-                where a note, highlight, bookmark, or pinned footnote has
-                “Collections…” in its row. Each thing lies on a sheet of its
+                give it from now on. Its last line, “From the Notebook,” goes
+                to the Notebook in Study, where “Add to collection…” adds the
+                rows you choose. Each thing lies on a sheet of its
                 own, as the parts of a sheet do: things of one kind touch, and
                 a new kind starts after a small gap. A passage shows its words as a chapter’s page does, with its
                 verse numbers and without footnote letters, and a highlight
@@ -1124,8 +1169,9 @@ const parts = [
                 title row, or from “Open in Study” at the end of the
                 collection’s page. It opens with the LIT and Search beside it.
                 It has the page’s buttons, with “Open on its own page” (in a
-                new tab) where Print would be, and the last line of its “Add”
-                shows Notes beside it instead of going to the Notebook page.
+                new tab) where Print would be, and the last line of its “Add,”
+                “From Notes,” shows Notes beside it instead of going to the
+                Notebook.
                 “All collections,” at its top, shows the list of your
                 collections in the same pane. Select a reference to take the
                 LIT tab beside it there, or a sheet to open that sheet’s place.
@@ -1169,31 +1215,28 @@ const parts = [
               <p>
                 <strong>From your notebook:</strong> a note, highlight, bookmark,
                 pinned footnote, or sheet has “Collections…” in its row, in
-                Notes, on the Notebook page, and in the lists of sheets. Once
-                it is in one, the
+                Notes and in the lists of sheets. Once it is in one, the
                 button names it (“In Advent small group”) or counts them (“In 2
                 collections”). Tick the collections it belongs
                 in, untick one to take it out, or type a name to start a new collection
-                with it. In the Notebook’s This verse tab, “Collections” names the
+                with it. In the Notebook in Study, choose rows and press “Add
+                to collection…” to add them all. In the Notebook’s This verse tab, “Collections” names the
                 collections that hold the verse, and “Add to collection…” puts the whole
                 verse in one.
               </p>
               <p>
-                <strong>From a label:</strong> the Notebook page lists your
-                collections in a Collections section, with “New collection…”
-                and “All my collections.” While Notes or the Notebook page is
-                narrowed by a search or a label,
-                “Add these 12 to a collection…” puts everything the list shows in
-                one. A label’s “Add all bookmarks labeled Advent…” asks which you
-                mean: “Only the 12 labeled Advent now,” or “These 12, and any you
+                <strong>From a label:</strong> while Notes is narrowed by a
+                search or a label, “Add these 12 to a collection…” puts
+                everything the list shows in one. In the Notebook, Ctrl+A
+                (⌘A on a Mac) chooses every row the filters leave, and “Add to
+                collection…” adds them. A label’s “Add all bookmarks labeled Advent…,” in
+                “Manage labels…,” asks which you mean: “Only the 12 labeled Advent now,” or “These 12, and any you
                 label Advent from now on.” The second makes a rule.
               </p>
               <p>
                 <strong>Finding things:</strong> a collection’s page, or its
-                place in Study, shows everything it holds. Searching the
-                Notebook page finds collections by name: they appear in a small
-                “Collections” group as links to their pages, and never as rows
-                of the list. “Collections,” in the header’s “Study” menu, opens
+                place in Study, shows everything it holds. “Collections,” in
+                the header’s “Study” menu, opens
                 the Collections page, and so does “All collections” under
                 “Collections” in Study’s sidebar.
               </p>
@@ -1496,10 +1539,11 @@ const parts = [
             <section class="nbhelp__topic" aria-labelledby="copies">
               <h3 id="copies">Backing up your notebook</h3>
               <p>
-                <a href="/notebook/#backup">The Notebook page</a> and
-                <a href="/settings/#backup">All settings</a> have “Back up your
-                notebook,” where “Download a full backup” saves a file (JSON)
-                that holds everything. It can also save two other formats,
+                “Back up…,” at the foot of the Notebook and of Study’s
+                sidebar, opens the Back up window, and
+                <a href="/settings/#backup">All settings</a> has the same
+                choices under “Back up your notebook.” In either, “Download a
+                full backup” saves a file (JSON) that holds everything. It can also save two other formats,
                 under “Other formats,” which aren’t backups:
               </p>
               <ul>
@@ -1519,8 +1563,7 @@ const parts = [
                 backup, or, if you have never made one, a week after your
                 oldest note or mark, the foot of the Notebook says how long it
                 has been since your last backup, or that you haven’t made one
-                yet. Its “Back up…” opens “Back up your notebook” on the
-                Notebook page.
+                yet. Its “Back up…” opens the Back up window.
                 Nothing pops up, and nothing asks for an answer. In a browser
                 that syncs with your account, the foot shows the sync
                 instead.
@@ -1602,8 +1645,7 @@ const parts = [
               </p>
               <ul>
                 <li>Undo (or Ctrl+Z, ⌘Z on a Mac) puts it back right away.</li>
-                <li>After that, open the Trash, in Study’s sidebar or on
-                  <a href="/notebook/">the Notebook page</a>, and press
+                <li>After that, open the Trash, in Study’s sidebar, and press
                   “Restore” on one item, or “Restore all.” In Study, “Empty
                   trash…” deletes them all for good, after asking.</li>
                 <li>After {TRASH_DAYS} days only a record that it was deleted

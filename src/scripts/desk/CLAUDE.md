@@ -2,7 +2,7 @@
 
 > Part of this repo's Claude docs; the index is in the root `CLAUDE.md`.
 > Claude Code loads this file by itself the first time a session reads a file
-> in this directory. It governs the desk's code wherever it lives, including `src/lib/desk-*.mjs`, the /study, /notebook and /sheets pages and `desk.css`; read it before touching any of them.
+> in this directory. It governs the desk's code wherever it lives, including `src/lib/desk-*.mjs`, the /study and /sheets pages and `desk.css`; read it before touching any of them.
 > Its children keep their own rules beside their code: the Greek (the Greek
 > tab, `public/greek/`, searching the Greek) is `public/greek/CLAUDE.md`, which
 > keeps this file's rule numbers 14, 15 and 17; the Sheets (the Sheets pane
@@ -41,9 +41,9 @@ Important Files row covers it by its `STUDY-DESK-AUDIT-*.md` name).
 
 | Route | File | Purpose |
 |-------|------|---------|
-| `/notebook` | `notebook.astro` | The Study Desk preview's notebook page. noindex, out of the sitemap (a `notebook/` prefix rule in `astro.config.mjs`) and Pagefind (Layout's default); empty for anyone without the preview (`?desk=on`). See "The rules", rule 13 |
+| `/notebook` | `notebook.astro` | The notebook page's old address: since Phase 10 it forwards at once to `/study/?notebook`, keeping its query and anchor (rule 13). No Layout; noindex, out of the sitemap (a `notebook/` prefix rule in `astro.config.mjs`) and Pagefind |
 | `/study/help` | `study/help.astro` (`desk-help.css`) | **One help page for the whole desk** (the Notebook, Study, sheets, the Greek; BVJ, 2026-11-07). `/notebook/help/` redirects to it (`redirects` in `astro.config.mjs`; the static redirect page drops a `#fragment`, so link `HELP_HREF`/`WAYS_HREF`, never the old address). A static page that reads without the desk: noindex, out of the sitemap (`study/help` in the filter) and Pagefind. **A feature that adds a pane, a menu item, or a sheet tool gets its sentence there**; counts come from `MAX_PANES`, `MAX_FOLLOWING`, `TRASH_DAYS`, never typed. Eight parts of topics with a contents list (`parts` in its frontmatter; E125): a new topic gets a row there, an old `id` stays on its topic's heading, and nothing is folded away (`test/desk-help-page.test.js`) |
-| `/study` | `study.astro` | Study, the Study Desk as a page of its own (D9): its title row, its sidebar, and one to three panes of tabs. Same treatment as `/notebook`: noindex, out of the sitemap and Pagefind, and a short note without the preview. `?desk-tour` starts its tour; `?notebook`, `?sheet=`, `?collection=` and `?trash` are its places (rule 18), and `?sheet-tour` forwards to /sheets. **`/desk` and `/desk/help`, its old addresses, don't forward** (ST-12): they are the 404 page, which guesses nothing for them. See "The rules", rule 18 |
+| `/study` | `study.astro` | Study, the Study Desk as a page of its own (D9): its title row, its sidebar, and one to three panes of tabs. noindex, out of the sitemap and Pagefind, and a short note without the preview. `?desk-tour` starts its tour; `?notebook`, `?sheet=`, `?collection=` and `?trash` are its places (rule 18), and `?sheet-tour` forwards to /sheets. **`/desk` and `/desk/help`, its old addresses, don't forward** (ST-12): they are the 404 page, which guesses nothing for them. See "The rules", rule 18 |
 | `/sheets` | `sheets.astro` | A sheet's own address (3i): the list of the reader's sheets, one sheet (`?id=`, with `&view=present`, `presenter` or `edit`), a shared one (`#share1.<data>`), and `?sheet-tour`. Same treatment as `/study`. Routes in full: `sheets/CLAUDE.md`, rules 19 and 21 |
 | `/collections` | `collections.astro` | The reader's collections (D13): the list, and one collection (`?id=`). Same treatment as `/study` (a `collections` sitemap rule in `astro.config.mjs`). Its rules: `collections/CLAUDE.md` |
 | `/settings` | `settings.astro` (`pages/settings.css`) | All settings: every reader's shortcuts switch (`src/scripts/settings-page.js`), then, with the preview, Study's part (`desk/settings-page.js`, which `desk-gate.js` loads on `[data-settings-page]`). noindex, out of the sitemap (`astro.config.mjs`) and Pagefind |
@@ -155,7 +155,7 @@ storage key. Playwright is not a launch gate (BVJ, 2026-11-04).
 lets Node import the desk's browser modules (`vite-hooks.mjs` handles
 stylesheet and JSON imports). Import it first, then the module with
 `await import(...)`, and assert on what the page shows, says, focuses or
-writes (`test/desk-audit8-dom-kept-list.test.js` is the model).
+writes (`test/desk-notebook-list-dom.test.js` is the model).
 A test that regex-matches source text passes when the behavior breaks; keep
 one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
 
@@ -437,7 +437,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      first three steps leave out the "prose" view (`desk-first-use.mjs`).
      **The records are kept whole**: `proseTarget`, the export, the merge
      and the format's principle 6 still carry a reader's existing notes,
-     Notes and /notebook list them, and the editor still opens them.
+     Notes and the Notebook list them, and the editor still opens them.
      Version 2 turns the switch back on and restores the three steps' "prose"
      view and its test in `desk-first-use.test.js` (N11 in `STUDY-DESK.md`).
   9. **Pinned footnotes** (`desk/pins.js`, rules in
@@ -505,7 +505,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      notebook") or the feature as a whole. The reader's notes are "Notes" in
      the panel, its tab and This verse's subhead (Featherboa drops "My":
      `SITE-FEATHERBOA.md`, "Controls"), and Study's tab since Phase 9b;
-     the /notebook page keeps "My Notebook" (E70) until Phase 10
+     "My Notebook" (E70) went with the notebook page in Phase 10
      (`test/featherboa-labels.test.js`). The margin's switch and its region
      are "Notes in the margin."
      **Words used here** (Audit 2, CP-11): the feature is "Study," never
@@ -607,21 +607,23 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      fetched only when a notice opens. A highlight carrying
      a notice is never merged or trimmed (`placeHighlights`).
   13. **Phase 1d is the notebook around the marks**.
-     - **The notebook page**, `/notebook/` (`pages/notebook.astro`; Routes):
-       `desk-gate.js` loads `desk/notebook-page.js` when
-       `[data-notebook-page]` is present; the page isn't a reading surface,
-       so it has no panel (its tools are in /study and All settings, rows are
-       select-then-act: `SITE-FEATHERBOA.md`, "The Notebook"; the start
-       setting and Delete in bulk are in All settings, and a line on the page
-       says where).
-       **/notebook/, /study/ and /sheets/ hide their
+     - **The Notebook is a place of Study's** (`/study/?notebook`, rule 18;
+       Featherboa's Phase 10, NB-01 to NB-31): `notebook-list.js` draws what
+       `desk-notebook-place.mjs` decides (rows, counts, words, commands; the
+       groups and filters are `desk-notebook.mjs`'s). Rows are chosen, then
+       acted on (`desk-choose.mjs`; a plain click also moves the LIT tab
+       beside). It prints as the list of what is kept, as filtered (BA152;
+       More's Print…). Manage labels… (`manage-labels.js`) is its filter
+       row's, the Back up window (`backup-window.js`) the foot line's. Its old
+       page, `/notebook`, forwards there with its query and anchor, which
+       `notebookAnchor` opens (`#backup`, `#labels`, `#whats-new`, `#q=`).
+       **/study/, /sheets/ and /collections/ hide their
        no-preview note under `html[data-desk="on"]`** and show “Loading Study…” until
        the desk's code replaces both (BA153); if that code fails to load,
        the gate's `standDown()` takes the stamp off and the note is back.
-       /notebook/ prints as the list of what is kept (BVJ, 2026-10-29;
-       BA152): `notebook.css` hides its controls and every section but What
-       I've kept and Continue reading. Shared pieces: `desk/boot.js` (the stylesheet and context the
-       shell and the page both need), `record-rows.js`, `labels-ui.js`.
+       Shared pieces: `desk/boot.js` (the stylesheet and context the shell
+       and the desk's pages need), `record-rows.js` (a collection's rows and
+       the Trash's), `labels-ui.js`.
      - **Back up and merge a backup** (`src/lib/desk-export.mjs`, pure; format in
        STUDY-DESK-FORMAT.md, "The export file"): Markdown, Web Annotation
        and a full backup, the last the only one carrying trash. Opening
@@ -648,8 +650,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        an older copy can't bring the record back.
        `META.lastExport` (`store.getMeta/setMeta`) is what the
        "Last backed up" lines read, the Notebook's foot line among them. "Backup" is the noun, "back up" the verb, "merge a backup" opens one.
-     - **The trash can be restored from** (E12; BVJ, 2026-11-02): a Trash section
-       on the notebook page (`desk/trash-list.js`; `planRestore` and
+     - **The trash can be restored from** (E12; BVJ, 2026-11-02): the Trash,
+       a place of Study's (`?trash`, `trash-pane.js` over `desk/trash-list.js`; `planRestore` and
        `planRestoreAll` in `desk-notebook.mjs`), each row the ordinary
        `recordRow` with `trash:` set. **A restore is an ordinary, undoable change** (`store.change`
        over the record and its trash record): it writes what
@@ -679,7 +681,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        `shownLabels`, never the raw records, or the label shows twice.
      - **Bookmarks, and Continue reading** (`desk-bookmarks.mjs`,
        `desk-bookmark-change.mjs`, `desk/bookmark-follow.js`,
-       `desk/bookmark-form.js`, `desk/continue-reading.js`; STUDY-DESK-FIXES.md
+       `desk/bookmark-form.js`; STUDY-DESK-FIXES.md
        E9; the longer account of each rule is its section "Bookmarks: the
        long account").
        **There is one feature, Bookmarks, and no Places** (BVJ, 2026-10-22). A `bookmark` record is
@@ -691,7 +693,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        never a spread, and the follower writes the place group alone. **A
        bookmark stays on its verse unless that switch is on** (BVJ,
        2026-11-02). The website never writes a
-       `place` (`migrateRecord` reads an old ribbon, rule 5). A bookmark is a row in Notes and the notebook page's list,
+       `place` (`migrateRecord` reads an old ribbon, rule 5). A bookmark is a row in Notes and the Notebook's list,
        its state line one short word ("Stays put", "Moves", "Following";
        `bookmarkState`) so it never wraps (BVJ, 2026-11-04), with **Edit**
        (`bookmark-form.js`). **The form moves a bookmark to another verse**
@@ -712,10 +714,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        **At most six bookmarks move at once**, checked in the same
        `store.change` as the write (BA102). **"Continue reading" is the one
        place that isn't a bookmark**: `lit_last_read` (last-read.js), never a
-       record, shown by `continue-reading.js` first on the notebook page (NX-12's
-       picker row is the way back),
-       and left out while it names what is on screen (`continueIsHere`;
-       FU4-2). **The C25 rule**: following a moving
+       record, and the passage picker's first row (NX-12). **The C25 rule**: following a moving
        bookmark's link sets `sessionStorage['lit-desk-follow']`, and while the
        reader stays in that book in that tab the bookmark follows them (no undo
        entry, as `bookmarkMove`); a page outside the book clears it.
@@ -762,8 +761,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        swapping with this tab's flag; not an On/Off switch, since a follow is
        the tab's and the switch is the record's. Stopping clears the flag only.
        Starting is `followBookmark` with no link: the next report decides. It
-       is offered only where the page follows the reader (`followsHere`), so
-       /notebook shows the stop alone; on /study a moving bookmark's row moves
+       is offered only where the page follows the reader (`followsHere`); on
+       /study a moving bookmark's row moves
        the followed LIT tab to it and then starts the follow (`tab-mine.js`).
        **Every way the flag drops redraws the rows** (`dropFlag`); a Back or
        reload doesn't write verse 1 over the bookmark before the scroll is
@@ -772,7 +771,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        (`openAsBookmark`); the Show menu and a search's count name bookmarks by
        kind (BVJ, 2026-11-04; E9's long account has the words), and the group is
        always "Notebook" (E32).
-       **Known and accepted** (BVJ, 2026-11-04): /notebook and /search clear the
+       **Known and accepted** (BVJ, 2026-11-04): /search clears the
        flag, so Back into the book doesn't resume it; a move overtakes Undo of
        an earlier edit once the reader has read on; the last move before the
        tab closes can be lost (BA72). **One tab follows a bookmark at
@@ -821,7 +820,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        `lit-desk-home` or `lit-desk-remind` (D6, FU4-1), though /privacy names them until BVJ rewords it (queue). **A browser
        that syncs is never told it keeps the notebook alone**: every sentence
        about where it is kept has a `linked` form (the tour's `kept` step,
-       `savedLine`, `notebookIntro`, `backupLede`, the foot line;
+       `savedLine`, `backupLede`, the foot line;
        `test/desk-first-use-linked.test.js`), so a new one needs one too.
        The privacy page names the tours' keys (`lit-desk-tour`, which holds
        the steps seen and `never`; `lit-desk-page-tour`; and
@@ -911,7 +910,9 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        `whatsNewSeen`; both are in /privacy's paragraph. **"Last looked" is a
        day and a count** (`"2026-10-26+3"`, `seenValue`/`seenMark`), since the
        drafter folds a second publish on one day into that day's entry, and
-       the changes past the count are new (BA92). **The feed's days are
+       the changes past the count are new (BA92). The Notebook shows them as
+       "Changed since you marked it" (NB-16, `notebook-list.js`), whose Show
+       counts as looking and takes the sidebar's dot away. **The feed's days are
        Pacific**, so `textDay` (`desk-change.mjs`) reads a mark's timestamp as
        its Pacific day and a content version's UTC day as the day before. A
        pinned footnote hears only the footnote changes (BA90). Setting a meta
@@ -967,8 +968,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        skipped work meanwhile). Its styles are `desk-panes.css`
        (`src/styles/CLAUDE.md`).
      - **The other places** (9d; `SITE-FEATHERBOA.md`, "What each place
-       shows beside it"): the place's own pane first (`place-pane.js`: Notes
-       over the whole notebook, a sheet's Sheets pane, a collection's
+       shows beside it"): the place's own pane first (`place-pane.js`: the
+       Notebook's list, rule 13, a sheet's Sheets pane, a collection's
        Collections pane, `trash-pane.js`), made again only for another
        record, then one pane of tabs ("Panes 1 2"; the Trash has none), which
        a tab brought forward shows (`bringForward`). It opens as
@@ -1017,20 +1018,17 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        chapters holding none of its records (`touchesChapters`).
      **Study's Notes tab is the Notebook panel's Notes** (ST-69;
        `tab-mine.js` with `inPanel`): "This chapter · John 3" for the chapter
-       it follows, and "All 128 in the Notebook," which opens /notebook in a
-       new tab (`notebookInNewTab`). The Notebook place's own pane is the
-       whole notebook (`everything`: E119's choice, E22's following row).
-       Only the notebook page uses
-       `kept-list.js`. **Notes lists no sheets** (`withoutSheets`,
-       BVJ, 2026-11-07): the notebook page's list shows them under "Sheets"
-       (S12). A layout saved with the retired kind `kept` reads back as
-       `mine` (`RETIRED_KINDS`). A new feature of the notebook's list goes in
-       both `tab-mine.js` and, if the page needs it, `kept-list.js`. A
+       it follows, and "All 128 in the Notebook," which opens the Notebook's
+       place in this tab (`openNotebook`; a new tab until Phase 10, E176).
+       **Notes lists no sheets** (`withoutSheets`, BVJ, 2026-11-07), nor
+       does the Notebook: a sheet is a place. A layout saved with the retired
+       kind `kept` reads back as `mine` (`RETIRED_KINDS`). A new feature of
+       the notebook's list goes in `tab-mine.js` and, where the Notebook
+       needs it, `notebook-list.js`. A
        heading is a row of the list (`li.desk-mine__heading`), so a row is
        found by `.desk-item` and its record id, never by its position. A
        record's reference in Notes moves the LIT tab there (`goToRecord`,
-       passed as `goHere`; BA124), never leaving /study; the notebook page's
-       list keeps plain links.
+       passed as `goHere`; BA124), never leaving /study.
        **The three tabs each return a `destroy`** that takes off what they
        add to the window or the document, called when the tab closes or
        builds anew for another chapter (BA31, BA115); a listener a tab
@@ -1194,7 +1192,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        the header does), as on the whole /sheets
        page (E101); in the panel, everything inside it. Two variables carry them, set on `html[data-desk-workspace]`, on
        `.desk-panel`, and since E110 (BVJ, 2026-11-12, with the rest of the
-       site's pages) on `.notebook-page` and on /search's results
+       site's pages) on /search's results
        (`.search-page`, in `desk-search.css`); margin notes' buttons and the
        minimized tab keep their sizes: **`--desk-ui`** is
        `--reading-scale`, and **every size `desk.css` and `desk-search.css`
@@ -1236,7 +1234,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
           (`pages/desk-help.css`), which are 1 and 0 without `html[data-desk]`.
      - **The panes, then the source-text notice** (`SblgntNotice`, with the
        LIT's license line), then the site's footer, newsletter and all, as
-       on /notebook and /sheets (E143, BVJ 2026-11-17). Each pane scrolls on
+       on /sheets (E143, BVJ 2026-11-17). Each pane scrolls on
        its own, so the page scrolls from the header, the keyboard or the
        scrollbar. The title row sticks at the window's top, and the sidebar
        and the panes are always the window's height less it (`fitHeight`;

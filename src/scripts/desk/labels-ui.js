@@ -1,18 +1,22 @@
 // src/scripts/desk/labels-ui.js
 //
-// The "Labels…" popover on a notebook row (STUDY-DESK.md, M8): a checkbox for
-// each of the reader's labels and a field to make a new one that goes straight
-// onto the record. It is a floating panel (lit-panel.js), so Escape and an
-// outside click close it and focus goes back to the button that opened it.
+// The "Labels…" popover (STUDY-DESK.md, M8): a checkbox for each of the
+// reader's labels and a field to make a new one that goes straight onto the
+// record. A bookmark's own row opens it for that bookmark, and the Notebook's
+// Label… (Featherboa's Phase 10, NB-09) for every bookmark chosen: a box is
+// checked when the label is on all of them, mixed when on some, and checking
+// or clearing it puts the label on them all or takes it off them all. It is a
+// floating panel (lit-panel.js), so Escape and an outside click close it and
+// focus goes back to the button that opened it.
 //
-// Every change is one store.commit of a plan from src/lib/desk-labels.mjs, so
+// Every change is one store.change of a plan from src/lib/desk-labels.mjs, so
 // Ctrl+Z takes it back; there is no undo bar for it, as ticking a box is too
 // small to announce twice. The list is redrawn from the notebook whenever it
-// changes (another tab, an undo), and the record is read fresh before each
+// changes (another tab, an undo), and the records are read fresh before each
 // write, so a stale popover can't overwrite a newer edit.
 
 import { icon } from "../../lib/icons.mjs";
-import { labelIds, labelMap, liveLabels, planNewLabelOn, planSetLabel } from "../../lib/desk-labels.mjs";
+import { labelIds, labelState, liveLabels, planNewLabelOnAll, planSetLabelOnAll } from "../../lib/desk-labels.mjs";
 import { kindName, planWrite } from "../../lib/desk-store-core.mjs";
 import { closePanel, showPanel } from "../lit-panel.js";
 
@@ -24,16 +28,21 @@ const MESSAGES = {
   missing: "That item isn’t in the notebook any more.",
 };
 
+/** What a write that left some records alone says. */
+const someRefused = (n) => `${n === 1 ? "One was" : `${n} were`} saved by a newer version, so ${n === 1 ? "it" : "they"} kept ${n === 1 ? "its" : "their"} labels.`;
+
 /**
  * @param {object} options
  * @param {Element} options.trigger the button the popover opens beside
  * @param {object} options.store
  * @param {() => object} options.ctx
- * @param {string} options.recordId the record the labels are for
- * @param {string} [options.name] what to call it in the popover ("note on Romans 8:3")
+ * @param {string} [options.recordId] the record the labels are for
+ * @param {string[]} [options.recordIds] or the records, every one taking what is ticked
+ * @param {string} [options.name] what to call it in the popover ("note on Romans 8:3", "3 bookmarks")
  * @returns {Promise<HTMLElement>} the panel
  */
-export async function openLabelsPopover({ trigger, store, ctx, recordId, name = "" }) {
+export async function openLabelsPopover({ trigger, store, ctx, recordId = null, recordIds = null, name = "" }) {
+  const ids = recordIds?.length ? [...recordIds] : [recordId];
   const n = ++seq;
   const panel = document.createElement("div");
   panel.setAttribute("role", "dialog");
@@ -71,12 +80,9 @@ export async function openLabelsPopover({ trigger, store, ctx, recordId, name = 
 
   async function draw() {
     const records = await store.all();
-    const record = records.find((r) => r.id === recordId);
-    if (!record) return closePanel();
+    if (!ids.some((id) => records.some((r) => r.id === id))) return closePanel();
     const labels = liveLabels(records);
     none0 = labels.length === 0;
-    const shownAs = labelMap(records);
-    const had = new Set((record.labels ?? []).map((id) => shownAs.get(id)?.id ?? id));
     const focused = list.contains(document.activeElement) ? document.activeElement.dataset.labelId : null;
     none.hidden = labels.length > 0;
     list.hidden = labels.length === 0;
@@ -88,37 +94,46 @@ export async function openLabelsPopover({ trigger, store, ctx, recordId, name = 
         const box = document.createElement("input");
         box.type = "checkbox";
         box.className = "desk-setting__input";
-        box.checked = had.has(l.id);
+        // On all of them, on some (a mixed box: checking it puts it on the rest), or on none.
+        const state = labelState(records, ids, l.id);
+        box.checked = state === "all";
+        box.indeterminate = state === "some";
         box.dataset.labelId = l.id;
         const text = document.createElement("span");
         text.className = "desk-setting__label";
         text.textContent = l.name;
         row.append(box, text);
         li.append(row);
-        const ids = labelIds(records, l.id);
-        box.addEventListener("change", () => toggle(l.id, box, ids));
+        const of = labelIds(records, l.id);
+        box.addEventListener("change", () => toggle(l.id, box, of, state));
         return li;
       }),
     );
     if (focused) list.querySelector(`[data-label-id="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
   }
 
-  async function toggle(labelId, box, ids) {
+  async function toggle(labelId, box, of, was) {
     say(null);
+    const on = box.checked;
+    const back = () => {
+      box.checked = was === "all";
+      box.indeterminate = was === "some";
+    };
     let done;
     try {
       // Read and written together, so another tab's edit isn't overwritten (DI-9).
-      await store.change(async ({ get }) => {
-        done = planSetLabel(await get(recordId), labelId, box.checked, ctx(), ids);
+      await store.change(async ({ all }) => {
+        done = planSetLabelOnAll(await all(), ids, labelId, on, ctx(), of);
         return done.ok ? planWrite(done.plan) : null;
       });
       if (!done.ok) {
-        box.checked = !box.checked;
+        back();
         return say(MESSAGES[done.reason] ?? "That couldn’t be changed. Close this and try again.");
       }
+      if (done.refused) say(someRefused(done.refused));
     } catch (err) {
       console.error("Study: the label wasn’t changed", err);
-      box.checked = !box.checked;
+      back();
       say("That couldn’t be saved in this browser, so nothing changed. Try again.");
     }
   }
@@ -129,15 +144,14 @@ export async function openLabelsPopover({ trigger, store, ctx, recordId, name = 
     let done;
     try {
       await store.change(async ({ all }) => {
-        const records = await all();
-        const record = records.find((r) => r.id === recordId);
-        done = record ? planNewLabelOn(records, record, input.value, ctx()) : null;
-        return done?.ok ? planWrite(done.plan) : null;
+        done = planNewLabelOnAll(await all(), ids, input.value, ctx());
+        return done.ok ? planWrite(done.plan) : null;
       });
-      if (!done) return closePanel();
+      if (!done.ok && done.reason === "missing") return closePanel();
       if (!done.ok) return say(MESSAGES[done.reason] ?? "That couldn’t be added. Close this and try again.");
       input.value = "";
       input.focus({ preventScroll: true });
+      if (done.refused) say(someRefused(done.refused));
     } catch (err) {
       console.error("Study: the label wasn’t added", err);
       say("The label couldn’t be saved in this browser. Its name is still in the field: try again.");
@@ -152,7 +166,7 @@ export async function openLabelsPopover({ trigger, store, ctx, recordId, name = 
     restoreFocus: trigger,
     sheet: false,
     onClose: off,
-    extra: { kind: "labels", labelsFor: recordId },
+    extra: { kind: "labels", labelsFor: ids[0] },
   });
   if (none0) input.focus({ preventScroll: true });
   else panel.focus({ preventScroll: true });

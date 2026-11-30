@@ -12,7 +12,7 @@ import assert from "node:assert/strict";
 import { settle, resetDom } from "./helpers/browser-env.mjs";
 
 import {
-  ACCOUNT_HREF, ACCOUNT_LINE, BACK_UP, KEPT_HERE, KEPT_LINKED, TOUR_STEPS, accountLineShown, backupLede, footLine, notebookIntro, savedLine, stepBody,
+  ACCOUNT_HREF, ACCOUNT_LINE, BACK_UP, KEPT_HERE, KEPT_LINKED, TOUR_STEPS, accountLineShown, backupLede, footLine, savedLine, stepBody,
 } from "../src/lib/desk-first-use.mjs";
 import { SERVICES, SYNC_META, makeLink } from "../src/lib/desk-sync-link.mjs";
 
@@ -73,10 +73,7 @@ test("the backup lines name the file once the notebook also syncs", () => {
   assert.equal(savedLine("2026-11-22T12:00:00Z", NOW), "Last backed up 3 days ago.");
 });
 
-test("My Notebook's first line and its backup lead are true in both states", () => {
-  assert.match(notebookIntro(false), /never leaves this browser unless you back it up\.$/);
-  assert.doesNotMatch(notebookIntro(true), /never leaves/);
-  assert.match(notebookIntro(true), /syncs with your account, locked with a key we never have\.$/);
+test("the backup lead is true in both states", () => {
   assert.match(backupLede(false), /Your notebook stays in this browser, and a browser can lose it/);
   assert.match(backupLede(true), /Your account keeps a synced copy too/);
   assert.match(backupLede(true), /back up your notebook now and then\.$/);

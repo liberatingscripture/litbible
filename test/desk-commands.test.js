@@ -55,8 +55,8 @@ test("a query starting with > asks for commands, and what follows narrows them",
 
 test("links carry their address and the rest carry none", () => {
   const byId = Object.fromEntries(matchCommands(">", chapter).map((c) => [c.id, c]));
-  assert.equal(byId["notebook-page"].href, "/notebook/");
-  assert.equal(byId["notebook-backup"].href, "/notebook/#backup");
+  assert.equal(byId["notebook-page"].href, "/study/?notebook");
+  assert.equal(byId["notebook-backup"].href, "/study/?notebook#backup");
   assert.equal(byId["notebook-help"].href, "/study/help/");
   assert.equal(byId["tour"].href, null);
 });

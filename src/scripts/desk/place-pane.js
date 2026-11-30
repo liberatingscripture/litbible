@@ -7,23 +7,26 @@
 // region (`section.desk-pane.desk-pane--own`, named for its place) holding
 // one scroller (`.desk-pane__body`) and the module the place's page draws,
 // never a copy:
-// - **the Notebook**: Notes over the whole notebook (tab-mine.js through
-//   desk-panes.js's `mountPane`, `everything`), its rows of the chapter the
-//   LIT tab beside shows marked as that moves, and a row's reference moving
-//   that tab. Phase 10 draws the rest of the record's Notebook.
+// - **the Notebook**: its list (notebook-list.js; Featherboa's Phase 10):
+//   everything kept in Bible order, filtered and chosen, with the commands
+//   for what is chosen; a row chosen alone moves the LIT tab beside, and
+//   the chapter that tab shows is marked as it moves. The address's
+//   anchor (`#backup`, `#whats-new`, `#labels`, `#q=`; an old /notebook
+//   address forwards with it) opens what it named there and is taken off
+//   (`open`), on arrival and on a hashchange while the place is open.
 // - **a sheet**: the Sheets pane (sheets/sheet-pane.js), the editor at the
 //   sheet. Its list shows in place; a sheet opened from it, or a new one's
 //   first save, opens that sheet's place (`onRecord`), which keeps this pane
 //   (`shows`), so the editor isn't drawn twice.
 // - **a collection**: the Collections pane (collections/collection-pane.js),
-//   the same way; a sheet in it opens that sheet's place, and "From My
+//   the same way; a sheet in it opens that sheet's place, and "From
 //   Notes" shows Notes beside it (desk-page.js's `showSheet`, `showMine`).
 // - **the Trash**: trash-pane.js, its rows with Restore, and "Empty trash…"
 //   at its head's end, which asks first.
 // desk-page.js makes one for the place it draws and destroys it when another
 // place opens, unless the new place is the record the pane shows already.
 
-import { mountPane } from "./desk-panes.js";
+import { createNotebookList } from "./notebook-list.js";
 import { createSheetPane } from "./sheets/sheet-pane.js";
 import { createCollectionPane } from "./collections/collection-pane.js";
 import { createTrashPane } from "./trash-pane.js";
@@ -60,7 +63,28 @@ export function createOwnPane(ref, { env, announce, passage, onRecord = () => {}
   let gone = false; // destroyed: a late report from the module (an answer it waited for) is ignored
   let inst = { destroy() {} };
   if (kind === "notebook") {
-    inst = mountPane("mine", body, env, { id: "own", get: passage, everything: true });
+    const list = createNotebookList({ env, announce });
+    body.append(list.el);
+    list.setPassage(passage());
+    // The anchor the address carries (`#backup`, `#q=…`; an old /notebook
+    // address forwards with it), read and taken off the address: on arrival,
+    // and when a link to the place is followed while it is open, which only
+    // changes the fragment (SEC8-3's later hashchange).
+    const takeAnchor = () => {
+      if (!location.hash) return;
+      list.open(location.hash);
+      history.replaceState(history.state, "", `${location.pathname}${location.search}`);
+    };
+    takeAnchor();
+    window.addEventListener("hashchange", takeAnchor);
+    inst = {
+      setPassage: (p) => list.setPassage(p),
+      focus: () => list.focus(),
+      destroy: () => {
+        window.removeEventListener("hashchange", takeAnchor);
+        list.destroy();
+      },
+    };
   } else if (kind === "sheet") {
     body.classList.add("desk-pane__body--fill");
     const sheet = createSheetPane({

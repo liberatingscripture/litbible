@@ -1,9 +1,9 @@
 // src/lib/desk-bookmarks.mjs
 //
-// Bookmarks that move as the reader reads, and "Continue reading" (STUDY-DESK.md
-// E9, which took up B1's places and ribbons and audit C25): the rules behind a
-// bookmark's name and its "Move as I read" switch, and the one row the
-// Notebook keeps above its list. Pure: no storage, no DOM, no clock of its own.
+// Bookmarks that move as the reader reads (STUDY-DESK.md E9, which took up
+// B1's places and ribbons, and audit C25): the rules behind a bookmark's name
+// and its "Move as I read" switch. Pure: no storage, no DOM, no clock of its
+// own.
 //
 // There is one feature, Bookmarks. A bookmark (format kind 4) is a verse, an
 // optional name (`label`) and an optional `follow: true`, "Move as I read".
@@ -15,7 +15,8 @@
 // "Continue reading" is the one place that is not a bookmark: it is where the
 // reader stopped, not something they marked. It is `lit_last_read`
 // (last-read.js), kept in this browser and never a notebook record, and the
-// Notebook shows it first with no bookmark mark. Read View's per-book places
+// passage picker offers it as its first row (NX-12; the Notebook's row of it
+// went with the notebook page in Featherboa's Phase 10). Read View's per-book places
 // (`lit_rm_resume_<book>`) are no longer listed (E9: the reader never made
 // them), and nothing writes them since Read View retired (Featherboa, Phase 4).
 //
@@ -29,7 +30,7 @@
 // shell writes it without a history entry (store.commit with record: false),
 // throttled by `throttleDelay`.
 
-import { BOOKS, bookKeyToLabel } from "../data/books.js";
+import { BOOKS } from "../data/books.js";
 
 /** The tab's flag: which bookmark is following the reader, and into which book. */
 export const FOLLOW_FLAG_KEY = "lit-desk-follow";
@@ -302,46 +303,4 @@ export function followMoveChanges(record, pos) {
 export function throttleDelay(lastWriteAt, now, gap = MOVE_EVERY_MS) {
   if (lastWriteAt == null) return 0;
   return Math.max(0, lastWriteAt + gap - now);
-}
-
-/* ── Continue reading ────────────────────────────────────────────────── */
-
-/**
- * Continue reading's address: the chapter's page, at the verse when there is
- * one, whichever view kept it (Read View's records too, since it retired in
- * Featherboa's Phase 4). This restates last-read.js's continueHref, which a
- * Node test can import to hold the two together (test/desk-bookmarks.test.js).
- */
-export function lastReadHref(r) {
-  return `/${r.book}-${r.chapter}/${r.verse ? `#v${r.verse}` : ""}`;
-}
-
-/**
- * The one row the Notebook keeps above its list, from the last-read record, or
- * null when there is none: { title, detail, href, bookKey }. It is not a
- * bookmark and carries no bookmark mark.
- */
-export function continueItem(lastRead) {
-  if (!lastRead) return null;
-  const where = `${bookKeyToLabel(lastRead.book)} ${lastRead.chapter}${lastRead.verse ? `:${lastRead.verse}` : ""}`;
-  return {
-    title: where,
-    // One reading page now (the Read page), so the row names no view.
-    detail: "Continue reading",
-    href: lastReadHref(lastRead),
-    bookKey: lastRead.book,
-  };
-}
-
-/**
- * Whether the last-read record names what is already on screen, where the
- * Notebook leaves Continue reading out (Audit 4, FU4-2; BVJ, 2026-11-07): on
- * a first visit it named the chapter being read and looked like a bookmark
- * the reader hadn't made. `here` is { bookKey, chapter } for a chapter (a
- * Chapter View page, /desk's LIT pane) or { bookKey } for a whole book (Read
- * View); null where nothing is being read (the notebook page, an article).
- */
-export function continueIsHere(lastRead, here) {
-  if (!lastRead || !here?.bookKey || lastRead.book !== here.bookKey) return false;
-  return here.chapter == null || Number(lastRead.chapter) === Number(here.chapter);
 }

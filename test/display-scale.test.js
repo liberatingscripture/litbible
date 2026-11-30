@@ -122,16 +122,6 @@ test("the preview's own pages follow only behind the gate", () => {
   assert.match(gated[1], /--help-leading:\s*var\(--reading-leading-extra, 0\);/);
   assert.doesNotMatch(help, /var\(--reading-scale[^)]*\)\s*\)/, "no size reads the tray's scale directly");
 
-  const notebook = rules(css("styles/pages/notebook.css"));
-  const page = notebook.find(([s]) => s === "html[data-desk] .notebook-page");
-  assert.ok(page, "/notebook sets the desk's two variables under html[data-desk]");
-  assert.match(page[1], /--desk-ui:\s*var\(--reading-scale, 1\);/);
-  assert.match(page[1], /--desk-leading:\s*var\(--reading-leading-extra, 0\);/);
-  assert.equal(
-    notebook.filter(([s, b]) => /--desk-ui|reading-scale/.test(b) && !s.startsWith("html[data-desk]")).length,
-    0,
-    "nothing on /notebook follows the tray without the gate",
-  );
 });
 
 test("the glossary scales its entries once", () => {

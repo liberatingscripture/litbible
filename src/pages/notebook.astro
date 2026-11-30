@@ -1,38 +1,35 @@
 ---
-import Layout from "../layouts/Layout.astro";
-import "../styles/pages/notebook.css";
-
-/**
- * The notebook page (STUDY-DESK.md, phase 1d; STUDY-DESK-FORMAT.md reserves
- * /notebook/). Everything on it is drawn in the browser by
- * src/scripts/desk/notebook-page.js, which desk-gate.js loads only when the
- * Study Desk preview is switched on (?desk=on), on a computer. For everyone
- * else, and with JS off, this is the whole page: a short note saying the
- * notebook is part of a preview. noindex, out of the sitemap (astro.config.mjs)
- * and out of Pagefind (Layout's default). Its heading is "My Notebook" (E70,
- * BVJ 2026-11-10) until Phase 10 renames it (test/featherboa-labels.test.js);
- * the header's Study menu and Study's sidebar already say "Notebook."
- */
+// /notebook: the Notebook's old page. Since Featherboa's Phase 10 the
+// Notebook is a place in Study (`/study/?notebook`; NB-01, ST-14), so this
+// page forwards there as early as a script can run, keeping the address's
+// other parameters and its #fragment: `#backup`, `#labels`, `#whats-new`,
+// and `#q=…`, which the help page, the search's commands, readers'
+// bookmarks, and the apps link, and which the Notebook's place opens
+// (`notebookAnchor`, src/lib/desk-notebook-place.mjs). So the address stays.
+// Inline on purpose, as /read's license forwarding is (src/pages/CLAUDE.md,
+// "The license page"). Without scripts a meta refresh goes to the place,
+// which can't carry the fragment. noindex, out of the sitemap
+// (astro.config.mjs), and out of Pagefind (no Layout, no indexed body).
+// test/featherboa-old-addresses.test.js runs the script at each address.
+const place = "/study/?notebook";
+const forward = `try{var s=location.search.slice(1).split("&").filter(function(p){return p&&!/^notebook(=|$)/.test(p)}).join("&");location.replace("${place}"+(s?"&"+s:"")+location.hash)}catch(_){}`;
 ---
 
-<Layout
-  title="My Notebook | Liberation and Inclusion Translation"
-  description="Your notebook on the LIT Bible: your notes, highlights, and bookmarks in one place."
-  robotsNoindex={true}
->
-  <div class="notebook-page">
-    <h1 class="notebook-page__title">My Notebook</h1>
-    <div data-notebook-page>
-      <!-- With the preview on, the page says it is loading rather than that the
-           preview is off, until the desk's code replaces both (BA153). -->
-      <p class="notebook-page__loading">Loading Study…</p>
-      <!-- id="backup" here too, so /notebook/#backup (the help page, the
-           search box's "Back up my notebook") lands on this note while the preview
-           is off; notebook-page.js replaces it with the real section. -->
-      <p class="notebook-page__off" id="backup">
-        The notebook is part of the Study preview, which isn’t switched on in
-        this browser, so there is nothing to show here yet.
-      </p>
-    </div>
-  </div>
-</Layout>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="robots" content="noindex" />
+    <title>Notebook | Liberation and Inclusion Translation</title>
+    <script is:inline set:html={forward} />
+    <noscript><meta http-equiv="refresh" content={`0; url=${place}`} /></noscript>
+  </head>
+  <body>
+    <main>
+      <p>The Notebook is now in Study.</p>
+      <p><a href={place}>Open Notebook</a></p>
+    </main>
+  </body>
+</html>

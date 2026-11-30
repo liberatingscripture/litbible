@@ -27,8 +27,8 @@
 //   (collections/collection-pane.js), each showing the record the tab keeps
 //   (`pane.record`), and keeping the one chosen in it (`pane.setRecord`).
 // Sheets and collections are places of their own (ST-65, Phase 9d), whose
-// own panes are place-pane.js's; the Notebook place's is Notes over the whole
-// notebook (`pane.everything`).
+// own panes are place-pane.js's; the Notebook place's is its list
+// (notebook-list.js, Phase 10).
 // The following tabs (This verse, Greek, Footnotes) read their chapter from
 // its fetched Chapter View page (chapter-page.js), and show the passage
 // desk-page.js gives them, with a passage picker at their top
@@ -577,14 +577,13 @@ const chapterHere = (p) => ({ ...p, label: passageLabel({ ...p, verse: null }) }
  * @param {{ id: string, get: () => object, set: (passage: object, how?: { jump: boolean }) => void,
  *   getHide: () => string[], setMark: (id: string, on: boolean) => void,
  *   getSearch?: () => ({ q: string, tab?: string } | null), setSearch?: (query: { q: string, tab: string | null }) => void,
- *   record?: () => string | null, setRecord?: (id: string) => void, everything?: boolean }} pane
+ *   record?: () => string | null, setRecord?: (id: string) => void }} pane
  *   `get` and `set` are the passage the tab shows (desk-page.js): for a LIT
  *   tab, `set` is where its reader now is; a following tab's `set` with
  *   `{ jump: true }` moves the LIT tab as a jump (E168). `getHide` and
  *   `setMark` are what a LIT tab's text leaves out (E108), `getSearch` and
  *   `setSearch` a Search tab's question (Q211), `record` and `setRecord`
- *   the sheet or collection a tab beside a sheet shows, and `everything`
- *   makes Notes the whole notebook (the Notebook place's own pane).
+ *   the sheet or collection a tab beside a sheet shows.
  * @returns {{ destroy: () => void, setPassage?: (passage: object, how?: { jump: boolean }) => void,
  *   keep?: () => () => void, shown?: () => void, step?: (dir: number) => boolean,
  *   backPlace?: () => object | null, forgetBack?: () => void,
@@ -599,10 +598,8 @@ const chapterHere = (p) => ({ ...p, label: passageLabel({ ...p, verse: null }) }
 export function mountPane(kind, body, env, pane) {
   body.classList.remove("desk-pane__body--fill");
   if (kind === "mine") {
-    // The Notebook place's own pane (Phase 9d) is the whole notebook, its
-    // rows of the chapter the LIT tab beside it shows marked as it moves
-    // (E22's following row, `follow`); a tab is that chapter's (ST-69).
-    const all = Boolean(pane.everything);
+    // A Notes tab is the chapter the LIT tab shows (ST-69); the whole
+    // notebook is the Notebook place's (notebook-list.js).
     const tab = createMineTab({
       store: env.store,
       storeError: env.storeError,
@@ -612,11 +609,11 @@ export function mountPane(kind, body, env, pane) {
       onEdit: env.onEdit,
       ctx: env.ctx,
       goHere: goToRecord(env),
-      scope: all ? undefined : notesScope(env, pane),
+      scope: notesScope(env, pane),
       // The panel's list of one chapter (ST-69).
-      inPanel: !all,
-      // Leaving Study opens beside it (E176), as the title menu's "My Notebook" did until Phase 9c.
-      notebookInNewTab: true,
+      inPanel: true,
+      // "All 128 in the Notebook" opens the Notebook's place here (Phase 10).
+      openNotebook: env.showNotebook ?? null,
     });
     body.append(tab.el);
     // It follows the LIT tab (3g; BVJ, 2026-10-19): its chapter, under "This chapter."

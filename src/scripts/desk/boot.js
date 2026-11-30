@@ -1,9 +1,10 @@
 // src/scripts/desk/boot.js
 //
 // What every page that runs the desk does first, shared by the shell
-// (shell.js, on a reading page) and the notebook page (notebook-page.js, which
-// is not a reading surface and so has no panel): add the desk's stylesheet,
-// and say what a record this page writes is stamped with.
+// (shell.js, on a reading page) and the desk's own pages, which are no
+// reading surface and so have no panel (Study, /sheets, /collections, All
+// settings): add the desk's stylesheet, and say what a record this page
+// writes is stamped with.
 
 // As text, added below as a <style>. A plain CSS import is gathered into
 // every page's stylesheet by Astro, dynamic import or not, which would have

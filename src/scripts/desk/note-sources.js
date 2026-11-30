@@ -10,7 +10,7 @@
 // N11 is out of version 1 (BVJ, 2026-10-29; "maybe v2"), so PROSE_NOTES is
 // off and prosePage() finds no prose page. That one switch closes every way
 // to write or show such a note: the margin (proseSource), the selection
-// panel's "My Notebook" row and "Add a note on this article"
+// panel's "Notebook" row and "Add a note on this article"
 // (prose-actions.js, panel.js), the tray's Show group (note-settings.js), the
 // tour's steps there (tour.js), the change notice on those pages, and (E124)
 // the Notebook panel itself there and on book introductions. The

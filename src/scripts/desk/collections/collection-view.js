@@ -68,9 +68,9 @@
 //   list's title, as /sheets has one (E187);
 // - optional, the last line of "Add ▾" (E177; BVJ, 2026-11-19: "On
 //   /collections it should Go to My Notebook. On /desk, it should open the My
-//   Notes pane."): `notebookHref`, the page's "From My Notebook," a link in
-//   this tab, or `openNotes()`, the pane's "From My Notes," which opens a My
-//   Notes pane beside it;
+//   Notes pane."): `notebookHref`, the page's "From the Notebook," a link in
+//   this tab to the Notebook's place in Study, or `openNotes()`, the pane's
+//   "From Notes," which opens a Notes tab beside it;
 // - from `viewHost`: `viewState(id)` (what a view keeps while it is drawn
 //   again: an open form, a heading being renamed), `listState` (the list's
 //   New collection form, E190: open or not, and its words), `openWords` (the passages
@@ -545,7 +545,7 @@ export async function collectionView(host, id) {
   // What a move counts places in: the rows as they are drawn (E212).
   const rowCtx = { labels, order: shown.order, rows: shownRows(c, records, shown.order), rules: shown.rules };
   const rows = shown.order === "bible" ? nestRows(shown.rows) : shown.rows;
-  // My Notebook's serif group heading (E195), a level under the view's title.
+  // The notebook page's serif group heading (E195, `.desk-np__h3`), a level under the view's title.
   const groupTag = host.headingTag === "h3" ? "h4" : "h2";
   let run = null;
   let runKind = null;
@@ -828,8 +828,8 @@ export function addLines(host, records) {
       ? { label: "A label’s bookmarks…", type: "label" }
       : { label: "A label’s bookmarks…", type: "label", disabled: true, why: "no labeled bookmarks yet" },
   ];
-  if (host.notebookHref) lines.push({ label: "From My Notebook", type: "notebook", href: host.notebookHref });
-  else if (host.openNotes) lines.push({ label: "From My Notes", type: "notes" });
+  if (host.notebookHref) lines.push({ label: "From the Notebook", type: "notebook", href: host.notebookHref });
+  else if (host.openNotes) lines.push({ label: "From Notes", type: "notes" });
   return lines;
 }
 
@@ -1232,13 +1232,12 @@ function memberRow(host, c, row, { labels, order, rows, rules, nested = false })
     li.append(make("div", "desk-np-row__buttons"));
   } else {
     li = recordRow(row.record, { labels, onDelete: () => {}, onLabels: () => {}, goHere: host.goHere ?? null });
-    // A collection's rows have Remove alone: the record itself is changed in My Notebook.
+    // A collection's rows have Remove alone: the record itself is changed in the Notebook.
     li.querySelector(".desk-np-row__buttons")?.replaceChildren();
     if (row.record.kind === "bookmark" && Number.isInteger(row.record.verse) && !nested) {
       li.append(wordsOf(host, row.record, row.key, recordReference(row.record), row.record.quote?.exact));
     }
-    // A pinned footnote is cut at three lines with My Notes' caret (E199),
-    // where My Notebook's list shows it whole.
+    // A pinned footnote is cut at three lines with Notes' caret (E199).
     const pin = row.record.kind === "footnotePin" ? li.querySelector(".desk-np-row__pin") : null;
     if (pin) {
       const ref = recordReference(row.record);

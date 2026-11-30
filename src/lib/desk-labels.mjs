@@ -233,6 +233,55 @@ export function planNewLabelOn(records, record, name, ctx) {
 }
 
 /**
+ * A label put on several records at once, or taken off them all (Label… on the
+ * Notebook's chosen bookmarks, Featherboa's Phase 10): one plan, so one Ctrl+Z
+ * takes it back. A record already as asked writes nothing, and one this code
+ * can't edit stays as it is, counted in `refused`. "missing" when none of
+ * `recordIds` is in the notebook, "readonly" when none can take it.
+ *
+ * @returns {{ ok: true, plan, refused: number } | { ok: false, reason: "missing" | "readonly" }}
+ */
+export function planSetLabelOnAll(records, recordIds, labelId, on, ctx, ids = labelIds(records, labelId)) {
+  const chosen = (recordIds ?? []).map((id) => records.find((r) => r?.id === id)).filter(Boolean);
+  if (!chosen.length) return fail("missing");
+  const put = [];
+  let refused = 0;
+  for (const r of chosen) {
+    const one = planSetLabel(r, labelId, on, ctx, ids);
+    if (one.ok) put.push(...one.plan.put);
+    else refused++;
+  }
+  if (refused === chosen.length) return fail("readonly");
+  return { ok: true, plan: { put, remove: [] }, refused };
+}
+
+/**
+ * Make a label and put it on every record in `recordIds`, in one plan; a name
+ * that already exists takes that label instead of making a second.
+ */
+export function planNewLabelOnAll(records, recordIds, name, ctx) {
+  const clean = normalizeLabelName(name);
+  if (readsAsNothing(clean)) return fail("empty");
+  const existing = findLabel(records, clean);
+  const made = existing ? null : planCreateLabel(records, clean, ctx);
+  const label = existing ?? made.label;
+  const applied = planSetLabelOnAll(records, recordIds, label.id, true, ctx, existing ? labelIds(records, label.id) : [label.id]);
+  if (!applied.ok) return applied;
+  return { ok: true, plan: { put: [...(made?.plan.put ?? []), ...applied.plan.put], remove: [] }, label, refused: applied.refused };
+}
+
+/**
+ * Whether a label is on all, some, or none of the records in `recordIds`, for
+ * Label…'s boxes (checked, mixed, or clear). Any id of the label counts.
+ */
+export function labelState(records, recordIds, labelId) {
+  const ids = new Set(labelIds(records, labelId));
+  const chosen = (recordIds ?? []).map((id) => records.find((r) => r?.id === id)).filter(Boolean);
+  const on = chosen.filter((r) => (r.labels ?? []).some((id) => ids.has(id))).length;
+  return !on ? "none" : on === chosen.length ? "all" : "some";
+}
+
+/**
  * Delete a label: a trash record goes in for every record of it (two with one
  * name are one label) and they come out, and every record carrying one of
  * their ids has it removed, all in one plan. Records this code can't edit keep

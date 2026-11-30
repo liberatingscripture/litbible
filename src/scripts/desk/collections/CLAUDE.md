@@ -86,13 +86,14 @@ here hold.
   checkbox per collection, by name so a ticked box never moves, and an
   inline New collection; each tick is one `store.change` through
   `planAddItems` or `removeItem`, writing the collection only), and
-  `collectionsTag`, the quiet button My Notes and This verse use. Its words
+  `collectionsTag`, the quiet button Notes and This verse use. Its words
   say where the item is (E202, `keepCollectionsWords`, which the lists and
   `my-sheets.js` call too): **every such button shares one listener and one
   read per store**, dropped once off the page, so a list of hundreds costs one
   read per change to a collection; keep it so.
-  `record-rows.js` takes `onCollections`, which `kept-list.js` passes and
-  the collection page doesn't, so its rows keep no buttons;
+  `record-rows.js` takes `onCollections`, which no list has passed since
+  the notebook page went (Phase 10), and the collection page's rows keep no
+  buttons;
   `sheets/my-sheets.js`' `sheetRow` (the Sheets pane and /sheets/) loads
   the popover when pressed. This verse's Collections section
   (`tab-verse.js`) names the collections holding the verse
@@ -104,12 +105,12 @@ here hold.
   `test/desk-collections-rows.test.js`, `test/desk-collections-verse.test.js`.
 - **Step 5, Labels and the live rule:** `add-records.js` is the one way
   records and a label's bookmarks go in from a list:
-  `openAddRecords` ("Add these N to a collection…", `kept-list.js` and,
-  since E176, `tab-mine.js`, each shown
-  while a search or the label filter is on, counting what the list shows of
-  `ITEM_KINDS`) and `openAddLabel` (a label's "Add all bookmarks labeled
-  Advent…" in the Labels section of `notebook-page.js`, shown only for a label
-  in use). Both are E154's pick window with its optional `action` ("New
+  `openAddRecords` (the Notebook's "Add to collection…" on the rows chosen,
+  `notebook-list.js`, and Notes' "Add these N to a collection…", `tab-mine.js`
+  since E176, shown while a search or the label filter is on, counting what
+  the list shows of `ITEM_KINDS`) and `openAddLabel` (a label's "Add all
+  bookmarks labeled Advent…" in Manage labels…, `manage-labels.js`, shown
+  only for a label in use). Both are E154's pick window with its optional `action` ("New
   collection…", through `openNewCollection`'s `members`); the label's adds
   decision 23's two choices through the pick window's optional `choices` (a
   radio group in `desk-setting` classes; the choice is `onPick`'s second
@@ -122,9 +123,9 @@ here hold.
   templates, the last changed first, one held saying "In Readings already")
   and `openAddLabels` (A label's bookmarks…: the labels in use, with the
   same two choices). Both read `store.all()` as they open, since the view
-  hands them the collection as last drawn. My Notebook's list
-  (`kept-list.js`) draws a Collections section after Sheets (name link, count, New collection…, All my
-  collections; only while nothing narrows the list; never rows). The page's
+  hands them the collection as last drawn. The Notebook lists no
+  collections: each is a place, in Study's sidebar (the notebook page's
+  Collections section went in Phase 10). The page's
   rule line (`ruleLine` in `collection-view.js`, one per rule) reads "Every
   bookmark labeled Advent · 12" with `desk-item__stop` links Stop adding new
   ones (`ruleToItems`), Remove (`removeRule`), and one "Bring back …" per
@@ -135,16 +136,14 @@ here hold.
   whose label is gone says so and can
   only be removed. A bookmark a rule brings in says "· from Advent" in its
   kind line and has "Leave it out of this collection" (`leaveOut`) in place
-  of Remove. Deleting a label a rule uses asks first on its row (the bulk
-  deletes' `desk-np__ask` group: Yes, keep them; No, just delete the label;
+  of Remove. Deleting a label a rule uses asks first on its row in Manage
+  labels… (`manage-labels.js`: Yes, keep them; No, just delete the label;
   Cancel); Yes adds `planLabelRulesToItems` to the deletion's own write, so one
   undo restores both. Tests: `test/desk-collections-rule-page.test.js`,
-  `test/desk-collections-notebook.test.js`.
-- **Step 6, search and the header:** the notebook search (`kept-list.js`)
-  offers collections whose name holds its words (`collectionsNamed`) as a
-  "Collections" group of rows linking to their pages, never rows of the record
-  list or in its count, drawn even when no record matches (then first, over
-  "Nothing else matches."). `/collections/` is "Collections" in header C's
+  `test/desk-manage-labels-dom.test.js`.
+- **Step 6, search and the header:** the notebook page's search found
+  collections by name (`collectionsNamed`) until the page went in Phase 10;
+  the Notebook's words field filters its records alone. `/collections/` is "Collections" in header C's
   Study group (the Notebook's Settings tab, which also linked it, went in
   Featherboa's Phase 5; BS-24). **Not /desk's title menu** (BVJ, 2026-11-19, E180:
   "Or if it does, sheets should too"): a Collections pane's header opens
@@ -227,8 +226,9 @@ keep:
   `listIntro` (E187: a short description of the feature under the list's
   title, always, as /sheets has; the pane's empty list says what a
   collection is instead). "Add ▾"'s last line
-  is one more (E177): the page gives `notebookHref` ("From My Notebook," a
-  link in this tab), the pane `openNotes` ("From My Notes"). A new
+  is one more (E177): the page gives `notebookHref` ("From the Notebook," a
+  link in this tab to its place in Study), the pane `openNotes` ("From
+  Notes"). A new
   difference is a new host field, never a test of which home is drawing.
 - **A member's sheet opens with a sheet part's head** (E211; BVJ,
   2026-11-20, "matching it to sheets"): `.desk-sheet__module-head` holds the
@@ -262,7 +262,7 @@ the pane's id as `idSuffix`, and keeps what only a pane has:
   `desk-page.js` hands it `setCollectionOpener`, which opens the
   collection's place. Elsewhere there is no opener and the link opens the page in a new
   tab. A new place that offers "Open the collection" uses `collectionLink`.
-- **"From My Notes"** (E177; BVJ: "On /desk, it should open the My Notes
+- **"From Notes"** (E177; BVJ: "On /desk, it should open the My Notes
   pane") is `env.showMine(paneId)`, `showMine` in `desk-page.js`: since Phase
   9d a Notes tab beside the collection, in its pane of tabs (shown if
   hidden), the collection keeping its place.
@@ -284,8 +284,8 @@ the pane's id as `idSuffix`, and keeps what only a pane has:
   drawn again at every change, so the form's words live in the host's
   `listState` (`viewHost`) and a redraw keeps it open with them; Cancel,
   Escape or the opener forget them. **The name window stays** where there is
-  no list: "Add to collection ▸ New collection…", the pick window's, My
-  Notebook's, and Rename….
+  no list: "Add to collection ▸ New collection…", the pick window's, and
+  Rename….
 - **Every change to the notebook draws it again** but a reading place's
   (`QUIET_KINDS`), so a passage added from the LIT pane appears at once.
 - **Its cards take the Sheets pane's card color** (E185; BVJ, 2026-11-19):
@@ -365,7 +365,7 @@ Test: `test/desk-collections-pane.test.js`; a collection's place is in
   don't do this.
 - **Bulk deletes stay apart**: "Delete all notes, highlights, and bookmarks"
   and "Delete all sheets" take no collection; `planDeleteCollections` does.
-- **Never a row** of My Notes or My Notebook, nor counted there; a
+- **Never a row** of Notes or the Notebook, nor counted there; a
   collection's change wakes no view of marks (`NO_CHAPTER_KINDS`).
 - **Markdown lists collections for people and never reads them back**, like
   Places and Labels.
@@ -376,8 +376,8 @@ Test: `test/desk-collections-pane.test.js`; a collection's place is in
   and links the help page's "How collections work"; "Adding to a
   collection" opens the LIT pane's verse menu with its row marked, never
   pressed. Elsewhere the tours name collections where they meet them: the
-  notebook tour's "Open the menu," "This verse," and "My Notebook, and
-  where it’s kept," the Study tour's command card ("New
+  notebook tour's "Open the menu," "This verse," and "The whole notebook,
+  and where it’s kept," the Study tour's command card ("New
   collection"), and the Sheets tour's "Your own words, and more" (a whole
   collection from "From my notes…"). Text in `desk-first-use.mjs`; a
   changed card keeps its id, so it is not offered again as new, while a
@@ -402,7 +402,7 @@ second draft of the mocks takes from where:
   menu (`desk/button-menu.js`, the sheet gap pill's, `desk-pane__menu`),
   its caret drawn as /sheets' "Save as ▾" (E177). The members are the
   desk's own rows (`record-rows.js`), each on a sheet (below), and group
-  names are My Notebook's `.desk-np__h3` (E195).
+  names are the notebook page's `.desk-np__h3` (E195).
 - **A passage's words, and a bookmark's verse** (E171; BVJ, 2026-11-19) are
   set as a scripture page sets them: `passageWords` (`sheets/sheet-lit.js`)
   hands over the chapter's own blocks, so paragraphs, poetry lines, italics
@@ -446,7 +446,7 @@ second draft of the mocks takes from where:
   the column width while editing a sheet on the /sheets page"), keyed on the
   title's `data-collection-shown`, which also tells `collectionLink` to leave
   "Open the collection" off the undo bar (E205). The list keeps My sheets'.
-- **The order switch** is `.desk-seg` (My Notes' segmented choice). Sky
+- **The order switch** is `.desk-seg` (Notes' segmented choice). Sky
   never marks a toggle (E160).
 - **Moving a row**, in any order (E212), is the sheet editor's head to drag
   (`desk-sheet__module-head`, its grip `desk-sheet__grip`) and its ↑ and ↓

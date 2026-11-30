@@ -641,3 +641,203 @@ html.desk-ws--moving * {
   outline: var(--focus-width) solid var(--focus-ring);
   outline-offset: 2px;
 }
+
+/* ── The Notebook place's list (notebook-list.js; Featherboa's Phase 10) ── */
+/* Alone in the place's own pane, its words keep a reading line, as the
+   Trash's do. */
+.desk-nb {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: calc(var(--col-text) * var(--desk-ui, 1));
+}
+
+/* The pane's row: the count, the commands for what is chosen, and More, on
+   one line that stays at the pane's top. What doesn't fit goes into More
+   (ST-76), so it never wraps. */
+.desk-nb__head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target);
+  background: var(--color-page);
+}
+
+.desk-nb__count {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: var(--font-control);
+  font-size: calc(var(--size-label) * var(--desk-ui, 1));
+  font-weight: 600;
+}
+
+.desk-nb__commands {
+  display: flex;
+  flex: 0 0 auto;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+}
+
+.desk-nb__more {
+  flex: 0 0 auto;
+}
+
+.desk-nb__commands[hidden],
+.desk-nb__command[hidden],
+.desk-nb__ask[hidden],
+.desk-nb__filters[hidden],
+.desk-nb__menu[hidden],
+.desk-nb__notice[hidden],
+.desk-nb__dot[hidden],
+.desk-nb__list[hidden],
+.desk-nb__empty[hidden],
+.desk-nb__more-rows[hidden] {
+  display: none;
+}
+
+/* The filter row: the field takes what the menus leave. */
+.desk-nb__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.desk-nb__field {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.desk-nb__menu {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* "Changed since you marked it: 3 · Show", with a dot while something is new. */
+.desk-nb__notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  font-size: calc(var(--size-margin) * var(--desk-ui, 1));
+  line-height: calc(1.5 + var(--desk-leading, 0));
+}
+
+/* News, as the sidebar's dot on Notebook (desk-frame.css, .desk-side__dot). */
+.desk-nb__dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-round);
+  background: var(--color-press);
+}
+
+/* The rows: each chapter's name, then its rows, choosable (the kit's row). */
+.desk-nb__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.desk-nb__section,
+.desk-nb__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.desk-nb__heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-control);
+  font-size: calc(var(--size-small-label) * var(--desk-ui, 1));
+  font-weight: 600;
+  color: rgba(var(--color-text-rgb), var(--text-2-alpha));
+}
+
+/* The chapter the LIT tab beside shows: "you are here," in the mark's green. */
+.desk-nb__heading > .desk-nb__dot {
+  width: 6px;
+  height: 6px;
+  background: var(--color-mark);
+}
+
+.desk-nb__heading:not([data-here]) > .desk-nb__dot {
+  display: none;
+}
+
+.desk-nb__row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  text-align: start;
+  cursor: default;
+  user-select: none;
+}
+
+/* The reader's words are reading text, cut at three lines. */
+.desk-nb__words {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: calc(var(--size-margin) * var(--desk-ui, 1));
+  font-weight: 400;
+  line-height: calc(1.5 + var(--desk-leading, 0));
+}
+
+.desk-nb__words .desk-glyph {
+  margin-inline-end: var(--space-1);
+}
+
+/* The small line: reference, kind, day, labels, and a change under them. */
+.desk-nb__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1);
+  font-size: calc(var(--size-small-label) * var(--desk-ui, 1));
+  color: rgba(var(--color-text-rgb), var(--text-2-alpha));
+}
+
+.desk-nb__ref {
+  color: var(--color-text);
+}
+
+.desk-nb__chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.desk-nb__changed {
+  margin-inline-start: var(--space-2);
+}
+
+.desk-nb__empty {
+  margin: 0;
+  font-size: calc(var(--size-margin) * var(--desk-ui, 1));
+  line-height: calc(1.5 + var(--desk-leading, 0));
+  color: rgba(var(--color-text-rgb), var(--text-2-alpha));
+}
+
+.desk-nb__more-rows {
+  align-self: flex-start;
+}

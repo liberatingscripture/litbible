@@ -86,7 +86,7 @@ test("E187: the page describes the feature under its title, as /sheets does, wit
   let { root, page } = await mount();
   const intro = () => root.querySelector("h1 + .desk-np__intro");
   assert.match(intro().textContent, /^A collection gathers your notes, highlights, bookmarks, sheets, and passages for one purpose/);
-  assert.match(intro().textContent, /“Add to collection” in a verse’s menu or “Collections…” on a row in My Notebook\. Each can be printed or put on a sheet, and a Collections pane in Study shows one beside the LIT\./);
+  assert.match(intro().textContent, /“Add to collection…” in a verse’s menu or on rows you choose in the Notebook\. Each can be printed or put on a sheet, and a Collections pane in Study shows one beside the LIT\./);
   assert.equal(byText(intro(), "a", "Study").getAttribute("href"), "/study/");
   assert.equal(byText(intro(), "a", "How collections work").getAttribute("href"), "/study/help/#collections");
   assert.equal(intro().nextElementSibling.className, "collection-page__actions", "New collection… under it");

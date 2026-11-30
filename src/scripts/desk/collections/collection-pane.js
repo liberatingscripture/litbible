@@ -20,9 +20,9 @@
 //   the way back (decision 29, E168), or open one by E127's rule where none
 //   is open; a sheet in the collection shown in a Sheets pane by the same rule
 //   (`showSheet`), the undo bar saying what it took the place of;
-// - "Add ▾ › From My Notes" (E177; BVJ: "On /desk, it should open the My
-//   Notes pane"): `showMine`, desk-page.js's, shows a My Notes pane by
-//   E127's rule, this pane keeping its place;
+// - "Add ▾ › From Notes" (E177; BVJ: "On /desk, it should open the My
+//   Notes pane"): `showMine`, desk-page.js's, shows a Notes tab beside it,
+//   this pane keeping its place;
 // - the command row's "New collection…" (decision 28): `desk:collection-new`
 //   with this pane's id shows the list with its New collection form open
 //   (E190), and Create shows the new collection in this pane;
@@ -100,7 +100,7 @@ export function createCollectionPane({ store, ctx, paneId, getCollection, setCol
     listHead: true,
     newTabLinks: true,
     ownPageHref: collectionHref,
-    // "Add ▾ › From My Notes" (E177): a My Notes pane beside this one, which
+    // "Add ▾ › From Notes" (E177): a Notes tab beside this one, which
     // keeps its place; desk-page.js says what it took the place of, if anything.
     ...(showMine ? { openNotes: () => showMine(paneId) } : {}),
     // A reference moves the LIT pane being read (decision 29); with none open,

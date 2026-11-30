@@ -82,13 +82,6 @@ if (shellHere) {
   // Notebook's tab and a look at the notebook first, and the shell
   // (desk/shell.js) when there is something to draw or the reader asks.
   loadShell(() => import("./desk/first-stage.js"));
-} else if (document.documentElement.dataset.desk === "on" && document.querySelector("[data-notebook-page]")) {
-  // The notebook page (/notebook/) is not a reading surface: it has no panel
-  // and its own module opens the notebook.
-  import("./desk/notebook-page.js").catch((err) => {
-    console.error("Study: the notebook page didn't load", err);
-    standDown(); // its "Loading" line gives way to the note again (BA153)
-  });
 } else if (document.documentElement.dataset.desk === "on" && document.querySelector("[data-desk-page]")) {
   // The desk as a page of its own (/desk/, D9): panes rather than a panel.
   import("./desk/desk-page.js").catch((err) => {

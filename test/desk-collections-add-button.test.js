@@ -1,8 +1,8 @@
 // A collection's "Add ▾" (STUDY-DESK-FIXES.md, E177; BVJ, 2026-11-19), driven
 // in a browser DOM on the /collections page and in /desk's Collections pane:
 // the menu and its keys, Passage… and its ×, Sheet… and A label's bookmarks…
-// (E154's pick window), the page's From My Notebook link, and the pane's From
-// My Notes. Over the real store on fake-indexeddb, with the readers faked. The
+// (E154's pick window), the page's From the Notebook link, and the pane's
+// From Notes. Over the real store on fake-indexeddb, with the readers faked. The
 // menu is the desk's one button menu (button-menu.js), which the sheet's gap
 // pill uses too.
 
@@ -107,7 +107,7 @@ const lineNamed = (words) => lines().find((b) => b.querySelector(".desk-title__l
 const key = (el, k) => el.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
 const barText = () => document.querySelector(".desk-undo__text")?.textContent ?? "";
 
-test("Add ▾ is the page's one primary button, and opens a menu of four: Passage…, Sheet…, A label's bookmarks…, From My Notebook", async () => {
+test("Add ▾ is the page's one primary button, and opens a menu of four: Passage…, Sheet…, A label's bookmarks…, From the Notebook", async () => {
   await clearAll();
   const c = await keepCollection("Readings");
   const root = await page(c.id);
@@ -123,7 +123,7 @@ test("Add ▾ is the page's one primary button, and opens a menu of four: Passag
   assert.equal(menuEl().getAttribute("aria-label"), "Add to Readings");
   assert.equal(add.getAttribute("aria-expanded"), "true");
   assert.equal(add.getAttribute("aria-controls"), menuEl().id);
-  assert.deepEqual(lineWords(), ["Passage…", "Sheet…", "A label’s bookmarks…", "From My Notebook"]);
+  assert.deepEqual(lineWords(), ["Passage…", "Sheet…", "A label’s bookmarks…", "From the Notebook"]);
   assert.equal(document.activeElement, lineNamed("Passage…"), "focus on its first line");
   // Nothing to choose from: each says why, beside it and in its description.
   const sheet = lineNamed("Sheet…");
@@ -133,10 +133,11 @@ test("Add ▾ is the page's one primary button, and opens a menu of four: Passag
   assert.equal(label.getAttribute("aria-disabled"), "true");
   assert.equal(label.querySelector(".desk-title__hint").textContent, "no labeled bookmarks yet");
   assert.notEqual(sheet.getAttribute("aria-describedby"), label.getAttribute("aria-describedby"), "each reason has its own id");
-  // BVJ: "On /collections it should Go to My Notebook": a link, in this tab.
-  const notebook = lineNamed("From My Notebook");
+  // BVJ: "On /collections it should Go to My Notebook": a link, in this tab,
+  // to the Notebook's place in Study since Phase 10.
+  const notebook = lineNamed("From the Notebook");
   assert.equal(notebook.tagName, "A");
-  assert.equal(notebook.getAttribute("href"), "/notebook/");
+  assert.equal(notebook.getAttribute("href"), "/study/?notebook");
   assert.equal(notebook.target, "");
   // The arrows pass over the disabled lines.
   key(document.activeElement, "ArrowDown");
@@ -234,16 +235,16 @@ test("A label's bookmarks… lists the labels on a bookmark with their counts, a
   await until(() => barText() === "2 labeled Advent added to Readings, and new ones will be.", 3000, "the bar");
 });
 
-test("in /desk's Collections pane the last line is From My Notes, which asks for a My Notes pane and keeps this one", async () => {
+test("in Study's Collections pane the last line is From Notes, which asks for a Notes tab and keeps this one", async () => {
   await clearAll();
   const c = await keepCollection("Readings");
   const asked = [];
   const p = pane("p3", c.id, { showMine: (keepId) => asked.push(keepId) });
   await until(() => addButton(p.el), 3000, "the collection");
   addButton(p.el).click();
-  assert.deepEqual(lineWords(), ["Passage…", "Sheet…", "A label’s bookmarks…", "From My Notes"]);
+  assert.deepEqual(lineWords(), ["Passage…", "Sheet…", "A label’s bookmarks…", "From Notes"]);
   assert.equal(menuEl().id, "collectionAddMenu-p3", "the pane's id on the menu's");
-  const mine = lineNamed("From My Notes");
+  const mine = lineNamed("From Notes");
   assert.equal(mine.tagName, "BUTTON");
   mine.click();
   assert.deepEqual(asked, ["p3"], "this pane keeps its place");

@@ -188,7 +188,11 @@ test("a row's own page is the current page; a page inside it is current within i
   assert.equal(placeOf("/articles/some-article").current, "true");
   assert.equal(placeOf("/articles/some-article").row, "articles");
   assert.equal(placeOf("/contact/thanks").current, "true");
-  assert.equal(placeOf("/notebook/").row, "notebook");
+  // The Notebook is a place in Study (Phase 10): its row is the place's
+  // address, and its old page forwards there, marking Study with no row.
+  assert.equal(rowOf("study", "notebook").href, "/study/?notebook");
+  assert.equal(placeOf("/notebook/").row, null);
+  assert.equal(placeOf("/notebook/").place, "study");
   assert.equal(placeOf("/study/").row, "scripture");
   assert.equal(placeOf("/study/help/").row, null, "the help page is Study's, and no row (HD-09)");
   assert.equal(placeOf("/read/").row, "books");

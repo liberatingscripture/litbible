@@ -10,7 +10,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 import {
-  BACK_UP, KEPT_HERE, KEPT_LINKED, REMIND_AFTER_DAYS, backupDue, backupLede, footLine, notebookIntro, savedLine,
+  BACK_UP, KEPT_HERE, KEPT_LINKED, REMIND_AFTER_DAYS, backupDue, backupLede, footLine, savedLine,
 } from "../src/lib/desk-reminder.mjs";
 import * as firstUse from "../src/lib/desk-first-use.mjs";
 import * as reminder from "../src/lib/desk-reminder.mjs";
@@ -71,8 +71,6 @@ test("a linked notebook is never told it is kept in one browser only (step 4g's 
     assert.doesNotMatch(text, /only/);
     assert.match(text, /account/);
   }
-  assert.match(notebookIntro(false), /never leaves this browser/);
-  assert.doesNotMatch(notebookIntro(true), /never leaves/);
   assert.match(backupLede(true), /Your account keeps a synced copy too/);
   assert.doesNotMatch(backupLede(false), /account/);
 });

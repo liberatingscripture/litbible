@@ -101,7 +101,7 @@ export const PLACES = deepFreeze([
     study: true,
     rows: [
       { key: "scripture", label: "Scripture", href: STUDY_HREF },
-      { key: "notebook", label: "Notebook", href: "/notebook/" },
+      { key: "notebook", label: "Notebook", href: "/study/?notebook" },
       { key: "sheets", label: "Sheets", href: "/sheets/" },
       { key: "collections", label: "Collections", href: "/collections/" },
     ],
@@ -181,9 +181,11 @@ const NO_PLACE = deepFreeze({
 });
 
 /** Study's pages that no menu lists: the help page, which the sidebar's
- *  foot opens (HD-09). The header marks Study there, and like Study's other
- *  pages it has no line naming it. */
-const STUDY_PAGES = deepFreeze(["/study/help"]);
+ *  foot opens (HD-09), and /notebook, the Notebook's old page, which
+ *  forwards to its place in Study since Phase 10 (NB-30) and draws no header
+ *  of its own. The header marks Study on the help page, and like Study's
+ *  other pages it has no line naming it. */
+const STUDY_PAGES = deepFreeze(["/study/help", "/notebook"]);
 
 /** Pages inside a place's row: the row they belong to, which the line names
  *  as a link back to it. An article is under Articles. */
@@ -292,7 +294,9 @@ export function placeOf(path) {
         name: row.label,
         // Study's pages draw no line here: /study's title row is its line,
         // drawn with the page (desk/title-row.js, Phase 9c), and the others
-        // are its places since 9d (Phases 10 and 11 forward their pages).
+        // are its places since 9d: the Notebook's row is its place's address
+        // since Phase 10 (/notebook forwards there), and Phase 11 forwards
+        // the Sheets' and Collections' pages.
         line: !place.study,
         list: place.menu && !place.study,
         rail: Boolean(row.rail),

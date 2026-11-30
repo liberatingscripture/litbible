@@ -58,11 +58,11 @@
 //
 // Labels (M8) narrow the list the way colours do: when any label is on a
 // record in the list, a row of choices above it narrows it to one label. They
-// are made on the notebook page (/notebook/) and put on a record there or with
-// its "Labels…" button.
+// are made with the Notebook's Manage labels… (its place in Study) and put on
+// a bookmark there or with its "Labels…" button.
 //
-// This is also what "What I've kept" was (E17, BVJ, 2026-11-02; kept-list.js
-// still draws that list on the notebook page): a search over words, a
+// This is also what "What I've kept" was (E17, BVJ, 2026-11-02; the notebook
+// page's list until Featherboa's Phase 10): a search over words, a
 // reference and labels, a "Show" choice of kind, a count in words, and the
 // list in Bible order under a heading for each chapter (and for notes on
 // glossary entries, notes on articles, and anything else) once it spans more
@@ -114,7 +114,7 @@ import { flagButton, noticesFor, openNotice } from "./change-notice.js";
 import { labelsSubject, openLabelsPopover } from "./labels-ui.js";
 import { collectionsTag } from "./collections/collections-popover.js";
 import { openAddRecords } from "./collections/add-records.js";
-import { addKindGlyph, glyph, newTabMark } from "./glyphs.js";
+import { addKindGlyph, glyph } from "./glyphs.js";
 import { fillNoteWords } from "./note-words.js";
 import { undoEntry } from "./history.js";
 import { SETTINGS_EVENT, getSetting, setSetting } from "./note-settings.js";
@@ -147,13 +147,14 @@ let seq = 0;
  *   goHere?: { can(record: object): boolean, go(record: object): void } | null,
  *   ctx?: (() => object) | null,
  *   showInText?: { can(record: object): boolean, go(record: object): void } | null,
- *   notebookInNewTab?: boolean, inPanel?: boolean,
+ *   openNotebook?: (() => void) | null, inPanel?: boolean,
  *   emptyAction?: { label: string, run: () => void, when?: (p: object | null) => boolean } | null }} options
  *   `visible` says whether the tab can be seen, so a hidden one isn't drawn;
  *   `afterRender` lets the panel bring its foot up to date. `ctx` and
  *   `showInText` are what the change notice's card needs (and `ctx`, “Add
- *   these 12 to a collection…”). `notebookInNewTab` (/desk) opens the “My
- *   Notebook” link beside the page. `inPanel` is the Notebook panel's list of
+ *   these 12 to a collection…”). `openNotebook` (Study) opens the Notebook's
+ *   place in place on a plain press of a link to it, which otherwise goes
+ *   there as a link. `inPanel` is the Notebook panel's list of
  *   the chapter in view (`follow` names it), headed "This chapter" with the
  *   whole notebook's count as a link; `emptyAction` is the one button under
  *   the line a chapter holding nothing shows ("Show me how"), where `when`
@@ -161,7 +162,7 @@ let seq = 0;
  * @returns {{ el: HTMLElement, render: (opts?: { focusIndex?: number | null }) => Promise<void>,
  *   follow: (passage: object) => void, destroy: () => void }}
  */
-export function createMineTab({ store, storeError, scope: pageScope = null, addAction = null, visible, afterRender = () => {}, onEdit = null, goHere = null, ctx = null, showInText = null, notebookInNewTab = false, inPanel = false, emptyAction = null, readLines = readChapterLines }) {
+export function createMineTab({ store, storeError, scope: pageScope = null, addAction = null, visible, afterRender = () => {}, onEdit = null, goHere = null, ctx = null, showInText = null, openNotebook = null, inPanel = false, emptyAction = null, readLines = readChapterLines }) {
   const n = ++seq;
   // Which colour the list is narrowed to (null: everything), and the label
   // (an id; null: everything). Each tab's own, so two My Notes panes on /desk
@@ -183,7 +184,7 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
   el.innerHTML = `
     ${inPanel ? `<div class="desk-mine__head">
       <h3 class="desk-mine__title" id="deskMineTitle${n}">This chapter<span aria-hidden="true"> · </span><span class="sr-only">, </span><span class="desk-mine__chapter"></span></h3>
-      <a class="kit-inline desk-mine__all" href="/notebook/" hidden></a>
+      <a class="kit-inline desk-mine__all" href="/study/?notebook" hidden></a>
     </div>` : ""}
     ${pageScope && !inPanel ? `<div class="desk-seg desk-mine__scope" role="radiogroup" aria-label="Which of my notes">
       <label class="desk-seg__option">
@@ -208,11 +209,11 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
     </div>
     <div class="desk-mine__colors" role="group" aria-label="Show highlights of one color" hidden></div>
     <div class="desk-mine__labels" role="group" aria-label="Show items with one label" hidden></div>
-    <p class="desk-mine__whatsnew" hidden><a href="/notebook/#whats-new"></a></p>
+    <p class="desk-mine__whatsnew" hidden><a href="/study/?notebook#whats-new"></a></p>
     <p class="desk-mine__changed" hidden></p>
     <p class="sr-only" role="status" data-mine-status></p>
     <p class="desk-mine__count" hidden></p>
-    <p class="desk-mine__links" data-mine-links hidden><button type="button" class="desk-item__stop" aria-haspopup="dialog" hidden></button><span aria-hidden="true" hidden> · </span><a href="/notebook/">My Notebook</a></p>
+    <p class="desk-mine__links" data-mine-links hidden><button type="button" class="desk-item__stop" aria-haspopup="dialog" hidden></button><span aria-hidden="true" hidden> · </span><a href="/study/?notebook">Notebook</a></p>
     <p class="desk-mine__here" hidden></p>
     <ul class="desk-list"></ul>
     <p class="desk-panel__empty" hidden></p>
@@ -256,28 +257,20 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
   const addThese = linksLine.querySelector("button");
   const linksGap = linksLine.querySelector("span");
   const notebookLink = linksLine.querySelector("a");
-  // The panel's link to the notebook page is in its head ("All 128 in the Notebook").
+  // The panel's link to the Notebook is in its head ("All 128 in the Notebook").
   if (inPanel) notebookLink.hidden = true;
-  // The words of the head's link, apart from the new-tab mark it may carry.
-  let allWords = null;
-  if (notebookInNewTab) {
-    // Study's Notes tab (/desk) opens the notebook page beside the desk, as
-    // every way off it does (E176), the head's link (ST-69) as well as the
-    // links line's; the panel beside a chapter has neither.
-    const away = (a) => {
-      a.target = "_blank";
-      a.rel = "noopener noreferrer";
-      const say = document.createElement("span");
-      say.className = "sr-only";
-      say.textContent = " (opens in a new tab)";
-      a.append(newTabMark(), say);
+  if (openNotebook) {
+    // In Study the Notebook is a place of the page (Phase 10): a plain press
+    // opens it here, as the sidebar's row does, and a modified press or the
+    // middle button opens it in a new tab as a link (it was a new tab for
+    // every press while it was a page of its own, E176 and ST-69).
+    const here = (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      openNotebook();
     };
-    away(notebookLink);
-    if (allLink) {
-      allWords = document.createElement("span");
-      allLink.append(allWords);
-      away(allLink);
-    }
+    notebookLink.addEventListener("click", here);
+    allLink?.addEventListener("click", here);
   }
   // The records the list shows now that a collection can hold, for “Add these 12 to a collection…”.
   let addable = [];
@@ -701,9 +694,9 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
       : `${describeCounts(all)}.`;
   }
 
-  // The line under the count: “My Notebook” always, and “Add these 12 to a collection…” while the
+  // The line under the count: “Notebook” always, and “Add these 12 to a collection…” while the
   // search or a label narrows the list, counting what the list shows that a collection can hold
-  // (the same rule as My Notebook's list, kept-list.js).
+  // (the rule the notebook page's list kept until Phase 10).
   function drawLinks(matched) {
     addable = ctx && (query.trim() || labelFilter) ? matched.filter((r) => ITEM_KINDS.includes(r.kind)).map((r) => r.id) : [];
     addThese.hidden = addable.length === 0;
@@ -722,7 +715,7 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
     lastTotal = total;
     chapterName.textContent = following?.label ?? pageScope?.label ?? "";
     allLink.hidden = !store || total === 0;
-    (allWords ?? allLink).textContent = total === 1 ? "1 in the Notebook" : `All ${total} in the Notebook`;
+    allLink.textContent = total === 1 ? "1 in the Notebook" : `All ${total} in the Notebook`;
   }
 
   // A chapter's heading among the rows. Not a list item to a screen reader

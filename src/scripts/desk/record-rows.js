@@ -1,11 +1,14 @@
 // src/scripts/desk/record-rows.js
 //
-// One row of the notebook page's lists (notebook-page.js, and a What I've
-// kept pane on /desk, through kept-list.js): the record's
-// reference, linked to its verse, its kind, its words, its labels as small
-// chips, and its buttons: Edit (notes and bookmarks), Labels… (bookmarks, E149), Collections… and Delete
-// (Unpin for a pinned footnote). The same facts the panel's My Notes tab shows (tab-mine.js), set
-// out for a page rather than a narrow column, so the words are in full.
+// One row of a list set out as a page: a collection's members
+// (collection-view.js) and the Trash (trash-list.js), as the notebook page's
+// lists were until Featherboa's Phase 10 (the Notebook's place draws its own
+// rows, notebook-list.js). The record's reference, linked to its verse, its
+// kind, its words, its labels as small chips, and the buttons its host asks
+// for: Edit (notes and bookmarks), Labels… (bookmarks, E149), Collections…
+// and Delete (Unpin for a pinned footnote). The same facts Notes shows
+// (tab-mine.js), set out for a page rather than a narrow column, so the
+// words are in full.
 //
 // Everything a reader wrote goes on the page as text, never as HTML (a note's
 // body is escaped and its scripture references linked, note-words.js). The

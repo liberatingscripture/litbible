@@ -2,9 +2,10 @@
 // "The old addresses"). Installed apps, Study, and readers' bookmarks link
 // them, so each one lands where what it named went. The license's three
 // fragments are here (FP-19); Read View's /read/<book>, with its #ch-N and
-// verse anchors, since Phase 4 (WB-44); the /notebook anchors join in
-// Phase 10. The rules themselves are tested in read-view-retirement.test.js;
-// here the page's own script runs at each address. One old address is the
+// verse anchors, since Phase 4 (WB-44); /notebook, forwarding with its
+// anchors to the Notebook's place in Study, since Phase 10 (NB-30). Read
+// View's rules themselves are tested in read-view-retirement.test.js; here
+// each page's own script runs at each address. One old address is the
 // exception: Study left /desk for /study in Phase 9c, and /desk and
 // /desk/help answer the 404 page (ST-12), since only the preview's few
 // readers ever had them.
@@ -16,6 +17,7 @@ import { pathToFileURL } from "node:url";
 import { runInNewContext } from "node:vm";
 import { repo } from "./helpers/featherboa-css.mjs";
 import { BOOKS, BOOK_ORDER } from "../src/data/books.js";
+import { parseAddress, placeAddress } from "../src/lib/desk-study.mjs";
 
 const read = (rel) => readFileSync(join(repo, rel), "utf8");
 
@@ -192,4 +194,61 @@ test("/read/<book> is built for every book, runs that script, and works without 
   assert.match(page, /const first = `\/\$\{bookKey\}-1\/`;/, "the fallback is the book's first chapter");
   assert.match(page, /<meta name="robots" content="noindex" \/>/, "never indexed");
   assert.match(page, /<a href=\{first\}>/, "a plain link for anyone the refresh doesn't move");
+});
+
+// ---------- /notebook (Phase 10, NB-30) ----------
+
+/** /notebook's inline forwarding script, its place written in as Astro writes it. */
+function notebookForward() {
+  const page = read("src/pages/notebook.astro");
+  const place = /const place = "([^"]+)";/.exec(page)?.[1];
+  const body = /const forward = `([^`]+)`;/.exec(page)?.[1];
+  assert.ok(place && body, "notebook.astro has its place and its forwarding script");
+  return { place, script: body.replaceAll("${place}", place) };
+}
+
+/** Runs it at an address; returns where it sent the reader, or null. */
+function notebookLanding(search, hash) {
+  let to = null;
+  const location = {
+    search,
+    hash,
+    replace(url) {
+      to = url;
+    },
+  };
+  runInNewContext(notebookForward().script, { location });
+  return to;
+}
+
+test("/notebook forwards to the Notebook's place in Study, keeping each anchor (NB-30)", () => {
+  assert.equal(notebookForward().place, placeAddress({ kind: "notebook" }), "the place's own address");
+  for (const hash of ["", "#backup", "#whats-new", "#labels", "#q=grace%20%26%20peace", "#anything"]) {
+    assert.equal(notebookLanding("", hash), `/study/?notebook${hash}`, hash || "(no hash)");
+  }
+});
+
+test("/notebook keeps the address's other parameters, and names the place once", () => {
+  assert.equal(notebookLanding("?desk=on", "#backup"), "/study/?notebook&desk=on#backup");
+  assert.equal(notebookLanding("?notebook", ""), "/study/?notebook");
+  assert.equal(notebookLanding("?notebook=1&desk=on", ""), "/study/?notebook&desk=on");
+  assert.equal(notebookLanding("?", ""), "/study/?notebook");
+  // Study reads each as the Notebook's place.
+  for (const search of ["?notebook", "?notebook&desk=on"]) {
+    assert.deepEqual(parseAddress("/study/", search).place, { kind: "notebook" }, search);
+  }
+});
+
+test("/notebook's forwarding never throws, even where location can't be read", () => {
+  assert.doesNotThrow(() => runInNewContext(notebookForward().script, {}));
+});
+
+test("/notebook works without scripts, is never indexed, and is no page of its own", () => {
+  const page = read("src/pages/notebook.astro");
+  assert.match(page, /<noscript><meta http-equiv="refresh" content=\{`0; url=\$\{place\}`\} \/><\/noscript>/, "a meta refresh without scripts");
+  assert.match(page, /<meta name="robots" content="noindex" \/>/, "never indexed");
+  assert.match(page, /<script is:inline set:html=\{forward\} \/>/, "the script runs before anything paints");
+  assert.match(page, /<a href=\{place\}>/, "a plain link for anyone the refresh doesn't move");
+  assert.doesNotMatch(page, /data-notebook-page|import Layout/, "no Layout, and nothing for the desk's gate");
+  assert.doesNotMatch(read("src/scripts/desk-gate.js"), /notebook-page/, "the gate loads no notebook page");
 });

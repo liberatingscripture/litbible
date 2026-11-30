@@ -1235,7 +1235,7 @@ html[data-font] .desk-notes > .desk-note > .desk-note__toggle::before {
 /* Which is which at a glance (BVJ, 2026-11-04): red moves, gold stays put, and
    the one this tab is following only rests at its verse, so it is an outline
    until the follow ends. A row's mark (`.desk-bookmark-glyph--…`, from
-   bookmarkLook: My Notes, the notebook page and This verse) takes the same
+   bookmarkLook: Notes, the Notebook and This verse) takes the same
    colors, so a bookmark looks alike wherever it shows (E28). They hold in both
    themes, as the note markers' do. */
 .desk-bookmark-mark--stays .desk-bookmark-mark__glyph path,
@@ -2590,28 +2590,7 @@ ol.footnotes[data-desk-fn-pills] {
   }
 }
 
-/* ── Continue reading, and editing a bookmark (E9) ── */
-
-/* src/scripts/desk/continue-reading.js: the one row heading the My Notes tab
-   (and the /notebook/ page). Its title shares the Pinned footnotes heading's
-   look. */
-.desk-continue {
-  margin: 0 0 14px;
-}
-
-.desk-continue[hidden] {
-  display: none;
-}
-
-.desk-continue__title:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-}
-
-.desk-continue__empty {
-  margin: 6px 4px 0;
-  color: rgba(var(--ink-rgb), var(--text-3-alpha));
-}
+/* ── Editing a bookmark (E9) ── */
 
 /* src/scripts/desk/bookmark-form.js: "Edit bookmark", the form in the
    floating panel. */
@@ -2901,7 +2880,7 @@ ol.footnotes[data-desk-fn-pills] {
   }
 }
 
-/* ── 1d: the notebook page, labels, back up and merge a backup ── */
+/* ── 1d: the notebook's lists, labels, back up and merge a backup ── */
 
 /* The Notebook's Notes (tab-mine.js in the panel): "This chapter · John 4"
    over the list, and the whole notebook's count as a link beside it. The
@@ -3053,7 +3032,7 @@ ol.footnotes[data-desk-fn-pills] {
   outline-offset: 2px;
 }
 
-/* Label chips: on a notebook page row. */
+/* Label chips: on a bookmark's row. */
 .desk-chips {
   grid-column: 1 / -1;
   display: flex;
@@ -3139,7 +3118,8 @@ ol.footnotes[data-desk-fn-pills] {
   display: none;
 }
 
-/* The notebook page. */
+/* The look the notebook page's lists left to the Trash, a collection's page,
+   and the Back up window (the page went in Featherboa's Phase 10). */
 .desk-np {
   font-size: calc(1rem * var(--desk-ui, 1));
   line-height: calc(1.55 + var(--desk-leading, 0));
@@ -3148,23 +3128,6 @@ ol.footnotes[data-desk-fn-pills] {
 .desk-np__intro {
   margin: 0 0 1rem;
   max-width: calc(60 * var(--ch));
-}
-
-.desk-np__jump {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 18px;
-  margin: 0 0 1.5rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid rgba(var(--ink-rgb), 0.12);
-}
-
-.desk-np__jump a {
-  color: var(--green-text);
-}
-
-.desk-np__section {
-  margin: 0 0 2.5rem;
 }
 
 .desk-np__h2 {
@@ -3177,55 +3140,10 @@ ol.footnotes[data-desk-fn-pills] {
   font-size: calc(1.2rem * var(--desk-ui, 1));
 }
 
-/* The notebook page's Sheets section: New sheet… and All my sheets (S12). */
-.desk-np__sheet-links {
-  margin: 0 0 0.5rem;
-  font-size: calc(0.9375rem * var(--desk-ui, 1));
-}
-
-.desk-np__sheet-links a {
-  color: var(--green-text);
-}
-
-@media print {
-  .desk-np__sheet-links {
-    display: none;
-  }
-}
-
 .desk-np__h4 {
   margin: 1.1rem 0 0.1rem;
   font-size: calc(1rem * var(--desk-ui, 1));
   color: rgba(var(--ink-rgb), var(--text-2-alpha));
-}
-
-.desk-np__filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 12px 16px;
-  margin-bottom: 0.5rem;
-}
-
-.desk-np__field {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  font-size: calc(0.875rem * var(--desk-ui, 1));
-}
-
-.desk-np__field[hidden] {
-  display: none;
-}
-
-.desk-np__field--grow {
-  flex: 1 1 16rem;
-}
-
-.desk-np__filters .desk-mine__colors {
-  flex-direction: row;
-  align-items: center;
-  margin: 0;
 }
 
 .desk-np input[type="search"],
@@ -3240,10 +3158,6 @@ ol.footnotes[data-desk-fn-pills] {
   margin: 0.5rem 0 0;
   color: rgba(var(--ink-rgb), var(--text-2-alpha));
   font-size: calc(0.9375rem * var(--desk-ui, 1));
-}
-
-.desk-np__group .desk-list {
-  margin-top: 0.25rem;
 }
 
 /* A row on the page: reference and kind beside the buttons, words in full below. */
@@ -3334,18 +3248,6 @@ ol.footnotes[data-desk-fn-pills] {
   display: none;
 }
 
-/* Labels. */
-.desk-np__new-label {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin: 0.75rem 0;
-}
-
-.desk-np__new-label button,
-.desk-np__rename button,
-.desk-np__ask button,
 .desk-backup__save,
 .desk-backup__file-button,
 .desk-backup__actions button {
@@ -3361,43 +3263,6 @@ ol.footnotes[data-desk-fn-pills] {
 
 .desk-np__error[hidden] {
   display: none;
-}
-
-.desk-np__labels {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.desk-np__label {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 12px;
-  padding: 10px 4px;
-  border-bottom: 1px solid rgba(var(--ink-rgb), 0.1);
-}
-
-.desk-np__label-name {
-  flex: 1 1 10rem;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-.desk-np__label-used {
-  color: rgba(var(--ink-rgb), var(--text-3-alpha));
-  font-size: calc(0.875rem * var(--desk-ui, 1));
-}
-
-.desk-np__rename {
-  display: flex;
-  flex: 1;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.desk-np__rename input {
-  flex: 1 1 12rem;
 }
 
 /* Back up, and merge a backup. */
@@ -3484,26 +3349,7 @@ ol.footnotes[data-desk-fn-pills] {
   gap: 8px;
 }
 
-/* A question asked in a label's row before it goes (D13, step 5); Delete in
-   bulk asked the same way here until it moved to All settings (Phase 4). */
-.desk-np__ask {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 14px;
-  border: 1px solid #9c2a1f;
-  border-radius: var(--radius-float);
-}
-
-.desk-np__ask .desk-np__ask-text {
-  flex: 1 1 100%;
-  margin: 0;
-  font-weight: 600;
-}
-
 @media print {
-  .desk-np__ask,
   .desk-np-row__buttons {
     display: none !important;
   }
@@ -4413,8 +4259,9 @@ html:has(.desk-greek__split--dragging) {
   background: rgba(var(--ink-rgb), 0.08);
 }
 
-/* What's new for you (whats-new.js): the notebook page's section, the
-   panel's one line. */
+/* What's new for you (whats-new.js): the panel's one line. The list of
+   publishes was the notebook page's; the Notebook marks the rows a change
+   touched instead (notebook-list.js, Phase 10). */
 .desk-mine__whatsnew {
   margin: 10px 4px 2px;
   font-size: calc(0.8125rem * var(--desk-ui, 1));
@@ -4427,70 +4274,6 @@ html:has(.desk-greek__split--dragging) {
 
 .desk-mine__whatsnew[hidden] {
   display: none;
-}
-
-.desk-wn__status {
-  margin: 0 0 0.5rem;
-  max-width: calc(60 * var(--ch));
-}
-
-.desk-wn__publish {
-  margin: 0 0 1.25rem;
-}
-
-.desk-wn__date {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 10px;
-  margin-top: 1.1rem;
-}
-
-.desk-wn__date a {
-  color: inherit;
-}
-
-.desk-wn__new {
-  padding: 1px 8px;
-  border-radius: var(--radius-press);
-  background: var(--green-deep);
-  color: #fff;
-  font-size: calc(0.75rem * var(--desk-ui, 1));
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-
-.desk-wn__changes {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.desk-wn__change {
-  margin: 0 0 0.75rem;
-  max-width: calc(60 * var(--ch));
-}
-
-.desk-wn__what {
-  color: var(--text);
-}
-
-.desk-wn__marks {
-  margin: 2px 0 0;
-  font-size: calc(0.875rem * var(--desk-ui, 1));
-  color: rgba(var(--ink-rgb), var(--text-2-alpha));
-}
-
-.desk-wn__marks a {
-  color: var(--green-text);
-}
-
-.desk-wn__more {
-  margin-top: 0.25rem;
-}
-
-.desk-wn__again {
-  margin: 0 0 1rem;
 }
 
 /* ── Study's page (/study/) ───────────────────────────────────── */
@@ -4518,8 +4301,7 @@ html[data-desk-workspace] {
      --desk-ui (test/desk-text-size.test.js holds it to that), which is the
      tray's scale here and unset, so 1, wherever nothing sets it: the Notebook
      panel beside a chapter sets it for itself (.desk-panel), and so do the
-     /notebook page (pages/notebook.css) and the /search results
-     (desk-search.css), E110. A pane
+     /search results (desk-search.css), E110. A pane
      sets its size once (.desk-pane); the LIT's text
      inherits it. The Sheets pane's own words follow through --sheet-ui; a
      sheet's fields keep the sheet's own Text size (--sheet-text-scale).
@@ -7581,20 +7363,14 @@ mark.desk-print-mark {
   padding: 0;
 }
 
-.desk-mine__more-button,
-.desk-np__more {
+.desk-mine__more-button {
   padding: 6px 14px;
   font-size: calc(0.875rem * var(--desk-ui, 1));
   line-height: 1.4;
   cursor: pointer;
 }
 
-.desk-np__more {
-  margin: 8px 0 0;
-}
-
-.desk-mine__more-button:focus-visible,
-.desk-np__more:focus-visible {
+.desk-mine__more-button:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
@@ -7772,4 +7548,85 @@ mark.desk-print-mark {
   flex: 1 1 100%;
   margin: 0;
   font-weight: 600;
+}
+
+/* A choice's count at its end (button-menu.js's `count`: the Notebook's
+   Kind ▾, Color ▾, and Label ▾; Featherboa's Phase 10). */
+.desk-pane__menu-item:has(> .desk-pane__menu-count) {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+}
+
+.desk-pane__menu-count {
+  margin-inline-start: auto;
+  color: rgba(var(--color-text-rgb), var(--text-3-alpha));
+  font-variant-numeric: tabular-nums;
+}
+
+/* Printing the Notebook's list (notebook-list.js, More's Print…): a copy
+   only paper sees, every row the filters leave, words whole. */
+.desk-nb-print {
+  display: none;
+}
+
+@media print {
+  html[data-desk-print="notebook"] body > :not(.desk-nb-print) {
+    display: none !important;
+  }
+
+  html[data-desk-print="notebook"] .desk-nb-print {
+    display: block;
+    color: #000;
+    font-family: var(--font-text);
+    font-size: 11pt;
+  }
+
+  .desk-nb-print__title {
+    margin: 0 0 4pt;
+    font-family: var(--font-display);
+    font-size: 18pt;
+    font-weight: 500;
+  }
+
+  .desk-nb-print__count {
+    margin: 0 0 12pt;
+    font-size: 9pt;
+  }
+
+  .desk-nb-print__heading {
+    margin: 12pt 0 4pt;
+    font-family: var(--font-display);
+    font-size: 12pt;
+    font-weight: 500;
+    break-after: avoid;
+  }
+
+  .desk-nb-print .desk-nb__row {
+    display: block;
+    margin: 0 0 8pt;
+    padding: 0;
+    border: 0;
+    background: none;
+    break-inside: avoid;
+  }
+
+  .desk-nb-print .desk-nb__words {
+    display: block;
+    overflow: visible;
+    -webkit-line-clamp: none;
+    line-clamp: none;
+    font-size: 11pt;
+    line-height: 1.4;
+  }
+
+  .desk-nb-print .desk-nb__line {
+    display: block;
+    font-size: 8.5pt;
+    color: #333;
+  }
+
+  .desk-nb-print .desk-nb__changed .desk-newtab {
+    display: none;
+  }
 }
