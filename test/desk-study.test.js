@@ -4,18 +4,20 @@ import assert from "node:assert/strict";
 import { greekHref } from "../src/lib/greek-search.mjs";
 import { greekWordHref } from "../src/lib/greek-detect.mjs";
 import {
-  HANDLE, MAX_KEPT, MAX_PANES, MIN_WIDTH, QUERY_MAX, SIDE_WIDTH, STATE_KEY, KINDS, PLACES,
+  HANDLE, LISTS, MAX_KEPT, MAX_PANES, MIN_WIDTH, QUERY_MAX, SIDE_WIDTH, STATE_KEY, KINDS, PLACES,
   arrive, bringForward, checkState, closeTab, columnWidths, countFits, countsFor, dragLine, findTab, followedPassage, forgetPlace,
   freshState, getPlace, goTo, goToBeside, isFollowing, kindAllowed, largestFit, leadLit, lineBounds, lineIsDefault,
   migrateLayout, moveTab, moveTabTo, moveTargets, neededWidth, offerGroups, offers, openInScripture, openPlace,
   openThing, openingPlace, parseAddress, passageOf, paneNames, placeAddress, readState, resetLine, samePlace, searchFromHeader,
   selectTab, setCount, setFolded, setFollowing, setGreekWord, setLitAt, setPlacePassage, setTabMark, setTabQuery, setTabScope,
-  setTabRecord, setWorking, showBeside, sideMax, tabHides, tabsOf, withPlace, writeState,
+  listOf, setTabRecord, setWorking, showBeside, sideMax, tabHides, tabsOf, withPlace, writeState,
 } from "../src/lib/desk-study.mjs";
 
 const SCRIPTURE = { kind: "scripture" };
 const NOTEBOOK = { kind: "notebook" };
 const TRASH = { kind: "trash" };
+const SHEET_LIST = { kind: "sheet-list" };
+const COLLECTION_LIST = { kind: "collection-list" };
 const sheet = (id) => ({ kind: "sheet", id });
 const collection = (id) => ({ kind: "collection", id });
 
@@ -596,6 +598,10 @@ test("the header's search: Scripture, the Notebook, a sheet, a collection, the T
   s = openPlace(s, TRASH);
   s = searchFromHeader(s);
   assert.deepEqual(s.open, SCRIPTURE, "from the Trash, Search opens in Scripture");
+  for (const list of [SHEET_LIST, COLLECTION_LIST]) {
+    s = searchFromHeader(openPlace(s, list));
+    assert.deepEqual(s.open, SCRIPTURE, `from ${list.kind}, Search opens in Scripture`);
+  }
 });
 
 test("Open in Scripture opens the thing there", () => {
@@ -714,25 +720,31 @@ test("a Search tab keeps its question and the tab of results chosen in it (Q211)
 // ---- addresses and arrival -----------------------------------------------------------
 
 test("an address names a place and an arrival", () => {
-  assert.deepEqual(parseAddress("/study", "?place=romans-8"), { place: SCRIPTURE, at: "romans 8", greek: null, list: null });
-  assert.deepEqual(parseAddress("/study/", "?place=john-3:16&greek=16.7"), { place: SCRIPTURE, at: "john 3:16", greek: { verse: 16, t: 7 }, list: null });
+  assert.deepEqual(parseAddress("/study", "?place=romans-8"), { place: SCRIPTURE, at: "romans 8", greek: null, startNew: false });
+  assert.deepEqual(parseAddress("/study/", "?place=john-3:16&greek=16.7"), { place: SCRIPTURE, at: "john 3:16", greek: { verse: 16, t: 7 }, startNew: false });
   assert.equal(parseAddress("/study", "?greek=16.7").greek, null, "a word needs a passage");
   assert.deepEqual(parseAddress("/elsewhere", "?place=romans-8", { studyPath: "/elsewhere" }).place, SCRIPTURE, "the page's path is one argument");
-  assert.deepEqual(parseAddress("/desk", "?place=romans-8"), { place: null, at: null, greek: null, list: null }, "/desk is no address since Phase 9c (ST-12)");
+  assert.deepEqual(parseAddress("/desk", "?place=romans-8"), { place: null, at: null, greek: null, startNew: false }, "/desk is no address since Phase 9c (ST-12)");
   assert.deepEqual(parseAddress("/study", "?place=romans-8&layout=reading").at, "romans 8", "an old Reading link opens the passage");
   assert.deepEqual(parseAddress("/notebook", "").place, NOTEBOOK);
   assert.deepEqual(parseAddress("/sheets/", "?id=abc-123").place, sheet("abc-123"));
-  assert.deepEqual(parseAddress("/sheets", ""), { place: null, at: null, greek: null, list: "sheets" });
+  assert.deepEqual(parseAddress("/sheets", ""), { place: SHEET_LIST, at: null, greek: null, startNew: false }, "the old list is the list place (11d)");
   assert.deepEqual(parseAddress("/collections", "?id=c_9").place, collection("c_9"));
-  assert.equal(parseAddress("/collections", "").list, "collections");
-  assert.deepEqual(parseAddress("/sheets", "?id=<script>").list, "sheets");
+  assert.deepEqual(parseAddress("/collections", "").place, COLLECTION_LIST);
+  assert.deepEqual(parseAddress("/sheets", "?id=<script>").place, SHEET_LIST, "an id that isn't one names the list");
+  assert.equal(parseAddress("/sheets/", "?new").startNew, true, "the old New sheet… address");
+  assert.equal(parseAddress("/sheets/", "?id=s1&new").startNew, false, "only a list starts a new one");
+  assert.deepEqual(parseAddress("/study", "?sheets").place, SHEET_LIST, "the list of sheets in Study (11d)");
+  assert.deepEqual(parseAddress("/study/", "?collections&new"), { place: COLLECTION_LIST, at: null, greek: null, startNew: true });
+  assert.deepEqual(parseAddress("/study", "?trash&sheets").place, TRASH, "the Trash comes before the lists");
+  assert.equal(parseAddress("/study", "?new").startNew, false, "Scripture starts nothing");
   assert.equal(parseAddress("/study", "?sheet=s1").place.id, "s1");
   assert.equal(parseAddress("/study", "?collection=c1").place.kind, "collection");
   assert.deepEqual(parseAddress("/study", "?notebook").place, NOTEBOOK, "the Notebook's own address in Study (9d)");
   assert.deepEqual(parseAddress("/study/", "?trash&place=john-3").place, TRASH);
   assert.deepEqual(parseAddress("/study", "?sheet=s1&notebook").place, sheet("s1"), "a sheet's id comes first");
   assert.deepEqual(parseAddress("/study", "?sheet=<x>&notebook").place, NOTEBOOK, "an id that isn't one names no sheet");
-  assert.deepEqual(parseAddress("/about", "?place=john-3"), { place: null, at: null, greek: null, list: null });
+  assert.deepEqual(parseAddress("/about", "?place=john-3"), { place: null, at: null, greek: null, startNew: false });
   assert.equal(parseAddress(undefined, undefined).place, null);
 });
 
@@ -742,11 +754,13 @@ test("each place has its own address in Study, which parseAddress reads back (9d
   assert.equal(placeAddress(TRASH), "/study/?trash");
   assert.equal(placeAddress(sheet("s-1")), "/study/?sheet=s-1");
   assert.equal(placeAddress(collection("c_9")), "/study/?collection=c_9");
+  assert.equal(placeAddress(SHEET_LIST), "/study/?sheets");
+  assert.equal(placeAddress(COLLECTION_LIST), "/study/?collections");
   assert.equal(placeAddress(sheet("<x>")), "/study/", "not a place: Scripture's");
   assert.equal(placeAddress(null), "/study/");
   assert.equal(placeAddress({ kind: "nowhere" }), "/study/");
   assert.equal(placeAddress(NOTEBOOK, { studyPath: "/elsewhere/" }), "/elsewhere/?notebook", "the page's path is one argument");
-  for (const ref of [SCRIPTURE, NOTEBOOK, TRASH, sheet("s1"), collection("c1")]) {
+  for (const ref of [SCRIPTURE, NOTEBOOK, TRASH, SHEET_LIST, COLLECTION_LIST, sheet("s1"), collection("c1")]) {
     const url = new URL(placeAddress(ref), "https://x.test");
     assert.deepEqual(parseAddress(url.pathname, url.search).place, ref, ref.kind);
   }
@@ -791,7 +805,7 @@ test("a Greek word's link (greekHref, greekWordHref) is an address parseAddress 
   assert.equal(greekWordHref(word), greekHref(word), "the light builder and greekHref are one address");
   const url = new URL(greekHref(word), "https://x.test");
   assert.equal(url.pathname, "/study/");
-  assert.deepEqual(parseAddress(url.pathname, url.search), { place: SCRIPTURE, at: "john 3:16", greek: { verse: 16, t: 7 }, list: null });
+  assert.deepEqual(parseAddress(url.pathname, url.search), { place: SCRIPTURE, at: "john 3:16", greek: { verse: 16, t: 7 }, startNew: false });
   // The word's verse is its own, whatever verse the place names (desk-page.js).
   assert.deepEqual(parseAddress("/study", "?place=1john-4:8&greek=10.2").greek, { verse: 10, t: 2 });
   for (const search of ["?place=john-3", "?place=john-3&greek=16", "?place=john-3&greek=x.7", "?place=genesis-1&greek=1.1", "?place=john-3&greek="]) {
@@ -812,7 +826,8 @@ test("arrival at a passage moves the LIT tab, or opens one; the places keep thei
   assert.deepEqual(s.open, sheet("s1"));
   s = arrive(s, parseAddress("/collections", "?id=c1"));
   assert.deepEqual(s.open, collection("c1"));
-  assert.equal(arrive(s, parseAddress("/sheets", "")), s, "an address that names no place changes nothing");
+  assert.deepEqual(arrive(s, parseAddress("/sheets", "")).open, SHEET_LIST, "the old list's address is the list's place (11d)");
+  assert.equal(arrive(s, parseAddress("/about", "")), s, "an address that names no place changes nothing");
   assert.equal(arrive(s, null), s);
 });
 
@@ -1203,4 +1218,42 @@ test("no function changes what it is given", () => {
   writeState(s);
   checkState(s);
   assert.equal(JSON.stringify(s), copy);
+});
+
+// ---- the lists (Phase 11d) ----------------------------------------------------------
+
+test("the lists of sheets and of collections are places of one pane that keep nothing (11d)", () => {
+  assert.deepEqual(LISTS, { "sheet-list": "sheet", "collection-list": "collection" });
+  assert.equal(listOf("sheet"), "sheet-list");
+  assert.equal(listOf("collection"), "collection-list");
+  assert.equal(listOf("notebook"), null);
+  for (const list of [SHEET_LIST, COLLECTION_LIST]) {
+    assert.ok(PLACES.includes(list.kind));
+    assert.deepEqual(offers(list.kind), [], "no tabs to offer");
+    assert.deepEqual(countsFor(list.kind), [], "no Panes control");
+    let s = freshState({ passage: "john 3" });
+    s = openPlace(s, list);
+    assert.deepEqual(s.open, list);
+    const p = getPlace(s, list);
+    assert.deepEqual(p.panes, [], "one pane of its own, as the Trash");
+    assert.equal(p.working, null);
+    assert.equal(getPlace(s, list), getPlace(freshState(), list), "the same each time: a list keeps nothing");
+    assert.equal(openThing(s, list, { kind: "search" }), s, "nothing opens in it");
+    assert.equal(setCount(s, list, 2), s);
+    assert.deepEqual(arrive(s, { place: list, at: "romans 8", greek: { verse: 1, t: 1 } }).open, list, "a passage moves nothing there");
+    const kept = JSON.parse(writeState(s));
+    assert.deepEqual(kept.open, list, "a reload comes back to the list");
+    assert.equal(list.kind in kept, false, "and nothing of it is written");
+    assert.deepEqual(readState(JSON.stringify(kept)).open, list);
+  }
+});
+
+test("a sheet opened from its list is a place of its own, and Back is the list again (11d)", () => {
+  let s = openPlace(freshState(), SHEET_LIST);
+  s = openPlace(s, sheet("s1"), { memberOf: [] });
+  assert.deepEqual(s.open, sheet("s1"));
+  assert.equal(s.sheets.length, 1);
+  s = openPlace(s, SHEET_LIST);
+  assert.deepEqual(s.open, SHEET_LIST);
+  assert.equal(s.sheets.length, 1, "the sheet's place is kept as it was left");
 });

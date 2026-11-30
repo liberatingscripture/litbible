@@ -24,6 +24,12 @@
 //   search open that record's place (`goToPlace`, `showSheet`), and the own
 //   pane stays where it shows that record already.
 // - **The Trash** is its own pane alone (trash-pane.js), with no count.
+// - **"All sheets" and "All collections"** are places of their own too
+//   (Phase 11d): the Sheets or Collections pane on its list, alone, as the
+//   Trash is. A sheet or collection opened there opens its own place in the
+//   same pane. New sheet… and New collection… (the sidebar's New…, the
+//   line's menu, `&new` in the address) open that list with its templates
+//   or its form (`newRecord`).
 // - **The address names the place** (`placeAddress`): moving to another
 //   pushes it, so Back returns, and a reload or a kept link opens it again
 //   (`parseAddress`, `arrive`). `?sheet-tour` goes on to /sheets.
@@ -79,6 +85,7 @@ import { collectionName, holdsItem } from "../../lib/desk-collections.mjs";
 import { sheetName } from "../../lib/desk-sheet-passages.mjs";
 import {
   FOLLOWERS,
+  LISTS,
   STATE_KEY,
   arrive,
   bringForward,
@@ -99,6 +106,7 @@ import {
   largestFit,
   leadLit,
   lineBounds,
+  listOf,
   lineIsDefault,
   moveTab,
   offerGroups,
@@ -167,11 +175,14 @@ const SCRIPTURE = Object.freeze({ kind: "scripture" });
 /** The line's word for a place there is one of (a sheet's and a collection's line is its group and its name). */
 const PLACE_WORDS = { scripture: "Scripture", notebook: "Notebook", trash: "Trash" };
 
+/** Each kind of record's group, as the line names it ("Sheets ▾"). */
+const GROUPS = { sheet: "Sheets", collection: "Collections" };
+
 /** How many sheets or collections the line's menu lists, most recent first. */
 const MENU_MAX = 10;
 
 /** The address's parameters this page reads, which a place's address leaves out; any other is kept. */
-const PAGE_PARAMS = ["place", "layout", "greek", "intro", "desk-tour", "notebook", "trash", "sheet", "collection"];
+const PAGE_PARAMS = ["place", "layout", "greek", "intro", "desk-tour", "notebook", "trash", "sheet", "collection", "sheets", "collections", "new"];
 
 /** The least height the panes are cut to (fitHeight). */
 const MIN_HEIGHT = 160;
@@ -492,6 +503,7 @@ async function start() {
     folded: Boolean(state.folded),
     startTour: () => tour?.start(),
     onPlace: (ref) => goToPlace(ref, { focus: true }),
+    onNew: (kind) => newRecord(kind),
   });
   // The sidebar and the panes in one box, right under the title row
   // (desk-frame.css), its height fitHeight's (below).
@@ -856,42 +868,63 @@ async function start() {
    * The line names the place (title-row.js's `setLine`): "Scripture,"
    * "Notebook," "Trash"; a sheet's or a collection's group as a menu, then
    * the one its own pane shows ("Sheets ▾ / Advent handout"; only the group
-   * while the pane shows its list). Set again only when it changes, since
-   * setting it closes its menu. The tab's title names it too, the line's
-   * last part first (Q314: "Advent handout · Study | …," "Trash · Study | …"),
-   * so the browser's tabs and history tell the places apart.
+   * while the pane shows its list, and on "All sheets" or "All
+   * collections"). Set again only when it changes, since setting it closes
+   * its menu. The tab's title names it too, the line's last part first
+   * (Q314: "Advent handout · Study | …," "Trash · Study | …"), so the
+   * browser's tabs and history tell the places apart.
    */
   function drawTitle() {
     const { kind, id } = here();
-    const listed = kind === "sheet" || kind === "collection";
-    const shows = listed ? (own ? own.shows() : id ?? null) : null;
+    // The kind of record the place is, or lists.
+    const record = LISTS[kind] ?? (kind === "sheet" || kind === "collection" ? kind : null);
+    const shows = record && record === kind ? (own ? own.shows() : id ?? null) : null;
     const name = shows ? names.get(`${kind}:${shows}`) ?? (kind === "sheet" ? "Untitled sheet" : "Untitled collection") : null;
     const key = JSON.stringify([kind, shows, name]);
     if (key === lineKey) return;
     lineKey = key;
-    const words = listed ? name ?? (kind === "sheet" ? "Sheets" : "Collections") : kind === "scripture" ? null : PLACE_WORDS[kind] ?? null;
+    const words = record ? name ?? GROUPS[record] : kind === "scripture" ? null : PLACE_WORDS[kind] ?? null;
     document.title = words ? `${words} · ${pageTitle}` : pageTitle;
-    if (!listed) {
+    if (!record) {
       titleRow.setLine([{ text: PLACE_WORDS[kind] ?? PLACE_WORDS.scripture }]);
       return;
     }
-    const group = kind === "sheet" ? "Sheets" : "Collections";
-    const parts = [{ text: group, label: group, lines: () => recordLines(kind, shows) }];
+    const group = GROUPS[record];
+    const parts = [{ text: group, label: group, lines: () => recordLines(record, shows) }];
     if (shows) parts.push({ text: name });
     titleRow.setLine(parts);
   }
 
-  /** The line's menu: the other sheets (or collections) kept most recently, then New… and All, which leave Study. */
+  /**
+   * The line's menu: the other sheets (or collections) kept most recently,
+   * then New sheet… (or New collection…) and All sheets (or All
+   * collections), places of this page since Phase 11d; on that list itself,
+   * no All.
+   */
   function recordLines(kind, shows) {
     const recent = kind === "sheet" ? lists.sheets.recent : lists.collections.recent;
     const others = recent
       .filter((r) => r.id !== shows)
       .map((r) => ({ label: r.name, key: `${kind}-${r.id}`, run: () => goToPlace({ kind, id: r.id }, { focus: true }) }));
-    const away =
-      kind === "sheet"
-        ? [{ label: "New sheet…", key: "new", href: "/sheets/?new", newTab: true }, { label: "All sheets", key: "all", href: "/sheets/" }]
-        : [{ label: "New collection…", key: "new", href: "/collections/", newTab: true }, { label: "All collections", key: "all", href: "/collections/" }];
-    return others.length ? [...others, { rule: true }, ...away] : away;
+    const list = listOf(kind);
+    const words = kind === "sheet" ? { make: "New sheet…", all: "All sheets" } : { make: "New collection…", all: "All collections" };
+    const ways = [{ label: words.make, key: "new", run: () => newRecord(kind) }];
+    if (here().kind !== list) ways.push({ label: words.all, key: "all", run: () => goToPlace({ kind: list }, { focus: true }) });
+    return others.length ? [...others, { rule: true }, ...ways] : ways;
+  }
+
+  /**
+   * New sheet… and New collection… (the sidebar's New…, the line's menu,
+   * `&new` in the address; Phase 11d): the list of that kind, its templates
+   * open and focus on the first, or its New collection form open with focus
+   * in Name. A template chosen makes the sheet, whose first change opens its
+   * own place in the same pane, as a sheet chosen from the list does.
+   */
+  function newRecord(kind) {
+    const list = listOf(kind);
+    if (!list) return;
+    goToPlace({ kind: list });
+    own?.startNew();
   }
 
   function drawPanes() {
@@ -1629,6 +1662,10 @@ async function start() {
   // Kept as it opened: a state read from an older shape is written in this
   // one, and an address's passage stays when the address is stripped.
   save();
+  // New sheet… or New collection… by address (`?sheets&new`, and the old
+  // /sheets/?new, which forwards here): the list, its templates or its
+  // form open.
+  if (address.startNew) own?.startNew();
   // A Greek word in the address (`&greek=16.7` beside `?place=john-3:16`, the
   // link a Greek search result and a This verse word carry, greekWordHref):
   // its tab at that word. It needs the place's passage; the word's verse is

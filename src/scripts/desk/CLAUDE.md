@@ -43,7 +43,7 @@ Important Files row covers it by its `STUDY-DESK-AUDIT-*.md` name).
 |-------|------|---------|
 | `/notebook` | `notebook.astro` | The notebook page's old address: since Phase 10 it forwards at once to `/study/?notebook`, keeping its query and anchor (rule 13). No Layout; noindex, out of the sitemap (a `notebook/` prefix rule in `astro.config.mjs`) and Pagefind |
 | `/study/help` | `study/help.astro` (`desk-help.css`) | **One help page for the whole desk** (the Notebook, Study, sheets, the Greek; BVJ, 2026-11-07). `/notebook/help/` redirects to it (`redirects` in `astro.config.mjs`; the static redirect page drops a `#fragment`, so link `HELP_HREF`/`WAYS_HREF`, never the old address). A static page that reads without the desk: noindex, out of the sitemap (`study/help` in the filter) and Pagefind. **A feature that adds a pane, a menu item, or a sheet tool gets its sentence there**; counts come from `MAX_PANES`, `MAX_FOLLOWING`, `TRASH_DAYS`, never typed. Eight parts of topics with a contents list (`parts` in its frontmatter; E125): a new topic gets a row there, an old `id` stays on its topic's heading, and nothing is folded away (`test/desk-help-page.test.js`) |
-| `/study` | `study.astro` | Study, the Study Desk as a page of its own (D9): its title row, its sidebar, and one to three panes of tabs. noindex, out of the sitemap and Pagefind, and a short note without the preview. `?desk-tour` starts its tour; `?notebook`, `?sheet=`, `?collection=` and `?trash` are its places (rule 18), and `?sheet-tour` forwards to /sheets. **`/desk` and `/desk/help`, its old addresses, don't forward** (ST-12): they are the 404 page, which guesses nothing for them. See "The rules", rule 18 |
+| `/study` | `study.astro` | Study, the Study Desk as a page of its own (D9): its title row, its sidebar, and one to three panes of tabs. noindex, out of the sitemap and Pagefind, and a short note without the preview. `?desk-tour` starts its tour; `?notebook`, `?sheet=`, `?collection=`, `?trash`, and the lists `?sheets` and `?collections` (Phase 11d; `&new` opens a list's templates or its form) are its places (rule 18), and `?sheet-tour` forwards to /sheets. **`/desk` and `/desk/help`, its old addresses, don't forward** (ST-12): they are the 404 page, which guesses nothing for them. See "The rules", rule 18 |
 | `/sheets` | `sheets.astro` | A sheet's own address (3i): the list of the reader's sheets, one sheet (`?id=`, with `&view=present`, `presenter` or `edit`), a shared one (`#share1.<data>`), and `?sheet-tour`. Same treatment as `/study`. Routes in full: `sheets/CLAUDE.md`, rules 19 and 21 |
 | `/collections` | `collections.astro` | The reader's collections (D13): the list, and one collection (`?id=`). Same treatment as `/study` (a `collections` sitemap rule in `astro.config.mjs`). Its rules: `collections/CLAUDE.md` |
 | `/settings` | `settings.astro` (`pages/settings.css`) | All settings: every reader's shortcuts switch (`src/scripts/settings-page.js`), then, with the preview, Study's part (`desk/settings-page.js`, which `desk-gate.js` loads on `[data-settings-page]`). noindex, out of the sitemap (`astro.config.mjs`) and Pagefind |
@@ -976,11 +976,14 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        a tab brought forward shows (`bringForward`). It opens as
        `openingPlace` says, then as left; a sheet opened from its
        collection brings that collection. **The address names the place**
-       (`placeAddress`: `?notebook`, `?sheet=`, `?collection=`, `?trash`):
+       (`placeAddress`: `?notebook`, `?sheet=`, `?collection=`, `?trash`,
+       and the lists `?sheets` and `?collections`, which keep nothing and
+       whose pane, renamed, becomes the place of a record opened from it):
        replaced on arrival, pushed on a move, so Back is the place before;
        other parameters stay. The sidebar's rows are those addresses (a
        plain press opens the place here), and the title row's Sheets or
-       Collections is a menu of the ten others most recent, New…, and All. Only
+       Collections is a menu of the ten others most recent, New… (the list,
+       its templates or its form open: `startNew`), and All. Only
        Scripture's LIT tab moves Continue reading or a bookmark; Greek from
        a sheet or collection, and `/` or ← → in the Trash, go to Scripture.
        A sheet or collection deleted is forgotten (`refreshRecords`), and
@@ -1180,7 +1183,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        Scripture has the followed passage at its right, and a press on it
        there focuses the working pane; Notebook has its count and a dot for
        What's new; Sheets and Collections their counts, three most recent,
-       and "All" (their pages); Trash. At its foot, New… and Help
+       and "All" (their lists); Trash. At its foot, New… and Help
        (`floatMenu`; Help is the help page, "Start here," which starts the
        tour in place, E24, and feedback), the stage badge (`DESK_STAGE`, none
        when empty), and the Notebook's foot line with the sync's slot.

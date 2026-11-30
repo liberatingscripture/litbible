@@ -156,8 +156,8 @@ test("the places, top to bottom, each a row of the kit's that goes to its place'
     [
       ["scripture", "Scripture", "/study/"],
       ["notebook", "Notebook", "/study/?notebook"],
-      ["sheets", "Sheets", "/sheets/"],
-      ["collections", "Collections", "/collections/"],
+      ["sheets", "Sheets", "/study/?sheets"],
+      ["collections", "Collections", "/study/?collections"],
       ["trash", "Trash", "/study/?trash"],
     ],
   );
@@ -205,23 +205,26 @@ test("a plain press on a place calls onPlace with it and keeps the page from loa
   assert.equal(press(row(side, "trash")), true);
   assert.equal(press(lent), true);
   assert.equal(press(gifts), true);
+  // The group rows and the “All” lines open the lists, places of this page since 11d.
+  for (const a of [row(side, "sheets"), itemLinks(side, "sheets").at(-1), row(side, "collections"), itemLinks(side, "collections").at(-1)]) {
+    assert.equal(press(a), true, `${a.textContent}: in this page`);
+  }
   assert.deepEqual(heard, [
     { kind: "scripture" },
     { kind: "notebook" },
     { kind: "trash" },
     { kind: "sheet", id: "s4" },
     { kind: "collection", id: "c1" },
+    { kind: "sheet-list" },
+    { kind: "sheet-list" },
+    { kind: "collection-list" },
+    { kind: "collection-list" },
   ]);
   heard.length = 0;
   for (const opts of [{ ctrlKey: true }, { metaKey: true }, { shiftKey: true }, { altKey: true }, { button: 1 }]) {
     for (const a of [row(side, "notebook"), lent]) assert.equal(press(a, opts), false, "a modified press isn't prevented");
   }
   assert.equal(heard.length, 0, "and tells the page nothing");
-  // The group rows and the “All” lines are today's pages, whatever the press.
-  for (const a of [row(side, "sheets"), row(side, "collections"), itemLinks(side, "sheets").at(-1), itemLinks(side, "collections").at(-1)]) {
-    assert.equal(press(a), false, `${a.textContent}: a plain link`);
-  }
-  assert.equal(heard.length, 0);
   side.destroy();
 
   // Without onPlace, every row is a plain link.
@@ -246,6 +249,13 @@ test("update({ open }) moves the mark: exactly one row each time, a listed sheet
   assert.deepEqual(marked(side), ["item:Advent series"]);
   side.update({ open: { kind: "collection", id: "nope" } });
   assert.deepEqual(marked(side), ["collections"]);
+  side.update({ open: { kind: "sheet-list" } });
+  assert.deepEqual(marked(side), ["item:All sheets"], "a list on its “All” (11d)");
+  side.update({ open: { kind: "collection-list" } });
+  assert.deepEqual(marked(side), ["item:All collections"]);
+  side.update({ folded: true });
+  assert.deepEqual(marked(side), ["collections"], "folded, on its group's icon");
+  side.update({ folded: false });
   side.update({ open: { kind: "trash" } });
   assert.deepEqual(marked(side), ["trash"]);
   side.update({ passage: "John 3" });
@@ -315,7 +325,7 @@ test("the counts, and the three most recent sheets and collections, then their �
       ["Advent 2 handout", "/study/?sheet=s2"],
       ["Lent study", "/study/?sheet=s4"],
       ["Untitled sheet", "/study/?sheet=s3"],
-      ["All sheets", "/sheets/"],
+      ["All sheets", "/study/?sheets"],
     ],
   );
   assert.deepEqual(
@@ -323,7 +333,7 @@ test("the counts, and the three most recent sheets and collections, then their �
     [
       ["Advent series", "/study/?collection=c2"],
       ["Gifts of the Spirit", "/study/?collection=c1"],
-      ["All collections", "/collections/"],
+      ["All collections", "/study/?collections"],
     ],
   );
   for (const a of side.el.querySelectorAll(".desk-side__item")) {
@@ -428,8 +438,9 @@ test("it folds and opens on the page's word; a menu open closes only when the fo
   side.destroy();
 });
 
-test("New… is a menu of today's two ways, by keyboard: focus on its first line, the arrows, and Escape back to New…", async () => {
-  const side = await mount();
+test("New… is a menu of New sheet… and New collection…, by keyboard: focus on its first line, the arrows, and Escape back to New…", async () => {
+  const made = [];
+  const side = await mount({ onNew: (kind) => made.push(kind) });
   assert.equal(side.newButton.getAttribute("aria-haspopup"), "menu");
   assert.equal(side.newButton.querySelector(".desk-side__word").textContent, "New…");
   side.newButton.focus();
@@ -439,11 +450,9 @@ test("New… is a menu of today's two ways, by keyboard: focus on its first line
   assert.equal(side.newButton.getAttribute("aria-expanded"), "true");
   const all = lines(menu);
   assert.deepEqual(all.map(label), ["New sheet…", "New collection…"]);
-  assert.deepEqual(all.map((a) => a.getAttribute("href")), ["/sheets/?new", "/collections/"]);
-  for (const a of all) {
-    assert.equal(a.target, "_blank");
-    assert.equal(a.rel, "noopener noreferrer");
-    assert.match(a.textContent, /\(opens in a new tab\)$/);
+  for (const b of all) {
+    assert.equal(b.tagName, "BUTTON", `${label(b)}: in this page (11d)`);
+    assert.doesNotMatch(b.textContent, /new tab/);
   }
   assert.ok(document.activeElement === all[0], "focus on its first line");
   key("ArrowDown");
@@ -456,12 +465,20 @@ test("New… is a menu of today's two ways, by keyboard: focus on its first line
   assert.equal(openMenus().length, 0);
   assert.ok(document.activeElement === side.newButton, "focus back on New…");
   assert.equal(side.newButton.getAttribute("aria-expanded"), "false");
-  // A line pressed opens its page apart, and focus comes back to the button.
+  // A line pressed closes the menu and tells the page which kind, whose list takes focus.
   side.newButton.click();
   lines(openMenus()[0])[0].click();
   assert.equal(openMenus().length, 0);
-  assert.ok(document.activeElement === side.newButton);
+  side.newButton.click();
+  lines(openMenus()[0])[1].click();
+  assert.deepEqual(made, ["sheet", "collection"]);
   side.destroy();
+
+  // Without onNew, each is a link to its list's address, which opens it there.
+  const plain = await mount();
+  plain.newButton.click();
+  assert.deepEqual(lines(openMenus()[0]).map((a) => a.getAttribute("href")), ["/study/?sheets&new", "/study/?collections&new"]);
+  plain.destroy();
 });
 
 test("Help has the help page, “Start here” (Study's tour), and feedback; Start here closes the menu and starts the tour", async () => {

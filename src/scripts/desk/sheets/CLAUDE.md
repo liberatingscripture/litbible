@@ -314,8 +314,8 @@ and the layout, is in `src/scripts/desk/CLAUDE.md`.
   `onAddTarget` and `paneSheet` (the Search tab's Select, and the pane a
   pick of its sheet in the LIT tab's "Add to sheet" flyout goes through,
   never a one-press add, E172), and `desk:sheet-new` (E68), which names a
-  pane and calls its editor's `newSheet` (nothing sends it since Phase 9c
-  took the command row; the sidebar's New sheet… opens /sheets; Phase 11).
+  pane and calls its editor's `newSheet`: Study's New sheet… sends it to
+  the list's own pane (`place-pane.js`'s `startNew`; Phase 11d).
   **Study's Search tab puts results on a sheet as /search's Select does**
   (Phase 9b2; SE-27, SE-28, Q79; `search-pane.js`): Select at the tab
   row's right end draws a box on each Scripture, Chapters, and Greek row,
@@ -605,19 +605,24 @@ The header's Study group is part 3's, built with header C.
 - **/search's sheet opens on /sheets**: the line after its head row's
   "Add 4 verses to a sheet…" says "Open the sheet, or open it in Study."
   (rule 21).
-- **"New sheet…" is `/sheets/?new`**, which opens the list's templates at
-  once and drops the parameter: Study's sidebar and its title row's Sheets
-  menu link it (the notebook page's Sheets section did until Phase 10).
+- **"New sheet…" is Study's list with its templates open** (Phase 11d):
+  the sidebar's New… and the title row's "Sheets ▾" open "All sheets"
+  (`/study/?sheets`) and its chooser (`newRecord` in `desk-page.js`), and
+  `/study/?sheets&new` does the same by address. `/sheets/?new` still
+  opens /sheets' list with its templates until 11d forwards it.
 - **/sheets offers Study, and Study no longer offers /sheets** (Phase
   11c): /sheets keeps "Edit in Study", and Study's row has no "Open on its
   own page", since its commands act in place ("The sheet's row"). That link
   was `/sheets/?id=<id>&view=edit&from=desk` in a new tab, and until Phase
   11d retires /sheets' editor the page still reads `from=desk`, which skips
   the two-tab question for that first open (`askFirst: false`); the page
-  drops the marker, so a reload asks as usual. The way to the list,
-  `/sheets/`, is the sidebar's "All sheets" and the title row's "Sheets ▾"
-  (`sidebar.js`, `desk-page.js`): the panes' header links to their pages
-  (E180) went with the panes' headers in Phase 9b.
+  drops the marker, so a reload asks as usual. **The list is a place of
+  Study since Phase 11d**: "All sheets" (`/study/?sheets`, the
+  `sheet-list` place), from the sidebar's Sheets row and its "All sheets"
+  and the title row's "Sheets ▾", is the Sheets pane on its list, alone,
+  as the Trash is; a sheet opened there opens its own place in the same
+  pane (`place-pane.js`). The panes' header links to their pages (E180)
+  went with the panes' headers in Phase 9b.
 
 ## The Sheets tour (E63)
 
@@ -1071,7 +1076,7 @@ M5, M9, S8 and "Order of work", 3k). Four things to know:
   mode writes not even that. **A change to a template's parts changes its
   `about` with it**; `test/desk-sheet-templates.test.js` holds what each
   one counts. Study's New sheet…
-  opens /sheets' (`/sheets/?new`), the same list. **A template's parts hold no text, only structure and a
+  opens "All sheets" with this list open (Phase 11d). **A template's parts hold no text, only structure and a
   prompt** (Audit 5, SH5-2; BVJ's brief): a text part is its heading
   alone, a question is empty, and each carries `prompt` (a question's
   answer `answerPrompt`), plain text the format keeps in its own field

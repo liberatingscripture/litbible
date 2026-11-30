@@ -6,7 +6,10 @@
 // the Trash (its own pane alone, no count, and `/` going to Scripture's
 // Search), and a sheet's address (the Sheets pane at the sheet, the line
 // naming it, the line's menu opening another sheet's place, and its list's
-// "Take the Sheets tour" going to the Sheets page). The tab's title names
+// "Take the Sheets tour" going to the Sheets page), and the lists of sheets
+// and of collections (Phase 11d: their addresses, a sheet opened from the
+// list in the same pane, Back to the list, and New sheet… and New
+// collection… opening the templates and the form). The tab's title names
 // each place but Scripture (Q314).
 //
 // As in test/desk-study-page-dom.test.js, each boot is a fresh copy of the
@@ -200,7 +203,7 @@ test("a sheet's address opens its place: the Sheets pane at the sheet, the line 
   const menu = [...document.querySelectorAll('.desk-tabmenu[aria-label="Sheets"]')].at(-1);
   assert.ok(menu, "the Sheets menu");
   const words = [...menu.querySelectorAll('[role^="menuitem"]')].map((b) => b.textContent.trim());
-  assert.deepEqual(words, ["Beta study", "New sheet… (opens in a new tab)", "All sheets"]);
+  assert.deepEqual(words, ["Beta study", "New sheet…", "All sheets"], "each in this page since 11d");
   menu.querySelector(`[data-key="sheet-${beta.id}"]`).click();
   await until(() => line().at(-1) === "Beta study", 4000, "the other sheet's place");
   assert.equal(document.title, `Beta study · ${TITLE}`);
@@ -239,4 +242,68 @@ test("the Sheets pane's “Take the Sheets tour” goes to the Sheets page's tou
   } finally {
     delete window.location.assign;
   }
+});
+
+test("All sheets is a place of Study: the list in its own pane, a sheet opened there keeping the pane, and Back to the list (11d)", async () => {
+  const ctx = { client: "web/test", contentVersion: "v1" };
+  const store = await openStore({ ctx: () => ctx });
+  const delta = createSheet({ title: "Delta study", modules: [makeModule("text", { html: "<p>Words</p>" })] }, { now: new Date().toISOString(), ...ctx });
+  await store.save(delta);
+  await boot("http://localhost/study/?sheets");
+  await until(() => own()?.querySelector(`[data-focus-key="open-${delta.id}"]`), 4000, "the list of sheets");
+  assert.ok(own().classList.contains("desk-pane--sheet-list"));
+  assert.equal(own().getAttribute("aria-label"), "Sheets");
+  assert.deepEqual(line(), ["Study", "Sheets"]);
+  assert.equal(document.title, `Sheets · ${TITLE}`);
+  assert.equal(`${location.pathname}${location.search}`, "/study/?sheets");
+  assert.deepEqual(countChoices(), [], "no Panes control: the list is alone, as the Trash is");
+  assert.equal(tabPanes().length, 0);
+  assert.equal(sideRow("sheets").closest("li").querySelector("[aria-current]")?.textContent, "All sheets", "the sidebar marks All sheets");
+  // The line's menu on the list: the sheet, then New sheet…, and no All sheets.
+  document.querySelector(".desk-titlerow .place-line__pick").click();
+  const menu = [...document.querySelectorAll('.desk-tabmenu[aria-label="Sheets"]')].at(-1);
+  // (The store is shared with the tests before, so their sheets are listed too.)
+  const words = [...menu.querySelectorAll('[role^="menuitem"]')].map((b) => b.textContent.trim());
+  assert.equal(words[0], "Delta study", "the newest first");
+  assert.equal(words.at(-1), "New sheet…");
+  assert.ok(!words.includes("All sheets"), "no All sheets on the list itself");
+  menu.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  // A sheet opened from the list opens its own place in the same pane.
+  const pane = own();
+  own().querySelector(`[data-focus-key="open-${delta.id}"]`).click();
+  await until(() => line().at(-1) === "Delta study", 4000, "the sheet's place");
+  assert.ok(own() === pane, "the list's pane, kept");
+  assert.ok(own().classList.contains("desk-pane--sheet") && !own().classList.contains("desk-pane--sheet-list"));
+  assert.equal(own().getAttribute("aria-label"), "Sheet");
+  assert.equal(`${location.pathname}${location.search}`, `/study/?sheet=${encodeURIComponent(delta.id)}`, "pushed");
+  assert.deepEqual(stored().open, { kind: "sheet", id: delta.id });
+  await until(() => own().querySelector(".desk-sheet__row"), 4000, "its editor");
+  // Back is the list again.
+  window.happyDOM.setURL("http://localhost/study/?sheets");
+  window.dispatchEvent(new window.PopStateEvent("popstate"));
+  await until(() => own()?.classList.contains("desk-pane--sheet-list"), 4000, "the list again");
+  await until(() => own().querySelector(`[data-focus-key="open-${delta.id}"]`), 4000, "its rows");
+  assert.deepEqual(line(), ["Study", "Sheets"]);
+  assert.deepEqual(stored().open, { kind: "sheet-list" });
+});
+
+test("New sheet… opens the list with its templates; New collection… the list of collections with its form (11d)", async () => {
+  await boot("http://localhost/study/?sheets&new");
+  await until(() => own()?.querySelector(".desk-sheet__templates:not([hidden])"), 4000, "the templates, open");
+  assert.equal(`${location.pathname}${location.search}`, "/study/?sheets", "the address names the list alone");
+  // From another place, the sidebar's New… does the same.
+  const notebook = sideRow("notebook");
+  press(notebook);
+  await until(() => own()?.classList.contains("desk-pane--notebook"), 4000, "the Notebook");
+  document.querySelector(".desk-side__new").click();
+  const menu = [...document.querySelectorAll('.desk-tabmenu[aria-label="New"]')].at(-1);
+  menu.querySelector('[data-key="new-collection"]').click();
+  await until(() => own()?.classList.contains("desk-pane--collection-list"), 4000, "the list of collections");
+  await until(() => own().querySelector(".collection-page__new:not([hidden]) input"), 4000, "its New collection form, open");
+  assert.deepEqual(line(), ["Study", "Collections"]);
+  assert.equal(`${location.pathname}${location.search}`, "/study/?collections");
+  document.querySelector(".desk-side__new").click();
+  [...document.querySelectorAll('.desk-tabmenu[aria-label="New"]')].at(-1).querySelector('[data-key="new-sheet"]').click();
+  await until(() => own()?.classList.contains("desk-pane--sheet-list"), 4000, "the list of sheets");
+  await until(() => own().querySelector(".desk-sheet__templates:not([hidden])"), 4000, "its templates, open");
 });

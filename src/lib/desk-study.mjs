@@ -16,7 +16,8 @@
 //     collections: [place, ...],    most recent first, at most MAX_KEPT each
 //     folded? }                     true while the sidebar is folded (SD-46)
 //
-// A place (`kind`: "scripture", "notebook", "sheet", "collection", "trash"):
+// A place (`kind`: "scripture", "notebook", "sheet", "collection", "trash",
+// and the two lists, "sheet-list" and "collection-list"):
 //
 //   { id?,             a sheet's or collection's record id
 //     count,           what the title row's "Panes" control says
@@ -33,7 +34,9 @@
 // which is not a row of tabs, so `panes` holds exactly the one pane beside it
 // and `count` (1 or 2) says whether it is shown. A pane that is hidden keeps
 // its tabs, so 2 to 1 to 2 returns them. The Trash is one pane with no tabs
-// and no count control: `panes` is empty.
+// and no count control: `panes` is empty. So are the lists of sheets and of
+// collections (Phase 11d: "All sheets," "All collections"), which keep no
+// state at all: `getPlace` gives each the same empty place (`ALONE`).
 //
 // A tab: { id: "t3", kind, ...what that kind keeps }. The kinds are "lit"
 // (`at`, a passage; `hide`, the marks its text hides, E108), "greek"
@@ -82,7 +85,11 @@ export const MAX_KEPT = 20;
 /** The reason key for a count the window can't hold (desk-layout's NEEDS_TEXT key, "Needs a wider window"). */
 export const NEEDS_WIDER = "wider";
 
-export const PLACES = Object.freeze(["scripture", "notebook", "sheet", "collection", "trash"]);
+export const PLACES = Object.freeze(["scripture", "notebook", "sheet", "collection", "trash", "sheet-list", "collection-list"]);
+/** Each list's place, and the kind of record it lists: the list's own pane opens one of those as its place. */
+export const LISTS = Object.freeze({ "sheet-list": "sheet", "collection-list": "collection" });
+/** The list place of a kind of record ("sheet" → "sheet-list"), or null. */
+export const listOf = (kind) => Object.keys(LISTS).find((k) => LISTS[k] === kind) ?? null;
 export const KINDS = Object.freeze(["lit", "greek", "footnotes", "verse", "mine", "search", "collection", "sheet"]);
 /** Kinds that follow the LIT tab the reader last moved in, unless pinned. */
 export const FOLLOWERS = Object.freeze(["mine", "verse", "footnotes", "greek"]);
@@ -99,6 +106,10 @@ const OFFERS = {
 };
 
 const SIDE_PLACES = new Set(["notebook", "sheet", "collection"]);
+/** The places that are their own pane alone: no tabs, no count, no passage (the Trash and the two lists). */
+const ALONE = new Set(["trash", "sheet-list", "collection-list"]);
+/** A list's place, the same each time, since a list keeps nothing (`getPlace`). */
+const LIST_PLACE = Object.freeze({ count: 1, panes: Object.freeze([]), working: null, widths: Object.freeze({}), lit: null, at: null, seq: 1 });
 /** Widths within a tenth of a percent of even count as even (as desk-layout's isEven did). */
 const EVEN_TOL = 0.001;
 const RECORD_ID = /^[A-Za-z0-9_-]{1,80}$/;
@@ -168,8 +179,8 @@ export const paneNames = (count) => (count >= 3 ? ["left", "middle", "right"] : 
 const emptyPane = () => ({ tabs: [], open: null });
 
 function shell(kind, id = null) {
-  const trash = kind === "trash";
-  const p = { count: 1, panes: trash ? [] : [emptyPane()], working: trash ? null : 0, widths: {}, lit: null, at: null, seq: 1 };
+  const alone = ALONE.has(kind);
+  const p = { count: 1, panes: alone ? [] : [emptyPane()], working: alone ? null : 0, widths: {}, lit: null, at: null, seq: 1 };
   if (id) p.id = id;
   return p;
 }
@@ -263,6 +274,7 @@ export function getPlace(state, ref = null) {
   const r = refOf(state, ref);
   if (r.kind === "sheet") return state.sheets.find((e) => e.id === r.id) ?? null;
   if (r.kind === "collection") return state.collections.find((e) => e.id === r.id) ?? null;
+  if (Object.hasOwn(LISTS, r.kind)) return LIST_PLACE;
   return state[r.kind] ?? null;
 }
 
@@ -282,7 +294,7 @@ export const withPlace = (state, ref, p) => putPlace(state, refOf(state, ref), p
 /** Run `fn` on a copy of a place and put the copy back; `fn` returns false to refuse (the state comes back unchanged). */
 function edit(state, ref, fn) {
   const r = refOf(state, ref);
-  const cur = r.kind === "trash" ? null : getPlace(state, r);
+  const cur = ALONE.has(r.kind) ? null : getPlace(state, r);
   if (!cur) return state;
   const c = clone(cur);
   if (fn(c, r) === false) return state;
@@ -1037,11 +1049,11 @@ export function openInScripture(state, thing) {
  * The header's magnifier and "/": in Scripture the Search tab comes forward
  * or opens in the working pane; in the Notebook, a sheet, or a collection it
  * opens beside the place's own pane (making the second pane if there was
- * one); in the Trash it opens in Scripture.
+ * one); in the Trash and the lists it opens in Scripture.
  */
 export function searchFromHeader(state) {
   const r = state.open;
-  if (r.kind === "trash") return openInScripture(state, { kind: "search" });
+  if (ALONE.has(r.kind)) return openInScripture(state, { kind: "search" });
   return openThing(state, r, { kind: "search" });
 }
 
@@ -1066,20 +1078,23 @@ function parseWord(value) {
 
 /**
  * What an address names (`location.pathname` and `location.search`):
- * `{ place, at, greek, list }`. `place` is `{ kind, id? }` or null; `at` a
- * passage ("john 3:16") from `?place=`, and `greek` `{ verse, t }` from
- * `&greek=16.7` (only with a passage); `list` is "sheets" or "collections"
- * for the address of their pages with no `?id=`, which names no place.
- * The Study page's own path is data, so its rename was one line: `studyPath`
- * ("/study" since Phase 9c; /desk before). Study's own addresses for its
- * places are `placeAddress`'s (Phase 9d). `&layout=reading` is ignored, so
- * an old link opens the passage (RP-43). Unknown addresses give nothing.
+ * `{ place, at, greek, startNew }`. `place` is `{ kind, id? }` or null; `at`
+ * a passage ("john 3:16") from `?place=`, and `greek` `{ verse, t }` from
+ * `&greek=16.7` (only with a passage); `startNew` is true where a list is
+ * asked to begin a new sheet or collection (`?sheets&new`, the old
+ * `/sheets/?new`). The old pages' addresses name the places they became
+ * (Phase 11d): `/sheets/?id=` a sheet and `/sheets/` the list of sheets, and
+ * `/collections/` the same. The Study page's own path is data, so its rename
+ * was one line: `studyPath` ("/study" since Phase 9c; /desk before). Study's
+ * own addresses for its places are `placeAddress`'s (Phase 9d).
+ * `&layout=reading` is ignored, so an old link opens the passage (RP-43).
+ * Unknown addresses give nothing.
  */
 export function parseAddress(pathname, search = "", { studyPath = "/study" } = {}) {
   const path = String(pathname ?? "").replace(/\/+$/, "").toLowerCase() || "/";
   const q = new URLSearchParams(String(search ?? ""));
   const at = validAt(parsePlaceParam(q.get("place")));
-  const out = { place: null, at, greek: at ? parseWord(q.get("greek")) : null, list: null };
+  const out = { place: null, at, greek: at ? parseWord(q.get("greek")) : null, startNew: false };
   const id = q.get("id");
   if (path === studyPath.replace(/\/+$/, "").toLowerCase()) {
     const sheet = q.get("sheet");
@@ -1088,34 +1103,40 @@ export function parseAddress(pathname, search = "", { studyPath = "/study" } = {
     else if (validId(collection)) out.place = { kind: "collection", id: collection };
     else if (q.has("notebook")) out.place = { kind: "notebook" };
     else if (q.has("trash")) out.place = { kind: "trash" };
+    else if (q.has("sheets")) out.place = { kind: "sheet-list" };
+    else if (q.has("collections")) out.place = { kind: "collection-list" };
     else out.place = { kind: "scripture" };
   } else if (path === "/notebook") {
     out.place = { kind: "notebook" };
   } else if (path === "/sheets") {
-    if (validId(id)) out.place = { kind: "sheet", id };
-    else out.list = "sheets";
+    out.place = validId(id) ? { kind: "sheet", id } : { kind: "sheet-list" };
   } else if (path === "/collections") {
-    if (validId(id)) out.place = { kind: "collection", id };
-    else out.list = "collections";
+    out.place = validId(id) ? { kind: "collection", id } : { kind: "collection-list" };
   } else {
-    return { place: null, at: null, greek: null, list: null };
+    return { place: null, at: null, greek: null, startNew: false };
   }
+  out.startNew = Object.hasOwn(LISTS, out.place.kind) && q.has("new");
   return out;
 }
+
+/** Each list's own word in Study's address: "/study/?sheets", "/study/?collections". */
+const LIST_PARAMS = Object.freeze({ "sheet-list": "sheets", "collection-list": "collections" });
 
 /**
  * A place's own address in Study (Phase 9d, ST-06), which the page keeps in
  * the address bar as the reader moves between places, so Back returns to the
  * place before and a place's address can be kept or shared: "/study/" for
- * Scripture, "/study/?notebook", "/study/?trash", "/study/?sheet=<id>", and
- * "/study/?collection=<id>". `parseAddress` reads each back as its place;
- * anything that isn't one gives Scripture's.
+ * Scripture, "/study/?notebook", "/study/?trash", "/study/?sheet=<id>",
+ * "/study/?collection=<id>", and the lists, "/study/?sheets" and
+ * "/study/?collections" (Phase 11d). `parseAddress` reads each back as its
+ * place; anything that isn't one gives Scripture's.
  */
 export function placeAddress(ref, { studyPath = "/study" } = {}) {
   const base = `${String(studyPath).replace(/\/+$/, "")}/`;
   const r = checkRef(ref);
   if (!r || r.kind === "scripture") return base;
   if (r.kind === "notebook" || r.kind === "trash") return `${base}?${r.kind}`;
+  if (Object.hasOwn(LIST_PARAMS, r.kind)) return `${base}?${LIST_PARAMS[r.kind]}`;
   return `${base}?${r.kind}=${encodeURIComponent(r.id)}`;
 }
 
@@ -1130,7 +1151,7 @@ export function arrive(state, address, ctx = {}) {
   let s = state;
   const ref = address?.place ? checkRef(address.place) : null;
   if (ref) s = openPlace(s, ref, ctx);
-  if (!ref || ref.kind === "trash") return s;
+  if (!ref || ALONE.has(ref.kind)) return s;
   const at = validAt(address.at);
   if (at) s = goTo(s, ref, at);
   if (at && address.greek && kindAllowed(ref.kind, "greek")) {

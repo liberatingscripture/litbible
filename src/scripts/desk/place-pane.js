@@ -1,7 +1,7 @@
 // src/scripts/desk/place-pane.js
 //
-// The own pane of Study's Notebook, a sheet, a collection, and the Trash
-// (Featherboa's Phase 9d; SITE-FEATHERBOA.md, "The places" and "What each
+// The own pane of Study's Notebook, a sheet, a collection, the Trash, and
+// the lists of sheets and of collections (Featherboa's Phases 9d and 11d; SITE-FEATHERBOA.md, "The places" and "What each
 // place shows beside it"): the place's own work, left of the pane of tabs
 // beside it, which the Trash doesn't have. It is not a row of tabs: one
 // region (`section.desk-pane.desk-pane--own`, named for its place) holding
@@ -21,6 +21,11 @@
 // - **a collection**: the Collections pane (collections/collection-pane.js),
 //   the same way; a sheet in it opens that sheet's place, and "From
 //   Notes" shows Notes beside it (desk-page.js's `showSheet`, `showMine`).
+// - **"All sheets" and "All collections"** (Phase 11d): the same two panes
+//   on their lists. The pane's `kind` is the kind it lists, so a sheet or
+//   collection opened from the list opens its own place in this pane, as a
+//   sheet's own pane does, and `startNew` opens the list's templates or its
+//   New collection form (New sheet… and New collection…).
 // - **the Trash**: trash-pane.js, its rows with Restore, and "Empty trash…"
 //   at its head's end, which asks first.
 // desk-page.js makes one for the place it draws and destroys it when another
@@ -31,9 +36,10 @@ import { createSheetPane } from "./sheets/sheet-pane.js";
 import { createCollectionPane } from "./collections/collection-pane.js";
 import { createTrashPane } from "./trash-pane.js";
 import { make } from "./dom.js";
+import { LISTS } from "../../lib/desk-study.mjs";
 
 /** Each own pane's region name. */
-const LABELS = { notebook: "Notebook", sheet: "Sheet", collection: "Collection", trash: "Trash" };
+const LABELS = { notebook: "Notebook", sheet: "Sheet", collection: "Collection", trash: "Trash", "sheet-list": "Sheets", "collection-list": "Collections" };
 
 const FOCUSABLE = 'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [contenteditable="true"], [tabindex="0"]';
 
@@ -45,16 +51,17 @@ const FOCUSABLE = 'button:not([disabled]), a[href], input:not([disabled]), selec
  *   followed passage, which the Notebook's rows mark; `onRecord` hears the
  *   sheet or collection the pane has gone to (null: its list).
  * @returns {{ el: HTMLElement, kind: string, shows: () => string | null,
- *   rekey: (ref: { id?: string }) => void, follow: (passage: object) => void,
- *   shown: () => void, focus: () => void, destroy: () => void }}
+ *   rekey: (ref: { kind: string, id?: string }) => void, follow: (passage: object) => void,
+ *   startNew: () => void, shown: () => void, focus: () => void, destroy: () => void }}
+ *   `kind` is the place's, or for a list the kind it lists ("sheet");
  *   `shows` is the record the pane shows (a sheet's or a collection's id,
  *   null for its list and for the Notebook and the Trash); `rekey` makes it
  *   the pane of that record's place.
  */
 export function createOwnPane(ref, { env, announce, passage, onRecord = () => {} }) {
-  const kind = ref.kind;
-  const el = make("section", `desk-pane desk-pane--own desk-pane--${kind}`);
-  el.setAttribute("aria-label", LABELS[kind] ?? "Pane");
+  const kind = LISTS[ref.kind] ?? ref.kind;
+  const el = make("section", `desk-pane desk-pane--own desk-pane--${ref.kind}`);
+  el.setAttribute("aria-label", LABELS[ref.kind] ?? "Pane");
   el.tabIndex = -1;
   const body = make("div", "desk-pane__body");
   el.append(body);
@@ -100,7 +107,7 @@ export function createOwnPane(ref, { env, announce, passage, onRecord = () => {}
       showPassage: env.showPassage,
     });
     body.append(sheet.el);
-    inst = { destroy: () => sheet.destroy(), editor: sheet.editor };
+    inst = { destroy: () => sheet.destroy(), editor: sheet.editor, startNew: () => sheet.editor.newSheet() };
   } else if (kind === "collection") {
     const view = createCollectionPane({
       store: env.store,
@@ -117,7 +124,12 @@ export function createOwnPane(ref, { env, announce, passage, onRecord = () => {}
       showMine: env.showMine,
     });
     body.append(view.el);
-    inst = { show: (id, options) => view.show(id, options), destroy: () => view.destroy() };
+    inst = {
+      show: (id, options) => view.show(id, options),
+      // The pane's own "New collection" form, as the old command row's event opened it.
+      startNew: () => document.dispatchEvent(new CustomEvent("desk:collection-new", { detail: { paneId: "own" } })),
+      destroy: () => view.destroy(),
+    };
   } else if (kind === "trash") {
     const trash = createTrashPane({ store: env.store, storeError: env.storeError, ctx: env.ctx, announce });
     body.append(trash.el);
@@ -131,7 +143,15 @@ export function createOwnPane(ref, { env, announce, passage, onRecord = () => {}
     shows: () => current,
     rekey(next) {
       current = next?.id ?? null;
+      // A list's pane kept for the record it opened is named for that place now.
+      if (next?.kind && next.kind !== ref.kind) {
+        el.classList.remove(`desk-pane--${ref.kind}`);
+        el.classList.add(`desk-pane--${next.kind}`);
+        el.setAttribute("aria-label", LABELS[next.kind] ?? "Pane");
+        ref = next;
+      }
     },
+    startNew: () => inst.startNew?.(),
     follow: (p) => inst.setPassage?.(p),
     shown: () => inst.shown?.(),
     focus() {

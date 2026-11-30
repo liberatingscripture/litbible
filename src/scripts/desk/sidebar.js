@@ -16,17 +16,19 @@
 //   (newest change first), and "All sheets" or "All collections."
 // - **Trash**.
 // Phase 9d makes the Notebook, a sheet, a collection, and the Trash places
-// of this page. Each such row links to its place's own address
-// (`placeAddress`: /study/?notebook, /study/?sheet=<id>, …), and a plain
-// press on one calls `onPlace(ref)` and keeps the page from loading, so the
-// page opens the place in its panes; a modified press is the browser's (a new
-// tab), and without `onPlace` the rows are plain links. "All sheets," "All
-// collections," and the foot's menus stay today's pages. The place open is
-// marked by `update({ open })` (the row's tint and green bar; folded, the
-// group's icon); none can be dragged onto a pane (ST-68).
+// of this page, and Phase 11d the lists: the Sheets and Collections rows and
+// "All sheets" and "All collections" open them. Each such row links to its
+// place's own address (`placeAddress`: /study/?notebook, /study/?sheet=<id>,
+// /study/?sheets, …), and a plain press on one calls `onPlace(ref)` and keeps
+// the page from loading, so the page opens the place in its panes; a
+// modified press is the browser's (a new tab), and without `onPlace` the
+// rows are plain links. The place open is marked by `update({ open })` (the
+// row's tint and green bar; folded, the group's icon); none can be dragged
+// onto a pane (ST-68).
 //
-// At its foot: "New…" (New sheet… and New collection…, today's ways, in a
-// new tab), Help (the help page, "Start here," which is Study's tour, and
+// At its foot: "New…" (New sheet… and New collection…, which `onNew` opens
+// on their list in this page; without it, links to the list's address with
+// `&new`), Help (the help page, "Start here," which is Study's tour, and
 // Feedback), the stage badge (`DESK_STAGE`, drawn here alone: Study's panes
 // show none, NX-24; nothing for an empty stage), and the Notebook's foot line
 // (first-use.js's `createFootLine`, the sync's slot in it), as the panel's.
@@ -86,29 +88,31 @@ export function sidebarLists(records, max = RECENT) {
 }
 
 /**
- * The places, top to bottom: key, word, icon, and where a row goes. A place
- * with a `ref` is a place of this page (its address is `placeAddress`'s);
- * Sheets and Collections are groups, whose rows are the "All" page and each
- * recent one's place (`kind`).
+ * The places, top to bottom: key, word, icon, and the place a row opens
+ * (`ref`; its address is `placeAddress`'s). Sheets and Collections are
+ * groups: the group's row and its "All" open the list (Phase 11d), and its
+ * other rows each recent one's place (`kind`).
  */
 const PLACES = Object.freeze([
   { key: "scripture", word: "Scripture", icon: "read", ref: { kind: "scripture" } },
   { key: "notebook", word: "Notebook", icon: "notebook", ref: { kind: "notebook" } },
-  { key: "sheets", word: "Sheets", icon: "sheet", href: "/sheets/", all: "All sheets", kind: "sheet" },
-  { key: "collections", word: "Collections", icon: "collection", href: "/collections/", all: "All collections", kind: "collection" },
+  { key: "sheets", word: "Sheets", icon: "sheet", ref: { kind: "sheet-list" }, all: "All sheets", kind: "sheet" },
+  { key: "collections", word: "Collections", icon: "collection", ref: { kind: "collection-list" }, all: "All collections", kind: "collection" },
   { key: "trash", word: "Trash", icon: "trash", ref: { kind: "trash" } },
 ]);
 
 /**
  * @param {{ store: object | null, startTour?: () => void,
  *   onPlace?: (ref: { kind: string, id?: string }) => void,
+ *   onNew?: (kind: "sheet" | "collection") => void,
  *   stage?: string, folded?: boolean }} options
  *   `store` null (a browser that keeps no notebook) counts nothing and hides
  *   the foot line; `startTour` is "Start here"; `onPlace` hears a plain press
- *   on Scripture, Notebook, Trash, or a recent sheet or collection, with that
- *   place (`{ kind }` or `{ kind, id }`), and the page isn't loaded; without
- *   it those rows are plain links; `stage` is the badge's (DESK_STAGE unless a
- *   test gives another).
+ *   on any place's row (a list's too, and a recent sheet or collection), with
+ *   that place (`{ kind }` or `{ kind, id }`), and the page isn't loaded;
+ *   without it those rows are plain links; `onNew` is New… 's New sheet… or
+ *   New collection…; `stage` is the badge's (DESK_STAGE unless a test gives
+ *   another).
  * @returns {{ el: HTMLElement, helpButton: HTMLButtonElement, newButton: HTMLButtonElement,
  *   update: (o: { passage?: string | null, folded?: boolean,
  *     open?: { kind: string, id?: string } }) => void,
@@ -117,7 +121,7 @@ const PLACES = Object.freeze([
  *   `placed` is called once the sidebar is in the page (the foot line's sync
  *   slot asks to know).
  */
-export function createSidebar({ store = null, startTour = () => {}, onPlace = null, stage = DESK_STAGE, folded = false } = {}) {
+export function createSidebar({ store = null, startTour = () => {}, onPlace = null, onNew = null, stage = DESK_STAGE, folded = false } = {}) {
   const el = make("nav", "desk-side");
   el.id = "deskSidebar";
   el.setAttribute("aria-label", "Sidebar");
@@ -131,9 +135,9 @@ export function createSidebar({ store = null, startTour = () => {}, onPlace = nu
   for (const place of PLACES) {
     const li = make("li", "desk-side__group");
     const row = make("a", "kit-row kit-row--side desk-side__place");
-    row.href = place.ref ? placeAddress(place.ref) : place.href;
+    row.href = placeAddress(place.ref);
     row.draggable = false;
-    if (place.ref) row.dataset.placeKind = place.ref.kind;
+    row.dataset.placeKind = place.ref.kind;
     row.dataset.place = place.key;
     row.dataset.tour = `place-${place.key}`;
     row.append(iconNode(place.icon), make("span", "desk-side__word", place.word));
@@ -193,7 +197,7 @@ export function createSidebar({ store = null, startTour = () => {}, onPlace = nu
     r.items.hidden = !group.count;
     if (group.count) {
       for (const it of group.recent) r.items.append(itemRow(it.name, placeAddress({ kind: r.place.kind, id: it.id }), { kind: r.place.kind, id: it.id }));
-      r.items.append(itemRow(r.place.all, r.place.href));
+      r.items.append(itemRow(r.place.all, placeAddress(r.place.ref), r.place.ref));
     }
     markOpen();
     if (had >= 0) {
@@ -207,19 +211,22 @@ export function createSidebar({ store = null, startTour = () => {}, onPlace = nu
 
   /**
    * `aria-current` on the open place's row and on no other. A sheet or
-   * collection among the recent ones is marked on its own line; one that
-   * isn't listed, or whose line is hidden because the sidebar is folded,
-   * marks its group's row, which is what a folded sidebar draws (its icon).
-   * Run again after every redraw of the recent lists.
+   * collection among the recent ones is marked on its own line, and a list
+   * on its "All"; one that isn't listed, or whose line is hidden because the
+   * sidebar is folded or the group is empty, marks its group's row, which is
+   * what a folded sidebar draws (its icon). Run again after every redraw of
+   * the recent lists.
    */
   function markOpen() {
     for (const a of el.querySelectorAll("a[aria-current]")) a.removeAttribute("aria-current");
     const kind = current.kind;
+    const key = { sheet: "sheets", "sheet-list": "sheets", collection: "collections", "collection-list": "collections" }[kind];
     let target = null;
-    if (kind === "sheet" || kind === "collection") {
-      const group = rows[kind === "sheet" ? "sheets" : "collections"];
-      if (!el.classList.contains("desk-side--folded")) {
-        target = Array.from(group.items.querySelectorAll("a[data-place-id]")).find((a) => a.dataset.placeId === current.id) ?? null;
+    if (key) {
+      const group = rows[key];
+      if (!el.classList.contains("desk-side--folded") && !group.items.hidden) {
+        const lines = Array.from(group.items.querySelectorAll("a[data-place-kind]"));
+        target = lines.find((a) => a.dataset.placeKind === kind && (a.dataset.placeId === undefined || a.dataset.placeId === current.id)) ?? null;
       }
       target ??= group.row;
     } else {
@@ -235,7 +242,7 @@ export function createSidebar({ store = null, startTour = () => {}, onPlace = nu
     a.draggable = false;
     if (ref) {
       a.dataset.placeKind = ref.kind;
-      a.dataset.placeId = ref.id;
+      if (ref.id !== undefined) a.dataset.placeId = ref.id;
     }
     a.append(make("span", "desk-side__word", text));
     li.append(a);
@@ -322,13 +329,27 @@ export function createSidebar({ store = null, startTour = () => {}, onPlace = nu
   /** A link in a foot menu: it opens apart, and focus comes back to the button. */
   const away = (label, key, href) => ({ label, key, href, newTab: true, run: () => closeMenu({ refocus: true }) });
 
+  /**
+   * New sheet… or New collection… (Phase 11d): in this page, its list with
+   * the templates or the form open (`onNew`); without it, a link to that
+   * list's address, which opens them too (`&new`).
+   */
+  const newLine = (label, key, kind, ref) =>
+    onNew
+      ? {
+          label,
+          key,
+          run: () => {
+            closeMenu();
+            onNew(kind);
+          },
+        }
+      : { label, key, href: `${placeAddress(ref)}&new` };
+
   newButton.addEventListener("click", () =>
     openMenu(newButton, "New", [
-      // Today's ways, which Phase 9d keeps (a new tab): the Sheets page
-      // with its template chooser, and the Collections page. Phase 11 may
-      // bring them inside Study.
-      away("New sheet…", "new-sheet", "/sheets/?new"),
-      away("New collection…", "new-collection", "/collections/"),
+      newLine("New sheet…", "new-sheet", "sheet", { kind: "sheet-list" }),
+      newLine("New collection…", "new-collection", "collection", { kind: "collection-list" }),
     ]),
   );
   helpButton.addEventListener("click", () =>

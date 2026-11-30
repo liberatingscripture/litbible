@@ -268,9 +268,14 @@ the pane's id as `idSuffix`, and keeps what only a pane has:
   hidden), the collection keeping its place.
 - **`/study/?collection=<id>`** is the collection's place (Phase 9d), an
   address it keeps while it shows.
+- **"All collections" is a place of Study** (Phase 11d): `/study/?collections`,
+  the `collection-list` place, the Collections pane on its list, alone, as
+  the Trash is; a collection opened there opens its own place in the same
+  pane. The sidebar's New… and the title row's "Collections ▾" open it
+  with its New collection form (`newRecord` in `desk-page.js`, sending
+  `desk:collection-new` to the pane, `paneId: "own"`).
 - **"New collection…" in the command row** (decision 28; the row went in
-  Phase 9c, the sidebar's New collection… opens /collections, and nothing
-  sends the event until Phase 11) was `newCollection`: `collectionPaneFor` (an open one, else a column, else
+  Phase 9c) was `newCollection`: `collectionPaneFor` (an open one, else a column, else
   a row), then `desk:collection-new` with `{ paneId }`, which the pane
   answers by showing its list with the New collection form open and focus
   in Name (E190), as `desk:sheet-new` opens a Sheets pane's templates;
