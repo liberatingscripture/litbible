@@ -42,7 +42,9 @@ changes setup, sign-in, and the account's home** (BVJ, 2026-11-26, BDR's
 level 2; `STUDY-DESK.md`, "Order of work," 4, step SK4): the default setup
 with no recovery code, "End-to-end encryption" on and off on the home, and
 Apple and Google first on the sign-in page with "Sign in with a passkey"
-kept as a quieter third. Not built; a Fable session builds it.
+kept as a quieter third. Not built; a Fable session builds it, to the
+spec's draft 3 (2026-11-29; its "The spare key, and 'End-to-end
+encryption'" and "Still open," 94 to 110).
 
 ## Routes
 
