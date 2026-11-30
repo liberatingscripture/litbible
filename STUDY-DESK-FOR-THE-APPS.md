@@ -246,10 +246,17 @@ because nothing carried them there. This file is what carries them now.
     - **Apple, the rest** (BDR, 2026-11-30): **the Services ID is made**,
       and BDR sent its identifier to BVJ and to the Android session. **The
       new key is made**, and BDR sent its `.p8` file to BVJ privately; its
-      key id is in the file's name, as Apple gives it. Neither has been tried
-      yet, as far as BDR's Claude knows. The steps BDR was given name
-      `com.litbible.app` as the primary App ID and all three return
+      key id is in the file's name, as Apple gives it. The steps BDR was given
+      name `com.litbible.app` as the primary App ID and all three return
       addresses. The old key stays until BVJ says nothing uses it.
+    - **Apple doesn't accept the Services ID yet.** At 2:03 p.m. Pacific on
+      2026-11-30, just after BDR saved its settings again, Apple's sign-in
+      page answered “Invalid client” to it, with each of the three return
+      addresses (the Android session's check, which Apple passes for another
+      company's id, and which tells the iOS app's id from a made-up one). It
+      may need time. **It is best not added to the service until Apple
+      accepts it**, and BDR's side will say here when it does. The new key
+      hasn't been tried, as far as BDR's Claude knows.
 13. **The eighteen choices sign-in had to make** (asked 2026-11-24, the
     first entry below): `STUDY-DESK-ENCRYPTION.md`, “Still open,” 41 to
     58. Every one was the website's Claude's. **BVJ has said yes to
@@ -671,7 +678,7 @@ made into a page. Nothing changes for iOS or in the service.
   sign-in that worked, Auth Tab or the App Link didn't catch the address:
   say so here.
 
-### 2026-11-30, BDR's answers from the private page (asks 25 and 26), and two lines to read differently
+### 2026-11-30, BDR's answers from the private page (asks 25 and 26), and three lines to read differently
 
 **BDR's word, carried here by BDR's Claude**, from the private page that
 BDR answers on, 10:51 a.m. to 1:12 p.m. Pacific. **The fuller answer is
@@ -694,7 +701,7 @@ is the one to follow. Docs only.
   both.** Both apps' notes say the same.
 - **26, 1**: yes.
 
-**Two lines to read differently:**
+**Three lines to read differently:**
 
 - **In iOS's note in #757, under “4. The notice,”** BDR's pick on ask 20 is
   given as “the account screen only.” BDR changed it on 2026-11-29 (“BDR's
@@ -704,12 +711,18 @@ is the one to follow. Docs only.
   does BDR's yes to the sheet.
 - **In iOS's note on the reinstall guard** (2026-11-29, “from the apps,”
   below), the last line of point 1 is out of date. It now reads: “Its code
-  (Debug-only, not committed yet) follows the wording above since 2026-11-30,
-  checked on a Mac with a stand-in for the Keychain.” The words proposed for
-  the spec are the same.
+  (Debug-only, on a branch, not merged) follows the wording above since
+  2026-11-30, checked on a Mac with a stand-in for the Keychain.” The words
+  proposed for the spec are the same.
+- **In Android's note on draft 3** (the same entry), Android can't read the
+  holder list once the service's holder is on it. Since 2026-11-30 it reads
+  each holder by itself, and lists one it doesn't know as unknown
+  (`feat/notebook-sync`, not committed yet). The preview has no such holder
+  yet, so it was tested with made-up answers in draft 3's shape. Keeping
+  unknown holders at a change of key is still to be built.
 
 **Not answered yet**: ask 27 (#754); asks 6 and 10, the rollback; ask 12's
-remaining Google steps (Apple's key and Services ID are made, under ask 12);
+remaining Google steps (Apple's key and Services ID are under ask 12);
 and Android's half of ask 5.
 
 ### 2026-11-30, from the iOS app: one passkey gives the same secret on iPadOS 26.5
@@ -966,7 +979,7 @@ advised BDR to look at them once the spare key's wording is in.
 
 **Still to come from BDR**: the rest of ask 21 part 1; asks 6 and 10, the
 rollback; ask 12, Apple's new key, the Services ID, and Google's remaining
-steps (**Apple's two since done**, 2026-11-30, under ask 12); a passkey's
+steps (**Apple's two since made**, 2026-11-30, under ask 12); a passkey's
 secret on iOS 26 (**since seen**: the entry of 2026-11-30 from the iOS app),
 and Android's half of ask 5.
 
