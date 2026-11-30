@@ -9,7 +9,9 @@
 // "Take the Sheets tour" going to the Sheets page), and the lists of sheets
 // and of collections (Phase 11d: their addresses, a sheet opened from the
 // list in the same pane, Back to the list, and New sheet… and New
-// collection… opening the templates and the form), and beside a sheet the
+// collection… opening the templates and the form), a place whose record is
+// gone becoming its list (Q352), a collection's place and its line's
+// "Collections ▾" (HD-18), and beside a sheet the
 // empty pane's whole set, whose "Sheet…" and "Collection…" ask which in the
 // pick window (Q312). The tab's title names each place but Scripture (Q314). A sheet's address asking it to present
 // (`&present`) is test/desk-study-present-arrival-dom.test.js.
@@ -364,6 +366,41 @@ test("a place whose sheet or collection is gone becomes its list in the same his
   } finally {
     window.history.pushState = realPush;
   }
+});
+
+test("a collection's place: the line names it, and “Collections ▾” lists the others, New collection…, and All collections, each opening here (HD-18, ST-66)", async () => {
+  const ctx = { client: "web/test", contentVersion: "v1" };
+  const opCtx = () => ({ now: new Date().toISOString(), ...ctx });
+  const store = await openStore({ ctx });
+  const kilo = createCollection({ name: "Kilo readings" }, opCtx());
+  await store.save(kilo);
+  await new Promise((r) => setTimeout(r, 5));
+  const lima = createCollection({ name: "Lima readings" }, opCtx());
+  await store.save(lima);
+  await boot(`http://localhost/study/?collection=${encodeURIComponent(lima.id)}`);
+  await until(() => own()?.querySelector(".collection-page__actions"), 4000, "the collection's place");
+  assert.deepEqual(line(), ["Study", "Collections", "Lima readings"]);
+  assert.equal(document.title, `Lima readings · ${TITLE}`);
+  assert.equal(document.querySelector(".desk-titlerow [aria-current]")?.textContent, "Lima readings");
+  // The menu is the group's part of the line, as a sheet's is “Sheets ▾.”
+  const pick = () => document.querySelector(".desk-titlerow .place-line__pick");
+  assert.equal(pick().getAttribute("aria-haspopup"), "menu");
+  assert.match(pick().textContent, /Collections/);
+  pick().click();
+  const menu = () => [...document.querySelectorAll('.desk-tabmenu[aria-label="Collections"]')].at(-1);
+  // (The store is shared with the tests before, so their collections are listed too.)
+  const words = [...menu().querySelectorAll('[role^="menuitem"]')].map((b) => b.textContent.trim());
+  assert.equal(words[0], "Kilo readings", "the others, the newest first");
+  assert.ok(!words.includes("Lima readings"), "never the one open");
+  assert.deepEqual(words.slice(-2), ["New collection…", "All collections"]);
+  menu().querySelector(`[data-key="collection-${kilo.id}"]`).click();
+  await until(() => line().at(-1) === "Kilo readings", 4000, "the other collection's place");
+  assert.equal(`${location.pathname}${location.search}`, `/study/?collection=${encodeURIComponent(kilo.id)}`);
+  pick().click();
+  menu().querySelector('[data-key="all"]').click();
+  await until(() => own()?.classList.contains("desk-pane--collection-list"), 4000, "All collections");
+  assert.deepEqual(line(), ["Study", "Collections"]);
+  assert.equal(`${location.pathname}${location.search}`, "/study/?collections");
 });
 
 test("New sheet… opens the list with its templates; New collection… the list of collections with its form (11d)", async () => {
