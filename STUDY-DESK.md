@@ -6443,7 +6443,9 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      sign itself out unseen (98); and, with the key, a stolen sign-in could
      turn the option on and lock the reader out, so the pick is that a
      session new to the notebook can't make the changes that signing in
-     again can't undo, for seven days (101). **100 and 101 were put to BVJ
+     again can't undo, for seven days, and can't get around that by
+     removing the reader's devices or taking over their entries (101).
+     **100 and 101 were put to BVJ
      that day and are not decided.** The apps' entry is dated 2026-11-29,
      with ask 24.
    - **SK2. The reference and the vectors, version 5**

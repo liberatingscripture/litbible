@@ -2518,9 +2518,10 @@ with `until` (the time it stops being new), when it sends:
 | `DELETE /account` | **not refused: it waits**, as from a session that isn’t open. It carries `platform`, is recorded, and falls due in seven days (under “Waiting seven days”). Without `platform` it is `bad_request` |
 
 Everything else an open session may send, a new one may: `GET /rows`, `POST /rows`,
-`GET /devices`, `PUT` and `DELETE /devices/<id>`, a change of key that removes a device, and
-`DELETE /waiting`. The session is checked before the body, so `new_session` comes before any
-fault in what was sent, but for `POST /notebook/key`, whose body says whether the rule applies.
+`GET /devices`, `PUT` and `DELETE /devices/<id>` for its own device, a change of key that
+removes a device, and `DELETE /waiting`. The session is checked before the body, so
+`new_session` comes before any fault in what was sent, but for `POST /notebook/key`, whose body
+says whether the rule applies.
 **A session is marked as never new** when it sets the notebook up, when it accepts an approval,
 when it becomes open on a notebook that has no live service’s holder, and, with every other
 session then open, when a service’s holder is added. A replaced notebook forgets all of it, as
@@ -2550,12 +2551,11 @@ the sessions they end.
 (with `until`), and `own_entry`; `already_open` now also refuses `POST /keyring/service` from an
 open session. `exists` may carry `what: "service"`. A holder’s `kind` and a device’s `how` may be
 `service`. Two requests may carry `was`. The answers gain `serviceKey`, `session.new`, `sk`,
-`dead`, and `handed`. A client built to “a
-client ignores a member of an answer that it doesn’t know” reads the new members already; **a
-client that meets a holder `kind` or a device `how` it doesn’t know shows it as unknown and
-changes nothing because of it**, which every client should do from now on. At a change of key it
-keeps such a holder if its card opens, and seals the new keyring to the card’s `public`, as for
-a holder it knows.
+`dead`, and `handed`. A client built to “a client ignores a member of an answer that it doesn’t
+know” reads the new members already; **a client that meets a holder `kind` or a device `how` it
+doesn’t know shows it as unknown and changes nothing because of it**, which every client should
+do from now on. At a change of key it keeps such a holder if its card opens, and seals the new
+keyring to the card’s `public`, as for a holder it knows.
 
 ### How often a client may ask
 
