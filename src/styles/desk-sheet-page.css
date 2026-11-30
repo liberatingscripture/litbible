@@ -330,12 +330,13 @@
 }
 
 /* Page numbers where the paper prints them (pageRule): page 1's centered in
-   its bottom margin, the rest's at the top right. The paginator sets each
-   one's middle. */
+   its bottom margin, the rest's at the top right. The paginator sets where
+   each meets its margin, as print.css's page-margin boxes do: a number's
+   foot 0.7cm above the text, page 1's top 0.7cm below it. */
 .desk-sheet__page .sheet-page-number {
   position: absolute;
   right: var(--sheet-paper-margin, 0.75in);
-  transform: translateY(-50%);
+  transform: translateY(-100%);
   font-size: 9pt;
   line-height: 1;
   color: #595e57;
@@ -345,7 +346,44 @@
 .desk-sheet__page .sheet-page-number--first {
   right: auto;
   left: 50%;
-  transform: translate(-50%, -50%);
+  transform: translateX(-50%);
+}
+
+/* The running head and foot (OS-21) where the paper prints them, in the look
+   print.css gives a chapter's: the sheet's name at the top left in the
+   headings' face, its foot level with the number's, and the credit line
+   centered at the foot, under page 1's number. */
+.desk-sheet__page .sheet-page-head {
+  position: absolute;
+  left: var(--sheet-paper-margin, 0.75in);
+  transform: translateY(-100%);
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 9.5pt;
+  line-height: 1;
+  color: #000;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.desk-sheet__page .sheet-page-foot {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-text);
+  font-size: 7.5pt;
+  line-height: 1.4;
+  color: #444;
+  text-align: center;
+  white-space: pre;
+  pointer-events: none;
+}
+
+.desk-sheet__page .sheet-page-foot .sheet-page-number {
+  position: static;
+  transform: none;
+  font: inherit;
+  color: inherit;
 }
 
 /* A part being typed in is laid out unbroken until focus leaves it, so where

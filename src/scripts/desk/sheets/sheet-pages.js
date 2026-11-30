@@ -22,10 +22,17 @@
 // background (sheet-copy.css, `.sheet-copy[data-paged]`), so nothing else is
 // drawn.
 //
+// The page's numbers, and where the paper prints them its running head and
+// foot (OS-21), are drawn in its margins where the paper's @page rule puts
+// them, over the page, so they move nothing (`head`, `foot`).
+//
 // Copy and Save as read the copy on screen: `unpaged` hands them a copy with
-// the spacers taken out (sheet-word.js), so a file never carries a gap. In
+// the spacers and the margins' words taken out (sheet-word.js), so a file
+// never carries a gap. In
 // the editor a spacer is `contenteditable="false"` and holds no text, so the
 // sheet's sanitizer drops it from what a part's words save as.
+
+import { setWords } from "../dom.js";
 
 const GAP = 24; // px between two sheets on screen
 const SPACER = "sheet-page-gap";
@@ -36,7 +43,15 @@ const SPLIT = "data-split";
 // desk-sheet-copy.mjs): page 1's centered in the bottom margin, the rest's at
 // the top right. Drawn over the page, so it moves nothing.
 const NUMBER = "sheet-page-number";
-const ADDED = `.${SPACER}, .${NUMBER}`;
+// The running head and foot, where the paper's rule has them (OS-21): the
+// sheet's name at the top left of every page, and the credit line centered
+// at the foot, page 1's number its first line. Drawn over the page too.
+const HEAD = "sheet-page-head";
+const FOOT = "sheet-page-foot";
+const ADDED = `.${SPACER}, .${NUMBER}, .${HEAD}, .${FOOT}`;
+// print.css's page-margin boxes keep 0.7cm from the text: the top margin's
+// words end that far above it, the bottom margin's start that far below.
+const FROM_TEXT = (0.7 / 2.54) * 96;
 const EPS = 0.5;
 
 /** A CSS length in inches or millimeters, in CSS pixels. */
@@ -143,7 +158,7 @@ function textBefore(within, node) {
 /** Take the pages away: the copy as one block again. */
 export function unpaginate(article) {
   removeSpacers(article);
-  for (const n of article.querySelectorAll(`.${NUMBER}`)) n.remove();
+  for (const n of article.querySelectorAll(`.${NUMBER}, .${HEAD}, .${FOOT}`)) n.remove();
   delete article.dataset.paged;
   for (const p of ["--sheet-page-height", "--sheet-page-gap", "height"]) article.style.removeProperty(p);
 }
@@ -176,14 +191,16 @@ const keep = (el, prop) => {
  *
  * @param {HTMLElement} article a copy from renderCopy, or the editor's page
  * @param {{ height: string, margin: string }} paper
- * @param {{ zoom?: number, hold?: (el: Element) => boolean }} [options]
+ * @param {{ zoom?: number, hold?: (el: Element) => boolean, head?: string | null, foot?: string | null }} [options]
  *   `zoom`, the CSS zoom the page is drawn at, so what is measured is read
  *   back at the page's own size; `hold`, a block to leave where it falls (the
  *   part being typed in), neither entered nor moved whole, though it still
- *   starts the next page when it would begin below this one's text
+ *   starts the next page when it would begin below this one's text; `head`
+ *   and `foot`, the running head's and foot's words (paperHead and
+ *   PAPER_FOOT in desk-sheet-copy.mjs), drawn on every page where given
  * @returns {number} how many pages (0 when it couldn't lay them out)
  */
-export function paginate(article, paper, { zoom = 1, hold = null } = {}) {
+export function paginate(article, paper, { zoom = 1, hold = null, head = null, foot = null } = {}) {
   // Put back at its page's top when its line is split there again (lineCrossing).
   let pageTop = caretAtPageTop(article);
   unpaginate(article);
@@ -410,13 +427,44 @@ export function paginate(article, paper, { zoom = 1, hold = null } = {}) {
   const end = box(article).bottom - (parseFloat(getComputedStyle(article).paddingBottom) || 0);
   const pages = Math.max(1, pageOf(Math.max(0, end - EPS)) + 1);
   article.style.height = `${pages * step - GAP}px`;
+  // Where the paper's margin boxes put their words (print.css): a number's
+  // and the head's foot FROM_TEXT above the text, and the foot's top (page
+  // 1's number, then the credit) FROM_TEXT below it.
   for (let page = 0; page < pages; page++) {
-    const n = document.createElement("span");
-    n.className = page ? NUMBER : `${NUMBER} ${NUMBER}--first`;
-    n.setAttribute("aria-hidden", "true");
-    n.textContent = String(page + 1);
-    n.style.top = `${page ? page * step + M / 2 : H - M / 2}px`;
+    const top = page * step;
+    const n = drawn(page ? NUMBER : `${NUMBER} ${NUMBER}--first`, String(page + 1));
+    if (head != null) {
+      const h = drawn(HEAD, head);
+      h.style.top = `${top + M - FROM_TEXT}px`;
+      article.append(h);
+    }
+    if (foot != null) {
+      const f = drawn(FOOT, foot);
+      f.style.top = `${top + H - M + FROM_TEXT}px`;
+      // Page 1's number is the foot's first line, as on paper.
+      if (!page) f.prepend(n, "\n");
+      article.append(f);
+      if (!page) continue;
+    }
+    n.style.top = `${page ? top + M - FROM_TEXT : H - M + FROM_TEXT}px`;
     article.append(n);
   }
   return pages;
+}
+
+/** One of the words drawn in a page's margins, which no reader hears: the paper's are heard as the copy. */
+function drawn(className, words) {
+  const el = document.createElement("span");
+  el.className = className;
+  el.setAttribute("aria-hidden", "true");
+  el.textContent = words;
+  return el;
+}
+
+/**
+ * The running head's words on every page, changed in place (SH-39: a sheet's
+ * name typed lays nothing out, and removes no node from the page).
+ */
+export function setPageHead(article, head) {
+  for (const h of article.querySelectorAll(`:scope > .${HEAD}`)) setWords(h, head);
 }

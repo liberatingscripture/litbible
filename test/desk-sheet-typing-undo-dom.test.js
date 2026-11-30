@@ -149,10 +149,13 @@ test("the formatting bar's Paragraph style button keeps its words where the styl
   watch.disconnect();
 });
 
-test("an autosave while the reader types takes no node out of the page, and lays the pages out no more (SH-39)", async (t) => {
-  // The desk holds the page at true size, and the page has a height to lay
-  // out, so it is drawn as pages (sheet-page-layout.js): each layout takes
-  // the page numbers out and puts them back.
+/**
+ * The desk holds the page at true size, and the page has a height to lay
+ * out, so it is drawn as pages (sheet-page-layout.js): each layout takes the
+ * page numbers, and in Study the running head and foot, out and puts them
+ * back.
+ */
+function standAsPages(t) {
   const proto = window.HTMLElement.prototype;
   const own = (name) => Object.getOwnPropertyDescriptor(proto, name);
   const was = { clientWidth: own("clientWidth"), offsetHeight: own("offsetHeight") };
@@ -172,6 +175,53 @@ test("an autosave while the reader types takes no node out of the page, and lays
       else delete proto[name];
     }
   });
+}
+
+// OS-21: Study's page carries the paper's running head and foot.
+test("Study's page draws the paper's running head and foot, and a renamed sheet's head changes in place (OS-21)", async (t) => {
+  standAsPages(t);
+  const store = await openStore({ ctx: storeCtx });
+  const sheet = createSheet({ title: "Tuesday", template: "blank", modules: [makeModule("text", { html: "<p>Welcome everyone by name.</p>" })] }, ctx());
+  await store.save(sheet);
+  editor = createSheetEditor({ store, ctx: storeCtx, idSuffix: "h", getSheet: () => sheet.id, setSheet: () => {}, askFirst: false });
+  document.body.replaceChildren(editor.el);
+  await until(() => editor.el.querySelector(".desk-sheet__page[data-paged] .sheet-page-head"), 3000, "the running head");
+  await settle(300);
+  const page = editor.el.querySelector(".desk-sheet__page");
+  const head = page.querySelector(":scope > .sheet-page-head");
+  const foot = page.querySelector(":scope > .sheet-page-foot");
+  assert.equal(head.textContent, "Tuesday");
+  assert.match(foot.textContent, /^1\nScripture and footnote quotations are from the LIT Bible \(litbible\.net\)/);
+  assert.ok(foot.querySelector(".sheet-page-number"), "page 1's number is the foot's first line");
+  const words = head.firstChild;
+
+  const title = editor.el.querySelector(".desk-sheet__title");
+  title.focus();
+  const watch = watchRemovals(document.body);
+  title.value = "Tuesday night";
+  title.dispatchEvent(new Event("input", { bubbles: true }));
+  await until(async () => (await store.get(sheet.id))?.title === "Tuesday night", 3000, "the rename's save");
+  await until(() => head.textContent === "Tuesday night", 3000, "the head's new words");
+  await settle(300);
+  assert.ok(head.isConnected && head.firstChild === words, "the same head, its words changed in place");
+  assert.deepEqual(watch.removed(), [], "no node taken out while the reader types");
+  watch.stop();
+});
+
+// /sheets' own editor (onDone) has no row and draws no head or foot.
+test("/sheets' own editor draws the page numbers alone", async (t) => {
+  standAsPages(t);
+  const store = await openStore({ ctx: storeCtx });
+  const sheet = createSheet({ title: "Tuesday", template: "blank", modules: [makeModule("text", { html: "<p>Welcome.</p>" })] }, ctx());
+  await store.save(sheet);
+  editor = createSheetEditor({ store, ctx: storeCtx, idSuffix: "o", getSheet: () => sheet.id, setSheet: () => {}, askFirst: false, onDone: () => {} });
+  document.body.replaceChildren(editor.el);
+  await until(() => editor.el.querySelector(".desk-sheet__page[data-paged] .sheet-page-number"), 3000, "the page numbers");
+  assert.equal(editor.el.querySelectorAll(".sheet-page-head, .sheet-page-foot").length, 0);
+});
+
+test("an autosave while the reader types takes no node out of the page, and lays the pages out no more (SH-39)", async (t) => {
+  standAsPages(t);
   const store = await openStore({ ctx: storeCtx });
   const sheet = createSheet(
     {

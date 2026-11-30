@@ -13,7 +13,8 @@
 
 import { bookKeyToLabel } from "../data/books.js";
 import { isChapterAddress } from "./desk-passage.mjs";
-import { printableUrl } from "./lit-credit.mjs";
+import { LIT_CREDIT_LINE, printableUrl } from "./lit-credit.mjs";
+import { cssString } from "./print-head.mjs";
 import { MODULE_TYPES, sanitizeSheetHtml } from "./desk-sheet-format.mjs";
 import { blanksToldByRendering, hintIsAnswer, htmlToText } from "./desk-sheet-lit.mjs";
 import { linkScriptureRefs } from "./scripture-refs.mjs";
@@ -224,16 +225,52 @@ export const paperName = (value) => (Object.hasOwn(PAPERS, value) ? value : null
  * The @page rules for a paper: its size and margins, and its page numbers
  * (BVJ, 2026-11-10): page 1's centered in the bottom margin, every later
  * page's at the top right, as the screen's pages show them (sheet-pages.js).
- * A browser without page-margin boxes prints none.
+ * Given a sheet's `head` (paperHead), a chapter's running head and footer
+ * too (OS-21; print-head.mjs): the head at the top left of every page, and
+ * the license's credit line across the foot, under page 1's number, both in
+ * the look print.css gives a chapter's. A browser without page-margin boxes
+ * prints none of them; the sheet's own foot still carries the credit once,
+ * at its end.
+ *
+ * @param {string} paper
+ * @param {{ head?: string | null }} [options]
  */
-export function pageRule(paper) {
+export function pageRule(paper, { head = null } = {}) {
   const p = PAPERS[paperName(paper) ?? "letter"];
-  return `@page { size: ${p.size}; margin: ${p.margin}; @top-right { ${PAGE_NUMBER} } } ` +
-    `@page :first { @top-right { content: none; } @bottom-center { ${PAGE_NUMBER} } }`;
+  const size = `size: ${p.size}; margin: ${p.margin};`;
+  if (head == null) {
+    return `@page { ${size} @top-right { ${PAGE_NUMBER} } } ` +
+      `@page :first { @top-right { content: none; } @bottom-center { ${PAGE_NUMBER} } }`;
+  }
+  const foot = cssString(PAPER_FOOT);
+  return `@page { ${size} @top-left { content: ${cssString(head)}; } @top-right { ${PAGE_NUMBER} } @bottom-center { content: ${foot}; } } ` +
+    `@page :first { @top-right { content: none; } @bottom-center { content: counter(page) "\\A " ${foot}; } }`;
 }
 
 // In the paper's text face, as print.css's own margin boxes are.
 const PAGE_NUMBER = "content: counter(page); font-family: var(--font-text); font-size: 9pt; color: #595e57;";
+
+/** The most of a sheet's name its running head carries (a name may run to 200 characters). */
+export const HEAD_MAX = 72;
+
+/**
+ * A sheet's running head (OS-21): its name as its paper prints it
+ * (sheetName), alone, as an article's title is (Q160), cut at a word's end
+ * to HEAD_MAX characters with "…", so the page's number keeps its corner.
+ *
+ * @param {string} name
+ */
+export function paperHead(name) {
+  const text = String(name ?? "").replace(/\s+/g, " ").trim();
+  const chars = [...text];
+  if (chars.length <= HEAD_MAX) return text;
+  const cut = chars.slice(0, HEAD_MAX - 1).join("");
+  const space = cut.lastIndexOf(" ");
+  return `${(space >= HEAD_MAX / 2 ? cut.slice(0, space) : cut).replace(/[\s,.;:–-]+$/u, "")}…`;
+}
+
+/** A sheet's running foot (OS-21): the license's credit line, which a chapter's foot carries. */
+export const PAPER_FOOT = LIT_CREDIT_LINE;
 
 /* ── Plain text (the Word copy's second flavor) ─────────────────────── */
 

@@ -89,7 +89,7 @@
 //   the address or history, and ends with `route()`.
 
 import { iconNode } from "../../../lib/icons.mjs";
-import { COPIES, COPY_NAMES, defaultPaper, PAPERS, pageRule, paperName } from "../../../lib/desk-sheet-copy.mjs";
+import { COPIES, COPY_NAMES, defaultPaper, PAPER_FOOT, PAPERS, pageRule, paperHead, paperName } from "../../../lib/desk-sheet-copy.mjs";
 import {
   MAX_SHARE_FILE_BYTES,
   ShareError,
@@ -176,15 +176,18 @@ function storedPaper() {
   }
 }
 
-/** The paper's @page rule, as the page's last style so it outranks print.css. */
-function setPaper(paper) {
+/**
+ * The paper's @page rule, as the page's last style so it outranks print.css:
+ * with a sheet's running head (paperHead), its head and foot too (OS-21).
+ */
+function setPaper(paper, head = null) {
   let style = document.getElementById("sheet-paper");
   if (!style) {
     style = make("style");
     style.id = "sheet-paper";
     document.head.append(style);
   }
-  style.textContent = pageRule(paper);
+  style.textContent = pageRule(paper, { head });
   document.documentElement.style.setProperty("--sheet-paper-width", PAPERS[paper].width);
   document.documentElement.style.setProperty("--sheet-paper-margin", PAPERS[paper].margin);
 }
@@ -543,7 +546,9 @@ async function drawSheet(root, { sheet, store, view = null, shared = null, share
   // remembered, so a key checked once for a home-study handout never rides
   // along on the next sheet a leader prints and hands out.
   let answerKey = false;
-  setPaper(paper);
+  // The words the paper prints in its margins (OS-21), which the pages draw too.
+  const head = paperHead(sheetName(sheet));
+  setPaper(paper, head);
 
   const bar = make("div", "sheets-page__bar");
   bar.setAttribute("role", "group");
@@ -563,7 +568,7 @@ async function drawSheet(root, { sheet, store, view = null, shared = null, share
   });
   const paperChoice = choices("sheet-paper", "Paper", Object.entries(PAPERS).map(([k, p]) => [k, p.name]), paper, (v) => {
     paper = v;
-    setPaper(v);
+    setPaper(v, head);
     try { localStorage.setItem(PAPER_KEY, v); } catch (_) {}
     layOutPages();
   });
@@ -749,7 +754,7 @@ async function drawSheet(root, { sheet, store, view = null, shared = null, share
     const n = ++pagesFor;
     (document.fonts?.ready ?? Promise.resolve()).then(() => {
       if (n !== pagesFor || el !== current || !el.isConnected) return;
-      paginate(el, PAPERS[paper]);
+      paginate(el, PAPERS[paper], { head, foot: PAPER_FOOT });
     });
   }
   if (!phone && typeof ResizeObserver === "function") {

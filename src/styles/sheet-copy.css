@@ -82,12 +82,13 @@
 }
 
 /* Page numbers as they print (pageRule): page 1's centered in the bottom
-   margin, the rest at the top right in the top margin. The script sets each
-   one's middle. */
+   margin, the rest at the top right in the top margin. The script sets
+   where each meets its margin, as print.css's page-margin boxes do: a
+   number's foot 0.7cm above the text, page 1's top 0.7cm below it. */
 .sheet-page-number:where(:not(.desk-sheet__page *)) {
   position: absolute;
   right: var(--sheet-paper-margin, 0.75in);
-  transform: translateY(-50%);
+  transform: translateY(-100%);
   font-size: 9pt;
   line-height: 1;
   color: #595e57;
@@ -97,7 +98,43 @@
 .sheet-page-number--first {
   right: auto;
   left: 50%;
-  transform: translate(-50%, -50%);
+  transform: translateX(-50%);
+}
+
+/* The running head and foot (OS-21) as they print, in the look print.css
+   gives a chapter's: the sheet's name at the top left, and the credit line
+   centered at the foot, under page 1's number. */
+.sheet-page-head:where(:not(.desk-sheet__page *)) {
+  position: absolute;
+  left: var(--sheet-paper-margin, 0.75in);
+  transform: translateY(-100%);
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 9.5pt;
+  line-height: 1;
+  color: #000;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.sheet-page-foot:where(:not(.desk-sheet__page *)) {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-text);
+  font-size: 7.5pt;
+  line-height: 1.4;
+  color: #444;
+  text-align: center;
+  white-space: pre;
+  pointer-events: none;
+}
+
+.sheet-page-foot .sheet-page-number:where(:not(.desk-sheet__page *)) {
+  position: static;
+  transform: none;
+  font: inherit;
+  color: inherit;
 }
 
 /* The page break is the gap itself now, so its marker takes no room. */
@@ -689,7 +726,9 @@
   }
 
   .sheet-page-gap:where(:not(.desk-sheet__page *)),
-  .sheet-page-number:where(:not(.desk-sheet__page *)) {
+  .sheet-page-number:where(:not(.desk-sheet__page *)),
+  .sheet-page-head:where(:not(.desk-sheet__page *)),
+  .sheet-page-foot:where(:not(.desk-sheet__page *)) {
     display: none !important;
   }
 

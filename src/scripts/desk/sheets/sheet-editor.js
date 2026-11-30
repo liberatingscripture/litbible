@@ -119,7 +119,7 @@ import {
   templateFromSheet,
 } from "../../../lib/desk-sheets.mjs";
 import { TEMPLATES, readingPart, templateAbout, templateModules } from "../../../lib/desk-sheet-templates.mjs";
-import { PAPERS, chapterCodes, defaultPaper, modulesForCopy } from "../../../lib/desk-sheet-copy.mjs";
+import { PAPER_FOOT, PAPERS, chapterCodes, defaultPaper, modulesForCopy, paperHead } from "../../../lib/desk-sheet-copy.mjs";
 import {
   passageInsertIndex,
   passageReference,
@@ -748,8 +748,18 @@ ${about.about}`;
     deskEl.style.setProperty("--sheet-page-height", p.height);
     deskEl.style.setProperty("--sheet-paper-margin", p.margin);
     pageLayout?.destroy();
-    pageLayout = createPageLayout({ desk: deskEl, page, paper: p });
+    pageLayout = createPageLayout({ desk: deskEl, page, paper: p, margins: pageMargins() });
     pageLayout.now();
+  }
+
+  /**
+   * In Study, the words the paper prints in its margins, as they are now
+   * (OS-21): the sheet's name across the head and the credit line across the
+   * foot, which the page draws where the paper prints them (sheet-pages.js).
+   * /sheets' own editor draws none.
+   */
+  function pageMargins() {
+    return row ? () => ({ head: paperHead(sheetName(sheet)), foot: PAPER_FOOT }) : null;
   }
 
   /**
@@ -1113,7 +1123,7 @@ ${about.about}`;
     if (license) deskEl.append(license.el);
     content.replaceChildren(wrap);
     showCopy(copy);
-    pageLayout = createPageLayout({ desk: deskEl, page, paper });
+    pageLayout = createPageLayout({ desk: deskEl, page, paper, margins: pageMargins() });
   }
 
   /**
@@ -1364,6 +1374,7 @@ ${about.about}`;
     addBarView?.sheetChanged(sheet);
     drawFoot();
     paperParts?.draw();
+    pageLayout?.retitle(); // the running head's words, in place
     if (rescaled) pageLayout?.changed();
   }
 

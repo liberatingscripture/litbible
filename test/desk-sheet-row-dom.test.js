@@ -347,6 +347,10 @@ test("Print… prints the copy shown, on the reader's paper, in a look of its ow
     assert.match(atPrint.box, /Sit in silence\./, "the copy is in the container");
     assert.equal(atPrint.hidden, "true", "which no screen reader meets");
     assert.match(atPrint.page, /size: letter/);
+    // A chapter's running head and footer (OS-21): the sheet's name at the
+    // top left of every page, and the credit line across the foot.
+    assert.match(atPrint.page, /@top-left \{ content: "Psalms at dusk"; \}/);
+    assert.match(atPrint.page, /@bottom-center \{ content: counter\(page\) "\\A " "Scripture and footnote quotations are from the LIT Bible/);
     assert.ok(atPrint.styled, "the copy's stylesheet is on the page");
     window.dispatchEvent(new Event("afterprint"));
     assert.equal(document.documentElement.hasAttribute("data-desk-print"), false);

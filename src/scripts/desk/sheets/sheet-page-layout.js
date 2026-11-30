@@ -35,9 +35,13 @@
 //   one before and splits it again (paginate).
 // - **Not while a part is dragged into order**: its cards would move under the
 //   pointer. The drop lays the page out.
+// - **The paper's running head and foot** (OS-21; Study's page, `margins`):
+//   each layout draws them on every page with the numbers, and a renamed
+//   sheet's head changes its words in place (`retitle`), laying nothing out,
+//   since they lie over the page.
 
 import { pageFit } from "../../../lib/desk-sheet-page.mjs";
-import { lengthPx, paginate, removeSpacers, unpaginate } from "./sheet-pages.js";
+import { lengthPx, paginate, removeSpacers, setPageHead, unpaginate } from "./sheet-pages.js";
 
 const PART = ".desk-sheet__module";
 /** Words typed: the page waits for a pause. */
@@ -88,14 +92,17 @@ const BAR = ".desk-rich-toolbar, .desk-rich-link";
 /** How far above its top a part's controls line reaches, which only the bar reads (sheet-cards.js). */
 const HEAD_ROOM = /--sheet-head-room:\s*[^;]*;?\s*/g;
 
+/** The words in a page's margins (sheet-pages.js), laid over it: the running head and foot (OS-21). */
+const MARGINS = ".sheet-page-head, .sheet-page-foot";
+
 /**
  * Whether a change moves no words: one in a formatting bar (a menu opened, a
- * message said, a button pressed), the editor's class that shows its bar, or
- * the part's room for its bar.
+ * message said, a button pressed), the editor's class that shows its bar,
+ * the part's room for its bar, or the running head's words (retitle).
  */
 function onBar(r) {
   const node = r.target.nodeType === 1 ? r.target : r.target.parentElement;
-  if (node?.closest?.(BAR)) return true;
+  if (node?.closest?.(BAR) || node?.closest?.(MARGINS)) return true;
   if (r.type !== "attributes") return false;
   if (r.attributeName === "class") return Boolean(node?.classList?.contains("desk-rich-editor"));
   if (r.attributeName !== "style") return false;
@@ -126,17 +133,20 @@ function caretTop(range) {
 /**
  * Lay a sheet's page out on its desk, and keep it laid out.
  *
- * @param {{ desk: HTMLElement, page: HTMLElement, paper: { width: string, height: string, margin: string } }} options
+ * @param {{ desk: HTMLElement, page: HTMLElement, paper: { width: string, height: string, margin: string },
+ *   margins?: (() => { head: string, foot: string }) | null }} options
  *   `desk`, the scrolling surface the page lies on; `page`, the editor's
- *   page; `paper`, the reader's paper (PAPERS in desk-sheet-copy.mjs)
+ *   page; `paper`, the reader's paper (PAPERS in desk-sheet-copy.mjs);
+ *   `margins`, the running head's and foot's words as they are now, which
+ *   the pages draw where the paper prints them (OS-21; Study's page)
  * @returns {{ refit: () => void, now: () => void, changed: () => void,
- *   keep: (work: () => void) => void, destroy: () => void }}
+ *   keep: (work: () => void) => void, retitle: () => void, destroy: () => void }}
  *   `refit` measures the desk again; `now` lays the pages out at once (a
  *   sheet just drawn); `changed` lays them out in a moment; `keep` does
  *   `work`, which changes what lies on the desk above the page, keeping the
- *   reader's place
+ *   reader's place; `retitle` changes the running head's words in place
  */
-export function createPageLayout({ desk, page, paper }) {
+export function createPageLayout({ desk, page, paper, margins = null }) {
   const paperWidth = lengthPx(paper.width);
   let fit = null; // { mode, scale } as applied
   let held = null; // the part being typed in
@@ -187,7 +197,7 @@ export function createPageLayout({ desk, page, paper }) {
     typingOnly = false;
     if (destroyed || !paged() || dragging) return;
     if (held && !page.contains(held)) release();
-    paginate(page, paper, { zoom: fit.scale, hold: (el) => el === held });
+    paginate(page, paper, { zoom: fit.scale, hold: (el) => el === held, ...(margins?.() ?? {}) });
     heldHeight = held ? heightOf(held) : null;
   }
 
@@ -393,6 +403,10 @@ export function createPageLayout({ desk, page, paper }) {
       const inPage = Boolean(active) && active !== page && page.contains(active);
       if (destroyed || (desk.scrollTop <= 0 && !inPage)) work();
       else keepPlace(work);
+    },
+    retitle() {
+      const head = margins?.()?.head;
+      if (!destroyed && head != null && paged()) setPageHead(page, head);
     },
     destroy() {
       destroyed = true;

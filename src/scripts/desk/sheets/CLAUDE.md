@@ -249,6 +249,8 @@ its `draw` after each save and on either switch (`onShowing`), and
   (`copyLeaks`, `leakSentence`), worked out half a second after the sheet
   holds still. It moves the page, so it changes through the layout's
   `keep` (`sheet-page-layout.js`), which holds the reader's place.
+The page's layout also draws the paper's running head and foot in its
+margins with its numbers (OS-21; rule 19's "Page numbers" bullet says how).
 **Nothing it draws is taken out of the page while what it draws is
 unchanged** (SH-39): a code or the key is remade only when its passages or
 a switch change, the key's sheet name follows the title in place, and the
@@ -1033,8 +1035,25 @@ my notebook"**. Twelve things to know:
   page-margin boxes (`@bottom-center` on `:first`, `@top-right` after;
   a browser without margin boxes prints none), and the slides' print empties
   that rule, so slides carry none. On screen `paginate` draws the same
-  (`.sheet-page-number`, `aria-hidden`, removed by `unpaged`). **The saved
-  files number pages the same way**, from `DOC_PAGE_NUMBER` and
+  (`.sheet-page-number`, `aria-hidden`, removed by `unpaged`).
+  **A sheet's paper carries a chapter's running head and footer** (OS-21;
+  `print-head.mjs`, `src/scripts/CLAUDE.md`, "Printing and handouts"):
+  `pageRule(paper, { head })` puts the sheet's name at the top left of
+  every page and the credit line (`PAPER_FOOT`, `LIT_CREDIT_LINE`) across
+  the foot, page 1's number over it, in the look print.css gives a
+  chapter's boxes. The head is `paperHead`: the name alone, as an
+  article's title is (Q160), its spaces evened out, and cut at a word's end
+  to `HEAD_MAX` (72) characters with "…", so the page's number keeps its
+  corner. There is no translation's name and no address, since a sheet has
+  no address a reader of its paper could open. Study's Print… and /sheets
+  print them; Study's page draws them where they print (`paginate`'s
+  `head` and `foot`: `.sheet-page-head` and `.sheet-page-foot`, page 1's
+  number the foot's first line, laid over the page and taken out by
+  `unpaged`), and a rename changes the head's words in place (`retitle` in
+  `sheet-page-layout.js`; SH-39). /sheets' own editor draws neither. Copy,
+  the saved files, and the slides carry neither: the files keep their page
+  numbers alone and end with the credit, as the sheet's foot does.
+  **The saved files number pages the same way**, from `DOC_PAGE_NUMBER` and
   `pageNumberAt` (`desk-sheet-doc.mjs`), each in its own form: the .docx a
   first-page footer and a default header (`w:titlePg`, with an empty first
   header so page 1 doesn't fall back to the default's), the .odt two master

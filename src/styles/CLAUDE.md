@@ -765,7 +765,8 @@
   stylesheet it added as it ran, so a tie goes the same way on both pages.
   **Study's page draws some of the paper's parts with the paper's
   classes** (a passage's notes, the key terms, the foot, and the blanks;
-  the codes and the answer key; the page numbers and gaps), styled there
+  the codes and the answer key; the page numbers and gaps, and the
+  running head and foot, OS-21), styled there
   by `desk-sheet-page.css`, so a
   rule of `sheet-copy.css` that could reach one carries
   `:where(:not(.desk-sheet__page *))`, which keeps it off that page and

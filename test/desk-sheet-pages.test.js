@@ -7,7 +7,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import "./helpers/browser-env.mjs";
 
-const { lengthPx, paginate, removeSpacers, unpaged, unpaginate } = await import("../src/scripts/desk/sheets/sheet-pages.js");
+const { lengthPx, paginate, removeSpacers, setPageHead, unpaged, unpaginate } = await import("../src/scripts/desk/sheets/sheet-pages.js");
 const { copyForWord } = await import("../src/scripts/desk/sheets/sheet-word.js");
 
 test("lengthPx: inches and millimeters in CSS pixels", () => {
@@ -149,6 +149,87 @@ test("paginate: what is laid over the page (the controls line) neither moves nor
   line.style.breakInside = "avoid";
   assert.equal(paginate(article, PAPER), 1);
   assert.equal(gapBefore(line), null);
+  article.remove();
+});
+
+// OS-21: the paper's running head and foot (pageRule with a head), drawn on
+// the screen's pages where print.css's margin boxes put them: a head's foot
+// and a later page's number 0.7cm above the text, a foot's top 0.7cm below.
+const FROM_TEXT = (0.7 / 2.54) * 96;
+const MARGIN_WORDS = ".sheet-page-head, .sheet-page-foot, .sheet-page-number";
+
+/** Two pages: the second block moves whole to page 2. */
+function twoPages() {
+  const { article, blocks: [, b] } = stack([0, 560], [560, 1100]);
+  b.style.breakInside = "avoid";
+  return article;
+}
+
+function near(el, px) {
+  assert.ok(Math.abs(parseFloat(el.style.top) - px) < 0.01, `${el.className} at ${el.style.top}, not ${px}px`);
+}
+
+test("paginate: a sheet's running head on every page, and its foot, page 1's number the foot's first line (OS-21)", () => {
+  const article = twoPages();
+  assert.equal(paginate(article, PAPER, { head: "Psalms at dusk", foot: "The credit." }), 2);
+  const heads = [...article.querySelectorAll(":scope > .sheet-page-head")];
+  const feet = [...article.querySelectorAll(":scope > .sheet-page-foot")];
+  const numbers = [...article.querySelectorAll(".sheet-page-number")];
+  assert.deepEqual(heads.map((h) => h.textContent), ["Psalms at dusk", "Psalms at dusk"]);
+  assert.deepEqual(feet.map((f) => f.textContent), ["1\nThe credit.", "The credit."]);
+  assert.deepEqual(numbers.map((n) => n.textContent), ["1", "2"]);
+  assert.ok(numbers[0].parentElement === feet[0], "page 1's number is its foot's first line");
+  assert.ok(numbers[1].parentElement === article, "page 2's stands at the top right alone");
+  // No reader hears them: what the paper says is heard as the copy.
+  for (const el of [...heads, ...feet, ...numbers]) assert.equal(el.getAttribute("aria-hidden"), "true");
+  near(heads[0], 72 - FROM_TEXT);
+  near(heads[1], STEP + 72 - FROM_TEXT);
+  near(numbers[1], STEP + 72 - FROM_TEXT);
+  near(feet[0], 984 + FROM_TEXT);
+  near(feet[1], STEP + 984 + FROM_TEXT);
+  // Out of what Copy and the files read, and gone with the pages.
+  assert.equal(unpaged(article).querySelectorAll(MARGIN_WORDS).length, 0);
+  unpaginate(article);
+  assert.equal(article.querySelectorAll(MARGIN_WORDS).length, 0);
+  article.remove();
+});
+
+test("paginate: without a head or a foot, the numbers alone, page 1's at its foot", () => {
+  const article = twoPages();
+  paginate(article, PAPER);
+  assert.equal(article.querySelectorAll(".sheet-page-head, .sheet-page-foot").length, 0);
+  const numbers = [...article.querySelectorAll(":scope > .sheet-page-number")];
+  assert.deepEqual(numbers.map((n) => n.className), ["sheet-page-number sheet-page-number--first", "sheet-page-number"]);
+  near(numbers[0], 984 + FROM_TEXT);
+  near(numbers[1], STEP + 72 - FROM_TEXT);
+  article.remove();
+});
+
+test("paginate: laid out again, the margins' words are drawn once a page", () => {
+  const article = twoPages();
+  paginate(article, PAPER, { head: "Psalms at dusk", foot: "The credit." });
+  paginate(article, PAPER, { head: "Psalms at dusk", foot: "The credit." });
+  assert.equal(article.querySelectorAll(".sheet-page-head").length, 2);
+  assert.equal(article.querySelectorAll(".sheet-page-foot").length, 2);
+  assert.equal(article.querySelectorAll(".sheet-page-number").length, 2);
+  article.remove();
+});
+
+test("setPageHead: a renamed sheet's head changes its words in place, taking no node out of the page (SH-39)", () => {
+  const article = twoPages();
+  paginate(article, PAPER, { head: "Psalms at dusk", foot: "The credit." });
+  const heads = [...article.querySelectorAll(":scope > .sheet-page-head")];
+  const words = heads.map((h) => h.firstChild);
+  const watcher = new MutationObserver(() => {});
+  watcher.observe(article, { childList: true, subtree: true, characterData: true });
+  setPageHead(article, "Psalms at dawn");
+  const records = watcher.takeRecords();
+  watcher.disconnect();
+  assert.deepEqual(heads.map((h) => h.textContent), ["Psalms at dawn", "Psalms at dawn"]);
+  assert.ok(heads.every((h, i) => h.firstChild === words[i]), "the same text nodes, their words changed");
+  assert.equal(records.reduce((n, r) => n + r.removedNodes.length, 0), 0);
+  // The feet and numbers are untouched.
+  assert.ok(records.every((r) => r.target === words[0] || r.target === words[1]), "only the heads' words");
   article.remove();
 });
 

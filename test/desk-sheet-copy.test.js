@@ -12,6 +12,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import {
   COPIES,
   COPY_NAMES,
+  HEAD_MAX,
+  PAPER_FOOT,
   PAPERS,
   SITE,
   blankedTermsNote,
@@ -20,12 +22,14 @@ import {
   keyTermsForCopy,
   modulesForCopy,
   pageRule,
+  paperHead,
   paperName,
   plainBlank,
   printsOnPaper,
   sheetHtmlForShow,
   verseUrl,
 } from "../src/lib/desk-sheet-copy.mjs";
+import { LIT_CREDIT_LINE } from "../src/lib/lit-credit.mjs";
 
 /* ── Constants ───────────────────────────────────────────────────────── */
 
@@ -422,6 +426,62 @@ test("pageRule: letter gives letter, and a bad value falls back to letter", () =
   assert.ok(pageRule("letter").startsWith("@page { size: letter; margin: 0.75in; "));
   assert.equal(pageRule("bogus"), pageRule("letter"));
   assert.equal(pageRule(undefined), pageRule("letter"));
+});
+
+// OS-21: a sheet's paper carries a chapter's running head and footer
+// (print-head.mjs), the sheet's name standing where a chapter's passage does.
+test("pageRule: with a sheet's head, its name at the top left and the credit line across the foot (OS-21)", () => {
+  const rule = pageRule("letter", { head: "Psalms at dusk" });
+  const credit = `"${LIT_CREDIT_LINE}"`;
+  assert.ok(rule.startsWith("@page { size: letter; margin: 0.75in; @top-left { content: \"Psalms at dusk\"; } @top-right { content: counter(page);"), rule);
+  assert.ok(rule.includes(`@bottom-center { content: ${credit}; } } `), rule);
+  // Page 1: no number at the top, its number centered over the credit.
+  assert.ok(rule.endsWith(`@page :first { @top-right { content: none; } @bottom-center { content: counter(page) "\\A " ${credit}; } }`), rule);
+  // No translation's name and no address: a sheet's paper names neither.
+  assert.doesNotMatch(rule, /@top-center|litbible\.net\//);
+  // The size and margins are the paper's, as without a head.
+  assert.ok(pageRule("a4", { head: "x" }).startsWith("@page { size: A4; margin: 18mm; "));
+});
+
+test("pageRule: a name's quotes and backslashes are kept as words, never closing the string", () => {
+  const rule = pageRule("a4", { head: 'Say "yes" \\ then "no"' });
+  assert.ok(rule.includes('@top-left { content: "Say \\"yes\\" \\\\ then \\"no\\""; }'), rule);
+});
+
+test("pageRule: without a head, a sheet's rule is as it was", () => {
+  assert.equal(pageRule("a4", {}), pageRule("a4"));
+  assert.equal(pageRule("a4", { head: null }), pageRule("a4"));
+  assert.doesNotMatch(pageRule("letter"), /@top-left|Scripture and footnote/);
+});
+
+test("PAPER_FOOT: the license's credit line, the one notice (lit-credit.mjs)", () => {
+  assert.equal(PAPER_FOOT, LIT_CREDIT_LINE);
+});
+
+test("paperHead: a sheet's name as its running head carries it (OS-21)", () => {
+  assert.equal(paperHead("Psalms at dusk"), "Psalms at dusk");
+  // Its spaces evened out, since the head is one line.
+  assert.equal(paperHead("  Psalms \n at   dusk "), "Psalms at dusk");
+  // A name of HEAD_MAX characters is whole.
+  assert.equal(paperHead("y".repeat(HEAD_MAX)), "y".repeat(HEAD_MAX));
+});
+
+test("paperHead: a long name is cut at a word's end, under HEAD_MAX, with an ellipsis", () => {
+  const long = "A very long sheet title that goes on and on about the ways of trust and faithfulness in James";
+  assert.equal(paperHead(long), "A very long sheet title that goes on and on about the ways of trust…");
+  // No punctuation is left hanging at the cut.
+  assert.equal(
+    paperHead("Faith, works, and the ways we keep trust with one another, week by week, in James, chapter two"),
+    "Faith, works, and the ways we keep trust with one another, week by…",
+  );
+  // A name with no word's end to cut at is cut where it must be.
+  assert.equal(paperHead("x".repeat(100)), `${"x".repeat(HEAD_MAX - 1)}…`);
+  // Counted in characters: a letter outside the BMP is one, never split.
+  const head = paperHead("𝔊".repeat(100));
+  assert.equal([...head].length, HEAD_MAX);
+  assert.ok(head.endsWith("𝔊…"), head);
+  // The page's number keeps its corner: the most a 200-character name carries.
+  assert.ok([...paperHead("word ".repeat(40))].length <= HEAD_MAX);
 });
 
 /* ── plainBlank ──────────────────────────────────────────────────────── */

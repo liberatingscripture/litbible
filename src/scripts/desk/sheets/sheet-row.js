@@ -42,7 +42,7 @@
 // sheet's row").
 
 import { iconNode } from "../../../lib/icons.mjs";
-import { COPY_NAMES, PAPERS, modulesForCopy, pageRule } from "../../../lib/desk-sheet-copy.mjs";
+import { COPY_NAMES, PAPERS, modulesForCopy, pageRule, paperHead } from "../../../lib/desk-sheet-copy.mjs";
 import { SHEET_TEXT_SIZE, SHEET_TEXT_SIZES, sheetTextSize } from "../../../lib/desk-sheet-format.mjs";
 import { sheetName } from "../../../lib/desk-sheet-passages.mjs";
 import { commercialCounts } from "./sheet-lit.js";
@@ -227,11 +227,12 @@ export function createSheetRow({ store, getSheet, getCopy, readOnly, ready, pape
             box.style.setProperty("--sheet-paper-margin", p.margin);
             box.append(article);
             document.body.append(box);
-            // The paper's size, margins, and page numbers, last in the head,
-            // so they win over print.css's @page for this one print.
+            // The paper's size, margins, page numbers, and running head and
+            // foot (OS-21), last in the head, so they win over print.css's
+            // @page for this one print.
             const page = make("style");
             page.setAttribute("data-sheet-print-page", "");
-            page.textContent = pageRule(key);
+            page.textContent = pageRule(key, { head: paperHead(sheetName(sheet)) });
             document.head.append(page);
             return {
               box,
