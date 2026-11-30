@@ -348,6 +348,7 @@ Area files list their own key modules; these are the cross-cutting ones.
 | `TOPICS.md` | **The authority on chapter and book-intro `topics`.** Read it before adding or revising any topics array |
 | `GLOSSARY-CANDIDATES.md` | Glossary candidates deliberately not included or deferred, and why. Read it before proposing a "next term" |
 | `STUDY-DESK.md`, `STUDY-DESK-FIXES.md`, `STUDY-DESK-FORMAT.md`, `STUDY-DESK-ENCRYPTION.md`, `STUDY-DESK-AUDIT-*.md` | The Study Desk's planning record, its Phase 5 log (E1 onward; new ones go here), its record format and encryption spec (shared with the apps) and its audits. Grep, never read whole |
+| `STUDY-DESK-LEGAL-RESEARCH.md` | Fable's research on the questions that would go to a lawyer (not legal advice), with one recommendation each. Read a question's section before writing the words of `/privacy` or `/terms/` it governs |
 | `API-2-FORMAT.md` | The content API, version 2, beside version 1; opens with the manifest rule that protects installed apps |
 | `SITE-FEATHERBOA.md`, `SITE-FEATHERBOA-BUILD.md` | Site Design: Featherboa, the next design, which replaces Site 2.0: BVJ's decisions as they are made, and what is open; then the plan for building it (order of work, checks, the questions' queue). Read the first before a design or font change |
 | `SITE-2.0.md` | Site 2.0 (replaced by Featherboa; built behind `data-restyle`, not launched): the plan, its ground rules, every page's decision, the launch steps |

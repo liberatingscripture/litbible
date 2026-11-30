@@ -6375,7 +6375,10 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      started, and nothing of it is built.
    - **Fable's research on the lawyer questions**, its recommendations in
      the pages (BVJ, 2026-11-26; “The lawyer questions, for Fable,” below).
-     Not started.
+     **Researched** (2026-11-30, `STUDY-DESK-LEGAL-RESEARCH.md`): every
+     question has its sources and one recommendation. Three of them would
+     change a recorded decision and wait on BVJ (its “Waiting on BVJ”).
+     The pages are SK5's, not started.
    - **Audit 9's gates** (`STUDY-DESK-AUDIT-9.md`, “Findings by area,” the
      rows marked “gate”), each fixed or with its line above: SEC9-4 is the
      policy's, and LP9b-5 is Turnstile's.
@@ -6495,9 +6498,17 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
    question thoroughly and its recommendation is followed, BVJ
    “acknowledging we understand that it can't give lawyer-level advice.” A
    recommendation that changes a page is built in SK5, and one for the apps
-   goes to BDR in `STUDY-DESK-FOR-THE-APPS.md`. This is the one list, from
-   step 4j's, Study Desk Audit 9's Appendix H, and the spare key; a new
-   question gets a line here:
+   goes to BDR in `STUDY-DESK-FOR-THE-APPS.md`. **The research is in
+   `STUDY-DESK-LEGAL-RESEARCH.md`** (2026-11-30; research, not legal
+   advice), by these numbers: for each, what the pages say now, what the
+   sources say, one recommendation, and what it asks of SK5 or the apps.
+   Its “Waiting on BVJ” holds the three that would change a recorded
+   decision (in 6 and 13, 8, and 15), each with options and a pick, and
+   none of the three is decided; its “What this asks to be built” lists
+   what words alone can't make true. A question added later is researched
+   there under its number. This is the one list, from step 4j's, Study
+   Desk Audit 9's Appendix H, and the spare key; a new question gets a
+   line here:
    1. **The minimum age's wording** (13, or older where a country's law
       says).
    2. **The paragraph limiting liability**: whether it reaches BDR and
@@ -6540,6 +6551,9 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
    17. **The stores' forms at each setting** (new; BDR's, Audit 9's
        decision 9): how the notebook is declared for a reader who keeps the
        default, and for one with the option on.
+   18. **A breach** (new, found in the research, 2026-11-29): what LIT
+       owes readers if the service's secret or a default notebook is ever
+       exposed, where Oregon's breach law would often ask nothing.
 
    **As it stood before 2026-11-23**: Starts once plan A or C is chosen and, if the Zoom
    wants plan A tested, the proofs (P1 to P3, now the spikes, paused

@@ -52,8 +52,12 @@ reader. Six things to keep:
    recommendation is followed, BVJ "acknowledging we understand that it
    can't give lawyer-level advice." The questions are one list, in
    `STUDY-DESK.md`, "Order of work," 4, "The lawyer questions, for Fable";
-   a new one gets a line there. A pull request that rests on one says it is
-   Fable's research, not legal advice.
+   a new one gets a line there. **The research is
+   `STUDY-DESK-LEGAL-RESEARCH.md`**, by the list's numbers: read a
+   question's section before writing the words it governs, and its
+   "Waiting on BVJ" first, since nothing there is decided until BVJ
+   answers. A pull request that rests on one says it is Fable's research,
+   not legal advice.
 
 ## The podcast page (`found-in-translation-podcast.astro`)
 
