@@ -80,6 +80,18 @@ async function boot(url = "http://localhost/study/") {
   await settle(80);
 }
 
+/**
+ * Waits out what the copies booted before have started, so none finishes
+ * after the next boot has set its address. They keep their listeners
+ * (above), and a sheet or a collection written or deleted sets each one's
+ * `refreshRecords` going (400ms after the change, at once after a place
+ * falls back to its list): one that then forgets a record commits, and its
+ * `syncAddress` pushes its own place over the address the next page is
+ * about to read (Q352's test, under load). A test that boots again after
+ * such a write waits for this first.
+ */
+const quiet = () => settle(700);
+
 /** Waits until `fn()` is truthy, or fails after `ms`. */
 async function until(fn, ms = 4000, what = "the condition") {
   const end = Date.now() + ms;
@@ -326,6 +338,7 @@ test("a place whose sheet or collection is gone becomes its list in the same his
     assert.equal(pushes, 0, "the arrival's entry, replaced");
 
     // The same for a collection: no “Collection not found,” no “Untitled collection.”
+    await quiet();
     await boot("http://localhost/study/?collection=gone-collection-1");
     await until(() => own()?.classList.contains("desk-pane--collection-list"), 4000, "the list of collections");
     assert.deepEqual(line(), ["Study", "Collections"]);
@@ -339,6 +352,7 @@ test("a place whose sheet or collection is gone becomes its list in the same his
     // the undo bar keeping its Undo.
     const hymns = createCollection({ name: "Hymns in Luke" }, opCtx());
     await store.save(hymns);
+    await quiet();
     await boot(`http://localhost/study/?collection=${encodeURIComponent(hymns.id)}`);
     await until(() => own()?.querySelector(".collection-page__actions"), 4000, "the collection's place");
     assert.deepEqual(line(), ["Study", "Collections", "Hymns in Luke"]);
@@ -356,6 +370,7 @@ test("a place whose sheet or collection is gone becomes its list in the same his
     // returns to the collection.
     const psalms = createCollection({ name: "Psalms in the Gospels" }, opCtx());
     await store.save(psalms);
+    await quiet();
     await boot(`http://localhost/study/?collection=${encodeURIComponent(psalms.id)}`);
     await until(() => own()?.querySelector(".collection-page__actions"), 4000, "the other collection's place");
     [...own().querySelectorAll(".desk-sheet__top button")].find((b) => b.textContent.trim() === "All collections").click();
@@ -377,6 +392,7 @@ test("a collection's place: the line names it, and “Collections ▾” lists t
   await new Promise((r) => setTimeout(r, 5));
   const lima = createCollection({ name: "Lima readings" }, opCtx());
   await store.save(lima);
+  await quiet();
   await boot(`http://localhost/study/?collection=${encodeURIComponent(lima.id)}`);
   await until(() => own()?.querySelector(".collection-page__actions"), 4000, "the collection's place");
   assert.deepEqual(line(), ["Study", "Collections", "Lima readings"]);
