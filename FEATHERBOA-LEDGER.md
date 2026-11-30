@@ -1325,15 +1325,15 @@ run's best reading, entered in the plan's queue with what was done.
 
 | ID | Decision | Phase | Check | State |
 |---|---|---|---|---|
-| SH-01 | The editor is the page: a sheet is edited as it prints, at the paper's proportions (Letter or A4), its parts set as they print rather than as cards | 11 | A sheet alone at 1920, in Letter and in A4 | open |
+| SH-01 | The editor is the page: a sheet is edited as it prints, at the paper's proportions (Letter or A4), its parts set as they print rather than as cards | 11 | A sheet alone at 1920, in Letter and in A4 | built (d8d96e1a): the page at the paper's width, height, and margins, its head and parts set as they print; where it still prints otherwise, Q345 |
 | SH-02 | The page sits on a tinted desk, the one exception to “Surfaces” | 11 | Covered by SU-09 | built (d8d96e1a), as SU-09 |
-| SH-03 | The page stays white paper in either theme, as today | 11 | Kept: a sheet in Night | open |
-| SH-04 | Where the pane holds the paper's width, the page shows as pages, broken where print will break it (today's print layout, BVJ 2026-11-10) | 11 | A three-page sheet: the breaks match its PDF | open |
-| SH-05 | In a narrower pane the page fits the pane with its words at their true size and no page breaks drawn, rather than shrinking the type | 11 | With ST-57: a sheet beside a pane at 1163 | open |
+| SH-03 | The page stays white paper in either theme, as today | 11 | Kept: a sheet in Night | built (d8d96e1a): the page pins the day's colors, as `.sheet-copy` does |
+| SH-04 | Where the pane holds the paper's width, the page shows as pages, broken where print will break it (today's print layout, BVJ 2026-11-10) | 11 | A three-page sheet: the breaks match its PDF | built (d3a02d19), by the paginator /sheets' copy uses; its breaks can match a PDF's only once the page draws what the paper prints (Q345) |
+| SH-05 | In a narrower pane the page fits the pane with its words at their true size and no page breaks drawn, rather than shrinking the type | 11 | With ST-57: a sheet beside a pane at 1163 | built (d3a02d19): at 1163 it reflows with the sidebar folded too (Q340) |
 | SH-06 | Edit and Preview (E209) retire: the page being edited is the preview | 11 | No Edit or Preview switch | open |
 | SH-07 | The drawing's two view icons aren't taken, since the copy tabs already choose what is shown | 11 | No view icons on the sheet's row | open |
-| SH-08 | A chosen part has a green bar at its left and its own controls in a small line at its top (Leader only, minutes, Move, Remove, a passage's blanks and footnotes); none of it prints | 11 | Choose a part, then print | open |
-| SH-09 | A leader-only part has a dashed rule and a plain label, and is gone from the participant's copy | 11 | Both copies of a sheet with one | open |
+| SH-08 | A chosen part has a green bar at its left and its own controls in a small line at its top (Leader only, minutes, Move, Remove, a passage's blanks and footnotes); none of it prints | 11 | Choose a part, then print | built (d8d96e1a): the controls line laid over the part's top (Q343); none of it reaches the paper, which is drawn from the sheet, not the editor |
+| SH-09 | A leader-only part has a dashed rule and a plain label, and is gone from the participant's copy | 11 | Both copies of a sheet with one | built (d8d96e1a): a dashed rule in the margin and a plain label; the participant's copy leaves the part out |
 | SH-10 | A small bar holds Bold, Italic, Link, Paragraph ▾ (Paragraph, Heading, Subheading, Quotation), and List ▾ (bulleted and numbered lists, with indent and outdent) | 11 | The bar on a text part | open |
 | SH-11 | “More formatting ▾” holds the rest: Underline, Strikethrough, Superscript, Subscript, Alignment, Style (font, size, text color, background), Horizontal line, and Clear formatting | 11 | Open the menu | open |
 | SH-12 | BVJ's set (2026-10-18) stays whole, only quieter at first; the proposal's site-set font, size, color, and alignment aren't taken | 11 | Kept: `test/handout-rich.test.js` green | open |
@@ -1357,7 +1357,7 @@ run's best reading, entered in the plan's queue with what was done.
 | SH-30 | The room's screen stays dark in either theme, with today's strip: ‹ ›, Reveal, Footnotes, Blank, the screen count, Presenter view, and Close | 11 | Kept: `test/desk-present.test.js` green | open |
 | SH-31 | The presenter view and its minutes are kept | 11 | Kept: open Presenter view | open |
 | SH-32 | Present's words are Source Sans 3 and its titles Fraunces, as on paper (the drawing set the verses in Literata) | 11 | Present a sheet: the computed faces | built (571192f0) |
-| SH-33 | A blank stays covered until it is revealed (the drawing's gray would let the room read it) | 11 | Present a sheet with a blank | held (571192f0): covered until revealed, as it was; a test of it still to add |
+| SH-33 | A blank stays covered until it is revealed (the drawing's gray would let the room read it) | 11 | Present a sheet with a blank | held (571192f0): covered until revealed, as it was; `test/desk-present-blank-cover.test.js` holds the covered words hidden outright, keeping their room |
 | SH-34 | The License card and the commercial check (E94) | 11 | Kept: `test/desk-sheet-commercial-confirm.test.js` green | kept: the card under the page (d8d96e1a); the test green after 11a |
 | SH-35 | The “what prints” notice | 11 | Kept: the notice on a sheet | open |
 | SH-36 | Sharing and its dialog, with “Include the answer key” | 11 | Kept: `test/desk-sheet-share.test.js` green | kept: the test green after 11a |
@@ -1435,7 +1435,7 @@ run's best reading, entered in the plan's queue with what was done.
 | ST-54 | The LIT tab's More offers “Open in Scripture” at the same passage, for anything a place doesn't hold | 9 | More on a LIT tab beside a sheet | built (2b60bc6b): “Open in Scripture” in a LIT tab's More outside Scripture (`test/desk-study.test.js`) |
 | ST-55 | No Greek beside a sheet | 11 | A sheet's pane list | open |
 | ST-56 | Alone, a sheet's page shows at true size wherever the pane holds the paper and its margin (a Letter page needs about 880px) | 11 | A Letter sheet alone at 1440 | open |
-| ST-57 | With a pane beside it, the page scales down to 80% at most, then reflows at true type size with no page breaks drawn | 11 | At 1163: reflowed with the sidebar open, about 86% with it folded | open |
+| ST-57 | With a pane beside it, the page scales down to 80% at most, then reflows at true type size with no page breaks drawn | 11 | At 1163: reflowed with the sidebar open, about 86% with it folded | built (d3a02d19): 80% at most, then reflowed; at 1163 it reflows with the sidebar folded as well as open, not 86% (Q340) |
 | ST-58 | The sheet's commands are at the right end of its row: Print…, Share…, a filled Present, and More | 11 | Covered by SH-24 | open |
 | ST-59 | Under the row, a bar holds the copy tabs, with the template's name and “saved” at its right (“Bible study · saved”) | 11 | A sheet at 1440 | open |
 | ST-60 | The formatting bar sits over the part holding the cursor, at the part's left edge and above its own controls | 11 | Type in a part: the bar sits above it | open |

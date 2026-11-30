@@ -3854,6 +3854,56 @@ Entered by the run:
   “Serifs stay in headings, where they are short and large, and on a sheet
   made in Study whose maker chooses Literata, a serif, for its words.”
   Recommendation: as built, for BVJ to read the words.
+- **Q343. A chosen part's controls line: where it lies, and its size**
+  (SH-08; d8d96e1a; `desk-sheet-page.css`). The record puts a chosen
+  part's controls “in a small line at its top.” Meanwhile: the line floats
+  over the part's top edge, never in the flow, so choosing a part moves no
+  words and the page breaks where print breaks it. Its buttons are the
+  Sheets' own, about 27px tall (the ↑ ↓ × icons 26), under the kit's 36,
+  and the line, about 37px with its edge, reaches past the 14pt gap
+  between parts to cover about the last line of the part above while the
+  part is chosen. A passage's Blanks and Footnotes open from it as floats,
+  down over the chosen part's first lines. Other choices: the line in the
+  flow at the part's top, which pushes the part and everything after it
+  down whenever a part is chosen, so the page's breaks move with the
+  choosing; or the kit's 36px, which makes the line about 46px tall,
+  covering nearer a line and a half above. Recommendation: over the part,
+  as built, at the kit's 36px once the formatting bar comes (11b), so the
+  page's two bars share one size.
+- **Q344. The page's title and subtitle have no field's edge** (SH-01;
+  d8d96e1a). Meanwhile: both are text fields drawn as the paper's title
+  and subtitle, with no edge at rest, when pointed at, or with focus;
+  focus shows as the head's green bar, as a chosen part's does, and an
+  empty one shows its prompt in the third ink (“Title,” “Subtitle, such as
+  your group and the date”), which the paper doesn't print. Other choice:
+  the kit's field edge when pointed at and with focus. Recommendation: as
+  built, since the page is the page as it prints, and a part's words draw
+  no edge either.
+- **Q345. Where the page still prints otherwise** (SH-01, SH-04; d8d96e1a,
+  d3a02d19). The page is drawn as pages broken where print breaks them, but
+  four things print otherwise, so a break can fall elsewhere than on paper:
+  - **A passage's footnotes**: the page shows every letter in the words
+    and keeps the list, with the boxes that choose what prints, in the
+    Footnotes float; the paper prints the chosen notes under the words, at
+    9.5pt under a rule, with only their letters.
+  - **The key terms box**: the page draws a row for each term, with its
+    box, its Greek, and a Glossary link, the unchosen rows dimmed; the
+    paper prints “Key terms” over a plain list of the chosen ones.
+  - **The credit**: the paper ends with the credit line, the chapters'
+    addresses, and the “as of” line; the page draws none.
+  - **Blanks and empty parts**: a blank on the page is a highlight over
+    its words (on the participant's copy, the words in white over a line
+    as wide as they are), where the paper prints a line at least 6em wide,
+    the leader's answer on it over the hint; and an empty text or question
+    part shows its prompt, where the paper prints nothing.
+  Meanwhile: as built. Other choice: the page draws all four as the paper
+  does. Recommendation: draw the first three as the paper does (the
+  footnotes' boxes staying in the passage's float, and the key terms'
+  moving to one on the box's controls line), before SH-04's check against
+  a PDF; keep the blanks as highlights and an empty part's prompt, since a
+  blank's words are the passage's own, chosen by selecting them, and a
+  leader needs a place to type, so near those a break may fall
+  differently from print.
 
 ## Questions answered before the run
 
@@ -4012,7 +4062,10 @@ with its last commit when done; never delete a line.
   labels, b1d4a319; the place's list, choosing rows, and /notebook
   forwarding, with the old page retired, 664b4526, with Q333 to Q339; the
   note in the margin beside a chosen note waits on Q217)
-- [ ] Phase 11: Sheets, collections, and shared sheets
+- [ ] Phase 11: Sheets, collections, and shared sheets (under way: a
+  sheet drawn as its page, d8d96e1a, scaled and paged, d3a02d19; a sheet's
+  faces, 571192f0, with its old fonts cleaned on a copy or a restore,
+  abcd50fb; the record, 18f9da74 and the commit after; queue Q340 to Q345)
 - [ ] Phase 12: The Greek in Study
 - [ ] Phase 13: First visit, signing in, status, small screens, and the tours
 - [ ] Phase 14: The launch switch
