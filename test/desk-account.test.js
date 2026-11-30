@@ -515,6 +515,50 @@ test("an entry whose card doesn't open is shown as unknown, and the next change 
   assert.equal((await account.readLists({ call: reader.call, held: change.held })).devices.length, 1);
 });
 
+test("a card opens only under the current key: an entry a change of key removed, put back, is unknown and gets no keyring", async () => {
+  const w = world();
+  const reader = await setUpReader(w, { follows: false });
+  const lost = await joinByCode(w, reader, "A lost laptop");
+  const before = await account.readLists({ call: reader.call, held: reader.held });
+  const oldDevice = before.raw.devices.find((entry) => entry.id === lost.device.id);
+  const oldRecovery = before.raw.holders.find((entry) => entry.kind === "recovery");
+
+  // One change of key removes the device; a new recovery code (a second change) removes the old holder.
+  const first = await account.removeDevices({ call: reader.call, device: reader.device, held: reader.held, lists: before, ids: [lost.device.id] });
+  const between = await account.readLists({ call: reader.call, held: first.held });
+  const second = await account.newRecoveryCode({ call: reader.call, device: reader.device, held: first.held, lists: between });
+  const held = second.held;
+  assert.equal(held.current, 3);
+  assert.notEqual(ref.keyOf(held, 1), null, "this device still holds the key the old cards are under");
+
+  // A service that puts both entries back, cards and all.
+  let sent = null;
+  const puttingBack = async (method, path, body) => {
+    if (method === "POST" && path === "/notebook/key") sent = body;
+    const res = await reader.call(method, path, body);
+    if (method === "GET" && path === "/devices") {
+      res.body.devices.push(oldDevice);
+      res.body.holders.push(oldRecovery);
+    }
+    return res;
+  };
+  const lists = await account.readLists({ call: puttingBack, held });
+  const device = lists.devices.find((entry) => entry.id === oldDevice.id);
+  const holder = lists.holders.find((entry) => entry.id === oldRecovery.id);
+  assert.deepEqual({ opens: device.opens, name: device.name }, { opens: false, name: undefined });
+  assert.deepEqual({ opens: holder.opens, name: holder.name }, { opens: false, name: undefined });
+  assert.equal(lists.holders.filter((entry) => entry.opens && entry.kind === "recovery").length, 1, "only the new recovery code counts");
+
+  // The next change of key removes both and seals nothing to either.
+  await account.changeKey({ call: puttingBack, device: reader.device, held, lists }).catch((error) => {
+    if (!(error instanceof account.AccountRefusal)) throw error; // the real service never listed them
+  });
+  assert.ok(sent, "the change was sent");
+  assert.ok(sent.removeDevices.includes(oldDevice.id) && sent.removeHolders.includes(oldRecovery.id));
+  assert.equal(sent.devices.some((entry) => entry.id === oldDevice.id), false);
+  assert.equal(sent.holders.some((entry) => entry.id === oldRecovery.id), false);
+});
+
 test("a holder is what its card says: a service that names another passkey or kind for it is not believed", async () => {
   const w = world();
   const reader = await setUpReader(w);
