@@ -45,9 +45,8 @@ Three recommendations would change a decision already recorded, so they
 were put to BVJ with options and Fable's pick. **BVJ took the pick on all
 three** (2026-11-30: “Yes, all three”; `STUDY-DESK.md`, “Decisions,” that
 date). **A, B, and C are each decided as their Option 1.** The options not
-taken stay here for the record. Wherever this file says below that
-something “waits on BVJ” or holds “if BVJ says yes,” it is now decided
-that way. Everything else in this file is followed as it stands.
+taken stay here for the record. Everything else in this file is followed
+as it stands.
 
 **A. What `/privacy` promises about fighting a legal demand** (question 15).
 - *Recorded* (BVJ, 2026-11-26, pick 2): LIT “answers a legal demand only as
@@ -57,7 +56,7 @@ that way. Everything else in this file is followed as it stands.
   project to a court fight, with a lawyer, each time, inside a deadline
   that is often two weeks. A promise on a privacy page that isn't kept is
   itself a legal problem (question 16).
-- *Option 1 (the pick).* Promise what LIT can always do, and say the rest
+- *Option 1 (the pick; **decided**).* Promise what LIT can always do, and say the rest
   honestly: it gives only what a valid court order or warrant requires; it
   refuses or narrows a demand that isn't valid or asks for too much; and
   when that takes a court, it will look for legal help to make the fight.
@@ -75,7 +74,7 @@ range** (questions 6 and 13).
   or general-audience app. California then treats the developer as knowing
   the age, which is what turns on the children's privacy law (COPPA) for a
   reader marked under 13.
-- *Option 1 (the pick).* Each app asks for the age category only where a
+- *Option 1 (the pick; **decided**).* Each app asks for the age category only where a
   law requires it, uses it for one thing (a device marked under 13 is not
   offered an account; reading and the notebook on the device are
   unchanged), keeps it nowhere, and never sends it to the service.
@@ -99,7 +98,7 @@ range** (questions 6 and 13).
   page they have no reason to revisit is not notice. For privacy, the
   FTC's stated view is that a quiet change that lets a service do more
   with what it already holds can be unfair or deceptive.
-- *Option 1 (the pick).* Once accounts are open: a change that matters is
+- *Option 1 (the pick; **decided**).* Once accounts are open: a change that matters is
   posted 30 days before it takes effect; each signed-in reader is shown it
   once inside the product (the website's account pages and each app); and
   a change that would let LIT do more with what a reader already synced
@@ -120,16 +119,16 @@ range** (questions 6 and 13).
 | 3 | Governing law and courts | Keep Oregon law and Oregon courts; make the courts sentence plainly exclusive; no county, arbitration, or class waiver |
 | 4 | Assent | One sentence, the same on the website and in both apps, directly above the sign-in buttons, covering signing in and creating; no checkbox |
 | 5 | A passkey's credential id | Yes, it is personal data, like every id the account keeps; write the pages that way |
-| 6 | State app-store laws | The apps read the store's age category where a law requires it, and tell the stores before the release that adds accounts (**waits on BVJ, B**) |
+| 6 | State app-store laws | The apps read the store's age category where a law requires it, and tell the stores before the release that adds accounts (**B; BVJ said yes, 2026-11-30**) |
 | 7 | Who licenses, who contracts | Keep both; one sentence in the Terms says who does which; a signed note in LSC's records backs the license |
-| 8 | Notice of a change | 30 days ahead, shown once in the product, never reaching back over synced data (**waits on BVJ, C**) |
+| 8 | Notice of a change | 30 days ahead, shown once in the product, never reaching back over synced data (**C; BVJ said yes, 2026-11-30**) |
 | 9 | Suspending or closing | Keep the right; say so on the reader's devices, look again when asked, and narrow “a law” |
 | 10 | Sensitive data | Treat a default notebook as sensitive data everywhere; get consent at setup by a plain line before the button, with no question |
 | 11 | Players and Do Not Track | Keep the words; make the three players load on a press |
 | 12 | “Ask what we hold” | One paragraph for every reader: 30 days, who is responsible, why each thing is kept, where, and how to complain; no EU representative for now |
 | 13 | Children | Keep the words; add what the apps do with an age range; promise nothing the service can't do |
 | 14 | Apple's license, Play's audience | Stay on Apple's standard license; declare 13 and over on Play; LSC as the developer of record, or named |
-| 15 | Legal demands | A warrant or court order only, only what it requires, a notice on the reader's devices unless a court forbids it, a yearly count (**the “challenges” words wait on BVJ, A**) |
+| 15 | Legal demands | A warrant or court order only, only what it requires, a notice on the reader's devices unless a court forbids it, a yearly count; it refuses or narrows a demand and looks for legal help to contest one in court (**A; BVJ said yes, 2026-11-30**) |
 | 16 | What the pages may promise | Ten rules and a table: every sentence names its setting or is true at both |
 | 17 | The stores' forms | Answer for the default: the notebook is collected; don't claim Play's end-to-end exemption |
 | 18 | A breach (new) | Promise to tell readers on their devices and on the site, whatever the statute requires |
@@ -430,7 +429,7 @@ significant change.” Google: the Play Age Signals API (beta) gives age
 ranges “for eligible users in these states,” and a significant change is
 reported on the Age Signals page in Play Console, with no new build.
 
-**Recommendation (waits on BVJ: B, above).** For both apps, before the
+**Recommendation (B, above; BVJ said yes, 2026-11-30).** For both apps, before the
 release that adds accounts:
 1. **Ask for the age category where a law requires it**, and nowhere else:
    Texas now, California from 2027-01-01, Utah from 2027-05-06, Louisiana
@@ -446,8 +445,8 @@ release that adds accounts:
    policy changes for the spare key if that lands separately.
 5. **The website checks nothing.**
 
-**For BDR.** Ask 25.1 and 25.2. **For SK5**, if BVJ says yes: one sentence
-in `/privacy`, “Children” (question 13).
+**For BDR.** Ask 25.1 and 25.2. **For SK5**: one sentence in `/privacy`,
+“Children” (question 13).
 
 **How sure.** High on the texts read; Medium on Texas's future (the appeal
 could end it) and on Louisiana, whose final act was not read, only the
@@ -521,7 +520,8 @@ only on the page and in an app store's release notes.
 - **The app-store laws** ask the developer to tell the store first (question
   6), and the store then asks a minor's parent again.
 
-**Recommendation (waits on BVJ: C, above).** Once accounts are open:
+**Recommendation (C, above; BVJ said yes, 2026-11-30).** Once accounts are
+open:
 1. **Thirty days ahead.** A change that matters is posted, with the date it
    takes effect, 30 days before that date. A change that only adds
    protection, or that a law or a security problem forces, can take effect
@@ -541,8 +541,8 @@ only on the page and in an app store's release notes.
 Until accounts open, a change takes effect when it is posted, as now:
 there is no account holder to notify but the testers.
 
-**For SK5**, if BVJ says yes: the words on both pages, and `src/pages/CLAUDE.md`,
-rule 4. The notice in the product is a small build of its own on the
+**For SK5**: the words on both pages, and `src/pages/CLAUDE.md`, rule 4,
+which still describes today's promise until those words change. The notice in the product is a small build of its own on the
 website, and BDR's in the apps (ask 25.5).
 
 **How sure.** High on the cases and the FTC's statement; the remedy is a
@@ -831,7 +831,7 @@ device, which is also the only proof of being the parent that this service
 could ever check. What changes is the apps: once a store tells an app that
 its reader is under 13, LIT knows, and must not then collect.
 
-**Recommendation.** Keep both sentences. Add one, if BVJ says yes to B:
+**Recommendation.** Keep both sentences. Add one, now that B is decided:
 “Where the law has the App Store or Google Play tell an app a reader’s
 age range, a device marked under 13 isn’t offered an account. The app
 keeps nothing of what it is told.” **Don't add “if we learn that an
@@ -839,7 +839,7 @@ account belongs to a child, we delete it”**: the service is never told,
 so the promise would be empty. A parent's way stays the one on the page,
 including `/delete-account/` with no app installed.
 
-**For SK5.** The one sentence, with B.
+**For SK5.** The one sentence.
 
 **How sure.** High.
 
@@ -999,7 +999,7 @@ tell an investigator); a name or an email address finds nothing.
 5. **A yearly count**: “Each January we say here how many demands we
    received the year before.” One line and a date. It is not a “canary”
    that must be tended monthly to mean anything.
-6. **The fight** (waits on BVJ: A, above). The pick: “We refuse or narrow a
+6. **The fight** (A, above; BVJ said yes, 2026-11-30): “We refuse or narrow a
    demand that isn’t valid or that asks for too much, and when that takes
    a court we will look for legal help to make the fight.” It commits LIT
    to read every demand closely and to say no where the law lets it, which
@@ -1016,9 +1016,9 @@ tell an investigator); a name or an email address finds nothing.
    the order requires, write down what was given, notify the reader, add
    to the count.
 
-**For SK5.** Sentences 1 to 5 and 7 on `/privacy`, a short pointer in
-`/terms/`; 6 after BVJ answers. The runbook and the notice mechanism are
-the building session's.
+**For SK5.** Sentences 1 to 7 on `/privacy`, and a short pointer in
+`/terms/`. The runbook and the notice mechanism are the building
+session's.
 
 **How sure.** High on the statute's text; Medium on practice (the warrant
 rule for contents is a court decision and a policy, not the statute's
@@ -1193,7 +1193,7 @@ record format.
   One mechanism; without it, the promises in 9.1, 15.4, and 18 are left
   out.
 - **A named refusal for a suspended account** (9).
-- **The apps' age category**, if BVJ says yes to B (6, 13).
+- **The apps' age category** (6, 13; B).
 - **The players on a press** (11).
 - **Production's database in the United States** (12).
 - **A runbook for a legal demand, and the yearly count** (15).

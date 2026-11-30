@@ -476,11 +476,11 @@ because nothing carried them there. This file is what carries them now.
 25. **What Fable's research on the legal questions asks of the apps**
     (asked 2026-11-30, the first entry below; research, not legal advice;
     the full text is `STUDY-DESK-LEGAL-RESEARCH.md`, by question number).
-    Nine things, answered by number here. **BVJ said yes to 1 and 5 on
-    2026-11-30**, where they are marked as waiting; the rest are Fable's
-    recommendations, which BVJ follows. All nine are **for BDR to
-    confirm**.
-    1. **The age category** (questions 6 and 13; waits on BVJ). Each app
+    Nine things, answered by number here. **BVJ decided 1 and 5 on
+    2026-11-30** (yes to both), since each changes an earlier decision;
+    the rest are Fable's recommendations, which BVJ follows. All nine are
+    **for BDR to confirm**.
+    1. **The age category** (questions 6 and 13; BVJ, 2026-11-30). Each app
        asks the store or the system for the reader's age category where a
        law requires it, and only there; a device marked under 13 isn't
        offered an account; nothing of it is kept or sent to the service.
@@ -494,7 +494,7 @@ because nothing carried them there. This file is what carries them now.
     4. **One sentence above the sign-in buttons** (question 4), the same
        words as the website's, with both links.
     5. **A notice inside each app, shown once, when the Terms or the
-       privacy policy change** (question 8; waits on BVJ).
+       privacy policy change** (question 8; BVJ, 2026-11-30).
     6. **Apple's standard license stays** (question 14): please confirm no
        custom license agreement is filed in App Store Connect.
     7. **Play's audience is 13 and over only** (question 14), outside the
@@ -518,13 +518,12 @@ consulted for now and that Fable's research is followed. It is now written:
 Fable”), each with its sources and one recommendation. **Nothing is built
 and no page has changed.** The words of `/privacy` and `/terms/` are step
 SK5's. What follows is the part that is the apps', by ask 25's numbers.
-**BVJ said yes to 1 and 5 the same day** (that file's “Waiting on BVJ,” B
-and C; `STUDY-DESK.md`, “Decisions,” 2026-11-30), so where they say below
-that they wait on BVJ, they no longer do. All nine are **for BDR to
-confirm**.
+**BVJ decided 1 and 5 the same day**, yes to both, since each changes an
+earlier decision (that file's “Waiting on BVJ,” B and C; `STUDY-DESK.md`,
+“Decisions,” 2026-11-30). All nine are **for BDR to confirm**.
 
 1. **The age category, where a law requires it** (questions 6 and 13;
-   **waits on BVJ**, because it ends “Nothing checks an age” for the apps).
+   **BVJ, 2026-11-30**: it ends “Nothing checks an age” for the apps).
    None of the four state laws exempts a free app, a nonprofit's app, or an
    app for a general audience.
    - **When.** Texas now (Bus. & Com. Code ch. 121; in force pending an
@@ -593,10 +592,11 @@ confirm**.
    No checkbox. The court that covers Oregon asks that the notice be
    conspicuous and that the reader be told the tap means agreement.
 5. **A notice inside each app when the Terms or the privacy policy change**
-   (question 8; **waits on BVJ**). A changed term binds only a reader who
-   was shown it, and What's New in a store is not that. If BVJ says yes:
-   each signed-in reader sees the change once (a sentence, the date it
-   takes effect, and the link), 30 days ahead. How the service tells a
+   (question 8; **BVJ, 2026-11-30**). A changed term binds only a reader
+   who was shown it, and What's New in a store is not that. So once
+   accounts are open, each signed-in reader sees a change once (a
+   sentence, the date it takes effect, and the link), 30 days ahead; What's
+   New stays as a courtesy. How the service tells a
    client there is one isn't designed; it will be an entry here when it is.
    The same small notice would carry three other messages the research
    recommends: an account suspended or closed, a legal demand, and a breach

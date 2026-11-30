@@ -6129,7 +6129,11 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
         sets a higher age** for using an online service without a
         parent's permission (up to 16 in parts of the EU). Nothing checks
         an age, and the service keeps none. Reading, the apps, and a
-        notebook kept on a device have no age.
+        notebook kept on a device have no age. **Changed for the apps,
+        2026-11-30** (“Decisions,” that date, B): where a law requires it,
+        an app asks the store for the age category and doesn't offer an
+        account on a device marked under 13; it keeps nothing of it. The
+        website checks nothing, and the service keeps no age.
      2. **Everything is live before accounts open, written to be true
         today**: the privacy page and the terms say accounts are being
         tested and not open yet. At launch that sentence comes out and the
@@ -6145,7 +6149,9 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
         the account service ends, unless security or a law forces sooner.
      6. **A policy change is noted in the apps' What's New**, for BDR to
         confirm (`STUDY-DESK-FOR-THE-APPS.md`, ask 21), with a new date and
-        a line at the top of the page for 30 days.
+        a line at the top of the page for 30 days. **Changed 2026-11-30**
+        (“Decisions,” that date, C), once accounts are open: posted 30
+        days before it takes effect and shown once inside the product.
      7. **The privacy page opens with “In short.”**
      8. **Oregon law governs**, LSC's home state. Claude's research the
         same day (a Sonnet subagent, its full report with sources in the
@@ -9022,6 +9028,9 @@ and `STUDY-DESK-FOR-THE-APPS.md` are the answer.
      account; no request or tool lets BVJ, BDR, or anyone else open a
      reader's key. LIT answers a legal demand only as the law requires,
      says so on `/privacy`, and challenges demands that go too far.
+     **Changed 2026-11-30** (above, A): in place of “challenges,” LIT
+     refuses or narrows a demand that isn't valid or asks for too much,
+     and looks for legal help when that takes a court.
   3. **The service's secret**: a Cloudflare Worker secret, typed by BVJ at
      Wrangler's prompt and named in `DISASTER-RECOVERY.md`, with two-step
      sign-in required of every member of the Cloudflare account.
@@ -9213,6 +9222,9 @@ answer; the audit's "Findings by area" carries each finding's state.
   effective date moves to the day it lands, and the line comes off 30 days
   after (`src/pages/CLAUDE.md`, rule 4). `/terms/` now promises the same
   30 days. The apps' What's New note is BDR's (`STUDY-DESK-FOR-THE-APPS.md`).
+  **Changed 2026-11-30** (above, C), once accounts are open: a change that
+  matters is posted 30 days before it takes effect and shown once inside
+  the product. Until step SK5 writes that, the pages and rule 4 stand.
 - **LP9b-6: the spec's two “not even that there was one” sentences** take
   the 30 days of backup history (“as recommended”).
 - **Decision 12, LP9-9 and LP9b-9: the lawyer's list, and the license's
