@@ -6370,7 +6370,9 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      the iOS app first. **BDR's new Apple key** comes before production.
    - **The spare key, built** (a Fable session; SK1 to SK5, below), with
      its secret typed by BVJ for each environment and two-step sign-in
-     required of every member of the Cloudflare account (BVJ). Not started.
+     required of every member of the Cloudflare account (BVJ). **SK1 is
+     written** (2026-11-29, the spec's draft 3); SK2 to SK5 are not
+     started, and nothing of it is built.
    - **Fable's research on the lawyer questions**, its recommendations in
      the pages (BVJ, 2026-11-26; “The lawyer questions, for Fable,” below).
      Not started.
@@ -6429,10 +6431,28 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
        the decided list at the top; a section “Changed for the spare key.”
      It should land early enough for about three weeks of BDR's review
      before the freeze (December 24).
+     **Written 2026-11-29**: draft 3, words only. Its choices are the
+     spec's “Still open,” 94 to 110, each with a pick, and its “Changed for
+     the spare key” lists what moved. The lean above is what it took (94).
+     It found four things the plan didn't name, each with a number there:
+     the service checks its own holder whenever one is written or kept at a
+     change of key, since a default reader has no recovery code to fall
+     back on (96); a session is handed the key only within ten minutes of
+     signing in (97); the service keeps a record of each hand-over that the
+     newcomer can't erase, since a session could otherwise join, read, and
+     sign itself out unseen (98); and, with the key, a stolen sign-in could
+     turn the option on and lock the reader out, so the pick is that a
+     session new to the notebook can't make the changes that signing in
+     again can't undo, for seven days (101). **100 and 101 were put to BVJ
+     that day and are not decided.** The apps' entry is dated 2026-11-29,
+     with ask 24.
    - **SK2. The reference and the vectors, version 5**
      (`src/lib/desk-crypto.mjs`, `test/fixtures/notebook-crypto-vectors.json`):
      the service's holder sealed and opened, with its checks. With SK1 if
-     small.
+     small. **Not with SK1** (2026-11-29): it changes the reference, the
+     builder, the vectors, and their tests together, so it is a pull
+     request of its own. The spec's “The test vectors” says what version 5
+     adds, and none of it waits on 100 or 101.
    - **SK3. The service** (`workers/notebook-service/`): the holder kind, a
      migration if a table needs one, the request, its limits, and tests.
      **The secret comes first**: BVJ types it at Wrangler's prompt for the

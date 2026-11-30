@@ -1,26 +1,31 @@
-# End-to-end encryption for the notebook (draft 2)
+# Encryption for the synced notebook (draft 3)
 
-**Status: draft 2, 2026-11-23, for BDR to review and BVJ to check. The reference and the test
-vectors are built (step 4b, the same day), and so is the service, to run on a preview address
-(step 4c, the same day), and so is the service’s sign-in (step 4e, 2026-11-24: a passkey works on
-the preview; Apple and Google are built and off, waiting on client ids), and so is its account work
-(step 4f, 2026-11-24: deleting an account, the requests that wait seven days, and limits on how
-often a client may ask; production is prepared and **not deployed**). Every client’s use of this
-is not, and no record changes with it.** Written by BVJ’s Claude, on the website’s side, which
-writes this spec, its reference, and its vectors and builds the service from here on (BVJ,
-2026-11-23). Draft 1 was written the same day by BDR’s Claude (PR #680) and BVJ answered its open
-items that evening (`STUDY-DESK.md`, “Decisions,” 2026-11-23). This draft writes those answers in,
-adds the service’s interface, and ends with what changed and what is still open. It is step 4a of
-the plan in `STUDY-DESK.md`, “Order of work,” 4.
+**Status: draft 3, 2026-11-29, for BVJ to check and BDR to review. It adds the service’s holder:
+the spare key BVJ chose on 2026-11-26 (BDR’s level 2), with “End-to-end encryption” as each
+reader’s option. Nothing of the spare key is built.** The reference and the vectors are still
+version 4 and the service is still draft 2’s, so each knows two kinds of holder and not the third.
+This draft is the plan’s step SK1; the reference and vectors version 5 (SK2), the service (SK3),
+the website (SK4), and the pages’ words (SK5) follow in that order (`STUDY-DESK.md`, “Order of
+work,” 4, “The spare key”). **Wherever this draft describes the service’s holder it describes
+what is to be built**, and says so where that sits beside something that is built. What changed is
+listed under “Changed for the spare key,” and each choice the draft made has a number under
+“Still open,” from 94, with a pick, for BVJ and then BDR. **Two were put to BVJ on 2026-11-29 and
+are not decided**: what a stolen Apple or Google sign-in may read under the default (100), and
+what it may change (101). The draft is written to the pick for each, so that it can be read
+whole, and each such place names its number.
 
-**Changed on 2026-11-26, and not yet written in: a spare key by default.** BVJ chose BDR’s level 2
-(`STUDY-DESK.md`, “Decisions,” 2026-11-26): the service keeps a spare key to each notebook and hands
-it to the reader’s signed-in devices, and “End-to-end encryption” is each reader’s option, inside
-which “follows my account,” “this device only,” and the recovery code work as this draft says. Draft
-3 writes it in (the plan’s step SK1; the reference and vectors version 5 are SK2, both in
-`STUDY-DESK.md`, “Order of work,” 4, “The spare key”). Until then this draft stays as it is, and so
-describes what will be the option. Two lines of the decided list below are changed by it, and so
-are “Still open,” 1 to 3 and 85.
+**Draft 2 (2026-11-23) is what everything built so far was built to, and it still holds for a
+reader who turns the option on**: with “End-to-end encryption” on, the keys, the holders, the
+reader’s choice of where the key lives, and the recovery code are as draft 2 had them. Through
+draft 2 this file’s title was “End-to-end encryption for the notebook.” Draft 2 was written by
+BVJ’s Claude, on the website’s side, which writes this spec, its reference, and its vectors and
+builds the service (BVJ, 2026-11-23). Draft 1 was written the same day by BDR’s Claude (PR #680),
+and BVJ answered its open items that evening (`STUDY-DESK.md`, “Decisions,” 2026-11-23). **Built
+to draft 2**: the reference and the test vectors (step 4b), the service on a preview address
+(4c), its sign-in (4e), its account work (4f: deleting an account, the requests that wait seven
+days, and limits on how often a client may ask; production is prepared and **not deployed**), the
+website’s connector (4g), and its account pages (4h, closed to every reader). No record changes
+with any of it, or with the spare key.
 
 **Writing the reference meant reading every sentence here as code, and some said less than code
 needs.** Each such place now says what the reference does, in its own section; “Changed in step
@@ -49,10 +54,11 @@ under “Still open,” 74 to 84, for BDR to confirm. **BVJ was walked through t
 yes to eight, and three left to BDR to answer (81, 83, and 84).
 
 Plan C was chosen on BDR and BVJ’s call of 2026-11-23: a small LIT service on Cloudflare holds each
-signed-in reader’s notebook, and only the reader’s own devices can read it. This file says exactly
-how, the same way on the website, iOS, and Android. It gates encryption in both apps (iOS IOS-108,
-Android NB15) and shapes sign-in (IOS-106, NB13), and it freezes with the record format,
-tentatively on 2026-12-24.
+signed-in reader’s notebook, sealed. As chosen then, only the reader’s own devices could open it.
+Since 2026-11-26 that is each reader’s option, and by default the service keeps a spare key (the
+decided lists below). This file says exactly how, the same way on the website, iOS, and Android.
+It gates encryption in both apps (iOS IOS-108, Android NB15) and shapes sign-in (IOS-106, NB13),
+and it freezes with the record format, tentatively on 2026-12-24.
 
 It sits beside `STUDY-DESK-FORMAT.md` on purpose. That file says what a record *is*; this one says
 how a record is sealed before it leaves a device, how the key that seals it gets from one device to
@@ -60,17 +66,21 @@ another, and what the service checks along the way. Nothing here changes a recor
 
 **Decided by BDR and BVJ together, and taken as given:**
 - **Plan C, with end-to-end encryption at launch** (2026-11-23). Shipping sync without it is not a
-  fallback (BDR’s proposal, §8). **Changed 2026-11-26**: a spare key by default (above).
+  fallback (BDR’s proposal, §8). **Changed 2026-11-26**: a spare key by default (below).
 - **The privacy page may say only that “LIT holds your notes encrypted and can’t read them”** (BDR,
   2026-10-07), so LIT must hold nothing that opens them. **Changed 2026-11-26**: BDR’s level 2
-  relaxes it (above).
+  relaxes it (below).
 - **Sign in with Apple, with Google, or with a passkey.** No passwords and no codes by email.
+  **Since 2026-11-26**: Apple and Google first, and the passkey a quieter third (below).
 - **The envelope**: the service keeps a record’s id, revision, edit time, and deletion time in the
   clear and everything else encrypted, and all merging happens on devices (`STUDY-DESK.md`, “To
   freeze before Christmas”; the format’s reserved `encryptedBody`).
 
 **Decided by BVJ on 2026-11-23, without BDR in the conversation.** Each changes what the apps build,
-so each is **for BDR to confirm**, and is marked so where it is written in below:
+so each is **for BDR to confirm**, and is marked so where it is written in below. **Since
+2026-11-26 the first three are how “End-to-end encryption” works once a reader turns it on.** Under
+the default there is no passkey holder, no choice of where the key lives, and no recovery code (the
+next list):
 - **Passkeys carry the notebook key at launch**, and the recovery code is the fallback where a
   passkey can’t. Draft 1 had it the other way around.
 - **The reader chooses where the key lives**: it “follows my account” or stays on “this device
@@ -84,7 +94,33 @@ so each is **for BDR to confirm**, and is marked so where it is written in below
   suggests a second way in to a reader who has only a passkey; `deletedAt` stays a plain field.
 - **BVJ’s side builds the service**, in this repo under `workers/`, with BDR’s side reviewing.
 
-**Decided in writing this draft, and since agreed to by BVJ** (2026-11-23, later the same day);
+**Decided by BVJ on 2026-11-26** (`STUDY-DESK.md`, “Decisions,” that day), on BDR’s proposal of
+2026-11-25 (“Synced notes: three privacy levels”). **BDR agreed on 2026-11-27 to the four put to
+BDR as ask 23** in `STUDY-DESK-FOR-THE-APPS.md` (the order of sign-in, the option’s name and its
+line at setup, no recovery code under the default, and that the option can be turned off again),
+so those are settled:
+- **A spare key by default** (BDR’s level 2). The service keeps a spare key to each notebook and
+  hands it to the reader’s devices after they sign in, so the notes appear on a new device with
+  no code and no approval.
+- **“End-to-end encryption” is each reader’s option**, described as “Only you can open your notes,
+  not even LIT.” Every reader sees one quiet line about it at setup. Inside it the reader still
+  chooses “Follows my account” or “This device only,” and a recovery code is required. A reader
+  who keeps the default gets no recovery code at setup, since the spare key is their way back.
+  The option can be turned off again, from a device that has the key.
+- **No person uses a spare key.** Only the service’s own code does, to hand the key to a device
+  signed in to that account. No request and no tool lets BVJ, BDR, or anyone else open a reader’s
+  key. LIT answers a legal demand only as the law requires, and says so on `/privacy`.
+- **The service’s secret is a Cloudflare Worker secret**, typed by BVJ at Wrangler’s prompt and
+  named in `DISASTER-RECOVERY.md`, with two-step sign-in required of every member of the
+  Cloudflare account.
+- **Sign-in at launch**: Apple and Google first, and “Sign in with a passkey” kept as a quieter
+  third way, so a reader who wants neither still has one.
+- **The record format doesn’t change.** Notebooks already set up on the preview count as having
+  the option on.
+- **Every device still announces a device newly added**, now a reader’s main warning that someone
+  else has signed in.
+
+**Decided in writing draft 2, and since agreed to by BVJ** (2026-11-23, later the same day);
 **each is still for BDR to confirm.** They are listed at the end, under “Still open.” The largest: a device proves to the service that it
 holds the key before the service lets it change anything (“The key proof”), and only a synced
 passkey holds the key.
@@ -95,51 +131,68 @@ full when it means one.
 
 ## The short version
 
-- **Each notebook has a key, made on the reader’s first device and never sent anywhere in a form LIT
-  can open.** Every record is sealed with it (AES-256-GCM) before it leaves a device. The service
-  stores sealed records and the few plain fields it needs to sync, nothing more.
+- **Each notebook has a key, made on the reader’s first device.** Every record is sealed with it
+  (AES-256-GCM) before it leaves a device. The service stores sealed records and the few plain
+  fields it needs to sync, nothing more.
 - **Each device keeps the key in its own locked storage**, on that device only: the Keychain on
   iPhone and iPad, the Keystore on Android, and the browser’s own storage on a computer. That is
-  true under both of the reader’s choices.
-- **The reader chooses where else the key can be reached from.** Under **“follows my account,”** a
-  passkey can open the notebook: the passkey is synced by Apple, Google, or the reader’s password
-  manager, so a new device on that account signs in and opens the notebook in one step. Under
-  **“this device only,”** nothing but the reader’s devices and their recovery code can: a new device
-  is approved from one that has the key (scan a code, or type sixteen characters), or takes the
-  recovery code.
-- **A recovery code is the fallback.** It is required where no passkey carries the key and offered
-  where one does. It is shown once. A reader who loses every device and has neither a passkey that
-  opens the notebook nor the code can’t get the synced notes back, and neither can LIT.
-- **Signing in alone never gives a device the key**, and **no device takes a key on the service’s
-  word.** Every key a device accepts is checked against something the service never has: the
-  approval code, the keys the device already holds, the recovery code, or the passkey’s secret.
-- **The service lets a session change the notebook only after the session proves it holds the
-  key.** A stolen Apple or Google sign-in can ask to join and can ask to delete, and the second
-  waits seven days where every device of the reader’s can cancel it.
+  true at every setting.
+- **By default the service keeps a spare key** (BVJ, 2026-11-26): a copy of the notebook’s key
+  that the service’s own code can open, with a secret only the service has, and hands to a device
+  once its reader has signed in. A new phone or browser signs in and the notes are there, with no
+  code and no approval, and a reader who loses every device signs in on a new one and has them
+  back. No person uses a spare key, at LIT or anywhere else.
+- **“End-to-end encryption” is each reader’s option**: “Only you can open your notes, not even
+  LIT.” Turning it on gives the notebook a new key that the service never gets. It can be turned
+  off again.
+- **With the option on, the reader chooses where else the key can be reached from.** Under
+  **“follows my account,”** a passkey can open the notebook: the passkey is synced by Apple,
+  Google, or the reader’s password manager, so a new device on that account signs in and opens
+  the notebook in one step. Under **“this device only,”** nothing but the reader’s devices and
+  their recovery code can: a new device is approved from one that has the key (scan a code, or
+  type sixteen characters), or takes the recovery code.
+- **With the option on, a recovery code is required.** It is shown once. A reader who loses every
+  device and has neither a passkey that opens the notebook nor the code can’t get the synced
+  notes back, and neither can LIT. A reader who keeps the default has no recovery code and needs
+  none.
+- **With the option on, signing in alone never gives a device the key, and no device takes a key
+  on the service’s word.** Every key a device accepts is checked against something the service
+  never has: the approval code, the keys the device already holds, the recovery code, or the
+  passkey’s secret. **Under the default, signing in does give a device the key**: that is what
+  the spare key is for, and the notebook is as safe as the account its reader signs in with.
+- **The service lets a session read or change the notebook only after the session proves it holds
+  the key.** With the option on, a stolen Apple or Google sign-in can ask to join and can ask to
+  delete, and the second waits seven days where every device of the reader’s can cancel it. Under
+  the default a stolen sign-in can take the key and read the notebook. Every device of the
+  reader’s then says that a new device opened it, from a record the newcomer can’t erase, and for
+  seven days the newcomer can’t turn the option on, change how the account signs in, or delete
+  the account at once (the picks put to BVJ: “Still open,” 100 and 101).
 - **Removing a device gives the notebook a new key**, so the removed device can’t read anything
-  written afterward. Under “follows my account” that holds only if the device no longer has the
-  reader’s passkey, and the screen says so.
+  written afterward, unless it can still get the key the way a new device would: by signing in,
+  under the default, or with the reader’s passkey, under “follows my account.” The screen says
+  so.
 - **Deleting the account deletes everything the service holds.** Each device keeps its own notebook
   unless the reader erases that too.
 - **All three clients run one set of test vectors**, made by the code the website ships, the way
   they run the anchor and merge vectors.
 
-The keys, from the reader’s secrets down to a record:
+The keys, from the secrets down to a record:
 
 ```
-  passkey (its PRF)      recovery code          device key (one per device; never leaves it)
-        │ HKDF                 │ HKDF                          │
-        ▼                      ▼                               │
-   passkey key             code key                            │
-        │ opens                │ opens                         │
-        ▼                      ▼                               │
-   a holder’s private key (one holder for each passkey, one for the code)
-                               │                               │
-                               └──── each opens its own sealed copy of ────┐
-                                                                           ▼
+  passkey (its PRF)    recovery code    the service key (the service’s     device key (one per
+        │ HKDF               │ HKDF     own secret; the default only)      device; never leaves it)
+        ▼                    ▼                    │                                  │
+   passkey key           code key                 │                                  │
+        │ opens              │ opens              │ opens (HPKE)                     │
+        ▼                    ▼                    ▼                                  │
+   a holder’s private key (one holder for each passkey, one for the code,            │
+   and under the default one for the service)                                        │
+                             │                                                       │
+                             └──── each opens its own sealed copy of ────┐           │
+                                                                         ▼           ▼
                                         keyring: every notebook key so far
-                                                                           │ HKDF
-                                                                           ▼
+                                                                         │ HKDF
+                                                                         ▼
                              record key ── seals ──▶ every record
                              card key ──── seals ──▶ every device’s card and every holder’s card
                              key proof ─── shows the service that a device holds the key
@@ -147,24 +200,79 @@ The keys, from the reader’s secrets down to a record:
 
 ## What this protects, and what it doesn’t
 
-**It protects everything the service holds.** A breach of the service or its backups, a legal
-demand, a curious person with access to the Cloudflare account (BVJ and BDR included), and
-Cloudflare itself see sealed records and the plain fields listed under “What the service holds,”
-never what a reader wrote or what they call their devices.
+**It depends on the setting, and a notebook is at one of three.** “End-to-end encryption” is off
+by default. A reader who turns it on chooses where the key lives (under “Where the key lives”).
 
-**It stops the service from putting a key of its own into the notebook.** A device accepts a key
-only from an approval checked against the code the reader’s two devices share, from a keyring that
-holds every key the device already has, or from a holder’s record that only the recovery code or
-the passkey’s secret could have sealed (under “The keyring” and “Holders”).
+| | The default: a spare key | The option, “follows my account” | The option, “this device only” |
+|---|---|---|---|
+| What can open the notebook | Each device that has joined, and the spare key, which the service hands to a device signed in to the account | Each device that has joined, a passkey, and the recovery code | Each device that has joined, and the recovery code |
+| Can the service open it? | Its code can, with the service’s own secret. No person does | No | No |
+| A copy of the database, or of its backups | Sealed records, and a spare key that is useless without the service’s secret, which is kept outside the database | Sealed records | Sealed records |
+| Someone who can change the code the service runs, or use its secret | Could open the notebook | Sealed records | Sealed records |
+| A legal demand | LIT can be made to open the notebook | LIT has nothing that opens it | LIT has nothing that opens it |
+| Someone who gets into the reader’s Apple or Google account | Signs in and opens the notebook. The reader’s devices say so | Opens the notebook only if they get as far as its passkeys | Gets a session that can’t open it |
+| A new device | Signs in | Signs in and uses the passkey | Approved from a device that has the key, or takes the recovery code |
+| Every device lost | Sign in on a new device | The passkey, or the recovery code | The recovery code |
+| A removed device | Locked out only once it can no longer sign in to the account | Locked out only once it no longer has the passkey | Locked out |
 
-**It stops a stolen sign-in from reading or changing the notebook.** Someone who gets into a
-reader’s Apple or Google account, and signs in to LIT with it, gets a session that has not proved
-the key. The service gives that session the sealed key material a new device needs in order to ask
-to join, and none of the records. It can’t push, change the key, add or remove a way to sign in, or
-remove a device (under “The key proof”).
+**At every setting, records are sealed before they leave a device**, and the service stores them
+sealed beside the plain fields listed under “What the service holds.” Someone who takes a copy of
+the database, or of its backups, reads no note at any setting: under the default the spare key in
+that copy is sealed to the service key, whose private half is a Worker secret and is in no
+database and no backup.
 
-**It protects what a reader writes after removing a lost device**, with the limit under “follows my
-account” below. The notebook gets a new key that the removed device’s own key never receives.
+**Under the default, what stands between a reader’s notes and LIT is the service’s secret and the
+rule that no person uses it** (BVJ, 2026-11-26). The service’s code opens a spare key in two
+places and no other: to check it when a device writes it, and to hand the keyring to a session
+signed in to that account (under “The service’s holder”). It opens no record and no card, and no
+request or tool gives a key to anyone else. What that rests on:
+- **Whoever can change the code the service runs could open a default reader’s notebook.** That is
+  a member of the Cloudflare account (BVJ, with two-step sign-in required), anyone whose change
+  to `workers/notebook-service/` is merged into `main`, since a merge deploys it, and Cloudflare
+  itself. A Worker secret can’t be read back in the dashboard, but code deployed to the Worker
+  can use it, and nothing at Cloudflare separates “may deploy” from “may use the key.”
+- **A legal demand can reach it.** LIT answers one only as the law requires and says so on
+  `/privacy` (the words are step SK5’s, after Fable’s research: `STUDY-DESK.md`, “The lawyer
+  questions, for Fable”).
+- **The notebook is as safe as the account its reader signs in with.** Someone who gets into the
+  reader’s Apple or Google account, or can use their passkey, signs in and is handed the key.
+  What the reader has against that is their own Apple or Google account’s protections, the
+  notice on their devices, the seven days below, and the option.
+
+**With the option on, it protects everything the service holds.** A breach of the service or its
+backups, a legal demand, a curious person with access to the Cloudflare account (BVJ and BDR
+included), and Cloudflare itself see sealed records and the plain fields, never what a reader
+wrote or what they call their devices.
+
+**With the option on, it stops the service from putting a key of its own into the notebook.** A
+device accepts a key only from an approval checked against the code the reader’s two devices
+share, from a keyring that holds every key the device already has, or from a holder’s record that
+only the recovery code or the passkey’s secret could have sealed (under “The keyring” and
+“Holders”). **And the service can’t turn the option off**: only a device that holds the key can
+make the service’s holder, and every other device reads the setting from a card the service can’t
+forge (under “The spare key, and ‘End-to-end encryption’”).
+
+**With the option on, it stops a stolen sign-in from reading or changing the notebook.** Someone
+who gets into a reader’s Apple or Google account, and signs in to LIT with it, gets a session
+that has not proved the key. The service gives that session the sealed key material a new device
+needs in order to ask to join, and none of the records. It can’t push, change the key, add or
+remove a way to sign in, or remove a device (under “The key proof”).
+
+**Under the default, a stolen sign-in reads the notebook, and is held back from taking it over**
+(the picks put to BVJ, “Still open,” 100 and 101; not decided). The session is handed the key at
+once, as the reader’s own new device would be. Three things answer it:
+- **Every device of the reader’s says so**, from a record of each hand-over that the service keeps
+  and the newcomer can’t erase, even by signing out again (under “The record of hand-overs”).
+- **For seven days the newcomer can’t do what signing in again can’t undo**: turn the option on,
+  which would lock every other device out for good; add or remove a way to sign in; add a holder;
+  approve another device; or delete the account at once (under “A session new to the notebook”).
+  A device the reader has used for longer can do all of these, so the reader can remove the
+  newcomer and turn the option on first.
+- **The option.** A reader who turns “End-to-end encryption” on is no longer exposed to a sign-in
+  alone.
+
+**It protects what a reader writes after removing a lost device**, with the limits below. The
+notebook gets a new key that the removed device’s own key never receives.
 
 **It doesn’t protect:**
 - **A device in someone else’s unlocked hands.** Each device keeps its own notebook unsealed, as
@@ -173,19 +281,37 @@ account” below. The notebook gets a new key that the removed device’s own ke
   set a passkey of its own to open the notebook. So every device announces a new device and a new
   holder, and removing a device offers to remove what it added. Removing it stops it reading
   anything new, not what it already holds.
+- **Under the default, whoever can sign in as the reader.** That is the meaning of the default: a
+  sign-in is handed the key. A person who takes over the reader’s Apple or Google account, or
+  can use a passkey that signs them in, opens the notebook, and **a removed device that can still
+  sign in is not locked out**: it signs in again and is handed the new key (under “Removing a
+  device, and changing the key”).
 - **Under “follows my account,” whoever can use the reader’s passkey.** That is the meaning of the
   choice: the passkey opens the notebook, so the notebook is as safe as the place the passkey is
   kept (iCloud Keychain, Google Password Manager, or a password manager) and the account that syncs
   it. LIT still can’t read anything, since the passkey’s secret never reaches the service. But a
   person who takes over the reader’s Apple or Google account far enough to use its passkeys opens
   the notebook, and **a removed device that still holds the synced passkey is not locked out**: it
-  signs in again and the passkey opens the notebook (under “Removing a device, and changing the
-  key”). Under “this device only,” a passkey signs the reader in and opens nothing.
+  signs in again and the passkey opens the notebook. Under “this device only,” a passkey signs
+  the reader in and opens nothing.
+- **What the service could already open, once the option is turned on.** Turning it on protects
+  from then on. Until the rows are sealed again under the new key, and for as long as the
+  database’s backup history reaches back (up to 30 days, under “Deleting the account”), a copy of
+  the old spare key and of the rows as they were may still exist where the service’s secret can
+  open them. A service that had kept a copy of its own could read what was synced before the
+  change, and nothing after.
+- **A new device that has nothing to check against.** A device that holds no key for an account
+  believes what the service tells it about that account: that it has no notebook yet, or that its
+  notebook is at the default. A service turned against its readers could tell a new device of a
+  reader with the option on either of those, and the notes that device already held would then go
+  up under a key the service knows. It could show the reader none of their synced notes, which
+  stay sealed under a key it never had, and a reader who expects the option to be on sees “Off”
+  on that device, or is asked to set up a notebook they already have.
 - **What the plain fields and the traffic show**: how many records a reader has, roughly how large
   each is (to the nearest 256 bytes), when they change or are deleted, how many devices are signed
-  in, when each was added and by which, which provider the reader signs in with, and whether a
-  passkey or a recovery code can open the notebook. Cloudflare’s logs see addresses and times, as
-  for any website.
+  in, when each was added and by which, which provider the reader signs in with, whether the
+  option is on, and whether a passkey or a recovery code can open the notebook. Cloudflare’s logs
+  see addresses and times, as for any website.
 - **An older copy, or a deletion withheld.** The service can’t alter a record, but it could hand a
   device an older sealed version of one, or a record without the trash record that deleted it, and
   the device can’t tell. The same goes for the keyring given to **a device joining by recovery code
@@ -202,18 +328,24 @@ account” below. The notebook gets a new key that the removed device’s own ke
   enforces its full Content Security Policy before sign-in ships (`STUDY-DESK.md`, “Order of work,”
   step 4i).
 - **A service turned against its readers, beyond the checks here.** It could refuse to serve data,
-  delete it, or keep a device from learning that the key changed. **A removed device working with
-  the service** could do what neither can alone, since it knows every key up to its removal: it
-  could make a keyring that a device, or a holder’s anchor older than its removal, accepts. Stopping
-  that takes each device signing what it makes. Version 1 has every device make its signing key and
-  checks nothing with it yet (under “The signing key”).
-- **A stolen sign-in that the reader doesn’t notice for seven days.** A request to delete the
-  account or to start a new notebook, made from a session that can’t open the notebook, waits seven
-  days, and every device that can open the notebook shows it and can cancel it. If none of the
-  reader’s devices reaches the service in that week, it goes through. The reader’s devices keep
-  their own notebooks; the synced copy and the account are in the other person’s hands.
-- **A lost recovery code, a lost passkey, and every device.** By design: what LIT can’t open, LIT
-  can’t give back.
+  delete it, or keep a device from learning that the key changed. Under the default it could also
+  read the notebook and write to it, since it holds the key. With the option on, **a removed
+  device working with the service** could do what neither can alone, since it knows every key up
+  to its removal: it could make a keyring that a device, or a holder’s anchor older than its
+  removal, accepts. Stopping that takes each device signing what it makes. Version 1 has every
+  device make its signing key and checks nothing with it yet (under “The signing key”).
+- **A stolen sign-in that the reader doesn’t notice for seven days.** With the option on, a
+  request to delete the account or to start a new notebook, made from a session that can’t open
+  the notebook, waits seven days, and every device that can open the notebook shows it and can
+  cancel it. If none of the reader’s devices reaches the service in that week, it goes through.
+  Under the default the same week is what a session new to the notebook waits before it can take
+  the account over, and a reader who ignores their devices’ notice for a week has lost that
+  protection too. The reader’s devices keep their own notebooks; the synced copy and the account
+  are in the other person’s hands.
+- **With the option on, a lost recovery code, a lost passkey, and every device.** By design: what
+  LIT can’t open, LIT can’t give back. **Under the default, the service’s secret**: if it is ever
+  lost, no spare key opens, and a reader who then loses every device is where a reader with the
+  option on and no code would be (under “The service’s holder”).
 - **A future quantum computer.** The notebook key passes between devices under P-256, which a large
   enough quantum computer could break, so sealed copies kept today could be opened then. A later
   version can add a post-quantum key exchange once all three platforms offer one natively; the
@@ -300,6 +432,7 @@ the website; Android may take Tink or write HKDF and HPKE on the platform’s pr
 | `lit-notebook/1 approve-id` | HKDF `info` | an approval’s id, from the approval code |
 | `lit-notebook/1 approve-mac` | HKDF `info` | an approval’s MAC key, from the approval code |
 | `lit-notebook/1 keyring` | HPKE `info` | sealing a keyring |
+| `lit-notebook/1 service` | HPKE `info` | sealing the service’s holder’s record to the service key (draft 3; in the reference from version 5) |
 | `lit-row/1` | first line | a record’s AAD |
 | `lit-device/1` | first line | a device card’s AAD |
 | `lit-holder/1` | first line | a holder record’s AAD |
@@ -356,6 +489,14 @@ checks this instead:
   hash. Someone who had both a proof and a stolen sign-in could open a session: they could then pull
   sealed rows they can’t read and make the changes the proof gates, which is where draft 1 stood
   for any stolen sign-in. They still read nothing.
+- **With the spare key** (draft 3; not built). Under the default the service’s own code can open
+  the keyring, so the service could make the proof itself, and a proof no longer shows it that a
+  session got the key from the reader. The proof still does two things there: it shows that a
+  session holds the *current* key, so a device that has fallen behind is told so, and it keeps a
+  session that has not been handed the key from reading or changing anything. What tells a
+  reader’s session from a newcomer’s under the default is how long the session has been open on
+  the notebook (under “A session new to the notebook”). With “End-to-end encryption” on, the
+  proof is everything it was.
 
 ### The keyring
 
@@ -490,10 +631,14 @@ know. So:
 ### Holders
 
 **A holder is a way back into the notebook that isn’t a device.** It is a P-256 key pair, made at
-random, whose private half the service keeps sealed under a secret that only the reader has. There
-are two kinds: **the recovery code’s** (at most one) and **a passkey’s** (one for each passkey that
-opens the notebook). A holder is treated as a device is: every keyring is also sealed to each
-holder’s public key, so the secret opens the private key and the private key opens the keyring.
+random, whose private half the service keeps sealed. There are three kinds. Two are sealed under a
+secret that only the reader has: **the recovery code’s** (at most one) and **a passkey’s** (one
+for each passkey that opens the notebook). **The third is the service’s** (at most one; draft 3,
+not built): the spare key, sealed to a key of the service’s own, with a subsection of its own
+below. What this section says of a holder’s secret, of its record, and of the four checks is
+about the first two, and “The service’s holder” says what differs. A holder is treated as a device
+is: every keyring is also sealed to each holder’s public key, so the secret opens the private key
+and the private key opens the keyring.
 
 **Why a key pair, and not a key made straight from the secret:** a device can seal a new keyring to
 a holder’s public key without knowing the code or having the passkey at hand, so changing the key
@@ -682,10 +827,308 @@ open, it tells the reader that this passkey couldn’t open the notebook here an
 keep another way back. That catches a platform whose passkey gives different bytes in different
 places before the day it matters.
 
+#### The service’s holder
+
+**New in draft 3, not built, and for BVJ to check and BDR to confirm** (“Still open,” 94 to 96).
+It is the spare key of BVJ’s decision of 2026-11-26: a holder whose record the service can open,
+with a secret of its own, so that the service can hand the keyring to a device whose reader has
+signed in. A notebook has at most one. A notebook that has one is at the default, and one that has
+none has “End-to-end encryption” on (under “The spare key, and ‘End-to-end encryption’”).
+
+**The service key.** The service has a P-256 key pair of its own, used for HPKE with the suite
+under “Fixed choices.” Its private half is a Cloudflare Worker secret, typed by BVJ at Wrangler’s
+prompt and never written anywhere. Its public half is in the deployment’s configuration, in
+plain. **Each service key has an id, `sk`**, a whole number: the first is 1, and a key that
+replaces it takes the next. The secret that holds key `sk` is named `SERVICE_KEY_<sk>`
+(`SERVICE_KEY_1` for the first), a 32-byte private scalar in base64url, and
+`DISASTER-RECOVERY.md` names it. A client reads the current key and its `sk` from `GET /account`
+each time it needs one (under “The service’s interface,” “The spare key”), checks that the public
+half is a point, and never uses one kept from an earlier visit.
+
+**The holder is a holder like the others.** A device makes it: a P-256 key pair at random, an id,
+a record, a card, and the keyring sealed to the holder’s public key. Only the record’s seal
+differs, since the secret that opens it is the service’s and not the reader’s:
+
+```json
+{
+  "lit": "holder",
+  "v": 1,
+  "notebook": "<the notebook's id>",
+  "kind": "service",
+  "id": "<the holder's id>",
+  "sk": 1,
+  "d": "<the holder's private key: 32 bytes, base64url>",
+  "public": "<the holder's public key: 65 bytes, base64url>",
+  "anchor": { "kid": 2, "key": "<the notebook key current when the holder was made>" }
+}
+```
+
+sealed as:
+
+```
+holder record = HPKE(base mode, to the public half of service key sk,
+                     info: "lit-notebook/1 service", an empty AAD,
+                     plaintext: that JSON)
+```
+
+- **A sealed service’s holder record is two things: HPKE’s `enc`, and its ciphertext with the
+  tag**, where a recovery or passkey holder’s is a nonce and a ciphertext. Like theirs, its
+  plaintext isn’t padded.
+- **The seal is single-shot, with an empty AAD**, as every HPKE seal here is, and its own `info`
+  label, so a keyring’s seal never opens as a record’s. What ties the record to its holder is
+  inside it: `kind`, `id`, `notebook`, and `sk`, each of which the service checks (below).
+- **The card is a holder card**, with `kind` `service` and no `credential`. Its `name` starts as
+  “Spare key.” Its `public` is the holder’s own public key, never the service key’s, so every
+  device seals a new keyring to it exactly as it does to any holder, and replacing the service
+  key touches no card and no keyring.
+- **A device never sends the service a key in the clear.** The record is sealed on the device, to
+  a key only the service’s code can use, and the keyring is sealed to the holder as it is to any
+  holder. When the service hands the keyring on, it seals it to the new device’s own key (under
+  “By the spare key”), so no request and no answer carries a notebook key outside a seal.
+
+**Why a holder with a key pair of its own, sealed with HPKE** (the pick for “Still open,” 94).
+Two other ways were weighed:
+- **Sealing the keyring straight to the service key**, with no record. It is the least to build.
+  But every device would then seal each new keyring to the service key named in a card, and
+  replacing the service’s secret would need a device of every reader’s to act before the old
+  secret could go.
+- **A device sending the holder’s private key for the service to wrap** under a secret of its
+  own. The service would need no public-key code. But a key would then cross in a request’s
+  body, where a body logged or captured anywhere along the way holds it, and nothing of that
+  kind crosses today.
+
+As written, the device seals, and the service can move a record from one service key to the next
+by itself.
+
+**The service checks its holder whenever one is written** (the pick for “Still open,” 96). A
+reader who keeps the default has no recovery code, so a spare key that didn’t open would be found
+out on the day it was needed. The service can check this one holder, since it is the one whose
+secret it has. Each time a device sends a service’s holder (at setup, when the option is turned
+off, or to replace a dead one), and each time a change of key keeps one, the service makes the
+four checks a device makes of a holder it comes in through, in this order, and stops at the first
+that fails:
+
+1. **`sk` is the service’s current key, and the record opens** under it. (At a change of key the
+   stored record is opened under the key it names.)
+2. **The record is what it should be**: `lit`, `v`, and `kind` as expected; `id` the id it was
+   sent under; `notebook` the account’s notebook; `sk` the key that opened it; `d` a private
+   scalar and `public` a point, **and `public` `d`’s own public key**; the anchor a `kid` of 1 or
+   more with a 32-byte key.
+3. **The keyring sealed to the holder opens** with `d`, passes the keyring’s own checks, names the
+   record’s notebook, and has as its `current` the `kid` the request is sealed under.
+4. **The keyring holds the anchor’s key**, the same `kid` with the same bytes, **and the proof made
+   from its current key hashes to the proof’s hash**: the one the request carries, at setup and at
+   a change of key, or the one the service holds.
+
+A holder that fails is refused whole, with the number of the check, and nothing of the request is
+stored. **So under the default the service knows, each time the key changes, that its spare key
+opens the notebook as it now stands.** It also means the service’s code sees the notebook’s key,
+in memory, when a holder is written, at each change of key, and at each hand-over. It keeps the
+key nowhere and logs none of it.
+
+**The service’s code opens a spare key in those two places and no other** (BVJ, 2026-11-26: no
+person uses one): to check a holder as it is written or kept, and to hand the keyring to a
+session signed in to that account. It never opens a record or a card. The service’s README and
+`workers/CLAUDE.md` say so for whoever changes its code (step SK3).
+
+**Replacing the service key** (the pick for “Still open,” 95). The key has an id so that the
+secret can be replaced: on a schedule BVJ chooses, or because someone who shouldn’t have may have
+seen it. BVJ sets the next secret and its public half; `GET /account` then names the new `sk`;
+and the service seals each stored record again, from the old key to the new, by itself, since it
+can open every one. No device does anything, no notebook’s key changes, and no card or keyring is
+touched. While that runs the service holds both secrets and opens each record under the key it
+names. When no record names the old key, BVJ removes the old secret. A device that seals a holder
+to a key that has just been replaced is refused, reads `GET /account`, and seals again.
+
+**If a secret is lost** before its records are moved, the holders sealed to it are **dead**: the
+service lists each as dead, hands nothing over from it, and counts the notebook as having no
+service’s holder wherever a rule here asks. Every device that had joined keeps its key and syncs
+as before. A device that holds the key and finds its notebook’s service’s holder dead makes a new
+one, sealed to the current service key, at its next chance, and the new one takes the dead one’s
+place with no change of key. A reader who loses every device before that happens can’t get the
+synced notes back, which is what `DISASTER-RECOVERY.md` says the secret is worth.
+
+## The spare key, and “End-to-end encryption”
+
+**New in draft 3, and not built.** BVJ decided the default, the option, its name, and how it
+behaves on 2026-11-26, and BDR agreed to the four points put to BDR on 2026-11-27 (the decided
+list at the top). How each is done is this draft’s, with a number under “Still open” for each
+choice (102 to 107).
+
+**The setting is whether the notebook has the service’s holder.** It isn’t a switch the service
+stores. Each device reads it from the holder cards that open under the current key: a card of
+kind `service` means the default, and none means “End-to-end encryption” is on. So:
+- **The service can’t turn the option off.** A holder’s card is sealed under the card key, which
+  comes from the notebook’s key, and with the option on the service has never held that. An entry
+  it slipped into the holder list has no card that opens, is shown as unknown, gets no keyring,
+  and is removed at the next change of key.
+- **The service could hide the service’s holder from a device**, which would make that device
+  show the option as on when it isn’t. That gives the service nothing, and at the next change of
+  key from that device the holder is left out, which turns the option on in fact.
+- **A notebook set up before draft 3 is built has the option on**, since it has no service’s
+  holder: BVJ’s and the test runs’ notebooks on the preview (BVJ, 2026-11-26). Nothing is
+  migrated.
+- **Inside the option, the reader’s other choice is unchanged**: “follows my account” is whether
+  the notebook has a passkey holder (under “Where the key lives”).
+
+### Under the default
+
+- **Setup makes the service’s holder and no other** (under “Setting up the first device”): no
+  passkey holder, since the spare key already does what one would, and no recovery code (BVJ,
+  2026-11-26).
+- **A new device signs in and asks the service for the keyring** (under “By the spare key”). The
+  reader is asked nothing.
+- **No client offers a recovery code** (the pick for “Still open,” 106). A reader who wants a way
+  back that doesn’t depend on LIT turns the option on, which makes one.
+- **A passkey signs the reader in and holds nothing**, and a client makes no passkey holder.
+- **Holders left from a time the option was on keep working.** Turning the option off changes no
+  key and removes nothing (below), so a notebook at the default may still have a recovery holder
+  or a passkey holder. Each is listed with what can open the notebook, as it was, and can be
+  removed (a change of key) like any holder. Where a recovery holder exists, “Make a new recovery
+  code” is offered as under “A new recovery code.”
+
+### Turning the option on
+
+From any device that has the key (and, by the pick for “Still open,” 101, a session that isn’t
+new to the notebook). It is one change of key, done as under “Removing a device, and changing the
+key,” in which:
+
+1. **The reader chooses** “Follows my account” or “This device only” (under “Where the key
+   lives”).
+2. **The service’s holder is removed.** The new key is sealed to every kept device and every kept
+   holder, and the service never gets it.
+3. **A new recovery code is made, always** (the pick for “Still open,” 103): a new recovery
+   holder, anchored to the new key, added in the same request, and any recovery holder the
+   notebook already had removed in it. A reader may have lost a code kept from an earlier time,
+   and the option’s promise rests on this one. The code is shown only once the request is
+   accepted, and the reader types two of its groups back, as at any setup with the option on.
+4. **Under “follows my account,” the notebook ends with a passkey holder**: one it already had,
+   kept, or one made in the same request from a passkey the reader uses or makes now. If no
+   passkey can hold the key, the device says so and the notebook is “this device only.” Under
+   “this device only” every passkey holder is removed in the same request.
+5. **The device seals every record again** under the new key (step 5 of “Removing a device, and
+   changing the key”), and any device with the new keyring finishes it.
+
+Every other device learns of the new key as after any change of key, finds no service’s holder
+card, shows the option as on, and announces it: “End-to-end encryption was turned on for your
+notebook from [device] on [date].” What turning it on can’t take back is under “What this
+protects, and what it doesn’t”: what the service could already open.
+
+### Turning it off
+
+From any device that has the key, with the option on. **The key doesn’t change** (BVJ,
+2026-11-26):
+
+1. **The device makes a service’s holder**, sealed to the current service key, and adds it
+   (`POST /holders`). The service makes its four checks before it accepts.
+2. **Nothing is removed.** The recovery code still opens the notebook, and so does a passkey
+   holder if there is one.
+3. **Every device announces it**, as it announces any new holder: “End-to-end encryption was
+   turned off for your notebook from [device] on [date]. LIT now keeps a spare key.”
+
+Turning it off again and on again later is a new key and a new recovery code each time it is
+turned on.
+
+### A session new to the notebook
+
+**The pick for “Still open,” 101, put to BVJ on 2026-11-29 and not decided.** Under draft 2 a
+session that had the key was one of the reader’s own devices, or someone holding the reader’s
+passkey or recovery code. Under the default any session that signs in can have the key. So
+draft 2’s protections against a stolen sign-in (the key proof, the seven days before an account
+is deleted, and that only a device with the key changes who can get in) would protect a default
+reader from nothing, unless the service tells a session that has just arrived from one that has
+been there. This is that rule, kept as small as it can be:
+
+**While a notebook has the service’s holder, a session is new to the notebook for seven days
+after it first opens it.** Seven days is BVJ’s number for the same danger (2026-11-23). They are
+counted from the session’s first proof or join, not from its sign-in, and a change of key
+doesn’t start them again. Signing in again makes a new session, whose seven days start over,
+unless it takes an older session’s place (below). Three kinds of session are never new:
+- **the one that set the notebook up**;
+- **one that came in by approval**, since a session that wasn’t new granted it and the two
+  devices shared a code;
+- **one that was open on the notebook at a time when it had no service’s holder**, since it took
+  the key in a way the spare key had no part in. So with the option on no session is new, and a
+  session that turns the option off can turn it on again.
+
+**A session that is new reads and writes the notebook like any other.** It syncs, removes a
+device, changes the key for that, renames itself, signs out, and cancels a request that waits.
+**It can’t do the five things that signing in again can’t undo:**
+
+1. **Turn “End-to-end encryption” on.** Removing the service’s holder locks out every device that
+   isn’t kept, for good.
+2. **Add a holder**: a recovery code, or a passkey that opens the notebook.
+3. **Add or remove a way to sign in.**
+4. **Approve another device**, since a device that comes in by approval is not new.
+5. **Delete the account at once.** Its request waits seven days, as a request from a session
+   without the key does, where every device can see it and cancel it.
+
+Everything else a newcomer could do, the reader undoes by signing in: a device removed from the
+list signs in again and is handed the new key.
+
+**What it gives the reader.** A reader who sees “a new device opened your notebook” on a device
+they have used for more than a week can remove the newcomer and turn the option on, and the
+newcomer can do neither first. **What it costs the reader.** For a week after signing in on a new
+device, those five things are done from an older device, or wait. A reader whose every session is
+new (one who lost every device and signed in again, or who signed their only device out and in
+again) waits the week. **What it doesn’t do.** It doesn’t stop the newcomer reading. It doesn’t
+help a reader who ignores their devices’ notice for a week, or one with no older session: there
+the reader and the other person are both new, each can remove the other, and what ends it is the
+reader making their Apple or Google account their own again.
+
+**Two more rules keep a newcomer from getting around it**, and one means serves both:
+
+- **A session that is new opens the notebook only as its own device.** The key proof shows the
+  notebook’s key and not a device’s own, so under draft 2 a session with the key could attach
+  itself to any entry in the device list. A newcomer could then replace another device’s card and
+  sealed keyring, or sign that device out. So while a session is new, the service lets it attach
+  only to the entry it joined as, or to the entry its device’s last session was attached to.
+- **A device keeps its standing when a newcomer removes it.** A new session may remove a device.
+  If that took the device’s standing away, a newcomer’s first act would be to remove every device
+  of the reader’s: each would sign in again as new, and the newcomer would be the oldest of them.
+  So when a session that is new removes a device whose session isn’t, the service remembers that
+  session, and when the device signs in again its new session takes the old one’s place and is
+  not new.
+
+**How a device shows it is the same device: its last session’s token.** A device keeps the token
+of the session it last had until it has opened the notebook again, or until its reader signs it
+out, and sends it as `was` when it next asks for the keyring or proves the key. The service
+remembers a session for 90 days after it ends, with the entry it was attached to and its
+standing, in two cases: the session ran out, or a session that is new removed its device while
+it wasn’t new itself. A session that names a remembered one in `was` takes over its entry and
+its standing, and the remembered one is then forgotten. So a device whose session ran out while
+it was put away isn’t new when it comes back. **A session ended any other way is forgotten at
+once**: by its reader signing out, or by a device that isn’t new removing its entry, which also
+forgets every remembered session of that entry. That is how a reader takes a lost device’s
+standing away.
+
+### The record of hand-overs
+
+**The pick for “Still open,” 98.** BVJ’s decision makes every device’s announcement of a new
+device “a reader’s main warning that someone else has signed in.” A device’s entry in the list is
+not enough to carry that warning: a session that is handed the key can join, read every record,
+and sign itself out again within a minute, and a device that looks at the list afterward sees
+nothing. So the service keeps its own record of each hand-over, which no session can remove:
+
+- **What is kept**: the id of the device the keyring was sealed for, the kind of device in its
+  own word (`platform`), the kind of way in the session came through (which the service knows
+  for itself), and when. Nothing else, and no address.
+- **How long**: the 20 newest for an account, each for at most 90 days.
+- **Who is told**: every open session of the account, with the device list (`GET /devices`).
+- **What a device does with it**: it tells its reader of each hand-over it hasn’t told them of
+  before, as it tells them of a new device: “[name] opened your notebook on [date], signed in
+  with [Apple, Google, or a passkey].” Where that device is no longer on the list, it says that
+  instead of a name: “A device that is no longer on your list opened your notebook on [date],
+  signed in with Google.” Each says where to remove a device and turn the option on. The device
+  that was handed the key doesn’t announce its own.
+
 ## Where the key lives: the reader’s choice
 
 **The reader chooses, at setup and later** (BVJ, 2026-11-23; **for BDR to confirm**). The choice is
 separate from how the reader signs in, and it is made on every platform, not on Apple’s alone.
+**Since 2026-11-26 it is a choice inside “End-to-end encryption”** (BVJ): a reader who keeps the
+default, a spare key, is never asked it, and this section is about a notebook with the option on
+(under “The spare key, and ‘End-to-end encryption’”).
 
 | | “Follows my account” (shown first, recommended) | “This device only” |
 |---|---|---|
@@ -727,6 +1170,8 @@ separate from how the reader signs in, and it is made on every platform, not on 
   “follows my account”: the reader is no longer asked whether they want one. Nothing in the
   service or the reference changes, since a notebook with a passkey holder and no recovery
   holder is still one the interface allows, and one set up before this may be such a notebook.
+  **Since 2026-11-26 “every setup” is every setup with the option on**: a reader who keeps the
+  default is given no code (BVJ; BDR agreed on 2026-11-27).
 
 ## Where a passkey can carry a key (checked 2026-11-23)
 
@@ -779,19 +1224,26 @@ not rely on.**
 | How many rows the account holds, and how many bytes of sealed record they come to, kept for the account’s ceiling (under “Records”) | plain | Yes. They say how much a reader keeps, never what |
 | The device list: for each device its id, its card and the `kid` the card was sealed under, when it was added and how, when it was last seen | the card sealed, the rest plain | Only the dates and how each was added. Names and public keys are inside the cards |
 | The holder list: for each holder its id, its kind, a passkey holder’s credential id, its record, its card, when it was added and from which device | the record and the card sealed, the rest plain | Only that a recovery code or a given passkey can open the notebook |
-| A sealed keyring for each device and each holder | HPKE | No |
-| Records (under “A record on the service”) | sealed, beside a few plain fields | Only the plain fields |
+| A sealed keyring for each device and each holder | HPKE | No. Under the default (draft 3), the service’s code can open the one sealed to the service’s holder |
+| Records (under “A record on the service”) | sealed, beside a few plain fields | Only the plain fields. Under the default (draft 3) the spare key could open them, and the service’s code never does |
 | An approval in progress, for at most ten minutes | MACs and HPKE | The new device’s model and platform, nothing else |
 | A request to replace the notebook or delete the account, while it waits (under “Deleting the account”): which of the two, when it was made and falls due, the kind of device in the device’s own word, the kind of way in it came through, and the hash of the session that asked | plain | Yes |
 | When the account’s notebook was last replaced, and the same two words about the request that asked | plain | Yes |
+| **From draft 3, not built.** The service key: a P-256 key pair for each `sk` in use | the private half a Worker secret, outside the database and its backups; the public half plain, in the deployment’s configuration | The service’s code can use it. No person may (BVJ, 2026-11-26), and a Worker secret can’t be read back |
+| **From draft 3.** The service’s holder, for a notebook at the default: its id, its `sk`, its record, its card, and the keyring sealed to it | the record sealed to the service key (HPKE), the card under the card key, the keyring sealed to the holder (HPKE) | **The service’s code can open the record, and with it the keyring: this is the spare key.** A notebook with “End-to-end encryption” on has none |
+| **From draft 3.** The record of hand-overs: for each of the newest 20, for up to 90 days, the device id the keyring was sealed for, the kind of device in its own word, the kind of way in, and when | plain | Yes. No address |
+| **From draft 3.** For each session: when it first became open on the notebook, whether it is one that is never new, and the one device id it has asked the spare key for. For 90 days after some sessions end (under “A session new to the notebook”): the hash of its token, the entry it was attached to, and its standing | plain | Yes. The hash opens nothing |
 
-**It never holds** a note, highlight, bookmark, or any other record unsealed, a notebook key, a
-recovery code, a passkey’s secret, a device’s private key, a password, an email address, reading
-history, display settings, or analytics. **Nor the address a request came from**: it is counted by
-Cloudflare’s limiter for a minute (under “How often a client may ask”), and stored and logged by
-the service nowhere. **Nor anything of a deleted account**, not even that there was one, except in
-the database’s backup history, for up to 30 days, where the notebook stays locked (under “Deleting
-the account”).
+**It never holds** a note, highlight, bookmark, or any other record unsealed, a recovery code, a
+passkey’s secret, a device’s private key, a password, an email address, reading history, display
+settings, or analytics. **Nor, with “End-to-end encryption” on, a notebook key it can open.** Under
+the default (draft 3) it holds the spare key, which its code opens in memory to check it and to
+hand it over, and keeps nowhere else (under “The service’s holder”). **Nor the address a request
+came from**: it is counted by Cloudflare’s limiter for a minute (under “How often a client may
+ask”), and stored and logged by the service nowhere. **Nor anything of a deleted account**, not
+even that there was one, except in the database’s backup history, for up to 30 days, where the
+notebook stays sealed (under “Deleting the account,” which says what that means under the
+default).
 
 ## A record on the service
 
@@ -901,7 +1353,31 @@ record does, and the service can’t make one.
 
 ## Setting up the first device
 
-When a reader signs in and the account has no notebook yet, the device:
+When a reader signs in and the account has no notebook yet, the device sets one up. **By default
+it asks the reader nothing** (BVJ, 2026-11-26; draft 3, not built; “Still open,” 102):
+
+1. **It makes** the notebook’s id, the notebook key (`kid` 1), its own device key, signing key,
+   and card.
+2. **It makes the service’s holder** (under “The service’s holder”), sealed to the service key
+   that `GET /account` names. It makes no passkey holder and no recovery code.
+3. **It sends the service, in one request,** the notebook’s id, the hash of the key proof, its own
+   device entry (its card and its sealed keyring), and the holder (its record, its card, and the
+   keyring sealed to it). The service makes its four checks of the holder, and accepts only while
+   the account has no notebook, so two devices setting up at once can’t make two: the second is
+   told to join instead.
+4. **It shows one quiet line about the option**, saying what the default is and where
+   “End-to-end encryption” is turned on. It is a line, never a question the reader has to answer.
+   Its words are step SK5’s.
+5. **It suggests a second way to sign in** to a reader whose only way in is a passkey, since a
+   reader who loses that passkey can’t sign in, and under the default signing in is the way back.
+6. **It pushes the notebook**, sealed: the one visible moment on a device that already has notes,
+   as “Two roads, one notebook” describes (BDR’s proposal, §6b).
+
+**A deployment that holds no service key** (`GET /account` answers `serviceKey` as null) can’t
+keep a spare key, and a device there sets up with the option on.
+
+**A reader who chooses “End-to-end encryption” before the notebook is made sets up with the
+option on.** That is draft 2’s setup, unchanged. The device:
 
 1. **Asks where the key lives**, “follows my account” first and recommended (under “Where the key
    lives”).
@@ -913,22 +1389,21 @@ When a reader signs in and the account has no notebook yet, the device:
      prompt. Otherwise the reader makes a passkey now, which also becomes a way to sign in. If the
      passkey can’t hold the key (under “The passkey”), the device says so, and the recovery code
      below is required.
-   - **A recovery holder**, with its code, at every setup (BVJ, 2026-11-24, under “Where the key
-     lives”; until then it was offered, and made only if the reader said yes, wherever a passkey
-     holder was made).
+   - **A recovery holder**, with its code, at every such setup (BVJ, 2026-11-24, under “Where the
+     key lives”; until then it was offered, and made only if the reader said yes, wherever a
+     passkey holder was made).
 4. **Sends the service, in one request,** the notebook’s id, the hash of the key proof, its own
    device entry (its card and its sealed keyring), and each holder (its record, its card, and the
    keyring sealed to it). The service accepts this only while the account has no notebook, so two
    devices setting up at once can’t make two: the second is told to join instead, and a recovery
    code it made was never shown.
-5. **Shows the recovery code**, if one was made, only after the request is accepted, with the
-   sentence below, and asks the reader to keep it: in a password manager, written down, or both. It
-   then asks for two of the six groups back, so a code the reader didn’t keep is found out now
-   rather than on the day it is needed.
+5. **Shows the recovery code** only after the request is accepted, with the sentence below, and
+   asks the reader to keep it: in a password manager, written down, or both. It then asks for two
+   of the six groups back, so a code the reader didn’t keep is found out now rather than on the
+   day it is needed.
 6. **Suggests a second way to sign in** to a reader whose only way in is a passkey, since a reader
    who loses that passkey can’t sign in, and then nothing else here can help them.
-7. **Pushes the notebook**, sealed: the one visible moment on a device that already has notes, as
-   “Two roads, one notebook” describes (BDR’s proposal, §6b).
+7. **Pushes the notebook**, sealed, as above.
 
 **The sentence shown with a recovery code** (BVJ, 2026-11-23, as draft 1 proposed it), wherever a
 code is shown:
@@ -940,8 +1415,9 @@ It says “synced notes” because a device’s own notebook and the reader’s 
 with the code (under “When a reader loses every device”).
 
 **For a reader whose notebook has no recovery code**, a sentence to match (BVJ, 2026-11-23, as
-draft 2 proposed it). Since 2026-11-24 no setup leaves a reader without one, so this is for a
-notebook that was set up before then, wherever a client says what can open it:
+draft 2 proposed it). Since 2026-11-24 no setup with the option on leaves a reader without one, so
+this is for a notebook with the option on that was set up before then, wherever a client says
+what can open it. A reader at the default is shown neither sentence:
 
 > Your passkey opens your notebook on a new device. If you lose your passkey and every device you
 > use with LIT, no one can open your synced notes, not even LIT.
@@ -951,14 +1427,46 @@ notebook that was set up before then, wherever a client says what can open it:
 A device that signs in to an account that already has a notebook can’t open it yet, and the service
 gives it no records until it can. It tries, in this order, what the notebook’s holders allow:
 
-1. **The passkey**, if a passkey holder exists and this device can use the passkey.
-2. **Approval** from a device that already has the key.
-3. **The recovery code**, if a recovery holder exists.
+1. **The spare key**, if the notebook has the service’s holder (the default). The reader is asked
+   nothing.
+2. **The passkey**, if a passkey holder exists and this device can use the passkey.
+3. **Approval** from a device that already has the key.
+4. **The recovery code**, if a recovery holder exists.
 
-So the device asks, for example: **“Open your notebook with your passkey, approve this device from
-one that’s already signed in, or enter your recovery code.”** However a device joins, every other
-device announces it: “[name] was added to your notebook on [date]” and how (“by [device],” “with
-your passkey,” or “with your recovery code”).
+So under the default the device says only that the notebook is opening. With the option on it
+asks, for example: **“Open your notebook with your passkey, approve this device from one that’s
+already signed in, or enter your recovery code.”** However a device joins, every other device
+announces it: “[name] was added to your notebook on [date]” and how (“by signing in,” “by
+[device],” “with your passkey,” or “with your recovery code”).
+
+### By the spare key
+
+**New in draft 3, and not built** (“Still open,” 97 and 99).
+
+1. **The device finds the service’s holder** in the holder list (`GET /holders`): a holder of
+   kind `service` that isn’t dead. If there is none, the option is on, and it goes on to the
+   other ways.
+2. **It asks the service for the keyring** (`POST /keyring/service`), giving its device id, its
+   device key’s public half, and its platform. The service answers only a session that signed in
+   within the last ten minutes, is not yet open, and has asked for no other device (under “The
+   service’s interface,” “The spare key”). It opens its holder, seals the keyring to the public
+   key it was given (HPKE, `info` `lit-notebook/1 keyring`, an empty AAD, as for any keyring), and
+   records the hand-over.
+3. **The device opens the keyring** with its device key and checks it: the keyring’s own checks;
+   that its `notebook` is the account’s notebook; and that its `current` is the `kid` the answer
+   names. A device that already holds a keyring for this notebook (one that was removed, say, and
+   is coming back) also makes the three checks under “The keyring.”
+4. **It joins**, as a device that came in through any holder does: it writes its own card, seals
+   the keyring to its own device key, and sends both with the key proof, naming the service’s
+   holder. The service lists it as added by `service`.
+
+**The device takes this key on the service’s word**, which is what the default means: it has
+nothing of the reader’s to check the keyring against, and the one who could cheat it is the one
+who already holds the key. A device never asks for the spare key when it can see that the option
+is on, and never treats an answer to this request as a reason to drop a keyring it already holds.
+
+If the service refuses because the sign-in is more than ten minutes old, the device signs its
+reader in again and asks once more. If the holder is gone or dead, it offers the other ways.
 
 ### By passkey
 
@@ -1127,7 +1635,8 @@ the sealed copy on the service is untouched.
   the device will seal its keyring to the new key and write its card again. The service’s interface
   has the request for that already. The lock’s design is the website’s.
 - **Safari can clear a site’s storage after seven days without a visit**, so a Safari reader may need
-  to join again. Under “follows my account” that is one passkey prompt. Nothing is lost.
+  to join again. Under the default that is signing in again, and under “follows my account” one
+  passkey prompt. Nothing is lost.
 - **The encryption code is Study Desk code**: loaded only with `data-desk="on"` and never imported
   statically by shared reader code (the root `CLAUDE.md`). Account pages that work on a phone are
   step 4h’s to settle. Every new storage key or store is named on /privacy
@@ -1147,11 +1656,17 @@ the sealed copy on the service is untouched.
 
 **Signing in and opening the notebook are separate.** Signing in proves to the service which account
 a device belongs to. Only the keyring opens the notebook, and the service gives records only to a
-session that has proved it holds the key. So a stolen Apple or Google sign-in gets an attacker a
-session that can ask to join, and a request to delete or replace the notebook that waits seven days
-and that the reader can cancel (under “Deleting the account”). Losing a way to sign in doesn’t touch
-the key.
+session that has proved it holds the key. **With “End-to-end encryption” on**, a stolen Apple or
+Google sign-in gets an attacker a session that can ask to join, and a request to delete or replace
+the notebook that waits seven days and that the reader can cancel (under “Deleting the account”).
+**Under the default** (draft 3) they are still two steps, but the second follows from the first: a
+session that has just signed in asks the service for the keyring and is given it (under “By the
+spare key”). So there a stolen sign-in opens the notebook, and what answers it is under “What this
+protects, and what it doesn’t.” Losing a way to sign in doesn’t touch the key.
 
+- **Apple and Google first, and a passkey as a quieter third way** (BVJ, 2026-11-26; BDR agreed on
+  2026-11-27): the order every client shows them in, with the passkey kept so that a reader who
+  wants neither provider still has a way in.
 - **Sign in with Apple and Sign in with Google.** Which of them each app offers is the apps’ call
   (IOS-106, NB13). The service keeps only the provider’s account id (`sub`), and Apple’s refresh
   token so it can revoke it, and stores no email address or name, even when the provider sends one.
@@ -1168,18 +1683,23 @@ the key.
   `results` taken out of anything sent to the service (under “The passkey”). The rest of the
   ceremony (the challenge, what the passkey is called in the reader’s password manager) is the
   service’s sign-in, under “The service’s interface,” “Signing in.”
-- **A passkey signs in under both choices.** Whether it also opens the notebook is the reader’s
-  choice (under “Where the key lives”).
+- **A passkey signs in at every setting.** Whether it also opens the notebook is the reader’s
+  choice inside “End-to-end encryption” (under “Where the key lives”). Under the default it never
+  does.
 - **Several ways in, one account**: “Add another way to sign in” (`STUDY-DESK.md`). Once an account
   has a notebook, adding or removing a way in needs a session that has proved the key, so a stolen
-  sign-in can’t add one of its own and stay. The last way in can’t be removed. A passkey that holds
-  the key is removed as a holder first, which changes the key.
+  sign-in can’t add one of its own and stay. Under the default a stolen sign-in can prove the key,
+  so there a session new to the notebook can’t add or remove a way in either, for seven days
+  (draft 3; the pick for “Still open,” 101). The last way in can’t be removed. A passkey that
+  holds the key is removed as a holder first, which changes the key.
 - **A reader who signs in only with a passkey**: setup suggests a second way in (BVJ, 2026-11-23).
-  If they lose the passkey they can’t sign in, and the recovery code can’t help by itself.
+  If they lose the passkey they can’t sign in, and the recovery code can’t help by itself. Under
+  the default it matters more, since signing in is the reader’s only way back.
 - **Signing out** removes the device’s session, keyring, device key, and signing key, and its entry
   and sealed copy on the service. The device’s own notebook stays. Signing back in means joining
-  again: by passkey under “follows my account,” otherwise by approval or the code. Signing out is
-  the reader’s own act on a device they hold, so the key doesn’t change.
+  again: by the spare key under the default, by passkey under “follows my account,” otherwise by
+  approval or the code. Signing out is the reader’s own act on a device they hold, so the key
+  doesn’t change.
 - **How sessions are kept** is under “The service’s interface,” “How a request is carried”: 30
   days from a sign-in, and an open session kept alive by use for up to a year. This file asks only
   that no session token is made from, or stands in for, any key here, and that a session is open
@@ -1203,6 +1723,8 @@ notebook key:
    accepts it only from a session that has proved the current key, and only if the account’s current
    `kid` and the lists’ version are both what they were at step 1, every device and holder on the
    service is either kept or removed in the request, and the notebook still has a holder afterward.
+   Where the service’s holder is kept (the default; draft 3), the service also checks that it
+   opens the new keyring (under “The service’s holder”).
    The service then sets the new `kid`, stores the sealed copies and cards, and deletes each removed
    device’s entry, sealed copy, and sessions, and each removed holder. **If the request is refused**
    (another device changed the key or a list meanwhile), the device starts again from step 1 and
@@ -1220,6 +1742,25 @@ reader signs it out or joins again, since throwing them away on the service’s 
 service lock a reader out. An approval caught by a change of key is simply done again.
 
 ### What removing a device means, under each choice
+
+**Under the default** (draft 3; the words are the pick for “Still open,” 107), removing a device
+signs it out and gives the notebook a new key, and the device stays locked out only for as long
+as no one signs in to the reader’s account on it. The new key never reaches the removed device’s
+own key. But the service’s holder is kept, the new keyring is sealed to it, and a device whose
+user can still sign in is handed the key as any new device is. So the screen says:
+
+> Remove [name]? It will be signed out, and it won’t be able to open your notebook again unless
+> someone signs in to your account on it. If it’s lost or stolen, remove it from your Apple or
+> Google account too, or from the password manager that keeps your passkey. Anything already on
+> it stays there.
+
+and offers, for a device the reader no longer trusts, **“Turn on end-to-end encryption”**: the
+key changes with the service’s holder removed, and after that a sign-in alone opens nothing
+(under “Turning the option on”). A device that signs in again after it was removed is a new
+device to every other one: it is on the record of hand-overs, every device announces it, and its
+session is new to the notebook, so long as the device that removed it wasn’t new itself.
+
+**The two wordings below are for a notebook with the option on.**
 
 **Under “this device only,”** removing a device stops it reading anything written from then on, and
 can’t take back what it already holds. It can come back only by an approval or the recovery code.
@@ -1266,6 +1807,11 @@ key, so whatever the old code could have opened stops mattering.
 **A first recovery code**, for a reader who took none at setup, needs no new key: the device makes
 the holder and adds it.
 
+**Under the default no client offers a first recovery code** (draft 3; “Still open,” 106): a
+reader gets one by turning “End-to-end encryption” on. Where a default notebook still has a
+recovery holder from a time the option was on, “Make a new recovery code” works as above, and the
+service’s holder is kept through that change of key.
+
 ## Deleting the account
 
 From either app (Apple’s guideline 5.1.1(v)) and from a web page (Google Play asks for one), on a
@@ -1277,6 +1823,11 @@ signed-in device:
   can cancel it. A stolen sign-in can’t take a reader’s notebook away while they look the other way
   for a day. The session that asked can cancel its own request too, so a reader who asked by mistake
   can take it back from the same device.
+- **Under the default, a session new to the notebook waits the seven days too** (draft 3; the pick
+  for “Still open,” 101; not decided). There a sign-in alone can open the notebook, so “can open
+  the notebook” no longer tells the reader’s own device from a stolen sign-in. For seven days
+  after a session first opens a default notebook, its request to delete waits as one from a
+  session without the key does, and any device can cancel it.
 - **An account that has no notebook yet is deleted at once**, from any signed-in session: there is
   nothing to protect, and no device that could cancel.
 - **An account that never sets up a notebook is deleted by the service itself** (BVJ,
@@ -1298,7 +1849,9 @@ signed-in device:
   every holder, the device list, sessions, approvals, and sign-in methods, after revoking Apple’s
   refresh token (`appleid.apple.com/auth/revoke`). D1’s point-in-time history (Time Travel) keeps
   the account’s rows, plain and sealed alike, until they age out (30 days on the plan production
-  is to run on).
+  is to run on). **Under the default** (draft 3) those rows include the service’s holder, so until
+  they age out the service’s secret could still open that copy. With the option on, nothing LIT
+  has opens it.
 - **If Apple can’t be reached, the account stays, whole.** A token is never dropped unrevoked. A
   device that asked to delete at once is told to try again (`provider`); a request that is due is
   tried again every hour until Apple answers.
@@ -1307,7 +1860,8 @@ signed-in device:
 - **Every other device** finds out when it next reaches the service, removes its keys and session,
   keeps its own notebook, and says so. What it is told is `sign_in`, the same word a session that
   ran out gets: the service keeps nothing of a deleted account, not even that there was one, except
-  in the database’s backup history, for up to 30 days, where the notebook stays locked. A
+  in the database’s backup history, for up to 30 days, where the notebook stays sealed (under the
+  default, beside its spare key, as above). A
   device that saw a request to delete waiting knows why; one that didn’t learns it when its reader
   signs in again and finds an empty account (“Still open,” 71).
 - **The reader’s passkey stays where they keep it**, since LIT can’t delete it. The device says so,
@@ -1317,6 +1871,13 @@ signed-in device:
 
 ## When a reader loses every device
 
+**Under the default** (draft 3): sign in on a new device, and the notebook comes back (under “By
+the spare key”). Nothing else is needed, and nothing else helps: there is no recovery code. Then
+remove the lost devices, and take any that may be in someone else’s hands off the Apple or Google
+account too, since a device that can still sign in is handed the key again. A reader who can no
+longer sign in at all (the provider’s account is lost, and no other way in was added) is where a
+reader with the option on and neither a passkey nor the code is, below.
+
 **With a passkey that opens the notebook** (“follows my account”): sign in on a new device with the
 passkey, and the notebook comes back (under “By passkey”). Then remove the lost devices, as “What
 removing a device means” describes.
@@ -1324,8 +1885,8 @@ removing a device means” describes.
 **With the recovery code**: sign in on a new device, enter the code, and the notebook comes back
 (under “By recovery code”). Then remove the lost devices.
 
-**With neither, the sealed records on the service can’t be opened by anyone.** That is the cost of
-LIT being unable to read them. What may still be there:
+**With the option on and neither, the sealed records on the service can’t be opened by anyone.**
+That is the cost of LIT being unable to read them. What may still be there:
 - **An exported notebook file**, from any of the three (iOS IOS-81, Android F9, the website’s full
   backup).
 - **On Apple devices, iCloud**: a new iPhone or iPad restored from the reader’s iCloud gets its
@@ -1382,6 +1943,13 @@ Cloudflare’s own clock; deleting an account has run on a local database only, 
 counts exactly where the real one says it is approximate. **Production is prepared and not
 deployed.** What moved is under “Changed in step 4f,” and every choice is under “Still open,” 59
 to 73. **For BDR to confirm.**
+
+**The spare key is not built (draft 3, 2026-11-29; step SK3).** Everything it adds to this
+interface is in one subsection, “The spare key,” which says so at its head: one request, one kind
+of holder, and a few members and words. **Nothing else in this section was changed for it**, so
+outside that subsection every table, shape, and word is still what the service does today, and
+where a table here says “open” or “at least one holder,” the subsection says what the spare key
+adds.
 
 ### How a request is carried
 
@@ -1824,6 +2392,171 @@ DELETE /waiting
   session’s proof is forgotten with the key it was for, so a device that proved the old notebook’s
   first key is not open on the new one’s. The next `POST /notebook` sets up as a first device does.
 
+### The spare key
+
+**Not built: step SK3.** Everything in this subsection is draft 3’s, for BVJ to check and BDR to
+confirm (“Still open,” 94 to 110), and the service does none of it yet. **Every change the spare
+key makes to a request written elsewhere in this section is said here and nowhere else**, so the
+rest of the section is still exactly what the service does today. It is one request, one kind of
+holder, and the members and words listed at its end.
+
+**The service key, and whether a session is new, in `GET /account`:**
+
+```text
+GET /account
+  → { …,
+      "session": { "open": true, "device": "<uuid>" or null, "expires": "<time>",
+                   "new": null or "<the time it stops being new to the notebook>" },
+      "serviceKey": null or { "sk": 1, "public": "<65 bytes>" } }
+```
+
+- **`serviceKey`** is the service’s current key (under “The service’s holder”): the one a device
+  seals a service’s holder’s record to, today. It is `null` where the deployment holds none;
+  there a notebook can’t be at the default, and a service’s holder in any request is refused by
+  the rule `service_key`.
+- **`session.new`** is `null`, or the time until which this session is new to the notebook (under
+  “A session new to the notebook”). It is `null` for a session that isn’t open.
+
+**A holder of kind `service`**, wherever a request carries a holder in full:
+
+```text
+{ "id": "<uuid>", "kind": "service", "sk": 1,
+  "record": { "enc": "<65 bytes>", "ct": "<17 to 4,096 bytes>" },
+  "card": { "nonce", "ct" }, "keyring": { "enc", "ct" } }
+```
+
+It has no `credential`, and its `record` is an HPKE seal, where a recovery or passkey holder’s is
+`{ "nonce", "ct" }`. Each request that takes one makes the four checks under “The service’s
+holder” before it stores anything:
+
+| Request | What changes |
+|---|---|
+| `POST /notebook` | `holders` may hold one of kind `service`, which by itself is “at least one holder.” More than one is refused by the rule `one_service`. The four checks are made against the request’s `proofHash`, with `kid` 1 |
+| `POST /holders` | Kind `service` is how the option is turned off. It is refused `exists` with `what: "service"` if the notebook has a service’s holder that isn’t dead; a dead one is replaced by the new one in the same step. The four checks are made against the stored hash and the current `kid` |
+| `POST /notebook/key` | **A kept service’s holder’s new keyring is checked** (checks 3 and 4, against the request’s `proofHash` and the next `kid`), so a change of key that would leave the spare key unable to open the new key is refused whole. **Naming the service’s holder in `removeHolders` is how the option is turned on.** `newHolders` may hold one of kind `service`, checked as at setup. At most one service’s holder remains |
+| `GET /holders` | A service’s holder is answered as `{ "id", "kind": "service", "sk": 1, "dead": false }`, with no record and no keyring: no device can open either |
+| `GET /devices` | A service’s holder is answered as `{ "id", "kind": "service", "sk", "dead", "card", "added", "by" }`. A device’s `how` may be `service`. The answer gains `handed` (below) |
+| `POST /devices` | Naming the service’s holder as `holder` lists the device as added by `service`. Nothing else is checked: the proof shows the key, as it does for a device that came in through any holder |
+| `GET /sign-in` | `ways` is answered with Apple and Google first, then the passkey (BVJ, 2026-11-26), each only where it is on |
+
+- **`dead`** is true when the deployment holds no secret for the `sk` a holder’s record is sealed
+  to (under “The service’s holder,” “If a secret is lost”). A dead holder hands nothing over, and
+  wherever a rule asks whether the notebook has the service’s holder, a dead one counts as none.
+- **A refused holder** is `not_allowed`: by the rule `service_key` when its `sk` isn’t the current
+  one (the body carries `serviceKey`, so the device can seal again without another request), and
+  by the rule `service_holder` when a check fails, with `check`, its number from 1 to 4. Either
+  way nothing of the request is stored.
+
+**Handing over the keyring:**
+
+| Request | From | The service checks | Then |
+|---|---|---|---|
+| `POST /keyring/service` with the device’s id, its device key’s public half, its platform, and perhaps the token of the session the device last had | signed in, not open | the account has a notebook; the session signed in no more than ten minutes ago; the notebook has a service’s holder that isn’t dead; the device id has no entry; the session has asked for no other device id | The service opens its holder, seals the keyring to that public key, records the hand-over, and answers. The session is not open until it joins |
+
+```text
+POST /keyring/service   { "device": "<uuid>", "public": "<65 bytes>", "platform": "web",
+                          "was": "<the token of the session this device last had>" }
+  → { "holder": "<the service's holder's id>",
+      "keyring": { "kid": 2, "enc": "<65 bytes>", "ct": "<bytes>" } }
+```
+
+- **The checks run in the table’s order**, the session first, as everywhere. An open session is
+  refused by the rule `already_open`: a device that has the key has no spare key to ask for. An
+  account with no notebook is `no_notebook`. A sign-in more than ten minutes old is refused by the
+  rule `fresh_sign_in`: the device signs its reader in again. No live service’s holder is `gone`
+  with `what: "holder"`. A device id that has an entry is `exists` with `what: "device"`. A
+  second device id from one session is refused by the rule `one_device`.
+- **Ten minutes, counted from the sign-in that made the session.** A session that is signed in
+  and no more lasts 30 days, and a token kept that long (by a phone that signed in on the website
+  only to cancel a request, say) should not be able to fetch a key weeks later. A device asks
+  within seconds of signing in.
+- **`platform`** is 1 to 16 characters with no control character, the device’s own word, as in an
+  approval. It is kept with the record of the hand-over.
+- **`was`** may be left out. It is the 43 characters of the token of the session this device
+  last had (under “A session new to the notebook”). If it names a session the service remembers
+  for this account, the asking session takes that one’s standing, and the remembered one is
+  forgotten. One that names nothing is ignored and the request goes on, so a guess learns
+  nothing. It is never a way in: the session that sends it has already signed in.
+- **Asking again is answered again**, for the same device id and public key, since the first
+  answer may never have arrived. It writes nothing new.
+- **The keyring is sealed for this answer** with HPKE to `public`, as any sealed keyring is, and
+  carries the `kid` it was current at. If the key changes between the hand-over and the join,
+  `POST /devices` answers `old_key`, and the device asks again.
+- **There is no count by account**, on purpose. One hand-over is all a stolen sign-in needs, so a
+  count would stop nothing, and anyone with a stolen sign-in could use the count up and keep the
+  reader’s own new device out. What bounds it is the limit by address on beginning a sign-in,
+  the ten minutes, and one device for a session. What tells the reader is the record below.
+
+**The record of hand-overs, in `GET /devices`:**
+
+```text
+GET /devices
+  → { …, "handed": [ { "device": "<uuid>", "when": "<time>", "through": "google",
+                       "platform": "web" }, … ] }
+```
+
+The 20 newest for the account, oldest first, each kept for at most 90 days (under “The record of
+hand-overs”). `through` is the kind of the way in the session came through (`apple`, `google`,
+`passkey`; on the preview, also `preview`), as the service saw it. `device` may be an id that is
+on the device list, or one that never joined or has since left. The hourly run deletes what is
+older than 90 days.
+
+**A session new to the notebook** (the pick for “Still open,” 101; not decided). The service
+keeps, for each session, when it first became open on the account’s notebook, and whether it is
+one of the three kinds that are never new. For 90 days after a session ends it keeps the hash of
+its token, the entry it was attached to, and its standing, in two cases: the session ran out, or
+a session that is new removed its device while it wasn’t new itself. While the notebook has a
+service’s holder that isn’t dead, a session that is new is refused, by the rule `new_session`
+with `until` (the time it stops being new), when it sends:
+
+| Request | From a session that is new |
+|---|---|
+| `POST /notebook/key` that names the service’s holder in `removeHolders` | refused. Any other change of key is allowed |
+| `POST /holders` | refused |
+| `POST /ways/passkey/options`, `POST /ways/passkey`, `POST /ways/apple`, `POST /ways/google`, `DELETE /ways/<id>` | refused |
+| `POST /approvals/<id>/grant` | refused |
+| `DELETE /account` | **not refused: it waits**, as from a session that isn’t open. It carries `platform`, is recorded, and falls due in seven days (under “Waiting seven days”). Without `platform` it is `bad_request` |
+
+Everything else an open session may send, a new one may: `GET /rows`, `POST /rows`,
+`GET /devices`, `PUT` and `DELETE /devices/<id>`, a change of key that removes a device, and
+`DELETE /waiting`. The session is checked before the body, so `new_session` comes before any
+fault in what was sent, but for `POST /notebook/key`, whose body says whether the rule applies.
+**A session is marked as never new** when it sets the notebook up, when it accepts an approval,
+when it becomes open on a notebook that has no live service’s holder, and, with every other
+session then open, when a service’s holder is added. A replaced notebook forgets all of it, as
+it forgets every proof.
+
+**A session that is new attaches only to its own entry.** While the notebook has a live
+service’s holder, `POST /session/proof` from a session that is new, or that has not yet been
+open on this notebook, is accepted only for one of three device ids: the one the session is
+already attached to; the one it was handed the keyring for; or the one that a remembered session
+it names was attached to. Any other is refused by the rule `own_entry`, after the proof is
+checked. A device so refused makes a new device id and joins through the spare key.
+`POST /session/proof` takes `was` for this, with the same meaning as in `POST /keyring/service`:
+
+```text
+POST /session/proof   { "device": "<uuid>", "kid": 2, "proof": "<32 bytes>",
+                        "was": "<the token of the session this device last had>" }
+```
+
+**What a change of key does to the sessions it removes** depends on who makes it. From a session
+that isn’t new, each removed device’s sessions are deleted, as today, and so is every remembered
+session of that entry. From a session that is new, a removed session that isn’t new is ended and
+remembered, and one that is new is deleted. `DELETE /devices/<id>` and `DELETE /session` forget
+the sessions they end.
+
+**The new words.** `not_allowed` gains the rules `service_key` (with `serviceKey`),
+`service_holder` (with `check`), `one_service`, `fresh_sign_in`, `one_device`, `new_session`
+(with `until`), and `own_entry`; `already_open` now also refuses `POST /keyring/service` from an
+open session. `exists` may carry `what: "service"`. A holder’s `kind` and a device’s `how` may be
+`service`. Two requests may carry `was`. The answers gain `serviceKey`, `session.new`, `sk`,
+`dead`, and `handed`. A client built to “a
+client ignores a member of an answer that it doesn’t know” reads the new members already; **a
+client that meets a holder `kind` or a device `how` it doesn’t know shows it as unknown and
+changes nothing because of it**, which every client should do from now on. At a change of key it
+keeps such a holder if its card opens, and seals the new keyring to the card’s `public`, as for
+a holder it knows.
+
 ### How often a client may ask
 
 The service counts requests **by the address they come from**, in three counts:
@@ -2208,6 +2941,10 @@ carried no Turnstile token, one that isn’t text of 1 to 2,048 characters, one 
 refused, or, from Audit 9, one made on a host that isn’t the deployment’s own: get a new token
 from the widget and ask again).
 
+**From draft 3, not built** (under “The spare key”): `not_allowed` gains the rules `service_key`,
+`service_holder`, `one_service`, `fresh_sign_in`, `one_device`, and `new_session`, and `exists`
+may carry `what: "service"`.
+
 **“Conflict” is not a refusal**: it is one row’s answer inside a `POST /rows` that was answered
 200 (above). **“Waiting” is not a refusal either**: a request that must wait is answered 200 with
 `waiting`, and every session reads it in `GET /account`. The
@@ -2223,6 +2960,16 @@ preview’s way in adds one word of its own, `preview_secret` (401).
 - **The passphrase lock** for a shared computer, and **“Connect your phone”** (both under “Where
   each client keeps its keys” and “The link”), after February 10.
 - **A post-quantum key exchange**, when all three platforms have one.
+- **A device’s own proof**, so that a session can attach only to the device whose key it holds.
+  The key proof shows the notebook’s key and not the device’s, so a session that has the key and
+  isn’t new can attach to any listed device’s entry. Draft 3 keeps a session that is new to its
+  own entry by the token of the device’s last session (under “A session new to the notebook”). A
+  signature by the device’s signing key over a challenge from the service would do it for every
+  session, and needs the service to know each device’s public key, which today is inside its
+  card.
+- **Telling a reader at once** that a new device opened their notebook, by a push notification.
+  Today a device says so when it is next opened: no client has push for this, and the service
+  keeps no address to write to.
 
 ## Sheet links
 
@@ -2326,6 +3073,36 @@ signs, it verifies.
 - **Randomness.** The file fixes every random input. That a client’s own nonces, keys, and codes
   come from the platform’s random source is for its own review.
 
+**Version 5, for the spare key (step SK2; not built).** The reference, the file, and the table
+above are version 4, which knows two kinds of holder: the reference refuses a holder record of
+any other kind. Version 5 adds the third and changes no value of version 4. As planned:
+
+- **A group `serviceHolder`**: a service key pair with its `sk`, a holder record of kind
+  `service`, the sender key of its seal, the keyring sealed to the holder, and a proof’s hash.
+  Expected: the sealed record (`enc` and `ct`), its opening with the service key’s private half,
+  and the keyring accepted. Refused, with the number of the check that stops it: the wrong
+  service key, and a changed byte; a record of another kind, another id, another notebook, or
+  another `sk`; a `public` that isn’t `d`’s; a keyring whose `current` isn’t the `kid` given, that
+  names another notebook, that lacks the anchor’s key, or that holds other bytes for it; and a
+  current key whose proof doesn’t hash to the hash given. These are the service’s four checks,
+  and the service’s own tests run them. A client only ever seals this record, so each client
+  checks its seal by opening it with the vector’s private half, in its tests alone.
+- **A holder card of kind `service`** in `holderCard`, and the label `lit-notebook/1 service` in
+  the file’s list of labels.
+- **A group `handOver`**: a keyring as the service seals it to a device’s public key, with the
+  `kid` the answer names. Expected: accepted by a device that holds nothing, and by one that
+  holds older keys. Refused: another notebook, a `current` that isn’t the answer’s `kid`, and,
+  for a device that holds keys, each of the three checks under “The keyring.”
+- **More of `walkthrough`**: a first device under the default, a second handed the keyring, the
+  option turned on (a new key, the service’s holder removed, a recovery code made), the option
+  turned off again (a service’s holder added, the key unchanged), and a service key replaced (a
+  record sealed again, from key 1 to key 2).
+- **No new word in `refusals`** is expected: a service’s holder that fails is refused by the
+  number of its check, as any holder is.
+
+The table’s rows are held to the file by `test/desk-crypto.test.js`, so they change with the file,
+in SK2, and not before.
+
 ## Departures from earlier documents
 
 1. **The reader chooses whether the key follows their account, and a passkey carries it.** BDR’s
@@ -2348,12 +3125,17 @@ signs, it verifies.
    once; further apart, once the slower clock reaches the stamp, the faster clock’s edit winning;
    and an exact tie in `modified`, which differing clocks make likely, is settled only by `rev`.
 5. **Passkeys are part of the launch**, where the call had them “if the schedule holds.”
+6. **The service holds a key by default** (draft 3). The call of 2026-11-23 chose end-to-end
+   encryption at launch, and BDR’s rule of 2026-10-07 was that LIT must hold nothing that opens a
+   reader’s notes. Since 2026-11-26 (BVJ, on BDR’s proposal of 2026-11-25) that is each reader’s
+   option, and by default the service keeps a spare key (“The service’s holder”). The privacy
+   page’s sentence changes with it, in step SK5.
 
 ## Order of work
 
 The plan is `STUDY-DESK.md`, “Order of work,” 4, steps 4a to 4l. What this file is to each:
 
-1. **4a, this draft.** BDR’s Claude reviews it, and BDR confirms or changes the calls marked “for
+1. **4a, draft 2.** BDR’s Claude reviews it, and BDR confirms or changes the calls marked “for
    BDR to confirm.” Answers go in `STUDY-DESK-FOR-THE-APPS.md`, under “Waiting to hear from the
    apps.”
 2. **4b, the reference and the vectors** (under “The test vectors”), by BVJ’s side. **Built
@@ -2373,6 +3155,20 @@ The plan is `STUDY-DESK.md`, “Order of work,” 4, steps 4a to 4l. What this f
 7. **Both apps build against the vectors and the preview service** (IOS-108, NB15) with sign-in
    (IOS-106, NB13), in January.
 8. **4l, the private beta**, where the passkey paths are tried on real Apple and Google accounts.
+
+**The spare key** (BVJ, 2026-11-26) is five more steps in the same plan (“Order of work,” 4, “The
+spare key”), each a pull request of its own, in this order, and each before accounts open:
+
+9. **SK1, draft 3 of this file** (2026-11-29): words only. BVJ checks it, and BDR’s Claude reviews
+   it before the freeze. Answers go in `STUDY-DESK-FOR-THE-APPS.md`, by the numbers 94 to 110.
+10. **SK2, the reference and vectors version 5** (under “The test vectors”).
+11. **SK3, the service**: the service key, its holder and the four checks, the hand-over, the
+    record of hand-overs, and what BVJ decides for 100 and 101. BVJ types the secret for the
+    preview first. Its merge redeploys the preview the apps build against.
+12. **SK4, the website**: setup under the default, joining by the spare key, the option on and
+    off, the announcements, and Apple and Google first on the sign-in page.
+13. **SK5, the words**: `/privacy`, the Terms, the help page, and each page’s own lines, true at
+    each setting, after Fable’s research on the lawyer questions.
 
 ## Where this came from
 
@@ -2396,6 +3192,12 @@ The plan is `STUDY-DESK.md`, “Order of work,” 4, steps 4a to 4l. What this f
 - For step 4b: RFC 5869, RFC 4231, RFC 9180 and the CFRG’s full vector file for it, and Project
   Wycheproof’s AES-GCM cases, each read on 2026-11-23 and named with its address in
   `test/fixtures/published-crypto-vectors.json`.
+- For draft 3: BDR’s proposal of 2026-11-25, “Synced notes: three privacy levels”; BVJ’s decision
+  of 2026-11-26 and the plan’s steps SK1 to SK5 (`STUDY-DESK.md`, “Decisions,” 2026-11-26, and
+  “Order of work,” 4, “The spare key”); and BDR’s answer to ask 23 on 2026-11-27
+  (`STUDY-DESK-FOR-THE-APPS.md`). The seal is RFC 9180’s, as every HPKE seal here is. Apple’s
+  Stolen Device Protection is named only as the plan names it, for its hour’s wait; its
+  documentation was not read for this draft.
 
 ## Changed since draft 1
 
@@ -2883,26 +3685,102 @@ changed.**
 5. **A limit in characters counts UTF-16 code units** (“How values are spelled”), as the service
    always has.
 
+## Changed for the spare key
+
+Draft 3 (2026-11-29; the plan’s step SK1) writes in BVJ’s decision of 2026-11-26: a spare key by
+default, and “End-to-end encryption” as each reader’s option (`STUDY-DESK.md`, “Decisions,” that
+day). **It is words only.** The reference and the vectors are still version 4, the service and the
+website are as they were, and nothing here is built until steps SK2 to SK5. **Nothing of draft 2
+is taken away**: with the option on, every key, holder, check, and request is draft 2’s. What BVJ
+decided is in the list at the top. Each choice this draft made to carry it out is marked **(a
+choice)** and has a number under “Still open,” 94 to 110, with a pick, for BVJ to check and then
+BDR to confirm. **Two are not decided** and were put to BVJ on 2026-11-29 (100 and 101).
+
+1. **A third kind of holder, the service’s** (“The service’s holder”): a holder like the others,
+   whose record is sealed with HPKE to a key of the service’s own, named by an id, `sk`. One new
+   label, `lit-notebook/1 service`. **(a choice)**: the sealing, and that the holder has a key
+   pair of its own (94); the service key’s id, its secret’s name, how it is replaced, and what
+   happens if it is lost (95).
+2. **The service checks its holder when it is written and at each change of key** (“The service’s
+   holder”), by opening it and comparing the key proof. **(a choice)** (96)
+3. **“The spare key, and ‘End-to-end encryption’” is new**: what the setting is (whether the
+   notebook has the service’s holder, read from the cards), what a client does under the default,
+   and turning the option on and off. **(a choice)**: that the setting is read and never stored
+   (105); a new recovery code every time the option is turned on (103); that turning it off
+   removes nothing (104); no recovery code and no passkey holder under the default, and what
+   becomes of ones left from before (106).
+4. **A new device under the default asks the service for the keyring** (“By the spare key”), in one
+   new request, `POST /keyring/service`, answered sealed to the device’s own key. **(a choice)**:
+   the request and what the service checks first, the ten minutes above all (97); that the
+   device then joins as through any holder (99).
+5. **The service keeps a record of each hand-over** (“The record of hand-overs”), which every
+   device announces and no session can remove. **(a choice)** (98)
+6. **What a stolen sign-in may read under the default: everything, at once, with that notice**
+   (“What this protects, and what it doesn’t”). **Not decided**: the pick put to BVJ, beside a
+   wait and a yes from another device (100).
+7. **“A session new to the notebook” is new**: for seven days after it first opens a notebook
+   that has the service’s holder, a session can’t turn the option on, add a holder, change the
+   ways in, approve a device, or delete the account at once. Two rules stand behind it: a new
+   session attaches only to its own device entry, and a device that a newcomer removes keeps its
+   standing, which it shows by the token of its last session (`was`). It is how “The key proof,”
+   the seven days, and “Removing a device” are rewritten for a session that can get the key by
+   signing in. **Not decided**: the pick put to BVJ (101).
+8. **“The short version” and “What this protects, and what it doesn’t” are rewritten** for three
+   settings, with a table, and say what holds at each. New among what isn’t protected: whoever
+   can sign in as the reader, under the default; what the service could already open, once the
+   option is turned on; and a new device with nothing to check against.
+9. **“The key proof”** says what the proof still does when the service can make it.
+10. **“Where the key lives,” “Setting up the first device,” “Adding a device,” “Sign-in,” “Removing
+    a device, and changing the key,” “A new recovery code,” “Deleting the account,” and “When a
+    reader loses every device”** each say what differs under the default. Setup under the default
+    asks nothing and shows one line (102). The removal screen has a third wording, for the
+    default (107).
+11. **“What the service holds”** lists the service key, the service’s holder, the record of
+    hand-overs, and what is kept for a session, and no longer says the service holds no notebook
+    key: with the option on it holds none it can open.
+12. **“The service’s interface” has one new subsection, “The spare key,”** which holds every
+    change to a request: the new one, the holder’s shape in a request and in an answer,
+    `serviceKey` and `session.new` in `GET /account`, `handed` in `GET /devices`, a device’s `how`
+    of `service`, `was` in two requests, the order of `GET /sign-in`, and seven new rules. Nothing
+    else in that section
+    changed, so it is still what the service does today. **(a choice)**: the words (109), and
+    the order of sign-in as the service answers it (108).
+13. **“The test vectors”** says what version 5 will add (110). Its table is version 4’s, since the
+    root’s tests hold the table to the file.
+14. **The decided list, “Order of work,” “Later,” and “Where this came from”** are brought up to
+    date, and “Still open,” 1 to 3, 7, 11, 15, and 85 each say what the spare key changes for
+    them.
+
+**What did not change**: the record format; how a record, a card, a keyring, or a recovery or
+passkey holder is sealed; an approval; the recovery code and the passkey; every request the
+service has today, in its path, body, answer, and words; and every vector.
+
 ## Still open
 
 **For BDR to confirm**, since each changes what the apps build. The first six are BVJ’s calls of
-2026-11-23; the rest were made in writing this draft. **BVJ was walked through those later that
+2026-11-23; the rest were made in writing draft 2. **BVJ was walked through those later that
 day and said yes to all nine**, so 1 to 15 now wait on BDR alone:
 
-1. Passkeys carry the key at launch, and are part of the launch.
+1. Passkeys carry the key at launch, and are part of the launch. **Since 2026-11-26: with
+   “End-to-end encryption” on.** Under the default a passkey signs in and holds nothing (106).
 2. The reader’s choice of where the key lives, on every platform, with “follows my account” first.
+   **Since 2026-11-26: inside the option.**
 3. A recovery code offered where a passkey holds the key, and required elsewhere. **Changed by
-   BVJ on 2026-11-24: made at every setup, with no question (85).**
+   BVJ on 2026-11-24: made at every setup, with no question (85).** **Since 2026-11-26: at every
+   setup with the option on, and none under the default.**
 4. The signing key: P-256, in the card, unchecked in version 1.
 5. Two groups typed back, seven days, the second way in, `deletedAt` kept.
 6. BVJ’s side builds the service, and the apps review it.
-7. **The key proof**, and that the service gives records only to an open session.
+7. **The key proof**, and that the service gives records only to an open session. Under the
+   default the service could make the proof itself, and “The key proof” says what it still does
+   there (draft 3).
 8. **Only a synced passkey with a working PRF is a holder.** Windows Hello and security-key
    passkeys sign in and hold nothing.
 9. **The PRF’s input is fixed**, so signing in and opening take one prompt.
 10. **Holders have cards**, and the choice of where the key lives is whether a passkey holder
     exists, not a stored setting.
 11. **A notebook always has a holder**: the service refuses a change of key that would leave none.
+    The service’s holder counts as one (draft 3), so a notebook at the default may have it alone.
 12. **“Replace my passkey” and “Switch to this device only”** on the screen that removes a device,
     under “follows my account.”
 13. **A device makes its own id**; an approval is accepted by the new device; a removed device
@@ -2916,7 +3794,8 @@ day and said yes to all nine**, so 1 to 15 now wait on BDR alone:
     holds wins such a tie, **which BVJ has not decided**; a client would apply it to a row from
     `GET /rows` and to the row a `conflict` answers with.
 15. **Adding or removing a way to sign in needs a session that has proved the key**, once the
-    account has a notebook.
+    account has a notebook. Under the default a stolen sign-in can prove the key, so that alone no
+    longer stops it: see 101 (draft 3).
 
 **Answered by BVJ on 2026-11-23**, and kept here under their numbers:
 
@@ -3388,7 +4267,9 @@ Changing one before the freeze is cheap. The numbers go on from 73:
     whether a reader under “follows my account” might go on without them: “No, they shouldn’t
     skip adding the two number groups”). So “They can just choose not to use it” is about
     whether the reader ever uses the code, not about confirming it: every reader is shown one
-    and proves they kept it, as “Setting up the first device,” step 5, already says.
+    and proves they kept it, as “Setting up the first device,” step 5, already says. **Since
+    2026-11-26 this holds with “End-to-end encryption” on.** Under the default no setup makes a
+    code (BVJ; BDR agreed on 2026-11-27).
 86. **Turnstile checks only a request that carries an `Origin` header.** The design is Claude’s
     (2026-11-24), **for BDR to confirm**; BVJ’s word was “yes to Turnstile” on the website’s
     sign-in page (68). Where the deployment holds both `TURNSTILE_SITE_KEY` and
@@ -3488,3 +4369,143 @@ Changing one before the freeze is cheap. The numbers go on from 73:
     holder record’s `public` is checked against `d` at step 2, not left to the platform’s key
     import. Kotlin’s `==` on strings compares code units, so ids are already compared without
     normalization.
+
+**From draft 3 (the spare key; step SK1, 2026-11-29), for BVJ to check and then BDR to confirm.**
+What BVJ decided on 2026-11-26, and the four points BDR agreed to on 2026-11-27, are in the
+decided list at the top and are not open. Writing them in forced a choice in each of these. Each
+has a pick, the draft is written to it, and none is built, so changing one now changes words
+only. **Two were put to BVJ on 2026-11-29 and are not decided** (100 and 101). The numbers go on
+from 93:
+
+94. **The service’s holder is a holder with a key pair of its own, its record sealed with HPKE to
+    the service key** under the label `lit-notebook/1 service` (“The service’s holder”). The two
+    other ways weighed are there: the keyring sealed straight to the service key, and a device
+    sending the holder’s private key for the service to wrap. **The pick**: as written, since the
+    service’s secret can then be replaced with no device’s help, and no key crosses in a
+    request. **For BDR**: each app seals one more HPKE message, to a public key it reads from
+    `GET /account`. Nothing in its cryptography is new.
+95. **The service key has an id, `sk`; its secret is `SERVICE_KEY_<sk>`; the service moves its
+    records to a new key by itself; and a holder whose secret is lost is “dead”** and is replaced
+    by any device that has the key (“The service’s holder”). BVJ decided that the secret is a
+    Worker secret, typed at Wrangler’s prompt and named in `DISASTER-RECOVERY.md`; the id, the
+    name, and the two procedures are this draft’s. **The pick**: as written. **For BVJ**: whether
+    the secret is replaced on a schedule or only for a reason (the pick: only for a reason, since
+    each replacement is a time when two secrets exist), and whether a copy is kept offline (the
+    plan’s step SK3 asks). **For BDR**: an app that finds its notebook’s service’s holder `dead`
+    makes a new one.
+96. **The service opens and checks its holder whenever one is written, and at each change of key
+    that keeps one** (“The service’s holder”), and refuses the request if a check fails. **The
+    pick**: as written. Without it, a spare key that doesn’t open is found out on the day a reader
+    with no recovery code needs it. The cost is that the service’s code holds the notebook’s key
+    in memory at those moments as well as at a hand-over. The other way: the service stores what
+    it is sent, as it does for the reader’s own holders, and finds a bad one only when it tries
+    to hand it over.
+97. **The hand-over is one request, `POST /keyring/service`, answered only to a session that
+    signed in no more than ten minutes ago, isn’t open, and has asked for no other device** (“By
+    the spare key”; “The service’s interface,” “The spare key”). The answer is the keyring,
+    sealed to the device’s own key. **The pick**: as written, with no count by account. **For
+    BVJ**: the ten minutes. Shorter is safer against a session token kept and used later, and
+    costs a slow reader a second sign-in. **For BDR**: each app asks within seconds of signing
+    in, and signs its reader in again on `fresh_sign_in`.
+98. **The service keeps a record of each hand-over that no session can remove**: the newest 20,
+    for 90 days, told to every open session (“The record of hand-overs”). **The pick**: as
+    written. Without it a session that joins, reads, and signs itself out leaves nothing for the
+    reader’s devices to announce, and the “main warning” of BVJ’s decision would say nothing.
+    **For BVJ**: the 20 and the 90 days. **For BDR**: each app announces each hand-over it
+    hasn’t announced yet, as it announces a new device, and remembers which it has (the device
+    id and the time are enough).
+99. **A device that was handed the keyring joins as through any holder**: `POST /devices`, naming
+    the service’s holder, listed as added by `service` (“By the spare key”). The hand-over and
+    the join are two requests, so the join is the one every device already makes, and the device
+    checks the keyring before it joins. **The pick**: as written. The other way is one request
+    that hands over and joins at once: one round trip fewer, and no chance for the device to
+    refuse a keyring that fails its checks.
+100. **What a stolen Apple or Google sign-in may read under the default. Put to BVJ on
+     2026-11-29; not decided.** Three ways:
+     - **(a) It is handed the key at once**, as the reader’s own new device is, and every device
+       of the reader’s says so, from the record of hand-overs.
+     - **(b) It waits** (an hour, say, which the plan names as what Apple’s Stolen Device
+       Protection uses) whenever another device of the account has been active lately, so that
+       the reader’s devices can say so first. A reader with no other device waits nothing.
+     - **(c) It needs a yes from a device that has the key**, whenever one has been active
+       lately.
+
+     **The pick: (a).** BVJ chose the default so that the notes appear on a new device “with no
+     code and no approval.” (c) is an approval again. (b) makes every reader wait on every new
+     device in order to slow a rare thief, who only has to wait too: no client has a way to
+     reach a reader whose other devices are closed, so the hour passes unseen unless the reader
+     happens to open one. What (a) rests on is the notice, the rule in 101, the reader’s own
+     Apple or Google account’s protections, and the option. The draft is written to (a); (b) or
+     (c) would change “By the spare key” and one check of `POST /keyring/service`.
+101. **What a stolen sign-in may change under the default: “a session new to the notebook.” Put
+     to BVJ on 2026-11-29; not decided.** Draft 2 kept a stolen sign-in from changing anything
+     because it couldn’t get the key. Under the default it can, and with the key it could do
+     everything a device may: turn “End-to-end encryption” on while keeping only itself, which
+     would lock the reader out of their own synced notes for good; add a way to sign in and
+     stay; or delete the account at once. Four ways:
+     - **(a) No rule.** The simplest to build and to explain. The reader has the notice and
+       nothing else.
+     - **(b) The rule as written** under “A session new to the notebook”: for seven days after
+       it first opens a default notebook, a session can’t turn the option on, add a holder, add
+       or remove a way to sign in, approve a device, or delete the account at once. Two rules
+       stand behind it, so that a newcomer can’t get around it by removing the reader’s devices
+       or by taking over their entries: a new session attaches only to its own entry, and a
+       device that a newcomer removes keeps its standing.
+     - **(c) The same, for a shorter time** (a day, say): less waiting for a reader on a new
+       device, and less time for a reader to notice.
+     - **(d) Only the two that can never be mended**: turning the option on, and deleting the
+       account. A newcomer could still add a way in of its own.
+
+     **The pick: (b).** Seven days is BVJ’s number for the same danger. Its cost is real and is
+     said there: for a week after signing in on a new device, those five things are done from
+     an older device, or wait. **For BVJ**: the rule or not; the seven days; the five. **For
+     BDR**: what each app says to a reader who meets `new_session` (the website’s words are step
+     SK5’s; the sense is “You can do this from a device you’ve used longer, or here after
+     [date]”); and that each app keeps the token of its last session until it has opened the
+     notebook again or its reader signs it out, sends it as `was`, and on `own_entry` joins as
+     a new device.
+102. **Setup under the default asks nothing and shows one line about the option** (“Setting up
+     the first device”). BVJ decided the line (2026-11-26; BDR agreed on 2026-11-27), and its
+     words are step SK5’s. This draft’s part: the device makes the service’s holder and no other;
+     a reader who chooses the option before the notebook is made sets up exactly as draft 2 had
+     it; and where `serviceKey` is null a device sets up with the option on. **For BDR to
+     confirm.**
+103. **Turning the option on always makes a new recovery code**, and removes a recovery holder
+     left from an earlier time (“Turning the option on”). **The pick**: as written. The other way
+     keeps an old code if the notebook has one. But the reader may no longer have it, the
+     option’s promise rests on it, and the change of key that turns the option on carries a new
+     one at no cost.
+104. **Turning the option off removes nothing** (“Turning it off”): the recovery code and any
+     passkey holder keep working. BVJ decided that the key doesn’t change. **The pick**: as
+     written, since removing a holder is a change of key. A reader who wants one gone removes it
+     as any holder is removed.
+105. **The setting is read from the holder cards and stored nowhere** (“The spare key, and
+     ‘End-to-end encryption’”), as “follows my account” is (10). **The pick**: as written, since
+     the service then can’t turn the option off for a notebook that has it on: it can’t make a
+     card that opens. **For BDR**: each app reads the setting this way, and never from a member
+     of an answer.
+106. **Under the default no client offers a recovery code or makes a passkey holder**, and ones
+     left from a time the option was on keep working until the reader removes them (“Under the
+     default”). BVJ decided that setup under the default makes no code (BDR agreed). **The pick**
+     for the rest: as written. The other way lets a default reader add a code as a second way
+     back. It was left out because under the default a code helps only if the service’s secret
+     is lost, and a reader who wants a way back that doesn’t rest on LIT has the option for
+     that. **For BVJ.**
+107. **The removal screen has a third wording, for the default** (“What removing a device means,
+     under each choice”), and offers “Turn on end-to-end encryption” for a device the reader no
+     longer trusts. **For BVJ**, as 16 was: the words.
+108. **`GET /sign-in` answers `ways` with Apple and Google first, then the passkey** (“The
+     service’s interface,” “The spare key”). BVJ decided the order a reader sees (2026-11-26;
+     BDR agreed). **The pick**: the service answers in that order, so a client that shows them
+     as answered needs no order of its own. **For BDR**: or each client orders them itself, and
+     the service’s order means nothing.
+109. **The new words and members** (“The service’s interface,” “The spare key”): the rules
+     `service_key`, `service_holder`, `one_service`, `fresh_sign_in`, `one_device`,
+     `new_session`, and `own_entry`; `what: "service"`; a holder’s `kind` and a device’s `how`
+     of `service`; `was` in two requests; and `serviceKey`, `session.new`, `sk`, `dead`, and
+     `handed` in answers. **For BDR to confirm**
+     before step SK3 builds them, and that each app shows a `kind` or a `how` it doesn’t know as
+     unknown, changes nothing because of it, and keeps such a holder at a change of key. An app
+     that removed a holder it didn’t know would turn the option on without being asked.
+110. **Vectors version 5** (“The test vectors”), step SK2, and what it adds. **For BDR**: say if
+     an app needs a case that isn’t listed there, before SK2 is built.
