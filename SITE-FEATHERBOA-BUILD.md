@@ -4097,7 +4097,8 @@ with its last commit when done; never delete a line.
   laid out again since, 9d83b12c; the paper's notes, key terms, and foot
   drawn on the page, with its line heights and print's orphans and
   widows, its breaks checked against PDFs, 330e4d72, and its record in the
-  commit after; queue Q340 to Q345)
+  commit after; typing in a part one undo step again, 163279e6, with
+  SH-39, ST-25, and ST-27 checked in the commit after; queue Q340 to Q345)
 - [ ] Phase 12: The Greek in Study
 - [ ] Phase 13: First visit, signing in, status, small screens, and the tours
 - [ ] Phase 14: The launch switch
