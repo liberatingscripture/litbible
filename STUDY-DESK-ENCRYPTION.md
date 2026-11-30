@@ -1,6 +1,7 @@
 # Encryption for the synced notebook (draft 3)
 
-**Status: draft 3, 2026-11-29, for BVJ to check and BDR to review. It adds the service’s holder:
+**Status: draft 3, 2026-11-29, checked by BVJ (2026-11-29 and 11-30) and answered by BDR
+(2026-11-29), with the apps’ sentences and vectors still to write in. It adds the service’s holder:
 the spare key BVJ chose on 2026-11-26 (BDR’s level 2), with “End-to-end encryption” as each
 reader’s option. Nothing of the spare key is built.** The reference and the vectors are still
 version 4 and the service is still draft 2’s, so each knows two kinds of holder and not the third.
@@ -12,7 +13,11 @@ listed under “Changed for the spare key,” and each choice the draft made has
 “Still open,” from 94, with a pick, for BVJ and then BDR. **Two were put to BVJ on 2026-11-29,
 and BVJ took the pick for each** (“Yes, both picks”): what a stolen Apple or Google sign-in may
 read under the default (100), and what it may change (101). Both are in the decided lists below,
-and both are for BDR to confirm. BVJ has not gone through the other picks.
+and both are for BDR to confirm. **BVJ took every other pick as written on 2026-11-30** (“yes”):
+94 to 99 and 102 to 110, with the numbers in them. One question in 95 stays open, whether a copy
+of the service’s secret is kept offline, which step SK3 asks. BDR answered the same picks on
+2026-11-29 (`STUDY-DESK-FOR-THE-APPS.md`, ask 24), and the sentences and vectors the apps asked
+for then are not written in yet.
 
 **Draft 2 (2026-11-23) is what everything built so far was built to, and it still holds for a
 reader who turns the option on**: with “End-to-end encryption” on, the keys, the holders, the
@@ -839,7 +844,8 @@ places before the day it matters.
 
 #### The service’s holder
 
-**New in draft 3, not built, and for BVJ to check and BDR to confirm** (“Still open,” 94 to 96).
+**New in draft 3 and not built; BVJ took its picks on 2026-11-30, and BDR said “OK as written”
+on 2026-11-29** (“Still open,” 94 to 96).
 It is the spare key of BVJ’s decision of 2026-11-26: a holder whose record the service can open,
 with a secret of its own, so that the service can hand the keyring to a device whose reader has
 signed in. A notebook has at most one. A notebook that has one is at the default, and one that has
@@ -2405,8 +2411,9 @@ DELETE /waiting
 
 ### The spare key
 
-**Not built: step SK3.** Everything in this subsection is draft 3’s, for BVJ to check and BDR to
-confirm (“Still open,” 94 to 110), and the service does none of it yet. **Every change the spare
+**Not built: step SK3.** Everything in this subsection is draft 3’s (“Still open,” 94 to 110,
+whose picks BVJ took on 2026-11-29 and 2026-11-30, and BDR answered on 2026-11-29), and the
+service does none of it yet. **Every change the spare
 key makes to a request written elsewhere in this section is said here and nowhere else**, so the
 rest of the section is still exactly what the service does today. It is one request, one kind of
 holder, and the members and words listed at its end.
@@ -3706,7 +3713,8 @@ is taken away**: with the option on, every key, holder, check, and request is dr
 decided is in the list at the top. Each choice this draft made to carry it out is marked **(a
 choice)** and has a number under “Still open,” 94 to 110, with a pick, for BVJ to check and then
 BDR to confirm. **Two were put to BVJ on 2026-11-29, and BVJ took the pick for each** (100 and
-101).
+101). **BVJ took the rest as written on 2026-11-30** (“yes”), save 95’s question of an offline
+copy, which is step SK3’s.
 
 1. **A third kind of holder, the service’s** (“The service’s holder”): a holder like the others,
    whose record is sealed with HPKE to a key of the service’s own, named by an id, `sk`. One new
@@ -3803,9 +3811,9 @@ day and said yes to all nine**, so 1 to 15 now wait on BDR alone:
     whose clocks differ must still agree on which edit wins. **Added 2026-11-24** (merge vectors
     version 9; the format’s “Clocks,” “Two devices whose clocks differ”). It found one thing the
     interface has to carry: when clocks differ, two devices can stamp the same `modified` on
-    different edits, and only `rev` can settle that. The format proposes that the row the service
-    holds wins such a tie, **which BVJ has not decided**; a client would apply it to a row from
-    `GET /rows` and to the row a `conflict` answers with.
+    different edits, and only `rev` can settle that. The row the service holds wins such a tie
+    (the format’s “Clocks”; **BVJ, 2026-11-30: “yes,”** and BDR chose the same on 2026-11-29); a
+    client applies it to a row from `GET /rows` and to the row a `conflict` answers with.
 15. **Adding or removing a way to sign in needs a session that has proved the key**, once the
     account has a notebook. Under the default a stolen sign-in can prove the key, so that alone no
     longer stops it: see 101 (draft 3).
@@ -4051,7 +4059,8 @@ numbers go on from 58:
     ones: the device that asked has to see its own request, and a thief who learns that a
     request is waiting learns nothing they can use. For the apps: the notice a device shows
     (“a request to delete this account was made on … from …, and will be carried out on …”) is
-    built from these six. **Not yet answered by BVJ** (2026-11-24); BDR’s view is asked too.
+    built from these six. **BVJ, 2026-11-30: “yes.”** BDR said on 2026-11-29 that the six facts
+    are enough.
 63. **`replaced`, in `GET /account`**: when the notebook was last replaced, and the `platform` and
     `through` of the request. It is how a device that held the old notebook tells its reader
     “when, and from what kind of device.” It is kept until the notebook is replaced again. **BVJ checked, 2026-11-24: “yes.”** BDR still confirms.
@@ -4383,12 +4392,16 @@ Changing one before the freeze is cheap. The numbers go on from 73:
     import. Kotlin’s `==` on strings compares code units, so ids are already compared without
     normalization.
 
-**From draft 3 (the spare key; step SK1, 2026-11-29), for BVJ to check and then BDR to confirm.**
+**From draft 3 (the spare key; step SK1, 2026-11-29), checked by BVJ on 2026-11-30.**
 What BVJ decided on 2026-11-26, and the four points BDR agreed to on 2026-11-27, are in the
 decided list at the top and are not open. Writing them in forced a choice in each of these. Each
 has a pick, the draft is written to it, and none is built, so changing one now changes words
-only. **Two were put to BVJ on 2026-11-29, and BVJ took the pick for each** (100 and 101); BVJ
-has not gone through the others. The numbers go on from 93:
+only. **Two were put to BVJ on 2026-11-29, and BVJ took the pick for each** (100 and 101).
+**BVJ took every other pick as written on 2026-11-30** (“yes”), with the numbers in them: the
+ten minutes (97), the 20 and the 90 days (98), and the words (107). Only 95’s question of an
+offline copy is left, for step SK3. **BDR answered 94 to 109 on 2026-11-29**, “OK as written,”
+and both apps answered 101, 109, and 110 with sentences and six vectors to add
+(`STUDY-DESK-FOR-THE-APPS.md`, ask 24); those aren’t written in yet. The numbers go on from 93:
 
 94. **The service’s holder is a holder with a key pair of its own, its record sealed with HPKE to
     the service key** under the label `lit-notebook/1 service` (“The service’s holder”). The two
@@ -4401,10 +4414,10 @@ has not gone through the others. The numbers go on from 93:
     records to a new key by itself; and a holder whose secret is lost is “dead”** and is replaced
     by any device that has the key (“The service’s holder”). BVJ decided that the secret is a
     Worker secret, typed at Wrangler’s prompt and named in `DISASTER-RECOVERY.md`; the id, the
-    name, and the two procedures are this draft’s. **The pick**: as written. **For BVJ**: whether
-    the secret is replaced on a schedule or only for a reason (the pick: only for a reason, since
-    each replacement is a time when two secrets exist), and whether a copy is kept offline (the
-    plan’s step SK3 asks). **For BDR**: an app that finds its notebook’s service’s holder `dead`
+    name, and the two procedures are this draft’s. **The pick**: as written. **BVJ, 2026-11-30**:
+    the secret is replaced only for a reason, never on a schedule, since each replacement is a
+    time when two secrets exist. **Still BVJ’s, for step SK3**: whether a copy is kept offline.
+    **For BDR**: an app that finds its notebook’s service’s holder `dead`
     makes a new one.
 96. **The service opens and checks its holder whenever one is written, and at each change of key
     that keeps one** (“The service’s holder”), and refuses the request if a check fails. **The
@@ -4416,16 +4429,16 @@ has not gone through the others. The numbers go on from 93:
 97. **The hand-over is one request, `POST /keyring/service`, answered only to a session that
     signed in no more than ten minutes ago, isn’t open, and has asked for no other device** (“By
     the spare key”; “The service’s interface,” “The spare key”). The answer is the keyring,
-    sealed to the device’s own key. **The pick**: as written, with no count by account. **For
-    BVJ**: the ten minutes. Shorter is safer against a session token kept and used later, and
-    costs a slow reader a second sign-in. **For BDR**: each app asks within seconds of signing
-    in, and signs its reader in again on `fresh_sign_in`.
+    sealed to the device’s own key. **The pick**: as written, with no count by account. **BVJ
+    took the ten minutes on 2026-11-30.** Shorter is safer against a session token kept and used
+    later, and costs a slow reader a second sign-in. **For BDR**: each app asks within seconds of
+    signing in, and signs its reader in again on `fresh_sign_in`.
 98. **The service keeps a record of each hand-over that no session can remove**: the newest 20,
     for 90 days, told to every open session (“The record of hand-overs”). **The pick**: as
     written. Without it a session that joins, reads, and signs itself out leaves nothing for the
     reader’s devices to announce, and the “main warning” of BVJ’s decision would say nothing.
-    **For BVJ**: the 20 and the 90 days. **For BDR**: each app announces each hand-over it
-    hasn’t announced yet, as it announces a new device, and remembers which it has (the device
+    **BVJ took the 20 and the 90 days on 2026-11-30.** **For BDR**: each app announces each
+    hand-over it hasn’t announced yet, as it announces a new device, and remembers which it has (the device
     id and the time are enough).
 99. **A device that was handed the keyring joins as through any holder**: `POST /devices`, naming
     the service’s holder, listed as added by `service` (“By the spare key”). The hand-over and
@@ -4506,10 +4519,10 @@ has not gone through the others. The numbers go on from 93:
      for the rest: as written. The other way lets a default reader add a code as a second way
      back. It was left out because under the default a code helps only if the service’s secret
      is lost, and a reader who wants a way back that doesn’t rest on LIT has the option for
-     that. **For BVJ.**
+     that. **BVJ, 2026-11-30: as written.**
 107. **The removal screen has a third wording, for the default** (“What removing a device means,
      under each choice”), and offers “Turn on end-to-end encryption” for a device the reader no
-     longer trusts. **For BVJ**, as 16 was: the words.
+     longer trusts. **BVJ took these words on 2026-11-30**, as for 16.
 108. **`GET /sign-in` answers `ways` with Apple and Google first, then the passkey** (“The
      service’s interface,” “The spare key”). BVJ decided the order a reader sees (2026-11-26;
      BDR agreed). **The pick**: the service answers in that order, so a client that shows them

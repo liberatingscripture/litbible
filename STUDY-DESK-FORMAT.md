@@ -1447,11 +1447,11 @@ deletion made in between, every time (BA4). So:
     website's test of three devices with differing clocks fails without a
     tiebreak they share and passes with one
     (`test/desk-merge.test.js`, "4d"). So under sync every client must
-    settle an exact tie by the service's revision, the same way. **Proposed
-    by the website (Claude, step 4d; BVJ has not decided it; for BDR to
-    confirm): the row the service holds wins an exact tie against a
-    device's own copy**, whether it arrives in a pull or in the answer to a
-    push that met a conflict. The service takes one push for a row's `rev`
+    settle an exact tie by the service's revision, the same way. **The row
+    the service holds wins an exact tie against a device's own copy**
+    (proposed by the website, Claude, step 4d; BDR chose it on 2026-11-29,
+    and BVJ on 2026-11-30, “yes”), whether it arrives in a pull or in the
+    answer to a push that met a conflict. The service takes one push for a row's `rev`
     and answers the next with a conflict (the spec's "Records"), so the copy
     it took first stands, and every device ends with it. The vectors carry
     no tiebreak, so no case shows this yet; one comes with the rule.
@@ -1591,10 +1591,10 @@ and accounts would live under `/sheets/`, `/notebook/`, `/account/`.
   between. **Put to BDR at BVJ's request** (2026-11-24;
   `STUDY-DESK-FOR-THE-APPS.md`, "Waiting to hear from the apps," 11): is
   that what the apps want, or should something else happen?
-- **An exact tie under sync** (the same place): the website proposes that
-  the row the service holds wins. **Not decided by BVJ, and for BDR to
-  confirm** (the same ask); no vector carries it yet. **Step 4g built the
-  website's connector on it** (2026-11-24; one constant,
+- **An exact tie under sync** (the same place): the row the service holds
+  wins. **Decided**: BDR chose it on 2026-11-29 (the same ask, part 3),
+  and BVJ on 2026-11-30 (“yes”). Still open: no vector carries it yet.
+  **Step 4g built the website's connector on it** (2026-11-24; one constant,
   `SERVICE_WINS_TIE` in `src/lib/desk-sync.mjs`), and carried it to two
   copies of one trash record ("Clocks," "One trash id, two copies").
 - **From the connector (step 4g, 2026-11-24), for BDR to confirm**, both
