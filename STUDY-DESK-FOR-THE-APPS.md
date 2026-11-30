@@ -741,11 +741,14 @@ parent's request starts with the reader's tap.
   today. No sign-in page in What's New, no link in the tour, and no Notebook
   symbol. The account page would show iCloud and, in place of the buttons,
   "Notebook Accounts are for readers 13 and older." One already signed in
-  would see "Notebook Accounts are for readers 13 and older, so this iPhone
-  no longer syncs with yours. Your notes and highlights are still here."
-  (iCloud would go on syncing.) Sign Out and Delete would stay, since a
-  parent deletes from a signed-in device. (BDR approved these words,
-  2026-11-30.)
+  would see "Notebook Accounts are for readers 13 and older, so this device
+  no longer syncs with your account. Your notes and highlights are still
+  here." (iCloud would go on syncing.) Sign Out and Delete would stay, since
+  a parent deletes from a signed-in device. (BDR approved these words,
+  2026-11-30. **BVJ changed two the same day**: "this device" for "this
+  iPhone," since the app runs on iPads too, and "with your account" for
+  "with yours," which named nothing. Android's words below have the same
+  change.)
 - **The timing.** Your question 6 has Texas asking now, and California from
   January 1 "when the application is downloaded onto, and launched from" a
   device, with or without accounts. A check that ships with accounts and
@@ -954,7 +957,9 @@ the sentence and the buttons:
 One already signed in sees:
 
 > Notebook Accounts are for readers 13 and older, so this device no longer
-> syncs with yours. Your notes and highlights are still here.
+> syncs with your account. Your notes and highlights are still here.
+
+("With your account" for "with yours," BVJ, 2026-11-30, as on iOS.)
 
 **That device stays signed in and doesn't sync**, and Sign Out and Delete
 stay, as on iOS. Signing it out would take away the way to delete everything
