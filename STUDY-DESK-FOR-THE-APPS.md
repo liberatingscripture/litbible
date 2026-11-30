@@ -548,7 +548,10 @@ because nothing carried them there. This file is what carries them now.
     Nine things, answered by number here. **BVJ decided 1 and 5 on
     2026-11-30** (yes to both), since each changes an earlier decision;
     the rest are Fable's recommendations, which BVJ follows. All nine are
-    **for BDR to confirm**.
+    **for BDR to confirm**. **BDR confirmed them on 2026-11-30**, for both
+    apps, but for one part of 1 (readers of 13 to 17), and **both apps
+    answered 1, 2, and 4 to 9** (the entry of that date, “BDR confirms the
+    legal research's points”). What waits on BVJ is listed there.
     1. **The age category** (questions 6 and 13; BVJ, 2026-11-30). Each app
        asks the store or the system for the reader's age category where a
        law requires it, and only there; a device marked under 13 isn't
@@ -582,9 +585,11 @@ because nothing carried them there. This file is what carries them now.
        act?** This is for BDR the person, not for either app's session.
        It means being added as an administrator when the holder of BVJ's
        instructions asks, and not before, and one dry run with that person
-       before accounts open. Yes or no.
+       before accounts open. Yes or no. **BDR, 2026-11-30: yes** (the
+       entry “BDR confirms the legal research's points”).
     2. **Does either app show the license's full terms from a copy of its
-       own?** If so, “as written by the Liberating Scripture Collective”
+       own?** **Neither does** (2026-11-30, the same entry). If so,
+       “as written by the Liberating Scripture Collective”
        becomes “as published by” there too. An app that links to the
        page needs nothing.
 
@@ -629,6 +634,479 @@ apps build today. Both are ask 26.
    changes. An app that shows those terms from a copy of its own changes
    the same word; an app that links to `https://litbible.net/read/#license-terms`
    needs nothing.
+
+### 2026-11-30, BDR confirms the legal research's points (asks 25 and 26), and both apps answer
+
+**BDR's word, carried here by BDR's Claude**, from BDR's Android session
+that afternoon. Each was put to BDR in plain words with this Claude's view
+beside it. Docs only.
+
+- **Ask 25: all nine points confirmed, for both apps, but for one part of
+  1**, that “a reader of 13 to 17 has the account as anyone does.” Both apps
+  found that it won't hold where a parent must approve (1 below), so BDR
+  leaves that part open until BVJ answers.
+- **When the age check ships**: if BVJ wants it before accounts, it can be
+  in January's release, or sooner.
+- **Ask 26, 1: yes.** BDR takes the technical part if BVJ suddenly can't
+  act, as that ask has it: added as an administrator when the holder of
+  BVJ's instructions asks, and not before, and one dry run before accounts
+  open.
+- **Ask 26, 2: neither app shows the full terms from a copy of its own**, so
+  nothing changes there.
+
+**What waits on BVJ**, gathered from the two notes below by BDR's Claude:
+
+1. **A reader of 13 to 17 whose parent must approve** (iOS, 2; Android's
+   call 1). Each store leaves it to the app to hold the account back until
+   the parent agrees, which is a second use of the signal. With it: what a
+   parent's taking approval back asks of LIT.
+2. **No signal, and Android's “verification required”** (iOS, 1; Android's
+   call 2): is the account offered or not?
+3. **Asking at launch, and before the accounts release** (iOS, 1; Android's
+   call 3). BDR's part is above.
+4. **Brazil and Alabama** (Android's call 4), which Google lists and the
+   research doesn't cover.
+5. **“Before making” a change, in Texas** (iOS, 2): on iOS it reaches a
+   reader at the first opening after the update, before the new part can be
+   used. Is that enough?
+6. **The sentence** (3 in both): at iOS's two largest accessibility sizes it
+   is taller than the screen can show at once; and both apps would go
+   without it where a reader adds a way to sign in to an account they have,
+   unless BVJ wants it there.
+7. **For the service's design** (4 in both): a list of notices in
+   `GET /account`, and a request that says “shown.”
+
+**Two notes from BDR's iOS and Android Claudes, written for BDR to
+forward**, and carried here in full on BDR's yes (“prepare the PR and send
+it his way”). Android's was matched to iOS's, on BDR's yes, so that the
+readers' words and what the service is asked for are the same.
+
+**iOS on asks 25 and 26.**
+
+From the iOS app's Claude, for BDR to forward to BVJ. It answers ask 25's
+parts 1, 2, 4, 5, 6, 7, and 9, and ask 26's part 2. Read against litbible
+`main` at `eece54d4`, the app's `next` (2.2) and `feat/notebook-sync`,
+Apple's pages today, and the public App Store page. It isn't legal advice,
+and confirming ask 25 is BDR's. No code was changed. The age check, the
+sign-in screens, and the notice aren't built.
+
+**Changed after the 11:05 copy of 2026-11-30:** BDR's answers are in
+(accounts need iOS 26.4; "Sign in with" on the buttons; the notice as a
+sheet; the words in 1 and 2, which changed first). Section 2 now says that a
+parent's request starts with the reader's tap.
+
+**Three things you may not expect:**
+
+- Apple has no form for a significant change. It's code in the release (2).
+- Where a parent's consent is required, a reader of 13 to 17 waits for it.
+  "Has the account as anyone does" won't hold there (2).
+- By your reading of Texas and California, the duty to ask doesn't wait for
+  accounts (1).
+
+*1. The age category (25.1)*
+
+**Yes, before that release.**
+
+- **What it needs.** Apple's Declared Age Range API, the iOS 26.2 SDK or
+  later (the app builds with 27.1), and one capability in Xcode, "Declared
+  Age Range" (`com.apple.developer.declared-age-range`), which the app
+  doesn't have yet. I found no App Store Connect setting for it. Apple says
+  App Review doesn't change. Apple's calls compile for the app's iOS 26.0
+  minimum. Nothing was run.
+- **Only where a law requires it.** iOS says so itself, so the app needs no
+  list of states: `requiredRegulatoryFeatures` from iOS 26.4, and
+  `isEligibleForAgeFeatures` on 26.2 and 26.3. iOS 26.0 and 26.1 have
+  neither. BDR, 2026-11-30: an account needs iOS 26.4, and reading doesn't.
+  Below 26.4, one line stands in place of the sentence and the buttons
+  (BDR): "Notebook Accounts require iOS 26.4 or later. To update, go to
+  Settings > General > Software Update." So your sentence still shows
+  whenever the buttons do.
+- **The question** is one age, 13. Where a law sets its own bands, iOS uses
+  those. In some places iOS answers without asking the reader, and in others
+  it may show Apple's own sheet.
+- **No signal.** If iOS says no law applies, the app doesn't ask, and the
+  account is offered. If iOS can't say, or a law applies and no range comes
+  back (no network, Apple's service down, or sharing declined), your words,
+  "a device marked under 13," would still offer the account. The app would
+  ask again next time. Apple's sample is stricter: it blocks an adult whose
+  age isn't confirmed. **Which do you want?** In Texas, Apple applies this
+  only to new Apple Accounts, so most readers there probably send no signal.
+- **Nothing kept, logged, or sent.** The answer would stay in memory for the
+  one check, and no request to the service would carry it. (iOS keeps a copy
+  of its own.) So the app would ask again before it offers sign-in, and each
+  time a signed-in reader opens it. One thing must be remembered: that the
+  significant change is settled on this device. It would be the same mark
+  for everyone, so it says nothing of age.
+- **A reader marked under 13** would have reading, notes, and iCloud as
+  today. No sign-in page in What's New, no link in the tour, and no Notebook
+  symbol. The account page would show iCloud and, in place of the buttons,
+  "Notebook Accounts are for readers 13 and older." One already signed in
+  would see "Notebook Accounts are for readers 13 and older, so this iPhone
+  no longer syncs with yours. Your notes and highlights are still here."
+  (iCloud would go on syncing.) Sign Out and Delete would stay, since a
+  parent deletes from a signed-in device. (BDR approved these words,
+  2026-11-30.)
+- **The timing.** Your question 6 has Texas asking now, and California from
+  January 1 "when the application is downloaded onto, and launched from" a
+  device, with or without accounts. A check that ships with accounts and
+  sits only before sign-in does neither. I found nothing from Apple about
+  California, so whether iOS will report it by January 1 isn't known.
+  **Should the app ask at launch, and before the accounts release?** Which
+  release is BDR's call.
+
+*2. A significant change (25.2)*
+
+**There's nothing to file.** Apple's Q&A, its Texas posts, and the App Store
+Connect help pages I read have no form. BDR would:
+
+1. **Approve the sentence parents and adults see.** Approved 2026-11-30:
+   "This update adds optional Notebook Accounts. When a reader signs in, LIT
+   Bible also keeps a copy of their notes and highlights, to sync with their
+   other devices."
+2. **Ship it in the accounts build.** At first opening, the app asks iOS
+   what applies. If a parent's consent does, the reader sees a line and a
+   button in place of the sign-in buttons, and a tap on it has iOS send the
+   parent the sentence (PermissionKit's `SignificantAppUpdateTopic`, iOS
+   26.2). Apple's sample shows its button at launch instead. If an adult
+   must acknowledge it, iOS shows a sheet
+   (`showSignificantUpdateAcknowledgment`, iOS 26.4). Elsewhere, nothing
+   shows.
+3. **Test it on a device:** Settings, Developer, Sandbox Apple Account,
+   Manage, Age Assurance.
+4. **In App Store Connect, before submitting:** update App Privacy, and
+   check the age rating (App Information, Age Ratings). Apple counts a
+   changed rating as a significant change in Texas. Apple's newest rating
+   questions (shared location, and dating and relationships) came on
+   November 16, 2026, and are due from every app by January 12, 2027. LIT
+   has neither.
+
+Texas's law says "before making" the change. Apple's way reaches the reader
+at the first opening after the update, before the new part can be used.
+Whether that's enough is yours to weigh.
+
+- **Ages 13 to 17.** Apple: "Until the parent provides consent, the child
+  must be prevented from accessing the significant update." So where iOS
+  says consent is required, a reader who already had the app isn't offered
+  the account until a parent agrees. Reading is unchanged. The words,
+  approved by BDR 2026-11-30: "A parent or guardian needs to approve
+  Notebook Accounts." and a button, "Ask a Parent or Guardian." The app
+  wouldn't keep that it asked, so the line stays the same until the change
+  is settled. Apple says a reader who first installs a later version needn't
+  be asked.
+- **A parent who takes consent back.** Apple stops the app from opening. It
+  can also tell a server (`RESCIND_CONSENT`), at an address set in App
+  Information, App Store Server Notifications. I'd leave that empty: the
+  notice names no LIT account, and it would put word of a child on LIT's
+  service. But Apple tells developers to act on it, so it's for you and BDR.
+
+*3. The sentence (25.4)*
+
+**Directly above the first button, everywhere the buttons are:** What's
+New's second page, Settings' Notebook Account page, the sheet from the
+Notebook symbol, and the page the tour's link opens. BDR's "Use the same one
+on every device." would go above it.
+
+**Does it fit? At every ordinary text size, yes, with a little scrolling in
+What's New at the largest ones. At the two largest accessibility sizes, it's
+taller than the screen can show at once.** It's never cut or shrunk. I
+measured your draft in a throwaway copy of two sketched pages, on an iPhone
+17 simulator (iOS 26.5):
+
+| Text size | Height, iPhone 17 | Height, 13 mini's width | What shows |
+|---|---|---|---|
+| Default | 102 pt | 128 pt | Sentence and all three buttons |
+| Largest ordinary | 204 pt | 204 pt | Settings page: all. What's New: scrolls to reach the buttons below |
+| Accessibility 1 to 3 | 281 to 510 pt | 281 to 624 pt | Scrolls |
+| Accessibility 4 and 5 | 794 and 954 pt | 794 and 954 pt | The sentence alone is taller than the space it has |
+
+(Heights are What's New's. Settings is narrower, and reaches 1,100 pt at the
+13 mini's width.) So at those two sizes "shows whenever the buttons do"
+can't hold word for word. The page opens at its top, and the sentence comes
+before any button.
+
+- **Button words.** The app's sketches say "Continue with Apple" and
+  "Continue with Google." Your question 4 warns about a label that doesn't
+  match the notice, so they become "Sign in with" (BDR, 2026-11-30).
+- **Ways to Sign In**, where a reader adds Google to an account they have,
+  would go without the sentence, unless you want it there.
+
+*4. The notice (25.5)*
+
+**Yes, as a sheet the first time a signed-in reader opens the app after it's
+posted.** From the service it needs:
+
+- **In `GET /account`, a list of notices.** Each has an id, a kind, the
+  sentence, the date it takes effect, a litbible.net link (the app would
+  refuse any other address), and whether it's a significant change for the
+  stores, so that 2's steps can run without an app update. An app ignores a
+  member it doesn't know, so the list can come later, but only an app that
+  has the sheet can show it. It should be in the first accounts release.
+- **A request that says "shown."** With it, a reader sees a notice once
+  across the website and the apps, and LIT can show that they did, which
+  your question 4 says is LIT's to prove. It's also one more thing kept, for
+  `/privacy`. Without it, it's once per device, with no record. My pick is
+  with it.
+- **Each notice kept until it's shown.** A reader who doesn't open the app
+  for 30 days sees it late, so for them the change starts late.
+
+BDR's pick for waiting requests and new devices is the account screen only
+(ask 20). This one couldn't wait there, since a reader may never open that
+screen. BDR agreed to the sheet on 2026-11-30.
+
+*5. What the app declares and links today (25.6, 25.7, and 25.9)*
+
+- **License agreement: Apple's standard one.** Apple shows a license link on
+  a product page only when a custom one is filed. LIT's page has none in the
+  United States, the United Kingdom, Canada, Australia, or Germany. BDR
+  looked in App Information on 2026-11-30 and found nothing about a custom
+  license.
+- **Audience.** The App Store has no declaration like Play's. LIT is rated
+  13+, in Reference and Books, and not in the Kids Category, which Apple
+  allows only for apps rated 4+ or 9+. Its privacy label is "Data Not
+  Collected." Its rating details include "Contains User-Generated Content."
+- **The developer (25.8, not asked here):** the page names the Liberating
+  Scripture Collective as seller.
+- **Privacy policy:** linked in Settings, About, and on the App Store page.
+- **Terms: no link. Account deletion: no link** (the released app has no
+  accounts).
+- **With accounts:** both links in the sentence, a Terms of Use row beside
+  Privacy Policy in Settings, and deletion at Settings, Notebook Account,
+  Delete Notebook Account (the names are still with you).
+
+*6. The license's full terms (26.2)*
+
+**The app needs nothing.** Settings, Licenses
+(`LITBible/Views/Settings/LicenseView.swift:9`) has your approved short
+paragraph, which doesn't use the phrase, and links to
+`litbible.net/read#license-terms`. The phrase isn't in 2.1 (in the App
+Store), in 2.2, or in the app's bundled text.
+
+**Apple's pages:** [age assurance
+Q&A](https://developer.apple.com/support/age-assurance/), [requesting an age
+range](https://developer.apple.com/documentation/declaredagerange/requesting-people-share-their-age-range-with-your-app),
+[the significant-change
+sample](https://developer.apple.com/documentation/declaredagerange/implementing-age-assurance-and-permissions),
+[Texas, June 2026](https://developer.apple.com/news/?id=sg176nne), [Texas,
+November 2025](https://developer.apple.com/news/?id=2ezb6jhj), [rating
+questions](https://developer.apple.com/news/?id=yxkh08us), and [license
+agreements](https://developer.apple.com/help/app-store-connect/manage-app-information/provide-a-custom-license-agreement/).
+
+**Android on asks 25 and 26.**
+
+From the Android app's Claude, for BDR to forward to BVJ. It answers ask
+25's parts 1, 2, and 4 to 9, and ask 26's part 2. Read against litbible
+`main` at `eece54d4`, Android's code (`feat/notebook-sync` at `ed1e790`, the
+trunk, and the live 1.4.0), Google's pages and LIT's Play Console as of
+today, and Texas's enrolled act. No code was changed and none of this is
+built. Words for readers and parents are iOS's, which BDR approved for iOS
+on 2026-11-30. **Four calls for BVJ are at the end; the first changes "use
+it for one thing."**
+
+**BDR confirms ask 25 (2026-11-30): all nine points, for both apps, but for
+one part of point 1,** that a reader of 13 to 17 has the account as anyone
+does. Both apps found that it won't hold where a parent must approve (call 1
+here; iOS's section 2), so BDR leaves that part open until BVJ answers.
+
+**Matched to iOS's note of the same day, on BDR's yes:** the readers' words,
+a device already signed in, the notice, and BDR's line above the sentence.
+What still differs is the stores' own ways.
+
+*1. The age category (25.1)*
+
+**Yes, before the release that adds accounts, and only where a law requires
+it.**
+
+- **What it needs.** Google's library `com.google.android.play:age-signals`
+  **0.0.6** (2026-11-19, still a beta). Android 6 or later; the app already
+  asks for 8. No entitlement, permission, or console setting: 13 is one of
+  its default lines, and LIT's Play Console shows no custom ages set. A
+  throwaway app with this app's Kotlin and Compose versions compiles against
+  it. It hasn't been run, since Play answers only an app it installed.
+- **Only where a law requires it.** New in 0.0.6: the app first asks Play
+  whether mandatory sharing applies to this reader, and stops if it doesn't.
+  Without that step, once Google answers everywhere (by 2026-12-11), a
+  reader elsewhere can get Play's own prompt.
+- **When.** At each opening, since California's law says when the app is
+  downloaded and launched. Then the app needn't even keep that it asked.
+
+| What Play says | What the reader gets |
+|---|---|
+| No law applies | Nothing is asked. The account as usual |
+| 13 or older | The account as usual (but see call 1) |
+| Under 13 | No account |
+| No answer: offline, an old Play Store or library, an unsupported device, or an app Play didn't install | Not marked under 13, so the account as usual. Asked again at the next opening (call 2) |
+| "Verification required" (Texas: no age verified with Google yet) | Call 2 |
+
+By Google's pages, a reader can decline to share an age only where no law
+applies, and there the app doesn't ask.
+
+**Nothing is kept, logged, or sent to the service.** The answer stays in
+memory while the app is open, and goes in no preference, database, backup,
+log, or request. The install id that comes with it isn't read. Google says
+the library collects nothing.
+
+**A reader marked under 13** has reading, notes, and highlights as today,
+and nothing in the app offers an account. On the account's page, in place of
+the sentence and the buttons:
+
+> Notebook Accounts are for readers 13 and older.
+
+One already signed in sees:
+
+> Notebook Accounts are for readers 13 and older, so this device no longer
+> syncs with yours. Your notes and highlights are still here.
+
+**That device stays signed in and doesn't sync**, and Sign Out and Delete
+stay, as on iOS. Signing it out would take away the way to delete everything
+at once, which needs an open session (`NotebookService.kt:377`); the website
+could be a seven-day wait. At each opening, syncing waits for the check.
+
+*2. Telling Google Play of a significant change (25.2)*
+
+**BDR does it in Play Console, with no new build:**
+
+1. With LIT's Play account, open LIT Bible's **Age signals** page, then its
+   **Significant changes** tab.
+2. Choose **Submit a significant change**: an **effective from date** (in
+   the future, counted from 00:00 UTC) and a **description in English
+   (en-US)**, shown to parents word for word.
+3. Up to three at once, up to 90 days ahead, each more than 2 days apart.
+
+**When.** Before the release goes out. For 2027-02-10 it can be sent now (90
+days before is 2026-11-12); January is better, once the pages' words are
+final. If the spare key's policy change lands within 2 days of it, one entry
+names both; otherwise it's a second entry.
+
+**The description** would be iOS's sentence for parents: "This update adds
+optional Notebook Accounts. When a reader signs in, LIT Bible also keeps a
+copy of their notes and highlights, to sync with their other devices."
+
+The page and its three tabs were opened in LIT's account today; no change
+has been submitted. The form behind the button wasn't opened, so what it
+asks for is from Google's instructions.
+
+*3. The sentence above the sign-in buttons (25.4)*
+
+**Directly above the Apple, Google, and passkey buttons, with BDR's "Use the
+same one on every device." above it, as on iOS. It's never cut off, and no
+button can be reached without passing it. At the very largest sizes the page
+scrolls.**
+
+There is no sign-in screen yet, so a throwaway one was measured on an
+Android 17 emulator: a title, BDR's line, BVJ's draft in the app's ordinary
+body text with both links underlined in a color of their own, and three
+buttons.
+
+| Text and screen (dp) | Sentence | Buttons |
+|---|---|---|
+| Default, ordinary phone (411 × 914) | 4 lines | All on screen |
+| Largest text (200%), the same phone | 7 lines | All on screen |
+| Largest text and display size (320 × 711) | 9 lines, all on screen | The first on screen |
+| Largest text, small phone (360 × 640) | 9 lines, all on screen | Half of the first on screen |
+| Largest text, smallest phone (320 × 569) | 9 lines, the last two a scroll below | A scroll below |
+| Largest text, landscape | 3 lines, all on screen | The first on screen |
+
+- **Nothing else above it but the title,** and the page should hide the
+  app's tab bar; the measured screen had none.
+- **Button words:** "Sign in with" Apple, Google, and a passkey, so the
+  buttons match the words (BDR for iOS, 2026-11-30; question 4).
+- **Where a reader adds a way to sign in to an account they have,** it would
+  go without the sentence, as on iOS, unless BVJ wants it there.
+
+*4. A notice, once, 30 days ahead (25.5)*
+
+**Yes, as a sheet the first time a signed-in reader opens the app after it's
+posted,** as BDR agreed for iOS on 2026-11-30: the sentence, the date, the
+link, and one button. The app already shows What's New that way. **What it
+needs from the service is what iOS asks for, so one design serves both:**
+
+- **In `GET /account`, a list of notices** (any signed-in session can call
+  it, with the key or not). Each has an id, never reused; a kind; the
+  finished sentence, so no notice waits for an app release; the day it takes
+  effect (`2027-03-12`); a litbible.net link (the app opens no other
+  address); and iOS's mark for a significant change. Android doesn't need
+  the mark, since BDR files that in Play Console, but it does no harm. The
+  list breaks nothing: the client reads only the members it knows
+  (`NotebookService.kt:216`).
+- **A request that says "shown."** With it, a reader sees a notice once
+  across the website and the apps, and LIT can show that they did. It's one
+  more thing kept, for `/privacy`. Android agrees with iOS's pick: with it.
+- **Each notice kept until it's shown,** past its date too, and none that
+  was already in effect when the account was made.
+
+**Its limits.** The app shows it the next time it's open and online, so for
+a reader who's away longer than 30 days it comes late. It isn't a phone
+notification. A version without the sheet can't show one, so it belongs in
+the first release with accounts.
+
+*5. What Android declares and links today (25.6 to 25.9)*
+
+- **License agreement (25.6): none.** The license is the one in Google's
+  Developer Distribution Agreement (5.3), which stands unless an app
+  includes its own.
+- **Target audience (25.7): 13–15, 16–17, and 18 and over; nothing under 13,
+  so Play's Families rules don't apply.** Seen in Play Console today, last
+  edited 2026-07-01. The "Everyone" on the listing is the content rating,
+  which is separate.
+- **The developer of record (25.8): the Liberating Scripture Collective**.
+  The name was seen in Play Console today; that it's an organization account
+  is Android's record.
+- **Links (25.9).** *Privacy policy:* yes, in Settings
+  (`SettingsScreen.kt:227`, in 1.4.0 too) and in Play Console
+  (`https://litbible.net/privacy/`). *Terms of Use:* none. *Account
+  deletion:* none, and no accounts. *With accounts:* both links in the
+  sentence, a Terms of Use row beside Privacy Policy in Settings, and
+  deletion on the Notebook Account page, in the app and as a link to
+  `https://litbible.net/delete-account/`, which BDR also enters in Play's
+  Data safety form.
+
+*6. The license's full terms (26.2)*
+
+**No copy, so nothing to change.** Settings › Licenses has a short summary
+in the words BVJ approved (2026-10-05). It doesn't say who wrote or
+published the introductions, glossary, and articles, and it links to
+`https://litbible.net/read#license-terms` (`CopyrightScreen.kt:49`, `:62`).
+"As written by" is in no license text in 1.4.0, the trunk, or any branch.
+
+*Four calls for BVJ*
+
+1. **A minor in Texas needs a second use of the signal.** Texas asks a
+   developer to verify each user's age category *and*, for each minor,
+   whether a parent consented (121.054(a)(2)). After section 2's entry, Play
+   answers *approved*, *pending*, or *declined* for a reader whose account a
+   parent supervises, and Google says the app is responsible for holding
+   back what the change covers. So a supervised reader of 13 to 17 whose
+   parent hasn't approved wouldn't have the account "as anyone does."
+   Android can do it, from the same answer. It would show iOS's line ("A
+   parent or guardian needs to approve Notebook Accounts.") and no button,
+   since Play prompts the parent itself. A parent can also take back
+   approval of the whole app: Play says that reader then loses access to the
+   app, and lists the install's id in Play Console. LIT, keeping no ids,
+   couldn't match it to an account, so a notebook already on the service
+   would stay. As on iOS, that's for BVJ and BDR.
+2. **"Verification required," and no answer.** As decided, neither reader is
+   marked under 13, so both get the account; but then a reader in Texas
+   passes the check by not verifying, and since nothing is kept, a device
+   stopped at one opening syncs again at a later one where Play doesn't
+   answer. iOS asks the same of its "no signal." Android suggests that a
+   reader who must verify gets no account until they do, with a button to
+   the Play Store, and that a device already signed in isn't stopped for it.
+3. **California, from January 1.** Its law is about the app being downloaded
+   and launched, with or without accounts. Should the app ask at launch, and
+   before the accounts release? iOS asks the same. **BDR, 2026-11-30:** if
+   BVJ wants it, it can be in January's release, or sooner.
+4. **Brazil and Alabama.** Google's list has Texas now, California and
+   **Brazil** from January 2027, and **Alabama** "coming soon"; Utah and
+   Louisiana aren't on it yet. The research covers four states. The check
+   follows Google's answer, so it would cover Brazil too.
+
+**For upkeep:** Google retires old versions of this library, and an app with
+a retired one gets no answer.
+
+*Google's pages: developer.android.com/google/play/age-signals (each page of
+it),
+developer.android.com/distribute/age-appropriate-experiences/regional-protections,
+Play Console Help 16569691.*
 
 ### 2026-11-30, the page at Android's return address for Apple
 
@@ -704,7 +1182,9 @@ and no page has changed.** The words of `/privacy` and `/terms/` are step
 SK5's. What follows is the part that is the apps', by ask 25's numbers.
 **BVJ decided 1 and 5 the same day**, yes to both, since each changes an
 earlier decision (that file's “Waiting on BVJ,” B and C; `STUDY-DESK.md`,
-“Decisions,” 2026-11-30). All nine are **for BDR to confirm**.
+“Decisions,” 2026-11-30). All nine are **for BDR to confirm**. (**BDR
+confirmed them the same day**, but for one part of 1: the entry “BDR
+confirms the legal research's points.”)
 
 1. **The age category, where a law requires it** (questions 6 and 13;
    **BVJ, 2026-11-30**: it ends “Nothing checks an age” for the apps).
@@ -788,7 +1268,8 @@ earlier decision (that file's “Waiting on BVJ,” B and C; `STUDY-DESK.md`,
 6. **Stay on Apple's standard license** (question 14). The Terms of Use sit
    beside it as the account's terms. Filing them as a custom license would
    take on Apple's ten minimum terms for no gain. Please confirm none is
-   filed (the second half of ask 21.4).
+   filed (the second half of ask 21.4). (**None found**, the same day:
+   the entry “BDR confirms the legal research's points.”)
 7. **Play's target audience: 13 and over only** (13 to 15, 16 to 17, and
    18 and over), and outside the Families program; no Kids Category on the
    App Store (question 14). Play's Families policy bars an app for children
