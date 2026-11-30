@@ -7,7 +7,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import "./helpers/browser-env.mjs";
 
-const { lengthPx, paginate, unpaged, unpaginate } = await import("../src/scripts/desk/sheets/sheet-pages.js");
+const { lengthPx, paginate, removeSpacers, unpaged, unpaginate } = await import("../src/scripts/desk/sheets/sheet-pages.js");
 const { copyForWord } = await import("../src/scripts/desk/sheets/sheet-word.js");
 
 test("lengthPx: inches and millimeters in CSS pixels", () => {
@@ -28,11 +28,13 @@ function copyWithSpacers() {
     '<div class="sheet-page-gap" aria-hidden="true"></div>' +
     "</div></section>" +
     '<footer class="sheet-copy__foot"><p class="sheet-copy__credit">Credit</p></footer>';
-  // A spacer inside a paragraph splits its text, as a line break between pages does.
+  // A spacer inside a paragraph splits its text, as a line break between
+  // pages does, and says so, as the paginator's does.
   const p = article.querySelector("p");
   const tail = p.firstChild.splitText(10);
   const gap = document.createElement("span");
   gap.className = "sheet-page-gap";
+  gap.setAttribute("data-split", "");
   p.insertBefore(gap, tail);
   return article;
 }
@@ -57,6 +59,39 @@ test("unpaginate: the copy as one block again, its text whole", () => {
   assert.equal(article.dataset.paged, undefined);
   assert.equal(article.style.height, "");
   assert.equal(article.querySelector("p").childNodes[0].nodeValue, "The first line and ");
+});
+
+// In the editor the browser's undo finds its words by the text nodes it typed
+// into, so taking the pages away joins only the words a spacer split.
+test("removeSpacers joins the words a spacer split, and no others", () => {
+  const p = document.createElement("p");
+  // The browser's own text nodes: two side by side, and an empty one.
+  const typed = p.appendChild(document.createTextNode("Typed "));
+  const more = p.appendChild(document.createTextNode("words, "));
+  const empty = p.appendChild(document.createTextNode(""));
+  // A line split between pages, as the paginator splits one.
+  const line = p.appendChild(document.createTextNode("then a line split here"));
+  const tail = line.splitText(12);
+  const split = p.insertBefore(document.createElement("span"), tail);
+  split.className = "sheet-page-gap";
+  split.setAttribute("data-split", "");
+  // A spacer put before a whole text node, splitting nothing.
+  const plain = p.appendChild(document.createElement("span"));
+  plain.className = "sheet-page-gap";
+  const next = p.appendChild(document.createTextNode("and on."));
+
+  assert.equal(removeSpacers(p), true);
+  assert.equal(p.querySelector(".sheet-page-gap"), null);
+  assert.equal(line.data, "then a line split here", "the split words are one again");
+  assert.ok(tail.parentNode === null, "in the text node they were split from");
+  const kept = [typed, more, empty, line, next];
+  assert.equal(p.childNodes.length, kept.length, "nothing else joined or dropped, and nothing left in the spacers' place");
+  kept.forEach((node, i) => assert.ok(p.childNodes[i] === node, `child ${i} is the text node it was`));
+  assert.deepEqual(
+    kept.map((n) => n.data),
+    ["Typed ", "words, ", "", "then a line split here", "and on."],
+  );
+  assert.equal(removeSpacers(p), false, "none left");
 });
 
 // The editor's page (sheet-page-layout.js) hands the paginator a zoom and a
@@ -115,4 +150,97 @@ test("paginate: what is laid over the page (the controls line) neither moves nor
   assert.equal(paginate(article, PAPER), 1);
   assert.equal(gapBefore(line), null);
   article.remove();
+});
+
+/** `p`'s words on two lines, as a layout engine draws them: from its `from`th character on (counted through its text), the second. */
+function twoLines(p, from, first, second) {
+  const offset = (node, i) => {
+    let n = 0;
+    for (const t of p.childNodes) {
+      if (t === node) return n + i;
+      if (t.nodeType === Node.TEXT_NODE) n += t.length;
+    }
+    return Infinity;
+  };
+  const own = Object.getOwnPropertyDescriptor(Range.prototype, "getBoundingClientRect");
+  Range.prototype.getBoundingClientRect = function () {
+    const [top, bottom] = offset(this.startContainer, this.startOffset) < from ? first : second;
+    return { top, bottom, height: bottom - top, left: 0, right: 8, width: 8, x: 0, y: top };
+  };
+  return () => {
+    if (own) Object.defineProperty(Range.prototype, "getBoundingClientRect", own);
+    else delete Range.prototype.getBoundingClientRect;
+  };
+}
+
+/** A page whose one paragraph, of these text nodes, crosses page 1's foot; its first 14 characters on a line inside page 1's text. */
+function crossing(...texts) {
+  const article = document.body.appendChild(document.createElement("article"));
+  Object.defineProperty(article, "offsetHeight", { value: 1000, configurable: true });
+  at(article, 0, 1100);
+  const p = at(article.appendChild(document.createElement("p")), 900, 1100);
+  p.style.display = "block";
+  const nodes = texts.map((t) => p.appendChild(document.createTextNode(t)));
+  const restore = twoLines(p, 14, [940, 970], [970, 1000]);
+  return { article, p, nodes, done: () => (restore(), article.remove()) };
+}
+
+test("paginate: a line crossing a page's foot is split off at its first word, and taking the pages away joins it back where it came from", () => {
+  const { article, p, nodes: [words], done } = crossing("A first line, then the second");
+  try {
+    assert.equal(paginate(article, PAPER), 2);
+    assert.equal(p.childNodes.length, 3);
+    const [head, gap, tail] = p.childNodes;
+    assert.ok(head === words, "the words before the break keep their text node");
+    assert.equal(words.data, "A first line, ");
+    assert.ok(gap.classList.contains("sheet-page-gap") && gap.hasAttribute("data-split"), "the spacer says it split them");
+    assert.equal(tail.data, "then the second");
+    unpaginate(article);
+    assert.equal(p.childNodes.length, 1);
+    assert.ok(p.firstChild === words, "joined into the text node they were split from");
+    assert.equal(words.data, "A first line, then the second");
+  } finally {
+    done();
+  }
+});
+
+test("paginate: a line that begins a text node of the browser's splits nothing, and the two stay two", () => {
+  const { article, p, nodes: [first, second], done } = crossing("A first line, ", "then the second");
+  try {
+    assert.equal(paginate(article, PAPER), 2);
+    const gap = second.previousSibling;
+    assert.ok(gap?.classList?.contains("sheet-page-gap"), "the break goes before the second");
+    assert.ok(!gap.hasAttribute("data-split"), "and split nothing");
+    unpaginate(article);
+    assert.equal(p.childNodes.length, 2);
+    assert.ok(p.firstChild === first && first.nextSibling === second, "the browser's two text nodes, as they were");
+    assert.deepEqual([first.data, second.data], ["A first line, ", "then the second"]);
+  } finally {
+    done();
+  }
+});
+
+// Laid out again with the caret in it (fonts loading, before a part's first
+// key), a line is joined and split again at the same place. The joined words
+// can't say which side of the break the caret was on, so the paginator
+// remembers.
+test("paginate: a caret at a page's top stays there when its paragraph is laid out again, and one at the foot of the page before stays there", () => {
+  const { article, p, nodes: [words], done } = crossing("A first line, then the second");
+  const sel = document.getSelection();
+  try {
+    paginate(article, PAPER);
+    // A click at the start of page 2's first line.
+    sel.collapse(p.childNodes[2], 0);
+    assert.equal(paginate(article, PAPER), 2);
+    const again = p.childNodes[2];
+    assert.equal(again.data, "then the second");
+    assert.ok(sel.focusNode === again && sel.focusOffset === 0, "at the start of the words on page 2");
+    // A click past the end of page 1's last line, the same place once joined.
+    sel.collapse(words, words.length);
+    assert.equal(paginate(article, PAPER), 2);
+    assert.ok(sel.focusNode === words && sel.focusOffset === words.length, "at the end of the words on page 1");
+  } finally {
+    sel.removeAllRanges();
+    done();
+  }
 });

@@ -26,6 +26,9 @@
 
 const GAP = 24; // px between two sheets on screen
 const SPACER = "sheet-page-gap";
+// Marks a spacer that split a text node to go where it is, so taking it out
+// joins those words again, and only those (removeSpacers).
+const SPLIT = "data-split";
 // A page's number, as the paper's @page rule prints it (pageRule in
 // desk-sheet-copy.mjs): page 1's centered in the bottom margin, the rest's at
 // the top right. Drawn over the page, so it moves nothing.
@@ -50,22 +53,88 @@ export function unpaged(article) {
 }
 
 /**
- * Take the spacers out of `root` (the whole copy, or one part of the
- * editor's page), joining the words a spacer split. Only a spacer's own
- * parent is joined again, which is the only place a split is made
- * (`lineCrossing`), so text nodes elsewhere (the editor's, a passage's) are
- * left as they are.
+ * Take the spacers out of `root` (the whole copy, or the editor's page or one
+ * part of it), joining the words a spacer split, and only those. A text node
+ * is split only where its spacer then goes, which is marked (`SPLIT`,
+ * `lineCrossing`). The two halves are joined by `normalize`, which keeps the
+ * caret and every live range (the editor's saved selection) where they were,
+ * the first half keeping its place; the browser's own text nodes, two side by
+ * side or an empty one, are kept from it (`keepApart`), since in the editor
+ * the browser's undo finds its words by the text nodes it typed into.
  *
  * @returns {boolean} whether there were any
  */
 export function removeSpacers(root) {
-  const parents = new Set();
-  for (const s of root.querySelectorAll(`.${SPACER}`)) {
-    if (s.parentNode) parents.add(s.parentNode);
-    s.remove();
+  const spacers = [...root.querySelectorAll(`.${SPACER}`)];
+  if (!spacers.length) return false;
+  const joined = new Set();
+  for (const s of spacers) if (s.hasAttribute(SPLIT)) joined.add(s.parentNode);
+  const putBack = keepApart(joined);
+  for (const s of spacers) {
+    if (s.hasAttribute(SPLIT) || !joined.size) {
+      s.remove();
+      continue;
+    }
+    // One that split nothing may stand between two of the browser's text
+    // nodes, which taking it out would leave side by side to be joined.
+    const stand = document.createComment("");
+    s.replaceWith(stand);
+    putBack.push(() => stand.remove());
   }
-  for (const p of parents) p.normalize();
-  return parents.size > 0;
+  for (const p of joined) p.normalize();
+  for (const put of putBack) put();
+  return true;
+}
+
+/**
+ * Keep the text nodes under `parents` as they are through a `normalize`: a
+ * comment between two side by side, and a character in an empty one. Returns
+ * what takes each away again.
+ */
+function keepApart(parents) {
+  const putBack = [];
+  for (const p of parents) {
+    const walk = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+    for (let t = walk.nextNode(); t; t = walk.nextNode()) {
+      if (!t.length) {
+        const empty = t;
+        empty.appendData("\u200b");
+        putBack.push(() => empty.deleteData(0, 1));
+      }
+      if (t.nextSibling?.nodeType === Node.TEXT_NODE) {
+        const between = document.createComment("");
+        t.after(between);
+        putBack.push(() => between.remove());
+      }
+    }
+  }
+  return putBack;
+}
+
+/**
+ * A caret at the top of a page, at the start of words split off for it: the
+ * element holding them and how many of its characters come before it. Taking
+ * the spacers out joins those words to the ones before and leaves the caret
+ * at their end, which is also where a click past the end of the line above
+ * puts it, at the foot of the page before; so a layout of the part the caret
+ * is in (fonts loading, before its first key) remembers which it was.
+ */
+function caretAtPageTop(root) {
+  const sel = document.getSelection?.();
+  if (!sel?.rangeCount || !sel.isCollapsed || sel.focusOffset !== 0) return null;
+  const node = sel.focusNode;
+  if (node?.nodeType !== Node.TEXT_NODE || !root.contains(node)) return null;
+  const gap = node.previousSibling;
+  if (!gap?.classList?.contains(SPACER) || !gap.hasAttribute(SPLIT)) return null;
+  return { within: node.parentNode, offset: textBefore(node.parentNode, node) };
+}
+
+/** How many characters of `within` come before `node`. */
+function textBefore(within, node) {
+  const r = document.createRange();
+  r.setStart(within, 0);
+  r.setEnd(node, 0);
+  return r.toString().length;
 }
 
 /** Take the pages away: the copy as one block again. */
@@ -101,6 +170,8 @@ const inFlow = (el) => {
  * @returns {number} how many pages (0 when it couldn't lay them out)
  */
 export function paginate(article, paper, { zoom = 1, hold = null } = {}) {
+  // Put back at its page's top when its line is split there again (lineCrossing).
+  let pageTop = caretAtPageTop(article);
   unpaginate(article);
   const H = lengthPx(paper.height);
   const M = lengthPx(paper.margin);
@@ -121,11 +192,14 @@ export function paginate(article, paper, { zoom = 1, hold = null } = {}) {
   const pageOf = (top) => Math.floor(top / step);
   const textTop = (page) => page * step + M;
   const textBottom = (page) => page * step + H - M;
+  // The text nodes split off for a spacer to go before (lineCrossing).
+  const splitOff = new WeakSet();
 
   /** A spacer before `node` whose foot lands on `target`: a block's, or one inside a paragraph. */
   function pushTo(node, target, inline) {
     const s = document.createElement(inline ? "span" : "div");
     s.className = SPACER;
+    if (splitOff.has(node)) s.setAttribute(SPLIT, "");
     s.setAttribute("aria-hidden", "true");
     // In the editor's words, a place the cursor can't go and nothing types into.
     s.setAttribute("contenteditable", "false");
@@ -188,11 +262,20 @@ export function paginate(article, paper, { zoom = 1, hold = null } = {}) {
         if (top >= next - EPS) return null; // already on the next page
         // Before the outermost inline that starts with this character (a verse
         // number, an italic run), or before the atomic inline holding it (a
-        // blank), never inside either. A word is split only where the spacer
-        // then goes, so taking the spacers out joins every split again.
+        // blank), never inside either. A text node is split only where the
+        // spacer then goes, which says so, so taking the spacers out joins
+        // those words again and no others (removeSpacers).
         let atomic = null;
         for (let p = node.parentNode; p && p !== el; p = p.parentNode) if (atomicInline(p)) atomic = p;
-        let at = atomic ?? (i > 0 && text.slice(0, i).trim() ? node.splitText(i) : node);
+        let at = atomic ?? node;
+        if (!atomic && i > 0 && text.slice(0, i).trim()) {
+          at = node.splitText(i);
+          splitOff.add(at);
+          if (pageTop && at.parentNode === pageTop.within && textBefore(pageTop.within, at) === pageTop.offset) {
+            document.getSelection().collapse(at, 0);
+            pageTop = null;
+          }
+        }
         while (at.parentNode !== el && !at.previousSibling && !atomicInline(at.parentNode)) at = at.parentNode;
         if (at.parentNode === el && !hasContentBefore(at)) return "first";
         return at;

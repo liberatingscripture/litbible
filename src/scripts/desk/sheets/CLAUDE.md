@@ -76,8 +76,15 @@ zoom on the page, the controls line zoomed back), then reflowed. At true
 size and scaled it is drawn as pages by `sheet-pages.js`, the paginator
 /sheets' copy uses, and **the part being typed in is held** (`data-held`:
 its breaks taken out at the first editing key, laid out where it falls
-until focus leaves), so no spacer moves under the caret. The formatting
-bar and the row are still to come; where the rules below disagree with the
+until focus leaves), so no spacer moves under the caret. **An undo or a
+redo takes every part's breaks out first** (`unpageForUndo`), since the
+browser's undo reaches back into any part it typed in and finds its words
+by the text nodes it typed into; the page is laid out again before the
+next frame. **A spacer that split a text node says so** (`data-split`), so
+taking the spacers out joins only those words (`removeSpacers`, by
+`normalize`, which keeps the caret and the editor's saved selection), and
+a caret at a page's top goes back there when its line is split again
+(`paginate`). The formatting bar and the row are still to come; where the rules below disagree with the
 page, the page holds.
 
 ## The sheet editor runs on `document.execCommand`

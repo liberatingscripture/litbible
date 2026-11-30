@@ -54,12 +54,13 @@ function setup({ beside = false } = {}) {
   return { desk, page, other, layout, resize, parts, editorOf };
 }
 
-/** A page break inside a part's paragraph, as the paginator leaves one between two lines. */
+/** A page break inside a part's paragraph, as the paginator leaves one between two lines, marked as having split them. */
 function breakInside(part) {
   const p = part.querySelector("p");
   const tail = p.firstChild.splitText(6);
   const gap = make("span", "sheet-page-gap");
   gap.setAttribute("contenteditable", "false");
+  gap.setAttribute("data-split", "");
   p.insertBefore(gap, tail);
   return p;
 }
@@ -179,6 +180,52 @@ test("a paste, a cut, a drop, a composition, or any other input holds the part t
     editorOf(a).dispatchEvent(new Event(type, { bubbles: true, cancelable: true }));
     assert.ok(a.hasAttribute("data-held"), type);
   }
+});
+
+// The browser's undo reaches back into any part it remembers typing in, and
+// finds its words by the text nodes it typed into, which a break splits.
+test("an undo or a redo takes every part's breaks out first, then lays the page out again", async () => {
+  const ways = [
+    ["Ctrl+Z", (el) => key(el, "z", { ctrlKey: true })],
+    ["Ctrl+Y", (el) => key(el, "y", { ctrlKey: true })],
+    ["Ctrl+Shift+Z", (el) => key(el, "Z", { ctrlKey: true, shiftKey: true })],
+    ["⌘Z", (el) => key(el, "z", { metaKey: true })],
+    ["the Edit menu's Undo", (el) => el.dispatchEvent(new InputEvent("beforeinput", { inputType: "historyUndo", bubbles: true, cancelable: true }))],
+    ["the Edit menu's Redo", (el) => el.dispatchEvent(new InputEvent("beforeinput", { inputType: "historyRedo", bubbles: true, cancelable: true }))],
+  ];
+  for (const [name, press] of ways) {
+    const { page, resize, parts, editorOf } = setup();
+    resize(900);
+    const [a, b] = parts();
+    const earlier = breakInside(a);
+    const here = breakInside(b);
+    const runs = countLayouts(page);
+    const laidOut = page.querySelector(".sheet-page-number");
+    editorOf(b).focus();
+    press(editorOf(b));
+    // Laid out again now, the parts not held would be broken again before the undo lands.
+    assert.ok(laidOut.isConnected, `${name}: nothing is laid out again before the undo lands`);
+    assert.equal(page.querySelector(".sheet-page-gap"), null, `${name}: no break is left on the page`);
+    assert.equal(earlier.childNodes.length, 1, `${name}: a part typed in earlier is whole again too`);
+    assert.equal(earlier.textContent, "Hello world");
+    assert.equal(here.childNodes.length, 1);
+    assert.ok(b.hasAttribute("data-held"), `${name}: the part with the cursor is held`);
+    assert.ok(!a.hasAttribute("data-held"));
+    await settle(40);
+    assert.equal(runs.count, 1, `${name}: the page is laid out again, once`);
+    runs.stop();
+  }
+});
+
+test("Ctrl+Alt+Z (AltGr) is no undo, and takes no break out", () => {
+  const { page, resize, parts, editorOf } = setup();
+  resize(900);
+  const [a, b] = parts();
+  breakInside(a);
+  breakInside(b);
+  key(editorOf(b), "z", { ctrlKey: true, altKey: true });
+  assert.equal(page.querySelectorAll(".sheet-page-gap").length, 2);
+  assert.ok(!b.hasAttribute("data-held"));
 });
 
 test("a reflowed page holds nothing", () => {

@@ -13,14 +13,21 @@
 // - **A part being typed in is held** (`data-held`): the first key that
 //   changes its words takes its own breaks out, and from then on it is laid
 //   out unbroken where it falls, until focus leaves it, while the parts
-//   around it still break. So no spacer ever moves under the caret, and the
-//   browser's own undo meets the words it left.
+//   around it still break. So no spacer ever moves under the caret.
+// - **An undo or a redo takes every part's breaks out first**, not only the
+//   held part's: the browser's undo reaches back into any part it remembers
+//   typing in, and finds its words by the text nodes it typed into, which a
+//   break splits (it did nothing, or took back half the words, and a redo
+//   then doubled them). The part with the cursor is held, and the page is
+//   laid out again once the undo has landed, before the next frame is drawn.
 // - **Laid out again when the page changes**: a part added, moved, or redrawn,
 //   a copy chosen, at once; words typed, a quarter second after the last key;
 //   when fonts load; and when the desk's width changes how the page is drawn
 //   (`changed` is the editor's way to say so, for the sheet's Text size).
 // - **The reader's place holds** through every layout: the caret, the control
-//   with focus, or the first line in view stays where it was on the screen.
+//   with focus, or the first line in view stays where it was on the screen. A
+//   caret at a page's top stays there, though a layout joins its line to the
+//   one before and splits it again (paginate).
 // - **Not while a part is dragged into order**: its cards would move under the
 //   pointer. The drop lays the page out.
 
@@ -58,18 +65,32 @@ export function besidePane(el) {
   return shown > 1;
 }
 
-/** Whether a key changes the words it is typed into: a letter, Enter, Backspace, Delete, or a shortcut that pastes, cuts, undoes, or formats. */
+/** Whether a key changes the words it is typed into: a letter, Enter, Backspace, Delete, or a shortcut that pastes, cuts, or formats (an undo or a redo is `undoes`'s). */
 function editsWords(e) {
   if (e.isComposing) return true;
-  if (e.ctrlKey || e.metaKey) return !e.altKey && /^[biuvxyz]$/i.test(e.key);
+  if (e.ctrlKey || e.metaKey) return !e.altKey && /^[biuvx]$/i.test(e.key);
   return e.key.length === 1 || e.key === "Enter" || e.key === "Backspace" || e.key === "Delete";
+}
+
+/** Whether an event asks the browser to undo or redo: Ctrl or ⌘ with Z or Y (Shift+Z redoes), or the input an Edit menu's Undo and Redo send. */
+function undoes(e) {
+  if (e.type === "beforeinput") return e.inputType === "historyUndo" || e.inputType === "historyRedo";
+  return e.type === "keydown" && (e.ctrlKey || e.metaKey) && !e.altKey && /^[yz]$/i.test(e.key);
 }
 
 const topOf = (el) => (el?.isConnected ? el.getBoundingClientRect().top : null);
 
+/** A collapsed range at the selection's focus, or null where its focus has left the page. */
+function caretRange(sel) {
+  if (!sel.rangeCount || !sel.focusNode?.isConnected) return null;
+  const caret = document.createRange();
+  caret.setStart(sel.focusNode, sel.focusOffset);
+  return caret;
+}
+
 /** Where a collapsed range is drawn, or null where it isn't (an empty line). */
 function caretTop(range) {
-  const r = range.getClientRects?.()[0] ?? range.getBoundingClientRect?.();
+  const r = range?.getClientRects?.()[0] ?? range?.getBoundingClientRect?.();
   return r && (r.top || r.height) ? r.top : null;
 }
 
@@ -100,10 +121,10 @@ export function createPageLayout({ desk, page, paper }) {
     if (active && active !== page && page.contains(active)) {
       const sel = document.getSelection?.();
       if (active.isContentEditable && sel?.rangeCount && active.contains(sel.focusNode)) {
-        // A live range follows its words through the spacers going in and out.
-        const caret = document.createRange();
-        caret.setStart(sel.focusNode, sel.focusOffset);
-        return () => caretTop(caret) ?? topOf(active);
+        // The caret itself, read each time: it follows its words through the
+        // spacers going in and out, and one at a page's top is put back there
+        // (paginate), which a range of this file's own would not be.
+        return () => caretTop(caretRange(sel)) ?? topOf(active);
       }
       return () => topOf(active);
     }
@@ -205,11 +226,33 @@ export function createPageLayout({ desk, page, paper }) {
     watcher.takeRecords();
   }
 
+  /**
+   * Before an undo or a redo: every part's breaks out, the part with the
+   * cursor held, and the page laid out again once the browser has undone,
+   * before the next frame is drawn (or, where none is drawn, in a moment).
+   */
+  function unpageForUndo(target) {
+    if (!paged()) return;
+    const part = target?.isContentEditable ? target.closest?.(PART) : null;
+    if (part && part !== held && page.contains(part)) {
+      release();
+      held = part;
+      part.setAttribute("data-held", "");
+    }
+    keepPlace(() => removeSpacers(page));
+    watcher.takeRecords();
+    schedule(CHANGE_MS);
+    requestAnimationFrame(() => {
+      if (timer != null) lay();
+    });
+  }
+
   const onEdit = (e) => {
-    if (e.target?.isContentEditable) hold(e.target);
+    if (undoes(e)) unpageForUndo(e.target);
+    else if (e.target?.isContentEditable) hold(e.target);
   };
   const onKey = (e) => {
-    if (editsWords(e)) onEdit(e);
+    if (undoes(e) || editsWords(e)) onEdit(e);
   };
   const onFocusOut = (e) => {
     if (!held || held.contains(e.relatedTarget)) return;

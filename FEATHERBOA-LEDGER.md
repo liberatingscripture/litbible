@@ -499,6 +499,29 @@ reader can see them, each checked when 9b to 9d draw it. Queue Q110 to Q117.
   Notebook stopped being Notes on “Everything” (ST-74), though the scope
   stays the reader's choice; drop the option when the tab next changes.
 
+### Phase 11a: what the sheet's page leaves
+
+- **11b, the formatting bar's commands.** They run through
+  `document.execCommand` (`sheet-text.js`'s `exec`), which sends no
+  `beforeinput`, so nothing holds the part they act on. A part typed in
+  stays held while focus is inside it, and its toolbar is inside it today;
+  a bar outside the part lets it go, so a command would run over words a
+  break splits, and the browser's undo of it would find them joined away
+  by the next hold. The bar should hold the part (`hold` in
+  `sheet-page-layout.js`) before it acts and while it is in use.
+- **A part's first words that come with no key** (dictation, the emoji
+  panel: an input method's commit, whose `beforeinput` follows no keydown)
+  can leave the caret one character short of their end. Chrome places the
+  caret after a commit by counting the rendered characters before it,
+  counted before `beforeinput`, and the hold made in that event takes the
+  part's breaks out, which draws again the space that ended page 1's last
+  line before a break. So a caret just after that space (a click past the
+  line's end can put it there) comes out one short. Found in the Browser
+  pane with `Input.insertText`; a key press is right, and so is a caret
+  anywhere else. Holding after the commit instead would cost the commit's
+  undo, since the words it went into would be joined away. 11b, which takes
+  the editor's input in hand, can put the caret at the commit's end itself.
+
 ### Where the record is unclear
 
 Found while writing and checking this ledger. Each is settled when its phase

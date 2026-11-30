@@ -3842,8 +3842,11 @@ Entered by the run:
   Typing in a part takes its own breaks out at the first key that changes
   its words, and the part runs on where it falls, past a page's foot if
   it must, until focus leaves it; then the page is laid out again. So no
-  spacer moves under the caret, and the browser's undo meets the words as
-  they were left. Meanwhile: that. Other choice: lay the page out again at
+  spacer moves under the caret. An undo or a redo first takes every part's
+  breaks out, because the browser's undo can reach back into a part typed
+  in earlier, whose words a break may have split since (it did nothing
+  there, or took back half of them, and a redo then doubled them); the
+  page is laid out again before it is drawn. Meanwhile: that. Other choice: lay the page out again at
   each pause in typing, which moves words under the caret whenever a line
   crosses a page's foot. Recommendation: as built.
 - **Q342. The colophon names Literata** (TY-11, SH-16; `src/pages/CLAUDE.md`,
