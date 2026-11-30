@@ -3977,6 +3977,63 @@ Entered by the run:
   Bold and Italic, which would need an exception to the kit's rule for
   icons; and Style as one line in More formatting opening a menu of its
   own, a step more to a font or a color. Recommendation: as built.
+- **Q347. The Add row's typed “+”** (SH-26; cb81ec46; `add-bar.js`). The
+  record lists the Add row as “Passage…, Text, Question, From my notes…,
+  Space to write, Page break, and Key terms,” and “Controls” stops typed
+  glyphs from standing in for icons, while the set has one for this, New
+  (Lucide's plus). Meanwhile: each button keeps the typed “+” it had
+  (“+ Passage…”), as do the gap's “+ Add,” a collection's “+ Heading,”
+  and the Greek builder's “+ Another word.” Other choice: the set's New
+  icon before each word, in all four at once, the help page naming the
+  buttons without the “+.” Cost: four files, their tests, and the help
+  page's names. Recommendation: the New icon, since the set has it and the
+  record keeps typed glyphs from standing in for icons, built in all four
+  once BVJ says.
+- **Q348. More's lines, and how they behave** (SH-25; dab8ce83;
+  `sheet-row.js`). The record lists More's lines “as drawn” (Copy, Save as
+  ▸, Show QR codes, Import, Save as template, and the paper), then the
+  text size and Add answer key, which the drawing left out. Meanwhile:
+  - **Grouped**: Copy and Save as ▸; Show QR codes, and on the
+    participant's copy Add answer key; the Paper heading over US Letter
+    and A4, then Text size ▸; and after a rule Save as template, last, as
+    E208 put it after the sheet's other commands. Import joins with 11d.
+  - **Save as ▸ is “Save leader's copy as”** (or the participant's), its
+    documents and its slides under two headings, as /sheets' Save as is.
+  - **Text size ▸ opens its five sizes as choices** beside More, 11 pt to
+    “18 pt (large print),” with “12 pt (standard)” among them, and the
+    line names the size chosen (“12 pt”).
+  - **A switch or a choice keeps More open** (Show QR codes, Add answer
+    key, the paper, a size), so the reader sees it take; an action closes
+    it.
+  - **A scroll inside the sheet's desk leaves More open**, since its
+    button doesn't move; a scroll of the page or of anything holding the
+    row closes it, as E179 closes a menu fixed to the window.
+  - **Add answer key's note stands on the desk above the page** while the
+    key is on and the participant's copy has blanks, where /sheets' editor
+    has its size row.
+  Other choices: the drawing's order, with the text size and the answer
+  key after it; and the paper as a submenu, as Save as and Text size are.
+  Recommendation: as built.
+- **Q349. What left Study's sheet row** (HD-21, ST-59; dab8ce83). Before
+  11c, a Sheets pane's head had “All sheets,” Present, “Print or share,”
+  “Open on its own page,” and Save as template. Meanwhile: the row is the
+  record's (its name, Print…, Share…, Present, and More), so “All sheets”
+  and “Open on its own page” left it. The sidebar's Sheets and the title
+  row's “Sheets ▾” list the other sheets and end in “All sheets” (/sheets),
+  and a sheet's pane shows the list only when its sheet is deleted, here or
+  in another tab. The commands act in place, so nothing needs the sheet's
+  own page. “Saved” sits beside the copy tabs, where ST-59 puts it, though
+  HD-21's list names it in the row. Other choice: keep “All sheets” on the
+  row until 11d decides where the list lives. Recommendation: as built,
+  11d's addresses (ST-14) settling the list.
+- **Q350. Save as template's short reasons** (dab8ce83; `keepShortWhy` in
+  `sheet-editor.js`). When Save as template can't be used, More shows why
+  beside its line in a few words, where /sheets' button gives a sentence
+  as its description (`keepWhyNot`). Meanwhile: “Made with a newer version
+  of Study,” “The tour's example sheet,” and “Needs more than passages,”
+  as a dimmed pane count says “Needs a wider window” (“Panes of tabs”).
+  Other choice: /sheets' whole sentences under the line, which make More
+  wide or tall for one line. Recommendation: as built.
 
 ## Questions answered before the run
 
@@ -4145,7 +4202,10 @@ with its last commit when done; never delete a line.
   commit after; typing in a part one undo step again, 163279e6, with
   SH-39, ST-25, and ST-27 checked in the commit after; the formatting bar
   over the part with the cursor, 21549eef, its record in the commit after;
-  queue Q340 to Q346)
+  a sheet's copies by name, the Add row, and “Sheets,” cb81ec46, and its
+  row in Study, with Print…, Share…, Present, and More, the paper's and
+  present mode's stylesheets split from /sheets' own, dab8ce83, their
+  record in the commit after; queue Q340 to Q350)
 - [ ] Phase 12: The Greek in Study
 - [ ] Phase 13: First visit, signing in, status, small screens, and the tours
 - [ ] Phase 14: The launch switch

@@ -491,7 +491,8 @@ reader can see them, each checked when 9b to 9d draw it. Queue Q110 to Q117.
   with the two tests in `test/desk-collections-rows.test.js` that draw them.
 - **A label that waits** (`test/featherboa-labels.test.js`, `LATER`):
   `SELECTION_NOTES_TITLE`, “My Notes” over a selection's printed notes, is
-  Phase 11's with the rest of `desk-print-part.mjs`.
+  Phase 11's with the rest of `desk-print-part.mjs`. Done (cb81ec46):
+  “Notes.”
 - **Sync, when it next changes.** `src/scripts/desk/sync/status-line.js`'s
   header and `sync/CLAUDE.md` still name /notebook and the Notebook's
   Settings tab among the status line's slots; both went (Phases 5 and 10).
@@ -538,6 +539,45 @@ reader can see them, each checked when 9b to 9d draw it. Queue Q110 to Q117.
   in its margins, as it draws the numbers (`sheet-pages.js`). They are
   margin boxes, so Q345's checked breaks hold; print the James 2 check
   again after (the four PDFs Q345 names).
+
+### Phase 11c: what the sheet's row leaves
+
+- **11d, what Study's page doesn't yet show of the paper.** Show QR codes
+  and Add answer key change only what leaves the page (Print…, Copy, Save
+  as, the slides): the page draws no code and no answer key's page, and
+  while the key is on, its note says the key prints last. The “what prints”
+  notice (`copyLeaks`, SH-35), which /sheets draws above its copy, isn't
+  drawn in Study. 11d draws the three on the page, as it draws the running
+  head (“Phase 11a: what the sheet's page leaves”).
+- **11d, Import.** More's Import (SH-25) waits for 11d, which brings
+  /sheets' “Import a sheet file” into Study and opens what it makes as a
+  place.
+- **11d, the way to the list.** Study's row has no “All sheets,” so a
+  sheet's pane shows the list only when its sheet is deleted (here or in
+  another tab), and the list's “Take the Sheets tour” goes to /sheets.
+  11d's addresses decide where the list lives (Q349).
+- **11d, /sheets' editor.** Its header (“‹ All sheets,” Save as template,
+  Preview), its size row, and its `from=desk` go when 11d retires it
+  (SH-06, ST-14). Its Save as reads the copy on screen (`readCopy`), where
+  Study's renders a fresh one (`renderCopy`): the files hold the same
+  words, and an RTF's runs split differently. One path remains after 11d.
+- **The paper's rules kept off a sheet's page.**
+  `test/desk-sheet-copy-style.test.js` finds the paper's classes Study's
+  page draws (a passage's notes, the key terms, the foot, the blanks, the
+  page numbers and gaps) and holds each `sheet-copy.css` rule that could
+  reach one to `:where(:not(.desk-sheet__page *))`. Six such rules had
+  reached /sheets' editor page from `sheets-page.css` before the split,
+  with nothing to see (that page sets the same parts itself, the paginator
+  never reads the `break-before: avoid` among them, and the two blank lines
+  they touched are empty and 0px wide), so that page now computes as
+  Study's does.
+- **The typed “+”** before the Add row's words, the gap's “+ Add,” a
+  collection's “+ Heading” (11e), and the Greek builder's “+ Another word”
+  (Phase 12) wait on Q347 together.
+- **The stylesheets' tokens.** `sheet-copy.css`, `sheet-present.css`, and
+  `pages/sheets-page.css` stay on the sizes, spacing, and shapes tests'
+  LATER, and `sheet-present.css` on the kit test's (present mode's
+  `.present-btn`), until Phase 11 redraws them.
 
 ### Where the record is unclear
 
@@ -598,7 +638,7 @@ run's best reading, entered in the plan's queue with what was done.
   Settled (664b4526): in More at the pane row's end, whatever is chosen (Q335).
 - **Phase 11, Sheets.** The leader's paper label: E95's paper said "Leader
   copy"; the record says the paper "keeps the other half" but quotes
-  "Leader's copy."
+  "Leader's copy." Settled (cb81ec46): "Leader's copy," as quoted (SH-22).
 - **Phase 12, the Greek.** Whether "stays hidden" outside glossary words
   hides the card's whole "In the LIT here" row, footnote letters included,
   or only "rendered here as."
@@ -722,7 +762,7 @@ run's best reading, entered in the plan's queue with what was done.
 | CT-04 | One name per thing, and no “My”; inside Study everything is the reader's | all (2) | `test/featherboa-labels.test.js`: no reader-facing “My ” but the record's own exceptions | built for the shared pieces (7216b1ef, f47df065); each surface's phase takes its files off the test's LATER; at Checkpoint A one name for the front page, “Home” (Q182, ada80946), and “Get the app” on Home's panel (Q181, ada80946); the phone's banner keeps “Get app” until its 320 fit is settled (Q181, open again for Checkpoint B); Study's own in 9e (44096928): the Notebook search group, the change notice's “Your note,” and “Choose sheet” (Q324); Phases 10 to 13 take the rest (Q329) |
 | CT-05 | No articles: “Add note,” not “Add a note” | all (2) | `test/featherboa-labels.test.js` | built for the shared pieces (7216b1ef, f47df065); each surface's phase takes its files off the test's LATER; checked at Checkpoint A: links that read as phrases (Q183); Study's in 9e (44096928): “Add note on this verse,” “Add note on this article,” “Choose sheet,” and “Start over,” with “Choose a result first.” kept as a sentence (Q324 to Q326) |
 | CT-06 | Rename: Notebook, My Notebook, the Notebook, and My Notes become Notebook (the place) and Notes (what is in it) | 2, 5, 9, 10 | `test/featherboa-labels.test.js` | the header's part built (f47df065); the panel's built (a095c300): “Notebook ▾,” “Whole notebook,” “All 12 in the Notebook,” This verse's “Notes”; Study's built in 9e (44096928): the commands “Show Notebook” and “Open Notebook” (Q323) and search's “Notebook” group; the Notebook place's in Phase 10 (664b4526), and /notebook, which said “My Notebook,” forwards to it |
-| CT-07 | Rename: Sheets, My sheets, and Sheets page become Sheets | 9, 11 | `test/featherboa-labels.test.js` | open |
+| CT-07 | Rename: Sheets, My sheets, and Sheets page become Sheets | 9, 11 | `test/featherboa-labels.test.js` | open: the list is “Sheets” and the reader's templates “Your templates” (cb81ec46); the help page and the Sheets tour still name “the Sheets page,” and the tour's first step is “My sheets,” until 11d brings /sheets' sheets into Study and SH-40 rewrites the tour |
 | CT-08 | Rename: Add a note, Add bookmark, and Add a bookmark that moves become Add note and Add bookmark | 5 | The verse menu's and the selection panel's labels | built (2106840a): “Note” and “Bookmark” on the menu, and “Add bookmark” for the kind a verse lacks (Q150) |
 | CT-09 | Rename: Open in Study Desk, Edit in Study Desk, and Open the Study Desk become one label, the verb with its passage, “Study Romans 8”; the proposal's “Open in Desk” is not taken | 4, 9 | `test/featherboa-labels.test.js`: no “Study Desk” a reader sees | the place line's built (246ab483), and Search's second row (f1a6b2af); Home's “Study John 1” (Q185, ada80946); Study's own built in 9e (44096928): “Edit in Study,” “Open in Study,” “Open Study,” and the LIT tab's “Read John 3” (Q321) |
 | CT-10 | Rename: “Show” (four different controls) becomes View for what a page displays and Filter for lists | 4, 10 | No reader-facing “Show” heading in the tray or a list | built for the tray (96b343e1): its heading is “View”; the Notebook's list (664b4526) filters by words and by Kind ▾, Color ▾, and Label ▾, with no “Show” heading (its notice's Show button, Q336) |
@@ -1199,7 +1239,7 @@ run's best reading, entered in the plan's queue with what was done.
 | HD-18 | “Sheets ▾” lists the reader's sheets and “Collections ▾” their collections, so a reader switches without the sidebar | 9, 11 | Fold the sidebar; switch sheets from the line | open |
 | HD-19 | Scripture, Notebook, and Trash list nothing, so their line reads plainly (“Study / Notebook”) | 9 | Each place's line at 1440 | built (426417d0, 2b60bc6b): “Study / Notebook” and “Study / Trash,” seen at 1440 on dist; the help page's line is Q245's |
 | HD-20 | Study's line adds no height, since the row is there already | 9 | The title row's height against `main`'s | built (426417d0): the site's header on /study |
-| HD-21 | A sheet's own row (its name, “saved,” Print…, Share…, and Present) stays with its pane; alone, the sheet's name shows in both | 11 | A sheet alone and beside another at 1440 | open |
+| HD-21 | A sheet's own row (its name, “saved,” Print…, Share…, and Present) stays with its pane; alone, the sheet's name shows in both | 11 | A sheet alone and beside another at 1440 | built (dab8ce83): the row is the sheet's pane's own (`sheet-row.js`), its name in Fraunces, then Print…, Share…, Present, and More, on one line alone at 1440 (1,145px wide), beside a pane at 1440 (819px), and with two panes at 1100 (519px); the title row names the sheet too (“Study / Sheets ▾ / Trust that acts”), alone or beside a pane; “saved” is beside the copy tabs, where ST-59 puts it (Q349) |
 | HD-22 | A page in no menu marks no place: Privacy, the Terms of Use, the account pages, and the 404 page | 3 | Each at 1440: nothing underlined | built (ec3378b6); the pages the record doesn't place queued (Q27) |
 | HD-23 | A menu's names match the pages they open; Study's: Notebook, Sheets, and Collections, without “My” | 3 | `test/featherboa-labels.test.js`; each menu's rows | built (ec3378b6) |
 | HD-24 | About's rows: The LIT, Commitments, The Collective, Apps, Release Notes, Support, and Contact | 3 | None; overridden by BP-04 | superseded → BP-04 |
@@ -1385,21 +1425,21 @@ run's best reading, entered in the plan's queue with what was done.
 | SH-18 | A stored one, which only the preview's sheets can hold, shows in the default face | 11 | A sheet with stored “Sans” text | built (571192f0): the sanitizer drops it, its words show in the default face, and the next edit writes it without; a copy or a restore cleans it too (abcd50fb) |
 | SH-19 | A stored “Serif” is drawn in Literata | 11 | A sheet with stored “Serif” text | built (571192f0) |
 | SH-20 | This changes the set in `STUDY-DESK-FORMAT.md` (“can grow later … but never shrink”) when it is built | 11 | `STUDY-DESK-FORMAT.md` changed in the same commit, with a note for BDR | built (571192f0): `STUDY-DESK-FORMAT.md` says the set shrank once, before any app read a sheet; `STUDY-DESK-FOR-THE-APPS.md` carries the note for BDR |
-| SH-21 | “Leader's copy” and “Participant's copy,” everywhere on screen: the copy tabs, the page's title, Copy's status, a saved file's properties, and the Share dialog's choice (undoing half of E95) | 11 | `test/featherboa-labels.test.js`; each place | open |
-| SH-22 | The paper keeps the other half: the leader's says “Leader's copy,” and the participant's says nothing | 11 | PDFs of both copies | open |
-| SH-23 | “Key terms box” becomes “Key terms” in the Add row | 11 | The Add row | open |
-| SH-24 | Three commands stay in view: Print…, Share…, and a filled Present, at the right end of the sheet's row | 11 | A sheet at 1440 | open |
-| SH-25 | More (⋯) holds the rest: Copy, Save as ▸ (the documents and the slides), Show QR codes, Import, Save as template, the paper (Letter or A4), the sheet's text size (E101), and Add answer key (on the participant's copy only, never remembered, E102) | 11 | Open More on each copy | open |
-| SH-26 | The Add row at the page's end: Passage…, Text, Question, From my notes…, Space to write, Page break, and Key terms; Page break stays, though the drawing drops it | 11 | The Add row | open |
-| SH-27 | Adding between parts stays | 11 | Kept: add a part between two | open |
-| SH-28 | New sheet… lists the seven templates, each with one line on who it is for, as today's chooser does | 11 | `test/desk-sheet-templates.test.js` green; press New sheet… | open |
-| SH-29 | The template's longer description stays a notice in the editor (E84) | 11 | Kept: a new sheet from a template | open |
+| SH-21 | “Leader's copy” and “Participant's copy,” everywhere on screen: the copy tabs, the page's title, Copy's status, a saved file's properties, and the Share dialog's choice (undoing half of E95) | 11 | `test/featherboa-labels.test.js`; each place | built (cb81ec46): `COPY_NAMES` in the copy tabs, the page's title, Copy's status, a saved file's properties, Save as (“Save leader's copy as”), and the Share dialog's choice, its “Sends:” line, and a shared sheet's banner; the labels test green |
+| SH-22 | The paper keeps the other half: the leader's says “Leader's copy,” and the participant's says nothing | 11 | PDFs of both copies | built (cb81ec46): `PAPER_NAMES`; the leader's PDF prints “Leader's copy” after the subtitle, from Study and from /sheets alike (dab8ce83), and the participant's paper names nothing (`test/desk-sheet-page-print-dom.test.js`) |
+| SH-23 | “Key terms box” becomes “Key terms” in the Add row | 11 | The Add row | built (cb81ec46): “+ Key terms” in the Add row, and “Key terms” in the gap's menu and as a part's name |
+| SH-24 | Three commands stay in view: Print…, Share…, and a filled Present, at the right end of the sheet's row | 11 | A sheet at 1440 | built (dab8ce83): Print… and Share… plain and Present filled in deep green, each 36px tall, at the row's right end before More; one line at 1440 alone and beside a pane, and at 1100; each acts in Study (`sheets/CLAUDE.md`, "The sheet's row") |
+| SH-25 | More (⋯) holds the rest: Copy, Save as ▸ (the documents and the slides), Show QR codes, Import, Save as template, the paper (Letter or A4), the sheet's text size (E101), and Add answer key (on the participant's copy only, never remembered, E102) | 11 | Open More on each copy | built (dab8ce83) but Import, which comes with 11d: Copy; Save as ▸ (A document: .docx, .odt, .rtf, PDF…; Slides: .pptx, .odp, PDF…); Show QR codes, on at first; Add answer key on the participant's copy only, off at first and never remembered, its note above the page while on; the Paper, US Letter or A4; Text size ▸, 11 to 18 pt; and Save as template last. Grouped, not in the drawing's order (Q348) |
+| SH-26 | The Add row at the page's end: Passage…, Text, Question, From my notes…, Space to write, Page break, and Key terms; Page break stays, though the drawing drops it | 11 | The Add row | built (cb81ec46): “+ Passage…,” “+ Text,” “+ Question,” “+ From my notes…,” “+ Space to write,” “+ Page break,” and “+ Key terms,” each keeping its typed “+” (Q347) |
+| SH-27 | Adding between parts stays | 11 | Kept: add a part between two | kept: the gap between two parts adds there; `test/desk-insert-menu.test.js` and `test/desk-audit8-dom-sheet-cards.test.js` green after 11c |
+| SH-28 | New sheet… lists the seven templates, each with one line on who it is for, as today's chooser does | 11 | `test/desk-sheet-templates.test.js` green; press New sheet… | kept: /sheets' New sheet… lists the seven, each with its one line, pressed in the browser after 11c; the test green; Study's New sheet… opens that list (`/sheets/?new`) until 11d |
+| SH-29 | The template's longer description stays a notice in the editor (E84) | 11 | Kept: a new sheet from a template | kept: on the desk above the page since d8d96e1a, drawn as E84's notice; `test/desk-sheet-about.test.js` green |
 | SH-30 | The room's screen stays dark in either theme, with today's strip: ‹ ›, Reveal, Footnotes, Blank, the screen count, Presenter view, and Close | 11 | Kept: `test/desk-present.test.js` green | open |
 | SH-31 | The presenter view and its minutes are kept | 11 | Kept: open Presenter view | open |
 | SH-32 | Present's words are Source Sans 3 and its titles Fraunces, as on paper (the drawing set the verses in Literata) | 11 | Present a sheet: the computed faces | built (571192f0) |
 | SH-33 | A blank stays covered until it is revealed (the drawing's gray would let the room read it) | 11 | Present a sheet with a blank | held (571192f0): covered until revealed, as it was; `test/desk-present-blank-cover.test.js` holds the covered words hidden outright, keeping their room |
 | SH-34 | The License card and the commercial check (E94) | 11 | Kept: `test/desk-sheet-commercial-confirm.test.js` green | kept: the card under the page (d8d96e1a); the test green after 11a |
-| SH-35 | The “what prints” notice | 11 | Kept: the notice on a sheet | open: with 11d, which brings printing into Study |
+| SH-35 | The “what prints” notice | 11 | Kept: the notice on a sheet | open: kept on /sheets' copy; printing came into Study with 11c (dab8ce83) without it, and 11d draws it there |
 | SH-36 | Sharing and its dialog, with “Include the answer key” | 11 | Kept: `test/desk-sheet-share.test.js` green | kept: the test green after 11a |
 | SH-37 | “Import into my notebook” as a shared sheet's one filled button | 11 | Kept: open a shared link | open: with 11d, which opens a shared sheet as a place of Study's |
 | SH-38 | The warning when another tab has the sheet open | 11 | Kept: `test/desk-audit8-dom-sheet-conflict.test.js` green | kept: the test green after 11a |
@@ -1476,8 +1516,8 @@ run's best reading, entered in the plan's queue with what was done.
 | ST-55 | No Greek beside a sheet | 11 | A sheet's pane list | open |
 | ST-56 | Alone, a sheet's page shows at true size wherever the pane holds the paper and its margin (a Letter page needs about 880px) | 11 | A Letter sheet alone at 1440 | open |
 | ST-57 | With a pane beside it, the page scales down to 80% at most, then reflows at true type size with no page breaks drawn | 11 | At 1163: reflowed with the sidebar open, about 86% with it folded | built (d3a02d19): 80% at most, then reflowed; at 1163 it reflows with the sidebar folded as well as open, not 86% (Q340) |
-| ST-58 | The sheet's commands are at the right end of its row: Print…, Share…, a filled Present, and More | 11 | Covered by SH-24 | open |
-| ST-59 | Under the row, a bar holds the copy tabs, with the template's name and “saved” at its right (“Bible study · saved”) | 11 | A sheet at 1440 | open |
+| ST-58 | The sheet's commands are at the right end of its row: Print…, Share…, a filled Present, and More | 11 | Covered by SH-24 | built (dab8ce83), as SH-24 |
+| ST-59 | Under the row, a bar holds the copy tabs, with the template's name and “saved” at its right (“Bible study · saved”) | 11 | A sheet at 1440 | built (d8d96e1a): the copies bar under the row, the two copy tabs at its left, and at its right the template's name and the saved line, “Bible study · Saved” once a change is written (“Saved” capitalized, as it always was) |
 | ST-60 | The formatting bar sits over the part holding the cursor, at the part's left edge and above its own controls | 11 | Type in a part: the bar sits above it | built (21549eef): at the part's left edge, 4px above its controls line, alone at true size and beside a pane (the page at 0.913, the bar at true size) |
 | ST-61 | The Read page's Notebook panel loses its Greek tab, leaving Notes, Footnotes, and This verse (reversing BVJ's four in “Beside scripture”) | 5 | The panel with the preview | built (a095c300) |
 | ST-62 | This verse's Greek words open Study at that verse, with the Greek tab at the word | 5, 9 | Press a Greek word in This verse | built (a095c300): `/desk/?place=john-3:16&greek=16.7` opens the Greek pane at the word; Study's tab with Phase 9 |
