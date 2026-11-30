@@ -466,8 +466,94 @@ because nothing carried them there. This file is what carries them now.
     turned off again. And please start the Apple and Google setup now (ask
     12): they can't stay off at launch. The spec's draft 3 will number its
     own choices for you.
+24. **Draft 3's choices for the spare key** (asked 2026-11-29, the first
+    entry below). Please confirm or change, by number, the spec's “Still
+    open,” 94 to 110. Three need words from each app: what its client does
+    today with a holder `kind` it doesn't know (109), what it will say to
+    a reader who meets `new_session` (101), and whether it needs a vector
+    that version 5 doesn't list (110). BVJ decided 100 and 101 on
+    2026-11-29, and both are for you to confirm.
 
 ## The list
+
+### 2026-11-29, the encryption spec's draft 3: the spare key, written in (step SK1)
+
+`STUDY-DESK-ENCRYPTION.md` is now draft 3. It writes in BVJ's decision of
+2026-11-26: a spare key by default, and “End-to-end encryption” as each
+reader's option. **It is words only.** The reference and the vectors are
+still version 4, the preview service is unchanged, and nothing an app has
+built against stops working. With the option on, every key, holder, check,
+and request is draft 2's. Its section “Changed for the spare key” lists
+what moved, and “Still open,” 94 to 110, numbers each choice with a pick.
+**Everything below is for BDR to confirm**, by those numbers (ask 24).
+**BVJ decided two of them the same day** (`STUDY-DESK.md`, “Decisions,”
+2026-11-29): a device that signs in under the default is handed the key
+at once, with the notice as the reader's warning (100), and for seven
+days it can't make the changes that signing in again can't undo (101).
+BVJ has not gone through the other picks.
+
+**What an app will build, once the service has it (step SK3):**
+
+1. **A third kind of holder, `service`** (94). A device makes it like any
+   holder: a key pair, a card, and the keyring sealed to it. Only its
+   record differs: sealed with HPKE to the service's public key, which
+   `GET /account` names as `serviceKey: { sk, public }`, under the label
+   `lit-notebook/1 service`. No new cryptography.
+2. **Setup under the default** (102): the service's holder alone. No
+   passkey holder, no recovery code, and no question; one quiet line about
+   the option. Setup with the option on is draft 2's.
+3. **Joining under the default** (97, 99): after sign-in the device sends
+   `POST /keyring/service` with its id, its device key's public half, and
+   its platform. The service answers with the keyring sealed to that key,
+   only to a session that signed in within the last ten minutes. The
+   device checks the keyring and joins with the `POST /devices` it has
+   today, naming the service's holder. It is listed as added by `service`.
+4. **A record of hand-overs** (98): `GET /devices` gains `handed`, and each
+   app tells its reader of each one, as it tells them of a new device. It
+   is the reader's main warning under the default.
+5. **Turning the option on** (103): one change of key that removes the
+   service's holder and adds a new recovery holder, with the reader's
+   choice of “Follows my account” or “This device only.” **Turning it
+   off** (104): `POST /holders` with a new service's holder, no change of
+   key, and nothing removed.
+6. **The setting is read from the holder cards** (105): a card of kind
+   `service` means the default. Never from a member of an answer.
+7. **A third wording on the screen that removes a device** (107), since
+   under the default a removed device that can still sign in gets the key
+   again.
+8. **The seven-day rule** (101; BVJ, 2026-11-29): for seven days after it
+   first opens a default notebook, a session is refused (`not_allowed`, rule
+   `new_session`, with `until`) when it turns the option on, adds a
+   holder, adds or removes a way to sign in, or approves a device, and its
+   request to delete the account waits. `GET /account` says so as
+   `session.new`. Two rules stand behind it. A new session attaches only
+   to its own device entry (`own_entry`). And a device that a newcomer
+   removes keeps its standing: each app keeps the token of its last
+   session until it has opened the notebook again or its reader signs it
+   out, and sends it as `was` with `POST /keyring/service` or
+   `POST /session/proof`.
+9. **New words** (109): the rules `service_key`, `service_holder`,
+   `one_service`, `fresh_sign_in`, `one_device`, `new_session`, and
+   `own_entry`; `what: "service"`; `was` in two requests; and the members
+   `serviceKey`, `session.new`, `sk`, `dead`, and `handed`.
+
+**One thing to do before either app ships, whatever else waits**: a client
+that meets a holder `kind` or a device `how` it doesn't know shows it as
+unknown, changes nothing because of it, and keeps that holder at a change
+of key (it seals the new keyring to the card's `public`). An app that
+removed a holder it didn't know would turn “End-to-end encryption” on for
+a reader who never asked. iOS, please say what your client does today
+with a holder whose `kind` isn't `recovery` or `passkey`.
+
+**What the default costs is said plainly in the spec** (“What this
+protects, and what it doesn't”): the service's code can open a default
+reader's notebook, so can whoever can change that code or use its secret,
+and so can whoever can sign in as the reader. The stores' forms and the
+app sections of `/privacy` follow from that table (ask 21.2; step SK5).
+
+**Next**: the reference and vectors version 5 (step SK2), in a pull
+request of its own. The spec's “The test vectors” says what version 5
+will add.
 
 ### 2026-11-29, a sheet's fonts: `sans` and `handwriting` leave the format
 
