@@ -158,7 +158,8 @@ test("a Collections pane reports the name of the collection it shows, and nothin
     await p.show(made.id);
     assert.equal(names.at(-1), "Advent series", "the header names the open collection");
     await p.show("no-such-collection");
-    assert.equal(names.at(-1), null, "a collection that isn't there names nothing");
+    assert.equal(names.at(-1), null, "a collection that isn't there names nothing: the pane is on its list (Q352)");
+    assert.equal(field.value, null);
     await p.show(null);
     assert.equal(names.at(-1), null, "the list names nothing");
   } finally {

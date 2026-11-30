@@ -34,7 +34,9 @@
 //   notebook," which hands the copy's id to `onImported`; `onName` hears its
 //   name for the line.
 // desk-page.js makes one for the place it draws and destroys it when another
-// place opens, unless the new place is the record the pane shows already.
+// place opens, unless the new place is the record the pane shows already, or
+// the list it shows: a sheet's or a collection's place whose pane goes to its
+// list becomes the list's place (Q352), keeping the pane.
 
 import { createNotebookList } from "./notebook-list.js";
 import { createSheetPane } from "./sheets/sheet-pane.js";
@@ -52,11 +54,14 @@ const FOCUSABLE = 'button:not([disabled]), a[href], input:not([disabled]), selec
 /**
  * @param {{ kind: string, id?: string }} ref  the place
  * @param {{ env: object, announce: (text: string) => void,
- *   passage: () => object, onRecord?: (kind: string, id: string | null) => void,
+ *   passage: () => object,
+ *   onRecord?: (kind: string, id: string | null, how?: { asked?: boolean }) => void,
  *   onImported?: (id: string) => void, onName?: () => void }} deps
  *   `env` is desk-page.js's (desk-panes.js's); `passage` the place's
  *   followed passage, which the Notebook's rows mark; `onRecord` hears the
- *   sheet or collection the pane has gone to (null: its list); `onImported`
+ *   sheet or collection the pane has gone to (null: its list, `asked` when
+ *   the reader pressed "‹ All collections" rather than the record being
+ *   unable to show: gone, deleted, or the two-tab question's Cancel); `onImported`
  *   the id of a shared sheet's copy once imported, and `onName` that the
  *   shared sheet's name is known (`title`).
  * @returns {{ el: HTMLElement, kind: string, shows: () => string | null,
@@ -130,10 +135,10 @@ export function createOwnPane(ref, { env, announce, passage, onRecord = () => {}
       ctx: env.ctx,
       paneId: "own",
       getCollection: () => current,
-      setCollection: (id) => {
+      setCollection: (id, how) => {
         if (gone) return;
         current = id ?? null;
-        onRecord("collection", current);
+        onRecord("collection", current, how);
       },
       showPassage: env.showPassage,
       showSheet: env.showSheet,

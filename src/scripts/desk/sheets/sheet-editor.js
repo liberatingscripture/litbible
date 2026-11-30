@@ -158,6 +158,9 @@ const ABOUT_HIDDEN_MAX = 500;
 // (More's Paper; sheet-row.js).
 const PAPER_KEY = "lit-sheet-paper";
 
+/** Said when the sheet asked for isn't there to open (Q352). */
+const GONE_SHEET = "That sheet isn’t in this browser’s notebook. It may have been deleted.";
+
 /** The reader's paper: the one chosen on the Sheets page, else the guess from their languages. */
 function readPaper() {
   let kept = null;
@@ -891,6 +894,10 @@ ${about.about}`;
     } catch (_) {}
     if (n !== seq || destroyed) return;
     if (record?.kind !== "sheet") {
+      // Gone before it was shown (an old link, Back to a sheet deleted
+      // since): said, then the list, which in Study's place makes the place
+      // the list's (desk-page.js's `onRecord`, Q352).
+      if (!example) showNotice(GONE_SHEET);
       toList();
       return;
     }

@@ -42,9 +42,11 @@
 //   other;
 // - `idSuffix`, which ids, the order switch's radio name and focus keys carry
 //   (`focusKey`); none on the page, whose keys are the plain words;
-// - `open(id)` and `toList()`, which show one collection or the list (they
+// - `open(id)` and `toList(how)`, which show one collection or the list (they
 //   replace the page's `go(href)`): the page turns them into its address and
-//   history, the pane into its layout field;
+//   history, the pane into its layout field; "‹ All collections" passes
+//   `{ asked: true }`, which Study's place turns into a new history entry,
+//   where a list it falls back to (a deletion) takes the entry it had (Q352);
 // - `refresh(focusKeys, { reveal, drawn })`, which draws the view again and
 //   puts focus on the first of those keys that is there; `reveal` scrolls that
 //   row into view (E200), and `drawn` runs as soon as the view is in, before
@@ -211,13 +213,13 @@ function backTo(host) {
     const back = make("a", "sheets-page__back", label);
     back.prepend(iconNode("back"));
     back.href = host.listHref;
-    back.addEventListener("click", (e) => follow(e, () => host.toList()));
+    back.addEventListener("click", (e) => follow(e, () => host.toList({ asked: true })));
     back.dataset.focusKey = focusKey(host, "back");
     return back;
   }
   const back = button(label, "desk-sheet__btn desk-sheet__btn--quiet");
   back.prepend(iconNode("back"));
-  back.addEventListener("click", () => host.toList());
+  back.addEventListener("click", () => host.toList({ asked: true }));
   back.dataset.focusKey = focusKey(host, "back");
   const top = make("div", "desk-sheet__top");
   top.append(back);
@@ -286,7 +288,8 @@ const nameOfRow = (row) =>
 
 /**
  * The view of collection `id`: { nodes, title, focus }. A collection that
- * isn't there (deleted, or another browser's) is a note with the way back.
+ * isn't there (deleted, or another browser's) is a note with the way back,
+ * marked `gone`, which Study's pane never draws: it goes to its list (Q352).
  */
 export async function collectionView(host, id) {
   const records = await host.store.all();
@@ -296,7 +299,7 @@ export async function collectionView(host, id) {
   if (!c) {
     const title = heading(host, "Collection not found");
     const note = make("p", "desk-np__intro", "This collection isn’t in this browser’s notebook. It may have been deleted.");
-    return { nodes: [back, title, note], title: "Collection not found | Liberation and Inclusion Translation", focus: title };
+    return { nodes: [back, title, note], title: "Collection not found | Liberation and Inclusion Translation", focus: title, gone: true };
   }
   const name = collectionName(c);
   const shown = collectionRows(c, records);

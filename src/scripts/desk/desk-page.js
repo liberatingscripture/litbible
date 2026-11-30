@@ -959,15 +959,17 @@ async function start() {
     // The frame first: folding the sidebar changes the room the panes share.
     drawFrame();
     // Another place: a tab's id is its place's own, so every tab's body goes,
-    // and the own pane too, unless it shows the new place's record already (a
-    // sheet chosen from the list in a sheet's own pane opens that sheet's
-    // place, and its editor stays).
+    // and the own pane too, unless it shows the new place already: its record
+    // (a sheet chosen from the list in a sheet's own pane opens that sheet's
+    // place, and its editor stays), or the list a list's place shows (a
+    // record's place gone to its list becomes the list's, Q352).
     if (!drawnRef || !samePlace(drawnRef, ref)) {
       for (const rec of [...recs.values()]) destroyRec(rec);
       for (const ui of uis.splice(0)) ui.destroy();
       views.length = 0;
       lines.length = 0;
-      if (own && !(ref.id && own.kind === ref.kind && own.shows() === ref.id)) {
+      const showsAlready = own && (ref.id ? own.kind === ref.kind && own.shows() === ref.id : LISTS[ref.kind] === own.kind && own.shows() === null);
+      if (own && !showsAlready) {
         own.destroy();
         own = null;
       }
@@ -1585,12 +1587,33 @@ async function start() {
   /**
    * The own pane went to a record (a sheet or collection chosen from its
    * list, a new sheet's first save) or to its list (null). A record opens
-   * its own place, which keeps this pane; the list stays in this place and
-   * the line drops the name. A name not yet read is read now.
+   * its own place, which keeps this pane. In a record's own place the list
+   * makes the place its list's, keeping the pane (Q352): in the same history
+   * entry when the record can't be shown there (gone, deleted here or in
+   * another tab, an old link's, or the two-tab question's Cancel), so a
+   * reload and Back show the list too; as a new entry when the reader
+   * `asked` for it ("‹ All collections"). A name not yet read is read now.
    */
-  function onRecord(kind, id) {
+  function onRecord(kind, id, { asked = false } = {}) {
     if (id && !names.has(`${kind}:${id}`)) refreshRecords(0);
-    if (!id || samePlace({ kind, id }, state.open)) {
+    if (!id) {
+      const open = state.open;
+      if (open.kind !== kind || !open.id) {
+        drawTitle();
+        return;
+      }
+      const list = { kind: listOf(kind) };
+      if (!asked && !frozen) {
+        try {
+          history.replaceState(history.state, "", addressOf(list));
+        } catch (_) {}
+      }
+      commit(openPlace(state, list, placeCtx(list)));
+      // A record gone is forgotten now that its place isn't open (`forgetPlace`).
+      if (!asked) refreshRecords(0);
+      return;
+    }
+    if (samePlace({ kind, id }, state.open)) {
       drawTitle();
       return;
     }
@@ -1617,7 +1640,8 @@ async function start() {
 
   // Their names and memberships read again a moment after a sheet or a
   // collection changes; a kept place whose record is gone is forgotten
-  // (`forgetPlace`), but the one on screen, whose own pane says so itself.
+  // (`forgetPlace`), but the one on screen, whose own pane goes to its list
+  // (`onRecord`).
   let recordsTimer = 0;
   function refreshRecords(delay = 400) {
     clearTimeout(recordsTimer);
@@ -1639,7 +1663,7 @@ async function start() {
   // The undo bar's "Open collection" (collections/add-passage.js) opens
   // the collection's place here rather than its page.
   setCollectionOpener((id) => goToPlace({ kind: "collection", id }, { focus: true }));
-  // And its "Open the sheet" (sheets/sheet-link.js), the sheet's place.
+  // And its "Open sheet" (sheets/sheet-link.js), the sheet's place.
   setSheetOpener((id) => goToPlace({ kind: "sheet", id }, { focus: true }));
   // A sheet file picked in Study ("Import a sheet file," sheets/sheet-file.js;
   // SH-25) opens as a shared link does, in the shared place, its sheet in a

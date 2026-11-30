@@ -236,9 +236,14 @@ test("the Sheets pane's “Take the Sheets tour” goes to the Sheets page's tou
   await boot(`http://localhost/study/?sheet=${encodeURIComponent(gamma.id)}`);
   await until(() => own()?.querySelector(".desk-sheet__row"), 4000, "the sheet's editor");
   // Study's row has no way to the list (Phase 11c), so the pane shows it when
-  // its sheet is deleted, here or in another tab, and the place stays.
+  // its sheet is deleted, here or in another tab, and the place becomes All
+  // sheets, keeping the pane (Q352).
+  const pane = own();
   await store.remove(gamma.id);
   await until(() => own().querySelector(".desk-sheet__tour"), 4000, "the list's tour link");
+  assert.ok(own() === pane, "the pane, kept");
+  assert.deepEqual(line(), ["Study", "Sheets"]);
+  assert.equal(`${location.pathname}${location.search}`, "/study/?sheets");
   let went = null;
   window.location.assign = (to) => {
     went = to;
@@ -292,6 +297,73 @@ test("All sheets is a place of Study: the list in its own pane, a sheet opened t
   await until(() => own().querySelector(`[data-focus-key="open-${delta.id}"]`), 4000, "its rows");
   assert.deepEqual(line(), ["Study", "Sheets"]);
   assert.deepEqual(stored().open, { kind: "sheet-list" });
+});
+
+test("a place whose sheet or collection is gone becomes its list in the same history entry, and one never shown says so; ‹ All collections is a new entry (Q352)", async () => {
+  const ctx = { client: "web/test", contentVersion: "v1" };
+  const opCtx = () => ({ now: new Date().toISOString(), ...ctx });
+  const store = await openStore({ ctx });
+  const said = () => document.querySelector(".desk-undo__text")?.textContent;
+  // Count the entries the page pushes; replacing one adds none.
+  const realPush = window.history.pushState;
+  let pushes = 0;
+  window.history.pushState = function (...args) {
+    pushes++;
+    return realPush.apply(this, args);
+  };
+  try {
+    // An old link to a sheet long gone: the list of sheets, the address and
+    // the saved place with it, and the undo bar saying why.
+    await boot("http://localhost/study/?sheet=gone-sheet-1");
+    await until(() => own()?.classList.contains("desk-pane--sheet-list"), 4000, "the list of sheets");
+    assert.deepEqual(line(), ["Study", "Sheets"]);
+    assert.equal(`${location.pathname}${location.search}`, "/study/?sheets");
+    assert.equal(document.title, `Sheets · ${TITLE}`);
+    assert.deepEqual(stored().open, { kind: "sheet-list" });
+    assert.equal(said(), "That sheet isn’t in this browser’s notebook. It may have been deleted.");
+    assert.equal(pushes, 0, "the arrival's entry, replaced");
+
+    // The same for a collection: no “Collection not found,” no “Untitled collection.”
+    await boot("http://localhost/study/?collection=gone-collection-1");
+    await until(() => own()?.classList.contains("desk-pane--collection-list"), 4000, "the list of collections");
+    assert.deepEqual(line(), ["Study", "Collections"]);
+    assert.equal(`${location.pathname}${location.search}`, "/study/?collections");
+    assert.equal(document.title, `Collections · ${TITLE}`);
+    assert.equal(own().querySelector("h3")?.textContent, "Collections");
+    assert.equal(said(), "That collection isn’t in this browser’s notebook. It may have been deleted.");
+    assert.equal(pushes, 0);
+
+    // Deleted in its place: the list in the same entry, the pane kept, and
+    // the undo bar keeping its Undo.
+    const hymns = createCollection({ name: "Hymns in Luke" }, opCtx());
+    await store.save(hymns);
+    await boot(`http://localhost/study/?collection=${encodeURIComponent(hymns.id)}`);
+    await until(() => own()?.querySelector(".collection-page__actions"), 4000, "the collection's place");
+    assert.deepEqual(line(), ["Study", "Collections", "Hymns in Luke"]);
+    const pane = own();
+    [...own().querySelectorAll("button")].find((b) => b.textContent.trim() === "Delete").click();
+    await until(() => own()?.classList.contains("desk-pane--collection-list"), 4000, "the list, after Delete");
+    assert.ok(own() === pane, "the pane, kept");
+    assert.equal(`${location.pathname}${location.search}`, "/study/?collections");
+    assert.deepEqual(stored().open, { kind: "collection-list" });
+    assert.equal(said(), "Hymns in Luke deleted.");
+    assert.ok(document.querySelector(".desk-undo__undo:not([hidden])"), "Undo, still offered");
+    assert.equal(pushes, 0);
+
+    // “‹ All collections,” pressed: the list's place as a new entry, so Back
+    // returns to the collection.
+    const psalms = createCollection({ name: "Psalms in the Gospels" }, opCtx());
+    await store.save(psalms);
+    await boot(`http://localhost/study/?collection=${encodeURIComponent(psalms.id)}`);
+    await until(() => own()?.querySelector(".collection-page__actions"), 4000, "the other collection's place");
+    [...own().querySelectorAll(".desk-sheet__top button")].find((b) => b.textContent.trim() === "All collections").click();
+    await until(() => own()?.classList.contains("desk-pane--collection-list"), 4000, "the list, asked for");
+    assert.equal(`${location.pathname}${location.search}`, "/study/?collections");
+    assert.equal(pushes, 1, "a new entry");
+    assert.notEqual(said(), "That collection isn’t in this browser’s notebook. It may have been deleted.");
+  } finally {
+    window.history.pushState = realPush;
+  }
 });
 
 test("New sheet… opens the list with its templates; New collection… the list of collections with its form (11d)", async () => {

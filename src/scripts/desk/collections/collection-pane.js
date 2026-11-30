@@ -13,6 +13,10 @@
 // - its id on every id, focus key and radio name (`idSuffix`), and everything
 //   the views look for found inside its own element, so two Collections panes
 //   never answer for each other;
+// - a collection that isn't there (deleted here or in another tab, or an old
+//   link's) never drawn as a note: the pane goes to its list, which in
+//   Study's own place makes the place the list's (desk-page.js's
+//   `onRecord`, Q352), and one never shown here says so on the undo bar;
 // - Print… that prints the collection alone (`print(id)`,
 //   collection-print.js, loaded when pressed; Phase 11e, Q354), since a
 //   plain print from Study would print the page, and no "Open on its own
@@ -44,15 +48,20 @@ import { collectionView, focusKey, viewHost } from "./collection-view.js";
 
 const BASE = String(import.meta.env.BASE_URL || "/").replace(/\/?$/, "/");
 
+const GONE = "That collection isn’t in this browser’s notebook. It may have been deleted.";
+
 /**
  * @param {{ store: object | null, ctx: () => { client: string, contentVersion: string },
- *   paneId: string, getCollection: () => string | null, setCollection: (id: string | null) => void,
+ *   paneId: string, getCollection: () => string | null,
+ *   setCollection: (id: string | null, how?: { asked?: boolean }) => void,
  *   showPassage?: ((passage: object, options?: object) => unknown) | null,
  *   showSheet?: ((sheetId: string, keep?: string) => object) | null,
  *   showMine?: ((keep: string) => unknown) | null,
  *   chapterText?: Function, passageText?: Function, parse?: Function }} options
  *   `showPassage`, `showSheet` and `showMine` are desk-page.js's (desk-panes.js's `env`);
- *   the last three are `viewHost`'s readers, which a test replaces.
+ *   the last three are `viewHost`'s readers, which a test replaces. `setCollection`
+ *   hears `{ asked: true }` when the reader pressed "‹ All collections"; a list
+ *   the pane falls back to (the collection deleted or gone) comes without it.
  * @returns {{ el: HTMLElement, show: (id: string | null, options?: { focus?: boolean }) => Promise<void>, destroy: () => void }}
  *   `show` puts a collection (or, null, the list) in the pane from outside,
  *   as the undo bar's "Open collection" does; `focus` takes focus to its
@@ -127,9 +136,13 @@ export function createCollectionPane({ store, ctx, paneId, getCollection, setCol
     },
     refresh,
     open: (id) => show(id, [focusKey(host, "title")]),
-    // Back on the list, focus goes to the row it came from, as "‹ All sheets" does.
-    toList: () => show(null, [focusKey(host, `open-${shows ?? ""}`), focusKey(host, "title")]),
+    // Back on the list, focus goes to the row it came from, as "‹ All sheets"
+    // does. `how` goes with it to the host ({ asked: true } for "‹ All collections").
+    toList: (how) => show(null, [focusKey(host, `open-${shows ?? ""}`), focusKey(host, "title")], how),
   };
+
+  /** The collections this pane has drawn, so one gone before it was ever shown says so. */
+  const drawnIds = new Set();
 
   /**
    * Draw the pane's view again. `focus` names the focus keys to put focus on,
@@ -149,6 +162,14 @@ export function createCollectionPane({ store, ctx, paneId, getCollection, setCol
       return;
     }
     if (n !== seq || destroyed) return;
+    // Gone: the list in its place (Q352). Focus left in the pane goes to the
+    // list's title, as any view's does (below); elsewhere it stays.
+    if (view.gone) {
+      if (!drawnIds.has(shows)) showNotice(GONE);
+      await show(null);
+      return;
+    }
+    if (shows) drawnIds.add(shows);
     const at = document.activeElement;
     const was = el.contains(at) ? (at.closest?.("[data-focus-key]")?.dataset.focusKey ?? "") : null;
     el.replaceChildren(...view.nodes);
@@ -182,11 +203,11 @@ export function createCollectionPane({ store, ctx, paneId, getCollection, setCol
    * different collection, or the list to a collection or back, starts at the
    * top of the pane; a redraw of the same view keeps its scroll.
    */
-  function show(id, focus = []) {
+  function show(id, focus = [], how) {
     const next = typeof id === "string" && id ? id : null;
     const changed = next !== shows;
     shows = next;
-    setCollection?.(shows);
+    setCollection?.(shows, how);
     const drawn = refresh(focus);
     if (!changed) return drawn;
     return drawn.then(() => {

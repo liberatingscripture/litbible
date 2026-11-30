@@ -792,7 +792,12 @@ The header's Study group is part 3's, built with header C.
   `sheet-list` place), from the sidebar's Sheets row and its "All sheets"
   and the title row's "Sheets ▾", is the Sheets pane on its list, alone,
   as the Trash is; a sheet opened there opens its own place in the same
-  pane (`place-pane.js`). The panes' header links to their pages (E180)
+  pane (`place-pane.js`). **A sheet's place whose editor goes to its list
+  becomes this place, keeping the pane, in the same history entry** (Q352;
+  `onRecord` in `desk-page.js`): the sheet deleted here or in another tab,
+  an old link's, or the two-tab question's Cancel, so a reload and Back
+  show the list too; one never shown says so on the undo bar
+  (`GONE_SHEET`, `openSheet`). The panes' header links to their pages (E180)
   went with the panes' headers in Phase 9b.
 
 ## The Sheets tour (E63)

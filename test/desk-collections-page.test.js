@@ -250,13 +250,13 @@ test("the list shows name, description, count and when it changed, and Delete tr
   page.destroy();
 });
 
-test("a collection that isn't there says so, with the way back", async () => {
+test("a collection that isn't there is never drawn: the pane goes to its list, tells its host, and says why (Q352)", async () => {
   await clearAll();
   const { root, page } = await mount("?id=nope");
-  assert.equal(root.querySelector("h3").textContent, "Collection not found");
-  const back = byText(root, "button", "All collections");
-  assert.ok(back && back.closest(".desk-sheet__top"), "the way back, a button in the pane's top row");
-  assert.equal(root.querySelector("a.sheets-page__back"), null);
+  await until(() => title(root) === "Collections", 3000, "the list");
+  assert.equal(page.field.value, null, "the host hears the list, as Study's place does (desk-page.js's `onRecord`)");
+  assert.ok(![...root.querySelectorAll("h3")].some((h) => h.textContent === "Collection not found"));
+  assert.equal(document.querySelector(".desk-undo__text").textContent, "That collection isn’t in this browser’s notebook. It may have been deleted.");
   page.destroy();
 });
 

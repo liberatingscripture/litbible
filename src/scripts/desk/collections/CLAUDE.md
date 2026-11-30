@@ -280,7 +280,15 @@ the pane's id as `idSuffix`, and keeps what only a pane has:
   9d a Notes tab beside the collection, in its pane of tabs (shown if
   hidden), the collection keeping its place.
 - **`/study/?collection=<id>`** is the collection's place (Phase 9d), an
-  address it keeps while it shows.
+  address it keeps while it shows. **When the pane goes to its list, the
+  place becomes All collections, keeping the pane** (Q352; `onRecord` in
+  `desk-page.js`): in the same history entry when the collection can't be
+  shown (deleted here or in another tab, or an old link's), so a reload and
+  Back show the list too, and as a new entry when the reader pressed
+  "‹ All collections" (`toList({ asked: true })`). The pane never draws
+  "Collection not found" (`collectionView`'s `gone`): one it never showed
+  says so on the undo bar, and a deletion leaves the bar its Undo. A sheet's
+  place does the same (`src/scripts/desk/sheets/CLAUDE.md`, "The ways in").
 - **"All collections" is a place of Study** (Phase 11d): `/study/?collections`,
   the `collection-list` place, the Collections pane on its list, alone, as
   the Trash is; a collection opened there opens its own place in the same
