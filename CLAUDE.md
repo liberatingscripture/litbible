@@ -51,7 +51,7 @@ below unless it is already loaded.** Rules that keep this from decaying:
 | `src/data/alignment/CLAUDE.md` | The alignment dataset, both review tools, MorphGNT, /glossary's "Where it appears", the term lens |
 | `src/components/CLAUDE.md` | The header, the line under it, and the footer: the four places (`src/lib/places.mjs`), their menus, the news marks (`src/lib/news.mjs`); the passage picker; the announcement popover |
 | `src/components/apps/CLAUDE.md`, `scripts/apps-studio/CLAUDE.md` | The /apps mirror shared with the LSC site; the page's section data; the Apps Page Studio (BDR's editing board, its scripts, the `/apps-studio` skill) |
-| `src/pages/CLAUDE.md` | The privacy page and the Terms of Use; the podcast page's embeds; the 404 page's address guessing; measuring the Read page |
+| `src/pages/CLAUDE.md` | The privacy page and the Terms of Use; the apps' return address (`/app/`, no script); the podcast page's embeds; the 404 page's address guessing; measuring the Read page |
 | `scripts/CLAUDE.md` | The toolchain's pins (Node, Astro), commands run by hand, **the apps' sync contract**, the build pipeline step by step, the table of `scripts/`, release-notes automation, raw-byte hashing and line endings, the importer |
 | `scripts/reconcile/CLAUDE.md` | The Word masters and the reconcile toolchain |
 | `scripts/alignment-review/CLAUDE.md`, `scripts/alignment-words/CLAUDE.md` | Pointers to the alignment file |
@@ -233,7 +233,7 @@ workers/             # Cloudflare Workers, deployed separately, each with its ow
 | `/app-support` | `app-support.astro` | App support form (linked from the apps; `/app-support/thanks` is the no-JS success page) |
 | `/found-in-translation-podcast` | `found-in-translation-podcast.astro` | Podcast page (`/podcast` redirects here); read `src/pages/CLAUDE.md` before touching its embeds |
 | `/404` | `404.astro` | Not found; a guessable scripture address lands on its page |
-| others | `delete-account` (noindex; `workers/CLAUDE.md`, and its box, the account file's "Routes"), `about`, `contact` (+ `contact/thanks`), `courses`, `support`, `privacy` and `terms` (`src/pages/CLAUDE.md`), `colophon` ("How this site is made," the accessibility statement; `src/pages/CLAUDE.md`), `license` (the license notice; `/read#license`, `#license-terms`, and `#sblgnt-disclaimer` forward to it, because the apps and Study link them; `src/pages/CLAUDE.md`), `unsubscribe`, `liberating-scripture-collective`, `translation-commitments` |
+| others | `delete-account` (noindex; `workers/CLAUDE.md`, and its box, the account file's "Routes"), `about`, `contact` (+ `contact/thanks`), `courses`, `support`, `privacy` and `terms` (`src/pages/CLAUDE.md`), `colophon` ("How this site is made," the accessibility statement; `src/pages/CLAUDE.md`), `license` (the license notice; `/read#license`, `#license-terms`, and `#sblgnt-disclaimer` forward to it, because the apps and Study link them; `src/pages/CLAUDE.md`), `app/sign-in/apple` (noindex, unlinked: the Android app's return address for Apple, with no layout and no script; `src/pages/CLAUDE.md`), `unsubscribe`, `liberating-scripture-collective`, `translation-commitments` |
 
 Redirects (`/read-now`→`/read`, `/podcast`→`/found-in-translation-podcast`) and
 the sitemap filter live in `astro.config.mjs`.
@@ -345,6 +345,7 @@ Area files list their own key modules; these are the cross-cutting ones.
 | `TOPICS.md` | **The authority on chapter and book-intro `topics`.** Read it before adding or revising any topics array |
 | `GLOSSARY-CANDIDATES.md` | Glossary candidates deliberately not included or deferred, and why. Read it before proposing a "next term" |
 | `STUDY-DESK.md`, `STUDY-DESK-FIXES.md`, `STUDY-DESK-FORMAT.md`, `STUDY-DESK-ENCRYPTION.md`, `STUDY-DESK-AUDIT-*.md` | The Study Desk's planning record, its Phase 5 log (E1 onward; new ones go here), its record format and encryption spec (shared with the apps) and its audits. Grep, never read whole |
+| `STUDY-DESK-LEGAL-RESEARCH.md` | Fable's research on the questions that would go to a lawyer (not legal advice), with one recommendation each. Read a question's section before writing the words of `/privacy` or `/terms/` it governs |
 | `API-2-FORMAT.md` | The content API, version 2, beside version 1; opens with the manifest rule that protects installed apps |
 | `SITE-FEATHERBOA.md`, `SITE-FEATHERBOA-BUILD.md` | Site Design: Featherboa, the next design, which replaces Site 2.0: BVJ's decisions as they are made, and what is open; then the plan for building it (order of work, checks, the questions' queue). Read the first before a design or font change |
 | `FEATHERBOA-LEDGER.md` | Featherboa's build checklist: one row per decision in `SITE-FEATHERBOA.md`, with its phase, its check, and its state, and notes for later phases. The build keeps it current |

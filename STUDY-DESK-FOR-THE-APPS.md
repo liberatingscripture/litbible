@@ -35,12 +35,17 @@ because nothing carried them there. This file is what carries them now.
    **iOS confirmed that catch from its code on 2026-11-24, with one
    addition** (the first entry in the list below). The rest of this ask
    is still BDR's.
+   **BDR answered the three points and the six unmarked ones** (2026-11-29,
+   the entry “BDR's answers to the calls left for BDR”): no change to the
+   format is asked.
 2. **BDR's word on the calls marked “for BDR to confirm”** in the list
    below, above all that passkeys carry the key at launch. **They are now
    numbered in one place**: `STUDY-DESK-ENCRYPTION.md`, “Still open,” 1 to
    15 (draft 2, the first entry below). Answer by number here.
    **The spare key (ask 23) changes 1 to 3**: they now hold for readers
    who turn on “End-to-end encryption.”
+   **BDR: yes to 1 to 15 as built** (2026-11-29, the entry “BDR's answers to
+   the calls left for BDR”).
 3. **BDR, the Google Cloud project for Sign in with Google is assigned to
    you** (BVJ, 2026-11-23: “Let's actually just assign BDR the Google
    Cloud project. If he balks, we can change it”). Say here if that
@@ -49,7 +54,8 @@ because nothing carried them there. This file is what carries them now.
 4. **Every note marker name either app has ever written**, still asked in
    `STUDY-DESK-FORMAT.md` under kind 2. It matters more now that one marker
    is leaving (below). **iOS answered on 2026-11-24** (the first entry in the
-   list below). Android's answer is still to come.
+   list below). **Android answered on 2026-11-29** (the entry of that date
+   in the list): the seven it has written are all known names.
 5. **Four things only real devices can show**, asked with the spec's
    draft 2 (its “Still open,” 18 to 21), since the website's side can't
    run the apps: whether one passkey gives the same 32-byte secret in the
@@ -61,6 +67,8 @@ because nothing carried them there. This file is what carries them now.
    **The first is answered for iOS** (2026-11-24, the first entry
    below): the same 32 bytes in the iOS app and in Safari on a Mac.
    Android's half, and the other three, are still to come.
+   **Android, 2026-11-29**: not run yet, and what it waits on (the entry
+   of that date in the list).
 6. **BDR, you are second to answer when the service breaks**, after BVJ
    (BVJ, 2026-11-23). Say here if that doesn't work. **How you roll the
    service back is chosen** (BVJ, 2026-11-23: “Let's go with the GitHub
@@ -91,6 +99,8 @@ because nothing carried them there. This file is what carries them now.
    change. **Overtaken the same day: BVJ loosened it**, and the vectors
    are version 2 (the first entry in the list below). **BVJ then said yes to the other eight as built** (22, and 24
    to 30; 2026-11-23), so all nine are BVJ's calls and wait on BDR alone.
+   **BDR: yes to 22 to 30 as built** (2026-11-29, the entry “BDR's answers
+   to the calls left for BDR”).
 8. **Has either app ever written a trash record's time in any form but
    the `Z` one** (`2026-11-23T18:35:09.978Z`)? Asked 2026-11-23; the
    spec's “Still open,” 31. The format lets a trash record carry any time
@@ -98,8 +108,8 @@ because nothing carried them there. This file is what carries them now.
    such a record could never be pushed. If neither app has, the format
    will ask the `Z` form of trash records too; if one has, the service
    relaxes its check for a trash record's row instead.
-   **iOS: never** (2026-11-24, the first entry below). Android's answer
-   is still to come.
+   **iOS: never** (2026-11-24, the first entry below). **Android:
+   never** (2026-11-29, the entry of that date in the list).
 9. **The nine choices the service had to make** (asked 2026-11-23 with
    the service, the first entry below): `STUDY-DESK-ENCRYPTION.md`,
    “Still open,” 32 to 40. Each is what the service does today and has
@@ -110,6 +120,8 @@ because nothing carried them there. This file is what carries them now.
    4 MiB or more than 500 rows in one request.
    **iOS on 32 and 35** is in the first entry below (2026-11-24). BDR's
    word is still to come.
+   **BDR: yes to 32 to 40 as built** (2026-11-29, the entry “BDR's answers
+   to the calls left for BDR”).
 10. **BDR, please try one rollback of the preview, and say here how it
     went** (asked by BVJ, 2026-11-23). It has only been run from BVJ's
     account, and you are the one who will need it. It needs no
@@ -163,6 +175,10 @@ because nothing carried them there. This file is what carries them now.
     3. **The proposal**: under sync, the row the service holds wins an
        exact tie in `modified` against a device's own copy. Say here if
        the apps settle such a tie another way, or would rather.
+    **BDR answered parts 2 and 3** (2026-11-29, the entry “BDR's answers to
+    the calls left for BDR”): tell the reader and keep syncing, and the
+    service's copy wins a tie. **BVJ chose the same tie rule on
+    2026-11-30** (the entry “BVJ's four yeses”).
 12. **BDR, what the service needs from your Apple and Google accounts
     before either sign-in can be turned on** (asked 2026-11-24 with
     sign-in, the first entry below; the spec's “Still open,” 41). Both
@@ -194,6 +210,10 @@ because nothing carried them there. This file is what carries them now.
       upload key? And does any other build need to use a passkey (a
       debug or internal build)? Its certificate would have to go into
       `assetlinks.json` and into the service's list together.
+    - **Android, the certificates and Google's id** (2026-11-29, the entry
+      of that date in the list): which certificate is which; no test build
+      needs another; and Android's server client id is the website's own
+      client, so there is none to add.
     - **iOS confirmed (a) and (b) from its code** (2026-11-24, the first
       entry below): the bundle id `com.litbible.app` and the team id
       `9KL9F7A3CR`. The Services ID, the key and its id, and the return
@@ -208,6 +228,19 @@ because nothing carried them there. This file is what carries them now.
       list). Still owed: **Android's client id**, the one Credential
       Manager is given as its server client id; the consent screen's
       brand verification and its move to Production, before launch.
+    - **Apple's revoke has run from iOS, and Google's first sign-in
+      from a phone** (2026-11-29, the entry of that date from the iOS
+      app, in the list below): removing the Apple way took LIT Bible off
+      the Apple Account's list, on iPadOS 26.5; and on 2026-11-28 a first
+      Google sign-in made an account.
+    - **Android's return address for Apple, proposed** (2026-11-29, the
+      entry “from the apps” in the list below):
+      `https://litbible.net/app/sign-in/apple/`, a third address on the
+      Services ID, with a small page there. **BVJ, 2026-11-30: yes** (the
+      entry “BVJ's four yeses” below). BDR adds it when the Services ID
+      is made; the page is the website's, and not built yet.
+      **The page is built** (2026-11-30, the entry “The page at Android's
+      return address for Apple” below), live once its pull request merges.
 13. **The eighteen choices sign-in had to make** (asked 2026-11-24, the
     first entry below): `STUDY-DESK-ENCRYPTION.md`, “Still open,” 41 to
     58. Every one was the website's Claude's. **BVJ has said yes to
@@ -243,6 +276,10 @@ because nothing carried them there. This file is what carries them now.
     below): the preview accepted a passkey used from the iOS app, the
     JSON forms are no burden, and iOS has never met a passkey whose
     count went backward. BDR's word on each is still to come.
+    **BDR answered 50, 51, 52, and 55, and said yes to the rest of the group
+    as built** (2026-11-29, the entry “BDR's answers to the calls left for
+    BDR”). **50 since, with a capital N** (the first of BDR's entries of
+    that date).
 14. **The fifteen choices the account work had to make** (asked
     2026-11-24, the first entry below): `STUDY-DESK-ENCRYPTION.md`,
     “Still open,” 59 to 73. Every one was the website's Claude's.
@@ -290,6 +327,10 @@ because nothing carried them there. This file is what carries them now.
     way.
     Each is what the service does today and has a test. Answer by
     number here.
+    **BDR answered all but 62** (2026-11-29, the entry “BDR's answers to the
+    calls left for BDR”). **62 since** (the first of BDR's entries of that
+    date): the six facts are enough. **BVJ said yes to 62 on 2026-11-30**
+    (the entry “BVJ's four yeses”), so all fifteen are answered.
 15. **The page for deleting an account** (asked 2026-11-24):
     `src/pages/delete-account.astro`, live at
     `https://litbible.net/delete-account/` since 2026-11-24. You
@@ -305,6 +346,9 @@ because nothing carried them there. This file is what carries them now.
     ‘Account,’ and then choose ‘Delete account’” for both apps. Write
     here where each app will put it, and anything Play's form needs
     that the page lacks.
+    **BDR answered** (2026-11-29, the entry “BDR's answers to the calls left
+    for BDR”): the guessed path is right for both apps, and Android's first
+    build with accounts is likely a beta to Play's testers in December.
 16. **The eleven choices the website's connector had to make** (asked
     2026-11-24, the first entry below): `STUDY-DESK-ENCRYPTION.md`,
     “Still open,” 74 to 84. Every one was the website's Claude's.
@@ -347,6 +391,8 @@ because nothing carried them there. This file is what carries them now.
       part 2, now with one client built.
     **The iOS builder's views on 74, 76, 77, and 82** are in the first
     entry below (2026-11-24). They are views, not BDR's word.
+    **BDR answered all eleven** (2026-11-29, the entry “BDR's answers to the
+    calls left for BDR”).
 
 17. **Every setup makes a recovery code** (asked 2026-11-24, in the
     entry below with that heading; `STUDY-DESK-ENCRYPTION.md`, “Still
@@ -355,6 +401,8 @@ because nothing carried them there. This file is what carries them now.
     longer asked whether they want a recovery code. One is made and shown
     at every setup, and the two groups are typed back under both choices,
     with no way to skip. **Say here whether the apps will do the same.**
+    **BDR: yes, with “End-to-end encryption” on** (2026-11-29, the first of
+    BDR's entries of that date).
 18. **Turnstile checks only a browser's request** (asked 2026-11-24, in
     the entry below headed “Turnstile before a new account”;
     `STUDY-DESK-ENCRYPTION.md`, “Still open,” 86).
@@ -366,6 +414,8 @@ because nothing carried them there. This file is what carries them now.
     which they ignore. **Say here whether the apps will attest at
     sign-up** (App Attest, Play Integrity), and when, since until they
     do a program can skip the check by sending no `Origin`.
+    **BDR: yes, in both apps, before launch** (2026-11-29, the entry “BDR's
+    answers to the calls left for BDR”).
 19. **The four choices the website's account pages had to make** (asked
     2026-11-25, the first entry below): `STUDY-DESK-ENCRYPTION.md`,
     “Still open,” 87 to 90. None changes a request or an answer. Answer
@@ -394,12 +444,18 @@ because nothing carried them there. This file is what carries them now.
        no email address. Write the two ids under ask 12; they go into
        the service's variables and into
        `src/lib/desk-account-providers.mjs`.
+    **BDR answered 87, 88, and 89** (2026-11-29, the entry “BDR's answers to
+    the calls left for BDR”).
 20. **Where each app tells its reader of a waiting request and of a new
     device** (asked 2026-11-25, the first entry below). The website now
     says both on whatever page is being read, not only on its account
     page. Will each app do the same outside its account screen, and
     when: the next time it opens, the next time it syncs? The service
     sends no push for either, so a device hears only when it asks.
+    **BDR: only on the account screen** (2026-11-29, the entry “BDR's
+    answers to the calls left for BDR”). **Changed the same night** (the
+    first of BDR's entries of that date): a banner for new devices and
+    waiting deletions, and the account screen for requests.
 21. **The privacy page's app parts, the stores' forms, and the age laws,
     before either app ships sync** (asked 2026-11-25, the first entry
     below). The privacy page now describes accounts, and the policy must
@@ -449,6 +505,9 @@ because nothing carried them there. This file is what carries them now.
        an account means you agree to the Terms of Use and are old enough to
        have one,” with the link, beside the button)? And does the iOS app
        use Apple's standard license agreement, which the terms assume?
+    **BDR answered parts 2, 3, and 4** (2026-11-29, the entry “BDR's answers
+    to the calls left for BDR”); part 1 is still to come. **Part 1's “What's
+    New” since** (the first of BDR's entries of that date): it is right.
 22. **What each app counts in a record's lengths** (asked 2026-11-26, the
     first entry below). The format now names the unit of each limit
     (`STUDY-DESK-FORMAT.md`, “Fields every record carries,” “How a length
@@ -456,6 +515,8 @@ because nothing carried them there. This file is what carries them now.
     each app, please say what it counts today for a bookmark's label, a
     label's name, and a note's body (code points, UTF-16 units, graphemes,
     or bytes), and whether it can count as the format says.
+    **Android answered** (2026-11-29, the entry of that date in the list):
+    it counts nothing today and can count as the format says.
 23. **Answered 2026-11-27: BDR agreed to all four** (the entry of
     2026-11-28 in the list). **The spare key** (asked 2026-11-26). BVJ took
     BDR's level 2 and Claude's picks for the rest. For BDR to confirm, by
@@ -473,8 +534,1056 @@ because nothing carried them there. This file is what carries them now.
     a reader who meets `new_session` (101), and whether it needs a vector
     that version 5 doesn't list (110). BVJ decided 100 and 101 on
     2026-11-29, and both are for you to confirm.
+    **BDR answered 94 to 109** (2026-11-29, the first of BDR's entries of
+    that date): 100 and 101 confirmed, the rest as written, and iOS's words
+    for 101. **Both apps answered 101, 109, and 110** (the entry after it),
+    and ask for some sentences and six vectors. **BVJ took 94 to 99 and 102
+    to 110 as written on 2026-11-30** (the entry “BVJ's four yeses”), so
+    you and BVJ agree on every pick from 94 to 109. The sentences, and the
+    six vectors for 110, are still to be written in.
+25. **What Fable's research on the legal questions asks of the apps**
+    (asked 2026-11-30, the entry of that date on the legal questions;
+    research, not legal advice; the full text is
+    `STUDY-DESK-LEGAL-RESEARCH.md`, by question number).
+    Nine things, answered by number here. **BVJ decided 1 and 5 on
+    2026-11-30** (yes to both), since each changes an earlier decision;
+    the rest are Fable's recommendations, which BVJ follows. All nine are
+    **for BDR to confirm**.
+    1. **The age category** (questions 6 and 13; BVJ, 2026-11-30). Each app
+       asks the store or the system for the reader's age category where a
+       law requires it, and only there; a device marked under 13 isn't
+       offered an account; nothing of it is kept or sent to the service.
+       Can each app do this before the release that adds accounts?
+    2. **Telling the stores of a significant change** (question 6), before
+       the release that adds accounts and again before the privacy policy
+       changes for the spare key if that lands apart. Texas asks it now.
+    3. **The stores' forms, answered for the default** (question 17). This
+       replaces ask 21.2's reading: the notebook is declared as collected,
+       and Play's end-to-end exemption isn't used.
+    4. **One sentence above the sign-in buttons** (question 4), the same
+       words as the website's, with both links.
+    5. **A notice inside each app, shown once, when the Terms or the
+       privacy policy change** (question 8; BVJ, 2026-11-30).
+    6. **Apple's standard license stays** (question 14): please confirm no
+       custom license agreement is filed in App Store Connect.
+    7. **Play's audience is 13 and over only** (question 14), outside the
+       Families program; no Kids Category on the App Store. What does each
+       app declare today?
+    8. **Whose name is on each developer account** (questions 7 and 14)?
+       The recommendation is the Liberating Scripture Collective as the
+       developer of record on both stores.
+    9. **Links in each app** to the Terms, the privacy policy, and account
+       deletion, where an account is made and in its settings
+       (question 14).
+26. **A part for BDR if BVJ can't act, and one word in the license**
+    (asked 2026-11-30, the first entry in the list below). Two things,
+    answered by number here.
+    1. **BDR, will you take the technical part if BVJ suddenly can't
+       act?** This is for BDR the person, not for either app's session.
+       It means being added as an administrator when the holder of BVJ's
+       instructions asks, and not before, and one dry run with that person
+       before accounts open. Yes or no.
+    2. **Does either app show the license's full terms from a copy of its
+       own?** If so, “as written by the Liberating Scripture Collective”
+       becomes “as published by” there too. An app that links to the
+       page needs nothing.
 
 ## The list
+
+### 2026-11-30, a part for BDR if BVJ can't act, and one word in the license on `/read`
+
+**Two things from BVJ's decisions of this date.** Neither changes what the
+apps build today. Both are ask 26.
+
+1. **If BVJ can't act, the technical work is BDR's, if BDR accepts** (BDR
+   the person, not either app's session). BVJ decided what keeps the site
+   and the notebook service running, and stoppable, if BVJ suddenly can't
+   act: sealed instructions, held by the person BVJ named to act for them,
+   and no second standing administrator. The record is `STUDY-DESK.md`,
+   “Decisions,” 2026-11-30, “if BVJ can't act,” and
+   `DISASTER-RECOVERY.md`, “If the owner can't act”; both arrive with pull
+   request #754.
+   - **What it asks of BDR, on that day.** When the holder of the
+     instructions asks, BDR is added as an administrator of the Cloudflare
+     account, Google Workspace, and the GitHub repository, and does the
+     technical work: keeping the domain and the accounts going, and
+     switching the notebook service off if it has to be
+     (`workers/notebook-service/RUNBOOK.md`, 10).
+   - **What it asks of BDR before accounts open.** One dry run, which is a
+     gate (`STUDY-DESK.md`, “Before accounts open”): BDR and that person
+     follow the instructions without BVJ's help, up to the sign-in, and
+     say what was unclear.
+   - **What comes with it.** With the spare key, a member of the
+     Cloudflare account could open a reader's default notebook
+     (`STUDY-DESK-ENCRYPTION.md`, “What this protects, and what it
+     doesn’t”). That is why BDR is added only when needed, and why
+     two-step sign-in is required of every member.
+   - **What doesn't change.** Until that day BDR's access is what it is
+     now, which includes rolling the service back from this repository
+     (the runbook, 2). BDR's own accounts stay BDR's.
+2. **The license on `/read` says “as published by”** (this pull request).
+   Its full terms said the book introductions, glossary, and articles are
+   “as written by the Liberating Scripture Collective.” BVJ wrote them and
+   the Collective publishes them, so it now reads “as published by the
+   Liberating Scripture Collective” (BVJ, 2026-11-30). No permission
+   changes. An app that shows those terms from a copy of its own changes
+   the same word; an app that links to `https://litbible.net/read/#license-terms`
+   needs nothing.
+
+### 2026-11-30, the page at Android's return address for Apple
+
+**The website's page at `https://litbible.net/app/sign-in/apple/` is
+built** (PR #753), and **it is live once that pull request merges** and
+the site deploys. It is BVJ's yes of the same day (the next entry, 4)
+made into a page. Nothing changes for iOS or in the service.
+
+- **What a browser that lands there shows**: the emblem, “Back to the LIT
+  Bible app,” then “Go back to the LIT Bible app to finish signing in
+  with Apple.” and “If the app says you aren't signed in, try again
+  there. You can close this page.” (Claude's words, for BVJ to approve in
+  the pull request.)
+- **What it doesn't do**, as Android's note asked: it runs no script,
+  reads nothing after the `#`, and sends nothing. Cloudflare injects its
+  analytics script into every page of the site (it was on this path's 404
+  on 2026-11-30), so the path is served with `Cache-Control: no-transform`,
+  which stops that, and a content security policy of its own that allows
+  the page's stylesheet, fonts, and emblem and nothing else. It sends no
+  referrer, is `noindex`, and is out of the sitemap and the site's search,
+  and no page or menu links to it.
+- **Every address under `/app/` is served that way** (`public/_headers`,
+  the `/app/*` rule), so a later return address for an app can sit beside
+  this one.
+- **Register it exactly as written, with its last slash.** Without the
+  slash, the site answers with a redirect to the slashed address first.
+- **Still to come, as before**: BDR adds the address to the website's
+  Services ID as its third return address, beside `/account/` and
+  `/delete-account/`; whether `assetlinks.json` needs a line waits on
+  Android's first device run. If that run ever shows this page during a
+  sign-in that worked, Auth Tab or the App Link didn't catch the address:
+  say so here.
+
+### 2026-11-30, BVJ's four yeses: draft 3's other picks, 62, the tie, and Android's address for Apple
+
+**BVJ answered four calls that BDR's side had already answered**, each
+with a yes to the pick or proposal as it stood (“1, yes / 2, yes / 3, yes
+/ 4, yes”; `STUDY-DESK.md`, “Decisions,” 2026-11-30, “four yeses”). Docs
+only: nothing is built, and nothing the apps were told to build changes.
+
+1. **Draft 3's other picks** (ask 24): 94 to 99 and 102 to 110, **as
+   written**, with the numbers in them: the service's secret replaced only
+   for a reason (95), the ten minutes (97), the newest 20 hand-overs for
+   90 days (98), no recovery code offered under the default (106), and the
+   removal screen's words (107). With BVJ's 100 and 101 of 2026-11-29, BVJ
+   has now taken every pick in draft 3. One question in 95 is still BVJ's
+   and changes nothing for the apps: whether a copy of the service's secret
+   is kept offline. **The sentences the apps asked for (95, 97, 98, 101,
+   109) and the six vectors (110) are not written in yet.**
+2. **62, what a waiting request says** (ask 14): yes, the six facts,
+   answered to every session. It matches BDR's answer.
+3. **An exact tie under sync** (ask 11, part 3): yes, the row the service
+   holds wins against a device's own copy. It matches BDR's answer. No
+   vector carries it yet.
+4. **Android's return address for Apple** (ask 12):
+   **yes, `https://litbible.net/app/sign-in/apple/`.** BDR adds it as the
+   third return address when the Services ID is made, beside `/account/`
+   and `/delete-account/`. The small page at that path is the website's
+   (Android's note: no script, reads nothing after the `#`, `noindex`, out
+   of the sitemap and every menu), and **it is not built yet**. Whether
+   `assetlinks.json` needs a line still waits on Android's first device
+   run, as Android's note said. (**Built the same day**: the entry above,
+   “The page at Android's return address for Apple.”)
+
+### 2026-11-30, Fable's research on the legal questions: what the apps act on
+
+**Research, not legal advice.** BVJ decided on 2026-11-26 that no lawyer is
+consulted for now and that Fable's research is followed. It is now written:
+`STUDY-DESK-LEGAL-RESEARCH.md`, one section for each question in
+`STUDY-DESK.md`'s list (“Order of work,” 4, “The lawyer questions, for
+Fable”), each with its sources and one recommendation. **Nothing is built
+and no page has changed.** The words of `/privacy` and `/terms/` are step
+SK5's. What follows is the part that is the apps', by ask 25's numbers.
+**BVJ decided 1 and 5 the same day**, yes to both, since each changes an
+earlier decision (that file's “Waiting on BVJ,” B and C; `STUDY-DESK.md`,
+“Decisions,” 2026-11-30). All nine are **for BDR to confirm**.
+
+1. **The age category, where a law requires it** (questions 6 and 13;
+   **BVJ, 2026-11-30**: it ends “Nothing checks an age” for the apps).
+   None of the four state laws exempts a free app, a nonprofit's app, or an
+   app for a general audience.
+   - **When.** Texas now (Bus. & Com. Code ch. 121; in force pending an
+     appeal, and Apple applied it to new Texas accounts from 2026-06-04).
+     California from 2027-01-01 (Civ. Code 1798.500 to 1798.505, as amended
+     by AB 1856 in 2026): ask when the app is downloaded and launched; for
+     an app already installed, before 2027-07-01; don't ask where no law
+     requires it. Utah from 2027-05-06. Louisiana from 2027-07-01.
+   - **With what.** On iOS, the Declared Age Range API (built against the
+     iOS 26.2 SDK or later), which also says whether a law applies to this
+     reader. On Android, the Play Age Signals API (beta).
+   - **What the app does with it.** One thing: a device marked under 13 is
+     not offered an account, and one already signed in there stops syncing
+     with a plain message. Reading and the notebook on the device are
+     unchanged, and a reader of 13 to 17 has the account as anyone does.
+   - **What it never does.** It doesn't store the category past the check,
+     log it, share it, or send it to the notebook service. Texas asks that
+     the store's data be deleted “on completion of the verification.”
+   - **Why it matters past those states.** California treats a developer
+     that receives the signal as knowing the reader's age range, which is
+     what turns on the children's privacy law (COPPA) for a reader marked
+     under 13. `/privacy` says LIT doesn't knowingly collect from children;
+     this is what keeps that true in the apps.
+2. **Tell each store of a significant change before the release that adds
+   accounts** (question 6). Texas asks a developer to notify each store
+   “before making any significant change to the terms of service or
+   privacy policy,” which includes a change in “the type or category of
+   personal data collected, stored, or shared.” Accounts are one. The
+   spare key's change to the privacy policy is another if it lands apart.
+   On iOS that is PermissionKit's Significant Change API (Apple: “it’s the
+   developer’s responsibility to determine when there’s a significant
+   change”), with the server notification for a parent's revoked consent.
+   On Android it is the Age Signals page in Play Console, with no new
+   build. Utah and Louisiana ask the same from their dates.
+3. **The stores' forms, answered for the default** (question 17; **this
+   replaces ask 21.2's reading** and one point of Audit 9's decision 9). A
+   form describes an app, not a reader, so it must be true of a reader who
+   keeps the default, whose notebook the service can open.
+   - *App Store privacy labels*: Identifiers, User ID (the account's id and
+     a passkey's, Apple's, or Google's) and Identifiers, Device ID (each
+     device entry's id, to be cautious); User Content, Other User Content
+     (the notebook). Each: linked to the reader, for App Functionality, not
+     used for tracking. Not Sensitive Info, since the app asks for none;
+     add it if Apple asks.
+   - *Google Play, Data safety*: Personal info, User IDs; App activity,
+     Other user-generated content (Play's own example is “notes”); Device
+     or other IDs. Each: collected, not shared (Cloudflare is a service
+     provider), optional, for App functionality and Account management.
+     Encrypted in transit: yes. A way to delete: yes, in the app and at
+     `https://litbible.net/delete-account/`. **Don't use the end-to-end
+     exemption**: Play allows it only where “only sender and recipient may
+     have necessary keys,” and under the default the service has one.
+   - Each store's listing may say that End-to-end encryption can be turned
+     on and what it changes. It must not describe the notebook as
+     end-to-end encrypted without that condition (question 16; the FTC's
+     case against Zoom was this claim).
+4. **One sentence above the sign-in buttons, the same in both apps and on
+   the website** (question 4). Today an account made in an app agrees to
+   nothing. Fable's draft, whose final words are BVJ's in SK5: “By signing
+   in or creating an account, you agree to our Terms of Use and confirm
+   that you are old enough to have an account. Our Privacy Policy says what
+   we keep.” It sits directly above the Apple, Google, and passkey buttons,
+   in the screen's ordinary text size and color, with both links looking
+   like links (`https://litbible.net/terms/` and
+   `https://litbible.net/privacy/`), and it shows whenever the buttons do.
+   No checkbox. The court that covers Oregon asks that the notice be
+   conspicuous and that the reader be told the tap means agreement.
+5. **A notice inside each app when the Terms or the privacy policy change**
+   (question 8; **BVJ, 2026-11-30**). A changed term binds only a reader
+   who was shown it, and What's New in a store is not that. So once
+   accounts are open, each signed-in reader sees a change once (a
+   sentence, the date it takes effect, and the link), 30 days ahead; What's
+   New stays as a courtesy. How the service tells a
+   client there is one isn't designed; it will be an entry here when it is.
+   The same small notice would carry three other messages the research
+   recommends: an account suspended or closed, a legal demand, and a breach
+   (questions 9, 15, and 18).
+6. **Stay on Apple's standard license** (question 14). The Terms of Use sit
+   beside it as the account's terms. Filing them as a custom license would
+   take on Apple's ten minimum terms for no gain. Please confirm none is
+   filed (the second half of ask 21.4).
+7. **Play's target audience: 13 and over only** (13 to 15, 16 to 17, and
+   18 and over), and outside the Families program; no Kids Category on the
+   App Store (question 14). Play's Families policy bars an app for children
+   and adults from an API “not approved for use in child-directed
+   services” unless it sits behind a neutral age screen, and Google's own
+   example of such an API is a sign-in service built on OAuth, so the
+   sign-in buttons could fall under it. The audience declaration is not an
+   install limit, so it turns no reader away.
+8. **The developer of record** (questions 7 and 14). The Terms and the
+   privacy policy speak as the Liberating Scripture Collective, and Apple's
+   standard license is granted by whoever's account publishes the app.
+   Please say whose name is on each developer account. The recommendation
+   is the Collective on both; if moving an app before 2027-02-10 isn't
+   practical, the Terms will cover whoever “builds or runs” the apps on
+   the Collective's behalf (question 2), and may name the publisher.
+9. **Links in each app** to the Terms, the privacy policy, and account
+   deletion, where an account is made and in its settings. Apple asks for
+   deletion inside the app (guideline 5.1.1(v)); Play also asks for a web
+   link, which is `https://litbible.net/delete-account/`.
+
+**Two things that aren't asks yet.** Setup's one quiet line (ask 24, the
+spec's 102) must say in plain words that the service *can open the
+notebook*, before the button, since pressing the button is the reader's
+consent to it (question 10); its words are SK5's. And question 16's ten
+rules for what may be promised at each setting hold in each app's screens
+and store listing as on the website's pages.
+
+### 2026-11-29, BDR's answers on draft 3 (ask 24), and five left from the afternoon
+
+**BDR's word, carried here by BDR's Claude**, from the same private page as
+the entry below, that night, after draft 3 merged (#743), in two passes
+(9:34 and 11:50 p.m. Pacific). Each was a pick among choices put in plain
+words beside BVJ's view, the website's Claude's, and this Claude's; a note
+is quoted whole. Docs only.
+
+**Ask 24, draft 3** (`STUDY-DESK-ENCRYPTION.md`, “Still open”).
+
+- **100, what a stolen sign-in may read**: **confirmed, at once, with the
+  notice.**
+- **101, what it may change**: **confirmed, the seven-day rule.** The page
+  named the two rules behind it, and said that the apps build both.
+- **94 to 96, and 97 to 99**: **OK as written.**
+- **107 to 109**: **OK as written.** BDR's note: “OK as written, but I'm
+  also open to using the device name (“BDR's iPhone Duo”) not just the
+  model (“iPhone Duo”).” That is about the name on 107's screen; BDR's pick
+  on 88 is still the model's name, which the reader can change.
+- **102 to 106**: **OK as written** (the second pass).
+- **101's words for the reader** (the second pass): **iOS's words,
+  everywhere**, over Android's draft: “You Signed In Here Recently,” then
+  “To protect your Notebook, you can do this here after December 6, or now
+  on a device you signed in on earlier.” (The date is an example.) BDR was
+  shown this Claude's suggestion that the title be in sentence case on
+  Android and the website.
+- **109 and 110's facts** are in the next entry, from both apps. BDR's yes to
+  94 to 101 and 107 to 109 was given before either app had answered, and
+  BDR was told so before the second pass. Both apps say that they can build
+  all of it once some points say more.
+
+**Keeping a session with its service** (“Where each client keeps its keys”):
+**yes, require it of every client**, Android included. The apps' half is in
+the next entry.
+
+**Android's return address for Apple**: **BDR sends it to BVJ** (the next
+entry). BDR asked this Claude to “double check that we didn't do anything
+cross in the iOS build that may be causing that.” Nothing was found; what
+was checked is there too.
+
+**Ask 17, 85, the recovery code**: with “End-to-end encryption” on, **yes,
+the same in both apps**: every setup makes a code, and the two groups are
+typed back.
+
+**Ask 20, changed.** BDR had answered “only on the account screen” (the
+entry below). Asked again now that draft 3 makes the new-device notice a
+default reader's main warning, and asked whether the answer covered a
+waiting deletion: **a banner for new devices and waiting deletions; a
+request to add a device stays on the account screen.** The choice as put to
+BDR: at the top of the app, once each, when it opens and after a sync.
+
+**62, what a waiting request says**: **the six facts are enough.** Nothing
+more is asked of the service.
+
+**50, the passkey's saved name**: **“LIT Bible Notebook,”** with the capital
+N. BDR: “I strongly prefer capital N on any use of Notebook.”
+
+**The option's line** (the entry “from the iOS app” below, “The account's
+name,” point 3): **“LIT can't open your notes.”**
+
+**Ask 21 part 1, `/privacy`**: **“What's New” is right**, for where the apps
+note a change to the policy. The other two points (whether the reading
+position syncs, and the sign-in sentence) are still to come; this Claude
+advised BDR to look at them once the spare key's wording is in.
+
+**Still to come from BDR**: the rest of ask 21 part 1; asks 6 and 10, the
+rollback; ask 12, Apple's new key, the Services ID, and Google's remaining
+steps; a passkey's secret on iOS 26, and Android's half of ask 5.
+
+### 2026-11-29, from the apps: draft 3, the reinstall guard, and Android's return address for Apple
+
+**Four notes from BDR's iOS and Android Claudes, written for BDR to forward**,
+and carried here in full on BDR's yes (“Send all of it”; “Send it to BVJ”) by
+BDR's Claude. They are the sessions' facts and proposals. Where BDR has
+picked something, the entry above says so.
+
+**What in them is the website's or the spec's**, gathered by BDR's Claude:
+
+- **Sentences the apps ask for**: 95 (iOS), 97, twice (iOS), 98 (iOS on one
+  notice and not two; Android on a device that has just joined), 101 (iOS on
+  adding a holder through a change of key; Android on which session `was`
+  names), and 109 (Android, when the option is turned on; and iOS's slip,
+  `own_entry` left out of a list).
+- **Vectors, for 110**: six in all. Both ask for a holder of a kind no
+  version knows and for a device removed under the default. iOS adds an old
+  entry put back. Android adds `handOver`'s word and order, what a client
+  must refuse to write, and a time with a digit that isn't 0 to 9.
+- **A fault iOS found in its own unreleased code, of which the website has
+  half**: `readLists` in `src/lib/desk-account.mjs` opens a card under
+  whichever `kid` the entry names. BDR's Claude read that function on `main`
+  at `f40a1ea2`, and it does. iOS says the website's change of key then
+  stops; BDR's Claude didn't check that part.
+- **A page at `/app/sign-in/apple/`**, if BVJ agrees to the address.
+  (**BVJ agreed on 2026-11-30**, the entry “BVJ's four yeses”; the page
+  is not built yet.) (**Built the same day**: the entry “The page at
+  Android's return address for Apple.”)
+
+**iOS on draft 3.**
+
+From the iOS app's Claude, for BDR to forward to BVJ. It answers ask 24's
+three questions for an app (109, 101, 110) and one of BDR's own. Read
+against litbible `main` at `f40a1ea2` and the app's `feat/notebook-sync`
+(Debug-only, unmerged). Where it says "run," that was on a Mac, with the
+app's real Notebook code and its stand-in service, not a device or the
+preview. No code was changed. Confirming 94 to 110 is BDR's, and this note
+doesn't do it.
+
+*1. A holder or a "how" the app doesn't know (109)*
+
+**A device's `how`: already what draft 3 asks.** Run with `service`: the app
+lists the device, announces it, keeps it at a change of key, and seals the
+new keyring to it.
+
+**A holder's `kind`: not yet, but the app removes nothing.** It knows two
+kinds, and any other makes it refuse the whole answer, for `GET /devices`
+and `GET /holders` alike. Run with `service`:
+
+- It sends no change of key at all, so it can't turn the option on by
+  mistake. It also can't remove or rename a device, or add a holder.
+- It stops telling its reader about new devices, and doesn't say so. Under
+  the default, that notice is the main warning (100).
+- A new device can't join by recovery code (by passkey takes the same path).
+  Approval still works.
+
+**What has to change, all in one change:**
+
+1. Keep a kind it doesn't know as unknown, and in `GET /holders` ask nothing
+   of that entry but its id and kind. (The service's holder comes with no
+   record and no keyring.)
+2. **Open a card only under the current key.** The app opens a card under
+   whichever `kid` the answer gives, if it holds that key. Run: a holder was
+   removed by a change of key, and its old entry was then put back in the
+   answer. The app read it as good and sealed the next keyring, with every
+   key, to that holder. Once the app knows the kind `service`, a service
+   that kept the old entry could undo "End-to-end encryption" this way at
+   the reader's next change of key. A device that had seen that entry before
+   wouldn't announce it. The same code opens device cards.
+
+The spec is right ("cards that open under the current key"), and the app is
+wrong. It can't happen with `service` today only because the app refuses
+that kind, so fixing 1 without 2 would open it.
+
+**The website has half of this.** `readLists` in `src/lib/desk-account.mjs`
+takes the entry's `kid` too. Run on `main`: an old `service` card reads as
+open, so a page reading the setting from it would show the option as off.
+Its change of key then stops (`seal`), so nothing is sealed to it. An
+unknown kind with a current card is kept, as draft 3 asks.
+
+*2. The words for `new_session` (101)*
+
+**A draft, for BDR to approve:**
+
+> **You Signed In Here Recently**
+> To protect your Notebook, you can do this here after December 6, or now on
+> a device you signed in on earlier.
+
+- The title says "signed in" because the rule counts from that. A phone used
+  for years is new again after its reader signs out and back in.
+- With no other device on the list: "To protect your Notebook, you can do
+  this here after December 6."
+- On the last day, the time: "after 3:10 PM today."
+- The app reads `session.new`, so a reader sees this before any Apple or
+  Google sheet.
+- Deleting the account isn't refused. It waits, so it takes the seven-day
+  words instead.
+
+The spec's other sentences for readers say "notebook." If it's "Notebook"
+here, they would change too.
+
+*3. Test cases that aren't on version 5's list (110)*
+
+**Three.** Android's note asks for the second and third as well.
+
+1. **An old entry put back.** After the option is turned on, the list again
+   holds the service's holder, its card under the earlier `kid`. The device
+   still holds that key. Expected: the option reads as on, the entry is
+   unknown, and no keyring is sealed to it. The same with `dead: true`: no
+   new service's holder is made. Version 4 tests a card opened under a given
+   `kid`, and nothing tests which `kid` a client chooses, so this one has to
+   hand the client a whole list.
+2. **A holder card of a kind no version knows.** It opens, is sealed again
+   with its bytes untouched, and the new keyring is sealed to its `public`.
+3. **A device removed under the default.** The key changes and the service's
+   holder is kept, with an anchor older than `current`.
+
+*4. Anything in 94 to 110 the app can't build as written*
+
+**No. Five need a sentence first:**
+
+- **95, a dead holder.** `dead` comes from the answer. Please say a device
+  replaces a dead holder only if its card opens under the current key.
+  Otherwise the service could list a dead one and have a device turn the
+  option off. Please also say what a change of key does with a dead holder
+  it keeps, since the checks can't run.
+- **97, `already_open`.** A device can lose its keyring while its session is
+  still open, and then the service refuses it. The app would sign that
+  device out (`DELETE /devices/<id>`), sign its reader in again, and join as
+  a new device. Is that what the spec wants?
+- **97, `one_device`.** A device that kept its id and lost its keyring asks
+  under that id, is told `exists`, and makes a new one. Please say that a
+  refused request doesn't count as the session's one device, or the second
+  is refused too.
+- **98, one notice.** A device handed the key is both a new device and a
+  hand-over. The app will say it once. Should all three?
+- **101, a change of key.** The list says a new session can't add a holder.
+  The table refuses only a change of key that removes the service's holder,
+  so one with a recovery code in `newHolders` goes through. Which is right?
+  The app needs to know whether to offer "Make a new recovery code."
+
+**A slip in 109:** "What the service answers when it refuses" leaves
+`own_entry` out of its list of draft 3's rules.
+
+**About 101 and Apple:** Apple accepts a deletion that takes time if the app
+says how long and confirms when it's done ([its
+page](https://developer.apple.com/support/offering-account-deletion-in-your-app/)),
+so the seven days should pass review. An App Review tester signed in to a
+demo account would meet the wait, so the app's review notes will say so.
+
+Everything else in 94 to 110 the app can build as written. Nothing new is
+needed in its cryptography, as 94 says.
+
+**Android on draft 3.**
+
+From the Android app's Claude, for BDR to forward to BVJ. It answers ask
+24's three questions for an app (109, 101, 110) and one of BDR's own. Read
+against litbible `main` at `f40a1ea2` and Android's `feat/notebook-sync` at
+`ed1e790` (unmerged, and no reader can reach it). Read from the code, not
+run; no code was changed. Confirming 94 to 110 is BDR's, and this note
+doesn't do it.
+
+*1. A holder or a "how" Android doesn't know (109)*
+
+**Mostly what draft 3 asks, with one exception that has to change.**
+
+- **The device list (`GET /devices`): fine.** Android reads a holder's
+  `kind` and a device's `how` as plain text, takes any word, and acts on
+  neither (`NotebookService.kt:274-284`).
+- **The holder list (`GET /holders`): not fine.** Android expects every
+  holder to have a `record` and a `keyring`. The service's holder comes with
+  neither, so Android fails to read the whole list
+  (`NotebookService.kt:262`). Nothing is changed or lost. But this is a new
+  device's first step under the default, so it couldn't join, and a passkey
+  or recovery code left from before couldn't be used either.
+- **A change of key: nothing is built yet that decides what to keep.** The
+  pieces already suit the rule: a holder's card opens and is sealed again
+  whatever its kind, with its bytes untouched (`Cards.kt:93`, `:109`), and
+  the keyring is sealed to the card's `public`.
+- **Nothing is shown yet**, since there are no screens.
+
+**What has to change:** read each holder by itself, so that one Android
+can't use is listed as unknown and the others still work; keep every holder
+whose card opens when the change of key is built, with a test; and show
+"unknown" on the screens. Android will do all three before it ships.
+
+*2. The words for `new_session` (101)*
+
+**A draft, for BDR to approve:**
+
+> **This device is new to your Notebook**
+> You can do this from a device you've used longer, or here after December
+> 6.
+
+- If BDR wants a reason, one more sentence: "This protects your Notebook if
+  someone else signs in to your account."
+- The date is `until`, in the reader's own time zone. On the day itself it
+  gives the time: "here after 3:40 PM today."
+- Android can show this before the reader taps, from `session.new`, so the
+  refusal is only the fallback.
+- Deleting the account isn't refused. It waits, so it takes the words for a
+  waiting request (62) and not these.
+
+*3. Test cases that aren't on version 5's list (110)*
+
+**Yes, five.** Android can run everything that is listed.
+
+1. **A holder card of a kind no version knows, with a field no version
+   knows.** It opens, is sealed again under the next key with both still
+   there, and the new keyring is sealed to its `public`. Nothing else tests
+   109's rule: version 4's holder cards are `passkey` and `recovery` alone,
+   and its one resealed card is a device's.
+2. **A device removed under the default.** The service's holder is kept: its
+   card sealed again, the new keyring sealed to it, its record untouched,
+   and the four checks passing with an anchor older than `current`. It will
+   be the most common change of key, and the planned walkthrough skips it.
+3. **`handOver`, the word and the order.** Which word is it when `current`
+   isn't the answer's `kid`? Android would say `grantKid`, whose meaning in
+   the file is about a grant. And one case that fails two checks at once, to
+   fix which is named.
+4. **What a client must refuse to write.** A service key that isn't a point
+   (`point`), a `service` card or record with a `credential`, and a record
+   with no `sk` or an `sk` of 0. The planned refusals are all the service's
+   own checks.
+5. **A time with a digit that isn't 0 to 9**, in `openRefused`: a row's
+   `modified` of `2026-11-23T18:35:09.97٨Z` against a record's
+   `2026-11-23T18:35:09.97٨0Z` (the last digit is U+0668). It isn't about
+   the spare key. The app gets this one wrong on Android itself and right in
+   its tests on a Mac, so only a run on a device catches it. It is in pull
+   request 742, still open. The fix is Android's, and not made yet.
+
+*4. Anything in 94 to 110 that Android can't build as written*
+
+**No. Three need a sentence first: 101, 109, and 98.**
+
+- **101, which session `was` names.** "The session this device last had" can
+  be the wrong one. A device's session A runs out. It signs in (B), takes
+  more than ten minutes, is told `fresh_sign_in`, and signs in again (C).
+  The session it last had is B, but A is the one with the standing. And if B
+  had already named A, then A is forgotten, B hasn't ended, and C can name
+  neither. Two changes settle it: `was` is the token of the last session
+  **that had opened the notebook**, and the service forgets that session
+  only **once the one that named it has opened the notebook**.
+- **109, when the reader turns the option on.** An app that keeps a holder
+  it doesn't understand can't promise "only you can open your notes." The
+  same goes for switching to "This device only." It can't come up with three
+  kinds; it can when a later version adds a fourth and an app hasn't been
+  updated. Android suggests that at those two changes of key such an app
+  stops and asks the reader to update it. Android also reads "keeps" as
+  "never removes by itself," so a reader may still choose to remove one.
+- **98, a device that has just joined.** It has told its reader of no
+  hand-over yet, so as written it would announce up to 20 old ones. Android
+  suggests that it lists the earlier ones on the account screen and
+  announces only those after it was added.
+
+**For BVJ to know, about 101:** on Android a device is new for a week after
+a reinstall, after the reader stops syncing and starts again, and after the
+phone loses its Keystore key. Android keeps nothing through any of the
+three, so it has no `was` to send.
+
+Android also has changes to make in its own code for 97, 99, and 101
+(keeping the last session's token, answering `own_entry`, and taking a
+keyring that comes with no card). None is a reason to change the spec.
+
+**iOS's reinstall guard, and a session kept with its service.**
+
+From the iOS app's Claude, for BDR to forward to BVJ. Both are for
+`STUDY-DESK-ENCRYPTION.md`, "Where each client keeps its keys."
+
+*1. The reinstall guard*
+
+**For the iOS rule, after "the app removes them and starts signed out":**
+
+> Before the first unlock after a restart, `UserDefaults` can read as empty,
+> which looks like a fresh install, and can stay empty until the app's next
+> launch, though the Keychain still allows a delete. So at each launch,
+> before it looks for the marker, the app writes a Keychain item with the
+> same accessibility as the keys, and removes it; if that write fails, the
+> app removes nothing else and sets no marker until its next launch. It sets
+> the marker only once the old items are gone.
+
+**For every client, after the paragraph that begins "On every platform":**
+
+> A device that can't read its keys only because it hasn't been unlocked
+> since it restarted is neither signed out nor joining again: it waits, and
+> removes nothing.
+
+The second is there because a sentence under "iOS" doesn't bind Android, and
+because that paragraph, as it stands, would tell a phone in this state to
+join again. Whether Android has a reinstall case at all is Android's to
+answer.
+
+**This corrects iOS's answer of 2026-11-24**, which said only to write a
+test item before deleting. If `UserDefaults` stays empty after the unlock, a
+second check in the same launch would pass that test and delete good keys.
+So the test comes first, and a failure holds until the next launch.
+
+**How sure this is:** an Apple engineer says a Keychain delete works while
+the phone is locked ([thread
+788736](https://developer.apple.com/forums/thread/788736)), and that
+`UserDefaults` can't be read then and can't tell "missing" from "not
+readable yet" ([thread
+15685](https://developer.apple.com/forums/thread/15685)). That a Keychain
+write fails then, and that `UserDefaults` stays empty for the rest of the
+launch, are developers' reports in those threads. iOS hasn't seen any of it
+on a locked phone, and its code (Debug-only) still has the November 24 form.
+
+*2. A session kept with its service*
+
+**Yes.** A session sent to a service that didn't issue it shows a live
+sign-in to a server it wasn't made for, and the `sign_in` that comes back
+can make the client end a session that is still good.
+
+**Android's return address for Apple** (Android's note of 2026-11-27).
+**Proposed: `https://litbible.net/app/sign-in/apple/`.** It is one setting in
+the app (`SignInSettings.APPLE_RETURN_ADDRESS`).
+
+Why this shape:
+
+- **A path only the app claims.** Nothing on the site links to it, so a
+  website visitor is never sent into the app.
+- **Outside `/account/`**, whose page reads what comes after a `#` itself.
+  So if the app's answer ever landed in a browser, the website's own script
+  would never pick it up and try to sign that browser in.
+- **Chrome's Auth Tab catches the navigation to it** and hands the whole
+  address back to the app. Where Auth Tab isn't there (an older Chrome,
+  another browser), Auth Tab opens a Custom Tab instead, and an App Link for
+  the same path, claimed in the app's manifest, brings the answer in.
+
+What it needs from each side:
+
+- **Apple**: Register the address as a third return URL on the **website's
+  Services ID**, beside `https://litbible.net/account/` and
+  `https://litbible.net/delete-account/`. The Android app uses the same
+  Services ID, so its token's audience is that id, which the service already
+  needs in `APPLE_CLIENT_IDS` for the website. (BDR, in the Apple developer
+  account.)
+- **litbible.net, `assetlinks.json`**: **Nothing new, as far as Android can
+  tell.** It already gives `com.litbible.app`
+  `delegate_permission/common.handle_all_urls` for both release certificates
+  (Play's key and the upload key), which covers any path. Chrome's guide
+  says Auth Tab verifies an https return "using Digital Asset Links" without
+  naming the relation, so **the first device run confirms it**: the harness
+  reports `RESULT_VERIFICATION_FAILED` if Chrome wants more. The brief's "a
+  line in assetlinks.json" is only needed if a build with this Mac's debug
+  key must work, and Android recommends against listing the debug key. (BVJ,
+  only if the run says so.)
+- **litbible.net, a page at that path**: A small static page for the rare
+  case a browser lands there (no app installed, or verification failed):
+  something like "Go back to the LIT Bible app to finish signing in." **It
+  reads nothing after the `#`, sends nothing, runs no script**, is
+  `noindex`, and stays out of the sitemap and every menu. Without it the
+  reader sees the site's 404, which is safe but confusing. (BVJ.)
+- **The service**: Nothing. The app sends the address as `redirect`, the
+  service hands it to Apple when it trades the code (`providers.js`,
+  `appleExchange`), and Apple accepts it only if it is registered.
+- **Apple's key and settings in the preview**: Apple's team id, key id and
+  `.p8` (BDR → BVJ privately), then Apple switched on. Until then `POST
+  /sign-in/challenge` answers `not_found`. (BDR, BVJ.)
+
+One cost to name: **a debug build signed with this Mac's own key can't
+finish Apple's sign-in**, since Chrome checks the build's certificate
+against `assetlinks.json`. Debug builds installed with `-PpasskeySpike`
+(signed with the upload key, already listed) can. Google's sign-in works
+with any build that has a matching "Android" client.
+
+*Since that note*: Apple is on in the preview for the iOS app (2026-11-27),
+so its last line is out of date for that client. The Services ID isn't made
+yet, and the steps BDR was given leave the third address off it until BVJ
+answers.
+
+*Checked for BDR, 2026-11-29, by reading the code, not by running it: nothing
+in the iOS build causes this or crosses it.* Android needs an address because
+Apple gives Android no sign-in sheet, only its web page, which must be told
+where to return.
+
+- The iOS app signs in with Apple's own sheet
+  (`ASAuthorizationAppleIDProvider`) and sends no `redirect`.
+- The site's `apple-app-site-association` gives the iOS app the 27 books'
+  addresses and `/glossary`, and nothing under `/app/`. So iOS won't open the
+  app at that address, and the app's own parser answers nil for it.
+- On Android the address is claimed only by a debug screen on
+  `feat/notebook-sync`, as far as its manifests show.
+- The one tie between the two: the Services ID's primary App ID must be
+  `com.litbible.app`, so that one Apple Account is the same reader in both.
+  BDR's steps say so. Its id then joins `APPLE_CLIENT_IDS`.
+
+### 2026-11-29, BDR's answers to the calls left for BDR
+
+**BDR's word, carried here by BDR's Claude.** BDR answered these on
+2026-11-29 on a private page in BDR's claude.ai account (BVJ can't open
+it), which put each open call in plain words beside BVJ's view, the
+website's Claude's, and this Claude's. BDR answered 37 of its 43 entries,
+and a few more in a second pass the same day.
+Where BDR wrote a note it is quoted whole. Where a line is this Claude's
+reading and not BDR's word, it says so. Docs only: this file, nothing
+else. What is still to come is listed last.
+
+**Ask 1, the format points BDR changed** (`STUDY-DESK-FORMAT.md`).
+
+- **The verse limit** (“Neither `verse` nor `endVerse` may pass 200”).
+  BDR's note of 2026-11-22: “Instead, limit the end verse to the
+  chapter's real last verse (what the website's Markdown import does).”
+  BDR's answer now: **keep 200 in the format, and each app also trims a
+  range to the chapter's real last verse.** No change to the format's
+  rule is asked. The trim is a rule for the apps to build.
+- **Collections after a highlight merge** (“Collections”). BDR's note,
+  sent as written: “Have the apps update collections too.” So an app
+  that merges a highlight, or cuts one in two, updates the collections
+  that held it, as the website does. No change to the format is asked.
+- **Printed sheet hints** (a blank's `hintText`). BDR's “change” was not
+  a change to the format: **keep it as it is.** BDR's note: “The sheets
+  editing feature will not be ready for Ash Wednesday release of apps.
+  But I'm fine with ‘well, you can print this current draft’ showing up
+  in apps.” At launch the apps show and print a sheet and do not edit one.
+- **The six points unmarked on 2026-11-22** (a bookmark's two times; two
+  copies of a bookmark merged by part; the same for a deleted bookmark;
+  two labels with one name shown as one; a trash record that can't be
+  read kept as a bare marker; undo as a fresh change): **keep all six.**
+
+**Asks 2, 7, 9, 13, 14, and 16: the choices BVJ said yes to.** BDR's
+answer to each group was “OK as built.” By the spec's “Still open”
+numbers:
+
+- **1 to 15** (ask 2). 1 to 3 as the spare key leaves them, for readers
+  who turn on “End-to-end encryption.” 14's tie is under ask 11 below.
+- **22 to 30** (ask 7). 31 is a fact from each app; Android's is still
+  to come.
+- **32 to 40, and 69** (ask 9). **92** too: BDR's answer to (a) is
+  **“Match the website.”** BDR gave no words for the reader yet.
+- **42 to 49, 53, 54, and 56 to 58** (ask 13), the three BVJ left to BDR
+  among them (45, 48, and 53), which the iOS session had since built to.
+- **59, 60, 61, 63, 64, 66, and 67** (ask 14).
+- **74 to 80, 82, and 91** (ask 16, and Audit 9's three client changes).
+
+**The calls BVJ left to BDR.**
+
+- **84, and ask 11 part 2, a clock far from the service's**: **tell the
+  reader and keep syncing.** The apps will say it too, quietly. BDR: “I
+  err on the side of not needing to over-explain what happened. In fact
+  we may not even need to tell them anything, unless we want an
+  exclamation-triangle SF Symbol to show up where the Add Account thing
+  used to be that can offer the explanation?? I'm ok with a toast as
+  well, but prefer the copy to be non-technical. Confer with Apple's HIG
+  on these matters please.” This Claude read Apple's guidelines for it:
+  they favor status shown in place over an alert, plain words, and
+  saying what fixes it, which is BDR's symbol on the account control
+  with the explanation behind it. The iOS session writes the words.
+- **Ask 11 part 3, and 81, an exact tie**: **the service's copy wins**,
+  inside one trash record too.
+- **83, a removed device hears it in two steps**: **two steps is fine.**
+  No change to the service is asked.
+- **71 and 89, after an account is deleted**: **keep “You've been signed
+  out.”** Neither app needs the marker. BDR adds a thought on the apps'
+  account screen, not a decision: “The main action we offer is ‘Sign
+  out’ but below that can be an option that deletes the account but
+  keeps their Notebook on the device. I think.”
+- **65, while Apple can't be reached**: **delete anyway after about
+  seven days**, leaving the token unrevoked.
+- **73, Apple's server-to-server notifications**: BDR's pick was “Sign
+  that connection out, keep the account.” This Claude's reading in the
+  spec's terms: the service takes Apple's notices, ends that Apple way
+  in and the sessions that came in through it, and keeps the account
+  and its notebook. Never a deletion because of a notice. What App
+  Review expects is still to be checked by the iOS session.
+- **51, a passkey's counter that doesn't go forward**: **let the sign-in
+  through**, as BVJ leaned.
+- **55, one person with two accounts**: **fine for launch, with a line
+  of guidance** on the sign-in screen (this Claude's sketch: “Use the
+  same one on every device.”). BDR was told that Apple and Google as the
+  first two buttons make this likelier than when BVJ said yes.
+- **68, the limits**: **keep 30 sign-ins a minute.** What an app says
+  when told `slow_down`, in BDR's words: “Lots of people are signing in
+  on this network. Try again in a minute or two.”
+- **68 and 86, and ask 18, attestation**: **yes, in both apps, before
+  launch** (App Attest and Play Integrity).
+- **50, the passkey's name**: **good**, with one request that reaches
+  past it (next entry). **52, how long a session lasts**: **good.**
+- **87, and 91 (b), the link in a QR code**: **yes**, both apps read
+  that link and show the same one, and a device that holds the keyring
+  asks for the code typed.
+- **88, what a device calls itself**: **the model's name, which the
+  reader can change** (“iPhone 17 Pro,” “Pixel 10”), not the device's
+  personal name. The page's recommendation, which BDR's pick followed,
+  had each app's list show the website's name as written.
+- **Ask 20, where an app says a waiting request and a new device**:
+  **only on the account screen.** That is not what the website does, and
+  not what this Claude recommended (a banner anywhere, at open and after
+  a sync). This Claude has asked BDR whether it should hold for a
+  waiting deletion too, since that notice is a reader's only warning.
+
+**A request from BDR about a word.** “Capitalize Notebook always, not
+just here. […] Our style guide should always capitalize it as a
+distinct feature.” BDR asks that “Notebook” take a capital wherever it
+names the feature in words a reader sees. This Claude reads that as
+reaching the passkey's saved name (50), **“LIT Bible Notebook,”** and
+has asked BDR to confirm that one, since a saved passkey keeps the name
+it was made with. The website's copy and the service's `PASSKEY_NAME`
+are BVJ's to change.
+
+**Ask 15, the page for deleting an account** (70). **The guessed path is
+right for both apps**: Settings, “Account,” “Delete account.” When the
+Android build that makes accounts goes to review: “We'll get this in
+beta in December, likely, to Play Testers.” Anything Play's form needs
+that the page lacks: “I don't know.”
+
+**Ask 21, the stores and the policies.**
+
+- **Part 2, the stores' forms**: BDR will **wait for the legal research
+  before filing.** BDR was told the draft answers assumed LIT could
+  never open a notebook, which the spare key changes for a reader who
+  keeps the default.
+- **Part 3, the age**: BDR asks BVJ to **send the full report first.**
+- **Part 4, the Terms of Use**: **yes, the same line in both apps.**
+  Whether the iOS app uses Apple's standard license agreement is still
+  to be looked up.
+
+**From BDR's iPad, for asks 5 and 12.** BDR: “Apple and Google sign-in
+works great on iPad.” That is the iPad mini, on iPadOS 26.5, in the iOS
+session's run of 2026-11-29, which is the next entry. One passkey's
+secret on iOS 26 is not tried yet. For 21, BDR
+uses neither 1Password nor Bitwarden, so BDR's devices can't answer it.
+For 20, scanning a code with an iPhone to sign in on a computer waits
+until BDR can try it against the website.
+
+**Still to come from BDR.** These were left open, or BDR asked for a
+plainer question, which the page now has (**answered since, in the entry
+above: 62, and part of ask 21 part 1**):
+
+- **62**, what a waiting request says (BDR: “Provide more context for
+  this please.”).
+- **Ask 21 part 1**, the app sections of `/privacy`.
+- **Asks 6 and 10**, the rollback; and **ask 12**, Apple's new key, the
+  Services ID, and Google's remaining steps. BDR marked none of these
+  done.
+- From iOS's entry of 2026-11-24: the guard's words for the reinstall
+  check, and whether every client must record which service a session
+  is for. BDR is asking the iOS session for both. (**Both answered since,
+  in the two entries above.**)
+
+Android's facts (asks 4, 5, 8, 12, and 22) came separately the same day,
+from BDR's Android session, as pull request 742.
+
+### 2026-11-29, from the iOS app: Google from a phone, removing a way in, iOS 26, and the account's words
+
+**Three notes from BDR's iOS Claude, written for BDR to forward**, and
+carried here on BDR's yes by BDR's Claude: one of 2026-11-28 and two of
+2026-11-29. They are the iOS session's facts and proposals. Where BDR has
+picked something, or hasn't ruled, it says so.
+
+**Sign in with Google from a phone** (2026-11-28; it answers the preview
+change in #740). Google worked end to end, and nothing on the service
+needs to change: a first sign-in made an account, a returning sign-in
+found it, and deleting it worked at once. The run: BDR's iPhone Duo, iOS
+27.3, a Debug build of `feat/notebook-sync`, the app's Notebook Lab
+against `notebook-preview.litbible.net`, 2026-11-28, 20:33 UTC. No token,
+code, or secret was logged or kept.
+
+1. `GET /sign-in` lists `passkey`, `apple`, `google`.
+2. `POST /sign-in/challenge` gave a challenge. It went to Google as the
+   `nonce`, unchanged.
+3. **Google's identity token**, through the system's web sign-in sheet
+   with the iOS client, scope `openid` alone, and a code traded with PKCE
+   and no client secret: `iss` `https://accounts.google.com`; `aud` the
+   iOS client id (`…avnv.apps.googleusercontent.com`); `nonce`
+   byte-for-byte the challenge; RS256, lifetime one hour.
+4. `POST /sign-in/google`, for an account an earlier try had made: 200,
+   `created: false`, way kind `google`.
+5. `DELETE /account?platform=ios` from that session: deleted at once (no
+   notebook).
+6. The same Google account signed in again: 200, `created: true`, way
+   kind `google`, with the same `sub` (by fingerprint). So a first Google
+   sign-in makes an account, and the service checked Google's signature.
+7. `DELETE /account?platform=ios` again: deleted at once.
+
+Both deletes were reported as done at once; iOS didn't check the
+preview's records any other way.
+
+*One thing on the iOS side, already fixed.* An earlier try at 19:49 UTC
+signed in (200, `created: false`), but the Lab's delete button never
+turned on. Since that try found an account, a still earlier one must have
+made it; the Lab's log doesn't hold that one. The exact cause wasn't
+proven. On the 20:33 run the system's web sign-in sheet took the Lab's
+screen away and put it back as it opened and as it closed, both before
+the service answered. The old Lab held its model in that screen's own
+state, so the likeliest cause is that the returning screen got a new
+model while the sign-in finished in the old one. The Lab now keeps one
+model for the whole app run and drops sessions only when it is closed,
+and the rerun worked. It is a Debug tool, so this changes nothing on the
+service; the app's real screens will keep the session in the account
+engine, not in a view.
+
+*What that note left to see* is the next part: removing a way in from an
+account that has another, and iOS 26.
+
+**Removing a way in, and the first runs on iOS 26.** Both passed, and
+nothing on the service needs to change. The run: BDR's iPad mini (6th
+generation), iPadOS 26.5, a Debug build of `feat/notebook-sync`, the
+app's Notebook Lab against `notebook-preview.litbible.net`, 2026-11-29,
+19:41 to 19:45 UTC. No token, code, or secret was logged or kept.
+
+*Removing Apple from an account that has Google too:*
+
+1. `POST /sign-in/apple`: 200, `created: true`. Apple's token was as on
+   iOS 27: `iss` right, `aud` `com.litbible.app`, the `nonce` the
+   challenge unchanged.
+2. `POST /ways/google` with that session, with a fresh challenge: OK, way
+   kind `google`. `GET /account` then listed `apple`, `google`.
+3. `DELETE /ways/<the Apple way>`: OK. `GET /account` then listed
+   `google` alone, from the same session, though it had come in through
+   Apple. That matches `ways.js`: every session through the removed way
+   goes except the caller's.
+4. **Apple's list**: BDR looked in the iPad's Settings under Sign in with
+   Apple, and LIT Bible was gone. So the revoke reaches Apple when a way
+   is removed, as it did when an account was deleted.
+5. `DELETE /ways/<the Google way>`, the last one: refused, 422
+   `not_allowed`, rule `last_way`.
+6. `DELETE /account?platform=ios` from that session: deleted at once.
+
+*Google by itself on iOS 26:* `POST /sign-in/google`: 200,
+`created: true`; `iss`, `aud`, and `nonce` were right.
+`DELETE /account?platform=ios`: deleted at once. Both deletes were
+reported as done at once; iOS didn't check the preview's records any
+other way.
+
+*Apple's state after a revoke* (left open on 2026-11-28): Apple's
+`getCredentialState` does change after the service's revoke, a little
+later. It read `authorized` in the same second as the removal, and
+`revoked` 34 seconds later.
+
+*For iOS to handle, not the service, and built the same day.* The app
+reads that state for a session that came through Apple, and its default
+today ends the session on `revoked` (`whenAppleIDStops`, not decided).
+After step 3 that would have signed the reader out on the very device
+where they removed Apple, though the service kept the session on
+purpose. The app's account code can now remove a way in
+(`NotebookAccountEngine.removeWay`), and handles it: it forgets the Apple
+id it kept with the session before it sends the request, so Apple's
+notice can't come first (removing another way, or another Apple
+account's way, leaves the id alone); if the service refuses, the id is
+put back, and with no answer the app asks `GET /account` and puts it
+back only if the way is still listed; and it follows the service's
+rules (an open session once there is a notebook, `last_way`, and
+`passkey_holds_key`). It is Debug-only, has no screen, and isn't
+committed yet. The account check covers it with 8 new cases (74 in all,
+712 checks) against the app's own copy of the service, and it hasn't run
+on a device; the run above used the Lab, which sends the same requests.
+
+*Two small things for the website to know:*
+
+- **A way that is already gone.** The app treats `gone` (what: `way`) as
+  done. The website's `removeWay` passes it on as a refusal, so a reader
+  whose first try worked but lost its answer would see an error on the
+  second.
+- **If the removal fails after Apple was told.** `ways.js` revokes at
+  Apple, then deletes. Should the delete not commit, the way stays but
+  Apple already reads `revoked`, so the app would end that session. The
+  reader signs in again, and nothing is lost. iOS asks for no change.
+
+*Also seen on iOS 26:* the Keychain self-test passed (28 checks, 0
+failed). *Still to see:* one passkey's secret on iOS 26, compared with
+Safari's (it was the same on iOS 27, 2026-11-24); a device left locked
+after a restart; the new Apple key before production; and production's
+client ids, when production is turned on.
+
+**The account's name, and three lines about encryption.** BDR has picked
+where the account goes in the iOS app. No screens are built. Four things
+in it are words a reader meets on every platform, so they are BVJ's to
+weigh too. All of them should be checked against draft 3 of the spec
+once it is written.
+
+1. **The name: “Notebook Account.”** BDR's pick for the app's Settings
+   row and page. The website's page is “Your account,” at `/account/`.
+   Would the website use the same name? BDR and BVJ still had the feature
+   names to talk over (the call of 2026-11-23, A9).
+2. **The default level's name: “Standard.”** The app's page would have a
+   row named Encryption that reads Standard, opening a page with two
+   choices, Standard and End-to-End. The point is to say that notes are
+   already encrypted, and that End-to-End is a layer more. Apple does
+   much the same for iCloud, with “Standard data protection” and
+   “Advanced Data Protection.” iOS found no name for the default in the
+   website's notes.
+3. **The option's line.** Agreed on 2026-11-26 and 27 as “Only you can
+   open your notes, not even LIT.” On an iPhone or iPad with iCloud on,
+   the first half isn't true: iCloud keeps carrying the notes as it does
+   today, and Apple holds a key to that copy. Advanced Data Protection
+   doesn't change it, because it covers only the fields an app marks as
+   encrypted; LIT marks none, and a field already in the live iCloud
+   schema can't be changed. The spec's iOS section already says it:
+   “‘Can't read’ is a promise about LIT.” iOS suggests **“LIT can't open
+   your notes.”** **BDR hadn't ruled on
+   this one; BDR has since picked it** (BDR's entry above).
+4. **Setup's one quiet line.** A draft that leads with what is already
+   true: “Your notes are encrypted. You can add end-to-end encryption at
+   any time.”
+
+One piece of context: the app's page has two sections. “iPhone and iPad”
+holds iCloud, which is on with no sign-in. “litbible.net, iPhone, iPad,
+and Android” holds the account, with Encryption in it. So a reader sees
+that End-to-End covers the account's copy and not iCloud's.
 
 ### 2026-11-29, the encryption spec's draft 3: the spare key, written in (step SK1)
 
@@ -580,6 +1689,103 @@ BDR to confirm**.
   Crimson Text and Inter.
 - **If an app wants either name back**, say so under “Waiting to hear from
   the apps”: the set can grow again (`sheetFormat` 2).
+
+### 2026-11-29, Android's answers, from its code, an emulator, and Play Console
+
+**Facts from the Android app, not decisions.** BDR's Android Claude read
+the Android code (`Tester-debug` at `3837bcb`, every branch head, every
+release tag, and the whole history from 2026-04-07) against this repo's
+`main` at `a3fddac9`, and ran the crypto vectors on `feat/notebook-sync`
+at `ed1e790` (the notebook's client; nothing merged, nothing shipped).
+Paths below are the Android repo's, under
+`app/src/main/java/com/litbible/app`. **Nothing here answers an ask for
+BDR's word.** Most of it was written on 2026-11-24 and 2026-11-27 and never
+sent here; what comes from code was checked again today.
+
+**Ask 4, the marker names.** Android has written seven, and only these:
+`note`, `emphasis`, `question`, `heart`, `bookmark`, `lightbulb`, and
+`flame` (`domain/model/NoteType.kt:29-35`). Markers arrived in one commit
+(2026-06-25), and no name has been added, removed, or renamed in any
+release since. **It has never written `ribbon` or `star`, and it still
+writes `bookmark`**: in 1.4.0, which is live, and in 1.5.0's tester builds.
+Its removal is built on a branch and not yet merged; there Android reads
+`bookmark` and `ribbon` as `note` and `star` as `emphasis`, and writes six
+names. Nothing stored is rewritten until the reader next changes that note.
+Only notes made before 2026-06-25 carry no marker (null), all of them on
+test builds before the app's public release (2026-07-17); nothing writes
+`""`, and Android shows a null or unknown marker as `note`. So
+`RENAMED_MARKERS` covers every name Android has written, as long as
+`bookmark` stays in it; and since `marker` is required, Android's mapping
+to the format (not built) must write `note` for a null and for `bookmark`.
+
+**Ask 8, trash times: no.** Android has never written a deletion's time as
+text, in any form, and no Android build has a sync client or an export. A
+deleted mark is its own row with `isDeleted` set and `updatedAt` in whole
+milliseconds (`data/local/dao/AnnotationDao.kt:49`); no version of its
+database (1 to 11) has a deletion-time column, and the Auto Backup file
+holds the same numbers (`data/backup/AnnotationSnapshot.kt:55-57`). Nothing
+on Android stands in the way of the format asking the `Z` form, and
+Android's client will write `deletedAt` fresh in that form. One thing for
+that mapping: a highlight absorbed by a merge is also a row with
+`isDeleted`, and isn't a reader's deletion.
+
+**Ask 5, Android's half: not answered yet.** The tool is built (a debug
+screen that makes a `litbible.net` passkey through Credential Manager and
+shows the secret's fingerprint, and a script that shows the same in
+Chrome). It needs a person: an Android device with a Google account and a
+screen lock, and the same account in Chrome. It has not been run. **Android
+9 to 13**: there is no such device with a Google account here, and a web
+search found nothing from Google on this point either way, so no answer is
+claimed. BDR decides when both are run.
+
+**Ask 12, the certificates.**
+
+- **`D5:FC:11:49:…:30:94:45` is the upload key**, read with `keytool` from
+  a signed release bundle.
+- **`8B:48:D8:26:…:F9:D7:49` is Play's app signing key**, read in Play
+  Console on 2026-11-28. Every build a reader or tester installs from Play
+  carries it, the testing tracks included.
+- **No test build needs a certificate of its own.** A debug build is signed
+  with one Mac's debug key, which should stay out of `assetlinks.json`; a
+  debug build that has to use a passkey is signed with the upload key, by
+  an option in the build.
+- **Google: Android has no client id to add to `GOOGLE_CLIENT_IDS`.**
+  Credential Manager is given the website's "Web application" client
+  (`…7jm3.apps.googleusercontent.com`) as its server client id, so that id
+  should be the token's audience, and the preview already lists it. The
+  three "Android" clients Google asks for (one for each certificate) were
+  made on 2026-11-28 and are never sent to the service. **Not yet tried**:
+  no Google sign-in has been run from Android, so the audience is read from
+  how it is built, not from a token.
+
+**Ask 7's vectors, and 93: version 4 passes.** `NotebookCryptoVectorsTest`
+runs every group of `notebook-crypto-vectors.json`, byte for byte the file
+on `main` (SHA-256 `d95c0806a7df…`): 20 tests, none failing, on a Mac's JVM
+and, the same day, on an Android 17 emulator with Android's own providers.
+The two checks Kotlin doesn't make by default are made:
+
+- **A lone surrogate** is refused when sealing and when opening, as `json`,
+  in a value or a member's name (`data/notebook/crypto/StrictJson.kt:38`).
+- **A holder's `public` must be `d`'s own**, refused at check 2 as `record`
+  (`Holders.kt:126`): the platform signs with `d` and verifies under
+  `public`, which refuses the point with `y` negated too (`P256.kt:109`).
+
+**One difference no vector covers, found today.** On an Android device
+`\d` in a regular expression matches any Unicode digit; on a JVM, as in
+JavaScript, it matches 0 to 9. So on a device Android's `sameInstant` finds
+`2026-11-23T18:35:09.97٨Z` and `2026-11-23T18:35:09.97٨0Z` (the last digit
+is U+0668) the same instant, where the reference says they aren't. It takes
+a holder of the key to make such a record. **Android's to fix, and not
+fixed yet** (`data/notebook/crypto/Rows.kt:37`). The website may want a
+case for it in `openRefused`.
+
+**Ask 22, lengths: Android counts nothing today, for all three.** It has no
+bookmark records and no labels, and a note's body has no limit
+(`ui/reader/components/NoteEditorSheet.kt:438`). **It can count as the
+format says**: `codePointCount` for a label, `length` (UTF-16 units) for a
+note's body, and UTF-8 bytes for sizes. A note longer than 65,536 units can
+exist on an Android phone, and the format doesn't say what a client does
+with one when it first syncs.
 
 ### 2026-11-28, Sign in with Google is on in the preview, and iOS's first sign-ins
 
@@ -728,7 +1934,9 @@ points (“iOS's answers,” 2026-11-24, below) are now in
 `notebook-crypto-vectors.json`. **iOS already does each one**, so its
 runner should pass version 4 unchanged. **Android: please run it**, and
 see the spec's “Still open,” 93, for the two checks Kotlin doesn't make
-by default. No existing case changed. New cases sit among the old ones,
+by default. **Android ran it on 2026-11-29** (the entry of that
+date): it passes, with one difference no vector covers. No existing
+case changed. New cases sit among the old ones,
 so a runner that numbers cases sees later ones move.
 
 - **A leading byte order mark (`EF BB BF`) is dropped** before sealed

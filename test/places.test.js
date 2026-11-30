@@ -143,6 +143,9 @@ const PAGES = {
   "colophon.astro": { path: "/colophon", place: null, name: "How this site is made" },
   "whats-new.astro": { path: "/whats-new", place: null, name: "What’s new" },
   "settings.astro": { path: "/settings", place: null, name: "All settings" },
+  // The apps' return address: no layout, so no header and no line under it
+  // (src/pages/CLAUDE.md, "The apps' return address").
+  "app/sign-in/apple.astro": { path: "/app/sign-in/apple", place: null, line: false },
 };
 
 function pageFiles(dir = "src/pages", base = "") {

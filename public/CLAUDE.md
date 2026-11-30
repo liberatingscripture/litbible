@@ -49,6 +49,15 @@
   never goes into the allowlist** until it has been seen on that page in a
   real browser (SEC9-5). Adding an origin to the allowlist never needs the
   Worker touched.
+  **One path has a policy of its own: `/app/*`**, the apps' return
+  addresses, whose page carries a sign-in code after the `#`
+  (`src/pages/CLAUDE.md`, "The apps' return address"). Its rule comes
+  after `/*`, detaches both site policies, `Reporting-Endpoints`, and
+  `Referrer-Policy`, and sets a policy with no script and no report
+  address (rules 3 to 5 are for the site's two policies, not this one: a
+  report is a request, and that page makes none), `no-referrer`, and
+  `Cache-Control: no-transform`, which stops Cloudflare injecting its
+  analytics beacon. `test/app-return-page.test.js` holds it.
 - **Agent/AI discovery surface** lives in static files, all served as-is from
   `public/`. They only take effect on a deployed Cloudflare Pages site — `dev`
   and `astro preview` do **not** apply `_headers`:

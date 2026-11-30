@@ -5377,9 +5377,9 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
           The format already names the store's revision as
           the tiebreaker; it never said how. **Claude proposes that the row
           the service holds wins an exact tie**, written into the format's
-          "Clocks" as a proposal. **BVJ has not decided it, and it is for
-          BDR to confirm**; a vector for it needs the vectors to carry a
-          tiebreak, which they don't yet.
+          "Clocks" as a proposal. **Decided: BDR chose it on 2026-11-29,
+          and BVJ on 2026-11-30** (under “Decisions”); a vector for it
+          needs the vectors to carry a tiebreak, which they don't yet.
      - **For step 4g, the connector** (Claude's notes; the first comes
        from the tests, the rest are worked out and untested, since the
        tests model devices trading copies and not a service):
@@ -5470,8 +5470,8 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      (production's address, `notebook.litbible.net`), and 71; yes to
      Turnstile on the website's sign-in page (68), which step 4h
      builds; “ask BDR” on 61, 65, 67, 70, 73, and the rest of 68; no
-     answer yet on 62. **Still BVJ's**: whether and when production is
-     deployed (the service's README, “Production”). **What was not
+     answer yet on 62 (**yes on 2026-11-30**, under “Decisions”).
+     **Still BVJ's**: whether and when production is deployed (the service's README, “Production”). **What was not
      built**: bot protection at sign-up, which needs the sign-in page of
      4h (“Still open,” 68); and handling Apple's server-to-server
      notifications (73). **What waited on the preview as it merged**:
@@ -6129,7 +6129,11 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
         sets a higher age** for using an online service without a
         parent's permission (up to 16 in parts of the EU). Nothing checks
         an age, and the service keeps none. Reading, the apps, and a
-        notebook kept on a device have no age.
+        notebook kept on a device have no age. **Changed for the apps,
+        2026-11-30** (“Decisions,” that date, B): where a law requires it,
+        an app asks the store for the age category and doesn't offer an
+        account on a device marked under 13; it keeps nothing of it. The
+        website checks nothing, and the service keeps no age.
      2. **Everything is live before accounts open, written to be true
         today**: the privacy page and the terms say accounts are being
         tested and not open yet. At launch that sentence comes out and the
@@ -6145,7 +6149,9 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
         the account service ends, unless security or a law forces sooner.
      6. **A policy change is noted in the apps' What's New**, for BDR to
         confirm (`STUDY-DESK-FOR-THE-APPS.md`, ask 21), with a new date and
-        a line at the top of the page for 30 days.
+        a line at the top of the page for 30 days. **Changed 2026-11-30**
+        (“Decisions,” that date, C), once accounts are open: posted 30
+        days before it takes effect and shown once inside the product.
      7. **The privacy page opens with “In short.”**
      8. **Oregon law governs**, LSC's home state. Claude's research the
         same day (a Sonnet subagent, its full report with sources in the
@@ -6342,7 +6348,8 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      opening with passkeys alone is no longer an option. On the service in
      the preview for the iOS app, Apple since 2026-11-27 and Google since
      2026-11-28; Apple's claims, code, and keys passed from an iPhone on
-     2026-11-28, and its revoke hasn't run. **The website's Google button,
+     2026-11-28, and its revoke ran from the iOS app on 2026-11-29
+     (`STUDY-DESK-FOR-THE-APPS.md`, ask 12). **The website's Google button,
      still to do** (planned 2026-11-28; whose each step is):
      1. **Be a test user** (BDR): add BVJ to the consent screen's test
         users, since it is in Testing. If it is to be tried on the dev
@@ -6366,8 +6373,18 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
         verification (2 to 3 business days), and move it to Production;
         the Android app's client id joins `GOOGLE_CLIENT_IDS`.
      Apple's web button follows the same steps once BDR makes a Services ID
-     with the same two return addresses, and Apple's revoke is tried from
-     the iOS app first. **BDR's new Apple key** comes before production.
+     with the same two return addresses. **BDR's new Apple key** comes
+     before production.
+     **Android's Apple sign-in** (BVJ, 2026-11-30, under “Decisions”):
+     a third return address on the Services ID,
+     `https://litbible.net/app/sign-in/apple/` (BDR), and a small page at
+     that path on the website (Claude, a PR). **The page is done**
+     (2026-11-30, PR #753; `src/pages/CLAUDE.md`, “The apps' return
+     address”): no script, noindex, and headers that keep Cloudflare's
+     analytics off it and allow no request beyond its own stylesheet,
+     fonts, and emblem. The Services ID's third address
+     is still BDR's, and whether `assetlinks.json` needs a line still
+     waits on Android's first device run.
    - **The spare key, built** (a Fable session; SK1 to SK5, below), with
      its secret typed by BVJ for each environment and two-step sign-in
      required of every member of the Cloudflare account (BVJ). **SK1 is
@@ -6375,7 +6392,10 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      started, and nothing of it is built.
    - **Fable's research on the lawyer questions**, its recommendations in
      the pages (BVJ, 2026-11-26; “The lawyer questions, for Fable,” below).
-     Not started.
+     **Researched** (2026-11-30, `STUDY-DESK-LEGAL-RESEARCH.md`): every
+     question has its sources and one recommendation. Three of them change
+     a recorded decision, and BVJ took the pick on each (2026-11-30).
+     The pages are SK5's, not started.
    - **Audit 9's gates** (`STUDY-DESK-AUDIT-9.md`, “Findings by area,” the
      rows marked “gate”), each fixed or with its line above: SEC9-4 is the
      policy's, and LP9b-5 is Turnstile's.
@@ -6447,7 +6467,9 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      removing the reader's devices or taking over their entries (101).
      **100 and 101 were put to BVJ that day, and BVJ took the pick for
      each** (under “Decisions,” 2026-11-29). The apps' entry is dated
-     2026-11-29, with ask 24.
+     2026-11-29, with ask 24. **BVJ took the other picks as written on
+     2026-11-30** (under “Decisions,” that day), all but 95's question of
+     an offline copy, which is SK3's.
    - **SK2. The reference and the vectors, version 5**
      (`src/lib/desk-crypto.mjs`, `test/fixtures/notebook-crypto-vectors.json`):
      the service's holder sealed and opened, with its checks. With SK1 if
@@ -6495,9 +6517,17 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
    question thoroughly and its recommendation is followed, BVJ
    “acknowledging we understand that it can't give lawyer-level advice.” A
    recommendation that changes a page is built in SK5, and one for the apps
-   goes to BDR in `STUDY-DESK-FOR-THE-APPS.md`. This is the one list, from
-   step 4j's, Study Desk Audit 9's Appendix H, and the spare key; a new
-   question gets a line here:
+   goes to BDR in `STUDY-DESK-FOR-THE-APPS.md`. **The research is in
+   `STUDY-DESK-LEGAL-RESEARCH.md`** (2026-11-30; research, not legal
+   advice), by these numbers: for each, what the pages say now, what the
+   sources say, one recommendation, and what it asks of SK5 or the apps.
+   Its “Waiting on BVJ” holds the three that change a recorded decision
+   (in 6 and 13, 8, and 15), each with its options; BVJ took the pick on
+   all three on 2026-11-30 (“Decisions,” that date); its “What this asks to be built” lists
+   what words alone can't make true. A question added later is researched
+   there under its number. This is the one list, from step 4j's, Study
+   Desk Audit 9's Appendix H, and the spare key; a new question gets a
+   line here:
    1. **The minimum age's wording** (13, or older where a country's law
       says).
    2. **The paragraph limiting liability**: whether it reaches BDR and
@@ -6540,7 +6570,10 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
    17. **The stores' forms at each setting** (new; BDR's, Audit 9's
        decision 9): how the notebook is declared for a reader who keeps the
        default, and for one with the option on.
-   18. **Where the SBLGNT's credit goes** (new, 2026-11-29; answered).
+   18. **A breach** (new, found in the research, 2026-11-29): what LIT
+       owes readers if the service's secret or a default notebook is ever
+       exposed, where Oregon's breach law would often ask nothing.
+   19. **Where the SBLGNT's credit goes** (new, 2026-11-29; answered).
        Fable's research: CC BY 4.0 asks for the credit wherever the
        adaptation is shared, in a way reasonable for the medium (§3(a)(1)
        and (2)), and a bare “License” link credits weakly; the reading
@@ -8945,6 +8978,75 @@ split itself is still a proposal BVJ worked within but hasn't confirmed.
   reader's accessibility font still wins on screen. Left out: images and
   tables. The set can grow later but never shrink.
 
+### 2026-11-30 (four yeses: draft 3's other picks, a waiting request, an exact tie, and Android's address for Apple)
+
+**Four calls left open for BVJ, each with a pick or a proposal, and each
+already answered by BDR's side.** BVJ, to the list as Claude put it:
+“1, yes / 2, yes / 3, yes / 4, yes.”
+
+1. **The encryption spec's draft 3, the rest of its picks**
+   (`STUDY-DESK-ENCRYPTION.md`, “Still open,” 94 to 99 and 102 to 110):
+   **as written**, with the numbers in them. So the service's secret is
+   replaced only for a reason (95), a session is handed the key only
+   within ten minutes of signing in (97), the record of hand-overs keeps
+   the newest 20 for 90 days (98), no client offers a recovery code under
+   the default (106), and the removal screen's words for the default are
+   the spec's (107). **Still BVJ's**: whether a copy of the service's
+   secret is kept offline (95), which step SK3 asks. BDR said “OK as
+   written” to 94 to 109 on 2026-11-29.
+2. **What a waiting request says** (the spec's “Still open,” 62): the six
+   facts, `what`, `asked`, `due`, `platform`, `through`, and `mine`,
+   answered to every session of the account. BDR said on 2026-11-29 that
+   the six are enough.
+3. **An exact tie under sync**: the row the service holds wins against a
+   device's own copy (the format's “Clocks”; step 4d's proposal, which
+   step 4g built as `SERVICE_WINS_TIE`). BDR chose the same on
+   2026-11-29. No vector carries it yet.
+4. **Android's return address for Sign in with Apple**:
+   `https://litbible.net/app/sign-in/apple/`, a third return address on
+   the website's Services ID, beside `/account/` and `/delete-account/`.
+   It needs a small page at that path on the website for a browser that
+   lands there by mistake (Android's note: no script, reads nothing after
+   the `#`, `noindex`, out of the sitemap and every menu). **The page is
+   not built**; it is on “Before accounts open,” with Apple. (**Built the
+   same day**, PR #753.)
+
+Nothing is built by these. 2 and 3 change no words of the spec's
+interface, and 1 and 4 are for steps SK2 to SK5 and the Apple bullet of
+“Before accounts open.” BDR's side is told in `STUDY-DESK-FOR-THE-APPS.md`
+(the entry of this date, “BVJ's four yeses”).
+
+### 2026-11-30 (the lawyer questions: three picks that change earlier decisions)
+
+**Fable's research on the lawyer questions** (`STUDY-DESK-LEGAL-RESEARCH.md`;
+research, not legal advice) put three of its recommendations to BVJ, because
+each changes a decision already recorded. **BVJ took the pick on all
+three** (“Yes, all three”):
+
+- **A. A legal demand** (question 15). This replaces “challenges demands
+  that go too far” in pick 2 of 2026-11-26: LIT gives only what a valid
+  court order or warrant requires, refuses or narrows a demand that isn't
+  valid or asks for too much, and when that takes a court, looks for legal
+  help to make the fight.
+- **B. The apps and a reader's age range** (questions 6 and 13). This
+  changes “Nothing checks an age” in step 4j's decision 1, for the apps
+  alone: each app asks the store or the system for the age category only
+  where a law requires it, uses it for one thing (a device marked under 13
+  isn't offered an account; reading and the notebook on the device are
+  unchanged), keeps it nowhere, and never sends it to the service. The
+  website still checks nothing, and the service still keeps no age.
+- **C. Notice of a change** (questions 4 and 8). This changes step 4j's
+  decision 6 and Audit 9's decision 11 once accounts are open: a change
+  that matters is posted 30 days before it takes effect; each signed-in
+  reader is shown it once inside the product (the website's account pages
+  and each app); and a change that would let LIT do more with what a
+  reader already synced never applies to that data without the reader's
+  own action. It needs a small notice built on the website and in each
+  app.
+
+**B and C are for BDR to confirm** (`STUDY-DESK-FOR-THE-APPS.md`, ask 25).
+The words are step SK5's, and nothing is built.
+
 ### 2026-11-29 (the spare key: what a stolen sign-in may read and change)
 
 **Step SK1 put two questions to BVJ**, as the plan asked, after writing the
@@ -9017,6 +9119,9 @@ and `STUDY-DESK-FOR-THE-APPS.md` are the answer.
      account; no request or tool lets BVJ, BDR, or anyone else open a
      reader's key. LIT answers a legal demand only as the law requires,
      says so on `/privacy`, and challenges demands that go too far.
+     **Changed 2026-11-30** (above, A): in place of “challenges,” LIT
+     refuses or narrows a demand that isn't valid or asks for too much,
+     and looks for legal help when that takes a court.
   3. **The service's secret**: a Cloudflare Worker secret, typed by BVJ at
      Wrangler's prompt and named in `DISASTER-RECOVERY.md`, with two-step
      sign-in required of every member of the Cloudflare account.
@@ -9208,6 +9313,9 @@ answer; the audit's "Findings by area" carries each finding's state.
   effective date moves to the day it lands, and the line comes off 30 days
   after (`src/pages/CLAUDE.md`, rule 4). `/terms/` now promises the same
   30 days. The apps' What's New note is BDR's (`STUDY-DESK-FOR-THE-APPS.md`).
+  **Changed 2026-11-30** (above, C), once accounts are open: a change that
+  matters is posted 30 days before it takes effect and shown once inside
+  the product. Until step SK5 writes that, the pages and rule 4 stand.
 - **LP9b-6: the spec's two “not even that there was one” sentences** take
   the 30 days of backup history (“as recommended”).
 - **Decision 12, LP9-9 and LP9b-9: the lawyer's list, and the license's

@@ -117,6 +117,11 @@ without the switch. The announcement popover stays off all three
 4. **A card that doesn't open is unknown, and removed at the next change of
    key** (`readLists` marks it `opens: false`; `changeKey` leaves it out),
    as the spec's "Removing a device" says. It is never kept on trust.
+   **A card opens only under the current key** (`cardKey`), never an older
+   one the device still holds: every change of key seals each kept card
+   again, so a card under an older key is an entry a change removed that the
+   service kept or put back, and opening it would seal the next keyring to
+   it (found by BDR's iOS session, 2026-11-29, in its own code and then here).
 5. **A recovery code is handed to `keep` before the request that makes it
    real**, in `setUp`, `addHolder`, and `changeKey`, so a crash between the
    two never leaves a holder whose code no one saw. The page stores it

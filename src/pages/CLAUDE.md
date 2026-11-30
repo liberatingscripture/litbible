@@ -52,8 +52,47 @@ reader. Six things to keep:
    recommendation is followed, BVJ "acknowledging we understand that it
    can't give lawyer-level advice." The questions are one list, in
    `STUDY-DESK.md`, "Order of work," 4, "The lawyer questions, for Fable";
-   a new one gets a line there. A pull request that rests on one says it is
-   Fable's research, not legal advice.
+   a new one gets a line there. **The research is
+   `STUDY-DESK-LEGAL-RESEARCH.md`**, by the list's numbers: read a
+   question's section before writing the words it governs, and its
+   "Waiting on BVJ" first: three picks that change earlier decisions,
+   which BVJ took on 2026-11-30. A pull request that rests on one says it is Fable's research,
+   not legal advice.
+
+## The apps' return address (`app/sign-in/apple.astro`)
+
+`/app/sign-in/apple/` is where Apple's web sign-in sends the Android app's
+reader back, with Apple's code and token after the `#` (BVJ, 2026-11-30;
+`STUDY-DESK.md`, "Decisions," "four yeses," 4). Chrome's Auth Tab or an App
+Link hands the address to the app, so the page shows only when that fails.
+`/app/` is the apps' alone: nothing on the site links there. Five rules:
+
+1. **No layout, no component, no script.** `Layout.astro`'s pre-paint
+   script reads the whole address and writes it back, and its header,
+   footer, banner, and popover bring scripts of their own, so the page is
+   its own `<html>` and imports stylesheets only (`tokens.css` first,
+   as `Layout.astro` does, for the site's colors and sizes; `global.css`
+   for its faces and base rules; `pages/app-return.css`). With no pre-paint
+   script, a theme forced in the Display tray doesn't apply there; the
+   device's setting does.
+2. **It sends nothing.** The `/app/*` rule in `public/_headers` detaches
+   the site's two policies and its referrer policy and sets its own: a
+   policy that allows the page's stylesheet, fonts, and image and nothing
+   else, `no-referrer`, and `Cache-Control: no-transform`. That last is
+   what keeps Cloudflare's Web Analytics beacon off it: the beacon is
+   injected at the edge into every HTML page, this path's 404 included,
+   and `no-transform` is the documented way to stop it. The policy names
+   no report address (`public/CLAUDE.md`). None of it applies in `dev` or
+   `astro preview`, so check a change on the deployed site, with a
+   browser's user agent: Cloudflare injects no beacon for a plain `curl`,
+   which would pass whatever the headers say.
+3. **It is noindex, out of the sitemap (an `app/` rule in
+   `astro.config.mjs`), and out of Pagefind** (no `data-pagefind-body`).
+4. **Its words are BVJ's once approved** (the first set: Claude's, 2026-11-30).
+5. **`assetlinks.json` is not touched for it** until Android's first device
+   run says it must be (`public/CLAUDE.md`, the apps' link files are BDR's).
+
+`test/app-return-page.test.js` holds 1 to 3.
 
 ## The front page (`index.astro`)
 

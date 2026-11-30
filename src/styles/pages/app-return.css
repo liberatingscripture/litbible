@@ -1,0 +1,63 @@
+/* =========================
+   The apps' return address (/app/sign-in/apple/)
+   A page with no layout and no script (src/pages/CLAUDE.md, "The apps'
+   return address"): one centered column on the page color, the emblem, a
+   heading and two lines. Colors come from tokens.css, which the page
+   imports before global.css as Layout does, so its dark blocks cover this
+   page and nothing here needs a dark copy. Its sizes and spaces are the
+   ten sizes and the spacing scale (SITE-FEATHERBOA.md, "Sizes, space, and
+   the measure"). The title takes Heading, not Title: in this column Title
+   would set "Back to the LIT Bible app" in three or four lines.
+   ========================= */
+
+.app-return {
+  box-sizing: border-box;
+  min-height: 100vh;
+  min-height: 100svh;
+  width: min(calc(40 * var(--ch)), 100%);
+  margin-inline: auto;
+  padding: var(--space-8) var(--gutter) var(--space-7);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.app-return__mark {
+  display: block;
+  width: 88px;
+  height: 88px;
+  margin: 0 0 var(--space-6);
+}
+
+.app-return__title {
+  font-size: var(--size-heading);
+  line-height: var(--leading-heading);
+  margin: 0 0 var(--space-4);
+  text-wrap: balance;
+}
+
+.app-return__lede {
+  font-size: var(--size-subhead);
+  line-height: var(--leading-text);
+  margin: 0 0 var(--space-4);
+  text-wrap: balance;
+}
+
+.app-return__text {
+  font-size: var(--size-text);
+  line-height: var(--leading-text);
+  margin: 0 0 var(--space-6);
+  text-wrap: balance;
+}
+
+.app-return__home {
+  font-size: var(--size-text);
+  margin: 0;
+}
+
+@media (max-width: 480px) {
+  .app-return {
+    padding-top: var(--space-7);
+  }
+}
