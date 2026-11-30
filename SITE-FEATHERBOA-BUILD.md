@@ -4060,7 +4060,14 @@ Entered by the run:
   keep the id in the address. Other choice: either place becomes its list
   (`/study/?sheets`, `/study/?collections`), replacing the address, so a
   reload and Back show the list too. Recommendation: the other choice, built
-  with 11e's collection place, so the two are alike.
+  with 11e's collection place, so the two are alike. **Built in 11e**
+  (ea0d3ed5): the other choice. Either place becomes its list, keeping its
+  pane, in the same history entry when the record can't be shown (deleted
+  here or in another tab, an old link's, the two-tab question's Cancel),
+  and as a new entry when the reader pressed “‹ All collections.” A record
+  never shown says so on the undo bar (“That collection isn’t in this
+  browser’s notebook. It may have been deleted.” and a sheet's the same),
+  and a Delete in its place leaves the bar its Undo.
 - **Q353. What /sheets still hosts** (ST-14, SH-40, SH-42; 1bafe95a;
   `sheets.astro`, `sheet-page.js`). ST-14 moves /sheets' addresses into
   Study, but three things live only on /sheets: the presenter view's window
@@ -4089,6 +4096,12 @@ Entered by the run:
   rest. Other choice: keep /collections/?id= as a page for printing alone,
   which the place's Print opens in a new tab. Recommendation: as built,
   11e printing a collection from its place as a sheet's Print… does.
+  **Built in 11e** (870c610f): Print…, between Rename… and Delete as on
+  the old page, prints the collection alone, as a sheet's Print… prints
+  its copy (`collection-print.js`, through `printLook`): its name across
+  the head, the credit line across the foot, every passage and pinned
+  footnote whole, and none of the controls. The help page says again that
+  a collection prints.
 - **Q355. “Open sheet”** (CT-05; 1bafe95a; `sheet-link.js`,
   `search-sheet.js`). The undo bar's link read “Open the sheet,” and
   /search's line, after its Select added to a sheet, offered “Open the
@@ -4097,7 +4110,9 @@ Entered by the run:
   /study, in a new tab elsewhere. /search's line has the one link, “Open
   sheet,” to Study in the same tab. “Open the collection” keeps its words
   until 11e renames a collection's commands. Other choice: “Open in Study.”
-  Recommendation: as built.
+  Recommendation: as built. **Built in 11e** (18c96c00): “Open collection,”
+  the undo bar's link after an add to a collection, wherever it was made
+  (`collectionLink` in `add-passage.js`).
 - **Q356. A shared link's way into Study** (SH-42; 04ed2db4; `sheets.astro`,
   `shared-sheet.js`, `desk-page.js`). A shared link is `/sheets/#share1.…`,
   the sheet itself in the fragment, which never reaches a server.
@@ -4252,6 +4267,27 @@ Entered by the run:
   opens. Other choices: the list drawn in the empty pane itself, which
   More's menu can't hold; or a menu of the five changed last and “All
   sheets…,” as “Add to sheet ▸” has. Recommendation: as built.
+- **Q368. “My order”** (CT-04; 18c96c00; `ORDER_NAMES` in
+  `collection-view.js`). A collection's order switch read Bible order, By
+  type, and My order, the last the order the reader arranges. CT-04 takes
+  “My” out of every label but names nothing for this one. Meanwhile: “Your
+  order,” after “Your templates” (cb81ec46) and the change notice's “Your
+  note” (9e), lowercase inside a sentence, as sentence case has it: the
+  undo bar's “Luke 1:46–55 moved in your order.” and “… moved. Your order
+  now starts from Bible order.” The record, the code (`mine`), and the
+  docs keep the name My order. Other choices: “Arranged” or “Own order,”
+  which name no one; or “Custom.” Recommendation: as built.
+- **Q369. Which part of a collection's line is its menu** (ST-66, HD-18;
+  53364dcf; `drawTitle` in `desk-page.js`). ST-66 makes the old tab's
+  menu the place's title, “whose name is still a menu (another, a new one,
+  or all),” and HD-18 has “Collections ▾” list the reader's collections.
+  Meanwhile, as a sheet's line has been since 9d: “Study / Collections ▾ /
+  Lima readings,” the group the menu (the other collections kept most
+  recently, New collection…, and All collections, each opening here) and
+  the name the place, plain. Other choice: the name the menu (“Lima
+  readings ▾”), with “Collections” a link to the list. Recommendation: as
+  built: one menu, where HD-18 puts it, on a sheet's line and a
+  collection's alike.
 
 ## Questions answered before the run
 
@@ -4435,7 +4471,12 @@ with its last commit when done; never delete a line.
   the commit after; another sheet beside a sheet, its parts onto the page,
   18858e3f, and “Sheet…” and “Collection…” beside a sheet, chosen in the
   pick window, 792decca, their record, with each place's set checked
-  (ST-35, ST-36, ST-51, ST-55), in the commit after; queue Q340 to Q367)
+  (ST-35, ST-36, ST-51, ST-55), in the commit after; the collections'
+  tests moved to Study's pane, cb6efa78; Print… in a collection's place,
+  870c610f; the collections' labels without “My” or articles, 18c96c00; a
+  place whose sheet or collection is gone becoming its list, ea0d3ed5; a
+  collection's line and its “Collections ▾” checked, 53364dcf; their
+  record in the commit after; queue Q340 to Q369)
 - [ ] Phase 12: The Greek in Study
 - [ ] Phase 13: First visit, signing in, status, small screens, and the tours
 - [ ] Phase 14: The launch switch
