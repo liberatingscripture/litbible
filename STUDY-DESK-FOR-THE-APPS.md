@@ -220,6 +220,9 @@ because nothing carried them there. This file is what carries them now.
       list). Still owed: **Android's client id**, the one Credential
       Manager is given as its server client id; the consent screen's
       brand verification and its move to Production, before launch.
+    - **Apple's revoke has run from iOS** (2026-11-29, the entry of that
+      date from the iOS app, in the list below): removing the Apple way
+      took LIT Bible off the Apple Account's list, on iPadOS 26.5.
 13. **The eighteen choices sign-in had to make** (asked 2026-11-24, the
     first entry below): `STUDY-DESK-ENCRYPTION.md`, “Still open,” 41 to
     58. Every one was the website's Claude's. **BVJ has said yes to
@@ -630,8 +633,8 @@ that the page lacks: “I don't know.”
 
 **From BDR's iPad, for asks 5 and 12.** BDR: “Apple and Google sign-in
 works great on iPad.” That is the iPad mini, on iPadOS 26.5, in the iOS
-session's run of 2026-11-29; its note has each request and is BDR's to
-forward. One passkey's secret on iOS 26 is not tried yet. For 21, BDR
+session's run of 2026-11-29, which is the next entry. One passkey's
+secret on iOS 26 is not tried yet. For 21, BDR
 uses neither 1Password nor Bitwarden, so BDR's devices can't answer it.
 For 20, scanning a code with an iPhone to sign in on a computer waits
 until BDR can try it against the website.
@@ -651,6 +654,119 @@ plainer question, which the page now has:
 
 Android's facts (asks 4, 5, 8, 12, and 22) came separately the same day,
 from BDR's Android session, as pull request 742.
+
+### 2026-11-29, from the iOS app: removing a way in, iOS 26, and the account's words
+
+**Two notes from BDR's iOS Claude, written for BDR to forward**, and
+carried here on BDR's yes by BDR's Claude. They are the iOS session's
+facts and proposals. Where BDR has picked something, or hasn't ruled, it
+says so. The first follows iOS's note of 2026-11-28 on Sign in with Google
+from a phone, which is still BDR's to forward.
+
+**Removing a way in, and the first runs on iOS 26.** Both passed, and
+nothing on the service needs to change. The run: BDR's iPad mini (6th
+generation), iPadOS 26.5, a Debug build of `feat/notebook-sync`, the
+app's Notebook Lab against `notebook-preview.litbible.net`, 2026-11-29,
+19:41 to 19:45 UTC. No token, code, or secret was logged or kept.
+
+*Removing Apple from an account that has Google too:*
+
+1. `POST /sign-in/apple`: 200, `created: true`. Apple's token was as on
+   iOS 27: `iss` right, `aud` `com.litbible.app`, the `nonce` the
+   challenge unchanged.
+2. `POST /ways/google` with that session, with a fresh challenge: OK, way
+   kind `google`. `GET /account` then listed `apple`, `google`.
+3. `DELETE /ways/<the Apple way>`: OK. `GET /account` then listed
+   `google` alone, from the same session, though it had come in through
+   Apple. That matches `ways.js`: every session through the removed way
+   goes except the caller's.
+4. **Apple's list**: BDR looked in the iPad's Settings under Sign in with
+   Apple, and LIT Bible was gone. So the revoke reaches Apple when a way
+   is removed, as it did when an account was deleted.
+5. `DELETE /ways/<the Google way>`, the last one: refused, 422
+   `not_allowed`, rule `last_way`.
+6. `DELETE /account?platform=ios` from that session: deleted at once.
+
+*Google by itself on iOS 26:* `POST /sign-in/google`: 200,
+`created: true`; `iss`, `aud`, and `nonce` were right.
+`DELETE /account?platform=ios`: deleted at once. Both deletes were
+reported as done at once; iOS didn't check the preview's records any
+other way.
+
+*Apple's state after a revoke* (left open on 2026-11-28): Apple's
+`getCredentialState` does change after the service's revoke, a little
+later. It read `authorized` in the same second as the removal, and
+`revoked` 34 seconds later.
+
+*For iOS to handle, not the service, and built the same day.* The app
+reads that state for a session that came through Apple, and its default
+today ends the session on `revoked` (`whenAppleIDStops`, not decided).
+After step 3 that would have signed the reader out on the very device
+where they removed Apple, though the service kept the session on
+purpose. The app's account code can now remove a way in
+(`NotebookAccountEngine.removeWay`), and handles it: it forgets the Apple
+id it kept with the session before it sends the request, so Apple's
+notice can't come first (removing another way, or another Apple
+account's way, leaves the id alone); if the service refuses, the id is
+put back, and with no answer the app asks `GET /account` and puts it
+back only if the way is still listed; and it follows the service's
+rules (an open session once there is a notebook, `last_way`, and
+`passkey_holds_key`). It is Debug-only, has no screen, and isn't
+committed yet. The account check covers it with 8 new cases (74 in all,
+712 checks) against the app's own copy of the service, and it hasn't run
+on a device; the run above used the Lab, which sends the same requests.
+
+*Two small things for the website to know:*
+
+- **A way that is already gone.** The app treats `gone` (what: `way`) as
+  done. The website's `removeWay` passes it on as a refusal, so a reader
+  whose first try worked but lost its answer would see an error on the
+  second.
+- **If the removal fails after Apple was told.** `ways.js` revokes at
+  Apple, then deletes. Should the delete not commit, the way stays but
+  Apple already reads `revoked`, so the app would end that session. The
+  reader signs in again, and nothing is lost. iOS asks for no change.
+
+*Also seen on iOS 26:* the Keychain self-test passed (28 checks, 0
+failed). *Still to see:* one passkey's secret on iOS 26, compared with
+Safari's (it was the same on iOS 27, 2026-11-24); a device left locked
+after a restart; the new Apple key before production; and production's
+client ids, when production is turned on.
+
+**The account's name, and three lines about encryption.** BDR has picked
+where the account goes in the iOS app. No screens are built. Four things
+in it are words a reader meets on every platform, so they are BVJ's to
+weigh too. All of them should be checked against draft 3 of the spec
+once it is written.
+
+1. **The name: “Notebook Account.”** BDR's pick for the app's Settings
+   row and page. The website's page is “Your account,” at `/account/`.
+   Would the website use the same name? BDR and BVJ still had the feature
+   names to talk over (the call of 2026-11-23, A9).
+2. **The default level's name: “Standard.”** The app's page would have a
+   row named Encryption that reads Standard, opening a page with two
+   choices, Standard and End-to-End. The point is to say that notes are
+   already encrypted, and that End-to-End is a layer more. Apple does
+   much the same for iCloud, with “Standard data protection” and
+   “Advanced Data Protection.” iOS found no name for the default in the
+   website's notes.
+3. **The option's line.** Agreed on 2026-11-26 and 27 as “Only you can
+   open your notes, not even LIT.” On an iPhone or iPad with iCloud on,
+   the first half isn't true: iCloud keeps carrying the notes as it does
+   today, and Apple holds a key to that copy. Advanced Data Protection
+   doesn't change it, because it covers only the fields an app marks as
+   encrypted; LIT marks none, and a field already in the live iCloud
+   schema can't be changed. The spec's iOS section already says it:
+   “‘Can't read’ is a promise about LIT.” iOS suggests **“LIT can't open
+   your notes.”** **BDR hasn't ruled on this one.**
+4. **Setup's one quiet line.** A draft that leads with what is already
+   true: “Your notes are encrypted. You can add end-to-end encryption at
+   any time.”
+
+One piece of context: the app's page has two sections. “iPhone and iPad”
+holds iCloud, which is on with no sign-in. “litbible.net, iPhone, iPad,
+and Android” holds the account, with Encryption in it. So a reader sees
+that End-to-End covers the account's copy and not iCloud's.
 
 ### 2026-11-28, Sign in with Google is on in the preview, and iOS's first sign-ins
 
