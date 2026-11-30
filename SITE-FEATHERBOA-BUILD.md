@@ -4101,7 +4101,10 @@ Entered by the run:
   its copy (`collection-print.js`, through `printLook`): its name across
   the head, the credit line across the foot, every passage and pinned
   footnote whole, and none of the controls. The help page says again that
-  a collection prints.
+  a collection prints. The page's own code went in 11e (aafe1a66):
+  `collection-page.js`, `desk-gate.js`'s branch,
+  `styles/pages/collections.css`, and the host's fields only the page
+  used.
 - **Q355. “Open sheet”** (CT-05; 1bafe95a; `sheet-link.js`,
   `search-sheet.js`). The undo bar's link read “Open the sheet,” and
   /search's line, after its Select added to a sheet, offered “Open the
@@ -4288,6 +4291,22 @@ Entered by the run:
   readings ▾”), with “Collections” a link to the list. Recommendation: as
   built: one menu, where HD-18 puts it, on a sheet's line and a
   collection's alike.
+- **Q370. What a plain press does in the lists of sheets and
+  collections** (NB-11; ac454024; `choose-rows.js`, `my-sheets.js`,
+  `collection-list.js`). NB-11 has those lists “work the same way” as the
+  Notebook's, where a press chooses a row (NB-08) and the commands act on
+  what is chosen (NB-09, NB-10). But a row there is a place to open, as
+  its name was, and a press that only chose would leave no plain way in.
+  Meanwhile: a plain press, or Enter, opens the row; Ctrl or ⌘ and Shift
+  choose, as Space and Ctrl+A do from the keyboard, and Escape clears.
+  While any are chosen, the head row holds “N chosen,” the commands, and
+  Clear: for sheets Duplicate (one sheet), Add to collection… (sheets
+  alone), and Delete…; for collections Delete…. A row keeps no buttons of
+  its own, and a collection's things keep their moves and Remove, which
+  NB-11 doesn't reach. Other choice: a press chooses, as in the Notebook,
+  and a double-click, Enter, or an Open command opens. Recommendation: as
+  built: opening is what a reader comes to these lists for, and choosing
+  is one key away.
 
 ## Questions answered before the run
 
@@ -4476,7 +4495,13 @@ with its last commit when done; never delete a line.
   870c610f; the collections' labels without “My” or articles, 18c96c00; a
   place whose sheet or collection is gone becoming its list, ea0d3ed5; a
   collection's line and its “Collections ▾” checked, 53364dcf; their
-  record in the commit after; queue Q340 to Q369)
+  record in the commit after; the collections page's own code gone,
+  aafe1a66; the lists of sheets and collections choosing rows, then
+  acting, ac454024, which also fixed where the Notebook's focus goes
+  after Delete… when rows are left between the ones deleted;
+  their record, with a sheet in two collections opening from each
+  (ST-49), a collection's print, and a gone place checked in headless
+  Chrome, in the commit after; queue Q340 to Q370)
 - [ ] Phase 12: The Greek in Study
 - [ ] Phase 13: First visit, signing in, status, small screens, and the tours
 - [ ] Phase 14: The launch switch
