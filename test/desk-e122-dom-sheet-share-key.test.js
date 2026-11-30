@@ -1,15 +1,15 @@
 // E122 (BVJ, 2026-11-12): the Share dialog says what a link shows. The real
 // dialog and the shared view, driven in a browser DOM:
 //
-// - It opens on the participant's version with "Include the answer key"
+// - It opens on the participant's copy with "Include the answer key"
 //   unchecked, whatever the page's "Add answer key" says.
 // - "Sends: …" restates the choice, and the link and its code follow it.
-// - Only a participant's version with the box checked carries `answerKey`.
+// - Only a participant's copy with the box checked carries `answerKey`.
 // - A link with the key shows the key as the shared view's last page, on a
 //   computer and on a phone; importing the sheet drops the field, and the
 //   imported sheet's own "Add answer key" works.
 // - A phone forwards a participant link as it came, key included, and a
-//   leader link as the participant's version without the key.
+//   leader link as the participant's copy without the key.
 // - The commercial check still comes first, in its own dialog.
 
 import { test } from "node:test";
@@ -162,14 +162,14 @@ const parts = (dialog) => ({
   status: dialog.querySelector('[role="status"]').textContent,
   code: dialog.querySelector(".sheets-page__share-code img")?.src ?? "",
 });
-/** The page's own "Add answer key", which shows on the participant's version only. */
+/** The page's own "Add answer key", which shows on the participant's copy only. */
 async function pageKeyBox() {
   change(root.querySelector('input[name="sheet-copy"][value="participant"]'), true);
   return until(() => (shown(root.querySelector(".sheets-page__keybox")) ? root.querySelector(".sheets-page__keybox") : null), 5000, "the page's Add answer key");
 }
 const KEY_NOTE = "The blanks’ answers are words of the LIT, so anyone who imports the sheet can add the key themselves.";
 
-test("the dialog opens on the participant's version with the key's box unchecked, even while the page's “Add answer key” is checked", async () => {
+test("the dialog opens on the participant's copy with the key's box unchecked, even while the page's “Add answer key” is checked", async () => {
   await openOwn(await makeSheet());
   // The page's own box, checked: the key is on the paper, and stays the page's business.
   change((await pageKeyBox()).querySelector("input"), true);
@@ -177,7 +177,7 @@ test("the dialog opens on the participant's version with the key's box unchecked
 
   const dialog = await openDialog();
   const p = parts(dialog);
-  assert.deepEqual(p.radios.map((r) => r.parentElement.textContent.trim()), ["The participant’s version", "The leader’s version"]);
+  assert.deepEqual(p.radios.map((r) => r.parentElement.textContent.trim()), ["Participant’s copy", "Leader’s copy"]);
   assert.equal(p.radios.find((r) => r.checked)?.value, "participant");
   assert.equal(p.keyLabel.textContent.trim(), "Include the answer key");
   assert.equal(shown(p.keyLabel), true);
@@ -196,7 +196,7 @@ test("the dialog opens on the participant's version with the key's box unchecked
   byText(dialog, "Cancel").click();
 });
 
-test("checking the box changes “Sends,” the code and the link, which then carries answerKey; the leader's version never does", async () => {
+test("checking the box changes “Sends,” the code and the link, which then carries answerKey; the leader's copy never does", async () => {
   await openOwn(await makeSheet({ title: "Key choices" }));
   const dialog = await openDialog();
   const before = parts(dialog);
@@ -204,7 +204,7 @@ test("checking the box changes “Sends,” the code and the link, which then ca
   change(before.key, true);
   await linkReady(dialog);
   let p = parts(dialog);
-  assert.equal(p.sends, "Sends: the participant’s version, and the answer key as its last page. No Leader only parts, and no answers to questions.");
+  assert.equal(p.sends, "Sends: the participant’s copy, and the answer key as its last page. No Leader only parts, and no answers to questions.");
   assert.equal(p.notes.includes(KEY_NOTE), false, "the note is the no-key state's alone");
   assert.equal(p.code !== before.code, true, "the code was drawn again for the new link");
   let { opened } = await copiedShare(dialog);
@@ -213,7 +213,7 @@ test("checking the box changes “Sends,” the code and the link, which then ca
   assert.equal(opened.sheet.modules.some((m) => (m.html ?? "").includes("Only the leader")), false);
   assert.equal(parts(dialog).status, "Link copied, with the answer key. Paste it into an email or a message.");
 
-  // The leader's version: no box, and no key in the link though the box was checked.
+  // The leader's copy: no box, and no key in the link though the box was checked.
   change(p.radios.find((r) => r.value === "leader"), true);
   await linkReady(dialog);
   p = parts(dialog);
@@ -225,7 +225,7 @@ test("checking the box changes “Sends,” the code and the link, which then ca
   assert.equal(opened.answerKey, false);
   assert.equal(parts(dialog).status, "Link copied. Paste it into an email or a message.");
 
-  // Back to the participant's version: the box is as the sharer left it.
+  // Back to the participant's copy: the box is as the sharer left it.
   change(p.radios.find((r) => r.value === "participant"), true);
   await linkReady(dialog);
   assert.equal(shown(parts(dialog).keyLabel), true);
@@ -241,7 +241,7 @@ test("a sheet with no blanks offers no key and makes no promise about blanks", a
   const p = parts(dialog);
   assert.equal(shown(p.keyLabel), false);
   assert.equal(p.notes.includes(KEY_NOTE), false);
-  assert.equal(p.sends, "Sends: the participant’s version. No Leader only parts, and no answers to questions.");
+  assert.equal(p.sends, "Sends: the participant’s copy. No Leader only parts, and no answers to questions.");
   byText(dialog, "Cancel").click();
 });
 
@@ -255,7 +255,7 @@ test("a link with the key shows the key as the shared view's last page; one with
   assert.equal(copy.lastElementChild.className.includes("sheet-copy__key"), true);
   assert.match(key.textContent, /Answer key/);
   assert.match(key.textContent, /abounds/);
-  assert.match(root.querySelector(".sheets-page__shared").textContent, /This is the participant’s version of a sheet, with its answer key\./);
+  assert.match(root.querySelector(".sheets-page__shared").textContent, /This is the participant’s copy of a sheet, with its answer key\./);
   const note = root.querySelector(".sheets-page__key-note");
   assert.equal(shown(note), true);
   assert.equal(note.textContent, "The answer key prints as the last page.");
@@ -270,7 +270,7 @@ test("a link with the key shows the key as the shared view's last page; one with
 
   const without = await shareFragment(sheet, { scope: "participant" });
   await visit("http://localhost/sheets/", { litSharedSheet: without });
-  await until(() => /participant’s version of a sheet\. /.test(root.querySelector(".sheets-page__shared")?.textContent ?? "") && root.querySelector(".sheet-copy"), 5000, "the shared view without a key");
+  await until(() => /participant’s copy of a sheet\. /.test(root.querySelector(".sheets-page__shared")?.textContent ?? "") && root.querySelector(".sheet-copy"), 5000, "the shared view without a key");
   await until(() => root.querySelector(".sheets-page__paper")?.getAttribute("aria-busy") !== "true", 5000, "the copy");
   assert.equal(root.querySelector(".sheet-copy__key"), null);
 });
@@ -292,7 +292,7 @@ test("importing a sheet shared with the key drops the field, and the imported sh
   await until(() => root.querySelector(".sheet-copy") && root.querySelector(".sheets-page__paper")?.getAttribute("aria-busy") !== "true", 5000, "the copy");
   assert.equal(root.querySelector(".sheet-copy__key"), null);
   const box = await pageKeyBox();
-  await until(() => root.querySelector(".sheets-page__paper")?.getAttribute("aria-busy") !== "true", 5000, "the participant's version");
+  await until(() => root.querySelector(".sheets-page__paper")?.getAttribute("aria-busy") !== "true", 5000, "the participant's copy");
   assert.equal(root.querySelector(".sheet-copy__key"), null);
   assert.equal(box.querySelector("input").checked, false);
   change(box.querySelector("input"), true);
@@ -335,7 +335,7 @@ test("on a phone, a participant link with the key shows it and is forwarded as i
   document.body.append(phone2);
   await showSharedOnPhone(phone2, leader);
   const labels = [...phone2.querySelectorAll('input[name="sheet-phone-share-scope"]')].map((r) => r.parentElement.textContent.trim());
-  assert.deepEqual(labels, ["The participant’s version", "The leader’s version"]);
+  assert.deepEqual(labels, ["Participant’s copy", "Leader’s copy"]);
   byText(phone2, "Share…").click();
   await until(() => shared.length === 2, 5000, "the second share");
   const sent = await openShare(fragmentOf(shared[1].url), opCtx());
@@ -343,7 +343,7 @@ test("on a phone, a participant link with the key shows it and is forwarded as i
   assert.equal(sent.answerKey, false);
 });
 
-test("the shared sheet's data says answerKey only for a participant's version with the key", async () => {
+test("the shared sheet's data says answerKey only for a participant's copy with the key", async () => {
   const sheet = await makeSheet({ title: "Field" });
   assert.equal(sharedSheet(sheet, { scope: "participant", answerKey: true }).answerKey, true);
   assert.equal("answerKey" in sharedSheet(sheet, { scope: "participant" }), false);

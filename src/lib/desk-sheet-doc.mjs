@@ -31,7 +31,7 @@
 //   { type: "list", ordered, items: [{ inlines, lists: [list blocks] }] }
 //   { type: "rule" }             a horizontal rule
 //   { type: "note", label, inlines }   a footnote, under its passage
-//   { type: "answer" }           the "Answer" label on the leader's version
+//   { type: "answer" }           the "Answer" label on the leader's copy
 //   { type: "lines", count }     lines to write on
 //   { type: "break" }            a page break
 //   { type: "gap" }              a blank line in the plain text only
@@ -45,7 +45,7 @@
 //   { t: "link", href, kids }   href absolute (http, https or mailto), a valid
 //                               URI (docHref)
 //   { t: "style", color?, mark?, size?, kids }   names from DOC_COLORS, DOC_MARKS, DOC_SIZES
-//   { t: "blank", answer, hint }   answer null on the participant's version
+//   { t: "blank", answer, hint }   answer null on the participant's copy
 //   { t: "vn", text }   a verse number;  { t: "fn", text }   a footnote letter
 //   { t: "br" }
 
@@ -86,7 +86,7 @@ export const SAVE_GROUPS = Object.freeze([
     ]),
   }),
   // E37 phase B: the room's screens as slides, whichever version is on screen,
-  // with the leader's notes as speaker notes in the leader's version only
+  // with the leader's notes as speaker notes in the leader's copy only
   // (desk-slides.mjs; SEC3-3).
   Object.freeze({
     id: "slides",

@@ -514,9 +514,10 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      never "on" it (E105; the tour's "What's on the desk," a picture of a
      desk, keeps "on"); "Delete" is for what the reader typed or named
      (notes, labels, sheets) and "Remove" for marks on the text (bookmarks,
-     highlights), both from `takeOff(kind)` in `desk-store-core.mjs`; in a
-     button "copy" means a saved file, so a sheet's leader and participant
-     copies are "versions"; "Dictionary forms" for lemmas. "Marker" is
+     highlights), both from `takeOff(kind)` in `desk-store-core.mjs`; a
+     sheet's two copies are "Leader's copy" and "Participant's copy"
+     everywhere on screen (SH-21, undoing E95's "versions"), and its paper
+     names the leader's alone (SH-22); "Dictionary forms" for lemmas. "Marker" is
      only a note's icon ("Marker: Question," "the Question marker"); a
      trashed item's leftover is "a record that it was deleted," never a
      marker or a note. "Marks" is the umbrella for notes, highlights, and

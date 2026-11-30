@@ -300,7 +300,7 @@ test("show() puts a sheet in an editor already open on its list, and the host he
   let shown = null;
   editor = createSheetEditor({ store: here, ctx, idSuffix: "t", getSheet: () => shown, setSheet: (id) => { shown = id; }, askFirst: false });
   document.body.replaceChildren(editor.el);
-  await until(() => !editor.el.querySelector(".desk-sheet__title") && editor.el.textContent.includes("My sheets"), 3000, "the list");
+  await until(() => !editor.el.querySelector(".desk-sheet__title") && editor.el.querySelector(".desk-sheet__list-title")?.textContent === "Sheets", 3000, "the list");
   const made = createSheet({ title: "Search: groaning", modules: [] }, opCtx());
   await here.save(made);
   editor.show(made.id);

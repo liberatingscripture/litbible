@@ -44,9 +44,9 @@
 //   straight away (the Sheets pane's "Present…"), and `&view=presenter` is the
 //   presenter view's own window.
 // - **Share…** (3k, S8): the sheet in a link's fragment or in a file
-//   (desk-sheet-share.mjs): the participant's version (the default), with
+//   (desk-sheet-share.mjs): the participant's copy (the default), with
 //   the answer key if the sharer checks "Include the answer key" in the
-//   dialog (E122), or the leader's version.
+//   dialog (E122), or the leader's copy.
 //   The file is "Export a sheet file (.md)" (EXPORT_LABEL; E37 renamed it from
 //   "Save as a file", Audit 8 decision 9 from "a Study Desk file"), so "Save as" means only a document for another program.
 // - **A shared sheet**: `/sheets/#share1.<data>`, whose fragment the page's
@@ -242,8 +242,8 @@ async function copyToClipboard({ html, text }) {
  */
 async function showList(root, store, { onPick = null, focusKey = null } = {}) {
   const n = viewSeq;
-  document.title = "My sheets | Liberation and Inclusion Translation";
-  root.replaceChildren(make("h1", "sheets-page__title", "My sheets"));
+  document.title = "Sheets | Liberation and Inclusion Translation";
+  root.replaceChildren(make("h1", "sheets-page__title", "Sheets"));
   const first = await readList(store);
   // Another view was drawn while the sheets were read.
   if (n !== viewSeq) return;
@@ -251,7 +251,7 @@ async function showList(root, store, { onPick = null, focusKey = null } = {}) {
   desk.href = `${BASE}study/`;
   const intro = make("p", "sheets-page__intro");
   intro.append(
-    document.createTextNode("Each sheet here can be changed, printed as a leader’s version or a participant’s version, copied, or saved as a document for Word or another program. A Sheets pane in "),
+    document.createTextNode("Each sheet here can be changed, printed as the leader’s copy or the participant’s, copied, or saved as a document for Word or another program. A Sheets pane in "),
     desk,
     document.createTextNode(" has the fuller workspace, with the LIT beside the sheet."),
   );
@@ -585,17 +585,17 @@ async function drawSheet(root, { sheet, store, view = null, shared = null, share
 
   const bar = make("div", "sheets-page__bar");
   bar.setAttribute("role", "group");
-  bar.setAttribute("aria-label", phone ? "Version, presenting, printing, and sharing" : "Version, paper, and printing");
-  const back = make("a", "sheets-page__back", "My sheets");
+  bar.setAttribute("aria-label", phone ? "Which copy, presenting, printing, and sharing" : "Which copy, paper, and printing");
+  const back = make("a", "sheets-page__back", "All sheets");
   back.prepend(iconNode("back"));
   back.href = `${BASE}sheets/`;
   const edit = make("a", "sheets-page__back", "Edit in Study");
   edit.href = `${BASE}study/?sheet=${encodeURIComponent(id)}`;
   // "Edit in Study" follows Share… in the buttons' row (BVJ,
-  // 2026-11-11); "‹ My sheets" leads the choices' row.
+  // 2026-11-11); "‹ All sheets" leads the choices' row.
   edit.classList.add("sheets-page__desk-link");
 
-  const copyChoice = choices("sheet-copy", "Version", copies.map((c) => [c, COPY_NAMES[c]]), copy, (v) => {
+  const copyChoice = choices("sheet-copy", "Which copy", copies.map((c) => [c, COPY_NAMES[c]]), copy, (v) => {
     copy = v;
     draw();
   });
@@ -616,7 +616,7 @@ async function drawSheet(root, { sheet, store, view = null, shared = null, share
   codeBox.append(codeInput, document.createTextNode(" Show QR codes"));
   codeBox.title = "A QR code beside each chapter’s first passage, which opens it in the LIT app or on litbible.net";
   // The group's answer key (E102; BVJ, 2026-11-11, Fable's option B) belongs
-  // to the participant's version, so it shows there only, and only for the
+  // to the participant's copy, so it shows there only, and only for the
   // reader's own sheet: a shared link's reader never makes one, and sees a
   // key only when the sharer sent it (`sharedKey`, E122).
   const keyBox = make("label", "sheets-page__keybox");
@@ -658,9 +658,9 @@ async function drawSheet(root, { sheet, store, view = null, shared = null, share
   const print = button("Print");
   const word = button("Copy");
   word.prepend(copyGlyph());
-  // The visible "Copy" opens the name, so a screen reader says what is copied.
-  word.setAttribute("aria-label", "Copy this version to the clipboard");
-  word.title = "Copy this version with its headings, italics, and notice, to paste into Word, Google Docs, or Pages";
+  // The visible "Copy" opens the name, and its description says what is copied.
+  word.setAttribute("aria-label", "Copy to the clipboard");
+  word.title = "Copy what’s on screen, with its headings, italics, and notice, to paste into Word, Google Docs, or Pages";
   const status = make("span", "sheets-page__status");
   status.setAttribute("role", "status");
   const share = button("Share…", phone ? "desk-sheet__btn desk-sheet__btn--primary" : "desk-sheet__btn");
@@ -669,7 +669,7 @@ async function drawSheet(root, { sheet, store, view = null, shared = null, share
   // written (SH6-11); a phone shows both, and has no Copy.
   hints.push(
     ...(shared && !phone ? [] : [describe(present, "Shows this sheet to a room, full screen, one part at a time.")]),
-    ...(phone ? [] : [describe(word, "Copies this version with its headings, italics, and notice, to paste into Word, Google Docs, or Pages.")]),
+    ...(phone ? [] : [describe(word, "Copies what’s on screen, with its headings, italics, and notice, to paste into Word, Google Docs, or Pages.")]),
     ...(shared && !phone ? [] : [describe(share, phone ? "Sends this sheet’s link with your phone’s share sheet." : "Sends this sheet to someone as a link or a file.")]),
   );
   // Save as (E37) follows the Version choice, as Print and Copy do.
@@ -683,7 +683,7 @@ async function drawSheet(root, { sheet, store, view = null, shared = null, share
   if (!shared) actions.append(share);
   if (!phone && !demo && !shared) actions.append(edit);
   actions.append(status);
-  // A leader link forwarded from a phone goes as the participant's version
+  // A leader link forwarded from a phone goes as the participant's copy
   // unless the reader says otherwise (BVJ, 2026-11-10, Audit 8 decision 5).
   let phoneScope = "participant";
   const phoneScopeChoice = phone && shared === "leader"
@@ -701,7 +701,7 @@ async function drawSheet(root, { sheet, store, view = null, shared = null, share
     // the rows and the group side by side, the group becomes a row of its own
     // between the choices and the buttons, its two boxes side by side unless
     // they don't fit (BVJ, 2026-11-11; lineUpChecks). The answer key's box keeps its place while hidden (E88;
-    // see the stylesheet), so choosing a version moves nothing.
+    // see the stylesheet), so choosing a copy moves nothing.
     bar.classList.add("sheets-page__bar--computer");
     const choiceRow = make("div", "sheets-page__row");
     choiceRow.append(...(demo ? [] : [back]), copyChoice, paperChoice);
@@ -720,7 +720,7 @@ async function drawSheet(root, { sheet, store, view = null, shared = null, share
   // so it never has one.
   const checkBox = make("section", "sheets-page__check");
   checkBox.hidden = true;
-  // The "what prints" notice, for the participant version.
+  // The "what prints" notice, for the participant's copy.
   const leaksBox = make("section", "sheets-page__leaks");
   leaksBox.hidden = true;
   // While the group's answer key is on the paper, a quiet line says where it
@@ -879,8 +879,8 @@ async function drawSheet(root, { sheet, store, view = null, shared = null, share
 
   /**
    * A Slides item (E37 phase B): the room's screens as a .pptx or .odp, or
-   * printed one to a page for a PDF. The same slides whichever version is on
-   * screen; the participant version's have no speaker notes (SEC3-3).
+   * printed one to a page for a PDF. The same slides whichever copy is on
+   * screen; saved from the participant's copy they have no speaker notes (SEC3-3).
    */
   async function saveSlides(item) {
     say(item.print ? "Laying out the slides…" : "Making the slides…", { keep: true });
@@ -968,7 +968,7 @@ function drawCheck(box, checks, deskHref) {
 
 /**
  * The "what prints" notice: where a blank's words print again on the
- * participant version, one line each. Hidden when there is nothing to say;
+ * participant's copy, one line each. Hidden when there is nothing to say;
  * it never blocks printing or saving.
  */
 function drawLeaks(box, leaks) {
@@ -986,8 +986,8 @@ function drawLeaks(box, leaks) {
 /**
  * On a phone, Share… hands a link to the phone's share sheet (NB6-8). A
  * participant link is forwarded as it came, so a participant share stays one.
- * A leader link is forwarded as the participant's version unless the reader
- * chose the leader's version (BVJ, 2026-11-10, Audit 8 decision 5); that
+ * A leader link is forwarded as the participant's copy unless the reader
+ * chose the leader's copy (BVJ, 2026-11-10, Audit 8 decision 5); that
  * version is made by shareLink, never by hand, and without the answer key,
  * which only the Share dialog's box sends (E122). A participant link that
  * came with the key keeps it, being forwarded as it came. Where there is no
@@ -1038,7 +1038,7 @@ function sharedBanner(root, sheet, store, scope, { phone = false, answerKey = fa
     strong,
     document.createTextNode(
       scope === "participant"
-        ? `This is the participant’s version of a sheet${answerKey ? ", with its answer key" : ""}. It isn’t in your notebook until you import it.`
+        ? `This is the participant’s copy of a sheet${answerKey ? ", with its answer key" : ""}. It isn’t in your notebook until you import it.`
         : "This sheet isn’t in your notebook until you import it.",
     ),
   );
@@ -1082,29 +1082,29 @@ function sharedBanner(root, sheet, store, scope, { phone = false, answerKey = fa
   return box;
 }
 
-/** What the Share dialog's choices are called; a phone's forwarding choice uses them too. */
+/** What the Share dialog's choices are called, the copies' own names (SH-21); a phone's forwarding choice uses them too. */
 const SHARE_SCOPE_NAMES = [
-  ["participant", "The participant’s version"],
-  ["leader", "The leader’s version"],
+  ["participant", COPY_NAMES.participant],
+  ["leader", COPY_NAMES.leader],
 ];
 
 /**
  * The Share dialog's "Sends:" line (E122): what the choice in hand puts in
  * the link or the file, in one sentence. `blanks` is whether the
- * participant's version has any blank to leave empty.
+ * participant's copy has any blank to leave empty.
  */
 export function shareSends({ scope, answerKey, blanks }) {
   if (scope === "leader") return "everything, with every answer and Leader only part. For someone who leads with you.";
-  if (answerKey) return "the participant’s version, and the answer key as its last page. No Leader only parts, and no answers to questions.";
+  if (answerKey) return "the participant’s copy, and the answer key as its last page. No Leader only parts, and no answers to questions.";
   return blanks
     ? "the sheet with its blanks empty. No Leader only parts, and no answers to questions."
-    : "the participant’s version. No Leader only parts, and no answers to questions.";
+    : "the participant’s copy. No Leader only parts, and no answers to questions.";
 }
 
 /**
  * The Share dialog: a link (and its code, when it is short enough) or a file.
  *
- * E122 (BVJ, 2026-11-12): the choice is a version, the participant's (the
+ * E122 (BVJ, 2026-11-12): the choice is a copy, the participant's (the
  * default; Audit 8 decision 5) or the leader's, and under the participant's
  * a box, "Include the answer key", which **always starts unchecked** and
  * never reads the page's "Add answer key": a key goes out only when the
@@ -1120,7 +1120,7 @@ function openShareDialog(sheet, opener) {
   h.id = "sheet-share-title";
   let scope = "participant";
   let answerKey = false;
-  // A key needs a blank the participant's version prints: without one the
+  // A key needs a blank the participant's copy prints: without one the
   // box and its note say nothing true, so neither shows.
   const blanks = (sheet.modules ?? []).some((m) => m?.type === "passage" && m.leaderOnly !== true && m.blanks?.length > 0);
   const scopeChoice = choices("sheet-share-scope", "What to share", SHARE_SCOPE_NAMES, scope, (v) => {
@@ -1136,7 +1136,7 @@ function openShareDialog(sheet, opener) {
     refresh();
   });
   keyBox.append(keyInput, document.createTextNode(" Include the answer key"));
-  // Under the participant's version, which it belongs to.
+  // Under the participant's copy, which it belongs to.
   scopeChoice.querySelector("label")?.after(keyBox);
   const keyHint = describe(keyInput, "Adds a last page with each blank’s answer by verse.");
   // What goes out, said again as the choice changes (a polite live region).
@@ -1178,7 +1178,7 @@ function openShareDialog(sheet, opener) {
   dialog.append(x, h, scopeChoice, sends, keyNote, note, row, fileNote, status, code, saveFileHint, keyHint);
   document.body.append(dialog);
 
-  /** What the link and the file are made with: the key only rides a participant's version. */
+  /** What the link and the file are made with: the key only rides a participant's copy. */
   const opts = () => ({ scope, answerKey: scope === "participant" && answerKey });
   let link = "";
   let seq = 0;
@@ -1501,7 +1501,7 @@ function tourHost(root, store) {
         nextView();
         shown = null;
         tourRow = null;
-        root.replaceChildren(make("h1", "sr-only", "Edit a sheet"), editor.el);
+        root.replaceChildren(make("h1", "sr-only", "Edit sheet"), editor.el);
         editTitle();
       }
       return editor;

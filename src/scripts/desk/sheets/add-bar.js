@@ -1,10 +1,11 @@
 // src/scripts/desk/sheets/add-bar.js
 //
 // The add bar under a sheet's parts (Audit 6, LG6-2, taken out of
-// `createSheetEditor` as add-forms.js was): "+ Passage", "+ Text",
-// "+ Question", "+ From my notes…", "+ Space to write", "+ Page break" and "+ Key
-// terms box", with the passage form and the notes chooser it opens below the
-// row. What a button adds, and where, stay the editor's, handed in as `host`:
+// `createSheetEditor` as add-forms.js was): "+ Passage…", "+ Text",
+// "+ Question", "+ From my notes…", "+ Space to write", "+ Page break", and
+// "+ Key terms" (SH-23, SH-26), with the passage form and the notes chooser it
+// opens below the row. What a button adds, and where, stay the editor's,
+// handed in as `host`:
 //
 // - `addPart(type)`, the editor's own;
 // - `addHost`, which the two forms take (add-forms.js);
@@ -23,11 +24,11 @@ const button = buttons("desk-sheet__btn");
 // the button's hover text, and its description for a screen reader.
 const ADD_TIPS = Object.freeze({
   passage: "Add a passage from the LIT by its reference, or from your notebook",
-  text: "Add a part for your own words",
+  text: "Add your own words",
   question: "Add a question, with lines to write an answer on",
   fromNotes: "Bring your notes, highlights, and pinned footnotes onto the sheet, as parts you choose",
   space: "Add blank lines to write on",
-  pageBreak: "Start a new page here when printed",
+  pageBreak: "Printing starts a new page here",
   keyTerms: "Add a box listing the key terms in the sheet’s passages, filled in for you",
 });
 
@@ -63,7 +64,7 @@ export function createAddBar({ addPart, addHost, idSuffix }) {
     row.append(b);
     return b;
   };
-  add("passage", "Passage");
+  add("passage", "Passage…");
   add("text", "Text");
   add("question", "Question");
   // + From my notes… (E62; BVJ, 2026-11-08): a chooser over the notebook's
@@ -103,7 +104,7 @@ export function createAddBar({ addPart, addHost, idSuffix }) {
   row.append(fromNotes);
   add("space", "Space to write");
   add("pageBreak", "Page break");
-  const keyTermsButton = add("keyTerms", "Key terms box");
+  const keyTermsButton = add("keyTerms", "Key terms");
   // The button and its "already on the sheet" wrap as one (E89; BVJ,
   // 2026-11-11): the note sits to its right, or under it, never alone at the
   // start of the next line, where it read as nobody's.

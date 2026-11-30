@@ -713,11 +713,12 @@ my notebook"**. Twelve things to know:
   `sheetHtmlForShow`, which sanitizes a sheet's formatted words again
   and links their references. **A new place that shows a sheet's
   formatted words uses it**, never `innerHTML` of the stored html.
-  **The paper names its version by `PAPER_NAMES`** (E95; BVJ,
-  2026-11-11): “Leader copy” in the subtitle, and nothing for the
-  participant's, the default. Every other place that names a version (the
-  Version choice, the page's title, Copy's status, a saved file's
-  properties) keeps `COPY_NAMES`, “Leader version.”
+  **The paper names its copy by `PAPER_NAMES`** (E95, BVJ 2026-11-11;
+  SH-22): “Leader's copy” in the subtitle, and nothing for the
+  participant's, the default. Every other place that names a copy (the
+  copy tabs, the page's title, Copy's status, a saved file's properties,
+  and the Share dialog's choice) takes `COPY_NAMES`, “Leader's copy” and
+  “Participant's copy” (SH-21, which undid E95's “Leader version”).
 - **`desk/sheets/sheet-copy.js` draws a copy from the Sheets pane's own reading**:
   `readPassage`, `passageWords` and `locateBlanks` are exported from
   `sheet-lit.js` for it, so the editor and the paper can't disagree
@@ -744,9 +745,9 @@ my notebook"**. Twelve things to know:
   key”), so a new title the copy draws gets its level there once. Don't
   give the reference the section headings' look again: at the same
   weight it read as one more section.
-- **The answer key is the group's, on the participant's version** (E102;
+- **The answer key is the group's, on the participant's copy** (E102;
   BVJ, 2026-11-11, Fable's option B): “Add answer key” shows only on the
-  participant's version of the reader's own sheet (never a shared one), is
+  participant's copy of the reader's own sheet (never a shared one), is
   off by default and **never remembered**, so a key can't ride along on the
   next handout. Checked, `renderCopy` appends `section.sheet-copy__key`
   after the foot: “Answer key,” the sheet's name, then per passage a
@@ -782,9 +783,10 @@ my notebook"**. Twelve things to know:
   indents a nested one, and each block of a footnote takes its own line
   (GF8c-3, GF8c-7). Its button carries the copy glyph (two
   sheets, drawn in `sheet-page.js`'s `copyGlyph`, as the glossary's copy-link icon) and
-  the accessible name "Copy this version to the clipboard".
+  the accessible name "Copy to the clipboard", its description saying it
+  copies what's on screen.
 - **Save as ▾** (E37; BVJ, 2026-11-06) sits after Copy and saves the
-  version on screen as a document: .docx, .odt, .rtf, or "PDF…", which
+  copy on screen as a document: .docx, .odt, .rtf, or "PDF…", which
   runs Print and says to choose "Save as PDF". **Copy and the files read
   one model**: `readCopy` (`sheet-word.js`) walks the copy on screen into
   blocks and inline pieces (`src/lib/desk-sheet-doc.mjs` documents them),
@@ -811,7 +813,7 @@ my notebook"**. Twelve things to know:
   alike. A paragraph too long for a slide is cut after a sentence
   (DK3-1), since PowerPoint doesn't shrink a box's words on opening; a
   passage with blanks is cut only at verse numbers, its two forms' words
-  differing. **Saved from the participant version the slides have no
+  differing. **Saved from the participant's copy the slides have no
   speaker notes** (SEC3-3; BVJ, 2026-11-07): no answers, no Leader only
   parts, no list of blanks. The credit line is on the first and last slides and in the
   properties. "PDF…" there is `printSlides`: a print-only copy of the
@@ -1090,19 +1092,19 @@ M5, M9, S8 and "Order of work", 3k). Four things to know:
   the last line of a `.lit-sheet.md` file (`fragmentInFile`). The dialog's note says
   the link is long because the sheet is in it (E58; the "Link copied"
   status no longer repeats it, E122). A short link would need a hosted store, M14, deferred to
-  signed-in readers. **The participant's version is the default** (BVJ,
+  signed-in readers. **The participant's copy is the default** (BVJ,
   2026-11-10, Audit 8 decision 5): the Share dialog opens on it, with
-  "The leader's version" second (`SHARE_SCOPE_NAMES`), and on a phone "Share…" on a
-  leader link forwards the participant's version (made by `shareLink`, never
-  by hand, and without the key) unless the reader picks the leader's version, which forwards the link as it
+  "Leader's copy" second (`SHARE_SCOPE_NAMES`, the copies' own names), and on a phone "Share…" on a
+  leader link forwards the participant's copy (made by `shareLink`, never
+  by hand, and without the key) unless the reader picks the leader's copy, which forwards the link as it
   came; a participant link is forwarded as it came, key or no key, with no choice.
   **The dialog says what a link shows and promises nothing it can't keep**
   (E122; BVJ, 2026-11-12): a blank is its words, so every share carries them,
   and nothing can hold the LIT's own words back. So: (1) under the
-  participant's version sits **"Include the answer key"**, which **always
+  participant's copy sits **"Include the answer key"**, which **always
   starts unchecked and never inherits the page's "Add answer key"**, and
   there is no opening question; it and its note show only when the
-  participant's version has a blank. (2) Checked, the share carries
+  participant's copy has a blank. (2) Checked, the share carries
   `answerKey: true` (`sharedSheet`, a participant share only), **a display
   instruction and never data**: `openShare` hands it back beside `scope`,
   the shared view draws the key as the copy's last page (`drawSheet`'s

@@ -616,7 +616,7 @@ export const SHEET_TOUR_STEPS = [
     title: "The parts",
     body: {
       default:
-        "A sheet is a column of parts. A template’s parts start empty, with dimmed words saying what goes in each; those never print. Drag a part by its header to move it, and × removes it. In the header, “Leader only” keeps a part off the participant’s version, and the box beside it plans its minutes. This sheet is the tour’s, and is never saved.",
+        "A sheet is a column of parts. A template’s parts start empty, with dimmed words saying what goes in each; those never print. Drag a part by its header to move it, and × removes it. In the header, “Leader only” keeps a part off the participant’s copy, and the box beside it plans its minutes. This sheet is the tour’s, and is never saved.",
     },
   },
   {
@@ -651,7 +651,7 @@ export const SHEET_TOUR_STEPS = [
     title: "Your own words, and more",
     body: {
       default:
-        "The row under the parts adds the rest: your text, a question with lines to write on (and an answer on the leader’s version), space, a page break, and a key terms box filled in from the passages. “From my notes…” brings your notes, highlights, and pinned footnotes on these passages onto the sheet, or a whole collection at once. Point between two parts, and an “Add” pill puts one right there.",
+        "The row under the parts adds the rest: your text, a question with lines to write on (and an answer on the leader’s copy), space, a page break, and a key terms box filled in from the passages. “From my notes…” brings your notes, highlights, and pinned footnotes on these passages onto the sheet, or a whole collection at once. Point between two parts, and an “Add” pill puts one right there.",
     },
   },
   {
@@ -662,9 +662,9 @@ export const SHEET_TOUR_STEPS = [
     title: "Print or share",
     body: {
       default:
-        "“Print or share” opens the sheet’s own page in a new tab. There you choose the leader’s version or the participant’s, which leaves out the answers and the “Leader only” parts, and print it on Letter or A4, copy it into Word, save it as a document, or share it as a link or a file.",
+        "“Print or share” opens the sheet’s own page in a new tab. There you choose the leader’s copy or the participant’s, which leaves out the answers and the “Leader only” parts, and print it on Letter or A4, copy it into Word, save it as a document, or share it as a link or a file.",
       page:
-        "“Preview” brings a sheet to its own page, this one, as it prints. Choose the leader’s version or the participant’s, which leaves out the answers and the “Leader only” parts, then print it on Letter or A4, copy it into Word, save it as a document, or share it as a link or a file. “Edit” goes back to the parts.",
+        "“Preview” brings a sheet to its own page, this one, as it prints. Choose the leader’s copy or the participant’s, which leaves out the answers and the “Leader only” parts, then print it on Letter or A4, copy it into Word, save it as a document, or share it as a link or a file. “Edit” goes back to the parts.",
     },
   },
   {

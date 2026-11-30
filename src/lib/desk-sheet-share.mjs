@@ -20,7 +20,7 @@
 //
 // A participant share may also say `answerKey: true` (E122; BVJ, 2026-11-12):
 // the sharer chose "Include the answer key", so the page that opens the share
-// shows the key as the participant's version's last page. It is a display
+// shows the key as the participant's copy's last page. It is a display
 // instruction, never data: the key is still built from the passages' blanks,
 // whose words every share carries (a blank *is* its words, and they are the
 // LIT's own text, so no share could keep them back). It is never part of a

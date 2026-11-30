@@ -59,7 +59,7 @@ export function editSheet({ root, store, ctx, id = null, template = null, onSave
     onCancel,
     askFirst,
   });
-  root.replaceChildren(make("h1", "sr-only", "Edit a sheet"), editor.el);
+  root.replaceChildren(make("h1", "sr-only", "Edit sheet"), editor.el);
   // Chosen before the editor's first view, which then stays out of the way.
   if (template) editor.startFrom(template);
   return {

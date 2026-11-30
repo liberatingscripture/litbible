@@ -1,8 +1,8 @@
 // src/scripts/desk/sheets/sheet-save.js
 //
 // "Save as ▾" on a sheet's page (STUDY-DESK-FIXES.md, E37; BVJ, 2026-11-06):
-// the version on screen as a document to open in another program. It follows
-// the toolbar's Version choice, as Print and Copy do; the Share dialog's
+// the copy on screen as a document to open in another program. It follows
+// the page's choice of copy, as Print and Copy do; the Share dialog's
 // "Export a sheet file (.md)" is the other kind of file, one for another Study
 // Desk. The groups and items are SAVE_GROUPS (desk-sheet-doc.mjs): "A
 // document" and "Slides" (E37 phase B, sheet-slides.js).
@@ -110,7 +110,7 @@ export async function writerFor(id) {
  * The menu.
  *
  * @param {{ version: () => string, onChoose: (item: object) => unknown }} options
- *   `version` names the version on screen ("Leader version"), for the menu's
+ *   `version` names the copy on screen ("Leader’s copy"), for the menu's
  *   first line; `onChoose` runs an item once the menu has closed.
  * @returns {{ el: HTMLElement }}
  */
@@ -120,7 +120,7 @@ export function createSaveMenu({ version, onChoose }) {
   button.type = "button";
   button.setAttribute("aria-haspopup", "menu");
   button.setAttribute("aria-expanded", "false");
-  button.title = "Save this version as a document to open in Word or another program";
+  button.title = "Save this copy as a document to open in Word or another program";
   const chevron = make("span", "sheets-page__save-more");
   chevron.setAttribute("aria-hidden", "true");
   chevron.innerHTML = icon("down", { size: 14 });
@@ -131,7 +131,7 @@ export function createSaveMenu({ version, onChoose }) {
   menu.setAttribute("role", "menu");
   menu.hidden = true;
   button.setAttribute("aria-controls", menu.id);
-  // The version the files hold, as the menu's first line; the menu's name says it too.
+  // The copy the files hold, as the menu's first line; the menu's name says it too.
   const versionLine = make("p", "sheets-page__save-version");
   versionLine.setAttribute("aria-hidden", "true");
   menu.append(versionLine);
@@ -180,7 +180,7 @@ export function createSaveMenu({ version, onChoose }) {
   function open() {
     const name = version();
     versionLine.textContent = name;
-    menu.setAttribute("aria-label", `Save the ${name.toLowerCase()} as`);
+    menu.setAttribute("aria-label", `Save ${name.toLowerCase()} as`);
     menu.hidden = false;
     // Never past the window's foot (E179): in a short window, or at a large
     // text size, it stops 8px above it and scrolls inside itself.

@@ -171,7 +171,7 @@ test("a sheet's Save as menu stops at the window's foot in a short window", () =
   const at = (height) => {
     fakeLayout({ height }, (el) => (el.matches?.(".sheets-page__save-menu") ? { left: 16, top, right: 266, bottom: top + el.offsetHeight } : null));
     document.body.innerHTML = "";
-    const save = createSaveMenu({ version: () => "Leader version", onChoose: () => {} });
+    const save = createSaveMenu({ version: () => "Leader’s copy", onChoose: () => {} });
     document.body.append(save.el);
     const button = save.el.querySelector(".sheets-page__save-button");
     const menu = save.el.querySelector("[role=menu]");

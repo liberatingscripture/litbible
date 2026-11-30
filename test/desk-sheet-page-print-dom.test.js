@@ -351,10 +351,11 @@ test("the leader's copy's words follow the subtitle on its line, as its paper pr
   assert.deepEqual([...line.children].map((x) => x.className), ["desk-sheet__subtitle", "desk-sheet__planned"], "one line, no line of its own");
   const planned = line.querySelector(".desk-sheet__planned");
   await until(() => !planned.hidden && planned.textContent, 3000, "the leader's words");
-  // The page names the copy as the screen does (“Leader’s copy”), and its
-  // dot is for the eye alone.
+  // The page names the copy as its paper does (“Leader’s copy,” SH-22), and
+  // its dot is for the eye alone.
   const printed = (await paper(sheet, "leader")).querySelector(".sheet-copy__subtitle").textContent;
-  assert.equal(line.querySelector("input").value + planned.textContent, printed.replace(PAPER_NAMES.leader, "Leader’s copy"));
+  assert.ok(printed.includes(PAPER_NAMES.leader), "the paper names the leader’s copy");
+  assert.equal(line.querySelector("input").value + planned.textContent, printed);
   assert.equal(planned.querySelector('[aria-hidden="true"]')?.textContent, " · ");
   editor.el.querySelector('.desk-sheet__copy-tab[data-copy="participant"]').click();
   await until(() => planned.hidden, 3000, "the participant's copy");

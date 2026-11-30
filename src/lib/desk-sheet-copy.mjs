@@ -23,18 +23,21 @@ import { NOTE_LINKING } from "./desk-chains.mjs";
 /** The two copies of a sheet (S4). */
 export const COPIES = Object.freeze(["leader", "participant"]);
 
-/** What each copy is called, on the page and on paper: "versions" to the reader (Audit 2, CP-11; the mock said "Participant copy"). */
-export const COPY_NAMES = Object.freeze({ leader: "Leader version", participant: "Participant version" });
+/**
+ * What each copy is called on screen: the copy tabs, the page's title, Copy's
+ * status, a saved file's properties, and the Share dialog's choice
+ * (SITE-FEATHERBOA.md, "Sheets," "Names"; SH-21). Featherboa undid half of
+ * E95, which called them "versions" on screen.
+ */
+export const COPY_NAMES = Object.freeze({ leader: "Leader’s copy", participant: "Participant’s copy" });
 
 /**
- * What the paper itself calls each copy, in its subtitle (BVJ, 2026-11-11):
- * "Leader copy" reads more naturally on a printed sheet, and the participant's
- * is the default, so it carries no label. Everything else (the Version choice,
- * the page's title, Save as, Copy's status) keeps COPY_NAMES. Copy and the
- * saved files read the subtitle off the copy on screen, so they say what the
- * paper says.
+ * What the paper itself calls each copy, in its subtitle (BVJ, 2026-11-11,
+ * kept by SH-22): the leader's names itself, and the participant's is the
+ * default, so it carries no label. Copy and the saved files read the subtitle
+ * off the copy on screen, so they say what the paper says.
  */
-export const PAPER_NAMES = Object.freeze({ leader: "Leader copy", participant: "" });
+export const PAPER_NAMES = Object.freeze({ leader: "Leader’s copy", participant: "" });
 
 /** The site's address for codes and the foot of a copy: the apex host (STUDY-DESK-FORMAT.md, "Addresses"). */
 export const SITE = "https://litbible.net";
@@ -165,8 +168,8 @@ export function keyTermsForCopy(terms, blanks, copy) {
 export function blankedTermsNote(n) {
   if (!n) return "";
   return n === 1
-    ? "One term is left blank here. Its answer is on the leader’s version."
-    : `${n} terms are left blank here. Their answers are on the leader’s version.`;
+    ? "One term is left blank here. Its answer is on the leader’s copy."
+    : `${n} terms are left blank here. Their answers are on the leader’s copy.`;
 }
 
 /**

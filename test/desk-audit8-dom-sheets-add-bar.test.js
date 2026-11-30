@@ -28,12 +28,12 @@ const named = (bar, text) => [...bar.el.querySelectorAll("button")].find((b) => 
 test("imported on its own, the bar draws all seven buttons and each add button asks for its part", () => {
   const { bar, added } = makeBar();
   const labels = [...bar.el.querySelectorAll(".desk-sheet__add-row button")].map((b) => b.textContent);
-  assert.deepEqual(labels, ["+ Passage", "+ Text", "+ Question", "+ From my notes…", "+ Space to write", "+ Page break", "+ Key terms box"]);
+  assert.deepEqual(labels, ["+ Passage…", "+ Text", "+ Question", "+ From my notes…", "+ Space to write", "+ Page break", "+ Key terms"]);
   named(bar, "+ Text").click();
   named(bar, "+ Question").click();
   named(bar, "+ Space to write").click();
   named(bar, "+ Page break").click();
-  named(bar, "+ Key terms box").click();
+  named(bar, "+ Key terms").click();
   assert.deepEqual(added, ["text", "question", "space", "pageBreak", "keyTerms"]);
 });
 
@@ -47,9 +47,9 @@ test("every button has a hover line and a description a screen reader can reach"
   }
 });
 
-test("+ Passage opens and closes its form, and the field takes focus", () => {
+test("+ Passage… opens and closes its form, and the field takes focus", () => {
   const { bar, added } = makeBar();
-  const btn = named(bar, "+ Passage");
+  const btn = named(bar, "+ Passage…");
   const form = bar.el.querySelector(".desk-sheet__passage-form");
   assert.equal(btn.getAttribute("aria-expanded"), "false");
   assert.equal(form.hidden, true);
@@ -66,7 +66,7 @@ test("+ Passage opens and closes its form, and the field takes focus", () => {
 
 test("a sheet holds one key terms box: the button is disabled with the reason, and comes back", () => {
   const { bar } = makeBar();
-  const btn = named(bar, "+ Key terms box");
+  const btn = named(bar, "+ Key terms");
   bar.sheetChanged(sheetWith("passage"));
   assert.equal(btn.disabled, false);
   bar.sheetChanged(sheetWith("passage", "keyTerms"));

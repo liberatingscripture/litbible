@@ -1,6 +1,6 @@
 // Audit 8, decision 5 (BVJ, 2026-11-10): a shared sheet defaults to the
-// participant's version. The Share dialog opens on it, and on a phone
-// "Share…" on a leader link forwards the participant's version unless the
+// participant's copy. The Share dialog opens on it, and on a phone
+// "Share…" on a leader link forwards the participant's copy unless the
 // reader chooses "Everything".
 
 import { test } from "node:test";
@@ -50,7 +50,7 @@ const byText = (root, text) => [...root.querySelectorAll("button")].find((b) => 
 const fragmentOf = (url) => url.slice(url.indexOf("#") + 1);
 const texts = (sheet) => sheet.modules.map((m) => m.html ?? "").join("|");
 
-test("the Share dialog opens with the participant's version chosen, and the leader choice is still there", async () => {
+test("the Share dialog opens with the participant's copy chosen, and the leader choice is still there", async () => {
   const store = await openStore({ ctx });
   const sheet = leaderSheet();
   await store.save(sheet);
@@ -79,7 +79,7 @@ test("the Share dialog opens with the participant's version chosen, and the lead
   assert.ok(!texts(opened.sheet).includes("Only the leader"));
 });
 
-test("on a phone, Share… on a leader link forwards the participant's version, and offers Everything second", async () => {
+test("on a phone, Share… on a leader link forwards the participant's copy, and offers Everything second", async () => {
   const { showSharedOnPhone } = await import("../src/scripts/desk/sheets/sheet-page.js");
   const fragment = await shareFragment(leaderSheet(), { scope: "leader" });
   const root = document.createElement("div");

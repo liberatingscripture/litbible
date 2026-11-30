@@ -63,7 +63,7 @@ if (typeof shared === "string" && shared && box && document.documentElement.data
     const copy = document.createElement("button");
     copy.type = "button";
     copy.className = "sheets-page__copy-link";
-    copy.textContent = "Copy the link";
+    copy.textContent = "Copy link";
     const status = document.createElement("span");
     status.setAttribute("role", "status");
     copy.addEventListener("click", async () => {

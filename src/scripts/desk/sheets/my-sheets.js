@@ -64,7 +64,7 @@ export function templateChooser({ opener, mine = [], idSuffix, onPick }) {
   box.id = `deskSheetTemplates-${idSuffix}`;
   box.hidden = true;
   box.setAttribute("role", "group");
-  box.setAttribute("aria-label", "Start a sheet from");
+  box.setAttribute("aria-label", "Templates to start from");
   const ul = make("ul", "desk-sheet__from-list");
   for (const t of TEMPLATES) {
     const li = make("li");
@@ -78,7 +78,7 @@ export function templateChooser({ opener, mine = [], idSuffix, onPick }) {
   let own = null;
   if (mine.length) {
     own = make("div", "desk-sheet__own-templates");
-    const h = make("p", "desk-sheet__own-head", "My templates");
+    const h = make("p", "desk-sheet__own-head", "Your templates");
     h.id = `deskSheetOwnHead-${idSuffix}`;
     const oul = make("ul", "desk-sheet__from-list");
     oul.setAttribute("aria-labelledby", h.id);
@@ -139,7 +139,7 @@ export function templateChooser({ opener, mine = [], idSuffix, onPick }) {
 export function mySheetsList(host, { sheets, mine }) {
   const list = make("div", "desk-sheet__list");
   const head = make("div", "desk-sheet__list-head");
-  const heading = make("h3", "desk-sheet__list-title", "My sheets");
+  const heading = make("h3", "desk-sheet__list-title", "Sheets");
   heading.tabIndex = -1;
   const fresh = button("New sheet", "desk-sheet__btn desk-sheet__btn--primary");
   fresh.setAttribute("aria-expanded", "false");
@@ -277,7 +277,7 @@ function unavailable(host, b, reason) {
  */
 export function ownTemplatesList(host, mine) {
   const box = make("section", "desk-sheet__own");
-  const h = make(host.headingTag ?? "h3", "desk-sheet__list-title", "My templates");
+  const h = make(host.headingTag ?? "h3", "desk-sheet__list-title", "Your templates");
   h.id = `deskSheetOwn-${host.idSuffix}`;
   box.setAttribute("aria-labelledby", h.id);
   const ul = make("ul", "desk-sheet__sheets");
@@ -290,7 +290,7 @@ export function ownTemplatesList(host, mine) {
     open.append(make("span", "desk-sheet__open-meta", bits.filter(Boolean).join(" · ")));
     open.dataset.focusKey = `open-${t.id}`;
     const del = button("Delete", "desk-sheet__btn desk-sheet__btn--quiet");
-    del.setAttribute("aria-label", `Delete the template ${sheetName(t)}`);
+    del.setAttribute("aria-label", `Delete template ${sheetName(t)}`);
     del.dataset.focusKey = `delete-${t.id}`;
     del.addEventListener("click", () => removeRow(host, t, `Template ${sheetName(t)} deleted.`, ul, open, del));
     li.append(open, del);

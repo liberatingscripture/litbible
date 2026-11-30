@@ -31,8 +31,8 @@ import {
 
 test("COPIES and COPY_NAMES: the two copies, by name", () => {
   assert.deepEqual([...COPIES], ["leader", "participant"]);
-  assert.equal(COPY_NAMES.leader, "Leader version");
-  assert.equal(COPY_NAMES.participant, "Participant version");
+  assert.equal(COPY_NAMES.leader, "Leader’s copy");
+  assert.equal(COPY_NAMES.participant, "Participant’s copy");
   assert.equal(SITE, "https://litbible.net");
 });
 
@@ -275,7 +275,7 @@ test("keyTermsForCopy: a rendering made of common words is left blank beside its
   assert.deepEqual(blankOf([{ exact: "human being" }], "being"), [false]);
   assert.deepEqual(blankOf([{ exact: "very being" }], "slander"), [false]);
   assert.deepEqual(blankOf([{ exact: "their faithfulness" }], "just"), [false, false]);
-  // The leader's version prints them all.
+  // The leader's copy prints them all.
   for (const t of keyTermsForCopy(terms, [{ exact: "just" }], "leader").terms) for (const r of t.renderings) assert.equal(r.blank, false);
 });
 
@@ -286,12 +286,12 @@ test("blankedTermsNote: none gives no line", () => {
 });
 
 test("blankedTermsNote: one term", () => {
-  assert.equal(blankedTermsNote(1), "One term is left blank here. Its answer is on the leader’s version.");
+  assert.equal(blankedTermsNote(1), "One term is left blank here. Its answer is on the leader’s copy.");
 });
 
 test("blankedTermsNote: two or more terms", () => {
-  assert.equal(blankedTermsNote(2), "2 terms are left blank here. Their answers are on the leader’s version.");
-  assert.equal(blankedTermsNote(5), "5 terms are left blank here. Their answers are on the leader’s version.");
+  assert.equal(blankedTermsNote(2), "2 terms are left blank here. Their answers are on the leader’s copy.");
+  assert.equal(blankedTermsNote(5), "5 terms are left blank here. Their answers are on the leader’s copy.");
 });
 
 /* ── sheetHtmlForShow ────────────────────────────────────────────────── */

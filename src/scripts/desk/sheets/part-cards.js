@@ -29,7 +29,7 @@ export const promptOf = (m, field) => (typeof m?.[field] === "string" ? m[field]
 
 /**
  * A card's header controls for the part itself: its planned minutes (Audit 5,
- * D #2) and Leader only. None for a page break, which is on both versions:
+ * D #2) and Leader only. None for a page break, which is on both copies:
  * a break on the leader's printout alone is meaningful but puzzling in a
  * box, so it isn't offered (SH5-17). `name` is the card's kind, `called`
  * what the gap names the part (a text part's heading, else its kind).
@@ -45,7 +45,7 @@ export function cardTools(host, m, { name, called }) {
   // (SH8-4): the card isn't rebuilt for its own changes.
   const now = () => host.sheet()?.modules.find((x) => x.id === m.id) ?? m;
   // Planned minutes: the leader's own, counted down in the presenter view
-  // and totaled on the leader's version. Saved on change, not on every
+  // and totaled on the leader's copy. Saved on change, not on every
   // keystroke, so a half-typed number isn't kept.
   const mins = make("label", "desk-sheet__minutes");
   const field = make("input");
@@ -79,7 +79,7 @@ export function cardTools(host, m, { name, called }) {
     edited = false;
   });
   mins.append(field, make("span", null, "min"));
-  mins.title = "Minutes you plan for this part: counted down in the presenter view and totaled on the leader’s version";
+  mins.title = "Minutes you plan for this part: counted down in the presenter view and totaled on the leader’s copy";
   const leader = make("label", "desk-sheet__leader");
   const box = make("input");
   box.type = "checkbox";
@@ -87,13 +87,13 @@ export function cardTools(host, m, { name, called }) {
   box.addEventListener("change", () => {
     change((s) => updateModule(s, m.id, { leaderOnly: box.checked || undefined }, opCtx()), {
       source: m.id,
-      announce: box.checked ? `${name}: on the leader’s version only.` : `${name}: on every version.`,
+      announce: box.checked ? `${name}: on the leader’s copy only.` : `${name}: on both copies.`,
     });
   });
   leader.append(box, make("span", null, "Leader only"));
-  leader.title = "Print and present this on the leader’s version only";
+  leader.title = "Print and present this on the leader’s copy only";
   return {
-    els: [leader, mins, describe(box, "Prints and presents this on the leader’s version only.")],
+    els: [leader, mins, describe(box, "Prints and presents this on the leader’s copy only.")],
     update(next) {
       if (document.activeElement !== field) field.value = next.minutes ?? "";
       box.checked = next.leaderOnly === true;
@@ -267,7 +267,7 @@ function keyTermsCard(host, card, m) {
         const to = keyTermsPlacement(host.sheet())?.[side];
         if (to === undefined) return;
         host.change((s) => moveModule(s, m.id, to, host.opCtx()), {
-          announce: side === "before" ? "Key terms box moved before the reading." : "Key terms box moved after the reading.",
+          announce: side === "before" ? "Key terms moved before the reading." : "Key terms moved after the reading.",
           after: () => place.querySelector("button")?.focus(),
         });
       });
@@ -390,7 +390,7 @@ function questionCard(host, card, m) {
     return null;
   }
   const q = textField(host, m, "html", "Question", promptOf(m, "prompt") || "A question for the group, such as “What surprised you here?”");
-  const a = textField(host, m, "answer", "Answer, on the leader’s version only", promptOf(m, "answerPrompt") || "Optional. An answer or notes for you as leader. It prints only on the leader’s version.");
+  const a = textField(host, m, "answer", "Answer, on the leader’s copy only", promptOf(m, "answerPrompt") || "Optional. An answer or notes for you as leader. It prints only on the leader’s copy.");
   // The ruled lines the paper prints under the question, drawn under the
   // field and following it, as a space's are, so the card shows they are
   // there (E104; up to six drawn, none at 0).
@@ -405,7 +405,7 @@ function questionCard(host, card, m) {
   // The two editors look alike, and the answer's ghost text goes once it has
   // words, so it keeps a visible label (BVJ, 2026-11-06). The editor's own
   // accessible name already says this, so the label is hidden from it.
-  const answerLabel = make("p", "desk-sheet__field-label", "Answer (leader’s version only)");
+  const answerLabel = make("p", "desk-sheet__field-label", "Answer (leader’s copy only)");
   answerLabel.setAttribute("aria-hidden", "true");
   // On the page the answer is set as the leader's paper sets it, and the
   // participant's copy leaves it out.

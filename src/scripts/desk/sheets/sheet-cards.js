@@ -30,7 +30,7 @@ export const TYPE_NAMES = {
   text: "Text",
   question: "Question",
   space: "Space to write",
-  keyTerms: "Key terms box",
+  keyTerms: "Key terms",
   pageBreak: "Page break",
 };
 
@@ -262,10 +262,10 @@ export function createSheetCards(host) {
       if (form?.after === m.id) card.append(form.el);
       const zone = make("div", "desk-sheet__after");
       const insert = button("+ Add", "desk-sheet__after-btn");
-      insert.setAttribute("aria-label", `Add a part after ${called}`);
+      insert.setAttribute("aria-label", `Add after ${called}`);
       insert.setAttribute("aria-haspopup", "menu");
       insert.setAttribute("aria-expanded", "false");
-      insert.title = "Add a part here";
+      insert.title = "Add here";
       insert.tabIndex = gapStop === m.id ? 0 : -1;
       insert.setAttribute("aria-describedby", `deskSheetGapKeys-${idSuffix}`);
       insert.addEventListener("click", () => host.openInsertMenu(insert, m, called));

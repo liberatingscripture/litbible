@@ -16,9 +16,9 @@
 // here, for a PDF) draw it.
 //
 // Slides are the room's, so they show the same whichever version is on
-// screen; only the leader's version has speaker notes (SEC3-3; BVJ,
-// 2026-11-07): saved from the participant version they carry no answers and
-// no Leader only parts, as the menu's "Participant version" line says.
+// screen; only the leader's copy has speaker notes (SEC3-3; BVJ,
+// 2026-11-07): saved from the participant's copy they carry no answers and
+// no Leader only parts, as the menu's "Participant’s copy" line says.
 
 import { DOC_CREDIT, docRuns } from "../../../lib/desk-sheet-doc.mjs";
 import { revealedWords, roomAddresses, roomCodes } from "../../../lib/desk-present.mjs";
@@ -128,7 +128,7 @@ async function codesWithPng(codes) {
  * code on the first slide with its PNG.
  *
  * @param {object} sheet
- * @param {{ participant?: boolean }} [opts] the participant version is on screen: no speaker notes
+ * @param {{ participant?: boolean }} [opts] the participant's copy is on screen: no speaker notes
  */
 export async function readSlides(sheet, { participant = false } = {}) {
   const deck = await prepareDeck(sheet);

@@ -1,5 +1,5 @@
 // The group's answer key (STUDY-DESK-FIXES.md, E102; BVJ, 2026-11-11,
-// Fable's option B): the last page of the participant's version, read into
+// Fable's option B): the last page of the participant's copy, read into
 // Copy and the saved files with its own credit, and never drawn empty.
 
 import { test } from "node:test";

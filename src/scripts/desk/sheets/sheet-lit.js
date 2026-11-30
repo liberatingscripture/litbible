@@ -925,17 +925,17 @@ export function createPassageBody({ m, readOnly, getSheet, update, say, fill = n
     if (!readOnly) {
       const pick = button("Blank");
       pick.dataset.focusKey = "blank-selection";
-      pick.title = "Leave the words you’ve chosen in this passage blank on the participant’s version";
+      pick.title = "Leave the words you’ve chosen in this passage blank on the participant’s copy";
       // Keep the selection: pressing the button would otherwise clear it first.
       pick.addEventListener("mousedown", (e) => e.preventDefault());
       pick.addEventListener("click", blankSelection);
-      buttonsAt.append(pick, describe(pick, "Leaves the words you’ve chosen in this passage blank on the participant’s version."));
+      buttonsAt.append(pick, describe(pick, "Leaves the words you’ve chosen in this passage blank on the participant’s copy."));
       const unpick = button("Unblank");
       unpick.dataset.focusKey = "fill-in-selection";
       unpick.title = "Print the blanked words you’ve chosen in this passage in full again";
       unpick.addEventListener("mousedown", (e) => e.preventDefault());
       unpick.addEventListener("click", fillInSelection);
-      buttonsAt.append(unpick, describe(unpick, "Prints the blanked words you’ve chosen in this passage in full again, on the participant’s version too."));
+      buttonsAt.append(unpick, describe(unpick, "Prints the blanked words you’ve chosen in this passage in full again, on the participant’s copy too."));
     }
     blankNote = make(actionsBox ? "span" : "p", "desk-sheet__empty");
     blankNote.hidden = true;
@@ -1007,7 +1007,7 @@ export function createPassageBody({ m, readOnly, getSheet, update, say, fill = n
       const how = byTerm.size
         ? "Select words in the passage and choose “Blank,” or choose a key term above."
         : "Select words in the passage and choose “Blank.”";
-      blanksBox.append(make("p", "desk-sheet__empty", readOnly ? "No blanks." : `No blanks yet. ${how} Blanked words print as a gap on the participant’s version and in full on the leader’s.`));
+      blanksBox.append(make("p", "desk-sheet__empty", readOnly ? "No blanks." : `No blanks yet. ${how} Blanked words print as a gap on the participant’s copy and in full on the leader’s.`));
       return;
     }
     const ul = make("ul", "desk-sheet__blank-list");
@@ -1060,7 +1060,7 @@ export function createPassageBody({ m, readOnly, getSheet, update, say, fill = n
       if (group.traditional) opt("traditional", traditionalHint(group.traditional));
       else if (!group.termId && group.hint === "traditional") opt("traditional", "The traditional word");
       for (const word of picks) opt(`${PICK}${word}`, traditionalHint(word));
-      opt("custom", "My own hint…");
+      opt("custom", "Your own hint…");
       if (group.hint === "mixed") {
         opt("mixed", "Different hints");
         select.lastChild.disabled = true;

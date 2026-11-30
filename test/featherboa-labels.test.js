@@ -22,34 +22,22 @@ const ALLOWED = [{ file: "src/pages/about.astro", why: "BVJ's own story, in the 
 export const LATER = new Map([
   ["src/lib/desk-account-words.mjs", 13], // signing in and the account
   ["src/lib/desk-first-use.mjs", 13], // first visit, the tours, and help
-  ["src/lib/desk-print-part.mjs", 11], // Sheets
   ["src/pages/account/connect.astro", 13], // signing in and the account
   ["src/pages/collections.astro", 11], // collections
   ["src/pages/privacy.astro", 13], // privacy words wait for SK5
-  ["src/pages/sheets.astro", 11], // Sheets
   ["src/pages/terms.astro", 13], // privacy words wait for SK5
   ["src/scripts/desk/collections/add-passage.js", 11], // collections
   ["src/scripts/desk/collections/add-records.js", 11], // collections
   ["src/scripts/desk/collections/collection-list.js", 11], // collections
   ["src/scripts/desk/collections/collection-sheet.js", 11], // collections
   ["src/scripts/desk/collections/collection-view.js", 11], // collections
-  ["src/scripts/desk/sheets/add-bar.js", 11], // Sheets
-  ["src/scripts/desk/sheets/insert-menu.js", 11], // Sheets
-  ["src/scripts/desk/sheets/my-sheets.js", 11], // Sheets
-  ["src/scripts/desk/sheets/search-sheet.js", 11], // Sheets
-  ["src/scripts/desk/sheets/sheet-add.js", 11], // Sheets
-  ["src/scripts/desk/sheets/sheet-cards.js", 11], // Sheets
-  ["src/scripts/desk/sheets/sheet-editor.js", 11], // Sheets
-  ["src/scripts/desk/sheets/sheet-lit.js", 11], // Sheets
-  ["src/scripts/desk/sheets/sheet-page-edit.js", 11], // Sheets
-  ["src/scripts/desk/sheets/sheet-page.js", 11], // Sheets
-  ["src/scripts/desk/sheets/sheet-save.js", 11], // Sheets
+  ["src/scripts/desk/sheets/search-sheet.js", 11], // Sheets: its link to /sheets/?id= moves with the address (11d)
+  ["src/scripts/desk/sheets/sheet-add.js", 11], // Sheets: its link to /sheets/?id= moves with the address (11d)
   ["src/scripts/desk/sync/account-notice.js", 13], // signing in and the account
   ["src/scripts/desk/sync/connector.js", 13], // signing in and the account
   ["src/scripts/desk/sync/status-line.js", 13], // signing in and the account
   ["src/scripts/desk/sync/stopped-notice.js", 13], // signing in and the account
   ["src/scripts/desk/tab-greek.js", 12], // the Greek
-  ["src/scripts/sheet-share-gate.js", 11], // Sheets
 ]);
 
 const allowed = (rel) => ALLOWED.some((a) => a.file === rel);

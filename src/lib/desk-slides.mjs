@@ -14,7 +14,7 @@
 //      differently. Clicking forward is the reveal.
 //   2. The Leader only parts and each question's answer go in the speaker
 //      notes, as present mode sends them to the presenter view. Slides saved
-//      while the participant version is on screen have no speaker notes at
+//      while the participant's copy is on screen have no speaker notes at
 //      all (SEC3-3; BVJ, 2026-11-07, decision 6): no answers, no Leader only
 //      parts, no list of a slide's blanks.
 //   3. The footnotes a passage shows get a slide of their own after it, so the
@@ -366,7 +366,7 @@ const para = (text) => ({ type: "para", inlines: [{ t: "text", text }] });
  * credit and addresses.
  *
  * @param {object[]} screens
- * `participant`: the participant version is on screen, so no slide has
+ * `participant`: the participant's copy is on screen, so no slide has
  * speaker notes (decision 2 above).
  *
  * @param {{ credit: string, max?: number, participant?: boolean }} opts

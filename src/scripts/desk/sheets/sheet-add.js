@@ -114,7 +114,7 @@ export function createSheetAdd({ store, ctx, paneSheet = null }) {
       return b;
     });
     const fresh = button("New sheet…");
-    fresh.title = "Start a new sheet holding this passage";
+    fresh.title = "New sheet, starting with this passage";
     fresh.setAttribute("aria-haspopup", "dialog");
     fresh.addEventListener("click", () => openNew(d, where));
     items.push(fresh);

@@ -218,7 +218,7 @@ test("a long title is set smaller so its lines fit (DK3-1); a short one keeps th
 test("slides saved from the participant version carry no speaker notes at all (SEC3-3)", async () => {
   const leader = deckSlides(screens(), { credit: DOC_CREDIT });
   const participant = deckSlides(screens(), { credit: DOC_CREDIT, participant: true });
-  assert.ok(leader.some((s) => s.notes.length), "the leader's version keeps them (E37)");
+  assert.ok(leader.some((s) => s.notes.length), "the leader's copy keeps them (E37)");
   assert.deepEqual(participant.map((s) => s.notes), participant.map(() => []));
   assert.deepEqual(participant.map((s) => [s.kind, s.heading]), leader.map((s) => [s.kind, s.heading]), "the slides themselves are the same");
   const entries = unzip(await pptxFile({ title: "John 1", slides: participant }, { title: "John 1", date: 0 }));

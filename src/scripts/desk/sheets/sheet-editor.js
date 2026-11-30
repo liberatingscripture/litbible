@@ -540,7 +540,7 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
     const { list, chooser, heading: h } = mySheetsList(listHost, { sheets: all, mine });
     const target = focus ? list.querySelector(`[data-focus-key="${CSS.escape(focus)}"]`) : null;
     const moved = redraw(content, [list], { fallback: () => target ?? h, force: Boolean(focus) });
-    if (focus && moved) say(moved === target || moved === h ? "My sheets" : "");
+    if (focus && moved) say(moved === target || moved === h ? "Sheets" : "");
     // The command row's "New sheet…": the list, with the templates open and
     // focus on the first.
     if (openChooser && chooser.hidden) chooser.toggle();
@@ -878,8 +878,8 @@ ${about.about}`;
     print.href = `${BASE}sheets/?id=${encodeURIComponent(sheet.id)}`;
     print.target = "_blank";
     print.rel = "noopener";
-    print.title = "Open the leader and participant versions, to print, copy into Word, or share (opens in a new tab)";
-    const printHint = describe(print, "The leader and participant versions, to print, copy into Word, or share.");
+    print.title = "Open the leader’s and participant’s copies, to print, copy into Word, or share (opens in a new tab)";
+    const printHint = describe(print, "The leader’s and participant’s copies, to print, copy into Word, or share.");
     const present = make("a", "desk-sheet__btn desk-sheet__btn--quiet desk-sheet__print", "Present");
     present.append(newTabMark(), make("span", "sr-only", " (opens in a new tab)"));
     present.href = `${BASE}sheets/?id=${encodeURIComponent(sheet.id)}&view=present`;
@@ -1384,7 +1384,7 @@ ${about.about}`;
     }
     const el = make("div", "desk-sheet__insert-form");
     const head = make("div", "desk-sheet__insert-head");
-    const title = make("p", "desk-sheet__insert-title", `Add a passage after ${name}`);
+    const title = make("p", "desk-sheet__insert-title", `Add passage after ${name}`);
     title.id = `deskSheetInsertTitle-${idSuffix}-${m.id}`;
     const close = button(iconNode("close"), "desk-sheet__icon");
     close.setAttribute("aria-label", "Close");

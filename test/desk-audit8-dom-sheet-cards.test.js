@@ -68,7 +68,7 @@ test("the header's buttons and the gap's pill ask the host", () => {
     ["remove", space.id, "Space to write"],
     ["menu", heading.id, "Opening"],
   ]);
-  assert.equal(list.children[0].querySelector(".desk-sheet__after-btn").getAttribute("aria-label"), "Add a part after Opening", "a text part is called by its heading");
+  assert.equal(list.children[0].querySelector(".desk-sheet__after-btn").getAttribute("aria-label"), "Add after Opening", "a text part is called by its heading");
 });
 
 test("one gap pill takes Tab, and the arrows, Home and End move between them", () => {

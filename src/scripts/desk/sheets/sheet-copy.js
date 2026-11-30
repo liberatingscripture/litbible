@@ -306,7 +306,7 @@ export function codeFigure(code, caption = `Scan to read ${code.label}`) {
  *
  * @param {object} sheet the sheet record
  * @param {{ copy: "leader" | "participant", codes?: boolean, answerKey?: boolean }} opts
- *   `answerKey`: the participant's version ends with the group's answer key,
+ *   `answerKey`: the participant's copy ends with the group's answer key,
  *   a page of its own (E102; never the leader's, which shows every answer)
  * @returns {Promise<HTMLElement>}
  */
@@ -358,7 +358,7 @@ export async function renderCopy(sheet, { copy, codes = true, answerKey = false 
     } else if (m.type === "pageBreak") {
       // One break where removed parts left two, and none before the first part
       // (GF8b-12): a Leader only part between two breaks leaves both on the
-      // participant's version, and some browsers print a blank page for that.
+      // participant's copy, and some browsers print a blank page for that.
       const last = article.lastElementChild;
       if (last === head || last?.classList.contains("sheet-copy__break")) continue;
       const br = make("div", "sheet-copy__break");
@@ -370,7 +370,7 @@ export async function renderCopy(sheet, { copy, codes = true, answerKey = false 
 
   // Nor one after the last part.
   if (article.lastElementChild?.classList.contains("sheet-copy__break")) article.lastElementChild.remove();
-  if (article.lastElementChild === head) article.append(make("p", "sheet-copy__missing", "Nothing on this version yet."));
+  if (article.lastElementChild === head) article.append(make("p", "sheet-copy__missing", "Nothing on this copy yet."));
 
   article.append(sheetFoot(chapters, [...views.values()]));
 
@@ -407,7 +407,7 @@ export async function copyChecks(sheet, copy) {
 
 /**
  * The group's answer key (E102; BVJ, 2026-11-11, Fable's option B), at the
- * end of the participant's version when asked for and never stored on the
+ * end of the participant's copy when asked for and never stored on the
  * sheet: the sheet's name, then each passage's reference and a line per
  * verse holding a blank that prints, its answers in reading order, then the
  * credit. A list, so a screen reader hears "Verse 35: hungry, stranger".
@@ -455,7 +455,7 @@ function printedWords(el) {
 }
 
 /**
- * Where a blank's words print again on the participant version (the "what
+ * Where a blank's words print again on the participant's copy (the "what
  * prints" check, desk-sheet-leaks.mjs). `article` is that version as drawn.
  * Returns [{ words, ref, where, kind }], empty when there is nothing to say.
  */
