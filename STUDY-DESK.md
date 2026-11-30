@@ -8964,9 +8964,10 @@ that day).
   are needed, cost nothing, and put the access in the same hands as the
   legal authority.
 - **Who.** The person BVJ named to act for them holds the instructions.
-  BDR does the technical work at that person's request, which is BDR's to
-  accept. The Collective's secretary holds a note saying only that they
-  exist. No name goes in this repository.
+  BDR does the technical work at that person's request, and BDR said yes
+  the same day (`STUDY-DESK-FOR-THE-APPS.md`, ask 26, 1). The Collective's
+  secretary holds a note saying only that they exist. No name goes in this
+  repository.
 - **A gate.** “Before accounts open” has the line: the instructions in
   their holder's hands, a successor named on the GitHub account, and one
   dry run without BVJ's help. The reason is that `/privacy` promises
@@ -8981,9 +8982,10 @@ that day).
   about the apps and who can act and to ensure it's all documented
   thoroughly”). The account's Apple and Google sign-in run on BDR's
   accounts, as the apps do, and nothing records who acts if BDR can't.
-  It is `STUDY-DESK-FOR-THE-APPS.md`, ask 27. BDR is also asked to accept
-  the technical part above (ask 26, 1). Ask 27 is not on “Before accounts
-  open”; whether it joins the gate is BVJ's to say once BDR answers.
+  It is `STUDY-DESK-FOR-THE-APPS.md`, ask 27, not answered yet. (Ask 26,
+  1, the technical part above, has BDR's yes.) Ask 27 is not on “Before
+  accounts open”; whether it joins the gate is BVJ's to say once BDR
+  answers.
 
 `DISASTER-RECOVERY.md`, “If the owner can't act,” has the roles and what
 each provider asks. Nothing is written or set up yet.

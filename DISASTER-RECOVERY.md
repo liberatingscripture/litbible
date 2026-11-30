@@ -95,7 +95,8 @@ with instructions, to the person who also holds the legal authority to act.
   their personal representative. The name is in the owner's own papers,
   never here.
 - **Who does the technical work**: BDR, at that person's request, added as
-  an administrator then and not before (BDR's part is BDR's to accept).
+  an administrator then and not before. BDR said yes on 2026-11-30
+  (`STUDY-DESK-FOR-THE-APPS.md`, ask 26).
 - **Who knows they exist**: the Collective's secretary holds a note saying
   only that the instructions exist and who has them.
 - **What they cover** (none of it is written in this file): where the
