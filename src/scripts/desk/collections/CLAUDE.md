@@ -328,6 +328,10 @@ with the tab's record as `getCollection`, and desk-page.js's `sheetHere`
 (the collection's place). **The tab is for using the collection, and its
 place for tending it** (ST-42, ST-48): it orders, removes, and renames
 nothing, and a new command that changes the collection goes in the place.
+It comes with the sheet's place (a sheet's collection), or by
+"Collection…" in the pane beside, which asks which in the pick window
+(queue Q312; `src/scripts/desk/sheets/CLAUDE.md`, "The Sheet tab beside a
+sheet," says how "Sheet…" and it choose).
 
 - **Its first line says how the two meet** (ST-43; queue Q363), “The
   collection this sheet is in” or “A collection this sheet isn’t in”

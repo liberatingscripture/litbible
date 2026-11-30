@@ -9,8 +9,9 @@
 // "Take the Sheets tour" going to the Sheets page), and the lists of sheets
 // and of collections (Phase 11d: their addresses, a sheet opened from the
 // list in the same pane, Back to the list, and New sheet… and New
-// collection… opening the templates and the form). The tab's title names
-// each place but Scripture (Q314). A sheet's address asking it to present
+// collection… opening the templates and the form), and beside a sheet the
+// empty pane's whole set, whose "Sheet…" and "Collection…" ask which in the
+// pick window (Q312). The tab's title names each place but Scripture (Q314). A sheet's address asking it to present
 // (`&present`) is test/desk-study-present-arrival-dom.test.js.
 //
 // As in test/desk-study-page-dom.test.js, each boot is a fresh copy of the
@@ -22,6 +23,7 @@ import assert from "node:assert/strict";
 import { IDBFactory, IDBKeyRange } from "fake-indexeddb";
 import { settle, window } from "./helpers/browser-env.mjs";
 import { createSheet, makeModule } from "../src/lib/desk-sheets.mjs";
+import { createCollection } from "../src/lib/desk-collections.mjs";
 
 globalThis.indexedDB = new IDBFactory();
 globalThis.IDBKeyRange = IDBKeyRange;
@@ -65,7 +67,11 @@ let run = 0;
 async function boot(url = "http://localhost/study/") {
   window.happyDOM.setURL(url);
   document.documentElement.setAttribute("data-desk", "on");
+  // The undo bar is made once and kept (undo-bar.js), as a page keeps it: it
+  // stays in the document when the body is made again.
+  const bar = document.querySelector(".desk-undo");
   document.body.innerHTML = PAGE;
+  if (bar) document.body.append(bar);
   document.title = TITLE;
   run++;
   await import(`../src/scripts/desk/desk-page.js?places=${run}`);
@@ -307,4 +313,109 @@ test("New sheet… opens the list with its templates; New collection… the list
   [...document.querySelectorAll('.desk-tabmenu[aria-label="New"]')].at(-1).querySelector('[data-key="new-sheet"]').click();
   await until(() => own()?.classList.contains("desk-pane--sheet-list"), 4000, "the list of sheets");
   await until(() => own().querySelector(".desk-sheet__templates:not([hidden])"), 4000, "its templates, open");
+});
+
+test("beside a sheet the empty pane lists its whole set, and “Sheet…” and “Collection…” ask which in the pick window, then open it there (Q312)", async () => {
+  const ctx = { client: "web/test", contentVersion: "v1" };
+  const opCtx = () => ({ now: new Date().toISOString(), ...ctx });
+  const store = await openStore({ ctx });
+  const tick = () => new Promise((r) => setTimeout(r, 5));
+  const wild = createCollection({ name: "Wilderness" }, opCtx());
+  await store.save(wild);
+  await tick();
+  const foxtrot = createSheet({ title: "Foxtrot study", modules: [makeModule("text", { html: "<p>Words</p>" })] }, opCtx());
+  await store.save(foxtrot);
+  await tick();
+  const echo = createSheet({ title: "Echo study", modules: [makeModule("question", { html: "<p>What do you hear?</p>" })] }, opCtx());
+  await store.save(echo);
+  await tick();
+  await store.save({ ...createSheet({ title: "Echo template", modules: [makeModule("text")] }, opCtx()), isTemplate: true });
+  await boot(`http://localhost/study/?sheet=${encodeURIComponent(foxtrot.id)}`);
+  await until(() => own()?.classList.contains("desk-pane--sheet"), 4000, "the sheet's own pane");
+  assert.equal(tabPanes().length, 0, "in no collection, the sheet starts alone");
+  press([...document.querySelectorAll(".desk-count__choice")].find((b) => b.dataset.count === "2" || b.textContent === "2"));
+  await until(() => tabPanes()[0]?.querySelector(".desk-pane__offer-item"), 4000, "the empty pane beside it");
+  const offers = () => [...tabPanes()[0].querySelectorAll(".desk-pane__offer-item")];
+  assert.deepEqual(
+    offers().map((b) => b.textContent),
+    ["The LIT", "Search", "Notes", "Collection…", "Sheet…"],
+    "the place's set (ST-53), the two to choose with their ellipses",
+  );
+
+  // Sheet…: the window lists the reader's sheets, newest first, without this one or a template.
+  const sheetOffer = offers().find((b) => b.dataset.kind === "sheet");
+  sheetOffer.click();
+  await until(() => document.querySelector(".desk-pick"), 4000, "the pick window");
+  const win = () => document.querySelector(".desk-pick");
+  assert.match(win().textContent, /Choose sheet/);
+  assert.match(win().querySelector(".desk-pick__lead").textContent, /^Choose the sheet to open beside this one\.$/);
+  const names = () => [...win().querySelectorAll(".desk-pick__row .desk-pick__name")].map((n) => n.textContent);
+  assert.equal(names()[0], "Echo study", "the newest sheet first (the template is newer, and not listed)");
+  assert.ok(!names().includes("Foxtrot study"), "never the place's own sheet");
+  assert.ok(!names().includes("Echo template"), "never a template");
+  assert.match(win().querySelector(".desk-pick__row .desk-pick__detail")?.textContent ?? "", /^Changed /);
+  // Escape in an empty box closes it, and focus goes back to the offer pressed.
+  win().querySelector(".desk-pick__filter").dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+  await until(() => !document.querySelector(".desk-pick"), 4000, "the window closed");
+  assert.ok(document.activeElement === sheetOffer, "focus back on Sheet…");
+
+  sheetOffer.click();
+  await until(() => document.querySelector(".desk-pick"), 4000, "the pick window again");
+  [...win().querySelectorAll(".desk-pick__row")].find((b) => b.textContent.includes("Echo study")).click();
+  await until(() => rows()[0] === "Echo study", 4000, "the Sheet tab in that pane");
+  assert.ok(!document.querySelector(".desk-pick"), "a pick closes the window");
+  await until(() => tabPanes()[0].querySelector(".desk-beside__lede"), 4000, "the tab's first line");
+  assert.equal(tabPanes()[0].querySelector(".desk-beside__lede").textContent, "A sheet to copy from");
+  assert.equal(document.activeElement?.getAttribute("role"), "tab", "its tab focused");
+  assert.equal(document.activeElement.querySelector(".desk-tabrow__name")?.textContent, "Echo study");
+  const sheetTab = stored().sheets.find((e) => e.id === foxtrot.id);
+  assert.ok(sheetTab, "the place is kept");
+
+  // Collection…, from More's "Open in this pane," now the pane has a tab: the window opens under More.
+  const more = tabPanes()[0].querySelector(".desk-tabrow__more");
+  more.click();
+  const moreMenu = [...document.querySelectorAll('.desk-tabmenu[aria-label="More"]')].at(-1);
+  moreMenu.querySelector('[data-key="open"]').click();
+  const sub = [...document.querySelectorAll('.desk-tabmenu[aria-label="Open in this pane"]')].at(-1);
+  const subWords = [...sub.querySelectorAll('[role^="menuitem"]')].map((b) => b.textContent.trim());
+  assert.deepEqual(subWords, ["The LIT", "Search", "Notes", "Collection…", "Sheet…"]);
+  sub.querySelector('[data-key="open-collection"]').click();
+  await until(() => document.querySelector(".desk-pick"), 4000, "the pick window for collections");
+  assert.match(win().textContent, /Choose collection/);
+  assert.equal(win().querySelector(".desk-pick__lead").textContent, "Choose the collection to open beside this sheet.");
+  [...win().querySelectorAll(".desk-pick__row")].find((b) => b.textContent.includes("Wilderness")).click();
+  await until(() => rows()[0] === "Echo study | Wilderness", 4000, "the Collection tab after it");
+  const ledes = () => [...tabPanes()[0].querySelectorAll(".desk-beside__lede")].map((p) => p.textContent);
+  await until(() => ledes().includes("A collection this sheet isn’t in"), 4000, "its first line");
+  assert.equal(document.activeElement.querySelector(".desk-tabrow__name")?.textContent, "Wilderness", "its tab focused");
+
+  // Choosing a sheet already open beside brings its tab forward, adding none.
+  more.click();
+  [...document.querySelectorAll('.desk-tabmenu[aria-label="More"]')].at(-1).querySelector('[data-key="open"]').click();
+  [...document.querySelectorAll('.desk-tabmenu[aria-label="Open in this pane"]')].at(-1).querySelector('[data-key="open-sheet"]').click();
+  await until(() => document.querySelector(".desk-pick"), 4000, "the pick window once more");
+  [...win().querySelectorAll(".desk-pick__row")].find((b) => b.textContent.includes("Echo study")).click();
+  await until(() => document.activeElement?.querySelector?.(".desk-tabrow__name")?.textContent === "Echo study", 4000, "Echo study's tab forward");
+  assert.equal(rows()[0], "Echo study | Wilderness", "no second tab");
+});
+
+test("with nothing to list, “Sheet…” and “Collection…” say so and open no window (Q312)", async () => {
+  // A notebook of its own, holding the one sheet: the page opens the global's store at each boot.
+  globalThis.indexedDB = new IDBFactory();
+  const ctx = { client: "web/test", contentVersion: "v1" };
+  const store = await openStore({ ctx });
+  const golf = createSheet({ title: "Golf study", modules: [makeModule("text", { html: "<p>Words</p>" })] }, { now: new Date().toISOString(), ...ctx });
+  await store.save(golf);
+  await boot(`http://localhost/study/?sheet=${encodeURIComponent(golf.id)}`);
+  await until(() => own()?.classList.contains("desk-pane--sheet"), 4000, "the sheet's own pane");
+  press([...document.querySelectorAll(".desk-count__choice")].find((b) => b.dataset.count === "2" || b.textContent === "2"));
+  await until(() => tabPanes()[0]?.querySelector(".desk-pane__offer-item"), 4000, "the empty pane beside it");
+  const offer = (kind) => tabPanes()[0].querySelector(`.desk-pane__offer-item[data-kind="${kind}"]`);
+  const said = () => document.querySelector(".desk-undo__text")?.textContent ?? "";
+  offer("sheet").click();
+  await until(() => said() === "You have no other sheets yet.", 4000, "the notice for sheets");
+  assert.ok(!document.querySelector(".desk-pick"), "no window");
+  offer("collection").click();
+  await until(() => said() === "You have no collections yet.", 4000, "the notice for collections");
+  assert.ok(!document.querySelector(".desk-pick"), "no window");
 });

@@ -18,11 +18,12 @@ import assert from "node:assert/strict";
 
 import { settle, resetDom } from "./helpers/browser-env.mjs";
 
-const { createSidebar, sidebarLists, RECENT } = await import("../src/scripts/desk/sidebar.js");
+const { besideChoices, createSidebar, sidebarLists, RECENT } = await import("../src/scripts/desk/sidebar.js");
 const { DESK_STAGE, FEEDBACK_HREF, FEEDBACK_LABEL, HELP_HREF } = await import("../src/lib/desk-first-use.mjs");
 const { KEPT_HERE, BACK_UP } = await import("../src/lib/desk-reminder.mjs");
 const { QUIET_KINDS } = await import("../src/lib/desk-store-core.mjs");
 const { SLOT_EVENT } = await import("../src/lib/desk-sync-link.mjs");
+const { dateWords } = await import("../src/scripts/desk/desk-text.js");
 
 // The release notes the news dot reads, kept for this tab as release-feed.js
 // keeps them, so nothing is fetched: one change on the verse the note is on.
@@ -143,6 +144,26 @@ test("sidebarLists counts what Notes counts, and lists the three most recent she
     { id: "c1", name: "Gifts of the Spirit" },
   ]);
   assert.deepEqual(sidebarLists(null), { notebook: 0, sheets: { count: 0, recent: [] }, collections: { count: 0, recent: [] } });
+});
+
+test("besideChoices lists the sheets (not templates, never the place's own) or collections a pane beside a sheet can open, newest first (Q312)", () => {
+  // The day is the reader's own (dateWords), so the words are made here the same way.
+  const changed = (id) => `Changed ${dateWords(RECORDS.find((r) => r.id === id).modified)}`;
+  assert.equal(changed("s2").startsWith("Changed November"), true);
+  assert.deepEqual(besideChoices(RECORDS, "sheet", { except: "s4" }), [
+    { id: "s2", name: "Advent 2 handout", detail: changed("s2") },
+    { id: "s3", name: "Untitled sheet", detail: changed("s3") },
+    { id: "s1", name: "Old sheet", detail: changed("s1") },
+  ]);
+  assert.deepEqual(
+    besideChoices(RECORDS, "collection").map((c) => [c.id, c.name, c.detail]),
+    [
+      ["c2", "Advent series", changed("c2")],
+      ["c1", "Gifts of the Spirit", changed("c1")],
+    ],
+  );
+  assert.equal(besideChoices([{ id: "s9", kind: "sheet", title: "No date" }], "sheet")[0].detail, "", "no date, no line");
+  assert.deepEqual(besideChoices(null, "sheet"), []);
 });
 
 test("the places, top to bottom, each a row of the kit's that goes to its place's address in this tab and can't be dragged onto a pane", async () => {

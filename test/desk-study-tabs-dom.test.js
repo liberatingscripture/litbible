@@ -204,9 +204,28 @@ test("Open in this pane lists the kinds in their groups, and a choice opens one 
   // A choice opens that kind in this pane, and every menu closes.
   opener.click();
   line(menu("Open in this pane"), "open-greek").click();
-  assert.deepEqual(heard.pop(), ["open", "greek"]);
+  // Never deepEqual an element: the third is More, where a chooser opens (Q312).
+  const [what, kind, anchor] = heard.pop();
+  assert.deepEqual([what, kind], ["open", "greek"]);
+  assert.ok(anchor === p.row.querySelector(".desk-tabrow__more"), "More, which stays when its menus close");
   assert.ok(!menu("More"));
   assert.ok(!menu("Open in this pane"));
+});
+
+test("a place's one group with no heading is its lines, flat, in Open in this pane and the empty pane", () => {
+  const flat = [{ heading: null, kinds: [{ kind: "lit", label: "The LIT" }, { kind: "search", label: "Search" }, { kind: "mine", label: "Notes" }, { kind: "collection", label: "Collection…" }, { kind: "sheet", label: "Sheet…" }] }];
+  const { p, heard } = pane({ offer: flat });
+  p.openMore();
+  line(menu("More"), "open").click();
+  const list = menu("Open in this pane");
+  assert.equal(list.querySelectorAll(".desk-tabmenu__heading").length, 0);
+  assert.deepEqual([...list.querySelectorAll('[role="menuitem"]')].map((b) => b.textContent.trim()), ["The LIT", "Search", "Notes", "Collection…", "Sheet…"], "each its own line, none blank");
+  line(list, "open-sheet").click();
+  const [what, kind] = heard.pop();
+  assert.deepEqual([what, kind], ["open", "sheet"]);
+  p.update({ tabs: [], open: null, offer: flat });
+  assert.deepEqual([...p.el.querySelectorAll(".desk-pane__empty button")].map((b) => b.textContent), ["The LIT", "Search", "Notes", "Collection…", "Sheet…"]);
+  assert.equal(p.el.querySelectorAll(".desk-pane__empty h3").length, 0);
 });
 
 test("a tab that can't follow has no switch, and a lone pane has nowhere to move a tab", () => {
@@ -311,8 +330,11 @@ test("a pane with no tabs shows the list whole under “This pane is empty.”",
   // Focus goes to its first choice, and a choice opens that kind here.
   assert.ok(p.focusTab());
   assert.equal(focused(), "The LIT");
-  empty.querySelectorAll("button")[4].click();
-  assert.deepEqual(heard.pop(), ["open", "mine"]);
+  const notes = empty.querySelectorAll("button")[4];
+  notes.click();
+  const [what, kind, anchor] = heard.pop();
+  assert.deepEqual([what, kind], ["open", "mine"]);
+  assert.ok(anchor === notes, "the button pressed, where a chooser opens (Q312)");
   // A tab opened, the list goes.
   p.update({ tabs: [TABS[0]], open: "t2" });
   assert.equal(empty.hidden, true);

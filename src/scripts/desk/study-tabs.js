@@ -221,11 +221,13 @@ const usable = (b) => b.getAttribute("aria-disabled") !== "true";
 /**
  * @param {{ on: {
  *     select: (tabId: string) => void, close: (tabId: string) => void,
- *     step: (tabId: string, dir: number) => void, open: (kind: string) => void,
+ *     step: (tabId: string, dir: number) => void, open: (kind: string, anchor: HTMLElement) => void,
  *     move: (tabId: string, name: string) => void, follow: (tabId: string, on: boolean) => void,
  *     drag?: (e: PointerEvent, tabId: string) => void, more?: (tabId: string) => object[] },
  *   measure?: typeof MEASURE }} options
- *   `more` gives the lines the open tab adds to More, as floatMenu takes them:
+ *   `open` is a choice of the empty pane's list or of "Open in this pane,"
+ *   with the control a window asking which opens under (the list's button,
+ *   else More); `more` gives the lines the open tab adds to More, as floatMenu takes them:
  *   a switch keeps the menu open, and any other line closes it first (a link
  *   giving focus back to More) and is run with More's button.
  * @returns {{ el: HTMLElement, row: HTMLElement, bodies: HTMLElement,
@@ -448,7 +450,8 @@ export function createTabPane({ on, measure = MEASURE }) {
         const b = make("button", "kit-row desk-pane__offer-item", k.label);
         b.type = "button";
         b.dataset.kind = k.kind;
-        b.addEventListener("click", () => on.open(k.kind));
+        // The button is where a chooser opens and gives focus back (Q312).
+        b.addEventListener("click", () => on.open(k.kind, b));
         group.append(b);
       }
       list.append(group);
@@ -601,12 +604,11 @@ export function createTabPane({ on, measure = MEASURE }) {
       return;
     }
     for (const m of menus.splice(1)) m.destroy();
-    const lines = view.offer.map((g) =>
-      g.heading
-        ? { heading: g.heading, lines: g.kinds.map((k) => offerLine(k)) }
-        : g.kinds.length === 1
-          ? offerLine(g.kinds[0])
-          : { heading: "", lines: g.kinds.map((k) => offerLine(k)) });
+    // Scripture's groups keep their headings; a group with none (every other
+    // place's one) is its lines, laid out flat: floatMenu draws a line with
+    // an empty heading as one blank line.
+    const lines = view.offer.flatMap((g) =>
+      g.heading ? [{ heading: g.heading, lines: g.kinds.map((k) => offerLine(k)) }] : g.kinds.map((k) => offerLine(k)));
     const m = floatMenu({
       button: parent,
       label: "Open in this pane",
@@ -635,7 +637,8 @@ export function createTabPane({ on, measure = MEASURE }) {
       key: `open-${k.kind}`,
       run: () => {
         closeMenus();
-        on.open(k.kind);
+        // More stays when its menus close: a chooser opens under it (Q312).
+        on.open(k.kind, more);
       },
     };
   }

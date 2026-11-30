@@ -167,11 +167,12 @@ import { openBookmarkForm } from "./bookmark-form.js";
 import { openNoteEditor } from "./note-editor.js";
 import { initPins } from "./pins.js";
 import { openStore } from "./store.js";
-import { initUndo } from "./undo-bar.js";
+import { initUndo, showNotice } from "./undo-bar.js";
 import { el } from "./dom.js";
 import { buttonMenuPlace } from "./button-menu.js";
 import { createTitleRow } from "./title-row.js";
-import { createSidebar, sidebarLists } from "./sidebar.js";
+import { besideChoices, createSidebar, sidebarLists } from "./sidebar.js";
+import { openPickWindow } from "./pick-window.js";
 import { createLeadReporter } from "./desk-lead.js";
 import { startTabMove } from "./pane-move.js";
 import { createTabPane } from "./study-tabs.js";
@@ -205,6 +206,9 @@ const NAMES = { lit: "The LIT", greek: "Greek", footnotes: "Footnotes", verse: "
 
 /** The list's groups' headings (ST-65): Scripture, Yours, and Search on a line of its own. */
 const HEADINGS = { scripture: "Scripture", yours: "Yours" };
+
+/** What the list calls a kind that is chosen first (Q312): its ellipsis says a window asks which (CT-03). */
+const OFFER_NAMES = { sheet: "Sheet…", collection: "Collection…" };
 
 const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1);
 
@@ -602,14 +606,14 @@ async function start() {
 
   /**
    * What an empty pane and "Open in this pane" offer in a place, Scripture's
-   * grouped (ST-65). Beside a sheet, another sheet and a collection open
-   * only with the place, until a pane can choose which (queued for Phase 11).
+   * grouped (ST-65): the place's whole set (ST-53). Beside a sheet that is
+   * "Collection…" and "Sheet…" too, each asking which (`chooseHere`, Q312).
    */
   const offerFor = (kind) =>
     offerGroups(kind)
       .map((g) => ({
         heading: HEADINGS[g.group] ?? null,
-        kinds: g.kinds.filter((k) => k !== "sheet" && k !== "collection").map((k) => ({ kind: k, label: NAMES[k] })),
+        kinds: g.kinds.map((k) => ({ kind: k, label: OFFER_NAMES[k] ?? NAMES[k] })),
       }))
       .filter((g) => g.kinds.length);
 
@@ -668,7 +672,7 @@ async function start() {
         select: (id) => commit(selectTab(state, here(), id)),
         close: (id) => closeIt(id),
         step: (id, dir) => stepIt(id, dir),
-        open: (kind) => openHere(uis.indexOf(ui), kind),
+        open: (kind, anchor) => openHere(uis.indexOf(ui), kind, anchor),
         move: (id, name) => moveIt(id, name),
         follow: (id, on) => followIt(id, on),
         drag: (e, id) => dragIt(e, id, uis.indexOf(ui)),
@@ -1194,8 +1198,17 @@ async function start() {
     announce(passageLabel(to));
   }
 
-  /** "Open in this pane" (SD-29): a new tab of the kind, in the pane, which becomes the working one. */
-  function openHere(j, kind) {
+  /**
+   * "Open in this pane" (SD-29): a new tab of the kind, in the pane, which
+   * becomes the working one. A sheet or a collection is chosen first
+   * (`chooseHere`); `anchor` is the control pressed, which the window opens
+   * under and gives focus back to.
+   */
+  function openHere(j, kind, anchor = null) {
+    if (kind === "sheet" || kind === "collection") {
+      chooseHere(j, kind, anchor);
+      return;
+    }
     const pane = placeOfDrawn(j);
     if (pane === null || pane < 0) return;
     const p = cur();
@@ -1208,6 +1221,64 @@ async function start() {
     const made = tabsOf(getPlace(next)).find((t) => !before.has(t.tab.id))?.tab ?? null;
     commit(next);
     if (made) uis[drawnPaneOf(made.id)]?.focusTab(made.id);
+  }
+
+  /**
+   * "Sheet…" and "Collection…" beside a sheet (Q312; ST-39, ST-53): the pick
+   * window lists the reader's sheets (no templates, never the place's own)
+   * or collections, newest change first (`besideChoices`), and the one
+   * picked opens in the pane, or comes forward where it is open already, its
+   * tab focused. With none to list, the undo bar says so and no window
+   * opens. A pick made after the reader has gone to another place opens
+   * nothing.
+   */
+  async function chooseHere(j, kind, anchor) {
+    const pane = placeOfDrawn(j);
+    if (pane === null || pane < 0) return;
+    const ref = here();
+    const sheets = kind === "sheet";
+    if (!store) {
+      showNotice(
+        `This browser isn’t letting the site keep a notebook, so there are no ${sheets ? "sheets" : "collections"} to open. Private windows sometimes don’t.`,
+      );
+      return;
+    }
+    let records = [];
+    try {
+      records = await store.all();
+    } catch (err) {
+      console.error("Study: the notebook couldn’t be read", err);
+    }
+    if (!samePlace(here(), ref)) return;
+    const items = besideChoices(records, kind, { except: ref.kind === "sheet" ? ref.id : null });
+    if (!items.length) {
+      showNotice(sheets ? "You have no other sheets yet." : "You have no collections yet.");
+      return;
+    }
+    const near = anchor?.isConnected ? anchor.getBoundingClientRect() : null;
+    openPickWindow({
+      heading: "Open in this pane",
+      title: sheets ? "Choose sheet" : "Choose collection",
+      lead: sheets ? "Choose the sheet to open beside this one." : "Choose the collection to open beside this sheet.",
+      noun: sheets ? ["sheet", "sheets"] : ["collection", "collections"],
+      items,
+      near: near ? { left: near.left, top: near.bottom + 8 } : null,
+      back: () => (anchor?.isConnected ? anchor : null),
+      onPick: (item) => {
+        if (samePlace(here(), ref)) openChosen(pane, { kind, [kind]: item.id });
+      },
+    });
+  }
+
+  /** A sheet or a collection opened in pane `pane` of the place, or brought forward where it is; its pane the working one, its tab focused. */
+  function openChosen(pane, thing) {
+    const same = (t) => t.tab.kind === thing.kind && t.tab[thing.kind] === thing[thing.kind];
+    let next = openThing(state, here(), thing, { pane });
+    const got = tabsOf(getPlace(next)).find(same) ?? null;
+    if (!got) return; // a sheet beside itself, or a kind the place doesn't hold
+    next = setWorking(next, here(), got.pane);
+    if (next !== state) commit(next);
+    uis[drawnPaneOf(got.tab.id)]?.focusTab(got.tab.id);
   }
 
   /** "Move this tab to" Left, Middle, or Right (SD-32): to the end of that pane's row. */

@@ -51,6 +51,7 @@ import { placeAddress, samePlace } from "../../lib/desk-study.mjs";
 import { createFootLine } from "./first-use.js";
 import { floatMenu } from "./study-tabs.js";
 import { make } from "./dom.js";
+import { dateWords } from "./desk-text.js";
 
 /** How many of the most recent sheets and collections a group lists. */
 export const RECENT = 3;
@@ -85,6 +86,30 @@ export function sidebarLists(records, max = RECENT) {
     sheets: { count: sheets.length, recent: recent(sheets, sheetName) },
     collections: { count: collections.length, recent: recent(collections, collectionName) },
   };
+}
+
+/**
+ * What "Sheet…" and "Collection…" list in a pane beside a sheet (Q312;
+ * desk-page.js's `chooseHere`): the reader's sheets (no templates, and never
+ * `except`, the place's own) or collections, newest change first as the
+ * sidebar lists them, each with when it last changed.
+ *
+ * @param {object[]} records
+ * @param {"sheet" | "collection"} kind
+ * @param {{ except?: string | null }} [options]
+ * @returns {{ id: string, name: string, detail: string }[]}
+ */
+export function besideChoices(records, kind, { except = null } = {}) {
+  const all = Array.isArray(records) ? records : [];
+  const list =
+    kind === "sheet"
+      ? sortSheets(all.filter((r) => r?.kind === "sheet" && !isOwnTemplate(r) && r.id !== except))
+      : all.filter((r) => r?.kind === "collection" && r.id !== except).sort(byChange);
+  const name = kind === "sheet" ? sheetName : collectionName;
+  return list.map((r) => {
+    const when = r.modified ? dateWords(r.modified) : "";
+    return { id: String(r.id), name: name(r), detail: when ? `Changed ${when}` : "" };
+  });
 }
 
 /**

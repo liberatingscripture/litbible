@@ -311,6 +311,14 @@ place's sheet and its editor) and `openSheet` (a sheet's place). **It
 copies and changes nothing**: the other sheet is edited in its own place,
 which its first line links to, so no sheet is edited in two panes at once.
 
+- **"Sheet…" opens it** (queue Q312), in the empty pane beside a sheet
+  and in More's "Open in this pane," as "Collection…" opens a collection
+  (`chooseHere` in desk-page.js): the pick window (E154) lists the
+  reader's sheets, newest change first, never the place's own or a
+  template (`besideChoices`, `sidebar.js`), and the one picked opens in
+  that pane, or comes forward where it is open already, its tab focused.
+  The window opens under the control pressed and gives focus back to it;
+  a pick made once the reader has gone to another place opens nothing.
 - **Its first line** (queue Q366): "A sheet to copy from" (`LEDE`) over
   "Open “Echo study”," the other sheet's place, a plain click opening it
   in this tab and a modified one a new tab (`follow`, `desk/dom.js`).
