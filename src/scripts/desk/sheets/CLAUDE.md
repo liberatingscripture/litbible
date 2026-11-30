@@ -68,9 +68,17 @@ puts the boxes there), a question's or a space's "Lines to write on,"
 Leader only, the minutes, Move, and Remove. A Leader only part carries a
 "Leader only" tag where the leader's paper prints it, and **the
 participant's copy leaves out Leader only parts, answers, and the leader's
-line, and draws a blank as the line it prints as**. The page's scaling
-beside a pane, its pages, the formatting bar, and the row are still to
-come; where the rules below disagree with the page, the page holds.
+line, and draws a blank as the line it prints as**. **The page lies on its
+desk by the record's rule** (Phase 11a, part 2; `sheet-page-layout.js`, the
+rule in `src/lib/desk-sheet-page.mjs`): alone, true size wherever the desk
+holds it, else reflowed; beside a pane, scaled down to 80% at most (CSS
+zoom on the page, the controls line zoomed back), then reflowed. At true
+size and scaled it is drawn as pages by `sheet-pages.js`, the paginator
+/sheets' copy uses, and **the part being typed in is held** (`data-held`:
+its breaks taken out at the first editing key, laid out where it falls
+until focus leaves), so no spacer moves under the caret. The formatting
+bar and the row are still to come; where the rules below disagree with the
+page, the page holds.
 
 ## The sheet editor runs on `document.execCommand`
 

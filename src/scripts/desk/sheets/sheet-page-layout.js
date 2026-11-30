@@ -1,0 +1,286 @@
+// src/scripts/desk/sheets/sheet-page-layout.js
+//
+// How a sheet's page lies on its desk (Featherboa's Phase 11; SITE-FEATHERBOA.md,
+// "A sheet's page"), measured here by the rule in desk-sheet-page.mjs. Alone,
+// the page shows at true size wherever the desk holds it; beside another
+// pane it scales down to 80% at most (CSS zoom on the page, the controls line
+// zoomed back so it keeps its size); past either, it reflows, as wide as the
+// desk with no pages. At true size and scaled, the page is drawn as pages,
+// broken where print breaks it, by the paginator the copy on /sheets uses
+// (sheet-pages.js).
+//
+// The page is the editor, so its pages are kept around the reader:
+// - **A part being typed in is held** (`data-held`): the first key that
+//   changes its words takes its own breaks out, and from then on it is laid
+//   out unbroken where it falls, until focus leaves it, while the parts
+//   around it still break. So no spacer ever moves under the caret, and the
+//   browser's own undo meets the words it left.
+// - **Laid out again when the page changes**: a part added, moved, or redrawn,
+//   a copy chosen, at once; words typed, a quarter second after the last key;
+//   when fonts load; and when the desk's width changes how the page is drawn
+//   (`changed` is the editor's way to say so, for the sheet's Text size).
+// - **The reader's place holds** through every layout: the caret, the control
+//   with focus, or the first line in view stays where it was on the screen.
+// - **Not while a part is dragged into order**: its cards would move under the
+//   pointer. The drop lays the page out.
+
+import { pageFit } from "../../../lib/desk-sheet-page.mjs";
+import { lengthPx, paginate, removeSpacers, unpaginate } from "./sheet-pages.js";
+
+const PART = ".desk-sheet__module";
+/** Words typed: the page waits for a pause. */
+const TYPING_MS = 250;
+/** Anything else (a part added, a copy chosen): about a frame. */
+const CHANGE_MS = 16;
+/** What the first line in view is read from, the head's and the parts' own blocks. */
+const LINES = [
+  ".desk-sheet__title",
+  ".desk-sheet__subtitle",
+  ".desk-sheet__planned",
+  ".desk-sheet__none",
+  ".desk-sheet__only",
+  ".desk-sheet__passage-ref",
+  ".desk-sheet__ruled",
+  ".desk-sheet__break",
+  "p",
+  "li",
+  "h2",
+  "h3",
+  ".hbq-line",
+].join(", ");
+
+/** Whether a pane is drawn beside the one holding `el` (Study's panes; /sheets has none). */
+export function besidePane(el) {
+  const panes = el.closest?.(".desk-ws__panes");
+  if (!panes) return false;
+  let shown = 0;
+  for (const pane of panes.children) if (pane.classList.contains("desk-pane") && pane.offsetWidth > 0) shown++;
+  return shown > 1;
+}
+
+/** Whether a key changes the words it is typed into: a letter, Enter, Backspace, Delete, or a shortcut that pastes, cuts, undoes, or formats. */
+function editsWords(e) {
+  if (e.isComposing) return true;
+  if (e.ctrlKey || e.metaKey) return !e.altKey && /^[biuvxyz]$/i.test(e.key);
+  return e.key.length === 1 || e.key === "Enter" || e.key === "Backspace" || e.key === "Delete";
+}
+
+const topOf = (el) => (el?.isConnected ? el.getBoundingClientRect().top : null);
+
+/** Where a collapsed range is drawn, or null where it isn't (an empty line). */
+function caretTop(range) {
+  const r = range.getClientRects?.()[0] ?? range.getBoundingClientRect?.();
+  return r && (r.top || r.height) ? r.top : null;
+}
+
+/**
+ * Lay a sheet's page out on its desk, and keep it laid out.
+ *
+ * @param {{ desk: HTMLElement, page: HTMLElement, paper: { width: string, height: string, margin: string } }} options
+ *   `desk`, the scrolling surface the page lies on; `page`, the editor's
+ *   page; `paper`, the reader's paper (PAPERS in desk-sheet-copy.mjs)
+ * @returns {{ refit: () => void, now: () => void, changed: () => void, destroy: () => void }}
+ *   `refit` measures the desk again; `now` lays the pages out at once (a
+ *   sheet just drawn); `changed` lays them out in a moment
+ */
+export function createPageLayout({ desk, page, paper }) {
+  const paperWidth = lengthPx(paper.width);
+  let fit = null; // { mode, scale } as applied
+  let held = null; // the part being typed in
+  let dragging = false;
+  let timer = null;
+  let destroyed = false;
+  const paged = () => Boolean(fit) && fit.mode !== "reflow";
+
+  // ---- the reader's place ----
+
+  /** Something to measure before and after a layout: the caret, the control with focus, or the first line in view. */
+  function placeMark() {
+    const active = document.activeElement;
+    if (active && active !== page && page.contains(active)) {
+      const sel = document.getSelection?.();
+      if (active.isContentEditable && sel?.rangeCount && active.contains(sel.focusNode)) {
+        // A live range follows its words through the spacers going in and out.
+        const caret = document.createRange();
+        caret.setStart(sel.focusNode, sel.focusOffset);
+        return () => caretTop(caret) ?? topOf(active);
+      }
+      return () => topOf(active);
+    }
+    const top = desk.getBoundingClientRect().top;
+    for (const line of page.querySelectorAll(LINES)) {
+      const r = line.getBoundingClientRect();
+      if (r.height && r.bottom > top) return () => topOf(line);
+    }
+    return null;
+  }
+
+  /** Do `work`, keeping what the reader is at where it was on the screen. */
+  function keepPlace(work) {
+    const measure = placeMark();
+    const before = measure?.();
+    work();
+    const after = before == null ? null : measure();
+    if (after != null && Math.abs(after - before) >= 0.5) desk.scrollTop += after - before;
+  }
+
+  // ---- the pages ----
+
+  function layNow() {
+    clearTimeout(timer);
+    timer = null;
+    if (destroyed || !paged() || dragging) return;
+    if (held && !page.contains(held)) release();
+    paginate(page, paper, { zoom: fit.scale, hold: (el) => el === held });
+  }
+
+  function lay() {
+    if (destroyed || !paged() || dragging) return;
+    keepPlace(layNow);
+    watcher.takeRecords(); // the layout's own changes ask for nothing
+  }
+
+  function schedule(ms) {
+    if (destroyed || !paged()) return;
+    clearTimeout(timer);
+    timer = setTimeout(lay, ms);
+  }
+
+  /** Show the page as `next` says: its size, and its pages or none. */
+  function apply(next) {
+    fit = next;
+    desk.dataset.fit = next.mode;
+    if (next.mode === "scaled") {
+      page.style.zoom = String(next.scale);
+      page.style.setProperty("--sheet-unzoom", String(1 / next.scale));
+      desk.style.setProperty("--sheet-zoom", String(next.scale));
+    } else {
+      page.style.removeProperty("zoom");
+      page.style.removeProperty("--sheet-unzoom");
+      desk.style.removeProperty("--sheet-zoom");
+    }
+    if (next.mode === "reflow") {
+      clearTimeout(timer);
+      timer = null;
+      page.dataset.reflow = "";
+      unpaginate(page);
+    } else {
+      delete page.dataset.reflow;
+      layNow();
+    }
+  }
+
+  /** Measure the desk, and change how the page lies on it if that changed. */
+  function refit() {
+    if (destroyed) return;
+    const room = desk.clientWidth;
+    // A desk that isn't drawn (a tab behind another) keeps its last fit.
+    if (!room) return;
+    const next = pageFit(room, paperWidth, { beside: besidePane(desk) });
+    if (fit && next.mode === fit.mode && next.scale === fit.scale) return;
+    keepPlace(() => apply(next));
+    watcher.takeRecords();
+  }
+
+  // ---- the part being typed in ----
+
+  function release() {
+    held?.removeAttribute("data-held");
+    held = null;
+  }
+
+  /** Hold the part `target` is in, taking its breaks out, and lay the rest out around it. */
+  function hold(target) {
+    if (!paged()) return;
+    const part = target?.closest?.(PART);
+    if (!part || part === held || !page.contains(part)) return;
+    release();
+    held = part;
+    part.setAttribute("data-held", "");
+    // Its words close up over the gap, and the parts after it are laid out
+    // again around it, before the key's own change lands.
+    keepPlace(() => {
+      if (removeSpacers(part) && !dragging) layNow();
+    });
+    watcher.takeRecords();
+  }
+
+  const onEdit = (e) => {
+    if (e.target?.isContentEditable) hold(e.target);
+  };
+  const onKey = (e) => {
+    if (editsWords(e)) onEdit(e);
+  };
+  const onFocusOut = (e) => {
+    if (!held || held.contains(e.relatedTarget)) return;
+    // Focus may come straight back (a menu of the part's own closing).
+    setTimeout(() => {
+      if (!held || held.contains(document.activeElement)) return;
+      release();
+      schedule(CHANGE_MS);
+    }, 0);
+  };
+  const onDragStart = () => {
+    dragging = true;
+  };
+  const onDragEnd = () => {
+    if (!dragging) return;
+    dragging = false;
+    schedule(CHANGE_MS);
+  };
+  const onChange = () => schedule(CHANGE_MS);
+  // The ResizeObserver below measures the desk; a window's resize does too, for a page that doesn't hear it.
+  const onResize = () => refit();
+
+  page.addEventListener("keydown", onKey, true);
+  for (const type of ["beforeinput", "compositionstart", "paste", "cut", "drop"]) page.addEventListener(type, onEdit, true);
+  page.addEventListener("focusout", onFocusOut);
+  page.addEventListener("dragstart", onDragStart);
+  page.addEventListener("dragend", onDragEnd);
+  page.addEventListener("drop", onDragEnd);
+  window.addEventListener("resize", onResize);
+  document.fonts?.addEventListener?.("loadingdone", onChange);
+
+  // Words typed into the part with focus wait for a pause; anything else is
+  // laid out at once.
+  const watcher = new MutationObserver((records) => {
+    // A layout's own changes are taken before they are heard (takeRecords).
+    if (!paged() || !records.length) return;
+    const typing = document.activeElement?.closest?.(PART);
+    const quiet = typing && page.contains(typing) && records.every((r) => typing.contains(r.target));
+    schedule(quiet ? TYPING_MS : CHANGE_MS);
+  });
+  watcher.observe(page, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+    attributes: true,
+    attributeFilter: ["class", "hidden", "style", "data-copy", "data-leader-only"],
+  });
+  const sizer = typeof ResizeObserver === "function" ? new ResizeObserver(() => refit()) : null;
+  sizer?.observe(desk);
+
+  return {
+    refit,
+    now() {
+      if (!fit) refit();
+      else lay();
+    },
+    changed: onChange,
+    destroy() {
+      destroyed = true;
+      clearTimeout(timer);
+      timer = null;
+      watcher.disconnect();
+      sizer?.disconnect();
+      page.removeEventListener("keydown", onKey, true);
+      for (const type of ["beforeinput", "compositionstart", "paste", "cut", "drop"]) page.removeEventListener(type, onEdit, true);
+      page.removeEventListener("focusout", onFocusOut);
+      page.removeEventListener("dragstart", onDragStart);
+      page.removeEventListener("dragend", onDragEnd);
+      page.removeEventListener("drop", onDragEnd);
+      window.removeEventListener("resize", onResize);
+      document.fonts?.removeEventListener?.("loadingdone", onChange);
+    },
+  };
+}

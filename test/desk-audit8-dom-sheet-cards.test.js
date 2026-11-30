@@ -101,6 +101,30 @@ test("a redraw keeps the cards that didn't change, and rebuilds one that did wit
   assert.equal(document.activeElement?.getAttribute("aria-label"), "Remove Page break", "focus is on the same control");
 });
 
+test("a page's spacers between the cards move no card, and the order still holds", async () => {
+  const { moveModule } = await import("../src/lib/desk-sheets.mjs");
+  const { view, list, set, sheet } = setup([heading, space, brk]);
+  const cardsNow = () => [...list.querySelectorAll(":scope > .desk-sheet__module")];
+  // The page puts a spacer before a card that starts the next page (sheet-pages.js).
+  const gap = document.createElement("div");
+  gap.className = "sheet-page-gap";
+  list.insertBefore(gap, cardsNow()[1]);
+  const moved = [];
+  const watch = new MutationObserver((records) => {
+    for (const r of records) for (const n of r.removedNodes) if (n.classList?.contains("desk-sheet__module")) moved.push(n.dataset.moduleId);
+  });
+  watch.observe(list, { childList: true });
+  set(updateModule(sheet(), heading.id, { html: "<h2>Opening words</h2>" }, ctx));
+  view.draw();
+  await settle();
+  assert.deepEqual(moved, [heading.id], "only the card that changed was rebuilt; the others stayed put beside the spacer");
+  assert.deepEqual(cardsNow().map((el) => el.dataset.moduleId), [heading.id, space.id, brk.id]);
+  set(moveModule(sheet(), brk.id, 0, ctx));
+  view.draw();
+  assert.deepEqual(cardsNow().map((el) => el.dataset.moduleId), [brk.id, heading.id, space.id], "a move still puts the cards in the sheet's order");
+  watch.disconnect();
+});
+
 test("a part gone takes its card, and an empty sheet says so beside the list", () => {
   const { view, list, cards, set, sheet } = setup([space]);
   set(removeModule(sheet(), space.id, ctx));

@@ -1,10 +1,12 @@
 // src/scripts/desk/sheets/sheet-pages.js
 //
-// The copy on /sheets drawn as pages (BVJ, 2026-11-10): sheets of the chosen
-// paper, one under another with a gap between, the way a word processor's
-// print layout shows a document, rather than one long white block. Only the
-// screen changes: print.css and the paper's @page rule still lay the printed
-// copy out, and the spacers this adds are display: none on paper.
+// A sheet drawn as pages (BVJ, 2026-11-10): sheets of the chosen paper, one
+// under another with a gap between, the way a word processor's print layout
+// shows a document, rather than one long white block. Only the screen
+// changes: print.css and the paper's @page rule still lay the printed copy
+// out, and the spacers this adds are display: none on paper. Two things are
+// laid out this way: the copy on /sheets, and since Featherboa's Phase 11 the
+// editor's page (sheet-page-layout.js), which passes `zoom` and `hold`.
 //
 // The copy stays one element, so its links, its focus order and what a screen
 // reader hears are untouched. A page is made by pushing what would cross the
@@ -18,7 +20,9 @@
 // (sheets-page.css, `.sheet-copy[data-paged]`), so nothing else is drawn.
 //
 // Copy and Save as read the copy on screen: `unpaged` hands them a copy with
-// the spacers taken out (sheet-word.js), so a file never carries a gap.
+// the spacers taken out (sheet-word.js), so a file never carries a gap. In
+// the editor a spacer is `contenteditable="false"` and holds no text, so the
+// sheet's sanitizer drops it from what a part's words save as.
 
 const GAP = 24; // px between two sheets on screen
 const SPACER = "sheet-page-gap";
@@ -45,10 +49,29 @@ export function unpaged(article) {
   return clone;
 }
 
+/**
+ * Take the spacers out of `root` (the whole copy, or one part of the
+ * editor's page), joining the words a spacer split. Only a spacer's own
+ * parent is joined again, which is the only place a split is made
+ * (`lineCrossing`), so text nodes elsewhere (the editor's, a passage's) are
+ * left as they are.
+ *
+ * @returns {boolean} whether there were any
+ */
+export function removeSpacers(root) {
+  const parents = new Set();
+  for (const s of root.querySelectorAll(`.${SPACER}`)) {
+    if (s.parentNode) parents.add(s.parentNode);
+    s.remove();
+  }
+  for (const p of parents) p.normalize();
+  return parents.size > 0;
+}
+
 /** Take the pages away: the copy as one block again. */
 export function unpaginate(article) {
-  for (const s of article.querySelectorAll(ADDED)) s.remove();
-  article.normalize();
+  removeSpacers(article);
+  for (const n of article.querySelectorAll(`.${NUMBER}`)) n.remove();
   delete article.dataset.paged;
   for (const p of ["--sheet-page-height", "--sheet-page-gap", "height"]) article.style.removeProperty(p);
 }
@@ -58,19 +81,30 @@ const isBlock = (el) => /^(block|list-item|flow-root|table|flex|grid)$/.test(dis
 const atomicInline = (el) => el.nodeType === Node.ELEMENT_NODE && /^inline-(block|grid|flex|table)$/.test(display(el));
 // Flex and grid boxes, figures and the like move whole; only plain block flow is entered.
 const enterable = (el) => /^(block|list-item|flow-root)$/.test(display(el));
+/** Whether a block takes room in the flow: not hidden, and not laid over it (the editor's controls line, a hidden label). */
+const inFlow = (el) => {
+  const s = getComputedStyle(el);
+  return s.display !== "none" && s.position !== "absolute" && s.position !== "fixed";
+};
 
 /**
  * Lay the copy out as pages of `paper` ({ height, margin } as CSS lengths).
  * Safe to call again: it starts from the copy as one block each time.
  *
- * @param {HTMLElement} article a copy from renderCopy, on the page
+ * @param {HTMLElement} article a copy from renderCopy, or the editor's page
  * @param {{ height: string, margin: string }} paper
+ * @param {{ zoom?: number, hold?: (el: Element) => boolean }} [options]
+ *   `zoom`, the CSS zoom the page is drawn at, so what is measured is read
+ *   back at the page's own size; `hold`, a block to leave where it falls (the
+ *   part being typed in), neither entered nor moved whole, though it still
+ *   starts the next page when it would begin below this one's text
  * @returns {number} how many pages (0 when it couldn't lay them out)
  */
-export function paginate(article, paper) {
+export function paginate(article, paper, { zoom = 1, hold = null } = {}) {
   unpaginate(article);
   const H = lengthPx(paper.height);
   const M = lengthPx(paper.margin);
+  const Z = zoom > 0 ? zoom : 1;
   if (!(H > 0) || !(M >= 0) || !article.isConnected || !article.offsetHeight) return 0;
   const step = H + GAP;
   const textHeight = H - 2 * M;
@@ -78,10 +112,11 @@ export function paginate(article, paper) {
   article.style.setProperty("--sheet-page-height", `${H}px`);
   article.style.setProperty("--sheet-page-gap", `${GAP}px`);
 
-  const y = (v) => v - article.getBoundingClientRect().top;
+  // Read at the page's own size: a zoomed page's boxes are measured zoomed.
+  const y = (v) => (v - article.getBoundingClientRect().top) / Z;
   const box = (el) => {
     const r = el.getBoundingClientRect();
-    return { top: y(r.top), bottom: y(r.bottom), height: r.height };
+    return { top: y(r.top), bottom: y(r.bottom), height: r.height / Z };
   };
   const pageOf = (top) => Math.floor(top / step);
   const textTop = (page) => page * step + M;
@@ -92,6 +127,8 @@ export function paginate(article, paper) {
     const s = document.createElement(inline ? "span" : "div");
     s.className = SPACER;
     s.setAttribute("aria-hidden", "true");
+    // In the editor's words, a place the cursor can't go and nothing types into.
+    s.setAttribute("contenteditable", "false");
     s.style.display = "block";
     s.style.height = "1px";
     // A block's own space above is dropped at the top of a page, as on paper.
@@ -111,9 +148,11 @@ export function paginate(article, paper) {
     for (let i = 0; i < 4; i++) {
       let lead = first;
       let prev = lead.previousElementSibling;
+      while (prev && !inFlow(prev)) prev = prev.previousElementSibling;
       while (!prev && lead.parentNode && lead.parentNode !== article) {
         lead = lead.parentNode;
         prev = lead.previousElementSibling;
+        while (prev && !inFlow(prev)) prev = prev.previousElementSibling;
       }
       if (!prev || prev.classList.contains(SPACER) || pageOf(box(prev).top) !== page) break;
       const style = getComputedStyle(prev);
@@ -149,9 +188,11 @@ export function paginate(article, paper) {
         if (top >= next - EPS) return null; // already on the next page
         // Before the outermost inline that starts with this character (a verse
         // number, an italic run), or before the atomic inline holding it (a
-        // blank), never inside either.
-        let at = i > 0 ? node.splitText(i) : node;
-        for (let p = at.parentNode; p && p !== el; p = p.parentNode) if (atomicInline(p)) at = p;
+        // blank), never inside either. A word is split only where the spacer
+        // then goes, so taking the spacers out joins every split again.
+        let atomic = null;
+        for (let p = node.parentNode; p && p !== el; p = p.parentNode) if (atomicInline(p)) atomic = p;
+        let at = atomic ?? (i > 0 && text.slice(0, i).trim() ? node.splitText(i) : node);
         while (at.parentNode !== el && !at.previousSibling && !atomicInline(at.parentNode)) at = at.parentNode;
         if (at.parentNode === el && !hasContentBefore(at)) return "first";
         return at;
@@ -190,6 +231,7 @@ export function paginate(article, paper) {
     let page = pageOf(b.top);
     if (forced && b.top > textTop(page) + 1) pushTo(el, textTop(page + 1), false);
     else if (b.top >= textBottom(page) - EPS) startNextPage(el, page);
+    if (hold?.(el)) return true;
     if (b.top !== box(el).top) {
       b = box(el);
       page = pageOf(b.top);
@@ -205,7 +247,7 @@ export function paginate(article, paper) {
       if (b.height <= textHeight && b.top > textTop(page) + 1) startNextPage(el, page);
       return true;
     }
-    const kids = [...el.children].filter((k) => !k.classList.contains(SPACER) && isBlock(k));
+    const kids = [...el.children].filter((k) => !k.classList.contains(SPACER) && isBlock(k) && inFlow(k));
     if (kids.length) placeAll(kids);
     else breakLines(el);
     return true;
@@ -214,7 +256,7 @@ export function paginate(article, paper) {
   function placeAll(blocks) {
     let brk = false;
     for (const el of blocks) {
-      if (el.classList.contains(SPACER)) continue;
+      if (el.classList.contains(SPACER) || !inFlow(el)) continue;
       if (el.classList.contains("sheet-copy__break")) {
         brk = true;
         continue;
@@ -222,6 +264,8 @@ export function paginate(article, paper) {
       // A block that always starts a page (the answer key, E100).
       if (getComputedStyle(el).breakBefore === "page") brk = true;
       if (place(el, brk)) brk = false;
+      // A block that always ends one (a page break part in the editor).
+      if (getComputedStyle(el).breakAfter === "page") brk = true;
     }
   }
 

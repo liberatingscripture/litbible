@@ -117,6 +117,7 @@ import {
 } from "../../../lib/desk-sheet-passages.mjs";
 import { undoEntry } from "../history.js";
 import { createLicenseCard } from "./sheet-lit.js";
+import { createPageLayout } from "./sheet-page-layout.js";
 import { addEditor, editedElsewhere } from "./sheet-tabs.js";
 import { askContinue as askContinueView, showConflict as showConflictLine } from "./sheet-conflict.js";
 import { newerSheet } from "../../../lib/desk-sheet-tabs.mjs";
@@ -520,7 +521,7 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
     sheetCards.clear();
     license = null;
     addBarView = null;
-    el.classList.remove("desk-sheet--page");
+    dropPage();
     // The button just pressed is gone with the view it was in, so the list
     // names where focus goes (DK-3); "loading" holds it meanwhile.
     const loading = make("p", "desk-sheet__status", "Loading your sheets…");
@@ -627,6 +628,8 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
   let copyTabs = [];
   let page = null;
   let deskEl = null;
+  // How the page lies on the desk, and its pages (sheet-page-layout.js).
+  let pageLayout = null;
   let templateLine = null;
   // "Save as template" in the header (E208), its description, and whether a
   // save from it is under way; drawKeep() keeps them in line with the sheet.
@@ -787,7 +790,7 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
   /** "Already open in another tab" (sheet-conflict.js): true for Continue, false for Cancel. */
   function askContinue(n) {
     asked.add(n);
-    el.classList.remove("desk-sheet--page");
+    dropPage();
     return askContinueView({ content, idSuffix });
   }
 
@@ -829,10 +832,20 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
     sheetCards.clear();
     buildSheet();
     draw();
+    pageLayout?.now();
     if (focusTitle) titleInput?.focus();
   }
 
+  /** The view is no longer a sheet's page. */
+  function dropPage() {
+    pageLayout?.destroy();
+    pageLayout = null;
+    el.classList.remove("desk-sheet--page");
+  }
+
   function buildSheet() {
+    pageLayout?.destroy();
+    pageLayout = null;
     el.classList.add("desk-sheet--page");
     const wrap = make("div", "desk-sheet__sheet-view");
     sheetView = wrap;
@@ -1029,6 +1042,7 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
     deskEl.append(license.el);
     content.replaceChildren(wrap);
     showCopy(copy);
+    pageLayout = createPageLayout({ desk: deskEl, page, paper });
   }
 
   /**
@@ -1162,6 +1176,8 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
     }
     license?.sheetChanged();
     addBarView?.sheetChanged(sheet);
+    // The sheet's Text size is set above the page, where no change is heard.
+    pageLayout?.changed();
   }
 
   /** The line on a part another tab changed under the reader's typing (sheet-conflict.js). */
@@ -1452,6 +1468,8 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
       window.removeEventListener("pageshow", onVisible);
       window.removeEventListener("pagehide", onPagehide);
       sheetCards.clear();
+      pageLayout?.destroy();
+      pageLayout = null;
     },
   };
 }

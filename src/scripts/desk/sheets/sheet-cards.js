@@ -320,7 +320,11 @@ export function createSheetCards(host) {
         cards.set(m.id, card);
       }
       card.setPosition(i, sheet.modules.length);
-      if (list.children[i] !== card.el) list.insertBefore(card.el, list.children[i] ?? null);
+      // Counted among the cards alone: the page's spacers lie between them
+      // (sheet-page-layout.js), and moving a card needlessly would take the
+      // reader's focus out of it.
+      const at = list.querySelectorAll(":scope > .desk-sheet__module")[i];
+      if (at !== card.el) list.insertBefore(card.el, at ?? null);
       if (headFocus != null) {
         headControls(card.el)[headFocus]?.focus();
         headFocus = null;

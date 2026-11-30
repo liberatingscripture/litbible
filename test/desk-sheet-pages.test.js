@@ -1,13 +1,13 @@
 // The /sheets copy as pages (sheet-pages.js; BVJ, 2026-11-10). happy-dom has no
-// layout, so where the breaks fall was checked in the Browser pane; these hold
-// what doesn't need one: the paper lengths, and that the spacers never reach
-// Copy or a saved file.
+// layout, so where the breaks fall in a real sheet was checked in the Browser
+// pane; these hold the paper lengths, that the spacers never reach Copy or a
+// saved file, and the editor's zoom and held part over boxes given by hand.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import "./helpers/browser-env.mjs";
 
-const { lengthPx, unpaged, unpaginate } = await import("../src/scripts/desk/sheets/sheet-pages.js");
+const { lengthPx, paginate, unpaged, unpaginate } = await import("../src/scripts/desk/sheets/sheet-pages.js");
 const { copyForWord } = await import("../src/scripts/desk/sheets/sheet-word.js");
 
 test("lengthPx: inches and millimeters in CSS pixels", () => {
@@ -57,4 +57,62 @@ test("unpaginate: the copy as one block again, its text whole", () => {
   assert.equal(article.dataset.paged, undefined);
   assert.equal(article.style.height, "");
   assert.equal(article.querySelector("p").childNodes[0].nodeValue, "The first line and ");
+});
+
+// The editor's page (sheet-page-layout.js) hands the paginator a zoom and a
+// part to hold. A layout engine is stood in for by boxes given by hand, in
+// the window's pixels, as a browser reports a zoomed page's.
+
+const PAPER = { height: "11in", margin: "0.75in" }; // text from 72 to 984; page 2's from 1152
+const STEP = 1056 + 24;
+
+function at(el, top, bottom) {
+  el.getBoundingClientRect = () => ({ top, bottom, height: bottom - top, left: 0, right: 600, width: 600, x: 0, y: top });
+  return el;
+}
+
+/** A page of blocks at the given [top, bottom] boxes. */
+function stack(...boxes) {
+  const article = document.body.appendChild(document.createElement("article"));
+  Object.defineProperty(article, "offsetHeight", { value: 1000, configurable: true });
+  at(article, 0, boxes.at(-1)[1]);
+  const blocks = boxes.map(([top, bottom]) => at(article.appendChild(document.createElement("div")), top, bottom));
+  return { article, blocks };
+}
+
+const gapBefore = (el) => (el.previousElementSibling?.classList.contains("sheet-page-gap") ? el.previousElementSibling : null);
+
+test("paginate: a page drawn zoomed is measured at its own size", () => {
+  // At 80%, 560 to 880 in the window is 700 to 1100 on the page, past page
+  // 1's text, so the block moves whole to page 2's top.
+  const { article, blocks: [, b] } = stack([0, 560], [560, 880]);
+  b.style.breakInside = "avoid";
+  assert.equal(paginate(article, PAPER, { zoom: 0.8 }), 2);
+  assert.equal(gapBefore(b)?.style.height, `${STEP + 72}px`, "to page 2's text, in the page's own pixels");
+  // Read as the window's pixels, the same boxes would fit on one page.
+  assert.equal(paginate(article, PAPER), 1);
+  assert.equal(gapBefore(b), null);
+  article.remove();
+});
+
+test("paginate: the part being typed in is left where it falls, though it still starts a page it begins below", () => {
+  const { article, blocks: [, b] } = stack([0, 560], [560, 1100]);
+  b.style.breakInside = "avoid";
+  paginate(article, PAPER, { hold: (el) => el === b });
+  assert.equal(gapBefore(b), null, "held, it runs over the page's foot");
+  paginate(article, PAPER);
+  assert.ok(gapBefore(b), "let go, it moves");
+  at(b, 990, 1100);
+  paginate(article, PAPER, { hold: (el) => el === b });
+  assert.ok(gapBefore(b), "beginning below page 1's text, it starts page 2");
+  article.remove();
+});
+
+test("paginate: what is laid over the page (the controls line) neither moves nor is moved past", () => {
+  const { article, blocks: [, line] } = stack([0, 500], [900, 1000]);
+  line.style.position = "absolute";
+  line.style.breakInside = "avoid";
+  assert.equal(paginate(article, PAPER), 1);
+  assert.equal(gapBefore(line), null);
+  article.remove();
 });

@@ -80,25 +80,34 @@
 }
 
 /* The desk: the one tinted surface in Study (the record's exception to
-   "Surfaces"), under the page and around it, scrolling on its own. */
+   "Surfaces"), under the page and around it, scrolling on its own. Its
+   scrollbar's room is kept whether or not it scrolls, so a scrollbar coming
+   or going never changes how the page fits (sheet-page-layout.js measures
+   the desk, and says how it fits as data-fit: true, scaled, or reflow). */
 .desk-sheet__desk {
   position: relative;
   flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
   overflow-anchor: none;
+  scrollbar-gutter: stable;
   padding: var(--space-5) var(--space-4) var(--space-7);
   background: var(--color-tint-strong);
 }
 
-/* What sits on the desk with the page is as wide as the page: the editor's
-   own lines above it (the text size, the template's description), and the
-   add row and the License card under it. */
+/* What sits on the desk with the page is as wide as the page is drawn: the
+   editor's own lines above it (the text size, the template's description),
+   and the add row and the License card under it. They keep their own size
+   when the page is scaled (--sheet-zoom), and fill the desk when it reflows. */
 .desk-sheet__desk > :not(.desk-sheet__page) {
   box-sizing: border-box;
-  width: min(100%, var(--sheet-paper-width, 8.5in));
+  width: min(100%, calc(var(--sheet-paper-width, 8.5in) * var(--sheet-zoom, 1)));
   margin-right: auto;
   margin-left: auto;
+}
+
+.desk-sheet__desk[data-fit="reflow"] > :not(.desk-sheet__page) {
+  width: 100%;
 }
 
 .desk-sheet__desk > .desk-sheet__size {
@@ -190,6 +199,95 @@
   width: 100%;
   min-height: 0;
   padding: 24pt 18pt;
+}
+
+/* At true size and scaled, the page is drawn as sheets of the paper one under
+   another, broken where print breaks them (sheet-pages.js, as the copy on
+   /sheets): white pages, each with the page's hairline edge, and between
+   them the desk. Spacers push what would cross a page's foot to the next
+   page's top. */
+.desk-sheet__page[data-paged] {
+  --page-edge: rgba(29, 35, 28, 0.16);
+  --page-step: calc(var(--sheet-page-height) + var(--sheet-page-gap));
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      var(--page-edge) 0 1px,
+      transparent 1px calc(var(--sheet-page-height) - 1px),
+      var(--page-edge) calc(var(--sheet-page-height) - 1px) var(--sheet-page-height),
+      transparent var(--sheet-page-height) var(--page-step)
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      var(--page-edge) 0 var(--sheet-page-height),
+      transparent var(--sheet-page-height) var(--page-step)
+    ) left top / 1px 100% no-repeat,
+    repeating-linear-gradient(
+      to bottom,
+      var(--page-edge) 0 var(--sheet-page-height),
+      transparent var(--sheet-page-height) var(--page-step)
+    ) right top / 1px 100% no-repeat,
+    repeating-linear-gradient(
+      to bottom,
+      #ffffff 0 var(--sheet-page-height),
+      transparent var(--sheet-page-height) var(--page-step)
+    );
+  box-shadow: none;
+}
+
+/* Page numbers where the paper prints them (pageRule): page 1's centered in
+   its bottom margin, the rest's at the top right. The paginator sets each
+   one's middle. */
+.desk-sheet__page .sheet-page-number {
+  position: absolute;
+  right: var(--sheet-paper-margin, 0.75in);
+  transform: translateY(-50%);
+  font-size: 9pt;
+  line-height: 1;
+  color: #595e57;
+  pointer-events: none;
+}
+
+.desk-sheet__page .sheet-page-number--first {
+  right: auto;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* A part being typed in is laid out unbroken until focus leaves it, so where
+   it runs over the gap between two pages, its words stay on white. */
+.desk-sheet__page[data-paged] .desk-sheet__module[data-held] {
+  background: #ffffff;
+}
+
+/* What stays together on the page, as on paper (sheets-page.css): the
+   paginator reads these from computed styles, so they sit outside @media
+   print. A heading never ends a page with its text on the next: a
+   passage's reference, a heading in a part's text, and a text part that
+   ends in one, which introduces the part after it. */
+.desk-sheet__page .desk-sheet__passage-ref,
+.desk-sheet__page .desk-rich :is(h2, h3),
+.desk-sheet__page .desk-sheet__module--text:has(.desk-rich > :is(h2, h3):last-child) {
+  break-after: avoid;
+}
+
+/* A passage's poetry may run onto the next page, as print.css lets it
+   (E178): a verse's first line stays with the next, and a poem never leaves
+   one line alone at either end. */
+.desk-sheet__page .hbq-line:first-child,
+.desk-sheet__page .hbq-line:has(.vn),
+.desk-sheet__page .hbq-line:nth-last-child(2) {
+  break-after: avoid;
+}
+
+.desk-sheet__page .desk-sheet__module--question,
+.desk-sheet__page .desk-sheet__module--keyTerms {
+  break-inside: avoid;
+}
+
+/* A page break part ends its page; its line stays, to be chosen and moved. */
+.desk-sheet__page .desk-sheet__module--pageBreak {
+  break-after: page;
 }
 
 /* The head, as the paper's: the title, the subtitle, and on the leader's
@@ -326,10 +424,21 @@
   line-height: 1.45;
 }
 
+/* The placeholder, while a part's text is empty, is drawn after the empty
+   line and pulled back over it, so a prompt of two lines or more takes its
+   room on the page instead of running over the part below (laid over the
+   line, as desk.css draws it in a field, it took none). */
 .desk-sheet__page .desk-rich[data-empty]::before {
-  top: 0;
-  right: 0;
-  left: 0;
+  content: none;
+}
+
+.desk-sheet__page .desk-rich[data-empty]:not([data-hint])::after {
+  content: attr(data-placeholder);
+  display: block;
+  /* Up by the empty line and its paragraph's space, which it then keeps. */
+  margin: calc(-1.45em - 6pt) 0 6pt;
+  color: rgba(var(--ink-rgb), var(--text-3-alpha));
+  pointer-events: none;
 }
 
 .desk-sheet__page .desk-rich p {

@@ -1,0 +1,271 @@
+// How a sheet's page lies on its desk in the editor (sheet-page-layout.js;
+// Featherboa's Phase 11, SITE-FEATHERBOA.md, "A sheet's page"), driven over a
+// page with no layout engine: the desk's width is given, so these hold which
+// way the page is drawn, the part held while it is typed in, and when the
+// pages are laid out again. Where the breaks fall is the paginator's
+// (desk-sheet-pages.test.js), and a real browser's to show.
+
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { resetDom, settle } from "./helpers/browser-env.mjs";
+
+const { besidePane, createPageLayout } = await import("../src/scripts/desk/sheets/sheet-page-layout.js");
+
+const LETTER = { width: "8.5in", height: "11in", margin: "0.75in" };
+
+function make(tag, cls = "") {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  return el;
+}
+
+/** Draw `el` at a width, as a layout engine would report it. */
+const shown = (el, width) => Object.defineProperty(el, "offsetWidth", { get: () => width, configurable: true });
+
+let last = null;
+
+/** Study's panes with the editor's desk and page in the first; `beside`, a second pane drawn beside it. */
+function setup({ beside = false } = {}) {
+  last?.destroy();
+  resetDom();
+  const panes = document.body.appendChild(make("div", "desk-ws__panes"));
+  const pane = shown(panes.appendChild(make("section", "desk-pane")), 600);
+  const other = shown(panes.appendChild(make("section", "desk-pane")), beside ? 300 : 0);
+  const desk = pane.appendChild(make("div", "desk-sheet__desk"));
+  const page = desk.appendChild(make("article", "desk-sheet__page"));
+  page.innerHTML =
+    '<header class="desk-sheet__head"><h1 class="desk-sheet__title">Study</h1></header>' +
+    '<div class="desk-sheet__modules" role="list">' +
+    '<div class="desk-sheet__module" role="listitem"><div class="desk-rich" contenteditable="true"><p>Hello world</p></div></div>' +
+    '<div class="desk-sheet__module" role="listitem"><div class="desk-rich" contenteditable="true"><p>Second part</p></div></div>' +
+    "</div>";
+  let width = 0;
+  Object.defineProperty(desk, "clientWidth", { get: () => width, configurable: true });
+  // Something to lay out: with no height, the paginator does nothing.
+  Object.defineProperty(page, "offsetHeight", { get: () => 1000, configurable: true });
+  const layout = createPageLayout({ desk, page, paper: LETTER });
+  last = layout;
+  const resize = (w) => {
+    width = w;
+    layout.refit();
+  };
+  const parts = () => [...page.querySelectorAll(".desk-sheet__module")];
+  const editorOf = (part) => part.querySelector('[contenteditable="true"]');
+  return { desk, page, other, layout, resize, parts, editorOf };
+}
+
+/** A page break inside a part's paragraph, as the paginator leaves one between two lines. */
+function breakInside(part) {
+  const p = part.querySelector("p");
+  const tail = p.firstChild.splitText(6);
+  const gap = make("span", "sheet-page-gap");
+  gap.setAttribute("contenteditable", "false");
+  p.insertBefore(gap, tail);
+  return p;
+}
+
+const key = (el, k, more = {}) => el.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true, ...more }));
+
+/** Counts the page's layouts: each draws the page numbers again. */
+function countLayouts(page) {
+  let count = 0;
+  const watch = new MutationObserver((records) => {
+    for (const r of records) for (const n of r.addedNodes) if (n.classList?.contains("sheet-page-number")) count++;
+  });
+  watch.observe(page, { childList: true });
+  return {
+    get count() {
+      return count;
+    },
+    stop: () => watch.disconnect(),
+  };
+}
+
+test("alone, the page is true size where the desk holds it and reflows where it doesn't; it never scales", () => {
+  const { desk, page, resize } = setup();
+  resize(900);
+  assert.equal(desk.dataset.fit, "true");
+  assert.equal(page.dataset.reflow, undefined);
+  assert.equal(page.dataset.paged, "", "drawn as pages");
+  assert.ok(page.querySelector(".sheet-page-number"), "with their numbers");
+  assert.equal(page.style.zoom, "");
+  resize(800);
+  assert.equal(desk.dataset.fit, "reflow");
+  assert.equal(page.dataset.reflow, "");
+  assert.equal(page.dataset.paged, undefined, "no pages");
+  assert.equal(page.querySelector(".sheet-page-number"), null);
+  assert.equal(page.style.zoom, "");
+});
+
+test("beside a pane, the page scales down to 80% at most, the desk's other lines and the controls line keeping their size", () => {
+  const { desk, page, resize } = setup({ beside: true });
+  resize(800);
+  assert.equal(desk.dataset.fit, "scaled");
+  assert.equal(page.style.zoom, "0.909");
+  assert.equal(Number(page.style.getPropertyValue("--sheet-unzoom")), 1 / 0.909, "the page's controls zoom back");
+  assert.equal(desk.style.getPropertyValue("--sheet-zoom"), "0.909", "what lies on the desk is as wide as the page drawn");
+  assert.equal(page.dataset.paged, "", "a scaled page has its pages");
+  resize(900);
+  assert.equal(desk.dataset.fit, "true");
+  assert.equal(page.style.zoom, "");
+  assert.equal(page.style.getPropertyValue("--sheet-unzoom"), "");
+  assert.equal(desk.style.getPropertyValue("--sheet-zoom"), "");
+  resize(700);
+  assert.equal(desk.dataset.fit, "reflow");
+  assert.equal(page.style.zoom, "");
+  assert.equal(page.dataset.reflow, "");
+});
+
+test("the window's resize measures the desk again", () => {
+  const { desk, resize } = setup();
+  resize(900);
+  Object.defineProperty(desk, "clientWidth", { get: () => 800, configurable: true });
+  window.dispatchEvent(new Event("resize"));
+  assert.equal(desk.dataset.fit, "reflow");
+});
+
+test("a desk that isn't drawn (a tab behind another) keeps its last fit", () => {
+  const { desk, page, resize } = setup({ beside: true });
+  resize(800);
+  resize(0);
+  assert.equal(desk.dataset.fit, "scaled");
+  assert.equal(page.style.zoom, "0.909");
+});
+
+test("besidePane counts the panes drawn beside the page's own", () => {
+  const { desk, other } = setup();
+  assert.equal(besidePane(desk), false, "a pane drawn at no width isn't beside it");
+  shown(other, 300);
+  assert.equal(besidePane(desk), true);
+  const lone = document.body.appendChild(make("div"));
+  assert.equal(besidePane(lone), false, "no panes at all, as on /sheets");
+});
+
+test("the first key that changes a part's words takes that part's breaks out and holds it", () => {
+  const { resize, parts, editorOf } = setup();
+  resize(900);
+  const [a, b] = parts();
+  const p = breakInside(a);
+  const editor = editorOf(a);
+  editor.focus();
+  key(editor, "a");
+  assert.equal(a.querySelector(".sheet-page-gap"), null, "its break is gone");
+  assert.equal(p.childNodes.length, 1, "the words the break split are one again");
+  assert.equal(p.textContent, "Hello world");
+  assert.ok(a.hasAttribute("data-held"));
+  assert.ok(!b.hasAttribute("data-held"));
+});
+
+test("keys that only move, copy, or switch hold nothing; a shortcut that formats or pastes does", () => {
+  const { resize, parts, editorOf } = setup();
+  resize(900);
+  const [a] = parts();
+  breakInside(a);
+  const editor = editorOf(a);
+  for (const [k, more] of [["ArrowDown"], ["Shift"], ["Tab"], ["Home"], ["c", { ctrlKey: true }], ["a", { ctrlKey: true }], ["b", { ctrlKey: true, altKey: true }]]) {
+    key(editor, k, more);
+    assert.ok(!a.hasAttribute("data-held"), `${more?.ctrlKey ? "Ctrl+" : ""}${k}`);
+  }
+  assert.ok(a.querySelector(".sheet-page-gap"), "the break is still there");
+  key(editor, "b", { ctrlKey: true });
+  assert.ok(a.hasAttribute("data-held"), "Ctrl+B");
+});
+
+test("a paste, a cut, a drop, a composition, or any other input holds the part too", () => {
+  for (const type of ["paste", "cut", "drop", "compositionstart", "beforeinput"]) {
+    const { resize, parts, editorOf } = setup();
+    resize(900);
+    const [a] = parts();
+    editorOf(a).dispatchEvent(new Event(type, { bubbles: true, cancelable: true }));
+    assert.ok(a.hasAttribute("data-held"), type);
+  }
+});
+
+test("a reflowed page holds nothing", () => {
+  const { resize, parts, editorOf } = setup();
+  resize(800);
+  const [a] = parts();
+  key(editorOf(a), "a");
+  assert.ok(!a.hasAttribute("data-held"));
+});
+
+test("typing in another part takes the hold from the first", () => {
+  const { resize, parts, editorOf } = setup();
+  resize(900);
+  const [a, b] = parts();
+  key(editorOf(a), "a");
+  key(editorOf(b), "a");
+  assert.ok(!a.hasAttribute("data-held"));
+  assert.ok(b.hasAttribute("data-held"));
+});
+
+test("focus leaving the part lets it go a moment later; focus that never left keeps it", async () => {
+  const { resize, parts, editorOf } = setup();
+  resize(900);
+  const [a, b] = parts();
+  const editor = editorOf(a);
+  editor.focus();
+  key(editor, "a");
+  // Focus that comes straight back (a menu of the part's own closing) keeps the hold.
+  editor.dispatchEvent(new FocusEvent("focusout", { bubbles: true, relatedTarget: null }));
+  await settle(5);
+  assert.ok(a.hasAttribute("data-held"));
+  const other = editorOf(b);
+  other.focus();
+  editor.dispatchEvent(new FocusEvent("focusout", { bubbles: true, relatedTarget: other }));
+  await settle(5);
+  assert.ok(!a.hasAttribute("data-held"));
+});
+
+test("a change on the page lays it out again, once, from a page without breaks", async () => {
+  const { page, resize, parts } = setup();
+  resize(900);
+  const runs = countLayouts(page);
+  // A break a redraw left behind: the next layout starts from none.
+  parts()[1].before(make("div", "sheet-page-gap"));
+  await settle(80);
+  assert.equal(runs.count, 1, "laid out once: its own changes ask for nothing more");
+  assert.equal(page.querySelector(".sheet-page-gap"), null);
+  runs.stop();
+});
+
+test("changed() lays the page out in a moment, and nothing is laid out while a part is dragged", async () => {
+  const { page, layout, resize, parts } = setup();
+  resize(900);
+  const runs = countLayouts(page);
+  layout.changed();
+  await settle(60);
+  assert.equal(runs.count, 1);
+  parts()[0].dispatchEvent(new Event("dragstart", { bubbles: true }));
+  layout.changed();
+  page.querySelector(".desk-sheet__title").textContent = "Moved";
+  await settle(60);
+  assert.equal(runs.count, 1, "nothing under the pointer moves");
+  parts()[0].dispatchEvent(new Event("dragend", { bubbles: true }));
+  await settle(60);
+  assert.equal(runs.count, 2, "the drop lays it out");
+  runs.stop();
+});
+
+test("now() measures the desk the first time, and after that lays the pages out", async () => {
+  const { desk, page, layout } = setup({ beside: true });
+  Object.defineProperty(desk, "clientWidth", { get: () => 800, configurable: true });
+  layout.now();
+  assert.equal(desk.dataset.fit, "scaled");
+  const runs = countLayouts(page);
+  layout.now();
+  await settle(0);
+  assert.equal(runs.count, 1);
+  runs.stop();
+});
+
+test("destroyed, it measures and holds nothing", () => {
+  const { desk, layout, resize, parts, editorOf } = setup();
+  resize(900);
+  layout.destroy();
+  const [a] = parts();
+  key(editorOf(a), "a");
+  assert.ok(!a.hasAttribute("data-held"));
+  resize(800);
+  assert.equal(desk.dataset.fit, "true", "it keeps the fit it last had");
+});
