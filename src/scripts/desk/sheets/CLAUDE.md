@@ -102,7 +102,23 @@ next frame. **A spacer that split a text node says so** (`data-split`), so
 taking the spacers out joins only those words (`removeSpacers`, by
 `normalize`, which keeps the caret and the editor's saved selection), and
 a caret at a page's top goes back there when its line is split again
-(`paginate`). The formatting bar and the row are still to come; where the
+(`paginate`). **Nothing drawn while the reader types takes a node out of
+the page** (SH-39): Chrome ends the undo step being typed whenever a page
+removes a node, anywhere in it, even to put back the same words (changing a
+text node's words in place, adding a node, or setting an attribute leaves it
+open), so a redraw at each letter or each save made every letter an undo of
+its own. Words drawn again while the reader may be typing (a toolbar's
+label, the saved line, a hint) are set with `setWords` (`desk/dom.js`: words
+that stand are left, a lone text node changed in place); the editor's draw
+after each save sets only what changed (the Text size, which alone tells the
+layout, the template's description, the leader's line); and typing lays the
+pages out only when the held part's height changed (`heldUnmoved`), an
+attribute set to the value it had laying out nothing. A new thing drawn
+during typing keeps to this; `test/desk-sheet-typing-undo-dom.test.js`
+holds the editor to it. One break is left, as found: typing slowly (keys
+about half a second apart), Chrome starts a second undo step once, early,
+after the first save, with no change of the page's found behind it, and a
+plain editable box on the same page shows it too. The formatting bar and the row are still to come; where the
 rules below disagree with the page, the page holds.
 
 ## The sheet editor runs on `document.execCommand`

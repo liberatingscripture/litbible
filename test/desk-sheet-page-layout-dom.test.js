@@ -2,8 +2,9 @@
 // Featherboa's Phase 11, SITE-FEATHERBOA.md, "A sheet's page"), driven over a
 // page with no layout engine: the desk's width is given, so these hold which
 // way the page is drawn, the part held while it is typed in, and when the
-// pages are laid out again. Where the breaks fall is the paginator's
-// (desk-sheet-pages.test.js), and a real browser's to show.
+// pages are laid out again (and when not: SH-39's tests below, with
+// desk-sheet-typing-undo-dom.test.js). Where the breaks fall is the
+// paginator's (desk-sheet-pages.test.js), and a real browser's to show.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -303,6 +304,79 @@ test("now() measures the desk the first time, and after that lays the pages out"
   layout.now();
   await settle(0);
   assert.equal(runs.count, 1);
+  runs.stop();
+});
+
+// Chrome ends the undo step being typed whenever the page removes a node, and a
+// layout takes the page's breaks and numbers out and puts them back: laid out
+// at each pause in typing, a slow typist's every letter was an undo of its own
+// (SH-39). Typing that moves nothing after the part needs no layout.
+const tall = (el, of) => {
+  el.getBoundingClientRect = () => ({ top: 0, bottom: of(), left: 0, right: 600, width: 600, height: of(), x: 0, y: 0 });
+};
+
+test("words typed that leave their part as tall as it was lay nothing out; a line more lays the page out", async () => {
+  const { page, resize, parts, editorOf } = setup();
+  resize(900);
+  const [a] = parts();
+  let height = 40;
+  tall(a, () => height);
+  const editor = editorOf(a);
+  editor.focus();
+  assert.equal(document.activeElement === editor, true);
+  key(editor, "a");
+  assert.ok(a.hasAttribute("data-held"));
+  const runs = countLayouts(page);
+  const words = a.querySelector("p").firstChild;
+  words.data += "a";
+  await settle(300);
+  assert.equal(runs.count, 0, "nothing after it moved, so nothing is laid out");
+  words.data += " and a line more";
+  height = 60;
+  await settle(300);
+  assert.equal(runs.count, 1, "a line more moves what follows it");
+  words.data += "b";
+  await settle(300);
+  assert.equal(runs.count, 1, "and from its new height, nothing again");
+  runs.stop();
+});
+
+test("a change elsewhere is laid out though typing waits beside it, in either order", async () => {
+  for (const typedFirst of [true, false]) {
+    const { page, resize, parts, editorOf } = setup();
+    resize(900);
+    const [a, b] = parts();
+    tall(a, () => 40);
+    const editor = editorOf(a);
+    editor.focus();
+    key(editor, "a");
+    const runs = countLayouts(page);
+    const type = () => (a.querySelector("p").firstChild.data += "a");
+    const grow = () => (b.querySelector("p").firstChild.data += " grown");
+    (typedFirst ? type : grow)();
+    await settle(5);
+    (typedFirst ? grow : type)();
+    await settle(300);
+    assert.equal(runs.count, 1, typedFirst ? "typed, then changed elsewhere" : "changed elsewhere, then typed");
+    runs.stop();
+  }
+});
+
+test("an attribute set to the value it had lays nothing out; a new value does", async () => {
+  const { page, resize, parts } = setup();
+  resize(900);
+  const [a] = parts();
+  const runs = countLayouts(page);
+  const told = new MutationObserver(() => {});
+  told.observe(a, { attributes: true });
+  a.setAttribute("class", a.getAttribute("class"));
+  assert.equal(told.takeRecords().length, 1, "the browser tells of it");
+  await settle(60);
+  assert.equal(runs.count, 0, "nothing changed, so nothing is laid out");
+  a.hidden = true;
+  await settle(60);
+  assert.equal(runs.count, 1);
+  told.disconnect();
   runs.stop();
 });
 

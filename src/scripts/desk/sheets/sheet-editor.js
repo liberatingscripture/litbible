@@ -124,7 +124,7 @@ import { newerSheet } from "../../../lib/desk-sheet-tabs.mjs";
 import { showUndo } from "../undo-bar.js";
 import { NOTEBOOK_UPGRADED } from "../store.js";
 import { busy, isBusy, redraw } from "../focus-keep.js";
-import { buttons, describe, make } from "../dom.js";
+import { buttons, describe, make, setWords } from "../dom.js";
 import { openInsertMenu as openInsertMenuAt } from "./insert-menu.js";
 import { listProblem, mySheetsList } from "./my-sheets.js";
 import { openPassageForm } from "./add-forms.js";
@@ -343,7 +343,7 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
     const write = store.change(
       async ({ get }) => {
         const plan = planSheetChange((await get(id)) ?? base, op);
-        if (plan.changed && !quiet) status.textContent = "Saving…";
+        if (plan.changed && !quiet) setWords(status, "Saving…");
         return plan;
       },
       { record: !quiet },
@@ -383,7 +383,7 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
       const moved = json(made.sheet) !== json(sheet);
       sheet = made.sheet;
       if (moved) onSheetChange();
-      if (made.changed && !quiet) status.textContent = "Saved";
+      if (made.changed && !quiet) setWords(status, "Saved");
       if (source && made.changed) {
         const card = cards.get(source);
         const m = sheet.modules.find((x) => x.id === source);
@@ -622,6 +622,7 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
   let sizeSelect = null;
   let sheetView = null;
   let plannedLine = null;
+  let plannedWords = null; // its words, a text node drawn again in place
   // The page (Phase 11): the copy it shows, the tabs that choose it, the page
   // itself, the desk it lies on, and the template's name in the copies bar.
   let copy = "leader";
@@ -643,6 +644,7 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
   // The template's description above the parts (E84), kept by draw().
   let aboutBox = null;
   let aboutWords = null;
+  let aboutDrawn = ""; // the description aboutWords holds
   // The sheets whose description the reader has hidden: a notebook setting
   // of this browser (the store's meta, like "last backed up"), never part
   // of the sheet, so the record format and a share are untouched.
@@ -660,7 +662,12 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
     if (!aboutBox) return;
     const about = sheet && !aboutHidden.has(sheet.id) ? templateAbout(sheet) : null;
     aboutBox.hidden = !about;
-    if (!about) return;
+    // Drawn again only when it changes, since draw() runs after every save
+    // and replacing words ends the browser's undo step (setWords; SH-39).
+    if (!about || `${about.name}
+${about.about}` === aboutDrawn) return;
+    aboutDrawn = `${about.name}
+${about.about}`;
     const name = make("strong", "", `${about.name}.`);
     aboutWords.replaceChildren(name, ` ${about.about}`);
   }
@@ -701,7 +708,7 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
     const why = keepWhyNot();
     const words = why ?? "Keep this sheet’s parts, without its passages, as a template of your own that New sheet offers.";
     keep.title = words;
-    keepHint.textContent = words;
+    setWords(keepHint, words);
     if (why || keepSaving) keep.setAttribute("aria-disabled", "true");
     else keep.removeAttribute("aria-disabled");
   }
@@ -861,7 +868,7 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
       await saving;
       toList({ focus: `open-${sheet?.id ?? ""}` });
     });
-    status.textContent = "";
+    setWords(status, "");
     // The sheet's own address prints, copies and shares it (3i, 3k), in a tab
     // of its own so the desk stays as it is. Each of the three says so to the
     // eye with the open-page mark, and none carries an ellipsis, which
@@ -992,6 +999,10 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
     // leader's paper prints them.
     plannedLine = make("span", "desk-sheet__planned");
     plannedLine.hidden = true;
+    const dot = make("span", "", " · ");
+    dot.setAttribute("aria-hidden", "true");
+    plannedWords = document.createTextNode("");
+    plannedLine.append(dot, plannedWords);
     const subtitleLine = make("div", "desk-sheet__subtitle-line");
     subtitleLine.append(subtitleInput, plannedLine);
     // What the sheet's template is for and how a session with it moves
@@ -1002,6 +1013,7 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
     aboutBox.setAttribute("role", "note");
     aboutBox.hidden = true;
     aboutWords = make("p", "desk-sheet__about-words");
+    aboutDrawn = "";
     const hide = button(iconNode("close"), "desk-sheet__icon");
     hide.setAttribute("aria-label", "Hide this description");
     setTip(hide, "Hide this description");
@@ -1118,9 +1130,9 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
     if (!plannedLine || !sheet) return;
     const total = plannedTotal(sheet);
     plannedLine.hidden = copy !== "leader";
-    const dot = make("span", "", " · ");
-    dot.setAttribute("aria-hidden", "true");
-    plannedLine.replaceChildren(dot, ["Leader’s copy", total ? `Planned ${total} min` : ""].filter(Boolean).join(" · "));
+    // Changed in place, never replaced, since it is drawn on every save (setWords).
+    const words = ["Leader’s copy", total ? `Planned ${total} min` : ""].filter(Boolean).join(" · ");
+    if (plannedWords.data !== words) plannedWords.data = words;
   }
 
   /**
@@ -1200,9 +1212,14 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
     if (titleInput && document.activeElement !== titleInput) titleInput.value = sheet.title ?? "";
     if (subtitleInput && document.activeElement !== subtitleInput) subtitleInput.value = sheet.subtitle ?? "";
     if (sizeSelect) sizeSelect.value = String(sheetTextSize(sheet));
-    sheetView?.style.setProperty("--sheet-text-scale", String(sheetTextScale(sheet)));
+    // The sheet's Text size is set above the page, where no change is heard,
+    // so the page is told (below), and only when it changed: this draws after
+    // every save, and a layout ends the browser's undo step (SH-39).
+    const scale = String(sheetTextScale(sheet));
+    const rescaled = Boolean(sheetView) && sheetView.style.getPropertyValue("--sheet-text-scale") !== scale;
+    if (rescaled) sheetView.style.setProperty("--sheet-text-scale", scale);
     drawPlanned();
-    if (templateLine) templateLine.textContent = templateName(sheet);
+    if (templateLine) setWords(templateLine, templateName(sheet));
     drawAbout();
     drawKeep();
     sheetCards.draw(from);
@@ -1219,8 +1236,7 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
     license?.sheetChanged();
     addBarView?.sheetChanged(sheet);
     drawFoot();
-    // The sheet's Text size is set above the page, where no change is heard.
-    pageLayout?.changed();
+    if (rescaled) pageLayout?.changed();
   }
 
   /** The line on a part another tab changed under the reader's typing (sheet-conflict.js). */

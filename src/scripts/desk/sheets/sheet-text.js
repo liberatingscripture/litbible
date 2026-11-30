@@ -38,6 +38,7 @@
 // un-quoting edit the DOM directly, so the browser's undo steps over them.
 
 import { ALIGNMENTS, SPAN_STYLES, pastedSheetHtml, sanitizeSheetHtml } from "../../../lib/desk-sheet-format.mjs";
+import { setWords } from "../dom.js";
 
 const STYLE_KEYS = Object.keys(SPAN_STYLES);
 const SAVE_DELAY = 400;
@@ -264,10 +265,12 @@ export function createSheetText({ html, label, placeholder, idPrefix, onChange }
   }
 
   function say(message) {
+    // Replaced, so a message said twice is heard twice.
     status.textContent = message;
     clearTimeout(statusTimer);
     statusTimer = setTimeout(() => {
-      status.textContent = "";
+      // Cleared in place, since the reader may be typing by now (setWords).
+      setWords(status, "");
     }, 5000);
   }
 
@@ -1095,9 +1098,13 @@ export function createSheetText({ html, label, placeholder, idPrefix, onChange }
     const inList = items.length > 0;
     indentButton.setAttribute("aria-disabled", String(!inList));
     outdentButton.setAttribute("aria-disabled", String(!inList));
-    blockLabel.textContent = currentBlockName();
+    // Every letter typed brings a selectionchange, and so this: its words
+    // are set in place (setWords), or each letter is an undo of its own.
+    const name = currentBlockName();
+    setWords(blockLabel, name);
     // The visible word is in the name, whatever it says now (2.5.3; XA8-5).
-    blockButton.setAttribute("aria-label", `Paragraph style: ${blockLabel.textContent}`);
+    const label = `Paragraph style: ${name}`;
+    if (blockButton.getAttribute("aria-label") !== label) blockButton.setAttribute("aria-label", label);
   }
 
   function onSelectionChange() {

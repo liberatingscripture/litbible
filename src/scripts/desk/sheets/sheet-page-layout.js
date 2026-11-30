@@ -21,7 +21,9 @@
 //   then doubled them). The part with the cursor is held, and the page is
 //   laid out again once the undo has landed, before the next frame is drawn.
 // - **Laid out again when the page changes**: a part added, moved, or redrawn,
-//   a copy chosen, at once; words typed, a quarter second after the last key;
+//   a copy chosen, at once; words typed, a quarter second after the last key,
+//   and only where they changed the held part's height, since nothing after
+//   it moved otherwise and a layout ends the browser's undo step (SH-39);
 //   when fonts load; and when the desk's width changes how the page is drawn
 //   (`changed` is the editor's way to say so, for the sheet's Text size).
 // - **The reader's place holds** through every layout: the caret, the control
@@ -79,6 +81,7 @@ function undoes(e) {
 }
 
 const topOf = (el) => (el?.isConnected ? el.getBoundingClientRect().top : null);
+const heightOf = (el) => el.getBoundingClientRect().height;
 
 /** A collapsed range at the selection's focus, or null where its focus has left the page. */
 function caretRange(sel) {
@@ -108,6 +111,8 @@ export function createPageLayout({ desk, page, paper }) {
   const paperWidth = lengthPx(paper.width);
   let fit = null; // { mode, scale } as applied
   let held = null; // the part being typed in
+  let heldHeight = null; // its height when the page was last laid out around it
+  let typingOnly = false; // the layout waiting is for words typed into the held part alone
   let dragging = false;
   let timer = null;
   let destroyed = false;
@@ -150,19 +155,41 @@ export function createPageLayout({ desk, page, paper }) {
   function layNow() {
     clearTimeout(timer);
     timer = null;
+    typingOnly = false;
     if (destroyed || !paged() || dragging) return;
     if (held && !page.contains(held)) release();
     paginate(page, paper, { zoom: fit.scale, hold: (el) => el === held });
+    heldHeight = held ? heightOf(held) : null;
+  }
+
+  /** Whether the held part is as tall as when the page was last laid out around it. */
+  function heldUnmoved() {
+    return Boolean(held) && page.contains(held) && heldHeight != null && Math.abs(heightOf(held) - heldHeight) < 0.5;
   }
 
   function lay() {
     if (destroyed || !paged() || dragging) return;
+    if (typingOnly && heldUnmoved()) {
+      // Words typed that left their part as tall as it was moved nothing
+      // after it, so nothing is laid out again. Laying out takes the page's
+      // breaks and numbers out and puts them back, and Chrome ends the undo
+      // step being typed whenever a page removes a node: each pause would
+      // end one, and a slow typist's every letter be an undo of its own (SH-39).
+      clearTimeout(timer);
+      timer = null;
+      typingOnly = false;
+      watcher.takeRecords();
+      return;
+    }
     keepPlace(layNow);
     watcher.takeRecords(); // the layout's own changes ask for nothing
   }
 
-  function schedule(ms) {
+  /** Lay the pages out in `ms`; `typing`, for words typed into the held part alone, which may need nothing (lay). */
+  function schedule(ms, typing = false) {
     if (destroyed || !paged()) return;
+    // Anything else already waiting is laid out with them.
+    typingOnly = typing && (timer == null || typingOnly);
     clearTimeout(timer);
     timer = setTimeout(lay, ms);
   }
@@ -208,6 +235,7 @@ export function createPageLayout({ desk, page, paper }) {
   function release() {
     held?.removeAttribute("data-held");
     held = null;
+    heldHeight = null;
   }
 
   /** Hold the part `target` is in, taking its breaks out, and lay the rest out around it. */
@@ -223,6 +251,7 @@ export function createPageLayout({ desk, page, paper }) {
     keepPlace(() => {
       if (removeSpacers(part) && !dragging) layNow();
     });
+    heldHeight = heightOf(part);
     watcher.takeRecords();
   }
 
@@ -284,20 +313,26 @@ export function createPageLayout({ desk, page, paper }) {
   window.addEventListener("resize", onResize);
   document.fonts?.addEventListener?.("loadingdone", onChange);
 
-  // Words typed into the part with focus wait for a pause; anything else is
+  // Words typed into the part with focus wait for a pause, and are laid out
+  // then only where the held part's height changed (lay); anything else is
   // laid out at once.
-  const watcher = new MutationObserver((records) => {
+  const watcher = new MutationObserver((all) => {
     // A layout's own changes are taken before they are heard (takeRecords).
+    // An attribute set to the value it had changes nothing, so it lays
+    // nothing out: a redraw may set some while the reader types, and a
+    // layout ends the browser's undo step (SH-39).
+    const records = all.filter((r) => r.type !== "attributes" || r.oldValue !== r.target.getAttribute(r.attributeName));
     if (!paged() || !records.length) return;
     const typing = document.activeElement?.closest?.(PART);
     const quiet = typing && page.contains(typing) && records.every((r) => typing.contains(r.target));
-    schedule(quiet ? TYPING_MS : CHANGE_MS);
+    schedule(quiet ? TYPING_MS : CHANGE_MS, quiet && typing === held);
   });
   watcher.observe(page, {
     childList: true,
     subtree: true,
     characterData: true,
     attributes: true,
+    attributeOldValue: true,
     attributeFilter: ["class", "hidden", "style", "data-copy", "data-for-copy", "data-leader-only"],
   });
   const sizer = typeof ResizeObserver === "function" ? new ResizeObserver(() => refit()) : null;
@@ -307,7 +342,10 @@ export function createPageLayout({ desk, page, paper }) {
     refit,
     now() {
       if (!fit) refit();
-      else lay();
+      else {
+        typingOnly = false;
+        lay();
+      }
     },
     changed: onChange,
     destroy() {

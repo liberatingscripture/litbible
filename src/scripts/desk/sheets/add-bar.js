@@ -13,7 +13,7 @@
 // It returns `el` and `sheetChanged(sheet)`, which the editor calls on every
 // draw, since a sheet holds one key terms box and its button says so.
 
-import { buttons, describe, make } from "../dom.js";
+import { buttons, describe, make, setWords } from "../dom.js";
 import { openFromNotes, openPassageForm } from "./add-forms.js";
 
 const button = buttons("desk-sheet__btn");
@@ -121,7 +121,7 @@ export function createAddBar({ addPart, addHost, idSuffix }) {
       const has = sheet.modules.some((x) => x?.type === "keyTerms");
       keyTermsButton.disabled = has;
       keyTermsButton.title = has ? ONE_BOX : ADD_TIPS.keyTerms;
-      keyTermsHint.textContent = has ? `${ONE_BOX}.` : KEY_TERMS_HINT;
+      setWords(keyTermsHint, has ? `${ONE_BOX}.` : KEY_TERMS_HINT);
       // The reason, for the eye too (SH5-17); hidden from a screen reader,
       // which hears it in the description above.
       const next = keyTermsButton.nextElementSibling;

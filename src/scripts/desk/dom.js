@@ -22,6 +22,22 @@ export function make(tag, cls, text) {
 export const el = make;
 
 /**
+ * Give an element these words, changing nothing where they are its words
+ * already, and changing its one text node in place where it has one. Chrome
+ * ends the undo step being typed whenever a page removes a node, anywhere in
+ * it, so a redraw that replaced a label's words while the reader typed in a
+ * sheet made each letter an undo of its own (SH-39). Words redrawn while the
+ * reader may be typing are set this way.
+ */
+export function setWords(element, words) {
+  const text = words == null ? "" : String(words);
+  if (element.textContent === text) return;
+  const only = element.childNodes.length === 1 ? element.firstChild : null;
+  if (only?.nodeType === 3) only.data = text;
+  else element.textContent = text;
+}
+
+/**
  * Text made safe to put in element text or in a double-quoted attribute. It
  * leaves `'` alone, so never use it inside a single-quoted attribute.
  */

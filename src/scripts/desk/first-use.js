@@ -36,6 +36,7 @@ import { BACK_UP } from "../../lib/desk-reminder.mjs";
 import { SLOT_EVENT } from "../../lib/desk-sync-link.mjs";
 import { factsFromStore } from "./reminder.js";
 import { addToBar, showNotice } from "./undo-bar.js";
+import { setWords } from "./dom.js";
 
 // The three tours' keys are declared with their rules in desk-first-use.mjs,
 // so the Sheets page can ask whether to offer its tour without loading this
@@ -187,7 +188,8 @@ export function createFootLine({ store, now = () => new Date() }) {
     const facts = (await factsFromStore(store)) ?? { lastExport: null, hasRecords: false, oldest: null, linked: false };
     if (mine !== seq) return;
     const words = footLine({ ...facts, linked: facts.linked === true, now: now() });
-    text.textContent = words.text;
+    // In place: the line is drawn again while the reader may be typing (setWords).
+    setWords(text, words.text);
     backUp.hidden = !words.backUp;
     foot.toggleAttribute("data-due", words.due);
   }
