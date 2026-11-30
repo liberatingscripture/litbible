@@ -813,7 +813,10 @@ Read View has already retired in Phase 4.
   what is used.
 - **The launch list** for BVJ: the merge (the site and Study's public beta
   at once), the release-notes skip, the LSC notice for `/privacy`, BDR's
-  note about `/license` and the Sheets' font set, what is left of
+  note about `/license` and the Sheets' font set (BDR, 2026-11-29, on PR
+  #736: “We can point both apps to the new litbible.net/license as soon
+  as we need it”; `/read`'s forward to `/license` is built and stays
+  for installs not yet updated), what is left of
   `STUDY-DESK.md`'s "Before launch," and Cloudflare's 404s and
   `/read/<book>` traffic to watch in the first weeks.
 - **The testers' preview checklists rewritten**: the long tester list and
@@ -836,6 +839,9 @@ Read View has already retired in Phase 4.
   > * Selected dot on size in Format menu – should it be green as well?
   >
   > * Rename "Text" as "Typeface" in format menu.
+
+  BDR on these notes (2026-11-29, on PR #736): “Nothing to add for
+  now... I'm sure I'll have more once we're done with all of this.”
 
 ## Checks
 
@@ -957,6 +963,8 @@ Entered before the run, from BVJ's answers:
   building it from scratch.” Both entries stay as drafted.
   `STUDY-DESK.md`'s Phase 6 item is now a review of the drafts (9a732257),
   and Phase 13 still drafts the Study entry for it.
+  **BDR** (2026-11-29, on PR #736): “I think 7/20 is when the apps were
+  released.” The apps' entry keeps its date, July 20, 2026.
 - **Q4. The launch's words**: the announcement window, and the band's and
   the mark's set time (Phase 14).
   **Checkpoint A** (BVJ, 2026-11-28): “Study Desk Phase 6,” with Q5. The
@@ -3298,6 +3306,9 @@ Entered by the run:
   link lines at the body size (U4). Other choice: each site edits its copy
   by hand, which the mirror exists to prevent. Recommendation: as built,
   with BDR told before the merge.
+  **BDR** (2026-11-29, on PR #736): BDR has been told, and plans to have
+  the Studio's session rebuild the board once the design is mostly
+  settled.
 - **Q275. /apps' title at Title** (AP-09; SZ-01, SZ-02). The record gives
   the Headline to the front door and the Title to a page's name; /apps'
   title was 80px. Meanwhile: Title (62px at 1440, 48 on a phone), as About
@@ -3322,6 +3333,11 @@ Entered by the run:
   5.0:1. Meanwhile: the app's gold. Recommendation: the amber, by day, on
   the bands only (the season's dot and tint keep the gold), with BDR's
   agreement, since the color is BDR's.
+  **BDR** (2026-11-29, on PR #736): the web gold, `#946F00`. Built
+  (9aadd4f1): Easter's band by day, the season's dot and tint keeping the
+  app's gold and `prefers-contrast: more` the amber; white on it is 4.6:1
+  at rest and 3.9:1 under a pointed season's wash, which the apps test
+  keeps as the page's one known miss.
 - **Q279. The seasons' carousel cycles without end** (AP-29; MO-07). It
   moves on every 3.8 seconds while the page is open (resting when pointed
   at, off screen, and with reduced motion); the record says nothing
@@ -3330,6 +3346,10 @@ Entered by the run:
   Pause button; as it is. Meanwhile: as it was. Recommendation: one pass,
   then rest, the seasons' tabs still working; BDR's to agree, since the
   demonstration is BDR's.
+  **BDR** (2026-11-29, on PR #736): one pass, then rest. Built
+  (9aadd4f1): it rests on the last season; the pointer pauses it, and a
+  press on a season or keyboard focus among them ends it
+  (`test/featherboa-apps-carousel.test.js` runs the component's script).
 - **Q280. The devices cast no shadow** (AP-19; SU-05). Each tablet's and
   foldable's picture had two soft shadows; the record keeps its one
   shadow for what floats. Meanwhile: none, the devices' own bezels
@@ -3348,6 +3368,12 @@ Entered by the run:
   simple-icons'. Meanwhile: unchanged, since the markup is BDR's and the
   board's `page.js` writes the same. Recommendation: for BDR, in one /apps
   PR with `page.js` in step.
+  **BDR** (2026-11-29, on PR #736): fix the callouts' headings, the
+  seasons' tabs, and the store logos; leave the typed arrows for now.
+  BDR adds: “I lean toward the arrows for non-button non-paragraph-laid
+  links” (thin underlines were the other idea), which is BDR's second
+  Checkpoint B note again, for BVJ. The three fixes are open (AP-25,
+  AP-26), with `page.js` in step.
 - **Q283. Home's red panel when its button is pointed at** (CO-08, KT-05).
   White words on “Listen now” fall to 4.3:1 when pointed at and 3.9:1
   while pressed (the kit's tinted fill is white at 16% and 22% there); the
@@ -3917,7 +3943,8 @@ with its last commit when done; never delete a line.
   comes back and the place line staying at the top, d3b4a9a0; /about's
   line, the glossary's contents line, with a press in the line keeping
   the header as it is, 07bc59e9; /apps under the mirror's new principle,
-  af7be978, with its way to App support, f7fe42b9; /read as the Read
+  af7be978, with its way to App support, f7fe42b9, and BDR's answers of
+  2026-11-29 (Easter's gold and the carousel's one pass), 9aadd4f1; /read as the Read
   page with the books, 516d168a; the Read page's three panes (BVJ's
   message of 2026-11-29), f74d6e3b, with Q294 to Q303. Still to build: the
   tray's headings and Justify's unavailable look, the “left aligned”

@@ -1630,7 +1630,7 @@ record's rules as they meet /apps. They supersede BP-11.
 | AP-13 | The grays are the ink at 78 and 66 percent; the page, the tint, and the hairline are the site's | 7 | No color in `apps-site.css` but tokens | built (af7be978) |
 | AP-14 | Night is the site's (NI-01): /apps' night page, bands, and cards come from the tokens | 7 | /apps at night: no seam at the header or the footer | built (af7be978): Q161 is superseded |
 | AP-15 | The season colors and bands are the iOS app's, the page's own design, and stay in the mirror | 7 | `test/apps-studio.test.js`; CO-08's grep | held (af7be978) |
-| AP-16 | Words on a band reach 4.5:1 | 7 | The apps test: white on each band by day and by night, at rest and under a pointed season's wash | built (af7be978) but Easter's gold by day, 3.8:1, BDR's color (Q278) |
+| AP-16 | Words on a band reach 4.5:1 | 7 | The apps test: white on each band by day and by night, at rest and under a pointed season's wash | built (af7be978); Easter's band by day is BDR's web gold, `#946F00` (Q278, 9aadd4f1): 4.6:1 at rest, 3.9:1 under a pointed season's wash, by BDR's choice |
 | AP-17 | One spacing scale (SZ-12): the page's private steps go, and it reads each site's | 7 | `test/featherboa-spacing.test.js` over the mirror, each value that places a box named | built (af7be978): `--space-8` is now the site's 64 |
 | AP-18 | Two corners (SU-04): a card's is the floating 10, a control's the pressed 6 | 7 | The apps test; the kit's own | built (af7be978): the callouts, the carousel's card, and the comparison's columns take `--apps-radius-card`; the app icons' corners and the devices' 18px are the pictures' own |
 | AP-19 | One shadow, for what floats (SU-05): the devices' pictures cast none | 7 | Computed `filter` on a device's picture | built (af7be978) (Q280) |
@@ -1639,11 +1639,11 @@ record's rules as they meet /apps. They supersede BP-11.
 | AP-22 | A view uses filled once: App Store filled, Google Play tinted | 7 | The hero's and the closing section's pairs at 1440 and 390 | built (af7be978) (Q277) |
 | AP-23 | Pointed at is one step stronger, at once (KT-05, MO-01) | 7 | `test/featherboa-motion.test.js` | built (af7be978): the links' fade and the buttons' transitions left with their rules |
 | AP-24 | Links are deep green, underlined when pointed at | 7 | Computed color of a link in /apps' body | built (af7be978): `.apps a` left the mirror |
-| AP-25 | Brands' marks from simple-icons | 7 | The Apple and Android marks' paths; `board/page.js` in step | open: BDR's markup (Q282) |
-| AP-26 | The seasons are tabs: they change what the stage shows | 7 | A tablist with the arrow keys; `page.js` in step | the kit's tab look built (af7be978); still buttons with `aria-pressed` in a list, BDR's markup (Q282) |
+| AP-25 | Brands' marks from simple-icons | 7 | The Apple and Android marks' paths; `board/page.js` in step | open: BDR asked for the fix (Q282, 2026-11-29) |
+| AP-26 | The seasons are tabs: they change what the stage shows | 7 | A tablist with the arrow keys; `page.js` in step | the kit's tab look built (af7be978); still buttons with `aria-pressed` in a list: BDR asked for tabs (Q282, 2026-11-29) |
 | AP-27 | The seasons take the kit's target and corner, white on their band | 7 | Measured at 1440 and 390; contrast on every band | built (af7be978): `kit-tab`, the kit's inks pinned to white on their row |
 | AP-28 | Four speeds, one curve (MO) | 7 | The apps test: the carousel's transitions read `--apps-dur-*` and `--apps-ease` | built (af7be978): its crossfade at Settled, its change of season at Large |
-| AP-29 | Nothing loops (MO-07) | 7 | The carousel rests after the decided passes; a keyboard can stop it | open (Q279) |
+| AP-29 | Nothing loops (MO-07) | 7 | The carousel rests after the decided passes; a keyboard can stop it | built (9aadd4f1): one pass, then rest (Q279, BDR); a press or keyboard focus on a season ends it |
 | AP-30 | Emphasis is each site's; the comparison's note is upright | 7 | Computed `font-style` | built (af7be978) |
 | AP-31 | Dead rules go | 7 | No rule left for markup that is gone | built (af7be978): `.btn--soon`, `.hero__beta`, `.apps .greek`, and the unread tokens |
 | AP-32 | Night in both selectors | all (1) | `test/featherboa-css-rules.test.js`, which now reads the mirror and `apps-site.css` | held (af7be978) |
