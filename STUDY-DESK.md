@@ -6395,7 +6395,9 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      **Researched** (2026-11-30, `STUDY-DESK-LEGAL-RESEARCH.md`): every
      question has its sources and one recommendation. Three of them change
      a recorded decision, and BVJ took the pick on each (2026-11-30).
-     The pages are SK5's, not started.
+     The pages are SK5's, not started. Apart from the pages, question 7's
+     signed note is BVJ's own to do: BVJ chose “Version C” (2026-11-30,
+     under “Decisions”), and it is drafted and not signed.
    - **Audit 9's gates** (`STUDY-DESK-AUDIT-9.md`, “Findings by area,” the
      rows marked “gate”), each fixed or with its line above: SEC9-4 is the
      policy's, and LP9b-5 is Turnstile's.
@@ -8937,6 +8939,52 @@ split itself is still a proposal BVJ worked within but hasn't confirmed.
   values, so themes, print and contrast decide how they look, and a
   reader's accessibility font still wins on screen. Left out: images and
   tables. The set can grow later but never shrink.
+
+### 2026-11-30 (who owns the published text: “Version C”)
+
+**The legal research's item 7, the signed note**
+(`STUDY-DESK-LEGAL-RESEARCH.md`, section 7, recommendation 2; research, not
+legal advice). BVJ plans to leave the LIT to the Collective and had thought
+about giving it now, so Claude set out three versions: A, keep the
+copyright and leave it to the Collective by will; B, assign it to the
+Collective now; and C, A's pieces, all done now. **BVJ chose “Version C.”**
+It has four parts:
+
+1. **BVJ keeps the copyright.** The license on `/read` stays BVJ's to
+   give, and section 7's sentence for `/terms/` holds as written.
+2. **The Collective gets a lasting written permission to publish, now**:
+   the signed note, kept with LSC's papers. It is a nonexclusive license
+   and transfers nothing. The Collective may publish the LIT on the website
+   and in the apps, may pass the permission on to whoever publishes each
+   app (who that is stays BDR's to say: `STUDY-DESK-FOR-THE-APPS.md`, ask
+   25, 8) and to readers on `/read`'s terms, and BVJ can't revoke it.
+3. **BVJ leaves the copyright to the Collective by will**, together with
+   what publishes the LIT: the names and the emblem, the site's code, the
+   domain, and the accounts. If the Collective no longer exists, it goes to
+   the nonprofit that took over its work, or to one that will keep the LIT
+   free to read on the same terms.
+4. **BVJ signs a durable power of attorney**, so that someone can act for
+   the LIT if BVJ can't.
+
+**Who wrote what** (BVJ, the same day; the fact section 7 left to BVJ):
+BVJ wrote all of the published content, which is the translation, the
+footnotes, the book introductions, the glossary, and the articles. So no
+one else signs the note. Site copy is mixed (BVJ's, BDR's, and Claude's at
+BVJ's direction) and is outside the license's list.
+
+**Why the will matters most.** 17 U.S.C. 203 lets an author, or after the
+author's death the spouse and children, end a grant made during life 35 to
+40 years after it, whatever was agreed, but not a gift made by will. And a
+written, signed nonexclusive license holds against a later transfer of the
+copyright (17 U.S.C. 205(e)), which is why the permission is a signed note.
+
+**Where it stands.** A Fable session drafted the note, the will's clauses
+for the LIT, and the power of attorney on 2026-11-30, with what the law of
+BVJ's state asks of each. **Nothing is signed.** The Collective's board
+approves the note without BVJ's vote, and its secretary signs for it. The
+drafts, and every personal detail in them, are BVJ's private papers and
+never go in this repository. No page changes by this: SK5 writes section
+7's sentence as planned.
 
 ### 2026-11-30 (four yeses: draft 3's other picks, a waiting request, an exact tie, and Android's address for Apple)
 
