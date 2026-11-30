@@ -15,7 +15,7 @@ import assert from "node:assert/strict";
 
 import { assembleChapter } from "../src/lib/anchor-core.mjs";
 import { createRecord, validateRecord } from "../src/lib/desk-records.mjs";
-import { createCollection, headingMember, itemMember, passageMember, ruleMember } from "../src/lib/desk-collections.mjs";
+import { collectionRows, createCollection, headingMember, itemMember, passageMember, ruleMember } from "../src/lib/desk-collections.mjs";
 import { SHEET_LIMITS } from "../src/lib/desk-sheet-format.mjs";
 import { noteHtml } from "../src/lib/desk-sheet-from-notes.mjs";
 import { keyTermsPlacement, readingPart, templateModules } from "../src/lib/desk-sheet-templates.mjs";
@@ -204,7 +204,7 @@ test("notes and pinned footnotes become the parts “+ From my notes…” makes
   const g = gloss();
   const c = collectionOf([item(q), item(n), item(p), item(g)]);
   const got = convert(c, [q, n, p, g, c], null, { lines: 5 });
-  assert.deepEqual(show(got.parts), ["T John 3:14 First.Second.", "Q John 3:15 Why the serpent?", "T John 3:16 Or “world.”", "T Glossary: Hupotasso No verse here."]);
+  assert.deepEqual(show(got.parts), ["T From my notes · John 3:14 First.Second.", "Q John 3:15 Why the serpent?", "T John 3:16 Or “world.”", "T From my notes · Glossary: Hupotasso No verse here."]);
   assert.equal(got.parts[0].html, noteHtml(n));
   assert.equal(got.parts[1].lines, 5);
   assert.equal(got.parts[1].answer, "");
@@ -231,7 +231,7 @@ test("a heading is an <h2> that a template never takes for its Reading part", ()
   const n = note("romans", 8, 1);
   const c = collectionOf([heading("Reading"), item(n), heading(""), heading("Discussion")], "mine");
   const got = convert(c, [n, c]);
-  assert.deepEqual(show(got.parts), ["# Reading", "T Romans 8:1 A thought.", "# Discussion"]);
+  assert.deepEqual(show(got.parts), ["# Reading", "T From my notes · Romans 8:1 A thought.", "# Discussion"]);
   assert.equal(readingPart({ modules: got.parts }), null, "no part of the block is the reading");
   assertValid(got.parts);
 
@@ -327,9 +327,9 @@ test("a sheet is skipped, named in a Leader only line where it sat, and returned
   const c = collectionOf([item(n1), item(s1), item(n2), item(s2), item(s3)], "mine");
   const got = convert(c, [s1, s2, s3, n1, n2, c]);
   assert.deepEqual(show(got.parts), [
-    "T John 3:14 Before.",
+    "T From my notes · John 3:14 Before.",
     "L Also in this collection: the sheet “Advent week 1.”",
-    "T John 3:15 After.",
+    "T From my notes · John 3:15 After.",
     "L Also in this collection: an untitled sheet.",
     "L Also in this collection: the sheet “Why Advent?”",
   ]);
@@ -385,7 +385,7 @@ test("adding the same collection to the same sheet twice adds nothing the second
     "T Bookmark “Hope,” labeled Advent",
     "L Also in this collection: the sheet “Advent week 1.”",
     "# Week 2",
-    "T John 3:14 A thought.",
+    "T From my notes · John 3:14 A thought.",
     "T John 3:16 Bookmark “Again”",
     "P romans 8:1",
   ]);
@@ -397,7 +397,7 @@ test("adding the same collection to the same sheet twice adds nothing the second
   const n2 = note("romans", 8, 2, "New since.");
   const grown = { ...c, members: [...c.members, item(n2)] };
   const third = convert(grown, [...records, n2], sheet);
-  assert.deepEqual(show(third.parts), ["# Week 2", "T Romans 8:2 New since."]);
+  assert.deepEqual(show(third.parts), ["# Week 2", "T From my notes · Romans 8:2 New since."]);
 });
 
 /* ── Whole verses ────────────────────────────────────────────────────── */
@@ -460,7 +460,7 @@ test("a passage and its lines never split at the 300-part limit; the block stops
   // Room for 3: the note fits, the group of three doesn't, and nothing after it is added.
   const existing = filler(SHEET_LIMITS.modules - 3);
   const got = convert(c, records, { modules: existing });
-  assert.deepEqual(show(got.parts), ["T John 3:14 A thought."]);
+  assert.deepEqual(show(got.parts), ["T From my notes · John 3:14 A thought."]);
   assert.deepEqual([got.added, got.alreadyOn, got.leftOut, got.limit], [1, 0, 3, "parts"]);
   assertValid(got.parts, existing);
 
@@ -472,7 +472,7 @@ test("a passage and its lines never split at the 300-part limit; the block stops
   // A heading is never left last when what follows it didn't fit.
   const mine = collectionOf([item(n), heading("Week 2"), item(h), item(b)], "mine");
   const cut = convert(mine, [n, h, b, mine], { modules: filler(SHEET_LIMITS.modules - 2) });
-  assert.deepEqual(show(cut.parts), ["T John 3:14 A thought."]);
+  assert.deepEqual(show(cut.parts), ["T From my notes · John 3:14 A thought."]);
   assert.equal(cut.leftOut, 2);
 
   // A full sheet takes nothing.
@@ -492,7 +492,7 @@ test("the sheet's size is a limit too, and a group never splits there either", (
   const big = makeModule("text", { html: `<p>${"y".repeat(SHEET_LIMITS.bytes - baseBytes - 2048 - 2800)}</p>` });
   const sheet = { ...base, modules: [big] };
   const got = collectionSheetParts(c, records, sheet, { chapters: new Map([[chapterKey("john", 3), long]]), contentVersion: VERSION });
-  assert.deepEqual(show(got.parts), ["T John 3:14 A thought."]);
+  assert.deepEqual(show(got.parts), ["T From my notes · John 3:14 A thought."]);
   assert.deepEqual([got.added, got.leftOut, got.limit], [1, 1, "size"]);
   assertValid(got.parts, [big]);
 });
@@ -504,4 +504,36 @@ test("nothing to make from nothing", () => {
   // A record in the trash, or gone, isn't shown on the page, so it isn't on the sheet either.
   const gone = collectionOf([itemMember("missing", { id: nextId() })]);
   assert.deepEqual(convert(gone, [gone]).parts, []);
+});
+
+/* ── The rows chosen in a collection's tab beside a sheet (ST-45) ────── */
+
+test("only the rows chosen become parts, in the collection's order, and only their chapters are read", () => {
+  const h = highlight("john", 3, 16);
+  const n = note("romans", 8, 1);
+  const week = heading("Week 2");
+  const c = collectionOf([passage("john", 3, 14), item(h), week, item(n)], "mine");
+  const records = [h, n, c];
+  const { rows } = collectionRows(c, records);
+  const key = (pick) => rows.find(pick).key;
+  const chosen = [key((r) => r.type === "record" && r.record.id === n.id), key((r) => r.type === "heading")];
+  const got = convert(c, records, null, { only: chosen });
+  assert.deepEqual(show(got.parts), ["# Week 2", "T From my notes · Romans 8:1 A thought."]);
+  assertValid(got.parts);
+  // A highlight alone is its passage and its line.
+  const one = convert(c, records, null, { only: [key((r) => r.type === "record" && r.record.id === h.id)] });
+  assert.deepEqual(show(one.parts), ["P john 3:16", "T Highlighted yellow"]);
+  // Nothing chosen makes nothing; a key the collection doesn't show is ignored.
+  assert.deepEqual(convert(c, records, null, { only: [] }).parts, []);
+  assert.deepEqual(convert(c, records, null, { only: ["no-such-row"] }).parts, []);
+  assert.deepEqual(collectionChapters(c, records, { only: [key((r) => r.type === "passage")] }), [{ bookKey: "john", chapter: 3 }]);
+  assert.deepEqual(collectionChapters(c, records, { only: chosen }), []);
+});
+
+test("a note put on the sheet before ST-47, its reference alone in bold, is held and not added again", () => {
+  const n = note("john", 3, 14);
+  const c = collectionOf([item(n)]);
+  const sheet = { modules: [makeModule("text", { html: "<p><strong>John 3:14</strong> A thought.</p>" })] };
+  const got = convert(c, [n, c], sheet);
+  assert.deepEqual([got.parts, got.alreadyOn], [[], 1]);
 });

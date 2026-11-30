@@ -257,6 +257,31 @@ a switch change, the key's sheet name follows the title in place, and the
 notice changes its words in place and hides the lines it no longer needs.
 `test/desk-sheet-page-paper-dom.test.js` holds each to the paper's own.
 
+## Parts a tab beside offers
+
+**A tab beside the sheet puts parts on through the editor's
+`putParts(offer, { before })`** (Phase 11e; ST-45, ST-46; the Collection
+tab, `src/scripts/desk/collections/CLAUDE.md`, "The Collection tab beside
+a sheet"). An offer is `{ ready, parts(sheet, ready), said, none, done }`
+(`sheet-offers.js`), and its parts are made inside the editor's one
+`change`, over the sheet as saved, so nothing put on meanwhile goes on
+twice and one Ctrl+Z takes them all back. With no `before` (a button) they
+land after the part chosen on the page (`sheetCards.chosen()`), else at the
+end; a drop gives `before`, the part they go before, or null for the end.
+The last part added is chosen, so the next lands after it, and focus stays
+in the tab; when none can go on, `offer.none` says why on the undo bar.
+**A drag carries a token, never the parts** (`OFFER_TYPE`, `holdOffer`,
+`takeOffer`), since a page reads a drag's data only at its drop, and it
+sets no `text/plain`, so a drop anywhere else puts nothing down.
+**`sheetCards.wireOffers(page)` hears it in the capture phase**,
+registered before the page's layout (`sheet-page-layout.js`) and any
+part's editor: it shows the green line a card's drag shows
+(`.desk-sheet__drop`) and stops the drop there
+(`stopImmediatePropagation`), so the layout never holds a part for it and
+no part's words take it. A drag of anything else, or onto a page that
+can't be changed, passes by. A new tab that offers parts uses the same
+offer and token, never a drag of its own.
+
 ## The sheet editor runs on `document.execCommand`
 
 **The sheet editor runs on `document.execCommand`** (12 calls through
@@ -1401,7 +1426,11 @@ on a footnote were removed, E79), is in `src/scripts/desk/CLAUDE.md`.
   newest first, on a sheet with none) and turns the chosen ones into
   parts (a question note a `question`, any other note or a pinned
   footnote a `text`, a highlight a `passage`); nothing links a part
-  back to its record. The Sheets pane's "+ From my notes…" is the
+  back to its record. **A note's text opens “From my notes · Luke 3:8”**
+  in bold (Phase 11e, ST-47; `noteHtml`), a question's and a pinned
+  footnote's with the reference alone; a note put on before ST-47, headed
+  by its reference alone, is still found on the sheet (`noteForms`,
+  `textOnSheet`), so it is never offered or added twice. The Sheets pane's "+ From my notes…" is the
   chooser (`openFromNotes`), adding the checked ones in one change
   (E62; BVJ, 2026-11-08). Items already on the sheet can't be checked, and
   the Add handler drops them again over the saved sheet (`notAlreadyOn`,

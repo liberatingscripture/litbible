@@ -1470,6 +1470,15 @@ async function start() {
     onGreekDraft: openDraftGreek,
     // The Notebook's place, from the Notes tab's "All 128 in the Notebook" (Phase 10).
     showNotebook: () => goToPlace({ kind: "notebook" }, { focus: true }),
+    // A sheet's place: its sheet, and the editor its own pane holds (null
+    // until drawn), which a Collection tab beside it adds to (Phase 11e).
+    sheetHere: () => {
+      const p = here();
+      if (p?.kind !== "sheet" || !p.id) return null;
+      return { id: p.id, editor: own?.kind === "sheet" && own.shows() === p.id ? own.editor : null };
+    },
+    // A collection's place, from its tab's "Open Wilderness" (ST-43).
+    showCollection: (id) => goToPlace({ kind: "collection", id }, { focus: true }),
   };
 
   // ---- the places (Phase 9d) ----

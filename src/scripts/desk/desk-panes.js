@@ -23,9 +23,10 @@
 //   question and the tab of results chosen (Q211; the pane's `getSearch`
 //   and `setSearch`).
 // - beside a sheet (Phase 9d), a Sheet tab is another sheet to copy from
-//   (sheets/sheet-pane.js) and a Collection tab a collection
-//   (collections/collection-pane.js), each showing the record the tab keeps
-//   (`pane.record`), and keeping the one chosen in it (`pane.setRecord`).
+//   (sheets/sheet-pane.js), keeping the one chosen in it (`pane.setRecord`),
+//   and a Collection tab a collection's rows to put on the sheet
+//   (collections/collection-beside.js; Phase 11e), each showing the record
+//   the tab keeps (`pane.record`).
 // Sheets and collections are places of their own (ST-65, Phase 9d), whose
 // own panes are place-pane.js's; the Notebook place's is its list
 // (notebook-list.js, Phase 10).
@@ -49,7 +50,7 @@ import { openNoteEditor } from "./note-editor.js";
 import { createPassageBar } from "./passage-bar.js";
 import { createSearchPane } from "./search-pane.js";
 import { createSheetPane } from "./sheets/sheet-pane.js";
-import { createCollectionPane } from "./collections/collection-pane.js";
+import { createCollectionBeside } from "./collections/collection-beside.js";
 import { createGreekTab } from "./tab-greek.js";
 import { createMineTab } from "./tab-mine.js";
 import { onDeskChapters } from "./page.js";
@@ -471,26 +472,25 @@ function mountSheet(body, env, pane) {
 }
 
 /**
- * A collection beside a sheet (Phase 9d; Phase 11 draws it as the record
- * does): the Collections pane at the collection the tab keeps, its passages
- * moving the LIT tab, a sheet in it opening that sheet's place, and its
- * "From My Notes" showing Notes beside the sheet.
+ * A collection beside a sheet (Featherboa's Phase 11e; ST-42 to ST-48):
+ * collections/collection-beside.js at the collection the tab keeps, its rows
+ * chosen and put on the place's sheet (`env.sheetHere`, the sheet's editor),
+ * by its foot bar or a drag onto the page, and "Open Wilderness" going to the
+ * collection's place (`env.showCollection`). It tends nothing: ordering,
+ * removing, and renaming are the place's.
  */
 function mountCollection(body, env, pane) {
-  const view = createCollectionPane({
+  body.classList.add("desk-pane__body--fill");
+  const view = createCollectionBeside({
     store: env.store,
     ctx: env.ctx,
     paneId: pane.id,
     getCollection: () => pane.record?.() ?? null,
-    setCollection: (id) => {
-      if (id) pane.setRecord?.(id);
-    },
-    showPassage: env.showPassage,
-    showSheet: env.showSheet,
-    showMine: env.showMine,
+    sheetHere: env.sheetHere,
+    showCollection: env.showCollection,
   });
   body.append(view.el);
-  return { show: (id, options) => view.show(id, options), destroy: () => view.destroy() };
+  return { focus: () => view.focus(), destroy: () => view.destroy() };
 }
 
 function mountSearch(body, env, pane) {

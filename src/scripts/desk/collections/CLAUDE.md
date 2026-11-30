@@ -256,10 +256,9 @@ keep:
 
 `collection-pane.js` is the pane: `createCollectionPane`. On /study since
 Phase 9d it is a collection's own pane (`place-pane.js`;
-`src/scripts/desk/CLAUDE.md`, rule 18), and a tab beside a sheet, which
-the sheet's place keeps when it was opened from the collection
-(`mountCollection` in `desk-panes.js`, the tab's record handed in as
-`getCollection` and `setCollection`). It is the views' host with
+`src/scripts/desk/CLAUDE.md`, rule 18) and the lists' place; beside a
+sheet the collection is a tab of its own since Phase 11e (this file's "The
+Collection tab beside a sheet"). It is the views' host with
 the pane's id as `idSuffix`, and keeps what only a pane has:
 
 - **References are jumps** (decision 29): a passage or a record goes to
@@ -318,6 +317,51 @@ the pane's id as `idSuffix`, and keeps what only a pane has:
 
 Test: `test/desk-collections-pane.test.js`; a collection's place is in
 `test/desk-study.test.js`.
+
+## The Collection tab beside a sheet (Phase 11e)
+
+`collection-beside.js` (`createCollectionBeside`) is the collection in a
+sheet's place (ST-38, ST-42 to ST-48; `SITE-FEATHERBOA.md`, "What each
+place shows beside it"), mounted by `mountCollection` in `desk-panes.js`
+with the tab's record as `getCollection`, and desk-page.js's `sheetHere`
+(the place's sheet and its editor, null until drawn) and `showCollection`
+(the collection's place). **The tab is for using the collection, and its
+place for tending it** (ST-42, ST-48): it orders, removes, and renames
+nothing, and a new command that changes the collection goes in the place.
+
+- **Its first line says how the two meet** (ST-43; queue Q363), “The
+  collection this sheet is in” or “A collection this sheet isn’t in”
+  (`LEDE_IN`, `LEDE_OUT`), over “Open Wilderness,” the place's link, a
+  plain click opening it in this tab (`follow`).
+- **Its rows are the collection's** (ST-44): `collectionRows`, in its own
+  order, drawn as the Notebook's rows (the `.desk-nb__` rules in
+  `desk-panes.css`), Bible order's “Sheets” and By type's groups as the
+  Notebook's group headings, My order's headings as rows. A passage's words,
+  and a bookmark's or a quoteless highlight's verses, are one plain line
+  (`plainWords`, no verse numbers or footnote letters), cut at three lines.
+  This sheet's row shows, unavailable: the arrows reach it, and nothing
+  chooses or drags it.
+- **Choosing is the Notebook's** (`desk-choose.mjs`; ST-45), and moves no
+  other tab. The foot bar is the Search tab's (`.desk-stab__pickbar`),
+  “2 chosen · Clear · Add to sheet,” Add to sheet unavailable with its
+  reason while the page's editor isn't there or the sheet is a newer
+  format's.
+- **What is chosen goes on through the page's editor** (ST-45, ST-46;
+  `src/scripts/desk/sheets/CLAUDE.md`, “Parts a tab beside offers”): the
+  tab hands it an offer whose parts `collectionSheetParts` makes, with
+  `only` set to the rows taken, over the sheet as saved, in the editor's one
+  change, so nothing the sheet holds goes on twice and one undo takes them
+  back. A note goes on headed “From my notes · Luke 3:8” (ST-47); another
+  sheet as the Leader only line naming it (queue Q364), which the undo bar
+  says, as it says what didn't fit. A row dragged takes the chosen rows when
+  it is one of them, else itself alone.
+- **It never takes a node out of the page while the reader types** (SH-39):
+  the page's sheet saves as they type, so a change to it alone sets this
+  sheet's row's name in place (`syncSelf`). Any other change draws the tab
+  again 60 ms later, and a draw finding the same rows replaces only those
+  whose words changed (`data-sig`).
+
+Test: `test/desk-collection-beside-dom.test.js`.
 
 ## Rules this step settled, and why
 

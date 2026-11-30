@@ -9,7 +9,9 @@
 // and whether it can be changed, the open passage form, the moves and the
 // removal, the gap's menu and the line on a part changed in another tab.
 // What each kind of part holds is part-cards.js (`cardBody`, `cardTools`),
-// given the editor's `cardHost`.
+// given the editor's `cardHost`. A tab beside the sheet offers parts by a
+// drag (`wireOffers`, Featherboa's Phase 11e: a collection's rows), which
+// the page shows with the same green line a card's drag does.
 //
 // No module imports sheet-editor.js (LG8-6), so what both need lives here:
 // `TYPE_NAMES` and `headingOf`.
@@ -20,6 +22,7 @@ import { movedUnderReader } from "../../../lib/desk-sheet-tabs.mjs";
 import { passageLabel, passageReference } from "../../../lib/desk-sheet-passages.mjs";
 import { buttons, make } from "../dom.js";
 import { cardBody, cardTools, promptOf } from "./part-cards.js";
+import { offerHeld, takeOffer } from "./sheet-offers.js";
 import { setTip } from "../../tip.js";
 
 const button = buttons("desk-sheet__btn");
@@ -98,11 +101,13 @@ function roomForBar(cardEl) {
  *   remove: (id: string, name: string) => void,
  *   openInsertMenu: (button: HTMLElement, m: object, called: string) => void,
  *   showConflict: (card: object, m: object, from: string) => void,
+ *   putOffer?: (offer: object, before: string | null) => unknown,
  * }} host
  *   `cards` is the editor's map of part id to card ({ el, inst, name, json,
  *   head, fixed, setHead, setPosition, conflict, theirs }), which this fills
  *   and empties; `worked` hears the part last focused or pressed; `moveTo` is
- *   a drop's new place; `forgetForm` drops the passage form when its card goes.
+ *   a drop's new place; `forgetForm` drops the passage form when its card goes;
+ *   `putOffer` takes what a tab beside drops on the page (`wireOffers`).
  */
 export function createSheetCards(host) {
   const { cards, cardHost, idSuffix } = host;
@@ -445,14 +450,7 @@ export function createSheetCards(host) {
     let dragging = null;
     const marker = make("div", "desk-sheet__drop");
     marker.setAttribute("aria-hidden", "true");
-    const indexAt = (y) => {
-      const items = [...el.querySelectorAll(":scope > .desk-sheet__module")];
-      for (let i = 0; i < items.length; i++) {
-        const r = items[i].getBoundingClientRect();
-        if (y < r.top + r.height / 2) return { i, before: items[i] };
-      }
-      return { i: items.length, before: null };
-    };
+    const indexAt = (y) => indexIn(el, y);
     el.addEventListener("dragstart", (e) => {
       const card = e.target.closest?.(".desk-sheet__module");
       if (!card || !card.draggable) return;
@@ -487,5 +485,77 @@ export function createSheetCards(host) {
     el.addEventListener("dragend", end);
   }
 
-  return { makeList, draw, syncGapStop, settled, clear, choose, list: () => list };
+  // ---- parts offered by a tab beside (Phase 11e; ST-46) ----
+
+  /**
+   * A drag from a tab beside the sheet (a collection's rows;
+   * sheets/sheet-offers.js) over `zone`, the page: the green line shows
+   * where its parts land, between the parts, and a drop hands the offer to
+   * the editor (`host.putOffer`, before the part under the line, or at the
+   * end). Heard in the capture phase and stopped there, so the page's layout
+   * never holds a part for it and a part's own editor never takes it for
+   * words. A drag of anything else, or onto a page that can't be changed,
+   * passes by.
+   */
+  function wireOffers(zone) {
+    const marker = make("div", "desk-sheet__drop");
+    marker.setAttribute("aria-hidden", "true");
+    const takes = (e) => Boolean(list) && !host.readOnly() && offerHeld(e.dataTransfer);
+    const place = (y) => {
+      const { before } = indexIn(list, y);
+      if (before) {
+        if (marker.nextSibling !== before) list.insertBefore(marker, before);
+      } else if (list.lastElementChild !== marker) list.append(marker);
+    };
+    zone.addEventListener(
+      "dragenter",
+      (e) => {
+        if (takes(e)) e.preventDefault();
+      },
+      true,
+    );
+    zone.addEventListener(
+      "dragover",
+      (e) => {
+        if (!takes(e)) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "copy";
+        place(e.clientY);
+      },
+      true,
+    );
+    zone.addEventListener("dragleave", (e) => {
+      if (!marker.isConnected || (e.relatedTarget && zone.contains(e.relatedTarget))) return;
+      marker.remove();
+    });
+    zone.addEventListener(
+      "drop",
+      (e) => {
+        if (!takes(e)) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        const offer = takeOffer(e.dataTransfer);
+        const { before } = indexIn(list, e.clientY);
+        marker.remove();
+        if (offer) host.putOffer?.(offer, before?.dataset.moduleId ?? null);
+      },
+      true,
+    );
+  }
+
+  return { makeList, draw, syncGapStop, settled, clear, choose, chosen: () => chosen, wireOffers, list: () => list };
+}
+
+/**
+ * Where a drop at `y` (the window's pixels) lands among a list's parts: the
+ * index among them and the part it goes before, or null for after the last.
+ * The line between two parts is each part's middle.
+ */
+function indexIn(el, y) {
+  const items = [...el.querySelectorAll(":scope > .desk-sheet__module")];
+  for (let i = 0; i < items.length; i++) {
+    const r = items[i].getBoundingClientRect();
+    if (y < r.top + r.height / 2) return { i, before: items[i] };
+  }
+  return { i: items.length, before: null };
 }

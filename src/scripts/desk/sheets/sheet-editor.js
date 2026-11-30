@@ -134,7 +134,7 @@ import { createPagePaper } from "./sheet-page-paper.js";
 import { addEditor, editedElsewhere } from "./sheet-tabs.js";
 import { askContinue as askContinueView, showConflict as showConflictLine } from "./sheet-conflict.js";
 import { newerSheet } from "../../../lib/desk-sheet-tabs.mjs";
-import { showUndo } from "../undo-bar.js";
+import { showNotice, showUndo } from "../undo-bar.js";
 import { NOTEBOOK_UPGRADED } from "../store.js";
 import { busy, isBusy, redraw } from "../focus-keep.js";
 import { buttons, describe, make, setWords } from "../dom.js";
@@ -313,6 +313,65 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
       if (ok && target) target.after = mod.id;
       return ok && { message, again };
     },
+    /**
+     * Put on the parts a tab beside offers (Featherboa's Phase 11e; ST-45,
+     * ST-46; sheets/sheet-offers.js says what an offer is): made by
+     * `offer.parts` over the sheet as saved, inside the one change that adds
+     * them, so nothing another tab put on meanwhile goes on twice and one
+     * Ctrl+Z takes them all back. They land before the part `before` names
+     * (a drop between parts), at the end (`before` null: a drop under the
+     * last), or, with no `before` (a button), after the part chosen on the
+     * page, else at the end. The last part added is chosen, so the next
+     * lands after it; focus stays where it is. Resolves true when parts went
+     * on; when none can, `offer.none` says why on the undo bar.
+     */
+    putParts: async (offer, { before } = {}) => {
+      if (destroyed || !sheet || shared || readOnly || !canEdit(sheet) || !offer) return false;
+      const chapters = await offer.ready;
+      if (destroyed || !sheet || shared) return false;
+      const first = offer.parts(sheet, chapters);
+      if (!first.parts.length) {
+        showNotice(offer.none(first));
+        return false;
+      }
+      let made = first;
+      const ok = await change(
+        (s) => {
+          made = offer.parts(s, chapters);
+          let at = landing(s, before);
+          return made.parts.reduce((acc, m) => addModule(acc, m, at++, opCtx()), s);
+        },
+        {
+          announce: offer.said(first),
+          after: () => {
+            const last = made.parts[made.parts.length - 1]?.id ?? null;
+            if (last && cards.has(last)) {
+              lastModule = last;
+              sheetCards.choose(last);
+            }
+            cards.get(made.parts[0]?.id)?.el.scrollIntoView({ block: "nearest" });
+          },
+        },
+      );
+      if (ok && made.parts.length) offer.done?.(made);
+      // Another tab put the same on meanwhile: the sheet as saved took none.
+      else if (ok) showNotice(offer.none(made));
+      return ok && made.parts.length > 0;
+    },
+  };
+
+  /**
+   * Where offered parts land (`putParts`): before the part `before` names, at
+   * the end for `before` null, and with no `before` after the part chosen on
+   * the page (ST-45), else at the end. A part gone meanwhile means the end.
+   */
+  const landing = (s, before) => {
+    if (before === undefined) {
+      const at = s.modules.findIndex((x) => x.id === sheetCards.chosen());
+      return at >= 0 ? at + 1 : s.modules.length;
+    }
+    const at = before ? s.modules.findIndex((x) => x.id === before) : -1;
+    return at >= 0 ? at : s.modules.length;
   };
 
   // ---- saving ----
@@ -637,6 +696,8 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
     remove: removeCard,
     openInsertMenu,
     showConflict,
+    // Parts a tab beside offers by a drag, dropped before the part `before` names (or at the end).
+    putOffer: (offer, before) => me.putParts(offer, { before }),
   });
   let header = null;
   // Study's sheet's row (sheet-row.js), or null where the host has its own (`onDone`).
@@ -1071,6 +1132,9 @@ ${about.about}`;
     page.id = `deskSheetPage-${idSuffix}`;
     page.setAttribute("role", "tabpanel");
     page.dataset.copy = copy;
+    // A tab beside offers parts by a drag (ST-46): heard first, before the
+    // page's layout and a part's own editor hear the drop.
+    sheetCards.wireOffers(page);
     const pageHead = make("div", "desk-sheet__page-head");
     pageHead.append(titleInput, subtitleLine);
     // The head's bar shows while focus is in it, so no part stays chosen beside it.

@@ -108,7 +108,7 @@ import { COLORS } from "./desk-records.mjs";
 import { collectionRows } from "./desk-collections.mjs";
 import { labelMap, shownLabels } from "./desk-labels.mjs";
 import { SHEET_LIMITS, sanitizeSheetHtml } from "./desk-sheet-format.mjs";
-import { noteHtml, partsFor } from "./desk-sheet-from-notes.mjs";
+import { partsFor, textOnSheet } from "./desk-sheet-from-notes.mjs";
 import { passageFromRecord, passageFromVerses, passageReference } from "./desk-sheet-passages.mjs";
 import { readingPart } from "./desk-sheet-templates.mjs";
 import { makeModule } from "./desk-sheets.mjs";
@@ -129,16 +129,20 @@ const rangeKey = (p) => `${p.bookKey} ${p.chapter} ${p.verse} ${isInt(p.endVerse
 /**
  * The chapters a collection's parts need read first, each once, in Bible
  * order: those of its passages, bookmarks and highlights (rule bookmarks
- * included). A note's part doesn't need its chapter.
+ * included). A note's part doesn't need its chapter. `only` is
+ * `collectionSheetParts`'s: the rows chosen, by key.
  *
  * @param {object} collection a record of kind "collection"
  * @param {object[]} records the notebook's records
+ * @param {{ only?: Iterable<string> | null }} [opts]
  * @returns {{ bookKey: string, chapter: number }[]}
  */
-export function collectionChapters(collection, records) {
+export function collectionChapters(collection, records, { only = null } = {}) {
   const seen = new Set();
   const out = [];
+  const keep = only ? new Set(only) : null;
   for (const row of collectionRows(collection, records ?? [], { order: "bible" }).rows) {
+    if (keep && !keep.has(row.key)) continue;
     const x = row.type === "passage" ? row.member : row.type === "record" && (row.record.kind === "bookmark" || row.record.kind === "highlight") ? row.record : null;
     if (!onVerse(x)) continue;
     const key = chapterKey(x.bookKey, x.chapter);
@@ -270,17 +274,21 @@ const SIZE_MARGIN = 2048;
  * as a function of (bookKey, chapter) or a Map keyed by `chapterKey`, null
  * where it couldn't be read (the passage is then made without its comparison
  * copy, as "+ From my notes…" makes one). `lines` is a question's lines to
- * write on; `order` overrides the collection's own.
+ * write on; `order` overrides the collection's own. `only` (row keys, as
+ * `collectionRows` gives them) keeps those rows alone, in the same order: the
+ * rows chosen in a collection's tab beside a sheet (Featherboa's ST-45).
  *
  * @param {object} collection a record of kind "collection"
  * @param {object[]} records the notebook's records
  * @param {{ modules: object[] } | null} sheet
- * @param {{ chapters?: Function | Map<string, object> | null, contentVersion?: string | null, lines?: number, order?: string }} [opts]
+ * @param {{ chapters?: Function | Map<string, object> | null, contentVersion?: string | null, lines?: number, order?: string, only?: Iterable<string> | null }} [opts]
  * @returns {{ parts: object[], added: number, alreadyOn: number, leftOut: number, skippedSheets: { id: string, title: string }[], limit: null | "parts" | "size" }}
  */
-export function collectionSheetParts(collection, records, sheet, { chapters = null, contentVersion = null, lines = 3, order } = {}) {
+export function collectionSheetParts(collection, records, sheet, { chapters = null, contentVersion = null, lines = 3, order, only = null } = {}) {
   const list = Array.isArray(records) ? records : [];
-  const { rows } = collectionRows(collection, list, { order });
+  const keep = only ? new Set(only) : null;
+  const { rows: every } = collectionRows(collection, list, { order });
+  const rows = keep ? every.filter((row) => keep.has(row.key)) : every;
   const labels = labelMap(list.filter((r) => r?.kind !== "trash"));
   const chapterOf = lookup(chapters);
   const modules = Array.isArray(sheet?.modules) ? sheet.modules : [];
@@ -356,7 +364,7 @@ export function collectionSheetParts(collection, records, sheet, { chapters = nu
 
     if (r.kind === "note" || r.kind === "footnotePin") {
       if (r.kind === "footnotePin" && typeof r.footnote !== "string") continue;
-      if (held.texts.has(noteHtml(r))) {
+      if (textOnSheet(held.texts, r)) {
         statuses.push({ on: true });
         continue;
       }

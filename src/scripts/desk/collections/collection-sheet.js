@@ -46,10 +46,11 @@ const pickItems = (list) =>
  * @param {object} collection
  * @param {object[]} records the notebook
  * @param {(bookKey: string, chapter: number) => Promise<object | null>} chapterText
+ * @param {{ only?: Iterable<string> | null }} [opts] the rows chosen, by key (`collectionChapters`)
  */
-export async function readChapters(collection, records, chapterText) {
+export async function readChapters(collection, records, chapterText, { only = null } = {}) {
   const out = new Map();
-  for (const { bookKey, chapter } of collectionChapters(collection, records)) {
+  for (const { bookKey, chapter } of collectionChapters(collection, records, { only })) {
     try {
       out.set(chapterKey(bookKey, chapter), await chapterText(bookKey, chapter));
     } catch (_) {

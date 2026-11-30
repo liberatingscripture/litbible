@@ -841,3 +841,77 @@ html.desk-ws--moving * {
 .desk-nb__more-rows {
   align-self: flex-start;
 }
+
+/* ── A collection beside a sheet (collection-beside.js; Featherboa's Phase 11e) ── */
+/* The Collection tab in a sheet's place (ST-42 to ST-48): its first line,
+   then the collection's rows drawn as the Notebook's are (the .desk-nb__
+   rules above), and the Search tab's foot bar (.desk-stab__pickbar), which
+   stays at the pane's foot while the rows scroll. */
+.desk-cbeside {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.desk-cbeside__body {
+  position: relative; /* a hidden label below the fold stays clipped */
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-3);
+}
+
+/* "The collection this sheet is in" over "Open Wilderness" (ST-43). */
+.desk-cbeside__head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.desk-cbeside__head[hidden] {
+  display: none;
+}
+
+.desk-cbeside__lede {
+  margin: 0;
+  font-family: var(--font-control);
+  font-size: calc(var(--size-small-label) * var(--desk-ui, 1));
+  font-weight: 600;
+  color: rgba(var(--color-text-rgb), var(--text-2-alpha));
+}
+
+.desk-cbeside__open {
+  font-family: var(--font-control);
+  font-size: calc(var(--size-label) * var(--desk-ui, 1));
+  font-weight: 600;
+}
+
+/* Rows outside a group (My order's) lie as close as a group's do; a group
+   stands apart from what is around it. */
+.desk-cbeside__list {
+  gap: var(--space-1);
+}
+
+.desk-cbeside__list > .desk-nb__section:not(:first-child),
+.desk-cbeside__list > .desk-nb__section + * {
+  margin-top: var(--space-3);
+}
+
+/* A row drags onto the page (ST-46), as a sheet part's head does; this
+   sheet's own row is the kit's unavailable row. */
+.desk-cbeside__row[draggable="true"] {
+  cursor: grab;
+}
+
+/* A heading of the collection's own order, in the headings' face. */
+.desk-cbeside__heading {
+  font-family: var(--font-display);
+  font-weight: 500;
+  line-height: var(--leading-subhead);
+}
