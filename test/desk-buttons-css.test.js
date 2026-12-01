@@ -18,6 +18,7 @@ import { allNames, namesOf } from "../scripts/lib/kit-lists.mjs";
 const read = (f) => readFileSync(new URL(`../src/styles/${f}`, import.meta.url), "utf8");
 const desk = read("desk.css");
 const search = read("desk-search.css");
+const greek = read("desk-greek.css");
 const kit = read("kit.css");
 
 /** Asserts each name is one of a level's names in kit.css. */
@@ -43,7 +44,6 @@ const FILLED = [
 const TINTED = [
   ".desk-pin", // Pin, on when pinned (E159)
   ".desk-mine__label", // label chips
-  ".desk-greek__show-sources",
   ".desk-sheet__chip", // a sheet's blank chips
   ".desk-gather__go", // /search's head rows: one to a group, and a page shows several
   '.desk-swatch[data-choice="all"]', // the color filters' "All", a chip with words
@@ -62,11 +62,6 @@ const PLAIN = [
   // (notes-margin.js), so they are in no list.
   ".desk-mine__add",
   ".desk-editor__cancel",
-  ".desk-greek__goto",
-  ".desk-greek__back",
-  ".desk-greek__retry",
-  ".desk-greek__choices-more",
-  ".desk-greek__hits-more",
   ".desk-dp__retry",
   '.desk-sheet__btn:not(.desk-sheet__btn--primary, [data-focus-key^="delete"])', // E121's Cancel among them
   ".desk-tour__back",
@@ -88,7 +83,7 @@ const DANGER = [
 // A command, a template, a sheet to add to, a print: each a list row.
 const ROW = [".desk-cmds__row", ".desk-command", ".desk-sheet__from-item", ".desk-gather__sheet", ".desk-print-menu__choices > :is(a, button)"];
 // A row of choices, each a tab: the chosen one underlined and heavier.
-const TAB = [".desk-seg__option", ".desk-greek__choice",".desk-editor__marker"];
+const TAB = [".desk-seg__option", ".desk-editor__marker"];
 // A press inside a line of words.
 const INLINE = [".desk-gather__btn--quiet"];
 
@@ -147,7 +142,7 @@ test("no desk rule paints a control's edge, fill or shadow, a modifier's include
   );
   const base = (c) => c.replace(/--[\w-]+$/, "");
   const found = [];
-  for (const [name, css] of [["desk.css", desk], ["desk-search.css", search]]) {
+  for (const [name, css] of [["desk.css", desk], ["desk-search.css", search], ["desk-greek.css", greek]]) {
     let screen = css.replace(/\/\*[\s\S]*?\*\//g, "");
     // Forced colors' and print's rules are their own.
     for (const at of ["@media (forced-colors: active)", "@media print"]) {
@@ -220,7 +215,7 @@ test("E141: a button's corner is the kit's, so the arrows and every Pin are neve
     [...plain.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
       .filter((m) => m[1].split(",").some((s) => new RegExp(`${sel.replace(/\./g, "\\.")}(?![\\w-])`).test(s) && !/::?(before|after)/.test(s)))
       .flatMap((m) => [...m[2].matchAll(/border-radius:\s*([^;]+)/g)].map((r) => r[1].trim()));
-  for (const sel of [".desk-verse__step", ".desk-pin", ".desk-greek__show-sources", ".desk-mine__label", ".desk-sheet__chip"]) {
+  for (const sel of [".desk-verse__step", ".desk-pin", ".desk-mine__label", ".desk-sheet__chip"]) {
     assert.deepEqual(radii(sel), [], `${sel} takes the kit's corner`);
   }
 });

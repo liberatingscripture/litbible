@@ -148,6 +148,9 @@
                      #   greek-search.mjs (searching the Greek: folding,
                      #   transliteration keys, matching; shared by both
                      #   search UIs, the Greek tab and build:greek),
+                     #   greek-translit.mjs (a Greek word in the
+                     #   glossary's Latin letters, "logos," for the Greek
+                     #   tab's card; search keeps its own keys),
                      #   greek-query.mjs (Greek search commands: parsing
                      #   and constructions, the readback, the commands
                      #   list) + greek-commands-ui.mjs (its pure UI helpers;

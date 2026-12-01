@@ -1,8 +1,9 @@
 // The Greek search loads when a reader starts one, desk on or off (Audit 2,
 // LG-6). The search tray is on every page, so nothing it or /search imports
 // statically may reach the engine, and neither may any of the desk's entry
-// points: it comes in through loadGreekSearch() in search-core.js or with
-// desk/greek-find.js, both dynamic imports.
+// points: it comes in through loadGreekSearch() in search-core.js, a
+// dynamic import. (The Greek tab's own find, desk/greek-find.js, another,
+// went in Featherboa's Phase 12: the tab's searches open a Search tab.)
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
@@ -49,7 +50,7 @@ for (const entry of ["src/scripts/search-core.js", "src/scripts/searchbar.js", "
 for (const entry of ["shell", "desk-page", "notebook-list", "sheets/sheet-page", "notebook-search", "sheets/search-sheet"]) {
   test(`desk/${entry}.js reaches none of the Greek search by a static import`, () => {
     const reached = staticClosure(`src/scripts/desk/${entry}.js`);
-    for (const file of [...ENGINE.filter((f) => !f.endsWith("greek-credits.mjs")), "src/scripts/desk/greek-find.js"]) {
+    for (const file of ENGINE.filter((f) => !f.endsWith("greek-credits.mjs"))) {
       assert.ok(!reached.has(file), `${entry} reaches ${file}`);
     }
   });

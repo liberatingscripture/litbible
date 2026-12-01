@@ -244,7 +244,8 @@
 
 .searchbar__group [lang="grc"] {
   font-family: var(--font-text);
-  font-size: 1.1em;
+  /* No size bump: the Greek is Source Sans 3's own, the face of the words
+     around it (SITE-FEATHERBOA.md, TY-18), so it sits at their size. */
 }
 
 .searchbar__group-foot {
@@ -650,7 +651,7 @@
 .greek-help [lang="grc"],
 .greek-parse [lang="grc"] {
   font-family: var(--font-text);
-  font-size: 1.08em;
+  /* No size bump: same face as the Latin around it (TY-18). */
 }
 
 .greek-help {

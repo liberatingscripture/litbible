@@ -18,6 +18,21 @@ const read = (name) =>
 
 const desk = read("desk.css");
 const search = read("desk-search.css");
+// The Greek tab's, its own since Featherboa's Phase 12.
+const greek = read("desk-greek.css");
+const SHEETS = [["desk.css", desk], ["desk-search.css", search], ["desk-greek.css", greek]];
+
+// The size tokens that are fixed lengths (rem, or a clamp of them). An em
+// token (the verse number's) is a share of the size around it, so it follows
+// that size by itself.
+const FIXED_TOKENS = new Set(
+  [...readFileSync(new URL("../src/styles/tokens.css", import.meta.url), "utf8").matchAll(/--(size-[a-z-]+):\s*([^;]+);/g)]
+    .filter(([, , value]) => !/^[0-9.]+em$/.test(value.trim()))
+    .map(([, name]) => name),
+);
+
+/** Sizes that keep theirs on purpose: a margin note's buttons (E109). */
+const KEEPS_ITS_SIZE = new Set([".desk-notes > .desk-note > .desk-note__toggle::before"]);
 
 /** The rules of a stylesheet outside any @media print block, as [selector, body]. */
 function screenRules(css) {
@@ -51,11 +66,13 @@ function body(sel) {
   return rule[1];
 }
 
-/** Every size a rule body sets in a fixed unit and leaves unscaled. */
+/** Every size a rule body sets in a fixed unit, or a fixed token, and leaves unscaled. */
 function fixedSizes(ruleBody) {
   const found = [];
   for (const [, prop, value] of ruleBody.matchAll(/(?:^|;)\s*(font(?:-size)?)\s*:\s*([^;]+)/g)) {
-    if (!/[0-9.]+(?:rem|px|pt)\b/.test(value)) continue; // inherit, or an em of the size around it
+    const literal = /[0-9.]+(?:rem|px|pt)\b/.test(value);
+    const token = [...value.matchAll(/var\(--(size-[a-z-]+)\)/g)].some(([, name]) => FIXED_TOKENS.has(name));
+    if (!literal && !token) continue; // inherit, or an em of the size around it
     if (/var\(--(?:desk-ui|sheet-ui|sheet-text-scale|reading-scale)\b/.test(value)) continue;
     found.push(`${prop}: ${value.trim()}`);
   }
@@ -79,13 +96,27 @@ test("the Notebook panel beside a chapter sets both for itself", () => {
 });
 
 test("every size the desk's stylesheets set multiplies by a scale", () => {
-  for (const [name, css] of [["desk.css", desk], ["desk-search.css", search]]) {
+  const kept = new Set();
+  for (const [name, css] of SHEETS) {
     const fixed = [];
     for (const [sel, ruleBody] of screenRules(css)) {
-      for (const size of fixedSizes(ruleBody)) fixed.push(`${sel} { ${size} }`);
+      for (const size of fixedSizes(ruleBody)) {
+        if (KEEPS_ITS_SIZE.has(sel)) kept.add(sel);
+        else fixed.push(`${sel} { ${size} }`);
+      }
     }
-    assert.deepEqual(fixed, [], `${name}: multiply a rem size by var(--desk-ui, 1)`);
+    assert.deepEqual(fixed, [], `${name}: multiply a rem size, or a size token, by var(--desk-ui, 1)`);
   }
+  assert.deepEqual([...kept], [...KEEPS_ITS_SIZE], "each size kept on purpose is still set");
+});
+
+test("the size reader counts a fixed token as fixed and the verse number's em as following", () => {
+  assert.ok(FIXED_TOKENS.has("size-small-label") && FIXED_TOKENS.has("size-headline"));
+  assert.ok(!FIXED_TOKENS.has("size-verse-number"));
+  assert.deepEqual(fixedSizes("font-size: var(--size-small-label);"), ["font-size: var(--size-small-label)"]);
+  assert.deepEqual(fixedSizes("font-size: calc(var(--size-small-label) * var(--desk-ui, 1));"), []);
+  assert.deepEqual(fixedSizes("font-size: var(--size-verse-number);"), []);
+  assert.deepEqual(fixedSizes("font: 600 var(--size-label) / 1.2 var(--font-control);"), ["font: 600 var(--size-label) / 1.2 var(--font-control)"]);
 });
 
 // The kit's controls (kit.css's other names), by class.
@@ -111,7 +142,7 @@ test("running text adds the tray's line spacing; bars, controls and a sheet's pa
   // (A pane's row of tabs is the kit's, at the kit's own line, in
   // desk-panes.css since Phase 9b.)
   const kept = /^\.desk-passage, \.desk-panel__head, \.desk-panel__tabs$|desk-sheet__words/;
-  for (const [name, css] of [["desk.css", desk], ["desk-search.css", search]]) {
+  for (const [name, css] of SHEETS) {
     const plain = [];
     for (const [sel, ruleBody] of screenRules(css)) {
       const m = ruleBody.match(/(?:^|;)\s*line-height:\s*([0-9.]+)\s*(?:;|$)/);

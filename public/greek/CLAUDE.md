@@ -18,10 +18,17 @@
 page's Notebook panel; it stays in Study** (the desk's new name, ST-61):
 This verse's Greek words and a draft entry's line lead there (ST-62,
 `greekWordHref`; `SITE-FEATHERBOA.md`, "Study and its places").
-Featherboa also redraws a word's details as a card of
-labeled rows, its four word searches gathered under one "Find this word ▾"
-(rule 15's starters), with the text's verse numbers in gray (`SITE-FEATHERBOA.md`,
-"The Greek"). Until it is built, this holds. Before touching it:
+**Featherboa's Phase 12 drew a word's details as a card**
+(`SITE-FEATHERBOA.md`, "The Greek"; GK-01 to GK-41): the word, its
+dictionary form and that form's transliteration (`glossaryTranslit` in
+`greek-translit.mjs`, the glossary's spelling, never search's keys), then
+labeled rows (Form, In the LIT here, Elsewhere), "Find this word ▾" and
+"Add note," and the Dictionary last, its two lexicons a row of the kit's
+choices (`role="radio"`). No gloss shows; In the LIT here goes only when
+it has nothing to say (queue Q376). The tab's title is read, not seen
+(GK-01). Its styles are `desk-greek.css` and its controls carry the kit's
+classes in their markup (`src/styles/CLAUDE.md`, "Study's buttons").
+Before touching it:
 - **Its data is committed, not built.** `npm run build:greek` reads
   clones kept outside the repo (`GREEK_SOURCES_DIR`, `MORPHGNT_DIR`: the
   SBLGNT with its apparatus, MACULA Greek, the UBS dictionary, STEPBible's
@@ -83,16 +90,18 @@ labeled rows, its four word searches gathered under one "Find this word ▾"
   (Matthew 17:21) opens at the nearest before it (`nearestVerse`, BA120)
   and says so on /study; This verse shows a gap (`gapNote`, E157).
 - **A note starts from a chosen word or a selection of the Greek** (4k):
-  its button (and, for a selection, a small menu inside the scroller,
-  never a tab stop) opens the ordinary editor on the LIT's whole
+  the card's "Add note" (GK-23; its name says the verse and what the note
+  starts from, `greekNoteLabel`), and for a selection a small menu inside the scroller,
+  never a tab stop, open the ordinary editor on the LIT's whole
   verses, the Greek quoted as `startBody` (`desk-note-from-greek.mjs`).
   Kind 2, no new field; offered only with LIT text and a notebook
   (`onAddNote`). **A draft never hides it without a word** (E232; BVJ,
   2026-11-27): with a notebook, both callers pass `noteUnavailable:
   "draft"`, and the button and the menu show as on a published chapter,
-  `aria-disabled`, with `DRAFT_NOTE_REASON` as their reason (the button's
-  tip and description; the menu's line and, by `describeUnavailable`, the
-  menu's description). Without a notebook nothing shows.
+  `aria-disabled`, with `DRAFT_NOTE_REASON` as their reason (in words under
+  the button, as its description; the menu's line and, by
+  `describeUnavailable`, the menu's description). Without a notebook
+  nothing shows.
 
 ## Rule 15: searching the Greek
 
@@ -106,9 +115,8 @@ labeled rows, its four word searches gathered under one "Find this word ▾"
 - **The engine is its own download, desk on or off** (`search-greek.js`;
   LG-6, BVJ 2026-11-04: it loads only when actually needed). The tray,
   /search and Study's Search tab reach it through `loadGreekSearch()`
-  when a query is Greek, and the Greek tab's `greek-find.js`, which
-  imports it, loads when a word's search is started. Never import either
-  statically from desk code. What has to run first is in the small
+  when a query is Greek; the Greek tab's searches are the Search tab's
+  (below). Never import it statically from desk code. What has to run first is in the small
   `greek-detect.mjs`: `isGreekQuery`'s parts, and the tab's
   `parsingQuery`. `test/search-greek-lazy.test.js` holds the split.
 - **One query never gets both English and Greek results** (BVJ,
@@ -141,8 +149,8 @@ labeled rows, its four word searches gathered under one "Find this word ▾"
   the article, not ὅς), with one narrow fallback (BVJ, 2026-11-07): a
   single Greek word with filters whose lemma-first reading finds nothing
   in the whole text (`ἐξ.prep`) tries the other lemmas of that spelling
-  (`formFallbackTerm`). The Greek tab's form button names its lemma
-  (`prefer`), so it never asks. A test holds the 58.
+  (`formFallbackTerm`). A search from the Greek tab's card names its
+  lemma (`prefer`), so it never asks. A test holds the 58.
 - **One rule set**, `src/lib/greek-search.mjs` (pure, tested): Greek in
   any form and accent (folded by `foldGreek`, which `build:greek` also
   uses for the index), a Strong's number (**the words tagged with it,
@@ -169,29 +177,27 @@ labeled rows, its four word searches gathered under one "Find this word ▾"
   and the `show-greek` command are gone, so a click on a result simply follows
   the link. Hover previews and Add to sheet read the link as its verse
   (`ref-preview.js`, `sheets/search-sheet.js`).
-- **The Greek tab has word searches but no typed search**
-  (`desk/greek-find.js`): in a word's details the form, the lemma, the
-  Strong's number and the parsing each start a search (BVJ, 2026-10-13),
-  and the results replace the text until "← Acts 2" (the chapter's name). The
-  header's search button and its field were taken out (BVJ,
-  2026-11-02, E7): a typed Greek search is the search bar's, /search's
-  and Study's Search tab's, and the tab has no way into the commands
-  window. The word choices and "Exact form only" stay, and "See results
-  on the search page" (a new tab) sits beside "← Acts 2" (BVJ,
-  2026-11-04). **While results show, those two take the heading's
-  place in the tab's head row**, which doesn't scroll, and the heading
-  moves to the top of the results as "ἄνομος in the New Testament" (what is searched: the form with
-  Exact form only on, "Strong’s G435" for a number) over
-  "Appears 9 times" (BVJ, 2026-11-21, E219). Featherboa opens the results
-  in a Search tab beside the Greek in its pane instead, the text staying
-  (`SITE-FEATHERBOA.md`, "The Greek"); until it is built, this holds. Its result rows preview their verse on hover like any
-  reference (`ref-preview.js`; a row for the chapter on screen is a
-  button naming its verse in `data-preview-href`, and a tap on it jumps).
-  **A Greek word searches at any length there too** (ὦ, ἤ; BVJ,
-  2026-10-26, BA110): `longEnoughForGreek` in `greek-search.mjs` decides it
-  wherever the tab starts a search. A search that settles on the article
-  (ὁ, not an exact form) answers with a line and a search beside a word
-  (“ὁ, θεός”) instead of its list (BVJ, 2026-11-03).
+- **The Greek tab has word searches but no typed search**: a word's
+  card offers "Find this word ▾" (`findLines` in `tab-greek.js`; GK-18),
+  today's four searches (BVJ, 2026-10-13) as a menu: this form (exact,
+  naming its lemma), every form of its dictionary form, its Strong's
+  number (the word's own, GK8-1), and words parsed the same, fewer for a
+  word lacking one and never a fifth (GK-41). Elsewhere's "Every place it
+  appears →" is the second of them, a real link to /search, so a
+  modified click opens that page in a new tab. **Each opens in a Search
+  tab right after the Greek tab** (GK-19), the text staying where it is:
+  the card sends `lit:desk-search` with `{ q, tab: "greek", exact,
+  prefer, after }`, `after` being the Greek tab's id (`tabId`, from
+  `desk-panes.js`), and `desk-page.js` opens a Search tab after it or
+  reuses the one there, with the search in its field, where "Build a
+  search" reads it (rule 17; GK-40). This reversed E219 (BVJ,
+  2026-11-21), which put the results in place of the text (GK-21), so the tab has no results,
+  no "← Acts 2," and no "See results on the search page" of its own. The
+  header's search button and its field were taken out (BVJ, 2026-11-02,
+  E7): a typed Greek search is the search bar's, /search's and Study's
+  Search tab's, where "Exact form only," the word choices, any length
+  (ὦ, ἤ; BA110, `longEnoughQuery`), and the article's line (“ὁ, θεός,”
+  BVJ, 2026-11-03) are.
 
 ## Rule 17: the Greek search commands
 
@@ -217,7 +223,8 @@ Four things to know:
   over 300 characters is an error** (`tooLong`, BVJ 2026-11-07), never
   cut and searched: the surfaces say why and leave the field as typed.
 - **`searchGreekAuto` in `search-greek.js` is the one Greek search**
-  the tray, /search, Study's Search tab and the Greek tab's word links call: a command query goes to
+  the tray, /search and Study's Search tab call, the Greek tab's word
+  searches among them (rule 15): a command query goes to
   `searchGreekCommands`, anything else to 1h's `searchGreek`, with
   two or three plain Latin words that find nothing tried as a
   construction. **Plain words holding a command word are a gloss when
@@ -257,11 +264,11 @@ Four things to know:
   window, outside `lit-panel.js`'s one slot, so a footnote or preview
   opening never closes it; it opens from the tray, /search and Study's
   Search tab, and closes when its field is gone (BA114). Featherboa
-  names it "Build a search" and opens it from one quiet "Build a
+  named it "Build a search" and opens it from one quiet "Build a
   search…" link in the field's row, shown only while the Greek tab is
-  chosen, and the word card's "Find this word ▾" searches reach it
-  through the field (`SITE-FEATHERBOA.md`, "Searching the Greek"); until
-  it is built, this holds. What it announces is meant to be heard: a command by its meaning (“Added: Within 3
+  chosen (Phase 6), and the word card's "Find this word ▾" searches reach
+  it through the Search tab's field (Phase 12, GK-40;
+  `SITE-FEATHERBOA.md`, "Searching the Greek"). What it announces is meant to be heard: a command by its meaning (“Added: Within 3
   words.”), the builder's by the query it made (BA117).
   **What it puts in a field is typed, not set** (BA147): `typeInto`
   replaces only the changed span with `execCommand("insertText")`, so

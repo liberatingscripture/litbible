@@ -9,8 +9,9 @@
    desk-frame.css's (Phase 9c).
 
    What a tab shows stays in desk.css: the LIT's text and its measure, Notes,
-   This verse, the Greek, Search, and a pane's words' size (`.desk-pane`
-   there, which the Display tray's text size reaches, E109). Every size,
+   This verse, Search, and a pane's words' size (`.desk-pane` there, which
+   the Display tray's text size reaches, E109); the Greek tab's is
+   desk-greek.css's (Phase 12). Every size,
    step, color, corner, and speed here is a token (tokens.css), and the
    controls are the kit's, which draws their looks (kit.css); a rule here
    says only where one sits. test/featherboa-sizes.test.js and

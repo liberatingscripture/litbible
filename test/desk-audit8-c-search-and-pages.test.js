@@ -47,11 +47,14 @@ test("SH8-3: /search's gather adds through the editor's placement and canonical-
   }
 });
 
-test("GF8a-9: choosing a Greek word from the find's suggestions gives focus back to the text", () => {
-  // The Greek pane's find needs the pane's layout and a selection; the Search
-  // pane's two suggestions are driven.
-  const find = read("src/scripts/desk/greek-find.js");
-  assert.match(find, /if \(!\(await selectWord\(hit\.verse, hit\.t, \{ focus: true \}\)\)\) focusText\(\)/);
+test("GF8a-9: a Greek search's word that can't be found gives focus back to the text", () => {
+  // The Greek tab's own find went in Featherboa's Phase 12 (GK-21): its
+  // searches open a Search tab, whose chosen word the Greek pane selects
+  // once its chapter is drawn (desk-panes.js), focus going to the text when
+  // the word isn't there. The pane needs its layout; the Search pane's two
+  // suggestions are driven.
+  const panes = read("src/scripts/desk/desk-panes.js");
+  assert.match(panes, /if \(!ok && n === seq && focusFell\(\)\) picked\.focusText\(\)/);
 });
 
 test("SEC8-3: the notebook search words travel in the fragment, not the request", () => {

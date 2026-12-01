@@ -290,11 +290,8 @@ function mountGreek(body, env, pane) {
         })
         : null,
       noteUnavailable,
-      openHit: (hit) => {
-        word = { verse: hit.verse, t: hit.t, focus: true };
-        // A search result elsewhere: the LIT pane's way back stays (E168).
-        pane.set({ bookKey: hit.book, chapter: hit.chapter, verse: hit.verse }, { jump: true });
-      },
+      // The card's searches open in a Search tab right after this one (GK-19).
+      tabId: pane.id,
       onTopVerse: (verse) => {
         top = verse;
         clearMissing(); // the reader scrolled on: a move of its own

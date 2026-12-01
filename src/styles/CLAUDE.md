@@ -305,8 +305,9 @@
      desk adds to /search's results (`--desk-ui`, E109 and E110, with
      `--desk-leading` for line spacing, which /sheets does not follow). The
      rules are in `src/scripts/desk/sheets/CLAUDE.md` and
-     `src/scripts/desk/CLAUDE.md`; a size added to `desk.css` in rem
-     multiplies by one of them, and a block of text there adds
+     `src/scripts/desk/CLAUDE.md`; a size added to `desk.css` or
+     `desk-greek.css` in rem, or as a size token, multiplies by one of
+     them, and a block of text there adds
      `--desk-leading` to its line height. The public glossary and an article take the reading
      size on one column (`pages/glossary.css`, `pages/article.css`), as the
      Read page does.
@@ -745,10 +746,23 @@
   `html[data-desk-panes]`, the Read page's three panes), for
   the same reason (`src/scripts/desk/CLAUDE.md`, rule 2). A new rule for
   how Study's panes are laid out goes there, never back in `desk.css`;
-  what a tab shows (the LIT's text and its measure, Notes, the Greek)
-  stays in `desk.css`. `featherboa-sizes` and `featherboa-spacing` hold
+  what a tab shows (the LIT's text and its measure, Notes) stays in
+  `desk.css`, but the Greek's (below). `featherboa-sizes` and `featherboa-spacing` hold
   it whole: tokens only. The open tab of a pane that isn't the working
   one is underlined in ink, not green: `.kit-tabs--away` in `kit.css`.
+- **The Greek tab has its own too, `desk-greek.css`** (Phase 12;
+  `public/greek/CLAUDE.md`, rule 14): its text, the line under it, a
+  word's card, the Dictionary, the apparatus and sources, and the
+  selection's menu. `boot.js` adds it as `style[data-desk-greek]`. Its
+  controls carry the kit's classes in their markup, so none is in
+  `kit.css`'s lists. The two token tests hold it whole, and every rule
+  for the Greek elsewhere too (`.greek-`, `[lang="grc"]`: their
+  `LATER_RULE` is Study's own and its floating windows alone). **Its
+  sizes follow the Display tray**, as `desk.css`'s do: a token times
+  `--desk-ui`, or `--reading-scale` for the text and what stands in it
+  (`test/desk-text-size.test.js`, which counts a bare rem token as
+  fixed). A word's card is a size container (`deskGreekCard`), so its
+  rows stack in a narrow pane, not a narrow window.
 - **Study's frame has its own too, `desk-frame.css`** (Phase 9c): the
   title row (on the place line's classes, its hairline drawn inside it so
   the header and the row are no taller than the header and the command

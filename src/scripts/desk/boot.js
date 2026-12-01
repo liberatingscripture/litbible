@@ -16,6 +16,9 @@ import panesCss from "../../styles/desk-panes.css?inline";
 // Study's frame (Phase 9c): the title row, the sidebar, and the box that
 // pins them with the panes; its own sheet for the same reason.
 import frameCss from "../../styles/desk-frame.css?inline";
+// The Greek tab (Phase 12): its text, its details card, and its dictionary;
+// its own sheet, right after desk.css, so the Greek's rules are held whole.
+import greekCss from "../../styles/desk-greek.css?inline";
 // A sheet's page (Phase 11): the editor as the paper on its desk; its own
 // sheet, after the frame's, so its rules win a tie with the cards' in desk.css.
 import sheetPageCss from "../../styles/desk-sheet-page.css?inline";
@@ -36,7 +39,7 @@ export { deskCtx } from "./desk-ctx.js";
  * first stage may have added already), the search rows' (desk-search.css,
  * which /search adds by itself; LG8-10), a sheet's look (desk-sheet-view.css,
  * which a phone showing a shared sheet adds by itself; LG8-10), and the rest:
- * desk.css, then the panes' (desk-panes.css), Study's frame's
+ * desk.css, then the Greek tab's (desk-greek.css), the panes' (desk-panes.css), Study's frame's
  * (desk-frame.css), and a sheet's page's (desk-sheet-page.css), after it so
  * their rules win a tie.
  */
@@ -48,6 +51,9 @@ export function addDeskStyle() {
   const style = document.createElement("style");
   style.dataset.desk = "";
   style.textContent = deskCss;
+  const greek = document.createElement("style");
+  greek.dataset.deskGreek = "";
+  greek.textContent = greekCss;
   const panes = document.createElement("style");
   panes.dataset.deskPanes = "";
   panes.textContent = panesCss;
@@ -57,5 +63,5 @@ export function addDeskStyle() {
   const sheetPage = document.createElement("style");
   sheetPage.dataset.deskSheetPage = "";
   sheetPage.textContent = sheetPageCss;
-  document.head.append(style, panes, frame, sheetPage);
+  document.head.append(style, greek, panes, frame, sheetPage);
 }

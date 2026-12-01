@@ -1,10 +1,10 @@
 // src/scripts/desk/tab-greek.js
 //
-// The Notebook panel's "Greek" tab (STUDY-DESK.md, "Decisions", 2026-10-08;
-// phase 1f), on Chapter View chapters and on draft chapters: the SBL Greek New
-// Testament for this chapter, with a word's dictionary form, parsing and
-// lexicon entries docked at the tab's foot. A draft has no LIT text beside it,
-// so there is no "Go to verse" and no footnote letters there.
+// Study's Greek tab (STUDY-DESK.md, "Decisions", 2026-10-08; phase 1f; its
+// card from Featherboa's Phase 12, SITE-FEATHERBOA.md, "The Greek"), on
+// published chapters and on drafts: the SBL Greek New Testament for a
+// chapter, with the chosen word's card docked at the tab's foot. A draft has
+// no LIT text beside it, so its card has no footnote letters.
 //
 // The Greek scrolls on its own and never follows the page (BVJ: each text
 // scrolls on its own). A "Go to verse N" button names the verse at the page's
@@ -15,34 +15,44 @@
 // A word is a button, but only one is a tab stop (the roving word, the
 // selected one or else the first of the verse in view): Left and Right step by
 // word, Home and End go to the chapter's ends, Up and Down to the previous or
-// next verse. Moving selects, which fills the details. The details are
-// announced through one polite live region holding the word and its parsing.
+// next verse. Moving selects, which fills the card. The card is announced
+// through one polite live region holding the word and its parsing.
+//
+// The card (GK-08 to GK-18): the word, its dictionary form and that form's
+// transliteration in the glossary's style (src/lib/greek-translit.mjs); the
+// rows Form, In the LIT here, and Elsewhere; "Find this word" and "Add
+// note"; then the Dictionary, its two lexicons a row of choices. Find this
+// word's four searches, and Elsewhere's link, open in a Search tab right
+// after this one, a later search reusing it (`lit:desk-search` with
+// `after`, GK-19), so the text stays where it is: GK-21 ended E219's
+// results in its place, and greek-find.js with them.
 //
 // The files are public/greek/ (greek-data.js). Nothing here adds to or
 // changes the scripture on the page.
 //
-// A note can start here (4k; BVJ, 2026-11-23): a square button with the note
-// glyph, left of the details' ×, whose name and tooltip say "Add a note on
-// verse N with this word" for a chosen word, or "…with the selected Greek"
-// while a run of the Greek is selected; a selection also gets a small menu
-// beside it with that one choice. Each opens the ordinary note editor
-// for a note on the LIT's whole verse or verses, its body opening with the
-// Greek in quotes (src/lib/desk-note-from-greek.mjs). Only where the chapter
-// has LIT text and the browser keeps a notebook (`onAddNote`).
+// A note can start here (4k; BVJ, 2026-11-23): "Add note," in words since
+// GK-23, for a note on the verse with the chosen word, or with the selected
+// Greek while a run of it is selected; a selection also gets a small menu
+// beside it with that one choice. Each opens the ordinary note editor for a
+// note on the LIT's whole verse or verses, its body opening with the Greek
+// in quotes (src/lib/desk-note-from-greek.mjs). Only where the chapter has
+// LIT text and the browser keeps a notebook (`onAddNote`).
 //
 // A draft chapter has no LIT verses for a note to hang on, so it takes none,
-// but it doesn't hide the way in without a word (E232; BVJ, 2026-11-27): the
-// caller hands `noteUnavailable`, the reason, and the button and the menu show
-// as they would on a published chapter, unavailable. The button is
-// `aria-disabled` (it keeps its tab stop) with the reason in its tooltip and
-// its description; the menu's line carries the reason beside it, and the menu
-// is described by it (`describeUnavailable`). Pressing either does nothing.
-// Where the browser keeps no notebook, nothing shows, as before.
+// but it doesn't hide the way in (E232; BVJ, 2026-11-27; GK-25, GK-26): the
+// caller hands `noteUnavailable`, the reason, and the button and the menu
+// show as they would on a published chapter, unavailable. The button is
+// `aria-disabled` (it keeps its tab stop), with the reason in words under it
+// as its description; the menu's line carries the reason beside it, and the
+// menu is described by it (`describeUnavailable`). Pressing either does
+// nothing. Where the browser keeps no notebook, nothing shows, as before.
 
 import { describeParse } from "../../lib/greek-parse.mjs";
 import { plainTextOf } from "../../lib/desk-greek-text.mjs";
 import { GREEK_LICENSE_HREF, SOURCES } from "../../lib/greek-credits.mjs";
 import { parsingQuery } from "../../lib/greek-detect.mjs";
+import { glossaryTranslit } from "../../lib/greek-translit.mjs";
+import { icon, iconNode } from "../../lib/icons.mjs";
 import {
   W, borrowedFor, firstWordOf, flattenWords, indexOfWord, joinAnd, moveFrom, nearestVerse, noteVerseFor, orderSenses,
   langRuns, renderingsIn, splitSigns, termsForLemma, versesOf, wordStrong,
@@ -61,8 +71,8 @@ import { wireLine } from "./line-menu.js";
 import {
   getLexicon, loadChapterGreek, loadLsjEntries, loadStepEntries, loadUbsEntry, setLexicon,
 } from "./greek-data.js";
-import { make } from "./dom.js";
-import { glyph } from "./glyphs.js";
+import { follow, make } from "./dom.js";
+import { floatMenu } from "./study-tabs.js";
 import { pageTextBox } from "./page.js";
 import { setTip } from "../tip.js";
 import { describeUnavailable } from "./menu-reasons.js";
@@ -171,7 +181,7 @@ function sourcesToggle(body) {
   // given it was drawn as a pill around the licence (GK3-1). The label stays
   // fixed and the state is aria-pressed alone; a label that also flips to
   // "Hide sources" read as "Hide sources, pressed" (GK3-8).
-  const b = make("button", "desk-greek__show-sources", "Show sources");
+  const b = make("button", "kit-btn kit-btn--tinted desk-greek__show-sources", "Show sources");
   b.type = "button";
   b.setAttribute("aria-pressed", "false");
   b.addEventListener("click", () => {
@@ -205,15 +215,15 @@ function readTermData() {
  *   `openVerse` opens This verse at a verse (the footnote letters under a
  *   word).
  *
- *   On /desk (desk-panes.js) the chapter isn't the page's: `source` gives the
- *   chapter's text and key terms from its fetched Chapter View page
+ *   On Study (desk-panes.js) the chapter isn't the page's: `source` gives
+ *   the chapter's text and key terms from its fetched page
  *   (chapter-page.js), with `textBox` null for a draft; `startVerse` is
- *   where it opens; `idSuffix` keeps two panes' ids apart; `openHit` takes a
- *   search result in another chapter (the pane moves there, rather than the
- *   page leaving /desk); and `onTopVerse` hears the verse at the Greek's top
- *   whenever the reader's scrolling changes it, which is how the Greek leads
- *   back (D9, the 1g answer). There is no "Go to verse" button then: the
- *   pane is moved with `goToVerse`.
+ *   where it opens; `idSuffix` keeps two panes' ids apart; `tabId` is the
+ *   tab's own id, after which the card's searches open their Search tab
+ *   (GK-19); and `onTopVerse` hears the verse at the Greek's top whenever
+ *   the reader's scrolling changes it, which is how the Greek leads back
+ *   (D9, the 1g answer). There is no "Go to verse" button then: the pane is
+ *   moved with `goToVerse`.
  *
  *   `onAddNote` opens the note editor for a note from the Greek (4k). Without
  *   it, `noteUnavailable` ("draft": a draft chapter where the browser keeps a
@@ -227,7 +237,7 @@ function readTermData() {
  *   destroy: () => void }}
  */
 export function createGreekTab({
-  here, visible, openVerse, source = null, startVerse = null, idSuffix = "", openHit = null, onTopVerse = null,
+  here, visible, openVerse, source = null, startVerse = null, idSuffix = "", tabId = null, onTopVerse = null,
   slowAfter = SLOW_LOAD_MS, onAddNote = null, noteUnavailable = null,
 }) {
   // Why a note can't be added here, or null where one can (or none is offered).
@@ -239,38 +249,39 @@ export function createGreekTab({
   const el = make("div", "desk-greek");
   el.innerHTML = `
     <div class="desk-greek__head">
-      <h3 class="desk-greek__title" id="deskGreekTitle${idSuffix}" tabindex="-1"></h3>
-      <button type="button" class="desk-greek__goto" hidden></button>
+      <h3 class="desk-greek__title sr-only" id="deskGreekTitle${idSuffix}"></h3>
+      <button type="button" class="kit-btn kit-btn--plain desk-greek__goto" hidden></button>
     </div>
     <div class="desk-greek__scroller"></div>
-    <div class="desk-greek__scroller desk-greek__results" aria-label="Greek search results" role="region" hidden></div>
     <div class="desk-greek__split" role="separator" aria-orientation="horizontal" aria-label="Resize the Greek and the entry" tabindex="0"><span class="desk-greek__split-grip" aria-hidden="true"></span></div>
     <section class="desk-greek__details" aria-label="Word details">
       <div class="sr-only desk-greek__announce" aria-live="polite" aria-atomic="true"></div>
       <div class="desk-greek__live">
-        <button type="button" class="desk-greek__close" aria-label="Close the word’s details" title="Close the word’s details" hidden>&times;</button>
-        <h4 class="desk-greek__word" lang="grc"></h4>
-        <p class="desk-greek__parse"></p>
+        <div class="desk-greek__top">
+          <h4 class="desk-greek__word" lang="grc"></h4>
+          <p class="desk-greek__lemma"></p>
+          <button type="button" class="kit-icon desk-greek__close" aria-label="Close the word’s details" hidden>${icon("close")}</button>
+        </div>
+        <p class="desk-greek__hint"></p>
       </div>
       <div class="desk-greek__more" hidden>
-        <p class="desk-greek__lemma"></p>
         <p class="desk-greek__from" hidden></p>
-        <div class="desk-seg desk-greek__switch" role="radiogroup" aria-label="Lexicon">
-          <label class="desk-seg__option">
-            <input type="radio" class="desk-seg__input" name="desk-greek-lex${idSuffix}" value="ubs" />
-            <span class="desk-seg__text">UBS dictionary</span>
-          </label>
-          <label class="desk-seg__option">
-            <input type="radio" class="desk-seg__input" name="desk-greek-lex${idSuffix}" value="step" />
-            <span class="desk-seg__text">STEPBible</span>
-          </label>
-        </div>
-        <div class="desk-greek__lex"></div>
-        <p class="desk-greek__fns" hidden></p>
+        <dl class="desk-greek__rows">
+          <div class="desk-greek__row"><dt class="desk-greek__label">Form</dt><dd class="desk-greek__form"></dd></div>
+          <div class="desk-greek__row" hidden><dt class="desk-greek__label">In the LIT here</dt><dd class="desk-greek__lit"></dd></div>
+          <div class="desk-greek__row" hidden><dt class="desk-greek__label">Elsewhere</dt><dd class="desk-greek__elsewhere"></dd></div>
+        </dl>
         <p class="desk-greek__appline" hidden></p>
-        <div class="desk-greek__lit" hidden></div>
-        <p class="desk-greek__caveat">A lexicon and the LIT can differ. The LIT’s notes give its reasons.</p>
       </div>
+      <div class="desk-greek__actions" hidden>
+        <button type="button" class="kit-btn kit-btn--tinted desk-greek__find" aria-haspopup="menu" aria-expanded="false" hidden>Find this word${icon("down")}</button>
+      </div>
+      <section class="desk-greek__dict" aria-labelledby="deskGreekDict${idSuffix}" hidden>
+        <h5 class="desk-greek__dict-head" id="deskGreekDict${idSuffix}">Dictionary</h5>
+        <div class="kit-choices desk-greek__switch" role="radiogroup" aria-labelledby="deskGreekDict${idSuffix}"></div>
+        <p class="desk-greek__caveat">A lexicon and the LIT can differ. The LIT’s footnotes give its reasons.</p>
+        <div class="desk-greek__lex"></div>
+      </section>
     </section>`;
 
   const title = el.querySelector(".desk-greek__title");
@@ -279,44 +290,84 @@ export function createGreekTab({
   const details = el.querySelector(".desk-greek__details");
   const splitter = el.querySelector(".desk-greek__split");
   const wordHead = el.querySelector(".desk-greek__word");
-  const parseLine = el.querySelector(".desk-greek__parse");
-  const closeWord = el.querySelector(".desk-greek__close");
-  // A line for what the lazy search module is doing or couldn't do. It is in
-  // the page from the start and only its text changes, since a live region
-  // made with its text already in it is often not announced (GK3-13).
-  const findNote = make("p", "desk-greek__find-note");
-  findNote.setAttribute("role", "status");
-  parseLine?.after(findNote);
-  // "Add a note…" (4k), shown only while there is Greek to put in one: the
-  // note glyph alone, in a square like the × beside it (BVJ, 2026-11-23),
-  // its words in its name and tooltip. On a draft it shows all the same,
-  // unavailable, its reason its description (E232).
-  const noteButton = onAddNote || noteWhy ? make("button", "desk-greek__note") : null;
-  if (noteButton) {
-    noteButton.type = "button";
-    noteButton.hidden = true;
-    noteButton.innerHTML = glyph("note", "desk-greek__note-glyph");
-    closeWord.before(noteButton);
-  }
-  if (noteButton && noteWhy) {
-    noteButton.setAttribute("aria-disabled", "true");
-    const why = make("span", "sr-only", noteWhy);
-    why.id = `deskGreekNoteWhy${idSuffix}`;
-    noteButton.parentElement.append(why);
-    noteButton.setAttribute("aria-describedby", why.id);
-  }
-  const NO_WORD = "Select a word to see its dictionary entry. Left and Right move between words, Up and Down between verses.";
-  const more = el.querySelector(".desk-greek__more");
   const lemmaLine = el.querySelector(".desk-greek__lemma");
+  const closeWord = el.querySelector(".desk-greek__close");
+  const hint = el.querySelector(".desk-greek__hint");
+  const more = el.querySelector(".desk-greek__more");
   const fromLine = el.querySelector(".desk-greek__from");
+  const formBox = el.querySelector(".desk-greek__form");
+  const litBox = el.querySelector(".desk-greek__lit");
+  const elseBox = el.querySelector(".desk-greek__elsewhere");
+  const appLine = el.querySelector(".desk-greek__appline");
+  const actions = el.querySelector(".desk-greek__actions");
+  const findButton = el.querySelector(".desk-greek__find");
+  const dict = el.querySelector(".desk-greek__dict");
   const lexSwitch = el.querySelector(".desk-greek__switch");
   const lexBox = el.querySelector(".desk-greek__lex");
-  const fnsLine = el.querySelector(".desk-greek__fns");
-  const appLine = el.querySelector(".desk-greek__appline");
-  const litBox = el.querySelector(".desk-greek__lit");
   const announce = el.querySelector(".desk-greek__announce");
-  const radios = Array.from(el.querySelectorAll(".desk-greek__switch input"));
+  // An icon alone, so its name is also its tooltip (tip.js), never a title.
+  setTip(closeWord, "Close the word’s details");
+  // "Add note" (4k; GK-23), shown only while there is Greek to put in one,
+  // its name saying which verse and from what (greekNoteLabel). On a draft
+  // it shows all the same, unavailable, with its reason in words under it as
+  // its description (E232, GK-25).
+  const addButton = onAddNote || noteWhy ? make("button", "kit-btn kit-btn--tinted desk-greek__add") : null;
+  const addWhy = addButton && noteWhy ? make("p", "desk-greek__why", noteWhy) : null;
+  if (addButton) {
+    addButton.type = "button";
+    addButton.hidden = true;
+    addButton.append(iconNode("note"), "Add note");
+    actions.append(addButton);
+  }
+  if (addWhy) {
+    addWhy.id = `deskGreekNoteWhy${idSuffix}`;
+    addWhy.hidden = true;
+    actions.append(addWhy);
+    addButton.setAttribute("aria-disabled", "true");
+    addButton.setAttribute("aria-describedby", addWhy.id);
+  }
+  const NO_WORD = "Select a word to see its dictionary entry. Left and Right move between words, Up and Down between verses.";
   title.textContent = `${here.label} in Greek`;
+
+  // The Dictionary's two lexicons, a row of choices (GK-14): the kit's
+  // radios, one Tab stop, the arrows, Home and End moving among them.
+  const LEXICONS = [["ubs", "UBS dictionary"], ["step", "STEPBible"]];
+  const lexRadios = LEXICONS.map(([value, name]) => {
+    const radio = make("button", "kit-tab desk-greek__lexicon", name);
+    radio.type = "button";
+    radio.dataset.lexicon = value;
+    radio.setAttribute("role", "radio");
+    radio.addEventListener("click", () => pickLexicon(value));
+    return radio;
+  });
+  lexSwitch.append(...lexRadios);
+  /** The choices say which lexicon is chosen (another tab may have changed it). */
+  function markLexicon() {
+    const which = getLexicon();
+    for (const radio of lexRadios) {
+      const on = radio.dataset.lexicon === which;
+      radio.setAttribute("aria-checked", String(on));
+      radio.tabIndex = on ? 0 : -1;
+    }
+  }
+  function pickLexicon(value) {
+    if (value === getLexicon()) return;
+    setLexicon(value);
+    markLexicon();
+    renderLexicon();
+  }
+  lexSwitch.addEventListener("keydown", (e) => {
+    const at = lexRadios.indexOf(document.activeElement);
+    if (at < 0 || e.altKey || e.ctrlKey || e.metaKey) return;
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    const to = step ? at + step : { Home: 0, End: lexRadios.length - 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    const next = lexRadios[(to + lexRadios.length) % lexRadios.length];
+    pickLexicon(next.dataset.lexicon);
+    next.focus();
+  });
+  markLexicon();
 
   let data = null;
   let flat = [];
@@ -333,50 +384,111 @@ export function createGreekTab({
   const LEXICON_PAUSE = 150; // ms
   let toldTop = null; // the verse last told to onTopVerse (or moved to)
 
-  // The tab's search and the engine behind it (greek-find.js) load when the
-  // reader starts a search, not with the tab (LG-6). A failed load is forgotten,
-  // so the next click tries again.
-  let find = null;
-  let findLoading = null;
-  let findAsk = 0;
-  const loadFind = () =>
-    (findLoading ||= import("./greek-find.js")
-      .then(({ createGreekFind }) => {
-        find = createGreekFind({
-          root: el,
-          here,
-          selectWord: selectWordHere,
-          openHit,
-          focusText,
-        });
-        return find;
-      })
-      .catch((err) => {
-        findLoading = null;
-        throw err;
-      }));
+  /* ── Searching from the card ───────────────────────────────────── */
 
-  function openFind(opts) {
-    const ask = ++findAsk;
-    findNote.textContent = find ? "" : "Opening the Greek search…";
-    loadFind().then(
-      (f) => {
-        if (ask !== findAsk || destroyed) return;
-        findNote.textContent = "";
-        f.open(opts);
-      },
-      (err) => {
-        console.error("Study: the Greek search couldn't load", err);
-        if (ask !== findAsk || destroyed) return;
-        findNote.textContent = "The Greek search couldn’t be loaded. Try again.";
-      },
-    );
+  /**
+   * A search of the Greek the card starts (GK-18, GK-19): Study opens it in
+   * a Search tab right after this one, or reuses the Search tab there, with
+   * the search in its field, where the builder reads it (GK-40). True when
+   * Study took it.
+   */
+  function searchGreek({ q, exact = false, prefer = null }) {
+    const ev = new CustomEvent("lit:desk-search", {
+      cancelable: true,
+      detail: { q, tab: "greek", exact, prefer, after: tabId },
+    });
+    document.dispatchEvent(ev);
+    return ev.defaultPrevented;
   }
 
-  function closeFind(opts) {
-    findAsk++; // a search still loading doesn't open over what came after it
-    find?.close(opts);
+  /**
+   * "Find this word"'s four searches, today's (BVJ, 2026-10-13 and 14):
+   * this form, every form of its dictionary form, its Strong's number (the
+   * word's own, which is its lemma's unless MACULA tags this word otherwise:
+   * ἦν is G2258 under εἰμί, GK8-1), and words parsed the same. A word
+   * without one of them has that many fewer (GK-41: never a fifth).
+   */
+  function findLines(i) {
+    const { w } = flat[i];
+    const lemma = lemmaOf(w);
+    const lemmaForm = lemma?.[0] ?? null;
+    const form = w[W.text].replace(/^[^\p{L}]+|[^\p{L}]+$/gu, "");
+    const strong = lemma ? wordStrong(w, lemma[1]) : null;
+    const parsed = parsingQuery(w[W.pos], w[W.parse]);
+    const lines = [];
+    if (form) lines.push({ label: `This form, ${form}`, key: "form", ask: { q: form, exact: true, prefer: lemmaForm } });
+    if (lemmaForm) lines.push({ label: `Every form of ${lemmaForm}`, key: "lemma", ask: { q: lemmaForm, prefer: lemmaForm } });
+    if (strong) lines.push({ label: `Strong’s ${strong}`, key: "strong", ask: { q: strong, prefer: lemmaForm } });
+    if (parsed) lines.push({ label: "Words parsed the same", key: "parsing", ask: { q: parsed } });
+    return lines;
   }
+
+  // Its menu, open and closed as the sidebar's are (sidebar.js): a press
+  // outside, a scroll outside it, a resize, or focus leaving it closes it.
+  let findOpen = null; // the menu, while it is open
+  function closeFind({ refocus = false } = {}) {
+    if (!findOpen) return;
+    const m = findOpen;
+    // Emptied first: removing the menu blurs its focused line, whose
+    // focusout would close it again.
+    findOpen = null;
+    m.destroy();
+    findButton.setAttribute("aria-expanded", "false");
+    document.removeEventListener("pointerdown", findOutside, true);
+    document.removeEventListener("scroll", findScroll, true);
+    window.removeEventListener("resize", findResize);
+    if (refocus) findButton.focus();
+  }
+  const findOutside = (e) => {
+    if (findOpen && !findOpen.el.contains(e.target) && !findButton.contains(e.target)) closeFind();
+  };
+  const findScroll = (e) => {
+    if (findOpen && !findOpen.el.contains(e.target)) closeFind();
+  };
+  const findResize = () => closeFind();
+
+  findButton.addEventListener("click", () => {
+    if (findOpen) {
+      closeFind();
+      return;
+    }
+    if (selected == null) return;
+    const lines = findLines(selected).map(({ label, key, ask }) => ({
+      label,
+      key,
+      run: () => {
+        // Focus goes on to the Search tab's field.
+        closeFind();
+        searchGreek(ask);
+      },
+    }));
+    if (!lines.length) return;
+    const m = floatMenu({
+      button: findButton,
+      label: "Find this word",
+      lines,
+      align: "start",
+      onClose: ({ refocus }) => closeFind({ refocus }),
+    });
+    // Each line's Greek is marked as Greek, so a screen reader voices it so (GK-2).
+    for (const b of m.items) {
+      const words = b.querySelector(".desk-tabmenu__label");
+      if (!words) continue;
+      const text = words.textContent;
+      words.replaceChildren();
+      appendLang(words, text);
+    }
+    findOpen = m;
+    findButton.setAttribute("aria-expanded", "true");
+    m.el.addEventListener("focusout", (e) => {
+      const to = e.relatedTarget;
+      if (to instanceof Node && !m.el.contains(to) && to !== findButton) closeFind();
+    });
+    document.addEventListener("pointerdown", findOutside, true);
+    document.addEventListener("scroll", findScroll, true);
+    window.addEventListener("resize", findResize);
+    m.first()?.focus();
+  });
 
   /* ── Loading ───────────────────────────────────────────────────── */
 
@@ -385,7 +497,7 @@ export function createGreekTab({
     box.setAttribute("role", "status");
     box.append(make("p", null, message));
     if (retry) {
-      const b = make("button", "desk-greek__retry", "Try again");
+      const b = make("button", "kit-btn kit-btn--plain desk-greek__retry", "Try again");
       b.type = "button";
       b.addEventListener("click", () => { ensure(true); });
       box.append(b);
@@ -534,10 +646,7 @@ export function createGreekTab({
 
     rover = 0;
     if (buttons[0]) buttons[0].tabIndex = 0;
-    wordHead.textContent = "";
-    parseLine.textContent = NO_WORD;
-    more.hidden = true;
-    closeWord.hidden = true;
+    clearCard();
     updateNote();
 
     window.addEventListener("scroll", queueGoto, { passive: true });
@@ -587,7 +696,7 @@ export function createGreekTab({
         body.append(n);
       }
       li.append(body);
-      const back = make("button", "desk-greek__back", "Back to the text");
+      const back = make("button", "kit-btn kit-btn--plain desk-greek__back", "Back to the text");
       back.type = "button";
       back.setAttribute("aria-label", `Back to verse ${verse} in the text`);
       back.addEventListener("click", () => backToText(verse));
@@ -655,7 +764,7 @@ export function createGreekTab({
     queueGoto();
   }
 
-  // On /desk there is no page to read along with: the pane is moved instead.
+  // On Study there is no page to read along with: the pane is moved instead.
   const pageVerse = () => (source ? null : verseAtReadingLine(markers, (id) => Number(id.slice(1)) || null));
 
   /** Where the tab first opens: the address's verse, or the one being read. */
@@ -743,7 +852,7 @@ export function createGreekTab({
   }
 
   /**
-   * The pane was moved (desk-page.js redraws /desk's panes, which takes each
+   * The pane was moved (desk-page.js redraws Study's panes, which takes each
    * off the page and puts its scrolling back): what that scroll does next
    * isn't the reader's, so it isn't told back (BA51).
    */
@@ -787,8 +896,11 @@ export function createGreekTab({
       buttons[selected].setAttribute("aria-pressed", "false");
       buttons[selected].classList.remove("is-selected");
     }
+    closeFind(); // its searches were the last word's
     selected = i;
     closeWord.hidden = false;
+    findButton.hidden = false;
+    hint.hidden = true;
     buttons[i].setAttribute("aria-pressed", "true");
     buttons[i].classList.add("is-selected");
     markSelectedLemma(i);
@@ -814,15 +926,24 @@ export function createGreekTab({
     selected = null;
     lexSeq++; // a lexicon still loading is for a word no longer chosen
     window.clearTimeout(lexTimer);
-    wordHead.replaceChildren();
-    parseLine.textContent = NO_WORD;
-    findNote.textContent = "";
+    clearCard();
     announce.replaceChildren();
-    more.hidden = true;
-    closeWord.hidden = true;
     if (focus && b) b.focus({ preventScroll: true });
     queueGoto();
     updateNote();
+  }
+
+  /** The card with no word chosen: the hint alone, and "Add note" while Greek is selected. */
+  function clearCard() {
+    closeFind();
+    wordHead.replaceChildren();
+    lemmaLine.replaceChildren();
+    hint.textContent = NO_WORD;
+    hint.hidden = false;
+    more.hidden = true;
+    dict.hidden = true;
+    closeWord.hidden = true;
+    findButton.hidden = true;
   }
 
   closeWord.addEventListener("click", () => deselect({ focus: true }));
@@ -896,29 +1017,30 @@ export function createGreekTab({
   }
 
   function updateNote() {
-    if (!noteButton) return;
-    const choice = noteChoice();
-    const span = choice && greekVerses(choice.words);
-    noteButton.hidden = !span;
-    updateMenu(choice?.from === "selection" ? span : null);
-    if (!span) return;
-    const label = greekNoteLabel(span, choice.from);
-    noteButton.setAttribute("aria-label", label);
-    // The tip says what the button is for and, where it can't be used, why
-    // (tip.js: the tip may add the state in words); the name stays the action.
-    setTip(noteButton, noteWhy ? `${label}. ${noteWhy}` : label);
+    if (addButton) {
+      const choice = noteChoice();
+      const span = choice && greekVerses(choice.words);
+      addButton.hidden = !span;
+      if (addWhy) addWhy.hidden = !span;
+      updateMenu(choice?.from === "selection" ? span : null);
+      // Its name says the verse and what the note starts from; the words
+      // it shows, "Add note," begin it (greekNoteLabel).
+      if (span) addButton.setAttribute("aria-label", greekNoteLabel(span, choice.from));
+    }
+    // The row of actions goes when it has none to show.
+    actions.hidden = findButton.hidden && (!addButton || addButton.hidden);
   }
 
   // A selection of the Greek also gets a small menu beside it, with that one
-  // choice (BVJ, 2026-11-23). It is the mouse's way; the button beside the ×
-  // stays the keyboard's, so the menu never takes focus or a tab stop. It sits
-  // inside the scroller, so it scrolls with the words, and waits for the
-  // mouse button to come up, as the scripture's selection panel does.
+  // choice (BVJ, 2026-11-23). It is the mouse's way; "Add note" on the card
+  // stays the keyboard's, so the menu never takes focus or a tab stop. It
+  // sits inside the scroller, so it scrolls with the words, and waits for
+  // the mouse button to come up, as the scripture's selection panel does.
   // On a draft its one line is unavailable, its reason beside it and the
   // menu's description, as every desk menu's disabled line (E232). The menu
   // takes no focus, so there are no arrow keys to pass over it.
-  const menu = noteButton ? make("div", "desk-greek__selmenu") : null;
-  const menuButton = menu ? make("button", "desk-greek__selmenu-btn") : null;
+  const menu = addButton ? make("div", "desk-greek__selmenu") : null;
+  const menuButton = menu ? make("button", "kit-row desk-greek__selmenu-btn") : null;
   let menuReasons = null;
   let pointerHeld = false;
   let menuKey = null; // the selection the menu is showing for
@@ -953,8 +1075,8 @@ export function createGreekTab({
       return;
     }
     if (key === menuKey && menu.isConnected) return;
-    menuButton.innerHTML = glyph("note", "desk-greek__selmenu-glyph");
-    const words = span.endVerse > span.verse ? `Add a note on verses ${span.verse}–${span.endVerse}` : `Add a note on verse ${span.verse}`;
+    menuButton.replaceChildren(iconNode("note"));
+    const words = span.endVerse > span.verse ? `Add note on verses ${span.verse}–${span.endVerse}` : `Add note on verse ${span.verse}`;
     if (noteWhy) {
       const hint = make("span", "desk-title__hint", noteWhy);
       hint.id = `deskGreekSelWhy${idSuffix}`;
@@ -994,16 +1116,16 @@ export function createGreekTab({
     window.clearTimeout(noteTimer);
     noteTimer = window.setTimeout(updateNote, 60);
   };
-  if (noteButton) {
+  if (addButton) {
     document.addEventListener("selectionchange", onSelection);
     // A press keeps the selection it acts on.
-    noteButton.addEventListener("mousedown", (e) => e.preventDefault());
-    noteButton.addEventListener("click", () => {
-      if (noteWhy) return; // unavailable: its reason is its tip and description
+    addButton.addEventListener("mousedown", (e) => e.preventDefault());
+    addButton.addEventListener("click", () => {
+      if (noteWhy) return; // unavailable: its reason is under it, and its description
       const choice = noteChoice();
       const made = choice && noteFromGreek(here, choice.words, choice.edges);
       if (!made) return;
-      onAddNote(made.draft, noteButton, { body: made.body });
+      onAddNote(made.draft, addButton, { body: made.body });
     });
     menu.addEventListener("mousedown", (e) => e.preventDefault());
     menuButton.addEventListener("click", () => {
@@ -1013,7 +1135,7 @@ export function createGreekTab({
       if (!made) return;
       // Focus comes back to the first selected word, since the menu goes
       // with the selection.
-      const back = buttons[flat.indexOf(words[0])] ?? noteButton;
+      const back = buttons[flat.indexOf(words[0])] ?? addButton;
       // The menu goes once the editor takes focus (the selection ends).
       onAddNote(made.draft, menuButton, { body: made.body, restoreFocus: back });
     });
@@ -1140,7 +1262,7 @@ export function createGreekTab({
   });
 
   /** Select the word at a verse and place, and (with focus) move focus to it. */
-  async function selectWordHere(verse, t, { focus = false } = {}) {
+  async function selectWord(verse, t, { focus = false } = {}) {
     if (!(await ensure())) return false;
     const i = indexOfWord(flat, verse, t);
     if (i < 0) return false;
@@ -1154,12 +1276,6 @@ export function createGreekTab({
     if (!b) return false;
     b.focus({ preventScroll: true });
     return true;
-  }
-
-  /** The same, for a caller from outside: an open search gives the text back first. */
-  function selectWord(verse, t, opts) {
-    closeFind({ focus: false });
-    return selectWordHere(verse, t, opts);
   }
 
   /* ── The apparatus ─────────────────────────────────────────────── */
@@ -1192,15 +1308,13 @@ export function createGreekTab({
   // Draggable between a quarter and three quarters either way (BVJ,
   // 2026-10-17); rules in src/lib/desk-greek-split.mjs. Untouched, the entry
   // takes what it needs, as before. The line shows only while a word is
-  // open (desk.css), and the reader's share is kept for the visit.
-  const visibleScroller = () =>
-    Array.from(el.querySelectorAll(".desk-greek__scroller")).find((s) => !s.hidden) ?? scroller;
+  // open (desk-greek.css), and the reader's share is kept for the visit.
   let share = keptGreekSplit();
   let splitFrame = 0;
 
   // The entry's share as it stands: the reader's, else what it measures.
   const measuredShare = () =>
-    clampSplit(details.offsetHeight / (details.offsetHeight + visibleScroller().offsetHeight)) ?? 0.5;
+    clampSplit(details.offsetHeight / (details.offsetHeight + scroller.offsetHeight)) ?? 0.5;
 
   // The one place the handle's value is written, so the number and its words
   // can't drift (BA112). A separator needs a value whenever it can be focused.
@@ -1263,7 +1377,7 @@ export function createGreekTab({
     drag: (_, ev) => {
       const next = splitFromPointer({
         y: ev.clientY,
-        top: visibleScroller().getBoundingClientRect().top,
+        top: scroller.getBoundingClientRect().top,
         bottom: details.getBoundingClientRect().bottom,
       });
       if (next != null) setShare(next);
@@ -1286,15 +1400,6 @@ export function createGreekTab({
 
   /* ── The word's details ────────────────────────────────────────── */
 
-  /** A button that searches the Greek: the text looks as it did, and says what it does. */
-  function starter(text, query, run) {
-    const b = make("button", "desk-greek__starter", text);
-    b.type = "button";
-    b.title = `Search the Greek for ${query}`;
-    b.addEventListener("click", run);
-    return b;
-  }
-
   const lemmaOf = (w) => data.lemmas?.[w[W.lemma]] ?? null;
 
   function showDetails(i, { pause = false } = {}) {
@@ -1306,30 +1411,33 @@ export function createGreekTab({
     more.hidden = false;
     // The separator shows with the entry, and a focusable one carries its value from then (LV-2).
     requestAnimationFrame(() => writeSplitValue(share ?? measuredShare()));
-    const lemmaForm = lemma?.[0];
-    // The form, the lemma, the Strong's number and the parsing each start a
-    // search of the Greek (BVJ, 2026-10-13; the parsing, 2026-10-14), shown in
-    // place of the text. They are the tab's only searches: a typed one is the
-    // search bar's (BVJ, 2026-11-02). Plain clicks only, so the browser's own
-    // menu stays.
-    const formQuery = w[W.text].replace(/^[^\p{L}]+|[^\p{L}]+$/gu, "");
-    wordHead.replaceChildren(
-      starter(w[W.text], formQuery, () => openFind({ query: formQuery, exact: true, prefer: lemmaForm })),
-    );
+    const lemmaForm = lemma?.[0] ?? null;
 
-    // A word's note about the search belongs to that word.
-    findNote.textContent = "";
-    // The live line: the word and its parsing, in words with the code beside.
-    parseLine.replaceChildren();
+    // The top row (GK-09): the word as it stands, then its dictionary form
+    // and that form's transliteration, the glossary's pair ("λόγος logos";
+    // greek-translit.mjs). Its Strong's number is one of "Find this word"'s
+    // searches (GK-18).
+    wordHead.textContent = w[W.text];
+    lemmaLine.replaceChildren();
+    if (lemmaForm) {
+      const f = make("span", "desk-greek__lemma-form", lemmaForm);
+      f.lang = "grc";
+      lemmaLine.append(
+        make("span", "sr-only", "Dictionary form: "),
+        f,
+        " ",
+        make("span", "desk-greek__translit", glossaryTranslit(lemmaForm)),
+      );
+    }
+
+    // Form (GK-10): the parsing in words, MorphGNT's code beside it.
+    formBox.replaceChildren();
     let inWords = "";
     if (pos || parse) {
-      // The parsing in words searches every word parsed so ("*.aor.act.impv.2nd.pl").
-      const parsed = parsingQuery(pos, parse);
       inWords = describeParse(pos, parse);
-      parseLine.append(parsed ? starter(inWords, parsed, () => openFind({ query: parsed })) : inWords);
-      parseLine.append(" ", make("span", "desk-greek__code", [pos, parse].filter(Boolean).join(" ")));
+      formBox.append(inWords, " ", make("span", "desk-greek__code", [pos, parse].filter(Boolean).join(" ")));
     } else {
-      parseLine.append("No parsing for this word.");
+      formBox.append("No parsing for this word.");
     }
 
     announce.replaceChildren();
@@ -1338,46 +1446,26 @@ export function createGreekTab({
     // The parsing in words only: the code beside it is MorphGNT's raw string, not for the ear.
     announce.append(said, ". ", inWords || "No parsing for this word.");
 
-    // Dictionary form, short gloss and Strong's number: the word's own, which
-    // is its lemma's unless MACULA tags this word otherwise (ἦν is G2258 under
-    // εἰμί; GK8-1), so the search it starts finds this word.
-    lemmaLine.replaceChildren();
-    lemmaLine.hidden = !lemma;
-    if (lemma) {
-      const [form, lemmaStrong, , gloss] = lemma;
-      const strong = wordStrong(w, lemmaStrong);
-      const f = make("span", "desk-greek__lemma-form");
-      f.lang = "grc";
-      f.append(starter(form, form, () => openFind({ query: form, prefer: form })));
-      lemmaLine.append(f);
-      if (gloss) lemmaLine.append(` · ${gloss}`);
-      const count = flat.filter((x) => x.w[W.lemma] === w[W.lemma]).length;
-      lemmaLine.append(` · ${count} in this chapter`);
-      if (strong) {
-        const s = make("span", "desk-greek__strong");
-        s.append(starter(`Strong’s ${strong}`, strong, () => openFind({ query: strong, prefer: form })));
-        lemmaLine.append(" · ", s);
-      }
-    }
-
     const range = borrowedFor(data.borrowed, verse);
     const from = range ? BORROWED[range[2]]?.from : null;
     fromLine.hidden = !from;
     fromLine.textContent = from ?? "";
 
-    // The lexicons need a lemma to look up.
-    lexSwitch.hidden = !lemma;
-    lexBox.hidden = !lemma;
+    renderLit(lemmaForm, verse);
+    renderElsewhere(w, lemmaForm);
+    renderApparatusLine(w, verse);
+
+    // The Dictionary needs a lemma to look up.
+    dict.hidden = !lemma;
+    window.clearTimeout(lexTimer);
     if (lemma) {
-      const which = getLexicon();
-      for (const r of radios) r.checked = r.value === which;
+      markLexicon();
       // The arrow keys select each word they pass, and each would ask for a
       // lexicon shard (up to 200 KB), so only the word the reader rests on
       // loads (GK-10). The word itself is announced at once, above.
       // A click or a search answer rests on its word at once, so only the
       // arrow keys wait (GK3-11); a word still shows "Loading…" until its
       // entry arrives.
-      window.clearTimeout(lexTimer);
       if (pause) {
         lexBox.replaceChildren(make("p", "desk-greek__muted", "Loading…"));
         lexTimer = window.setTimeout(renderLexicon, LEXICON_PAUSE);
@@ -1385,13 +1473,67 @@ export function createGreekTab({
         renderLexicon();
       }
     } else {
-      window.clearTimeout(lexTimer);
       lexBox.replaceChildren();
     }
+  }
 
-    renderFootnotes(verse);
-    renderApparatusLine(w, verse);
-    renderLit(lemma?.[0], verse);
+  /**
+   * In the LIT here (GK-11): how the LIT renders the word where its
+   * dictionary form is one of the page's glossary terms, with the entry's
+   * link, then the verse's footnote letters, each opening This verse there.
+   * It never says which footnote explains the word (GK-12), since nothing
+   * here knows. The row goes only when it has neither line (Q376): the
+   * letters show for every word of a verse that has them, as they did.
+   */
+  function renderLit(lemmaForm, verse) {
+    litBox.replaceChildren();
+    for (const term of lemmaForm ? termsForLemma(termData, lemmaForm) : []) {
+      const rendered = renderingsIn(termData, term.id, verse);
+      const p = make("p", "desk-greek__lit-line");
+      if (rendered.length) p.append(`Rendered here as “${joinAnd(rendered)}.” `);
+      const a = make("a", null, `Glossary: ${term.title}`);
+      a.href = `/glossary/#${term.id}`;
+      p.append(a);
+      litBox.append(p);
+    }
+    const letters = [];
+    for (const a of textBox?.querySelectorAll(`[data-verse="${verse}"] sup.fn-ref a`) ?? []) {
+      const label = a.textContent.trim();
+      if (label && !letters.includes(label)) letters.push(label);
+    }
+    if (letters.length) {
+      const p = make("p", "desk-greek__fns", `Footnotes on verse ${verse}: `);
+      letters.forEach((label, k) => {
+        if (k) p.append(", ");
+        const b = make("button", "kit-inline desk-greek__fn", label);
+        b.type = "button";
+        b.setAttribute("aria-label", `Footnote ${label} on verse ${verse}, in This verse`);
+        b.addEventListener("click", () => openVerse(verse));
+        p.append(b);
+      });
+      litBox.append(p);
+    }
+    litBox.parentElement.hidden = !litBox.childNodes.length;
+  }
+
+  /**
+   * Elsewhere (GK-17): how often the word's dictionary form comes in the
+   * chapter, and every place it appears, the search for every form, in a
+   * Search tab beside this one. A modified click opens /search in a new tab.
+   */
+  function renderElsewhere(w, lemmaForm) {
+    elseBox.replaceChildren();
+    elseBox.parentElement.hidden = !lemmaForm;
+    if (!lemmaForm) return;
+    const count = flat.filter((x) => x.w[W.lemma] === w[W.lemma]).length;
+    const every = make("a", "desk-greek__every", "Every place it appears →");
+    every.href = `/search/?q=${encodeURIComponent(lemmaForm)}&mode=greek`;
+    every.addEventListener("click", (e) =>
+      follow(e, () => {
+        if (!searchGreek({ q: lemmaForm, prefer: lemmaForm })) window.location.assign(every.href);
+      }),
+    );
+    elseBox.append(`${count} in this chapter · `, every);
   }
 
   /** A word beside a text-critical sign says so, with a way to the note for keyboard readers. */
@@ -1400,55 +1542,10 @@ export function createGreekTab({
     const marked = splitSigns(w[W.pre] + w[W.post]).some((x) => x.sign);
     appLine.hidden = !marked;
     if (!marked) return;
-    const b = make("button", "desk-greek__fn", "Show the note");
+    const b = make("button", "kit-inline desk-greek__to-note", "Show note");
     b.type = "button";
     b.addEventListener("click", () => toApparatus(verse));
     appLine.append("This word carries a text-critical sign. ", b);
-  }
-
-  for (const r of radios) {
-    r.addEventListener("change", () => {
-      if (!r.checked) return;
-      setLexicon(r.value);
-      renderLexicon();
-    });
-  }
-
-  /** The LIT's footnote letters on this verse, each opening This verse there. */
-  function renderFootnotes(verse) {
-    const letters = [];
-    for (const a of textBox?.querySelectorAll(`[data-verse="${verse}"] sup.fn-ref a`) ?? []) {
-      const label = a.textContent.trim();
-      if (label && !letters.includes(label)) letters.push(label);
-    }
-    fnsLine.replaceChildren();
-    fnsLine.hidden = letters.length === 0;
-    if (!letters.length) return;
-    fnsLine.append(`LIT notes on verse ${verse}: `);
-    letters.forEach((label, k) => {
-      if (k) fnsLine.append(", ");
-      const b = make("button", "desk-greek__fn", label);
-      b.type = "button";
-      b.setAttribute("aria-label", `Footnote ${label} on verse ${verse}, in This verse`);
-      b.addEventListener("click", () => openVerse(verse));
-      fnsLine.append(b);
-    });
-  }
-
-  /** How the LIT renders the word, when its lemma is one of the page's glossary terms. */
-  function renderLit(lemma, verse) {
-    litBox.replaceChildren();
-    const terms = lemma ? termsForLemma(termData, lemma) : [];
-    litBox.hidden = terms.length === 0;
-    for (const term of terms) {
-      const rendered = renderingsIn(termData, term.id, verse);
-      const p = make("p", "desk-greek__lit-line");
-      p.append(rendered.length ? `In the LIT: rendered here as “${joinAnd(rendered)}.” ` : "In the LIT: see the glossary entry. ");
-      const a = make("a", null, `Glossary: ${term.title}`);
-      a.href = `/glossary/#${term.id}`;
-      p.append(a);
-      litBox.append(p);
-    }
   }
 
   /* ── The lexicons ──────────────────────────────────────────────── */
@@ -1456,7 +1553,7 @@ export function createGreekTab({
   function lexError(retry) {
     const box = make("div", "desk-greek__lex-error");
     box.append(make("p", null, "The dictionary couldn’t be loaded."));
-    const b = make("button", "desk-greek__retry", "Try again");
+    const b = make("button", "kit-btn kit-btn--plain desk-greek__retry", "Try again");
     b.type = "button";
     b.addEventListener("click", retry);
     box.append(b);
@@ -1604,13 +1701,12 @@ export function createGreekTab({
   }
 
   /**
-   * Take the tab down for good (BA115): /desk's Greek pane builds a tab per
-   * chapter, so each must let go of the window and the document. The
-   * Notebook's tab lives as long as the page and never calls it.
+   * Take the tab down for good (BA115): Study's Greek pane builds a tab per
+   * chapter, so each must let go of the window and the document.
    */
   function destroy() {
     destroyed = true;
-    closeFind({ focus: false });
+    closeFind();
     window.removeEventListener("scroll", queueGoto);
     document.removeEventListener(WIDTHS_EVENT, onWidths);
     resizes?.disconnect();

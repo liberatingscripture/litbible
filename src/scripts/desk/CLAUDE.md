@@ -1215,8 +1215,9 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        site's pages) on /search's results
        (`.search-page`, in `desk-search.css`); margin notes' buttons and the
        minimized tab keep their sizes: **`--desk-ui`** is
-       `--reading-scale`, and **every size `desk.css` and `desk-search.css`
-       set in rem multiplies by `var(--desk-ui, 1)`**, a `font:` shorthand
+       `--reading-scale`, and **every size `desk.css`, `desk-search.css`
+       and `desk-greek.css` set in rem (a size token too) multiplies by
+       `var(--desk-ui, 1)`**, a `font:` shorthand
        included; **`--desk-leading`** is `--reading-leading-extra` (what
        “Roomy” adds), and **every block of running text adds
        `var(--desk-leading, 0)` to its line height**, which means a line

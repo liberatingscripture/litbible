@@ -57,6 +57,8 @@ const NEW = [
   // A sheet's page, but for the page's own rules, which keep the paper's
   // points (Phase 11a; `onPaper`).
   "src/styles/desk-sheet-page.css",
+  // The Greek tab (Phase 12).
+  "src/styles/desk-greek.css",
 ];
 
 /** Stylesheets a later phase redraws: Study's own and its pages' (the pass
@@ -72,11 +74,11 @@ const LATER = new Set([
   "src/styles/tokens.css",
 ]);
 
-/** Rules a later phase redraws wherever they are (its Greek, Phase 12;
- *  Study's own and its floating windows, the pass at the end of Phase 13,
- *  Q374). The poetry and chiasm indents are on the scale since BVJ chose
- *  them (queue Q193). */
-const LATER_RULE = /\.desk-|\.lit-window|\.greek-|\[lang="grc"\]/;
+/** Rules a later phase redraws wherever they are (Study's own and its
+ *  floating windows, the pass at the end of Phase 13, Q374; the Greek's
+ *  came onto the scale in Phase 12). The poetry and chiasm indents are on
+ *  the scale since BVJ chose them (queue Q193). */
+const LATER_RULE = /\.desk-|\.lit-window/;
 
 /** A margin worked out from the column's, the window's, or the notebook's
  *  width places a box (the column's left edge, a full-bleed band); it is

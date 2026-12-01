@@ -1374,18 +1374,23 @@ const parts = [
               <h3 id="greek-word">A word’s details</h3>
               <p>
                 Select a word, or move through the words with the arrow keys,
-                to see its details at the foot of the tab. They show:
+                to see its card at the foot of the tab. It shows:
               </p>
               <ul>
-                <li>its dictionary form, its parsing in words, and its Strong’s
-                  number;</li>
-                <li>an entry from a lexicon (see
-                  <a href="#greek-sources">Lexicons and sources</a>);</li>
-                <li>the LIT’s footnote letters for that verse, which take the
-                  LIT tab to that verse;</li>
-                <li>for a word the glossary covers, how the LIT renders it in
-                  that verse.</li>
+                <li>the word, then its dictionary form, spelled in English
+                  letters as the glossary spells it (λόγος logos);</li>
+                <li><strong>Form:</strong> its parsing in words;</li>
+                <li><strong>In the LIT here:</strong> for a word the glossary
+                  covers, how the LIT renders it in that verse, and the LIT’s
+                  footnote letters for that verse, which open This verse
+                  there;</li>
+                <li><strong>Elsewhere:</strong> how often its dictionary form
+                  comes in the chapter, and every place it appears (see
+                  <a href="#greek-search">Searching the Greek</a>);</li>
+                <li><strong>Dictionary:</strong> an entry from a lexicon (see
+                  <a href="#greek-sources">Lexicons and sources</a>).</li>
               </ul>
+              <p>The × at the card’s top closes it.</p>
               <p><strong>From the keyboard:</strong></p>
               <ul>
                 <li>Left and Right step one word, Up and Down jump a verse, and
@@ -1404,14 +1409,14 @@ const parts = [
             <section class="nbhelp__topic" aria-labelledby="greek-note">
               <h3 id="greek-note">A note from the Greek</h3>
               <p>
-                Select a word, and a note button appears beside the × that
-                closes its details: “Add a note on verse 16 with this word.”
-                Or select a run of the Greek with the mouse (or Shift and the
-                arrow keys), across verses if you like, and the same button
-                offers a note “with the selected Greek.” A selection made
-                with the mouse also gets a small menu beside it, with “Add a
-                note on verse 16” as its one choice. Each opens the
-                ordinary note editor.
+                Select a word, and its card has “Add note,” beside “Find this
+                word.” Its full name says where the note goes: “Add note on
+                verse 16 with this word.” Or select a run of the Greek with
+                the mouse (or Shift and the arrow keys), across verses if you
+                like, and the same button adds a note “with the selected
+                Greek.” A selection made with the mouse also gets a small menu
+                beside it, with “Add note on verse 16” as its one choice. Each
+                opens the ordinary note editor.
               </p>
               <p>
                 The note is on the verse or verses, like a note you make from
@@ -1419,8 +1424,8 @@ const parts = [
                 marks, your cursor ready on the next line. It shows in the
                 margin, in Notes, and in This verse, like your other notes. A
                 chapter still being translated has no verses in the LIT to
-                hold a note yet, so on its Greek the note button and the
-                small menu show as unavailable and say why.
+                hold a note yet, so on its Greek “Add note” and the small menu
+                show as unavailable and say why.
               </p>
             </section>
 
@@ -1441,11 +1446,15 @@ const parts = [
                   renders that way for the glossary’s terms, such as justness
                   or self-preservation, then the Greek words a lexicon glosses
                   that way, such as faith.</li>
-                <li><strong>From a word’s details</strong>, to see where else
-                  it occurs: select its form, its dictionary form, its Strong’s
-                  number, or its parsing, and the results take the place of the
-                  text until you choose the chapter’s name at the top, such as “← Acts 2.” A result in another
-                  chapter moves the tab to that chapter, at the
+                <li><strong>From a word’s card</strong>, to see where else
+                  it occurs: “Find this word” searches for this form, every
+                  form of its dictionary form, its Strong’s number, or words
+                  parsed the same, and “Every place it appears” searches every
+                  form. The results open in a Search tab right after the Greek
+                  tab, so the Greek stays where it was, and the next search
+                  uses the same Search tab. The search is in that tab’s field,
+                  where “Build a search…” can take it further. A result moves
+                  the LIT tab to its verse, and the Greek follows to the
                   word.</li>
               </ul>
             </section>

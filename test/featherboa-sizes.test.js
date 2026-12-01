@@ -24,11 +24,11 @@ const LATER = new Map([
   ["src/styles/pages/sheets-page.css", 13],
 ]);
 
-/** A rule a later phase redraws, wherever it is: its Greek, in search as in
- *  Study (Phase 12), and Study's own and its floating windows (the tour's
- *  offer and the Greek's commands), in the pass at the end of Phase 13
- *  (Q374). */
-const LATER_RULE = /\.desk-|\.lit-window|\.greek-|\[lang="grc"\]/;
+/** A rule a later phase redraws, wherever it is: Study's own and its
+ *  floating windows (the tour's offer and the Greek's commands), in the
+ *  pass at the end of Phase 13 (Q374). The Greek's, in search as in Study,
+ *  came onto the sizes in Phase 12. */
+const LATER_RULE = /\.desk-|\.lit-window/;
 
 /** Study's stylesheets a phase has redrawn, held whole: no rule in them
  *  waits for a later phase, whatever its class says. */
@@ -38,6 +38,8 @@ const WHOLE = new Set([
   "src/styles/desk-frame.css",
   // A sheet's page (Phase 11a).
   "src/styles/desk-sheet-page.css",
+  // The Greek tab (Phase 12).
+  "src/styles/desk-greek.css",
 ]);
 
 

@@ -71,8 +71,8 @@ test("noteFromGreek: a whole-verse draft on the chapter shown, and its body", ()
 });
 
 test("the button says where the note goes and what it starts with", () => {
-  assert.equal(greekNoteLabel({ verse: 16, endVerse: 16 }, "word"), "Add a note on verse 16 with this word");
-  assert.equal(greekNoteLabel({ verse: 16, endVerse: 17 }, "selection"), "Add a note on verses 16–17 with the selected Greek");
+  assert.equal(greekNoteLabel({ verse: 16, endVerse: 16 }, "word"), "Add note on verse 16 with this word");
+  assert.equal(greekNoteLabel({ verse: 16, endVerse: 17 }, "selection"), "Add note on verses 16–17 with the selected Greek");
 });
 
 // ── The tab, driven ────────────────────────────────────────────────────────
@@ -109,7 +109,7 @@ async function tab(onAddNote, { here = HERE, ...more } = {}) {
   return t;
 }
 
-const noteButton = (t) => t.el.querySelector(".desk-greek__note");
+const noteButton = (t) => t.el.querySelector(".desk-greek__add");
 
 test("without a notebook to keep notes in there is no button", async () => {
   const t = await tab(null);
@@ -123,16 +123,18 @@ test("a chosen word: the button names its verse, and hands the editor a plain ve
   assert.equal(b.hidden, true, "nothing chosen, nothing to note");
   assert.equal(await t.selectWord(16, 3), true);
   assert.equal(b.hidden, false);
-  assert.equal(b.getAttribute("aria-label"), "Add a note on verse 16 with this word");
-  assert.equal(b.dataset.tip, "Add a note on verse 16 with this word", "the tooltip says the same");
-  assert.equal(b.textContent.trim(), "", "the glyph alone shows");
-  assert.ok(b.querySelector("svg.desk-greek__note-glyph"), "the note glyph");
-  assert.equal(b.nextElementSibling, t.el.querySelector(".desk-greek__close"), "just before the ×");
+  assert.equal(b.getAttribute("aria-label"), "Add note on verse 16 with this word");
+  // In words since Featherboa's GK-23, so no tooltip; its name begins with them.
+  assert.equal(b.textContent.trim(), "Add note");
+  assert.equal(b.dataset.tip, undefined, "words, so no tooltip");
+  assert.ok(b.querySelector("svg.icon"), "the note icon beside its words");
+  assert.ok(b.classList.contains("kit-btn") && b.classList.contains("kit-btn--tinted"), "the kit's tinted button");
+  assert.ok(b.previousElementSibling === t.el.querySelector(".desk-greek__find"), "beside Find this word");
   const chosen = t.el.querySelector(".desk-greek__w.is-selected").textContent;
   b.click();
   assert.equal(calls.length, 1);
   assert.deepEqual(calls[0].draft, { bookKey: "john", chapter: 3, verse: 16, endVerse: 16 });
-  assert.equal(calls[0].trigger, b, "the editor opens beside the button");
+  assert.ok(calls[0].trigger === b, "the editor opens beside the button");
   assert.equal(calls[0].opts.body, `“${chosen}”\n`);
   // Letting the word go takes the button away.
   t.el.querySelector(".desk-greek__close").click();
@@ -168,7 +170,7 @@ test("a selection of the Greek: the button covers its verses and the words it to
   document.dispatchEvent(new Event("selectionchange"));
   await settle(120);
   const b = noteButton(t);
-  assert.equal(b.getAttribute("aria-label"), "Add a note on verses 1–2 with the selected Greek");
+  assert.equal(b.getAttribute("aria-label"), "Add note on verses 1–2 with the selected Greek");
   b.click();
   assert.deepEqual(calls[0].draft, { bookKey: "john", chapter: 3, verse: 1, endVerse: 2 });
   const body = calls[0].opts.body;
@@ -179,7 +181,7 @@ test("a selection of the Greek: the button covers its verses and the words it to
   sel.removeAllRanges();
   document.dispatchEvent(new Event("selectionchange"));
   await settle(120);
-  assert.equal(b.getAttribute("aria-label"), "Add a note on verse 1 with this word");
+  assert.equal(b.getAttribute("aria-label"), "Add note on verse 1 with this word");
 });
 
 test("a selection also gets a small menu beside it, with that one choice", async () => {
@@ -187,7 +189,7 @@ test("a selection also gets a small menu beside it, with that one choice", async
   const t = await tab((draft, trigger, opts) => calls.push({ draft, trigger, opts }));
   await t.selectWord(16, 1);
   const menu = () => t.el.querySelector(".desk-greek__selmenu");
-  // A chosen word alone gets no menu: the button beside the × serves it.
+  // A chosen word alone gets no menu: the card's "Add note" serves it.
   assert.equal(menu(), null);
   const words = [...t.el.querySelectorAll(".desk-greek__w")];
   const scroller = t.el.querySelector(".desk-greek__scroller");
@@ -211,9 +213,10 @@ test("a selection also gets a small menu beside it, with that one choice", async
   assert.ok(menu(), "the menu shows once the button comes up");
   assert.ok(scroller.contains(menu()), "inside the scroller, so it scrolls with the words");
   const item = menu().querySelector("button");
-  assert.equal(item.textContent, "Add a note on verse 16");
-  assert.ok(item.querySelector("svg.desk-greek__selmenu-glyph"));
-  assert.equal(item.tabIndex, -1, "never a tab stop: the button beside the × is the keyboard's way");
+  assert.equal(item.textContent, "Add note on verse 16");
+  assert.ok(item.querySelector("svg.icon"), "the note icon");
+  assert.ok(item.classList.contains("kit-row"), "the kit's row");
+  assert.equal(item.tabIndex, -1, "never a tab stop: the card's Add note is the keyboard's way");
   item.click();
   assert.equal(calls.length, 1);
   assert.deepEqual(calls[0].draft, { bookKey: "john", chapter: 3, verse: 16, endVerse: 16 });
@@ -312,28 +315,33 @@ test("a draft: the chosen word's note button shows, unavailable, and says why", 
   assert.equal(b.getAttribute("aria-disabled"), "true");
   assert.equal(b.disabled, false, "aria-disabled, not disabled, so it keeps its tab stop");
   assert.notEqual(b.tabIndex, -1);
-  assert.ok(b.querySelector("svg.desk-greek__note-glyph"), "the glyph, as on a published chapter");
-  assert.equal(b.nextElementSibling, t.el.querySelector(".desk-greek__close"), "just before the ×");
-  assert.equal(b.getAttribute("aria-label"), "Add a note on verse 33 with this word", "its name stays the action");
+  assert.equal(b.textContent.trim(), "Add note", "its words, as on a published chapter (GK-25)");
+  assert.ok(b.querySelector("svg.icon"), "and its icon");
+  assert.equal(b.getAttribute("aria-label"), "Add note on verse 33 with this word", "its name stays the action");
+  // The reason is in words under it, for the eye, and is its description.
   const why = document.getElementById(b.getAttribute("aria-describedby"));
   assert.equal(why?.textContent, REASON, "its description is the reason");
-  assert.equal(b.dataset.tip, `Add a note on verse 33 with this word. ${REASON}`, "the tooltip says what it is for and why it can't");
+  assert.ok(why.classList.contains("desk-greek__why") && !why.classList.contains("sr-only"), "shown, not only heard");
+  assert.equal(why.hidden, false, "shown with the button");
+  assert.ok(b.parentElement.contains(why), "beside it, under the card's actions");
+  assert.equal(b.dataset.tip, undefined, "words, so no tooltip");
   // Pressing it, by mouse or key, opens nothing and throws nothing (a
   // listener's throw reaches the window as an error event).
   const errors = [];
   const onError = (e) => errors.push(e.message);
   window.addEventListener("error", onError);
   b.focus();
-  assert.equal(document.activeElement, b, "focusable");
+  assert.ok(document.activeElement === b, "focusable");
   b.click();
   b.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
   await settle(30);
   window.removeEventListener("error", onError);
   assert.deepEqual(errors, []);
   assert.equal(document.querySelector(".desk-editor"), null, "no note editor");
-  // Letting the word go takes it away, as on a published chapter.
+  // Letting the word go takes it away, and its reason, as on a published chapter.
   t.el.querySelector(".desk-greek__close").click();
   assert.equal(b.hidden, true);
+  assert.equal(why.hidden, true);
 });
 
 test("a draft: selecting Greek opens the same menu, its one line unavailable with the reason beside it", async () => {
@@ -355,13 +363,13 @@ test("a draft: selecting Greek opens the same menu, its one line unavailable wit
   const item = menu.querySelector("button");
   assert.equal(item.getAttribute("aria-disabled"), "true");
   assert.equal(item.tabIndex, -1, "still never a tab stop");
-  assert.equal(item.querySelector(".desk-title__label").textContent, "Add a note on verse 33");
+  assert.equal(item.querySelector(".desk-title__label").textContent, "Add note on verse 33");
   const hint = item.querySelector(".desk-title__hint");
   assert.equal(hint.textContent, REASON, "the reason beside the line, for the eye");
   assert.equal(item.getAttribute("aria-describedby"), hint.id);
   // The menu is described by its unavailable line (describeUnavailable).
   const described = document.getElementById(menu.getAttribute("aria-describedby"));
-  assert.equal(described?.textContent, "Add a note on verse 33 is unavailable: this chapter is still being translated, so it can’t take notes yet.");
+  assert.equal(described?.textContent, "Add note on verse 33 is unavailable: this chapter is still being translated, so it can’t take notes yet.");
   const errors = [];
   const onError = (e) => errors.push(e.message);
   window.addEventListener("error", onError);
@@ -371,8 +379,8 @@ test("a draft: selecting Greek opens the same menu, its one line unavailable wit
   assert.deepEqual(errors, [], "pressing it throws nothing");
   assert.equal(document.querySelector(".desk-editor"), null, "pressing it does nothing");
   assert.ok(t.el.querySelector(".desk-greek__selmenu"), "and the menu stays with the selection");
-  // The button beside the × covers the selection too, unavailable.
-  assert.equal(noteButton(t).getAttribute("aria-label"), "Add a note on verse 33 with the selected Greek");
+  // The card's Add note covers the selection too, unavailable.
+  assert.equal(noteButton(t).getAttribute("aria-label"), "Add note on verse 33 with the selected Greek");
   assert.equal(noteButton(t).getAttribute("aria-disabled"), "true");
   sel.removeAllRanges();
   document.dispatchEvent(new Event("selectionchange"));
@@ -386,7 +394,8 @@ test("a published chapter's button is unchanged: no aria-disabled, no reason", a
   const b = noteButton(t);
   assert.equal(b.getAttribute("aria-disabled"), null);
   assert.equal(b.getAttribute("aria-describedby"), null);
-  assert.equal(b.dataset.tip, "Add a note on verse 16 with this word");
+  assert.equal(t.el.querySelector(".desk-greek__why"), null, "no reason line");
+  assert.equal(b.getAttribute("aria-label"), "Add note on verse 16 with this word");
 });
 
 // ── The note editor, opened with the Greek ─────────────────────────────────

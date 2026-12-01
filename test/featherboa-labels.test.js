@@ -29,7 +29,6 @@ export const LATER = new Map([
   ["src/scripts/desk/sync/connector.js", 13], // signing in and the account
   ["src/scripts/desk/sync/status-line.js", 13], // signing in and the account
   ["src/scripts/desk/sync/stopped-notice.js", 13], // signing in and the account
-  ["src/scripts/desk/tab-greek.js", 12], // the Greek
 ]);
 
 const allowed = (rel) => ALLOWED.some((a) => a.file === rel);

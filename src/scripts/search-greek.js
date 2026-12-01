@@ -3,11 +3,11 @@
 // The Greek search (STUDY-DESK.md, 1h and 2a): the files it loads and the shape
 // the search surfaces draw from, with what those surfaces draw it with. Every
 // surface reaches this only through loadGreekSearch() in search-core.js, or from
-// a module that is itself loaded on demand (greek-find.js, greek-commands.js),
+// a module that is itself loaded on demand (greek-commands.js),
 // never with a static import, so a reader without a Greek search downloads none
 // of it, desk on or off (LG-6; test/search-greek-lazy.test.js holds that).
 //
-// The rules are in src/lib/greek-search.mjs, shared with the Notebook's Greek
+// The rules are in src/lib/greek-search.mjs, shared with Study's Search
 // tab; this is the loading. The files are public/greek/search/ (lemmas.json,
 // then occ/<NN>.json for the lemma chosen) and public/greek/text/ for a
 // result's verse.
