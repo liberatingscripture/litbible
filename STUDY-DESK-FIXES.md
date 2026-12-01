@@ -34,10 +34,12 @@ sign of a feature: log it, and move it when it's clear where it belongs).
 
 - **E1, bug: a possible flash on load from N8's pre-paint addition to
   Layout.astro.** Known when N8 was built and held (2026-10-12; "Still
-  open"). Lives on `claude/desk-1d-hidden`, not in this tree. Open, and
-  waits on N8's hold.
-- **E2, bug: a hidden verse's own menu is unreachable.** Same source and
-  hold as E1. Open.
+  open"). Lived on `claude/desk-1d-hidden`, not in this tree. Status:
+  **won't fix**: N8 is not in the Study Desk (BVJ, 2026-11-10; dropped from
+  the apps too on 2026-11-23), and its branch is deleted before launch
+  (`STUDY-DESK.md`, "2026-11-10 (N8, the hidden passage, not included)").
+- **E2, bug: a hidden verse's own menu is unreachable.** Same source as
+  E1. Status: **won't fix**, as E1.
 
 **BVJ's use of the preview** (add as they come)
 
@@ -1037,8 +1039,8 @@ sign of a feature: log it, and move it when it's clear where it belongs).
   and the 12-hour rule and the tab's end are unchanged; (5) a change of which
   LIT pane is leading pauses the follow too; (6) the pause message sits outside
   the panes, one bar for the desk.
-  Status: **built 2026-11-06** (branch `claude/desk-phase5-e28`, awaiting
-  BVJ's look). What was built:
+  Status: **fixed** (built 2026-11-06 on `claude/desk-phase5-e28`;
+  BVJ closed it 2026-11-30). What was built:
   1. **Row colors**: a bookmark row's state line starts with the bookmark glyph
      in the margin's colors (`bookmarkLook` in `bookmark-follow.js`, which
      `bookmark-mark.js`'s `markLook` now reads too; `.desk-bookmark-glyph--moves`,
@@ -1130,8 +1132,8 @@ sign of a feature: log it, and move it when it's clear where it belongs).
      out. The same walk drives a following bookmark and "Move it here" on
      /desk, and `keep()` holds the reader's place through a redraw (BA51,
      BA54), so check all three with the numbers off.
-  Status: **built 2026-11-06** (branch `claude/desk-phase5-e29-e48`, awaiting
-  BVJ's look). **The cause, confirmed in a browser:** the hidden `sup.vn`
+  Status: **fixed** (built 2026-11-06 on `claude/desk-phase5-e29-e48`;
+  BVJ closed it 2026-11-30). **The cause, confirmed in a browser:** the hidden `sup.vn`
   boxes took `.desk-pane__body` as their containing block, outside the
   scroller, so they stayed where the text was first drawn and the walk always
   stopped near verse 1 (and `goTo()` landed wrong too, since it measures the
@@ -1253,8 +1255,8 @@ BVJ was only wondering, the entry says so and nothing here is decided.)
   page**. To settle: the LIT pane choice moves the leading LIT pane (the flag,
   E26) or opens one when there is none, and says which; two small links or one
   button with a menu; and which is the default for a plain click, since the
-  scripture page is what a click does now. Related: E35. Status: **built
-  2026-11-06**, awaiting BVJ's look. **A plain click stays on the desk**: it
+  scripture page is what a click does now. Related: E35. Status: **fixed**
+  (built 2026-11-06; BVJ closed it 2026-11-30). **A plain click stays on the desk**: it
   moves the leading LIT pane, or opens one, through `showPassage`, and the
   pane's note line says which ("The LIT pane moved to John 7:38.", "A LIT pane
   opened at John 4:10.", or, with no room, a line saying to close a pane or open
@@ -1273,7 +1275,7 @@ BVJ was only wondering, the entry says so and nothing here is decided.)
   at the reading line (see E29 for the numbers-off bug). Mind the new-tab rule
   (a link that leaves the desk opens apart so the layout isn't lost) and the
   name in E33. Touches `lit-pane.js`, so run beside no other `lit-pane.js` work
-  (E28, E29). Status: **built 2026-11-06**, awaiting BVJ's look: an icon link
+  (E28, E29). Status: **fixed** (built 2026-11-06; BVJ closed it 2026-11-30): an icon link
   after the passage bar's next-chapter arrow (`OPEN_PAGE_ICON`, a box with an
   arrow leaving it), "Open on its page" as hover text and "Open John 3:26 on
   its page, in a new tab" as its name, following the location field as the
@@ -1518,8 +1520,8 @@ BVJ was only wondering, the entry says so and nothing here is decided.)
   stored name stays `ribbon` and its display name "Ribbon", so no record and
   no format. If the bookmark keeps today's shape the ribbon stops sharing
   `PATHS`. Check it at the marker's smallest size in the margin and on the
-  menu's chips, and in dark mode. Status: **built 2026-11-06**, awaiting BVJ's
-  look: one stroked path (a loop with two crossed tails, the brand green, 3.6
+  menu's chips, and in dark mode. Status: **fixed** (built
+  2026-11-06; BVJ closed it 2026-11-30): one stroked path (a loop with two crossed tails, the brand green, 3.6
   wide, round caps) in the same 24 box; the bookmark keeps its flag as its own
   path (`test/desk-glyphs.test.js` holds them apart). A stroke, where the other
   markers are fills, since a filled loop needs two subpaths. Rendered at 14, 18
@@ -1589,7 +1591,7 @@ BVJ was only wondering, the entry says so and nothing here is decided.)
   confused. Starting follows the same rule as opening from the list
   (`followBookmark`: the six-bookmark limit, one tab at a time, the flag in
   `sessionStorage`). The desk copy that describes it needs E48. Status:
-  **built 2026-11-06** on Claude's lean, awaiting BVJ's look: the row's quiet
+  **fixed** (built 2026-11-06 on Claude's lean; BVJ closed it 2026-11-30): the row's quiet
   link reads "Stop following" or "Start following" for any bookmark with "Move
   as I read" on, and the verse menu offers "Start following" beside "Edit
   bookmark…" for a moving bookmark this tab isn't following. Start shows only
@@ -1611,7 +1613,7 @@ BVJ was only wondering, the entry says so and nothing here is decided.)
   the mark redraws on its own clock while the page is still, and the sync side:
   a move is a record write, so a shorter gap raises writes, and BDR's side
   should be told if the gap changes.
-  Status: **built 2026-11-06**, awaiting BVJ's feel of it: the write gap is 2
+  Status: **fixed** (built 2026-11-06; BVJ closed it 2026-11-30): the write gap is 2
   seconds and the settle 2.5 (not 2: a settle no longer than the gap would let
   steady scrolling redraw between writes, and the mark would glide again), so
   the mark lags at most about 4.5 seconds. No redraw clock of its own. **For
@@ -1632,8 +1634,8 @@ BVJ was only wondering, the entry says so and nothing here is decided.)
   `store.change` (`planBookmarkEdit`, BA102) and an ordinary undoable edit; a
   following or paused bookmark's resting place changes with it; and the
   record's anchor (its verse and the text it was made on) is rebuilt for the
-  new verse, as a new bookmark's would be. Status: **built 2026-11-06**,
-  awaiting BVJ's look: a Verse field read by the passage field's
+  new verse, as a new bookmark's would be. Status: **fixed**
+  (built 2026-11-06; BVJ closed it 2026-11-30): a Verse field read by the passage field's
   `parseReference` (a range keeps its first verse; a chapter alone is verse 1;
   "Romans 8 has 39 verses." past the end), sent only if the reader changed it,
   so a move the follower made meanwhile stands. One `planBookmarkEdit` change,
@@ -1649,8 +1651,8 @@ BVJ was only wondering, the entry says so and nothing here is decided.)
   follow (and shows at all only if this tab isn't already following it and the
   six-bookmark limit isn't reached; otherwise a line says why). Checked on a
   new bookmark made from the verse menu, it makes the first Bookmark press
-  start following at once. Status: **built 2026-11-06**, awaiting BVJ's look:
-  shown while "Move as I read" is checked; where the tab can't start it, a line
+  start following at once. Status: **fixed** (built 2026-11-06; BVJ closed
+  it 2026-11-30): shown while "Move as I read" is checked; where the tab can't start it, a line
   says why (already following this one, a page that can't follow, six others
   already moving). Checked at Save, the bookmark is saved and then followed,
   even with nothing else changed.
@@ -4189,7 +4191,7 @@ says so; where BVJ was wondering, nothing is decided.)
   (no flicker), Edit pressed while only hovered, and a click then the wheel
   over the card's lower part scrolling the note, not the page;
   `test/desk-audit8-dom-list-paging.test.js` checks the place and the
-  long class. Status: built, awaiting BVJ's look.
+  long class. Status: fixed (BVJ closed it 2026-11-30).
 - **E152, bug: the undo bar stayed until closed.** BVJ, 2026-11-17: “Check
   the undo bar's auto dismiss timer. It seems like it's just staying there
   forever until I dismiss,” then “check all the undo bars, not just
@@ -5745,7 +5747,8 @@ wording (E202).
   as whole verses. The Greek reaches a sheet only two ways: pasted from the
   Greek tab, as plain text (E54), and as the verses a Greek search found,
   which go on as LIT verses (E165, E166). Neither puts the SBLGNT's text of
-  a passage on a sheet. Status: open, for sheets alone. **Questions to
+  a passage on a sheet. Status: open, for sheets alone, and still wanted
+  with Featherboa (BVJ, 2026-11-30). **Questions to
   settle when it is picked up**, as prompts and not findings:
   - **What a Greek passage is.** A choice on the passage part (the LIT, the
     Greek, or both) or a part of its own. Either changes the sheet format
@@ -5824,7 +5827,12 @@ wording (E202).
   note anchors to the verse or to the word's span (the anchor-text format in
   `STUDY-DESK-FORMAT.md` decides what is possible), how the Greek is quoted
   in the body (the word as written, with or without its lemma and gloss),
-  and whether the control is a button, a menu entry, or both. Status: open.
+  and whether the control is a button, a menu entry, or both. Status:
+  **fixed** by Phase 4's step 4k (PR #693, merged 2026-11-24), which
+  settled all three: a whole-verse note, the Greek in curly quotes, and a
+  button beside the word's × plus a menu beside a selection. Featherboa
+  keeps it as the word card's "Add note" (`SITE-FEATHERBOA.md`, "A word's
+  card"). Closed in the log 2026-11-30.
 - **E222, preference: a passage's reference on a sheet's paper copy is an
   h3.** BVJ, 2026-11-22, from a photo of a printed leader copy (Matthew
   25:31–46, “Springwater Community”): under the sheet's own “Reading”
@@ -5899,7 +5907,15 @@ wording (E202).
   font) and .odp name and the slide print and `sheet-slides.js` draw with,
   so all of them change together (no test or fixture names the font, so
   nothing pins it today). A deck names its font and never embeds it, so a
-  machine without Fraunces already shows a stand-in. Status: open, deferred.
+  machine without Fraunces already shows a stand-in. **With Featherboa
+  (BVJ, 2026-11-30): still wanted.** Featherboa sets a sheet's own headings
+  in Fraunces and its text in Source Sans 3, with no choice, and Style's
+  fonts (Source Sans 3, Literata, Fraunces, and Atkinson Next) reach only
+  what the leader types (`SITE-FEATHERBOA.md`, "Sheets"), so this is not
+  covered. Its paper now follows the screen, which knowingly reverses E222
+  ("Type"), so the questions above about what still names Fraunces are
+  settled by that; the rest stand, with Featherboa's list as the choices.
+  Status: open, deferred.
 - **E225, wish: the site offers to install itself as an app from the address
   bar, on a computer only.** BVJ, 2026-11-22. Chrome's menu item “Install page
   as app” already works on any page, but it installs the page the reader was
@@ -5931,7 +5947,8 @@ wording (E202).
   Desk (not decided); that the script stays out of the pre-paint block in
   `Layout.astro`; and that `src/styles/CLAUDE.md`'s manifest note is updated
   in the same change to say there are two and why, and `public/CLAUDE.md` if
-  anything there changes. Status: open.
+  anything there changes. **Still wanted with Featherboa** (BVJ,
+  2026-11-30). Status: open.
 - **E226, bug: the site's menu button disappears on /desk between 760px and
   1100px.** BVJ, 2026-11-22, found while looking at the installed window
   (about 900px wide): the button that opens the side tray menu is there at
