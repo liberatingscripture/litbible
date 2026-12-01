@@ -6145,8 +6145,8 @@ but for two typing slips:
 > * The color blocks look much better. Format menu is better, too.
 
 The last is on Q395 and Q398 to Q400 (`SITE-FEATHERBOA-BUILD.md` on that
-branch). BDR also asks whether the title page is a separate step of BVJ's:
-BDR has more to say about it, and is holding it until then.
+branch). **BDR's notes on Home are still to come**: BDR took Home (the
+“title page”) for a separate step, and held them.
 
 "As built" below is what BDR's Claude read in the branch at `c3ae5bf5`, not
 run. What the apps do was read in both apps' code (E236 and E238, in iOS's).
