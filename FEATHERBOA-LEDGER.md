@@ -758,19 +758,20 @@ reader can see them, each checked when 9b to 9d draw it. Queue Q110 to Q117.
   (CT-05), 0b1f00d1; a shared sheet with no prompts to type, a387d631.
   The rest is the queue's Q402 to Q409, with notes on Q216 and Q217.
 - **After Checkpoint B, BDR's notes from the preview** (2026-12-01; E234 to
-  E240 on BDR's pull request #766, unmerged): three built as Claude's tries
-  for BVJ to judge, 5c3653c3: a footnote's card headed as the apps head one
-  (RP-11, FR-09; Q410), Study's Pin at the right of its header (BS-18,
-  RP-16; Q411), and a pinned footnote said once in Notes (BS-18, ST-69;
-  Q412). Four went to BVJ, who answered them the same day, all built: a
-  bookmark's name removed and its labels and their collections set in its
-  window (Q413; 2b735f4a, 80a4e5df), the Notebook's sort and Notes' menus
-  (Q414; NB-06, ST-69; 1b671696), collection rules by a highlight's color
-  and a note's marker, set from a row too (Q415; 4b23c299), and “Notebook”
-  capitalized everywhere (Q416; CT-06; 14f1bb1b). BDR on Checkpoint B's
-  tries (Q395, Q398 to Q400): “The color blocks look much better. Format
-  menu is better, too.” Checking them found the first-mark reply answering a
-  pin (NX-21), fixed in fd3c84d8. BDR's notes on Home are still to come.
+  E240, from BDR's pull request #766, on `main` since 44177f11): three built
+  as Claude's tries for BVJ to judge, 5c3653c3: a footnote's card headed as
+  the apps head one (RP-11, FR-09; Q410), Study's Pin at the right of its
+  header (BS-18, RP-16; Q411), and a pinned footnote said once in Notes
+  (BS-18, ST-69; Q412). Four went to BVJ, who answered them the same day,
+  all built: a bookmark's name removed and its labels and their collections
+  set in its window (Q413; 2b735f4a, 80a4e5df), the Notebook's sort and
+  Notes' menus (Q414; NB-06, ST-69; 1b671696), collection rules by a
+  highlight's color and a note's marker, set from a row too (Q415;
+  4b23c299), and “Notebook” capitalized everywhere (Q416; CT-06; 14f1bb1b).
+  BDR on Checkpoint B's tries (Q395, Q398 to Q400): “The color blocks look
+  much better. Format menu is better, too.” Checking them found the
+  first-mark reply answering a pin (NX-21), fixed in fd3c84d8. BDR's notes
+  on Home are still to come.
 - **Checkpoint B, what Phase 13 couldn't check**: signing in with Apple or
   Google (both off), a synced browser's status line in the three feet,
   the sheets' drags on a real phone (checked with emulated touch and in

@@ -5219,12 +5219,13 @@ From the final audit at Checkpoint B (2026-12-01):
   Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 
 From BDR's notes on the preview (2026-12-01; E234 to E240 in
-`STUDY-DESK-FIXES.md` on BDR's pull request #766, unmerged, whose entries
-quote them whole). BDR asks to talk over the design of what is built too:
+`STUDY-DESK-FIXES.md`, from BDR's pull request #766, whose entries quote
+them whole). BDR asks to talk over the design of what is built too:
 “For the stuff I brought up that is already there, like the label stuff,
-it's still worth a discussion about improving the design.” Once #766 is
-on `main` and merged into this branch, E234 to E236's statuses there
-should point here.
+it's still worth a discussion about improving the design.” #766 reached
+`main` the same day with BVJ's answers in each entry (44177f11), merged
+here in c383c448; its E234 to E236 point at Q410 to Q412, and E237 to
+E240 still say “open,” though this branch built them (below).
 
 - **Q410. A footnote's card headed as the apps head one** (BDR's E234;
   RP-11, FR-09; `footnotePanel` in `src/scripts/panel-pieces.js`,
