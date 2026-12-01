@@ -971,11 +971,18 @@ How a question waits. The run adds to it; BVJ answers at a checkpoint.
   filters and its rows' “Labels…” and “Collections…,” the panel's stage
   badge, capitals set by the stylesheet, slanted footnote letters, typed
   arrows and grips, labels with articles, a shared sheet's prompts) and
-  queued the rest (Q402 to Q409, and notes on Q216 and Q217).
+  queued the rest (Q402 to Q409, and notes on Q216 and Q217). BVJ
+  approved section C (“Built as recommended”) and section D (“Settled by
+  the build”) whole on 2026-12-01, each entry so marked, and the four of
+  section C that waited on the answer were built then (Q223, Q239, Q261,
+  and Q332's arrival tint). Sections A and B are still BVJ's.
 - **After Checkpoint B** (2026-12-01): BDR's notes from the preview (E234
   to E240, on BDR's pull request #766), three built as Claude's tries for
-  BVJ to judge (Q410 to Q412) and four put to BVJ (Q413 to Q416). BDR's
-  notes on Home are still to come.
+  BVJ to judge (Q410 to Q412) and four put to BVJ (Q413 to Q416). BVJ
+  answered all seven the same day, each entry ending with the answer, and
+  the four were built. BVJ's own messages that day moved the apps' page
+  under Read (Q417) and opened Study's places at the title row (ST-78).
+  BDR's notes on Home are still to come.
 
 Entered before the run, from BVJ's answers:
 
@@ -3006,6 +3013,7 @@ Entered by the run:
   bar names, and the row marks nothing. Other choice: both, two controls
   for one state; or the pin alone, which leaves KT-15's switch no home.
   Cost: one line. Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q198. Nothing marks the LIT tab the others follow** (SD-23, SD-34).
   With two LIT panes open, the old page flagged the followed one
   “Leading,” with a tooltip; the record keeps no flag, and tabs are plain
@@ -3022,12 +3030,14 @@ Entered by the run:
   since SD-39 redraws the LIT tab. Recommendation: leave them until SD-39
   (9b2).
   Built (e8b548d2): 9b2 moved nothing. Q216 says where each part goes.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Settled by the build”).
 - **Q200. A saved count wider than the window** (SD-15, SD-17, SD-33).
   Meanwhile: the page draws the largest count that fits and keeps the
   saved one; the tabs of panes not drawn go at the end of the last drawn
   pane. The drawn count is pressed, pressing it saves it, and a wider
   window brings the saved count back. Other choice: keep those tabs out of
   view. Cost: none. Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q201. A tab brought forward over the one that asked** (SD-24, SD-30).
   A new reader's second pane holds This verse and Greek, and “/” opens
   Search there too, so a word in This verse's Greek, or a Greek search
@@ -3041,11 +3051,13 @@ Entered by the run:
   Built (e8b548d2): the other choice for a Greek result. It chooses its
   word in the Greek tab without bringing it forward where the two share a
   pane; the LIT tab still moves to the verse. With no Greek tab open, Q222.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q202. This verse's Greek word with no Greek tab at its chapter**
   (SD-30, SD-34). Before, a notice asked the reader to open a Greek pane.
   Meanwhile: a Greek tab opens in the working pane at the word, following,
   or pinned to the verse when the word's chapter isn't the followed one.
   Other choice: the notice. Cost: none. Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q203. Sheets and collections until 9d** (ST-65). Meanwhile: “New
   sheet…” opens /sheets/?new, and “New collection…” /collections/ (which
   has no `?new`); /desk/?sheet= and ?collection= forward to /sheets/?id=
@@ -3058,6 +3070,7 @@ Entered by the run:
   new sheet opens as its place, and “Open the collection” opens the
   collection's place; New sheet… and New collection… still open their
   pages in a new tab (Q313), and `?sheet-tour` still forwards.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Settled by the build”).
 - **Q204. The tours' cards about split panes** (SD-58 to SD-62).
   Meanwhile: Study's tour drops its cards for “Stay here,” Add pane, the
   New sheet chooser in a pane, and the Layout window; its Sheets and
@@ -3067,12 +3080,14 @@ Entered by the run:
   Phase 13 rewrites the tours. Done in Phase 13 (b71e93e1, b41f38f8):
   Study's tour in two parts, “What's in Study” and “Study's commands,” its
   cards naming Study, and the Sheets tour in Study's list place.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Settled by the build”).
 - **Q205. The lines' words** (SD-35, CT-13, ST-08). The old steps named
   panes by kind (“Make the LIT wider”), and the reset said “Make the
   columns the same width.” Meanwhile: “Resize left and middle panes,” its
   menu “Pane widths,” the steps “Widen left pane” and “Widen middle pane,”
   and “Reset widths.” Other choice: the old words with “pane.” Cost: none.
   Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q206. A tab keeps room for its hidden ×** (SD-25, SD-27). Meanwhile:
   the row never shifts under the pointer; with three panes at 1440, the
   middle pane folds two of its four tabs into “2 more.” Other choice: the
@@ -3084,6 +3099,7 @@ Entered by the run:
   the brief expected it dimmed; the dimming was checked at 880. Meanwhile:
   the model's arithmetic. Other choice: a larger minimum. Recommendation:
   as built; 9c's sidebar takes its width from the panes.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q208. An empty working pane shows no green** (SD-24, SD-29). When the
   reader closes the working pane's last tab, new things still open there,
   but no underline shows it. Meanwhile: “This pane is empty.” and the
@@ -3092,11 +3108,13 @@ Entered by the run:
 - **Q209. The ink underline is the kit's** (SD-23, SD-24). Meanwhile:
   `.kit-tabs--away` in kit.css. Other choice: a rule in desk-panes.css.
   Recommendation: as built, since the kit owns how its tabs look.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q210. The tab row at the kit's sizes** (SD-22, E109). The old pane
   header took the pane's size, which the Display tray scales
   (`--desk-ui`). Meanwhile: the row, its menus, and the count stay at the
   kit's sizes, and a tab's body still scales. Other choice: scale the row.
   Cost: one rule. Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q211. A Search tab's question over a reload** (SD-20, SD-38). The
   model saves only what `checkTab` lists, and today's Search “keeps
   nothing of a search.” Meanwhile: a hidden tab keeps its body while the
@@ -3107,12 +3125,14 @@ Entered by the run:
   Built (e8b548d2): the other choice. A Search tab keeps its question and
   its chosen tab over a reload and runs the search again; Q226 caps the
   question.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q212. CT-12's “Stop following”** (CT-12). The phrase is the moving
   bookmark's link (`src/scripts/desk/CLAUDE.md`, “"Stop following" and
   "Start following" are one quiet link”; BVJ, 2026-11-04; E44), not a
   tab's control; the old panes said only “Stay
   here.” Meanwhile: the link unchanged. Other choice: a switch on the
   bookmark too. Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q213. /privacy's line for `lit-desk-layout`** (SD-58 to SD-63). The
   line still describes the old panes: “how you arranged the panes on the
   Study Desk page, your default arrangement, the passages its panes show,
@@ -3133,12 +3153,14 @@ Entered by the run:
   as the Read page does; a passage in another book starts the tab again
   there, and the book's end carries its way on. Other choice: run on
   across books. Recommendation: one book.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q215. What a LIT tab keeps for itself** (SD-39, E108). Meanwhile: the
   face, size, line spacing, and Justify come from the Display tray (/desk's
   tray has no View group), and each tab keeps its own marks (numbers,
   footnote letters, key terms, and highlights, E108's "Show ▾"). Other
   choice: one set of marks, the tray's, for every tab. Recommendation:
   keep E108, which was BVJ's call.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Settled by the build”).
 - **Q216. Where the LIT tab's bar goes** (Q199, SD-22, SD-39). Meanwhile:
   9b2 moved nothing; the bar keeps the field, the way back ("← John
   3:16"), "Show ▾," and "Open on its page." Proposal: Show's four switches
@@ -3151,6 +3173,7 @@ Entered by the run:
   row, which the audit found against the record's “The row is the pane's
   only bar” (1794–1797; list 1, item 5). No header picker sends the LIT
   tab yet, so the recommendation waits for one.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q217. The reader's notes in a LIT tab's margin** (3g, E28). The tab now
   has the Read page's margin. Meanwhile: no notes there; the Notes tab
   follows instead (E28). Other choice: draw them, as on the Read page.
@@ -3163,10 +3186,12 @@ Entered by the run:
 - **Q218. A LIT tab's chapter headings** (SD-39). Meanwhile: plain, as the
   Read page's are; "Open on its page" opens the chapter. Other choice: the
   old new-tab links. Recommendation: plain.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q219. "Read their Greek" in a LIT tab** (WB-32). Meanwhile: a run of
   drafts' link opens the Greek tab beside the LIT tab at the run's first
   chapter and says so ("Greek shows Luke 23."). Other choice: the Read
   page's link to Study. Recommendation: beside.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q220. The LIT tab's column** (SD-39, SZ-13). Meanwhile: the Read page's
   660px, held to 45 to 75 characters, in three columns of 220, 660, and
   320; a footnote floats in the margin where the tab is about 960px wide,
@@ -3177,11 +3202,13 @@ Entered by the run:
   Meanwhile: `reading-page.css` is added once on /desk
   (`style[data-reading-page]`). Other choice: copy its rules into
   `desk.css`. Recommendation: as built, one source.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q222. A Greek result with no Greek tab open** (Q201, SD-42). Meanwhile:
   a Greek tab opens right after the Search tab and behind it, so the list
   stays in view; the LIT tab moves beside to the verse, and the Greek tab
   draws the word when shown. Other choice: open it forward in the pane
   beside. Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q223. How far "beside" reaches** (SD-30, SD-42). Meanwhile: Search's
   rows, "In the footnotes ↓," and a draft's "Read their Greek" show what
   they ask for beside the asker; Notes' rows, This verse, and a footnote's
@@ -3191,18 +3218,28 @@ Entered by the run:
   the LIT tab beside it, the place's only one; in Scripture, Notes' rows
   still move the one the others follow. Taken, it is a small change
   (`goToRecord` passing its tab as `beside`), in Phase 10.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
+  Built (c4736b9f): a reference pressed in Scripture's Notes tab moves
+  the LIT tab the others follow to the verse and shows it beside the list
+  (`goToRecord` passing its tab as `beside`): in its own pane when the two
+  are apart, in the pane beside when they share one, and with one pane in
+  a second opened where two fit. This verse and a footnote's references
+  are unchanged.
 - **Q224. The Greek tab's searches open beside it** (GK-19). Meanwhile:
   only the model's half is built (`openThing`'s `after`, and `after` in
   `lit:desk-search`). Other choice: route the Greek tab's four searches
   now. Recommendation: Phase 12, as planned.
   Built in Phase 12 (6f690440): the word card's four searches each open a
   Search tab right after the Greek tab.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Settled by the build”).
 - **Q225. Where focus goes when Study is sent a search** (SD-40).
   Meanwhile: the Search tab's field, always. Other choice: the first row.
   Recommendation: the field, as /search does.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q226. How much of a question a Search tab keeps** (Q211). Meanwhile: up
   to 1,000 characters. Other choice: no cap, or a smaller one.
   Recommendation: 1,000.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q227. /privacy's `lit-desk-layout` line, again** (Q213, Q211). Since
   9b2 the key also holds each Search tab's last question and its tab, so
   Q213's draft needs a clause for it. Meanwhile: the line as it is (the
@@ -3217,23 +3254,29 @@ Entered by the run:
   It still names the old pane and its strips. Meanwhile: left.
   Recommendation: fix in Phase 9d. Done with 9d's record: rule 18
   describes the Search tab's Select and its foot bar.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Settled by the build”).
 - **Q229. Select in the Search tab** (SE-31). `search-sheet.js` serves one
   page, on fixed ids. Meanwhile: the tab has its own Select and foot bar.
   Other choice: make `search-sheet.js` take a root. Recommendation: that,
   when a third surface needs it.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q230. The old "open its page" link beside a passage row** (SE-31).
   Meanwhile: dropped; a row is a real link, so a modified click opens its
   page. Recommendation: dropped.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q231. E115's link to /search from Study's Search** (E115). Meanwhile:
   gone, since the tab now shows what /search shows. Other choice: a "See
   it on /search" link. Recommendation: gone.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q232. "Build a search…" looks different in two places** (GK-37). The
   tab draws it as an inline link (`kit-inline`), /search as a plain button
   (`kit-btn--plain`). Recommendation: /search's matches the tab's.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q233. Paging and Sort in the Search tab** (SE-31). Meanwhile: 20 rows,
   then "Show 20 more"; Sort shows on Scripture only. Other choice: /search's
   numbered pages. Recommendation: as built, since a pane has no room for
   the pages.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q234. "Build a search…" after a Greek search fails** (GK-44). The old
   pane opened the builder filtered to the error. Meanwhile: unfiltered.
   Other choice: pass the filter (`openBuilder(filter)` exists).
@@ -3241,15 +3284,18 @@ Entered by the run:
   Built at Checkpoint B (a3a492dd): the tab keeps a failed search's
   filter, so the builder opens at the command its message names, as
   /search's link does.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Settled by the build”).
 - **Q235. A search sent from outside resets the chosen tab** (SD-40).
   Meanwhile: unless the sender names a tab, as /search does.
   Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q236. A typed "Matthew intro" reads "Go to Matthew"** (E123, Q56). The
   label is the shared `search-rows.mjs`'s, which /search, the search box,
   and Study all draw; the old Study pane said "Go to Matthew
   introduction." Recommendation: "Go to Matthew introduction" in
   `search-rows.mjs`, for all three at once, as Q56's answer has it.
   Built at Checkpoint B (a3a492dd).
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Settled by the build”).
 - **Q237. The new-tab mark on the Search tab's article and introduction
   rows** (Q6, E71). The kit's rule draws its mark after a link, which put it
   on a line of its own under an introduction's excerpt. Meanwhile: Study's
@@ -3257,17 +3303,25 @@ Entered by the run:
   the excerpt, and the kit's rule leaves Study's mark alone. Other choice:
   give the kit a way to mark a row's title. Recommendation: as built until
   the kit has one.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q238. The LIT tab's links that answer in place** (SD-39). They had
   `target="_blank"`, so they would draw the new-tab mark though a plain
   press stays in Study. Meanwhile: no target; a modified click still opens
   the page, as `footnote-links.js` does for references. Other choice: keep
   the target and exclude them in `kit.css`. Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q239. The Greek word search said its count twice** (SE-31), in the
   status line and over the rows. Meanwhile: the status line alone ("143
   times in the New Testament"). Other choice: /search's words, "143 Greek
   occurrences of πίστις," with the word set as Greek, which needs the
   status line to take more than plain text. Recommendation: /search's
   words.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
+  Built (dbe59e6b): the status line says “143 Greek occurrences of
+  πίστις,” the word set as Greek there and in the live region that reads
+  it out (`say(text, parts)`), with the Notebook's count after a bullet as
+  before. “, in this form” went with the old words, since /search has
+  never said it (its “Exact form only” box does).
 - **Q240. The Search tab's tabs wrap in a narrow pane** (SE-31). At 1163
   with two panes, "Greek" sits alone on a second row under "Scripture";
   /search's tabs scroll sideways on a phone. Meanwhile: they wrap.
@@ -3275,6 +3329,7 @@ Entered by the run:
   until Phase 13's small screens look again. Looked at again in Phase 13
   (ce605602): Study stays on computers, so a narrow pane is one of a
   computer's two or three, and the tabs still wrap there.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q241. Home's name line and Fraunces's wonk** (Q168). “Introducing the
   Liberation & Inclusion Translation” is Home's h1 but a heading in size
   and weight, so it took the headings' setting (wonk off), and its
@@ -3286,23 +3341,27 @@ Entered by the run:
   did before Q162; the stylesheet's comment says 97%). Meanwhile: as it
   is. Other choice: ease the question's size on the narrowest phones.
   Recommendation: as it is; it fits.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q243. /license without its slash in the dev server** (BP-04). On
   Windows, `astro dev` answers /license with the repository's own
   `LICENSE` file (the file system ignores case), which Vite fails to read
   as a module: a 500. /license/ works there, and the built site serves
   both addresses. Meanwhile: nothing, since only the dev server on Windows
   does it. Recommendation: nothing to change.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Settled by the build”).
 - **Q244. The draft's Greek link on Study** (Q86, WB-32). A run of drafts'
   “Read its Greek” needs a word to open the Greek tab at. Meanwhile: the
   run's first chapter at its first word (`&greek=1.1`). Other choice: a
   Greek tab with no word chosen, which needs a change to the model.
   Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q245. /study/help's place** (HD-19). The help page marks Study in the
   header and draws no line under it (`STUDY_PAGES`). Other choice: a
   “Study / Help” line. Recommendation: no line until Phase 9e rewrites the
   page. **Phase 9e kept it so** (44096928): none of Study's pages draws
   the line, the header marks Study, and the h1 names the page.
   Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Settled by the build”).
 - **Q246. The passage picker on /study** (FP). The header's Read row and G
   open it there, and a chapter chosen goes to the Read page. Other choice:
   no picker on /study until it can move the LIT tab. Recommendation: keep
@@ -3310,19 +3369,24 @@ Entered by the run:
   9d left it as it is; Phase 10 decides.
   Kept at Checkpoint B: Phase 10 left it as it was, so a chapter chosen
   there still goes to the Read page.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q247. Justify in Study's Aa** (SD-12). The tray shows Justify on
   Study's page by the page's place (`studyPage`). Other choice: a prop
   from study.astro. Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q248. Study's heading** (ST-07). An sr-only h1, “Study,” with the line
   as words beside it, as on every page. Other choice: a visible h1 in the
   line. Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q249. The title row's hairline** (SD-68). Drawn inside its 36px, so
   the header and the row are 116px, as the header and the command row
   were. Other choice: a border outside it (117px). Recommendation: as
   built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q250. One box for the sidebar and the panes**. One sticky box holds
   both, and `fitHeight` sizes it. Other choice: a sidebar sticky on its
   own. Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q251. Where the sidebar's rows open** (ST-14, ST-18). Notebook,
   Sheets, Collections, Trash, the recent items, and “All…” open today's
   pages in this tab, as the header's Study rows do; New… and Help's lines
@@ -3333,61 +3397,82 @@ Entered by the run:
   in this tab until Phase 11.
   Phase 11d (f8017c62): “All sheets” and “All collections” open their
   lists as places of this page too.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q252. “Start here” in Help** (NX-19). Always there, named “Start here:
   take the tour,” and the offer's “Remind me later” asks again another
   day. Other choice: only until the tour is taken. Recommendation: always.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q253. A count of zero** (SD-44). The sidebar shows nothing for none.
   Other choice: “0.” Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q254. The sidebar's landmark name**. “Sidebar.” Other choice: “Study.”
   Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q255. The Notebook row's news dot to a screen reader** (SD-13). It
   says What's new's panel line (“, One change touches your verses”). Other
   choice: one fixed word. Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q256. Full screen's words** (E43). “Full screen” and “Exit full
   screen,” without “(F11)”; the key is named only when the browser
   refuses. Other choice: the key in the label. Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q257. “Fold sidebar”** (SD-46). Keeps its words while pressed
   (`aria-pressed`) and announces nothing. Other choice: words that change
   to “Open sidebar.” Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q258. The frame's sizes** (SD-68, DI). The title row and the sidebar
   keep the kit's sizes, as the header does, so the Display tray's size
   (`--desk-ui`) doesn't reach them. Other choice: follow it.
   Recommendation: as built, which holds SD-68.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q259. Chevrons on the sidebar's two menus**. New… and Help have down
   chevrons, and New… a plus as well. Other choice: no chevrons.
   Recommendation: keep them.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q260. What folding hides** (SD-46). The counts, the passage, the
   recent lists, the chevrons, and the foot line; the badge stays. Other
   choice: keep the foot line as an icon. Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q261. The feedback line without a stage** (SD-14). `FEEDBACK_LABEL`
   is “Send feedback on the ” plus the stage, so an empty stage reads
   wrong. Meanwhile: left, since it is shared. Recommendation: derive “Send
   feedback” for an empty stage at the launch (`STUDY-DESK.md`, Phase 6,
   "At launch").
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
+  Built now rather than at the launch (41a896d6): `feedbackLabel(stage)`
+  says “Send feedback” for an empty stage, and the help page's sentence
+  about feedback opens “The site” without one, so the launch changes the
+  stage alone (`STUDY-DESK.md`, Phase 6, "At launch").
 - **Q262. A dead selector in the sync's files**. `desk-sync.css` and
   `sync/notice-parts.js` still name the title menu's button, now gone; the
   dot finds the sidebar's Notebook row by `data-desk-notebook-item`.
   Meanwhile: left, since the sync's files are outside the run.
   Recommendation: drop it in the next change to the sync.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q263. Unavailable lines in Study's floating menus**. The arrows, Home,
   and End pass over a disabled line, and its reason is its hint and the
   menu's reasons note. Other choice: focusable `aria-disabled` lines.
   Recommendation: as built, the site's rule for every menu.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q264. The switches' heading in More** (E108). The four switches are
   “View.” Other choice: E108's “Show.” Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q265. New collection… until 9d** (ST-65). It opens /collections/, and
   New sheet… opens /sheets/?new, both in a new tab. Recommendation: as
   built until 9d. Phase 9d left both as they are (Q313).
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Settled by the build”).
 - **Q266. The stage badge on the Read page's Notebook panel** (NX-24).
   The panel still draws its own badge, and `panel.js` is Phase 10's.
   Recommendation: Phase 10 drops it.
   Built at Checkpoint B (0abddbcb), which the audit found still undone
   (list 1, item 3): the panel draws no badge, and Study's sidebar shows
   it once.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Settled by the build”).
 - **Q267. Where a chapter's Print… sits on Study** (SD-11). The last line
   of a LIT tab's More; its menu hangs under More at that tab's chapter,
   and Escape returns to More. Other choice: the title row.
   Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q268. The Study tour's cards** (Phase 13b). The commands card points
   at the title row and the sidebar's foot, and the Sheets and Collections
   cards at the sidebar's rows; their ids and `since` are kept, and the
@@ -3395,6 +3480,7 @@ Entered by the run:
   Recommendation: as built until Phase 13. Phase 13's rewrite (b41f38f8)
   kept the commands card and named Study on every card; the Notes and
   Sheets cards open their tours in a new tab (Q380).
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Settled by the build”).
 - **Q269. New words for BVJ to read** (CT). The tour's commands card:
   “Under the header: “Fold sidebar,” Panes (…), and Full screen. At the
   sidebar’s foot, “New…” starts a sheet or a collection, and Help has the
@@ -3407,22 +3493,26 @@ Entered by the run:
   switch still reads “My highlights” (`desk-lit-marks.mjs`, Phase 10's).
   Recommendation: “Highlights,” in Phase 10.
   Built in Phase 10 (b1d4a319).
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Settled by the build”).
 - **Q271. The help page describes the old frame** (ST-13). /study/help
   still speaks of the title menu, “Show,” and Print in the command row.
   Meanwhile: left. Recommendation: Phase 9e rewrites it. **Built in 9e**
   (44096928): a new topic, “Places and the sidebar,” and the panes, tabs,
   the Search tab, and the Trash as they are now; the Layout window, Add
   pane, Reading, “Stay here,” and `/desk/?sheet-tour` gone from it.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Settled by the build”).
 - **Q272. The panes' widths beside the sidebar** (SD-46). At 1163, three
   panes are 286px with the sidebar open and 333px folded (the ledger's
   “about 300 / 360”); at 1440, 378 and 425: the page's 16px margins, the
   scrollbar, and the folded strip's 95px of words. Other choice: a
   narrower strip. Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q273. Help has no icon** (SD-46). The icon set has none, so folded,
   Help is its word alone. Other choice: Lucide's circle-help, through
   `build:icons`. Recommendation: add it in 9e or Phase 13.
   Built at Checkpoint B (a1125fae): Lucide's circle-help, so folded, Help
   is an icon over its word like the other rows.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Settled by the build”).
 - **Q274. /apps' seam with the LSC site** (AP-01, AP-36). BVJ's principle
   (Checkpoint A, section B) is built as hooks: 33 `--apps-*` custom
   properties that the mirrored files read and each site answers, listed
@@ -3534,6 +3624,7 @@ Entered by the run:
   fell to 4.12:1, so the clay went a step darker (8c2f91b5, `#7F412B`:
   4.53:1 pressed), and Home's test now works out every panel's button at
   rest, pointed at, and pressed, by day and by night.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Settled by the build”).
 - **Q284. The way to App support on /apps** (Q27; AP-39). The line under
   the closing section reads “Something not working, or an idea for the
   app? Write to App support.”, after App support's own first words, at
@@ -3567,6 +3658,7 @@ Entered by the run:
   “Books” alone; or the place line's two buttons as “Choose a book ▾,”
   which would open nothing the page doesn't already show. Recommendation:
   as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q288. The arrows on /read are drawn unavailable** (BP-23; RP-30,
   PH-03). The line's ‹ › and the phone bar's Previous and Next have
   nowhere to go, so they stand dimmed, as at a book's ends, and the line
@@ -3574,6 +3666,7 @@ Entered by the run:
   the line ends with Search and the bar holds Search and Menu. Cost:
   none either way. Recommendation: as built, so nothing on either bar
   moves when a chapter opens.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q289. The Notebook and Study's way in on /read** (BP-23; RP-32). Both
   need a passage, so /read's line leaves them out; with Study's preview on,
   which the launch makes every computer's, a chapter picked adds them, and
@@ -3589,6 +3682,7 @@ Entered by the run:
   with /read reached from the header's Read. Cost: a word in
   `places.mjs` either way. Recommendation: leave it, the one name the page
   has everywhere.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q291. A crossfade between /read and a chapter** (BP-23; MO-01). Not
   built: picking a chapter is an ordinary page load, which with the
   prefetch draws the same header and line at once and the chapter where
@@ -3605,10 +3699,12 @@ Entered by the run:
   would be in the right and left margins”), with no panes or lines
   between them drawn, since nothing of the reader's lies beside the books.
   Recommendation: as described, built with the panes.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q293. The phone row's “Books ▾” on /read** (BP-23; PH-05). Its press
   goes to the picker's field, as G does, since the picker is the page;
   its chevron stays, so the row looks as a chapter's does. Other choice:
   drop the chevron on /read. Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q294. /privacy's three keys for the Notebook's start** (the three
   panes; BP-24). `lit-desk-panel`, `lit-desk-min`, and `lit-desk-start`
   are read by nothing now, and `forgetStart` removes them when a chapter's
@@ -3621,12 +3717,14 @@ Entered by the run:
   Notebook never closes or minimizes beside the text, and where it floats
   it starts folded. Other choice: keep the setting for the floating
   Notebook alone. Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q296. H and “Your marks” off on the panes** (BP-24; NB-1). They folded
   the Notebook with the marks; beside the text it can't fold, so H hides
   the marks on the text and in the left pane, and the Notes tab still
   lists the reader's notes. Other choice: the Notes tab says the marks are
   hidden and lists nothing until they're back. Recommendation: as built,
   since the list is the Notebook, not the page.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q297. Too narrow for the panes, the Notebook floats** (BP-24; BVJ's
   message: “If the window narrows enough, the left pane is supposed to be
   collapsed”). The left pane folds to its icons first (70px, `KEEP_LEFT`);
@@ -3636,16 +3734,19 @@ Entered by the run:
   and the place line's Notebook, as before. Other choice: let the Notebook
   narrow under 280. Recommendation: as built; under 1100px the column
   centers as on a tablet anyway.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q298. The place line's Notebook button on the panes** (BP-24; RP-32).
   It goes where the panes hold, since the Notebook is always open there,
   and shows where it floats. Other choice: keep it, moving focus into the
   Notebook, which the skip link already does. Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q299. A note opened from its circle** (BP-24; RP-19 to RP-21). It lies
   over the left pane, its right edge 8px left of the circles, 296 wide
   where the pane holds that and at least 240, level with the circle;
   where the pane holds less, over the Notebook just where a footnote
   opens there, 24px right of the text and 296 wide (one test holds the
   two spots together). Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q300. A footnote over the left pane needs about a 1320px page**
   (BP-24; RP-11). Its right edge is 24px left of the text, and it opens
   there only where that leaves it 240 wide (296 at most); narrower, it
@@ -3653,12 +3754,14 @@ Entered by the run:
   folded left pane. It lies over the reader's icons on its lines. Other
   choice: let it narrow further before it moves to the Notebook.
   Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q301. The left pane's order** (BP-24; Q120). Each note's circle is
   nearest the text, 18px from it; a bookmark's mark and a highlight's
   changed-wording flag are in lanes 6px further out, fixed whether or not
   the chapter has notes, so nothing jumps as notes come and go; notes on
   one line stand one under another. Other choice: the lanes nearest the
   text, the circles outside them. Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q302. The Notebook's look as the right pane** (BP-24). It keeps the
   panel's card in the margin, sticky under the header, its foot 16px above
   the window's, so only the line between it and the text says it is a
@@ -3668,6 +3771,7 @@ Entered by the run:
   Settled by BVJ with the three panes (2026-11-29): “the right pane
   (notebook) should not be enclosed by its own box. It should be separated
   from the text by the thin line,” as built (`desk.css`).
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Settled by the build”).
 - **Q303. The shell loads at once beside the text** (BP-24; LG3-2). The
   Notebook is drawn wherever the panes hold, so a chapter's page loads
   Study's shell and `desk.css` at once, as it did when the Notebook
@@ -3681,6 +3785,7 @@ Entered by the run:
   styles included (about 138 KB then). Where the panes hold, a chapter's
   page loads both at once: 317.2 KB with its HTML, stylesheets, and
   scripts (“Progress,” the baselines). Again at the launch.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q304. The rail lists all of About's pages** (Phase 9f; HD-42, HD-43;
   Fable's question). The rail on The LIT, Commitments, License, and The
   Collective lists every row of About's menu (Apps, Release Notes,
@@ -3688,6 +3793,9 @@ Entered by the run:
   Meanwhile: the plan builds all eight. Other choice: only the four pages
   that have the rail. Recommendation: all eight, so the rail and the menu
   are one list.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
+  Since the apps' page moved under Read (Q417, bf09f2de), the rail and the
+  menu list About's seven.
 - **Q305. Commitments and the Collective beside the rail** (Phase 9f;
   HD-44, HD-45; Fable's question). Commitments' grid (1120px) and the
   Collective's moving row (up to 1400px) leave no margin for a rail, so
@@ -3725,16 +3833,19 @@ Entered by the run:
   question). Learn's and About's lines get a ▾ on the place's name; Study's
   title row could do the same, a menu of Study's places, for sameness.
   Meanwhile: no. Recommendation: no, since the sidebar lists them.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q308. News marks in the line's list** (Phase 9f; HD-39; Fable's
   question). The header's menus and the menu sheet mark what is new
   (`src/lib/news.mjs`); the line's list could too. Meanwhile: none.
   Recommendation: none, so a mark shows in one place.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q309. What moves Continue reading and a moving bookmark** (Phase 9d;
   ST-26; E28). Only Scripture's LIT tab the others follow moves them
   (`desk-lead.js`, `desk-last-read.js`); a LIT tab beside the Notebook, a
   sheet, or a collection moves neither. Other choice: the open place's LIT
   tab. Recommendation: as built, since a passage looked up beside a sheet
   is not where the reader is reading.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q310. Greek from a sheet or a collection** (Phase 9d; ST-52, ST-53,
   WB-32). A sheet's and a collection's sets have no Greek, so a Greek
   result in a Search tab beside them, or a run of drafts' “Read its
@@ -3742,12 +3853,14 @@ Entered by the run:
   Notebook's set has Greek, so there it opens beside the Notebook. Other
   choice: Greek in a sheet's set too. Recommendation: as built, as “What
   each place shows beside it” lists the sets.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q311. “In the footnotes ↓” outside Scripture** (Phase 9d; SD-30; the
   desk's rule 9). Footnotes are Scripture's alone, so in a LIT tab beside
   the Notebook, a sheet, or a collection, “In the footnotes ↓” goes to the
   note in the list at its chapter's end, in that tab (margin-footnote.js's
   own way). Other choice: Scripture's Footnotes tab at the note, leaving
   the place. Recommendation: as built: the reader stays where they are.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q312. What an empty pane beside a sheet offers** (Phase 9d; ST-53).
   It lists the LIT, Search, and Notes, and so does “Open in this pane”;
   another sheet and a collection, which the set holds, are left out, since
@@ -3758,6 +3871,7 @@ Entered by the run:
   chooser. **Built in 11e** (792decca): “Collection…” and “Sheet…” in the
   empty pane and in “Open in this pane,” each asking which in the pick
   window (Q367).
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Settled by the build”).
 - **Q313. New sheet… and New collection…** (Phase 9d; ST-65; Q203,
   Q265). The title row's Sheets ▾ and Collections ▾ and the sidebar's
   New… still open their pages in a new tab (/sheets/?new, /collections/).
@@ -3766,6 +3880,7 @@ Entered by the run:
   Built in Phase 11d (f8017c62): New sheet… and New collection… open the
   list's place on this page, with its templates or its New collection
   form.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Settled by the build”).
 - **Q314. The tab's title** (Phase 9d; HD-17). It reads “Study | Liberation
   and Inclusion Translation” in every place. Other choice: the place's
   name first, as /sheets names a sheet (a sheet's or collection's title,
@@ -3774,27 +3889,32 @@ Entered by the run:
   Study | …,” “Trash · Study | …,” a sheet's or a collection's name first
   (“Sheets” or “Collections” while its pane shows the list), and
   Scripture's title as it was.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Settled by the build”).
 - **Q315. /notebook, /sheets, and /collections** (Phase 9d; ST-14, SD-64,
   Q251). They are still their own pages: /notebook opens Study's Notebook
   place in Phase 10, and /sheets and /collections theirs in Phase 11, and
   “All sheets” and “All collections” open those pages in this tab until
   then. Recommendation: as planned.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q316. A tab brought forward in a place with one pane** (Phase 9d;
   ST-24, ST-31). Beside a place's own pane with Panes 1, what opens or
   brings forward a tab there (“/”, the magnifier, a collection's “From My
   Notes”) shows the pane of tabs again (Panes 2). Other choice: show the
   tab in place of the own pane. Recommendation: as built, since the
   place's own pane is never replaced.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q317. Study's tour from another place** (Phase 9d; Q204). The tour
   runs in a new reader's Scripture, so started in the Notebook, a sheet,
   or a collection, it opens Scripture for the run and comes back to the
   place, its own pane drawn again. Recommendation: as built until Phase 13
   rewrites the tours. Kept in Phase 13's rewrite (b71e93e1, b41f38f8): the
   tour still runs in a new reader's Scripture and comes back to the place.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q318. A sheet with Panes 2 and no tabs** (Phase 9d; ST-53). The pane
   beside it shows the empty pane's list (the LIT, Search, and Notes). Other
   choice: Panes 1 once its last tab closes. Recommendation: as built, as
   in Scripture, where a pane with no tabs shows its list.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q319. The Collections pane's unused notices** (Phase 9d). Since a
   sheet opened from a collection opens its place, the pane's replaced and
   no-way notices and `way.undoLayout()` (`collection-pane.js`) are never
@@ -3802,11 +3922,13 @@ Entered by the run:
   rebuilt.
   Built at Checkpoint B (bd8ec1fa): the notices went, with their tests;
   `undoLayout` stays, since a search's Undo takes the layout back too.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Settled by the build”).
 - **Q320. “Take the Sheets tour” in a Sheets pane** (Phase 9d; Q204;
   52608fb7). It sent an event nothing on /study heard after 9b; it now goes
   to /sheets/?sheet-tour in this tab, as `?sheet-tour` forwards.
   Recommendation: as built until Phase 13. Done in Phase 13 (b41f38f8): it
   starts the Sheets tour in the list's place, in this tab.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Settled by the build”).
 - **Q321. “Edit in Study” and “Open in Study”** (Phase 9e; CT-09,
   CT-16). CT-09's label is the verb with its passage (“Study Romans 8”),
   but a sheet or a collection has none, so /sheets' link reads “Edit in
@@ -3814,11 +3936,13 @@ Entered by the run:
   and /notebook's “Open Study” (it was “Open the Study Desk”). The LIT
   tab's This chapter offers “Read John 3” for the chapter's page. Other
   choice: “Study this sheet.” Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q322. The Contact form's line for Study** (Phase 9e; CT-16).
   `?about=study-desk` now starts the message “About Study: ” (it was
   “About the Study Desk: ”). The address is kept, so links to it still
   work. An inbox rule that sorts on the old words needs the new ones.
   Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q323. “Show Notebook” and “Open Notebook”** (Phase 9e; CT-05, CT-06).
   The commands were “Open the Notebook” (the panel) and “Open My
   Notebook” (/notebook), and two commands can't share one name. Now
@@ -3828,20 +3952,25 @@ Entered by the run:
   Kept at Checkpoint B: “Show Notebook” brings up the panel on a
   chapter's page, and “Open Notebook” opens the Notebook's place
   (`/study/?notebook`), still two things.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q324. “Choose sheet”** (Phase 9e; CT-05). The window that asks which
   sheet takes what was chosen was “Choose a sheet” in three places (the
   Search tab's Select and two of a collection's windows). Recommendation:
   as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q325. “Choose a result first.”** (Phase 9e; CT-05). A message is a
   sentence, so it keeps its article and takes a period, the same in the
   Search tab and on /search (E166). Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q326. “Start over” in “Build a search”** (Phase 9e; CT-05). The
   builder's button after a search was “Start a new search.”
   Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q327. The maker's name in a saved file** (Phase 9e; CT-16). A sheet
   saved as a document or slides (ODT, ODP) names its maker “LIT Bible
   Study” (it was “LIT Bible Study Desk”), which a word processor shows in
   the file's properties. Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q328. Read View's code in Study is gone** (Phase 9e; E8). Read View
   retired in Phase 4, but Study still carried its part: `read-marks.js`
   (its bookmarks and highlights), which `shell.js` still started, and
@@ -3853,6 +3982,7 @@ Entered by the run:
   `/read/<book>` still forwards, an old Continue reading record still
   leads to its chapter, and the hide still puts back Read View's highlight
   switch (`lit-desk-read-highlights`, Q88). Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q329. Words 9e leaves** (Phase 9e; CT-04, CT-05, CT-16; SK5). The
   plan's 9e names /privacy's four “Study Desk” and the Terms' one, but
   they are BVJ's words and SK5 (AC-24) holds the privacy and account words
@@ -3865,6 +3995,7 @@ Entered by the run:
   “Add a note on verse 16 with this word” (`desk-note-from-greek.mjs`,
   which the test's pattern misses); and Phase 13's first-use texts, which
   say “LIT pane.” Recommendation: as planned.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q330. Where ‹ › sit on the Read page's line** (BVJ's notes,
   2026-11-29; FP-28, BP-25). BVJ offered two places: “directly follow the
   picker, which will mean it shifts location as the book titles change
@@ -3907,6 +4038,12 @@ Entered by the run:
   agreed words name each line's menu and its reset (E189). Built: the menu
   alone. Recommendation: no double-click, since a thin line is easily
   double-clicked by accident while dragging.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
+  Built (83002a2c), part 2: “This chapter” is tinted for a moment when Go
+  deeper opens it. A verse a link lands on keeps its tint until it is
+  cleared, so the brief tint reused is E147's, the one the verse's notes
+  get when the margin's “N more notes” opens them (a change of color that
+  reduced motion keeps). Parts 1 and 3 build nothing, as recommended.
 - **Q333. The Notebook's list, as drawn** (Phase 10; NB-05, NB-07).
   (1) **The pane's row sticks**: “128 kept, in Bible order,” the commands
   for what is chosen, and More stay at the pane's top while the rows
@@ -3921,6 +4058,7 @@ Entered by the run:
   “Text changed,” since its verse's words may be the same. Built: each as
   described (`notebook-list.js`, `desk-notebook-place.mjs`). Cost: none.
   Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q334. Choosing rows** (Phase 10; NB-08, NB-13, ST-74;
   `desk-choose.mjs`). The list is a listbox, each row an option, so a link
   inside a row (a reference in a note's words, “Text changed”) is out of the
@@ -3936,6 +4074,7 @@ Entered by the run:
   Q217. Other choice: a follow started by choosing a moving bookmark, which
   would move it on a click meant to look. Cost: none. Recommendation: as
   built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q335. The commands for what is chosen** (Phase 10; NB-10, NB-28,
   NB-31, ST-76; and the ledger's “where Print… sits”). Edit acts on one note
   or bookmark, and Label… on bookmarks alone (E149); a command that can't
@@ -3946,6 +4085,7 @@ Entered by the run:
   filtered, every row of it, through a copy only paper sees, so the screen
   never changes. Other choice: a window asking before Delete…; Print…
   beside the count. Cost: none. Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q336. “Changed since you marked it”** (Phase 10; NB-16, NB-17, NX-09,
   CT-10). The notice heads the list while any publish has touched a marked
   verse since it was marked: “Changed since you marked it: 3 · Show.” Show
@@ -3956,6 +4096,7 @@ Entered by the run:
   Other choice: “View” for Show (CT-10 takes “Show” off headings, and this
   is a button that narrows a list); the release note in this tab. Cost:
   none. Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q337. The old address** (Phase 10; NB-30, ST-14). /notebook forwards
   to `/study/?notebook` before anything draws, keeping its other
   parameters and its anchor, which `notebookAnchor` opens: `#backup` the
@@ -3968,6 +4109,7 @@ Entered by the run:
   Notebook,” and a meta refresh goes to the place without the anchor.
   Other choice: Astro's `redirects`, whose static page drops the anchor
   (as /notebook/help's does). Cost: none. Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q338. The ways in** (Phase 10; ST-69, CT-06, E176, E177). Notes'
   “All 12 in the Notebook” opens the place in this tab, since it is now a
   place of the same page; E176 opened /notebook in a new tab beside Study.
@@ -3979,6 +4121,7 @@ Entered by the run:
   marks the open place. Other choice: the new tab kept; a Notebook row
   current in the header. Cost: a header that reads the query, for the
   second. Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q339. What the list leaves out** (Phase 10; NB-01, DK-5, D13 step 6).
   The list hears no sheet's autosave, no collection, and no bookmark
   moving as the reader reads, since it draws none of them, as the old
@@ -3989,6 +4132,7 @@ Entered by the run:
   on a row in My Notebook). Other choice: a “Collections” group under the
   words field. Cost: restoring `collectionsNamed` from history.
   Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q340. A sheet's page beside a pane: the windows it needs** (ST-77;
   `SITE-FEATHERBOA.md`, "A sheet's page"). The record estimated that the
   page at true size beside a 320px pane needs a window about 1,450px wide
@@ -4018,6 +4162,7 @@ Entered by the run:
   page is laid out again before it is drawn. Meanwhile: that. Other choice: lay the page out again at
   each pause in typing, which moves words under the caret whenever a line
   crosses a page's foot. Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q342. The colophon names Literata** (TY-11, SH-16; `src/pages/CLAUDE.md`,
   "The colophon"). The page follows the code, and a sheet's words can now
   be set in Literata, which the page's test had held off it as a face no
@@ -4029,6 +4174,7 @@ Entered by the run:
   Overtaken by Q391's answer (47b4b695): a sheet's fonts are “Body text”
   and “Heading,” Literata has left the site, and the colophon no longer
   names it.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Settled by the build”).
 - **Q343. A chosen part's controls line: where it lies, and its size**
   (SH-08; d8d96e1a, 21549eef; `desk-sheet-page.css`). The record puts a
   chosen part's controls “in a small line at its top.” Meanwhile: the line
@@ -4175,6 +4321,7 @@ Entered by the run:
   Other choices: the drawing's order, with the text size and the answer
   key after it; and the paper as a submenu, as Save as and Text size are.
   Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q349. What left Study's sheet row** (HD-21, ST-59; dab8ce83). Before
   11c, a Sheets pane's head had “All sheets,” Present, “Print or share,”
   “Open on its own page,” and Save as template. Meanwhile: the row is the
@@ -4187,6 +4334,7 @@ Entered by the run:
   HD-21's list names it in the row. Other choice: keep “All sheets” on the
   row until 11d decides where the list lives. Recommendation: as built,
   11d's addresses (ST-14) settling the list.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q350. Save as template's short reasons** (dab8ce83; `keepShortWhy` in
   `sheet-editor.js`). When Save as template can't be used, More shows why
   beside its line in a few words, where /sheets' button gives a sentence
@@ -4195,6 +4343,7 @@ Entered by the run:
   as a dimmed pane count says “Needs a wider window” (“Panes of tabs”).
   Other choice: /sheets' whole sentences under the line, which make More
   wide or tall for one line. Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q351. The lists' places and their addresses** (ST-14, HD-18, NB-11;
   f8017c62; `desk-study.mjs`, `place-pane.js`). The record has the
   sidebar's “All sheets” and “All collections” open lists of their own,
@@ -4209,6 +4358,7 @@ Entered by the run:
   New collection form. Other choice: a list as a view inside a sheet's or
   a collection's place, with no address, as it was before 11d.
   Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q352. A place whose sheet or collection is gone** (ST-14; f8017c62,
   1bafe95a). A sheet or collection can be deleted in another tab, and an
   old link can name one long gone; since /sheets and /collections forward,
@@ -4227,6 +4377,7 @@ Entered by the run:
   never shown says so on the undo bar (“That collection isn’t in this
   browser’s notebook. It may have been deleted.” and a sheet's the same),
   and a Delete in its place leaves the bar its Undo.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Settled by the build”).
 - **Q353. What /sheets still hosts** (ST-14, SH-40, SH-42; 1bafe95a;
   `sheets.astro`, `sheet-page.js`). ST-14 moves /sheets' addresses into
   Study, but three things live only on /sheets: the presenter view's window
@@ -4245,6 +4396,7 @@ Entered by the run:
   the tour runs in Study's list, /sheets' own list, editor, and versions
   view are gone, and nothing offers the tour (NX-18); /sheets keeps the
   presenter's window and a phone's shared sheet.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Settled by the build”).
 - **Q354. A collection's Print waits for 11e** (ST-14; 1bafe95a;
   `collection-pane.js`, `collection-view.js`). The collections page had
   Print, and Study's collection place had “Open on its own page” (a new
@@ -4267,6 +4419,7 @@ Entered by the run:
   `collection-page.js`, `desk-gate.js`'s branch,
   `styles/pages/collections.css`, and the host's fields only the page
   used.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Settled by the build”).
 - **Q355. “Open sheet”** (CT-05; 1bafe95a; `sheet-link.js`,
   `search-sheet.js`). The undo bar's link read “Open the sheet,” and
   /search's line, after its Select added to a sheet, offered “Open the
@@ -4278,6 +4431,7 @@ Entered by the run:
   Recommendation: as built. **Built in 11e** (18c96c00): “Open collection,”
   the undo bar's link after an add to a collection, wherever it was made
   (`collectionLink` in `add-passage.js`).
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q356. A shared link's way into Study** (SH-42; 04ed2db4; `sheets.astro`,
   `shared-sheet.js`, `desk-page.js`). A shared link is `/sheets/#share1.…`,
   the sheet itself in the fragment, which never reaches a server.
@@ -4295,6 +4449,7 @@ Entered by the run:
   (`/study/?shared#share1.…`), where a bookmark or a copied address would
   hold the sheet; or open it in a pane beside the reader's own place.
   Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q357. What a shared sheet shows** (SH-25, SH-37, SH-42; 04ed2db4;
   `sheet-editor.js`'s shared mode, `sheet-row.js`). Meanwhile: read only
   and never written; a participant's share shows the participant's copy
@@ -4311,6 +4466,7 @@ Entered by the run:
   row's Import. SH-37's “my” stays, as its own words, though CT-04 keeps
   “My” out of labels. Other choices: Present a shared sheet as it is, read
   only; or Text size for this tab alone. Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q358. After Import** (SH-37; 04ed2db4; `desk-page.js`'s `onImported`).
   Meanwhile: Import opens the copy's own place in the same history entry,
   so Back doesn't return to the read-only sheet, whose Import would make a
@@ -4318,6 +4474,7 @@ Entered by the run:
   change now.” and puts focus in the sheet's pane. Other choices: a new
   history entry, Back showing the shared sheet again; or focus on the
   sheet's title, to rename it at once. Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q359. Import a sheet file** (SH-25, CT-05; c0e79082; `sheet-file.js`).
   A sheet file (.md) is what the Share dialog's “Export a sheet file (.md)”
   saves, for a sheet sent by email rather than as a link. Meanwhile:
@@ -4349,6 +4506,7 @@ Entered by the run:
   ellipsis, then the period inside the quote. Other choices: name a part
   by its place (“the second question”); or the notice on both copies.
   Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q361. Study's name in a sheet file** (CT-16; c0e79082;
   `desk-sheet-share.mjs`, `sheet-share-dialog.js`). A sheet file begins with
   a few lines for someone who opens it as text. Meanwhile, they read: “A
@@ -4360,6 +4518,7 @@ Entered by the run:
   Study only with the preview on, as /sheets did; a file saved before names
   /sheets/, which forwards there. Other choice: https://litbible.net/study/
   alone. Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q362. A sheet's running head and footer** (OS-21, TY-10; 298e6ebc;
   `desk-sheet-copy.mjs`'s `pageRule` and `paperHead`, `sheet-pages.js`). A
   chapter's paper carries the passage and the translation's name across
@@ -4377,6 +4536,7 @@ Entered by the run:
   head on page 1 (an `@page :first` rule), since the title stands under
   it; the sheet's passages in the head; the head in the saved files too.
   Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q363. The Collection tab's first line** (ST-43; 81bf5e13;
   `collections/collection-beside.js`). ST-43 words it for a sheet in the
   collection, “The collection this sheet is in,” over “Open Advent
@@ -4387,6 +4547,7 @@ Entered by the run:
   to the other the moment the sheet goes in or comes out. Other choices:
   the collection's name alone, for both; or no first line for one the
   sheet isn't in. Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q364. Another sheet in the Collection tab** (ST-38, ST-44; 81bf5e13;
   `desk-collection-sheet.mjs`'s `only`, `collection-beside.js`). A
   collection can hold other sheets, and a sheet can't go onto a sheet.
@@ -4398,6 +4559,7 @@ Entered by the run:
   something was left out; otherwise what was added is only announced.
   Other choices: draw another sheet's row as this sheet's is, shown but not
   offered; or leave other sheets out of the tab. Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q365. Which collection a sheet in several opens beside** (ST-41;
   `openingPlace`, built in 9d; `memberOf` in `desk-page.js`). ST-41 says
   the one the reader came from, else the one the sheet was added to last.
@@ -4407,6 +4569,7 @@ Entered by the run:
   way in: the sidebar and All sheets the first time, a collection's place
   always, and a sheet in none with one pane. Other choice: a date on each
   member, a change to the format after launch. Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q366. The Sheet tab beside a sheet** (ST-39, ST-67; 18858e3f;
   `sheets/sheet-beside.js`, `desk-sheet-from-sheet.mjs`). The record says
   only “Another sheet is there to copy from.” Meanwhile the tab is the
@@ -4422,6 +4585,7 @@ Entered by the run:
   beside the first, as the Sheets pane was before 11e, which edits one
   sheet in two places at once; or the other sheet's page drawn read only,
   its parts chosen on the page. Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q367. How “Sheet…” and “Collection…” choose** (ST-36, ST-53; Q312;
   792decca; `chooseHere` in `desk-page.js`). Q312 recommended a list of
   the reader's sheets or collections in the pane. Meanwhile each opens the
@@ -4435,6 +4599,7 @@ Entered by the run:
   opens. Other choices: the list drawn in the empty pane itself, which
   More's menu can't hold; or a menu of the five changed last and “All
   sheets…,” as “Add to sheet ▸” has. Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q368. “My order”** (CT-04; 18c96c00; `ORDER_NAMES` in
   `collection-view.js`). A collection's order switch read Bible order, By
   type, and My order, the last the order the reader arranges. CT-04 takes
@@ -4445,6 +4610,7 @@ Entered by the run:
   now starts from Bible order.” The record, the code (`mine`), and the
   docs keep the name My order. Other choices: “Arranged” or “Own order,”
   which name no one; or “Custom.” Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q369. Which part of a collection's line is its menu** (ST-66, HD-18;
   53364dcf; `drawTitle` in `desk-page.js`). ST-66 makes the old tab's
   menu the place's title, “whose name is still a menu (another, a new one,
@@ -4456,6 +4622,7 @@ Entered by the run:
   readings ▾”), with “Collections” a link to the list. Recommendation: as
   built: one menu, where HD-18 puts it, on a sheet's line and a
   collection's alike.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q370. What a plain press does in the lists of sheets and
   collections** (NB-11; ac454024; `choose-rows.js`, `my-sheets.js`,
   `collection-list.js`). NB-11 has those lists “work the same way” as the
@@ -4472,6 +4639,7 @@ Entered by the run:
   and a double-click, Enter, or an Open command opens. Recommendation: as
   built: opening is what a reader comes to these lists for, and choosing
   is one key away.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q371. The phone's filled button** (SH-45, ST-58; e310a320;
   `sheet-page.js`). Study's row fills Present (ST-58: “Print…, Share…, a
   filled Present, and More”). BVJ's layout A for a shared sheet on a phone
@@ -4482,6 +4650,7 @@ Entered by the run:
   reading it or passing it on; presenting from a phone means mirroring its
   screen (“Shared sheets”). Other choice: fill Present, as Study's row
   does. Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q372. Where the phone's copy tabs sit** (SH-44; e310a320; `copyTabs`
   in `sheet-page.js`). Layout A put the Version choice (“Which copy”) first,
   above Present, Print, and Share…. Meanwhile the copies are the kit's tabs
@@ -4492,6 +4661,7 @@ Entered by the run:
   the copy tabs, and the paper. Other choice: layout A's order, the copy
   tabs first. Recommendation: as built: tabs sit on what they switch, and
   the buttons part the two rows that name the same two copies.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q373. How the merge stays unseen until the launch** (BVJ,
   2026-11-30; BP-31; "Branch, preview, and launch"). Featherboa, Study,
   and accounts go public together on the day sync launches, and merging
@@ -4513,6 +4683,7 @@ Entered by the run:
      to today's pages made twice until the launch, and the copy and the
      chooser removed on the day. It lets other work build on Featherboa
      sooner, and testers use litbible.net itself.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Settled by the build”).
 
   BVJ: “I suppose we could just wait to merge it,” asking what about six
   weeks of waiting would risk. **The risks of waiting**, each with what
@@ -4623,6 +4794,7 @@ Entered by the run:
   computer with the preview off gets on the branch today, which
   Checkpoint B would then check from 1100px to 1440px. Recommendation: one
   commit, and the default as BVJ set it.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Settled by the build”).
 - **Q376. "In the LIT here" outside the glossary's words** (GK-11,
   GK-13; 6f690440). The record says the row "stays hidden" outside the
   glossary's words, and the ledger had asked whether that hides the whole
@@ -4637,6 +4809,7 @@ Entered by the run:
   cards hold Form and Elsewhere alone and the letters show only beside a
   glossary word; one condition in `tab-greek.js`. Recommendation: as
   built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q377. The transliteration is made in the browser** (GK-09, GL-18;
   6f690440). The record says one rule makes the card's “λόγος logos” when
   the site is built, matching the glossary's. What the run does:
@@ -4654,6 +4827,7 @@ Entered by the run:
   and have the tab read it, the rule moving into the build.
   Recommendation: as built, and into the build the next time
   `public/greek/` is regenerated for its own reasons.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q378. The Dictionary last on the card** (GK-08, GK-14, GK-17, GK-18;
   6f690440). The record lists the card as the word, Form, In the LIT
   here, the Dictionary, then Elsewhere, “Find this word ▾,” and “Add
@@ -4665,6 +4839,7 @@ Entered by the run:
   under the line that resizes it (GK-29). Other choice: the record's
   order, the Dictionary third; one move in `tab-greek.js`'s markup.
   Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q379. Labels that keep their article** (CT-05; AC-01, AC-21;
   b71e93e1, 51a00fd7). CT-05 drops the article after a label's verb, and
   the labels test allows six by their exact text: the empty state's “Open
@@ -4678,6 +4853,7 @@ Entered by the run:
   change the documents that quote the account's four in the same step.
   Recommendation: AC-01's two as the record words them, and the account's
   four with the rest of the account's words in step SK5 (Q382).
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q380. The tours' ways in** (SH-40, NX-18, Q268; b41f38f8). The Sheets
   tour starts from the list's “Take the Sheets tour,” from `?sheet-tour`
   on /study (/sheets forwards its own), from the help page, and from the
@@ -4686,6 +4862,7 @@ Entered by the run:
   Study's to start another would lose its place. Other choice: the card
   ends Study's tour and starts the other in this tab. Recommendation: as
   built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q381. New words for BVJ to read** (Phase 13; CT). /sheets, for an
   address it can't place (a presenter's window naming no sheet) or where
   Study isn't on: “Your sheets are in Study, under All sheets.” (“All
@@ -4721,6 +4898,7 @@ Entered by the run:
   own key, so the menu and the sidebar agree on /study and Home's differs.
   Recommendation: as built, since the menu draws on every page and most
   of them are reading pages.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q384. The Greek stays with Study** (Phase 14b; `public/greek/CLAUDE.md`,
   rule 15). The Greek's search was to open to everyone at the launch
   (“Launch is that one function returning true”), but a Greek result opens
@@ -4729,6 +4907,7 @@ Entered by the run:
   the Greek and a phone's search is as it was. Other choice: true
   everywhere, once a phone has somewhere to open a Greek result.
   Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q385. /privacy at the opening** (Phase 14b; SK5, Q382). /privacy is
   BVJ's. The run drafted its notebook paragraph for a Study every computer
   has (“The Study Desk: On a computer, the Study Desk, the site’s study
@@ -4748,6 +4927,7 @@ Entered by the run:
   browser draws), /sheets, /collections, /notebook, and /settings stay
   noindex. Other choice: the help page stays noindex. Recommendation: as
   built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q387. New words at the opening** (Phase 14b; CT). The help page's
   lede, “Study is a set of study tools for reading the LIT on a computer,
   open to everyone as a beta. This page explains it, and you can read it
@@ -4777,12 +4957,14 @@ Entered by the run:
   own audience. Other choice: a field in `launch.mjs` naming who sees the
   window. Recommendation: as built, and the field with the first launch
   that needs it.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q390. The launch's mark goes once seen** (Phase 14a; NX-30). The
   spelled-out mark (“Study · New”) goes when the reader closes its menu,
   as every news mark does, so the set time is how long it waits for a
   reader who hasn't opened the menu. Other choice: it stays the whole set
   time, seen or not. Recommendation: as built, since a mark that stays
   after it is read becomes noise.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q391. A sheet's fonts** (E223; was blocking: the record format, a hard
   stop but for Style's two fonts leaving; **answered**). E223 asks for a
   leader's choice of font for a sheet's headings and for the words the
@@ -4824,6 +5006,7 @@ Entered by the run:
   **BDR confirmed both cuts** (2026-12-01, on this pull request): no app
   asks for a name back, and both apps will carry the two faces
   (`STUDY-DESK-FOR-THE-APPS.md`, “2026-11-30, a sheet's fonts”).
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Settled by the build”).
 - **Q392. How E225 tells a computer** (E225; `src/scripts/install-offer.js`).
   E225's plan named a mouse (`(pointer: fine)`) and a width of 768px or
   more. The offer uses Study's own test instead (`isAppPlatform`,
@@ -4834,6 +5017,7 @@ Entered by the run:
   installed window can be resized anyway). Other choice: the plan's
   pointer and width, which would offer it to an iPad with a trackpad and
   withhold it from a narrow desktop window. Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q393. A shortcut to Study in the installed app's menu** (E225, its
   open question; `public/app.webmanifest`). The app's manifest has no
   `shortcuts`, so its icon's menu offers only the browser's own lines.
@@ -4851,6 +5035,7 @@ Entered by the run:
   printers' jargon. In a heading, “Body text” leaves the heading's own
   face (Fraunces), as the default did before. Other choice: either of the
   other two. Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q395. Home's panels in a suite of their own** (BDR's first note;
   FR-13, CO-08; `src/styles/pages/home.css`). BDR: the season colors “stand
   out and don't fit on the home screen. Please offer a suite of colors
@@ -4949,12 +5134,17 @@ From the final audit at Checkpoint B (2026-12-01):
   before searching, and a timer the tab's `destroy()` still cleared,
   which would have thrown whenever a Notes tab closed (the new test caught
   it). Recommendation: as built.
+  Since BDR's E238 (Q414, 1b671696), the Notebook's Kind, Color, and Label
+  menus and its order narrow a chapter's Notes too, held for the visit, so
+  BVJ's answer there settles this entry's “nothing narrows it”; Notes
+  still has no words field, and the rest stands as built.
 - **Q403. “Bookmarks by label…”** (CT-05; a collection's Add menu). Its
   third line was “A label's bookmarks…,” which without its article needed
   new words. Built (0b1f00d1): “Bookmarks by label…,” beside Passage… and
   Sheet…, and in the window it opens, the help page, and the docs. Other
   choices: “Labeled bookmarks…” or “Bookmarks with a label….”
   Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q404. Move up and Move down stand alone as arrows** (CT-19; Q20; the
   audit's list 1, item 6). Built (f60dc3af): a sheet's part and a
   collection's row move by Lucide's arrow-up and arrow-down, each with its
@@ -4965,6 +5155,7 @@ From the final audit at Checkpoint B (2026-12-01):
   scaled beside a pane. Cost: two labels and a line's width. Recommendation: as built,
   the two arrows joining the icons that may stand alone where an order is
   changed.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q405. A preposition's object keeps its article** (CT-05; Q183). The
   labels test now catches “Add to a …,” but a few commands keep an
   article on another preposition's object: the change notice's “Show in
@@ -4989,6 +5180,7 @@ From the final audit at Checkpoint B (2026-12-01):
   there is nothing to back up. Other choice: offer it from the start,
   opening the Back up window with nothing in it to save.
   Recommendation: as built.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q407. Study in a computer's window under 1100px** (the record's
   table, 268; the audit's list 2, item 5). Under 1100 the header has no
   Study and the Read page's line no “Study John 3,” as the table gives
@@ -4999,6 +5191,7 @@ From the final audit at Checkpoint B (2026-12-01):
   in wait for 1100. Other choice: under 1100, /study says to widen the
   window. Recommendation: as built, so a reader who narrows the window
   keeps their place.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 - **Q408. Two filled buttons beside a sheet** (NX-19; the audit's list 2,
   item 11). The sidebar's “Start here: Take the tour,” filled (555–556:
   “the view's one filled button”), shows beside a sheet's filled Present
@@ -5023,6 +5216,7 @@ From the final audit at Checkpoint B (2026-12-01):
   Recommendation: as built, the tab being a chapter's short list.
   Since BDR's E236 (Q412), a pinned footnote's Unpin is its own Pin,
   pressed.
+  Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
 
 From BDR's notes on the preview (2026-12-01; E234 to E240 in
 `STUDY-DESK-FIXES.md` on BDR's pull request #766, unmerged, whose entries
@@ -5053,6 +5247,8 @@ should point here.
   phrase is headed by its last word. Other choices: the word without
   quotes, or the reference as the heading with the word under it.
   Recommendation: as built.
+  **Answered** (BVJ, 2026-12-01): “Add notes to go ahead with E234, E235,
+  E236, E238, E240.” Kept as built.
 - **Q411. Study's Pin at the right of a footnote's header** (BDR's E235;
   BS-18, RP-16; `src/scripts/desk/pins.js`). BDR: “Footnote pin should be
   in right side of modal header, not the very bottom. Aren't actionable
@@ -5061,6 +5257,8 @@ should point here.
   the ×, where both apps put it, named and tipped as before (E67); “In the
   footnotes ↓” stands alone at the foot. Other choice: the Pin back at the
   foot, beside “In the footnotes ↓,” as before. Recommendation: as built.
+  **Answered** (BVJ, 2026-12-01): “Add notes to go ahead with E234, E235,
+  E236, E238, E240.” Kept as built.
 - **Q412. A pinned footnote said once in Notes** (BDR's E236; BS-18,
   ST-69; `src/scripts/desk/tab-mine.js`). BDR's screenshot of Notes on
   John 1 with one footnote pinned read “This chapter · John 1,” “1 in the
@@ -5084,6 +5282,8 @@ should point here.
   choice: a button named “Unpin footnote c,” not
   pressed, which E67 turned down (the thumbtack shows its state, never
   the press to come). Recommendation: as built.
+  **Answered** (BVJ, 2026-12-01): “Add notes to go ahead with E234, E235,
+  E236, E238, E240.” Kept as built.
 - **Q413. A bookmark's name and its labels** (BDR's E237, for BVJ;
   `src/scripts/desk/bookmark-form.js`). BDR: “Bookmarks names vs labels is
   confusing. I wanted to just add a label (meta-tag?) to a bookmark when I
@@ -5101,6 +5301,19 @@ should point here.
   labels in `labels`), and (c) takes away what a collection's rule
   matches (Q415). Cost of (a): the window's fields, its tests, and the
   help page. Meanwhile: as it is. Recommendation: (a).
+  **Answered** (BVJ, 2026-12-01): “remove bookmark names for E237,” and
+  then: “The apps haven't done anything yet with bookmark names. Just
+  remove it. Yes, the label field should be there when creating or
+  editing any bookmark, as well as the ability to have it auto add to
+  collections from that dialogue.” So (b), with the labels in the window
+  as (a) had them. Built: the name is gone (2b735f4a) from the window,
+  every row, card, and menu, search, and the backup files, and the
+  format's kind 4 loses its `label` (a record that still has one keeps it
+  untouched and shows it nowhere), for BDR to confirm
+  (`STUDY-DESK-FOR-THE-APPS.md`, 2026-12-01). The window, made or edited,
+  lists the reader's labels as boxes with a New label field, and under
+  each label ticked the collections that would add every bookmark with it
+  (80a4e5df, with Q415); Save writes it all as one change, undone at once.
 - **Q414. Sorting and filtering what is kept** (BDR's E238, for BVJ;
   ST-69, NB-01 to NB-31; Q402). BDR: “Notes pane needs sort and filter
   options like the apps have. Show just highlights, just one bookmark
@@ -5118,6 +5331,17 @@ should point here.
   grouping, its tests, and a line in the record and the help page.
   Meanwhile: as it is. Recommendation: (a), the chapter's tab staying a
   short list a press away from the Notebook.
+  **Answered** (BVJ, 2026-12-01): “Add notes to go ahead with E234, E235,
+  E236, E238, E240.” Read as BDR's note whole, so (c): BDR
+  asked for the sort and for the Notes pane's filters. Built (1b671696):
+  “Bible order ▾” beside the Notebook place's Kind ▾, Color ▾, and Label ▾
+  offers “Newest first,” by the day each was kept, one run of rows with no
+  chapter names over it (“128 kept, newest first”); a chapter's Notes
+  takes the same four menus over its marks and pinned footnotes once it
+  holds two things, its Label ▾ listing the chapter's labels, held for the
+  visit with no stored setting. That ends Q402's “nothing narrows it” for
+  the menus; Notes still has no words field, and following the reading
+  place still walks the chapter in Bible order.
 - **Q415. Labels and collections together** (BDR's E239, for BVJ; D13,
   step 5). BDR: “I'd like a deeper consideration of how bookmark labels
   and Collections can work together. Should we offer to make a rule for
@@ -5136,6 +5360,23 @@ should point here.
   (Manage labels…'s), and tests; of (b), the format, the merge vectors,
   and both apps. Meanwhile: as it is. Recommendation: (a) now, and (b) on
   the Version 2 list.
+  **Answered** (BVJ, 2026-12-01): “We already built E239 to work that
+  way, didn't we?” and then: “For E239, I would expect it from the
+  bookmark dialogue too, as well as collections. I'm fine adding
+  automatically adding highlight colors and note types also. It's just
+  not something we had discussed. Go for it.” And: “As with bookmark
+  labels, there should be a way from highlights/notes as well as from
+  collections to turn on/off the auto adding to collections.” So (a) and
+  (b) both, now. Built (4b23c299): a rule matches a bookmark's label, a
+  highlight's color, or a note's marker (never the plain note's), made
+  from a collection's Add (“Bookmarks by label…,” “Highlights by color…,”
+  “Notes by marker…”) or from a row's “Add to collection…,” which has a
+  group for each rule its record could come in by (“Add every yellow
+  highlight automatically”), a tick adding the rule and an untick keeping
+  what it held as items; the format's kind 12 takes the two new kinds of
+  match, for BDR to confirm (`STUDY-DESK-FOR-THE-APPS.md`, 2026-12-01).
+  From the bookmark's window (80a4e5df): under each label ticked, “Add
+  every bookmark labeled Lent automatically,” for every collection.
 - **Q416. “Notebook” capitalized everywhere** (BDR's E240, for BVJ;
   BA138, BA139; `src/scripts/desk/CLAUDE.md`, “Its names”). BDR: “I, BDR,
   strongly advocate for a rule to always capitalize Notebook. It's a
@@ -5155,6 +5396,30 @@ should point here.
   as it is. Recommendation: BDR's rule. Since Phase 10 the Notebook is one
   place holding everything kept, so “the Notebook” and “my notebook” no
   longer name two things, and the apps would follow the same rule.
+  **Answered** (BVJ, 2026-12-01): “Add notes to go ahead with E234, E235,
+  E236, E238, E240.” BDR's rule. Built (14f1bb1b):
+  “Notebook” takes its capital in everything a reader sees, what the
+  reader keeps included (“Back up my Notebook,” “Whole Notebook,” “Your
+  Notebook is in sync.”): 171 strings in 38 files, the help page, the
+  account pages' descriptions, and /delete-account. A Markdown copy is
+  titled “LIT Notebook,” and the importer still opens one titled “LIT
+  notebook” or “My LIT notebook.” Lowercase still: keys, code, and the
+  format's marks (“lit-notebook”); the passkey's name, “LIT Bible
+  notebook,” which the notebook service sets, outside the run; the
+  encryption spec's quotation of “Start a new notebook”; and /privacy's
+  and the Terms' words, which wait for BVJ (SK5).
+  `STUDY-DESK-FOR-THE-APPS.md` gives the apps the rule.
+
+From BVJ's messages after Checkpoint B (2026-12-01):
+
+- **Q417. The apps' page is Read's** (HD-32, HD-42, HD-43; Q304;
+  `src/lib/places.mjs`). BVJ: “The apps page should be under Read in the
+  nav menus.” Built (bf09f2de): Read's rows are Books, Apps, and Release
+  Notes, so the menu sheet's and the footer's Read groups list it, its
+  line says “Read / Apps,” and the header's Read is marked there; About's
+  menu, its line's list, and its rail no longer hold it, so they list
+  About's seven (Q304). Read has no menu, so an app update has no row to
+  mark, and HD-32 is retired (`news.mjs` says so). Nothing to answer.
 
 ## Questions answered before the run
 
@@ -5409,7 +5674,16 @@ with its last commit when done; never delete a line.
   baselines, “At Checkpoint B”); the queue put to BVJ)
 - [x] After Checkpoint B: BDR's notes from the preview (E234 to E240), E234
   to E236 built as tries, 5c3653c3, and the slip in the first-mark reply
-  found checking them, fd3c84d8; queue Q410 to Q416
+  found checking them, fd3c84d8; queue Q410 to Q416, which BVJ answered
+  the same day: Q410 to Q412 kept; a bookmark's name removed, 2b735f4a;
+  a collection's rules by a highlight's color and a note's marker, set
+  from a row too, 4b23c299, and from the bookmark's window with its
+  labels, 80a4e5df; the Notebook's sort and Notes' menus, 1b671696;
+  “Notebook” capitalized, 14f1bb1b. BVJ's messages: the apps' page under
+  Read, bf09f2de (Q417), and Study's places opening at the title row,
+  6d02c0c3 (ST-78). Sections C and D approved, and the four that waited
+  on the answer built: Q261, 41a896d6; Q223, c4736b9f; Q239, dbe59e6b;
+  Q332's arrival tint, 83002a2c
 
 **Baselines** (Phase 0), from a build of `main` at `18166ff7`, gzip at
 level 9, a page counting its HTML, its stylesheets, and the scripts it loads

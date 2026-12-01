@@ -757,17 +757,20 @@ reader can see them, each checked when 9b to 9d draw it. Queue Q110 to Q117.
   where ↑ ↓ ⠿ stood (CT-17 to CT-19), f60dc3af; labels without articles
   (CT-05), 0b1f00d1; a shared sheet with no prompts to type, a387d631.
   The rest is the queue's Q402 to Q409, with notes on Q216 and Q217.
-- **After Checkpoint B, BDR's notes from the preview** (2026-12-01; E234
-  to E240 on BDR's pull request #766, unmerged): three built as Claude's
-  tries for BVJ to judge, 5c3653c3: a footnote's card headed as the apps
-  head one (RP-11, FR-09; Q410), Study's Pin at the right of its header
-  (BS-18, RP-16; Q411), and a pinned footnote said once in Notes (BS-18,
-  ST-69; Q412). Four wait on BVJ: a bookmark's name and labels (Q413),
-  sorting (Q414), labels and collections (Q415), and “Notebook”
-  capitalized everywhere (Q416). BDR on Checkpoint B's tries (Q395, Q398
-  to Q400): “The color blocks look much better. Format menu is better,
-  too.” Checking them found the first-mark reply answering a pin (NX-21),
-  fixed in fd3c84d8. BDR's notes on Home are still to come.
+- **After Checkpoint B, BDR's notes from the preview** (2026-12-01; E234 to
+  E240 on BDR's pull request #766, unmerged): three built as Claude's tries
+  for BVJ to judge, 5c3653c3: a footnote's card headed as the apps head one
+  (RP-11, FR-09; Q410), Study's Pin at the right of its header (BS-18,
+  RP-16; Q411), and a pinned footnote said once in Notes (BS-18, ST-69;
+  Q412). Four went to BVJ, who answered them the same day, all built: a
+  bookmark's name removed and its labels and their collections set in its
+  window (Q413; 2b735f4a, 80a4e5df), the Notebook's sort and Notes' menus
+  (Q414; NB-06, ST-69; 1b671696), collection rules by a highlight's color
+  and a note's marker, set from a row too (Q415; 4b23c299), and “Notebook”
+  capitalized everywhere (Q416; CT-06; 14f1bb1b). BDR on Checkpoint B's
+  tries (Q395, Q398 to Q400): “The color blocks look much better. Format
+  menu is better, too.” Checking them found the first-mark reply answering a
+  pin (NX-21), fixed in fd3c84d8. BDR's notes on Home are still to come.
 - **Checkpoint B, what Phase 13 couldn't check**: signing in with Apple or
   Google (both off), a synced browser's status line in the three feet,
   the sheets' drags on a real phone (checked with emulated touch and in
@@ -1449,7 +1452,7 @@ run's best reading, entered in the plan's queue with what was done.
 | HD-29 | Release Notes sits at the foot of Read's picker as well as under About | 3, 4 | The picker's foot and About ▾ | built: About ▾ and the footer (ec3378b6), and the picker's foot (246ab483) |
 | HD-30 | The What's New page has no row of its own | 3 | No menu has a What's New row | built (ec3378b6) |
 | HD-31 | A menu carrying a “New” mark ends with “See what's new →” | 3 | Mark a menu with a news entry, at 1440 | built (ec3378b6), tested with entries; the list is empty |
-| HD-32 | An app update marks About's Apps row | 3, 7 | An app-update entry marks Apps | built (ec3378b6), tested with an Apps entry |
+| HD-32 | An app update marks About's Apps row | 3, 7 | An app-update entry marks Apps | built (ec3378b6), tested with an Apps entry; retired (bf09f2de): the apps' page is Read's (BVJ, 2026-12-01; Q417), and Read has no menu to mark, as `news.mjs` says |
 | HD-33 | The footer links the What's New page | 3 | The footer at 1440 | built (1253bf85) |
 | HD-34 | The launch window introduces the What's New page when it opens | 14 | Covered by NX-33 | built with NX-33 (b181c26c) |
 | HD-35 | On a phone the menu sheet lists Read, Learn, and About, each with its rows, the current place marked, then “Get the app”; Study stays off it | 3 | Covered by PH-12 and PH-13 | built (782271a5), by PH-12 and PH-13 |
@@ -1460,7 +1463,7 @@ run's best reading, entered in the plan's queue with what was done.
 | HD-40 | Where the page's own name is already a menu of its parts the line has both (“About ▾ / The LIT ▾ / About this site,” “Learn ▾ / Glossary ▾ / trust”), one open at a time, and the contents line works as before | 9f | `test/place-list.test.js`; `test/contents-line.test.js` unchanged; /about and /glossary at 1440 | built (96488cc3): `test/place-list.test.js`; `test/contents-line.test.js` and `test/glossary-learn.test.js` each changed one regex, for the shared `name`; /about at 1440 by day and night, one list open at a time |
 | HD-41 | The list is the same on a phone, hanging from the line's own edges; it has the header menus' keys, and without JavaScript it is a native disclosure of links; the menu sheet is unchanged | 9f | `test/place-list.test.js` (the keys, Escape's focus); the two contents lines at 320, 360, and 390 in the three faces; one page with JavaScript off | built (96488cc3): the keys and Escape's focus in `test/place-list.test.js`, and walked on dist; the two contents lines at 320, 360, and 390 in the three faces, one row 37px tall with no sideways scroll (the part in view's room is Q306); without JavaScript, native disclosures of links |
 | HD-42 | Four of About's pages have a rail of About's pages, built before launch: The LIT (/about), Commitments, License, and The Collective, on a computer from 1100px; narrower there is none, and “About ▾” is the way | 9f | `test/places.test.js` (`rail`: those four and no other); the built-page test; each page at 1440, 1100, and 820 | built (96488cc3): `placeOf()`'s `rail`, those four only (`test/places.test.js`); the built-page test; each page at 1440, 1100, and 820 on dist |
-| HD-43 | The rail is the reading page's 220 quiet side at the page's left: plain links in the controls' face listing all of About's pages as the menu does, the page's own marked as a menu's row is (never the sidebar's tint and green bar), staying in view under the header and the line; it never folds and stores nothing | 9f | The rail at 1440 by day and night, scrolled; no `kit-row--side` on it | built (96488cc3): all eight rows (Q304); the rail at 1440 by day and night; no `kit-row--side` |
+| HD-43 | The rail is the reading page's 220 quiet side at the page's left: plain links in the controls' face listing all of About's pages as the menu does, the page's own marked as a menu's row is (never the sidebar's tint and green bar), staying in view under the header and the line; it never folds and stores nothing | 9f | The rail at 1440 by day and night, scrolled; no `kit-row--side` on it | built (96488cc3): all eight rows (Q304), seven since the apps' page moved under Read (bf09f2de; Q417); the rail at 1440 by day and night; no `kit-row--side` |
 | HD-44 | The rail adds navigation and changes no words: each of the four pages keeps its text, headings, anchors, and approved layout (/about's essay and contents line, Commitments' grid, the Collective's moving row, License's column), its content in what is left beside the rail, centered in the window where there is room | 9f | Each page beside a capture from before, above and below 1100; `git diff` shows no change to the pages' words; `/license`'s three anchors and /about's four | built (96488cc3): no word of the four pages changed; under 1100px each is today's to the pixel (1099, 820, 390); above, /about, /license, and the Collective stay centered, and Commitments moves right for the rail (Q305) |
 | HD-45 | Beside the rail, the pages' rules that count the window (Commitments' grid, the Collective's moving row) count their own room instead, with the same numbers, and the pages are unchanged under 1100px | 9f | Both pages at 1100, 1280, and 1440 at the smallest and largest sizes in the three faces: no sideways scroll, no text column under 45 characters | built (96488cc3): Commitments' grid has `@container` twins (two columns from 1100 to about 1215px, three above); the Collective's moving row lies inside its essay column and has none (Q305); the four pages at 1100, 1280, and 1440 at the smallest and largest sizes in the three faces: no sideways scroll, and no reading column narrower than without the rail but at 1100 in Atkinson at Extra large (/about 77 characters rather than 84) |
 
@@ -1570,7 +1573,7 @@ run's best reading, entered in the plan's queue with what was done.
 | NB-03 | Kinds, colors, and labels stay a filter row (Kind ▾, Color ▾, Label ▾), each choice with its count (“Notes 41”) | 10 | The Notebook at 1440 | built (664b4526): Kind ▾, Color ▾ (with highlights), and Label ▾ (with labels), each choice with its count (`kindChoices`, `colorChoices`, `labelChoices`) |
 | NB-04 | The filters are not sidebar rows, as drawn | 10 | The sidebar has no filter rows | built (664b4526): the sidebar's Notebook row has its count and dot, and no filters |
 | NB-05 | No “Search your notebook” field: the list filters by words, and the header's magnifier opens Search | 10 | Filter by a word; press the magnifier | built (664b4526): the field is “Filter by words” (Q333); the header's magnifier opens Search |
-| NB-06 | “128 kept, in Bible order” heads the list, and Bible order stays the only order, as today | 10 | The count matches the rows | built (664b4526): “128 kept, in Bible order,” or “12 of 128 kept…” while a filter narrows it (`keptLine`); since Q414 (BDR's E238) “Newest first” is the other order, “128 kept, newest first,” one run of rows with no chapter names (`SORTS`, `newestFirst`, `headed`) |
+| NB-06 | “128 kept, in Bible order” heads the list, and Bible order stays the only order, as today | 10 | The count matches the rows | built (664b4526): “128 kept, in Bible order,” or “12 of 128 kept…” while a filter narrows it (`keptLine`); since Q414 (BDR's E238; 1b671696) “Newest first” is the other order, “128 kept, newest first,” one run of rows with no chapter names (`SORTS`, `newestFirst`, `headed`) |
 | NB-07 | A row carries only the reader's words, with a small line under them: the kind, the date, and a bookmark's label chips | 10 | A note, a highlight, and a labeled bookmark | built (664b4526): the words, then a small line of the reference, the kind, the day kept, and a bookmark's labels (Q333) |
 | NB-08 | Clicking a row chooses it, in place of each row's Edit, Labels…, Collections…, and Delete; Ctrl- or Shift-click adds more, and Space does the same from the keyboard | 10 | Choose rows by mouse and by keyboard | built (664b4526): `desk-choose.mjs`; a click chooses, Ctrl or ⌘ adds, Shift reaches, Space and Shift+Space from the keyboard, Escape lets go (Q334) |
 | NB-09 | While anything is chosen, four commands sit at the end of the pane's row: Edit, Label…, Add to collection…, and Delete… | 10 | Choose one row, then two | built (664b4526); focus after Delete… lands on a row again when the first and the last rows go with rows left between (`focusAfter`, ac454024) |

@@ -1619,7 +1619,13 @@ at all) were not taken.
 
 - **A menu's names match the pages they open.** Study: Notebook, Sheets,
   and Collections, without "My." About: The LIT, Commitments, The
-  Collective, Apps, Release Notes, Support, and Contact.
+  Collective, Release Notes, Support, and Contact (Apps is Read's, below).
+- **The apps' page is Read's** (BVJ, 2026-12-01: “The apps page should be
+  under Read in the nav menus”), the apps being another way to read the
+  LIT. Read's rows are Books, Apps, and Release Notes, in the menu sheet's
+  and the footer's Read groups; on /apps the line says “Read / Apps,” and
+  the header's Read is marked. About's menu, its line's list, and its rail
+  list the rest. Built (bf09f2de).
 - **/about stays as it is, at its address, and its row is "The LIT"**, in
   place of today's "About the LIT" and the proposal's "The translation."
   BVJ asked whether /about was changing (Claude had written that no page
@@ -1646,9 +1652,10 @@ at all) were not taken.
   About**, since text changes belong where reading starts, as /read's
   "Latest text changes" does today; BVJ had said About is visited once.
 - **The What's New page has no row of its own.** A menu carrying a "New"
-  mark ends with "See what's new →," an app update marks About's Apps row,
-  and the footer links it. The launch window introduces the page when it
-  opens ("Nothing interrupts the reader").
+  mark ends with "See what's new →," and the footer links it. An app update
+  marked About's Apps row until the apps' page moved under Read, which has
+  no menu to mark ("Names"), so it marks no row now. The launch window
+  introduces the page when it opens ("Nothing interrupts the reader").
 
 ### The phone and the footer
 
@@ -2843,8 +2850,9 @@ section above, this one holds.
 - **Search's tab for the reader's notes is "Notebook,"** not "My Notebook"
   ("Search"), by "Controls"' rule of no "My."
 - **About's rows include License**: The LIT, Commitments, License, The
-  Collective, Apps, Release Notes, Support, Contact ("Four places: the
-  header"'s list had left it out; "Finding a passage" put it under About).
+  Collective, Release Notes, Support, Contact ("Four places: the
+  header"'s list had left it out; "Finding a passage" put it under About),
+  and Apps until it moved under Read ("Names").
 - **The What's New page is built with the rest** (BVJ: “There isn't a
   feed. It's not automatic like the release notes. You can build it with an
   announcement about the apps, dated to when the apps were released, and an
