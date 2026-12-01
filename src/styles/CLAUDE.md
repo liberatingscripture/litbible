@@ -125,7 +125,7 @@
 ## The Display tray
 
 - **The reader font is a Display tray setting too, and works the same way.**
-  The tray's Text group, three list rows (**Default / Atkinson /
+  The tray's Typeface group, three list rows (**Default / Atkinson /
   OpenDyslexic**, each a `role="radio"` and named in the font it selects so
   the list previews itself), writes
   `data-font` on `<html>` (`dyslexic` | `atkinson`; **attribute absent =
@@ -222,7 +222,7 @@
   switch). `TRAY_SETTINGS` in `src/lib/display-tray.mjs`, which draws the
   tray (`src/scripts/display-tray.js` runs it), lists each with the older
   keys a change removes. **What it holds** (Featherboa's Phase 4;
-  `SITE-FEATHERBOA.md`, "Display"): Text, Size (four steps, dots between a
+  `SITE-FEATHERBOA.md`, "Display"): Typeface, Size (four steps, dots between a
   small and a large A), Line spacing, Justify, Theme ("Auto," "Light,"
   "Dark"), and on a chapter's page View ("Verse and chapter numbers,"
   "Footnote letters," "Key terms," and where Study runs "Your
@@ -236,10 +236,37 @@
   its own reset (`src/scripts/desk/CLAUDE.md`, rule 4). **Justify shows
   where the LIT text is** (a chapter, /study) and justifies and hyphenates
   the prose (`reading-page.css`, and Study's LIT tabs in `desk.css`),
-  leaving poetry alone, the two accessibility faces ragged, and a line
-  under about 45 characters (22em) ragged. There is **one panel**: every
+  leaving poetry alone, the two accessibility faces left aligned, and a line
+  under about 45 characters (22em) left aligned. There is **one panel**: every
   "Aa" (a `data-font-toggle`, the header's two) opens this same tray, which
-  opens upward when there is no room below. Six rules:
+  opens upward when there is no room below. **How it draws a group and a
+  choice** (Claude's try at Checkpoint B, from BDR's notes and Q105 and Q106,
+  for BVJ to judge: Q398 to Q401; `global.css`):
+  - **Each group is set off from the one before by a hairline with
+    `--space-3` above and below it**; Justify stays inside Line spacing's
+    group, with no line between. The legends keep the menu sheet's look.
+  - **A chosen choice is a fill, a heavier weight, and a check, never an
+    underline** (an underline reads as a line setting groups apart). Line
+    spacing and Theme are one outlined row (`.font-tray__segments`: the
+    ink at 55% by `--tray-edge`, 3.6:1 on the paper and 5.3:1 on the
+    night's float, `ButtonText` in forced colors), the choices sharing its
+    width, 1px dividers between, the chosen one `--color-tint-strong`
+    with a check before its word. A face's chosen row keeps the kit
+    row's fill and gets a check at its end. The check is `.font-tray__check`,
+    decorative, drawn only under `aria-checked="true"`. The segments carry
+    `font-tray__segment` beside `kit-tab`, so their rules name no kit
+    class (`featherboa-kit`). Size's chosen dot is filled and bordered in
+    deep green (`--color-press`).
+  - **Justify is drawn unavailable where it can't apply** (the two
+    accessibility faces; a text column under 22em, measured in em of
+    its own size as the container query counts it; no such column on
+    the page blocks nothing): `aria-disabled="true"`, its stored state
+    kept, presses ignored, and a line under it (`.font-tray__reason`,
+    `aria-describedby` only while unavailable) saying "Atkinson is always
+    left aligned.", "OpenDyslexic is always left aligned.", or "Left
+    aligned at this width." The words and the rule are `justifyBlocked`
+    in `display-tray.mjs`; the script recomputes when the tray opens, a
+    face is chosen, and the window resizes. Six rules:
   1. **They reach every page of running text, and what a thing is decides
      how far** (BVJ, 2026-11-12, for preference and for accessibility; before
      then only the scripture pages and article bodies followed). Three scales, each a custom property on

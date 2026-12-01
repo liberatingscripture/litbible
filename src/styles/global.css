@@ -424,14 +424,45 @@ html[data-font="dyslexic"] .font-tray {
   line-height: var(--leading-subhead);
 }
 
-.font-tray__row + .font-tray__row {
+/* The groups are set apart by a hairline with space above and below it, so
+   a legend reads as a heading and the rows under it as its controls.
+   Justify sits directly under Line spacing, since it is about how the
+   lines sit (RP-36), inside that group: no line between them. */
+.font-tray__row + .font-tray__row:not(.font-tray__row--switch) {
   margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-hairline);
 }
 
-/* Justify sits directly under Line spacing, since it is about how the
-   lines sit (RP-36). */
 .font-tray__row + .font-tray__row--switch {
   margin-top: var(--space-1);
+}
+
+/* A selection in the tray is a fill, a heavier weight, and a check, never
+   an underline, which a reader could take for a line setting groups apart.
+   The check is drawn only on the chosen one (aria-checked, set by the
+   script), so a choice never rests on color alone. */
+.font-tray__check {
+  display: none;
+  flex: none;
+  line-height: 0;
+}
+
+.font-tray [aria-checked="true"] > .font-tray__check {
+  display: inline-flex;
+}
+
+/* The outline of a segmented group: the ink at 55%, which holds 3.6:1 on
+   the paper by day and 5.3:1 on the float by night (the ink flips with
+   --color-text-rgb, so night needs no rule of its own). */
+.font-tray {
+  --tray-edge: rgba(var(--color-text-rgb), 0.55);
+}
+
+@media (forced-colors: active) {
+  .font-tray {
+    --tray-edge: ButtonText;
+  }
 }
 
 .font-tray__legend {
@@ -453,6 +484,61 @@ html[data-font="dyslexic"] .font-tray {
   flex-direction: column;
 }
 
+/* The chosen face keeps the kit row's fill and weight, and a check at its
+   end. */
+.font-tray__face > .font-tray__check {
+  margin-left: auto;
+}
+
+/* Line spacing and Theme: one outlined row, the choices sharing its width,
+   the chosen one filled and checked (not underlined, so the kit tab's
+   underline and its square corners are undone here). */
+.font-tray .font-tray__segments {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0;
+  box-sizing: border-box;
+  border: 1px solid var(--tray-edge);
+  border-radius: var(--radius-press);
+}
+
+.font-tray .font-tray__segments > .font-tray__segment {
+  flex: 1 1 0;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: 0;
+  text-align: center;
+}
+
+.font-tray .font-tray__segments > .font-tray__segment + .font-tray__segment {
+  border-left: 1px solid var(--tray-edge);
+}
+
+.font-tray .font-tray__segments > .font-tray__segment:first-child {
+  border-radius: var(--radius-press) 0 0 var(--radius-press);
+}
+
+.font-tray .font-tray__segments > .font-tray__segment:last-child {
+  border-radius: 0 var(--radius-press) var(--radius-press) 0;
+}
+
+.font-tray .font-tray__segments > .font-tray__segment[aria-checked="true"] {
+  background: var(--color-tint-strong);
+  box-shadow: none;
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+@media (hover: hover) {
+  /* Pointed at, the chosen one takes the next step stronger; it never moves. */
+  .font-tray .font-tray__segments > .font-tray__segment[aria-checked="true"]:hover {
+    background: rgba(var(--color-text-rgb), 0.11);
+  }
+}
+
 /* Each preview must out-specify the site-wide `html[data-font=…] *`
    override, which is itself !important, or every name draws in the face
    now chosen and the list previews nothing. !important alone doesn't do it:
@@ -472,7 +558,7 @@ html[data-font="dyslexic"] .font-tray {
 
 /* Size: a small A, four dots, and a large A (DI-03). Each dot is a choice
    36px square (the kit's target, its 12px sides around a 12px dot), and
-   the chosen one is filled as well as underlined, so it never rests on
+   the chosen one is filled and deep green, so it never rests on
    color alone. */
 .font-tray__size {
   display: flex;
@@ -510,8 +596,15 @@ html[data-font="dyslexic"] .font-tray {
   border-radius: var(--radius-round);
 }
 
+.font-tray .font-tray__dots .font-tray__dot[aria-checked="true"] {
+  border-radius: var(--radius-press);
+  box-shadow: none;
+}
+
+/* The chosen dot is filled and bordered in deep green. */
 .font-tray__dot[aria-checked="true"] .font-tray__dot-mark {
-  background: currentColor;
+  background: var(--color-press);
+  border-color: var(--color-press);
 }
 
 /* A background draws nothing in forced colors (src/styles/CLAUDE.md,
@@ -531,6 +624,15 @@ html[data-font="dyslexic"] .font-tray {
   flex-direction: column;
   align-items: flex-start;
   padding: 0 var(--space-3);
+}
+
+/* Why Justify is unavailable, in its row under the switch. */
+.font-tray__reason {
+  margin: 0 0 var(--space-1);
+  color: var(--color-text-2);
+  font-family: var(--font-control);
+  font-size: var(--size-small-label);
+  line-height: var(--leading-small-label);
 }
 
 /* "All settings →" under a hairline. */

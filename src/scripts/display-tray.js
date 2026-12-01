@@ -13,7 +13,7 @@
 // - With Study the desk adds "Your marks" to View
 //   (desk/note-settings.js); nothing here imports the desk.
 
-import { TRAY_SETTINGS } from "../lib/display-tray.mjs";
+import { TRAY_SETTINGS, justifyBlocked } from "../lib/display-tray.mjs";
 import { isHoldingPlace, keepReadingPlace } from "./keep-reading-place.js";
 
 // The files each face's reading text asks for (faces.css, global.css), which
@@ -96,16 +96,60 @@ function wireChoices(group, choose) {
   return sync;
 }
 
+// The elements the reading CSS measures as `readText` and `deskLitText`
+// containers (reading-page.css, desk.css), which justify only from 22em.
+const TEXT_COLUMNS = ".scripture-layout--scripture .chapter-paragraphs, .desk-lit__text";
+
+/** Each drawn text column's width in em of its own size, as a container query counts it. */
+export function textColumnWidths(root = document) {
+  const widths = [];
+  for (const el of root.querySelectorAll(TEXT_COLUMNS)) {
+    const cs = getComputedStyle(el);
+    const px = (v) => parseFloat(v) || 0;
+    const inner = el.clientWidth - px(cs.paddingLeft) - px(cs.paddingRight);
+    const size = px(cs.fontSize);
+    if (inner > 0 && size > 0) widths.push(inner / size);
+  }
+  return widths;
+}
+
 /** A switch for one on/off setting; returns its `sync`. */
 function wireSwitch(button, overlay) {
   const name = button.dataset.traySwitch;
   const on = () => traySetting(name) === "on";
   const sync = () => button.setAttribute("aria-checked", String(on()));
   button.addEventListener("click", () => {
+    if (button.getAttribute("aria-disabled") === "true") return;
     setTraySetting(name, on() ? "off" : "on", { overlay });
     sync();
   });
   return sync;
+}
+
+/**
+ * Justify drawn unavailable where the text can't be justified (the two
+ * accessibility faces, a column under 22em): aria-disabled, its stored
+ * state kept, and the reason in a line the switch points at only while it
+ * is unavailable. Returns its `sync`, called whenever the tray opens, a
+ * face is chosen, or the window resizes.
+ */
+function wireJustifyReason(button) {
+  const reason = button.parentElement?.querySelector(".font-tray__reason");
+  if (!reason) return () => {};
+  return () => {
+    const why = justifyBlocked({ face: traySetting("font"), widths: textColumnWidths() });
+    if (why) {
+      button.setAttribute("aria-disabled", "true");
+      button.setAttribute("aria-describedby", reason.id);
+      reason.textContent = why;
+      reason.hidden = false;
+    } else {
+      button.removeAttribute("aria-disabled");
+      button.removeAttribute("aria-describedby");
+      reason.textContent = "";
+      reason.hidden = true;
+    }
+  };
 }
 
 let started = false;
@@ -123,9 +167,14 @@ export function initDisplayTray() {
   // this script, so it needs no positioned ancestor.
   document.body.appendChild(tray);
 
+  const justifyButton = tray.querySelector('[data-tray-switch="justify"]');
+  const syncJustify = justifyButton ? wireJustifyReason(justifyButton) : () => {};
   const syncs = [
     ...Array.from(tray.querySelectorAll("[data-tray-choices]"), (group) =>
-      wireChoices(group, (value) => setTraySetting(group.dataset.trayChoices, value, { overlay: tray })),
+      wireChoices(group, (value) => {
+        setTraySetting(group.dataset.trayChoices, value, { overlay: tray });
+        if (group.dataset.trayChoices === "font") syncJustify();
+      }),
     ),
     // Only the tray's own switches: the desk wires the ones it adds.
     ...Array.from(tray.querySelectorAll("[data-tray-switch]"))
@@ -134,6 +183,7 @@ export function initDisplayTray() {
   ];
   const syncAll = () => {
     for (const sync of syncs) sync();
+    syncJustify();
   };
 
   let activeBtn = null;
@@ -178,6 +228,9 @@ export function initDisplayTray() {
     // Shown before it is placed, so it can be measured; both in this task,
     // before any paint.
     tray.hidden = false;
+    // Measured now that the tray is drawn, though the page's columns are
+    // there either way.
+    syncJustify();
     positionTray(btn);
     btn.setAttribute("aria-expanded", "true");
     requestAnimationFrame(() => closeBtn.focus({ preventScroll: true }));
@@ -198,7 +251,9 @@ export function initDisplayTray() {
     if (e.key === "Escape" && !tray.hidden) closeTray();
   });
   window.addEventListener("resize", () => {
-    if (!tray.hidden && activeBtn) positionTray(activeBtn);
+    if (tray.hidden || !activeBtn) return;
+    syncJustify();
+    positionTray(activeBtn);
   });
   // The header isn't sticky: close on a scroll so the fixed tray can't
   // drift from its button, but not for a scroll the reader didn't make: the

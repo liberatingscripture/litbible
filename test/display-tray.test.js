@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { settle } from "./helpers/browser-env.mjs";
 
-const { SETTINGS_HREF, TRAY_SETTINGS, trayHtml } = await import("../src/lib/display-tray.mjs");
+const { JUSTIFY_REASONS, SETTINGS_HREF, TRAY_SETTINGS, justifyBlocked, trayHtml } = await import("../src/lib/display-tray.mjs");
 const { initDisplayTray, setTraySetting, traySetting } = await import("../src/scripts/display-tray.js");
 
 const root = document.documentElement;
@@ -24,13 +24,13 @@ function trayOf(options) {
 const legends = (tray) => Array.from(tray.querySelectorAll(".font-tray__legend"), (p) => p.textContent);
 const words = (els) => Array.from(els, (el) => el.getAttribute("aria-label") || el.textContent.trim());
 
-test("the tray's rows, in order: Text, Size, Line spacing, Justify, Theme, View, then All settings (DI-01 to DI-09)", () => {
+test("the tray's rows, in order: Typeface, Size, Line spacing, Justify, Theme, View, then All settings (DI-01 to DI-09)", () => {
   const tray = trayOf({ view: true, justify: true });
   assert.equal(tray.id, "fontTray");
   assert.equal(tray.getAttribute("role"), "dialog");
   assert.ok(tray.hidden);
   assert.equal(tray.querySelector("#fontTrayHeading").textContent, "Display");
-  assert.deepEqual(legends(tray), ["Text", "Size", "Line spacing", "Theme", "View"]);
+  assert.deepEqual(legends(tray), ["Typeface", "Size", "Line spacing", "Theme", "View"]);
   // Justify directly under Line spacing (RP-36): the row after it.
   const rows = Array.from(tray.querySelectorAll(".font-tray__row"));
   const justifyAt = rows.findIndex((r) => r.querySelector('[data-tray-switch="justify"]'));
@@ -70,7 +70,7 @@ test("what left the tray is gone from it: Reset widths, Show the Notebook, the l
 
 test("View is a chapter's page's, and Justify is where the LIT's text is", () => {
   const plain = trayOf({});
-  assert.deepEqual(legends(plain), ["Text", "Size", "Line spacing", "Theme"]);
+  assert.deepEqual(legends(plain), ["Typeface", "Size", "Line spacing", "Theme"]);
   assert.equal(plain.querySelector('[data-tray-switch="justify"]'), null);
   assert.equal(plain.querySelector("[data-tray-view]"), null);
   const study = trayOf({ justify: true });
@@ -284,4 +284,69 @@ test("keyboard shortcuts stand down inside the tray's dialog and radio groups", 
   const src = readFileSync(new URL("../src/scripts/keyboard-shortcuts.js", import.meta.url), "utf8");
   assert.match(src, /"\[role='dialog'\]"/);
   assert.match(src, /"\[role='radiogroup'\]"/);
+});
+
+test("the first group is Typeface, and its radiogroup is labeled by that legend", () => {
+  const tray = trayOf({});
+  const group = tray.querySelector('[data-tray-choices="font"]');
+  assert.equal(tray.querySelector("#" + group.getAttribute("aria-labelledby")).textContent, "Typeface");
+});
+
+test("a chosen choice is marked by a check: on the faces, the spacings, and the themes, never a dot", () => {
+  const tray = trayOf({ justify: true });
+  for (const name of ["font", "leading", "theme"]) {
+    for (const b of tray.querySelectorAll(`[data-tray-choices="${name}"] [role="radio"]`)) {
+      const check = b.querySelector(".font-tray__check");
+      assert.ok(check && check.getAttribute("aria-hidden") === "true" && check.querySelector("svg"), name);
+    }
+  }
+  assert.equal(tray.querySelectorAll('[data-tray-choices="size"] .font-tray__check').length, 0);
+  assert.ok(tray.querySelector('[data-tray-choices="theme"]').classList.contains("font-tray__segments"));
+  assert.ok(tray.querySelector('[data-tray-choices="leading"]').classList.contains("font-tray__segments"));
+});
+
+test("Justify's reason line is there, hidden, and tied to the switch only while unavailable", () => {
+  const tray = trayOf({ justify: true });
+  const reason = tray.querySelector(".font-tray__reason");
+  assert.ok(reason.hidden);
+  assert.equal(tray.querySelector('[data-tray-switch="justify"]').hasAttribute("aria-describedby"), false);
+});
+
+test("justifyBlocked: the two accessibility faces and a column under 22em block Justify, with their words", () => {
+  assert.equal(justifyBlocked({ face: "default", widths: [30] }), null);
+  assert.equal(justifyBlocked({ face: "default", widths: [] }), null, "no such column on the page");
+  assert.equal(justifyBlocked({ face: "atkinson", widths: [30] }), "Atkinson is always left aligned.");
+  assert.equal(justifyBlocked({ face: "dyslexic", widths: [] }), "OpenDyslexic is always left aligned.");
+  assert.equal(justifyBlocked({ face: "default", widths: [21.9] }), JUSTIFY_REASONS.narrow);
+  assert.equal(justifyBlocked({ face: "default", widths: [21.9, 22] }), null, "one wide enough column is enough");
+  assert.equal(JUSTIFY_REASONS.narrow, "Left aligned at this width.");
+});
+
+test("the tray's CSS draws no underline for a chosen choice, and sets the groups apart by hairlines", () => {
+  const css = readFileSync(new URL("../src/styles/global.css", import.meta.url), "utf8");
+  const tray = css.slice(css.indexOf("The Display tray (\"Aa\""), css.indexOf("Header text on green stays ink"));
+  assert.ok(!/inset 0 -2px/.test(tray), "no inset underline");
+  assert.ok(/\.font-tray__segments > \.font-tray__segment\[aria-checked="true"\] \{[^}]*box-shadow: none/.test(tray));
+  assert.ok(/\.font-tray__dots \.font-tray__dot\[aria-checked="true"\] \{[^}]*box-shadow: none/.test(tray));
+  assert.ok(/font-tray__dot-mark \{\s*background: var\(--color-press\)/.test(tray), "the chosen dot is deep green");
+  assert.ok(/font-tray__row--switch\)\s*\{[^}]*border-top: 1px solid var\(--color-hairline\)/.test(tray));
+});
+
+test("Justify is drawn unavailable for Atkinson, with its reason, and keeps its stored state", async () => {
+  const sw = document.querySelector('[data-tray-switch="justify"]');
+  setTraySetting("justify", "on");
+  document.querySelector("[data-font-toggle]").click();
+  await settle();
+  assert.equal(sw.hasAttribute("aria-disabled"), false, "available in the default face");
+  document.querySelector('[data-tray-choice="atkinson"]').click();
+  assert.equal(sw.getAttribute("aria-disabled"), "true");
+  assert.equal(sw.getAttribute("aria-describedby"), "fontTrayJustifyReason");
+  assert.equal(document.getElementById("fontTrayJustifyReason").textContent, "Atkinson is always left aligned.");
+  sw.click();
+  assert.equal(traySetting("justify"), "on", "a press does nothing");
+  assert.equal(sw.getAttribute("aria-checked"), "true", "its stored state stays");
+  document.querySelector('[data-tray-choice="default"]').click();
+  assert.equal(sw.hasAttribute("aria-disabled"), false);
+  assert.equal(document.getElementById("fontTrayJustifyReason").hidden, true);
+  setTraySetting("justify", "off");
 });
