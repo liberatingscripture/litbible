@@ -538,7 +538,9 @@ Note, Highlight, or Bookmark," with "Show me how." The foot line under it
 reads "Kept on this computer only" with "Back up…", and in its other states
 "In sync," "Offline. Your changes are saved here.," and "Signed out. Your
 notebook is still here." with "Sign in" (four of the sync states the site
-already defines).
+already defines). **Amended** (BVJ, 2026-12-01; Q418): the sentence begins
+“Nothing kept in John 1 yet.” (“Yes, change it”), since the tab holds
+highlights and bookmarks too.
 
 ### The adjustments
 
@@ -2006,8 +2008,8 @@ marks and pinned footnotes, kept for the visit, with no words field.
   “Notebook ▾” title and in Study, and a collection's last Add line is
   “From Notebook.” This verse's section of what is kept is “Notebook” too,
   and empty it says “Nothing kept on this verse.” (BVJ, the same day: “Yes,
-  This verse's items should change.”). The tab's own empty line (“No notes
-  on John 3 yet”) waits for BVJ's answer to Q418's second question.
+  This verse's items should change.”), and the tab's own empty line begins
+  “Nothing kept in John 3 yet.” (“Yes, change it”).
 
 ### Labels stay on bookmarks
 

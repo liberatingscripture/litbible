@@ -53,6 +53,7 @@ import { createSheetBeside } from "./sheets/sheet-beside.js";
 import { createCollectionBeside } from "./collections/collection-beside.js";
 import { createGreekTab } from "./tab-greek.js";
 import { createMineTab } from "./tab-mine.js";
+import { chapterEmptyWords } from "../../lib/desk-list-filters.mjs";
 import { onDeskChapters } from "./page.js";
 import { createVerseTab } from "./tab-verse.js";
 import { MOVE_KIND, NO_CHAPTER_KINDS, QUIET_KINDS, forChapter, recordReference } from "../../lib/desk-store-core.mjs";
@@ -525,11 +526,11 @@ function goToRecord(env, pane) {
 
 /**
  * What Study's Notebook tab lists (ST-69): the chapter it follows, as the
- * Notebook panel's Notes lists the chapter in view, drawn again when that
- * chapter changes, with the panel's lines for a chapter holding nothing and
- * for a draft. E119's "Everything" and E22's following row went with Phase
- * 9b: the whole notebook is the Notebook's own place ("All 128 in the
- * Notebook" opens it).
+ * panel's Notebook tab lists the chapter in view, drawn again when that
+ * chapter changes, with the panel's lines for a chapter holding nothing
+ * ("Nothing kept in John 3 yet.", Q418) and for a draft. E119's
+ * "Everything" and E22's following row went with Phase 9b: the whole
+ * notebook is the Notebook's own place ("All 128 in the Notebook" opens it).
  */
 function notesScope(env, pane) {
   const chapterOf = (p) => (p?.bookKey && p.chapter ? p : null);
@@ -544,7 +545,7 @@ function notesScope(env, pane) {
       const label = passageLabel({ bookKey: at.bookKey, chapter: at.chapter });
       return draft(at)
         ? `${label} is still being translated.`
-        : `No notes on ${label} yet. Select a verse number or any words, then choose Note, Highlight, or Bookmark.`;
+        : chapterEmptyWords(label);
     },
     load: async (st, p) => {
       const at = chapterOf(p) ?? chapterOf(pane.get());

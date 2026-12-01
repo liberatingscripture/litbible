@@ -42,6 +42,7 @@ import {
   headed,
   labelsHere,
 } from "../src/lib/desk-notebook-place.mjs";
+import { chapterEmptyWords } from "../src/lib/desk-list-filters.mjs";
 import { SORTS, newestFirst } from "../src/lib/desk-notebook.mjs";
 import { TRASH_DAYS } from "../src/lib/desk-records.mjs";
 
@@ -119,6 +120,11 @@ test("newest first is by when each was kept: a tie in Bible order, one with no t
 test("a list with no words field says only “a filter” (a chapter's Notes, Q414)", () => {
   assert.equal(emptyWords(3, { words: false }), "Nothing matches. Clear a filter to see more.");
   assert.match(emptyWords(0, { words: false }), /^Nothing kept yet. Select a verse number/);
+});
+
+test("a chapter holding nothing says “Nothing kept in John 3 yet.” in the panel's Notebook tab and Study's (Q418)", () => {
+  assert.equal(chapterEmptyWords("John 3"), "Nothing kept in John 3 yet. Select a verse number or any words, then choose Note, Highlight, or Bookmark.");
+  assert.doesNotMatch(chapterEmptyWords("Romans 8"), /No notes/);
 });
 
 test("a menu keeps the choice in force where the list holds none of it, so it is named and can be cleared (Q414)", () => {

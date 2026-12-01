@@ -76,6 +76,7 @@ import { NO_CHAPTER_KINDS, QUIET_KINDS, forChapter } from "../../lib/desk-store-
 import { proseRecords, prosePage } from "./note-sources.js";
 import { createFootLine, createStartHere, replyAtFirstUse, requestTour } from "./first-use.js";
 import { createMineTab } from "./tab-mine.js";
+import { chapterEmptyWords } from "../../lib/desk-list-filters.mjs";
 import { createFootnotesTab } from "./tab-footnotes.js";
 import { notebookTab } from "./notebook-tab.js";
 import { createNotebookMenu } from "./notebook-menu.js";
@@ -166,16 +167,17 @@ export function createPanel({ store, storeError, onEdit = null, onAddNote = null
 
   /* ── Tabs ───────────────────────────────────────────────────────── */
 
-  // What Notes lists: beside a chapter, the chapter in view's records; on an
-  // article or the glossary, the notes on this page (N11); everything
-  // elsewhere. With N11 out of version 1 prosePage() is null, so an article
-  // and the glossary list everything, notes already kept on them included,
-  // and no panel shows there (E124).
+  // What the Notebook tab lists: beside a chapter, the chapter in view's
+  // records ("Nothing kept in John 3 yet." when none, Q418); on an article or
+  // the glossary, the notes on this page (N11); everything elsewhere. With
+  // N11 out of version 1 prosePage() is null, so an article and the glossary
+  // list everything, notes already kept on them included, and no panel shows
+  // there (E124).
   const prose = own ? null : prosePage();
   const emptyLine = (p) =>
     p?.draft
       ? `${p.label} ${p.plural ? "are" : "is"} still being translated.`
-      : `No notes on ${p?.label ?? own?.label ?? ""} yet. Select a verse number or any words, then choose Note, Highlight, or Bookmark.`;
+      : chapterEmptyWords(p?.label ?? own?.label ?? "");
   const mineScope = own
     ? {
         label: own.label,

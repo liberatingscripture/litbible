@@ -26,6 +26,16 @@ export function emptyWords(total, { words = true } = {}) {
   return "Nothing kept yet. Select a verse number or any words in the LIT, then choose Note, Highlight, or Bookmark.";
 }
 
+/**
+ * What a chapter's Notebook tab says when the chapter holds nothing, the
+ * panel's and Study's alike: "Nothing kept in John 3 yet." and how to keep
+ * something (BVJ, 2026-12-01, Q418: it said "No notes on John 3 yet," but
+ * the tab holds more than notes).
+ */
+export function chapterEmptyWords(label) {
+  return `Nothing kept in ${label} yet. Select a verse number or any words, then choose Note, Highlight, or Bookmark.`;
+}
+
 /** No filter on: every row. `changed` is "Changed since you marked it" (NB-16). */
 export const NO_FILTERS = Object.freeze({ query: "", kind: null, color: null, labelId: null, changed: false });
 

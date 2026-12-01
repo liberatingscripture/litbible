@@ -128,7 +128,7 @@ test("a chapter's Notebook has three tabs, its Notebook tab first, and the arrow
   assert.equal(document.getElementById("deskTabpanel-footnotes").hidden, true);
 });
 
-test("Notes heads its list with the chapter in view and a link to the whole notebook", async () => {
+test("the Notebook tab heads its list with the chapter in view and a link to the whole Notebook", async () => {
   await until(() => $(".desk-mine__all") && !$(".desk-mine__all").hidden, "the notebook link");
   assert.equal($(".desk-mine__chapter").textContent, "John 3");
   assert.match($(".desk-mine__title").textContent, /^This chapter/);
@@ -138,7 +138,8 @@ test("Notes heads its list with the chapter in view and a link to the whole note
 
 test("a chapter holding nothing says so in one sentence, with Show me how, which asks for the tour", async () => {
   const empty = await until(() => $$("#deskTabpanel-mine .desk-panel__empty").find((p) => !p.hidden), "the empty line");
-  assert.equal(empty.textContent, "No notes on John 3 yet. Select a verse number or any words, then choose Note, Highlight, or Bookmark.");
+  // "Nothing kept," since the tab holds more than notes (BVJ, 2026-12-01, Q418).
+  assert.equal(empty.textContent, "Nothing kept in John 3 yet. Select a verse number or any words, then choose Note, Highlight, or Bookmark.");
   const how = $(".desk-mine__how");
   assert.equal(how.hidden, false);
   assert.equal(how.textContent, "Show me how");
