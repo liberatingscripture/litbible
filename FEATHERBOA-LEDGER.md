@@ -254,9 +254,9 @@ choices are buttons, so click them.
 - **Every later phase's docs**: `src/scripts/desk/CLAUDE.md` is 111,752
   bytes against its 114,688 limit (`test/claude-docs.test.js`) since Phase
   5, part one, so prune before adding to it.
-- **The launch** (`STUDY-DESK.md`, Phase 6, "At launch," where Phase 14's
-  list moved, BVJ 2026-11-30): change a stored Closed start to “As I left
-  it” once (Q99). The account link shows when accounts open, by their
+- **The launch** (Phase 14, whose list came back from `STUDY-DESK.md`'s
+  Phase 6, BVJ 2026-11-30, that evening; BP-32): change a stored Closed
+  start to “As I left it” once (Q99). The account link shows when accounts open, by their
   stamp (Q104; `src/scripts/desk/account/CLAUDE.md`, rule 11).
 
 ### Phase 7: what Learn leaves
@@ -1755,7 +1755,8 @@ run's best reading, entered in the plan's queue with what was done.
 | BP-28 | The Notebook pane runs beside every chapter the page holds, a chapter read on into above included (BVJ's bug of 2026-11-29: after picking John 3, John 1 and 2 had none) | 9 | `test/desk-frame.test.js` (the Notebook starts at the top of `<main>`); John 3 scrolled up into John 1 at 1440 | built (db9d1ff6) |
 | BP-29 | /courses is hidden until a course opens: in no menu, not in the footer, out of search and the sitemap, and noindex, all of which goes when a course opens and Courses joins Learn (BVJ, 2026-11-29, answering the docs audit: “courses should be kept out of the footer, search, and sitemap” and “no index until courses are developed”; amends BP-07 for Courses) | 7 | `test/courses-hidden.test.js` | built (d9fe99ca) |
 | BP-30 | A sheet always keeps at least two thirds of Study's space: the pane beside a sheet drags, or steps by the line's menu, no wider than a third of the panes' width (the sidebar not counted), the 280px floor still holding; the Notebook and a collection keep the floor alone (BVJ, 2026-11-29, answering the docs audit: “Yes, cap it”) | 9 | `test/desk-study.test.js`: “a sheet always keeps two thirds” (`lineBounds` and `dragLine`, which the drag, the arrow keys, and the menu's steps share) and “the Notebook and a collection keep the 280px floor alone” | built (d9fe99ca) |
-| BP-31 | Featherboa, Study, and accounts go public together on the day sync launches, by the steps in `STUDY-DESK.md`'s Phase 6, "At launch," which take Phase 14's list; merging PR #736 changes nothing for most visitors, the three active only with the preview on (BVJ, 2026-11-30: “When PR 736 merges, there should be no changes for most site visitors. Only with previews turned on in the browser.”; amends BP-01, settles SD-66) | 14 | `STUDY-DESK.md`'s "At launch" holds the list; when the merge comes is Q373 | queued (Q373): the build goes on as if the merge waits, so Phase 14 builds nothing until BVJ answers |
+| BP-31 | Featherboa, Study, and accounts go public together on the day sync launches, by the steps in `STUDY-DESK.md`'s Phase 6, "At launch," which take Phase 14's list; merging PR #736 changes nothing for most visitors, the three active only with the preview on (BVJ, 2026-11-30: “When PR 736 merges, there should be no changes for most site visitors. Only with previews turned on in the browser.”; amends BP-01, settles SD-66) | 14 | `STUDY-DESK.md`'s "At launch" holds the list; when the merge comes is Q373 | superseded → BP-32 |
+| BP-32 | PR #736 waits to merge until the launch, and the merge opens the new site and Study's public beta together by default: Phase 14 builds Study's opening into it, leaving `STUDY-DESK.md`'s Phase 6 only BVJ's words and the day; accounts open by their own change, with the merge or after it; another staging (the site shortly before Study and accounts, all three at once, or three stages) stays BVJ's to choose later, recorded in that Phase 6 (BVJ, 2026-11-30, that evening: “we can finish all the way through Phase 14 without deferring anything to Study Desk Phase 6”; “can we have Phase 14 include turning on Study for all users as the public beta once the PR merges? that would make the site and Study launch together by default, without any extra step on my part.”; answers Q373, amends BP-31, restores BP-01's one merge) | 14 | Phase 14's last commit opens Study (Q375); `STUDY-DESK.md`'s Phase 6 records the default and the stagings | to build (Phase 14) |
 
 ## /apps under the mirror's new principle (AP)
 

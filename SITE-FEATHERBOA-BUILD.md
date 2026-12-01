@@ -18,12 +18,13 @@ One branch, `claude/featherboa-build`, cut from `main` in a fresh worktree,
 with a draft pull request opened at once so CI runs on every push and
 Cloudflare Pages keeps a preview of the branch at
 `claude-featherboa-build.litbible.pages.dev`. Fifteen phases (0 to 14),
-foundations first, then the public site, then Study, then the last, which
-waits on how the merge stays unseen (Q373), since **Featherboa, Study, and
-accounts go public together on the day sync launches, and merging changes
-nothing for most visitors** (BVJ, 2026-11-30, amending 2026-11-27's one
-merge that launched the site and Study's public beta at once); the steps
-that make them public are `STUDY-DESK.md`'s, Phase 6, "At launch." Each
+foundations first, then the public site, then Study, then the launch:
+**the pull request waits to merge until the launch, and the merge opens
+the new site and Study's public beta together by default** (BVJ,
+2026-11-30, that evening, answering Q373), so Phase 14 builds Study's
+opening into it and leaves `STUDY-DESK.md`'s Phase 6 only BVJ's words and
+the day. Accounts open by their own change, and another staging stays
+BVJ's to choose later (Q375). Each
 phase starts by merging `main` in, ends with every check green and the
 preview updated, and marks its rows in the ledger. Where the record doesn't settle something,
 the run takes the most reversible choice that follows the record's own
@@ -171,24 +172,29 @@ an earlier one.
   beyond”): the queue is sent as a file, and the run doesn't wait for it.
 - **Checkpoint B** comes after Phase 14: the final audit, the queue, and
   the launch list.
-- **The launch is the day sync launches, not the merge** (BVJ,
-  2026-11-30: “All of featherboa is waiting until the sync launch, not just
-  the desk.” “When PR 736 merges, there should be no changes for most site
-  visitors. Only with previews turned on in the browser. With previews on,
-  account, desk, and featherboa should become active; but it’s all gated
-  behind the preview switch.”). It amends 2026-11-27's plan, in which the
-  merge launched the site and Study's public beta at once. The steps that
-  make the three public are `STUDY-DESK.md`'s, Phase 6, "At launch" (BVJ:
-  “The steps that actually make it public should be logged in
-  Study-Desk.md under phase 6.”), Phase 14's old list among them. The
+- **The merge is the launch: the new site and Study's public beta
+  together, by default** (BVJ, 2026-11-30, two messages that evening,
+  answering Q373: “OK, since we're going to merge the PR when we're ready
+  to launch, we can finish all the way through Phase 14 without deferring
+  anything to Study Desk Phase 6. We will decide later whether to merge it
+  and have featherboa go live shortly before launching the desk/Study and
+  accounts or at the same time or in three stages, with each launching
+  separately. Have that be what is recorded in Phase 6.” Then: “If we're
+  going to wait to merge it instead of putting it behind a preview switch,
+  can we have Phase 14 include turning on Study for all users as the
+  public beta once the PR merges? that would make the site and Study
+  launch together by default, without any extra step on my part.”). It
+  amends that morning's record, under which the three went public on the
+  sync's day, merging changed nothing for most visitors, and Phase 14's
+  list moved to `STUDY-DESK.md`'s Phase 6: the list is Phase 14's again,
+  and Phase 6 records the default and the stagings BVJ may still choose
+  (the site shortly before Study and accounts, all three at once, or three
+  stages, each launching separately). Accounts open by their own change
+  (`src/scripts/desk/account/CLAUDE.md`, rule 11), with the merge or after
+  it. Phase 14 keeps a later staging cheap (Q375). Until Phase 14 the
   branch keeps Study and accounts behind their preview switches, as `main`
-  does. **How the merge changes nothing for most visitors is Q373**:
-  merging to `main` publishes, and the branch replaced today's site rather
-  than sitting beside it, so either the merge waits for the launch day or
-  today's site stays in the code beside Featherboa until then. Either way
-  no computer has the new site without Study, so none is designed. The
-  merge method is a merge commit, so each phase stays a unit for a later
-  bisect. The merge commit touches
+  does. The merge method is a merge commit, so each phase stays a unit for
+  a later bisect. The merge commit touches
   `src/data/release-notes-skip.md` (a design isn't a text change) and logs
   why there. BVJ times the merge.
 - **Study work on `main` continues meanwhile** (the sync, the service, and
@@ -794,22 +800,21 @@ with their own layouts unchanged below it.
   stylesheets still set off the ten sizes and the nine steps, so the
   sizes and spacing tests' `LATER` and `LATER_RULE` empty.
 
-### Phase 14: The merge, unseen (was the launch switch)
+### Phase 14: The launch switch, in the merge
 
-**The launch switch moved to `STUDY-DESK.md`, Phase 6, "At launch"**
-(BVJ, 2026-11-30; "Branch, preview, and launch"). Its list (the stamp and
-every reader of it, `DESK_STAGE`, indexing and the docs, the announcement
-window, the mark, and the band, and the check of "Before launch") is that
-phase's now, brought up to date with what Featherboa changed, and runs on
-the sync's launch day with accounts' opening and the new site's. None of
-it is built here.
-
-What this phase builds waits on Q373: nothing, if the merge waits for the
-launch day (the run then keeps the branch current with `main` until the
-day); or, if the merge comes sooner, today's site kept in the code beside
-Featherboa with the preview switch choosing per browser, so that merging
-changes nothing for most visitors, with its removal written into "At
-launch."
+**Back in the build** (BVJ, 2026-11-30, that evening; "Branch, preview,
+and launch"): the merge opens the new site and Study's public beta
+together by default, so this phase builds Study's opening into the
+branch, its list brought back from `STUDY-DESK.md`'s Phase 6 with what
+Featherboa changed: the stamp and every reader of it (the "Launching"
+list in `src/scripts/desk/CLAUDE.md`), `DESK_STAGE` reading “beta,”
+indexing and the docs, the announcement window, the header's mark and
+the front page's band (their words and set times are BVJ's, from Phase
+6: Q4 and Q5), and the check of "Before launch." **Study's opening is one
+commit, the phase's last** (Q375), so a later choice to open Study after
+the site is that commit's revert before the merge. Accounts aren't in it:
+they open by their own change. Until the launch the run keeps the branch
+current with `main`, merging it every week.
 
 ### Checkpoint B: the whole build
 
@@ -821,8 +826,10 @@ launch."
   section with the commit; the memory updated.
 - The weight measured against Phase 0's baselines, and the fonts trimmed to
   what is used.
-- **The launch list** for BVJ: the merge, and when it comes (Q373), the
-  release-notes skip, the LSC notice for `/privacy`, BDR's note about
+- **The launch list** for BVJ: the merge, which opens the new site and
+  Study's public beta together (Q373, Q375), with BVJ's words it needs
+  first (Q4, Q5); the release-notes skip, the LSC notice for `/privacy`,
+  BDR's note about
   `/license` and the Sheets' font set (BDR, 2026-11-29, on PR #736: “We
   can point both apps to the new litbible.net/license as soon as we need
   it”; `/read`'s forward to `/license` is built and stays for installs
@@ -984,13 +991,19 @@ Entered before the run, from BVJ's answers:
   window with no words, and a band and a mark with no set time. **Since
   2026-11-30 that is built at the launch too** (`STUDY-DESK.md`, Phase 6,
   "At launch"), since Phase 14's list moved there; the band's place,
-  `LAUNCH_BAND`, stays built and off.
+  `LAUNCH_BAND`, stays built and off. **That evening the list came back**
+  (BVJ: the merge opens Study's public beta, “without deferring anything
+  to Study Desk Phase 6”), so Phase 14 builds what shows them as
+  Checkpoint A had it, a window with no words and a band and a mark with
+  no set time, until Phase 6 gives them.
 - **Q5. Study's stage at launch**: "beta," unless the opening and sync land
   on the same day (Phase 14; `STUDY-DESK.md`, "Launching").
   **Checkpoint A** (BVJ, 2026-11-28): “Study Desk Phase 6,” with Q4. The
   stage badge reads `DESK_STAGE` and draws nothing for an empty string
   (Phase 9's third part builds it). The opening and the sync now land on
-  the same day (BVJ, 2026-11-30), so that question is live there.
+  the same day (BVJ, 2026-11-30), so that question is live there. **That
+  evening** the opening became Featherboa's merge by default (BVJ), so
+  “beta” stands unless BVJ times the merge for the sync's day.
 
 Entered by the run:
 
@@ -4410,6 +4423,11 @@ Entered by the run:
   few weeks of keeping the branch current costs less than building a
   second copy of the site and taking it out again, and the launch then
   changes the site in one step that can be undone at once.
+  **BVJ** (2026-11-30, that evening): wait to merge, and the merge is the
+  launch, the new site's and by default Study's public beta's (the two
+  messages are quoted under "Branch, preview, and launch"). Answered; the
+  risks above stand, each kept small as it says, the weekly merges of
+  `main` first. How a later staging stays cheap is Q375.
 - **Q374. Study's own rules that no phase redrew are still off the
   tokens** (SZ-12, SZ-01 to SZ-10; `test/featherboa-sizes.test.js` and
   `test/featherboa-spacing.test.js`, their `LATER` and `LATER_RULE`).
@@ -4438,6 +4456,22 @@ Entered by the run:
   them on part by part as each is touched, which leaves the tests' lists
   standing. Recommendation: the pass after Phase 13, so Checkpoint B
   sees Study whole on the tokens.
+- **Q375. Keeping a later staging cheap** (BVJ, 2026-11-30, that
+  evening; Q373; BP-32). The merge opens the new site and Study's public
+  beta together by default, and BVJ may still choose another staging
+  later: the site shortly before Study and accounts, all three at once,
+  or three stages, each launching separately. What the run does: Phase 14
+  builds Study's opening as one commit, the phase's last, so opening Study
+  after the site is that commit's revert before the merge, and the commit
+  again on Study's own day; accounts open by their own change whatever
+  the staging. Other choice: a switch in the code that the pre-paint
+  script and the gates read, which every reader of the stamp would then
+  check and a later change would remove. A staging with the site first
+  brings back a reader question 3 said would never exist, a computer with
+  the new site and no Study, for whom nothing is designed: it gets what a
+  computer with the preview off gets on the branch today, which
+  Checkpoint B would then check from 1100px to 1440px. Recommendation: one
+  commit, and the default as BVJ set it.
 
 ## Questions answered before the run
 
@@ -4454,13 +4488,19 @@ recommendation, and BVJ's answers. The run follows them.
    “When PR 736 merges, there should be no changes for most site
    visitors.” Phase 14's list moved to `STUDY-DESK.md`, Phase 6, and how
    the merge stays unseen is Q373 ("Branch, preview, and launch").
+   **Amended again** (BVJ, 2026-11-30, that evening): the merge is the
+   launch after all, of the new site and Study's public beta together by
+   default, Phase 14 building Study's opening again; accounts open by
+   their own change, and another staging stays BVJ's (Q373, Q375).
 2. **Site 2.0's code is removed** at the start, its phone bar's scroll
    logic kept for the new bars, and `SITE-2.0.md` kept as the record. BVJ:
    yes.
 3. **A computer without Study.** Claude proposed a design for computer
    readers before Study's public beta. BVJ: **they launch together**, so
    there is no such reader and nothing is designed for one. Phones and
-   tablets, which never get Study, are drawn by "The phone."
+   tablets, which never get Study, are drawn by "The phone." The default
+   since 2026-11-30's evening keeps it so; a staging with the site first
+   would bring that reader back (Q375).
 4. **Study's rebuild comes in this run.** BVJ: “It can be fully built
    because they launch together.” Claude's suggestion that other Study
    interface work on `main` pause meanwhile wasn't taken up; the run merges
@@ -4651,9 +4691,9 @@ with its last commit when done; never delete a line.
   queue Q340 to Q372, and Q374)
 - [ ] Phase 12: The Greek in Study
 - [ ] Phase 13: First visit, signing in, status, small screens, and the tours
-- [ ] Phase 14: The merge, unseen (the launch switch's list moved to
-  `STUDY-DESK.md`, Phase 6, "At launch," BVJ 2026-11-30; what is built
-  here waits on Q373)
+- [ ] Phase 14: The launch switch, in the merge (the merge opens the new
+  site and Study's public beta together by default, BVJ 2026-11-30, that
+  evening; Q373 answered, Q375)
 - [ ] Checkpoint B: the whole build
 
 **Baselines** (Phase 0), from a build of `main` at `18166ff7`, gzip at

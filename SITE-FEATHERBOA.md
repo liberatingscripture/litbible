@@ -2781,7 +2781,13 @@ section above, this one holds.
   is not the launch: “When PR 736 merges, there should be no changes for
   most site visitors. Only with previews turned on in the browser.” The
   steps that make them public are `STUDY-DESK.md`'s, Phase 6, "At launch";
-  when the merge comes is `SITE-FEATHERBOA-BUILD.md`'s Q373.
+  when the merge comes is `SITE-FEATHERBOA-BUILD.md`'s Q373. **Amended
+  again that evening** (BVJ): the pull request waits to merge until the
+  launch, and the merge is the launch after all, of the new site and
+  Study's public beta together by default (“without any extra step on my
+  part”), the build's Phase 14 building Study's opening into it; accounts
+  open by their own change, and another staging stays BVJ's to choose
+  later (`STUDY-DESK.md`, Phase 6; the build's Q373 and Q375).
 - **Site 2.0's code is removed**, and `SITE-2.0.md` stays as the record.
 - **Search's tab for the reader's notes is "Notebook,"** not "My Notebook"
   ("Search"), by "Controls"' rule of no "My."

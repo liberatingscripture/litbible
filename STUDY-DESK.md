@@ -6649,21 +6649,35 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
       finished only **when the apps are fully ready to sync**, so Phase 4
       gates this stage and no earlier one.
 
-   **Featherboa, the desk, and accounts go public together, on the day
-   sync launches** (BVJ, 2026-11-30, in three messages about Featherboa's
-   Phase 14, the switch that was to open the desk in the same merge as the
-   new design: “It shouldn’t be public when it’s merged. The steps that
-   actually make it public should be logged in Study-Desk.md under phase
-   6.” “All of featherboa is waiting until the sync launch, not just the
-   desk.” “When PR 736 merges, there should be no changes for most site
-   visitors. Only with previews turned on in the browser. With previews
-   on, account, desk, and featherboa should become active; but it’s all
-   gated behind the preview switch.”). So the desk's public opening (stage
-   2) waits for the sync after all, and "At launch" below holds every step
-   that makes the three public, Featherboa's Phase 14 among them. **How
-   Featherboa's merge changes nothing for most visitors is open, for BVJ**
-   ("Decisions," 2026-11-30, "Featherboa, the desk, and accounts wait for
-   the sync launch").
+   **The new site and the desk launch together when Featherboa merges, by
+   default** (BVJ, 2026-11-30, two messages that evening, amending that
+   morning's “together, on the day sync launches”): “OK, since we're going
+   to merge the PR when we're ready to launch, we can finish all the way
+   through Phase 14 without deferring anything to Study Desk Phase 6. We
+   will decide later whether to merge it and have featherboa go live
+   shortly before launching the desk/Study and accounts or at the same time
+   or in three stages, with each launching separately. Have that be what is
+   recorded in Phase 6.” Then: “If we're going to wait to merge it instead
+   of putting it behind a preview switch, can we have Phase 14 include
+   turning on Study for all users as the public beta once the PR merges?
+   that would make the site and Study launch together by default, without
+   any extra step on my part.” So:
+   - **Featherboa's pull request (#736) waits to merge until the launch**,
+     and its merge is the launch: of the new site and, by default, the
+     desk's public beta (stage 2), which Featherboa's Phase 14 builds into
+     it, so the merge needs no other step of BVJ's. The desk opens whenever
+     BVJ times the merge, not on the sync's day.
+   - **Accounts open by their own change** (rule 11 of
+     `src/scripts/desk/account/CLAUDE.md`, after "Before accounts open"
+     above), with the merge or after it.
+   - **Another staging stays BVJ's to choose later**: the new site shortly
+     before the desk and accounts, all three at the same time, or three
+     stages, each launching separately. Holding the desk back is the revert
+     of Phase 14's commit that opens it, before the merge
+     (`SITE-FEATHERBOA-BUILD.md`, Q375).
+
+   ("Decisions," 2026-11-30, "The new site and the desk launch together
+   when Featherboa merges.")
 
    **A way to give feedback in both labelled stages**: an invitation
    somewhere visible (where is open; the Notebook's Settings tab, the
@@ -6766,11 +6780,13 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      Checkpoint A, `SITE-FEATHERBOA-BUILD.md`, Q4 and Q5): the
      announcement window's words, the green band's and the header's news
      mark's set times, and Study's stage at launch ("beta," unless the
-     opening and the sync land on the same day). **They now land on the
-     same day** (BVJ, 2026-11-30, above), so that question is live. What
-     shows the words is built at the launch too ("At launch" below), since
-     Featherboa's Phase 14 moved here; only the band's place is built, and
-     off (`LAUNCH_BAND`, `src/pages/index.astro`).
+     opening and the sync land on the same day). By default the opening is
+     Featherboa's merge (BVJ, 2026-11-30, that evening, above), so “beta”
+     stands unless BVJ times the merge for the sync's day. What shows the
+     words is built by Featherboa's Phase 14 (“without deferring anything
+     to Study Desk Phase 6”), with no words or set times of its own, so
+     these are needed before the merge; the band's place is built, and off
+     (`LAUNCH_BAND`, `src/pages/index.astro`).
    - **/privacy names `lit-news-seen` with the first news entry** (BVJ,
      2026-11-28, at Featherboa's Checkpoint A, Q32). Opening a header menu
      that holds news keeps what was seen under that key, on the reader's
@@ -6782,17 +6798,18 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      README a short "The Study Desk" section (launch item 10 names the
      README).
 
-   **At launch** (the day sync launches: every step that makes the new
-   site, the desk, and accounts public, BVJ, 2026-11-30, above. The desk's
-   were Featherboa's Phase 14 and moved here, brought up to date with what
-   Featherboa built; their code is the "Launching" list in
-   `src/scripts/desk/CLAUDE.md`, items 1 to 11, then its grep. Accounts'
-   change is rule 11 in `src/scripts/desk/account/CLAUDE.md`, once
-   "Before accounts open" above is done.)
-   - **The new site goes public**: Featherboa's merge itself, if it waits
-     for the day, or else the change that drops the preview's hold on it
-     (open above).
-   - **Accounts open** (rule 11, above).
+   **At launch** (Featherboa's merge, which by default opens the new site
+   and the desk's public beta together, BVJ, 2026-11-30, that evening,
+   above; accounts by their own change, with it or after. **Featherboa's
+   Phase 14 builds every step below into the merge**, the desk's list
+   brought back from here that evening; their code is the "Launching" list
+   in `src/scripts/desk/CLAUDE.md`, items 1 to 11, then its grep. What is
+   left to do here is BVJ's: the words, and the day. Accounts' change is
+   rule 11 in `src/scripts/desk/account/CLAUDE.md`, once "Before accounts
+   open" above is done.)
+   - **The new site and the desk go public**: Featherboa's merge, which
+     BVJ times.
+   - **Accounts open** (rule 11, above), with the merge or after it.
    - **The desk's stage**: `DESK_STAGE` reads “beta” (the badge at the
      foot of Study's sidebar), or is emptied if no beta stage is left ("The
      announcement" above); with no stage the feedback line must read “Send
@@ -6813,7 +6830,8 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      `/collections` stay noindex, since they forward to Study), the release
      notes, `llms.txt`, the README, and every "preview" in the docs.
    - **The launch's words and times** ("The announcement" above) **and
-     what shows them**, none of which is built before the launch: the
+     what shows them**, which Featherboa's Phase 14 builds, the words and
+     times BVJ's: the
      announcement window, Study's opening and the What's New page in one,
      under `src/components/CLAUDE.md`'s rules (one at a time, never on a
      session's first page or over scripture, once per reader); “Study ·
@@ -6848,7 +6866,8 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      2026-11-23). How that sits with the stages above is open, for BVJ.
      **Phase 4 is also what ends the beta** (stage 3 above): the label
      comes off when the apps can sync. **BVJ, 2026-11-30**: the new site
-     and the desk open on the sync's day too (above).
+     and the desk open on the sync's day too (above); **that evening**,
+     by default with Featherboa's merge instead, whenever BVJ times it.
 
 **Any time, independent of all of it**: both apps link to the license terms
 (BDR's item 11: Android in 1.3, iOS in 2.0, 2.0.1 or 2.1). (/read opening
@@ -9039,6 +9058,35 @@ split itself is still a proposal BVJ worked within but hasn't confirmed.
   reader's accessibility font still wins on screen. Left out: images and
   tables. The set can grow later but never shrink.
 
+### 2026-11-30 (the new site and the desk launch together when Featherboa merges)
+
+**The merge is the launch, and by default it opens the desk's public beta
+with the new site.** That evening BVJ answered the build's Q373 (how the
+merge stays unseen) in two messages: “OK, since we're going to merge the
+PR when we're ready to launch, we can finish all the way through Phase 14
+without deferring anything to Study Desk Phase 6. We will decide later
+whether to merge it and have featherboa go live shortly before launching
+the desk/Study and accounts or at the same time or in three stages, with
+each launching separately. Have that be what is recorded in Phase 6.”
+Then: “If we're going to wait to merge it instead of putting it behind a
+preview switch, can we have Phase 14 include turning on Study for all
+users as the public beta once the PR merges? that would make the site and
+Study launch together by default, without any extra step on my part.”
+This amends the morning's entry below. So:
+
+- Featherboa's pull request (#736) waits to merge until the launch, which
+  BVJ times, and its Phase 14 builds the desk's opening (Phase 6's stage
+  2) into it again, its list brought back from "At launch": the merge
+  opens the new site and the desk's public beta together, with no other
+  step.
+- Accounts open by their own change (rule 11 of
+  `src/scripts/desk/account/CLAUDE.md`), with the merge or after it.
+- Another staging stays BVJ's to choose later: the new site shortly
+  before the desk and accounts, all three at once, or three stages, each
+  launching separately. Phase 14 opens the desk in one commit, its last,
+  so holding the desk back is that commit's revert before the merge
+  (`SITE-FEATHERBOA-BUILD.md`, Q375).
+
 ### 2026-11-30 (Featherboa, the desk, and accounts wait for the sync launch)
 
 **Nothing of Featherboa goes public before sync does.** Asked about
@@ -9069,6 +9117,9 @@ They still launch together, now with accounts, on the sync's day. So:
   asking what about six weeks of waiting would risk. The two ways, their
   costs, and the risks are the build plan's Q373; Claude recommends
   waiting, and the run goes on meanwhile as if the merge waits.
+
+**Amended that evening** (the entry above): the merge waits for the launch
+and is the launch, and by default it opens the desk with the new site.
 
 ### 2026-11-30 (if BVJ can't act: sealed instructions, and a gate)
 
