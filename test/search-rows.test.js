@@ -119,6 +119,13 @@ test("the reference's rows: Go to, and Study with the preview", () => {
   assert.doesNotMatch(intro, /Study/);
 });
 
+test("a typed introduction reads “Go to Matthew introduction,” as the arrows name it (Q56, Q236)", () => {
+  const intro = rows.referenceRowsHtml({ label: "Matthew", goHref: "/matthew-intro/", studyHref: null, intro: true }, { desk: true });
+  assert.match(intro, /Go to <strong>Matthew introduction<\/strong>/);
+  const book = rows.referenceRowsHtml({ label: "Matthew", goHref: "/matthew-intro/", studyHref: null }, { desk: false });
+  assert.match(book, /Go to <strong>Matthew<\/strong>/);
+});
+
 test("where Study opens", () => {
   assert.equal(rows.studyHrefFor({ kind: "verse", bookKey: "john", chapter: 3, verse: 16 }), "/study/?place=john-3:16");
   assert.equal(rows.studyHrefFor({ kind: "chapter", bookKey: "john", chapter: 3, verse: null }), "/study/?place=john-3");

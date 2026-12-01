@@ -288,6 +288,41 @@ test("GF8a-12: the same click, with the tab still open, does open the commands w
   assert.equal(document.querySelector("[data-greek-commands]"), null);
 });
 
+// After a failed command search, the field's "Build a search…" opens the
+// window at the command the message names, as /search's link in the message
+// does (Q234); once the field holds no search, it opens plain.
+async function failGreekCommand() {
+  const view = mount({ desk: true });
+  click(tab(view.$, "greek"));
+  const build = view.$(".desk-stab__build");
+  await until(() => !build.hidden);
+  type(view.input, "πίστις.genetive");
+  await until(() => /Did you mean genitive\?/.test(statusOf(view.$)));
+  return { ...view, build };
+}
+
+test("Q234: Build a search… after a failed command opens the window at the command it suggests", async () => {
+  const { pane, build } = await failGreekCommand();
+  click(build);
+  const target = await until(() => document.querySelector("[data-greek-commands] .greek-cmd.is-target"));
+  assert.equal(target.dataset.filter, "genitive");
+  assert.equal(target.closest("details")?.open, true, "its list is open");
+  pane.destroy();
+  await settle(20);
+});
+
+test("Q234: an emptied field forgets the failed command, so Build a search… opens plain", async () => {
+  const { pane, $, input, build } = await failGreekCommand();
+  type(input, "");
+  await until(() => statusOf($) === "");
+  assert.equal(build.hidden, false, "still on the Greek tab");
+  click(build);
+  await until(() => document.querySelector("[data-greek-commands]"));
+  assert.ok(!document.querySelector("[data-greek-commands] .greek-cmd.is-target"), "nothing marked");
+  pane.destroy();
+  await settle(20);
+});
+
 // ---- Select's write (the tab's `sheets` option stands in for a Sheets pane) ----
 
 const { createSheet, makeModule } = await import("../src/lib/desk-sheets.mjs");

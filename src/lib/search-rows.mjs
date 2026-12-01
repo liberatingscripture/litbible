@@ -230,13 +230,15 @@ export function studyHrefFor(jump) {
 /**
  * The first rows when a reference is typed (SE-17, ST-15): "Go to John 3:16,"
  * and with Study "Study John 3:16." A book's introduction has only
- * the first.
+ * the first, named as the chapter line's arrows name it: "Go to Matthew
+ * introduction" (Q56, Q236), for /search, the search box, and Study at once.
  *
  * @param {{ label: string, goHref: string, studyHref: string|null, intro?: boolean }} answer
  * @param {{ desk: boolean }} options
  */
 export function referenceRowsHtml({ label, goHref, studyHref, intro = false }, { desk }) {
-  const go = `<a class="kit-row search-answer__link" href="${esc(goHref)}" data-answer="go"><span>Go to <strong>${esc(label)}</strong></span></a>`;
+  const name = intro ? `${label} introduction` : label;
+  const go = `<a class="kit-row search-answer__link" href="${esc(goHref)}" data-answer="go"><span>Go to <strong>${esc(name)}</strong></span></a>`;
   const study = desk && studyHref && !intro
     ? `<a class="kit-row search-answer__link" href="${esc(studyHref)}" data-answer="study"><span>Study <strong>${esc(label)}</strong></span></a>`
     : "";

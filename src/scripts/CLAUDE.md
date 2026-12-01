@@ -693,9 +693,10 @@ notice there or nowhere.
     and draws /search's tabs and rows (below).
   - *A jump is one parse* (`parseReferenceJump`): a reference, a book, or a
     book's introduction ("Matthew intro", "Introduction to Matthew"; E123,
-    BVJ 2026-11-12) as `{ kind: "book", bookKey, intro: true }`. The tray and
-    /search then offer only the introduction (no second link), and
-    Study's Search tab opens its page in a new tab (E173).
+    BVJ 2026-11-12) as `{ kind: "book", bookKey, intro: true }`. The tray,
+    /search, and Study's Search tab then offer only the introduction, “Go
+    to Matthew introduction” as the place line's arrows name it (Q56,
+    Q236; no second link), and Study's opens its page in a new tab (E173).
     Otherwise /search's answer is "Go to John 3:16," and where Study runs
     a second row, "Study John 3:16," opens /study at the passage
     (`/study/?place=john-3:16`, a book at chapter 1, no `&layout=reading`); the

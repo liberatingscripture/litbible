@@ -269,7 +269,11 @@ Four things to know:
   search…" link in the field's row, shown only while the Greek tab is
   chosen (Phase 6), and the word card's "Find this word ▾" searches reach
   it through the Search tab's field (Phase 12, GK-40;
-  `SITE-FEATHERBOA.md`, "Searching the Greek"). What it announces is meant to be heard: a command by its meaning (“Added: Within 3
+  `SITE-FEATHERBOA.md`, "Searching the Greek"). **After a command search
+  fails, the window opens at the command its message names**
+  (`errorMessage`'s `filter`, marked by `showTarget`): from /search's link
+  in the message, and from Study's link in the field's row, which forgets
+  it once the field holds no search (Q234). What it announces is meant to be heard: a command by its meaning (“Added: Within 3
   words.”), the builder's by the query it made (BA117).
   **What it puts in a field is typed, not set** (BA147): `typeInto`
   replaces only the changed span with `execCommand("insertText")`, so

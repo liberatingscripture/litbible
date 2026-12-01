@@ -573,6 +573,7 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
   function clearSearch() {
     seq++;
     last = null;
+    failedFilter = null;
     shown = {};
     // No search on screen: the checks went with it, as on /search.
     for (const set of Object.values(checked)) set.clear();
@@ -655,7 +656,11 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
     if (jump) goTo(jump);
   });
 
-  buildBtn.addEventListener("click", () => openBuilder());
+  // After a command search fails, "Build a search…" opens the builder at what
+  // failed (its message's filter), as /search's does (Q234); the next run, or
+  // a field left with no search, forgets it (run, clearSearch).
+  let failedFilter = null;
+  buildBtn.addEventListener("click", () => openBuilder(failedFilter));
 
   function openBuilder(filter = null) {
     withCommands()
@@ -716,6 +721,7 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
 
   async function run(q) {
     const my = ++seq;
+    failedFilter = null;
     closeEntry({ focus: false });
     tell("");
     offerEl.hidden = true;
@@ -1629,6 +1635,7 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
     greekHits = [];
     if (res.error) {
       const msg = gk.errorMessage(res.error);
+      failedFilter = msg.filter ?? null;
       const p = make("p", "greek-readback");
       const at = msg.suggest ? msg.text.lastIndexOf(`${msg.suggest}?`) : -1;
       if (at < 0) {
