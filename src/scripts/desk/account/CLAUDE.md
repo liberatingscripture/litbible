@@ -192,7 +192,10 @@ without the switch. The announcement popover stays off all three
     only with `data-desk="on"`. So a phone or tablet can sign in, see or
     cancel a request, delete the account, and sign out, and is offered
     nothing that touches a key; the page says where the notebook can be
-    opened. It never opens the notebook's database there.
+    opened, in Study's sentence for a phone or tablet (`phoneHasNotebook`,
+    `phoneNoNotebook`; `SMALL_SCREEN_LINE` in `src/lib/app-platform.mjs`;
+    `SITE-FEATHERBOA.md`, "Small screens," SM-09). It never opens the
+    notebook's database there.
 13. **What the page keeps is in `lit-desk-sync`, and `/privacy` says each**:
     `account` (a sign-in that isn't the sync's yet: mid-setup, or a phone
     that may come back to cancel), with `setup` inside it while a setup's

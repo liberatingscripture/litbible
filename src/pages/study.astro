@@ -1,6 +1,8 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import SblgntNotice from "../components/SblgntNotice.astro";
+import PlatformIcon from "../components/apps/PlatformIcon.astro";
+import { APP_STORE_HREF, GOOGLE_PLAY_HREF, SMALL_SCREEN_LINE } from "../lib/app-platform.mjs";
 import { scanDraftChapters } from "../lib/draft-chapters.mjs";
 import "../styles/pages/desk-page.css";
 
@@ -12,9 +14,11 @@ import "../styles/pages/desk-page.css";
  * forward (ST-12). Everything on it is drawn in the browser by
  * src/scripts/desk/desk-page.js, which desk-gate.js loads only when the Study
  * preview is switched on (?desk=on), on a computer. For everyone else, and
- * with JS off, this is the whole page: a short note saying Study is part of a
- * preview. noindex, out of the sitemap (astro.config.mjs) and out of Pagefind
- * (Layout's default).
+ * with JS off, this is the whole page: on a phone or tablet, Study's one
+ * sentence with the two stores (SITE-FEATHERBOA.md, "Small screens"; SM-02,
+ * BP-15), and on a computer without the preview, a line saying Study is part
+ * of a preview. noindex, out of the sitemap (astro.config.mjs) and out of
+ * Pagefind (Layout's default).
  *
  * A sheet someone shared opens here as `?shared` (Phase 11d; SH-42), its
  * sheet in this tab's history entry (`history.state.litSharedSheet`), where
@@ -56,7 +60,19 @@ const draftsJson = JSON.stringify(scanDraftChapters().draftChaptersByBook);
       <!-- With the preview on, the page says it is loading rather than that the
            preview is off, until the desk's code replaces both (BA153). -->
       <p class="desk-page__loading">Loading Study…</p>
-      <p class="desk-page__off">
+      <!-- What isn't here says why (SITE-FEATHERBOA.md, "Small screens"; SM-02,
+           BP-15): on a phone or tablet, and without JavaScript, Study is the
+           sentence and the two stores. A computer whose browser hasn't the
+           preview on says that instead, until the launch (the script below). -->
+      <div class="desk-page__off">
+        <p class="desk-page__device">{SMALL_SCREEN_LINE}</p>
+        <p class="desk-page__stores">
+          <a class="kit-btn kit-btn--tinted" href={APP_STORE_HREF} target="_blank" rel="noopener noreferrer"><PlatformIcon platform="ios" />App Store</a>
+          <a class="kit-btn kit-btn--tinted" href={GOOGLE_PLAY_HREF} target="_blank" rel="noopener noreferrer"><PlatformIcon platform="android" />Google Play</a>
+        </p>
+        <noscript><p class="desk-page__noscript">On a computer, Study needs JavaScript, which is off in this browser.</p></noscript>
+      </div>
+      <p class="desk-page__preview">
         Study is a preview that isn’t switched on in this browser, so
         there is nothing to show here yet.
       </p>
@@ -66,3 +82,14 @@ const draftsJson = JSON.stringify(scanDraftChapters().draftChaptersByBook);
     <SblgntNotice />
   </div>
 </Layout>
+
+<script>
+  // A computer whose browser hasn't the preview on gets the preview's line in
+  // place of the sentence for phones and tablets (desk-page.css). The same
+  // test as the gate's (app-platform.mjs); Featherboa's Phase 14 takes this
+  // out with the preview.
+  import { isAppPlatform } from "../lib/app-platform.mjs";
+
+  const page = document.querySelector("[data-desk-page]");
+  if (page && document.documentElement.dataset.desk !== "on" && !isAppPlatform()) page.setAttribute("data-desk-computer", "");
+</script>

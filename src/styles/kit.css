@@ -581,9 +581,10 @@
    D7 of E132), on screen only: a printed link opens nothing, and print.css
    clears every ::after's background, so a mark there would hold its room
    and draw nothing (E215). Kept off a link that is a picture or an icon (it
-   names itself), the Android banner's store button and /apps' body (a
-   store link says where it goes, and the mark made /apps' hero buttons too
-   wide to share a row), and a link that draws Study's own mark (E71, E135).
+   names itself), the Android banner's store button, /study's two on a phone
+   (SITE-FEATHERBOA.md, "Small screens"), and /apps' body (a store link says
+   where it goes, and the mark made /apps' hero buttons too wide to share a
+   row), and a link that draws Study's own mark (E71, E135).
    A LIT tab's chapter headings are plain since Phase 9b2 (queue Q218), so
    none needs keeping off.
 
@@ -594,7 +595,7 @@
    src/lib/icons.mjs's "new-tab" at the set's stroke; test/featherboa-
    newtab.test.js holds the two alike. */
 @media screen {
-  a[target="_blank"]:not(:has(img, picture, .desk-newtab, .desk-open-icon), .kit-icon, .social-links a, .litab__cta, .apps a, .newtab-tail > a)::after,
+  a[target="_blank"]:not(:has(img, picture, .desk-newtab, .desk-open-icon), .kit-icon, .social-links a, .litab__cta, .apps a, .desk-page__stores a, .newtab-tail > a)::after,
   .newtab-tail::after {
     content: "";
     display: inline-block;
@@ -621,7 +622,7 @@
 
 /* A background draws nothing in forced colors (BA149). */
 @media screen and (forced-colors: active) {
-  a[target="_blank"]:not(:has(img, picture, .desk-newtab, .desk-open-icon), .kit-icon, .social-links a, .litab__cta, .apps a, .newtab-tail > a)::after,
+  a[target="_blank"]:not(:has(img, picture, .desk-newtab, .desk-open-icon), .kit-icon, .social-links a, .litab__cta, .apps a, .desk-page__stores a, .newtab-tail > a)::after,
   .newtab-tail::after {
     forced-color-adjust: none;
     background-color: LinkText;

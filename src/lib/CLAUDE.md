@@ -173,7 +173,9 @@
                      #   shared by chapter-html.ts and the export),
                      #   app-platform.mjs
                      #   (the one "is this a phone or tablet" test, read by
-                     #   the desk's gate and the app announcement),
+                     #   the desk's gate and the app announcement; and what
+                     #   Study says there, its sentence and the two stores'
+                     #   links, which /study and the account page use),
                      #   content-version.mjs (the build's content version,
                      #   stamped on <html> for desk records, and its build
                      #   time, for a sheet's "Text as of" day),

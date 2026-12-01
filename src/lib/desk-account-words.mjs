@@ -151,10 +151,14 @@ export const WORDS = Object.freeze({
 
   /* The account's basics */
   basicsTitle: "Your account",
+  // Where the notebook can be opened, in Study's sentence for a phone or
+  // tablet (SMALL_SCREEN_LINE in app-platform.mjs, repeated here since this
+  // module imports nothing; SITE-FEATHERBOA.md, "Small screens"; SM-09).
+  // test/featherboa-small-screens.test.js holds the two together.
   phoneHasNotebook:
-    "Your account has a synced notebook. A phone’s or tablet’s browser doesn’t hold it: open it in the LIT Bible app, or on the website on a computer.",
-  phoneNoNotebook: "Your account has no notebook yet. Set one up in the LIT Bible app, or on the website on a computer.",
-  deskOffHasNotebook: "Your account has a synced notebook. To open it here, turn on the Study Desk in this browser.",
+    "Your account has a synced notebook. Study is made for a computer. On a phone or tablet, the free LIT Bible app keeps your notes, highlights, and bookmarks.",
+  phoneNoNotebook:
+    "Your account has no notebook yet. Study is made for a computer. On a phone or tablet, the free LIT Bible app keeps your notes, highlights, and bookmarks.",
   signOut: "Sign out",
   signOutBasics: "Signing out ends this sign-in. Nothing in your account changes.",
   signOutLinked: "Signing out stops syncing here and takes this browser off your notebook’s devices. Your notebook stays in this browser.",

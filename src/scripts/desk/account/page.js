@@ -415,7 +415,8 @@ export async function start({ root = document.querySelector("[data-account-page]
     const nodes = [title(kind === "delete" ? WORDS.deleteTitle : WORDS.basicsTitle), note ? h("p", { class: "account__note", text: note }) : null];
     if (way) nodes.push(h("p", { text: signedInWords(way) }));
     if (kind !== "delete") {
-      nodes.push(h("p", { text: a.notebook ? (desk ? WORDS.deskOffHasNotebook : WORDS.phoneHasNotebook) : WORDS.phoneNoNotebook }));
+      // Drawn only where notebook.js isn't (route): a phone or tablet, since a computer has Study.
+      nodes.push(h("p", { text: a.notebook ? WORDS.phoneHasNotebook : WORDS.phoneNoNotebook }));
     }
     nodes.push(waiting, remove);
     if (S.connector && !S.session) {

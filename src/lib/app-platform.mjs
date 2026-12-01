@@ -13,6 +13,26 @@
 export const APP_PLATFORM_UA = /iPhone|iPad|iPod|Android/i;
 
 /**
+ * The apps' pages in the two stores, as /apps links them (its section data,
+ * src/content/apps-sections/, which the LSC site mirrors, so it isn't read
+ * from here): Study's sentence for a phone or tablet links both (study.astro;
+ * SITE-FEATHERBOA.md, "Small screens"). test/featherboa-small-screens.test.js
+ * holds them to /apps' own.
+ */
+export const APP_STORE_HREF = "https://apps.apple.com/app/id6772577879";
+export const GOOGLE_PLAY_HREF = "https://play.google.com/store/apps/details?id=com.litbible.app&pcampaignid=web_share";
+
+/**
+ * What Study says on a phone or tablet, where it isn't (SITE-FEATHERBOA.md,
+ * "Small screens"; SM-02, SM-03, approved as BP-15): /study's page, and the
+ * account page where it says where the notebook can be opened (SM-09). Once
+ * the apps sync, it adds “and, once you sign in, the notebook you keep here”
+ * (SM-04).
+ */
+export const SMALL_SCREEN_LINE =
+  "Study is made for a computer. On a phone or tablet, the free LIT Bible app keeps your notes, highlights, and bookmarks.";
+
+/**
  * iOS, iPadOS or Android. Two kinds of tablet pass for a computer in their
  * user agent, so a touch screen decides them: iPadOS Safari reports a Mac,
  * and Chrome and Firefox on an Android tablet in desktop site mode report
