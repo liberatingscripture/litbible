@@ -4,41 +4,24 @@
 // reader's scale down (calc(1em * var(--reading-scale, 1))), a narrow window
 // may cap a token (min() or clamp() with the token as the size), and the
 // few sizes below are not text's: an icon's, a field's, a lockup's. Study's
-// own stylesheets and its Greek take the ten in the phases that redraw them
-// (SITE-FEATHERBOA-BUILD.md, Phases 9 to 13), and print keeps its points
-// (Phase 8; src/scripts/CLAUDE.md, "Printing and handouts"), as a sheet's
-// paper and the screens present mode shows a room keep their own (onPaper,
-// onSlide; Phase 11). Each phase deletes its lines here.
+// own stylesheets and its Greek came onto the ten in the phases that redrew
+// them (SITE-FEATHERBOA-BUILD.md, Phases 9 to 12) and the pass at the end of
+// Phase 13 (Q374), but for the sync's, which waits (LATER). Print keeps its
+// points (Phase 8; src/scripts/CLAUDE.md, "Printing and handouts"), as a
+// sheet's paper and the screens present mode shows a room keep their own
+// (onPaper, onSlide; Phase 11).
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { styleSources, declarations, onPaper, onSlide, unguarded } from "./helpers/featherboa-css.mjs";
+import { styleSources, declarations, onPaper, onSlide } from "./helpers/featherboa-css.mjs";
 
-/** Stylesheets a later phase redraws: its number. Study's own come onto the
- *  ten in the pass at the end of Phase 13 (SITE-FEATHERBOA-BUILD.md, Q374). */
+/** Stylesheets that wait for a step after the run, by what they wait for:
+ *  the sync's, for the session on the sync (Q135, BVJ's yes at Checkpoint
+ *  A). Study's own came onto the ten in the pass at the end of Phase 13
+ *  (SITE-FEATHERBOA-BUILD.md, Q374), which emptied the rest of this list. */
 const LATER = new Map([
-  ["src/styles/desk.css", 13],
-  ["src/styles/pages/desk-help.css", 13],
+  ["src/styles/desk-sync.css", "the sync's session"],
 ]);
-
-/** A rule a later phase redraws, wherever it is: Study's own and its
- *  floating windows (the tour's offer and the Greek's commands), in the
- *  pass at the end of Phase 13 (Q374). The Greek's, in search as in Study,
- *  came onto the sizes in Phase 12. */
-const LATER_RULE = /\.desk-|\.lit-window/;
-
-/** Study's stylesheets a phase has redrawn, held whole: no rule in them
- *  waits for a later phase, whatever its class says. */
-const WHOLE = new Set([
-  // Scripture's panes of tabs (Phase 9b).
-  "src/styles/desk-panes.css",
-  "src/styles/desk-frame.css",
-  // A sheet's page (Phase 11a).
-  "src/styles/desk-sheet-page.css",
-  // The Greek tab (Phase 12).
-  "src/styles/desk-greek.css",
-]);
-
 
 /** Sizes that aren't text's, with why. */
 const NOT_TEXT = new Map([
@@ -57,7 +40,10 @@ const NOT_TEXT = new Map([
 ]);
 
 const TOKEN = String.raw`var\(--size-(?:headline|title|heading|subhead|scripture|text|margin|label|small-label|verse-number)\)`;
-const SCALED = String.raw`(?:${TOKEN}|calc\(${TOKEN} \* var\(--[a-z-]+, 1\)\))`;
+// A scale is a factor that falls back to 1, or to another scale that does: the
+// Sheets tour's link follows the Sheets pane's where it has one, Study's elsewhere.
+const SCALE = String.raw`var\(--[a-z-]+, (?:1|var\(--[a-z-]+, 1\))\)`;
+const SCALED = String.raw`(?:${TOKEN}|calc\(${TOKEN} \* ${SCALE}\))`;
 const OK = new RegExp(
   String.raw`^(?:inherit|100%|1em|calc\(1em \* var\(--[a-z-]+, ?1\)\)|${SCALED}|min\(${SCALED}, [0-9.]+(?:vw|cqi)\)|clamp\([^,]+, [^,]+, ${SCALED}\))$`,
 );
@@ -69,15 +55,15 @@ function shorthandSize(value) {
   return m ? m[1] : null;
 }
 
-function offList() {
+/** Sizes off the ten: every stylesheet's but those waiting, or one's alone. */
+function offList({ only } = {}) {
   const bad = [];
   for (const { rel, css } of styleSources()) {
-    if (LATER.has(rel) || rel === "src/styles/tokens.css") continue;
+    if (only ? rel !== only : LATER.has(rel) || rel === "src/styles/tokens.css") continue;
     for (const d of declarations(css)) {
       if (d.prop !== "font-size" && d.prop !== "font") continue;
       if (d.context.some((c) => /^@media print|^@page/.test(c) || /@media[^{]*\bprint\b/.test(c))) continue;
       const rule = d.context[d.context.length - 1] || "";
-      if (!WHOLE.has(rel) && LATER_RULE.test(unguarded(rule))) continue;
       if (onPaper(rule) || onSlide(rule)) continue;
       const value = (d.prop === "font" ? shorthandSize(d.value) : d.value.trim())?.replace(/\s*!important$/, "");
       if (value === null || value === undefined) continue;
@@ -94,11 +80,11 @@ test("every text size is one of the ten (Checkpoint A)", () => {
   assert.deepEqual(bad, [], `${bad.length} sizes off the ten:\n${bad.join("\n")}`);
 });
 
-test("a stylesheet held whole is read, rule by rule, and isn't waiting for a later phase", () => {
+test("each stylesheet waiting is read and still has sizes off the ten (what brings it on deletes its entry)", () => {
   const read = new Set(styleSources().map((s) => s.rel));
-  for (const rel of WHOLE) {
+  for (const rel of LATER.keys()) {
     assert.ok(read.has(rel), `${rel} is not among the stylesheets read`);
-    assert.ok(!LATER.has(rel), `${rel} is held whole and later too`);
+    assert.ok(offList({ only: rel }).length > 0, `${rel} has nothing off the ten: delete its entry in LATER`);
   }
 });
 

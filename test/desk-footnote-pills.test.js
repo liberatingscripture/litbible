@@ -64,20 +64,24 @@ test("Pin is never placed anywhere but the left margin, and never off the window
 });
 
 // GLYPH_WIDTH restates desk.css and the kit: a 14px glyph, 8px of padding
-// each side (desk.css), and the 1px edge of the kit's tinted chip (kit.css).
+// each side (desk.css, a spacing step from tokens.css), and the 1px edge of
+// the kit's tinted chip (kit.css).
 test("GLYPH_WIDTH matches the thumbtack pill desk.css and the kit draw", () => {
   const css = readFileSync(new URL("../src/styles/desk.css", import.meta.url), "utf8");
   const kit = readFileSync(new URL("../src/styles/kit.css", import.meta.url), "utf8");
+  const tokens = readFileSync(new URL("../src/styles/tokens.css", import.meta.url), "utf8");
   const rule = /\.desk-pin--glyph \{([^}]*)\}/.exec(css)[1];
-  const pad = /padding: \d+px (\d+)px;/.exec(rule);
-  assert.ok(pad, "side padding in px");
+  const side = /padding: \S+ (\S+);/.exec(rule)?.[1] ?? "";
+  const step = /^var\(--space-(\d)\)$/.exec(side);
+  const pad = Number(step ? new RegExp(`--space-${step[1]}:\\s*(\\d+)px;`).exec(tokens)?.[1] : /^(\d+)px$/.exec(side)?.[1]);
+  assert.ok(Number.isFinite(pad), "side padding, a step or px");
   assert.ok(namesOf(kit, "tinted").includes(".desk-pin"), "Pin is the kit's tinted chip");
   const border = /:is\(\.kit-btn--tinted,[^{]*\{[^}]*border: (\d+)px solid/.exec(kit);
   const glyph = /ICON_PIN = `<svg[^>]*\swidth="(\d+)"/.exec(
     readFileSync(new URL("../src/scripts/desk/pins.js", import.meta.url), "utf8"),
   );
   assert.ok(border && glyph, "the border and the glyph's width");
-  assert.equal(Number(glyph[1]) + 2 * Number(pad[1]) + 2 * Number(border[1]), GLYPH_WIDTH);
+  assert.equal(Number(glyph[1]) + 2 * pad + 2 * Number(border[1]), GLYPH_WIDTH);
 });
 
 test("desk.css never draws Pin on the note's line", () => {

@@ -47,15 +47,18 @@
   shadow, and the speeds. **Every text size is one of the ten**, times a
   scale where a page follows the Display tray (`test/featherboa-sizes.test.js`;
   its `NOT_TEXT` names the few sizes that aren't text's, an icon's or a
-  field's, and its `LATER` the stylesheets Study's phases redraw; print
-  keeps its points, as a sheet's paper and the screens present mode shows a
-  room keep theirs, `onPaper` and `onSlide` in
-  `test/helpers/featherboa-css.mjs`). A panel's name is Label, a caption
+  field's, and its `LATER` the one stylesheet that waits, the sync's, for
+  the session on the sync (Q135); print keeps its points, as a sheet's
+  paper and the screens present mode shows a room keep theirs, `onPaper`
+  and `onSlide` in `test/helpers/featherboa-css.mjs`, a sheet's rich
+  text and a passage's words among them, in em of the sheet's points).
+  Study's own came onto the ten with the rest in the pass at the end of
+  Featherboa's Phase 13 (queue Q374). A panel's name is Label, a caption
   Small label, fine print Margin, and a panel's or a card's title Subhead.
   **Every gap,
   padding, and margin is one of the nine steps** (`test/featherboa-spacing.test.js`,
-  every stylesheet and component style but the same later ones, and
-  Study's own pages): a value nearest its step, a tie to the smaller; a
+  every stylesheet and component style, Study's own included, but the
+  sync's, print, and the tokens themselves): a value nearest its step, a tie to the smaller; a
   margin worked out from a column's or the window's width places a box and
   is no gap, and its `EXEMPT` names the few that are optical (a glyph
   lined up with its text), hide a box, or are a poem's line's own geometry
@@ -757,8 +760,7 @@
   selection's menu. `boot.js` adds it as `style[data-desk-greek]`. Its
   controls carry the kit's classes in their markup, so none is in
   `kit.css`'s lists. The two token tests hold it whole, and every rule
-  for the Greek elsewhere too (`.greek-`, `[lang="grc"]`: their
-  `LATER_RULE` is Study's own and its floating windows alone). **Its
+  for the Greek elsewhere too (`.greek-`, `[lang="grc"]`). **Its
   sizes follow the Display tray**, as `desk.css`'s do: a token times
   `--desk-ui`, or `--reading-scale` for the text and what stands in it
   (`test/desk-text-size.test.js`, which counts a bare rem token as

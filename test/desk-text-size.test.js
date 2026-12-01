@@ -91,7 +91,7 @@ test("the Notebook panel beside a chapter sets both for itself", () => {
   const panel = body(".desk-panel");
   assert.match(panel, /--desk-ui:\s*var\(--reading-scale, 1\);/);
   assert.match(panel, /--desk-leading:\s*var\(--reading-leading-extra, 0\);/);
-  assert.match(panel, /font-size:\s*calc\(0\.9375rem \* var\(--desk-ui, 1\)\);/);
+  assert.match(panel, /font-size:\s*calc\(var\(--size-margin\) \* var\(--desk-ui, 1\)\);/);
   assert.match(panel, /line-height:\s*calc\(1\.5 \+ var\(--desk-leading, 0\)\);/);
 });
 
@@ -154,7 +154,7 @@ test("running text adds the tray's line spacing; bars, controls and a sheet's pa
 });
 
 test("a pane sets its size once, and the LIT's text is the Read page's, scaled once", () => {
-  assert.match(body(".desk-pane"), /font-size:\s*calc\(0\.9375rem \* var\(--desk-ui, 1\)\);/);
+  assert.match(body(".desk-pane"), /font-size:\s*calc\(var\(--size-margin\) \* var\(--desk-ui, 1\)\);/);
   // The Read page's Scripture size times the tray's scale, set from the root
   // (ScriptureLayout.astro's rule; SD-39). An em size here would take the
   // pane's scaled size and square the scale.
@@ -166,7 +166,7 @@ test("a pane sets its size once, and the LIT's text is the Read page's, scaled o
 test("a sheet's passage keeps the sheet's own size in a pane", () => {
   // Its words would inherit the pane's scaled size; they are the sheet's, as
   // its title and text are, so they are set from the root.
-  assert.match(body(".desk-pane .desk-sheet__words"), /font-size:\s*calc\(0\.9375rem \* var\(--sheet-text-scale, 1\)\);/);
+  assert.match(body(".desk-pane .desk-sheet__words"), /font-size:\s*calc\(var\(--size-margin\) \* var\(--sheet-text-scale, 1\)\);/);
 });
 
 test("the rows the desk adds to a shared panel take that panel's own scale", () => {

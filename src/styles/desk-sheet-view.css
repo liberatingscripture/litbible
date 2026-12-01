@@ -381,14 +381,13 @@
 /* ── The sheets' buttons ─────────────────────────────────────── */
 
 /* The kit draws them (kit.css, by name: the filled level takes the primary,
-   danger Delete, and plain the rest), in Study and on /sheets' own views; a
-   phone showing a shared sheet draws the kit's classes themselves since
-   Featherboa's Phase 11f. Only their size is here, which the Sheets' text
-   size scales (--sheet-ui); its values come onto the tokens with Study's
-   other rules still off them (SITE-FEATHERBOA-BUILD.md, queue Q374). */
+   danger Delete, and plain the rest), in Study; a phone showing a shared
+   sheet draws the kit's classes themselves since Featherboa's Phase 11f.
+   Only their size is here, on the tokens, which the Sheets' text size
+   scales (--sheet-ui). */
 .desk-sheet__btn {
-  padding: 4px 10px;
-  font-size: calc(0.8125rem * var(--sheet-ui, 1));
+  padding: var(--space-1) var(--space-2);
+  font-size: calc(var(--size-label) * var(--sheet-ui, 1));
   line-height: inherit;
   cursor: pointer;
 }

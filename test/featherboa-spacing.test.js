@@ -2,17 +2,17 @@
 // and margin is 4, 8, 12, 16, 24, 32, 48, 64, or 96 pixels, written as the
 // scale's tokens (--space-1 to --space-9 in tokens.css). Featherboa's new
 // stylesheets (NEW) are held whole; since Checkpoint A every other stylesheet
-// and component style is held too, but for Study's own, its Greek, and print,
-// which the phases that redraw them bring under the rule (each deletes its
-// lines here), a sheet's paper and the screens present mode shows a room,
-// which keep their own units (onPaper, onSlide; Phase 11), and a few values
-// that place a box rather than space it.
+// and component style is held too, Study's own since the pass at the end of
+// Phase 13 (Q374), but for the sync's, which waits, and print (LATER), a
+// sheet's paper and the screens present mode shows a room, which keep their
+// own units (onPaper, onSlide; Phase 11), and a few values that place a box
+// rather than space it.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { declarations, onPaper, onSlide, repo, splitTop, styleSources, unguarded } from "./helpers/featherboa-css.mjs";
+import { declarations, onPaper, onSlide, repo, splitTop, styleSources } from "./helpers/featherboa-css.mjs";
 
 /** Featherboa's new stylesheets, each held to the scale whole. */
 const NEW = [
@@ -61,21 +61,16 @@ const NEW = [
   "src/styles/desk-greek.css",
 ];
 
-/** Stylesheets a later phase redraws: Study's own and its pages' (the pass
- *  at the end of Phase 13, SITE-FEATHERBOA-BUILD.md, Q374), and print,
- *  which keeps its points (Phase 8). tokens.css defines the steps. */
+/** Stylesheets left out: the sync's, which waits for the session on the
+ *  sync after the run (Q135, BVJ's yes at Checkpoint A); print, which keeps
+ *  its points (Phase 8); and tokens.css, which defines the steps. Study's
+ *  own came onto the scale in the pass at the end of Phase 13
+ *  (SITE-FEATHERBOA-BUILD.md, Q374). */
 const LATER = new Set([
-  "src/styles/desk.css",
-  "src/styles/pages/desk-help.css",
+  "src/styles/desk-sync.css",
   "src/styles/print.css",
   "src/styles/tokens.css",
 ]);
-
-/** Rules a later phase redraws wherever they are (Study's own and its
- *  floating windows, the pass at the end of Phase 13, Q374; the Greek's
- *  came onto the scale in Phase 12). The poetry and chiasm indents are on
- *  the scale since BVJ chose them (queue Q193). */
-const LATER_RULE = /\.desk-|\.lit-window/;
 
 /** A margin worked out from the column's, the window's, or the notebook's
  *  width places a box (the column's left edge, a full-bleed band); it is
@@ -95,7 +90,18 @@ const EXEMPT = new Map([
   [".fit-platforms|margin-top|-170px", "the podcast's cover rides up over its photo (queue Q23)"],
   [".fit-platforms|margin-top|-40px", "the podcast's cover rides up over its photo (queue Q23)"],
   ["blockquote.hbq .hbq-line, .chapter-paragraphs blockquote.hbq .hbq-line|padding-left|calc(var(--hbq-vn-gutter) + var(--hbq-wrap-indent))", "a poem's line: the verse number's gutter and its wrapped lines' hang, inside the indents queue Q193 set"],
+  // Study (the pass at the end of Phase 13, Q374).
+  [".desk-panel__name|margin|calc(-1 * var(--ring-room))", "room for the name's focus ring, taken back so the name sits where it is drawn"],
+  [".desk-panel__name|padding|var(--ring-room)", "room for the name's focus ring: the ring's width and offset"],
+  ["ol.footnotes[data-desk-fn-pills]|padding-left|var(--desk-fn-indent, 0px)", "footnote-pills.js measures what the pills leave missing and indents the list by it"],
+  [".desk-lit__text|padding-bottom|var(--desk-lit-below, 40vh)", "room below the book's end for its last verses to reach the reading line, measured by lit-pane.js"],
+  [".desk-lit[data-vn=\"off\"] .chapter-paragraphs sup.vn:not(:focus-visible), .desk-lit[data-fn=\"off\"] .chapter-paragraphs sup.fn-ref:not(:focus-within)|margin|-1px", "visually hidden"],
+  [".desk-lit[data-vn=\"off\"] .desk-lit__heading:not(:focus-within)|margin|-1px", "visually hidden"],
+  [".collection-page__run > .collection-page__member + .collection-page__member|margin-top|-1px", "one hairline between two members, not two"],
+  [".footnotes > li.desk-fn > .desk-fn-pills|padding-right|14px", "PILL_OFFSET (desk-footnote-pills.mjs) restates it, and the text-width line fits between Pin and the text (E83)"],
   // Optical alignment of a glyph with the text beside it.
+  [".desk-item__glyph|margin-top|0.2em", "optical: aligns the icon with the first line"],
+  [".desk-verse__glyph|margin-top|0.2em", "optical: aligns the icon with the first line"],
   [".go-deeper dt|padding-top|0.2em", "optical: lines the label up with its text"],
   [".applaunch-feature-icon|margin-top|2px", "optical: aligns the icon with the first line"],
   [".welcome-feature-icon|margin-top|2px", "optical: aligns the icon with the first line"],
@@ -151,7 +157,7 @@ test("every gap, padding, and margin in the site's stylesheets is a step on the 
     for (const d of declarations(css)) {
       if (d.context.some((c) => /@media[^{]*\bprint\b|^@page/.test(c))) continue;
       const rule = d.context[d.context.length - 1] || "";
-      if (LATER_RULE.test(unguarded(rule)) || PLACES.test(d.value) || onPaper(rule) || onSlide(rule)) continue;
+      if (PLACES.test(d.value) || onPaper(rule) || onSlide(rule)) continue;
       const why = offScale(d.prop, d.value);
       if (!why) continue;
       const key = `${rule}|${d.prop}|${d.value}`;

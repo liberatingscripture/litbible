@@ -123,11 +123,16 @@ export function splitTop(value, sep = ",") {
 /** A sheet's paper keeps print's points on screen too: Study's page
  *  (desk-sheet-page.css, Phase 11a) and the copy (`.sheet-copy` and its
  *  parts, its page numbers, running head and foot, and blanks;
- *  sheet-copy.css, Phase 11g). A rule whose every selector starts at one of
- *  them is the paper's, which the sizes and spacing tests leave to it. */
+ *  sheet-copy.css, Phase 11g), and a sheet's text itself (`.desk-rich`,
+ *  desk-sheet-view.css: the one box on Study's page and on the copy; and a
+ *  passage's words, `.desk-sheet__words`), whose headings, letters,
+ *  sizes, and spaces are in em of the sheet's points (Q374). A
+ *  rule whose every selector starts at one of them is the paper's, which
+ *  the sizes and spacing tests leave to it. The rich text's toolbar and
+ *  link form (`.desk-rich-toolbar`, `.desk-rich-link`) are controls. */
 export const onPaper = (rule) =>
   splitTop(unguarded(rule), ",").every((sel) =>
-    /^\.desk-sheet__page\b|^\.(?:sheet-copy|sheet-blank)(?:__[a-z-]+)?(?![\w-])|^\.sheet-page-(?:number|head|foot)(?![\w-])/.test(sel),
+    /^\.desk-sheet__page\b|^\.desk-rich(?![\w-])|^\.desk-sheet__words(?![\w-])|^\.(?:sheet-copy|sheet-blank)(?:__[a-z-]+)?(?![\w-])|^\.sheet-page-(?:number|head|foot)(?![\w-])/.test(sel),
   );
 
 /** A rule as the tests read it: the guard that keeps a rule of
