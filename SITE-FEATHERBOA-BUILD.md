@@ -964,7 +964,13 @@ How a question waits. The run adds to it; BVJ answers at a checkpoint.
   question stay open. Q181 is open again. Section E was BDR's.
 - **Checkpoint B** (2026-11-30): BDR's six notes, which BVJ passed on for
   it, built as Claude's tries for BVJ to judge (Q395 to Q401), with Q105
-  and Q106's leftovers built.
+  and Q106's leftovers built. The final audit (2026-12-01), section by
+  section of the record, found 9 differences, 31 points it couldn't tell,
+  and 110 matches. The build fixed the clear misses (the Notes tab's
+  filters and its rows' “Labels…” and “Collections…,” the panel's stage
+  badge, capitals set by the stylesheet, slanted footnote letters, typed
+  arrows and grips, labels with articles, a shared sheet's prompts) and
+  queued the rest (Q402 to Q409, and notes on Q216 and Q217).
 
 Entered before the run, from BVJ's answers:
 
@@ -1236,6 +1242,9 @@ Entered by the run:
   list them). Other choice: only the sixteen, with words where an icon is
   missing. Cost: none now. Recommendation: accept.
   Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
+  At Checkpoint B (f60dc3af) a sheet's part and a collection's row took
+  Lucide's arrow-up, arrow-down, and grip where typed ↑ ↓ ⠿ stood (the
+  audit's list 1, item 6); whether the arrows keep words is Q404.
 - **Q21. About names the Read page for the license** (FP-21). About says
   licensing details are “on the Read page,” twice (the LIT's license, and
   the SBLGNT text's credits), in BVJ's words. The record moves About's
@@ -3121,11 +3130,20 @@ Entered by the run:
   field and the way back go to a header picker once one can send the LIT
   tab, and stay until then. Other choice: keep the bar. Recommendation:
   the proposal; Phase 9c moves the two into More.
+  At Checkpoint B: Show's switches and “Open on its page” are in the
+  tab's More (SD-11); the field and the way back still stand under the
+  row, which the audit found against the record's “The row is the pane's
+  only bar” (1794–1797; list 1, item 5). No header picker sends the LIT
+  tab yet, so the recommendation waits for one.
 - **Q217. The reader's notes in a LIT tab's margin** (3g, E28). The tab now
   has the Read page's margin. Meanwhile: no notes there; the Notes tab
   follows instead (E28). Other choice: draw them, as on the Read page.
   Recommendation: keep E28 unless BVJ wants the margin used; ask at
   Checkpoint B.
+  Asked at Checkpoint B, where the audit found the same (list 1, item 2):
+  choosing a note in the Notebook moves the LIT tab beside it to the verse
+  (NB-13), and nothing is drawn beside the text, where the record says
+  “with the note in the margin” (1947–1948).
 - **Q218. A LIT tab's chapter headings** (SD-39). Meanwhile: plain, as the
   Read page's are; "Open on its page" opens the chapter. Other choice: the
   old new-tab links. Recommendation: plain.
@@ -3161,6 +3179,8 @@ Entered by the run:
   only the model's half is built (`openThing`'s `after`, and `after` in
   `lit:desk-search`). Other choice: route the Greek tab's four searches
   now. Recommendation: Phase 12, as planned.
+  Built in Phase 12 (6f690440): the word card's four searches each open a
+  Search tab right after the Greek tab.
 - **Q225. Where focus goes when Study is sent a search** (SD-40).
   Meanwhile: the Search tab's field, always. Other choice: the first row.
   Recommendation: the field, as /search does.
@@ -3202,6 +3222,9 @@ Entered by the run:
   pane opened the builder filtered to the error. Meanwhile: unfiltered.
   Other choice: pass the filter (`openBuilder(filter)` exists).
   Recommendation: pass it, a small later fix.
+  Built at Checkpoint B (a3a492dd): the tab keeps a failed search's
+  filter, so the builder opens at the command its message names, as
+  /search's link does.
 - **Q235. A search sent from outside resets the chosen tab** (SD-40).
   Meanwhile: unless the sender names a tab, as /search does.
   Recommendation: as built.
@@ -3210,6 +3233,7 @@ Entered by the run:
   and Study all draw; the old Study pane said "Go to Matthew
   introduction." Recommendation: "Go to Matthew introduction" in
   `search-rows.mjs`, for all three at once, as Q56's answer has it.
+  Built at Checkpoint B (a3a492dd).
 - **Q237. The new-tab mark on the Search tab's article and introduction
   rows** (Q6, E71). The kit's rule draws its mark after a link, which put it
   on a line of its own under an introduction's excerpt. Meanwhile: Study's
@@ -3268,6 +3292,8 @@ Entered by the run:
   no picker on /study until it can move the LIT tab. Recommendation: keep
   it, and let 9d or Phase 10 decide whether it moves the LIT tab. Phase
   9d left it as it is; Phase 10 decides.
+  Kept at Checkpoint B: Phase 10 left it as it was, so a chapter chosen
+  there still goes to the Read page.
 - **Q247. Justify in Study's Aa** (SD-12). The tray shows Justify on
   Study's page by the page's place (`studyPage`). Other choice: a prop
   from study.astro. Recommendation: as built.
@@ -3289,6 +3315,8 @@ Entered by the run:
   tab, since 9d makes them places of this page. Phase 9d (2b60bc6b): the
   places open here; “All sheets” and “All collections” open their pages
   in this tab until Phase 11.
+  Phase 11d (f8017c62): “All sheets” and “All collections” open their
+  lists as places of this page too.
 - **Q252. “Start here” in Help** (NX-19). Always there, named “Start here:
   take the tour,” and the offer's “Remind me later” asks again another
   day. Other choice: only until the tour is taken. Recommendation: always.
@@ -3337,6 +3365,9 @@ Entered by the run:
 - **Q266. The stage badge on the Read page's Notebook panel** (NX-24).
   The panel still draws its own badge, and `panel.js` is Phase 10's.
   Recommendation: Phase 10 drops it.
+  Built at Checkpoint B (0abddbcb), which the audit found still undone
+  (list 1, item 3): the panel draws no badge, and Study's sidebar shows
+  it once.
 - **Q267. Where a chapter's Print… sits on Study** (SD-11). The last line
   of a LIT tab's More; its menu hangs under More at that tab's chapter,
   and Escape returns to More. Other choice: the title row.
@@ -3359,6 +3390,7 @@ Entered by the run:
 - **Q270. “My highlights” in View** (CT-04). The LIT tab's highlights
   switch still reads “My highlights” (`desk-lit-marks.mjs`, Phase 10's).
   Recommendation: “Highlights,” in Phase 10.
+  Built in Phase 10 (b1d4a319).
 - **Q271. The help page describes the old frame** (ST-13). /study/help
   still speaks of the title menu, “Show,” and Print in the command row.
   Meanwhile: left. Recommendation: Phase 9e rewrites it. **Built in 9e**
@@ -3373,6 +3405,8 @@ Entered by the run:
 - **Q273. Help has no icon** (SD-46). The icon set has none, so folded,
   Help is its word alone. Other choice: Lucide's circle-help, through
   `build:icons`. Recommendation: add it in 9e or Phase 13.
+  Built at Checkpoint B (a1125fae): Lucide's circle-help, so folded, Help
+  is an icon over its word like the other rows.
 - **Q274. /apps' seam with the LSC site** (AP-01, AP-36). BVJ's principle
   (Checkpoint A, section B) is built as hooks: 33 `--apps-*` custom
   properties that the mirrored files read and each site answers, listed
@@ -3479,6 +3513,11 @@ Entered by the run:
   Checkpoint A. Other choice: leave it, since pointing and pressing pass.
   Recommendation: Home's red a step darker, `#AA2720` (5.8:1 at rest, 4.5:1
   pressed), and its green `#17601F`, the app's colors staying on /apps.
+  Overtaken by Q395 at Checkpoint B: the cobalt, red, and forest left Home
+  for teal, clay, and plum. Checked the same way, the clay's pressed button
+  fell to 4.12:1, so the clay went a step darker (8c2f91b5, `#7F412B`:
+  4.53:1 pressed), and Home's test now works out every panel's button at
+  rest, pointed at, and pressed, by day and by night.
 - **Q284. The way to App support on /apps** (Q27; AP-39). The line under
   the closing section reads “Something not working, or an idea for the
   app? Write to App support.”, after App support's own first words, at
@@ -3610,6 +3649,9 @@ Entered by the run:
   pane. Other choice: a full-height pane with a hairline down its left
   edge and no card. Recommendation: keep the card until Phase 10 draws
   the Notebook place, then draw the two alike.
+  Settled by BVJ with the three panes (2026-11-29): “the right pane
+  (notebook) should not be enclosed by its own box. It should be separated
+  from the text by the thin line,” as built (`desk.css`).
 - **Q303. The shell loads at once beside the text** (BP-24; LG3-2). The
   Notebook is drawn wherever the panes hold, so a chapter's page loads
   Study's shell and `desk.css` at once, as it did when the Notebook
@@ -3699,6 +3741,9 @@ Entered by the run:
   New… still open their pages in a new tab (/sheets/?new, /collections/).
   Other choice: a new sheet's place here. Recommendation: Phase 11, with
   the template chooser.
+  Built in Phase 11d (f8017c62): New sheet… and New collection… open the
+  list's place on this page, with its templates or its New collection
+  form.
 - **Q314. The tab's title** (Phase 9d; HD-17). It reads “Study | Liberation
   and Inclusion Translation” in every place. Other choice: the place's
   name first, as /sheets names a sheet (a sheet's or collection's title,
@@ -3733,6 +3778,8 @@ Entered by the run:
   no-way notices and `way.undoLayout()` (`collection-pane.js`) are never
   reached. Recommendation: remove them in Phase 11, when Collections are
   rebuilt.
+  Built at Checkpoint B (bd8ec1fa): the notices went, with their tests;
+  `undoLayout` stays, since a search's Undo takes the layout back too.
 - **Q320. “Take the Sheets tour” in a Sheets pane** (Phase 9d; Q204;
   52608fb7). It sent an event nothing on /study heard after 9b; it now goes
   to /sheets/?sheet-tour in this tab, as `?sheet-tour` forwards.
@@ -3756,6 +3803,9 @@ Entered by the run:
   “Show Notebook” brings up the panel and “Open Notebook” goes to the
   page. Recommendation: as built until Phase 10, when /notebook becomes
   the Notebook place and the two may be one.
+  Kept at Checkpoint B: “Show Notebook” brings up the panel on a
+  chapter's page, and “Open Notebook” opens the Notebook's place
+  (`/study/?notebook`), still two things.
 - **Q324. “Choose sheet”** (Phase 9e; CT-05). The window that asks which
   sheet takes what was chosen was “Choose a sheet” in three places (the
   Search tab's Select and two of a collection's windows). Recommendation:
@@ -3954,6 +4004,9 @@ Entered by the run:
   “Serifs stay in headings, where they are short and large, and on a sheet
   made in Study whose maker chooses Literata, a serif, for its words.”
   Recommendation: as built, for BVJ to read the words.
+  Overtaken by Q391's answer (47b4b695): a sheet's fonts are “Body text”
+  and “Heading,” Literata has left the site, and the colophon no longer
+  names it.
 - **Q343. A chosen part's controls line: where it lies, and its size**
   (SH-08; d8d96e1a, 21549eef; `desk-sheet-page.css`). The record puts a
   chosen part's controls “in a small line at its top.” Meanwhile: the line
@@ -4785,6 +4838,9 @@ Entered by the run:
   (feature panels on the front page only) holds either way. Other choices, pictured side by side for BVJ and BDR: indigo,
   berry, and teal (brighter jewel tones); slate, clay, and plum (the
   quietest); or today's. Recommendation: as built.
+  At Checkpoint B's check (8c2f91b5) the clay went a step darker,
+  `#7F412B`, so “Listen now” holds 4.5:1 while pressed (Q283); white
+  words hold 7.8:1 or more on each by day.
 - **Q396. A link that stands alone ends in an arrow** (BDR's second note;
   `src/pages/index.astro`). BDR asked what best practice says for links
   outside a block of text, “Namely the green ones on the home screen,”
@@ -4843,6 +4899,97 @@ Entered by the run:
   left aligned.”, “OpenDyslexic is always left aligned.”, or “Left
   aligned at this width.” No reader-facing word said “ragged.”
   Recommendation: as built.
+
+From the final audit at Checkpoint B (2026-12-01):
+
+- **Q402. Notes lists a chapter, and nothing narrows it** (ST-69, NB-01
+  to NB-31; E176, E202, NB8-4; the audit's list 1, items 1 and 8). The
+  audit found the chapter's Notes tab, the Read page's panel's and
+  Study's, still carrying the old notebook page's tools: the word search,
+  the Show menu, the color chips, and each row's “Labels…” and
+  “Collections…,” where the record gives the whole list and its filters
+  to the Notebook's place (2406–2410). Built (77152b88): Notes is the
+  chapter's list under “This chapter · John 3” and “All 128 in the
+  Notebook,” and nothing narrows it; a row's buttons say “Label…” and
+  “Add to collection…” (a row already in one keeps E202's “In Advent
+  small group” or “In 2 collections”). Three things went with the
+  filters: E176's “Add these 12 to a collection…” (the Notebook's Ctrl+A
+  and “Add to collection…” do the same), NB8-4's test of the tab's pause
+  before searching, and a timer the tab's `destroy()` still cleared,
+  which would have thrown whenever a Notes tab closed (the new test caught
+  it). Recommendation: as built.
+- **Q403. “Bookmarks by label…”** (CT-05; a collection's Add menu). Its
+  third line was “A label's bookmarks…,” which without its article needed
+  new words. Built (0b1f00d1): “Bookmarks by label…,” beside Passage… and
+  Sheet…, and in the window it opens, the help page, and the docs. Other
+  choices: “Labeled bookmarks…” or “Bookmarks with a label….”
+  Recommendation: as built.
+- **Q404. Move up and Move down stand alone as arrows** (CT-19; Q20; the
+  audit's list 1, item 6). Built (f60dc3af): a sheet's part and a
+  collection's row move by Lucide's arrow-up and arrow-down, each with its
+  name and a tooltip, and drag by a grip, where typed ↑ ↓ ⠿ stood. The
+  record lets an icon stand alone only if it is search, close, back,
+  forward, or more (327–329). Other choice: words, “Up” and “Down,”
+  which a part's controls line has little room for once the page is
+  scaled beside a pane. Cost: two labels and a line's width. Recommendation: as built,
+  the two arrows joining the icons that may stand alone where an order is
+  changed.
+- **Q405. A preposition's object keeps its article** (CT-05; Q183). The
+  labels test now catches “Add to a …,” but a few commands keep an
+  article on another preposition's object: the change notice's “Show in
+  the text” (on a Pin, “Show in the footnotes”); a floating window's grip,
+  “Move to the other side” (XA8-1); the label a dragged tab shows over a
+  pane, “Move to the right pane” (or left, or middle); and the Back up
+  window's “Merge a backup…,” under its heading “Merge a backup into this
+  notebook.” Not counted: “Show in the LIT” (the tab's name), “Open in the
+  glossary” (a link, Q183), and the Sheets tour's card “Start from a
+  template” (a title). Meanwhile: as they are. Other choice: take the
+  articles off (“Show in text,” “Show in footnotes,” “Move to other
+  side,” “Move to right pane,” “Merge backup…”), as “Add to sheet…” and
+  “Show in Notebook” have none. Cost: five labels, the help page and the
+  docs that quote them, and the tests that name them. Recommendation: take
+  them off, so one rule holds every command; the heading keeps its
+  article.
+- **Q406. An empty notebook's foot line has no “Back up…”** (NX-07,
+  NX-16; the audit's list 1, item 9). The record's foot line is “Kept in
+  this browser only. Back up…” (1849–1852, 2635–2636); on a first visit
+  it reads “Kept in this browser only.” alone, and “Back up…” comes once
+  something is kept (`footLine`'s `backUp`, `desk-reminder.mjs`), since
+  there is nothing to back up. Other choice: offer it from the start,
+  opening the Back up window with nothing in it to save.
+  Recommendation: as built.
+- **Q407. Study in a computer's window under 1100px** (the record's
+  table, 268; the audit's list 2, item 5). Under 1100 the header has no
+  Study and the Read page's line no “Study John 3,” as the table gives
+  Study 1100 and up; yet /study, opened at 1050 or 900, works, its pane
+  count drawing the panes the window can't hold unavailable (“Needs a
+  wider window”). The record doesn't say what a narrower window shows. Meanwhile: Study works
+  at any computer width, with the panes the window holds; only the ways
+  in wait for 1100. Other choice: under 1100, /study says to widen the
+  window. Recommendation: as built, so a reader who narrows the window
+  keeps their place.
+- **Q408. Two filled buttons beside a sheet** (NX-19; the audit's list 2,
+  item 11). The sidebar's “Start here: Take the tour,” filled (555–556:
+  “the view's one filled button”), shows beside a sheet's filled Present
+  (2122) and a shared sheet's filled “Import into my notebook”
+  (2153–2154), and a view uses the filled level once (337). The record
+  asks for all three, so which yields is BVJ's call. Meanwhile: all
+  filled, Start here standing only until the tour is taken or declined
+  (AC-02). Other choices: Start here tinted while a place shows a filled
+  button of its own, or Start here in Scripture's place alone. Cost: a
+  rule in the sidebar. Recommendation: as built: the sidebar and the place
+  are two regions, each with its one filled button, and the sidebar's
+  leaves once the tour is taken.
+- **Q409. Choosing rows in the chapter's Notes tab** (NB-08, NB-11,
+  ST-69; the audit's list 2, item 10). “Select, then act” (1934–1942) was
+  written while the Notebook was the Notes tab; since Checkpoint A split
+  the two (2406–2410, 2416), the record doesn't say whether the chapter's
+  tab chooses rows too. Meanwhile: its rows keep their own buttons (Edit,
+  Label…, Add to collection…, and Remove, Delete, or Unpin), and choosing
+  many is the Notebook place's, a press away (“All 128 in the Notebook”). Other
+  choice: the Notebook's choosing in the tab (Ctrl, Shift, Space, Ctrl+A,
+  and a bar of commands). Cost: the tab's rows and their tests.
+  Recommendation: as built, the tab being a chapter's short list.
 
 ## Questions answered before the run
 
