@@ -563,7 +563,7 @@ const chapterHere = (p) => ({ ...p, label: passageLabel({ ...p, verse: null }) }
  *   ctx: () => { client: string, contentVersion: string },
  *   openGreekWord: (passage: object, t: number) => void,
  *   showPassage: (passage: object, how?: { beside?: string | null }) => "moved" | "opened" | null,
- *   showSheet: (sheetId: string) => { outcome: string, replaced: null, reason: string | null, changed: boolean, undoLayout: () => void },
+ *   showSheet: (sheetId: string) => { changed: boolean, undoLayout: () => void },
  *   showMine?: (keep?: string) => boolean,
  *   openGreekHit: (hit: object, paneId: string) => void,
  *   onGreekDraft?: (passage: object, litId: string) => void,

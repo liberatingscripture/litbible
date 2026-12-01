@@ -17,9 +17,6 @@ import {
   nextPage,
   passageMoveMessage,
   resultTarget,
-  noWayLinkLabel,
-  noWayMessage,
-  replacedMessage,
   verseRef,
 } from "../src/lib/desk-search-pane.mjs";
 
@@ -154,61 +151,7 @@ test("nextPage: 20 at a time", () => {
   assert.deepEqual(nextPage(0, 3), { shown: 3, hidden: 0 });
 });
 
-test("E127: replacedMessage names each kind as its tab does, and what else happened (the parked Collections pane's)", () => {
-  assert.equal(replacedMessage("sheet", "greek"), "Sheets shown in place of Greek.");
-  assert.equal(replacedMessage("sheet", "verse"), "Sheets shown in place of This verse.");
-  assert.equal(replacedMessage("search", "footnotes"), "Search shown in place of Footnotes.");
-  assert.equal(replacedMessage("greek", "mine"), "Greek shown in place of Notes.");
-  assert.equal(replacedMessage("lit", "greek", { at: "John 3:16" }), "The LIT shown at John 3:16 in place of Greek.");
-  assert.equal(
-    replacedMessage("sheet", "greek", { extra: "The LIT moved to Romans 1." }),
-    "Sheets shown in place of Greek. The LIT moved to Romans 1.",
-  );
-});
-
-test("noWayMessage: a sheet and a collection open on their own page (Phase 9b), and the parked pane's reasons say why and both ways on", () => {
-  // Sheets and collections are places of their own (ST-65): until Phase 9d
-  // draws them inside Study, a sheet the Search pane made says where it is,
-  // with its page's link (desk-page.js's showSheet).
-  assert.equal(noWayMessage("sheet", "page"), "Sheets open on their own page.");
-  assert.equal(noWayMessage("sheet", "page", { search: true }), "Sheets open on their own page.", "the asker no longer matters");
-  assert.equal(noWayMessage("collection", "page"), "Collections open on their own page.");
-  assert.equal(noWayMessage("greek", "page"), "It opens on its own page.");
-  assert.equal(
-    noWayMessage("sheet", "full"),
-    "There’s no room for a Sheets pane. Close a pane and try again, or open the sheet on its page.",
-  );
-  assert.equal(
-    noWayMessage("search", "full"),
-    "There’s no room for a Search pane. Close a pane and try again, or use the search page.",
-  );
-  assert.equal(
-    noWayMessage("greek", "window"),
-    "There’s no room for a Greek pane in a window this size. Make the window larger or close a pane and try again, or open the word on its page.",
-  );
-  for (const kind of ["lit", "sheet", "greek", "search", "mine", "collection"]) {
-    for (const reason of ["full", "window"]) {
-      const text = noWayMessage(kind, reason);
-      assert.match(text, /close a pane and try again, or /i, `${kind} ${reason}: both ways`);
-      assert.doesNotMatch(text, /—/);
-      // No pane is set to stay since Phase 9b: a tab follows reading or doesn't (CT-12).
-      assert.doesNotMatch(text, /Stay here|make way/);
-    }
-  }
-});
-
-test("D13: a Collections pane has its own words, whoever asked", () => {
-  assert.equal(noWayMessage("lit", "full", { collection: true }), noWayMessage("lit", "full"));
-  assert.equal(
-    noWayMessage("collection", "full"),
-    "There’s no room for a Collections pane. Close a pane and try again, or open the collection on its page.",
-  );
-  assert.equal(noWayLinkLabel("collection"), "Open collection");
-});
-
-test("E127: noWayLinkLabel names the page", () => {
-  assert.equal(noWayLinkLabel("lit", "John 3:16"), "Open John 3:16");
-  assert.equal(noWayLinkLabel("sheet"), "Open sheet");
-  assert.equal(noWayLinkLabel("greek"), "Open Greek word");
-  assert.equal(noWayLinkLabel("search"), "Open search page");
+test("the old panes' notices are gone (Q319): a sheet or a collection is a place, never put in a pane's place", async () => {
+  const lib = await import("../src/lib/desk-search-pane.mjs");
+  for (const name of ["replacedMessage", "noWayMessage", "noWayLinkLabel"]) assert.equal(name in lib, false, name);
 });

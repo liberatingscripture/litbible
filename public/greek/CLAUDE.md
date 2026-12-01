@@ -172,8 +172,9 @@ Before touching it:
   `tab-verse.js` can build it without `greek-search.mjs`). /study reads it as an
   arrival (`parseAddress`, Study's model in `desk-study.mjs`, the one parser of
   the address; `desk-page.js`): the `place`
-  moves the LIT pane, then `openGreekHit` opens the Greek pane at the word by
-  E127's rule, and `greek` is stripped from the address. The chapter's page no
+  moves the LIT tab, then `openGreekHit` brings the Greek tab forward at the
+  word (or opens one in the working pane), and `greek` is stripped from the
+  address. The chapter's page no
   longer routes a Greek word anywhere: `lit:greek-word`, `desk/greek-link.js`
   and the `show-greek` command are gone, so a click on a result simply follows
   the link. Hover previews and Add to sheet read the link as its verse

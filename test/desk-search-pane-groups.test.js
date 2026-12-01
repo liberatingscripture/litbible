@@ -85,7 +85,7 @@ function mount({ desk = false } = {}) {
       store,
       ctx: () => ({ client: "web/test", contentVersion: "v1" }),
       showPassage: () => "moved",
-      showSheet: () => ({ outcome: "none", reason: "page" }),
+      showSheet: () => ({ changed: false }),
       openGreekHit: () => {},
       backPlace: () => "",
     },

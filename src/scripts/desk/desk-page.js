@@ -1352,7 +1352,9 @@ async function start() {
    * A sheet opened from a pane (a sheet in a collection, a sheet made from a
    * search, E117): its own place, the place it came from kept for Back. The
    * Search tab's undo bar takes the sheet away with `undoLayout`, which goes
-   * back to that place and forgets the sheet's (desk-panes.js's `env`).
+   * back to that place and forgets the sheet's (desk-panes.js's `env`);
+   * `changed` says whether anything moved. Nothing is replaced, so nothing
+   * is said (the old panes' notices went in Q319).
    */
   const showSheet = (sheetId) => {
     const ref = { kind: "sheet", id: sheetId };
@@ -1361,9 +1363,6 @@ async function start() {
     goToPlace(ref);
     const changed = state !== before;
     return {
-      outcome: changed ? "opened" : "none",
-      reason: null,
-      replaced: null,
       changed,
       undoLayout: () => commit(forgetPlace(openPlace(state, from, placeCtx(from)), ref)),
     };

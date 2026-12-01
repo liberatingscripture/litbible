@@ -185,71 +185,7 @@ export function passageMoveMessage(outcome, label, back = "") {
   return "";
 }
 
-/**
- * Each kind's name as the old panes' menus named it, for the words of a pane
- * the desk opened in another's place (E127). Only the Collections pane still
- * asks (collections/collection-pane.js), and since Phase 9d it never needs
- * to: a sheet in a collection opens as its own place, in no pane's place
- * (desk-page.js's `showSheet`). Phase 11 takes this out with the pane's
- * redraw. Scripture's tabs are named by desk-page.js.
- */
-const KIND_LABELS = Object.freeze({
-  lit: "The LIT",
-  mine: "Notes",
-  verse: "This verse",
-  footnotes: "Footnotes",
-  greek: "Greek",
-  sheet: "Sheets",
-  collection: "Collections",
-  search: "Search",
-});
-const kindLabel = (kind) => KIND_LABELS[kind] ?? kind;
-
-/**
- * The undo bar's words for a pane the desk opened in place of another (E127;
- * BVJ, 2026-11-12): "Sheets shown in place of Greek." `extra` is a sentence
- * of what else happened; `at` is the passage a LIT pane opened at.
- */
-export function replacedMessage(kind, replacedKind, { at = "", extra = "" } = {}) {
-  const what = kind === "lit" && at ? `${kindLabel(kind)} shown at ${at}` : `${kindLabel(kind)} shown`;
-  return `${what} in place of ${kindLabel(replacedKind)}.${extra ? ` ${extra}` : ""}`;
-}
-
-const NO_WAY = {
-  lit: { a: "a LIT pane", open: "open the passage on its page" },
-  sheet: { a: "a Sheets pane", open: "open the sheet on its page", page: "Sheets open on their own page." },
-  collection: { a: "a Collections pane", open: "open the collection on its page", page: "Collections open on their own page." },
-  greek: { a: "a Greek pane", open: "open the word on its page" },
-  search: { a: "a Search pane", open: "use the search page" },
-  mine: { a: "a Notes pane", open: "open the Notebook" },
-};
-
-/**
- * The notice for something the desk couldn't show in a pane: why, and the
- * way on (the notice's link, `noWayLinkLabel`). `reason` "page": it opens on
- * its own page; "full": no pane could make way; "window": the window can't
- * hold another. Since Phase 9d no caller gives a reason (a sheet and a
- * collection are places, desk-page.js's `showSheet`); the Collections pane
- * keeps the branch until Phase 11 redraws it.
- */
-export function noWayMessage(kind, reason) {
-  const w = NO_WAY[kind] ?? { a: "another pane", open: "open it on its page" };
-  if (reason === "page") return w.page ?? "It opens on its own page.";
-  if (reason === "window") {
-    return `There’s no room for ${w.a} in a window this size. Make the window larger or close a pane and try again, or ${w.open}.`;
-  }
-  return `There’s no room for ${w.a}. Close a pane and try again, or ${w.open}.`;
-}
-
-/**
- * The words of that notice's link. `what` is the passage ("John 3:16") for a
- * LIT pane; the others need none.
- */
-export function noWayLinkLabel(kind, what = "") {
-  if (kind === "lit") return `Open ${what}`;
-  if (kind === "sheet") return "Open sheet";
-  if (kind === "collection") return "Open collection";
-  if (kind === "greek") return "Open Greek word";
-  if (kind === "mine") return "Open Notebook";
-  return "Open search page";
-}
+// The old panes' notices (E127: "Sheets shown in place of Greek," "There's
+// no room for a Sheets pane…," and their links) went at Checkpoint B (Q319):
+// since Phase 9d a sheet or a collection is a place of its own, and
+// desk-page.js's `showSheet` never replaces a pane or finds no room.

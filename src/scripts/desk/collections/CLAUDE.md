@@ -245,11 +245,10 @@ Collection tab beside a sheet"). It is the views' host with
 the pane's id as `idSuffix`, and keeps what only a pane has:
 
 - **References are jumps** (decision 29): a passage or a record goes to
-  `env.showPassage(…, { beside, asker: "collection" })`, so the LIT pane's bar
-  offers the way back (E168), and a notice with no room names "this
-  collection." A sheet goes to `env.showSheet(id, paneId)`: its own place, this
-  collection beside it. The notices for a pane's place taken, or none free,
-  are unused since then (Phase 11).
+  `env.showPassage(…, { beside })`, so the LIT pane's bar offers the way
+  back (E168). A sheet goes to `env.showSheet(id, paneId)`: its own place,
+  this collection beside it. Neither says anything: the old panes' notices,
+  for a pane's place taken or none free, went at Checkpoint B (Q319).
 - **"Open collection" acts in place only on /study**: `collectionLink(id)`
   in `add-passage.js` is the one way the undo bar's link is made, and
   `desk-page.js` hands it `setCollectionOpener`, which opens the

@@ -23,10 +23,10 @@
 //   plain print from Study would print the page, and no "Open on its own
 //   page" (decisions 32 and 36), since the page forwards to this place
 //   (Featherboa's Phase 11d);
-// - references that move the leading LIT pane, as a jump, so its bar offers
-//   the way back (decision 29, E168), or open one by E127's rule where none
-//   is open; a sheet in the collection shown in a Sheets pane by the same rule
-//   (`showSheet`), the undo bar saying what it took the place of;
+// - references that move the LIT tab the others follow, as a jump, so its
+//   bar offers the way back (decision 29, E168), or open one where none is;
+//   a sheet in the collection opened as its own place (`showSheet`), this
+//   collection beside it, with nothing said (Q319);
 // - "Add ▾ › From Notes" (E177; BVJ: "On /desk, it should open the My
 //   Notes pane"): `showMine`, desk-page.js's, shows a Notes tab beside it,
 //   this pane keeping its place;
@@ -36,12 +36,10 @@
 // - every change to the notebook draws it again (decision 31), so a passage
 //   the LIT pane's menus add to the collection it shows appears at once.
 
-import { noWayLinkLabel, noWayMessage, replacedMessage } from "../../../lib/desk-search-pane.mjs";
 import { QUIET_KINDS } from "../../../lib/desk-store-core.mjs";
-import { showNotice, showUndo } from "../undo-bar.js";
+import { showNotice } from "../undo-bar.js";
 import { make } from "../dom.js";
 import { collectionName } from "../../../lib/desk-collections.mjs";
-import { sheetHref } from "../sheets/sheet-link.js";
 import { collectionList } from "./collection-list.js";
 import { collectionView, focusKey, viewHost } from "./collection-view.js";
 
@@ -86,18 +84,11 @@ export function createCollectionPane({ store, ctx, paneId, getCollection, setCol
 
   /**
    * A sheet in the collection: on /study its own place since Phase 9d
-   * (`showSheet`), the collection beside it. The two notices are for a host
-   * that shows it in a pane's place or can't, which none does now (Phase 11).
+   * (`showSheet`), the collection beside it, so nothing needs saying (the
+   * notices for a pane's place taken or none free went in Q319).
    */
   function openSheet(sheetId) {
-    const way = showSheet?.(sheetId, paneId);
-    if (way?.outcome === "replaced") {
-      showUndo(replacedMessage("sheet", way.replaced.kind), () => way.undoLayout(), { keyless: true });
-    } else if (way?.outcome === "none" && way.reason) {
-      showNotice(noWayMessage("sheet", way.reason, { collection: true }), {
-        link: { label: noWayLinkLabel("sheet"), href: sheetHref(sheetId) },
-      });
-    }
+    showSheet?.(sheetId, paneId);
   }
 
   const host = {
@@ -116,16 +107,16 @@ export function createCollectionPane({ store, ctx, paneId, getCollection, setCol
           showNotice("The collection couldn’t be printed. Try again in a moment.");
         }),
     // "Add ▾ › From Notes" (E177): a Notes tab beside this one, which
-    // keeps its place; desk-page.js says what it took the place of, if anything.
+    // keeps its place.
     ...(showMine ? { openNotes: () => showMine(paneId) } : {}),
-    // A reference moves the LIT pane being read (decision 29); with none open,
-    // one opens beside this pane, or takes another's place (E127). A sheet
-    // opens as its own place (`showSheet`).
+    // A reference moves the LIT tab being read (decision 29), beside this
+    // pane; with none open, one opens. A sheet opens as its own place
+    // (`showSheet`).
     goHere: {
       can: (m) => (m?.kind === "sheet" ? Boolean(showSheet && m.id) : Boolean(showPassage && m?.bookKey && m.chapter)),
       go: (m) => {
         if (m.kind === "sheet") openSheet(m.id);
-        else showPassage({ bookKey: m.bookKey, chapter: m.chapter, verse: m.verse ?? null }, { beside: paneId, asker: "collection" });
+        else showPassage({ bookKey: m.bookKey, chapter: m.chapter, verse: m.verse ?? null }, { beside: paneId });
       },
     },
     refresh,

@@ -79,7 +79,7 @@ function mount({ desk = false, env = {} } = {}) {
       store: null,
       ctx: () => ({ client: "web/test", contentVersion: "v1" }),
       showPassage: (passage) => (moves.push(passage), "moved"),
-      showSheet: () => ({ outcome: "none", reason: "page" }),
+      showSheet: () => ({ changed: false }),
       openGreekHit: () => {},
       backPlace: () => "",
       ...env,
@@ -342,7 +342,7 @@ async function gatherView() {
     byKind: async () => [],
   };
   const shown = [];
-  const view = mount({ env: { store, showSheet: (id) => (shown.push(id), { outcome: "none", reason: "page" }) } });
+  const view = mount({ env: { store, showSheet: (id) => (shown.push(id), { changed: false }) } });
   type(view.input, "loved");
   await until(() => view.$(".search-row__link"));
   click(view.$(".search-tools__select"));

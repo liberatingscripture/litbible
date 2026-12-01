@@ -52,7 +52,7 @@ function mount({ desk = false, saved = null, onSave = null } = {}) {
       store: null,
       ctx: () => ({ client: "web/test", contentVersion: "v1" }),
       showPassage: (passage, opts) => (calls.passage.push({ passage, opts }), "moved"),
-      showSheet: () => ({ outcome: "none", reason: "page" }),
+      showSheet: () => ({ changed: false }),
       openGreekHit: (hit, id) => calls.greek.push({ hit, id }),
       backPlace: () => "",
     },

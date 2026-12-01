@@ -61,7 +61,7 @@ const john316 = () => passageMember({ bookKey: "john", chapter: 3, verse: 16, en
  * A pane as desk-panes.js mounts one: `field` is the layout's collection for
  * it, and `asked` records every showPassage and showSheet the pane makes.
  */
-function pane(paneId, { shows = null, store: s = store, sheetWay = { outcome: "shown" } } = {}) {
+function pane(paneId, { shows = null, store: s = store, sheetWay = { changed: true } } = {}) {
   const field = { value: shows };
   const asked = [];
   const p = createCollectionPane({
@@ -291,7 +291,7 @@ test("a passage's reference moves the LIT pane beside this one, as a jump; a mod
   assert.deepEqual(p.asked, []);
   const plain = click(ref);
   assert.equal(plain.defaultPrevented, true);
-  assert.deepEqual(p.asked, [["passage", { bookKey: "john", chapter: 3, verse: 16 }, { beside: "p2", asker: "collection" }]]);
+  assert.deepEqual(p.asked, [["passage", { bookKey: "john", chapter: 3, verse: 16 }, { beside: "p2" }]]);
 });
 
 test("a note's reference moves the LIT pane too (decision 29)", async () => {
@@ -305,7 +305,7 @@ test("a note's reference moves the LIT pane too (decision 29)", async () => {
   assert.equal(p.asked[0][0], "passage");
   assert.equal(p.asked[0][1].bookKey, "romans");
   assert.equal(p.asked[0][1].chapter, 8);
-  assert.deepEqual(p.asked[0][2], { beside: "p2", asker: "collection" });
+  assert.deepEqual(p.asked[0][2], { beside: "p2" });
 });
 
 test("a member row opens with a sheet part's head: grip, kind, then its buttons, before the reference and the words (E211)", async () => {
@@ -325,31 +325,19 @@ test("a member row opens with a sheet part's head: grip, kind, then its buttons,
   assert.deepEqual([...head.lastElementChild.children].map((b) => b.textContent), ["↑", "↓", "Remove"], "in Bible order too (E212)");
 });
 
-test("a sheet in the collection shows in a Sheets pane, this pane keeping its place; the bar says what it took the place of", async () => {
+test("a sheet in the collection opens its own place, this pane's id given, and nothing is said (Phase 9d; Q319)", async () => {
   await clearAll();
   const sheet = await keep(createSheet({ title: "Week 1", template: "blank", modules: [makeModule("text")] }, opCtx()));
   const c = await keepCollection("Series", [itemMember(sheet.id)]);
-  const p = pane("p2", { shows: c.id, sheetWay: { outcome: "replaced", replaced: { id: "p3", kind: "verse" } } });
+  // The answer desk-page.js's showSheet gives: its place opened, nothing replaced.
+  const p = pane("p2", { shows: c.id });
   await until(() => byText(p.el, ".desk-item__ref", "Week 1"));
+  const before = barText();
   const plain = click(byText(p.el, ".desk-item__ref", "Week 1"));
   assert.equal(plain.defaultPrevented, true);
-  assert.deepEqual(p.asked[0], ["sheet", sheet.id, "p2"]);
-  assert.match(barText(), /^Sheets shown in place of This verse\./);
-  click(byText(document.body, ".desk-undo button", "Undo"));
-  assert.deepEqual(p.asked.at(-1), ["undo layout"]);
-});
-
-test("with no room for a Sheets pane, the notice says why and offers the sheet's page", async () => {
-  await clearAll();
-  const sheet = await keep(createSheet({ title: "Week 2", template: "blank", modules: [makeModule("text")] }, opCtx()));
-  const c = await keepCollection("Series", [itemMember(sheet.id)]);
-  const p = pane("p2", { shows: c.id, sheetWay: { outcome: "none", reason: "pinned" } });
-  await until(() => byText(p.el, ".desk-item__ref", "Week 2"));
-  click(byText(p.el, ".desk-item__ref", "Week 2"));
-  assert.match(barText(), /There’s no room for a Sheets pane\. Close a pane and try again, or open the sheet on its page\./);
-  const link = document.querySelector(".desk-undo__link");
-  assert.equal(link.textContent.trim().startsWith("Open sheet"), true);
-  assert.equal(link.getAttribute("href"), `/study/?sheet=${encodeURIComponent(sheet.id)}`);
+  assert.deepEqual(p.asked, [["sheet", sheet.id, "p2"]]);
+  await settle(20);
+  assert.equal(barText(), before, "no notice and no undo bar of its own");
 });
 
 test("desk:collection-new for this pane opens the list's form there (E190), and Create shows the new collection here", async () => {

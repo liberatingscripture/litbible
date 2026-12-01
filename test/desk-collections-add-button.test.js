@@ -14,7 +14,6 @@ import { createCollection, isBookmarkRule } from "../src/lib/desk-collections.mj
 import { createRecord } from "../src/lib/desk-records.mjs";
 import { createSheet, makeModule } from "../src/lib/desk-sheets.mjs";
 import { planSave } from "../src/lib/desk-store-core.mjs";
-import { noWayLinkLabel, noWayMessage, replacedMessage } from "../src/lib/desk-search-pane.mjs";
 
 globalThis.indexedDB = new IDBFactory();
 globalThis.IDBKeyRange = IDBKeyRange;
@@ -75,7 +74,7 @@ function pane(paneId, shows, { showMine } = {}) {
     getCollection: () => shows,
     setCollection: () => {},
     showPassage: () => null,
-    showSheet: () => ({ outcome: "shown" }),
+    showSheet: () => ({ changed: true }),
     ...(showMine ? { showMine } : {}),
     chapterText: async () => null,
     passageText: async () => "For God so loved the world.",
@@ -245,15 +244,6 @@ test("a host with no way to the notebook's list has no fourth line", async () =>
   addButton(p.el).click();
   assert.deepEqual(lineWords(), ["Passage…", "Sheet…", "A label’s bookmarks…"]);
   key(document.activeElement, "Escape");
-});
-
-test("a Notes pane the desk can't open or puts in another's place is said as the other kinds are (E127; named as its tab is since Phase 9b)", () => {
-  assert.equal(replacedMessage("mine", "greek"), "Notes shown in place of Greek.");
-  const said = noWayMessage("mine", "full", { collection: true });
-  assert.match(said, /^There’s no room for a Notes pane\. /);
-  assert.doesNotMatch(said, /Stay here|keep their places/, "no pane is set to stay since Phase 9b");
-  assert.match(said, /or open the Notebook\.$/);
-  assert.equal(noWayLinkLabel("mine"), "Open Notebook");
 });
 
 test("the button menu: a link line is a link, a click on a line closes the menu first, and a menu with every line disabled still takes focus", async () => {

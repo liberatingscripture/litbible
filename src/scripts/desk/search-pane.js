@@ -75,11 +75,8 @@ import {
   nextPage,
   normalizeSaved,
   passageMoveMessage,
-  noWayLinkLabel,
-  noWayMessage,
   pickKindFor,
   preferredLemma,
-  replacedMessage,
   resultTarget,
   verseRef,
 } from "../../lib/desk-search-pane.mjs";
@@ -147,7 +144,6 @@ import {
   VERSES_FAILED,
 } from "../search-core.js";
 import { addTarget, onAddTarget } from "./sheets/sheet-pane.js";
-import { sheetHref } from "./sheets/sheet-link.js";
 import { undoEntry } from "./history.js";
 import { showUndo } from "./undo-bar.js";
 import { buttons, make } from "./dom.js";
@@ -1484,23 +1480,17 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
     let text = gatherMessage({ made, name: sheetName(sheet), added: result.passages.length, leftOut: result.leftOut, unread: result.unknown ?? 0 });
     // Its results stay on screen. Since Featherboa's Phase 9d a sheet is a
     // place of its own (Q203): `showSheet` opens it and hands back
-    // `undoLayout`, so Undo takes back both. A "none" with a reason and a
-    // "replaced" were the old panes' answers, unused since (Q319).
-    let link = null;
+    // `undoLayout`, so Undo takes back both. (The old panes' "replaced" and
+    // "no room" answers, and their notices, went in Q319.)
     let undoLayout = null;
     if (show && !destroyed) {
       const way = env.showSheet(sheet.id, paneId);
       if (way?.changed) undoLayout = way.undoLayout;
-      if (way?.outcome === "replaced") text += ` ${replacedMessage("sheet", way.replaced.kind)}`;
-      else if (way?.outcome === "none" && way.reason) {
-        text += ` ${noWayMessage("sheet", way.reason)}`;
-        link = { label: noWayLinkLabel("sheet"), href: sheetHref(sheet.id) };
-      }
     }
     // What was chosen is on the sheet: Select ends, as /search's does.
     if (!destroyed) setSelecting(false);
     // The layout first, then the record, so no pane is left pointing at a deleted sheet.
-    if (entry) showUndo(text, async () => { undoLayout?.(); await undoEntry(entry); }, { link, keyless: Boolean(undoLayout) });
+    if (entry) showUndo(text, async () => { undoLayout?.(); await undoEntry(entry); }, { keyless: Boolean(undoLayout) });
     else if (!destroyed) tell(text);
   }
 

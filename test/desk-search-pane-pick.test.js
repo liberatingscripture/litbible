@@ -76,7 +76,8 @@ function mount({ store = memoryStore() } = {}) {
       store,
       ctx: () => ({ client: "web/test", contentVersion: "v1" }),
       showPassage: () => "moved",
-      showSheet: (id) => (shown.push(id), { outcome: "none", reason: "page" }),
+      // desk-page.js's answer: the sheet's place opened, Undo taking it back.
+      showSheet: (id) => (shown.push(id), { changed: true, undoLayout: () => shown.push("undo layout") }),
       openGreekHit: () => {},
       backPlace: () => "",
     },
@@ -184,7 +185,7 @@ test("SH8-3: the named button adds the chosen verses to that sheet in one write,
   assert.deepEqual(v.shown, [], "a named add shows nothing");
 });
 
-test("E117, Q203: “Add to sheet…” opens a chooser whose New sheet makes a sheet and says it opens on its page", async () => {
+test("E117, Q203: “Add to sheet…” opens a chooser whose New sheet makes a sheet and opens its place, with Undo", async () => {
   const store = memoryStore();
   const v = mount({ store });
   await searched(v);
@@ -197,10 +198,10 @@ test("E117, Q203: “Add to sheet…” opens a chooser whose New sheet makes a 
   assert.equal(passagesOf(store.writes[0].sheet).length, 1);
   assert.match(store.writes[0].sheet.title, /loved/i, "named for the search");
   const text = await said();
-  assert.match(text, /Sheets open on their own page\./);
-  assert.equal(v.shown.length, 1, "the host was asked to show it");
-  const link = document.querySelector(".desk-undo a");
-  // The sheet's place in Study (Phase 11d: /sheets forwards there).
-  assert.match(link?.getAttribute("href") ?? "", /^\/study\/\?sheet=/);
+  // Its place is open, so the bar says only what was made (the old panes'
+  // "own page" and "no room" went in Q319), with no link to where it is.
+  assert.doesNotMatch(text, /own page|no room|in place of/);
+  assert.deepEqual(v.shown, [store.writes[0].sheet.id], "the host was asked to show it");
+  assert.ok(!document.querySelector(".desk-undo a"), "no link: the reader is at the sheet");
   assert.ok(document.querySelector(".desk-undo__undo"), "Undo is offered");
 });
