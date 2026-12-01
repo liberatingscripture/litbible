@@ -6124,6 +6124,126 @@ wording (E202).
   30 seconds, presenting a shared sheet past that.
   Status: fixed (the pull request that adds this entry).
 
+**BDR's pass of 2026-12-01** (E234 to E240; from BDR's use of Featherboa's
+preview, PR #736, carried here by BDR's Claude). BDR's notes, word for word
+but for two typing slips:
+
+> * Footnote modal's header should be closer to how the apps do it: superscript letter(s) in colorized block with their anchoring word or phrase in the header along with the book-chapter-verse.
+>
+> * Footnote pin should be in right side of modal header, not the very bottom. Aren't actionable tools like that generally best at the top?
+>
+> * See screenshot from Study: having "1 in the Notebook" "1 pinned footnote" "Pinned footnotes" and "[pin] Pinned footnote" and then "Unpin" all in that close proximity is HILARIOUSLY redundant and cluttered. Review what makes for good visual hierarchy and clarity. It's a fine line between saying too little and saying too much, and this is definitely saying too much. Consider how symbols, lines, blocks, and familiar layouts can help consolidate. For example, if a pinned footnote in the Notebook right column looked like an abridged version of the footnote in the Reader (with my suggestions above included), then we could have a simple pin button with mouseover option to unpin.
+>
+> * Bookmarks names vs labels is confusing. I wanted to just add a label (meta-tag?) to a bookmark when I created it, with no need to name. If BVJ wants both name and labels, then users should be able to add the labels/tags in the initial bookmark making modal.
+>
+> * Notes pane needs sort and filter options like the apps have. Show just highlights, just one bookmark label, just notes, etc. And sort options like by-book-order or by-date-added etc.
+>
+> * I'd like a deeper consideration of how bookmark labels and Collections can work together. Should we offer to make a rule for users "Always add [label] bookmarks to [Collection]"... not sure that we need rules for offering that for note types or highlight colors, but maybe?
+>
+> * I, BDR, strongly advocate for a rule to always capitalize Notebook. It's a distinct thing that we offer compared to other sites and capitalization enunciates that somewhat. Also helps with glanceability in text blocks kinda.
+>
+> * The color blocks look much better. Format menu is better, too.
+
+The last is on Q395 and Q398 to Q400 (`SITE-FEATHERBOA-BUILD.md` on that
+branch). **BDR's notes on Home are still to come**: BDR took Home (the
+“title page”) for a separate step, and held them.
+
+"As built" below is what BDR's Claude read in the branch at `c3ae5bf5`, not
+run. What the apps do was read in both apps' code (E236 and E238, in iOS's).
+Where something BDR asked for turns out to be built, BDR still asks to talk
+about its design: “For the stuff I brought up that is already there, like the
+label stuff, it's still worth a discussion about improving the design.”
+
+- **E234, rough: the footnote card's header doesn't say what the note is
+  on.** BDR, 2026-12-01. As built, the header is "Footnote a" and the close
+  button (`footnotePanel`, `panel-pieces.js`, called from
+  `margin-footnote.js`). In both apps it is the letter in an accent-colored
+  box, then the word or phrase the note hangs on, and under that the book,
+  chapter, and verse; where the word isn't known, the reference stands
+  alone. The page already finds the word, to mark it while a phone's sheet
+  is open (`lit-fn-word`). **Going ahead** (BVJ, 2026-12-01). #736 builds
+  it as Claude's try (5c3653c3; Q410 in its queue), for BVJ to judge in
+  the preview. Status: open, fixed when #736 merges.
+- **E235, rough: a footnote's Pin is at the foot of its card.** BDR,
+  2026-12-01: “in right side of modal header.” As built, Pin sits in a row
+  at the foot beside "In the footnotes ↓" (`desk-pin-row`, `pins.js`). In
+  both apps Pin is at the right of the header's row. **Going ahead** (BVJ,
+  2026-12-01). #736 builds it as Claude's try (5c3653c3; Q411 in its
+  queue), for BVJ to judge in the preview. Status: open, fixed when #736
+  merges.
+- **E236, rough: one pinned footnote is named five times.** BDR,
+  2026-12-01, with a screenshot of Study's Notes on John 1 with one footnote
+  pinned. Top to bottom it reads "This chapter · John 1," "1 in the
+  Notebook," "1 pinned footnote.," "Pinned footnotes," "John 1:5," a pin
+  and "Pinned footnote," "Unpin," the note, and "Add to collection…"
+  (`tab-mine.js`). "1 in the Notebook" counts the whole Notebook, but with
+  one thing kept it reads as a second count of the same thing. BDR's way: a
+  short form of the footnote's own card (E234, E235) with a pin button whose
+  tooltip says Unpin. The thumbtack already shows its state by being filled
+  (E67), so it can stand for "Pinned footnote" and "Unpin" both. iOS's row
+  is the letter in its box, the reference, the note's opening words, and one
+  unpin button with an undo; the letter is read from the live text, never
+  stored, and a pin stands in its place when the note has changed.
+  **Going ahead** (BVJ, 2026-12-01). #736 builds it as Claude's try
+  (5c3653c3; Q412 in its queue), for BVJ to judge in the preview. Status:
+  open, fixed when #736 merges.
+- **E237, rough: a bookmark's name and its labels are confusing, and a
+  label can't be added as the bookmark is made.** BDR, 2026-12-01. As built,
+  pressing Bookmark makes it and opens "Edit bookmark": Verse, Name
+  (optional), and "Move as I read" (`bookmark-form.js`). A label comes
+  later, from a row's "Label…" or in the Notebook. BDR's ask: if BVJ wants
+  both, add labels to that first window; BDR needed no name. **Bookmark
+  names go** (BVJ, 2026-12-01: remove them; Q413's (b) in #736's queue): a
+  bookmark is its verse, its labels, and "Move as I read." The apps have
+  done nothing with a bookmark's name (BVJ, 2026-12-01), so the name
+  leaves the format too: a bookmark's optional `label`
+  (`STUDY-DESK-FORMAT.md`, `bookmark`). **Labels in the bookmark's
+  window** (BVJ, 2026-12-01): the window a bookmark opens, made or edited,
+  holds its labels, and from there a label's bookmarks can be kept in a
+  collection (E239). Status: open.
+- **E238, wish: sort and filter in Notes.** BDR, 2026-12-01. As built, the
+  chapter's Notes tab narrows nothing (Q402, following Checkpoint A), and
+  the Notebook place filters by words, Kind, Color, and Label. Neither
+  sorts: Bible order is the only order (`SITE-FEATHERBOA.md`, "The list").
+  In iOS, My Notes shows All, Notes, Highlights, or Pinned Footnotes, and
+  sorts by Newest, Book, Highlight Color, or Note Type. So what is new here
+  is sorting anywhere, and filters where BDR looked for them, beside the
+  chapter, with the Notebook place's own filters part of the discussion.
+  **Going ahead** (BVJ, 2026-12-01), as BDR asks: a sort, and filters in
+  the chapter's Notes as well as the Notebook's place. In #736's queue
+  that is Q414's (c): it brings back to the chapter's tab the filters Q402
+  took away, and Bible order stops being the only order
+  (`SITE-FEATHERBOA.md`, "The list"). Status: open.
+- **E239, wish: labels and collections working together.** BDR, 2026-12-01.
+  **The rule BDR describes is built** (D13, step 5): a collection can hold
+  "Every bookmark labeled Advent," now and later, added from Manage labels…
+  or from the collection's own Add, "Bookmarks by label…". BDR's note doesn't
+  mention it, and it isn't offered where a label is put on a bookmark, so
+  one question is whether to offer it there (with E237's window). The other is
+  BDR's “maybe”: a rule for a note type or a highlight color, which the
+  format leaves room for (`STUDY-DESK-FORMAT.md`, a `rule`'s `match`:
+  “Version 1 matches by label only”). That it is built doesn't close this:
+  BDR missed it, and asks how labels and collections could work together
+  better. **Going ahead with both** (BVJ, 2026-12-01; Q415's (a) and (b)
+  in #736's queue). The bookmark's window (E237) offers the rule for its
+  labels, as Manage labels… and a collection's Add already do. And a rule
+  can match a highlight's color or a note's type (its `marker`) as well
+  as a label, which BVJ is fine with, though it hadn't been discussed.
+  That second part changes the format (a `rule`'s `match`), its merge
+  vectors, and both apps, so it goes to BDR too. Status: open.
+- **E240, wording: "Notebook" always capitalized.** BDR, 2026-12-01, asked
+  before on 2026-11-29 (“Our style guide should always capitalize it as a
+  distinct feature”; `STUDY-DESK-FOR-THE-APPS.md`). Today's rule (BA138,
+  BA139; the desk's `CLAUDE.md`, "Its names") capitalizes the panel and
+  keeps lowercase for what the reader has kept ("Back up my notebook") and
+  for the feature as a whole. BDR asks for one rule, a capital everywhere.
+  **Going ahead** (BVJ, 2026-12-01; Q416 in #736's queue): "Notebook"
+  takes a capital wherever it names what the reader keeps ("Back up my
+  Notebook"), replacing BA138 and BA139's two rules. The desk's
+  `CLAUDE.md`, "Its names," changes with the build; /privacy's and the
+  Terms' words are BVJ's, so they change with BVJ at step SK5
+  (`SITE-FEATHERBOA.md`). Status: open.
+
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
 website, E3 is fixed.) `desk-page.js` is touched by E14, E15, E16, E17, E21
