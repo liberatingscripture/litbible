@@ -662,6 +662,18 @@ because nothing carried them there. This file is what carries them now.
 
 ## The list
 
+### 2026-11-30, the preview's Apple key is BDR's new one
+
+**BVJ set BDR's second Sign in with Apple key on the preview** (ask 12,
+“Apple, the rest”), by `RUNBOOK.md`, (5): the secret `APPLE_PRIVATE_KEY`
+from the `.p8`, and `APPLE_KEY_ID` `GAFMB7BPZC` in `wrangler.jsonc`.
+**For BDR**: the first key, `AFNXV8W456`, is no longer used by anything on
+the website's side, so it can be revoked in the Apple developer account
+(Certificates, Identifiers & Profiles, Keys). The iOS app and Android
+change nothing: the key is the service's alone, used to sign what it sends
+Apple when it trades a code or revokes a token. Still untried with the new
+key: a code exchange, which the first Apple sign-in after the deploy is.
+
 ### 2026-11-30, the Services ID in the service, and `www` sent to `litbible.net`
 
 **BVJ's answer to ask 12's two new points** (“let's take care of the open
