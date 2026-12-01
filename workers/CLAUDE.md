@@ -170,8 +170,8 @@ work," "Production," and what each later step plugs in and where), and
     `APPLE_PRIVATE_KEY`, required there. Google's are set in the preview
     alone (2026-11-28: the iOS app's client id and the website's), and
     need no secret. **Apple's first key was temporary** (BVJ), and BDR's
-    second replaced it on 2026-11-30; whether production takes the second
-    is BVJ's to say (README, "Apple and Google"). A `.p8` file is set from the
+    second replaced it on 2026-11-30 and is the one production takes
+    (BVJ; README, "Apple and Google"). A `.p8` file is set from the
     file by path (README, "Apple and Google"), never opened, pasted, or
     attached in a conversation. The tests use made-up identifiers
     (`test/idp.js`).

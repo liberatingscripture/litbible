@@ -673,6 +673,10 @@ the website's side, so it can be revoked in the Apple developer account
 change nothing: the key is the service's alone, used to sign what it sends
 Apple when it trades a code or revokes a token. Still untried with the new
 key: a code exchange, which the first Apple sign-in after the deploy is.
+**Production takes this key too** (BVJ, “It's good to keep”). Part of one
+line of it showed in a conversation while it was set, 12 of its 32 secret
+bytes; the rest stays far out of reach, and a guess can be tested only by
+signing something Apple accepts. **For BDR**: no third key is needed.
 
 ### 2026-11-30, the Services ID in the service, and `www` sent to `litbible.net`
 

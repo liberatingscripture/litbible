@@ -145,9 +145,9 @@
         "PASSKEY_ORIGINS": "https://litbible.net,android:apk-key-hash:i0jYJmPpHB9l29QmwXak-oP4_MisDdoXizByqeH510k,android:apk-key-hash:1fwRSSnQjSYWhPzTsioZe2Wjm838nZnc6GVT8PMwlEU"
 
         // Never here: PREVIEW_SIGN_IN, PREVIEW_SECRET, PASSKEY_LOCAL_ORIGINS.
-        // Apple and Google are off. Apple is on in the preview only, and
-        // whether its key is the one production takes is open (README, "Apple and
-        // Google"); production takes the new key's id and its own secret.
+        // Apple and Google are off. Apple is on in the preview only;
+        // production takes the same key, its id and the secret set again
+        // there (README, "Apple and Google").
       },
       "d1_databases": [
         {
