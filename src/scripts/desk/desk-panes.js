@@ -509,14 +509,17 @@ function mountSearch(body, env, pane) {
 }
 
 /**
- * A record on a verse moves the LIT pane being read there (3g), which the
- * following panes then follow: for My Notes' rows (BA124), whose
- * references would otherwise leave /desk.
+ * A record on a verse moves the LIT tab being read there (3g), which the
+ * following tabs then follow: for Notes' rows (BA124), whose references
+ * would otherwise leave /study. Shown beside the list, as a Search row's
+ * passage is (queue Q223, approved at Checkpoint B): where the LIT tab
+ * shares the Notes tab's pane it moves to the pane beside, and with one
+ * pane the second opens where two fit (`goToBeside`).
  */
-function goToRecord(env) {
+function goToRecord(env, pane) {
   return {
     can: (r) => Boolean(r?.bookKey && r.chapter),
-    go: (r) => env.showPassage({ bookKey: r.bookKey, chapter: r.chapter, verse: r.verse ?? null }),
+    go: (r) => env.showPassage({ bookKey: r.bookKey, chapter: r.chapter, verse: r.verse ?? null }, { beside: pane.id }),
   };
 }
 
@@ -606,7 +609,7 @@ export function mountPane(kind, body, env, pane) {
       visible: () => seen(body),
       onEdit: env.onEdit,
       ctx: env.ctx,
-      goHere: goToRecord(env),
+      goHere: goToRecord(env, pane),
       scope: notesScope(env, pane),
       // The panel's list of one chapter (ST-69).
       inPanel: true,

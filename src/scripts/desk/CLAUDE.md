@@ -1024,8 +1024,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        chapter, with its menus (`list-menus.js`, Q414). A
        heading is a row of the list (`li.desk-mine__heading`), so a row is
        found by `.desk-item` and its record id, never by its position. A
-       record's reference in Notes moves the LIT tab there (`goToRecord`,
-       passed as `goHere`; BA124), never leaving /study.
+       record's reference in Notes moves the LIT tab there, beside the list
+       (`goToRecord`; BA124, Q223), never leaving /study.
        **The three tabs each return a `destroy`** that takes off what they
        add to the window or the document, called when the tab closes or
        builds anew for another chapter (BA31, BA115); a listener a tab

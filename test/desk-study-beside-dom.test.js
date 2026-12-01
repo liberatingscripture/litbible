@@ -1,7 +1,7 @@
 // Study's Scripture at /study (desk-page.js; Featherboa's Phase 9b2), the
 // whole page booted in a browser DOM, for what one tab asks of the tabs
 // beside it: a Search row's press takes the LIT tab beside the list (SD-42,
-// "one pane opens the second"), a Greek result chooses its word without
+// "one pane opens the second"), and so does a row in Notes (Q223), a Greek result chooses its word without
 // bringing Greek forward in a shared pane (Q201), a Search tab keeps its
 // question and its tab of results over a reload (Q211), `lit:desk-search`
 // (the way in the header's magnifier and "/" take, Phase 9c) fills and
@@ -29,11 +29,13 @@ import { IDBFactory } from "fake-indexeddb";
 import { settle, window } from "./helpers/browser-env.mjs";
 import { installLitLayout } from "./helpers/lit-tab-layout.mjs";
 import { bookKeyToLabel } from "../src/data/books.js";
+import { createRecord } from "../src/lib/desk-records.mjs";
 
 globalThis.indexedDB = new IDBFactory();
 Error.stackTraceLimit = 30;
 
 const { STATE_KEY, readState } = await import("../src/lib/desk-study.mjs");
+const { openStore } = await import("../src/scripts/desk/store.js");
 
 /* ── Quieting the copies before ──────────────────────────────────────── */
 
@@ -308,6 +310,38 @@ test("“In the footnotes ↓” under a LIT tab's footnote opens the Footnotes 
   await until(() => pressed()[0] === 2, "a second pane");
   assert.deepEqual(openTabs(), ["Matthew 1", "Footnotes"]);
   await until(() => document.activeElement?.dataset?.fn === "fn-a", "focus on the note");
+});
+
+test("a row in Notes moves the LIT tab to its verse beside the list, a second pane where they shared the one (Q223)", async () => {
+  const ctx = { client: "web/test", contentVersion: "v1" };
+  const store = await openStore({ ctx: () => ctx });
+  const note = createRecord("note", { bookKey: "matthew", chapter: 1, verse: 2, endVerse: 2, body: "A note on verse 2", marker: "note" }, { now: new Date().toISOString(), ...ctx });
+  await store.save(note);
+  try {
+    await boot();
+    const ref = () => document.querySelector(`.desk-ws__panes .desk-item[data-id="${note.id}"] .desk-item__ref`);
+    // Two panes, as a new reader starts: the LIT tab moves in its own pane, and Notes stays.
+    assert.deepEqual(openTabs(), ["Matthew 1", "Notes"]);
+    await until(ref, "the note's row in Notes");
+    click(ref());
+    await until(() => litTab().at === "matthew 1:2", "the LIT tab at the note's verse");
+    assert.deepEqual(openTabs(), ["Matthew 1", "Notes"]);
+
+    // One pane: the LIT tab goes beside the list, in a second pane opened for it.
+    countButton(1).click();
+    await settle(20);
+    tab("Notes").click();
+    await settle(20);
+    assert.deepEqual(openTabs(), ["Notes"]);
+    await until(ref, "the note's row in the one pane");
+    click(ref());
+    await until(() => pressed()[0] === 2, "a second pane");
+    assert.deepEqual(rows(), ["Notes | Footnotes | This verse | Greek", "Matthew 1"]);
+    assert.deepEqual(openTabs(), ["Notes", "Matthew 1"]);
+    assert.equal(litTab().at, "matthew 1:2");
+  } finally {
+    await store.remove(note.id);
+  }
 });
 
 test("a run of drafts' “Read its Greek” opens the Greek tab beside the LIT tab, at its chapter (WB-32)", async () => {

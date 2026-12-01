@@ -1966,6 +1966,11 @@ marks and pinned footnotes, kept for the visit, with no words field.
 - **If that LIT tab shares the list's pane, the passage opens in the
   pane beside instead.** With one pane, the LIT tab comes forward and
   the list is one tab away. The drawing's toggle button isn't needed.
+- **A row in Scripture's Notes tab does the same as a Search row**
+  (queue Q223, approved at Checkpoint B, 2026-12-01): its passage shows
+  beside the list, and with one pane a second opens where two fit, as the
+  Notebook place's does ("Study and its places"). This verse and a
+  footnote's references still move the LIT tab where it is.
 
 ### Changed since you marked it
 
