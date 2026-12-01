@@ -289,6 +289,10 @@ because nothing carried them there. This file is what carries them now.
       links, and both read the content API from `www`. Before that, what
       happens to notes already saved on `www`, which a redirect would
       leave behind?
+    - **Both answered by the website the same day** (the entry “The
+      Services ID in the service, and `www` sent to `litbible.net`” in
+      the list below): `com.litbible.web` is in the preview's
+      `APPLE_CLIENT_IDS`, and the redirect is live, with both exceptions.
 13. **The eighteen choices sign-in had to make** (asked 2026-11-24, the
     first entry below): `STUDY-DESK-ENCRYPTION.md`, “Still open,” 41 to
     58. Every one was the website's Claude's. **BVJ has said yes to
@@ -657,6 +661,40 @@ because nothing carried them there. This file is what carries them now.
        pull request, with BDR's own “if BDR can't act.”
 
 ## The list
+
+### 2026-11-30, the Services ID in the service, and `www` sent to `litbible.net`
+
+**BVJ's answer to ask 12's two new points** (“let's take care of the open
+items”).
+
+1. **The Services ID is in the preview.** `APPLE_CLIENT_IDS` is now
+   `com.litbible.app,com.litbible.web` (`workers/notebook-service/wrangler.jsonc`),
+   live once this pull request merges and the workflow deploys the preview.
+   A token from Apple's web flow, whose audience is the Services ID, now
+   passes the `audience` check, and the code exchange and the revoke use
+   that id as `client_id`, as they already did for whichever client a
+   token named. **For Android**: the first Apple sign-in can be tried
+   against the preview. **For iOS**: nothing changes. Still untried: a
+   real web-flow sign-in and its code exchange, and the new key (the
+   preview still runs on the temporary one).
+2. **The website's own Apple button stays off.** `PROVIDER_CLIENTS` is
+   unchanged: turning it on is its own step, with a try in a real browser,
+   Apple's rules for the button, and `/privacy`'s sentence
+   (`src/scripts/desk/account/CLAUDE.md`, rule 19).
+3. **`www` goes to `litbible.net`, except `/.well-known/` and `/api/`**,
+   as BDR's side suggested. **It is live** (BVJ added it the same day): a
+   Cloudflare Redirect Rule on the zone, 301 with the query string kept,
+   recorded whole in `DISASTER-RECOVERY.md`, “DNS record inventory.” It
+   is not a file in this repository (Pages' `_redirects` matches paths,
+   never hosts). Checked from outside: `www`'s pages answer 301 to the
+   same address on `litbible.net`; `/.well-known/apple-app-site-association`,
+   `/.well-known/assetlinks.json`, and `/api/` on `www` answer 200 with no
+   redirect. A second reason turned up in
+   checking: **the contact and app-support forms failed on `www`** (their
+   Worker is routed on `litbible.net` only, so a post on `www` got the
+   site's 405); a reader there now lands on `litbible.net` first. **Notes saved on `www` are left behind**, which
+   costs little: the Study Desk is a preview with about three readers, and
+   its data needs no migration.
 
 ### 2026-11-30, the same question for BDR's side: who can act for the apps, and is it written down
 

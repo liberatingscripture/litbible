@@ -2631,7 +2631,8 @@ the site key a browser shows the widget with, public by design. Where the check 
 is absent. A client that shows no widget (an app) ignores it. **Sign in with Apple is on in the
 preview for the iOS app (2026-11-27), and Sign in with Google is built and off**: their client ids
 come from BDR’s Apple developer account and Google Cloud project, Apple’s are configured in the
-preview alone (the iOS app’s bundle id, no Services ID), and none is guessed (“Still open,” 41).
+preview alone (the iOS app’s bundle id, and since 2026-11-30 the Services ID `com.litbible.web`
+for Apple’s web flow), and none is guessed (“Still open,” 41).
 They have been tested against stand-ins for the two providers; the iOS app’s test is Apple’s
 first meeting with the real one.
 
@@ -3958,6 +3959,9 @@ test. Changing one before the freeze is cheap. The numbers go on from 40:
     preview alone. The key is temporary, since its text reached a conversation with an assistant:
     a new one comes before production, set from its file (the service’s README, “Apple and
     Google”). Still open: the Services ID and its return addresses, and all of Google.
+    **The Services ID, answered (2026-11-30)**: `com.litbible.web`, with the three return
+    addresses (`/account/`, `/delete-account/`, `/app/sign-in/apple/`), in the preview’s
+    `APPLE_CLIENT_IDS` beside the bundle id.
 42. **The origins a passkey may answer from.** `https://litbible.net`; the Android app by the two
     certificates in `assetlinks.json`; and, on the preview alone, `http://localhost:4321` with the
     relying party `localhost`. For BDR: which of the two certificates is the Play signing key and

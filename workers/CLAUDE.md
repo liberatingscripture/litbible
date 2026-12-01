@@ -164,7 +164,9 @@ work," "Production," and what each later step plugs in and where), and
   - **Apple's and Google's identifiers are only in `wrangler.jsonc`, and
     none is guessed**: each provider stays off until BDR's are configured.
     Apple's are set in the preview alone (2026-11-27: the iOS app's bundle
-    id, the team, and the key's id), with its key as the Wrangler secret
+    id, the team, and the key's id; 2026-11-30, the Services ID
+    `com.litbible.web` beside the bundle id, for Apple's web flow), with
+    its key as the Wrangler secret
     `APPLE_PRIVATE_KEY`, required there. Google's are set in the preview
     alone (2026-11-28: the iOS app's client id and the website's), and
     need no secret. **Apple's key is temporary** (BVJ):
