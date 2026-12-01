@@ -162,13 +162,19 @@ test("a Greek query shows the Greek tab and leaves the others unavailable", asyn
   assert.equal(tab($, "greek").hasAttribute("aria-disabled"), false);
 });
 
-test("a Greek word's count is said once, in the status line under the tabs", async () => {
+test("a Greek word's count is said once, in the status line under the tabs, in /search's words with the word set as Greek (Q239)", async () => {
   const { $, $$, input } = mount({ desk: true });
   type(input, "πίστις");
   await until(() => $(".desk-stab__greek .search-row__link"));
-  assert.match($(".desk-stab__status").textContent, /^\d+ times? in the New Testament/);
-  const twice = $$(".desk-stab__groups p, .desk-stab__greek p").filter((p) => /in the New Testament/.test(p.textContent) && !p.classList.contains("desk-stab__status"));
+  const status = $(".desk-stab__status");
+  assert.match(status.textContent.normalize("NFC"), /^\d+ Greek occurrences? of πίστις$/);
+  const word = status.querySelector('span[lang="grc"]');
+  assert.equal(word?.textContent.normalize("NFC"), "πίστις", "the word is set as Greek");
+  const twice = $$(".desk-stab__groups p, .desk-stab__greek p").filter((p) => /Greek occurrences? of/.test(p.textContent) && !p.classList.contains("desk-stab__status"));
   assert.equal(twice.length, 0, "no readback says it again over the rows");
+  await settle(30);
+  const heard = $$('[role="status"]').find((p) => p !== status && /Greek occurrences? of/.test(p.textContent));
+  assert.ok(heard?.querySelector('span[lang="grc"]'), "and heard the same, the word as Greek");
 });
 
 test("saved fills the field, chooses the tab, and runs; onSave hears a new question and tab", async () => {

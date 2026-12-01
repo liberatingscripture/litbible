@@ -432,14 +432,21 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
   };
 
   // The live region is cleared and filled a frame later, so the same words
-  // twice in a row are heard twice.
-  const hear = (text) => {
+  // twice in a row are heard twice. `parts` are the words with some set
+  // apart (a Greek word set as Greek, Q239), heard the same way.
+  const hear = (text, parts = null) => {
     live.textContent = "";
-    if (text) requestAnimationFrame(() => { if (!destroyed) live.textContent = text; });
+    if (!text) return;
+    requestAnimationFrame(() => {
+      if (destroyed) return;
+      if (parts?.length) live.replaceChildren(...parts.map((p) => (typeof p === "string" ? p : p.cloneNode(true))));
+      else live.textContent = text;
+    });
   };
-  const say = (text) => {
-    status.textContent = text;
-    hear(text);
+  const say = (text, parts = null) => {
+    if (parts?.length) status.replaceChildren(...parts);
+    else status.textContent = text;
+    hear(text, parts);
   };
   const tell = (text) => {
     const line = entryBox.hidden || !entryNote ? note : entryNote;
@@ -1590,11 +1597,24 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
     g.append(credit());
     groupsEl.append(g);
     decorate(g);
-    const nCount = nb?.total ?? 0;
-    const said = typeof line === "string" ? line : "";
-    say(nCount ? `${said.replace(/\.$/, "")}${said ? " • " : ""}${plural(nCount, ...(nb.nouns ?? ["Notebook match", "Notebook matches"]))}` : said);
+    const said = withNotebook(typeof line === "string" ? { text: line, parts: line ? [line] : [] } : line?.parts ? line : { text: "", parts: [] }, nb);
+    say(said.text, said.parts);
     syncSelect("greek");
     settleFocus();
+  }
+
+  /**
+   * A status line (`{ text, parts }`) with the Notebook's count after it:
+   * "143 Greek occurrences of πίστις • 2 Notebook matches."
+   */
+  function withNotebook(line, nb) {
+    const n = nb?.total ?? 0;
+    if (!n) return line;
+    const more = plural(n, ...(nb.nouns ?? ["Notebook match", "Notebook matches"]));
+    if (!line.text) return { text: more, parts: [more] };
+    const parts = [...line.parts];
+    if (typeof parts.at(-1) === "string") parts[parts.length - 1] = parts.at(-1).replace(/\.$/, "");
+    return { text: `${line.text.replace(/\.$/, "")} • ${more}`, parts: [...parts, ` • ${more}`] };
   }
 
   function retryButton(q) {
@@ -1761,11 +1781,20 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
       g.append(p);
       return "";
     }
-    // The count is the status line's, under the tabs, as /search's is: a
-    // readback here as well said it twice.
-    const said = `${res.total} time${res.total === 1 ? "" : "s"} in the New Testament${greekState.exact ? ", in this form" : ""}`;
+    // The count is the status line's, under the tabs, in /search's words
+    // ("143 Greek occurrences of πίστις," the word set as Greek; queue Q239):
+    // a readback here as well said it twice.
     greekRows(g, res.hits);
-    return said;
+    return countLine(res.total, sel);
+  }
+
+  /** The Greek word's count as /search says it, with the word set as Greek: `{ text, parts }`. */
+  function countLine(total, sel) {
+    const lead = `${total} Greek occurrence${total === 1 ? "" : "s"}`;
+    if (!sel?.lemma) return { text: lead, parts: [lead] };
+    const word = make("span", null, sel.lemma);
+    word.lang = "grc";
+    return { text: `${lead} of ${sel.lemma}`, parts: [`${lead} of `, word] };
   }
 
   /** A lemma's line with its Greek set as Greek: "πίστις · pistis · G4102 · faith · 243 times". */
