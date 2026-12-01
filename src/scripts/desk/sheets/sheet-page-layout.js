@@ -17,6 +17,10 @@
 //   in the part's formatting bar holds it too (`desk:rich-command`, which
 //   sheet-text.js sends before it acts), and what the bar changes in itself
 //   lays nothing out, since it lies over the page.
+// - **Words that come with no key land with the caret after them**: an input
+//   method's commit (dictation, the emoji panel) holds its part only in its
+//   `beforeinput`, after Chrome has counted where its caret goes, so the
+//   caret is put after the words once they are in (`noteCommit`).
 // - **An undo or a redo takes every part's breaks out first**, not only the
 //   held part's: the browser's undo reaches back into any part it remembers
 //   typing in, and finds its words by the text nodes it typed into, which a
@@ -277,21 +281,87 @@ export function createPageLayout({ desk, page, paper, margins = null }) {
     heldHeight = null;
   }
 
-  /** Hold the part `target` is in, taking its breaks out, and lay the rest out around it. */
+  /**
+   * Hold the part `target` is in, taking its breaks out, and lay the rest out around it.
+   * @returns {boolean} whether it took any breaks out
+   */
   function hold(target) {
-    if (!paged()) return;
+    if (!paged()) return false;
     const part = target?.closest?.(PART);
-    if (!part || part === held || !page.contains(part)) return;
+    if (!part || part === held || !page.contains(part)) return false;
     release();
     held = part;
     part.setAttribute("data-held", "");
     // Its words close up over the gap, and the parts after it are laid out
     // again around it, before the key's own change lands.
+    let took = false;
     keepPlace(() => {
-      if (removeSpacers(part) && !dragging) layNow();
+      took = removeSpacers(part);
+      if (took && !dragging) layNow();
     });
     heldHeight = heightOf(part);
     watcher.takeRecords();
+    return took;
+  }
+
+  // ---- words that come with no key ----
+
+  // An input method's commit (dictation, the emoji panel) sends no key, so
+  // its part is held only in its beforeinput. Chrome has counted by then
+  // where its caret goes after the words (the characters drawn before it,
+  // plus the words'), and taking the part's breaks out draws again a space
+  // that ended a line before a break: a caret just after that space came
+  // out one short (FEATHERBOA-LEDGER.md, "Phase 11a"). So where that hold
+  // took breaks out, the point the words go in is noted, as a live range,
+  // which the browser's own changes around it move as they move the words;
+  // once the words are in, before anything else hears their input, the
+  // caret is put after them, if they are there and it isn't. Only the caret
+  // moves: the words, and the browser's undo of them, are the browser's.
+  let commit = null; // { at: Range, words: string, host: Element }
+
+  /** Note where a commit's words go in, after its hold took breaks out. */
+  function noteCommit(e) {
+    const host = e.target;
+    const sel = document.getSelection?.();
+    if (!sel?.rangeCount || typeof e.data !== "string" || !e.data) return;
+    const r = sel.getRangeAt(0);
+    if (!host.contains(r.startContainer)) return;
+    const at = document.createRange();
+    at.setStart(r.startContainer, r.startOffset);
+    const c = { at, words: e.data, host };
+    commit = c;
+    // Its input comes in the same task, or not at all (the commit cancelled).
+    setTimeout(() => {
+      if (commit === c) commit = null;
+    }, 0);
+  }
+
+  /** Where a noted commit's words end, when they are where it noted: null where they aren't. */
+  function commitEnd({ at, words, host }) {
+    let node = at.startContainer;
+    let offset = at.startOffset;
+    if (node.nodeType !== Node.TEXT_NODE) {
+      // Between two nodes (an empty paragraph): the words are a text node of their own there.
+      node = node.childNodes[offset];
+      offset = 0;
+    }
+    if (node?.nodeType !== Node.TEXT_NODE || !node.isConnected || !host.contains(node)) return null;
+    // The browser may set a space at the words' edge as a no-break space, which keeps it drawn.
+    const plain = (s) => s.replace(/\u00a0/g, " ");
+    if (plain(node.data.slice(offset, offset + words.length)) !== plain(words)) return null;
+    return { node, offset: offset + words.length };
+  }
+
+  /** Once a noted commit's words are in, the caret after them. */
+  function placeCommit(e) {
+    const c = commit;
+    commit = null;
+    if (!c || e.inputType !== "insertText" || e.target !== c.host) return;
+    const end = commitEnd(c);
+    const sel = document.getSelection?.();
+    if (!end || !sel?.rangeCount || !sel.isCollapsed) return;
+    if (sel.focusNode === end.node && sel.focusOffset === end.offset) return;
+    sel.collapse(end.node, end.offset);
   }
 
   /**
@@ -316,8 +386,9 @@ export function createPageLayout({ desk, page, paper, margins = null }) {
   }
 
   const onEdit = (e) => {
+    commit = null;
     if (undoes(e)) unpageForUndo(e.target);
-    else if (e.target?.isContentEditable) hold(e.target);
+    else if (e.target?.isContentEditable && hold(e.target) && e.type === "beforeinput" && e.inputType === "insertText") noteCommit(e);
   };
   const onKey = (e) => {
     if (undoes(e) || editsWords(e)) onEdit(e);
@@ -350,6 +421,7 @@ export function createPageLayout({ desk, page, paper, margins = null }) {
   page.addEventListener("keydown", onKey, true);
   page.addEventListener("desk:rich-command", onCommand);
   for (const type of ["beforeinput", "compositionstart", "paste", "cut", "drop"]) page.addEventListener(type, onEdit, true);
+  page.addEventListener("input", placeCommit, true);
   page.addEventListener("focusout", onFocusOut);
   page.addEventListener("dragstart", onDragStart);
   page.addEventListener("dragend", onDragEnd);
@@ -417,6 +489,8 @@ export function createPageLayout({ desk, page, paper, margins = null }) {
       page.removeEventListener("keydown", onKey, true);
       page.removeEventListener("desk:rich-command", onCommand);
       for (const type of ["beforeinput", "compositionstart", "paste", "cut", "drop"]) page.removeEventListener(type, onEdit, true);
+      page.removeEventListener("input", placeCommit, true);
+      commit = null;
       page.removeEventListener("focusout", onFocusOut);
       page.removeEventListener("dragstart", onDragStart);
       page.removeEventListener("dragend", onDragEnd);

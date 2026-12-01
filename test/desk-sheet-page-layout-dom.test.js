@@ -183,6 +183,98 @@ test("a paste, a cut, a drop, a composition, or any other input holds the part t
   }
 });
 
+// An input method's commit (dictation, the emoji panel) sends no key, so its
+// part is held only in its beforeinput, after Chrome has counted where its
+// caret goes after the words: the characters drawn before it, which the hold
+// changes by drawing again the space that ended the line before the break.
+// So a caret just after that space came out one short. These play the
+// browser's part by hand (the words put in, its caret put where it counted);
+// a real browser's is checked over CDP (the ledger's Phase 11a note).
+
+/** A part with a break after "Hello ", its caret just after the space, as a click past the line's end puts it. */
+function caretAtBreak() {
+  const s = setup();
+  s.resize(900);
+  const [a] = s.parts();
+  const p = breakInside(a);
+  const editor = s.editorOf(a);
+  editor.focus();
+  document.getSelection().collapse(p.firstChild, 6);
+  return { ...s, a, p, editor };
+}
+
+const inputEvent = (el, type, inputType, data) =>
+  el.dispatchEvent(new InputEvent(type, { inputType, data, bubbles: true, cancelable: type === "beforeinput" }));
+
+/** The browser's commit, after its beforeinput: `put` in at the caret, its own caret at `at`, then its input. */
+function browserCommits(editor, p, { put, at, inputType = "insertText" }) {
+  const text = p.firstChild;
+  text.insertData(6, put);
+  document.getSelection().collapse(text, at);
+  inputEvent(editor, "input", inputType, put);
+  return text;
+}
+
+/** Where the caret is in `node`, or -1 where it is in another (a node itself is never compared: happy-dom can't print one). */
+const caretIn = (node) => {
+  const sel = document.getSelection();
+  return sel.focusNode === node ? sel.focusOffset : -1;
+};
+
+test("words an input method commits with no key end with the caret after them, not one short", () => {
+  for (const [words, put] of [["X", "X"], ["😀", "😀"], ["two words ", "two words\u00a0"]]) {
+    const { a, p, editor } = caretAtBreak();
+    inputEvent(editor, "beforeinput", "insertText", words);
+    assert.equal(a.querySelector(".sheet-page-gap"), null, `${words}: the commit held the part`);
+    assert.equal(p.childNodes.length, 1);
+    // Chrome counted 6 drawn characters before the caret, the space at the line's end not drawn.
+    const text = browserCommits(editor, p, { put, at: 6 });
+    assert.equal(text.data, `Hello ${put}world`);
+    assert.equal(caretIn(text), 6 + put.length, `${JSON.stringify(words)}: the caret after the words`);
+  }
+});
+
+test("a caret after a key's words, a composition's, a commit cancelled, or other words is the browser's to place", async () => {
+  const ways = [
+    ["a key first", ({ editor }) => {
+      key(editor, "X");
+      inputEvent(editor, "beforeinput", "insertText", "X");
+    }],
+    ["a composition", ({ editor }) => {
+      editor.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+      inputEvent(editor, "beforeinput", "insertCompositionText", "X");
+    }, "insertCompositionText"],
+    ["a commit cancelled, then another input", async ({ editor }) => {
+      inputEvent(editor, "beforeinput", "insertText", "X");
+      await settle(5);
+    }],
+    ["other words than the commit's", ({ editor }) => {
+      inputEvent(editor, "beforeinput", "insertText", "Y");
+    }],
+  ];
+  for (const [name, before, inputType] of ways) {
+    const s = caretAtBreak();
+    await before(s);
+    assert.equal(s.a.querySelector(".sheet-page-gap"), null, `${name}: held`);
+    const text = browserCommits(s.editor, s.p, { put: "X", at: 6, inputType });
+    assert.equal(caretIn(text), 6, `${name}: left where the browser put it`);
+  }
+});
+
+test("a commit into a part with no break, or one already held, needs nothing put right", () => {
+  const { resize, parts, editorOf } = setup();
+  resize(900);
+  const [a] = parts();
+  const editor = editorOf(a);
+  const p = a.querySelector("p");
+  editor.focus();
+  document.getSelection().collapse(p.firstChild, 6);
+  inputEvent(editor, "beforeinput", "insertText", "X");
+  assert.ok(a.hasAttribute("data-held"));
+  const text = browserCommits(editor, p, { put: "X", at: 6 });
+  assert.equal(caretIn(text), 6, "no break was taken out, so the browser counted true");
+});
+
 // The browser's undo reaches back into any part it remembers typing in, and
 // finds its words by the text nodes it typed into, which a break splits.
 test("an undo or a redo takes every part's breaks out first, then lays the page out again", async () => {
