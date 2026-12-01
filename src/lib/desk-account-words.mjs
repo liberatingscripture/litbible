@@ -127,6 +127,10 @@ export const WORDS = Object.freeze({
   signInLede:
     "An account keeps your notebook in step across your devices. Your notebook is locked on your devices before it is sent, with a key we never have, so we can’t read it.",
   signInPasskey: "Sign in with a passkey",
+  // Labels drop the article after their verb (Featherboa's CT-05) but for four
+  // quoted elsewhere: this one by /privacy, and "Start a new notebook," "Show a
+  // code for the new device instead," and "Make a new recovery code" by the
+  // encryption spec or the apps' file (test/featherboa-labels.test.js).
   create: "Create an account",
   /* Apple and Google: shown only once each has a client id (desk-account-providers.mjs) */
   signInApple: "Sign in with Apple",
@@ -205,7 +209,7 @@ export const WORDS = Object.freeze({
   codeSaved: "I’ve saved it",
   codeCheckTitle: "Check your recovery code",
   codeCheckLede: "To be sure it was saved, type two of its groups.",
-  codeShowAgain: "Show the code again",
+  codeShowAgain: "Show code again",
   codeFinish: "Finish",
   codeWrong: "That doesn’t match the code. Check what you saved and try again.",
   codeDone: "Your recovery code is saved.",
@@ -265,7 +269,7 @@ export const WORDS = Object.freeze({
   remove: "Remove",
   removeYes: "Remove device",
   unknownDevice: "A device this browser can’t read. It is removed the next time the key changes.",
-  addDevice: "Add a device",
+  addDevice: "Adding a device",
   addDeviceLede: "On the new device, sign in and choose to join by approval. Then enter the code it shows.",
   addDeviceLabel: "The code the new device shows",
   addDeviceFind: "Continue",
@@ -282,12 +286,12 @@ export const WORDS = Object.freeze({
   recoveryHave: "You have a recovery code. If you’ve lost it, or someone else may have seen it, make a new one. The old code stops working.",
   recoveryNone: "Your notebook has no recovery code. Make one, so that you can open your notebook if you lose your devices.",
   recoveryNew: "Make a new recovery code",
-  recoveryNewYes: "Make the new code",
-  recoveryFirst: "Make a recovery code",
+  recoveryNewYes: "Make new code",
+  recoveryFirst: "Make recovery code",
   recoveryNewAsk: "The old code stops working, and your notebook’s key is changed. You’ll see the new code once, and type two of its groups back.",
   waysTitle: "Ways to sign in",
   wayCarries: "carries your notebook’s key",
-  wayAdd: "Add a passkey",
+  wayAdd: "Add passkey",
   wayAddApple: "Add Sign in with Apple",
   wayAddGoogle: "Add Sign in with Google",
   wayAdded: "Added.",

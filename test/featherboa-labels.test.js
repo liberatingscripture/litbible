@@ -4,11 +4,12 @@
 // and no Chapter View, Read View, or "Scripture page" (E130's name) once the
 // Read page takes their place (ST-10).
 // Held over the words the code draws, comments left out
-// (test/helpers/featherboa-labels.mjs). The files that keep today's words
-// until their surface's phase renames them are in LATER, by that phase
+// (test/helpers/featherboa-labels.mjs). The files that kept today's words
+// until their surface's phase renamed them were in LATER, by that phase
 // (SITE-FEATHERBOA-BUILD.md, Phase 2: "done here for the shared pieces and
-// with each surface's own phase for the rest"); each phase deletes its
-// entries, and a file left with nothing to rename fails until it does.
+// with each surface's own phase for the rest"); since Phase 13 it holds only
+// files waiting for a step after the run, and a file left with nothing to
+// rename fails until its entry goes.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -18,24 +19,30 @@ import { findLabels, withoutComments, RULES } from "./helpers/featherboa-labels.
  *  Conventions": the owner's text is reported, never changed). */
 const ALLOWED = [{ file: "src/pages/about.astro", why: "BVJ's own story, in the first person" }];
 
-/** Labels the record words with an article, against CT-05, by their exact
- *  text: Study's empty state's ways to begin (AC-01, BVJ's yes of
- *  2026-11-27), whose conflict with CT-05 is queued for BVJ. */
+/** Labels with an article, against CT-05, allowed by their exact text: the
+ *  ways to begin the record words so for Study's empty state (AC-01, BVJ's
+ *  yes of 2026-11-27), and four of the account's that are quoted elsewhere,
+ *  whose words step SK5 settles (AC-24). Each conflict is queued for BVJ. */
 const ALLOWED_TEXTS = [
   { text: "Open a chapter and mark a verse", why: "AC-01's words for the empty state" },
   { text: "Start a sheet from a template", why: "AC-01's words for the empty state" },
+  { text: "Create an account", why: "/privacy quotes it, and its words wait for SK5" },
+  { text: "Start a new notebook", why: "the encryption spec and the apps' file name the step by it" },
+  { text: "Show a code for the new device instead", why: "the apps' file quotes it" },
+  { text: "Make a new recovery code", why: "the encryption spec and the apps' file name the step by it" },
 ];
 
-/** Files whose words wait for their surface's phase, by phase. */
+/** Files whose words wait, by what they wait for: since Phase 13 no phase of
+ *  the run, but steps after it: /privacy's and the Terms' for step SK5
+ *  (AC-24), and the sync's for the session on the sync after the run (Q135,
+ *  BVJ's yes at Checkpoint A). */
 export const LATER = new Map([
-  ["src/lib/desk-account-words.mjs", 13], // signing in and the account
-  ["src/pages/account/connect.astro", 13], // signing in and the account
-  ["src/pages/privacy.astro", 13], // privacy words wait for SK5
-  ["src/pages/terms.astro", 13], // privacy words wait for SK5
-  ["src/scripts/desk/sync/account-notice.js", 13], // signing in and the account
-  ["src/scripts/desk/sync/connector.js", 13], // signing in and the account
-  ["src/scripts/desk/sync/status-line.js", 13], // signing in and the account
-  ["src/scripts/desk/sync/stopped-notice.js", 13], // signing in and the account
+  ["src/pages/privacy.astro", "SK5"],
+  ["src/pages/terms.astro", "SK5"],
+  ["src/scripts/desk/sync/account-notice.js", "the sync's session"],
+  ["src/scripts/desk/sync/connector.js", "the sync's session"],
+  ["src/scripts/desk/sync/status-line.js", "the sync's session"],
+  ["src/scripts/desk/sync/stopped-notice.js", "the sync's session"],
 ]);
 
 const allowed = (rel) => ALLOWED.some((a) => a.file === rel);
@@ -54,7 +61,7 @@ test("each label allowed by its text is still drawn (delete its entry from ALLOW
   assert.deepEqual(ALLOWED_TEXTS.filter((a) => !texts.has(a.text)).map((a) => a.text), []);
 });
 
-test("each file waiting for a later phase still has words to rename (the phase that renames them deletes its entry)", () => {
+test("each file waiting still has words to rename (what renames them deletes its entry)", () => {
   const files = new Set(findLabels().map((f) => f.rel));
   const done = [...LATER.keys()].filter((rel) => !files.has(rel));
   assert.deepEqual(done, [], `nothing left to rename in: ${done.join(", ")}; delete their entries from LATER`);

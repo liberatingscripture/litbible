@@ -5,8 +5,10 @@
    The frame and every part src/scripts/desk/account/ draws. Every button and
    field takes its look and size from kit.css by the kit's own classes (the
    scripts' class strings carry them beside the old names, which stay as
-   hooks): one filled button a screen (the primary), a step that deletes in
-   red words (danger), everything else plain. This file says where they sit.
+   hooks): one filled button a screen at most (the primary), and none on
+   signing in, where Apple and Google lead and the passkey's is tinted
+   (AC-06, AC-07); a step that deletes in red words (danger); everything
+   else plain. This file says where they sit.
    The page follows the Display tray's text size and line spacing through
    --reading-scale and --reading-leading-extra (src/styles/CLAUDE.md). */
 
@@ -104,6 +106,12 @@ html:not([data-account="open"]) [data-account-opened] {
   flex-wrap: wrap;
   gap: var(--space-3);
   margin: var(--space-4) 0 0;
+}
+
+/* Apple's and Google's row waits hidden until the service names one, and
+   takes no room meanwhile: the flex above would otherwise keep its margin. */
+.account__actions[hidden] {
+  display: none;
 }
 
 .account__actions--stack {

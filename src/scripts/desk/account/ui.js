@@ -109,9 +109,12 @@ export function screens(root, { log = (...args) => console.error("LIT Bible acco
   return api;
 }
 
-/** A button that runs a step through `ui.run`. `kind` is "primary", "quiet", or "danger". */
+/** The kit's look for each kind of button: filled, tinted, the red words that delete, and plain. */
+const KIT_KIND = { primary: "filled", tinted: "tinted", danger: "danger", quiet: "plain" };
+
+/** A button that runs a step through `ui.run`. `kind` is "primary", "tinted", "quiet", or "danger". */
 export function button(ui, label, step, { kind = "quiet", ...props } = {}) {
-  const b = h("button", { type: "button", class: `account__button account__button--${kind} kit-btn kit-btn--${kind === "primary" ? "filled" : kind === "danger" ? "danger" : "plain"}`, text: label, ...props });
+  const b = h("button", { type: "button", class: `account__button account__button--${kind} kit-btn kit-btn--${KIT_KIND[kind] ?? "plain"}`, text: label, ...props });
   b.addEventListener("click", () => ui.run(b, () => step(b)));
   return b;
 }

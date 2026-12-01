@@ -84,6 +84,10 @@ test("signed out on a computer: two buttons, and that no account is needed is sa
   const w = world();
   const page = await openPage(browser(w));
   assert.deepEqual(page.labels(), [WORDS.signInPasskey, WORDS.create]);
+  // Signing in has no filled button (AC-07): the passkey's is tinted, the other plain.
+  assert.equal(page.root.querySelector(".kit-btn--filled"), null);
+  assert.equal(page.button(WORDS.signInPasskey).classList.contains("kit-btn--tinted"), true);
+  assert.equal(page.button(WORDS.create).classList.contains("kit-btn--plain"), true);
   assert.ok(page.has(WORDS.noAccountTitle));
   assert.ok(page.has(WORDS.noAccountBody));
   assert.deepEqual(
@@ -205,7 +209,7 @@ test("reopening the page on a syncing computer shows the home, with no sign-in a
   assert.equal(w.sent.slice(before).some((r) => r.path.startsWith("/sign-in")), false);
 });
 
-test("the home never prints “null” where “Add a device” has no note", async () => {
+test("the home never prints “null” where “Adding a device” has no note", async () => {
   // `replaceChildren` draws a null child as the word, and h() in ui.js doesn't.
   const w = world();
   const { page } = await setUpReader(w);

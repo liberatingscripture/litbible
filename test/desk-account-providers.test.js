@@ -129,7 +129,9 @@ test("Sign in with Google: the page leaves with the service's challenge, and com
     const b = browser(w);
     let page = await openPage(b, { env });
     await until(() => page.button(WORDS.signInGoogle), "the providers' buttons");
-    assert.deepEqual(page.labels(), [WORDS.signInPasskey, WORDS.create, WORDS.signInApple, WORDS.signInGoogle]);
+    assert.deepEqual(page.labels(), [WORDS.signInApple, WORDS.signInGoogle, WORDS.signInPasskey, WORDS.create], "Apple and Google first, the passkey a third (AC-06)");
+    assert.equal(page.root.querySelector(".kit-btn--filled"), null, "no filled button among them (AC-07)");
+    assert.equal(page.button(WORDS.signInPasskey).classList.contains("kit-btn--tinted"), true, "the passkey's is the quieter, tinted");
 
     await page.press(WORDS.signInGoogle);
     assert.equal(went.length, 1);

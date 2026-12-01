@@ -274,10 +274,15 @@ export async function start({ root = document.querySelector("[data-account-page]
   function showSignedOut(note) {
     const can = canPasskey();
     const check = h("div", { class: "account__check", hidden: true });
+    // Apple and Google come first once each is on, and need no passkey; "Sign in with a passkey"
+    // is the quieter third, tinted, so signing in has no filled button (Featherboa, AC-06 and
+    // AC-07). Each provider's own rules for its button come with turning it on (rule 19).
+    const others = h("div", { class: "account__actions", hidden: true });
     const nodes = [
       title(WORDS.signInTitle),
       note ? h("p", { class: "account__note", text: note }) : null,
       h("p", { text: kind === "delete" ? WORDS.deleteSignIn : WORDS.signInLede }),
+      others,
     ];
     if (!can) {
       nodes.push(h("p", { class: "account__note", text: WORDS.noPasskeys }));
@@ -286,7 +291,7 @@ export async function start({ root = document.querySelector("[data-account-page]
         h(
           "div",
           { class: "account__actions" },
-          button(ui, WORDS.signInPasskey, signIn, { kind: "primary" }),
+          button(ui, WORDS.signInPasskey, signIn, { kind: "tinted" }),
           kind === "delete" ? null : button(ui, WORDS.create, () => signUp(check)),
         ),
       );
@@ -303,9 +308,6 @@ export async function start({ root = document.querySelector("[data-account-page]
         );
       }
     }
-    // Apple and Google take their place under the passkey once each is on; they need no passkey.
-    const others = h("div", { class: "account__actions", hidden: true });
-    nodes.push(others);
     // "No account" is plainly a choice (BVJ, 2026-11-24), said where the notebook is: a computer with the desk on.
     if (kind !== "delete" && desk) {
       nodes.push(

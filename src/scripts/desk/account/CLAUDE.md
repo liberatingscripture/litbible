@@ -40,11 +40,11 @@ choices in the notices that were still Claude's
 (`src/scripts/desk/sync/CLAUDE.md`, rule 11). **A spare key by default
 changes setup, sign-in, and the account's home** (BVJ, 2026-11-26, BDR's
 level 2; `STUDY-DESK.md`, "Order of work," 4, step SK4): the default setup
-with no recovery code, "End-to-end encryption" on and off on the home, and
-Apple and Google first on the sign-in page with "Sign in with a passkey"
-kept as a quieter third. Not built; a Fable session builds it, to the
-spec's draft 3 (2026-11-29; its "The spare key, and 'End-to-end
-encryption'" and "Still open," 94 to 110).
+with no recovery code, and "End-to-end encryption" on and off on the home.
+Not built; a Fable session builds it, to the spec's draft 3 (2026-11-29;
+its "The spare key, and 'End-to-end encryption'" and "Still open," 94 to
+110). Its sign-in page is built (Featherboa's Phase 13, AC-06): Apple and
+Google first, "Sign in with a passkey" a quieter third (rule 18).
 
 ## Routes
 
@@ -76,6 +76,10 @@ without the switch. The announcement popover stays off all three
 - `src/lib/desk-account-words.mjs`: **every word the pages say**, the
   switch's key and values, what a device is first called (`deviceName`),
   and the sentence for each failure (`failureWords`). It imports nothing.
+  Its labels drop the article after their verb (Featherboa's CT-05), but
+  for four that `/privacy`, the encryption spec, or the apps' file quote
+  (`ALLOWED_TEXTS` in `test/featherboa-labels.test.js`), whose words
+  step SK5 settles.
   `test/desk-account-words.test.js` holds every sentence to the site's
   conventions, so a new sentence goes in `WORDS` or a function there,
   never in a page.
@@ -283,9 +287,12 @@ without the switch. The announcement popover stays off all three
     the page's own h1 is kept for a screen reader and not drawn. A button
     is busy (`aria-disabled`), never `disabled`, while its step runs.
     **Its look is the kit's** (Featherboa): the scripts give each button
-    `kit-btn` with `--filled`, `--danger`, or `--plain` by its kind, and
-    the field `kit-field`, beside the old `account__` names, which stay
-    as hooks; `account.css` says only where each sits. A
+    `kit-btn` with `--filled`, `--tinted`, `--danger`, or `--plain` by
+    its kind (`KIT_KIND` in `ui.js`), and the field `kit-field`, beside
+    the old `account__` names, which stay as hooks; `account.css` says only
+    where each sits. **Signing in has no filled button** (AC-06, AC-07):
+    Apple and Google come first once on, then "Sign in with a passkey,"
+    tinted, and "Create an account," plain. A
     step that waited checks `ui.live()` before it draws. **An “Are you
     sure” is `confirmBox`, shown with `focusConfirm`** (Audit 9, AC9-1):
     focus goes to its question, never to the button that does it; the
@@ -345,7 +352,7 @@ without the switch. The announcement popover stays off all three
     is kept or syncs (two browsers on one computer hold two notebooks),
     **“this computer”** only for a saved file or the hardware (“a file on
     your computer,” a clock), and **“device”** only in “This device only”
-    and for the account's set (“your devices,” “Add a device,” a device
+    and for the account's set (“your devices,” “Adding a device,” a device
     card). A new sentence follows it.
 23. **An approval is said in full, and a link never asks it** (BVJ,
     2026-11-26, Audit 9 decision 5, SEC9-1). The question
