@@ -132,11 +132,21 @@ test("menus and popovers fade in and rise 4px toward what called them (Quick; Ch
   // so they come up from 4px below; they dropped from 4px above before.
   assert.match(frames(read("src/styles/header.css"), "site-nav-menu-in"), /opacity:\s*0;\s*transform:\s*translateY\(var\(--space-1\)\);/);
   assert.match(frames(read("src/styles/picker.css"), "picker-in"), /opacity:\s*0;\s*transform:\s*translateY\(var\(--space-1\)\);/);
-  // A footnote's popover rises up from under its letter, or comes down onto
-  // it where it opens above; lit-panel.js says which side it took.
-  const reading = read("src/styles/reading-page.css");
-  assert.match(frames(reading, "lit-fn-pop"), /opacity:\s*0;\s*translate:\s*0 var\(--space-1\);/);
-  assert.match(frames(reading, "lit-fn-drop"), /opacity:\s*0;\s*translate:\s*0 calc\(-1 \* var\(--space-1\)\);/);
-  assert.match(reading, /\.lit-panel--fn\.lit-panel--above:not\(\.lit-panel--margin, \.lit-panel--sheet\)\s*\{\s*animation-name:\s*lit-fn-drop;/);
-  assert.match(read("src/scripts/lit-panel.js"), /el\.classList\.toggle\("lit-panel--above", above\);/);
+  // A panel opened beside its trigger (the verse menu, a footnote's
+  // popover, a key term's card, a preview) rises up from under it, or comes
+  // down onto it where it opens above; lit-panel.js says which side it took,
+  // and marks only a first opening (Q194). The tooltip does the same.
+  const global = read("src/styles/global.css");
+  assert.match(frames(global, "lit-panel-rise"), /opacity:\s*0;\s*translate:\s*0 var\(--space-1\);/);
+  assert.match(frames(global, "lit-panel-drop"), /opacity:\s*0;\s*translate:\s*0 calc\(-1 \* var\(--space-1\)\);/);
+  assert.match(global, /\n\.lit-panel--rise \{\s*animation:\s*lit-panel-rise var\(--dur-quick\) var\(--ease\);/);
+  assert.match(global, /\n\.lit-panel--rise\.lit-panel--above \{\s*animation-name:\s*lit-panel-drop;/);
+  assert.match(global, /\n\.lit-tip \{[^}]*animation:\s*lit-panel-rise var\(--dur-quick\) var\(--ease\);/);
+  assert.match(global, /\n\.lit-tip--above \{\s*animation-name:\s*lit-panel-drop;/);
+  const panel = read("src/scripts/lit-panel.js");
+  assert.match(panel, /el\.classList\.toggle\("lit-panel--above", above\);/);
+  assert.match(panel, /el\.classList\.toggle\("lit-panel--rise", !replacing\);/);
+  assert.match(read("src/scripts/tip.js"), /if \(first\) tip\.classList\.toggle\("lit-tip--above", top < r\.top\);/);
+  // No panel keeps a rise of its own beside the one rule.
+  assert.doesNotMatch(read("src/styles/reading-page.css"), /lit-fn-pop|lit-fn-drop/);
 });

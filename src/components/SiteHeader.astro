@@ -160,6 +160,14 @@ const returns = !studyPage;
                       </li>
                     </>
                   ))}
+                  {place.key === "study" && (
+                    <>
+                      <li class="site-nav__menu-sep" role="separator" data-tour-offer hidden></li>
+                      <li data-tour-offer hidden>
+                        <a class="kit-row" href="/john-3/?desk-tour">Take the tour</a>
+                      </li>
+                    </>
+                  )}
                   {newsPlaces.has(place.key) && (
                     <>
                       <li class="site-nav__menu-sep" role="separator" data-news-more={place.key} hidden></li>
@@ -288,6 +296,7 @@ const returns = !studyPage;
     import "../scripts/keyboard-shortcuts.js";
     import "../scripts/desk-gate.js";
     import "../scripts/header-menus.js";
+    import "../scripts/tour-offer.js";
     import "../scripts/header-return.js";
     import "../scripts/print-radios.js";
   </script>

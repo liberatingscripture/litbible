@@ -192,6 +192,9 @@ export function panelMaxWidth(el) {
  */
 export function showPanel(trigger, el, { restoreFocus = null, onClose = null, extra = null, preferAbove = false, place = null, sheet = true, pinned = false } = {}) {
   const wasSheet = Boolean(openPanel?.el.classList.contains("lit-panel--sheet"));
+  // A panel taking another's place (a range grown, a color chosen, the next
+  // term) comes at once; a first opening rises toward its trigger (Q194).
+  const replacing = Boolean(openPanel);
   // A note editor holding words stays; the panel that was to replace it is
   // handed back unattached (its callers only measure and fill it).
   if (!closePanel()) return el;
@@ -244,9 +247,10 @@ export function showPanel(trigger, el, { restoreFocus = null, onClose = null, ex
     } else {
       top = window.scrollY + rect.bottom + 8;
     }
-    // Which side it opened on, so it can rise toward its trigger
-    // (reading-page.css, the footnote's popover).
+    // Which side it opened on, so it can rise toward its trigger, and
+    // whether it rises at all (global.css, .lit-panel--rise; Q194).
     el.classList.toggle("lit-panel--above", above);
+    el.classList.toggle("lit-panel--rise", !replacing);
     // Final clamp: keep the panel fully inside the viewport even when
     // neither side has room (e.g. very long footnotes)
     top = Math.max(

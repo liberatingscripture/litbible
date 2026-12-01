@@ -364,8 +364,9 @@ test("the styles: it stops at the window's edges and scrolls inside itself; in t
   const css = readFileSync(join(repo, "src/styles/reading-page.css"), "utf8");
   assert.match(css, /\.lit-panel--fn:not\(\.lit-panel--sheet\)\s*\{\s*max-height:\s*calc\(100vh - 2 \* var\(--space-3\)\);/);
   assert.match(css, /\.lit-panel--margin\s*\{[^}]*animation:\s*lit-fn-in var\(--dur-settled\) var\(--ease\);/);
-  assert.match(css, /\.lit-panel--fn:not\(\.lit-panel--margin, \.lit-panel--sheet\)\s*\{\s*animation:\s*lit-fn-pop var\(--dur-quick\) var\(--ease\);/);
   const global = readFileSync(join(repo, "src/styles/global.css"), "utf8");
+  // The popover rises at Quick as every panel beside its trigger does (Q194).
+  assert.match(global, /\n\.lit-panel--rise \{\s*animation:\s*lit-panel-rise var\(--dur-quick\) var\(--ease\);/);
   assert.match(global, /\.lit-panel--footnote\s*\{[^}]*overflow-y:\s*auto;/);
 });
 

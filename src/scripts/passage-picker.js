@@ -16,7 +16,9 @@
 // ("books" or "chapters": where it opens and what takes focus), which work
 // as links to /read without JavaScript, and G (keyboard-shortcuts.js sends
 // lit:picker-open, which this answers). It holds focus while open, closes on
-// Escape, its ×, a press outside, or a choice, and gives focus back.
+// Escape, its ×, a press outside, or a choice, and gives focus back. The
+// sheet has the handle every sheet has, and a finger drags it down by that or
+// the field's row to close it (bottom-sheet.js; Q175).
 //
 // What every picker gets: the field and what it offers (readTyping in
 // src/lib/passage-picker.mjs; the first offer is chosen, so Enter goes),
@@ -26,6 +28,7 @@
 // test/featherboa-picker.test.js calls start() with its own page.
 
 import { readTyping } from "../lib/passage-picker.mjs";
+import { dragSheet, sheetHandle } from "./bottom-sheet.js";
 import { continueHref, continueLabel, loadLastRead } from "./last-read.js";
 import { asButton } from "./link-button.js";
 
@@ -403,6 +406,18 @@ export function start({ doc = globalThis.document, win = globalThis.window, go }
       close({ focus: false });
       follow(href);
     } });
+    // A phone's sheet: the handle at its top, and a finger's drag by it or
+    // the field's row (Q175). From 700px it is a panel, which doesn't drag,
+    // and picker.css hides the handle.
+    const handle = sheetHandle();
+    dialog.prepend(handle);
+    dragSheet(dialog, [handle, dialog.querySelector(".picker__top")], {
+      onClose: () => close(),
+      enabled: () => phone.matches,
+      draggingClass: "picker-dialog--sliding",
+      leavingClass: "picker-dialog--leaving",
+      signal,
+    });
     return picker;
   }
   const phone = win.matchMedia?.(PHONE_QUERY) ?? { matches: false };

@@ -1254,6 +1254,36 @@ html[data-terms="off"] .chapter-paragraphs:not([data-own-marks]) .term {
   outline: none;
 }
 
+/* A panel opened beside what called it (the verse menu, the selection's
+   panel, a footnote's popover, a key term's card, a reference's preview)
+   fades in and rises 4px toward it ("Motion": Quick; MO-02, queue Q194):
+   up from under it, or down onto it where it opens above. lit-panel.js
+   marks a first opening .lit-panel--rise and the side it took
+   .lit-panel--above. One that takes another's place (a range grown, a
+   color chosen, the next term) comes at once, as a sheet does, since a
+   rise there flashes. The tooltip (.lit-tip, below) takes the same. */
+.lit-panel--rise {
+  animation: lit-panel-rise var(--dur-quick) var(--ease);
+}
+
+.lit-panel--rise.lit-panel--above {
+  animation-name: lit-panel-drop;
+}
+
+@keyframes lit-panel-rise {
+  from {
+    opacity: 0;
+    translate: 0 var(--space-1);
+  }
+}
+
+@keyframes lit-panel-drop {
+  from {
+    opacity: 0;
+    translate: 0 calc(-1 * var(--space-1));
+  }
+}
+
 /* The verse menu and the selection panel are controls, in the controls'
    face at the Label size. */
 .lit-panel--menu {
@@ -1719,6 +1749,14 @@ html[data-font="dyslexic"] .lit-panel--chips .lit-panel__btn {
   font: 600 var(--size-small-label) / var(--leading-small-label) var(--font-control);
   box-shadow: var(--shadow-float);
   pointer-events: auto;
+  /* It rises toward its control as it first shows (Q194), or comes down
+     onto it where it shows above (tip.js marks that one); moving on to the
+     next control while it shows, it comes at once. */
+  animation: lit-panel-rise var(--dur-quick) var(--ease);
+}
+
+.lit-tip--above {
+  animation-name: lit-panel-drop;
 }
 
 .lit-tip[hidden] {

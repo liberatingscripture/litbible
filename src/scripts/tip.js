@@ -68,7 +68,10 @@ function make() {
   document.body.append(tip);
 }
 
-function place() {
+/** Place the tip beside its control; `first`, as it first shows, also sets
+ *  which way it rises (global.css, .lit-tip--above; Q194), and only then, so
+ *  moving on to the next control never starts the rise again. */
+function place(first = false) {
   if (!tip || !target) return;
   const r = target.getBoundingClientRect();
   const t = tip.getBoundingClientRect();
@@ -79,6 +82,7 @@ function place() {
   left = Math.min(Math.max(EDGE, left), Math.max(EDGE, innerWidth - EDGE - t.width));
   tip.style.top = `${Math.round(top)}px`;
   tip.style.left = `${Math.round(left)}px`;
+  if (first) tip.classList.toggle("lit-tip--above", top < r.top);
 }
 
 function show(el) {
@@ -88,9 +92,10 @@ function show(el) {
   if (!text || !el.isConnected) return;
   if (!tip) make();
   target = el;
+  const first = tip.hidden;
   tip.textContent = text;
   tip.hidden = false;
-  place();
+  place(first);
   // A control taken off the page while its tip shows (a popover closing, a
   // pane redrawn) takes the tip with it.
   clearInterval(watch);

@@ -88,7 +88,10 @@
   - **Motion is four speeds on one curve** (`--ease`): Quick
     (`--dur-quick`) for menus, popovers, and tooltips; Settled for notes,
     panels, and bars; Large for sheets, dialogs, and present mode; leaving
-    takes two thirds as long (`--dur-*-out`). **Pointing, pressing,
+    takes two thirds as long (`--dur-*-out`). A panel opened beside what
+    called it, and the tooltip, also rise 4px toward it on a first opening,
+    never when one takes another's place (`global.css`, `.lit-panel--rise`;
+    MO-02, Q194). **Pointing, pressing,
     selecting, toggles, and chevrons are Instant: no transition at all.**
     Nothing loops, and reduced motion zeroes every duration in
     `global.css`, where **only what declares a transition takes one**:
@@ -205,8 +208,8 @@
   tablet's panel"): the passage picker's, a verse's, a footnote's, and Go
   deeper's rise the same way over the same dim (a modal one's
   `::backdrop`, or `.sheet-scrim` under one that isn't, which takes no
-  taps); a verse's, a footnote's, and Go deeper's carry `.sheet-handle`
-  (`global.css`), which a finger drags.
+  taps), and each of them, as the menu sheet does, carries `.sheet-handle`
+  (`global.css`), which a finger drags down to close it (Q175).
   Its groups are the places (`src/lib/places.mjs`),
   in two columns, a third for Study only with `html[data-desk]` from 1100px.
   It replaced the menu overlay (a side tray on a computer from BVJ's call

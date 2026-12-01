@@ -586,6 +586,55 @@ test("a press outside, its ×, and a chapter chosen close it; a press for a new 
   assert.deepEqual(went, [], "the link goes by itself");
 });
 
+test("a phone's sheet has the handle every sheet has, and a finger drags it down to close it; the panel doesn't drag (Q175)", async () => {
+  page();
+  const real = window.matchMedia;
+  const width = { phone: true };
+  // A phone's width, live, and reduced motion, so a drag's close comes at once.
+  window.matchMedia = (query) => ({
+    get matches() {
+      return query === "(max-width: 699px)" ? width.phone : query === "(prefers-reduced-motion: reduce)";
+    },
+    addEventListener() {},
+    removeEventListener() {},
+  });
+  try {
+    begin();
+    $("#line-book").click();
+    const handle = dialog().querySelector(":scope > .sheet-handle");
+    assert.ok(handle, "the handle, first in the dialog");
+    assert.equal(handle.getAttribute("aria-hidden"), "true", "for the eye alone");
+    // A finger moving 10px each 40ms: slower than a flick.
+    const drag = async (el, dy) => {
+      const at = (type, y) => el.dispatchEvent(new window.PointerEvent(type, { bubbles: true, pointerId: 1, pointerType: "touch", clientY: y }));
+      at("pointerdown", 100);
+      for (let y = 10; y <= dy; y += 10) {
+        await settle(40);
+        at("pointermove", 100 + y);
+      }
+      await settle(40);
+      at("pointerup", 100 + dy);
+      await settle(20);
+    };
+    await drag(handle, 30);
+    assert.equal(dialog().open, true, "a short drag comes back");
+    await drag(handle, 120);
+    assert.equal(dialog().open, false, "a long one closes it");
+    assert.equal(focusedId(), "line-book", "focus goes back to what opened it");
+    assert.equal(dialog().querySelectorAll(".sheet-handle").length, 1, "one handle, however often it opens");
+    width.phone = false;
+    $("#line-book").click();
+    await drag(handle, 120);
+    assert.equal(dialog().open, true, "the panel, from 700px, stays");
+    key(document.activeElement, "Escape");
+  } finally {
+    window.matchMedia = real;
+  }
+  const css = read("src/styles/picker.css");
+  assert.match(css, /\.picker-dialog > \.sheet-handle \{\s*display: none;/, "the panel shows no handle");
+  assert.match(css, /@media \(max-width: 699px\) \{[\s\S]*\.picker-dialog > \.sheet-handle \{\s*display: flex;/, "the sheet does");
+});
+
 test("Tab stays inside: from the last stop to the field, and back (FP-02)", () => {
   page();
   begin();

@@ -497,6 +497,35 @@ test("it closes on its ×, on Escape, on a press on the dimmed page, and a frame
     close.click();
   }));
 
+test("a finger drags the sheet down by its handle or its head to close it, as every sheet (Q175)", () =>
+  withSheet({}, async ({ sheet, headerMenu }) => {
+    const handle = sheet.querySelector(".menu-sheet__panel > .sheet-handle");
+    assert.ok(handle, "the handle, the panel's top");
+    assert.equal(handle.getAttribute("aria-hidden"), "true", "for the eye alone: a keyboard has the × and Escape");
+    assert.equal(handle.nextElementSibling?.classList.contains("menu-sheet__head"), true, "above the head");
+    // A finger moving 10px each 40ms: slower than a flick.
+    const drag = async (el, dy) => {
+      const at = (type, y) => el.dispatchEvent(new window.PointerEvent(type, { bubbles: true, pointerId: 1, pointerType: "touch", clientY: y }));
+      at("pointerdown", 100);
+      for (let y = 10; y <= dy; y += 10) {
+        await settle(40);
+        at("pointermove", 100 + y);
+      }
+      await settle(40);
+      at("pointerup", 100 + dy);
+    };
+    headerMenu.click();
+    await drag(handle, 30);
+    assert.equal(sheet.open, true, "a short drag comes back");
+    assert.equal(sheet.style.transform, "", "to where it was");
+    await drag(sheet.querySelector(".menu-sheet__head"), 120);
+    await settle(250);
+    assert.equal(sheet.open, false, "a long one by the head closes it, after its travel");
+    assert.equal(document.activeElement === headerMenu, true, "focus goes back to the button that opened it");
+    assert.match(headerCss, /\.menu-sheet\[open\]\.menu-sheet--sliding \{\s*transition: none;/);
+    assert.match(headerCss, /\.menu-sheet__head \{[^}]*touch-action: none;/, "the head is the finger's, not the page's scroll");
+  }));
+
 test("Tab stays inside the sheet, and a page brought back whole finds it closed", () =>
   withSheet({}, ({ sheet, close, headerMenu }) => {
     headerMenu.click();

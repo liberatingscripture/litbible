@@ -275,6 +275,12 @@ html[data-font="dyslexic"] .picker {
   background: transparent;
 }
 
+/* The handle passage-picker.js gives the dialog is the phone's sheet's
+   (below); the panel has none. */
+.picker-dialog > .sheet-handle {
+  display: none;
+}
+
 @media (min-width: 700px) {
   .picker-dialog[open] {
     animation: picker-in var(--dur-quick) var(--ease);
@@ -334,6 +340,35 @@ html:has(.picker-dialog[open]) {
     .picker-dialog[open] {
       transform: translateY(100%);
     }
+  }
+
+  /* The handle every sheet has (global.css's .sheet-handle) is its top,
+     and stays there as it scrolls, so the picker needs no room above it.
+     A finger on the handle or the field's row moves the sheet with no
+     transition; let go past the point of closing, it finishes its travel
+     at the leaving speed (passage-picker.js, bottom-sheet.js; Q175). */
+  .picker-dialog > .sheet-handle {
+    display: flex;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--color-float);
+  }
+
+  .picker-dialog > .picker {
+    padding-top: 0;
+  }
+
+  .picker-dialog .picker__top {
+    touch-action: none;
+  }
+
+  .picker-dialog[open].picker-dialog--sliding {
+    transition: none;
+  }
+
+  .picker-dialog[open].picker-dialog--leaving {
+    transition: transform var(--dur-large-out) var(--ease);
   }
 
   .picker-dialog::backdrop {

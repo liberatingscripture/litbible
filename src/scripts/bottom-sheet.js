@@ -1,6 +1,6 @@
 // src/scripts/bottom-sheet.js
 //
-// What the reading page's sheets share (SITE-FEATHERBOA.md, "The phone" and
+// What the phone's sheets share (SITE-FEATHERBOA.md, "The phone" and
 // "Motion": a sheet travels its full height at the Large speed while the
 // page dims behind it; PH-21, MO-04). Two kinds of sheet use it:
 //
@@ -11,7 +11,9 @@
 //   takes no taps: a tap on the page closes them as a press elsewhere closes
 //   every panel.
 // - go-deeper-sheet.js's sheet, a modal <dialog> whose own ::backdrop is its
-//   dim, as the menu sheet's is (header.css).
+//   dim, as the menu sheet's (header-menus.js) and the passage picker's
+//   (passage-picker.js) are; those two take the handle and the drag alone
+//   (Q175).
 //
 // Both have a handle a finger drags (`dragSheet`); a keyboard has the
 // sheet's × and Escape instead, so the handle is drawn for the eye alone.

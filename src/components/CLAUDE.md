@@ -29,7 +29,11 @@ introduction on a phone has the phone's two bars instead
   before, FP-15), which `placeOf` counts as a Read page (`readPage`, row
   and name "Books"). Study's menu has no Help row since Phase 9c
   (HD-09, Q25): help is the sidebar's, and /study/help marks Study with no
-  row (`STUDY_PAGES`).
+  row (`STUDY_PAGES`). Under its rows it offers "Take the tour," the
+  notebook tour Home's Study panel offers, to a first-time visitor (NX-22,
+  Q26): drawn hidden with `data-tour-offer` (an offer, not a place, so
+  not in `places.mjs`), and shown by `src/scripts/tour-offer.js`, which
+  loads the rule by a dynamic import with the preview on.
 - **The header** (`SiteHeader.astro`, `header.css`): "LIT Bible" always
   (HD-10; a visually hidden tail names the translation in full, and every
   `<title>` keeps the full name, HD-11). The places are the kit's tabs; the
@@ -97,8 +101,9 @@ introduction on a phone has the phone's two bars instead
   the window's foot for every "Menu" button (the header's, narrower than the
   full header, and the phone bar's), no wider than the text column. A modal `<dialog>` titled "Menu"
   with its ×: the page behind dims and goes inert, focus moves to the × and
-  stays inside, and Escape, a tap on the dimmed page, the ×, or one of its
-  links closes it and gives focus back to the button that opened it. Its
+  stays inside, and Escape, a tap on the dimmed page, the ×, one of its
+  links, or a finger dragging it down by its handle or its head (Q175)
+  closes it and gives focus back to the button that opened it. Its
   groups are the places, Read and Learn down the left and About down the
   right (Study a third column only where the header shows it), the place
   the page is in underlined in LIT Green and the page's row on; then Search
@@ -245,7 +250,8 @@ three places**: /read, the Read page with the books, where it is the page
 line, so a chapter picked opens where the grid was (BVJ, Checkpoint A,
 Q169; `read.astro` prefetches a chapter on intent); a panel hanging from
 what opened it, from 700px, at Quick speed; and a sheet rising nearly to the
-top under 700px, at Large speed (`picker.css`). The panel and the sheet are
+top under 700px, at Large speed, with the phone's sheets' handle, by which or
+by the field's row a finger drags it down to close it (Q175; `picker.css`). The panel and the sheet are
 one modal `<dialog>` that `Layout.astro` draws, closed, on every page but
 /read (`pickerInPage`), Study's included (queue Q246), so G works anywhere. **Its picker
 waits in a `<template>`** that the first opening puts in place, so a page

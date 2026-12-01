@@ -16,8 +16,10 @@
 //   makes it a button) opens it as a modal <dialog>, so the page behind goes
 //   inert and dims and focus stays inside. Escape, a tap outside it, its ×,
 //   or following one of its links closes it, and focus goes back to the
-//   button that opened it. Its Study group shows only where the header
-//   shows Study (header.css), so its news counts only there too;
+//   button that opened it. A finger drags it down by its handle or its head
+//   to close it, as every sheet (bottom-sheet.js; Q175). Its Study group
+//   shows only where the header shows Study (header.css), so its news
+//   counts only there too;
 // - the news marks (src/lib/news.mjs; NX-26, HD-31): a dot on each place
 //   holding news this browser hasn't seen, "New" beside each such row, and
 //   "See what's new →" at the menu's foot, in the header's menus and the
@@ -32,6 +34,7 @@
 // beside Aa is desk/account/header-entry.js's.
 
 import { NEWS, SEEN_KEY, dayOf, liveNews, markedPlaces, markedRows, parseSeen, seenAfterOpening } from "../lib/news.mjs";
+import { dragSheet, sheetHandle } from "./bottom-sheet.js";
 import { asButton } from "./link-button.js";
 
 /** The width from which the header shows Study, with the Study preview on
@@ -256,6 +259,23 @@ export function start({
     }
 
     sheet.addEventListener("close", () => sheet.open || closed(), { signal });
+
+    // The handle every sheet has, at its top, and a finger's drag by it or
+    // the head: down past a quarter of its height, or flicked, the sheet
+    // goes, finishing its travel; less, and it comes back (Q175). A
+    // keyboard has the × and Escape, so the handle is for the eye alone.
+    const panel = sheet.querySelector(".menu-sheet__panel");
+    let handle = panel?.querySelector(":scope > .sheet-handle") ?? null;
+    if (panel && !handle) {
+      handle = sheetHandle();
+      panel.prepend(handle);
+    }
+    dragSheet(sheet, [handle, sheet.querySelector(".menu-sheet__head")], {
+      onClose: () => closeSheet(),
+      draggingClass: "menu-sheet--sliding",
+      leavingClass: "menu-sheet--leaving",
+      signal,
+    });
 
     sheet.addEventListener(
       "click",

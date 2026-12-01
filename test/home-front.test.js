@@ -14,7 +14,7 @@ const bare = (s) => s.replace(/^\s*\/\/.*$/gm, "");
 const page = bare(read("src/pages/index.astro"));
 const css = read("src/styles/pages/home.css");
 const cont = bare(read("src/components/ContinueReading.astro"));
-const studyJs = read("src/scripts/home-study.js");
+const studyJs = read("src/scripts/tour-offer.js");
 
 test("one filled button, and no green band", () => {
   assert.equal((page.match(/kit-btn--filled/g) ?? []).length, 2, "Read John 1 and the launch band's, which is off");
@@ -100,7 +100,7 @@ test("Latest change is the newest release note's date and places, then Release N
 test("the Study panel draws only with the preview, and its tour only for a first-time visitor", () => {
   assert.match(css, /\.home-panel--study \{\s*display: none;/);
   assert.match(css, /html\[data-desk="on"\] \.home-panel--study \{\s*display: flex;/);
-  assert.match(page, /data-home-tour hidden/);
+  assert.match(page, /data-tour-offer hidden/);
   assert.match(studyJs, /import\("\.\.\/lib\/desk-first-use\.mjs"\)/);
   assert.match(studyJs, /startHereShown\(raw\)/);
   assert.doesNotMatch(studyJs, /^import /m);

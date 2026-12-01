@@ -41,7 +41,9 @@ From the root's project tree.
                      #   a Search tab);
                      #   header-menus, the header's Learn, Study, and
                      #   About menus, the menu sheet every "Menu" opens,
-                     #   and their news marks; place-list, the place's
+                     #   and their news marks; tour-offer, the Study
+                     #   menu's and Home's "Take the tour" for a
+                     #   first-time visitor; place-list, the place's
                      #   list in the line on a page in Learn or About
                      #   ("About ▾"), with the menus' keys, imports
                      #   nothing (`src/components/CLAUDE.md`); phone-bars, a phone's two
@@ -410,7 +412,8 @@ Under 700px (`PHONE_QUERY`) a verse menu a finger opens and every panel of
 text (a footnote, a key term's card, a reference preview) is a sheet rising
 from the window's foot (`lit-panel.js`), and so is Go deeper's
 (`go-deeper-sheet.js`); the menu sheet and the passage picker's are the same
-family (`src/styles/CLAUDE.md`). What they share is `bottom-sheet.js`:
+family (`src/styles/CLAUDE.md`), with the same handle and drag since Q175.
+What they share is `bottom-sheet.js`:
 
 - **A handle and a finger's drag** (`sheetHandle`, `dragSheet`): down past
   a quarter of its height, or flicked, a sheet goes, finishing its travel;

@@ -149,8 +149,10 @@ the old page had them. Rules:
    `--focus-ring`) so a kit button draws white on color. "Ways to read"
    left at Checkpoint A (BVJ, Q162). The Study panel is `display: none` unless
    `html[data-desk="on"]`; its "Take the tour" appears from
-   `src/scripts/home-study.js`, which loads the Notebook panel's rule
-   (`startHereShown`) by a dynamic import, only with the preview on.
+   `src/scripts/tour-offer.js`, which loads the Notebook panel's rule
+   (`startHereShown`) by a dynamic import, only with the preview on. The
+   header loads it on every page, and it shows the header's Study menu's
+   "Take the tour" by the same rule (NX-22, Q26).
 
 ## The license page (`license.astro`)
 
