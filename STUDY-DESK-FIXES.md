@@ -5923,7 +5923,21 @@ wording (E202).
   commit. Its paper now follows the screen, which knowingly reverses E222
   ("Type"), so the questions above about what still names Fraunces are
   settled by that; the rest stand, with Featherboa's list as the choices.
-  Status: open, deferred.
+  **Closed by option C** (BVJ, 2026-11-30, that evening; Featherboa's queue
+  Q391, in `SITE-FEATHERBOA-BUILD.md`): weighing it, BVJ asked whether to
+  cut the Font group instead (“It doesn't make sense to have the fonts
+  mismatched. Font styling should stay, but with only one font option.”),
+  or keep “two options, for headings and body text typed into the fields,”
+  and chose “Option C, naming them as Heading and Paragraph, Body, or Body
+  Text (recommendation?)”. Style's Font group is now the sheet's own two
+  faces, “Body text” (the default, Source Sans 3) and “Heading”
+  (`display`, Fraunces), so every face on a sheet is one the Sheets
+  already draw their own words and headings in, and a choice of faces for
+  the sheet would have nothing left to choose. `serif` and `atkinson`
+  left the format's set, and Literata the site (47b4b695); “Body text” was
+  Claude's pick of BVJ's three names (queue Q394). A serif could come back
+  as a choice for the whole sheet, since the set may grow. Status: closed
+  by option C.
 - **E225, wish: the site offers to install itself as an app from the address
   bar, on a computer only.** BVJ, 2026-11-22. Chrome's menu item “Install page
   as app” already works on any page, but it installs the page the reader was
@@ -5957,7 +5971,19 @@ wording (E202).
   in the same change to say there are two and why, and `public/CLAUDE.md` if
   anything there changes. **Still wanted with Featherboa** (BVJ,
   2026-11-30); Featherboa's build (PR #736) takes it after Study's opening
-  commit. Status: open.
+  commit. **Built** (615d47e9): `public/app.webmanifest` (standalone, the
+  whole site, opening at Home, with Featherboa's paper behind the window)
+  and `src/scripts/install-offer.js`, which after load points a
+  computer's manifest link at it. It tells a computer by Study's own test
+  (`isAppPlatform`), not the pointer and width named above (queue Q392),
+  so an iPhone, an iPad, and an Android tablet in desktop mode keep the
+  site's manifest, which Chrome won't install. Headless Chrome finds a
+  computer's Home and John 3 installable with no errors; the address bar's
+  icon itself is for BVJ to see in desktop Chrome at Checkpoint B. No
+  `shortcuts` yet (queue Q393). The manifest note in
+  `src/styles/CLAUDE.md` now says there are two and why, and
+  `src/scripts/CLAUDE.md`'s module map names the script; nothing in
+  `public/CLAUDE.md` changed. Status: done.
 - **E226, bug: the site's menu button disappears on /desk between 760px and
   1100px.** BVJ, 2026-11-22, found while looking at the installed window
   (about 900px wide): the button that opens the side tray menu is there at

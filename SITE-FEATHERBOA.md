@@ -75,7 +75,7 @@ face, is out: it is a serif (BVJ had taken it for a sans).
 | Hebrew in sans text | Noto Sans Hebrew | the same |
 | Greek and Hebrew in Fraunces | Cardo | the same |
 | Paper (printing a chapter, an introduction, or a Read View book; handouts; a sheet's paper copy; its slides) and the verse image | **The same as the screen**: Fraunces headings, Source Sans 3 text | Crimson Text (the verse image: the verse in Crimson Text, the reference in Fraunces, the address in Inter) |
-| A sheet's serif, a leader's choice for a handout's words ("Sheets") | **Literata** | Crimson Text |
+| A sheet's serif, a leader's choice for a handout's words ("Sheets") | **Literata**, until it left with the serif (2026-11-30): a sheet's own two faces are Source Sans 3 and Fraunces | Crimson Text |
 
 What each choice carries with it:
 
@@ -2076,14 +2076,36 @@ Desk, with an idea of their own, which is open ("Where a sheet sits," below).
   3's, it has the Greek with its accents (Crimson Text has none, so a Greek
   word falls back to another face), and one variable file serves every
   size. A leader chooses it for their own handout; the site's own reading
-  face stays sans ("Type").
+  face stays sans ("Type"). Superseded on 2026-11-30: Style's fonts are the
+  sheet's own two (below).
 - **"Sans" (Inter) and "Handwriting" (Playpen Sans) leave the format's
   set**, since those faces leave the site and nothing outside it reads them
   (BVJ: “The apps haven't built anything with sheets yet, so no need to keep
   anything for the apps' sake”). A stored one, which only the preview's
-  sheets can hold, shows in the default face. "Serif" is drawn in Literata.
-  This changes the set in `STUDY-DESK-FORMAT.md` ("can grow later … but
-  never shrink") when it is built.
+  sheets can hold, shows in the default face. "Serif" is drawn in Literata
+  (until it left too, below). This changes the set in
+  `STUDY-DESK-FORMAT.md` ("can grow later … but never shrink") when it is
+  built.
+- **Style's fonts are the sheet's own two, “Body text” and “Heading”**
+  (BVJ, 2026-11-30, that evening; `STUDY-DESK-FIXES.md`, E223; the plan's
+  queue Q391, option C). E223 asked for a leader's choice of faces for a
+  sheet's headings and for the words the Sheets draw themselves. BVJ
+  weighed cutting it with the Font group: “It doesn't make sense to have
+  the fonts mismatched. Font styling should stay, but with only one font
+  option,” then “Or, I suppose it could be two options, for headings and
+  body text typed into the fields,” and chose “Option C, naming them as
+  Heading and Paragraph, Body, or Body Text (recommendation?)”. So the Font
+  group is the default (no attribute, Source Sans 3, “Body text”) and
+  `display` (Fraunces, “Heading”), each drawn in its face, and every face
+  on a sheet is one the Sheets already set their own words and headings
+  in, which leaves E223 nothing to choose. “Body text” is Claude's pick of
+  the three: “Paragraph” is already the Paragraph style menu's name and
+  its first line, and “Body” alone reads as printers' jargon. `serif` and
+  `atkinson` leave the format's set as "Sans" and "Handwriting" did, a
+  second shrink before any app read a sheet (`STUDY-DESK-FORMAT.md`,
+  “Formatted text”), with one note for BDR to confirm, and Literata leaves
+  the site. A serif could return as a choice for the whole sheet, since
+  the set may grow.
 
 ### Names
 
@@ -2152,8 +2174,8 @@ things make the phone's viewer easy to miss when it is built:
 
 - **It loads only `desk-sheet-view.css`, never `desk.css`**
   (`src/scripts/desk/sheets/CLAUDE.md`, rule 21), so every Featherboa rule
-  it needs goes there too, with the faces it uses (Literata among them),
-  and its test holds them.
+  it needs goes there too, with the faces it uses (Literata among them,
+  until it left with a sheet's serif), and its test holds them.
 - **It must work at its floor, Safari 16.4** (the same rule), so a newer
   CSS feature in Featherboa's look needs a fallback there.
 

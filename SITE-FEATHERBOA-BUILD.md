@@ -821,10 +821,11 @@ time (14a, b181c26c); Study's opening (14b, 9a2057bc), the phase's last
 commit; its record in the commit after (queue Q384 to Q391). Two wishes
 BVJ relayed that evening (`STUDY-DESK-FIXES.md`) follow the opening, in
 commits that touch none of its lines so its revert stays clean: E225, the
-site's own install offer on a computer, and E223, a sheet's own fonts for
-its headings and the words the Sheets draw, which waits as blocking on
-BVJ's choice between a field on the sheet record and fewer fonts in Style
-(Q391). E217, Greek passages on a sheet, waits for Version 2 (BVJ,
+site's own install offer on a computer (615d47e9; queue Q392, Q393), and
+E223, a sheet's own fonts, which BVJ settled with fewer fonts in Style
+(Q391, option C): its Font group is the sheet's own two, “Body text” and
+“Heading,” and Literata left the site (47b4b695; queue Q394). E217, Greek
+passages on a sheet, waits for Version 2 (BVJ,
 2026-11-30: “I think the Greek on sheets can wait until V2.”).
 
 ### Checkpoint B: the whole build
@@ -835,6 +836,11 @@ BVJ's choice between a field on the sheet record and fewer fonts in Style
   header on /study at 759, 760, 900, 1100, and 1101px, in the default face
   and OpenDyslexic, where Study runs and where it couldn't start, with one
   way to the site's menu at every width.
+- **E225 in desktop Chrome** (`STUDY-DESK-FIXES.md`, E225; headless
+  Chrome can't show it): the address bar's install icon on a computer, on
+  Home and on a chapter; none on a phone or a tablet; the installed window
+  opening at Home and keeping every page of the site inside it, with no
+  bar saying a page is out of scope.
 - The docs: each area file's Featherboa notes turned into rules; the root
   `CLAUDE.md`'s "Chapter View and Read View" convention replaced by the
   Read page's; the README; `SITE-FEATHERBOA.md` saying "Built" under each
@@ -4691,31 +4697,31 @@ Entered by the run:
   reader who hasn't opened the menu. Other choice: it stays the whole set
   time, seen or not. Recommendation: as built, since a mark that stays
   after it is read becomes noise.
-- **Q391. A sheet's fonts** (E223; **blocking**: the record format, a
-  hard stop but for Style's two fonts leaving). E223 asks for a leader's
-  choice of font for a sheet's headings and for the words the Sheets draw
-  themselves (its title, a passage's reference, “Key terms,” “Answer key,”
-  the tags, a blank's hint, verse numbers, footnotes, and the credit line),
-  which Featherboa sets in Fraunces and Source Sans 3. Style's Font group
-  gives the leader's own words Literata, Fraunces, or Atkinson Next, so a
-  sheet can mix faces; a named font reaches the screen (where a face the
-  reader chose in the Display tray wins) and the paper, never Copy or the
-  saved files. BVJ, 2026-11-30, that evening, asked for the proposal and
-  weighed cutting E223 with the Font group (“It doesn't make sense to have
-  the fonts mismatched. Font styling should stay, but with only one font
-  option.”), or “two options, for headings and body text typed into the
-  fields.” Three ways: (A) E223 as asked, an optional `faces` on the
-  sheet, `{ headings, text }`, each one of Style's names or absent for
-  the default, reaching the screen, the paper, present mode, the slides,
-  Copy, and the files: a new field in the shared format for BDR to
-  confirm, the apps drawing four faces to show and print a sheet as the
-  website does, and the Font group still letting a span differ; (B) no
+- **Q391. A sheet's fonts** (E223; was blocking: the record format, a hard
+  stop but for Style's two fonts leaving; **answered**). E223 asks for a
+  leader's choice of font for a sheet's headings and for the words the
+  Sheets draw themselves (its title, a passage's reference, “Key terms,”
+  “Answer key,” the tags, a blank's hint, verse numbers, footnotes, and
+  the credit line), which Featherboa sets in Fraunces and Source Sans 3.
+  Style's Font group gives the leader's own words Literata, Fraunces, or
+  Atkinson Next, so a sheet can mix faces; a named font reaches the screen
+  (where a face the reader chose in the Display tray wins) and the paper,
+  never Copy or the saved files. BVJ, 2026-11-30, that evening, asked for
+  the proposal and weighed cutting E223 with the Font group (“It doesn't
+  make sense to have the fonts mismatched. Font styling should stay, but
+  with only one font option.”), or “two options, for headings and body
+  text typed into the fields.” Three ways: (A) E223 as asked, an optional
+  `faces` on the sheet, `{ headings, text }`, each one of Style's names or
+  absent for the default, reaching the screen, the paper, present mode,
+  the slides, Copy, and the files: a new field in the shared format for
+  BDR to confirm, the apps drawing four faces to show and print a sheet as
+  the website does, and the Font group still letting a span differ; (B) no
   Font group, `data-font` leaving the set, every sheet in Fraunces and
   Source Sans 3, and Literata leaving the site; (C) two choices, the
-  sheet's own faces: the default (Source Sans 3) and `display`
-  (Fraunces), with `serif` and `atkinson` leaving the set and Literata
-  the site, so every face on a sheet is one it already uses. B and C
-  shrink the set a second time, which only this side of the merge allows
+  sheet's own faces: the default (Source Sans 3) and `display` (Fraunces),
+  with `serif` and `atkinson` leaving the set and Literata the site, so
+  every face on a sheet is one it already uses. B and C shrink the set a
+  second time, which only this side of the merge allows
   (`STUDY-DESK-FORMAT.md`, “Formatted text”: “From here the set only
   grows”), with a `STUDY-DESK-FOR-THE-APPS.md` entry for BDR to confirm,
   as the first shrink had; a stored name outside the set shows in the
@@ -4724,6 +4730,38 @@ Entered by the run:
   E223 (a sheet-wide choice would have nothing left to choose), its two
   labels by job (“Body text,” “Heading”) or by face as now; a serif could
   return later as a sheet-wide choice, since the set may grow.
+  **Answered** (BVJ, 2026-11-30, that evening): “Option C, naming them as
+  Heading and Paragraph, Body, or Body Text (recommendation?)”. Built
+  (47b4b695) with “Heading” and “Body text” (Q394). BVJ's choice widens the
+  hard stop's one exception to the record format to `serif` and
+  `atkinson`, under the same `STUDY-DESK-FOR-THE-APPS.md` entry.
+- **Q392. How E225 tells a computer** (E225; `src/scripts/install-offer.js`).
+  E225's plan named a mouse (`(pointer: fine)`) and a width of 768px or
+  more. The offer uses Study's own test instead (`isAppPlatform`,
+  `src/lib/app-platform.mjs`, which the pre-paint script repeats), so
+  the install offer and Study agree on what a computer is: a touch screen
+  on a browser that reports a Mac or Linux is a tablet, a Chromebook stays
+  a computer, and a narrow window on a computer is still offered it (an
+  installed window can be resized anyway). Other choice: the plan's
+  pointer and width, which would offer it to an iPad with a trackpad and
+  withhold it from a narrow desktop window. Recommendation: as built.
+- **Q393. A shortcut to Study in the installed app's menu** (E225, its
+  open question; `public/app.webmanifest`). The app's manifest has no
+  `shortcuts`, so its icon's menu offers only the browser's own lines.
+  One entry, “Study” (`/study/`), would take a reader straight there. It
+  waits because Study's opening is the commit a later staging would
+  revert, and a shortcut to a page that then showed only Study's sentence
+  and the stores would mislead. Recommendation: add it once BVJ settles
+  the staging, in a commit of its own.
+- **Q394. The name of a sheet's default font** (Q391; `STYLE_DEFAULTS`
+  in `src/scripts/desk/sheets/sheet-text.js`). BVJ offered “Paragraph,”
+  “Body,” or “Body Text” and asked for Claude's recommendation. Built as
+  “Body text,” in sentence case like every label: “Paragraph” is already
+  the Paragraph style menu's name and its first line, so two menus would
+  offer “Paragraph” for different things, and “Body” alone reads as
+  printers' jargon. In a heading, “Body text” leaves the heading's own
+  face (Fraunces), as the default did before. Other choice: either of the
+  other two. Recommendation: as built.
 
 ## Questions answered before the run
 
@@ -4960,7 +4998,9 @@ with its last commit when done; never delete a line.
   no words of their own, b181c26c; Study's opening, the phase's last
   commit, 9a2057bc, checked in headless Chrome on a computer with nothing
   stored and on an iPhone; `main` merged, e27fee1d; its record in the
-  commit after; queue Q384 to Q391, Q391 blocking)
+  commit after; queue Q384 to Q391; then E225, 615d47e9, and E223,
+  settled by Q391's option C, 47b4b695, with their record; queue Q392 to
+  Q394)
 - [ ] Checkpoint B: the whole build
 
 **Baselines** (Phase 0), from a build of `main` at `18166ff7`, gzip at
