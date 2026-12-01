@@ -6855,7 +6855,10 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      BDR's.
    - Re-measure the first stage's weight on `dist/john-3/` (14.6 KB
      gzipped on 2026-11-08), and the second's (Featherboa's Q303), at
-     Featherboa's Checkpoint B.
+     Featherboa's Checkpoint B. **Done** (2026-12-01): the first stage
+     21.3 KB, the shell 164.3 KB with its styles (about 138 KB on
+     2026-11-08), both loaded at once wherever the Read page's panes hold;
+     measured again at the launch (`SITE-FEATHERBOA-BUILD.md`, “Progress”).
    - Tag `main`'s last commit that has Read View (8c) before the change
      that retires it for everyone: BVJ's, at the merge (Featherboa's run
      pushes no tags), `main`'s tip just before it. The retirement itself

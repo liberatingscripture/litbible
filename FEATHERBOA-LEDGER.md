@@ -462,7 +462,8 @@ reader can see them, each checked when 9b to 9d draw it. Queue Q110 to Q117.
   (insert-menu.js's comment was true: `button-menu.js` exists), and the
   Sheets doc's Search tab with them (Q228). Left for Phase 11:
   `collections/collection-pane.js`'s `way.undoLayout()` and its replaced
-  and no-way notices, unused (Q319); for Phase 10, Notes' rows beside
+  and no-way notices, unused (Q319; the notices went at Checkpoint B,
+  bd8ec1fa); for Phase 10, Notes' rows beside
   their list, if BVJ takes Q223's recommendation.
 - **9e (help and words)**: done in 44096928, its calls queued Q321 to Q329:
   /study/help says what Study does now (Q271), the Layout window, Add
@@ -699,6 +700,15 @@ reader can see them, each checked when 9b to 9d draw it. Queue Q110 to Q117.
   Size's green dot, and “Typeface” (DI-01, DI-02, KT-12), 0bccfadc, with
   Q105 and Q106's leftovers (RP-38). A choice's look site-wide (BDR:
   “also site-wide”) waits on BVJ (Q398).
+- **Checkpoint B, the final audit** (2026-12-01): Study's built pages read
+  against the record, section by section: 9 differences, 31 points it
+  couldn't tell, and 110 matches. Built: Notes lists the chapter with
+  nothing to narrow it (ST-69), 77152b88; the panel's stage badge gone
+  (SU-10, SU-11, NX-24), 0abddbcb; no capitals set by a stylesheet and no
+  slanted footnote letters (CT-02, RP-06), 8b049828; arrows and a grip
+  where ↑ ↓ ⠿ stood (CT-17 to CT-19), f60dc3af; labels without articles
+  (CT-05), 0b1f00d1; a shared sheet with no prompts to type, a387d631.
+  The rest is the queue's Q402 to Q409, with notes on Q216 and Q217.
 - **Checkpoint B, what Phase 13 couldn't check**: signing in with Apple or
   Google (both off), a synced browser's status line in the three feet,
   the sheets' drags on a real phone (checked with emulated touch and in
@@ -822,7 +832,7 @@ run's best reading, entered in the plan's queue with what was done.
 | CO-05 | Deep green `#0F6B33`: what can be pressed (links, and the one filled button on a view) | 1, 2 | `test/featherboa-tokens.test.js`; links compute to deep green | built (c1bb5383, 7216b1ef) |
 | CO-06 | Sunshine `#FFD23F`: the reader's own; no longer a bar over titles | 1 | `test/featherboa-tokens.test.js` | built (c1bb5383) |
 | CO-07 | Red `#B3261E`: deleting and errors, and bookmarks | 1 | `test/featherboa-tokens.test.js` | built (c1bb5383) |
-| CO-08 | /apps' cobalt, red, and forest: the front page's feature panels only, never in reading or study | 7 | Grep: the three colors only in the home panels' rules and /apps | built (9c94eefe): the six values, by day and by night, only in `home.css`'s panels and /apps' own stylesheet; at Checkpoint B Home's panels take a suite of their own, teal, clay, and plum (BDR's note; Claude's try, Q395; 1b14c08c), so the three colors are /apps' alone |
+| CO-08 | /apps' cobalt, red, and forest: the front page's feature panels only, never in reading or study | 7 | Grep: the three colors only in the home panels' rules and /apps | built (9c94eefe): the six values, by day and by night, only in `home.css`'s panels and /apps' own stylesheet; at Checkpoint B Home's panels take a suite of their own, teal, clay, and plum (BDR's note; Claude's try, Q395; 1b14c08c), so the three colors are /apps' alone; the clay a step darker, `#7F412B`, so “Listen now” holds 4.5:1 even pressed (8c2f91b5, Q283) |
 | CO-09 | Links stay green, in the deep green (“the dark green of the proposal”) | 1 | Links on an article and a glossary entry compute to deep green, day and night | built (c1bb5383) |
 | CO-10 | No longer green: the full green sections on Home | 7 | Home at 1440 and 390 has no green section | built (9c94eefe): no green section at 1440 or 390 |
 | CO-11 | No longer green: the round arrow buttons | 2, 4 | No round green arrow button on any page | built (f47df065, 246ab483): the round arrows are gone, the line's ‹ › plain icons; no `nav-button` left in `src` (tested) |
@@ -1107,7 +1117,7 @@ run's best reading, entered in the plan's queue with what was done.
 | FP-02 | Pressing the book's name in the place line, or G as now, opens one panel | 4 | Press “John” and G at 1440 | built (246ab483), seen at 1440: John and G open one panel; G with the line scrolled away opens it centered at the window's top (Q58); since the line stays at the window's top (Q85, Checkpoint A), G hangs it under the line's book wherever the reader is (1440, the header away: 7px under the line) |
 | FP-03 | A field at the top (“book, chapter, or verse”): typing wins over picking, so “rom 8” offers “Go to Romans 8” at once and Enter goes there | 4 | `test/featherboa-picker.test.js` | built (246ab483), tested |
 | FP-04 | It is forgiving (“jn 3 16,” “1 cor 13,” “romans”) with the guesser the 404 page uses | 4 | `test/featherboa-picker.test.js` through `resolveMistypedPath` | built (246ab483), tested: `readTyping` reads the search box's jump first, then the 404 page's guesser |
-| FP-05 | “Matthew intro” offers the introduction (E123) | 4 | `test/featherboa-picker.test.js` | built (246ab483), tested; its words queued (Q56) |
+| FP-05 | “Matthew intro” offers the introduction (E123) | 4 | `test/featherboa-picker.test.js` | built (246ab483), tested; its words queued (Q56), and since Checkpoint B (a3a492dd, Q236) the row reads “Go to Matthew introduction” |
 | FP-06 | When what is typed isn't a passage, the last row is “Search for ‘forgiveness’,” and Enter runs it | 4 | Type “forgiveness”; Enter lands on /search | built (246ab483), tested |
 | FP-07 | Continue reading is its first row | 4 | After reading Romans 8, open the picker | built (246ab483): “Continue: Romans 8” first, to the verse recorded, and hidden on the page it names (Q59) |
 | FP-08 | All 27 books in canonical order, with no groups, fitting the panel with no scrolling | 4 | The panel at 1100 by 700 shows all 27 without scrolling | built (246ab483): 27 books in order, three columns of nine in a panel 640px or wider, Mark under Matthew (e6893f7e); at 1100 by 700 all 27 show without scrolling (the panel 492px tall), in the text face and OpenDyslexic (Q75); a phone's sheet takes the books and the chapters one step at a time, Release Notes at the foot of both (c777e98d; Q187) |
@@ -1468,7 +1478,7 @@ run's best reading, entered in the plan's queue with what was done.
 | SD-43 | A Sheets or Collections tab opens the last one the reader had there, or the list, and its name is a menu (another sheet, a new one, or all of them) | 11 | None; see ST-66 | superseded → ST-66 |
 | SD-44 | The sidebar, top to bottom: Notebook (its count, and a dot while there is news), Sheets (its count, the three most recent, and All sheets), Collections (the same), and Trash, with Scripture added first (ST-17) | 9 | The sidebar at 1440 | built (426417d0): Scripture with its passage, Notebook, Sheets, Collections, and Trash, with counts and the three most recent (unit-tested; Q253) |
 | SD-45 | At the sidebar's foot: “New…,” Help with “Start here” (the tour) and Feedback, the stage badge, and the line “Kept in this browser only. Back up….” | 9 | The foot at 1440 | built (426417d0): the sidebar's foot: New… and Help, the badge, and the foot line with the sync's slot (Q259) |
-| SD-46 | The sidebar folds to a strip of icons, each with its word, and the page remembers whether it is folded | 9 | Fold and reload; at 1163, three panes are about 300px each open and 360 folded | built (426417d0): it folds to 95px of icons with their words, kept after a reload; three panes at 1163 are 286px open, 333px folded (Q260, Q272, Q273) |
+| SD-46 | The sidebar folds to a strip of icons, each with its word, and the page remembers whether it is folded | 9 | Fold and reload; at 1163, three panes are about 300px each open and 360 folded | built (426417d0): it folds to 95px of icons with their words, kept after a reload; three panes at 1163 are 286px open, 333px folded (Q260, Q272, Q273); Help's icon, Lucide's circle-help, at Checkpoint B (a1125fae) |
 | SD-47 | Each of /notebook's tools goes where its subject lives, not to the account page | 10 | Covered by the table's rows below | built (b1d4a319, 664b4526): covered by SD-50, SD-51, SD-53, and SD-55; nothing went to the account page |
 | SD-48 | One kind, “Notes,” with “This chapter / Everything” at its top, serves the passage and the whole list | 10 | None; see ST-69 | superseded → ST-69 |
 | SD-49 | The list and its filters (words, kind, color, label) become Notes on “Everything,” opened by the sidebar's Notebook | 10 | None; see ST-70 | superseded → ST-70 |
@@ -1715,7 +1725,7 @@ run's best reading, entered in the plan's queue with what was done.
 | GK-41 | “Find this word ▾” takes no fifth item | 12 | The menu has four | built (6f690440): four lines |
 | GK-42 | Typed commands keep working in every field that searches the Greek | 6 | Kept: `test/greek-commands.test.js` green | built (f1a6b2af): `test/greek-commands.test.js` green |
 | GK-43 | The field's placeholder keeps its example (“Try πίστις.gen or *.aor.impv”) | 6 | Kept: the placeholder | built (f1a6b2af): the placeholder kept |
-| GK-44 | It is called “Build a search” (not “Search commands” or “Advanced search”): the link reads “Build a search…,” the window carries the name as its title, and the commands sit under a heading of their own inside it | 6 | `test/greek-commands-ui.test.js` rewritten | /search's and the tray's built (f1a6b2af): the link reads “Build a search…,” the window's title is “Build a search,” the commands sit under “Examples and all commands” (`test/desk-commands-window.test.js` holds the link's name; `greek-commands-ui.test.js` covers the window's pure pieces, unchanged); Study's Search tab built (e8b548d2): the link opens the same window (Q234: after a failed Greek search it opens unfiltered) |
+| GK-44 | It is called “Build a search” (not “Search commands” or “Advanced search”): the link reads “Build a search…,” the window carries the name as its title, and the commands sit under a heading of their own inside it | 6 | `test/greek-commands-ui.test.js` rewritten | /search's and the tray's built (f1a6b2af): the link reads “Build a search…,” the window's title is “Build a search,” the commands sit under “Examples and all commands” (`test/desk-commands-window.test.js` holds the link's name; `greek-commands-ui.test.js` covers the window's pure pieces, unchanged); Study's Search tab built (e8b548d2): the link opens the same window, and since Checkpoint B after a failed search at the command its message names, as /search's does (a3a492dd, Q234) |
 
 ## First visit, signing in, and sync (AC)
 

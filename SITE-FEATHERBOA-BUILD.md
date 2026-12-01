@@ -1350,6 +1350,10 @@ Entered by the run:
   **Checkpoint A** (BVJ, 2026-11-28): “Nothing actually happens when I
   hover over the Sign in button if that’s what you’re talking about.” Still
   open: Claude answers BVJ separately, and the entry waits for the reply.
+  Answered at Checkpoint B: the tooltip is on “Account ▾,” which takes
+  Sign in's place once a browser is signed in, and none of BVJ's has been,
+  since accounts aren't open; it shows “Account,” the button's own word.
+  Recommendation unchanged.
 - **Q29. The account entry shows from 700px** (HD-12). It showed from
   760px; the full header now starts at 700px, and the entry comes with it.
   In OpenDyslexic, from 700 to 899px, it sits in the phone's row.
@@ -2377,6 +2381,11 @@ Entered by the run:
   large’ when using OpenDyslexic. It already enlarges itself by design.
   Thoughts?” Open: Claude answers it separately (“Open” in
   `SITE-FEATHERBOA.md`).
+  Answered at Checkpoint B: keep Extra large in OpenDyslexic, since a
+  reader who picks both chose both. At Extra large, 45 of its characters
+  are 901 pixels wide, so in a narrower window the Notebook floats over
+  the line ends, and nothing breaks. Other choice: Extra large drawn
+  unavailable in OpenDyslexic with its reason under it, as Justify is.
 - **Q147. The undo bar with the Notebook closed** (BS-15). The bar centered
   on the window, about 50 pixels off the text's center. Meanwhile: built
   in Checkpoint A's fixes (dce4228c): it centers on the text, the Notebook
@@ -2823,6 +2832,8 @@ Entered by the run:
   pixels short, so it keeps “Get app” (afe4ba53). **Open again, for
   Checkpoint B**: the banner's gaps at 8 in place of 12 make room for “Get
   the app”; or the banner keeps “Get app.”
+  Put to BVJ at Checkpoint B. Recommendation: the gaps at 8, so the
+  button has one name everywhere.
 - **Q182. The front page's name in three links** (CT-01, CT-04, CT-05).
   The 404 says “Go to the home page,” and the two thank-you pages “Back to
   the homepage,” as on `main`; the header names its way there “Home”
@@ -3659,6 +3670,12 @@ Entered by the run:
   the panes. Recommendation: measure the two stages again at Checkpoint B
   and at the launch (LG6-4's figures; `STUDY-DESK.md`, Phase 6, "At
   launch").
+  Measured at Checkpoint B (2026-12-01; `dist/john-3/`, gzip at level 9,
+  static imports beyond the page's own): the first stage 21.3 KB in 13
+  modules (14.6 KB on 2026-11-08), and the shell 164.3 KB in 36, its
+  styles included (about 138 KB then). Where the panes hold, a chapter's
+  page loads both at once: 317.2 KB with its HTML, stylesheets, and
+  scripts (“Progress,” the baselines). Again at the launch.
 - **Q304. The rail lists all of About's pages** (Phase 9f; HD-42, HD-43;
   Fable's question). The rail on The LIT, Commitments, License, and The
   Collective lists every row of About's menu (Apps, Release Notes,
@@ -4310,6 +4327,9 @@ Entered by the run:
   sheet file (.md),” by CT-05; or Import in More alone. Recommendation:
   “Import sheet file” and “Export sheet file (.md),” CT-05 being the later
   and general rule.
+  Built at Checkpoint B (0b1f00d1), where the audit found the articles
+  against CT-05 with the other labels; BVJ's own names come back if BVJ
+  says.
 - **Q360. The paper's parts on Study's page** (SH-06, SH-35; c0e79082;
   `sheet-page-paper.js`, `desk-sheet-leaks.mjs`). With Edit and Preview
   gone, the page being edited shows what its paper prints. Meanwhile: each
@@ -5229,11 +5249,19 @@ with its last commit when done; never delete a line.
   commit after; queue Q384 to Q391; then E225, 615d47e9, and E223,
   settled by Q391's option C, 47b4b695, with their record; queue Q392 to
   Q394)
-- [ ] Checkpoint B: the whole build (the fonts trimmed to what is used,
+- [x] Checkpoint B: the whole build (the fonts trimmed to what is used,
   f439f4f9; the README, 6f1a2126; the code Study no longer reaches,
   33f96abe; BDR's notes, with Q105 and Q106's leftovers: the Display tray,
   0bccfadc, the footer's app marks, 37a7d073, and Home's panels and
-  links, 1b14c08c; E226's widths checked; queue Q395 to Q401)
+  links, 1b14c08c; E226's widths checked; queue Q395 to Q401; the
+  recommendations left for later, built: Q236 and Q234, a3a492dd, Q266,
+  0abddbcb, Q273, a1125fae, Q319, bd8ec1fa; the final audit, 9
+  differences, 31 points it couldn't tell, and 110 matches, its clear
+  misses built: capitals and slanted letters, 8b049828, Notes' filters,
+  77152b88, typed arrows and grips, f60dc3af, labels' articles, 0b1f00d1,
+  a shared sheet's prompts, a387d631, and the clay's pressed contrast,
+  8c2f91b5; queue Q402 to Q409, e95eae84; the weights measured again (the
+  baselines, “At Checkpoint B”); the queue put to BVJ)
 
 **Baselines** (Phase 0), from a build of `main` at `18166ff7`, gzip at
 level 9, a page counting its HTML, its stylesheets, and the scripts it loads
@@ -5256,6 +5284,23 @@ at once (`import`s followed, not dynamic ones):
   `#F0F0F0` on the page `#0E0E0F` 16.93, on the surface `#161617` 15.87, on
   a raised surface `#1D1D1F` 14.77; the night green `#3ABF6A` on the page
   8.12, on a raised surface 7.08.
+
+**At Checkpoint B** (2026-12-01, the branch at `e95eae84`, measured the
+same way):
+
+- **Fonts**: 25 files, 1,135,068 bytes (Fraunces 270,736 in two files,
+  Source Sans 3 225,924 in eight, OpenDyslexic 463,988, Atkinson
+  Hyperlegible Next 110,864, Cardo 51,292, Noto Sans Hebrew 12,264).
+  Preloaded: 149,888 on Home, John 3, and Study (Fraunces's and Source
+  Sans 3's Latin).
+- **Home**: 88,853 bytes (HTML 24,430; CSS 22,158 in 3 files; scripts
+  42,265 in 24 modules).
+- **John 3**: 134,760 bytes (HTML 32,183; CSS 23,916 in 4 files; scripts
+  78,661 in 39 modules). On a computer, Study's first stage adds 21,817
+  in 13 modules and its shell 168,200 in 36, Study's styles inside its
+  scripts; both load at once wherever the panes hold (Q303).
+- **Study**: 83,423 bytes (HTML 20,995; CSS 20,231 in 2 files; scripts
+  42,197 in 23 modules), its shell loading after.
 
 ## The brief for the session that builds it
 

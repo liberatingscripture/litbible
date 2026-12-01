@@ -141,7 +141,7 @@ left for proposal 3.
 | Deep green `#0F6B33` | What can be pressed: links, and the one filled button on a view |
 | Sunshine `#FFD23F` | The reader's own. No longer a bar over titles. The proposal names highlights, notes, and bookmarks, but bookmarks stay red and the note icons keep their own colors (below) |
 | Red `#B3261E` | Deleting and errors, and bookmarks (below) |
-| /apps' cobalt, red, and forest | Front-page feature panels only, never in reading or study |
+| /apps' cobalt, red, and forest | Front-page feature panels only, never in reading or study. On Home, Claude's try from BDR's note is teal, clay, and plum until BVJ judges (the queue, Q395) |
 
 - **Links stay green, in deep green** (BVJ: “Links should stay green,” “the
   dark green of the proposal”).
@@ -3083,7 +3083,8 @@ a section above, this one holds.
   “left aligned”** (BVJ, Q106: “It should be disabled visibly. It’s left
   aligned, not ‘ragged.’”). **The Display tray's group headings are set
   apart from its controls** (Q105: “It’s a bit hard to tell what is a
-  heading and what is a control.”). Each to be built.
+  heading and what is a control.”). Both built at Checkpoint B (0bccfadc),
+  with BDR's notes on the tray (the queue, Q398 and Q401).
 - **/apps gets the same overhaul, and the mirror principle with the
   Liberating Scripture Collective changes.** BVJ: “You know what, /apps
   should get the same overhaul. I think most of what it will affect is
@@ -3119,18 +3120,21 @@ a section above, this one holds.
   space, and the measure"). Its served file has no old-style figures, so
   one that has them is cut (above).
 - **The phone banner's button**: “Get the app” with the banner's gaps at
-  8 in place of 12, or “Get app” (the queue, Q181).
+  8 in place of 12, or “Get app” (the queue, Q181; put to BVJ at
+  Checkpoint B).
 - **Extra large in OpenDyslexic** (BVJ, Q146: “I’m starting to wonder if it
   would be better to disable ‘extra large’ when using OpenDyslexic. It
   already enlarges itself by design. Thoughts?”). BVJ's question; Claude
-  answers it separately.
+  answered it at Checkpoint B, recommending to keep it (the queue, Q146).
 - **The footer's “Books” link** (BVJ, Q169: “I’m not sure what to do with
   the ‘books’ link in the footer; maybe leave it, maybe rename it, maybe
   remove it.”). The choices, with Claude's recommendation, are the queue's
   Q290.
 - **The account button's tooltip** (BVJ, Q28: “Nothing actually happens
   when I hover over the Sign in button if that’s what you’re talking
-  about.”). Claude answers BVJ separately.
+  about.”). Claude answered it at Checkpoint B: the tooltip is on
+  “Account ▾,” which no browser shows until accounts open (the queue,
+  Q28).
 - **Home's question and the choices to look at**: the look of the question
   (above) is for BVJ to judge at Checkpoint B, with the rest of the
   checkpoint's section B (the queue).
