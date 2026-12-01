@@ -542,7 +542,38 @@ reader can see them, each checked when 9b to 9d draw it. Queue Q110 to Q117.
   undo, since the words it went into would be joined away. Still open:
   11b moved the bar and left how the editor takes its input as it was. An
   editor that takes its input in hand can put the caret at the commit's
-  end itself.
+  end itself. Done (814f12cd), without taking the input in hand: where a
+  commit's hold took breaks out, its `beforeinput` notes the point its
+  words go in as a live range, and its `input`, which Chrome sends once
+  its own caret is placed, puts the caret after the words, only where they
+  are there and it isn't (`noteCommit`, `placeCommit` in
+  `sheet-page-layout.js`). Only the caret moves, so the words and the
+  browser's undo of them stay the browser's; a key, a composition (held at
+  `compositionstart`), and a part already held note nothing. Checked on the
+  built site in headless Chrome over CDP: with the rule stopped the caret
+  came out one short, as found; with it, it lands after a commit, an emoji,
+  several words, and a composition's, after and before the line's last
+  space, mid-line, at page 2's top, and on its first line, Ctrl+Z takes a
+  commit back exactly and Ctrl+Y puts it back once, and the breaks return
+  when focus leaves. That check needed a break inside a part, which today's
+  page never draws (the next bullet), so a style added for the run put the
+  part's editor box in block flow.
+- **A text part is never broken inside on the page** (found 2026-12-01,
+  checking the bullet above). A part's editor box is `display: flex`
+  (desk.css's `.desk-rich-editor`, since Audit 8), and the paginator enters
+  block flow alone (`enterable`, `sheet-pages.js`), so on Study's page it
+  moves a text part whole to the next page and never splits its words.
+  Paper breaks the same part between lines (nothing keeps
+  `.sheet-copy__text` whole), so where a text part crosses a page's foot
+  the page's break and the paper's differ, and a part taller than a page's
+  room runs on over page 1's foot, its number and footer, the gap between
+  the sheets, and page 2's running head: seen in headless Chrome on a new
+  sheet and on the same sheet opened again. The rules for breaks inside a
+  part (the hold, the held part's white in `desk-sheet-page.css`, the
+  caret kept at a page's top, the bullet above) wait on it. Open: let the
+  paginator into a part's words (the editor box in block flow on the page,
+  or `place` entering it), then check Q345's breaks again with a text part
+  that crosses a foot and one longer than a page.
 - **11d, a sheet's running head and footer (OS-21).** A sheet's paper
   prints its page numbers by the Sheets' rule (`pageRule` in
   `desk-sheet-copy.mjs`) and its foot once at the end (`sheetFoot`), but

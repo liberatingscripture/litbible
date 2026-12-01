@@ -370,6 +370,24 @@ build:sheet-golden`) holds the sanitizer's output byte for byte, and
 one-time rewrite rather than a refusal (DI3-6). An import and an opened share
 likewise sanitize a sheet before checking it (DI6-1). A replacement behind the `createSheetText` interface is a version 2
 item; add a cross-browser golden-file test of the ten commands it calls before it.
+**The browser keeps its own input; the page only holds the part first.** A
+key holds the part at `keydown`, a composition at `compositionstart`, but an
+input method's commit with no key (dictation, the emoji panel) only at its
+`beforeinput`, after Chrome has counted where its caret goes: the characters
+drawn before it, which taking the breaks out changes (a space that ended a
+line before a break is drawn again). So the layout notes where such a
+commit's words go in, as a live range, and on its `input` puts the caret
+after them, only where they are there and it isn't (`noteCommit`,
+`placeCommit` in `sheet-page-layout.js`). It moves the caret alone, so the
+commit's words and the browser's undo of them stay the browser's; holding
+after the commit instead would join away the text nodes that undo finds
+them by. Taking the input in hand (`preventDefault`, then `execCommand`)
+was the other way, and isn't needed for this. Today's page never breaks
+inside a part's words (FEATHERBOA-LEDGER.md, "Phase 11a: what the sheet's
+page leaves"), so the slip shows only once it does; it was checked in
+installed Chrome over CDP (`Input.insertText`, `Input.imeSetComposition`,
+Ctrl+Z and Ctrl+Y) with the part's editor box put in block flow, and
+`test/desk-sheet-page-layout-dom.test.js` plays the browser's part.
 A menu's `close()` takes the menu out of `openMenu` before removing it:
 removing the focused item fires blur, the editor's `focusout` closes menus
 too, and in the other order a second `remove()` throws before `pick()` runs,
