@@ -11,8 +11,10 @@
 // with `aria-pressed` carrying the state, as the pane lock does. The
 // thumbtack means pinning a footnote and nothing else on the desk (a pane's
 // "Stay here" is a lock). The panel's list is headed "Pinned footnotes", as
-// in the two apps; its rows keep the word "Unpin", a command on a list of
-// pinned things.
+// in the two apps; each row is the footnote's card cut short, its letter
+// (pinLetters) and reference, with the filled thumbtack, which unpins, its
+// tooltip saying so (BDR, 2026-12-01, E236; the rows said "Unpin" in words
+// until then).
 //
 // The rules (what a pin keeps, how it is found again, when it carries a change
 // notice) are src/lib/desk-footnotes.mjs and desk-change.mjs, pure and
@@ -100,6 +102,31 @@ async function listFor(where) {
   }
 }
 
+/**
+ * The letter each pin's footnote has now, by the pin's id, where its
+ * chapter's footnotes are at hand without a fetch (listNow): read from the
+ * text, never stored, as findPin finds a pin made in an app. A pin whose
+ * footnote is lost, or whose chapter isn't at hand, has none. Notes heads a
+ * pin's row with it (tab-mine.js, E236).
+ *
+ * @param {object[]} records pins; records of other kinds are skipped
+ * @returns {Map<string, string>}
+ */
+export function pinLetters(records) {
+  const letters = new Map();
+  const lists = new Map();
+  for (const r of records ?? []) {
+    if (r?.kind !== "footnotePin" || !r.bookKey || !r.chapter || typeof r.footnote !== "string") continue;
+    const where = { bookKey: r.bookKey, chapter: r.chapter };
+    const key = keyOf(where);
+    if (!lists.has(key)) lists.set(key, listNow(where));
+    const list = lists.get(key);
+    const id = list ? findPin(list, r).id : null;
+    if (id) letters.set(r.id, id.replace(/^fn-/, ""));
+  }
+  return letters;
+}
+
 /** This chapter's pins and where each is in the footnotes as the page has them. */
 async function placedPins(where) {
   if (!env || !where) return null;
@@ -161,8 +188,9 @@ async function toggle(id, label, where) {
 
 // A thumbtack in the text's own color (currentColor), so it follows the theme
 // and forced colors. One glyph for both states (E67): the stylesheet fills it
-// and tints the pill while `aria-pressed` is true.
-const ICON_PIN = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
+// and tints the pill while `aria-pressed` is true, as it always is on a
+// pinned footnote's row in Notes, where a press unpins (tab-mine.js, E236).
+export const ICON_PIN = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
   stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
   ${THUMBTACK_INNER}</svg>`;
 
@@ -421,24 +449,18 @@ export function initPins({ store, ctx, desk = false }) {
 
   // chapter-tools.js offers the popover before placing it, and so does /desk's
   // LIT pane, which names its chapter in the detail (`book`, `chapter`). The
-  // Pin button shares the line "See in footnotes" has, so the popover grows no
-  // taller.
+  // Pin button goes in the header, before the × (BDR, 2026-12-01, E235: at
+  // the right of the header's row, as both apps have it; it sat at the foot
+  // beside "In the footnotes ↓" until then), so the popover grows no taller.
   document.addEventListener("lit:footnote-actions", (e) => {
     const { panel, note, ref, book, chapter } = e.detail ?? {};
     if (!panel || !note?.id) return;
     const where = book && chapter ? { bookKey: book, chapter } : undefined;
     const button = pinButton(note.id, ref?.textContent.trim() ?? "", where);
     if (!button) return;
-    const row = document.createElement("div");
-    row.className = "desk-pin-row";
-    const jump = panel.querySelector(".lit-panel__jump");
-    if (jump) {
-      jump.replaceWith(row);
-      row.append(jump, button);
-    } else {
-      row.append(button);
-      panel.append(row);
-    }
+    const header = panel.querySelector(".lit-panel__header");
+    if (header) header.insertBefore(button, header.querySelector(".lit-panel__close"));
+    else panel.append(button);
   });
 
   // This tab's own changes and other tabs' alike, but not a place or a

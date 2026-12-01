@@ -208,6 +208,63 @@ test("a pinned footnote's link shows its note in the Footnotes tab where the pag
   }
 });
 
+test("a footnote's card takes Study's Pin at its header's right, just before the × (BDR, 2026-12-01, E235)", async () => {
+  const { footnotePanel } = await import("../src/scripts/panel-pieces.js");
+  const body = document.createElement("div");
+  body.className = "fn-body";
+  body.textContent = "The world, here the whole of it.";
+  const card = footnotePanel({ letter: "a", word: "world", ref: "John 3:16", body });
+  document.body.append(card);
+  try {
+    document.dispatchEvent(
+      new CustomEvent("lit:footnote-actions", { detail: { panel: card, note: document.getElementById("fn-a"), ref: document.getElementById("fnref-a") } }),
+    );
+    await settle(30);
+    const parts = [...card.querySelector(".lit-panel__header").children];
+    const pinAt = parts.findIndex((n) => n.matches("button[data-desk-pin]"));
+    assert.ok(pinAt > 0, "in the header, after the letter and the names");
+    assert.equal(parts.findIndex((n) => n.classList.contains("lit-panel__close")), pinAt + 1, "just before the ×");
+    assert.equal(parts[pinAt].getAttribute("aria-label"), "Pin footnote a");
+    assert.equal(card.querySelectorAll("button[data-desk-pin]").length, 1, "and nowhere else in the card");
+  } finally {
+    card.remove();
+  }
+});
+
+test("a pinned footnote's row is its card cut short, and its Pin, pressed, unpins it (BDR, 2026-12-01, E236)", async () => {
+  // Pinned from the Footnotes tab, as a reader would.
+  tabButton("footnotes").click();
+  const pinIt = await until(() => $('#deskTabpanel-footnotes li[data-fn="fn-a"] button[data-desk-pin]'), "footnote a's Pin");
+  const pinned = async () => (await store.all()).some((r) => r.kind === "footnotePin");
+  pinIt.click();
+  for (let i = 0; i < 100 && !(await pinned()); i++) await settle(10);
+  assert.equal(await pinned(), true, "the pin kept");
+  tabButton("mine").click();
+  const row = await until(() => $("#deskTabpanel-mine .desk-mine__pin-list .desk-item--pin"), "the pinned footnote's row");
+  // One line: the letter in its box, the reference, and the Pin, pressed.
+  const head = row.querySelector(".desk-item__pin-head");
+  assert.deepEqual([...head.children].map((n) => n.className.split(" ")[0]), ["lit-fn-letter", "desk-item__ref", "desk-pin"]);
+  assert.equal(head.querySelector(".lit-fn-letter").textContent, "a", "the letter, read from the page");
+  assert.equal(head.querySelector(".desk-item__ref").textContent, "John 3:16");
+  const button = head.querySelector(".desk-item__unpin");
+  assert.equal(button.getAttribute("aria-pressed"), "true", "the thumbtack filled, as a pinned footnote's Pin is");
+  assert.equal(button.getAttribute("aria-label"), "Pin footnote a on John 3:16");
+  assert.equal(button.dataset.tip, "Unpin", "its tooltip says what a press does");
+  // Nothing says it again: no kind line, no "Unpin" in words, and the count
+  // line above the list leaves it to its group's heading.
+  assert.equal(row.querySelector(".desk-item__kind"), null);
+  assert.equal(/Unpin|Pinned footnote/.test(row.textContent), false);
+  assert.equal($("#deskTabpanel-mine .desk-mine__count").hidden, true);
+  assert.equal($(".desk-mine__pins-title").textContent, "Pinned footnotes");
+  assert.match(row.querySelector(".desk-item__pin-text").textContent, /The world, here the whole of it\./);
+
+  button.click();
+  for (let i = 0; i < 100 && (await pinned()); i++) await settle(10);
+  assert.equal(await pinned(), false, "unpinned");
+  await until(() => !$("#deskTabpanel-mine .desk-mine__pin-list .desk-item--pin"), "the row gone");
+  assert.equal(await until(() => $(".desk-mine__pins")?.hidden, "the group gone with it"), true);
+});
+
 test("floating, while the panel shows the margin draws no notes; folding it gives them back and moves no text", async () => {
   assert.equal(root.hasAttribute("data-desk-shown"), true);
   assert.equal(root.getAttribute("data-desk-panel"), "open");

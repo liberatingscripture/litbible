@@ -163,6 +163,10 @@
                      #   levenshtein.mjs, selection-end.mjs (where a
                      #   mouse selection of scripture ends when the drag
                      #   finishes off the text; chapter-tools.js),
+                     #   footnote-head.mjs (what heads a footnote, E234:
+                     #   the word its letter hangs on and its verse, read
+                     #   from a chapter's HTML by the rule the Read page's
+                     #   card uses in the browser; Home's note),
                      #   verse-actions.mjs (the one list the verse menu
                      #   and the selection panel build from, with
                      #   Copy's three choices (COPY_CHOICES), and how a

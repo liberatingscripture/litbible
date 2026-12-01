@@ -29,16 +29,20 @@
 // says so, linking to the notebook page's "What's new for you" (whats-new.js).
 //
 // Pinned footnotes (pins.js) are their own group under the list, "Pinned
-// footnotes": each with its reference, the footnote as it read when pinned,
-// cut at a few lines, Unpin, and a way to it: on its own chapter the
-// Footnotes list, scrolled to and focused; anywhere else its verse's page.
-// A pin whose footnote was rewritten carries the same flag the notes do.
-// The group follows the list's scope.
+// footnotes," and the count above the list leaves them to it. Each is the
+// footnote's card cut short (BDR, 2026-12-01, E236): its letter in its box
+// where the chapter's footnotes are at hand, its reference, and the filled
+// thumbtack, which unpins, its tooltip saying so; then the footnote as it
+// read when pinned, cut at a few lines. The reference leads to it: on its
+// own chapter the Footnotes list, scrolled to and focused; anywhere else its
+// verse's page. A pin whose footnote was rewritten carries the same flag the
+// notes do. The group follows the list's scope.
 //
 // In the Notebook panel beside a chapter (`inPanel`; Featherboa's Phase 5,
 // ST-69) the tab lists the chapter in view, which follows the reader as the
 // page reads on, under "This chapter · John 4" and a link to the notebook
-// page, "All 128 in the Notebook"; a chapter holding nothing says so in one
+// page, "All 128 in the Notebook" ("Notebook" while it holds no more than
+// the tab shows, E236); a chapter holding nothing says so in one
 // sentence with "Show me how" (the tour; NX-13). On an article or the
 // glossary it starts on the notes on this page (N11), with a small choice at
 // its top that switches to everything kept; elsewhere it lists everything. An article also offers a note on the whole article here.
@@ -112,7 +116,9 @@ import { undoEntry } from "./history.js";
 import { SETTINGS_EVENT, getSetting, setSetting } from "./note-settings.js";
 import { notebookEmpty } from "../../lib/desk-first-use.mjs";
 import { createFirstVisit } from "./first-use.js";
-import { canRevealFootnote, revealFootnote, unpinRecord } from "./pins.js";
+import { ICON_PIN, canRevealFootnote, pinLetters, revealFootnote, unpinRecord } from "./pins.js";
+import { footnoteLetter } from "../panel-pieces.js";
+import { setTip } from "../tip.js";
 import { drawBookmarkLine, followBookmark, followsHere, stopFollowing } from "./bookmark-follow.js";
 import { followLinkButton, moveItHereButton } from "./bookmark-stop.js";
 import { showUndo } from "./undo-bar.js";
@@ -453,7 +459,7 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
     const records = marks.filter((r) => r.kind !== "footnotePin");
     const pins = marks.filter((r) => r.kind === "footnotePin");
     // The panel's head counts the whole notebook, as its link leads there.
-    if (inPanel) drawHead(listable(withoutSheets(liveRecords(everyRecord))).length);
+    if (inPanel) drawHead(listable(withoutSheets(liveRecords(everyRecord))).length, marks.length);
     if (headBox) headBox.hidden = welcoming;
     if (welcome) {
       welcome.el.hidden = !welcoming;
@@ -463,7 +469,7 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
     const labelsById = labelMap(everyRecord);
     const notices = store && ctx ? noticesFor([...records, ...pins]) : new Map();
     drawChanged([...records, ...pins], notices);
-    drawCount(marks);
+    drawCount(records);
     linksLine.hidden = inPanel;
 
     // In Bible order, under a heading for each chapter once there is more
@@ -485,7 +491,8 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
     drawMore(false);
     markHere();
     pinBox.hidden = pins.length === 0;
-    pinList.replaceChildren(...pins.map((r) => pinRowFor(r, notices.get(r.id), labelsById)));
+    const letters = pinLetters(pins);
+    pinList.replaceChildren(...pins.map((r) => pinRowFor(r, notices.get(r.id), labelsById, letters.get(r.id) ?? null)));
     empty.hidden = welcoming || records.length > 0 || pins.length > 0;
     empty.textContent =
       scope === "chapter"
@@ -521,7 +528,7 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
       (target ?? el.closest(".desk-panel__body") ?? el).focus({ preventScroll: false });
     }
     if (focusPin !== null) {
-      const rows = pinList.querySelectorAll(".desk-item__delete");
+      const rows = pinList.querySelectorAll(".desk-item__unpin");
       const target = rows[Math.min(focusPin, rows.length - 1)] ?? list.querySelector(".desk-item__delete");
       (target ?? el.closest(".desk-panel__body") ?? el).focus({ preventScroll: false });
     }
@@ -534,7 +541,8 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
     afterRender();
   }
 
-  // "12 notes, 4 highlights." for the list.
+  // "12 notes, 4 highlights." for the list; pinned footnotes have their
+  // group's heading under it, so the line leaves them out (E236).
   function drawCount(all) {
     countLine.hidden = all.length === 0;
     if (all.length) countLine.textContent = `${describeCounts(all)}.`;
@@ -542,15 +550,20 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
 
   /**
    * The panel's head: "This chapter · John 4," and "All 128 in the Notebook"
-   * once the notebook holds anything (`total`, the last count when not given).
+   * once the notebook holds anything (`total`, the last count when not
+   * given), or "Notebook" while it holds no more than the tab shows
+   * (`here`), where a count would only say the list's again (BDR,
+   * 2026-12-01, E236: "1 in the Notebook" over one pinned footnote).
    */
   let lastTotal = 0;
-  function drawHead(total = lastTotal) {
+  let lastHere = 0;
+  function drawHead(total = lastTotal, here = lastHere) {
     if (!inPanel) return;
     lastTotal = total;
+    lastHere = here;
     chapterName.textContent = following?.label ?? pageScope?.label ?? "";
     allLink.hidden = !store || total === 0;
-    allLink.textContent = total === 1 ? "1 in the Notebook" : `All ${total} in the Notebook`;
+    allLink.textContent = total <= here ? "Notebook" : total === 1 ? "1 in the Notebook" : `All ${total} in the Notebook`;
   }
 
   // A chapter's heading among the rows. Not a list item to a screen reader
@@ -845,16 +858,22 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
   }
 
   /**
-   * A pinned footnote's row: where it is, the footnote as pinned, a flag if
-   * it was rewritten, and Unpin. The footnote is the reader's pin, not their
-   * words, but it is still put on the page as text, never as HTML.
+   * A pinned footnote's row, the footnote's card cut short (E236): its
+   * letter in its box (`letter`, null where the chapter's footnotes aren't
+   * at hand), where it is, and the footnote's Pin, pressed, which unpins;
+   * then the footnote as pinned and a flag if it was rewritten. The footnote is the
+   * reader's pin, not their words, but it is still put on the page as text,
+   * never as HTML.
    */
-  function pinRowFor(r, notice = null, labelsById = new Map()) {
+  function pinRowFor(r, notice = null, labelsById = new Map(), letter = null) {
     const li = document.createElement("li");
     li.className = "desk-item desk-item--pin";
     li.dataset.id = r.id;
     const ref = recordReference(r);
     const href = recordHref(r);
+    const top = document.createElement("div");
+    top.className = "desk-item__pin-head";
+    if (letter) top.append(footnoteLetter(letter));
     const head = document.createElement(href ? "a" : "span");
     head.className = "desk-item__ref";
     head.textContent = ref || kindName(r.kind);
@@ -867,10 +886,19 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
         if (revealFootnote(r)) e.preventDefault();
       });
     }
-    const kind = document.createElement("span");
-    kind.className = "desk-item__kind";
-    kind.textContent = kindName(r.kind);
-    addKindGlyph(kind, r.kind);
+    // The footnote's own Pin as its card shows it pinned (E67): the filled
+    // thumbtack, pressed, named as that Pin is, so the thumbtack means
+    // pinning here too. Its tooltip says what a press does, "Unpin" (BDR's
+    // word, E236); pressed, it unpins, with the undo bar.
+    const unpin = document.createElement("button");
+    unpin.type = "button";
+    unpin.className = "desk-pin desk-pin--glyph desk-item__unpin";
+    unpin.innerHTML = ICON_PIN;
+    unpin.setAttribute("aria-pressed", "true");
+    unpin.setAttribute("aria-label", `Pin footnote${letter ? ` ${letter}` : ""}${ref ? ` on ${ref}` : ""}`);
+    setTip(unpin, "Unpin");
+    unpin.addEventListener("click", () => unpinRow(r, li));
+    top.append(head, unpin);
     const words = document.createElement("p");
     words.className = "desk-item__words desk-item__pin-text";
     words.textContent = r.footnote;
@@ -897,16 +925,9 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
       syncMore();
     });
     row.append(words, more);
-    li.append(head, kind, row);
+    li.append(top, row);
     labelsFor(li, r, ref, labelsById);
     if (notice) li.append(flagButton(r, notice, (trigger) => openPinCard(trigger, r, li)));
-    const unpin = document.createElement("button");
-    unpin.type = "button";
-    unpin.className = "desk-item__delete";
-    unpin.textContent = "Unpin";
-    unpin.setAttribute("aria-label", `Unpin footnote${ref ? ` on ${ref}` : ""}`);
-    unpin.addEventListener("click", () => unpinRow(r, li));
-    li.append(unpin);
     return li;
   }
 
@@ -922,7 +943,7 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
         if (what === "show") return;
         if (what === "delete") return render({ focusPin: index });
         await render();
-        pinList.querySelector(`[data-id="${CSS.escape(r.id)}"] .desk-item__delete`)?.focus({ preventScroll: true });
+        pinList.querySelector(`[data-id="${CSS.escape(r.id)}"] .desk-item__unpin`)?.focus({ preventScroll: true });
       },
     });
   }
@@ -932,7 +953,7 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
     const done = await unpinRecord(store, r, {
       afterUndo: async () => {
         await render();
-        pinList.querySelector(`[data-id="${CSS.escape(r.id)}"] .desk-item__delete`)?.focus();
+        pinList.querySelector(`[data-id="${CSS.escape(r.id)}"] .desk-item__unpin`)?.focus();
       },
     });
     if (done) await render({ focusPin: index });

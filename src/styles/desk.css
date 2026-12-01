@@ -2224,10 +2224,12 @@ html:has(.desk-gutter--dragging, .desk-panel__edge--dragging) {
 
 /* ── Pinned footnotes ───────────────────────────────────────────── */
 
-/* src/scripts/desk/pins.js. A Pin / Unpin button wherever a footnote is read:
-   under each note in the Footnotes list, beside "See in footnotes" in the
-   popover, and in the Notebook's "This verse" tab. Small, and in none of its
-   places does it add a line above the text. Its look is the kit's tinted
+/* src/scripts/desk/pins.js. A Pin button wherever a footnote is read: beside
+   each note in the Footnotes list, in a footnote's card at its header's right,
+   before the × (BDR, 2026-12-01, E235, as both apps place it), and in the
+   Notebook's "This verse" tab; and pressed on each pinned footnote's row in
+   Notes, where it unpins (E236). Small, and in none of its places does it
+   add a line above the text. Its look is the kit's tinted
    button wherever it appears, on when pinned (E159; BVJ, 2026-11-18: a
    button is never the color of what lies behind it). The words are the whole
    control; every focus ring is the site's (global :focus-visible). Its
@@ -2413,15 +2415,6 @@ ol.footnotes[data-desk-fn-pills] {
   padding-left: var(--desk-fn-indent, 0px);
 }
 
-/* The popover: "See in footnotes" at one end of its last line, Pin at the other. */
-.desk-pin-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-1) var(--space-3);
-}
-
 /* This verse: under the note's words, in their column. */
 .desk-verse__fn .desk-pin {
   grid-column: 2;
@@ -2456,8 +2449,26 @@ ol.footnotes[data-desk-fn-pills] {
   font-weight: 600;
 }
 
-/* A pinned footnote's row: its words and, when they are cut, the caret a note
-   has (tab-mine.js, E118). */
+/* A pinned footnote's row is the footnote's card cut short (tab-mine.js; BDR,
+   2026-12-01, E236): its first line the letter in its box (global.css,
+   .lit-fn-letter), where it is, and at the line's end the footnote's Pin,
+   pressed, which unpins; no kind line and no "Unpin" in words. */
+.desk-item__pin-head {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.desk-item__pin-head > .lit-fn-letter {
+  font-size: calc(var(--size-label) * var(--desk-ui, 1));
+}
+
+.desk-item__pin-head > .desk-item__unpin {
+  margin-inline-start: auto;
+}
+
+/* Then its words and, when they are cut, the caret a note has (E118). */
 .desk-item__pin-row {
   grid-column: 1 / -1;
   display: grid;

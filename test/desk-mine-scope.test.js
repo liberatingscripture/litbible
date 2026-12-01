@@ -231,6 +231,38 @@ test("the empty state is Study's alone: the Notebook panel's Notes, given no fir
   tab.el.remove();
 });
 
+test("E236: over a notebook holding only what Notes shows, the head says “Notebook,” not a second count", async () => {
+  const scope = { label: "John 3", empty: "No notes in John 3 yet.", load: async (st) => st.byChapter("john", 3) };
+  const head = async (records) => {
+    const tab = createMineTab({ store: fakeStore(records), storeError: null, visible: () => true, inPanel: true, scope });
+    document.body.append(tab.el);
+    await tab.render();
+    const words = tab.el.querySelector(".desk-mine__all").textContent;
+    const count = tab.el.querySelector(".desk-mine__count");
+    const shown = { words, count: count.hidden ? null : count.textContent, tab };
+    return shown;
+  };
+  const one = await head([pin("john", 3, "A note.")]);
+  assert.equal(one.words, "Notebook", "one pinned footnote, shown here");
+  assert.equal(one.count, null, "the pins' group heading counts them, not the line above the list");
+  // Where the chapter's footnotes aren't at hand, the row has no letter, and
+  // its Pin is named without one.
+  const row = one.tab.el.querySelector(".desk-mine__pin-list .desk-item--pin");
+  assert.deepEqual([...row.querySelector(".desk-item__pin-head").children].map((n) => n.className.split(" ")[0]), ["desk-item__ref", "desk-pin"]);
+  assert.equal(row.querySelector(".desk-item__unpin").getAttribute("aria-label"), "Pin footnote on John 3:2");
+  one.tab.destroy();
+  one.tab.el.remove();
+  const more = await head([pin("john", 3, "A note."), note("john", 3, "light"), note("romans", 8, "elsewhere")]);
+  assert.equal(more.words, "All 3 in the Notebook", "more kept than shown here");
+  assert.equal(more.count, "1 note.", "the notes, without the pin");
+  more.tab.destroy();
+  more.tab.el.remove();
+  const elsewhere = await head([note("romans", 8, "elsewhere")]);
+  assert.equal(elsewhere.words, "1 in the Notebook", "one thing kept, in another chapter");
+  elsewhere.tab.destroy();
+  elsewhere.tab.el.remove();
+});
+
 test("ST-69: Study's Notes tab lists the chapter the LIT tab reads, as the panel's Notes does, and follows it", async () => {
   const { mountPane } = await import("../src/scripts/desk/desk-panes.js");
   const records = [note("john", 3, "in john three"), note("john", 4, "in john four"), note("romans", 8, "in romans")];

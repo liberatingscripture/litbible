@@ -129,7 +129,10 @@ the old page had them. Rules:
 2. **The "Conversation" note is John 1:1's footnote a, drawn open as the
    Read page opens a footnote in its margin**, but by Home's own markup
    (`.home-fn`), not `margin-footnote.js`: the float's surface, edge,
-   corners, and shadow, 296 wide, "Footnote a," the whole note with its
+   corners, and shadow, 296 wide, the card's header (the letter in its box,
+   “Conversation,” and “John 1:1,” the word and verse read from the
+   passage at build by `src/lib/footnote-head.mjs`, the rule the card's
+   `wordBefore` uses; E234), the whole note with its
    references linked (`linkRefs`, as the Read page links a note's), and
    "In the footnotes ↓" to `/john-1/#fn-a`. It has no × or grip, since it
    never closes. Its words scroll inside it (a focusable region), so it

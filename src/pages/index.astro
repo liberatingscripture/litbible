@@ -23,6 +23,7 @@ import john1 from "../data/chapters/john-1.json";
 import releaseNotes from "../data/release-notes.json";
 import { prepareStudyParagraph } from "../lib/chapter-html";
 import { linkRefs } from "../lib/scripture-refs-data.mjs";
+import { footnoteHead } from "../lib/footnote-head.mjs";
 import { entryIds } from "../lib/release-notes-view.mjs";
 import { STUDY_HREF } from "../lib/places.mjs";
 import { LAUNCH, launchLive } from "../lib/launch.mjs";
@@ -58,12 +59,19 @@ const passage = prepareStudyParagraph(john1.paragraphs[0], "john", 1, seen, stat
 
 // The "Conversation" note (FR-09): John 1:1's footnote a, on the word
 // "Conversation," open in the margin as the Read page opens a footnote
-// (src/scripts/margin-footnote.js): "Footnote a," the whole note, and "In the
-// notes ↓." Its words are the translation's own, linked as the Read page
-// links a footnote's references.
+// (src/scripts/margin-footnote.js): headed as that card is (E234), by the
+// letter in its box, the word the letter hangs on, and its verse, then the
+// whole note, and "In the footnotes ↓." The word and the verse are read from
+// the passage by the card's own rule (src/lib/footnote-head.mjs), so a change
+// to the verse's wording carries over; where no word is found the verse
+// heads it alone. Its words are the translation's own, linked as the Read
+// page links a footnote's references.
 const conversation = john1.footnotes.find((fn) => fn.id === "fn-a");
 if (!conversation) throw new Error("John 1 has no footnote a for Home's note");
 const conversationHtml = linkRefs(conversation.html);
+const conversationHead = footnoteHead(passage, conversation.refId);
+const conversationRef = `John 1:${conversationHead.verse ?? 1}`;
+const conversationWord = conversationHead.word;
 
 // "Latest change," quiet, under the buttons, as today (FR-08): the newest
 // release note's date without the year and the places it names (a
@@ -180,12 +188,18 @@ const QUESTIONS = [
             <ChapterText paragraphs={[passage]} fixed />
           </div>
           <div class="home-fn">
-            <p class="home-fn__head" id="home-fn-head">Footnote {conversation.label}</p>
+            <div class="home-fn__head">
+              <span class="lit-fn-letter" aria-hidden="true">{conversation.label}</span>
+              <div class="lit-fn-head__names">
+                <p class="home-fn__name">{conversationWord ? `“${conversationWord}”` : conversationRef}</p>
+                {conversationWord && <p class="lit-fn-head__ref">{conversationRef}</p>}
+              </div>
+            </div>
             <div
               class="home-fn__body"
               role="region"
               tabindex="0"
-              aria-labelledby="home-fn-head"
+              aria-label={`Footnote ${conversation.label}, ${conversationRef}`}
               set:html={conversationHtml}
             />
             <a class="kit-btn kit-btn--plain home-fn__jump" href={`/john-1/#${conversation.id}`}>In the footnotes ↓</a>

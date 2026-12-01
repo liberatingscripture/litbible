@@ -106,7 +106,8 @@ test("E82: Pin shows on hover, focus, a link's target and while pinned, and is h
   );
   assert.match(css, shown);
   // Never taken out of the tab order or the layout.
-  const block = css.slice(css.indexOf("/* Pin shows only for the footnote"), css.indexOf("/* The popover:"));
+  const block = css.slice(css.indexOf("/* Pin shows only for the footnote"), css.indexOf("/* This verse: under the note's words"));
+  assert.ok(block.length > 0 && block.length < 4000, "the block is the Pin's own rules");
   assert.equal(/display:\s*none|visibility:\s*hidden/.test(block), false);
   // The space between Pin and its footnote belongs to the row's hover.
   assert.match(css, /\.footnotes > li\.desk-fn > \.desk-fn-pills \{[^}]*right: 100%;\s*padding-right: 14px;/);

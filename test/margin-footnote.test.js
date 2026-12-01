@@ -160,7 +160,19 @@ test("a letter opens its footnote in the margin beside its line, whole, with its
   assert.equal(p.style.left, "1016.5px");
   assert.equal(p.style.width, "296px");
   assert.equal(p.style.top, "307px", "level with the letter's line");
-  assert.equal(p.querySelector(".lit-panel__heading").textContent, "Footnote a");
+  // Headed as both apps head a footnote (BDR, 2026-12-01, E234): the letter
+  // in its box, the word it hangs on as the panel's name, and its verse.
+  assert.equal(p.querySelector(".lit-fn-letter").textContent, "a");
+  assert.equal(p.querySelector(".lit-fn-letter").getAttribute("aria-hidden"), "true", "the panel's own name says the letter");
+  assert.equal(p.querySelector(".lit-panel__heading").textContent, "“Words”");
+  assert.equal(p.querySelector(".lit-fn-head__ref").textContent, "John 3:1");
+  assert.equal(p.getAttribute("aria-label"), "Footnote a, John 3:1");
+  const parts = ["lit-panel__grip", "lit-fn-letter", "lit-fn-head__names", "lit-panel__close"];
+  assert.deepEqual(
+    [...p.querySelector(".lit-panel__header").children].map((n) => parts.find((c) => n.classList.contains(c)) ?? n.className),
+    parts,
+    "the grip, the letter, the names, then the ×",
+  );
   assert.match(p.querySelector(".lit-panel__body").textContent, /The first note, whole\./);
   assert.ok(link(), "“In the footnotes ↓” at its foot");
   assert.equal(link().getAttribute("href"), "#fn-a");
@@ -179,7 +191,8 @@ test("another letter swaps it; its own letter again closes it", () => {
   click(ch.letter("a"));
   click(ch.letter("b"));
   assert.equal(panels(), 1, "one at a time");
-  assert.equal(panel().querySelector(".lit-panel__heading").textContent, "Footnote b");
+  assert.equal(panel().querySelector(".lit-panel__heading").textContent, "“more”");
+  assert.equal(panel().querySelector(".lit-fn-letter").textContent, "b");
   click(ch.letter("b"));
   assert.equal(panels(), 0);
 });
@@ -345,6 +358,7 @@ test("on a chapter read on into, the event names that chapter and the note's id 
   click(four.letter("a"));
   document.removeEventListener("lit:footnote-actions", pins);
   assert.deepEqual(pinFor, { id: "fn-a", book: "john", chapter: 4 }, "Pin names the note by its own page's id");
+  assert.equal(panel().querySelector(".lit-fn-head__ref").textContent, "John 4:1", "the header names the chapter read on into");
   assert.equal(link().getAttribute("href"), "#john-4-fn-a");
   let detail = null;
   const listen = (e) => (detail = e.detail);
@@ -356,6 +370,24 @@ test("on a chapter read on into, the event names that chapter and the note's id 
   assert.deepEqual(detail, { id: "john-4-fn-a", book: "john", chapter: 4 });
   assert.equal(window.location.hash, "", "a chapter read on into leaves the address alone");
   assert.equal(document.activeElement?.id, "john-4-fn-a");
+});
+
+test("a letter with no word before it, or on a page with no chapter, heads its card with what it has", () => {
+  // The letter first in the text: no word, so the reference is the name.
+  const ch = chapter();
+  const first = ch.text.querySelector("p");
+  first.innerHTML = `<span data-verse="2"><sup class="fn-ref"><a href="#fn-a" id="fnref-a" data-fn="fn-a">a</a></sup> Words.</span>`;
+  first.querySelector("a").getBoundingClientRect = () => ({ left: 500, right: 506, top: 300, bottom: 314, width: 6, height: 14, x: 500, y: 300 });
+  attachChapter(ch.text);
+  click(ch.letter("a"));
+  assert.equal(panel().querySelector(".lit-panel__heading").textContent, "John 3:2");
+  assert.equal(panel().querySelector(".lit-fn-head__ref"), null, "no second line saying it again");
+  closePanel({ force: true });
+  // No chapter on the page and no word: "Footnote a," as before.
+  delete ch.article.dataset.lastReadBook;
+  click(ch.letter("a"));
+  assert.equal(panel().querySelector(".lit-panel__heading").textContent, "Footnote a");
+  assert.equal(panel().getAttribute("aria-label"), "Footnote a");
 });
 
 // ---------- The styles ----------

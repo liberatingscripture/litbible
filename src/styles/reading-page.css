@@ -526,8 +526,8 @@ html:has(.deeper-sheet[open]) {
   }
 }
 
-/* "In the footnotes ↓" at its foot, and Study's Pin beside it (desk.css's
-   .desk-pin-row). */
+/* "In the footnotes ↓" at its foot (Study's Pin is in its header, before
+   the ×: E235). */
 .lit-panel--fn .lit-panel__jump {
   margin-top: var(--space-2);
 }

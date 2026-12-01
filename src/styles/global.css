@@ -1540,6 +1540,45 @@ html[data-terms="off"] .chapter-paragraphs:not([data-own-marks]) .term {
   margin-bottom: 0;
 }
 
+/* A footnote's header (panel-pieces.js, footnotePanel; BDR, 2026-12-01,
+   E234, as both apps head one): the letter in its box, then the word the
+   letter hangs on as the panel's name, and its book, chapter, and verse
+   under that. The box is the letter as the text sets it, upright and green,
+   on a green tint; it has no edge and answers no press, since it is no
+   button. Study's pinned footnotes lead with it too (desk.css). */
+.lit-fn-letter {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 1.75em;
+  height: 1.75em;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-press);
+  background: color-mix(in srgb, var(--color-press) 16%, transparent);
+  color: var(--green-text);
+  font-family: var(--font-control);
+  font-size: calc(var(--size-label) * var(--panel-scale, 1));
+  font-style: normal;
+  font-weight: 700;
+  font-variant-ligatures: none;
+  line-height: 1;
+}
+
+.lit-fn-head__names {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.lit-fn-head__ref {
+  margin: 0;
+  font-family: var(--font-control);
+  font-size: calc(var(--size-small-label) * var(--panel-scale, 1));
+  line-height: var(--leading-small-label);
+  color: rgba(var(--ink-rgb), var(--text-3-alpha));
+}
+
 .lit-panel__close:not(.kit-icon) {
   flex: none;
   width: 30px;

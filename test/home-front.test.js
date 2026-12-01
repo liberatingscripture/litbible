@@ -54,7 +54,11 @@ test("the Conversation note is John 1:1's footnote a, whole and open, with its w
   assert.ok(john1.footnotes.some((fn) => fn.id === "fn-a"), "John 1 has footnote a");
   assert.match(page, /john1\.footnotes\.find\(\(fn\) => fn\.id === "fn-a"\)/);
   assert.match(page, /linkRefs\(conversation\.html\)/);
-  assert.match(page, />Footnote \{conversation\.label\}</);
+  // Headed as the Read page heads a footnote's card (E234): the letter in
+  // its box, the word it hangs on, and the verse, read from the passage.
+  assert.match(page, /class="lit-fn-letter" aria-hidden="true">\{conversation\.label\}</);
+  assert.match(page, /footnoteHead\(passage, conversation\.refId\)/);
+  assert.match(page, /aria-label=\{`Footnote \$\{conversation\.label\}, \$\{conversationRef\}`\}/);
   assert.match(page, /href=\{`\/john-1\/#\$\{conversation\.id\}`\}>In the footnotes ↓</);
   // Home has no footnotes list, so the text's letters open the chapter's.
   assert.match(page, /\.replace\(\/href="#fn-\/g, 'href="\/john-1\/#fn-'\)/);

@@ -5,11 +5,14 @@
 // margin beside its line where the window has one, and the popover over the
 // text where it doesn't. One at a time, as every floating panel is
 // (lit-panel.js): another letter swaps it, and its ×, Escape, or a press
-// elsewhere closes it. Either way it shows the whole note, drags aside by its
-// header, carries Study's Pin (the `lit:footnote-actions` event, which only
-// desk/pins.js hears), and ends in "In the footnotes ↓", the other way to read
-// it. The old popover's link to read the rest is gone (RP-18): the note is
-// whole already.
+// elsewhere closes it. Either way it is headed as both apps head a footnote
+// (BDR, 2026-12-01, E234; panel-pieces.js): the letter in its box, the word
+// the letter hangs on (wordBefore), and under it the book, chapter, and
+// verse. It shows the whole note, drags aside by its header, carries Study's
+// Pin before its × (the `lit:footnote-actions` event, which only
+// desk/pins.js hears; E235), and ends in "In the footnotes ↓", the other way
+// to read it. The old popover's link to read the rest is gone (RP-18): the
+// note is whole already.
 //
 // On a phone it is a sheet at the thumb instead (lit-panel.js and
 // bottom-sheet.js; PH-21): as tall as the note needs up to a little over half
@@ -49,6 +52,8 @@
 // WB-21). Left alone, the link goes to the note in the list at its chapter's
 // end, as "See in footnotes" did.
 
+import { bookKeyToLabel } from "../data/books.js";
+import { WORD_AT_END } from "../lib/footnote-head.mjs";
 import { closePanel, currentPanel, holdPanel, isSmallScreen, showPanel } from "./lit-panel.js";
 import { footnotePanel } from "./panel-pieces.js";
 import { makeDraggable } from "./panel-drag.js";
@@ -144,7 +149,8 @@ function pageChapter() {
 /**
  * The word a footnote's letter follows, as a Range, or null: the last word of
  * the text before the letter, a verse number's or another letter's digits
- * not counted, its punctuation left out.
+ * not counted, its punctuation left out (src/lib/footnote-head.mjs, whose
+ * rule Home's note reads at build).
  *
  * @param {Element} a  the letter's link
  * @returns {Range | null}
@@ -158,7 +164,7 @@ export function wordBefore(a) {
   });
   walker.currentNode = sup;
   for (let node = walker.previousNode(); node; node = walker.previousNode()) {
-    const m = /([\p{L}\p{M}\p{N}]+(?:['’-][\p{L}\p{M}\p{N}]+)*)[^\p{L}\p{M}\p{N}]*$/u.exec(node.data);
+    const m = WORD_AT_END.exec(node.data);
     if (!m) continue; // a space, or punctuation in a node of its own
     const range = document.createRange();
     range.setStart(node, m.index);
@@ -247,10 +253,16 @@ export function openFootnote({ a, note, noteId, container, chapter = null, edge 
   }
 
   const label = a.textContent.trim();
+  // Headed as both apps head a footnote (E234): the letter, the word it
+  // hangs on, and the book, chapter, and verse.
+  const where = chapter ?? pageChapter();
+  const verse = Number(a.closest("[data-verse]")?.getAttribute("data-verse"));
+  const ref = where ? `${bookKeyToLabel(where.book)} ${where.chapter}${verse > 0 ? `:${verse}` : ""}` : "";
+  const word = wordBefore(a)?.toString() || null;
   // The note's content wrapper is <div class="fn-body"> ([slug].astro; a div
   // because footnote HTML can contain block elements); "p" is the pre-2026-07
   // markup, kept as a fallback.
-  const panel = footnotePanel({ title: "Footnote " + label, body: note.querySelector(".fn-body, p") });
+  const panel = footnotePanel({ letter: label, word, ref, body: note.querySelector(".fn-body, p") });
   panel.classList.add("lit-panel--fn");
   panel.appendChild(notesLink(noteId, note, chapter));
 

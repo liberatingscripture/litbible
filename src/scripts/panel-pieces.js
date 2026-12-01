@@ -461,16 +461,20 @@ export function placeClearOfSelection(rect) {
 }
 
 /**
- * A footnote's frame: a dialog headed `title`, with a × that closes it (the
- * kit's icon alone), holding a copy of the note's body (its backlink removed).
- * The Read page's footnote (margin-footnote.js) adds its grip and "In the
- * notes ↓"; /desk's LIT pane uses it as it is. The caller shows it with
- * showPanel.
+ * A footnote's frame: a dialog headed as both apps head a footnote (BDR,
+ * 2026-12-01, E234): its letter in a tinted box, then the word the letter
+ * hangs on and, under that, its book, chapter, and verse (the reference
+ * alone where no word is found), with a × that closes it (the kit's icon
+ * alone). It holds a copy of the note's body (its backlink removed). The
+ * Read page's footnote (margin-footnote.js) adds its grip and "In the
+ * footnotes ↓", and Study its Pin before the × (desk/pins.js). The caller
+ * shows it with showPanel.
  *
- * @param {{ title: string, label: string, body: Element | null }} options
- *   `label` names the dialog for a screen reader when `title` isn't enough.
+ * @param {{ letter: string, word?: string | null, ref?: string, label?: string, body: Element | null }} options
+ *   `ref` is "John 3:16"; `label` names the dialog for a screen reader,
+ *   "Footnote a, John 3:16" by default, since the box is hidden from one.
  */
-export function footnotePanel({ title, label = title, body }) {
+export function footnotePanel({ letter, word = null, ref = "", label = `Footnote ${letter}${ref ? `, ${ref}` : ""}`, body }) {
   const panel = document.createElement("div");
   panel.setAttribute("role", "dialog");
   panel.setAttribute("aria-label", label);
@@ -478,12 +482,23 @@ export function footnotePanel({ title, label = title, body }) {
   panel.classList.add("lit-panel--footnote");
 
   const header = document.createElement("div");
-  header.className = "lit-panel__header";
+  header.className = "lit-panel__header lit-fn-head";
 
+  header.appendChild(footnoteLetter(letter));
+
+  const names = document.createElement("div");
+  names.className = "lit-fn-head__names";
   const heading = document.createElement("p");
   heading.className = "lit-panel__heading";
-  heading.textContent = title;
-  header.appendChild(heading);
+  heading.textContent = word ? `“${word}”` : ref || `Footnote ${letter}`;
+  names.appendChild(heading);
+  if (word && ref) {
+    const where = document.createElement("p");
+    where.className = "lit-fn-head__ref";
+    where.textContent = ref;
+    names.appendChild(where);
+  }
+  header.appendChild(names);
 
   const closeBtn = document.createElement("button");
   closeBtn.type = "button";
@@ -504,4 +519,21 @@ export function footnotePanel({ title, label = title, body }) {
   }
   panel.appendChild(content);
   return panel;
+}
+
+/**
+ * A footnote's letter in its box (E234): upright and green, as in the text,
+ * on the tint the page marks a footnote's word with. Hidden from a screen
+ * reader, since what it sits in names the footnote already (a dialog's
+ * name, a pin's button). Study's pinned footnotes lead with it too (E236).
+ *
+ * @param {string} letter
+ * @returns {HTMLSpanElement}
+ */
+export function footnoteLetter(letter) {
+  const box = document.createElement("span");
+  box.className = "lit-fn-letter";
+  box.setAttribute("aria-hidden", "true");
+  box.textContent = letter;
+  return box;
 }
