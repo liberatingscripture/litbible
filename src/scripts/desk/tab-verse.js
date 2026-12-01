@@ -907,12 +907,25 @@ export function createVerseTab({
   if (!source) document.addEventListener("lit:read-on", onReadOn);
 
   /**
+   * Tint a part for a moment, so the eye finds it when something across the
+   * page opens it here: the verse's notes (E147) and "This chapter" (queue
+   * Q332). A second press starts the tint again.
+   */
+  const tints = new Map();
+  function tint(part, cls) {
+    clearTimeout(tints.get(cls));
+    part.classList.remove(cls);
+    void part.offsetWidth;
+    part.classList.add(cls);
+    tints.set(cls, setTimeout(() => part.classList.remove(cls), 1600));
+  }
+
+  /**
    * Bring this verse's notes into view, tinted for a moment, with focus on
    * their heading (E147; BVJ, 2026-11-17): the margin's "N more notes" opens
    * the tab here, across the page from where it was pressed, and the tab
    * changing alone was easy to miss.
    */
-  let flashTimer = 0;
   async function showNotes() {
     notesHead.focus({ preventScroll: true });
     await render();
@@ -922,11 +935,7 @@ export function createVerseTab({
       const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
       box.scrollTo({ top: Math.max(0, top - 8), behavior: reduced ? "auto" : "smooth" });
     }
-    clearTimeout(flashTimer);
-    notesSection.classList.remove("desk-verse__notes--flash");
-    void notesSection.offsetWidth; // a second press starts the tint again
-    notesSection.classList.add("desk-verse__notes--flash");
-    flashTimer = setTimeout(() => notesSection.classList.remove("desk-verse__notes--flash"), 1600);
+    tint(notesSection, "desk-verse__notes--flash");
   }
 
   /**
@@ -936,8 +945,10 @@ export function createVerseTab({
    * since the section leaves the flow there (WB-18; read-on.js sends
    * `show-this-chapter`): the tab goes to that chapter (staying on its verse
    * if it shows one there already), and its rows come with their heading
-   * focused. From then on the part follows the tab's chapter, so a step or a
-   * verse picked in another chapter brings that chapter's rows.
+   * focused and tinted for a moment, as the verse's notes are (queue Q332,
+   * approved at Checkpoint B: the mock's tint, so the eye finds it). From
+   * then on the part follows the tab's chapter, so a step or a verse picked
+   * in another chapter brings that chapter's rows.
    */
   function drawChapterPart(where) {
     const key = `${where.bookKey} ${where.chapter}`;
@@ -978,6 +989,7 @@ export function createVerseTab({
     const part = drawChapterPart({ bookKey, chapter });
     part.scrollIntoView({ block: "nearest" });
     part.querySelector(".desk-verse__subhead")?.focus({ preventScroll: true });
+    tint(part, "desk-chapter--flash");
   }
 
   return {

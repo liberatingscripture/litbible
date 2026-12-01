@@ -323,7 +323,7 @@ test("the title is the Notebook's menu: its rows in order, the arrows, and Escap
   assert.equal(menu.hidden, true, "and the menu closes");
 });
 
-test("Go deeper's This chapter opens This verse at the chapter's rows, with focus on its heading", async () => {
+test("Go deeper's This chapter opens This verse at the chapter's rows, with focus on its heading, tinted for a moment (Q332)", async () => {
   document.dispatchEvent(new CustomEvent(COMMAND_EVENT, { detail: { id: "show-this-chapter", book: "john", chapter: 3 } }));
   const part = await until(() => $("#deskTabpanel-verse .desk-chapter"), "This chapter", 300);
   assert.equal(tabButton("verse").getAttribute("aria-selected"), "true");
@@ -332,6 +332,7 @@ test("Go deeper's This chapter opens This verse at the chapter's rows, with focu
   assert.equal(part.querySelector(".desk-chapter__open").textContent, "John 3");
   assert.equal(part.querySelector(".desk-chapter__rows a").textContent, "Cosmos");
   assert.equal(activeIs((a) => a.classList.contains("desk-verse__subhead") && part.contains(a)), true, "focus on its heading");
+  assert.ok(part.classList.contains("desk-chapter--flash"), "the tint starts, as the verse's notes' does (E147)");
   tabButton("mine").click();
 });
 

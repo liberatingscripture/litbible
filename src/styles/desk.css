@@ -741,9 +741,11 @@ html:has(.desk-undo__bar:not([hidden])) {
 }
 
 /* The verse's notes, tinted for a moment when the margin's "N more notes"
-   opens them here (E147), so the change across the page is seen. A change of
-   colour, not of place, so reduced motion keeps it. */
-.desk-verse__notes--flash {
+   opens them here (E147), and "This chapter" when a chapter's Go deeper does
+   (queue Q332), so the change across the page is seen. A change of colour,
+   not of place, so reduced motion keeps it. */
+.desk-verse__notes--flash,
+.desk-chapter--flash {
   animation: desk-notes-flash var(--dur-large) var(--ease);
 }
 
