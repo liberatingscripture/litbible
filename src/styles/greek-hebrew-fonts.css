@@ -23,9 +23,6 @@
    - The SBLGNT's text-critical signs (U+2E00-2E05) are in none of these, so
      the last block adds a six-glyph patch from Cardo
      (public/fonts/text-critical-signs.otf).
-   The faces the site no longer reads in (Inter, Crimson Text, and the static
-   Fraunces) keep their Greek and Hebrew in legacy-faces.css, for /apps, the
-   verse image, printing, and the Sheets until each moves.
 
    Four things to keep when editing:
    1. The ranges are written out on purpose. Fontsource's per-subset files

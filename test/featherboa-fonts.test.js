@@ -26,7 +26,6 @@ const FACE_FILES = new Set([
   "src/styles/tokens.css",
   "src/styles/faces.css",
   "src/styles/greek-hebrew-fonts.css",
-  "src/styles/legacy-faces.css",
 ]);
 const exempt = (rel) => FACE_FILES.has(rel);
 
@@ -57,7 +56,7 @@ test("every font-family is one of the three faces (TY-01: no serif on reading te
   assert.deepEqual(bad, []);
 });
 
-test("Inter, Crimson Text, and the static Fraunces leave every page", () => {
+test("Inter, Crimson Text, and the static Fraunces leave the site, packages and all", () => {
   const bad = [];
   const OLD = /(["'`]|\b)(Inter|Inter Fallback|Crimson Text|Crimson Fallback|Fraunces)(["'`,]|\s+\d)/;
   for (const { rel, css } of styleSources()) {
@@ -70,6 +69,9 @@ test("Inter, Crimson Text, and the static Fraunces leave every page", () => {
     for (const m of code.matchAll(/["'`][^"'`\n]*\b(Inter|Crimson Text)\b[^"'`\n]*["'`]/g)) bad.push(`${rel}: ${m[0]}`);
   }
   assert.deepEqual(bad, []);
+  const pkg = JSON.parse(readFileSync(join(repo, "package.json"), "utf8"));
+  const deps = { ...pkg.dependencies, ...pkg.devDependencies };
+  for (const name of ["@fontsource/inter", "@fontsource/crimson-text", "@fontsource/fraunces"]) assert.equal(name in deps, false, name);
 });
 
 test("Literata left with a sheet's serif (Q391): no stylesheet, script, or package names it", () => {

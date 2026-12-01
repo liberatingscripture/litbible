@@ -30,12 +30,11 @@
   /apps names no face: its mirrored files read hooks that
   `pages/apps-site.css` answers with the three tokens
   (`src/components/apps/CLAUDE.md`, "The mirror with the LSC site").
-  **Inter, Crimson Text, and the static Fraunces** are still declared in
-  `legacy-faces.css` (imported by `global.css`), though nothing draws in
-  them: the fonts test fails a stylesheet that names one, or a script that
-  names Inter or Crimson Text (a saved file's "Fraunces" names the font in
-  the document, not this face). The file, its import, and its three
-  `@fontsource` packages can go together.
+  **Inter, Crimson Text, and the static Fraunces are gone**, with their
+  `@fontsource` packages: the fonts test fails a stylesheet that names
+  one, a script that names Inter or Crimson Text (a saved file's
+  "Fraunces" names the font in the document, not a face of the site's), or
+  a package for any of them.
 - **Featherboa's tokens are in `tokens.css`**, imported before `global.css`:
   the colors by role (`--color-page`, `--color-text`, `--color-mark`,
   `--color-press`, `--color-own` and `--color-own-tint`, what the reader's
@@ -498,9 +497,8 @@
   or Hebrew file under an existing family name, the way the ⟦ ⟧ patch does,
   and no font stack anywhere changes. In the text face Greek is Source Sans
   3's own (Atkinson and OpenDyslexic, which have none, take it too), and
-  Hebrew is Noto Sans Hebrew. In Fraunces both come from Cardo. The retired
-  faces keep theirs (Inter's Greek, Cardo under Crimson Text) in
-  `legacy-faces.css` until they go. A file loads only on a page with its
+  Hebrew is Noto Sans Hebrew. In Fraunces both come from Cardo. A file
+  loads only on a page with its
   letters; `test/featherboa-fonts.test.js` checks that every face that sets
   text reaches both scripts at weights its Latin has. The file's header
   carries four rules, each learned by breaking it; the two that bite:

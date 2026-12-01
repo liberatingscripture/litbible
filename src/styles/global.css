@@ -2,10 +2,8 @@
    Fraunces and Source Sans 3 (SITE-FEATHERBOA.md, "Type"); Atkinson
    Hyperlegible Next, the face for controls, and OpenDyslexic follow here.
    Greek and Hebrew letters come from greek-hebrew-fonts.css, imported after
-   these, which adds them under the same family names. legacy-faces.css keeps
-   the faces the site no longer reads in declared for what still names them
-   (/apps, printing, the verse image, the Sheets); a declared face is fetched
-   only when a letter is drawn in it. The stacks are tokens (tokens.css). */
+   these, which adds them under the same family names. The stacks are
+   tokens (tokens.css). */
 @import "./faces.css";
 /* Atkinson Hyperlegible Next is variable: one file per style covers weights
    200-800, so no weight is synthesized and no per-weight import list has to
@@ -19,7 +17,6 @@
 /* Greek and Hebrew, under the families above. Must come after them: see the
    file's header. */
 @import "./greek-hebrew-fonts.css";
-@import "./legacy-faces.css";
 
 /* =========================================================
    Global styles — Liberation and Inclusion Translation (LIT)
