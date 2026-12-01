@@ -6150,6 +6150,9 @@ branch). **BDR's notes on Home are still to come**: BDR took Home (the
 
 "As built" below is what BDR's Claude read in the branch at `c3ae5bf5`, not
 run. What the apps do was read in both apps' code (E236 and E238, in iOS's).
+Where something BDR asked for turns out to be built, BDR still asks to talk
+about its design: “For the stuff I brought up that is already there, like the
+label stuff, it's still worth a discussion about improving the design.”
 
 - **E234, rough: the footnote card's header doesn't say what the note is
   on.** BDR, 2026-12-01. As built, the header is "Footnote a" and the close
@@ -6191,7 +6194,8 @@ run. What the apps do was read in both apps' code (E236 and E238, in iOS's).
   In iOS, My Notes shows All, Notes, Highlights, or Pinned Footnotes, and
   sorts by Newest, Book, Highlight Color, or Note Type. So what is new here
   is sorting anywhere, and filters where BDR looked for them, beside the
-  chapter. Status: open, for BVJ.
+  chapter, with the Notebook place's own filters part of the discussion.
+  Status: open, for BVJ.
 - **E239, wish: labels and collections working together.** BDR, 2026-12-01.
   **The rule BDR describes is built** (D13, step 5): a collection can hold
   "Every bookmark labeled Advent," now and later, added from Manage labels…
@@ -6200,7 +6204,9 @@ run. What the apps do was read in both apps' code (E236 and E238, in iOS's).
   one question is whether to offer it there (with E237's window). The other is
   BDR's “maybe”: a rule for a note type or a highlight color, which the
   format leaves room for (`STUDY-DESK-FORMAT.md`, a `rule`'s `match`:
-  “Version 1 matches by label only”). Status: open, for BVJ.
+  “Version 1 matches by label only”). That it is built doesn't close this:
+  BDR missed it, and asks how labels and collections could work together
+  better. Status: open, for BVJ.
 - **E240, wording: "Notebook" always capitalized.** BDR, 2026-12-01, asked
   before on 2026-11-29 (“Our style guide should always capitalize it as a
   distinct feature”; `STUDY-DESK-FOR-THE-APPS.md`). Today's rule (BA138,
