@@ -92,6 +92,14 @@
   gap: 0 var(--space-5);
 }
 
+/* The social marks and the apps' two share one row, the two groups set
+   clearly apart (24px, where the marks are 8). */
+.footer-marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+}
+
 /* Each mark stands alone, named in its aria-label (queue Q17); the kit's
    plain level draws it. Its place and size are here. */
 .footer-nav .social-links {

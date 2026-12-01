@@ -219,7 +219,10 @@ introduction on a phone has the phone's two bars instead
   four places as groups under their names (Study as in the header), then
   Search, What's New, and the colophon (`FOOTER_PAGES`; BVJ put Search
   there at Checkpoint A, Q27), Privacy and the Terms of Use (`LEGAL`), and
-  the brand marks, with the newsletter beside them from 1100px and under
+  the brand marks (the social ones, then the apps' Apple and Android marks
+  in their own labeled list, `social-links--apps`, linking
+  `APP_STORE_HREF` and `GOOGLE_PLAY_HREF` from `src/lib/app-platform.mjs`),
+  with the newsletter beside them from 1100px and under
   them below that. All of it works without
   JavaScript. The newsletter's own rules and the license band under the
   footer stay in `global.css`. **The band carries the SBLGNT's credit on

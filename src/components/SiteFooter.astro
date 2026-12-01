@@ -1,5 +1,6 @@
 ---
-import { siFacebook, siThreads, siBluesky, siInstagram } from "simple-icons";
+import { siFacebook, siThreads, siBluesky, siInstagram, siApple, siAndroid } from "simple-icons";
+import { APP_STORE_HREF, GOOGLE_PLAY_HREF } from "../lib/app-platform.mjs";
 import { FOOTER_PAGES, LEGAL, LICENSE_HREF, PLACES } from "../lib/places.mjs";
 import SblgntCredits from "./SblgntCredits.astro";
 
@@ -8,7 +9,8 @@ import SblgntCredits from "./SblgntCredits.astro";
  * the four places' groups with the header's names (src/lib/places.mjs; Study
  * only on a computer with Study on, footer.css), then Search
  * (Q27), the What's New page, the colophon, Privacy, and the Terms of Use,
- * the brand marks, and the newsletter. Every link works without JavaScript, and the phone's Menu
+ * the brand marks (the social ones, then the apps' two: Apple and Android,
+ * linking to the App Store and Google Play), and the newsletter. Every link works without JavaScript, and the phone's Menu
  * goes to #footer-nav without it.
  *
  * hideNewsletter: omit the Brevo subscribe form. Used on /unsubscribe, which
@@ -39,6 +41,12 @@ const SOCIAL = [
   { name: "Bluesky", href: "https://bsky.app/profile/litbible.net", path: siBluesky.path },
   { name: "Instagram", href: "https://instagram.com/lit.bible", path: siInstagram.path },
 ];
+
+// The apps' marks, in their own list after the social ones.
+const APPS = [
+  { label: "The LIT Bible app on the App Store", href: APP_STORE_HREF, path: siApple.path },
+  { label: "The LIT Bible app on Google Play", href: GOOGLE_PLAY_HREF, path: siAndroid.path },
+];
 ---
 
 <footer class="site-footer">
@@ -63,22 +71,40 @@ const SOCIAL = [
         ))}
       </ul>
 
-      <ul class="social-links" aria-label="Social media">
-        {SOCIAL.map((site) => (
-          <li>
-            <a
-              href={site.href}
-              aria-label={`Liberation and Inclusion Translation on ${site.name}`}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path d={site.path}></path>
-              </svg>
-            </a>
-          </li>
-        ))}
-      </ul>
+      <div class="footer-marks">
+        <ul class="social-links" aria-label="Social media">
+          {SOCIAL.map((site) => (
+            <li>
+              <a
+                href={site.href}
+                aria-label={`Liberation and Inclusion Translation on ${site.name}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d={site.path}></path>
+                </svg>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <ul class="social-links social-links--apps" aria-label="The LIT Bible app">
+          {APPS.map((app) => (
+            <li>
+              <a
+                href={app.href}
+                aria-label={app.label}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d={app.path}></path>
+                </svg>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
     </nav>
 
     <div class="footer-right">
