@@ -513,7 +513,7 @@ function mountSearch(body, env, pane) {
  * following tabs then follow: for Notes' rows (BA124), whose references
  * would otherwise leave /study. Shown beside the list, as a Search row's
  * passage is (queue Q223, approved at Checkpoint B): where the LIT tab
- * shares the Notes tab's pane it moves to the pane beside, and with one
+ * shares the Notebook tab's pane it moves to the pane beside, and with one
  * pane the second opens where two fit (`goToBeside`).
  */
 function goToRecord(env, pane) {
@@ -524,7 +524,7 @@ function goToRecord(env, pane) {
 }
 
 /**
- * What Study's Notes tab lists (ST-69): the chapter it follows, as the
+ * What Study's Notebook tab lists (ST-69): the chapter it follows, as the
  * Notebook panel's Notes lists the chapter in view, drawn again when that
  * chapter changes, with the panel's lines for a chapter holding nothing and
  * for a draft. E119's "Everything" and E22's following row went with Phase
@@ -599,7 +599,7 @@ const chapterHere = (p) => ({ ...p, label: passageLabel({ ...p, verse: null }) }
 export function mountPane(kind, body, env, pane) {
   body.classList.remove("desk-pane__body--fill");
   if (kind === "mine") {
-    // A Notes tab is the chapter the LIT tab shows (ST-69); the whole
+    // A Notebook tab is the chapter the LIT tab shows (ST-69); the whole
     // notebook is the Notebook place's (notebook-list.js).
     const tab = createMineTab({
       store: env.store,

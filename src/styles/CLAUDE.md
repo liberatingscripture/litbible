@@ -781,7 +781,7 @@
   `html[data-desk-panes]`, the Read page's three panes), for
   the same reason (`src/scripts/desk/CLAUDE.md`, rule 2). A new rule for
   how Study's panes are laid out goes there, never back in `desk.css`;
-  what a tab shows (the LIT's text and its measure, Notes) stays in
+  what a tab shows (the LIT's text and its measure, the Notebook tab) stays in
   `desk.css`, but the Greek's (below). `featherboa-sizes` and `featherboa-spacing` hold
   it whole: tokens only. The open tab of a pane that isn't the working
   one is underlined in ink, not green: `.kit-tabs--away` in `kit.css`.

@@ -7,7 +7,7 @@
 // desk-notebook-place.mjs, which re-exports all of it) and a chapter's Notes
 // (tab-mine.js; BDR's E238, BVJ 2026-12-01, Q414) both filter by these, so
 // the two count and narrow alike. Kept apart from desk-notebook-place.mjs so
-// the Notes tab, which every chapter's page loads with the Notebook, takes
+// the Notebook tab, which every chapter's page loads with the panel, takes
 // none of the place's release-note code.
 //
 // Pure: records and labels in; lists and words out.

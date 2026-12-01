@@ -51,15 +51,12 @@ function readingPage() {
   return document.getElementById("opener");
 }
 
-test("GF8a-7: the open Notebook actions window draws again when the Notebook opens, and when a setting changes", async () => {
+test("GF8a-7: the open Notebook actions window draws again when a setting changes", async () => {
   const opener = readingPage();
   openCommands({ opener });
-  assert.ok(rowsOf().includes("Show Notebook"), "offered while the Notebook is closed");
-  // The Notebook opens (the shell stamps <html>): the window is still up and is drawn again.
-  document.documentElement.setAttribute("data-desk-panel", "");
-  await until(() => !rowsOf().includes("Show Notebook"));
-  document.documentElement.removeAttribute("data-desk-panel");
-  await until(() => rowsOf().includes("Show Notebook"));
+  // Nothing listed depends on the panel being open since one "Show Notebook"
+  // shows its tab either way (BVJ, 2026-12-01), so a setting is what changes it.
+  assert.ok(rowsOf().includes("Show Notebook"), "the Notebook tab's command");
   // A setting changes (note-settings.js announces desk:settings), here the marks being hidden.
   const before = rowsOf().join("|");
   localStorage.setItem("lit-desk-notes", "off");

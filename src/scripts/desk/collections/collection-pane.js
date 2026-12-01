@@ -27,8 +27,9 @@
 //   bar offers the way back (decision 29, E168), or open one where none is;
 //   a sheet in the collection opened as its own place (`showSheet`), this
 //   collection beside it, with nothing said (Q319);
-// - "Add ▾ › From Notes" (E177; BVJ: "On /desk, it should open the My
-//   Notes pane"): `showMine`, desk-page.js's, shows a Notes tab beside it,
+// - "Add ▾ › From Notebook" (E177; BVJ: "On /desk, it should open the My
+//   Notes pane," since named Notebook): `showMine`, desk-page.js's, shows a
+//   Notebook tab beside it,
 //   this pane keeping its place;
 // - the command row's "New collection…" (decision 28): `desk:collection-new`
 //   with this pane's id shows the list with its New collection form open
@@ -106,7 +107,7 @@ export function createCollectionPane({ store, ctx, paneId, getCollection, setCol
           console.error("Study: couldn’t load the collection’s print", err);
           showNotice("The collection couldn’t be printed. Try again in a moment.");
         }),
-    // "Add ▾ › From Notes" (E177): a Notes tab beside this one, which
+    // "Add ▾ › From Notebook" (E177): a Notebook tab beside this one, which
     // keeps its place.
     ...(showMine ? { openNotes: () => showMine(paneId) } : {}),
     // A reference moves the LIT tab being read (decision 29), beside this

@@ -111,9 +111,9 @@ function tourAsks() {
   return { asked, stop: () => document.removeEventListener(COMMAND_EVENT, on) };
 }
 
-test("a chapter's Notebook has three tabs, Notes first, and the arrow keys move among them", async () => {
+test("a chapter's Notebook has three tabs, its Notebook tab first, and the arrow keys move among them", async () => {
   assert.equal(panel.isOpen(), true, "the panel shows");
-  assert.deepEqual($$('[role="tab"]').map((b) => b.textContent), ["Notes", "Footnotes", "This verse"]);
+  assert.deepEqual($$('[role="tab"]').map((b) => b.textContent), ["Notebook", "Footnotes", "This verse"]);
   assert.equal($$('[role="tab"]').every((b) => b.classList.contains("kit-tab")), true, "the kit's tabs");
   assert.equal(tabButton("mine").getAttribute("aria-selected"), "true");
   tabButton("mine").focus();

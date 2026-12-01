@@ -21,7 +21,7 @@
 //   whether the tab can be seen; it draws only then, as every tab does.
 //   `showNote(id, where)` marks one of a chapter's notes (by its id on the
 //   page) with the others on its verse, brings it into view and puts focus on
-//   it: a pinned footnote's link in Notes, which the page's list can't show
+//   it: a pinned footnote's link in the Notebook tab, which the page's list can't show
 //   here (pins.js), and "In the footnotes ↓" under a footnote opened in the margin
 //   (WB-21; panel.js). `where` is the note's chapter, the chapter in view when
 //   it is left out. A chapter other than the one in view stays shown until

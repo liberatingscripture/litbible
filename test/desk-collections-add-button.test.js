@@ -96,7 +96,7 @@ const lineNamed = (words) => lines().find((b) => b.querySelector(".desk-title__l
 const key = (el, k) => el.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
 const barText = () => document.querySelector(".desk-undo__text")?.textContent ?? "";
 
-test("Add ▾ is the pane's one primary button, and opens a menu of six: Passage…, Sheet…, Bookmarks by label…, Highlights by color…, Notes by marker…, From Notes", async () => {
+test("Add ▾ is the pane's one primary button, and opens a menu of six: Passage…, Sheet…, Bookmarks by label…, Highlights by color…, Notes by marker…, From Notebook", async () => {
   await clearAll();
   const c = await keepCollection("Readings");
   const root = await page(c.id, { showMine: () => null });
@@ -112,7 +112,7 @@ test("Add ▾ is the pane's one primary button, and opens a menu of six: Passage
   assert.equal(menuEl().getAttribute("aria-label"), "Add to Readings");
   assert.equal(add.getAttribute("aria-expanded"), "true");
   assert.equal(add.getAttribute("aria-controls"), menuEl().id);
-  assert.deepEqual(lineWords(), ["Passage…", "Sheet…", "Bookmarks by label…", "Highlights by color…", "Notes by marker…", "From Notes"]);
+  assert.deepEqual(lineWords(), ["Passage…", "Sheet…", "Bookmarks by label…", "Highlights by color…", "Notes by marker…", "From Notebook"]);
   assert.ok(document.activeElement === lineNamed("Passage…"), "focus on its first line");
   // Nothing to choose from: each says why, beside it and in its description.
   const sheet = lineNamed("Sheet…");
@@ -129,7 +129,7 @@ test("Add ▾ is the pane's one primary button, and opens a menu of six: Passage
   assert.equal(markers.getAttribute("aria-disabled"), "true");
   assert.equal(markers.querySelector(".desk-title__hint").textContent, "no notes with a marker yet");
   // BVJ: "On /desk, it should open the My Notes pane": a button, not a link.
-  const notebook = lineNamed("From Notes");
+  const notebook = lineNamed("From Notebook");
   assert.equal(notebook.tagName, "BUTTON");
   // The arrows pass over the disabled lines.
   key(document.activeElement, "ArrowDown");
@@ -293,23 +293,23 @@ test("Notes by marker… lists the markers in use but the plain note's; a pick a
   document.querySelector(".desk-pick").remove();
 });
 
-test("in Study's Collections pane the last line is From Notes, which asks for a Notes tab and keeps this one", async () => {
+test("in Study's Collections pane the last line is From Notebook, which asks for a Notebook tab and keeps this one", async () => {
   await clearAll();
   const c = await keepCollection("Readings");
   const asked = [];
   const p = pane("p3", c.id, { showMine: (keepId) => asked.push(keepId) });
   await until(() => addButton(p.el), 3000, "the collection");
   addButton(p.el).click();
-  assert.deepEqual(lineWords(), ["Passage…", "Sheet…", "Bookmarks by label…", "Highlights by color…", "Notes by marker…", "From Notes"]);
+  assert.deepEqual(lineWords(), ["Passage…", "Sheet…", "Bookmarks by label…", "Highlights by color…", "Notes by marker…", "From Notebook"]);
   assert.equal(menuEl().id, "collectionAddMenu-p3", "the pane's id on the menu's");
-  const mine = lineNamed("From Notes");
+  const mine = lineNamed("From Notebook");
   assert.equal(mine.tagName, "BUTTON");
   mine.click();
   assert.deepEqual(asked, ["p3"], "this pane keeps its place");
   assert.equal(menuEl(), null);
 });
 
-test("a host with no way to the notebook's list has no From Notes line", async () => {
+test("a host with no way to the notebook's list has no From Notebook line", async () => {
   await clearAll();
   const c = await keepCollection("Readings");
   const p = pane("p4", c.id);

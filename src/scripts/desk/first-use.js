@@ -168,7 +168,7 @@ export function createStartHere({
 /* ── The first visit ──────────────────────────────────────────────── */
 
 /**
- * Study's empty state (AC-01 to AC-05), which its Notes tab shows in place of
+ * Study's empty state (AC-01 to AC-05), which its Notebook tab shows in place of
  * its head and its empty line while the notebook holds nothing
  * (`notebookEmpty`): "Your notebook is empty, and it is yours," three ways to
  * begin, "Take the tour" the one filled button (the sidebar's "Start here"

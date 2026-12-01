@@ -46,11 +46,11 @@
 // A tab: { id: "t3", kind, ...what that kind keeps }. The kinds are "lit"
 // (`at`, a passage; `hide`, the marks its text hides, E108), "greek"
 // (`word`: { verse, t } when it was opened at a word), "footnotes", "verse",
-// "mine" (the Notes tab; kept under the id the old layouts used; `scope`),
+// "mine" (the Notebook tab; kept under the id the old layouts used; `scope`),
 // "search" (`query`: { q, tab? }, its question and the tab of results chosen
 // in it, kept over a reload, Q211), "collection" (`collection`, a record id)
 // and "sheet" (`sheet`).
-// A tab that follows the LIT (Notes, Footnotes, This verse, Greek) has `pin:
+// A tab that follows the LIT (Notebook, Footnotes, This verse, Greek) has `pin:
 // { at }` when it is pinned to a passage and no `pin` while it follows. That
 // one field is both "Pin to this passage" and the "Follow reading" switch.
 //
@@ -255,7 +255,7 @@ export function openingPlace(kind, id = null, ctx = {}) {
 
 /**
  * A new reader's state (no saved state, or nothing usable): Scripture with
- * two panes, the LIT, and beside it Notes, Footnotes, This verse, and Greek;
+ * two panes, the LIT, and beside it Notebook, Footnotes, This verse, and Greek;
  * the Notebook and the Trash as they open; Scripture on screen.
  */
 export function freshState(ctx = {}) {
@@ -917,7 +917,7 @@ export function setTabMark(state, ref, tabId, mark, on) {
   });
 }
 
-/** Set a Notes tab's scope: "chapter" or the default. Unchanged for another kind. */
+/** Set a Notebook tab's scope: "chapter" or the default. Unchanged for another kind. */
 export function setTabScope(state, ref, tabId, scope) {
   return edit(state, ref, (c) => {
     const loc = findTab(c, tabId);

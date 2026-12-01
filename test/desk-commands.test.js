@@ -2,8 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { COMMANDS, commandQueryText, isDeskCommandQuery, listCommands, matchCommands } from "../src/lib/desk-commands.mjs";
 
-const page = { surface: false, study: false, panelOpen: false, hidden: false };
-const chapter = { surface: true, study: true, panelOpen: false, hidden: false };
+const page = { surface: false, study: false, hidden: false };
+const chapter = { surface: true, study: true, hidden: false };
 const ids = (q, ctx) => matchCommands(q, ctx).map((c) => c.id);
 
 test("a word that begins a command's word finds it", () => {
@@ -32,10 +32,12 @@ test("a draft chapter offers no This verse", () => {
   assert.ok(!ids("this verse", draft).includes("show-this-verse"), "a draft has no LIT verse to show");
 });
 
-test("the Notebook can be opened but has no close command (it only minimizes)", () => {
-  const panel = (c) => ids("notebook", c).filter((i) => i.endsWith("-notebook"));
-  assert.deepEqual(panel({ ...chapter, panelOpen: false }), ["open-notebook"]);
-  assert.deepEqual(panel({ ...chapter, panelOpen: true }), []);
+test("one Show Notebook shows the Notebook tab, and nothing closes the panel (it only minimizes)", () => {
+  // The tab took the panel's name (BVJ, 2026-12-01), so "Show Notebook,"
+  // which opened the panel, and "Show Notes," which chose the tab, are one.
+  assert.deepEqual(ids("show notebook", chapter), ["open-notebook"]);
+  assert.deepEqual(ids("notes", chapter).filter((i) => i.startsWith("show")), [], "no Show Notes");
+  assert.deepEqual(ids("close", chapter), []);
 });
 
 test("hide your marks turns into show your marks while they are hidden (the Display tray's “Your marks” off)", () => {
@@ -98,11 +100,6 @@ test("the commands window lists what is offered here and counts what a chapter p
   const on = listCommands(chapter);
   assert.equal(on.here.length, COMMANDS.length);
   assert.equal(on.more, 0, "nothing more to say on a chapter page");
-
-  // A command hidden by state (the panel is open) is not "elsewhere".
-  const open = listCommands({ ...chapter, panelOpen: true });
-  assert.ok(!open.here.some((c) => c.id === "open-notebook"));
-  assert.equal(open.more, 0);
 
   // Where the browser keeps no notebook, printing with notes is not a command anywhere.
   const bare = listCommands({ ...page, keeps: false });

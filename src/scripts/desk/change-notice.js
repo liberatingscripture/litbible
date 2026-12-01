@@ -203,7 +203,7 @@ export function changedGlyph(cls = "desk-changed-glyph") {
 }
 
 /**
- * The flag on a row of a list (My Notes, This verse): the glyph and
+ * The flag on a row of a list (the Notebook tab, This verse): the glyph and
  * "Wording changed · Review" (or "Not in the text · Review"), a button that
  * opens the card. `open(button)` is what pressing it does. Its name carries
  * what it is about, so a list of them reads one by one.

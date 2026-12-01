@@ -198,8 +198,10 @@ export function createPanel({ store, storeError, onEdit = null, onAddNote = null
   // and a render(); a tab is drawn only while it is the one showing.
   const TABS = [
     {
+      // "Notebook," as in Study (BVJ, 2026-12-01: "It holds the notebook
+      // contents, not just notes"), under the panel's own title.
       id: "mine",
-      label: "Notes",
+      label: "Notebook",
       make: () =>
         createMineTab({
           store,

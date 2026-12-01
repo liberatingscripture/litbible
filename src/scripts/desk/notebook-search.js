@@ -129,7 +129,6 @@ function commandContext() {
     print: Boolean(pageChapter()),
     // The shell marks a browser that keeps no notebook (shell.js).
     keeps: !document.documentElement.hasAttribute("data-desk-no-notebook"),
-    panelOpen: document.documentElement.hasAttribute("data-desk-panel"),
     hidden: notesHidden(),
   };
 }

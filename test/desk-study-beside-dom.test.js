@@ -178,7 +178,7 @@ test("lit:desk-search opens a Search tab with its words, its field focused; a ro
   await boot();
   search({ q: "loved" });
   await settle(20);
-  assert.deepEqual(rows(), ["Matthew 1", "Notes | Footnotes | This verse | Greek | Search"], "in the working pane, as `/` opens it");
+  assert.deepEqual(rows(), ["Matthew 1", "Notebook | Footnotes | This verse | Greek | Search"], "in the working pane, as `/` opens it");
   assert.deepEqual(openTabs(), ["Matthew 1", "Search"]);
   assert.equal(field().value, "loved");
   assert.ok(document.activeElement?.classList.contains("desk-stab__input"), "its field holds focus");
@@ -198,8 +198,8 @@ test("after a tab: the Search tab opens right after it, and is the one used agai
   const lit = litTab().id;
   search({ after: lit, q: "loved" });
   await settle(20);
-  assert.deepEqual(rows(), ["Matthew 1 | Search", "Notes | Footnotes | This verse | Greek"]);
-  assert.deepEqual(openTabs(), ["Search", "Notes"]);
+  assert.deepEqual(rows(), ["Matthew 1 | Search", "Notebook | Footnotes | This verse | Greek"]);
+  assert.deepEqual(openTabs(), ["Search", "Notebook"]);
   assert.ok(document.activeElement?.classList.contains("desk-stab__input"));
   search({ after: lit, q: "world" });
   await settle(20);
@@ -211,7 +211,7 @@ test("after a tab: the Search tab opens right after it, and is the one used agai
   // The LIT tab shares the list's pane: it moves to the next pane and opens there.
   click(rowLinks()[0]);
   await until(() => rows()[1].endsWith("John 3"), "the LIT tab beside the list");
-  assert.deepEqual(rows(), ["Search", "Notes | Footnotes | This verse | Greek | John 3"]);
+  assert.deepEqual(rows(), ["Search", "Notebook | Footnotes | This verse | Greek | John 3"]);
   assert.deepEqual(openTabs(), ["Search", "John 3"]);
 
   // With one pane, a row's press opens the second where two fit.
@@ -227,7 +227,7 @@ test("after a tab: the Search tab opens right after it, and is the one used agai
   const to = rowPlace(rowLinks()[1]);
   click(rowLinks()[1]);
   await until(() => pressed()[0] === 2, "a second pane");
-  assert.deepEqual(rows(), ["Search | Notes | Footnotes | This verse | Greek", "John 3"]);
+  assert.deepEqual(rows(), ["Search | Notebook | Footnotes | This verse | Greek", "John 3"]);
   assert.deepEqual(openTabs(), ["Search", "John 3"]);
   assert.equal(litTab().at, to);
 });
@@ -312,7 +312,7 @@ test("“In the footnotes ↓” under a LIT tab's footnote opens the Footnotes 
   await until(() => document.activeElement?.dataset?.fn === "fn-a", "focus on the note");
 });
 
-test("a row in Notes moves the LIT tab to its verse beside the list, a second pane where they shared the one (Q223)", async () => {
+test("a row in the Notebook tab moves the LIT tab to its verse beside the list, a second pane where they shared the one (Q223)", async () => {
   const ctx = { client: "web/test", contentVersion: "v1" };
   const store = await openStore({ ctx: () => ctx });
   const note = createRecord("note", { bookKey: "matthew", chapter: 1, verse: 2, endVerse: 2, body: "A note on verse 2", marker: "note" }, { now: new Date().toISOString(), ...ctx });
@@ -321,23 +321,23 @@ test("a row in Notes moves the LIT tab to its verse beside the list, a second pa
     await boot();
     const ref = () => document.querySelector(`.desk-ws__panes .desk-item[data-id="${note.id}"] .desk-item__ref`);
     // Two panes, as a new reader starts: the LIT tab moves in its own pane, and Notes stays.
-    assert.deepEqual(openTabs(), ["Matthew 1", "Notes"]);
+    assert.deepEqual(openTabs(), ["Matthew 1", "Notebook"]);
     await until(ref, "the note's row in Notes");
     click(ref());
     await until(() => litTab().at === "matthew 1:2", "the LIT tab at the note's verse");
-    assert.deepEqual(openTabs(), ["Matthew 1", "Notes"]);
+    assert.deepEqual(openTabs(), ["Matthew 1", "Notebook"]);
 
     // One pane: the LIT tab goes beside the list, in a second pane opened for it.
     countButton(1).click();
     await settle(20);
-    tab("Notes").click();
+    tab("Notebook").click();
     await settle(20);
-    assert.deepEqual(openTabs(), ["Notes"]);
+    assert.deepEqual(openTabs(), ["Notebook"]);
     await until(ref, "the note's row in the one pane");
     click(ref());
     await until(() => pressed()[0] === 2, "a second pane");
-    assert.deepEqual(rows(), ["Notes | Footnotes | This verse | Greek", "Matthew 1"]);
-    assert.deepEqual(openTabs(), ["Notes", "Matthew 1"]);
+    assert.deepEqual(rows(), ["Notebook | Footnotes | This verse | Greek", "Matthew 1"]);
+    assert.deepEqual(openTabs(), ["Notebook", "Matthew 1"]);
     assert.equal(litTab().at, "matthew 1:2");
   } finally {
     await store.remove(note.id);
@@ -386,9 +386,9 @@ test("on Study the header's magnifier opens a Search tab, not the strip (SD-40),
   assert.ok(document.activeElement?.classList.contains("desk-stab__input"), "its field holds focus");
   // From the page, “/” brings that tab forward rather than opening another.
   await import("../src/scripts/keyboard-shortcuts.js");
-  tab("Notes").click();
+  tab("Notebook").click();
   await settle(20);
-  assert.deepEqual(openTabs(), ["Matthew 1", "Notes"]);
+  assert.deepEqual(openTabs(), ["Matthew 1", "Notebook"]);
   const key = new window.KeyboardEvent("keydown", { key: "/", bubbles: true, cancelable: true });
   document.body.dispatchEvent(key);
   await settle(20);

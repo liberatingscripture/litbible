@@ -32,7 +32,7 @@ test("the collection cards mark the sidebar's Collections, then the verse menu's
   const titleRow = document.createElement("div");
   document.body.append(titleRow, sidebar);
 
-  // The reader's own panes: a new reader's, with Search opened beside Notes.
+  // The reader's own panes: a new reader's, with Search opened beside the Notebook tab.
   const mine = openThing(freshState({ passage: "romans 8:1" }), SCRIPTURE, { kind: "search" });
   let state = mine;
   const bodies = new Map();

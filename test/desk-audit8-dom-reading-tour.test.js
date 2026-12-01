@@ -23,7 +23,7 @@ function page() {
       </article>
     </div></div></main>
     <aside id="deskPanel">
-      <button role="tab" data-tab="mine">Notes</button><button role="tab" data-tab="footnotes">Footnotes</button><button role="tab" data-tab="verse">This verse</button>
+      <button role="tab" data-tab="mine">Notebook</button><button role="tab" data-tab="footnotes">Footnotes</button><button role="tab" data-tab="verse">This verse</button>
     </aside>`;
   const el = document.getElementById("deskPanel");
   // happy-dom lays nothing out, and the tour marks only what is drawn: give

@@ -1,7 +1,8 @@
 // src/scripts/desk/tab-mine.js
 //
-// The Notebook panel's "Notes" tab (BVJ, 2026-10-08: it holds bookmarks
-// and highlights too; NB-20): what the notebook keeps, with Delete, and for a note
+// The Notebook tab, the panel's and Study's (BVJ, 2026-12-01: “It holds the
+// notebook contents, not just notes”; it was "Notes," and it held bookmarks
+// and highlights from the first, BVJ, 2026-10-08; NB-20): what the notebook keeps, with Delete, and for a note
 // its marker glyph, its words at two lines and Edit. A caret opens one note
 // for the visit, as one does a pinned footnote cut at three lines (E118: BVJ,
 // 2026-11-12, dropped "Open all" and "Close all"). A note on this page's
@@ -1138,7 +1139,7 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
 
   document.addEventListener(SETTINGS_EVENT, markCut);
 
-  // Take the tab down, for a Notes tab on /study that closes (BA31).
+  // Take the tab down, for a Notebook tab on /study that closes (BA31).
   function destroy() {
     document.removeEventListener(SETTINGS_EVENT, markCut);
     window.clearTimeout(statusTimer);

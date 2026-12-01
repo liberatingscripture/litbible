@@ -63,7 +63,7 @@
 //   record's, a sheet's name included) runs in place of following its link,
 //   as Notes' `goHere` does (BA124). A modified click still opens the page;
 // - optional, the last line of "Add ▾" (E177): `openNotes()`, the pane's
-//   "From Notes," which opens a Notes tab beside it;
+//   "From Notebook," which opens a Notebook tab beside it;
 // - from `viewHost`: `viewState(id)` (what a view keeps while it is drawn
 //   again: an open form, a heading being renamed), `listState` (the list's
 //   New collection form, E190: open or not, and its words; and the rows
@@ -767,8 +767,8 @@ function ruleLine(host, c, info) {
  * The lines of a collection's "Add ▾" (E177), from the notebook as the view
  * was drawn (it is drawn again on every change): Passage…, Sheet…, Bookmarks
  * by label…, Highlights by color…, and Notes by marker… (Q415; each disabled,
- * with its reason, where there is nothing to choose), then "From Notes" where
- * the host can open a Notes tab beside it (`openNotes`).
+ * with its reason, where there is nothing to choose), then "From Notebook"
+ * where the host can open a Notebook tab beside it (`openNotes`).
  */
 export function addLines(host, records) {
   const line = (label, type, any, why) => (any ? { label, type } : { label, type, disabled: true, why });
@@ -779,7 +779,7 @@ export function addLines(host, records) {
     line("Highlights by color…", "color", colorsToAdd(records).length, "no highlights yet"),
     line("Notes by marker…", "marker", markersToAdd(records).length, "no notes with a marker yet"),
   ];
-  if (host.openNotes) lines.push({ label: "From Notes", type: "notes" });
+  if (host.openNotes) lines.push({ label: "From Notebook", type: "notes" });
   return lines;
 }
 

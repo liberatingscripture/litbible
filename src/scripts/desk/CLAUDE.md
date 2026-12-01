@@ -412,7 +412,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      first three steps leave out the "prose" view (`desk-first-use.mjs`).
      **The records are kept whole**: `proseTarget`, the export, the merge
      and the format's principle 6 still carry a reader's existing notes,
-     Notes and the Notebook list them, and the editor still opens them.
+     both Notebook lists show them, and the editor still opens them.
      Version 2 turns the switch back on and restores the three steps' "prose"
      view and its test in `desk-first-use.test.js` (N11 in `STUDY-DESK.md`).
   9. **Pinned footnotes** (`desk/pins.js`, rules in
@@ -431,13 +431,13 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      footnote HTML that adds visible text will fail there.
   10. **The Notebook panel has tabs, one module each**
      (`SITE-FEATHERBOA.md`, "The Notebook panel"), from the `TABS` table
-     in `desk/panel.js`: Notes (`desk/tab-mine.js`), Footnotes
+     in `desk/panel.js`: Notebook (`desk/tab-mine.js`), Footnotes
      (`desk/tab-footnotes.js`, over `footnotes-view.js`, whose notes the
      reader's `footnote-item.js` draws, as the Go deeper sheet's) and This verse
-     (`desk/tab-verse.js`) on a chapter's page, Notes alone on a draft's
+     (`desk/tab-verse.js`) on a chapter's page, Notebook alone on a draft's
      (`greekChapter()` in `desk/page.js`, which reads
      `data-draft-book`/`data-draft-chapter`, never the last-read
-     attributes). **Notes, Footnotes and This verse follow the chapter in
+     attributes). **Notebook, Footnotes and This verse follow the chapter in
      view** by `lit:read-on` as the page reads on ("This chapter · John 4,"
      "All 12 in the Notebook"). A verse the reader picks stays put, This
      verse's Previous and Next cross into the chapters around it, and
@@ -477,11 +477,10 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      a capital in all a reader sees: the panel, the place, and what the
      reader keeps ("Show in Notebook," "Back up my Notebook"); code and
      console lines keep `notebook`, and /privacy and the Terms wait (SK5).
-     The reader's notes are "Notes" in
-     the panel, its tab and This verse's subhead (Featherboa drops "My":
-     `SITE-FEATHERBOA.md`, "Controls"), and Study's tab
-     (`test/featherboa-labels.test.js`). The margin's switch and its region
-     are "Notes in the margin."
+     The chapter's list is the "Notebook" tab, the panel's and Study's (it
+     holds more than notes, Q418). This verse's subhead is "Notes" (no "My":
+     `SITE-FEATHERBOA.md`, "Controls"; `test/featherboa-labels.test.js`),
+     and the margin's switch and region "Notes in the margin."
      **Words used here** (Audit 2, CP-11): the feature is "Study," never
      "the Study Desk" or "the notebook preview" in anything a reader sees
      (CT-16; code and records keep `desk`), and a reader works "in Study,"
@@ -669,7 +668,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        never a spread, and the follower writes the place group alone. **A
        bookmark stays on its verse unless that switch is on** (BVJ,
        2026-11-02). The website never writes a
-       `place` (`migrateRecord` reads an old ribbon, rule 5). A bookmark is a row in Notes and the Notebook's list,
+       `place` (`migrateRecord` reads an old ribbon, rule 5). A bookmark is a row in both Notebook lists,
        its state line one short word so it never wraps (`bookmarkState`;
        BVJ, 2026-11-04), with **Edit**
        (`bookmark-form.js`). **The form moves a bookmark to another verse**
@@ -786,7 +785,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        Notebook, and Study's sidebar for Study's tour (`createStartHere`
        given its key and steps), beside "I know my way around" (`withNever`),
        until the tour is taken or declined (`startHereShown`; NX-19, NX-20).
-       **Study's Notes tab is the empty state while the notebook holds
+       **Study's Notebook tab is the empty state while the notebook holds
        nothing** (`notebookEmpty`: trash and another client's places don't
        count; `createFirstVisit`, AC-01 to AC-05): a heading, three ways (the
        LIT tab's passage field, the sheets' templates, the tour, filled), and
@@ -800,7 +799,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        its place (`data-desk-sync-slot`). It changes its words, never its
        place. **The first mark a reader makes** adds "New here? Take the
        tour" to the line the action brings (`replyAtFirstUse`, `addToBar`;
-       NX-21) while Start here stands, and **the panel's Notes, empty, is one
+       NX-21) while Start here stands, and **the panel's Notebook tab, empty, is one
        sentence and "Show me how"** (NX-08, NX-13). Nothing writes
        `lit-desk-home` or `lit-desk-remind` (D6, FU4-1), though /privacy names them until BVJ rewords it (queue). **A browser
        that syncs is never told it keeps the notebook alone**: every sentence
@@ -822,7 +821,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        `tour.js`), and must never write a record. It won't start over a note
        editor holding unsaved words (`editorHolds`, BA37).
        **Where the browser keeps no notebook** (`store` null), the foot line
-       says nothing and Notes says why, the tour leaves out the `notebook` steps of `TOUR_STEPS` (`canKeep`), and
+       says nothing and the Notebook tab says why, the tour leaves out the `notebook` steps of `TOUR_STEPS` (`canKeep`), and
        the shell stamps `html[data-desk-no-notebook]`, which the search box's
        command context reads as `keeps` (BA34).
      - **Three tours** (E24, E63; BVJ, 2026-11-02, 2026-11-09): the notebook
@@ -930,7 +929,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        (GK-19, Q201). **What a list or a letter asks for shows beside it**
        (`forwardBeside`): in the drawn pane beside the asker's (the next,
        else the one before), or a second opened where one pane holds both
-       and two fit (`goToBeside`, `showBeside`). **Notes,
+       and two fit (`goToBeside`, `showBeside`). **Notebook,
        Footnotes, This verse and Greek follow the LIT tab last moved in**
        (`lit`, `FOLLOWERS`) unless "Follow reading" is off, which pins the
        tab to its passage (`pin.at`; CT-12). Each count keeps its own widths,
@@ -995,7 +994,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        reading's (`LINE` in `lit-pane.js`).
      - **A tab's body comes from `desk/desk-panes.js`**, which mounts the
        Notebook's own modules rather than copies, so a tab and the panel's
-       can't drift apart: Notes is `tab-mine.js`, This verse
+       can't drift apart: Notebook is `tab-mine.js`, This verse
        `tab-verse.js` (with "This chapter", the chapter's Go deeper, at its
        foot), and Greek `tab-greek.js`. Those tabs take a `source` and an
        `idSuffix` for this; a change to one must keep both callers working.
@@ -1013,18 +1012,18 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        row. Counts and filters cover the whole list; a filter resets to a page;
        `follow` reveals the row it needs. A tab's `onDeskChapters` redraw skips
        chapters holding none of its records (`touchesChapters`).
-     **Study's Notes tab is the Notebook panel's Notes** (ST-69;
+     **Study's Notebook tab is the panel's** (ST-69;
        `tab-mine.js` with `inPanel`): "This chapter · John 3" for the chapter
        it follows, and "All 128 in the Notebook," which opens the Notebook's
        place in this tab (`openNotebook`).
-       **Notes lists no sheets** (`withoutSheets`, BVJ, 2026-11-07), nor
+       **It lists no sheets** (`withoutSheets`, BVJ, 2026-11-07), nor
        does the Notebook: a sheet is a place. A layout saved with the retired
        kind `kept` reads back as `mine` (`RETIRED_KINDS`). A new feature of
-       the notebook's list goes in `notebook-list.js`; Notes lists a
+       the notebook's list goes in `notebook-list.js`; the tab lists a
        chapter, with its menus (`list-menus.js`, Q414). A
        heading is a row of the list (`li.desk-mine__heading`), so a row is
        found by `.desk-item` and its record id, never by its position. A
-       record's reference in Notes moves the LIT tab there, beside the list
+       record's reference in it moves the LIT tab there, beside the list
        (`goToRecord`; BA124, Q223), never leaving /study.
        **The three tabs each return a `destroy`** that takes off what they
        add to the window or the document, called when the tab closes or
@@ -1141,15 +1140,15 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        (`keepInWindow`). Its footnote letters
        are `aria-haspopup="dialog"`, as Chapter View's, and a middle-click on
        one is cancelled, so it never opens another /study (BA126). No
-       reader's notes or bookmarks beside the tab's text, by BVJ's choice
-       (kept in E28, though the followed LIT tab moves a following
-       bookmark and the rows carry its colors): the Notes tab follows instead.
+       reader's notes or bookmarks beside the tab's text (BVJ; kept in E28,
+       though the followed LIT tab moves a following bookmark and the rows
+       carry its colors): the Notebook tab follows instead.
      - **The reader's marks reach the LIT tab through `page.js`**: each
        LIT tab registers its text (`addDeskText`), `deskChapterBoxes()` lists
        every chapter the tabs show, and `chapterTextFor` reads the first. A
        tab says when it gains a chapter or clears its text
        (`deskChaptersMoved`), and **a view that judges records against the text
-       redraws when the chapters shown change** (`onDeskChapters`; the Notes
+       redraws when the chapters shown change** (`onDeskChapters`; the Notebook
        and This verse tabs, BA121); a new such view needs it too.
        `desk/lit-records.js` keeps each chapter's records for whatever draws on
        them (BA123; `highlights.js` and `verse-labels.js` have a /study mode on

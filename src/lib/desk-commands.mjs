@@ -24,26 +24,21 @@ import { searchTokens } from "./desk-search.mjs";
 /**
  * Where the box is, as far as commands care:
  * { surface: a reading surface (the desk's panel exists), study: a Chapter View
- *   chapter, panelOpen: the Notebook panel is open, hidden: "Your marks"
+ *   chapter, hidden: "Your marks"
  *   is off, src/lib/desk-marks.mjs }.
  */
 
 /** @type {readonly { id: string, name: (ctx: object) => string, keywords: string[], needs: "surface" | "study" | "print" | null, href?: string, show?: (ctx: object) => boolean, hint?: string }[]} */
 export const COMMANDS = Object.freeze([
+  // The panel's Notebook tab, opening the panel if it is closed: one command
+  // since the tab took the panel's name (BVJ, 2026-12-01), where "Show
+  // Notebook" opened the panel and "Show Notes" chose the tab.
   {
     id: "open-notebook",
     name: () => "Show Notebook",
-    keywords: ["panel"],
+    keywords: ["panel", "list", "mine"],
     needs: "surface",
-    show: (ctx) => !ctx.panelOpen,
     hint: "On this page",
-  },
-  {
-    id: "show-my-notes",
-    name: () => "Show Notes",
-    keywords: ["list", "mine"],
-    needs: "surface",
-    hint: "In the Notebook",
   },
   {
     id: "show-footnotes",
@@ -173,7 +168,7 @@ const ON_A_CHAPTER = Object.freeze({ surface: true, study: true, print: true });
  */
 export function listCommands(ctx) {
   const here = matchCommands(">", ctx);
-  // The same state (panel open, marks hidden, no notebook kept), on a chapter page.
+  // The same state (marks hidden, no notebook kept), on a chapter page.
   const all = matchCommands(">", { ...ctx, ...ON_A_CHAPTER }).length;
   return { here, more: Math.max(0, all - here.length) };
 }

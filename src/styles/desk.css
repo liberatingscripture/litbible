@@ -235,7 +235,7 @@ html[data-desk-panes] .desk-panel__collapse {
 
 /* ── Tabs ── */
 
-/* The kit's tabs (Notes, Footnotes, This verse); only the row's place is
+/* The kit's tabs (Notebook, Footnotes, This verse); only the row's place is
    here. A narrow panel, or larger words, wraps them to a second row rather
    than clip one. */
 .desk-panel__tabs {
@@ -657,7 +657,7 @@ html:has(.desk-undo__bar:not([hidden])) {
   border-radius: var(--radius-press);
 }
 
-/* ── The My Notes tab's scope choice ─────────────────────────── */
+/* ── The Notebook tab's scope choice ─────────────────────────── */
 
 /* The small choice at the top of the list, between this chapter's records
    ("Romans 8") and everything kept. It is a .desk-seg, so only its place and
@@ -2599,7 +2599,7 @@ ol.footnotes[data-desk-fn-pills] {
 }
 
 /* Study's empty state (AC-01 to AC-05; first-use.js, createFirstVisit): in
-   Study's Notes tab while the notebook holds nothing, in place of the tab's
+   Study's Notebook tab while the notebook holds nothing, in place of the tab's
    head and its empty line. One sentence, the three ways to begin under it,
    "Take the tour" the view's one filled button, and where accounts are open
    a foot to an account; space alone sets them apart. */

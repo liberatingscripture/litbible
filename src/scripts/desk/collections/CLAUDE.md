@@ -25,7 +25,7 @@ it holds. Computer only; the apps carry it untouched.
 **Featherboa opens a collection as a place of its own in Study** (the
 desk's new name; `SITE-FEATHERBOA.md`, "Study and its places";
 `src/scripts/desk/CLAUDE.md`, rule 18): its Collections pane, with a pane
-of tabs beside it (the LIT, Search, Notes), and as a tab beside a sheet
+of tabs beside it (the LIT, Search, Notebook), and as a tab beside a sheet
 (this file's "The Collection tab beside a sheet"). The /collections page,
 its first home, forwards there since Phase 11d, and its code went in 11e.
 
@@ -84,7 +84,7 @@ its first home, forwards there since Phase 11d, and its code went in 11e.
   checkbox per collection, by name so a ticked box never moves, and an
   inline New collection; each tick is one `store.change` through
   `planAddItems` or `removeItem`, writing the collection only), and
-  `collectionsTag`, the quiet button Notes and This verse use. Its words
+  `collectionsTag`, the quiet button the Notebook tab and This verse use. Its words
   say where the item is (E202, `keepCollectionsWords`, which the lists and
   `my-sheets.js` call too): **every such button shares one listener and one
   read per store**, dropped once off the page, so a list of hundreds costs one
@@ -126,8 +126,8 @@ its first home, forwards there since Phase 11d, and its code went in 11e.
 - **Step 5, Labels and the live rule:** `add-records.js` is the one way
   records and a label's bookmarks go in from a list:
   `openAddRecords` (the Notebook's "Add to collection…" on the rows chosen,
-  `notebook-list.js`; Notes' "Add these N to a collection…," E176's, went
-  with Notes' search and label filter at Featherboa's Checkpoint B, since the
+  `notebook-list.js`; the Notebook tab's "Add these N to a collection…,"
+  E176's, went with its search and label filter at Featherboa's Checkpoint B, since the
   Notebook's Ctrl+A and Add to collection… do the same) and `openAddLabel` (a label's "Add all
   bookmarks labeled Advent…" in Manage labels…, `manage-labels.js`, shown
   only for a label in use). Both are E154's pick window with its optional `action` ("New
@@ -249,7 +249,7 @@ lists every field. What to keep:
   file's "A collection on paper"), Print… drawn only where it is given, so
   the copy drawn for paper (`print: false`) has none; `goHere` (a plain
   click on a reference runs it); and `openNotes`, the last line of "Add ▾,"
-  "From Notes" (E177). A new difference is a new host field, never a test
+  "From Notebook" (E177). A new difference is a new host field, never a test
   of which host is drawing. **The page's own fields went with it in Phase
   11e**: `listHref` and `href` (its links), `deskHref` ("Open in Study,"
   E210), `listIntro` (its description, E187), `notebookHref` ("From the
@@ -287,10 +287,11 @@ the pane's id as `idSuffix`, and keeps what only a pane has:
   collection's place. Elsewhere there is no opener and the link opens the
   collection's place in a new tab (`/study/?collection=<id>`; its page's
   address until Phase 11d). A new place that offers "Open collection" uses `collectionLink`.
-- **"From Notes"** (E177; BVJ: "On /desk, it should open the My Notes
-  pane") is `env.showMine(paneId)`, `showMine` in `desk-page.js`: since Phase
-  9d a Notes tab beside the collection, in its pane of tabs (shown if
-  hidden), the collection keeping its place.
+- **"From Notebook"** (E177; BVJ: "On /desk, it should open the My Notes
+  pane," the tab named Notebook since Q418) is `env.showMine(paneId)`,
+  `showMine` in `desk-page.js`: since Phase 9d a Notebook tab beside the
+  collection, in its pane of tabs (shown if hidden), the collection keeping
+  its place.
 - **`/study/?collection=<id>`** is the collection's place (Phase 9d), an
   address it keeps while it shows. **When the pane goes to its list, the
   place becomes All collections, keeping the pane** (Q352; `onRecord` in
@@ -530,7 +531,7 @@ Test: `test/desk-collections-pane.test.js`.
   don't do this.
 - **Bulk deletes stay apart**: "Delete all notes, highlights, and bookmarks"
   and "Delete all sheets" take no collection; `planDeleteCollections` does.
-- **Never a row** of Notes or the Notebook, nor counted there; a
+- **Never a row** of the Notebook tab or place, nor counted there; a
   collection's change wakes no view of marks (`NO_CHAPTER_KINDS`).
 - **Markdown lists collections for people and never reads them back**, like
   Places and Labels.
@@ -614,7 +615,7 @@ second draft of the mocks takes from where:
   "Open collection" off the undo bar while the collection is on screen
   (E205). It once keyed the page's column too (E207), which went with the
   page.
-- **The order switch** is `.desk-seg` (Notes' segmented choice). Sky
+- **The order switch** is `.desk-seg` (the Notebook tab's segmented choice). Sky
   never marks a toggle (E160).
 - **Moving a row**, in any order (E212), is the sheet editor's head to drag
   (`desk-sheet__module-head`, its grip `desk-sheet__grip`) and its up and down arrows

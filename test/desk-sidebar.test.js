@@ -660,7 +660,7 @@ test("Start here stands aside while the notebook holds nothing a reader made, an
   document.body.append(side.el);
   side.placed();
   await side.refresh();
-  assert.equal(startLine(side).hidden, true, "Notes' empty state offers the tour meanwhile (AC-01)");
+  assert.equal(startLine(side).hidden, true, "the Notebook tab's empty state offers the tour meanwhile (AC-01)");
   store.records = RECORDS;
   await side.refresh();
   assert.equal(startLine(side).hidden, false);

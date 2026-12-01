@@ -142,7 +142,7 @@ test("the Notebook from the sidebar: its own pane, the LIT and This verse beside
   window.dispatchEvent(new window.PopStateEvent("popstate"));
   await settle(60);
   assert.equal(own(), null, "no own pane in Scripture");
-  assert.deepEqual(rows(), ["Matthew 1", "Notes | Footnotes | This verse | Greek"]);
+  assert.deepEqual(rows(), ["Matthew 1", "Notebook | Footnotes | This verse | Greek"]);
   assert.deepEqual(line(), ["Study", "Scripture"]);
   assert.deepEqual(countChoices(), [1, 2, 3]);
   assert.equal(document.title, TITLE, "Scripture keeps the page's own title");
@@ -165,7 +165,7 @@ test("Panes 1 beside the Notebook hides the pane of tabs and keeps its tabs; 2 b
 
 test("an old link's `&layout=reading` is read as its place alone, and what the page read leaves the address (RP-43)", async () => {
   await boot("http://localhost/study/?place=romans-8&layout=reading&from=chat");
-  assert.deepEqual(rows(), ["Romans 8", "Notes | Footnotes | This verse | Greek"], "the panes as they were, the LIT tab at the place");
+  assert.deepEqual(rows(), ["Romans 8", "Notebook | Footnotes | This verse | Greek"], "the panes as they were, the LIT tab at the place");
   assert.equal(`${location.pathname}${location.search}`, "/study/?from=chat", "a parameter the page doesn't read is kept");
 });
 
@@ -182,7 +182,7 @@ test("the Trash: its own pane alone, no count; / there opens Search in Scripture
   await settle(60);
   assert.equal(own(), null);
   assert.deepEqual(line(), ["Study", "Scripture"]);
-  assert.deepEqual(rows(), ["Matthew 1", "Notes | Footnotes | This verse | Greek | Search"], "a Search tab in the working pane");
+  assert.deepEqual(rows(), ["Matthew 1", "Notebook | Footnotes | This verse | Greek | Search"], "a Search tab in the working pane");
   const open = tabPanes()[1].querySelector('.desk-tabrow__tabs [role="tab"][aria-selected="true"]');
   assert.equal(open.querySelector(".desk-tabrow__name").textContent, "Search");
   assert.equal(`${location.pathname}${location.search}`, "/study/");
@@ -459,7 +459,7 @@ test("beside a sheet the empty pane lists its whole set, and “Sheet…” and 
   const offers = () => [...tabPanes()[0].querySelectorAll(".desk-pane__offer-item")];
   assert.deepEqual(
     offers().map((b) => b.textContent),
-    ["The LIT", "Search", "Notes", "Collection…", "Sheet…"],
+    ["The LIT", "Search", "Notebook", "Collection…", "Sheet…"],
     "the place's set (ST-53), the two to choose with their ellipses",
   );
 
@@ -499,7 +499,7 @@ test("beside a sheet the empty pane lists its whole set, and “Sheet…” and 
   moreMenu.querySelector('[data-key="open"]').click();
   const sub = [...document.querySelectorAll('.desk-tabmenu[aria-label="Open in this pane"]')].at(-1);
   const subWords = [...sub.querySelectorAll('[role^="menuitem"]')].map((b) => b.textContent.trim());
-  assert.deepEqual(subWords, ["The LIT", "Search", "Notes", "Collection…", "Sheet…"]);
+  assert.deepEqual(subWords, ["The LIT", "Search", "Notebook", "Collection…", "Sheet…"]);
   sub.querySelector('[data-key="open-collection"]').click();
   await until(() => document.querySelector(".desk-pick"), 4000, "the pick window for collections");
   assert.match(win().textContent, /Choose collection/);

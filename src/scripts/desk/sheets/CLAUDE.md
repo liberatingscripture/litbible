@@ -19,7 +19,7 @@ editor is the page itself at the paper's proportions, a small bar with
 "Leader's copy" and "Participant's copy" (SH-21). **A sheet opens as a place
 of its own on the Study page** (the desk's new name; `SITE-FEATHERBOA.md`,
 "Study and its places"), not a tab in a desk pane: alone, its page at true
-size; beside a pane of The LIT, Search, Notes, a collection, or another
+size; beside a pane of The LIT, Search, Notebook, a collection, or another
 sheet, it scales down to 80% and then reflows.
 
 **A sheet's faces are the site's** (Phase 11; SH-16 to SH-20, TY-11, OS-21,

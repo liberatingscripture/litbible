@@ -35,9 +35,10 @@ export const COMMANDS_MORE = "More appear when you are reading a chapter.";
 /** The open window: { win, anchor, beside, opener, refresh, runCommand, stop }, or null. */
 let current = null;
 
-// What the list says depends on the page ("Hide your marks" or "Show your marks",
-// "Open the Notebook" only while it is closed), and the window stays open while
-// the reader changes either, so it is drawn again then (GF8a-7).
+// What the list says depends on the page ("Hide your marks" or "Show your marks"),
+// and the window stays open while the reader changes it, so it is drawn again
+// then (GF8a-7). "Show Notebook" is offered open or closed since it shows the
+// Notebook tab (Q418), so the panel's state changes nothing here.
 const SETTINGS_EVENT = "desk:settings";
 
 function row(command, run) {
@@ -113,12 +114,7 @@ function redraw() {
 function watch() {
   const again = redraw;
   document.addEventListener(SETTINGS_EVENT, again);
-  const seen = new MutationObserver(again);
-  seen.observe(document.documentElement, { attributes: true, attributeFilter: ["data-desk-panel"] });
-  return () => {
-    document.removeEventListener(SETTINGS_EVENT, again);
-    seen.disconnect();
-  };
+  return () => document.removeEventListener(SETTINGS_EVENT, again);
 }
 
 /**
@@ -133,7 +129,7 @@ function watch() {
  *   opened it, which takes focus back when the window is closed with its ×.
  *   `onRun` hears that a command was chosen (the tray closes itself).
  *   `refresh`, when given, returns the list again: the window draws it anew when
- *   a setting or the Notebook's open state changes while it is up.
+ *   a setting changes while it is up.
  */
 export function openCommandsWindow({ list, run, anchor = null, beside = null, opener = null, onRun = () => {}, refresh = null }) {
   const runCommand = (command) => {

@@ -1,7 +1,7 @@
 // src/scripts/desk/whats-new.js
 //
 // The line about what changed in the reader's verses (STUDY-DESK.md B3,
-// phase 2a), which the Notebook panel's Notes tab and Study's sidebar show
+// phase 2a), which the panel's Notebook tab and Study's sidebar show
 // (`panelLine`) when a publish touched a note, highlight, bookmark, or
 // pinned footnote since the reader last looked, linking to the Notebook's
 // place with “Changed since you marked it” open (NB-16). The list itself is

@@ -17,8 +17,8 @@
  */
 export function initCommands({ panel, printNotes = null, printRoom = null }) {
   const run = {
-    "open-notebook": () => panel.open(null),
-    "show-my-notes": () => panel.showTab("mine"),
+    // The Notebook tab, the panel opening for it if closed (desk-commands.mjs).
+    "open-notebook": () => panel.showTab("mine"),
     "show-footnotes": () => panel.showTab("footnotes"),
     "show-this-verse": () => panel.showTab("verse"),
     // The reading page's Go deeper where the panel runs (read-on.js): This

@@ -91,11 +91,11 @@ async function more(j, key) {
 /** The More menu opened last. */
 const openMenu = () => [...document.querySelectorAll('.desk-tabmenu[aria-label="More"]')].at(-1) ?? null;
 
-test("a new reader's Scripture: the LIT, and beside it Notes, Footnotes, This verse, and Greek, Panes 2 pressed", async () => {
+test("a new reader's Scripture: the LIT, and beside it Notebook, Footnotes, This verse, and Greek, Panes 2 pressed", async () => {
   await boot();
   assert.ok(!document.querySelector(".desk-page__loading"), "the page replaced its loading line");
-  assert.deepEqual(rows(), ["Matthew 1", "Notes | Footnotes | This verse | Greek"]);
-  assert.deepEqual(openTabs(), ["Matthew 1", "Notes"]);
+  assert.deepEqual(rows(), ["Matthew 1", "Notebook | Footnotes | This verse | Greek"]);
+  assert.deepEqual(openTabs(), ["Matthew 1", "Notebook"]);
   assert.deepEqual(panes().map((p) => p.getAttribute("aria-label")), ["Left pane", "Right pane"]);
   assert.equal(document.querySelectorAll(".desk-ws__panes > .desk-panes__line").length, 1, "one line between them");
   assert.deepEqual(pressed(), [2]);
@@ -125,14 +125,14 @@ test("three panes and back to two: the third's tabs join the second, in their or
   tab("This verse").click();
   await settle(10);
   await more(1, "move-right");
-  assert.deepEqual(rows(), ["Matthew 1", "Notes | Footnotes", "Greek | This verse"]);
+  assert.deepEqual(rows(), ["Matthew 1", "Notebook | Footnotes", "Greek | This verse"]);
   assert.deepEqual(panes().map((p) => p.classList.contains("desk-pane--working")), [false, false, true], "the pane a tab lands in is the working one");
   assert.equal(status(), "This verse moved to the right pane.");
   // Back to two.
   countButton(2).click();
   await settle(20);
   assert.deepEqual(pressed(), [2]);
-  assert.deepEqual(rows(), ["Matthew 1", "Notes | Footnotes | Greek | This verse"]);
+  assert.deepEqual(rows(), ["Matthew 1", "Notebook | Footnotes | Greek | This verse"]);
   assert.equal(stored().scripture.count, 2);
 });
 
@@ -143,10 +143,10 @@ test("Follow reading off pins a tab, and a reload keeps the panes, the tabs, the
   tab("Footnotes").click();
   await settle(10);
   await more(1, "move-right");
-  tab("Notes").click();
+  tab("Notebook").click();
   await settle(10);
   await more(1, "follow");
-  assert.match(status(), /^Notes stays at Matthew 1/);
+  assert.match(status(), /^Notebook stays at Matthew 1/);
   const pin = stored().scripture.panes[1].tabs.find((t) => t.kind === "mine").pin;
   assert.deepEqual(pin, { at: "matthew 1:1" });
   const before = { rows: rows(), open: openTabs(), state: localStorage.getItem(STATE_KEY) };
@@ -167,11 +167,11 @@ test("Follow reading off pins a tab, and a reload keeps the panes, the tabs, the
   assert.equal(openMenu().querySelector('[data-key="follow"]').getAttribute("aria-checked"), "true");
   panes()[2].querySelector(".desk-tabrow__more").click();
   // On again, it follows.
-  tab("Notes").click();
+  tab("Notebook").click();
   await settle(10);
   await more(1, "follow");
   assert.equal(stored().scripture.panes[1].tabs.find((t) => t.kind === "mine").pin, undefined);
-  assert.equal(status(), "Notes follows your reading again.");
+  assert.equal(status(), "Notebook follows your reading again.");
 });
 
 test("a narrow window: three is unavailable with its reason, and a saved three is drawn as two, the count kept", async () => {
@@ -189,7 +189,7 @@ test("a narrow window: three is unavailable with its reason, and a saved three i
   assert.equal(three.disabled, false, "Tab reaches it");
   assert.equal(document.getElementById(three.getAttribute("aria-describedby")).textContent, "Needs a wider window");
   assert.deepEqual(pressed(), [2], "the count drawn");
-  assert.deepEqual(rows(), ["Matthew 1", "Notes | Footnotes | This verse | Greek"], "the third pane's tabs, in the second");
+  assert.deepEqual(rows(), ["Matthew 1", "Notebook | Footnotes | This verse | Greek"], "the third pane's tabs, in the second");
   assert.equal(stored().scripture.count, 3, "the saved count is kept for a wider window");
   // Pressing three says why, and changes nothing.
   three.click();
@@ -199,7 +199,7 @@ test("a narrow window: three is unavailable with its reason, and a saved three i
   // A wider window draws all three again.
   width = 1400;
   await boot();
-  assert.deepEqual(rows(), ["Matthew 1", "Notes | Footnotes | This verse", "Greek"]);
+  assert.deepEqual(rows(), ["Matthew 1", "Notebook | Footnotes | This verse", "Greek"]);
   assert.deepEqual(pressed(), [3]);
 });
 
@@ -218,7 +218,7 @@ test("a layout saved in the old shape opens as panes of tabs, and is kept in the
   localStorage.setItem(STATE_KEY, JSON.stringify(old));
   await boot();
   // Left to right, then down; the fourth pane's tab joins the third; My Notes is Notes; the sheet's pane goes.
-  assert.deepEqual(rows(), ["Luke 3", "Greek", "Footnotes | Notes"]);
+  assert.deepEqual(rows(), ["Luke 3", "Greek", "Footnotes | Notebook"]);
   assert.deepEqual(pressed(), [3]);
   const s = stored();
   assert.equal(s.v, 2);
@@ -244,7 +244,7 @@ test("the Reading layout saved from before opens as one LIT tab with its marks s
 test("junk in storage opens a new reader's panes", async () => {
   localStorage.setItem(STATE_KEY, "{not json");
   await boot();
-  assert.deepEqual(rows(), ["Matthew 1", "Notes | Footnotes | This verse | Greek"]);
+  assert.deepEqual(rows(), ["Matthew 1", "Notebook | Footnotes | This verse | Greek"]);
   assert.equal(stored().scripture.count, 2);
 });
 
@@ -292,7 +292,7 @@ test("Fold sidebar folds it to its icons and is kept across a reload; a second p
   await boot();
   assert.ok(side().classList.contains("desk-side--folded"), "folded after a reload");
   assert.equal(foldButton().getAttribute("aria-pressed"), "true");
-  assert.deepEqual(rows(), ["Matthew 1", "Notes | Footnotes | This verse | Greek"], "the panes as they were");
+  assert.deepEqual(rows(), ["Matthew 1", "Notebook | Footnotes | This verse | Greek"], "the panes as they were");
   foldButton().click();
   await settle(20);
   assert.equal(side().classList.contains("desk-side--folded"), false);

@@ -189,7 +189,7 @@ async function toggle(id, label, where) {
 // A thumbtack in the text's own color (currentColor), so it follows the theme
 // and forced colors. One glyph for both states (E67): the stylesheet fills it
 // and tints the pill while `aria-pressed` is true, as it always is on a
-// pinned footnote's row in Notes, where a press unpins (tab-mine.js, E236).
+// pinned footnote's row in the Notebook tab, where a press unpins (tab-mine.js, E236).
 export const ICON_PIN = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
   stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
   ${THUMBTACK_INNER}</svg>`;

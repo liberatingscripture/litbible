@@ -201,7 +201,7 @@ export const TOUR_STEPS = [
     title: "The Notebook",
     body: {
       study:
-        "“Notes” lists what you’ve kept in the chapter you’re reading, with a link to everything in the Notebook. Select one to go to it. The title, “Notebook,” opens a menu of the rest: printing, Notebook actions, this tour, and help.",
+        "The Notebook tab lists what you’ve kept in the chapter you’re reading, with a link to the whole Notebook. Select one to go to it. The title above the tabs opens a menu of the rest: printing, Notebook actions, this tour, and help.",
       default:
         "This lists what you’ve kept. Select one to go to it.",
     },
@@ -226,7 +226,7 @@ export const TOUR_STEPS = [
     title: "Pin a footnote",
     body: {
       default:
-        "Select a footnote letter, then the thumbtack button, “Pin footnote” (it fills in once pinned), to keep that footnote in “Notes,” under “Pinned footnotes,” where it stays in reach as you read.",
+        "Select a footnote letter, then the thumbtack button, “Pin footnote” (it fills in once pinned), to keep that footnote in the Notebook tab, under “Pinned footnotes,” where it stays in reach as you read.",
     },
   },
   {
@@ -376,7 +376,7 @@ export const NEW_HERE = "New here? Take the tour";
 /**
  * Study's empty state (SITE-FEATHERBOA.md, "First visit, signing in, and
  * sync"; AC-01 to AC-05, NX-08; Phase 13b): while the notebook holds nothing
- * (`notebookEmpty`), Study's Notes tab says so in one sentence, with three
+ * (`notebookEmpty`), Study's Notebook tab says so in one sentence, with three
  * ways to begin, "Take the tour" the one filled button, and, where accounts
  * are open and this browser doesn't sync yet (`accountLineShown`), a foot
  * that offers both setting up an account and signing in (AC-04). It stands
@@ -479,10 +479,10 @@ export const DESK_TOUR_STEPS = [
     part: 0,
     since: "e24",
     notebook: true,
-    title: "Notes",
+    title: "Notebook",
     body: {
       default:
-        "What you’ve kept in the chapter you’re reading: notes, highlights, bookmarks, and pinned footnotes, with a link to all of it in the Notebook. A bookmark can “Move as I read,” so it keeps your place through a book.",
+        "What you’ve kept in the chapter you’re reading: notes, highlights, bookmarks, and pinned footnotes, with a link to the whole Notebook. A bookmark can “Move as I read,” so it keeps your place through a book.",
     },
     more: "See how to make them: the Notebook tour",
   },
@@ -493,7 +493,7 @@ export const DESK_TOUR_STEPS = [
     title: "Reading in sync",
     body: {
       default:
-        "Notes, This verse, Greek, and Footnotes follow the LIT. Move through the LIT, and they move with it. With two LIT tabs open, they follow the one you moved in last. Turn off “Follow reading” in a tab’s More, and it stays where it is.",
+        "The Notebook, This verse, Greek, and Footnotes tabs follow the LIT. Move through the LIT, and they move with it. With two LIT tabs open, they follow the one you moved in last. Turn off “Follow reading” in a tab’s More, and it stays where it is.",
     },
   },
   // Sheets (E59; BVJ, 2026-11-08): what one is. Its link opens the Sheets
@@ -534,7 +534,7 @@ export const DESK_TOUR_STEPS = [
     title: "Adding to a collection",
     body: {
       default:
-        "Select a verse number in the LIT to open its menu: “Add to collection…” puts the verse in one of your collections, or a new one. In Notes, a row’s “Add to collection…” does the same for what you’ve kept, and a collection’s own “Add” brings in a sheet or a label’s bookmarks. Nothing is added here.",
+        "Select a verse number in the LIT to open its menu: “Add to collection…” puts the verse in one of your collections, or a new one. In the Notebook tab, a row’s “Add to collection…” does the same for what you’ve kept, and a collection’s own “Add” brings in a sheet or a label’s bookmarks. Nothing is added here.",
     },
   },
   // The commands moved out of the title menu into a row under the header

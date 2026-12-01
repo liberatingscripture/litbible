@@ -79,7 +79,7 @@
 //   bringing it forward (Q201); "In the footnotes ↓" and a run of drafts'
 //   "Read its Greek" show the Footnotes or Greek tab beside the LIT tab that
 //   asked (`showBeside`).
-// - **Notes, This verse, Footnotes, and Greek follow the LIT tab the reader
+// - **Notebook, This verse, Footnotes, and Greek follow the LIT tab the reader
 //   last moved in**, unless "Follow reading" is off, which pins the tab to
 //   its passage (`pin.at`). They lead back too: a picker, This verse's
 //   Previous and Next, a footnote's verse, the Greek's scrolling.
@@ -207,8 +207,11 @@ const PAGE_PARAMS = ["place", "layout", "greek", "intro", "desk-tour", "sheet-to
 /** The least height the panes are cut to (fitHeight). */
 const MIN_HEIGHT = 160;
 
-/** Each kind's name, as its tab and the pane's list say it (SD-18). A LIT tab is named by its chapter ("Luke 3"), a sheet or collection beside a sheet by its own. */
-const NAMES = { lit: "The LIT", greek: "Greek", footnotes: "Footnotes", verse: "This verse", mine: "Notes", search: "Search", sheet: "Sheet", collection: "Collection" };
+/**
+ * Each kind's name, as its tab and the pane's list say it (SD-18). A LIT tab is named by its chapter ("Luke 3"), a sheet or collection beside a sheet by its own.
+ * The chapter's list is "Notebook" (BVJ, 2026-12-01: "It holds the notebook contents, not just notes").
+ */
+const NAMES = { lit: "The LIT", greek: "Greek", footnotes: "Footnotes", verse: "This verse", mine: "Notebook", search: "Search", sheet: "Sheet", collection: "Collection" };
 
 /** The list's groups' headings (ST-65): Scripture, Yours, and Search on a line of its own. */
 const HEADINGS = { scripture: "Scripture", yours: "Yours" };
@@ -1531,7 +1534,7 @@ async function start() {
   const env = {
     store, storeError, onEdit, ctx, openGreekWord, drafts, showPassage, showSheet, showMine, openGreekHit, backPlace,
     onGreekDraft: openDraftGreek,
-    // The Notebook's place, from the Notes tab's "All 128 in the Notebook" (Phase 10).
+    // The Notebook's place, from the Notebook tab's "All 128 in the Notebook" (Phase 10).
     showNotebook: () => goToPlace({ kind: "notebook" }, { focus: true }),
     // A sheet's place: its sheet, and the editor its own pane holds (null
     // until drawn), which a Collection tab beside it adds to (Phase 11e).
@@ -1544,7 +1547,7 @@ async function start() {
     showCollection: (id) => goToPlace({ kind: "collection", id }, { focus: true }),
     // A sheet's place, from the Sheet tab's "Open “Echo study”" (ST-39).
     openSheet: (id) => goToPlace({ kind: "sheet", id }, { focus: true }),
-    // Study's empty state in Notes, while the notebook holds nothing
+    // Study's empty state in the Notebook tab, while the notebook holds nothing
     // (AC-01; tab-mine.js): its three ways to begin.
     firstVisit: {
       onMark: () => markFirst(),
