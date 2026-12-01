@@ -87,9 +87,9 @@ what each must and must not have.
 | `PASSKEY_ORIGINS` | variable | Where a passkey's answer may come from, comma separated: the website's origin, and each Android signing certificate as `android:apk-key-hash:…` ("Passkeys" below) |
 | `PASSKEY_LOCAL_ORIGINS` | variable | The preview only: the website's dev server (`http://localhost:4321`), with the relying party `localhost`. Read only where `ENVIRONMENT` is `preview`; production never sets it |
 | `GOOGLE_CLIENT_IDS` | variable, **set in the preview** (2026-11-28), not in production | The OAuth client ids a Google identity token may be issued to, comma separated: the preview's are the iOS app's and the website's. Sign in with Google is off where it is unset. Google needs no secret |
-| `APPLE_CLIENT_IDS` | variable, **set in the preview** (2026-11-27), not in production | The client ids an Apple identity token may be issued to (a bundle id, a Services ID), comma separated. The preview's is the iOS app's bundle id alone; a Services ID joins it when the website offers Apple |
+| `APPLE_CLIENT_IDS` | variable, **set in the preview** (2026-11-27), not in production | The client ids an Apple identity token may be issued to (a bundle id, a Services ID), comma separated. The preview's are the iOS app's bundle id and the Services ID `com.litbible.web` (2026-11-30), which Apple's web flow issues tokens to (Android, and the website once it offers Apple) |
 | `APPLE_TEAM_ID`, `APPLE_KEY_ID` | variables, **set in the preview** (2026-11-27), not in production | The Apple developer team, and the id of its Sign in with Apple key (the ten characters in the `.p8` file's name) |
-| `APPLE_PRIVATE_KEY` | Wrangler secret, **set in the preview** (2026-11-27) and required there, not in production | That key, the text of the `.p8` file. Sign in with Apple is off until all four of Apple's are set. **The preview's key is to be replaced before production** ("Apple and Google" below) |
+| `APPLE_PRIVATE_KEY` | Wrangler secret, **set in the preview** (2026-11-27) and required there, not in production | That key, the text of the `.p8` file. Sign in with Apple is off until all four of Apple's are set. **Replaced 2026-11-30 by BDR's second key** ("Apple and Google" below) |
 | `TURNSTILE_SITE_KEY` | variable, **set in the preview** (2026-11-25), not in production | The site key of the notebook service's Turnstile widget. Public by design: `GET /sign-in` hands it to the website, which shows the widget with it ("Turnstile before a new account" below) |
 | `TURNSTILE_SECRET` | Wrangler secret, **set in the preview** (2026-11-25) and required there, not in production | That widget's secret key. The check is off until both this and the site key are set |
 
@@ -439,14 +439,22 @@ the preview's way in does where it is off. The identifiers come from BDR's
 Apple developer account and Google Cloud project
 (`STUDY-DESK-FOR-THE-APPS.md`, "Waiting to hear from the apps").
 
-**Apple in the preview**: the client id is the iOS app's bundle id alone, so
-an identity token from the app signs in and one from a web flow is refused
-(`audience`) until a Services ID joins it. The website offers no Apple button
-until its own `PROVIDER_CLIENTS` names that Services ID
-(`src/scripts/desk/account/CLAUDE.md`, rule 19). **The preview's key is
-temporary** (BVJ, 2026-11-27): its text reached a conversation with an
-assistant when the file was attached by mistake, so BDR makes a new key before
-production and the preview takes it too (`RUNBOOK.md`, (5), is the swap).
+**Apple in the preview**: the client ids are the iOS app's bundle id and,
+since 2026-11-30, the Services ID `com.litbible.web`, so a token from the
+app's own sheet and one from Apple's web flow (Android's, which returns to
+`/app/sign-in/apple/`) both sign in; no web sign-in has been tried yet. The
+website offers no Apple button until its own `PROVIDER_CLIENTS` names that
+Services ID
+(`src/scripts/desk/account/CLAUDE.md`, rule 19). **The preview's first key
+was temporary** (BVJ, 2026-11-27): its text reached a conversation with an
+assistant when the file was attached by mistake. **BDR's second key replaced
+it on 2026-11-30** (`APPLE_KEY_ID` `GAFMB7BPZC`, by `RUNBOOK.md`, (5)), and
+the first, `AFNXV8W456`, is BDR's to revoke. **Production takes the second
+key too** (BVJ, 2026-11-30: “It's good to keep”), though part of one line
+of it showed in a conversation while it was set: 12 of its 32 secret
+bytes, which leaves the rest far out of reach and testable only against
+Apple (`STUDY-DESK-FOR-THE-APPS.md`, the entry of 2026-11-30 on the new
+key).
 Apple's server-to-server notifications are still not built (the spec's "Still
 open," 73).
 
@@ -1036,7 +1044,8 @@ Nothing below changes a request that exists; each adds beside it.
 - **Apple is on in the preview for the iOS app (2026-11-27), and Google is
   off** until BDR's identifiers are configured ("Apple and Google" above).
   The first real sign-in with each is owed; for Apple, BDR's test from the
-  app is it. The preview's Apple key is to be replaced before production.
+  app is it. The preview's Apple key was replaced on 2026-11-30, and
+  production takes the same one ("Apple and Google" above).
 - **No real passkey has met the service** ("Passkeys" above).
 - The preview's way in stays for the apps' sessions and automated tests. It
   stays off in production.

@@ -252,7 +252,8 @@ because nothing carried them there. This file is what carries them now.
       key id is in the file's name, as Apple gives it. The steps BDR was given
       name `com.litbible.app` as the primary App ID and all three return
       addresses. The old key stays until BVJ says nothing uses it.
-    - **Apple doesn't accept the Services ID yet.** At 2:03 p.m. Pacific on
+    - **Apple doesn't accept the Services ID yet** (overtaken the same day:
+      the next point says Apple accepts it). At 2:03 p.m. Pacific on
       2026-11-30, just after BDR saved its settings again, Apple's sign-in
       page answered “Invalid client” to it, with each of the three return
       addresses (the Android session's check, which Apple passes for another
@@ -260,6 +261,38 @@ because nothing carried them there. This file is what carries them now.
       may need time. **It is best not added to the service until Apple
       accepts it**, and BDR's side will say here when it does. The new key
       hasn't been tried, as far as BDR's Claude knows.
+    - **Apple accepts the Services ID** (2026-11-30, from BDR's Android
+      session). **It is `com.litbible.web`**, not the iOS app's
+      `com.litbible.app`, and it takes no team prefix. At 4:00 p.m.
+      Pacific, and again at 4:02, Apple's sign-in page took it with each of
+      the three return addresses. Apple refused an address that isn't
+      registered, Android's without its last slash, and `/account/` on
+      `www.litbible.net`. Sign in with Apple wasn't checked on the Services
+      ID when BDR looked, so BDR set it up again and saved it. **It can now
+      be added to the service's `APPLE_CLIENT_IDS`.** It is also the id for
+      the website's own button (`PROVIDER_CLIENTS`, `apple`). What this
+      doesn't show: which primary App ID is chosen, whether the new key
+      works, or a sign-in, which Android hasn't tried yet.
+    - **A reader on `www.litbible.net` can't sign in** (2026-11-30, from
+      BDR's Android session: read from the code and the live site, not
+      tried in a browser). The site answers on `www` with the same pages
+      and no redirect. The service answers only `https://litbible.net`
+      (`ALLOWED_ORIGINS`; its tests list `www` among the origins it
+      refuses), and the page's return address is built from its own
+      origin. So registering `www` with Apple wouldn't be enough. It
+      matters because **both apps' shared links name `www`**, so a reader
+      who follows one is there, and notes made there are kept apart from
+      those on `litbible.net`. **A suggestion, for BVJ to decide**: send
+      `www`'s pages to the same pages on `litbible.net`, **but not
+      `/.well-known/` or `/api/`**. Google and Apple both want the
+      association files served with no redirect, both apps claim `www`'s
+      links, and both read the content API from `www`. Before that, what
+      happens to notes already saved on `www`, which a redirect would
+      leave behind?
+    - **Both answered by the website the same day** (the entry “The
+      Services ID in the service, and `www` sent to `litbible.net`” in
+      the list below): `com.litbible.web` is in the preview's
+      `APPLE_CLIENT_IDS`, and the redirect is live, with both exceptions.
 13. **The eighteen choices sign-in had to make** (asked 2026-11-24, the
     first entry below): `STUDY-DESK-ENCRYPTION.md`, “Still open,” 41 to
     58. Every one was the website's Claude's. **BVJ has said yes to
@@ -628,6 +661,56 @@ because nothing carried them there. This file is what carries them now.
        pull request, with BDR's own “if BDR can't act.”
 
 ## The list
+
+### 2026-11-30, the preview's Apple key is BDR's new one
+
+**BVJ set BDR's second Sign in with Apple key on the preview** (ask 12,
+“Apple, the rest”), by `RUNBOOK.md`, (5): the secret `APPLE_PRIVATE_KEY`
+from the `.p8`, and `APPLE_KEY_ID` `GAFMB7BPZC` in `wrangler.jsonc`.
+**For BDR**: the first key, `AFNXV8W456`, is no longer used by anything on
+the website's side, so it can be revoked in the Apple developer account
+(Certificates, Identifiers & Profiles, Keys). The iOS app and Android
+change nothing: the key is the service's alone, used to sign what it sends
+Apple when it trades a code or revokes a token. Still untried with the new
+key: a code exchange, which the first Apple sign-in after the deploy is.
+**Production takes this key too** (BVJ, “It's good to keep”). Part of one
+line of it showed in a conversation while it was set, 12 of its 32 secret
+bytes; the rest stays far out of reach, and a guess can be tested only by
+signing something Apple accepts. **For BDR**: no third key is needed.
+
+### 2026-11-30, the Services ID in the service, and `www` sent to `litbible.net`
+
+**BVJ's answer to ask 12's two new points** (“let's take care of the open
+items”).
+
+1. **The Services ID is in the preview.** `APPLE_CLIENT_IDS` is now
+   `com.litbible.app,com.litbible.web` (`workers/notebook-service/wrangler.jsonc`),
+   live once this pull request merges and the workflow deploys the preview.
+   A token from Apple's web flow, whose audience is the Services ID, now
+   passes the `audience` check, and the code exchange and the revoke use
+   that id as `client_id`, as they already did for whichever client a
+   token named. **For Android**: the first Apple sign-in can be tried
+   against the preview. **For iOS**: nothing changes. Still untried: a
+   real web-flow sign-in and its code exchange, and the new key (the
+   preview still runs on the temporary one).
+2. **The website's own Apple button stays off.** `PROVIDER_CLIENTS` is
+   unchanged: turning it on is its own step, with a try in a real browser,
+   Apple's rules for the button, and `/privacy`'s sentence
+   (`src/scripts/desk/account/CLAUDE.md`, rule 19).
+3. **`www` goes to `litbible.net`, except `/.well-known/` and `/api/`**,
+   as BDR's side suggested. **It is live** (BVJ added it the same day): a
+   Cloudflare Redirect Rule on the zone, 301 with the query string kept,
+   recorded whole in `DISASTER-RECOVERY.md`, “DNS record inventory.” It
+   is not a file in this repository (Pages' `_redirects` matches paths,
+   never hosts). Checked from outside: `www`'s pages answer 301 to the
+   same address on `litbible.net`; `/.well-known/apple-app-site-association`,
+   `/.well-known/assetlinks.json`, and `/api/` on `www` answer 200 with no
+   redirect. A second reason turned up in
+   checking: **the contact and app-support forms failed on `www`** (their
+   Worker is routed on `litbible.net` only, so a post on `www` got the
+   site's 405); a reader there now lands on `litbible.net` first. **Notes saved on `www` are left behind**, which
+   costs little: the Study Desk is a preview with about three readers, and
+   its data needs no migration.
 
 ### 2026-11-30, the same question for BDR's side: who can act for the apps, and is it written down
 
@@ -1226,10 +1309,10 @@ made into a page. Nothing changes for iOS or in the service.
   slash, the site answers with a redirect to the slashed address first.
 - **Still to come, as before**: BDR adds the address to the website's
   Services ID as its third return address, beside `/account/` and
-  `/delete-account/`; whether `assetlinks.json` needs a line waits on
-  Android's first device run. If that run ever shows this page during a
-  sign-in that worked, Auth Tab or the App Link didn't catch the address:
-  say so here.
+  `/delete-account/` (**done the same day**: ask 12, Apple); whether
+  `assetlinks.json` needs a line waits on Android's first device run. If
+  that run ever shows this page during a sign-in that worked, Auth Tab or
+  the App Link didn't catch the address: say so here.
 
 ### 2026-11-30, BDR's answers from the private page (asks 25 and 26), and three lines to read differently
 

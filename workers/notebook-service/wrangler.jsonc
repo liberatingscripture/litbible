@@ -76,16 +76,19 @@
 
         // Sign in with Apple, ON in the preview (2026-11-27), for the iOS
         // app to test (README, "Apple and Google"). Identifiers from BDR's
-        // Apple developer account, not secrets: the iOS app's bundle id and
-        // team id, which its code and the site's apple-app-site-association
-        // both name (STUDY-DESK-FOR-THE-APPS.md, ask 12), and the id of the
-        // Sign in with Apple key BDR made, as its .p8 file is named. The key
-        // itself is the Wrangler secret APPLE_PRIVATE_KEY, never written here.
-        // No Services ID yet, so no web flow: the website offers Apple only
-        // once its own PROVIDER_CLIENTS names one.
-        "APPLE_CLIENT_IDS": "com.litbible.app",
+        // Apple developer account, not secrets: the iOS app's bundle id,
+        // then the Services ID `com.litbible.web` (2026-11-30, once Apple
+        // accepted it), which Apple's web flow issues tokens to: Android's
+        // sign-in, and the website's once its own PROVIDER_CLIENTS names it
+        // (STUDY-DESK-FOR-THE-APPS.md, ask 12). Then the team id, which the
+        // iOS app's code and the site's apple-app-site-association both
+        // name, and the id of the Sign in with Apple key BDR made, as its
+        // .p8 file is named. The key itself is the Wrangler secret
+        // APPLE_PRIVATE_KEY, never written here.
+        "APPLE_CLIENT_IDS": "com.litbible.app,com.litbible.web",
         "APPLE_TEAM_ID": "9KL9F7A3CR",
-        "APPLE_KEY_ID": "AFNXV8W456",
+        // BDR's second key, set 2026-11-30 (the first, AFNXV8W456, retired).
+        "APPLE_KEY_ID": "GAFMB7BPZC",
 
         // Sign in with Google, ON in the preview (2026-11-28), for the iOS
         // app to test (README, "Apple and Google"). The OAuth client ids
@@ -142,9 +145,9 @@
         "PASSKEY_ORIGINS": "https://litbible.net,android:apk-key-hash:i0jYJmPpHB9l29QmwXak-oP4_MisDdoXizByqeH510k,android:apk-key-hash:1fwRSSnQjSYWhPzTsioZe2Wjm838nZnc6GVT8PMwlEU"
 
         // Never here: PREVIEW_SIGN_IN, PREVIEW_SECRET, PASSKEY_LOCAL_ORIGINS.
-        // Apple and Google are off. Apple is on in the preview only, with a
-        // key BVJ means to replace before production (README, "Apple and
-        // Google"); production takes the new key's id and its own secret.
+        // Apple and Google are off. Apple is on in the preview only;
+        // production takes the same key, its id and the secret set again
+        // there (README, "Apple and Google").
       },
       "d1_databases": [
         {

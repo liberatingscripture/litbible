@@ -359,6 +359,24 @@ litbible.net       CNAME  litbible.pages.dev
 www.litbible.net   CNAME  litbible.pages.dev
 ```
 
+**`www` is sent to `litbible.net` by a Redirect Rule on the zone**
+(Rules, Redirect Rules; added 2026-11-30, `STUDY-DESK-FOR-THE-APPS.md`,
+ask 12). It lives in the dashboard alone, since Pages' `_redirects` can't
+match a host. Named "Redirect from www to litbible.net, except app files
+and API":
+
+- **When**, a custom filter expression:
+  `(http.host eq "www.litbible.net" and not starts_with(http.request.uri.path, "/.well-known/") and not starts_with(http.request.uri.path, "/api/"))`
+- **Then**, Dynamic: `concat("https://litbible.net", http.request.uri.path)`,
+  **301**, query string preserved.
+
+**The two exceptions are load-bearing**: Apple and Google refuse the
+apps' association files behind a redirect, and both apps claim `www`'s
+links and read the content API from `www`. Without the rule, a reader on
+`www` can't sign in (the notebook service allows only
+`https://litbible.net`) and the contact and app-support forms answer 405
+(their Worker is routed on `litbible.net` alone).
+
 **The notebook service's preview (a Worker Custom Domain)**, added
 2026-11-23 and **Proxied**. The Worker manages it (the dashboard lists it
 as a record of type "Worker"), so it is never rebuilt by hand:
@@ -478,7 +496,7 @@ deploy workflow on; the rest are not set yet:
 | `CLOUDFLARE_ACCOUNT_ID` | the same environment | The account's ID. Not a secret in itself; kept beside the token. |
 | `NOTEBOOK_PREVIEW_SECRET` | the same environment, optional | The same value as `PREVIEW_SECRET`, so that a deploy can run its own check against the preview. Change the two together. |
 | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | GitHub environments `notebook-production` (the deploy, BVJ as required reviewer) and `notebook-production-rollback` (the rollback, no reviewer; BVJ, 2026-11-26), **neither of which exists yet** | Production's own copy of the two above, for the workflow's production jobs. Made when BVJ decides to deploy production (the service's README, "Production," step 4): limit both environments to `main`, and add BVJ as a required reviewer of the deploy's alone. The token may be a second one with the same four permissions, or the preview's. Same kill switch. |
-| `APPLE_PRIVATE_KEY` | Worker secret of the notebook service's preview, **set 2026-11-27**, and required there; not set in production | The Sign in with Apple key from BDR's Apple developer account: the whole text of its `.p8` file. Sign in with Apple is on where it and its three variables are set (the service's README, "Apple and Google"). BVJ set it from the file, `Get-Content -Raw "<path>" \| npx wrangler secret put APPLE_PRIVATE_KEY --env preview`. **The preview's key is temporary** (BVJ, 2026-11-27): it reached a conversation with an assistant, so BDR makes a new one before production, and the preview takes it too. The service uses it to sign the short-lived token Apple asks for when it trades a sign-in's code or revokes a refresh token, and for nothing else. If it leaks: revoke the key in the Apple developer account (Certificates, Identifiers & Profiles, Keys), make a new one, and set the new key and its `APPLE_KEY_ID`. Apple lets a key be downloaded once, so a lost file means a new key. |
+| `APPLE_PRIVATE_KEY` | Worker secret of the notebook service's preview, **set 2026-11-27**, and required there; not set in production | The Sign in with Apple key from BDR's Apple developer account: the whole text of its `.p8` file. Sign in with Apple is on where it and its three variables are set (the service's README, "Apple and Google"). BVJ set it from the file, `Get-Content -Raw "<path>" \| npx wrangler secret put APPLE_PRIVATE_KEY --env preview`. **The preview's first key was temporary** (BVJ, 2026-11-27): it reached a conversation with an assistant. **BDR's second key replaced it on 2026-11-30** (its id, `GAFMB7BPZC`, is `APPLE_KEY_ID`; BVJ pasted it at a prompt that hands it to Wrangler unseen), and the first is BDR's to revoke. Production takes the second too (BVJ, 2026-11-30), though 12 of its 32 secret bytes showed in a conversation while it was set (the service's README, "Apple and Google"). The service uses it to sign the short-lived token Apple asks for when it trades a sign-in's code or revokes a refresh token, and for nothing else. If it leaks: revoke the key in the Apple developer account (Certificates, Identifiers & Profiles, Keys), make a new one, and set the new key and its `APPLE_KEY_ID`. Apple lets a key be downloaded once, so a lost file means a new key. |
 | `TURNSTILE_SECRET` | Worker secret of the notebook service's preview, **set 2026-11-25**, and required there; not set in production | The secret key of the notebook service's own Turnstile widget (not the /contact form's secret of the same name, which belongs to the forms' Worker). With its public partner, the variable `TURNSTILE_SITE_KEY`, it turns on the check before a new account (the service's README, "Turnstile before a new account"). BVJ typed it at Wrangler's own prompt, `npx wrangler secret put TURNSTILE_SECRET --env preview`; production takes the same when it is deployed. If it leaks: rotate the secret in the widget's settings in the Turnstile dashboard and set the new one. |
 
 The workflow is switched by two repository **variables** (not secrets):
@@ -511,7 +529,9 @@ In normal operation there is no manual deploy: **push to `main` and the
 git-connected Pages project builds and deploys itself.** Only if the Pages
 project itself was lost do you recreate it in the Cloudflare dashboard and
 reconnect it to the GitHub repo (build command `npm run build`, output
-directory `dist`), then attach the `litbible.net` custom domain.
+directory `dist`), then attach the `litbible.net` and `www.litbible.net`
+custom domains, and remake `www`'s Redirect Rule if the zone lost it (the
+DNS inventory below has it whole).
 `public/_headers` ships in the build, so security headers, caching rules,
 and the API `no-store` rules need no dashboard configuration. Redirects and
 the sitemap live in `astro.config.mjs` — also no dashboard config.
