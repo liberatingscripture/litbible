@@ -147,10 +147,24 @@ test("E147: showNotes puts focus on the verse's notes and tints them for a momen
   await tab.showNotes();
   const section = tab.el.querySelector(".desk-verse__notes");
   assert.ok(document.activeElement === section.querySelector(".desk-verse__subhead"), "focus is on the notes' subhead");
-  // "Notes," not "My Notes": Featherboa drops "My" (Phase 5).
-  assert.equal(document.activeElement.textContent, "Notes");
+  // "Notebook," as the tab is, since it holds more than notes (BVJ,
+  // 2026-12-01, Q418); never "My Notes" (Featherboa drops "My", Phase 5).
+  assert.equal(document.activeElement.textContent, "Notebook");
   assert.ok(section.classList.contains("desk-verse__notes--flash"), "the tint starts");
   assert.ok(row(note.id), "the notes are drawn");
+});
+
+test("Q418: a verse with nothing kept says so under the Notebook heading, with its Note button", async () => {
+  tab.setVerse(17);
+  await tab.render();
+  await settle(20);
+  const section = tab.el.querySelector(".desk-verse__notes");
+  assert.equal(section.querySelector(".desk-verse__subhead").textContent, "Notebook");
+  const empty = section.querySelector(".desk-verse__empty");
+  assert.equal(empty.hidden, false);
+  assert.equal(empty.textContent, "Nothing kept on this verse.");
+  assert.equal(section.querySelectorAll(".desk-verse__mine li").length, 0);
+  assert.ok(section.querySelector(".desk-verse__add"), "Add note on this verse stays");
 });
 
 test("E149: a record's row (a collection's, the Trash's) shows labels on a bookmark, never on a note", async () => {

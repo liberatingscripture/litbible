@@ -477,10 +477,10 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      a capital in all a reader sees: the panel, the place, and what the
      reader keeps ("Show in Notebook," "Back up my Notebook"); code and
      console lines keep `notebook`, and /privacy and the Terms wait (SK5).
-     The chapter's list is the "Notebook" tab, the panel's and Study's (it
-     holds more than notes, Q418). This verse's subhead is "Notes" (no "My":
-     `SITE-FEATHERBOA.md`, "Controls"; `test/featherboa-labels.test.js`),
-     and the margin's switch and region "Notes in the margin."
+     The chapter's list (a tab) and This verse's section of what is kept
+     are "Notebook," since they hold more than notes (Q418); no "My"
+     (`SITE-FEATHERBOA.md`, "Controls"; `test/featherboa-labels.test.js`);
+     the margin's switch and region are "Notes in the margin."
      **Words used here** (Audit 2, CP-11): the feature is "Study," never
      "the Study Desk" or "the notebook preview" in anything a reader sees
      (CT-16; code and records keep `desk`), and a reader works "in Study,"

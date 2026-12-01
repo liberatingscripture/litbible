@@ -301,7 +301,7 @@ The renames the proposal draws:
 
 | Today | Featherboa |
 |-------|------------|
-| Notebook, My Notebook, the Notebook, My Notes | **Notebook** (the place, and since Q418 the tab listing a chapter's), **Notes** (what is in it) |
+| Notebook, My Notebook, the Notebook, My Notes | **Notebook** (the place, and since Q418 the tab listing a chapter's and This verse's section of what is kept), **Notes** (what is in it) |
 | Sheets, My sheets, Sheets page | **Sheets** |
 | Add a note, Add bookmark, Add a bookmark that moves | **Add note**, **Add bookmark** |
 | Open in Study Desk, Edit in Study Desk, Open the Study Desk | One label, **Study Romans 8**, the verb with its passage ("Study and its places"; the proposal's "Open in Desk" is not taken) |
@@ -2004,8 +2004,10 @@ marks and pinned footnotes, kept for the visit, with no words field.
   pane should be Notebook instead of notes. It holds the notebook
   contents, not just notes.” The tab is “Notebook,” in the panel under its
   “Notebook ▾” title and in Study, and a collection's last Add line is
-  “From Notebook.” This verse's “Notes” section and the empty lines (“No
-  notes on John 3 yet”) wait for BVJ's answer to Q418's question.
+  “From Notebook.” This verse's section of what is kept is “Notebook” too,
+  and empty it says “Nothing kept on this verse.” (BVJ, the same day: “Yes,
+  This verse's items should change.”). The tab's own empty line (“No notes
+  on John 3 yet”) waits for BVJ's answer to Q418's second question.
 
 ### Labels stay on bookmarks
 

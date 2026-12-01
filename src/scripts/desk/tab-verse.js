@@ -3,12 +3,14 @@
 // The Notebook panel's "This verse" tab (STUDY-DESK.md, N10; BVJ 2026-10-02:
 // one verse at a time), on Chapter View chapters: the verse the reader picked,
 // with the translation's footnotes on it and the reader's own notes,
-// bookmark and highlights, and a way to add a note. Each row has what its row
-// in My Notes has (E148; BVJ, 2026-11-17: "It should have all the options to
-// interact with it on both tabs"): a bookmark its line, the follow
-// link, Edit, Remove, its labels and Labels…; a note Edit and Delete; a
-// highlight its words in the colour's own look and Remove. Removing shows the
-// Undo bar, as in My Notes. The verse's Greek joins it later (phase 1f).
+// bookmark and highlights, and a way to add a note, headed "Notebook" as the
+// tab is, since it holds more than notes (BVJ, 2026-12-01, Q418; empty, it
+// says "Nothing kept on this verse."). Each row has what its row in the
+// Notebook tab has (E148; BVJ, 2026-11-17: "It should have all the options
+// to interact with it on both tabs"): a bookmark its line, the follow link,
+// Edit, Remove, its labels and Labels…; a note Edit and Delete; a highlight
+// its words in the colour's own look and Remove. Removing shows the Undo
+// bar, as in the Notebook tab. The verse's Greek joins it later (phase 1f).
 // Other translations are deferred indefinitely (BVJ, 2026-10-11).
 //
 // Every chapter the page holds (Featherboa's BS-08, BS-20, WB-14; queue Q121):
@@ -228,9 +230,9 @@ export function createVerseTab({
       <ol class="desk-verse__fn-list"></ol>
     </section>
     <section class="desk-verse__section desk-verse__notes" aria-labelledby="deskVerseMineTitle${idSuffix}">
-      <h4 class="desk-verse__subhead" id="deskVerseMineTitle${idSuffix}" tabindex="-1">Notes</h4>
+      <h4 class="desk-verse__subhead" id="deskVerseMineTitle${idSuffix}" tabindex="-1">Notebook</h4>
       <ul class="desk-verse__mine"></ul>
-      <p class="desk-verse__empty" hidden>No notes of yours on this verse.</p>
+      <p class="desk-verse__empty" hidden>Nothing kept on this verse.</p>
       <button type="button" class="desk-pin desk-pin--glyph desk-verse__add" aria-label="Add note on this verse">${glyph("note", "desk-verse__add-glyph")}<span class="desk-pin__word" aria-hidden="true">Note</span></button>
     </section>
     <section class="desk-verse__section desk-verse__collections" aria-labelledby="deskVerseCollectionsTitle${idSuffix}" hidden>
@@ -411,8 +413,8 @@ export function createVerseTab({
    * and Add to collection… (it only adds; the checkboxes on a row's
    * Collections… also take out). The section is there whenever a verse can be
    * added to a collection, with "Not in any collection yet." when none holds
-   * it, as My Notes keeps its button beside "No notes of yours" (the button
-   * is the only way to start). A gap has none, as it has no notes.
+   * it, as the Notebook section keeps its button beside "Nothing kept" (the
+   * button is the only way to start). A gap has none, as it has no notes.
    */
   function drawCollections(records, c = at, v = verse) {
     if (!store || !ctx || v == null || isGap(v, c)) {

@@ -214,7 +214,7 @@ export const TOUR_STEPS = [
     title: "“This verse”",
     body: {
       default:
-        "Everything on one verse: its footnotes, your notes, the collections it’s in, and its Greek, whose words open in Study. While the Notebook is open, opening a verse’s menu moves this tab to that verse.",
+        "Everything on one verse: its footnotes, what you’ve kept on it, the collections it’s in, and its Greek, whose words open in Study. While the Notebook is open, opening a verse’s menu moves this tab to that verse.",
     },
   },
   {
