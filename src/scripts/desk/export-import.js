@@ -182,7 +182,7 @@ export function mountBackup(el, { store, ctx, linked = false, account = true }) 
       text = await chosen.text();
     } catch (err) {
       console.error("Study: the file couldn’t be read", err);
-      return showResult({ message: "That file couldn’t be read. Choose a file made by “Download a full backup.”" });
+      return showResult({ message: "That file couldn’t be read. Choose a file made by “Download full backup.”" });
     }
     showResult({ name: chosen.name, text, opened: await plan(text) });
   });
@@ -196,7 +196,7 @@ export function mountBackup(el, { store, ctx, linked = false, account = true }) 
       return planOpen(text, { local, ctx: ctx(), now: new Date().toISOString() });
     } catch (err) {
       console.error("Study: the file couldn’t be merged", err);
-      return { message: "That file couldn’t be read. Choose a file made by “Download a full backup.”" };
+      return { message: "That file couldn’t be read. Choose a file made by “Download full backup.”" };
     }
   }
 

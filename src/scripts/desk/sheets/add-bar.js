@@ -39,7 +39,7 @@ export function createAddBar({ addPart, addHost, idSuffix }) {
   const bar = make("div", "desk-sheet__add");
   const row = make("div", "desk-sheet__add-row");
   row.setAttribute("role", "group");
-  row.setAttribute("aria-label", "Add to the sheet");
+  row.setAttribute("aria-label", "Add to sheet");
   const form = make("div", "desk-sheet__passage-form");
   form.hidden = true;
   const hints = [];

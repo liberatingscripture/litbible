@@ -21,7 +21,7 @@
 //
 //   openAddSheet    "Sheet…": the reader's sheets (no templates). A pick adds
 //                   the sheet as an item.
-//   openAddLabels   "A label's bookmarks…": the labels on a bookmark, with
+//   openAddLabels   "Bookmarks by label…": the labels on a bookmark, with
 //                   decision 23's two choices above the list, in words that
 //                   name no label, since none is chosen yet.
 //
@@ -195,7 +195,7 @@ export async function openAddRecords({ store, ctx, recordIds, near = null, back 
   const list = await readCollections(store);
   return openPickWindow({
     heading: "Add to collection",
-    title: "Add to a collection",
+    title: "Add to collection",
     lead: `Choose the collection for ${these}.`,
     noun: ["collection", "collections"],
     items: pickItems(list),
@@ -232,7 +232,7 @@ export async function openAddLabel({ store, ctx, label, count, near = null, back
   const list = await readCollections(store);
   return openPickWindow({
     heading: "Labels",
-    title: "Add to a collection",
+    title: "Add to collection",
     noun: ["collection", "collections"],
     items: pickItems(list),
     near,
@@ -288,7 +288,7 @@ export async function openAddLabel({ store, ctx, label, count, near = null, back
 export const sheetsToAdd = (records) => sortSheets((records ?? []).filter((r) => r?.kind === "sheet" && !isOwnTemplate(r)));
 
 /**
- * The labels "A label's bookmarks…" offers: each label on at least one
+ * The labels "Bookmarks by label…" offers: each label on at least one
  * bookmark, by name, with how many it is on.
  *
  * @param {object[]} records the notebook
@@ -345,7 +345,7 @@ export async function openAddSheet({ store, ctx, collection, near = null, back =
 }
 
 /**
- * A collection's "Add ▾ › A label's bookmarks…" (E177): the pick window over
+ * A collection's "Add ▾ › Bookmarks by label…" (E177): the pick window over
  * the labels on a bookmark, with decision 23's two choices above the list. A
  * pick adds that label's bookmarks as items, or a rule that keeps adding, as a
  * label's "Add all bookmarks labeled Advent…" does.

@@ -1,6 +1,6 @@
-// "Import a sheet file" in Study (Featherboa's Phase 11d; SH-25;
+// "Import sheet file" in Study (Featherboa's Phase 11d; SH-25;
 // sheet-file.js), driven in a browser DOM: a sheet saved with the Share
-// dialog's "Export a sheet file (.md)" opens where Study's page opens a
+// dialog's "Export sheet file (.md)" opens where Study's page opens a
 // shared link, by the fragment the link would carry, and a file with no
 // sheet, a damaged one, or one too large says so and opens nothing. Its ways
 // in: the head of All sheets, beside New sheet; a sheet's More, after a
@@ -121,7 +121,7 @@ async function listOn() {
   return until(() => made.el.querySelector(".desk-sheet__list-head"), 3000, "the list");
 }
 
-test("All sheets' head has Import a sheet file beside New sheet, and a file's problem goes under the head", async () => {
+test("All sheets' head has Import sheet file beside New sheet, and a file's problem goes under the head", async () => {
   let head = await listOn();
   assert.equal(byText(head, IMPORT_LABEL), null, "not offered where the page opens no shared sheet");
   made.destroy();
@@ -149,7 +149,7 @@ async function moreLines(sheet) {
   return { row, menu, labels: [...menu.querySelectorAll('[role^="menuitem"]')].map((b) => b.querySelector(".desk-tabmenu__label").textContent) };
 }
 
-test("a sheet's More has Import a sheet file after its rule, before Save as template, and pressing it closes More", async () => {
+test("a sheet's More has Import sheet file after its rule, before Save as template, and pressing it closes More", async () => {
   studyOpens();
   const { row, menu, labels } = await moreLines(echo());
   assert.deepEqual(labels.slice(-2), [IMPORT_LABEL, "Save as template"]);

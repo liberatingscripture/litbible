@@ -117,7 +117,7 @@ its first home, forwards there since Phase 11d, and its code went in 11e.
   Advent series." with Open collection. **A collection's "Add ▾" adds two
   more windows** (E177): `openAddSheet` (Sheet…: the reader's sheets but
   templates, the last changed first, one held saying "In Readings already")
-  and `openAddLabels` (A label's bookmarks…: the labels in use, with the
+  and `openAddLabels` (Bookmarks by label…: the labels in use, with the
   same two choices). Both read `store.all()` as they open, since the view
   hands them the collection as last drawn. The Notebook lists no
   collections: each is a place, in Study's sidebar (the notebook page's

@@ -627,7 +627,7 @@ export function parseImport(text, opts = {}) {
     try {
       data = JSON.parse(trimmed);
     } catch {
-      return { kind: "unknown", records: [], problems: [fail(null, "This file isn’t a notebook backup this page can read. Choose a file made by “Download a full backup.”")], notes: [] };
+      return { kind: "unknown", records: [], problems: [fail(null, "This file isn’t a notebook backup this page can read. Choose a file made by “Download full backup.”")], notes: [] };
     }
     if (data && !Array.isArray(data) && data.format === BACKUP_FORMAT) return parseBackup(data);
     if (isAnnotation(data)) return parseAnnotations(data);

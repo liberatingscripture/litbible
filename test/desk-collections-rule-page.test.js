@@ -188,7 +188,7 @@ test("the pick window's choices: the first is chosen unless value names another,
   const heard = [];
   openPickWindow({
     heading: "Labels",
-    title: "Add to a collection",
+    title: "Add to collection",
     noun: ["collection", "collections"],
     items: [{ id: "a", name: "Advent series" }],
     choices: { label: "Which bookmarks", options: [{ value: "now", label: "Only the 2 labeled Advent now" }, { value: "rule", label: "These 2, and any you label Advent from now on" }] },

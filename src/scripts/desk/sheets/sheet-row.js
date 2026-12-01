@@ -17,7 +17,7 @@
 // - **More** holds Copy, Save as ▸ (the documents and the slides), Show QR
 //   codes, Add answer key (on the participant's copy only, and never
 //   remembered, E102), the paper (Letter or A4), the sheet's Text size ▸
-//   (E101), "Import a sheet file" (SH-25, Phase 11d; sheet-file.js, which
+//   (E101), "Import sheet file" (SH-25, Phase 11d; sheet-file.js, which
 //   opens a file someone sent as their link would open), and Save as template
 //   (E208). A switch or a choice keeps it open; an action closes it first.
 // - **A sheet someone shared** (Phase 11d; SH-37, SH-42; shared-sheet.js):
@@ -25,7 +25,7 @@
 //   as the row's one filled button, and More leaves out what changes the
 //   sheet or is the reader's own to add: Add answer key (a participant share
 //   brings its key or not, E122), the Text size, and Save as template, and
-//   "Import a sheet file," beside the row's own Import. No command asks the
+//   "Import sheet file," beside the row's own Import. No command asks the
 //   commercial check, which is about the sharer's project.
 //
 // Every command that sends the sheet out asks the commercial check first

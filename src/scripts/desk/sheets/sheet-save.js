@@ -3,7 +3,7 @@
 // What "Save as ▸" in a sheet's More needs (STUDY-DESK-FIXES.md, E37; BVJ,
 // 2026-11-06; sheet-row.js, "The sheet's row"): the copy shown as a document
 // to open in another program, or the room's screens as slides. The Share
-// dialog's "Export a sheet file (.md)" is the other kind of file, one for
+// dialog's "Export sheet file (.md)" is the other kind of file, one for
 // another Study. The groups and items are SAVE_GROUPS (desk-sheet-doc.mjs):
 // "A document" and "Slides" (E37 phase B, sheet-slides.js); More draws them
 // as its flyout. /sheets' toolbar had a menu of its own here until its list

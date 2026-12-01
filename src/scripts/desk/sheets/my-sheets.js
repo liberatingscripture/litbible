@@ -34,7 +34,7 @@
 //   SH-40).
 //
 // Where the page can open a sheet file (Study's; sheet-file.js), the list's
-// head has "Import a sheet file" beside New sheet (SH-25, Phase 11d).
+// head has "Import sheet file" beside New sheet (SH-25, Phase 11d).
 //
 // It imports nothing of the editor's, which keeps the editor out of an
 // import cycle (LG8-6).

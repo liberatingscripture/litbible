@@ -517,7 +517,7 @@ async function openPanel(bar) {
 
   const panel = make("div", "desk-gather__panel");
   panel.setAttribute("role", "dialog");
-  panel.setAttribute("aria-label", "Add to a sheet");
+  panel.setAttribute("aria-label", "Add to sheet");
   const heading = make(
     "p",
     "desk-gather__title",

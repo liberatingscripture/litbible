@@ -1,7 +1,7 @@
 // A collection's "Add ▾" (STUDY-DESK-FIXES.md, E177; BVJ, 2026-11-19), driven
 // in a browser DOM through Study's Collections pane (the /collections page went
 // in Featherboa's Phase 11e): the menu and its keys, Passage… and its ×,
-// Sheet… and A label's bookmarks… (E154's pick window), and the pane's
+// Sheet… and Bookmarks by label… (E154's pick window), and the pane's
 // From Notes. Over the real store on fake-indexeddb, with the readers faked. The
 // menu is the desk's one button menu (button-menu.js), which the sheet's gap
 // pill uses too.
@@ -95,7 +95,7 @@ const lineNamed = (words) => lines().find((b) => b.querySelector(".desk-title__l
 const key = (el, k) => el.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
 const barText = () => document.querySelector(".desk-undo__text")?.textContent ?? "";
 
-test("Add ▾ is the pane's one primary button, and opens a menu of four: Passage…, Sheet…, A label's bookmarks…, From Notes", async () => {
+test("Add ▾ is the pane's one primary button, and opens a menu of four: Passage…, Sheet…, Bookmarks by label…, From Notes", async () => {
   await clearAll();
   const c = await keepCollection("Readings");
   const root = await page(c.id, { showMine: () => null });
@@ -111,13 +111,13 @@ test("Add ▾ is the pane's one primary button, and opens a menu of four: Passag
   assert.equal(menuEl().getAttribute("aria-label"), "Add to Readings");
   assert.equal(add.getAttribute("aria-expanded"), "true");
   assert.equal(add.getAttribute("aria-controls"), menuEl().id);
-  assert.deepEqual(lineWords(), ["Passage…", "Sheet…", "A label’s bookmarks…", "From Notes"]);
+  assert.deepEqual(lineWords(), ["Passage…", "Sheet…", "Bookmarks by label…", "From Notes"]);
   assert.ok(document.activeElement === lineNamed("Passage…"), "focus on its first line");
   // Nothing to choose from: each says why, beside it and in its description.
   const sheet = lineNamed("Sheet…");
   assert.equal(sheet.getAttribute("aria-disabled"), "true");
   assert.equal(sheet.querySelector(".desk-title__hint").textContent, "no sheets yet");
-  const label = lineNamed("A label’s bookmarks…");
+  const label = lineNamed("Bookmarks by label…");
   assert.equal(label.getAttribute("aria-disabled"), "true");
   assert.equal(label.querySelector(".desk-title__hint").textContent, "no labeled bookmarks yet");
   assert.notEqual(sheet.getAttribute("aria-describedby"), label.getAttribute("aria-describedby"), "each reason has its own id");
@@ -193,7 +193,7 @@ test("Sheet… lists the reader's sheets, no templates; a pick adds the sheet, a
   document.querySelector(".desk-pick").remove();
 });
 
-test("A label's bookmarks… lists the labels on a bookmark with their counts, and decision 23's two choices; the first choice adds a rule", async () => {
+test("Bookmarks by label… lists the labels on a bookmark with their counts, and decision 23's two choices; the first choice adds a rule", async () => {
   await clearAll();
   const advent = await keep(make("label", { name: "Advent" }));
   await keep(make("label", { name: "Unused" }));
@@ -203,7 +203,7 @@ test("A label's bookmarks… lists the labels on a bookmark with their counts, a
   const root = await page(c.id);
   await until(() => addButton(root), 3000, "the collection");
   addButton(root).click();
-  lineNamed("A label’s bookmarks…").click();
+  lineNamed("Bookmarks by label…").click();
   await until(() => document.querySelector(".desk-pick"), 3000, "the pick window");
   const win = document.querySelector(".desk-pick");
   const rows = [...win.querySelectorAll(".desk-pick__row")];
@@ -227,7 +227,7 @@ test("in Study's Collections pane the last line is From Notes, which asks for a 
   const p = pane("p3", c.id, { showMine: (keepId) => asked.push(keepId) });
   await until(() => addButton(p.el), 3000, "the collection");
   addButton(p.el).click();
-  assert.deepEqual(lineWords(), ["Passage…", "Sheet…", "A label’s bookmarks…", "From Notes"]);
+  assert.deepEqual(lineWords(), ["Passage…", "Sheet…", "Bookmarks by label…", "From Notes"]);
   assert.equal(menuEl().id, "collectionAddMenu-p3", "the pane's id on the menu's");
   const mine = lineNamed("From Notes");
   assert.equal(mine.tagName, "BUTTON");
@@ -242,7 +242,7 @@ test("a host with no way to the notebook's list has no fourth line", async () =>
   const p = pane("p4", c.id);
   await until(() => addButton(p.el), 3000, "the collection");
   addButton(p.el).click();
-  assert.deepEqual(lineWords(), ["Passage…", "Sheet…", "A label’s bookmarks…"]);
+  assert.deepEqual(lineWords(), ["Passage…", "Sheet…", "Bookmarks by label…"]);
   key(document.activeElement, "Escape");
 });
 

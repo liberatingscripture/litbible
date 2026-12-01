@@ -1,4 +1,4 @@
-// "Import a sheet file" opened in Study (Featherboa's Phase 11d; SH-25): the
+// "Import sheet file" opened in Study (Featherboa's Phase 11d; SH-25): the
 // page booted in a browser DOM over the real notebook store on
 // fake-indexeddb, alone in its file, as test/desk-study-shared-dom.test.js
 // is (a page copy booted earlier keeps writing its own place to the
@@ -81,7 +81,7 @@ test("a sheet file picked in All sheets opens as Study's shared place, in a hist
   await until(() => own()?.querySelector(".desk-sheet__list-head"), 6000, "All sheets");
   assert.deepEqual(line(), ["Study", "Sheets"]);
 
-  byText(own(), "Import a sheet file").click();
+  byText(own(), "Import sheet file").click();
   choose(new window.File([echoFile], "echo.lit-sheet.md", { type: "text/markdown" }));
   await until(() => own()?.classList.contains("desk-pane--shared") && line().length === 3, 6000, "the shared place");
   assert.deepEqual(line(), ["Study", "Shared sheet", "Echo study"]);
@@ -94,7 +94,7 @@ test("a sheet file picked in All sheets opens as Study's shared place, in a hist
   own().querySelector(".desk-sheet__more").click();
   await until(() => document.querySelector(".desk-tabmenu"), 3000, "More");
   assert.equal(
-    [...document.querySelectorAll('.desk-tabmenu [role^="menuitem"]')].some((b) => b.textContent.includes("Import a sheet file")),
+    [...document.querySelectorAll('.desk-tabmenu [role^="menuitem"]')].some((b) => b.textContent.includes("Import sheet file")),
     false,
     "a shared sheet's More has none: its Import is the row's own",
   );
@@ -102,7 +102,7 @@ test("a sheet file picked in All sheets opens as Study's shared place, in a hist
   history.replaceState(history.state, "", "/study/?sheets");
   window.dispatchEvent(new window.PopStateEvent("popstate"));
   await until(() => own()?.querySelector(".desk-sheet__list-head"), 4000, "the list again");
-  byText(own(), "Import a sheet file").click();
+  byText(own(), "Import sheet file").click();
   choose(new window.File([deltaFile], "delta.lit-sheet.md", { type: "text/markdown" }));
   await until(() => line().at(-1) === "Delta study", 6000, "the second sheet");
   assert.equal(history.state?.litSharedSheet, fragmentInFile(deltaFile));

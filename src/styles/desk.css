@@ -4588,7 +4588,7 @@ html[data-desk-workspace] .desk-page__notice {
   line-height: var(--leading-subhead);
 }
 
-/* "Import a sheet file" and New sheet at the head's end (SH-25), which wrap
+/* "Import sheet file" and New sheet at the head's end (SH-25), which wrap
    under each other where the pane is narrow. */
 .desk-sheet__list-acts {
   display: flex;

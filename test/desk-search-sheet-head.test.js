@@ -180,7 +180,7 @@ test("E116: the chooser names what it adds, and a new sheet holds only the check
   click(foot());
   const panel = await until(() => pk(".desk-gather__panel"));
   assert.equal(panel.getAttribute("role"), "dialog");
-  assert.equal(panel.getAttribute("aria-label"), "Add to a sheet");
+  assert.equal(panel.getAttribute("aria-label"), "Add to sheet");
   assert.equal(panel.querySelector(".desk-gather__title").textContent, "Add 2 verses to a sheet");
   assert.equal(go.getAttribute("aria-expanded"), "true");
   const buttons = [...panel.querySelectorAll(".desk-gather__actions button")];

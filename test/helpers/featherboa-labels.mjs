@@ -69,9 +69,11 @@ export const RULES = [
   {
     id: "article",
     // A label that is a verb and then an article: "Add a note," "Open the
-    // Study Desk." Only a short quoted string or a button's own text counts,
-    // and one that ends a sentence (a period, a question) is a sentence.
-    pattern: /(?:["'`>]|aria-label=["'`])(?:Add|Open|Make|Create|Choose|Copy|Print|Share|Remove|Delete|Edit|Save|Start|Show|Hide|Pick|Write|Go to|Clear|Move|Rename|Turn) (?:a|an|the) [^"'`<\n]{1,32}(?<![.?!])(?=["'`<])/g,
+    // Study Desk," "Add to a collection." Only a short quoted string or a
+    // button's own text counts, and one that ends a sentence (a period, a
+    // question) is a sentence. Another preposition's object keeps its article
+    // until BVJ says (queue Q405: "Show in the text").
+    pattern: /(?:["'`>]|aria-label=["'`])(?:Add(?: to)?|Open|Make|Create|Choose|Copy|Print|Share|Remove|Delete|Edit|Save|Start|Show|Hide|Pick|Write|Go to|Clear|Move|Rename|Turn|Download|Import|Export) (?:a|an|the) [^"'`<\n]{1,32}(?<![.?!])(?=["'`<])/g,
     why: "no articles: “Add note,” not “Add a note” (CT-05)",
   },
 ];

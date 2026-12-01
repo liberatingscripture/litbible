@@ -20,7 +20,7 @@ const BASE = String(import.meta.env.BASE_URL || "/").replace(/\/?$/, "/");
  * The Share dialog's file button (E37; BVJ, 2026-11-06: "export", to set it
  * apart from Save as). Its messages read it from here, so it changes in one place.
  */
-export const EXPORT_LABEL = "Export a sheet file (.md)";
+export const EXPORT_LABEL = "Export sheet file (.md)";
 /** The command in Study that opens such a file (sheet-file.js; BVJ, 2026-11-06, pairing with Export). */
 export { IMPORT_LABEL };
 

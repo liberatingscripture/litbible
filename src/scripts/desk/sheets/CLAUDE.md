@@ -210,7 +210,7 @@ Featherboa's Phase 13 (SH-40). The row has no "All sheets" and no "Open on
 its own page": the sidebar's Sheets and the title row's "Sheets ▾" list the
 others, and the row's commands act in place.
 
-**"Import a sheet file" opens a sheet someone sent as a file** (SH-25,
+**"Import sheet file" opens a sheet someone sent as a file** (SH-25,
 Phase 11d; `sheet-file.js`): the file's data line is the fragment a link
 carries (`fragmentInFile`), so it opens as the link would, in the shared
 place (rule 21), its sheet in a history entry of its own that Study pushes
@@ -531,7 +531,7 @@ and the layout, is in `src/scripts/desk/CLAUDE.md`.
   reasons and words `desk-list-choice.mjs`): one listbox of kit rows, the
   sheets newest first, then "Your templates" as a group of it. A plain
   press, or Enter, opens a row; Ctrl (⌘), Shift, Space, and Ctrl+A choose.
-  While any are chosen, the head row's "Import a sheet file" and "New
+  While any are chosen, the head row's "Import sheet file" and "New
   sheet…" give their place to `choiceBar`'s "N chosen," Duplicate (one
   sheet), Add to collection… (sheets alone: `openAddRecords`), Delete…, and
   Clear, an unavailable one `aria-disabled` with its reason described and
@@ -1397,8 +1397,8 @@ M5, M9, S8 and "Order of work", 3k). Six things to know:
   recipient often reads on a phone, where a link opens and a file can't,
   and the dialog's QR code is the link. A link over 4,000 characters adds
   a note that a file is safer; the primary never swaps by length. The Share dialog's button for that
-  file is "Export a sheet file (.md)" (`EXPORT_LABEL`, `sheet-share-dialog.js`)
-  and Study's command that opens one "Import a sheet file" (`IMPORT_LABEL`,
+  file is "Export sheet file (.md)" (`EXPORT_LABEL`, `sheet-share-dialog.js`)
+  and Study's command that opens one "Import sheet file" (`IMPORT_LABEL`,
   `sheet-file.js`; "The sheet's row"; BVJ, 2026-11-06; "a Study Desk file"
   until Audit 8 decision 9, 2026-11-10), so "Save as" names only a document;
   the file's own words send its reader to `/study/?sheets` for it;

@@ -754,8 +754,8 @@ function ruleLine(host, c, info) {
 
 /**
  * The lines of a collection's "Add ▾" (E177), from the notebook as the view
- * was drawn (it is drawn again on every change): Passage…, Sheet… and A
- * label's bookmarks… (each disabled, with its reason, where there is nothing
+ * was drawn (it is drawn again on every change): Passage…, Sheet…, and
+ * Bookmarks by label… (each disabled, with its reason, where there is nothing
  * to choose), then "From Notes" where the host can open a Notes tab beside
  * it (`openNotes`).
  */
@@ -766,8 +766,8 @@ export function addLines(host, records) {
       ? { label: "Sheet…", type: "sheet" }
       : { label: "Sheet…", type: "sheet", disabled: true, why: "no sheets yet" },
     labelsToAdd(records).length
-      ? { label: "A label’s bookmarks…", type: "label" }
-      : { label: "A label’s bookmarks…", type: "label", disabled: true, why: "no labeled bookmarks yet" },
+      ? { label: "Bookmarks by label…", type: "label" }
+      : { label: "Bookmarks by label…", type: "label", disabled: true, why: "no labeled bookmarks yet" },
   ];
   if (host.openNotes) lines.push({ label: "From Notes", type: "notes" });
   return lines;

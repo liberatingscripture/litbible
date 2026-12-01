@@ -578,7 +578,7 @@ export const SHEET_TOUR_STEPS = [
     title: "Sheets",
     body: {
       default:
-        "A sheet gathers passages and your own words into a handout for a study, a class, or a sermon. Yours are listed here: press one to open it, or hold Ctrl or ⌘ as you press to choose it instead, and “Duplicate,” “Add to collection…,” and “Delete…” take the place of the buttons at the top. “Import a sheet file” opens a file someone sent you. What you had open comes back when the tour ends.",
+        "A sheet gathers passages and your own words into a handout for a study, a class, or a sermon. Yours are listed here: press one to open it, or hold Ctrl or ⌘ as you press to choose it instead, and “Duplicate,” “Add to collection…,” and “Delete…” take the place of the buttons at the top. “Import sheet file” opens a file someone sent you. What you had open comes back when the tour ends.",
     },
   },
   {

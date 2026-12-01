@@ -36,7 +36,7 @@
 //   (sheets/shared-sheet.js) until "Import into my notebook," which opens the
 //   reader's copy as its sheet's place in that same history entry
 //   (`onImported`), so Back never offers the import again. A sheet file
-//   ("Import a sheet file," sheets/sheet-file.js; SH-25) opens there too,
+//   ("Import sheet file," sheets/sheet-file.js; SH-25) opens there too,
 //   in a history entry of its own.
 // - **The address names the place** (`placeAddress`): moving to another
 //   pushes it, so Back returns, and a reload or a kept link opens it again
@@ -1679,7 +1679,7 @@ async function start() {
   setCollectionOpener((id) => goToPlace({ kind: "collection", id }, { focus: true }));
   // And its "Open sheet" (sheets/sheet-link.js), the sheet's place.
   setSheetOpener((id) => goToPlace({ kind: "sheet", id }, { focus: true }));
-  // A sheet file picked in Study ("Import a sheet file," sheets/sheet-file.js;
+  // A sheet file picked in Study ("Import sheet file," sheets/sheet-file.js;
   // SH-25) opens as a shared link does, in the shared place, its sheet in a
   // history entry of its own, so Back returns to where the reader was. Picked
   // while a shared sheet shows, the place's own pane is made again for it.

@@ -204,7 +204,7 @@
   line-height: var(--leading-subhead);
 }
 
-/* With no sheet to show, "Import a sheet file" under why (SH-25), and what
+/* With no sheet to show, "Import sheet file" under why (SH-25), and what
    was wrong with a file under it. */
 .desk-shared__file {
   margin: var(--space-4) 0 0;

@@ -1,7 +1,7 @@
 // src/scripts/desk/sheets/sheet-file.js
 //
-// "Import a sheet file" in Study (Featherboa's Phase 11d; SH-25): a sheet
-// someone saved with the Share dialog's "Export a sheet file (.md)", read
+// "Import sheet file" in Study (Featherboa's Phase 11d; SH-25): a sheet
+// someone saved with the Share dialog's "Export sheet file (.md)", read
 // from this device and opened as a shared link opens, in Study's shared
 // place (shared-sheet.js), read only until "Import into my notebook." The
 // file's last data line is the fragment a link carries (`fragmentInFile`,
@@ -16,7 +16,7 @@
 // to say (`setSharedOpener`), as `setSheetOpener` (sheet-link.js) is.
 
 /** The command (BVJ, 2026-11-06, pairing with the Share dialog's Export; Audit 8 decision 9). */
-export const IMPORT_LABEL = "Import a sheet file";
+export const IMPORT_LABEL = "Import sheet file";
 
 /** What it does, for its description. */
 export const IMPORT_HINT = "Opens a sheet someone sent you as a sheet file (.md), to read, print, or import.";

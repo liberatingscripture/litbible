@@ -20,7 +20,7 @@
 // can't be read says why, as /sheets does on a phone; an entry holding no
 // sheet (the address opened in another tab) says to open the link again.
 // Either way
-// "Import a sheet file" (sheet-file.js; SH-25) is there, for a sheet sent as
+// "Import sheet file" (sheet-file.js; SH-25) is there, for a sheet sent as
 // a file, or a link that came damaged and was sent again as one.
 
 import { sheetName } from "../../../lib/desk-sheet-passages.mjs";
