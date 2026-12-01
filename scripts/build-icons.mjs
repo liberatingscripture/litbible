@@ -51,6 +51,11 @@ const SET = [
   ["image", "image"],
   ["new-tab", "external-link"],
   ["help", "circle-help"],
+  // A sheet's part and a collection's row move by these (Q20; Checkpoint B's
+  // audit), where ↑ ↓ and ⠿ were typed.
+  ["arrow-up", "arrow-up"],
+  ["arrow-down", "arrow-down"],
+  ["grip", "grip-vertical"],
 ];
 
 function drawing(file) {

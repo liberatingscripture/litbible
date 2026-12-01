@@ -2,8 +2,8 @@
 // SITE-FEATHERBOA-BUILD.md, Phase 2): Lucide's drawings on a 24-pixel grid
 // at a 1.5-pixel stroke with round ends, in src/lib/icons.mjs, which both
 // .astro files and client scripts read. An icon stands alone only if it is one
-// of five everyone knows, and typed glyphs (× ‹ › ▾, and ▸) no longer stand in
-// for icons on a control.
+// of five everyone knows, and typed glyphs (× ‹ › ▾, and ▸; ↑ ↓ ⠿ alone) no
+// longer stand in for icons on a control.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -89,4 +89,20 @@ test("typed glyphs (× ‹ › ▾ ▸) no longer stand in for icons", () => {
     });
   }
   assert.deepEqual(found, [], `${found.length} lines type a glyph:\n${found.join("\n")}`);
+});
+
+// An arrow or a grip typed alone in a string was a control's whole drawing (a
+// sheet part's and a collection row's ↑, ↓, and ⠿ until Checkpoint B); one
+// among words names a key ("Alt+↑") or points the way ("In the footnotes ↓").
+const LONE = /(["'`])[↑↓⠿]\1/u;
+
+test("no control is drawn as a typed arrow or grip (↑ ↓ ⠿)", () => {
+  const found = [];
+  for (const { rel, lines } of labelSources()) {
+    lines.forEach((line, i) => {
+      if (LONE.test(line)) found.push(`${rel}:${i + 1}: ${line.trim().slice(0, 140)}`);
+    });
+  }
+  assert.deepEqual(found, [], `${found.length} lines type an arrow or grip:\n${found.join("\n")}`);
+  assert.ok(ICONS["arrow-up"] && ICONS["arrow-down"] && ICONS.grip, "Lucide's arrows and grip are in the set");
 });

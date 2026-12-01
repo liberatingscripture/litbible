@@ -734,8 +734,8 @@
   `npm run build:icons`; `<Icon name="…" />` in `.astro` files, `icon()` or
   `iconNode()` in scripts). An icon stands alone only if it is search,
   close, back, forward, or more, with a name for screen readers; every
-  other icon keeps its word. Typed glyphs (× ‹ › ▾ ▸) never stand in for
-  one.
+  other icon keeps its word. Typed glyphs (× ‹ › ▾ ▸, and ↑ ↓ ⠿ alone)
+  never stand in for one.
 - **A link that opens a new tab carries the set's new-tab mark** after its
   last word, from one rule in `kit.css` (BVJ, Checkpoint A, Q6), on screen
   only: `print.css` clears every `::after`'s background, so a mark on paper

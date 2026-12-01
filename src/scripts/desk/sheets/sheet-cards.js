@@ -189,7 +189,7 @@ export function createSheetCards(host) {
     const grip = make("span", "desk-sheet__grip");
     grip.setAttribute("aria-hidden", "true");
     grip.title = "Drag to move";
-    grip.textContent = "⠿";
+    grip.append(iconNode("grip"));
     const label = make("span", "desk-sheet__module-name", known ? TYPE_NAMES[m.type] : "Made by a newer version of the LIT");
     if (m.type === "passage") label.textContent = passageLabel(m);
     // A sheet that can't be changed here (a newer version's, or one someone
@@ -210,12 +210,12 @@ export function createSheetCards(host) {
         tools.append(...own.els);
         setHead = own.update;
       }
-      // Glyphs with no words, so each has the shared tooltip (E72).
-      up = button("↑", "desk-sheet__icon");
+      // Icons with no words, so each has the shared tooltip (E72).
+      up = button(iconNode("arrow-up"), "desk-sheet__icon");
       up.setAttribute("aria-label", `Move ${name} up`);
       setTip(up, "Move up");
       up.addEventListener("click", () => host.move(m.id, -1, up));
-      down = button("↓", "desk-sheet__icon");
+      down = button(iconNode("arrow-down"), "desk-sheet__icon");
       down.setAttribute("aria-label", `Move ${name} down`);
       setTip(down, "Move down");
       down.addEventListener("click", () => host.move(m.id, 1, down));

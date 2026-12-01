@@ -274,7 +274,7 @@ test("E212: a move in Bible order starts My order from the screen; once arranged
   await until(() => root.querySelector(`[data-focus-key="down-${passage.id}--${page.paneId}"]`), 3000, "the passage's sheet");
   const head = root.querySelector(`[data-row-key="${passage.id}"] > .collection-page__head`);
   assert.ok(head, "a sheet part's head in Bible order (E211)");
-  assert.deepEqual([...head.querySelectorAll("button")].map((b) => b.textContent), ["↑", "↓", "Remove"]);
+  assert.deepEqual([...head.querySelectorAll("button")].map((b) => b.querySelector("svg")?.dataset.icon ?? b.textContent), ["arrow-up", "arrow-down", "Remove"]);
 
   // Not arranged: ↓ on the passage puts it under the note it lies over, and My order is the screen's order.
   root.querySelector(`[data-focus-key="down-${passage.id}--${page.paneId}"]`).click();

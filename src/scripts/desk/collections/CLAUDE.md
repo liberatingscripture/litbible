@@ -227,7 +227,7 @@ lists every field. What to keep:
 - **A member's sheet opens with a sheet part's head** (E211; BVJ,
   2026-11-20, "matching it to sheets"): `.desk-sheet__module-head` holds the
   grip, the kind (`.desk-item__kind`, as `.desk-sheet__module-name`) and the
-  buttons (`.desk-np-row__buttons`, as `.desk-sheet__module-tools`: ↑, ↓,
+  buttons (`.desk-np-row__buttons`, as `.desk-sheet__module-tools`: up, down,
   Remove or Leave it out), with the reference and the words under it in one
   column. The whole head drags, as a part's does. A keyboard takes the
   buttons before the reference, as on a sheet; in a narrow pane they wrap
@@ -574,7 +574,7 @@ second draft of the mocks takes from where:
 - **The order switch** is `.desk-seg` (Notes' segmented choice). Sky
   never marks a toggle (E160).
 - **Moving a row**, in any order (E212), is the sheet editor's head to drag
-  (`desk-sheet__module-head`, its grip `desk-sheet__grip`) and its ↑ and ↓
+  (`desk-sheet__module-head`, its grip `desk-sheet__grip`) and its up and down arrows
   (`desk-sheet__icon`), not a menu. A heading of My order drags by its whole
   line, its buttons and a rename's field aside (E214).
 - **A heading's line is one center line** (E214): its name (an `h3`) keeps

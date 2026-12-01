@@ -322,7 +322,11 @@ test("a member row opens with a sheet part's head: grip, kind, then its buttons,
   assert.deepEqual([...head.children].map((n) => n.className.split(" ")[0]), ["desk-sheet__grip", "desk-item__kind", "desk-np-row__buttons"]);
   assert.ok(head.querySelector(".desk-item__kind").classList.contains("desk-sheet__module-name"), "the kind as the part's name");
   assert.ok(head.lastElementChild.classList.contains("desk-sheet__module-tools"));
-  assert.deepEqual([...head.lastElementChild.children].map((b) => b.textContent), ["↑", "↓", "Remove"], "in Bible order too (E212)");
+  // The arrows are Lucide's icons, named for a screen reader (Q20); Remove is words.
+  const drawn = (b) => b.querySelector("svg")?.dataset.icon ?? b.textContent;
+  assert.deepEqual([...head.lastElementChild.children].map(drawn), ["arrow-up", "arrow-down", "Remove"], "in Bible order too (E212)");
+  assert.deepEqual([...head.lastElementChild.children].slice(0, 2).map((b) => b.getAttribute("aria-label").split(" ")[0]), ["Move", "Move"]);
+  assert.equal(head.querySelector(".desk-sheet__grip svg")?.dataset.icon, "grip");
 });
 
 test("a sheet in the collection opens its own place, this pane's id given, and nothing is said (Phase 9d; Q319)", async () => {

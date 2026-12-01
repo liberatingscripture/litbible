@@ -5100,9 +5100,16 @@ html[data-desk-workspace] .desk-page__notice {
 }
 
 .desk-sheet__grip {
+  display: inline-flex;
   cursor: grab;
   color: rgba(var(--ink-rgb), var(--text-3-alpha));
   user-select: none;
+}
+
+/* Lucide's grip, at the size an icon takes in a control beside it. */
+.desk-sheet__grip > .icon {
+  width: 1.25em;
+  height: 1.25em;
 }
 
 .desk-sheet__module-name {

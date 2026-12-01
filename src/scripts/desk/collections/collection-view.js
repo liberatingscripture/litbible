@@ -894,7 +894,7 @@ function headingForm(host, c, state) {
 }
 
 const grip = () => {
-  const g = make("span", "desk-sheet__grip", "⠿");
+  const g = make("span", "desk-sheet__grip", iconNode("grip"));
   g.setAttribute("aria-hidden", "true");
   g.title = "Drag to move";
   return g;
@@ -1018,18 +1018,18 @@ function neighbors(host, b) {
 }
 
 /**
- * ↑ and ↓ for a row, in any order (E212): the sheet editor's own icon
- * buttons, with its tip, and, as there, ↑ off on the first row and ↓ off on
- * the last of `rows`, the rows `order` draws.
+ * Move up and Move down for a row, in any order (E212): the sheet editor's own
+ * icon buttons (Lucide's arrows), with its tip, and, as there, up off on the
+ * first row and down off on the last of `rows`, the rows `order` draws.
  */
 function moveButtons(host, c, row, rows, order) {
   const name = nameOfRow(row);
   return [
     // The tip names the keys that do the same from anywhere in the row (E200).
-    ["up", "↑", "Move up (Alt+↑)"],
-    ["down", "↓", "Move down (Alt+↓)"],
-  ].map(([where, glyph, tip]) => {
-    const b = make("button", "desk-sheet__icon", glyph);
+    ["up", "arrow-up", "Move up (Alt+↑)"],
+    ["down", "arrow-down", "Move down (Alt+↓)"],
+  ].map(([where, drawing, tip]) => {
+    const b = make("button", "desk-sheet__icon", iconNode(drawing));
     b.type = "button";
     setTip(b, tip);
     b.disabled = !moveTarget(rows, row.key, where);
