@@ -252,7 +252,8 @@ because nothing carried them there. This file is what carries them now.
       key id is in the file's name, as Apple gives it. The steps BDR was given
       name `com.litbible.app` as the primary App ID and all three return
       addresses. The old key stays until BVJ says nothing uses it.
-    - **Apple doesn't accept the Services ID yet.** At 2:03 p.m. Pacific on
+    - **Apple doesn't accept the Services ID yet** (overtaken the same day:
+      the next point says Apple accepts it). At 2:03 p.m. Pacific on
       2026-11-30, just after BDR saved its settings again, Apple's sign-in
       page answered “Invalid client” to it, with each of the three return
       addresses (the Android session's check, which Apple passes for another
@@ -260,6 +261,34 @@ because nothing carried them there. This file is what carries them now.
       may need time. **It is best not added to the service until Apple
       accepts it**, and BDR's side will say here when it does. The new key
       hasn't been tried, as far as BDR's Claude knows.
+    - **Apple accepts the Services ID** (2026-11-30, from BDR's Android
+      session). **It is `com.litbible.web`**, not the iOS app's
+      `com.litbible.app`, and it takes no team prefix. At 4:00 p.m.
+      Pacific, and again at 4:02, Apple's sign-in page took it with each of
+      the three return addresses. Apple refused an address that isn't
+      registered, Android's without its last slash, and `/account/` on
+      `www.litbible.net`. Sign in with Apple wasn't checked on the Services
+      ID when BDR looked, so BDR set it up again and saved it. **It can now
+      be added to the service's `APPLE_CLIENT_IDS`.** It is also the id for
+      the website's own button (`PROVIDER_CLIENTS`, `apple`). What this
+      doesn't show: which primary App ID is chosen, whether the new key
+      works, or a sign-in, which Android hasn't tried yet.
+    - **A reader on `www.litbible.net` can't sign in** (2026-11-30, from
+      BDR's Android session: read from the code and the live site, not
+      tried in a browser). The site answers on `www` with the same pages
+      and no redirect. The service answers only `https://litbible.net`
+      (`ALLOWED_ORIGINS`; its tests list `www` among the origins it
+      refuses), and the page's return address is built from its own
+      origin. So registering `www` with Apple wouldn't be enough. It
+      matters because **both apps' shared links name `www`**, so a reader
+      who follows one is there, and notes made there are kept apart from
+      those on `litbible.net`. **A suggestion, for BVJ to decide**: send
+      `www`'s pages to the same pages on `litbible.net`, **but not
+      `/.well-known/` or `/api/`**. Google and Apple both want the
+      association files served with no redirect, both apps claim `www`'s
+      links, and both read the content API from `www`. Before that, what
+      happens to notes already saved on `www`, which a redirect would
+      leave behind?
 13. **The eighteen choices sign-in had to make** (asked 2026-11-24, the
     first entry below): `STUDY-DESK-ENCRYPTION.md`, “Still open,” 41 to
     58. Every one was the website's Claude's. **BVJ has said yes to
@@ -1226,10 +1255,10 @@ made into a page. Nothing changes for iOS or in the service.
   slash, the site answers with a redirect to the slashed address first.
 - **Still to come, as before**: BDR adds the address to the website's
   Services ID as its third return address, beside `/account/` and
-  `/delete-account/`; whether `assetlinks.json` needs a line waits on
-  Android's first device run. If that run ever shows this page during a
-  sign-in that worked, Auth Tab or the App Link didn't catch the address:
-  say so here.
+  `/delete-account/` (**done the same day**: ask 12, Apple); whether
+  `assetlinks.json` needs a line waits on Android's first device run. If
+  that run ever shows this page during a sign-in that worked, Auth Tab or
+  the App Link didn't catch the address: say so here.
 
 ### 2026-11-30, BDR's answers from the private page (asks 25 and 26), and three lines to read differently
 
