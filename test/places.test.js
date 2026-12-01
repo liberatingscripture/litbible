@@ -24,7 +24,10 @@ test("each menu's rows are the record's names (HD-07, HD-23, BP-04)", () => {
   const rows = (key) => placeBy(key).rows.map((r) => r.label);
   assert.deepEqual(rows("study"), ["Scripture", "Notebook", "Sheets", "Collections"]);
   assert.deepEqual(rows("learn"), ["Glossary", "Articles", "Podcast"]);
-  assert.deepEqual(rows("about"), ["The LIT", "Commitments", "License", "The Collective", "Apps", "Release Notes", "Support", "Contact"]);
+  assert.deepEqual(rows("about"), ["The LIT", "Commitments", "License", "The Collective", "Release Notes", "Support", "Contact"]);
+  // The apps are another way to read the LIT (BVJ, 2026-12-01: "The apps
+  // page should be under Read in the nav menus"), where About had them.
+  assert.deepEqual(rows("read"), ["Books", "Apps", "Release Notes"]);
   assert.equal(rowOf("about", "license").href, LICENSE_HREF);
   assert.equal(rowOf("study", "scripture").href, STUDY_HREF);
   assert.equal(rowOf("study", "help"), null, "Help left the menu for the sidebar's foot (HD-09, Q25)");
@@ -124,7 +127,8 @@ const PAGES = {
   "translation-commitments.astro": { path: "/translation-commitments", place: "about", name: "Commitments", list: true, rail: true },
   "license.astro": { path: "/license", place: "about", name: "License", list: true, rail: true },
   "liberating-scripture-collective.astro": { path: "/liberating-scripture-collective", place: "about", name: "The Collective", list: true, rail: true },
-  "apps.astro": { path: "/apps", place: "about", name: "Apps", list: true },
+  // Read's, which has no menu to list (BVJ, 2026-12-01): "Read / Apps."
+  "apps.astro": { path: "/apps", place: "read", name: "Apps" },
   "release-notes.astro": { path: "/release-notes", place: "about", name: "Release Notes", list: true },
   "support.astro": { path: "/support", place: "about", name: "Support", list: true },
   "contact.astro": { path: "/contact", place: "about", name: "Contact", list: true },

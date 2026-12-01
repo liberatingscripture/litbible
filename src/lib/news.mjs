@@ -28,9 +28,11 @@
 // opened on it closes, so nothing in the header moves while the menu is
 // open.
 //
-// A new article or episode marks Learn, a Study feature marks Study
-// (NX-27), and an app update marks About's Apps row (HD-32). Text changes
-// are Release Notes', never news (HD-28). What the news says is the What's
+// A new article or episode marks Learn, and a Study feature marks Study
+// (NX-27). An app update marked About's Apps row (HD-32) until the apps'
+// page moved under Read (BVJ, 2026-12-01), which has no menu: it marks no
+// row now, and is the What's New page's (Q417). Text changes are Release
+// Notes', never news (HD-28). What the news says is the What's
 // New page's; this list only says where it is.
 //
 // BEFORE THE FIRST ENTRY: the What's New page must exist, since

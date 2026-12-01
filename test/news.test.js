@@ -32,7 +32,7 @@ const SAMPLE = [
   { id: "episode-romans-8", place: "learn", row: "podcast" },
   { id: "article-trust", place: "learn", row: "articles", until: "2027-01-31" },
   { id: "sheets-share", place: "study", row: "sheets" },
-  { id: "app-2-1", place: "about", row: "apps", until: "2026-12-01" },
+  { id: "support-hours", place: "about", row: "support", until: "2026-12-01" },
 ];
 
 test("the list ships empty, frozen, and good", () => {
@@ -44,7 +44,10 @@ test("the list ships empty, frozen, and good", () => {
 test("news marks a place with a menu, never Read (NX-27, HD-32)", () => {
   assert.deepEqual([...NEWS_PLACES], ["study", "learn", "about"]);
   for (const key of NEWS_PLACES) assert.equal(placeBy(key).menu, true, key);
-  assert.deepEqual(checkNews(SAMPLE, PLACES), [], "an episode and an article mark Learn, a feature Study, an app update About's Apps");
+  assert.deepEqual(checkNews(SAMPLE, PLACES), [], "an episode and an article mark Learn, a feature Study, and a page's news About's row");
+  // The apps' page is Read's since 2026-12-01 (BVJ), and Read has no menu,
+  // so an app update marks no row (HD-32, retired; Q417).
+  assert.deepEqual(checkNews([{ id: "app-2-1", place: "about", row: "apps" }], PLACES), ['app-2-1: "apps" is not a row of about']);
 });
 
 test("a bad entry is named, one sentence each", () => {
@@ -93,8 +96,8 @@ test("a launch's entry marks its place, not a row, and spells its mark out in th
 });
 
 test("an entry shows through its last day, and one with no last day always", () => {
-  assert.deepEqual(liveNews(SAMPLE, "2026-11-27").map((n) => n.id), ["episode-romans-8", "article-trust", "sheets-share", "app-2-1"]);
-  assert.deepEqual(liveNews(SAMPLE, "2026-12-01").map((n) => n.id), ["episode-romans-8", "article-trust", "sheets-share", "app-2-1"], "its last day included");
+  assert.deepEqual(liveNews(SAMPLE, "2026-11-27").map((n) => n.id), ["episode-romans-8", "article-trust", "sheets-share", "support-hours"]);
+  assert.deepEqual(liveNews(SAMPLE, "2026-12-01").map((n) => n.id), ["episode-romans-8", "article-trust", "sheets-share", "support-hours"], "its last day included");
   assert.deepEqual(liveNews(SAMPLE, "2026-12-02").map((n) => n.id), ["episode-romans-8", "article-trust", "sheets-share"]);
   assert.deepEqual(liveNews(SAMPLE, "2027-02-01").map((n) => n.id), ["episode-romans-8", "sheets-share"]);
   assert.equal(dayOf(new Date(2027, 0, 5, 23, 59)), "2027-01-05", "the reader's own day");
@@ -102,10 +105,10 @@ test("an entry shows through its last day, and one with no last day always", () 
 
 test("a dot on each menu holding something unseen, and “New” beside each row (NX-26)", () => {
   assert.deepEqual(markedPlaces(SAMPLE, []), ["learn", "study", "about"]);
-  assert.deepEqual(markedRows(SAMPLE, []), ["learn:podcast", "learn:articles", "study:sheets", "about:apps"]);
+  assert.deepEqual(markedRows(SAMPLE, []), ["learn:podcast", "learn:articles", "study:sheets", "about:support"]);
   const seen = ["episode-romans-8", "article-trust"];
   assert.deepEqual(markedPlaces(SAMPLE, seen), ["study", "about"], "Learn's dot is gone once both are seen");
-  assert.deepEqual(markedRows(SAMPLE, seen), ["study:sheets", "about:apps"]);
+  assert.deepEqual(markedRows(SAMPLE, seen), ["study:sheets", "about:support"]);
   assert.deepEqual(unseen(SAMPLE, SAMPLE.map((n) => n.id)), []);
   assert.deepEqual(markedPlaces([], []), [], "no news, no marks");
 });

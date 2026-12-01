@@ -305,7 +305,7 @@ test("with no news there are no marks, and storage is never read or written", ()
 const NEWS = [
   { id: "glossary-shalom", place: "learn", row: "glossary" },
   { id: "podcast-season-4", place: "learn", row: "podcast" },
-  { id: "apps-2-0", place: "about", row: "apps", until: "2027-01-31" },
+  { id: "support-hours", place: "about", row: "support", until: "2027-01-31" },
 ];
 
 test("news: a dot on each place it marks, “New” beside each row, and “See what’s new →” at the menu's foot (NX-26, HD-31)", () =>
@@ -314,7 +314,7 @@ test("news: a dot on each place it marks, “New” beside each row, and “See 
     assert.equal(about.dot.hidden, false);
     assert.equal(study.dot, null, "a place without news has no dot drawn at all");
     const shown = [...document.querySelectorAll("[data-news-row]")].filter((el) => !el.hidden).map((el) => el.dataset.newsRow);
-    assert.deepEqual(shown, ["learn:glossary", "learn:podcast", "about:apps"]);
+    assert.deepEqual(shown, ["learn:glossary", "learn:podcast", "about:support"]);
     for (const el of [...learn.more, ...about.more]) assert.equal(el.hidden, false);
     const last = about.rows().at(-1);
     assert.equal(last.textContent, "See what’s new →");
@@ -343,14 +343,14 @@ test("opening a menu sees its news: the dot goes at once, “New” stays until 
     assert.equal(document.querySelector('[data-news-row="learn:podcast"]').hidden, true);
     assert.equal(about.dot.hidden, false);
     about.el.open = true;
-    assert.deepEqual(JSON.parse(storage.getItem(SEEN_KEY)), ["glossary-shalom", "podcast-season-4", "apps-2-0"]);
+    assert.deepEqual(JSON.parse(storage.getItem(SEEN_KEY)), ["glossary-shalom", "podcast-season-4", "support-hours"]);
   });
 });
 
 test("an entry past its last day shows nothing", () =>
   withHeader({ news: NEWS, today: "2027-02-01" }, ({ about, learn }) => {
     assert.equal(about.dot.hidden, true);
-    assert.equal(document.querySelector('[data-news-row="about:apps"]').hidden, true);
+    assert.equal(document.querySelector('[data-news-row="about:support"]').hidden, true);
     for (const el of about.more) assert.equal(el.hidden, true);
     assert.equal(learn.dot.hidden, false, "the others still show");
   }));
@@ -374,10 +374,10 @@ test("where storage is blocked the marks still show, and opening a menu clears t
 });
 
 test("a note a browser kept from older news is read, and pared to what is still in the list", () =>
-  withHeader({ news: NEWS, storage: memory({ [SEEN_KEY]: JSON.stringify(["gone-2026", "apps-2-0"]) }) }, ({ about, learn, storage }) => {
+  withHeader({ news: NEWS, storage: memory({ [SEEN_KEY]: JSON.stringify(["gone-2026", "support-hours"]) }) }, ({ about, learn, storage }) => {
     assert.equal(about.dot.hidden, true, "About's news was seen on an earlier page");
     learn.el.open = true;
-    assert.deepEqual(JSON.parse(storage.getItem(SEEN_KEY)), ["apps-2-0", "glossary-shalom", "podcast-season-4"]);
+    assert.deepEqual(JSON.parse(storage.getItem(SEEN_KEY)), ["support-hours", "glossary-shalom", "podcast-season-4"]);
   }));
 
 // ── The menu sheet ─────────────────────────────────────────────────────
@@ -582,11 +582,11 @@ test("the sheet's news: a dot on the menu buttons until it opens, its marks whil
     assert.deepEqual(storage.log, [`get ${SEEN_KEY}`], "read once, as the page loads");
 
     headerMenu.click();
-    assert.deepEqual(JSON.parse(storage.getItem(SEEN_KEY)), ["glossary-shalom", "podcast-season-4", "apps-2-0"], "opening it sees what it holds");
+    assert.deepEqual(JSON.parse(storage.getItem(SEEN_KEY)), ["glossary-shalom", "podcast-season-4", "support-hours"], "opening it sees what it holds");
     for (const dot of menuDots()) assert.equal(dot.hidden, true, "the buttons' dots go at once");
     assert.equal(headerDot("learn").hidden, true, "as do the header's own");
     assert.equal(sheetDot("learn").hidden, false, "the sheet's stay while the reader looks");
-    assert.equal(sheetRow("about:apps").hidden, false);
+    assert.equal(sheetRow("about:support").hidden, false);
     for (const el of sheet.querySelectorAll("[data-news-more]")) assert.equal(el.hidden, false);
 
     close.click();

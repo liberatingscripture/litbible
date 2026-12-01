@@ -10,9 +10,10 @@
 // - Read has no menu: the header's Read is a link to /read, the Read page
 //   with the books in the chapter's place (BVJ, Checkpoint A, Q169; until
 //   then it opened the passage picker's panel, FP-15). Its rows are the
-//   footer's Read group: the books, and Release Notes, which sits at the foot
-//   of Read's picker as well as under About (HD-29). Release Notes is About's
-//   page, so a row listed in two places names its home with `also`.
+//   footer's and the menu sheet's Read group: the books, the apps (BVJ,
+//   2026-12-01; About's until then), and Release Notes, which sits at the
+//   foot of Read's picker as well as under About (HD-29). Release Notes is
+//   About's page, so a row listed in two places names its home with `also`.
 // - Study's rows are the Study sidebar's places (HD-07). "Help for study
 //   tools" left the menu for the sidebar's foot in Phase 9c (HD-09; Q25), so
 //   the help page is Study's without being a row (STUDY_PAGES). Study shows
@@ -90,6 +91,9 @@ export const PLACES = deepFreeze([
     menu: false,
     rows: [
       { key: "books", label: "Books", href: "/read" },
+      // The apps are another way to read the LIT, so their page is Read's
+      // (BVJ, 2026-12-01); it was About's.
+      { key: "apps", label: "Apps", href: "/apps" },
       { key: "release-notes", label: "Release Notes", href: "/release-notes", also: true },
     ],
   },
@@ -125,7 +129,6 @@ export const PLACES = deepFreeze([
       { key: "commitments", label: "Commitments", href: "/translation-commitments", rail: true },
       { key: "license", label: "License", href: LICENSE_HREF, rail: true },
       { key: "collective", label: "The Collective", href: "/liberating-scripture-collective", rail: true },
-      { key: "apps", label: "Apps", href: "/apps" },
       { key: "release-notes", label: "Release Notes", href: "/release-notes" },
       { key: "support", label: "Support", href: "/support" },
       { key: "contact", label: "Contact", href: "/contact" },
