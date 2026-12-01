@@ -133,3 +133,15 @@ test("white words on each panel hold 4.5:1, by day and by night", () => {
   assert.ok(day && night);
   for (const c of [...day.slice(1), ...night.slice(1)]) assert.ok(ratio("#FFFFFF", c) >= 4.5, c);
 });
+
+test("a link that stands alone ends in an arrow, hidden from screen readers (Q396)", () => {
+  assert.match(page, /href="\/glossary\/">Read the glossary<span aria-hidden="true">→<\/span><\/a>/);
+  assert.match(page, /href=\{item\.href\}>\{item\.go\}<span aria-hidden="true">→<\/span><\/a>/);
+});
+
+test("a panel's title is white too, since a heading's ink is resolved at the root", () => {
+  const block = css.match(/\.home-panel--apps,\s*\.home-panel--podcast,\s*\.home-panel--study \{([^}]*)\}/);
+  assert.ok(block, "the panels' shared block");
+  assert.match(block[1], /--color-text: #FFFFFF;/);
+  assert.match(block[1], /--text-strong: #FFFFFF;/);
+});

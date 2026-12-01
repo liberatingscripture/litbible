@@ -389,18 +389,20 @@
   }
 }
 
-/* ---------- Panels, in /apps' colors ----------
-   The apps' cobalt, the podcast's red, and Study's forest (the season
-   bands' values; by night their deeper ones), each under white words. The
-   kit's tokens are pinned to white on a panel, so its buttons draw as
-   everywhere else, white on color. "Ways to read" left at Checkpoint A
-   (BVJ, Q162: Study's panel offers one way, and the Read page is the
-   other). */
+/* ---------- Panels, in a suite of their own ----------
+   Teal for the apps, clay for the podcast, and plum for Study (BDR's note
+   at Checkpoint B, Q395): one lightness and a low chroma, their hues spaced
+   around LIT Green, so they sit beside the deep green where the apps'
+   season colors stood out. White words hold 6.8:1 or more on each, and
+   10:1 or more on each one's deeper value by night. The kit's tokens are
+   pinned to white on a panel, so its buttons draw as everywhere else,
+   white on color. "Ways to read" left at Checkpoint A (BVJ, Q162: Study's
+   panel offers one way, and the Read page is the other). */
 .home-panels {
   margin-top: var(--space-8);
-  --panel-apps: #1A4FA0;
-  --panel-podcast: #C62D25;
-  --panel-study: #186420;
+  --panel-apps: #035A69;
+  --panel-podcast: #8C482F;
+  --panel-study: #6B3A57;
 }
 
 .home-panels__grid {
@@ -439,6 +441,9 @@
   color: #FFFFFF;
   --color-text: #FFFFFF;
   --color-text-rgb: 255, 255, 255;
+  /* A heading's ink (global.css) is resolved where it is declared, at the
+     root, so a panel names it too, or its title draws in the page's ink. */
+  --text-strong: #FFFFFF;
   --color-press: #FFFFFF;
   --color-on-press: #111411;
   --color-tint: rgba(255, 255, 255, 0.14);
@@ -485,19 +490,19 @@ html[data-desk="on"] .home-panel--study {
   }
 }
 
-/* Night: the season bands' deeper values. Both selectors, the same. */
+/* Night: each panel's own hue, deeper. Both selectors, the same. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .home-panels {
-    --panel-apps: #113266;
-    --panel-podcast: #651713;
-    --panel-study: #0E3C13;
+    --panel-apps: #033A44;
+    --panel-podcast: #562A1A;
+    --panel-study: #452337;
   }
 }
 
 :root[data-theme="dark"] .home-panels {
-  --panel-apps: #113266;
-  --panel-podcast: #651713;
-  --panel-study: #0E3C13;
+  --panel-apps: #033A44;
+  --panel-podcast: #562A1A;
+  --panel-study: #452337;
 }
 
 /* ---------- The four questions: a list, no pictures ---------- */

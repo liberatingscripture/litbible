@@ -2,9 +2,10 @@
 // Home, the front page (SITE-FEATHERBOA.md, "The front page"; FR-01 to FR-19).
 // Top to bottom: the first screen (BVJ's claim and question, the full name,
 // the way in, and John 1:1 to 5 as the Read page draws it), the letter, three
-// Greek words as the glossary draws them, three or four panels in /apps'
-// colors, and the four questions. No green band; a launch's band is built off
-// (LAUNCH_BAND). The words are BVJ's, as the old page had them.
+// Greek words as the glossary draws them, three or four panels in a suite
+// of their own (Q395), and the four questions. No green band; a launch's
+// band is built off (LAUNCH_BAND). The words are BVJ's, as the old page had
+// them. A link that stands alone ends in an arrow (Q396).
 //
 // The passage is Home's own, not a chapter's page: `ChapterText` draws it
 // (`fixed`), inside a wrapper that is never `#read-on-data`, `article.chapter`,
@@ -234,10 +235,10 @@ const QUESTIONS = [
           ))
         }
       </ul>
-      <a class="kit-btn kit-btn--plain home-pairs__all" href="/glossary/">Read the glossary</a>
+      <a class="kit-btn kit-btn--plain home-pairs__all" href="/glossary/">Read the glossary<span aria-hidden="true">→</span></a>
     </section>
 
-    {/* PANELS, in /apps' colors */}
+    {/* PANELS, in a suite of their own (Q395) */}
     <section class="home-panels" aria-labelledby="home-panels-title">
       <h2 id="home-panels-title" class="sr-only">Ways in</h2>
       <div class="home-panels__grid">
@@ -282,7 +283,7 @@ const QUESTIONS = [
             <li class="home-question-item">
               <h3 class="home-question-item__q">{item.q}</h3>
               <p>{item.a}</p>
-              <a class="kit-btn kit-btn--plain" href={item.href}>{item.go}</a>
+              <a class="kit-btn kit-btn--plain" href={item.href}>{item.go}<span aria-hidden="true">→</span></a>
             </li>
           ))
         }

@@ -145,8 +145,10 @@ the old page had them. Rules:
 3. **The pairs are the glossary's component** (`GlossaryPair.astro`,
    `GlossaryGreek.astro`, `glossary-pair.css`), each opening its entry
    (`/glossary/#faith-trust`). The pair's styles live once, there.
-4. **The panels borrow /apps' season colors** (cobalt, red, forest, with
-   the bands' deeper values at night) under white words, and re-pin the
+4. **The panels are a suite of their own**, teal, clay, and plum at one
+   lightness and a low chroma around LIT Green, each deeper by night (BDR's
+   note, Q395; never the apps' season colors, which stood out), under white
+   words held to 4.5:1 by `test/home-front.test.js`. They re-pin the
    kit's custom properties (`--color-press`, `--color-tint`,
    `--focus-ring`) so a kit button draws white on color. "Ways to read"
    left at Checkpoint A (BVJ, Q162). The Study panel is `display: none` unless
