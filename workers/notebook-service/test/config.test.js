@@ -106,8 +106,8 @@ describe("production", () => {
     expect(raw).not.toContain("PRIVATE KEY-----");
   });
 
-  it("turns Sign in with Apple on in the preview alone (2026-11-27): the iOS app, its team, the key's id, and the key required", () => {
-    expect(preview.vars.APPLE_CLIENT_IDS).toBe("com.litbible.app");
+  it("turns Sign in with Apple on in the preview alone (2026-11-27): the iOS app and the Services ID, the team, the key's id, and the key required", () => {
+    expect(preview.vars.APPLE_CLIENT_IDS.split(",")).toEqual(["com.litbible.app", "com.litbible.web"]);
     expect(preview.vars.APPLE_TEAM_ID).toMatch(/^[A-Z0-9]{10}$/);
     expect(preview.vars.APPLE_KEY_ID).toMatch(/^[A-Z0-9]{10}$/);
     expect(preview.secrets.required).toContain("APPLE_PRIVATE_KEY");

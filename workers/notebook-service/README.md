@@ -87,7 +87,7 @@ what each must and must not have.
 | `PASSKEY_ORIGINS` | variable | Where a passkey's answer may come from, comma separated: the website's origin, and each Android signing certificate as `android:apk-key-hash:…` ("Passkeys" below) |
 | `PASSKEY_LOCAL_ORIGINS` | variable | The preview only: the website's dev server (`http://localhost:4321`), with the relying party `localhost`. Read only where `ENVIRONMENT` is `preview`; production never sets it |
 | `GOOGLE_CLIENT_IDS` | variable, **set in the preview** (2026-11-28), not in production | The OAuth client ids a Google identity token may be issued to, comma separated: the preview's are the iOS app's and the website's. Sign in with Google is off where it is unset. Google needs no secret |
-| `APPLE_CLIENT_IDS` | variable, **set in the preview** (2026-11-27), not in production | The client ids an Apple identity token may be issued to (a bundle id, a Services ID), comma separated. The preview's is the iOS app's bundle id alone; a Services ID joins it when the website offers Apple |
+| `APPLE_CLIENT_IDS` | variable, **set in the preview** (2026-11-27), not in production | The client ids an Apple identity token may be issued to (a bundle id, a Services ID), comma separated. The preview's are the iOS app's bundle id and the Services ID `com.litbible.web` (2026-11-30), which Apple's web flow issues tokens to (Android, and the website once it offers Apple) |
 | `APPLE_TEAM_ID`, `APPLE_KEY_ID` | variables, **set in the preview** (2026-11-27), not in production | The Apple developer team, and the id of its Sign in with Apple key (the ten characters in the `.p8` file's name) |
 | `APPLE_PRIVATE_KEY` | Wrangler secret, **set in the preview** (2026-11-27) and required there, not in production | That key, the text of the `.p8` file. Sign in with Apple is off until all four of Apple's are set. **The preview's key is to be replaced before production** ("Apple and Google" below) |
 | `TURNSTILE_SITE_KEY` | variable, **set in the preview** (2026-11-25), not in production | The site key of the notebook service's Turnstile widget. Public by design: `GET /sign-in` hands it to the website, which shows the widget with it ("Turnstile before a new account" below) |
@@ -439,10 +439,12 @@ the preview's way in does where it is off. The identifiers come from BDR's
 Apple developer account and Google Cloud project
 (`STUDY-DESK-FOR-THE-APPS.md`, "Waiting to hear from the apps").
 
-**Apple in the preview**: the client id is the iOS app's bundle id alone, so
-an identity token from the app signs in and one from a web flow is refused
-(`audience`) until a Services ID joins it. The website offers no Apple button
-until its own `PROVIDER_CLIENTS` names that Services ID
+**Apple in the preview**: the client ids are the iOS app's bundle id and,
+since 2026-11-30, the Services ID `com.litbible.web`, so a token from the
+app's own sheet and one from Apple's web flow (Android's, which returns to
+`/app/sign-in/apple/`) both sign in; no web sign-in has been tried yet. The
+website offers no Apple button until its own `PROVIDER_CLIENTS` names that
+Services ID
 (`src/scripts/desk/account/CLAUDE.md`, rule 19). **The preview's key is
 temporary** (BVJ, 2026-11-27): its text reached a conversation with an
 assistant when the file was attached by mistake, so BDR makes a new key before
