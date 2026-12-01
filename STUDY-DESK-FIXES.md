@@ -5816,7 +5816,12 @@ wording (E202).
   Open questions for the work: what the button does from a non-Greek scope
   (open the window as is, or also switch the scope to Greek), and whether the
   window's own copy and the Help page's names (`desk/help.astro`) change with
-  it. Status: open.
+  it. Status: **moved to Featherboa**, and closed (BVJ, 2026-11-30).
+  Featherboa's "Searching the Greek" (`SITE-FEATHERBOA.md`, decided
+  2026-11-27) names the window **"Build a search"** and opens it from one
+  quiet link, "Build a search…," in the field's row while the Greek tab is
+  chosen. That replaces this entry's name, its prominent button, and its
+  showing on every scope.
 - **E221, wish: add a note from the lexical panel, with the selected Greek
   filled in.** BVJ, 2026-11-21. The lexical panel (what opens on clicking a
   Greek word) has no way to write a note about that word. Asked for: a menu
@@ -5967,7 +5972,12 @@ wording (E202).
   that the three menus really are missing there before choosing between that
   and showing them. Measure at 759, 760, 900, 1100, and 1101px, in the
   default font and OpenDyslexic (which has its own fold at 1400px and is
-  exempt from the band), with the desk preview on and off. Status: open.
+  exempt from the band), with the desk preview on and off. Status: **closed,
+  covered by Featherboa** (BVJ, 2026-11-30), not fixed in the preview.
+  Featherboa gives every page one header, Study's included, so the desk's
+  own header goes, and a page without the bar keeps the header's menu
+  button (`SITE-FEATHERBOA.md`, "Four places: the header" and "The menu").
+  The widths above are still the ones to try on Featherboa's header.
 - **E227, wish: the Search pane shows five topic results before "Show N more."**
   BVJ, 2026-11-22: topic results ("chapters by topic") drew a long list before
   the button. The topic group now shows 5, then pages by 20 as before; keyword,
