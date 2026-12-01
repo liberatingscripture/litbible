@@ -2550,12 +2550,15 @@ ol.footnotes[data-desk-fn-pills] {
 }
 
 /* "Start following now?" (E47): under the switch it belongs to, and gone
-   (not just empty) while it isn't offered, since the label is a flex row. */
+   (not just empty) while it isn't offered, since the label is a flex row.
+   The Labels group (Q415) is hidden the same way until the notebook is
+   read; its boxes and field are Label…'s and "Add to collection…"'s. */
 .desk-bookmark-form__start {
   margin-left: var(--space-5);
 }
 
-.desk-bookmark-form__start[hidden] {
+.desk-bookmark-form__start[hidden],
+.desk-bookmark-form__labels[hidden] {
   display: none;
 }
 

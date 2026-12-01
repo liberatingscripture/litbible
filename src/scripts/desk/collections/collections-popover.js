@@ -218,14 +218,20 @@ function listed(records, record, cache = {}) {
     .sort(byName);
 }
 
-/** The collections a rule's group lists: those that can take it, plus any that have the rule, by name. */
-function ruleListed(records, match) {
+/**
+ * The collections a rule's group lists: those that can take it, plus any that
+ * have the rule, by name. The bookmark window's groups list the same (Q415).
+ */
+export function ruleListed(records, match) {
   const ids = new Set(addableCollections(records).map((c) => c.id));
   return records.filter((r) => r?.kind === "collection" && canEdit(r) && (ids.has(r.id) || ruleFor(r, match, records))).sort(byName);
 }
 
-/** A checkbox row of the popover's lists, Label…'s, named by the collection; `key` finds it again after a redraw. */
-function boxRow(name, checked, key, onChange) {
+/**
+ * A checkbox row of the popover's lists, Label…'s, named by the collection;
+ * `key` finds it again after a redraw. The bookmark window's rows too.
+ */
+export function boxRow(name, checked, key, onChange) {
   const li = document.createElement("li");
   const row = document.createElement("label");
   row.className = "desk-setting desk-labels__row";

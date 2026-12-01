@@ -213,6 +213,32 @@ export function planSetLabel(record, labelId, on, ctx, ids = [labelId]) {
 }
 
 /**
+ * A record's labels with a window's choices applied over the labels it holds
+ * now (the bookmark window; Q415, BVJ 2026-12-01): every id of each label in
+ * `off` taken off, and each label in `on` put on unless some id of it is there
+ * already, so a label another tab put on or took off meanwhile stays as that
+ * tab left it. Ids naming no label are kept, and `on` may name a label made in
+ * the same write. Null when nothing changes.
+ *
+ * @param {string[] | undefined} labels the record's `labels`
+ * @param {{ on?: string[], off?: string[] }} choice
+ * @returns {string[] | null}
+ */
+export function chooseLabels(labels, records, { on = [], off = [] } = {}) {
+  const have = Array.isArray(labels) ? labels : [];
+  let next = [...have];
+  for (const id of off) {
+    const ids = new Set(labelIds(records, id));
+    next = next.filter((x) => !ids.has(x));
+  }
+  for (const id of on) {
+    const ids = new Set(labelIds(records, id));
+    if (!next.some((x) => ids.has(x))) next.push(id);
+  }
+  return next.length === have.length && next.every((x, i) => x === have[i]) ? null : next;
+}
+
+/**
  * Make a label and put it on a record, in one plan (the "New label" field on a
  * row). A name that already exists takes that label instead of making a second.
  */

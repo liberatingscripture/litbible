@@ -1,8 +1,9 @@
 // src/lib/desk-bookmark-change.mjs
 //
-// What changing a bookmark's verse and its "Move as I read" switch
-// decide, as a plan over the records the notebook holds *now*
-// (STUDY-DESK-AUDIT-1.md BA102, kept through STUDY-DESK-FIXES.md E9 and E46).
+// What changing a bookmark's verse, its "Move as I read" switch, and its
+// labels decide, as a plan over the records the notebook holds *now*
+// (STUDY-DESK-AUDIT-1.md BA102, kept through STUDY-DESK-FIXES.md E9 and E46;
+// the labels since Q415).
 // The function takes the `{ get, all }` that `store.change` hands its builder,
 // so the read and the write are one transaction: a bookmark another tab (or a
 // /desk pane) deleted meanwhile is reported as gone and nothing is written,
@@ -22,6 +23,7 @@ import { verseCount } from "../data/verse-counts.js";
 import { isVerseGap } from "../data/verse-gaps.js";
 import { canEdit, editRecord } from "./desk-records.mjs";
 import { canFollowMore, MAX_FOLLOWING } from "./desk-bookmarks.mjs";
+import { chooseLabels } from "./desk-labels.mjs";
 import { bookmarksOn, followChoices, planSave } from "./desk-store-core.mjs";
 import { numberWord } from "./desk-wording.mjs";
 
@@ -107,11 +109,14 @@ export function roomAt(records, record, place = record, { except = null } = {}) 
 }
 
 /**
- * Change a bookmark's verse and whether it moves as the reader reads.
- * `change` is `{ follow?, place? }`; a field left out stays as it is.
+ * Change a bookmark's verse, whether it moves as the reader reads, and its
+ * labels. `change` is `{ follow?, place?, labels? }`; a field left out stays
+ * as it is.
  * `place` is a reference as `bookmarkPlace` takes one (null for one that
  * didn't read as a verse), and is sent only when the reader changed the verse,
  * so a move the follower made while the form was open is kept otherwise.
+ * `labels` is `{ on, off }`, the labels the reader ticked and unticked
+ * (`chooseLabels`; Q415), applied over the labels the bookmark holds now.
  * Refused when the bookmark is gone, when it would be the seventh to move, or
  * when the verse it would be on already holds a bookmark of its kind. `follow: false` removes
  * `follow`, so a plain bookmark is the record it always was. A new verse is
@@ -127,6 +132,8 @@ export async function planBookmarkEdit({ get, all }, id, change, stamp, { except
   if (!current || current.kind !== "bookmark") return refused(BOOKMARK_GONE);
   if (!canEdit(current)) return refused(BOOKMARK_NEWER);
 
+  let read = null;
+  const everything = async () => (read ??= await all());
   const fields = {};
   // The verse (E46): the record's anchor is rebuilt for the new verse.
   let place = null;
@@ -138,7 +145,7 @@ export async function planBookmarkEdit({ get, all }, id, change, stamp, { except
   const follow = change.follow === undefined ? current.follow === true : change.follow === true;
   const turned = follow !== (current.follow === true);
   if (turned || place) {
-    const records = await all();
+    const records = await everything();
     if (turned && follow && !canFollowMore(records, id)) return refused(FOLLOW_LIMIT_REACHED);
     // A verse holds one bookmark of each kind (BVJ, 2026-11-04), the verse it
     // goes to included.
@@ -152,6 +159,10 @@ export async function planBookmarkEdit({ get, all }, id, change, stamp, { except
       Object.assign(fields, place);
       if (stamp?.contentVersion) fields.contentVersion = stamp.contentVersion;
     }
+  }
+  if (change.labels) {
+    const labels = chooseLabels(current.labels, await everything(), change.labels);
+    if (labels) fields.labels = labels;
   }
   if (!Object.keys(fields).length) return { plan: null, problem: null, record: current, moved: false };
   const record = withoutUndefined(editRecord(current, fields, stamp));

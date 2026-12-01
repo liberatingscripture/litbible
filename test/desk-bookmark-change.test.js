@@ -56,6 +56,24 @@ test("a move made meanwhile is kept when only the switch changes", async () => {
   assert.equal(out.plan.put[0].modified, later.now);
 });
 
+test("Q415: labels ticked and unticked apply over the labels it has now", async () => {
+  const lent = createRecord("label", { name: "Lent" }, { ...ctx, id: "l1" });
+  const advent = createRecord("label", { name: "Advent" }, { ...ctx, id: "l2" });
+  const s = fake([bookmark("a", { labels: ["l1"] }), lent, advent]);
+  // Another tab put Advent on while the window was open; the window took Lent off.
+  s.records[0] = { ...s.records[0], labels: ["l1", "l2"] };
+  const out = await planBookmarkEdit(s, "a", { labels: { on: [], off: ["l1"] } }, later);
+  assert.equal(out.problem, null);
+  assert.deepEqual(out.plan.put[0].labels, ["l2"], "Advent stays as the other tab left it");
+  assert.equal(out.moved, false);
+  assert.equal(out.plan.put[0].modified, later.now);
+  const same = await planBookmarkEdit(s, "a", { labels: { on: ["l2"], off: [] } }, later);
+  assert.equal(same.plan, null, "a label it has already writes nothing");
+  const both = await planBookmarkEdit(s, "a", { follow: true, labels: { on: [], off: ["l2"] } }, later);
+  assert.equal(both.plan.put[0].follow, true);
+  assert.deepEqual(both.plan.put[0].labels, ["l1"], "with the switch, in one write");
+});
+
 test("a bookmark's old label is carried untouched by an edit", async () => {
   const s = fake([bookmark("a", { label: "Thursday" })]);
   const out = await planBookmarkEdit(s, "a", { follow: true }, later);

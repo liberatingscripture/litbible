@@ -6,6 +6,14 @@
 // on or off (a bookmark has no name, BVJ, 2026-12-01). A bookmark stays on its verse
 // unless that switch is on, and a few may move at once (MAX_FOLLOWING).
 //
+// Under them, its labels, and for each label it has, the collections that add
+// every bookmark with that label (Q415; BVJ, 2026-12-01: "the label field
+// should be there when creating or editing any bookmark, as well as the
+// ability to have it auto add to collections from that dialogue"). They look
+// as Label… and "Add to collection…" do (decision 25), but nothing is written
+// until Save, which writes the labels made, the bookmark, and the collections'
+// rules in one change: one step back for Ctrl+Z and the undo bar.
+//
 // The verse is read as the search box and the passage picker read one
 // (search-core.js's parseReference). The rules (how many may move, one
 // bookmark of each kind on a verse) are src/lib/desk-bookmarks.mjs and desk-bookmark-change.mjs, applied
@@ -14,8 +22,31 @@
 import { icon } from "../../lib/icons.mjs";
 import { canFollowMore, MAX_FOLLOWING } from "../../lib/desk-bookmarks.mjs";
 import { bookmarkPlace, placeLabel, planBookmarkEdit, roomAt } from "../../lib/desk-bookmark-change.mjs";
+import { collectionTooBig } from "../../lib/desk-collection-format.mjs";
+import {
+  addRule,
+  collectionName,
+  collectionRows,
+  planCollectionChange,
+  ruleAddedWords,
+  ruleFor,
+  ruleRecords,
+  ruleStoppedWords,
+  ruleToItems,
+  ruleWords,
+} from "../../lib/desk-collections.mjs";
+import {
+  findLabel,
+  labelIds,
+  labelKey,
+  labelMap,
+  liveLabels,
+  normalizeLabelName,
+  planCreateLabel,
+  readsAsNothing,
+} from "../../lib/desk-labels.mjs";
 import { numberWord } from "../../lib/desk-wording.mjs";
-import { recordReference } from "../../lib/desk-store-core.mjs";
+import { planWrite, recordReference } from "../../lib/desk-store-core.mjs";
 import { parseReference } from "../search-core.js";
 import { closePanel, showPanel } from "../lit-panel.js";
 import {
@@ -27,11 +58,32 @@ import {
   restingId,
   stopFollowing,
 } from "./bookmark-follow.js";
+import { collectionLink } from "./collections/add-passage.js";
+import { boxRow, ruleListed } from "./collections/collections-popover.js";
 import { busy as holdButton, isBusy } from "./focus-keep.js";
 import { undoEntry } from "./history.js";
 import { announce, showUndo } from "./undo-bar.js";
 
 let seq = 0;
+
+/**
+ * What the undo bar adds for the collections a save changed (`rules`, each
+ * `{ id, where, on, count, words }`): the rule's own sentence when there is
+ * one, as "Add to collection…" says it, with the collection's link; else how
+ * many collections changed.
+ *
+ * @returns {{ words: string, link: string | null }}
+ */
+function collectionsSaid(rules) {
+  if (!rules.length) return { words: "", link: null };
+  if (rules.length === 1) {
+    const [r] = rules;
+    return { words: r.on ? ruleAddedWords(r.count, r.words, r.where) : ruleStoppedWords(r.count, r.words, r.where), link: r.id };
+  }
+  const ids = [...new Set(rules.map((r) => r.id))];
+  if (ids.length === 1) return { words: `Rules changed in ${rules[0].where}.`, link: ids[0] };
+  return { words: `Rules changed in ${numberWord(ids.length)} collections.`, link: null };
+}
 
 /**
  * @param {object} options
@@ -78,6 +130,17 @@ export function openBookmarkForm({ trigger, store, ctx, record, restoreFocus = n
       <span>Start following now?</span>
     </label>
     <p class="desk-bookmark-form__start-note" role="status" hidden></p>
+    <div class="desk-bookmark-form__field desk-bookmark-form__labels" role="group" aria-labelledby="deskBookmarkLabels${n}" hidden>
+      <span id="deskBookmarkLabels${n}">Labels</span>
+      <ul class="desk-labels__list" hidden></ul>
+      <form class="desk-labels__new">
+        <label class="sr-only" for="deskBookmarkNewLabel${n}">New label</label>
+        <input class="desk-labels__input" id="deskBookmarkNewLabel${n}" type="text" maxlength="60" placeholder="New label" autocomplete="off" />
+        <button type="submit" class="desk-labels__add">Add</button>
+      </form>
+      <p class="desk-labels__error" role="alert" hidden></p>
+    </div>
+    <div class="desk-labels__rules"></div>
     <p class="desk-editor__error" role="alert" hidden></p>
     <div class="desk-editor__actions">
       <button type="button" class="desk-editor__cancel">Cancel</button>
@@ -160,12 +223,113 @@ export function openBookmarkForm({ trigger, store, ctx, record, restoreFocus = n
   }
   follow.addEventListener("change", drawStart);
   drawStart();
-  // The limit, as the notebook holds it now; the write checks it again.
+
+  // Its labels (Q415): a box for each of the reader's labels, ticked where the
+  // bookmark has it, and a field that adds a new one, made at Save (or, when
+  // the name is a label's already, that label ticked). `was` is whether the
+  // bookmark had it when the form opened, so Save writes only what the reader
+  // changed, over the labels the bookmark has then.
+  const labelsField = panel.querySelector(".desk-bookmark-form__labels");
+  const labelList = labelsField.querySelector(".desk-labels__list");
+  const newLabel = labelsField.querySelector(".desk-labels__input");
+  const labelError = labelsField.querySelector(".desk-labels__error");
+  const rulesBox = panel.querySelector(".desk-labels__rules");
+  /** @type {{ key: string, id: string | null, name: string, was: boolean, on: boolean }[]} */
+  const labels = [];
+  /** Each rule box drawn, by `${label key}|${collection id}`: whether the collection had the rule, and whether it is ticked. */
+  const rules = new Map();
+  let opened = [];
+  let typed = 0;
+  let heads = 0;
+
+  function drawLabels() {
+    labelList.hidden = labels.length === 0;
+    labelList.replaceChildren(
+      ...labels.map((l) =>
+        boxRow(l.name, l.on, `label:${l.key}`, (box) => {
+          l.on = box.checked;
+          drawRules();
+        }),
+      ),
+    );
+    drawRules();
+  }
+
+  // Under the labels, a group for each label ticked, while there is a
+  // collection to have its rule: "Add every bookmark labeled Lent
+  // automatically," a box for each collection, as "Add to collection…" has it.
+  // A label unticked hides its group, and Save forgets what was changed there.
+  function drawRules() {
+    const groups = [];
+    for (const l of labels) {
+      if (!l.on) continue;
+      const match = { kind: "bookmark", label: l.key };
+      const shown = ruleListed(opened, match);
+      if (!shown.length) continue;
+      const words = ruleWords({ kind: "bookmark", label: { name: l.name } });
+      const group = document.createElement("div");
+      group.setAttribute("role", "group");
+      const head = document.createElement("p");
+      head.className = "desk-labels__for";
+      head.id = `deskBookmarkRule${n}-${++heads}`;
+      head.textContent = `Add ${words.every} automatically`;
+      group.setAttribute("aria-labelledby", head.id);
+      const ul = document.createElement("ul");
+      ul.className = "desk-labels__list";
+      ul.append(
+        ...shown.map((c) => {
+          const key = `${l.key}|${c.id}`;
+          if (!rules.has(key)) {
+            const was = Boolean(ruleFor(c, match, opened));
+            rules.set(key, { label: l, collectionId: c.id, was, on: was });
+          }
+          const rule = rules.get(key);
+          return boxRow(collectionName(c), rule.on, `rule:${key}`, (box) => {
+            rule.on = box.checked;
+          });
+        }),
+      );
+      group.append(head, ul);
+      groups.push(group);
+    }
+    rulesBox.replaceChildren(...groups);
+  }
+
+  function openLabels(records) {
+    opened = records;
+    const own = records.find((r) => r?.id === record.id && r.kind === "bookmark") ?? record;
+    const have = new Set(own.labels ?? []);
+    for (const l of liveLabels(records)) {
+      const was = labelIds(records, l.id).some((id) => have.has(id));
+      labels.push({ key: l.id, id: l.id, name: l.name, was, on: was });
+    }
+    labelsField.hidden = false;
+    drawLabels();
+  }
+
+  labelsField.querySelector(".desk-labels__new").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = normalizeLabelName(newLabel.value);
+    labelError.hidden = !readsAsNothing(name);
+    labelError.textContent = labelError.hidden ? "" : "Type a name first.";
+    if (!labelError.hidden) return;
+    // A name the list has already ticks that label rather than making a second.
+    const same = labels.find((l) => labelKey(l.name) === labelKey(name));
+    if (same) same.on = true;
+    else labels.push({ key: `new:${++typed}`, id: null, name, was: false, on: true });
+    newLabel.value = "";
+    drawLabels();
+    newLabel.focus({ preventScroll: true });
+  });
+
+  // The limit, as the notebook holds it now (the write checks it again), and
+  // the labels and collections, drawn once read.
   store
     ?.all?.()
     .then((records) => {
       atLimit = !canFollowMore(records, record.id);
       drawStart();
+      openLabels(records);
     })
     .catch(() => {});
 
@@ -177,6 +341,37 @@ export function openBookmarkForm({ trigger, store, ctx, record, restoreFocus = n
   });
   const error = panel.querySelector(".desk-editor__error");
   const saveButton = panel.querySelector(".desk-editor__save");
+
+  /**
+   * The labels and rules part of the save, inside its transaction: the labels
+   * typed here made (or taken, when another tab made one of that name
+   * meanwhile), what to tick and untick on the bookmark, and, once the
+   * bookmark's plan is known, the collections' rule changes. A label deleted
+   * meanwhile isn't put back on.
+   */
+  function labelChoice(records, stamp) {
+    const made = [];
+    const idOf = new Map();
+    const on = [];
+    const off = [];
+    const live = labelMap(records);
+    for (const l of labels) {
+      if (l.id) idOf.set(l.key, l.id);
+      else if (l.on) {
+        const there = findLabel(records, l.name);
+        const fresh = there ? null : planCreateLabel(records, l.name, stamp);
+        if (fresh?.ok) made.push(fresh.label);
+        const id = there?.id ?? (fresh?.ok ? fresh.label.id : null);
+        if (id) idOf.set(l.key, id);
+      }
+      if (l.on === l.was) continue;
+      const id = idOf.get(l.key);
+      if (!id) continue;
+      if (!l.on) off.push(id);
+      else if (!l.id || live.has(id)) on.push(id);
+    }
+    return { made, idOf, labels: on.length || off.length ? { on, off } : null };
+  }
 
   async function save() {
     // One save at a time: a second press while the first is writing would be
@@ -190,21 +385,78 @@ export function openBookmarkForm({ trigger, store, ctx, record, restoreFocus = n
     // transaction (BA102): the form's copy is from when it opened, and another
     // tab or pane may have changed it since.
     let outcome = null;
+    let refusedBy = null;
+    let wrote = false;
+    let changed = [];
     const change = { follow: follow.checked };
     // A verse typed over the one shown (null when it doesn't read as one,
     // which the plan refuses with a line saying so).
     if (verseInput.value.trim() !== shownVerse) change.place = parseReference(verseInput.value);
     const { client, contentVersion } = ctx();
+    const stamp = { now: new Date().toISOString(), client, contentVersion };
+    const toRules = [...rules.values()].filter((r) => r.label.on && r.on !== r.was);
+    const toLabels = labels.some((l) => l.on !== l.was);
     try {
-      await store.change(async (reads) => {
+      await store.change(async ({ get, all }) => {
+        refusedBy = null;
+        changed = [];
+        let records = null;
+        const reads = { get, all: async () => (records ??= await all()) };
+        const choice = toLabels || toRules.length ? labelChoice(await reads.all(), stamp) : null;
         outcome = await planBookmarkEdit(
           reads,
           record.id,
-          change,
-          { now: new Date().toISOString(), client, contentVersion },
+          choice?.labels ? { ...change, labels: choice.labels } : change,
+          stamp,
           { except: restingId() },
         );
-        return outcome.plan;
+        if (outcome.problem) return null;
+        const put = [...(choice?.made ?? []), ...(outcome.plan?.put ?? [])];
+        if (toRules.length) {
+          // The collections read with the bookmark and the labels as this write leaves them.
+          const after = [...(await reads.all()).filter((r) => r?.id !== record.id), outcome.record, ...choice.made];
+          const byCollection = new Map();
+          for (const r of toRules) {
+            const label = choice.idOf.get(r.label.key);
+            if (!label) continue;
+            if (!byCollection.has(r.collectionId)) byCollection.set(r.collectionId, []);
+            byCollection.get(r.collectionId).push({ match: { kind: "bookmark", label }, on: r.on, words: ruleWords({ kind: "bookmark", label: { name: r.label.name } }) });
+          }
+          for (const [id, asks] of byCollection) {
+            const said = [];
+            const plan = planCollectionChange(after, id, (c) => {
+              let next = c;
+              for (const ask of asks) {
+                if (ask.on) {
+                  const before = next;
+                  next = addRule(next, ask.match, after, stamp);
+                  if (next !== before) said.push({ ...ask, count: ruleRecords(after, ask.match).length });
+                  continue;
+                }
+                const rule = ruleFor(next, ask.match, after);
+                if (!rule) continue;
+                const count = collectionRows(next, after).rules.find((info) => info.member.id === rule.id)?.records.length ?? 0;
+                next = ruleToItems(next, rule.id, after, stamp);
+                said.push({ ...ask, count });
+              }
+              return next;
+            });
+            // A collection deleted meanwhile has nothing to change; one that refuses refuses the save.
+            if (plan.refused) {
+              const name = collectionName(after.find((r) => r?.id === id));
+              refusedBy = collectionTooBig(plan.refused)
+                ? `${name} is full, so nothing was saved.`
+                : `${name} couldn’t be changed, so nothing was saved.`;
+              return null;
+            }
+            if (!plan.changed) continue;
+            put.push(...plan.put);
+            for (const s of said) changed.push({ ...s, id, where: collectionName(plan.collection) });
+          }
+        }
+        if (!put.length) return null;
+        wrote = true;
+        return planWrite({ put, remove: [] });
       });
     } catch (err) {
       console.error("Study: the bookmark wasn't saved", err);
@@ -213,9 +465,10 @@ export function openBookmarkForm({ trigger, store, ctx, record, restoreFocus = n
       release();
       return;
     }
-    if (outcome?.problem) {
+    const problem = outcome?.problem ?? refusedBy;
+    if (problem) {
       error.hidden = false;
-      error.textContent = outcome.problem;
+      error.textContent = problem;
       release();
       return;
     }
@@ -224,7 +477,7 @@ export function openBookmarkForm({ trigger, store, ctx, record, restoreFocus = n
     const startNow = !startWrap.hidden && startBox.checked && follow.checked;
     const saved = outcome?.record ?? record;
     // Nothing changed: nothing was written.
-    if (!outcome?.plan) {
+    if (!wrote) {
       closePanel();
       if (startNow && saved.follow === true) {
         followBookmark(saved);
@@ -240,8 +493,12 @@ export function openBookmarkForm({ trigger, store, ctx, record, restoreFocus = n
     const started = startNow && saved.follow === true;
     if (started) followBookmark(saved);
     closePanel();
-    const said = outcome.moved ? `Bookmark moved to ${recordReference(saved)}.` : `Bookmark on ${ref} updated.`;
-    showUndo(started ? `${said} It’s following you now.` : said, () => undoEntry(entry));
+    const said = [];
+    if (outcome.plan) said.push(outcome.moved ? `Bookmark moved to ${recordReference(saved)}.` : `Bookmark on ${ref} updated.`);
+    if (started) said.push(outcome.plan ? "It’s following you now." : `The bookmark on ${ref} is following you now.`);
+    const collections = collectionsSaid(changed);
+    if (collections.words) said.push(collections.words);
+    showUndo(said.join(" "), () => undoEntry(entry), { link: collections.link ? collectionLink(collections.link) : null });
   }
 
   saveButton.addEventListener("click", save);

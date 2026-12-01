@@ -658,8 +658,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      - **Bookmarks, and Continue reading** (`desk-bookmarks.mjs`,
        `desk-bookmark-change.mjs`, `desk/bookmark-follow.js`,
        `desk/bookmark-form.js`; STUDY-DESK-FIXES.md
-       E9; the longer account of each rule is its section "Bookmarks: the
-       long account").
+       E9, whose section "Bookmarks: the long account" has more).
        **There is one feature, Bookmarks, and no Places** (BVJ, 2026-10-22). A `bookmark` record is
        a verse and an optional `follow: true` ("Move as I read"; its name, a
        `label`, left the format, BVJ, 2026-12-01, and one still on a record
@@ -671,14 +670,16 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        bookmark stays on its verse unless that switch is on** (BVJ,
        2026-11-02). The website never writes a
        `place` (`migrateRecord` reads an old ribbon, rule 5). A bookmark is a row in Notes and the Notebook's list,
-       its state line one short word ("Stays put", "Moves", "Following";
-       `bookmarkState`) so it never wraps (BVJ, 2026-11-04), with **Edit**
+       its state line one short word so it never wraps (`bookmarkState`;
+       BVJ, 2026-11-04), with **Edit**
        (`bookmark-form.js`). **The form moves a bookmark to another verse**
        (E46; `bookmarkPlace`), sent only when the reader changed it, so a move
        the follower made meanwhile is kept. It is one undoable `store.change`
        (`planBookmarkEdit`), refused when the verse holds one of its kind
        (`roomAt`, `kindTakenAt`), and writes `verse`, `endVerse` and
-       `contentVersion` as a new bookmark gets them. **"Start following now?"** (E47) shows while the switch is
+       `contentVersion` as a new bookmark gets them. **It sets the labels
+       and their collections' rules too**, at Save in that change (Q415;
+       `collections/CLAUDE.md`). **"Start following now?"** (E47) shows while the switch is
        checked and only when this tab could start it; checked at Save, the
        bookmark is saved and then followed (`followBookmark`). The verse menu
        lists "Edit bookmark…" after "Remove bookmark", and **pressing

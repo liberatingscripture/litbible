@@ -98,7 +98,20 @@ its first home, forwards there since Phase 11d, and its code went in 11e.
   plain note), and one per label for a bookmark, each a box per collection.
   A tick adds the rule (`addRule`), an untick keeps what it holds as items
   (`ruleToItems`), each with the rule line's bar and one undo. Test:
-  `test/desk-collections-rule-boxes.test.js`.
+  `test/desk-collections-rule-boxes.test.js`. **A bookmark's window has the
+  same groups** (`bookmark-form.js`; BVJ, 2026-12-01: “the label field
+  should be there when creating or editing any bookmark, as well as the
+  ability to have it auto add to collections from that dialogue”): its
+  labels as boxes with a New label field, and under each label ticked, its
+  rule's boxes (`ruleListed`, `boxRow`, exported for it). **Nothing is
+  written until Save**, which makes the labels typed, edits the bookmark
+  (`planBookmarkEdit`'s `labels`, `chooseLabels`), and changes each
+  collection (`planCollectionChange` over the records as the write leaves
+  them) in one `store.change`, so one undo takes it all back. Only what the
+  reader changed is written; a label unticked forgets its group's ticks; a
+  collection that refuses (full) refuses the save. The bar is the bookmark's
+  sentence, then the rule's own (with Open collection) or "Rules changed in
+  …". Test: `test/desk-bookmark-form-labels.test.js`.
   `record-rows.js` draws no Add to collection… since NB-11 (a row of a
   collection or the Trash keeps only the buttons its list gives it), and
   Study's list of sheets adds the sheets chosen with Add to collection…
@@ -626,7 +639,9 @@ second draft of the mocks takes from where:
   edge (E191 made them white, `--desk-field`, before the kit).
 - **A row's "Add to collection…"** is the Label… popover's twin (`desk-labels`,
   `showPanel`); each rule group heads its boxes with that popover's
-  `desk-labels__for` line (Q415).
+  `desk-labels__for` line (Q415). The bookmark window's labels and groups
+  are the same classes inside `.desk-bookmark-form__field` (its only new
+  rule hides the group until the notebook is read).
 
 The name window (`name-window.js`) is a sibling of the pick window, not a
 use of it (the pick window is a list picker): it shares `placePick` and

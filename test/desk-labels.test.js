@@ -9,6 +9,7 @@ import assert from "node:assert/strict";
 
 import { createRecord } from "../src/lib/desk-records.mjs";
 import {
+  chooseLabels,
   findLabel,
   labelCounts,
   labelKey,
@@ -215,4 +216,17 @@ test("planNewLabelOnAll makes the label once and puts it on every chosen record,
   assert.equal(again.plan.put.length, 2, "no second label");
   assert.equal(planNewLabelOnAll([a], [a.id], "  ", ctx).reason, "empty");
   assert.equal(planNewLabelOnAll([a], ["gone"], "New", ctx).reason, "missing", "nothing chosen is there, so no label is made");
+});
+
+test("chooseLabels applies a window's ticks over the labels a record has now (Q415)", () => {
+  const lent = label("Lent");
+  const twin = label("lent"); // one label with Lent: two records, one name
+  const advent = label("Advent");
+  const records = [lent, twin, advent];
+  assert.deepEqual(chooseLabels([twin.id, "gone"], records, { off: [lent.id] }), ["gone"], "every id of it goes; an id naming no label stays");
+  assert.equal(chooseLabels([twin.id], records, { on: [lent.id] }), null, "on already, by its other id");
+  assert.deepEqual(chooseLabels([], records, { on: [advent.id, "made-now"] }), [advent.id, "made-now"], "a label made in the same write goes on");
+  assert.deepEqual(chooseLabels([advent.id], records, { on: [lent.id], off: [advent.id] }), [lent.id]);
+  assert.equal(chooseLabels([advent.id], records, { off: [lent.id] }), null, "nothing to take off");
+  assert.equal(chooseLabels(undefined, records, {}), null);
 });
