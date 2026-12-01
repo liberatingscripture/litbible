@@ -6228,10 +6228,9 @@ label stuff, it's still worth a discussion about improving the design.”
   in #736's queue). The bookmark's window (E237) offers the rule for its
   labels, as Manage labels… and a collection's Add already do. And a rule
   can match a highlight's color or a note's type (its `marker`) as well
-  as a label,
-  which BVJ is fine with, though it hadn't been discussed. That second
-  part changes the format (a `rule`'s `match`), its merge vectors, and
-  both apps, so it goes to BDR too. Status: open.
+  as a label, which BVJ is fine with, though it hadn't been discussed.
+  That second part changes the format (a `rule`'s `match`), its merge
+  vectors, and both apps, so it goes to BDR too. Status: open.
 - **E240, wording: "Notebook" always capitalized.** BDR, 2026-12-01, asked
   before on 2026-11-29 (“Our style guide should always capitalize it as a
   distinct feature”; `STUDY-DESK-FOR-THE-APPS.md`). Today's rule (BA138,
