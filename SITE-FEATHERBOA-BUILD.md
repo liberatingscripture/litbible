@@ -816,10 +816,25 @@ the site is that commit's revert before the merge. Accounts aren't in it:
 they open by their own change. Until the launch the run keeps the branch
 current with `main`, merging it every week.
 
+**Built**: the launch's mark, band, and window, with no words and no set
+time (14a, b181c26c); Study's opening (14b, 9a2057bc), the phase's last
+commit; its record in the commit after (queue Q384 to Q391). Two wishes
+BVJ relayed that evening (`STUDY-DESK-FIXES.md`) follow the opening, in
+commits that touch none of its lines so its revert stays clean: E225, the
+site's own install offer on a computer, and E223, a sheet's own fonts for
+its headings and the words the Sheets draw, which waits as blocking on
+BVJ's choice between a field on the sheet record and fewer fonts in Style
+(Q391). E217, Greek passages on a sheet, waits for Version 2 (BVJ,
+2026-11-30: “I think the Greek on sheets can wait until V2.”).
+
 ### Checkpoint B: the whole build
 
 - The audit again, for Study's sections, unanchored as before; then one
   last pass over the whole ledger.
+- **E226's widths** (BVJ, 2026-11-30; `STUDY-DESK-FIXES.md`, E226): the
+  header on /study at 759, 760, 900, 1100, and 1101px, in the default face
+  and OpenDyslexic, where Study runs and where it couldn't start, with one
+  way to the site's menu at every width.
 - The docs: each area file's Featherboa notes turned into rules; the root
   `CLAUDE.md`'s "Chapter View and Read View" convention replaced by the
   Read page's; the README; `SITE-FEATHERBOA.md` saying "Built" under each
@@ -995,7 +1010,8 @@ Entered before the run, from BVJ's answers:
   (BVJ: the merge opens Study's public beta, “without deferring anything
   to Study Desk Phase 6”), so Phase 14 builds what shows them as
   Checkpoint A had it, a window with no words and a band and a mark with
-  no set time, until Phase 6 gives them.
+  no set time, until Phase 6 gives them. **Built** (b181c26c):
+  `src/lib/launch.mjs`, holding no launch until then.
 - **Q5. Study's stage at launch**: "beta," unless the opening and sync land
   on the same day (Phase 14; `STUDY-DESK.md`, "Launching").
   **Checkpoint A** (BVJ, 2026-11-28): “Study Desk Phase 6,” with Q4. The
@@ -1003,7 +1019,8 @@ Entered before the run, from BVJ's answers:
   (Phase 9's third part builds it). The opening and the sync now land on
   the same day (BVJ, 2026-11-30), so that question is live there. **That
   evening** the opening became Featherboa's merge by default (BVJ), so
-  “beta” stands unless BVJ times the merge for the sync's day.
+  “beta” stands unless BVJ times the merge for the sync's day. The
+  opening (9a2057bc) sets it.
 
 Entered by the run:
 
@@ -1930,6 +1947,9 @@ Entered by the run:
   to “As I left it” once and drop the code. Cost: a few lines either way.
   Recommendation: keep it until the launch, then change it once.
   Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
+  **Superseded** (Phase 14): the start setting retired with the Read
+  page's three panes (BVJ, 2026-11-29; `forgetStart`), so the launch had
+  no stored Closed to change.
 - **Q100. “Reset widths” stays in each line's own menu** (DI-25, DI-23).
   DI-25's check is “no Reset widths,” but DI-23 and E189 keep each drag
   line's menu, whose last choice is “Reset widths” (tested in
@@ -4583,7 +4603,11 @@ Entered by the run:
   sometimes don’t. Present from a regular window.” The tours: Study's
   parts “What's in Study” and “Study's commands,” and the notebook tour's
   “The verse menu” and “Writing a note” (once “Open the menu” and “Write a
-  note,” CT-05). Recommendation: as written.
+  note,” CT-05). Recommendation: as written. **Corrected in Phase 14**:
+  “Your sheets are in Study” is for an address /sheets can't place where
+  Study runs; where Study isn't, /sheets said the preview's line, and
+  since the opening (9a2057bc) it says /study's sentence with the two
+  stores (Q387).
 - **Q382. What waits for step SK5's words** (AC-24). The drafts the run
   wrote or kept for SK5 to settle: the empty state's foot, “To keep it in
   step across your devices, set up an account or sign in.” (AC-04); the
@@ -4605,6 +4629,101 @@ Entered by the run:
   own key, so the menu and the sidebar agree on /study and Home's differs.
   Recommendation: as built, since the menu draws on every page and most
   of them are reading pages.
+- **Q384. The Greek stays with Study** (Phase 14b; `public/greek/CLAUDE.md`,
+  rule 15). The Greek's search was to open to everyone at the launch
+  (“Launch is that one function returning true”), but a Greek result opens
+  Study's Greek tab, which a phone or tablet doesn't have. Meanwhile:
+  `greekSearchEnabled()` stays Study's stamp, so every computer searches
+  the Greek and a phone's search is as it was. Other choice: true
+  everywhere, once a phone has somewhere to open a Greek result.
+  Recommendation: as built.
+- **Q385. /privacy at the opening** (Phase 14b; SK5, Q382). /privacy is
+  BVJ's. The run drafted its notebook paragraph for a Study every computer
+  has (“The Study Desk: On a computer, the Study Desk, the site’s study
+  tools, keeps the notes, highlights, bookmarks, labels, sheets, and
+  collections you make.”) and dropped the `lit-desk-preview` line, since
+  nothing stores it now; the effective date is unchanged, and the lines
+  for the start's three retired keys (`lit-desk-panel`, `lit-desk-min`,
+  and `lit-desk-start`; Q294) stay until BVJ rewords them. The old key
+  is left, unread, in the three browsers that hold it. Other choice:
+  remove it once as Study starts, as `forgetStart` does the start's keys. Recommendation: SK5 takes the
+  paragraph with Q382's list and Q294's three lines, and the date moves
+  once, with SK5's words, before the merge.
+- **Q386. Study's help page in search engines** (Phase 14b). /study/help
+  reads on any device and says what Study is, so since the opening it is
+  indexed and in the sitemap; like every page that isn't scripture or
+  Learn's, it stays out of Pagefind. /study (a tool whose words the
+  browser draws), /sheets, /collections, /notebook, and /settings stay
+  noindex. Other choice: the help page stays noindex. Recommendation: as
+  built.
+- **Q387. New words at the opening** (Phase 14b; CT). The help page's
+  lede, “Study is a set of study tools for reading the LIT on a computer,
+  open to everyone as a beta. This page explains it, and you can read it
+  on any device.”; its description, “Help for Study, the LIT Bible’s study
+  tools for reading on a computer: …”; and its tour line, “Take the
+  notebook tour on John 3. It runs on a computer, as Study does.” /sheets
+  where Study isn't: /study's sentence with the two stores. The badge,
+  “Beta,” and “Send feedback on the beta.” Recommendation: as written.
+- **Q388. A computer where Study can't start** (Phase 14b; BA29, BA153).
+  Where the browser refuses the site's storage, or Study's code fails to
+  load (offline, an old page after a deploy), the stamp comes off and
+  /study shows the phone's sentence, “Study is made for a computer…,” to a
+  computer; before the opening it said the preview wasn't switched on.
+  Meanwhile: that sentence. Other choice: a line of its own for a
+  computer (“Study couldn’t start in this browser. Reload the page, or
+  check that this site may keep data.”), which `standDown` shows on a
+  computer. Cost: a sentence, a stamp, and a test, in lines the opening's
+  commit also changed. Recommendation: build it at Checkpoint B once BVJ
+  keeps the default staging, so the opening's revert stays clean until
+  then.
+- **Q389. Who sees the launch's window** (Phase 14a; NX-32). It opens only
+  where Study runs, since the one launch named so far is Study's opening
+  and a phone or tablet can't open Study; the header's mark is on Study's
+  place, which only a computer from 1100px shows; Home's band shows on
+  every device, so its words are read on a phone too (Q4). A later launch
+  about what a phone has (the apps, the What's New page) would need its
+  own audience. Other choice: a field in `launch.mjs` naming who sees the
+  window. Recommendation: as built, and the field with the first launch
+  that needs it.
+- **Q390. The launch's mark goes once seen** (Phase 14a; NX-30). The
+  spelled-out mark (“Study · New”) goes when the reader closes its menu,
+  as every news mark does, so the set time is how long it waits for a
+  reader who hasn't opened the menu. Other choice: it stays the whole set
+  time, seen or not. Recommendation: as built, since a mark that stays
+  after it is read becomes noise.
+- **Q391. A sheet's fonts** (E223; **blocking**: the record format, a
+  hard stop but for Style's two fonts leaving). E223 asks for a leader's
+  choice of font for a sheet's headings and for the words the Sheets draw
+  themselves (its title, a passage's reference, “Key terms,” “Answer key,”
+  the tags, a blank's hint, verse numbers, footnotes, and the credit line),
+  which Featherboa sets in Fraunces and Source Sans 3. Style's Font group
+  gives the leader's own words Literata, Fraunces, or Atkinson Next, so a
+  sheet can mix faces; a named font reaches the screen (where a face the
+  reader chose in the Display tray wins) and the paper, never Copy or the
+  saved files. BVJ, 2026-11-30, that evening, asked for the proposal and
+  weighed cutting E223 with the Font group (“It doesn't make sense to have
+  the fonts mismatched. Font styling should stay, but with only one font
+  option.”), or “two options, for headings and body text typed into the
+  fields.” Three ways: (A) E223 as asked, an optional `faces` on the
+  sheet, `{ headings, text }`, each one of Style's names or absent for
+  the default, reaching the screen, the paper, present mode, the slides,
+  Copy, and the files: a new field in the shared format for BDR to
+  confirm, the apps drawing four faces to show and print a sheet as the
+  website does, and the Font group still letting a span differ; (B) no
+  Font group, `data-font` leaving the set, every sheet in Fraunces and
+  Source Sans 3, and Literata leaving the site; (C) two choices, the
+  sheet's own faces: the default (Source Sans 3) and `display`
+  (Fraunces), with `serif` and `atkinson` leaving the set and Literata
+  the site, so every face on a sheet is one it already uses. B and C
+  shrink the set a second time, which only this side of the merge allows
+  (`STUDY-DESK-FORMAT.md`, “Formatted text”: “From here the set only
+  grows”), with a `STUDY-DESK-FOR-THE-APPS.md` entry for BDR to confirm,
+  as the first shrink had; a stored name outside the set shows in the
+  default face and the sheet's next edit drops it, and no test vector
+  holds one. Meanwhile: nothing built. Recommendation: C, which closes
+  E223 (a sheet-wide choice would have nothing left to choose), its two
+  labels by job (“Body text,” “Heading”) or by face as now; a serif could
+  return later as a sheet-wide choice, since the set may grow.
 
 ## Questions answered before the run
 
@@ -4835,9 +4954,13 @@ with its last commit when done; never delete a line.
   notebook tour on a chapter read on into, de9a1e62, WB-14; SK4's four
   rows and the sync's words left to their steps; its record in the commit
   after; queue Q379 to Q383)
-- [ ] Phase 14: The launch switch, in the merge (the merge opens the new
+- [x] Phase 14: The launch switch, in the merge (the merge opens the new
   site and Study's public beta together by default, BVJ 2026-11-30, that
-  evening; Q373 answered, Q375)
+  evening; Q373 answered, Q375; the launch's mark, band, and window with
+  no words of their own, b181c26c; Study's opening, the phase's last
+  commit, 9a2057bc, checked in headless Chrome on a computer with nothing
+  stored and on an iPhone; `main` merged, e27fee1d; its record in the
+  commit after; queue Q384 to Q391, Q391 blocking)
 - [ ] Checkpoint B: the whole build
 
 **Baselines** (Phase 0), from a build of `main` at `18166ff7`, gzip at

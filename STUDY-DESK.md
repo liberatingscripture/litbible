@@ -6802,9 +6802,10 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
    and the desk's public beta together, BVJ, 2026-11-30, that evening,
    above; accounts by their own change, with it or after. **Featherboa's
    Phase 14 builds every step below into the merge**, the desk's list
-   brought back from here that evening; their code is the "Launching" list
-   in `src/scripts/desk/CLAUDE.md`, items 1 to 11, then its grep. What is
-   left to do here is BVJ's: the words, and the day. Accounts' change is
+   brought back from here that evening, and built (Featherboa's b181c26c
+   and 9a2057bc; `src/scripts/desk/CLAUDE.md`, "The opening," says what
+   the opening changed). What is left to do here is BVJ's: the words, and
+   the day. Accounts' change is
    rule 11 in `src/scripts/desk/account/CLAUDE.md`, once "Before accounts
    open" above is done.)
    - **The new site and the desk go public**: Featherboa's merge, which
@@ -6813,22 +6814,29 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
    - **The desk's stage**: `DESK_STAGE` reads “beta” (the badge at the
      foot of Study's sidebar), or is emptied if no beta stage is left ("The
      announcement" above); with no stage the feedback line must read “Send
-     feedback” (`FEEDBACK_LABEL`; Featherboa's Q261).
+     feedback” (`FEEDBACK_LABEL`; Featherboa's Q261). **Built**
+     (9a2057bc): “beta.”
    - The pre-paint stamp stops requiring the preview on a computer (phones
      and tablets stay without Study); `?desk=on`, `?desk=off` and
      `lit-desk-preview` retire, and `/privacy` drops the key. There is no
      opt-out of the desk; the place line's Notebook button, which replaced
      the Display tray's "Show the Notebook" in Featherboa's Phase 4, is the
-     compromise.
+     compromise. **Built** (9a2057bc); /privacy's paragraph is a draft for
+     SK5 (Featherboa's Q385).
    - Every reader of the stamp works for every computer: `search-core.js`'s
      gates (Greek search, `greekSearchEnabled()`), `desk-gate.js`,
      `desk-frame.js`, the keyboard's `h`, the shared sheet's gate, and the
      layouts. The header's Study place, the place line's Notebook and
      "Study John 3," and Home's Study panel follow the stamp by themselves.
-     The pages' preview copy goes.
+     The pages' preview copy goes. **Built** (9a2057bc); the Greek's
+     search stays with Study, since a phone has no Greek tab (Featherboa's
+     Q384).
    - Indexing for `/study` and its help (`/notebook`, `/sheets` and
      `/collections` stay noindex, since they forward to Study), the release
      notes, `llms.txt`, the README, and every "preview" in the docs.
+     **Built** (9a2057bc): /study stays noindex and its help page is
+     indexed (Featherboa's Q386); `llms.txt` and the README needed
+     nothing.
    - **The launch's words and times** ("The announcement" above) **and
      what shows them**, which Featherboa's Phase 14 builds, the words and
      times BVJ's: the
@@ -6838,23 +6846,28 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      New” spelled out on the header's Study menu for its set time; the
      front page's band for its set time (`LAUNCH_BAND`, built and off);
      and the What's New page's Study entry. The first news entry brings
-     `/privacy`'s line on `lit-news-seen` ("Before launch").
+     `/privacy`'s line on `lit-news-seen` ("Before launch"). **What
+     shows them is built** (b181c26c), empty until BVJ's words.
    - A Notebook start stored as “Closed” becomes “As I left it,” once, and
-     the code that still honors it goes (Featherboa's Q99).
+     the code that still honors it goes (Featherboa's Q99). **Superseded**:
+     the start retired with the Read page's three panes (BVJ, 2026-11-29).
    - "Before launch" checked: what is done, and what is still BVJ's or
      BDR's.
    - Re-measure the first stage's weight on `dist/john-3/` (14.6 KB
-     gzipped on 2026-11-08), and the second's (Featherboa's Q303).
+     gzipped on 2026-11-08), and the second's (Featherboa's Q303), at
+     Featherboa's Checkpoint B.
    - Tag `main`'s last commit that has Read View (8c) before the change
-     that retires it for everyone. The retirement itself (the redirects,
-     the `/read/[book].astro` rewrite, Continue reading's records, its code
-     and docs) is built in Featherboa's Phase 4, which also replaced the 52
-     and 48 reading measures (C9) and header C, so all three go public with
-     the new site.
+     that retires it for everyone: BVJ's, at the merge (Featherboa's run
+     pushes no tags), `main`'s tip just before it. The retirement itself
+     (the redirects, the `/read/[book].astro` rewrite, Continue reading's
+     records, its code and docs) is built in Featherboa's Phase 4, which
+     also replaced the 52 and 48 reading measures (C9) and header C, so all
+     three go public with the new site.
 
    **After launch**
    - **The header on tablets**: tablets never get the stamp, so they keep
-     Read, Learn, and About unless that changes ("Launching", item 11).
+     Read, Learn, and About unless that changes (`src/scripts/desk/CLAUDE.md`,
+     "The opening").
    - **Old links**: check Cloudflare for 404s and for `/read/<book>`
      traffic landing through the redirects in the first weeks.
    - **Phase 5 opens to everyone**: released readers' reports join the log,
