@@ -4472,6 +4472,48 @@ Entered by the run:
   computer with the preview off gets on the branch today, which
   Checkpoint B would then check from 1100px to 1440px. Recommendation: one
   commit, and the default as BVJ set it.
+- **Q376. "In the LIT here" outside the glossary's words** (GK-11,
+  GK-13; 6f690440). The record says the row "stays hidden" outside the
+  glossary's words, and the ledger had asked whether that hides the whole
+  row, footnote letters included, or only "rendered here as." What the
+  run does: only the glossary's line goes, so the row hides when it holds
+  nothing. A word outside the glossary on a verse with footnotes shows
+  “Footnotes on verse 1: a” (John 1:1's ἀρχή), and one on a verse without
+  shows no row. The letters are the LIT's own reasons, which the
+  Dictionary's line points to (“The LIT’s footnotes give its reasons.”),
+  and each opens This verse; hidden, most words' cards would lose them.
+  Other choice: the whole row hidden outside the glossary's words, so most
+  cards hold Form and Elsewhere alone and the letters show only beside a
+  glossary word; one condition in `tab-greek.js`. Recommendation: as
+  built.
+- **Q377. The transliteration is made in the browser** (GK-09, GL-18;
+  6f690440). The record says one rule makes the card's “λόγος logos” when
+  the site is built, matching the glossary's. What the run does:
+  `glossaryTranslit` (`src/lib/greek-translit.mjs`, pure, 1.5 KB gzipped
+  before minifying, loaded with the Greek tab) spells the dictionary form
+  as the card draws, and `test/greek-translit.test.js` holds it to every
+  transliteration the glossary writes by hand (`LEMMA_WORDS`) but the four
+  that spell a headword in English or quote a form. Made at build time, it
+  would be a field in `public/greek/`'s committed data, which `npm run
+  build:greek` writes from the Greek sources outside the repo, and which
+  the run doesn't regenerate. Search's lines keep SBL's spelling, so a
+  Search tab beside the card can say “ψυχή · psychē” where the card says
+  “ψυχή psuche”; one style across the corpus is an open item in
+  `STUDY-DESK.md`. Other choice: add the field at the next `build:greek`
+  and have the tab read it, the rule moving into the build.
+  Recommendation: as built, and into the build the next time
+  `public/greek/` is regenerated for its own reasons.
+- **Q378. The Dictionary last on the card** (GK-08, GK-14, GK-17, GK-18;
+  6f690440). The record lists the card as the word, Form, In the LIT
+  here, the Dictionary, then Elsewhere, “Find this word ▾,” and “Add
+  note.” What the run does: the Dictionary comes last, after Elsewhere and
+  the two buttons. Its entries are long (λόγος's UBS entry alone is five
+  times the card's height at 1440, and STEPBible's carries the full LSJ
+  under its brief one), so in the record's order Elsewhere and the
+  buttons would sit under it, out of sight. The card scrolls on its own,
+  under the line that resizes it (GK-29). Other choice: the record's
+  order, the Dictionary third; one move in `tab-greek.js`'s markup.
+  Recommendation: as built.
 
 ## Questions answered before the run
 
@@ -4689,7 +4731,10 @@ with its last commit when done; never delete a line.
   alone at true size (ST-56) checked in headless Chrome, in the commit
   after; the Sheets tour moved to Phase 13 with the other tours (SH-40);
   queue Q340 to Q372, and Q374)
-- [ ] Phase 12: The Greek in Study
+- [x] Phase 12: The Greek in Study (the word's card, its searches in a
+  Search tab right after the Greek, and the tab's own stylesheet,
+  6f690440; its record, with each row kept from today checked in headless
+  Chrome, in the commit after; queue Q376 to Q378)
 - [ ] Phase 13: First visit, signing in, status, small screens, and the tours
 - [ ] Phase 14: The launch switch, in the merge (the merge opens the new
   site and Study's public beta together by default, BVJ 2026-11-30, that
