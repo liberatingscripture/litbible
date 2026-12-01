@@ -273,6 +273,22 @@ because nothing carried them there. This file is what carries them now.
       the website's own button (`PROVIDER_CLIENTS`, `apple`). What this
       doesn't show: which primary App ID is chosen, whether the new key
       works, or a sign-in, which Android hasn't tried yet.
+    - **A reader on `www.litbible.net` can't sign in** (2026-11-30, from
+      BDR's Android session: read from the code and the live site, not
+      tried in a browser). The site answers on `www` with the same pages
+      and no redirect. The service answers only `https://litbible.net`
+      (`ALLOWED_ORIGINS`; its tests list `www` among the origins it
+      refuses), and the page's return address is built from its own
+      origin. So registering `www` with Apple wouldn't be enough. It
+      matters because **both apps' shared links name `www`**, so a reader
+      who follows one is there, and notes made there are kept apart from
+      those on `litbible.net`. **A suggestion, for BVJ to decide**: send
+      `www`'s pages to the same pages on `litbible.net`, **but not
+      `/.well-known/` or `/api/`**. Google and Apple both want the
+      association files served with no redirect, both apps claim `www`'s
+      links, and both read the content API from `www`. Before that, what
+      happens to notes already saved on `www`, which a redirect would
+      leave behind?
 13. **The eighteen choices sign-in had to make** (asked 2026-11-24, the
     first entry below): `STUDY-DESK-ENCRYPTION.md`, “Still open,” 41 to
     58. Every one was the website's Claude's. **BVJ has said yes to
