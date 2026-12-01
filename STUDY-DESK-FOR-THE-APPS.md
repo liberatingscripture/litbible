@@ -292,7 +292,7 @@ because nothing carried them there. This file is what carries them now.
     - **Both answered by the website the same day** (the entry “The
       Services ID in the service, and `www` sent to `litbible.net`” in
       the list below): `com.litbible.web` is in the preview's
-      `APPLE_CLIENT_IDS`, and BVJ said yes to the redirect.
+      `APPLE_CLIENT_IDS`, and the redirect is live, with both exceptions.
 13. **The eighteen choices sign-in had to make** (asked 2026-11-24, the
     first entry below): `STUDY-DESK-ENCRYPTION.md`, “Still open,” 41 to
     58. Every one was the website's Claude's. **BVJ has said yes to
@@ -682,13 +682,17 @@ items”).
    Apple's rules for the button, and `/privacy`'s sentence
    (`src/scripts/desk/account/CLAUDE.md`, rule 19).
 3. **`www` goes to `litbible.net`, except `/.well-known/` and `/api/`**,
-   as BDR's side suggested. It is a Cloudflare Redirect Rule on the zone,
-   not a file in this repository (Pages' `_redirects` matches paths, never
-   hosts), so BVJ adds it in the dashboard; the website's side checks it
-   and records it in `DISASTER-RECOVERY.md`. A second reason turned up in
-   checking: **the contact and app-support forms fail on `www` today**
-   (their Worker is routed on `litbible.net` only, so a post on `www`
-   gets the site's 405). **Notes saved on `www` are left behind**, which
+   as BDR's side suggested. **It is live** (BVJ added it the same day): a
+   Cloudflare Redirect Rule on the zone, 301 with the query string kept,
+   recorded whole in `DISASTER-RECOVERY.md`, “DNS record inventory.” It
+   is not a file in this repository (Pages' `_redirects` matches paths,
+   never hosts). Checked from outside: `www`'s pages answer 301 to the
+   same address on `litbible.net`; `/.well-known/apple-app-site-association`,
+   `/.well-known/assetlinks.json`, and `/api/` on `www` answer 200 with no
+   redirect. A second reason turned up in
+   checking: **the contact and app-support forms failed on `www`** (their
+   Worker is routed on `litbible.net` only, so a post on `www` got the
+   site's 405); a reader there now lands on `litbible.net` first. **Notes saved on `www` are left behind**, which
    costs little: the Study Desk is a preview with about three readers, and
    its data needs no migration.
 

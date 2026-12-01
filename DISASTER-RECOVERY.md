@@ -359,6 +359,24 @@ litbible.net       CNAME  litbible.pages.dev
 www.litbible.net   CNAME  litbible.pages.dev
 ```
 
+**`www` is sent to `litbible.net` by a Redirect Rule on the zone**
+(Rules, Redirect Rules; added 2026-11-30, `STUDY-DESK-FOR-THE-APPS.md`,
+ask 12). It lives in the dashboard alone, since Pages' `_redirects` can't
+match a host. Named "Redirect from www to litbible.net, except app files
+and API":
+
+- **When**, a custom filter expression:
+  `(http.host eq "www.litbible.net" and not starts_with(http.request.uri.path, "/.well-known/") and not starts_with(http.request.uri.path, "/api/"))`
+- **Then**, Dynamic: `concat("https://litbible.net", http.request.uri.path)`,
+  **301**, query string preserved.
+
+**The two exceptions are load-bearing**: Apple and Google refuse the
+apps' association files behind a redirect, and both apps claim `www`'s
+links and read the content API from `www`. Without the rule, a reader on
+`www` can't sign in (the notebook service allows only
+`https://litbible.net`) and the contact and app-support forms answer 405
+(their Worker is routed on `litbible.net` alone).
+
 **The notebook service's preview (a Worker Custom Domain)**, added
 2026-11-23 and **Proxied**. The Worker manages it (the dashboard lists it
 as a record of type "Worker"), so it is never rebuilt by hand:
@@ -511,7 +529,9 @@ In normal operation there is no manual deploy: **push to `main` and the
 git-connected Pages project builds and deploys itself.** Only if the Pages
 project itself was lost do you recreate it in the Cloudflare dashboard and
 reconnect it to the GitHub repo (build command `npm run build`, output
-directory `dist`), then attach the `litbible.net` custom domain.
+directory `dist`), then attach the `litbible.net` and `www.litbible.net`
+custom domains, and remake `www`'s Redirect Rule if the zone lost it (the
+DNS inventory below has it whole).
 `public/_headers` ships in the build, so security headers, caching rules,
 and the API `no-store` rules need no dashboard configuration. Redirects and
 the sitemap live in `astro.config.mjs` — also no dashboard config.
