@@ -1285,6 +1285,10 @@ Entered by the run:
   comes with the tours in Phase 13: the menu draws on every page, and its
   rows are the sidebar's places (HD-07).
   Approved at Checkpoint A (BVJ, 2026-11-28; “Settled by the build”).
+  Done in Phase 13 (7609899a): under the Study menu's places, “Take the
+  tour” offers the notebook tour Home's panel offers, by the same rule;
+  `home-study.js` became `src/scripts/tour-offer.js`, which the header
+  loads on every page. Which tour it offers is Q383.
 - **Q27. Pages the record doesn't place** (HD-22). Meanwhile, each of
   these is in no place, and its line gives its name alone: /search,
   /app-support and its thank-you page, /unsubscribe, /courses,
@@ -2178,6 +2182,8 @@ Entered by the run:
   and the Sheets' offers stay until Phase 13. Meanwhile: that.
   Recommendation: as built.
   Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
+  Done in Phase 13 (b71e93e1, b41f38f8): Study's floating window and the
+  Sheets tour's offer are gone, so nothing offers a tour unasked.
 - **Q133. Continue reading left Notes** (NX-12). Notes no longer starts
   with it; the passage picker's first row is the way back. /notebook's
   section and Home's card stay until Phases 9 and 7. Meanwhile: that.
@@ -2677,7 +2683,10 @@ Entered by the run:
   family. Cost: small, since `bottom-sheet.js` has both. Recommendation:
   do it in Phase 13's pass over small screens.
   Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”):
-  Phase 13a's pass over small screens, with Q194.
+  Phase 13a's pass over small screens, with Q194. Done in Phase 13
+  (7609899a): the menu sheet and the picker's phone sheet carry
+  `.sheet-handle`, and a finger drags either closed by it or by the
+  sheet's head (`dragSheet`).
 - **Q176. The dim behind every sheet** (PH-11, MO-04; settles Q46).
   Meanwhile: `--color-scrim` in `tokens.css`, 40% black by day and night,
   under the menu's sheet, the picker's, and part three's. Other choice: a
@@ -2907,7 +2916,10 @@ Entered by the run:
   sheets do. Cost: a few lines in `lit-panel.js` and one rule.
   Recommendation: the rise, in Phase 13's pass.
   **Checkpoint A** (BVJ, 2026-11-28): yes, in Phase 13's pass over small
-  screens (13a), with Q175.
+  screens (13a), with Q175. Done in Phase 13 (7609899a): a first opening
+  is `.lit-panel--rise`, and `.lit-panel--above` turns the rise into a
+  drop where the panel opens above; the tooltip the same; nothing moves
+  when one panel takes another's place.
 - **Q195. A floating panel's name at Label** (SZ-04, SZ-08). The record's
   Subhead is for “panel and pane titles.” Meanwhile: the Notebook
   panel's and Study's panes' titles at Subhead in Fraunces (Q124), and
@@ -2993,7 +3005,9 @@ Entered by the run:
   Collections cards point at the command row's links; the kept cards'
   words were made true, and no `since` moved. The Sheets tour no longer
   runs on /desk. Other choice: new cards now. Recommendation: as built;
-  Phase 13 rewrites the tours.
+  Phase 13 rewrites the tours. Done in Phase 13 (b71e93e1, b41f38f8):
+  Study's tour in two parts, “What's in Study” and “Study's commands,” its
+  cards naming Study, and the Sheets tour in Study's list place.
 - **Q205. The lines' words** (SD-35, CT-13, ST-08). The old steps named
   panes by kind (“Make the LIT wider”), and the reset said “Make the
   columns the same width.” Meanwhile: “Resize left and middle panes,” its
@@ -3184,7 +3198,9 @@ Entered by the run:
   with two panes, "Greek" sits alone on a second row under "Scripture";
   /search's tabs scroll sideways on a phone. Meanwhile: they wrap.
   Other choice: scroll sideways, as on a phone. Recommendation: as built
-  until Phase 13's small screens look again.
+  until Phase 13's small screens look again. Looked at again in Phase 13
+  (ce605602): Study stays on computers, so a narrow pane is one of a
+  computer's two or three, and the tabs still wrap there.
 - **Q241. Home's name line and Fraunces's wonk** (Q168). “Introducing the
   Liberation & Inclusion Translation” is Home's h1 but a heading in size
   and weight, so it took the headings' setting (wonk off), and its
@@ -3295,7 +3311,9 @@ Entered by the run:
   at the title row and the sidebar's foot, and the Sheets and Collections
   cards at the sidebar's rows; their ids and `since` are kept, and the
   tour gives focus back to Help. Other choice: skip the commands card.
-  Recommendation: as built until Phase 13.
+  Recommendation: as built until Phase 13. Phase 13's rewrite (b41f38f8)
+  kept the commands card and named Study on every card; the Notes and
+  Sheets cards open their tours in a new tab (Q380).
 - **Q269. New words for BVJ to read** (CT). The tour's commands card:
   “Under the header: “Fold sidebar,” Panes (…), and Full screen. At the
   sidebar’s foot, “New…” starts a sheet or a collection, and Help has the
@@ -3670,7 +3688,8 @@ Entered by the run:
   runs in a new reader's Scripture, so started in the Notebook, a sheet,
   or a collection, it opens Scripture for the run and comes back to the
   place, its own pane drawn again. Recommendation: as built until Phase 13
-  rewrites the tours.
+  rewrites the tours. Kept in Phase 13's rewrite (b71e93e1, b41f38f8): the
+  tour still runs in a new reader's Scripture and comes back to the place.
 - **Q318. A sheet with Panes 2 and no tabs** (Phase 9d; ST-53). The pane
   beside it shows the empty pane's list (the LIT, Search, and Notes). Other
   choice: Panes 1 once its last tab closes. Recommendation: as built, as
@@ -3683,7 +3702,8 @@ Entered by the run:
 - **Q320. “Take the Sheets tour” in a Sheets pane** (Phase 9d; Q204;
   52608fb7). It sent an event nothing on /study heard after 9b; it now goes
   to /sheets/?sheet-tour in this tab, as `?sheet-tour` forwards.
-  Recommendation: as built until Phase 13.
+  Recommendation: as built until Phase 13. Done in Phase 13 (b41f38f8): it
+  starts the Sheets tour in the list's place, in this tab.
 - **Q321. “Edit in Study” and “Open in Study”** (Phase 9e; CT-09,
   CT-16). CT-09's label is the verb with its passage (“Study Romans 8”),
   but a sheet or a collection has none, so /sheets' link reads “Edit in
@@ -4112,7 +4132,10 @@ Entered by the run:
   /sheets whole until Phase 13, with two editors meanwhile; or give the
   presenter's window a /study address now. Recommendation: as built, the
   presenter's window and a phone's shared sheet (11f) staying on /sheets
-  for good, since neither needs Study's panes.
+  for good, since neither needs Study's panes. Done in Phase 13 (b41f38f8):
+  the tour runs in Study's list, /sheets' own list, editor, and versions
+  view are gone, and nothing offers the tour (NX-18); /sheets keeps the
+  presenter's window and a phone's shared sheet.
 - **Q354. A collection's Print waits for 11e** (ST-14; 1bafe95a;
   `collection-pane.js`, `collection-view.js`). The collections page had
   Print, and Study's collection place had “Open on its own page” (a new
@@ -4456,6 +4479,22 @@ Entered by the run:
   them on part by part as each is touched, which leaves the tests' lists
   standing. Recommendation: the pass after Phase 13, so Checkpoint B
   sees Study whole on the tokens.
+  Done at the end of Phase 13 (434920c7): every value in `desk.css`,
+  `desk-search.css`, `desk-sheet-view.css`, `desk-tab.css`,
+  `pages/desk-help.css`, and `global.css`'s floating windows to its
+  step or its role, keeping its multiplier (the Display tray's, a sheet's,
+  or a pane's), checked at 1440 by day and by night and at Extra large in
+  OpenDyslexic. What a reader sees move: Study's panes and the Notebook
+  panel are 16px (15), as are the rows of Notes, This verse, and its
+  Footnotes (14); every button, tab, and menu row is Label, 14.5, the
+  footnote Pin and a note's flags among them (12); the titles of windows,
+  notices, and the tours, and the Notebook page's headings, are Subhead,
+  21 (15 to 24); a sheet's title is Heading, 28 (24); the help page's
+  title is Title, 48 to 62 (36 to 48). A sheet's paper keeps its own
+  measures. Ten values that aren't gaps keep theirs, each with its reason
+  in the spacing test's `EXEMPT`, the 14px between a footnote's Pin and
+  its note among them (`PILL_OFFSET`, E83). Both tests' `LATER` now hold
+  only the sync's stylesheet (Q135), and for spacing print and the tokens.
 - **Q375. Keeping a later staging cheap** (BVJ, 2026-11-30, that
   evening; Q373; BP-32). The merge opens the new site and Study's public
   beta together by default, and BVJ may still choose another staging
@@ -4514,6 +4553,58 @@ Entered by the run:
   under the line that resizes it (GK-29). Other choice: the record's
   order, the Dictionary third; one move in `tab-greek.js`'s markup.
   Recommendation: as built.
+- **Q379. Labels that keep their article** (CT-05; AC-01, AC-21;
+  b71e93e1, 51a00fd7). CT-05 drops the article after a label's verb, and
+  the labels test allows six by their exact text: the empty state's “Open
+  a chapter and mark a verse” and “Start a sheet from a template,” which
+  are AC-01's own words; and the account's “Create an account,” which
+  /privacy quotes, and “Start a new notebook,” “Show a code for the new
+  device instead,” and “Make a new recovery code,” which the encryption
+  spec and the apps' file quote. The account's “Add a device,” a heading
+  and the connect page's title, became “Adding a device.” Other choice:
+  drop the articles (“Open chapter and mark verse,” “Create account”), and
+  change the documents that quote the account's four in the same step.
+  Recommendation: AC-01's two as the record words them, and the account's
+  four with the rest of the account's words in step SK5 (Q382).
+- **Q380. The tours' ways in** (SH-40, NX-18, Q268; b41f38f8). The Sheets
+  tour starts from the list's “Take the Sheets tour,” from `?sheet-tour`
+  on /study (/sheets forwards its own), from the help page, and from the
+  Study tour's Sheets card. The Study tour's Notes and Sheets cards open
+  their tours in a new tab, since one tour runs at a time and ending
+  Study's to start another would lose its place. Other choice: the card
+  ends Study's tour and starts the other in this tab. Recommendation: as
+  built.
+- **Q381. New words for BVJ to read** (Phase 13; CT). /sheets, for an
+  address it can't place (a presenter's window naming no sheet) or where
+  Study isn't on: “Your sheets are in Study, under All sheets.” (“All
+  sheets” a link to the list). The presenter's window in a browser that
+  keeps no notebook: “This browser isn’t letting the site keep a
+  notebook, so the presenter view can’t find the sheet. Private windows
+  sometimes don’t. Present from a regular window.” The tours: Study's
+  parts “What's in Study” and “Study's commands,” and the notebook tour's
+  “The verse menu” and “Writing a note” (once “Open the menu” and “Write a
+  note,” CT-05). Recommendation: as written.
+- **Q382. What waits for step SK5's words** (AC-24). The drafts the run
+  wrote or kept for SK5 to settle: the empty state's foot, “To keep it in
+  step across your devices, set up an account or sign in.” (AC-04); the
+  account's four labels that keep their article (Q379); AC-09's sentence
+  on the sign-in screen, which waits for SK4 too; the account page's two
+  lines for a phone, which end in SM-09's sentence; /privacy's four “Study
+  Desk” and the Terms' two (CT-16, Q329); and the help page's account and
+  sync lines, the Study tour's sync card, and Study's settings (AC-24's
+  “Settings tab” is All settings, /settings, since Phase 9).
+  Recommendation: SK5 takes this list as its own.
+- **Q383. Which tour the Study menu offers** (NX-22, Q26; 7609899a). The
+  header's Study menu offers “Take the tour” to a first-time visitor, as
+  Home's Study panel does, and both offer the notebook tour on John 3
+  (`/john-3/?desk-tour`), shown until a step of it is seen, so the front
+  door teaches marking the text first. Study's own tour, of its panes and
+  places, is what the sidebar's “Start here” offers, so on /study a
+  first-time visitor can see both, each called “Take the tour.” Other
+  choice: the menu offers Study's tour (`/study/?desk-tour`), shown by its
+  own key, so the menu and the sidebar agree on /study and Home's differs.
+  Recommendation: as built, since the menu draws on every page and most
+  of them are reading pages.
 
 ## Questions answered before the run
 
@@ -4735,7 +4826,15 @@ with its last commit when done; never delete a line.
   Search tab right after the Greek, and the tab's own stylesheet,
   6f690440; its record, with each row kept from today checked in headless
   Chrome, in the commit after; queue Q376 to Q378)
-- [ ] Phase 13: First visit, signing in, status, small screens, and the tours
+- [x] Phase 13: First visit, signing in, status, small screens, and the tours
+  (Study on a phone or tablet, ce605602; the empty state and Start here,
+  b71e93e1; the Sheets tour in Study, /sheets' own list and editor gone,
+  b41f38f8; signing in and the account's labels, 51a00fd7; Study's last
+  sizes and spaces on the tokens, 434920c7, Q374; the panels' rise, every
+  sheet's drag, and the Study menu's tour, 7609899a, Q194, Q175, Q26; the
+  notebook tour on a chapter read on into, de9a1e62, WB-14; SK4's four
+  rows and the sync's words left to their steps; its record in the commit
+  after; queue Q379 to Q383)
 - [ ] Phase 14: The launch switch, in the merge (the merge opens the new
   site and Study's public beta together by default, BVJ 2026-11-30, that
   evening; Q373 answered, Q375)
