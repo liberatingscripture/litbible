@@ -506,11 +506,11 @@ test("E9: a deleted ribbon in the trash comes back as a bookmark that moves, and
   assert.equal(migrateRecord(bare).deletedKind, "bookmark");
 });
 
-test("E9: a bookmark's label and follow are checked, and both are optional", () => {
+test("E9: a bookmark's follow is checked and optional, and an old label is carried unchecked", () => {
   const plain = createRecord("bookmark", { bookKey: "john", chapter: 3, verse: 16 }, ctx);
   assert.deepEqual(validateRecord(plain), []);
   assert.deepEqual(validateRecord({ ...plain, label: "Sunday", follow: true }), []);
-  assert.ok(validateRecord({ ...plain, label: 7 }).includes("label is not text"));
+  assert.deepEqual(validateRecord({ ...plain, label: 7 }), [], "a name left from before is not read");
   assert.ok(validateRecord({ ...plain, follow: "yes" }).includes("follow is not true or false"));
 });
 

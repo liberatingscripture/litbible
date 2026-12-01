@@ -160,8 +160,7 @@ function targetOf(r) {
 /** One record as an annotation, carrying the whole record under `lit.record`. */
 export function toAnnotation(r, labels = new Map()) {
   const body = [];
-  const words = r.kind === "bookmark" ? r.label : r.body;
-  if (typeof words === "string" && words) body.push(textual(words, r.kind === "bookmark" ? "describing" : motivationOf(r)));
+  if (typeof r.body === "string" && r.body && r.kind !== "bookmark") body.push(textual(r.body, motivationOf(r)));
   for (const l of labelsOf(r, labels)) body.push(textual(l.name, "tagging"));
   const osis = r.bookKey ? osisRef(r.bookKey, r.chapter, r.verse, r.endVerse) : "";
   return {
@@ -261,7 +260,7 @@ function entryMarkdown(r, labels) {
   if (quoted) {
     lines.push("", ...String(quoted).replace(/\r\n?/g, "\n").split("\n").map((l) => `> ${l}`.trimEnd()));
   }
-  const words = r.kind === "bookmark" ? r.label : r.body;
+  const words = r.kind === "bookmark" ? null : r.body;
   if (typeof words === "string" && words.trim()) lines.push("", escapeBody(words.trim()));
   return lines.join("\n");
 }
@@ -500,7 +499,7 @@ function parseMarkdown(text, { local = [], ctx = {}, now = isoNow() } = {}) {
     if (have) {
       // A known id: the words may have been edited. Nothing else is read back,
       // so a heading or a date edited in the file changes nothing.
-      const field = have.kind === "note" ? "body" : have.kind === "bookmark" ? "label" : null;
+      const field = have.kind === "note" ? "body" : null;
       if (field && canEdit(have) && body !== String(have[field] ?? "").trim()) {
         if (have.kind === "note" && !body && !have.quote && !have.marker) {
           records.push(have);

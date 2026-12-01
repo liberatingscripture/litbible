@@ -200,16 +200,12 @@ export function initActions({ store, ctx, showVerse = null, printPart = null, pa
       const kindWord = (b) => (b.follow === true ? "bookmark that moves" : "bookmark that stays put");
       for (const b of held) {
         const both = held.length > 1;
-        // "Remove bookmark “Advent”": the name, cut where it won't fit, after the
-        // word that says what is removed (BVJ, 2026-11-04); the full name is the
-        // button's accessible name.
-        const named = b.label ? `bookmark ${shownName(b.label)}` : both ? kindWord(b) : "bookmark";
-        const whole = b.label ? `bookmark “${b.label}”` : named;
+        // A bookmark has no name (BVJ, 2026-12-01): a verse holding two says
+        // which by its kind, and one alone is just "bookmark".
+        const named = both ? kindWord(b) : "bookmark";
         const remove = kitButton(`Remove ${named}`, { level: "danger" });
-        remove.setAttribute("aria-label", `Remove ${whole}`);
         remove.addEventListener("click", guarded(remove, removeBookmark(b)));
-        const edit = kitButton(b.label || both ? `Edit ${named}…` : "Edit bookmark…", { level: plain });
-        edit.setAttribute("aria-label", `Edit ${whole}`);
+        const edit = kitButton(`Edit ${named}…`, { level: plain });
         edit.addEventListener("click", () => editBookmark(d, b, edit));
         // Edit sits right beside Remove (BVJ, 2026-11-04). A bookmark that
         // moves, and isn't the one this tab follows (that one only rests here,
@@ -581,8 +577,3 @@ function verseNumberOf(range, verse) {
   return box?.querySelector(`sup.vn[id$="v${verse}"]`) ?? null;
 }
 
-/** A bookmark's name as the menu shows it: in quotes, cut with an ellipsis when long. */
-function shownName(name, max = 14) {
-  const letters = Array.from(name);
-  return `“${letters.length > max ? `${letters.slice(0, max).join("").trimEnd()}…` : name}”`;
-}

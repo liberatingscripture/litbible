@@ -297,15 +297,6 @@ a.desk-item__ref:hover {
   font-size: calc(var(--size-small-label) * var(--desk-ui, 1));
 }
 
-/* A bookmark's name: directly under its reference, above the line that says
-   whether it moves, and in the column beside the buttons (BVJ, 2026-11-04). */
-.desk-item__bookmark-name {
-  unicode-bidi: plaintext;
-  grid-column: 1;
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
 /* "Stop following", on the bookmark being followed: a quiet link under its
    state line, so the state line itself never wraps (BVJ, 2026-11-04). */
 .desk-item__stop {
@@ -828,7 +819,7 @@ html:has(.desk-undo__bar:not([hidden])) {
 }
 
 /* A row is what My Notes' row is (E148): on the left its reference, its kind
-   (a bookmark's name and line), its words, labels and links; on the right its
+   (a bookmark's line), its words, labels and links; on the right its
    buttons, Edit above Remove or Delete. */
 .desk-verse__main {
   display: flex;
@@ -2527,8 +2518,7 @@ ol.footnotes[data-desk-fn-pills] {
   margin: 0 0 var(--space-2);
 }
 
-.desk-bookmark-form__verse,
-.desk-bookmark-form__name {
+.desk-bookmark-form__verse {
   box-sizing: border-box;
   min-width: 0;
   padding: var(--space-1) var(--space-2);

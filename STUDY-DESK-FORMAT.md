@@ -99,7 +99,7 @@ to confirm**). This file counts in four units. Every client counts each one
 the same way, or a record one client accepts another refuses:
 
 - **A field's limit in characters counts code points** (Unicode scalar
-  values). These fields are a bookmark's `label` (40), a label's `name`
+  values). These fields are a label's `name`
   (200), a sheet's `title`, `subtitle`, and prompts (200 each), a blank's
   `hintText` (100), and a collection's `name` (200), `description` (1,000),
   and a heading's `text` (200). Count with JavaScript's
@@ -247,9 +247,15 @@ generated from `src/data/books.js` (A-F9). It's never stored.
    `keep-a-hidden-record-arrives-as-it-is` (version 9).
 4. **`bookmark`** (B2; E9)
    - a verse;
-   - an optional `label`: the bookmark's name, up to 40 characters. Names
-     need not differ, and a bookmark needs none. Plain text, always shown as
-     text;
+   - ~~an optional `label`: the bookmark's name, up to 40 characters~~.
+     **A bookmark has no name since 2026-12-01** (BVJ, on BDR's E237: “The
+     apps haven't done anything yet with bookmark names. Just remove it”):
+     it is its verse, its labels (kind 8's `labels`), and `follow`. No
+     client writes `label` on a bookmark. One that arrives on a bookmark
+     (only the website wrote them, and only its preview's readers have any)
+     is kept untouched and shown nowhere (principle 6), checked by no
+     client, and carried through a merge, a backup, and a sync as it
+     arrived. **For BDR to confirm**;
    - an optional `follow`: `true` when the bookmark moves as the reader reads
      ("Move as I read"; absent otherwise). A bookmark without it stays on its
      verse. When the reader opens a bookmark that follows and reads on, the
@@ -294,7 +300,8 @@ generated from `src/data/books.js` (A-F9). It's never stored.
    2026-10-23; built on the website 2026-11-02**). The feature the website's
    preview first called a ribbon, a `place` with `ribbon: true` and a `name`,
    has been folded into this kind. Any client that meets one reads it as a
-   bookmark: the same `id`, `name` becoming `label`, `follow: true` added,
+   bookmark: the same `id`, `name` becoming `label` (kept and shown nowhere
+   since 2026-12-01, above), `follow: true` added,
    `ribbon` and `name` dropped, every other field as it was, `modified`
    unchanged (reading isn't an edit). A trash record that holds one is read
    the same way, and its `deletedKind` becomes `bookmark`. Writing a bookmark

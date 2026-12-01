@@ -55,7 +55,7 @@ createHistory({ store, ctx });
 
 const words16 = verseCopyFor(chapterText(), 16).split(/\s+/).slice(0, 4).join(" ");
 const label = await store.save(make("label", { name: "False teachers" }));
-const bookmark = await store.save(make("bookmark", { bookKey: "john", chapter: 3, verse: 16, label: "Gospel in brief", labels: [label.id] }));
+const bookmark = await store.save(make("bookmark", { bookKey: "john", chapter: 3, verse: 16, labels: [label.id] }));
 const highlight = await store.save(
   make("highlight", { bookKey: "john", chapter: 3, verse: 16, color: "green", quote: { exact: words16, prefix: "", suffix: "" } }),
 );
@@ -86,14 +86,14 @@ async function showVerse16() {
 
 beforeEach(() => hideUndo());
 
-test("E148: a bookmark's row has its reference, name, line, Edit, Remove, labels and Label…", async () => {
+test("E148: a bookmark's row has its reference, line, Edit, Remove, labels and Label…", async () => {
   await showVerse16();
   const li = row(bookmark.id);
   assert.ok(li, "the bookmark is listed");
   const ref = li.querySelector(".desk-item__ref");
   assert.equal(ref.textContent, "John 3:16");
   assert.equal(ref.tagName, "A", "the reference goes to its place");
-  assert.equal(li.querySelector(".desk-item__bookmark-name")?.textContent, "Gospel in brief");
+  assert.equal(li.querySelector(".desk-item__bookmark-name"), null, "a bookmark has no name");
   assert.match(li.querySelector(".desk-item__kind").textContent, /Bookmark/);
   assert.match(li.querySelector(".desk-item__kind").textContent, /Stays put/);
   assert.deepEqual(texts(li, ".desk-chip"), ["False teachers"]);

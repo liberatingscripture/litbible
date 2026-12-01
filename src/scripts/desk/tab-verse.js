@@ -5,7 +5,7 @@
 // with the translation's footnotes on it and the reader's own notes,
 // bookmark and highlights, and a way to add a note. Each row has what its row
 // in My Notes has (E148; BVJ, 2026-11-17: "It should have all the options to
-// interact with it on both tabs"): a bookmark its name, its line, the follow
+// interact with it on both tabs"): a bookmark its line, the follow
 // link, Edit, Remove, its labels and Labels…; a note Edit and Delete; a
 // highlight its words in the colour's own look and Remove. Removing shows the
 // Undo bar, as in My Notes. The verse's Greek joins it later (phase 1f).
@@ -694,11 +694,10 @@ export function createVerseTab({
           else stopFollowing();
         });
       }
-      // Its name, then its mark and line as My Notes' row has them (E28): red
-      // moves, gold stays put, an outline while it follows, and the words say
-      // which. syncBookmarkLines redraws the line, the follow link and Move it
-      // here as this tab's follow changes.
-      if (r.label) main.append(make("p", "desk-item__bookmark-name", r.label));
+      // Its mark and line as My Notes' row has them (E28): red moves, gold stays
+      // put, an outline while it follows, and the words say which.
+      // syncBookmarkLines redraws the line, the follow link and Move it here as
+      // this tab's follow changes.
       const line = make("span", "desk-item__kind");
       drawBookmarkLine(line, r, nameOf(r));
       main.append(line);

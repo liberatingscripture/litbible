@@ -817,22 +817,15 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
         keepLines(words, r, quote, readLines);
       }
     } else {
-      const words = r.label ?? r.name ?? r.quote?.exact;
+      const words = r.name ?? r.quote?.exact;
       if (typeof words === "string" && words) {
         const p = document.createElement("p");
         p.className = "desk-item__words";
         p.textContent = words;
-        // A bookmark's name sits right under its reference, above the line that
-        // says whether it moves (BVJ, 2026-11-04).
-        if (r.kind === "bookmark") {
-          p.className = "desk-item__bookmark-name";
-          li.insertBefore(p, kind);
-        } else {
-          li.append(p);
-        }
+        li.append(p);
       }
     }
-    // A bookmark's name, and whether it moves as the reader reads (E9).
+    // A bookmark's verse, and whether it moves as the reader reads (E9).
     if (r.kind === "bookmark" && onEdit && canEdit(r)) {
       const edit = document.createElement("button");
       edit.type = "button";

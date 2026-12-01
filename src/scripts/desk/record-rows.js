@@ -127,19 +127,12 @@ export function recordRow(record, { labels, goHere = null, trash = null, readLin
     words.textContent = r.footnote ?? "";
     li.append(words);
   } else if (!isSheet) {
-    const text = r.label ?? r.name ?? r.body ?? r.note ?? r.title ?? r.quote?.exact;
+    const text = r.name ?? r.body ?? r.note ?? r.title ?? r.quote?.exact;
     if (typeof text === "string" && text) {
       const words = document.createElement("p");
       words.className = "desk-item__words";
       words.textContent = text;
-      // A bookmark's name sits right under its reference, above the line that
-      // says whether it moves (BVJ, 2026-11-04).
-      if (r.kind === "bookmark") {
-        words.className = "desk-item__bookmark-name";
-        li.insertBefore(words, kind);
-      } else {
-        li.append(words);
-      }
+      li.append(words);
     }
   }
 

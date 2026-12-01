@@ -1,17 +1,14 @@
 // test/desk-audit8-e-labels.test.js
 //
 // Study Desk Audit 8, batch E: names that read as nothing are refused as empty
-// (GF8c-9), a bookmark's name is cut between graphemes so an emoji sequence or
-// a flag is never split (GF8c-9), and noteOpening's comma follows the
-// quotation's own closing marks (GF8c-10).
+// (GF8c-9), and noteOpening's comma follows the quotation's own closing
+// marks (GF8c-10).
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { planCreateLabel, planNewLabelOn, planRenameLabel } from "../src/lib/desk-labels.mjs";
-import { BOOKMARK_NAME_MAX, cleanBookmarkName } from "../src/lib/desk-bookmarks.mjs";
 import { noteOpening } from "../src/lib/desk-notes.mjs";
-import { createRecord, validateRecord } from "../src/lib/desk-records.mjs";
 
 const ctx = { client: "web/2026.11", contentVersion: "v20261109.0000000", now: "2026-11-09T10:00:00.000Z" };
 const COMBINING_ACUTE = "́";
@@ -42,32 +39,6 @@ test("GF8c-9: renaming to a blank name and attaching one are refused as empty to
   assert.equal(planRenameLabel([label], "l1", COMBINING_ACUTE, ctx).reason, "empty");
   const record = { id: "n1", kind: "note", bookKey: "romans", chapter: 8, verse: 1, body: "x", modified: "2026-11-01T00:00:00.000Z", client: "x", labels: [] };
   assert.equal(planNewLabelOn([label], record, ZWSP, ctx).reason, "empty");
-});
-
-// GF8c-9: a bookmark's name is cut by grapheme and never past the code point limit.
-test("GF8c-9: a family emoji at the limit is not split, and the name stops before it", () => {
-  const family = "👨‍👩‍👧‍👦"; // one grapheme of 7 code points
-  const name = cleanBookmarkName("a".repeat(BOOKMARK_NAME_MAX - 2) + family);
-  assert.equal(name, "a".repeat(BOOKMARK_NAME_MAX - 2));
-  assert.ok(!/‍$/.test(name), "no trailing joiner");
-});
-
-test("GF8c-9: a flag at the limit is not split in half", () => {
-  const flag = "🇺🇸";
-  const name = cleanBookmarkName("a".repeat(BOOKMARK_NAME_MAX - 1) + flag);
-  assert.equal(name, "a".repeat(BOOKMARK_NAME_MAX - 1));
-});
-
-test("GF8c-9: a name within the limit is kept whole, emoji and all", () => {
-  assert.equal(cleanBookmarkName("Thursday 👨‍👩‍👧 group"), "Thursday 👨‍👩‍👧 group");
-  assert.equal(cleanBookmarkName("🇺🇸🇫🇷"), "🇺🇸🇫🇷");
-});
-
-test("GF8c-9: a cut name passes the record check (code points, not graphemes)", () => {
-  const cut = cleanBookmarkName("🇺🇸".repeat(30));
-  const record = createRecord("bookmark", { bookKey: "romans", chapter: 8, verse: 1, endVerse: 1, label: cut }, ctx);
-  assert.deepEqual(validateRecord(record), []);
-  assert.ok(Array.from(cut).length <= BOOKMARK_NAME_MAX);
 });
 
 // GF8c-10: noteOpening's comma.

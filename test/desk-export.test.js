@@ -147,7 +147,8 @@ test("the Web Annotation collection follows the W3C shape", () => {
   assert.equal(byId(yellow).motivation, "highlighting");
   assert.equal(byId(yellow).body, undefined);
   assert.equal(byId(mark).motivation, "bookmarking");
-  assert.equal(byId(mark).body[0].value, "Evening reading");
+  assert.equal(byId(mark).body, undefined, "a bookmark has no name to say; an old label is carried in lit.record only");
+  assert.equal(byId(mark).lit.record.label, "Evening reading");
   assert.equal(byId(hidden), undefined, "kind 3 left the format (4d): a hidden record is no annotation");
 
   const p = byId(pin);

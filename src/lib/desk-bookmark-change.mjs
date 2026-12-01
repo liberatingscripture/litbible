@@ -1,6 +1,6 @@
 // src/lib/desk-bookmark-change.mjs
 //
-// What changing a bookmark's name, its verse and its "Move as I read" switch
+// What changing a bookmark's verse and its "Move as I read" switch
 // decide, as a plan over the records the notebook holds *now*
 // (STUDY-DESK-AUDIT-1.md BA102, kept through STUDY-DESK-FIXES.md E9 and E46).
 // The function takes the `{ get, all }` that `store.change` hands its builder,
@@ -21,7 +21,7 @@ import { BOOKS, bookKeyToLabel } from "../data/books.js";
 import { verseCount } from "../data/verse-counts.js";
 import { isVerseGap } from "../data/verse-gaps.js";
 import { canEdit, editRecord } from "./desk-records.mjs";
-import { canFollowMore, cleanBookmarkName, MAX_FOLLOWING } from "./desk-bookmarks.mjs";
+import { canFollowMore, MAX_FOLLOWING } from "./desk-bookmarks.mjs";
 import { bookmarksOn, followChoices, planSave } from "./desk-store-core.mjs";
 import { numberWord } from "./desk-wording.mjs";
 
@@ -107,14 +107,13 @@ export function roomAt(records, record, place = record, { except = null } = {}) 
 }
 
 /**
- * Change a bookmark's name, its verse and whether it moves as the reader reads.
- * `change` is `{ name?, follow?, place? }`; a field left out stays as it is.
+ * Change a bookmark's verse and whether it moves as the reader reads.
+ * `change` is `{ follow?, place? }`; a field left out stays as it is.
  * `place` is a reference as `bookmarkPlace` takes one (null for one that
  * didn't read as a verse), and is sent only when the reader changed the verse,
  * so a move the follower made while the form was open is kept otherwise.
  * Refused when the bookmark is gone, when it would be the seventh to move, or
- * when the verse it would be on already holds a bookmark of its kind. A name
- * that comes out empty removes the bookmark's `label`; `follow: false` removes
+ * when the verse it would be on already holds a bookmark of its kind. `follow: false` removes
  * `follow`, so a plain bookmark is the record it always was. A new verse is
  * written as a new bookmark's is (`verse` and `endVerse` the one verse, and
  * `contentVersion` the text it is on now, from `stamp`). The same values over
@@ -129,10 +128,6 @@ export async function planBookmarkEdit({ get, all }, id, change, stamp, { except
   if (!canEdit(current)) return refused(BOOKMARK_NEWER);
 
   const fields = {};
-  if (change.name !== undefined) {
-    const name = cleanBookmarkName(change.name);
-    if (name !== (current.label ?? "")) fields.label = name || undefined;
-  }
   // The verse (E46): the record's anchor is rebuilt for the new verse.
   let place = null;
   if (change.place !== undefined) {

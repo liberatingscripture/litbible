@@ -139,7 +139,7 @@ export function planBookmark(records, record, options = {}) {
 /**
  * Remove a bookmark on a verse, each through its trash record, so the mark
  * goes from the margin (BA16). Given `id`, that one and any identical copy a
- * sync brought (the same name and kind); else every one the verse holds.
+ * sync brought (the same kind); else every one the verse holds.
  * Null when there is none. `trash` lists the trash records.
  */
 export function planUnbookmark(records, place, ctx, { id = null, except = null } = {}) {
@@ -147,7 +147,7 @@ export function planUnbookmark(records, place, ctx, { id = null, except = null }
   const chosen = id ? held.find((r) => r.id === id) : null;
   // Asked for one that isn't on the verse (it went, or it is the one resting): nothing is removed.
   if (id && !chosen) return null;
-  const targets = chosen ? held.filter((r) => r.id === id || ((r.label ?? "") === (chosen.label ?? "") && movesKind(r) === movesKind(chosen))) : held;
+  const targets = chosen ? held.filter((r) => r.id === id || movesKind(r) === movesKind(chosen)) : held;
   const plans = targets.map((r) => planDelete(r, ctx));
   if (!plans.length) return null;
   return {

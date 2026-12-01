@@ -2,19 +2,17 @@
 //
 // "Edit bookmark" (STUDY-DESK-FIXES.md E9): the small form a bookmark row's Edit
 // button opens, in the shared floating panel (as the note editor does). The
-// reader moves the bookmark to another verse (E46), names it, or leaves it
-// unnamed, and turns "Move as I read" on or off. A bookmark stays on its verse
+// reader moves the bookmark to another verse (E46) and turns "Move as I read"
+// on or off (a bookmark has no name, BVJ, 2026-12-01). A bookmark stays on its verse
 // unless that switch is on, and a few may move at once (MAX_FOLLOWING).
 //
-// A name is the reader's own words, set as text, never HTML. The verse is read
-// as the search box and the passage picker read one (search-core.js's
-// parseReference). The
-// rules (what a name may be, how many may move, one bookmark of each kind on a
-// verse) are src/lib/desk-bookmarks.mjs and desk-bookmark-change.mjs, applied
+// The verse is read as the search box and the passage picker read one
+// (search-core.js's parseReference). The rules (how many may move, one
+// bookmark of each kind on a verse) are src/lib/desk-bookmarks.mjs and desk-bookmark-change.mjs, applied
 // in the one transaction that writes.
 
 import { icon } from "../../lib/icons.mjs";
-import { BOOKMARK_NAME_MAX, canFollowMore, MAX_FOLLOWING } from "../../lib/desk-bookmarks.mjs";
+import { canFollowMore, MAX_FOLLOWING } from "../../lib/desk-bookmarks.mjs";
 import { bookmarkPlace, placeLabel, planBookmarkEdit, roomAt } from "../../lib/desk-bookmark-change.mjs";
 import { numberWord } from "../../lib/desk-wording.mjs";
 import { recordReference } from "../../lib/desk-store-core.mjs";
@@ -66,11 +64,6 @@ export function openBookmarkForm({ trigger, store, ctx, record, restoreFocus = n
       <input type="text" class="desk-bookmark-form__verse" id="deskBookmarkVerse${n}" autocomplete="off"
         spellcheck="false" placeholder="John 3:16" />
     </div>
-    <div class="desk-bookmark-form__field">
-      <label for="deskBookmarkName${n}">Name (optional)</label>
-      <input type="text" class="desk-bookmark-form__name" id="deskBookmarkName${n}" maxlength="${BOOKMARK_NAME_MAX}"
-        placeholder="Thursday group" autocomplete="off" />
-    </div>
     <label class="desk-bookmark-form__follow">
       <input type="checkbox" class="desk-bookmark-form__follow-box" aria-describedby="deskBookmarkHint${n}" />
       <span>Move as I read</span>
@@ -96,9 +89,6 @@ export function openBookmarkForm({ trigger, store, ctx, record, restoreFocus = n
   const shownVerse = placeLabel(record);
   const verseInput = panel.querySelector(".desk-bookmark-form__verse");
   verseInput.value = shownVerse;
-  const nameInput = panel.querySelector(".desk-bookmark-form__name");
-  // The reader's words: set as a value, never as markup.
-  nameInput.value = record.label ?? "";
   const follow = panel.querySelector(".desk-bookmark-form__follow-box");
   follow.checked = record.follow === true;
   // The verse holds one bookmark of each kind: when the other is taken, the
@@ -200,7 +190,7 @@ export function openBookmarkForm({ trigger, store, ctx, record, restoreFocus = n
     // transaction (BA102): the form's copy is from when it opened, and another
     // tab or pane may have changed it since.
     let outcome = null;
-    const change = { name: nameInput.value, follow: follow.checked };
+    const change = { follow: follow.checked };
     // A verse typed over the one shown (null when it doesn't read as one,
     // which the plan refuses with a line saying so).
     if (verseInput.value.trim() !== shownVerse) change.place = parseReference(verseInput.value);
@@ -257,7 +247,7 @@ export function openBookmarkForm({ trigger, store, ctx, record, restoreFocus = n
   saveButton.addEventListener("click", save);
   panel.querySelector(".desk-editor__cancel").addEventListener("click", closePanel);
   panel.querySelector(".lit-panel__close").addEventListener("click", closePanel);
-  for (const input of [verseInput, nameInput]) {
+  for (const input of [verseInput]) {
     input.addEventListener("keydown", (e) => {
       // Not while an input method is composing: Enter there confirms the word (NB8-14).
       if (e.key === "Enter" && !e.isComposing) {
@@ -272,6 +262,6 @@ export function openBookmarkForm({ trigger, store, ctx, record, restoreFocus = n
     sheet: false,
     extra: { kind: "bookmark-form", stay: true },
   });
-  nameInput.focus({ preventScroll: true });
+  verseInput.focus({ preventScroll: true });
   return panel;
 }

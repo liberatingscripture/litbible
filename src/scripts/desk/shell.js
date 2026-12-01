@@ -126,7 +126,7 @@ async function start({ handOver }) {
   // back, so it starts before anything can write.
   if (store) createHistory({ store, ctx });
   // A note opens in the editor from the margin or the panel's list, and a
-  // bookmark in its own small form (its name, "Move as I read"; E9).
+  // bookmark in its own small form ("Move as I read"; E9).
   const edit = (record, trigger, restoreFocus = trigger) =>
     record.kind === "bookmark"
       ? openBookmarkForm({ trigger, store, ctx, record, restoreFocus })

@@ -12,13 +12,11 @@ import assert from "node:assert/strict";
 
 import { createRecord } from "../src/lib/desk-records.mjs";
 import {
-  BOOKMARK_NAME_MAX,
   DESK_PAGE,
   MAX_FOLLOWING,
   MOVE_EVERY_MS,
   PAUSE_EXPIRES_MS,
   canFollowMore,
-  cleanBookmarkName,
   followFlagFor,
   followMoveChanges,
   followStep,
@@ -39,23 +37,6 @@ const ctx = { now: "2026-10-12T12:00:00.000Z", client: "web/2026.10", contentVer
 let n = 0;
 const bookmark = (bookKey, chapter, verse, extra = {}) =>
   createRecord("bookmark", { bookKey, chapter, verse, endVerse: verse, ...extra }, { ...ctx, id: `b${++n}` });
-
-test("a bookmark name is tidied and cut, and an empty one is allowed", () => {
-  assert.equal(cleanBookmarkName("  Thursday   group \n"), "Thursday group");
-  assert.equal(cleanBookmarkName("x".repeat(100)).length, BOOKMARK_NAME_MAX);
-  assert.equal(cleanBookmarkName(null), "");
-  assert.equal(cleanBookmarkName("   "), "");
-});
-
-test("a bookmark name is cut by character, never through an emoji", () => {
-  const kept = cleanBookmarkName("x".repeat(39) + "😀");
-  assert.ok(kept.isWellFormed(), "no lone surrogate");
-  assert.equal(kept, "x".repeat(39) + "😀", "the emoji fits, so it is kept whole");
-  const dropped = cleanBookmarkName("x".repeat(40) + "😀");
-  assert.ok(dropped.isWellFormed(), "no lone surrogate");
-  assert.equal(dropped, "x".repeat(40), "the emoji past the limit is dropped whole");
-  assert.doesNotThrow(() => encodeURIComponent(dropped));
-});
 
 test("only a bookmark with follow: true moves", () => {
   const plain = bookmark("john", 3, 16);

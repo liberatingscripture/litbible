@@ -661,8 +661,9 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        E9; the longer account of each rule is its section "Bookmarks: the
        long account").
        **There is one feature, Bookmarks, and no Places** (BVJ, 2026-10-22). A `bookmark` record is
-       a verse, an optional `label` (up to 40 characters, not unique) and an
-       optional `follow: true` ("Move as I read"), **with two stamps beside
+       a verse and an optional `follow: true` ("Move as I read"; its name, a
+       `label`, left the format, BVJ, 2026-12-01, and one still on a record
+       is kept and shown nowhere), **with two stamps beside
        `modified`, `placedAt` for its place and `editedAt` for everything else**
        (`BOOKMARK_PLACE_FIELDS`; the merge takes each group from the copy whose
        stamp is newer, DI3-3), so a bookmark is written through `editRecord`,

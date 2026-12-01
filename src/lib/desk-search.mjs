@@ -105,7 +105,7 @@ function fieldsOf(record) {
     case "highlight":
       return [quote];
     case "bookmark":
-      return [record.label];
+      return [];
     case "place":
       return [record.name];
     case "footnotePin":

@@ -49,7 +49,6 @@ export function searchText(record, labels = new Map()) {
     record.body,
     record.note,
     record.name,
-    record.label,
     record.quote?.exact,
     record.footnote,
     record.targetTitle,

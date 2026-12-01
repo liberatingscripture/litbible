@@ -27,9 +27,8 @@ import { announce, showUndo } from "./undo-bar.js";
  * @param {{ record: object, move: () => Promise<boolean> }} about
  */
 export function showPausedBar({ record, move }) {
-  const name = record.label ? `“${record.label}”` : "Your bookmark";
   const where = `${bookKeyToLabel(record.bookKey)} ${record.chapter}:${record.verse}`;
-  showUndo(`${name} is staying at ${where} while you look around.`, move, { label: "Move it here" });
+  showUndo(`Your bookmark is staying at ${where} while you look around.`, move, { label: "Move it here" });
 }
 
 /**

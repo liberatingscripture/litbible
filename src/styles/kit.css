@@ -462,7 +462,7 @@
 
 /* ---------- Field ----------
    Its fill is the page's, so its edge is --field-border (3:1). */
-:is(.kit-field, :where(.greek-card__word, .signup input[type="email"], .searchbar__input, .searchbar__book, .searchbar__mode, .desk-pick__filter, .desk-bookmark-form__verse, .desk-bookmark-form__name, .desk-labels__input, .desk-np input[type="search"], .desk-np input[type="text"], .desk-np select, .desk-passage__field, .desk-editor__body, .desk-rich-link__field, .desk-sheet__minutes input, .desk-sheet__lines input, .desk-sheet__ref input, .desk-sheet__hint, .desk-sheet__hint-text)) {
+:is(.kit-field, :where(.greek-card__word, .signup input[type="email"], .searchbar__input, .searchbar__book, .searchbar__mode, .desk-pick__filter, .desk-bookmark-form__verse, .desk-labels__input, .desk-np input[type="search"], .desk-np input[type="text"], .desk-np select, .desk-passage__field, .desk-editor__body, .desk-rich-link__field, .desk-sheet__minutes input, .desk-sheet__lines input, .desk-sheet__ref input, .desk-sheet__hint, .desk-sheet__hint-text)) {
   border: 1px solid var(--field-border);
   border-radius: var(--radius-press);
   background: var(--color-page);
@@ -470,23 +470,23 @@
   font-family: var(--font-control);
 }
 
-:is(.kit-field, :where(.greek-card__word, .signup input[type="email"], .searchbar__input, .searchbar__book, .searchbar__mode, .desk-pick__filter, .desk-bookmark-form__verse, .desk-bookmark-form__name, .desk-labels__input, .desk-np input[type="search"], .desk-np input[type="text"], .desk-np select, .desk-passage__field, .desk-editor__body, .desk-rich-link__field, .desk-sheet__minutes input, .desk-sheet__lines input, .desk-sheet__ref input, .desk-sheet__hint, .desk-sheet__hint-text))::placeholder {
+:is(.kit-field, :where(.greek-card__word, .signup input[type="email"], .searchbar__input, .searchbar__book, .searchbar__mode, .desk-pick__filter, .desk-bookmark-form__verse, .desk-labels__input, .desk-np input[type="search"], .desk-np input[type="text"], .desk-np select, .desk-passage__field, .desk-editor__body, .desk-rich-link__field, .desk-sheet__minutes input, .desk-sheet__lines input, .desk-sheet__ref input, .desk-sheet__hint, .desk-sheet__hint-text))::placeholder {
   color: rgba(var(--color-text-rgb), var(--text-3-alpha));
   opacity: 1;
 }
 
 @media (hover: hover) {
-  :is(.kit-field, :where(.greek-card__word, .signup input[type="email"], .searchbar__input, .searchbar__book, .searchbar__mode, .desk-pick__filter, .desk-bookmark-form__verse, .desk-bookmark-form__name, .desk-labels__input, .desk-np input[type="search"], .desk-np input[type="text"], .desk-np select, .desk-passage__field, .desk-editor__body, .desk-rich-link__field, .desk-sheet__minutes input, .desk-sheet__lines input, .desk-sheet__ref input, .desk-sheet__hint, .desk-sheet__hint-text)):hover:not(:disabled, [aria-disabled="true"], [readonly], :focus) {
+  :is(.kit-field, :where(.greek-card__word, .signup input[type="email"], .searchbar__input, .searchbar__book, .searchbar__mode, .desk-pick__filter, .desk-bookmark-form__verse, .desk-labels__input, .desk-np input[type="search"], .desk-np input[type="text"], .desk-np select, .desk-passage__field, .desk-editor__body, .desk-rich-link__field, .desk-sheet__minutes input, .desk-sheet__lines input, .desk-sheet__ref input, .desk-sheet__hint, .desk-sheet__hint-text)):hover:not(:disabled, [aria-disabled="true"], [readonly], :focus) {
     border-color: rgba(var(--color-text-rgb), var(--text-2-alpha));
   }
 }
 
-:is(.kit-field, :where(.greek-card__word, .signup input[type="email"], .searchbar__input, .searchbar__book, .searchbar__mode, .desk-pick__filter, .desk-bookmark-form__verse, .desk-bookmark-form__name, .desk-labels__input, .desk-np input[type="search"], .desk-np input[type="text"], .desk-np select, .desk-passage__field, .desk-editor__body, .desk-rich-link__field, .desk-sheet__minutes input, .desk-sheet__lines input, .desk-sheet__ref input, .desk-sheet__hint, .desk-sheet__hint-text)):is(:disabled, [aria-disabled="true"], [readonly]) {
+:is(.kit-field, :where(.greek-card__word, .signup input[type="email"], .searchbar__input, .searchbar__book, .searchbar__mode, .desk-pick__filter, .desk-bookmark-form__verse, .desk-labels__input, .desk-np input[type="search"], .desk-np input[type="text"], .desk-np select, .desk-passage__field, .desk-editor__body, .desk-rich-link__field, .desk-sheet__minutes input, .desk-sheet__lines input, .desk-sheet__ref input, .desk-sheet__hint, .desk-sheet__hint-text)):is(:disabled, [aria-disabled="true"], [readonly]) {
   background: var(--color-tint);
   color: rgba(var(--color-text-rgb), var(--text-2-alpha));
 }
 
-:is(.kit-field, :where(.greek-card__word, .signup input[type="email"], .searchbar__input, .searchbar__book, .searchbar__mode, .desk-pick__filter, .desk-bookmark-form__verse, .desk-bookmark-form__name, .desk-labels__input, .desk-np input[type="search"], .desk-np input[type="text"], .desk-np select, .desk-passage__field, .desk-editor__body, .desk-rich-link__field, .desk-sheet__minutes input, .desk-sheet__lines input, .desk-sheet__ref input, .desk-sheet__hint, .desk-sheet__hint-text)):is(:disabled, [aria-disabled="true"]) {
+:is(.kit-field, :where(.greek-card__word, .signup input[type="email"], .searchbar__input, .searchbar__book, .searchbar__mode, .desk-pick__filter, .desk-bookmark-form__verse, .desk-labels__input, .desk-np input[type="search"], .desk-np input[type="text"], .desk-np select, .desk-passage__field, .desk-editor__body, .desk-rich-link__field, .desk-sheet__minutes input, .desk-sheet__lines input, .desk-sheet__ref input, .desk-sheet__hint, .desk-sheet__hint-text)):is(:disabled, [aria-disabled="true"]) {
   cursor: not-allowed;
 }
 

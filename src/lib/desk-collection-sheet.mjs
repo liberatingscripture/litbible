@@ -160,9 +160,8 @@ function listOf(words) {
 }
 
 /**
- * The line a bookmark's text part holds (decision 8): its name and its labels,
- * whichever it has. "Bookmark “Hope,” labeled Advent", "Bookmark “Hope”",
- * "Bookmark labeled Advent and Lent", or "" when it has neither. `labels` is
+ * The line a bookmark's text part holds (decision 8): its labels, when it has
+ * any. "Bookmark labeled Advent and Lent", or "" when it has none. `labels` is
  * labelMap's Map, or the records to make one from.
  *
  * @param {object} bookmark
@@ -170,14 +169,9 @@ function listOf(words) {
  * @returns {string}
  */
 export function bookmarkWords(bookmark, labels) {
-  const name = oneLine(bookmark?.label);
   const names = shownLabels(bookmark, labels ?? []).map((l) => oneLine(l.name)).filter(Boolean);
   const labeled = names.length ? `labeled ${listOf(names)}` : "";
-  if (!name) return labeled ? `Bookmark ${labeled}` : "";
-  if (!labeled) return `Bookmark “${name}”`;
-  // The comma goes inside the closing quote, unless the name ends in a mark of its own.
-  const lead = /[!?…]$/.test(name) ? name : `${name.replace(/[.,;:]$/, "")},`;
-  return `Bookmark “${lead}” ${labeled}`;
+  return labeled ? `Bookmark ${labeled}` : "";
 }
 
 /** The line a highlight's text part holds (decision 8): "Highlighted yellow", or "Highlighted" for a color the format doesn't know. */

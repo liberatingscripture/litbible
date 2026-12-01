@@ -409,8 +409,8 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
       return p;
     }
     if (r.kind === "footnotePin") return make("p", "desk-nb__words desk-nb__words--pin", r.footnote ?? "");
-    if (r.kind === "bookmark") return r.label ? make("p", "desk-nb__words desk-nb__words--bookmark", r.label) : null;
-    const text = r.label ?? r.name ?? r.body ?? r.title ?? r.quote?.exact;
+    if (r.kind === "bookmark") return null;
+    const text = r.name ?? r.body ?? r.title ?? r.quote?.exact;
     return typeof text === "string" && text ? make("p", "desk-nb__words", text) : null;
   }
 

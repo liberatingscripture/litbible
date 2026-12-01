@@ -279,7 +279,7 @@ export function createCollectionBeside({ store, ctx, paneId = "c", getCollection
     }
     const r = row.record;
     return JSON.stringify([
-      "r", r.id, r.kind, self, self ? null : r.title ?? null, r.body ?? null, r.marker ?? null, r.label ?? null,
+      "r", r.id, r.kind, self, self ? null : r.title ?? null, r.body ?? null, r.marker ?? null,
       r.color ?? null, r.quote?.exact ?? null, r.footnote ?? null, r.bookKey ?? null, r.chapter ?? null,
       r.verse ?? null, r.endVerse ?? null, ruleName(row),
     ]);
@@ -331,7 +331,6 @@ export function createCollectionBeside({ store, ctx, paneId = "c", getCollection
     else {
       ref = recordReference(r);
       kind = kindWords(r);
-      if (r.kind === "bookmark" && typeof r.label === "string" && r.label.trim()) kind = `${kind} “${r.label.trim()}”`;
     }
     const from = ruleName(row);
     if (from) kind = `${kind} · from ${from}`;

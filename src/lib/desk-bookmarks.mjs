@@ -1,8 +1,8 @@
 // src/lib/desk-bookmarks.mjs
 //
 // Bookmarks that move as the reader reads (STUDY-DESK.md E9, which took up
-// B1's places and ribbons, and audit C25): the rules behind a bookmark's name
-// and its "Move as I read" switch. Pure: no storage, no DOM, no clock of its
+// B1's places and ribbons, and audit C25): the rules behind a bookmark's
+// "Move as I read" switch. Pure: no storage, no DOM, no clock of its
 // own.
 //
 // There is one feature, Bookmarks. A bookmark (format kind 4) is a verse, an
@@ -42,9 +42,6 @@ export const FOLLOW_FLAG_KEY = "lit-desk-follow";
  */
 export const MAX_FOLLOWING = 6;
 
-/** The longest name a bookmark takes, in code points (an emoji counts once). */
-export const BOOKMARK_NAME_MAX = 40;
-
 /**
  * A followed bookmark is written at most this often, and only when the verse
  * changed. It was 4 seconds until E45 (BVJ, 2026-11-05: the mark lagged too far
@@ -53,30 +50,7 @@ export const BOOKMARK_NAME_MAX = 40;
  */
 export const MOVE_EVERY_MS = 2000;
 
-/* ── Naming and following ────────────────────────────────────────────── */
-
-/**
- * A bookmark's name as it is kept: whitespace tidied, cut at BOOKMARK_NAME_MAX
- * code points. The cut falls between graphemes, so an emoji sequence or a flag
- * at the limit is never split in two (GF8c-9); a grapheme that would take the
- * name past the limit goes whole. Empty is a bookmark with no name, which is
- * allowed; names are the reader's own words and need not differ.
- */
-export function cleanBookmarkName(raw) {
-  const tidy = String(raw ?? "")
-    .replace(/\s+/g, " ")
-    .trim();
-  const segments = new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(tidy);
-  let kept = "";
-  let count = 0;
-  for (const { segment } of segments) {
-    const n = Array.from(segment).length;
-    if (count + n > BOOKMARK_NAME_MAX) break;
-    kept += segment;
-    count += n;
-  }
-  return kept.trim();
-}
+/* ── Following ───────────────────────────────────────────────────────── */
 
 /** A bookmark with "Move as I read" on. */
 export function isFollowing(r) {
