@@ -292,27 +292,40 @@ const SAID = { note: "Note saved.", highlight: "Highlighted.", bookmark: "Bookma
  * and not declined. A note saved and a bookmark added bring no line of their
  * own (they are announced, BA18), so for them the reply is a line of its own.
  * Once a visit: the first write that isn't the first mark ends the watch.
+ * The write must be the one that made the mark (the store's entry, a mark
+ * it added): in a notebook already holding one, a pin, a label, or an edit
+ * made first in a visit is no first mark, and said "Note saved." for the
+ * mark it found.
  * @param {{ store: object | null }} options
  */
 export function replyAtFirstUse({ store }) {
   if (!store?.onEntry) return;
   let done = false;
-  store.onEntry(async () => {
+  store.onEntry(async (entry) => {
     if (done) return;
     done = true;
     if (!startHereShown(getTourRaw())) return;
+    const made = madeMark(entry);
+    if (!made) return;
     let marks = [];
     try {
       marks = (await store.all()).filter((r) => r && MARK_KINDS.includes(r.kind));
     } catch (_) {
       return;
     }
-    if (marks.length !== 1) return;
+    if (marks.length !== 1 || marks[0].id !== made.id) return;
     // After the action's own line is up: it comes once the write has been
     // awaited, a task after the entry is recorded.
     setTimeout(() => {
       const link = { label: NEW_HERE, href: tourHere(), open: () => requestTour() };
-      if (!addToBar(link)) showNotice(SAID[marks[0].kind] ?? "Saved in your notebook.", { link });
+      if (!addToBar(link)) showNotice(SAID[made.kind] ?? "Saved in your notebook.", { link });
     }, 0);
   });
+}
+
+/** The mark a write added (one with no record before it), or null. */
+function madeMark(entry) {
+  const after = entry?.after ?? [];
+  const i = after.findIndex((a, n) => a?.record && MARK_KINDS.includes(a.record.kind) && entry.before?.[n]?.record == null);
+  return i < 0 ? null : after[i].record;
 }

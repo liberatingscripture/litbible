@@ -433,11 +433,14 @@ test("a foot refresh overtaken by a newer one doesn't draw its older answer", as
 const barLinks = () => [...document.querySelectorAll(".desk-undo__link")].map((a) => a.textContent);
 const barText = () => document.querySelector(".desk-undo__text")?.textContent;
 
-/** The first write: the line the action brings is up, then the store reports the entry. */
+/** A store's entry for a write that added `record` (desk-history.mjs's shape). */
+const added = (record) => ({ before: [{ id: record.id, record: null }], after: [{ id: record.id, record }] });
+
+/** The first write: the line the action brings is up, then the store reports the entry, the last record added. */
 async function firstMark(store, records, { say = "Highlighted." } = {}) {
   store.records = records;
   showUndo(say, () => {});
-  await store.entry();
+  await store.entry(added(records.at(-1)));
   await settle(10);
 }
 
@@ -461,7 +464,7 @@ test("a first note or bookmark, which bring no line of their own, is answered wi
     hideUndo();
     const store = fakeStore({ records: [note(ago(0), kind)] });
     replyAtFirstUse({ store });
-    await store.entry();
+    await store.entry(added(store.records[0]));
     await settle(10);
     assert.equal(barShowing(), true, kind);
     assert.equal(barText(), said);
@@ -488,6 +491,29 @@ test("only the first mark counts: a write into a notebook that already holds mar
   hideUndo();
   await firstMark(store, [note(ago(0), "highlight")]);
   assert.deepEqual(barLinks(), []);
+});
+
+test("in a notebook holding one mark, a first write that makes none (a pin, an edit) is no first mark", async () => {
+  const old = note(ago(5), "note");
+  // A footnote pinned: the one mark is the note kept before, not this write's.
+  let store = fakeStore();
+  replyAtFirstUse({ store });
+  await firstMark(store, [old, note(ago(0), "pin")], { say: "Pinned." });
+  assert.deepEqual(barLinks(), []);
+  assert.equal(barText(), "Pinned.", "no “Note saved.” for the note it found");
+  // The one note edited: a record before the write, so nothing was made.
+  hideUndo();
+  store = fakeStore({ records: [old] });
+  replyAtFirstUse({ store });
+  await store.entry({ before: [{ id: old.id, record: old }], after: [{ id: old.id, record: { ...old, body: "more" } }] });
+  await settle(10);
+  assert.equal(barShowing(), false);
+  // A store that reports no entry is answered with nothing.
+  store = fakeStore({ records: [old] });
+  replyAtFirstUse({ store });
+  await store.entry();
+  await settle(10);
+  assert.equal(barShowing(), false);
 });
 
 test("a write that isn't a mark (a sheet, a label) is no first mark, though it ends the watch", async () => {
@@ -530,7 +556,7 @@ test("it adds nothing to a bar of choices, which has its own ×, and puts the re
   replyAtFirstUse({ store });
   store.records = [note(ago(0), "highlight")];
   showChoices("Choose one.", [{ label: "One", onPress: () => {} }]);
-  await store.entry();
+  await store.entry(added(store.records[0]));
   await settle(10);
   assert.equal(barText(), "Highlighted.", "the choices gave way to a line of the reply's own");
   assert.deepEqual(barLinks(), [NEW_HERE]);
