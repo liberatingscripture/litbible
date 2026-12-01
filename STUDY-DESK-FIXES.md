@@ -6194,10 +6194,13 @@ label stuff, it's still worth a discussion about improving the design.”
   later, from a row's "Label…" or in the Notebook. BDR's ask: if BVJ wants
   both, add labels to that first window; BDR needed no name. **Bookmark
   names go** (BVJ, 2026-12-01: remove them; Q413's (b) in #736's queue): a
-  bookmark is its verse, its labels, and "Move as I read." The format keeps
-  a bookmark's name in an optional `label` (`STUDY-DESK-FORMAT.md`,
-  `bookmark`), so whether that field leaves the format, and what the apps
-  do with names already written, is a question for BDR. Status: open.
+  bookmark is its verse, its labels, and "Move as I read." The apps have
+  done nothing with a bookmark's name (BVJ, 2026-12-01), so the name
+  leaves the format too: a bookmark's optional `label`
+  (`STUDY-DESK-FORMAT.md`, `bookmark`). **Labels in the bookmark's
+  window** (BVJ, 2026-12-01): the window a bookmark opens, made or edited,
+  holds its labels, and from there a label's bookmarks can be kept in a
+  collection (E239). Status: open.
 - **E238, wish: sort and filter in Notes.** BDR, 2026-12-01. As built, the
   chapter's Notes tab narrows nothing (Q402, following Checkpoint A), and
   the Notebook place filters by words, Kind, Color, and Label. Neither
@@ -6221,7 +6224,14 @@ label stuff, it's still worth a discussion about improving the design.”
   format leaves room for (`STUDY-DESK-FORMAT.md`, a `rule`'s `match`:
   “Version 1 matches by label only”). That it is built doesn't close this:
   BDR missed it, and asks how labels and collections could work together
-  better. Status: open, for BVJ.
+  better. **Going ahead with both** (BVJ, 2026-12-01; Q415's (a) and (b)
+  in #736's queue). The bookmark's window (E237) offers the rule for its
+  labels, as Manage labels… and a collection's Add already do. And a rule
+  can match a highlight's color or a note's type (its `marker`) as well
+  as a label,
+  which BVJ is fine with, though it hadn't been discussed. That second
+  part changes the format (a `rule`'s `match`), its merge vectors, and
+  both apps, so it goes to BDR too. Status: open.
 - **E240, wording: "Notebook" always capitalized.** BDR, 2026-12-01, asked
   before on 2026-11-29 (“Our style guide should always capitalize it as a
   distinct feature”; `STUDY-DESK-FOR-THE-APPS.md`). Today's rule (BA138,
