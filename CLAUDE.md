@@ -279,12 +279,12 @@ the sitemap filter live in `astro.config.mjs`.
   on every chapter loaded there, not only the page's own. Read View retired
   in Featherboa's Phase 4: `/read/<book>` forwards to the chapter's page
   with its anchor (`src/lib/read-view-retirement.mjs`). A reader sees "the
-  Read page"; Study's labels keep E130's "Scripture page(s)" until Phase 9
-  renames them (`test/featherboa-labels.test.js`), and Featherboa calls the
-  Study Desk "Study." Older records say "Chapter View" and "Read View"
-  (2026-09-30 to Phase 4), "Study View" (until 2026-11-02, still in
-  STUDY-DESK.md and FIXLIST.md), and "Reading View" or "Reading Mode"
-  (until 2026-09-30).
+  Read page," Study's labels included, and the Study Desk is "Study"
+  (`test/featherboa-labels.test.js` holds both). Older records say
+  "Scripture page(s)" (E130, 2026-11-12 to Featherboa's Phase 9),
+  "Chapter View" and "Read View" (2026-09-30 to Phase 4), "Study View"
+  (until 2026-11-02, still in STUDY-DESK.md and FIXLIST.md), and "Reading
+  View" or "Reading Mode" (until 2026-09-30).
 - **Release notes are automated** from pushes to `main`. To keep a publish
   out of the changelog (a typo fix, a mechanical pass), touch
   `src/data/release-notes-skip.md` in the same commit and log why there. The
@@ -348,7 +348,7 @@ Area files list their own key modules; these are the cross-cutting ones.
 | `STUDY-DESK.md`, `STUDY-DESK-FIXES.md`, `STUDY-DESK-FORMAT.md`, `STUDY-DESK-ENCRYPTION.md`, `STUDY-DESK-AUDIT-*.md` | The Study Desk's planning record, its Phase 5 log (E1 onward; new ones go here), its record format and encryption spec (shared with the apps) and its audits. Grep, never read whole |
 | `STUDY-DESK-LEGAL-RESEARCH.md` | Fable's research on the questions that would go to a lawyer (not legal advice), with one recommendation each. Read a question's section before writing the words of `/privacy` or `/terms/` it governs |
 | `API-2-FORMAT.md` | The content API, version 2, beside version 1; opens with the manifest rule that protects installed apps |
-| `SITE-FEATHERBOA.md`, `SITE-FEATHERBOA-BUILD.md` | Site Design: Featherboa, the next design, which replaces Site 2.0: BVJ's decisions as they are made, and what is open; then the plan for building it (order of work, checks, the questions' queue). Read the first before a design or font change |
+| `SITE-FEATHERBOA.md`, `SITE-FEATHERBOA-BUILD.md` | Site Design: Featherboa, the site's design (public with PR #736's merge), which replaced Site 2.0: BVJ's decisions, and what is open; then the plan it was built by (order of work, checks, the questions' queue). Read the first before a design or font change |
 | `FEATHERBOA-LEDGER.md` | Featherboa's build checklist: one row per decision in `SITE-FEATHERBOA.md`, with its phase, its check, and its state, and notes for later phases. The build keeps it current |
 | `SITE-2.0.md` | Site 2.0, the design Featherboa replaced (built behind a preview stamp, never launched, its code removed in Featherboa's Phase 0): the record of its plan and decisions, none of which carries over |
 | `IMAGE-CREDITS.md` | Source, creator and terms of every image by others; a new stock image gets a row |
