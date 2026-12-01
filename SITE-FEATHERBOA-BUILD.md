@@ -982,8 +982,8 @@ How a question waits. The run adds to it; BVJ answers at a checkpoint.
   answered all seven the same day, each entry ending with the answer, and
   the four were built. BVJ's own messages that day moved the apps' page
   under Read (Q417), opened Study's places at the title row (ST-78), and
-  named the chapter's list the Notebook tab, and This verse's section with
-  it (Q418, with one question still back).
+  named the chapter's list the Notebook tab, with This verse's section and
+  the tab's empty line (Q418).
   BDR's notes on Home are still to come.
 
 Entered before the run, from BVJ's answers:
@@ -5442,13 +5442,19 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   should change.” Built (c81a59fb): This verse's section is headed
   “Notebook,” and a verse with nothing kept says “Nothing kept on this
   verse.” beside its Note button; the tour's This verse step lists “what
-  you’ve kept on it” where it said “your notes.” **To answer:** the answer
-  named This verse's items, so the Notebook tab's own empty line is
+  you’ve kept on it” where it said “your notes.” Asked back: the answer
+  named This verse's items, so the Notebook tab's own empty line was
   unchanged: “No notes on John 3 yet. Select a verse number or any words,
-  then choose Note, Highlight, or Bookmark.” Claude's recommendation is to
+  then choose Note, Highlight, or Bookmark.” Claude's recommendation was to
   begin it “Nothing kept in John 3 yet.” and keep the rest, in the words
   the Notebook's own lines already use (“Nothing kept in John 3.” for a
   chapter it follows that holds none, and “Nothing kept yet.”).
+  **Answered** (BVJ, 2026-12-01): “Yes, change it.” Built (43c59aa3): a
+  chapter holding nothing says “Nothing kept in John 3 yet.” and the rest
+  as before, in the panel's Notebook tab and Study's, both from one
+  sentence, `chapterEmptyWords` in `desk-list-filters.mjs`. The lines
+  for an article and the glossary, which hold notes alone and are out of
+  version 1 (N11), say “No notes” still. Nothing to answer.
 
 ## Questions answered before the run
 
@@ -5710,10 +5716,10 @@ with its last commit when done; never delete a line.
   80a4e5df; the Notebook's sort and Notes' menus, 1b671696; “Notebook”
   capitalized, 14f1bb1b. BVJ's messages: the apps' page under Read, bf09f2de
   (Q417), Study's places opening at the title row, 6d02c0c3 (ST-78), and the
-  Notebook tab, 66226cb9, and This verse's section with it, c81a59fb (Q418).
-  Sections C and D approved, and the four that waited on the answer built:
-  Q261, 41a896d6; Q223, c4736b9f; Q239, dbe59e6b; Q332's arrival tint,
-  83002a2c
+  Notebook tab, 66226cb9, with This verse's section, c81a59fb, and the
+  tab's empty line, 43c59aa3 (Q418). Sections C and D approved, and the four
+  that waited on the answer built: Q261, 41a896d6; Q223, c4736b9f; Q239,
+  dbe59e6b; Q332's arrival tint, 83002a2c
 
 **Baselines** (Phase 0), from a build of `main` at `18166ff7`, gzip at
 level 9, a page counting its HTML, its stylesheets, and the scripts it loads
