@@ -458,6 +458,11 @@ test("it folds and opens on the page's word; a menu open closes only when the fo
   assert.equal(side.newButton.getAttribute("aria-expanded"), "false");
   assert.ok(side.el.classList.contains("desk-side--folded"));
   for (const r of side.el.querySelectorAll(".desk-side__place")) assert.ok(r.querySelector(".desk-side__word").textContent, "each icon keeps its word");
+  // New… and Help fold to an icon over their words too (SD-46; Help's, Q273).
+  for (const [b, name] of [[side.newButton, "new"], [side.helpButton, "help"]]) {
+    assert.ok(b.querySelector(`.icon[data-icon="${name}"]`), `${name} has its icon`);
+    assert.ok(b.querySelector(".desk-side__word").textContent, `${name} keeps its word`);
+  }
   side.destroy();
 });
 

@@ -311,7 +311,7 @@ export function createSidebar({ store = null, startTour = () => {}, onPlace = nu
   const foot = make("div", "desk-side__foot");
   const commands = make("div", "desk-side__commands");
   const newButton = menuButton("New…", "new", "desk-side__new", "new");
-  const helpButton = menuButton("Help", null, "desk-side__help", "help");
+  const helpButton = menuButton("Help", "help", "desk-side__help", "help");
   commands.append(newButton, helpButton);
   foot.append(commands);
   const word = String(stage ?? "").trim();
