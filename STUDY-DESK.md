@@ -6815,7 +6815,8 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      foot of Study's sidebar), or is emptied if no beta stage is left ("The
      announcement" above); with no stage the feedback line must read “Send
      feedback” (`FEEDBACK_LABEL`; Featherboa's Q261). **Built**
-     (9a2057bc): “beta.”
+     (9a2057bc): “beta,” and an empty stage now reads “Send feedback” in
+     Help, the Notebook's menu, and the help page (`feedbackLabel`, Q261).
    - The pre-paint stamp stops requiring the preview on a computer (phones
      and tablets stay without Study); `?desk=on`, `?desk=off` and
      `lit-desk-preview` retire, and `/privacy` drops the key. There is no

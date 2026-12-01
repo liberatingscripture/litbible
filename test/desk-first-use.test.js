@@ -12,7 +12,7 @@ import {
   DESK_TOUR_KEY, SHEET_TOUR_KEY, SHEET_TOUR_LINK, SHEET_TOUR_PARTS, SHEET_TOUR_STEPS,
   TOUR_KEY, TOUR_LINK, TOUR_PARTS, TOUR_STEPS,
   BACK_UP, KEPT_HERE, KEPT_LINKED, NEW_HERE, SHOW_ME_HOW, START_HERE,
-  FEEDBACK_HREF, FEEDBACK_LABEL, agoPhrase, backupDue, daysSince, footLine, isDesktopSafari, parseTourState, planTour, readLastExport,
+  FEEDBACK_HREF, FEEDBACK_LABEL, feedbackLabel, agoPhrase, backupDue, daysSince, footLine, isDesktopSafari, parseTourState, planTour, readLastExport,
   savedLine, startHereShown, stepBody, withNever, withSeen,
   FIRST_VISIT, notebookEmpty,
 } from "../src/lib/desk-first-use.mjs";
@@ -426,6 +426,11 @@ test("the feedback invitation names the stage and opens the contact form about t
   // computer with Featherboa (Phase 14). The label comes off when the apps sync.
   assert.equal(DESK_STAGE, "beta", "the stage is this one constant");
   assert.equal(FEEDBACK_LABEL, `Send feedback on the ${DESK_STAGE}`);
+  assert.equal(FEEDBACK_LABEL, feedbackLabel(DESK_STAGE));
+  // When the label comes off, the line says only what it does (queue Q261).
+  assert.equal(feedbackLabel(""), "Send feedback");
+  assert.equal(feedbackLabel("  "), "Send feedback", "spaces are no stage, as the badge reads them");
+  assert.equal(feedbackLabel("preview"), "Send feedback on the preview");
   assert.ok(FEEDBACK_HREF.startsWith(CONTACT_HREF));
   assert.equal(new URL(FEEDBACK_HREF, "https://litbible.net").searchParams.get("about"), "study-desk");
 });

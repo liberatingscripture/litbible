@@ -53,7 +53,7 @@ import { sheetName, sortSheets } from "../../lib/desk-sheet-passages.mjs";
 import { isOwnTemplate } from "../../lib/desk-sheets.mjs";
 import { collectionName } from "../../lib/desk-collections.mjs";
 import {
-  DESK_STAGE, DESK_TOUR_KEY, DESK_TOUR_STEPS, FEEDBACK_HREF, FEEDBACK_LABEL, HELP_HREF, notebookEmpty,
+  DESK_STAGE, DESK_TOUR_KEY, DESK_TOUR_STEPS, FEEDBACK_HREF, feedbackLabel, HELP_HREF, notebookEmpty,
 } from "../../lib/desk-first-use.mjs";
 import { iconNode } from "../../lib/icons.mjs";
 import { placeAddress, samePlace } from "../../lib/desk-study.mjs";
@@ -145,8 +145,8 @@ const PLACES = Object.freeze([
  *   on any place's row (a list's too, and a recent sheet or collection), with
  *   that place (`{ kind }` or `{ kind, id }`), and the page isn't loaded;
  *   without it those rows are plain links; `onNew` is New… 's New sheet… or
- *   New collection…; `stage` is the badge's (DESK_STAGE unless a test gives
- *   another).
+ *   New collection…; `stage` is the badge's and the feedback line's
+ *   (DESK_STAGE unless a test gives another).
  * @returns {{ el: HTMLElement, helpButton: HTMLButtonElement, newButton: HTMLButtonElement,
  *   update: (o: { passage?: string | null, folded?: boolean,
  *     open?: { kind: string, id?: string } }) => void,
@@ -415,7 +415,7 @@ export function createSidebar({ store = null, startTour = () => {}, onPlace = nu
           startTour();
         },
       },
-      away(FEEDBACK_LABEL, "feedback", FEEDBACK_HREF),
+      away(feedbackLabel(stage), "feedback", FEEDBACK_HREF),
     ]),
   );
 

@@ -580,6 +580,12 @@ test("the stage badge says DESK_STAGE once, in the foot, and is not drawn for an
   assert.deepEqual(badge("preview"), { text: "Study is in Preview", word: "Preview", inFoot: true });
   assert.deepEqual(badge("beta"), { text: "Study is in Beta", word: "Beta", inFoot: true });
   assert.equal(badge(""), null, "nothing for an empty stage");
+  // Help's feedback line follows the stage: none, and it says only what it does (queue Q261).
+  const bare = createSidebar({ store: null, stage: "" });
+  bare.helpButton.click();
+  assert.equal(label(lines(openMenus()[0]).at(-1)), "Send feedback");
+  bare.closeMenu();
+  bare.destroy();
   assert.equal(badge("  "), null);
   assert.equal(Boolean(badge()), Boolean(DESK_STAGE.trim()), "the default is DESK_STAGE's");
   if (DESK_STAGE.trim()) assert.equal(badge().word.toLowerCase(), DESK_STAGE.trim().toLowerCase());

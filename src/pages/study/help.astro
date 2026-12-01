@@ -123,6 +123,10 @@ const parts = [
     topics: [],
   },
 ];
+
+// "Send feedback"'s first words: the stage while Study has one (queue Q261).
+const stage = DESK_STAGE.trim();
+const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
 ---
 
 <Layout
@@ -1788,7 +1792,7 @@ const parts = [
           <section class="nbhelp__part" aria-labelledby="missing">
             <h2 id="missing">Send feedback</h2>
             <p>
-              Study is in {DESK_STAGE}, and the site deliberately doesn’t
+              {feedbackLead} deliberately doesn’t
               measure who uses what, so we only hear what you tell us. If
               something is broken, confusing, or missing,
               <a href={FEEDBACK_HREF} target="_blank" rel="noopener noreferrer">{FEEDBACK_LABEL.toLowerCase()}</a>

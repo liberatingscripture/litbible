@@ -48,8 +48,17 @@ export const DESK_STAGE = "beta";
 /** The contact form, opened about the Study Desk (it starts the message for the sender). */
 export const FEEDBACK_HREF = `${CONTACT_HREF}?about=study-desk`;
 
-/** The invitation's words, the same in Study's Help (the sidebar's foot) and the help page. */
-export const FEEDBACK_LABEL = `Send feedback on the ${DESK_STAGE}`;
+/**
+ * The invitation's words, the same in Study's Help (the sidebar's foot), the
+ * Notebook's title menu, and the help page: "Send feedback on the beta" while
+ * there is a stage, and "Send feedback" once the label comes off (queue Q261).
+ * A stage of spaces is none, as the sidebar's badge reads it.
+ */
+export const feedbackLabel = (stage = DESK_STAGE) => {
+  const word = String(stage ?? "").trim();
+  return word ? `Send feedback on the ${word}` : "Send feedback";
+};
+export const FEEDBACK_LABEL = feedbackLabel(DESK_STAGE);
 
 /** The start of the notebook tour from a chapter page: `?desk-tour` starts it after load. */
 export const TOUR_LINK = "/john-3/?desk-tour";
