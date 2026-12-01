@@ -21,6 +21,13 @@ introductions. No front-end
 framework — interactivity is plain JavaScript layered on as progressive
 enhancement, so the site works fully with JavaScript disabled.
 
+On a computer the site also carries **Study** (called the Study Desk in the
+code and its records): a reader's workspace beside the text, with notes,
+highlights, bookmarks, pinned footnotes, the Greek behind each verse, sheets
+for leading a group (on screen, on paper, or as slides), and collections,
+all kept in the reader's own browser. Phones and tablets get the free apps
+instead. Its rules start in `src/scripts/desk/CLAUDE.md`.
+
 ## Getting started
 
 You'll need [Node.js](https://nodejs.org) at or above the floor in
@@ -46,11 +53,11 @@ npm run dev        # start the dev server at http://localhost:4321
 | `npm run fix:chapters` | Auto-fix chapter JSON formatting |
 | `npm run import:chapter` | Build chapter JSON from a Word master (see below) |
 | `npm test` | Run the unit test suite |
-| `npm run test:desk` | Run only the Study Desk's tests, for a faster loop while working on it |
+| `npm run test:desk` | Run only Study's tests, for a faster loop while working on it |
 | `npm run check:links` | Verify every internal link in a production build resolves |
 | `npm run build:favicons` | Regenerate the favicon and app-icon set from the emblem SVGs (only needed when the logo changes) |
 | `npm run build:apps-qr` | Regenerate the QR code the app announcement shows on a computer (only needed if its address changes) |
-| `npm run build:greek` | Regenerate the Study Desk's Greek tab data in `public/greek/` from Greek source clones kept outside the repo (see `public/greek/CLAUDE.md`) |
+| `npm run build:greek` | Regenerate the data for Study's Greek tab in `public/greek/` from Greek source clones kept outside the repo (see `public/greek/CLAUDE.md`) |
 | `npm run build:alignment` | Rescan the text for glossary-term renderings (only needed when the text or the glossary changes) |
 | `npm run review:alignment` | Open the local review tool for that dataset (see below) |
 | `npm run audit:alignment` | Check that reviewed alignment records still match the text (run after editing chapters) |
@@ -91,7 +98,7 @@ src/
 scripts/           # Build & validation scripts (Node.js)
 public/            # Static assets + generated output (API, search index)
 workers/           # Cloudflare Workers, each deployed separately: the contact + app-support
-                   #   forms, the Study Desk's notebook sync service (a preview so far), and
+                   #   forms, Study's notebook sync service (not open to readers yet), and
                    #   the counter for the content security policy's reports
 ```
 
