@@ -1219,10 +1219,9 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
           rows the desk adds match the rows around them. The Display tray and
           tooltips are the site's too, at their own size.
        5. **Larger words must never push a control out of a fixed width.**
-          The panel is 280 to 440px whatever the size, so its header's name
-          and badge share one clipped row (`.desk-panel__name`): the badge
-          wraps out of sight whole, and the title's menu and the
-          minimize button stay. Its tabs wrap to more rows, and a `.desk-seg`
+          The panel is 280 to 440px whatever the size, so its title is
+          clipped (`.desk-panel__name`, no stage badge, NX-24) and the
+          minimize button stays. Its tabs wrap to more rows, and a `.desk-seg`
           pill stacks its choices. The 280px pane floor is unchanged, a
           row's tabs folding into "N more" first. Check a new row of controls at Extra large in OpenDyslexic at
           280px.

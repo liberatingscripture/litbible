@@ -129,24 +129,19 @@ html[data-desk-panes] .desk-panel__collapse {
   display: none;
 }
 
-/* The title and its badge share what the minimize button leaves. The panel's
-   words follow the Display tray's text size (E109), so the row can ask for
-   more than a narrow panel has, sooner still in OpenDyslexic. Then the badge
-   wraps to a second line, which the row's height clips: it goes whole, the
-   title stays where it was (and is cut short only if it alone can't fit), and
+/* The title takes what the minimize button leaves (no stage badge beside
+   it: Study's sidebar shows that, NX-24). The panel's words follow the
+   Display tray's text size (E109), so the title can ask for more than a
+   narrow panel has, sooner still in OpenDyslexic: then it is cut short, and
    the minimize button never leaves the panel. The row is the buttons'
-   height. Its clip leaves room around them for the focus ring (2px, 2px off
-   the control, global.css), which it would otherwise cut to a sliver beside
-   the badge, and the margin gives that room back, so nothing moves; the
-   badge's second line starts past the clip, so it still goes whole. */
+   height. Its clip leaves room around the title's button for the focus ring
+   (2px, 2px off the control, global.css), which it would otherwise cut to a
+   sliver, and the margin gives that room back, so nothing moves. */
 .desk-panel__name {
   --ring-room: calc(var(--focus-width, 2px) + var(--focus-offset, 2px));
   display: flex;
   flex: 1 1 0;
-  flex-wrap: wrap;
   align-items: center;
-  align-content: flex-start;
-  gap: var(--space-2);
   min-width: 0;
   height: calc(var(--target) + 2 * var(--ring-room));
   margin: calc(-1 * var(--ring-room));
@@ -176,17 +171,6 @@ html[data-desk-panes] .desk-panel__collapse {
   text-overflow: ellipsis;
   font-family: var(--font-display);
   font-weight: 500;
-}
-
-.desk-panel__badge {
-  padding: 0 var(--space-2);
-  border: 1px solid rgba(var(--ink-rgb), 0.3);
-  border-radius: var(--radius-press);
-  color: rgba(var(--ink-rgb), var(--text-2-alpha));
-  font-size: calc(var(--size-small-label) * var(--desk-ui, 1));
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 /* The title's menu (notebook-menu.js): the kit's menu, a float of kit rows

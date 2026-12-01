@@ -183,8 +183,8 @@
   padding: 0 var(--space-2);
 }
 
-/* The stage in words, as the Notebook panel drew it (desk.css,
-   .desk-panel__badge). */
+/* The stage in words, Study's one badge (NX-24): the Notebook panel beside
+   a chapter draws none. */
 .desk-side__badge {
   display: inline-block;
   padding: 0 var(--space-2);

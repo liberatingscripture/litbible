@@ -79,7 +79,7 @@ import { createMineTab } from "./tab-mine.js";
 import { createFootnotesTab } from "./tab-footnotes.js";
 import { notebookTab } from "./notebook-tab.js";
 import { createNotebookMenu } from "./notebook-menu.js";
-import { DESK_STAGE, SHOW_ME_HOW } from "../../lib/desk-first-use.mjs";
+import { SHOW_ME_HOW } from "../../lib/desk-first-use.mjs";
 import { greekWordHref } from "../../lib/greek-detect.mjs";
 import { icon } from "../../lib/icons.mjs";
 import { escapeHtml } from "./dom.js";
@@ -263,13 +263,12 @@ export function createPanel({ store, storeError, onEdit = null, onAddNote = null
   ];
   const withRow = TABS.length > 1;
 
-  const stage = `${DESK_STAGE.charAt(0).toUpperCase()}${DESK_STAGE.slice(1)}`;
+  // No stage badge: Study's sidebar shows it, once (NX-24, Q266).
   panel.innerHTML = `
     <div class="desk-panel__head">
       <div class="desk-panel__name">
         <h2 class="desk-panel__title" id="deskPanelTitle"><button type="button" class="kit-btn kit-btn--plain desk-panel__title-button"
           aria-haspopup="menu" aria-expanded="false" aria-controls="deskPanelMenu"><span class="desk-panel__title-text">Notebook</span>${icon("down", { size: 16 })}</button></h2>
-        <span class="desk-panel__badge">${stage}</span>
       </div>
       <button type="button" class="kit-icon desk-panel__collapse" aria-label="Minimize the Notebook">${icon("forward")}</button>
     </div>

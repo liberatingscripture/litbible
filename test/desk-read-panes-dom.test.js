@@ -80,6 +80,12 @@ test("beside the text the Notebook is the right pane: open from the start, with 
   for (const k of ["lit-desk-panel", "lit-desk-min", "lit-desk-start"]) assert.equal(localStorage.getItem(k), null, k);
 });
 
+test("the Notebook pane draws no stage badge: Study's sidebar shows it, once (NX-24, Q266)", () => {
+  assert.ok(!el.querySelector(".desk-panel__badge"), "no badge element");
+  const head = el.querySelector(".desk-panel__head").textContent;
+  assert.ok(!/\b(beta|preview)\b/i.test(head), `the head says only its title: ${head.trim()}`);
+});
+
 test("beside the text nothing folds it: its minimize, Escape, the Notebook button, or Your marks off", () => {
   el.querySelector(".desk-panel__collapse").click();
   assert.equal(panel.isOpen(), true, "its minimize does nothing (and desk.css hides it here)");
