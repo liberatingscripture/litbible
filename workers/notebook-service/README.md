@@ -449,9 +449,12 @@ Services ID
 was temporary** (BVJ, 2026-11-27): its text reached a conversation with an
 assistant when the file was attached by mistake. **BDR's second key replaced
 it on 2026-11-30** (`APPLE_KEY_ID` `GAFMB7BPZC`, by `RUNBOOK.md`, (5)), and
-the first, `AFNXV8W456`, is BDR's to revoke. Whether the second key is the
-one production takes is BVJ's to say (`STUDY-DESK-FOR-THE-APPS.md`, the
-entry of 2026-11-30 on the new key).
+the first, `AFNXV8W456`, is BDR's to revoke. **Production takes the second
+key too** (BVJ, 2026-11-30: “It's good to keep”), though part of one line
+of it showed in a conversation while it was set: 12 of its 32 secret
+bytes, which leaves the rest far out of reach and testable only against
+Apple (`STUDY-DESK-FOR-THE-APPS.md`, the entry of 2026-11-30 on the new
+key).
 Apple's server-to-server notifications are still not built (the spec's "Still
 open," 73).
 
@@ -1041,8 +1044,8 @@ Nothing below changes a request that exists; each adds beside it.
 - **Apple is on in the preview for the iOS app (2026-11-27), and Google is
   off** until BDR's identifiers are configured ("Apple and Google" above).
   The first real sign-in with each is owed; for Apple, BDR's test from the
-  app is it. The preview's Apple key was replaced on 2026-11-30; whether
-  production takes it is open ("Apple and Google" above).
+  app is it. The preview's Apple key was replaced on 2026-11-30, and
+  production takes the same one ("Apple and Google" above).
 - **No real passkey has met the service** ("Passkeys" above).
 - The preview's way in stays for the apps' sessions and automated tests. It
   stays off in production.
