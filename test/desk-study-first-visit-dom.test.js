@@ -93,6 +93,9 @@ beforeEach(async () => {
 
 const first = () => document.querySelector(".desk-first");
 const startHere = () => document.querySelector(".desk-side__start");
+// There once the sidebar has read the notebook: that read alone writes the Notebook row's count (here
+// none), in the same step that settles Start here.
+const sidebarRead = () => document.querySelector('.desk-side__place[data-place="notebook"] .desk-side__aside[data-text]');
 const own = () => document.querySelector(".desk-ws__panes > .desk-pane--own");
 const lead = () => document.querySelector(".desk-ws__panes > .desk-pane");
 
@@ -104,6 +107,8 @@ test("a new reader's Study: Notes is the empty state, first in its tab, and Star
   assert.equal(tab.querySelector(".desk-mine__head").hidden, true);
   assert.equal(tab.querySelector(".desk-panel__empty").hidden, true);
   assert.equal(first().querySelector(".desk-first__title").textContent, "Your notebook is empty, and it is yours");
+  // The sidebar reads the notebook apart from the Notes tab, and Start here is hidden until it has.
+  await until(sidebarRead, 4000, "the sidebar's read of the notebook");
   assert.equal(startHere().hidden, true, "one “Take the tour” at a time");
   // Nothing offers the tour unasked (NX-18): no window over the panes, however long the page waits.
   await settle(1500);
