@@ -6868,7 +6868,8 @@ be revisited for version 2.
   minutes and blanks along, can repeat a passage, can pass the 300-part
   limit, and doesn't follow later edits to the original.
 - **Notes, bookmarks, and highlights on the Greek text, and Greek passages
-  in collections**: version 2 (BVJ, 2026-11-21). Today a reader's notes, bookmarks and highlights are made on
+  in collections and on sheets**: version 2 (BVJ, 2026-11-21; sheets
+  2026-11-30). Today a reader's notes, bookmarks and highlights are made on
   the LIT's text; the Greek tab and pane show the SBLGNT but take none of
   them. Claude's reading, for BVJ to change:
     - It continues 1g's "Notes on the Greek": the Greek pane itself is
@@ -6886,7 +6887,8 @@ be revisited for version 2.
       6). John 7:53–8:11 and Romans 16:25–27 need the source label that 1g
       records.
     - **Greek passages in collections** moved here from E217 (BVJ,
-      2026-11-21: sheets stay in Phase 5, collections are version 2). A
+      2026-11-21: sheets stay in Phase 5, collections are version 2;
+      sheets followed on 2026-11-30, below). A
       collection's “Passage…” member is the LIT's whole verses, so the
       Greek needs a member type or a flag on it: a change to the collection
       record (kind 12) in STUDY-DESK-FORMAT.md, which BDR's Claude reviews
@@ -6896,8 +6898,10 @@ be revisited for version 2.
       which leans on E217's sheet part, so E217 comes first; and where it is
       added from (the Greek tab's selection and verse menu, and Add ▾'s
       “Passage…”).
-    - E217, the Phase 5 task that puts Greek passages on sheets, holds
-      whole verses and probably needs none of the word anchors above.
+    - **Greek passages on sheets** (E217) followed on 2026-11-30 (BVJ:
+      “I think the Greek on sheets can wait until V2”), so both halves are here. It holds whole verses
+      and probably needs none of the word anchors above; its questions are
+      in E217 (`STUDY-DESK-FIXES.md`).
     - **A smaller form of the notes part may come into version 1** (BVJ,
       2026-11-23; not yet decided): a note started from the Greek tab or
       pane is an ordinary note on its verse, with the selected Greek put

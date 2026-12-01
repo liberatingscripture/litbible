@@ -5747,8 +5747,10 @@ wording (E202).
   as whole verses. The Greek reaches a sheet only two ways: pasted from the
   Greek tab, as plain text (E54), and as the verses a Greek search found,
   which go on as LIT verses (E165, E166). Neither puts the SBLGNT's text of
-  a passage on a sheet. Status: open, for sheets alone, and still wanted
-  with Featherboa (BVJ, 2026-11-30). **Questions to
+  a passage on a sheet. Status: **moved to version 2** (BVJ, 2026-11-30:
+  “I think the Greek on sheets can wait until V2”), joining its collections half in STUDY-DESK.md's
+  “Version 2: deferred and shelved.” The questions below go with it.
+  **Questions to
   settle when it is picked up**, as prompts and not findings:
   - **What a Greek passage is.** A choice on the passage part (the LIT, the
     Greek, or both) or a part of its own. Either changes the sheet format
@@ -5917,7 +5919,8 @@ wording (E202).
   in Fraunces and its text in Source Sans 3, with no choice, and Style's
   fonts (Source Sans 3, Literata, Fraunces, and Atkinson Next) reach only
   what the leader types (`SITE-FEATHERBOA.md`, "Sheets"), so this is not
-  covered. Its paper now follows the screen, which knowingly reverses E222
+  covered. Featherboa's build (PR #736) takes it after Study's opening
+  commit. Its paper now follows the screen, which knowingly reverses E222
   ("Type"), so the questions above about what still names Fraunces are
   settled by that; the rest stand, with Featherboa's list as the choices.
   Status: open, deferred.
@@ -5953,7 +5956,8 @@ wording (E202).
   `Layout.astro`; and that `src/styles/CLAUDE.md`'s manifest note is updated
   in the same change to say there are two and why, and `public/CLAUDE.md` if
   anything there changes. **Still wanted with Featherboa** (BVJ,
-  2026-11-30). Status: open.
+  2026-11-30); Featherboa's build (PR #736) takes it after Study's opening
+  commit. Status: open.
 - **E226, bug: the site's menu button disappears on /desk between 760px and
   1100px.** BVJ, 2026-11-22, found while looking at the installed window
   (about 900px wide): the button that opens the side tray menu is there at
