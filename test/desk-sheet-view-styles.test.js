@@ -58,9 +58,8 @@ test("LG8-10: a sheet's text, its buttons and the highlight tints are styled in 
     [".desk-rich {", /^\.desk-rich \{/m],
     ["a named color", /\[data-color="red"\] \{/],
     ["a background", /\[data-mark="yellow"\] \{/],
-    // TY-11: a sheet's serif is Literata on a phone's shared sheet too.
-    ["the serif's rule", /\[data-font="serif"\] \{/],
-    ["Literata's faces", /font-family: "Literata Variable";/],
+    // A sheet's headings' face reaches a phone's shared sheet too (Q391).
+    ["the headings' face's rule", /\[data-font="display"\] \{/],
     [".desk-sheet__btn {", /^\.desk-sheet__btn \{/m],
     ["--desk-rich-red", /--desk-rich-red:/],
     ["--desk-hl-yellow", /--desk-hl-yellow:/],
@@ -77,7 +76,7 @@ test("LG8-10: a sheet's text, its buttons and the highlight tints are styled in 
 // and of Study's only desk-sheet-view.css. So a class the viewer draws that
 // one of Study's sheets styles must be styled in one of the phone's too, or
 // the phone draws it bare: its page rules go in pages/sheets-page.css, and
-// what it borrows from Study (a sheet's formatted words, Literata) in
+// what it borrows from Study (a sheet's formatted words) in
 // desk-sheet-view.css. Drawn as sheet-share-gate.js draws it, with words in
 // every style a sheet can set.
 
@@ -100,7 +99,7 @@ test("SH-46: every class the phone's viewer draws that Study's stylesheets style
   const words = [
     "<h2>Opening</h2>",
     '<p><strong>Bold</strong>, <em>italic</em>, <u>under</u>, <s>struck</s>, <a href="https://litbible.net/john-3/">a link</a>, John 3:16, ',
-    '<span data-font="serif">Literata</span>, <span data-font="display">Fraunces</span>, <span data-font="atkinson">Atkinson</span>, ',
+    '<span data-font="display">Heading</span>, ',
     '<span data-size="small">small</span>, <span data-size="large">large</span>, <span data-color="red">red</span>, <span data-mark="yellow">marked</span>.</p>',
     "<ul><li>One</li></ul><ol><li>Two</li></ol><blockquote><p>Quoted</p></blockquote><hr>",
   ].join("");
@@ -142,6 +141,6 @@ test("SH-46: every class the phone's viewer draws that Study's stylesheets style
   const set = [...box.querySelectorAll(".desk-rich span")].flatMap((el) =>
     ["font", "size", "color", "mark"].filter((k) => el.dataset[k]).map((k) => `[data-${k}="${el.dataset[k]}"]`),
   );
-  assert.equal(set.length, 7, `every styled span reached the paper: ${set.join(" ")}`);
+  assert.equal(set.length, 5, `every styled span reached the paper: ${set.join(" ")}`);
   for (const attr of set) assert.ok(view.includes(attr), `${attr} has its look in desk-sheet-view.css`);
 });

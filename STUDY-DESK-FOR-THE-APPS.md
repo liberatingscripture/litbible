@@ -662,6 +662,37 @@ because nothing carried them there. This file is what carries them now.
 
 ## The list
 
+### 2026-11-30, a sheet's fonts: `display` is the one name left
+
+**A sheet's `data-font` now takes one name, `display`** (Fraunces, the
+headings' face), with no attribute the default (Source Sans 3, the text's
+face) (`STUDY-DESK-FORMAT.md`, “Formatted text,” the set and its table).
+Four names left the set before any app read a sheet: `sans` and
+`handwriting`, since their faces (Inter and Playpen Sans) left the
+website (BVJ, 2026-11-26: “The apps haven't built anything with sheets
+yet, so no need to keep anything for the apps' sake”), then `serif` and
+`atkinson`, so that every face on a sheet is one of the two the sheet
+already uses for its own words and headings (BVJ, 2026-11-30: “It doesn't
+make sense to have the fonts mismatched”; `SITE-FEATHERBOA.md`,
+“Sheets”). The website's Style menu names the two by their jobs, “Body
+text” and “Heading.” Both are calls BVJ made without BDR, so **for BDR to
+confirm**.
+
+- **What an app does when it builds sheets**: its sanitizer keeps
+  `data-font` only with `display`, and drops any other value, as it does
+  any value outside a list. A span the website's preview stored with
+  another name then shows in the default face, and the sheet's next edit
+  writes it without. `sheetFormat` stays 1: what the website writes now
+  is canonical under the old sets too.
+- **The faces in the format's table are the website's** (the default is
+  Source Sans 3, `display` Fraunces); the format stores the names alone,
+  so an app shows and prints a sheet as the website does with two faces.
+  The website's paper, Copy, saved files, and slides name Source Sans 3
+  for the words and Fraunces for headings and titles, where they named
+  Crimson Text and Inter.
+- **If an app wants a name back**, say so under “Waiting to hear from
+  the apps”: the set can grow again (`sheetFormat` 2).
+
 ### 2026-11-30, the preview's Apple key is BDR's new one
 
 **BVJ set BDR's second Sign in with Apple key on the preview** (ask 12,
@@ -2403,32 +2434,6 @@ app sections of `/privacy` follow from that table (ask 21.2; step SK5).
 **Next**: the reference and vectors version 5 (step SK2), in a pull
 request of its own. The spec's “The test vectors” says what version 5
 will add.
-
-### 2026-11-29, a sheet's fonts: `sans` and `handwriting` leave the format
-
-**A sheet's `data-font` now takes three names**: `serif`, `display`, and
-`atkinson`, with no attribute the default (`STUDY-DESK-FORMAT.md`,
-“Formatted text,” the set and its table). `sans` and `handwriting` left
-it, since their faces (Inter and Playpen Sans) left the website (BVJ,
-2026-11-26: “The apps haven't built anything with sheets yet, so no need
-to keep anything for the apps' sake”; `SITE-FEATHERBOA.md`, “Sheets”). It
-is the one time the set has shrunk, a call BVJ made without BDR, so **for
-BDR to confirm**.
-
-- **What an app does when it builds sheets**: its sanitizer keeps
-  `data-font` only with one of the three, and drops any other value, as
-  it does any value outside a list. A span the website's preview stored
-  with `sans` or `handwriting` then shows in the default face, and the
-  sheet's next edit writes it without. `sheetFormat` stays 1: what the
-  website writes now is canonical under the old set too.
-- **The faces in the format's table are the website's** (the default is
-  Source Sans 3, `serif` Literata, `display` Fraunces, `atkinson`
-  Atkinson Hyperlegible Next); the format stores the names alone. The
-  website's paper, Copy, saved files, and slides now name Source Sans 3
-  for the words and Fraunces for headings and titles, where they named
-  Crimson Text and Inter.
-- **If an app wants either name back**, say so under “Waiting to hear from
-  the apps”: the set can grow again (`sheetFormat` 2).
 
 ### 2026-11-29, Android's answers, from its code, an emulator, and Play Console
 

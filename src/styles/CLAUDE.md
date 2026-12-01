@@ -13,22 +13,20 @@
   everything read, its polytonic Greek included), and `--font-control`
   (Atkinson Hyperlegible Next Variable: controls and small labels). **A
   stylesheet names a token, never a family**; `test/featherboa-fonts.test.js`
-  allows only the three, `inherit`, a monospace stack, the Display tray's
-  two `!important` stacks, and a sheet's Literata (below). Each stack ends in a fallback face fitted to its
+  allows only the three, `inherit`, a monospace stack, and the Display
+  tray's two `!important` stacks. Each stack ends in a fallback face fitted to its
   webfont (`faces.css`), so the swap moves nothing. Fraunces's softness and
   wonk (`--fraunces-heading`, the wonk off) are set once on `body`; the other
   faces ignore the axes. Only a page's title (every `h1` but a chapter's,
   `ScriptureHeader.astro`) and Home's claim and question take
   `--fraunces-title`, which keeps the wonk, and the drop numeral its own
   `--fraunces-numeral` (BVJ, Checkpoint A, Q168; print.css follows). The tray's OpenDyslexic and Atkinson still replace all three.
-  Margin notes follow the Display face (DI-17). **One face stands beside
-  the three: Literata, a sheet's serif** (`data-font="serif"`, the words a
-  leader sets in it), declared and named in `desk-sheet-view.css` alone,
-  the one family the fonts test allows outside the tokens
+  Margin notes follow the Display face (DI-17). A sheet's Style menu offers
+  two of them, the text's and the headings'
   (`src/scripts/desk/sheets/CLAUDE.md`, "A sheet's faces are the site's").
-  Every face is served Latin only, save Source Sans 3's Greek and
-  Literata's Latin Extended and Greek, from rules written out with their
-  ranges rather than the packages' CSS (see "Greek and Hebrew letters").
+  Every face is served Latin only, save Source Sans 3's Greek, from rules
+  written out with their ranges rather than the packages' CSS (see "Greek
+  and Hebrew letters").
   /apps names no face: its mirrored files read hooks that
   `pages/apps-site.css` answers with the three tokens
   (`src/components/apps/CLAUDE.md`, "The mirror with the LSC site").
@@ -500,9 +498,7 @@
   or Hebrew file under an existing family name, the way the ⟦ ⟧ patch does,
   and no font stack anywhere changes. In the text face Greek is Source Sans
   3's own (Atkinson and OpenDyslexic, which have none, take it too), and
-  Hebrew is Noto Sans Hebrew. In Fraunces both come from Cardo. A sheet's
-  Literata has its own Greek and takes Cardo's Hebrew, declared beside it
-  in `desk-sheet-view.css`. The retired
+  Hebrew is Noto Sans Hebrew. In Fraunces both come from Cardo. The retired
   faces keep theirs (Inter's Greek, Cardo under Crimson Text) in
   `legacy-faces.css` until they go. A file loads only on a page with its
   letters; `test/featherboa-fonts.test.js` checks that every face that sets

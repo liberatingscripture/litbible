@@ -222,7 +222,7 @@ test("More formatting is four columns and a foot, and Left and Right cross the c
   // Left and Right: the next column at the same place, and around.
   assert.equal(focused(), "Underline");
   key(document.activeElement, "ArrowRight");
-  assert.equal(focused(), "Source Sans 3 (default)");
+  assert.equal(focused(), "Body text");
   key(document.activeElement, "ArrowRight");
   assert.equal(focused(), "Default");
   key(document.activeElement, "ArrowRight");
@@ -269,7 +269,7 @@ test("a style picked with no words chosen says so on the bar's status line", () 
   const { bar, text } = editor("<p>Some words</p>");
   select(text.querySelector("p"), 2);
   button(bar, "More formatting").click();
-  lineNamed("Literata").click();
+  lineNamed("Heading").click();
   assert.equal(bar.querySelector(".desk-rich-status").textContent, "Select some words first, then choose a style.");
 });
 

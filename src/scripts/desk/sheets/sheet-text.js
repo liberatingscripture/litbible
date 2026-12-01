@@ -58,16 +58,17 @@ const SAVE_DELAY = 400;
 const MAX_LIST_DEPTH = 3;
 const EMPTY_BLOCK = "<p><br></p>";
 
-// The fonts by their faces' names, each drawn in its face (desk-sheet-view.css).
+// The fonts by their jobs, each drawn in its face (desk-sheet-view.css; the
+// sheet's own two, BVJ, 2026-11-30).
 const STYLE_LABELS = {
-  font: { serif: "Literata", display: "Fraunces", atkinson: "Atkinson Next" },
+  font: { display: "Heading" },
   size: { small: "Small", large: "Large", larger: "Larger" },
   color: { red: "Red", blue: "Blue", green: "Green", purple: "Purple", gray: "Gray" },
   mark: { yellow: "Yellow", green: "Green", blue: "Blue", pink: "Pink" },
 };
 const STYLE_GROUP_NAMES = { font: "Font", size: "Size", color: "Text color", mark: "Background" };
 /** The item that means "no attribute" in each group, and where it sits in the list. */
-const STYLE_DEFAULTS = { font: ["Source Sans 3 (default)", 0], size: ["Normal", 1], color: ["Default", 0], mark: ["None", 0] };
+const STYLE_DEFAULTS = { font: ["Body text", 0], size: ["Normal", 1], color: ["Default", 0], mark: ["None", 0] };
 const ALIGN_LABELS = { center: "Center", right: "Right", justify: "Justified" };
 /** How far in from the edges of what the editor can be seen in a menu keeps, in pixels. */
 const EDGE = 8;

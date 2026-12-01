@@ -23,21 +23,21 @@ size; beside a pane of The LIT, Search, Notes, a collection, or another
 sheet, it scales down to 80% and then reflows.
 
 **A sheet's faces are the site's** (Phase 11; SH-16 to SH-20, TY-11, OS-21,
-SH-32). Style's fonts are Source Sans 3, the default (no attribute),
-Literata (`serif`), Fraunces (`display`), and Atkinson Next (`atkinson`),
-each named in its own face in the menu (`STYLE_LABELS`, `sheet-text.js`).
-**`sans` and `handwriting` left the format's set** (`SPAN_STYLES`;
-STUDY-DESK-FORMAT.md, "Formatted text"; BVJ, 2026-11-26: the apps had
-built nothing with sheets): the sanitizer drops either, so a stored one
-(only the invited readers' sheets could hold one) shows in the default face and the
-sheet's next edit writes it without (DI3-6). Nothing migrates it, and
-`SHEET_FORMAT` stays 1. **Literata is declared in `desk-sheet-view.css`
-alone**, written out as `faces.css`'s faces are (Latin, Latin Extended, and
-Greek with its accents from `@fontsource-variable/literata`, upright and
-italic; Hebrew from Cardo), so the editor, the paper, and a phone's shared
-sheet draw it, and a page fetches its files only for words set in it
-(`test/featherboa-fonts.test.js` holds it there). On the screen a named
-font gives way to the Display tray's face; on paper it prints as named.
+SH-32; Q391). Style's fonts are the sheet's own two, named by their jobs and
+each drawn in its face in the menu (`STYLE_LABELS`, `sheet-text.js`): “Body
+text,” the default (no attribute), Source Sans 3, and “Heading”
+(`display`), Fraunces (BVJ, 2026-11-30: “It doesn't make sense to have the
+fonts mismatched”), so every face on a sheet is one the Sheets already set
+their own words and headings in. Inside a heading, no attribute is the
+heading's Fraunces, so there the two look alike. **`sans`, `handwriting`,
+`serif`, and `atkinson` left the format's set** (`SPAN_STYLES`;
+STUDY-DESK-FORMAT.md, "Formatted text"; the first two 2026-11-26, the others
+2026-11-30, before any app had built sheets): the sanitizer drops each, so a
+stored one (only the invited readers' sheets could hold one) shows in the
+default face and the sheet's next edit writes it without (DI3-6). Nothing
+migrates it, and `SHEET_FORMAT` stays 1. Literata, the serif Style offered
+until then, left the site. On the screen a named font gives way to the
+Display tray's face; on paper it prints as named.
 **Paper takes the screen's faces, as a chapter's print does**
 (`print.css`): Source Sans 3 for the words and everything small, Fraunces
 for the title and every heading (h1 to h3). **Copy, the files, and the
@@ -1467,7 +1467,7 @@ M5, M9, S8 and "Order of work", 3k). Six things to know:
   `desk.css` or `boot.js` (Audit 8, LG8-10; the other stages' stylesheets
   are `src/scripts/desk/CLAUDE.md`, "Loading in two stages, and the
   tests"): the highlight tints, a
-  sheet's formatted text (`.desk-rich` and its colors), and Literata,
+  sheet's formatted text (`.desk-rich`, its colors, and its named font),
   added by `showSharedOnPhone` through `sheet-view-style.js` and by
   `boot.js` ahead of `desk.css`. So `sheet-page.js` never imports
   `boot.js` statically: it reads the desk's context from `desk-ctx.js`,

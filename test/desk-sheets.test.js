@@ -74,7 +74,7 @@ const CANONICAL = [
   "<p>line one<br>line two</p>",
   "<p><br></p>",
   "<p>a &amp; b &lt;c&gt; “quoted” — dash…</p>",
-  '<p><span data-font="serif" data-size="large" data-color="red" data-mark="yellow">All four</span> and <span data-color="blue">one</span></p>',
+  '<p><span data-font="display" data-size="large" data-color="red" data-mark="yellow">All four</span> and <span data-color="blue">one</span></p>',
   '<p><span data-size="small">a <em>b</em></span> <a href="/x"><span data-mark="pink">c</span></a></p>',
   "<p>é is not canonical, é is</p>".replace("é", "é"),
 ];
@@ -230,7 +230,7 @@ test("the named styles are the format's lists, frozen", () => {
   assert.deepEqual(
     { font: [...SPAN_STYLES.font], size: [...SPAN_STYLES.size], color: [...SPAN_STYLES.color], mark: [...SPAN_STYLES.mark] },
     {
-      font: ["serif", "display", "atkinson"],
+      font: ["display"],
       size: ["small", "large", "larger"],
       color: ["red", "blue", "green", "purple", "gray"],
       mark: ["yellow", "green", "blue", "pink"],
@@ -244,8 +244,8 @@ test("a span keeps its valid names, written in the order font, size, color, mark
     for (const v of list) assert.equal(clean(`<p>a<span data-${k}="${v}">b</span></p>`), `<p>a<span data-${k}="${v}">b</span></p>`, `${k}=${v}`);
   }
   assert.equal(
-    clean('<p><span data-mark="pink" data-color="blue" data-size="small" data-font="atkinson">x</span></p>'),
-    '<p><span data-font="atkinson" data-size="small" data-color="blue" data-mark="pink">x</span></p>',
+    clean('<p><span data-mark="pink" data-color="blue" data-size="small" data-font="display">x</span></p>'),
+    '<p><span data-font="display" data-size="small" data-color="blue" data-mark="pink">x</span></p>',
   );
   assert.equal(clean('<p><span data-color=" RED ">x</span></p>'), '<p><span data-color="red">x</span></p>');
   assert.equal(clean('<span data-color="red">loose</span>'), '<p><span data-color="red">loose</span></p>');
@@ -281,8 +281,8 @@ test("nested spans with nothing between them become one, however deep, the inner
     '<p><span data-size="large" data-color="blue">x</span></p>',
   );
   assert.equal(
-    clean('<p><span data-font="serif"><span data-color="red"><span data-color="green" data-mark="yellow"><span data-size="small">x</span></span></span></span></p>'),
-    '<p><span data-font="serif" data-size="small" data-color="green" data-mark="yellow">x</span></p>',
+    clean('<p><span data-font="display"><span data-color="red"><span data-color="green" data-mark="yellow"><span data-size="small">x</span></span></span></span></p>'),
+    '<p><span data-font="display" data-size="small" data-color="green" data-mark="yellow">x</span></p>',
   );
   assert.equal(clean('<p><span data-color="red"><span style="x"><span data-mark="pink">x</span></span></span></p>'), '<p><span data-color="red" data-mark="pink">x</span></p>');
   assert.equal(
@@ -358,21 +358,21 @@ test("the inline depth cap still applies to spans", () => {
 });
 
 test("validateSheet accepts canonical span html in text, question and answer, and refuses the rest", () => {
-  const canonical = '<p><span data-font="serif" data-color="red">Read</span> slowly.</p>';
+  const canonical = '<p><span data-font="display" data-color="red">Read</span> slowly.</p>';
   assert.deepEqual(validateRecord(withModule({ id: "t", type: "text", html: canonical })), []);
   assert.deepEqual(validateRecord(withModule({ id: "q", type: "question", html: canonical, answer: canonical, lines: 2 })), []);
   for (const html of [
     '<p><span style="color:red">x</span></p>',
     '<p><span data-color="orange">x</span></p>',
-    '<p><span data-color="red" data-font="serif">x</span></p>',
+    '<p><span data-color="red" data-font="display">x</span></p>',
     '<p><span data-color="red"><span data-mark="pink">x</span></span></p>',
     "<p><span>x</span></p>",
   ]) {
     assert.ok(hasProblem(withModule({ id: "t", type: "text", html }), /formatted-text form/), html);
     assert.ok(hasProblem(withModule({ id: "q", type: "question", html: canonical, answer: html, lines: 0 }), /answer is not in the sheet's/), html);
   }
-  const made = makeModule("text", { html: '<p><span data-mark="pink" data-font="serif">x</span></p>' }, { id: "t" });
-  assert.equal(made.html, '<p><span data-font="serif" data-mark="pink">x</span></p>');
+  const made = makeModule("text", { html: '<p><span data-mark="pink" data-font="display">x</span></p>' }, { id: "t" });
+  assert.equal(made.html, '<p><span data-font="display" data-mark="pink">x</span></p>');
 });
 
 /* ── Alignment ───────────────────────────────────────────────────────── */
@@ -638,9 +638,9 @@ const ATTRS = [
   "", "", "", ' onclick="alert(1)"', ' style="text-align:center;color:red"', ' style="text-align: right"', ' class="x"', ' id="y"',
   ' href="https://example.org/a?b=1&c=2"', ' href="/romans-8/#v3"', ' href="javascript:alert(1)"', ' href="jav&#x61;script:alert(1)"',
   ' href="//evil.example"', ' href="mailto:a@b.org"', ' href=/x', ' align="right"', ' align=center', ' data-align="justify"',
-  ' data-align="left"', ' data-font="serif"', ' data-font="comic"', ' data-size="large"', ' data-size="huge"', ' data-color="red"',
-  ' data-color="#ff0000"', ' data-color="RED "', ' data-mark="yellow"', ' data-mark="red"', ' data-font="sans" data-font="serif"',
-  ' data-mark="pink" data-color="blue" data-size="small" data-font="atkinson"', ' color="red"', ' onerror=alert(1)', ' src="x"', ' style="background:url(javascript:alert(1))"', " href='/q'", ' href',
+  ' data-align="left"', ' data-font="display"', ' data-font="comic"', ' data-size="large"', ' data-size="huge"', ' data-color="red"',
+  ' data-color="#ff0000"', ' data-color="RED "', ' data-mark="yellow"', ' data-mark="red"', ' data-font="sans" data-font="display"',
+  ' data-mark="pink" data-color="blue" data-size="small" data-font="display"', ' color="red"', ' onerror=alert(1)', ' src="x"', ' style="background:url(javascript:alert(1))"', " href='/q'", ' href',
 ];
 const WORDS = [
   "alpha", "beta", " ", "  ", "\n", "\t", "one two", "Liberation", "ἀγάπη", "é", " ", "“quoted”", "x < y", "a > b", "5 & 6",
@@ -1463,11 +1463,13 @@ test("DI3-6: planSheetChange makes its change over the sheet's text in today's c
   assert.equal(htmlOf(same.sheet, "y"), "<p>Y0 <strong>bold</strong></p>");
 });
 
-test("SH-17, SH-18: a font that left the set (sans, handwriting) is dropped, so it shows in the default face, and the sheet's next edit writes it without", () => {
+test("SH-17, SH-18, Q391: a font that left the set (sans, handwriting, serif, atkinson) is dropped, so it shows in the default face, and the sheet's next edit writes it without", () => {
   // The preview's sheets alone can hold one. Shown, the text is sanitized
   // again (sheetHtmlForShow), so the span is gone there too.
   assert.equal(clean('<p><span data-font="sans">a</span></p>'), "<p>a</p>");
   assert.equal(clean('<p><span data-font="handwriting" data-color="red">a</span></p>'), '<p><span data-color="red">a</span></p>');
+  assert.equal(clean('<p><span data-font="serif">a</span></p>'), "<p>a</p>");
+  assert.equal(clean('<p><span data-font="atkinson" data-size="large">a</span></p>'), '<p><span data-size="large">a</span></p>');
   const s = twoTexts();
   const stored = { ...s, modules: s.modules.map((m) => (m.id === "y" ? { ...m, html: '<p>Y0 <span data-font="handwriting">by hand</span></p>' } : m)) };
   assert.ok(validateRecord(stored).some((p) => /formatted-text form/.test(p)), "as it stands, it is not in today's form");

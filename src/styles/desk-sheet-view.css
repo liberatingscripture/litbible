@@ -2,7 +2,7 @@
 
    What a sheet looks like wherever it is shown: its formatted text
    (`.desk-rich`, with the five text colors, the four backgrounds and the
-   named fonts and sizes, Literata's faces among them) and its buttons
+   named font and sizes) and its buttons
    (`.desk-sheet__btn`). Cut from
    desk.css (Audit 8, LG8-10) so a phone showing a shared sheet, which never
    loads the desk, adds this file alone (sheets/sheet-view-style.js) rather
@@ -183,145 +183,36 @@
    (.desk-rich-sample, and the font names set in their own face) share the
    font, color and background rules; they have no sizes.
 
-   A sheet's fonts (STUDY-DESK-FORMAT.md, "Formatted text"): no attribute is
-   the text's own face, Source Sans 3, which the menu's first item names
-   ("default" is that sample's alone, never a sheet's); `serif` is Literata,
-   the serif a leader may choose for a handout's words; `display` is the
-   headings' Fraunces; `atkinson` is Atkinson Hyperlegible Next. None is
-   !important on the screen, so a face the reader chose in the Display tray
-   wins there; on paper the leader's choice prints (below). */
+   A sheet's fonts (STUDY-DESK-FORMAT.md, "Formatted text") are its own two
+   (BVJ, 2026-11-30): no attribute is the text's own face, Source Sans 3,
+   which the menu's first item, “Body text,” names ("default" is that
+   sample's alone, never a sheet's), and `display` is the headings'
+   Fraunces, “Heading.” Neither is !important on the screen, so a face the
+   reader chose in the Display tray wins there; on paper the leader's
+   choice prints (below). */
 .desk-rich-menu__text[data-font="default"] {
   font-family: var(--font-text);
-}
-
-:is(.desk-rich span, .desk-rich-sample, .desk-rich-menu__text)[data-font="serif"] {
-  font-family: "Literata Variable", Georgia, "Times New Roman", serif;
 }
 
 :is(.desk-rich span, .desk-rich-sample, .desk-rich-menu__text)[data-font="display"] {
   font-family: var(--font-display);
 }
 
-:is(.desk-rich span, .desk-rich-sample, .desk-rich-menu__text)[data-font="atkinson"] {
-  font-family: var(--font-control);
-}
-
 /* print.css sets every element in the text face, !important, and Fraunces
-   for headings; a sheet's named fonts are the leader's choice for the
-   handout, so they print as named (more specific, so these win). Since
+   for headings; a sheet's named font is the leader's choice for the
+   handout, so it prints as named (more specific, so this wins). Since
    print.css names every element, what lies inside a named span or a
    heading and names no font (a word in italics, a color) would print in
    the text face, so it takes its face from what holds it, as on the
    screen. */
 @media print {
-  .desk-rich span[data-font="serif"] {
-    font-family: "Literata Variable", Georgia, "Times New Roman", serif !important;
-  }
-
   .desk-rich span[data-font="display"] {
     font-family: var(--font-display) !important;
-  }
-
-  .desk-rich span[data-font="atkinson"] {
-    font-family: var(--font-control) !important;
   }
 
   .desk-rich :is(span[data-font], h2, h3) :not([data-font]) {
     font-family: inherit !important;
   }
-}
-
-/* Literata, a sheet's serif, declared here alone (SITE-FEATHERBOA.md,
-   "Sheets"), where the phone's viewer finds it too. A face's file is
-   fetched only for text drawn in it, so the site loads Literata only for a
-   sheet's serif words or the Style menu's sample of them. Written out
-   as faces.css's are (never Fontsource's CSS): Latin, Latin Extended for a
-   transliteration's ē and ō (its range leaving out what the Latin file has;
-   declared first, since of two faces covering a character the later one is
-   tried first), and Greek with its accents (Greek Extended), upright and
-   italic. The files carry the weight and optical size axes, so
-   one file sets every size in its own cut (font-optical-sizing is auto).
-   Hebrew has no Literata, so it takes Cardo's, as Fraunces does
-   (greek-hebrew-fonts.css), at the family's own descriptors. */
-@font-face {
-  font-family: "Literata Variable";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 200 900;
-  src: url("@fontsource-variable/literata/files/literata-latin-ext-standard-normal.woff2") format("woff2-variations");
-  unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: "Literata Variable";
-  font-style: italic;
-  font-display: swap;
-  font-weight: 200 900;
-  src: url("@fontsource-variable/literata/files/literata-latin-ext-standard-italic.woff2") format("woff2-variations");
-  unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: "Literata Variable";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 200 900;
-  src: url("@fontsource-variable/literata/files/literata-latin-standard-normal.woff2") format("woff2-variations");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: "Literata Variable";
-  font-style: italic;
-  font-display: swap;
-  font-weight: 200 900;
-  src: url("@fontsource-variable/literata/files/literata-latin-standard-italic.woff2") format("woff2-variations");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: "Literata Variable";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 200 900;
-  src: url("@fontsource-variable/literata/files/literata-greek-standard-normal.woff2") format("woff2-variations");
-  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
-}
-@font-face {
-  font-family: "Literata Variable";
-  font-style: italic;
-  font-display: swap;
-  font-weight: 200 900;
-  src: url("@fontsource-variable/literata/files/literata-greek-standard-italic.woff2") format("woff2-variations");
-  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
-}
-@font-face {
-  font-family: "Literata Variable";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 200 900;
-  src: url("@fontsource-variable/literata/files/literata-greek-ext-standard-normal.woff2") format("woff2-variations");
-  unicode-range: U+1F00-1FFF;
-}
-@font-face {
-  font-family: "Literata Variable";
-  font-style: italic;
-  font-display: swap;
-  font-weight: 200 900;
-  src: url("@fontsource-variable/literata/files/literata-greek-ext-standard-italic.woff2") format("woff2-variations");
-  unicode-range: U+1F00-1FFF;
-}
-@font-face {
-  font-family: "Literata Variable";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 200 900;
-  src: url("@fontsource/cardo/files/cardo-hebrew-400-normal.woff2") format("woff2");
-  unicode-range: U+0590-05FF, U+FB1D-FB4F;
-}
-@font-face {
-  font-family: "Literata Variable";
-  font-style: italic;
-  font-display: swap;
-  font-weight: 200 900;
-  src: url("@fontsource/cardo/files/cardo-hebrew-400-italic.woff2") format("woff2");
-  unicode-range: U+0590-05FF, U+FB1D-FB4F;
 }
 
 .desk-rich span[data-size="small"] {

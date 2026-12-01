@@ -142,12 +142,12 @@ test("the Paragraph style button's name follows the style its words show (XA8-5)
   ed.destroy();
 });
 
-test("More formatting's fonts are the four faces, each named and drawn in its own, and a stored font that left the set shows as the default (SH-16 to SH-18)", async () => {
-  const html = '<p><span data-font="handwriting">By hand</span> and <span data-font="serif">in Literata</span></p>';
+test("More formatting's fonts are the sheet's two, named by their jobs and drawn in their faces, and a stored font that left the set shows as the default (SH-16 to SH-18, Q391)", async () => {
+  const html = '<p><span data-font="handwriting">By hand</span>, <span data-font="serif">a serif</span>, <span data-font="atkinson">Atkinson</span>, and <span data-font="display">the headings’ face</span></p>';
   const ed = createSheetText({ html, label: "Your text", placeholder: "", idPrefix: "f", onChange: () => {} });
   document.body.replaceChildren(ed.el);
   const text = ed.el.querySelector(".desk-rich");
-  assert.deepEqual([...text.querySelectorAll("[data-font]")].map((s) => s.getAttribute("data-font")), ["serif"], "the handwriting is dropped, the serif kept");
+  assert.deepEqual([...text.querySelectorAll("[data-font]")].map((s) => s.getAttribute("data-font")), ["display"], "the three that left are dropped, the headings' face kept");
   const caretIn = (node) => {
     const r = document.createRange();
     r.setStart(node.firstChild, 1);
@@ -171,13 +171,11 @@ test("More formatting's fonts are the four faces, each named and drawn in its ow
   };
   caretIn(text.querySelector("p"));
   assert.deepEqual(fonts(), [
-    ["Source Sans 3 (default)", "default", "true"],
-    ["Literata", "serif", "false"],
-    ["Fraunces", "display", "false"],
-    ["Atkinson Next", "atkinson", "false"],
+    ["Body text", "default", "true"],
+    ["Heading", "display", "false"],
   ]);
-  caretIn(text.querySelector('[data-font="serif"]'));
-  assert.deepEqual(fonts().map(([name, , checked]) => [name, checked]).filter(([, checked]) => checked === "true"), [["Literata", "true"]]);
+  caretIn(text.querySelector('[data-font="display"]'));
+  assert.deepEqual(fonts().map(([name, , checked]) => [name, checked]).filter(([, checked]) => checked === "true"), [["Heading", "true"]]);
   ed.destroy();
 });
 
