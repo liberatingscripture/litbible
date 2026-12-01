@@ -5,6 +5,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import "./helpers/browser-env.mjs";
 
 const { lengthPx, paginate, removeSpacers, setPageHead, unpaged, unpaginate } = await import("../src/scripts/desk/sheets/sheet-pages.js");
@@ -400,6 +401,106 @@ test("paginate: a paragraph that would leave fewer than its orphans at a page's 
     assert.equal(both.p.querySelector(".sheet-page-gap"), null);
   } finally {
     both.done();
+  }
+});
+
+// In Study a part's words sit in its editor (page > part > editor > text >
+// paragraphs), and the paginator enters only block flow. desk.css draws the
+// editor as a flex column, so until desk-sheet-page.css put it back in block
+// flow on the page, a text part crossing a foot moved whole and one taller
+// than a page ran over it. These load the stylesheets' own rules, so the
+// cascade decides it as a browser's would.
+
+const STYLES = {
+  "desk.css": readFileSync(new URL("../src/styles/desk.css", import.meta.url), "utf8"),
+  "desk-sheet-page.css": readFileSync(new URL("../src/styles/desk-sheet-page.css", import.meta.url), "utf8"),
+};
+
+/** The rule whose selector list is exactly `selector`, whole, from one of STYLES. */
+function cssRule(file, selector) {
+  const esc = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const m = STYLES[file].match(new RegExp(`(?:^|\\})\\s*${esc}\\s*\\{([^}]*)\\}`, "m"));
+  assert.ok(m, `no rule for ${selector} in ${file}`);
+  return `${selector} {${m[1]}}`;
+}
+
+const EDITOR_FLEX = cssRule("desk.css", ".desk-rich-editor");
+const ON_THE_PAGE = [
+  cssRule("desk-sheet-page.css", ".desk-sheet__page .desk-rich-editor"),
+  cssRule("desk-sheet-page.css", ".desk-sheet__page :is(p, li)"),
+  cssRule("desk-sheet-page.css", ".desk-sheet__page .desk-rich:is([data-empty], [data-hint])"),
+];
+
+/** A sheet's page holding one text part, its paragraph of `words` one a line from `top`, `height` each, under `rules`; `mark` an attribute on its text (data-empty, data-hint). */
+function textPart(words, top, height, rules, mark) {
+  const style = document.head.appendChild(document.createElement("style"));
+  style.textContent = rules.join("\n");
+  const article = document.body.appendChild(document.createElement("article"));
+  article.className = "desk-sheet__page";
+  Object.defineProperty(article, "offsetHeight", { value: 1000, configurable: true });
+  const bottom = top + words.length * height;
+  at(article, 0, Math.max(bottom, 1100));
+  const add = (parent, tag, className) => at(parent.appendChild(Object.assign(document.createElement(tag), { className })), top, bottom);
+  const part = add(article, "div", "desk-sheet__module desk-sheet__module--text");
+  const editor = add(part, "div", "desk-rich-editor");
+  const rich = add(editor, "div", "desk-rich");
+  rich.contentEditable = "true";
+  if (mark) rich.setAttribute(mark, "");
+  const p = add(rich, "p", "");
+  p.textContent = words.join(" ");
+  const text = p.textContent;
+  const own = Object.getOwnPropertyDescriptor(Range.prototype, "getBoundingClientRect");
+  Range.prototype.getBoundingClientRect = function () {
+    const before = this.startContainer === p.firstChild ? this.startOffset : Infinity;
+    const t = top + (text.slice(0, before).split(" ").length - 1) * height;
+    return { top: t, bottom: t + height, height, left: 0, right: 8, width: 8, x: 0, y: t };
+  };
+  const done = () => {
+    if (own) Object.defineProperty(Range.prototype, "getBoundingClientRect", own);
+    else delete Range.prototype.getBoundingClientRect;
+    article.remove();
+    style.remove();
+  };
+  return { article, editor, rich, p, done };
+}
+
+test("paginate: a text part on a sheet's page breaks between its lines, keeping three on either side, as its paper does", () => {
+  assert.match(EDITOR_FLEX, /display:\s*flex/, "desk.css's editor is the flex column the page undoes");
+  // Seven lines from 810: the sixth (960 to 990) crosses page 1's foot at 984.
+  const { article, editor, rich, p, done } = textPart(WORDS, 810, 30, [EDITOR_FLEX, ...ON_THE_PAGE]);
+  try {
+    assert.equal(getComputedStyle(editor).display, "block");
+    assert.equal(paginate(article, PAPER), 2);
+    assert.equal(gapBefore(editor), null, "the part stays where it falls");
+    assert.equal(gapBefore(rich), null);
+    assert.equal(firstOnNextPage(p), "epsilon", "the page's orphans and widows, 3, begin page 2 three lines back");
+    assert.equal(p.querySelectorAll(".sheet-page-gap").length, 1);
+  } finally {
+    done();
+  }
+});
+
+test("paginate: left a flex column (desk.css alone), the same part moves whole to the next page", () => {
+  const { article, editor, p, done } = textPart(WORDS, 810, 30, [EDITOR_FLEX]);
+  try {
+    assert.equal(paginate(article, PAPER), 2);
+    assert.ok(gapBefore(editor), "the spacer goes before the editor");
+    assert.equal(p.querySelector(".sheet-page-gap"), null, "and nothing breaks its words");
+  } finally {
+    done();
+  }
+});
+
+test("paginate: a part showing its prompt or a heading's hint, drawn after its words where no line is read, moves whole", () => {
+  for (const mark of ["data-empty", "data-hint"]) {
+    const { article, rich, p, done } = textPart(WORDS, 810, 30, [EDITOR_FLEX, ...ON_THE_PAGE], mark);
+    try {
+      assert.equal(paginate(article, PAPER), 2);
+      assert.ok(gapBefore(rich), `${mark}: the spacer goes before the part's text`);
+      assert.equal(p.querySelector(".sheet-page-gap"), null, `${mark}: and nothing breaks it`);
+    } finally {
+      done();
+    }
   }
 });
 

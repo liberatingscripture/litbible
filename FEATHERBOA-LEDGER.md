@@ -555,9 +555,9 @@ reader can see them, each checked when 9b to 9d draw it. Queue Q110 to Q117.
   several words, and a composition's, after and before the line's last
   space, mid-line, at page 2's top, and on its first line, Ctrl+Z takes a
   commit back exactly and Ctrl+Y puts it back once, and the breaks return
-  when focus leaves. That check needed a break inside a part, which today's
-  page never draws (the next bullet), so a style added for the run put the
-  part's editor box in block flow.
+  when focus leaves. That check needed a break inside a part, which the
+  page didn't draw until the next bullet's fix, so a style added for the
+  run put the part's editor box in block flow.
 - **A text part is never broken inside on the page** (found 2026-12-01,
   checking the bullet above). A part's editor box is `display: flex`
   (desk.css's `.desk-rich-editor`, since Audit 8), and the paginator enters
@@ -570,10 +570,27 @@ reader can see them, each checked when 9b to 9d draw it. Queue Q110 to Q117.
   the sheets, and page 2's running head: seen in headless Chrome on a new
   sheet and on the same sheet opened again. The rules for breaks inside a
   part (the hold, the held part's white in `desk-sheet-page.css`, the
-  caret kept at a page's top, the bullet above) wait on it. Open: let the
-  paginator into a part's words (the editor box in block flow on the page,
-  or `place` entering it), then check Q345's breaks again with a text part
-  that crosses a foot and one longer than a page.
+  caret kept at a page's top, the bullet above) wait on it. Done
+  (bc1d4b17): on the page the editor box is in block flow
+  (`desk-sheet-page.css`), as the paper's text is, its bar and link form
+  lying over the part out of the flow, so a part breaks between its lines
+  with three on either side. A part showing its prompt or a heading's hint
+  keeps `break-inside: avoid` and moves whole, as before: both are drawn
+  by `::after`, where the paginator reads no line, and swept a line at a
+  time across a foot without that rule, the Bible study template's hint
+  crossed it in 5 of 80 steps. Checked on the built site in headless
+  Chrome over CDP: on Letter and A4 a sheet's pages begin and end on the
+  same words as its printed PDF's, page by page, with a part crossing a
+  foot and one of 800 words breaking across two; no character lies
+  outside a page's text area; a paragraph with fewer than three lines left
+  moves whole; nothing saved carries a spacer; typing, a commit with no
+  key, an emoji, a composition, Ctrl+Z and Ctrl+Y work across a break
+  (the bullet above's slip comes back with its rule stopped); and the
+  template sheet as it opens, the bar over each of its ten editors (the
+  question parts' two each included), and the link form are drawn where
+  the flex column drew them, to the pixel. Not checked: the page scaled
+  beside a pane, whose zoom path is unchanged.
+  `test/desk-sheet-pages.test.js` loads the stylesheets' own rules.
 - **11d, a sheet's running head and footer (OS-21).** A sheet's paper
   prints its page numbers by the Sheets' rule (`pageRule` in
   `desk-sheet-copy.mjs`) and its foot once at the end (`sheetFoot`), but

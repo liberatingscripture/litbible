@@ -419,6 +419,14 @@
   break-inside: avoid;
 }
 
+/* A part's words break between their lines, as the paper's do; but an empty
+   part's prompt and a heading's hint are drawn after the words (::after),
+   where the paginator reads no line, so a part showing one moves whole, as
+   it did before the page broke inside a part. The paper prints neither. */
+.desk-sheet__page .desk-rich:is([data-empty], [data-hint]) {
+  break-inside: avoid;
+}
+
 /* A page break part ends its page; its line stays, to be chosen and moved. */
 .desk-sheet__page .desk-sheet__module--pageBreak {
   break-after: page;
@@ -584,8 +592,15 @@
   display: none;
 }
 
-/* A part's text: the words alone, no box. */
+/* A part's text: the words alone, no box, in block flow as the paper's
+   (sheet-copy.js's `rich`), so the page breaks inside a part's words where
+   the paper does. The paginator enters only block flow (`enterable`,
+   sheet-pages.js): left desk.css's flex column, a text part moved whole,
+   and one taller than a page ran over the foot, the gap, and the next
+   page's head. The bar and the link form lie over the part here, out of
+   the flow, so the column had nothing left to order. */
 .desk-sheet__page .desk-rich-editor {
+  display: block;
   border: 0;
   border-radius: 0;
   background: none;
