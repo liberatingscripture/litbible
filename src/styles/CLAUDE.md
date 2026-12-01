@@ -654,7 +654,7 @@
   |---|---|---|---|
   | LIT Green header bar (`body.bg-green`, no page uses it since Phase 7) | `global.css`, on `.site-header__inner` | `--ink` | 4.58:1 |
   | Skip link, which paints over that header from `<body>` | `global.css` | `--ink` | 4.58:1 |
-  | Home's teal, clay, and plum panels (`.home-panel--apps`, `--podcast`, `--study`) | `home.css`, as the kit's custom properties | white | 6.8:1 or more |
+  | Home's teal, clay, and plum panels (`.home-panel--apps`, `--podcast`, `--study`) | `home.css`, as the kit's custom properties | white | 7.8:1 or more |
   | `.sheet-copy`, the white paper a phone's shared sheet shows (BA83) | `sheet-copy.css` | `#0f6b33` (Deep Green) | 6.6:1 |
   | `.desk-sheet__page`, a sheet's white page in Study (Phase 11a) | `desk-sheet-page.css` | `#0f6b33` (Deep Green) | 6.6:1 |
 

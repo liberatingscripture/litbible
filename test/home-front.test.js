@@ -134,6 +134,22 @@ test("white words on each panel hold 4.5:1, by day and by night", () => {
   for (const c of [...day.slice(1), ...night.slice(1)]) assert.ok(ratio("#FFFFFF", c) >= 4.5, c);
 });
 
+// A tinted button on a panel lays the kit's press color, white there, over
+// the panel: 10% at rest, 16% pointed at, and 22% pressed (kit.css).
+const mixWhite = (h, a) =>
+  "#" + [16, 8, 0].map((s) => Math.round(((parseInt(h.slice(1), 16) >> s) & 255) * (1 - a) + 255 * a).toString(16).padStart(2, "0")).join("");
+
+test("a tinted button's white words hold 4.5:1 on each panel at rest, pointed at, and pressed, by day and by night (Q283)", () => {
+  const kit = read("src/styles/kit.css");
+  const fills = [...kit.matchAll(/kit-btn--tinted[^{]*\{[^}]*?color-mix\(in srgb, var\(--color-press\) (\d+)%, transparent\)/g)].map((m) => Number(m[1]));
+  assert.deepEqual(fills, [10, 16, 22], "the tinted level's three fills");
+  const day = css.match(/--panel-apps: (#\w+);\s*--panel-podcast: (#\w+);\s*--panel-study: (#\w+);/);
+  const night = css.match(/:root\[data-theme="dark"\] \.home-panels \{\s*--panel-apps: (#\w+);\s*--panel-podcast: (#\w+);\s*--panel-study: (#\w+);/);
+  for (const c of [...day.slice(1), ...night.slice(1)]) {
+    for (const a of fills) assert.ok(ratio("#FFFFFF", mixWhite(c, a / 100)) >= 4.5, `${c} under white at ${a}%`);
+  }
+});
+
 test("a link that stands alone ends in an arrow, hidden from screen readers (Q396)", () => {
   assert.match(page, /href="\/glossary\/">Read the glossary<span aria-hidden="true">→<\/span><\/a>/);
   assert.match(page, /href=\{item\.href\}>\{item\.go\}<span aria-hidden="true">→<\/span><\/a>/);

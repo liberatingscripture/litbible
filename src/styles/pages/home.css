@@ -393,15 +393,17 @@
    Teal for the apps, clay for the podcast, and plum for Study (BDR's note
    at Checkpoint B, Q395): one lightness and a low chroma, their hues spaced
    around LIT Green, so they sit beside the deep green where the apps'
-   season colors stood out. White words hold 6.8:1 or more on each, and
-   10:1 or more on each one's deeper value by night. The kit's tokens are
+   season colors stood out. White words hold 7.8:1 or more on each, and
+   12:1 or more on each one's deeper value by night; on a tinted button
+   ("Listen now"), 4.5:1 or more even pressed (Q283), for which the clay is
+   a step darker than the other two. The kit's tokens are
    pinned to white on a panel, so its buttons draw as everywhere else,
    white on color. "Ways to read" left at Checkpoint A (BVJ, Q162: Study's
    panel offers one way, and the Read page is the other). */
 .home-panels {
   margin-top: var(--space-8);
   --panel-apps: #035A69;
-  --panel-podcast: #8C482F;
+  --panel-podcast: #7F412B;
   --panel-study: #6B3A57;
 }
 
