@@ -981,7 +981,8 @@ How a question waits. The run adds to it; BVJ answers at a checkpoint.
   BVJ to judge (Q410 to Q412) and four put to BVJ (Q413 to Q416). BVJ
   answered all seven the same day, each entry ending with the answer, and
   the four were built. BVJ's own messages that day moved the apps' page
-  under Read (Q417) and opened Study's places at the title row (ST-78).
+  under Read (Q417), opened Study's places at the title row (ST-78), and
+  named the chapter's list the Notebook tab (Q418, with one question back).
   BDR's notes on Home are still to come.
 
 Entered before the run, from BVJ's answers:
@@ -5421,6 +5422,22 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   menu, its line's list, and its rail no longer hold it, so they list
   About's seven (Q304). Read has no menu, so an app update has no row to
   mark, and HD-32 is retired (`news.mjs` says so). Nothing to answer.
+- **Q418. The chapter's list is the “Notebook” tab** (CT-06, ST-69;
+  `NAMES` in `desk-page.js`, `TABS` in `panel.js`). BVJ: “I think the
+  Notes tab and Notes pane should be Notebook instead of notes. It holds
+  the notebook contents, not just notes.” Built (66226cb9): the tab is
+  “Notebook” in the Read page's panel, under its “Notebook ▾” title, and
+  in Study, with its status lines (“Notebook stays at Matthew 1”), “Open
+  in this pane,” and an empty pane's list; a collection's last Add line
+  is “From Notebook”; and “Show Notebook” is one command that shows the
+  tab, opening the panel if it is closed, where “Show Notes” chose the tab
+  and “Show Notebook” only opened the panel. The tour and the help page
+  say “the Notebook tab.” A saved layout keeps the kind `mine`, so nothing
+  moves. **To answer:** This verse's “Notes” section lists highlights and
+  bookmarks too, and the empty lines say “No notes on John 3 yet” and “No
+  notes of yours on this verse.” Claude's recommendation: “Notebook,”
+  “Nothing kept in John 3 yet,” and “Nothing kept on this verse,” for the
+  same reason.
 
 ## Questions answered before the run
 
@@ -5675,16 +5692,16 @@ with its last commit when done; never delete a line.
   baselines, “At Checkpoint B”); the queue put to BVJ)
 - [x] After Checkpoint B: BDR's notes from the preview (E234 to E240), E234
   to E236 built as tries, 5c3653c3, and the slip in the first-mark reply
-  found checking them, fd3c84d8; queue Q410 to Q416, which BVJ answered
-  the same day: Q410 to Q412 kept; a bookmark's name removed, 2b735f4a;
-  a collection's rules by a highlight's color and a note's marker, set
-  from a row too, 4b23c299, and from the bookmark's window with its
-  labels, 80a4e5df; the Notebook's sort and Notes' menus, 1b671696;
-  “Notebook” capitalized, 14f1bb1b. BVJ's messages: the apps' page under
-  Read, bf09f2de (Q417), and Study's places opening at the title row,
-  6d02c0c3 (ST-78). Sections C and D approved, and the four that waited
-  on the answer built: Q261, 41a896d6; Q223, c4736b9f; Q239, dbe59e6b;
-  Q332's arrival tint, 83002a2c
+  found checking them, fd3c84d8; queue Q410 to Q416, which BVJ answered the
+  same day: Q410 to Q412 kept; a bookmark's name removed, 2b735f4a; a
+  collection's rules by a highlight's color and a note's marker, set from a
+  row too, 4b23c299, and from the bookmark's window with its labels,
+  80a4e5df; the Notebook's sort and Notes' menus, 1b671696; “Notebook”
+  capitalized, 14f1bb1b. BVJ's messages: the apps' page under Read, bf09f2de
+  (Q417), Study's places opening at the title row, 6d02c0c3 (ST-78), and the
+  Notebook tab, 66226cb9 (Q418). Sections C and D approved, and the four
+  that waited on the answer built: Q261, 41a896d6; Q223, c4736b9f; Q239,
+  dbe59e6b; Q332's arrival tint, 83002a2c
 
 **Baselines** (Phase 0), from a build of `main` at `18166ff7`, gzip at
 level 9, a page counting its HTML, its stylesheets, and the scripts it loads
