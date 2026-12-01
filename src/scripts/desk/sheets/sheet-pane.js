@@ -9,10 +9,8 @@
 //   (`addTarget`, `onAddTarget`). In the LIT pane's "Add to sheet" flyout a
 //   pick of its sheet goes through it (`paneSheet`, sheet-add.js), but nothing
 //   there adds to it in one press (E172).
-// - **`desk:sheet-new` names a pane** (its `paneId`) and opens that pane's
-//   template chooser. Nothing has sent it since the command row went in
-//   Phase 9c: Study's New sheet… calls the list pane's editor itself
-//   (place-pane.js's `startNew`; Phase 11d).
+// - **Study's New sheet… calls the list pane's editor itself** (place-pane.js's
+//   `startNew`; Phase 11d), so a pane listens for nothing to start a sheet.
 // - **Which sheet it shows is the layout's** (`setPaneSheet`, handed in by
 //   desk-panes.js as `getSheet` and `setSheet`), and its ids carry its pane id.
 // - **"Take the Sheets tour"** at the foot of its list sends `desk:sheet-tour`
@@ -103,20 +101,11 @@ export function createSheetPane({ store, ctx, paneId, getSheet, setSheet, showPa
   editor.el.addEventListener("pointerdown", () => { lastUsed = editor; targetChanged(); });
   editor.el.addEventListener("focusin", () => { lastUsed = editor; targetChanged(); });
 
-  // "New sheet…" in the command row (E68), for this pane. Registered synchronously
-  // as the pane is built, because command-row.js sends the event right after
-  // its commit; a pane built later would miss it (DK6-10).
-  const onNewSheet = (e) => {
-    if (e.detail?.paneId === paneId) editor.newSheet();
-  };
-  document.addEventListener("desk:sheet-new", onNewSheet);
-
   return {
     el: editor.el,
     editor,
     destroy() {
       editor.destroy();
-      document.removeEventListener("desk:sheet-new", onNewSheet);
       openPanes.delete(editor);
       if (lastUsed === editor) lastUsed = null;
       targetChanged();

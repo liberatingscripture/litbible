@@ -11,16 +11,10 @@
 //
 // It is a float-window.js window, so it stays open while the reader types or
 // clicks elsewhere. It closes on its ×, on Escape inside it (focus goes back
-// to the field), when the page is left and, when it was opened from the
-// Notebook's Greek tab, when the Notebook is closed or minimized or the tab is
-// switched away from Greek (BVJ, 2026-10-14). The Notebook says so with the
-// `lit:notebook-state` event (desk/panel.js), so nothing here reads the
-// panel's insides.
+// to the field), and when the page is left.
 //
-// Where it sits: beside the field if there is room to its right, else below it
-// against the window's right edge; from the Greek tab, to the left of the
-// Notebook, and from a Greek pane on /desk, which closes it with the pane or
-// on moving to another chapter, beside the pane. A reader who drags it keeps it there for the visit
+// Where it sits: beside the field if there is room to its right, else against
+// the window's right edge (clear of Study's dock). A reader who drags it keeps it there for the visit
 // (sessionStorage), and the first time the reader picks "Greek" as the search
 // type on /search it opens by itself, once (localStorage, no focus taken).
 //
@@ -38,8 +32,6 @@ import { createGreekBuilder } from "./greek-builder.js";
 
 const POS_KEY = "lit-greek-commands-pos";
 const SEEN_KEY = "lit-greek-commands";
-/** Sent by the Notebook panel whenever it is shown, minimized, closed, or changes tab. */
-export const NOTEBOOK_EVENT = "lit:notebook-state";
 
 const GAP = 16;
 const EDGE = 8;
@@ -48,7 +40,7 @@ const EDGE = 8;
 const MAX_HEIGHT = 620;
 const MIN_HEIGHT = 280;
 
-/** The open window: { win, field, source, typeSelect, status, builder, more }, or null. */
+/** The open window: { win, field, typeSelect, status, builder, more }, or null. */
 let current = null;
 
 /* ── What is kept ──────────────────────────────────────────────────── */
@@ -265,25 +257,18 @@ function place(el) {
   }
   const w = el.offsetWidth || 340;
   const box = (current.field.closest("form") ?? current.field).getBoundingClientRect();
-  // The room the Notebook keeps for itself, when it is open, is not ours.
+  // The room Study's dock keeps for itself, when it is open, is not ours.
   const dock = dockWidth();
-  const panel = document.getElementById("deskPanel")?.getBoundingClientRect();
-  const right = dock ? innerWidth - dock : current.source === "notebook" && panel ? panel.left : innerWidth;
+  const right = dock ? innerWidth - dock : innerWidth;
   let left = box.right + GAP;
   let top = box.top;
-  // From the Notebook's own tab: to the left of the Notebook.
-  if (current.source === "notebook") left = right - w - GAP;
-  // From a Greek pane on /desk, which has no Notebook: beside the pane, to its
-  // left where that has room, else to its right (BA114).
-  const pane = current.source === "notebook" && !panel ? current.field.closest(".desk-pane")?.getBoundingClientRect() : null;
-  if (pane) left = pane.left - w - GAP >= EDGE ? pane.left - w - GAP : pane.right + GAP;
   // No room beside the field: against the right edge. At the top of the window
   // when that clears the field itself (BVJ, 2026-11-04), so the field and the
   // builder show together without scrolling; below the field when it doesn't.
   if (left + w > right - EDGE || left < EDGE) {
     left = right - w - GAP;
     const clear = left >= current.field.getBoundingClientRect().right + GAP;
-    top = clear && current.source !== "notebook" ? EDGE : box.bottom + 10;
+    top = clear ? EDGE : box.bottom + 10;
   }
   top = Math.max(EDGE, top);
   el.style.left = `${left}px`;
@@ -296,33 +281,26 @@ function place(el) {
 
 /* ── Opening and closing ───────────────────────────────────────────── */
 
-function onNotebook(e) {
-  if (!current || current.source !== "notebook") return;
-  if (!e.detail?.shown || e.detail?.tab !== "greek") closeGreekCommands("notebook");
-}
-
 const onPageHide = () => closeGreekCommands("page");
 
 /**
  * Open the window for a search field.
- * @param {{ field: HTMLInputElement, source?: "page" | "notebook",
+ * @param {{ field: HTMLInputElement,
  *   focus?: boolean, filter?: string | null, typeSelect?: HTMLSelectElement | null,
  *   remember?: boolean }} options
- *   `source: "notebook"` is the Greek tab's field: it sits left of the
- *   Notebook and closes with it. `focus: false` leaves focus where it is (the
+ *   `focus: false` leaves focus where it is (the
  *   window opened by itself). `filter` is a parsing word (or name) to scroll
  *   to and mark, which an error points to. `typeSelect` is the page's search
  *   type menu, which an example sets to "Greek". `remember: false` opens it
  *   without marking it seen (the tour's showing of it leaves no trace).
  */
-export function openGreekCommands({ field, source = "page", focus = true, filter = null, typeSelect = null, remember = true }) {
+export function openGreekCommands({ field, focus = true, filter = null, typeSelect = null, remember = true }) {
   if (!field) return;
   if (remember) markSeen();
   if (current) {
     // Already up: it follows the field that asked, and points at the filter.
-    const moved = current.field !== field || current.source !== source;
+    const moved = current.field !== field;
     current.field = field;
-    current.source = source;
     current.typeSelect = typeSelect;
     current.builder.follow(field);
     if (moved) current.win.reposition();
@@ -343,7 +321,6 @@ export function openGreekCommands({ field, source = "page", focus = true, filter
       const was = current;
       current = null;
       was?.builder.destroy();
-      document.removeEventListener(NOTEBOOK_EVENT, onNotebook);
       window.removeEventListener("pagehide", onPageHide);
       if (reason === "close" && was?.field.isConnected) was.field.focus({ preventScroll: true });
     },
@@ -357,9 +334,8 @@ export function openGreekCommands({ field, source = "page", focus = true, filter
   const more = fillBody(win.body, builder);
   win.body.append(status);
 
-  current = { win, field, source, typeSelect, status, builder, more };
+  current = { win, field, typeSelect, status, builder, more };
   builder.follow(field);
-  document.addEventListener(NOTEBOOK_EVENT, onNotebook);
   window.addEventListener("pagehide", onPageHide);
   win.show({ focus: focus && !filter });
   if (filter) showTarget(filter, { focus });
@@ -374,7 +350,7 @@ export function openGreekCommandsOnce(options) {
   openGreekCommands({ ...options, focus: false });
 }
 
-/** Close the window (for the reason given: "close", "page", "notebook", "field"). */
+/** Close the window (for the reason given: "close", "page", "field"). */
 export function closeGreekCommands(reason = "page") {
   current?.win.close(reason);
 }

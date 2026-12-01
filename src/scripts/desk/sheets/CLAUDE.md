@@ -475,9 +475,8 @@ and the layout, is in `src/scripts/desk/CLAUDE.md`.
   stays in `sheet-pane.js`**: the list of open panes behind `addTarget`,
   `onAddTarget` and `paneSheet` (the Search tab's Select, and the pane a
   pick of its sheet in the LIT tab's "Add to sheet" flyout goes through,
-  never a one-press add, E172), and `desk:sheet-new` (E68), which names a
-  pane and calls its editor's `newSheet`: Study's New sheet… sends it to
-  the list's own pane (`place-pane.js`'s `startNew`; Phase 11d).
+  never a one-press add, E172). Study's New sheet… calls the list's own
+  pane's editor `newSheet` itself (`place-pane.js`'s `startNew`; Phase 11d).
   **Study's Search tab puts results on a sheet as /search's Select does**
   (Phase 9b2; SE-27, SE-28, Q79; `search-pane.js`): Select at the tab
   row's right end draws a box on each Scripture, Chapters, and Greek row,

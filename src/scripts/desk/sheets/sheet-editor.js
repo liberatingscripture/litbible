@@ -43,12 +43,12 @@
 //   license card with the commercial check. Those cards are told whenever the
 //   sheet changes (`sheetChanged`), since each reads the rest of the sheet.
 // - **New sheets start from a template** (M9; desk-sheet-templates.mjs): New
-//   sheet opens a short list in place, and a choice makes the sheet. The
-//   command row's "New sheet…" opens the same list (`newSheet`, which the
-//   pane calls on `desk:sheet-new`).
-// - **The list of sheets is my-sheets.js** (Audit 6, LG6-2): "My sheets" and
-//   "My templates", their rows' actions, and the template chooser. `showList`
-//   here clears the sheet view and hands it `listHost`.
+//   sheet opens a short list in place, and a choice makes the sheet. Study's
+//   New sheet… opens the same list (`newSheet`, which place-pane.js's
+//   `startNew` calls).
+// - **The list of sheets is my-sheets.js** (Audit 6, LG6-2): the sheets and
+//   the reader's templates, their rows' actions, and the template chooser.
+//   `showList` here clears the sheet view and hands it `listHost`.
 // - **"Save as template" is the sheet's own** (E208): with the other actions
 //   on the whole sheet, never on the list's rows: More's last line
 //   (`keepShortWhy`, `saveAsTemplate`).
@@ -623,8 +623,7 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
     const target = focus ? list.querySelector(`[data-focus-key="${CSS.escape(focus)}"]`) : null;
     const moved = redraw(content, [list], { fallback: () => target ?? h, force: Boolean(focus) });
     if (focus && moved) say(moved === target || moved === h ? "Sheets" : "");
-    // The command row's "New sheet…": the list, with the templates open and
-    // focus on the first.
+    // New sheet…: the list, with the templates open and focus on the first.
     if (openChooser && chooser.hidden) chooser.toggle();
   }
 
@@ -1526,9 +1525,9 @@ ${about.about}`;
   window.addEventListener("pagehide", onPagehide);
 
   // The first view, a tick later. A request that came first keeps the screen:
-  // the command row's "New sheet…" adds the pane and sends `desk:sheet-new` in
-  // the same tick, whose showList({ chooser: true }) this would otherwise
-  // supersede, leaving the list with its templates shut (E59, 2026-11-08).
+  // a `newSheet` in the same tick as the pane's building has a
+  // showList({ chooser: true }) this would otherwise supersede, leaving the
+  // list with its templates shut (E59, 2026-11-08).
   queueMicrotask(() => {
     if (seq) return;
     const id = getSheet();

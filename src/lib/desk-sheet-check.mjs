@@ -20,7 +20,7 @@
 // what `freshCopy` returns when the reader keeps the new wording.
 
 import { compareContentVersions, verseCopyFor } from "./desk-records.mjs";
-import { locatePassage, passageFromOffsets, passageReference } from "./desk-sheet-passages.mjs";
+import { locatePassage, passageFromOffsets } from "./desk-sheet-passages.mjs";
 import { wordingChanged, wordingDiff } from "./desk-wording.mjs";
 
 const VERSION = /^v(\d{4})(\d{2})(\d{2})\.[0-9a-f]+$/;
@@ -162,31 +162,5 @@ export function passageAsRecord(m) {
     endVerse: m.endVerse ?? m.verse,
     contentVersion: version,
     verseCopyAsOf: version ? undefined : m.verseCopyAsOf,
-  };
-}
-
-/** "Romans 8:1–4", "Romans 8:1–4 and Galatians 5:13", "A, B, and C" (the Oxford comma). */
-export function listReferences(refs) {
-  if (refs.length <= 1) return refs[0] ?? "";
-  if (refs.length === 2) return `${refs[0]} and ${refs[1]}`;
-  return `${refs.slice(0, -1).join(", ")}, and ${refs[refs.length - 1]}`;
-}
-
-/**
- * What the sheet page says above the paper before it is printed, from each
- * passage and its check ([{ m, check }], in sheet order). Null when nothing
- * changed. A passage whose verses are gone is already reported where it would
- * print, so it isn't repeated here.
- */
-export function checkSummary(items) {
-  const changed = items.filter((x) => x.check?.state === "changed").map((x) => passageReference(x.m));
-  if (!changed.length) return null;
-  const one = changed.length === 1;
-  return {
-    count: changed.length,
-    headline: one
-      ? `The wording of ${changed[0]} has changed since you added it.`
-      : `The wording of ${listReferences(changed)} has changed since you added them.`,
-    advice: "The sheet prints today’s wording. Check your blanks, questions, and notes against it, then keep the new wording in Study.",
   };
 }

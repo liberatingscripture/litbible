@@ -28,7 +28,7 @@ import { searchTokens } from "./desk-search.mjs";
  *   is off, src/lib/desk-marks.mjs }.
  */
 
-/** @type {readonly { id: string, name: (ctx: object) => string, keywords: string[], needs: "surface" | "study" | "greek" | "print" | null, href?: string, show?: (ctx: object) => boolean, hint?: string }[]} */
+/** @type {readonly { id: string, name: (ctx: object) => string, keywords: string[], needs: "surface" | "study" | "print" | null, href?: string, show?: (ctx: object) => boolean, hint?: string }[]} */
 export const COMMANDS = Object.freeze([
   {
     id: "open-notebook",
@@ -117,7 +117,6 @@ export const COMMANDS = Object.freeze([
 function offered(command, ctx) {
   if (command.needs === "surface" && !ctx.surface) return false;
   if (command.needs === "study" && !ctx.study) return false;
-  if (command.needs === "greek" && !(ctx.greek ?? ctx.study)) return false;
   // Printing (with notes, or with room to write) works on a Chapter View
   // chapter. With room to write needs no notebook; with my
   // notes says so itself (`show`).
@@ -162,7 +161,7 @@ export function matchCommands(query, ctx) {
 }
 
 /** The kind of page: what a chapter page has that another page may not. */
-const ON_A_CHAPTER = Object.freeze({ surface: true, study: true, greek: true, print: true });
+const ON_A_CHAPTER = Object.freeze({ surface: true, study: true, print: true });
 
 /**
  * What the search commands window lists (E31): the commands offered where the

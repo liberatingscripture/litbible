@@ -330,22 +330,6 @@ export function withSeen(list, ids) {
   return union(list, ids);
 }
 
-/** The list with the offer marked made: the whole tour (no ids) or just these steps. */
-export function withOffered(list, ids = null) {
-  return union(list, ids ? ids.map((id) => `${OFFERED}:${id}`) : [OFFERED]);
-}
-
-/** A date's LOCAL calendar day as "YYYY-MM-DD" (zero-padded). */
-export function localDay(date) {
-  const p = (n, w = 2) => String(n).padStart(w, "0");
-  return `${p(date.getFullYear(), 4)}-${p(date.getMonth() + 1)}-${p(date.getDate())}`;
-}
-
-/** The list with its later marker replaced by "later:<day>" ("Remind me later"). */
-export function withLater(list, day) {
-  return [...withoutLater(list), `${LATER}${day}`];
-}
-
 /** The list with "Don't show this again" recorded (and any later marker dropped). */
 export function withNever(list) {
   return union(withoutLater(list), [NEVER]);
@@ -411,29 +395,6 @@ export const FIRST_VISIT = Object.freeze({
  */
 export function notebookEmpty(records) {
   return !(Array.isArray(records) ? records : []).some((r) => r && r.kind !== "trash" && r.kind !== "place");
-}
-
-/**
- * Whether to offer the tour now, and what:
- *   - { kind: "first" }: the reader has never been through it and was never asked;
- *   - { kind: "new", ids }: they have, and later phases have added steps they
- *     haven't seen and haven't been asked about;
- *   - { kind: null }: nothing to offer ({ snoozed: true } when it is only
- *     waiting for a later day).
- * The window has three answers. "Take the tour now" marks the offer made
- * (`withOffered`), then the tour marks every step seen. "Remind me later," the
- * window's ×, Escape, and simply leaving it all write a later marker
- * (`withLater`, also written when the window is shown), so the offer comes
- * back on a later day. "Don't show this again" writes "never" (`withNever`).
- * Pass `today` (a `localDay` string) for the later marker to be honored.
- */
-export function tourOffer(raw, { today = null, steps = TOUR_STEPS } = {}) {
-  const { list, seen, offeredWhole, offeredSteps, never, laterDay } = parseTourState(raw, steps);
-  if (never) return { kind: null, list };
-  if (today && laterDay && today <= laterDay) return { kind: null, list, snoozed: true };
-  if (!seen.length) return offeredWhole ? { kind: null, list } : { kind: "first", list };
-  const ids = steps.map((s) => s.id).filter((id) => !seen.includes(id) && !offeredSteps.includes(id));
-  return ids.length ? { kind: "new", ids, list } : { kind: null, list };
 }
 
 /**

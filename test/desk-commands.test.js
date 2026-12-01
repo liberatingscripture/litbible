@@ -27,7 +27,7 @@ test("commands appear only where they can work", () => {
 });
 
 test("a draft chapter offers no This verse", () => {
-  const draft = { ...chapter, study: false, greek: true };
+  const draft = { ...chapter, study: false };
   assert.deepEqual(ids("greek", draft), []);
   assert.ok(!ids("this verse", draft).includes("show-this-verse"), "a draft has no LIT verse to show");
 });
@@ -77,7 +77,7 @@ test("printing with notes, and with room to write, are offered on a chapter, and
   assert.deepEqual(ids("annotated", chapter), ["print-with-notes"]);
   const printOnly = { ...chapter, study: false, print: true };
   assert.deepEqual(ids("print with", printOnly), both, "a page with no Study tabs can still print");
-  assert.deepEqual(ids("print", { ...chapter, study: false, greek: true }), [], "a draft chapter has no notes to print");
+  assert.deepEqual(ids("print", { ...chapter, study: false }), [], "a draft chapter has no notes to print");
   assert.deepEqual(ids("print", page), []);
   assert.equal(matchCommands("print", chapter)[0].href, null, "a command, not a link");
   assert.equal(matchCommands("print with room", chapter)[0].href, null);

@@ -12,8 +12,8 @@ import {
   DESK_TOUR_KEY, SHEET_TOUR_KEY, SHEET_TOUR_LINK, SHEET_TOUR_PARTS, SHEET_TOUR_STEPS,
   TOUR_KEY, TOUR_LINK, TOUR_PARTS, TOUR_STEPS,
   BACK_UP, KEPT_HERE, KEPT_LINKED, NEW_HERE, SHOW_ME_HOW, START_HERE,
-  FEEDBACK_HREF, FEEDBACK_LABEL, agoPhrase, backupDue, daysSince, footLine, isDesktopSafari, localDay, parseTourState, planTour, readLastExport,
-  savedLine, startHereShown, stepBody, tourOffer, withLater, withNever, withOffered, withSeen,
+  FEEDBACK_HREF, FEEDBACK_LABEL, agoPhrase, backupDue, daysSince, footLine, isDesktopSafari, parseTourState, planTour, readLastExport,
+  savedLine, startHereShown, stepBody, withNever, withSeen,
   FIRST_VISIT, notebookEmpty,
 } from "../src/lib/desk-first-use.mjs";
 
@@ -205,39 +205,8 @@ test("the tour state reads a list of strings and nothing else", () => {
   assert.deepEqual(p.list, ["actions", "future-step", "offered", "offered:margin"]);
 });
 
-test("marking steps seen or offered adds without repeating", () => {
+test("marking steps seen adds without repeating", () => {
   assert.deepEqual(withSeen(["a"], ["a", "b"]), ["a", "b"]);
-  assert.deepEqual(withOffered([]), ["offered"]);
-  assert.deepEqual(withOffered(["offered"]), ["offered"]);
-  assert.deepEqual(withOffered([], ["x", "y"]), ["offered:x", "offered:y"]);
-});
-
-test("the whole tour is offered once, then never unasked", () => {
-  assert.equal(tourOffer(null).kind, "first");
-  assert.equal(tourOffer("[]").kind, "first");
-  const offered = JSON.stringify(withOffered([]));
-  assert.equal(tourOffer(offered).kind, null);
-});
-
-test("a reader who has seen the tour is offered only what is new, once", () => {
-  const all = TOUR_STEPS.map((s) => s.id);
-  assert.equal(tourOffer(JSON.stringify(all)).kind, null);
-
-  // A later phase adds steps: simulate by a reader who saw all but two.
-  const some = all.slice(0, -2);
-  const offer = tourOffer(JSON.stringify(some));
-  assert.equal(offer.kind, "new");
-  assert.deepEqual(offer.ids, all.slice(-2));
-
-  // Once those were offered, they are not offered again.
-  const after = JSON.stringify(withOffered(some, offer.ids));
-  assert.equal(tourOffer(after).kind, null);
-});
-
-test("localDay is the local calendar day, zero-padded", () => {
-  assert.equal(localDay(new Date(2026, 0, 5, 23, 59)), "2026-01-05");
-  assert.equal(localDay(new Date(2026, 9, 14, 0, 1)), "2026-10-14");
-  assert.equal(localDay(new Date(2026, 11, 31, 12)), "2026-12-31");
 });
 
 test("no tour step id collides with a marker", () => {
@@ -264,49 +233,13 @@ test("the tour state reads never and the later day", () => {
   assert.deepEqual(p.seen, []);
 });
 
-test("a later day and a never are recorded without repeating or mutating", () => {
-  const start = ["actions", "later:2026-10-10"];
-  assert.deepEqual(withLater(start, "2026-10-14"), ["actions", "later:2026-10-14"]);
-  assert.deepEqual(start, ["actions", "later:2026-10-10"]);
-  assert.deepEqual(withLater([], "2026-10-14"), ["later:2026-10-14"]);
-
+test("a never is recorded without repeating or mutating", () => {
   assert.deepEqual(withNever(["actions", "later:2026-10-14"]), ["actions", "never"]);
   assert.deepEqual(withNever(["never"]), ["never"]);
   assert.deepEqual(withNever([]), ["never"]);
   const l = ["later:2026-10-14"];
   withNever(l);
   assert.deepEqual(l, ["later:2026-10-14"]);
-});
-
-test("never ends every offer, first or new", () => {
-  assert.equal(tourOffer(JSON.stringify(["never"])).kind, null);
-  assert.equal(tourOffer(JSON.stringify(["never"]), { today: "2030-01-01" }).kind, null);
-  const some = TOUR_STEPS.map((s) => s.id).slice(0, -2);
-  assert.equal(tourOffer(JSON.stringify(some)).kind, "new");
-  assert.equal(tourOffer(JSON.stringify(withNever(some))).kind, null);
-  assert.equal(tourOffer(JSON.stringify(withNever(some)), { today: "2030-01-01" }).kind, null);
-});
-
-test("Remind me later holds the offer until a later day", () => {
-  const first = JSON.stringify(withLater([], "2026-10-14"));
-  assert.deepEqual(tourOffer(first, { today: "2026-10-14" }), { kind: null, list: ["later:2026-10-14"], snoozed: true });
-  assert.equal(tourOffer(first, { today: "2026-10-13" }).snoozed, true);
-  assert.equal(tourOffer(first, { today: "2026-10-15" }).kind, "first");
-  assert.equal(tourOffer(first, { today: "2026-10-15" }).snoozed, undefined);
-  // Without `today`, the later marker isn't consulted.
-  assert.equal(tourOffer(first).kind, "first");
-
-  const some = TOUR_STEPS.map((s) => s.id).slice(0, -2);
-  const waiting = JSON.stringify(withLater(some, "2026-10-14"));
-  assert.equal(tourOffer(waiting, { today: "2026-10-14" }).snoozed, true);
-  const back = tourOffer(waiting, { today: "2026-10-15" });
-  assert.equal(back.kind, "new");
-  assert.equal(back.ids.length, 2);
-});
-
-test("old data holding only the offered marker still makes no first offer", () => {
-  assert.equal(tourOffer('["offered"]', { today: "2026-10-14" }).kind, null);
-  assert.equal(tourOffer('["offered"]').kind, null);
 });
 
 test("a tour takes the steps whose target is on the page, numbered", () => {
@@ -359,7 +292,6 @@ test("the removed Greek search commands step is gone, and a reader who saw it is
   const state = parseTourState(JSON.stringify(stored));
   assert.ok(!state.seen.includes("greek-commands"));
   assert.ok(state.list.includes("greek-commands"));
-  assert.equal(tourOffer(JSON.stringify(stored)).kind, null);
 });
 
 test("each step knows its part and where the next part starts", () => {
@@ -415,34 +347,14 @@ test("the Study Desk tour has an address of its own, beside the notebook tour's"
 test("a reader of one tour is a first-time reader of the other", () => {
   const notebookDone = JSON.stringify(TOUR_STEPS.map((s) => s.id));
   // The notebook's list says nothing about the desk's steps, and the reverse.
-  assert.equal(tourOffer(notebookDone, { steps: DESK_TOUR_STEPS }).kind, "first");
+  assert.deepEqual(parseTourState(notebookDone, DESK_TOUR_STEPS).seen, []);
   const deskDone = JSON.stringify(DESK_TOUR_STEPS.map((s) => s.id));
-  assert.equal(tourOffer(deskDone, { steps: DESK_TOUR_STEPS }).kind, null);
-  assert.equal(tourOffer(deskDone).kind, "first");
+  assert.equal(parseTourState(deskDone, DESK_TOUR_STEPS).seen.length, DESK_TOUR_STEPS.length);
+  assert.deepEqual(parseTourState(deskDone).seen, []);
   // Ids of the other tour are kept in the list but not counted as seen.
   const p = parseTourState(JSON.stringify(["actions", "panes"]), DESK_TOUR_STEPS);
   assert.deepEqual(p.seen, ["panes"]);
   assert.deepEqual(p.list, ["actions", "panes"]);
-});
-
-test("the Study Desk tour's offer follows the same markers: later, never, new steps", () => {
-  const first = tourOffer(null, { today: "2026-11-02", steps: DESK_TOUR_STEPS });
-  assert.equal(first.kind, "first");
-  // "Remind me later" is written as soon as the offer is shown.
-  const waiting = JSON.stringify(withLater(first.list, "2026-11-02"));
-  assert.equal(tourOffer(waiting, { today: "2026-11-02", steps: DESK_TOUR_STEPS }).snoozed, true);
-  // Without a day, the later marker isn't honored: the reader is still owed the tour.
-  assert.equal(tourOffer(waiting, { steps: DESK_TOUR_STEPS }).kind, "first");
-  assert.equal(tourOffer(waiting, { today: "2026-11-03", steps: DESK_TOUR_STEPS }).kind, "first");
-  // "Don't show this again" ends the line and the offers of new steps.
-  const never = JSON.stringify(withNever(first.list));
-  assert.equal(tourOffer(never, { steps: DESK_TOUR_STEPS }).kind, null);
-  // A later step is offered alone, once.
-  const some = DESK_TOUR_STEPS.map((s) => s.id).slice(0, -1);
-  const offer = tourOffer(JSON.stringify(some), { steps: DESK_TOUR_STEPS });
-  assert.equal(offer.kind, "new");
-  assert.deepEqual(offer.ids, ["title"]);
-  assert.equal(tourOffer(JSON.stringify(withOffered(some, offer.ids)), { steps: DESK_TOUR_STEPS }).kind, null);
 });
 
 test("planning the Study tour numbers its steps, splits it in two parts and leaves out what can't be shown", () => {
@@ -487,7 +399,7 @@ test("Audit 7's wording: the desk tour's cards name what the page has now, and t
   assert.match(stepBody(TOUR_STEPS[0], "study"), /“Add to sheet…”/);
 });
 
-test("D13's tour cards: two in the Study Desk tour, offered as new to a reader who took it, and the other tours name collections", () => {
+test("D13's tour cards: two in the Study Desk tour, new to a reader who took the earlier tour, and the other tours name collections", () => {
   const desk = (id) => DESK_TOUR_STEPS.find((s) => s.id === id);
   // A collection is kept in the notebook, so both are left out where the browser keeps none.
   assert.ok(desk("collections").notebook && desk("collect").notebook);
@@ -500,9 +412,8 @@ test("D13's tour cards: two in the Study Desk tour, offered as new to a reader w
   assert.match(stepBody(desk("collect"), null), /Nothing is added here\.$/);
   // A reader who took the nine-card tour (four of its cards gone since) is offered just these two.
   const nine = ["panes", "mine", "sync", "stay", "sheets", "title", "newsheet", "add", "layout"];
-  const offer = tourOffer(JSON.stringify(nine), { steps: DESK_TOUR_STEPS });
-  assert.equal(offer.kind, "new");
-  assert.deepEqual(offer.ids, ["collections", "collect"]);
+  const seen = parseTourState(JSON.stringify(nine), DESK_TOUR_STEPS).seen;
+  assert.deepEqual(DESK_TOUR_STEPS.map((s) => s.id).filter((id) => !seen.includes(id)), ["collections", "collect"]);
   // The other tours' cards name collections where they meet them, under their own ids.
   assert.match(stepBody(TOUR_STEPS.find((s) => s.id === "verse"), "study"), /the collections it’s in/);
   assert.match(stepBody(SHEET_TOUR_STEPS.find((s) => s.id === "words"), null), /or a whole collection at once/);
@@ -579,15 +490,15 @@ test("planning the Sheets tour numbers its eight steps in two parts, and with no
 
 test("the Sheets tour's offer is its own: a reader done with both other tours is a first-time reader of it", () => {
   const both = JSON.stringify([...TOUR_STEPS, ...DESK_TOUR_STEPS].map((s) => s.id));
-  assert.equal(tourOffer(both, { steps: SHEET_TOUR_STEPS }).kind, "first");
+  assert.deepEqual(parseTourState(both, SHEET_TOUR_STEPS).seen, []);
   const done = JSON.stringify(SHEET_TOUR_STEPS.map((s) => s.id));
-  assert.equal(tourOffer(done, { steps: SHEET_TOUR_STEPS }).kind, null);
+  assert.equal(parseTourState(done, SHEET_TOUR_STEPS).seen.length, SHEET_TOUR_STEPS.length);
   // And its list says nothing about theirs.
-  assert.equal(tourOffer(done, { steps: DESK_TOUR_STEPS }).kind, "first");
-  assert.equal(tourOffer(done).kind, "first");
+  assert.deepEqual(parseTourState(done, DESK_TOUR_STEPS).seen, []);
+  assert.deepEqual(parseTourState(done).seen, []);
 });
 
-test("the notebook tour was cut from 14 steps to 10 (BVJ, 2026-11-02), and retired ids offer nothing", () => {
+test("the notebook tour was cut from 14 steps to 10 (BVJ, 2026-11-02), and retired ids are kept, not counted", () => {
   const study = planTour({ available: new Set(TOUR_STEPS.map((s) => s.id)), view: "study" }).map((s) => s.id);
   // "Pin a footnote" follows "This verse" (Audit 4, TR4-3; BVJ, 2026-11-07).
   assert.deepEqual(study, ["actions", "note", "margin", "panel", "verse", "pin", "footnotes", "undo", "search", "kept"]);
@@ -604,5 +515,4 @@ test("the notebook tour was cut from 14 steps to 10 (BVJ, 2026-11-02), and retir
   const stored = [...TOUR_STEPS.map((s) => s.id), ...retired];
   const state = parseTourState(JSON.stringify(stored));
   for (const id of retired) assert.ok(!state.seen.includes(id) && state.list.includes(id), id);
-  assert.equal(tourOffer(JSON.stringify(stored)).kind, null);
 });

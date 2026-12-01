@@ -280,9 +280,9 @@ the pane's id as `idSuffix`, and keeps what only a pane has:
   Phase 9c) was `newCollection`: `collectionPaneFor` (an open one, else a column, else
   a row), then `desk:collection-new` with `{ paneId }`, which the pane
   answers by showing its list with the New collection form open and focus
-  in Name (E190), as `desk:sheet-new` opens a Sheets pane's templates;
+  in Name (E190);
   Create shows the new one there. The pane registers its listener as it is
-  built, as the Sheets pane does (DK6-10).
+  built (DK6-10).
 - **The list's "New collection…" opens its form in place** (E190; BVJ,
   2026-11-19, "like the sheets pane does"): a card under the button's row (the chooser's `desk-sheet__passage-form`), holding the name
   window's form (`nameForm`). The opener reads "Cancel" in the ordinary
