@@ -854,7 +854,8 @@ passages on a sheet, waits for Version 2 (BVJ,
   `/license` and the Sheets' font set (BDR, 2026-11-29, on PR #736: “We
   can point both apps to the new litbible.net/license as soon as we need
   it”; `/read`'s forward to `/license` is built and stays for installs
-  not yet updated), and the launch day's steps, which are `STUDY-DESK.md`'s
+  not yet updated; BDR confirmed the font set on 2026-12-01, Q391), and
+  the launch day's steps, which are `STUDY-DESK.md`'s
   Phase 6, "At launch," with what is left of its "Before launch" and the
   watch on Cloudflare's 404s and `/read/<book>` traffic in the first weeks.
 - **The testers' preview checklists rewritten**: the long tester list and
@@ -4816,6 +4817,9 @@ Entered by the run:
   (47b4b695) with “Heading” and “Body text” (Q394). BVJ's choice widens the
   hard stop's one exception to the record format to `serif` and
   `atkinson`, under the same `STUDY-DESK-FOR-THE-APPS.md` entry.
+  **BDR confirmed both cuts** (2026-12-01, on this pull request): no app
+  asks for a name back, and both apps will carry the two faces
+  (`STUDY-DESK-FOR-THE-APPS.md`, “2026-11-30, a sheet's fonts”).
 - **Q392. How E225 tells a computer** (E225; `src/scripts/install-offer.js`).
   E225's plan named a mouse (`(pointer: fine)`) and a width of 768px or
   more. The offer uses Study's own test instead (`isAppPlatform`,

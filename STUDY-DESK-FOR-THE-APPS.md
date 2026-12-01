@@ -676,7 +676,12 @@ already uses for its own words and headings (BVJ, 2026-11-30: “It doesn't
 make sense to have the fonts mismatched”; `SITE-FEATHERBOA.md`,
 “Sheets”). The website's Style menu names the two by their jobs, “Body
 text” and “Heading.” Both are calls BVJ made without BDR, so **for BDR to
-confirm**.
+confirm**. **BDR confirmed both on 2026-12-01**, on the Featherboa pull
+request (#736): no app asks for a name back, and both apps will carry the
+two faces. Told their sizes in full, regular and italic (Source Sans 3
+1.04 MB, Fraunces 0.78 MB), BDR said: “Two fonts are fine, and those font
+sizes are so small that I'm fine bundling them in the apps.” Neither app
+reads sheets yet, so nothing is built there.
 
 - **What an app does when it builds sheets**: its sanitizer keeps
   `data-font` only with `display`, and drops any other value, as it does

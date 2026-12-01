@@ -2103,9 +2103,9 @@ Desk, with an idea of their own, which is open ("Where a sheet sits," below).
   its first line, and “Body” alone reads as printers' jargon. `serif` and
   `atkinson` leave the format's set as "Sans" and "Handwriting" did, a
   second shrink before any app read a sheet (`STUDY-DESK-FORMAT.md`,
-  “Formatted text”), with one note for BDR to confirm, and Literata leaves
-  the site. A serif could return as a choice for the whole sheet, since
-  the set may grow.
+  “Formatted text”), with one note for BDR to confirm (BDR confirmed it,
+  2026-12-01), and Literata leaves the site. A serif could return as a
+  choice for the whole sheet, since the set may grow.
 
 ### Names
 
