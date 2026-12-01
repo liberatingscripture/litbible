@@ -1,12 +1,13 @@
 ---
-// Help for Study, the preview of study tools (STUDY-DESK.md M12, D6; Audit 3,
-// NB3-4 and decision 5): one page for all of it, the Notebook, Study's
-// places, sheets, collections, and the Greek. It was /notebook/help/ (that
-// address redirects here), then /desk/help/ until Phase 9c (that one doesn't
-// forward). A static page that reads without the preview: it is noindex, out
-// of the sitemap (astro.config.mjs), and (as every generic page) out of
-// Pagefind. The Notebook's title menu, the tours, and Study's sidebar foot
-// link here.
+// Help for Study, the study tools for reading on a computer, a public beta
+// since Featherboa's merge (Phase 14; STUDY-DESK.md M12, D6; Audit 3, NB3-4
+// and decision 5): one page for all of it, the Notebook, Study's places,
+// sheets, collections, and the Greek. It was /notebook/help/ (that address
+// redirects here), then /desk/help/ until Phase 9c (that one doesn't
+// forward). A static page that reads without Study, on a phone too: indexed
+// and in the sitemap since the beta opened (queue Q386), and (as every
+// generic page) out of Pagefind. The Notebook's title menu, the tours, and
+// Study's sidebar foot link here.
 //
 // Featherboa's Phase 9 rewrote what it says of Study's frame (places, the
 // sidebar, the title row, panes of tabs; SITE-FEATHERBOA-BUILD.md, Q271):
@@ -126,9 +127,8 @@ const parts = [
 
 <Layout
   title="Study help | Liberation and Inclusion Translation"
-  description="Help for Study, a preview of study tools for reading on a computer: its places, panes, and tabs, the Notebook, sheets, collections, the Greek, where your notes are kept, and backing up your notebook."
+  description="Help for Study, the LIT Bible’s study tools for reading on a computer: its places, panes, and tabs, the Notebook, sheets, collections, the Greek, where your notes are kept, and backing up your notebook."
   canonical="https://litbible.net/study/help/"
-  robotsNoindex={true}
 >
   <article class="nbhelp" aria-labelledby="nbhelp-title">
     <div class="nbhelp__layout">
@@ -139,9 +139,9 @@ const parts = [
       <header class="nbhelp__header">
         <h1 id="nbhelp-title" class="nbhelp__title">Study help</h1>
         <p class="nbhelp__lede">
-          Study is a preview of study tools for reading on a computer. It is
-          switched on for a few readers while it is tried out. This page
-          explains it, and you can read it whether or not it is on for you.
+          Study is a set of study tools for reading the LIT on a computer,
+          open to everyone as a beta. This page explains it, and you can read
+          it on any device.
         </p>
       </header>
 
@@ -238,7 +238,7 @@ const parts = [
                   heads the Notebook, and after that the Notebook’s title menu
                   has “Take the tour.”
                   <a href="/john-3/?desk-tour">Take the notebook tour</a> on
-                  John 3. It needs the Study preview to be on for you.</li>
+                  John 3. It runs on a computer, as Study does.</li>
                 <li><strong>The Study tour</strong> runs in Study, in two
                   parts: what is in Study, then its commands. While it
                   runs it shows the panes a new reader starts with and opens a

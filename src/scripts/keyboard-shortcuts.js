@@ -132,7 +132,7 @@ function goToChapter(step) {
 
 // Study's "Your marks" (M1, "Hide my marks" until Featherboa's Phase 4),
 // only where the desk is on: the desk
-// itself listens for the event, so with the preview off the key does nothing.
+// itself listens for the event, so where Study isn't the key does nothing.
 function toggleDeskHide() {
   if (!document.documentElement.hasAttribute("data-desk")) return false;
   document.dispatchEvent(new CustomEvent("lit:desk-hide"));

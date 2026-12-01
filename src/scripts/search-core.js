@@ -1279,8 +1279,8 @@ let deskSearchPromise = null;
  * The Study Desk's search module (src/scripts/desk/notebook-search.js: the
  * reader's notebook and the commands), or null when the desk is off. Both
  * search surfaces reach the desk only through here, and the module is
- * imported only with <html data-desk="on">, so a reader without the preview
- * downloads none of it (STUDY-DESK.md, D2 and D3). Resolves to null too if the
+ * imported only with <html data-desk="on">, so a reader without Study (a phone
+ * or tablet) downloads none of it (STUDY-DESK.md, D2 and D3). Resolves to null too if the
  * module fails to load; search then goes on without it.
  */
 export function loadDeskSearch() {
@@ -1305,8 +1305,8 @@ export function deskEnabled() {
  * The Study Desk's "make a sheet of these results" (M5; src/scripts/desk/
  * search-sheet.js), or null when the desk is off. Reached like loadDeskSearch
  * and for the same reason: only /search calls it, and the module is imported
- * only with <html data-desk="on">, so a reader without the preview downloads
- * none of it. Resolves to null if the module fails to load.
+ * only with <html data-desk="on">, so a reader without Study (a phone or
+ * tablet) downloads none of it. Resolves to null if the module fails to load.
  */
 export function loadDeskSheets() {
   if (!deskEnabled()) return null;
@@ -1326,10 +1326,11 @@ export function loadDeskSheets() {
 // the loader (LG-6).
 
 /**
- * Whether search looks in the Greek at all. Until the Notebook is released
- * (BVJ, 2026-10-13) only a reader with the preview on gets it, so everyone
- * else downloads none of the index and sees exactly today's search. At
- * launch this becomes `return true`.
+ * Whether search looks in the Greek at all. (BVJ, 2026-10-13) Only a reader
+ * with Study on gets it (a computer), so everyone else downloads none of the
+ * index and sees exactly today's search. It stayed with Study when Study
+ * opened to every computer (Featherboa's Phase 14; queue Q384): a phone or
+ * tablet still has no Greek tab to go to.
  */
 export function greekSearchEnabled() {
   return deskEnabled();
@@ -1379,8 +1380,8 @@ export function isGreekQuery(raw) {
 }
 
 /* The results-type menu's "Greek" (BVJ, 2026-10-13). The option is added by
-   script and only while the Greek is searched at all, so a reader without the
-   preview sees today's menu. A query that can only be Greek makes the menu
+   script and only while the Greek is searched at all, so a reader without
+   Study sees today's menu. A query that can only be Greek makes the menu
    read "Greek" without that being the reader's own pick: their pick is kept
    aside (dataset.ownMode) and comes back when the query is Latin again. */
 

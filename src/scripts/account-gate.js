@@ -10,7 +10,8 @@
 // browser opens them with ?account=preview, and ?account=off closes them
 // again; ?account=local points a page served from this computer at
 // `wrangler dev`. The choice is one local storage value, named on /privacy,
-// and it retires at launch as lit-desk-preview does. A browser whose
+// and it retires when accounts open, as Study's own switch (lit-desk-preview)
+// did when Study opened (Featherboa's Phase 14). A browser whose
 // notebook is already linked to an account uses its link, whatever this says
 // (page.js reads that).
 //

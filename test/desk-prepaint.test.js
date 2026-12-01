@@ -3,8 +3,9 @@
 // The Study Desk's switch in Layout.astro's pre-paint script. It can't import,
 // so it repeats src/lib/app-platform.mjs's test; this runs the script itself,
 // as written in Layout.astro, against the same devices isAppPlatform is tested
-// on, so the two can't drift apart. It also checks the preview link: ?desk=on
-// and ?desk=off set the flag and leave the address. It also checks that a width
+// on, so the two can't drift apart. No switch gates it since Study's public
+// beta (Featherboa's Phase 14): every computer gets it, and the retired
+// ?desk=on and ?desk=off do nothing. It also checks that a width
 // dragged in the notebook (sessionStorage) is stamped only while the notebook is
 // open (minimized or expanded alike: BS-15, Featherboa's Phase 5, opening and
 // minimizing move no scripture), the desk is on, and the values are in range,
@@ -121,7 +122,7 @@ test("announcement-gate.js still hands out the one isAppPlatform", () => {
   assert.equal(gateIsAppPlatform, isAppPlatform);
 });
 
-test("with the flag on, the desk is on exactly where isAppPlatform says it's a computer", () => {
+test("the desk is on exactly where isAppPlatform says it's a computer, with nothing stored (Phase 14)", () => {
   const devices = [
     [UA.windows, 10],
     [UA.mac, 0],
@@ -136,24 +137,29 @@ test("with the flag on, the desk is on exactly where isAppPlatform says it's a c
     [UA.windows, 0, { mobile: false }],
   ];
   for (const [ua, touch, uaData] of devices) {
-    const { attrs } = run({ ua, touch, uaData, stored: { "lit-desk-preview": "on" } });
+    const { attrs } = run({ ua, touch, uaData });
     const computer = !isAppPlatform({ userAgent: ua, maxTouchPoints: touch, userAgentData: uaData });
     assert.equal(attrs["data-desk"] === "on", computer, `${ua} ${touch}`);
   }
 });
 
 test("an Android tablet in desktop site mode doesn't get the desk (BA26)", () => {
-  const on = { "lit-desk-preview": "on" };
-  assert.deepEqual(run({ ua: UA.linuxChrome, touch: 5, stored: on }).attrs, {});
-  assert.deepEqual(run({ ua: UA.linuxFirefox, touch: 5, stored: on }).attrs, {});
-  assert.deepEqual(run({ ua: UA.linuxChrome, uaData: { mobile: true }, stored: on }).attrs, {});
-  assert.equal(run({ ua: UA.linuxChrome, stored: on }).attrs["data-desk"], "on");
-  assert.equal(run({ ua: UA.chromebook, touch: 10, stored: on }).attrs["data-desk"], "on");
+  assert.deepEqual(run({ ua: UA.linuxChrome, touch: 5 }).attrs, {});
+  assert.deepEqual(run({ ua: UA.linuxFirefox, touch: 5 }).attrs, {});
+  assert.deepEqual(run({ ua: UA.linuxChrome, uaData: { mobile: true } }).attrs, {});
+  assert.equal(run({ ua: UA.linuxChrome }).attrs["data-desk"], "on");
+  assert.equal(run({ ua: UA.chromebook, touch: 10 }).attrs["data-desk"], "on");
 });
 
-test("without the flag, nothing is set", () => {
-  assert.deepEqual(run().attrs, {});
-  assert.deepEqual(run({ stored: { "lit-desk-panel": "open" } }).attrs, {});
+// Study's public beta (Featherboa's Phase 14): the preview switch retired, so
+// the script reads no flag and no ?desk=, and a phone or tablet stays without
+// the desk whatever an old preview left in its storage.
+test("no switch: a computer gets the desk with nothing stored, a phone never, and the old flag counts for nothing", () => {
+  assert.equal(run().attrs["data-desk"], "on");
+  assert.deepEqual(run({ ua: UA.iphone, touch: 5 }).attrs, {});
+  assert.deepEqual(run({ ua: UA.iphone, touch: 5, stored: { "lit-desk-preview": "on" } }).attrs, {});
+  assert.deepEqual(run({ ua: UA.mac, touch: 5, stored: { "lit-desk-preview": "on", "lit-desk-panel": "open" } }).attrs, {});
+  assert.equal(/lit-desk-preview|searchParams\.get\('desk'\)/.test(match[1]), false, "the switch is gone from the script");
 });
 
 // Accounts (the plan's step 4h) are closed for everyone until one browser opens them with
@@ -161,13 +167,13 @@ test("without the flag, nothing is set", () => {
 // every page," below). The stamp is on every device, since /delete-account/ shows its box
 // on a phone too; the header's way in also needs the desk's.
 test("accounts opened in this browser are stamped before paint, on every device, and nowhere else", () => {
-  assert.equal("data-account" in run({ stored: { "lit-desk-preview": "on" } }).attrs, false);
+  assert.equal("data-account" in run().attrs, false);
   for (const value of ["preview", "local"]) {
-    assert.deepEqual(run({ stored: { "lit-desk-account": value } }).attrs, { "data-account": "open" }, value);
+    assert.deepEqual(run({ surface: "home", stored: { "lit-desk-account": value } }).attrs, { "data-account": "open", "data-desk": "on" }, value);
   }
   assert.deepEqual(run({ ua: UA.iphone, touch: 5, stored: { "lit-desk-account": "preview" } }).attrs, { "data-account": "open" });
-  assert.deepEqual(run({ surface: "home", stored: { "lit-desk-account": "preview", "lit-desk-preview": "on" } }).attrs, { "data-account": "open", "data-desk": "on" });
-  assert.deepEqual(run({ stored: { "lit-desk-account": "yes" } }).attrs, {}, "only the two values the gate writes");
+  assert.deepEqual(run({ stored: { "lit-desk-account": "preview" } }).attrs, { "data-account": "open", ...PANES }, "beside the panes on a chapter");
+  assert.deepEqual(run({ surface: "home", stored: { "lit-desk-account": "yes" } }).attrs, { "data-desk": "on" }, "only the two values the gate writes");
 });
 
 // The header's account button is narrower than "Sign in," and which of the two a browser gets
@@ -175,20 +181,19 @@ test("accounts opened in this browser are stamped before paint, on every device,
 // it showed (lit-desk-account-last), and this script stamps it, so the row holds the right room
 // from first paint and nothing in it moves (E231).
 test("what the header showed last is stamped with accounts open, and never without", () => {
-  const open = { "lit-desk-account": "preview", "lit-desk-preview": "on" };
+  const open = { "lit-desk-account": "preview" };
   assert.deepEqual(run({ stored: { ...open, "lit-desk-account-last": "in" } }).attrs["data-account-last"], "in");
   assert.equal("data-account-last" in run({ stored: open }).attrs, false, "no note: “Sign in”'s room");
   assert.equal("data-account-last" in run({ stored: { ...open, "lit-desk-account-last": "out" } }).attrs, false, "only the one value the entry writes");
-  assert.equal("data-account-last" in run({ stored: { "lit-desk-preview": "on", "lit-desk-account-last": "in" } }).attrs, false, "accounts are closed here: no entry to hold room for");
+  assert.equal("data-account-last" in run({ stored: { "lit-desk-account-last": "in" } }).attrs, false, "accounts are closed here: no entry to hold room for");
   assert.equal("data-account-last" in run({ href: "https://litbible.net/romans-8/?account=off", stored: { ...open, "lit-desk-account-last": "in" } }).attrs, false);
 });
 
 // Site 2.0's restyle stamp (E132) went with Site 2.0 (SITE-FEATHERBOA-BUILD.md,
-// Phase 0): the flag stamps nothing on a phone, and data-restyle on nothing.
-test("the flag no longer stamps data-restyle, on any device", () => {
-  const on = { "lit-desk-preview": "on" };
+// Phase 0): the script stamps nothing on a phone, and data-restyle on nothing.
+test("nothing stamps data-restyle, on any device", () => {
   for (const [ua, touch] of [[UA.windows, 0], [UA.mac, 5], [UA.iphone, 5], [UA.android, 5], [UA.linuxChrome, 5]]) {
-    assert.equal("data-restyle" in run({ ua, touch, stored: on }).attrs, false, `${ua} ${touch}`);
+    assert.equal("data-restyle" in run({ ua, touch }).attrs, false, `${ua} ${touch}`);
   }
   assert.deepEqual(run({ href: "https://litbible.net/romans-8/?desk=on", ua: UA.iphone, touch: 5 }).attrs, {});
 });
@@ -213,13 +218,13 @@ test("the Notebook is stamped open before paint on every chapter, as the right p
     { "lit-desk-show": "off", "lit-desk-start": "closed" },
   ];
   for (const k of kept) {
-    const r = run({ stored: { "lit-desk-preview": "on", ...k } });
+    const r = run({ stored: k });
     assert.deepEqual(r.attrs, PANES, JSON.stringify(k));
     // The script reads them no more, and leaves the removing to the desk.
-    assert.deepEqual(r.stored, { "lit-desk-preview": "on", ...k }, JSON.stringify(k));
+    assert.deepEqual(r.stored, k, JSON.stringify(k));
   }
-  assert.equal(/lit-desk-(?:panel|min|start)'/.test(match[1].replace("s.removeItem('lit-desk-panel')", "")), false, "no start key is read");
-  const phone = run({ ua: UA.iphone, touch: 5, stored: { "lit-desk-preview": "on", "lit-desk-panel": "open" } });
+  assert.equal(/lit-desk-(?:panel|min|start)'/.test(match[1]), false, "no start key is read");
+  const phone = run({ ua: UA.iphone, touch: 5, stored: { "lit-desk-panel": "open" } });
   assert.deepEqual(phone.attrs, {});
 });
 
@@ -242,21 +247,23 @@ test("a page without the Notebook panel gets data-desk alone, whatever the reade
     // In a window where a chapter's column would be moved, too (E137).
     for (const viewport of [1440, 1009]) {
       for (const kept of states) {
-        const r = run({ surface: kind, viewport, stored: { "lit-desk-preview": "on", ...kept }, session });
+        const r = run({ surface: kind, viewport, stored: kept, session });
         assert.deepEqual(r.attrs, { "data-desk": "on" }, `${kind} ${viewport} ${JSON.stringify(kept)}`);
         assert.deepEqual(r.props, {}, `${kind} ${viewport} ${JSON.stringify(kept)}`);
       }
     }
-    // The preview link still works there, and the reader's panel keys are left as they were.
-    const on = run({ surface: kind, href: "https://litbible.net/glossary/?desk=on", stored: { "lit-desk-min": "0" } });
-    assert.deepEqual(on.attrs, { "data-desk": "on" });
-    assert.equal(on.stored["lit-desk-min"], "0");
+    // An old preview link there changes nothing: no flag stored, the address
+    // left as it is, and the reader's panel keys as they were.
+    const old = run({ surface: kind, href: "https://litbible.net/glossary/?desk=on", stored: { "lit-desk-min": "0" } });
+    assert.deepEqual(old.attrs, { "data-desk": "on" });
+    assert.deepEqual(old.stored, { "lit-desk-min": "0" });
+    assert.deepEqual(old.replaced, []);
   }
   // The same reader on a chapter gets the panes. Read View, which had the
   // panel too, retired in Featherboa's Phase 4.
   assert.equal(hasPanel("read"), false);
   for (const kind of ["chapter"]) {
-    const r = run({ surface: kind, stored: { "lit-desk-preview": "on", "lit-desk-min": "0" } });
+    const r = run({ surface: kind, stored: { "lit-desk-min": "0" } });
     assert.deepEqual(r.attrs, PANES, kind);
   }
 });
@@ -279,7 +286,6 @@ test("Layout hands the script hasPanel of the page's deskSurface, and each readi
 
 test("a width dragged in the notebook is stamped before paint, with its measure", () => {
   const r = run({
-    stored: { "lit-desk-preview": "on" },
     session: { "lit-desk-measure": "50", "lit-desk-width": "360" },
   });
   assert.deepEqual(r.attrs, { ...PANES, "data-desk-widths": "" });
@@ -291,16 +297,16 @@ test("a width dragged in the notebook is stamped before paint, with its measure"
 
 test("a dragged width is applied whatever start was kept, since the Notebook always opens (BVJ, 2026-11-29)", () => {
   const session = { "lit-desk-measure": "50", "lit-desk-width": "360" };
-  const r = run({ stored: { "lit-desk-preview": "on" }, session });
+  const r = run({ session });
   for (const k of [{ "lit-desk-panel": "closed" }, { "lit-desk-start": "closed" }, { "lit-desk-min": "1" }]) {
-    const other = run({ stored: { "lit-desk-preview": "on", ...k }, session });
+    const other = run({ stored: k, session });
     assert.deepEqual(other.attrs, r.attrs, JSON.stringify(k));
     assert.deepEqual(other.props, r.props, JSON.stringify(k));
   }
 });
 
 test("a dragged width under MIN_WIDTH, or not a number, sets nothing", () => {
-  const stored = { "lit-desk-preview": "on", "lit-desk-panel": "open", "lit-desk-min": "0" };
+  const stored = { "lit-desk-panel": "open", "lit-desk-min": "0" };
   const cases = [
     { "lit-desk-measure": "50", "lit-desk-width": "200" },
     { "lit-desk-measure": "wide", "lit-desk-width": "360" },
@@ -320,7 +326,7 @@ test("a dragged width under MIN_WIDTH, or not a number, sets nothing", () => {
 // changes the face. widths.js holds it to the range (placeWithWidths), and so
 // does the script, or the page would paint one column and then draw another.
 test("a measure outside the face's range is held to it, as widths.js holds it", () => {
-  const stored = { "lit-desk-preview": "on", "lit-desk-panel": "open", "lit-desk-min": "0" };
+  const stored = { "lit-desk-panel": "open", "lit-desk-min": "0" };
   for (const [font, kept, held] of [["", 30, 37.8], ["", 80, 62.8], ["atkinson", 60, 51.3], ["dyslexic", 40, 66.3]]) {
     const html = font ? { "data-font": font } : {};
     const session = { "lit-desk-measure": String(kept), "lit-desk-width": "360" };
@@ -335,8 +341,10 @@ test("a measure outside the face's range is held to it, as widths.js holds it", 
   }
 });
 
-test("without the desk on, a dragged width is not applied even with the notebook open", () => {
+test("without the desk (a phone or tablet), a dragged width is not applied even with the notebook open", () => {
   const r = run({
+    ua: UA.iphone,
+    touch: 5,
     stored: { "lit-desk-panel": "open" },
     session: { "lit-desk-measure": "50", "lit-desk-width": "360" },
   });
@@ -344,25 +352,22 @@ test("without the desk on, a dragged width is not applied even with the notebook
   assert.deepEqual(r.props, {});
 });
 
-test("?desk=on sets the flag and leaves the address, keeping the rest of it", () => {
-  const r = run({ href: "https://litbible.net/romans-8/?desk=on&x=1#v3" });
-  assert.equal(r.stored["lit-desk-preview"], "on");
-  assert.equal(r.attrs["data-desk"], "on");
-  assert.deepEqual(r.replaced, ["/romans-8/?x=1#v3"]);
-});
+// The preview's links retired with the switch (Phase 14): an old ?desk=on or
+// ?desk=off is an unknown parameter now, so it is left in the address, stores
+// nothing, and clears nothing, and the device alone says whether the desk is on.
+test("an old ?desk=on or ?desk=off does nothing, address and storage both", () => {
+  const on = run({ href: "https://litbible.net/romans-8/?desk=on&x=1#v3" });
+  assert.deepEqual(on.stored, {});
+  assert.deepEqual(on.attrs, PANES);
+  assert.deepEqual(on.replaced, []);
 
-test("?desk=off clears it, and the remembered panel with it", () => {
-  const r = run({ href: "https://litbible.net/?desk=off", stored: { "lit-desk-preview": "on", "lit-desk-panel": "open" } });
-  assert.equal("lit-desk-preview" in r.stored, false);
-  assert.equal("lit-desk-panel" in r.stored, false);
-  assert.deepEqual(r.attrs, {});
-  assert.deepEqual(r.replaced, ["/"]);
-});
+  const kept = { "lit-desk-preview": "on", "lit-desk-panel": "open" };
+  const off = run({ href: "https://litbible.net/?desk=off", stored: kept });
+  assert.deepEqual(off.stored, kept, "nothing is cleared");
+  assert.equal(off.attrs["data-desk"], "on", "a computer keeps the desk");
+  assert.deepEqual(off.replaced, []);
 
-test("any other value is left alone, address included", () => {
-  const r = run({ href: "https://litbible.net/?desk=yes" });
-  assert.deepEqual(r.stored, {});
-  assert.deepEqual(r.replaced, []);
+  assert.deepEqual(run({ href: "https://litbible.net/?desk=on", ua: UA.iphone, touch: 5 }).attrs, {}, "nor does it give a phone the desk");
 });
 
 /* ── ?account=, on every page ───────────────────────────────────────────── */
@@ -370,8 +375,8 @@ test("any other value is left alone, address included", () => {
 // It was read only on the account pages at first, so on the home page it stayed in the
 // address and opened nothing (BVJ, 2026-11-25). The script reads it wherever it runs.
 test("?account=preview on any page opens accounts in this browser and leaves the address", () => {
-  // The home page, with the Study Desk already on: what BVJ did.
-  const home = run({ surface: "home", href: "https://litbible.net/?account=preview", stored: { "lit-desk-preview": "on" } });
+  // The home page, on a computer: what BVJ did.
+  const home = run({ surface: "home", href: "https://litbible.net/?account=preview" });
   assert.equal(home.stored[SWITCH_KEY], "preview");
   assert.deepEqual(home.attrs, { "data-account": "open", "data-desk": "on" }, "so the header's “Sign in” is in the row from first paint");
   assert.deepEqual(home.replaced, ["/"]);
@@ -379,7 +384,7 @@ test("?account=preview on any page opens accounts in this browser and leaves the
   // A chapter, keeping the rest of the address.
   const chapter = run({ href: "https://litbible.net/romans-8/?account=preview&x=1#v3" });
   assert.equal(chapter.stored[SWITCH_KEY], "preview");
-  assert.deepEqual(chapter.attrs, { "data-account": "open" });
+  assert.deepEqual(chapter.attrs, { "data-account": "open", ...PANES });
   assert.deepEqual(chapter.replaced, ["/romans-8/?x=1#v3"]);
 
   // A phone: accounts open there too (its basics), with no desk.
@@ -391,39 +396,38 @@ test("?account=preview on any page opens accounts in this browser and leaves the
 
 test("the script stores the switch under the words module's key, for each of its values", () => {
   for (const value of SWITCH_VALUES) {
-    const r = run({ href: `https://litbible.net/?${SWITCH_PARAM}=${value}` });
+    const r = run({ surface: "home", href: `https://litbible.net/?${SWITCH_PARAM}=${value}` });
     assert.deepEqual(r.stored, { [SWITCH_KEY]: value }, value);
-    assert.deepEqual(r.attrs, { "data-account": "open" }, value);
+    assert.deepEqual(r.attrs, { "data-account": "open", "data-desk": "on" }, value);
     assert.deepEqual(r.replaced, ["/"], value);
   }
 });
 
 test("?account=off closes accounts again, on any page", () => {
-  const r = run({ href: "https://litbible.net/glossary/?account=off", surface: "glossary", stored: { [SWITCH_KEY]: "preview", "lit-desk-preview": "on" } });
+  const r = run({ href: "https://litbible.net/glossary/?account=off", surface: "glossary", stored: { [SWITCH_KEY]: "preview" } });
   assert.equal(SWITCH_KEY in r.stored, false);
   assert.equal("data-account" in r.attrs, false);
-  assert.equal(r.attrs["data-desk"], "on", "the Study Desk's own switch is untouched");
+  assert.equal(r.attrs["data-desk"], "on", "Study stays on: it has no switch");
   assert.deepEqual(r.replaced, ["/glossary/"]);
 });
 
-test("?desk= and ?account= together are both read, and the address is rewritten once", () => {
+test("?account= beside an old ?desk= is read, and only it leaves the address", () => {
   const r = run({ surface: "home", href: "https://litbible.net/?desk=on&account=preview&x=1" });
-  assert.equal(r.stored["lit-desk-preview"], "on");
-  assert.equal(r.stored[SWITCH_KEY], "preview");
+  assert.deepEqual(r.stored, { [SWITCH_KEY]: "preview" });
   assert.deepEqual(r.attrs, { "data-account": "open", "data-desk": "on" });
-  assert.deepEqual(r.replaced, ["/?x=1"]);
+  assert.deepEqual(r.replaced, ["/?desk=on&x=1"]);
 
-  const off = run({ href: "https://litbible.net/?account=off&desk=off", stored: { [SWITCH_KEY]: "local", "lit-desk-preview": "on" } });
+  const off = run({ surface: "home", href: "https://litbible.net/?account=off&desk=off", stored: { [SWITCH_KEY]: "local" } });
   assert.deepEqual(off.stored, {});
-  assert.deepEqual(off.attrs, {});
-  assert.deepEqual(off.replaced, ["/"]);
+  assert.deepEqual(off.attrs, { "data-desk": "on" });
+  assert.deepEqual(off.replaced, ["/?desk=off"]);
 });
 
 test("an ?account= value the switch doesn't know is left alone, address and storage both", () => {
-  const r = run({ href: "https://litbible.net/?account=yes", stored: { [SWITCH_KEY]: "preview" } });
+  const r = run({ surface: "home", href: "https://litbible.net/?account=yes", stored: { [SWITCH_KEY]: "preview" } });
   assert.deepEqual(r.stored, { [SWITCH_KEY]: "preview" });
   assert.deepEqual(r.replaced, []);
-  assert.deepEqual(r.attrs, { "data-account": "open" }, "what was stored before still stands");
+  assert.deepEqual(r.attrs, { "data-account": "open", "data-desk": "on" }, "what was stored before still stands");
 
   const none = run({ href: "https://litbible.net/?account=" });
   assert.deepEqual(none.stored, {});
@@ -431,9 +435,6 @@ test("an ?account= value the switch doesn't know is left alone, address and stor
 });
 
 /* ── Only where the window holds it (BA25, BA30) ─────────────────────── */
-
-// The desk on: a chapter opens with the Notebook beside it (BVJ, 2026-11-29).
-const deskOn = { "lit-desk-preview": "on" };
 
 /** px per measure unit (one --ch) on a chapter, as the script works it out. */
 function chPx({ font = "", size = "", rootPx = 16 } = {}) {
@@ -469,29 +470,29 @@ test("in a window too narrow for the panes, the notebook is still stamped expand
   // (openingColumn). Where it floats it is stamped expanded all the same,
   // with no move and no panes: the folded tab and its few pixels come with
   // the first placement.
-  const narrowRun = run({ stored: deskOn, viewport: 1081 });
+  const narrowRun = run({ viewport: 1081 });
   assert.deepEqual(narrowRun.attrs, { "data-desk": "on", "data-desk-panel": "open", "data-desk-expanded": "" });
   assert.deepEqual(narrowRun.props, {});
-  assert.deepEqual(run({ stored: deskOn, viewport: 1082 }).attrs, PANES);
-  assert.ok(MOVE_PROP in run({ stored: deskOn, viewport: 1082 }).props, "from 1082px the panes hold, with the column moved");
+  assert.deepEqual(run({ viewport: 1082 }).attrs, PANES);
+  assert.ok(MOVE_PROP in run({ viewport: 1082 }).props, "from 1082px the panes hold, with the column moved");
   // What counts is the width less the scrollbar, which the script measures.
-  assert.equal(MOVE_PROP in run({ stored: deskOn, viewport: 1081, scrollbar: 0 }).props, false);
-  assert.equal(MOVE_PROP in run({ stored: deskOn, viewport: 1082, scrollbar: 0 }).props, true);
-  assert.equal("data-desk-expanded" in run({ stored: deskOn, viewport: 1081, scrollbar: 0 }).attrs, true);
+  assert.equal(MOVE_PROP in run({ viewport: 1081, scrollbar: 0 }).props, false);
+  assert.equal(MOVE_PROP in run({ viewport: 1082, scrollbar: 0 }).props, true);
+  assert.equal("data-desk-expanded" in run({ viewport: 1081, scrollbar: 0 }).attrs, true);
   // A wider column floats it in a wider window: OpenDyslexic's 45 characters
   // are 705px at Medium, so it floats below a 1128px page (a 1143px window).
   const dyslexic = { "data-font": "dyslexic" };
-  assert.equal("data-desk-panes" in run({ stored: deskOn, viewport: 1127, html: dyslexic }).attrs, false);
-  assert.equal("data-desk-panes" in run({ stored: deskOn, viewport: 1128, html: dyslexic }).attrs, true);
-  assert.equal("data-desk-expanded" in run({ stored: deskOn, viewport: 1127, html: dyslexic }).attrs, true);
+  assert.equal("data-desk-panes" in run({ viewport: 1127, html: dyslexic }).attrs, false);
+  assert.equal("data-desk-panes" in run({ viewport: 1128, html: dyslexic }).attrs, true);
+  assert.equal("data-desk-expanded" in run({ viewport: 1127, html: dyslexic }).attrs, true);
 });
 
 test("widths kept in a wider window are given way as widths.js gives them, or left off (BA30)", () => {
   const session = { "lit-desk-measure": "60", "lit-desk-width": "600" };
-  const wide = run({ stored: deskOn, session, viewport: 1440 });
+  const wide = run({ session, viewport: 1440 });
   assert.equal(wide.props["--desk-measure"], "60");
   assert.equal(wide.props["--desk-width"], "600px");
-  const mid = run({ stored: deskOn, session, viewport: 1085 });
+  const mid = run({ session, viewport: 1085 });
   const want = firstPaint({ viewport: 1085, ch: chPx(), char: charPx(), kept: { measure: 60, width: 600 } });
   assert.ok(want.widths.width < 600);
   assert.deepEqual(mid.props, stamps(want));
@@ -500,7 +501,7 @@ test("widths kept in a wider window are given way as widths.js gives them, or le
   assert.equal(mid.attrs["data-desk-widths"], "");
   // Too narrow for even the narrowest widths: none, and the column the
   // chapter opens at floats, still stamped expanded (BS-15) but unmoved.
-  const narrow = run({ stored: deskOn, session, viewport: 600 });
+  const narrow = run({ session, viewport: 600 });
   assert.deepEqual(narrow.props, {});
   assert.deepEqual(narrow.attrs, { "data-desk": "on", "data-desk-panel": "open", "data-desk-expanded": "" });
 });
@@ -522,7 +523,7 @@ test("the script decides as firstPaint does, for every font, size and window", (
         for (const kept of keptCases) {
           const session = kept ? { "lit-desk-measure": String(kept.measure), "lit-desk-width": String(kept.width) } : {};
           for (let viewport = 600; viewport <= 1800; viewport += 7) {
-            const r = run({ stored: deskOn, session, viewport, html, rootPx });
+            const r = run({ session, viewport, html, rootPx });
             // The window, as the media query reads it: the page and run()'s 15px scrollbar.
             const want = firstPaint({ viewport, windowWidth: viewport + 15, ch, char, kept, range });
             const at = JSON.stringify({ font, size, rootPx, kept, viewport });
@@ -542,19 +543,19 @@ test("the script decides as firstPaint does, for every font, size and window", (
 // scrollbar. The script asks the same query, so the two can't part at a
 // fractional zoom, and firstPaint is handed the same window.
 test("SZ-20: the script asks the stylesheet's media query, so the window's scrollbar counts as it does there", () => {
-  assert.deepEqual(run({ stored: deskOn, viewport: 1085 }).asked, [`(min-width:${FIRST_PAINT.computer}px)`]);
+  assert.deepEqual(run({ viewport: 1085 }).asked, [`(min-width:${FIRST_PAINT.computer}px)`]);
   // A 1090px page is a computer's in a 1105px window, its margin kept whole
   // and the column moved 16px; with no scrollbar it is a tablet's, centered,
   // and the column moves as far as the panel needs.
   for (const [scrollbar, move] of [[15, 16], [0, 121]]) {
-    const r = run({ stored: deskOn, viewport: 1090, scrollbar });
+    const r = run({ viewport: 1090, scrollbar });
     const want = firstPaint({ viewport: 1090, windowWidth: 1090 + scrollbar, ch: chPx(), char: charPx() });
     assert.equal(want.shift, move, String(scrollbar));
     assert.deepEqual(r.props, stamps(want), String(scrollbar));
   }
-  // Nothing is asked where no column is placed: no desk, or kept widths.
-  assert.deepEqual(run({ stored: { "lit-desk-min": "0" }, viewport: 1085 }).asked, []);
-  assert.deepEqual(run({ stored: deskOn, session: { "lit-desk-measure": "50", "lit-desk-width": "360" }, viewport: 1440 }).asked, []);
+  // Nothing is asked where no column is placed: no desk (a phone), or kept widths.
+  assert.deepEqual(run({ ua: UA.iphone, touch: 5, stored: { "lit-desk-min": "0" }, viewport: 1085 }).asked, []);
+  assert.deepEqual(run({ session: { "lit-desk-measure": "50", "lit-desk-width": "360" }, viewport: 1440 }).asked, []);
 });
 
 /* ── Painted once, in place (E137) ───────────────────────────────────── */
@@ -601,7 +602,7 @@ test("E137: the move left is stamped before paint exactly as placeInMargin will 
       WINDOWS.forEach((win, i) => {
         const at = `${fontName} ${sizeName} ${win}`;
         const viewport = win - 15;
-        const r = run({ stored: deskOn, viewport, scrollbar: 15, html });
+        const r = run({ viewport, scrollbar: 15, html });
         // The first placement, from the page as it would be measured: the
         // column where the three columns put it, nothing moved yet.
         const { left, right } = opening({ viewport, font, size });
@@ -641,7 +642,7 @@ test("E137: every font, size and window gets the move placeInMargin makes", () =
     for (const size of Object.keys(FIRST_PAINT.scale)) {
       const html = { ...(font ? { "data-font": font } : {}), ...(size ? { "data-size": size } : {}) };
       for (let viewport = 700; viewport <= 1600; viewport += 1) {
-        const r = run({ stored: deskOn, viewport, html });
+        const r = run({ viewport, html });
         const { left, right } = opening({ viewport, font, size });
         const placed = placeInMargin({ viewport, column: { left, right }, main: { left: 0 }, keepLeft: KEEP_LEFT });
         const at = JSON.stringify({ font, size, viewport });
@@ -660,51 +661,51 @@ test("Featherboa's Phase 5: where the margin holds the notebook, opening it move
   // edge, holds the notebook at its 280px or more, so nothing is stamped but
   // the panes themselves.
   for (const viewport of [1232, 1265, 1425, 1600]) {
-    const r = run({ stored: deskOn, viewport });
+    const r = run({ viewport });
     assert.deepEqual(r.props, {}, String(viewport));
     assert.deepEqual(r.attrs, PANES, String(viewport));
   }
   // A pixel narrower, the column moves the one pixel the notebook needs.
-  assert.equal(run({ stored: deskOn, viewport: 1231 }).props[MOVE_PROP], "-1px 0");
+  assert.equal(run({ viewport: 1231 }).props[MOVE_PROP], "-1px 0");
   // From a 1200px page the move grows as the margin narrows to 320, and from
   // there to an 1100px window the column keeps the whole 320 (SZ-20), which
   // leaves the panel 264 beside the column's padding, the gap and the edge:
   // the column moves those 16px, minimized or expanded, and no further.
-  assert.equal(run({ stored: deskOn, viewport: 1216 }).props[MOVE_PROP], "-8px 0");
+  assert.equal(run({ viewport: 1216 }).props[MOVE_PROP], "-8px 0");
   for (const viewport of [1085, 1100, 1150, 1185, 1199]) {
-    assert.equal(run({ stored: deskOn, viewport }).props[MOVE_PROP], "-16px 0", String(viewport));
+    assert.equal(run({ viewport }).props[MOVE_PROP], "-16px 0", String(viewport));
   }
 });
 
-test("the panes are stamped alike whatever start was kept; nothing with the desk off", () => {
+test("the panes are stamped alike whatever start was kept; nothing without the desk", () => {
   // 1085px (an 1100px window less its scrollbar): where the Notebook moves
   // the column 16px (SZ-20: the margin kept at 320 leaves the panel 264).
-  const moved = run({ stored: deskOn, viewport: 1085 });
+  const moved = run({ viewport: 1085 });
   assert.equal(moved.props[MOVE_PROP], "-16px 0");
   assert.deepEqual(moved.attrs, PANES);
   const kept = [
-    { "lit-desk-preview": "on", "lit-desk-min": "1" },
-    { "lit-desk-preview": "on", "lit-desk-min": "0", "lit-desk-start": "min" },
-    { "lit-desk-preview": "on", "lit-desk-min": "0", "lit-desk-panel": "closed" },
-    { "lit-desk-preview": "on", "lit-desk-min": "0", "lit-desk-start": "closed" },
+    { "lit-desk-min": "1" },
+    { "lit-desk-min": "0", "lit-desk-start": "min" },
+    { "lit-desk-min": "0", "lit-desk-panel": "closed" },
+    { "lit-desk-min": "0", "lit-desk-start": "closed" },
   ];
   for (const stored of kept) {
     const r = run({ stored, viewport: 1085 });
     assert.deepEqual(r.props, moved.props, JSON.stringify(stored));
     assert.deepEqual(r.attrs, moved.attrs, JSON.stringify(stored));
   }
-  const off = run({ stored: { "lit-desk-min": "0" }, viewport: 1085 }); // the desk off
+  // A phone or tablet never has the desk.
+  const off = run({ ua: UA.iphone, touch: 5, stored: { "lit-desk-min": "0" }, viewport: 1085 });
   assert.deepEqual(off.props, {});
   assert.deepEqual(off.attrs, {});
-  // A phone or tablet never has the desk.
-  assert.deepEqual(run({ ua: UA.iphone, touch: 5, stored: deskOn, viewport: 1085 }).props, {});
-  assert.deepEqual(run({ ua: UA.mac, touch: 5, stored: deskOn, viewport: 1085 }).props, {});
+  assert.deepEqual(run({ ua: UA.iphone, touch: 5, viewport: 1085 }).props, {});
+  assert.deepEqual(run({ ua: UA.mac, touch: 5, viewport: 1085 }).props, {});
 });
 
 test("E137: the reader's widths stamp the column's center, since they leave it off center, and no move", () => {
   const session = { "lit-desk-measure": "50", "lit-desk-width": "360" };
   for (const viewport of [1009, 1085, 1265, 1440]) {
-    const r = run({ stored: deskOn, session, viewport });
+    const r = run({ session, viewport });
     const want = firstPaint({ viewport, ch: chPx(), char: charPx(), kept: { measure: 50, width: 360 } });
     assert.ok(want.widths, String(viewport));
     assert.equal(MOVE_PROP in r.props, false, String(viewport));

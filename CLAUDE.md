@@ -82,8 +82,9 @@ silent or expensive.
 - **A link that leaves the site opens in a new tab** with
   `rel="noopener noreferrer"`; a hand-written anchor in an `.astro` file needs
   both attributes itself.
-- **The Study Desk is downloaded only with `data-desk="on"`**, save a shared
-  sheet's link opened on a phone (its viewer alone). Shared reader
+- **The Study Desk is downloaded only with `data-desk="on"`** (every
+  computer since Study's opening), save a shared sheet's link opened where
+  Study isn't (its viewer alone). Shared reader
   code never imports it statically: it dispatches events or makes a gated
   dynamic import. Read the desk file before touching a shared panel.
 - **`STUDY-DESK.md` (about 500 KB), `STUDY-DESK-FIXES.md` and the
@@ -130,7 +131,7 @@ companion iOS/Android apps consume.
 - **Search**: scripture keyword search scans a build-generated verse index
   (`public/search/verses.json`, fetched lazily); Pagefind (build-time index
   over `dist/`) covers glossary, articles and book intros. A third, the Greek
-  (`public/greek/search/`), runs only with the Study Desk preview on
+  (`public/greek/search/`), runs only where Study runs, on a computer
   (`public/greek/CLAUDE.md`, rule 15).
 - **Fonts**: three faces by job, Fraunces for headings, Source Sans 3 for
   reading, Atkinson Hyperlegible Next for controls, from `@fontsource`
@@ -195,7 +196,7 @@ src/
   layouts/           # Layout, ScriptureLayout, SearchLayout
   lib/               # Build-time helpers, mostly pure and unit-tested
   pages/             # File-based routes (below)
-  scripts/           # CLIENT-side vanilla JS; desk/ is the Study Desk preview
+  scripts/           # CLIENT-side vanilla JS; desk/ is Study, the Study Desk
   styles/            # global.css, reading-page.css, pages/<page>.css, desk.css
 scripts/             # BUILD/validation Node scripts (.mjs); reconcile/,
                      #   alignment-review/, alignment-words/, apps-studio/
@@ -224,9 +225,9 @@ workers/             # Cloudflare Workers, deployed separately, each with its ow
 | `/articles`, `/articles/<slug>` | `articles.astro`, `articles/[...slug].astro` | Articles |
 | `/glossary` | `glossary.astro` | Glossary |
 | `/search` | `search.astro` | Full search UI (verse index + Pagefind) |
-| `/study`, `/notebook`, `/sheets`, `/collections` | `study.astro`, `notebook.astro`, `sheets.astro`, `collections.astro` | The Study Desk preview's pages (noindex, out of the sitemap and Pagefind, empty without `?desk=on`; `/desk`, Study's old address, is the 404 page; `/notebook`, the Notebook's old page, forwards to its place, `/study/?notebook`, and `/sheets` and `/collections` to their lists' and records' places, /sheets keeping the presenter's window and a shared sheet where Study isn't on; `src/scripts/desk/CLAUDE.md`, "Routes") |
+| `/study`, `/notebook`, `/sheets`, `/collections` | `study.astro`, `notebook.astro`, `sheets.astro`, `collections.astro` | Study's pages, on a computer (noindex, out of the sitemap and Pagefind; where Study isn't, /study is its sentence and the stores; `/desk`, Study's old address, is the 404 page; `/notebook`, the Notebook's old page, forwards to its place, `/study/?notebook`, and `/sheets` and `/collections` to their lists' and records' places, /sheets keeping the presenter's window and a shared sheet where Study isn't; `src/scripts/desk/CLAUDE.md`, "Routes") |
 | `/account`, `/account/connect` | `account.astro`, `account/connect.astro` | The account pages (noindex, out of the sitemap and Pagefind, one line without `?account=preview`; `src/scripts/desk/account/CLAUDE.md`, "Routes") |
-| `/settings` | `settings.astro` | All settings, from the Display tray's foot: every reader's keyboard shortcuts switch, and Study's settings with the preview on (noindex, out of the sitemap and Pagefind; `src/scripts/desk/CLAUDE.md`, "Routes") |
+| `/settings` | `settings.astro` | All settings, from the Display tray's foot: every reader's keyboard shortcuts switch, and Study's settings on a computer (noindex, out of the sitemap and Pagefind; `src/scripts/desk/CLAUDE.md`, "Routes") |
 | `/release-notes` | `release-notes.astro` | The release notes by month, filterable; `/translation-updates.xml` is the same record as RSS |
 | `/whats-new` | `whats-new.astro` | News that isn't a change to the text (site and app updates, launches), written by hand in `src/lib/whats-new.mjs`, with no feed; in no menu, linked from the footer (`src/pages/CLAUDE.md`) |
 | `/apps` | `apps.astro` | Mobile-apps promo page; every section is data (`src/components/apps/CLAUDE.md`) |

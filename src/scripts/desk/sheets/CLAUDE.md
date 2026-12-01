@@ -4,7 +4,7 @@
 > Claude Code loads this file by itself the first time a session reads a file
 > in this directory. It governs the Sheets wherever they live: the client code here, the /sheets page (`src/pages/sheets.astro`, `src/styles/pages/sheets-page.css`), the paper's and present mode's stylesheets (`src/styles/sheet-copy.css`, `sheet-present.css`), the sheet rules in `src/lib/desk-sheet*.mjs`, `desk-present.mjs`, and the document and slide writers (`desk-doc-*.mjs`, `desk-slides*.mjs`).
 > The Sheets are part of the Study Desk, so **`src/scripts/desk/CLAUDE.md` applies here too**
-> (the preview switch, the store, the records, the panes); read it unless it is already loaded.
+> (the stamp, the store, the records, the panes); read it unless it is already loaded.
 > The headings keep the desk file's rule numbers, which STUDY-DESK.md and the
 > audits cite; a bare "rule N" here means this file's heading, and "desk rule
 > N" the desk file's.
@@ -29,7 +29,7 @@ each named in its own face in the menu (`STYLE_LABELS`, `sheet-text.js`).
 **`sans` and `handwriting` left the format's set** (`SPAN_STYLES`;
 STUDY-DESK-FORMAT.md, "Formatted text"; BVJ, 2026-11-26: the apps had
 built nothing with sheets): the sanitizer drops either, so a stored one
-(only the preview's sheets can hold one) shows in the default face and the
+(only the invited readers' sheets could hold one) shows in the default face and the
 sheet's next edit writes it without (DI3-6). Nothing migrates it, and
 `SHEET_FORMAT` stays 1. **Literata is declared in `desk-sheet-view.css`
 alone**, written out as `faces.css`'s faces are (Latin, Latin Extended, and
@@ -801,13 +801,13 @@ The header's Study group is part 3's, built with header C.
   keeping the other parameters and the fragment and dropping `from` (the
   Sheets pane's "Open on its own page," gone in 11c, which skipped the
   two-tab question). **A shared sheet (`#share1.`, or its history entry
-  on a reload) goes to Study's shared place on a computer with the
-  preview on** (SH-42; rule 21): the script moves the fragment into the
+  on a reload) goes to Study's shared place where Study runs** (SH-42;
+  rule 21): the script moves the fragment into the
   history entry, gives the entry `/study/?shared` (keeping the other
   parameters), and reloads it, so the sheet never enters Study's address.
   **/sheets stays for what only it hosts**: the presenter view's window
-  (`&view=presenter`, rule 20) and a shared sheet where Study isn't on (a
-  phone, a tablet, a computer without the preview; rule 21). The Sheets
+  (`&view=presenter`, rule 20) and a shared sheet where Study isn't (a
+  phone, a tablet, a computer whose storage refused the stamp; rule 21). The Sheets
   tour has run in Study since Phase 13 (SH-40): `/sheets/?sheet-tour`
   forwards to the list with the parameter kept, and the tour starts there
   ("The Sheets tour (E63)"). Any other address that reaches
@@ -927,8 +927,8 @@ and saved as files, from its row in Study ("The sheet's row"). /sheets
 (`src/pages/sheets.astro`) keeps only the presenter view's window and a
 phone's or tablet's shared sheet, both drawn by
 `src/scripts/desk/sheets/sheet-page.js` on `[data-sheet-page]`
-(`desk-gate.js` loads it with the preview on, `sheet-share-gate.js` on a
-phone or tablet for a shared link), and neither writes a record ("The
+(`desk-gate.js` loads it where Study runs, `sheet-share-gate.js`
+wherever it doesn't, for a shared link), and neither writes a record ("The
 ways in"). Twelve things to know:
 - **`src/lib/desk-sheet-copy.mjs` is the rules** (pure, tested): which
   modules each copy prints (`modulesForCopy`: the participant's leaves
@@ -1417,12 +1417,12 @@ M5, M9, S8 and "Order of work", 3k). Six things to know:
   navigation fires `popstate` first (BA78). The navigation timing
   entry's `name` still holds the original address, and the beacon didn't
   send it when checked (2026-10-20); recheck if the beacon starts sending
-  timing names. On a computer with the preview the head script forwards
+  timing names. Where Study runs the head script forwards
   first ("The ways in"): it moves the fragment into the same entry, gives
   the entry `/study/?shared`, and reloads it, so Study reads the sheet from
   `history.state` and its address never holds it. Keep `SHARE_PREFIX`, the
   inline script, and the head script's `#share1.` test in step.
-- **On a computer with the preview a shared sheet is a place of Study's**
+- **Where Study runs a shared sheet is a place of Study's**
   (`/study/?shared`; Phase 11d, SH-42, SH-37; `shared-sheet.js`, which
   `place-pane.js` makes): the sheet read from the history entry
   (`openShare`) and shown in the editor's shared mode (`showShared`), its
@@ -1465,7 +1465,8 @@ M5, M9, S8 and "Order of work", 3k). Six things to know:
   (every visitor to /sheets loads it), and **what it borrows from Study is
   `desk-sheet-view.css`'s**, the one of Study's stylesheets it loads, never
   `desk.css` or `boot.js` (Audit 8, LG8-10; the other stages' stylesheets
-  are `src/scripts/desk/CLAUDE.md`, "Launching"): the highlight tints, a
+  are `src/scripts/desk/CLAUDE.md`, "Loading in two stages, and the
+  tests"): the highlight tints, a
   sheet's formatted text (`.desk-rich` and its colors), and Literata,
   added by `showSharedOnPhone` through `sheet-view-style.js` and by
   `boot.js` ahead of `desk.css`. So `sheet-page.js` never imports
@@ -1475,7 +1476,8 @@ M5, M9, S8 and "Order of work", 3k). Six things to know:
   with. `test/desk-sheet-view-styles.test.js` draws the viewer and
   fails a class it draws that only Study's stylesheets style (SH-46).
   **Its browser floor is Safari 16.4 (iOS 16.4)** (BVJ, 2026-11-10, Audit
-  8 LG8-9; `src/scripts/desk/CLAUDE.md`, "Launching", item 9): the first
+  8 LG8-9; `src/scripts/desk/CLAUDE.md`, "The opening," its browser
+  floor): the first
   with a regular expression lookbehind (the reference linker's) and
   `CompressionStream`. `sheet-share-gate.js` asks `viewerSupported()`
   before it imports the viewer, and below the floor says the browser is
@@ -1484,9 +1486,10 @@ M5, M9, S8 and "Order of work", 3k). Six things to know:
   the page's, and `desk-sheet-view.css`) or its code: what only fails to
   animate there is allowed, and Vite builds the code's syntax for 16.4,
   save a regular expression's v flag
-  (`test/desk-audit8-j-viewer-floor.test.js`; SH-47). On a computer
-  without the preview, a link turns it on (`?desk=on#share1.…`), which the
-  head script then forwards to Study's place. No storage key is added.
+  (`test/desk-audit8-j-viewer-floor.test.js`; SH-47). A computer whose
+  storage refused the stamp gets the viewer too: the preview's link that
+  turned Study on (`?desk=on#share1.…`) went when Study opened
+  (Featherboa's Phase 14). No storage key is added.
 
 ## Rule 22: a sheet checked before printing
 

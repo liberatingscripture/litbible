@@ -424,7 +424,7 @@ html[data-font="dyslexic"] .entry-title {
 }
 
 /* =========================================================
-   THE STUDY PREVIEW (html[data-desk])
+   STUDY (html[data-desk])
    The page keeps its column and its margin with Study on (above). The hooks
    Study's scripts find (.entry-title, .lit-part, .lit-sep, .entries-strike,
    .entry-body) are kept by name. glossary-titles.js measures the headings'

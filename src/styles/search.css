@@ -270,7 +270,7 @@
 }
 
 /* The tray's last row: "See all results →" at the left, Notebook actions
-   (with the Study preview) and Close at the right. */
+   (with Study) and Close at the right. */
 .searchbar__footer {
   display: flex;
   flex-wrap: wrap;
@@ -544,7 +544,7 @@
   user-select: none;
 }
 
-/* Select's foot bar: "3 chosen · Add to sheet… · Cancel" (Study preview). */
+/* Select's foot bar: "3 chosen · Add to sheet… · Cancel" (Study). */
 .search-pickbar {
   position: sticky;
   bottom: var(--space-3);

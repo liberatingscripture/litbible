@@ -88,10 +88,10 @@ From the root's project tree.
                      #   greek-commands, the Greek search commands window,
                      #   whose top is greek-builder, the menu-based search
                      #   builder);
-                     #   desk-gate + desk/, the Study Desk preview (its
+                     #   desk-gate + desk/, Study, the Study Desk (its
                      #   Sheets in desk/sheets/), and
                      #   desk-frame, what every page knows about its panel;
-                     #   see `desk/CLAUDE.md`, "The Study Desk preview";
+                     #   see `desk/CLAUDE.md`, "The rules";
                      #   account-gate, the account pages' only static
                      #   script, which reads their switch and imports
                      #   desk/account/page.js dynamically; see
@@ -440,7 +440,7 @@ selection's green tint), scrolling it above the sheet when the sheet would
 cover it; the margin and the popover mark nothing.
 
 **Go deeper and the footnotes under 1100px** (`go-deeper-sheet.js`, WB-21,
-WB-22): without Study's preview and with the verse numbers on, a chapter's
+WB-22): where Study isn't and with the verse numbers on, a chapter's
 Go deeper section and its list of footnotes leave the reading flow
 (`html[data-deeper-sheet]`, `reading-page.css`) and open as one sheet on a
 phone, the window's height less 48px, or as a panel over the window's right
@@ -454,8 +454,8 @@ where the section was); "In the footnotes ↓," whose `lit:footnote-home` it
 answers and cancels, opening Footnotes with the note marked and focused; and
 an address naming a note or the section. A tablet's footnote keeps its
 popover. A link in it goes where it says, with no reference preview, which
-would open under the dialog. With the preview on, at any width, nothing
-here acts, and paper and readers without JavaScript keep both sections in
+would open under the dialog. Where Study runs (a computer), at any
+width, nothing here acts, and paper and readers without JavaScript keep both sections in
 the flow. **One note is drawn by `footnote-item.js`** for this tab and
 Study's Footnotes tab (`desk/footnotes-view.js` imports it, never the other
 way round), so the two draw a note the same way.
@@ -693,8 +693,8 @@ notice there or nowhere.
     BVJ 2026-11-12) as `{ kind: "book", bookKey, intro: true }`. The tray and
     /search then offer only the introduction (no second link), and
     Study's Search tab opens its page in a new tab (E173).
-    Otherwise /search's answer is "Go to John 3:16," and with the Study
-    preview on a second row, "Study John 3:16," opens /study at the passage
+    Otherwise /search's answer is "Go to John 3:16," and where Study runs
+    a second row, "Study John 3:16," opens /study at the passage
     (`/study/?place=john-3:16`, a book at chapter 1, no `&layout=reading`); the
     tray's Enter goes and Shift+Enter studies (`studyHrefFor` in
     `search-rows.mjs`).
@@ -736,15 +736,15 @@ notice there or nowhere.
        and the intro files keep it plain.
   - */search is a field, one row of tabs, and the rows* (Featherboa, Phase 6;
     `SITE-FEATHERBOA.md`, "Search"). The field is the page (an sr-only "Search"
-    heading), its count at its right end, and with the preview Notebook
+    heading), its count at its right end, and where Study runs Notebook
     actions beside it; the field and everything under it share one column
     (`SearchLayout.astro`), whose size `.scripture-main` alone scales. Under
     it one row of kit tabs with
     counts (Scripture, Chapters, Glossary, Articles, Introductions;
-    with the preview Notebook and Greek), a tab with none dimmed but still
+    where Study runs Notebook and Greek), a tab with none dimmed but still
     opening, the page opening on Scripture or the first tab with results; at
     the row's right end the book menu, the sort (Relevance, Bible order; book
-    headings only in Bible order), and with the preview Select, on a line of
+    headings only in Bible order), and where Study runs Select, on a line of
     their own when the tabs leave no room (queue Q76: seven tabs don't fit
     one row of the column). **On a query that can only be Greek**
     (`isGreekQuery`: Greek letters, a Strong's number, or a search command,
@@ -760,7 +760,7 @@ notice there or nowhere.
     `src/lib/search-rows.mjs`**, shared with the tray (tested once in
     `test/search-rows.test.js`): reading rows with the matched word bold and
     underlined in green, the reference answer first ("Go to John 3:16," then
-    with the preview "Study John 3:16" at `/study/?place=john-3:16`), then
+    where Study runs "Study John 3:16" at `/study/?place=john-3:16`), then
     over the verses the glossary line and the chapters line. **The glossary
     line is only for an entry whose own word was typed** (its traditional
     word, a LIT word, or its transliteration: “Trust is in the glossary →”),
@@ -776,7 +776,7 @@ notice there or nowhere.
     surface takes its rows from that module. **"Build a search…"** is one
     quiet link in the field's row on the Greek tab only; it opens the
     `greek-commands.js` window, "Build a search," builder on top and
-    "Examples and all commands" under it. Select (the Study preview) puts
+    "Examples and all commands" under it. Select (Study's) puts
     boxes on Scripture, Chapters, and Greek rows only while on, and a foot bar
     reads "3 chosen · Add to sheet… · Cancel" (`desk/sheets/search-sheet.js`).
     A topic card names the topics that matched it when they differ from the
@@ -826,7 +826,7 @@ notice there or nowhere.
   chapter and records nothing (`src/pages/CLAUDE.md`, "The front page"). The record is unchanged. Study's LIT tab on /study writes it too
   (`desk/desk-last-read.js`, through `saveLastRead`: the leading pane's place,
   `view: "study"`, after 500 ms, never a draft; BVJ, 2026-11-10). Each save also dispatches a `lit:last-read` window
-  event, which only the Study Desk (places, when the preview is on) hears. The privacy page's storage paragraph names it: keep
+  event, which only Study (its places, where it runs) hears. The privacy page's storage paragraph names it: keep
   it there if the record ever changes shape or purpose.
 - **A chapter's page reads on through its book** (`src/scripts/read-on.js`,
   its rules in `src/lib/read-on.mjs`; `SITE-FEATHERBOA.md`, "A whole book";

@@ -2410,10 +2410,10 @@ button.greek-cmd {
 }
 
 /* =========================================================
-   The Study Desk's frame (preview; STUDY-DESK.md, phase 1b)
+   The Study Desk's frame (STUDY-DESK.md, phase 1b)
    =========================================================
-   Layout.astro's pre-paint script sets <html data-desk="on"> on a computer
-   with the preview switched on, so everything here holds from first paint.
+   Layout.astro's pre-paint script sets <html data-desk="on"> on a computer,
+   so everything here holds from first paint.
    The Notebook panel itself sits in the right margin beside the text and
    moves nothing where the margin is wide enough (src/lib/desk-margin.mjs),
    so it needs no room reserved here. Its styles (the panel, its list, the
@@ -2438,11 +2438,11 @@ body:not(:has(.scripture-layout--scripture .scripture-main)) button[data-desk-to
 }
 /* The ways into Study are links to /study, so they need no reading column:
    the header's Study menu and the place line's "Study John 3" (a computer
-   with the preview on; header.css). Only the buttons that open the panel
+   with Study on; header.css). Only the buttons that open the panel
    (the place line's Notebook, Read View's toolbar's) are held to the
    reading surfaces above. */
 
-/* With the preview on, every page keeps Featherboa's column, as without it
+/* With Study on, every page keeps Featherboa's column, as without it
    (--reading-width above; ScriptureLayout.astro places a chapter's): the
    Notebook open or closed, so opening, minimizing and closing the panel
    change no width (Featherboa's Phase 5, BS-15). Study's LIT tabs take the

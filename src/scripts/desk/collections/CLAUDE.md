@@ -6,7 +6,7 @@
 > live: the record's check in `src/lib/desk-collection-format.mjs`, the model
 > in `src/lib/desk-collections.mjs`, and the client code here.
 > Collections are part of the Study Desk, so **`src/scripts/desk/CLAUDE.md`
-> applies here too** (the preview switch, the store, the records, the panes);
+> applies here too** (the stamp, the store, the records, the panes);
 > read it unless it is already loaded. The record format is
 > `STUDY-DESK-FORMAT.md`, "Collections (kind 12)", shared with the apps: change
 > it and the code together.

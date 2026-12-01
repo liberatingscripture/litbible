@@ -31,8 +31,9 @@ test("forgetStart removes each key, and a storage that refuses is left as it is"
 });
 
 // Every file in src/ that names a key by its words, so a new reader of the
-// start can't come back unseen. The pre-paint script's `?desk=off` still
-// clears lit-desk-panel with the preview, which is a removal.
+// start can't come back unseen. Removing a key is allowed (note-settings.js
+// removes the three once); the pre-paint script's ?desk=off, which removed
+// lit-desk-panel too, went with the preview switch (Featherboa's Phase 14).
 const SRC = new URL("../src", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
 function sources(dir, out = []) {
   for (const name of readdirSync(dir)) {

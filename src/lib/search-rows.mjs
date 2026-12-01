@@ -29,7 +29,7 @@ import { BOOKS } from "../data/books.js";
 /**
  * The tabs in their order. `mode` is the address's `mode` for the tab (the
  * page and the tray keep the tab there), `needs` is what must be on for the
- * tab to show: "desk" is the Study preview (the reader's own notebook), and
+ * tab to show: "desk" is Study (the reader's own notebook), and
  * "greek" is where the Greek search runs (the same switch).
  */
 export const TABS = [
@@ -42,7 +42,7 @@ export const TABS = [
   { id: "greek", mode: "greek", label: "Greek", needs: "greek" },
 ];
 
-/** The tabs a page shows: the notebook's with the Study preview, the Greek's where it is searched. */
+/** The tabs a page shows: the notebook's with Study, the Greek's where it is searched. */
 export function visibleTabs({ desk = false, greek = false } = {}) {
   return TABS.filter((t) => !t.needs || (t.needs === "desk" ? desk : greek));
 }
@@ -229,7 +229,7 @@ export function studyHrefFor(jump) {
 
 /**
  * The first rows when a reference is typed (SE-17, ST-15): "Go to John 3:16,"
- * and with the Study preview "Study John 3:16." A book's introduction has only
+ * and with Study "Study John 3:16." A book's introduction has only
  * the first.
  *
  * @param {{ label: string, goHref: string, studyHref: string|null, intro?: boolean }} answer

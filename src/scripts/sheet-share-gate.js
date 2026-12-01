@@ -1,22 +1,22 @@
 // src/scripts/sheet-share-gate.js
 //
 // A shared sheet's link opened where the Study Desk doesn't run (STUDY-DESK.md,
-// S8: "a phone or tablet is told to open it on a computer"; decision 4,
-// computers only for now). The inline script on /sheets/ has already moved the
-// link's fragment into this tab's history entry (history.state.litSharedSheet).
-// Where the desk is on, sheets.astro's head script has sent the sheet to
-// Study's shared place (shared-sheet.js), and this does nothing.
-// On a phone or tablet it shows the sheet to read, present, print and share,
-// and nothing that saves (BVJ, 2026-11-08, Audit 6 NB6-8): a dynamic import of
-// sheet-page.js's `showSharedOnPhone`, made only here, for a shared link, so
-// no other page a phone opens downloads any of the desk. If that import fails
-// (offline, an old page after a deploy), it says so and offers the link to
-// copy (a button, since the address bar no longer shows it). On a computer
-// without the preview it offers a link that switches the preview on and opens
-// the sheet. Both rebuild the link from the history entry, so the fragment
-// still never reaches a server.
+// S8; decision 4, computers only for now). The inline script on /sheets/ has
+// already moved the link's fragment into this tab's history entry
+// (history.state.litSharedSheet). Where the desk is on, every computer since
+// Study's public beta (Featherboa's Phase 14), sheets.astro's head script has
+// sent the sheet to Study's shared place (shared-sheet.js), and this does
+// nothing. Anywhere else (a phone or tablet, or a computer where the stamp
+// couldn't go on, its storage blocked) it shows the sheet to read, present,
+// print and share, and nothing that saves (BVJ, 2026-11-08, Audit 6 NB6-8): a
+// dynamic import of sheet-page.js's `showSharedOnPhone`, made only here, for
+// a shared link, so no other page a phone opens downloads any of the desk. If
+// that import fails (offline, an old page after a deploy), it says so and
+// offers the link to copy (a button, since the address bar no longer shows
+// it), rebuilt from the history entry, so the fragment still never reaches a
+// server. The preview's computer branch, a link that switched the preview on,
+// went with the switch.
 
-import { isAppPlatform } from "../lib/app-platform.mjs";
 import { viewerSupported } from "../lib/sheet-viewer-floor.mjs";
 
 const OFFLINE = "The sheet couldn’t load. Check your connection and reload the page, or copy the link to open it later.";
@@ -33,29 +33,17 @@ if (typeof shared === "string" && shared && box && document.documentElement.data
   const title = box.querySelector(".sheets-page__title");
   if (title) title.textContent = "A shared sheet";
 
-  if (isAppPlatform(navigator)) {
-    p.textContent = "Loading the sheet…";
-    off?.replaceWith(p);
-    if (!viewerSupported()) {
-      couldNotLoad(TOO_OLD);
-    } else {
-      import("./desk/sheets/sheet-page.js")
-        .then((page) => page.showSharedOnPhone(box, shared))
-        .catch((err) => {
-          console.error("The shared sheet couldn't load", err);
-          couldNotLoad(viewerSupported() ? OFFLINE : TOO_OLD);
-        });
-    }
+  p.textContent = "Loading the sheet…";
+  off?.replaceWith(p);
+  if (!viewerSupported()) {
+    couldNotLoad(TOO_OLD);
   } else {
-    const on = document.createElement("a");
-    on.href = `${location.pathname}?desk=on#${shared}`;
-    on.textContent = "Switch the preview on and open the sheet";
-    p.append(
-      document.createTextNode("Someone shared a sheet with you. Sheets are part of the Study preview, which isn’t switched on in this browser. "),
-      on,
-      document.createTextNode("."),
-    );
-    off?.replaceWith(p);
+    import("./desk/sheets/sheet-page.js")
+      .then((page) => page.showSharedOnPhone(box, shared))
+      .catch((err) => {
+        console.error("The shared sheet couldn't load", err);
+        couldNotLoad(viewerSupported() ? OFFLINE : TOO_OLD);
+      });
   }
 
   /** The phone's way out when the sheet's code didn't load: reload or update, or take the link elsewhere. */

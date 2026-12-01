@@ -228,7 +228,7 @@
   `SITE-FEATHERBOA.md`, "Display"): Text, Size (four steps, dots between a
   small and a large A), Line spacing, Justify, Theme ("Auto," "Light,"
   "Dark"), and on a chapter's page View ("Verse and chapter numbers,"
-  "Footnote letters," "Key terms," and with the Study preview "Your
+  "Footnote letters," "Key terms," and where Study runs "Your
   marks," which `desk/note-settings.js` adds), then "All settings →" at
   its foot (`/settings`, every reader's: the Keyboard switch, Your marks'
   finer choices, the Notebook's start and Delete in bulk). Every control is
@@ -406,7 +406,7 @@
   surface with side padding adds it on top. Featherboa's column ("Sizes,
   space, and the measure") is 660px (`--col-text`) held between 45 and 75
   `--char` a line, so a larger size or a wider face shortens the count and
-  the bounds hold it. **With the Study preview on, every page keeps that
+  the bounds hold it. **Where Study runs, every page keeps that
   column**: a chapter's, the Notebook open or closed (Phase 5; the
   pre-paint placement restates it as `openingColumn`, `desk-margin.mjs`),
   where only widths the reader dragged count in `--ch` (`--desk-measure` ×

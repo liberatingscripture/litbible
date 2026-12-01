@@ -1,5 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import PlatformIcon from "../components/apps/PlatformIcon.astro";
+import { APP_STORE_HREF, GOOGLE_PLAY_HREF, SMALL_SCREEN_LINE } from "../lib/app-platform.mjs";
 // The copy, its dialogs, and present mode come first: Study loads the same
 // two files (sheet-copy-style.js), and this page's own sheet follows them.
 import "../styles/sheet-copy.css";
@@ -14,28 +16,29 @@ import "../styles/pages/sheets-page.css";
  * it there (`&present`), `&view=edit` to the same place (Study's sheet is
  * its editor), `?new` to the list with its templates open, and anything else
  * to the list (as is an id Study can't name, desk-study.mjs's RECORD_ID),
- * keeping the address's other parameters (`?desk=on`, and `?sheet-tour`,
- * which starts the Sheets tour there since Phase 13, SH-40) and its
- * fragment; `from` goes. A shared sheet (`#share1.`, its fragment, or its history
- * entry on a reload) opens as Study's `?shared` place on a computer with the
- * preview on (`<html data-desk="on">`, which Layout's pre-paint script has
- * stamped by now; SH-42): the script takes the fragment into this tab's
+ * keeping the address's other parameters (`?sheet-tour` among them, which
+ * starts the Sheets tour there since Phase 13, SH-40) and its fragment;
+ * `from` goes. A shared sheet (`#share1.`, its fragment, or its history
+ * entry on a reload) opens as Study's `?shared` place on a computer
+ * (`<html data-desk="on">`, which Layout's pre-paint script has stamped by
+ * now; SH-42): the script takes the fragment into this tab's
  * history entry, as the inline script below does, gives the entry Study's
  * address, and reloads it, so the sheet never rides in Study's address and
  * a reload or Back there still finds it. It stays for what only it hosts:
  * the presenter view's window (`&view=presenter`, sheet-present.js) and a
- * shared sheet on a phone or tablet, or on a computer without the preview,
- * which sheet-share-gate.js tells what to do. While it forwards,
+ * shared sheet where Study isn't (a phone or tablet), which
+ * sheet-share-gate.js shows. While it forwards,
  * `<html data-forwarding>` keeps sheet-page.js from drawing anything.
  * test/featherboa-old-addresses.test.js runs the script at each address.
  * What follows is the page as those still use it.
  *
- * With the preview on, on a computer, src/scripts/desk/sheets/sheet-page.js
- * draws it (desk-gate.js loads it only then): the presenter view's window,
+ * On a computer, where Study runs, src/scripts/desk/sheets/sheet-page.js
+ * draws it (desk-gate.js loads it only there): the presenter view's window,
  * and otherwise a line saying the reader's sheets are in Study, which the
  * forwarding above leaves little call for. /sheets' own list and editor went
  * in Featherboa's Phase 13, once the Sheets tour ran in Study (SH-40). For
- * everyone else, and with JS off, this is the whole page. noindex, out of
+ * everyone else, and with JS off, this is the whole page: /study's note,
+ * Study's sentence and the two stores (SITE-FEATHERBOA.md, "Small screens"). noindex, out of
  * the sitemap (astro.config.mjs) and out of Pagefind (Layout's default).
  *
  * `/sheets/#share1.<data>` is a sheet someone shared (3k, S8), carried whole
@@ -43,9 +46,8 @@ import "../styles/pages/sheets-page.css";
  * address the moment the page is parsed, before Cloudflare's analytics beacon
  * (a deferred script added at the end of <body>) can read the address, and
  * keeps it in this tab's history entry, where a reload still finds it.
- * sheet-share-gate.js shows it on a phone or tablet (sheet-page.js's
- * `showSharedOnPhone`), and tells a computer without the preview what to do
- * with it.
+ * sheet-share-gate.js shows it wherever Study isn't (sheet-page.js's
+ * `showSharedOnPhone`).
  * The page carries the description a poetry block's aria-describedby names,
  * as a chapter page does, since a passage on a sheet keeps its poetry.
  */
@@ -92,13 +94,20 @@ const forward = `try{(function(){var h=location.hash,s=history.state,p=new URLSe
     <div id="hbq-description" hidden>Formatted as Hebrew and Semitic poetry with indented parallel lines</div>
     <div data-sheet-page>
       <h1 class="sheets-page__title">Sheets</h1>
-      <!-- With the preview on, the page says it is loading rather than that the
-           preview is off, until the desk's code replaces both (BA153). -->
+      <!-- Where Study runs, the page says it is loading until the desk's code
+           replaces it and the note below (BA153). -->
       <p class="sheets-page__loading">Loading Study…</p>
-      <p class="sheets-page__off">
-        Sheets are part of the Study preview, which isn’t switched on in
-        this browser, so there is nothing to show here yet.
-      </p>
+      <!-- Where Study isn't (a phone or tablet, or JavaScript off), /study's
+           note: Study's sentence and the two stores. On a phone a shared
+           sheet's viewer takes its place (sheet-share-gate.js). -->
+      <div class="sheets-page__off">
+        <p>{SMALL_SCREEN_LINE}</p>
+        <p class="sheets-page__stores">
+          <a class="kit-btn kit-btn--tinted" href={APP_STORE_HREF} target="_blank" rel="noopener noreferrer"><PlatformIcon platform="ios" />App Store</a>
+          <a class="kit-btn kit-btn--tinted" href={GOOGLE_PLAY_HREF} target="_blank" rel="noopener noreferrer"><PlatformIcon platform="android" />Google Play</a>
+        </p>
+        <noscript><p class="sheets-page__noscript">On a computer, Study needs JavaScript, which is off in this browser.</p></noscript>
+      </div>
     </div>
   </div>
 </Layout>

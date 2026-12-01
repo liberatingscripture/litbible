@@ -511,7 +511,9 @@ test("D13's tour cards: two in the Study Desk tour, offered as new to a reader w
 /* ── The feedback invitation (Phase 6) ── */
 
 test("the feedback invitation names the stage and opens the contact form about the desk", () => {
-  assert.equal(DESK_STAGE, "preview", "the label changes to beta at the public launch, in this one constant");
+  // "preview" while invited readers tested it; "beta" since Study opened to every
+  // computer with Featherboa (Phase 14). The label comes off when the apps sync.
+  assert.equal(DESK_STAGE, "beta", "the stage is this one constant");
   assert.equal(FEEDBACK_LABEL, `Send feedback on the ${DESK_STAGE}`);
   assert.ok(FEEDBACK_HREF.startsWith(CONTACT_HREF));
   assert.equal(new URL(FEEDBACK_HREF, "https://litbible.net").searchParams.get("about"), "study-desk");

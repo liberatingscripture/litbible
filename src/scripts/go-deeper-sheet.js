@@ -3,7 +3,7 @@
 // A chapter's Go deeper and its footnotes on a phone or a tablet
 // (SITE-FEATHERBOA.md, "Beside the text" and "Sizes, space, and the
 // measure"; PH-23 to PH-25, WB-21, WB-22, SZ-18, SZ-19). Under 1100px
-// without Study's preview (always, on a phone or a tablet, where Study never
+// without Study (always, on a phone or a tablet, where Study never
 // runs), a chapter's Go deeper section and its list of footnotes leave the
 // reading flow (reading-page.css) and open here instead: one sheet
 // rising from the window's foot on a phone (under 700px), a panel sliding
@@ -36,7 +36,7 @@
 // under the dialog, so none opens from inside it.
 //
 // Nothing here acts from 1100px, where the sections are in the flow or
-// Study's, nor with Study's preview on at any width, nor with the verse
+// Study's, nor with Study on at any width, nor with the verse
 // numbers off, where a chapter's heading isn't drawn and its sections stay
 // at its end. Paper and readers without JavaScript keep them in the flow.
 

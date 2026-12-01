@@ -4,7 +4,7 @@
    Only the frame lives here: what a reader sees where Study isn't.
    The panes are drawn by src/scripts/desk/desk-page.js and styled by
    src/styles/desk.css ("The desk page"), which the desk adds itself, so a
-   reader without the preview downloads none of it. */
+   reader without Study (a phone or tablet) downloads none of it. */
 
 /* The page's gutter, so a phone's words have 24px at each side, as every
    page's do (SZ-18); Study's frame sets its own (desk.css). */
@@ -27,8 +27,7 @@
   max-width: calc(60 * var(--ch));
 }
 
-.desk-page__off p,
-.desk-page__preview {
+.desk-page__off p {
   margin: 0;
   line-height: 1.6;
 }
@@ -48,21 +47,9 @@
   margin-top: var(--space-5);
 }
 
-/* A computer whose browser hasn't the preview on (study.astro's script) says
-   that instead, until the launch. */
-.desk-page__preview,
-[data-desk-computer] .desk-page__off {
-  display: none;
-}
-
-[data-desk-computer] .desk-page__preview {
-  display: block;
-  max-width: calc(60 * var(--ch));
-}
-
-/* Shown in place of the note while the desk's code loads, when the pre-paint
-   script has stamped the preview on (BA153). If the desk fails to load, the
-   gate's standDown() takes the stamp off and the note comes back. */
+/* Shown in place of the note while the desk's code loads, where the pre-paint
+   script has stamped Study on (BA153). If the desk fails to load, the gate's
+   standDown() takes the stamp off and the note comes back. */
 .desk-page__loading {
   display: none;
   margin: 0;
@@ -73,6 +60,6 @@ html[data-desk="on"] .desk-page__loading {
   display: block;
 }
 
-html[data-desk="on"] :is(.desk-page__off, .desk-page__preview) {
+html[data-desk="on"] .desk-page__off {
   display: none;
 }

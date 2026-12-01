@@ -10,7 +10,7 @@
 // verse looks here as it does there ("The same rows everywhere", SE-31). The
 // pure rules (where a result goes, the book menu, which tab shows, what is
 // kept) are src/lib/desk-search-pane.mjs. Reached only from desk-panes.js, so
-// a reader without the preview downloads none of it.
+// a reader without Study downloads none of it.
 //
 // What it is: one field; one row of tabs with their counts (Scripture,
 // Chapters, Glossary, Articles, Introductions, Notebook, and Greek where the
@@ -472,7 +472,7 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
   const searchable = (q) => longEnoughQuery(q, greekSearchEnabled()) || Boolean(parseReference(q) || parseBookOnly(q));
   const query = () => input.value.trim();
 
-  // The notebook's search loads with the preview's part; a run waits for it.
+  // The notebook's search loads with Study's part; a run waits for it.
   loadDeskSearch()?.then((m) => {
     deskPart = m;
   });

@@ -33,7 +33,7 @@ introduction on a phone has the phone's two bars instead
   notebook tour Home's Study panel offers, to a first-time visitor (NX-22,
   Q26): drawn hidden with `data-tour-offer` (an offer, not a place, so
   not in `places.mjs`), and shown by `src/scripts/tour-offer.js`, which
-  loads the rule by a dynamic import with the preview on.
+  loads the rule by a dynamic import where Study runs.
 - **The header** (`SiteHeader.astro`, `header.css`): "LIT Bible" always
   (HD-10; a visually hidden tail names the translation in full, and every
   `<title>` keeps the full name, HD-11). The places are the kit's tabs; the

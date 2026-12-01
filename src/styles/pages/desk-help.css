@@ -7,7 +7,7 @@
    of its own here.
    ========================================================= */
 
-/* With the preview on, the page follows the Display tray's text size and line
+/* With Study on, the page follows the Display tray's text size and line
    spacing (E110; BVJ, 2026-11-12). Behind the gate like the rest of the desk:
    without html[data-desk] the two factors below stay 1 and 0. */
 .nbhelp {

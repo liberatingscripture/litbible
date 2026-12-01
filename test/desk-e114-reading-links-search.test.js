@@ -1,5 +1,5 @@
 // E114: /search's reference banner (search.js) driven in a browser DOM, with
-// the Study Desk preview on and off. With it on, the link that stood for Read
+// the Study Desk on and off (a computer, and a phone or tablet). With it on, the link that stood for Read
 // View opens the desk in its Reading layout at the passage; with it off,
 // nothing changes. The network is a stub with an empty verse index and
 // nothing else: the banner is drawn before anything is fetched.

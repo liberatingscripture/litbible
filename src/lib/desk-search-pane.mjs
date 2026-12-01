@@ -119,7 +119,7 @@ export const GREEK_PLACEHOLDER = "Try πίστις.gen or *.aor.impv";
  * What the tab keeps over a reload (Phase 9b2): the question and the tab the
  * reader chose. `tab` is null for none chosen (the tab a search opens on is
  * the search's to pick), and for an id that isn't among `validTabs` (a tab the
- * page no longer shows, as the Greek's with the preview off).
+ * page no longer shows, as the Greek's where Study isn't).
  *
  * @param {{ q?: unknown, tab?: unknown } | null | undefined} saved
  * @param {string[]} validTabs  tab ids the page shows

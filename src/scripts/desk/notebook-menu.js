@@ -80,7 +80,7 @@ export function createNotebookMenu({ button, host, print = null, onTour, beside 
   const tourRow = row(MENU_LABELS.tour);
   const helpRow = row(MENU_LABELS.help, "a");
   helpRow.href = HELP_HREF;
-  // The preview's invitation opens beside the page, so the reader keeps what
+  // The beta's invitation opens beside the page, so the reader keeps what
   // they were looking at while they describe it, and says so (E71).
   const feedbackRow = row(MENU_LABELS.feedback, "a");
   feedbackRow.href = FEEDBACK_HREF;

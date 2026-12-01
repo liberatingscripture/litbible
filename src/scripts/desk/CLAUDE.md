@@ -1,4 +1,4 @@
-# The Study Desk preview
+# Study, the Study Desk
 
 > Part of this repo's Claude docs; the index is in the root `CLAUDE.md`.
 > Claude Code loads this file by itself the first time a session reads a file
@@ -23,9 +23,9 @@ nowhere.
 
 | Path | Purpose |
 |------|---------|
-| `STUDY-DESK.md` | **The planning and decision record for the Study Desk**: every idea, owner decision, open question and BDR item with its ID, and what is shelved ("Version 2: deferred and shelved"). Phases 1 to 3 are built behind the preview switch (`?desk=on`); nothing reader-facing is released. Read it before proposing or building any part of the desk, and update it when a decision changes. **BDR's Claude reads this repo** (since 2026-10-07), so the website answers by updating `STUDY-DESK.md` on `main` ("One notebook, three homes" holds BDR's sync proposal and the answers); no hand-sent reply documents. |
+| `STUDY-DESK.md` | **The planning and decision record for the Study Desk**: every idea, owner decision, open question and BDR item with its ID, and what is shelved ("Version 2: deferred and shelved"). Phases 1 to 3 were built behind a preview switch, gone since Study opened ("The opening," below). Read it before proposing or building any part of the desk, and update it when a decision changes. **BDR's Claude reads this repo** (since 2026-10-07), so the website answers by updating `STUDY-DESK.md` on `main` ("One notebook, three homes" holds BDR's sync proposal and the answers); no hand-sent reply documents. |
 | `STUDY-DESK-FOR-THE-APPS.md` | **The short list the apps' sessions read first** (BVJ, 2026-11-23). **A decision that changes what the apps build, carry, or wait on gets a dated entry here in the same pull request**, newest first, pointing at the full text; a call BVJ made without BDR is marked "for BDR to confirm". Its top holds what the website is waiting to hear from the apps. The 2026-11-10 and 2026-11-18 decisions never reached either app, which is why it exists. |
-| `STUDY-DESK-FIXES.md` | **The Phase 5 log: the desk's bugs, rough spots, wording and wishes** (IDs **E1** onward), kept by BVJ's use of the preview, with the rules for adding an entry and the work-session grouping. Every "E9" or "E28" in this repo means an entry there. **A new bug or preference BVJ reports goes here as the next E number**, never into `STUDY-DESK.md`; where an entry settles a decision, say so in the entry. |
+| `STUDY-DESK-FIXES.md` | **The Phase 5 log: the desk's bugs, rough spots, wording and wishes** (IDs **E1** onward), kept by BVJ's use of Study, with the rules for adding an entry and the work-session grouping. Every "E9" or "E28" in this repo means an entry there. **A new bug or preference BVJ reports goes here as the next E number**, never into `STUDY-DESK.md`; where an entry settles a decision, say so in the entry. |
 | `STUDY-DESK-FORMAT.md` | **Draft record format for the Study Desk**, shared with both apps: the kinds of record, the anchor text, and how a mark is found again after the wording moves. Its executable form is `scripts/lib/anchor-text.mjs` (pure half in `src/lib/anchor-core.mjs`) with `test/fixtures/anchor-vectors.json`; its merge rules are `src/lib/desk-merge.mjs` with `test/fixtures/merge-vectors.json`, hand-written cases the apps run too (no builder: edit by hand, raise `version`). Change each pair together. |
 | `STUDY-DESK-ENCRYPTION.md` | **The encryption spec for the synced notebook (plan C), draft 3** (2026-11-29): the keys, how a record is sealed for the service, the holders (a passkey, the recovery code, and the service's: the spare key, in draft 3 and not built), "End-to-end encryption" as the reader's option and where the key lives inside it, adding and removing a device, **the service's interface** (every request and what the service checks before accepting it; build `workers/notebook-service/` to it), and the test vectors. **Its executable form is `src/lib/desk-crypto.mjs`** (the reference, and the code the website's connector ships; pure, WebCrypto only, no imports, every random input an argument), with the vectors both apps run (`scripts/CLAUDE.md`, `build-notebook-crypto-vectors.mjs`). **Change the spec, the reference, and the vectors together**, and tell the apps. Where code forces a reading the spec doesn't make, write it into the spec and its "Still open," never only into the code. The connector (`sync/CLAUDE.md`) and the account pages (`account/CLAUDE.md`) import it. "Still open" numbers what BDR has to confirm and what BVJ has not yet seen; the spec, its reference, and its vectors are built on the website's side (BVJ, 2026-11-23). It freezes with the format. |
 | `STUDY-DESK-LEGAL-RESEARCH.md` | **Fable's research on the lawyer questions** (2026-11-30; not legal advice): sources and one recommendation each, for step SK5's words. BVJ took its three open picks the same day. |
@@ -43,80 +43,50 @@ Important Files row covers it by its `STUDY-DESK-AUDIT-*.md` name).
 | Route | File | Purpose |
 |-------|------|---------|
 | `/notebook` | `notebook.astro` | The notebook page's old address: since Phase 10 it forwards at once to `/study/?notebook`, keeping its query and anchor (rule 13). No Layout; noindex, out of the sitemap (a `notebook/` prefix rule in `astro.config.mjs`) and Pagefind |
-| `/study/help` | `study/help.astro` (`desk-help.css`) | **One help page for the whole desk** (the Notebook, Study, sheets, the Greek; BVJ, 2026-11-07). `/notebook/help/` redirects to it (`redirects` in `astro.config.mjs`; the static redirect page drops a `#fragment`, so link `HELP_HREF`/`WAYS_HREF`, never the old address). A static page that reads without the desk: noindex, out of the sitemap (`study/help` in the filter) and Pagefind. **A feature that adds a pane, a menu item, or a sheet tool gets its sentence there**; counts come from `MAX_PANES`, `MAX_FOLLOWING`, `TRASH_DAYS`, never typed. Eight parts of topics with a contents list (`parts` in its frontmatter; E125): a new topic gets a row there, an old `id` stays on its topic's heading, and nothing is folded away (`test/desk-help-page.test.js`) |
-| `/study` | `study.astro` | Study, the Study Desk as a page of its own (D9): its title row, its sidebar, and one to three panes of tabs. noindex, out of the sitemap and Pagefind. Where Study isn't (a phone, a tablet, no JavaScript) it is Study's sentence and the two stores (`SMALL_SCREEN_LINE`; `test/featherboa-small-screens.test.js`), and a computer without the preview is told so. `?desk-tour` starts its tour; `?notebook`, `?sheet=`, `?collection=`, `?trash`, `?shared` (a sheet someone shared), and the lists `?sheets` and `?collections` are its places (rule 18, with `&new` and `&present`), and `?sheet-tour` starts the Sheets tour in the list's place. **`/desk` and `/desk/help`, its old addresses, don't forward** (ST-12): they are the 404 page, which guesses nothing for them. See "The rules", rule 18 |
-| `/sheets` | `sheets.astro` | A sheet's old address (3i), which **since Phase 11d forwards to Study** (its head script): a sheet, the list, `?sheet-tour`, or a shared sheet (`#share1.<data>`, to `?shared` by its history entry) to its place there. It stays for what only it hosts: the presenter view's window (`&view=presenter`) and a shared sheet where Study isn't on; its own list and editor went in Phase 13 (SH-40). Same treatment as `/study`. Routes in full: `sheets/CLAUDE.md`, "The ways in" and rules 19 to 21 |
+| `/study/help` | `study/help.astro` (`desk-help.css`) | **One help page for the whole desk** (the Notebook, Study, sheets, the Greek; BVJ, 2026-11-07). `/notebook/help/` redirects to it (`redirects` in `astro.config.mjs`; the static redirect page drops a `#fragment`, so link `HELP_HREF`/`WAYS_HREF`, never the old address). A static page that reads without the desk, on any device: indexed and in the sitemap since Study's beta opened (queue Q386), and out of Pagefind. **A feature that adds a pane, a menu item, or a sheet tool gets its sentence there**; counts come from `MAX_PANES`, `MAX_FOLLOWING`, `TRASH_DAYS`, never typed. Eight parts of topics with a contents list (`parts` in its frontmatter; E125): a new topic gets a row there, an old `id` stays on its topic's heading, and nothing is folded away (`test/desk-help-page.test.js`) |
+| `/study` | `study.astro` | Study, the Study Desk as a page of its own (D9): its title row, its sidebar, and one to three panes of tabs. noindex, out of the sitemap and Pagefind. Where Study isn't (a phone, a tablet, no JavaScript) it is Study's sentence and the two stores (`SMALL_SCREEN_LINE`; `test/featherboa-small-screens.test.js`), as on a computer where Study couldn't start (rule 1). `?desk-tour` starts its tour; `?notebook`, `?sheet=`, `?collection=`, `?trash`, `?shared` (a sheet someone shared), and the lists `?sheets` and `?collections` are its places (rule 18, with `&new` and `&present`), and `?sheet-tour` starts the Sheets tour in the list's place. **`/desk` and `/desk/help`, its old addresses, don't forward** (ST-12): they are the 404 page, which guesses nothing for them. See "The rules", rule 18 |
+| `/sheets` | `sheets.astro` | A sheet's old address (3i), which **since Phase 11d forwards to Study** (its head script): a sheet, the list, `?sheet-tour`, or a shared sheet (`#share1.<data>`, to `?shared` by its history entry) to its place there. It stays for what only it hosts: the presenter view's window (`&view=presenter`) and a shared sheet where Study isn't; its own list and editor went in Phase 13 (SH-40). Same treatment as `/study`. Routes in full: `sheets/CLAUDE.md`, "The ways in" and rules 19 to 21 |
 | `/collections` | `collections.astro` | The collections page's old address (D13), which **since Phase 11d forwards to Study** as `/notebook` does: `?id=` to the collection's place, anything else to the list, with a meta refresh to the list without scripts and no Layout. noindex, out of the sitemap (a `collections` rule in `astro.config.mjs`). Its rules: `collections/CLAUDE.md` |
-| `/settings` | `settings.astro` (`pages/settings.css`) | All settings: every reader's shortcuts switch (`src/scripts/settings-page.js`), then, with the preview, Study's part (`desk/settings-page.js`, which `desk-gate.js` loads on `[data-settings-page]`). noindex, out of the sitemap (`astro.config.mjs`) and Pagefind |
+| `/settings` | `settings.astro` (`pages/settings.css`) | All settings: every reader's shortcuts switch (`src/scripts/settings-page.js`), then, on a computer, Study's part (`desk/settings-page.js`, which `desk-gate.js` loads on `[data-settings-page]`). noindex, out of the sitemap (`astro.config.mjs`) and Pagefind |
 
-## Launching
+## The opening
 
-**The launch is the public beta, not the full launch** (BVJ, 2026-11-09;
-STUDY-DESK.md, Phase 6): the invite-only testing carries a "preview" label on
-the Notebook, the flip below makes it "beta" and needs no app syncing, and the
-label comes off only when the apps can sync. A feedback invitation to the
-contact form shows through both labelled stages.
+**Study opened to every computer as a public beta with Featherboa's merge**
+(BVJ, 2026-11-30; `SITE-FEATHERBOA-BUILD.md`, Phase 14; `STUDY-DESK.md`,
+Phase 6, "At launch"), in one commit, the phase's last, so opening Study
+after the site would be that commit's revert before the merge. Accounts
+open by their own change (`account/CLAUDE.md`). The invited readers'
+"preview" is "beta" (`DESK_STAGE`: the sidebar's badge and the feedback
+line), and the label comes off only when the apps can sync. What the
+opening changed (the list was Audit 2's LG-3 and LG-4):
 
-(Audit 2, LG-3 and LG-4; BVJ, 2026-11-04.) The pre-paint script stamps the
-preview in one place, but about a dozen others read it. Flipping the default
-means each of these, in one change:
+- **No switch**: nothing reads `?desk=on`, `?desk=off` or the stored
+  `lit-desk-preview` (a few browsers keep that key, unread), and there is
+  no opt-out of the desk itself (BVJ, 2026-11-04: a reader who doesn't use
+  it loses nothing). The pre-paint script stamps every computer (rule 1).
+  A hit for those three in `src/` is a comment about the switch's history.
+- **The stamp's readers are unchanged**: `deskEnabled()` and
+  `greekSearchEnabled()` in `search-core.js` (the Greek stays with
+  Study, queue Q384), `desk-gate.js`, `desk-frame.js`,
+  `keyboard-shortcuts.js`, `SiteHeader.astro`, and the CSS under
+  `html[data-desk]`, the header's Study place and the place line's
+  Notebook and "Study John 3" among it (from 1100px). A shared sheet's
+  link loads the viewer wherever the stamp isn't (`sheet-share-gate.js`),
+  its computer branch gone.
+- **The pages**: /study and /sheets show Study's sentence and the stores
+  wherever Study isn't, a computer where it failed to start included
+  (rule 1, BA153); /study stays noindex and its help page is indexed
+  (queue Q386); `/privacy`'s paragraph is BVJ's draft until step SK5.
 
-1. `src/layouts/Layout.astro` pre-paint script: stop requiring
-   `lit-desk-preview==='on'` (keep the `isAppPlatform` and touch exclusions;
-   `test/desk-prepaint.test.js` runs the same devices) and rewrite the comment
-   block above it. **There is no opt-out of the desk itself at launch** (BVJ, 2026-11-04: it
-   isn't removable; a reader who doesn't use it loses only a tab in the
-   corner), so `?desk=on` and `?desk=off` and the stored `lit-desk-preview`
-   retire with the flip, and the `/privacy` paragraph drops the key.
-   **BVJ's compromise of 2026-11-04, the tray's "Show the Notebook," went in
-   Featherboa's Phase 4** (the place line's Notebook button is that switch):
-   a stored `lit-desk-show` is read as shown and removed once
-   (`note-settings.js`), and /privacy says so until that code goes.
-2. `search-core.js`: `deskEnabled()`, `greekSearchEnabled()`,
-   `loadDeskSearch`, `loadDeskSheets`, and their callers (`search.js`,
-   `searchbar.js`, `SearchBar.astro`, `search.astro`).
-3. Direct readers of the stamp: `desk-gate.js`, `desk-frame.js`
-   (`DESK_ATTRS`, what `standDown` removes), `keyboard-shortcuts.js` (`h`),
-   `sheet-share-gate.js` (delete its "turn the desk on" link and the computer
-   branch), and `SiteHeader.astro`.
-4. CSS written for "the preview is on": `global.css` (the hide rule and
-   widths), `ScriptureLayout.astro`'s desk branch, and `glossary.css`.
-5. The pages' preview copy and loading/off pairs (`study.astro`,
-   `notebook.astro`, `sheets.astro`, `study/help.astro` and their page CSS).
-   /study's off note is already Featherboa's sentence for phones and no-JS
-   (`SITE-FEATHERBOA.md`, "Small screens"); its computer branch (the
-   `data-desk-computer` script and the preview's line) goes.
-6. `/privacy`'s notebook paragraph ("Readers who switch on the Study Desk,
-   a preview…") and whether to bump its effective date. Its account
-   section's launch edits are the account file's (rule 11).
-7. Indexing: `/notebook` and `/sheets` stay noindex; `/study` and the help page
-   are a decision (`robotsNoindex`, the sitemap filter in `astro.config.mjs`).
-8. `PROSE_NOTES` in `desk-frame.js` (re-exported by `desk/page-kind.js`)
-   stays false for version 1.
-9. Browser floor (BVJ, 2026-11-04): highlights need the CSS Custom Highlight
-   API (Chrome 105, Safari 17.2, Firefox 140). Below that the desk offers no
-   Highlight and its switch says so (`highlightsSupported`). Mac Safari and
-   Firefox passes are still open from Audit 1's FA1-v. `CompressionStream`
-   (Safari 16.4) is inside that floor. **A shared sheet's phone viewer has its own floor, Safari 16.4**
-   (LG8-9; `sheets/CLAUDE.md`, rule 21).
-10. Release notes (automated), `llms.txt`, README and the CLAUDE.md "preview"
-    wording.
-11. **The header's Study place**, and the place line's Notebook and "Study
-    John 3," go live with the flip by themselves: their rules read
-    `html[data-desk]` (from 1100px), which item 1 keeps; a tablet, which
-    never gets the stamp, has Read, Learn, and About.
-12. **The flip is Featherboa's merge, by default** (BVJ, 2026-11-30):
-    the merge opens the new site and Study's public beta together, so
-    Featherboa's Phase 14 builds this list into it, in one commit;
-    accounts open by their own change, and another staging stays BVJ's
-    (`STUDY-DESK.md`, Phase 6, "At launch").
+**The browser floor** (BVJ, 2026-11-04): highlights need the CSS Custom
+Highlight API (Chrome 105, Safari 17.2, Firefox 140); below that the desk
+offers no Highlight and its switch says so (`highlightsSupported`).
+`CompressionStream` (Safari 16.4) is inside that floor, and **a shared
+sheet's phone viewer has its own floor, Safari 16.4** (LG8-9;
+`sheets/CLAUDE.md`, rule 21). Mac Safari and Firefox passes are still
+open from Audit 1's FA1-v.
 
-After the change, re-run `grep -rnE "lit-desk-preview|data-desk|dataset.desk|deskEnabled|desk=on|desk=off" src test scripts astro.config.mjs`.
-`lit-desk-preview`, `desk=on` and `desk=off` should be gone everywhere; the
-stamp stays, so `data-desk` and `deskEnabled` hits outside
-`src/scripts/desk/` belong only to its writer (`Layout.astro`), the gate
-(`desk-gate.js`, `desk-frame.js`, `search-core.js`), their tests and the
-`data-desk-*` attributes; any other hit is a reader this list missed.
+## Loading in two stages, and the tests
 
 **A reading page loads the desk in two stages** (BVJ, 2026-11-07, Audit 3
 decision 3; LG3-2). `desk-gate.js` loads `desk/first-stage.js`: the
@@ -138,7 +108,7 @@ place it. The shell's `handOver` removes the first stage's tab in the same
 task as the panel draws its own, so nothing moves. **A new startup listener
 in the shell needs the same**: held in `first-stage.js`, or a reason to load.
 The search box loads `notebook-search.js` on first focus, not with the page.
-Re-measure the two stages at launch (the 2026-11-08 figures are under LG6-4).
+Re-measure the two stages before the merge (queue Q303; the 2026-11-08 figures are under LG6-4).
 **Stage one loads only `desk-tab.css`**, so a rule the first stage needs lives
 there, not in `desk.css`: the Display tray's `.font-tray__hint` (NB6-4).
 **The search loads only `desk-search.css`** (Audit 8, LG8-10), the same way:
@@ -166,13 +136,13 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
 
 ## The rules
 
-- **The Study Desk preview** (STUDY-DESK.md is the record) is in production
-  but switched off for everyone: `?desk=on` turns it on in one browser on a
-  computer, `?desk=off` turns it off. What a change elsewhere in the site
-  has to respect:
+- **Study, the Study Desk** (STUDY-DESK.md is the record), runs on every
+  computer, a public beta ("The opening," above). What a change elsewhere
+  in the site has to respect:
   1. **Layout.astro's pre-paint script decides it**, beside the theme and
-     font ones: `lit-desk-preview` plus `isAppPlatform` sets
-     `<html data-desk="on">`. The script repeats
+     font ones: on a computer (`isAppPlatform` false) it sets
+     `<html data-desk="on">`, needing nothing stored (a browser that
+     refuses storage gets no desk). The script repeats
      `src/lib/app-platform.mjs`'s test, since it
      can't import; `test/desk-prepaint.test.js` runs it against the same
      devices, so change the two together. A tablet whose browser passes for
@@ -187,9 +157,9 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      and the hidden Notebook buttons are the reader's again. A failure after
      the Notebook is up is only logged. `createPanel` builds each tab on its
      own, so one that throws shows a line saying so and the rest work.
-  2. **Readers download none of it.** `desk-gate.js` imports the desk only
-     with `data-desk="on"`, and on a reading page only its first stage
-     ("Launching", above). `boot.js` adds `desk.css` (and each lighter stage's
+  2. **Where Study isn't, none of it is downloaded.** `desk-gate.js`
+     imports the desk only with `data-desk="on"`, and on a reading page
+     only its first stage ("Loading in two stages, and the tests," above). `boot.js` adds `desk.css` (and each lighter stage's
      own sheet) as a `<style>` (`?inline`): **a plain CSS import is
      gathered into every page's stylesheet by Astro even from a dynamic
      import**. The
@@ -258,7 +228,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      global.css, held to the list by `test/desk-frame.test.js`), and the
      desk's code isn't loaded (the glossary takes only its headings' fit,
      `glossary-titles.js`), and the page keeps its own column and margin,
-     as with the preview off. **A new reading
+     as where Study isn't. **A new reading
      surface needs an entry in both, and a `deskSurface`.**
      Floating panels keep to `panelRoom()` (`src/scripts/desk-frame.js`):
      the window's width less `dockWidth()`, or the whole window where that
@@ -273,10 +243,10 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      next press folds), and a list filtered by such a field listens to
      `search` and `change` as well as `input`, since the browser's own clear
      sends no `input` (LV3-1, NB3-6).
-  4. **While the preview is on, a chapter's page keeps Featherboa's
-     column** (SZ-13, SZ-20, BS-15): 660px held to 45 to 75 of the face's
-     characters, in the three columns (220, 660, 320) as without the
-     preview, the quiet side giving way from 1100px, the notebook open or
+  4. **Where Study runs, a chapter's page keeps Featherboa's column**
+     (SZ-13, SZ-20, BS-15): 660px held to 45 to 75 of the face's
+     characters, in the three columns (220, 660, 320) as where it doesn't,
+     the quiet side giving way from 1100px, the notebook open or
      closed, the panel taking the margin. Elsewhere the page keeps its
      own column (rule 3).
      `html[data-desk-expanded]` (rule 3), which Layout.astro's pre-paint
@@ -452,7 +422,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      the desk listens (Pin comes first). Its "In the footnotes ↓" sends
      `lit:footnote-home`, which `panel.js` answers by opening Footnotes at
      the note where the page's list is out of the flow (under 1100px
-     without the preview, `go-deeper-sheet.js` does; on /study,
+     where Study isn't, `go-deeper-sheet.js` does; on /study,
      `desk-page.js`). Every chapter the
      page reads on into has its pins too (`chapterFootnoteList`). A pin names
      its footnote by verse and full text, never its letter, and
@@ -623,7 +593,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        page, `/notebook`, forwards there with its query and anchor, which
        `notebookAnchor` opens (`#backup`, `#labels`, `#whats-new`, `#q=`).
        **/study/ and /sheets/ hide their
-       no-preview note under `html[data-desk="on"]`** and show “Loading Study…” until
+       note for where Study isn't under `html[data-desk="on"]`** and show “Loading Study…” until
        the desk's code replaces both (BA153); if that code fails to load,
        the gate's `standDown()` takes the stamp off and the note is back.
        Shared pieces: `desk/boot.js` (the stylesheet and context the shell

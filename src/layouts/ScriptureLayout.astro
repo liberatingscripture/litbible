@@ -122,7 +122,7 @@ if (headerKind === "chapter") {
 // before it): /study at the chapter being read (E8's ?place=), and on a
 // book's introduction at chapter 1 (the desk has no pane for an
 // introduction; E173 retired E53's ?intro=). The line draws it for every
-// reader and shows it only on a computer with the Study preview on. The
+// reader and shows it only on a computer with Study on. The
 // header's Study group takes the same address, so the two never disagree.
 const deskPlaceChapter = headerKind === "chapter" ? (headerChapter ?? 1) : 1;
 const deskPlaceHref = `/study/?place=${pagefindBook}-${deskPlaceChapter}`;
@@ -337,7 +337,7 @@ const deskSurface = pagefindType === "scripture" ? "chapter" : pagefindType === 
          the base rule above centers the column, as on a tablet or a phone:
          a jump at 1100, where the record's table moves the notes and
          footnotes from a panel over the right edge into the margin. The 16px
-         is the column's own padding. With the Study preview on, a chapter
+         is the column's own padding. With Study on, a chapter
          keeps the same column, the Notebook open or closed (Featherboa's
          Phase 5), and the Notebook panel takes the margin; only widths the
          reader dragged place the column instead, against the Notebook
@@ -365,7 +365,7 @@ const deskSurface = pagefindType === "scripture" ? "chapter" : pagefindType === 
          it has no 320 to keep (SZ-20); an article's column is placed the
          same way (article.css), and the glossary, which draws "Where it
          appears" in its margin, takes the chapter's rule (glossary.css).
-         With the Study preview on it keeps this placement, since Study
+         With Study on it keeps this placement, since Study
          draws nothing beside an introduction (PROSE_NOTES, desk-frame.js). */
       @media screen {
         .scripture-layout--intro .scripture-main {

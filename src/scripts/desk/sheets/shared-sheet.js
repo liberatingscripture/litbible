@@ -3,8 +3,8 @@
 // A sheet someone shared, as a place of Study's (Featherboa's Phase 11d;
 // SITE-FEATHERBOA.md, "Study and its places"; SH-42, SH-37): `/study/?shared`,
 // the own pane place-pane.js makes for it. A shared link
-// (`/sheets/#share1.<data>`) comes here on a computer with Study's preview
-// on: sheets.astro's head script moves the fragment into this tab's history
+// (`/sheets/#share1.<data>`) comes here wherever Study runs (every
+// computer): sheets.astro's head script moves the fragment into this tab's history
 // entry (`history.state.litSharedSheet`), as /sheets' inline script does,
 // gives the entry this address, and reloads it, so a reload or Back keeps
 // the sheet, Study's address never holds it, and no request carries it.

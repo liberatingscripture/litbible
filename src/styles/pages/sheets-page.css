@@ -40,6 +40,28 @@
   line-height: 1.6;
 }
 
+/* Where Study isn't, /study's note (study.astro, desk-page.css): Study's
+   sentence, the two stores as the kit's tinted links with each store's
+   mark, and without JavaScript a line for a computer. */
+.sheets-page__off p {
+  margin: 0;
+}
+
+.sheets-page__off .sheets-page__stores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.sheets-page__stores .kit-btn {
+  gap: var(--space-2);
+}
+
+.sheets-page__off .sheets-page__noscript {
+  margin-top: var(--space-5);
+}
+
 /* ── A shared sheet on a phone or tablet ─────────────────────────────────
    Audit 6, NB6-8, BVJ's layout A; Featherboa's Phase 11f, SH-43 to SH-45:
    the banner, then what Share… sends (a leader link's alone) and the three
@@ -203,9 +225,9 @@
   }
 }
 
-/* Shown in place of the note while the desk's code loads, when the pre-paint
-   script has stamped the preview on (BA153). If the desk fails to load, the
-   gate's standDown() takes the stamp off and the note comes back. */
+/* Shown in place of the note while the desk's code loads, where the pre-paint
+   script has stamped Study on (BA153). If the desk fails to load, the gate's
+   standDown() takes the stamp off and the note comes back. */
 .sheets-page__loading {
   display: none;
   margin: 0;

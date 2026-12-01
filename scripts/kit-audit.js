@@ -21,8 +21,8 @@
 // alone that isn't one of the five (or has no name), a typed glyph, or a
 // link or label drawn as a button (a fill or an edge at rest) outside the
 // kit. theme "dark" or "light" is stored in this origin's lit-theme and
-// cleared again afterwards; the Study preview follows lit-desk-preview,
-// which every tab of the origin shares, so this script leaves it alone.
+// cleared again afterwards. Study runs on every computer (Featherboa's
+// Phase 14), so there is no switch for it to set.
 (() => {
   const LEVELS = {
     filled: ".kit-btn--filled", tinted: ".kit-btn--tinted", plain: ".kit-btn--plain",

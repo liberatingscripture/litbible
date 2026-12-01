@@ -1,9 +1,9 @@
 // src/scripts/desk-gate.js
 //
 // The Study Desk's gate (STUDY-DESK.md, phase 1b). Layout.astro's pre-paint
-// script sets <html data-desk="on"> only on a computer and only where the
-// preview is switched on (?desk=on). The desk loads only there, and only on a
-// page with the Notebook panel (desk-frame.js: Chapter View and Read View) or
+// script sets <html data-desk="on"> only on a computer, every computer since
+// Study's public beta (Featherboa's Phase 14). The desk loads only there, and
+// only on a page with the Notebook panel (desk-frame.js: a chapter's page) or
 // on one of the desk's own pages; the glossary takes its headings' fit alone.
 // Everywhere else this is the whole of the desk a reader downloads: the desk
 // is a dynamic import, which Vite splits into chunks of its own.
@@ -89,7 +89,7 @@ if (shellHere) {
     standDown(); // its "Loading" line gives way to the note again (BA153)
   });
 } else if (document.documentElement.dataset.desk === "on" && document.querySelector("[data-sheet-page]")) {
-  // /sheets/, for what only it hosts with the preview on: the presenter
+  // /sheets/, for what only it hosts where Study runs: the presenter
   // view's window (sheets.astro forwards the rest to Study before this runs).
   // The desk's styles, which the presenter view's previews are drawn with, are
   // a download of their own (LG8-10), asked for here too so it runs beside

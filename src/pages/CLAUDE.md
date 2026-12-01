@@ -106,7 +106,7 @@ everyone," the buttons ("Read John 1," the page's one filled button;
 "Choose a passage ▾," which opens the picker; "Continue: Romans 8" for a
 returning reader, with nothing to forget), the quiet "Latest change" line,
 John 1:1 to 5 with the "Conversation" note, the letter, three pairs, two
-panels (three with the Study preview), and four questions. No green band
+panels (three where Study runs), and four questions. No green band
 but a launch's: `LAUNCH_BAND` in the page's frontmatter takes its words
 and last day from `src/lib/launch.mjs` (none yet; `STUDY-DESK.md`, Phase
 6, "The announcement"), a build after its last day leaves it out, and an
@@ -152,7 +152,7 @@ the old page had them. Rules:
    left at Checkpoint A (BVJ, Q162). The Study panel is `display: none` unless
    `html[data-desk="on"]`; its "Take the tour" appears from
    `src/scripts/tour-offer.js`, which loads the Notebook panel's rule
-   (`startHereShown`) by a dynamic import, only with the preview on. The
+   (`startHereShown`) by a dynamic import, only where Study runs. The
    header loads it on every page, and it shows the header's Study menu's
    "Take the tour" by the same rule (NX-22, Q26).
 

@@ -472,7 +472,7 @@ export const TEXT_HANDLE = { inset: 2, width: 12 };
 export const MOVE_PROP = "--desk-move";
 
 /**
- * The column a chapter opens at, the Study preview on or off, until the
+ * The column a chapter opens at, Study on or off, until the
  * reader drags (SZ-13; SITE-FEATHERBOA.md, "Three columns, always the same
  * widths"): the text --col-text wide, held to 45 to 75 of the face's
  * characters (global.css's --reading-width), and placed as

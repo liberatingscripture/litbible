@@ -23,7 +23,7 @@ const escapeText = (s: string) =>
 
   <section class="search-page" data-pagefind-ignore>
     {/* One row of tabs with their counts, and at its right end the book menu,
-         the sort, and with the Study preview Notebook actions and Select
+         the sort, and with Study Notebook actions and Select
          (search.js; SE-03 to SE-12). */}
     <div class="search-bar-row">
       <div class="kit-tabs search-tabs" id="search-tabs" role="tablist" aria-label="Kinds of results"></div>
@@ -44,7 +44,7 @@ const escapeText = (s: string) =>
     {/* The reference answer: "Go to John 3:16," then "Study John 3:16" */}
     <div class="search-ref" id="search-ref" data-search-ref hidden></div>
 
-    {/* Filled only with the Study preview on: matches from the reader's own
+    {/* Filled only with Study on: matches from the reader's own
          notebook, searched in the browser (desk/notebook-search.js). */}
     <div class="group search-group" id="group-notebook" role="tabpanel" aria-labelledby="tab-notebook" tabindex="-1" hidden>
       <h2 class="group-title sr-only">Notebook</h2>
@@ -78,7 +78,7 @@ const escapeText = (s: string) =>
       <ol class="search-rows" id="results-keyword"></ol>
     </div>
 
-    {/* Filled only with the Study preview on, and then alone: the verses
+    {/* Filled only with Study on, and then alone: the verses
          of a Greek word, each with its Greek and the LIT beneath. */}
     <div class="group search-group" id="group-greek" role="tabpanel" aria-labelledby="tab-greek" tabindex="-1" hidden>
       <h2 class="group-title sr-only">Greek</h2>
@@ -95,7 +95,7 @@ const escapeText = (s: string) =>
       <p class="greek-credit" set:html={creditHtml(escapeText)}></p>
     </div>
 
-    {/* Select's foot bar (Study preview): "3 chosen · Add to sheet… · Cancel" */}
+    {/* Select's foot bar (Study): "3 chosen · Add to sheet… · Cancel" */}
     <div class="search-pickbar" id="search-pickbar" hidden></div>
 
     {/* The one pager, for whichever group is paging: English verses, or the

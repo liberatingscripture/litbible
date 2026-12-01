@@ -1,8 +1,8 @@
 /* =========================================================
    The footer (SiteFooter.astro; SITE-FEATHERBOA.md, "The phone and the
    footer"; HD-36, BS-24): the header's four places as groups under their
-   names (src/lib/places.mjs), Study only on a computer with the Study
-   preview on, then Privacy and the Terms of Use and the brand marks, with
+   names (src/lib/places.mjs), Study only on a computer with Study
+   on, then Privacy and the Terms of Use and the brand marks, with
    the newsletter beside them on a computer and under them on anything
    narrower. The newsletter's own rules and the license band under the
    footer stay in global.css.
@@ -48,7 +48,7 @@
   gap: var(--space-6);
 }
 
-/* Study, as in the header: a computer with the Study preview on. */
+/* Study, as in the header: a computer with Study on. */
 .footer-group--study {
   display: none;
 }

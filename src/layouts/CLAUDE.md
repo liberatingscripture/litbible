@@ -20,7 +20,7 @@
   user resizes the panes"): `place-line.js` measures the column, or, on a
   chapter whose widths were dragged (`html[data-desk-widths]`), works the
   opening column out by Study's own rules (`openingColumn` and `firstPaint`,
-  `src/lib/desk-margin.mjs`, imported only with the preview on). Where it
+  `src/lib/desk-margin.mjs`, imported only where Study runs). Where it
   would meet the passage or the commands, and without JS, it stays with the
   commands at the line's right. It opens the page's one `SearchBar`
   ("Search the LIT, or go to a passage") in place of the line (a link to

@@ -107,11 +107,12 @@ Before touching it:
 
 **Phase 1h is searching the Greek** (STUDY-DESK.md,
 "Order of work", 1h).
-- **It is ordinary site search, gated until launch.** Only while
-  `greekSearchEnabled()` in `search-core.js` is true, which today is
-  the preview's `data-desk="on"`; without it nothing under `greek/`
-  is fetched and search is exactly as before. **Launch is that one
-  function returning true.**
+- **It is ordinary site search where Study runs.** Only while
+  `greekSearchEnabled()` in `search-core.js` is true, which is Study's
+  stamp (`data-desk="on"`, every computer); without it (a phone, a
+  tablet) nothing under `greek/` is fetched and search is exactly as
+  before. **It stayed with Study when Study opened** (Featherboa's Phase
+  14; queue Q384): a phone or tablet has no Greek tab to go to.
 - **The engine is its own download, desk on or off** (`search-greek.js`;
   LG-6, BVJ 2026-11-04: it loads only when actually needed). The tray,
   /search and Study's Search tab reach it through `loadGreekSearch()`

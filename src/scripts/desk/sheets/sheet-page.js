@@ -2,7 +2,7 @@
 //
 // What /sheets/ still draws (sheets.astro). Since Featherboa's Phase 11d a
 // sheet and the list of sheets are places of Study, and the page's head
-// script forwards there, a shared sheet on a computer with the preview
+// script forwards there, a shared sheet on a computer
 // included (Study's `?shared` place, shared-sheet.js). Phase 13 took the
 // page's own list, editor, and versions view away with their last use, the
 // Sheets tour, which runs in Study since then (SH-40). Two things are left:
@@ -10,7 +10,7 @@
 // - **The presenter view's window**, `/sheets/?id=<id>&view=presenter`
 //   (`showPresenterView`, sheet-present.js; sheets/CLAUDE.md, rule 20),
 //   which present mode opens beside the room's screen. desk-gate.js loads
-//   this file for it on a computer with the preview on, when the page
+//   this file for it on a computer, when the page
 //   carries [data-sheet-page]. It reads the sheet from this browser's
 //   notebook and writes nothing.
 // - **A shared sheet on a phone or tablet** (BVJ, 2026-11-08, Audit 6 NB6-8,

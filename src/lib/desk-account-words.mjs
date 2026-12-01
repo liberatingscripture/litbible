@@ -21,7 +21,8 @@
  * with `?account=preview` (or `?account=local`, on a page served from this
  * computer, for `wrangler dev`), and `?account=off` closes them again. The
  * choice is kept in local storage under SWITCH_KEY, which /privacy names,
- * and retires at launch as `lit-desk-preview` does.
+ * and retires when accounts open, as Study's own switch (`lit-desk-preview`)
+ * did when Study opened (Featherboa's Phase 14).
  */
 export const SWITCH_KEY = "lit-desk-account";
 export const SWITCH_PARAM = "account";

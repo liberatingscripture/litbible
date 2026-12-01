@@ -71,7 +71,7 @@ let gk = null;
 const withGreek = async () => (gk ||= await loadGreekSearch());
 
 // The commands window is loaded only when the Greek is searched at all, so a
-// reader without the preview downloads none of it.
+// reader without Study downloads none of it.
 let commandsModule = null;
 const withCommands = () => (commandsModule ||= import("./greek-commands.js"));
 
@@ -165,7 +165,7 @@ function prettyTitleFromUrl(url, fallbackTitle = "Result") {
   return scriptureResultTitle(url, fallbackTitle);
 }
 
-// The reference's answer: "Go to John 3:16," then with the Study preview
+// The reference's answer: "Go to John 3:16," then with Study
 // "Study John 3:16" (SE-17, ST-15), drawn by the module the tray shares.
 function referenceAnswerHtml(jump) {
   if (!jump) return "";
@@ -256,7 +256,7 @@ const filtersEl = searchRoot?.querySelector(".searchbar__filters") ?? null;
 if (filtersEl && toolsEl) toolsEl.prepend(filtersEl);
 
 // The tab a search is on, and the Notebook's, which is the page's own and not
-// an address's mode (it is searched in the browser, only with the preview).
+// an address's mode (it is searched in the browser, only with Study).
 let notebookTab = false;
 let refocusTab = false;
 
@@ -317,7 +317,7 @@ function pickTab(id) {
   renderFromCache();
 }
 
-// "Build a search…" (Study preview): one quiet link in the field's row, shown
+// "Build a search…" (Study): one quiet link in the field's row, shown
 // only while the Greek tab is chosen, and the box suggests commands there
 // (GK-34 to GK-39). Notebook actions follows it in that row (SE-23); "Notes"
 // joins the tab row's tools.
@@ -646,11 +646,11 @@ function buildPageRange(current, total) {
 }
 
 // -----------------------
-// The Greek (Study Desk preview, STUDY-DESK.md 1h)
+// The Greek (Study Desk, STUDY-DESK.md 1h)
 // -----------------------
 // The verses where the query's Greek word occurs: each with its Greek (the
 // matched word marked), that word's parsing in words, and the LIT verse
-// beneath. It exists only with the preview on (greekSearchEnabled), and it is
+// beneath. It exists only with Study on (greekSearchEnabled), and it is
 // the ONLY thing a Greek search shows (BVJ, 2026-10-13): a query with Greek
 // letters or a Strong's number is searched in the Greek alone, and any other
 // query only when the reader picks the "Greek" type. Otherwise nothing here
@@ -1156,7 +1156,7 @@ function renderFromCache() {
     article: articleMatches.length,
     intro: introMatches.length,
     // The reader's own notebook (D2), searched in the browser; only with the
-    // Study preview on.
+    // Study on.
     notebook: deskApi ? (notebook?.total ?? 0) : 0,
   };
   const keywordTotal = counts.keyword;
@@ -1382,7 +1382,7 @@ async function syncGreekOffer(q, mode) {
 }
 
 // ">" asks for the notebook's commands alone, as it does in the tray (SE-23,
-// D3): with the Study preview they are listed where the results go, nothing
+// D3): with Study they are listed where the results go, nothing
 // is searched, and Enter runs the first.
 let commandsEl = null;
 const isCommandQuery = (text) => deskEnabled() && /^\s*>/.test(String(text || ""));
@@ -1668,7 +1668,7 @@ function updateFromControls({ resetPage = true, push = false } = {}) {
   scheduleSearch();
 }
 
-// The Study Desk's "make a sheet" (M5), only with the preview on.
+// The Study Desk's "make a sheet" (M5), only with Study on.
 loadDeskSheets()?.then((m) => m?.attachSearchSheets(() => lastResultsDetail));
 
 // Initial sync

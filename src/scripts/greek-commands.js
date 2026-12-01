@@ -24,7 +24,7 @@
 // (sessionStorage), and the first time the reader picks "Greek" as the search
 // type on /search it opens by itself, once (localStorage, no focus taken).
 //
-// Nothing here is loaded for a reader without the Study Desk preview: the
+// Nothing here is loaded for a reader without the Study Desk: the
 // three search surfaces only call it when the Greek is being searched.
 
 import { createFloatWindow } from "./float-window.js";

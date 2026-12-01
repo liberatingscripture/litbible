@@ -39,11 +39,11 @@ export const accountLineShown = (accountsOpen, linked) => Boolean(accountsOpen) 
 
 /**
  * Which stage the Study Desk is in, as a reader is told (STUDY-DESK.md, Phase
- * 6; BVJ, 2026-11-09): "preview" while invited readers test it, "beta" from
- * the public launch, and none once the apps can sync. One constant, so the
- * change at launch is one edit.
+ * 6; BVJ, 2026-11-09): "preview" while invited readers tested it, "beta"
+ * from the public launch (Featherboa's merge, Phase 14), and none once the
+ * apps can sync. One constant, so each change is one edit.
  */
-export const DESK_STAGE = "preview";
+export const DESK_STAGE = "beta";
 
 /** The contact form, opened about the Study Desk (it starts the message for the sender). */
 export const FEEDBACK_HREF = `${CONTACT_HREF}?about=study-desk`;

@@ -464,7 +464,7 @@
   gap: var(--space-2);
 }
 
-/* Study draws only on a computer with the preview on: the page's
+/* Study draws only on a computer: the page's
    pre-paint script sets html[data-desk="on"] there and nowhere else. */
 .home-panel--study {
   display: none;

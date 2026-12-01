@@ -38,7 +38,7 @@ import { NEWS, SEEN_KEY, dayOf, dottedPlaces, launchedPlaces, liveNews, markedPl
 import { dragSheet, sheetHandle } from "./bottom-sheet.js";
 import { asButton } from "./link-button.js";
 
-/** The width from which the header shows Study, with the Study preview on
+/** The width from which the header shows Study, with Study on
  *  (header.css, ST-16); the sheet's Study group follows it. */
 const STUDY_QUERY = "(min-width: 1100px)";
 

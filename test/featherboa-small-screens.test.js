@@ -54,15 +54,13 @@ test("without JavaScript a computer is told Study needs it, under the same sente
   assert.match(off, /<noscript><p class="desk-page__noscript">On a computer, Study needs JavaScript, which is off in this browser\.<\/p><\/noscript>/);
 });
 
-test("until the launch, a computer without the preview gets the preview's line instead, by the gate's own test", () => {
-  // The page's script marks a computer (not an app platform) whose browser hasn't the preview on.
-  assert.match(study, /import \{ isAppPlatform \} from "\.\.\/lib\/app-platform\.mjs";/);
-  assert.match(study, /dataset\.desk !== "on" && !isAppPlatform\(\)\) page\.setAttribute\("data-desk-computer", ""\)/);
-  assert.match(study, /<p class="desk-page__preview">\s*Study is a preview that isn’t switched on in this browser/);
-  // The stylesheet shows one of the two, and neither once the preview is on.
-  assert.match(css, /\.desk-page__preview,\s*\[data-desk-computer\] \.desk-page__off \{\s*display: none;/);
-  assert.match(css, /\[data-desk-computer\] \.desk-page__preview \{\s*display: block;/);
-  assert.match(css, /html\[data-desk="on"\] :is\(\.desk-page__off, \.desk-page__preview\) \{\s*display: none;/);
+test("since Study's opening (Phase 14) a computer has no line of its own: the sentence, gone where Study runs", () => {
+  // The preview's line and the script that chose it for a computer went with the switch.
+  assert.doesNotMatch(study, /desk-page__preview|data-desk-computer|isAppPlatform|<script>/);
+  assert.doesNotMatch(css, /desk-page__preview|data-desk-computer/);
+  // Where Study runs the stamp hides the sentence, and the loading line shows until the desk draws.
+  assert.match(css, /html\[data-desk="on"\] \.desk-page__off \{\s*display: none;/);
+  assert.match(css, /html\[data-desk="on"\] \.desk-page__loading \{\s*display: block;/);
 });
 
 test("the account page says where the notebook can be opened in the same sentence (SM-09)", () => {

@@ -316,7 +316,7 @@ export function createSidebar({ store = null, startTour = () => {}, onPlace = nu
   foot.append(commands);
   const word = String(stage ?? "").trim();
   if (word) {
-    // The stage in words, once (NX-24): "Preview," and "Study is in preview" to a screen reader.
+    // The stage in words, once (NX-24): "Beta," and "Study is in beta" to a screen reader.
     const badge = make("p", "desk-side__stage");
     badge.append(make("span", "sr-only", "Study is in "), make("span", "desk-side__badge", `${word.charAt(0).toUpperCase()}${word.slice(1)}`));
     foot.append(badge);

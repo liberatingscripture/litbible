@@ -1,7 +1,7 @@
 // The Commands window (E31, reworked 2026-11-06) is the desk's own, apart from
 // the Greek search commands window. The search tray and /search must reach it
 // only through the gated desk module (loadDeskSearch), never a static import,
-// so a reader without the Study Desk preview downloads none of it.
+// so a reader without the Study Desk (a phone or tablet) downloads none of it.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";

@@ -381,12 +381,12 @@
   Book), so a chapter never shows an empty row. A chapter's heading carries
   a "Go deeper" button that scrolls to it, and every chapter the page reads on
   into brings its own (WB-23). Where the Notebook panel runs (a computer from
-  1100px with the Study preview), it and the footnote list leave the flow
+  1100px), it and the footnote list leave the flow
   (WB-18, `reading-page.css`): the button opens This verse at "This
   chapter" instead, and the footnotes are the Notebook's Footnotes tab
   (WB-20, WB-28); both stay in the markup for printing, for readers without
   JavaScript, and for the desk, which reads them there. Under 1100px
-  without the preview both leave the flow too and open as one sheet on a
+  where Study isn't both leave the flow too and open as one sheet on a
   phone and a panel on a tablet, with a tab each (WB-21, WB-22;
   `go-deeper-sheet.js`, `src/scripts/CLAUDE.md`, "The phone's sheets and
   the tablet's panel"). Everything is worked out at

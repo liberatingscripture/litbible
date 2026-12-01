@@ -114,7 +114,7 @@ test("the switch reads “preview,” “local,” and “off,” and nothing el
   assert.equal(SWITCH_KEY, "lit-desk-account");
   assert.deepEqual([...SWITCH_VALUES], ["preview", "local"]);
   assert.equal(readSwitchParam("?account=preview"), "preview");
-  assert.equal(readSwitchParam("?desk=on&account=local"), "local");
+  assert.equal(readSwitchParam("?x=1&account=local"), "local");
   assert.equal(readSwitchParam("?account=off"), "off");
   assert.equal(readSwitchParam("?account=yes"), null);
   assert.equal(readSwitchParam(""), null);

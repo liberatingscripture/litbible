@@ -160,10 +160,6 @@ test("a reading surface takes the first stage, not a page branch, when both coul
 
 const share = instrument(shareSource, [
   [
-    'import { isAppPlatform } from "../lib/app-platform.mjs";',
-    `import { isAppPlatform } from ${JSON.stringify(pathToFileURL(join(root, "src/lib/app-platform.mjs")).href)};`,
-  ],
-  [
     'import { viewerSupported } from "../lib/sheet-viewer-floor.mjs";',
     `import { viewerSupported } from ${JSON.stringify(pathToFileURL(join(root, "src/lib/sheet-viewer-floor.mjs")).href)};`,
   ],
@@ -224,9 +220,13 @@ test("a shared link with the desk on: the share gate does nothing, on a computer
   }
 });
 
-test("a shared link without the desk: a phone loads the sheet's viewer, a computer is offered the preview and loads nothing", async () => {
+// Since Study's public beta (Featherboa's Phase 14) every computer has the
+// desk, so a browser without it is a phone or tablet, or a computer whose
+// stamp couldn't go on: each gets the viewer, and the preview's offer is gone.
+test("a shared link without the desk: the sheet's viewer loads, on a phone or a computer alike (Phase 14)", async () => {
   for (const desk of [undefined, "off"]) {
-    assert.deepEqual(await shareOn({ desk, nav: PHONE }), { asked: ["./desk/sheets/sheet-page.js"], tookOver: true });
-    assert.deepEqual(await shareOn({ desk, nav: COMPUTER }), { asked: [], tookOver: true });
+    for (const nav of [PHONE, COMPUTER]) {
+      assert.deepEqual(await shareOn({ desk, nav }), { asked: ["./desk/sheets/sheet-page.js"], tookOver: true }, `${desk} ${nav.userAgent}`);
+    }
   }
 });

@@ -4,7 +4,7 @@
 // chapters a topic names, or the verses a Greek search found, gathered into a
 // sheet. Reached
 // only through loadDeskSheets() in search-core.js, which imports this file
-// only when <html data-desk="on">, so a reader without the preview downloads
+// only when <html data-desk="on">, so a reader without Study downloads
 // none of it and sees /search exactly as it was. It is the only place the
 // search page meets the desk's sheets: search.js sends one plain event,
 // `lit:search-results`, and this file draws everything else.

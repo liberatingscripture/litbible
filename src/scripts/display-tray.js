@@ -10,7 +10,7 @@
 //   buttons does. A switch is pressed.
 // - Every choice keeps the reader's place (keep-reading-place.js), the face
 //   through both of its reflows: the attribute's, and its files' arriving.
-// - With the Study preview the desk adds "Your marks" to View
+// - With Study the desk adds "Your marks" to View
 //   (desk/note-settings.js); nothing here imports the desk.
 
 import { TRAY_SETTINGS } from "../lib/display-tray.mjs";

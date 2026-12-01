@@ -3,7 +3,7 @@
 // Study, at /study/ (STUDY-DESK.md, D9; Featherboa's Phases 9b to 9d,
 // SITE-FEATHERBOA.md, "The Study Desk," "Study and its places," "The
 // sidebar," "Panes of tabs" and "Opening, moving, and following"). Loaded by
-// desk-gate.js on a computer with the preview switched on, when the page
+// desk-gate.js on a computer, when the page
 // carries [data-desk-page]. It isn't a reading surface, so there is no
 // Notebook panel here: under the site's header, the page is Study's title
 // row, then the sidebar beside the place that is open, and this module opens

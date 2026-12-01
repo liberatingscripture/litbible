@@ -1,8 +1,8 @@
 // src/scripts/desk/shell.js
 //
 // The Study Desk on a reading page, stage two: loaded and started by the
-// first stage (first-stage.js, which desk-gate.js loads on a computer with
-// the preview switched on) once there is something to draw or the reader
+// first stage (first-stage.js, which desk-gate.js loads on a computer)
+// once there is something to draw or the reader
 // reaches for the Notebook (Audit 3, LG3-2). Everything the Notebook needs
 // comes in through here, so none of it reaches a reader who hasn't switched
 // the desk on, and a reader with nothing kept gets it only on asking.

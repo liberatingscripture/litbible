@@ -61,7 +61,7 @@ export function draftStubText(u) {
  * run's first chapter, as Study's own links name a passage (E8), with that
  * chapter's first word (`&greek=1.1`), so Study brings a Greek tab forward
  * there, or opens one, however the reader's panes are set (Q86, WB-32,
- * ST-63; Phase 9c). Only the Study preview opens /study.
+ * ST-63; Phase 9c). Only Study opens /study.
  */
 export function draftGreekLink(u) {
   const label = u.chapters.length > 1 && !wholeBook(u) ? "Read their Greek in Study" : "Read its Greek in Study";

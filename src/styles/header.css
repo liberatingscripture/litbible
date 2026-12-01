@@ -13,7 +13,7 @@
 
    Widths ("Sizes, space, and the measure"): the full header from 700px,
    from 900px in OpenDyslexic, whose places are wider; Study at 1100px and
-   up, on a computer with the Study preview on (html[data-desk], stamped
+   up, on a computer with Study on (html[data-desk], stamped
    before paint, so nothing moves).
    ========================================================= */
 
@@ -155,7 +155,7 @@
   transform: rotate(180deg);
 }
 
-/* Study: a computer with the Study preview on (ST-16, HD-07). */
+/* Study: a computer with Study on (ST-16, HD-07). */
 .site-nav__item--study {
   display: none;
 }
@@ -267,7 +267,7 @@
 
 /* The account's way in (the plan's step 4h; BVJ, 2026-11-24; AC-23): "Sign
    in," or "Account" with a menu once this browser's notebook is linked to an
-   account. It shows only with the Study preview on (data-desk) and accounts
+   account. It shows only with Study on (data-desk) and accounts
    opened in this browser (data-account), both stamped before paint, from
    the full header's width; a narrower window has "Account" in the menu
    sheet. It is drawn hidden until desk/account/header-entry.js has read
@@ -693,7 +693,7 @@ a.place-line__page {
   margin-block: auto;
 }
 
-/* The Notebook and Study are for a computer with the Study preview on
+/* The Notebook and Study are for a computer with Study on
    (DI-16, ST-15): from 1100px, under html[data-desk]. The Notebook also
    keeps global.css's gate, which shows it only beside a reading column. */
 .place-line__notebook,

@@ -21,7 +21,7 @@
 // the column is measured; on a chapter whose widths the reader has dragged
 // (html[data-desk-widths], global.css), the column the page would open at
 // comes from Study's own rules for it (openingColumn and firstPaint in
-// src/lib/desk-margin.mjs), imported only with the Study preview on, as the
+// src/lib/desk-margin.mjs), imported only where Study runs, as the
 // gate loads the desk. Where Search would meet the passage and ‹ › or the
 // commands left at the line's right, it stays with those commands, as it
 // does without JavaScript (header.css).
@@ -104,7 +104,7 @@ export function start({ doc = globalThis.document, win = globalThis.window } = {
   const lead = line.querySelector(".place-line__lead");
 
   // Study's rules for the column a chapter opens at, for when the reader has
-  // dragged the panes' lines; loaded only with the Study preview on, whose
+  // dragged the panes' lines; loaded only where Study runs, whose
   // desk loads the same module (widths.js), and only a chapter's widths drag.
   let rules = null;
   if (chapter && root.hasAttribute("data-desk")) {

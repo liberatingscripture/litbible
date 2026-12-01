@@ -231,12 +231,12 @@ test("/notebook forwards to the Notebook's place in Study, keeping each anchor (
 });
 
 test("/notebook keeps the address's other parameters, and names the place once", () => {
-  assert.equal(notebookLanding("?desk=on", "#backup"), "/study/?notebook&desk=on#backup");
+  assert.equal(notebookLanding("?x=1", "#backup"), "/study/?notebook&x=1#backup");
   assert.equal(notebookLanding("?notebook", ""), "/study/?notebook");
-  assert.equal(notebookLanding("?notebook=1&desk=on", ""), "/study/?notebook&desk=on");
+  assert.equal(notebookLanding("?notebook=1&x=1", ""), "/study/?notebook&x=1");
   assert.equal(notebookLanding("?", ""), "/study/?notebook");
   // Study reads each as the Notebook's place.
-  for (const search of ["?notebook", "?notebook&desk=on"]) {
+  for (const search of ["?notebook", "?notebook&x=1"]) {
     assert.deepEqual(parseAddress("/study/", search).place, { kind: "notebook" }, search);
   }
 });
@@ -323,14 +323,14 @@ test("/sheets forwards a sheet, its present mode, and the list to their places i
     ["?id=s-1&view=edit&from=desk", "", "/study/?sheet=s-1"],
     ["?new", "", "/study/?sheets&new"],
     ["?view=edit", "", "/study/?sheets"],
-    ["?desk=on&id=s-1", "#x", "/study/?sheet=s-1&desk=on#x"],
+    ["?x=1&id=s-1", "#x", "/study/?sheet=s-1&x=1#x"],
     // An id Study can't name lands on the list, as the old address reads.
     ["?id=a%20b", "", "/study/?sheets"],
     [`?id=${"x".repeat(81)}`, "", "/study/?sheets"],
     ["?id=a%20b&view=present", "", "/study/?sheets"],
     // The Sheets tour runs in Study's list since Phase 13 (SH-40).
     ["?sheet-tour", "", "/study/?sheets&sheet-tour"],
-    ["?desk=on&sheet-tour", "#x", "/study/?sheets&desk=on&sheet-tour#x"],
+    ["?x=1&sheet-tour", "#x", "/study/?sheets&x=1&sheet-tour#x"],
   ];
   for (const [search, hash, want] of cases) {
     const { to, marked } = forwardFrom("src/pages/sheets.astro", search, hash);
@@ -390,8 +390,8 @@ test("/collections forwards the list and each collection to their places in Stud
   const cases = [
     ["", "", "/study/?collections"],
     ["?id=c-1", "", "/study/?collection=c-1"],
-    ["?desk=on", "", "/study/?collections&desk=on"],
-    ["?id=c-1&desk=on", "#x", "/study/?collection=c-1&desk=on#x"],
+    ["?x=1", "", "/study/?collections&x=1"],
+    ["?id=c-1&x=1", "#x", "/study/?collection=c-1&x=1#x"],
     ["?", "", "/study/?collections"],
     ["?id=a%20b", "", "/study/?collections"],
   ];

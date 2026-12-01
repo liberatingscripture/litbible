@@ -87,11 +87,12 @@ export default defineConfig({
         if (slug === 'app' || slug.startsWith('app/')) return false;
         // The Study Desk's notebook page and everything under it (noindex utility pages)
         if (slug === 'notebook' || slug.startsWith('notebook/')) return false;
-        // Study, a page of its own, and its help page (noindex, a preview)
-        if (slug === 'study' || slug === 'study/help') return false;
-        // A sheet's own address (noindex, a preview, and only the reader's own sheets)
+        // Study, a page of its own (noindex: a tool, its words drawn in the browser).
+        // Its help page is in the sitemap since Study's public beta (Featherboa's Phase 14).
+        if (slug === 'study') return false;
+        // A sheet's old address (noindex: it forwards to Study, and holds only the reader's own sheets)
         if (slug === 'sheets' || slug.startsWith('sheets/')) return false;
-        // The collections page (noindex, a preview, and only the reader's own collections)
+        // The collections page's old address (noindex: it forwards to Study, and holds only the reader's own collections)
         if (slug === 'collections' || slug.startsWith('collections/')) return false;
         // All settings (noindex, the reader's own settings, like Study's pages)
         if (slug === 'settings') return false;

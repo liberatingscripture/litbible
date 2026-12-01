@@ -16,7 +16,7 @@
 // - Study's rows are the Study sidebar's places (HD-07). "Help for study
 //   tools" left the menu for the sidebar's foot in Phase 9c (HD-09; Q25), so
 //   the help page is Study's without being a row (STUDY_PAGES). Study shows
-//   only on a computer with the Study preview on.
+//   only on a computer with Study on.
 // - A page in no menu marks no place (HD-22): Home, Privacy, the Terms of
 //   Use, the account pages, the 404 page, and Courses until a course opens
 //   (HD-27). The line under the header names such a page alone.
@@ -56,7 +56,7 @@ export const STUDY_HREF = "/study/";
  * @property {string} label
  * @property {string} [href] where the header's link goes, for a place with no menu
  * @property {boolean} menu
- * @property {boolean} [study] shown only with the Study preview, on a computer
+ * @property {boolean} [study] shown only where Study runs, on a computer
  * @property {readonly Row[]} rows
  */
 
@@ -76,7 +76,7 @@ function deepFreeze(value) {
 /**
  * The four places, in the header's order. Each: `key`, `label`, `menu` (the
  * header opens a menu of its rows, or links straight to `href`), `study`
- * (shown only with the Study preview, on a computer), and `rows`, each
+ * (shown only where Study runs, on a computer), and `rows`, each
  * `{ key, label, href }`, with `separate` for a row set apart by a line and
  * `also` for a row whose page is another place's, and `rail` for one whose
  * page has About's rail beside it (HD-42).

@@ -70,7 +70,7 @@ const withGreek = async () => (gk ||= await loadGreekSearch());
 
 // The Greek commands window is loaded only when the Greek is searched at all
 // (and then only when a button asks for it), so a reader without the Study
-// Desk preview downloads none of it.
+// Desk downloads none of it.
 let commandsModule = null;
 const withCommands = () => (commandsModule ||= import("./greek-commands.js"));
 
@@ -138,7 +138,7 @@ const _initSearchbars = async () => {
       text.length >= MIN_QUERY_LEN || (greekSearchEnabled() && hasGreek(text));
 
     // The Study Desk's part (the reader's notebook, and commands), present
-    // only with the preview on. It is loaded only through loadDeskSearch(), so
+    // only with Study on. It is loaded only through loadDeskSearch(), so
     // `desk` stays null, and the tray behaves as it always did, for everyone
     // else. /search draws its own results, and this tray is hidden there.
     // It loads when focus first enters the box, not with the page (Audit 3,
@@ -355,8 +355,8 @@ const _initSearchbars = async () => {
     }
 
     // jump = null | { kind:"ref", ... } | { kind:"book", bookKey }
-    // The reference answers the search first: "Go to John 3:16," and with the
-    // Study preview "Study John 3:16" (SE-17, ST-15; the rows are
+    // The reference answers the search first: "Go to John 3:16," and with
+    // Study "Study John 3:16" (SE-17, ST-15; the rows are
     // src/lib/search-rows.mjs's).
     function renderJump(jump) {
       if (!jump) {
@@ -500,11 +500,11 @@ const _initSearchbars = async () => {
       return url.pathname + url.search;
     }
 
-    // The Greek group (Study Desk preview, STUDY-DESK.md 1h), the only group a
+    // The Greek group (Study Desk, STUDY-DESK.md 1h), the only group a
     // Greek search shows. A search that named one lemma lists up to six of
     // its verses; one that reached several lists the lemmas, each narrowing
     // the search. Nothing is drawn when the Greek wasn't searched or found
-    // nothing, so a reader without the preview never meets it.
+    // nothing, so a reader without Study never meets it.
     const GREEK_TRAY_LIMIT = 6;
 
     function openCommands(filter = null) {
@@ -538,7 +538,7 @@ const _initSearchbars = async () => {
       if (show) fullLink.setAttribute("href", fullSearchHref(q, bookKey, activeMode === "all" ? "" : activeMode));
     }
 
-    // The tray's quiet "Notebook actions" link (E31), for the Study Desk preview only:
+    // The tray's quiet "Notebook actions" link (E31), for the Study Desk only:
     // it opens the Notebook and page commands in a window of their own
     // (desk/commands-window.js, reached through the gated desk module, never
     // imported here), apart from the Greek's "Search commands." It sits in the

@@ -5,7 +5,7 @@
 // "Commands" group. The search tray (searchbar.js) and
 // /search (search.js) reach this file only through loadDeskSearch() in
 // search-core.js, which imports it only when <html data-desk="on">, so a
-// reader without the preview downloads none of it, and it is the only place
+// reader without Study (a phone or tablet) downloads none of it, and it is the only place
 // either of them meets the notebook.
 //
 // Everything happens in this browser. The notebook is read straight out of

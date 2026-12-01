@@ -64,8 +64,8 @@ export const TRAY_THEMES = Object.freeze([
 ]);
 
 /**
- * View's switches on a chapter's page (DI-08, DI-09, DI-14). With the Study
- * preview, the desk adds "Your marks" after them (note-settings.js).
+ * View's switches on a chapter's page (DI-08, DI-09, DI-14). Where Study
+ * runs, the desk adds "Your marks" after them (note-settings.js).
  */
 export const TRAY_VIEW = Object.freeze([
   { name: "vn", label: "Verse and chapter numbers" },
