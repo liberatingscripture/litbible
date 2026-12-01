@@ -301,6 +301,7 @@ minimized tab; click it), `#deskPanel`, `.desk-panel__title-button`,
 - **Dead code to take out with its phase**: the `needs: "greek"` branch in
   `desk-commands.mjs` (no command needs it now), and `greek-commands.js`'s
   `source: "notebook"` path with its `lit:notebook-state` listener.
+  Done at Checkpoint B (33f96abe).
 - **Phase 9 and the docs**: `src/scripts/desk/CLAUDE.md` is under the 8 KB
   of headroom it asks for (the next section has its size): trim before
   adding (9e). /desk has no backup line until Study's sidebar has
@@ -681,12 +682,23 @@ reader can see them, each checked when 9b to 9d draw it. Queue Q110 to Q117.
   pill rules, and Layout.astro's `FIRST_PAINT.keepLeft`): wherever Study
   runs that list is off the screen (WB-18 from 1100px, and Study never
   runs under it), and Study's LIT tab draws no list. Check paper before
-  removing them. **Not the Footnotes tab's Pins** (`footnotes-view.js`)
+  removing them. **Done at Checkpoint B** (33f96abe), save the Read page
+  list's Pins: Study runs on a computer under 1100px too, where that list
+  is on the screen with a Pin under each note (31 on John 3, checked
+  headless), so “Study never runs under it” was wrong and they stay. **Not the Footnotes tab's Pins** (`footnotes-view.js`)
   or the footnote popover's: the Notebook panel's Footnotes tab draws a
   Pin under every note, on the page's own chapter and on each one it reads
   on into, checked headless at 1440 (31 on John 3, 22 on John 4, pressing
   one pins its note). BVJ, 2026-11-30: “The footnotes should have pin
   pills in the footnotes tab in the margin on the read page too.”
+- **Checkpoint B, BDR's notes** (BVJ passed them on, 2026-11-29): each
+  built as Claude's try for BVJ to judge (Q395 to Q401): Home's panels in
+  a suite of their own (CO-08, FR-13) and an arrow after a link that
+  stands alone there, 1b14c08c; the apps' marks in the footer (NX-11),
+  37a7d073; the Display tray's groups, its choices filled and checked,
+  Size's green dot, and “Typeface” (DI-01, DI-02, KT-12), 0bccfadc, with
+  Q105 and Q106's leftovers (RP-38). A choice's look site-wide (BDR:
+  “also site-wide”) waits on BVJ (Q398).
 - **Checkpoint B, what Phase 13 couldn't check**: signing in with Apple or
   Google (both off), a synced browser's status line in the three feet,
   the sheets' drags on a real phone (checked with emulated touch and in
@@ -810,7 +822,7 @@ run's best reading, entered in the plan's queue with what was done.
 | CO-05 | Deep green `#0F6B33`: what can be pressed (links, and the one filled button on a view) | 1, 2 | `test/featherboa-tokens.test.js`; links compute to deep green | built (c1bb5383, 7216b1ef) |
 | CO-06 | Sunshine `#FFD23F`: the reader's own; no longer a bar over titles | 1 | `test/featherboa-tokens.test.js` | built (c1bb5383) |
 | CO-07 | Red `#B3261E`: deleting and errors, and bookmarks | 1 | `test/featherboa-tokens.test.js` | built (c1bb5383) |
-| CO-08 | /apps' cobalt, red, and forest: the front page's feature panels only, never in reading or study | 7 | Grep: the three colors only in the home panels' rules and /apps | built (9c94eefe): the six values, by day and by night, only in `home.css`'s panels and /apps' own stylesheet |
+| CO-08 | /apps' cobalt, red, and forest: the front page's feature panels only, never in reading or study | 7 | Grep: the three colors only in the home panels' rules and /apps | built (9c94eefe): the six values, by day and by night, only in `home.css`'s panels and /apps' own stylesheet; at Checkpoint B Home's panels take a suite of their own, teal, clay, and plum (BDR's note; Claude's try, Q395; 1b14c08c), so the three colors are /apps' alone |
 | CO-09 | Links stay green, in the deep green (“the dark green of the proposal”) | 1 | Links on an article and a glossary entry compute to deep green, day and night | built (c1bb5383) |
 | CO-10 | No longer green: the full green sections on Home | 7 | Home at 1440 and 390 has no green section | built (9c94eefe): no green section at 1440 or 390 |
 | CO-11 | No longer green: the round arrow buttons | 2, 4 | No round green arrow button on any page | built (f47df065, 246ab483): the round arrows are gone, the line's ‹ › plain icons; no `nav-button` left in `src` (tested) |
@@ -916,7 +928,7 @@ run's best reading, entered in the plan's queue with what was done.
 | KT-09 | An unavailable control's reason is given where a keyboard or a finger reaches it too (beside the line, and to screen readers) | 2 | Tab to an unavailable control; read its description with `read_page` | kept as today (f47df065): the Study's menus give each unavailable row its reason beside it and to screen readers (menu-reasons.js); each Study phase rechecks its own |
 | KT-10 | Tabs change what a pane shows; a switch turns one thing on at once; a checkbox is for a list of things to tick, then act on | 2 | Checkpoint audits: each control used for its own job | built (7216b1ef, f47df065) |
 | KT-11 | Today's green-filled pills (“John 1 / Everything,” Theme, Text size) become tabs or a plain row of choices | 2, 4 | No green-filled pill left in the tray or the panel | built (f47df065) for the Display tray's Theme and Text size and the panel's “John 1 / Everything”; Phase 4 rechecks the tray; rechecked (96b343e1): the tray's faces are kit rows, Size, Line spacing, and Theme kit-tab radios, the rest switches |
-| KT-12 | This settles E160: a chosen segment and a lone toggle that is on share one look (a fill or a green underline with a heavier weight) | 2 | A chosen segment beside an on switch at 1440 | built (7216b1ef, f47df065) |
+| KT-12 | This settles E160: a chosen segment and a lone toggle that is on share one look (a fill or a green underline with a heavier weight) | 2 | A chosen segment beside an on switch at 1440 | built (7216b1ef, f47df065); at Checkpoint B the Display tray's choices are an outlined row, the chosen one filled, heavier, and checked, with no underline (BDR's note; Claude's try, Q398; 0bccfadc); tabs keep the underline, and the rest waits on BVJ |
 | KT-13 | Everything pressed has 6-pixel corners | 2 | `test/featherboa-shapes.test.js` | built (7216b1ef, f47df065); the shapes test holds it |
 | KT-14 | The only round things are switches, color dots, and the emblem | 2 | `test/featherboa-shapes.test.js`: a full round only on those three | built (7216b1ef, f47df065); the shapes test holds it |
 | KT-15 | This changes E141: chips take the 6-pixel corner too, and a real switch (“Follow reading,” in place of the Stay here toggle) is the one round control | 2, 9 | Chips at 6px; the Follow reading switch round | chips built (f47df065); the Follow reading switch (3a1569f6) |
@@ -973,7 +985,7 @@ run's best reading, entered in the plan's queue with what was done.
 | NX-08 | Teaching: the empty state, one sentence and one button, shown exactly when there is nothing else to show; Help holds the rest (tour cards over the page, with Take the tour now, Remind me later, and Don't show this again, go) | 5, 13 | A fresh profile with the preview: no tour card; the empty state shows | the Notebook's built (a095c300): Notes' empty state is one sentence and “Show me how,” and Help lists the tour; Study's built (b71e93e1): its Notes tab is the empty state while the notebook holds nothing a reader made (AC-01), and Help lists the tours |
 | NX-09 | News: where its subject lives, and a “Changed since you marked it” filter in the Notebook; nothing opens by itself, save a launch's window | 3, 10 | The header's popover never opens outside a launch | the header's part built (ec3378b6); the Notebook's filter built (664b4526): “Changed since you marked it” (Q336) |
 | NX-10 | News behind a dot beside About (the proposal's) | 3 | None; see NX-26 | superseded → NX-26 |
-| NX-11 | Asks: the front page and the footer, never above scripture; the phone menu carries one “Get the app” row | 3, 7 | The newsletter in the footer; no ask above scripture at 390 and 1440 | the footer's newsletter kept (ec3378b6); the menu sheet's row built (782271a5); Home's two panels, the apps' and the podcast's, under its first screen (9c94eefe) |
+| NX-11 | Asks: the front page and the footer, never above scripture; the phone menu carries one “Get the app” row | 3, 7 | The newsletter in the footer; no ask above scripture at 390 and 1440 | the footer's newsletter kept (ec3378b6); the menu sheet's row built (782271a5); Home's two panels, the apps' and the podcast's, under its first screen (9c94eefe); the apps' marks beside the social ones in the footer at Checkpoint B (BDR's note, Q397; 37a7d073) |
 | NX-12 | Your place: “Continue: Romans 8” is the first row of the book picker and of Home, in place of “Continue reading” chips to dismiss | 4, 7 | Read Romans 8, then open the picker and Home | the picker's row built (246ab483), and Home's (9c94eefe), with nothing to forget |
 | NX-13 | The empty state for a chapter with none of the reader's notes: “No notes on John 1 yet. Select a verse number or any words, then choose Note, Highlight, or Bookmark,” with “Show me how” | 5 | The panel's Notes tab on an unmarked chapter | built (a095c300) |
 | NX-14 | The foot line's first state, “Kept on this computer only” with “Back up…” | 5 | None; see NB-34 | superseded → NB-34 |
@@ -1039,7 +1051,7 @@ run's best reading, entered in the plan's queue with what was done.
 | RP-35 | The phone's bars are proposal 15's (one row at the top, a bar at the thumb, both hiding on a scroll down), replacing today's one row (audit F3) | 3 | Covered by PH-01 to PH-06 | built (782271a5), by PH-01 to PH-06 |
 | RP-36 | One switch, “Justify,” in the Display tray, directly under Line spacing | 4 | The tray at 1440 | built (96b343e1): under Line spacing, on chapter pages and /desk only |
 | RP-37 | Justify brings hyphenation with it, as E106 does | 4 | `hyphens: auto` with Justify on, seen in headless Chrome (the Browser pane draws no hyphens) | built (96b343e1): `text-align: justify` and `hyphens: auto` in headless Chrome (Romans 3) |
-| RP-38 | E106's exceptions stay: poetry, OpenDyslexic and Atkinson, and a column under 22em are never justified | 4 | Kept: `test/desk-reading-justify.test.js` rewritten for the switch | built (96b343e1): never poetry, Atkinson, OpenDyslexic, or a column under 22em (a container query; a 390 phone stays ragged, Q106); the test rewritten |
+| RP-38 | E106's exceptions stay: poetry, OpenDyslexic and Atkinson, and a column under 22em are never justified | 4 | Kept: `test/desk-reading-justify.test.js` rewritten for the switch | built (96b343e1): never poetry, Atkinson, OpenDyslexic, or a column under 22em (a container query; a 390 phone stays left aligned, Q106); the test rewritten; at Checkpoint B the switch is drawn unavailable where it can't apply, with its reason under it (0bccfadc; Q106, Q401) |
 | RP-39 | Justify is off by default | 4 | A fresh profile: text is left-aligned | built (96b343e1): `lit-justify` is stored only as “on”; a fresh profile reads left-aligned |
 | RP-40 | Justify reaches Study's LIT panes too, like the face and the size; it replaces E106 there and is typography, not one of the marks each pane keeps | 9 | Turn it on; a LIT tab in Study follows | built (96b343e1); its test for Justify alone (3a1569f6) |
 | RP-41 | /desk's Reading layout (E8) goes (“Retire it”) | 9 | Grep: no Reading layout code or label | built (3a1569f6) |
@@ -1128,8 +1140,8 @@ run's best reading, entered in the plan's queue with what was done.
 
 | ID | Decision | Phase | Check | State |
 |---|---|---|---|---|
-| DI-01 | The tray keeps what changes how the page reads; the rest moves to All settings | 4 | The tray at 1440 with the preview holds only the rows below | built (96b343e1): Text, Size, Line spacing, Justify, Theme, View, then “All settings →”; seen at 1440 and 390, by day and night, in each face |
-| DI-02 | Text: Default, Atkinson, OpenDyslexic, each set in its own face; the default keeps the name “Default” | 4 | The tray's Text row | built (96b343e1) |
+| DI-01 | The tray keeps what changes how the page reads; the rest moves to All settings | 4 | The tray at 1440 with the preview holds only the rows below | built (96b343e1): Text, Size, Line spacing, Justify, Theme, View, then “All settings →”; seen at 1440 and 390, by day and night, in each face; at Checkpoint B a hairline between groups, Line spacing and Theme one outlined row, the chosen choice filled, heavier, and checked (0bccfadc; Q105, Q398) |
+| DI-02 | Text: Default, Atkinson, OpenDyslexic, each set in its own face; the default keeps the name “Default” | 4 | The tray's Text row | built (96b343e1); the group named “Typeface” at Checkpoint B (BDR's note, Q400) and the chosen face checked (Q398), 0bccfadc |
 | DI-03 | Size: four steps, drawn as a small A, four dots, and a large A, in place of S, M, L, and XL | 4 | The tray's Size row | built (96b343e1) |
 | DI-04 | To a screen reader the sizes are four labeled choices: Small, Medium, Large, Extra large | 4 | `read_page` on the Size row | built (96b343e1): a radiogroup named “Size” with four radios |
 | DI-05 | Line spacing: Normal or Roomy | 4 | Kept: both choices work | built (96b343e1): kit tabs |
@@ -1399,7 +1411,7 @@ run's best reading, entered in the plan's queue with what was done.
 | FR-10 | The letter, whole (“Hi there. I'm Brandon.”), as today, ending “One Greek word at a time,” which leads into the pairs | 7 | Kept: the letter's words diffed against `main` | built (9c94eefe): every line as on `main`, at the reading width (Q166) |
 | FR-11 | “One Greek word at a time”: three pairs, faith, salvation, and righteousness, each drawn as the glossary draws an entry's head, worded as its entry (`faith-trust`, `salvation-liberation`, `righteousness-justness`), and opening it | 7 | Each pair's words match its entry, and each opens it | built (9c94eefe): `GlossaryPair` and `GlossaryGreek`, the glossary's own, each opening its entry |
 | FR-12 | B's first pair, Word → Conversation, isn't taken: it has no entry, and John 1 shows it on the first screen | 7 | Three pairs only | built (9c94eefe) |
-| FR-13 | Three panels in /apps' colors: the apps (cobalt) and the podcast (red), the “Ways to read” /read hands to the front page, and, on a computer, Study (forest), offering “Take the tour” to a first-time visitor | 7 | Home at 1440 with and without the preview, and at 390 | built (9c94eefe): three panels, four with the preview; at 1440, 1000, 820, and 390 (Q165, Q167); Study's button says “Study John 1” (Q185) and the apps' “Get the app” (Q181) (ada80946) |
+| FR-13 | Three panels in /apps' colors: the apps (cobalt) and the podcast (red), the “Ways to read” /read hands to the front page, and, on a computer, Study (forest), offering “Take the tour” to a first-time visitor | 7 | Home at 1440 with and without the preview, and at 390 | built (9c94eefe): three panels, four with the preview; at 1440, 1000, 820, and 390 (Q165, Q167); Study's button says “Study John 1” (Q185) and the apps' “Get the app” (Q181) (ada80946); at Checkpoint B in teal, clay, and plum, their titles white (1b14c08c; Q395) |
 | FR-14 | The questions as a list, their pictures gone: four of today's six (the values, who is translating, who keeps it going, and the work shown) | 7 | Home's questions | built (9c94eefe): the four as on `main`, with no pictures |
 | FR-15 | No green band, save a launch's, under the first screen for its set time | 7, 14 | Home with and without the launch's band | no green band built (9c94eefe); a launch's band reads its words and last day from `src/lib/launch.mjs` (b181c26c), none yet (Q4, Q5) |
 | FR-16 | Left out: the conversation, and the Luke 3:4–6 after it | 7 | Neither on Home | built (9c94eefe); the passage's leaving confirmed (BVJ, 2026-11-29, answering the docs audit: “Luke 3 doesn't need to be on the front page”) |

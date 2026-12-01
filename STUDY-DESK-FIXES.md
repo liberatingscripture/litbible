@@ -6008,6 +6008,12 @@ wording (E202).
   own header goes, and a page without the bar keeps the header's menu
   button (`SITE-FEATHERBOA.md`, "Four places: the header" and "The menu").
   The widths above are still the ones to try on Featherboa's header.
+  Checked at Featherboa's Checkpoint B (headless Chrome, 2026-11-30): on
+  /study at 759, 760, 900, 1100, and 1101px, in the default face and
+  OpenDyslexic, where Study runs and where it couldn't start, the header
+  always has one way to the site's pages, never none: its menus (Study's
+  from 1100px), or the menu button under OpenDyslexic's fold at 900px.
+  Nothing overflows.
 - **E227, wish: the Search pane shows five topic results before "Show N more."**
   BVJ, 2026-11-22: topic results ("chapters by topic") drew a long list before
   the button. The topic group now shows 5, then pages by 20 as before; keyword,

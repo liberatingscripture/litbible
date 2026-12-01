@@ -962,6 +962,9 @@ How a question waits. The run adds to it; BVJ answers at a checkpoint.
   Q180, Q186, Q187, Q195, and Q196), and the margin question by a message
   on 2026-11-29 (three panes: Q138, Q144, and Q145); Q28 and Q146's
   question stay open. Q181 is open again. Section E was BDR's.
+- **Checkpoint B** (2026-11-30): BDR's six notes, which BVJ passed on for
+  it, built as Claude's tries for BVJ to judge (Q395 to Q401), with Q105
+  and Q106's leftovers built.
 
 Entered before the run, from BVJ's answers:
 
@@ -2003,6 +2006,9 @@ Entered by the run:
   **Checkpoint A** (BVJ, 2026-11-28): “The scroll is ok. It’s a bit hard to
   tell what is a heading and what is a control.” The scroll stays. Still to
   come: the tray’s group headings set apart from its controls.
+  Built at Checkpoint B (0bccfadc): a hairline between the groups, 12px
+  above and below it, and the chosen choice filled, heavier, and checked
+  (Q398).
 - **Q106. Justify where it can't apply** (RP-38). On most phones (a 390px
   phone's column is too narrow) and in Atkinson or OpenDyslexic, the
   switch does nothing visible, by E106's rule. Meanwhile: the switch shows
@@ -2014,6 +2020,8 @@ Entered by the run:
   visibly. It’s left aligned, not ‘ragged.’” Still to come: Justify drawn
   unavailable where it can’t apply, with its reason, and “left aligned” in
   every word that says “ragged.”
+  Built at Checkpoint B (0bccfadc): Q401. No word a reader sees said
+  “ragged”; the ledger's RP-38 now says “left aligned.”
 - **Q107. A smaller size near a chapter's top loads the chapter above**
   (WB, the tray). Keeping the reader's place scrolls the page up there,
   which reading on takes for the reader nearing the top. The place holds
@@ -4762,6 +4770,79 @@ Entered by the run:
   printers' jargon. In a heading, “Body text” leaves the heading's own
   face (Fraunces), as the default did before. Other choice: either of the
   other two. Recommendation: as built.
+- **Q395. Home's panels in a suite of their own** (BDR's first note;
+  FR-13, CO-08; `src/styles/pages/home.css`). BDR: the season colors “stand
+  out and don't fit on the home screen. Please offer a suite of colors
+  which will compliment LIT's signature green and whose contrasts are
+  sufficient to either host black or white text on them.” Built as
+  Claude's try: teal for the apps (`#035A69`), clay for the podcast
+  (`#8C482F`), and plum for Study (`#6B3A57`), at one lightness and a low
+  chroma, their hues spaced around LIT Green, so they sit beside the deep
+  green where the cobalt, red, and forest stood out. White words hold
+  6.8:1 or more by day, and 12:1 or more on each one's deeper value by
+  night (`#033A44`, `#562A1A`, `#452337`). The record's color table keeps
+  /apps' row, with a note pointing here, until BVJ judges; the row's job
+  (feature panels on the front page only) holds either way. Other choices, pictured side by side for BVJ and BDR: indigo,
+  berry, and teal (brighter jewel tones); slate, clay, and plum (the
+  quietest); or today's. Recommendation: as built.
+- **Q396. A link that stands alone ends in an arrow** (BDR's second note;
+  `src/pages/index.astro`). BDR asked what best practice says for links
+  outside a block of text, “Namely the green ones on the home screen,”
+  offering an arrow after each, a thin underline, or the button style.
+  Built: “Read the glossary” and the four questions' links end in “→”,
+  hidden from screen readers, as the tray's “All settings →” already
+  does. Why the arrow: a link outside a sentence needs a sign beyond its
+  color that it can be pressed (WCAG's rule on color asks it of links in
+  text; for a link alone the same reason holds for a reader who can't
+  tell the green), and the arrow says “this goes somewhere,” which is
+  what each does. An underline is already the site's mark for the tab
+  that is on, the very look BDR found confusable in the tray, and a
+  button says “do this,” where these say “go there.” Other choices: the
+  underline, or tinted buttons. A link inside a sentence stays underlined
+  (Latest change's “Release Notes”). Recommendation: as built, and the
+  same for links that stand alone on other pages, in a later pass.
+- **Q397. The apps' marks in the footer** (BDR's third note;
+  `src/components/SiteFooter.astro`). Built as asked: Apple and Android
+  from simple-icons after the social marks, on one row, in a list of
+  their own named “The LIT Bible app,” linking the App Store and Google
+  Play (`src/lib/app-platform.mjs`), each named for a screen reader.
+  Recommendation: as built.
+- **Q398. The tray's groups and how a choice shows it is chosen** (BDR's
+  fourth note, and Q105's “a bit hard to tell what is a heading and what
+  is a control”; `src/styles/global.css`, "The Display tray"). BDR: the
+  groups “do not have clear visual distinction from one another,” and
+  “The wide underline for a selection ... is easily confusable with a
+  section-separating partial line. Consider a different option for
+  selection indicators for this menu, and also site-wide.” Built in the
+  tray as Claude's try: a hairline between groups, with 12px above and
+  below; Line spacing and Theme as one outlined row across the tray, the
+  chosen choice filled, heavier, and checked; the chosen face's row keeps
+  its fill and gets a check at its end. No underline marks a choice in
+  the tray. It keeps “The kit”'s rule (on is a fill and a heavier weight,
+  never color alone) and adds a check. **Site-wide is BVJ's call**: E160
+  settled that a chosen segment and a tab share the underline, so the
+  recommendation is to keep the underline for tabs, which change what a
+  pane shows (Study's panes, /search), and to give rows of choices in
+  settings (/settings, Study's own) the tray's outlined row, once BVJ has
+  seen it. Recommendation: as built in the tray; the rest after BVJ looks.
+- **Q399. Size's chosen dot is green** (BDR's fifth note: “Selected dot on
+  size in Format menu – should it be green as well?”). Yes: the chosen
+  dot is filled and edged in deep green, the color of what is on, and the
+  underline under it goes (Q398). Recommendation: as built.
+- **Q400. “Typeface” for “Text”** (BDR's sixth note: “Rename "Text" as
+  "Typeface" in format menu”; DI-02). Built: the tray's first group is
+  “Typeface.” “Text” could be read as the text's size or its words.
+  Other choice: “Font,” the plainer word most reading apps use.
+  Recommendation: as built, since it is what BDR asked for.
+- **Q401. Justify drawn unavailable where it can't apply** (Q106's
+  answer, left to build at Checkpoint A: “It should be disabled visibly.
+  It’s left aligned, not ‘ragged.’”; RP-38). Built: in Atkinson, in
+  OpenDyslexic, and where no text column is 22em wide (a 390 phone), the
+  switch is the kit's unavailable switch (its words quieter, its state
+  kept, presses ignored), with the reason under it: “Atkinson is always
+  left aligned.”, “OpenDyslexic is always left aligned.”, or “Left
+  aligned at this width.” No reader-facing word said “ragged.”
+  Recommendation: as built.
 
 ## Questions answered before the run
 
@@ -5001,7 +5082,11 @@ with its last commit when done; never delete a line.
   commit after; queue Q384 to Q391; then E225, 615d47e9, and E223,
   settled by Q391's option C, 47b4b695, with their record; queue Q392 to
   Q394)
-- [ ] Checkpoint B: the whole build
+- [ ] Checkpoint B: the whole build (the fonts trimmed to what is used,
+  f439f4f9; the README, 6f1a2126; the code Study no longer reaches,
+  33f96abe; BDR's notes, with Q105 and Q106's leftovers: the Display tray,
+  0bccfadc, the footer's app marks, 37a7d073, and Home's panels and
+  links, 1b14c08c; E226's widths checked; queue Q395 to Q401)
 
 **Baselines** (Phase 0), from a build of `main` at `18166ff7`, gzip at
 level 9, a page counting its HTML, its stylesheets, and the scripts it loads
