@@ -6161,11 +6161,16 @@ label stuff, it's still worth a discussion about improving the design.”
   box, then the word or phrase the note hangs on, and under that the book,
   chapter, and verse; where the word isn't known, the reference stands
   alone. The page already finds the word, to mark it while a phone's sheet
-  is open (`lit-fn-word`). Status: open.
+  is open (`lit-fn-word`). **Going ahead** (BVJ, 2026-12-01). #736 builds
+  it as Claude's try (5c3653c3; Q410 in its queue), for BVJ to judge in
+  the preview. Status: open, fixed when #736 merges.
 - **E235, rough: a footnote's Pin is at the foot of its card.** BDR,
   2026-12-01: “in right side of modal header.” As built, Pin sits in a row
   at the foot beside "In the footnotes ↓" (`desk-pin-row`, `pins.js`). In
-  both apps Pin is at the right of the header's row. Status: open.
+  both apps Pin is at the right of the header's row. **Going ahead** (BVJ,
+  2026-12-01). #736 builds it as Claude's try (5c3653c3; Q411 in its
+  queue), for BVJ to judge in the preview. Status: open, fixed when #736
+  merges.
 - **E236, rough: one pinned footnote is named five times.** BDR,
   2026-12-01, with a screenshot of Study's Notes on John 1 with one footnote
   pinned. Top to bottom it reads "This chapter · John 1," "1 in the
@@ -6178,15 +6183,21 @@ label stuff, it's still worth a discussion about improving the design.”
   (E67), so it can stand for "Pinned footnote" and "Unpin" both. iOS's row
   is the letter in its box, the reference, the note's opening words, and one
   unpin button with an undo; the letter is read from the live text, never
-  stored, and a pin stands in its place when the note has changed. Status:
-  open.
+  stored, and a pin stands in its place when the note has changed.
+  **Going ahead** (BVJ, 2026-12-01). #736 builds it as Claude's try
+  (5c3653c3; Q412 in its queue), for BVJ to judge in the preview. Status:
+  open, fixed when #736 merges.
 - **E237, rough: a bookmark's name and its labels are confusing, and a
   label can't be added as the bookmark is made.** BDR, 2026-12-01. As built,
   pressing Bookmark makes it and opens "Edit bookmark": Verse, Name
   (optional), and "Move as I read" (`bookmark-form.js`). A label comes
   later, from a row's "Label…" or in the Notebook. BDR's ask: if BVJ wants
-  both, add labels to that first window; BDR needed no name. Status: open,
-  for BVJ.
+  both, add labels to that first window; BDR needed no name. **Bookmark
+  names go** (BVJ, 2026-12-01: remove them; Q413's (b) in #736's queue): a
+  bookmark is its verse, its labels, and "Move as I read." The format keeps
+  a bookmark's name in an optional `label` (`STUDY-DESK-FORMAT.md`,
+  `bookmark`), so whether that field leaves the format, and what the apps
+  do with names already written, is a question for BDR. Status: open.
 - **E238, wish: sort and filter in Notes.** BDR, 2026-12-01. As built, the
   chapter's Notes tab narrows nothing (Q402, following Checkpoint A), and
   the Notebook place filters by words, Kind, Color, and Label. Neither
@@ -6195,7 +6206,11 @@ label stuff, it's still worth a discussion about improving the design.”
   sorts by Newest, Book, Highlight Color, or Note Type. So what is new here
   is sorting anywhere, and filters where BDR looked for them, beside the
   chapter, with the Notebook place's own filters part of the discussion.
-  Status: open, for BVJ.
+  **Going ahead** (BVJ, 2026-12-01), as BDR asks: a sort, and filters in
+  the chapter's Notes as well as the Notebook's place. In #736's queue
+  that is Q414's (c): it brings back to the chapter's tab the filters Q402
+  took away, and Bible order stops being the only order
+  (`SITE-FEATHERBOA.md`, "The list"). Status: open.
 - **E239, wish: labels and collections working together.** BDR, 2026-12-01.
   **The rule BDR describes is built** (D13, step 5): a collection can hold
   "Every bookmark labeled Advent," now and later, added from Manage labels…
@@ -6213,7 +6228,12 @@ label stuff, it's still worth a discussion about improving the design.”
   BA139; the desk's `CLAUDE.md`, "Its names") capitalizes the panel and
   keeps lowercase for what the reader has kept ("Back up my notebook") and
   for the feature as a whole. BDR asks for one rule, a capital everywhere.
-  Status: open, for BVJ.
+  **Going ahead** (BVJ, 2026-12-01; Q416 in #736's queue): "Notebook"
+  takes a capital wherever it names what the reader keeps ("Back up my
+  Notebook"), replacing BA138 and BA139's two rules. The desk's
+  `CLAUDE.md`, "Its names," changes with the build; /privacy's and the
+  Terms' words are BVJ's, so they change with BVJ at step SK5
+  (`SITE-FEATHERBOA.md`). Status: open.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
