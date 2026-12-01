@@ -41,7 +41,9 @@ From the root's project tree.
                      #   a Search tab);
                      #   header-menus, the header's Learn, Study, and
                      #   About menus, the menu sheet every "Menu" opens,
-                     #   and their news marks; tour-offer, the Study
+                     #   and their news marks; launch-window, a launch's
+                     #   announcement window (`src/components/CLAUDE.md`,
+                     #   "The announcement popover"); tour-offer, the Study
                      #   menu's and Home's "Take the tour" for a
                      #   first-time visitor; place-list, the place's
                      #   list in the line on a page in Learn or About

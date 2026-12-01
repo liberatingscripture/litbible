@@ -19,7 +19,7 @@ const studyJs = read("src/scripts/tour-offer.js");
 test("one filled button, and no green band", () => {
   assert.equal((page.match(/kit-btn--filled/g) ?? []).length, 2, "Read John 1 and the launch band's, which is off");
   assert.match(page, /kit-btn kit-btn--filled" href="\/john-1\/">Read John 1</);
-  assert.match(page, /const LAUNCH_BAND = null as /);
+  assert.ok(page.includes("const LAUNCH_BAND = LAUNCH?.band && launchLive(LAUNCH, dayOf())"), "the launch's band, none while src/lib/launch.mjs holds no launch");
   assert.doesNotMatch(page, /bg="green"/);
 });
 

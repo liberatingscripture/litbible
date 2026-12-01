@@ -28,8 +28,8 @@ import { NEWS, WHATS_NEW_HREF } from "../lib/news.mjs";
 // the footer's links (#footer-nav), which hold the same places.
 //
 // News marks (src/lib/news.mjs) are drawn hidden, as in the header's menus:
-// a dot beside a group's name, "New" beside its row, and "See what’s new →"
-// at the group's foot. header-menus.js shows them, and a dot on the menu
+// a dot beside a group's name (a launch's "· New" spelled out instead),
+// "New" beside its row, and "See what’s new →" at the group's foot. header-menus.js shows them, and a dot on the menu
 // buttons themselves.
 //
 // search: SiteHeader's mode ("strip", "page", or "none"); only a page whose
@@ -50,8 +50,12 @@ const currentOf = (row: Row) =>
     ? where.current
     : undefined;
 
+// A launch's entry spells its mark out after the place's name ("Study ·
+// New") where other news has the dot, and marks no row.
 const newsPlaces = new Set(NEWS.map((entry) => entry.place));
-const newsRows = new Set(NEWS.map((entry) => `${entry.place}:${entry.row}`));
+const dotPlaces = new Set(NEWS.filter((entry) => !entry.launch).map((entry) => entry.place));
+const launchPlaces = new Set(NEWS.filter((entry) => entry.launch).map((entry) => entry.place));
+const newsRows = new Set(NEWS.filter((entry) => entry.row !== undefined).map((entry) => `${entry.place}:${entry.row}`));
 ---
 
 <dialog class="menu-sheet" id="menuSheet" aria-labelledby="menuSheetTitle" data-menu-sheet>
@@ -72,7 +76,10 @@ const newsRows = new Set(NEWS.map((entry) => `${entry.place}:${entry.row}`));
               aria-current={where.place === place.key ? "true" : undefined}
             >
               {place.label}
-              {newsPlaces.has(place.key) && (
+              {launchPlaces.has(place.key) && (
+                <span class="site-nav__launch" data-news-launch={place.key} hidden><span aria-hidden="true">·</span><span class="sr-only">,</span> New</span>
+              )}
+              {dotPlaces.has(place.key) && (
                 <span class="site-nav__dot" data-news-dot={place.key} hidden><span class="sr-only">, new</span></span>
               )}
             </h3>

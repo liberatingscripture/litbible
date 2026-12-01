@@ -1,0 +1,118 @@
+---
+// LaunchPopover: the launch's announcement window (src/lib/launch.mjs;
+// SITE-FEATHERBOA.md, "Nothing interrupts the reader"; NX-32, NX-33). It
+// announces Study's opening and the What's New page in one, in BVJ's words
+// (STUDY-DESK.md, Phase 6, "The announcement"), so Layout renders it in the
+// apps' announcement's place only while LAUNCH holds a window: the slot
+// still holds one announcement at a time, and AppsLaunchPopover.astro comes
+// back by itself when the launch's words come out.
+//
+// Its words are the launch's; what it always carries is the way to the
+// What's New page (NX-33: the window announcing it is how readers learn it
+// exists). src/scripts/launch-window.js opens it, under the rules every
+// announcement shares and the launch's own: once per reader (its cookie,
+// lit_launch_<id>), only where Study runs, and only through its last day.
+import Icon from "./Icon.astro";
+import { LAUNCH } from "../lib/launch.mjs";
+import { WHATS_NEW_HREF } from "../lib/news.mjs";
+
+const words = LAUNCH?.window;
+---
+
+{
+  words && (
+    <dialog id="launch-window" class="launch-window" aria-labelledby="launch-window-title" aria-modal="true">
+      <div class="launch-window__inner">
+        <button type="button" id="launch-window-close" class="kit-icon launch-window__close" aria-label="Close the announcement">
+          <Icon name="close" />
+        </button>
+        <h2 id="launch-window-title" class="launch-window__title">{words.title}</h2>
+        <p class="launch-window__text">{words.text}</p>
+        <p class="launch-window__ways">
+          <a class="kit-btn kit-btn--filled" href={words.href}>{words.label}</a>
+          <a class="kit-btn kit-btn--plain" href={WHATS_NEW_HREF}>See what’s new →</a>
+        </p>
+      </div>
+    </dialog>
+  )
+}
+
+<style>
+  /* The apps' window's frame (AppsLaunchPopover.astro): the one dim, the
+     float's surface, edge, radius, and shadow, rising at the Large speed. */
+  .launch-window::backdrop {
+    background: var(--color-scrim);
+  }
+
+  .launch-window {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--color-float-edge);
+    border-radius: var(--radius-float);
+    background: var(--color-float);
+    color: var(--color-text);
+    width: min(calc(44 * var(--ch)), calc(100vw - 2.5rem));
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-float);
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity var(--dur-large) var(--ease), transform var(--dur-large) var(--ease);
+  }
+
+  .launch-window[open] {
+    opacity: 1;
+    transform: none;
+  }
+
+  .launch-window[open].is-closing {
+    opacity: 0;
+    transform: translateY(12px);
+    pointer-events: none;
+  }
+
+  .launch-window__inner {
+    position: relative;
+    padding: var(--space-6);
+  }
+
+  .launch-window__close {
+    position: absolute;
+    top: var(--space-2);
+    right: var(--space-2);
+  }
+
+  .launch-window__title {
+    margin: 0 var(--space-7) var(--space-3) 0;
+    font-family: var(--font-display);
+    font-size: var(--size-subhead);
+    line-height: var(--leading-subhead);
+  }
+
+  .launch-window__text {
+    margin: 0;
+    line-height: 1.6;
+  }
+
+  .launch-window__ways {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    margin: var(--space-5) 0 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .launch-window,
+    .launch-window[open].is-closing {
+      transform: none;
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import "../scripts/launch-window.js";
+</script>

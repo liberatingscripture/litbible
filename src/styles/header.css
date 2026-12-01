@@ -241,6 +241,14 @@
   font-weight: 700;
 }
 
+/* A launch's mark, spelled out after its place's name ("Study · New";
+   NX-30), where other news has the dot. */
+.site-nav__launch {
+  color: var(--color-press);
+  font-size: var(--size-small-label);
+  font-weight: 700;
+}
+
 @media (forced-colors: active) {
   .site-nav__dot {
     forced-color-adjust: none;
@@ -1330,6 +1338,10 @@ html:has(.menu-sheet[open]) {
 
 .menu-sheet__heading .site-nav__dot:not([hidden]) {
   display: inline-block;
+  margin-left: var(--space-2);
+}
+
+.menu-sheet__heading .site-nav__launch {
   margin-left: var(--space-2);
 }
 

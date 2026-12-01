@@ -39,7 +39,7 @@ test("the places are places.mjs's, in its order: Read a link, the others menus w
   assert.doesNotMatch(header.slice(header.indexOf('<nav class="site-nav"'), header.indexOf("</nav>")), /data-picker-open/, "no place opens the passage picker's panel since Q169 (FP-15 superseded)");
   assert.ok(header.includes('<details class="site-nav__group" name="site-nav" data-nav-group={place.key}>'), "a menu opens without JavaScript, one at a time where the browser can");
   assert.ok(header.includes('<summary class="kit-tab site-nav__place" aria-current={placeCurrent(place)}>'));
-  assert.ok(header.includes('{place.label}<Icon name="down" />'), "the menu's ▾ is the icon set's, never a typed glyph");
+  assert.match(header, /\{place\.label\}\s*\{launchPlaces\.has\(place\.key\) && \([\s\S]*?\)\}\s*<Icon name="down" \/>/, "the menu's ▾ is the icon set's, never a typed glyph, after the name and a launch's mark");
   assert.ok(header.includes('<a class="kit-row" href={hrefOf(row)} aria-current={currentOf(row)}>'), "its rows are the kit's");
   assert.doesNotMatch(header, /site-nav__plain|site-nav__group-btn|site-header__cta/, "today's five links and header C's buttons are gone");
 });
@@ -130,7 +130,9 @@ test("the header's and the footer's stylesheets load on every page, after the ki
  *  drawn hidden for the entries in `news`, and somewhere else to press. */
 function draw(news = []) {
   const newsPlaces = new Set(news.map((e) => e.place));
-  const newsRows = new Set(news.map((e) => `${e.place}:${e.row}`));
+  const dotPlaces = new Set(news.filter((e) => !e.launch).map((e) => e.place));
+  const launchPlaces = new Set(news.filter((e) => e.launch).map((e) => e.place));
+  const newsRows = new Set(news.filter((e) => e.row !== undefined).map((e) => `${e.place}:${e.row}`));
   const rowHtml = (place, row) =>
     `${row.separate ? '<li class="site-nav__menu-sep" role="separator"></li>' : ""}<li><a class="kit-row" href="${row.href}">${row.label}${
       newsRows.has(`${place.key}:${row.key}`) ? `<span class="site-nav__new" data-news-row="${place.key}:${row.key}" hidden><span class="sr-only">, </span>New</span>` : ""
@@ -143,7 +145,9 @@ function draw(news = []) {
     !place.menu
       ? `<li><a class="kit-tab site-nav__place" href="${place.href}">${place.label}</a></li>`
       : `<li><details class="site-nav__group" name="site-nav" data-nav-group="${place.key}"><summary class="kit-tab site-nav__place">${place.label}${
-          newsPlaces.has(place.key) ? `<span class="site-nav__dot" data-news-dot="${place.key}" hidden><span class="sr-only">, new</span></span>` : ""
+          launchPlaces.has(place.key) ? `<span class="site-nav__launch" data-news-launch="${place.key}" hidden><span aria-hidden="true">·</span><span class="sr-only">,</span> New</span>` : ""
+        }${
+          dotPlaces.has(place.key) ? `<span class="site-nav__dot" data-news-dot="${place.key}" hidden><span class="sr-only">, new</span></span>` : ""
         }</summary><ul class="site-nav__menu">${place.rows.map((row) => rowHtml(place, row)).join("")}${more(place)}</ul></details></li>`,
   ).join("");
   document.body.innerHTML = `<header class="site-header"><nav class="site-nav" aria-label="Primary"><ul class="site-nav__list">${items}</ul></nav></header><main><button id="elsewhere" type="button">Elsewhere</button></main>`;
@@ -155,6 +159,7 @@ function draw(news = []) {
       menu: el.querySelector(".site-nav__menu"),
       rows: () => [...el.querySelectorAll(".site-nav__menu a")].filter((a) => a.closest("[hidden]") == null),
       dot: el.querySelector("[data-news-dot]"),
+      launch: el.querySelector("[data-news-launch]"),
       more: [...el.querySelectorAll("[data-news-more]")],
     };
   };
@@ -202,6 +207,7 @@ test("the drawing above is SiteHeader.astro's", () => {
     '<ul class="site-nav__menu">',
     '<li class="site-nav__menu-sep" role="separator"></li>',
     '<span class="site-nav__dot" data-news-dot={place.key} hidden><span class="sr-only">, new</span></span>',
+    '<span class="site-nav__launch" data-news-launch={place.key} hidden><span aria-hidden="true">·</span><span class="sr-only">,</span> New</span>',
     '<span class="site-nav__new" data-news-row={`${place.key}:${row.key}`} hidden><span class="sr-only">, </span>New</span>',
     '<li class="site-nav__menu-sep" role="separator" data-news-more={place.key} hidden></li>',
     '<li data-news-more={place.key} hidden>',
@@ -210,6 +216,21 @@ test("the drawing above is SiteHeader.astro's", () => {
     assert.ok(header.includes(part), part);
   }
 });
+
+test("a launch spells its mark out, “Study · New,” with no dot, until its menu has been opened and closed (NX-30)", () =>
+  withHeader({ news: [{ id: "study-opening", place: "study", launch: true, until: "2027-03-10" }] }, ({ study, storage }) => {
+    assert.equal(study.dot, null, "no dot is drawn for a launch");
+    assert.equal(study.launch.hidden, false);
+    assert.equal(study.launch.textContent, "·, New");
+    assert.equal(study.more.every((el) => !el.hidden), true, "“See what’s new →” at the menu's foot");
+    study.el.open = true;
+    study.el.dispatchEvent(new Event("toggle"));
+    assert.equal(study.launch.hidden, false, "it stays while the menu is open, so the place keeps its width");
+    assert.deepEqual(JSON.parse(storage.getItem("lit-news-seen")), ["study-opening"]);
+    study.el.open = false;
+    study.el.dispatchEvent(new Event("toggle"));
+    assert.equal(study.launch.hidden, true, "and goes when it closes");
+  }));
 
 test("one menu open at a time, and a press elsewhere closes it", () =>
   withHeader({}, ({ learn, about, elsewhere }) => {

@@ -209,7 +209,12 @@ introduction on a phone has the phone's two bars instead
   marks on its groups and rows, and each "Menu" button a dot while a place
   the sheet shows has unseen news; opening the sheet sees what it shows
   (Study only where the header shows it): the buttons' dots go at once, the
-  sheet's own marks when it closes.
+  sheet's own marks when it closes. **A launch's entry** (`launch: true`,
+  no row; `launchNews` in `src/lib/launch.mjs` writes it while a launch
+  is set) spells its mark out after the place's name, “Study · New”
+  (`.site-nav__launch`, `data-news-launch`), in the dot's stead, and goes
+  as the rows' “New” does, when its menu closes, so the place keeps its
+  width while the menu is open (NX-30).
 - **The footer** (`SiteFooter.astro`, `footer.css`; HD-36, BS-24): the same
   four places as groups under their names (Study as in the header), then
   Search, What's New, and the colophon (`FOOTER_PAGES`; BVJ put Search
@@ -310,8 +315,23 @@ root's chapter as it is now). ReadMenu, Read View's own panel, retired with it.
 Featherboa keeps it **for launches only** (the apps, the Study Desk's
 opening, the What's New page; BVJ names each), under the rules below;
 ordinary news is marked on the header menu it belongs to ("News marks,"
-above; `SITE-FEATHERBOA.md`, "Nothing interrupts the reader"). Until
-Featherboa is built, this section holds as written.
+above; `SITE-FEATHERBOA.md`, "Nothing interrupts the reader").
+
+- **A launch's words and set time are one module, `src/lib/launch.mjs`**
+  (BVJ's, from `STUDY-DESK.md`'s Phase 6, "The announcement"; none yet,
+  Q4): its id, its last day, and any of its mark (above), Home's band
+  (`src/pages/CLAUDE.md`, "The front page"), and its window. **The window
+  is `LaunchPopover.astro`** (NX-32, NX-33), which `Layout.astro` renders
+  in the apps' window's place while `LAUNCH.window` holds words, so the
+  slot still holds one and the apps' comes back by itself when they come
+  out. It announces Study's opening and the What's New page in one: its
+  own words, and always "See what’s new →." `src/scripts/launch-window.js`
+  opens it under `shouldAnnounce`, with two rules of its own passed as
+  `skip`: only where Study runs (`html[data-desk]`, so never on a phone
+  or tablet) and only through the launch's last day. Its cookie is
+  `lit_launch_<id>`, a fresh one for each launch, and `/privacy` must name
+  it before the words go in, as it must name `lit-news-seen` before the
+  mark does (`test/launch.test.js`, `test/news.test.js`).
 
 - **One announcement popover at a time.** `Layout.astro` renders exactly ONE
   popover component (currently `AppsLaunchPopover.astro`, the iOS/Android

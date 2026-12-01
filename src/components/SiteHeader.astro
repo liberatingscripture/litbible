@@ -32,7 +32,9 @@ import { trayHtml } from "../lib/display-tray.mjs";
 //   place and hides it with the bar on a scroll down.
 // - News marks (src/lib/news.mjs) are drawn hidden, only for the entries the
 //   list holds; header-menus.js shows the ones a reader hasn't seen, on the
-//   places here, in the menu sheet, and as a dot on "Menu."
+//   places here, in the menu sheet, and as a dot on "Menu." A launch's
+//   (src/lib/launch.mjs) is spelled out after its place's name, "Study ·
+//   New," in the dot's stead (NX-30).
 // - The header comes back (BVJ, Checkpoint A): on every page but Study's own
 //   (`returns`, .site-header--returns), it stays at the window's top, leaves
 //   on a scroll down, and returns on any scroll up (header-return.js;
@@ -77,8 +79,12 @@ const placeCurrent = (place: Place) =>
 
 // The news the list holds, by place and by row: the marks are drawn hidden
 // for these alone, so an empty list draws nothing.
+// A launch's entry spells its mark out after the place's name ("Study ·
+// New") where other news has the dot, and marks no row.
 const newsPlaces = new Set(NEWS.map((entry) => entry.place));
-const newsRows = new Set(NEWS.map((entry) => `${entry.place}:${entry.row}`));
+const dotPlaces = new Set(NEWS.filter((entry) => !entry.launch).map((entry) => entry.place));
+const launchPlaces = new Set(NEWS.filter((entry) => entry.launch).map((entry) => entry.place));
+const newsRows = new Set(NEWS.filter((entry) => entry.row !== undefined).map((entry) => `${entry.place}:${entry.row}`));
 
 // Study's own page (/study, Scripture's): the LIT's text is in its panes.
 const studyPage = where.place === "study" && where.row === "scripture";
@@ -141,8 +147,12 @@ const returns = !studyPage;
             <li class={`site-nav__item site-nav__item--${place.key}`}>
               <details class="site-nav__group" name="site-nav" data-nav-group={place.key}>
                 <summary class="kit-tab site-nav__place" aria-current={placeCurrent(place)}>
-                  {place.label}<Icon name="down" />
-                  {newsPlaces.has(place.key) && (
+                  {place.label}
+                  {launchPlaces.has(place.key) && (
+                    <span class="site-nav__launch" data-news-launch={place.key} hidden><span aria-hidden="true">·</span><span class="sr-only">,</span> New</span>
+                  )}
+                  <Icon name="down" />
+                  {dotPlaces.has(place.key) && (
                     <span class="site-nav__dot" data-news-dot={place.key} hidden><span class="sr-only">, new</span></span>
                   )}
                 </summary>

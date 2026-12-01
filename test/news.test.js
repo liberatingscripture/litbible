@@ -15,6 +15,8 @@ import {
   WHATS_NEW_HREF,
   checkNews,
   dayOf,
+  dottedPlaces,
+  launchedPlaces,
   liveNews,
   markedPlaces,
   markedRows,
@@ -66,6 +68,28 @@ test("a bad entry is named, one sentence each", () => {
     "also-row: until is a day written YYYY-MM-DD",
     "extra: title is not part of an entry",
   ]);
+});
+
+test("a launch's entry marks its place, not a row, and spells its mark out in the dot's stead (NX-30)", () => {
+  const launch = { id: "study-opening", place: "study", launch: true, until: "2027-03-10" };
+  const news = [launch, ...SAMPLE];
+  assert.deepEqual(checkNews(news, PLACES), []);
+  assert.deepEqual(markedPlaces(news, []), ["study", "learn", "about"], "it still counts for the Menu's dot and “See what’s new →”");
+  assert.deepEqual(dottedPlaces(news, []), ["learn", "study", "about"], "Study's dot is its feature's, not the launch's");
+  assert.deepEqual(dottedPlaces([launch], []), [], "a launch alone draws no dot");
+  assert.deepEqual(launchedPlaces(news, []), ["study"]);
+  assert.deepEqual(launchedPlaces(news, ["study-opening"]), [], "gone once seen");
+  assert.deepEqual(markedRows([launch], []), [], "and it marks no row");
+  assert.deepEqual(
+    checkNews(
+      [
+        { id: "with-row", place: "study", row: "sheets", launch: true },
+        { id: "not-true", place: "study", launch: "yes" },
+      ],
+      PLACES,
+    ),
+    ["with-row: a launch marks its place, not a row", "not-true: launch is true or left out"],
+  );
 });
 
 test("an entry shows through its last day, and one with no last day always", () => {

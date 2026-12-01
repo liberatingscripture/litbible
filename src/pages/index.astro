@@ -24,12 +24,19 @@ import { prepareStudyParagraph } from "../lib/chapter-html";
 import { linkRefs } from "../lib/scripture-refs-data.mjs";
 import { entryIds } from "../lib/release-notes-view.mjs";
 import { STUDY_HREF } from "../lib/places.mjs";
+import { LAUNCH, launchLive } from "../lib/launch.mjs";
+import { dayOf } from "../lib/news.mjs";
 import "../styles/pages/home.css";
 
-// A launch's band under the first screen, for its set time (FR-15; the
-// launch turns it on, STUDY-DESK.md, Phase 6, "At launch"): { text, href,
-// label } while it runs. Off.
-const LAUNCH_BAND = null as { text: string; href: string; label: string } | null;
+// A launch's band under the first screen, for its set time (FR-15, NX-31):
+// its words and its last day are the launch's (src/lib/launch.mjs), none
+// yet. A build after its last day leaves it out, and the script below takes
+// it away in a browser whose day has passed it, since the page is built
+// once and read for days.
+const LAUNCH_BAND = LAUNCH?.band && launchLive(LAUNCH, dayOf()) ? { ...LAUNCH.band, until: LAUNCH.until } : null;
+// The band gone before it paints where the reader's day is past its last
+// (news.mjs's dayOf, repeated, since an inline script can't import).
+const BAND_DAY = `(function(){var b=document.querySelector("[data-launch-until]"),d=new Date(),p=function(n){return String(n).padStart(2,"0")};if(b&&b.getAttribute("data-launch-until")<d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()))b.remove()})()`;
 
 // The three pairs (FR-11): each is its glossary entry's own words.
 const PAIR_IDS = ["faith-trust", "salvation-liberation", "righteousness-justness"];
@@ -188,10 +195,13 @@ const QUESTIONS = [
 
     {
       LAUNCH_BAND && (
-        <section class="home-launch" aria-label="Announcement">
-          <p>{LAUNCH_BAND.text}</p>
-          <a class="kit-btn kit-btn--filled" href={LAUNCH_BAND.href}>{LAUNCH_BAND.label}</a>
-        </section>
+        <>
+          <section class="home-launch" aria-label="Announcement" data-launch-until={LAUNCH_BAND.until}>
+            <p>{LAUNCH_BAND.text}</p>
+            <a class="kit-btn kit-btn--filled" href={LAUNCH_BAND.href}>{LAUNCH_BAND.label}</a>
+          </section>
+          <script is:inline set:html={BAND_DAY} />
+        </>
       )
     }
 

@@ -24,7 +24,8 @@
 //   holding news this browser hasn't seen, "New" beside each such row, and
 //   "See what's new →" at the menu's foot, in the header's menus and the
 //   sheet's groups alike, and a dot on each menu button while the sheet
-//   holds news. Opening a menu, or the sheet, sees its news: the dot on what
+//   holds news. A launch's mark is "· New" after its place's name in the
+//   dot's stead (NX-30), and goes as the rows' "New" does. Opening a menu, or the sheet, sees its news: the dot on what
 //   was pressed goes at once, and the rest when it closes, so the reader
 //   sees what is new while it is open. With no news, nothing here reads or
 //   writes storage.
@@ -33,7 +34,7 @@
 // with its own page, news, day, storage, and width. The account's menu
 // beside Aa is desk/account/header-entry.js's.
 
-import { NEWS, SEEN_KEY, dayOf, liveNews, markedPlaces, markedRows, parseSeen, seenAfterOpening } from "../lib/news.mjs";
+import { NEWS, SEEN_KEY, dayOf, dottedPlaces, launchedPlaces, liveNews, markedPlaces, markedRows, parseSeen, seenAfterOpening } from "../lib/news.mjs";
 import { dragSheet, sheetHandle } from "./bottom-sheet.js";
 import { asButton } from "./link-button.js";
 
@@ -119,10 +120,18 @@ export function start({
   function drawNews() {
     if (!live.length) return;
     const places = new Set(markedPlaces(live, seen));
+    const dotted = new Set(dottedPlaces(live, seen));
+    const launched = new Set(launchedPlaces(live, seen));
     const rows = new Set(markedRows(live, seen));
     const open = new Set(groups.filter((g) => g.open).map((g) => g.dataset.navGroup));
     for (const dot of doc.querySelectorAll("[data-news-dot]")) {
-      if (!inOpenSheet(dot)) dot.hidden = !places.has(dot.dataset.newsDot);
+      if (!inOpenSheet(dot)) dot.hidden = !dotted.has(dot.dataset.newsDot);
+    }
+    // A launch's "· New" stays while its menu is open, as the rows' marks
+    // do, so the place's name keeps its width under the reader's pointer.
+    for (const mark of doc.querySelectorAll("[data-news-launch]")) {
+      const place = mark.dataset.newsLaunch;
+      if (!open.has(place) && !inOpenSheet(mark)) mark.hidden = !launched.has(place);
     }
     for (const mark of doc.querySelectorAll("[data-news-row]")) {
       const place = mark.dataset.newsRow.split(":")[0];

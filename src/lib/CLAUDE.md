@@ -185,7 +185,10 @@
                      #   About's rail stands beside it: the header, the
                      #   line under it, the rail, the footer and the menu
                      #   sheet draw from it) + news.mjs (the header's news
-                     #   marks, empty until there is news; both in
+                     #   marks, empty until there is news) + launch.mjs
+                     #   (a launch's words and set time, BVJ's, none yet:
+                     #   the header's "Study · New," Home's band, and the
+                     #   announcement window read it; all three in
                      #   `src/components/CLAUDE.md`), whats-new.mjs (the
                      #   What's New page's entries, written by hand;
                      #   `src/pages/CLAUDE.md`), phone-bars.mjs (the rule

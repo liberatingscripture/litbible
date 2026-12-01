@@ -106,9 +106,11 @@ everyone," the buttons ("Read John 1," the page's one filled button;
 "Choose a passage ▾," which opens the picker; "Continue: Romans 8" for a
 returning reader, with nothing to forget), the quiet "Latest change" line,
 John 1:1 to 5 with the "Conversation" note, the letter, three pairs, two
-panels (three with the Study preview), and four questions. No green band: a
-launch's band is `LAUNCH_BAND` in the page's frontmatter, off until the
-launch (`STUDY-DESK.md`, Phase 6, "At launch"). **The words are BVJ's**: the claim, the letter, and the questions are as
+panels (three with the Study preview), and four questions. No green band
+but a launch's: `LAUNCH_BAND` in the page's frontmatter takes its words
+and last day from `src/lib/launch.mjs` (none yet; `STUDY-DESK.md`, Phase
+6, "The announcement"), a build after its last day leaves it out, and an
+inline script removes it in a browser whose day has passed it (NX-31). **The words are BVJ's**: the claim, the letter, and the questions are as
 the old page had them. Rules:
 
 1. **John 1:1 to 5 is the Read page's own text, but Home is not a Read
