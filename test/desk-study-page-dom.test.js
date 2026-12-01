@@ -336,15 +336,18 @@ test("an open More reads its View switches again when a setting changes (H hides
   assert.equal(highlights.getAttribute("aria-checked"), "true");
 });
 
-test("only the Sheets tour forwards to the Sheets page: a sheet's and a collection's addresses are Study's places (Phase 9d)", async () => {
-  // With no [data-desk-page] on the page, the module draws nothing.
-  document.body.innerHTML = "";
-  const { forwardTo } = await import(`../src/scripts/desk/desk-page.js?run=forward`);
-  assert.equal(forwardTo("?sheet=abc"), null);
-  assert.equal(forwardTo("?sheet="), null);
-  assert.equal(forwardTo("?collection=c%201"), null);
-  assert.equal(forwardTo("?sheet-tour"), "/sheets/?sheet-tour");
-  assert.equal(forwardTo("?place=john-3:16"), null);
-  assert.equal(forwardTo(""), null);
-  assert.equal(forwardTo("?desk-tour"), null, "the Study Desk tour stays");
+test("nothing forwards to the Sheets page: the Sheets tour runs here since Phase 13 (SH-40), and `?sheet-tour` leaves the address", async () => {
+  const page = await import("../src/scripts/desk/desk-page.js?run=forward");
+  assert.equal("forwardTo" in page, false);
+  await boot("http://localhost/study/?sheet-tour");
+  assert.equal(location.search, "", "taken off the address as it is read");
+  // The tour itself is test/desk-sheet-tour.test.js's; this one is ended.
+  const skip = async () => {
+    const end = Date.now() + 4000;
+    while (!document.querySelector(".desk-tour__skip") && Date.now() < end) await settle(20);
+    document.querySelector(".desk-tour__skip")?.click();
+    await settle(1000);
+  };
+  await skip();
+  assert.equal(document.documentElement.hasAttribute("data-desk-tour"), false);
 });

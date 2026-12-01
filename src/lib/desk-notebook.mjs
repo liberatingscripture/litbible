@@ -96,8 +96,8 @@ export function listable(records) {
 }
 
 /**
- * What My Notes lists: not a sheet, which is a page of its own with a list on
- * /sheets and in the Sheets pane (LV3-3, BVJ 2026-11-07), and not a
+ * What My Notes lists: not a sheet, which has a list of its own in Study's
+ * Sheets place (LV3-3, BVJ 2026-11-07), and not a
  * collection, which has its own page too (D13). The notebook page's "What I've
  * kept" still lists sheets, under "Sheets" (S12).
  */

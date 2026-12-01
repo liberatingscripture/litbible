@@ -2,9 +2,9 @@
 //
 // The sheet editor's list view (Audit 6, LG6-2, taken out of
 // `createSheetEditor` as kind-menu.js was taken out of desk-page.js's
-// `start()`), and the template chooser New sheet opens, which /sheets/ uses
-// too. It draws the list and acts on its rows; what the editor shows, and
-// when, stays the editor's, handed in as `host`.
+// `start()`), and the template chooser New sheet opens. It draws the list
+// and acts on its rows; what the editor shows, and when, stays the editor's,
+// handed in as `host`.
 //
 // - **Study's list** (`mySheetsList`: the Sheets place's pane, and All
 //   sheets, `?sheets`) **chooses rows, then acts** (Featherboa's Phase 11e;
@@ -19,10 +19,8 @@
 //   each unavailable with its reason where it can't act
 //   (desk-list-choice.mjs). Delete… asks above the rows and deletes them
 //   all in one change, which one Ctrl+Z, or the bar's Undo, brings back.
-// - **/sheets/' own list** (sheet-page-list.js) still draws a card a sheet,
-//   `sheetRow` and `ownTemplatesList`, each with its buttons (Edit,
-//   Duplicate, Collections…, Delete), until the Sheets tour comes into Study
-//   (SH-40) and the page's list goes.
+// - **/sheets' own list**, a card a sheet with its buttons, went in
+//   Featherboa's Phase 13, once the Sheets tour ran in Study (SH-40).
 //
 // The host:
 //
@@ -32,29 +30,21 @@
 // - `openSheet(id, options)`, `startFrom(template)` and `showList(options)`,
 //   the editor's own, which a row's action ends in;
 // - `onTour`, the host's way to start the Sheets tour (E63), or null: the
-//   Sheets pane passes it, and /sheets/' editor doesn't;
-// - `sheetHref(record)`, /sheets/' alone: where a card's name links to, so
-//   a card is a link (a sheet's versions, a template's editor) rather than a
-//   button calling `openSheet`, and a sheet's card gains an Edit button,
-//   which calls `openSheet` (E208);
-// - `headingTag`, optional: "Your templates"' heading on /sheets/, "h3"
-//   unless given.
+//   Sheets pane passes it (desk-page.js starts the tour in the list's place,
+//   SH-40).
 //
 // Where the page can open a sheet file (Study's; sheet-file.js), the list's
 // head has "Import a sheet file" beside New sheet (SH-25, Phase 11d).
 //
-// It imports nothing of the editor's, so /sheets/ can load it to draw its
-// list without the editor (the page loads it by import(), with the history).
+// It imports nothing of the editor's, which keeps the editor out of an
+// import cycle (LG8-6).
 
 import { canEdit } from "../../../lib/desk-records.mjs";
-import { duplicateSheet, isOwnTemplate, sheetTooBig } from "../../../lib/desk-sheets.mjs";
+import { duplicateSheet, sheetTooBig } from "../../../lib/desk-sheets.mjs";
 import { TEMPLATES } from "../../../lib/desk-sheet-templates.mjs";
 import { focusAfter } from "../../../lib/desk-choose.mjs";
 import { SHEET_COMMANDS, listDeleteWords, sheetCommandsFor } from "../../../lib/desk-list-choice.mjs";
 import { sheetName, sortSheets } from "../../../lib/desk-sheet-passages.mjs";
-import { undoEntry } from "../history.js";
-import { showUndo } from "../undo-bar.js";
-import { busy, isBusy } from "../focus-keep.js";
 import { askDelete, choiceBar, chooseRows } from "../choose-rows.js";
 import { buttons, describe, make } from "../dom.js";
 import { dateWords } from "../desk-text.js";
@@ -68,8 +58,7 @@ const button = buttons("desk-sheet__btn");
  * reads "Cancel" while it is open) or Escape closes it and puts focus back on
  * New sheet (`opener`). There is no second Cancel inside the list. `mine` is the
  * reader's own templates, offered after the built-in ones, and `onPick` is
- * handed a built-in template's id or one of those records. /sheets/ shows it
- * too, under its own "New sheet…" (S12, part 1, step 2).
+ * handed a built-in template's id or one of those records.
  */
 export function templateChooser({ opener, mine = [], idSuffix, onPick }) {
   // The opener says what pressing it does now (E121; BVJ, 2026-11-12): its
@@ -334,7 +323,7 @@ function templateMeta(t) {
 /**
  * One row of Study's list, the kit's row as the Notebook's are: the name as
  * the reader wrote it, then its small line. Its focus key is the one a sheet
- * left gives back ("‹ All sheets," `open-<id>`).
+ * left gives back (`open-<id>`, the editor's `toList`).
  */
 function listRow(r, line) {
   const node = make("div", "kit-row desk-nb__row desk-lists__row");
@@ -362,159 +351,6 @@ function templatesGroup(host, mine) {
   return section;
 }
 
-/**
- * A row's name and line: a link where the host gives an address
- * (`sheetHref`, on /sheets/), else a button that opens the record here.
- */
-function opener(host, record) {
-  const href = host.sheetHref?.(record);
-  if (href) {
-    const a = make("a", "desk-sheet__open");
-    a.href = href;
-    return a;
-  }
-  const b = button("", "desk-sheet__open");
-  b.addEventListener("click", () => host.openSheet(record.id, { focusTitle: true }));
-  return b;
-}
-
-/** One sheet's card on /sheets/' list (sheet-page-list.js): open it, Edit, Duplicate, Collections…, Delete. */
-export function sheetRow(host, s, ul) {
-  const li = make("li", "desk-sheet__sheet");
-  const open = opener(host, s);
-  open.append(make("span", "desk-sheet__open-name", sheetName(s)));
-  open.append(make("span", "desk-sheet__open-meta", sheetMeta(s)));
-  open.dataset.focusKey = `open-${s.id}`;
-  // Each button has a key of its own, so a list drawn again keeps focus on
-  // the button it was on, not its row's name (Audit 8, SH8-1).
-  const dup = button("Duplicate", "desk-sheet__btn desk-sheet__btn--quiet");
-  dup.setAttribute("aria-label", `Duplicate ${sheetName(s)}`);
-  dup.dataset.focusKey = `duplicate-${s.id}`;
-  const hints = [];
-  // A sheet of a newer sheet format can't be changed here, so it isn't copied either.
-  if (!canEdit(s)) hints.push(unavailable(host, dup, "Made with a newer version of Study, so it can’t be duplicated here."));
-  dup.addEventListener("click", () => {
-    if (!isBusy(dup)) duplicate(host, s);
-  });
-  // Edit, first after the name, where the name opens something else: on
-  // /sheets/ it opens the sheet's versions (`sheetHref`), so editing took a
-  // second press there (E208; BVJ, 2026-11-20). A Sheets pane's name opens
-  // the editor itself, so its rows have none. A button, not a link, so it
-  // never counts as the row's last link (the grid pins that one to Delete's
-  // column) and needs no address of its own; the page's `openSheet` makes it
-  // a history entry. Save as template moved to the editor's header then.
-  const edit = [];
-  if (host.sheetHref) {
-    const b = button("Edit", "desk-sheet__btn desk-sheet__btn--quiet");
-    // The visible words first, so a voice command naming the button finds it (Audit 8, XA8-4).
-    b.setAttribute("aria-label", `Edit ${sheetName(s)}`);
-    b.dataset.focusKey = `edit-${s.id}`;
-    if (!canEdit(s)) hints.push(unavailable(host, b, "Made with a newer version of Study, so it can’t be edited here."));
-    b.addEventListener("click", () => {
-      if (!isBusy(b)) host.openSheet(s.id, { focusTitle: true });
-    });
-    edit.push(b);
-  }
-  const del = button("Delete", "desk-sheet__btn desk-sheet__btn--quiet");
-  del.setAttribute("aria-label", `Delete ${sheetName(s)}`);
-  del.dataset.focusKey = `delete-${s.id}`;
-  del.addEventListener("click", () => removeRow(host, s, `${sheetName(s)} deleted.`, ul, open, del));
-  // Collections… (D13, decision 24): before Delete, as a note's row has it.
-  // The popover is loaded when it is pressed, so a page that only lists
-  // sheets doesn't carry the floating panel's code.
-  const own = [];
-  if (host.store && host.opCtx && canEdit(s)) {
-    const collect = button("Collections…", "desk-sheet__btn desk-sheet__btn--quiet");
-    collect.setAttribute("aria-label", `Collections for sheet “${sheetName(s)}”`);
-    collect.dataset.focusKey = `collections-${s.id}`;
-    // Says where the sheet is, and keeps saying it (E202); loaded with the popover, so the page stays light.
-    import("../collections/collections-popover.js")
-      .then(({ keepCollectionsWords, collectionsSubject }) =>
-        keepCollectionsWords(collect, { store: host.store, recordId: s.id, subject: collectionsSubject(s) }),
-      )
-      .catch(() => {});
-    collect.addEventListener("click", async () => {
-      const { openCollectionsPopover, collectionsSubject } = await import("../collections/collections-popover.js");
-      openCollectionsPopover({ trigger: collect, store: host.store, ctx: host.opCtx, recordId: s.id, name: collectionsSubject(s) });
-    });
-    own.push(collect);
-  }
-  li.append(open, ...edit, dup, ...own, del, ...hints);
-  return li;
-}
-
-/**
- * A row's button that can't be used for this sheet, with the reason (Audit 8,
- * XA8-15): `aria-disabled` rather than `disabled`, so a keyboard reaches it
- * and a screen reader hears why, as a description, and the title says it to a
- * mouse. Its click handler stands down (`isBusy`). Returns the description,
- * for the row.
- */
-function unavailable(host, b, reason) {
-  busy(b);
-  b.title = reason;
-  const hint = make("span", "sr-only", reason);
-  // Named by the button's key, so the same list drawn twice is the same markup (SH8-1).
-  hint.id = `deskSheetWhy-${host.idSuffix}-${b.dataset.focusKey}`;
-  b.setAttribute("aria-describedby", hint.id);
-  return hint;
-}
-
-/**
- * The reader's own templates under the sheets on /sheets/ (Audit 5, D #1): open one to
- * change it, or delete it. New sheet starts from them.
- */
-export function ownTemplatesList(host, mine) {
-  const box = make("section", "desk-sheet__own");
-  const h = make(host.headingTag ?? "h3", "desk-sheet__list-title", "Your templates");
-  h.id = `deskSheetOwn-${host.idSuffix}`;
-  box.setAttribute("aria-labelledby", h.id);
-  const ul = make("ul", "desk-sheet__sheets");
-  for (const t of mine) {
-    const li = make("li", "desk-sheet__sheet");
-    const open = opener(host, t);
-    open.append(make("span", "desk-sheet__open-name", sheetName(t)));
-    const parts = t.modules?.length ?? 0;
-    const bits = [`Template, ${parts} ${parts === 1 ? "part" : "parts"}`, t.modified ? `changed ${dateWords(t.modified)}` : ""];
-    open.append(make("span", "desk-sheet__open-meta", bits.filter(Boolean).join(" · ")));
-    open.dataset.focusKey = `open-${t.id}`;
-    const del = button("Delete", "desk-sheet__btn desk-sheet__btn--quiet");
-    del.setAttribute("aria-label", `Delete template ${sheetName(t)}`);
-    del.dataset.focusKey = `delete-${t.id}`;
-    del.addEventListener("click", () => removeRow(host, t, `Template ${sheetName(t)} deleted.`, ul, open, del));
-    li.append(open, del);
-    ul.append(li);
-  }
-  box.append(h, ul);
-  return box;
-}
-
-/**
- * Delete a sheet or template from its row, with Undo. The row below takes
- * focus (else the one above, else New sheet). A delete that fails says so,
- * as Duplicate does, and the button stands down while one
- * is under way, so a second press can't send another (Audit 8, SH8-5).
- */
-async function removeRow(host, record, said, ul, open, del) {
-  if (isBusy(del)) return;
-  const done = busy(del);
-  let trash = null;
-  try {
-    trash = await host.store.remove(record.id);
-  } catch (err) {
-    console.error("Study: couldn't delete a sheet", err);
-    done();
-    listProblem(host, `The ${isOwnTemplate(record) ? "template" : "sheet"} couldn’t be deleted in this browser. Try again in a moment.`);
-    return;
-  }
-  const entry = trash ? host.store.lastEntry() : null;
-  if (entry) showUndo(said, () => undoEntry(entry));
-  const rows = Array.from(ul.querySelectorAll(".desk-sheet__open"));
-  const at = rows.indexOf(open);
-  const next = rows[at + 1] ?? rows[at - 1];
-  host.showList({ focus: next ? next.dataset.focusKey : "new-sheet" });
-}
-
 /** Duplicate one of the reader's sheets (Audit 2, decision 12) and open the copy. */
 async function duplicate(host, source) {
   // The copy is made from the sheet as stored now, which another tab may have changed.
@@ -538,11 +374,10 @@ async function duplicate(host, source) {
 
 /**
  * A problem with the list's own actions, shown under its heading as well as
- * heard (CP-13). On /sheets/ it goes under the row marked
- * `data-list-problems` (the page's "New sheet…").
+ * heard (CP-13).
  */
 export function listProblem(host, text) {
-  const head = host.content.querySelector(".desk-sheet__list-head, [data-list-problems]");
+  const head = host.content.querySelector(".desk-sheet__list-head");
   if (head) {
     head.parentElement.querySelector(".desk-sheet__made-not")?.remove();
     head.after(make("p", "desk-sheet__status desk-sheet__made-not", text));

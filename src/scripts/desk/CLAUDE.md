@@ -27,7 +27,7 @@ nowhere.
 | `STUDY-DESK-FOR-THE-APPS.md` | **The short list the apps' sessions read first** (BVJ, 2026-11-23). **A decision that changes what the apps build, carry, or wait on gets a dated entry here in the same pull request**, newest first, pointing at the full text; a call BVJ made without BDR is marked "for BDR to confirm". Its top holds what the website is waiting to hear from the apps. The 2026-11-10 and 2026-11-18 decisions never reached either app, which is why it exists. |
 | `STUDY-DESK-FIXES.md` | **The Phase 5 log: the desk's bugs, rough spots, wording and wishes** (IDs **E1** onward), kept by BVJ's use of the preview, with the rules for adding an entry and the work-session grouping. Every "E9" or "E28" in this repo means an entry there. **A new bug or preference BVJ reports goes here as the next E number**, never into `STUDY-DESK.md`; where an entry settles a decision, say so in the entry. |
 | `STUDY-DESK-FORMAT.md` | **Draft record format for the Study Desk**, shared with both apps: the kinds of record, the anchor text, and how a mark is found again after the wording moves. Its executable form is `scripts/lib/anchor-text.mjs` (pure half in `src/lib/anchor-core.mjs`) with `test/fixtures/anchor-vectors.json`; its merge rules are `src/lib/desk-merge.mjs` with `test/fixtures/merge-vectors.json`, hand-written cases the apps run too (no builder: edit by hand, raise `version`). Change each pair together. |
-| `STUDY-DESK-ENCRYPTION.md` | **The encryption spec for the synced notebook (plan C), draft 3** (2026-11-29): the keys, how a record is sealed for the service, the holders (a passkey, the recovery code, and the service's: the spare key, in draft 3 and not built), "End-to-end encryption" as the reader's option and where the key lives inside it, adding and removing a device, **the service's interface** (every request and what the service checks before accepting it; build `workers/notebook-service/` to it), and the test vectors. **Its executable form is `src/lib/desk-crypto.mjs`** (the reference, and the code the website's connector ships; pure, WebCrypto only, no imports, every random input an argument) with `test/fixtures/notebook-crypto-vectors.json`, which both apps run; `npm run build:notebook-crypto-vectors` writes the file and `test/desk-crypto.test.js` holds the two together, after running the reference against published vectors (`test/fixtures/published-crypto-vectors.json`). **Change the spec, the reference, and the vectors together**: regenerate, bump `CRYPTO_VECTORS_VERSION`, and tell the apps. Where code forces a reading the spec doesn't make, write it into the spec and its "Still open," never only into the code. The connector (`sync/CLAUDE.md`) and the account pages (`account/CLAUDE.md`) import it. "Still open" numbers what BDR has to confirm and what BVJ has not yet seen; the spec, its reference, and its vectors are built on the website's side (BVJ, 2026-11-23). It freezes with the format. |
+| `STUDY-DESK-ENCRYPTION.md` | **The encryption spec for the synced notebook (plan C), draft 3** (2026-11-29): the keys, how a record is sealed for the service, the holders (a passkey, the recovery code, and the service's: the spare key, in draft 3 and not built), "End-to-end encryption" as the reader's option and where the key lives inside it, adding and removing a device, **the service's interface** (every request and what the service checks before accepting it; build `workers/notebook-service/` to it), and the test vectors. **Its executable form is `src/lib/desk-crypto.mjs`** (the reference, and the code the website's connector ships; pure, WebCrypto only, no imports, every random input an argument), with the vectors both apps run (`scripts/CLAUDE.md`, `build-notebook-crypto-vectors.mjs`). **Change the spec, the reference, and the vectors together**, and tell the apps. Where code forces a reading the spec doesn't make, write it into the spec and its "Still open," never only into the code. The connector (`sync/CLAUDE.md`) and the account pages (`account/CLAUDE.md`) import it. "Still open" numbers what BDR has to confirm and what BVJ has not yet seen; the spec, its reference, and its vectors are built on the website's side (BVJ, 2026-11-23). It freezes with the format. |
 | `STUDY-DESK-LEGAL-RESEARCH.md` | **Fable's research on the lawyer questions** (2026-11-30; not legal advice): sources and one recommendation each, for step SK5's words. BVJ took its three open picks the same day. |
 | `STUDY-DESK-AUDIT-*.md` | **The audits, one file each, by number**: 1 (2026-10-20: `BA1` to `BA153`, phases FA1-a onward; read its "How to work a phase on a Pro account" first); 2 (11-03: `SEC`, `DI`, `NB`, `DK`, `GK`, `LG`, `LV`, `CP`, a "Status on main" table, tasks FA2-a to FA2-z); 3 (11-06: the same prefixes with a 3); 4 (11-07, scoped to security, first use, the tours, and the copy: `SEC4`, `FU4`, `TR4`, `CP4`); 5 (11-07, Sheets: `SH5-`); 6 (11-08, repeating 5 and 1 to 3: `SH6`, `SEC6`, `DI6`, `NB6`, `DK6`, `GK6`, `LG6`, `VER6`); 7 (11-09, the tours with the Sheets tour: `TR7`); 8 (11-09, the final full audit: `DI8`, `SEC8`, `SH8`, `NB8`, `DK8`, `GK8`, `XA8`, `LG8`, `CP8`, `MH8`, `GF8a` to `GF8c`, `LV8`, `VER8`, and spot-checks `PC8A` to `PC8C`); 9 (11-25, scoped to plan C's accounts and sync, PRs #680 to #714: `SEC9`, `SV9`, `SY9`, `AC9`, `LP9`, `COH9`, `DOC9`, `VER9`, `VER9b`). |
 
@@ -44,8 +44,8 @@ Important Files row covers it by its `STUDY-DESK-AUDIT-*.md` name).
 |-------|------|---------|
 | `/notebook` | `notebook.astro` | The notebook page's old address: since Phase 10 it forwards at once to `/study/?notebook`, keeping its query and anchor (rule 13). No Layout; noindex, out of the sitemap (a `notebook/` prefix rule in `astro.config.mjs`) and Pagefind |
 | `/study/help` | `study/help.astro` (`desk-help.css`) | **One help page for the whole desk** (the Notebook, Study, sheets, the Greek; BVJ, 2026-11-07). `/notebook/help/` redirects to it (`redirects` in `astro.config.mjs`; the static redirect page drops a `#fragment`, so link `HELP_HREF`/`WAYS_HREF`, never the old address). A static page that reads without the desk: noindex, out of the sitemap (`study/help` in the filter) and Pagefind. **A feature that adds a pane, a menu item, or a sheet tool gets its sentence there**; counts come from `MAX_PANES`, `MAX_FOLLOWING`, `TRASH_DAYS`, never typed. Eight parts of topics with a contents list (`parts` in its frontmatter; E125): a new topic gets a row there, an old `id` stays on its topic's heading, and nothing is folded away (`test/desk-help-page.test.js`) |
-| `/study` | `study.astro` | Study, the Study Desk as a page of its own (D9): its title row, its sidebar, and one to three panes of tabs. noindex, out of the sitemap and Pagefind. Where Study isn't (a phone, a tablet, no JavaScript) it is Study's sentence and the two stores (`SMALL_SCREEN_LINE`; `test/featherboa-small-screens.test.js`), and a computer without the preview is told so. `?desk-tour` starts its tour; `?notebook`, `?sheet=`, `?collection=`, `?trash`, `?shared` (a sheet someone shared), and the lists `?sheets` and `?collections` are its places (rule 18, with `&new` and `&present`), and `?sheet-tour` forwards to /sheets. **`/desk` and `/desk/help`, its old addresses, don't forward** (ST-12): they are the 404 page, which guesses nothing for them. See "The rules", rule 18 |
-| `/sheets` | `sheets.astro` | A sheet's own address (3i), which **since Phase 11d forwards to Study** (its head script): a sheet, a list, or a shared sheet (`#share1.<data>`, to `?shared` by its history entry) to its place there. It stays for what only it hosts: the presenter view's window (`&view=presenter`), `?sheet-tour`, and a shared sheet where Study isn't on. Same treatment as `/study`. Routes in full: `sheets/CLAUDE.md`, "The ways in" and rules 19 to 21 |
+| `/study` | `study.astro` | Study, the Study Desk as a page of its own (D9): its title row, its sidebar, and one to three panes of tabs. noindex, out of the sitemap and Pagefind. Where Study isn't (a phone, a tablet, no JavaScript) it is Study's sentence and the two stores (`SMALL_SCREEN_LINE`; `test/featherboa-small-screens.test.js`), and a computer without the preview is told so. `?desk-tour` starts its tour; `?notebook`, `?sheet=`, `?collection=`, `?trash`, `?shared` (a sheet someone shared), and the lists `?sheets` and `?collections` are its places (rule 18, with `&new` and `&present`), and `?sheet-tour` starts the Sheets tour in the list's place. **`/desk` and `/desk/help`, its old addresses, don't forward** (ST-12): they are the 404 page, which guesses nothing for them. See "The rules", rule 18 |
+| `/sheets` | `sheets.astro` | A sheet's old address (3i), which **since Phase 11d forwards to Study** (its head script): a sheet, the list, `?sheet-tour`, or a shared sheet (`#share1.<data>`, to `?shared` by its history entry) to its place there. It stays for what only it hosts: the presenter view's window (`&view=presenter`) and a shared sheet where Study isn't on; its own list and editor went in Phase 13 (SH-40). Same treatment as `/study`. Routes in full: `sheets/CLAUDE.md`, "The ways in" and rules 19 to 21 |
 | `/collections` | `collections.astro` | The collections page's old address (D13), which **since Phase 11d forwards to Study** as `/notebook` does: `?id=` to the collection's place, anything else to the list, with a meta refresh to the list without scripts and no Layout. noindex, out of the sitemap (a `collections` rule in `astro.config.mjs`). Its rules: `collections/CLAUDE.md` |
 | `/settings` | `settings.astro` (`pages/settings.css`) | All settings: every reader's shortcuts switch (`src/scripts/settings-page.js`), then, with the preview, Study's part (`desk/settings-page.js`, which `desk-gate.js` loads on `[data-settings-page]`). noindex, out of the sitemap (`astro.config.mjs`) and Pagefind |
 
@@ -855,15 +855,14 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        command context reads as `keeps` (BA34).
      - **Three tours** (E24, E63; BVJ, 2026-11-02, 2026-11-09): the notebook
        tour (`tour.js`) stays on the chapter pages; the **Study tour**
-       (`desk/desk-tour.js`) runs on /study and the **Sheets tour**
-       (`sheets/sheet-tour.js`, its rules in `sheets/CLAUDE.md`) on /sheets
-       (its host is `sheets/sheet-page.js`). Each has
-       **its own steps and seen list** (the Sheets tour an offer too): `TOUR_STEPS`/`lit-desk-tour`,
+       (`desk/desk-tour.js`) and the **Sheets tour** (`sheets/sheet-tour.js`;
+       `sheets/CLAUDE.md`, "The Sheets tour (E63)") run on /study, the Sheets
+       tour in the list of sheets' place (SH-40). Each has **its own steps and
+       seen list**: `TOUR_STEPS`/`lit-desk-tour`,
        `DESK_TOUR_STEPS`/`lit-desk-page-tour` and
        `SHEET_TOUR_STEPS`/`lit-desk-sheet-tour` (`desk-first-use.mjs`;
-       `parseTourState`, `tourOffer` and `planTour` take the step list), so
-       finishing one says nothing about the others and no "Don't show this
-       again" silences two. Ids may not collide (a test holds it). **The
+       `parseTourState` and `planTour` take the step list), so finishing one
+       says nothing about the others. Ids may not collide (a test holds it). **The
        Study and Sheets tours' `start()` returns while
        `html[data-desk-tour]` is set** (TR7-6). **The card, the way through the steps,
        placement and the ending are `desk/tour-runner.js`**, shared; a tour
@@ -887,11 +886,13 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
          write. The menus' "click elsewhere" and `focusout` closers ignore the
          tour's card (`inTour`), or taking focus to the card would close what a
          step opened.
-       - **Nothing offers it** (NX-18; Phase 13b took E73's window away):
-         Start here at the sidebar's head and in its Help, the empty state's
-         "Take the tour," and `?desk-tour` on /study (stripped from the
-         address; the help page links to it) start it; `?sheet-tour` does the
-         same on /sheets, whose tour still has its offer.
+     - **Nothing offers a tour** (NX-18; Phase 13b took E73's window away,
+       13c the Sheets tour's): Start here at the sidebar's head and in its
+       Help, the empty state's "Take the tour," and `?desk-tour` (stripped
+       from the address; the help page links to it) start the Study tour; the
+       list of sheets' "Take the Sheets tour," `?sheet-tour` (/sheets
+       forwards it), the help page, and the Study tour's Sheets card start the
+       Sheets tour.
      - **N8, the hidden passage, is dropped** (2026-11-23), and kind 3 left
        the format and the code (4d): a `hidden` record is an unknown kind,
        carried and never edited. Keep it out of `KINDS`.
@@ -1015,8 +1016,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        and `&layout=reading`, Read View's old link, is ignored (RP-43). Each
        is taken off the address once read. The header's Study menu's
        Scripture row carries the chapter (`deskHref`) as the place line's does
-       (rule 10); a new link into /study at a passage uses `place`. Only `?sheet-tour` forwards,
-       to /sheets (`forwardTo`). Justify is the
+       (rule 10); a new link into /study at a passage uses `place`. Justify is the
        Display tray's switch (RP-40). The LIT tab's reading line and the
        shared `keepReadingPlace` line are both 10% down, as Continue
        reading's (`LINE` in `lit-pane.js`).
@@ -1215,8 +1215,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        and the Notebook panel beside a chapter** (E109; BVJ, 2026-11-12). On /study
        that is each pane's words, its row and menus, the Print window and
        the undo bar (the title row and the sidebar keep the kit's sizes, as
-       the header does), as on the whole /sheets
-       page (E101); in the panel, everything inside it. Two variables carry them, set on `html[data-desk-workspace]`, on
+       the header does); in the panel, everything inside it. Two variables carry them, set on `html[data-desk-workspace]`, on
        `.desk-panel`, and since E110 (BVJ, 2026-11-12, with the rest of the
        site's pages) on /search's results
        (`.search-page`, in `desk-search.css`); margin notes' buttons and the
@@ -1240,8 +1239,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        3. **The Sheets pane's own words follow through `--sheet-ui`**, set
           in the same rule; a sheet's fields keep the sheet's Text size, and
           a passage's words are set from the root in a pane
-          (`.desk-pane .desk-sheet__words`) for that reason. The tray's
-          line spacing does not reach the /sheets page itself.
+          (`.desk-pane .desk-sheet__words`) for that reason.
        4. **The verse menu, the selection panel and the note editor are
           `.lit-panel`s**, every page's, at the size the site gives each
           (`--panel-scale` in `global.css`; E110). `desk.css` sets `--desk-ui`
@@ -1260,8 +1258,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
           multiply by `--help-scale` and its text adds `--help-leading`
           (`pages/desk-help.css`), which are 1 and 0 without `html[data-desk]`.
      - **The panes, then the source-text notice** (`SblgntNotice`, with the
-       LIT's license line), then the site's footer, newsletter and all, as
-       on /sheets (E143, BVJ 2026-11-17). Each pane scrolls on
+       LIT's license line), then the site's footer, newsletter and all
+       (E143, BVJ 2026-11-17). Each pane scrolls on
        its own, so the page scrolls from the header, the keyboard or the
        scrollbar. The title row sticks at the window's top, and the sidebar
        and the panes are always the window's height less it (`fitHeight`;
@@ -1294,7 +1292,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        `after` (GK-19). ← → and `[` `]` come the same way as
        `lit:desk-chapter`, a press of the ‹ › where the reader is (the row's
        for a LIT tab, else the passage bar's).
-  19. **Phase 3i, a sheet on paper** (/sheets): in `src/scripts/desk/sheets/CLAUDE.md`.
+  19. **Phase 3i, a sheet on paper**: in `src/scripts/desk/sheets/CLAUDE.md`.
      Its printing that needs no sheet stays here, since its code is `desk/print-*.js`:
      - **Printing with my notes (M6) needs no sheet**: "Print with my notes"
        in the Print menu (below) and the command list, on the Read page

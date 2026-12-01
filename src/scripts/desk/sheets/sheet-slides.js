@@ -1,8 +1,8 @@
 // src/scripts/desk/sheets/sheet-slides.js
 //
 // A sheet as slides (STUDY-DESK-FIXES.md, E37 phase B; BVJ, 2026-11-06), for
-// the Slides group of "Save as ▾" on /sheets/. Loaded by sheet-page.js only
-// when a Slides item is chosen.
+// the Slides group of More's "Save as" on a sheet's row in Study. Loaded by
+// sheet-row.js only when a Slides item is chosen.
 //
 // `readSlides` reads present mode's own screens (sheet-present.js's
 // prepareDeck), so a slide shows what the room would see: each passage drawn

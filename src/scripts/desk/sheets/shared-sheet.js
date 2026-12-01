@@ -17,8 +17,9 @@
 // to it. Import saves a copy with fresh ids (`copyOfShared`) and hands its id
 // to the host (`onImported`), which opens that sheet's own place in this
 // tab's history entry, so Back never offers the import again. A link that
-// can't be read says why, as /sheets does; an entry holding no sheet (the
-// address opened in another tab) says to open the link again. Either way
+// can't be read says why, as /sheets does on a phone; an entry holding no
+// sheet (the address opened in another tab) says to open the link again.
+// Either way
 // "Import a sheet file" (sheet-file.js; SH-25) is there, for a sheet sent as
 // a file, or a link that came damaged and was sent again as one.
 
@@ -29,7 +30,7 @@ import { canImportFile, IMPORT_HINT, IMPORT_LABEL, importSheetFile } from "./she
 
 const button = buttons("desk-sheet__btn");
 
-/** Why a shared sheet can't be imported where the browser keeps no notebook (as /sheets says it). */
+/** Why a shared sheet can't be imported where the browser keeps no notebook. */
 const NO_NOTEBOOK = "This browser isn’t letting the site keep a notebook, so the sheet can be printed but not imported.";
 
 /** What the place says when this tab's history entry holds no shared sheet. */

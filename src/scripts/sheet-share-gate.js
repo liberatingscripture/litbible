@@ -4,7 +4,8 @@
 // S8: "a phone or tablet is told to open it on a computer"; decision 4,
 // computers only for now). The inline script on /sheets/ has already moved the
 // link's fragment into this tab's history entry (history.state.litSharedSheet).
-// Where the desk is on, sheet-page.js shows the sheet and this does nothing.
+// Where the desk is on, sheets.astro's head script has sent the sheet to
+// Study's shared place (shared-sheet.js), and this does nothing.
 // On a phone or tablet it shows the sheet to read, present, print and share,
 // and nothing that saves (BVJ, 2026-11-08, Audit 6 NB6-8): a dynamic import of
 // sheet-page.js's `showSharedOnPhone`, made only here, for a shared link, so

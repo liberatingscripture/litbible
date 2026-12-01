@@ -25,7 +25,7 @@
 // tours' floating offers.
 //
 // The tours' stored state is read and written here (tour.js, desk-tour.js and
-// sheets/sheet-tour.js), and a tour is asked for by the same
+// sheets/sheet-tour.js), and the notebook tour is asked for by the same
 // `lit:desk-command` event the search box's "tour" command sends.
 //
 // Where the browser keeps no notebook (`store` null: IndexedDB refused, as
@@ -43,9 +43,9 @@ import { factsFromStore } from "./reminder.js";
 import { addToBar, showNotice } from "./undo-bar.js";
 import { setWords } from "./dom.js";
 
-// The three tours' keys are declared with their rules in desk-first-use.mjs,
-// so the Sheets page can ask whether to offer its tour without loading this
-// file (E63); they are this file's to read and write, under the same names.
+// The three tours' keys are declared with their rules in desk-first-use.mjs
+// (E63), the pure module the tests read; they are this file's to read and
+// write, under the same names.
 export { DESK_TOUR_KEY, SHEET_TOUR_KEY, TOUR_KEY };
 export const COMMAND_EVENT = "lit:desk-command";
 

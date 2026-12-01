@@ -29,7 +29,6 @@ const ALLOWED_TEXTS = [
 /** Files whose words wait for their surface's phase, by phase. */
 export const LATER = new Map([
   ["src/lib/desk-account-words.mjs", 13], // signing in and the account
-  ["src/lib/desk-first-use.mjs", 13], // first visit, the tours, and help
   ["src/pages/account/connect.astro", 13], // signing in and the account
   ["src/pages/privacy.astro", 13], // privacy words wait for SK5
   ["src/pages/terms.astro", 13], // privacy words wait for SK5

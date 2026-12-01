@@ -1,7 +1,7 @@
 // src/lib/desk-sheet-page.mjs
 //
-// How big a sheet's page is drawn in Study and on /sheets (Featherboa's
-// Phase 11; SITE-FEATHERBOA.md, "A sheet's page"). Pure, so the rule is
+// How big a sheet's page is drawn in Study (Featherboa's Phase 11;
+// SITE-FEATHERBOA.md, "A sheet's page"). Pure, so the rule is
 // tested without a layout engine; sheet-page-layout.js measures the desk and
 // applies it.
 //

@@ -58,25 +58,20 @@ export const TOUR_LINK = "/john-3/?desk-tour";
 export const DESK_TOUR_LINK = "/study/?desk-tour";
 
 /**
- * The Sheets tour by way of Study (E63), which forwards to the Sheets page's
- * since sheets left Scripture's panes (Featherboa's Phase 9b): kept so a link
- * to it still starts the tour. It was on /desk until Phase 9c.
+ * The start of the Sheets tour (E63): `?sheet-tour` on /study starts it in
+ * the list of sheets after load (Phase 13, SH-40). /sheets' `?sheet-tour`,
+ * where it ran from Phase 9b, forwards here.
  */
 export const SHEET_TOUR_LINK = "/study/?sheet-tour";
 
-/** The Sheets tour on the Sheets page, which runs it too (E63): `?sheet-tour` on /sheets. */
-export const SHEET_TOUR_PAGE_LINK = "/sheets/?sheet-tour";
-
 /**
  * Where each tour keeps its seen list, in this browser (first-use.js reads and
- * writes them, and re-exports these names). Declared here, in the pure rules,
- * so the Sheets page can ask whether to offer its tour without loading
- * first-use.js or the tour (E63).
+ * writes them, and re-exports these names), declared here in the pure rules.
  */
 export const TOUR_KEY = "lit-desk-tour";
 /** The Study Desk tour's own list (E24), the same shape as the notebook tour's. */
 export const DESK_TOUR_KEY = "lit-desk-page-tour";
-/** The Sheets tour's own list (E63), the same shape again, one for both pages it runs on. */
+/** The Sheets tour's own list (E63), the same shape again. */
 export const SHEET_TOUR_KEY = "lit-desk-sheet-tour";
 
 /* ── Safari (C18) ─────────────────────────────────────────────────── */
@@ -144,9 +139,10 @@ export const TOUR_PARTS = ["Marking the text", "The Notebook", "Finding and keep
  * "This verse" named the collections it lists, again under its own id.
  *
  * Featherboa's Phase 5 (BS-01 to BS-09, CT-08): the menu has no "My Notebook"
- * row, so "Open the menu" names the four actions across its top, "Write a
+ * row, so "The verse menu" names the four actions across its top, "Writing a
  * note" names “Note,” and the cards name the rows with their ellipses (“Add to
- * sheet…”). Ids are unchanged, so nothing is offered again as new.
+ * sheet…”); Phase 13 took the articles out of the two titles (CT-05). Ids are
+ * unchanged, so nothing is offered again as new.
  */
 export const TOUR_STEPS = [
   {
@@ -155,7 +151,7 @@ export const TOUR_STEPS = [
     views: ["study"],
     since: "1d",
     notebook: true,
-    title: "Open the menu",
+    title: "The verse menu",
     body: {
       study:
         "Select a verse number to open its menu. “Highlight,” “Note,” “Bookmark,” and “Copy” act in one press, then show their choices beneath. Select any words instead, and they work on just those words. “Add to sheet…” puts the verse on one of your sheets, and “Add to collection…” in one of your collections.",
@@ -168,7 +164,7 @@ export const TOUR_STEPS = [
     views: ["study"],
     since: "1h",
     notebook: true,
-    title: "Write a note",
+    title: "Writing a note",
     body: {
       default:
         "“Note” opens this. Choose a marker, write in your own words, and choose “Save.” During the tour saving is off, so nothing here is kept.",
@@ -466,12 +462,13 @@ export function planTour({ available, only = null, view = null, canKeep = true, 
 /* ── The Study Desk tour (E24) ───────────────────────────────────── */
 
 /**
- * The Study Desk tour's parts. It runs on /study (desk/desk-tour.js) and is a
- * tour of its own (BVJ, 2026-11-02): its own steps, its own seen list
- * (`lit-desk-page-tour`, same shape as the notebook tour's) and its own offer,
- * so finishing one says nothing about the other.
+ * The Study tour's parts. It runs on /study (desk/desk-tour.js) and is a tour
+ * of its own (BVJ, 2026-11-02): its own steps and its own seen list
+ * (`lit-desk-page-tour`, same shape as the notebook tour's), so finishing one
+ * says nothing about the other. Nothing offers it (NX-18). Its parts named
+ * "the desk" until Phase 13, when Study's frame left nothing called a desk.
  */
-export const DESK_TOUR_PARTS = ["What’s on the desk", "Changing the desk"];
+export const DESK_TOUR_PARTS = ["What’s in Study", "Study’s commands"];
 
 /** "one, two, or three": the counts the pane count offers, in words (CP3-5: never typed). */
 function countsInWords(n) {
@@ -491,11 +488,10 @@ function countsInWords(n) {
  * Featherboa's Phase 9b took out the steps whose subject went with the tree
  * of split panes (Stay here, New sheet's chooser in a pane, Add pane, and
  * Layout). Since Phase 9c the Sheets and Collections cards point at the
- * sidebar's rows (a group's row is its page; since Phase 9d a recent sheet
- * or collection opens its place), and the commands card at the title row and
- * the sidebar's foot; their ids and
- * `since` stay, so none is offered again as new. A stored list's retired
- * ids are ignored. Phase 13 rewrites the tour.
+ * sidebar's rows (a recent sheet or collection opens its place, and "All"
+ * its list), and the commands card at the title row and the sidebar's foot;
+ * Phase 13 made their words Study's. Their ids and `since` stay, so none is
+ * offered again as new, and a stored list's retired ids are ignored.
  */
 export const DESK_TOUR_STEPS = [
   {
@@ -531,7 +527,8 @@ export const DESK_TOUR_STEPS = [
     },
   },
   // Sheets (E59; BVJ, 2026-11-08): what one is. Its link opens the Sheets
-  // tour (Audit 7, TR7-5), as Notes' opens the notebook tour.
+  // tour in a new tab of Study (Audit 7, TR7-5), as Notes' opens the
+  // notebook tour, since one tour runs at a time.
   {
     id: "sheets",
     part: 0,
@@ -539,7 +536,7 @@ export const DESK_TOUR_STEPS = [
     title: "Sheets",
     body: {
       default:
-        "A sheet is a handout you make: passages from the LIT, your own words, questions, and blanks to fill in. Print it, present it to a room, or share it as a link or a file. Sheets, in the sidebar, lists your newest, and “New…” at its foot starts one on the Sheets page.",
+        "A sheet is a handout you make: passages from the LIT, your own words, questions, and blanks to fill in. Print it, present it to a room, or share it as a link or a file. Sheets, in the sidebar, lists your newest, and “New…” at its foot starts one.",
     },
     more: "See one made, printed, and presented: the Sheets tour",
   },
@@ -589,31 +586,27 @@ export const DESK_TOUR_STEPS = [
 /* ── The Sheets tour (E63) ───────────────────────────────────────── */
 
 /**
- * The Sheets tour's parts. It runs on the Sheets page (/sheets; it ran in
- * /desk's Sheets pane until Phase 9b) (desk/sheets/sheet-tour.js; BVJ,
- * 2026-11-09: "a third tour for Sheets is
- * warranted, though it will likely be shorter"), and is a tour of its own,
- * as the Study Desk tour is: its own steps, its own seen list
- * (`lit-desk-sheet-tour`, the same shape) and its own offer.
+ * The Sheets tour's parts (desk/sheets/sheet-tour.js; BVJ, 2026-11-09: "a
+ * third tour for Sheets is warranted, though it will likely be shorter"). It
+ * runs in Study, in the place of the list of sheets (Featherboa's Phase 13,
+ * SH-40; on the Sheets page from Phase 9b until then, and in /desk's Sheets
+ * pane before that), and is a tour of its own, as the Study tour is: its own
+ * steps and its own seen list (`lit-desk-sheet-tour`, the same shape).
+ * Nothing offers it (NX-18).
  */
 export const SHEET_TOUR_PARTS = ["Making a sheet", "Using a sheet"];
 
 /**
- * The steps, in order. Like the Study Desk tour's they have no `views`, and
- * they act on the real page and leave nothing behind: the sheet the tour shows
- * is made in memory and never written. Every step is `notebook`, since a sheet
+ * The steps, in order. Like the Study tour's they have no `views`, and they
+ * act on the real page and leave nothing behind: the sheet the tour shows is
+ * made in memory and never written. Every step is `notebook`, since a sheet
  * is a notebook record: where the browser keeps none there is no tour. The ids
- * may not collide with the other two tours' (a test holds it).
+ * may not collide with the other two tours' (a test holds it), and are the
+ * same since E63, so a list seen on the Sheets page counts in Study.
  *
- * It runs on /desk and on the Sheets page (BVJ, 2026-11-09), the same eight
- * steps under the same ids, so one seen list serves both. `default` is the
- * desk's wording, and `page` the Sheets page's where the two differ: the page
- * has no LIT pane, and its versions view stands for the pane's "Print or
- * share…" and "Present…" (stepBody(step, "page")).
- *
- * "Your own words, and more" names the whole collection “From my notes…”
- * offers (E181), added with the Study Desk tour's collection cards
- * (2026-11-19) under its own id, so it is not offered again as new.
+ * Each has one wording, Study's (Phase 13): the `page` wordings the Sheets
+ * page took went with its list and editor. "Your own words, and more" names
+ * the whole collection “From my notes…” offers (E181).
  */
 export const SHEET_TOUR_STEPS = [
   {
@@ -621,12 +614,10 @@ export const SHEET_TOUR_STEPS = [
     part: 0,
     since: "e63",
     notebook: true,
-    title: "My sheets",
+    title: "Sheets",
     body: {
       default:
-        "A sheet gathers passages and your own words into a handout for a study, a class, or a sermon. Yours are listed here and on the Sheets page: open one to work on it, “Duplicate” it, or “Delete” it. A Sheets pane is shown here only for the tour.",
-      page:
-        "A sheet gathers passages and your own words into a handout for a study, a class, or a sermon. Yours are listed here, and in Study, where the LIT sits beside them. Open one to print, present, or share it, and “Edit” beside it to work on it, or “Duplicate” or “Delete” it. A file someone sent you opens with “Import a sheet file.”",
+        "A sheet gathers passages and your own words into a handout for a study, a class, or a sermon. Yours are listed here: press one to open it, or hold Ctrl or ⌘ as you press to choose it instead, and “Duplicate,” “Add to collection…,” and “Delete…” take the place of the buttons at the top. “Import a sheet file” opens a file someone sent you. What you had open comes back when the tour ends.",
     },
   },
   {
@@ -637,9 +628,7 @@ export const SHEET_TOUR_STEPS = [
     title: "Start from a template",
     body: {
       default:
-        "“New sheet” offers templates, each a way of meeting a text: a Bible study, sermon preparation, a class session, lectio divina, and more, or a blank canvas. A sheet you keep with “Save as template,” at the top of a sheet you are editing, is offered here too. Nothing is written until your first change, so you can open each and look.",
-      page:
-        "“New sheet…” offers templates, each a way of meeting a text: a Bible study, sermon preparation, a class session, lectio divina, and more, or a blank canvas. A sheet you keep with “Save as template,” at the top of a sheet you are editing, is offered here too. Nothing is written until your first change, so you can open each and look.",
+        "“New sheet…” offers templates, each a way of meeting a text: a Bible study, sermon preparation, a class session, lectio divina, and more, or a blank canvas. A sheet you keep with “Save as template,” in a sheet’s More menu, is offered here too. Nothing is written until your first change, so you can open each and look.",
     },
   },
   {
@@ -650,7 +639,7 @@ export const SHEET_TOUR_STEPS = [
     title: "The parts",
     body: {
       default:
-        "A sheet is a column of parts. A template’s parts start empty, with dimmed words saying what goes in each; those never print. Drag a part by its header to move it, and × removes it. In the header, “Leader only” keeps a part off the participant’s copy, and the box beside it plans its minutes. This sheet is the tour’s, and is never saved.",
+        "A sheet is a page of parts, drawn as it prints. A template’s parts start empty, with dimmed words saying what goes in each; those never print. Press a part, and its controls show above it: “Leader only” keeps it off the participant’s copy, the box beside it plans its minutes, the arrows or a drag by that line move it, and × removes it. This sheet is the tour’s, and is never saved.",
     },
   },
   {
@@ -658,12 +647,10 @@ export const SHEET_TOUR_STEPS = [
     part: 0,
     since: "e63",
     notebook: true,
-    title: "Add a passage",
+    title: "Add passages",
     body: {
       default:
-        "In the LIT pane, “Add to sheet…” in a verse’s menu lists your sheets, with “New sheet…” to start one, and selected words add just those words. Or type a reference in the form under “Reading.” On the Read page, the verse menu has “Add to sheet…” as well.",
-      page:
-        "Type a reference in the form under “Reading,” or choose one of your notes, highlights, or bookmarks listed beneath it. In Study’s LIT pane and on the Read page, “Add to sheet…” in a verse’s menu lists your sheets.",
+        "Type a reference in the form under “Reading,” or choose one of your notes, highlights, or bookmarks listed beneath it. In a LIT tab and on the Read page, “Add to sheet…” in a verse’s menu lists your sheets, and selected words add just those words.",
     },
   },
   {
@@ -674,7 +661,7 @@ export const SHEET_TOUR_STEPS = [
     title: "Blanks and footnotes",
     body: {
       default:
-        "A passage shows today’s wording of the LIT, and the sheet says when it changes. Under “Fill in the blank,” choose a key term, or select words and “Blank,” to leave a gap for the group to fill in, with a hint beneath it if you like. “Footnotes” chooses which of the LIT’s notes print. A passage was added here for the tour.",
+        "A passage shows today’s wording of the LIT, and the sheet says when it changes. Select words in it and choose “Blank” to leave a gap for the group to fill in. “Blanks” lists the gaps, with a hint for each if you like, and blanks a key term in one press; “Footnotes” chooses which of the LIT’s notes print. A passage was added here for the tour.",
     },
   },
   {
@@ -685,7 +672,7 @@ export const SHEET_TOUR_STEPS = [
     title: "Your own words, and more",
     body: {
       default:
-        "The row under the parts adds the rest: your text, a question with lines to write on (and an answer on the leader’s copy), space, a page break, and a key terms box filled in from the passages. “From my notes…” brings your notes, highlights, and pinned footnotes on these passages onto the sheet, or a whole collection at once. Point between two parts, and an “Add” pill puts one right there.",
+        "The row under the page adds the rest: your text, a question with lines to write on (and an answer on the leader’s copy), space, a page break, and a key terms box filled in from the passages. “From my notes…” brings your notes, highlights, and pinned footnotes on these passages onto the sheet, or a whole collection at once. Point between two parts, and an “Add” pill puts one right there.",
     },
   },
   {
@@ -696,9 +683,7 @@ export const SHEET_TOUR_STEPS = [
     title: "Print or share",
     body: {
       default:
-        "“Print or share” opens the sheet’s own page in a new tab. There you choose the leader’s copy or the participant’s, which leaves out the answers and the “Leader only” parts, and print it on Letter or A4, copy it into Word, save it as a document, or share it as a link or a file.",
-      page:
-        "“Preview” brings a sheet to its own page, this one, as it prints. Choose the leader’s copy or the participant’s, which leaves out the answers and the “Leader only” parts, then print it on Letter or A4, copy it into Word, save it as a document, or share it as a link or a file. “Edit” goes back to the parts.",
+        "“Print…” prints the copy the page shows, “Leader’s copy” or “Participant’s copy,” chosen above the page; the participant’s leaves out the answers and the “Leader only” parts. “Share…” sends the sheet as a link or a file, and More copies it into Word, saves it as a document or as slides, and chooses the paper, Letter or A4.",
     },
   },
   {

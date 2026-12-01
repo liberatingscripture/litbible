@@ -300,7 +300,8 @@
 
      **The Study Desk follows the size whole**, its own words and controls
      included, through a variable set from `--reading-scale` only where it
-     applies: the /sheets page (`--sheet-ui`, E101), and Study's panes, the
+     applies: what the /sheets page still draws, a phone's shared sheet
+     and the presenter view (`--sheet-ui`, E101), and Study's panes, the
      Notebook panel beside a chapter, and the rows the
      desk adds to /search's results (`--desk-ui`, E109 and E110, with
      `--desk-leading` for line spacing, which /sheets does not follow). The
@@ -620,7 +621,7 @@
   | LIT Green header bar (`body.bg-green`, no page uses it since Phase 7) | `global.css`, on `.site-header__inner` | `--ink` | 4.58:1 |
   | Skip link, which paints over that header from `<body>` | `global.css` | `--ink` | 4.58:1 |
   | Home's cobalt, red, and forest panels (`.home-panel--apps`, `--podcast`, `--study`) | `home.css`, as the kit's custom properties | white | 5.5:1 or more |
-  | `.sheet-copy`, the white paper preview on `/sheets` (BA83) | `sheet-copy.css` | `#0f6b33` (Deep Green) | 6.6:1 |
+  | `.sheet-copy`, the white paper a phone's shared sheet shows (BA83) | `sheet-copy.css` | `#0f6b33` (Deep Green) | 6.6:1 |
   | `.desk-sheet__page`, a sheet's white page in Study (Phase 11a) | `desk-sheet-page.css` | `#0f6b33` (Deep Green) | 6.6:1 |
 
   The default ring fails on LIT Green, which is why ink is the pin there. No
@@ -642,8 +643,8 @@
   page by day and 5.9:1 by night. A field whose fill matches its surface has
   no other edge, so softer borders failed site-wide. Buttons, cards and
   dividers keep their own. **It resolves on `:root`**, so a local
-  `--ink-rgb` pin (the green header's `__inner`, `/sheets`' paper and
-  presenter) does not reach it: a field on a pinned surface writes
+  `--ink-rgb` pin (the green header's `__inner`, a sheet's paper and
+  page, present mode's stage) does not reach it: a field on a pinned surface writes
   `rgba(var(--ink-rgb), 0.58)` itself. The `/contact` and `/app-support`
   fields (`contact.css`, `.field`) take it too (BVJ, 2026-10-29). Every
   field's placeholder is the third ink (the kit field's `::placeholder`;
@@ -812,10 +813,9 @@
   stand-in screen, and its printed slides (`onSlide`); the Share dialog,
   the commercial check's window, the strip, and the presenter view are on
   the tokens, and every control in present mode is the kit's plain button
-  (`sheet-present.js`). `pages/sheets-page.css` stays on the sizes,
-  spacing, and shapes tests' LATER until Phase 13 brings the Sheets tour
-  into Study (SH-40) and the page's own list and editor, which only the
-  tour still shows, go.
+  (`sheet-present.js`). `pages/sheets-page.css`, which since Phase 13
+  holds only a phone's shared sheet and the presenter view's window
+  (SH-40), is held to the tokens whole.
 
 ## Site 2.0 is gone
 

@@ -1,8 +1,8 @@
-// The confirmation before a commercial sheet leaves the Sheets page (E94;
-// BVJ, 2026-11-11). S7's check warns in the editor's License card, which the
-// page never shows, so a sheet could be printed past every line of it unseen.
-// This asks once more at the moment the sheet goes out: Print, Copy, Save as,
-// Share, and Present.
+// The confirmation before a commercial sheet goes out (E94; BVJ,
+// 2026-11-11). S7's check warns in the editor's License card, which a reader
+// sending the sheet from its row (sheet-row.js) may never have looked at, so
+// a sheet could be printed past every line of it unseen. This asks once more
+// at the moment the sheet goes out: Print, Copy, Save as, Share, and Present.
 //
 // It asks only when the sheet is marked “This is for a commercial project”
 // and something goes past the commercial terms, in the License card's own

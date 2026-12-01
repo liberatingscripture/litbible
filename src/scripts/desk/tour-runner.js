@@ -2,18 +2,18 @@
 //
 // What the tours share (E24, BVJ 2026-11-02): the card, the way through its
 // steps, where it sits beside what a step points at, and how a tour ends. The
-// notebook tour (tour.js, on a chapter page), the Study Desk tour
-// (desk-tour.js, on /study) and the Sheets tour (sheets/sheet-tour.js, on
-// /sheets; E63) each bring their own steps and their own acts; this does not know
-// what any of them opens.
+// notebook tour (tour.js, on a chapter page), the Study tour (desk-tour.js,
+// on /study) and the Sheets tour (sheets/sheet-tour.js, in Study's list of
+// sheets; E63) each bring their own steps and their own acts; this does not
+// know what any of them opens.
 //
 // A step's `act(step)` opens whatever the step shows and returns where its card
 // goes: `{ el, side?, tight?, marks? }`, or null for a card in the middle. `el`
 // places the card; `marks` are outlined (default: `el`, when small). `tight`
 // says where the card goes when neither side of `el` holds it whole: above `el`
-// (else below), its right edge at `el`'s, rather than over `el`'s side (the
-// Sheets page's column, which leaves too little room beside it; BVJ,
-// 2026-11-13). Without it the card is pushed over the target. `tight: "left"`
+// (else below), its right edge at `el`'s, rather than over `el`'s side (a
+// sheet's page, which leaves too little room beside it; BVJ, 2026-11-13).
+// Without it the card is pushed over the target. `tight: "left"`
 // does the same whenever the left side can't hold it, however wide the right
 // is, and narrows the card to the room left of the target's right edge where
 // that is FIT_LEAST or more: a note's circle in the Read page's left pane,
@@ -203,9 +203,9 @@ export function createTourRunner() {
     // Everything back as the tour found it: the caller's page first (the
     // Notebook's width can move the text), then the place on the page, then
     // focus.
-    // A `finish` that returns a promise (the Sheets page's, which redraws
-    // what its address names) is waited for, so focus lands on the view that
-    // stays, never on one about to be replaced (TR7-9).
+    // A `finish` that returns a promise (the Sheets tour's, which waits for
+    // the list of sheets drawn again) is waited for, so focus lands on the
+    // view that stays, never on one about to be replaced (TR7-9).
     let done;
     try {
       done = finish();

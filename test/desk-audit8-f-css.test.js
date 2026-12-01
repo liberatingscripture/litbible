@@ -47,10 +47,11 @@ function rule(selector) {
 test("the Sheets editor's text fields take --field-border (XA8-2, BA144)", () => {
   // Every field's edge is the kit's: --field-border, all the way round.
   assert.match(kitLook(".kit-field"), /border:\s*1px solid var\(--field-border\)/);
-  // The minutes, the sheet's Text size select (E101) and the hint's. Title
-  // and Subtitle left the fields in Phase 11a: the page sets them as they
-  // print, edited in place (desk-sheet-page.css).
-  takes("field", [".desk-sheet__minutes input", ".desk-sheet__hint", ".desk-sheet__size-select", ".desk-sheet__hint-text"]);
+  // The minutes and the hint's. Title and Subtitle left the fields in Phase
+  // 11a: the page sets them as they print, edited in place
+  // (desk-sheet-page.css). The sheet's Text size select went with /sheets'
+  // own editor in Phase 13 (More's Text size is a menu's, sheet-row.js).
+  takes("field", [".desk-sheet__minutes input", ".desk-sheet__hint", ".desk-sheet__hint-text"]);
   // The rich text editor is a field with its toolbar inside, which the kit
   // has no level for, so it draws the field's edge itself.
   assert.match(rule(".desk-rich-editor"), /border:\s*1px solid var\(--field-border\)/);
@@ -70,7 +71,8 @@ test("the desk's fields, cards and controls stand apart from what they sit on (E
   assert.match(rule(".desk-rich-editor"), /background:\s*var\(--desk-field\)/);
   // Cards take the card fill and edge.
   // A collection's members are each a sheet's part, in the same rule (E192).
-  for (const sel of [".desk-sheet__module,\n.collection-page__member", ".desk-sheet__sheet", ".desk-sheet__passage-form", ".desk-sheet__ask"]) {
+  // (/sheets' own list, a card a sheet, went in Phase 13.)
+  for (const sel of [".desk-sheet__module,\n.collection-page__member", ".desk-sheet__passage-form", ".desk-sheet__ask"]) {
     const r = rule(sel);
     assert.match(r, /background:\s*var\(--desk-card\)/, sel);
     assert.match(r, /border:\s*1px solid var\(--desk-card-edge\)/, sel);
@@ -127,12 +129,12 @@ test("the tour card keeps its focus ring where :focus-visible applies (MH8-1)", 
   assert.match(rule(".desk-tour:focus:not(:focus-visible)"), /outline:\s*none/);
 });
 
-test("a narrow Sheets pane lets a row's buttons wrap under its name (LV8-5)", () => {
-  const m = css.match(/@container deskSheets \(max-width: [\d.]+rem\) \{([\s\S]*?)\n  \}\n\}/);
-  assert.ok(m, "no container rule");
-  assert.match(m[1], /display:\s*flex/);
-  assert.match(m[1], /flex-wrap:\s*wrap/);
-  assert.match(m[1], /\.desk-sheet__open\s*\{[^}]*flex:\s*1 1 100%/);
+test("/sheets' own list of cards went with its rules (Phase 13, SH-40; LV8-5's narrow rows with it)", () => {
+  // Study's list is the kit's rows (my-sheets.js), which a narrow pane
+  // never pushed sideways; the cards' grid and its container queries went.
+  for (const gone of [".desk-sheet__sheets", ".desk-sheet__sheet", ".desk-sheet__open", "@container deskSheets", ".desk-sheet__size"]) {
+    assert.equal(css.includes(gone), false, gone);
+  }
 });
 
 test("aria-disabled Keep, Delete and the bookmark form's Save look busy (batch request)", () => {

@@ -2,8 +2,9 @@
 //
 // A sheet's copy as Rich Text (STUDY-DESK-FIXES.md, E37): plain 7-bit text
 // that Word, WordPad, TextEdit, Pages and LibreOffice all open, written from
-// the document model (desk-sheet-doc.mjs). No zip. Loaded by sheet-page.js's
-// "Save as" only when "Rich text (.rtf)" is chosen.
+// the document model (desk-sheet-doc.mjs). No zip. Loaded by sheet-save.js
+// (More's "Save as" on a sheet's row in Study) only when "Rich text (.rtf)"
+// is chosen.
 //
 // Every character past ASCII is written as \uN? (a UTF-16 unit, signed, with
 // "?" for a reader that can't), so Greek and Hebrew survive. Hebrew runs are

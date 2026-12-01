@@ -91,8 +91,7 @@ its first home, forwards there since Phase 11d, and its code went in 11e.
   `record-rows.js` draws no Collections… since NB-11 (a row of a
   collection or the Trash keeps only the buttons its list gives it), and
   Study's list of sheets adds the sheets chosen with Add to collection…
-  (`openAddRecords`, step 5); `sheets/my-sheets.js`' `sheetRow` (/sheets/'
-  cards, until SH-40) loads the popover when pressed. This verse's Collections section
+  (`openAddRecords`, step 5). This verse's Collections section
   (`tab-verse.js`) names the collections holding the verse
   (`collectionsHolding`) as links, with "Add to collection…": E154's pick
   window, whose optional `action` row ("New collection…") no filter hides,
@@ -500,7 +499,7 @@ Test: `test/desk-collections-pane.test.js`.
   and links the help page's "How collections work"; "Adding to a
   collection" opens the LIT pane's verse menu with its row marked, never
   pressed. Elsewhere the tours name collections where they meet them: the
-  notebook tour's "Open the menu," "This verse," and "The whole notebook,
+  notebook tour's "The verse menu," "This verse," and "The whole notebook,
   and where it’s kept," the Study tour's command card ("New
   collection"), and the Sheets tour's "Your own words, and more" (a whole
   collection from "From my notes…"). Text in `desk-first-use.mjs`; a
@@ -526,7 +525,7 @@ second draft of the mocks takes from where:
   collection,
   whose passage form's Add stays plain. Its menu is the desk's button
   menu (`desk/button-menu.js`, the sheet gap pill's, `desk-pane__menu`),
-  its caret drawn as /sheets' "Save as ▾" (E177). The members are the
+  its caret drawn small after the word (E177). The members are the
   desk's own rows (`record-rows.js`), each on a sheet (below), and group
   names are the notebook page's `.desk-np__h3` (E195).
 - **A passage's words, and a bookmark's verse** (E171; BVJ, 2026-11-19) are

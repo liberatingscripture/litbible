@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 
 import {
   CONTACT_HREF, DESK_STAGE, DESK_TOUR_LINK, DESK_TOUR_PARTS, DESK_TOUR_STEPS, REMIND_AFTER_DAYS, SAFARI_LINE,
-  DESK_TOUR_KEY, SHEET_TOUR_KEY, SHEET_TOUR_LINK, SHEET_TOUR_PAGE_LINK, SHEET_TOUR_PARTS, SHEET_TOUR_STEPS,
+  DESK_TOUR_KEY, SHEET_TOUR_KEY, SHEET_TOUR_LINK, SHEET_TOUR_PARTS, SHEET_TOUR_STEPS,
   TOUR_KEY, TOUR_LINK, TOUR_PARTS, TOUR_STEPS,
   BACK_UP, KEPT_HERE, KEPT_LINKED, NEW_HERE, SHOW_ME_HOW, START_HERE,
   FEEDBACK_HREF, FEEDBACK_LABEL, agoPhrase, backupDue, daysSince, footLine, isDesktopSafari, localDay, parseTourState, planTour, readLastExport,
@@ -445,13 +445,15 @@ test("the Study Desk tour's offer follows the same markers: later, never, new st
   assert.equal(tourOffer(JSON.stringify(withOffered(some, offer.ids)), { steps: DESK_TOUR_STEPS }).kind, null);
 });
 
-test("planning the Study Desk tour numbers its steps, splits it in two parts and leaves out what can't be shown", () => {
+test("planning the Study tour numbers its steps, splits it in two parts and leaves out what can't be shown", () => {
   const all = new Set(DESK_TOUR_STEPS.map((s) => s.id));
   const plan = planTour({ available: all, steps: DESK_TOUR_STEPS, parts: DESK_TOUR_PARTS });
   assert.deepEqual(plan.map((s) => `${s.number} of ${s.of}`), Array.from({ length: 7 }, (_, i) => `${i + 1} of 7`));
-  assert.equal(plan[0].partName, "What’s on the desk");
+  // Its parts name Study, never "the desk" (Phase 13; CT-16).
+  assert.equal(plan[0].partName, "What’s in Study");
   assert.equal(plan[0].nextPart, 6);
-  assert.equal(plan[6].partName, "Changing the desk");
+  assert.equal(plan[6].partName, "Study’s commands");
+  for (const name of DESK_TOUR_PARTS) assert.doesNotMatch(name, /\bdesk\b/i);
   assert.equal(plan.at(-1).nextPart, null);
   // Where the browser keeps no notebook, Notes and the two collection cards
   // (a collection is kept in the notebook) are left out.
@@ -536,24 +538,19 @@ test("the Sheets tour has its own eight steps, wording and parts", () => {
   assert.deepEqual(SHEET_TOUR_STEPS.map((s) => s.part), [...SHEET_TOUR_STEPS.map((s) => s.part)].sort());
 });
 
-test("the Sheets tour has an address of its own on /desk, and one on the Sheets page", () => {
+test("the Sheets tour has one address, Study's, since it moved into Study (Phase 13, SH-40)", async () => {
   assert.equal(SHEET_TOUR_LINK, "/study/?sheet-tour");
-  assert.equal(SHEET_TOUR_PAGE_LINK, "/sheets/?sheet-tour");
+  const rules = await import("../src/lib/desk-first-use.mjs");
+  assert.equal("SHEET_TOUR_PAGE_LINK" in rules, false, "the Sheets page's own address went with its tour");
 });
 
-test("the Sheets tour has the Sheets page's wording where the two pages differ (E63)", () => {
-  // "present" read alike once the Sheets pane's "Present…" lost its ellipsis (E71).
-  const differs = ["list", "templates", "passage", "print"];
+test("each Sheets tour step has one wording, Study's: the Sheets page's went with its list and editor (Phase 13)", () => {
   for (const s of SHEET_TOUR_STEPS) {
-    const page = stepBody(s, "page");
-    assert.ok(page.length > 20, s.id);
-    assert.doesNotMatch(page, /[—"']/, s.id);
-    // The page has no Sheets pane of the tour's.
-    assert.doesNotMatch(page, /A Sheets pane is shown here only for the tour/, s.id);
-    if (differs.includes(s.id)) assert.notEqual(page, stepBody(s, "desk"), s.id);
-    else assert.equal(page, stepBody(s, "desk"), s.id);
-    // On /desk every step reads its default.
-    assert.equal(stepBody(s, "desk"), s.body.default, s.id);
+    assert.deepEqual(Object.keys(s.body), ["default"], s.id);
+    for (const view of [null, "page", "desk", "study"]) assert.equal(stepBody(s, view), s.body.default, `${s.id}, ${view}`);
+    // Study shows the tour in the list's own place: no pane is made for it,
+    // and no card sends the reader to the Sheets page.
+    assert.doesNotMatch(s.body.default, /A Sheets pane is shown here only for the tour|Sheets page/, s.id);
   }
 });
 

@@ -3,7 +3,8 @@
 // A sheet's copy as an OpenDocument text file (STUDY-DESK-FIXES.md, E37), for
 // LibreOffice and anything else that reads ODF 1.2, written by hand from the
 // document model (desk-sheet-doc.mjs) and zipped by desk-zip.mjs. Loaded by
-// sheet-page.js's "Save as" only when "OpenDocument text (.odt)" is chosen.
+// sheet-save.js (More's "Save as" on a sheet's row in Study) only when
+// "OpenDocument text (.odt)" is chosen.
 //
 // It sets the copy as the .docx does (desk-doc-docx.mjs): real headings,
 // lists that each count from 1 (every text:list restarts unless told to

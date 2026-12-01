@@ -7,7 +7,7 @@
 // rules, and what each part becomes, are
 // src/lib/desk-collection-sheet.mjs; this reads the chapters, makes the one
 // change and says what happened on the undo bar, in Add to sheet's words
-// (sheets/sheet-add.js) with its "Open the sheet" link.
+// (sheets/sheet-add.js) with its "Open sheet" link.
 //
 // Both read the collection's chapters first (`readChapters`), then run
 // `collectionSheetParts` inside the one `store.change` that writes, over the

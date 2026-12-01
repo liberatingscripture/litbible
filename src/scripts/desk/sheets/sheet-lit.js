@@ -469,7 +469,7 @@ function wholeWords(text, start, end) {
  * today's wording either way (format rule 1); this tells the leader, shows
  * what moved, links the release note that says why when there is one, and
  * offers "Keep the new wording", which takes a fresh comparison copy so the
- * notice goes. Until then the sheet's own page says so above the paper too.
+ * notice goes.
  */
 function wordingNotice(view, mod, { readOnly, update }) {
   const box = make("div", "desk-sheet__changed");

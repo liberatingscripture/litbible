@@ -6,7 +6,7 @@
 // since E170, BVJ 2026-11-19; Featherboa's "Beside scripture," SE-30): a flyout
 // of the five sheets changed last, "New sheet…", and, past five, "All
 // sheets…". It adds without leaving the page, and the undo bar offers Undo and
-// "Open the sheet". The rules are src/lib/desk-sheet-add.mjs; this reads the
+// "Open sheet". The rules are src/lib/desk-sheet-add.mjs; this reads the
 // notebook and the page.
 //
 // It is Add to collection's twin (../collections/collection-add.js; E172, BVJ

@@ -19,9 +19,6 @@ import { styleSources, declarations, onPaper, onSlide, unguarded } from "./helpe
 const LATER = new Map([
   ["src/styles/desk.css", 13],
   ["src/styles/pages/desk-help.css", 13],
-  // /sheets' own list and editor, which only the Sheets tour still shows,
-  // until Phase 13 brings the tour into Study (SH-40) and they go.
-  ["src/styles/pages/sheets-page.css", 13],
 ]);
 
 /** A rule a later phase redraws, wherever it is: Study's own and its

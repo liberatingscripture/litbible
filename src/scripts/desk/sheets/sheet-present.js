@@ -1,9 +1,9 @@
 // src/scripts/desk/sheets/sheet-present.js
 //
-// Present mode (STUDY-DESK.md, S6, M2, M3; "Order of work", 3j), on a sheet's
-// own address. Loaded by sheet-page.js, which opens it from the copy's toolbar
-// ("Present"), or straight away for `/sheets/?id=<id>&view=present` (the Sheet
-// pane's "Present…") and `&view=presenter` (the presenter view's window).
+// Present mode (STUDY-DESK.md, S6, M2, M3; "Order of work", 3j). Loaded by a
+// sheet's row in Study (sheet-row.js's Present, and `&present` on Study's
+// address), and by sheet-page.js for the presenter view's window
+// (`/sheets/?id=<id>&view=presenter`) and a phone's shared sheet's Present.
 //
 // - **The presentation** covers the page: full screen, dark in either theme,
 //   one screen at a time. The first screen is the sheet's name with a code per

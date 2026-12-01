@@ -35,7 +35,6 @@ const FILLED = [
   ".desk-editor__save",
   ".desk-notice__keep",
   ".desk-tour__next",
-  ".desk-offer__go",
   ".desk-rich-link__button--primary",
   ".desk-undo__choice--primary",
   ".desk-backup__import",
@@ -65,7 +64,6 @@ const PLAIN = [
   ".desk-dp__retry",
   '.desk-sheet__btn:not(.desk-sheet__btn--primary, [data-focus-key^="delete"])', // E121's Cancel among them
   ".desk-tour__back",
-  ".desk-offer__later", // the tour offer's Later
   ".desk-labels__add",
   ".desk-rich-link__button:not(.desk-rich-link__button--primary)",
   ".desk-gather__btn:not(.desk-gather__btn--primary, .desk-gather__btn--quiet)", // /search's Cancel and Undo

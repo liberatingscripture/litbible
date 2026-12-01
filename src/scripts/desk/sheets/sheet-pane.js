@@ -10,13 +10,15 @@
 //   pick of its sheet goes through it (`paneSheet`, sheet-add.js), but nothing
 //   there adds to it in one press (E172).
 // - **`desk:sheet-new` names a pane** (its `paneId`) and opens that pane's
-//   template chooser; the command row that sent it went in Phase 9c, and
-//   Study's New sheet… opens /sheets (Phase 11).
+//   template chooser. Nothing has sent it since the command row went in
+//   Phase 9c: Study's New sheet… calls the list pane's editor itself
+//   (place-pane.js's `startNew`; Phase 11d).
 // - **Which sheet it shows is the layout's** (`setPaneSheet`, handed in by
 //   desk-panes.js as `getSheet` and `setSheet`), and its ids carry its pane id.
 // - **"Take the Sheets tour"** at the foot of its list sends `desk:sheet-tour`
-//   (E63), which desk-page.js answers by going to the Sheets page's tour
-//   (Q204); the tour itself is sheet-tour.js.
+//   (E63), which desk-page.js answers by starting the tour in the list's
+//   place (Phase 13, SH-40); the tour itself is sheet-tour.js, which acts on
+//   this pane's `editor`.
 
 import { sheetName } from "../../../lib/desk-sheet-passages.mjs";
 import { buttons } from "../dom.js";

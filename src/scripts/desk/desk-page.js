@@ -40,10 +40,15 @@
 //   in a history entry of its own.
 // - **The address names the place** (`placeAddress`): moving to another
 //   pushes it, so Back returns, and a reload or a kept link opens it again
-//   (`parseAddress`, `arrive`). `?sheet-tour` goes on to /sheets. The old
-//   pages forward here (Phase 11d): /sheets to a sheet's place or the list
-//   (`&present` presenting, as `&view=present` did there), and
+//   (`parseAddress`, `arrive`). The old pages forward here (Phase 11d):
+//   /sheets to a sheet's place or the list (`&present` presenting, as
+//   `&view=present` did there, and `?sheet-tour` to the Sheets tour), and
 //   /collections to a collection's place or its list.
+// - **Two tours** run here, each through the page's own pieces with its
+//   saving frozen: Study's (desk-tour.js; `?desk-tour`) and, in the list of
+//   sheets, the Sheets tour (sheets/sheet-tour.js; `?sheet-tour` and the
+//   list's "Take the Sheets tour"; Phase 13, SH-40). Nothing offers either
+//   (NX-18).
 // - **The title row** (title-row.js): "Fold sidebar," the line ("Study /
 //   Scripture," "Study / Sheets ▾ / Advent handout," its menu the other
 //   sheets, New sheet…, and All sheets), "Panes 1 2 3" (pane-count.js), and
@@ -159,6 +164,7 @@ import { createHighlights } from "./highlights.js";
 import { createVerseLabels } from "./verse-labels.js";
 import { addDeskStyle, deskCtx as ctx } from "./boot.js";
 import { createDeskTour } from "./desk-tour.js";
+import { createSheetTour } from "./sheets/sheet-tour.js";
 import { mountPane } from "./desk-panes.js";
 import { createHistory } from "./history.js";
 import { SETTINGS_EVENT, initNoteSettings } from "./note-settings.js";
@@ -196,7 +202,7 @@ const GROUPS = { sheet: "Sheets", collection: "Collections" };
 const MENU_MAX = 10;
 
 /** The address's parameters this page reads, which a place's address leaves out; any other is kept. */
-const PAGE_PARAMS = ["place", "layout", "greek", "intro", "desk-tour", "notebook", "trash", "sheet", "collection", "sheets", "collections", "new", "present", "shared"];
+const PAGE_PARAMS = ["place", "layout", "greek", "intro", "desk-tour", "sheet-tour", "notebook", "trash", "sheet", "collection", "sheets", "collections", "new", "present", "shared"];
 
 /** The least height the panes are cut to (fitHeight). */
 const MIN_HEIGHT = 160;
@@ -229,26 +235,9 @@ function writeKey(text) {
 /** Inside the tour's card, which the menus' own "click elsewhere" closing must not count as elsewhere. */
 const inTour = (node) => node instanceof Element && Boolean(node.closest(".desk-tour"));
 
-/**
- * Where an address of /study goes instead: the Sheets tour to /sheets, which
- * starts it. Null for one this page answers itself, a sheet's and a
- * collection's among them (places here since Phase 9d). Exported for its
- * test.
- */
-export function forwardTo(search) {
-  const q = new URLSearchParams(search);
-  if (q.has("sheet-tour")) return "/sheets/?sheet-tour";
-  return null;
-}
-
 async function start() {
   const root = document.querySelector("[data-desk-page]");
   if (!root) return;
-  const forward = forwardTo(location.search);
-  if (forward) {
-    location.replace(forward);
-    return;
-  }
   addDeskStyle();
   initNoteSettings();
   // A Reading left on from before each pane kept its own marks (E108).
@@ -359,6 +348,7 @@ async function start() {
   const arrival = address.place ?? SCRIPTURE;
   state = arrive(state, { place: arrival, at: address.at, greek: null }, placeCtx(arrival, null));
   const wantsTour = new URLSearchParams(location.search).has("desk-tour");
+  const wantsSheetTour = new URLSearchParams(location.search).has("sheet-tour");
 
   // ---- the address ----
 
@@ -484,6 +474,7 @@ async function start() {
   });
 
   let tour = null; // the Study Desk tour, made once the panes exist (below)
+  let sheetTour = null; // the Sheets tour, the same
 
   // ---- the panes ----
 
@@ -1776,11 +1767,12 @@ async function start() {
     inst.focusField?.();
   });
 
-  // "Take the Sheets tour" at the foot of a Sheets pane's list (E63): the
-  // tour runs on the Sheets page since Phase 9b (Q204), so the press goes
-  // there, as `?sheet-tour` forwards (`forwardTo`).
+  // "Take the Sheets tour" at the foot of the list of sheets (E63): the tour
+  // runs here, in the list's place (Phase 13, SH-40), once it is made (below),
+  // and only on the page that is showing (a test boots the page again over a
+  // new body, the copies before it keeping their listeners).
   document.addEventListener("desk:sheet-tour", () => {
-    location.assign(forwardTo("?sheet-tour"));
+    if (root.isConnected) sheetTour?.start();
   });
 
   // ← → and [ ]: the previous or next chapter where the reader is, as the
@@ -1888,31 +1880,56 @@ async function start() {
   // page links to it); nothing offers it unasked (NX-18). It acts through
   // the page's own pieces and freezes the state's saving while it runs
   // (desk-tour.js).
+  const freezeForTour = (on) => {
+    frozen = on;
+    forgetBacks();
+    // Once saving is back on, the tour's own tabs' bodies go.
+    if (!on) draw();
+  };
+  const closeMenusForTour = () => {
+    sidebar.closeMenu();
+    for (const ui of uis) ui.closeMenus();
+    closePrintMenu({ focus: false });
+  };
   tour = createDeskTour({
     canKeep: Boolean(store),
     getState: () => state,
     setState: (next) => commit(next),
-    freeze: (on) => {
-      frozen = on;
-      forgetBacks();
-      // Once saving is back on, the tour's own tabs' bodies go.
-      if (!on) draw();
-    },
+    freeze: freezeForTour,
     reading,
     panesBox,
     tabBody: (id) => recs.get(id)?.box ?? null,
     sidebar: sidebar.el,
     titleRow: titleRow.el,
     helpButton: sidebar.helpButton,
-    closeMenus: () => {
-      sidebar.closeMenu();
-      for (const ui of uis) ui.closeMenus();
-      closePrintMenu({ focus: false });
+    closeMenus: closeMenusForTour,
+  });
+
+  // ---- the Sheets tour (E63) ----
+
+  // Started from the list of sheets' "Take the Sheets tour" (`desk:sheet-tour`,
+  // above) or `?sheet-tour` on the address, which /sheets forwards here and
+  // the help page and the Study tour's Sheets card link (that one in a new
+  // tab, since a tour runs alone). It shows the list's place in a pane of its
+  // own (`renew`) and puts the reader's state back at the end, saving frozen
+  // meanwhile (sheets/sheet-tour.js).
+  sheetTour = createSheetTour({
+    canKeep: Boolean(store),
+    getState: () => state,
+    setState: (next) => commit(next),
+    freeze: freezeForTour,
+    renew: () => {
+      ownStale = true;
     },
+    own: () => own,
+    closeMenus: closeMenusForTour,
+    helpButton: sidebar.helpButton,
+    passage: () => parsePassage(followedPassage(state.scripture) ?? reading) ?? startingPassage(null),
   });
 
   // Once the panes have settled, as the notebook tour waits for its panel.
   if (wantsTour) setTimeout(() => tour.start(), 600);
+  else if (wantsSheetTour) setTimeout(() => sheetTour.start(), 600);
 }
 
 start();

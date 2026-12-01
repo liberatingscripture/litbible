@@ -107,7 +107,7 @@ test("a new reader's Study: Notes is the empty state, first in its tab, and Star
   assert.equal(startHere().hidden, true, "one “Take the tour” at a time");
   // Nothing offers the tour unasked (NX-18): no window over the panes, however long the page waits.
   await settle(1500);
-  assert.equal(document.querySelector(".lit-window, .desk-offer"), null);
+  assert.equal(document.querySelector(".lit-window"), null);
   assert.equal(document.documentElement.hasAttribute("data-desk-tour"), false);
   assert.equal(localStorage.getItem("lit-desk-page-tour"), null, "and nothing is written for it");
 });

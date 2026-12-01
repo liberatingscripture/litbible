@@ -14,45 +14,42 @@ import "../styles/pages/sheets-page.css";
  * it there (`&present`), `&view=edit` to the same place (Study's sheet is
  * its editor), `?new` to the list with its templates open, and anything else
  * to the list (as is an id Study can't name, desk-study.mjs's RECORD_ID),
- * keeping the address's other parameters (`?desk=on`) and its fragment;
- * `from` goes. A shared sheet (`#share1.`, its fragment, or its history
+ * keeping the address's other parameters (`?desk=on`, and `?sheet-tour`,
+ * which starts the Sheets tour there since Phase 13, SH-40) and its
+ * fragment; `from` goes. A shared sheet (`#share1.`, its fragment, or its history
  * entry on a reload) opens as Study's `?shared` place on a computer with the
  * preview on (`<html data-desk="on">`, which Layout's pre-paint script has
  * stamped by now; SH-42): the script takes the fragment into this tab's
  * history entry, as the inline script below does, gives the entry Study's
  * address, and reloads it, so the sheet never rides in Study's address and
  * a reload or Back there still finds it. It stays for what only it hosts:
- * the presenter view's window (`&view=presenter`, sheet-present.js), the
- * Sheets tour (`?sheet-tour`, which ends in Study's list), and a shared
- * sheet on a phone or tablet, or on a computer without the preview, which
- * sheet-share-gate.js tells what to do. While it forwards,
+ * the presenter view's window (`&view=presenter`, sheet-present.js) and a
+ * shared sheet on a phone or tablet, or on a computer without the preview,
+ * which sheet-share-gate.js tells what to do. While it forwards,
  * `<html data-forwarding>` keeps sheet-page.js from drawing anything.
  * test/featherboa-old-addresses.test.js runs the script at each address.
  * What follows is the page as those still use it.
  *
- * A sheet's own address (STUDY-DESK.md, D9, "Phase 3a's answers", 2; phase
- * 3i): a plain page that shows one of the reader's sheets as a leader or
- * participant copy, prints it on Letter or A4, and copies it for Word.
- * Edit, and New sheet… on the list, turn the page into the sheet editor
- * (S12, part 1, step 2), loaded only then. Everything
- * on it is drawn in the browser by src/scripts/desk/sheets/sheet-page.js, which
- * desk-gate.js loads only when the Study Desk preview is switched on
- * (?desk=on), on a computer. For everyone else, and with JS off, this is the
- * whole page. noindex, out of the sitemap (astro.config.mjs) and out of
- * Pagefind (Layout's default).
+ * With the preview on, on a computer, src/scripts/desk/sheets/sheet-page.js
+ * draws it (desk-gate.js loads it only then): the presenter view's window,
+ * and otherwise a line saying the reader's sheets are in Study, which the
+ * forwarding above leaves little call for. /sheets' own list and editor went
+ * in Featherboa's Phase 13, once the Sheets tour ran in Study (SH-40). For
+ * everyone else, and with JS off, this is the whole page. noindex, out of
+ * the sitemap (astro.config.mjs) and out of Pagefind (Layout's default).
  *
- * `/sheets/` lists the reader's sheets; `/sheets/?id=<sheet id>` shows one.
  * `/sheets/#share1.<data>` is a sheet someone shared (3k, S8), carried whole
  * in the fragment. The inline script below takes the fragment out of the
  * address the moment the page is parsed, before Cloudflare's analytics beacon
  * (a deferred script added at the end of <body>) can read the address, and
  * keeps it in this tab's history entry, where a reload still finds it.
- * sheet-share-gate.js tells a phone or tablet, or a computer without the
- * preview, what to do with it; sheet-page.js shows it.
+ * sheet-share-gate.js shows it on a phone or tablet (sheet-page.js's
+ * `showSharedOnPhone`), and tells a computer without the preview what to do
+ * with it.
  * The page carries the description a poetry block's aria-describedby names,
  * as a chapter page does, since a passage on a sheet keeps its poetry.
  */
-const forward = `try{(function(){var h=location.hash,s=history.state,p=new URLSearchParams(location.search),d=document.documentElement,f=h.indexOf("#share1.")===0?h.slice(1):s&&s.litSharedSheet,rest=location.search.slice(1).split("&").filter(function(x){return x&&!/^(id|view|new|from)(=|$)/.test(x)}).join("&");if(f){if(typeof f!=="string"||d.getAttribute("data-desk")!=="on")return;history.replaceState({litSharedSheet:f},"","/study/?shared"+(rest?"&"+rest:""));d.setAttribute("data-forwarding","");location.reload();return}if(p.has("sheet-tour")||p.get("view")==="presenter")return;var id=p.get("id"),to=id&&/^[A-Za-z0-9_-]{1,80}$/.test(id)?"sheet="+encodeURIComponent(id)+(p.get("view")==="present"?"&present":""):p.has("new")?"sheets&new":"sheets";d.setAttribute("data-forwarding","");location.replace("/study/?"+to+(rest?"&"+rest:"")+h)})()}catch(_){}`;
+const forward = `try{(function(){var h=location.hash,s=history.state,p=new URLSearchParams(location.search),d=document.documentElement,f=h.indexOf("#share1.")===0?h.slice(1):s&&s.litSharedSheet,rest=location.search.slice(1).split("&").filter(function(x){return x&&!/^(id|view|new|from)(=|$)/.test(x)}).join("&");if(f){if(typeof f!=="string"||d.getAttribute("data-desk")!=="on")return;history.replaceState({litSharedSheet:f},"","/study/?shared"+(rest?"&"+rest:""));d.setAttribute("data-forwarding","");location.reload();return}if(p.get("view")==="presenter")return;var id=p.get("id"),to=id&&/^[A-Za-z0-9_-]{1,80}$/.test(id)?"sheet="+encodeURIComponent(id)+(p.get("view")==="present"?"&present":""):p.has("new")?"sheets&new":"sheets";d.setAttribute("data-forwarding","");location.replace("/study/?"+to+(rest?"&"+rest:"")+h)})()}catch(_){}`;
 ---
 
 <Layout

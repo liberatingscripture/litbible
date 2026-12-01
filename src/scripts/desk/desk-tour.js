@@ -1,11 +1,11 @@
 // src/scripts/desk/desk-tour.js
 //
-// The Study Desk tour (STUDY-DESK-FIXES.md E24; BVJ, 2026-11-02): a tour of
+// The Study tour (STUDY-DESK-FIXES.md E24; BVJ, 2026-11-02): a tour of
 // Study's Scripture (/study) itself, apart from the notebook tour (tour.js),
 // which stays on the chapter pages. Its cards (`DESK_TOUR_STEPS`,
-// desk-first-use.mjs) come in two parts,
-// what is on the desk and the commands that change it, run by the same card
-// as the notebook's (tour-runner.js), each beside the thing it is about.
+// desk-first-use.mjs) come in two parts, what is in Study and Study's
+// commands, run by the same card as the notebook's (tour-runner.js), each
+// beside the thing it is about.
 //
 // **It leaves nothing behind, and writes nothing while it runs** (BVJ, 2026-11-02:
 // "make sure everything is in the default layout, then begin the
@@ -24,10 +24,10 @@
 //
 // Featherboa's Phase 9b took out the cards whose subject went with the tree
 // of split panes (Stay here, New sheet's chooser, Add pane, Layout). Since
-// Phase 9c the Sheets and Collections cards point at the sidebar's rows
-// (a group's row is its page; since Phase 9d a recent sheet or collection
-// opens its place here), and the commands card at the title row and the
-// sidebar's foot. Phase 13 rewrites the tour.
+// Phase 9c the Sheets and Collections cards point at the sidebar's rows (a
+// recent sheet or collection opens its place here, and "All" its list), and
+// the commands card at the title row and the sidebar's foot; Phase 13 made
+// the cards' words Study's (desk-first-use.mjs).
 //
 // The tour is started by the reader, and nothing offers it unasked (NX-18;
 // Phase 13b took away the window that did): "Start here" at the sidebar's
@@ -37,11 +37,11 @@
 //
 // "Seen" is its own list, `lit-desk-page-tour` (first-use.js), in the notebook
 // tour's shape, so finishing one tour says nothing about the others. The
-// Sheets tour runs on the Sheets page (sheets/sheet-tour.js), where Study's
-// `?sheet-tour` forwards.
+// Sheets tour runs on this page too, in the list of sheets
+// (sheets/sheet-tour.js), with its own list.
 
 import {
-  DESK_TOUR_PARTS, DESK_TOUR_STEPS, HELP_HREF, SHEET_TOUR_PAGE_LINK, TOUR_LINK, parseTourState, planTour, withSeen,
+  DESK_TOUR_PARTS, DESK_TOUR_STEPS, HELP_HREF, SHEET_TOUR_LINK, TOUR_LINK, parseTourState, planTour, withSeen,
 } from "../../lib/desk-first-use.mjs";
 import { FOLLOWERS, followedPassage, isFollowing, leadLit, openingPlace, tabsOf } from "../../lib/desk-study.mjs";
 import { closePanel, currentPanel } from "../lit-panel.js";
@@ -51,11 +51,12 @@ import { createTourRunner, waitFor } from "./tour-runner.js";
 /** Whether a tour is running on this page (the runner sets it). */
 const touring = () => document.documentElement.hasAttribute("data-desk-tour");
 /**
- * A card's link: Notes' to the notebook tour, Sheets' to the Sheets tour (on
- * the Sheets page), and Collections' to the help page's "How collections
- * work" (it has no tour).
+ * A card's link, each in a new tab, since one tour runs at a time: Notes' to
+ * the notebook tour, Sheets' to the Sheets tour (in Study's list of sheets),
+ * and Collections' to the help page's "How collections work" (it has no
+ * tour).
  */
-const MORE_LINKS = { mine: TOUR_LINK, sheets: SHEET_TOUR_PAGE_LINK, collections: `${HELP_HREF}#collections` };
+const MORE_LINKS = { mine: TOUR_LINK, sheets: SHEET_TOUR_LINK, collections: `${HELP_HREF}#collections` };
 const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
 
 /**
@@ -148,7 +149,7 @@ export function createDeskTour(api) {
       return marks.length ? { el: marks[0], marks } : null;
     },
 
-    // The sidebar's Sheets, which opens the Sheets page (E59).
+    // The sidebar's Sheets, the list of sheets' place (E59).
     async sheets() {
       const row = place("sheets");
       return row ? { el: row, marks: [row] } : null;

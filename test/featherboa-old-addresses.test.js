@@ -328,6 +328,9 @@ test("/sheets forwards a sheet, its present mode, and the list to their places i
     ["?id=a%20b", "", "/study/?sheets"],
     [`?id=${"x".repeat(81)}`, "", "/study/?sheets"],
     ["?id=a%20b&view=present", "", "/study/?sheets"],
+    // The Sheets tour runs in Study's list since Phase 13 (SH-40).
+    ["?sheet-tour", "", "/study/?sheets&sheet-tour"],
+    ["?desk=on&sheet-tour", "#x", "/study/?sheets&desk=on&sheet-tour#x"],
   ];
   for (const [search, hash, want] of cases) {
     const { to, marked } = forwardFrom("src/pages/sheets.astro", search, hash);
@@ -339,11 +342,10 @@ test("/sheets forwards a sheet, its present mode, and the list to their places i
   assert.equal(placeAddress({ kind: "sheet", id: "s-1" }), "/study/?sheet=s-1", "a sheet's own address");
 });
 
-test("/sheets stays for the presenter's window, the Sheets tour, and a shared sheet where Study isn't on", () => {
+test("/sheets stays for the presenter's window and a shared sheet where Study isn't on", () => {
   const stays = [
     ["?id=s-1&view=presenter", "", null, false, "the presenter view's window"],
     ["?id=s-1&view=presenter", "", null, true, "the presenter view's window, with Study on"],
-    ["?sheet-tour", "", null, true, "the Sheets tour"],
     ["", "#share1.abc", null, false, "a shared link on a phone, or a computer without Study's preview, before its fragment is taken"],
     ["", "", { litSharedSheet: "share1.abc" }, false, "a shared sheet there, reloaded"],
     ["", "", { litSharedSheet: 7 }, true, "a history entry holding no share"],

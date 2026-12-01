@@ -10,11 +10,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { styleSources, declarations, splitTop, isMirrored } from "./helpers/featherboa-css.mjs";
 
-const LATER = new Map([
-  // /sheets' own list and editor, which only the Sheets tour still shows,
-  // until Phase 13 brings the tour into Study (SH-40) and they go.
-  ["src/styles/pages/sheets-page.css", 13],
-]);
+/** Stylesheets a later phase redraws: none since Phase 13 took /sheets' own
+ *  list and editor away (SH-40), whose stylesheet was the last. */
+const LATER = new Map([]);
 
 /** The blur of one shadow: its third length, 0 when it has none. */
 function blur(shadow) {

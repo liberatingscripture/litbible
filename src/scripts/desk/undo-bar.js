@@ -161,7 +161,7 @@ export function barShowing() {
  * @param {() => unknown} onAction
  * @param {{ label?: string, link?: { label: string, href: string, open?: () => void } | null, keyless?: boolean }} [options]
  *   `label` is the button's name, "Undo" by default; `link` puts a link after
- *   it that opens in a new tab ("Open the sheet", S12), for this notice only,
+ *   it that opens in a new tab ("Open sheet", S12), for this notice only,
  *   or, with `open`, runs that on a plain click, here (a collection shown in a
  *   /desk pane, D13 decision 27), a modified click still opening the page;
  *   `keyless` is for a bar whose Undo is not on Ctrl+Z (a layout change writes

@@ -128,7 +128,7 @@ const UNREAD = "These verses couldn’t be read just now.";
 // The caret a note and a pinned footnote open with in My Notes (E118).
 const ICON_CARET = icon("down", { size: 16 });
 
-// "Add ▾"'s caret, at /sheets' "Save as ▾" size (E177).
+// "Add ▾"'s caret (E177), a size under ICON_CARET's.
 const ICON_ADD_CARET = icon("down", { size: 14 });
 
 /* ── The host's shared part, and what every view looks for in it ──── */
@@ -191,9 +191,8 @@ export const keyed = (host, name) =>
 export const heading = (host, text) => make(host.headingTag ?? "h1", host.headingClass ?? "sheets-page__title", text);
 
 /**
- * The way back to the list, "‹ All collections": a button in the Sheets
- * pane's top row (`desk-sheet__top`), whose spacing puts the title where a
- * sheet's title sits under "‹ All sheets" (the mock).
+ * The way back to the list, "‹ All collections": a button in the pane's top
+ * row (`desk-sheet__top`).
  */
 function backTo(host) {
   const back = button("All collections", "desk-sheet__btn desk-sheet__btn--quiet");
@@ -294,7 +293,7 @@ export async function collectionView(host, id) {
   const actions = make("div", "collection-page__actions");
   // The page's one primary button (E126): adding is what the page is for (BVJ,
   // 2026-11-19). "Add ▾" (E177) opens a menu of what can go in, its caret
-  // drawn as /sheets' "Save as ▾" draws one.
+  // drawn small after the word.
   const add = button("Add", "desk-sheet__btn desk-sheet__btn--primary collection-page__add");
   const caret = make("span", "collection-page__add-more");
   caret.setAttribute("aria-hidden", "true");

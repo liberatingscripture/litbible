@@ -9,8 +9,7 @@
 // place needs nothing else, and the sheet, as a link's, never reaches a
 // server. Its ways in are All sheets' head (my-sheets.js), a sheet's More
 // (sheet-row.js), and a shared place with nothing to show. /sheets' list did
-// the same on its own page until 11d (sheet-page.js, `openFileRow`, which
-// the Sheets tour's list still draws).
+// the same on its own page until 11d.
 //
 // Light, so the list and the row can import it: the share module comes by
 // import() once a file is picked, and where the file opens is Study's page's

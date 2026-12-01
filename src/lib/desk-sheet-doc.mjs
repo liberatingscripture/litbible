@@ -1,7 +1,7 @@
 // src/lib/desk-sheet-doc.mjs
 //
 // A sheet's copy as a document (STUDY-DESK-FIXES.md, E37; STUDY-DESK.md, S9):
-// the neutral model every way out of /sheets/ writes from, so Copy and the
+// the neutral model every way a sheet goes out writes from, so Copy and the
 // files under "Save as" can't disagree about what the copy says. The DOM walk
 // that reads the copy on screen into this model is `readCopy` in
 // src/scripts/desk/sheets/sheet-word.js; this file is pure and tested.

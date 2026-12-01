@@ -22,8 +22,8 @@
 //     (/settings; Featherboa's Phase 4), opened to change one
 //   - never over scripture: a chapter or an intro, or Read View. A reader
 //     who chose a passage came to read it (audit F5). /study counts too,
-//     since its panes hold the text (STUDY-DESK.md, D9), and so does a
-//     sheet's own page, /sheets/, which prints passages, and Home, whose
+//     since its panes hold the text (STUDY-DESK.md, D9), and so does
+//     /sheets/, which shows a shared sheet's passages, and Home, whose
 //     first screen holds John 1:1–5 (Featherboa: "Nothing appears over
 //     scripture unless the reader asked for it"; Checkpoint A). An
 //     announcement can opt out with { overScripture: true }

@@ -1,10 +1,11 @@
 // "Collections…" (D13, step 4, decision 24): its popover
 // (collections-popover.js), a checkbox per collection that writes the
-// collection alone and an inline New collection, and a /sheets/ card's button
-// that opens it. A record's row (record-rows.js) has no Labels… or
-// Collections… of its own since Featherboa's Phase 11e, when Study's lists
-// came to choose rows, then act (NB-11), and one collection's rows in Study's
-// Collections pane have none either. Over the real store on fake-indexeddb.
+// collection alone and an inline New collection. A record's row
+// (record-rows.js) has no Labels… or Collections… of its own since
+// Featherboa's Phase 11e, when Study's lists came to choose rows, then act
+// (NB-11), and one collection's rows in Study's Collections pane have none
+// either; /sheets' own cards, whose button opened it too, went in Phase 13
+// (SH-40). Over the real store on fake-indexeddb.
 
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
@@ -205,23 +206,4 @@ test("the list is by name, so ticking a box leaves the order alone", async () =>
   await until(async () => (await store.all()).some((r) => r.name === "Zeta list" && holdsItem(r, note.id)), 3000, "the tick");
   await settle(50);
   assert.equal(names(), "Alpha list|Zeta list");
-});
-
-test("a sheet's row in a list of sheets has Collections… before Delete, and it opens the popover", async () => {
-  const { sheetRow } = await import("../src/scripts/desk/sheets/my-sheets.js");
-  const host = { store, opCtx, idSuffix: "t", say() {}, content: document.body, sheetHref: (s) => `/sheets/?id=${s.id}` };
-  const ul = document.createElement("ul");
-  const li = sheetRow(host, sheet, ul);
-  ul.append(li);
-  document.body.append(ul);
-  const names = [...li.querySelectorAll("button")].map((b) => b.textContent);
-  assert.deepEqual(names, ["Edit", "Duplicate", "Collections…", "Delete"]);
-  const b = li.querySelector('[data-focus-key^="collections-"]');
-  assert.equal(b.getAttribute("aria-label"), "Collections for sheet “Sunday handout”");
-  b.click();
-  await until(() => document.querySelector(".desk-labels"), 3000, "the popover");
-  assert.equal(document.querySelector(".desk-labels__for").textContent, "sheet “Sunday handout”");
-  // A list with no store (a page that cannot write) has none.
-  const bare = sheetRow({ ...host, store: null }, sheet, ul);
-  assert.ok(![...bare.querySelectorAll("button")].some((x) => x.textContent === "Collections…"));
 });

@@ -2,9 +2,9 @@
 //
 // The Share dialog (3k, S8; E122), and what it shares with the page around
 // it: a row of choices, the copies' names as the dialog offers them, and the
-// file buttons' words. /sheets/ opens it (sheet-page.js) and so does a
-// sheet's row in Study (sheet-row.js, Featherboa's Phase 11c), so a sheet
-// goes out the same way from either. Its look is sheet-copy.css's.
+// file buttons' words. A sheet's row in Study opens it (sheet-row.js,
+// Featherboa's Phase 11c; /sheets' own page did too, until Phase 13). Its
+// look is sheet-copy.css's.
 
 import { iconNode } from "../../../lib/icons.mjs";
 import { COPY_NAMES } from "../../../lib/desk-sheet-copy.mjs";
@@ -24,7 +24,7 @@ export const EXPORT_LABEL = "Export a sheet file (.md)";
 /** The command in Study that opens such a file (sheet-file.js; BVJ, 2026-11-06, pairing with Export). */
 export { IMPORT_LABEL };
 
-/** A radio group of choices, as one row of the toolbar. */
+/** A radio group of choices under its legend, one of the dialog's rows. */
 export function choices(name, legend, options, current, onChange) {
   const set = make("fieldset", "sheets-page__choice");
   set.append(make("legend", null, legend));

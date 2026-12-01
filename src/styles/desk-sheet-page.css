@@ -137,11 +137,6 @@
   width: 100%;
 }
 
-.desk-sheet__desk > .desk-sheet__size {
-  margin-top: 0;
-  margin-bottom: var(--space-3);
-}
-
 /* Where the answer key prints, while More's "Add answer key" is on for the
    participant's copy (E102; sheet-row.js): a quiet line over the page. */
 .desk-sheet__desk > .desk-sheet__key-note {

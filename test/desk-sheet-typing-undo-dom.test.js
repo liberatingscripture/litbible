@@ -208,18 +208,6 @@ test("Study's page draws the paper's running head and foot, and a renamed sheet'
   watch.stop();
 });
 
-// /sheets' own editor (onDone) has no row and draws no head or foot.
-test("/sheets' own editor draws the page numbers alone", async (t) => {
-  standAsPages(t);
-  const store = await openStore({ ctx: storeCtx });
-  const sheet = createSheet({ title: "Tuesday", template: "blank", modules: [makeModule("text", { html: "<p>Welcome.</p>" })] }, ctx());
-  await store.save(sheet);
-  editor = createSheetEditor({ store, ctx: storeCtx, idSuffix: "o", getSheet: () => sheet.id, setSheet: () => {}, askFirst: false, onDone: () => {} });
-  document.body.replaceChildren(editor.el);
-  await until(() => editor.el.querySelector(".desk-sheet__page[data-paged] .sheet-page-number"), 3000, "the page numbers");
-  assert.equal(editor.el.querySelectorAll(".sheet-page-head, .sheet-page-foot").length, 0);
-});
-
 test("an autosave while the reader types takes no node out of the page, and lays the pages out no more (SH-39)", async (t) => {
   standAsPages(t);
   const store = await openStore({ ctx: storeCtx });

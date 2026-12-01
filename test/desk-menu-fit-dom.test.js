@@ -2,7 +2,8 @@
 // menu's Add pane flyout grew from its four sides to the eight kinds without
 // being placed again, so its foot ran off the screen, and any scroll closes
 // the menu, so it could not be reached. The windows that hung from the
-// command row had no cap either, nor had /sheets' Save as menu. Since
+// command row had no cap either, nor had /sheets' Save as menu (gone with
+// that page's toolbar in Phase 13). Since
 // Featherboa's Phase 9b a pane's menu is its row of tabs' More, with "Open in
 // this pane ▸" beside it (study-tabs.js), and since 9c the sidebar's foot
 // has New… and Help (sidebar.js), each held to the same.
@@ -18,7 +19,6 @@ import { window } from "./helpers/browser-env.mjs";
 
 const { createTabPane } = await import("../src/scripts/desk/study-tabs.js");
 const { createSidebar } = await import("../src/scripts/desk/sidebar.js");
-const { createSaveMenu } = await import("../src/scripts/desk/sheets/sheet-save.js");
 
 const click = (el) => el.dispatchEvent(new window.MouseEvent("click", { bubbles: true, cancelable: true, button: 0 }));
 const LINE = 50;
@@ -162,25 +162,4 @@ test("the sidebar's Help, in a window too short for it on either side, stops 8px
   assert.equal(menu.style.maxHeight, `${100 - 4 - 8}px`);
   assert.equal(footOf(menu), 100 - 4, "its foot 4px over its button");
   side.closeMenu();
-});
-
-// ---- /sheets' Save as ▾ ----
-
-test("a sheet's Save as menu stops at the window's foot in a short window", () => {
-  const top = 116;
-  const at = (height) => {
-    fakeLayout({ height }, (el) => (el.matches?.(".sheets-page__save-menu") ? { left: 16, top, right: 266, bottom: top + el.offsetHeight } : null));
-    document.body.innerHTML = "";
-    const save = createSaveMenu({ version: () => "Leader’s copy", onChoose: () => {} });
-    document.body.append(save.el);
-    const button = save.el.querySelector(".sheets-page__save-button");
-    const menu = save.el.querySelector("[role=menu]");
-    click(button);
-    assert.equal(menu.hidden, false, "it opened");
-    return menu;
-  };
-  const short = at(320);
-  assert.ok(short.querySelectorAll("button").length * LINE > 320 - top - 8, "taller than the room under it");
-  assert.equal(short.style.maxHeight, `${320 - top - 8}px`);
-  assert.equal(at(2000).style.maxHeight, "", "no cap where it fits");
 });

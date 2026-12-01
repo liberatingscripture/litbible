@@ -402,7 +402,7 @@ test("Save as has a Slides group: PowerPoint, OpenDocument, and a PDF through Pr
 
 const STATIC_IMPORT = /^\s*(?:import|export)\s[^;]*?\sfrom\s+["'](\.[^"']+)["']|^\s*import\s+["'](\.[^"']+)["']/gm;
 
-test("the slides load only when chosen: the sheet page reaches none of them by a static import", () => {
+test("the slides load only when chosen: neither Study's row nor the sheet page reaches them by a static import", () => {
   const seen = new Set();
   const walk = (file) => {
     const rel = relative(root, file).replaceAll("\\", "/");
@@ -413,17 +413,19 @@ test("the slides load only when chosen: the sheet page reaches none of them by a
       if (existsSync(to)) walk(to);
     }
   };
+  walk(join(root, "src/scripts/desk/sheets/sheet-row.js"));
   walk(join(root, "src/scripts/desk/sheets/sheet-page.js"));
   for (const file of ["src/lib/desk-slides.mjs", "src/lib/desk-slides-pptx.mjs", "src/lib/desk-slides-odp.mjs", "src/scripts/desk/sheets/sheet-slides.js"]) {
-    assert.ok(!seen.has(file), `${file} is not in the sheet page's chunk`);
+    assert.ok(!seen.has(file), `${file} is not in the row's or the page's chunk`);
   }
-  const page = readFileSync(join(root, "src/scripts/desk/sheets/sheet-page.js"), "utf8");
-  assert.ok(page.includes('import("./sheet-slides.js")'));
+  // More's "Save as ▸" loads them when a slide is chosen (sheet-row.js).
+  const row = readFileSync(join(root, "src/scripts/desk/sheets/sheet-row.js"), "utf8");
+  assert.ok(row.includes('import("./sheet-slides.js")'));
   const save = readFileSync(join(root, "src/scripts/desk/sheets/sheet-save.js"), "utf8");
   for (const file of ["desk-slides-pptx.mjs", "desk-slides-odp.mjs"]) assert.ok(save.includes(`import("../../../lib/${file}")`));
 });
 
-test("the sheet editor loads only when chosen: the sheet page reaches it by a dynamic import alone (S12)", () => {
+test("the sheet page never loads the editor: a sheet changes in Study since its list and editor went (Phase 13, SH-40)", () => {
   const seen = new Set();
   const walk = (file) => {
     const rel = relative(root, file).replaceAll("\\", "/");
@@ -435,9 +437,11 @@ test("the sheet editor loads only when chosen: the sheet page reaches it by a dy
     }
   };
   walk(join(root, "src/scripts/desk/sheets/sheet-page.js"));
-  for (const file of ["src/scripts/desk/sheets/sheet-page-edit.js", "src/scripts/desk/sheets/sheet-editor.js", "src/scripts/desk/history.js"]) {
+  for (const file of ["src/scripts/desk/sheets/sheet-editor.js", "src/scripts/desk/sheets/my-sheets.js", "src/scripts/desk/history.js"]) {
     assert.ok(!seen.has(file), `${file} is not in the sheet page's chunk`);
   }
   const page = readFileSync(join(root, "src/scripts/desk/sheets/sheet-page.js"), "utf8");
-  assert.ok(page.includes('import("./sheet-page-edit.js")'));
+  assert.doesNotMatch(page, /import\("\.\/sheet-(?:editor|page-edit|page-list)\.js"\)/, "nor by a dynamic import");
+  assert.equal(existsSync(join(root, "src/scripts/desk/sheets/sheet-page-edit.js")), false, "the page's editor is gone");
+  assert.equal(existsSync(join(root, "src/scripts/desk/sheets/sheet-page-list.js")), false, "and its list");
 });

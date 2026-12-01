@@ -2747,8 +2747,8 @@ ol.footnotes[data-desk-fn-pills] {
 .desk-sheet__tour {
   padding: 4px 6px;
   line-height: inherit;
-  /* One rule for two places: the Sheets tour link follows /sheets' scale,
-     the tour card's own link the desk's. */
+  /* One rule for two places: the list's "Take the Sheets tour" follows the
+     Sheets pane's scale, the tour card's own link Study's. */
   font-size: calc(0.8125rem * var(--sheet-ui, var(--desk-ui, 1)));
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -2758,40 +2758,6 @@ ol.footnotes[data-desk-fn-pills] {
 .desk-tour a {
   color: var(--green-text);
   text-underline-offset: 2px;
-}
-
-/* The tour offer, a float-window.js window beside the Notebook. The generic
-   .lit-window rules are in global.css, with the shared panels'. */
-.desk-offer__lead {
-  margin: 0 0 12px;
-  font-size: calc(0.875rem * var(--desk-ui, 1));
-  line-height: calc(1.5 + var(--desk-leading, 0));
-  color: rgba(var(--ink-rgb), var(--text-2-alpha));
-}
-
-.desk-offer__row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-}
-
-.desk-offer__go,
-.desk-offer__later {
-  padding: 7px 14px;
-  line-height: inherit;
-  font-size: calc(0.875rem * var(--desk-ui, 1));
-  cursor: pointer;
-}
-
-.desk-offer__never {
-  margin-top: 8px;
-  padding: 2px 0;
-  line-height: inherit;
-  font-size: calc(0.8125rem * var(--desk-ui, 1));
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  cursor: pointer;
 }
 
 /* The tour: a small card beside its target. */
@@ -4758,180 +4724,6 @@ html[data-desk-workspace] .desk-page__notice {
   padding-left: 0;
 }
 
-.desk-sheet__sheets {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-/* Each sheet is a card (E89), a gap between them rather than a rule. */
-.desk-sheet__sheet {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 8px;
-  padding: 2px 10px 2px 6px;
-  border: 1px solid var(--desk-card-edge);
-  border-radius: var(--radius-float);
-  background: var(--desk-card);
-}
-
-.desk-sheet__open {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 8px 4px;
-  font-size: inherit;
-  line-height: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.desk-sheet__open:hover .desk-sheet__open-name {
-  text-decoration: underline;
-}
-
-/* On /sheets/ a row's name is a link (E64), drawn as the pane's button. */
-a.desk-sheet__open {
-  text-decoration: none;
-}
-
-.desk-sheet__open-name {
-  font-weight: 600;
-}
-
-.desk-sheet__open-meta {
-  font-size: calc(0.8125rem * var(--sheet-ui, 1));
-  color: rgba(var(--ink-rgb), var(--text-3-alpha));
-}
-
-/* The rows' buttons line up in columns down the whole list, whatever a
-   sheet's title or line says: the list is one grid and each row takes its
-   tracks (subgrid), so a column is as wide as its widest button and a label
-   that has to wrap in a narrow pane wraps in every row alike. The title keeps
-   a floor so the buttons never squeeze it to nothing. My templates and the
-   collections list have only Delete, so their lists have two columns.
-   Without subgrid, the rows stay flex.
-   A sheet's row on /sheets has four buttons (Edit, Duplicate, Collections…
-   and Delete; E208), and three in a Sheets pane, whose rows need no Edit, so
-   its list has a column for each of the four. A button with no column
-   left would start a second line in the title's column and stretch to its
-   width, as Delete did once Collections… joined the row (D13, step 4). So
-   Delete always takes the last column, and a row missing a button (no
-   Collections… on a sheet of a newer format) leaves a gap rather than moving
-   Delete. The columns have no gap between them; each button keeps 6px before
-   it, so a column no row uses takes no room at all. */
-@supports (grid-template-columns: subgrid) {
-  .desk-sheet__sheets {
-    display: grid;
-    grid-template-columns: minmax(min(10rem, 40%), 1fr) repeat(4, auto);
-    gap: 8px 0;
-  }
-
-  .desk-sheet__sheets > .desk-sheet__sheet {
-    margin-bottom: 0;
-  }
-
-  .desk-sheet__sheets:not(:has(> li > :nth-child(3))) {
-    grid-template-columns: minmax(min(10rem, 40%), 1fr) auto;
-  }
-
-  .desk-sheet__sheet {
-    display: grid;
-    grid-column: 1 / -1;
-    grid-template-columns: subgrid;
-    column-gap: 0;
-    align-items: center;
-  }
-
-  .desk-sheet__sheet > .desk-sheet__btn {
-    margin-inline-start: 6px;
-  }
-
-  .desk-sheet__sheet > .desk-sheet__btn:last-of-type {
-    grid-column: -2 / -1;
-  }
-}
-
-/* In a pane too narrow for the buttons' columns (a third of a 1000px window,
-   about 290px), the three buttons' longest words alone are wider than the
-   row, and the pane scrolled sideways (LV8-5, Audit 8). The list measures its
-   own width, and below it a row is a flex row that wraps: the name takes the
-   first line and the buttons sit together under it. */
-@supports (container-type: inline-size) {
-  .desk-sheet__sheets {
-    container: deskSheets / inline-size;
-  }
-
-  @container deskSheets (max-width: 24rem) {
-    .desk-sheet__sheet {
-      display: flex;
-      flex-wrap: wrap;
-      grid-template-columns: none;
-      gap: 6px;
-      padding: 2px 8px 8px;
-    }
-
-    .desk-sheet__sheet > .desk-sheet__open {
-      flex: 1 1 100%;
-    }
-
-    .desk-sheet__sheet > .desk-sheet__btn {
-      margin-inline-start: 0;
-    }
-  }
-
-  /* A sheet's row, with its buttons, needs more than 24rem. On /sheets, with
-     Edit, Duplicate, Collections… and Delete: from 448 to 526px across the
-     Display tray's text sizes in the default font, 436 to 508px in Atkinson,
-     and 522 to 632px in OpenDyslexic (measured 2026-11-20, E208, the
-     container queries turned off and the list narrowed until a button ran
-     past its row). A Sheets pane's rows, without Edit, need 400 to 470px,
-     380 to 452px and 462 to 558px, but share the limits, so the list stacks
-     at one width in both homes (the buttons are one size in both). It was
-     37rem and 45rem while the rows held Save as template (E184). The two
-     lists' own type differs, so the limits are in rem, not em, each with
-     about 16px to spare. A list of name and Delete alone (My templates,
-     collections) keeps the 24rem above. */
-  @container deskSheets (max-width: 34rem) {
-    .desk-sheet__sheets:has(> li > :nth-child(3)) > .desk-sheet__sheet {
-      display: flex;
-      flex-wrap: wrap;
-      grid-template-columns: none;
-      gap: 6px;
-      padding: 2px 8px 8px;
-    }
-
-    .desk-sheet__sheets:has(> li > :nth-child(3)) > .desk-sheet__sheet > .desk-sheet__open {
-      flex: 1 1 100%;
-    }
-
-    .desk-sheet__sheets:has(> li > :nth-child(3)) > .desk-sheet__sheet > .desk-sheet__btn {
-      margin-inline-start: 0;
-    }
-  }
-
-  @container deskSheets (max-width: 41rem) {
-    html[data-font="dyslexic"] .desk-sheet__sheets:has(> li > :nth-child(3)) > .desk-sheet__sheet {
-      display: flex;
-      flex-wrap: wrap;
-      grid-template-columns: none;
-      gap: 6px;
-      padding: 2px 8px 8px;
-    }
-
-    html[data-font="dyslexic"] .desk-sheet__sheets:has(> li > :nth-child(3)) > .desk-sheet__sheet > .desk-sheet__open {
-      flex: 1 1 100%;
-    }
-
-    html[data-font="dyslexic"] .desk-sheet__sheets:has(> li > :nth-child(3)) > .desk-sheet__sheet > .desk-sheet__btn {
-      margin-inline-start: 0;
-    }
-  }
-}
-
 /* ── Collections (D13): one collection, in Study's Collections pane ────────
    collection-view.js draws one collection in Study's Collections pane
    (collection-pane.js) and on paper (collection-print.js, "A collection on
@@ -5246,8 +5038,7 @@ a.desk-sheet__open {
   }
 }
 
-/* The pane. Its title sits under "‹ All collections" as a sheet's does under
-   "‹ All sheets" (.desk-sheet__top), with the Sheets pane's room under it. */
+/* The pane. Its title sits under "‹ All collections" (.desk-sheet__top). */
 .desk-collections .desk-sheet__list-title {
   margin: 0 0 10px;
 }
@@ -5383,23 +5174,6 @@ a.desk-sheet__open {
   margin-bottom: 12px;
 }
 
-/* The sheet's text size (E101): how big the whole sheet prints. Its title,
-   subtitle, parts' text and passages follow it here through
-   --sheet-text-scale, which the editor sets on the sheet; the Display tray's
-   text size is the page's own words', never these. */
-.desk-sheet__size {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: -4px 0 14px;
-  font-size: calc(0.8125rem * var(--sheet-ui, 1));
-}
-
-.desk-sheet__size-label {
-  font-weight: 600;
-  color: rgba(var(--ink-rgb), var(--text-2-alpha));
-}
-
 .desk-sheet__modules {
   display: flex;
   flex-direction: column;
@@ -5502,11 +5276,11 @@ a.desk-sheet__open {
 
 /* The template's description above the parts (E84): a message from the app,
    not the sheet's own words (E86; BVJ, 2026-11-11: "styled so that it's clear
-   it's not just part of the sheet"). It takes the look of /sheets' "what
-   prints" notice (`.sheets-page__leaks`): a tint a little darker than the
-   page, a green rule down the left edge, rounded right corners. Upright,
-   since it is read as a paragraph. Screen only by nature: it is the
-   editor's, which never prints. */
+   it's not just part of the sheet"). The "what prints" notice above the
+   page takes its look too (`.desk-sheet__leaks`, sheet-page-paper.js): a
+   tint a little darker than the page, a green rule down the left edge,
+   rounded right corners. Upright, since it is read as a paragraph. Screen
+   only by nature: it is the editor's, which never prints. */
 .desk-sheet__about {
   display: flex;
   align-items: flex-start;
@@ -5897,14 +5671,6 @@ a.desk-sheet__open {
   color: rgba(var(--ink-rgb), var(--text-2-alpha));
 }
 
-.desk-sheet__own {
-  margin-top: 20px;
-}
-
-.desk-sheet__own .desk-sheet__list-title {
-  margin-bottom: 8px;
-}
-
 /* ── What a sheet knows about the LIT (3h; sheet-lit.js) ─────────────── */
 
 /* A quiet warning: amber-brown on the light surface, a light amber on the dark
@@ -6021,7 +5787,6 @@ a.desk-sheet__open {
 }
 
 select.desk-sheet__hint,
-select.desk-sheet__size-select,
 .desk-sheet__hint-text {
   min-width: 0;
   max-width: 100%;
@@ -6236,8 +6001,8 @@ p.desk-sheet__flag {
   color: var(--green-text);
 }
 
-/* The license card: a notice, so the look of /sheets' "what prints" notice
-   (.sheets-page__leaks) and the template's description (E89). */
+/* The license card: a notice, so the look of the "what prints" notice
+   (.desk-sheet__leaks) and the template's description (E89). */
 .desk-sheet__license {
   margin-top: 14px;
   padding: 10px 12px;

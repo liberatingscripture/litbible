@@ -120,7 +120,7 @@ export function createCollectionPane({ store, ctx, paneId, getCollection, setCol
     ...(showMine ? { openNotes: () => showMine(paneId) } : {}),
     // A reference moves the LIT pane being read (decision 29); with none open,
     // one opens beside this pane, or takes another's place (E127). A sheet
-    // goes to a Sheets pane, where the page sends it to /sheets/.
+    // opens as its own place (`showSheet`).
     goHere: {
       can: (m) => (m?.kind === "sheet" ? Boolean(showSheet && m.id) : Boolean(showPassage && m?.bookKey && m.chapter)),
       go: (m) => {
@@ -130,8 +130,9 @@ export function createCollectionPane({ store, ctx, paneId, getCollection, setCol
     },
     refresh,
     open: (id) => show(id, [focusKey(host, "title")]),
-    // Back on the list, focus goes to the row it came from, as "‹ All sheets"
-    // does. `how` goes with it to the host ({ asked: true } for "‹ All collections").
+    // Back on the list, focus goes to the row it came from, as a sheet's does
+    // (the editor's `toList`). `how` goes with it to the host ({ asked: true }
+    // for "‹ All collections").
     toList: (how) => show(null, [focusKey(host, `open-${shows ?? ""}`), focusKey(host, "title")], how),
   };
 

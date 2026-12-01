@@ -730,12 +730,17 @@ function staticClosure(entry) {
   return seen;
 }
 
-test("the writers load only when chosen: the sheet page reaches none by a static import", () => {
-  const reached = staticClosure("src/scripts/desk/sheets/sheet-page.js");
-  for (const file of ["desk-doc-docx.mjs", "desk-doc-odt.mjs", "desk-doc-rtf.mjs", "desk-zip.mjs"]) {
-    assert.ok(!reached.has(`src/lib/${file}`), `${file} is not in the sheet page's chunk`);
+test("the writers load only when chosen: neither Study's row nor the sheet page reaches one by a static import", () => {
+  for (const from of ["src/scripts/desk/sheets/sheet-row.js", "src/scripts/desk/sheets/sheet-page.js"]) {
+    const reached = staticClosure(from);
+    for (const file of ["desk-doc-docx.mjs", "desk-doc-odt.mjs", "desk-doc-rtf.mjs", "desk-zip.mjs"]) {
+      assert.ok(!reached.has(`src/lib/${file}`), `${file} is not in ${from}'s chunk`);
+    }
   }
-  assert.ok(reached.has("src/scripts/desk/sheets/sheet-save.js"));
+  // More's "Save as ▸" loads sheet-save.js, and it each writer, when chosen
+  // (sheet-row.js; /sheets' own Save as menu went in Phase 13).
+  const row = readFileSync(join(root, "src/scripts/desk/sheets/sheet-row.js"), "utf8");
+  assert.ok(row.includes('import("./sheet-save.js")'));
   const save = readFileSync(join(root, "src/scripts/desk/sheets/sheet-save.js"), "utf8");
   for (const file of ["desk-doc-docx.mjs", "desk-doc-odt.mjs", "desk-doc-rtf.mjs"]) assert.ok(save.includes(`import("../../../lib/${file}")`));
 });

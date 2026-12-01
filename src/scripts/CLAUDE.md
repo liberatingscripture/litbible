@@ -79,7 +79,8 @@ From the root's project tree.
                      #   tip, the one tooltip for icon-only controls
                      #   (setTip; hover and keyboard focus, never `title`);
                      #   float-window, a window that stays open until
-                     #   answered or closed (the Sheets tour's offer, and
+                     #   answered or closed (Study's windows, Back up and
+                     #   the commands among them, and
                      #   greek-commands, the Greek search commands window,
                      #   whose top is greek-builder, the menu-based search
                      #   builder);
@@ -586,9 +587,9 @@ notice there or nowhere.
      does).
 - **Edge clears every native radio after the print dialog closes** (E216),
   about 100 ms after `afterprint`, with no event and no script behind it, so
-  a Print or Ctrl+P left the Sheets toolbar's Version and Paper choices and
-  the Display tray's settings (native radios until Featherboa's Phase 4)
-  with no dot showing. `print-radios.js`
+  a Print or Ctrl+P left the Sheets toolbar's Version and Paper choices
+  (gone with /sheets' own views in Featherboa's Phase 13) and the Display
+  tray's settings (native radios until Phase 4) with no dot showing. `print-radios.js`
   (imported by `SiteHeader.astro`, so on every page) holds the radios checked
   at `beforeprint` and sets them back for three seconds after `afterprint`,
   only where nothing in their group is checked. **A new radio group needs

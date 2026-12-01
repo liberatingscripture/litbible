@@ -4,15 +4,15 @@
 // and its places" and "Commands"; HD-21, SH-24, SH-25, ST-58): the sheet's
 // name, then at the row's right end the three commands that stay in view,
 // Print…, Share…, and a filled Present, and More (⋯) with the rest. They act
-// where the reader is, as /sheets' toolbar does, with no tab of their own:
+// where the reader is, with no tab of their own:
 //
 // - **Print…** prints the copy the page shows, on the reader's paper: the
-//   copy drawn as /sheets draws it (renderCopy) into a container of its own,
+//   copy drawn as paper copies are (renderCopy) into a container of its own,
 //   `.sheet-copy-print`, for that one print, through print-look.js's
 //   `printLook("sheet")`, so one desk print runs at a time and the container
 //   and its @page rule always go again (sheet-copy.css, "Printed from
 //   Study"). Its faces are waited for, as Study's other prints wait for theirs.
-// - **Share…** is /sheets' Share dialog (sheet-share-dialog.js).
+// - **Share…** opens the Share dialog (sheet-share-dialog.js).
 // - **Present** is present mode (sheet-present.js), over Study.
 // - **More** holds Copy, Save as ▸ (the documents and the slides), Show QR
 //   codes, Add answer key (on the participant's copy only, and never
@@ -26,11 +26,11 @@
 //   sheet or is the reader's own to add: Add answer key (a participant share
 //   brings its key or not, E122), the Text size, and Save as template, and
 //   "Import a sheet file," beside the row's own Import. No command asks the
-//   commercial check, which is about the sharer's project, as on /sheets.
+//   commercial check, which is about the sharer's project.
 //
 // Every command that sends the sheet out asks the commercial check first
 // (commercial-confirm.js, E94), then waits for the reader's typing to be
-// saved (`ready`, the editor's), as /sheets' commands do. What it says goes
+// saved (`ready`, the editor's). What it says goes
 // to the undo bar's notice (`showNotice`), seen and heard. The heavy parts
 // (the copy, the files, present mode, the dialog, the copy's stylesheets,
 // the menu) come by import() when first used, and start coming when the
@@ -333,11 +333,10 @@ export function createSheetRow({ store, getSheet, getCopy, readOnly, ready, pape
   // ---- Copy ----
 
   /**
-   * Copy the copy shown, for Word, Google Docs, or Pages, as /sheets' Copy
-   * does. The clipboard write starts in the press itself, with its words to
-   * come (Safari refuses a write begun after the copy is made, as
-   * chapter-tools.js's copyLater says), and a browser that won't take words
-   * to come gets them once made.
+   * Copy the copy shown, for Word, Google Docs, or Pages. The clipboard write
+   * starts in the press itself, with its words to come (Safari refuses a
+   * write begun after the copy is made, as chapter-tools.js's copyLater
+   * says), and a browser that won't take words to come gets them once made.
    */
   function copyNow() {
     const copy = getCopy();

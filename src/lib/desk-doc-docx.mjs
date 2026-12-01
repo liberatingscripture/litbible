@@ -2,8 +2,8 @@
 //
 // A sheet's copy as a Word document (STUDY-DESK-FIXES.md, E37), written by
 // hand from the document model (desk-sheet-doc.mjs) and zipped by
-// desk-zip.mjs: no library. Loaded by sheet-page.js's "Save as" only when
-// "Word document (.docx)" is chosen.
+// desk-zip.mjs: no library. Loaded by sheet-save.js (More's "Save as" on a
+// sheet's row in Study) only when "Word document (.docx)" is chosen.
 //
 // What it writes, and why:
 //   - Real Heading 1 to 3 styles (the sheet's name, the passages and "Key

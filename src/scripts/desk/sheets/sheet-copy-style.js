@@ -1,7 +1,8 @@
 // The copy's and present mode's stylesheets, for Study (Featherboa, Phase
-// 11c). /sheets bundles both before its own (sheets.astro); Study adds them
-// the first time it draws a sheet's row (sheet-row.js), so the row prints,
-// shares, and presents by /sheets' own rules. They go in ahead of every
+// 11c). /sheets bundles both before its own (sheets.astro), for a phone's
+// shared sheet and the presenter view's window; Study adds them the first
+// time it draws a sheet's row (sheet-row.js), so the row prints, shares, and
+// presents by the same rules. They go in ahead of every
 // stylesheet Study adds as it runs (desk.css and its kin, a sheet's view),
 // the place a bundled stylesheet has on /sheets, so a rule of theirs that
 // ties with one of Study's loses there as it does on /sheets

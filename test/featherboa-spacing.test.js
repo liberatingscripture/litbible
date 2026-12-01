@@ -67,9 +67,6 @@ const NEW = [
 const LATER = new Set([
   "src/styles/desk.css",
   "src/styles/pages/desk-help.css",
-  // /sheets' own list and editor, which only the Sheets tour still shows,
-  // until Phase 13 brings the tour into Study (SH-40) and they go.
-  "src/styles/pages/sheets-page.css",
   "src/styles/print.css",
   "src/styles/tokens.css",
 ]);

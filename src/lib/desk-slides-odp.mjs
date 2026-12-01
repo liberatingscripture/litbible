@@ -4,7 +4,8 @@
 // E37 phase B), for LibreOffice Impress, Keynote and Google Slides, from the
 // same deck desk-slides.mjs lays out for the .pptx. Hand-written ODF zipped by
 // desk-zip.mjs, `mimetype` first and stored, as the .odt is. Loaded by
-// sheet-page.js's "Save as" only when this format is chosen.
+// sheet-save.js (More's "Save as" on a sheet's row in Study) only when this
+// format is chosen.
 //
 // As in the .pptx: one dark master, a slide per slide of the deck with its
 // heading as the title (the slide is named for it too, which is what Impress's

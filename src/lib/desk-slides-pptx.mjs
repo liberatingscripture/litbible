@@ -2,8 +2,8 @@
 //
 // A sheet's slides as a PowerPoint file (STUDY-DESK-FIXES.md, E37 phase B),
 // written by hand from the deck desk-slides.mjs lays out and zipped by
-// desk-zip.mjs: no library. Loaded by sheet-page.js's "Save as" only when
-// "PowerPoint (.pptx)" is chosen.
+// desk-zip.mjs: no library. Loaded by sheet-save.js (More's "Save as" on a
+// sheet's row in Study) only when "PowerPoint (.pptx)" is chosen.
 //
 // What it writes, and why:
 //   - One master and one layout ("Title Only"), dark as present mode's room

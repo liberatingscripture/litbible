@@ -3,8 +3,8 @@
 // A sheet on paper (STUDY-DESK.md, "Order of work", 3i): what the leader's and
 // the participant's copies hold (S4), the code printed for each chapter (S5),
 // how the key terms box reads where its words are blanked, the paper (Letter or
-// A4, C27), and how a sheet's own words are shown. The rules only; /sheets/
-// draws them (src/scripts/desk/sheets/sheet-copy.js). Pure, so the copies can be
+// A4, C27), and how a sheet's own words are shown. The rules only;
+// src/scripts/desk/sheets/sheet-copy.js draws them. Pure, so the copies can be
 // tested without a page.
 //
 // Nothing here is stored. A copy is worked out from the sheet record and

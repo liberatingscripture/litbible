@@ -582,8 +582,8 @@
 
 /* ── The dialogs: sharing, and the commercial check ─────────────────────
    The Share dialog (sheet-share-dialog.js) and the window that asks before
-   a commercial sheet goes out (commercial-confirm.js), with the row of
-   choices they share with /sheets' toolbar (`choices`) and its status line. */
+   a commercial sheet goes out (commercial-confirm.js), with the dialog's
+   row of choices (`choices`) and its status line. */
 
 .sheets-page__choice {
   display: flex;
@@ -605,8 +605,7 @@
   margin-left: 0;
 }
 
-.sheets-page__choice label,
-.sheets-page__codes {
+.sheets-page__choice label {
   white-space: nowrap;
   cursor: pointer;
 }

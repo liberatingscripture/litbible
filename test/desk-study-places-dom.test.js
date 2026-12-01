@@ -6,7 +6,7 @@
 // the Trash (its own pane alone, no count, and `/` going to Scripture's
 // Search), and a sheet's address (the Sheets pane at the sheet, the line
 // naming it, the line's menu opening another sheet's place, and its list's
-// "Take the Sheets tour" going to the Sheets page), and the lists of sheets
+// "Take the Sheets tour" starting the tour in place), and the lists of sheets
 // and of collections (Phase 11d: their addresses, a sheet opened from the
 // list in the same pane, Back to the list, and New sheet… and New
 // collection… opening the templates and the form), a place whose record is
@@ -242,7 +242,7 @@ test("a sheet's address opens its place: the Sheets pane at the sheet, the line 
   assert.deepEqual(stored().open, { kind: "sheet", id: beta.id });
 });
 
-test("the Sheets pane's “Take the Sheets tour” goes to the Sheets page's tour, which no longer runs in Study (Q204)", async () => {
+test("a sheet deleted becomes All sheets, keeping the pane, whose “Take the Sheets tour” starts the tour in place (Q352, SH-40)", async () => {
   const ctx = { client: "web/test", contentVersion: "v1" };
   const store = await openStore({ ctx: () => ctx });
   const gamma = createSheet({ title: "Gamma study", modules: [makeModule("text", { html: "<p>Words</p>" })] }, { now: new Date().toISOString(), ...ctx });
@@ -258,16 +258,12 @@ test("the Sheets pane's “Take the Sheets tour” goes to the Sheets page's tou
   assert.ok(own() === pane, "the pane, kept");
   assert.deepEqual(line(), ["Study", "Sheets"]);
   assert.equal(`${location.pathname}${location.search}`, "/study/?sheets");
-  let went = null;
-  window.location.assign = (to) => {
-    went = to;
-  };
-  try {
-    own().querySelector(".desk-sheet__tour").click();
-    assert.equal(went, "/sheets/?sheet-tour");
-  } finally {
-    delete window.location.assign;
-  }
+  own().querySelector(".desk-sheet__tour").click();
+  await until(() => document.documentElement.hasAttribute("data-desk-tour"), 4000, "the tour, running");
+  assert.equal(`${location.pathname}${location.search}`, "/study/?sheets", "in place");
+  await until(() => document.querySelector(".desk-tour__skip"), 4000, "the tour's card");
+  document.querySelector(".desk-tour__skip").click();
+  await until(() => !document.documentElement.hasAttribute("data-desk-tour"), 4000, "the tour, ended");
 });
 
 test("All sheets is a place of Study: the list in its own pane, a sheet opened there keeping the pane, and Back to the list (11d)", async () => {
