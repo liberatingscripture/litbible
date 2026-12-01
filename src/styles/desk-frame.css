@@ -81,6 +81,25 @@
   border-right: 1px solid var(--color-hairline);
 }
 
+/* "Start here: Take the tour" at its head until Study's tour is taken
+   (NX-19, NX-20; sidebar.js, its line drawn by first-use.js and desk.css),
+   standing aside while Notes' empty state shows (AC-01). Space and a
+   hairline set it off the places; its words keep the kit's size, as the
+   rest of the sidebar does, and folded there is no room for it. */
+.desk-side .desk-start {
+  flex: none;
+  padding: var(--space-2) var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-hairline);
+}
+
+.desk-side .desk-start__lead {
+  font-size: var(--size-label);
+}
+
+.desk-side--folded .desk-start {
+  display: none;
+}
+
 /* Out by a step and in by one, so a row's focus ring isn't clipped by the
    list's scrolling while the rows stay under the title row's words. */
 .desk-side__places {

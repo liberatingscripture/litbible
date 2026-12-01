@@ -1,8 +1,9 @@
 // test/desk-first-use-dom.test.js
 //
-// What the Notebook says about itself, and nothing that speaks first
-// (Featherboa's Phase 5; src/scripts/desk/first-use.js), driven in a browser
-// DOM: the foot line's four states and its place, "Start here," and the one
+// What the Notebook and Study say about themselves, and nothing that speaks
+// first (Featherboa's Phases 5 and 13b; src/scripts/desk/first-use.js), driven
+// in a browser DOM: the foot line's four states and its place, "Start here"
+// for the notebook tour and for Study's, Study's empty state, and the one
 // reply a first mark brings ("New here? Take the tour," added to the line the
 // action put up). Rules in the pure files are in test/desk-first-use.test.js.
 
@@ -11,11 +12,13 @@ import assert from "node:assert/strict";
 import { settle, window as happyWindow } from "./helpers/browser-env.mjs";
 
 import {
-  BACK_UP, KEPT_HERE, KEPT_LINKED, NEW_HERE, START_HERE, TOUR_KEY, withNever, withSeen,
+  BACK_UP, DESK_TOUR_KEY, DESK_TOUR_STEPS, FIRST_VISIT, KEPT_HERE, KEPT_LINKED, NEW_HERE, START_HERE, TOUR_KEY, withNever, withSeen,
 } from "../src/lib/desk-first-use.mjs";
 import { SERVICES, SLOT_EVENT, SYNC_META, makeLink } from "../src/lib/desk-sync-link.mjs";
 
-const { COMMAND_EVENT, createFootLine, createStartHere, replyAtFirstUse, requestTour } = await import("../src/scripts/desk/first-use.js");
+const {
+  COMMAND_EVENT, createFirstVisit, createFootLine, createStartHere, getDeskTourRaw, replyAtFirstUse, requestTour, saveDeskTourList,
+} = await import("../src/scripts/desk/first-use.js");
 const { addToBar, barShowing, hideUndo, showChoices, showNotice, showUndo } = await import("../src/scripts/desk/undo-bar.js");
 
 const NOW = new Date("2026-11-28T12:00:00Z");
@@ -284,6 +287,145 @@ test("Start here follows the tour state when another tab (or the tour) changes i
   // Destroyed, it listens no more.
   window.dispatchEvent(new window.StorageEvent("storage", { key: TOUR_KEY }));
   assert.equal(start.el.hidden, true);
+});
+
+/* ── Start here, for Study's tour ───────────────────────────────── */
+
+/** Start here as Study's sidebar makes it (sidebar.js): Study's tour, its own key and steps. */
+function deskStartHere(options = {}) {
+  let took = 0;
+  const start = createStartHere({
+    getRaw: getDeskTourRaw,
+    saveList: saveDeskTourList,
+    key: DESK_TOUR_KEY,
+    steps: DESK_TOUR_STEPS,
+    take: () => took++,
+    ...options,
+  });
+  document.body.append(start.el);
+  return { start, took: () => took };
+}
+
+test("given Study's tour, Start here reads and writes that tour's list alone", () => {
+  // The notebook tour taken says nothing about Study's.
+  localStorage.setItem(TOUR_KEY, JSON.stringify(withSeen([], ["actions"])));
+  const { start } = deskStartHere();
+  assert.equal(start.el.hidden, false);
+  start.el.querySelector(".desk-start__skip").click();
+  assert.deepEqual(JSON.parse(localStorage.getItem(DESK_TOUR_KEY)), ["never"]);
+  assert.deepEqual(JSON.parse(localStorage.getItem(TOUR_KEY)), ["actions"], "the notebook tour's list is left as it was");
+  assert.equal(start.el.hidden, true);
+  start.destroy();
+
+  // A step of Study's tour seen hides it; the notebook tour's never marker doesn't.
+  localStorage.clear();
+  localStorage.setItem(TOUR_KEY, JSON.stringify(withNever([])));
+  const fresh = deskStartHere();
+  assert.equal(fresh.start.el.hidden, false);
+  localStorage.setItem(DESK_TOUR_KEY, JSON.stringify(withSeen([], [DESK_TOUR_STEPS[0].id])));
+  window.dispatchEvent(new window.StorageEvent("storage", { key: DESK_TOUR_KEY }));
+  assert.equal(fresh.start.el.hidden, true);
+  fresh.start.destroy();
+});
+
+test("given Study's tour, “Take the tour” starts it in place and asks for no notebook tour", () => {
+  const { start, took } = deskStartHere();
+  start.el.querySelector(".desk-start__take").click();
+  assert.equal(took(), 1);
+  assert.deepEqual(commands, [], "no lit:desk-command, which would ask for the notebook tour");
+  assert.equal(localStorage.getItem(DESK_TOUR_KEY), null, "the tour marks itself seen as it starts, not the button");
+  start.destroy();
+});
+
+test("Start here stands aside while `when` says so, and comes back on refresh", () => {
+  let empty = true;
+  const { start } = deskStartHere({ when: () => !empty });
+  assert.equal(start.el.hidden, true, "hidden while the empty state stands for it");
+  empty = false;
+  start.refresh();
+  assert.equal(start.el.hidden, false);
+  // Declined, `when` can't bring it back.
+  start.el.querySelector(".desk-start__skip").click();
+  start.refresh();
+  assert.equal(start.el.hidden, true);
+  start.destroy();
+});
+
+/* ── The first visit: Study's empty state ────────────────────────── */
+
+async function firstVisit({ store = fakeStore(), open = false } = {}) {
+  if (open) document.documentElement.setAttribute("data-account", "open");
+  else document.documentElement.removeAttribute("data-account");
+  const asked = [];
+  const visit = createFirstVisit({
+    store,
+    id: "deskMineFirst1",
+    onMark: (trigger) => asked.push(["mark", trigger.classList.contains("desk-first__mark")]),
+    onSheet: () => asked.push(["sheet"]),
+    onTour: () => asked.push(["tour"]),
+  });
+  document.body.append(visit.el);
+  await visit.refresh();
+  return { visit, asked, foot: () => visit.el.querySelector(".desk-first__foot") };
+}
+
+test("the empty state is one sentence, a heading that names the group, and three ways to begin with only the tour filled", async () => {
+  const { visit } = await firstVisit();
+  const title = visit.el.querySelector(".desk-first__title");
+  assert.equal(title.tagName, "H3");
+  assert.equal(title.textContent, FIRST_VISIT.title);
+  assert.equal(visit.el.getAttribute("role"), "group");
+  assert.equal(visit.el.getAttribute("aria-labelledby"), title.id);
+  assert.equal(title.id, "deskMineFirst1-title");
+  assert.deepEqual(buttons(visit.el), [FIRST_VISIT.mark, FIRST_VISIT.sheet, FIRST_VISIT.tour]);
+  const filled = [...visit.el.querySelectorAll("button")].map((b) => b.classList.contains("kit-btn--filled"));
+  assert.deepEqual(filled, [false, false, true]);
+  const tinted = [...visit.el.querySelectorAll("button")].map((b) => b.classList.contains("kit-btn--tinted"));
+  assert.deepEqual(tinted, [true, true, false]);
+  for (const b of visit.el.querySelectorAll("button")) assert.equal(b.type, "button");
+});
+
+test("each way does what it says: the mark way hands on its own button, and none writes the tour's state", async () => {
+  const { visit, asked } = await firstVisit();
+  for (const cls of ["mark", "sheet", "tour"]) visit.el.querySelector(`.desk-first__${cls}`).click();
+  assert.deepEqual(asked, [["mark", true], ["sheet"], ["tour"]]);
+  assert.equal(localStorage.getItem(DESK_TOUR_KEY), null);
+  assert.deepEqual(commands, []);
+});
+
+test("the foot offers an account only where accounts are open and this browser doesn't sync yet (AC-04)", async () => {
+  const closed = await firstVisit();
+  assert.equal(closed.foot().hidden, true, "accounts closed: nothing about them");
+
+  const open = await firstVisit({ open: true });
+  assert.equal(open.foot().hidden, false);
+  assert.equal(open.foot().textContent, "To keep it in step across your devices, set up an account or sign in.");
+  const link = open.foot().querySelector("a");
+  assert.equal(link.textContent, FIRST_VISIT.footLink);
+  assert.equal(link.getAttribute("href"), "/account/");
+
+  const linked = await firstVisit({ open: true, store: fakeStore({ meta: { [SYNC_META]: LINK } }) });
+  assert.equal(linked.foot().hidden, true, "a browser that syncs is never offered an account");
+
+  const none = await firstVisit({ open: true, store: null });
+  assert.equal(none.foot().hidden, false, "where the browser keeps no notebook, accounts still open the way");
+  document.documentElement.removeAttribute("data-account");
+});
+
+test("a foot refresh overtaken by a newer one doesn't draw its older answer", async () => {
+  document.documentElement.setAttribute("data-account", "open");
+  let release;
+  const store = fakeStore();
+  const { visit, foot } = await firstVisit({ open: true, store });
+  // The first read is slow and says linked; the second, quick, says not.
+  store.getMeta = () => new Promise((r) => { release = () => r(LINK); });
+  const slow = visit.refresh();
+  store.getMeta = async () => undefined;
+  await visit.refresh();
+  release();
+  await slow;
+  assert.equal(foot().hidden, false);
+  document.documentElement.removeAttribute("data-account");
 });
 
 /* ── A reply at the first use ────────────────────────────────────── */

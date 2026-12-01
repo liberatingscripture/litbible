@@ -38,17 +38,26 @@
 // folds to a strip of icons, each with its word** (SD-46): the title row's
 // "Fold sidebar" asks, and the page keeps the choice in its saved state
 // (desk-study.mjs, `folded`). Each part a tour points at carries a
-// `data-tour` name (Phase 13b).
+// `data-tour` name.
+//
+// **"Start here: Take the tour" heads it until Study's tour is taken**
+// (NX-19, NX-20; Phase 13b; first-use.js's `createStartHere` over the Study
+// tour's state, `lit-desk-page-tour`), beside "I know my way around," which
+// sends focus to Help, where the tour stays. While the notebook holds nothing
+// it stands aside, since Notes' empty state has the view's one filled "Take
+// the tour" (AC-01), and folded it isn't drawn (desk-frame.css).
 
 import { QUIET_KINDS, liveRecords } from "../../lib/desk-store-core.mjs";
 import { listable, withoutSheets } from "../../lib/desk-notebook.mjs";
 import { sheetName, sortSheets } from "../../lib/desk-sheet-passages.mjs";
 import { isOwnTemplate } from "../../lib/desk-sheets.mjs";
 import { collectionName } from "../../lib/desk-collections.mjs";
-import { DESK_STAGE, FEEDBACK_HREF, FEEDBACK_LABEL, HELP_HREF } from "../../lib/desk-first-use.mjs";
+import {
+  DESK_STAGE, DESK_TOUR_KEY, DESK_TOUR_STEPS, FEEDBACK_HREF, FEEDBACK_LABEL, HELP_HREF, notebookEmpty,
+} from "../../lib/desk-first-use.mjs";
 import { iconNode } from "../../lib/icons.mjs";
 import { placeAddress, samePlace } from "../../lib/desk-study.mjs";
-import { createFootLine } from "./first-use.js";
+import { createFootLine, createStartHere, getDeskTourRaw, saveDeskTourList } from "./first-use.js";
 import { floatMenu } from "./study-tabs.js";
 import { make } from "./dom.js";
 import { dateWords } from "./desk-text.js";
@@ -151,6 +160,23 @@ export function createSidebar({ store = null, startTour = () => {}, onPlace = nu
   el.id = "deskSidebar";
   el.setAttribute("aria-label", "Sidebar");
   el.dataset.tour = "sidebar";
+
+  // ---- Start here ----
+
+  // Whether the notebook holds nothing, so Notes' empty state stands for
+  // "Start here": taken as so until the notebook is read, so the line never
+  // shows and goes; with no notebook there is no empty state (`refresh`).
+  let emptyNotebook = Boolean(store);
+  const startHere = createStartHere({
+    getRaw: getDeskTourRaw,
+    saveList: saveDeskTourList,
+    key: DESK_TOUR_KEY,
+    steps: DESK_TOUR_STEPS,
+    take: () => startTour(),
+    when: () => !emptyNotebook,
+    afterSkip: () => helpButton.focus(),
+  });
+  startHere.el.classList.add("desk-side__start");
 
   // ---- the places ----
 
@@ -297,7 +323,7 @@ export function createSidebar({ store = null, startTour = () => {}, onPlace = nu
   }
   const footLine = createFootLine({ store });
   foot.append(footLine.el);
-  el.append(list, foot);
+  el.append(startHere.el, list, foot);
 
   function menuButton(text, iconName, cls, tour) {
     const b = make("button", `kit-btn kit-btn--plain ${cls}`);
@@ -407,6 +433,8 @@ export function createSidebar({ store = null, startTour = () => {}, onPlace = nu
       return;
     }
     if (mine !== seq) return;
+    emptyNotebook = notebookEmpty(records);
+    startHere.refresh();
     const lists = sidebarLists(records);
     setAside("notebook", lists.notebook || null);
     drawItems("sheets", lists.sheets);
@@ -467,6 +495,7 @@ export function createSidebar({ store = null, startTour = () => {}, onPlace = nu
       clearTimeout(timer);
       seq++;
       for (const off of offs) off?.();
+      startHere.destroy();
       el.remove();
     },
   };

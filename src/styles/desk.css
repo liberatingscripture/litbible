@@ -2648,6 +2648,47 @@ ol.footnotes[data-desk-fn-pills] {
   line-height: var(--leading-label);
 }
 
+/* Study's empty state (AC-01 to AC-05; first-use.js, createFirstVisit): in
+   Study's Notes tab while the notebook holds nothing, in place of the tab's
+   head and its empty line. One sentence, the three ways to begin under it,
+   "Take the tour" the view's one filled button, and where accounts are open
+   a foot to an account; space alone sets them apart. */
+.desk-first {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-3);
+}
+
+.desk-first[hidden],
+.desk-first__foot[hidden],
+.desk-mine__head[hidden] {
+  display: none;
+}
+
+.desk-first__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: calc(var(--size-subhead) * var(--desk-ui, 1));
+  font-weight: 500;
+  line-height: var(--leading-subhead);
+}
+
+.desk-first__ways {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.desk-first__foot {
+  margin: 0;
+  color: var(--color-text-2);
+  font-size: calc(var(--size-margin) * var(--desk-ui, 1));
+  line-height: calc(var(--leading-margin) + var(--desk-leading, 0));
+}
+
 /* The foot line (NX-07, NX-16, NB-34; first-use.js): one line under every
    tab saying where the notebook is kept, "Back up…" beside it, and when a
    backup is due, the last one's age. Its words change; its place never

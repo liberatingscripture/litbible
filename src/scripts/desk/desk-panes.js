@@ -567,7 +567,9 @@ const chapterHere = (p) => ({ ...p, label: passageLabel({ ...p, verse: null }) }
  *   showMine?: (keep?: string) => boolean,
  *   openGreekHit: (hit: object, paneId: string) => void,
  *   onGreekDraft?: (passage: object, litId: string) => void,
+ *   firstVisit?: { onMark: (trigger: HTMLElement) => void, onSheet: () => void, onTour: () => void },
  *   drafts: Record<string, number[]> }} env
+ *   `firstVisit` is what the empty state's three ways do (tab-mine.js).
  *   `showPassage`'s `beside` is the id of a tab whose list asked, which the
  *   LIT tab shows beside rather than over (a Search tab's rows).
  * @param {{ id: string, get: () => object, set: (passage: object, how?: { jump: boolean }) => void,
@@ -610,6 +612,8 @@ export function mountPane(kind, body, env, pane) {
       inPanel: true,
       // "All 128 in the Notebook" opens the Notebook's place here (Phase 10).
       openNotebook: env.showNotebook ?? null,
+      // Study's empty state while the notebook holds nothing (AC-01; Phase 13b).
+      firstVisit: env.firstVisit ?? null,
     });
     body.append(tab.el);
     // It follows the LIT tab (3g; BVJ, 2026-10-19): its chapter, under "This chapter."

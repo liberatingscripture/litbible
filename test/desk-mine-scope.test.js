@@ -2,7 +2,9 @@
 // all"; a pinned footnote has the caret a note has), E119's "This chapter /
 // Everything" choice, which tab-mine.js still draws for a page that asks for
 // it, and Study's Notes tab, which since Featherboa's Phase 9b is the
-// Notebook panel's list of one chapter (ST-69), following the LIT tab.
+// Notebook panel's list of one chapter (ST-69), following the LIT tab, and
+// since Phase 13b is Study's empty state while the notebook holds nothing
+// (AC-01, AC-05).
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -172,6 +174,61 @@ test("a pane starting on This chapter, and the panel's own scope, still work", a
   assert.ok(bodies(panel)[0].includes("three"));
   panel.destroy();
   panel.el.remove();
+});
+
+test("AC-01, AC-05: while the notebook holds nothing, Study's Notes tab is the empty state, first, in place of its head and its empty line", async () => {
+  const { mountPane } = await import("../src/scripts/desk/desk-panes.js");
+  // Only what was deleted: a trash record, as the store keeps one.
+  const at = "2026-11-09T12:00:00.000Z";
+  const records = [{ id: "t1", kind: "trash", deletedAt: at, record: { id: "n0", kind: "note" }, created: at, modified: at }];
+  const store = fakeStore(records);
+  const subs = new Set();
+  store.subscribe = (fn) => (subs.add(fn), () => subs.delete(fn));
+  store.getMeta = async () => undefined;
+  const asked = [];
+  const env = {
+    store, storeError: null, ctx, drafts: {}, showPassage: () => null, onEdit: () => {},
+    firstVisit: { onMark: () => asked.push("mark"), onSheet: () => asked.push("sheet"), onTour: () => asked.push("tour") },
+  };
+  const body = document.createElement("div");
+  document.body.append(body);
+  const tab = mountPane("mine", body, env, { id: "t6", get: () => ({ bookKey: "john", chapter: 3, verse: 1 }) });
+  await settle(30);
+  const first = body.querySelector(".desk-first");
+  assert.ok(first, "drawn");
+  assert.equal(first.hidden, false);
+  assert.equal(body.querySelector(".desk-mine").firstElementChild === first, true, "first in the tab");
+  assert.equal(body.querySelector(".desk-mine__head").hidden, true, "no “This chapter” head over it");
+  assert.equal(body.querySelector(".desk-panel__empty").hidden, true, "no empty line beside it");
+  for (const cls of ["mark", "sheet", "tour"]) body.querySelector(`.desk-first__${cls}`).click();
+  assert.deepEqual(asked, ["mark", "sheet", "tour"]);
+
+  // The first record: the tab is the ordinary list again.
+  records.push(note("john", 3, "a first note"));
+  for (const fn of subs) fn({ kinds: ["note"] });
+  await settle(60);
+  assert.equal(first.hidden, true);
+  assert.equal(body.querySelector(".desk-mine__head").hidden, false);
+  assert.deepEqual(bodies({ el: body }).map((t) => t.includes("a first note")), [true]);
+  tab.destroy();
+  body.remove();
+});
+
+test("the empty state is Study's alone: the Notebook panel's Notes, given no firstVisit, keeps its own empty line", async () => {
+  const tab = createMineTab({
+    store: fakeStore([]),
+    storeError: null,
+    visible: () => true,
+    inPanel: true,
+    scope: { label: "John 3", empty: "No notes in John 3 yet.", load: async (st) => st.byChapter("john", 3) },
+  });
+  document.body.append(tab.el);
+  await tab.render();
+  assert.equal(tab.el.querySelector(".desk-first"), null);
+  assert.equal(tab.el.querySelector(".desk-mine__head").hidden, false);
+  assert.equal(tab.el.querySelector(".desk-panel__empty").hidden, false);
+  tab.destroy();
+  tab.el.remove();
 });
 
 test("ST-69: Study's Notes tab lists the chapter the LIT tab reads, as the panel's Notes does, and follows it", async () => {

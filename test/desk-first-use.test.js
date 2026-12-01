@@ -14,6 +14,7 @@ import {
   BACK_UP, KEPT_HERE, KEPT_LINKED, NEW_HERE, SHOW_ME_HOW, START_HERE,
   FEEDBACK_HREF, FEEDBACK_LABEL, agoPhrase, backupDue, daysSince, footLine, isDesktopSafari, localDay, parseTourState, planTour, readLastExport,
   savedLine, startHereShown, stepBody, tourOffer, withLater, withNever, withOffered, withSeen,
+  FIRST_VISIT, notebookEmpty,
 } from "../src/lib/desk-first-use.mjs";
 
 const NOW = new Date("2026-10-12T12:00:00Z");
@@ -122,6 +123,34 @@ test("Start here's words, the empty state's button, and the first mark's line", 
   assert.equal(SHOW_ME_HOW, "Show me how");
   assert.equal(NEW_HERE, "New here? Take the tour");
   for (const s of [...Object.values(START_HERE), SHOW_ME_HOW, NEW_HERE]) assert.doesNotMatch(s, /[—"']/);
+});
+
+test("Study's empty state says AC-01's words, its tour button is Start here's, and its foot reads as one sentence", () => {
+  assert.deepEqual({ ...FIRST_VISIT }, {
+    title: "Your notebook is empty, and it is yours",
+    mark: "Open a chapter and mark a verse",
+    sheet: "Start a sheet from a template",
+    tour: "Take the tour",
+    footBefore: "To keep it in step across your devices, ",
+    footLink: "set up an account or sign in",
+    footAfter: ".",
+  });
+  assert.ok(Object.isFrozen(FIRST_VISIT));
+  assert.equal(FIRST_VISIT.tour, START_HERE.take);
+  assert.equal(FIRST_VISIT.footBefore + FIRST_VISIT.footLink + FIRST_VISIT.footAfter,
+    "To keep it in step across your devices, set up an account or sign in.");
+  // A heading and labels: no closing period, no straight quotes or em dashes.
+  for (const s of Object.values(FIRST_VISIT)) assert.doesNotMatch(s, /[—"']/);
+  for (const s of [FIRST_VISIT.title, FIRST_VISIT.mark, FIRST_VISIT.sheet, FIRST_VISIT.tour]) assert.doesNotMatch(s, /\.$/);
+});
+
+test("the notebook is empty while it holds only the trash's records and another client's reading places (AC-05)", () => {
+  for (const none of [[], undefined, null, "notes", {}, [null, undefined]]) assert.equal(notebookEmpty(none), true, JSON.stringify(none));
+  assert.equal(notebookEmpty([{ kind: "trash" }, { kind: "place" }, { kind: "trash" }]), true);
+  // Whatever else a reader made, a kind this code doesn't know included, is something.
+  for (const kind of ["highlight", "note", "bookmark", "markRule", "label", "sheet", "footnotePin", "collection", "hidden"]) {
+    assert.equal(notebookEmpty([{ kind: "trash" }, { kind }]), false, kind);
+  }
 });
 
 test("the foot says when the notebook was last backed up", () => {

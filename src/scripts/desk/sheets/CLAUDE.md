@@ -418,10 +418,13 @@ inventory and that no desk rule paints a control.
 1. **Filled**: the one main action, **at most one per pane or view**: the
    Sheets pane's New sheet, Add and Continue, /search's chooser's New sheet,
    the note editor's Save, the change notice's Keep, a tour's Next, the
-   tour offer's Take the tour, and the Notebook's "Start here" (NX-19).
+   Sheets tour offer's Take the tour, "Start here" (the Notebook's and
+   Study's sidebar's, NX-19), and Study's empty state's "Take the tour"
+   (AC-01).
 2. **Tinted**: the usual next step: the Search tab's “Add to sheet…” beside
    a sheet it names, every Pin (the reading pages' too), the Greek's Show sources, label
-   and blank chips, the empty state's "Show me how," the swatches' "All,"
+   and blank chips, the empty state's "Show me how," Study's empty state's
+   two other ways (AC-01), the swatches' "All,"
    and the LIT pane's way back (E168: queue Q19), whose arrow stays an
    arrow, since the bar's chevrons step a chapter.
 3. **Plain**: everything else, words or an icon with no box until pointed

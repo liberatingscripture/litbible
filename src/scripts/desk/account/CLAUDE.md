@@ -180,13 +180,13 @@ without the switch. The announcement popover stays off all three
     under “Accounts and sync” and its “Until accounts open…” sentence,
     `/terms/`' “Accounts are not open yet;” in “Accounts,” the help page's
     “(being tested, and not open to everyone yet)” in three places and
-    “Accounts are being tested…” opening “An account,” the first-time
-    card's closed form (`CARD_WORDS.closed`, which says an account “is
-    coming”), and both pages' effective dates. **The card's open form
-    reads the same stamp** (`accountsOpen()` in `first-use.js`), and so
-    does All settings' Account section (`desk/settings-page.js`), so
-    whatever replaces the switch must still stamp `data-account="open"`
-    for every reader, or that function must change with it.
+    “Accounts are being tested…” opening “An account,” and both pages'
+    effective dates. **Study's empty state reads the same stamp** (its
+    foot to /account/, AC-04: `accountsOpen()` in `first-use.js`), as do
+    the Back up window's account line (`export-import.js`) and All
+    settings' Account section (`desk/settings-page.js`), so whatever
+    replaces the switch must still stamp `data-account="open"` for every
+    reader, or that function must change with it.
 12. **Split by the key, and a phone gets the basics** (BVJ, the same day).
     `page.js` runs on every device and holds no key. `notebook.js` loads
     only with `data-desk="on"`. So a phone or tablet can sign in, see or

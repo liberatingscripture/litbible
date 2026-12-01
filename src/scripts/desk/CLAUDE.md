@@ -811,8 +811,15 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        (`SITE-FEATHERBOA.md`, "Nothing interrupts the reader"; rules in
        `desk-first-use.mjs` and `desk-reminder.mjs`, drawn by
        `desk/first-use.js`). **"Start here: Take the tour"** heads the
-       Notebook, beside "I know my way around" (`withNever`), until the tour
-       is taken or declined (`startHereShown`; NX-19, NX-20). **The foot line**
+       Notebook, and Study's sidebar for Study's tour (`createStartHere`
+       given its key and steps), beside "I know my way around" (`withNever`),
+       until the tour is taken or declined (`startHereShown`; NX-19, NX-20).
+       **Study's Notes tab is the empty state while the notebook holds
+       nothing** (`notebookEmpty`: trash and another client's places don't
+       count; `createFirstVisit`, AC-01 to AC-05): a heading, three ways (the
+       LIT tab's passage field, the sheets' templates, the tour, filled), and
+       where accounts are open and the browser doesn't sync, a foot to
+       /account/; the sidebar's Start here stands aside meanwhile. **The foot line**
        (`createFootLine`; NX-07, NX-16, NB-34) says where the notebook is
        kept ("Kept in this browser only." and "Back up…" to the notebook
        page's backup, or `KEPT_LINKED`) and, once a backup is due (E113: 7
@@ -821,7 +828,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        its place (`data-desk-sync-slot`). It changes its words, never its
        place. **The first mark a reader makes** adds "New here? Take the
        tour" to the line the action brings (`replyAtFirstUse`, `addToBar`;
-       NX-21) while Start here stands, and **Notes' empty state is one
+       NX-21) while Start here stands, and **the panel's Notes, empty, is one
        sentence and "Show me how"** (NX-08, NX-13). Nothing writes
        `lit-desk-home` or `lit-desk-remind` (D6, FU4-1), though /privacy names them until BVJ rewords it (queue). **A browser
        that syncs is never told it keeps the notebook alone**: every sentence
@@ -851,7 +858,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        (`desk/desk-tour.js`) runs on /study and the **Sheets tour**
        (`sheets/sheet-tour.js`, its rules in `sheets/CLAUDE.md`) on /sheets
        (its host is `sheets/sheet-page.js`). Each has
-       **its own steps and seen list** (the last two an offer too): `TOUR_STEPS`/`lit-desk-tour`,
+       **its own steps and seen list** (the Sheets tour an offer too): `TOUR_STEPS`/`lit-desk-tour`,
        `DESK_TOUR_STEPS`/`lit-desk-page-tour` and
        `SHEET_TOUR_STEPS`/`lit-desk-sheet-tour` (`desk-first-use.mjs`;
        `parseTourState`, `tourOffer` and `planTour` take the step list), so
@@ -880,14 +887,11 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
          write. The menus' "click elsewhere" and `focusout` closers ignore the
          tour's card (`inTour`), or taking focus to the card would close what a
          step opened.
-       - **Offer**: a floating window (`float-window.js`) the first time /study
-         opens, 1.2 seconds after the panes draw, at the panes' bottom right,
-         clear of every pane header (E73): Take the tour now, Remind me
-         later (also ×, Escape, leaving; it asks again another day), Don't
-         show this again. **"Start here" in the sidebar's Help starts it
-         whatever the answer**.
-         `?desk-tour` on /study starts it after load (the help page links to it)
-         and is stripped from the address; `?sheet-tour` does the same on /sheets.
+       - **Nothing offers it** (NX-18; Phase 13b took E73's window away):
+         Start here at the sidebar's head and in its Help, the empty state's
+         "Take the tour," and `?desk-tour` on /study (stripped from the
+         address; the help page links to it) start it; `?sheet-tour` does the
+         same on /sheets, whose tour still has its offer.
      - **N8, the hidden passage, is dropped** (2026-11-23), and kind 3 left
        the format and the code (4d): a `hidden` record is an unknown kind,
        carried and never edited. Keep it out of `KINDS`.
@@ -1201,7 +1205,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        What's new; Sheets and Collections their counts, three most recent,
        and "All" (their lists); Trash. At its foot, New… and Help
        (`floatMenu`; Help is the help page, "Start here," which starts the
-       tour in place, E24, and feedback), the stage badge (`DESK_STAGE`, none
+       tour in place, E24, and feedback; Start here heads the sidebar too,
+       hidden folded), the stage badge (`DESK_STAGE`, none
        when empty), and the Notebook's foot line with the sync's slot.
        "Fold sidebar" folds it to its icons, kept in the state
        (`setFolded`). Styles: `desk-frame.css`. No Settings window, no

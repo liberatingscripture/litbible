@@ -357,13 +357,14 @@ export function withNever(list) {
 
 /**
  * "Start here" (Featherboa, NX-19 and NX-20): the line that heads the Notebook
- * until the tour is taken, its button the view's one filled button, and
+ * until the notebook tour is taken, and Study's sidebar until Study's is
+ * (`steps`, that tour's), its button the view's one filled button, and
  * "I know my way around" beside it. It keeps its place across visits and asks
  * nothing to be dismissed. Taken means any step seen (a tour begun and left
  * counts: the reader has met it), and "I know my way around" writes the
  * "never" marker (`withNever`), the one the old offer's "Don't show this
  * again" wrote, so a reader who said that then doesn't see it either. Once
- * gone, the tour stays in the title menu and on the help page.
+ * gone, the tour stays in Help and on the help page.
  */
 export function startHereShown(raw, steps = TOUR_STEPS) {
   const { seen, never } = parseTourState(raw, steps);
@@ -382,6 +383,39 @@ export const SHOW_ME_HOW = "Show me how";
 
 /** What the first highlight, note, or bookmark adds to its line (NX-21). */
 export const NEW_HERE = "New here? Take the tour";
+
+/**
+ * Study's empty state (SITE-FEATHERBOA.md, "First visit, signing in, and
+ * sync"; AC-01 to AC-05, NX-08; Phase 13b): while the notebook holds nothing
+ * (`notebookEmpty`), Study's Notes tab says so in one sentence, with three
+ * ways to begin, "Take the tour" the one filled button, and, where accounts
+ * are open and this browser doesn't sync yet (`accountLineShown`), a foot
+ * that offers both setting up an account and signing in (AC-04). It stands
+ * where the first-use card stood until Phase 5 (D6). The words are AC-01's,
+ * and the foot's Claude's draft until step SK5 (AC-24). The two ways keep
+ * their articles, as AC-01 words them, against CT-05's rule for labels
+ * (`test/featherboa-labels.test.js`, `ALLOWED_TEXTS`).
+ */
+export const FIRST_VISIT = Object.freeze({
+  title: "Your notebook is empty, and it is yours",
+  mark: "Open a chapter and mark a verse",
+  sheet: "Start a sheet from a template",
+  tour: "Take the tour",
+  footBefore: "To keep it in step across your devices, ",
+  footLink: "set up an account or sign in",
+  footAfter: ".",
+});
+
+/**
+ * Whether the notebook holds nothing a reader made: no record but the
+ * trash's and reading places (`place`, another client's Continue reading,
+ * which the website neither writes nor lists; STUDY-DESK-FORMAT.md, kind 5),
+ * so a reader who has only read, or deleted all they made, sees the empty
+ * state.
+ */
+export function notebookEmpty(records) {
+  return !(Array.isArray(records) ? records : []).some((r) => r && r.kind !== "trash" && r.kind !== "place");
+}
 
 /**
  * Whether to offer the tour now, and what:

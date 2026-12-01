@@ -29,14 +29,11 @@
 // opens its place here), and the commands card at the title row and the
 // sidebar's foot. Phase 13 rewrites the tour.
 //
-// The tour is started by the reader: "Start here" in the sidebar's Help,
-// `?desk-tour` on /study's address (the help page links to it), or "Take the
-// tour now" in the offer. The offer is a window (float-window.js, as the
-// notebook's) the first time Study opens; "Remind me later", the ×, Escape,
-// or leaving all mean the same, and the offer comes again another day.
-// "Start here" stays in Help whatever the reader answers (the title menu's
-// quiet line it stands for went with that menu in Phase 9c). "Don't show
-// this again" is `never`, which also ends the offers of new steps.
+// The tour is started by the reader, and nothing offers it unasked (NX-18;
+// Phase 13b took away the window that did): "Start here" at the sidebar's
+// head until the tour is taken, and in its Help always; the empty state's
+// "Take the tour" while the notebook holds nothing (AC-01); and `?desk-tour`
+// on /study's address (the help page links to it).
 //
 // "Seen" is its own list, `lit-desk-page-tour` (first-use.js), in the notebook
 // tour's shape, so finishing one tour says nothing about the others. The
@@ -44,22 +41,13 @@
 // `?sheet-tour` forwards.
 
 import {
-  DESK_TOUR_PARTS, DESK_TOUR_STEPS, HELP_HREF, SHEET_TOUR_PAGE_LINK, TOUR_LINK, localDay, parseTourState, planTour,
-  tourOffer, withLater, withNever, withOffered, withSeen,
+  DESK_TOUR_PARTS, DESK_TOUR_STEPS, HELP_HREF, SHEET_TOUR_PAGE_LINK, TOUR_LINK, parseTourState, planTour, withSeen,
 } from "../../lib/desk-first-use.mjs";
 import { FOLLOWERS, followedPassage, isFollowing, leadLit, openingPlace, tabsOf } from "../../lib/desk-study.mjs";
-import { createFloatWindow } from "../float-window.js";
 import { closePanel, currentPanel } from "../lit-panel.js";
 import { getDeskTourRaw, saveDeskTourList } from "./first-use.js";
 import { createTourRunner, waitFor } from "./tour-runner.js";
 
-const el = (tag, className, text) => {
-  const e = document.createElement(tag);
-  if (className) e.className = className;
-  if (text !== undefined) e.textContent = text;
-  return e;
-};
-const today = () => localDay(new Date());
 /** Whether a tour is running on this page (the runner sets it). */
 const touring = () => document.documentElement.hasAttribute("data-desk-tour");
 /**
@@ -106,7 +94,6 @@ export function createDeskTour(api) {
   const runner = createTourRunner();
   let state = null; // { mine: the reader's state, base: the one the tour runs on }
 
-  const room = () => api.panesBox.getBoundingClientRect();
   const scripture = () => api.getState().scripture;
 
   /** A tab of the row as drawn, or the "N more" it is folded into. A tab's id is "t" and a number. */
@@ -212,7 +199,6 @@ export function createDeskTour(api) {
 
   function start({ only = null } = {}) {
     if (runner.running() || touring()) return;
-    offerWin.close("take");
     const mine = api.getState();
     const passage = followedPassage(mine.scripture) ?? api.reading;
     const base = {
@@ -247,74 +233,5 @@ export function createDeskTour(api) {
     });
   }
 
-  /* ── The offer ────────────────────────────────────────────────── */
-
-  const offerWin = createFloatWindow({
-    heading: "Study tour",
-    title: "Take a short tour of Study?",
-    className: "desk-offer",
-    attrs: { "data-desk-dock": "" },
-    place: placeOffer,
-    onClose: () => {
-      offer = null;
-    },
-  });
-  const offerText = el("p", "desk-offer__lead");
-  const offerRow = el("div", "desk-offer__row");
-  const yes = el("button", "desk-offer__go", "Take the tour now");
-  yes.type = "button";
-  const later_ = el("button", "desk-offer__later", "Remind me later");
-  later_.type = "button";
-  const never = el("button", "desk-offer__never", "Don’t show this again");
-  never.type = "button";
-  offerRow.append(yes, later_);
-  offerWin.body.append(offerText, offerRow, never);
-
-  let offer = null; // { kind, ids } while the offer is up
-
-  /** The offer is made when Study has opened and nothing is in the way. */
-  function maybeOffer() {
-    if (offer || runner.running() || touring()) return;
-    const o = tourOffer(getDeskTourRaw(), { today: today(), steps: DESK_TOUR_STEPS });
-    if (!o.kind) return;
-    // Until it's answered, an offer shown counts as "remind me later," so
-    // leaving it, or going on to the next page, never brings it straight back.
-    saveDeskTourList(withLater(o.list, today()));
-    offer = o;
-    offerWin.title.textContent = o.kind === "first" ? "Take a short tour of Study?" : "There’s something new in the tour.";
-    offerText.textContent =
-      o.kind === "first"
-        ? "It takes a minute and shows you the panes and their tabs, sheets, collections, and the commands. Nothing it does is saved."
-        : "Want a look at what’s new?";
-    yes.textContent = o.kind === "first" ? "Take the tour now" : "Show me what’s new";
-    offerWin.show();
-  }
-
-  // At the bottom right of the panes, clear of every pane's row of tabs
-  // (E73: at the top right it covered a pane's controls).
-  function placeOffer(w) {
-    const GAP = 16;
-    const width = Math.min(300, innerWidth - 2 * GAP);
-    w.style.width = `${width}px`; // first, since its height follows from it
-    const box = room();
-    const bottom = Math.min(innerHeight, box.bottom) - GAP;
-    const top = Math.max(GAP, box.top + GAP, bottom - w.offsetHeight);
-    w.style.left = `${innerWidth - width - GAP}px`;
-    w.style.top = `${top}px`;
-  }
-
-  yes.addEventListener("click", () => {
-    const o = offer;
-    offerWin.close("take");
-    const { list } = parseTourState(getDeskTourRaw(), DESK_TOUR_STEPS);
-    saveDeskTourList(o?.kind === "new" ? withOffered(list, o.ids) : withOffered(list));
-    start({ only: o?.kind === "new" ? o.ids : null });
-  });
-  later_.addEventListener("click", () => offerWin.close("later"));
-  never.addEventListener("click", () => {
-    saveDeskTourList(withNever(parseTourState(getDeskTourRaw(), DESK_TOUR_STEPS).list));
-    offerWin.close("never");
-  });
-
-  return { start, maybeOffer, running: runner.running, offering: () => Boolean(offer) };
+  return { start, running: runner.running };
 }

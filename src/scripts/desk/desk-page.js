@@ -1554,7 +1554,31 @@ async function start() {
     showCollection: (id) => goToPlace({ kind: "collection", id }, { focus: true }),
     // A sheet's place, from the Sheet tab's "Open “Echo study”" (ST-39).
     openSheet: (id) => goToPlace({ kind: "sheet", id }, { focus: true }),
+    // Study's empty state in Notes, while the notebook holds nothing
+    // (AC-01; tab-mine.js): its three ways to begin.
+    firstVisit: {
+      onMark: () => markFirst(),
+      onSheet: () => newRecord("sheet"),
+      onTour: () => tour?.start(),
+    },
   };
+
+  /**
+   * "Open a chapter and mark a verse" (AC-01): Scripture, with the LIT tab
+   * the others follow brought forward and focus in its passage field, its
+   * words chosen, so a chapter typed there opens; a verse number in its text
+   * opens the verse menu, whose Highlight, Note, and Bookmark mark it.
+   */
+  function markFirst() {
+    if (here().kind !== "scripture") goToPlace({ kind: "scripture" });
+    const lead = leadLit(cur());
+    if (!lead) return;
+    commit(bringForward(state, here(), lead.id));
+    const field = recs.get(lead.id)?.box.querySelector(".desk-passage__field") ?? null;
+    if (!field) return;
+    field.focus();
+    field.select();
+  }
 
   // ---- the places (Phase 9d) ----
 
@@ -1859,9 +1883,10 @@ async function start() {
 
   // ---- the Study Desk tour (E24) ----
 
-  // Started from "Start here" in the sidebar's Help, `?desk-tour` on the
-  // address (the help page links to it), or the offer. It acts through the
-  // page's own pieces and freezes the state's saving while it runs
+  // Started from "Start here" at the sidebar's head and in its Help, the
+  // empty state's "Take the tour," or `?desk-tour` on the address (the help
+  // page links to it); nothing offers it unasked (NX-18). It acts through
+  // the page's own pieces and freezes the state's saving while it runs
   // (desk-tour.js).
   tour = createDeskTour({
     canKeep: Boolean(store),
@@ -1886,14 +1911,8 @@ async function start() {
     },
   });
 
-  if (wantsTour) {
-    // Once the panes have settled, as the notebook tour waits for its panel;
-    // no offer then.
-    setTimeout(() => tour.start(), 600);
-  } else {
-    // The first time Study opens, an offer; a window the reader can put off.
-    setTimeout(() => tour.maybeOffer(), 1200);
-  }
+  // Once the panes have settled, as the notebook tour waits for its panel.
+  if (wantsTour) setTimeout(() => tour.start(), 600);
 }
 
 start();

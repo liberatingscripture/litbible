@@ -1,13 +1,18 @@
 // src/scripts/desk/first-use.js
 //
-// What the Notebook says about itself, and nothing that speaks first
-// (Featherboa's Phase 5; SITE-FEATHERBOA.md, "Nothing interrupts the reader").
-// Three pieces, built from the rules in src/lib/desk-first-use.mjs and
+// What the Notebook and Study say about themselves, and nothing that speaks
+// first (Featherboa's Phases 5 and 13; SITE-FEATHERBOA.md, "Nothing
+// interrupts the reader" and "First visit, signing in, and sync"). Four
+// pieces, built from the rules in src/lib/desk-first-use.mjs and
 // src/lib/desk-reminder.mjs:
 //   - `createStartHere`: "Start here: Take the tour," with "I know my way
-//     around," the line that heads the Notebook until the tour is taken
-//     (NX-19, NX-20). It keeps its place across visits and asks nothing to be
-//     dismissed; once it goes, the tour is in the title menu and on the help page;
+//     around," the line that heads the Notebook until the notebook tour is
+//     taken, and Study's sidebar until Study's tour is (NX-19, NX-20). It
+//     keeps its place across visits and asks nothing to be dismissed; once
+//     it goes, the tour is in Help and on the help page;
+//   - `createFirstVisit`: Study's empty state (AC-01 to AC-05), which Notes
+//     shows while the notebook holds nothing: one sentence, three ways to
+//     begin with "Take the tour" filled, and a foot to an account;
 //   - `createFootLine`: the Notebook's foot line (NX-07, NX-16, NB-34): "Kept
 //     in this browser only." with "Back up…", when a backup is due (E113's
 //     seven days) when the last was made, and in a browser that syncs the
@@ -17,7 +22,7 @@
 //     here? Take the tour" to the line the action brings (NX-21).
 // They replace the card that asked where the notebook is kept (D6), the
 // reminder's checkbox, bar and dots (E113), E74's mark on the tab, and the
-// tour's floating offer.
+// tours' floating offers.
 //
 // The tours' stored state is read and written here (tour.js, desk-tour.js and
 // sheets/sheet-tour.js), and a tour is asked for by the same
@@ -29,11 +34,11 @@
 // steps about keeping.
 
 import {
-  DESK_TOUR_KEY, NEW_HERE, SHEET_TOUR_KEY, START_HERE, TOUR_KEY,
-  footLine, parseTourState, startHereShown, withNever,
+  ACCOUNT_HREF, DESK_TOUR_KEY, FIRST_VISIT, NEW_HERE, SHEET_TOUR_KEY, START_HERE, TOUR_KEY, TOUR_STEPS,
+  accountLineShown, footLine, parseTourState, startHereShown, withNever,
 } from "../../lib/desk-first-use.mjs";
 import { BACK_UP } from "../../lib/desk-reminder.mjs";
-import { SLOT_EVENT } from "../../lib/desk-sync-link.mjs";
+import { SLOT_EVENT, SYNC_META, readLink } from "../../lib/desk-sync-link.mjs";
 import { factsFromStore } from "./reminder.js";
 import { addToBar, showNotice } from "./undo-bar.js";
 import { setWords } from "./dom.js";
@@ -100,12 +105,29 @@ function button(className, text) {
 /* ── Start here ───────────────────────────────────────────────────── */
 
 /**
- * The line that heads the Notebook until the tour is taken.
- * @param {{ afterSkip?: () => void }} [options] where focus goes once "I know
- *   my way around" has taken the line away (the panel's own heading)
+ * The line that heads the Notebook until the notebook tour is taken, or, given
+ * another tour's state, Study's sidebar until Study's is.
+ * @param {{ afterSkip?: () => void, getRaw?: () => string | null,
+ *   saveList?: (list: string[]) => void, key?: string, steps?: object[],
+ *   take?: () => void, when?: () => boolean }} [options]
+ *   `afterSkip` is where focus goes once "I know my way around" has taken the
+ *   line away (the panel's own heading); `getRaw`, `saveList`, `key`, and
+ *   `steps` are the tour's state, its storage key, and its steps (the
+ *   notebook tour's unless given); `take` starts it (the notebook tour's
+ *   command unless given); `when` can hide the line besides (Study's while
+ *   the empty state stands for it). Call `refresh` when `when` may have
+ *   changed.
  * @returns {{ el: HTMLElement, refresh: () => void, destroy: () => void }}
  */
-export function createStartHere({ afterSkip = () => {} } = {}) {
+export function createStartHere({
+  afterSkip = () => {},
+  getRaw = getTourRaw,
+  saveList = saveTourList,
+  key = TOUR_KEY,
+  steps = TOUR_STEPS,
+  take: startTour = () => requestTour(),
+  when = () => true,
+} = {}) {
   const box = el("div", "desk-start");
   box.setAttribute("role", "group");
   box.setAttribute("aria-label", "Start here");
@@ -115,11 +137,11 @@ export function createStartHere({ afterSkip = () => {} } = {}) {
   box.append(lead, take, skip);
 
   const refresh = () => {
-    box.hidden = !startHereShown(getTourRaw());
+    box.hidden = !(when() && startHereShown(getRaw(), steps));
   };
-  take.addEventListener("click", () => requestTour());
+  take.addEventListener("click", () => startTour());
   skip.addEventListener("click", () => {
-    saveTourList(withNever(parseTourState(getTourRaw()).list));
+    saveList(withNever(parseTourState(getRaw(), steps).list));
     refresh();
     afterSkip();
   });
@@ -127,7 +149,7 @@ export function createStartHere({ afterSkip = () => {} } = {}) {
   // The tour marks its steps seen as it goes, and a reader may take it, or
   // say they know their way around, in another tab.
   const onStorage = (e) => {
-    if (e.key === TOUR_KEY || e.key === null) refresh();
+    if (e.key === key || e.key === null) refresh();
   };
   window.addEventListener("storage", onStorage);
   const touring = new MutationObserver(refresh);
@@ -141,6 +163,58 @@ export function createStartHere({ afterSkip = () => {} } = {}) {
       touring.disconnect();
     },
   };
+}
+
+/* ── The first visit ──────────────────────────────────────────────── */
+
+/**
+ * Study's empty state (AC-01 to AC-05), which its Notes tab shows in place of
+ * its head and its empty line while the notebook holds nothing
+ * (`notebookEmpty`): "Your notebook is empty, and it is yours," three ways to
+ * begin, "Take the tour" the one filled button (the sidebar's "Start here"
+ * stands aside meanwhile), and where accounts are open and this browser
+ * doesn't sync yet, a foot that offers both setting up an account and signing
+ * in (AC-04), one link to the account page, which has both.
+ * @param {{ store: object | null, id: string, onMark: (trigger: HTMLElement) => void,
+ *   onSheet: () => void, onTour: () => void }} options
+ *   `id` keeps its heading's id apart from another tab's; the three are what
+ *   the ways do (Study's page: the followed LIT tab's passage field, New
+ *   sheet…'s templates, and Study's tour)
+ * @returns {{ el: HTMLElement, refresh: () => Promise<void> }}
+ *   `refresh` reads whether this browser syncs, for the foot
+ */
+export function createFirstVisit({ store, id, onMark, onSheet, onTour }) {
+  const box = el("div", "desk-first");
+  box.setAttribute("role", "group");
+  const title = el("h3", "desk-first__title", FIRST_VISIT.title);
+  title.id = `${id}-title`;
+  box.setAttribute("aria-labelledby", title.id);
+  const ways = el("div", "desk-first__ways");
+  const mark = button("kit-btn kit-btn--tinted desk-first__mark", FIRST_VISIT.mark);
+  const sheet = button("kit-btn kit-btn--tinted desk-first__sheet", FIRST_VISIT.sheet);
+  const tour = button("kit-btn kit-btn--filled desk-first__tour", FIRST_VISIT.tour);
+  ways.append(mark, sheet, tour);
+  const foot = el("p", "desk-first__foot");
+  const account = el("a", "desk-first__account", FIRST_VISIT.footLink);
+  account.href = ACCOUNT_HREF;
+  foot.append(FIRST_VISIT.footBefore, account, FIRST_VISIT.footAfter);
+  foot.hidden = true;
+  box.append(title, ways, foot);
+  mark.addEventListener("click", () => onMark(mark));
+  sheet.addEventListener("click", () => onSheet());
+  tour.addEventListener("click", () => onTour());
+
+  let seq = 0;
+  async function refresh() {
+    const mine = ++seq;
+    let linked = false;
+    try {
+      linked = readLink(await store?.getMeta?.(SYNC_META)) != null;
+    } catch (_) {}
+    if (mine !== seq) return;
+    foot.hidden = !accountLineShown(accountsOpen(), linked);
+  }
+  return { el: box, refresh };
 }
 
 /* ── The foot line ────────────────────────────────────────────────── */

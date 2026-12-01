@@ -118,6 +118,8 @@ import { addKindGlyph, glyph } from "./glyphs.js";
 import { fillNoteWords } from "./note-words.js";
 import { undoEntry } from "./history.js";
 import { SETTINGS_EVENT, getSetting, setSetting } from "./note-settings.js";
+import { notebookEmpty } from "../../lib/desk-first-use.mjs";
+import { createFirstVisit } from "./first-use.js";
 import { canRevealFootnote, revealFootnote, unpinRecord } from "./pins.js";
 import { drawBookmarkLine, followBookmark, followsHere, stopFollowing } from "./bookmark-follow.js";
 import { followLinkButton, moveItHereButton } from "./bookmark-stop.js";
@@ -148,7 +150,8 @@ let seq = 0;
  *   ctx?: (() => object) | null,
  *   showInText?: { can(record: object): boolean, go(record: object): void } | null,
  *   openNotebook?: (() => void) | null, inPanel?: boolean,
- *   emptyAction?: { label: string, run: () => void, when?: (p: object | null) => boolean } | null }} options
+ *   emptyAction?: { label: string, run: () => void, when?: (p: object | null) => boolean } | null,
+ *   firstVisit?: { onMark: (trigger: HTMLElement) => void, onSheet: () => void, onTour: () => void } | null }} options
  *   `visible` says whether the tab can be seen, so a hidden one isn't drawn;
  *   `afterRender` lets the panel bring its foot up to date. `ctx` and
  *   `showInText` are what the change notice's card needs (and `ctx`, “Add
@@ -158,11 +161,13 @@ let seq = 0;
  *   the chapter in view (`follow` names it), headed "This chapter" with the
  *   whole notebook's count as a link; `emptyAction` is the one button under
  *   the line a chapter holding nothing shows ("Show me how"), where `when`
- *   allows it.
+ *   allows it. `firstVisit` (Study's) is Study's empty state (first-use.js,
+ *   `createFirstVisit`), drawn in place of the head and the empty line while
+ *   the notebook holds nothing (AC-01 to AC-05).
  * @returns {{ el: HTMLElement, render: (opts?: { focusIndex?: number | null }) => Promise<void>,
  *   follow: (passage: object) => void, destroy: () => void }}
  */
-export function createMineTab({ store, storeError, scope: pageScope = null, addAction = null, visible, afterRender = () => {}, onEdit = null, goHere = null, ctx = null, showInText = null, openNotebook = null, inPanel = false, emptyAction = null, readLines = readChapterLines }) {
+export function createMineTab({ store, storeError, scope: pageScope = null, addAction = null, visible, afterRender = () => {}, onEdit = null, goHere = null, ctx = null, showInText = null, openNotebook = null, inPanel = false, emptyAction = null, firstVisit = null, readLines = readChapterLines }) {
   const n = ++seq;
   // Which colour the list is narrowed to (null: everything), and the label
   // (an id; null: everything). Each tab's own, so two My Notes panes on /desk
@@ -237,6 +242,14 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
   if (addButton) {
     addButton.textContent = addAction.label;
     addButton.addEventListener("click", () => addAction.run(addButton));
+  }
+  // Study's empty state, first in the tab, shown only while the notebook
+  // holds nothing (render).
+  const headBox = el.querySelector(".desk-mine__head");
+  const welcome = firstVisit && store ? createFirstVisit({ store, id: `deskMineFirst${n}`, ...firstVisit }) : null;
+  if (welcome) {
+    welcome.el.hidden = true;
+    el.prepend(welcome.el);
   }
 
   // The tab's own list, not the pins' (also a .desk-list).
@@ -504,6 +517,9 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
       scope === "chapter" && pageScope ? await pageScope.load(store, following) : liveRecords(everyRecord),
     );
     if (seq !== renderSeq) return; // a newer render has started
+    // Study's empty state stands for the head and the empty line while the
+    // notebook holds nothing a reader made (AC-05).
+    const welcoming = Boolean(welcome) && notebookEmpty(everyRecord);
     // Pins have a group of their own, and a reading place another client kept
     // is not listed (E9: only what the reader marked); nor is a label, which
     // is not a mark at all (`listable`).
@@ -512,6 +528,11 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
     const allPins = marks.filter((r) => r.kind === "footnotePin");
     // The panel's head counts the whole notebook, as its link leads there.
     if (inPanel) drawHead(listable(withoutSheets(liveRecords(everyRecord))).length);
+    if (headBox) headBox.hidden = welcoming;
+    if (welcome) {
+      welcome.el.hidden = !welcoming;
+      if (welcoming) welcome.refresh();
+    }
 
     // The colours this list holds. A choice of colour that has left it (the
     // last of its highlights deleted, or the list changed to another scope)
@@ -561,7 +582,7 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
     markHere();
     pinBox.hidden = pins.length === 0;
     pinList.replaceChildren(...pins.map((r) => pinRowFor(r, notices.get(r.id), labelsById)));
-    empty.hidden = records.length > 0 || pins.length > 0;
+    empty.hidden = welcoming || records.length > 0 || pins.length > 0;
     empty.textContent =
       query.trim() || kindFilter
         ? "Nothing matches. Clear the search or a filter to see more."

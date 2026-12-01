@@ -9,7 +9,9 @@
 // a count of none, redrawn when the notebook changes, focus kept), the news
 // dot, folding (a menu open closes only when the fold changes), the foot's
 // two menus by keyboard and pointer, the stage badge (DESK_STAGE, and nothing
-// for an empty stage), the Notebook's foot line, and the tour's names. The
+// for an empty stage), the Notebook's foot line, Start here at its head
+// (NX-19, NX-20, standing aside while Notes' empty state shows), and the
+// tour's names. The
 // sidebar inside the page (its place in the frame, Fold sidebar's memory) is
 // test/desk-study-page-dom.test.js's.
 
@@ -613,6 +615,99 @@ test("the foot: New… and Help, the badge, then the Notebook's foot line, which
   assert.equal(none.el.querySelector(".desk-panel__foot").hidden, true);
   for (const k of ["notebook", "sheets", "collections"]) assert.equal(aside(none, k).textContent, "", `${k}: nothing counted`);
   none.destroy();
+});
+
+/* ── Start here at its head (NX-19, NX-20; Phase 13b) ────────────── */
+
+const DESK_TOUR = "lit-desk-page-tour";
+const startLine = (side) => side.el.querySelector(".desk-side__start");
+
+test("Start here heads the sidebar until Study's tour is taken, and its filled button starts the tour in place", async () => {
+  localStorage.removeItem(DESK_TOUR);
+  let tours = 0;
+  const side = await mount({ startTour: () => tours++ });
+  const start = startLine(side);
+  assert.equal(side.el.firstElementChild === start, true, "first in the sidebar, above the places");
+  assert.equal(start.hidden, false);
+  assert.equal(start.classList.contains("desk-start"), true, "the Notebook's line, drawn by first-use.js");
+  const take = start.querySelector(".desk-start__take");
+  assert.equal(take.textContent, "Take the tour");
+  assert.equal(take.classList.contains("kit-btn--filled"), true);
+  take.click();
+  assert.equal(tours, 1);
+  side.destroy();
+});
+
+test("Start here stands aside while the notebook holds nothing a reader made, and comes back with the first record", async () => {
+  localStorage.removeItem(DESK_TOUR);
+  resetDom("http://localhost/study/");
+  const store = fakeStore([
+    { id: "t1", kind: "trash", deletedAt: at, record: { id: "n0", kind: "note" }, created: at, modified: at },
+    { id: "p1", kind: "place", name: "", bookKey: "john", chapter: 3, verse: 1, created: at, modified: at },
+  ]);
+  const side = createSidebar({ store });
+  document.body.append(side.el);
+  side.placed();
+  await side.refresh();
+  assert.equal(startLine(side).hidden, true, "Notes' empty state offers the tour meanwhile (AC-01)");
+  store.records = RECORDS;
+  await side.refresh();
+  assert.equal(startLine(side).hidden, false);
+  store.records = [];
+  await side.refresh();
+  assert.equal(startLine(side).hidden, true);
+  side.destroy();
+});
+
+test("Start here goes once Study's tour is seen or declined, and the notebook tour's list says nothing about it", async () => {
+  localStorage.setItem("lit-desk-tour", JSON.stringify(["actions", "never"]));
+  localStorage.setItem(DESK_TOUR, JSON.stringify(["panes"]));
+  const seen = await mount();
+  assert.equal(startLine(seen).hidden, true);
+  seen.destroy();
+
+  localStorage.setItem(DESK_TOUR, JSON.stringify(["never"]));
+  const declined = await mount();
+  assert.equal(startLine(declined).hidden, true);
+  declined.destroy();
+
+  localStorage.removeItem(DESK_TOUR);
+  const fresh = await mount();
+  assert.equal(startLine(fresh).hidden, false, "the notebook tour taken and declined: Study's is still new");
+  fresh.destroy();
+  localStorage.removeItem("lit-desk-tour");
+});
+
+test("“I know my way around” writes Study's never marker, takes the line away, and hands focus to Help, where the tour stays", async () => {
+  localStorage.removeItem(DESK_TOUR);
+  localStorage.removeItem("lit-desk-tour");
+  const side = await mount();
+  startLine(side).querySelector(".desk-start__skip").click();
+  assert.deepEqual(JSON.parse(localStorage.getItem(DESK_TOUR)), ["never"]);
+  assert.equal(localStorage.getItem("lit-desk-tour"), null);
+  assert.equal(startLine(side).hidden, true);
+  assert.equal(document.activeElement === side.helpButton, true);
+  // Help's own "Start here" stays.
+  side.helpButton.click();
+  assert.deepEqual(lines(openMenus()[0]).map(label), ["Help for study tools", "Start here", FEEDBACK_LABEL]);
+  side.destroy();
+  localStorage.removeItem(DESK_TOUR);
+});
+
+test("with no notebook in this browser, Start here still offers the tour", async () => {
+  localStorage.removeItem(DESK_TOUR);
+  resetDom("http://localhost/study/");
+  const side = createSidebar({ store: null });
+  document.body.append(side.el);
+  await side.refresh();
+  assert.equal(startLine(side).hidden, false, "no Notes empty state stands for it, since Notes says why it keeps nothing");
+  side.destroy();
+});
+
+test("folded, the sidebar has no room for Start here (desk-frame.css)", async () => {
+  const { readFileSync } = await import("node:fs");
+  const css = readFileSync(new URL("../src/styles/desk-frame.css", import.meta.url), "utf8");
+  assert.match(css, /\.desk-side--folded \.desk-start\s*\{\s*display:\s*none;\s*\}/);
 });
 
 test("each part a tour points at has its name", async () => {

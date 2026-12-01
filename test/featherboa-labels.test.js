@@ -18,6 +18,14 @@ import { findLabels, withoutComments, RULES } from "./helpers/featherboa-labels.
  *  Conventions": the owner's text is reported, never changed). */
 const ALLOWED = [{ file: "src/pages/about.astro", why: "BVJ's own story, in the first person" }];
 
+/** Labels the record words with an article, against CT-05, by their exact
+ *  text: Study's empty state's ways to begin (AC-01, BVJ's yes of
+ *  2026-11-27), whose conflict with CT-05 is queued for BVJ. */
+const ALLOWED_TEXTS = [
+  { text: "Open a chapter and mark a verse", why: "AC-01's words for the empty state" },
+  { text: "Start a sheet from a template", why: "AC-01's words for the empty state" },
+];
+
 /** Files whose words wait for their surface's phase, by phase. */
 export const LATER = new Map([
   ["src/lib/desk-account-words.mjs", 13], // signing in and the account
@@ -32,13 +40,19 @@ export const LATER = new Map([
 ]);
 
 const allowed = (rel) => ALLOWED.some((a) => a.file === rel);
+const allowedText = (f) => ALLOWED_TEXTS.some((a) => a.text === f.text);
 
 test("no label breaks the rules outside the files a later phase renames", () => {
   const why = Object.fromEntries(RULES.map((r) => [r.id, r.why]));
   const bad = findLabels()
-    .filter((f) => !LATER.has(f.rel) && !allowed(f.rel))
+    .filter((f) => !LATER.has(f.rel) && !allowed(f.rel) && !allowedText(f))
     .map((f) => `${f.rel}:${f.line} “${f.text}”: ${why[f.rule]}`);
   assert.deepEqual(bad, [], `${bad.length} labels:\n${bad.join("\n")}`);
+});
+
+test("each label allowed by its text is still drawn (delete its entry from ALLOWED_TEXTS when it goes)", () => {
+  const texts = new Set(findLabels().map((f) => f.text));
+  assert.deepEqual(ALLOWED_TEXTS.filter((a) => !texts.has(a.text)).map((a) => a.text), []);
 });
 
 test("each file waiting for a later phase still has words to rename (the phase that renames them deletes its entry)", () => {

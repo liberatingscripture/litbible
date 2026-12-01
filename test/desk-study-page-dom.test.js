@@ -61,7 +61,7 @@ async function boot(url = "http://localhost/study/") {
 beforeEach(() => {
   localStorage.clear();
   sessionStorage.clear();
-  // No tour offer over the panes.
+  // Study's tour declined: no Start here at the sidebar's head (NX-20).
   localStorage.setItem("lit-desk-page-tour", JSON.stringify(["never"]));
   width = 1400;
 });
