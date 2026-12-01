@@ -118,7 +118,9 @@
                      #   (desk-inert); finding a pinned
                      #   footnote again (desk-footnotes); the notebook's
                      #   lists and files (desk-notebook, desk-export,
-                     #   desk-labels), the Notebook's place (desk-notebook-place)
+                     #   desk-labels), the Notebook's place (desk-notebook-place,
+                     #   and desk-list-filters, the filters a chapter's
+                     #   Notes shares with it)
                      #   and choosing rows, then acting (desk-choose,
                      #   and desk-list-choice, the commands of Study's
                      #   lists of sheets and collections),

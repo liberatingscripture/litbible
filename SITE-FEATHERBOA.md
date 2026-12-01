@@ -1931,6 +1931,14 @@ than the Notes tab on "Everything."
 - **A row carries only the reader's words**, with a small line under them:
   the kind, the date, and a bookmark's label chips.
 
+**Q414 adds an order and gives a chapter's Notes the menus** (BDR's E238;
+BVJ, 2026-12-01: “Add notes to go ahead with E234, E235, E236, E238,
+E240”): "Newest first" is the list's other order ("128 kept, newest
+first," one run of rows with no chapter names over them), and the Notes
+tab, which lists a chapter ("Study and its places"), has Kind ▾, Color ▾,
+Label ▾ (the labels on its bookmarks), and the order over the chapter's
+marks and pinned footnotes, kept for the visit, with no words field.
+
 ### Select, then act
 
 - Today every row carries Edit, Labels…, Collections…, and Delete. **Now
@@ -2408,7 +2416,8 @@ needs:
   Notebook ("All 128 in the Notebook"). "Everything" is the Notebook place,
   so in the table of /notebook's tools the list and its filters, Manage
   labels…, Print…, and "Changed since you marked it" go there, and the
-  Trash is the place above rather than a tab.
+  Trash is the place above rather than a tab. (Since Q414 the tab has the
+  list's menus over its chapter: "The list.")
 - **Every address keeps working but /desk**, now /study (above).
 - **The title row has no heading** ("The names").
 

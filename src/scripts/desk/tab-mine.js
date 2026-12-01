@@ -56,12 +56,17 @@
 // with their verses. Notes never sit beside a pane's text there. A
 // record's reference and words move the LIT pane to it (`goHere`).
 //
-// Nothing narrows the list (Featherboa's Checkpoint A, SITE-FEATHERBOA.md,
-// "Study and its places"; held since the audit at Checkpoint B): Notes lists
-// a chapter, and the whole notebook's words, Kind, Color, and Label filters,
-// and choosing rows to act on them, are the Notebook place's
-// (notebook-list.js). Labels (M8) are made there (Manage labels…) and put on
-// a bookmark there or with its row's "Label…".
+// The list narrows and orders as the Notebook place's does (BDR's E238;
+// BVJ, 2026-12-01, Q414, which ends Checkpoint B's "nothing narrows it" for
+// these menus): a row of Kind ▾, Color ▾ (with highlights), Label ▾ (with
+// labeled bookmarks here), and the order, "Bible order ▾" or "Newest first
+// ▾" (list-menus.js, the place's own menus), over the chapter's marks, its
+// pinned footnotes included. They are kept in memory, so they hold as the
+// chapter in view changes, and the row shows while the list holds two marks,
+// or one with a filter on. The whole notebook's words filter and choosing rows
+// to act on them stay the place's (notebook-list.js); labels (M8) are made
+// there (Manage labels…) and put on a bookmark there, in its window, or with
+// its row's "Label…".
 //
 // This is also what "What I've kept" was (E17, BVJ, 2026-11-02; the notebook
 // page's list until Featherboa's Phase 10): a count in words, and the list
@@ -87,17 +92,31 @@ import { canEdit } from "../../lib/desk-records.mjs";
 import { isFollowing } from "../../lib/desk-bookmarks.mjs";
 import { labelMap, shownLabels, takesLabels } from "../../lib/desk-labels.mjs";
 import {
+  BIBLE_ORDER,
   LIST_PAGE_SIZE,
+  NEWEST_FIRST,
   chapterKeysOf,
   describeCounts,
   followTarget,
   groupRecords,
   listable,
   moreRowsText,
+  newestFirst,
   pageRows,
   pagedEntries,
   withoutSheets,
 } from "../../lib/desk-notebook.mjs";
+import {
+  NO_FILTERS,
+  chooseFilter,
+  colorChoices,
+  emptyWords,
+  filtering,
+  kindChoices,
+  labelChoices,
+  labelsHere,
+  narrow,
+} from "../../lib/desk-list-filters.mjs";
 import { passageLabel } from "../../lib/desk-passage.mjs";
 import {
   kindName,
@@ -124,6 +143,7 @@ import { followLinkButton, moveItHereButton } from "./bookmark-stop.js";
 import { showUndo } from "./undo-bar.js";
 import { colorOf, highlightedWords, keepLines, nameOf, readChapterLines } from "./record-words.js";
 import { scroller } from "./dom.js";
+import { drawFilterButton, drawSortButton, listMenuButton, openListMenu, sortChoices } from "./list-menus.js";
 
 // A note's caret in the list: down to show the rest, turned up while open.
 const ICON_CARET = icon("down", { size: 16 });
@@ -187,6 +207,7 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
       </label>
     </div>` : ""}
     ${addAction && store ? `<button type="button" class="desk-mine__add"></button>` : ""}
+    <div class="desk-nb__filters desk-mine__filters" role="group" aria-label="Filter and sort" hidden></div>
     <p class="desk-mine__whatsnew" hidden><a href="/study/?notebook#whats-new"></a></p>
     <p class="desk-mine__changed" hidden></p>
     <p class="sr-only" role="status" data-mine-status></p>
@@ -265,12 +286,28 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
       statusEl.textContent = text;
     }, 600);
   };
-  /** Redraw after the reader chose the list's scope, and say what it holds. */
+  /** Redraw after the reader chose the list's scope, a filter or an order, and say what it holds. */
   const refilter = () => {
     speak = true;
     revealed = LIST_PAGE_SIZE; // a new scope starts at the first page again
-    render();
+    return render();
   };
+
+  // The row over the list (Q414): Kind ▾, Color ▾, Label ▾, and the order,
+  // each a menu (list-menus.js). What they choose holds for the visit.
+  const filtersBox = el.querySelector(".desk-mine__filters");
+  const kindButton = listMenuButton("kind", "Kind", (b) => openFilterMenu("kind", b));
+  const colorButton = listMenuButton("color", "Color", (b) => openFilterMenu("color", b));
+  const labelButton = listMenuButton("labelId", "Label", (b) => openFilterMenu("labelId", b));
+  const sortButton = listMenuButton("sort", "Sort", (b) => openSortMenu(b));
+  filtersBox.append(kindButton, colorButton, labelButton, sortButton);
+  let filters = { ...NO_FILTERS };
+  let sort = BIBLE_ORDER;
+  let menu = null; // the open menu's handle, with its button
+  // What the last drawing listed, for the menus' choices and counts.
+  let lastMarks = [];
+  let lastEvery = [];
+  let lastLabels = new Map();
   // The rows of the list; headings sit among them.
   const rowsOf = () => list.querySelectorAll(":scope > .desk-item");
   const rowOf = (id) => list.querySelector(`:scope > .desk-item[data-id="${CSS.escape(id)}"]`);
@@ -290,6 +327,7 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
   }
 
   let shown = []; // the records the list shows now, in its order
+  let inBible = []; // the same in Bible order, which /desk's follow reads (Q414)
   let revealed = LIST_PAGE_SIZE; // how many rows the reader has asked to see (LG8-2)
   let lastKeys = null; // the chapters the last list's records sit on, for onDeskChapters
   let followedOnce = false;
@@ -326,7 +364,7 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
     }
     markHere();
     if (!p?.bookKey || !list.isConnected) return;
-    const hit = followTarget(shown, p);
+    const hit = followTarget(inBible, p);
     if (hit) reveal(hit.record);
     const row = hit ? rowOf(hit.record.id) : null;
     const box = row ? scroller(el) : null;
@@ -348,7 +386,7 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
       return;
     }
     for (const row of list.querySelectorAll('[aria-current="location"]')) row.removeAttribute("aria-current");
-    const hit = following?.bookKey ? followTarget(shown, following) : null;
+    const hit = following?.bookKey ? followTarget(inBible, following) : null;
     if (hit?.here) rowOf(hit.record.id)?.setAttribute("aria-current", "location");
     const label =
       following?.bookKey && following.chapter ? passageLabel({ bookKey: following.bookKey, chapter: following.chapter }) : "";
@@ -433,6 +471,7 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
       hereLine.hidden = true;
       pinBox.hidden = true;
       changed.hidden = true;
+      filtersBox.hidden = true;
       if (allLink) allLink.hidden = true;
       if (howButton) howButton.hidden = true;
       empty.hidden = false;
@@ -456,8 +495,18 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
     // is not listed (E9: only what the reader marked); nor is a label, which
     // is not a mark at all (`listable`).
     const marks = listable(everything);
-    const records = marks.filter((r) => r.kind !== "footnotePin");
-    const pins = marks.filter((r) => r.kind === "footnotePin");
+    const labelsById = labelMap(everyRecord);
+    // A label deleted meanwhile filters nothing.
+    if (filters.labelId && !labelsById.has(filters.labelId)) filters = { ...filters, labelId: null };
+    lastMarks = marks;
+    lastEvery = everyRecord;
+    lastLabels = labelsById;
+    // What the filters leave (Q414): the list's rows, and its pinned
+    // footnotes, in the order chosen.
+    const kept = narrow(marks, filters, labelsById);
+    const records = kept.filter((r) => r.kind !== "footnotePin");
+    const pinsKept = kept.filter((r) => r.kind === "footnotePin");
+    const pins = sort === NEWEST_FIRST ? newestFirst(pinsKept) : groupRecords(pinsKept).pins;
     // The panel's head counts the whole notebook, as its link leads there.
     if (inPanel) drawHead(listable(withoutSheets(liveRecords(everyRecord))).length, marks.length);
     if (headBox) headBox.hidden = welcoming;
@@ -466,26 +515,28 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
       if (welcoming) welcome.refresh();
     }
 
-    const labelsById = labelMap(everyRecord);
     const notices = store && ctx ? noticesFor([...records, ...pins]) : new Map();
     drawChanged([...records, ...pins], notices);
     drawCount(records);
+    drawFilters(marks, everyRecord, labelsById, welcoming);
     linksLine.hidden = inPanel;
 
     // In Bible order, under a heading for each chapter once there is more
-    // than one place to tell apart.
+    // than one place to tell apart; newest first, one run of rows (Q414).
     const groups = groupRecords(records);
-    const sections = [];
+    const bible = [];
     for (const book of groups.books) {
-      for (const chapter of book.chapters) sections.push({ title: chapter.label, records: chapter.records });
+      for (const chapter of book.chapters) bible.push({ title: chapter.label, records: chapter.records });
     }
-    if (groups.glossary.length) sections.push({ title: "Notes on glossary entries", records: groups.glossary });
-    if (groups.articles.length) sections.push({ title: "Notes on articles", records: groups.articles });
-    if (groups.other.length) sections.push({ title: "Other items", records: groups.other });
+    if (groups.glossary.length) bible.push({ title: "Notes on glossary entries", records: groups.glossary });
+    if (groups.articles.length) bible.push({ title: "Notes on articles", records: groups.articles });
+    if (groups.other.length) bible.push({ title: "Other items", records: groups.other });
+    const sections = sort === NEWEST_FIRST ? (records.length ? [{ title: "Newest first", records: newestFirst(records) }] : []) : bible;
     // Only the first page of rows is drawn, then "Show N more" (LG8-2); the
     // count and `shown` still cover the whole list.
     shown = sections.flatMap((section) => section.records);
-    lastKeys = chapterKeysOf([...records, ...pins]);
+    inBible = bible.flatMap((section) => section.records);
+    lastKeys = chapterKeysOf(marks);
     paint = { sections, notices, labelsById, entries: [], rows: 0 };
     list.replaceChildren();
     drawMore(false);
@@ -494,17 +545,21 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
     const letters = pinLetters(pins);
     pinList.replaceChildren(...pins.map((r) => pinRowFor(r, notices.get(r.id), labelsById, letters.get(r.id) ?? null)));
     empty.hidden = welcoming || records.length > 0 || pins.length > 0;
-    empty.textContent =
-      scope === "chapter"
+    // The filters left nothing of a list that holds something (Q414).
+    const narrowedAway = marks.length > 0 && filtering(filters);
+    empty.textContent = narrowedAway
+      ? emptyWords(marks.length, { words: false })
+      : scope === "chapter"
         ? typeof pageScope.empty === "function" ? pageScope.empty(following) : pageScope.empty
         : "Nothing kept yet. On a chapter, select a verse number and choose “Note,” “Highlight,” or “Bookmark.”";
     // "Show me how" (NX-13): only under the chapter's own empty line.
     if (howButton) {
-      howButton.hidden = empty.hidden || scope !== "chapter" || (emptyAction.when ? !emptyAction.when(following) : false);
+      howButton.hidden = empty.hidden || narrowedAway || scope !== "chapter" || (emptyAction.when ? !emptyAction.when(following) : false);
     }
     if (speak) {
       speak = false;
-      tell(countLine.hidden ? (empty.hidden ? "" : empty.textContent) : countLine.textContent);
+      // Pinned footnotes alone have no count line: say theirs.
+      tell(!countLine.hidden ? countLine.textContent : pins.length ? `${describeCounts(pins)}.` : empty.hidden ? "" : empty.textContent);
     }
     // A save that redrew the list took the button the open Label… popover
     // belongs to; point it at the one that replaced it, so closing it returns
@@ -546,6 +601,101 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
   function drawCount(all) {
     countLine.hidden = all.length === 0;
     if (all.length) countLine.textContent = `${describeCounts(all)}.`;
+  }
+
+  /**
+   * The row of menus (Q414), shown while the list holds two marks, or one
+   * with a filter on: Kind ▾ always, Color ▾ with highlights here, Label ▾
+   * with labeled bookmarks here, and the order. A menu whose choice is in
+   * force shows while it is, so it can be cleared.
+   */
+  function drawFilters(marks, every, labelsById, welcoming) {
+    const show = Boolean(store) && !welcoming && (marks.length > 1 || (marks.length > 0 && filtering(filters)));
+    filtersBox.hidden = !show;
+    if (!show) return;
+    drawFilterButton(kindButton, kindChoices(marks, filters, labelsById), filters.kind);
+    colorButton.hidden = !filters.color && !marks.some((r) => r.kind === "highlight");
+    if (!colorButton.hidden) drawFilterButton(colorButton, colorChoices(marks, filters, labelsById), filters.color);
+    const labels = labelMenu(marks, every, labelsById);
+    labelButton.hidden = labels.length < 2;
+    if (!labelButton.hidden) drawFilterButton(labelButton, labels, filters.labelId);
+    drawSortButton(sortButton, sort);
+  }
+
+  /** Label ▾'s choices: the labels on the bookmarks listed, and the one chosen. */
+  function labelMenu(marks, every, labelsById) {
+    const here = labelsHere(marks, labelsById);
+    if (filters.labelId) here.add(filters.labelId);
+    return labelChoices(every, marks, filters, labelsById).filter((c) => c.value === null || here.has(c.value));
+  }
+
+  /** Close the open menu; true when it was `button`'s, which a second press only closes. */
+  function closeMenu(button) {
+    if (!menu) return false;
+    const same = menu.button === button;
+    menu.close(same);
+    return same;
+  }
+
+  /**
+   * After a pick, focus stays on its button, unless the redraw took the button
+   * or the row away (clearing the last filter on a chapter of one mark, or the
+   * color filter where nothing here is highlighted): then it goes to Kind ▾,
+   * else to the list's first row.
+   */
+  async function afterPick(button) {
+    button.focus();
+    await refilter();
+    if (filtersBox.hidden) {
+      (list.querySelector("a.desk-item__ref, .desk-item__delete") ?? pinList.querySelector("a.desk-item__ref, .desk-item__unpin"))?.focus();
+    } else if (button.hidden) {
+      kindButton.focus();
+    }
+  }
+
+  function openFilterMenu(key, button) {
+    if (closeMenu(button)) return;
+    const choices =
+      key === "kind"
+        ? kindChoices(lastMarks, filters, lastLabels)
+        : key === "color"
+          ? colorChoices(lastMarks, filters, lastLabels)
+          : labelMenu(lastMarks, lastEvery, lastLabels);
+    const handle = openListMenu({
+      button,
+      id: `deskMineFilter${n}-${key}`,
+      choices,
+      value: filters[key] ?? null,
+      onPick: (value) => {
+        filters = chooseFilter(filters, key, value);
+        afterPick(button);
+      },
+      onClose: (close) => {
+        if (menu?.close === close) menu = null;
+      },
+    });
+    menu = { ...handle, button };
+  }
+
+  /** The order's menu (Q414): what is filtered stays so, in the new order. */
+  function openSortMenu(button) {
+    if (closeMenu(button)) return;
+    const handle = openListMenu({
+      button,
+      id: `deskMineSort${n}`,
+      choices: sortChoices(),
+      value: sort,
+      onPick: (value) => {
+        if (value && value !== sort) {
+          sort = value;
+          afterPick(button);
+        } else button.focus();
+      },
+      onClose: (close) => {
+        if (menu?.close === close) menu = null;
+      },
+    });
+    menu = { ...handle, button };
   }
 
   /**
@@ -992,6 +1142,7 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
   function destroy() {
     document.removeEventListener(SETTINGS_EVENT, markCut);
     window.clearTimeout(statusTimer);
+    menu?.close(false);
   }
 
   /**

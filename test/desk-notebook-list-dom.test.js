@@ -265,6 +265,62 @@ test("each filter is a menu of its choices with their counts, and a pick narrows
   assert.equal(kind.getAttribute("aria-label"), null);
 });
 
+test("the order is a menu, Bible order or Newest first; newest first is one run by when each was kept, filtered as chosen, and prints so (Q414)", async () => {
+  const days = { n1: "11-05", b1: "11-04", h1: "11-03", p1: "11-02", n2: "11-01", b2: "10-30", h2: "10-25", n3: "10-20" };
+  const { el } = await openList(notebook().map((r) => (days[r.id] ? { ...r, created: `2026-${days[r.id]}T12:00:00.000Z` } : r)));
+  const sort = el.querySelector("[data-sort]");
+  const listbox = el.querySelector('[role="listbox"]');
+  assert.equal(sort.querySelector("span").textContent, "Bible order");
+  assert.equal(sort.getAttribute("aria-label"), "Sort: Bible order");
+  assert.equal(listbox.getAttribute("aria-label"), "Kept, in Bible order");
+  click(sort);
+  const lines = [...menuOf(sort).querySelectorAll('[role="menuitemradio"]')];
+  assert.deepEqual(lines.map((l) => l.querySelector(".desk-title__label").textContent), ["Bible order", "Newest first"]);
+  assert.equal(document.activeElement, lines[0], "focus starts on the order in force");
+  click(lines[1]);
+  assert.deepEqual(ids(el), ["n1", "b1", "h1", "p1", "n2", "b2", "h2", "n3"]);
+  assert.equal(el.querySelectorAll(".desk-nb__heading").length, 0, "no chapter names over the rows");
+  assert.equal(countText(el), "8 kept, newest first");
+  assert.equal(sort.getAttribute("aria-label"), "Sort: Newest first");
+  assert.equal(listbox.getAttribute("aria-label"), "Kept, newest first");
+  assert.equal(document.activeElement, sort);
+
+  // It prints as it shows: one run, no chapter names, the order in its count.
+  let paper = null;
+  const realPrint = window.print;
+  window.print = () => {
+    const p = document.querySelector(".desk-nb-print");
+    paper = {
+      count: p.querySelector(".desk-nb-print__count").textContent,
+      headings: p.querySelectorAll(".desk-nb-print__heading").length,
+      rows: [...p.querySelectorAll("[data-id]")].map((r) => r.dataset.id),
+    };
+  };
+  try {
+    const more = el.querySelector(".desk-nb__more");
+    click(more);
+    click([...menuOf(more).querySelectorAll('[role="menuitem"]')].find((l) => l.textContent === "Print…"));
+    for (let i = 0; i < 100 && !paper; i++) await settle(10);
+    assert.ok(paper, "it printed");
+    assert.equal(paper.count, "8 kept, newest first");
+    assert.equal(paper.headings, 0);
+    assert.deepEqual(paper.rows, ["n1", "b1", "h1", "p1", "n2", "b2", "h2", "n3"]);
+    window.dispatchEvent(new window.Event("afterprint"));
+  } finally {
+    window.print = realPrint;
+  }
+
+  const kind = el.querySelector('[data-filter="kind"]');
+  click(kind);
+  click([...menuOf(kind).querySelectorAll('[role="menuitemradio"]')].find((l) => l.querySelector(".desk-title__label").textContent === "Notes"));
+  assert.deepEqual(ids(el), ["n1", "n2", "n3"], "a filter keeps the order");
+  assert.equal(countText(el), "3 of 8 kept, newest first");
+  click(sort);
+  click(menuOf(sort).querySelector('[role="menuitemradio"]'));
+  assert.deepEqual(ids(el), ["n3", "n1", "n2"], "Bible order puts the names back");
+  assert.deepEqual([...el.querySelectorAll(".desk-nb__heading")].map((h) => h.textContent), ["Matthew 5", "John 3", "Romans 8"]);
+});
+
 test("the words field filters after a pause, and the browser's own clear clears at once (LV3-1)", async () => {
   const { el } = await openList();
   const field = el.querySelector(".desk-nb__field");

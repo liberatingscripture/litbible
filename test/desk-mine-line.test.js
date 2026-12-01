@@ -1,8 +1,8 @@
-// Notes (tab-mine.js, the Notebook panel's tab and Study's Notes tab) lists a chapter, and nothing
-// narrows it: the search, Show, and the color and label choices are the Notebook place's
-// (notebook-list.js; Featherboa's Checkpoint A, built at Checkpoint B), and E176's "Add these N to a
-// collection…", which followed the search and the label filter, went with them (the Notebook's Ctrl+A
-// and "Add to collection…" do it there). What stays is the line under the count: a link to the
+// Notes (tab-mine.js, the Notebook panel's tab and Study's Notes tab) lists a chapter, narrowed and
+// ordered only by its menus since Q414 (BDR's E238; test/desk-mine-filters.test.js): the words field
+// and choosing rows stay the Notebook place's (notebook-list.js; Featherboa's Checkpoint A, built at
+// Checkpoint B), and E176's "Add these N to a collection…", which followed the search and the label
+// filter, went with them (the Notebook's Ctrl+A and "Add to collection…" do it there). What stays is the line under the count: a link to the
 // Notebook, whose place in Study (Phase 10) a plain press opens in place on /study. A row's own
 // buttons say "Label…" and "Add to collection…", as the Notebook's commands do. Driven over the real
 // store on fake-indexeddb.
@@ -106,16 +106,19 @@ test("in Study a plain press opens the Notebook's place here, and a modified one
 });
 
 for (const inPanel of [false, true]) {
-  test(`nothing narrows the list${inPanel ? " in the panel" : ""}: no search, no Show, no color or label choices, no Add these N`, async () => {
+  test(`only its menus narrow the list${inPanel ? " in the panel" : ""}: no words field, no swatch or label button, no Add these N (Q414)`, async () => {
     const { tab } = await openTab({ inPanel });
     // Every row is listed: three bookmarks, the note, and the highlight.
     assert.equal(tab.el.querySelectorAll(".desk-item").length, 5);
     assert.deepEqual(
       [...tab.el.querySelectorAll("input, select, textarea")].map((f) => f.type || f.tagName),
       [],
-      "no field of any kind",
+      "no field of any kind: the words filter is the Notebook's",
     );
     assert.ok(!tab.el.querySelector('[role="search"]'));
+    const menus = [...tab.el.querySelectorAll(".desk-mine__filters button")].filter((b) => !b.hidden);
+    assert.deepEqual(menus.map((b) => b.querySelector("span").textContent), ["Kind", "Color", "Label", "Bible order"]);
+    assert.ok(menus.every((b) => b.getAttribute("aria-haspopup") === "menu"), "each a menu, whose choices are its own");
     assert.ok(!tab.el.querySelector("[data-choice]"), "no All, color, or label choice");
     assert.ok(!tab.el.querySelector("button.desk-swatch"), "a highlight's color is words, never a button");
     assert.ok(!buttonTexts(tab).includes("Advent"), "a label is no button");

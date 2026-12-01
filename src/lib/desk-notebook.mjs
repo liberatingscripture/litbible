@@ -73,6 +73,39 @@ const byPlace = (a, b) =>
 
 const byCreated = (a, b) => String(a.created).localeCompare(String(b.created)) || (a.id < b.id ? -1 : 1);
 
+/* ── The order a list is in ──────────────────────────────────────────── */
+
+/**
+ * The two orders a list of what is kept takes (BDR's E238, BVJ 2026-12-01;
+ * Q414): Bible order, under each chapter's name, or newest first by when each
+ * was kept, one run of rows with no names over it, as /search's sort has its
+ * books' names in Bible order only. `line` is how a count says it ("128
+ * kept, newest first"). The Notebook place and a chapter's Notes both offer
+ * them; neither is stored.
+ */
+export const BIBLE_ORDER = "bible";
+export const NEWEST_FIRST = "newest";
+export const SORTS = Object.freeze([
+  Object.freeze({ value: BIBLE_ORDER, label: "Bible order", line: "in Bible order" }),
+  Object.freeze({ value: NEWEST_FIRST, label: "Newest first", line: "newest first" }),
+]);
+
+// When a record was kept, as a number, so a `created` written with an offset
+// or without its milliseconds (another client's) sorts by the moment it names.
+const keptAt = (r) => {
+  const t = Date.parse(r?.created ?? "");
+  return Number.isFinite(t) ? t : -Infinity;
+};
+
+/**
+ * `records` newest first, by when each was kept (`created`); one with no time
+ * last, and a tie (two kept in one write) in Bible order, then by id, so the
+ * order never changes between two drawings.
+ */
+export function newestFirst(records) {
+  return [...records].sort((a, b) => keptAt(b) - keptAt(a) || byPlace(a, b) || (a.id === b.id ? 0 : String(a.id) < String(b.id) ? -1 : 1));
+}
+
 /** Filter choices, in the order they are offered. */
 export const KIND_CHOICES = Object.freeze([
   { value: "note", plural: "Notes", one: "note", many: "notes" },
@@ -112,6 +145,11 @@ const BOOKMARK_SPLITS = Object.freeze([
   { value: BOOKMARK_MOVES, plural: "Bookmarks that move" },
   { value: BOOKMARK_STAYS, plural: "Bookmarks that stay put" },
 ]);
+
+/** A Kind ▾ choice's words ("Notes," "Bookmarks that move"), or null for a kind it never offers. */
+export function kindPlural(value) {
+  return (KIND_CHOICES.find((k) => k.value === value) ?? BOOKMARK_SPLITS.find((k) => k.value === value))?.plural ?? null;
+}
 
 /** Which of the filter's kinds have at least one record. */
 export function kindsPresent(records) {

@@ -13,13 +13,16 @@
 //   collection… and Label… move into More (ST-76, `foldRow`).
 // - **The filter row**: a field that filters by words, Kind ▾, Color ▾ (with
 //   highlights) and Label ▾ (with labels), each a menu of choices with their
-//   counts, and Manage labels… (manage-labels.js).
+//   counts, the order, "Bible order ▾" or "Newest first ▾" (BDR's E238, Q414),
+//   and Manage labels… (manage-labels.js). The menus are list-menus.js's,
+//   which a chapter's Notes shares.
 // - **"Changed since you marked it: 3 · Show"**, while publishes have touched
 //   the reader's verses since each was marked (NB-16): Show narrows the list
 //   to them and counts as looking, which takes the sidebar's dot away. Each
 //   such row says "Text changed Nov 1," a link to that release note (NB-17).
 // - **The rows**, a listbox of options under each chapter's name, in Bible
-//   order: the reader's words (a highlight's are the words it marks), then a
+//   order, or newest first with no names over them (`headed`): the reader's
+//   words (a highlight's are the words it marks), then a
 //   small line, the reference, the kind, the day it was kept, a bookmark's
 //   labels. Rows page by 200 (LG8-2).
 //
@@ -40,7 +43,7 @@
 import { icon } from "../../lib/icons.mjs";
 import { NOTHING, chooseAll, chooseRow, chosenWords, focusAfter, keepChosen } from "../../lib/desk-choose.mjs";
 import { labelMap, liveLabels, shownLabels } from "../../lib/desk-labels.mjs";
-import { LIST_PAGE_SIZE, moreRowsText, pageRows, pagedEntries } from "../../lib/desk-notebook.mjs";
+import { BIBLE_ORDER, LIST_PAGE_SIZE, SORTS, moreRowsText, pageRows, pagedEntries } from "../../lib/desk-notebook.mjs";
 import {
   COMMANDS,
   NO_FILTERS,
@@ -55,12 +58,12 @@ import {
   deleteWords,
   emptyWords,
   foldRow,
+  headed,
   keptDay,
   keptLine,
   kindChoices,
   kindWords,
   labelChoices,
-  menuWords,
   narrow,
   notebookAnchor,
   notebookRecords,
@@ -80,6 +83,7 @@ import { make } from "./dom.js";
 import { glyph, newTabMark } from "./glyphs.js";
 import { undoEntry } from "./history.js";
 import { openLabelsPopover } from "./labels-ui.js";
+import { drawFilterButton, drawSortButton, listMenuButton, openListMenu, sortChoices } from "./list-menus.js";
 import { openManageLabels } from "./manage-labels.js";
 import { openNoteEditor } from "./note-editor.js";
 import { fillNoteWords } from "./note-words.js";
@@ -164,24 +168,17 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
   field.placeholder = "Filter by words";
   field.autocomplete = "off";
   field.setAttribute("aria-label", "Filter by words");
-  const menuButton = (key, name) => {
-    const b = make("button", "kit-btn kit-btn--plain desk-nb__menu");
-    b.type = "button";
-    b.dataset.filter = key;
-    b.dataset.name = name;
-    b.setAttribute("aria-haspopup", "menu");
-    b.setAttribute("aria-expanded", "false");
-    b.addEventListener("click", () => openFilterMenu(key, b));
-    return b;
-  };
+  const menuButton = (key, name) => listMenuButton(key, name, (b) => openFilterMenu(key, b));
   const kindButton = menuButton("kind", "Kind");
   const colorButton = menuButton("color", "Color");
   const labelButton = menuButton("labelId", "Label");
+  // The order (Q414): Bible order under each chapter's name, or newest first.
+  const sortButton = listMenuButton("sort", "Sort", (b) => openSortMenu(b));
   const manage = make("button", "kit-btn kit-btn--plain desk-nb__manage", "Manage labels…");
   manage.type = "button";
   manage.setAttribute("aria-haspopup", "dialog");
   manage.addEventListener("click", () => openManageLabels({ store, ctx, trigger: manage, announce }));
-  filtersBox.append(field, kindButton, colorButton, labelButton, manage);
+  filtersBox.append(field, kindButton, colorButton, labelButton, sortButton, manage);
 
   /* ── "Changed since you marked it" ── */
   const notice = make("p", "desk-nb__notice");
@@ -197,7 +194,6 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
   const list = make("div", "desk-nb__list");
   list.setAttribute("role", "listbox");
   list.setAttribute("aria-multiselectable", "true");
-  list.setAttribute("aria-label", "Kept, in Bible order");
   const empty = make("p", "desk-nb__empty");
   empty.hidden = true;
   const moreRows = make("button", "kit-btn kit-btn--plain desk-nb__more-rows");
@@ -217,6 +213,7 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
   let entries = null; // the release notes, once read
   let fresh = false; // something changed since the reader last looked
   let filters = { ...NO_FILTERS };
+  let sort = BIBLE_ORDER; // the rows' order, for the visit (Q414)
   let choice = NOTHING;
   let focusId = null; // the row the keyboard is on
   let revealed = LIST_PAGE_SIZE;
@@ -301,7 +298,8 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
     if (filters.changed && !changed.size) filters = { ...filters, changed: false };
     if (filters.labelId && !labelsById.has(filters.labelId)) filters = { ...filters, labelId: null };
     shown = narrow(all, filters, labelsById, changed);
-    const sections = notebookSections(shown);
+    const sections = notebookSections(shown, sort);
+    list.setAttribute("aria-label", `Kept, ${(SORTS.find((s) => s.value === sort) ?? SORTS[0]).line}`);
     order = sections.flatMap((s) => s.records.map((r) => r.id));
     choice = keepChosen(choice, order);
     drawFilters();
@@ -312,20 +310,14 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
 
   function drawFilters() {
     filtersBox.hidden = all.length === 0;
-    const label = (b, choices, value) => {
-      const words = menuWords(b.dataset.name, choices, value);
-      b.replaceChildren(make("span", null, words));
-      b.insertAdjacentHTML("beforeend", icon("down", { size: 16 }));
-      if (value) b.setAttribute("aria-label", `${b.dataset.name}: ${words}`);
-      else b.removeAttribute("aria-label");
-    };
-    label(kindButton, kindChoices(all, filters, labelsById, changed), filters.kind);
+    drawFilterButton(kindButton, kindChoices(all, filters, labelsById, changed), filters.kind);
     const hasHighlights = all.some((r) => r.kind === "highlight");
     colorButton.hidden = !hasHighlights;
-    if (hasHighlights) label(colorButton, colorChoices(all, filters, labelsById, changed), filters.color);
+    if (hasHighlights) drawFilterButton(colorButton, colorChoices(all, filters, labelsById, changed), filters.color);
     const hasLabels = liveLabels(records).length > 0;
     labelButton.hidden = !hasLabels;
-    if (hasLabels) label(labelButton, labelChoices(records, all, filters, labelsById, changed), filters.labelId);
+    if (hasLabels) drawFilterButton(labelButton, labelChoices(records, all, filters, labelsById, changed), filters.labelId);
+    drawSortButton(sortButton, sort);
   }
 
   function drawNotice() {
@@ -343,7 +335,7 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
     const { shown: drawn, left, next } = pageRows(order.length, revealed);
     const out = [];
     let group = null;
-    for (const entry of pagedEntries(sections, drawn, { headings: true })) {
+    for (const entry of pagedEntries(sections, drawn, { headings: headed(sort) })) {
       if (entry.type === "heading") {
         const section = make("div", "desk-nb__section");
         section.setAttribute("role", "presentation");
@@ -361,8 +353,11 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
         group.setAttribute("aria-labelledby", title.id);
         section.append(title, group);
         out.push(section);
-      } else {
+      } else if (group) {
         group.append(rowFor(entry.record));
+      } else {
+        // Newest first: the rows stand in the list itself, with no name over them.
+        out.push(rowFor(entry.record));
       }
     }
     list.replaceChildren(...out);
@@ -452,7 +447,7 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
     const on = new Set(choice.chosen);
     for (const row of rows()) row.setAttribute("aria-selected", String(on.has(row.dataset.id)));
     const chosen = chosenRecords();
-    count.textContent = chosen.length ? chosenWords(chosen.length) : keptLine(shown.length, all.length);
+    count.textContent = chosen.length ? chosenWords(chosen.length) : keptLine(shown.length, all.length, sort);
     commandsBox.hidden = chosen.length === 0;
     for (const c of commandsFor(chosen)) {
       const b = commandButtons.get(c.key);
@@ -701,16 +696,38 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
         : key === "color"
           ? colorChoices(all, filters, labelsById, changed)
           : labelChoices(records, all, filters, labelsById, changed);
-    const value = filters[key] ?? null;
-    const handle = openButtonMenu({
+    const handle = openListMenu({
       button,
       id: `deskNbFilter${n}-${key}`,
-      label: button.dataset.name,
-      items: choices.map((c) => ({ label: c.label, type: c.value ?? "", checked: (c.value ?? null) === value, count: c.count })),
-      onPick: (type) => {
-        filters = chooseFilter(filters, key, type || null);
+      choices,
+      value: filters[key] ?? null,
+      onPick: (value) => {
+        filters = chooseFilter(filters, key, value);
         revealed = LIST_PAGE_SIZE;
         draw();
+        button.focus();
+      },
+      onClose: (close) => {
+        if (menu?.close === close) menu = null;
+      },
+    });
+    menu = { ...handle, button };
+  }
+
+  /** The order's menu (Q414): what is chosen stays chosen, in the new order. */
+  function openSortMenu(button) {
+    if (closeMenu(button)) return;
+    const handle = openListMenu({
+      button,
+      id: `deskNbSort${n}`,
+      choices: sortChoices(),
+      value: sort,
+      onPick: (value) => {
+        if (value && value !== sort) {
+          sort = value;
+          revealed = LIST_PAGE_SIZE;
+          draw();
+        }
         button.focus();
       },
       onClose: (close) => {
@@ -766,10 +783,12 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
         build: async () => {
           const paper = make("div", "desk-nb-print");
           paper.setAttribute("aria-hidden", "true");
-          paper.append(make("h1", "desk-nb-print__title", "Notebook"), make("p", "desk-nb-print__count", keptLine(shown.length, all.length)));
-          for (const s of notebookSections(shown)) {
+          paper.append(make("h1", "desk-nb-print__title", "Notebook"), make("p", "desk-nb-print__count", keptLine(shown.length, all.length, sort)));
+          for (const s of notebookSections(shown, sort)) {
             const section = make("section", "desk-nb-print__section");
-            section.append(make("h2", "desk-nb-print__heading", s.title), ...s.records.map(rowFor));
+            // Newest first prints as it shows: one run of rows, no name over them.
+            if (headed(sort)) section.append(make("h2", "desk-nb-print__heading", s.title));
+            section.append(...s.records.map(rowFor));
             paper.append(section);
           }
           document.body.append(paper);

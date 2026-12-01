@@ -39,7 +39,10 @@ import {
   notebookAnchor,
   notebookRecords,
   notebookSections,
+  headed,
+  labelsHere,
 } from "../src/lib/desk-notebook-place.mjs";
+import { SORTS, newestFirst } from "../src/lib/desk-notebook.mjs";
 import { TRASH_DAYS } from "../src/lib/desk-records.mjs";
 
 const at = "2026-08-01T12:00:00.000Z";
@@ -84,6 +87,66 @@ test("“128 kept, in Bible order” heads the list, and a filter says how many 
   assert.equal(keptLine(0, 0), "Nothing kept yet.");
   assert.match(emptyWords(0), /^Nothing kept yet\. Select a verse number/);
   assert.equal(emptyWords(5), "Nothing matches. Clear the words or a filter to see more.");
+});
+
+test("the order is Bible order or newest first, and the line says which (Q414)", () => {
+  assert.deepEqual(SORTS.map((s) => [s.value, s.label]), [["bible", "Bible order"], ["newest", "Newest first"]]);
+  assert.equal(keptLine(128, 128, "newest"), "128 kept, newest first");
+  assert.equal(keptLine(12, 128, "newest"), "12 of 128 kept, newest first");
+  assert.equal(keptLine(12, 128, "bible"), "12 of 128 kept, in Bible order");
+  assert.equal(keptLine(0, 0, "newest"), "Nothing kept yet.");
+  assert.equal(headed("bible"), true, "Bible order names its chapters");
+  assert.equal(headed("newest"), false, "newest first is one run of rows");
+});
+
+test("newest first is by when each was kept: a tie in Bible order, one with no time last, the list given left alone (Q414)", () => {
+  const kept = (id, created, verse) => note(id, "john", 3, verse, "w", { created });
+  const rows = [
+    kept("a", "2026-11-01T00:00:00.000Z", 5),
+    kept("b", "2026-11-03T00:00:00.000Z", 9),
+    kept("c", "2026-11-03T00:00:00.000Z", 2),
+    kept("d", "never", 1),
+    kept("e", "2026-11-02T00:00:00.000Z", 7),
+  ];
+  assert.deepEqual(newestFirst(rows).map((r) => r.id), ["c", "b", "e", "a", "d"]);
+  assert.deepEqual(rows.map((r) => r.id), ["a", "b", "c", "d", "e"]);
+  const sections = notebookSections(rows, "newest");
+  assert.deepEqual(sections.map((s) => [s.title, s.records.length]), [["Newest first", 5]], "one section, which draws no name");
+  assert.deepEqual(drawnOrder(rows, "newest").map((r) => r.id), ["c", "b", "e", "a", "d"], "choosing reaches across the order drawn");
+  assert.deepEqual(notebookSections([], "newest"), []);
+});
+
+test("a list with no words field says only “a filter” (a chapter's Notes, Q414)", () => {
+  assert.equal(emptyWords(3, { words: false }), "Nothing matches. Clear a filter to see more.");
+  assert.match(emptyWords(0, { words: false }), /^Nothing kept yet. Select a verse number/);
+});
+
+test("a menu keeps the choice in force where the list holds none of it, so it is named and can be cleared (Q414)", () => {
+  const notes = ROWS.filter((r) => r.kind === "note");
+  const kinds = kindChoices(notes, { ...NO_FILTERS, kind: "highlight" }, LABELS);
+  assert.deepEqual(kinds.map((c) => [c.value, c.label, c.count]), [
+    [null, "All kinds", 3],
+    ["note", "Notes", 3],
+    ["highlight", "Highlights", 0],
+  ]);
+  assert.equal(menuWords("Kind", kinds, "highlight"), "Highlights");
+  assert.deepEqual(kindChoices(notes, { ...NO_FILTERS, kind: "bookmark:moves" }, LABELS).at(-1), { value: "bookmark:moves", label: "Bookmarks that move", count: 0 });
+  assert.deepEqual(colorChoices(notes, { ...NO_FILTERS, color: "pink" }, LABELS).map((c) => [c.value, c.label, c.count]), [
+    [null, "All colors", 0],
+    ["pink", "Pink", 0],
+  ]);
+  assert.deepEqual(kindChoices(ROWS, { ...NO_FILTERS, kind: "note" }, LABELS).map((c) => c.value), [null, "note", "highlight", "bookmark", "bookmark:moves", "bookmark:stays", "footnotePin"], "a kind held stays in its place");
+});
+
+test("a chapter's Label ▾ offers the labels its bookmarks carry, each by its group's id (Q414)", () => {
+  const john3 = ROWS.filter((r) => r.bookKey === "john" && r.chapter === 3);
+  assert.deepEqual([...labelsHere(john3, LABELS)], ["L1"]);
+  assert.deepEqual([...labelsHere(ROWS, LABELS)].sort(), ["L1", "L2"]);
+  assert.equal(labelsHere(john3.filter((r) => r.kind !== "bookmark"), LABELS).size, 0, "a note's stored labels are not a bookmark's");
+  const twin = { ...label("L9", "advent"), created: "2026-09-01T12:00:00.000Z" };
+  const joined = labelMap([...ALL, twin]);
+  assert.deepEqual([...labelsHere([bm("b9", "john", 3, 1, { labels: ["L9"] })], joined)], ["L1"], "two label records of one name are one label");
+  assert.equal(labelsHere([bm("b8", "john", 3, 1, { labels: ["gone"] })], LABELS).size, 0, "a label no record names is not one");
 });
 
 test("filtering is on for any filter, and off with none", () => {

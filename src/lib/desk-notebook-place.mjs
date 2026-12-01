@@ -3,19 +3,20 @@
 // The Notebook place's list (Featherboa's Phase 10; SITE-FEATHERBOA.md, "The
 // Notebook" and "Study and its places"; NB-01 to NB-30, ST-70, ST-74, ST-76):
 // what it lists and what heads it ("128 kept, in Bible order"), what Kind ▾,
-// Color ▾, and Label ▾ offer with their counts, a row's small line, the rows
+// Color ▾, and Label ▾ offer with their counts, its two orders (Q414), a row's small line, the rows
 // the text has changed under since they were marked ("Text changed Nov 1"),
 // what each command for the chosen rows can do, which of them fold into More
 // in a narrow pane, and what an old /notebook address's anchor opens.
 //
 // Pure: records, labels, and the release notes in; words and lists out.
-// notebook-list.js draws them. The filters and the groups are
-// desk-notebook.mjs's, which the old notebook page used, so the two read a
-// notebook the same way.
+// notebook-list.js draws them. The groups are desk-notebook.mjs's, which the
+// old notebook page used, so the two read a notebook the same way, and the
+// filters desk-list-filters.mjs's, which a chapter's Notes shares (Q414) and
+// this file re-exports.
 
 import { ITEM_KINDS } from "./desk-collections.mjs";
-import { liveLabels, takesLabels } from "./desk-labels.mjs";
-import { BOOKMARK_MOVES, BOOKMARK_STAYS, KIND_CHOICES, filterRecords, groupRecords, kindsPresent, listable, withoutSheets } from "./desk-notebook.mjs";
+import { takesLabels } from "./desk-labels.mjs";
+import { BIBLE_ORDER, KIND_CHOICES, NEWEST_FIRST, SORTS, groupRecords, listable, newestFirst, withoutSheets } from "./desk-notebook.mjs";
 import { COLORS, TRASH_DAYS, canEdit } from "./desk-records.mjs";
 import { takeOff } from "./desk-store-core.mjs";
 import { whatsNewForYou } from "./desk-whats-new.mjs";
@@ -36,9 +37,12 @@ export function notebookRecords(records) {
  * every chapter in Bible order under its name ("John 3"), then notes on
  * glossary entries and on articles, pinned footnotes, and anything else
  * (desk-notebook.mjs's `groupRecords`). desk-notebook.mjs's `pagedEntries`
- * pages them, and the list and its print draw them.
+ * pages them, and the list and its print draw them. Newest first (`sort`,
+ * Q414) is one section, every row by when it was kept, drawn with no name
+ * over it (`headed`).
  */
-export function notebookSections(records) {
+export function notebookSections(records, sort = BIBLE_ORDER) {
+  if (sort === NEWEST_FIRST) return records.length ? [{ title: "Newest first", records: newestFirst(records) }] : [];
   const g = groupRecords(records);
   return [
     ...g.books.flatMap((b) => b.chapters.map((c) => ({ title: c.label, records: c.records }))),
@@ -53,107 +57,37 @@ export function notebookSections(records) {
  * The rows in the order they are drawn (`notebookSections`, flattened).
  * Choosing rows reaches across this order (desk-choose.mjs).
  */
-export function drawnOrder(records) {
-  return notebookSections(records).flatMap((s) => s.records);
+export function drawnOrder(records, sort = BIBLE_ORDER) {
+  return notebookSections(records, sort).flatMap((s) => s.records);
 }
+
+/** Whether a list in `sort` names its chapters over their rows: in Bible order only. */
+export const headed = (sort) => sort !== NEWEST_FIRST;
 
 /**
  * What heads the list (NB-06, NB-18): "128 kept, in Bible order," and with a
- * filter on, "12 of 128 kept, in Bible order." An empty notebook says so.
+ * filter on, "12 of 128 kept, in Bible order"; newest first, "128 kept,
+ * newest first" (Q414). An empty notebook says so.
  */
-export function keptLine(shown, total) {
+export function keptLine(shown, total, sort = BIBLE_ORDER) {
   if (!total) return "Nothing kept yet.";
-  return shown === total ? `${total} kept, in Bible order` : `${shown} of ${total} kept, in Bible order`;
+  const how = (SORTS.find((s) => s.value === sort) ?? SORTS[0]).line;
+  return shown === total ? `${total} kept, ${how}` : `${shown} of ${total} kept, ${how}`;
 }
 
-/** What the list says when it has nothing to show: an empty notebook, or filters that leave nothing. */
-export function emptyWords(total) {
-  return total
-    ? "Nothing matches. Clear the words or a filter to see more."
-    : "Nothing kept yet. Select a verse number or any words in the LIT, then choose Note, Highlight, or Bookmark.";
-}
-
-/* ── The filters ─────────────────────────────────────────────────────── */
-
-/** No filter on: every row. `changed` is "Changed since you marked it" (NB-16). */
-export const NO_FILTERS = Object.freeze({ query: "", kind: null, color: null, labelId: null, changed: false });
-
-/** Whether any filter narrows the list. */
-export const filtering = (f) => Boolean(f && (f.query?.trim() || f.kind || f.color || f.labelId || f.changed));
-
-/**
- * The rows the filters leave. `changed` is the map `changedMarks` makes; with
- * the "Changed since you marked it" filter on, only the rows in it stay.
- */
-export function narrow(records, filters = NO_FILTERS, labels = new Map(), changed = null) {
-  const base = filterRecords(records, filters, labels);
-  return filters.changed ? base.filter((r) => changed?.has(r.id)) : base;
-}
-
-/**
- * The filters after one menu's choice (`key` "kind", "color", or "labelId";
- * `value` null for All). A color means highlights and a label bookmarks, so
- * choosing one leaves a kind that can't hold it, and choosing another kind
- * leaves the color and the label behind, as the old page did.
- */
-export function chooseFilter(filters, key, value) {
-  const next = { ...filters, [key]: value ?? null };
-  const bookmarkish = (k) => k === "bookmark" || k === BOOKMARK_MOVES || k === BOOKMARK_STAYS;
-  if (key === "kind" && value) {
-    if (value !== "highlight") next.color = null;
-    if (!bookmarkish(value)) next.labelId = null;
-  }
-  if (key === "color" && value && next.kind && next.kind !== "highlight") next.kind = null;
-  if (key === "labelId" && value && next.kind && !bookmarkish(next.kind)) next.kind = null;
-  return next;
-}
-
-/**
- * Kind ▾'s choices (NB-03): All, then each kind the Notebook holds, with the
- * two kinds of bookmark once it holds both, as the old Show menu offered.
- * Each count is of the rows the other filters leave, so it says what the
- * choice would show.
- */
-export function kindChoices(records, filters = NO_FILTERS, labels = new Map(), changed = null) {
-  const pool = narrow(records, { ...filters, kind: null }, labels, changed);
-  const count = (value) => narrow(pool, { ...NO_FILTERS, kind: value }, labels).length;
-  return [
-    { value: null, label: "All kinds", count: pool.length },
-    ...kindsPresent(records).map((k) => ({ value: k.value, label: k.plural, count: count(k.value) })),
-  ];
-}
-
-/** Color ▾'s choices: All, then each color among the Notebook's highlights, counted as Kind ▾'s are. */
-export function colorChoices(records, filters = NO_FILTERS, labels = new Map(), changed = null) {
-  const pool = narrow(records, { ...filters, color: null }, labels, changed).filter((r) => r.kind === "highlight");
-  const used = COLORS.filter((c) => records.some((r) => r.kind === "highlight" && r.color === c));
-  return [
-    { value: null, label: "All colors", count: pool.length },
-    ...used.map((c) => ({ value: c, label: c[0].toUpperCase() + c.slice(1), count: pool.filter((r) => r.color === c).length })),
-  ];
-}
-
-/**
- * Label ▾'s choices: All, then each of the reader's labels by name, counting
- * the bookmarks that carry it (labels are for bookmarks, E149; NB-22).
- * `all` is the whole notebook, where the labels are; `records` the rows.
- */
-export function labelChoices(all, records, filters = NO_FILTERS, labels = new Map(), changed = null) {
-  const pool = narrow(records, { ...filters, labelId: null }, labels, changed).filter(takesLabels);
-  return [
-    { value: null, label: "All labels", count: pool.length },
-    ...liveLabels(all ?? []).map((l) => ({
-      value: l.id,
-      label: l.name,
-      count: narrow(pool, { ...NO_FILTERS, labelId: l.id }, labels).length,
-    })),
-  ];
-}
-
-/** A menu's button words: its name while it chooses nothing, else the choice's ("Notes"). */
-export function menuWords(name, choices, value) {
-  return (value && choices.find((c) => c.value === value)?.label) || name;
-}
+// The filters and their menus' choices are desk-list-filters.mjs's (Q414), and still this file's to import.
+export {
+  NO_FILTERS,
+  chooseFilter,
+  colorChoices,
+  emptyWords,
+  filtering,
+  kindChoices,
+  labelChoices,
+  labelsHere,
+  menuWords,
+  narrow,
+} from "./desk-list-filters.mjs";
 
 /* ── A row's small line ──────────────────────────────────────────────── */
 

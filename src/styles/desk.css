@@ -2833,6 +2833,13 @@ ol.footnotes[data-desk-fn-pills] {
   color: var(--text);
 }
 
+/* Kind ▾, Color ▾, Label ▾, and the order over a chapter's Notes (Q414):
+   the Notebook place's row (desk-panes.css, .desk-nb__filters), set in from
+   the panel's edges as the count under it is. */
+.desk-mine__filters {
+  margin: var(--space-2) var(--space-1) 0;
+}
+
 /* "Show me how" (NX-08, NX-13), under the line a chapter with nothing kept
    shows: the tour. */
 .desk-mine__how {
