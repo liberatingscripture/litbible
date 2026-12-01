@@ -70,6 +70,15 @@ const EXAMPLE_MARGIN =
   "An example note. Yours sit here in the margin, beside the words they’re on. A long one shows three lines until you hover over it or select it, and then the rest of it appears, the way this one does.";
 
 const visible = (e) => Boolean(e && e.getClientRects().length && e.getBoundingClientRect().width > 4);
+// Every chapter's words the page holds: its own, and each it reads on into
+// (read-on.js's `.read-on__chapter`; WB-14), as page.js's
+// `readingChapterBoxes` reads them, so a tour taken further down the book
+// acts where the reader is.
+const CHAPTER_TEXT = [
+  "article.chapter > .chapter-paragraphs",
+  ".read-on__chapter[data-book][data-chapter] > .chapter-paragraphs",
+];
+const inChapters = (sel) => CHAPTER_TEXT.map((text) => `${text} ${sel}`).join(", ");
 const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -129,14 +138,14 @@ export function createTour({ panel, canKeep = true, store = null }) {
       const page = prosePage();
       return page ? page.targets.flatMap((t) => Array.from(t.root.querySelectorAll("p"))) : [];
     }
-    const root = document.querySelector("article.chapter > .chapter-paragraphs");
-    return root ? Array.from(root.querySelectorAll("p")) : [];
+    return Array.from(document.querySelectorAll(inChapters("p")));
   };
 
-  // The verse every Chapter View step uses, chosen once per run: the first
-  // verse number in view, else the chapter's first.
+  // The verse every step on a chapter uses, chosen once per run: the first
+  // verse number in view, in whichever chapter the reader has read on to,
+  // else the page's first.
   const pickVerse = () => {
-    const numbers = Array.from(document.querySelectorAll("article.chapter > .chapter-paragraphs sup.vn")).filter(visible);
+    const numbers = Array.from(document.querySelectorAll(inChapters("sup.vn"))).filter(visible);
     return numbers.find(inView) ?? numbers[0] ?? null;
   };
 
@@ -216,7 +225,7 @@ export function createTour({ panel, canKeep = true, store = null }) {
   // notes-margin.js draws one: right of the text, its heading level with the
   // line, where the margin holds notes in full; null where it doesn't.
   function exampleNote(line) {
-    const col = view === "prose" ? prosePage()?.box : document.querySelector("article.chapter > .chapter-paragraphs");
+    const col = view === "prose" ? prosePage()?.box : line?.closest(".chapter-paragraphs");
     const box = col?.getBoundingClientRect();
     if (!box || !line) return null;
     const root = document.documentElement;
@@ -260,7 +269,7 @@ export function createTour({ panel, canKeep = true, store = null }) {
   // notes-margin.js draws one there: its marker's glyph alone, the kit's icon
   // button, in the left pane beside `line`, nearest the text (paneIcons).
   function exampleCircle(line) {
-    const col = document.querySelector("article.chapter > .chapter-paragraphs");
+    const col = line?.closest(".chapter-paragraphs");
     const box = col?.getBoundingClientRect();
     if (!box || !line) return null;
     const size = targetSize();
@@ -336,7 +345,7 @@ export function createTour({ panel, canKeep = true, store = null }) {
 
     async pin(live) {
       closePanel();
-      const refs = Array.from(document.querySelectorAll("article.chapter > .chapter-paragraphs .fn-ref a")).filter(visible);
+      const refs = Array.from(document.querySelectorAll(inChapters(".fn-ref a"))).filter(visible);
       const after = refs.find((a) => state.verse && state.verse.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING);
       const ref = refs.find(inView) ?? after ?? refs[0];
       if (!ref) return null;
@@ -446,7 +455,7 @@ export function createTour({ panel, canKeep = true, store = null }) {
     const ids = new Set(TOUR_STEPS.filter((s) => s.views.includes(view)).map((s) => s.id));
     const field = document.getElementById("site-search-input");
     if (!visible(field) && !visible(document.querySelector("[data-line-search]"))) ids.delete("search");
-    if (!document.querySelector("article.chapter > .chapter-paragraphs .fn-ref a")) ids.delete("pin");
+    if (!document.querySelector(inChapters(".fn-ref a"))) ids.delete("pin");
     if (!document.querySelector('#deskPanel [role="tab"][data-tab="footnotes"]')) ids.delete("footnotes");
     if (!document.querySelector('#deskPanel [role="tab"][data-tab="verse"]')) ids.delete("verse");
     if (view !== "study" ? !textParagraphs().length : !pickVerse()) {

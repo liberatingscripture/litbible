@@ -873,7 +873,9 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        the card changes.
        **The notebook tour is 10 steps** (BVJ, 2026-11-02): the notebook page and where it's kept are one step (`kept`). The
        retired ids in a stored list are ignored (tested). Its order and
-       wording follow Audit 4 (TR4-2, TR4-3; BVJ, 2026-11-07).
+       wording follow Audit 4 (TR4-2, TR4-3; BVJ, 2026-11-07). It acts on
+       the verse and footnote in view in whichever chapter the page has read
+       on to (`inChapters`, WB-14; `test/desk-tour-read-on.test.js`).
        - **The desk tour acts fully and writes nothing** (BVJ: begin from the
          default layout, and put everything back at the end). It shows a new reader's panes for the run (`openingPlace`, its
          tabs numbered past the reader's), acts out
