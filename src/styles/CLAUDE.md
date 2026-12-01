@@ -577,12 +577,19 @@
   `public/favicon.*`, `apple-touch-icon.png`, or `web-app-manifest-*.png`, or the
   set drifts from the source. The retired emblem and its icon
   set are archived in `_source-images/retired-emblem-2024/`.
-  The manifest itself, `public/site.webmanifest`, is hand-maintained (the
-  script writes its icons, not the file), and it says **`"display":
+  The manifests are hand-maintained (the script writes the icons, not the
+  files), and there are two. **`public/site.webmanifest` says `"display":
   "browser"` on purpose** (owner, 2026-09-28): a home-screen icon opens the
   site in the browser, and no browser offers to install the website as an app
   beside the real iOS and Android apps (`standalone` is what made it
-  installable). Don't set it back.
+  installable). Don't set it back. **On a computer the page's link becomes
+  `public/app.webmanifest`** (E225; BVJ, 2026-11-22), whose `standalone`
+  lets Chrome and Edge offer the whole site as an app from the address bar,
+  opening at Home, with nothing added to the page:
+  `src/scripts/install-offer.js` swaps the link after load by Study's own
+  test (`isAppPlatform`), so a phone or tablet never sees it. The two share
+  their icons and theme color; `test/install-offer.test.js` holds both
+  files, the swap, and “browser.”
 - **The LSC brand mark is a different mark, mirrored from
   liberatingscripture.org.** Don't confuse it with the site emblem above: that
   one is LIT's, this one is the *organization's*. The Liberating Scripture

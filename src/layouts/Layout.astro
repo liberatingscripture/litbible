@@ -265,6 +265,14 @@ const deskChapter = deskPanel && deskSurface === READING_SURFACES[0].kind;
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
+    {/* On a computer the link becomes /app.webmanifest, so the browser can
+        offer to install the site from its address bar (E225;
+        src/scripts/install-offer.js). Not in the pre-paint script: it
+        changes nothing a reader sees. */}
+    <script>
+      import { offerInstall } from "../scripts/install-offer.js";
+      offerInstall();
+    </script>
     <meta name="theme-color" content="#209D50" />
     <meta name="theme-color" content="#0F6B33" media="(prefers-color-scheme: dark)" />
     <meta name="color-scheme" content="light dark" />

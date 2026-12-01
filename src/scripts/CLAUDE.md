@@ -68,6 +68,9 @@ From the root's project tree.
                      #   src/lib/display-tray.mjs); settings-page, All
                      #   settings' keyboard switch (/settings; Study's part
                      #   is desk/settings-page.js);
+                     #   install-offer, the site's offer to install itself
+                     #   as an app, on a computer only (E225; the manifest
+                     #   note in `src/styles/CLAUDE.md`);
                      #   verse-image, which draws and
                      #   hands on "Share image…"; panel-flyout, the one
                      #   flyout row the panels share; glossary-entry-links, the
