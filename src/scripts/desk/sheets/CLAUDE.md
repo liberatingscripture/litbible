@@ -89,7 +89,11 @@ paragraph, and item lies where the paper's does, to the pixel, and the breaks
 match the PDFs on Letter and A4 (Q345), save near a place to type, which the
 paper doesn't print: an empty answer (its label and box, about 62px), an
 empty part's prompt, an empty subtitle on the participant's copy, and a
-blank, drawn as a highlight. **The page lies on its
+blank, drawn as a highlight. **A text part breaks between its lines where
+the paper's does**, three at least on either side: on the page its editor
+is in block flow, as the paper's text is, though desk.css draws it as a
+flex column elsewhere, and a part showing its prompt or a heading's hint
+moves whole (rule 19, "On a computer a sheet shows as pages"). **The page lies on its
 desk by the record's rule** (Phase 11a, part 2; `sheet-page-layout.js`, the
 rule in `src/lib/desk-sheet-page.mjs`): alone, true size wherever the desk
 holds it, else reflowed; beside a pane, scaled down to 80% at most (CSS
@@ -382,11 +386,11 @@ after them, only where they are there and it isn't (`noteCommit`,
 commit's words and the browser's undo of them stay the browser's; holding
 after the commit instead would join away the text nodes that undo finds
 them by. Taking the input in hand (`preventDefault`, then `execCommand`)
-was the other way, and isn't needed for this. Today's page never breaks
-inside a part's words (FEATHERBOA-LEDGER.md, "Phase 11a: what the sheet's
-page leaves"), so the slip shows only once it does; it was checked in
-installed Chrome over CDP (`Input.insertText`, `Input.imeSetComposition`,
-Ctrl+Z and Ctrl+Y) with the part's editor box put in block flow, and
+was the other way, and isn't needed for this. The slip shows only where a
+break falls inside a part's words, as the page draws them (rule 19, "On a
+computer a sheet shows as pages"); it was checked in installed Chrome over
+CDP (`Input.insertText`, `Input.imeSetComposition`, Ctrl+Z and Ctrl+Y),
+where it comes back with the rule stopped, and
 `test/desk-sheet-page-layout-dom.test.js` plays the browser's part.
 A menu's `close()` takes the menu out of `openMenu` before removing it:
 removing the focused item fires blur, the editor's `focusout` closes menus
@@ -1120,7 +1124,16 @@ ways in"). Twelve things to know:
   page's top, before a block or before the first word of the crossing line,
   following print's rules (a page break, `break-inside: avoid` parts moving
   whole, headings kept with what follows, a poem broken only where
-  print.css lets it, E178). **Those rules sit outside
+  print.css lets it, E178). **It enters block flow alone** (`enterable`):
+  a flex or grid box crossing a foot moves whole, and one taller than a
+  page runs on over the foot, so a box the page must break inside is in
+  block flow there, as a part's editor is (`desk-sheet-page.css`, over
+  desk.css's flex column; until it was, a text part never broke inside
+  on the page and paper broke it elsewhere). What `::after` draws has no
+  line to read, so a part showing one (an empty part's prompt, a
+  heading's hint) keeps `break-inside: avoid`;
+  `test/desk-sheet-pages.test.js` reads these rules from the stylesheets
+  themselves. **The break rules sit outside
   `@media print`** (E99), in `desk-sheet-page.css` for the page as in
   `sheet-copy.css` for the paper, since `paginate` reads them
   from computed styles and a screen never sees a print-only rule; break-*
