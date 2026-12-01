@@ -74,6 +74,9 @@ test("a sheet from a template says what the template is for, on the desk above i
   assert.ok(!box.closest(".desk-sheet__page"), "not on the page");
   assert.ok(editor.el.querySelector(".desk-sheet__page").contains(editor.el.querySelector(".desk-sheet__modules")), "the parts are");
   assert.equal(box.querySelector("button").getAttribute("aria-label"), "Hide this description");
+  // A sheet the reader can change keeps its prompts (a shared one has none:
+  // desk-shared-sheet-dom.test.js).
+  assert.equal(editor.el.querySelector("input.desk-sheet__subtitle").placeholder, "Subtitle, such as your group and the date");
 });
 
 test("a blank canvas and a sheet of the reader’s own parts show none", async () => {

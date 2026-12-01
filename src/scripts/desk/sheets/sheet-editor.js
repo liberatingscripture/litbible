@@ -1023,12 +1023,14 @@ ${about.about}`;
     titleInput = make("input", "desk-sheet__title");
     titleInput.type = "text";
     titleInput.maxLength = SHEET_LIMITS.title;
-    titleInput.placeholder = "Title";
+    // A sheet that can't be changed here (a shared one, a newer format's)
+    // prompts nobody to type (Checkpoint B).
+    if (!readOnly) titleInput.placeholder = "Title";
     titleInput.setAttribute("aria-label", "Sheet title");
     subtitleInput = make("input", "desk-sheet__subtitle");
     subtitleInput.type = "text";
     subtitleInput.maxLength = SHEET_LIMITS.subtitle;
-    subtitleInput.placeholder = "Subtitle, such as your group and the date";
+    if (!readOnly) subtitleInput.placeholder = "Subtitle, such as your group and the date";
     subtitleInput.setAttribute("aria-label", "Sheet subtitle");
     for (const [input, field] of [[titleInput, "title"], [subtitleInput, "subtitle"]]) {
       input.value = sheet[field] ?? "";

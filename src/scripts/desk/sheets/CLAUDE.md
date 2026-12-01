@@ -1425,8 +1425,10 @@ M5, M9, S8 and "Order of work", 3k). Six things to know:
   (`/study/?shared`; Phase 11d, SH-42, SH-37; `shared-sheet.js`, which
   `place-pane.js` makes): the sheet read from the history entry
   (`openShare`) and shown in the editor's shared mode (`showShared`), its
-  page as it prints, read only and never written. A participant share shows
-  that copy alone; "Shared with you." stands above the page where a
+  page as it prints, read only and never written. It prompts nobody to type
+  (Checkpoint B): no placeholder, and an empty key terms box says only that
+  it doesn't print (`NO_TERMS_READ`, `sheet-lit.js`), as a newer format's
+  sheet does. A participant share shows that copy alone; "Shared with you." stands above the page where a
   template's description would (the app's words, E86); there is no License
   card, since the commercial check is the sharer's. The row's one filled
   button is "Import into my notebook," where Share… and Present stand (no

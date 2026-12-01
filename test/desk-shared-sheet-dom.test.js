@@ -126,6 +126,24 @@ test("a failed save says so and gives Import back, and the sheet stays to print"
   document.querySelector(".desk-undo__close")?.click();
 });
 
+test("a shared sheet prompts nobody to type: no placeholder in its title or subtitle, and an empty key terms box says only that it doesn't print", async () => {
+  const sheet = createSheet({ title: "Read only", modules: [makeModule("text", { html: "<p>Words</p>" }), makeModule("keyTerms")] }, { now: new Date().toISOString(), ...CTX });
+  const fragment = await shareFragment(sheet, { scope: "leader" });
+  const { view } = place({ store: null, fragment });
+  await until(() => view.el.querySelector(".desk-sheet__row"), 4000, "the sheet");
+  const subtitle = view.el.querySelector("input.desk-sheet__subtitle");
+  assert.equal(subtitle.value, "");
+  assert.equal(subtitle.placeholder, "", "no prompt for a subtitle");
+  assert.equal(view.el.querySelector("input.desk-sheet__title").placeholder, "");
+  // The box on the page, and its Terms float on the controls line.
+  await until(() => view.el.querySelector(".desk-sheet__terms-none"), 3000, "the key terms box's line");
+  const says = "None of the sheet’s passages uses a key term, so the box doesn’t print.";
+  assert.equal(view.el.querySelector(".desk-sheet__terms .desk-sheet__terms-none").textContent, says);
+  assert.equal(view.el.querySelector(".desk-sheet__terms-choices .desk-sheet__empty").textContent, says);
+  assert.doesNotMatch(view.el.textContent, /As you add passages/);
+  view.destroy();
+});
+
 test("Import saves a copy with fresh ids and hands on its id, and a place left before the save lands hands on nothing", async () => {
   const fragment = await fragmentOf("Kept here");
   const saved = [];

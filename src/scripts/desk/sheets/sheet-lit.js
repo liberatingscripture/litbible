@@ -1342,6 +1342,8 @@ async function readPassages(sheet, { leader = true } = {}) {
 const termFacts = (passages) => passages.map(({ view }) => ({ chapter: view.chapter, marks: view.marks, terms: view.terms }));
 
 const NO_TERMS = "None of the sheet’s passages uses a key term yet. As you add passages, their key terms are listed here for you.";
+// A sheet that can't be changed here says only what prints (Checkpoint B).
+const NO_TERMS_READ = "None of the sheet’s passages uses a key term, so the box doesn’t print.";
 
 /**
  * The key terms box's card: every glossary term in the sheet's passages, with
@@ -1398,7 +1400,7 @@ export function createKeyTermsBody({ m, readOnly, getSheet, update, place = null
     const none = (text) => make("p", "desk-sheet__terms-none", text);
     const leader = keyTermsForCopy(terms, [], "leader");
     if (!leader.terms.length) {
-      box.append(none(terms.length ? "Every key term is left out, so the box doesn’t print." : NO_TERMS));
+      box.append(none(terms.length ? "Every key term is left out, so the box doesn’t print." : readOnly ? NO_TERMS_READ : NO_TERMS));
       return box;
     }
     const theirs = mod.leaderOnly
@@ -1430,7 +1432,7 @@ export function createKeyTermsBody({ m, readOnly, getSheet, update, place = null
   function drawChoices(terms) {
     choices.replaceChildren();
     if (!terms.length) {
-      const none = make("p", "desk-sheet__empty", NO_TERMS);
+      const none = make("p", "desk-sheet__empty", readOnly ? NO_TERMS_READ : NO_TERMS);
       none.tabIndex = -1;
       none.dataset.focusKey = "terms-note";
       choices.append(none);
