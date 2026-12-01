@@ -662,6 +662,39 @@ because nothing carried them there. This file is what carries them now.
 
 ## The list
 
+### 2026-12-01, a bookmark has no name, and a collection's rule can match a color or a marker
+
+Two changes to the format, both BVJ's answers to BDR's notes on the
+preview (E237 and E239, on BDR's pull request #766), made without BDR, so
+**for BDR to confirm**:
+
+- **A bookmark's `label`, its name, left the format** (`STUDY-DESK-FORMAT.md`,
+  kind 4; BVJ: “The apps haven't done anything yet with bookmark names.
+  Just remove it”). A bookmark is its verse, its labels (kind 8's
+  `labels`), and `follow`. No client writes `label` on a bookmark; one
+  that arrives (only the website's preview wrote them) is kept untouched
+  and shown nowhere, as principle 6 keeps any field a client doesn't
+  read. The merge vectors are unchanged.
+- **A collection's `rule` member matches a highlight's color or a note's
+  marker as well as a bookmark's label** (kind 12, its `rule`; BVJ, on
+  highlight colors and note markers joining labels: “Go for it”). Two
+  `match` kinds join `{ "kind": "bookmark", "label" }`:
+  `{ "kind": "highlight", "color" }`, every highlight of one of the four
+  colors, and `{ "kind": "note", "marker" }`, every note with that marker,
+  compared with each note's marker as read (an old `star` counts as
+  `emphasis`). `except` and `exceptAt` work as they do for bookmarks, and
+  a rule that left out a highlight cut in two leaves out its second piece
+  too (“When a highlight changes id”). `collectionFormat` stays 1: a
+  client that doesn't know a kind keeps the member and matches nothing by
+  it, as the format always said.
+
+- **What an app does**: nothing yet. Neither app shows collections, and
+  both carry them untouched, new kinds included. An app that shows them
+  later matches all three kinds. Neither app wrote or showed a bookmark's
+  name, so nothing an app holds changes.
+- **If an app wants either back**, say so under “Waiting to hear from the
+  apps.”
+
 ### 2026-11-30, a sheet's fonts: `display` is the one name left
 
 **A sheet's `data-font` now takes one name, `display`** (Fraunces, the

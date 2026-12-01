@@ -32,7 +32,7 @@
 //   rows whose words changed.
 
 import { collectionSheetParts } from "../../../lib/desk-collection-sheet.mjs";
-import { collectionName, collectionRows, holdsItem } from "../../../lib/desk-collections.mjs";
+import { collectionName, collectionRows, holdsItem, ruleWords } from "../../../lib/desk-collections.mjs";
 import { kindWords } from "../../../lib/desk-notebook-place.mjs";
 import { passageReference, sheetName } from "../../../lib/desk-sheet-passages.mjs";
 import { QUIET_KINDS, recordReference } from "../../../lib/desk-store-core.mjs";
@@ -125,10 +125,11 @@ export function createCollectionBeside({ store, ctx, paneId = "c", getCollection
   const rowEl = (key) => (key ? list.querySelector(`[role="option"][data-key="${CSS.escape(key)}"]`) : null);
   const selfId = () => here()?.id ?? null;
   const isSelf = (row, self) => row.type === "record" && row.record.kind === "sheet" && Boolean(self) && row.record.id === self;
+  // What a row a rule brought in adds to its kind line: "from Advent," "by its color" (Q415).
   const ruleName = (row) => {
     if (row.type !== "record" || !row.rule) return null;
     const info = rules.find((r) => r.member === row.rule);
-    return info ? info.label?.name ?? "a label" : null;
+    return info ? ruleWords(info)?.from ?? "from a rule" : null;
   };
 
   /* ── Reading ── */
@@ -333,7 +334,7 @@ export function createCollectionBeside({ store, ctx, paneId = "c", getCollection
       kind = kindWords(r);
     }
     const from = ruleName(row);
-    if (from) kind = `${kind} · from ${from}`;
+    if (from) kind = `${kind} · ${from}`;
     return smallLine(ref, kind);
   }
 

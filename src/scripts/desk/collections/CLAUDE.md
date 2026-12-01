@@ -15,8 +15,9 @@
 
 A named grouping the reader makes for a purpose ("Advent series"): their own
 notes, highlights, bookmarks, pinned footnotes and sheets by id (`item`
-members), whole verses (`passage`), every bookmark with a label (`rule`), and
-headings that divide their own order (`heading`). It is **one record of kind
+members), whole verses (`passage`), every bookmark with a label, highlight in
+a color, or note with a marker (`rule`; the last two since Q415, BVJ
+2026-12-01), and headings that divide their own order (`heading`). It is **one record of kind
 `collection`**, so it is deleted, trashed, restored, merged and undone whole,
 and adding or removing something writes only the collection, never the record
 it holds. Computer only; the apps carry it untouched.
@@ -34,7 +35,7 @@ its first home, forwards there since Phase 11d, and its code went in 11e.
   `src/lib/desk-collection-format.mjs` (limits, member types, orders,
   `validateCollection`, reached through `validateRecord`) and
   `src/lib/desk-collections.mjs` (making one, every change, the planner, the
-  three orders, rule bookmarks, moving in My order, the ways in, the highlight
+  three orders, rules, moving in My order, the ways in, the highlight
   carry, the Markdown outline). Elsewhere: `desk-records.mjs` (the kind,
   `canEdit`'s format gate), `desk-store-core.mjs` (`NO_CHAPTER_KINDS`, its
   name), `desk-history.mjs` (its sentence), `desk-notebook.mjs` (never a row;
@@ -87,7 +88,17 @@ its first home, forwards there since Phase 11d, and its code went in 11e.
   say where the item is (E202, `keepCollectionsWords`, which the lists and
   `my-sheets.js` call too): **every such button shares one listener and one
   read per store**, dropped once off the page, so a list of hundreds costs one
-  read per change to a collection; keep it so.
+  read per change to a collection; keep it so. A record a rule holds is
+  ticked and counted there (`holding`); unticking it leaves it out of the
+  rule (`leaveOut`), and ticking it brings it back (`bringBack`). **Under
+  the boxes, a group for each rule the record could come in by** (`rulesFor`;
+  Q415, BVJ 2026-12-01: “there should be a way from highlights/notes as well
+  as from collections to turn on/off the auto adding to collections”): “Add
+  every yellow highlight automatically,” a note's marker's (none for the
+  plain note), and one per label for a bookmark, each a box per collection.
+  A tick adds the rule (`addRule`), an untick keeps what it holds as items
+  (`ruleToItems`), each with the rule line's bar and one undo. Test:
+  `test/desk-collections-rule-boxes.test.js`.
   `record-rows.js` draws no Add to collection… since NB-11 (a row of a
   collection or the Trash keeps only the buttons its list gives it), and
   Study's list of sheets adds the sheets chosen with Add to collection…
@@ -112,27 +123,35 @@ its first home, forwards there since Phase 11d, and its code went in 11e.
   radio group in `desk-setting` classes; the choice is `onPick`'s second
   argument and `action.onPress`'s argument), "These N, and any you label
   Advent from now on" chosen to start, as the mock drew it. A pick is one
-  `store.change` (`planAddItems`, or `addRule` through `planCollectionChange`,
-  the bookmarks read in that transaction), and the bar says "12 added to
-  Advent series." with Open collection. **A collection's "Add ▾" adds two
-  more windows** (E177): `openAddSheet` (Sheet…: the reader's sheets but
-  templates, the last changed first, one held saying "In Readings already")
-  and `openAddLabels` (Bookmarks by label…: the labels in use, with the
-  same two choices). Both read `store.all()` as they open, since the view
+  `store.change` through `addRuleToCollection` (Q415; it replaced
+  `addLabelToCollection`): `planAddItems`, or `addRule` through
+  `planCollectionChange`, the records read in that transaction. The bar
+  says "12 added to Advent series." with Open collection, or for a rule
+  "12 bookmarks labeled Advent added to Advent series, and new ones will
+  be." **A collection's "Add ▾" adds four more windows**: `openAddSheet`
+  (Sheet…: the reader's sheets but templates, the last changed first, one
+  held saying "In Readings already"; E177), `openAddLabels` (Bookmarks by
+  label…: the labels in use, with the same two choices; E177), and since
+  Q415 `openAddColors` (Highlights by color…) and `openAddMarkers` (Notes
+  by marker…), the colors and markers in use but the plain note's: one
+  window, `openAddBy`, over an entry of `BY` each, whose rows count what
+  they would add ("2 highlights") or say "new ones added already." Each reads
+  `store.all()` as it opens, since the view
   hands them the collection as last drawn. The Notebook lists no
   collections: each is a place, in Study's sidebar (the notebook page's
   Collections section went in Phase 10). The page's
   rule line (`ruleLine` in `collection-view.js`, one per rule) reads "Every
-  bookmark labeled Advent · 12" with `desk-item__stop` links Stop adding new
-  ones (`ruleToItems`), Remove (`removeRule`), and one "Bring back …" per
-  bookmark left out (`bringBack`, which puts it back where it was: E201,
-  `leaveOut` keeps the item's place in the rule's `exceptAt` and
-  `bringBack` reads it and forgets it, so it outlives a reload; a bookmark
-  only the rule brought in has no place and comes back at the end); a rule
-  whose label is gone says so and can
-  only be removed. A bookmark a rule brings in says "· from Advent" in its
-  kind line and has "Leave it out of this collection" (`leaveOut`) in place
-  of Remove. Deleting a label a rule uses asks first on its row in Manage
+  bookmark labeled Advent · 12" ("Every yellow highlight," "Every note with
+  the Question marker"; `ruleWords`) with `desk-item__stop` links Stop
+  adding new ones (`ruleToItems`), Remove (`removeRule`), and one "Bring
+  back …" per record left out (`bringBack`, which puts it back where it
+  was: E201, `leaveOut` keeps the item's place in the rule's `exceptAt`
+  and `bringBack` reads it and forgets it, so it outlives a reload; a
+  record only the rule brought in has no place and comes back at the end);
+  a rule whose label is gone says so and can only be removed. A record a
+  rule brings in says how in its kind line (`ruleWords`' `from`: "· from
+  Advent," "· by its color," "· by its Question marker") and has "Leave it
+  out of this collection" (`leaveOut`) in place of Remove. Deleting a label a rule uses asks first on its row in Manage
   labels… (`manage-labels.js`: Yes, keep them; No, just delete the label;
   Cancel); Yes adds `planLabelRulesToItems` to the deletion's own write, so one
   undo restores both. Tests: `test/desk-collections-rule-page.test.js`,
@@ -466,13 +485,24 @@ Test: `test/desk-collections-pane.test.js`.
   own redraw lands (a `ResizeObserver` on `host.root`, for 1.5 s or until a
   wheel, touch, press or key). Only a row the page can't scroll to is brought
   just into view. A move within My order keeps E200's reveal.
-- **Rule bookmarks** show among everything in Bible order, under Bookmarks by
-  type, and at the end of My order until moved. Moving one (or moving a row
+- **A rule's records** show among everything in Bible order, under their
+  kind by type, and at the end of My order until moved. Moving one (or moving a row
   past it) makes it an `item` there, since only a member keeps a place; it is
   still shown once and still tagged with its rule. Deleting a label a rule
   uses is to ask first (with the page); `rulesUsing` finds the rules, and
   `planLabelRulesToItems`, planned while the label still matches, turns them
   into items for the deletion's own write.
+- **Rules by color and by marker** (Q415; BVJ, 2026-12-01; the format's
+  kind 12, for BDR to confirm): `RULE_MATCHES` names each kind's field,
+  `ruleMember` keeps that one, and `isKnownRule` knows the values
+  (`COLORS`, `MARKERS`); any other rule is kept and matches nothing
+  (principle 6). A note's marker is read as `currentMarker` reads it, and
+  the plain note's is never offered (`markersToAdd`, `rulesFor`), since it
+  would gather nearly every note. A rule that left out a highlight cut in
+  two leaves out the new piece too (`carryHighlights`); a merge changes no
+  `except`, so the survivor is in or out as it was. Every bar and line
+  takes its words from `ruleWords`, `ruleAddedWords`, and
+  `ruleStoppedWords`.
 - **Names needn't differ**, so restoring from the trash never refuses.
 - **"The five used most recently"** are the five changed last, by `modified`,
   as Add to sheet's are: adding writes the collection, so no key is kept.
@@ -582,7 +612,8 @@ second draft of the mocks takes from where:
   margins, and its buttons are centered as a part's tools are. A heading
   that sat 8px above its grip and buttons is what that margin did.
 - **The rule's line** is a plain line with `.desk-item__stop` links; the
-  label's two choices are `desk-setting` radios in the pick window.
+  two choices (a label's, a color's, a marker's) are `desk-setting` radios
+  in the pick window.
 - **The undo bar** is `showUndo`'s, with its `link`.
 - **"Add to collection ▸"** is a `flyoutRow`, so `panel-flyout.js` places it
   (6px right of its trigger, level with the trigger's top).
@@ -594,7 +625,8 @@ second draft of the mocks takes from where:
   **Every field on the page is the kit's field**, the paper with a 3:1
   edge (E191 made them white, `--desk-field`, before the kit).
 - **A row's "Add to collection…"** is the Label… popover's twin (`desk-labels`,
-  `showPanel`).
+  `showPanel`); each rule group heads its boxes with that popover's
+  `desk-labels__for` line (Q415).
 
 The name window (`name-window.js`) is a sibling of the pick window, not a
 use of it (the pick window is a list picker): it shares `placePick` and

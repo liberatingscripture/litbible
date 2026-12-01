@@ -2,16 +2,16 @@
 // Featherboa's Phase 11e) and the ways a label's bookmarks get
 // in (D13, step 5): the rule's line ("Every bookmark labeled Advent · 2"), "from
 // Advent", "Leave it out of this collection" and bringing one back, "Stop adding
-// new ones" and "Remove"; addLabelToCollection and addRecordsToCollection; and
-// the pick window's two choices (decision 23). Over the real store on
-// fake-indexeddb.
+// new ones" and "Remove"; addRuleToCollection and addRecordsToCollection; the
+// pick window's two choices (decision 23); and rules by color and by marker
+// (Q415), "by its color." Over the real store on fake-indexeddb.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { settle } from "./helpers/browser-env.mjs";
 import { IDBFactory, IDBKeyRange } from "fake-indexeddb";
 import { createRecord } from "../src/lib/desk-records.mjs";
-import { createCollection, itemMember, ruleMember } from "../src/lib/desk-collections.mjs";
+import { createCollection, itemMember, ruleMember, ruleWords } from "../src/lib/desk-collections.mjs";
 import { planSave } from "../src/lib/desk-store-core.mjs";
 
 globalThis.indexedDB = new IDBFactory();
@@ -25,7 +25,7 @@ globalThis.BroadcastChannel = class extends RealChannel {
 };
 
 const { createCollectionPane } = await import("../src/scripts/desk/collections/collection-pane.js");
-const { addLabelToCollection, addRecordsToCollection, openAddLabel, openAddRecords } = await import("../src/scripts/desk/collections/add-records.js");
+const { addRuleToCollection, addRecordsToCollection, openAddLabel, openAddRecords } = await import("../src/scripts/desk/collections/add-records.js");
 const { openPickWindow, closePickWindow } = await import("../src/scripts/desk/pick-window.js");
 const { openStore } = await import("../src/scripts/desk/store.js");
 const { createHistory } = await import("../src/scripts/desk/history.js");
@@ -125,7 +125,7 @@ test("Stop adding new ones turns the rule into items; Remove takes the rule and 
   await until(async () => (await reread(stop.id)).members.every((m) => m.type === "item"));
   const after = await reread(stop.id);
   assert.deepEqual(after.members.map((m) => m.recordId).sort(), [b1.id, b2.id, b3.id].sort());
-  assert.match(barText(), /^Advent’s 3 bookmarks stay in Advent series, and new ones won’t be added\.$/);
+  assert.equal(barText(), "The 3 bookmarks labeled Advent stay in Advent series, and new ones won’t be added.");
   await until(() => !root.querySelector(".collection-page__rule"));
   assert.ok(![...root.querySelectorAll(".desk-item__kind")].some((k) => k.textContent.includes("from")));
   page.destroy();
@@ -135,7 +135,7 @@ test("Stop adding new ones turns the rule into items; Remove takes the rule and 
   byText(root, "button", "Remove").click();
   await until(async () => (await reread(rm.id)).members.length === 1);
   assert.deepEqual((await reread(rm.id)).members.map((m) => [m.type, m.recordId]), [["item", b1.id]]);
-  assert.match(barText(), /The rule “Advent” was removed from Both ways\./);
+  assert.equal(barText(), "The rule “Every bookmark labeled Advent” was removed from Both ways. Bookmarks added by hand stay.");
   await until(() => root.querySelectorAll(".desk-item").length === 1);
   page.destroy();
 });
@@ -152,23 +152,28 @@ test("a rule whose label is gone says so and can only be removed", async () => {
   page.destroy();
 });
 
-test("addLabelToCollection adds the bookmarks as items, or the rule, and says where they went", async () => {
+test("addRuleToCollection adds what a rule reaches as items, or the rule, and says where they went", async () => {
+  const words = ruleWords({ kind: "bookmark", label: { name: "Advent" } });
+  const add = (collectionId, rule, name = "") => addRuleToCollection({ store, ctx, collectionId, match: advent.id, words, rule, name });
   const items = await aCollection("Items");
-  assert.equal(await addLabelToCollection({ store, ctx, collectionId: items.id, label: { id: advent.id, name: "Advent" }, rule: false }), "added");
+  assert.equal(await add(items.id, false), "added");
   assert.equal(barText(), "3 added to Items.");
   assert.match(barLink(), /^Open collection/);
   assert.deepEqual((await reread(items.id)).members.map((m) => m.type), ["item", "item", "item"]);
-  assert.equal(await addLabelToCollection({ store, ctx, collectionId: items.id, label: { id: advent.id, name: "Advent" }, rule: false }), "again");
-  assert.match(barText(), /already\.$/);
+  assert.equal(await add(items.id, false), "again");
+  assert.equal(barText(), "Those bookmarks are in Items already.");
+  const some = await aCollection("Some", [itemMember(b1.id)]);
+  assert.equal(await add(some.id, false), "added");
+  assert.equal(barText(), "2 added to Some. 1 was there already.");
 
   const ruled = await aCollection("Ruled");
-  assert.equal(await addLabelToCollection({ store, ctx, collectionId: ruled.id, label: { id: advent.id, name: "Advent" }, rule: true }), "added");
-  assert.equal(barText(), "3 labeled Advent added to Ruled, and new ones will be.");
+  assert.equal(await add(ruled.id, true), "added");
+  assert.equal(barText(), "3 bookmarks labeled Advent added to Ruled, and new ones will be.");
   assert.deepEqual((await reread(ruled.id)).members.map((m) => [m.type, m.match?.label]), [["rule", advent.id]]);
-  assert.equal(await addLabelToCollection({ store, ctx, collectionId: ruled.id, label: { id: advent.id, name: "Advent" }, rule: true }), "again");
+  assert.equal(await add(ruled.id, true), "again");
   assert.equal(barText(), "Ruled adds every bookmark labeled Advent already.");
 
-  assert.equal(await addLabelToCollection({ store, ctx, collectionId: "nope", label: { id: advent.id, name: "Advent" }, rule: true, name: "Nope" }), "failed");
+  assert.equal(await add("nope", true, "Nope"), "failed");
   assert.match(barText(), /may have been deleted\. Nothing was added\.$/);
 });
 
@@ -260,4 +265,50 @@ test("Add to collection… on rows chosen: the window lists the collections and 
   await until(async () => (await reread(c.id)).members.length === 2);
   assert.equal(barText(), "2 added to For these.");
   await settle(10);
+});
+
+test("a rule by color: its line, “by its color” on each row, Bring back by reference, and Stop adding new ones in its words (Q415)", async () => {
+  const h1 = await store.save(make("highlight", { bookKey: "mark", chapter: 1, verse: 1, endVerse: 1, color: "yellow", quote: { exact: "words", prefix: "", suffix: "" } }));
+  const h2 = await store.save(make("highlight", { bookKey: "mark", chapter: 1, verse: 2, endVerse: 2, color: "yellow", quote: { exact: "words", prefix: "", suffix: "" } }));
+  await store.save(make("highlight", { bookKey: "mark", chapter: 1, verse: 3, endVerse: 3, color: "blue", quote: { exact: "words", prefix: "", suffix: "" } }));
+  const c = await aCollection("Yellow ones", [ruleMember({ kind: "highlight", color: "yellow" })]);
+  const { root, page } = await mount(c.id);
+  await until(() => root.querySelectorAll(".desk-item__kind").length === 2, 3000, "the rows");
+  const line = root.querySelector(".collection-page__rule");
+  assert.ok(line.textContent.startsWith("Every yellow highlight · 2"), line.textContent);
+  assert.equal(byText(line, "button", "Stop adding new ones").getAttribute("aria-label"), "Stop adding new yellow highlights to Yellow ones");
+  assert.equal(byText(line, "button", "Remove").getAttribute("aria-label"), "Remove rule “Every yellow highlight” from Yellow ones");
+  const kinds = [...root.querySelectorAll(".desk-item__kind")].map((k) => k.textContent);
+  assert.ok(kinds.every((k) => k.endsWith(" · by its color")), kinds.join(" | "));
+
+  root.querySelector(".desk-item__delete").click();
+  await until(() => root.querySelector(".collection-page__rule")?.textContent.includes("1 left out"), 3000, "left out");
+  const back = [...root.querySelectorAll(".collection-page__rule button")].find((b) => b.textContent.startsWith("Bring back"));
+  assert.equal(back.textContent, "Bring back Mark 1:1");
+  back.click();
+  await until(async () => (await reread(c.id)).members[0].except.length === 0, 3000, "brought back");
+  assert.equal(barText(), "Mark 1:1 brought back into Yellow ones.");
+
+  await until(() => !root.querySelector(".collection-page__rule").textContent.includes("left out"), 3000, "drawn again");
+  byText(root.querySelector(".collection-page__rule"), "button", "Stop adding new ones").click();
+  await until(async () => (await reread(c.id)).members.every((m) => m.type === "item"), 3000, "turned into items");
+  assert.deepEqual((await reread(c.id)).members.map((m) => m.recordId), [h1.id, h2.id]);
+  assert.equal(barText(), "The 2 yellow highlights stay in Yellow ones, and new ones won’t be added.");
+  page.destroy();
+});
+
+test("a rule by marker: “by its Question marker” on each row, and Remove takes the rule and keeps a note added by hand (Q415)", async () => {
+  await store.save(make("note", { bookKey: "mark", chapter: 2, verse: 1, endVerse: 1, body: "Why?", marker: "question" }));
+  const also = await store.save(make("note", { bookKey: "mark", chapter: 2, verse: 2, endVerse: 2, body: "How?", marker: "question" }));
+  const c = await aCollection("Asked", [ruleMember({ kind: "note", marker: "question" }), itemMember(also.id)]);
+  const { root, page } = await mount(c.id);
+  await until(() => root.querySelectorAll(".desk-item__kind").length === 2, 3000, "the rows");
+  assert.ok(root.querySelector(".collection-page__rule").textContent.startsWith("Every note with the Question marker · 2"));
+  const kinds = [...root.querySelectorAll(".desk-item__kind")].map((k) => k.textContent);
+  assert.ok(kinds.every((k) => k.endsWith(" · by its Question marker")), kinds.join(" | "));
+  byText(root.querySelector(".collection-page__rule"), "button", "Remove").click();
+  await until(async () => (await reread(c.id)).members.length === 1, 3000, "the rule removed");
+  assert.deepEqual((await reread(c.id)).members.map((m) => [m.type, m.recordId]), [["item", also.id]]);
+  assert.equal(barText(), "The rule “Every note with the Question marker” was removed from Asked. Notes added by hand stay.");
+  page.destroy();
 });

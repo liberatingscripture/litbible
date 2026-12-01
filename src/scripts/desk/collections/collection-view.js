@@ -92,7 +92,9 @@ import {
   removeItem,
   removeMember,
   removeRule,
+  ruleStoppedWords,
   ruleToItems,
+  ruleWords,
   setCollectionFields,
   setOrder,
   shownRows,
@@ -100,16 +102,24 @@ import {
 import { passageForReference, passageReference } from "../../../lib/desk-sheet-passages.mjs";
 import { describeRefusal } from "../../../lib/desk-sheet-ref-refusal.mjs";
 import { bookKeyToLabel } from "../../../data/books.js";
-import { recordHref, recordReference } from "../../../lib/desk-store-core.mjs";
+import { kindName, recordHref, recordReference } from "../../../lib/desk-store-core.mjs";
 import { undoEntry } from "../history.js";
 import { recordRow } from "../record-rows.js";
 import { showNotice, showUndo } from "../undo-bar.js";
 import { buttons, follow, make } from "../dom.js";
 import { setTip } from "../../tip.js";
-import { plural } from "../desk-text.js";
 import { parseReference } from "../../search-core.js";
 import { openButtonMenu } from "../button-menu.js";
-import { labelsToAdd, openAddLabels, openAddSheet, sheetsToAdd } from "./add-records.js";
+import {
+  colorsToAdd,
+  labelsToAdd,
+  markersToAdd,
+  openAddColors,
+  openAddLabels,
+  openAddMarkers,
+  openAddSheet,
+  sheetsToAdd,
+} from "./add-records.js";
 import { alsoInside } from "./add-passage.js";
 import { openAddToSheet } from "./collection-sheet.js";
 import { openNameWindow } from "./name-window.js";
@@ -361,8 +371,8 @@ export async function collectionView(host, id) {
         const at = add.getBoundingClientRect();
         const near = { left: at.left, top: at.bottom + 8 };
         const back = () => keyed(host, "add");
-        if (type === "sheet") openAddSheet({ store: host.store, ctx: host.ctx, collection: c, near, back });
-        else if (type === "label") openAddLabels({ store: host.store, ctx: host.ctx, collection: c, near, back });
+        const opens = { sheet: openAddSheet, label: openAddLabels, color: openAddColors, marker: openAddMarkers }[type];
+        if (opens) opens({ store: host.store, ctx: host.ctx, collection: c, near, back });
         else if (type === "notes") host.openNotes?.();
       },
       onClose: (closing) => {
@@ -678,7 +688,8 @@ function gapPills(host, c, state, rows) {
 /**
  * "Every bookmark labeled Advent · 12 · 1 left out (John 1:5). Bring it back ·
  * Stop adding new ones · Remove": a plain line with quiet links, one per rule
- * (decision 25). A rule whose label is gone says so, and can only be removed.
+ * (decision 25), in its words ("Every yellow highlight · 40," Q415,
+ * `ruleWords`). A rule whose label is gone says so, and can only be removed.
  */
 function ruleLine(host, c, info) {
   const line = make("p", "desk-np__intro collection-page__rule");
@@ -703,24 +714,29 @@ function ruleLine(host, c, info) {
     if (entry) showUndo(said, () => undoEntry(entry));
     host.refresh(focus.map((k) => focusKey(host, k)));
   };
-  const remove = (label) =>
-    link("Remove", `rule-remove-${id}`, `Remove rule “${label}” from ${where}`, () =>
-      write((col) => removeRule(col, id, opCtx(host)), `The rule “${label}” was removed from ${where}. Bookmarks added by hand stay.`),
+  // "Remove rule “Every yellow highlight” from Advent series," or, for a rule
+  // whose label is gone, "Remove this rule from Advent series."
+  const remove = (words) =>
+    link("Remove", `rule-remove-${id}`, words ? `Remove rule “${words.rule}” from ${where}` : `Remove this rule from ${where}`, () =>
+      write(
+        (col) => removeRule(col, id, opCtx(host)),
+        `${words ? `The rule “${words.rule}”` : "The rule"} was removed from ${where}. ${words?.kinds ?? "Bookmarks"} added by hand stay.`,
+      ),
     );
   if (!info.known) {
     line.textContent = "This collection has a rule from a newer version of Study, which this version can’t show.";
     return line;
   }
   if (info.gone) {
-    line.append("The label for this rule is gone, so it adds no more bookmarks. ", remove("this rule"));
+    line.append("The label for this rule is gone, so it adds no more bookmarks. ", remove(null));
     return line;
   }
-  const label = info.label.name;
-  line.append(`Every bookmark labeled ${label} · ${info.bookmarks.length}`);
+  const words = ruleWords(info);
+  line.append(`${words.rule} · ${info.records.length}`);
   if (info.leftOut.length) {
     line.append(` · ${info.leftOut.length} left out`);
     for (const b of info.leftOut) {
-      const ref = recordReference(b) || "bookmark";
+      const ref = recordReference(b) || kindName(b.kind).toLowerCase();
       line.append(
         " · ",
         link(`Bring back ${ref}`, `rule-back-${b.id}`, `Bring ${ref} back into ${where}`, () =>
@@ -736,16 +752,11 @@ function ruleLine(host, c, info) {
   }
   line.append(
     " · ",
-    link("Stop adding new ones", `rule-stop-${id}`, `Stop adding new bookmarks labeled ${label} to ${where}`, () =>
-      write(
-        (col, records) => ruleToItems(col, id, records, opCtx(host)),
-        info.bookmarks.length === 1
-          ? `${label}’s bookmark stays in ${where}, and new ones won’t be added.`
-          : `${label}’s ${plural(info.bookmarks.length, "bookmark", "bookmarks")} stay in ${where}, and new ones won’t be added.`,
-      ),
+    link("Stop adding new ones", `rule-stop-${id}`, `Stop adding new ${words.many} to ${where}`, () =>
+      write((col, records) => ruleToItems(col, id, records, opCtx(host)), ruleStoppedWords(info.records.length, words, where)),
     ),
     " · ",
-    remove(label),
+    remove(words),
   );
   return line;
 }
@@ -754,20 +765,19 @@ function ruleLine(host, c, info) {
 
 /**
  * The lines of a collection's "Add ▾" (E177), from the notebook as the view
- * was drawn (it is drawn again on every change): Passage…, Sheet…, and
- * Bookmarks by label… (each disabled, with its reason, where there is nothing
- * to choose), then "From Notes" where the host can open a Notes tab beside
- * it (`openNotes`).
+ * was drawn (it is drawn again on every change): Passage…, Sheet…, Bookmarks
+ * by label…, Highlights by color…, and Notes by marker… (Q415; each disabled,
+ * with its reason, where there is nothing to choose), then "From Notes" where
+ * the host can open a Notes tab beside it (`openNotes`).
  */
 export function addLines(host, records) {
+  const line = (label, type, any, why) => (any ? { label, type } : { label, type, disabled: true, why });
   const lines = [
     { label: "Passage…", type: "passage" },
-    sheetsToAdd(records).length
-      ? { label: "Sheet…", type: "sheet" }
-      : { label: "Sheet…", type: "sheet", disabled: true, why: "no sheets yet" },
-    labelsToAdd(records).length
-      ? { label: "Bookmarks by label…", type: "label" }
-      : { label: "Bookmarks by label…", type: "label", disabled: true, why: "no labeled bookmarks yet" },
+    line("Sheet…", "sheet", sheetsToAdd(records).length, "no sheets yet"),
+    line("Bookmarks by label…", "label", labelsToAdd(records).length, "no labeled bookmarks yet"),
+    line("Highlights by color…", "color", colorsToAdd(records).length, "no highlights yet"),
+    line("Notes by marker…", "marker", markersToAdd(records).length, "no notes with a marker yet"),
   ];
   if (host.openNotes) lines.push({ label: "From Notes", type: "notes" });
   return lines;
@@ -983,7 +993,7 @@ function removeButton(host, c, row) {
   return b;
 }
 
-/** "Leave it out of this collection": the bookmark's id goes into its rule's `except`, and any item for it goes. */
+/** "Leave it out of this collection": the record's id goes into the `except` of each rule that reaches it, and any item for it goes. */
 function leaveOutButton(host, c, row) {
   const name = nameOfRow(row);
   const b = make("button", "desk-item__delete", "Leave it out of this collection");
@@ -1198,10 +1208,11 @@ function memberRow(host, c, row, { labels, order, rows, rules, nested = false })
   head.append(grip(), ...(kind ? [kind] : []), tools);
   li.prepend(head);
   tools.append(...moveButtons(host, c, row, rows, order));
-  // A bookmark a rule brings in says so, and is left out rather than removed (D13, step 5).
+  // A record a rule brings in says so ("from Advent," "by its color"), and is
+  // left out rather than removed (D13, step 5; Q415).
   const ruled = row.type === "record" ? rules.find((info) => info.member === row.rule) : null;
   if (ruled) {
-    li.querySelector(".desk-item__kind")?.append(` · from ${ruled.label?.name ?? "a label"}`);
+    li.querySelector(".desk-item__kind")?.append(` · ${ruleWords(ruled)?.from ?? "from a rule"}`);
     tools.append(leaveOutButton(host, c, row));
   } else if (row.type !== "record" || row.member) tools.append(removeButton(host, c, row));
   return li;

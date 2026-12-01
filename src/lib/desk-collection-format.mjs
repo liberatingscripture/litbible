@@ -21,6 +21,14 @@
 
 import { passageVerseProblems } from "./desk-sheet-format.mjs";
 
+/**
+ * What a rule may match, and the field naming which (D13; STUDY-DESK-FORMAT.md,
+ * kind 12): every bookmark carrying a label, and since BVJ's answer to Q415
+ * (2026-12-01) every highlight of a color and every note with a marker. A
+ * kind or a value this code doesn't know is kept and matches nothing.
+ */
+export const RULE_MATCHES = Object.freeze({ bookmark: "label", highlight: "color", note: "marker" });
+
 /** The version of the collection section of the format this code writes. */
 export const COLLECTION_FORMAT = 1;
 
@@ -145,8 +153,9 @@ export function validateCollection(r) {
           break;
         }
         // A match of a kind this code doesn't know is kept, and matches nothing here.
-        if (m.match.kind === "bookmark") {
-          check(nonEmpty(m.match.label), "match.label is empty");
+        if (typeof m.match.kind === "string" && Object.hasOwn(RULE_MATCHES, m.match.kind)) {
+          const field = RULE_MATCHES[m.match.kind];
+          check(nonEmpty(m.match[field]), `match.${field} is empty`);
           check(Array.isArray(m.except) && m.except.every((id) => typeof id === "string"), "except is not a list of IDs");
           check(m.exceptAt == null || placesOk(m.exceptAt), "exceptAt is not a map of places");
         }

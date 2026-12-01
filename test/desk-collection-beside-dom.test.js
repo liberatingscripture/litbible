@@ -16,7 +16,7 @@ import assert from "node:assert/strict";
 import "./helpers/browser-env.mjs";
 import { IDBFactory, IDBKeyRange } from "fake-indexeddb";
 import { assembleChapter } from "../src/lib/anchor-core.mjs";
-import { createCollection, headingMember, itemMember, passageMember } from "../src/lib/desk-collections.mjs";
+import { createCollection, headingMember, itemMember, passageMember, ruleMember } from "../src/lib/desk-collections.mjs";
 import { createRecord } from "../src/lib/desk-records.mjs";
 import { createSheet, makeModule } from "../src/lib/desk-sheets.mjs";
 import { planSave } from "../src/lib/desk-store-core.mjs";
@@ -543,6 +543,15 @@ test("a row dropped on the page lands where its green line showed, and no part's
   await until(async () => (await savedModules(page.id)).length === 3, 3000, "the note's part");
   assert.deepEqual(headsOf(await savedModules(page.id)), ["Opening", "From my notes · John 3:1", "Closing"]);
   assert.doesNotMatch((await savedModules(page.id))[2].html, /Love/, "the part it was dropped on took no words");
+});
+
+test("a record a rule brings in says how on its line, “by its color” (Q415)", async () => {
+  const page = await keep(sheetOf("Rules study"));
+  await keep(createRecord("highlight", { bookKey: "john", chapter: 3, verse: 16, endVerse: 16, color: "yellow", quote: { exact: "words", prefix: "", suffix: "" } }, opCtx()));
+  const c = await keep(createCollection({ name: "Yellow ones", members: [ruleMember({ kind: "highlight", color: "yellow" })] }, opCtx()));
+  const t = tab(c.id, { here: { id: page.id, editor: standIn(page) } });
+  await until(() => rowsOf(t).length > 0, 3000, "the rows");
+  assert.deepEqual(rowsOf(t).map(lineOf), ["John 3:16 · Yellow highlight · by its color"]);
 });
 
 test("a drag of anything else passes the page by", async () => {

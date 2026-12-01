@@ -57,7 +57,7 @@ import {
   recordBytes,
   validateRecord,
 } from "./desk-records.mjs";
-import { collectionName, collectionOutline } from "./desk-collections.mjs";
+import { collectionName, collectionOutline, ruleWords } from "./desk-collections.mjs";
 import { cleanSheetText } from "./desk-sheet-format.mjs";
 import { sheetName } from "./desk-sheet-passages.mjs";
 import { kindName, liveRecords, recordHref, recordReference } from "./desk-store-core.mjs";
@@ -314,7 +314,8 @@ const oneLine = (text) => escapeBody(String(text ?? "").replace(/\s+/g, " ").tri
  * the export files"): its name as a `###` heading with its id, its
  * description, then its members in My order, a passage or a record as its
  * reference, a sheet by its title, a heading as a `####` line, and a rule as
- * "Every bookmark labeled …". Written for people, never read back.
+ * its line ("Every bookmark labeled Advent," "Every yellow highlight"). Written
+ * for people, never read back.
  */
 function collectionMarkdown(c, records) {
   const lines = [`### ${oneLine(collectionName(c))} ${idComment(c.id)}`];
@@ -323,7 +324,10 @@ function collectionMarkdown(c, records) {
   for (const m of collectionOutline(c, records)) {
     if (m.type === "heading") members.push("", `#### ${oneLine(m.text)}`, "");
     else if (m.type === "passage") members.push(`- ${recordReference(m.member)}`);
-    else if (m.type === "rule") members.push(`- Every bookmark labeled ${m.gone || !m.label ? "(label deleted)" : oneLine(m.label.name)}`);
+    else if (m.type === "rule") {
+      const words = m.gone ? null : ruleWords(m);
+      members.push(`- ${words ? oneLine(words.rule) : "Every bookmark labeled (label deleted)"}`);
+    }
     else if (m.record.kind === "sheet") members.push(`- Sheet “${oneLine(sheetName(m.record))}”`);
     else {
       const ref = recordReference(m.record);

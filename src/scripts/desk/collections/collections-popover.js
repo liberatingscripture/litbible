@@ -5,34 +5,59 @@
 // (labels-ui.js), with the same classes and the same floating
 // panel (lit-panel.js), so Escape and an outside click close it and focus
 // goes back to the button that opened it. It has a checkbox for each
-// collection, checked where the collection holds the record: checking puts
-// the record in, unchecking takes it out, and a field at the foot makes a new
-// collection with this record as its first member.
+// collection, checked where the collection holds the record, as an item or by
+// a rule: checking puts the record in (or brings it back, where a rule leaves
+// it out), unchecking takes it out (or leaves it out of the rule that brings
+// it in), and a field at the foot makes a new collection with this record as
+// its first member.
+//
+// Under the list, a group for each rule the record may come in by (Q415; BVJ,
+// 2026-12-01: "a way from highlights/notes as well as from collections to turn
+// on/off the auto adding to collections"): its color for a highlight, its
+// marker for a note with one, each of its labels for a bookmark. "Add every
+// yellow highlight automatically," with a checkbox for each collection,
+// checked where the collection has that rule. Checking adds the rule;
+// unchecking turns it into the items it holds now, so nothing leaves the
+// collection ("Stop adding new ones" on the rule's line). Both say so on the
+// undo bar, since one box moves many records.
 //
 // Every change is one store.change over the notebook read in the write's own
 // transaction (planCollectionChange), so it is one step in the history, as a
 // label toggle is, and it writes the collection only, never the record (its
-// `modified` stays put). There is no undo bar: ticking a box is too small to
-// announce twice. The list is drawn again whenever the notebook changes
-// (another tab, an undo).
+// `modified` stays put). A box for the record alone has no undo bar: ticking
+// it is too small to announce twice. The list is drawn again whenever the
+// notebook changes (another tab, an undo).
 
 import { icon } from "../../../lib/icons.mjs";
 import { canEdit } from "../../../lib/desk-records.mjs";
 import {
   ITEM_KINDS,
+  addItems,
+  addRule,
   addableCollections,
+  bringBack,
   collectionName,
+  collectionRows,
   createCollection,
-  holdsItem,
+  holding,
   itemMember,
-  planAddItems,
+  leaveOut,
   planCollectionChange,
   removeItem,
+  ruleAddedWords,
+  ruleFor,
+  ruleRecords,
+  ruleStoppedWords,
+  ruleToItems,
+  rulesFor,
 } from "../../../lib/desk-collections.mjs";
 import { collectionTooBig } from "../../../lib/desk-collection-format.mjs";
 import { kindName, planSave } from "../../../lib/desk-store-core.mjs";
 import { sheetName } from "../../../lib/desk-sheet-passages.mjs";
 import { closePanel, currentPanel, showPanel } from "../../lit-panel.js";
+import { undoEntry } from "../history.js";
+import { showUndo } from "../undo-bar.js";
+import { collectionLink } from "./add-passage.js";
 
 let seq = 0;
 
@@ -57,13 +82,16 @@ export const ADD_WORDS = "Add to collection…";
 
 /**
  * What a row's collections button says: where the record is, by the test the
- * popover itself uses for a ticked box (`listed`, `holdsItem`), so the two
- * never disagree. "In Advent small group" (E202), "In 2 collections", or,
- * in none, "Add to collection…", the name the Notebook's command has
- * (Featherboa's Checkpoint B; it was "Collections…").
+ * popover itself uses for a ticked box (`listed`, `holding`: as an item or
+ * by a rule), so the two never disagree. "In Advent small group" (E202), "In
+ * 2 collections", or, in none, "Add to collection…", the name the Notebook's
+ * command has (Featherboa's Checkpoint B; it was "Collections…").
  */
 export function collectionsWords(records, recordId) {
-  const held = listed(records, recordId).filter((c) => holdsItem(c, recordId));
+  const record = records.find((r) => r?.id === recordId && r.kind !== "trash");
+  if (!record) return ADD_WORDS;
+  const cache = {};
+  const held = listed(records, record, cache).filter((c) => holding(c, record, records, cache).held);
   if (held.length === 0) return ADD_WORDS;
   if (held.length === 1) return `In ${collectionName(held[0])}`;
   return `In ${held.length} collections`;
@@ -175,21 +203,48 @@ export function collectionsTag({ store, ctx, record, reference = "", track = () 
   return tag;
 }
 
+/** By name, then id: a tick writes the collection, which changed-last would carry to the top, out from under the pointer. */
+const byName = (a, b) => collectionName(a).localeCompare(collectionName(b)) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+
 /**
  * The collections the popover lists: those that can take it, plus any that
- * hold it and can't take more (full). By name, as Labels… lists labels, never
- * changed-last: a tick writes the collection, which would otherwise carry it
- * to the top, out from under the pointer.
+ * hold it and can't take more (full), by name, as Labels… lists labels.
+ * `cache` is `holding`'s.
  */
-function listed(records, recordId) {
+function listed(records, record, cache = {}) {
   const ids = new Set(addableCollections(records).map((c) => c.id));
   return records
-    .filter((r) => r?.kind === "collection" && canEdit(r) && (ids.has(r.id) || holdsItem(r, recordId)))
-    .sort(
-      (a, b) =>
-        collectionName(a).localeCompare(collectionName(b)) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
-    );
+    .filter((r) => r?.kind === "collection" && canEdit(r) && (ids.has(r.id) || holding(r, record, records, cache).held))
+    .sort(byName);
 }
+
+/** The collections a rule's group lists: those that can take it, plus any that have the rule, by name. */
+function ruleListed(records, match) {
+  const ids = new Set(addableCollections(records).map((c) => c.id));
+  return records.filter((r) => r?.kind === "collection" && canEdit(r) && (ids.has(r.id) || ruleFor(r, match, records))).sort(byName);
+}
+
+/** A checkbox row of the popover's lists, Label…'s, named by the collection; `key` finds it again after a redraw. */
+function boxRow(name, checked, key, onChange) {
+  const li = document.createElement("li");
+  const row = document.createElement("label");
+  row.className = "desk-setting desk-labels__row";
+  const box = document.createElement("input");
+  box.type = "checkbox";
+  box.className = "desk-setting__input";
+  box.checked = checked;
+  box.dataset.focusKey = key;
+  const text = document.createElement("span");
+  text.className = "desk-setting__label";
+  text.textContent = name;
+  row.append(box, text);
+  li.append(row);
+  box.addEventListener("change", () => onChange(box));
+  return li;
+}
+
+/** What a rule's boxes are keyed by: "highlight:yellow", "note:question", "bookmark:<label id>". */
+const matchKey = (match) => Object.values(match).join(":");
 
 /**
  * @param {object} options
@@ -215,6 +270,7 @@ export async function openCollectionsPopover({ trigger, store, ctx, recordId, na
     ${name ? `<p class="desk-labels__for"></p>` : ""}
     <ul class="desk-labels__list"></ul>
     <p class="desk-labels__none" hidden>No collections yet. Make one below.</p>
+    <div class="desk-labels__rules"></div>
     <form class="desk-labels__new">
       <label class="sr-only" for="deskCollectionsNew${n}">New collection</label>
       <input class="desk-labels__input" id="deskCollectionsNew${n}" type="text" maxlength="200" placeholder="New collection" autocomplete="off" />
@@ -225,6 +281,7 @@ export async function openCollectionsPopover({ trigger, store, ctx, recordId, na
 
   const list = panel.querySelector(".desk-labels__list");
   const none = panel.querySelector(".desk-labels__none");
+  const rules = panel.querySelector(".desk-labels__rules");
   const input = panel.querySelector(".desk-labels__input");
   const error = panel.querySelector(".desk-labels__error");
   const say = (message) => {
@@ -237,59 +294,109 @@ export async function openCollectionsPopover({ trigger, store, ctx, recordId, na
     const records = await store.all();
     const record = records.find((r) => r.id === recordId && r.kind !== "trash");
     if (!record) return closePanel();
-    const collections = listed(records, recordId);
-    const focused = list.contains(document.activeElement) ? document.activeElement.dataset.collectionId : null;
+    const cache = {};
+    const collections = listed(records, record, cache);
+    const active = document.activeElement;
+    const focused = panel.contains(active) && active.dataset.focusKey ? active.dataset.focusKey : null;
     none.hidden = collections.length > 0;
     list.hidden = collections.length === 0;
     list.replaceChildren(
-      ...collections.map((c) => {
-        const li = document.createElement("li");
-        const row = document.createElement("label");
-        row.className = "desk-setting desk-labels__row";
-        const box = document.createElement("input");
-        box.type = "checkbox";
-        box.className = "desk-setting__input";
-        box.checked = holdsItem(c, recordId);
-        box.dataset.collectionId = c.id;
-        const text = document.createElement("span");
-        text.className = "desk-setting__label";
-        text.textContent = collectionName(c);
-        row.append(box, text);
-        li.append(row);
-        box.addEventListener("change", () => toggle(c.id, box));
-        return li;
-      }),
+      ...collections.map((c) => boxRow(collectionName(c), holding(c, record, records, cache).held, `in:${c.id}`, (box) => toggle(c.id, box))),
     );
-    if (focused) list.querySelector(`[data-collection-id="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
+    // A group for each rule the record may come in by, while there is a collection to have it.
+    const groups = [];
+    for (const [i, { match, words }] of rulesFor(record, records).entries()) {
+      const shown = ruleListed(records, match);
+      if (!shown.length) continue;
+      const group = document.createElement("div");
+      group.setAttribute("role", "group");
+      const head = document.createElement("p");
+      head.className = "desk-labels__for";
+      head.id = `deskCollectionsRule${n}-${i}`;
+      head.textContent = `Add ${words.every} automatically`;
+      group.setAttribute("aria-labelledby", head.id);
+      const ul = document.createElement("ul");
+      ul.className = "desk-labels__list";
+      const key = matchKey(match);
+      ul.append(
+        ...shown.map((c) =>
+          boxRow(collectionName(c), Boolean(ruleFor(c, match, records)), `rule:${key}:${c.id}`, (box) => toggleRule(c.id, match, words, box)),
+        ),
+      );
+      group.append(head, ul);
+      groups.push(group);
+    }
+    rules.replaceChildren(...groups);
+    if (focused) panel.querySelector(`[data-focus-key="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
   }
 
-  async function toggle(collectionId, box) {
-    say(null);
-    const putIn = box.checked;
+  /** Say why a change wasn't written and put the box back; true when it wasn't. */
+  function refused(plan, box, was) {
+    if (plan?.changed || (plan && !plan.gone && !plan.refused && !plan.missing)) return false; // written, or already as asked
+    box.checked = was;
+    if (plan?.missing) say(MESSAGES.missing);
+    else if (plan?.gone) say(MESSAGES.gone);
+    else if (plan?.refused && collectionTooBig(plan.refused)) say(MESSAGES.full);
+    else say("That couldn’t be saved in this browser, so nothing changed. Try again.");
+    return true;
+  }
+
+  /**
+   * Write `op(collection, records, record)` to the collection as one change,
+   * read and written together, so another tab's edit isn't overwritten.
+   */
+  async function change(collectionId, op) {
     let plan = null;
     try {
-      // Read and written together, so another tab's edit isn't overwritten.
       await store.change(async ({ all }) => {
         const records = await all();
-        if (!records.some((r) => r.id === recordId && r.kind !== "trash")) {
+        const record = records.find((r) => r.id === recordId && r.kind !== "trash");
+        if (!record) {
           plan = { missing: true };
           return null;
         }
-        plan = putIn
-          ? planAddItems(records, collectionId, [recordId], opCtx())
-          : planCollectionChange(records, collectionId, (c) => removeItem(c, recordId, opCtx()));
+        plan = planCollectionChange(records, collectionId, (c) => op(c, records, record));
         return plan.changed ? plan : null;
       });
     } catch (err) {
       if (!collectionTooBig(err)) console.error("Study: the collection wasn’t changed", err);
       plan = { refused: err };
     }
-    if (plan?.changed || (plan && !plan.gone && !plan.refused && !plan.missing)) return; // written, or already as asked
-    box.checked = !putIn;
-    if (plan?.missing) return say(MESSAGES.missing);
-    if (plan?.gone) return say(MESSAGES.gone);
-    if (plan?.refused && collectionTooBig(plan.refused)) return say(MESSAGES.full);
-    say("That couldn’t be saved in this browser, so nothing changed. Try again.");
+    return plan;
+  }
+
+  async function toggle(collectionId, box) {
+    say(null);
+    const putIn = box.checked;
+    const plan = await change(collectionId, (c, records, record) => {
+      const now = holding(c, record, records);
+      // A record a rule leaves out comes back where it was; one a rule brings in is left out of it.
+      if (putIn) return now.out ? bringBack(c, recordId, opCtx()) : addItems(c, [recordId], opCtx());
+      return now.rule ? leaveOut(c, recordId, records, opCtx()) : removeItem(c, recordId, opCtx());
+    });
+    refused(plan, box, !putIn);
+  }
+
+  async function toggleRule(collectionId, match, words, box) {
+    say(null);
+    const on = box.checked;
+    let count = 0;
+    const plan = await change(collectionId, (c, records) => {
+      if (on) {
+        count = ruleRecords(records, match).length;
+        return addRule(c, match, records, opCtx());
+      }
+      const rule = ruleFor(c, match, records);
+      if (!rule) return c;
+      count = collectionRows(c, records).rules.find((info) => info.member.id === rule.id)?.records.length ?? 0;
+      return ruleToItems(c, rule.id, records, opCtx());
+    });
+    if (refused(plan, box, !on) || !plan.changed) return;
+    const entry = store.lastEntry();
+    const where = collectionName(plan.collection);
+    showUndo(on ? ruleAddedWords(count, words, where) : ruleStoppedWords(count, words, where), () => undoEntry(entry), {
+      link: collectionLink(collectionId),
+    });
   }
 
   panel.querySelector(".desk-labels__new").addEventListener("submit", async (e) => {

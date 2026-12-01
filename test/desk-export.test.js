@@ -246,6 +246,21 @@ test("Markdown lists each collection under Collections, its members in My order,
   // A label deleted since: the rule says so.
   const noLabel = toMarkdown(everything.filter((r) => r !== label), opts);
   assert.match(noLabel, /^- Every bookmark labeled \(label deleted\)$/m);
+  // A rule by color or by marker (Q415) is its line; one this code doesn't know is left out.
+  const marks = {
+    ...collection,
+    id: nextId(),
+    name: "Marks",
+    members: [
+      { id: nextId(), type: "rule", match: { kind: "highlight", color: "yellow" }, except: [] },
+      { id: nextId(), type: "rule", match: { kind: "note", marker: "question" }, except: [] },
+      { id: nextId(), type: "rule", match: { kind: "topic", topic: "hope" } },
+    ],
+  };
+  const byRule = toMarkdown([marks], opts);
+  assert.match(byRule, /^- Every yellow highlight$/m);
+  assert.match(byRule, /^- Every note with the Question marker$/m);
+  assert.equal(byRule.includes("hope"), false);
   // Two collections are listed by name.
   const second = { ...collection, id: nextId(), name: "Lent", members: [] };
   const two = toMarkdown([second, collection], opts);

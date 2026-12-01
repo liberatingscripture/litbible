@@ -924,40 +924,50 @@ collection (the same `bookKey`, `chapter`, `verse` and `endVerse`, an
 absent `endVerse` being the first verse); the website says it is there
 already.
 
-**`rule`**: every bookmark carrying a label, now and later.
+**`rule`**: every record of one kind that its `match` names, now and
+later: every bookmark carrying a label, every highlight of one color, or
+every note with one marker. Highlights and notes joined bookmarks on
+2026-12-01 (BVJ, queue Q415; **for BDR to confirm**), and nothing else about
+the member changed.
 
 | Field | Meaning |
 |---|---|
-| `match` | `{ "kind": "bookmark", "label": "<label id>" }`. Any id of the label will do: it matches every live bookmark whose `labels` holds any id of that label, joined as kind 8 joins them, so renaming the label changes nothing here |
-| `except` | Ids of bookmarks the reader left out of this collection ("Leave it out of this collection"); may be empty |
-| `exceptAt`, optional | Where a bookmark in `except` stood as an `item` member before it was left out, so bringing it back returns it there: an object keyed by the bookmark's id, each value `{ "memberId": "<the item's id>", "after": "<id of the member before it>", "before": "<id of the member after it>" }`, each id absent or null at an end. Absent or empty means no places (STUDY-DESK-FIXES.md, E201) |
+| `match` | One of three. `{ "kind": "bookmark", "label": "<label id>" }`: every live bookmark whose `labels` holds any id of that label, joined as kind 8 joins them, so renaming the label changes nothing here; any id of the label will do. `{ "kind": "highlight", "color": "<color>" }`: every live highlight of that `color`, one of kind 1's four. `{ "kind": "note", "marker": "<marker>" }`: every live note with that `marker`, named as kind 2 names it now and compared with each note's marker as read, so an old `ribbon` counts as `note` and an old `star` as `emphasis`; the website offers a rule for every marker but the plain `note` |
+| `except` | Ids of the records the reader left out of this collection ("Leave it out of this collection"); may be empty |
+| `exceptAt`, optional | Where a record in `except` stood as an `item` member before it was left out, so bringing it back returns it there: an object keyed by the record's id, each value `{ "memberId": "<the item's id>", "after": "<id of the member before it>", "before": "<id of the member after it>" }`, each id absent or null at an end. Absent or empty means no places (STUDY-DESK-FIXES.md, E201) |
 
-A `match` naming a kind or a field the client doesn't know is kept and
+For a kind it knows, the field the kind names (`label`, `color` or
+`marker`) is never empty, and `except` is a list. A `match` naming a
+kind, a field, a color or a marker the client doesn't know is kept and
 matches nothing there. A label deleted for good matches nothing; the
 website asks before deleting a label a rule uses, and offers to turn the
-rule's bookmarks into `item` members first. A bookmark reached both by an
+rule's bookmarks into `item` members first. A record reached both by an
 `item` and by a `rule` is shown once, where the item puts it; removing the
-rule leaves the item. Version 1 matches by label only; the same member can
-later match other things ("every question note in Romans") with new
-`match` fields.
+rule leaves the item. A highlight that changes id is followed as "When a
+highlight changes id" says. The kinds `highlight` and `note` came after
+`collectionFormat` 1 was written and need no new version: a client that
+doesn't know them keeps the member and matches nothing by it. The same
+member can later match other things ("every question note in Romans")
+with new `match` fields.
 
-Where a rule's bookmarks show: in Bible order among everything else; by
-type, under Bookmarks; in My order **after every member**, in Bible order
-among themselves, until the reader moves one. Moving one makes it an
-`item` member at that spot (still shown once, still marked as reached by
-the rule), and so does moving a row below it, since only a member keeps a
-place. "Leave it out of this collection" adds the bookmark's id to
-`except` on every rule that reaches it, and takes out any `item` naming
-it; the website keeps that item's place in `exceptAt` on the same rules.
-Bringing the bookmark back takes its id off every `except` and its place
-off every `exceptAt`, and puts an `item` back where the place says: before
-the member named `before` if it is still there, else after `after`, else
-at the end, with the item's old `id` when that is free. A place is advice,
-and a bookmark with none (one only the rule brought in) comes back by the
-rule alone. The field came after `collectionFormat` 1 was written, and
-needs no new version: a client that doesn't know it keeps it untouched,
-and an older one that brings a bookmark back leaves a place that a newer
-one reads only while the bookmark is in `except`.
+Where a rule's records show: in Bible order among everything else; by
+type, under their kind (Bookmarks, Highlights or Notes); in My order
+**after every member**, in Bible order among themselves, until the reader
+moves one. Moving one makes it an `item` member at that spot (still shown
+once, still marked as reached by the rule), and so does moving a row below
+it, since only a member keeps a place. "Leave it out of this collection"
+adds the record's id to `except` on every rule that reaches it, and takes
+out any `item` naming it; the website keeps that item's place in
+`exceptAt` on the same rules. Bringing the record back takes its id off
+every `except` and its place off every `exceptAt`, and puts an `item`
+back where the place says: before the member named `before` if it is
+still there, else after `after`, else at the end, with the item's old
+`id` when that is free. A place is advice, and a record with none (one
+only the rule brought in) comes back by the rule alone. The field came
+after `collectionFormat` 1 was written, and needs no new version: a client
+that doesn't know it keeps it untouched, and an older one that brings a
+record back leaves a place that a newer one reads only while the record is
+in `except`.
 
 **`heading`**: plain text, up to 200 characters, in `text`. It divides
 the reader's own order into sections ("Week 1"), and is shown only in that
@@ -973,7 +983,10 @@ absorbed by a merge, or deleted because a new colour covered it, names the
 highlight that took its place instead (the member keeps its `id`; if the
 collection holds that highlight already, the second member goes); when a
 highlight is cut in two, the piece that keeps the id keeps its members,
-and the new piece goes in as a new `item` right after each one. When a new
+and the new piece goes in as a new `item` right after each one; a rule
+that left the highlight out leaves out the new piece too (its id joins
+`except`; Q415), and a merge changes no `except`, so the highlight that
+survives one is in or out as it was. When a new
 colour takes only part of a highlight (trimming it or cutting it in two),
 the new mark goes in as a new `item` beside each member naming it: after it,
 before it when only its right part is left, and between the two pieces of a
@@ -1022,7 +1035,8 @@ One `###` per collection, by name, with its id; its description, escaped
 as a note's words are; then its members in My order: a passage or a record
 as its reference (a record with its kind, as an entry's second line names
 it), a sheet by its title, a heading as a `####` line, and a rule as
-"Every bookmark labeled" and its label's name, or "(label deleted)". A
+"Every bookmark labeled" and its label's name, or "(label deleted)";
+"Every yellow highlight"; or "Every note with the Question marker". A
 member that shows nothing is left out.
 
 ## The quote (an anchor)
@@ -1580,6 +1594,11 @@ and accounts would live under `/sheets/`, `/notebook/`, `/account/`.
 
 ## Still open in this file
 
+- **Two changes of 2026-12-01, for BDR to confirm** (BVJ, on BDR's E237
+  and E239; `STUDY-DESK-FOR-THE-APPS.md`, its entry of that day): a
+  bookmark's `label` left kind 4, and kind 12's `rule` matches a
+  highlight's `color` and a note's `marker` as well as a label, a split's
+  second piece joining `except`.
 - ~~Bookmarks vs the `bookmark` marker (kind 4)~~: **settled 2026-10-23** —
   the marker is renamed `ribbon` (E10, BDR); bookmarks stay their own kind,
   with ribbons folded in (E9, accepted by BDR). **E9 is built on the website
