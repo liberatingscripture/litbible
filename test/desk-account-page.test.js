@@ -159,7 +159,7 @@ test("a new account on this device only: the code is shown, two groups come back
   await page.shows(WORDS.homeTitle);
   assert.equal(await kept(b, "code"), undefined, "confirmed, the kept copy is gone");
   await synced(page);
-  await page.shows("Your notebook is in sync.");
+  await page.shows("Your Notebook is in sync.");
   await page.shows(WORDS.keyDevice);
   await page.shows("Chrome on Windows");
   assert.ok(page.has(`${WORDS.thisComputer}, Website, added`));
@@ -294,7 +294,7 @@ test("a second computer with the same passkey opens the notebook as it signs in,
 
   const page1 = await openPage(first.b);
   await synced(page1);
-  await page1.shows("“Safari on Mac” joined your notebook");
+  await page1.shows("“Safari on Mac” joined your Notebook");
   assert.ok(page1.has("with your passkey"));
   await page1.press(WORDS.ok);
   assert.equal(page1.root.querySelector(".account__notice"), null);
@@ -317,7 +317,7 @@ test("joining with the recovery code, where the key stays on the devices", async
   await page.press(WORDS.joinRecovery);
   page.fill("account-join-recovery", "0000-0000-0000-0000-0000-0000");
   await page.press(WORDS.joinOpen);
-  assert.match(page.alert(), /doesn’t open this notebook/);
+  assert.match(page.alert(), /doesn’t open this Notebook/);
   page.fill("account-join-recovery", first.code.toLowerCase().replaceAll("-", " "));
   await page.press(WORDS.joinOpen);
   await page.shows(WORDS.joined);
@@ -348,7 +348,7 @@ test("joining by approval: the new computer shows a code, and the one with the n
   assert.equal(page1.alert(), WORDS.addDeviceNone);
   page1.fill("account-add-code", code);
   await page1.press(WORDS.addDeviceFind);
-  await page1.shows("Add “Safari on Mac” (Website) to your notebook?");
+  await page1.shows("Add “Safari on Mac” (Website) to your Notebook?");
   // When and how it was asked, and to approve only a device in hand (Audit 9, SEC9-1).
   assert.ok(page1.has("Asked just now, signed in with a passkey."), page1.text().slice(0, 400));
   assert.ok(page1.has(WORDS.addDeviceHolding));
@@ -386,13 +386,13 @@ test("a link that carries a code is taken out of the address, and a browser that
   await until(() => document.activeElement?.id === "account-add-code", "focus on the field the code is typed into");
   assert.equal(document.activeElement.value, "", "the link's code is not filled in");
   assert.equal(document.activeElement.getAttribute("aria-describedby"), "account-add-note");
-  assert.equal(page1.has("to your notebook?"), false, "no question was asked from the link");
+  assert.equal(page1.has("to your Notebook?"), false, "no question was asked from the link");
   assert.equal(lookups(), before, "the link's code was never looked up");
 
   // Typed from the new device's screen, it works as always.
   page1.fill("account-add-code", code);
   await page1.press(WORDS.addDeviceFind);
-  await page1.shows("Add “Safari on Mac” (Website) to your notebook?");
+  await page1.shows("Add “Safari on Mac” (Website) to your Notebook?");
   assert.ok(page1.has(WORDS.addDeviceHolding));
 });
 
@@ -422,7 +422,7 @@ test("“Show a code instead”: the new device types the code, and the question
 
   await first.b.timers.fire();
   await until(() => page1.has(WORDS.addDeviceHoldingShown), "the question on the browser that showed the code");
-  assert.ok(page1.has("Add “Safari on Mac” (Website) to your notebook? Asked just now, signed in with a passkey."), page1.text().slice(0, 400));
+  assert.ok(page1.has("Add “Safari on Mac” (Website) to your Notebook? Asked just now, signed in with a passkey."), page1.text().slice(0, 400));
   assert.equal(page1.has(WORDS.addDeviceHolding), false, "not the sentence for a code the new device is showing");
   await page1.press(WORDS.addDeviceYes);
   await page1.shows(WORDS.addDeviceDone);
@@ -445,8 +445,8 @@ test("removing a device changes the key; the removed computer says so and joins 
   await page1.press(WORDS.ok);
   const kidBefore = page1.ctx.S.account.kid;
   await page1.press(WORDS.remove);
-  assert.ok(page1.has("Remove “Safari on Mac” from your notebook?"));
-  assert.match(document.activeElement?.textContent ?? "", /^Remove “Safari on Mac” from your notebook\? /, "focus is on the question, not on Remove (AC9-1)");
+  assert.ok(page1.has("Remove “Safari on Mac” from your Notebook?"));
+  assert.match(document.activeElement?.textContent ?? "", /^Remove “Safari on Mac” from your Notebook\? /, "focus is on the question, not on Remove (AC9-1)");
   await page1.press(WORDS.removeYes);
   await page1.shows(WORDS.keyChanged);
   await synced(page1);
@@ -457,15 +457,15 @@ test("removing a device changes the key; the removed computer says so and joins 
   const page2 = await openPage(second);
   await synced(page2, "signedOut");
   await page2.shows("You’ve been signed out.");
-  assert.ok(page2.has("Your notebook is still in this browser"));
+  assert.ok(page2.has("Your Notebook is still in this browser"));
   assert.deepEqual(page2.labels().slice(0, 2), [WORDS.stopSignIn, WORDS.stopLeave]);
   assert.equal(page2.has(WORDS.devicesTitle) && !page2.root.querySelector(".account__section [hidden]"), false, "nothing that needs the key is offered meanwhile");
   await until(() => page2.root.querySelector(".account__rest")?.hidden === false, "what is under the lists to show at once, since no list is coming while the stop stands");
   await page2.press(WORDS.stopSignIn);
   // ...and signed in again, it learns it is no longer one of the notebook's devices.
   await synced(page2, "removed");
-  await page2.shows("This browser was removed from your notebook’s devices");
-  assert.ok(page2.has("Your notebook is still in this browser."));
+  await page2.shows("This browser was removed from your Notebook’s devices");
+  assert.ok(page2.has("Your Notebook is still in this browser."));
   assert.deepEqual(page2.labels().slice(0, 2), [WORDS.stopJoin, WORDS.stopLeave]);
   // The passkey that just signed it in carries the key, so joining again asks for nothing more.
   await page2.press(WORDS.stopJoin);
@@ -490,7 +490,7 @@ test("a reader with no way left asks to start a new notebook; the old computer i
   assert.ok(page2.has(WORDS.joinCant) && page2.has(WORDS.replaceLede));
   await page2.press(WORDS.replaceAsk);
   await page2.shows(WORDS.replaceAsked);
-  assert.ok(page2.has("You asked to replace your account’s notebook. It takes effect on"));
+  assert.ok(page2.has("You asked to replace your account’s Notebook. It takes effect on"));
   assert.equal(page2.button(WORDS.replaceAsk), null, "one request waits at a time");
   assert.ok(page2.button(WORDS.cancelRequest), "the sign-in that asked may cancel");
   const due = page2.ctx.S.account.waiting.due;
@@ -498,7 +498,7 @@ test("a reader with no way left asks to start a new notebook; the old computer i
   // The computer that still has the key is told, and could cancel.
   let page1 = await openPage(first.b);
   await synced(page1);
-  await page1.shows("Someone signed in to your account asked to replace your account’s notebook.");
+  await page1.shows("Someone signed in to your account asked to replace your account’s Notebook.");
   assert.ok(page1.button(WORDS.cancelRequest));
 
   // No one cancels. Seven days on, the account has no notebook, and the computer that asked sets one up.
@@ -517,8 +517,8 @@ test("a reader with no way left asks to start a new notebook; the old computer i
   // The old computer: its notebook is untouched, it isn't syncing, and it says why.
   page1 = await openPage(first.b);
   await synced(page1, "otherNotebook");
-  await page1.shows("Your account’s notebook was replaced");
-  assert.ok(page1.has("The notebook in this browser is still here, and nothing in it was changed."));
+  await page1.shows("Your account’s Notebook was replaced");
+  assert.ok(page1.has("The Notebook in this browser is still here, and nothing in it was changed."));
   assert.deepEqual(page1.labels().slice(0, 2), [WORDS.stopJoinNew, WORDS.stopLeave]);
   assert.equal((await linkOf(first.b)).notebook, oldNotebook, "nothing moves until the reader says so");
 
@@ -669,7 +669,7 @@ test("a new recovery code is shown once and confirmed, and the old one opens not
   await page.press(WORDS.joinRecovery);
   page.fill("account-join-recovery", first.code);
   await page.press(WORDS.joinOpen);
-  assert.match(page.alert(), /doesn’t open this notebook/);
+  assert.match(page.alert(), /doesn’t open this Notebook/);
   page.fill("account-join-recovery", next);
   await page.press(WORDS.joinOpen);
   await page.shows(WORDS.joined);

@@ -260,7 +260,7 @@ what the sync leaves to the reader:
   beside "Stop syncing in this browser" (`unlink`).
 - **The reader's yes for `replace: true`.** A browser linked to another
   notebook is refused unless the caller passes it; the one place that does
-  is "Join the new notebook" (the account file's rule 15).
+  is "Join the new Notebook" (the account file's rule 15).
 - **Several sentences on the desk become false in a linked browser**
   ("kept in this browser," "never leaves this browser"); the list is under
   step 4g in `STUDY-DESK.md`. One is changed (`keptLine` in

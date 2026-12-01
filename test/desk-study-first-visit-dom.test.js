@@ -106,7 +106,7 @@ test("a new reader's Study: Notes is the empty state, first in its tab, and Star
   assert.equal(tab.firstElementChild === first(), true);
   assert.equal(tab.querySelector(".desk-mine__head").hidden, true);
   assert.equal(tab.querySelector(".desk-panel__empty").hidden, true);
-  assert.equal(first().querySelector(".desk-first__title").textContent, "Your notebook is empty, and it is yours");
+  assert.equal(first().querySelector(".desk-first__title").textContent, "Your Notebook is empty, and it is yours");
   // The sidebar reads the notebook apart from the Notes tab, and Start here is hidden until it has.
   await until(sidebarRead, 4000, "the sidebar's read of the notebook");
   assert.equal(startHere().hidden, true, "one “Take the tour” at a time");

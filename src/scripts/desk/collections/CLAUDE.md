@@ -541,7 +541,7 @@ Test: `test/desk-collections-pane.test.js`.
   and links the help page's "How collections work"; "Adding to a
   collection" opens the LIT pane's verse menu with its row marked, never
   pressed. Elsewhere the tours name collections where they meet them: the
-  notebook tour's "The verse menu," "This verse," and "The whole notebook,
+  Notebook tour's "The verse menu," "This verse," and "The whole Notebook,
   and where it’s kept," the Study tour's command card ("New
   collection"), and the Sheets tour's "Your own words, and more" (a whole
   collection from "From my notes…"). Text in `desk-first-use.mjs`; a

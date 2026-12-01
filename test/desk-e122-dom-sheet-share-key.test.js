@@ -323,7 +323,7 @@ test("importing a sheet shared with the key drops the field, and the imported sh
   const fragment = await shareFragment(sheet, { scope: "participant", answerKey: true });
   const imported = await openShared(fragment);
   await until(() => place.el.querySelector(".sheet-copy__key"), 5000, "the shared view's answer key");
-  byText(place.el, "Import into my notebook").click();
+  byText(place.el, "Import into my Notebook").click();
   await until(() => imported.length, 5000, "the import");
   const mine = await store.get(imported[0]);
   assert.equal(mine.kind, "sheet");

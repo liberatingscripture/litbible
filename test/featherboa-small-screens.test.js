@@ -64,7 +64,7 @@ test("since Study's opening (Phase 14) a computer has no line of its own: the se
 });
 
 test("the account page says where the notebook can be opened in the same sentence (SM-09)", () => {
-  assert.equal(WORDS.phoneHasNotebook, `Your account has a synced notebook. ${SMALL_SCREEN_LINE}`);
-  assert.equal(WORDS.phoneNoNotebook, `Your account has no notebook yet. ${SMALL_SCREEN_LINE}`);
+  assert.equal(WORDS.phoneHasNotebook, `Your account has a synced Notebook. ${SMALL_SCREEN_LINE}`);
+  assert.equal(WORDS.phoneNoNotebook, `Your account has no Notebook yet. ${SMALL_SCREEN_LINE}`);
   assert.equal("deskOffHasNotebook" in WORDS, false, "a computer has Study, so the page never drew it");
 });

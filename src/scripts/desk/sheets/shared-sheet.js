@@ -31,7 +31,7 @@ import { canImportFile, IMPORT_HINT, IMPORT_LABEL, importSheetFile } from "./she
 const button = buttons("desk-sheet__btn");
 
 /** Why a shared sheet can't be imported where the browser keeps no notebook. */
-const NO_NOTEBOOK = "This browser isn’t letting the site keep a notebook, so the sheet can be printed but not imported.";
+const NO_NOTEBOOK = "This browser isn’t letting the site keep a Notebook, so the sheet can be printed but not imported.";
 
 /** What the place says when this tab's history entry holds no shared sheet. */
 const NO_SHEET = "There is no shared sheet in this tab. Open the link you were sent again to see it.";

@@ -319,6 +319,13 @@ The renames the proposal draws:
 - **The workspace is "Study"** ("Study and its places"), which reversed
   proposal 21's “Study Desk” ("The Study Desk"). The proposal's “Desk”
   (“Open in Desk,” and Desk among the places) is not taken.
+- **“Notebook” always takes its capital** (BDR's E240; BVJ, 2026-12-01,
+  Q416: “Add notes to go ahead with E234, E235, E236, E238, E240”): the
+  place, the panel, and what the reader keeps alike (“Back up my
+  Notebook,” “Import into my Notebook,” “Whole Notebook”), which ends the
+  lowercase kept since 2026-10-26 for what the reader has kept. The apps
+  take the same rule. /privacy's and the Terms' words are BVJ's and keep
+  theirs until BVJ changes them (SK5).
 
 ### Icons
 
@@ -860,7 +867,7 @@ BVJ replaced this with the Read page’s three panes at Checkpoint A; see
   | Help, Feedback | The title menu |
 
   **The panel's title is a menu, "Notebook ▾,"** as /desk's "Study Desk ▾"
-  is today (E15; "The Study Desk" retires that one): Print…, the whole notebook, Notebook actions, Take the tour,
+  is today (E15; "The Study Desk" retires that one): Print…, Whole Notebook, Notebook actions, Take the tour,
   Help, and Feedback. It opens over the reader's notes rather than replacing
   them, as the tab did.
 
@@ -2169,7 +2176,7 @@ notice in the editor (E84).
 does** (BVJ: “Make sure the shared sheets interface get the same
 Featherboa updates as the rest of the site”). That holds for both of the
 ways a shared link opens: on a computer, a place on the Study page ("Study
-and its places"), read only until "Import into my notebook"; on a phone or
+and its places"), read only until "Import into my Notebook"; on a phone or
 tablet, the viewer that reads, presents with taps, prints, and shares,
 with nothing saved ("Small screens"). Each shows the sheet as this section
 draws it (on a phone, fitted to the screen's width with its words at true

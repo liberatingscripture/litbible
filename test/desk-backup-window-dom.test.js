@@ -70,13 +70,13 @@ test("the window holds the backup, the other formats, and Merge a backup", async
   await press(button);
   const w = windows()[0];
   const heads = [...w.querySelectorAll("h2, h3")].map((h) => h.textContent);
-  assert.ok(heads.includes("Back up your notebook"));
+  assert.ok(heads.includes("Back up your Notebook"));
   assert.ok(heads.includes("Other formats"));
-  assert.ok(heads.includes("Merge a backup into this notebook"));
+  assert.ok(heads.includes("Merge a backup into this Notebook"));
   assert.ok(w.querySelector(".desk-backup__file-button").textContent.includes("Merge a backup"));
   assert.equal(w.querySelectorAll(".desk-backup__save").length, 3);
   assert.match(w.textContent, /Study can’t restore everything from them/);
-  assert.doesNotMatch(w.textContent, /notebook page/);
+  assert.doesNotMatch(w.textContent, /notebook page/i);
 });
 
 test("a second press brings the open window forward; there is one at a time", async () => {
@@ -126,7 +126,7 @@ test("close() on the handle takes the window down and returns focus to the trigg
 
 test("the words are true both where the notebook is kept here alone and where it syncs", async () => {
   const alone = await openBackup({ store: fakeStore(), trigger: null });
-  assert.match(windows()[0].textContent, /Your notebook stays in this browser, and a browser can lose it/);
+  assert.match(windows()[0].textContent, /Your Notebook stays in this browser, and a browser can lose it/);
   alone.close();
   const linked = await openBackup({ store: fakeStore({ linked: true }), trigger: null });
   assert.match(windows()[0].textContent, /Your account keeps a synced copy too/);

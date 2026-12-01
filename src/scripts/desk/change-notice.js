@@ -475,7 +475,7 @@ export function openNotice(trigger, record, { store, ctx, showInText = null, res
       onDone?.("delete", record);
     } catch (err) {
       console.error("Study: the mark wasn't deleted", err);
-      fail(`${isPin ? "The footnote couldn’t be unpinned" : `The ${noun} couldn’t be ${takeOff(record.kind)[1]}`}, so it is still in your notebook. Try again.`);
+      fail(`${isPin ? "The footnote couldn’t be unpinned" : `The ${noun} couldn’t be ${takeOff(record.kind)[1]}`}, so it is still in your Notebook. Try again.`);
     }
   }
 

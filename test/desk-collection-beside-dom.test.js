@@ -453,7 +453,7 @@ test("a collection gone says so", async () => {
   await drawn(t);
   await store.remove(collection.id);
   await until(() => !t.el.querySelector(".desk-nb__empty").hidden, 3000, "the empty line");
-  assert.equal(t.el.querySelector(".desk-nb__empty").textContent, "This collection isn’t in your notebook anymore.");
+  assert.equal(t.el.querySelector(".desk-nb__empty").textContent, "This collection isn’t in your Notebook anymore.");
   assert.equal(t.el.querySelector(".desk-beside__head").hidden, true);
   assert.deepEqual(rowsOf(t), []);
 });

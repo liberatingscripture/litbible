@@ -123,7 +123,7 @@ for (const inPanel of [false, true]) {
     assert.ok(!tab.el.querySelector("button.desk-swatch"), "a highlight's color is words, never a button");
     assert.ok(!buttonTexts(tab).includes("Advent"), "a label is no button");
     assert.ok(!buttonTexts(tab).some((t) => /^Add th(ese|is one)\b/.test(t)));
-    assert.doesNotMatch(tab.el.textContent, /Search my notebook/);
+    assert.doesNotMatch(tab.el.textContent, /Search my notebook/i);
     // The panel's head links to the Notebook ("All 5 in the Notebook"), so its line under the count doesn't.
     assert.equal(line(tab).hidden, inPanel);
     tab.destroy();

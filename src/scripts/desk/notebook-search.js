@@ -285,7 +285,7 @@ export function renderTray(host, { commands = [], notebook = null, query = "", o
       const more = document.createElement("a");
       more.className = "desk-more";
       more.href = notebookSearchHref(query);
-      more.textContent = `${rest} more in your notebook`;
+      more.textContent = `${rest} more in your Notebook`;
       group.append(more);
     }
     groups.push(group);

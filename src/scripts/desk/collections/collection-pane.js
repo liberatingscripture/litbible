@@ -45,7 +45,7 @@ import { collectionView, focusKey, viewHost } from "./collection-view.js";
 
 const BASE = String(import.meta.env.BASE_URL || "/").replace(/\/?$/, "/");
 
-const GONE = "That collection isn’t in this browser’s notebook. It may have been deleted.";
+const GONE = "That collection isn’t in this browser’s Notebook. It may have been deleted.";
 
 /**
  * @param {{ store: object | null, ctx: () => { client: string, contentVersion: string },
@@ -72,7 +72,7 @@ export function createCollectionPane({ store, ctx, paneId, getCollection, setCol
       make(
         "p",
         "desk-pane__later",
-        "This browser isn’t letting the site keep a notebook, so collections can’t be saved here. Private windows sometimes don’t. Open the site in a regular window to keep collections.",
+        "This browser isn’t letting the site keep a Notebook, so collections can’t be saved here. Private windows sometimes don’t. Open the site in a regular window to keep collections.",
       ),
     );
     return { el, async show() {}, destroy() {} };

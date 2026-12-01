@@ -318,7 +318,7 @@ export function replyAtFirstUse({ store }) {
     // awaited, a task after the entry is recorded.
     setTimeout(() => {
       const link = { label: NEW_HERE, href: tourHere(), open: () => requestTour() };
-      if (!addToBar(link)) showNotice(SAID[made.kind] ?? "Saved in your notebook.", { link });
+      if (!addToBar(link)) showNotice(SAID[made.kind] ?? "Saved in your Notebook.", { link });
     }, 0);
   });
 }

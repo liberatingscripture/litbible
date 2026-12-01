@@ -286,7 +286,7 @@ export async function collectionView(host, id) {
   const key = (name) => focusKey(host, name);
   if (!c) {
     const title = heading(host, "Collection not found");
-    const note = make("p", "desk-np__intro", "This collection isn’t in this browser’s notebook. It may have been deleted.");
+    const note = make("p", "desk-np__intro", "This collection isn’t in this browser’s Notebook. It may have been deleted.");
     return { nodes: [back, title, note], focus: title, gone: true };
   }
   const name = collectionName(c);

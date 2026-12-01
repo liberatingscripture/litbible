@@ -99,8 +99,8 @@ test("a shared sheet opens as Study's place, read only and unwritten, and Import
   assert.ok(document.title.startsWith("Echo study · "), `the tab's title names the sheet: ${document.title}`);
 
   const row = pane.querySelector(".desk-sheet__row");
-  const take = byText(row, "Import into my notebook");
-  assert.ok(take, "Import into my notebook");
+  const take = byText(row, "Import into my Notebook");
+  assert.ok(take, "Import into my Notebook");
   assert.ok(take.classList.contains("kit-btn--filled"), "the row's one filled button");
   assert.equal(row.querySelectorAll(".kit-btn--filled").length, 1);
   assert.equal(byText(row, "Share…"), null, "no Share…: the sheet isn't the reader's to send on");
@@ -109,7 +109,7 @@ test("a shared sheet opens as Study's place, read only and unwritten, and Import
 
   const notice = pane.querySelector(".desk-sheet__shared");
   assert.ok(notice, "the notice above the page");
-  assert.equal(notice.textContent, "Shared with you. This is the participant’s copy of a sheet. It isn’t in your notebook until you import it.");
+  assert.equal(notice.textContent, "Shared with you. This is the participant’s copy of a sheet. It isn’t in your Notebook until you import it.");
   assert.equal(pane.querySelector(".desk-sheet__license"), null, "the License card is the sharer's, so none");
   assert.equal(pane.querySelector(".desk-sheet__add"), null, "no add row: read only");
   assert.equal(pane.querySelector(".desk-sheet__grip"), null, "nothing to drag, so no grip");
@@ -134,7 +134,7 @@ test("a shared sheet opens as Study's place, read only and unwritten, and Import
   assert.notEqual(kept[0].id, sheet.id, "a copy with fresh ids, never the sharer's");
   assert.equal(`${location.pathname}${location.search}`, `/study/?sheet=${encodeURIComponent(kept[0].id)}`);
   assert.equal(history.state?.litSharedSheet, undefined, "the share leaves the entry, so Back never offers the import again");
-  await until(() => [...document.querySelectorAll("[role='status']")].some((n) => n.textContent === "Imported into your notebook. The sheet is yours to change now."), 3000, "the announcement");
+  await until(() => [...document.querySelectorAll("[role='status']")].some((n) => n.textContent === "Imported into your Notebook. The sheet is yours to change now."), 3000, "the announcement");
   await until(() => own()?.contains(document.activeElement), 3000, "focus in the sheet's pane");
   assert.deepEqual(readState(localStorage.getItem(STATE_KEY)).open, { kind: "sheet", id: kept[0].id });
 });

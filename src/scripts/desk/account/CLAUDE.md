@@ -228,14 +228,14 @@ without the switch. The announcement popover stays off all three
     back to the same where the service answers `own_device` (COH9-1).
     “Stop syncing” sends `DELETE /session` first and stops whatever that
     answers (SY9b-2), so no session is left behind on the service.
-15. **`replace: true` has one way to be said**: “Join the new notebook,” on
+15. **`replace: true` has one way to be said**: “Join the new Notebook,” on
     a stop of `otherNotebook`. Nothing else sets `S.replace`, and it is
     cleared when a link is made or the reader leaves. The old browser's
     notebook is untouched until then and goes into the new one after.
 16. **“Reconnect” keeps its word and opens this page** (BVJ, the same day;
     `src/scripts/desk/sync/CLAUDE.md`, “What the account pages supply”).
     The home's first block names the real step for the stop: “Sign in
-    again,” “Join again,” or “Join the new notebook,” each beside “Stop
+    again,” “Join again,” or “Join the new Notebook,” each beside “Stop
     syncing in this browser.” While a stop stands, nothing that needs the
     key is offered.
 17. **The header's entry** (BVJ, 2026-11-24): “Sign in” at the end of the

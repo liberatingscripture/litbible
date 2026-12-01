@@ -139,7 +139,7 @@ async function addCollection(host, c, box, close, trigger) {
  */
 export async function openFromNotes(host, box, close) {
   box.hidden = false;
-  box.replaceChildren(make("p", "desk-sheet__from-title", "From my notes"), make("p", "desk-sheet__empty", "Looking in your notebook…"));
+  box.replaceChildren(make("p", "desk-sheet__from-title", "From my notes"), make("p", "desk-sheet__empty", "Looking in your Notebook…"));
   let records = [];
   try {
     records = await host.store.all();

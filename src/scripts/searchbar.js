@@ -888,7 +888,7 @@ const _initSearchbars = async () => {
           const withNotebook = () => {
             if (!nCount) return;
             desk.renderTray(groupsEl, { notebook, query: q });
-            const line = `${nCount} ${(notebook.nouns ?? ["notebook match", "notebook matches"])[nCount === 1 ? 0 : 1]}`;
+            const line = `${nCount} ${(notebook.nouns ?? ["Notebook match", "Notebook matches"])[nCount === 1 ? 0 : 1]}`;
             // "No Greek words match." loses its period beside the count.
             const said = status.textContent.replace(/\.$/, "");
             status.textContent = said ? `${said}${STATUS_SEP}${line}` : line;
@@ -1099,7 +1099,7 @@ const _initSearchbars = async () => {
         // named as /search's tabs name it, never "topic" (SE-15).
         const parts = [];
         if (nCount)
-          parts.push(`${nCount} ${(notebook.nouns ?? ["notebook match", "notebook matches"])[nCount === 1 ? 0 : 1]}`);
+          parts.push(`${nCount} ${(notebook.nouns ?? ["Notebook match", "Notebook matches"])[nCount === 1 ? 0 : 1]}`);
         if (showG && gCount)
           parts.push(`${gCount} glossary ${gCount === 1 ? "entry" : "entries"}`);
         if (showS && (sCount || !(hasJump || commands.length)))

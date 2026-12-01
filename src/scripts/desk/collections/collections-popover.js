@@ -65,7 +65,7 @@ const MESSAGES = {
   empty: "Type a name first.",
   gone: "That collection isn’t there any more. Close this and try again.",
   full: "That collection is full, so nothing was added.",
-  missing: "That item isn’t in the notebook any more.",
+  missing: "That item isn’t in the Notebook any more.",
 };
 
 /**

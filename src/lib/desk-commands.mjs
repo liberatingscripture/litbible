@@ -92,14 +92,14 @@ export const COMMANDS = Object.freeze([
   },
   {
     id: "notebook-backup",
-    name: () => "Back up my notebook",
+    name: () => "Back up my Notebook",
     keywords: ["backup", "back up", "restore", "export", "download", "file"],
     needs: null,
     href: "/study/?notebook#backup",
   },
   {
     id: "notebook-help",
-    name: () => "Ways to keep your notebook",
+    name: () => "Ways to keep your Notebook",
     keywords: ["sync", "help", "where"],
     needs: null,
     href: "/study/help/",

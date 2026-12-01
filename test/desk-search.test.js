@@ -121,8 +121,8 @@ test("a count names the kind when every notebook hit is one kind, else the noteb
   assert.deepEqual(matchNouns([{ kind: "bookmark" }]), ["bookmark match", "bookmark matches"]);
   assert.deepEqual(matchNouns([{ kind: "note" }, { kind: "note" }]), ["note match", "note matches"]);
   assert.deepEqual(matchNouns([{ kind: "footnotePin" }]), ["pinned footnote match", "pinned footnote matches"]);
-  assert.deepEqual(matchNouns([{ kind: "note" }, { kind: "bookmark" }]), ["notebook match", "notebook matches"]);
-  assert.deepEqual(matchNouns([]), ["notebook match", "notebook matches"]);
+  assert.deepEqual(matchNouns([{ kind: "note" }, { kind: "bookmark" }]), ["Notebook match", "Notebook matches"]);
+  assert.deepEqual(matchNouns([]), ["Notebook match", "Notebook matches"]);
 });
 
 test("the notebook group is always headed Notebook, whatever it holds", () => {

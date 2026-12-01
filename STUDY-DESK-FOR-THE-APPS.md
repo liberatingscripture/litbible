@@ -662,6 +662,35 @@ because nothing carried them there. This file is what carries them now.
 
 ## The list
 
+### 2026-12-01, “Notebook” always takes its capital
+
+BVJ's answer to BDR's E240 (`SITE-FEATHERBOA-BUILD.md`, Q416; BVJ: “Add
+notes to go ahead with E234, E235, E236, E238, E240”), which BDR also asked
+of the apps' style guide on 2026-11-29: **“Notebook” is capitalized in
+everything a reader sees**, the panel, the place, and what the reader
+keeps alike: “Back up my Notebook,” “Start a new Notebook,” “Join the new
+Notebook,” “Your Notebook is in sync.” The lowercase kept since 2026-10-26
+for what the reader has kept is gone. No format, vector, or service change
+comes with it:
+
+- **The website's words that this file quotes take the capital**: “Start
+  a new Notebook,” and the account pages' and the sync line's sentences.
+  The encryption spec still quotes the step as “Start a new notebook”
+  until it next changes; the step is the same.
+- **The export files' titles**: a Markdown copy is titled “LIT Notebook”
+  (the website still opens one titled “LIT notebook” or “My LIT
+  notebook”), and the Web Annotation file's `label` is “LIT Notebook.”
+  What marks either file is unchanged: `"format": "lit-notebook"` and the
+  `<!-- lit-notebook 1 · … -->` header.
+- **What keeps the lowercase**: keys, the format's names, and code
+  (`lit-notebook`, the `notebook` place); the passkey's name, “LIT Bible
+  notebook,” which the notebook service sets (`passkey-form.js`) and this
+  change leaves to a session on the service; and /privacy's and the
+  Terms' words, which are BVJ's (step SK5).
+
+- **What an app does**: write “Notebook” with its capital wherever a
+  reader sees it. Nothing an app stores changes.
+
 ### 2026-12-01, a bookmark has no name, and a collection's rule can match a color or a marker
 
 Two changes to the format, both BVJ's answers to BDR's notes on the

@@ -88,9 +88,9 @@ test("where the browser keeps no notebook, the sheet shows to print, and Import 
   const { view, heard } = place({ store: null, fragment });
   await until(() => view.el.querySelector(".desk-sheet__row"), 4000, "the sheet");
   assert.equal(view.name(), "Kept nowhere");
-  const take = byText(view.el, "Import into my notebook");
+  const take = byText(view.el, "Import into my Notebook");
   assert.equal(take.getAttribute("aria-disabled"), "true");
-  const why = "This browser isn’t letting the site keep a notebook, so the sheet can be printed but not imported.";
+  const why = "This browser isn’t letting the site keep a Notebook, so the sheet can be printed but not imported.";
   assert.equal(hintOf(take), why, "the button says why");
   assert.match(view.el.querySelector(".desk-sheet__shared").textContent, new RegExp(`${why}$`), "and so does the notice");
   assert.ok(byText(view.el, "Print…"), "Print… stays");
@@ -105,9 +105,9 @@ test("a failed save says so and gives Import back, and the sheet stays to print"
   let tries = 0;
   const { view, heard } = place({ store: storeSaving(() => (tries++, Promise.reject(new Error("quota")))), fragment });
   await until(() => view.el.querySelector(".desk-sheet__row"), 4000, "the sheet");
-  const take = byText(view.el, "Import into my notebook");
+  const take = byText(view.el, "Import into my Notebook");
   assert.equal(take.hasAttribute("aria-disabled"), false);
-  assert.equal(hintOf(take), "Copies this sheet into your notebook, where you can change it.");
+  assert.equal(hintOf(take), "Copies this sheet into your Notebook, where you can change it.");
   const quiet = console.error;
   console.error = () => {};
   try {
@@ -116,7 +116,7 @@ test("a failed save says so and gives Import back, and the sheet stays to print"
   } finally {
     console.error = quiet;
   }
-  assert.equal(undoText(), "The sheet couldn’t be imported into your notebook. It is still here to print: try again in a moment.");
+  assert.equal(undoText(), "The sheet couldn’t be imported into your Notebook. It is still here to print: try again in a moment.");
   assert.equal(tries, 1);
   assert.equal(take.hasAttribute("aria-disabled"), false, "Import is back for another try");
   assert.deepEqual(heard, []);
@@ -149,7 +149,7 @@ test("Import saves a copy with fresh ids and hands on its id, and a place left b
   const saved = [];
   const { view, heard } = place({ store: storeSaving(async (r) => { saved.push(r); }), fragment });
   await until(() => view.el.querySelector(".desk-sheet__row"), 4000, "the sheet");
-  byText(view.el, "Import into my notebook").click();
+  byText(view.el, "Import into my Notebook").click();
   await until(() => heard.length, 3000, "the import");
   assert.equal(saved.length, 1);
   assert.equal(saved[0].title, "Kept here");
@@ -159,7 +159,7 @@ test("Import saves a copy with fresh ids and hands on its id, and a place left b
   let land;
   const later = place({ store: storeSaving(() => new Promise((r) => { land = r; })), fragment });
   await until(() => later.view.el.querySelector(".desk-sheet__row"), 4000, "the second sheet");
-  byText(later.view.el, "Import into my notebook").click();
+  byText(later.view.el, "Import into my Notebook").click();
   await until(() => land, 2000, "the save to start");
   later.view.destroy();
   land();

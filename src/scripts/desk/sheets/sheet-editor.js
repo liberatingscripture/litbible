@@ -160,7 +160,7 @@ const ABOUT_HIDDEN_MAX = 500;
 const PAPER_KEY = "lit-sheet-paper";
 
 /** Said when the sheet asked for isn't there to open (Q352). */
-const GONE_SHEET = "That sheet isn’t in this browser’s notebook. It may have been deleted.";
+const GONE_SHEET = "That sheet isn’t in this browser’s Notebook. It may have been deleted.";
 
 /** The reader's paper: the one chosen (More's Paper), else the guess from their languages. */
 function readPaper() {
@@ -225,7 +225,7 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
   };
 
   if (!store) {
-    content.append(make("p", "desk-pane__later", "This browser isn’t letting the site keep a notebook, so sheets can’t be saved here. Private windows sometimes don’t. Open the site in a regular window to keep sheets."));
+    content.append(make("p", "desk-pane__later", "This browser isn’t letting the site keep a Notebook, so sheets can’t be saved here. Private windows sometimes don’t. Open the site in a regular window to keep sheets."));
     return {
       el,
       sheet: () => null,
@@ -1170,8 +1170,8 @@ ${about.about}`;
     box.setAttribute("role", "note");
     const words = make("p", "desk-sheet__about-words");
     const lead = shared.scope === "participant"
-      ? `This is the participant’s copy of a sheet${shared.answerKey ? ", with its answer key" : ""}. It isn’t in your notebook until you import it.`
-      : "This sheet isn’t in your notebook until you import it.";
+      ? `This is the participant’s copy of a sheet${shared.answerKey ? ", with its answer key" : ""}. It isn’t in your Notebook until you import it.`
+      : "This sheet isn’t in your Notebook until you import it.";
     words.append(make("strong", "", "Shared with you."), ` ${lead}${shared.why ? ` ${shared.why}` : ""}`);
     box.append(words);
     return box;

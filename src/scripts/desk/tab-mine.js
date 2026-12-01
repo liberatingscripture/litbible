@@ -476,7 +476,7 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
       if (howButton) howButton.hidden = true;
       empty.hidden = false;
       empty.textContent =
-        "This browser isn’t letting the site keep a notebook. Private windows sometimes don’t. Open the site in a regular window to keep notes.";
+        "This browser isn’t letting the site keep a Notebook. Private windows sometimes don’t. Open the site in a regular window to keep notes.";
       if (storeError) console.error("Study: the notebook didn't open", storeError);
       return;
     }

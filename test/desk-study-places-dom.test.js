@@ -330,7 +330,7 @@ test("a place whose sheet or collection is gone becomes its list in the same his
     assert.equal(`${location.pathname}${location.search}`, "/study/?sheets");
     assert.equal(document.title, `Sheets · ${TITLE}`);
     assert.deepEqual(stored().open, { kind: "sheet-list" });
-    assert.equal(said(), "That sheet isn’t in this browser’s notebook. It may have been deleted.");
+    assert.equal(said(), "That sheet isn’t in this browser’s Notebook. It may have been deleted.");
     assert.equal(pushes, 0, "the arrival's entry, replaced");
 
     // The same for a collection: no “Collection not found,” no “Untitled collection.”
@@ -341,7 +341,7 @@ test("a place whose sheet or collection is gone becomes its list in the same his
     assert.equal(`${location.pathname}${location.search}`, "/study/?collections");
     assert.equal(document.title, `Collections · ${TITLE}`);
     assert.equal(own().querySelector("h3")?.textContent, "Collections");
-    assert.equal(said(), "That collection isn’t in this browser’s notebook. It may have been deleted.");
+    assert.equal(said(), "That collection isn’t in this browser’s Notebook. It may have been deleted.");
     assert.equal(pushes, 0);
 
     // Deleted in its place: the list in the same entry, the pane kept, and
@@ -373,7 +373,7 @@ test("a place whose sheet or collection is gone becomes its list in the same his
     await until(() => own()?.classList.contains("desk-pane--collection-list"), 4000, "the list, asked for");
     assert.equal(`${location.pathname}${location.search}`, "/study/?collections");
     assert.equal(pushes, 1, "a new entry");
-    assert.notEqual(said(), "That collection isn’t in this browser’s notebook. It may have been deleted.");
+    assert.notEqual(said(), "That collection isn’t in this browser’s Notebook. It may have been deleted.");
   } finally {
     window.history.pushState = realPush;
   }

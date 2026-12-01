@@ -423,7 +423,7 @@ test("an empty notebook says how to start one and shows no filters; a browser th
 
   const none = createNotebookList({ env: { store: null, ctx } });
   open.push(none);
-  assert.match(none.el.querySelector(".desk-nb__count").textContent, /isn’t letting the site keep a notebook/);
+  assert.match(none.el.querySelector(".desk-nb__count").textContent, /isn’t letting the site keep a Notebook/);
 });
 
 test("the place takes its address's anchor on arrival and on a later hashchange, and takes it off the address (NB-30, SEC8-3)", async () => {

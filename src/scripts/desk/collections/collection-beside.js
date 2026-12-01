@@ -81,7 +81,7 @@ export function createCollectionBeside({ store, ctx, paneId = "c", getCollection
       make(
         "p",
         "desk-pane__later",
-        "This browser isn’t letting the site keep a notebook, so collections can’t be saved here. Private windows sometimes don’t. Open the site in a regular window to keep collections.",
+        "This browser isn’t letting the site keep a Notebook, so collections can’t be saved here. Private windows sometimes don’t. Open the site in a regular window to keep collections.",
       ),
     );
     return { el, focus() {}, destroy() {} };
@@ -189,7 +189,7 @@ export function createCollectionBeside({ store, ctx, paneId = "c", getCollection
       list.replaceChildren();
       shape = "";
       empty.hidden = false;
-      setWords(empty, "This collection isn’t in your notebook anymore.");
+      setWords(empty, "This collection isn’t in your Notebook anymore.");
       pick.setOrder([]);
       pick.draw();
       return;

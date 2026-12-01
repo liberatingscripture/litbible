@@ -1062,7 +1062,7 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
   function drawNotebook(r) {
     if (!r.notebook?.hits?.length) {
       const list = make("ol", "search-rows");
-      drawEmptyRow(list, "your notebook", r);
+      drawEmptyRow(list, "your Notebook", r);
       groupsEl.append(list);
       return;
     }
@@ -1592,7 +1592,7 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
     decorate(g);
     const nCount = nb?.total ?? 0;
     const said = typeof line === "string" ? line : "";
-    say(nCount ? `${said.replace(/\.$/, "")}${said ? " • " : ""}${plural(nCount, ...(nb.nouns ?? ["notebook match", "notebook matches"]))}` : said);
+    say(nCount ? `${said.replace(/\.$/, "")}${said ? " • " : ""}${plural(nCount, ...(nb.nouns ?? ["Notebook match", "Notebook matches"]))}` : said);
     syncSelect("greek");
     settleFocus();
   }

@@ -74,9 +74,9 @@ test("the backup lines name the file once the notebook also syncs", () => {
 });
 
 test("the backup lead is true in both states", () => {
-  assert.match(backupLede(false), /Your notebook stays in this browser, and a browser can lose it/);
+  assert.match(backupLede(false), /Your Notebook stays in this browser, and a browser can lose it/);
   assert.match(backupLede(true), /Your account keeps a synced copy too/);
-  assert.match(backupLede(true), /back up your notebook now and then\.$/);
+  assert.match(backupLede(true), /back up your Notebook now and then\.$/);
 });
 
 test("the tour's “kept” step says nothing is sent only where nothing is", () => {

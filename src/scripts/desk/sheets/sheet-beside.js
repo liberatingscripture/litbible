@@ -51,7 +51,7 @@ export const LEDE = "A sheet to copy from";
 export const NO_WORDS = "No words yet.";
 
 /** What the tab says in place of rows. */
-export const GONE = "This sheet isn’t in your notebook anymore.";
+export const GONE = "This sheet isn’t in your Notebook anymore.";
 export const SELF = "This is the sheet you’re editing.";
 export const NEWER = "This sheet was made with a newer version of Study, so its parts can’t be copied here.";
 export const EMPTY = "This sheet has no parts yet.";
@@ -88,7 +88,7 @@ export function createSheetBeside({ store, paneId = "s", getSheet, sheetHere = (
       make(
         "p",
         "desk-pane__later",
-        "This browser isn’t letting the site keep a notebook, so sheets can’t be saved here. Private windows sometimes don’t. Open the site in a regular window to keep sheets.",
+        "This browser isn’t letting the site keep a Notebook, so sheets can’t be saved here. Private windows sometimes don’t. Open the site in a regular window to keep sheets.",
       ),
     );
     return { el, focus() {}, destroy() {} };

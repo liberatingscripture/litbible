@@ -16,7 +16,7 @@ import { plural } from "./desk-text.js";
 import { createTrashList, trashLede } from "./trash-list.js";
 
 const NO_NOTEBOOK =
-  "This browser isn’t letting the site keep a notebook. Private windows sometimes don’t. Open the site in a regular window to keep notes.";
+  "This browser isn’t letting the site keep a Notebook. Private windows sometimes don’t. Open the site in a regular window to keep notes.";
 
 /** The same words All settings' "Empty the trash now" says. */
 const question = (n) => `Are you sure? The words of ${plural(n, "deleted item", "deleted items")} will be gone for good. This can’t be undone.`;

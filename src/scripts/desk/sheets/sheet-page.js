@@ -107,7 +107,7 @@ async function showPresenter(root, store, id) {
   if (sheet?.kind !== "sheet") {
     const p = make("p", "sheets-page__intro");
     p.append(
-      document.createTextNode("This sheet isn’t in this browser’s notebook. It may have been deleted, or made in another browser. See "),
+      document.createTextNode("This sheet isn’t in this browser’s Notebook. It may have been deleted, or made in another browser. See "),
       allSheets(),
       document.createTextNode(" in Study."),
     );
@@ -411,7 +411,7 @@ async function start() {
   if (!store) {
     root.replaceChildren(
       make("h1", "sheets-page__title", "Presenter view"),
-      make("p", "sheets-page__empty", "This browser isn’t letting the site keep a notebook, so the presenter view can’t find the sheet. Private windows sometimes don’t. Present from a regular window."),
+      make("p", "sheets-page__empty", "This browser isn’t letting the site keep a Notebook, so the presenter view can’t find the sheet. Private windows sometimes don’t. Present from a regular window."),
     );
     return;
   }

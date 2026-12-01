@@ -230,7 +230,7 @@ export function matchNouns(hits) {
     const nouns = MATCH_NOUNS[[...kinds][0]];
     if (nouns) return nouns;
   }
-  return ["notebook match", "notebook matches"];
+  return ["Notebook match", "Notebook matches"];
 }
 
 /**

@@ -27,7 +27,7 @@ const ALLOWED_TEXTS = [
   { text: "Open a chapter and mark a verse", why: "AC-01's words for the empty state" },
   { text: "Start a sheet from a template", why: "AC-01's words for the empty state" },
   { text: "Create an account", why: "/privacy quotes it, and its words wait for SK5" },
-  { text: "Start a new notebook", why: "the encryption spec and the apps' file name the step by it" },
+  { text: "Start a new Notebook", why: "the encryption spec and the apps' file name the step by it" },
   { text: "Show a code for the new device instead", why: "the apps' file quotes it" },
   { text: "Make a new recovery code", why: "the encryption spec and the apps' file name the step by it" },
 ];

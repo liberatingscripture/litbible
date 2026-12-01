@@ -113,7 +113,7 @@ test("a linked browser shows “Account,” and its menu holds the status, the a
   assert.equal(entry.menu.hidden, false);
   assert.equal(entry.button.getAttribute("aria-expanded"), "true");
   assert.equal(entry.slot.hidden, false, "the status line took its slot");
-  assert.equal(entry.slot.querySelector(".desk-sync__line").textContent, "Your notebook is in sync.");
+  assert.equal(entry.slot.querySelector(".desk-sync__line").textContent, "Your Notebook is in sync.");
   assert.deepEqual([...entry.menu.querySelectorAll("a")].map((a) => [a.textContent, a.getAttribute("href")]), [
     ["Account and devices", "/account/"],
     ["Sign out", "/account/#sign-out"],
@@ -223,7 +223,7 @@ test("when the sync has stopped, the button says so, and the menu holds the reas
 
   entry.button.focus();
   key(entry.button, "ArrowDown");
-  assert.match(entry.slot.querySelector(".desk-sync__line").textContent, /^You’ve been signed out\. Your notebook is still in this browser/);
+  assert.match(entry.slot.querySelector(".desk-sync__line").textContent, /^You’ve been signed out\. Your Notebook is still in this browser/);
   const again = entry.slot.querySelector(".desk-sync__again");
   assert.equal(again.hidden, false);
   assert.equal(again.textContent, "Reconnect");

@@ -1232,7 +1232,7 @@ async function start() {
     const sheets = kind === "sheet";
     if (!store) {
       showNotice(
-        `This browser isn’t letting the site keep a notebook, so there are no ${sheets ? "sheets" : "collections"} to open. Private windows sometimes don’t.`,
+        `This browser isn’t letting the site keep a Notebook, so there are no ${sheets ? "sheets" : "collections"} to open. Private windows sometimes don’t.`,
       );
       return;
     }
@@ -1648,7 +1648,7 @@ async function start() {
     } catch (_) {}
     refreshRecords(0);
     commit(openPlace(state, ref, placeCtx(ref)));
-    announce("Imported into your notebook. The sheet is yours to change now.");
+    announce("Imported into your Notebook. The sheet is yours to change now.");
     focusPlace();
   }
 

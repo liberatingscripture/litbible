@@ -156,7 +156,7 @@ test("with no notebook the pane says so and has no button", () => {
   const pane = createTrashPane({ store: null, storeError: new Error("no"), ctx, announce() {} });
   document.body.replaceChildren(pane.el);
   console.error = log;
-  assert.match(pane.el.textContent, /isn’t letting the site keep a notebook/);
+  assert.match(pane.el.textContent, /isn’t letting the site keep a Notebook/);
   assert.equal(pane.el.querySelector("button"), null);
   pane.focus();
   assert.equal(document.activeElement === pane.el.querySelector(".desk-trash-pane__lede"), true);

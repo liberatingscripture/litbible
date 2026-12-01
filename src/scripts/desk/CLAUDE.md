@@ -451,7 +451,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      deeper's chapter) is held, not lost. (No Versions tab, and no
      API.bible: deferred indefinitely, BVJ 2026-10-11.) **The title is the
      Notebook's menu**, "Notebook ▾" (`desk/notebook-menu.js`; BS-25 to
-     BS-31): Print… (on a chapter's page), the whole notebook,
+     BS-31): Print… (on a chapter's page), Whole Notebook,
      Notebook actions, Take the tour, Help, and Feedback, the kit's rows in a
      float over the notes, with the arrows, Home, End, and Escape. **There is
      no Settings tab** (DI-17): its switches are the Display tray's and All
@@ -473,11 +473,11 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      `desk-passage.mjs`. It is in the markup for everyone and shown, with
      the line's Notebook, only from 1100px under `html[data-desk]`
      (`header.css`); /read has no way into Study of its own.
-     **Its names** (BVJ, 2026-10-26; BA138, BA139): the panel is "the
-     Notebook," capitalized wherever a control or a sentence names the panel
-     ("Minimize the Notebook," "Show in Notebook"); lowercase "notebook" means
-     what the reader has kept ("Back up my notebook," "Search my
-     notebook") or the feature as a whole. The reader's notes are "Notes" in
+     **Its names** (BVJ, 2026-12-01, Q416; BDR's E240): "Notebook" takes
+     a capital in all a reader sees: the panel, the place, and what the
+     reader keeps ("Show in Notebook," "Back up my Notebook"); code and
+     console lines keep `notebook`, and /privacy and the Terms wait (SK5).
+     The reader's notes are "Notes" in
      the panel, its tab and This verse's subhead (Featherboa drops "My":
      `SITE-FEATHERBOA.md`, "Controls"), and Study's tab
      (`test/featherboa-labels.test.js`). The margin's switch and its region

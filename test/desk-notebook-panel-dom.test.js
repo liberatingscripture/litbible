@@ -291,7 +291,7 @@ test("the title is the Notebook's menu: its rows in order, the arrows, and Escap
   assert.equal(title.getAttribute("aria-expanded"), "true");
   const rows = Array.from(menu.querySelectorAll('[role="menuitem"]'));
   const label = (r) => r.querySelector(".desk-panel__menu-label").firstChild.textContent;
-  assert.deepEqual(rows.map(label), ["Print…", "Whole notebook", "Notebook actions", "Take the tour", "Help", FEEDBACK_LABEL]);
+  assert.deepEqual(rows.map(label), ["Print…", "Whole Notebook", "Notebook actions", "Take the tour", "Help", FEEDBACK_LABEL]);
   assert.equal(rows.every((r) => r.classList.contains("kit-row")), true, "the kit's rows");
   assert.equal(rows[1].getAttribute("href"), "/study/?notebook");
   assert.equal(rows[4].getAttribute("href"), HELP_HREF);

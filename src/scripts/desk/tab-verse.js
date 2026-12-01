@@ -520,7 +520,7 @@ export function createVerseTab({
     const href = recordHref(r);
     const place = document.createElement(href ? "a" : "span");
     place.className = "desk-verse__mention-ref";
-    place.textContent = where || "this notebook";
+    place.textContent = where || "this Notebook";
     if (href) {
       place.href = href;
       if (goHere?.can(r)) {

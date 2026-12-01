@@ -203,7 +203,7 @@ second press, or an action gives focus back to More. Seven things to know:
   page or of anything holding the row, never a scroll inside the sheet's
   desk.
 - **A shared sheet's row** (`shared`; Phase 11d, SH-37, rule 21) has
-  "Import into my notebook," filled, where Share… and Present stand, busy
+  "Import into my Notebook," filled, where Share… and Present stand, busy
   (`aria-disabled`) while its save runs; Print… stays, More leaves out Add
   answer key and Text size, and nothing asks the commercial question,
   whose check is the sharer's.
@@ -1416,7 +1416,7 @@ M5, M9, S8 and "Order of work", 3k). Six things to know:
   and Study's shared place (the row's `showing()`, "What the paper prints
   around the parts") and a phone's viewer (`drawShared`'s `sharedKey`)
   draw the key as the last page, which prints with it. No sheet record holds
-  it, so "Import into my notebook" drops it. (3) **No lock after
+  it, so "Import into my Notebook" drops it. (3) **No lock after
   importing**: the imported sheet is the reader's own and its "Add answer
   key" works; the no-key state says so once. Don't add a "key withheld"
   field. (4) A tinted **"Sends: …"** line (`shareSends`, a polite live
@@ -1462,7 +1462,7 @@ M5, M9, S8 and "Order of work", 3k). Six things to know:
   sheet does. A participant share shows that copy alone; "Shared with you." stands above the page where a
   template's description would (the app's words, E86); there is no License
   card, since the commercial check is the sharer's. The row's one filled
-  button is "Import into my notebook," where Share… and Present stand (no
+  button is "Import into my Notebook," where Share… and Present stand (no
   Present, SH6-11), and More has no Add answer key (the key is the sharer's
   choice, E122) and no Text size (the sheet's). Import saves a copy
   (`copyOfShared`) and opens the copy's own place **in the same history

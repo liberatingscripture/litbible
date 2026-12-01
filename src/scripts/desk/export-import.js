@@ -52,7 +52,7 @@ const MAX_FILE_BYTES = 50_000_000;
  */
 export function mountBackup(el, { store, ctx, linked = false, account = true }) {
   el.innerHTML = `
-    <h2 class="desk-np__h2" id="deskBackupTitle">Back up your notebook</h2>
+    <h2 class="desk-np__h2" id="deskBackupTitle">Back up your Notebook</h2>
     <p>${backupLede(linked)}</p>
     <p class="desk-backup__safari" data-backup-safari hidden>${SAFARI_LINE}</p>
     <p class="desk-backup__persist" data-backup-persist hidden></p>
@@ -62,8 +62,8 @@ export function mountBackup(el, { store, ctx, linked = false, account = true }) 
     <h3 class="desk-np__h3" id="deskOtherTitle">Other formats</h3>
     <p>These are for reading, editing, or other tools. They aren’t backups, and Study can’t restore everything from them.</p>
     <ul class="desk-backup__formats" data-backup-other></ul>
-    <h3 class="desk-np__h3" id="deskOpenTitle">Merge a backup into this notebook</h3>
-    <p>Adds what the backup holds to this notebook, keeping the newer copy of anything that’s in both. Nothing here is removed, and anything deleted since the backup stays deleted.</p>
+    <h3 class="desk-np__h3" id="deskOpenTitle">Merge a backup into this Notebook</h3>
+    <p>Adds what the backup holds to this Notebook, keeping the newer copy of anything that’s in both. Nothing here is removed, and anything deleted since the backup stays deleted.</p>
     <p class="desk-backup__pick">
       <label class="desk-backup__file">
         <span class="desk-backup__file-button">Merge a backup…</span>
@@ -105,7 +105,7 @@ export function mountBackup(el, { store, ctx, linked = false, account = true }) 
     persistLine.hidden = persisted !== false;
     persistLine.replaceChildren();
     if (persistLine.hidden) return;
-    persistLine.append("Your browser may clear this notebook to free up space. ");
+    persistLine.append("Your browser may clear this Notebook to free up space. ");
     if (!store.askToKeep || !navigator.storage?.persist) return;
     const ask = document.createElement("button");
     ask.type = "button";
@@ -122,7 +122,7 @@ export function mountBackup(el, { store, ctx, linked = false, account = true }) 
       } catch (_) {}
       await showPersistence();
       if (granted === false && !persistLine.hidden) {
-        persistLine.append(" Your browser said no this time. Backing up your notebook is the safe way.");
+        persistLine.append(" Your browser said no this time. Backing up your Notebook is the safe way.");
       }
       // The line was rebuilt, so this button is gone, and focus with it
       // unless it has moved on: to the button that asks again, or, with
@@ -176,7 +176,7 @@ export function mountBackup(el, { store, ctx, linked = false, account = true }) 
     if (!chosen) return;
     let text;
     if (chosen.size > MAX_FILE_BYTES) {
-      return showResult({ message: `That file is too large to open here (over ${MAX_FILE_BYTES / 1_000_000} MB). A notebook backup is far smaller.` });
+      return showResult({ message: `That file is too large to open here (over ${MAX_FILE_BYTES / 1_000_000} MB). A Notebook backup is far smaller.` });
     }
     try {
       text = await chosen.text();
@@ -214,7 +214,7 @@ export function mountBackup(el, { store, ctx, linked = false, account = true }) 
     head.className = "desk-np__h4";
     head.textContent = `Merging ${name}`;
     result.append(head);
-    const since = "Your notebook has changed since you chose this file, so here is what merging it would do now.";
+    const since = "Your Notebook has changed since you chose this file, so here is what merging it would do now.";
     if (changed) result.append(paragraph(since, "desk-backup__changed"));
     result.append(paragraph(sentence, "desk-backup__summary"));
     if (ahead) result.append(paragraph(ahead));

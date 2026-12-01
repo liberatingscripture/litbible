@@ -32,7 +32,7 @@ import { newTabMark } from "./glyphs.js";
 /** The menu's rows, in order: the record's names (BS-30), with Print… first. */
 export const MENU_LABELS = Object.freeze({
   print: "Print…",
-  notebook: "Whole notebook",
+  notebook: "Whole Notebook",
   actions: "Notebook actions",
   tour: "Take the tour",
   help: "Help",

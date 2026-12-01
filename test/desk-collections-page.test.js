@@ -272,7 +272,7 @@ test("a collection that isn't there is never drawn: the pane goes to its list, t
   await until(() => title(root) === "Collections", 3000, "the list");
   assert.equal(page.field.value, null, "the host hears the list, as Study's place does (desk-page.js's `onRecord`)");
   assert.ok(![...root.querySelectorAll("h3")].some((h) => h.textContent === "Collection not found"));
-  assert.equal(document.querySelector(".desk-undo__text").textContent, "That collection isn’t in this browser’s notebook. It may have been deleted.");
+  assert.equal(document.querySelector(".desk-undo__text").textContent, "That collection isn’t in this browser’s Notebook. It may have been deleted.");
   page.destroy();
 });
 

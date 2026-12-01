@@ -93,7 +93,7 @@ import { loadReleaseNotes } from "./release-feed.js";
 import { showUndo } from "./undo-bar.js";
 
 const NO_NOTEBOOK =
-  "This browser isn’t letting the site keep a notebook. Private windows sometimes don’t. Open the site in a regular window to keep notes.";
+  "This browser isn’t letting the site keep a Notebook. Private windows sometimes don’t. Open the site in a regular window to keep notes.";
 const DELETE_FAILED = "That couldn’t be saved in this browser, so nothing was deleted. Try again.";
 
 // How long typing in the field waits for the next key before the list is redrawn (GF8b-8).

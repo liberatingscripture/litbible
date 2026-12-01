@@ -42,7 +42,7 @@ import { TRASH_DAYS } from "../../lib/desk-records.mjs";
 import { SYNC_META, readLink } from "../../lib/desk-sync-link.mjs";
 
 const NO_NOTEBOOK =
-  "This browser isn’t letting the site keep a notebook, so there is nothing to back up or delete here. Private windows sometimes don’t. Open the site in a regular window to keep notes.";
+  "This browser isn’t letting the site keep a Notebook, so there is nothing to back up or delete here. Private windows sometimes don’t. Open the site in a regular window to keep notes.";
 
 /** A section of the page, `#id`, named by its heading. */
 function section(id, title) {
@@ -93,11 +93,11 @@ const BULK = [
   {
     key: "collections",
     title: "Delete all collections",
-    about: "Every collection. What’s in them stays in your notebook.",
+    about: "Every collection. What’s in them stays in your Notebook.",
     count: (counts) => counts.collections,
     button: "Delete all collections…",
     none: "There are no collections to delete.",
-    question: (n) => `Are you sure? This moves ${plural(n, "collection", "collections")} to the trash. What’s in them stays in your notebook.`,
+    question: (n) => `Are you sure? This moves ${plural(n, "collection", "collections")} to the trash. What’s in them stays in your Notebook.`,
     confirm: "Delete all collections",
     failed: FAILED,
     plan: planDeleteCollections,
@@ -128,7 +128,7 @@ function mountBulk(box, { store, announce }) {
   const lede = el(
     "p",
     "",
-    `Each moves what it names in this browser to the trash. Choose Undo (or press Ctrl+Z, ⌘Z on a Mac) to bring it back until you leave the page, or restore it from the notebook’s `,
+    `Each moves what it names in this browser to the trash. Choose Undo (or press Ctrl+Z, ⌘Z on a Mac) to bring it back until you leave the page, or restore it from the Notebook’s `,
   );
   const trashLink = el("a", "", "Trash");
   trashLink.href = placeAddress({ kind: "trash" });
@@ -305,7 +305,7 @@ async function start() {
 
   if (document.documentElement.dataset.account === "open") {
     const account = section("account", "Account");
-    const line = el("p", "", "Sign in, set up your synced notebook, and manage your devices in ");
+    const line = el("p", "", "Sign in, set up your synced Notebook, and manage your devices in ");
     const link = el("a", "", "Account and devices");
     link.href = "/account/";
     line.append(link, ".");

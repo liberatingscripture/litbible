@@ -26,7 +26,7 @@ let seq = 0;
 const MESSAGES = {
   empty: "Type a name first.",
   readonly: "This item was saved by a newer version, so it can’t take labels here.",
-  missing: "That item isn’t in the notebook any more.",
+  missing: "That item isn’t in the Notebook any more.",
 };
 
 /** What a write that left some records alone says. */

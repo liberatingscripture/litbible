@@ -77,7 +77,7 @@ export const SHEET_TOUR_KEY = "lit-desk-sheet-tour";
 /* ── Safari (C18) ─────────────────────────────────────────────────── */
 
 export const SAFARI_LINE =
-  "Safari can clear a site’s stored data after seven days of using Safari without visiting the site, so back up your notebook now and then.";
+  "Safari can clear a site’s stored data after seven days of using Safari without visiting the site, so back up your Notebook now and then.";
 
 /**
  * Desktop Safari: "Safari/" and "Version/" in the user agent, and none of the
@@ -243,7 +243,7 @@ export const TOUR_STEPS = [
     title: "Undo, and Your marks",
     body: {
       default:
-        "Ctrl+Z undoes your last change to the notebook, and Ctrl+Y redoes it (⌘Z and ⇧⌘Z on a Mac). Turning off “Your marks” in Display (the “Aa” button), or pressing H, clears your notes, highlights, and bookmarks from the page; turning it on brings them back.",
+        "Ctrl+Z undoes your last change to the Notebook, and Ctrl+Y redoes it (⌘Z and ⇧⌘Z on a Mac). Turning off “Your marks” in Display (the “Aa” button), or pressing H, clears your notes, highlights, and bookmarks from the page; turning it on brings them back.",
     },
   },
   {
@@ -254,7 +254,7 @@ export const TOUR_STEPS = [
     title: "Search and commands",
     body: {
       default:
-        "The search box searches your notebook as well as the text. Typing “>” lists its commands, such as hiding your marks, printing, and taking this tour again. Here it lists them.",
+        "The search box searches your Notebook as well as the text. Typing “>” lists its commands, such as hiding your marks, printing, and taking this tour again. Here it lists them.",
     },
   },
   {
@@ -263,14 +263,14 @@ export const TOUR_STEPS = [
     views: ["study", "prose"],
     since: "1d",
     notebook: true,
-    title: "The whole notebook, and where it’s kept",
+    title: "The whole Notebook, and where it’s kept",
     body: {
       default:
-        "“Whole notebook,” in the menu under the Notebook’s title, shows everything you’ve kept in one place, where you can sort it with labels, gather it into collections, and back up your notebook or merge a backup into it. Your notebook is kept in this browser, and nothing is sent anywhere. The line at the Notebook’s foot says so, and says when a backup is due.",
+        "“Whole Notebook,” in the menu under the Notebook’s title, shows everything you’ve kept in one place, where you can sort it with labels, gather it into collections, and back up your Notebook or merge a backup into it. Your Notebook is kept in this browser, and nothing is sent anywhere. The line at the Notebook’s foot says so, and says when a backup is due.",
       // In a browser that syncs, "nothing is sent anywhere" is false (step
       // 4g's list; these words are step 4j's, BVJ 2026-11-25).
       linked:
-        "“Whole notebook,” in the menu under the Notebook’s title, shows everything you’ve kept in one place, where you can sort it with labels, gather it into collections, and back up your notebook or merge a backup into it. Your notebook is kept in this browser and synced with your account, locked with a key we never have. The line at the Notebook’s foot says whether it is in sync.",
+        "“Whole Notebook,” in the menu under the Notebook’s title, shows everything you’ve kept in one place, where you can sort it with labels, gather it into collections, and back up your Notebook or merge a backup into it. Your Notebook is kept in this browser and synced with your account, locked with a key we never have. The line at the Notebook’s foot says whether it is in sync.",
     },
   },
 ];
@@ -377,7 +377,7 @@ export const NEW_HERE = "New here? Take the tour";
  * (`test/featherboa-labels.test.js`, `ALLOWED_TEXTS`).
  */
 export const FIRST_VISIT = Object.freeze({
-  title: "Your notebook is empty, and it is yours",
+  title: "Your Notebook is empty, and it is yours",
   mark: "Open a chapter and mark a verse",
   sheet: "Start a sheet from a template",
   tour: "Take the tour",
@@ -475,7 +475,7 @@ export const DESK_TOUR_STEPS = [
       default:
         "What you’ve kept in the chapter you’re reading: notes, highlights, bookmarks, and pinned footnotes, with a link to all of it in the Notebook. A bookmark can “Move as I read,” so it keeps your place through a book.",
     },
-    more: "See how to make them: the notebook tour",
+    more: "See how to make them: the Notebook tour",
   },
   {
     id: "sync",

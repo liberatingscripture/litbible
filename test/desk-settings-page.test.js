@@ -143,7 +143,7 @@ test("Study's sections, in order: Your marks, the backup, and Delete in bulk las
   const sections = [...document.querySelectorAll("[data-settings-page] > section")];
   assert.deepEqual(
     sections.map((s) => document.getElementById(s.getAttribute("aria-labelledby"))?.textContent),
-    ["Your marks", "Back up your notebook", "Delete in bulk"],
+    ["Your marks", "Back up your Notebook", "Delete in bulk"],
     "each section is named by its heading",
   );
   assert.ok(sections.every((s) => s.firstElementChild.tagName === "H2"), "each opens with its heading");
@@ -160,7 +160,7 @@ test("where accounts are open, a link to them follows the backup (DI-21)", async
 test("where the browser keeps no notebook, there is no backup, and Delete in bulk says why", quiet(async () => {
   await openPage({ noNotebook: true });
   assert.deepEqual(sectionIds(), ["marks", "delete-in-bulk"]);
-  assert.match(q("#delete-in-bulk .settings-page__none").textContent, /isn’t letting the site keep a notebook/);
+  assert.match(q("#delete-in-bulk .settings-page__none").textContent, /isn’t letting the site keep a Notebook/);
   assert.equal(q("[data-settings-delete]"), null);
   assert.ok(q('[data-settings-switch="marks"]'), "the settings that need no notebook still work");
 }));
@@ -307,7 +307,7 @@ test("D13: the third takes the collections alone; Escape or Cancel puts its butt
 
   const box = slot("collections");
   click(box.querySelector("button"));
-  assert.equal(box.querySelector(".desk-ask__text").textContent, "Are you sure? This moves 2 collections to the trash. What’s in them stays in your notebook.");
+  assert.equal(box.querySelector(".desk-ask__text").textContent, "Are you sure? This moves 2 collections to the trash. What’s in them stays in your Notebook.");
   click(button(box, "Cancel"));
   assert.equal(document.activeElement.textContent, "Delete all collections…");
   click(box.querySelector("button"));

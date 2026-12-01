@@ -40,7 +40,7 @@ const labelMessages = {
   empty: "Type a name first.",
   duplicate: "You already have a label with that name.",
   readonly: "That label was saved by a newer version, so it can’t be changed here.",
-  missing: "That label isn’t in the notebook any more.",
+  missing: "That label isn’t in the Notebook any more.",
   failed: WRITE_FAILED,
 };
 

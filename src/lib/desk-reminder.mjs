@@ -66,8 +66,8 @@ export function savedLine(lastExport, now, { linked = false } = {}) {
  */
 export function backupLede(linked) {
   return linked
-    ? "A backup is a file you keep yourself. Your account keeps a synced copy too, but a file is the one copy that needs no browser, account, or key, so back up your notebook now and then."
-    : "A backup is a file you keep yourself. Your notebook stays in this browser, and a browser can lose it, so back up your notebook now and then.";
+    ? "A backup is a file you keep yourself. Your account keeps a synced copy too, but a file is the one copy that needs no browser, account, or key, so back up your Notebook now and then."
+    : "A backup is a file you keep yourself. Your Notebook stays in this browser, and a browser can lose it, so back up your Notebook now and then.";
 }
 
 /**

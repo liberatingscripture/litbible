@@ -23,7 +23,7 @@ const button = buttons("desk-sheet__btn");
 // only one button had a tooltip, and that one ran too long to show whole):
 // the button's hover text, and its description for a screen reader.
 const ADD_TIPS = Object.freeze({
-  passage: "Add a passage from the LIT by its reference, or from your notebook",
+  passage: "Add a passage from the LIT by its reference, or from your Notebook",
   text: "Add your own words",
   question: "Add a question, with lines to write an answer on",
   fromNotes: "Bring your notes, highlights, and pinned footnotes onto the sheet, as parts you choose",

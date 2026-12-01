@@ -482,7 +482,7 @@ export function createTour({ panel, canKeep = true, store = null }) {
       view,
       linked,
       act: (step, { live = () => true } = {}) => STEPS[step.id]?.(live) ?? null,
-      more: (step) => (step.id === "kept" ? { href: WAYS_HREF, text: "Ways to keep your notebook" } : null),
+      more: (step) => (step.id === "kept" ? { href: WAYS_HREF, text: "Ways to keep your Notebook" } : null),
       afterUndo: () => {
         closePanel();
         setEditorPreview(null);

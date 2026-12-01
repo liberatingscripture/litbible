@@ -40,7 +40,7 @@ export function trashLede() {
 const REFUSED = {
   missing: "That item isn’t in the trash any more.",
   emptied: "Its words are gone, so it can’t be restored.",
-  exists: "That item is already back in your notebook.",
+  exists: "That item is already back in your Notebook.",
   bookmark: "That verse already has a bookmark of the same kind, so this one stays in the trash.",
   label: "You already have a label with that name, so this one stays in the trash.",
 };
@@ -52,7 +52,7 @@ export function whenLine(trash, now = new Date().toISOString()) {
   const day = new Date(trash.deletedAt);
   const date = Number.isNaN(day.getTime()) ? "" : day.toLocaleDateString(undefined, { dateStyle: "medium" });
   const left = daysLeft(trash, now);
-  const stays = left > 0 ? `${plural(left, "day", "days")} left` : "its words go the next time the notebook opens";
+  const stays = left > 0 ? `${plural(left, "day", "days")} left` : "its words go the next time the Notebook opens";
   return date ? `Deleted ${date}, ${stays}` : `Deleted ${stays}`;
 }
 

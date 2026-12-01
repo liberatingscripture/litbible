@@ -87,7 +87,7 @@ test("a sheet file picked in All sheets opens as Study's shared place, in a hist
   assert.deepEqual(line(), ["Study", "Shared sheet", "Echo study"]);
   assert.equal(`${location.pathname}${location.search}`, "/study/?shared", "the address holds the place, never the sheet");
   assert.equal(history.state?.litSharedSheet, fragmentInFile(echoFile), "the sheet is in the entry");
-  assert.ok(byText(own(), "Import into my notebook"), "read only until imported");
+  assert.ok(byText(own(), "Import into my Notebook"), "read only until imported");
   assert.deepEqual(await store.all(), [], "opening it writes nothing");
 
   // A second file, picked from the shared sheet's More, makes the place again for it.

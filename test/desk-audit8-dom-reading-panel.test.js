@@ -61,6 +61,6 @@ test("XA8-11: where the page can't print, the title's menu has no Print…", asy
   await settle(20);
   const titles = document.querySelectorAll(".desk-panel__title-button");
   const title = titles[titles.length - 1];
-  assert.deepEqual(rowsOf(title).map((r) => r.querySelector(".desk-panel__menu-label").firstChild.textContent).slice(0, 2), ["Whole notebook", "Notebook actions"]);
+  assert.deepEqual(rowsOf(title).map((r) => r.querySelector(".desk-panel__menu-label").firstChild.textContent).slice(0, 2), ["Whole Notebook", "Notebook actions"]);
   assert.equal(document.querySelectorAll("#deskPanelPrint").length, 0, "and no window for it");
 });

@@ -114,7 +114,7 @@ export function createSheetRow({ store, getSheet, getCopy, readOnly, ready, pape
   const presentBtn = kitButton("Present", "filled");
   // A shared sheet's one filled button (SH-37): it is the reader's to change
   // only once it is in their notebook.
-  const takeBtn = shared ? kitButton("Import into my notebook", "filled") : null;
+  const takeBtn = shared ? kitButton("Import into my Notebook", "filled") : null;
   const more = make("button", "kit-icon desk-sheet__more");
   more.type = "button";
   more.setAttribute("aria-label", "More");
@@ -125,7 +125,7 @@ export function createSheetRow({ store, getSheet, getCopy, readOnly, ready, pape
   const printHint = describe(printBtn, "");
   if (shared) {
     // Where the browser keeps no notebook, the button says why it can't import.
-    const takeHint = describe(takeBtn, shared.why ?? "Copies this sheet into your notebook, where you can change it.");
+    const takeHint = describe(takeBtn, shared.why ?? "Copies this sheet into your Notebook, where you can change it.");
     if (shared.why) takeBtn.setAttribute("aria-disabled", "true");
     end.append(printBtn, takeBtn, more);
     el.append(name, end, printHint, takeHint);
@@ -322,7 +322,7 @@ export function createSheetRow({ store, getSheet, getCopy, readOnly, ready, pape
     } catch (err) {
       console.error("Study: couldn't import the shared sheet", err);
       if (!destroyed) {
-        showNotice("The sheet couldn’t be imported into your notebook. It is still here to print: try again in a moment.");
+        showNotice("The sheet couldn’t be imported into your Notebook. It is still here to print: try again in a moment.");
         takeBtn.removeAttribute("aria-disabled");
       }
     } finally {

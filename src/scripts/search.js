@@ -1275,7 +1275,7 @@ function renderFromCache() {
   } else if (active === "notebook") {
     groupNotebook.querySelector(".group-title").textContent = notebook?.title ?? "Notebook";
     if (counts.notebook && deskApi) deskApi.renderPageGroup(notebookEl, notebook);
-    else empty(notebookEl, "your notebook");
+    else empty(notebookEl, "your Notebook");
   } else {
     // Scripture paging applies to the verses alone.
     const start = (page - 1) * pageSize;
