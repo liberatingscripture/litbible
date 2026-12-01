@@ -87,7 +87,8 @@
         // APPLE_PRIVATE_KEY, never written here.
         "APPLE_CLIENT_IDS": "com.litbible.app,com.litbible.web",
         "APPLE_TEAM_ID": "9KL9F7A3CR",
-        "APPLE_KEY_ID": "AFNXV8W456",
+        // BDR's second key, set 2026-11-30 (the first, AFNXV8W456, retired).
+        "APPLE_KEY_ID": "GAFMB7BPZC",
 
         // Sign in with Google, ON in the preview (2026-11-28), for the iOS
         // app to test (README, "Apple and Google"). The OAuth client ids
@@ -144,8 +145,8 @@
         "PASSKEY_ORIGINS": "https://litbible.net,android:apk-key-hash:i0jYJmPpHB9l29QmwXak-oP4_MisDdoXizByqeH510k,android:apk-key-hash:1fwRSSnQjSYWhPzTsioZe2Wjm838nZnc6GVT8PMwlEU"
 
         // Never here: PREVIEW_SIGN_IN, PREVIEW_SECRET, PASSKEY_LOCAL_ORIGINS.
-        // Apple and Google are off. Apple is on in the preview only, with a
-        // key BVJ means to replace before production (README, "Apple and
+        // Apple and Google are off. Apple is on in the preview only, and
+        // whether its key is the one production takes is open (README, "Apple and
         // Google"); production takes the new key's id and its own secret.
       },
       "d1_databases": [
