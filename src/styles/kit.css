@@ -249,7 +249,7 @@
 }
 
 /* ---------- Tinted: the usual next step, and a chip in a set ---------- */
-:is(.kit-btn--tinted, :where(.lit-panel--chips .lit-panel__btn, .greek-chip, .greek-builder__add, .greek-builder__again, .greek-lemma-btn, .desk-pin, .desk-mine__label, .desk-sheet__chip, .desk-gather__go, .desk-swatch[data-choice="all"], .desk-lit__back)) {
+:is(.kit-btn--tinted, :where(.lit-panel--chips .lit-panel__btn, .greek-chip, .greek-builder__add, .greek-builder__again, .greek-lemma-btn, .desk-pin, .desk-sheet__chip, .desk-gather__go, .desk-lit__back)) {
   border: 1px solid transparent;
   border-radius: var(--radius-press);
   background: color-mix(in srgb, var(--color-press) 10%, transparent);
@@ -259,20 +259,20 @@
 }
 
 @media (hover: hover) {
-  :is(.kit-btn--tinted, :where(.lit-panel--chips .lit-panel__btn, .greek-chip, .greek-builder__add, .greek-builder__again, .greek-lemma-btn, .desk-pin, .desk-mine__label, .desk-sheet__chip, .desk-gather__go, .desk-swatch[data-choice="all"], .desk-lit__back)):hover:not(:disabled, [aria-disabled="true"]) {
+  :is(.kit-btn--tinted, :where(.lit-panel--chips .lit-panel__btn, .greek-chip, .greek-builder__add, .greek-builder__again, .greek-lemma-btn, .desk-pin, .desk-sheet__chip, .desk-gather__go, .desk-lit__back)):hover:not(:disabled, [aria-disabled="true"]) {
     background: color-mix(in srgb, var(--color-press) 16%, transparent);
   }
 }
 
-:is(.kit-btn--tinted, :where(.lit-panel--chips .lit-panel__btn, .greek-chip, .greek-builder__add, .greek-builder__again, .greek-lemma-btn, .desk-pin, .desk-mine__label, .desk-sheet__chip, .desk-gather__go, .desk-swatch[data-choice="all"], .desk-lit__back)):is(:active, [aria-pressed="true"], [aria-expanded="true"]):not(:disabled, [aria-disabled="true"]) {
+:is(.kit-btn--tinted, :where(.lit-panel--chips .lit-panel__btn, .greek-chip, .greek-builder__add, .greek-builder__again, .greek-lemma-btn, .desk-pin, .desk-sheet__chip, .desk-gather__go, .desk-lit__back)):is(:active, [aria-pressed="true"], [aria-expanded="true"]):not(:disabled, [aria-disabled="true"]) {
   background: color-mix(in srgb, var(--color-press) 22%, transparent);
 }
 
-:is(.kit-btn--tinted, :where(.lit-panel--chips .lit-panel__btn, .greek-chip, .greek-builder__add, .greek-builder__again, .greek-lemma-btn, .desk-pin, .desk-mine__label, .desk-sheet__chip, .desk-gather__go, .desk-swatch[data-choice="all"], .desk-lit__back))[aria-pressed="true"] {
+:is(.kit-btn--tinted, :where(.lit-panel--chips .lit-panel__btn, .greek-chip, .greek-builder__add, .greek-builder__again, .greek-lemma-btn, .desk-pin, .desk-sheet__chip, .desk-gather__go, .desk-lit__back))[aria-pressed="true"] {
   font-weight: 700;
 }
 
-:is(.kit-btn--tinted, :where(.lit-panel--chips .lit-panel__btn, .greek-chip, .greek-builder__add, .greek-builder__again, .greek-lemma-btn, .desk-pin, .desk-mine__label, .desk-sheet__chip, .desk-gather__go, .desk-swatch[data-choice="all"], .desk-lit__back)):is(:disabled, [aria-disabled="true"]) {
+:is(.kit-btn--tinted, :where(.lit-panel--chips .lit-panel__btn, .greek-chip, .greek-builder__add, .greek-builder__again, .greek-lemma-btn, .desk-pin, .desk-sheet__chip, .desk-gather__go, .desk-lit__back)):is(:disabled, [aria-disabled="true"]) {
   color: rgba(var(--color-text-rgb), var(--text-3-alpha));
   cursor: not-allowed;
 }
@@ -462,7 +462,7 @@
 
 /* ---------- Field ----------
    Its fill is the page's, so its edge is --field-border (3:1). */
-:is(.kit-field, :where(.greek-card__word, .signup input[type="email"], .searchbar__input, .searchbar__book, .searchbar__mode, .desk-pick__filter, .desk-bookmark-form__verse, .desk-bookmark-form__name, .desk-mine__field input, .desk-mine__field select, .desk-labels__input, .desk-np input[type="search"], .desk-np input[type="text"], .desk-np select, .desk-passage__field, .desk-editor__body, .desk-rich-link__field, .desk-sheet__minutes input, .desk-sheet__lines input, .desk-sheet__ref input, .desk-sheet__hint, .desk-sheet__hint-text)) {
+:is(.kit-field, :where(.greek-card__word, .signup input[type="email"], .searchbar__input, .searchbar__book, .searchbar__mode, .desk-pick__filter, .desk-bookmark-form__verse, .desk-bookmark-form__name, .desk-labels__input, .desk-np input[type="search"], .desk-np input[type="text"], .desk-np select, .desk-passage__field, .desk-editor__body, .desk-rich-link__field, .desk-sheet__minutes input, .desk-sheet__lines input, .desk-sheet__ref input, .desk-sheet__hint, .desk-sheet__hint-text)) {
   border: 1px solid var(--field-border);
   border-radius: var(--radius-press);
   background: var(--color-page);
@@ -470,30 +470,30 @@
   font-family: var(--font-control);
 }
 
-:is(.kit-field, :where(.greek-card__word, .signup input[type="email"], .searchbar__input, .searchbar__book, .searchbar__mode, .desk-pick__filter, .desk-bookmark-form__verse, .desk-bookmark-form__name, .desk-mine__field input, .desk-mine__field select, .desk-labels__input, .desk-np input[type="search"], .desk-np input[type="text"], .desk-np select, .desk-passage__field, .desk-editor__body, .desk-rich-link__field, .desk-sheet__minutes input, .desk-sheet__lines input, .desk-sheet__ref input, .desk-sheet__hint, .desk-sheet__hint-text))::placeholder {
+:is(.kit-field, :where(.greek-card__word, .signup input[type="email"], .searchbar__input, .searchbar__book, .searchbar__mode, .desk-pick__filter, .desk-bookmark-form__verse, .desk-bookmark-form__name, .desk-labels__input, .desk-np input[type="search"], .desk-np input[type="text"], .desk-np select, .desk-passage__field, .desk-editor__body, .desk-rich-link__field, .desk-sheet__minutes input, .desk-sheet__lines input, .desk-sheet__ref input, .desk-sheet__hint, .desk-sheet__hint-text))::placeholder {
   color: rgba(var(--color-text-rgb), var(--text-3-alpha));
   opacity: 1;
 }
 
 @media (hover: hover) {
-  :is(.kit-field, :where(.greek-card__word, .signup input[type="email"], .searchbar__input, .searchbar__book, .searchbar__mode, .desk-pick__filter, .desk-bookmark-form__verse, .desk-bookmark-form__name, .desk-mine__field input, .desk-mine__field select, .desk-labels__input, .desk-np input[type="search"], .desk-np input[type="text"], .desk-np select, .desk-passage__field, .desk-editor__body, .desk-rich-link__field, .desk-sheet__minutes input, .desk-sheet__lines input, .desk-sheet__ref input, .desk-sheet__hint, .desk-sheet__hint-text)):hover:not(:disabled, [aria-disabled="true"], [readonly], :focus) {
+  :is(.kit-field, :where(.greek-card__word, .signup input[type="email"], .searchbar__input, .searchbar__book, .searchbar__mode, .desk-pick__filter, .desk-bookmark-form__verse, .desk-bookmark-form__name, .desk-labels__input, .desk-np input[type="search"], .desk-np input[type="text"], .desk-np select, .desk-passage__field, .desk-editor__body, .desk-rich-link__field, .desk-sheet__minutes input, .desk-sheet__lines input, .desk-sheet__ref input, .desk-sheet__hint, .desk-sheet__hint-text)):hover:not(:disabled, [aria-disabled="true"], [readonly], :focus) {
     border-color: rgba(var(--color-text-rgb), var(--text-2-alpha));
   }
 }
 
-:is(.kit-field, :where(.greek-card__word, .signup input[type="email"], .searchbar__input, .searchbar__book, .searchbar__mode, .desk-pick__filter, .desk-bookmark-form__verse, .desk-bookmark-form__name, .desk-mine__field input, .desk-mine__field select, .desk-labels__input, .desk-np input[type="search"], .desk-np input[type="text"], .desk-np select, .desk-passage__field, .desk-editor__body, .desk-rich-link__field, .desk-sheet__minutes input, .desk-sheet__lines input, .desk-sheet__ref input, .desk-sheet__hint, .desk-sheet__hint-text)):is(:disabled, [aria-disabled="true"], [readonly]) {
+:is(.kit-field, :where(.greek-card__word, .signup input[type="email"], .searchbar__input, .searchbar__book, .searchbar__mode, .desk-pick__filter, .desk-bookmark-form__verse, .desk-bookmark-form__name, .desk-labels__input, .desk-np input[type="search"], .desk-np input[type="text"], .desk-np select, .desk-passage__field, .desk-editor__body, .desk-rich-link__field, .desk-sheet__minutes input, .desk-sheet__lines input, .desk-sheet__ref input, .desk-sheet__hint, .desk-sheet__hint-text)):is(:disabled, [aria-disabled="true"], [readonly]) {
   background: var(--color-tint);
   color: rgba(var(--color-text-rgb), var(--text-2-alpha));
 }
 
-:is(.kit-field, :where(.greek-card__word, .signup input[type="email"], .searchbar__input, .searchbar__book, .searchbar__mode, .desk-pick__filter, .desk-bookmark-form__verse, .desk-bookmark-form__name, .desk-mine__field input, .desk-mine__field select, .desk-labels__input, .desk-np input[type="search"], .desk-np input[type="text"], .desk-np select, .desk-passage__field, .desk-editor__body, .desk-rich-link__field, .desk-sheet__minutes input, .desk-sheet__lines input, .desk-sheet__ref input, .desk-sheet__hint, .desk-sheet__hint-text)):is(:disabled, [aria-disabled="true"]) {
+:is(.kit-field, :where(.greek-card__word, .signup input[type="email"], .searchbar__input, .searchbar__book, .searchbar__mode, .desk-pick__filter, .desk-bookmark-form__verse, .desk-bookmark-form__name, .desk-labels__input, .desk-np input[type="search"], .desk-np input[type="text"], .desk-np select, .desk-passage__field, .desk-editor__body, .desk-rich-link__field, .desk-sheet__minutes input, .desk-sheet__lines input, .desk-sheet__ref input, .desk-sheet__hint, .desk-sheet__hint-text)):is(:disabled, [aria-disabled="true"]) {
   cursor: not-allowed;
 }
 
 /* ---------- Color dot ----------
    On draws a ring of the press green beside its 3:1 edge, a change of
    shape as well as color. */
-:is(.kit-dot, :where(.desk-swatch:where(button)[data-color])) {
+:is(.kit-dot) {
   border: 1px solid var(--field-border);
   border-radius: var(--radius-round);
   background: var(--kit-dot, transparent);
@@ -504,16 +504,16 @@
 }
 
 @media (hover: hover) {
-  :is(.kit-dot, :where(.desk-swatch:where(button)[data-color])):hover:not(:disabled, [aria-disabled="true"]) {
+  :is(.kit-dot):hover:not(:disabled, [aria-disabled="true"]) {
     border-color: var(--color-text);
   }
 }
 
-:is(.kit-dot, :where(.desk-swatch:where(button)[data-color])):is([aria-pressed="true"], [aria-checked="true"], [aria-selected="true"]) {
+:is(.kit-dot):is([aria-pressed="true"], [aria-checked="true"], [aria-selected="true"]) {
   box-shadow: 0 0 0 2px var(--color-press);
 }
 
-:is(.kit-dot, :where(.desk-swatch:where(button)[data-color])):is(:disabled, [aria-disabled="true"]) {
+:is(.kit-dot):is(:disabled, [aria-disabled="true"]) {
   cursor: not-allowed;
 }
 
@@ -635,7 +635,7 @@
    Highlight, unavailable ones GrayText. */
 @media (forced-colors: active) {
   :is(.kit-btn--filled, :where(.welcome-cta-primary, .desk-sheet__btn--primary, .desk-undo__choice--primary, .desk-editor__save, .desk-notice__keep, .desk-tour__next, .desk-rich-link__button--primary, .desk-backup__import, .desk-gather__btn--primary:not(.desk-gather__go))),
-  :is(.kit-btn--tinted, :where(.lit-panel--chips .lit-panel__btn, .greek-chip, .greek-builder__add, .greek-builder__again, .greek-lemma-btn, .desk-pin, .desk-mine__label, .desk-sheet__chip, .desk-gather__go, .desk-swatch[data-choice="all"], .desk-lit__back)),
+  :is(.kit-btn--tinted, :where(.lit-panel--chips .lit-panel__btn, .greek-chip, .greek-builder__add, .greek-builder__again, .greek-lemma-btn, .desk-pin, .desk-sheet__chip, .desk-gather__go, .desk-lit__back)),
   :is(.kit-btn--plain, .kit-icon, :where(.lit-panel__close, .greek-card__x, .greek-cmds__summary, .welcome-close, .welcome-cta-secondary, .see-more-btn, .searchbar__tip, .license-faq-q, .faq-q, .rn-month__summary, .desk-passage__step, .desk-item__edit, .desk-item__more, .desk-item__stop:not([data-focus-key^="rule-remove"]), .desk-item__tag, .desk-verse__step, .desk-mine__more-button, .desk-mine__add, .desk-np__restore-all, .desk-editor__cancel, .desk-notice__show, .desk-dp__retry, .desk-undo__undo, .desk-undo__choice, .desk-undo__quiet, .desk-undo__close, .desk-undo__link, .desk-sheet__btn:not(.desk-sheet__btn--primary, [data-focus-key^="delete"]), .desk-sheet__icon, .desk-sheet__after-btn, .desk-tour__back, .desk-tour__skip, .desk-sheet__tour, .desk-labels__add, .desk-rich-link__button:not(.desk-rich-link__button--primary), .desk-rich-tool, .desk-backup__save, .desk-backup__file-button, .desk-backup__cancel, .desk-fns__verse, .desk-flag, .desk-tab, .desk-sync__again, .account__more-ways summary, .desk-greek__comment summary, .desk-chapter__rows summary, .desk-sheet__notes-summary, .social-links a, .desk-gather__btn:not(.desk-gather__btn--primary, .desk-gather__btn--quiet), .desk-editor__actions > button:not([class]))),
   :is(.kit-btn--danger, :where(.desk-item__delete, .desk-verse__remove, .desk-notice__delete, .desk-editor__delete, .desk-editor__discard, .desk-sheet__btn[data-focus-key^="delete"], .desk-item__stop[data-focus-key^="rule-remove"])),
   :is(.kit-row, :where(.lit-panel__btn:not(.lit-panel--chips .lit-panel__btn), button.greek-cmd, .greek-ex, .searchbar__link--button, .desk-pane__menu-item, .desk-rich-menu__item, .desk-pick__row, .desk-sheet__from-item, .desk-verse__go, .desk-item__go, .desk-print-menu__choices > :is(a, button), .desk-gather__sheet, .desk-cmds__row, .desk-command)),
@@ -644,19 +644,19 @@
   }
 
   :is(.kit-btn--filled, :where(.welcome-cta-primary, .desk-sheet__btn--primary, .desk-undo__choice--primary, .desk-editor__save, .desk-notice__keep, .desk-tour__next, .desk-rich-link__button--primary, .desk-backup__import, .desk-gather__btn--primary:not(.desk-gather__go)))[aria-pressed="true"],
-  :is(.kit-btn--tinted, :where(.lit-panel--chips .lit-panel__btn, .greek-chip, .greek-builder__add, .greek-builder__again, .greek-lemma-btn, .desk-pin, .desk-mine__label, .desk-sheet__chip, .desk-gather__go, .desk-swatch[data-choice="all"], .desk-lit__back))[aria-pressed="true"],
+  :is(.kit-btn--tinted, :where(.lit-panel--chips .lit-panel__btn, .greek-chip, .greek-builder__add, .greek-builder__again, .greek-lemma-btn, .desk-pin, .desk-sheet__chip, .desk-gather__go, .desk-lit__back))[aria-pressed="true"],
   :is(.kit-btn--plain, .kit-icon, :where(.lit-panel__close, .greek-card__x, .greek-cmds__summary, .welcome-close, .welcome-cta-secondary, .see-more-btn, .searchbar__tip, .license-faq-q, .faq-q, .rn-month__summary, .desk-passage__step, .desk-item__edit, .desk-item__more, .desk-item__stop:not([data-focus-key^="rule-remove"]), .desk-item__tag, .desk-verse__step, .desk-mine__more-button, .desk-mine__add, .desk-np__restore-all, .desk-editor__cancel, .desk-notice__show, .desk-dp__retry, .desk-undo__undo, .desk-undo__choice, .desk-undo__quiet, .desk-undo__close, .desk-undo__link, .desk-sheet__btn:not(.desk-sheet__btn--primary, [data-focus-key^="delete"]), .desk-sheet__icon, .desk-sheet__after-btn, .desk-tour__back, .desk-tour__skip, .desk-sheet__tour, .desk-labels__add, .desk-rich-link__button:not(.desk-rich-link__button--primary), .desk-rich-tool, .desk-backup__save, .desk-backup__file-button, .desk-backup__cancel, .desk-fns__verse, .desk-flag, .desk-tab, .desk-sync__again, .account__more-ways summary, .desk-greek__comment summary, .desk-chapter__rows summary, .desk-sheet__notes-summary, .social-links a, .desk-gather__btn:not(.desk-gather__btn--primary, .desk-gather__btn--quiet), .desk-editor__actions > button:not([class]))):is([aria-pressed="true"], [aria-expanded="true"]),
   :is(.kit-row, :where(.lit-panel__btn:not(.lit-panel--chips .lit-panel__btn), button.greek-cmd, .greek-ex, .searchbar__link--button, .desk-pane__menu-item, .desk-rich-menu__item, .desk-pick__row, .desk-sheet__from-item, .desk-verse__go, .desk-item__go, .desk-print-menu__choices > :is(a, button), .desk-gather__sheet, .desk-cmds__row, .desk-command)):is([aria-selected="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"])),
   :is(.kit-row--on, :where(.greek-cmd.is-target, .desk-sheet__pick:has(:checked))),
   :is(.kit-tab, :where(.desk-seg__option, .desk-editor__marker)):is([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"])),
   :is(.kit-tab--on, :where(.desk-seg__option:has(:checked), .desk-editor__marker:has(:checked))),
-  :is(.kit-dot, :where(.desk-swatch:where(button)[data-color])):is([aria-pressed="true"], [aria-checked="true"], [aria-selected="true"]) {
+  :is(.kit-dot):is([aria-pressed="true"], [aria-checked="true"], [aria-selected="true"]) {
     border-color: Highlight;
     border-width: 2px;
   }
 
   :is(.kit-btn--filled, :where(.welcome-cta-primary, .desk-sheet__btn--primary, .desk-undo__choice--primary, .desk-editor__save, .desk-notice__keep, .desk-tour__next, .desk-rich-link__button--primary, .desk-backup__import, .desk-gather__btn--primary:not(.desk-gather__go))):is(:disabled, [aria-disabled="true"]),
-  :is(.kit-btn--tinted, :where(.lit-panel--chips .lit-panel__btn, .greek-chip, .greek-builder__add, .greek-builder__again, .greek-lemma-btn, .desk-pin, .desk-mine__label, .desk-sheet__chip, .desk-gather__go, .desk-swatch[data-choice="all"], .desk-lit__back)):is(:disabled, [aria-disabled="true"]),
+  :is(.kit-btn--tinted, :where(.lit-panel--chips .lit-panel__btn, .greek-chip, .greek-builder__add, .greek-builder__again, .greek-lemma-btn, .desk-pin, .desk-sheet__chip, .desk-gather__go, .desk-lit__back)):is(:disabled, [aria-disabled="true"]),
   :is(.kit-btn--plain, .kit-icon, :where(.lit-panel__close, .greek-card__x, .greek-cmds__summary, .welcome-close, .welcome-cta-secondary, .see-more-btn, .searchbar__tip, .license-faq-q, .faq-q, .rn-month__summary, .desk-passage__step, .desk-item__edit, .desk-item__more, .desk-item__stop:not([data-focus-key^="rule-remove"]), .desk-item__tag, .desk-verse__step, .desk-mine__more-button, .desk-mine__add, .desk-np__restore-all, .desk-editor__cancel, .desk-notice__show, .desk-dp__retry, .desk-undo__undo, .desk-undo__choice, .desk-undo__quiet, .desk-undo__close, .desk-undo__link, .desk-sheet__btn:not(.desk-sheet__btn--primary, [data-focus-key^="delete"]), .desk-sheet__icon, .desk-sheet__after-btn, .desk-tour__back, .desk-tour__skip, .desk-sheet__tour, .desk-labels__add, .desk-rich-link__button:not(.desk-rich-link__button--primary), .desk-rich-tool, .desk-backup__save, .desk-backup__file-button, .desk-backup__cancel, .desk-fns__verse, .desk-flag, .desk-tab, .desk-sync__again, .account__more-ways summary, .desk-greek__comment summary, .desk-chapter__rows summary, .desk-sheet__notes-summary, .social-links a, .desk-gather__btn:not(.desk-gather__btn--primary, .desk-gather__btn--quiet), .desk-editor__actions > button:not([class]))):is(:disabled, [aria-disabled="true"]),
   :is(.kit-btn--danger, :where(.desk-item__delete, .desk-verse__remove, .desk-notice__delete, .desk-editor__delete, .desk-editor__discard, .desk-sheet__btn[data-focus-key^="delete"], .desk-item__stop[data-focus-key^="rule-remove"])):is(:disabled, [aria-disabled="true"]),
   :is(.kit-row, :where(.lit-panel__btn:not(.lit-panel--chips .lit-panel__btn), button.greek-cmd, .greek-ex, .searchbar__link--button, .desk-pane__menu-item, .desk-rich-menu__item, .desk-pick__row, .desk-sheet__from-item, .desk-verse__go, .desk-item__go, .desk-print-menu__choices > :is(a, button), .desk-gather__sheet, .desk-cmds__row, .desk-command)):is(:disabled, [aria-disabled="true"]),

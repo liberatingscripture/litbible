@@ -1,5 +1,7 @@
-// The "Collections…" button says where the item is (E202): "In Advent small
-// group", "In 2 collections", or "Collections…", live, by the popover's own test.
+// A row's collections button says where the item is (E202): "In Advent small
+// group", "In 2 collections", or, in none, "Add to collection…" (the command's
+// name since Featherboa's Checkpoint B; it was "Collections…"), live, by the
+// popover's own test.
 
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
@@ -58,11 +60,11 @@ const tagFor = () => {
   return tag;
 };
 
-test("none: Collections…, and the label keeps today's words", async () => {
+test("none: Add to collection…, and the label begins with those words", async () => {
   const tag = tagFor();
   await new Promise((r) => setTimeout(r, 50));
-  assert.equal(tag.textContent, "Collections…");
-  assert.equal(tag.getAttribute("aria-label"), "Collections for note on John 3:16");
+  assert.equal(tag.textContent, "Add to collection…");
+  assert.equal(tag.getAttribute("aria-label"), "Add to collection: note on John 3:16");
 });
 
 test("one, then two, then back to none: the words follow every write, from the store directly", async () => {

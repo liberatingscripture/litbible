@@ -8,12 +8,9 @@
 // chapter takes the reader to its place (BVJ, 2026-10-07: decision 7 under "the margin switch").
 //
 // A highlight is named by its colour ("Yellow highlight") and shows its
-// words (the first 24) wearing the highlight's own tint and underline, the
-// look the page and the menus' swatches give it, and, like a note's words,
-// they go to its place. Lists group by colour (decided 2026-10-09): when the
-// list holds a highlight, a row of choices above it narrows the list to one
-// colour, and "All" brings everything back. That choice is kept for the
-// visit only, and goes back to All when its colour leaves the list.
+// words (the first 24) wearing the highlight's own tint, the look the page
+// and the menus' swatches give it, and, like a note's words, they go to its
+// place.
 //
 // Continue reading has left the tab (Featherboa's Phase 5, "Nothing interrupts
 // the reader"): the passage picker's first row and the notebook page hold it.
@@ -36,8 +33,7 @@
 // cut at a few lines, Unpin, and a way to it: on its own chapter the
 // Footnotes list, scrolled to and focused; anywhere else its verse's page.
 // A pin whose footnote was rewritten carries the same flag the notes do.
-// The group follows the list's scope and hides while a highlight colour is
-// chosen, since that choice is about highlights.
+// The group follows the list's scope.
 //
 // In the Notebook panel beside a chapter (`inPanel`; Featherboa's Phase 5,
 // ST-69) the tab lists the chapter in view, which follows the reader as the
@@ -56,24 +52,24 @@
 // with their verses. Notes never sit beside a pane's text there. A
 // record's reference and words move the LIT pane to it (`goHere`).
 //
-// Labels (M8) narrow the list the way colours do: when any label is on a
-// record in the list, a row of choices above it narrows it to one label. They
-// are made with the Notebook's Manage labels… (its place in Study) and put on
-// a bookmark there or with its "Labels…" button.
+// Nothing narrows the list (Featherboa's Checkpoint A, SITE-FEATHERBOA.md,
+// "Study and its places"; held since the audit at Checkpoint B): Notes lists
+// a chapter, and the whole notebook's words, Kind, Color, and Label filters,
+// and choosing rows to act on them, are the Notebook place's
+// (notebook-list.js). Labels (M8) are made there (Manage labels…) and put on
+// a bookmark there or with its row's "Label…".
 //
 // This is also what "What I've kept" was (E17, BVJ, 2026-11-02; the notebook
-// page's list until Featherboa's Phase 10): a search over words, a
-// reference and labels, a "Show" choice of kind, a count in words, and the
-// list in Bible order under a heading for each chapter (and for notes on
+// page's list until Featherboa's Phase 10): a count in words, and the list
+// in Bible order under a heading for each chapter (and for notes on
 // glossary entries, notes on articles, and anything else) once it spans more
 // than one. Those headings are rows of the list, so a row is found by
 // `.desk-item`, never by its position.
 //
-// Under the count, one quiet line (E176; BVJ, 2026-11-19): “My Notebook,” a link
-// to the notebook page (in a new tab in Study, as its title menu's was until
-// Phase 9c; the panel's is in its head instead), and, while the search or a label narrows
-// the list, “Add these 12 to a collection…” before it, as My Notebook's list
-// has (D13, step 5).
+// Under the count, outside the panel, one quiet line (E176; BVJ,
+// 2026-11-19): “Notebook,” a link to the Notebook's place (the panel's is in
+// its head, “All 128 in the Notebook”). E176's “Add these 12 to a
+// collection…” went with the search and the label filter it followed.
 //
 // On /desk the list follows the LIT pane (E22): the row followed to is the
 // first record at or after the reading line (the last before it, with none
@@ -83,24 +79,21 @@
 
 import { icon } from "../../lib/icons.mjs";
 import { shortQuote } from "../../lib/desk-notes.mjs";
-import { COLORS, canEdit } from "../../lib/desk-records.mjs";
+import { canEdit } from "../../lib/desk-records.mjs";
 import { isFollowing } from "../../lib/desk-bookmarks.mjs";
-import { labelMap, liveLabels, shownLabels, takesLabels } from "../../lib/desk-labels.mjs";
+import { labelMap, shownLabels, takesLabels } from "../../lib/desk-labels.mjs";
 import {
   LIST_PAGE_SIZE,
   chapterKeysOf,
   describeCounts,
-  filterRecords,
   followTarget,
   groupRecords,
-  kindsPresent,
   listable,
   moreRowsText,
   pageRows,
   pagedEntries,
   withoutSheets,
 } from "../../lib/desk-notebook.mjs";
-import { ITEM_KINDS } from "../../lib/desk-collections.mjs";
 import { passageLabel } from "../../lib/desk-passage.mjs";
 import {
   kindName,
@@ -113,7 +106,6 @@ import { currentPanel } from "../lit-panel.js";
 import { flagButton, noticesFor, openNotice } from "./change-notice.js";
 import { labelsSubject, openLabelsPopover } from "./labels-ui.js";
 import { collectionsTag } from "./collections/collections-popover.js";
-import { openAddRecords } from "./collections/add-records.js";
 import { addKindGlyph, glyph } from "./glyphs.js";
 import { fillNoteWords } from "./note-words.js";
 import { undoEntry } from "./history.js";
@@ -132,8 +124,6 @@ const ICON_CARET = icon("down", { size: 16 });
 
 // The words of a highlight shown in the list: about this many.
 const HIGHLIGHT_WORDS = 24;
-// How long typing in "Search my notebook" waits for the next key before the list is redrawn.
-const QUERY_DELAY_MS = 150;
 
 // Numbers each tab's ids, since /desk can show several My Notes panes.
 let seq = 0;
@@ -154,8 +144,8 @@ let seq = 0;
  *   firstVisit?: { onMark: (trigger: HTMLElement) => void, onSheet: () => void, onTour: () => void } | null }} options
  *   `visible` says whether the tab can be seen, so a hidden one isn't drawn;
  *   `afterRender` lets the panel bring its foot up to date. `ctx` and
- *   `showInText` are what the change notice's card needs (and `ctx`, “Add
- *   these 12 to a collection…”). `openNotebook` (Study) opens the Notebook's
+ *   `showInText` are what the change notice's card needs (and `ctx`, a
+ *   row's “Label…” and “Add to collection…”). `openNotebook` (Study) opens the Notebook's
  *   place in place on a plain press of a link to it, which otherwise goes
  *   there as a link. `inPanel` is the Notebook panel's list of
  *   the chapter in view (`follow` names it), headed "This chapter" with the
@@ -169,21 +159,10 @@ let seq = 0;
  */
 export function createMineTab({ store, storeError, scope: pageScope = null, addAction = null, visible, afterRender = () => {}, onEdit = null, goHere = null, ctx = null, showInText = null, openNotebook = null, inPanel = false, emptyAction = null, firstVisit = null, readLines = readChapterLines }) {
   const n = ++seq;
-  // Which colour the list is narrowed to (null: everything), and the label
-  // (an id; null: everything). Each tab's own, so two My Notes panes on /desk
-  // narrow apart (BA31); a tab lasts the visit.
-  let colorFilter = null;
-  let labelFilter = null;
-  // The search words and the kind chosen in "Show" (a record kind; null for
-  // everything), likewise this tab's own.
-  let query = "";
-  let kindFilter = null;
-  // Whether anything narrows the list now, and the record whose Labels… button
-  // opened the popover now showing (so a redraw can point the popover at the
-  // button that replaces it).
-  let narrowed = false;
+  // The record whose Label… button opened the popover now showing (so a
+  // redraw can point the popover at the button that replaces it).
   let labelsRow = null;
-  let collectionsRow = null; // likewise for Collections…
+  let collectionsRow = null; // likewise for Add to collection…
   const el = document.createElement("div");
   el.className = "desk-mine";
   el.innerHTML = `
@@ -202,23 +181,11 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
       </label>
     </div>` : ""}
     ${addAction && store ? `<button type="button" class="desk-mine__add"></button>` : ""}
-    <div class="desk-mine__filters" role="search" aria-label="Filter my notebook" hidden>
-      <div class="desk-mine__field desk-mine__field--grow">
-        <label for="deskMineQuery${n}">Search my notebook</label>
-        <input type="search" id="deskMineQuery${n}" autocomplete="off" placeholder="Words, a reference, a label" />
-      </div>
-      <div class="desk-mine__field">
-        <label for="deskMineKind${n}">Show</label>
-        <select id="deskMineKind${n}"></select>
-      </div>
-    </div>
-    <div class="desk-mine__colors" role="group" aria-label="Show highlights of one color" hidden></div>
-    <div class="desk-mine__labels" role="group" aria-label="Show items with one label" hidden></div>
     <p class="desk-mine__whatsnew" hidden><a href="/study/?notebook#whats-new"></a></p>
     <p class="desk-mine__changed" hidden></p>
     <p class="sr-only" role="status" data-mine-status></p>
     <p class="desk-mine__count" hidden></p>
-    <p class="desk-mine__links" data-mine-links hidden><button type="button" class="desk-item__stop" aria-haspopup="dialog" hidden></button><span aria-hidden="true" hidden> · </span><a href="/study/?notebook">Notebook</a></p>
+    <p class="desk-mine__links" data-mine-links hidden><a href="/study/?notebook">Notebook</a></p>
     <p class="desk-mine__here" hidden></p>
     <ul class="desk-list"></ul>
     <p class="desk-panel__empty" hidden></p>
@@ -257,21 +224,14 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
   const empty = el.querySelector(".desk-panel__empty");
   const pinBox = el.querySelector(".desk-mine__pins");
   const pinList = el.querySelector(".desk-mine__pin-list");
-  const colors = el.querySelector(".desk-mine__colors");
-  const labelRow = el.querySelector(".desk-mine__labels");
   const changed = el.querySelector(".desk-mine__changed");
   const whatsNew = el.querySelector(".desk-mine__whatsnew");
-  const filterBox = el.querySelector(".desk-mine__filters");
-  const queryBox = el.querySelector(`#deskMineQuery${n}`);
-  const kindSelect = el.querySelector(`#deskMineKind${n}`);
   const countLine = el.querySelector(".desk-mine__count");
   const hereLine = el.querySelector(".desk-mine__here");
+  // The line under the count, "Notebook," outside the panel, whose link to
+  // the Notebook is in its head ("All 128 in the Notebook").
   const linksLine = el.querySelector("[data-mine-links]");
-  const addThese = linksLine.querySelector("button");
-  const linksGap = linksLine.querySelector("span");
   const notebookLink = linksLine.querySelector("a");
-  // The panel's link to the Notebook is in its head ("All 128 in the Notebook").
-  if (inPanel) notebookLink.hidden = true;
   if (openNotebook) {
     // In Study the Notebook is a place of the page (Phase 10): a plain press
     // opens it here, as the sidebar's row does, and a modified press or the
@@ -285,16 +245,10 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
     notebookLink.addEventListener("click", here);
     allLink?.addEventListener("click", here);
   }
-  // The records the list shows now that a collection can hold, for “Add these 12 to a collection…”.
-  let addable = [];
-  addThese.addEventListener("click", () => {
-    const at = addThese.getBoundingClientRect();
-    openAddRecords({ store, ctx, recordIds: addable, near: { left: at.left, top: at.bottom + 8 }, back: () => addThese });
-  });
-  // Narrowing the list says how much is left through a live region that is
-  // always in the page (NB3-5; the Search pane's way, DK-2). Only a change the
-  // reader made speaks (`refilter`), and a burst of typing speaks once; the
-  // visible count line is not itself live, or opening the tab would read it.
+  // Choosing the list's scope says how much it holds through a live region
+  // that is always in the page (NB3-5; the Search pane's way, DK-2). Only a
+  // change the reader made speaks (`refilter`); the visible count line is not
+  // itself live, or opening the tab would read it.
   const statusEl = el.querySelector("[data-mine-status]");
   let speak = false;
   let statusTimer = 0;
@@ -305,40 +259,15 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
       statusEl.textContent = text;
     }, 600);
   };
-  /** Redraw after the reader changed what narrows the list, and say what is left. */
+  /** Redraw after the reader chose the list's scope, and say what it holds. */
   const refilter = () => {
     speak = true;
-    revealed = LIST_PAGE_SIZE; // a new filter or query starts at the first page again
+    revealed = LIST_PAGE_SIZE; // a new scope starts at the first page again
     render();
   };
   // The rows of the list; headings sit among them.
   const rowsOf = () => list.querySelectorAll(":scope > .desk-item");
   const rowOf = (id) => list.querySelector(`:scope > .desk-item[data-id="${CSS.escape(id)}"]`);
-  // Typing fires `input`; the browser's own clear (Escape, or the field's x)
-  // fires `search` and `change` and no `input` (LV3-1), which left the list
-  // filtered by words the field no longer held. Each draws only when the
-  // words actually changed, so `change` on blur costs nothing.
-  // Typing waits a moment for the next key before the list is redrawn, as a long
-  // notebook would be rebuilt on every character otherwise (NB8-4).
-  let queryTimer = 0;
-  const takeQuery = () => {
-    window.clearTimeout(queryTimer);
-    queryTimer = 0;
-    if (query === queryBox.value) return;
-    query = queryBox.value;
-    refilter();
-  };
-  queryBox.addEventListener("input", () => {
-    window.clearTimeout(queryTimer);
-    queryTimer = window.setTimeout(takeQuery, QUERY_DELAY_MS);
-  });
-  for (const type of ["search", "change"]) queryBox.addEventListener(type, takeQuery);
-  kindSelect.addEventListener("change", () => {
-    kindFilter = kindSelect.value || null;
-    // A colour only means something among highlights.
-    if (kindFilter && kindFilter !== "highlight") colorFilter = null;
-    refilter();
-  });
   const openNotes = new Set(); // notes clicked open in the list, for this visit
   const openPins = new Set(); // pinned footnotes clicked open, likewise
   // The chapter first on a Chapter View chapter; /desk's pane starts on
@@ -420,7 +349,7 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
     const say = Boolean(label) && shown.length > 0 && !hit?.here;
     hereLine.hidden = !say;
     if (say) {
-      const line = `${narrowed ? "Nothing shown" : "Nothing kept"} in ${label}.`;
+      const line = `Nothing kept in ${label}.`;
       // Said when it changes, as the LIT pane moves to a chapter holding none
       // (NB3-5); the same line drawn again is not.
       if (hereLine.textContent !== line) {
@@ -493,13 +422,10 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
     if (!store) {
       list.replaceChildren();
       shown = [];
-      filterBox.hidden = true;
       countLine.hidden = true;
       linksLine.hidden = true;
       hereLine.hidden = true;
       pinBox.hidden = true;
-      colors.hidden = true;
-      labelRow.hidden = true;
       changed.hidden = true;
       if (allLink) allLink.hidden = true;
       if (howButton) howButton.hidden = true;
@@ -524,8 +450,8 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
     // is not listed (E9: only what the reader marked); nor is a label, which
     // is not a mark at all (`listable`).
     const marks = listable(everything);
-    const kept = marks.filter((r) => r.kind !== "footnotePin");
-    const allPins = marks.filter((r) => r.kind === "footnotePin");
+    const records = marks.filter((r) => r.kind !== "footnotePin");
+    const pins = marks.filter((r) => r.kind === "footnotePin");
     // The panel's head counts the whole notebook, as its link leads there.
     if (inPanel) drawHead(listable(withoutSheets(liveRecords(everyRecord))).length);
     if (headBox) headBox.hidden = welcoming;
@@ -534,33 +460,11 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
       if (welcoming) welcome.refresh();
     }
 
-    // The colours this list holds. A choice of colour that has left it (the
-    // last of its highlights deleted, or the list changed to another scope)
-    // goes back to All rather than leaving an empty list under a choice.
-    const present = COLORS.filter((c) => kept.some((r) => colorOf(r) === c));
-    if (colorFilter && !present.includes(colorFilter)) colorFilter = null;
-    drawColors(present);
-    // The labels on something in this list; a choice that has left it goes
-    // back to All, as the colour does.
-    const labels = liveLabels(everyRecord);
-    if (seq !== renderSeq) return;
-    const shownAs = labelMap(everyRecord);
-    const inUse = labels.filter((l) => everything.some((r) => takesLabels(r) && (r.labels ?? []).some((id) => shownAs.get(id)?.id === l.id)));
-    if (labelFilter && !inUse.some((l) => l.id === labelFilter)) labelFilter = null;
-    drawLabels(inUse);
-    const kinds = kindsPresent(marks);
-    if (kindFilter && !kinds.some((k) => k.value === kindFilter)) kindFilter = null;
-    drawFilters(kinds, marks.length > 0);
-
-    narrowed = Boolean(query.trim() || kindFilter || colorFilter || labelFilter);
     const labelsById = labelMap(everyRecord);
-    const matched = filterRecords(marks, { query, kind: kindFilter, color: colorFilter, labelId: labelFilter }, labelsById);
-    const records = matched.filter((r) => r.kind !== "footnotePin");
-    const pins = matched.filter((r) => r.kind === "footnotePin");
     const notices = store && ctx ? noticesFor([...records, ...pins]) : new Map();
     drawChanged([...records, ...pins], notices);
-    drawCount(marks, matched);
-    drawLinks(matched);
+    drawCount(marks);
+    linksLine.hidden = inPanel;
 
     // In Bible order, under a heading for each chapter once there is more
     // than one place to tell apart.
@@ -573,7 +477,7 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
     if (groups.articles.length) sections.push({ title: "Notes on articles", records: groups.articles });
     if (groups.other.length) sections.push({ title: "Other items", records: groups.other });
     // Only the first page of rows is drawn, then "Show N more" (LG8-2); the
-    // counts, filters and `shown` still cover the whole list.
+    // count and `shown` still cover the whole list.
     shown = sections.flatMap((section) => section.records);
     lastKeys = chapterKeysOf([...records, ...pins]);
     paint = { sections, notices, labelsById, entries: [], rows: 0 };
@@ -584,26 +488,18 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
     pinList.replaceChildren(...pins.map((r) => pinRowFor(r, notices.get(r.id), labelsById)));
     empty.hidden = welcoming || records.length > 0 || pins.length > 0;
     empty.textContent =
-      query.trim() || kindFilter
-        ? "Nothing matches. Clear the search or a filter to see more."
-        : labelFilter
-          ? "Nothing here has that label."
-          : colorFilter
-            ? `No ${colorFilter} highlights here.`
-            : scope === "chapter"
-              ? typeof pageScope.empty === "function" ? pageScope.empty(following) : pageScope.empty
-              : "Nothing kept yet. On a chapter, select a verse number and choose “Note,” “Highlight,” or “Bookmark.”";
-    // "Show me how" (NX-13): only under the chapter's own empty line, never
-    // under a search or a filter that matched nothing.
+      scope === "chapter"
+        ? typeof pageScope.empty === "function" ? pageScope.empty(following) : pageScope.empty
+        : "Nothing kept yet. On a chapter, select a verse number and choose “Note,” “Highlight,” or “Bookmark.”";
+    // "Show me how" (NX-13): only under the chapter's own empty line.
     if (howButton) {
-      howButton.hidden =
-        empty.hidden || narrowed || scope !== "chapter" || (emptyAction.when ? !emptyAction.when(following) : false);
+      howButton.hidden = empty.hidden || scope !== "chapter" || (emptyAction.when ? !emptyAction.when(following) : false);
     }
     if (speak) {
       speak = false;
       tell(countLine.hidden ? (empty.hidden ? "" : empty.textContent) : countLine.textContent);
     }
-    // A save that redrew the list took the button the open Labels… popover
+    // A save that redrew the list took the button the open Label… popover
     // belongs to; point it at the one that replaced it, so closing it returns
     // focus there.
     const open = currentPanel();
@@ -638,92 +534,10 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
     afterRender();
   }
 
-  // The choices above the list: "All" and one toggle per colour present,
-  // shown only when the list holds a highlight. Redrawn with the list, so the
-  // button that was pressed gets focus back.
-  function drawColors(present) {
-    const focused = colors.contains(document.activeElement) ? document.activeElement.dataset.choice : null;
-    colors.hidden = present.length === 0;
-    colors.replaceChildren(
-      ...(present.length ? ["all", ...present] : []).map((choice) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "desk-swatch";
-        b.dataset.choice = choice;
-        b.setAttribute("aria-pressed", String(choice === (colorFilter ?? "all")));
-        if (choice === "all") {
-          b.textContent = "All";
-        } else {
-          b.dataset.color = choice;
-          b.setAttribute("aria-label", `Only ${choice} highlights`);
-          b.innerHTML = `<span class="desk-swatch__sample" aria-hidden="true">ab</span>`;
-        }
-        // Pressing the colour that is already chosen lets go of it.
-        b.addEventListener("click", () => {
-          colorFilter = choice === "all" || choice === colorFilter ? null : choice;
-          refilter();
-        });
-        return b;
-      }),
-    );
-    if (focused) colors.querySelector(`[data-choice="${focused}"]`)?.focus({ preventScroll: true });
-  }
-
-  // The same for labels: "All labels" and one button per label on something
-  // in the list, shown only when there is one. Redrawn with the list, so the
-  // button that was pressed gets focus back.
-  function drawLabels(inUse) {
-    const focused = labelRow.contains(document.activeElement) ? document.activeElement.dataset.choice : null;
-    labelRow.hidden = inUse.length === 0;
-    labelRow.replaceChildren(
-      ...(inUse.length ? [{ id: "all", name: "All labels" }, ...inUse] : []).map((l) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "desk-mine__label";
-        b.dataset.choice = l.id;
-        b.setAttribute("aria-pressed", String(l.id === (labelFilter ?? "all")));
-        b.textContent = l.name;
-        // Pressing the label that is already chosen lets go of it.
-        b.addEventListener("click", () => {
-          labelFilter = l.id === "all" || l.id === labelFilter ? null : l.id;
-          refilter();
-        });
-        return b;
-      }),
-    );
-    if (focused) labelRow.querySelector(`[data-choice="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
-  }
-
-  // The search and "Show" above the list, hidden while nothing is kept. The
-  // search box is never rebuilt, so a redraw under a reader typing in it
-  // leaves what they have typed and where the caret is.
-  function drawFilters(kinds, any) {
-    filterBox.hidden = !any;
-    const values = ["", ...kinds.map((k) => k.value)];
-    if (values.join("|") !== [...kindSelect.options].map((o) => o.value).join("|")) {
-      kindSelect.replaceChildren(new Option("Everything", ""), ...kinds.map((k) => new Option(k.plural, k.value)));
-    }
-    kindSelect.value = kindFilter ?? "";
-  }
-
-  // "12 notes, 4 highlights." for the list, or what the narrowing leaves of it.
-  function drawCount(all, matched) {
+  // "12 notes, 4 highlights." for the list.
+  function drawCount(all) {
     countLine.hidden = all.length === 0;
-    if (!all.length) return;
-    countLine.textContent = narrowed
-      ? `${describeCounts(matched) === "Nothing kept yet." ? "Nothing matches" : `Showing ${describeCounts(matched)}`} (of ${all.length} kept).`
-      : `${describeCounts(all)}.`;
-  }
-
-  // The line under the count: “Notebook” always, and “Add these 12 to a collection…” while the
-  // search or a label narrows the list, counting what the list shows that a collection can hold
-  // (the rule the notebook page's list kept until Phase 10).
-  function drawLinks(matched) {
-    addable = ctx && (query.trim() || labelFilter) ? matched.filter((r) => ITEM_KINDS.includes(r.kind)).map((r) => r.id) : [];
-    addThese.hidden = addable.length === 0;
-    if (addable.length) addThese.textContent = `Add ${addable.length === 1 ? "this one" : `these ${addable.length}`} to a collection…`;
-    linksGap.hidden = addThese.hidden || notebookLink.hidden;
-    linksLine.hidden = inPanel && addThese.hidden;
+    if (all.length) countLine.textContent = `${describeCounts(all)}.`;
   }
 
   /**
@@ -775,8 +589,8 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
     const tag = document.createElement("button");
     tag.type = "button";
     tag.className = "desk-item__tag desk-item__labels";
-    tag.textContent = "Labels…";
-    tag.setAttribute("aria-label", `Labels for ${labelsSubject(r, on)}`);
+    tag.textContent = "Label…";
+    tag.setAttribute("aria-label", `Label: ${labelsSubject(r, on)}`);
     tag.addEventListener("click", () => {
       labelsRow = r.id;
       // Forget the record once its popover has closed.
@@ -794,7 +608,7 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
     collectionsFor(li, r, on);
   }
 
-  // Collections…, after Labels… where a row has one (D13, decision 24).
+  // Add to collection…, after Label… where a row has one (D13, decision 24).
   function collectionsFor(li, r, on) {
     const tag = collectionsTag({ store, ctx, record: r, reference: on, track: (id) => (collectionsRow = id) });
     if (tag) li.append(tag);
@@ -1160,10 +974,10 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
 
   document.addEventListener(SETTINGS_EVENT, markCut);
 
-  // Take the tab down, for a My Notes pane on /desk that closes (BA31).
+  // Take the tab down, for a Notes tab on /study that closes (BA31).
   function destroy() {
     document.removeEventListener(SETTINGS_EVENT, markCut);
-    window.clearTimeout(queryTimer);
+    window.clearTimeout(statusTimer);
   }
 
   /**

@@ -1,7 +1,11 @@
-// E176: Notes (tab-mine.js, the Notebook panel's tab and Study's Notes tab) has a line under its count:
-// "Add these N to a collection…" while the search or a label narrows the list, and a link to the Notebook,
-// whose place in Study (Phase 10) a plain press opens in place on /study. Driven over the real store on
-// fake-indexeddb.
+// Notes (tab-mine.js, the Notebook panel's tab and Study's Notes tab) lists a chapter, and nothing
+// narrows it: the search, Show, and the color and label choices are the Notebook place's
+// (notebook-list.js; Featherboa's Checkpoint A, built at Checkpoint B), and E176's "Add these N to a
+// collection…", which followed the search and the label filter, went with them (the Notebook's Ctrl+A
+// and "Add to collection…" do it there). What stays is the line under the count: a link to the
+// Notebook, whose place in Study (Phase 10) a plain press opens in place on /study. A row's own
+// buttons say "Label…" and "Add to collection…", as the Notebook's commands do. Driven over the real
+// store on fake-indexeddb.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -36,16 +40,17 @@ const ctx = () => ({ client: "web/test", contentVersion: "v1" });
 const opCtx = () => ({ now: new Date().toISOString(), ...ctx() });
 const make = (kind, fields) => createRecord(kind, fields, { ...opCtx(), id: `00000000-0000-4000-8000-${String(++n).padStart(12, "0")}` });
 
-/** My Notes over a notebook with a label on three bookmarks, a note, and one empty collection. */
+/** Notes over a notebook with a label on three bookmarks, a highlight, a note, and one empty collection. */
 async function openTab(options = {}) {
   globalThis.indexedDB = new IDBFactory();
   const label = make("label", { name: "Advent" });
   const marks = [1, 2, 3].map((v) => make("bookmark", { bookKey: "luke", chapter: 2, verse: v, label: `Mark ${v}`, labels: [label.id] }));
   const note = make("note", { bookKey: "john", chapter: 3, verse: 16, endVerse: 16, body: "grace", marker: "note" });
+  const highlight = make("highlight", { bookKey: "john", chapter: 3, verse: 17, endVerse: 17, color: "yellow", quote: { exact: "not to condemn", prefix: "", suffix: "" } });
   const collection = createCollection({ name: "Advent series", members: [] }, opCtx());
   const { openStore } = await import(`../src/scripts/desk/store.js?seed=${++n}`);
   const store = await openStore({ ctx });
-  await store.commit({ put: [label, ...marks, note, collection], remove: [] }, { record: false });
+  await store.commit({ put: [label, ...marks, note, highlight, collection], remove: [] }, { record: false });
   resetDom("http://localhost/study/");
   document.documentElement.dataset.contentVersion = "v1";
   document.body.append(undoBar);
@@ -57,20 +62,17 @@ async function openTab(options = {}) {
 }
 
 const line = (tab) => tab.el.querySelector("[data-mine-links]");
-const addThese = (tab) => line(tab).querySelector("button");
-const reread = async (store, id) => (await store.all()).find((r) => r.id === id);
-// The line's words as they show: its hidden parts left out.
-const shownText = (tab) => [...line(tab).children].filter((c) => !c.hidden).map((c) => c.textContent).join("");
+const buttonTexts = (tab) => [...tab.el.querySelectorAll("button")].map((b) => b.textContent);
 
-test("Notes links to the Notebook's place in the same tab, with nothing to add while nothing narrows the list", async () => {
+test("Notes links to the Notebook's place in the same tab, right under its count, and the line holds nothing else", async () => {
   const { tab } = await openTab();
   assert.equal(line(tab).hidden, false);
   const link = line(tab).querySelector("a");
   assert.equal(link.textContent, "Notebook");
   assert.equal(link.getAttribute("href"), "/study/?notebook");
   assert.equal(link.getAttribute("target"), null);
-  assert.equal(addThese(tab).hidden, true);
-  // The line sits right under the count.
+  assert.equal(line(tab).textContent, "Notebook");
+  assert.ok(!line(tab).querySelector("button"), "no Add these N");
   assert.equal(line(tab).previousElementSibling, tab.el.querySelector(".desk-mine__count"));
   tab.destroy();
 });
@@ -103,44 +105,42 @@ test("in Study a plain press opens the Notebook's place here, and a modified one
   tab.destroy();
 });
 
-test("a search offers Add these N, and a pick adds exactly what the list shows", async () => {
-  const { tab, store, marks, collection } = await openTab();
-  const box = tab.el.querySelector('input[type="search"]');
-  box.value = "Mark";
-  box.dispatchEvent(new window.Event("input", { bubbles: true }));
-  await until(() => !addThese(tab).hidden);
-  assert.equal(addThese(tab).textContent, "Add these 3 to a collection…");
-  assert.equal(shownText(tab), "Add these 3 to a collection… · Notebook");
-  addThese(tab).click();
-  const win = await until(() => document.querySelector(".desk-pick"));
-  win.querySelector(`.desk-pick__row[data-pick="${collection.id}"]`).click();
-  await until(async () => (await reread(store, collection.id)).members.length === 3);
-  assert.deepEqual((await reread(store, collection.id)).members.map((m) => m.recordId).sort(), marks.map((m) => m.id).sort());
-  await until(() => document.querySelector(".desk-undo__text")?.textContent);
-  assert.equal(document.querySelector(".desk-undo__text").textContent, "3 added to Advent series.");
+for (const inPanel of [false, true]) {
+  test(`nothing narrows the list${inPanel ? " in the panel" : ""}: no search, no Show, no color or label choices, no Add these N`, async () => {
+    const { tab } = await openTab({ inPanel });
+    // Every row is listed: three bookmarks, the note, and the highlight.
+    assert.equal(tab.el.querySelectorAll(".desk-item").length, 5);
+    assert.deepEqual(
+      [...tab.el.querySelectorAll("input, select, textarea")].map((f) => f.type || f.tagName),
+      [],
+      "no field of any kind",
+    );
+    assert.ok(!tab.el.querySelector('[role="search"]'));
+    assert.ok(!tab.el.querySelector("[data-choice]"), "no All, color, or label choice");
+    assert.ok(!tab.el.querySelector("button.desk-swatch"), "a highlight's color is words, never a button");
+    assert.ok(!buttonTexts(tab).includes("Advent"), "a label is no button");
+    assert.ok(!buttonTexts(tab).some((t) => /^Add th(ese|is one)\b/.test(t)));
+    assert.doesNotMatch(tab.el.textContent, /Search my notebook/);
+    // The panel's head links to the Notebook ("All 5 in the Notebook"), so its line under the count doesn't.
+    assert.equal(line(tab).hidden, inPanel);
+    tab.destroy();
+  });
+}
 
-  // Clearing the search takes the offer away; the link stays.
-  box.value = "";
-  box.dispatchEvent(new window.Event("search", { bubbles: true }));
-  await until(() => addThese(tab).hidden);
-  assert.equal(shownText(tab), "Notebook");
-  tab.destroy();
-});
-
-test("a label alone offers it too, and a search that finds one says “this one”", async () => {
-  const { tab, label } = await openTab();
-  const pill = [...tab.el.querySelectorAll(".desk-mine__label")].find((b) => b.dataset.choice === label.id);
-  pill.click();
-  await until(() => !addThese(tab).hidden);
-  assert.equal(addThese(tab).textContent, "Add these 3 to a collection…");
-  pill.click(); // lets go of it
-  await until(() => addThese(tab).hidden);
-
-  const box = tab.el.querySelector('input[type="search"]');
-  box.value = "grace";
-  box.dispatchEvent(new window.Event("input", { bubbles: true }));
-  await until(() => !addThese(tab).hidden);
-  assert.equal(addThese(tab).textContent, "Add this one to a collection…");
+test("a bookmark's row says Label… and Add to collection…, as the Notebook's commands do", async () => {
+  const { tab, marks } = await openTab();
+  const row = tab.el.querySelector(`.desk-item[data-id="${marks[0].id}"]`);
+  assert.ok(row);
+  const labels = row.querySelector(".desk-item__labels");
+  assert.equal(labels.textContent, "Label…");
+  assert.equal(labels.getAttribute("aria-label"), "Label: bookmark on Luke 2:1");
+  const collections = await until(() => {
+    const b = row.querySelector(".desk-item__collections");
+    return b?.getAttribute("aria-label") ? b : null;
+  });
+  assert.equal(collections.textContent, "Add to collection…");
+  assert.equal(collections.getAttribute("aria-label"), "Add to collection: bookmark on Luke 2:1");
+  assert.ok(!buttonTexts(tab).includes("Labels…") && !buttonTexts(tab).includes("Collections…"), "the old names are gone");
   tab.destroy();
 });
 

@@ -1,4 +1,4 @@
-// The "Labels…" popover (labels-ui.js) driven in a browser DOM (Audit 8,
+// The "Label…" popover (labels-ui.js) driven in a browser DOM (Audit 8,
 // LG8-8): a checkbox per label that writes one change, a new-label field that
 // makes the label and puts it on the record, errors said in place, and the
 // popover closing with focus back on its button.
@@ -48,7 +48,7 @@ beforeEach(() => {
   closePanel({ force: true });
   document.body.replaceChildren();
   trigger = document.createElement("button");
-  trigger.textContent = "Labels…";
+  trigger.textContent = "Label…";
   document.body.append(trigger);
 });
 

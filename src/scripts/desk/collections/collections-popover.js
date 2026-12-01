@@ -1,7 +1,8 @@
 // src/scripts/desk/collections/collections-popover.js
 //
-// The "Collections…" popover on a row (D13, decision 24; STUDY-DESK.md):
-// Labels…'s twin (labels-ui.js), with the same classes and the same floating
+// The "Add to collection…" popover on a row (D13, decision 24; STUDY-DESK.md;
+// "Collections…" until Featherboa's Checkpoint B): Label…'s twin
+// (labels-ui.js), with the same classes and the same floating
 // panel (lit-panel.js), so Escape and an outside click close it and focus
 // goes back to the button that opened it. It has a checkbox for each
 // collection, checked where the collection holds the record: checking puts
@@ -51,27 +52,31 @@ export function collectionsSubject(record, reference) {
   return `${kindName(record.kind).toLowerCase()}${reference ? ` on ${reference}` : ""}`;
 }
 
+/** The words of a row's button while the record is in no collection: the command's name. */
+export const ADD_WORDS = "Add to collection…";
+
 /**
- * What a "Collections…" button says: where the record is, by the test the
+ * What a row's collections button says: where the record is, by the test the
  * popover itself uses for a ticked box (`listed`, `holdsItem`), so the two
- * never disagree. "In Advent small group", "In 2 collections", or
- * "Collections…" when it is in none.
+ * never disagree. "In Advent small group" (E202), "In 2 collections", or,
+ * in none, "Add to collection…", the name the Notebook's command has
+ * (Featherboa's Checkpoint B; it was "Collections…").
  */
 export function collectionsWords(records, recordId) {
   const held = listed(records, recordId).filter((c) => holdsItem(c, recordId));
-  if (held.length === 0) return "Collections…";
+  if (held.length === 0) return ADD_WORDS;
   if (held.length === 1) return `In ${collectionName(held[0])}`;
   return `In ${held.length} collections`;
 }
 
 /**
- * Sets a row's "Collections…" button's visible words and its label now (the
- * words are "Collections…" until the store has been read) and keeps them
+ * Sets a row's collections button's visible words and its label now (the
+ * words are "Add to collection…" until the store has been read) and keeps them
  * current: it listens for a collection's write itself, since that wakes no
  * view of marks, and stops once the button has left the document, so a list
  * drawn again leaves no listener behind. The label begins with the visible
  * words (WCAG 2.5.3) and names the item: "In Advent, collections for note on
- * John 3:16".
+ * John 3:16", or "Add to collection: note on John 3:16".
  *
  * @param {HTMLElement} button
  * @param {{ store: object, recordId: string, subject: string, records?: object[] | null }} options
@@ -82,11 +87,11 @@ export function keepCollectionsWords(button, { store, recordId, subject, records
     born: Date.now(),
     seen: false,
     show(all) {
-      const words = all ? collectionsWords(all, recordId) : "Collections…";
+      const words = all ? collectionsWords(all, recordId) : ADD_WORDS;
       button.textContent = words;
       button.setAttribute(
         "aria-label",
-        words === "Collections…" ? `Collections for ${subject}` : `${words}, collections for ${subject}`,
+        words === ADD_WORDS ? `Add to collection: ${subject}` : `${words}, collections for ${subject}`,
       );
     },
   };
@@ -139,8 +144,8 @@ function watcher(store) {
 }
 
 /**
- * The quiet "Collections…" button of My Notes' and This verse's rows (the
- * `desk-item__tag` Labels… has there), which opens the popover. `track(id)` is
+ * The quiet "Add to collection…" button of Notes' and This verse's rows (the
+ * `desk-item__tag` Label… has there), which opens the popover. `track(id)` is
  * told which record's popover is open, and `track(null)` when it closes, so a
  * list drawn again can hand the open popover the new button. Null when the
  * record can't go in a collection or can't be changed here.

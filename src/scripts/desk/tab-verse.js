@@ -774,9 +774,9 @@ export function createVerseTab({
       collectionsFor(main, r, where);
       return;
     }
-    const tag = make("button", "desk-item__tag desk-item__labels", "Labels…");
+    const tag = make("button", "desk-item__tag desk-item__labels", "Label…");
     tag.type = "button";
-    tag.setAttribute("aria-label", `Labels for ${labelsSubject(r, where)}`);
+    tag.setAttribute("aria-label", `Label: ${labelsSubject(r, where)}`);
     tag.addEventListener("click", () => {
       labelsRow = r.id;
       // Forget the record once its popover has closed.
@@ -794,7 +794,7 @@ export function createVerseTab({
     collectionsFor(main, r, where);
   }
 
-  /** Collections…, after Labels… where a row has one (D13, decision 24). */
+  /** Add to collection…, after Label… where a row has one (D13, decision 24). */
   function collectionsFor(main, r, where) {
     const tag = collectionsTag({ store, ctx, record: r, reference: where, track: (id) => (collectionsRow = id) });
     if (tag) main.append(tag);

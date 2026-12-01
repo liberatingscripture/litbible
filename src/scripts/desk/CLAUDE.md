@@ -1019,8 +1019,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        **Notes lists no sheets** (`withoutSheets`, BVJ, 2026-11-07), nor
        does the Notebook: a sheet is a place. A layout saved with the retired
        kind `kept` reads back as `mine` (`RETIRED_KINDS`). A new feature of
-       the notebook's list goes in `tab-mine.js` and, where the Notebook
-       needs it, `notebook-list.js`. A
+       the notebook's list goes in `notebook-list.js`: Notes lists a
+       chapter, and nothing narrows it (Checkpoint B). A
        heading is a row of the list (`li.desk-mine__heading`), so a row is
        found by `.desk-item` and its record id, never by its position. A
        record's reference in Notes moves the LIT tab there (`goToRecord`,

@@ -1,6 +1,7 @@
 // src/scripts/desk/labels-ui.js
 //
-// The "Labels…" popover (STUDY-DESK.md, M8): a checkbox for each of the
+// The "Label…" popover (STUDY-DESK.md, M8; "Labels…" until Featherboa's
+// Checkpoint B): a checkbox for each of the
 // reader's labels and a field to make a new one that goes straight onto the
 // record. A bookmark's own row opens it for that bookmark, and the Notebook's
 // Label… (Featherboa's Phase 10, NB-09) for every bookmark chosen: a box is

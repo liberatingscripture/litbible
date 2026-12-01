@@ -1,7 +1,8 @@
-// "Collections…" (D13, step 4, decision 24): its popover
-// (collections-popover.js), a checkbox per collection that writes the
-// collection alone and an inline New collection. A record's row
-// (record-rows.js) has no Labels… or Collections… of its own since
+// A row's "Add to collection…" (D13, step 4, decision 24; "Collections…"
+// until Featherboa's Checkpoint B): its popover (collections-popover.js), a
+// checkbox per collection that writes the collection alone and an inline New
+// collection. A record's row (record-rows.js) has no Label… or Add to
+// collection… of its own since
 // Featherboa's Phase 11e, when Study's lists came to choose rows, then act
 // (NB-11), and one collection's rows in Study's Collections pane have none
 // either; /sheets' own cards, whose button opened it too, went in Phase 13
@@ -69,7 +70,7 @@ beforeEach(() => {
   closePanel({ force: true });
   document.body.replaceChildren();
   trigger = document.createElement("button");
-  trigger.textContent = "Collections…";
+  trigger.textContent = "Add to collection…";
   document.body.append(trigger);
 });
 
@@ -77,7 +78,7 @@ const buttonsOf = (li) => [...li.querySelectorAll(".desk-np-row__buttons button"
 const boxes = (panel) => [...panel.querySelectorAll("input[type=checkbox]")];
 const rowsText = (panel) => boxes(panel).map((b) => b.parentElement.textContent);
 
-test("a record's row has no Edit, Labels…, Collections…, or Delete of its own: the lists choose rows, then act (NB-11)", () => {
+test("a record's row has no Edit, Label…, Add to collection…, or Delete of its own: the lists choose rows, then act (NB-11)", () => {
   for (const r of [bookmark, note, highlight, pin, sheet]) {
     assert.deepEqual(buttonsOf(recordRow(r, { labels: new Map() })), [], `${r.kind}'s row`);
   }
@@ -102,10 +103,10 @@ test("a collection's rows in the pane still have no buttons", async () => {
   const root = page.el;
   document.body.append(root);
   await until(() => root.querySelectorAll(".desk-np-row").length >= 2, 3000, "the rows");
-  assert.ok(!root.querySelector(".desk-item__collections"), "no Collections…");
-  assert.ok(!root.querySelector(".desk-item__labels"), "no Labels…");
+  assert.ok(!root.querySelector(".desk-item__collections"), "no Add to collection…");
+  assert.ok(!root.querySelector(".desk-item__labels"), "no Label…");
   for (const li of root.querySelectorAll(".desk-np-row")) {
-    assert.ok(![...li.querySelectorAll("button")].some((b) => ["Edit", "Labels…", "Collections…"].includes(b.textContent)));
+    assert.ok(![...li.querySelectorAll("button")].some((b) => ["Edit", "Label…", "Add to collection…"].includes(b.textContent)));
   }
   page.destroy();
 });

@@ -525,7 +525,7 @@ export const DESK_TOUR_STEPS = [
     title: "Adding to a collection",
     body: {
       default:
-        "Select a verse number in the LIT to open its menu: “Add to collection…” puts the verse in one of your collections, or a new one. In Notes, a row’s “Collections…” does the same for what you’ve kept, and a collection’s own “Add” brings in a sheet or a label’s bookmarks. Nothing is added here.",
+        "Select a verse number in the LIT to open its menu: “Add to collection…” puts the verse in one of your collections, or a new one. In Notes, a row’s “Add to collection…” does the same for what you’ve kept, and a collection’s own “Add” brings in a sheet or a label’s bookmarks. Nothing is added here.",
     },
   },
   // The commands moved out of the title menu into a row under the header

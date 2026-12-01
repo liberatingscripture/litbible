@@ -64,7 +64,7 @@ async function writeNew({ store, ctx, name, description = "", members = [], onCr
 /**
  * Open the window. `ctx` is what a record is stamped with ({ client,
  * contentVersion }). `firstMember` becomes the collection's first member; `members`
- * (step 5: "Add these 12 to a collection…" and a label's shortcut) start it
+ * (step 5: "Add to collection…" on rows chosen, and a label's shortcut) start it
  * with several, or with a rule.
  * `onCreated(collection, entry)` is called after the write, with the history
  * entry that undoes it. `heading` names where the window was opened from:

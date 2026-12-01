@@ -1423,24 +1423,20 @@ a.desk-verse__mention-ref:hover {
 }
 
 /* The colour a color dot is filled with (kit.css's color dot): Highlight's
-   choices in the verse menu and the selection panel, and a swatch button. */
-.desk-hl-dot[data-color="yellow"],
-.desk-swatch[data-color="yellow"] {
+   choices in the verse menu and the selection panel. */
+.desk-hl-dot[data-color="yellow"] {
   --kit-dot: var(--desk-hl-yellow);
 }
 
-.desk-hl-dot[data-color="green"],
-.desk-swatch[data-color="green"] {
+.desk-hl-dot[data-color="green"] {
   --kit-dot: var(--desk-hl-green);
 }
 
-.desk-hl-dot[data-color="blue"],
-.desk-swatch[data-color="blue"] {
+.desk-hl-dot[data-color="blue"] {
   --kit-dot: var(--desk-hl-blue);
 }
 
-.desk-hl-dot[data-color="pink"],
-.desk-swatch[data-color="pink"] {
+.desk-hl-dot[data-color="pink"] {
   --kit-dot: var(--desk-hl-pink);
 }
 
@@ -1471,40 +1467,22 @@ a.desk-verse__mention-ref:hover {
   color: var(--text);
 }
 
-/* A colour as a control or a label: a short sample of text in the colour's
-   look ("ab"), in My Notes' choice of colour and beside a highlight in the
-   Notebook's lists. Its name is in words (aria-label, or text beside it).
-   As a button it is the kit's color dot, filled with its colour (--kit-dot,
-   below), so it is never the color of the menu or list behind it (E169), and
-   My Notes' "All" beside them is a tinted chip; as a label it is a span
-   with no edge. */
+/* A highlight's words in the colour's look, in the rows of Notes, This
+   verse, and the Notebook: a span with no edge, its colour named in the words
+   beside it. No swatch is a button since Notes' colour choices went
+   (Checkpoint B); the menus' colours are the kit's dots (.desk-hl-dot). */
 .desk-swatch {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 36px;
-  min-height: 32px;
-  padding: 0 var(--space-1);
   font-size: inherit;
   line-height: 1;
-  cursor: pointer;
+  cursor: default;
 }
 
 .desk-swatch__sample {
   padding: 0 var(--space-1) var(--space-1);
   font-size: calc(var(--size-margin) * var(--desk-ui, 1));
-}
-
-span.desk-swatch {
-  cursor: default;
-  min-width: 0;
-  min-height: 0;
-  padding: 0;
-}
-
-.desk-swatch:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
 }
 
 /* Highlight's choices in the verse menu and the selection panel (actions.js;
@@ -1565,21 +1543,6 @@ a.desk-item__highlight:hover {
   font-size: inherit;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
-}
-
-/* The choice of colour above My Notes' list: "All" and a swatch for each
-   colour the list holds. The pressed one is on in the kit's way (the dot's
-   ring, the chip's), not a cue by colour alone (E169). */
-.desk-mine__colors {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-  margin: var(--space-2) var(--space-1) 0;
-  font-size: calc(var(--size-small-label) * var(--desk-ui, 1));
-}
-
-.desk-mine__colors[hidden] {
-  display: none;
 }
 
 /* A highlight in This verse: its words, in the colour's look. */
@@ -2876,46 +2839,13 @@ ol.footnotes[data-desk-fn-pills] {
   display: none;
 }
 
-/* My Notes: the search and "Show" above the list (what "What I've kept" had,
-   E17), a count in words, and a line for a chapter with nothing kept (E22). */
-.desk-mine__filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--space-2) var(--space-3);
-  margin: var(--space-2) var(--space-1) 0;
-}
-
-.desk-mine__filters[hidden] {
-  display: none;
-}
-
-.desk-mine__field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  font-size: calc(var(--size-small-label) * var(--desk-ui, 1));
-}
-
-.desk-mine__field--grow {
-  flex: 1 1 9rem;
-}
-
-.desk-mine__field input[type="search"],
-.desk-mine__field select {
-  min-width: 0;
-  padding: var(--space-1) var(--space-2);
-  line-height: inherit;
-  font-size: calc(var(--size-label) * var(--desk-ui, 1));
-}
-
-.desk-mine__field input:focus-visible,
-.desk-mine__field select:focus-visible,
 .desk-item__tag:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
+/* Notes: a count in words (what "What I've kept" had, E17), the Notebook
+   link outside the panel, and a line for a chapter with nothing kept (E22). */
 .desk-mine__count,
 .desk-mine__links,
 .desk-mine__here {
@@ -2944,7 +2874,7 @@ ol.footnotes[data-desk-fn-pills] {
   box-shadow: inset 3px 0 0 var(--green-text);
 }
 
-/* Labels… on a row, quieter than Edit and Delete. */
+/* Label… and Add to collection… on a row, quieter than Edit and Delete. */
 .desk-item__tag {
   grid-column: 1;
   justify-self: start;
@@ -2956,29 +2886,6 @@ ol.footnotes[data-desk-fn-pills] {
   cursor: pointer;
 }
 
-/* My Notes: the label choices, in the colour row's pattern. */
-.desk-mine__labels {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-  margin: var(--space-2) var(--space-1) 0;
-  font-size: calc(var(--size-small-label) * var(--desk-ui, 1));
-}
-
-.desk-mine__labels[hidden] {
-  display: none;
-}
-
-/* A label chip: the kit's tinted button, on while it filters the list. */
-.desk-mine__label {
-  min-height: 32px;
-  padding: 0 var(--space-2);
-  font-size: inherit;
-  line-height: inherit;
-  cursor: pointer;
-}
-
-.desk-mine__label:focus-visible,
 .desk-np button:focus-visible,
 .desk-np select:focus-visible,
 .desk-np input:focus-visible,

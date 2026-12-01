@@ -78,8 +78,8 @@ its first home, forwards there since Phase 11d, and its code went in 11e.
   no `quote` (decision 20). Every pick goes through `addPassageToCollection`.
   A finger's chips are flat, as Add to sheet's. Test:
   `test/desk-collections-add-menu.test.js`.
-- **Step 4, Collections… on rows, and This verse's line:**
-  `collections-popover.js` (`openCollectionsPopover`, Labels…'s twin: a
+- **Step 4, Add to collection… on rows, and This verse's line:**
+  `collections-popover.js` (`openCollectionsPopover`, Label…'s twin: a
   checkbox per collection, by name so a ticked box never moves, and an
   inline New collection; each tick is one `store.change` through
   `planAddItems` or `removeItem`, writing the collection only), and
@@ -88,7 +88,7 @@ its first home, forwards there since Phase 11d, and its code went in 11e.
   `my-sheets.js` call too): **every such button shares one listener and one
   read per store**, dropped once off the page, so a list of hundreds costs one
   read per change to a collection; keep it so.
-  `record-rows.js` draws no Collections… since NB-11 (a row of a
+  `record-rows.js` draws no Add to collection… since NB-11 (a row of a
   collection or the Trash keeps only the buttons its list gives it), and
   Study's list of sheets adds the sheets chosen with Add to collection…
   (`openAddRecords`, step 5). This verse's Collections section
@@ -102,9 +102,9 @@ its first home, forwards there since Phase 11d, and its code went in 11e.
 - **Step 5, Labels and the live rule:** `add-records.js` is the one way
   records and a label's bookmarks go in from a list:
   `openAddRecords` (the Notebook's "Add to collection…" on the rows chosen,
-  `notebook-list.js`, and Notes' "Add these N to a collection…", `tab-mine.js`
-  since E176, shown while a search or the label filter is on, counting what
-  the list shows of `ITEM_KINDS`) and `openAddLabel` (a label's "Add all
+  `notebook-list.js`; Notes' "Add these N to a collection…," E176's, went
+  with Notes' search and label filter at Featherboa's Checkpoint B, since the
+  Notebook's Ctrl+A and Add to collection… do the same) and `openAddLabel` (a label's "Add all
   bookmarks labeled Advent…" in Manage labels…, `manage-labels.js`, shown
   only for a label in use). Both are E154's pick window with its optional `action` ("New
   collection…", through `openNewCollection`'s `members`); the label's adds
@@ -553,9 +553,10 @@ second draft of the mocks takes from where:
   2. **The sheet glyph** (E197): a page with a folded corner before
      "Sheet" in a kind line, as the Pin's thumbtack goes before "Pinned
      footnote" (`addKindGlyph` in `glyphs.js`), `aria-hidden`.
-  3. **The membership wording** (E202): a row's "Collections…" reads "In
-     Advent small group," "In 2 collections," or "Collections…"
-     (`keepCollectionsWords`).
+  3. **The membership wording** (E202): a row's collections button reads
+     "In Advent small group," "In 2 collections," or, in none, "Add to
+     collection…" (`keepCollectionsWords`, `ADD_WORDS`; "Collections…"
+     until Featherboa's Checkpoint B, which named it for what it does).
 - **Bible order nests** (E193; `nestRows`, `src/lib/desk-collection-nest.mjs`,
   whose header states the rule): a record wholly inside a collected passage
   lies on that passage's sheet, under its words; a smaller passage nests with
@@ -592,7 +593,7 @@ second draft of the mocks takes from where:
   inside, which take the size of the words around them on the field's fill.
   **Every field on the page is the kit's field**, the paper with a 3:1
   edge (E191 made them white, `--desk-field`, before the kit).
-- **A row's "Collections…"** is the Labels popover's twin (`desk-labels`,
+- **A row's "Add to collection…"** is the Label… popover's twin (`desk-labels`,
   `showPanel`).
 
 The name window (`name-window.js`) is a sibling of the pick window, not a

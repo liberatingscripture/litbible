@@ -42,10 +42,8 @@ const FILLED = [
 ];
 const TINTED = [
   ".desk-pin", // Pin, on when pinned (E159)
-  ".desk-mine__label", // label chips
   ".desk-sheet__chip", // a sheet's blank chips
   ".desk-gather__go", // /search's head rows: one to a group, and a page shows several
-  '.desk-swatch[data-choice="all"]', // the color filters' "All", a chip with words
   ".desk-lit__back", // E168's way back: quiet, the arrow alone was easy to miss (queue Q19)
 ];
 const PLAIN = [
@@ -182,15 +180,17 @@ test("E159: a row of choices is the kit's tabs; .desk-seg draws no pill of its o
   assert.match(desk, /\.desk-seg__input:focus-visible \+ \.desk-seg__text \{[^}]*outline:\s*2px solid var\(--focus-ring\)[^}]*outline-offset:\s*2px/);
 });
 
-test("E169: a highlight color's swatch is the kit's color dot, and paints no fill or edge of its own", () => {
+test("E169: a highlight color is the kit's color dot, and no swatch paints a fill or edge of its own", () => {
   // The menus' Highlight row and the color filters drew the menu's own
   // surface inside a faint edge, so the button was the color behind it. Now
-  // each color is the kit's dot, filled with its color through --kit-dot,
-  // and "All", a chip with words, is the kit's tinted.
-  takes("dot", [".desk-swatch:where(button)[data-color]"]);
-  takes("tinted", ['.desk-swatch[data-choice="all"]']);
+  // Highlight's colors are the kit's dot (`kit-dot` in their markup,
+  // actions.js), each filled with its color through --kit-dot. The color
+  // filters, the one swatch drawn as a button, went with Notes' filters at
+  // Checkpoint B, so a swatch is a highlight's words alone and no other name
+  // takes the dot.
+  assert.deepEqual(namesOf(kit, "dot"), []);
   for (const color of ["yellow", "green", "blue", "pink"]) {
-    assert.match(desk, new RegExp(`\\.desk-swatch\\[data-color="${color}"\\] \\{\\s*--kit-dot:\\s*var\\(--desk-hl-${color}\\);`), color);
+    assert.match(desk, new RegExp(`\\.desk-hl-dot\\[data-color="${color}"\\] \\{\\s*--kit-dot:\\s*var\\(--desk-hl-${color}\\);`), color);
   }
   const plain = desk.replace(/\/\*[\s\S]*?\*\//g, "");
   for (const m of plain.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
@@ -213,7 +213,7 @@ test("E141: a button's corner is the kit's, so the arrows and every Pin are neve
     [...plain.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
       .filter((m) => m[1].split(",").some((s) => new RegExp(`${sel.replace(/\./g, "\\.")}(?![\\w-])`).test(s) && !/::?(before|after)/.test(s)))
       .flatMap((m) => [...m[2].matchAll(/border-radius:\s*([^;]+)/g)].map((r) => r[1].trim()));
-  for (const sel of [".desk-verse__step", ".desk-pin", ".desk-mine__label", ".desk-sheet__chip"]) {
+  for (const sel of [".desk-verse__step", ".desk-pin", ".desk-sheet__chip"]) {
     assert.deepEqual(radii(sel), [], `${sel} takes the kit's corner`);
   }
 });

@@ -1,15 +1,16 @@
 // src/scripts/desk/collections/add-records.js
 //
-// Records and a label's bookmarks put into a collection from the Notebook and
-// Notes (D13, step 5; E176; STUDY-DESK.md, "Getting things in"). Two windows,
-// both E154's pick window (pick-window.js, decision 25: no look of their own):
+// Records and a label's bookmarks put into a collection from a list (D13,
+// step 5; STUDY-DESK.md, "Getting things in"). Two windows, both E154's pick
+// window (pick-window.js, decision 25: no look of their own):
 //
-//   openAddRecords  the Notebook's "Add to collection…" on the rows chosen
-//                   (notebook-list.js, Phase 10), and Notes' "Add these 12 to
-//                   a collection…" under its count while its search or label
-//                   filter is on (tab-mine.js): whatever a collection can
-//                   hold of them (ITEM_KINDS). A pick adds them as items; its
-//                   "New collection…" row makes a collection holding them.
+//   openAddRecords  "Add to collection…" on the rows chosen, in the Notebook
+//                   (notebook-list.js, Phase 10) and the list of sheets
+//                   (my-sheets.js): whatever a collection can hold of them
+//                   (ITEM_KINDS). A pick adds them as items; its "New
+//                   collection…" row makes a collection holding them. (Notes'
+//                   "Add these 12 to a collection…," E176's, went with its
+//                   search and label filter at Featherboa's Checkpoint B.)
 //   openAddLabel    a label's "Add all bookmarks labeled Advent…," in Manage
 //                   labels… (manage-labels.js): the same
 //                   window with decision 23's two choices above the list, "Only
@@ -183,7 +184,7 @@ export async function addLabelToCollection({ store, ctx, collectionId, label, ru
 const readCollections = async (store) => addableCollections(await store.byKind("collection"));
 
 /**
- * "Add these N to a collection…": the pick window over the records `recordIds`.
+ * "Add to collection…" on the rows chosen: the pick window over the records `recordIds`.
  *
  * @param {{ store: object, ctx: () => object, recordIds: string[],
  *   near?: { left: number, top: number } | null, back?: HTMLElement | (() => HTMLElement | null) | null }} options
@@ -309,8 +310,8 @@ const heldIds = (collection) =>
 /**
  * A collection's "Add ▾ › Sheet…" (E177): the pick window over the reader's
  * sheets, each saying when it was last changed, or that the collection holds
- * it already. A pick adds that sheet as an item, as a sheet row's
- * "Collections…" does.
+ * it already. A pick adds that sheet as an item, as "Add to collection…" on
+ * a sheet chosen in the list does.
  *
  * @param {{ store: object, ctx: () => object, collection: object,
  *   near?: { left: number, top: number } | null, back?: HTMLElement | (() => HTMLElement | null) | null }} options

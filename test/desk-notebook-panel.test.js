@@ -33,13 +33,10 @@ test("the Footnotes list's Pin has no ⋯ fold to lose focus behind (NB3-3, unti
 });
 
 test("every list that filters by the search box hears the browser's own clear (LV3-1)", () => {
-  // The Notebook's own list is driven instead (test/desk-notebook-list-dom.test.js, LV3-1).
-  for (const file of ["tab-mine.js"]) {
-    const src = read(`${dir}${file}`);
-    // Typing is debounced (NB8-4, GF8b-8); the browser's clear is drawn at once.
-    assert.match(src, /queryBox\.addEventListener\("input", \(\) => \{[\s\S]*?setTimeout\(takeQuery, QUERY_DELAY_MS\)/, file);
-    assert.match(src, /for \(const type of \["search", "change"\]\) queryBox\.addEventListener\(type, takeQuery\)/, file);
-  }
+  // The Notebook's own list is driven instead (test/desk-notebook-list-dom.test.js, LV3-1,
+  // with its pause, GF8b-8). Notes had a box of its own (NB8-4) until Featherboa's Checkpoint B
+  // gave its filters to the Notebook's place; test/desk-mine-line.test.js holds that it draws none.
+  assert.doesNotMatch(read(`${dir}tab-mine.js`), /queryBox|type="search"/);
   assert.match(read(`${dir}search-pane.js`), /input\.addEventListener\("search"/);
 });
 

@@ -249,7 +249,7 @@ test("a label's window lists the collections with the two choices, and New colle
   closePickWindow("page");
 });
 
-test("Add these N: the window lists the collections and a pick adds the records as items", async () => {
+test("Add to collection… on rows chosen: the window lists the collections and a pick adds the records as items", async () => {
   closePickWindow("page");
   const c = await aCollection("For these");
   await openAddRecords({ store, ctx, recordIds: [note.id, plain.id] });
