@@ -195,8 +195,6 @@
   font-size: var(--size-small-label);
   font-weight: 700;
   line-height: var(--leading-small-label);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 .desk-side .desk-panel__foot {

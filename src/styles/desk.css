@@ -795,7 +795,6 @@ html:has(.desk-undo__bar:not([hidden])) {
 
 .desk-verse__fn-label {
   color: var(--green-text);
-  font-style: italic;
   font-weight: 600;
 }
 
@@ -2157,8 +2156,6 @@ html:has(.desk-gutter--dragging, .desk-panel__edge--dragging) {
   color: rgba(var(--ink-rgb), var(--text-2-alpha));
   font-size: calc(var(--size-small-label) * var(--desk-ui, 1));
   font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
 }
 
 /* What changed, word by word. Struck through and underlined, not told by
@@ -2780,8 +2777,6 @@ ol.footnotes[data-desk-fn-pills] {
   color: rgba(var(--ink-rgb), var(--text-3-alpha));
   font-size: calc(var(--size-small-label) * var(--desk-ui, 1));
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .desk-tour__title {
@@ -3776,8 +3771,6 @@ html[data-desk-workspace] .desk-page__notice {
   margin-bottom: 0;
   font-size: calc(var(--size-small-label) * var(--desk-ui, 1));
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 .desk-chapter__rows dd {
@@ -4113,7 +4106,6 @@ html[data-desk-workspace] .desk-page__notice {
 
 .desk-fns__label {
   color: var(--green-text);
-  font-style: italic;
   font-weight: 600;
 }
 
@@ -4408,8 +4400,6 @@ html[data-desk-workspace] .desk-page__notice {
   color: rgba(var(--ink-rgb), var(--text-2-alpha));
   font-size: calc(var(--size-small-label) * var(--sheet-ui, 1));
   font-weight: 700;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
 }
 
 /* A line: the kit's row (checked, tinted at 700), the kit's 36px. */

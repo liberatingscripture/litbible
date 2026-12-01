@@ -565,8 +565,6 @@
   margin: 0 0 4pt;
   padding: 1px 0;
   font-size: calc(8pt * var(--sheet-text-scale, 1));
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
   color: rgba(29, 35, 28, 0.78);
 }
 
@@ -639,8 +637,6 @@
   font-family: var(--font-control);
   font-size: calc(8pt * var(--sheet-text-scale, 1));
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: #1d231c;
 }
 

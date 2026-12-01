@@ -450,7 +450,6 @@ html:has(.deeper-sheet[open]) {
 }
 
 .deeper-notes__label {
-  font-style: italic;
   font-weight: 700;
 }
 

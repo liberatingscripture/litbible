@@ -202,8 +202,6 @@
   border: 0.75pt solid #595e57;
   border-radius: var(--radius-press);
   font-size: calc(8pt * var(--sheet-text-scale, 1));
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
   color: #595e57;
 }
 
@@ -402,8 +400,6 @@
   margin: 0 0 2pt;
   font-size: calc(8pt * var(--sheet-text-scale, 1));
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
 .sheet-copy__lines {

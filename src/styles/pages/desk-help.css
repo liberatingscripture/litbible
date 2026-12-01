@@ -77,8 +77,6 @@ html[data-desk] .nbhelp {
 .nbhelp__toc-title {
   font-size: calc(var(--size-label) * var(--help-scale, 1));
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: rgba(var(--ink-rgb), var(--text-3-alpha));
   margin: 0 0 var(--space-2);
   scroll-margin-top: 1rem;
