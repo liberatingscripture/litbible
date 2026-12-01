@@ -1574,19 +1574,38 @@ async function start() {
 
   /** Focus to the place on screen: Scripture's working pane's open tab, else the place's own pane. */
   function focusPlace() {
+    toSpot();
     if (here().kind === "scripture") uis[drawn.working ?? 0]?.focusTab();
     else own?.focus();
   }
 
   /**
+   * The page where a place is shown whole (BVJ, 2026-12-01: "Navigating to
+   * Scripture, Sheets, or Collections from the header nav should place the
+   * page at the same spot that clicking on one of those in the sidebar
+   * does"): the header scrolled away and the title row at the window's
+   * top, so the sidebar and the panes show to their foot (fitHeight). Going
+   * to a place, and taking focus to one, go there first, at once, so focus
+   * never scrolls the page itself (it gave a list's place a glide a second
+   * late, and Scripture's none); an arrival by a link goes there once the
+   * page is drawn (below). Back and a reload keep the browser's own place.
+   */
+  function toSpot() {
+    const top = Math.round(root.getBoundingClientRect().top + window.scrollY);
+    if (Math.abs(window.scrollY - top) >= 1) window.scrollTo({ top, behavior: "instant" });
+  }
+
+  /**
    * Go to a place (the sidebar's rows, the line's menu, a collection's
    * sheet, the undo bar's "Open collection"): it opens as the reader
-   * left it, or as it "Opens with" the first time (`openPlace`). The place
-   * on screen stays, its own pane made again where it shows another record
-   * (a sheet's list) than the place's. `focus` takes focus to it.
+   * left it, or as it "Opens with" the first time (`openPlace`), the page
+   * at its spot (`toSpot`). The place on screen stays, its own pane made
+   * again where it shows another record (a sheet's list) than the place's.
+   * `focus` takes focus to it.
    */
   function goToPlace(ref, { focus = false } = {}) {
     if (!ref) return;
+    toSpot();
     if (samePlace(ref, state.open)) {
       if (own && ref.id && own.shows() !== ref.id) {
         ownStale = true;
@@ -1853,6 +1872,18 @@ async function start() {
   // Kept as it opened: a state read from an older shape is written in this
   // one, and an address's passage stays when the address is stripped.
   save();
+  // Arriving by a link (the header's Study menu, "Study John 3," a sheet's
+  // address): the page at the place's spot, as the sidebar leaves it
+  // (`toSpot`), unless the reader scrolled while Study loaded. A reload and
+  // Back keep the browser's own place. The header's height can still move
+  // as its fonts arrive.
+  if (globalThis.performance?.getEntriesByType?.("navigation")?.[0]?.type === "navigate" && window.scrollY < 1) {
+    toSpot();
+    const landed = window.scrollY;
+    document.fonts?.ready?.then(() => {
+      if (Math.abs(window.scrollY - landed) < 1) toSpot();
+    });
+  }
   // New sheet… or New collection… by address (`?sheets&new`, and the old
   // /sheets/?new, which forwards here): the list, its templates or its
   // form open. A sheet asked to present (`&present`, and the old

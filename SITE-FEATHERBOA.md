@@ -2293,6 +2293,14 @@ the header's.
   foot "The Study Desk" drew. Each row opens its place in the page's
   panes. The sidebar marks the place that is open with a tint and a green
   bar; folded, it marks the group's icon.
+- **A place opens with the title row at the window's top** (BVJ,
+  2026-12-01: “Navigating to Scripture, Sheets, or Collections from the
+  header nav should place the page at the same spot that clicking on one
+  of those in the sidebar does”): the header scrolled away, so the sidebar
+  and the panes show whole. The sidebar's rows, the line's menus, and a
+  link from elsewhere (the header's Study menu, "Study Romans 8") all land
+  there at once; a reload and Back keep where the reader was, and the
+  header is a scroll up away.
 - **Scripture is "The Study Desk"'s panes of tabs**: Panes 1 2 3, any of
   its kinds in any pane, following, and the widths, all as decided there.
   BVJ weighed "Desk" and "Workspace" for its name too, “since it's more

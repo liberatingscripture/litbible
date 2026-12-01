@@ -860,13 +860,12 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
          write. The menus' "click elsewhere" and `focusout` closers ignore the
          tour's card (`inTour`), or taking focus to the card would close what a
          step opened.
-     - **Nothing offers a tour** (NX-18; Phase 13b took E73's window away,
-       13c the Sheets tour's): Start here at the sidebar's head and in its
-       Help, the empty state's "Take the tour," and `?desk-tour` (stripped
-       from the address; the help page links to it) start the Study tour; the
-       list of sheets' "Take the Sheets tour," `?sheet-tour` (/sheets
-       forwards it), the help page, and the Study tour's Sheets card start the
-       Sheets tour.
+     - **Nothing offers a tour** (NX-18): Start here at the sidebar's head
+       and in its Help, the empty state's "Take the tour," and `?desk-tour`
+       (stripped from the address; the help page links to it) start the
+       Study tour; the list of sheets' "Take the Sheets tour," `?sheet-tour`
+       (/sheets forwards it), the help page, and the Study tour's Sheets card
+       start the Sheets tour.
      - **N8, the hidden passage, is dropped** (2026-11-23), and kind 3 left
        the format and the code (4d): a `hidden` record is an unknown kind,
        carried and never edited. Keep it out of `KINDS`.
@@ -1231,14 +1230,15 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
           multiply by `--help-scale` and its text adds `--help-leading`
           (`pages/desk-help.css`), which are 1 and 0 without `html[data-desk]`.
      - **The panes, then the source-text notice** (`SblgntNotice`, with the
-       LIT's license line), then the site's footer, newsletter and all
-       (E143, BVJ 2026-11-17). Each pane scrolls on
-       its own, so the page scrolls from the header, the keyboard or the
-       scrollbar. The title row sticks at the window's top, and the sidebar
-       and the panes are always the window's height less it (`fitHeight`;
-       BVJ, 2026-11-29: always their most), parted by lines, not boxes, that
-       meet the row's line and the notice's (`desk-frame.css`,
-       `desk-panes.css`). Scroll anchoring is off there.
+       LIT's license line), then the site's whole footer (E143, BVJ
+       2026-11-17). Each pane scrolls on its own, so the page scrolls from
+       the header, the keyboard or the scrollbar. The title row sticks at
+       the window's top, and the sidebar and the panes are always the
+       window's height less it (`fitHeight`; BVJ, 2026-11-29), parted by
+       lines that meet the row's and the notice's (`desk-frame.css`,
+       `desk-panes.css`). **Going to a place, or arriving by a link, puts
+       the row at the window's top** (`toSpot`; BVJ, 2026-12-01); a reload
+       and Back keep the browser's place. Scroll anchoring is off there.
      - **The Search tab is /search's** (SD-42, SE-31):
        `desk/search-pane.js`, a third UI beside `searchbar.js` and `search.js`,
        reached only from `desk-panes.js`, drawing /search's tab row and rows
