@@ -61,8 +61,10 @@ page**, the add row, and the License card. The page is white paper at the
 reader's paper's
 width, height, and margins (`PAPERS`, `lit-sheet-paper`, set on the desk as
 `--sheet-paper-*`), its head (title, subtitle, the leader's line) and parts
-set as they print, in print's points. **The part last focused or pressed is
-chosen** (`choose` in `sheet-cards.js`, `data-chosen`): its green bar and
+set as they print, in print's points. The title's field takes the lines the
+paper sets it on and holds one line of words (`title-field.js`). **The part
+last focused or pressed is chosen** (`choose` in `sheet-cards.js`,
+`data-chosen`): its green bar and
 its controls line show, the line laid over the part above, never in the
 flow, so choosing moves no words. **The controls line holds the part's own
 settings**: a passage's Blank and Unblank and its Blanks and Footnotes

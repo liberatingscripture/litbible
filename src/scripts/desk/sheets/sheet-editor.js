@@ -145,6 +145,7 @@ import { openPassageForm } from "./add-forms.js";
 import { createAddBar } from "./add-bar.js";
 import { TYPE_NAMES, createSheetCards, headingOf } from "./sheet-cards.js";
 import { createSheetRow } from "./sheet-row.js";
+import { titleField } from "./title-field.js";
 import { setTip } from "../../tip.js";
 
 const button = buttons("desk-sheet__btn");
@@ -1020,8 +1021,8 @@ ${about.about}`;
       wrap.append(make("p", "desk-sheet__status", "This is one of your templates. New sheet starts a sheet from it, so a change here reaches the next sheet made from it."));
     }
 
-    titleInput = make("input", "desk-sheet__title");
-    titleInput.type = "text";
+    // A line more or less of it moves the page under it (title-field.js).
+    titleInput = titleField({ onHeight: () => pageLayout?.changed() });
     titleInput.maxLength = SHEET_LIMITS.title;
     // A sheet that can't be changed here (a shared one, a newer format's)
     // prompts nobody to type (Checkpoint B).
@@ -1058,7 +1059,10 @@ ${about.about}`;
         if (timer) save();
         else {
           saving.then(() => {
-            if (lastSaved && input.isConnected && document.activeElement !== input && sheet) input.value = sheet[field] ?? "";
+            if (lastSaved && input.isConnected && document.activeElement !== input && sheet) {
+              input.value = sheet[field] ?? "";
+              input.fit?.();
+            }
           });
         }
       });
@@ -1294,7 +1298,10 @@ ${about.about}`;
   function draw(from = "tab") {
     if (!sheet || !moduleList) return;
     closeInsertMenu(); // its pill is about to be redrawn or gone (DK6-2)
-    if (titleInput && document.activeElement !== titleInput) titleInput.value = sheet.title ?? "";
+    if (titleInput && document.activeElement !== titleInput) {
+      titleInput.value = sheet.title ?? "";
+      titleInput.fit();
+    }
     if (subtitleInput && document.activeElement !== subtitleInput) subtitleInput.value = sheet.subtitle ?? "";
     // The sheet's Text size is set in More, where no change is heard,
     // so the page is told (below), and only when it changed: this draws after

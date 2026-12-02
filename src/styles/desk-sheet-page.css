@@ -458,11 +458,16 @@
   line-height: inherit;
 }
 
+/* As many lines as its words take, as the paper sets them (title-field.js,
+   which sizes it where a browser can't by its words). */
 .desk-sheet__page .desk-sheet__title {
+  overflow: hidden;
+  resize: none;
   font-family: var(--font-display);
   font-size: calc(24pt * var(--sheet-text-scale, 1));
   font-weight: 700;
   line-height: 1.15;
+  field-sizing: content;
 }
 
 /* The subtitle's line, as the paper prints it (renderCopy): the subtitle,

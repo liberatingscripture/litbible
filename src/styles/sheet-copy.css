@@ -169,10 +169,14 @@
   color: #0f6b33;
 }
 
+/* A word or an address wider than the page breaks here, as the parts' do:
+   one that ran past the page's edge made the browser print the whole sheet
+   smaller to hold it. */
 .sheet-copy__head {
   margin-bottom: 18pt;
   padding-bottom: 8pt;
   border-bottom: 0.75pt solid #1d231c;
+  overflow-wrap: break-word;
 }
 
 /* The title is Fraunces, as every title on the paper is. Bold is set, not

@@ -134,7 +134,7 @@ test("a shared sheet prompts nobody to type: no placeholder in its title or subt
   const subtitle = view.el.querySelector("input.desk-sheet__subtitle");
   assert.equal(subtitle.value, "");
   assert.equal(subtitle.placeholder, "", "no prompt for a subtitle");
-  assert.equal(view.el.querySelector("input.desk-sheet__title").placeholder, "");
+  assert.equal(view.el.querySelector(".desk-sheet__title").placeholder, "");
   // The box on the page, and its Terms float on the controls line.
   await until(() => view.el.querySelector(".desk-sheet__terms-none"), 3000, "the key terms box's line");
   const says = "None of the sheet’s passages uses a key term, so the box doesn’t print.";
