@@ -19,14 +19,35 @@
 
 /* ---------- The first screen ----------
    The claim and question over the full width; under them the name and the
-   way in beside the passage. On a phone the one column keeps that order:
-   the buttons right under the claim and the name, John 1 after them. */
+   way in beside the passage, one to two, while the passage's share of the
+   row holds John 1 and its note side by side. Where it holds less, the two
+   move under the name together, still side by side (E245; BVJ, 2026-12-01:
+   “the first step if the screen needs to reflow to adjust to a narrower
+   screen is to move the passage and the footnote together”), and only where
+   the whole row holds less does the note go under the text (the rules at
+   the end of the passage's part). So the name and the passage share the row
+   by their own widths, the passage's being what the pair needs: 45 of the
+   face's average characters, the gap, and the note's 296. At Medium that is
+   from a window of about 1210px. On a phone the one column keeps the same
+   order: the buttons right under the claim and the name, John 1 after
+   them. */
 .home-first {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-6);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-6) var(--space-7);
   /* The claim and the question size themselves by its width (cqi). */
   container-type: inline-size;
+}
+
+.home-first__claim {
+  flex: 0 0 100%;
+  min-width: 0;
+}
+
+.home-first__way {
+  flex: 4 1 360px;
+  min-width: 0;
 }
 
 .home-claim,
@@ -83,6 +104,8 @@
   font-weight: 500;
   font-size: calc(var(--size-heading) * var(--heading-scale, 1));
   line-height: var(--leading-heading);
+  /* Across the whole row its last word would fall alone. */
+  text-wrap: balance;
 }
 
 /* “for” is in italics, in the line's own face, size, and weight, never in
@@ -127,6 +150,7 @@
    The passage is a size container at the text's own size, so the rules at
    the end of this part can ask its width in the text's em. */
 .home-passage {
+  flex: 8 1 calc(45 * var(--char) + 320px);
   min-width: 0;
   container: home-passage / inline-size;
   font-size: calc(var(--size-scripture) * var(--reading-scale, 1));
@@ -147,20 +171,28 @@
   max-width: var(--reading-width);
 }
 
-/* The "Conversation" note: John 1:1's footnote a, open as the Read page opens
-   a footnote in its margin (.lit-panel--fn and .lit-panel--margin, in
-   global.css and reading-page.css): the float's surface, edge, shadow, and
-   corner, 296 wide, the card's header over the whole note, and "In the footnotes ↓"
-   at its foot. Home loads none of the reader's scripts, so it draws the
-   panel from the same tokens. The note runs to some 600 words, so its words
+/* The notes the passage's letters name, John 1:1's footnote a on
+   "Conversation" showing: each open as the Read page opens a footnote in its
+   margin (.lit-panel--fn and .lit-panel--margin, in global.css and
+   reading-page.css): the float's surface, edge, shadow, and corner, 296
+   wide, the card's header over the whole note, and "In the footnotes ↓" at
+   its foot. Home loads none of the Read page's tools, so it draws the panel
+   from the same tokens. Footnote a runs to some 600 words, so a note's words
    scroll inside it, as a footnote taller than the window does: beside the
-   text it is as tall as the text, and under it about twelve lines. */
+   text it is never taller than the text, and under it about twelve lines. */
+.home-notes {
+  max-width: 296px;
+  margin-top: var(--space-4);
+}
+
+.home-fn[hidden] {
+  display: none;
+}
+
 .home-fn {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  max-width: 296px;
-  margin-top: var(--space-4);
   padding: var(--space-3) var(--space-4);
   border: 1px solid var(--color-float-edge);
   border-radius: var(--radius-float);
@@ -205,52 +237,39 @@
   margin-top: var(--space-2);
 }
 
-@media (min-width: 820px) {
-  .home-first {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    column-gap: var(--space-7);
-    align-items: start;
-  }
-
-  .home-first__claim {
-    grid-column: 1 / -1;
-  }
-}
-
-/* From 1360px the passage takes more of the row, so the note can stand
-   beside the text. */
-@media (min-width: 1360px) {
-  .home-first {
-    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-  }
-}
-
 /* The note stands in the margin beside the text, level with its first line
-   and as tall as the text (`contain: size` keeps its words from setting the
-   row's height), only where the text keeps the record's 45 characters a
-   line beside it ("Sizes, space, and the measure"): 45 of the face's
-   average characters (`--char`, tokens.css), then the gap and the note's
-   296. A container query can't read a custom property, so each face has
-   its figure (45 times its --char; test/home-front.test.js holds them
-   together). So at Medium and Large the note stands beside from 1360px,
-   where the passage widens; at Small a little sooner; at Extra large from
-   about 1390 (1440 in Atkinson); and in OpenDyslexic, whose 45 characters
-   are wider than the passage ever is, never. */
+   and at most as tall as the text (`contain: size` keeps its words from
+   setting the row's height), only where the text keeps the record's 45
+   characters a line beside it ("Sizes, space, and the measure"): 45 of the
+   face's average characters (`--char`, tokens.css), then the gap and the
+   note's 296. A container query can't read a custom property, so each face
+   has its figure (45 times its --char; test/home-front.test.js holds them
+   together). So at Medium the note is beside from a window of about 780px
+   and under the text below that; at Extra large from about 900; in
+   OpenDyslexic, whose 45 characters are wider, from about 1110, the pair
+   always under the name. The text is the reading column, so the note is as
+   near it as a footnote is on the Read page. A note shorter than the text
+   stays in sight beside its letter as the page scrolls. */
 @container home-passage (min-width: calc(18.74em + 320px)) {
   html:not([data-font="atkinson"], [data-font="dyslexic"]) .home-passage__body {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 296px;
+    grid-template-columns: minmax(0, var(--reading-width)) 296px;
     column-gap: var(--space-5);
   }
 
-  html:not([data-font="atkinson"], [data-font="dyslexic"]) .home-fn {
+  html:not([data-font="atkinson"], [data-font="dyslexic"]) .home-notes {
     margin-top: 0;
-    align-self: stretch;
     contain: size;
   }
 
+  html:not([data-font="atkinson"], [data-font="dyslexic"]) .home-fn {
+    position: sticky;
+    top: calc(var(--header-shown) + var(--stuck-line) + var(--space-4));
+    max-height: 100%;
+    transition: top var(--dur-settled) var(--ease);
+  }
+
   html:not([data-font="atkinson"], [data-font="dyslexic"]) .home-fn__body {
-    flex: 1 1 auto;
     max-height: none;
   }
 }
@@ -258,18 +277,23 @@
 @container home-passage (min-width: calc(19.95em + 320px)) {
   html[data-font="atkinson"] .home-passage__body {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 296px;
+    grid-template-columns: minmax(0, var(--reading-width)) 296px;
     column-gap: var(--space-5);
   }
 
-  html[data-font="atkinson"] .home-fn {
+  html[data-font="atkinson"] .home-notes {
     margin-top: 0;
-    align-self: stretch;
     contain: size;
   }
 
+  html[data-font="atkinson"] .home-fn {
+    position: sticky;
+    top: calc(var(--header-shown) + var(--stuck-line) + var(--space-4));
+    max-height: 100%;
+    transition: top var(--dur-settled) var(--ease);
+  }
+
   html[data-font="atkinson"] .home-fn__body {
-    flex: 1 1 auto;
     max-height: none;
   }
 }
@@ -277,20 +301,29 @@
 @container home-passage (min-width: calc(33.14em + 320px)) {
   html[data-font="dyslexic"] .home-passage__body {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 296px;
+    grid-template-columns: minmax(0, var(--reading-width)) 296px;
     column-gap: var(--space-5);
   }
 
-  html[data-font="dyslexic"] .home-fn {
+  html[data-font="dyslexic"] .home-notes {
     margin-top: 0;
-    align-self: stretch;
     contain: size;
   }
 
+  html[data-font="dyslexic"] .home-fn {
+    position: sticky;
+    top: calc(var(--header-shown) + var(--stuck-line) + var(--space-4));
+    max-height: 100%;
+    transition: top var(--dur-settled) var(--ease);
+  }
+
   html[data-font="dyslexic"] .home-fn__body {
-    flex: 1 1 auto;
     max-height: none;
   }
+}
+
+:root[data-top~="away"] .home-fn {
+  transition: top var(--dur-settled-out) var(--ease);
 }
 
 /* A launch's band, for its set time (off until the launch, STUDY-DESK.md,

@@ -121,31 +121,46 @@ the old page had them. Rules:
    imports no reader script (no `chapter-tools`, `term-lens`, or
    `read-on`), so opening it records no Continue reading, the verse
    numbers open no menu, and a footnote letter is a link to the note on
-   `/john-1/`. Study takes Home for no chapter's page (its tools key on
+   `/john-1/` (beside the text it shows the note in the card instead: rule
+   2). Study takes Home for no chapter's page (its tools key on
    `article.chapter`); the one thing that looked for any
    `.chapter-paragraphs`, the Display tray's "Your marks" switch
    (`desk/note-settings.js`), skips `[data-static-text]`. It is still
    scripture for the announcement gate: `data-home-passage` keeps the apps
    launch window off Home (`announcement-gate.js`, "never over scripture").
-2. **The "Conversation" note is John 1:1's footnote a, drawn open as the
-   Read page opens a footnote in its margin**, but by Home's own markup
-   (`.home-fn`), not `margin-footnote.js`: the float's surface, edge,
-   corners, and shadow, 296 wide, the card's header (the letter in its box,
-   “Conversation,” and “John 1:1,” the word and verse read from the
-   passage at build by `src/lib/footnote-head.mjs`, the rule the card's
-   `wordBefore` uses; E234), the whole note with its
+2. **Every note the passage's letters name is drawn open as the Read page
+   opens a footnote in its margin**, John 1:1's footnote a
+   (“Conversation”) showing and the rest `hidden`, but by Home's own markup
+   (`.home-fn` in `.home-notes`), not `margin-footnote.js`: the float's
+   surface, edge, corners, and shadow, 296 wide, the card's header (the
+   letter in its box, “Conversation,” and “John 1:1,” the word and verse
+   read from the passage at build by `src/lib/footnote-head.mjs`, the rule
+   the card's `wordBefore` uses; E234), the whole note with its
    references linked (`linkRefs`, as the Read page links a note's), and
-   "In the footnotes ↓" to `/john-1/#fn-a`. It has no × or grip, since it
-   never closes. Its words scroll inside it (a focusable region), so it
-   never outgrows the passage. It stands beside the text, as tall as the
-   passage (`contain: size`), only where the text keeps 45 characters a
-   line beside it, and under it elsewhere, about 12 lines tall. The
-   passage is a size container at the text's size, so its three
-   `@container` rules, one per face, ask its width in the text's em: 45
-   times the face's `--char` plus 320px (test/home-front.test.js holds
-   them to `tokens.css`). That is from 1360px at Medium and Large, about
-   1390 at Extra large (1440 in Atkinson), and never in OpenDyslexic. The
-   words are the translation's, never Home's.
+   "In the footnotes ↓" to its note (`/john-1/#fn-a`). It has no × or grip,
+   since it never closes. **Where the card stands beside the text, a letter
+   shows its own note in it** (E245; BVJ, 2026-12-01;
+   `src/scripts/home-notes.js`, the page's only script for the text, which
+   goes by where the two are drawn): focus goes to the note, Escape there
+   back to the letter. Under the text, without the script, or on a click
+   that asks for a new tab, the letter is its link. A note's words scroll
+   inside it (a focusable region): beside the text a note is as tall as its
+   words and never taller than the text (`contain: size` on `.home-notes`),
+   staying in sight while it is shorter, and under it about 12 lines.
+   **As the window narrows, the passage and its note move as a pair, side
+   by side** (BVJ's caveat on E245): they stand beside the name while
+   their share of the row holds 45 characters, the gap, and the note
+   (`.home-first` is a wrapping flex row, the passage's basis that width),
+   then under it, and only where the whole row holds less does the note go
+   under the text. So no window width decides either step; the reader's
+   face and size do too. The passage is a size container at the text's
+   size, so the last step's three `@container` rules, one per face, ask
+   its width in the text's em: 45 times the face's `--char` plus 320px
+   (test/home-front.test.js holds them to `tokens.css`). At Medium the
+   pair is beside the name from about a 1210px window and the note beside
+   the text from about 780; in OpenDyslexic the pair is under the name at
+   every width but at Small. The words are the translation's, never
+   Home's.
 3. **The pairs are the glossary's component** (`GlossaryPair.astro`,
    `GlossaryGreek.astro`, `glossary-pair.css`), each opening its entry
    (`/glossary/#faith-trust`). The pair's styles live once, there.

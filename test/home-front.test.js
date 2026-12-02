@@ -49,18 +49,27 @@ test("John 1:1 to 5 is the Read page's own text component, in a wrapper of Home'
   assert.match(read("src/scripts/desk/note-settings.js"), /:not\(\[data-static-text\]\)/);
 });
 
-test("the Conversation note is John 1:1's footnote a, whole and open, with its way to the notes", () => {
+test("the notes are John 1:1 to 5's footnotes, whole and open, the Conversation note showing, each with its way to the notes", () => {
   const john1 = JSON.parse(read("src/data/chapters/john-1.json"));
-  assert.ok(john1.footnotes.some((fn) => fn.id === "fn-a"), "John 1 has footnote a");
-  assert.match(page, /john1\.footnotes\.find\(\(fn\) => fn\.id === "fn-a"\)/);
-  assert.match(page, /linkRefs\(conversation\.html\)/);
+  const named = [...JSON.stringify(john1.paragraphs[0]).matchAll(/id=\\"(fnref-[a-z]+)\\"/g)].map((m) => m[1]);
+  assert.deepEqual(
+    john1.footnotes.filter((fn) => named.includes(fn.refId)).map((fn) => fn.id),
+    ["fn-a", "fn-b", "fn-c", "fn-d"],
+    "the first paragraph's letters, a first",
+  );
+  assert.match(page, /john1\.footnotes\s*\.filter\(\(fn\) => passage\.includes\(`id="\$\{fn\.refId\}"`\)\)/);
+  assert.match(page, /if \(notes\[0\]\?\.id !== "fn-a"\) throw/);
+  assert.match(page, /data-home-note=\{note\.id\} hidden=\{i > 0\}/, "the first shows, with or without the script");
+  assert.match(css, /\.home-fn\[hidden\] \{\s*display: none;/);
+  assert.match(page, /html: linkRefs\(fn\.html\)/);
   // Headed as the Read page heads a footnote's card (E234): the letter in
   // its box, the word it hangs on, and the verse, read from the passage.
-  assert.match(page, /class="lit-fn-letter" aria-hidden="true">\{conversation\.label\}</);
-  assert.match(page, /footnoteHead\(passage, conversation\.refId\)/);
-  assert.match(page, /aria-label=\{`Footnote \$\{conversation\.label\}, \$\{conversationRef\}`\}/);
-  assert.match(page, /href=\{`\/john-1\/#\$\{conversation\.id\}`\}>In the footnotes ↓</);
-  // Home has no footnotes list, so the text's letters open the chapter's.
+  assert.match(page, /class="lit-fn-letter" aria-hidden="true">\{note\.label\}</);
+  assert.match(page, /footnoteHead\(passage, fn\.refId\)/);
+  assert.match(page, /aria-label=\{`Footnote \$\{note\.label\}, \$\{note\.ref\}`\}/);
+  assert.match(page, /href=\{`\/john-1\/#\$\{note\.id\}`\}>In the footnotes ↓</);
+  // Home has no footnotes list, so the text's letters are links to the
+  // chapter's; home-notes.js shows a note in the card beside the text (E245).
   assert.match(page, /\.replace\(\/href="#fn-\/g, 'href="\/john-1\/#fn-'\)/);
   assert.match(css, /\.home-fn \{[^}]*box-shadow: var\(--shadow-float\);/);
   assert.match(css, /\.home-fn__body \{[^}]*overflow-y: auto;/);
@@ -89,11 +98,31 @@ test("the note stands beside the text only where the text keeps 45 characters be
     const rule = `@container home-passage (min-width: calc(${figure}em + 320px)) {\n  ${ruleSelector} .home-passage__body {`;
     assert.ok(css.includes(rule), `${ruleSelector}: beside from ${figure}em + 320px`);
   }
-  assert.match(css, /\.home-fn \{[^}]*max-width: 296px;/);
-  assert.equal((css.match(/grid-template-columns: minmax\(0, 1fr\) 296px;\n    column-gap: var\(--space-5\);/g) ?? []).length, 3);
+  assert.match(css, /\.home-notes \{[^}]*max-width: 296px;/);
+  assert.equal((css.match(/grid-template-columns: minmax\(0, var\(--reading-width\)\) 296px;\n    column-gap: var\(--space-5\);/g) ?? []).length, 3);
   assert.match(tokens, /--space-5: 24px;/, "296 and the gap make the 320px");
-  // The text and the note share the body; the reference stays above both.
-  assert.match(page, /<p class="home-passage__ref">John 1:1–5<\/p>\s*<div class="home-passage__body">\s*<div class="home-passage__text">[\s\S]*?<div class="home-fn">/);
+  // Never taller than the text beside it, and as short as its words.
+  assert.equal((css.match(/\.home-notes \{\n    margin-top: 0;\n    contain: size;\n  \}/g) ?? []).length, 3);
+  assert.equal((css.match(/position: sticky;\n    top: calc\(var\(--header-shown\) \+ var\(--stuck-line\) \+ var\(--space-4\)\);\n    max-height: 100%;/g) ?? []).length, 3);
+  // The text and the notes share the body; the reference stays above both.
+  assert.match(page, /<p class="home-passage__ref">John 1:1–5<\/p>\s*<div class="home-passage__body">\s*<div class="home-passage__text">[\s\S]*?<div class="home-notes" data-home-notes>/);
+});
+
+test("as the window narrows the passage and its note move under the name together, side by side (E245)", () => {
+  const block = (name) => {
+    const m = css.match(new RegExp(`\\n\\.${name} \\{([^}]*)\\}`));
+    assert.ok(m, name);
+    return m[1];
+  };
+  assert.match(block("home-first"), /display: flex;\s*flex-wrap: wrap;\s*align-items: flex-start;/);
+  assert.match(block("home-first"), /container-type: inline-size;/, "the claim and the question follow its width");
+  assert.match(block("home-first__claim"), /flex: 0 0 100%;/);
+  // One to two, and the passage's share is never less than the pair's 45
+  // characters, the gap, and the note: the same width the rules above ask
+  // for, so what doesn't fit beside the name goes under it whole.
+  assert.match(block("home-first__way"), /flex: 4 1 360px;/);
+  assert.match(block("home-passage"), /flex: 8 1 calc\(45 \* var\(--char\) \+ 320px\);\s*min-width: 0;/);
+  assert.doesNotMatch(css, /@media[^{]*\{\s*\.home-first \{/, "no window width decides it: the reader's face and size do too");
 });
 
 test("Latest change is the newest release note's date and places, then Release Notes", () => {

@@ -1733,7 +1733,15 @@ the rest “yes,” and “Left Out: yes”).
   sits under the buttons, as today. Beside them, John 1:1–5 drawn by the
   Read page itself, with the "Conversation" note in the margin ("The
   reading page"), so a stranger sees what reading here looks like. The
-  words are A's and the layout B's.
+  words are A's and the layout B's. **A footnote letter shows its own note
+  in the card where the card stands beside the text**, and everywhere else
+  goes to its note on John 1's page (BDR's E245; BVJ, 2026-12-01, for
+  Q164). **As the window narrows, the passage and its note move together,
+  still side by side**, and the note goes under the text only where the
+  two no longer fit (BVJ: “I think the first step if the screen needs to
+  reflow to adjust to a narrower screen is to move the passage and the
+  footnote together, so they're still side by side”), the text keeping its
+  45 characters.
 - **The letter, whole** ("Hi there. I'm Brandon."), as today. It ends
   "One Greek word at a time," which leads into the pairs.
 - **"One Greek word at a time": three pairs, faith, salvation, and

@@ -46,7 +46,10 @@ From the root's project tree.
                      #   About menus, the menu sheet every "Menu" opens,
                      #   and their news marks; launch-window, a launch's
                      #   announcement window (`src/components/CLAUDE.md`,
-                     #   "The announcement popover"); tour-offer, the Study
+                     #   "The announcement popover"); home-notes, Home's
+                     #   footnotes in the card beside its John 1:1–5, which
+                     #   imports nothing (`src/pages/CLAUDE.md`, "The front
+                     #   page"); tour-offer, the Study
                      #   menu's and Home's "Take the tour" for a
                      #   first-time visitor; place-list, the place's
                      #   list in the line on a page in Learn or About
