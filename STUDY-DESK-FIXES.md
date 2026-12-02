@@ -6648,6 +6648,58 @@ Of the entries below, Q164 (E245) is Checkpoint A's section C; Q162
   (2026-12-01; not in #736), where the record is `SITE-FEATHERBOA.md`,
   "Color," and `kit.css`, "Study in Sunshine." Status: open.
 
+**BDR's note on Study's title row, 2026-12-02** (E257; from BDR's use of
+Featherboa's preview, PR #736, carried here by BDR's Claude).
+
+- **E257, rough: “Fold sidebar” crowds the line, and its icon reads as a
+  book.** BDR, 2026-12-02, with a screenshot of the Claude desktop app's
+  own sidebar button: “I suggest removing the glyph-plus-"Fold sidebar"
+  from the navigation breadcrumb row. It's busy, dilutes purpose of
+  content on that row, and the glyph looks more like a folding phone or
+  book than a left-side-sidebar. Instead I suggest using something like
+  what this Claude app uses (and has similar equivalents all over the
+  place) of a horizontal rectangle with some line or sub-section that
+  marks off a smaller portion of the left side of the rectangle, to show
+  "collapse this sidebar." It could go up there (they're best up high)
+  but I'm not sure about it sharing a line with the navigation
+  breadcrumbs. Maybe down at the bottom of the sidebar? I dunno... it's
+  gotta be visible when sidebar collapsed (or have a corresponding symbol
+  for "return sidebar") whichever path we take.” As built (SD-05, HD-17;
+  `title-row.js`): the title row starts with “Fold sidebar,” icon and
+  word, its icon standing over the sidebar's icons (`desk-frame.css`),
+  then “Study / Scripture,” then the pane count and Full screen. The row
+  stays at the window's top, and the button stays pressed while the
+  sidebar is folded to its strip of icons, its words unchanged (Q257,
+  approved at Checkpoint B). The icon is the set's “layout,” drawn from
+  Lucide's `columns-2`, a square split down the middle, which is why it
+  reads as a book. What it touches:
+  - **The icon.** Lucide's `panel-left` is the shape BDR describes: a
+    frame with a narrow strip marked off at its left. `panel-left-close`
+    and `panel-left-open` add an arrow for each way, if the two states
+    should look different. All three are in the lucide-static version the
+    set is built from. Lucide draws them square, not wide like the Claude
+    app's; a wide one would be the set's only drawing not from Lucide.
+    Adding one is a line in `scripts/build-icons.mjs` and
+    `npm run build:icons`, as circle-help was (Q273).
+  - **Dropping the words asks to change a rule.** An icon stands alone
+    only if it is one of five everyone knows (search, close, back,
+    forward, and more; `SITE-FEATHERBOA.md`, "Icons"), and every other
+    icon keeps its word. The sidebar's icon alone would be a sixth, with
+    “Fold sidebar” as its name for screen readers and as its tooltip.
+  - **Where it goes**, visible both ways, as BDR asks. (a) Where it is,
+    the icon alone: it stands over the sidebar's column, so it reads as
+    the sidebar's corner more than as part of the line, and it stays high
+    and in view. (b) The sidebar's own top, above its places; folded, the
+    strip's first icon. Off the line, but a row taller. (c) The sidebar's
+    foot, beside New… and Help, as BDR wonders; folded, the strip's last
+    icon. Off the line, but low, where BDR says controls are less at
+    home.
+  BDR's Claude would pick (a) with `panel-left`: it answers both of BDR's
+  points (the words go, and the icon says “sidebar”) and moves nothing
+  else. Whether an icon alone may share the line is BDR's open question.
+  Q448 (a very narrow window, where the sidebar might start folded) is
+  about the same button. Status: open, for BVJ.
+
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
 website, E3 is fixed.) `desk-page.js` is touched by E14, E15, E16, E17, E21
