@@ -2,9 +2,9 @@
 // Home, the front page (SITE-FEATHERBOA.md, "The front page"; FR-01 to FR-19).
 // Top to bottom: the first screen (BVJ's claim and question, the full name,
 // the way in, and John 1:1 to 5 as the Read page draws it), the letter, three
-// Greek words as the glossary draws them, three or four panels in a suite
-// of their own (Q395), and the four questions. No green band; a launch's
-// band is built off (LAUNCH_BAND). The words are BVJ's, as the old page had
+// Greek words as the glossary draws them, two cards (three where Study runs),
+// and the four questions. No green band; a launch's band is built off
+// (LAUNCH_BAND). The words are BVJ's, as the old page had
 // them. A link that stands alone ends in an arrow (Q396).
 //
 // The passage is Home's own, not a chapter's page: `ChapterText` draws it
@@ -94,7 +94,7 @@ const QUESTIONS = [
     q: "What values guide this effort?",
     a: "Faithfulness to the Greek, reading with the damned, sidestepping religious jargon, trusting that God is always like Jesus, and more.",
     href: "/translation-commitments",
-    go: "More about Commitments",
+    go: "Read the Commitments",
   },
   {
     q: "Who are you, to translate the Bible?!",
@@ -263,12 +263,12 @@ const QUESTIONS = [
       <a class="kit-btn kit-btn--plain home-pairs__all" href="/glossary/">Read the glossary<span aria-hidden="true">→</span></a>
     </section>
 
-    {/* PANELS, in a suite of their own (Q395) */}
-    <section class="home-panels" aria-labelledby="home-panels-title">
-      <h2 id="home-panels-title" class="sr-only">Ways in</h2>
-      <div class="home-panels__grid">
-        <div class="home-panel home-panel--apps">
-          <h3 class="home-panel__title">What if I’d rather read on my phone?</h3>
+    {/* CARDS, as the site's other cards are drawn (Q395): apps, Study, podcast (E250) */}
+    <section class="home-cards" aria-labelledby="home-cards-title">
+      <h2 id="home-cards-title" class="sr-only">Ways in</h2>
+      <div class="home-cards__grid">
+        <div class="home-card">
+          <h3 class="home-card__title">What if I’d rather read on my phone?</h3>
           <p>
             The whole translation lives in free iPhone and Android apps,
             offline, with notes, highlights, and daily and Lectionary readings.
@@ -276,25 +276,25 @@ const QUESTIONS = [
           <a class="kit-btn kit-btn--tinted" href="/apps">Get the app</a>
         </div>
 
-        <div class="home-panel home-panel--podcast">
-          <h3 class="home-panel__title">What if I’m more of an auditory learner?</h3>
+        <div class="home-card home-card--study" data-home-study>
+          <h3 class="home-card__title">What if I’m <em>also</em> a Bible nerd?</h3>
+          <p>
+            The whole New Testament in one scroll, with your notes and the
+            Greek alongside when you want them.
+          </p>
+          <div class="home-card__actions">
+            <a class="kit-btn kit-btn--tinted" href={`${STUDY_HREF}?place=john-1`}>Study John 1</a>
+            <a class="kit-btn kit-btn--plain" href="/john-3/?desk-tour" data-tour-offer hidden>Take the tour</a>
+          </div>
+        </div>
+
+        <div class="home-card">
+          <h3 class="home-card__title">What if I’m more of an auditory learner?</h3>
           <p>
             I cohost a podcast where we work through the LIT one chapter or big
             idea at a time. It’s called “Found in Translation.”
           </p>
           <a class="kit-btn kit-btn--tinted" href="/found-in-translation-podcast">Listen now</a>
-        </div>
-
-        <div class="home-panel home-panel--study" data-home-study>
-          <h3 class="home-panel__title">Study</h3>
-          <p>
-            The whole New Testament in one scroll, with your notes and the
-            Greek alongside when you want them.
-          </p>
-          <div class="home-panel__actions">
-            <a class="kit-btn kit-btn--tinted" href={`${STUDY_HREF}?place=john-1`}>Study John 1</a>
-            <a class="kit-btn kit-btn--plain" href="/john-3/?desk-tour" data-tour-offer hidden>Take the tour</a>
-          </div>
         </div>
       </div>
     </section>

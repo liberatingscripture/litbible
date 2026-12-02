@@ -125,11 +125,11 @@ test("the name is one sentence in three parts, the middle one large (Q162)", () 
   // claim (the Headline, tokens.css) 34 to 66, the question 22 to 34, the
   // name's small parts 22 to 40, and its large one by the column's width.
   assert.match(block("home-claim"), /font-size: min\(calc\(var\(--size-headline\) \* var\(--heading-scale, 1\)\), 16\.5cqi\);/);
-  assert.match(block("home-question"), /--opening-size: clamp\(1\.375rem, 0\.9375rem \+ 1\.35vw, 2\.125rem\);/);
-  assert.match(block("home-name"), /--opening-size: clamp\(1\.375rem, 3cqi, 2\.5rem\);[^}]*font-weight: 300;/);
-  assert.match(block("home-name__lit"), /--opening-size: 13\.4cqi;[^}]*font-variation-settings: var\(--fraunces-name\);\s*font-weight: 700;[^}]*letter-spacing: -0\.015em;/);
-  assert.match(css, /@media \(min-width: 480px\) \{\s*\.home-name__lit \{\s*--opening-size: min\(9\.2cqi, 4rem\);/);
-  assert.match(css, /@media \(min-width: 900px\) \{\s*\.home-name__lit \{\s*--opening-size: 6\.05cqi;/);
+  assert.match(block("home-question"), /--home-size: clamp\(1\.375rem, 0\.9375rem \+ 1\.35vw, 2\.125rem\);/);
+  assert.match(block("home-name"), /--home-size: clamp\(1\.375rem, 3cqi, 2\.5rem\);[^}]*font-weight: 300;/);
+  assert.match(block("home-name__lit"), /--home-size: 13\.4cqi;[^}]*font-variation-settings: var\(--fraunces-name\);\s*font-weight: 700;[^}]*letter-spacing: -0\.015em;/);
+  assert.match(css, /@media \(min-width: 480px\) \{\s*\.home-name__lit \{\s*--home-size: min\(9\.2cqi, 4rem\);/);
+  assert.match(css, /@media \(min-width: 900px\) \{\s*\.home-name__lit \{\s*--home-size: 6\.05cqi;/);
   // Its lines break where its words wrap, so nothing may balance it.
   assert.doesNotMatch(block("home-name__lit"), /text-wrap/);
   assert.doesNotMatch(block("home-name"), /text-wrap/);
@@ -151,7 +151,7 @@ test("from a 900px window the buttons and the Latest change line stand at the ri
 });
 
 test("OpenDyslexic keeps the name's words whole, and its buttons stand at the right only where the row holds both", () => {
-  assert.match(css, /html\[data-font="dyslexic"\] \.home-name__lit \{[^}]*font-size: min\(calc\(var\(--opening-size\) \* var\(--heading-scale, 1\)\), 12\.2cqi\);/);
+  assert.match(css, /html\[data-font="dyslexic"\] \.home-name__lit \{[^}]*font-size: min\(calc\(var\(--home-size\) \* var\(--heading-scale, 1\)\), 12\.2cqi\);/);
   assert.match(css, /html:is\(\[data-font="atkinson"\], \[data-font="dyslexic"\]\) \.home-name__lit \{\s*letter-spacing: normal;/);
   assert.match(css, /@container home-first \(width < 65em\) \{\s*html\[data-font="dyslexic"\] :is\(\.home-first__way, \.home-name, \.home-name__last\) \{\s*display: block;/);
 });
@@ -167,9 +167,9 @@ test("Latest change is the newest release note's date and places, then Release N
   assert.match(page, /latestPlaces\.length <= 2/);
 });
 
-test("the Study panel draws only with the preview, and its tour only for a first-time visitor", () => {
-  assert.match(css, /\.home-panel--study \{\s*display: none;/);
-  assert.match(css, /html\[data-desk="on"\] \.home-panel--study \{\s*display: flex;/);
+test("the Study card draws only where Study runs, and its tour only for a first-time visitor", () => {
+  assert.match(css, /\.home-card--study \{\s*display: none;/);
+  assert.match(css, /html\[data-desk="on"\] \.home-card--study \{\s*display: flex;/);
   assert.match(page, /data-tour-offer hidden/);
   assert.match(studyJs, /import\("\.\.\/lib\/desk-first-use\.mjs"\)/);
   assert.match(studyJs, /startHereShown\(raw\)/);
@@ -185,10 +185,48 @@ test("“for” is in italics, and nothing else about it changes: no capitals, n
   assert.doesNotMatch(block[1], /text-transform|font-variant/);
 });
 
-test("the letter's first line is the page's one italic line", () => {
+test("the letter's first line is the page's one flourish; an italic word is emphasis and takes no rule (E247)", () => {
   assert.equal((css.match(/font-style: italic/g) ?? []).length, 1);
+  assert.match(css, /\.home-letter__open \{[^}]*font-style: italic;/);
   assert.match(page, /home-letter__open">No, I don’t want my kids near most Bibles, either\./);
   assert.match(page, /One Greek word at a time\./);
+});
+
+test("the letter's last four lines are Fraunces 300 at 26px, of a family with the two above them (E247)", () => {
+  const lines = css.match(/\.home-letter__line,\s*\.home-letter__body \{([^}]*)\}/);
+  assert.ok(lines, "the lines' one rule");
+  assert.match(lines[1], /--home-size: 1\.625rem;/);
+  assert.match(lines[1], /font-family: var\(--font-display\);\s*font-variation-settings: var\(--fraunces-heading\);\s*font-weight: 300;\s*font-size: calc\(var\(--home-size\) \* var\(--heading-scale, 1\)\);\s*line-height: calc\(1\.3 \+ var\(--reading-leading-extra, 0\)\);/);
+  assert.equal((page.match(/class="home-letter__(?:line|body)"/g) ?? []).length, 4);
+});
+
+test("a pair stacks on Home whatever its words' length, and the glossary's doesn't change (E248)", () => {
+  assert.match(css, /\.home-pair \.pair \{\s*flex-direction: column;\s*\}/);
+  const pairCss = read("src/styles/glossary-pair.css");
+  assert.match(pairCss, /\n\.pair \{\s*display: flex;\s*flex-wrap: wrap;/);
+});
+
+test("the first question's link says “Read the Commitments” (E251)", () => {
+  assert.match(page, /href: "\/translation-commitments",\s*go: "Read the Commitments",/);
+});
+
+test("the cards run apps, Study, podcast, each title a question (E249, E250)", () => {
+  const cards = page.slice(page.indexOf('class="home-cards__grid"'), page.indexOf("THE FOUR QUESTIONS"));
+  const titles = [...cards.matchAll(/class="home-card__title">([\s\S]*?)<\/h3>/g)].map((m) => m[1]);
+  assert.deepEqual(titles, [
+    "What if I’d rather read on my phone?",
+    "What if I’m <em>also</em> a Bible nerd?",
+    "What if I’m more of an auditory learner?",
+  ]);
+  assert.doesNotMatch(css, /\.home-card__title\s+em/, "“also” is emphasis: an <em> and nothing more");
+});
+
+test("the cards are drawn as the site's other cards are: a hairline on the page's own color, and no color of their own (Q395)", () => {
+  const card = block("home-card");
+  assert.match(card, /border: 1px solid var\(--color-hairline\);\s*border-radius: var\(--radius-float\);/);
+  assert.doesNotMatch(card, /background|color: #|box-shadow/);
+  const cards = css.slice(css.indexOf(".home-cards {"), css.indexOf(".home-questions {"));
+  assert.doesNotMatch(cards, /#[0-9A-Fa-f]{3,8}\b|--panel-|--focus-ring|prefers-color-scheme/);
 });
 
 test("the four questions are a list with no pictures", () => {
@@ -197,45 +235,7 @@ test("the four questions are a list with no pictures", () => {
   assert.doesNotMatch(page, /<img|LscMark/);
 });
 
-// ---- contrast of the panels' words ----
-const lin = (c) => ((c /= 255) <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-const lum = (h) => {
-  const n = parseInt(h.slice(1), 16);
-  return 0.2126 * lin(n >> 16) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
-};
-const ratio = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
-
-test("white words on each panel hold 4.5:1, by day and by night", () => {
-  const day = css.match(/--panel-apps: (#\w+);\s*--panel-podcast: (#\w+);\s*--panel-study: (#\w+);/);
-  const night = css.match(/:root\[data-theme="dark"\] \.home-panels \{\s*--panel-apps: (#\w+);\s*--panel-podcast: (#\w+);\s*--panel-study: (#\w+);/);
-  assert.ok(day && night);
-  for (const c of [...day.slice(1), ...night.slice(1)]) assert.ok(ratio("#FFFFFF", c) >= 4.5, c);
-});
-
-// A tinted button on a panel lays the kit's press color, white there, over
-// the panel: 10% at rest, 16% pointed at, and 22% pressed (kit.css).
-const mixWhite = (h, a) =>
-  "#" + [16, 8, 0].map((s) => Math.round(((parseInt(h.slice(1), 16) >> s) & 255) * (1 - a) + 255 * a).toString(16).padStart(2, "0")).join("");
-
-test("a tinted button's white words hold 4.5:1 on each panel at rest, pointed at, and pressed, by day and by night (Q283)", () => {
-  const kit = read("src/styles/kit.css");
-  const fills = [...kit.matchAll(/kit-btn--tinted[^{]*\{[^}]*?color-mix\(in srgb, var\(--color-press\) (\d+)%, transparent\)/g)].map((m) => Number(m[1]));
-  assert.deepEqual(fills, [10, 16, 22], "the tinted level's three fills");
-  const day = css.match(/--panel-apps: (#\w+);\s*--panel-podcast: (#\w+);\s*--panel-study: (#\w+);/);
-  const night = css.match(/:root\[data-theme="dark"\] \.home-panels \{\s*--panel-apps: (#\w+);\s*--panel-podcast: (#\w+);\s*--panel-study: (#\w+);/);
-  for (const c of [...day.slice(1), ...night.slice(1)]) {
-    for (const a of fills) assert.ok(ratio("#FFFFFF", mixWhite(c, a / 100)) >= 4.5, `${c} under white at ${a}%`);
-  }
-});
-
 test("a link that stands alone ends in an arrow, hidden from screen readers (Q396)", () => {
   assert.match(page, /href="\/glossary\/">Read the glossary<span aria-hidden="true">→<\/span><\/a>/);
   assert.match(page, /href=\{item\.href\}>\{item\.go\}<span aria-hidden="true">→<\/span><\/a>/);
-});
-
-test("a panel's title is white too, since a heading's ink is resolved at the root", () => {
-  const block = css.match(/\.home-panel--apps,\s*\.home-panel--podcast,\s*\.home-panel--study \{([^}]*)\}/);
-  assert.ok(block, "the panels' shared block");
-  assert.match(block[1], /--color-text: #FFFFFF;/);
-  assert.match(block[1], /--text-strong: #FFFFFF;/);
 });

@@ -18,8 +18,8 @@
    Fraunces is the variable font with all four of its axes (opsz, wght,
    SOFT, WONK): Fontsource's "full" files are the only ones that carry both
    softness and wonk, which its settings use (tokens.css, --fraunces-*).
-   Its italic is for one large line on a front-door page, so it is fetched
-   only there. Greek and Hebrew in Fraunces come from Cardo, registered
+   Its italic is for a page's one flourish, and for a word of a Fraunces
+   line given emphasis ("The dares," viii), so it is fetched only there. Greek and Hebrew in Fraunces come from Cardo, registered
    under the same family in greek-hebrew-fonts.css.
    ========================================================= */
 

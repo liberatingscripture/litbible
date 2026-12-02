@@ -39,11 +39,12 @@ const NOT_TEXT = new Map([
   [".support-band__brand-text span:last-child", "calc(var(--brand-size) * 0.29)"],
 ]);
 
-/** Home's opening: its question and the three parts of its name are the sizes
- *  BVJ chose from the mockups (Q162), each held in --opening-size (home.css;
- *  its numbers are test/home-front.test.js's). The claim is the Headline. */
-const OPENING_RULE = /^(?:html\[data-font="dyslexic"\] )?\.home-(?:question|name|name__lit)$/;
-const OPENING = /^(?:calc\(var\(--opening-size\) \* var\(--heading-scale, 1\)\)|min\(calc\(var\(--opening-size\) \* var\(--heading-scale, 1\)\), [0-9.]+cqi\))$/;
+/** Home's question, the three parts of its name (Q162), and the letter's last
+ *  four lines (E247) are the sizes BVJ chose from the mockups, each held in
+ *  --home-size (home.css; its numbers are test/home-front.test.js's). The
+ *  claim is the Headline. */
+const HOME_RULE = /^(?:(?:html\[data-font="dyslexic"\] )?\.home-(?:question|name|name__lit)|\.home-letter__line, \.home-letter__body)$/;
+const HOME_SIZE = /^(?:calc\(var\(--home-size\) \* var\(--heading-scale, 1\)\)|min\(calc\(var\(--home-size\) \* var\(--heading-scale, 1\)\), [0-9.]+cqi\))$/;
 
 const TOKEN = String.raw`var\(--size-(?:headline|title|heading|subhead|scripture|text|margin|label|small-label|verse-number)\)`;
 // A scale is a factor that falls back to 1, or to another scale that does: the
@@ -74,7 +75,7 @@ function offList({ only } = {}) {
       const value = (d.prop === "font" ? shorthandSize(d.value) : d.value.trim())?.replace(/\s*!important$/, "");
       if (value === null || value === undefined) continue;
       if (NOT_TEXT.get(rule) === value) continue;
-      if (rel === "src/styles/pages/home.css" && OPENING_RULE.test(rule) && OPENING.test(value)) continue;
+      if (rel === "src/styles/pages/home.css" && HOME_RULE.test(rule) && HOME_SIZE.test(value)) continue;
       if (OK.test(value)) continue;
       bad.push(`${rel}:${d.line} ${rule} { ${d.prop}: ${d.value} }`);
     }

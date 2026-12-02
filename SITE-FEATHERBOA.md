@@ -90,8 +90,9 @@ What each choice carries with it:
   `@fontsource-variable` package ships. The settings wait for the first
   heading drawn in it. The specimen used softness 50 with wonk on for
   headings, and softness 100 for the chapter numeral.
-- **Fraunces's italic gets one large line on a front-door page**, never
-  more and never in reading or Study ("The dares," viii).
+- **Fraunces's italic is for a page's one flourish**, large, on a page that
+  is neither scripture nor legal ("The dares," viii), and for an italic word
+  in a Fraunces line, which is emphasis and doesn't count.
 - **Controls stay Atkinson Hyperlegible Next**, as the proposal had them.
   Claude suggested Source Sans 3 there too, for one sans family; BVJ chose
   “Keep Atkinson,” so the two families stand side by side.
@@ -141,7 +142,7 @@ left for proposal 3.
 | Deep green `#0F6B33` | What can be pressed: links, and the one filled button on a view |
 | Sunshine `#FFD23F` | The reader's own. No longer a bar over titles. The proposal names highlights, notes, and bookmarks, but bookmarks stay red and the note icons keep their own colors (below) |
 | Red `#B3261E` | Deleting and errors, and bookmarks (below) |
-| /apps' cobalt, red, and forest | Front-page feature panels only, never in reading or study. On Home, Claude's try from BDR's note is teal, clay, and plum until BVJ judges (the queue, Q395) |
+| /apps' cobalt, red, and forest | /apps alone, where each stands for a liturgical season (BVJ, 2026-12-01, Q395: “they mean something”). The front page's feature panels had them until then |
 
 - **Links stay green, in deep green** (BVJ: “Links should stay green,” “the
   dark green of the proposal”).
@@ -1768,22 +1769,40 @@ the rest “yes,” and “Left Out: yes”).
   footnote together, so they're still side by side”), the text keeping its
   45 characters.
 - **The letter, whole** ("Hi there. I'm Brandon."), as today. It ends
-  "One Greek word at a time," which leads into the pairs.
+  "One Greek word at a time," which leads into the pairs. Its first line is
+  the page's flourish ("The dares," viii), and **its last four are Fraunces
+  300 at 26px, line height 1.3** (BDR's E247, that they be of a family with
+  the two above them; BVJ, 2026-12-01: “Use your pick”), so "Type"'s
+  “Fraunces for headings” bends for these four lines.
 - **"One Greek word at a time": three pairs, faith, salvation, and
   righteousness** (BVJ: “faith, liberation, righteousness”). Each is
   drawn as the glossary draws an entry's head ("The glossary and
   articles": the pair is the headline), worded as its entry
   (`faith-trust`, `salvation-liberation`, `righteousness-justness`), and
   opens it. B's first pair, Word → Conversation, has no entry, and John 1
-  shows it on the first screen.
-- **Three panels in /apps' colors** ("Color"): the apps (cobalt) and the
-  podcast (red), the "Ways to read" /read hands to the front page
-  ("Finding a passage"), and, on a computer, Study (forest), its way in
-  from Home, offering "Take the tour" to a first-time visitor ("Nothing
-  interrupts the reader").
+  shows it on the first screen. **On Home "Traditionally" always stands
+  over "In the LIT"** (BDR's E248; BVJ, 2026-12-01: “yes”); an entry keeps
+  the two side by side where they fit.
+- **Three cards, drawn as the site's other cards are**: the apps, Study on
+  a computer (its way in from Home, offering "Take the tour" to a first-time
+  visitor, "Nothing interrupts the reader"), and the podcast, in that order
+  (BDR's E250; BVJ, 2026-12-01: “sure, make it so”), each title a question
+  (E249: “What if I'd rather read on my phone?” “What if I'm *also* a Bible
+  nerd?” with “also” in italics, and “What if I'm more of an auditory
+  learner?”). **They have no colors of their own** (BVJ, 2026-12-01, Q395:
+  “Forget all the colors. The site convention is that color means something
+  and is not purely for decoration. The reason the cards on /apps can do it
+  is because they represent liturgical seasons; they mean something. For the
+  home page, have the cards match the cards elsewhere on the site (except
+  /apps)”). They were /apps' cobalt, red, and forest here, and then Claude's
+  try from BDR's note, teal, clay, and plum. A fourth, the "Ways to read"
+  /read handed to the front page ("Finding a passage"), left at Checkpoint A
+  (BVJ, Q162).
 - **The questions as a list, their pictures gone**: four of today's six
   (the values, who is translating, who keeps it going, and the work
-  shown), since the apps and the podcast have panels.
+  shown), since the apps and the podcast have panels. The first one's link
+  says “Read the Commitments” (BDR's E251, “More about Commitments” until
+  then; BVJ, 2026-12-01: “your pick”).
 - **No green band, save a launch's**, under the first screen for its set
   time ("Color," "Nothing interrupts the reader").
 
@@ -2836,12 +2855,18 @@ and declining seven, five of those already settled; BVJ took them all
   use, which "Type"'s rule allows, and it gives back the voice the
   Squarespace page had. **It stays one large line, never a sentence of
   reading text**, since the research behind "Type" found italics read
-  worse for dyslexic readers. On Home the dare's line is the letter's
-  first, “No, I don't want my kids near most Bibles, either.”; the other
-  candidate is “A Bible that's FOR everyone,” whose "for" B's headline set
-  in italics ("The front page," where BVJ has since set that one word so,
-  E244; whether the letter's line keeps its italic is BVJ's to say). The
-  lines are open (below).
+  worse for dyslexic readers. On Home it is the letter's first, “No, I
+  don't want my kids near most Bibles, either.” (BVJ, 2026-12-01, asked
+  whether it stays so now that “for” is in italics too, E244: “So, yes,
+  keep it”).
+  **The rule, as BVJ says it** (2026-12-01): “it's one textual flourish,
+  which is more than just italics. The flourish can be larger than the text
+  around it and italics, or even Dark Green as part of that. Just italics
+  is just regular typeface indicating emphasis,” and “we keep the ability
+  to have one flamboyant textual gesture per non-scripture, non-legalese
+  page.” So a page that is neither scripture nor legal may have one
+  flourish, and an italic word or phrase at its line's own size (Home's
+  “for” and “also”) is emphasis and doesn't count.
 - **ix, a colophon**: a page at /colophon, "How this site is made," linked
   from the footer. In plain words it gives the faces and why, what each
   color means, and the site's promises about contrast, motion, and reading
@@ -2946,7 +2971,7 @@ section above, this one holds.
   the preview.
 - **The italic lines are each page's own words**: on Home the letter's
   first line, set as its opening; on About “So… who am I?”; on the 404 page
-  “Page not found.”
+  “Page not found.” (Each is its page's one flourish: "The dares," viii.)
 - **Study on a phone or tablet** says “Study is made for a computer. On a
   phone or tablet, the free LIT Bible app keeps your notes, highlights,
   and bookmarks.” ("Small screens," approved).

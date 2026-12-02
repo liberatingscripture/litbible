@@ -106,7 +106,7 @@ everyone” (“for” in italics and nothing else about it changed, E244); the
 buttons ("Read John 1," the page's one filled button; "Choose a passage ▾,"
 which opens the picker; "Continue: Romans 8" for a returning reader, with
 nothing to forget); the quiet "Latest change" line; John 1:1 to 5 with the
-"Conversation" note; the letter; three pairs; two panels (three where Study
+"Conversation" note; the letter; three pairs; two cards (three where Study
 runs); and four questions. No green band
 but a launch's: `LAUNCH_BAND` in the page's frontmatter takes its words
 and last day from `src/lib/launch.mjs` (none yet; `STUDY-DESK.md`, Phase
@@ -160,15 +160,19 @@ the old page had them. Rules:
    about 780px. The words are the translation's, never Home's.
 3. **The pairs are the glossary's component** (`GlossaryPair.astro`,
    `GlossaryGreek.astro`, `glossary-pair.css`), each opening its entry
-   (`/glossary/#faith-trust`). The pair's styles live once, there.
-4. **The panels are a suite of their own**, teal, clay, and plum at one
-   lightness and a low chroma around LIT Green, each deeper by night (BDR's
-   note, Q395; never the apps' season colors, which stood out), under white
-   words held to 4.5:1 by `test/home-front.test.js`. They re-pin the
-   kit's custom properties (`--color-press`, `--color-tint`,
-   `--focus-ring`) so a kit button draws white on color. "Ways to read"
-   left at Checkpoint A (BVJ, Q162). The Study panel is `display: none` unless
-   `html[data-desk="on"]`; its "Take the tour" appears from
+   (`/glossary/#faith-trust`). The pair's styles live once, there, but that
+   Home's always stack, "Traditionally" over "In the LIT" (E248). **The
+   letter's first line is Home's one flourish** (`SITE-FEATHERBOA.md`, "The
+   dares," viii: one textual gesture on a page that is neither scripture nor
+   legal), and its last four are Fraunces 300 at 26px (E247); an italic word
+   such as “for” is emphasis, an `<em>` with no rule of its own.
+4. **The cards are the apps, Study, and the podcast, in that order** (E250),
+   each title a question (E249), **drawn as the site's other cards are**, a
+   hairline on the page's own color (BVJ, Q395: “Forget all the colors. The
+   site convention is that color means something and is not purely for
+   decoration”; /apps' colors stand for the liturgical seasons). "Ways to
+   read" left at Checkpoint A (BVJ, Q162). The Study card is `display: none`
+   unless `html[data-desk="on"]`; its "Take the tour" appears from
    `src/scripts/tour-offer.js`, which loads the Notebook panel's rule
    (`startHereShown`) by a dynamic import, only where Study runs. The
    header loads it on every page, and it shows the header's Study menu's
@@ -180,8 +184,8 @@ the old page had them. Rules:
    one line from a 900px window, two from 480, three under that, each
    breaking where its words wrap (“&” is joined to “Inclusion”), so
    nothing may balance it. The sizes are BVJ's from the mockups, so they
-   are held in `--opening-size` on their own rules, and
-   `featherboa-sizes` names them (`OPENING`). A larger text size scales
+   are held in `--home-size` on their own rules, and
+   `featherboa-sizes` names them (`HOME_RULE`). A larger text size scales
    the large part and it takes a line more, since held to one line it
    would come out smaller than the claim; on a phone titles don't grow
    (`--heading-scale`), so it keeps its three. **From 900px the buttons and
