@@ -306,6 +306,19 @@ page frame used by *every* page) and `global.css` (the stylesheet loaded by
 own files.** If a shared file truly must change, follow Section 6 and prove no
 other page moved.
 
+### Featherboa: the choices you may change
+
+Featherboa (pull request #736, the site's next design) keeps a queue of
+questions in `SITE-FEATHERBOA-BUILD.md`, "The queue," and BVJ answers them at
+checkpoints. **An entry BVJ approved a whole section at a time is yours to
+change** (BVJ, 2026-12-01, a standing permission): section C (“Built as
+recommended”) or section D (“Settled by the build”), at Checkpoint A or
+Checkpoint B. Each such entry says so, as in “Approved at Checkpoint A (BVJ,
+2026-11-28; ‘Built as recommended’).” Your call stands in place of that
+approval; say what you want in a note in `STUDY-DESK-FIXES.md`, as your notes
+on Featherboa have been, naming the entry's Q number. An entry BVJ answered one
+by one, in section A or B, is still BVJ's to decide.
+
 ---
 
 ## 6. How to keep every other page safe (the golden rules)

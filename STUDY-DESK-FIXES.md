@@ -6244,10 +6244,10 @@ label stuff, it's still worth a discussion about improving the design.”
   Terms' words are BVJ's, so they change with BVJ at step SK5
   (`SITE-FEATHERBOA.md`). Status: open.
 
-**BDR's notes on Home, 2026-12-01** (E241 to E252; from BDR's use of
-Featherboa's preview, PR #736, carried here by BDR's Claude; the notes on
-Home that the pass above said were still to come). BDR's notes, word for
-word:
+**BDR's notes on Home, 2026-12-01** (E241 to E252, and BVJ's E253 for
+BDR; from BDR's use of Featherboa's preview, PR #736, carried here by
+BDR's Claude; the notes on Home that the pass above said were still to
+come). BDR's notes, word for word:
 
 > * I loved the thicker weight version of the font that you put in mockups. It should be what's used for "Introducing the Liberation & Inclusion Translation of the Christian Scriptures" or at least the title portion of it.
 > * That announcement is the real ta-da moment, but it's currently relegated to a left-side not-much-bigger-than-body-text.... blurb. It should be full width and confident.
@@ -6273,12 +6273,27 @@ size and 500).
 E243 are one problem seen three ways: the name is the page's news, and it
 is set far smaller than the two lines above it.
 
+**BDR may change what BVJ approved a section at a time** (BVJ,
+2026-12-01, a standing permission). In #736's queue
+(`SITE-FEATHERBOA-BUILD.md`, "The queue"), an entry BVJ approved with its
+whole section, section C (“Built as recommended”) or D (“Settled by the
+build”), at Checkpoint A or Checkpoint B, is BDR's to change: BDR's call
+stands in place of that approval. BVJ: “If those Q items were from
+Checkpoint B sections C or D, he is welcome to override them. That can be
+a standing permission,” and then “allow BDR to change anything from
+Checkpoint A section C or D as well.” An entry BVJ answered one by one,
+in section A or B, is still BVJ's. Of the entries below, Q164 (E245) is
+Checkpoint A's section C; Q162 (E243) and Q163 (E246) are its section B.
+
 - **E241, rough: the name wants Fraunces's heavier weight.** BDR,
   2026-12-01. As built, "Introducing the Liberation & Inclusion
   Translation of the Christian Scriptures" (`.home-name`, the page's h1)
   is Fraunces at 500, the Heading size (28px). BDR liked the heavier
   weight in BDR's mockups, for the whole line or at least the name in it.
-  Status: open.
+  **Back to BDR** (BVJ, 2026-12-01): BDR's Claude, please add which
+  mockups these are and the weight of Fraunces they set the name in (a
+  number, such as 600 or 700). BVJ's side can't open them, and the entry
+  can't be built until it says. Status: open, for BDR.
 - **E242, rough: the name should be full width and confident.** BDR,
   2026-12-01. As built, from 820px the name, "A Bible that's FOR
   everyone," and the buttons share a left column (5 of 12 parts, 4 of 12
@@ -6296,14 +6311,21 @@ is set far smaller than the two lines above it.
   everyone,” in BVJ's capitals, as BVJ added it (the record's "The front
   page"; B's mockup had "for" in italics). The record also allows
   Fraunces's italic one large line on a front-door page, which is the
-  letter's first line today ("The faces"; "The dares," viii). Status:
-  open, for BVJ.
+  letter's first line today ("The faces"; "The dares," viii). **Going
+  ahead** (BVJ, 2026-12-01): “A Bible that's *for* everyone,” “but not
+  changing the font from what's around it other than italics. Not all
+  caps.” So "for" is set in italics in the line's own face, size, and
+  weight, and the capitals go. For #736 to build. Status: open.
 - **E245, wish: the sample's footnote letters change the sample's note.**
   BDR, 2026-12-01, granting that “an argument could be made against
   that.” As built, Home's John 1:1–5 is a picture of reading with none of
   the Read page's tools, and a footnote letter goes to its note on
   /john-1/ (Q164, approved at Checkpoint A). The note beside it is always
-  footnote a, “Conversation.” Status: open, for BVJ.
+  footnote a, “Conversation.” **Going ahead** (BVJ, 2026-12-01: “Approve
+  Q164”): a footnote letter in Home's John 1:1–5 shows its own note in
+  the card beside the text, in place of going to /john-1/. Q164 is
+  Checkpoint A's section C, so it is one BDR may change in any case
+  (above). For #736 to build. Status: open.
 - **E246, rough: the sample note stops abruptly.** BDR, 2026-12-01: it
   should end in an ellipsis. As built, the note is whole and scrolls
   inside its card, cut off at the card's foot (`.home-fn__body`, at most
@@ -6325,8 +6347,8 @@ is set far smaller than the two lines above it.
   words sit on one line while salvation's and righteousness's stack. BDR
   asks for "Traditionally" above "In the LIT" in every pair. Status: open.
 - **E249, wording: the three panels' titles should be kindred.** BDR,
-  2026-12-01. As built: “What if I'd rather read on my phone?,” “What if
-  I'm more of an auditory learner?,” and “Study.” The two questions are
+  2026-12-01. As built: “What if I'd rather read on my phone?” “What if
+  I'm more of an auditory learner?” and “Study.” The two questions are
   the old page's; “Study” is new (Q165). BDR: all questions, all single
   words, or something else, as long as they match. Status: open, for BVJ.
 - **E250, rough: Study before the podcast.** BDR, 2026-12-01. As built,
@@ -6357,7 +6379,17 @@ is set far smaller than the two lines above it.
     It is offered from the bookmark's window now (80a4e5df).
   The ask: before a feature counts as done, a check of how a reader would
   find it, and a pass over what #736 builds with that question, these as
-  its first list. Status: open, for BVJ.
+  its first list. **Going ahead** (BVJ, 2026-12-01: “E252 sounds good”):
+  both, the check and the pass. For #736 to do. Status: open.
+- **E253, wording, for BDR: /apps says “No account.”** BVJ, 2026-12-01:
+  the copy in /apps's “Humane by design” section needs updating for
+  Featherboa, since it's going to have accounts. As built
+  (`src/content/apps-sections/humane.json`, the same on main and #736):
+  “No ads. No account. No one watching.” Its first paragraph begins
+  “Open the app to start reading: no sign-up, no email, nothing to
+  create,” and says a reader's notes sync “using your Apple or Google
+  account.” /apps is BDR's area, so the new words are BDR's. Status: open,
+  for BDR.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
