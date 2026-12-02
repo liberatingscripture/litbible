@@ -432,7 +432,9 @@ test("the feedback invitation names the stage and opens the contact form about t
   assert.equal(feedbackLabel("  "), "Send feedback", "spaces are no stage, as the badge reads them");
   assert.equal(feedbackLabel("preview"), "Send feedback on the preview");
   assert.ok(FEEDBACK_HREF.startsWith(CONTACT_HREF));
-  assert.equal(new URL(FEEDBACK_HREF, "https://litbible.net").searchParams.get("about"), "study-desk");
+  assert.equal(new URL(FEEDBACK_HREF).searchParams.get("about"), "study-desk");
+  // A preview's copy of the form can't send: the form's Worker is litbible.net's alone.
+  assert.equal(new URL(FEEDBACK_HREF).origin, "https://litbible.net", "a tester on a preview reaches the form that sends");
 });
 
 /* ── The Sheets tour (E63) ── */

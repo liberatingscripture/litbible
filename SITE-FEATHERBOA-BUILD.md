@@ -862,7 +862,9 @@ passages on a sheet, waits for Version 2 (BVJ,
   the short friends list (Claude docs outside the repo, not repo files)
   describe today's screens, so they are rewritten for the new ones after
   the build, as proposal 21 counted among its costs (the docs audit of
-  2026-11-29, A6).
+  2026-11-29, A6). **Early, not right before the merge** (BVJ, 2026-12-02:
+  “I'll have the testers use the cloudflare previews”): `STUDY-DESK.md`'s
+  Phase 6, "Before launch," has the item and what the lists must say.
 - **The queue to BVJ.**
 - **BDR's notes, word for word** (BVJ passed them on, 2026-11-29, to be
   addressed here):

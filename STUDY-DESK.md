@@ -6640,7 +6640,10 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
    2026-11-09). The launch is not one step.
    1. **Invite-only preview, before launch.** The trusted readers below
       (`?desk=on`) test it. The Notebook carries the label **“preview”**
-      while it lasts.
+      while it lasts. **The testers use Featherboa's Cloudflare preview**
+      (BVJ, 2026-12-02, "Before launch"), where Study is on for every
+      computer with no `?desk=on`, and its badge already reads “Beta,” as
+      the merge will publish it.
    2. **Public beta, the launch.** The stamp stops requiring the preview
       (the "At launch" list below) and every computer gets the desk, and
       the label changes from “preview” to **“beta”**. **The public beta
@@ -6698,7 +6701,32 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
    the Notebook's Settings tab (replacing "Tell us what's missing"), and the
    help page's "Send feedback" section. It opens in a new tab.
 
-   **Before launch**
+   **Before launch** (compared with Featherboa's launch list at BVJ's
+   direction, 2026-12-02, and what it was missing added: “Update Study Desk
+   phase 6 with anything it still needs from the Launch List. The one
+   difference is that the full tester checklist and the friend tester
+   checklist can come early because I'll have the testers use the cloudflare
+   previews.”)
+   - **The testers' two checklists, first.** The launch list had them right
+     before the merge, because a tester saw the live site until then. The
+     long one (“Study Desk Preview: Tester Checklist”) and the short one for
+     friends (“Study Desk Preview: What to Try”) are Claude docs outside the
+     repo, and both describe the screens before Featherboa, so a session
+     rewrites them for the new ones once BVJ's answers to Checkpoint B are on
+     the preview. What each has to say that it didn't:
+     - **The address** is the branch's own,
+       `https://claude-featherboa-build.litbible.pages.dev`, which each push
+       updates, and never one commit's: a browser keeps a Notebook for each
+       address. Study is on there for every computer, with nothing to switch
+       on; a phone or a tablet has the site without it.
+     - **What a tester keeps there stays there**, and litbible.net doesn't
+       see it. To bring it along after the merge, back it up on the preview
+       and restore it at litbible.net.
+     - **Reports** come through Study's “Send feedback on the beta” (the
+       sidebar's Help, the Notebook's menu, and the help page), which opens
+       litbible.net's own contact form from any address
+       (`FEEDBACK_HREF`, since 2026-12-02): a preview's copy of the form
+       can't send, because the form's Worker answers only at litbible.net.
    - **What's new names new site features** (BVJ, 2026-11-08). **Review
      the drafts; don't build it from scratch** (BVJ, 2026-11-28, at
      Featherboa's Checkpoint A, `SITE-FEATHERBOA-BUILD.md`, Q3): Featherboa
@@ -6707,9 +6735,10 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      New page"), and /release-notes keeps the text's changes. Its draft
      entries stay for now: the apps' (dated July 20, 2026, the day the site
      announced them; the stores' own date is BVJ's or BDR's) and the new
-     site's (dated the launch), with the Study entry Featherboa's Phase 13
-     drafts. This item is now to read them, reword or drop each, and confirm
-     the dates. What follows is the brief from before it was built. Today
+     site's (dated the launch, so February 10, 2027 until BVJ names the
+     merge's day), with the Study entry Featherboa's Phase 13 drafts. This
+     item is now to read them, reword or drop each, and confirm the dates.
+     What follows is the brief from before it was built. Today
      `/release-notes` and its feed record only changes to the text
      (`text_updated`, `footnote_added`, `glossary_updated` and the rest,
      drawn from the content diff), so the Study Desk, the Sheets or a new
@@ -6747,16 +6776,30 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
    - **Trusted readers first.** Phase 5 planned a round of trusted readers
      given `?desk=on` before release. Choose who and for how long; their
      reports go to `STUDY-DESK-FIXES.md` like BVJ's, through "Tell us
-     what's missing" (M12) or directly.
+     what's missing" (M12) or directly. **They read on the Cloudflare
+     preview** (BVJ, 2026-12-02, above), with the checklists.
    - **The rest of the real-device audit** (FA1-v): the Windows half is
      done (BA146 to BA153); a Mac with Safari, VoiceOver, two screens and a
-     touchscreen computer remain. It needs BVJ's own machines.
+     touchscreen computer remain. It needs BVJ's own machines. Featherboa
+     adds what its build couldn't check (`SITE-FEATHERBOA-BUILD.md`, "What
+     the build can't check"): an iPhone in Safari and an Android phone in
+     Chrome, a printed chapter and a printed sheet, a shared sheet projected
+     from a phone, and the five-reader test of the specimen. The preview
+     serves for all of them.
+   - **The install offer, in Chrome on BVJ's computer** (E225; headless
+     Chrome can't show it): on Home and on a chapter, the address bar shows
+     an install icon; installed, the window opens at Home and keeps every
+     page of the site inside it, with no bar saying a page is out of its
+     scope; neither a phone nor a tablet is offered it.
    - **BDR's review of what the website settled for the record format**
      (2026-11-10, at BVJ's direction): DI6-5 (a move no longer undoes a
      deletion, merge vectors version 7), the whole-sheet merge kept for
      version 1 (S12, Part 4), and GF8c-1's ceiling of 200 on a verse
      number. They bear on Phase 4's sync more than on the launch, but
-     settle them before the format is frozen for syncing.
+     settle them before the format is frozen for syncing (December 24,
+     tentatively). Two changes BVJ made since wait on BDR with them
+     (2026-12-01, `STUDY-DESK-FOR-THE-APPS.md`): a bookmark has no name, and
+     a collection's rule can match a highlight's color or a note's marker.
    - **Delete the hidden passage's branches** (N8; BVJ decided 2026-11-10
      not to include it, and the 2026-11-23 call dropped it from the website
      and both apps). **The code half of this item is done** (Phase 4's
@@ -6771,7 +6814,9 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      was ever written (the feature was never switched on), so there is
      nothing to migrate or keep.
    - **The announcement.** M12 decided on a line in the release notes and
-     the newsletter at launch (the newsletter is written in Brevo). Decide
+     the newsletter at launch (the newsletter is written in Brevo; the
+     release notes hold the text's changes alone, so the line is What's
+     New's Study entry, above). Decide
      whether the site's one announcement popover, now the apps' launch,
      changes to the Study Desk for a while; it never shows over scripture
      (`src/components/CLAUDE.md`), and a desk announcement would have to
@@ -6793,10 +6838,40 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      device, once `src/lib/news.mjs` holds an entry; it holds none, so
      nothing is kept yet, and `test/news.test.js` fails if an entry goes in
      before /privacy names the key. BVJ words that line in this phase.
+   - **The rest of /privacy's words, before the merge** (BVJ's; Featherboa's
+     Q382, Q385, and Q294, answered “yes” on 2026-12-01: step SK5 takes
+     them, and the policy's date moves once, with those words. If BVJ times
+     the merge before SK5, these are written without it):
+     - The Notebook's paragraph for a Study every computer has, a draft on
+       the branch (the preview's key is gone from it); the line on how
+       Study's panes are kept is BVJ's approved wording already (Q213, Q227).
+     - A line naming the launch window's cookie, `lit_launch_` and the
+       launch's name, which remembers that a reader closed the window; a test
+       fails if the launch's words go in before /privacy names it.
+     - The three keys of the Notebook's start (`lit-desk-panel`,
+       `lit-desk-min`, and `lit-desk-start`), said once to be removed, and
+       their lines dropped when `forgetStart`, which removes them, goes.
+     - Whether all of this is a material change, which moves the date and
+       says so at the top of the page for 30 days.
+   - **Tell BDR that litbible.net/license is ready** for both apps to link
+     (BDR, 2026-11-29: “We can point both apps to the new
+     litbible.net/license as soon as we need it”). It is live with the
+     merge; /read's old addresses for the terms forward to it, for installs
+     not yet updated.
    - **Optional housekeeping**: move this file's settled phases into an
      archive file (Audit 3's note; it is read only by grep), and give the
      README a short "The Study Desk" section (launch item 10 names the
      README).
+
+   **Right before the merge** (a session does these when BVJ says the day
+   is here)
+   - Merge `main` into the branch one last time, and run every check
+     (`SITE-FEATHERBOA-BUILD.md`, "Checks," "Every phase").
+   - The branch's last commit touches the release-notes skip file
+     (`src/data/release-notes-skip.md`), saying why: the merge changes a doc
+     in the chapters' folder, which starts the release-notes workflow, and a
+     design is not a change to the text.
+   - BVJ tags `main`'s last commit that has Read View ("At launch").
 
    **At launch** (Featherboa's merge, which by default opens the new site
    and the desk's public beta together, BVJ, 2026-11-30, that evening,
@@ -6809,7 +6884,13 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
    rule 11 in `src/scripts/desk/account/CLAUDE.md`, once "Before accounts
    open" above is done.)
    - **The new site and the desk go public**: Featherboa's merge, which
-     BVJ times.
+     BVJ times, with a merge commit, so each phase stays a unit for a later
+     bisect. Both are live once Cloudflare Pages has built `main`.
+   - **Expect a notice on the Collective's site's repository**
+     (`apps-mirror-notify.yml`): the merge changes mirrored /apps files,
+     which the Collective copies, and /privacy, which it reviews against its
+     own by hand.
+   - **The newsletter's line** (M12; BVJ writes it in Brevo).
    - **Accounts open** (rule 11, above), with the merge or after it.
    - **The desk's stage**: `DESK_STAGE` reads “beta” (the badge at the
      foot of Study's sidebar), or is emptied if no beta stage is left ("The

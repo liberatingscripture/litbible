@@ -22,7 +22,13 @@ export * from "./desk-reminder.mjs";
 
 export const HELP_HREF = "/study/help/";
 export const WAYS_HREF = "/study/help/#ways-to-keep";
-export const CONTACT_HREF = "/contact/";
+/**
+ * The contact form, at litbible.net whatever the page's own address: its
+ * Worker answers only there (workers/contact-form/wrangler.toml), so a
+ * Cloudflare preview's copy of the form can't send, and testers read on a
+ * preview (STUDY-DESK.md, Phase 6; BVJ, 2026-12-02).
+ */
+export const CONTACT_HREF = "https://litbible.net/contact/";
 /** The account pages. */
 export const ACCOUNT_HREF = "/account/";
 
