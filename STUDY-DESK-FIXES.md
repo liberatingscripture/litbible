@@ -6416,23 +6416,52 @@ Of the entries below, Q164 (E245) is Checkpoint A's section C; Q162
   reading face, Source Sans 3, at the Scripture size: the face the LIT's
   own text is set in ("The faces": Fraunces for headings, Source Sans 3
   for reading). BDR asks for those lines to be at least of a family with
-  the two above them. Status: open, for BVJ.
+  the two above them. (Q166, Checkpoint A's section C, so BDR's change was
+  tentatively approved; BVJ looked.) **Going ahead** (BVJ, 2026-12-01:
+  “This is the flourish rule again. We can adjust to be less "jarring" but
+  we keep the ability to have one flamboyant textual gesture per
+  non-scripture, non-legalese page. Use your pick.”): the first line stays
+  as it is, and the last four are Fraunces 300 at 26px, line height 1.3, as
+  drawn at the default size (the record's “Fraunces for headings” bends for
+  these four lines).
+  **The flourish rule, as BVJ says it** (2026-12-01, asked whether the
+  letter's first line stays in italics once "for" is italic too, E244):
+  “it's one textual flourish, which is more than just italics. The flourish
+  can be larger than the text around it and italics, or even Dark Green as
+  part of that. Just italics is just regular typeface indicating emphasis.
+  So, yes, keep it.” So "for" is emphasis and doesn't count, and the
+  letter's first line is Home's one flourish. This restates
+  `SITE-FEATHERBOA.md`, "The dares," viii, and "The faces" (one large
+  italic line on Home, About, and the 404 page), which #736 updates. For
+  #736 to build. Status: open.
 - **E248, rough: a word pair should always stack.** BDR, 2026-12-01. As
   built, a pair's two sides (`GlossaryPair.astro`, `glossary-pair.css`)
   sit side by side and wrap only when they don't fit, so faith's short
   words sit on one line while salvation's and righteousness's stack. BDR
-  asks for "Traditionally" above "In the LIT" in every pair. Status: open.
+  asks for "Traditionally" above "In the LIT" in every pair. **Going
+  ahead** (BVJ, 2026-12-01: “yes”), on Home; the glossary's entries stay as
+  they are. For #736 to build. Status: open.
 - **E249, wording: the three panels' titles should be kindred.** BDR,
   2026-12-01. As built: “What if I'd rather read on my phone?” “What if
   I'm more of an auditory learner?” and “Study.” The two questions are
   the old page's; “Study” is new (Q165). BDR: all questions, all single
-  words, or something else, as long as they match. Status: open, for BVJ.
+  words, or something else, as long as they match. **Going ahead** (BVJ,
+  2026-12-01: “yes”): all three are questions. **Study's words are open,
+  for BVJ**, who tried “What if I want to get nerdy?” “What if I'm *also* a
+  Bible nerd?” and “What if I want to take a closer look?” and said: “It's
+  not really about going "deeper" so much as a user engaging with it more
+  directly, using it for study or thinking carefully or preparing for
+  sermons or other ways they are going to share with others. It's the user
+  taking ownership alongside me.” Status: open.
 - **E250, rough: Study before the podcast.** BDR, 2026-12-01. As built,
-  the panels run apps, podcast, Study (Study only where it runs). Status:
-  open.
+  the panels run apps, podcast, Study (Study only where it runs). **Going
+  ahead** (BVJ, 2026-12-01: “I think yes. Did BDR question it?”; this note
+  is BDR's asking): apps, Study, podcast. For #736 to build. Status: open.
 - **E251, wording: “Read our Commitments.”** BDR, 2026-12-01. As built,
   the first question's link says “More about Commitments,” the old page's
-  words. Status: open.
+  words. **Going ahead** (BVJ, 2026-12-01: “your pick”): “Read the
+  Commitments,” since Home says “I,” not “we,” and it matches “Read the
+  articles.” For #736 to build. Status: open.
 - **E252, wish: a pass for discoverability.** BDR, 2026-12-01, after E246:
   “I think that's a common issue with his Claude's design discretion: it
   drafts functionality with insufficient consideration for
