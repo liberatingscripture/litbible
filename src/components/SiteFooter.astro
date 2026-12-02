@@ -7,11 +7,12 @@ import SblgntCredits from "./SblgntCredits.astro";
 /**
  * The footer (SITE-FEATHERBOA.md, "The phone and the footer"; HD-36, BS-24):
  * the four places' groups with the header's names (src/lib/places.mjs; Study
- * only on a computer with Study on, footer.css), then Search
- * (Q27), the What's New page, the colophon, Privacy, and the Terms of Use,
- * the brand marks (the social ones, then the apps' two: Apple and Android,
- * linking to the App Store and Google Play), and the newsletter. Every link works without JavaScript, and the phone's Menu
- * goes to #footer-nav without it.
+ * only on a computer with Study on, footer.css), the newsletter with the brand
+ * marks under it (the social ones, then the apps' two: Apple and Android,
+ * linking to the App Store and Google Play), and along the bottom Search
+ * (Q27), the What's New page, the colophon, Privacy, and the Terms of Use
+ * (Q397). Every link works without JavaScript, and the phone's Menu goes to
+ * #footer-nav without it.
  *
  * hideNewsletter: omit the Brevo subscribe form. Used on /unsubscribe, which
  * embeds its own Brevo form — Brevo markup requires fixed ids (sib-form,
@@ -63,47 +64,6 @@ const APPS = [
             </ul>
           </div>
         ))}
-      </div>
-
-      <ul class="footer-legal">
-        {[...FOOTER_PAGES, ...LEGAL].map((row) => (
-          <li><a href={row.href}>{row.label}</a></li>
-        ))}
-      </ul>
-
-      <div class="footer-marks">
-        <ul class="social-links" aria-label="Social media">
-          {SOCIAL.map((site) => (
-            <li>
-              <a
-                href={site.href}
-                aria-label={`Liberation and Inclusion Translation on ${site.name}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                  <path d={site.path}></path>
-                </svg>
-              </a>
-            </li>
-          ))}
-        </ul>
-        <ul class="social-links social-links--apps" aria-label="The LIT Bible app">
-          {APPS.map((app) => (
-            <li>
-              <a
-                href={app.href}
-                aria-label={app.label}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                  <path d={app.path}></path>
-                </svg>
-              </a>
-            </li>
-          ))}
-        </ul>
       </div>
     </nav>
 
@@ -236,7 +196,50 @@ const APPS = [
         </noscript>
       </section>
       )}
+
+      <div class="footer-marks">
+        <ul class="social-links" aria-label="Social media">
+          {SOCIAL.map((site) => (
+            <li>
+              <a
+                href={site.href}
+                aria-label={`Liberation and Inclusion Translation on ${site.name}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d={site.path}></path>
+                </svg>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <ul class="social-links social-links--apps" aria-label="The LIT Bible app">
+          {APPS.map((app) => (
+            <li>
+              <a
+                href={app.href}
+                aria-label={app.label}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d={app.path}></path>
+                </svg>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
+
+    <nav class="footer-last" aria-label="More pages">
+      <ul class="footer-legal">
+        {[...FOOTER_PAGES, ...LEGAL].map((row) => (
+          <li><a href={row.href}>{row.label}</a></li>
+        ))}
+      </ul>
+    </nav>
   </div>
 </footer>
 

@@ -2,10 +2,10 @@
    The footer (SiteFooter.astro; SITE-FEATHERBOA.md, "The phone and the
    footer"; HD-36, BS-24): the header's four places as groups under their
    names (src/lib/places.mjs), Study only on a computer with Study
-   on, then Privacy and the Terms of Use and the brand marks, with
-   the newsletter beside them on a computer and under them on anything
-   narrower. The newsletter's own rules and the license band under the
-   footer stay in global.css.
+   on, with the newsletter and the brand marks under it beside them on a
+   computer and under them on anything narrower, and the pages in no place
+   along the bottom (Q397). The newsletter's own rules and the license band
+   under the footer stay in global.css.
    ========================================================= */
 
 .site-footer {
@@ -14,7 +14,8 @@
   border-top: 1px solid var(--color-hairline);
 }
 
-/* One column: the groups, then the newsletter. On a computer, two. */
+/* One column: the groups, the newsletter and the marks, the last line. On a
+   computer, two over the line. */
 .footer-inner {
   box-sizing: border-box;
   display: grid;
@@ -32,9 +33,8 @@
   }
 }
 
-.footer-nav {
-  display: grid;
-  gap: var(--space-6);
+.footer-nav,
+.footer-last {
   font-family: var(--font-control);
   font-size: var(--size-label);
   line-height: var(--leading-label);
@@ -70,7 +70,7 @@
 
 .footer-group__rows,
 .footer-legal,
-.footer-nav .social-links {
+.footer-marks .social-links {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -82,17 +82,8 @@
   padding: var(--space-1) 0;
 }
 
-/* ---------- The pages in no place, and the brand marks ----------
-   Search, What's New, the colophon, Privacy, and the Terms of Use
-   (FOOTER_PAGES and LEGAL, src/lib/places.mjs). */
-
-.footer-legal {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-5);
-}
-
-/* The social marks and the apps' two share one row, the two groups set
+/* ---------- The brand marks ----------
+   The social marks and the apps' two share one row, the two groups set
    clearly apart (24px, where the marks are 8). */
 .footer-marks {
   display: flex;
@@ -102,13 +93,13 @@
 
 /* Each mark stands alone, named in its aria-label (queue Q17); the kit's
    plain level draws it. Its place and size are here. */
-.footer-nav .social-links {
+.footer-marks .social-links {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
 }
 
-.footer-nav .social-links a {
+.footer-marks .social-links a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -119,23 +110,24 @@
 }
 
 @media (pointer: coarse) {
-  .footer-nav .social-links a {
+  .footer-marks .social-links a {
     width: var(--target-touch);
     height: var(--target-touch);
   }
 }
 
-.footer-nav .social-links svg {
+.footer-marks .social-links svg {
   width: 20px;
   height: 20px;
   fill: currentColor;
 }
 
-/* ---------- The newsletter's column ---------- */
+/* ---------- The newsletter's column: the newsletter, then the marks ---------- */
 
 .footer-right {
   display: flex;
   flex-direction: column;
+  gap: var(--space-5);
   min-width: 0;
 }
 
@@ -150,6 +142,20 @@
 
 .footer-newsletter__input {
   width: 0;
+}
+
+/* ---------- The pages in no place, along the bottom ----------
+   Search, What's New, the colophon, Privacy, and the Terms of Use
+   (FOOTER_PAGES and LEGAL, src/lib/places.mjs). */
+
+.footer-last {
+  grid-column: 1 / -1;
+}
+
+.footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
 }
 
 @media (max-width: 699px) {

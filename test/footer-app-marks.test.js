@@ -40,6 +40,14 @@ test("the marks open in a new tab with noopener noreferrer, in their own list", 
   assert.ok(footer.indexOf('aria-label="Social media"') < footer.indexOf("social-links--apps"));
 });
 
+test("the marks are under the newsletter, and the line with Search comes last, in its own landmark (Q397)", () => {
+  const order = ['id="footer-nav"', 'class="footer-right"', 'class="footer-newsletter"', 'class="footer-marks"', '<nav class="footer-last" aria-label="More pages">', 'class="footer-legal"', "</footer>"].map((s) => footer.indexOf(s));
+  assert.ok(order.every((at, i) => at > 0 && (i === 0 || at > order[i - 1])), order.join(" "));
+  const column = footer.slice(order[1], order[4]);
+  assert.ok(column.lastIndexOf("</section>") < column.indexOf('class="footer-marks"'), "after the newsletter, and on /unsubscribe without it");
+  assert.match(css, /\.footer-last \{\s*grid-column: 1 \/ -1;\s*\}/);
+});
+
 test("the two lists share one row, set apart on the spacing scale", () => {
   const rule = css.match(/\.footer-marks \{([^}]*)\}/)[1];
   assert.match(rule, /display: flex/);
