@@ -88,8 +88,10 @@ From the root's project tree.
                      #   line under the header on a page read in parts (the
                      #   part in view, ‹ ›, the list, Back to top), whose
                      #   hosts are glossary-line (the glossary's, with its
-                     #   order switch) and about-line (About's sections;
-                     #   `src/components/CLAUDE.md`); glossary-selection,
+                     #   order switch) and about-line (About's sections),
+                     #   and contents-rail, which marks the part in view in
+                     #   the rail beside some pages
+                     #   (`src/components/CLAUDE.md`); glossary-selection,
                      #   its selection panel; panel-pieces, what every
                      #   panel is built from; keep-reading-place,
                      #   which holds the reader's line through a reflow;

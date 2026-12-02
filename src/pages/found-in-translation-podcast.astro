@@ -213,7 +213,10 @@ const coverImage = "/images/fit-cover.webp";
       class="fit-section fit-section--page fit-episodes"
       aria-labelledby="fit-all-episodes"
     >
-      <div class="fit-episodes__inner">
+      {/* On a computer the seasons' rail stands beside the episodes, from
+          the first season's heading down (PodcastEpisodesFlat.astro), so
+          this is the shell it stands in. */}
+      <div class="fit-episodes__inner rail-shell">
         <h2 id="fit-all-episodes" class="fit-episodes__kicker">All Episodes</h2>
         <PodcastEpisodesFlat />
       </div>

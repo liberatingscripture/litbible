@@ -24,6 +24,7 @@ const css = read("src/styles/pages/glossary.css");
 const pairSrc = read("src/components/GlossaryPair.astro") + read("src/components/GlossaryGreek.astro");
 const pairCss = read("src/styles/glossary-pair.css");
 const line = read("src/components/GlossaryLine.astro");
+const order = read("src/components/GlossaryOrder.astro");
 const lineJs = read("src/scripts/glossary-line.js");
 
 const dir = path.join(root, "src/content/glossary");
@@ -105,7 +106,7 @@ test("Where it appears: today's numbers, in the margin on a computer, under the 
   // where the window holds less (never past its 16px edge).
   const column = css.match(/@media screen and \(min-width: 1100px\)\s*\{\s*\.gloss-col\s*\{([\s\S]*?)\n  \}/);
   assert.ok(column, "the column's media block");
-  assert.match(column[1], /left: max\(\s*38px/);
+  assert.match(column[1], /left: calc\(\(1 - var\(--gloss-rail, 0\)\) \* max\(\s*38px/);
   assert.match(column[1], /100% - var\(--col-margin\) - var\(--reading-width\) - 16px/);
   assert.match(margin[1], /width: min\(\s*calc\(var\(--col-margin\) - var\(--space-5\)\),\s*calc\(100cqw - 32px/);
   assert.match(margin[1], /\.entry:has\(> \.entry-occ\)\s*\{[^}]*display: grid/);
@@ -126,13 +127,14 @@ test("the line: Learn / Glossary / the entry in view, ‹ ›, and the order swi
   assert.match(line, /data-line-current/);
   assert.match(line, /data-line-step="-1"/);
   assert.match(line, /data-line-step="1"/);
-  assert.match(line, /data-order="lit"/);
-  assert.match(line, /data-order="traditional"/);
+  assert.match(line, /<GlossaryOrder id="gloss-order-label" \/>/);
+  assert.match(order, /\{ key: "lit", label: "LIT word" \},\s*\{ key: "traditional", label: "Traditional word" \},/);
+  assert.match(order, /data-order=\{key\}/);
   // Without JS the list still reaches every entry, and the switch waits hidden.
   assert.match(line, /<details class="line-list" name="place-line-lists" data-line-list>/, "the page's list shares the place's list's name, one open at a time (HD-40)");
-  assert.match(line, /data-gloss-order hidden/);
+  assert.match(order, /data-gloss-order hidden/);
   assert.match(line, /data-line-turn hidden/);
-  assert.match(lineJs, /orderBox\.hidden = false/);
+  assert.match(lineJs, /for \(const s of switches\) s\.hidden = false;/);
   assert.match(lineJs, /contentsLine\(/);
   // The line stays at the window's top as the page scrolls, under the
   // header while that shows (header.css, "The header that comes back").

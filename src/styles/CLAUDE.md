@@ -499,7 +499,10 @@
   placement (the margin gives way first, then the column centers), as
   articles do from 1100px, since nothing is drawn in their margin yet.
   **The glossary takes the chapter's rule** (`pages/glossary.css`), because
-  "Where it appears" is drawn in its margin. `openingColumn` and
+  "Where it appears" is drawn in its margin; from 1200px its rail of entries
+  stands in the quiet side, and the text where the rule puts it
+  (`src/components/CLAUDE.md`, "The rail of what is on the page").
+  `openingColumn` and
   `FIRST_PAINT.computer` (`desk-margin.mjs`) restate the chapter's rule for the pre-paint script, which asks
   `matchMedia` the same query; `test/desk-margin.test.js` holds them to it.
 - **A phone's text has 24px at each side** (SZ-18; `SITE-FEATHERBOA.md`,
@@ -736,13 +739,14 @@
   `desk/dom.js`; `display-tray.mjs` draws its own), decorative and drawn on
   the chosen one alone; the others keep its room, so choosing moves
   nothing. The tray's Line spacing and Theme, a collection's order, the
-  Greek's Dictionary, a phone's "What to share," and a search's "English |
-  Greek" (`src/lib/search-language.mjs`) are drawn so. A host
+  Greek's Dictionary, a phone's "What to share," a search's "English |
+  Greek" (`src/lib/search-language.mjs`), and the glossary's "Order by"
+  (`GlossaryOrder.astro`) are drawn so. A host
   says only where its row sits, and where a line can't hold the names, a
   container query of the host's lays them one under another
   (`flex-direction: column; --segments-down: 1`), OpenDyslexic's sooner.
-  **Tabs keep the underline**, as do "Panes 1 2 3" (an outline as tall as
-  the title row meets its line) and the glossary's "Order by" (queue Q422).
+  **Tabs keep the underline**, as does "Panes 1 2 3" (an outline as tall as
+  the title row meets its line; queue Q422).
 - **A link that stands alone ends in an arrow, `.kit-go`** (BVJ, 2026-12-01,
   Q396: "go with the best practice"): a link outside a sentence that goes
   somewhere, on a line of its own or after a label. The kit draws the arrow

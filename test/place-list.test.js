@@ -1,10 +1,10 @@
 // test/place-list.test.js
 //
-// The places' lists and About's rail (SITE-FEATHERBOA-BUILD.md, Phase 9f;
-// HD-38 to HD-45). On a page in Read, Learn, or About the place's name in the
-// line under the header lists the place's pages (PlaceList.astro,
-// src/scripts/place-list.js), and four of About's pages have a rail of
-// About's pages beside them from 1100px (PlaceRail.astro, place-rail.css).
+// The places' lists (SITE-FEATHERBOA-BUILD.md, Phase 9f; HD-38 to HD-41). On
+// a page in Read, Learn, or About the place's name in the line under the
+// header lists the place's pages (PlaceList.astro, src/scripts/place-list.js).
+// The rail beside some pages lists what is on the page since BVJ's Q305
+// (test/contents-rail.test.js).
 //
 // The first tests hold the components, Layout, and the stylesheets to the
 // record, since Astro doesn't run here; the middle ones drive place-list.js
@@ -108,64 +108,6 @@ test("the script imports nothing, so shared reader code takes nothing of Study's
   assert.doesNotMatch(script, /^\s*import\b/m);
   assert.doesNotMatch(script, /floatMenu|study-tabs|desk\//, "the contents line's <details>, never Study's floating menu");
 });
-
-test("About's rail: a navigation landmark named for the place, outside <main>, plain rows, no script (HD-42, HD-43)", () => {
-  const rail = markup("src/components/PlaceRail.astro");
-  assert.ok(rail.includes('<nav class="place-rail" aria-label={place.label} data-pagefind-ignore>'));
-  assert.ok(rail.includes("{place.rows.map((row) => ("), "all of the place's rows, in the menu's order");
-  assert.ok(rail.includes('<a class="kit-row" href={row.href} aria-current={row.key === where.row ? "page" : undefined}>{row.label}</a>'));
-  assert.doesNotMatch(rail, /kit-row--side|<script|<details|<h[1-6]/, "never the sidebar's look; no script, no fold, no heading");
-  const layout = read("src/layouts/Layout.astro");
-  assert.match(layout, /\{where\.rail \? \(\s*<div class="place-shell">\s*<PlaceRail where=\{where\} \/>\s*<main id="main-content" class="place-shell__page"/, "the rail, then <main>, so the skip link passes it");
-  assert.match(layout, /import "\.\.\/styles\/place-rail\.css";/);
-  const css = read("src/styles/place-rail.css");
-  assert.match(css, /^\.place-rail \{\s*display: none;\s*\}/m, "no rail under 1100px or on paper");
-  assert.match(css, /@media screen and \(min-width: 1100px\) \{\s*\.place-shell \{\s*display: grid;/);
-  assert.match(css, /minmax\(var\(--col-side\), 1fr\)\s*minmax\(0, var\(--place-page, var\(--col-text\)\)\)\s*minmax\(0, 1fr\)/, "the quiet side's 220, the page as wide as itself, the rest");
-  assert.match(css, /position: sticky;\s*top: calc\(var\(--header-shown\) \+ var\(--stuck-line\) \+ var\(--space-5\)\);/, "in view under the header and the line");
-  assert.match(css, /container: place-page \/ inline-size;/);
-});
-
-test("each rail page gives its own width, and Commitments' grid counts its room with its own numbers (HD-44, HD-45)", () => {
-  const pages = {
-    "src/styles/pages/about.css": "calc(60 * var(--ch) * var(--reading-scale, 1) + 2 * var(--space-5))",
-    "src/styles/pages/license.css": "calc(65 * var(--ch) * var(--reading-scale, 1) + 2 * var(--space-5))",
-    "src/styles/pages/translation-commitments.css": "1120px",
-    "src/styles/pages/liberating-scripture-collective.css": "calc(72 * var(--ch) * var(--reading-scale, 1) + 2 * var(--space-5))",
-  };
-  for (const [rel, width] of Object.entries(pages)) {
-    assert.ok(read(rel).includes(`.place-shell {\n  --place-page: ${width};\n}`), rel);
-  }
-  // The widths are the pages' own columns.
-  assert.match(read("src/styles/pages/about.css"), /\.about-body \{\s*max-width: calc\(60 \* var\(--ch\)\);/);
-  assert.match(read("src/styles/pages/license.css"), /\.license-page__inner \{\s*max-width: calc\(65 \* var\(--ch\)\);/);
-  assert.match(read("src/styles/pages/translation-commitments.css"), /\.tc-grid \{\s*max-width: 1120px;/);
-  assert.match(read("src/styles/pages/liberating-scripture-collective.css"), /\.lsc-hero,\s*\.lsc-content \{\s*max-width: calc\(72 \* var\(--ch\)\);/);
-  // Commitments' grid fills the window up to 1120, which the rail takes
-  // room from, so its window's steps and its room's are the same numbers,
-  // with the same rules.
-  const css = read("src/styles/pages/translation-commitments.css");
-  const body = (at) => css.slice(css.indexOf("{", at) + 1, closing(css, css.indexOf("{", at))).replace(/\s+/g, " ").trim();
-  const media = [...css.matchAll(/@media \(max-width: (\d+)px\)/g)].map((m) => [m[1], body(m.index)]);
-  const room = [...css.matchAll(/@container place-page \(max-width: (\d+)px\)/g)].map((m) => [m[1], body(m.index)]);
-  assert.deepEqual(room, media, "every window step of Commitments' has its room's twin");
-  // The Collective's moving row lies inside its essay column, which the
-  // rail leaves whole, so its steps keep counting the window: twins
-  // counting its room gave it a tablet's cards on every computer.
-  const lsc = read("src/styles/pages/liberating-scripture-collective.css");
-  assert.match(lsc, /\.lsc-breakout \{\s*width: 100%;/, "the breakout is its column's width");
-  assert.doesNotMatch(lsc, /@container/, "the Collective has no twins");
-});
-
-/** The index of the brace that closes the one at `open`. */
-function closing(text, open) {
-  let depth = 0;
-  for (let i = open; i < text.length; i++) {
-    if (text[i] === "{") depth++;
-    else if (text[i] === "}" && --depth === 0) return i;
-  }
-  return text.length;
-}
 
 // ── The script ─────────────────────────────────────────────────────────
 
@@ -356,7 +298,6 @@ const INPUTS = [
   "src/layouts/Layout.astro",
   "src/components/PlaceLine.astro",
   "src/components/PlaceList.astro",
-  "src/components/PlaceRail.astro",
   "src/components/AboutLine.astro",
   "src/components/GlossaryLine.astro",
 ];
@@ -388,25 +329,6 @@ const rowsIn = (html) =>
     current: m[2] ?? null,
     label: m[3],
   }));
-
-test("built: About's rail is on The LIT, Commitments, License, and The Collective, and no other page (HD-42)", (t) => {
-  const why = noBuild();
-  if (why) return t.skip(why);
-  const railed = [];
-  for (const file of builtPages()) {
-    const html = readFileSync(join(dist, file), "utf8");
-    const path = pathOf(file);
-    const rail = /<nav class="place-rail" aria-label="About"/.test(html);
-    if (rail) railed.push(path);
-    if (!rail) continue;
-    const nav = html.slice(html.indexOf('<nav class="place-rail"'), html.indexOf("</nav>", html.indexOf('<nav class="place-rail"')));
-    const about = placeBy("about");
-    const where = placeOf(path);
-    assert.deepEqual(rowsIn(nav), about.rows.map((row) => ({ href: row.href, current: row.key === where.row ? "page" : null, label: row.label })), `${path}: the rail's rows`);
-    assert.ok(html.indexOf('<nav class="place-rail"') < html.indexOf('<main id="main-content"'), `${path}: the rail comes before <main>`);
-  }
-  assert.deepEqual(railed.sort(), ["/about/", "/liberating-scripture-collective/", "/license/", "/translation-commitments/"]);
-});
 
 test("built: every line in Learn and About lists the place's pages, the header menu's rows in its order (HD-38, HD-39)", (t) => {
   const why = noBuild();

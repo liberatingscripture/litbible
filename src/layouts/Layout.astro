@@ -3,12 +3,10 @@ import "../styles/tokens.css";
 import "../styles/global.css";
 import "../styles/kit.css";
 import "../styles/header.css";
-import "../styles/place-rail.css";
 import "../styles/footer.css";
 import "../styles/print.css";
 import SiteHeader from "../components/SiteHeader.astro";
 import PlaceLine from "../components/PlaceLine.astro";
-import PlaceRail from "../components/PlaceRail.astro";
 import PassagePicker from "../components/PassagePicker.astro";
 import { placeOf } from "../lib/places.mjs";
 import sourceSansLatinUrl from "@fontsource-variable/source-sans-3/files/source-sans-3-latin-wght-normal.woff2";
@@ -349,13 +347,14 @@ const deskChapter = deskPanel && deskSurface === READING_SURFACES[0].kind;
       startScrollFade();
     </script>
 
-    {/* About's rail (PlaceRail.astro; HD-42): beside four of About's pages,
-        from 1100px, outside <main>, so the skip link passes it and Pagefind
-        doesn't index it. place-rail.css lays the shell out. */}
-    {where.rail ? (
-      <div class="place-shell">
-        <PlaceRail where={where} />
-        <main id="main-content" class="place-shell__page" data-pagefind-body={pagefindIndex ? true : undefined}>
+    {/* The rail of what is on the page (ContentsRail.astro; BVJ, 2026-12-01,
+        Q305), on a page that gives one: outside <main>, so the skip link
+        passes it and Pagefind doesn't index it. contents-rail.css lays the
+        shell out. */}
+    {Astro.slots.has("rail") ? (
+      <div class="rail-shell">
+        <slot name="rail" />
+        <main id="main-content" class="rail-shell__page" data-pagefind-body={pagefindIndex ? true : undefined}>
           <slot />
         </main>
       </div>

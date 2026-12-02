@@ -1,6 +1,8 @@
 ---
 import { getCollection, render } from "astro:content";
 import Layout from "../layouts/Layout.astro";
+import ContentsRail from "../components/ContentsRail.astro";
+import GlossaryOrder from "../components/GlossaryOrder.astro";
 import Icon from "../components/Icon.astro";
 import { BOOK_ORDER, bookKeyToLabel } from "../data/books.js";
 import { linkRefs } from "../lib/scripture-refs-data.mjs";
@@ -209,10 +211,30 @@ const entries = await Promise.all(
       ]
     })} />
   </Fragment>
+  {/* On a computer, every entry by name at the page's left, under the switch
+      that orders them (BVJ, 2026-12-01, Q305: “it should include the toggle
+      for arranging by traditional or LIT term, like on Site 2.0”). The lists
+      are the line's own ("Glossary ▾," GlossaryLine.astro), and
+      glossary-line.js keeps the two, and the switches, alike. */}
+  <ContentsRail
+    slot="rail"
+    label="On this page"
+    lists={[
+      { key: "lit", label: "Entries by the LIT word", parts: byLit.map((e) => ({ id: e.data.id, label: e.data.litMenu })) },
+      {
+        key: "traditional",
+        label: "Entries by the traditional word",
+        hidden: true,
+        parts: byTraditional.map((e) => ({ id: e.data.id, label: e.data.menuTraditional ?? e.data.traditional })),
+      },
+    ]}
+  >
+    <GlossaryOrder id="gloss-rail-order-label" />
+  </ContentsRail>
   <div class="glossary-page">
     {/* The page's opening: BVJ's words, in the reading column. The line under
         the header ("Learn / Glossary ▾ / trust"; GlossaryLine.astro) holds the
-        list of entries and the order switch. */}
+        list of entries and the order switch too. */}
     <section class="glossary-hero" aria-labelledby="glossary-title">
       <div class="gloss-col">
         <h1 id="glossary-title" class="glossary-title">Glossary</h1>

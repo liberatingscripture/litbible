@@ -31,6 +31,23 @@
 export const IN_VIEW = 0.33;
 
 /**
+ * Which of a page's parts is in view: the last whose heading has reached the
+ * upper third of the window, or -1 above the first. The rail's rule too
+ * (contents-rail.js), so the line and the rail never name two.
+ *
+ * @param {Element[]} headings in the page's order
+ * @param {Window} [win]
+ */
+export function partInView(headings, win = window) {
+  const edge = win.innerHeight * IN_VIEW;
+  let at = -1;
+  headings.forEach((h, i) => {
+    if (h.getBoundingClientRect().top <= edge) at = i;
+  });
+  return at;
+}
+
+/**
  * Wires one contents line.
  *
  * @param {{
@@ -60,20 +77,9 @@ export function contentsLine({ line, headings, name, top = null, title = null, d
   // ---- the part in view ----
   let shown = -1;
 
-  /** The last part whose heading has reached the upper third of the window;
-   *  none above the first. */
-  const inView = (list) => {
-    const edge = win.innerHeight * IN_VIEW;
-    let at = -1;
-    list.forEach((h, i) => {
-      if (h.getBoundingClientRect().top <= edge) at = i;
-    });
-    return at;
-  };
-
   const update = () => {
     const list = headings();
-    shown = inView(list);
+    shown = partInView(list, win);
     const heading = shown >= 0 ? list[shown] : null;
     const words = heading ? name(heading) || "" : "";
     current.textContent = words;

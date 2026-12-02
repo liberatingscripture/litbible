@@ -443,8 +443,8 @@ the reading page, and the Study Desk, in place of rules repeated in
   and checked: the Display tray's Line spacing and Theme, a collection's
   order, the Greek's Dictionary, and a phone's "What to share." "Panes 1 2
   3" keeps the underline, since an outline as tall as the title row would
-  meet its line, and the glossary's "Order by" keeps it until BVJ says
-  (queue Q422).
+  meet its line (queue Q422). The glossary's "Order by" is the outlined row
+  since it stands in the page's rail too (Q305; "The rails").
 
 ### A link that stands alone
 
@@ -1485,7 +1485,10 @@ and book introductions take the reading page's column, margin, and faces.
 Claude recommended it with ten adjustments, and BVJ took them all (“Yes,
 1–10”). Site 2.0's choices (the glossary's list of entries in a left
 column, an article's picture edge to edge, an introduction's headings
-beside the text) were the other option and are not taken.
+beside the text) were the other option and are not taken. **Amended** (BVJ,
+2026-12-01; Q305): the first of them is taken after all, on a computer, the
+switch that orders the entries included (“like on Site 2.0”; "The rails,"
+under "Four places: the header").
 
 ### The glossary page
 
@@ -1501,7 +1504,8 @@ beside the text) were the other option and are not taken.
   today's styling ("in bold… In italics… Underlined…"), so Claude drafts a
   replacement for BVJ to approve or rewrite (Open, below).
 - **Both orders stay**, by the LIT word or by the traditional word, as a
-  switch at the top of the "Glossary ▾" list; the page follows it.
+  switch at the top of the "Glossary ▾" list; the page follows it. Since
+  2026-12-01 (Q305) the switch is at the top of the page's rail too.
 - **The copy-link button stays** beside each entry's pair, as today.
 
 ### An entry
@@ -1651,8 +1655,8 @@ New page), and took the answers (“2, yes / 3, yes … / 5, yes”).
   changes, so no page gathers Learn's or About's pages for the word to lead
   to. (Amended 2026-11-29: still no such page, but on a page in Learn or
   About the place's name in the line under the header lists the place's
-  pages, and four of About's pages have a rail of them; "The line under
-  the header," "The places' lists and About's rail.") **Study's rows are the Study sidebar's places**: Scripture, Notebook,
+  pages; "The line under the header," "The places' lists and the rails.")
+  **Study's rows are the Study sidebar's places**: Scripture, Notebook,
   Sheets, and Collections ("Study and its places"). So the decisions that
   assumed a Study menu hold: "New" beside a Study feature and "Take the
   tour" for a first-time visitor ("Nothing interrupts the reader"), and
@@ -1693,7 +1697,7 @@ New page), and took the answers (“2, yes / 3, yes … / 5, yes”).
 - **A page in no menu marks no place**: Privacy, the Terms of Use, the
   account pages, and the 404 page.
 
-#### The places' lists and About's rail (decided 2026-11-29)
+#### The places' lists and the rails (decided 2026-11-29; the rails' contents 2026-12-01)
 
 BVJ asked whether Study's side panel and places would suit the rest of the
 site: “What if we did the same thing with ‘Learn’ as a single frame with a
@@ -1742,22 +1746,39 @@ at all) were not taken.
   /read's line says “Read ▾ / Scripture,” /apps' “Read ▾ / Apps,” and Release
   Notes' “Read ▾ / Release Notes,” listing Read's three; a chapter's and an
   introduction's keep their picker.
-- **About's four pages that are read through have a rail of About's
-  pages**: The LIT (/about), Commitments, License, and The Collective, on
-  a computer (from 1100px, as the reading page's quiet side begins there).
-  It is the reading page's 220 quiet side at the left of the page: plain
-  links in the controls' face, the page's own marked as a menu's row is
-  marked (not with the sidebar's tint and green bar, which stay Study's),
-  staying in view under the header and the line as the reader scrolls. It
-  lists all of About's pages, as the menu does. Narrower than 1100px there
-  is no rail, and the line's "About ▾" is the way to the same pages. It
-  never folds, holds nothing of the reader's, and remembers nothing.
-- **The rail adds navigation and changes no words.** Each of the four
-  pages keeps its text, its headings, and its approved layout (/about's
-  essay and its contents line, Commitments' grid, the Collective's moving
-  row, License's column); the page's own content sits in what is left
-  beside the rail, centered in the window wherever there is room for
-  that.
+- **The rails: a page's contents** (BVJ, 2026-12-01, Q305: “I think the
+  rail should show the page's contents, not the other pages under About. I
+  know that's changing a decision. Commitments probably doesn't need one.
+  Podcast page should get one for seasons nave that starts where the episode
+  cards start. It would replace the line of seasons links that's there right
+  now. LIT needs one. License doesn't. The Collective doesn't. Release notes,
+  support, and contact don't. Glossary needs one, and it should include the
+  toggle for arranging by traditional or LIT term, like on Site 2.0.”). **This
+  reverses the rail decided here on 2026-11-29**: About's pages, beside The
+  LIT, Commitments, License, and The Collective (HD-42 to HD-45; Phase 9f).
+  The line's "About ▾" lists them, on all of About's pages and at every
+  width. As built:
+  - **The LIT** lists its four sections and, a step in, the parts of each, in
+    their headings' own words, from 1100px. The line still lists the four.
+  - **The podcast page** lists its seasons beside the episode cards, from
+    1100px, the first level with the first season's heading. The row of
+    seasons and each season's “↑ All seasons” are the way in a narrower
+    window alone, and “All Episodes” stands over the cards.
+  - **The glossary** lists its entries under the switch that orders them,
+    which stays as the list scrolls under it, from 1200px (1320 in
+    OpenDyslexic at Extra large, whose column is wider): it stands in the
+    quiet side, and the text and "Where it appears" where they stood. The
+    switch is the kit's outlined row ("Choosing between look-alikes"), here
+    and in the line's list, the two always alike, and changing the order
+    leaves the entry being read where it is in the window.
+  - **They look as the rail did**: plain links in the controls' face, in the
+    reading page's 220 at the page's left, staying in view under the header
+    and the line; the part in view is marked as a menu marks its page (never
+    with the sidebar's tint and green bar), and is the one the line names.
+    Where the window is shorter than the rail its rows scroll, fading where
+    they are cut off, and a wheel past their ends scrolls the page. A rail
+    never folds, holds nothing of the reader's, and remembers nothing, and no
+    page's words or layout changed for it.
 
 ### Names
 
@@ -1767,8 +1788,8 @@ at all) were not taken.
   below).
 - **The apps' page is Read's** (BVJ, 2026-12-01: “The apps page should be
   under Read in the nav menus”), the apps being another way to read the
-  LIT. On /apps the header's Read is marked, and About's menu, its line's
-  list, and its rail list the rest. Built (bf09f2de).
+  LIT. On /apps the header's Read is marked, and About's menu and its line's
+  list have the rest. Built (bf09f2de).
 - **So is Release Notes** (BVJ, 2026-12-02, in Read's menu, above). It was
   in both Read's groups (the menu sheet's and the footer's) and About's
   until 2026-12-01 (BVJ: “Release notes is under both Read and About in the
@@ -3146,7 +3167,8 @@ Decided later, outside a checkpoint:
   Fable's recommendation,” “other than the part about waiting until after
   launch”; “I'd rather only build it once”). The decision, its reasons,
   and what it amends are in "Four places: the header," "The places' lists
-  and About's rail."
+  and the rails," with what BVJ changed on 2026-12-01 (Q305): a rail lists
+  what is on its page.
 - **The Read page's line: ‹ › after the picker, and Search over the text**
   (BVJ, 2026-11-29: “I think the previous/next chevrons should be on the
   left, sitting to the right of The book and chapter dropdown picker,”

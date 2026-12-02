@@ -35,7 +35,6 @@ const NO_FADE = {
   ".desk-stab__main": COLUMN,
   ".desk-ws__panes": COLUMN,
   ".nbhelp__toc": COLUMN,
-  ".place-rail": COLUMN,
   ".present-screen": COLUMN,
   ".article__body pre": WIDE,
   ".card-carousel__track": WIDE,

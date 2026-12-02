@@ -318,6 +318,33 @@
   margin: 0 auto;
 }
 
+/* On a computer the seasons are a rail beside the episodes
+   (src/styles/contents-rail.css; BVJ, 2026-12-01, Q305), its first row's
+   words level with the first season's heading, in place of the row of
+   seasons and of each season's way back to that row. The heading stands over
+   the cards. */
+@media screen and (min-width: 1100px) {
+  html {
+    --rail: flex;
+    --rail-shell: grid;
+    --rail-page: 1000px;
+    --rail-top: calc(-1 * var(--space-1));
+  }
+
+  .fit-episodes__inner {
+    max-width: none;
+  }
+
+  .fit-episodes__kicker {
+    grid-column: 2;
+  }
+
+  .fit-episodes .fit-season-nav-wrap,
+  .fit-episodes .fit-season-top {
+    display: none;
+  }
+}
+
 .fit-episodes__kicker {
   margin: 0 0 var(--space-5);
   text-align: center;
@@ -477,6 +504,9 @@
   margin: 0 0 var(--space-5);
   padding-bottom: var(--space-2);
   border-bottom: 1px solid var(--color-hairline);
+  /* A season's row or chip lands it this far below the header, level with
+     the rail's first row. */
+  scroll-margin-top: var(--space-5);
 }
 
 .fit-season-top {

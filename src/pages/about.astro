@@ -1,9 +1,11 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import ContentsRail from "../components/ContentsRail.astro";
 import Icon from "../components/Icon.astro";
 // The line under the header and Back to top (AboutLine.astro).
 import "../styles/contents-line.css";
 import "../styles/pages/about.css";
+import { ABOUT_CONTENTS } from "../lib/about-contents.mjs";
 import { scanDraftChapters } from "../lib/draft-chapters.mjs";
 import { joinList, unfinishedTexts } from "../lib/chapter-nav.mjs";
 
@@ -41,6 +43,7 @@ const unfinishedList = joinList(unfinished);
       }
     })} />
   </Fragment>
+  <ContentsRail slot="rail" label="On this page" lists={[{ parts: ABOUT_CONTENTS }]} />
   <article class="about-page">
     {/* HERO: question + short answer + arc */}
     <header class="about-hero" id="top">

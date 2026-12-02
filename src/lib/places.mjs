@@ -28,9 +28,9 @@
 // - On a page in Read, Learn, or About the line under the header lists the
 //   place's pages from its name, the header menu's rows in its order (HD-38,
 //   HD-39; PlaceList.astro), but on a chapter or an introduction, whose
-//   place line opens the passage picker. Four of About's pages have a rail
-//   of About's pages beside them on a computer (HD-42; PlaceRail.astro).
-//   Neither has a list of its own: both read the place's `rows`.
+//   place line opens the passage picker. It has no list of its own: it
+//   reads the place's `rows`. (The rail beside some pages lists what is on
+//   the page, ContentsRail.astro, and is nothing of the place's.)
 
 import { BOOKS } from "../data/books.js";
 
@@ -49,7 +49,6 @@ export const STUDY_HREF = "/study/";
  * @property {string} label
  * @property {string} href
  * @property {boolean} [separate] set apart from the rows above by a line
- * @property {boolean} [rail] its page has About's rail beside it, from 1100px
  */
 
 /**
@@ -78,8 +77,7 @@ function deepFreeze(value) {
  * The four places, in the header's order, each a menu of its rows there.
  * Each: `key`, `label`, `study` (shown only where Study runs, on a
  * computer), and `rows`, each `{ key, label, href }`, with `separate` for a
- * row set apart by a line and `rail` for one whose page has About's rail
- * beside it (HD-42).
+ * row set apart by a line.
  * @type {readonly Place[]}
  */
 export const PLACES = deepFreeze([
@@ -117,10 +115,10 @@ export const PLACES = deepFreeze([
     key: "about",
     label: "About",
     rows: [
-      { key: "lit", label: "The LIT", href: "/about", rail: true },
-      { key: "commitments", label: "Commitments", href: "/translation-commitments", rail: true },
-      { key: "license", label: "License", href: LICENSE_HREF, rail: true },
-      { key: "collective", label: "The Collective", href: "/liberating-scripture-collective", rail: true },
+      { key: "lit", label: "The LIT", href: "/about" },
+      { key: "commitments", label: "Commitments", href: "/translation-commitments" },
+      { key: "license", label: "License", href: LICENSE_HREF },
+      { key: "collective", label: "The Collective", href: "/liberating-scripture-collective" },
       { key: "support", label: "Support", href: "/support" },
       { key: "contact", label: "Contact", href: "/contact" },
     ],
@@ -252,9 +250,6 @@ export function rowOf(placeKey, rowKey) {
  *   or a page inside one; HD-38). A chapter's place line opens the passage
  *   picker, Study's pages have no line, and a page in no place has no place
  *   to list;
- * - `rail`: whether About's rail stands beside the page (The LIT,
- *   Commitments, License, and The Collective, and no page inside them;
- *   HD-42);
  * - `readPage`: a chapter, an introduction, Read View, or /read, the Read
  *   page with the books (BVJ, Q169), which have no header magnifier (HD-13):
  *   their search is the place line's;
@@ -263,14 +258,13 @@ export function rowOf(placeKey, rowKey) {
  * @param {string} path
  * @returns {{ place: string | null, row: string | null,
  *   current: "page" | "true" | null, name: string | null, up: string | null,
- *   line: boolean, list: boolean, rail: boolean, readPage: boolean,
- *   home: boolean }}
+ *   line: boolean, list: boolean, readPage: boolean, home: boolean }}
  */
 export function placeOf(path) {
   const p = normalizePath(path);
   const where = {
     place: null, row: null, current: null, name: null, up: null,
-    line: false, list: false, rail: false, readPage: false, home: false,
+    line: false, list: false, readPage: false, home: false,
   };
   if (p === "/") return { ...where, home: true };
   // The Read page: a chapter or an introduction, inside Read's Scripture,
@@ -299,7 +293,6 @@ export function placeOf(path) {
         // since Phase 11d (their pages forward there).
         line: !place.study,
         list: !place.study,
-        rail: Boolean(row.rail),
       };
     }
   }

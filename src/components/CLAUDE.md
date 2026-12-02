@@ -16,10 +16,9 @@ introduction on a phone has the phone's two bars instead
 - **One list of places, `src/lib/places.mjs`** (pure; `test/places.test.js`):
   Read, Study, Learn, and About with their rows, and `placeOf(path)`, which
   says which place a page is in, which row it is, its name, whether it
-  gets the line under the header, whether that line lists the place's
-  pages (`list`), and whether About's rail stands beside it (`rail`). The
-  header, the line, the rail, the footer, and the menu sheet all draw from
-  it, so a page's name or a row's address changes
+  gets the line under the header, and whether that line lists the place's
+  pages (`list`). The header, the line, the footer, and the menu sheet all
+  draw from it, so a page's name or a row's address changes
   there and nowhere else. **A new page needs an answer there**: a row in a
   place's menu, a page inside a row (`INSIDE`, as an article is inside
   Articles), or a page in no place (`NO_PLACE`, with its name).
@@ -90,7 +89,8 @@ introduction on a phone has the phone's two bars instead
   tray is open or a keyboard's focus is in it; the header and the line
   **stay as they are**, shown or away, while the line's list or search, a
   dialog, or a sheet is open, while a keyboard's focus is in the line, and
-  after a press in either until the reader's next scroll or press
+  after a press in either, or in the rail of what is on the page (below),
+  until the reader's next scroll or press
   elsewhere. So ‹ › step with the line where it was: a header that came
   back under the pointer would cover the line at once and take the click.
   The page's own scrolls (`keepReadingPlace`, a chapter read on into
@@ -150,10 +150,12 @@ introduction on a phone has the phone's two bars instead
   step from part to part, and the page's Back to top floats at the
   window's foot once the first part has scrolled away. The glossary's is
   `GlossaryLine.astro` ("Learn ▾ / Glossary ▾ / trust": the entries, with
-  the order switch, `glossary-line.js`); About's is `AboutLine.astro`
+  the order switch, `GlossaryOrder.astro` and `glossary-line.js`); About's is
+  `AboutLine.astro`
   ("About ▾ / The LIT ▾ / About this site": the page's four sections, which
   took the place of its contents panel and of the "Back to top" links at
-  the sections' ends; BVJ, Checkpoint A; `about-line.js`). **Its
+  the sections' ends; BVJ, Checkpoint A; `about-line.js`; the sections are
+  `src/lib/about-contents.mjs`'s, as the rail's are). **Its
   stylesheet, `src/styles/contents-line.css`, is the page's to import**:
   PlaceLine is on every page, and a component's stylesheet goes wherever
   the component is imported. Elsewhere it names the place and the page
@@ -185,28 +187,47 @@ introduction on a phone has the phone's two bars instead
   hangs from the line's own edges under 480px. A chapter's or an
   introduction's place line has the passage picker there instead, Study's
   title row (Q307) keeps the place as words, and a page in no place has none.
-- **About's rail** (`PlaceRail.astro`, `src/styles/place-rail.css`; HD-42
-  to HD-45): beside The LIT, Commitments, License, and The Collective
-  (`rail: true` on their rows, `placeOf()`'s `rail`), from 1100px on
-  screen, every one of About's pages as plain rows, the page's own on (the
-  plain row's look, never Study's `kit-row--side`); no heading, fold,
-  script, or storage. `Layout.astro` wraps such a page's `<main>` in
-  `.place-shell`, the rail first and outside `<main>`, so the skip link
-  passes it and Pagefind doesn't hold it. From 1100px the shell is three
-  columns, `minmax(220px, 1fr) minmax(0, var(--place-page)) minmax(0,
-  1fr)`: each page's stylesheet sets `--place-page` to its own widest
-  column, so the page stays centered while there is room and moves right
-  only as far as the rail needs; the rail hugs the page's left edge and is
-  sticky under the header and the line. **Beside the rail `<main>` is a
-  size container (`place-page`)**, and Commitments' rules that count the
-  window have `@container` twins with the same numbers
-  (`test/place-list.test.js` holds each pair alike), so its grid counts
-  the page's own room; under 1100px there is no container, and the pages
-  are as they were. A new rule there that counts the window needs a twin
-  where the rail takes the room it counted, as it does Commitments' grid,
-  and not where the thing lies inside the page's column: the Collective's
-  moving row has none, since twins gave it a tablet's cards on every
-  computer.
+- **The rail of what is on the page** (`ContentsRail.astro`,
+  `src/styles/contents-rail.css`, `src/scripts/contents-rail.js`; BVJ,
+  2026-12-01, Q305: “I think the rail should show the page's contents, not
+  the other pages under About”), on a computer, at the page's left: The
+  LIT's sections and their parts (`about-contents.mjs`), the podcast's
+  seasons, and the glossary's entries under the switch that orders them. No
+  other page has one: BVJ's answer names Commitments, License, The
+  Collective, Release Notes, Support, and Contact as without. It took the
+  place of About's rail of pages (HD-42 to HD-45), which the line's "About ▾"
+  lists.
+  - **A page draws it in Layout's `rail` slot**, and Layout then wraps
+    `<main>` in `.rail-shell`, the rail first and outside `<main>`, so the
+    skip link passes it and Pagefind doesn't hold it. The podcast's stands
+    in its episodes, from the first season down, in a shell of its own
+    (`PodcastEpisodesFlat.astro`).
+  - **A page says from which width, in its own stylesheet**: `--rail: flex`
+    and `--rail-shell: grid` on `html` in a `screen` media query, with
+    `--rail-page` (the page's own widest column) and `--rail-top` where they
+    differ. Until then the rail isn't drawn and the shell is a plain block,
+    so phones, tablets, and narrow windows are as they were. The shell is
+    the rail's 220 at least, the page, and the rest, so the page stays
+    centered while there is room and moves right only as far as the rail
+    needs. Narrower, the way is the line's list, or the podcast's row of
+    seasons with each season's “↑ All seasons.”
+  - **The glossary has columns of its own** (`pages/glossary.css`): the
+    shell's first column is the room the text's column leaves at its left
+    (the chapter's rule, restated; `test/contents-rail.test.js` holds the two
+    alike), so the text stands where it does with no rail. It is drawn from
+    1200px, 1320 in OpenDyslexic at Extra large. `--gloss-rail` (1 there)
+    takes the column's own left and the margin note's count of it to 0.
+  - **The marked row is the part in view** (`aria-current="true"`), by the
+    contents line's one rule (`partInView`), so the rail and the line name
+    the same part. The rows scroll inside the rail where the window is
+    shorter, and the marked one is kept in sight unless the reader has the
+    pointer or a keyboard's focus in them. **Nothing contains that scroll**:
+    a wheel past either end scrolls the page (BVJ, 2026-12-01, of Study's
+    sidebar). It remembers nothing, and folds nowhere.
+  - **The glossary's two switches and two pairs of lists are one**
+    (`glossary-line.js` drives every `[data-gloss-order]` and
+    `[data-gloss-list]` on the page), and changing the order holds the entry
+    being read where it is in the window.
 - **News marks** (`src/lib/news.mjs`; NX-26, NX-27, NX-29, HD-31): a list,
   empty until there is news, of `{ id, place, row, until }`. SiteHeader draws
   a dot on the place, "New" beside the row, and "See what’s new →" at the

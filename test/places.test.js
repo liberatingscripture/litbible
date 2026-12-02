@@ -117,9 +117,8 @@ test("/read is the Read page with the books (BVJ, Q169): Scripture is its row an
 /**
  * Every page under src/pages, by file: an address it builds, and where that
  * page is. `place` null is a page in no place; `line` false is no line under
- * the header; `list` true is a line that lists the place's pages (HD-38);
- * `rail` true is About's rail beside the page (HD-42). A new page fails here
- * until it has a row.
+ * the header; `list` true is a line that lists the place's pages (HD-38). A
+ * new page fails here until it has a row.
  */
 const PAGES = {
   "index.astro": { path: "/", place: null, line: false },
@@ -136,10 +135,10 @@ const PAGES = {
   "articles.astro": { path: "/articles", place: "learn", name: "Articles", list: true },
   "articles/[...slug].astro": { path: "/articles/some-article", place: "learn", name: "Articles", up: "/articles", list: true },
   "found-in-translation-podcast.astro": { path: "/found-in-translation-podcast", place: "learn", name: "Podcast", list: true },
-  "about.astro": { path: "/about", place: "about", name: "The LIT", list: true, rail: true },
-  "translation-commitments.astro": { path: "/translation-commitments", place: "about", name: "Commitments", list: true, rail: true },
-  "license.astro": { path: "/license", place: "about", name: "License", list: true, rail: true },
-  "liberating-scripture-collective.astro": { path: "/liberating-scripture-collective", place: "about", name: "The Collective", list: true, rail: true },
+  "about.astro": { path: "/about", place: "about", name: "The LIT", list: true },
+  "translation-commitments.astro": { path: "/translation-commitments", place: "about", name: "Commitments", list: true },
+  "license.astro": { path: "/license", place: "about", name: "License", list: true },
+  "liberating-scripture-collective.astro": { path: "/liberating-scripture-collective", place: "about", name: "The Collective", list: true },
   "apps.astro": { path: "/apps", place: "read", name: "Apps", list: true },
   "release-notes.astro": { path: "/release-notes", place: "read", name: "Release Notes", list: true },
   "support.astro": { path: "/support", place: "about", name: "Support", list: true },
@@ -183,7 +182,6 @@ test("every page under src/pages has a place, or none on purpose", () => {
     if (want.name) assert.equal(where.name, want.name, `${file}: the line's name`);
     assert.equal(where.up, want.up ?? null, `${file}: the name's link`);
     assert.equal(where.list, want.list ?? false, `${file}: the place's list in the line`);
-    assert.equal(where.rail, want.rail ?? false, `${file}: About's rail`);
     // With a trailing slash, as Astro builds it, the answer is the same.
     assert.deepEqual(placeOf(`${want.path}/`.replace(/\/+$/, "/")), where, `${file}: with a slash`);
   }
@@ -199,7 +197,7 @@ test("a page in no menu marks no place (HD-22), and the line names it alone", ()
 });
 
 test("Home has no place and no line (HD-14)", () => {
-  assert.deepEqual(placeOf("/"), { place: null, row: null, current: null, name: null, up: null, line: false, list: false, rail: false, readPage: false, home: true });
+  assert.deepEqual(placeOf("/"), { place: null, row: null, current: null, name: null, up: null, line: false, list: false, readPage: false, home: true });
 });
 
 test("a row's own page is the current page; a page inside it is current within it", () => {
@@ -228,7 +226,7 @@ test("a row's own page is the current page; a page inside it is current within i
 
 test("an address the site doesn't know has no place and no line", () => {
   for (const path of ["/nope", "/learn", "/read/nope", "/john-99", "/desk", "/desk/help"]) {
-    assert.deepEqual(placeOf(path), { place: null, row: null, current: null, name: null, up: null, line: false, list: false, rail: false, readPage: false, home: false }, path);
+    assert.deepEqual(placeOf(path), { place: null, row: null, current: null, name: null, up: null, line: false, list: false, readPage: false, home: false }, path);
   }
 });
 
@@ -242,11 +240,3 @@ test("the line lists the place's pages in Read, Learn, and About, but on a chapt
   }
 });
 
-test("About's rail stands beside The LIT, Commitments, License, and The Collective, and no other page (HD-42)", () => {
-  const railed = PLACES.flatMap((place) => place.rows.filter((row) => row.rail).map((row) => `${place.key}/${row.key}`));
-  assert.deepEqual(railed, ["about/lit", "about/commitments", "about/license", "about/collective"]);
-  const pages = Object.values(PAGES).filter((want) => placeOf(want.path).rail).map((want) => want.path);
-  assert.deepEqual(pages, ["/about", "/translation-commitments", "/license", "/liberating-scripture-collective"]);
-  assert.equal(placeOf("/contact/thanks").rail, false, "a page inside a row has no rail");
-  assert.equal(placeOf("/support").rail, false, "About's other pages have none");
-});

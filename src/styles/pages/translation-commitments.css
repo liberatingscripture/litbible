@@ -35,12 +35,6 @@
   color: var(--color-text-2);
 }
 
-/* Beside About's rail, from 1100px (src/styles/place-rail.css), the page
-   gets a column as wide as itself: the grid's and the manifesto's 1120, which its hero never passes (HD-44). */
-.place-shell {
-  --place-page: 1120px;
-}
-
 /* GRID */
 .tc-grid {
   max-width: 1120px;
@@ -59,23 +53,6 @@
 }
 
 @media (max-width: 640px) {
-  .tc-grid {
-    grid-template-columns: 1fr;
-    gap: var(--space-6);
-  }
-}
-
-/* Beside the rail the page has less room than the window, so the grid
-   steps at the same widths of the page's own room (place-page, the shell's
-   container; HD-45): two cards from 980, one from 640. Under 1100px there
-   is no rail and no container, and the window counts, as above. */
-@container place-page (max-width: 980px) {
-  .tc-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@container place-page (max-width: 640px) {
   .tc-grid {
     grid-template-columns: 1fr;
     gap: var(--space-6);
@@ -193,13 +170,6 @@
 
 /* Mobile */
 @media (max-width: 520px) {
-  .tc-narrative__inner {
-    padding: var(--space-4);
-  }
-}
-
-/* Its twin in the page's own room, beside the rail (HD-45; above). */
-@container place-page (max-width: 520px) {
   .tc-narrative__inner {
     padding: var(--space-4);
   }

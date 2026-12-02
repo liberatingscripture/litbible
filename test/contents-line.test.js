@@ -13,6 +13,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 import { window as happy } from "./helpers/browser-env.mjs";
+import { ABOUT_CONTENTS } from "../src/lib/about-contents.mjs";
 
 const { contentsLine, IN_VIEW } = await import("../src/scripts/contents-line.js");
 
@@ -247,8 +248,9 @@ test("update() redraws the line after the page reorders its parts (the glossary'
 test("About's line lists the page's four sections, by their headings' ids, in the page's order, with the old contents' words", () => {
   const line = read("src/components/AboutLine.astro");
   const page = read("src/pages/about.astro");
-  const sections = [...line.matchAll(/\{ id: "([^"]+)", label: "([^"]+)" \}/g)].map((m) => ({ id: m[1], label: m[2] }));
-  assert.deepEqual(sections, PARTS);
+  // The rail's list of the page (test/contents-rail.test.js), its sections.
+  assert.deepEqual(ABOUT_CONTENTS.map(({ id, label }) => ({ id, label })), PARTS);
+  assert.match(line, /\{ABOUT_CONTENTS\.map\(\(s\) => \(\s*<li><a class="kit-row" href=\{`#\$\{s\.id\}`\} data-line-target=\{s\.id\}>\{s\.label\}<\/a><\/li>/);
   const h2 = [...page.matchAll(/<h2 id="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(h2, PARTS.map((p) => p.id), "every section is an h2 on the page, in order");
   assert.match(line, /class="place-line place-line--about place-line--contents place-line--sticky"/);

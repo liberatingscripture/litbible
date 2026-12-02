@@ -60,20 +60,64 @@
     position: relative;
     margin-inline: 0;
     /* The chapter's own 16px at each side, so the 16 in the formula is true
-       and the text starts where a chapter's does. */
+       and the text starts where a chapter's does. Beside the rail (below)
+       the shell's first column is that room, so the box starts at its own. */
     padding-inline: var(--space-4);
-    left: max(
+    left: calc((1 - var(--gloss-rail, 0)) * max(
       38px,
       min(
         calc((100% - var(--reading-width)) / 2 - (var(--col-margin) - var(--col-side)) / 2 - 16px),
         calc(100% - var(--col-margin) - var(--reading-width) - 16px)
       )
-    );
+    ));
   }
 
   .glossary-entries {
     container-type: inline-size;
   }
+}
+
+/* The rail of entries, with the switch that orders them
+   (src/styles/contents-rail.css; BVJ, 2026-12-01, Q305), stands in the quiet
+   side, from the width that holds it (its 220 and 16 at each of its sides)
+   with the text whole and at least 227 of the margin: a 1200px window, and
+   in OpenDyslexic at Extra large, whose column is wider, 1320. Under that
+   the line's list has the entries and the switch. --gloss-rail is 1 where it
+   is drawn. */
+@media screen and (min-width: 1200px) {
+  html:not([data-font="dyslexic"][data-size="xl"]) {
+    --gloss-rail: 1;
+    --rail: flex;
+    --rail-shell: grid;
+  }
+}
+
+@media screen and (min-width: 1320px) {
+  html {
+    --gloss-rail: 1;
+    --rail: flex;
+    --rail-shell: grid;
+  }
+}
+
+/* Its first column is the room the column leaves at its left (the rule
+   above, against the window), and never less than the rail's; so from about
+   a 1170px page in the default face, and 1265 in the widest but that one,
+   the text stands exactly where it does with no rail, and narrower it gives
+   the rail what it needs. The size is the text's, for --gloss-rw. */
+html .rail-shell {
+  --gloss-rw: var(--reading-width);
+  --rail-top: var(--space-6);
+  grid-template-columns:
+    max(
+      calc(var(--col-side) + 16px),
+      min(
+        calc((100% - var(--gloss-rw)) / 2 - (var(--col-margin) - var(--col-side)) / 2 - 16px),
+        calc(100% - var(--col-margin) - var(--gloss-rw) - 16px)
+      )
+    )
+    minmax(0, 1fr);
+  font-size: calc(var(--size-text) * var(--reading-scale, 1));
 }
 
 /* The entries' column nests nothing, but the opening and the entries each
@@ -235,15 +279,16 @@
     justify-self: start;
     box-sizing: border-box;
     /* The margin's one width, narrower only where the window holds less: the
-       column's left (the rule above, against the entries' width) fixes where
-       the text ends, and the note never passes the window's 16px edge. */
-    --gloss-left: max(
+       column's left (the rule above, against the entries' width, and none
+       beside the rail) fixes where the text ends, and the note never passes
+       the window's 16px edge. */
+    --gloss-left: calc((1 - var(--gloss-rail, 0)) * max(
       38px,
       min(
         calc((100cqw - var(--gloss-rw)) / 2 - (var(--col-margin) - var(--col-side)) / 2 - 16px),
         calc(100cqw - var(--col-margin) - var(--gloss-rw) - 16px)
       )
-    );
+    ));
     width: min(
       calc(var(--col-margin) - var(--space-5)),
       calc(100cqw - 32px - var(--space-5) - var(--gloss-rw) - var(--gloss-left))
@@ -383,12 +428,15 @@
   margin-left: var(--space-6);
 }
 
-/* ---------- The order switch, at the top of "Glossary ▾" ----------
-   The line and its list are the contents line's (src/styles/contents-line.css,
-   which the page imports, and GlossaryLine.astro); the order switch is the
-   glossary's own. */
+/* ---------- The order switch ----------
+   At the top of the rail and of "Glossary ▾" (GlossaryOrder.astro), the kit's
+   outlined row, its two choices one under the other where a line can't hold
+   them, OpenDyslexic's sooner. The line and its list are the contents line's
+   (src/styles/contents-line.css, which the page imports, and
+   GlossaryLine.astro); the switch is the glossary's own. */
 
 .gloss-order {
+  container: glossOrder / inline-size;
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
@@ -405,6 +453,29 @@
   font-size: var(--size-small-label);
   line-height: var(--leading-small-label);
   color: var(--color-text-2);
+}
+
+.gloss-order__choices > .kit-tab {
+  flex: 1 1 auto;
+}
+
+/* In the rail the switch keeps the rows' own edges. */
+.contents-rail .gloss-order {
+  padding-inline: 0;
+}
+
+@container glossOrder (max-width: 16rem) {
+  .gloss-order__choices {
+    flex-direction: column;
+    --segments-down: 1;
+  }
+}
+
+@container glossOrder (max-width: 22rem) {
+  html[data-font="dyslexic"] .gloss-order__choices {
+    flex-direction: column;
+    --segments-down: 1;
+  }
 }
 
 /* OpenDyslexic only (src/styles/CLAUDE.md, the font's rule 3): its

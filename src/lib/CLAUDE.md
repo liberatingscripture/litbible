@@ -191,10 +191,12 @@
                      #   time, for a sheet's "Text as of" day),
                      #   places.mjs (the header's four places, their menus'
                      #   rows, and which place and name a page has, and
-                     #   whether its line lists the place's pages and
-                     #   About's rail stands beside it: the header, the
-                     #   line under it, the rail, the footer and the menu
-                     #   sheet draw from it) + news.mjs (the header's news
+                     #   whether its line lists the place's pages: the
+                     #   header, the line under it, the footer and the menu
+                     #   sheet draw from it), about-contents.mjs (what is
+                     #   on /about, for its rail and its line;
+                     #   `src/components/CLAUDE.md`, "The rail of what is
+                     #   on the page") + news.mjs (the header's news
                      #   marks, empty until there is news) + launch.mjs
                      #   (a launch's words and set time, BVJ's, none yet:
                      #   the header's "Study · New," Home's band, and the

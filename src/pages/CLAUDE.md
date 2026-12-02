@@ -258,7 +258,9 @@ at. Words: no design code name, "Study" never "Study Desk"
 ## The podcast page (`found-in-translation-podcast.astro`)
 
 `/podcast` redirects here. The "All Episodes" list is RSS-driven off the
-`fetch:podcast` snapshot plus `podcastOverrides.json`. Above it sit three
+`fetch:podcast` snapshot plus `podcastOverrides.json`. From 1100px its
+seasons are a rail beside the cards, and narrower a row of chips
+(`src/components/CLAUDE.md`, "The rail of what is on the page"). Above it sit three
 embeds, **deliberately three different shapes, measured off the rendered
 players, and they must not be given one shared height again** (that is what
 cropped the video):

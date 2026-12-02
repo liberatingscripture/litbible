@@ -119,7 +119,7 @@ const MAIN_TOP = HEADER + LINE; // where the page's main content starts
 
 /** A page's header and the line under it, as SiteHeader.astro and
  *  PlaceLine.astro draw them, cut to what the script reads. */
-function draw({ reading = false, desk = false, line = true } = {}) {
+function draw({ reading = false, desk = false, line = true, rail = false } = {}) {
   document.body.innerHTML = `
     <header class="site-header site-header--returns${reading ? " site-header--reading" : ""}">
       <div class="site-header__inner">
@@ -133,6 +133,7 @@ function draw({ reading = false, desk = false, line = true } = {}) {
       <button type="button" class="place-line__notebook" data-desk-toggle aria-expanded="false" aria-controls="deskPanel" id="notebook">Notebook</button></div>
     </div>` : ""}
     <dialog id="picker"></dialog>
+    ${rail ? `<nav class="contents-rail" data-contents-rail><a class="kit-row" href="#faq" id="faq-row">FAQs</a></nav>` : ""}
     <main id="main-content">${desk ? "<div data-desk-page></div>" : ""}<p id="text">For God so loved the world.</p></main>`;
   const root = document.documentElement;
   Object.defineProperty(root, "scrollHeight", { value: 20000, configurable: true });
@@ -273,6 +274,27 @@ test("a press in the header or the line holds both as they are, so ‹ › step 
     press(text);
     win.scrollTo(1000);
     assert.equal(top(), "afloat lifted", "a press elsewhere lets go too: a scroll up brings it back again");
+  }));
+
+test("a press in the rail of what is on the page holds them the same way, so a row goes to its part with the rail where it was", () =>
+  withHeader({ rail: true }, ({ win, top, text }) => {
+    const row = document.getElementById("faq-row");
+    win.wheel();
+    win.scrollTo(400);
+    win.scrollTo(300);
+    assert.equal(top(), "afloat lifted");
+    press(row);
+    win.scrollTo(700);
+    assert.equal(top(), "afloat lifted", "the part landed on by a scroll down: still shown");
+    win.wheel();
+    win.scrollTo(900);
+    assert.equal(top(), "away afloat lifted", "the reader's own scroll lets go");
+    press(row);
+    win.scrollTo(500);
+    assert.equal(top(), "away afloat lifted", "away: a row up the page leaves it away");
+    press(text);
+    win.scrollTo(400);
+    assert.equal(top(), "afloat lifted", "a press elsewhere lets go");
   }));
 
 test("a menu or the Display tray open in the header, or a keyboard's focus in it, brings it back and keeps it", () =>

@@ -39,12 +39,6 @@
   padding-inline: var(--space-5);
 }
 
-/* Beside About's rail, from 1100px (src/styles/place-rail.css), the page
-   gets a column as wide as itself: its essay column, at the page's text size, and the hero's sides (HD-44). */
-.place-shell {
-  --place-page: calc(72 * var(--ch) * var(--reading-scale, 1) + 2 * var(--space-5));
-}
-
 .lsc-hero {
   text-align: center;
   margin-bottom: 0;
@@ -285,14 +279,6 @@
     max-width: 92%;
   }
 }
-
-/* No twins beside About's rail (HD-45), unlike Commitments' grid: the
-   moving row lies inside the essay column (the breakout is the column's
-   width, never wider; 599px in the default face), so beside the rail it
-   has the room it has in any window over 1100px, and the steps above,
-   which give a tablet and a phone fewer, larger cards by the window's
-   width, keep counting the window. Twins counting the page's room (its
-   695px) took the tablet's 1.6 cards on every computer. */
 
 /* =========================================================
    Lists and fine print

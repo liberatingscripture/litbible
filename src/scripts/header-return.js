@@ -21,7 +21,9 @@
 //   press in either, until the reader next scrolls, touches, clicks, or
 //   types elsewhere. The line's ‹ › then step from part to part with the
 //   line where it was: had the header come back as the button was pressed,
-//   it would have covered the button and taken the click.
+//   it would have covered the button and taken the click. A press in the
+//   rail of what is on the page (ContentsRail.astro), which stands under the
+//   two and moves with them, holds them the same way.
 // - The page's own moves aren't the reader's (`stepped`): a scroll that
 //   holds the reader's line (keepReadingPlace; a chapter read on into
 //   above, which read-on.js announces just before) changes nothing, and a
@@ -59,6 +61,7 @@ export function start({ doc = globalThis.document, win = globalThis.window, hold
   const { signal } = page;
   const root = doc.documentElement;
   const line = doc.querySelector(".place-line--sticky");
+  const rail = doc.querySelector("[data-contents-rail]");
   const main = doc.getElementById("main-content");
   const banner = doc.getElementById("lit-app-banner");
   // Study's own page keeps its header still, whatever header it draws
@@ -90,8 +93,9 @@ export function start({ doc = globalThis.document, win = globalThis.window, hold
   /** Where it begins: below the app banner while that shows (Android). */
   const place = () => (banner && !banner.hidden ? banner.getBoundingClientRect().bottom + win.scrollY : 0);
 
-  /** Whether `target` is in the header or the line. */
-  const inBars = (target) => Boolean(target?.nodeType) && (header.contains(target) || Boolean(line?.contains(target)));
+  /** Whether `target` is in the header, the line, or the rail under them. */
+  const inBars = (target) =>
+    Boolean(target?.nodeType) && (header.contains(target) || Boolean(line?.contains(target)) || Boolean(rail?.contains(target)));
 
   const keyboardIn = (el) => {
     const focused = doc.activeElement;
@@ -166,7 +170,7 @@ export function start({ doc = globalThis.document, win = globalThis.window, hold
   };
 
   // The reader's own hand: a wheel is always a scroll of the page; a press,
-  // a touch, or a key in the header or the line holds them (above).
+  // a touch, or a key in the header, the line, or the rail holds them (above).
   const listen = { capture: true, passive: true, signal };
   win.addEventListener(
     "wheel",

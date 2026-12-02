@@ -19,18 +19,12 @@
 // draws this for /about alone, and passes the place's and the page's names
 // from src/lib/places.mjs.
 //
-// SECTIONS: each is an <h2> on the page, by its id (test/contents-line.test.js
-// holds them to about.astro).
+// Its sections are the rail's (src/lib/about-contents.mjs), each an <h2> on
+// the page by its id.
 import Icon from "./Icon.astro";
 import PlaceList from "./PlaceList.astro";
+import { ABOUT_CONTENTS } from "../lib/about-contents.mjs";
 import { placeBy, placeOf } from "../lib/places.mjs";
-
-const SECTIONS = [
-  { id: "about-translator", label: "About the translator" },
-  { id: "about-lit", label: "About the LIT Bible" },
-  { id: "about-site", label: "About this site" },
-  { id: "faq", label: "FAQs" },
-];
 
 const { place, name } = Astro.props;
 // The place's list, from the page's own answer (only /about draws this).
@@ -49,7 +43,7 @@ const listed = where.list && where.place ? placeBy(where.place) : null;
         </summary>
         <div class="line-list__panel">
           <ul class="line-list__rows" aria-label="On this page">
-            {SECTIONS.map((s) => (
+            {ABOUT_CONTENTS.map((s) => (
               <li><a class="kit-row" href={`#${s.id}`} data-line-target={s.id}>{s.label}</a></li>
             ))}
           </ul>

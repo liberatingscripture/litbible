@@ -20,6 +20,7 @@
 
 /** Boxes with no edge of their own, in a window or a card: the box fades itself. */
 export const BOXES = [
+  ".contents-rail__box",
   ".deeper-sheet__body",
   ".desk-gather__sheets",
   ".desk-labels__list",

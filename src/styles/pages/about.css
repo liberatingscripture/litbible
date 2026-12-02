@@ -20,10 +20,15 @@
   padding-inline: var(--space-5);
 }
 
-/* Beside About's rail, from 1100px (src/styles/place-rail.css), the page
-   gets a column as wide as itself: its essay column, at the page's text size, and its sides (HD-44). */
-.place-shell {
-  --place-page: calc(60 * var(--ch) * var(--reading-scale, 1) + 2 * var(--space-5));
+/* The rail of what is on the page stands beside it on a computer
+   (src/styles/contents-rail.css), and the page gets a column as wide as
+   itself: its essay column, at the page's text size, and its sides. */
+@media screen and (min-width: 1100px) {
+  html {
+    --rail: flex;
+    --rail-shell: grid;
+    --rail-page: calc(60 * var(--ch) * var(--reading-scale, 1) + 2 * var(--space-5));
+  }
 }
 
 /* =========================================================
