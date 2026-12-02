@@ -930,9 +930,10 @@ export function setTabScope(state, ref, tabId, scope) {
 /** The longest question a Search tab keeps; a longer one is not kept (Q211). */
 export const QUERY_MAX = 1000;
 
-const SEARCH_TAB_IDS = new Set(SEARCH_TABS.map((t) => t.id));
+/** /search's tabs, and the Greek, which is what a search is in and has no tab (search-language.mjs). */
+const SEARCH_TAB_IDS = new Set([...SEARCH_TABS.map((t) => t.id), "greek"]);
 
-/** A Search tab's kept question, `{ q, tab? }`: the words trimmed, and the tab of results chosen, one of /search's; null for nothing to keep. */
+/** A Search tab's kept question, `{ q, tab? }`: the words trimmed, and the tab of results chosen, one of /search's, or the Greek; null for nothing to keep. */
 function cleanQuery(v) {
   if (!v || typeof v !== "object") return null;
   const q = typeof v.q === "string" ? v.q.trim() : "";
