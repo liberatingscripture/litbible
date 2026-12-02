@@ -1231,7 +1231,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      - **The panes, then the source-text notice** (`SblgntNotice`, with the
        LIT's license line), then the site's whole footer (E143, BVJ
        2026-11-17). Each pane scrolls on its own, so the page scrolls from
-       the header, the keyboard or the scrollbar. The title row sticks at
+       the header, the sidebar (BVJ, 2026-12-01), the keyboard, or the
+       scrollbar. The title row sticks at
        the window's top, and the sidebar and the panes are always the
        window's height less it (`fitHeight`; BVJ, 2026-11-29), parted by
        lines that meet the row's and the notice's (`desk-frame.css`,

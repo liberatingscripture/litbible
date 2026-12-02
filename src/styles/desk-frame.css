@@ -101,14 +101,16 @@
 }
 
 /* Out by a step and in by one, so a row's focus ring isn't clipped by the
-   list's scrolling while the rows stay under the title row's words. */
+   list's scrolling while the rows stay under the title row's words. A wheel
+   over it is the page's once the list has no more to scroll (BVJ,
+   2026-12-01), so it is never contained: a list that contains its scrolling
+   takes the wheel even when all of it shows. */
 .desk-side__places {
   flex: 1 1 auto;
   min-height: 0;
   margin: 0 calc(-1 * var(--space-1));
   padding: var(--space-1);
   overflow-y: auto;
-  overscroll-behavior: contain;
   list-style: none;
 }
 

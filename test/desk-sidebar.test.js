@@ -10,8 +10,8 @@
 // dot, folding (a menu open closes only when the fold changes), the foot's
 // two menus by keyboard and pointer, the stage badge (DESK_STAGE, and nothing
 // for an empty stage), the Notebook's foot line, Start here at its head
-// (NX-19, NX-20, standing aside while Notes' empty state shows), and the
-// tour's names. The
+// (NX-19, NX-20, standing aside while Notes' empty state shows), the wheel
+// over it, and the tour's names. The
 // sidebar inside the page (its place in the frame, Fold sidebar's memory) is
 // test/desk-study-page-dom.test.js's.
 
@@ -713,6 +713,13 @@ test("with no notebook in this browser, Start here still offers the tour", async
   await side.refresh();
   assert.equal(startLine(side).hidden, false, "no Notes empty state stands for it, since Notes says why it keeps nothing");
   side.destroy();
+});
+
+test("a wheel over the sidebar is the page's: its list never contains its scrolling (BVJ, 2026-12-01)", async () => {
+  const { readFileSync } = await import("node:fs");
+  const css = readFileSync(new URL("../src/styles/desk-frame.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.match(css, /\.desk-side__places \{[^}]*overflow-y: auto;/);
+  assert.doesNotMatch(css, /overscroll-behavior/, "nothing in the title row or the sidebar keeps a wheel from the page");
 });
 
 test("folded, the sidebar has no room for Start here (desk-frame.css)", async () => {

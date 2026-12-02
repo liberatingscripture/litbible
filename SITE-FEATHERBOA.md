@@ -1941,6 +1941,11 @@ and what follows holds for the panes, which are now the Scripture place.
   the page remembers whether it is folded. Three panes want a wide window
   or a folded sidebar: in the mock, at 1,163px, each pane was about 300px
   wide with the sidebar open and 360 with it folded.
+- **A wheel over it scrolls the page** (BVJ, 2026-12-01: “trying to scroll
+  the page while the mouse is over the sidebar on Study does nothing. Users
+  should be able to scroll the page there”). In a window too short for its
+  places, their list scrolls first, and the page after it. The panes keep
+  their scrolling to themselves, as before.
 
 ### The Notebook page's tools
 
