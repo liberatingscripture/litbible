@@ -162,7 +162,7 @@ export function trayHtml({ view = false, justify = false } = {}) {
           ` role="group" aria-labelledby="fontTrayView"`,
         )
       : "",
-    `<div class="font-tray__foot"><a class="kit-btn kit-btn--plain font-tray__all" href="${SETTINGS_HREF}">All settings →</a></div>`,
+    `<div class="font-tray__foot"><a class="kit-btn kit-btn--plain kit-go font-tray__all" href="${SETTINGS_HREF}">All settings</a></div>`,
   ];
   return `<div class="font-tray" id="fontTray" hidden role="dialog" aria-labelledby="fontTrayHeading">${parts.join("")}</div>`;
 }

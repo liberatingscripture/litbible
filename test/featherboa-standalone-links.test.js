@@ -18,6 +18,7 @@ const USES = [
   ["src/pages/index.astro", /<a class="kit-btn kit-btn--plain kit-go home-pairs__all"[^>]*>Read the glossary</],
   ["src/pages/index.astro", /<a class="kit-btn kit-btn--plain kit-go" href=\{item\.href\}>\{item\.go\}</],
   ["src/pages/release-notes.astro", /<a class="kit-go" [^>]*>Subscribe to updates \(RSS\)</],
+  ["src/lib/display-tray.mjs", /<a class="kit-btn kit-btn--plain kit-go font-tray__all" href="\$\{SETTINGS_HREF\}">All settings</],
   ["src/scripts/margin-footnote.js", /link\.className = "kit-btn kit-btn--plain kit-go lit-panel__jump";[\s\S]{0,80}link\.textContent = "In the footnotes";/],
   ["src/scripts/read-on.js", /make\("a", "kit-inline kit-go", greek\.label\)/],
   ["src/scripts/desk/lit-pane.js", /hereLink\("kit-inline kit-go", /],

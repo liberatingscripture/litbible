@@ -57,7 +57,9 @@ test("the tray's rows, in order: Font, Size, Line spacing, Justify, Theme, View,
   const all = tray.querySelector(".font-tray__foot a");
   assert.equal(all.getAttribute("href"), SETTINGS_HREF);
   assert.equal(SETTINGS_HREF, "/settings/");
-  assert.equal(all.textContent, "All settings →");
+  // The arrow is the kit's, unheard (Q396).
+  assert.equal(all.textContent, "All settings");
+  assert.ok(all.classList.contains("kit-go"));
   assert.ok(tray.lastElementChild.classList.contains("font-tray__foot"));
 });
 
