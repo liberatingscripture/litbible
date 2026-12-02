@@ -109,10 +109,14 @@
      Checkpoint A (queue Q168): the specimen's softness everywhere, 50 and
      the numeral's 100, and the wonk only on a page's title and Home's claim
      and question (`--fraunces-title`). A chapter's title, the drop
-     numeral, the glossary's pairs, and every other heading have it off. */
+     numeral, the glossary's pairs, and every other heading have it off.
+     The large part of Home's name has a cut of its own, with no softness
+     and a small size's sturdier letters, so it looks like the header's LIT
+     Bible, only heavier (BVJ, 2026-12-01, Q162). */
   --fraunces-heading: "SOFT" 50, "WONK" 0;
   --fraunces-title: "SOFT" 50, "WONK" 1;
   --fraunces-numeral: "SOFT" 100, "WONK" 0;
+  --fraunces-name: "opsz" 40, "SOFT" 0, "WONK" 0;
 
   /* ---------- Ten sizes, each with a job ----------
      Headline, Title, Heading, and Subhead are Fraunces; Scripture, Text,
@@ -122,9 +126,11 @@
      stand as tall as the proposal drew them in Literata (x-heights of
      0.484 and 0.516 of the em, measured), and each keeps the proposal's
      line in pixels (20/1.62, 17/1.6, 15/1.5). Nothing is smaller than the
-     small label. */
-  --size-headline: clamp(3.5rem, 2.4rem + 4.5vw, 6.5rem);
-  --leading-headline: 0.95;
+     small label. The Headline is Home's claim, 34 to 66 as BVJ chose it
+     from the mockups (Q162; the proposal's was 56 to 104 / 0.95); the
+     question and the name under it have sizes of their own (home.css). */
+  --size-headline: clamp(2.125rem, 1.125rem + 3.4vw, 4.125rem);
+  --leading-headline: 1.06;
   --size-title: clamp(3rem, 2.69rem + 1.31vw, 3.875rem);
   --leading-title: 1;
   --size-heading: 1.75rem;

@@ -20,7 +20,9 @@
   faces ignore the axes. Only a page's title (every `h1` but a chapter's,
   `ScriptureHeader.astro`) and Home's claim and question take
   `--fraunces-title`, which keeps the wonk, and the drop numeral its own
-  `--fraunces-numeral` (BVJ, Checkpoint A, Q168; print.css follows). The tray's OpenDyslexic and Atkinson still replace all three.
+  `--fraunces-numeral` (BVJ, Checkpoint A, Q168; print.css follows); the
+  large part of Home's name has `--fraunces-name` (the wonk off, and the
+  40px drawing at every size; Q162). The tray's OpenDyslexic and Atkinson still replace all three.
   Margin notes follow the Display face (DI-17). A sheet's Style menu offers
   two of them, the text's and the headings'
   (`src/scripts/desk/sheets/CLAUDE.md`, "A sheet's faces are the site's").
@@ -44,8 +46,9 @@
   shadow, and the speeds. **Every text size is one of the ten**, times a
   scale where a page follows the Display tray (`test/featherboa-sizes.test.js`;
   its `NOT_TEXT` names the few sizes that aren't text's, an icon's or a
-  field's, and its `LATER` the one stylesheet that waits, the sync's, for
-  the session on the sync (Q135); print keeps its points, as a sheet's
+  field's, its `OPENING` Home's question and name, whose sizes BVJ chose
+  from the mockups (Q162), and its `LATER` the one stylesheet that waits,
+  the sync's, for the session on the sync (Q135); print keeps its points, as a sheet's
   paper and the screens present mode shows a room keep theirs, `onPaper`
   and `onSlide` in `test/helpers/featherboa-css.mjs`, a sheet's rich
   text and a passage's words among them, in em of the sheet's points).
@@ -145,11 +148,12 @@
      font and previews nothing.
   3. The width compensations are scoped to `[data-font="dyslexic"]` **only**.
      OpenDyslexic is far wider than Source Sans 3; Atkinson is not, and must not
-     inherit them. They live in `home.css` (the claim, the question, and
-     "I've got more questions…" follow their column's width sooner, the
-     pairs take wider columns, and a button's words may wrap; in every face
-     the claim and the question follow it on a phone, where their longest
-     words don't fit), `global.css` (the reader panels'
+     inherit them. They live in `home.css` (the claim, the question, the
+     name, and "I've got more questions…" follow their column's width
+     sooner, the buttons stand under the name until the column is 65em
+     wide, the pairs take wider columns, and a button's words may wrap; in
+     every face the claim and the question follow it on a phone, where
+     their longest words don't fit), `global.css` (the reader panels'
      chip buttons' side padding, and the Display tray, 360px rather than
      300px), `header.css` (the full header from 900px
      rather than 700px, the phone title's scale, the magnifier moving into

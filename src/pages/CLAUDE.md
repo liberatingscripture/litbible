@@ -97,17 +97,17 @@ Link hands the address to the app, so the page shows only when that fails.
 ## The front page (`index.astro`)
 
 Featherboa's Phase 7 (`SITE-FEATHERBOA.md`, "The front page"; FR-01 to
-FR-19; `test/home-front.test.js`). Top to bottom: BVJ's claim and question
-(Fraunces 300 with the wonk; the claim at the Headline size, the question at
-Title, since both at Headline fill the first screen; the question set apart
-further down and, from 820px, indented, with more room after it, Q162,
-never in italic, since the letter's first line is Home's one), the name,
-“A Bible that's *for* everyone” (“for” in italics and nothing else about it
-changed, E244), the buttons ("Read John 1," the page's one filled button;
-"Choose a passage ▾," which opens the picker; "Continue: Romans 8" for a
-returning reader, with nothing to forget), the quiet "Latest change" line,
-John 1:1 to 5 with the "Conversation" note, the letter, three pairs, two
-panels (three where Study runs), and four questions. No green band
+FR-19; `test/home-front.test.js`), its opening as BVJ chose it from the
+mockups (Q162; BDR's E241 to E243). Top to bottom: BVJ's claim (the
+Headline size, which is its alone) and question (22 to 34px, with room
+above it and, from 820px, indented), both Fraunces 300 with the wonk; the
+name, the largest thing on the page (rule 5); “A Bible that's *for*
+everyone” (“for” in italics and nothing else about it changed, E244); the
+buttons ("Read John 1," the page's one filled button; "Choose a passage ▾,"
+which opens the picker; "Continue: Romans 8" for a returning reader, with
+nothing to forget); the quiet "Latest change" line; John 1:1 to 5 with the
+"Conversation" note; the letter; three pairs; two panels (three where Study
+runs); and four questions. No green band
 but a launch's: `LAUNCH_BAND` in the page's frontmatter takes its words
 and last day from `src/lib/launch.mjs` (none yet; `STUDY-DESK.md`, Phase
 6, "The announcement"), a build after its last day leaves it out, and an
@@ -147,21 +147,17 @@ the old page had them. Rules:
    inside it (a focusable region), fading where they are cut off
    (`src/styles/CLAUDE.md`, "What is cut off fades"): beside the text a note is as tall as its
    words and never taller than the text (`contain: size` on `.home-notes`),
-   staying in sight while it is shorter, and under it about 12 lines.
-   **As the window narrows, the passage and its note move as a pair, side
-   by side** (BVJ's caveat on E245): they stand beside the name while
-   their share of the row holds 45 characters, the gap, and the note
-   (`.home-first` is a wrapping flex row, the passage's basis that width),
-   then under it, and only where the whole row holds less does the note go
-   under the text. So no window width decides either step; the reader's
-   face and size do too. The passage is a size container at the text's
-   size, so the last step's three `@container` rules, one per face, ask
-   its width in the text's em: 45 times the face's `--char` plus 320px
-   (test/home-front.test.js holds them to `tokens.css`). At Medium the
-   pair is beside the name from about a 1210px window and the note beside
-   the text from about 780; in OpenDyslexic the pair is under the name at
-   every width but at Small. The words are the translation's, never
-   Home's.
+   staying in sight while it is shorter, and under it about 12 lines, as
+   wide as the text. **The passage and its note are under the name at the
+   page's full width, side by side** (Q162; BVJ's caveat on E245: the pair
+   moves together) wherever that width holds 45 characters, the gap, and
+   the note, and the note goes under the text only where it holds less. So
+   no window width decides it; the reader's face and size do too. The
+   passage is a size container at the text's size, so three `@container`
+   rules, one per face, ask its width in the text's em: 45 times the face's
+   `--char` plus 320px (test/home-front.test.js holds them to
+   `tokens.css`). At Medium the note is beside the text from a window of
+   about 780px. The words are the translation's, never Home's.
 3. **The pairs are the glossary's component** (`GlossaryPair.astro`,
    `GlossaryGreek.astro`, `glossary-pair.css`), each opening its entry
    (`/glossary/#faith-trust`). The pair's styles live once, there.
@@ -177,6 +173,29 @@ the old page had them. Rules:
    (`startHereShown`) by a dynamic import, only where Study runs. The
    header loads it on every page, and it shows the header's Study menu's
    "Take the tour" by the same rule (NX-22, Q26).
+5. **The name is one sentence in three parts** (`.home-name__first`,
+   `__lit`, and `__last`, their spaces kept, so it is read and copied
+   whole), light above and below and heavy between. **The large part
+   follows the column's width** (`cqi`; `.home-first` is the container):
+   one line from a 900px window, two from 480, three under that, each
+   breaking where its words wrap (“&” is joined to “Inclusion”), so
+   nothing may balance it. The sizes are BVJ's from the mockups, so they
+   are held in `--opening-size` on their own rules, and
+   `featherboa-sizes` names them (`OPENING`). A larger text size scales
+   the large part and it takes a line more, since held to one line it
+   would come out smaller than the claim; on a phone titles don't grow
+   (`--heading-scale`), so it keeps its three. **From 900px the buttons and
+   the Latest change line stand at the right**, level with the name's last
+   part and the line under it: the `h1` is a subgrid of
+   `.home-first__way`'s rows, so the two share a row and can't run into
+   each other in any face or size, and where the buttons don't fit one
+   row they wrap inside it (Continue reading's, near 900px). They follow
+   the name in the page, which is the order they are read in and, under
+   900px, the order they stand in. In OpenDyslexic they stay under the
+   name until the column is 65em wide, the large part never grows past
+   what holds “& Inclusion” whole (12.2cqi), and no word is broken.
+   Check a change at every width from 280 to 1920 in every face and
+   size, with a Continue reading record and without.
 
 ## The license page (`license.astro`)
 

@@ -226,7 +226,7 @@ reading sizes refit for Source Sans 3 (“Take it, refit”).
 
 | Size | Face, weight, size / line height | Its job |
 |------|----------------------------------|---------|
-| Headline | Fraunces 300 to 800, 56 to 104 / 0.95 | The front door only, one per screen |
+| Headline | Fraunces 300, 34 to 66 / 1.06 (the proposal: 300 to 800, 56 to 104 / 0.95) | Home's claim alone (BVJ, 2026-12-01, Q162: "The front page") |
 | Title | Fraunces 400, 48 to 62 / 1.0 | The name of a book or a page |
 | Heading | Fraunces 500, 28 / 1.15 | Sections of an article, a sheet's title |
 | Subhead | Fraunces 500, 21 / 1.2 | Panel and pane titles |
@@ -1730,8 +1730,8 @@ the rest “yes,” and “Left Out: yes”).
 - **The first screen.** BVJ's claim and question ("The Bible is a library
   of sacred literature from oppressed & marginalized communities. So why
   do we translate it to justify more trauma, authoritarianism, and
-  exclusion?") in large, light Fraunces. Under it the full name
-  ("Introducing the Liberation & Inclusion Translation of the Christian
+  exclusion?") in light Fraunces. Under it, as wide as the page, the full
+  name ("Introducing the Liberation & Inclusion Translation of the Christian
   Scriptures"), since the header always says "LIT Bible" ("Four places:
   the header"), and after that **“A Bible that's *for* everyone”** (BVJ's
   addition; in BVJ's capitals, “FOR,” until BDR's E244 and BVJ's answer,
@@ -1740,10 +1740,25 @@ the rest “yes,” and “Left Out: yes”).
   "Read John 1," the page's one filled button; "Choose a passage ▾," the
   picker ("Finding a passage"); and "Continue: Romans 8" for a returning
   reader ("Nothing interrupts the reader"). A quiet "Latest change" line
-  sits under the buttons, as today. Beside them, John 1:1–5 drawn by the
-  Read page itself, with the "Conversation" note in the margin ("The
+  sits under the buttons, as today. Under all of it, John 1:1–5 drawn by
+  the Read page itself, with the "Conversation" note in the margin ("The
   reading page"), so a stranger sees what reading here looks like. The
-  words are A's and the layout B's. **A footnote letter shows its own note
+  words are A's, and the layout was B's (the passage beside the name)
+  until Checkpoint A, when BVJ asked for a rethinking of it (Q162).
+  **The opening is BVJ's pick from four rounds of mockups** (2026-12-01:
+  “I like number 1,” “Yes, record it”; BDR's E241 to E243): the claim 34
+  to 66px and the question 22 to 34, indented, both Fraunces 300 and
+  neither in italics; the name in three parts, “Introducing the” and “of
+  the Christian Scriptures” in Fraunces 300 at 22 to 40px and “Liberation &
+  Inclusion Translation” between them in Fraunces 700, the largest thing on
+  the page, which takes the width in one line on a computer, two from 480
+  to 899px, and three on a phone (“Liberation,” “& Inclusion,”
+  “Translation”); from 900px the buttons and the "Latest change" line at
+  the right, level with the name's last part and the line under it, and
+  narrower under the name at the left; then the passage and its note at the
+  full width. What the mockups hadn't tried (the reader's text sizes,
+  Atkinson, OpenDyslexic, night, and Continue reading's button) is worked
+  out in the build and shown to BVJ. **A footnote letter shows its own note
   in the card where the card stands beside the text**, and everywhere else
   goes to its note on John 1's page (BDR's E245; BVJ, 2026-12-01, for
   Q164). **As the window narrows, the passage and its note move together,

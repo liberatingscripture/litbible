@@ -98,7 +98,8 @@ test("the note stands beside the text only where the text keeps 45 characters be
     const rule = `@container home-passage (min-width: calc(${figure}em + 320px)) {\n  ${ruleSelector} .home-passage__body {`;
     assert.ok(css.includes(rule), `${ruleSelector}: beside from ${figure}em + 320px`);
   }
-  assert.match(css, /\.home-notes \{[^}]*max-width: 296px;/);
+  // Under the text it is as wide as the text (Q162).
+  assert.match(css, /\n\.home-notes \{\s*max-width: var\(--reading-width\);/);
   assert.equal((css.match(/grid-template-columns: minmax\(0, var\(--reading-width\)\) 296px;\n    column-gap: var\(--space-5\);/g) ?? []).length, 3);
   assert.match(tokens, /--space-5: 24px;/, "296 and the gap make the 320px");
   // Never taller than the text beside it, and as short as its words.
@@ -108,21 +109,57 @@ test("the note stands beside the text only where the text keeps 45 characters be
   assert.match(page, /<p class="home-passage__ref">John 1:1–5<\/p>\s*<div class="home-passage__body">\s*<div class="home-passage__text">[\s\S]*?<div class="home-notes" data-home-notes>/);
 });
 
-test("as the window narrows the passage and its note move under the name together, side by side (E245)", () => {
-  const block = (name) => {
-    const m = css.match(new RegExp(`\\n\\.${name} \\{([^}]*)\\}`));
-    assert.ok(m, name);
-    return m[1];
-  };
-  assert.match(block("home-first"), /display: flex;\s*flex-wrap: wrap;\s*align-items: flex-start;/);
-  assert.match(block("home-first"), /container-type: inline-size;/, "the claim and the question follow its width");
-  assert.match(block("home-first__claim"), /flex: 0 0 100%;/);
-  // One to two, and the passage's share is never less than the pair's 45
-  // characters, the gap, and the note: the same width the rules above ask
-  // for, so what doesn't fit beside the name goes under it whole.
-  assert.match(block("home-first__way"), /flex: 4 1 360px;/);
-  assert.match(block("home-passage"), /flex: 8 1 calc\(45 \* var\(--char\) \+ 320px\);\s*min-width: 0;/);
-  assert.doesNotMatch(css, /@media[^{]*\{\s*\.home-first \{/, "no window width decides it: the reader's face and size do too");
+const block = (name) => {
+  const m = css.match(new RegExp(`(?<!,)\\n\\.${name} \\{([^}]*)\\}`));
+  assert.ok(m, name);
+  return m[1];
+};
+
+test("the name is one sentence in three parts, the middle one large (Q162)", () => {
+  const h1 = page.match(/<h1 id="home-name" class="home-name">([\s\S]*?)<\/h1>/);
+  assert.ok(h1, "the name is the page's h1");
+  const words = h1[1].replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&nbsp;|\s+/g, " ").trim();
+  assert.equal(words, "Introducing the Liberation & Inclusion Translation of the Christian Scriptures", "its spaces kept between the parts");
+  assert.match(h1[1], /<span class="home-name__first">Introducing the<\/span>\s+<span class="home-name__lit">Liberation &amp;&nbsp;Inclusion Translation<\/span>\s+<span class="home-name__last">of the Christian Scriptures<\/span>/);
+  // BVJ's sizes, in rem, so the browser's own text size is followed too: the
+  // claim (the Headline, tokens.css) 34 to 66, the question 22 to 34, the
+  // name's small parts 22 to 40, and its large one by the column's width.
+  assert.match(block("home-claim"), /font-size: min\(calc\(var\(--size-headline\) \* var\(--heading-scale, 1\)\), 16\.5cqi\);/);
+  assert.match(block("home-question"), /--opening-size: clamp\(1\.375rem, 0\.9375rem \+ 1\.35vw, 2\.125rem\);/);
+  assert.match(block("home-name"), /--opening-size: clamp\(1\.375rem, 3cqi, 2\.5rem\);[^}]*font-weight: 300;/);
+  assert.match(block("home-name__lit"), /--opening-size: 13\.4cqi;[^}]*font-variation-settings: var\(--fraunces-name\);\s*font-weight: 700;[^}]*letter-spacing: -0\.015em;/);
+  assert.match(css, /@media \(min-width: 480px\) \{\s*\.home-name__lit \{\s*--opening-size: min\(9\.2cqi, 4rem\);/);
+  assert.match(css, /@media \(min-width: 900px\) \{\s*\.home-name__lit \{\s*--opening-size: 6\.05cqi;/);
+  // Its lines break where its words wrap, so nothing may balance it.
+  assert.doesNotMatch(block("home-name__lit"), /text-wrap/);
+  assert.doesNotMatch(block("home-name"), /text-wrap/);
+});
+
+test("from a 900px window the buttons and the Latest change line stand at the right, in the rows of the name's last part and the line under it (Q162)", () => {
+  const wide = css.match(/@supports \(grid-template-columns: subgrid\) \{\s*@media \(min-width: 900px\) \{([\s\S]*?)\n  \}\n\}/);
+  assert.ok(wide, "one set of rules, from 900px, where the name can share the grid");
+  assert.match(wide[1], /\.home-first__way \{\s*display: grid;\s*grid-template-columns: max-content minmax\(0, 1fr\);/);
+  assert.match(wide[1], /\.home-name \{\s*display: grid;\s*grid-area: 1 \/ 1 \/ 4 \/ -1;\s*grid-template-columns: subgrid;\s*grid-template-rows: subgrid;/);
+  assert.match(wide[1], /\.home-for \{\s*grid-area: 4 \/ 1;/);
+  assert.match(wide[1], /\.home-actions \{\s*grid-area: 3 \/ 2;/);
+  assert.match(wide[1], /\.home-latest \{\s*grid-area: 4 \/ 2;/);
+  // In the page they follow the name, so that is the order they are read in
+  // and the order they stand in on a narrower window.
+  const order = ["home-name__last", 'class="home-for"', 'class="home-actions"', 'class="home-latest"', 'class="home-passage"'].map((s) => page.indexOf(s));
+  assert.deepEqual([...order].sort((a, b) => a - b), order);
+  assert.ok(order[0] > 0);
+});
+
+test("OpenDyslexic keeps the name's words whole, and its buttons stand at the right only where the row holds both", () => {
+  assert.match(css, /html\[data-font="dyslexic"\] \.home-name__lit \{[^}]*font-size: min\(calc\(var\(--opening-size\) \* var\(--heading-scale, 1\)\), 12\.2cqi\);/);
+  assert.match(css, /html:is\(\[data-font="atkinson"\], \[data-font="dyslexic"\]\) \.home-name__lit \{\s*letter-spacing: normal;/);
+  assert.match(css, /@container home-first \(width < 65em\) \{\s*html\[data-font="dyslexic"\] :is\(\.home-first__way, \.home-name, \.home-name__last\) \{\s*display: block;/);
+});
+
+test("John 1 and its note are under the name at the full width, whatever the window's, and side by side wherever the passage holds both (Q162, E245)", () => {
+  assert.match(block("home-first"), /container: home-first \/ inline-size;/, "the claim, the question, and the name follow its width");
+  assert.doesNotMatch(block("home-passage"), /flex|max-width|grid/);
+  assert.match(page, /<\/div>\s*<div class="home-passage" data-home-passage>/, "after the way in, not beside it");
 });
 
 test("Latest change is the newest release note's date and places, then Release Notes", () => {

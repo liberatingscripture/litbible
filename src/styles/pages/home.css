@@ -1,8 +1,8 @@
 /* =========================================================
    Home, the front page (SITE-FEATHERBOA.md, "The front page"; FR-01 to
    FR-19). On the page's own color, with no green band. Fraunces is the voice
-   (the claim, the question, the letter's one italic line); the rest is the
-   reading and control faces. Every control is the kit's, so this file says
+   (the claim, the question, the name, the letter's one italic line); the rest
+   is the reading and control faces. Every control is the kit's, so this file says
    only where one sits. The pair and its Greek line are drawn by
    glossary-pair.css; John 1:1 to 5 by ChapterText.astro, as the Read page
    draws it. Spacing is the scale alone (test/featherboa-spacing.test.js).
@@ -18,36 +18,22 @@
 }
 
 /* ---------- The first screen ----------
-   The claim and question over the full width; under them the name and the
-   way in beside the passage, one to two, while the passage's share of the
-   row holds John 1 and its note side by side. Where it holds less, the two
-   move under the name together, still side by side (E245; BVJ, 2026-12-01:
-   “the first step if the screen needs to reflow to adjust to a narrower
-   screen is to move the passage and the footnote together”), and only where
-   the whole row holds less does the note go under the text (the rules at
-   the end of the passage's part). So the name and the passage share the row
-   by their own widths, the passage's being what the pair needs: 45 of the
-   face's average characters, the gap, and the note's 296. At Medium that is
-   from a window of about 1210px. On a phone the one column keeps the same
-   order: the buttons right under the claim and the name, John 1 after
-   them. */
+   The claim and the question, then the name, whose middle part is the
+   largest thing on the page, and John 1 with its note under them at the full
+   width (BDR's E241 to E243; BVJ, 2026-12-01, from four rounds of mockups:
+   “I like number 1”; the queue's Q162). Until then the claim and the
+   question were the page's largest lines, and the name a heading beside the
+   passage. On a phone the one column keeps the same order: the buttons right
+   under the claim and the name, John 1 after them. */
 .home-first {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: var(--space-6) var(--space-7);
-  /* The claim and the question size themselves by its width (cqi). */
-  container-type: inline-size;
+  /* The claim, the question, and the name size themselves by its width
+     (cqi). */
+  container: home-first / inline-size;
 }
 
+/* Room after the question, before the name begins (Q162). */
 .home-first__claim {
-  flex: 0 0 100%;
-  min-width: 0;
-}
-
-.home-first__way {
-  flex: 4 1 360px;
-  min-width: 0;
+  margin-bottom: var(--space-8);
 }
 
 .home-claim,
@@ -60,28 +46,26 @@
   text-wrap: balance;
 }
 
-/* Each line's longest word must fit the column, and on a phone it doesn't
-   at the record's size: "communities." is 5.8em wide in Fraunces 300 and
-   "authoritarianism," 7.6em (Atkinson's are narrower), so under about 380
-   and 415px the two follow the column's width, the word filling no more
-   than 97% of it. A word is never broken (src/styles/CLAUDE.md, the font's
-   rule 4). */
+/* Each line's longest word must fit the column: "communities." is 5.8em wide
+   in Fraunces 300 and "authoritarianism," 7.6em (Atkinson's are narrower),
+   so a line never grows past what lets its word fill 97% of the column. At
+   these sizes that is only in OpenDyslexic on the narrowest phones (the
+   rules at the foot of this file). A word is never broken
+   (src/styles/CLAUDE.md, the font's rule 4). */
 .home-claim {
   font-size: min(calc(var(--size-headline) * var(--heading-scale, 1)), 16.5cqi);
   line-height: var(--leading-headline);
-  max-width: 16em;
 }
 
 /* The question is set apart from the claim (BVJ, Checkpoint A, Q162: "a
-   little something else to set it apart," for BVJ to judge at the next
-   checkpoint): further down, and on a computer indented, as a reply. Not
-   in italic: Home's one italic line is the letter's first (SITE-FEATHERBOA.md,
-   "The dares," viii). */
+   little something else to set it apart"): smaller, with room above it, and
+   on a computer indented, as a reply. Not in italic: Home's one italic line
+   is the letter's first (SITE-FEATHERBOA.md, "The dares," viii). */
 .home-question {
-  margin-top: var(--space-7);
-  font-size: min(calc(var(--size-title) * var(--heading-scale, 1)), 12.8cqi);
-  line-height: var(--leading-title);
-  max-width: 20em;
+  --opening-size: clamp(1.375rem, 0.9375rem + 1.35vw, 2.125rem);
+  margin-top: var(--space-5);
+  font-size: min(calc(var(--opening-size) * var(--heading-scale, 1)), 12.8cqi);
+  line-height: var(--leading-subhead);
 }
 
 /* The indent waits for a column that holds the longest word beside it; on
@@ -92,20 +76,56 @@
   }
 }
 
-/* More room after the question, before the name and John 1 begin (Q162). */
-.home-first__claim {
-  margin-bottom: var(--space-6);
-}
-
+/* The name, one sentence in three parts (its spaces are kept, so it is read
+   and copied as one): light above and below, and the Translation's own name
+   between them, heavy and as large as fills the width. */
 .home-name {
+  --opening-size: clamp(1.375rem, 3cqi, 2.5rem);
   margin: 0;
   font-family: var(--font-display);
   font-variation-settings: var(--fraunces-heading);
-  font-weight: 500;
-  font-size: calc(var(--size-heading) * var(--heading-scale, 1));
+  font-weight: 300;
+  font-size: calc(var(--opening-size) * var(--heading-scale, 1));
   line-height: var(--leading-heading);
-  /* Across the whole row its last word would fall alone. */
+}
+
+.home-name__first,
+.home-name__lit,
+.home-name__last {
+  display: block;
+}
+
+.home-name__first,
+.home-name__last {
   text-wrap: balance;
+}
+
+/* One line across the width from a 900px window (16.4em wide, so 6.05cqi is
+   81px at 1440). Narrower, one line would be smaller than the claim, so it
+   takes two, "Liberation & Inclusion" (10.6em) and "Translation," and on a
+   phone three. Each is as its words wrap: "&" is joined to "Inclusion," and
+   nothing balances them. A larger text size scales it, since on one line it
+   would be smaller than the claim again, so it takes a line more. */
+.home-name__lit {
+  --opening-size: 13.4cqi;
+  margin-block: var(--space-1);
+  font-variation-settings: var(--fraunces-name);
+  font-weight: 700;
+  font-size: calc(var(--opening-size) * var(--heading-scale, 1));
+  line-height: var(--leading-headline);
+  letter-spacing: -0.015em;
+}
+
+@media (min-width: 480px) {
+  .home-name__lit {
+    --opening-size: min(9.2cqi, 4rem);
+  }
+}
+
+@media (min-width: 900px) {
+  .home-name__lit {
+    --opening-size: 6.05cqi;
+  }
 }
 
 /* “for” is in italics, in the line's own face, size, and weight, never in
@@ -146,12 +166,72 @@
   text-underline-offset: 0.2em;
 }
 
+/* From a 900px window the buttons and the quiet line stand at the right,
+   level with the name's last part and the line under it, at least 20px under
+   the large part's letters (it has none that reach below the line). The name
+   shares this grid's rows and columns (subgrid), so its last part and the
+   buttons are in one row and can't run into each other, whatever the
+   reader's face and size make of either, or a returning reader's third
+   button, which wraps where the row doesn't hold it. Without subgrid, they
+   follow the name, as they do in a narrower window. (OpenDyslexic's own rule
+   is at the foot of this file.) */
+@supports (grid-template-columns: subgrid) {
+  @media (min-width: 900px) {
+    .home-first__way {
+      display: grid;
+      grid-template-columns: max-content minmax(0, 1fr);
+      grid-template-rows: repeat(4, auto);
+      column-gap: var(--space-6);
+    }
+
+    .home-name {
+      display: grid;
+      grid-area: 1 / 1 / 4 / -1;
+      grid-template-columns: subgrid;
+      grid-template-rows: subgrid;
+    }
+
+    .home-name__first,
+    .home-name__lit {
+      grid-column: 1 / -1;
+    }
+
+    /* Its words at the foot of a box as tall as a button and the room over
+       it, so the two end level, on their first row if the buttons take two. */
+    .home-name__last {
+      grid-column: 1;
+      align-self: start;
+      display: flex;
+      align-items: flex-end;
+      min-height: calc(var(--space-2) + var(--target));
+    }
+
+    .home-for {
+      grid-area: 4 / 1;
+      align-self: baseline;
+    }
+
+    .home-actions {
+      grid-area: 3 / 2;
+      align-self: end;
+      justify-content: flex-end;
+      margin-top: var(--space-2);
+    }
+
+    .home-latest {
+      grid-area: 4 / 2;
+      align-self: baseline;
+      margin-top: var(--space-3);
+      text-align: right;
+    }
+  }
+}
+
 /* ---------- John 1:1 to 5, and the note beside it ----------
    The passage is a size container at the text's own size, so the rules at
    the end of this part can ask its width in the text's em. */
 .home-passage {
-  flex: 8 1 calc(45 * var(--char) + 320px);
-  min-width: 0;
+  margin-top: var(--space-6);
   container: home-passage / inline-size;
   font-size: calc(var(--size-scripture) * var(--reading-scale, 1));
   /* Home sets no gap under the text: the note follows it. */
@@ -180,9 +260,10 @@
    from the same tokens. Footnote a runs to some 600 words, so a note's words
    scroll inside it, as a footnote taller than the window does, and fade
    where they are cut off (scroll-fade.js): beside the text it is never
-   taller than the text, and under it about twelve lines. */
+   taller than the text, and under it about twelve lines, as wide as the text
+   (Q162). */
 .home-notes {
-  max-width: 296px;
+  max-width: var(--reading-width);
   margin-top: var(--space-4);
 }
 
@@ -247,10 +328,10 @@
    has its figure (45 times its --char; test/home-front.test.js holds them
    together). So at Medium the note is beside from a window of about 780px
    and under the text below that; at Extra large from about 900; in
-   OpenDyslexic, whose 45 characters are wider, from about 1110, the pair
-   always under the name. The text is the reading column, so the note is as
-   near it as a footnote is on the Read page. A note shorter than the text
-   stays in sight beside its letter as the page scrolls. */
+   OpenDyslexic, whose 45 characters are wider, from about 1110. The text is
+   the reading column, so the note is as near it as a footnote is on the Read
+   page. A note shorter than the text stays in sight beside its letter as the
+   page scrolls. */
 @container home-passage (min-width: calc(18.74em + 320px)) {
   html:not([data-font="atkinson"], [data-font="dyslexic"]) .home-passage__body {
     display: grid;
@@ -608,11 +689,11 @@ html[data-desk="on"] .home-panel--study {
 }
 
 /* ---------- OpenDyslexic ----------
-   The face is far wider than Source Sans 3, so the three largest lines
-   follow their column's width where it can't hold their longest word, the
-   pairs take wider columns, and a button's words may wrap. Nothing else is
-   made smaller, and no word is broken (src/styles/CLAUDE.md, the font's
-   rules 3 and 4). */
+   The face is far wider than Source Sans 3, so the largest lines follow
+   their column's width where it can't hold their longest word, the pairs
+   take wider columns, and a button's words may wrap. Nothing else is made
+   smaller, and no word is broken (src/styles/CLAUDE.md, the font's rules 3
+   and 4). */
 html[data-font="dyslexic"] .home-claim {
   /* "communities." is 8.4em wide here. */
   font-size: min(calc(var(--size-headline) * var(--heading-scale, 1)), 11.5cqi);
@@ -620,7 +701,43 @@ html[data-font="dyslexic"] .home-claim {
 
 html[data-font="dyslexic"] .home-question {
   /* "authoritarianism," is 11em wide here. */
-  font-size: min(calc(var(--size-title) * var(--heading-scale, 1)), 8.8cqi);
+  font-size: min(calc(var(--opening-size) * var(--heading-scale, 1)), 8.8cqi);
+}
+
+html[data-font="dyslexic"] .home-name__lit {
+  /* "& Inclusion" is 7.9em wide here, so on the narrowest phones it follows
+     the column. */
+  font-size: min(calc(var(--opening-size) * var(--heading-scale, 1)), 12.2cqi);
+}
+
+/* The tray's two faces keep their own letter spacing: the name's tightening
+   is drawn for Fraunces. */
+html:is([data-font="atkinson"], [data-font="dyslexic"]) .home-name__lit {
+  letter-spacing: normal;
+}
+
+/* Here the name's last part is nearly twice as wide, so the buttons stand at
+   the right only where the row holds both: about a 1180px window at Medium,
+   and never at Extra large. In between they follow on the left, as in a
+   narrower window. */
+@container home-first (width < 65em) {
+  html[data-font="dyslexic"] :is(.home-first__way, .home-name, .home-name__last) {
+    display: block;
+  }
+
+  html[data-font="dyslexic"] .home-name__last {
+    min-height: 0;
+  }
+
+  html[data-font="dyslexic"] .home-actions {
+    justify-content: flex-start;
+    margin-top: var(--space-5);
+  }
+
+  html[data-font="dyslexic"] .home-latest {
+    margin-top: var(--space-4);
+    text-align: start;
+  }
 }
 
 html[data-font="dyslexic"] .home-questions__title {
