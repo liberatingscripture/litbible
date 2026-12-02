@@ -13,8 +13,11 @@
   padding: clamp(var(--space-8), 9vh, var(--space-9)) var(--gutter) var(--space-7);
 }
 
+/* The hero's own sides are the page's (`--gutter`), and so are .articles's,
+   below: what they hold fills them, so a phone has 24px at each side, as
+   every page has (SZ-18). */
 .articles-hero__inner {
-  width: min(var(--content-max), calc(100% - (var(--gutter) * 2)));
+  width: min(var(--content-max), 100%);
   margin-inline: auto;
   text-align: center;
 }
@@ -69,7 +72,7 @@
    Subscribe strip
    ========================= */
 .subscribe-strip {
-  width: min(var(--content-max), calc(100% - (var(--gutter) * 2)));
+  width: min(var(--content-max), 100%);
   margin-inline: auto;
   margin-bottom: var(--space-5);
 
@@ -157,7 +160,7 @@
    Featured
    ========================= */
 .featured {
-  width: min(var(--content-max), calc(100% - (var(--gutter) * 2)));
+  width: min(var(--content-max), 100%);
   margin-inline: auto;
   margin-bottom: var(--space-5);
 }
@@ -241,7 +244,7 @@
    Grid
    ========================= */
 .articles-grid__inner {
-  width: min(var(--content-max), calc(100% - (var(--gutter) * 2)));
+  width: min(var(--content-max), 100%);
   margin-inline: auto;
 
   display: grid;
@@ -398,10 +401,9 @@
 }
 
 /* (optional) stop the book select from stretching weirdly. Only above the
-   phone breakpoint: SearchBar.astro stacks its two filters in equal columns
-   at 640px and under, and a floor here beat the select's own `min-width: 0`,
-   so on a 411px phone the 180px select outgrew its 163px column and its "i"
-   button landed on the Results-type select beside it. */
+   phone breakpoint: at 640px and under the two menus fill their line, each
+   as wide as the word it shows (search.css), and a floor here would push
+   them onto two where one holds them. */
 @media (min-width: 641px) {
   .articles-hero .searchbar__book {
     min-width: 180px;

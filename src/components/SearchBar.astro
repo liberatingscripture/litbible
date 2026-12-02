@@ -61,6 +61,14 @@ const glossaryTerms = Object.fromEntries(
       <span class="searchbar__count" data-search-count></span>
     </div>
 
+    {/* Phone submit button: the kit's icon alone, search being one of the
+        five that may stand alone. The kit draws an icon alone plain (no box
+        until pointed at), so it takes no other level. Right after the field,
+        which it stays beside where the rest of the row wraps. */}
+    <button class="kit-icon searchbar__submit" type="submit" aria-label="Search">
+      <Icon name="search" />
+    </button>
+
     {/* "Build a search…": a quiet link in the field's row, shown only while the
         Greek is chosen (search.js, searchbar.js; Study). */}
     <button
@@ -70,13 +78,6 @@ const glossaryTerms = Object.fromEntries(
       aria-haspopup="dialog"
       hidden>Build a search…</button
     >
-
-    {/* Phone submit button: the kit's icon alone, search being one of the
-        five that may stand alone. The kit draws an icon alone plain (no box
-        until pointed at), so it takes no other level. */}
-    <button class="kit-icon searchbar__submit" type="submit" aria-label="Search">
-      <Icon name="search" />
-    </button>
   </form>
 
   <div class="searchbar__panel" role="dialog" aria-label="Search results tray">

@@ -1015,8 +1015,9 @@ a.place-line__page {
 
   /* Search in place of the row (PH-09): the page's own search field, which
      phone-bars.js moves in while it is open, and its close. Its results
-     hang below the row and scroll inside themselves. */
+     hang below the row, as wide as it is, and scroll inside themselves. */
   .site-header--reading .site-header__find:not([hidden]) {
+    position: relative;
     grid-column: 1 / -1;
     display: flex;
     align-items: center;
@@ -1029,12 +1030,15 @@ a.place-line__page {
   }
 
   .site-header__find .searchbar {
+    position: static;
     flex: 1 1 auto;
     min-width: 0;
   }
 
   /* The row stays put while the page scrolls, so a long list of results
-     scrolls inside its tray, which stops above the bar at the thumb. */
+     scrolls inside its tray, which stops above the bar at the thumb
+     (searchbar.js, `holdTray`, which knows where the row is: the app
+     banner stands over it until it scrolls away). */
   .site-header__find .searchbar__panel-inner {
     max-height: calc(100dvh - var(--space-9) - var(--space-6));
     overflow-y: auto;

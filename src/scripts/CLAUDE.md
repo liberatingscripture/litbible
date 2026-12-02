@@ -459,8 +459,9 @@ places itself asks it; a new one does too (`test/window-room.test.js`).
 - **The header's own menus, its search, and the Display tray** hang from the
   header's foot and may lie over the line.
 - **A page's own search box** (/articles) keeps its results to the screen
-  too (`holdTray` in `searchbar.js`; `trayRoom`): under the field, or over
-  it where there is more room.
+  and off the line too (`holdTray` in `searchbar.js`; `trayRoom`): under the
+  field, or over it where there is more room. A phone's, in the top row, is
+  as wide as the row and ends above the bar at the thumb.
 
 ### The phone's sheets and the tablet's panel
 
@@ -797,7 +798,9 @@ notice there or nowhere.
   - */search is a field, one row of tabs, and the rows* (Featherboa, Phase 6;
     `SITE-FEATHERBOA.md`, "Search"). The field is the page (an sr-only "Search"
     heading), its count at its right end, and where Study runs Notebook
-    actions beside it; the field and everything under it share one column
+    actions beside it (a narrow row keeps the field and its magnifier
+    together and wraps the rest under them, so the magnifier comes right
+    after the field); the field and everything under it share one column
     (`SearchLayout.astro`), whose size `.scripture-main` alone scales. Under
     it one row of kit tabs with
     counts (Scripture, Chapters, Glossary, Articles, Introductions;

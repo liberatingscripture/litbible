@@ -338,26 +338,47 @@ const _initSearchbars = async () => {
     const pinnedOpen = root.dataset.open === "true";
 
     // A box on the page itself (/articles's): its tray stays on the screen and
-    // off the header (BVJ, 2026-12-02), as tall as its room and scrolling
-    // inside itself past that, over the box where there is more room. Which
-    // side is settled as it opens. The header's box and the place line's have
-    // theirs in header.css, and /search's results are the page.
+    // off the header and the line under it (BVJ, 2026-12-02), as tall as its
+    // room and scrolling inside itself past that, over the box where there is
+    // more room. Which side is settled as it opens. A phone's box in the top
+    // row hangs its tray under it, down to the bar at the thumb. The header's
+    // box and the place line's have theirs in header.css, and /search's
+    // results are the page.
     let stopTray = null;
 
+    /** The room a tray has, in window px: a box on the page's, or a phone's. */
+    function trayLimits(inRow) {
+      const drawn = (sel) => {
+        const r = document.querySelector(sel)?.getBoundingClientRect();
+        return r?.height ? r : null;
+      };
+      const room = windowRoom(document);
+      if (inRow) return { top: room.top, bottom: Math.min(room.bottom, drawn("[data-phone-bar]")?.top ?? room.bottom) };
+      return { top: Math.max(room.top, drawn(".place-line")?.bottom ?? 0), bottom: room.bottom };
+    }
+
     function holdTray() {
-      if (pinnedOpen || root.closest(".site-header, .place-line")) return;
+      const inRow = root.closest("[data-phone-find]") !== null;
+      if (pinnedOpen || (!inRow && root.closest(".site-header, .place-line"))) return;
       const fit = (side) => {
-        const { up, under, over } = trayRoom(root.getBoundingClientRect(), windowRoom(document));
+        const { up, under, over } = trayRoom(root.getBoundingClientRect(), trayLimits(inRow));
         root.dataset.tray = side ?? (up ? "over" : "under");
         const most = root.dataset.tray === "over" ? over : under;
         root.style.setProperty("--tray-room", `${Math.max(120, Math.round(most))}px`);
       };
-      fit();
+      fit(inRow ? "under" : undefined);
       const life = new AbortController();
       const again = () => fit(root.dataset.tray);
       window.addEventListener("scroll", again, { passive: true, signal: life.signal });
       window.addEventListener("resize", again, { signal: life.signal });
-      stopTray = () => life.abort();
+      stopTray = () => {
+        life.abort();
+        // A phone's box goes back to the place line, whose tray is its own.
+        if (inRow) {
+          delete root.dataset.tray;
+          root.style.removeProperty("--tray-room");
+        }
+      };
     }
 
     function openPanel() {

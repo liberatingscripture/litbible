@@ -29,8 +29,12 @@
   position: relative;
 }
 
+/* A narrow row keeps the field and its magnifier together and wraps the rest
+   under them (Notebook actions, Build a search…), rather than squeeze the
+   field until the words beside it run under it. */
 .searchbar__form {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
   width: 100%;
@@ -38,7 +42,7 @@
 
 .searchbar__input-wrap {
   position: relative;
-  flex: 1 1 auto;
+  flex: 1 1 min(14rem, calc(100% - var(--target-touch) - var(--space-2)));
   min-width: 0;
 }
 
@@ -312,15 +316,24 @@
   display: none;
 }
 
+/* On a phone the tray's menus take a line of their own and fill it, side by
+   side where their words fit and one under the other where they don't: a
+   menu as wide as the word it shows, never narrower. */
 @media (max-width: 640px) {
-  .searchbar__controls {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+  .searchbar__controls .searchbar__filters {
+    display: flex;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    gap: var(--space-2);
   }
 
-  .searchbar__language {
-    grid-column: 1 / -1;
-    justify-self: start;
+  .searchbar__controls .searchbar__filter {
+    flex: 1 1 auto;
+  }
+
+  .searchbar__controls :is(.searchbar__book, .searchbar__mode) {
+    field-sizing: content;
+    width: 100%;
   }
 }
 

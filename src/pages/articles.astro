@@ -91,9 +91,11 @@ const rest: ArticleEntry[] = featured
     margin: var(--space-5) auto 0;
   }
 
-  /* If your hero is tight on small screens, reduce the top margin */
+  /* If your hero is tight on small screens, reduce the top margin; the box
+     takes the page's whole column there */
   @media (max-width: 700px) {
     .articles-hero-search {
+      width: 100%;
       margin-top: var(--space-4);
     }
   }

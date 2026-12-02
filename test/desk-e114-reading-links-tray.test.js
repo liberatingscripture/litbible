@@ -108,7 +108,49 @@ test("a box on the page itself keeps its tray on the screen and off the header, 
   assert.equal(root.dataset.tray, "over");
   assert.equal(room(), `${top - 8 - 80 - 16}px`);
   shut();
+
+  // The page's own line, which scrolls away with it, is kept clear of too.
+  const line = document.createElement("div");
+  line.className = "place-line";
+  line.getBoundingClientRect = () => ({ top: 80, bottom: 125, height: 45, left: 0, right: 1000, width: 1000, x: 0, y: 80 });
+  header.after(line);
+  await ask();
+  assert.equal(room(), `${top - 8 - 125 - 16}px`);
+  shut();
+  line.remove();
   header.remove();
+});
+
+test("a phone's box in the top row hangs its tray down to the bar at the thumb, wherever the row is, and gives its room back", async () => {
+  const row = document.createElement("div");
+  row.setAttribute("data-phone-find", "");
+  const bar = document.createElement("nav");
+  bar.setAttribute("data-phone-bar", "");
+  bar.getBoundingClientRect = () => ({ top: innerHeight - 52, bottom: innerHeight, height: 52, left: 0, right: 375, width: 375, x: 0, y: innerHeight - 52 });
+  const home = root.parentNode;
+  const next = root.nextSibling;
+  row.append(root);
+  document.body.append(row, bar);
+  // The app banner stands over the row until the page scrolls.
+  let top = 65;
+  root.getBoundingClientRect = () => ({ top, bottom: top + 44, height: 44, left: 8, right: 315, width: 307, x: 8, y: top });
+  const room = () => root.style.getPropertyValue("--tray-room");
+
+  input.value = "light";
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  await settle(20);
+  assert.equal(root.dataset.tray, "under", "never over: the row is at the window's top");
+  assert.equal(room(), `${innerHeight - 52 - 16 - (65 + 44) - 8}px`);
+  top = 4;
+  window.dispatchEvent(new window.Event("scroll"));
+  assert.equal(room(), `${innerHeight - 52 - 16 - (4 + 44) - 8}px`, "the banner scrolled away");
+
+  document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  assert.equal(root.dataset.tray, undefined);
+  assert.equal(room(), "");
+  home.insertBefore(root, next);
+  row.remove();
+  bar.remove();
 });
 
 test("the filters in force are the kit's tinted buttons, named by the menus' own words, and a press clears one", async () => {

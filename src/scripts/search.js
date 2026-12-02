@@ -363,11 +363,10 @@ if (input && greekSearchEnabled() && toolsEl) {
     actions.addEventListener("click", () => {
       m.openCommands({ anchor: input.closest("form") ?? input, opener: actions });
     });
-    // It sits in the field's row (SE-23), after "Build a search…" and before
-    // the phone's submit; "Notes" filters the Greek's results, so it joins
-    // the book menu and the sort.
+    // It ends the field's row (SE-23), after "Build a search…"; "Notes"
+    // filters the Greek's results, so it joins the book menu and the sort.
     const form = input.closest("form");
-    if (form) form.insertBefore(actions, form.querySelector(".searchbar__submit"));
+    if (form) form.append(actions);
     else toolsEl.append(actions);
     notesSwitch = m.greekNotesSwitch();
     notesBox = notesSwitch.querySelector("input");
