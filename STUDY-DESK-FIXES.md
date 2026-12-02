@@ -6200,7 +6200,13 @@ label stuff, it's still worth a discussion about improving the design.”
   (`STUDY-DESK-FORMAT.md`, `bookmark`). **Labels in the bookmark's
   window** (BVJ, 2026-12-01): the window a bookmark opens, made or edited,
   holds its labels, and from there a label's bookmarks can be kept in a
-  collection (E239). Status: open.
+  collection (E239). **Built on #736** (2b735f4a, 80a4e5df; Q413 there).
+  The format's change is **for BDR to confirm**, in
+  `STUDY-DESK-FOR-THE-APPS.md` on #736's branch (its 2026-12-01 section,
+  "a bookmark has no name, and a collection's rule can match a color or a
+  marker"): a bookmark's `label` that arrives is kept and shown nowhere,
+  and the merge vectors are unchanged. Status: open, fixed when #736
+  merges.
 - **E238, wish: sort and filter in Notes.** BDR, 2026-12-01. As built, the
   chapter's Notes tab narrows nothing (Q402, following Checkpoint A), and
   the Notebook place filters by words, Kind, Color, and Label. Neither
@@ -6213,7 +6219,8 @@ label stuff, it's still worth a discussion about improving the design.”
   the chapter's Notes as well as the Notebook's place. In #736's queue
   that is Q414's (c): it brings back to the chapter's tab the filters Q402
   took away, and Bible order stops being the only order
-  (`SITE-FEATHERBOA.md`, "The list"). Status: open.
+  (`SITE-FEATHERBOA.md`, "The list"). **Built on #736** (1b671696; Q414
+  there). Status: open, fixed when #736 merges.
 - **E239, wish: labels and collections working together.** BDR, 2026-12-01.
   **The rule BDR describes is built** (D13, step 5): a collection can hold
   "Every bookmark labeled Advent," now and later, added from Manage labels…
@@ -6229,8 +6236,13 @@ label stuff, it's still worth a discussion about improving the design.”
   labels, as Manage labels… and a collection's Add already do. And a rule
   can match a highlight's color or a note's type (its `marker`) as well
   as a label, which BVJ is fine with, though it hadn't been discussed.
-  That second part changes the format (a `rule`'s `match`), its merge
-  vectors, and both apps, so it goes to BDR too. Status: open.
+  That second part changes the format (a `rule`'s `match`), so it goes to
+  BDR too. **Built on #736** (4b23c299, 80a4e5df; Q415 there): a highlight's
+  `color` and a note's `marker` join the label as kinds of `match`, and
+  `collectionFormat` stays 1, so an app that doesn't know a kind keeps the
+  member and matches nothing by it. **For BDR to confirm**, in the same
+  section of `STUDY-DESK-FOR-THE-APPS.md` on #736's branch as E237's.
+  Status: open, fixed when #736 merges.
 - **E240, wording: "Notebook" always capitalized.** BDR, 2026-12-01, asked
   before on 2026-11-29 (“Our style guide should always capitalize it as a
   distinct feature”; `STUDY-DESK-FOR-THE-APPS.md`). Today's rule (BA138,
@@ -6242,7 +6254,13 @@ label stuff, it's still worth a discussion about improving the design.”
   Notebook"), replacing BA138 and BA139's two rules. The desk's
   `CLAUDE.md`, "Its names," changes with the build; /privacy's and the
   Terms' words are BVJ's, so they change with BVJ at step SK5
-  (`SITE-FEATHERBOA.md`). Status: open.
+  (`SITE-FEATHERBOA.md`). **Built on #736** (14f1bb1b; Q416 there), with
+  a note for the apps in `STUDY-DESK-FOR-THE-APPS.md` on #736's branch
+  (its 2026-12-01 section on the capital): an app writes "Notebook" with
+  its capital wherever a reader sees it, and nothing an app stores
+  changes. The passkey's name, which the notebook service sets, keeps its
+  lowercase for now, left to a session on the service. Status: open, fixed
+  when #736 merges.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
