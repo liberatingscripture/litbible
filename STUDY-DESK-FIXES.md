@@ -6244,6 +6244,95 @@ label stuff, it's still worth a discussion about improving the design.”
   Terms' words are BVJ's, so they change with BVJ at step SK5
   (`SITE-FEATHERBOA.md`). Status: open.
 
+**BDR's notes on Home, 2026-12-01** (E241 to E251; from BDR's use of
+Featherboa's preview, PR #736, carried here by BDR's Claude; the notes on
+Home that the pass above said were still to come). BDR's notes, word for
+word:
+
+> * I loved the thicker weight version of the font that you put in mockups. It should be what's used for "Introducing the Liberation & Inclusion Translation of the Christian Scriptures" or at least the title portion of it.
+> * That announcement is the real ta-da moment, but it's currently relegated to a left-side not-much-bigger-than-body-text.... blurb. It should be full width and confident.
+> * The opening two sentences ("The Bible..." "So why..." is good, but god-freakin-damn it's way too big, and to a degree that it makes that actual ta-da of the introduction of the LIT seem just absurd. I cannot overstate how janked that feels.
+> * A Bible that's *for* everyone should have "for" in italics, not all-caps.
+> * The footnote links in that sample John 1:1-5 should change the sample footnote on the right, not take you to the Read section. Though an argument could be made against that.
+> * The sample footnote card should end in an ellipse, not so abruptly.
+> * The "I don’t want it to hurt them like it hurt me. / That’s why I’ve been translating it for them since 2020. / All from a trauma-informed, cringe-mindful, liberationist lens. / One Greek word at a time." should not be a sans-serif. Where the hell did it come from? So far almost everything else has been serif and of a related visual family, to my eye. It should at least have family resemblance to the "Hi there. I’m Brandon. / No, I don’t want my kids near most Bibles, either."
+> * the "traditionally" comparison to "in the LIT" should have line breaks between the two. Salvation and Righteousness examples look that way, but not Faith. Let's make the individual pairs atop each other, not alongside, if that makes sense.
+> * The "I've got more questions" and the actual questions have a really pleasant text weight, size, and scale. I like that and hope it can show up elsewhere.
+> * The three colored cards: I don't like that it's two questions and a single word. Whether they're all one or the other or something else, they should feel grammatically kindred.
+> * "Study" should go ahead of podcast, in my opinion.
+> * "More about Commitments" should be "Read our Commitments"
+
+(The letter's lines, which BDR's note quotes on separate lines, are joined
+here with " / ".) The ninth note is praise, and a wish: the questions'
+weight, size, and scale used elsewhere (`.home-questions__title`, Fraunces
+at the Title size and 400; `.home-question-item__q`, Fraunces at the Heading
+size and 500).
+
+"As built" below is what BDR's Claude read in the branch at `36a168fe`
+(`src/pages/index.astro`, `src/styles/pages/home.css`), not run. E241 to
+E243 are one problem seen three ways: the name is the page's news, and it
+is set far smaller than the two lines above it.
+
+- **E241, rough: the name wants Fraunces's heavier weight.** BDR,
+  2026-12-01. As built, "Introducing the Liberation & Inclusion
+  Translation of the Christian Scriptures" (`.home-name`, the page's h1)
+  is Fraunces at 500, the Heading size (28px). BDR liked the heavier
+  weight in BDR's mockups, for the whole line or at least the name in it.
+  Status: open.
+- **E242, rough: the name should be full width and confident.** BDR,
+  2026-12-01. As built, from 820px the name, "A Bible that's FOR
+  everyone," and the buttons share a left column (5 of 12 parts, 4 of 12
+  from 1360px) beside John 1:1–5, and the name's 28px is about the size of
+  the passage's text beside it (the Scripture size, about 21px). Status:
+  open.
+- **E243, rough: the claim and question are far too big.** BDR,
+  2026-12-01. As built, the claim is the Headline size (56 to 104px with
+  the window) and the question the Title size (48 to 62px), both Fraunces
+  at 300 (Q162). At Checkpoint A BVJ kept the sizes and asked for the
+  question to be set apart, with more room after it; so this changes what
+  BVJ approved. Status: open, for BVJ.
+- **E244, wording: "for" in italics, not capitals.** BDR, 2026-12-01:
+  “A Bible that's *for* everyone.” As built, “A Bible that's FOR
+  everyone,” in BVJ's capitals, as BVJ added it (the record's "The front
+  page"; B's mockup had "for" in italics). The record also allows
+  Fraunces's italic one large line on a front-door page, which is the
+  letter's first line today ("The faces"; "The dares," viii). Status:
+  open, for BVJ.
+- **E245, wish: the sample's footnote letters change the sample's note.**
+  BDR, 2026-12-01, granting that “an argument could be made against
+  that.” As built, Home's John 1:1–5 is a picture of reading with none of
+  the Read page's tools, and a footnote letter goes to its note on
+  /john-1/ (Q164, approved at Checkpoint A). The note beside it is always
+  footnote a, “Conversation.” Status: open, for BVJ.
+- **E246, rough: the sample note stops abruptly.** BDR, 2026-12-01: it
+  should end in an ellipsis. As built, the note is whole and scrolls
+  inside its card, cut off at the card's foot (`.home-fn__body`, at most
+  twelve lines; Q163, approved at Checkpoint A), with "In the footnotes ↓"
+  under it. Status: open, for BVJ.
+- **E247, rough: the letter's middle is in a sans face.** BDR, 2026-12-01.
+  As built, the letter's heading ("Hi there. I'm Brandon.") and its first
+  line (in italics) are Fraunces, and every line after them is the
+  reading face, Source Sans 3, at the Scripture size: the face the LIT's
+  own text is set in ("The faces": Fraunces for headings, Source Sans 3
+  for reading). BDR asks for those lines to be at least of a family with
+  the two above them. Status: open, for BVJ.
+- **E248, rough: a word pair should always stack.** BDR, 2026-12-01. As
+  built, a pair's two sides (`GlossaryPair.astro`, `glossary-pair.css`)
+  sit side by side and wrap only when they don't fit, so faith's short
+  words sit on one line while salvation's and righteousness's stack. BDR
+  asks for "Traditionally" above "In the LIT" in every pair. Status: open.
+- **E249, wording: the three panels' titles should be kindred.** BDR,
+  2026-12-01. As built: “What if I'd rather read on my phone?,” “What if
+  I'm more of an auditory learner?,” and “Study.” The two questions are
+  the old page's; “Study” is new (Q165). BDR: all questions, all single
+  words, or something else, as long as they match. Status: open, for BVJ.
+- **E250, rough: Study before the podcast.** BDR, 2026-12-01. As built,
+  the panels run apps, podcast, Study (Study only where it runs). Status:
+  open.
+- **E251, wording: “Read our Commitments.”** BDR, 2026-12-01. As built,
+  the first question's link says “More about Commitments,” the old page's
+  words. Status: open.
+
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
 website, E3 is fixed.) `desk-page.js` is touched by E14, E15, E16, E17, E21
