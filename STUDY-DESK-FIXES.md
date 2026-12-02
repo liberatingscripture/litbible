@@ -6273,17 +6273,21 @@ size and 500).
 E243 are one problem seen three ways: the name is the page's news, and it
 is set far smaller than the two lines above it.
 
-**BDR may change what BVJ approved a section at a time** (BVJ,
-2026-12-01, a standing permission). In #736's queue
-(`SITE-FEATHERBOA-BUILD.md`, "The queue"), an entry BVJ approved with its
-whole section, section C (“Built as recommended”) or D (“Settled by the
-build”), at Checkpoint A or Checkpoint B, is BDR's to change: BDR's call
-stands in place of that approval. BVJ: “If those Q items were from
-Checkpoint B sections C or D, he is welcome to override them. That can be
-a standing permission,” and then “allow BDR to change anything from
-Checkpoint A section C or D as well.” An entry BVJ answered one by one,
-in section A or B, is still BVJ's. Of the entries below, Q164 (E245) is
-Checkpoint A's section C; Q162 (E243) and Q163 (E246) are its section B.
+**A change BDR proposes to what BVJ approved a section at a time is
+approved automatically** (BVJ, 2026-12-01, a standing permission). BDR
+can propose a change anywhere. In #736's queue
+(`SITE-FEATHERBOA-BUILD.md`, "The queue"), one to an entry BVJ approved
+with its whole section, section C (“Built as recommended”) or D (“Settled
+by the build”), at Checkpoint A or Checkpoint B, needs nothing more from
+BVJ. Every other change, an entry BVJ answered one by one (section A or
+B) among them, waits for BVJ to look at it and decide. BVJ: “If those Q
+items were from Checkpoint B sections C or D, he is welcome to override
+them. That can be a standing permission”; then “allow BDR to change
+anything from Checkpoint A section C or D as well”; and “He can propose
+edits anywhere. It's just that those ones can be approved automatically.
+The rest need me to look at it and decide.” Of the entries below, Q164
+(E245) is Checkpoint A's section C; Q162 (E243) and Q163 (E246) are its
+section B.
 
 - **E241, rough: the name wants Fraunces's heavier weight.** BDR,
   2026-12-01. As built, "Introducing the Liberation & Inclusion
@@ -6324,8 +6328,8 @@ Checkpoint A's section C; Q162 (E243) and Q163 (E246) are its section B.
   footnote a, “Conversation.” **Going ahead** (BVJ, 2026-12-01: “Approve
   Q164”): a footnote letter in Home's John 1:1–5 shows its own note in
   the card beside the text, in place of going to /john-1/. Q164 is
-  Checkpoint A's section C, so it is one BDR may change in any case
-  (above). For #736 to build. Status: open.
+  Checkpoint A's section C, so BDR's change would have been approved
+  automatically in any case (above). For #736 to build. Status: open.
 - **E246, rough: the sample note stops abruptly.** BDR, 2026-12-01: it
   should end in an ellipsis. As built, the note is whole and scrolls
   inside its card, cut off at the card's foot (`.home-fn__body`, at most
