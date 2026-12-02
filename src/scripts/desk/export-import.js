@@ -66,7 +66,7 @@ export function mountBackup(el, { store, ctx, linked = false, account = true }) 
     <p>Adds what the backup holds to this Notebook, keeping the newer copy of anything that’s in both. Nothing here is removed, and anything deleted since the backup stays deleted.</p>
     <p class="desk-backup__pick">
       <label class="desk-backup__file">
-        <span class="desk-backup__file-button">Merge a backup…</span>
+        <span class="desk-backup__file-button">Merge backup…</span>
         <input class="sr-only" type="file" accept=".md,.markdown,.json,.jsonld,text/markdown,application/json" data-backup-file />
       </label>
     </p>

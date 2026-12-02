@@ -77,7 +77,7 @@ export function startTabMove(e, tabId, { panesBox, from, drop, miss, name, paneN
     });
     // The words sit on a chip of their own, or the pane's text under the
     // box's faint tint would run through them.
-    drop.replaceChildren(el("span", "desk-ws__drop-label", `Move to the ${paneName(index)}`));
+    drop.replaceChildren(el("span", "desk-ws__drop-label", `Move to ${paneName(index)}`));
     drop.hidden = false;
   };
   const onUp = () => {

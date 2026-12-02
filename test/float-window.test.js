@@ -157,7 +157,7 @@ test("GK6-8: Escape while composing leaves the window open", () => {
   assert.equal(win.isOpen(), false);
 });
 
-// XA8-1: the grip is a button, "Move to the other side", for a reader who
+// XA8-1: the grip is a button, "Move to other side", for a reader who
 // can click but not drag, or has no pointer.
 const grip = (header) => header.children[0];
 const key = (k, shiftKey = false) => ({ key: k, shiftKey, preventDefault() {} });
@@ -165,7 +165,7 @@ const key = (k, shiftKey = false) => ({ key: k, shiftKey, preventDefault() {} })
 test("XA8-1: the grip is a named button", () => {
   const { header } = make();
   assert.equal(grip(header).tag, "button");
-  assert.equal(grip(header).attrs["aria-label"], "Move to the other side");
+  assert.equal(grip(header).attrs["aria-label"], "Move to other side");
 });
 
 test("XA8-1: a click on the grip moves the window across, at the same height", () => {

@@ -381,7 +381,7 @@ export function openNotice(trigger, record, { store, ctx, showInText = null, res
     keep.type = "button";
     actions.append(keep);
   }
-  const show = showInText && notice.kind !== "lost" && showInText.can(record) ? el("button", "desk-notice__show", isPin ? "Show in the footnotes" : "Show in the text") : null;
+  const show = showInText && notice.kind !== "lost" && showInText.can(record) ? el("button", "desk-notice__show", isPin ? "Show in footnotes" : "Show in the text") : null;
   if (show) {
     show.type = "button";
     actions.append(show);

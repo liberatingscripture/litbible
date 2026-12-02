@@ -7,7 +7,7 @@
 // on, so a reader without it downloads none of this. Top to bottom:
 //   - Your marks: the switch the Display tray holds, then its finer choices,
 //     Notes in the margin, Bookmarks, and Highlights (DI-13; note-settings.js).
-//   - Back up your notebook, and Merge a backup (DI-21; export-import.js,
+//   - Back up your notebook, and Merge backup (DI-21; export-import.js,
 //     the same section as My Notebook's).
 //   - Account: a link to the account pages, which this doesn't replace, only
 //     where accounts are open in this browser (DI-21, AC-22).

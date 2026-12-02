@@ -18,7 +18,7 @@
 // - **Choosing, the foot bar, and a drag are the Sheet tab's too**
 //   (sheets/offer-rows.js): what is chosen goes on after the part chosen on
 //   the page, or where a drop's green line shows. The parts are
-//   `collectionSheetParts`' (the collection's "Add to sheet…" and "+ From my
+//   `collectionSheetParts`' (the collection's "Add to sheet…" and "From my
 //   notes…" make theirs with it), made in the editor's one change over the
 //   sheet as saved (`putParts`, sheets/sheet-editor.js), so one Ctrl+Z takes
 //   them back and nothing the sheet holds already goes on twice. A note goes

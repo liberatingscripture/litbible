@@ -199,7 +199,7 @@ test("the lines' words: a bookmark's labels, when it has any, and a highlight's 
 
 /* ── Notes and pinned footnotes ──────────────────────────────────────── */
 
-test("notes and pinned footnotes become the parts “+ From my notes…” makes, a note with no verse included", () => {
+test("notes and pinned footnotes become the parts “From my notes…” makes, a note with no verse included", () => {
   const q = note("john", 3, 15, "Why the serpent?", "question");
   const n = note("john", 3, 14, "First.\n\nSecond.");
   const p = pin("john", 3, 16);

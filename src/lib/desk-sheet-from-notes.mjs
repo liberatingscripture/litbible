@@ -2,7 +2,7 @@
 //
 // What a sheet can take from the notebook (STUDY-DESK-FIXES.md, E62; BVJ,
 // 2026-11-08): the reader's notes, highlights and pinned footnotes, offered
-// in the Sheets pane's "+ From my notes…" chooser and brought onto the sheet
+// in the Sheets pane's "From my notes…" chooser and brought onto the sheet
 // as ordinary parts. It replaces N6's "+ For discussion", which gathered only
 // the notes marked as questions, a habit few readers have: "The options for
 // sheets need to be more flexible than that, more useful to more people."

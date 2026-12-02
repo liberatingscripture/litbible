@@ -4,14 +4,14 @@
 // "Collections and sheets", and step 7 of its order of work): a collection's
 // members turned into the parts to add to a sheet, a new one (the "New sheet"
 // row of the collection's "Add to sheet…") or one the reader has ("Add to
-// sheet…", and the Collection choice in "+ From my notes…"). Pure: no DOM, no store, no fetch, no clock; the only
+// sheet…", and the Collection choice in "From my notes…"). Pure: no DOM, no store, no fetch, no clock; the only
 // randomness is makeModule's ids. The caller reads the chapters first
 // (`collectionChapters` lists them, as add-forms.js reads a highlight's before
-// "+ From my notes…" adds it) and hands them in, then runs
+// "From my notes…" adds it) and hands them in, then runs
 // `collectionSheetParts` again inside its change over the sheet as saved, as
 // add-forms.js runs `notAlreadyOn` and `fitModules` there (PC8B-1), so a part
 // another tab added meanwhile isn't added twice. Where the block goes is the
-// caller's (the end, or after the part last worked in, as "+ From my notes…"
+// caller's (the end, or after the part last worked in, as "From my notes…"
 // puts its parts); for a new sheet, hand the parts to createSheet as its
 // `modules`, so the sheet doesn't open with Blank canvas's empty text part.
 //
@@ -271,7 +271,7 @@ export const SIZE_MARGIN = 2048;
  * `chapters` gives a chapter's anchor text, from `collectionChapters`' list,
  * as a function of (bookKey, chapter) or a Map keyed by `chapterKey`, null
  * where it couldn't be read (the passage is then made without its comparison
- * copy, as "+ From my notes…" makes one). `lines` is a question's lines to
+ * copy, as "From my notes…" makes one). `lines` is a question's lines to
  * write on; `order` overrides the collection's own. `only` (row keys, as
  * `collectionRows` gives them) keeps those rows alone, in the same order: the
  * rows chosen in a collection's tab beside a sheet (Featherboa's ST-45).

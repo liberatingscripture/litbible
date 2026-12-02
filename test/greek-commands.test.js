@@ -54,6 +54,10 @@ class StubElement {
       this.children.push(k);
     }
   }
+  prepend(node) {
+    node.parent = this;
+    this.children.unshift(node);
+  }
   before(node) {
     node.parent = this.parent;
     this.parent.children.splice(this.parent.children.indexOf(this), 0, node);

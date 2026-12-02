@@ -73,7 +73,7 @@ test("the window holds the backup, the other formats, and Merge a backup", async
   assert.ok(heads.includes("Back up your Notebook"));
   assert.ok(heads.includes("Other formats"));
   assert.ok(heads.includes("Merge a backup into this Notebook"));
-  assert.ok(w.querySelector(".desk-backup__file-button").textContent.includes("Merge a backup"));
+  assert.ok(w.querySelector(".desk-backup__file-button").textContent.includes("Merge backup"));
   assert.equal(w.querySelectorAll(".desk-backup__save").length, 3);
   assert.match(w.textContent, /Study can’t restore everything from them/);
   assert.doesNotMatch(w.textContent, /notebook page/i);

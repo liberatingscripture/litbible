@@ -52,7 +52,7 @@
 // - **"Save as template" is the sheet's own** (E208): with the other actions
 //   on the whole sheet, never on the list's rows: More's last line
 //   (`keepShortWhy`, `saveAsTemplate`).
-// - **The passage form and "+ From my notes…" are add-forms.js** (Audit 6,
+// - **The passage form and "From my notes…" are add-forms.js** (Audit 6,
 //   LG6-2): they read a reference or the notebook and draw their choices;
 //   where a part goes, and the change that adds it, are handed in as
 //   `addHost`.
@@ -72,7 +72,7 @@
 //   holding only its heading shows it dimmed under the heading, until the
 //   leader types there (or, under a heading, a passage follows it). The
 //   prompt is the module's own field, which nothing prints, copies or
-//   presents, so the reading part's "Add the passage with + Passage" may
+//   presents, so the reading part's "Add the passage with Passage…" may
 //   name the editor's tools (BA70).
 // - **A new part goes right after the part last worked in** (last focused or
 //   clicked on this sheet), or at the end when there is none. **A passage
@@ -657,7 +657,7 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
   // ---- one sheet ----
 
   const cards = new Map(); // module id → { el, json, inst }
-  // What the passage form and "+ From my notes…" (add-forms.js) are handed.
+  // What the passage form and "From my notes…" (add-forms.js) are handed.
   const addHost = {
     store,
     ctx,
@@ -1308,7 +1308,7 @@ ${about.about}`;
     // The row's name and its menus' state, in place (setWords; SH-39).
     row?.draw();
     sheetCards.draw(from);
-    // A template's reading part acts as if "+ Passage" were already pressed
+    // A template's reading part acts as if "Passage…" were already pressed
     // on it (BVJ, 2026-11-08): while the sheet has no passage, the passage
     // form is open under it, without taking focus or scrolling. It stays once
     // the first passage is added, for the next, as the pill's form does, and

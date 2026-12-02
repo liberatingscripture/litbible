@@ -65,7 +65,7 @@ test("dropping a tab anywhere on another pane moves it there, and says so", () =
   const drag = press();
   drag.to(800, 300, paneEls[1]);
   assert.equal(drop.hidden, false, "the drop box shows");
-  assert.equal(drop.textContent, "Move to the right pane");
+  assert.equal(drop.textContent, "Move to right pane");
   assert.equal(drop.style.left, "606px", "over the pane a drop would move it to");
   assert.equal(drop.style.width, "394px");
   assert.ok(document.documentElement.classList.contains("desk-ws--moving"));

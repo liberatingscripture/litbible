@@ -568,7 +568,7 @@ const TOP = "\u0000top";
 
 /**
  * The sheet editor's gap pill, for headings (BVJ, 2026-11-20, E196): a line
- * with "+ Heading" across the space under each row of My order, and above the
+ * with "Heading" across the space under each row of My order, and above the
  * first, shown under the pointer or on keyboard focus (`.desk-sheet__after`).
  * It opens a heading's field right there, so a heading lands where it is
  * wanted in one step. As in the sheet editor, the pills are one Tab stop (the
@@ -588,7 +588,8 @@ function gapPills(host, c, state, rows) {
   };
   const zone = (row) => {
     const z = make("div", "desk-sheet__after collection-page__gap");
-    const pill = button("+ Heading", "desk-sheet__after-btn");
+    const pill = button("Heading", "desk-sheet__after-btn");
+    pill.prepend(iconNode("new"));
     const where = row ? `after ${nameOfRow(row)}` : "at the top";
     pill.setAttribute("aria-label", `Add heading ${where}`);
     pill.setAttribute("aria-describedby", keysId);

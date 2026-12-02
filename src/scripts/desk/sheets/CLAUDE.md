@@ -569,7 +569,7 @@ and the layout, is in `src/scripts/desk/CLAUDE.md`.
   `test/desk-lists-choose-dom.test.js`. `my-sheets.js` imports nothing of
   the editor's (its `button` comes from `dom.js`, as every module's does),
   and no module imports `sheet-editor.js` for a helper, which keeps the
-  editor out of an import cycle (LG8-6). **The passage form and "+ From my notes…" are
+  editor out of an import cycle (LG8-6). **The passage form and "From my notes…" are
   `add-forms.js`** (LG6-2): they draw their choices and call back through
   `addHost`, so where a part goes and the change that adds it stay the
   editor's. **The add bar is `add-bar.js` and a card's body
@@ -1565,7 +1565,7 @@ on a footnote were removed, E79), is in `src/scripts/desk/CLAUDE.md`.
   in bold (Phase 11e, ST-47; `noteHtml`), a question's and a pinned
   footnote's with the reference alone; a note put on before ST-47, headed
   by its reference alone, is still found on the sheet (`noteForms`,
-  `textOnSheet`), so it is never offered or added twice. The Sheets pane's "+ From my notes…" is the
+  `textOnSheet`), so it is never offered or added twice. The Sheets pane's "From my notes…" is the
   chooser (`openFromNotes`), adding the checked ones in one change
   (E62; BVJ, 2026-11-08). Items already on the sheet can't be checked, and
   the Add handler drops them again over the saved sheet (`notAlreadyOn`,

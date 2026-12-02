@@ -11,7 +11,7 @@
 // It is a non-modal dialog: focus moves to its title when it opens, nothing
 // is trapped, and Escape inside it, or its ×, closes it.
 //
-// Its grip is a button, "Move to the other side" (Audit 8, XA8-1; BVJ,
+// Its grip is a button, "Move to other side" (Audit 8, XA8-1; BVJ,
 // 2026-11-10): a click (a press that doesn't drag) moves the window to the
 // window's other side, at the same height, and its arrow keys move it 16px a
 // press (64 with Shift). So a reader who can't drag, or has no pointer at all,
@@ -61,8 +61,8 @@ export function createFloatWindow({ heading, title, className = "", attrs = {}, 
   const grip = document.createElement("button");
   grip.type = "button";
   grip.className = "lit-panel__grip lit-window__move";
-  grip.setAttribute("aria-label", "Move to the other side");
-  grip.title = "Move to the other side, or drag to move";
+  grip.setAttribute("aria-label", "Move to other side");
+  grip.title = "Move to other side, or drag to move";
   const label = document.createElement("p");
   label.className = "lit-panel__heading";
   label.textContent = heading;

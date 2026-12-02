@@ -1,11 +1,11 @@
 // src/scripts/desk/sheets/add-bar.js
 //
 // The add bar under a sheet's parts (Audit 6, LG6-2, taken out of
-// `createSheetEditor` as add-forms.js was): "+ Passage…", "+ Text",
-// "+ Question", "+ From my notes…", "+ Space to write", "+ Page break", and
-// "+ Key terms" (SH-23, SH-26), with the passage form and the notes chooser it
-// opens below the row. What a button adds, and where, stay the editor's,
-// handed in as `host`:
+// `createSheetEditor` as add-forms.js was): "Passage…", "Text",
+// "Question", "From my notes…", "Space to write", "Page break", and
+// "Key terms", each after the New icon, a plus (SH-23, SH-26; Q347), with
+// the passage form and the notes chooser it opens below the row. What a
+// button adds, and where, stay the editor's, handed in as `host`:
 //
 // - `addPart(type)`, the editor's own;
 // - `addHost`, which the two forms take (add-forms.js);
@@ -15,6 +15,7 @@
 // draw, since a sheet holds one key terms box and its button says so.
 
 import { buttons, describe, make, setWords } from "../dom.js";
+import { iconNode } from "../../../lib/icons.mjs";
 import { openFromNotes, openPassageForm } from "./add-forms.js";
 
 const button = buttons("desk-sheet__btn");
@@ -44,7 +45,8 @@ export function createAddBar({ addPart, addHost, idSuffix }) {
   form.hidden = true;
   const hints = [];
   const add = (type, label) => {
-    const b = button(`+ ${label}`);
+    const b = button(label);
+    b.prepend(iconNode("new"));
     b.title = ADD_TIPS[type];
     // The key terms box's description changes with the sheet (keyTermsHint).
     if (type !== "keyTerms") hints.push(describe(b, `${ADD_TIPS[type]}.`));
@@ -67,11 +69,12 @@ export function createAddBar({ addPart, addHost, idSuffix }) {
   add("passage", "Passage…");
   add("text", "Text");
   add("question", "Question");
-  // + From my notes… (E62; BVJ, 2026-11-08): a chooser over the notebook's
+  // From my notes… (E62; BVJ, 2026-11-08): a chooser over the notebook's
   // notes, highlights and pinned footnotes on this sheet's passages, each
   // brought on as a part. It took over from N6's "+ For discussion", which
   // gathered only the notes marked as questions: too few readers' habit.
-  const fromNotes = button("+ From my notes…");
+  const fromNotes = button("From my notes…");
+  fromNotes.prepend(iconNode("new"));
   fromNotes.title = ADD_TIPS.fromNotes;
   hints.push(describe(fromNotes, `${ADD_TIPS.fromNotes}.`));
   const picker = make("div", "desk-sheet__passage-form desk-sheet__from-notes");

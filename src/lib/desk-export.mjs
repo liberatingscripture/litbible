@@ -879,7 +879,7 @@ export function planImport(local, incoming, ctx = {}) {
 
 /**
  * Read a chosen file and plan opening it against what the notebook holds
- * now: everything the “Merge a backup” result shows. Run it again when the
+ * now: everything the “Merge backup” result shows. Run it again when the
  * reader presses Open, since the notebook may have changed since the file was
  * chosen, here, in another tab, or by Keep (BA3), and write that plan.
  *

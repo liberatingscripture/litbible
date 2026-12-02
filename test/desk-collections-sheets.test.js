@@ -188,7 +188,7 @@ test("E199: a pinned footnote is cut at three lines with a caret, as a passage's
   page.destroy();
 });
 
-test("E196, E200: My order puts a “+ Heading” pill in every gap, one Tab stop, and the arrows name Alt", async () => {
+test("E196, E200: My order puts a Heading pill (with the New icon) in every gap, one Tab stop, and the arrows name Alt", async () => {
   await clearAll();
   const { c } = await magnificat("mine");
   const { root, page } = await mount(`?id=${c.id}`);
@@ -198,8 +198,9 @@ test("E196, E200: My order puts a “+ Heading” pill in every gap, one Tab sto
   assert.equal(pills.filter((p) => p.tabIndex === 0).length, 1, "one Tab stop");
   assert.deepEqual(
     pills.map((p) => p.textContent),
-    Array(6).fill("+ Heading"),
+    Array(6).fill("Heading"),
   );
+  assert.ok(pills.every((p) => p.querySelector("svg")?.getAttribute("data-icon") === "new"), "each has the New icon");
   assert.equal(pills[0].getAttribute("aria-label"), "Add heading at the top");
   const up = root.querySelector('[data-focus-key^="up-"]');
   assert.equal(up.dataset.tip, "Move up (Alt+↑)");

@@ -2,7 +2,7 @@
 // pane (D13, step 7; the /collections page went in Featherboa's Phase 11e): the
 // pane's "Add to sheet…" and its window's "New sheet" row (there is
 // no "Make a sheet" button, decision 36), and the Collection
-// choice in the Sheets pane's "+ From my notes…". The converter's own rules are
+// choice in the Sheets pane's "From my notes…". The converter's own rules are
 // test/desk-collection-sheet.test.js; these are the wiring: the buttons, the
 // one change that writes, the undo bar's words and its "Open the sheet" link,
 // the pick window's list, and nothing written when nothing makes a part.
@@ -153,7 +153,7 @@ test("Add to sheet… lists the sheets and a New sheet row; a pick appends the p
   page.destroy();
 });
 
-/* ── The Collection choice in "+ From my notes…" ──────────────────── */
+/* ── The Collection choice in "From my notes…" ──────────────────── */
 
 function fakeHost(sheet) {
   const said = [];

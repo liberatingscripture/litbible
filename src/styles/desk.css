@@ -3380,7 +3380,7 @@ html[data-desk-workspace] .desk-page__notice {
   white-space: nowrap;
 }
 
-/* "+ Key terms box" names why it is disabled beside itself (Audit 5, SH5-17). */
+/* "Key terms box" names why it is disabled beside itself (Audit 5, SH5-17). */
 .desk-sheet__add-row .desk-title__hint {
   margin-left: 0;
   align-self: center;
@@ -5276,6 +5276,17 @@ html[data-desk-workspace] .desk-page__notice {
   transition: opacity var(--dur-quick) var(--ease);
 }
 
+/* The New icon (a plus) before the pill's word and the add row's: the kit
+   sizes it at the word's 1.25em; the flex row sits it on the word's line and
+   leaves the button's height as it was (Q347). */
+.desk-sheet__after-btn,
+.desk-sheet__add > .desk-sheet__add-row .desk-sheet__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+}
+
 /* Shown under the pointer, while its menu is open, or on keyboard focus:
    `:focus-visible`, not `:focus-within`, because the passage form's × and
    the menu's Escape hand focus back to the pill, and with a mouse that left
@@ -5432,7 +5443,7 @@ html[data-desk-workspace] .desk-page__notice {
   gap: var(--space-1);
 }
 
-/* "+ Key terms box" and its "already on the sheet" (add-bar.js): one item
+/* "Key terms box" and its "already on the sheet" (add-bar.js): one item
    of the row, the note beside the button or, where the row is too narrow,
    directly under it (E89). */
 .desk-sheet__add-pair {
@@ -5517,7 +5528,7 @@ html[data-desk-workspace] .desk-page__notice {
   color: rgba(var(--ink-rgb), var(--text-2-alpha));
 }
 
-/* "+ From my notes…" (E62): the notebook list's rows with a box to tick;
+/* "From my notes…" (E62): the notebook list's rows with a box to tick;
    one already on the sheet is shown but can't be. */
 .desk-sheet__pick {
   grid-template-columns: auto 1fr auto;

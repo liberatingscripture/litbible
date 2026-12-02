@@ -72,9 +72,24 @@ export const RULES = [
     // Study Desk," "Add to a collection." Only a short quoted string or a
     // button's own text counts, and one that ends a sentence (a period, a
     // question) is a sentence. Another preposition's object keeps its article
-    // until BVJ says (queue Q405: "Show in the text").
+    // until BVJ says. BVJ kept "Show in the text" (2026-12-01, queue Q405):
+    // "show in text" could be read as "show as text".
     pattern: /(?:["'`>]|aria-label=["'`])(?:Add(?: to)?|Open|Make|Create|Choose|Copy|Print|Share|Remove|Delete|Edit|Save|Start|Show|Hide|Pick|Write|Go to|Clear|Move|Rename|Turn|Download|Import|Export) (?:a|an|the) [^"'`<\n]{1,32}(?<![.?!])(?=["'`<])/g,
     why: "no articles: “Add note,” not “Add a note” (CT-05)",
+  },
+  {
+    // Q347: a typed plus never stands in for the New icon before a button's word.
+    id: "typed-plus",
+    pattern: /["'`>]\+ [A-Z][a-z]/g,
+    why: "no typed “+ ”: the New icon (iconNode(\"new\")) goes before the word (Q347)",
+  },
+  {
+    // BVJ's Q405 answer (2026-12-01): these four lose the article. A pattern
+    // for them alone, since "Show in the text" stays (it could be read as
+    // "show as text") and other prepositions' objects keep theirs.
+    id: "q405",
+    pattern: /Show in the footnotes|Move to the other side|Merge a backup…|Move to the \$\{/g,
+    why: "no article: “Show in footnotes,” “Move to other side,” “Move to right pane,” “Merge backup…” (Q405)",
   },
 ];
 

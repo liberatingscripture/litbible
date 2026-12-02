@@ -1,4 +1,4 @@
-// "+ From my notes…" (E62): what a sheet is offered from the notebook, and
+// "From my notes…" (E62): what a sheet is offered from the notebook, and
 // the parts the chosen records become (src/lib/desk-sheet-from-notes.mjs).
 // It took over from N6's "+ For discussion" on 2026-11-08, whose tests on
 // overlap, order, escaping and the limit continue here.

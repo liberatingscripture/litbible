@@ -296,7 +296,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      from `lineBounds`); a press writes only once it moves past
      `CLICK_SLOP`. A pane line has no double-click: its menu's last line
      evens the panes. A floating window's grip (`float-window.js`) is the
-     same idea for moving: a button, "Move to the other side," with arrow
+     same idea for moving: a button, "Move to other side," with arrow
      keys.
      **The glossary keeps its column**; a heading with several options takes
      only the break it needs (`desk/glossary-titles.js`, measured, and the

@@ -200,7 +200,7 @@ its first home, forwards there since Phase 11d, and its code went in 11e.
   BVJ, 2026-11-19: "the /collections page can just use add to sheet also"):
   it made what "New sheet" makes, and the help page's "Onto a sheet" starts
   from Add to sheet…. A collection with nothing that makes a part
-  says so and writes nothing. `add-forms.js`' "+ From my notes…" has a
+  says so and writes nothing. `add-forms.js`' "From my notes…" has a
   section, "Or add a whole collection" (E181; `src/scripts/desk/sheets/CLAUDE.md`,
   rule 23; a line under it says choosing one adds everything at once), a
   button per collection, or one line and a link to Study's Collections (`/study/?collections`), adding the block through the editor's own change at its
@@ -608,7 +608,7 @@ second draft of the mocks takes from where:
   two passages that partly overlap, a record inside both goes under the first
   in Bible order. A nested bookmark or passage draws no words. By type and
   My order never nest.
-- **My order's "+ Heading"** is the sheet editor's gap pill
+- **My order's "Heading"** is the sheet editor's gap pill
   (`.desk-sheet__after`, E196): above the first row and under each, one Tab
   stop, the arrows moving among them, as DK6-1 made the editor's.
 - **The title's `data-collection-shown`** tells `collectionLink` to leave

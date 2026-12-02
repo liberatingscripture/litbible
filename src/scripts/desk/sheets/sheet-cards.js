@@ -268,7 +268,8 @@ export function createSheetCards(host) {
       const form = host.insertForm();
       if (form?.after === m.id) card.append(form.el);
       const zone = make("div", "desk-sheet__after");
-      const insert = button("+ Add", "desk-sheet__after-btn");
+      const insert = button("Add", "desk-sheet__after-btn");
+      insert.prepend(iconNode("new"));
       insert.setAttribute("aria-label", `Add after ${called}`);
       insert.setAttribute("aria-haspopup", "menu");
       insert.setAttribute("aria-expanded", "false");

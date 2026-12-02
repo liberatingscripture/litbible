@@ -538,7 +538,8 @@ export function createGreekBuilder({ put, announce }) {
       const filled = state.cards.filter((c) => c.words.length || c.filters.length).length;
       const last = state.cards[state.cards.length - 1];
       if (state.cards.length < MAX_CARDS && (last.words.length || last.filters.length)) {
-        const add = make("button", "greek-builder__add", "+ Another word");
+        const add = make("button", "greek-builder__add", "Another word");
+        add.prepend(iconNode("new"));
         add.dataset.key = "add";
         wanted.push(
           pressable(add, (byMouse) => {
