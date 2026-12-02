@@ -317,18 +317,21 @@ direction, a chapter footnote says so and names SBLGNT as the source text.
 Retaining or omitting non-SBLGNT material *silently* is the thing this policy
 exists to prevent.
 
-**Every page that prints the translation ends with the source-text notice**,
-`src/components/SblgntNotice.astro`, which credits the SBLGNT under its CC BY
-4.0 license: a chapter's page and an introduction (through `ScriptureLayout`,
-once however many chapters the page reads on into) and Study's page
-(`desk.astro`); a new surface that prints scripture needs it too. It is one
-sentence with the rest of the credit in a "Source text and license"
-disclosure (FIXLIST V5), and the wording lives in
-`src/components/SblgntCredits.astro`, which /license renders too. **The requirement is CC BY 4.0's own**, since SBL asks for nothing
+**Every page credits the source text in the band under its footer**
+(`SiteFooter.astro`; BVJ, 2026-11-29): the SBLGNT's one sentence, under its
+CC BY 4.0 license, and "Source text and license," which goes to the whole
+credit on /license. Nothing longer ends a chapter, an introduction, or Study
+(BVJ, 2026-12-01, Q285: “let's go ahead and only have the short version that's
+in the footer. The full version can live on /license”; until then
+`SblgntNotice` ended each with the sentence over the rest in a disclosure,
+FIXLIST V5). A print has no footer, so a printed chapter or introduction ends
+with the same sentence (`PrintCredit.astro`); a new surface that shows or
+prints scripture without the footer needs it too. The wording lives in
+`src/components/SblgntCredits.astro`, which /license renders whole. **The requirement is CC BY 4.0's own**, since SBL asks for nothing
 beyond the license (owner, 2026-09-28): name the creators, keep the copyright
 notice, link the source text and the license, and say the work was adapted.
 The sentence (`part="line"`) does all of that by itself, so it must never
-lose a clause to the disclosure; print writes out both link addresses after
+lose a clause; print writes out both link addresses after
 it, since a link on paper can't be followed.
 
 ### Bracketed passages

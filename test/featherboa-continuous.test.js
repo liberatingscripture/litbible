@@ -146,7 +146,7 @@ function chapterPage(book, n, count, drafts = []) {
       </section>
       <template data-read-on-end><nav class="chapter-ctas">The end of ${name(book)}</nav></template>
     </article>
-    <div class="print-credit" hidden><p>The credit line.</p><p>litbible.net/${book}-${n}</p></div>
+    <div class="print-credit" hidden><p>The credit line.</p><p class="print-credit__address">litbible.net/${book}-${n}</p><p class="sblgnt-line">The source text.</p></div>
   </div>
 </div>`;
 }
@@ -562,7 +562,7 @@ test("a print is the one chapter being read, with its own address in the credit"
   await settle();
   const html = document.documentElement;
   const printing = () => [...document.querySelectorAll("[data-read-on-printing]")].map((el) => (el.hasAttribute("data-read-on-page") ? "page" : el.dataset.chapter));
-  const credit = () => document.querySelectorAll(".print-credit p")[1].textContent;
+  const credit = () => document.querySelector(".print-credit__address").textContent;
   const print = () => window.dispatchEvent(new window.Event("beforeprint"));
   const done = () => window.dispatchEvent(new window.Event("afterprint"));
 

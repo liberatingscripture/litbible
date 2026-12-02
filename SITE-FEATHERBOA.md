@@ -1576,7 +1576,9 @@ to drop it on screen don't apply.”).
   (`LIT_CREDIT_LINE`, unchanged). A browser that can't draw page margins
   prints neither, so the credit line and address still print once at the
   end, as today, since the license asks for the notice; the SBLGNT notice
-  still prints after the text.
+  still prints after the text. **Amended** (2026-12-01, with the notice gone
+  from the page, Q285): the SBLGNT's one sentence prints with that credit, the
+  addresses it links written out, and the rest of the notice doesn't.
 - **Page numbers follow the Sheets' rule** (BVJ, 2026-11-10): page 1's
   centered at the foot, then at the top right. The drawing put it at the
   bottom right; this way a chapter and a handout look alike, the proposal's
@@ -3160,7 +3162,13 @@ Decided later, outside a checkpoint:
   with "Source text and license" to the whole credit on /license, in
   the words they had. The notice at the end of the Read page and Study,
   the whole credit on /license, and the notice at the end of a print
-  stay as they were.
+  stay as they were. **Amended** (BVJ, 2026-12-01, Q285: “let's go ahead and
+  only have the short version that's in the footer. The full version can
+  live on /license.” Q286: “see Q285”): the notice is gone from the ends of
+  chapters, introductions, /read, and Study, the footer's sentence is the
+  credit there, and the footer's own top line is the one the panes' lines
+  run down to. A print has no footer, so it keeps the sentence ("Off the
+  screen").
 - **Learn and About get no Study-style frame; the place's name in the
   line under the header becomes a menu of its pages, and four of About's
   pages get a rail, all built before launch** (BVJ, 2026-11-29: “Go with
@@ -3203,7 +3211,9 @@ Decided later, outside a checkpoint:
   only shows the notebook at chapter 3 and later, but not in chapters 1 or
   2,” fixed). In Study the sidebar and the panes have no box, parted by
   lines that meet the title row's line and the notice's. A pane floating
-  over the text, in a window too narrow for three, keeps its card.
+  over the text, in a window too narrow for three, keeps its card. (The
+  license bar, whose line these met, went on 2026-12-01, Q285; they meet the
+  footer's top line, which parts the footer from the text.)
 - **The Notebook beside the text is always its full height, and not
   resizable** (BVJ, 2026-11-29: “For the notebook, it should always be what
   its current maximum height would be, and if scrolling above or below

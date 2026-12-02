@@ -601,7 +601,8 @@ notice there or nowhere.
   **drop numeral** in Fraunces, from the `data-print-number` `[slug].astro`
   writes on `.chapter-paragraphs`, in place of its heading row and verse
   1's number. The footnotes follow the chapter in two columns, never cut,
-  and the SBLGNT notice still prints after the text. **The running head and
+  and the SBLGNT's one sentence ends the credit after them, the addresses
+  it links written out. **The running head and
   footer are page-margin boxes**: the passage, the translation's name, and
   from page 2 the page number across the head; page 1's number centered at
   the foot (the Sheets' rule) over the address and `LIT_CREDIT_LINE`.

@@ -7,7 +7,6 @@
 import Layout from "./Layout.astro";
 import ScriptureHeader from "../components/ScriptureHeader.astro";
 import PrintCredit from "../components/PrintCredit.astro";
-import SblgntNotice from "../components/SblgntNotice.astro";
 import PhoneBar from "../components/PhoneBar.astro";
 import { bookKeyToLabel } from "../data/books.js";
 import { printPassage } from "../lib/print-head.mjs";
@@ -285,8 +284,6 @@ const deskSurface = pagefindType === "scripture" ? "chapter" : pagefindType === 
 
       {isScriptureLike ? <PrintCredit url={pageUrl} passage={printPassage(pagefindBook, headerKind === "intro" ? "intro" : headerChapter ?? 1)} /> : null}
     </div>
-
-    <SblgntNotice />
 
     <script>
       import "../scripts/place-line.js";

@@ -297,7 +297,7 @@
        reader reads: the chapters (every one a page reads on into), book intros, article pages,
        the glossary, /search's results, the release notes, About, Privacy,
        Translation Commitments, the Collective's page, /license, the
-       colophon, What's New, the account pages, the source-text notice,
+       colophon, What's New, the account pages,
        and the three panels of text (a footnote's popover, a key term's
        card, a reference preview). The extra goes on every block
        that can wrap; a title, a one-line label and a button keep their line.
@@ -889,7 +889,7 @@
   with a mouse, SZ-23; its foot; folded to its icons). **Nothing in Study is
   a box** (BVJ, 2026-11-29): the sidebar's edge and the lines between the
   panes (`desk-panes.css`) part them, from the title row's line to the
-  notice's. `boot.js` adds it as `style[data-desk-frame]`.
+  footer's. `boot.js` adds it as `style[data-desk-frame]`.
   It keeps the kit's sizes, as the header does, so it doesn't follow the
   Display tray's size (`--desk-ui`); the two tests hold it whole.
 - **A sheet's page has its own too, `desk-sheet-page.css`** (Phase 11a;

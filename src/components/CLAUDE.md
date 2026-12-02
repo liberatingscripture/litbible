@@ -263,8 +263,10 @@ introduction on a phone has the phone's two bars instead
   every page** (BVJ, 2026-11-29, following Fable's licensing research):
   beside the emblem, BVJ's CC BY-NC-ND line, then `SblgntCredits`'
   one sentence (`part="line"`) and "Source text and license" to
-  `/license#sblgnt-disclaimer`, its words unchanged. A chapter, an
-  introduction, and /study still end with `SblgntNotice` above it.
+  `/license#sblgnt-disclaimer`, its words unchanged. It is all a page ends
+  with (BVJ, 2026-12-01, Q285, which took `SblgntNotice` off the ends of
+  chapters, introductions, and /study), and a print's credit ends with the
+  same sentence (`PrintCredit.astro`).
 - **Home lies on the page's own color** since Phase 7. `header.css` still
   pins the ink on the places and the tools of a green header
   (`body.bg-green`), which no page uses now.

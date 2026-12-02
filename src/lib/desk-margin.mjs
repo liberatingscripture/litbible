@@ -21,9 +21,9 @@
 //      further than the column's own left margin allows (on a chapter, the
 //      left pane folded to its icons, KEEP_LEFT). Only the column moves
 //      (a translate on its own elements, so nothing reflows): the header, the
-//      tool row and the full-width bands, the license band above the footer
-//      among them, stay where they are and keep their full width. An earlier
-//      version padded <main> instead, which cut the license band short.
+//      tool row and the full-width bands stay where they are and keep their
+//      full width. An earlier version padded <main> instead, which cut a band
+//      above the footer short.
 //   3. Even that isn't enough (a narrow window): the panel floats (`over`),
 //      save on a chapter whose column opens wider than 660px (OpenDyslexic's
 //      45 characters), which gives way toward 660 first (giveWay below; Q146).
@@ -104,7 +104,7 @@ export function placeInMargin({ viewport, column, main, shift = 0, keepLeft = 0 
 /**
  * How far the right pane can rise (src/scripts/desk/pane-rise.js): as much of
  * its foot as is below the window, which is the header's height while the
- * header shows, or less where the rail ends (the license band) nearer than
+ * header shows, or less where the rail ends (the footer) nearer than
  * that; 0 where the whole pane shows.
  *
  * @param {{ header: number, railBottom: number, windowHeight: number }} m

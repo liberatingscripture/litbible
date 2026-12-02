@@ -1,8 +1,10 @@
 ---
 // Printed pages only. `hidden` keeps it off every screen and out of the
 // accessibility tree; print.css shows it on paper. A sheet handed out on its
-// own then still says what it is, whose license it is under, and where the
-// rest of the text lives. Used by chapter and intro pages (ScriptureLayout).
+// own then still says what it is, whose license it is under, where the
+// rest of the text lives, and what it was translated from (the SBLGNT's one
+// sentence, which a page on screen has in the footer's band; the footer
+// doesn't print). Used by chapter and intro pages (ScriptureLayout).
 //
 // It also carries the page's running head and footer: the @page rules that
 // put the passage, the translation's name, the address, and the credit line
@@ -12,6 +14,7 @@
 // `beforeprint` when the chapter in view isn't the page's own.
 import { LIT_CREDIT_LINE, printableUrl } from "../lib/lit-credit.mjs";
 import { printPageCss } from "../lib/print-head.mjs";
+import SblgntCredits from "./SblgntCredits.astro";
 
 interface Props {
   /** The page's absolute URL, printed without its scheme. */
@@ -26,5 +29,6 @@ const { url, passage } = Astro.props;
 {passage && url && <style is:inline id="print-page" media="print" set:html={printPageCss({ passage, address: url })} />}
 <div class="print-credit" hidden data-pagefind-ignore>
   <p>{LIT_CREDIT_LINE}</p>
-  {url && <p>{printableUrl(url)}</p>}
+  {url && <p class="print-credit__address">{printableUrl(url)}</p>}
+  <SblgntCredits part="line" />
 </div>

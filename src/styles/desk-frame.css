@@ -22,7 +22,7 @@
    and the header and the row together are no taller than the header and
    the command row were (SD-68). It stays at the window's top once the
    header has scrolled away, over the panes as they go up under it toward
-   the source-text notice: the lines between the panes meet its hairline at
+   the footer: the lines between the panes meet its hairline at
    right angles (BVJ, 2026-11-29, of the Read page and Study: "just the
    background separated by lines that intersect at right angles"). Over the
    panes and everything that opens on them, as the Read page's place line
@@ -50,13 +50,13 @@
 }
 
 /* ---------- The sidebar and the panes together ----------
-   Right under the title row, and the source-text notice right under them
+   Right under the title row, and the footer right under them
    (desk.css), so the lines that part the sidebar and the panes run from the
-   row's hairline to the notice's (BVJ, 2026-11-29). No gaps and no boxes:
+   row's hairline to the footer's (BVJ, 2026-11-29). No gaps and no boxes:
    the page's background, parted by lines. The box is always the window's
    height less the title row, the most it can show (fitHeight in
    desk-page.js, on a resize alone, never as the page scrolls): while the
-   header shows, its foot is below the window, and on toward the notice its
+   header shows, its foot is below the window, and on toward the footer its
    top goes up under the row. Both stretch to it. */
 .desk-ws__body {
   display: flex;

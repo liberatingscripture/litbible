@@ -1,6 +1,5 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import SblgntNotice from "../components/SblgntNotice.astro";
 import PlatformIcon from "../components/apps/PlatformIcon.astro";
 import { APP_STORE_HREF, CANT_START_LINE, GOOGLE_PLAY_HREF, SMALL_SCREEN_LINE } from "../lib/app-platform.mjs";
 import { scanDraftChapters } from "../lib/draft-chapters.mjs";
@@ -39,10 +38,9 @@ import "../styles/pages/desk-page.css";
  * and a tab's text leaves them alone (global.css, data-own-marks). "Study" is
  * the page's heading for screen readers (ST-07), as the line names it for the
  * eye; every page's line is words beside its heading, never the heading. The
- * source-text notice follows the panes, as it follows every page that prints
- * the translation, so the page scrolls: the panes are always the window's
- * height less the title row, which stays at the window's top (desk-page.js's
- * fitHeight), and the notice comes up after them, then the footer (E143).
+ * site's footer follows the panes (E143), so the page scrolls: the panes are
+ * always the window's height less the title row, which stays at the window's
+ * top (desk-page.js's fitHeight), and the footer comes up after them.
  */
 const draftsJson = JSON.stringify(scanDraftChapters().draftChaptersByBook);
 ---
@@ -74,8 +72,5 @@ const draftsJson = JSON.stringify(scanDraftChapters().draftChaptersByBook);
         <noscript><p class="desk-page__noscript">On a computer, Study needs JavaScript, which is off in this browser.</p></noscript>
       </div>
     </div>
-  </div>
-  <div class="desk-page__notice">
-    <SblgntNotice />
   </div>
 </Layout>

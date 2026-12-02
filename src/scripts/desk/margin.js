@@ -3,8 +3,7 @@
 // Puts the Notebook panel in the right margin beside the reading column
 // (src/lib/desk-margin.mjs has the rules). The panel sits in a "rail": an
 // absolutely positioned strip running down the margin to the seam where the
-// page meets the footer's colour (a license band above the footer counts as
-// footer; on an article it ends at the bottom of the card; see
+// page meets the footer (on an article it ends at the bottom of the card; see
 // desk-frame.js). On a chapter it starts at the top of <main>, right under
 // the place line (the surface's `start`), so it runs beside every chapter
 // the page has read on into, above the page's own as well as below (BVJ,
@@ -18,7 +17,7 @@
 // beside the text it is the window's height less the place line, pinned
 // under the line, and floating it is a card of the window's height less the
 // header, the line, and a gap above and below (desk.css). Where the page
-// can't show all of it, at the top of the page or the license band, the
+// can't show all of it, at the top of the page or the footer, the
 // rest is hidden above or below the window; the pane rises to show a foot
 // the header leaves below it (pane-rise.js).
 //
@@ -26,8 +25,8 @@
 // text size from the Display tray, a window resize, the header's search strip
 // opening). When the margin is too narrow, the column's own elements (the
 // page's `move` list) are translated left only as far as the panel needs.
-// Nothing reflows, so the reader's line stays put, and full-width bands such
-// as the license band keep their full width.
+// Nothing reflows, so the reader's line stays put, and full-width bands
+// keep their full width.
 //
 // Where even that leaves no room (a narrow window), the notebook floats
 // (BVJ, 2026-10-07): expanded, the panel lies over the ends of the lines;
@@ -41,7 +40,7 @@
 // it"), so there it is never folded. It has no box of its own there (BVJ,
 // 2026-11-29): the page's background, and a hairline down the rail's left
 // edge (desk.css) that meets the place line's progress line at the top and
-// the license band's line at the bottom. <html data-desk-panes> says so, which
+// the footer's line at the bottom. <html data-desk-panes> says so, which
 // Layout.astro's pre-paint script stamps where the first placement will
 // hold the panes (firstPaint's `panes`) and this file keeps in step, on
 // while the Notebook is open beside the text and off where it floats. Only

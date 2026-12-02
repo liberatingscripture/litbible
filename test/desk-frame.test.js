@@ -94,16 +94,17 @@ test("each page names the elements that make up its column, and never a full-wid
   for (const s of ALL_SURFACES) {
     assert.ok(Array.isArray(s.move) && s.move.length > 0, s.column[0]);
     for (const sel of s.move) {
-      assert.doesNotMatch(sel, /scripture-disclaimer|entries-panel|entries-top|glossary-entries$/, `${sel} would move a band`);
+      assert.doesNotMatch(sel, /site-footer|entries-panel|entries-top|glossary-entries$/, `${sel} would move a band`);
     }
   }
 });
 
-test("each page names where its reading area ends; the license band counts as footer", () => {
+test("each page names where its reading area ends; a scripture page's is the footer's own line", () => {
   const ends = Object.fromEntries(ALL_SURFACES.map((s) => [s.column[0], s.end]));
-  // A chapter's right pane runs down to the band's own line (BVJ, 2026-11-29).
-  assert.deepEqual(ends[".scripture-layout--scripture .scripture-main"], { selector: ".scripture-disclaimer", at: "top", gap: 0 });
-  assert.deepEqual(ends[".scripture-layout--intro .scripture-main"], { selector: ".scripture-disclaimer", at: "top", gap: 16 });
+  // A chapter's right pane runs down to the line (BVJ, 2026-11-29), the
+  // footer's since the source-text notice above it went (Q285).
+  assert.deepEqual(ends[".scripture-layout--scripture .scripture-main"], { selector: ".site-footer", at: "top", gap: 0 });
+  assert.deepEqual(ends[".scripture-layout--intro .scripture-main"], { selector: ".site-footer", at: "top", gap: 16 });
   assert.deepEqual(ends[".article__card"], { selector: ".article__card", at: "bottom", gap: 0 });
   assert.equal(ends[".glossary-entries .entries-wrap"].at, "bottom");
 });

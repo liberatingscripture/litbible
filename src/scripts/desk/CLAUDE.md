@@ -171,9 +171,9 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      minimize. It fills the right margin and moves nothing where that is
      wide enough (BVJ, 2026-10-06). `src/lib/desk-margin.mjs` is
      the rule and `src/scripts/desk/margin.js` places it: an absolutely
-     positioned rail from the top of `<main>` to the license band, whose
+     positioned rail from the top of `<main>` to the footer, whose
      left edge is the line between the text and the pane, meeting the
-     progress line and the band's line (no box: BVJ, 2026-11-29); the pane
+     progress line and the footer's line (no box: BVJ, 2026-11-29); the pane
      sticks under the bars at the window's top, always the window's height
      less the line (`desk.css`). What the header leaves below the window, a
      list at its end raises the pane to show, its top going under the bars
@@ -182,7 +182,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      column moves left only as far as needed, by a `translate` on the page's
      `move` elements (desk-frame.js), keeping the left pane folded to its
      icons (`KEEP_LEFT`, 70px). Never pad `<main>` or move a wrapper
-     holding a full-width band: that cut the license band short. Nested move
+     holding a full-width band: that cut the band short. Nested move
      elements are kept to the outermost, or the inner one moves twice. **`html[data-desk-panes]` says the panes
      hold**: stamped before paint (`firstPaint`'s `panes`; from a 1082px
      page in the default face) and kept in step by margin.js, it hides the
@@ -223,9 +223,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      the pre-paint script stamps the panel only where `hasPanel` allows.
      Each entry has its column, its heading
      (or, on an article, `start`: the card, whose top edge the panel's top
-     edge matches) and its `end`: the seam where the page meets the footer's colour, which
-     on the scripture pages is the top of the license band (SblgntNotice),
-     since a band right above the footer counts as footer.
+     edge matches) and its `end`: the seam where the page meets the footer, which
+     on the scripture pages is the footer's top line.
      Everywhere else there is no panel, no Notebook button (a `:has()` rule in
      global.css, held to the list by `test/desk-frame.test.js`), and the
      desk's code isn't loaded (the glossary takes only its headings' fit,
@@ -1228,14 +1227,13 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        6. **`/study/help` follows both behind the gate** (E110): its sizes
           multiply by `--help-scale` and its text adds `--help-leading`
           (`pages/desk-help.css`), which are 1 and 0 without `html[data-desk]`.
-     - **The panes, then the source-text notice** (`SblgntNotice`, with the
-       LIT's license line), then the site's whole footer (E143, BVJ
-       2026-11-17). Each pane scrolls on its own, so the page scrolls from
+     - **The panes, then the site's whole footer** (E143, BVJ
+       2026-11-17; no notice between, Q285). Each pane scrolls on its own, so the page scrolls from
        the header, the sidebar (BVJ, 2026-12-01), the keyboard, or the
        scrollbar. The title row sticks at
        the window's top, and the sidebar and the panes are always the
        window's height less it (`fitHeight`; BVJ, 2026-11-29), parted by
-       lines that meet the row's and the notice's (`desk-frame.css`,
+       lines that meet the row's and the footer's (`desk-frame.css`,
        `desk-panes.css`). **Going to a place, or arriving by a link, puts
        the row at the window's top** (`toSpot`; BVJ, 2026-12-01); a reload
        and Back keep the browser's place. Scroll anchoring is off there.
@@ -1299,7 +1297,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        `data-desk-print-skip` and `html[data-desk-part="verses"]` is stamped, and
        desk.css hides them on paper only; what stays is the real text, so verse
        numbers, footnote letters, the cited footnotes (only those) and print.css's
-       credit and notice print as for a chapter. "With my notes" hands M6's `build`
+       credit prints as for a chapter. "With my notes" hands M6's `build`
        a verse range (`print-notes.js` `build(s, only)`) and "with room to write"
        is N9's ruled margin, unchanged. A note spanning verses outside the range
        may leave its aside beside a hidden block; accepted. **A selection**

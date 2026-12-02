@@ -39,7 +39,7 @@
    of its own (BVJ, 2026-11-29: "just the background separated by lines
    that intersect at right angles"): the line between two panes (below) and
    the sidebar's part them, running from the title row's line to the
-   source-text notice's. */
+   footer's. */
 .desk-pane {
   position: relative;
   display: flex;

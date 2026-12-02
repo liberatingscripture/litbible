@@ -821,7 +821,7 @@ export function startReadingOn(root) {
     const entry = !desk && current.kind === "chapter" ? current : page;
     html.setAttribute("data-read-on-print", "");
     for (const el of entry.parts) el.setAttribute("data-read-on-printing", "");
-    const credit = document.querySelectorAll(".print-credit p")[1];
+    const credit = document.querySelector(".print-credit__address");
     const was = credit?.textContent ?? null;
     if (credit && was && entry !== page) credit.textContent = was.replace(/\/[^/]*$/, `/${book}-${entry.chapter}`);
     // The running head and footer are @page rules (print-head.mjs), written

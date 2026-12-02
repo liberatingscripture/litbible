@@ -55,7 +55,7 @@
 /* Where the margin can't hold it, it floats (BVJ, 2026-10-07): expanded, it
    lies over the ends of the lines, and a firmer shadow says it's on top;
    collapsed, only its tab shows. The rail runs from right under the place
-   line to the license band (desk-frame.js), and the card keeps 16px inside
+   line to the footer (desk-frame.js), and the card keeps 16px inside
    it at both ends. */
 .desk-rail--floating .desk-panel {
   margin-block: var(--space-4);
@@ -71,7 +71,7 @@
    (below) between it and the text. It pins right under the place line,
    moving with it as the header comes and goes, at the line's speeds, and is
    always the window's height less the line, the most it can show: while the
-   header shows its foot is below the window, and at the license band its
+   header shows its foot is below the window, and at the footer its
    head goes up under the place line. A list at its end raises the pane under
    the line and the header, to show that foot (BVJ, 2026-12-01: "allowing the
    top of that pane to scroll under the places line and header";
@@ -104,8 +104,8 @@ html[data-desk-panes] .desk-panel__body {
    intersect with the horizontal line that serves as a progress bar at the
    top, and another horizontal line that separates the license bar from the
    text"): down the rail's left edge, from right under the place line, whose
-   bottom edge the progress line rides, to the license band's top line
-   (SblgntNotice), drawn over the pane's own edge. */
+   bottom edge the progress line rides, to the footer's top line (the license
+   bar's until 2026-12-01, Q285), drawn over the pane's own edge. */
 html[data-desk-panes] .desk-rail:not(.desk-rail--floating)::before {
   content: "";
   position: absolute;
@@ -3296,12 +3296,11 @@ ol.footnotes[data-desk-fn-pills] {
 /* src/scripts/desk/desk-page.js (STUDY-DESK.md, D9; phase 3c; Featherboa's
    Phases 9b and 9c): under the site's header, Study's title row, then the
    sidebar beside one to three panes (desk-frame.css and desk-panes.css).
-   The source-text notice and the LIT's license line follow them, then the
-   site's footer (E143; BVJ, 2026-11-17: it was hidden while the desk was
-   drawn, from when the page filled the window).
+   The site's footer follows them (E143; BVJ, 2026-11-17: it was hidden while
+   the desk was drawn, from when the page filled the window).
    The sidebar and the panes are always the window's height less the title
    row (fitHeight; BVJ, 2026-11-29, of the Notebook beside the text: always
-   its most, "the rest ... hidden above or below the screen"), the notice
+   its most, "the rest ... hidden above or below the screen"), the footer
    right under them, its line meeting theirs. Scroll anchoring stays off,
    as it was while they grew with the page's scroll, so the page never
    scrolls by itself. Without Study the page is its ordinary short
@@ -3354,13 +3353,6 @@ html[data-desk-workspace] {
 html[data-desk-workspace] .desk-page {
   max-width: none;
   padding: 0 var(--space-4);
-}
-
-/* Right under the panes, so the lines that part them meet its own along
-   its top (SblgntNotice; BVJ, 2026-11-29). */
-html[data-desk-workspace] .desk-page__notice {
-  display: block;
-  margin-top: 0;
 }
 
 .desk-ws {
@@ -6231,7 +6223,7 @@ mark.desk-print-mark {
    and carry on across every page break without any element to keep in step
    with the text. (A grid with an empty second column was the other way; M6
    uses one because its notes have to sit beside their own blocks, which a
-   plain ruling never does.) The footnotes, the SBLGNT notice and the credit
+   plain ruling never does.) The footnotes and the credit
    are outside the container, so they print full width after the text, as in
    plain printing. Plain printing never has the attribute, so it never meets
    any of this.

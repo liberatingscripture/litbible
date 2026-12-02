@@ -1841,12 +1841,12 @@ async function start() {
   // current maximum height would be," the rest "hidden above or below the
   // screen"), their height never changes as the page scrolls: while the
   // header shows, their foot is below the window, and scrolling on to the
-  // source-text notice takes their top up under the row. Each pane keeps
+  // footer takes their top up under the row. Each pane keeps
   // its own scrolling, so the page scrolls from the header, the title row,
   // the sidebar (BVJ, 2026-12-01), the keyboard, or the scrollbar. It was a
   // gutter short of the window, growing as the header scrolled away (BVJ,
   // 2026-10-21 and 2026-10-22), until the panes became lines meeting the
-  // row's and the notice's.
+  // row's and the footer's.
   function fitHeight() {
     const row = titleRow.el.getBoundingClientRect().height;
     const height = `${Math.max(MIN_HEIGHT, Math.round(window.innerHeight - row))}px`;

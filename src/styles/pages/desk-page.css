@@ -14,12 +14,6 @@
   margin: 0 auto;
 }
 
-/* The source-text notice belongs to the panes, so it waits for them:
-   desk.css shows it once the desk is drawn. */
-.desk-page__notice {
-  display: none;
-}
-
 /* What isn't here says why (SITE-FEATHERBOA.md, "Small screens"; SM-02): on
    a phone or tablet, and without JavaScript, Study's one sentence and the
    two stores, the kit's tinted links with each store's mark. */

@@ -17,9 +17,9 @@ import { riseRoom } from "../src/lib/desk-margin.mjs";
 
 test("it can rise by what the header leaves below the window, never past the rail's end, and not at all where the whole pane shows", () => {
   assert.equal(riseRoom({ header: 80, railBottom: 6000, windowHeight: 900 }), 80, "the header showing: its whole height");
-  assert.equal(riseRoom({ header: 80, railBottom: 930, windowHeight: 900 }), 30, "the license band coming: what is left of it below");
-  assert.equal(riseRoom({ header: 80, railBottom: 900, windowHeight: 900 }), 0, "the band at the window's foot: the pane ends there");
-  assert.equal(riseRoom({ header: 80, railBottom: 700, windowHeight: 900 }), 0, "the band up the window");
+  assert.equal(riseRoom({ header: 80, railBottom: 930, windowHeight: 900 }), 30, "the footer coming: what is left of the rail below");
+  assert.equal(riseRoom({ header: 80, railBottom: 900, windowHeight: 900 }), 0, "the footer at the window's foot: the pane ends there");
+  assert.equal(riseRoom({ header: 80, railBottom: 700, windowHeight: 900 }), 0, "the footer up the window");
   assert.equal(riseRoom({ header: 0, railBottom: 6000, windowHeight: 900 }), 0, "the header away: the pane is whole");
   assert.equal(riseRoom({ header: 80.4, railBottom: 6000, windowHeight: 900 }), 80, "whole pixels");
 });
@@ -225,7 +225,7 @@ test("the header leaving gives back the whole pane, and coming back it starts do
   scrollTo(body, 0);
 });
 
-test("near the license band it rises only as far as the rail runs", async () => {
+test("near the footer it rises only as far as the rail runs", async () => {
   await header(true);
   const body = list("verse", { holds: 1500 });
   railBottom = HEIGHT + 30;
@@ -234,7 +234,7 @@ test("near the license band it rises only as far as the rail runs", async () => 
   scrollTo(body, 0);
   railBottom = HEIGHT - 200;
   scrollTo(body, 900);
-  assert.equal(rise(), "", "the band is in the window: the pane ends above it, whole");
+  assert.equal(rise(), "", "the footer is in the window: the pane ends above it, whole");
   railBottom = 6000;
   scrollTo(body, 0);
 });

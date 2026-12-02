@@ -5,15 +5,16 @@
 // adaptation means naming the creators, keeping the copyright notice,
 // linking the source text and the license, and saying it was changed.
 //
-// `part="line"` does all of that in one sentence, so it can stand alone:
-// SblgntNotice shows it after every chapter, with `part="rest"` in a
-// disclosure beneath it, and the band under every page's footer shows it
-// with a link to the whole credit (SiteFooter.astro; BVJ, 2026-11-29).
-// /license prints the whole credit (`part="all"`). print.css writes out
-// each link's address after the line, since a link on paper can't be
-// followed (the footer's band doesn't print).
+// `part="line"` does all of that in one sentence, so it stands alone: the
+// band under every page's footer shows it with a link to the whole credit
+// (SiteFooter.astro; BVJ, 2026-11-29), and it is the only credit a page ends
+// with (BVJ, 2026-12-01, Q285: "only have the short version that's in the
+// footer. The full version can live on /license"). The footer isn't printed,
+// so a printed chapter or introduction ends with it too (PrintCredit.astro),
+// and print.css writes out each link's address after it, since a link on
+// paper can't be followed. /license prints the whole credit (`part="all"`).
 interface Props {
-  part?: "all" | "line" | "rest";
+  part?: "all" | "line";
 }
 const { part = "all" } = Astro.props;
 

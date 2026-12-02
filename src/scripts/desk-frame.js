@@ -35,7 +35,7 @@ export const PROSE_NOTES = false;
  * edge the panel's top edge lines up with, where its reading area ends (`end`,
  * below), and `move`: the elements that make up the column, which are what
  * move left when the margin is too narrow for the panel. Only those move, so
- * full-width bands (the license band, the glossary's cream band) and the tool
+ * full-width bands (the glossary's cream band) and the tool
  * row above the text stay put at their full width.
  *
  * global.css hides the Notebook button on every other page with a :has()
@@ -47,15 +47,15 @@ export const PROSE_NOTES = false;
 // Where each page's reading area ends: the seam where the page's own
 // background meets the footer's colour, and the panel's travel stops `gap`
 // above it (BVJ, 2026-10-06: the same 16px it keeps on the right). On the
-// scripture pages the license band right above the footer (the source-text
-// notice, SblgntNotice) counts as part of the footer, so the seam is its
-// top. On the glossary it is the end of the cream band, and on an article
+// scripture pages that is the footer's top line (until 2026-12-01 the
+// source-text notice's, a band right above it; Q285). On the glossary it is
+// the end of the cream band, and on an article
 // the panel stops exactly at the bottom of the card. Without an `end`, or
 // if its element is missing, the panel stops 16px above the end of <main>.
-// A chapter's rail meets the band with no gap (BVJ, 2026-11-29): beside the
-// text the Notebook is the right pane, and its line runs down to the band's
+// A chapter's rail meets the footer with no gap (BVJ, 2026-11-29): beside the
+// text the Notebook is the right pane, and its line runs down to the footer's
 // own; floating, the card keeps its 16px inside the rail (desk.css).
-const LICENSE_BAND = { selector: ".scripture-disclaimer", at: "top", gap: 16 };
+const FOOTER = { selector: ".site-footer", at: "top", gap: 16 };
 
 // Every page that has had the panel, Chapter View first (margin.js tells it
 // by its place).
@@ -68,7 +68,7 @@ export const ALL_SURFACES = [
     // runs beside every chapter the page reads on into, those above its own
     // included. A chapter's heading (#chapter-title) was its start before.
     start: "main",
-    end: { ...LICENSE_BAND, gap: 0 },
+    end: { ...FOOTER, gap: 0 },
     move: [".scripture-layout--scripture .scripture-main"],
   },
   {
@@ -76,7 +76,7 @@ export const ALL_SURFACES = [
     prose: true,
     column: [".scripture-layout--intro .scripture-main"],
     title: "#chapter-title",
-    end: LICENSE_BAND,
+    end: FOOTER,
     move: [".scripture-layout--intro .scripture-main"],
   },
   {
