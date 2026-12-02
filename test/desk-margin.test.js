@@ -1139,6 +1139,15 @@ test("FIRST_PAINT matches tokens.css, global.css and ScriptureLayout.astro", () 
     `ScriptureLayout.astro's three columns${fix} (openingColumn)`,
   );
   num(/\.scripture-main\s*\{\s*margin:\s*0 auto;/, layout);
+  // /read's empty box, where a chapter's column would be, for its Search
+  // (header.css; Q289): the same rule.
+  const header = readFileSync(new URL("../src/styles/header.css", import.meta.url), "utf8");
+  const box = num(/\.place-line__column \{([^}]*)\}/, header)[1];
+  assert.match(box, /max-width: calc\(var\(--reading-width\) \+ 32px\);/);
+  assert.match(box, /margin-inline: auto;\s*padding-inline: var\(--space-4\);\s*font-size: calc\(var\(--size-scripture\) \* var\(--reading-scale, 1\)\);/);
+  const boxed = num(/@media screen and \(min-width: (\d+)px\) \{\s*\.place-line__column \{\s*left:([^;]*);/, header);
+  assert.equal(Number(boxed[1]), FIRST_PAINT.computer);
+  assert.equal(boxed[2].replace(/\s+/g, " ").trim(), place[2].replace(/\s+/g, " ").trim(), "header.css's .place-line__column, as ScriptureLayout.astro places a chapter");
 
   // With the preview on, every page keeps that column (a chapter, an intro,
   // an article, the glossary, Home), and so do Study's LIT tabs, at the

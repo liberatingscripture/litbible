@@ -31,7 +31,10 @@
 // the page as other pages' lines give them ("Read ▾ / Scripture"), then ‹ ›
 // and Search, the arrows going nowhere there and drawn unavailable, so the
 // line stands as a chapter's does when one is picked. The Notebook and
-// Study's way in need a passage, and wait for one.
+// Study's way in need a passage, and wait for one; Search holds their room
+// and a chapter's column (BVJ, 2026-12-01, Q289), so it stands where it will
+// once a chapter is picked: the column is an empty box, where a chapter's
+// text would be, and the room an unseen "Study Matthew 1."
 //
 // On /glossary and /about it is the contents line, which lists the page's
 // parts, names the one in view, and stays at the window's top too
@@ -135,6 +138,7 @@ const Trail = where.list ? "div" : "p";
             <a class="kit-btn kit-btn--plain place-line__study" href={reading.studyHref} data-study-place>{studyName}</a>
           </>
         )}
+        {!passage && <span class="kit-btn kit-btn--plain place-line__study place-line__study--room" aria-hidden="true">Study Matthew 1</span>}
       </div>
       <div class="place-line__find" id="lineFind" data-line-find hidden>
         <SearchBar placeholder="Search the LIT, or go to a passage" />
@@ -143,6 +147,7 @@ const Trail = where.list ? "div" : "p";
         </button>
       </div>
     </div>
+    {!passage && <div class="place-line__column" aria-hidden="true"></div>}
   </div>
 ) : where.place === "learn" && where.row === "glossary" ? (
   <GlossaryLine />

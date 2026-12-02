@@ -140,7 +140,7 @@ introduction on a phone has the phone's two bars instead
   introduction it is the place line (`readingLine`; `src/layouts/CLAUDE.md`),
   and on /read the same line naming no passage (`readingLine` `{ books:
   true }`): "Read ▾ / Scripture" in the trail's place, then ‹ ›, drawn
-  unavailable, and Search over the picker's right edge, without the
+  unavailable, and Search where a chapter's stands (Q289), without the
   Notebook or Study's way in, which need a passage (BVJ, Q169).
   On /glossary and /about it is **the contents line**, sticky under the
   header (`src/scripts/contents-line.js`): the page's name opens a native

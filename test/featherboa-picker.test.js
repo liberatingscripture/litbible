@@ -1056,6 +1056,41 @@ test("where a column wider than 660 gives way for the Notebook, Search stands ov
   }
 });
 
+test("/read's Search stands where a chapter's does, so it holds still as one is picked (BVJ, 2026-12-01, Q289)", async () => {
+  const root = document.documentElement;
+  // A window whose margin is too narrow for the Notebook, so Study moves a
+  // chapter's column left for it.
+  const restore = windowOf(1180);
+  try {
+    linePage();
+    $("[data-place-line]").insertAdjacentHTML("beforeend", '<div class="place-line__column" style="padding: 0 16px; font-size: 21.28px"></div>');
+    $("[data-place-line]").getBoundingClientRect = () => box(0, 1165);
+    $(".place-line__lead").getBoundingClientRect = () => box(0, 232);
+    Object.defineProperty($("#line-search"), "offsetWidth", { configurable: true, get: () => 90 });
+    const { FIRST_PAINT, firstPaint, openingColumn } = await import("../src/lib/desk-margin.mjs");
+    const size = 21.28;
+    const char = FIRST_PAINT.char[""] * size;
+    const ch = FIRST_PAINT.ch[""] * size;
+    const opening = openingColumn({ viewport: 1165, windowWidth: 1180, char });
+    // header.css draws the empty box where the page would put a chapter's column.
+    $(".place-line__column").getBoundingClientRect = () => box(opening.left, opening.right - opening.left);
+    stop = startLine({ doc: document, win: window });
+    await settle();
+    assert.equal(searchOver(), true);
+    assert.equal(searchX(), `${Math.round(opening.right - 16 + 8 - 90)}px`, "where Study isn't, over the column's end");
+    stop();
+    root.setAttribute("data-desk", "on");
+    stop = startLine({ doc: document, win: window });
+    await settle();
+    const { shift } = firstPaint({ viewport: 1165, windowWidth: 1180, ch, char });
+    assert.ok(shift > 0, "Study will move the column");
+    assert.equal(searchX(), `${Math.round(opening.right - 16 - shift + 8 - 90)}px`, "where Study is, over the end it will have");
+  } finally {
+    root.removeAttribute("data-desk");
+    restore();
+  }
+});
+
 test("an introduction's column is measured, since only a chapter's widths drag", () => {
   const root = document.documentElement;
   try {
@@ -1269,7 +1304,11 @@ test("/read is the Read page with the books: a chapter's frame, and the picker a
   for (const selector of ['".picker__chapter"', '".picker__intro"', '".picker__continue"']) assert.ok(rules.includes(selector), selector);
 
   // The line: "Read ▾ / Scripture," Search, and ‹ › unavailable; the
-  // Notebook and Study wait for a passage.
+  // Notebook and Study wait for a passage, and Search holds a chapter's
+  // column and the room of Study's way in, both unseen (Q289).
+  assert.match(readingLine, /\{!passage && <div class="place-line__column" aria-hidden="true"><\/div>\}/);
+  assert.match(readingLine, /\{!passage && <span class="kit-btn kit-btn--plain place-line__study place-line__study--room" aria-hidden="true">Study Matthew 1<\/span>\}/);
+  assert.match(headerCss, /\.place-line__study--room \{\s*visibility: hidden;\s*\}/);
   assert.ok(placeLine.includes("const passage = Boolean(reading) && !reading.books;"));
   assert.ok(placeLine.includes("const turn = passage ? navFor(book, reading.chapter) : null;"));
   assert.ok(readingLine.includes("{place && <PlaceList place={place} where={where} />}"), "the place and the page named as other pages' lines name theirs");

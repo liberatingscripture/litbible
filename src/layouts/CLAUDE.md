@@ -49,7 +49,11 @@
   `{ books: true }`, `picker` ("Scripture", from `placeOf`), and `pickerInPage`,
   and draws `PhoneBar` with no passage, so it has a chapter's frame: from
   700px the place line naming no passage ("Read ▾ / Scripture," ‹ › drawn
-  unavailable, and Search over the picker's right edge; `PlaceLine.astro`),
+  unavailable, and Search where a chapter's stands, so it holds still as
+  one is picked (BVJ, 2026-12-01, Q289): over the end of an empty box with a
+  chapter's column's place, `.place-line__column`, moved as Study will move
+  the column, with the room of "Study Matthew 1" held unseen at the line's
+  right; `PlaceLine.astro`, `place-line.js`),
   and under 700px the two bars, the
   row's name taking the reader to the picker's field and the bar's arrows
   unavailable. Where the chapter would be is the passage picker at full

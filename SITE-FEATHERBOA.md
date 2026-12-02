@@ -3391,7 +3391,10 @@ a section above, this one holds.
   menu whose first row it is, the page named “Scripture” for “Books”; "Four
   places: the header"), which has a chapter's
   header and place line (“Read / Books,” then ‹ ›, drawn unavailable, and
-  Search over the picker's right edge, in the order of 2026-11-29 below)
+  Search over the picker's right edge, in the order of 2026-11-29 below;
+  **amended** (BVJ, 2026-12-01; Q289, “yes”): Search stands where a chapter's
+  does, so it holds still as one is picked, and the arrows still follow the
+  passage's words)
   and on a phone its two bars, with the passage picker at
   full size where the chapter and its margins would be. A chapter picked
   is fetched as the reader points at it, so it opens under the same header

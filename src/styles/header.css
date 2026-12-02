@@ -679,19 +679,57 @@ a.place-line__page {
    glass on Read pages should be above the text column, right-aligned to
    the column width,” where the column stands “AT ITS DEFAULT SETTING; it
    should not move if the user resizes the panes”): place-line.js finds
-   that edge (a chapter's or an introduction's column, or /read's picker)
-   and sets --line-search-x, the left edge that puts the word's end over
-   the text's, following the window, the reader's size and face, and
-   Study's move for the Notebook, never a dragged line. Where that would
-   meet the passage or the commands, and without JavaScript, it stays with
-   the commands at the line's right. The line is sticky, so it holds the
-   button's place. */
+   that edge (a chapter's or an introduction's column, or on /read the
+   place a chapter's would take, below) and sets --line-search-x, the left
+   edge that puts the word's end over the text's, following the window, the
+   reader's size and face, and Study's move for the Notebook, never a
+   dragged line. Where that would meet the passage or the commands, and
+   without JavaScript, it stays with the commands at the line's right. The
+   line is sticky, so it holds the button's place. */
 .place-line--reading[data-search-at] .place-line__search {
   position: absolute;
   inset-block: 0;
   left: var(--line-search-x, auto);
   height: fit-content;
   margin-block: auto;
+}
+
+/* /read's Search stands where a chapter's does, so it holds still as a
+   chapter is picked (BVJ, 2026-12-01, Q289): an empty box with a chapter's
+   column's width and place (ScriptureLayout.astro's rules, which
+   test/desk-margin.test.js holds this one to), which place-line.js measures.
+   It is sized and placed against the line, which spans the window as a
+   chapter's column's box does. */
+.place-line__column {
+  position: absolute;
+  inset-inline: 0;
+  box-sizing: border-box;
+  max-width: calc(var(--reading-width) + 32px);
+  height: 0;
+  margin-inline: auto;
+  padding-inline: var(--space-4);
+  font-size: calc(var(--size-scripture) * var(--reading-scale, 1));
+  visibility: hidden;
+}
+
+@media screen and (min-width: 1100px) {
+  .place-line__column {
+    left: max(
+      38px,
+      min(
+        calc((100% - var(--reading-width)) / 2 - (var(--col-margin) - var(--col-side)) / 2 - 16px),
+        calc(100% - var(--col-margin) - var(--reading-width) - 16px)
+      )
+    );
+    width: 100%;
+    margin-inline: 0;
+  }
+}
+
+/* And the room of "Study Matthew 1," which a chapter's line has at its
+   right, for where Search stands beside it. */
+.place-line__study--room {
+  visibility: hidden;
 }
 
 /* The Notebook and Study are for a computer with Study on

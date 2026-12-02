@@ -16,15 +16,18 @@
 // move if the user resizes the panes"): the word's end over the text's, at
 // the window's width and the reader's size and face, and moved as Study
 // moves the column for the Notebook beside it, but never where the reader
-// drags the panes' lines. The column is a chapter's or an introduction's,
-// or /read's picker, whose content box is where its words stand. Undragged,
+// drags the panes' lines. The column is a chapter's or an introduction's, or
+// on /read the empty box where a chapter's would be (PlaceLine.astro), so
+// Search holds still as a chapter is picked (BVJ, 2026-12-01, Q289; it stood
+// over the picker's right edge until then). Undragged,
 // the column is measured; on a chapter whose widths the reader has dragged
 // (html[data-desk-widths], global.css), the column the page would open at
 // comes from Study's own rules for it (openingColumn and firstPaint in
 // src/lib/desk-margin.mjs), imported only where Study runs, as the
 // gate loads the desk. Those rules also say where a column wider than 660
 // has given way for the Notebook (Q146), which is stamped the same way and
-// is the page's own column there. Where Search would meet the passage and ‹ › or the
+// is the page's own column there; and on /read, how far Study will move a
+// chapter's column for it. Where Search would meet the passage and ‹ › or the
 // commands left at the line's right, it stays with those commands, as it
 // does without JavaScript (header.css).
 //
@@ -36,10 +39,12 @@ import { asButton } from "./link-button.js";
 import { setTip } from "./tip.js";
 
 const PHONE_QUERY = "(max-width: 699px)";
-/** The column Search stands over: a chapter's or an introduction's, or /read's picker. */
-const COLUMN = ".scripture-main, .picker--full";
+/** The column Search stands over: a chapter's or an introduction's, or the place a chapter's would take on /read. */
+const COLUMN = ".scripture-main, .place-line__column";
 /** A chapter's column, the one the reader's widths can move (global.css). */
 const CHAPTER = ".scripture-layout--scripture .scripture-main";
+/** /read's, where a chapter's would be (header.css). */
+const PICKED = ".place-line__column";
 /** The room Search keeps from the passage and ‹ ›, and from the commands: the line's gap. */
 const GAP = 12;
 /**
@@ -103,13 +108,15 @@ export function start({ doc = globalThis.document, win = globalThis.window } = {
   const root = doc.documentElement;
   const column = typeof win.getComputedStyle === "function" ? doc.querySelector(COLUMN) : null;
   const chapter = column?.matches(CHAPTER) ?? false;
+  const picked = column?.matches(PICKED) ?? false;
   const lead = line.querySelector(".place-line__lead");
 
   // Study's rules for the column a chapter opens at, for when the reader has
-  // dragged the panes' lines; loaded only where Study runs, whose
+  // dragged the panes' lines, and for how far Study will move the column of
+  // a chapter picked on /read; loaded only where Study runs, whose
   // desk loads the same module (widths.js), and only a chapter's widths drag.
   let rules = null;
-  if (chapter && root.hasAttribute("data-desk")) {
+  if ((chapter || picked) && root.hasAttribute("data-desk")) {
     import("../lib/desk-margin.mjs").then(
       (module) => {
         rules = module;
@@ -126,11 +133,13 @@ export function start({ doc = globalThis.document, win = globalThis.window } = {
    * from the window's left edge: the column itself where nothing is dragged
    * (Study's move for the Notebook included), else the column the page would
    * open at, moved as Study would move it (firstPaint's `shift`), or given
-   * way for the Notebook (its `widths`; Q146). Null while a dragged page
-   * waits for Study's rules.
+   * way for the Notebook (its `widths`; Q146). On /read that is a chapter's
+   * column once Study's rules are here, and until then, or where Study isn't,
+   * the box that stands for one. Null while a dragged page waits for Study's
+   * rules.
    */
   function homeEnd() {
-    if (!dragged()) {
+    if (picked ? !rules : !dragged()) {
       const col = column.getBoundingClientRect();
       const style = win.getComputedStyle(column);
       return col.width ? col.right - px(style.paddingRight) - px(style.borderRightWidth) : null;
