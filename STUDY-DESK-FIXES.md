@@ -6608,13 +6608,25 @@ Of the entries below, Q164 (E245) is Checkpoint A's section C; Q162
   Sunshine where it was green: the line under “Study” in the menu, the bar
   at the chosen place, the line under the chosen tab and under the number
   of panes, and the dot at the chapter in the Notebook's list. What can be
-  pressed stays deep green; the chosen place's gray fill and the black line
-  under a tab in a pane away stay as they are. The lines are 4px in the
-  mockup, since Sunshine is faint on the page (1.4:1), and the name stays
-  bold, so the color is never the only sign. Dark mode uses its own
-  Sunshine (`--color-own`). The mockup also put it under the Notebook's
-  tab beside a chapter, where “Read” keeps its green. Learn and About stay
-  green. Status: open.
+  pressed stays deep green, and the chosen place's gray fill stays. Dark
+  mode uses its own Sunshine (`--color-own`). Learn and About stay green.
+  **Then the tabs: yellow for what is yours, green for scripture** (BVJ,
+  2026-12-01, on the black line under a tab in a pane away: “To go with the
+  new approach, the black line under the scripture tab in the LIT pane
+  should be green now, don't you think?” and “yellow on a note in the
+  Notebook on the Read page, and green on scripture on the Study page.”). As
+  Claude read that and built it (BVJ to judge),
+  a tab's line says what the tab shows: Sunshine for the Notebook, a sheet,
+  or a collection, and LIT Green for the LIT, Greek, Footnotes, This verse,
+  and Search, in Study and in the Notebook beside a chapter. The line's
+  thickness says which pane is being worked in, in place of green or black:
+  4px there, 2px in the others. Sunshine is faint on the page by day
+  (1.4:1), so the name stays bold and the color is never the only sign.
+  **The number of panes is Sunshine** (BVJ asked whether its line is black
+  in #736, then: “No, I see it. The Green was just hard to see for me. Go
+  ahead with sunshine there.”). Built on `claude/featherboa-study-sunshine`
+  (2026-12-01; not in #736), where the record is `SITE-FEATHERBOA.md`,
+  "Color," and `kit.css`, "Study in Sunshine." Status: open.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
