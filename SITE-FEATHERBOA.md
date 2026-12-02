@@ -1839,7 +1839,10 @@ at all) were not taken.
   stays off the phone's menu, as today, since Study is for computers
   ("Small screens").
 - **The footer takes the same four groups and names**, plus Privacy, the
-  Terms of Use, and the newsletter ("Nothing interrupts the reader").
+  Terms of Use, and the newsletter ("Nothing interrupts the reader"). The
+  brand marks, the social ones and the apps', go under “Stay informed,” and
+  the line with Search, the Terms, and the rest runs along the bottom (BVJ,
+  2026-12-02, choosing the third of three mockups: “c”; Q397).
 
 ## The front page (decided 2026-11-27)
 
@@ -2056,7 +2059,11 @@ and what follows holds for the panes, which are now the Scripture place.
   tabs into the last pane still open; a new pane opens empty, showing
   the list.
 - **Following stays**: Notes (on "This chapter"), This verse, Footnotes, and
-  Greek follow the LIT tab the reader last moved in, unless pinned.
+  Greek follow the LIT tab the reader last moved in, unless pinned. **With two
+  LIT tabs or more, the reader can make one the lead**, and the others follow
+  that one whichever LIT tab they use (BVJ, 2026-12-02: “It needs a way for the
+  user to designate a primary one,” then “What if the primary button says
+  ‘Lead’ instead and uses the footprints? Let's try that”; Q198, a try).
 - **Widths still drag** (BVJ: “keep the adjustable column widths”). Each
   line between panes has its menu of steps and its own reset, as on the
   reading page (E189), and each pane count remembers its own widths, so
@@ -3497,11 +3504,10 @@ a section above, this one holds.
 - **Whether Source Sans 3 has the SBLGNT's text-critical signs** ("Sizes,
   space, and the measure"). Its served file has no old-style figures, so
   one that has them is cut (above).
-- **What BVJ has still to say** (the queue, whose entries say each):
-  whether a LIT tab can be named the one the others follow (Q198), whether a
-  sheet's page scales where the record had it scale (Q340), where the
-  footer's marks go (Q397), and Q419 to Q445, the build's choices since
-  Checkpoint B and the discoverability pass's proposals. Checkpoint B
+- **What BVJ has still to say** (the queue, whose entries say each): how
+  “Lead” (Q198) and the crossfade (Q291) look, both tries; and what is
+  unanswered of Q419 to Q449, the build's choices since Checkpoint B.
+  Checkpoint B
   closed the rest, the phone banner's button (Q181), Extra large in
   OpenDyslexic (Q146), the account button's tooltip (Q28), and Home's
   opening (Q162) among them.

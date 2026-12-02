@@ -998,10 +998,12 @@ How a question waits. The run adds to it; BVJ answers at a checkpoint.
   and Q332's arrival tint). Section A BVJ answered that evening and section
   B just after midnight (2026-12-02, 00:00; the code and the entries say
   2026-12-01), each entry ending with the answer, and closed the review:
-  “That should complete reviewing of Checkpoint B.” Put back to BVJ: Q198's
-  second sentence, Q340's question, and Q241's pick, which came on
-  2026-12-02. Q291 is a try BVJ judges on the preview, and Q397's marks wait
-  on a word.
+  “That should complete reviewing of Checkpoint B.” Put back to BVJ and
+  answered on 2026-12-02: Q198's second sentence, Q340's question, Q241's
+  pick, and Q397's marks, with “for the not built: yes to all,” which built
+  Q423, Q424, Q436 to Q438, Q444, and Q448. Q291 is a try BVJ judges on the
+  preview (“I'll take a look”), and Q198's “Lead” is another (“Let's try
+  that”).
 - **After Checkpoint B** (2026-12-01): BDR's notes from the preview (E234
   to E240, on BDR's pull request #766), three built as Claude's tries for
   BVJ to judge (Q410 to Q412) and four put to BVJ (Q413 to Q416). BVJ
@@ -3135,6 +3137,22 @@ Entered by the run:
   it reads either as asking for a way to designate one (a thumbtack on a LIT
   tab, say) or, with “doesn't need” meant, as saying none is needed.
   Meanwhile: none.
+  **Answered** (BVJ, 2026-12-02): “it should not just follow the tab last
+  used. It needs a way for the user to designate a primary one. A thumbtack
+  could work, but it's not exactly pinning, which is what the tack is used to
+  indicate elsewhere on the site. What about another icon?” Built as “Primary”
+  with the footprints, and BVJ was shown five icons for it in the real page
+  (footprints, signpost, arrow, flag, star). Then: “What if the primary button
+  says ‘Lead’ instead and uses the footprints? Let's try that.” **Built as a
+  try (0766974b): BVJ judges it on the preview.** While a place holds two LIT
+  tabs or more, each one's passage bar ends in “Lead.” Pressed, that tab is the
+  one the others follow, whichever LIT tab is used; pressed again, or the tab
+  closed, they follow the one used last, as before. The lead's tab carries the
+  footprints, and a screen reader hears “, lead” after its name. Claude's
+  calls: the footprints on that one tab, where tabs are otherwise plain words
+  (SD-23); the icon alone in a bar under 17.5em (23 in OpenDyslexic), where the
+  word has no room (CT-19); and the choice kept with Study's layout (`lead`),
+  with no new key. What follows from it: Q449.
 - **Q199. The LIT tab keeps its passage bar under the row** (SD-22,
   SD-39). Meanwhile: only ‹ › moved into the row; the field, “Show ▾,”
   “Open on its page,” and the way back stay on a bar under it, and
@@ -3861,7 +3879,7 @@ Entered by the run:
   between /read and a chapter alone, at the Settled speed, the header, the
   line, and a phone's bottom bar held still; Chrome, Edge, and Safari draw it,
   Firefox loads as before, and reduced motion turns it off. **BVJ judges it on
-  the preview.**
+  the preview.** BVJ, 2026-12-02: “I'll take a look.”
 - **Q292. /read and the three panes** (BP-23; BVJ's message of
   2026-11-29). When the Read page becomes three panes, /read keeps the
   books where the three are, as BVJ's Q169 asked (“along with whatever
@@ -4345,6 +4363,8 @@ Entered by the run:
   whether the mock's window should scale a sheet's page, as the record had it,
   and if so by taking back 47 pixels of the sides and the gutter, or with a
   floor of 75%. As built it reflows there.
+  **Answered** (BVJ, 2026-12-02): “a,” which was put to BVJ as “(a) it reflows,
+  as built.” Nothing changes.
 - **Q341. The part being typed in keeps no page breaks until it is left**
   (d3a02d19; `src/scripts/desk/sheets/CLAUDE.md`). At true size and
   scaled, the page is drawn as pages, a part's breaks being spacers.
@@ -5318,8 +5338,16 @@ Entered by the run:
   line (Search, What's new, How this site is made, Privacy, Terms of Use) is
   then the last thing on the page, as small print is on most sites; better
   still under “Stay informed,” since following is another way to stay informed
-  and that column has room, the line last on a phone too. **Not built: BVJ's
-  to say.**
+  and that column has room, the line last on a phone too. BVJ, 2026-12-02: “I'd
+  want to see mockups.” Three were drawn in the real page, on a computer and a
+  phone: A, as built; B, BVJ's idea, the marks above the line; and C, Claude's
+  pick, the marks under “Stay informed” and the line along the bottom.
+  **Answered** (BVJ, 2026-12-02): “c.” Built (65e5fef6): the marks follow the
+  newsletter, beside the groups from 1100px and under them on anything
+  narrower, and the line is the last thing in the footer. /unsubscribe, which
+  has no newsletter, has the marks alone there. Claude's call: the line is a
+  landmark of its own for a screen reader, “More pages,” since the marks now
+  stand between it and the groups.
 - **Q398. The tray's groups and how a choice shows it is chosen** (BDR's
   fourth note, and Q105's “a bit hard to tell what is a heading and what
   is a control”; `src/styles/global.css`, "The Display tray"). BDR: the
@@ -5750,6 +5778,11 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   `scroll-fade.js` already works out), and one rule. Recommendation: let it,
   since that is the sidebar's trouble again, and the panes that scroll stay as
   BVJ decided.
+  **Answered** (BVJ, 2026-12-02): “for the not built: yes to all.” Built
+  (0766974b), in Study's panes and the Notebook beside a chapter:
+  `scroll-fade.js` marks one with nothing to scroll (`data-still`), and
+  `desk.css` lets that one pass the wheel to the page. One with more to show
+  keeps the wheel at its ends, as BVJ decided.
 - **Q424. A LIT tab with numbers off runs a book's end into the next book**
   (Q214; E29). With “Verse and chapter numbers” off in a LIT tab's View, its
   headings hide (E29), so Matthew's last line runs straight into Mark's first,
@@ -5757,6 +5790,9 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   the reading line. Other choices: a new book's name shows as a heading even
   then, or with the room above it alone. Cost: one rule. Recommendation: the
   name, since a new book is not a chapter going on.
+  **Answered** (BVJ, 2026-12-02): “for the not built: yes to all.” Built
+  (0766974b): with the numbers off, a book's first chapter keeps its heading as
+  the book's name, without the number.
 - **Q425. The Greek is a switch under the search field** (Q76, Q77, SE-03,
   GK-37; ad26232d, c716f5c5). BVJ: “There's no way for a user to doesn't
   already know to learn that clicking the Greek tab in search opens up new
@@ -5913,6 +5949,11 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   and in a pane's More in Study, opening the line's own menu of steps. No mark
   stands at rest. Cost: two rows and their tests. Not built: it touches what
   BVJ decided. Recommendation: build it.
+  **Answered** (BVJ, 2026-12-02): “for the not built: yes to all.” Built
+  (0766974b): “Column widths…” is in the Notebook's menu wherever a width can
+  be set there (the lines between the columns, or the edge of a Notebook that
+  lies over the text), and in a pane's More with two panes or more. It opens
+  the steps under the button that held it, and focus goes back to that button.
 - **Q437. E252's pass: choosing several rows** (NB-19 to NB-31;
   `notebook-list.js`). One click chooses a row, shows what can be done, and is
   natural; Ctrl (⌘), Shift, and Ctrl+A for several are on the help page alone.
@@ -5922,6 +5963,15 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   would take the same. Cost: a line and a menu row. Not built. Recommendation:
   (a) and (b), since the tail says it when it helps and adds nothing at rest;
   BVJ has removed words of this kind before (Q398), so (b) is BVJ's to judge.
+  **Answered** (BVJ, 2026-12-02): “for the not built: yes to all.” Built
+  (0766974b), both, in the Notebook's list and the lists of sheets and
+  collections. “Choose all” is in the Notebook's More, and on the row in the
+  other two. The words show only where they add no line to the row. **In the
+  Notebook's list they need a row about 630px wide**: a pane by itself, or two
+  panes in a window about 1,650px wide, so on most laptops with two panes they
+  give way. Other choice, for BVJ: the words at the end of the chosen row
+  itself, where there is more room. With it, choosing a sheet or a collection
+  no longer moves the list by four pixels.
 - **Q438. E252's pass: a pinned footnote's Pin** (Q412; E67; `pins.js`). A
   footnote's Pin, pressed, says “Pin footnote a (pinned)” in its tooltip (E67:
   the state, not the press to come), and no words on the card say it can be
@@ -5929,6 +5979,10 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   the tooltip names the press to come, “Unpin footnote a,” as the place's
   button does. Cost: one line, and E67's reason to weigh. Not built: E67 is
   recorded. Recommendation: change it.
+  **Answered** (BVJ, 2026-12-02): “for the not built: yes to all.” Built
+  (0766974b): pinned, the tooltip says “Unpin footnote a.” **It changes E67's
+  rule for that tooltip**, which said the state. A screen reader hears what it
+  did, “Pin footnote a, pressed.”
 - **Q439. E252's pass: the six keys** (`keyboard-shortcuts.js`; All settings).
   The keys `/`, `g`, `h`, and ← → or `[` `]` are listed on All settings alone
   (its Keyboard switch). Each has a button that shows, so none is needed to do
@@ -5981,6 +6035,14 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   takes `topicMatches`, and shows the line “… is one of 28 chapters about
   love” it already draws for a whole topic. Not built. Recommendation: take
   it, so the two agree.
+  **Answered** (BVJ, 2026-12-02): “for the not built: yes to all.” Built
+  (614cbcbe). **The example above was wrong**: “love” is a whole topic, and the
+  tray already said 28. The gap was a word that is only part of one: for
+  “forgive” the tray said 0 chapters, and /search lists 4. Now both find 4. Two
+  things came with it, on /search and in Study's Search tab too: a little word
+  by itself (“the,” “and”) finds no chapters, and where the word is only part
+  of the topics found, the line quotes it: “Matthew 6 is one of 4 chapters
+  about ‘forgive.’”
 - **Q445. /search's sixth tab takes a second line where Study runs** (SE-03;
   older than Q425). Where Study runs, /search has six tabs (Scripture,
   Chapters, Glossary, Articles, Introductions, Notebook), which need about 690
@@ -6025,6 +6087,19 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   sidebar starts folded wherever the panes would have under 280 pixels, a
   pane's least, with the reader's own choice kept for a wider window. Cost of
   (b): small. Not built. Recommendation: (b).
+  **Answered** (BVJ, 2026-12-02): “for the not built: yes to all.” Built
+  (0766974b), as (b). Pressing “Fold sidebar” there opens it, for as long as
+  the window is so narrow. Under about 405 pixels even the folded sidebar
+  leaves less than a pane's 280, so a pane scrolls sideways inside its own box,
+  and the page itself doesn't.
+- **Q449. /privacy on Study's kept layout** (Q198; `src/pages/privacy.astro`,
+  BVJ's words). The line for `lit-desk-layout` lists what is kept of Study's
+  panes. It now also holds which LIT tab the reader made the lead. And it says
+  what each LIT tab's “Show” has turned off, where the menu is now “View” in
+  More (Q216). The page is BVJ's, so nothing is edited. Proposal, the part
+  that changes: “and which stay at a passage rather than follow your reading),
+  which LIT tab the others follow, if you chose one, what each LIT tab's ‘View’
+  has turned off…” Cost: one line. Recommendation: the proposal.
 
 ## Questions answered before the run
 
@@ -6316,8 +6391,11 @@ with its last commit when done; never delete a line.
   and in OpenDyslexic: the search box on a phone and in a narrow window, and
   /articles' sides, f1a4a1bc; titles, buttons, and Study's title row, c5563807 (Q448);
   a sheet's long title on its page, as the paper sets it, 17559e15.
+  BVJ's answers of 2026-12-02 (Q198, Q291, Q340, Q397, and “for the not built:
+  yes to all”): “Lead,” with Q423, Q424, Q436 to Q438, and Q448, 0766974b; the
+  footer's marks, 65e5fef6; the tray's chapters (Q444), 614cbcbe.
   Kept out: “Study in Sunshine,” on its own branch. Its record in
-  00bc9ea8 and after; queue Q419 to Q448
+  00bc9ea8 and after; queue Q419 to Q449
 
 **Baselines** (Phase 0), from a build of `main` at `18166ff7`, gzip at
 level 9, a page counting its HTML, its stylesheets, and the scripts it loads
