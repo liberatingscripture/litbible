@@ -6556,8 +6556,10 @@ Of the entries below, Q164 (E245) is Checkpoint A's section C; Q162
     (its name; the one choice that leaves the page) and “Take out of this
     collection.” A label's menu: “Show only Advent” (its name), which
     filters the list where it stands and stays on the page, and “Remove
-    this label.” Not settled: what “Show only” does where a list has no
-    label filter (This verse).
+    this label.” Where a list has no label filter, as in This verse,
+    “Show only Advent” opens the Notebook tab (BVJ, 2026-12-02: “I suppose
+    it should open Notebook tab to fulfill the request”), narrowed to that
+    label by the tab's own Label ▾.
   For #736 to build. Status: open.
 - **E256, question for BDR: should Home's three cards use color?** BVJ,
   2026-12-01: “For the home page cards, it feels strange to me to have it
