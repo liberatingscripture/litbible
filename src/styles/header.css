@@ -163,11 +163,6 @@
   }
 }
 
-/* A link in the kit's look keeps no underline when pointed at. */
-.site-header :is(.site-nav__place, .kit-row, .kit-btn, .kit-icon):is(:hover, :focus) {
-  text-decoration: none;
-}
-
 /* ---------- The menus: a float of the kit's rows ---------- */
 
 /* Its own surface, so it takes back the theme's tokens from the green
@@ -1050,10 +1045,6 @@ a.place-line__page {
     min-width: 0;
   }
 
-  .phone-bar__item:is(:hover, :focus) {
-    text-decoration: none;
-  }
-
   /* The news dot sits at the menu icon's shoulder. */
   .phone-bar .site-nav__dot {
     right: auto;
@@ -1351,9 +1342,4 @@ html:has(.menu-sheet[open]) {
   margin-top: var(--space-3);
   padding-top: var(--space-2);
   border-top: 1px solid var(--color-hairline);
-}
-
-/* A link in the kit's look keeps no underline when pointed at. */
-.menu-sheet :is(.kit-row, .kit-btn, .kit-icon):is(:hover, :focus) {
-  text-decoration: none;
 }

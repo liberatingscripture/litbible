@@ -157,6 +157,13 @@
   border-radius: var(--radius-press) var(--radius-press) 0 0;
 }
 
+/* A link in the kit's look takes no underline when pointed at or focused:
+   its fill is the step, the ring is the focus, and an underline marks the
+   tab that is on. `a` is here to outweigh the page's own `a:hover`. */
+a:is(.kit-btn, .kit-row, .kit-icon, .kit-tab):is(:hover, :focus) {
+  text-decoration: none;
+}
+
 /* A row of choices drawn as one outlined row (.kit-segments beside
    .kit-choices; its look is with the tabs', below): the choices are cells
    of it, 36px or taller, and keep their words on one line. A host too

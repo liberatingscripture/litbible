@@ -423,6 +423,26 @@ test("pointed at and pressed move nothing and cast no shadow", () => {
   assert.deepEqual(found, [], found.join("\n"));
 });
 
+test("a link in the kit's look takes no underline when pointed at, and the kit alone says so", () => {
+  // global.css underlines any link pointed at; here the fill is the step, and
+  // an underline marks the tab that is on.
+  assert.match(kitCss, /\na:is\(\.kit-btn, \.kit-row, \.kit-icon, \.kit-tab\):is\(:hover, :focus\) \{\s*text-decoration: none;\s*\}/);
+  const found = [];
+  for (const src of SOURCES) {
+    if (src.rel === KIT || LATER.has(src.rel)) continue;
+    for (const rule of rulesOf(src)) {
+      for (const sel of splitList(rule.selector)) {
+        const subject = bareCompound(subjectOf(sel));
+        if (!/\.kit-(btn|row|icon|tab)\b/.test(subject) || !/:(hover|focus)\b/.test(subject)) continue;
+        for (const d of rule.decls) {
+          if (/^text-decoration/.test(d.prop)) found.push(`${src.rel}:${rule.line} ${sel}: ${d.prop}: ${d.value}`);
+        }
+      }
+    }
+  }
+  assert.deepEqual(found, [], found.join("\n"));
+});
+
 test("nothing unavailable is faded with opacity", () => {
   const found = [];
   for (const src of SOURCES) {

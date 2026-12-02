@@ -587,11 +587,6 @@ html[data-font="dyslexic"] .font-tray {
   border-top: 1px solid var(--color-hairline);
 }
 
-/* A link in the kit's look keeps no underline when pointed at. */
-.font-tray__all:is(:hover, :focus) {
-  text-decoration: none;
-}
-
 /* =========================================================
    Header text on green stays ink in dark mode
    ========================================================= */

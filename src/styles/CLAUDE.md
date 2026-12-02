@@ -721,7 +721,9 @@
   field, a checkbox (`:root`'s accent-color), a switch, and two the record
   doesn't list: a press inside a line of text ("inline") and a color dot
   (queue Q16). Five states: at rest, pointed at (one step stronger, never
-  a movement or a shadow), pressed or on (a fill, or a green underline,
+  a movement or a shadow, and no underline on a link drawn as a control: the
+  kit takes `global.css`'s `a:hover` off it, and a link that is a whole card
+  or row underlines its title alone), pressed or on (a fill, or a green underline,
   and 700), focus (`global.css`'s ring), and unavailable (legible, never
   `opacity`). Anything pressed, a field included, is at least 36px tall
   with a mouse and 44 on touch (`--target`, `--target-touch`; the kit's

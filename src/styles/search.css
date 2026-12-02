@@ -356,6 +356,16 @@
   text-decoration: none;
 }
 
+/* The whole row is the link: pointed at, its reference or its title is
+   underlined, so the words keep one underline, the match's. */
+.search-row__link:is(:hover, :focus) {
+  text-decoration: none;
+}
+
+.search-row__link:is(:hover, :focus) :is(.search-row__ref, .search-row__title) {
+  text-decoration: underline;
+}
+
 .search-row--verse,
 .search-row--title {
   display: flex;

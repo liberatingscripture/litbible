@@ -519,6 +519,11 @@
   text-decoration: none;
 }
 
+/* Pointed at, the LIT's word alone is underlined. */
+.home-pair__link:is(:hover, :focus) {
+  text-decoration: none;
+}
+
 .home-pair__link:hover .pair__side--lit .pair__word {
   text-decoration: underline;
   text-underline-offset: 0.2em;
