@@ -853,7 +853,11 @@ notice there or nowhere.
     boxes on Scripture's, Chapters', and the Greek's rows only while on, and a foot bar
     reads "3 chosen · Add to sheet… · Cancel" (`desk/sheets/search-sheet.js`).
     A topic card names the topics that matched it when they differ from the
-    query (`topicMatches`, which Study's Search tab calls too, E166).
+    query (`topicMatches`, which the tray and Study's Search tab call too,
+    E166 and Q444, so the three find the same chapters). One word that is
+    only part of a topic finds it (`loose`, and the chapters line quotes the
+    word: "4 chapters about “forgive”"), but not a little word ("the"), which
+    is no subject by itself.
   - *Every page has exactly one way in* (audit U6, owner 2026-09-28).
     `SearchBar` renders once per page (its ids, `site-search-input` among
     them, are fixed), so a page that carries its own box passes `pageSearch`

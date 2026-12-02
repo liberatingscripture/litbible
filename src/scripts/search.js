@@ -1147,6 +1147,7 @@ function renderFromCache() {
     glossaryMatches,
     subjectMatchesRaw,
     subjectTopicLabels,
+    subjectLoose,
     articleMatchesRaw,
     introMatchesRaw,
     keywordMatchesRaw,
@@ -1308,7 +1309,7 @@ function renderFromCache() {
         const first = prettyTitleFromUrl(subjectMatches[0].url, subjectMatches[0].meta?.title || "Result");
         // A real address, so the link opens in a new tab too (SE-32).
         const href = seeAllHref(window.location.pathname, { q: displayQ, mode: "subject", book: readState().book });
-        bits.push(`<p class="search-line">${chaptersLineHtml({ first, count: counts.subject, query: displayQ, href })}</p>`);
+        bits.push(`<p class="search-line">${chaptersLineHtml({ first, count: counts.subject, query: displayQ, loose: subjectLoose, href })}</p>`);
       }
       linesEl.innerHTML = bits.join("");
       linesEl.querySelector("[data-line-tab]")?.addEventListener("click", (e) => {
@@ -1556,11 +1557,13 @@ async function runFullSearch() {
   // Every label that matched each chapter, collected before bucketing keeps
   // only the chapter's first item, so its card can name them all.
   const subjectTopicLabels = new Map();
+  let subjectLoose = false; // the word is only part of the topics found
   const topicsData = await loadTopicsIndexOnce();
   if (topicsData) cachedTopicsList = topicsData.topicsList;
   if (topicsData && qPhrase) {
     // The matching is shared with /desk's Search pane (E166).
-    const { docs, labels } = topicMatches(topicsData, qPhrase, { book });
+    const { docs, labels, loose } = topicMatches(topicsData, qPhrase, { book });
+    subjectLoose = loose;
     for (const [url, found] of labels) subjectTopicLabels.set(url, found);
 
     for (const doc of docs) {
@@ -1640,6 +1643,7 @@ async function runFullSearch() {
     glossaryMatches,
     subjectMatchesRaw,
     subjectTopicLabels,
+    subjectLoose,
     articleMatchesRaw,
     introMatchesRaw,
     keywordMatchesRaw: keywordCards,

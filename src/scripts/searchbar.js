@@ -35,6 +35,7 @@ import {
   highlightVerseHit,
   verseHitHref,
   loadTopicsIndex,
+  topicMatches,
   loadPagefind,
   loadDeskSearch,
   deskEnabled,
@@ -500,7 +501,7 @@ const _initSearchbars = async () => {
     // then the introductions and articles that matched (SE-20, SE-21, SE-31).
     // Where the reader picked the type itself (the menu), its matches are
     // listed whole instead of in a line.
-    function renderGroups({ glossary, subject, articles, keyword, intros = [], counts = {}, q = "", bookKey = "" }) {
+    function renderGroups({ glossary, subject, articles, keyword, intros = [], counts = {}, loose = false, q = "", bookKey = "" }) {
       const show = (m) => activeMode === "all" || activeMode === m;
       const titleRows = (items) =>
         `<ol class="search-rows">${items.map(({ title, href }) => titleRowHtml({ title, href })).join("")}</ol>`;
@@ -529,6 +530,7 @@ const _initSearchbars = async () => {
                 first: subject[0].title,
                 count: counts.subject,
                 query: q,
+                loose,
                 href: fullSearchHref(q, bookKey, "subject"),
               })}</p>`;
       }
@@ -997,27 +999,29 @@ const _initSearchbars = async () => {
         const qUnquoted = qTrim.replace(/^"+|"+$/g, "").trim();
         const qPhrase = normalizePhrase(qUnquoted);
 
-        const pickedTopic = qPhrase
-          ? topicsList.find((t) => t?.norm === qPhrase)
-          : null;
-
-        const subjectFromIndexRaw =
-          pickedTopic && topicsUrlMap
-            ? topicsUrlMap.get(pickedTopic.norm) || []
-            : [];
-
-        const subjectFromIndex = filterSubjectUrlsByActiveFilters(
-          subjectFromIndexRaw,
+        // The chapters the topics index finds, as /search finds them: a whole
+        // topic's, else every topic's that holds the one word typed (Q444).
+        const { docs: topicDocs, loose } = topicMatches({ topicsList, topicsUrlMap }, qPhrase);
+        const extraSubjectItems = filterSubjectUrlsByActiveFilters(
+          topicDocs,
           { bookOverride: hasJump ? "" : undefined },
-        ).slice(0, 50);
+        ).map((it) =>
+          topicsIndexSubjectItem({
+            url: it.url,
+            title: titleFromUrl(it.url),
+            meta: { title: titleFromUrl(it.url) },
+            anchors: [],
+          }),
+        );
 
         if (activeMode === "subject") {
-          const subjectItems = subjectFromIndex.slice(0, 6).map((it) => ({
-            title: titleFromUrl(it.url),
-            href: it.url,
+          const { subject } = bucketSearchResults([], { extraSubjectItems });
+          const subjectItems = subject.slice(0, 6).map((it) => ({
+            title: it.d.title,
+            href: it.d.url,
           }));
 
-          const sCount = subjectFromIndex.length;
+          const sCount = subject.length;
 
           // A recognized reference shows its jump row; zero counts under it
           // read as a failed search, so they are left out.
@@ -1089,29 +1093,12 @@ const _initSearchbars = async () => {
           ? searchVerses(verseIndex, q, { bookKey: keywordBook })
           : { hits: [], correction: "" };
 
-        // When the query IS a known topic, the topics index replaces the
-        // Pagefind subject hits (it's the canonical topic → chapters list).
-        const extraSubjectItems =
-          pickedTopic && subjectFromIndex.length
-            ? subjectFromIndex.map((it) =>
-                topicsIndexSubjectItem({
-                  url: it.url,
-                  title: titleFromUrl(it.url),
-                  meta: { title: titleFromUrl(it.url) },
-                  anchors: [],
-                }),
-              )
-            : [];
-
         const {
           glossary: glossaryMatches,
           subject: subjectMatches,
           article: articleMatches,
           intro: introMatches,
-        } = bucketSearchResults(resolvedAll, {
-          extraSubjectItems,
-          replaceSubject: true,
-        });
+        } = bucketSearchResults(resolvedAll, { extraSubjectItems });
 
         const glossaryItems = glossaryMatches.slice(0, 6).map((it) => ({
           title: glossaryTermFromResult(it.d, it.locs, qUnquoted),
@@ -1193,6 +1180,7 @@ const _initSearchbars = async () => {
           keyword: keywordItems,
           intros: introItems,
           counts: { subject: sCount, glossary: gCount },
+          loose,
           q: qUnquoted,
           bookKey: keywordBook,
         });

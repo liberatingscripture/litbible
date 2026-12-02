@@ -148,6 +148,9 @@ test("the chapters line", () => {
   const one = rows.chaptersLineHtml({ first: "John 1", count: 1, query: "light" });
   assert.match(one, /John 1 is a chapter about light\./);
   assert.doesNotMatch(one, /See all/);
+  // A word that is only part of the topics found is quoted (Q444).
+  assert.match(rows.chaptersLineHtml({ first: "Matthew 6", count: 4, query: "forgive", loose: true }), /^Matthew 6 is one of 4 chapters about “forgive\.” <a /);
+  assert.equal(rows.chaptersLineHtml({ first: "Luke 7", count: 1, query: "forgive", loose: true }), "Luke 7 is a chapter about “forgive.”");
 });
 
 test("the glossary line", () => {

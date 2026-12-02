@@ -240,16 +240,18 @@ export function referenceRowsHtml({ label, goHref, studyHref, intro = false }, {
 /**
  * Over the verses, one line for the chapters (SE-20): "John 1 is one of 6
  * chapters about light," with "See all 6 →" for the tab. One chapter reads
- * "John 1 is a chapter about light."
+ * "John 1 is a chapter about light." A word that is only part of the topics
+ * found is quoted: "4 chapters about “forgive.”"
  *
- * @param {{ first: string, count: number, query: string, href?: string }} line
+ * @param {{ first: string, count: number, query: string, loose?: boolean, href?: string }} line
  *   `href` is where "See all" goes (the tray: /search on the tab); on the page it is "#" and a script takes it.
  * @returns {string} the sentence (escaped), then the link's words
  */
-export function chaptersLineHtml({ first, count, query, href = "#" }) {
+export function chaptersLineHtml({ first, count, query, loose = false, href = "#" }) {
+  const about = loose ? `“${esc(query)}.”` : `${esc(query)}.`;
   const lead = count === 1
-    ? `${esc(first)} is a chapter about ${esc(query)}.`
-    : `${esc(first)} is one of ${count.toLocaleString("en-US")} chapters about ${esc(query)}.`;
+    ? `${esc(first)} is a chapter about ${about}`
+    : `${esc(first)} is one of ${count.toLocaleString("en-US")} chapters about ${about}`;
   return count === 1 ? lead : `${lead} <a class="kit-inline search-line__go" href="${esc(href)}" data-line-tab="subject">See all ${count.toLocaleString("en-US")} →</a>`;
 }
 

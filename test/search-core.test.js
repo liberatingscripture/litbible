@@ -523,4 +523,13 @@ test("topicMatches: an exact topic, else every topic holding a one-word query wh
   assert.deepEqual(topicMatches(topics, "debt release", { book: "matthew" }).docs.map((d) => d.url), ["/matthew-18"], "a book keeps its own");
   assert.equal(topicMatches(topics, "release debt").docs.length, 0, "a phrase is never matched loosely");
   assert.equal(topicMatches(null, "debt").docs.length, 0);
+  assert.deepEqual([exact.loose, loose.loose, topicMatches(topics, "release debt").loose, topicMatches(null, "debt").loose], [false, true, false, false], "whether the word is only part of the topics (Q444)");
+  const little = topicsOf([
+    ["all the kingdoms of the world", [["/matthew-4", "matthew"]]],
+    ["who", [["/mark-8", "mark"]]],
+    ["who is my neighbor", [["/luke-10", "luke"]]],
+  ]);
+  assert.equal(topicMatches(little, "the").docs.length, 0, "a little word is no subject (Q444)");
+  assert.deepEqual(topicMatches(little, "who").docs.map((d) => d.url), ["/mark-8"], "unless a topic is that word");
+  assert.equal(topicMatches(little, "kingdoms").docs.length, 1);
 });

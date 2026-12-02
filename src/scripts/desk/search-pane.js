@@ -782,7 +782,7 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
       // `labels` holds each chapter's matched topics, which a row names when
       // they differ from the query and which name a sheet made of them
       // (`commonLabel`).
-      const { docs: fromIndex, labels: topicLabels } = topicMatches(await ensureTopics(), qPhrase, { book: filter });
+      const { docs: fromIndex, labels: topicLabels, loose: subjectLoose } = topicMatches(await ensureTopics(), qPhrase, { book: filter });
       if (my !== seq) return;
 
       // A book filter keeps to scripture: Pagefind is skipped (glossary and
@@ -844,6 +844,7 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
         notebook: notebook?.total ? notebook : null,
         glossary: glossary.map((it) => ({ title: glossaryTermFromResult(it.d, it.locs, qUnquoted), href: pickAnchorHref(it.d, it.locs) })),
         subject: subjectItems,
+        subjectLoose,
         intro: intro.map((it) => ({
           title: scriptureResultTitle(it.d?.url || "", it.d?.meta?.title || "Introduction"),
           href: pickAnchorHref(it.d, it.locs),
@@ -1058,7 +1059,7 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
     }
     if (r.subject.length) {
       const href = seeAllHref(`${BASE}search/`, { q: r.displayQ, mode: "subject", book: r.filter });
-      bits.push(`<p class="search-line">${chaptersLineHtml({ first: r.subject[0].title, count: r.subject.length, query: r.displayQ, href })}</p>`);
+      bits.push(`<p class="search-line">${chaptersLineHtml({ first: r.subject[0].title, count: r.subject.length, query: r.displayQ, loose: r.subjectLoose, href })}</p>`);
     }
     if (bits.length) {
       lines.innerHTML = bits.join("");

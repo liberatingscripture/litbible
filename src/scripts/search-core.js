@@ -416,27 +416,44 @@ export function topicTokenMatches(normTopic, token) {
 }
 
 /**
- * The topics-index documents a query finds, for /search and /desk's Search
- * pane alike (E166): the exact topic phrase first; a one-word query with no
- * exact topic falls back to every topic holding that word whole ("forgive"
- * finds "forgive us our debts"), capped to avoid an avalanche on broad words
- * ("god"). `book`, a book key, keeps one book's. `topics` is loadTopicsIndex's
+ * Words that are no subject by themselves, so one of them finds no topic that
+ * only holds it: "35 chapters about the" is no answer, and the tray would say
+ * it at "the" on the way to "the kingdom" (Q444). A topic that is one of them
+ * whole is still found.
+ */
+const LITTLE_WORDS = new Set(
+  (
+    "the and but nor for from with into onto upon over under among after before between through against about " +
+    "without within you your yours our ours his her hers him she they them their theirs its who whom whose what " +
+    "which that this these those are was were been being has have had will shall would should could can may might " +
+    "must does did not than then there here when where while how why let too also any"
+  ).split(" "),
+);
+
+/**
+ * The topics-index documents a query finds, for /search, its tray (Q444),
+ * and Study's Search pane alike (E166): the exact topic phrase first; a
+ * one-word query with no exact topic falls back to every topic holding that
+ * word whole ("forgive" finds "forgive us our debts"), capped to avoid an
+ * avalanche on broad words ("god"), and never for a little word ("the").
+ * `book`, a book key, keeps one book's. `topics` is loadTopicsIndex's
  * `{ topicsList, topicsUrlMap }`; `qPhrase` is normalizePhrase's.
  *
  * Returns `docs` in the index's order (a chapter under two loose topics comes
- * twice, as the bucketing expects), and `labels`, every topic label that
- * matched each URL, so a result can name the topics behind a loose match.
+ * twice, as the bucketing expects), `labels`, every topic label that matched
+ * each URL, so a result can name the topics behind a loose match, and
+ * `loose`, whether the word is only part of the topics found.
  */
 export function topicMatches(topics, qPhrase, { book = "" } = {}) {
   const docs = [];
   const labels = new Map();
-  if (!topics || !qPhrase) return { docs, labels };
+  if (!topics || !qPhrase) return { docs, labels, loose: false };
   const { topicsList, topicsUrlMap } = topics;
 
   const exact = topicsUrlMap.get(qPhrase) || [];
 
   let loose = [];
-  if (!exact.length && !/\s/.test(qPhrase)) {
+  if (!exact.length && !/\s/.test(qPhrase) && !LITTLE_WORDS.has(qPhrase)) {
     const MAX_TOPICS = 30;
     const MAX_DOCS = 60;
 
@@ -468,7 +485,7 @@ export function topicMatches(topics, qPhrase, { book = "" } = {}) {
     }
     docs.push(doc);
   }
-  return { docs, labels };
+  return { docs, labels, loose: !exact.length && docs.length > 0 };
 }
 
 /* ── URL classification ──────────────────────────────────────────────── */
@@ -1101,15 +1118,14 @@ export function topicsIndexSubjectItem(d) {
  *   2026-07-09: intro prose is Pagefind-indexed, but hits must display
  *   under their own "Book introductions" label so they can't be confused
  *   with scripture results), Bible order
- * - subject: exact topic hits (plus/instead of `extraSubjectItems` from the
- *   topics index — `replaceSubject` replaces Pagefind subject hits when
- *   extras exist, otherwise extras merge in with URL dedupe), Bible order
+ * - subject: exact topic hits, with `extraSubjectItems` from the topics
+ *   index merged in, each URL once, Bible order
  * - article: every non-scripture non-glossary URL from either source,
  *   relevance order
  */
 export function bucketSearchResults(
   enriched,
-  { extraSubjectItems = [], replaceSubject = false } = {},
+  { extraSubjectItems = [] } = {},
 ) {
   const glossary = [];
   const intro = [];
@@ -1122,18 +1138,12 @@ export function bucketSearchResults(
 
   let subject = nonGlossary.filter((it) => it.subjectHit);
 
-  if (extraSubjectItems.length) {
-    if (replaceSubject) {
-      subject = extraSubjectItems.slice();
-    } else {
-      const seen = new Set(subject.map((it) => it.d?.url));
-      for (const it of extraSubjectItems) {
-        const url = it.d?.url;
-        if (!url || seen.has(url)) continue;
-        seen.add(url);
-        subject.push(it);
-      }
-    }
+  const seen = new Set(subject.map((it) => it.d?.url));
+  for (const it of extraSubjectItems) {
+    const url = it.d?.url;
+    if (!url || seen.has(url)) continue;
+    seen.add(url);
+    subject.push(it);
   }
 
   const article = [];
