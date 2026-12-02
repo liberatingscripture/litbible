@@ -110,6 +110,10 @@ export async function collectionList(host) {
     onRun: (key, trigger) => {
       if (key === "delete") askDeleteHere(chosen(), trigger);
     },
+    onAll: () => {
+      rows.all();
+      rows.refocus();
+    },
     onClear: () => {
       rows.clear();
       rows.refocus();
@@ -140,7 +144,7 @@ export async function collectionList(host) {
       const count = choice.chosen.length;
       acts.hidden = count > 0;
       if (count) form.shut();
-      bar.draw(collectionCommandsFor(chosen()), count);
+      bar.draw(collectionCommandsFor(chosen()), count, order.length);
     },
   });
   rows.setOrder(order);

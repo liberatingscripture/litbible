@@ -8,13 +8,14 @@
 // state, not the press to come (E67; BDR via BVJ, 2026-11-10, reversing E18's
 // struck-through "unpin" glyph): one thumbtack, outlined while the footnote is
 // not pinned and filled and tinted once it is, always named "Pin footnote 3"
-// with `aria-pressed` carrying the state, as the pane lock does. The
-// thumbtack means pinning a footnote and nothing else on the desk (a pane's
-// "Stay here" is a lock). The panel's list is headed "Pinned footnotes", as
-// in the two apps; each row is the footnote's card cut short, its letter
-// (pinLetters) and reference, with the filled thumbtack, which unpins, its
-// tooltip saying so (BDR, 2026-12-01, E236; the rows said "Unpin" in words
-// until then).
+// with `aria-pressed` carrying the state, as the pane lock does. Its tooltip
+// says what a press does, "Unpin footnote 3" on a pinned one (Q438; BVJ,
+// 2026-12-02), since the glyph already shows the state. The thumbtack means
+// pinning a footnote and nothing else on the desk (a pane's "Stay here" is a
+// lock). The panel's list is headed "Pinned footnotes", as in the two apps;
+// each row is the footnote's card cut short, its letter (pinLetters) and
+// reference, with the filled thumbtack, which unpins, its tooltip saying so
+// (BDR, 2026-12-01, E236; the rows said "Unpin" in words until then).
 //
 // The rules (what a pin keeps, how it is found again, when it carries a change
 // notice) are src/lib/desk-footnotes.mjs and desk-change.mjs, pure and
@@ -200,9 +201,9 @@ function paint(button) {
   const name = `Pin footnote ${button.dataset.deskPinLabel}`;
   button.setAttribute("aria-pressed", String(pinned));
   // No visible words, so the label is the name; the letter says which footnote.
-  // The name stays put (aria-pressed is the state); the tooltip adds it in words.
+  // The name stays put (aria-pressed is the state); the tooltip says what a press does.
   button.setAttribute("aria-label", name);
-  setTip(button, pinned ? `${name} (pinned)` : name);
+  setTip(button, pinned ? `Unpin footnote ${button.dataset.deskPinLabel}` : name);
 }
 
 /**

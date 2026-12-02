@@ -58,6 +58,8 @@ const SET = [
   ["arrow-up", "arrow-up"],
   ["arrow-down", "arrow-down"],
   ["grip", "grip-vertical"],
+  // The lead LIT tab, which Study's other tabs follow (Q198).
+  ["lead", "footprints"],
 ];
 
 function drawing(file) {

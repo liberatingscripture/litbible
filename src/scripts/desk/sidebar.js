@@ -37,8 +37,9 @@
 // Its rows are the kit's, 32px with a mouse (`kit-row--side`, SZ-23). **It
 // folds to a strip of icons, each with its word** (SD-46): the title row's
 // "Fold sidebar" asks, and the page keeps the choice in its saved state
-// (desk-study.mjs, `folded`). Each part a tour points at carries a
-// `data-tour` name.
+// (desk-study.mjs, `folded`). In a window too narrow for it and a pane it
+// starts folded, whatever the choice (Q448; desk-page.js's `fitSidebar`).
+// Each part a tour points at carries a `data-tour` name.
 //
 // **"Start here: Take the tour" heads it until Study's tour is taken**
 // (NX-19, NX-20; Phase 13b; first-use.js's `createStartHere` over the Study
@@ -150,10 +151,11 @@ const PLACES = Object.freeze([
  * @returns {{ el: HTMLElement, helpButton: HTMLButtonElement, newButton: HTMLButtonElement,
  *   update: (o: { passage?: string | null, folded?: boolean,
  *     open?: { kind: string, id?: string } }) => void,
+ *   openWidth: () => number,
  *   refresh: () => Promise<void>, placed: () => void, closeMenu: (o?: { refocus?: boolean }) => void,
  *   destroy: () => void }}
- *   `placed` is called once the sidebar is in the page (the foot line's sync
- *   slot asks to know).
+ *   `openWidth` is its width open, folded or not; `placed` is called once the
+ *   sidebar is in the page (the foot line's sync slot asks to know).
  */
 export function createSidebar({ store = null, startTour = () => {}, onPlace = null, onNew = null, stage = DESK_STAGE, folded = false } = {}) {
   const el = make("nav", "desk-side");
@@ -487,6 +489,13 @@ export function createSidebar({ store = null, startTour = () => {}, onPlace = nu
     helpButton,
     newButton,
     update,
+    openWidth() {
+      const fold = el.classList.contains("desk-side--folded");
+      el.classList.remove("desk-side--folded");
+      const width = el.offsetWidth;
+      el.classList.toggle("desk-side--folded", fold);
+      return width;
+    },
     refresh,
     placed: () => footLine.showSlot(),
     closeMenu,

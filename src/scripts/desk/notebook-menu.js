@@ -3,8 +3,10 @@
 // The Notebook panel's title is a menu, "Notebook ▾" (Featherboa's Phase 5;
 // SITE-FEATHERBOA.md, "The Notebook panel": BS-25 to BS-31). It holds what the
 // Settings tab held that has no other home beside the text: Print…, the whole
-// notebook (the notebook page), Notebook actions, then Take the tour, Help,
-// and Feedback. It is the kit's menu, a float of kit rows as the header's
+// notebook (the notebook page), Notebook actions, "Column widths…" (the steps
+// of the lines between the columns, where there are any: nothing at rest says
+// a width can be set; Q436, BVJ, 2026-12-02), then Take the tour, Help, and
+// Feedback. It is the kit's menu, a float of kit rows as the header's
 // menus are, hanging from the title over the reader's notes, which stay
 // beneath it (BS-31), so closing it leaves the list where it was.
 //
@@ -17,12 +19,14 @@
 // gives focus back to the title, and focus leaving it or a press elsewhere
 // closes it.
 //
-// createNotebookMenu({ button, host, print, onTour, beside })
+// createNotebookMenu({ button, host, print, widths, onTour, beside })
 //   → { el, open, close, isOpen, printOpen, closePrint }
 //   `button` the title's button (aria-haspopup="menu"); `host` the element
 //   the floats hang in (the panel); `print` what the Print menu needs, or null
-//   where this page can't print (Print… is left out); `onTour` asks for the
-//   tour; `beside` is what the Notebook actions window opens beside.
+//   where this page can't print (Print… is left out); `widths` whether a
+//   width can be set now, and what opens the steps under the title; `onTour`
+//   asks for the tour; `beside` is what the Notebook actions window opens
+//   beside.
 
 import { FEEDBACK_HREF, FEEDBACK_LABEL, HELP_HREF } from "../../lib/desk-first-use.mjs";
 import { createPrintMenu } from "./print-menu.js";
@@ -34,6 +38,7 @@ export const MENU_LABELS = Object.freeze({
   print: "Print…",
   notebook: "Whole Notebook",
   actions: "Notebook actions",
+  widths: "Column widths…",
   tour: "Take the tour",
   help: "Help",
   feedback: FEEDBACK_LABEL,
@@ -45,12 +50,13 @@ export const MENU_LABELS = Object.freeze({
  *     here: (() => ({ bookKey: string, chapter: number } | null)) | { bookKey: string, chapter: number } | null,
  *     notebook: boolean,
  *     inPlace: { plain?: () => unknown, notes?: () => unknown, room?: () => unknown } } | null,
+ *   widths?: { can: () => boolean, open: (opener: HTMLElement) => void } | null,
  *   onTour: () => void, beside?: HTMLElement | null }} options
  *   `print.here` is the chapter that prints in place (this page's own while
  *   it is the chapter in view), or a function that says so each time the
  *   Print menu opens (print-menu.js).
  */
-export function createNotebookMenu({ button, host, print = null, onTour, beside = null }) {
+export function createNotebookMenu({ button, host, print = null, widths = null, onTour, beside = null }) {
   const menu = make("div", "desk-panel__menu");
   menu.id = "deskPanelMenu";
   menu.setAttribute("role", "menu");
@@ -77,6 +83,9 @@ export function createNotebookMenu({ button, host, print = null, onTour, beside 
   notebookRow.href = "/study/?notebook";
   const actionsRow = row(MENU_LABELS.actions);
   actionsRow.setAttribute("aria-haspopup", "dialog");
+  // In the menu only while a width can be set (`open`).
+  const widthsRow = row(MENU_LABELS.widths);
+  widthsRow.setAttribute("aria-haspopup", "menu");
   const tourRow = row(MENU_LABELS.tour);
   const helpRow = row(MENU_LABELS.help, "a");
   helpRow.href = HELP_HREF;
@@ -89,7 +98,7 @@ export function createNotebookMenu({ button, host, print = null, onTour, beside 
   feedbackRow.querySelector(".desk-panel__menu-label").append(newTabMark(), make("span", "sr-only", " (opens in a new tab)"));
 
   menu.append(...[printRow, notebookRow, actionsRow].filter(Boolean), rule(), tourRow, helpRow, feedbackRow);
-  const rows = [printRow, notebookRow, actionsRow, tourRow, helpRow, feedbackRow].filter(Boolean);
+  const rows = () => Array.from(menu.querySelectorAll('[role="menuitem"]'));
 
   // Print…'s window, in the menu's place.
   const printBox = print ? make("div", "desk-panel__print") : null;
@@ -126,9 +135,11 @@ export function createNotebookMenu({ button, host, print = null, onTour, beside 
 
   function open() {
     closePrint({ focus: false });
+    if (widths?.can()) actionsRow.after(widthsRow);
+    else widthsRow.remove();
     menu.hidden = false;
     button.setAttribute("aria-expanded", "true");
-    rows[0]?.focus();
+    rows()[0]?.focus();
   }
 
   function close({ focus = true } = {}) {
@@ -162,6 +173,10 @@ export function createNotebookMenu({ button, host, print = null, onTour, beside 
       .then((m) => m.openCommands({ anchor: button, beside, opener: button }))
       .catch((err) => console.error("Study: the Notebook actions couldn't load", err));
   });
+  widthsRow.addEventListener("click", () => {
+    close();
+    widths.open(button);
+  });
   tourRow.addEventListener("click", () => {
     close({ focus: false });
     onTour();
@@ -170,14 +185,15 @@ export function createNotebookMenu({ button, host, print = null, onTour, beside 
   feedbackRow.addEventListener("click", () => close());
 
   menu.addEventListener("keydown", (e) => {
-    const i = rows.indexOf(document.activeElement);
+    const all = rows();
+    const i = all.indexOf(document.activeElement);
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
-      const step = e.key === "ArrowDown" ? 1 : rows.length - 1;
-      rows[(Math.max(i, 0) + (i < 0 && step === 1 ? 0 : step)) % rows.length]?.focus();
+      const step = e.key === "ArrowDown" ? 1 : all.length - 1;
+      all[(Math.max(i, 0) + (i < 0 && step === 1 ? 0 : step)) % all.length]?.focus();
     } else if (e.key === "Home" || e.key === "End") {
       e.preventDefault();
-      rows[e.key === "Home" ? 0 : rows.length - 1]?.focus();
+      all[e.key === "Home" ? 0 : all.length - 1]?.focus();
     } else if (e.key === "Escape") {
       // The menu's own Escape: the panel's (which minimizes it) waits.
       e.stopPropagation();

@@ -38,14 +38,30 @@ globalThis.fetch = window.fetch = async (url) => {
   return new Response(chapterPage(path), { status: 200, headers: { "content-type": "text/html" } });
 };
 
-// The panes box's width is the window's room for panes; nothing else is laid out.
+// The panes box's width is the window's room for panes, and the box around
+// them the window's; the sidebar is 248px open and 84 folded. Nothing else is
+// laid out.
 let width = 1400;
+let windowWidth = 0;
 Object.defineProperty(window.HTMLElement.prototype, "clientWidth", {
   configurable: true,
   get() {
+    if (this.classList?.contains("desk-ws__body")) return windowWidth;
     return this.classList?.contains("desk-ws__panes") ? width : 0;
   },
 });
+Object.defineProperty(window.HTMLElement.prototype, "offsetWidth", {
+  configurable: true,
+  get() {
+    if (!this.classList?.contains("desk-side")) return 0;
+    return this.classList.contains("desk-side--folded") ? 84 : 248;
+  },
+});
+const resizeTo = async (px) => {
+  windowWidth = px;
+  window.dispatchEvent(new window.Event("resize"));
+  await settle(20);
+};
 
 let run = 0;
 /** The page as it opens at `url`, with what is in storage now. */
@@ -64,6 +80,7 @@ beforeEach(() => {
   // Study's tour declined: no Start here at the sidebar's head (NX-20).
   localStorage.setItem("lit-desk-page-tour", JSON.stringify(["never"]));
   width = 1400;
+  windowWidth = 0;
 });
 
 const panes = () => [...document.querySelectorAll(".desk-ws__panes > .desk-pane")];
@@ -172,6 +189,80 @@ test("Follow reading off pins a tab, and a reload keeps the panes, the tabs, the
   await more(1, "follow");
   assert.equal(stored().scripture.panes[1].tabs.find((t) => t.kind === "mine").pin, undefined);
   assert.equal(status(), "Notebook follows your reading again.");
+});
+
+test("two LIT tabs: “Lead” at the end of each one's bar keeps the others on one of them, whichever is used (Q198)", async () => {
+  const lit = (id, at) => ({ id, kind: "lit", at });
+  const scripture = {
+    count: 2,
+    panes: [{ tabs: [lit("t1", "john 3:1"), lit("t2", "luke 4:1")], open: "t1" }, { tabs: [{ id: "t3", kind: "verse" }], open: "t3" }],
+    working: 0, widths: {}, lit: "t1", at: "john 3:1", seq: 4,
+  };
+  localStorage.setItem(STATE_KEY, JSON.stringify({ v: 2, open: { kind: "scripture" }, scripture }));
+  await boot();
+  const bodyOf = (id) => document.getElementById(`deskTabPanel-${id}`);
+  const button = (id) => bodyOf(id).querySelector(".desk-passage > .desk-lit__lead");
+  const follows = () => panes()[1].querySelector(".desk-passage__field").value;
+  const marked = () => [...document.querySelectorAll('.desk-ws__panes [role="tab"]')].filter((t) => t.querySelector(".desk-tabrow__lead")).map((t) => t.textContent);
+  const press = async (b) => {
+    b.dispatchEvent(new window.Event("pointerdown", { bubbles: true }));
+    b.click();
+    await settle(20);
+  };
+  // Offered, and off: the others follow the one last used.
+  assert.equal(button("t1").hidden, false);
+  assert.equal(button("t1").textContent, "Lead", "its icon keeps its word");
+  assert.equal(button("t1").getAttribute("aria-label"), "Lead LIT tab");
+  assert.equal(button("t1").getAttribute("aria-pressed"), "false");
+  assert.equal(button("t1").dataset.tip, "Make other tabs follow this one");
+  assert.ok(button("t1").previousElementSibling.classList.contains("desk-passage__field"), "after the field");
+  assert.equal(follows(), "John 3:1");
+  tab("Luke 4").click();
+  await settle(20);
+  assert.equal(follows(), "Luke 4:1");
+  // Luke made the lead.
+  await press(button("t2"));
+  assert.equal(button("t2").getAttribute("aria-pressed"), "true");
+  assert.equal(button("t2").dataset.tip, "Make other tabs follow last-used LIT tab");
+  assert.deepEqual(marked(), ["Luke 4, lead"]);
+  assert.equal(status(), "The other tabs follow Luke 4.");
+  assert.equal(stored().scripture.lead, "t2");
+  // John used, and moved: the others stay with Luke.
+  tab("John 3").click();
+  await settle(20);
+  assert.equal(button("t1").getAttribute("aria-pressed"), "false");
+  panes()[0].querySelector('.desk-tabrow__step[data-step="1"]').click();
+  await settle(20);
+  assert.deepEqual(rows()[0], "John 4 | Luke 4");
+  assert.equal(follows(), "Luke 4:1");
+  assert.equal(stored().scripture.lit, "t1");
+  // A tab that follows moves the lead, not the LIT tab last used.
+  const field = panes()[1].querySelector(".desk-passage__field");
+  field.value = "Acts 2:1";
+  field.closest("form").dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
+  await settle(20);
+  assert.deepEqual(rows()[0], "John 4 | Acts 2");
+  // Kept over a reload.
+  await boot();
+  assert.deepEqual(marked(), ["Acts 2, lead"]);
+  assert.equal(follows(), "Acts 2:1");
+  // Another takes its place, then none is: the one last used again.
+  await press(button("t1"));
+  assert.deepEqual(marked(), ["John 4, lead"]);
+  assert.match(follows(), /^John 4/);
+  await press(button("t1"));
+  assert.deepEqual(marked(), []);
+  assert.equal(status(), "The other tabs follow the LIT tab last used.");
+  assert.equal(stored().scripture.lead, undefined);
+  tab("Acts 2").click();
+  await settle(20);
+  assert.equal(follows(), "Acts 2:1");
+  // One LIT tab alone has nothing to choose, so no button.
+  await press(button("t2"));
+  tab("John 4").querySelector(".desk-tabrow__x").click();
+  await settle(20);
+  assert.equal(button("t2").hidden, true);
+  assert.deepEqual(marked(), []);
 });
 
 test("a narrow window: three is unavailable with its reason, and a saved three is drawn as two, the count kept", async () => {
@@ -299,6 +390,46 @@ test("Fold sidebar folds it to its icons and is kept across a reload; a second p
   assert.equal(stored().folded, undefined, "open is the default, and nothing is kept for it");
 });
 
+test("in a window too narrow for the sidebar and a pane it starts folded, opens while asked, and the kept choice is a wider window's (Q448)", async () => {
+  const folded = () => [side().classList.contains("desk-side--folded"), foldButton().getAttribute("aria-pressed")];
+  windowWidth = 527;
+  width = 443;
+  await boot();
+  assert.deepEqual(folded(), [true, "true"], "248 and 280 come to 528");
+  assert.equal(stored().folded, undefined, "nothing is kept for it");
+  // Opened there, it stays open while the window is so narrow.
+  foldButton().click();
+  await settle(20);
+  assert.deepEqual(folded(), [false, "false"]);
+  assert.equal(stored().folded, undefined);
+  await resizeTo(400);
+  assert.deepEqual(folded(), [false, "false"], "still a narrow window, and still open");
+  foldButton().click();
+  await settle(20);
+  assert.deepEqual(folded(), [true, "true"]);
+  assert.equal(stored().folded, undefined, "folded again by hand, still nothing kept");
+  // A wider window is as the reader had it: open.
+  await resizeTo(528);
+  assert.deepEqual(folded(), [false, "false"]);
+  // Folded by choice there, it is kept, and a narrow window changes nothing.
+  foldButton().click();
+  await settle(20);
+  assert.equal(stored().folded, true);
+  await resizeTo(500);
+  foldButton().click();
+  await settle(20);
+  assert.deepEqual(folded(), [false, "false"], "opened in the narrow window");
+  assert.equal(stored().folded, true, "the choice kept is the wider window's");
+  await resizeTo(1200);
+  assert.deepEqual(folded(), [true, "true"]);
+  // Each time the window becomes narrow the sidebar starts folded.
+  foldButton().click();
+  await settle(20);
+  assert.equal(stored().folded, undefined);
+  await resizeTo(500);
+  assert.deepEqual(folded(), [true, "true"]);
+});
+
 test("Print… in a LIT tab's More opens the Print menu under More, its picker at the tab's chapter; Escape gives focus back to More", async () => {
   await boot();
   const moreButton = panes()[0].querySelector(".desk-tabrow__more");
@@ -322,6 +453,47 @@ test("Print… in a LIT tab's More opens the Print menu under More, its picker a
   // A tab that isn't the LIT has no Print… in its More.
   panes()[1].querySelector(".desk-tabrow__more").click();
   assert.equal(openMenu().querySelector('[data-key="print"]'), null);
+});
+
+test("Column widths… in a pane's More opens the steps of the line beside it under More; with one pane there is none (Q436)", async () => {
+  await boot();
+  const moreOf = (j) => panes()[j].querySelector(".desk-tabrow__more");
+  const widthsMenu = () => document.querySelector(".desk-line-menu");
+  const labels = () => [...widthsMenu().querySelectorAll('[role="menuitem"]')].map((b) => b.querySelector(".desk-title__label").textContent);
+  const value = () => document.querySelector(".desk-panes__line").getAttribute("aria-valuetext");
+  const escape = () => widthsMenu().querySelector('[role="menuitem"]').dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+  await more(0, "widths");
+  assert.ok(openMenu() === null, "More is put away");
+  assert.equal(widthsMenu().getAttribute("aria-label"), "Column widths");
+  assert.deepEqual(labels(), ["Widen left pane", "Widen right pane"], "nothing to reset yet");
+  const before = value();
+  widthsMenu().querySelector('[role="menuitem"]').click();
+  await settle(60);
+  assert.ok(widthsMenu(), "a step keeps it open");
+  assert.notEqual(value(), before);
+  assert.ok(stored().scripture.widths, "and the new widths are kept");
+  escape();
+  assert.ok(widthsMenu() === null);
+  assert.ok(document.activeElement === moreOf(0), "focus back on More");
+  // The last pane's is the line at its left, the same one here, with its reset now.
+  await more(1, "widths");
+  assert.deepEqual(labels(), ["Widen left pane", "Widen right pane", "Reset widths"]);
+  widthsMenu().querySelectorAll('[role="menuitem"]')[2].click();
+  await settle(20);
+  assert.equal(value(), before);
+  // Three panes: each pane's is the line at its right, the last one's at its left.
+  countButton(3).click();
+  await settle(20);
+  for (const [j, want] of [[0, "Widen left pane"], [1, "Widen middle pane"], [2, "Widen middle pane"]]) {
+    await more(j, "widths");
+    assert.equal(labels()[0], want);
+    escape();
+  }
+  countButton(1).click();
+  await settle(20);
+  moreOf(0).click();
+  assert.ok(openMenu().querySelector('[data-key="widths"]') === null, "one pane has no line");
+  moreOf(0).click();
 });
 
 test("an open More reads its View switches again when a setting changes (H hides the marks)", async () => {

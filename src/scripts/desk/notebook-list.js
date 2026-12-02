@@ -9,8 +9,10 @@
 //   while a filter narrows it), then, while rows are chosen, "3 chosen" and
 //   the four commands, Edit, Label…, Add to collection…, and Delete…, each
 //   unavailable with its reason where it can't act; More at the end, with
-//   Print…. Too narrow for them all, the count goes first, then Add to
-//   collection… and Label… move into More (ST-76, `foldRow`).
+//   Choose all and Print…. While one row is chosen, "· Ctrl or Shift adds
+//   more" follows the count (Q437). Too narrow for them all, those words go
+//   first, then the count, then Add to collection… and Label… move into More
+//   (ST-76, `foldRow`).
 // - **The filter row**: a field that filters by words, Kind ▾, Color ▾ (with
 //   highlights) and Label ▾ (with labels), each a menu of choices with their
 //   counts, the order, "Bible order ▾" or "Newest first ▾" (BDR's E238, Q414),
@@ -41,7 +43,7 @@
 // every row of it, through a copy only paper sees (`printLook`).
 
 import { icon } from "../../lib/icons.mjs";
-import { NOTHING, chooseAll, chooseRow, chosenWords, focusAfter, keepChosen } from "../../lib/desk-choose.mjs";
+import { NOTHING, addsMoreWords, chooseAll, chooseRow, chosenWords, focusAfter, keepChosen } from "../../lib/desk-choose.mjs";
 import { labelMap, liveLabels } from "../../lib/desk-labels.mjs";
 import { BIBLE_ORDER, LIST_PAGE_SIZE, SORTS, moreRowsText, pageRows, pagedEntries } from "../../lib/desk-notebook.mjs";
 import {
@@ -91,7 +93,7 @@ import { printLook } from "./print-look.js";
 import { colorOf, highlightedWords, keepLines, readChapterLines } from "./record-words.js";
 import { loadReleaseNotes } from "./release-feed.js";
 import { rowChips } from "./row-chips.js";
-import { showUndo } from "./undo-bar.js";
+import { showUndo, undoModifier } from "./undo-bar.js";
 
 const NO_NOTEBOOK =
   "This browser isn’t letting the site keep a Notebook. Private windows sometimes don’t. Open the site in a regular window to keep notes.";
@@ -128,6 +130,9 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
 
   // The count is said as it changes ("3 chosen"); the row's words are its name.
   count.setAttribute("aria-live", "polite");
+  const adds = make("span", "desk-nb__adds", addsMoreWords(undoModifier()));
+  adds.setAttribute("aria-hidden", "true");
+  adds.hidden = true;
 
   /* ── The pane's row: the commands for what is chosen, then More ── */
   const commandsBox = make("div", "desk-nb__commands");
@@ -153,7 +158,7 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
   more.setAttribute("aria-haspopup", "menu");
   more.setAttribute("aria-expanded", "false");
   setTip(more, "More");
-  head.append(commandsBox, more, reasons);
+  head.append(adds, commandsBox, more, reasons);
 
   /* ── Delete… asks here ── */
   const askSlot = make("div", "desk-nb__ask");
@@ -495,14 +500,17 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
     for (const row of all_) row.tabIndex = row === stop ? 0 : -1;
   }
 
-  /** ST-76: the count, then Add to collection… and Label…, give way when the row is too narrow for them all. */
+  /** ST-76: "Ctrl or Shift adds more," the count, then Add to collection… and Label…, give way when the row is too narrow for them all. */
   function fit() {
     count.classList.remove("sr-only");
     for (const b of commandButtons.values()) b.hidden = false;
     folded = [];
+    adds.hidden = choice.chosen.length !== 1;
     if (commandsBox.hidden) return;
     const room = head.clientWidth;
     if (!room) return; // not laid out (a hidden pane, a test): nothing to measure
+    const cut = (node) => node.scrollWidth > node.clientWidth;
+    if (!adds.hidden && (cut(adds) || cut(count))) adds.hidden = true;
     const style = getComputedStyle(head);
     const widths = { gap: parseFloat(style.columnGap) || 0, more: more.offsetWidth, count: count.offsetWidth };
     for (const [key, b] of commandButtons) widths[key] = b.offsetWidth;
@@ -707,6 +715,7 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
     });
     const mark = chosen.length === 1 ? changed.get(chosen[0].id) : null;
     if (mark) items.push({ label: "Open release note", type: "release" });
+    if (chosen.length < order.length) items.push({ label: "Choose all", type: "all" });
     if (chosen.length) items.push({ label: "Clear choice", type: "clear" });
     items.push({ label: "Print…", type: "print" });
     const handle = openButtonMenu({
@@ -717,8 +726,8 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
       onPick: (type) => {
         if (type === "label" || type === "collect") run(type, more);
         else if (type === "release" && mark) window.open(mark.href, "_blank", "noopener");
-        else if (type === "clear") {
-          choice = NOTHING;
+        else if (type === "all" || type === "clear") {
+          choice = type === "all" ? chooseAll(choice, order) : NOTHING;
           drawChoice();
           more.focus();
         } else if (type === "print") printList();

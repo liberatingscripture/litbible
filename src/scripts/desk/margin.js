@@ -461,6 +461,9 @@ export function createRail(panel, tab, onChange = () => {}, { widths: withWidths
       onChange({ floating, collapsed });
     },
     state: () => ({ floating, collapsed }),
+    /** Whether a width can be set here: the lines between the columns, or the floating Notebook's edge (Q436). */
+    canSetWidths: () => Boolean(widths?.shown() || floatEdge.shown()),
+    openWidths: (opener) => (widths?.shown() ? widths : floatEdge).openMenu(opener),
     destroy() {
       open = false;
       // The column stays put for the rail that takes over: its translate goes

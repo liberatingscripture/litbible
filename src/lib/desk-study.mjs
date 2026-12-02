@@ -27,6 +27,8 @@
 //     widths: { "2": [fractions], "3": [...] },   each count's own widths
 //     side?,           beside a sheet: the pane's width in pixels (SIDE_WIDTH when absent)
 //     lit,             id of the LIT tab the reader last moved in, or null
+//     lead?,           id of the LIT tab the reader made the lead (Q198): the one
+//                      the others follow, whichever LIT tab they move in
 //     at,              the passage the following tabs share ("john 3:16"), or null
 //     seq }            the next tab number
 //
@@ -316,11 +318,20 @@ export function tabsOf(p) {
 /** One tab of a place by id: `{ tab, pane, index }` or null. */
 export const findTab = (p, id) => tabsOf(p).find((t) => t.tab.id === id) ?? null;
 
-/** The LIT tab the following tabs follow: the one the reader last moved in, else the first. Null with none. */
+/** A place's LIT tabs, in reading order. */
+const litTabs = (p) => tabsOf(p).filter((t) => t.tab.kind === "lit").map((t) => t.tab);
+
+/**
+ * The LIT tab the following tabs follow: the one the reader made the lead
+ * (Q198), else the one they last moved in, else the first. Null with none.
+ */
 export function leadLit(p) {
-  const all = tabsOf(p).filter((t) => t.tab.kind === "lit");
-  return (all.find((t) => t.tab.id === p.lit) ?? all[0])?.tab ?? null;
+  const all = litTabs(p);
+  return all.find((t) => t.id === p.lead) ?? all.find((t) => t.id === p.lit) ?? all[0] ?? null;
 }
+
+/** Whether the reader made a LIT tab the lead, or null where it is the only LIT tab, with nothing to choose between (Q198). */
+export const isLead = (p, tabId) => (litTabs(p).length > 1 ? p.lead === tabId : null);
 
 /** The passage the following tabs share: the lead LIT tab's, else the place's own (set with the picker). Null with neither. */
 export const followedPassage = (p) => leadLit(p)?.at ?? p.at ?? null;
@@ -440,10 +451,10 @@ function cleanThing(thing) {
   return t;
 }
 
-/** Put a place's lead LIT and passage where a LIT tab's reader is. */
+/** The LIT tab the reader last moved in; the shared passage goes with it unless another is the lead. */
 function moveLead(p, tab) {
   p.lit = tab.id;
-  if (tab.at) p.at = tab.at;
+  if (tab.at && leadLit(p)?.id === tab.id) p.at = tab.at;
 }
 
 /** Show the pane beside a place's own (the Notebook, a sheet, a collection) once something opens in it. */
@@ -591,7 +602,7 @@ export function goToBeside(state, ref, at, fromId, opts = {}) {
   });
 }
 
-/** The reader's click on a tab: it comes forward in its pane, the pane becomes the working one, and a LIT tab is the one followed. */
+/** The reader's click on a tab: it comes forward in its pane, the pane becomes the working one, and a LIT tab is the one last moved in. */
 export function selectTab(state, ref, tabId) {
   return edit(state, ref, (c) => {
     const loc = findTab(c, tabId);
@@ -666,19 +677,20 @@ export function moveTargets(state, ref, tabId) {
 /**
  * Close a tab. If it was open, its neighbor opens (the next, else the
  * previous). A pane with no tabs stays, empty, showing the list. Closing the
- * lead LIT hands the lead to the first LIT left; the shared passage stays.
+ * LIT made the lead leaves none so (Q198): the others follow the LIT last
+ * moved in, else the first left; with none left the shared passage stays.
  */
 export function closeTab(state, ref, tabId) {
   return edit(state, ref, (c) => {
     const loc = findTab(c, tabId);
     if (!loc) return false;
+    const led = leadLit(c)?.id === tabId;
     const pane = c.panes[loc.pane];
     pane.tabs.splice(loc.index, 1);
     if (pane.open === tabId) pane.open = (pane.tabs[loc.index] ?? pane.tabs[loc.index - 1])?.id ?? null;
-    if (c.lit === tabId) {
-      if (loc.tab.at) c.at = loc.tab.at;
-      c.lit = tabsOf(c).find((t) => t.tab.kind === "lit")?.tab.id ?? null;
-    }
+    if (c.lead === tabId) delete c.lead;
+    if (c.lit === tabId) c.lit = litTabs(c)[0]?.id ?? null;
+    if (led && loc.tab.at) c.at = loc.tab.at;
   });
 }
 
@@ -855,15 +867,30 @@ export function resetLine(state, ref, index) {
 
 // ---- following -------------------------------------------------------------------
 
-/** A LIT tab's reader moved to a passage: the tab keeps it, and it becomes the tab the others follow. */
+/** A LIT tab's reader moved to a passage: the tab keeps it, and unless another is the lead it becomes the tab the others follow. */
 export function setLitAt(state, ref, tabId, at) {
   const to = validAt(at);
   return edit(state, ref, (c) => {
     const loc = findTab(c, tabId);
     if (!to || !loc || loc.tab.kind !== "lit") return false;
     loc.tab.at = to;
-    c.lit = tabId;
-    c.at = to;
+    moveLead(c, loc.tab);
+  });
+}
+
+/**
+ * Make a LIT tab the lead (Q198; BVJ, 2026-12-02): the others follow it
+ * whichever LIT tab the reader moves in, until it is made so no longer (`on`
+ * false) or closed, and then they follow the one last moved in. One at most,
+ * so another made the lead takes its place.
+ */
+export function setLead(state, ref, tabId, on) {
+  return edit(state, ref, (c) => {
+    const loc = findTab(c, tabId);
+    if (!loc || loc.tab.kind !== "lit" || (c.lead === tabId) === Boolean(on)) return false;
+    if (on) c.lead = tabId;
+    else delete c.lead;
+    c.at = followedPassage(c);
   });
 }
 
@@ -1257,6 +1284,7 @@ function checkPlace(v, kind, id, ctx) {
   }
   const all = panes.flatMap((p) => p.tabs);
   out.lit = all.some((t) => t.id === v.lit && t.kind === "lit") ? v.lit : null;
+  if (all.some((t) => t.id === v.lead && t.kind === "lit")) out.lead = v.lead;
   out.at = validAt(v.at);
   const top = Math.max(0, ...all.map((t) => Number(t.id.slice(1))));
   out.seq = Math.max(top + 1, Number.isInteger(v.seq) && v.seq > 0 && v.seq < 1e6 ? v.seq : 1);

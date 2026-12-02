@@ -6,10 +6,10 @@ import { greekWordHref } from "../src/lib/greek-detect.mjs";
 import {
   HANDLE, LISTS, MAX_KEPT, MAX_PANES, MIN_WIDTH, QUERY_MAX, SIDE_WIDTH, STATE_KEY, KINDS, PLACES,
   arrive, bringForward, checkState, closeTab, columnWidths, countFits, countsFor, dragLine, findTab, followedPassage, forgetPlace,
-  freshState, getPlace, goTo, goToBeside, isFollowing, kindAllowed, largestFit, leadLit, lineBounds, lineIsDefault,
+  freshState, getPlace, goTo, goToBeside, isFollowing, isLead, kindAllowed, largestFit, leadLit, lineBounds, lineIsDefault,
   migrateLayout, moveTab, moveTabTo, moveTargets, neededWidth, offerGroups, offers, openInScripture, openPlace,
   openThing, openingPlace, parseAddress, passageOf, paneNames, placeAddress, readState, resetLine, samePlace, searchFromHeader,
-  selectTab, setCount, setFolded, setFollowing, setGreekWord, setLitAt, setPlacePassage, setTabMark, setTabQuery, setTabScope,
+  selectTab, setCount, setFolded, setFollowing, setGreekWord, setLitAt, setPlacePassage, setLead, setTabMark, setTabQuery, setTabScope,
   listOf, setTabRecord, setWorking, showBeside, sideMax, tabHides, tabsOf, withPlace, writeState,
 } from "../src/lib/desk-study.mjs";
 
@@ -542,6 +542,85 @@ test("followers follow the LIT tab the reader last moved in, unless pinned (SD-3
   assert.equal(setFollowing(s, SCRIPTURE, notes.id, true), s, "already following");
   assert.equal(setFollowing(s, SCRIPTURE, luke, false), s, "a LIT tab doesn't follow");
   assert.equal(setFollowing(s, SCRIPTURE, "nope", false), s);
+});
+
+test("a LIT tab made the lead is the one the others follow, whichever the reader moves in, until it is so no longer (Q198)", () => {
+  let s = freshState({ passage: "john 3:16" });
+  const john = s.scripture.panes[0].tabs[0].id;
+  const notes = s.scripture.panes[1].tabs[0];
+  const at = () => passageOf(s.scripture, notes);
+  const lead = (...ids) => ids.map((id) => isLead(s.scripture, id));
+  assert.deepEqual(lead(john), [null], "one LIT tab: nothing to choose between");
+  s = openThing(s, SCRIPTURE, { kind: "lit", at: "luke 3:8" }, { pane: 0 });
+  const luke = leadLit(s.scripture).id;
+  assert.deepEqual(lead(john, luke), [false, false], "none is at first");
+  assert.equal(at(), "luke 3:8", "so they follow the one last moved in");
+
+  s = deepFreeze(setLead(s, SCRIPTURE, john, true));
+  assert.deepEqual(lead(john, luke), [true, false]);
+  assert.equal(at(), "john 3:16", "at once");
+  s = selectTab(s, SCRIPTURE, luke);
+  s = setLitAt(s, SCRIPTURE, luke, "luke 4:1");
+  assert.equal(findTab(s.scripture, luke).tab.at, "luke 4:1", "the other keeps its own place");
+  assert.equal(s.scripture.lit, luke, "and is the one last moved in");
+  assert.deepEqual([leadLit(s.scripture).id, at(), s.scripture.at], [john, "john 3:16", "john 3:16"], "but the others stay with the lead");
+  s = setLitAt(s, SCRIPTURE, john, "john 4:2");
+  assert.equal(at(), "john 4:2");
+  // A passage asked for from elsewhere moves the lead, and a LIT tab opened at one is not followed.
+  s = selectTab(s, SCRIPTURE, luke);
+  s = goTo(s, SCRIPTURE, "acts 2:1");
+  assert.equal(findTab(s.scripture, john).tab.at, "acts 2:1");
+  assert.equal(s.scripture.panes[0].open, john, "it comes forward");
+  s = openThing(s, SCRIPTURE, { kind: "lit", at: "mark 1:1" });
+  assert.deepEqual([leadLit(s.scripture).id, at()], [john, "acts 2:1"]);
+  assert.deepEqual(roundTrip(s), s, "kept");
+
+  // One at most: another takes its place, at once.
+  s = setLead(s, SCRIPTURE, luke, true);
+  assert.deepEqual(lead(john, luke), [false, true]);
+  assert.equal(at(), "luke 4:1");
+  assert.equal(setLead(s, SCRIPTURE, luke, true), s, "already");
+  assert.equal(setLead(s, SCRIPTURE, john, false), s, "not the lead");
+  assert.equal(setLead(s, SCRIPTURE, notes.id, true), s, "only a LIT tab can be");
+  assert.equal(setLead(s, SCRIPTURE, "nope", true), s);
+  // The lead no longer: the one last moved in.
+  s = selectTab(s, SCRIPTURE, john);
+  assert.equal(at(), "luke 4:1");
+  s = setLead(s, SCRIPTURE, luke, false);
+  assert.equal("lead" in s.scripture, false, "nothing is kept for it");
+  assert.deepEqual([leadLit(s.scripture).id, at(), s.scripture.at], [john, "acts 2:1", "acts 2:1"]);
+});
+
+test("closing the lead LIT tab leaves none; closing the others keeps it for the next one opened (Q198)", () => {
+  let s = freshState({ passage: "john 3:16" });
+  const john = s.scripture.panes[0].tabs[0].id;
+  const notes = s.scripture.panes[1].tabs[0];
+  const at = () => passageOf(s.scripture, notes);
+  s = openThing(s, SCRIPTURE, { kind: "lit", at: "luke 3:8" }, { pane: 0 });
+  const luke = s.scripture.lit;
+  s = setLead(s, SCRIPTURE, john, true);
+  s = selectTab(s, SCRIPTURE, luke);
+  const closed = closeTab(s, SCRIPTURE, john);
+  assert.equal("lead" in closed.scripture, false);
+  assert.deepEqual([leadLit(closed.scripture).id, passageOf(closed.scripture, notes)], [luke, "luke 3:8"], "the one last moved in leads");
+  // The other closed: alone, John has nothing to be told from, and is the lead again beside another.
+  s = closeTab(s, SCRIPTURE, luke);
+  assert.equal(isLead(s.scripture, john), null);
+  assert.equal(at(), "john 3:16");
+  s = openThing(s, SCRIPTURE, { kind: "lit", at: "acts 2:1" }, { pane: 0 });
+  assert.equal(isLead(s.scripture, john), true);
+  assert.equal(at(), "john 3:16");
+  // The last LIT tab closed leaves its passage with the place.
+  for (const { tab } of tabsOf(s.scripture).filter((t) => t.tab.kind === "lit")) s = closeTab(s, SCRIPTURE, tab.id);
+  assert.equal(leadLit(s.scripture), null);
+  assert.equal(at(), "acts 2:1");
+  // A saved one that is no LIT tab of the place is dropped.
+  const saved = JSON.parse(writeState(setLead(freshState(), SCRIPTURE, john, true)));
+  assert.equal(readState(JSON.stringify(saved)).scripture.lead, john);
+  for (const bad of [notes.id, "t99", 7, null]) {
+    saved.scripture.lead = bad;
+    assert.equal("lead" in readState(JSON.stringify(saved)).scripture, false, String(bad));
+  }
 });
 
 test("with no LIT tab the place's own passage is followed, set with the picker", () => {
@@ -1137,6 +1216,8 @@ function checkInvariants(s, label) {
     }
     for (const pane of p.panes) assert.ok(pane.open === null ? pane.tabs.length === 0 : pane.tabs.some((t) => t.id === pane.open), `${where}: open tab is in its pane`);
     assert.ok(p.lit === null || findTab(p, p.lit)?.tab.kind === "lit", `${where}: lead is a LIT tab`);
+    assert.ok(!("lead" in p) || findTab(p, p.lead)?.tab.kind === "lit", `${where}: the lead is a LIT tab`);
+    if ("lead" in p) assert.equal(leadLit(p).id, p.lead, `${where}: and the one the others follow`);
     for (const [n, w] of Object.entries(p.widths)) {
       assert.equal(w.length, Number(n), where);
       assert.ok(Math.abs(w.reduce((a, b) => a + b, 0) - 1) < 1e-6, `${where}: widths sum to 1`);
@@ -1180,6 +1261,7 @@ test("invariants hold over generated sequences of operations", () => {
         () => setFollowing(s, ref, tab, r() < 0.5),
         () => setLitAt(s, ref, tab, pick(passages)),
         () => setPlacePassage(s, ref, pick(passages)),
+        () => setLead(s, ref, tab, r() < 0.7),
         () => setTabMark(s, ref, tab, pick(["vn", "fn", "terms", "highlights", "x"]), r() < 0.5),
         () => goTo(s, ref, pick(passages)),
         () => openPlace(s, pick(refs), { memberOf: r() < 0.5 ? [...collIds] : [], from: r() < 0.5 ? collection(pick(collIds)) : null }),

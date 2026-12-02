@@ -194,6 +194,10 @@ export function mySheetsList(host, { sheets, mine }) {
     id: `deskSheetsWhy-${host.idSuffix}`,
     commands: SHEET_COMMANDS,
     onRun: (key, trigger) => run(key, trigger),
+    onAll: () => {
+      rows.all();
+      rows.refocus();
+    },
     onClear: () => {
       rows.clear();
       rows.refocus();
@@ -235,7 +239,7 @@ export function mySheetsList(host, { sheets, mine }) {
       const n = choice.chosen.length;
       acts.hidden = n > 0;
       if (n) chooser.shut();
-      bar.draw(sheetCommandsFor(chosen()), n);
+      bar.draw(sheetCommandsFor(chosen()), n, order.length);
     },
   });
   rows.setOrder(order);

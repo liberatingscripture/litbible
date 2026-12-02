@@ -430,6 +430,8 @@ function mountLit(body, env, pane) {
     // What its text shows is the tab's own, kept with it (E108).
     hide: pane.getHide(),
     onMark: pane.setMark,
+    // "Lead," the LIT tab the others follow (Q198).
+    onLead: pane.setLead ?? null,
     // Its previous and next chapter are at the end of its pane's row of tabs (study-tabs.js).
     steps: false,
   });
@@ -439,6 +441,7 @@ function mountLit(body, env, pane) {
     setPassage: (p, { jump = false } = {}) => lit.goTo(p, { jump }),
     keep: () => lit.keep(),
     setMarks: (hide) => lit.setMarks(hide),
+    setLead: (on) => lit.setLead(on),
     step: (dir) => lit.step(dir),
     backPlace: () => lit.backPlace(),
     forgetBack: () => lit.forgetBack(),
@@ -579,16 +582,19 @@ const chapterHere = (p) => ({ ...p, label: passageLabel({ ...p, verse: null }) }
  *   LIT tab shows beside rather than over (a Search tab's rows).
  * @param {{ id: string, get: () => object, set: (passage: object, how?: { jump: boolean }) => void,
  *   getHide: () => string[], setMark: (id: string, on: boolean) => void,
+ *   setLead?: (on: boolean) => void,
  *   getSearch?: () => ({ q: string, tab?: string } | null), setSearch?: (query: { q: string, tab: string | null }) => void,
  *   record?: () => string | null, setRecord?: (id: string) => void }} pane
  *   `get` and `set` are the passage the tab shows (desk-page.js): for a LIT
  *   tab, `set` is where its reader now is; a following tab's `set` with
  *   `{ jump: true }` moves the LIT tab as a jump (E168). `getHide` and
- *   `setMark` are what a LIT tab's text leaves out (E108), `getSearch` and
+ *   `setMark` are what a LIT tab's text leaves out (E108), `setLead` its
+ *   press of "Lead" (Q198), `getSearch` and
  *   `setSearch` a Search tab's question (Q211), `record` and `setRecord`
  *   the sheet or collection a tab beside a sheet shows.
  * @returns {{ destroy: () => void, setPassage?: (passage: object, how?: { jump: boolean }) => void,
  *   keep?: () => () => void, shown?: () => void, step?: (dir: number) => boolean,
+ *   setLead?: (on: boolean | null) => void,
  *   backPlace?: () => object | null, forgetBack?: () => void,
  *   focusField?: () => Promise<boolean> | void, setQuery?: (q: string, o?: object) => void,
  *   chapter?: () => object | null,
@@ -596,7 +602,8 @@ const chapterHere = (p) => ({ ...p, label: passageLabel({ ...p, verse: null }) }
  *   goToWord?: (passage: object, t: number, o?: { focus?: boolean }) => Promise<boolean>,
  *   showLabel?: (labelId: string) => Promise<boolean>,
  *   showNote?: (id: string, where?: { bookKey: string, chapter: number } | null) => Promise<boolean> }}
- *   `step` is a LIT tab's previous or next chapter (its row's arrows);
+ *   `step` is a LIT tab's previous or next chapter (its row's arrows), and
+ *   `setLead` tells it whether it is the lead (null: nothing to choose);
  *   `backPlace` and `forgetBack` are its way back (E168).
  */
 export function mountPane(kind, body, env, pane) {

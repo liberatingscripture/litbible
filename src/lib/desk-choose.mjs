@@ -84,3 +84,10 @@ export function focusAfter(order, gone) {
 
 /** "3 chosen." */
 export const chosenWords = (n) => `${n} chosen`;
+
+/**
+ * What follows "1 chosen" while one row is (Q437; BVJ, 2026-12-02): nothing
+ * else on the screen says more can be. `modifier` is undo-bar.js's, "Ctrl" or
+ * "⌘". For the eye alone: a screen reader hears the count.
+ */
+export const addsMoreWords = (modifier) => `· ${modifier} or Shift adds more`;

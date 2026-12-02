@@ -248,6 +248,25 @@ test("a tab that can't follow has no switch, and a lone pane has nowhere to move
   p.closeMenus();
 });
 
+test("the lead LIT tab carries its mark before its name, and its name says so (Q198)", () => {
+  const lits = [{ id: "t2", kind: "lit", name: "John 3", follows: null, lead: false }, { id: "t3", kind: "lit", name: "Luke 4", follows: null, lead: true }];
+  const { p } = pane({ tabs: lits, open: "t2" });
+  const [john, luke] = tabsOf(p);
+  const marks = () => tabsOf(p).map((b) => b.querySelectorAll(".desk-tabrow__lead svg[data-icon='lead']").length);
+  assert.deepEqual(shown(p), ["John 3", "Luke 4, lead"], "its words, as a screen reader has them");
+  assert.deepEqual(marks(), [0, 1]);
+  assert.ok(luke.firstElementChild.classList.contains("desk-tabrow__lead"), "before the name");
+  assert.ok(luke.querySelector(".sr-only"), "the word is for a screen reader alone: the mark is the eye's");
+  assert.equal(luke.querySelector(".desk-tabrow__name").textContent, "Luke 4");
+  // Another made so, then none: the mark moves and goes, each tab the same element.
+  p.update({ tabs: lits.map((t) => ({ ...t, lead: t.id === "t2" })) });
+  assert.deepEqual(marks(), [1, 0]);
+  assert.ok(tabsOf(p)[0] === john);
+  p.update({ tabs: lits.map((t) => ({ ...t, lead: false })) });
+  assert.deepEqual(shown(p), ["John 3", "Luke 4"]);
+  assert.deepEqual(marks(), [0, 0]);
+});
+
 test("the open tab's ‹ › say where they go, and one at an end says it can't", () => {
   const { p, heard } = pane({
     tabs: [{ id: "t1", kind: "lit", name: "Revelation 22", follows: null }],
@@ -304,6 +323,16 @@ test("eight tabs in a narrow pane fold into “N more”, the open tab always sh
   p.update({ tabs: eight.slice(0, 3) });
   assert.deepEqual(shown(p), ["Tab 1", "Tab 2", "Tab 3"]);
   assert.equal(fold.hidden, true);
+});
+
+test("a lead LIT tab folded into “N more” says so in its line (Q198)", () => {
+  const tabs = ["John 3", "Luke 4", "Acts 2"].map((name, i) => ({ id: `t${i + 2}`, kind: "lit", name, follows: null, lead: i === 2 }));
+  const { p } = pane({ tabs, open: "t2" }, { measure: { room: () => 150, tab: () => 100, more: () => 50 } });
+  Object.defineProperty(p.row, "clientWidth", { configurable: true, value: 400 });
+  p.fold();
+  p.row.querySelector(".desk-tabrow__fold").click();
+  const lines = [...menu("2 more tabs").querySelectorAll('[role="menuitem"]')].map((b) => b.textContent);
+  assert.deepEqual(lines, ["Luke 4", "Acts 2, lead"]);
 });
 
 test("the tab stop is never on a folded tab", () => {

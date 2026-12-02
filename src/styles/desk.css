@@ -272,6 +272,21 @@ html[data-desk-panes] .desk-panel__collapse {
   display: none;
 }
 
+/* A pane keeps its scrolling to itself (BVJ, 2026-10-21), but one with
+   nothing to scroll passes a wheel to the page (Q423; BVJ, 2026-12-02).
+   scroll-fade.js names the panes (PANES) and marks those. */
+:is(
+  .desk-beside__body,
+  .desk-dp__content,
+  .desk-greek__scroller,
+  .desk-lit__scroll,
+  .desk-pane__empty,
+  .desk-panel__body,
+  .desk-stab__main
+)[data-still] {
+  overscroll-behavior: auto;
+}
+
 .desk-list {
   margin: 0;
   padding: 0;
@@ -3617,8 +3632,32 @@ html[data-desk-workspace] .desk-page {
   text-underline-offset: 2px;
 }
 
-/* The LIT tab's bar is a size container, so the way back can give up its
-   words where the bar is narrow (below). */
+/* "Lead" at the bar's end (Q198, lit-lead.js), while there are two LIT
+   tabs to choose from: a tinted toggle, in the kit, its icon filled while the
+   tab is the one the others follow. Where the bar is narrow it is the icon
+   alone (below). */
+.desk-lit__lead {
+  flex: none;
+  min-width: var(--target);
+  font-size: calc(var(--size-label) * var(--desk-ui, 1));
+}
+
+@media (pointer: coarse) {
+  .desk-lit__lead {
+    min-width: var(--target-touch);
+  }
+}
+
+.desk-lit__lead[hidden] {
+  display: none;
+}
+
+.desk-lit__lead[aria-pressed="true"] .icon {
+  fill: currentColor;
+}
+
+/* The LIT tab's bar is a size container, so the way back and "Lead" can
+   give up their words where the bar is narrow (below). */
 @supports (container-type: inline-size) {
   .desk-lit > .desk-passage {
     container: deskLitBar / inline-size;
@@ -3649,6 +3688,28 @@ html[data-desk-workspace] .desk-page {
     }
 
     html[data-font="dyslexic"] .desk-lit__back-word {
+      display: none;
+    }
+  }
+
+  /* "Lead" keeps its word while the bar holds it and that same name whole
+     in the field: measured, 17.4em at most, and 22.9 in OpenDyslexic. */
+  @container deskLitBar (max-width: 17.5em) {
+    .desk-lit__lead {
+      padding: 0;
+    }
+
+    .desk-lit__lead-word {
+      display: none;
+    }
+  }
+
+  @container deskLitBar (max-width: 23em) {
+    html[data-font="dyslexic"] .desk-lit__lead {
+      padding: 0;
+    }
+
+    html[data-font="dyslexic"] .desk-lit__lead-word {
       display: none;
     }
   }
@@ -3843,7 +3904,8 @@ html[data-desk-workspace] .desk-page {
 
 /* The first chapter sits under the tab's top as the Read page's does under
    its line; the rest keep reading-page.css's 32px above (WB-15). */
-.desk-lit:not([data-vn="off"]) :is(.desk-lit__before > .read-on__chapter:first-child, .desk-lit__before:empty + .desk-lit__after > .read-on__chapter:first-child) > .chapter-head {
+.desk-lit:not([data-vn="off"]) :is(.desk-lit__before > .read-on__chapter:first-child, .desk-lit__before:empty + .desk-lit__after > .read-on__chapter:first-child) > .chapter-head,
+.desk-lit[data-vn="off"] :is(.desk-lit__before > .desk-lit__chapter--book:first-child, .desk-lit__before:empty + .desk-lit__after > .desk-lit__chapter--book:first-child) > .chapter-head {
   margin-top: var(--space-2);
 }
 
@@ -3882,17 +3944,20 @@ html[data-desk-workspace] .desk-page {
    as on the Read page (reading-page.css). It is hidden the way a hidden verse
    number is: its row adds no height, and the heading stays a heading, which
    Try again focuses. With focus it shows over the start of its chapter
-   rather than pushing the text down. */
-.desk-lit[data-vn="off"] .read-on__chapter > .chapter-head {
+   rather than pushing the text down. A new book is no chapter going on, so
+   its first heading stands, the book's name alone (Q424; BVJ, 2026-12-02). */
+.desk-lit[data-vn="off"] .read-on__chapter:not(.desk-lit__chapter--book) > .chapter-head {
   margin: 0;
 }
 
-.desk-lit[data-vn="off"] .desk-lit__heading {
+.desk-lit[data-vn="off"] .desk-lit__heading:not(.desk-lit__heading--book),
+.desk-lit[data-vn="off"] .desk-lit__heading-number {
   position: absolute;
   margin: 0;
 }
 
-.desk-lit[data-vn="off"] .desk-lit__heading:not(:focus-within) {
+.desk-lit[data-vn="off"] .desk-lit__heading:not(.desk-lit__heading--book):not(:focus-within),
+.desk-lit[data-vn="off"] .desk-lit__heading-number {
   width: 1px;
   height: 1px;
   margin: -1px;
@@ -3903,7 +3968,7 @@ html[data-desk-workspace] .desk-page {
   white-space: nowrap;
 }
 
-.desk-lit[data-vn="off"] .desk-lit__heading:focus-within {
+.desk-lit[data-vn="off"] .desk-lit__heading:not(.desk-lit__heading--book):focus-within {
   z-index: 1;
   padding: 0 var(--space-2);
   border-radius: var(--radius-press);

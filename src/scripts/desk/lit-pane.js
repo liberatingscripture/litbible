@@ -86,6 +86,7 @@ import { createPassageBar } from "./passage-bar.js";
 import { stampMarks } from "./lit-marks.js";
 import { viewGroup } from "./lit-show.js";
 import { createBackButton } from "./lit-back.js";
+import { createLeadButton } from "./lit-lead.js";
 import { announce } from "./undo-bar.js";
 import { SETTINGS_EVENT } from "./note-settings.js";
 import { make } from "./dom.js";
@@ -125,7 +126,8 @@ function addReadingStyle() {
  * @param {{ paneId: string, start: object, drafts: Record<string, number[]>,
  *   onPlace: (passage: object) => void, showPassage?: ((passage: object) => unknown) | null,
  *   onGreek?: ((passage: object, fromId: string) => void) | null, hide?: string[],
- *   onMark?: (id: string, on: boolean) => void, steps?: boolean }} options
+ *   onMark?: (id: string, on: boolean) => void,
+ *   onLead?: ((on: boolean) => void) | null, steps?: boolean }} options
  *   `start` is the passage it opens at; `drafts` the draft chapters of each
  *   book (study.astro writes them at build); `onPlace` hears where the
  *   reader is, and every passage the picker or the reader asks for.
@@ -134,10 +136,13 @@ function addReadingStyle() {
  *   is the marks this tab's text opens without (desk-lit-marks.mjs), and
  *   `onMark` hears each change its View switches ask for: the page keeps it with
  *   the tab and hands the new list back through `setMarks`. Without `onMark`
- *   the tab keeps its own. `steps` false leaves the bar's ‹ › out, for a tab
- *   whose row carries them (study-tabs.js), which steps it with `step`.
+ *   the tab keeps its own. `onLead` hears a press of "Lead" (Q198), and
+ *   `setLead` is told whether the tab is. `steps` false leaves the bar's
+ *   ‹ › out, for a tab whose row carries them (study-tabs.js), which steps it
+ *   with `step`.
  * @returns {{ el: HTMLElement, goTo: (passage: object, options?: { force?: boolean, jump?: boolean }) => Promise<void>,
- *   keep: () => () => void, setMarks: (hide: string[]) => void, step: (dir: number) => boolean,
+ *   keep: () => () => void, setMarks: (hide: string[]) => void,
+ *   setLead: (on: boolean | null) => void, step: (dir: number) => boolean,
  *   backPlace: () => object | null, forgetBack: () => void, moreLines: () => object[],
  *   destroy: () => void }}
  *   `goTo`'s `jump` marks a move from elsewhere, which offers the way back
@@ -145,7 +150,9 @@ function addReadingStyle() {
  *   `moreLines` is what the tab adds to its More (study-tabs.js): the View
  *   group and "Open on its page."
  */
-export function createLitPane({ paneId, start, drafts, onPlace, showPassage = null, onGreek = null, hide = [], onMark = null, steps = true }) {
+export function createLitPane({
+  paneId, start, drafts, onPlace, showPassage = null, onGreek = null, hide = [], onMark = null, onLead = null, steps = true,
+}) {
   addReadingStyle();
   const units = corpusUnits(drafts ?? {});
   const el = make("div", "desk-lit");
@@ -172,6 +179,8 @@ export function createLitPane({ paneId, start, drafts, onPlace, showPassage = nu
       announce(`Back at ${passageLabel(p)}.`);
     },
   });
+  // The LIT tab the others follow, where there are two to choose from (Q198).
+  const leadButton = createLeadButton({ onToggle: (on) => onLead?.(on) });
   const bar = createPassageBar({
     id: paneId,
     // A place typed is a jump; an arrow's step is not (passage-bar.js).
@@ -180,6 +189,7 @@ export function createLitPane({ paneId, start, drafts, onPlace, showPassage = nu
       tell(p);
     },
     lead: back.el,
+    end: leadButton.el,
     steps,
   });
   /** The field and More's link to the page both name `p`. */
@@ -324,6 +334,19 @@ export function createLitPane({ paneId, start, drafts, onPlace, showPassage = nu
     if (entry.kind === "chapter") box.dataset.key = keyOf(entry.unit.bookKey, entry.chapter);
     else box.classList.add(`desk-lit__chapter--${entry.kind}`);
     entry.heading?.classList.add("desk-lit__heading");
+    if (entry.heading && entry.unit.chapters[0] === 1) nameBook(entry);
+  }
+
+  /**
+   * A book's first heading: its number stands apart from the book's name,
+   * which shows even where the View hides the numbers (Q424; desk.css).
+   */
+  function nameBook({ parts, heading, unit }) {
+    const book = bookKeyToLabel(unit.bookKey);
+    const number = heading.textContent.slice(book.length);
+    heading.replaceChildren(book, make("span", "desk-lit__heading-number", number));
+    parts[0].classList.add("desk-lit__chapter--book");
+    heading.classList.add("desk-lit__heading--book");
   }
 
   /** The tools on a chapter just put in; and every change of chapters said (marks, labels, This verse). */
@@ -698,6 +721,7 @@ export function createLitPane({ paneId, start, drafts, onPlace, showPassage = nu
     goTo,
     keep,
     setMarks,
+    setLead: leadButton.set,
     // The previous or next chapter, as the row's arrow moves it (not a jump):
     // false at an end, or before the tab knows its place.
     step(dir) {

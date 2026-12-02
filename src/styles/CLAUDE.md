@@ -856,6 +856,13 @@
   or pane, a wide thing that scrolls sideways, and the podcast's row of
   seasons, which draws its own. A text field's scrolling is the browser's.
   Whether any of those should is BVJ's (queue Q419 to Q421).
+- **A pane with nothing to scroll passes the wheel to the page** (BVJ,
+  2026-12-02, Q423). Study's panes and the Notebook beside a chapter keep
+  their scrolling to themselves (`overscroll-behavior: contain`), and Chrome
+  holds even a box with nothing to scroll to that, so a wheel over an empty
+  pane went nowhere. `scroll-fade.js` marks such a one `data-still` (`PANES`,
+  its list of them), and `desk.css` lifts the rule there; a pane with more to
+  show keeps the wheel at its ends. A new pane joins `PANES` and that rule.
 - **A page that lays itself out again when it changes passes over the
   fade's properties** (`onBar`, `sheet-page-layout.js`): they are written as
   a reader scrolls.

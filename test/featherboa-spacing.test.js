@@ -96,7 +96,7 @@ const EXEMPT = new Map([
   ["ol.footnotes[data-desk-fn-pills]|padding-left|var(--desk-fn-indent, 0px)", "footnote-pills.js measures what the pills leave missing and indents the list by it"],
   [".desk-lit__text|padding-bottom|var(--desk-lit-below, 40vh)", "room below the text's end for its last verses to reach the reading line, measured by lit-pane.js"],
   [".desk-lit[data-vn=\"off\"] .chapter-paragraphs sup.vn:not(:focus-visible), .desk-lit[data-fn=\"off\"] .chapter-paragraphs sup.fn-ref:not(:focus-within)|margin|-1px", "visually hidden"],
-  [".desk-lit[data-vn=\"off\"] .desk-lit__heading:not(:focus-within)|margin|-1px", "visually hidden"],
+  [".desk-lit[data-vn=\"off\"] .desk-lit__heading:not(.desk-lit__heading--book):not(:focus-within), .desk-lit[data-vn=\"off\"] .desk-lit__heading-number|margin|-1px", "visually hidden"],
   [".footnotes > li.desk-fn > .desk-fn-pills|padding-right|14px", "PILL_OFFSET (desk-footnote-pills.mjs) restates it, and the text-width line fits between Pin and the text (E83)"],
   // Optical alignment of a glyph with the text beside it.
   [".desk-item__glyph|margin-top|0.2em", "optical: aligns the icon with the first line"],

@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { settle, resetDom } from "./helpers/browser-env.mjs";
 
-const { CLICK_SLOP, clickOrDrag, lineLimit, lineMenuPlace, toggleLineMenu } = await import(
+const { CLICK_SLOP, clickOrDrag, lineLimit, lineMenuPlace, openWidthsMenu, toggleLineMenu } = await import(
   "../src/scripts/desk/line-menu.js"
 );
 
@@ -175,6 +175,68 @@ test("the menu: Escape closes it back to the line; a second click on the line cl
   assert.ok(again.menu.isConnected);
   assert.equal(toggleLineMenu(h, opts), null, "toggling an open menu closes it");
   assert.equal(again.menu.isConnected, false);
+});
+
+test("Column widths…: some lines' steps in one menu under a button, each line at its own end (Q436)", async () => {
+  resetDom();
+  const opener = document.createElement("button");
+  opener.setAttribute("aria-controls", "itsOwnMenu");
+  document.body.append(opener);
+  const text = line();
+  const book = line();
+  values(text, 75);
+  values(book, 300, 280, 600);
+  const steps = [];
+  let resets = 0;
+  const open = () =>
+    openWidthsMenu(opener, {
+      label: "Column widths",
+      lines: [
+        { line: text, more: "Wider text", less: "Narrower text", step: (dir) => steps.push(["text", dir]) },
+        {
+          line: book,
+          more: "Wider Notebook",
+          less: "Narrower Notebook",
+          step: (dir) => {
+            steps.push(["book", dir]);
+            values(book, 280, 280, 600);
+            book.setAttribute("aria-valuetext", "Notebook 280 pixels wide");
+          },
+        },
+      ],
+      reset: { label: "Reset widths", run: () => resets++ },
+    });
+  const { menu } = open();
+  assert.equal(menu.getAttribute("aria-label"), "Column widths");
+  assert.deepEqual(
+    [...menu.children].filter((n) => n.matches('[role="menuitem"], [role="separator"]')).map((n) => n.querySelector(".desk-title__label")?.textContent ?? "—"),
+    ["Wider text", "Narrower text", "—", "Wider Notebook", "Narrower Notebook", "—", "Reset widths"],
+  );
+  const items = [...menu.querySelectorAll('[role="menuitem"]')];
+  assert.deepEqual(items.map((b) => b.getAttribute("aria-disabled")), ["true", null, null, null, null], "the text is as wide as it goes");
+  assert.ok(document.activeElement === items[1], "focus on the first step there is");
+  items[1].click();
+  items[3].click();
+  assert.deepEqual(steps, [["text", -1], ["book", -1]]);
+  await settle(5);
+  await settle(5);
+  assert.deepEqual(items.map((b) => b.getAttribute("aria-disabled")), ["true", null, null, "true", null], "the Notebook is as narrow as it goes");
+  await settle(80);
+  assert.equal(document.getElementById("deskLineSaid").textContent, "Notebook 280 pixels wide", "the line that moved is said");
+  assert.equal(opener.getAttribute("aria-controls"), "itsOwnMenu", "the button's own menu is its own");
+
+  items[4].click();
+  assert.equal(resets, 1);
+  assert.equal(menu.isConnected, false);
+  assert.ok(document.activeElement === opener, "focus goes back to the button");
+
+  // Opened again while open, there is one; a press on the button puts it away.
+  const first = open();
+  const second = open();
+  assert.equal(first.menu.isConnected, false);
+  assert.ok(second.menu.isConnected);
+  pointer(opener, "pointerdown", 5, 5);
+  assert.equal(second.menu.isConnected, false);
 });
 
 // The Greek tab, driven: Enter on its line opens the menu, the steps move the

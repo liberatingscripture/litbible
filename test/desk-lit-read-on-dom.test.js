@@ -248,6 +248,8 @@ test("a chapter that didn't load says so with Try again, and nothing loads past 
   await until(() => asked("/mark-2"), "Mark 2 again");
   answer("/mark-2");
   await until(() => t.chapter("mark 2"), "Mark 2 drawn");
+  assert.equal(t.chapter("mark 2").querySelector(".desk-lit__heading--book, .desk-lit__heading-number"), null, "no new book (Q424)");
+  assert.ok(t.chapter("mark 1").querySelector(".desk-lit__heading--book"));
   assert.equal(t.$(".desk-lit__chapter--failed"), null, "the failure is gone");
   assert.equal(document.activeElement?.id, `${t.id}-mark-2-heading`, "focus on the chapter it brought");
   t.done();
@@ -263,6 +265,14 @@ test("one book reads on into the next, down and up, and a move to a chapter besi
   await until(() => t.chapter("revelation 1"), "Revelation 1 below Jude");
   assert.deepEqual(t.headings().slice(0, 2), ["Jude 1", "Revelation 1"]);
   assert.equal(t.told.length, 0, "nothing told until the reader scrolls");
+
+  // A book's first heading stands with the numbers off, its number alone
+  // hidden (Q424); the next chapter's is hidden whole, as ever.
+  const named = t.chapter("revelation 1").querySelector(".read-on__heading");
+  assert.ok(t.chapter("revelation 1").classList.contains("desk-lit__chapter--book"));
+  assert.ok(named.classList.contains("desk-lit__heading--book"));
+  assert.deepEqual([...named.childNodes].map((node) => node.textContent), ["Revelation", " 1"]);
+  assert.equal(named.lastChild.className, "desk-lit__heading-number");
 
   // Scrolling up from a book's start brings the book before's last chapter,
   // the line being read held.

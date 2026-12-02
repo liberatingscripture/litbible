@@ -558,10 +558,12 @@ and the layout, is in `src/scripts/desk/CLAUDE.md`.
   sheets newest first, then "Your templates" as a group of it. A plain
   press, or Enter, opens a row; Ctrl (⌘), Shift, Space, and Ctrl+A choose.
   While any are chosen, the head row's "Import sheet file" and "New
-  sheet…" give their place to `choiceBar`'s "N chosen," Duplicate (one
-  sheet), Add to collection… (sheets alone: `openAddRecords`), Delete…, and
-  Clear, an unavailable one `aria-disabled` with its reason described and
-  said when pressed. Delete… asks just above the rows (`askDelete`, over
+  sheet…" give their place to `choiceBar`'s "N chosen" (with "· Ctrl or
+  Shift adds more" while one is, for the eye, where it adds no line to the
+  row, which is as tall with the one as with the other; Q437), Duplicate (one
+  sheet), Add to collection… (sheets alone: `openAddRecords`), Delete…,
+  Choose all (gone once every row is chosen), and Clear, an unavailable one
+  `aria-disabled` with its reason described and said when pressed. Delete… asks just above the rows (`askDelete`, over
   `openAskInPlace`), Cancel first, and deletes them all in one
   `store.change`, focus then going to the row `focusAfter` names, else
   "New sheet…"; a failed write keeps the question. The choice lives in the

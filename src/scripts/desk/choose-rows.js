@@ -26,16 +26,18 @@
 // `choiceBar` is what the lists of sheets and collections show at the end of
 // their head row while rows are chosen, as the Notebook's row shows its
 // commands: "3 chosen," each command (unavailable with its reason where it
-// can't act, as the kit's are), and Clear. `askDelete` is their Delete…,
-// asked in place and written in one change, as the Notebook's is.
+// can't act, as the kit's are), Choose all, and Clear, with "· Ctrl or Shift
+// adds more" after the count while one row is chosen (Q437), where those
+// words add no line to the row. `askDelete` is their Delete…, asked in place
+// and written in one change, as the Notebook's is.
 
-import { NOTHING, chooseAll, chooseRow, chosenWords, keepChosen } from "../../lib/desk-choose.mjs";
+import { NOTHING, addsMoreWords, chooseAll, chooseRow, chosenWords, keepChosen } from "../../lib/desk-choose.mjs";
 import { DELETE_FAILED } from "../../lib/desk-list-choice.mjs";
 import { planDelete, planWrite } from "../../lib/desk-store-core.mjs";
 import { openAskInPlace } from "./ask-in-place.js";
 import { make, setWords } from "./dom.js";
 import { undoEntry } from "./history.js";
-import { showUndo } from "./undo-bar.js";
+import { showUndo, undoModifier } from "./undo-bar.js";
 import { setTip } from "../tip.js";
 
 const OPTION = '[role="option"]';
@@ -54,7 +56,7 @@ const rowIn = (e) => (e.target instanceof Element ? e.target.closest(OPTION) : n
  *   which returns true when it acted, else the press chooses the row alone;
  *   `choice` is a choice to start from (one kept over a list drawn again).
  * @returns {{ readonly choice: { chosen: string[], anchor: string | null },
- *   setOrder: (order: string[]) => void, draw: () => void, clear: () => void,
+ *   setOrder: (order: string[]) => void, draw: () => void, all: () => void, clear: () => void,
  *   focusRow: (key: string) => void, refocus: () => void, focused: () => string | null }}
  *   `setOrder` takes the keys that can be chosen, in the list's order, keeping
  *   what is still chosen; `draw` shows the choice; `refocus` puts focus on the
@@ -100,6 +102,11 @@ export function chooseRows({ list, onChange = () => {}, plain = null, choice: st
     focusAt = key;
     tabStop(node);
     node.focus();
+  }
+
+  function all() {
+    choice = chooseAll(choice, order);
+    draw();
   }
 
   function clear() {
@@ -164,8 +171,7 @@ export function chooseRows({ list, onChange = () => {}, plain = null, choice: st
       plainPress(node, e);
     } else if ((e.key === "a" || e.key === "A") && add) {
       e.preventDefault();
-      choice = chooseAll(choice, order);
-      draw();
+      all();
     } else if (e.key === "Escape" && choice.chosen.length) {
       e.preventDefault();
       e.stopPropagation();
@@ -182,6 +188,7 @@ export function chooseRows({ list, onChange = () => {}, plain = null, choice: st
       choice = keepChosen(choice, order);
     },
     draw,
+    all,
     clear,
     focusRow,
     refocus() {
@@ -192,25 +199,31 @@ export function chooseRows({ list, onChange = () => {}, plain = null, choice: st
 }
 
 /**
- * The head row's part while rows are chosen: "3 chosen," the commands, and
- * Clear. Hidden while nothing is; its live region (`live`), which the list
- * keeps in the page however the bar shows, says the count as it changes.
+ * The head row's part while rows are chosen: "3 chosen," the commands, Choose
+ * all, and Clear. Hidden while nothing is; its live region (`live`), which the
+ * list keeps in the page however the bar shows, says the count as it changes.
  *
  * @param {{ id: string, commands: readonly { key: string, label: string, popup?: string }[],
- *   onRun: (key: string, button: HTMLButtonElement) => void, onClear: () => void,
+ *   onRun: (key: string, button: HTMLButtonElement) => void, onAll: () => void, onClear: () => void,
  *   keys?: ((name: string) => string) | null }} options
  *   `id` names the commands' hidden reasons, one per list; `onRun` runs a
  *   command that can act (one that can't says its reason instead); `keys`
- *   gives each button a focus key (`choice-<key>`, `choice-clear`), for a
- *   list drawn again at every change, which puts focus back by its key.
- * @returns {{ el: HTMLElement, live: HTMLElement, draw: (states: { key: string, ok: boolean, reason: string | null }[], n: number) => void,
+ *   gives each button a focus key (`choice-<key>`, `choice-all`,
+ *   `choice-clear`), for a list drawn again at every change, which puts focus
+ *   back by its key.
+ * @returns {{ el: HTMLElement, live: HTMLElement,
+ *   draw: (states: { key: string, ok: boolean, reason: string | null }[], n: number, all: number) => void,
  *   button: (key: string) => HTMLButtonElement | undefined }}
+ *   `draw` takes how many are chosen and how many could be: Choose all is
+ *   gone once they are the same.
  */
-export function choiceBar({ id, commands, onRun, onClear, keys = null }) {
+export function choiceBar({ id, commands, onRun, onAll, onClear, keys = null }) {
   const el = make("div", "desk-choice");
   el.hidden = true;
   const count = make("span", "desk-choice__count");
   count.setAttribute("aria-hidden", "true"); // the live region says it
+  const adds = make("span", "desk-choice__adds", addsMoreWords(undoModifier()));
+  adds.setAttribute("aria-hidden", "true");
   const live = make("span", "sr-only");
   live.setAttribute("aria-live", "polite");
   const reasons = make("span", "sr-only");
@@ -236,16 +249,37 @@ export function choiceBar({ id, commands, onRun, onClear, keys = null }) {
     });
     byKey.set(c.key, b);
   }
+  const every = make("button", "kit-btn kit-btn--plain desk-choice__all", "Choose all");
   const clear = make("button", "kit-btn kit-btn--plain desk-choice__clear", "Clear");
-  clear.type = "button";
-  if (keys) clear.dataset.focusKey = keys("choice-clear");
-  clear.addEventListener("click", () => onClear());
-  el.append(count, ...byKey.values(), clear, reasons);
+  for (const [b, name, act] of [[every, "choice-all", onAll], [clear, "choice-clear", onClear]]) {
+    b.type = "button";
+    if (keys) b.dataset.focusKey = keys(name);
+    b.addEventListener("click", () => act());
+  }
+  el.append(count, adds, ...byKey.values(), every, clear, reasons);
 
-  /** Show `n` chosen and each command's state. */
-  function draw(next, n) {
+  // The words after the count show while one row is chosen, where the row is
+  // no taller with them than without, at every width the pane takes.
+  let one = false;
+  let watch = null;
+  function fitAdds() {
+    adds.hidden = !one;
+    if (!one) return;
+    const tall = el.offsetHeight;
+    adds.hidden = true;
+    if (el.offsetHeight === tall) adds.hidden = false;
+  }
+
+  /** Show `n` chosen, of `all` there are, and each command's state. */
+  function draw(next, n, all) {
     states = next;
+    one = n === 1;
     if (el.hidden !== (n === 0)) el.hidden = n === 0;
+    if (every.hidden !== n >= all) every.hidden = n >= all;
+    if (!watch && el.parentElement && typeof ResizeObserver === "function") {
+      watch = new ResizeObserver(fitAdds);
+      watch.observe(el.parentElement);
+    }
     setWords(count, n ? chosenWords(n) : "");
     setWords(live, n ? chosenWords(n) : "");
     for (const s of states) {
@@ -263,6 +297,7 @@ export function choiceBar({ id, commands, onRun, onClear, keys = null }) {
         setTip(b, s.reason ?? "");
       }
     }
+    fitAdds();
   }
 
   return { el, live, draw, button: (key) => byKey.get(key) };

@@ -54,7 +54,7 @@ import {
 } from "../../lib/desk-margin.mjs";
 import { clampSplit } from "../../lib/desk-greek-split.mjs";
 import { keepReadingPlace } from "../keep-reading-place.js";
-import { closeLineMenu, wireLine } from "./line-menu.js";
+import { closeLineMenu, openWidthsMenu, wireLine } from "./line-menu.js";
 
 const MEASURE_KEY = "lit-desk-measure";
 const WIDTH_KEY = "lit-desk-width";
@@ -436,5 +436,18 @@ export function createWidths({ column, panel, onChange }) {
     closeLineMenu(bookEdge);
   }
 
-  return { layout, placeHandles, hideHandles };
+  return {
+    layout,
+    placeHandles,
+    hideHandles,
+    /** Whether the lines are there to move. */
+    shown: () => !gutters.hidden,
+    /** Both lines' steps in one menu, under the button that asked (Q436). */
+    openMenu: (opener) =>
+      openWidthsMenu(opener, {
+        label: "Column widths",
+        lines: [{ line: textEdge, ...menuFor("text") }, { line: bookEdge, ...menuFor("book") }],
+        reset: menuFor("text").reset,
+      }),
+  };
 }

@@ -59,7 +59,8 @@
 // - **The sidebar** (sidebar.js): Study's places, the open one marked,
 //   Scripture with the followed passage, and its foot (New…, Help, the
 //   stage, the foot line); a plain press on a place opens it here
-//   (`onPlace`). Folded or open is kept in the state (`setFolded`).
+//   (`onPlace`). Folded or open is kept in the state (`setFolded`); in a
+//   window too narrow for it and a pane it starts folded (`fitSidebar`).
 // - **Print…** is in a LIT tab's More (SD-11): the Print menu
 //   (print-menu.js), its picker at that tab's chapter, hanging under More.
 // - **Each pane is one row of tabs** (study-tabs.js). More opens something in
@@ -80,9 +81,10 @@
 //   "Read its Greek" show the Footnotes or Greek tab beside the LIT tab that
 //   asked (`showBeside`).
 // - **Notebook, This verse, Footnotes, and Greek follow the LIT tab the reader
-//   last moved in**, unless "Follow reading" is off, which pins the tab to
-//   its passage (`pin.at`). They lead back too: a picker, This verse's
-//   Previous and Next, a footnote's verse, the Greek's scrolling.
+//   last moved in**, or the one they made the lead (Q198; lit-lead.js),
+//   unless "Follow reading" is off, which pins the tab to its passage
+//   (`pin.at`). They lead back too: a picker, This verse's Previous and Next,
+//   a footnote's verse, the Greek's scrolling.
 // - **A bookmark that moves as the reader reads follows Scripture's LIT tab
 //   the others follow** (E28, E153; desk-lead.js), as Continue reading does:
 //   the opening place and the tour report nothing, and a LIT tab beside the
@@ -102,6 +104,7 @@ import { sheetName } from "../../lib/desk-sheet-passages.mjs";
 import {
   FOLLOWERS,
   LISTS,
+  MIN_WIDTH,
   STATE_KEY,
   arrive,
   bringForward,
@@ -118,6 +121,7 @@ import {
   goTo,
   goToBeside,
   isFollowing,
+  isLead,
   kindAllowed,
   largestFit,
   leadLit,
@@ -144,6 +148,7 @@ import {
   setLitAt,
   setPinnedAt,
   setPlacePassage,
+  setLead,
   setTabMark,
   setTabQuery,
   setTabRecord,
@@ -497,14 +502,28 @@ async function start() {
 
   // ---- Study's frame (Phase 9c) ----
 
+  // A window too narrow for the open sidebar and one pane (`fitSidebar`,
+  // below): the sidebar starts folded there, and the reader opens it for as
+  // long as the window stays so narrow. The choice kept is a wider window's.
+  let narrow = false;
+  let openedNarrow = false;
+  const folded = () => (narrow ? !openedNarrow : Boolean(state.folded));
+
   // The title row (title-row.js): "Fold sidebar," the line, the pane count,
   // and Full screen. Folding is kept in the state, so it is remembered.
   const titleRow = createTitleRow({
     count,
-    folded: Boolean(state.folded),
+    folded: folded(),
     announce,
     // Its pressed state says folded or open; nothing else needs saying.
-    onFold: (on) => commit(setFolded(state, on)),
+    onFold: (on) => {
+      if (!narrow) {
+        commit(setFolded(state, on));
+        return;
+      }
+      openedNarrow = !on;
+      drawFrame();
+    },
   });
   // The sidebar (sidebar.js): Study's places and its foot. A plain press on
   // a place opens it here, focus going to it (Scripture's working pane, or
@@ -512,7 +531,7 @@ async function start() {
   // when it is pressed, since that is made later.
   const sidebar = createSidebar({
     store,
-    folded: Boolean(state.folded),
+    folded: folded(),
     startTour: () => tour?.start(),
     onPlace: (ref) => goToPlace(ref, { focus: true }),
     onNew: (kind) => newRecord(kind),
@@ -619,7 +638,11 @@ async function start() {
       index: j,
       label: paneLabel(j, n),
       working: drawn.working === j,
-      tabs: dp.tabs.map((t) => ({ id: t.id, kind: t.kind, name: tabName(t), follows: FOLLOWERS.includes(t.kind) ? !t.pin : null })),
+      tabs: dp.tabs.map((t) => ({
+        id: t.id, kind: t.kind, name: tabName(t),
+        follows: FOLLOWERS.includes(t.kind) ? !t.pin : null,
+        lead: t.kind === "lit" && isLead(cur(), t.id) === true,
+      })),
       open: dp.open,
       keys: keysFor(dp.tabs.find((t) => t.id === dp.open)),
       offer: offerFor(kind),
@@ -672,9 +695,18 @@ async function start() {
         follow: (id, on) => followIt(id, on),
         drag: (e, id) => dragIt(e, id, uis.indexOf(ui)),
         more: (id) => moreLines(id),
+        canSetWidths: () => Boolean(lineBeside(ui)),
+        openWidths: (opener) => lineBeside(ui)?.openFrom(opener),
       },
     });
     return ui;
+  }
+
+  /** The line that sets a pane's width: the one at its right, or the last pane's at its left; none with one column. */
+  function lineBeside(ui) {
+    const cols = columnEls();
+    const col = cols.indexOf(ui.el);
+    return (col === cols.length - 1 ? lines[col - 1] : lines[col]) ?? null;
   }
 
   /**
@@ -697,8 +729,9 @@ async function start() {
     const at = formatPassage(passageFor(id));
     if (!at) return;
     commitJump(openInScripture(state, { kind: "lit", at }), null);
-    const lead = leadLit(state.scripture);
-    if (lead) uis[drawnPaneOf(lead.id)]?.focusTab(lead.id);
+    // The tab it opened in, the one last moved in now: not always the one the others follow (Q198).
+    const { lit } = state.scripture;
+    if (lit) uis[drawnPaneOf(lit)]?.focusTab(lit);
   }
 
   function makeLine(i) {
@@ -777,6 +810,8 @@ async function start() {
       // What a LIT tab's text shows is its own (E108), kept with it.
       getHide: () => tabHides(tabNow()),
       setMark: (mark, on) => commit(setTabMark(state, place, id, mark, on)),
+      // "Lead" at the end of a LIT tab's bar (Q198).
+      setLead: (on) => makeLead(id, on),
       // A Search tab's question and the tab of results chosen in it (Q211),
       // kept with it, so a reload runs the search again.
       getSearch: () => tabNow()?.query ?? null,
@@ -867,10 +902,9 @@ async function start() {
 
   /** The title row and the sidebar as the state has them: folded or open, the place open, and Scripture's passage ("Luke 3"). */
   function drawFrame() {
-    const folded = Boolean(state.folded);
-    titleRow.setFolded(folded);
+    titleRow.setFolded(folded());
     const at = parsePassage(followedPassage(state.scripture) ?? reading) ?? startingPassage(null);
-    sidebar.update({ folded, passage: passageLabel({ ...at, verse: null }), open: state.open });
+    sidebar.update({ folded: folded(), passage: passageLabel({ ...at, verse: null }), open: state.open });
   }
 
   let lineKey = "";
@@ -1078,9 +1112,10 @@ async function start() {
 
   /**
    * Give each tab that shows its passage, when it has changed, and each LIT
-   * tab the marks its text hides. A tab behind another catches up when it
-   * comes forward, a jump meanwhile kept for it. A LIT tab never saved with
-   * a place of its own keeps where it opened, as every LIT tab keeps its own.
+   * tab the marks its text hides and whether it is the lead. A tab behind
+   * another catches up when it comes forward, a jump meanwhile kept for it. A
+   * LIT tab never saved with a place of its own keeps where it opened, as
+   * every LIT tab keeps its own.
    * The own pane (the Notebook's Notes) is told the passage the LIT tab
    * beside it shows, whose chapter's rows it marks.
    */
@@ -1097,7 +1132,10 @@ async function start() {
     for (const { tab } of tabsOf(place)) {
       const rec = recs.get(tab.id);
       if (!rec?.inst) continue;
-      if (tab.kind === "lit") rec.inst.setMarks?.(tabHides(tab));
+      if (tab.kind === "lit") {
+        rec.inst.setMarks?.(tabHides(tab));
+        rec.inst.setLead?.(isLead(place, tab.id));
+      }
       if (!rec.inst.setPassage) continue;
       if (jumping.has(tab.id)) rec.jump = true;
       if (rec.box.hidden || !rec.box.isConnected || (tab.kind === "lit" && !tab.at)) continue;
@@ -1297,6 +1335,14 @@ async function start() {
     announce(on ? `${tabName(tab)} follows your reading again.` : `${tabName(tab)} stays at ${passageLabel(passageFor(id))}.`);
   }
 
+  /** "Lead" on a LIT tab (Q198): the tabs that follow keep to it, or to the LIT tab last used again. */
+  function makeLead(id, on) {
+    const tab = findTab(cur(), id)?.tab;
+    if (!tab) return;
+    commit(setLead(state, here(), id, on));
+    announce(on ? `The other tabs follow ${tabName(tab)}.` : "The other tabs follow the LIT tab last used.");
+  }
+
   /** Dragging a tab onto another pane (SD-32, SD-61; pane-move.js). */
   function dragIt(e, id, j) {
     const n = drawn.panes.length;
@@ -1437,9 +1483,11 @@ async function start() {
    * A run of drafts' line in a LIT tab ("Read its Greek," WB-32): the Greek
    * tab that follows, else a new one, shown beside that LIT tab at the
    * chapter, which the LIT tab names as where its reader is without moving
-   * (the reader is at the entry whose line was pressed). In a place that
-   * shows no Greek (a sheet, a collection), Scripture's LIT tab goes to the
-   * chapter and its Greek tab shows beside it.
+   * (the reader is at the entry whose line was pressed). Where another LIT
+   * tab is the lead, the Greek tab that follows shows that one's chapter, so
+   * this asks for one at its own (`tabFor`). In a place that shows no Greek
+   * (a sheet, a collection), Scripture's LIT tab goes to the chapter and its
+   * Greek tab shows beside it.
    */
   function openDraftGreek(passage, litId) {
     const at = formatPassage({ ...passage, verse: null });
@@ -1457,7 +1505,7 @@ async function start() {
       return;
     }
     if (cur().lit !== litId || !sameChapter(passageFor(litId), passage)) setPassageOf(litId, { ...passage, verse: null });
-    const greek = greekTab(state, here());
+    const greek = leadLit(cur())?.id === litId ? greekTab(state, here()) : tabFor("greek", { ...passage, verse: null });
     if (!greek.found) return;
     commit(showBeside(greek.next, here(), greek.found, litId, besideRoom(getPlace(greek.next))));
     said();
@@ -1500,31 +1548,34 @@ async function start() {
   });
 
   /**
-   * A tab of `kind` showing `passage`'s chapter, for what This verse or a
-   * collection asks for: the one that follows first, which comes forward; with
-   * none, one opens in the working pane, following, or pinned to the verse
-   * where its chapter isn't the one the others follow (a pinned This verse, a
-   * collection's row). Its id, or null where the place holds no such tab.
+   * A tab of `kind` showing `passage`'s chapter: the one that follows first
+   * (`next` is the state as it is); with none, `next` has one opened in the
+   * working pane, following, or pinned to the verse where its chapter isn't
+   * the one the others follow (a pinned This verse, a collection's row). Its
+   * id is `found`, null where the place holds no such tab.
    */
-  function tabAt(kind, passage) {
+  function tabFor(kind, passage) {
     const p = cur();
     const ref = here();
-    if (!kindAllowed(ref.kind, kind)) return null;
+    if (!kindAllowed(ref.kind, kind)) return { next: state, found: null };
     const all = tabsOf(p).filter((x) => x.tab.kind === kind && sameChapter(passageFor(x.tab.id), passage));
-    let id = (all.find((x) => isFollowing(x.tab)) ?? all[0])?.tab.id ?? null;
-    if (id) {
-      commit(bringForward(state, ref, id));
-      return id;
-    }
+    const open = (all.find((x) => isFollowing(x.tab)) ?? all[0])?.tab.id ?? null;
+    if (open) return { next: state, found: open };
     const before = new Set(tabsOf(p).map((x) => x.tab.id));
     let next = openThing(state, ref, { kind }, { fresh: true });
-    id = tabsOf(getPlace(next)).find((x) => !before.has(x.tab.id))?.tab.id ?? null;
-    if (!id) return null;
-    if (!sameChapter(parsePassage(followedPassage(getPlace(next)) ?? reading), passage)) {
-      next = setPinnedAt(setFollowing(next, ref, id, false), ref, id, formatPassage(passage));
+    const found = tabsOf(getPlace(next)).find((x) => !before.has(x.tab.id))?.tab.id ?? null;
+    if (found && !sameChapter(parsePassage(followedPassage(getPlace(next)) ?? reading), passage)) {
+      next = setPinnedAt(setFollowing(next, ref, found, false), ref, found, formatPassage(passage));
     }
-    commit(next);
-    return id;
+    return { next, found };
+  }
+
+  /** That tab, for what This verse or a collection asks for, brought forward: its id, or null. */
+  function tabAt(kind, passage) {
+    const { next, found } = tabFor(kind, passage);
+    if (!found) return null;
+    commit(next === state ? bringForward(state, here(), found) : next);
+    return found;
   }
 
   /** A word in This verse's Greek: chosen in the Greek tab showing its chapter (`tabAt`). */
@@ -1867,7 +1918,8 @@ async function start() {
   // header shows, their foot is below the window, and scrolling on to the
   // footer takes their top up under the row. Each pane keeps
   // its own scrolling, so the page scrolls from the header, the title row,
-  // the sidebar (BVJ, 2026-12-01), the keyboard, or the scrollbar. It was a
+  // the sidebar (BVJ, 2026-12-01), a pane with nothing to scroll (Q423;
+  // scroll-fade.js), the keyboard, or the scrollbar. It was a
   // gutter short of the window, growing as the header scrolled away (BVJ,
   // 2026-10-21 and 2026-10-22), until the panes became lines meeting the
   // row's and the footer's.
@@ -1877,6 +1929,23 @@ async function start() {
     if (body.style.height !== height) body.style.height = height;
   }
   window.addEventListener("resize", fitHeight);
+
+  // The sidebar starts folded wherever a pane beside it would be under the
+  // least a pane can be (Q448; BVJ, 2026-12-02): a window under about 530px,
+  // mostly a wide one zoomed in a long way. Focus on a line that folding
+  // hides goes to "Fold sidebar," which brings the line back.
+  function fitSidebar() {
+    const room = body.clientWidth;
+    if (!room) return;
+    const now = room - sidebar.openWidth() < MIN_WIDTH;
+    if (now === narrow) return;
+    narrow = now;
+    openedNarrow = false;
+    const had = sidebar.el.contains(document.activeElement) ? document.activeElement : null;
+    drawFrame();
+    if (had && !had.getClientRects().length) titleRow.foldButton.focus({ preventScroll: true });
+  }
+  window.addEventListener("resize", fitSidebar);
   // The row's height moves with its fonts loading, or a line that wraps.
   if (typeof ResizeObserver === "function") new ResizeObserver(fitHeight).observe(titleRow.el);
   // A new width can change how many panes fit and how wide each is.
@@ -1896,6 +1965,7 @@ async function start() {
   // again in a More that is open.
   document.addEventListener(SETTINGS_EVENT, () => { for (const ui of uis) ui.refreshMenus(); });
 
+  fitSidebar();
   fitHeight();
   draw();
   // Kept as it opened: a state read from an older shape is written in this

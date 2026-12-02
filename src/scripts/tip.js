@@ -14,8 +14,9 @@
 // empty one also stops an ancestor's title showing). The
 // words are for the eye: the control's accessible name already says what it
 // does, so the tooltip is `aria-hidden`. Keep the name and the tip in step;
-// a tip may add the state in words ("Pin footnote a (pinned)"), never
-// something a screen reader needs and doesn't get.
+// a pressed toggle's tip may name the press to come ("Unpin footnote a" on
+// the pressed "Pin footnote a"), never something a screen reader needs and
+// doesn't get.
 //
 // A finger gets no tooltip (there is no hover, and a tap is the press).
 // Listeners go on the document once, the first time a tip is set, so a page

@@ -397,20 +397,55 @@ test("the chapter the LIT tab beside shows is marked, and the mark follows it", 
   assert.deepEqual(here(), ["John 1"], "a redraw keeps the mark");
 });
 
-test("More holds Print…, and while rows are chosen the release note and Clear choice", async () => {
+test("More holds Choose all and Print…, and while rows are chosen the release note and Clear choice", async () => {
   const { el } = await openList();
   const more = el.querySelector(".desk-nb__more");
   click(more);
-  assert.deepEqual([...menuOf(more).querySelectorAll('[role="menuitem"]')].map((l) => l.textContent), ["Print…"]);
+  assert.deepEqual([...menuOf(more).querySelectorAll('[role="menuitem"]')].map((l) => l.textContent), ["Choose all", "Print…"]);
   click(more);
   assert.equal(more.getAttribute("aria-expanded"), "false", "a second press closes it");
   click(rowEl(el, "n1"));
   click(more);
   const lines = [...menuOf(more).querySelectorAll('[role="menuitem"]')];
-  assert.deepEqual(lines.map((l) => l.textContent), ["Open release note", "Clear choice", "Print…"]);
-  click(lines[1]);
+  assert.deepEqual(lines.map((l) => l.textContent), ["Open release note", "Choose all", "Clear choice", "Print…"]);
+  click(lines[2]);
   assert.deepEqual(chosen(el), []);
-  assert.equal(document.activeElement, more);
+  assert.ok(document.activeElement === more);
+  // Choose all (Q437), then nothing left to choose.
+  click(more);
+  click(menuOf(more).querySelector('[role="menuitem"]'));
+  const every = [...el.querySelectorAll('[role="option"]')].map((r) => r.dataset.id);
+  assert.deepEqual(chosen(el), every);
+  assert.equal(countText(el), `${every.length} chosen`);
+  assert.ok(document.activeElement === more);
+  click(more);
+  assert.deepEqual([...menuOf(more).querySelectorAll('[role="menuitem"]')].map((l) => l.textContent), ["Clear choice", "Print…"]);
+  click(more);
+});
+
+test("while exactly one row is chosen the count says more can be, for the eye alone, and first to give way (Q437)", async () => {
+  const { el } = await openList();
+  const adds = el.querySelector(".desk-nb__adds");
+  assert.equal(adds.hidden, true, "nothing at rest");
+  click(rowEl(el, "n1"));
+  assert.equal(adds.hidden, false);
+  assert.equal(adds.textContent, "· Ctrl or Shift adds more");
+  assert.equal(adds.getAttribute("aria-hidden"), "true");
+  assert.equal(countText(el), "1 chosen", "the count itself is said without it");
+  assert.ok(el.querySelector(".desk-nb__count").nextElementSibling === adds);
+  const two = [...el.querySelectorAll('[role="option"]')].find((r) => r.dataset.id !== "n1");
+  click(two, { ctrlKey: true });
+  assert.equal(adds.hidden, true, "gone once two are");
+  // A row too narrow for them all: the words go before the count does.
+  click(two, { ctrlKey: true });
+  assert.equal(adds.hidden, false);
+  const head = el.querySelector(".desk-nb__head");
+  Object.defineProperty(head, "clientWidth", { configurable: true, get: () => 600 });
+  for (const [prop, px] of [["scrollWidth", 170], ["clientWidth", 120]]) Object.defineProperty(adds, prop, { configurable: true, get: () => px });
+  click(two, { ctrlKey: true });
+  click(two, { ctrlKey: true });
+  assert.equal(adds.hidden, true);
+  assert.equal(el.querySelector(".desk-nb__count").classList.contains("sr-only"), false);
 });
 
 test("an empty notebook says how to start one and shows no filters; a browser that keeps none says why", async () => {

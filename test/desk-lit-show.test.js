@@ -354,7 +354,8 @@ test("a tab's text follows its tab's switches, never the chapter pages' (the sty
     '.desk-lit[data-fn="off"] .chapter-paragraphs sup.fn-ref:not(:focus-within)',
     '.desk-lit[data-vn="off"] .chapter-paragraphs sup.vn:not(:focus-visible) + .vn-gap',
     '.desk-lit[data-terms="off"] .chapter-paragraphs .term',
-    '.desk-lit[data-vn="off"] .desk-lit__heading',
+    '.desk-lit[data-vn="off"] .desk-lit__heading:not(.desk-lit__heading--book)',
+    '.desk-lit[data-vn="off"] .desk-lit__heading-number',
   ]) assert.ok(desk.includes(sel), sel);
   assert.doesNotMatch(desk, /html\[data-(?:vn|fn|terms)=/, "nothing in the desk's stylesheet reads the page's switches");
   // And the tab marks each chapter's text as its own.

@@ -376,6 +376,7 @@ export function createPanel({ store, storeError, onEdit = null, onAddNote = null
           },
         }
       : null,
+    widths: { can: () => rail.canSetWidths(), open: (opener) => rail.openWidths(opener) },
     onTour: () => requestTour(),
     beside: panel,
   });

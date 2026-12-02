@@ -358,7 +358,7 @@ the pane's id as `idSuffix`, and keeps what only a pane has:
   plain press, or Enter, opens a collection; Ctrl (⌘), Shift, Space, and
   Ctrl+A choose, and Escape clears. While any are chosen, the head row's
   "New collection…" gives its place to `choiceBar`'s "N chosen," Delete…,
-  and Clear (`desk-list-choice.mjs`), and Delete… asks just above the rows
+  Choose all, and Clear (`desk-list-choice.mjs`; Q437), and Delete… asks just above the rows
   (`askDelete`), Cancel first, then deletes them all in one `store.change`
   with the undo bar, focus going to the row `focusAfter` names, else "New
   collection…". **The choice lives in `listState.choice`**, since the pane

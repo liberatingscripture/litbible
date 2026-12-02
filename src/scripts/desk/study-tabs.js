@@ -11,14 +11,18 @@
 //   kit draws both: `.kit-tabs--away` in kit.css).
 // - **A tab's × shows on hover or focus only.** Delete closes the tab with
 //   focus, and More's Close does the same.
+// - **The LIT tab made the lead**, which the others follow, carries its icon
+//   before its name (Q198), while there is another LIT tab to tell it from.
 // - **Tabs that don't fit fold into "2 more"** with its menu, the open tab
 //   always shown (`foldTabs`, desk-study.mjs).
 // - **More** holds "Open in this pane" and its list (grouped: Scripture,
 //   Yours, and Search on its own line), "Move this tab to" Left, Middle, or
-//   Right (the keyboard's way to move a tab; dragging is pane-move.js), what
-//   the open tab adds (`on.more`: the LIT tab's View switches, "Open on its
-//   page," and Print…, Q216), the "Follow reading" switch on a tab that
-//   follows, and Close. Its button is named for the tours (`data-tour`).
+//   Right (the keyboard's way to move a tab; dragging is pane-move.js),
+//   "Column widths…" (the steps of the line beside the pane, where there is
+//   one: nothing at rest says a width can be set; Q436), what the open tab
+//   adds (`on.more`: the LIT tab's View switches, "Open on its page," and
+//   Print…, Q216), the "Follow reading" switch on a tab that follows, and
+//   Close. Its button is named for the tours (`data-tour`).
 // - **A pane with no tabs shows the list whole** under "This pane is empty."
 //
 // It only draws and hears: desk-page.js owns the model (desk-study.mjs),
@@ -235,10 +239,11 @@ const usable = (b) => b.getAttribute("aria-disabled") !== "true";
  *   update: (view: object) => void, fold: () => void, openMore: () => void,
  *   closeMenus: (o?: { refocus?: boolean }) => void, refreshMenus: () => void,
  *   focusTab: (tabId?: string) => boolean, destroy: () => void }}
- *   `view`: `{ index, label, working, tabs: [{ id, kind, name, follows }], open,
+ *   `view`: `{ index, label, working, tabs: [{ id, kind, name, follows, lead }], open,
  *   keys: [{ dir, name, to }], offer: [{ heading?, kinds: [{ kind, label }] }],
  *   moves: [{ name, label }] }`; a tab's `follows` is true or false for a tab
- *   that can follow, null for one that can't; `keys` are the open tab's
+ *   that can follow, null for one that can't, and `lead` true for the LIT
+ *   tab the others follow by the reader's choice; `keys` are the open tab's
  *   (`to` the place a step goes, or null at an end).
  */
 export function createTabPane({ on, measure = MEASURE }) {
@@ -287,6 +292,7 @@ export function createTabPane({ on, measure = MEASURE }) {
       const b = old.get(t.id) ?? makeTab(t.id);
       if (t.kind) b.dataset.kind = t.kind;
       b.querySelector(".desk-tabrow__name").textContent = t.name;
+      markLead(b, Boolean(t.lead));
       setTip(b.querySelector(".desk-tabrow__x"), closeName(t.name));
       const open = t.id === view.open;
       b.setAttribute("aria-selected", String(open));
@@ -301,6 +307,21 @@ export function createTabPane({ on, measure = MEASURE }) {
     }
     const stop = tabEls.find((b) => b.dataset.tab === focusedId) ?? tabEls.find((b) => b.dataset.tab === view.open) ?? tabEls[0];
     for (const b of tabEls) b.tabIndex = b === stop ? 0 : -1;
+  }
+
+  /** The lead LIT tab's mark before its name, and its word after it for a screen reader (Q198). */
+  function markLead(b, on) {
+    const has = b.querySelectorAll(".desk-tabrow__lead, .desk-tabrow__said");
+    if (has.length > 0 === on) return;
+    if (!on) {
+      for (const part of has) part.remove();
+      return;
+    }
+    const mark = make("span", "desk-tabrow__lead");
+    mark.append(iconNode("lead", { size: 16 }));
+    const name = b.querySelector(".desk-tabrow__name");
+    name.before(mark);
+    name.after(make("span", "desk-tabrow__said sr-only", ", lead"));
   }
 
   function makeTab(id) {
@@ -497,12 +518,18 @@ export function createTabPane({ on, measure = MEASURE }) {
     }
   }
 
+  /** A tab's line in the "N more" menu: its name, and whether it is the lead LIT tab. */
+  const foldedName = (b) => {
+    const t = view.tabs.find((x) => x.id === b.dataset.tab);
+    return t?.lead ? `${t.name}, lead` : t?.name ?? "";
+  };
+
   function openFold() {
     closeMenus();
     const m = floatMenu({
       button: fold,
       label: `${folded.length} more ${folded.length === 1 ? "tab" : "tabs"}`,
-      lines: folded.map((b) => ({ label: b.querySelector(".desk-tabrow__name").textContent, run: () => {
+      lines: folded.map((b) => ({ label: foldedName(b), run: () => {
         const id = b.dataset.tab;
         closeMenus();
         on.select(id);
@@ -538,6 +565,16 @@ export function createTabPane({ on, measure = MEASURE }) {
             on.move(tab.id, m.name);
           },
         })),
+      });
+    }
+    if (on.canSetWidths?.()) {
+      lines.push({ rule: true }, {
+        label: "Column widths…",
+        key: "widths",
+        run: () => {
+          closeMenus({ refocus: true });
+          on.openWidths(more);
+        },
       });
     }
     if (tab) {

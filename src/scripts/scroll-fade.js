@@ -17,6 +17,9 @@
 // sideways have no fade. A rule that makes anything else scroll names its
 // box here (test/scroll-fade.test.js; src/styles/CLAUDE.md, "What is cut off
 // fades").
+//
+// The panes that keep a wheel to themselves are named too (PANES), only to
+// say which have nothing to scroll (`data-still`): those pass it to the page.
 
 /** Boxes with no edge of their own, in a window or a card: the box fades itself. */
 export const BOXES = [
@@ -61,6 +64,23 @@ export const CARDS = [
 /** Rows that scroll sideways: an end that is cut off fades. */
 export const ROWS = [".search-bar-row .kit-tabs"];
 
+/**
+ * Study's panes, and the Notebook beside a chapter: each keeps its scrolling
+ * to itself (BVJ, 2026-10-21), and a browser holds it to that even with
+ * nothing to scroll, so a wheel over an empty pane went nowhere. One with
+ * nothing to scroll is marked `data-still`, and desk.css lets it pass the
+ * wheel on (Q423; BVJ, 2026-12-02). None fades.
+ */
+export const PANES = [
+  ".desk-beside__body",
+  ".desk-dp__content",
+  ".desk-greek__scroller",
+  ".desk-lit__scroll",
+  ".desk-pane__empty",
+  ".desk-panel__body",
+  ".desk-stab__main",
+];
+
 /** Past any line or any row's fade, so a long way to go isn't written as it shortens. */
 const FARTHEST = 96;
 
@@ -68,6 +88,7 @@ const KINDS = [
   ["box", BOXES.join(", ")],
   ["card", CARDS.join(", ")],
   ["row", ROWS.join(", ")],
+  ["pane", PANES.join(", ")],
 ];
 const ALL = KINDS.map(([, selector]) => selector).join(", ");
 
@@ -91,8 +112,12 @@ function contentsEnd(box) {
   return Math.min(end, box.scrollHeight);
 }
 
-/** What a box's fade is drawn from until its size or its contents change, or null with nothing cut off. */
+/**
+ * What a box's fade is drawn from until its size or its contents change, or
+ * null with nothing cut off; for a pane, whether it has nothing to scroll.
+ */
 function measured(box, kind) {
+  if (kind === "pane") return box.clientHeight > 0 && box.scrollHeight - box.clientHeight <= 1;
   const css = getComputedStyle(box);
   if (kind === "row") return scrolls(css.overflowX) && box.scrollWidth - box.clientWidth > 1 ? {} : null;
   if (!scrolls(css.overflowY) || box.scrollHeight - box.clientHeight <= 1) return null;
@@ -136,6 +161,10 @@ export function startScrollFade(doc = document) {
 
   /** Say what there is more of, where that changed. */
   const say = (box, state) => {
+    if (state.kind === "pane") {
+      box.toggleAttribute("data-still", Boolean(state.at));
+      return;
+    }
     const props = drawn(box, state.kind, state.at);
     const said = JSON.stringify(props);
     if (said === state.said) return;

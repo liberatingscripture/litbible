@@ -152,8 +152,11 @@ test("a chapter that comes as the page reads on gets its Pins once", async () =>
 test("pinning there keeps the pin in that chapter, Notes lists it, and unpinning and a reload show the right state", async () => {
   const pin = pinOf("john-5-fn-b");
   await until(() => pin.getAttribute("aria-pressed") === "false", "the button's state");
+  assert.equal(pin.dataset.tip, "Pin footnote b");
   pin.click();
   await until(() => pin.getAttribute("aria-pressed") === "true", "pinned");
+  assert.equal(pin.dataset.tip, "Unpin footnote b", "its tooltip says what a press does (Q438)");
+  assert.equal(pin.getAttribute("aria-label"), "Pin footnote b", "its name stays, since aria-pressed is its state");
   const [record, ...more] = await pinsIn(5);
   assert.equal(more.length, 0);
   assert.equal(record.verse, 2);
@@ -171,6 +174,7 @@ test("pinning there keeps the pin in that chapter, Notes lists it, and unpinning
 
   pin.click();
   await until(() => pin.getAttribute("aria-pressed") === "false", "unpinned");
+  assert.equal(pin.dataset.tip, "Pin footnote b");
   assert.equal((await pinsIn(5)).length, 0);
   await until(() => $$("#deskTabpanel-mine .desk-item--pin").length === 0, "Notes lets it go");
 

@@ -98,6 +98,19 @@
   text-overflow: ellipsis;
 }
 
+/* The lead LIT tab's mark (Q198), filled as its button's icon is, in the
+   full ink whether or not its tab is open: a quieter tab's ink lets the page
+   through, so a fill under its line would show the line twice. */
+.desk-tabrow__lead {
+  display: inline-flex;
+  flex: none;
+  color: var(--color-text);
+}
+
+.desk-tabrow__lead .icon {
+  fill: currentColor;
+}
+
 /* × shows on hover or focus only (SD-25): kept in its place, so a tab is the
    same width with it and without. */
 .desk-tabrow__x {
@@ -691,6 +704,26 @@ html.desk-ws--moving * {
   font-weight: 600;
 }
 
+/* "· Ctrl or Shift adds more," right after the count while one row is chosen
+   (Q437): the row's free room is after it, then. */
+.desk-nb__count:has(+ .desk-nb__adds:not([hidden])) {
+  flex-grow: 0;
+}
+
+.desk-nb__adds {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.desk-nb__adds,
+.desk-choice__adds {
+  white-space: nowrap;
+  font-family: var(--font-control);
+  font-size: calc(var(--size-label) * var(--desk-ui, 1));
+  color: rgba(var(--color-text-rgb), var(--text-2-alpha));
+}
+
 .desk-nb__commands {
   display: flex;
   flex: 0 0 auto;
@@ -702,6 +735,7 @@ html.desk-ws--moving * {
   flex: 0 0 auto;
 }
 
+.desk-nb__adds[hidden],
 .desk-nb__commands[hidden],
 .desk-nb__command[hidden],
 .desk-nb__ask[hidden],
@@ -860,9 +894,14 @@ html.desk-ws--moving * {
 /* sheets/my-sheets.js and collections/collection-list.js (NB-11): rows
    chosen, then acted on (choose-rows.js), drawn as the Notebook's are (the
    .desk-nb__ rules above). The head row's end holds the list's own buttons,
-   or, while rows are chosen, "3 chosen," the commands, and Clear
+   or, while rows are chosen, "3 chosen," the commands, Choose all, and Clear
    (.desk-choice), which wrap under each other where the pane is narrow, as
-   the buttons do. */
+   the buttons do. The row is as tall with the one as with the other, so
+   choosing a row moves none. */
+.desk-lists__head {
+  min-height: max(var(--target), calc(2rem * var(--sheet-ui, 1)));
+}
+
 .desk-choice {
   display: flex;
   flex-wrap: wrap;
@@ -872,6 +911,8 @@ html.desk-ws--moving * {
 }
 
 .desk-choice[hidden],
+.desk-choice__adds[hidden],
+.desk-choice__all[hidden],
 .desk-lists__head > .desk-sheet__list-acts[hidden],
 .desk-lists__ask[hidden] {
   display: none;

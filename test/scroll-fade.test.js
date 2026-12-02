@@ -10,7 +10,7 @@ import assert from "node:assert/strict";
 import { settle, resetDom, window } from "./helpers/browser-env.mjs";
 import { declarations, scriptSources, splitTop, styleSources } from "./helpers/featherboa-css.mjs";
 
-const { BOXES, CARDS, ROWS, startScrollFade } = await import("../src/scripts/scroll-fade.js");
+const { BOXES, CARDS, PANES, ROWS, startScrollFade } = await import("../src/scripts/scroll-fade.js");
 
 // ---------- every rule that makes a box scroll ----------
 
@@ -103,6 +103,23 @@ test("a name in either list is a box that scrolls, and in one list alone", () =>
     assert.ok(found.some((box) => matches(box, name) && !box.sideways), `${name} scrolls up and down`);
   }
   for (const name of ROWS) assert.ok(found.some((box) => matches(box, name) && box.sideways), `${name} scrolls sideways`);
+});
+
+test("every pane that keeps a wheel to itself is told when it has nothing to scroll (Q423)", () => {
+  const holds = new Set();
+  let passes = [];
+  for (const { css } of styleSources()) {
+    for (const d of declarations(css)) {
+      if (d.prop !== "overscroll-behavior") continue;
+      const rule = d.context.filter((p) => !p.startsWith("@")).at(-1);
+      const written = splitTop(rule).flatMap(writtenOut);
+      if (d.value === "contain") for (const one of written.flatMap((w) => styled(w).classes)) holds.add(one);
+      if (d.value === "auto" && rule.includes("[data-still]")) passes = written;
+    }
+  }
+  const panes = Object.keys(NO_FADE).filter((name) => NO_FADE[name] === COLUMN && holds.has(name));
+  assert.deepEqual([...PANES].sort(), panes.sort());
+  assert.deepEqual(passes.sort(), PANES.map((name) => `${name}[data-still]`).sort(), "and desk.css lets each pass it on");
 });
 
 test("the one script that makes a box scroll makes a panel, which fades", () => {
@@ -290,6 +307,30 @@ test("a box inside what comes later is found, and one gone from the page is forg
   resized(list.el);
   assert.ok(!watching().watched.has(list.el));
   assert.ok(!watching().watched.has(list.el.children[0]));
+});
+
+test("a pane is marked while it has nothing to scroll, and never fades (Q423)", async () => {
+  const pane = box("desk-panel__body", { view: 300, holds: 120 });
+  const full = box("desk-stab__main", { view: 300, holds: 900 });
+  await put(pane, full);
+  const still = (el) => [el.hasAttribute("data-still"), el.hasAttribute("data-more")];
+  assert.deepEqual(still(pane.el), [true, false], "all of it shows: a wheel goes on to the page");
+  assert.deepEqual(still(full.el), [false, false], "a pane that scrolls keeps the wheel");
+  pane.at.holds = 500;
+  resized(pane.el.children[0]);
+  assert.deepEqual(still(pane.el), [false, false], "what it holds grew past it");
+  pane.at.holds = 120;
+  pane.el.append(document.createElement("p"));
+  await settle(20);
+  assert.deepEqual(still(pane.el), [true, false], "and back");
+  await scrolled(full.el, 600);
+  assert.deepEqual(still(full.el), [false, false], "at its end it still keeps the wheel (BVJ, 2026-10-21)");
+});
+
+test("a pane that isn't showing is not marked", async () => {
+  const hidden = box("desk-dp__content", { view: 0, holds: 0 });
+  await put(hidden);
+  assert.equal(hidden.el.hasAttribute("data-still"), false);
 });
 
 test("a browser without the observers is left as it was", () => {

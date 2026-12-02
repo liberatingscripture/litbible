@@ -173,7 +173,7 @@ test("a plain press, or Enter, opens a sheet; Ctrl, Shift, Space, and Ctrl+A cho
   assert.ok(focused(rowNamed(content, "Gamma")));
 });
 
-test("while rows are chosen the head row holds the count, the commands, and Clear, and a command that can't act says why", async () => {
+test("while rows are chosen the head row holds the count, the commands, Choose all, and Clear, and a command that can't act says why", async () => {
   await clearAll();
   await keepSheet("Alpha", "2026-11-03T12:00:00.000Z");
   await keepTemplate("Lectio");
@@ -185,13 +185,21 @@ test("while rows are chosen the head row holds the count, the commands, and Clea
   const group = content.querySelector('[role="listbox"] [role="group"]');
   assert.equal(document.getElementById(group.getAttribute("aria-labelledby")).textContent, "Your templates");
   click(rowNamed(content, "Alpha"), { ctrlKey: true });
+  // One row chosen: the words that say more can be, for the eye alone (Q437).
+  const adds = bar(content).querySelector(".desk-choice__adds");
+  assert.equal(adds.hidden, false);
+  assert.equal(adds.textContent, "· Ctrl or Shift adds more");
+  assert.equal(adds.getAttribute("aria-hidden"), "true");
+  assert.equal(byText(bar(content), "button", "Choose all").hidden, false);
   click(rowNamed(content, "Lectio"), { ctrlKey: true });
+  assert.equal(adds.hidden, true, "gone once two are");
+  assert.equal(byText(bar(content), "button", "Choose all").hidden, true, "every row is chosen");
   assert.equal(acts(content).hidden, true, "the head row's own buttons give their place");
   assert.equal(bar(content).hidden, false);
   assert.equal(bar(content).querySelector(".desk-choice__count").textContent, "2 chosen");
   const said = head.querySelector('[aria-live="polite"]');
   assert.equal(said.textContent, "2 chosen", "said as it changes");
-  assert.deepEqual([...bar(content).querySelectorAll("button")].map((b) => b.textContent), ["Duplicate", "Add to collection…", "Delete…", "Clear"]);
+  assert.deepEqual([...bar(content).querySelectorAll("button")].map((b) => b.textContent), ["Duplicate", "Add to collection…", "Delete…", "Choose all", "Clear"]);
   const reason = (b) => document.getElementById(b.getAttribute("aria-describedby"))?.textContent;
   const dup = byText(bar(content), "button", "Duplicate");
   assert.equal(dup.getAttribute("aria-disabled"), "true", "reachable, and unavailable");
@@ -208,6 +216,12 @@ test("while rows are chosen the head row holds the count, the commands, and Clea
   assert.deepEqual(chosenNames(content), []);
   assert.equal(bar(content).hidden, true);
   assert.equal(acts(content).hidden, false);
+  assert.ok(focused(rowNamed(content, "Lectio")));
+  // Choose all: every row, and focus on the row the keyboard was on, since the button goes.
+  click(rowNamed(content, "Lectio"), { ctrlKey: true });
+  click(byText(bar(content), "button", "Choose all"));
+  assert.deepEqual(chosenNames(content), ["Alpha", "Lectio"]);
+  assert.equal(bar(content).querySelector(".desk-choice__count").textContent, "2 chosen");
   assert.ok(focused(rowNamed(content, "Lectio")));
   assert.deepEqual(opened, []);
 });
@@ -226,6 +240,34 @@ test("Duplicate copies the one sheet chosen and opens the copy, unavailable whil
   assert.deepEqual(opened, [copy.id]);
   assert.ok(said.includes("Duplicated Psalm study."));
   await until(() => !dup.hasAttribute("aria-disabled"), 3000, "Duplicate free again");
+});
+
+test("“Ctrl or Shift adds more” shows where it adds no line to the row, and gives way where it would (Q437)", async () => {
+  await clearAll();
+  await keepSheet("Alpha", "2026-11-03T12:00:00.000Z");
+  await keepSheet("Beta", "2026-11-02T12:00:00.000Z");
+  const PLAIN = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetHeight");
+  let narrow = true;
+  Object.defineProperty(HTMLElement.prototype, "offsetHeight", {
+    configurable: true,
+    get() {
+      const words = this.classList.contains("desk-choice") ? this.querySelector(".desk-choice__adds") : null;
+      return words && !words.hidden && narrow ? 80 : 36;
+    },
+  });
+  try {
+    const { content } = await sheetsList();
+    const adds = () => bar(content).querySelector(".desk-choice__adds").hidden;
+    click(rowNamed(content, "Alpha"), { ctrlKey: true });
+    assert.equal(adds(), true, "a second line for them: they give way");
+    click(rowNamed(content, "Alpha"), { ctrlKey: true });
+    narrow = false;
+    click(rowNamed(content, "Alpha"), { ctrlKey: true });
+    assert.equal(adds(), false, "no line more: they show");
+  } finally {
+    if (PLAIN) Object.defineProperty(HTMLElement.prototype, "offsetHeight", PLAIN);
+    else delete HTMLElement.prototype.offsetHeight;
+  }
 });
 
 test("Add to collection… opens the pick window over every sheet chosen, and a pick adds them all", async () => {

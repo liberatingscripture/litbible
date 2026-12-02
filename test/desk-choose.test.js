@@ -10,7 +10,7 @@
 // that chooses: the Notebook's, the sheets', and the collections').
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { NOTHING, chooseAll, chooseRow, chosenWords, focusAfter, keepChosen } from "../src/lib/desk-choose.mjs";
+import { NOTHING, addsMoreWords, chooseAll, chooseRow, chosenWords, focusAfter, keepChosen } from "../src/lib/desk-choose.mjs";
 
 const ORDER = ["a", "b", "c", "d", "e"];
 
@@ -73,6 +73,8 @@ test("a filter that hides a chosen row takes it out, and the anchor with it", ()
 test("the count in words", () => {
   assert.equal(chosenWords(1), "1 chosen");
   assert.equal(chosenWords(12), "12 chosen");
+  assert.equal(addsMoreWords("Ctrl"), "· Ctrl or Shift adds more");
+  assert.equal(addsMoreWords("⌘"), "· ⌘ or Shift adds more");
 });
 
 test("focus after a delete: the first row left after the last deleted, else the nearest left before it", () => {

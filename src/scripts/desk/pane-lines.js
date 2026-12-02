@@ -10,11 +10,12 @@
 // pane's width in pixels, within the model's limits (`lineBounds`,
 // desk-study.mjs), so a screen reader and the menu's steps stop where the
 // line does. Each count of panes keeps its own widths (the model's), so the
-// page hands every change to the panes as drawn.
+// page hands every change to the panes as drawn. The same menu opens under a
+// pane's More, from its "Column widths…" (`openFrom`; Q436).
 
 import { paneNames } from "../../lib/desk-study.mjs";
 import { make } from "./dom.js";
-import { wireLine } from "./line-menu.js";
+import { openWidthsMenu, wireLine } from "./line-menu.js";
 
 const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1);
 
@@ -47,7 +48,7 @@ export function lineWords(count, index) {
  *   `room` all the panes' together; `begin` notes what a drag starts from and
  *   `drag` moves the line `dx` pixels from there; `step` moves it from where
  *   it is and keeps it.
- * @returns {{ el: HTMLElement, update: () => void }}
+ * @returns {{ el: HTMLElement, update: () => void, openFrom: (opener: HTMLElement) => void }}
  */
 export function createPaneLine(o) {
   const line = make("div", "desk-panes__line");
@@ -56,6 +57,16 @@ export function createPaneLine(o) {
   line.tabIndex = 0;
   const room = () => o.bounds()?.room ?? 0;
   const html = document.documentElement;
+  const menu = () => {
+    const w = lineWords(o.count(), o.index);
+    return {
+      label: w.label,
+      more: w.more,
+      less: w.less,
+      step: (dir) => step(dir * room() * 0.1),
+      reset: { label: w.reset, run: () => { o.reset(); update(); }, shown: () => !o.isDefault() },
+    };
+  };
   wireLine(line, {
     along: "vertical",
     grip: false,
@@ -72,16 +83,7 @@ export function createPaneLine(o) {
     },
     nudge: (dir, big) => step(dir * room() * (big ? 0.1 : 0.02)),
     toEnd: (dir) => step(dir * room()),
-    menu: () => {
-      const w = lineWords(o.count(), o.index);
-      return {
-        label: w.label,
-        more: w.more,
-        less: w.less,
-        step: (dir) => step(dir * room() * 0.1),
-        reset: { label: w.reset, run: () => { o.reset(); update(); }, shown: () => !o.isDefault() },
-      };
-    },
+    menu,
   });
 
   function step(px) {
@@ -105,5 +107,9 @@ export function createPaneLine(o) {
     line.setAttribute("aria-valuetext", `${cap(w.a)} pane ${pct(b.value)} percent, ${w.b} pane ${pct(b.next)} percent`);
   }
 
-  return { el: line, update };
+  return {
+    el: line,
+    update,
+    openFrom: (opener) => openWidthsMenu(opener, { label: "Column widths", lines: [{ line, ...menu() }], reset: menu().reset }),
+  };
 }

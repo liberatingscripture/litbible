@@ -292,23 +292,23 @@ test("the title is the Notebook's menu: its rows in order, the arrows, and Escap
   assert.equal(title.getAttribute("aria-expanded"), "true");
   const rows = Array.from(menu.querySelectorAll('[role="menuitem"]'));
   const label = (r) => r.querySelector(".desk-panel__menu-label").firstChild.textContent;
-  assert.deepEqual(rows.map(label), ["Print…", "Whole Notebook", "Notebook actions", "Take the tour", "Help", FEEDBACK_LABEL]);
+  assert.deepEqual(rows.map(label), ["Print…", "Whole Notebook", "Notebook actions", "Column widths…", "Take the tour", "Help", FEEDBACK_LABEL]);
   assert.equal(rows.every((r) => r.classList.contains("kit-row")), true, "the kit's rows");
   assert.equal(rows[1].getAttribute("href"), "/study/?notebook");
-  assert.equal(rows[4].getAttribute("href"), HELP_HREF);
-  assert.equal(rows[5].getAttribute("href"), FEEDBACK_HREF);
-  assert.equal(rows[5].getAttribute("target"), "_blank");
-  assert.equal(rows[5].getAttribute("rel"), "noopener noreferrer");
-  assert.match(rows[5].textContent, /opens in a new tab/);
+  assert.equal(rows[5].getAttribute("href"), HELP_HREF);
+  assert.equal(rows[6].getAttribute("href"), FEEDBACK_HREF);
+  assert.equal(rows[6].getAttribute("target"), "_blank");
+  assert.equal(rows[6].getAttribute("rel"), "noopener noreferrer");
+  assert.match(rows[6].textContent, /opens in a new tab/);
   assert.equal(activeIs((a) => a === rows[0]), true, "focus goes to the first row");
   key(document.activeElement, "ArrowDown");
   assert.equal(activeIs((a) => a === rows[1]), true);
   key(document.activeElement, "End");
-  assert.equal(activeIs((a) => a === rows[5]), true);
+  assert.equal(activeIs((a) => a === rows[6]), true);
   key(document.activeElement, "ArrowDown");
   assert.equal(activeIs((a) => a === rows[0]), true, "the rows wrap");
   key(document.activeElement, "ArrowUp");
-  assert.equal(activeIs((a) => a === rows[5]), true);
+  assert.equal(activeIs((a) => a === rows[6]), true);
   key(document.activeElement, "Home");
   assert.equal(activeIs((a) => a === rows[0]), true);
   key(document.activeElement, "Escape");
@@ -316,9 +316,22 @@ test("the title is the Notebook's menu: its rows in order, the arrows, and Escap
   assert.equal(activeIs((a) => a === title), true, "and gives focus back to the title");
   assert.equal(panel.isOpen(), true, "the menu's Escape doesn't minimize the Notebook");
 
+  // Column widths… opens the lines' steps under the title (Q436).
+  title.click();
+  rows[3].click();
+  assert.equal(menu.hidden, true);
+  const widths = document.querySelector(".desk-line-menu");
+  assert.equal(widths.getAttribute("aria-label"), "Column widths");
+  assert.ok([...widths.querySelectorAll('[role="menuitem"]')].some((b) => /^Wider Notebook/.test(b.textContent)));
+  assert.equal(activeIs((a) => widths.contains(a)), true, "with focus in it");
+  key(document.activeElement, "Escape");
+  assert.equal(document.querySelectorAll(".desk-line-menu").length, 0);
+  assert.equal(activeIs((a) => a === title), true, "Escape gives focus back to the title");
+  assert.equal(panel.isOpen(), true);
+
   title.click();
   const tour = tourAsks();
-  rows[3].click();
+  rows[4].click();
   tour.stop();
   assert.equal(tour.asked.length, 1, "Take the tour asks for it");
   assert.equal(menu.hidden, true, "and the menu closes");

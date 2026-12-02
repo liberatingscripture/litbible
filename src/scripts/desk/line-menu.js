@@ -50,6 +50,13 @@
 //       key, which opens it beside the line's grip
 //     `along`  "vertical" (a line running down the page: the menu opens to its
 //       right) or "horizontal" (the menu opens below it)
+// - `openWidthsMenu(opener, options)` opens the same menu under a button, for
+//   a reader who has not found the lines ("Column widths…" in the Notebook's
+//   menu and in a Study pane's More; Q436, BVJ, 2026-12-02). `options`:
+//     `label`, `reset`  as above
+//     `lines`  each `{ line, more, less, step }`: the line and its steps, one
+//       line's below another's with a rule between
+//   Focus goes back to the button.
 
 import { windowRoom } from "../window-room.js";
 import { make } from "./dom.js";
@@ -261,11 +268,21 @@ export function toggleLineMenu(line, options) {
     open.get(line).close(false);
     return null;
   }
-  return openLineMenu(line, options);
+  const { more, less, step, ...rest } = options;
+  return openMenuFor(line, { ...rest, lines: [{ line, more, less, step }] });
 }
 
-function openLineMenu(line, { label, more, less, step, reset, at, along = "vertical" }) {
-  const doc = line.ownerDocument;
+/** Open some lines' steps in one menu under a button. Returns its handle. */
+export function openWidthsMenu(opener, { label, lines, reset }) {
+  open.get(opener)?.close(false);
+  const r = opener.getBoundingClientRect();
+  return openMenuFor(opener, { label, lines, reset, at: { x: r.left + 16, y: r.bottom - 8 }, along: "horizontal" });
+}
+
+/** The menu, opened from `owner`: a line, its own, or a button, some lines'. */
+function openMenuFor(owner, { label, lines, reset, at, along = "vertical" }) {
+  const doc = owner.ownerDocument;
+  const ofLine = lines[0].line === owner;
   const menu = make("div", "desk-pane__menu desk-line-menu");
   menu.id = `deskLineMenu${++seq}`;
   menu.setAttribute("role", "menu");
@@ -277,18 +294,19 @@ function openLineMenu(line, { label, more, less, step, reset, at, along = "verti
   const close = (refocus) => {
     if (closed) return;
     closed = true;
-    open.delete(line);
+    open.delete(owner);
     cancelAnimationFrame(frame);
     doc.removeEventListener("pointerdown", outside, true);
     doc.defaultView.removeEventListener("resize", away);
     reasons?.destroy();
     menu.remove();
-    line.removeAttribute("aria-controls");
-    if (refocus) line.focus({ preventScroll: true });
+    if (ofLine) owner.removeAttribute("aria-controls");
+    if (refocus) owner.focus({ preventScroll: true });
   };
-  // A press on the line itself is the line's own: its click toggles.
+  // A press on the line itself is the line's own: its click toggles. A
+  // button's press opens its own menu, so it closes this one.
   const outside = (e) => {
-    if (!menu.contains(e.target) && !line.contains(e.target)) close(false);
+    if (!menu.contains(e.target) && !(ofLine && owner.contains(e.target))) close(false);
   };
   // The line moves when the window does, so the menu would float away from it.
   const away = () => close(false);
@@ -303,20 +321,29 @@ function openLineMenu(line, { label, more, less, step, reset, at, along = "verti
     return b;
   };
 
-  const values = () => ({
+  const rule = () => {
+    const hr = make("div", "desk-pane__menu-line");
+    hr.setAttribute("role", "separator");
+    menu.append(hr);
+  };
+
+  const values = (line) => ({
     now: parseFloat(line.getAttribute("aria-valuenow")),
     min: parseFloat(line.getAttribute("aria-valuemin")),
     max: parseFloat(line.getAttribute("aria-valuemax")),
   });
-  const steps = [
-    { b: item(more), dir: 1, at: "max", why: "it goes no further" },
-    { b: item(less), dir: -1, at: "min", why: "it goes no further" },
-  ];
-  // Each step disabled at its own end, with the reason beside it.
+  const why = "it goes no further";
+  const steps = lines.flatMap(({ line, more, less, step }, i) => {
+    if (i) rule();
+    return [
+      { b: item(more), line, step, dir: 1, at: "max", why },
+      { b: item(less), line, step, dir: -1, at: "min", why },
+    ];
+  });
+  // Each step disabled at its own line's end, with the reason beside it.
   function sync() {
-    const limit = lineLimit(values());
     for (const s of steps) {
-      const off = limit === s.at;
+      const off = lineLimit(values(s.line)) === s.at;
       let hint = s.b.querySelector(".desk-title__hint");
       if (off) {
         s.b.setAttribute("aria-disabled", "true");
@@ -337,7 +364,7 @@ function openLineMenu(line, { label, more, less, step, reset, at, along = "verti
   for (const s of steps) {
     s.b.addEventListener("click", () => {
       if (s.b.getAttribute("aria-disabled") === "true") return;
-      step(s.dir);
+      s.step(s.dir);
       // The line's values are set when the page is placed again, a frame or
       // two after the step; then what it came to is said, since focus stays
       // in the menu and the line's own value isn't read there.
@@ -345,15 +372,13 @@ function openLineMenu(line, { label, more, less, step, reset, at, along = "verti
       frame = requestAnimationFrame(() => {
         frame = requestAnimationFrame(() => {
           sync();
-          say(doc, line.getAttribute("aria-valuetext"));
+          say(doc, s.line.getAttribute("aria-valuetext"));
         });
       });
     });
   }
   if (reset && (reset.shown?.() ?? true)) {
-    const line_ = make("div", "desk-pane__menu-line");
-    line_.setAttribute("role", "separator");
-    menu.append(line_);
+    rule();
     item(reset.label).addEventListener("click", () => {
       close(true);
       reset.run();
@@ -390,7 +415,7 @@ function openLineMenu(line, { label, more, less, step, reset, at, along = "verti
   // A key opens it beside the line's grip: the middle of the line's visible part.
   let where = at;
   if (!where) {
-    const r = line.getBoundingClientRect();
+    const r = owner.getBoundingClientRect();
     const view = doc.defaultView;
     where =
       along === "vertical"
@@ -405,13 +430,13 @@ function openLineMenu(line, { label, more, less, step, reset, at, along = "verti
   });
   menu.style.left = `${left}px`;
   menu.style.top = `${top}px`;
-  line.setAttribute("aria-controls", menu.id);
+  if (ofLine) owner.setAttribute("aria-controls", menu.id);
   doc.addEventListener("pointerdown", outside, true);
   view.addEventListener("resize", away);
   (live()[0] ?? items()[0])?.focus({ preventScroll: true });
 
   const handle = { close, menu };
-  open.set(line, handle);
+  open.set(owner, handle);
   return handle;
 }
 

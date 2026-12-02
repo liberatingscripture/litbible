@@ -398,10 +398,11 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 <li><strong>In the footnote a letter opens</strong> (beside
                   its line, over the margin on the left or over the Notebook,
                   or over the text where there is no room beside it), it is
-                  the icon alone, at the right of its header beside the ×, and
-                  pointing at it, or reaching it with Tab, shows its name.</li>
+                  the icon alone, at the right of its header beside the ×.
+                  Pointing at it, or reaching it with Tab, shows what pressing
+                  it does: “Pin footnote 3” or “Unpin footnote 3.”</li>
                 <li><strong>In the Notebook tab</strong>, on each pinned footnote, it is
-                  filled, and pointing at it says “Unpin.”</li>
+                  filled, and pressing it unpins that footnote.</li>
               </ul>
             </section>
 
@@ -447,7 +448,9 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 “Print…” (see <a href="#print-part">Printing with your
                 notes</a>), “Whole Notebook,” which opens the Notebook in Study,
                 “Notebook actions” (see <a href="#commands">Commands</a>),
-                “Take the tour,” “Help,” which opens this page, and
+                “Column widths…,” which makes the columns wider or narrower
+                (see <a href="#widths">Widths</a>), “Take the tour,” “Help,”
+                which opens this page, and
                 “{FEEDBACK_LABEL}.” The arrow keys move through it, and
                 Escape closes it.
               </p>
@@ -487,14 +490,15 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 highlights.
               </p>
 
-              <h4>Widths</h4>
+              <h4 id="widths">Widths</h4>
               <p>
                 On a chapter’s page, with the Notebook beside the text, you
                 can drag the lines between the three panes, the text’s left
                 edge and the edge between the text and the Notebook, to make
                 each wider or narrower. If dragging is hard, click an edge instead (or press
-                Enter on it): a small menu offers “Wider” and “Narrower,” a
-                step at a time. From the keyboard, the arrow keys move an edge
+                Enter on it), or choose “Column widths…” in the Notebook’s
+                menu: a small menu offers “Wider” and “Narrower,” a step at a
+                time. From the keyboard, the arrow keys move an edge
                 (Shift for larger steps), and Home and End take it as far as it
                 goes. Every line you can drag works this way: the Notebook’s
                 edge when it lies over the text, the line between the Greek and
@@ -620,7 +624,9 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 page), “Start here” (the Study tour), and “{FEEDBACK_LABEL}.”
                 Under them is the line that says where your Notebook is kept,
                 as at the Notebook’s foot. “Fold sidebar,” at the left of the
-                title row, folds the sidebar to a strip of icons.
+                title row, folds the sidebar to a strip of icons, and pressing
+                it again opens it. In a window too narrow for the sidebar and
+                a pane, it starts folded.
               </p>
               <p>
                 <strong>The title row</strong>, across the top, names the place:
@@ -651,9 +657,10 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 tab shows is marked in the list. Ctrl or ⌘ adds a row or takes
                 it away, and Shift reaches from the last row chosen. With the
                 keyboard, the arrow keys, Home, and End move, Space adds or
-                takes away, Enter chooses one row alone, Ctrl+A (⌘A on a Mac)
-                chooses every row, and Escape clears the choice. The right
-                arrow goes from a row to its labels and collections, where
+                takes away, Enter chooses one row alone, Ctrl+A (⌘A on a Mac),
+                or “Choose all” in More, chooses every row, and Escape clears
+                the choice. The right arrow goes from a row to its labels and
+                collections, where
                 Enter opens one’s menu, and the left arrow or Escape goes back
                 to the row.
               </p>
@@ -663,8 +670,8 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 “Delete…” sit at the top of the list, and one that can’t act on
                 what is chosen says why. Delete asks first (“Remove” for
                 highlights and bookmarks), is one step to undo, and puts what
-                was chosen in the trash. “More” holds “Print…,” which prints
-                the list as it is filtered.
+                was chosen in the trash. “More” holds “Choose all” and
+                “Print…,” which prints the list as it is filtered.
               </p>
               <p>
                 <strong>Filtering and order.</strong> “Filter by words”
@@ -771,6 +778,10 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                   show.</li>
                 <li>“Move this tab to” another pane, in Scripture with more
                   than one.</li>
+                <li>“Column widths…,” with more than one pane, which makes the
+                  pane wider or narrower (see
+                  <a href="#desk-arrange">Opening, moving, and
+                  sizing</a>).</li>
                 <li>On a LIT tab, “View” (see <a href="#desk-show">What the
                   text shows</a>), “Open on its page,” which opens the
                   chapter’s page in a new tab at the verse its field names, and
@@ -789,11 +800,18 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
               <h3 id="desk-following">Tabs that follow, and the way back</h3>
               <p>
                 The Notebook, This verse, Footnotes, and Greek tabs follow the
-                LIT: move through the LIT, and they move with it. With two LIT
-                tabs open,
-                they follow the one you moved in last. Turn off “Follow
-                reading” in a tab’s More, and that tab stays where it is; turn
-                it on, and it follows again.
+                LIT: move through the LIT, and they move with it. Turn off
+                “Follow reading” in a tab’s More, and that tab stays where it
+                is; turn it on, and it follows again.
+              </p>
+              <p>
+                <strong>With two LIT tabs or more</strong>, they follow the one
+                you used last. To keep them with one of the LIT tabs, press
+                “Lead” (the footprints) at the right of its passage, above the
+                text. The footprints then show on that tab, and the others
+                follow it whichever LIT tab you use. Press “Lead” again, and
+                they follow the one you use last. Where a pane is narrow, the
+                button is the footprints alone.
               </p>
               <p>
                 <strong>Going back.</strong> When a LIT tab moves to a search
@@ -834,8 +852,9 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
               </p>
               <p>
                 <strong>Widths.</strong> Drag the line between two panes to
-                change their widths, or click it (or press Enter on it) for its
-                menu, which widens one pane or the other a step at a time and
+                change their widths. Or click it (or press Enter on it), or
+                choose “Column widths…” in a pane’s More, for a menu
+                that widens one pane or the other a step at a time and
                 ends with “Reset widths,” which shares the two panes’ room
                 evenly again. From the keyboard, Tab to the line: the arrow
                 keys move it (Shift for larger steps), and Home and End take it
@@ -852,8 +871,10 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 chapter numbers, footnote letters, key terms, and your
                 highlights on or off for that tab. Each LIT tab keeps its own,
                 so with two open, one can be plain text beside one with
-                everything showing. They are kept with the tab, apart from the
-                settings of a chapter’s page.
+                everything showing. With the numbers off, the chapters run
+                together, and each book’s name still shows where it begins.
+                The switches are kept with the tab, apart from the settings of
+                a chapter’s page.
               </p>
               <p>
                 The font, theme, text size, and line spacing are for every
@@ -930,8 +951,8 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 chooses every sheet, and Escape clears the choice. Your
                 templates are chosen the same way. While any are chosen,
                 “Duplicate” (one sheet at a time), “Add to collection…,”
-                “Delete…,” and “Clear” take the place of the buttons at the
-                top of the list, and one that can’t act on what is chosen says
+                “Delete…,” “Choose all,” and “Clear” take the place of the
+                buttons at the top of the list, and one that can’t act on what is chosen says
                 why. “Delete…” asks first, above the list, is one step to
                 undo, and puts what was chosen in the trash, like a note.
               </p>
