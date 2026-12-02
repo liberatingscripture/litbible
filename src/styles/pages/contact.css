@@ -109,6 +109,14 @@
   flex-shrink: 0;
 }
 
+/* The check is 300px wide whatever the window (Cloudflare's), so on a phone
+   whose column is narrower it takes some of the page's sides. */
+@media (max-width: 347px) {
+  .contact-turnstile-row {
+    margin-inline: calc(-1 * var(--space-4));
+  }
+}
+
 /* The result of a send: a tint and a one-pixel edge in the words' own color. */
 .contact-status {
   display: none;

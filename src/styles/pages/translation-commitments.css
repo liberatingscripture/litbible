@@ -22,11 +22,17 @@
 }
 
 /* A title follows --heading-scale, which stops at its own size on a phone
-   (global.css). */
+   (global.css). "Commitments" is wider than a 320px phone's column at that
+   size, and than any phone's in OpenDyslexic, so it follows the window's
+   width there: 13vw and 9vw hold it in the 272 a 320px phone has. */
 .tc-title {
   margin: 0 0 var(--space-3);
-  font-size: calc(var(--size-title) * var(--heading-scale, 1));
+  font-size: min(calc(var(--size-title) * var(--heading-scale, 1)), 13vw);
   line-height: var(--leading-title);
+}
+
+html[data-font="dyslexic"] .tc-title {
+  font-size: min(calc(var(--size-title) * var(--heading-scale, 1)), 9vw);
 }
 
 .tc-lede {

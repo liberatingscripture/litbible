@@ -1166,7 +1166,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        site's header (no "View" in its tray), then **the title row**
        (`title-row.js`), the page's line on the place line's classes:
        "Fold sidebar," "Study / Scripture" (`setLine`; a part may link or be
-       a menu, `lines`), "Panes 1 2 3," and **Full screen** (E43; BVJ,
+       a menu, `lines`; a long name gives way), "Panes 1 2 3," and **Full screen** (E43; BVJ,
        2026-11-06: the browser's own, "Exit full screen" only for one it
        entered, none without the API, a refusal naming the key; the Browser
        pane never answers, so check a real browser). The heading is

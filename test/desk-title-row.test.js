@@ -13,6 +13,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 
 import { settle, resetDom, window } from "./helpers/browser-env.mjs";
 
@@ -188,4 +189,23 @@ test("fullScreenKey is ⌃⌘F on a Mac and F11 elsewhere", () => {
   assert.equal(fullScreenKey("Win32"), "F11");
   assert.equal(fullScreenKey("Linux x86_64"), "F11");
   assert.equal(fullScreenKey(""), "F11");
+});
+
+// Layout, which the browser DOM here doesn't do, so the rules are read: in a
+// 1024px window a long sheet's name lay over "Panes 1 2 3."
+test("a long name gives way before it meets the count, and the row wraps rather than lay one part over another", () => {
+  const css = readFileSync(new URL("../src/styles/desk-frame.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const rule = (selector) => css.match(new RegExp(`(?:^|\\n)${selector.replace(/[.[\]]/g, "\\$&")} \\{([^}]*)\\}`))?.[1] ?? "";
+  assert.match(rule(".desk-titlerow .place-line__inner"), /flex-wrap: wrap;/);
+  assert.match(rule(".desk-titlerow .place-line__trail"), /flex: 1 1 auto;/);
+  const name = rule(".desk-titlerow .place-line__page[aria-current]");
+  for (const line of ["max-width: max-content;", "overflow: hidden;", "text-overflow: ellipsis;"]) assert.ok(name.includes(line), line);
+
+  // And the part those rules name is the one the row marks.
+  resetDom("http://localhost/study/");
+  const row = createTitleRow({ doc: fakeDoc() });
+  document.body.append(row.el);
+  row.setLine([{ text: "Sheets", lines: () => [] }, { text: "Advent 2" }]);
+  assert.equal(document.querySelector(".desk-titlerow .place-line__page[aria-current]")?.textContent, "Advent 2");
+  row.destroy();
 });

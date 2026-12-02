@@ -133,11 +133,13 @@
   line-height: var(--leading-subhead);
 }
 
-/* At the larger text sizes a phone can't hold the month and its count on one
-   line (the count ran 25px past the screen in OpenDyslexic), so the count
-   drops under the month there. Medium and Small keep the one row. */
+/* At the larger text sizes, and in OpenDyslexic at any, a phone can't hold
+   the month and its count on one line (the count ran 25px past the screen in
+   OpenDyslexic), so the count drops under the month there. Medium and Small
+   in the other faces keep the one row. */
 html[data-size="lg"] .rn-month__summary,
-html[data-size="xl"] .rn-month__summary {
+html[data-size="xl"] .rn-month__summary,
+html[data-font="dyslexic"] .rn-month__summary {
   flex-wrap: wrap;
 }
 

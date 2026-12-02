@@ -74,6 +74,17 @@
   --apps-gutter: var(--gutter);
 }
 
+/* In OpenDyslexic, this site's own face, the title's longest word
+   ("Testament") and a store button's words are wider than a 320px phone's
+   column, so the title follows the window's width and the words wrap. */
+html[data-font="dyslexic"] .apps {
+  --apps-type-hero: 400 min(var(--size-title), 12.2vw)/var(--leading-title) var(--font-display);
+}
+
+html[data-font="dyslexic"] .apps .kit-btn {
+  white-space: normal;
+}
+
 /* The carousel's seasons are the kit's tabs (each shows its season on
    the stage; queue Q282) on the showing season's band. White is their
    ink there: at full strength at rest, so the words keep the band's own

@@ -25,6 +25,12 @@
   line-height: var(--leading-title);
 }
 
+/* In OpenDyslexic the word is wider than a phone's column, so it follows the
+   window's width: 10.7vw holds it in the 272 a 320px phone has. */
+html[data-font="dyslexic"] .unsub-page__heading {
+  font-size: min(var(--size-title), 10.7vw);
+}
+
 .unsub-page__desc {
   font-size: var(--size-text);
   line-height: var(--leading-text);
@@ -75,13 +81,16 @@
   margin-top: var(--space-2);
 }
 
+/* The button goes under the field where the row would leave the field too
+   little for an address. */
 .unsub-form__row {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
 }
 
 .unsub-form__input {
-  flex: 1;
+  flex: 1 1 10rem;
   min-width: 0;
 }
 

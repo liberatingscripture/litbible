@@ -324,8 +324,13 @@
    kit's unavailable choice. */
 .desk-count {
   display: inline-flex;
+  flex: none;
   align-items: center;
   gap: var(--space-2);
+}
+
+.desk-count__choices {
+  flex-wrap: nowrap;
 }
 
 /* A place shows only its own counts (the Notebook, a sheet, and a

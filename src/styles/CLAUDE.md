@@ -168,8 +168,14 @@
      its first word, which share a line, fit: "10 Straightaway,ᵐ," Mark
      1:10), `pages/glossary.css` (an entry's title follows
      the window's width, since "acknowledgement" outgrew a 320px phone's
-     column), and `pages/article.css` (an article's title follows it too,
-     at 10vw, since “Faithfulness” outgrew a 390px phone's). Prefer
+     column), `pages/article.css` (an article's title follows it too,
+     at 10vw, since “Faithfulness” outgrew a 390px phone's), and the same
+     for a few pages' own: `pages/translation-commitments.css` (its title,
+     9vw, and 13vw in every face, for a 320px phone), `pages/unsubscribe.css`
+     (its title), `pages/liberating-scripture-collective.css` (the mark over
+     its name under 900px, a button's words wrapping),
+     `pages/release-notes.css` (a month's count under it), and
+     `pages/apps-site.css` (the hero's title, a button's words). Prefer
      **buying back space over shrinking type** — an accessibility font is the
      last thing that should be made smaller. The header keeps the menu button
      until 900px rather than compressing the places; the hero scroll's
