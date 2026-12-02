@@ -82,6 +82,12 @@ test("the app's manifest installs the whole site, opening at Home", () => {
   assert.equal(app.background_color.toUpperCase(), paper.toUpperCase());
 });
 
+test("the installed app's icon menu offers Study, and the site's manifest offers nothing (Q393)", () => {
+  assert.deepEqual(app.shortcuts, [{ name: "Study", url: "/study/" }]);
+  assert.ok(existsSync(new URL("src/pages/study.astro", root)), "the shortcut's page exists");
+  assert.ok(!("shortcuts" in site), "a phone's home-screen icon offers no shortcut");
+});
+
 test("the site's manifest still says “browser” (owner, 2026-09-28)", () => {
   assert.equal(site.display, "browser");
 });

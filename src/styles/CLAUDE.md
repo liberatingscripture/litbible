@@ -608,9 +608,11 @@
   lets Chrome and Edge offer the whole site as an app from the address bar,
   opening at Home, with nothing added to the page:
   `src/scripts/install-offer.js` swaps the link after load by Study's own
-  test (`isAppPlatform`), so a phone or tablet never sees it. The two share
+  test (`isAppPlatform`), so a phone or tablet never sees it. Its one
+  shortcut, “Study” (`/study/`), puts Study in the installed app's icon
+  menu (Q393), so it goes if Study's opening is ever reverted. The two share
   their icons and theme color; `test/install-offer.test.js` holds both
-  files, the swap, and “browser.”
+  files, the swap, the shortcut, and “browser.”
 - **The LSC brand mark is a different mark, mirrored from
   liberatingscripture.org.** Don't confuse it with the site emblem above: that
   one is LIT's, this one is the *organization's*. The Liberating Scripture

@@ -20,5 +20,11 @@
     }
   ],
   "theme_color": "#209D50",
-  "background_color": "#FAFAF8"
+  "background_color": "#FAFAF8",
+  "shortcuts": [
+    {
+      "name": "Study",
+      "url": "/study/"
+    }
+  ]
 }
