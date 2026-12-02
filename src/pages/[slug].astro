@@ -14,6 +14,7 @@ import { scanDraftChapters } from "../lib/draft-chapters.mjs";
 import { isDraftIntro, navFor } from "../lib/chapter-nav-data.mjs";
 import { goDeeperFor } from "../lib/go-deeper-data";
 import "../styles/reading-page.css";
+import "../styles/read-crossfade.css";
 
 type Footnote = {
   id: string; // e.g. "fn-a"
@@ -462,6 +463,8 @@ const moreBelow = readsOn && props.chapter < bookEnd;
     import "../scripts/term-lens.js";
     // Under 1100px without Study: Go deeper and the footnotes as a sheet or a panel.
     import "../scripts/go-deeper-sheet.js";
+    // The crossfade with /read, and no other page (Q291).
+    import "../scripts/read-crossfade.js";
     import { trackStudyView } from "../scripts/last-read.js";
     import { startReadingOn } from "../scripts/read-on.js";
 

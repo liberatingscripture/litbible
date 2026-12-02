@@ -57,6 +57,17 @@
   Continue reading on intent (prefetch, never prerender, as below), so a
   chapter picked opens under the same header and line where the grid was.
   The header has no magnifier there (`placeOf`'s `readPage`).
+  **A chapter picked there, and /read from a chapter, cross over** (BVJ,
+  2026-12-01; Q291) where the browser draws transitions between pages
+  (Chrome, Edge, Safari): the books and the chapter fade at Settled while
+  the header, the line, and a phone's bottom bar hold still, each shown at
+  once as the page it goes to has it (`src/styles/read-crossfade.css`).
+  Only these two pages load it, and a browser crosses over only where both
+  sides opt in; `src/scripts/read-crossfade.js` skips the transition as a
+  chapter's page leaves for anything but /read (`pageswap`), so one
+  chapter to another loads as before, and reduced motion opts nothing in.
+  The three named parts are each on the page once: a name given twice
+  cancels the transition.
 - **On a chapter's page the line follows the chapter being read**, since the
   page reads on into the chapters around it (`src/scripts/read-on.js`;
   `src/scripts/CLAUDE.md`, "Reading on through a book"). "Chapter 4 ▾,"

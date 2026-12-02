@@ -14,6 +14,9 @@ From the root's project tree.
                      #   chapter's page reading on through its book (its
                      #   `readOn`, with Study's LIT tab as a second host),
                      #   and read-view-redirect, Read View's old addresses;
+                     #   read-crossfade, which keeps the crossfade between
+                     #   /read and a chapter to those two (Q291;
+                     #   `src/layouts/CLAUDE.md`);
                      #   search-core + searchbar + search — see "Search" below;
                      #   lit-panel, the one floating panel every reader tool
                      #   shares; margin-footnote, the footnote a letter

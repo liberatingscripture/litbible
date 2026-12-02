@@ -3136,7 +3136,13 @@ a section above, this one holds.
   full size where the chapter and its margins would be. A chapter picked
   is fetched as the reader points at it, so it opens under the same header
   and line where the grid was. The emblem, the heading, and the lede are
-  gone.
+  gone. **Amended** (BVJ, 2026-12-01; Q291: “let’s try it”): a chapter
+  picked, and /read from a chapter, cross over where the browser draws
+  transitions between pages (Chrome, Edge, and Safari; Firefox loads as
+  before): the books and the chapter fade at the Settled speed while the
+  header, the line, and a phone's bottom bar hold still. Only /read and a
+  chapter take part, one chapter to another loads as before, and a reader
+  whose device asks for less motion gets none.
 - **/about's sticky line is the glossary's**, back to top included (BVJ:
   “The sticky TOC on the /about page wasn't updated. It should match the
   design of the sticky line on /glossary, including the back to top button

@@ -24,6 +24,7 @@ import PassagePicker from "../components/PassagePicker.astro";
 import PhoneBar from "../components/PhoneBar.astro";
 import { placeOf } from "../lib/places.mjs";
 import "../styles/pages/read.css";
+import "../styles/read-crossfade.css";
 
 const title = "Read | Liberation and Inclusion Translation";
 const description = "Read the Liberation and Inclusion Translation (LIT) online.";
@@ -76,5 +77,7 @@ const name = placeOf(Astro.url.pathname).name ?? "Books";
 
   <script>
     import "../scripts/place-line.js";
+    // The crossfade with a chapter, and no other page (Q291).
+    import "../scripts/read-crossfade.js";
   </script>
 </Layout>
