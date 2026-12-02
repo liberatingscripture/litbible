@@ -596,7 +596,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        Study couldn't start (`data-desk-down`, Q388).
        Shared pieces: `desk/boot.js` (the stylesheet and context the shell
        and the desk's pages need), `record-rows.js` (a collection's rows and
-       the Trash's), `labels-ui.js`, `choose-rows.js` (the lists of sheets
+       the Trash's), `row-chips.js` (what each row has, as chips, and its
+       commands' line; E254, E255), `labels-ui.js`, `choose-rows.js` (the lists of sheets
        and collections choosing; `collections/CLAUDE.md`).
      - **Back up and merge a backup** (`src/lib/desk-export.mjs`, pure; format in
        STUDY-DESK-FORMAT.md, "The export file"): Markdown, Web Annotation

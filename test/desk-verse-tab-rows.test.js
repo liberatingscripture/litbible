@@ -96,9 +96,10 @@ test("E148: a bookmark's row has its reference, line, Edit, Remove, labels and L
   assert.equal(li.querySelector(".desk-item__bookmark-name"), null, "a bookmark has no name");
   assert.match(li.querySelector(".desk-item__kind").textContent, /Bookmark/);
   assert.match(li.querySelector(".desk-item__kind").textContent, /Stays put/);
-  assert.deepEqual(texts(li, ".desk-chip"), ["False teachers"]);
-  assert.deepEqual(texts(li, ".desk-item__tag"), ["Label…", "Add to collection…"]);
-  assert.deepEqual(texts(li, ".desk-verse__actions button"), ["Edit", "Remove"]);
+  assert.deepEqual(texts(li, ".kit-chip"), ["False teachers"]);
+  // What the reader can do is one line of words under what the record has (E255).
+  assert.deepEqual(texts(li, ".desk-item__commands button"), ["Edit", "Label…", "Add to collection…", "Remove"]);
+  assert.ok(li.querySelector(".desk-chips").nextElementSibling === li.querySelector(".desk-item__commands"), "chips, then the words");
   li.querySelector(".desk-item__edit").click();
   assert.deepEqual(edits, [bookmark.id], "Edit opens the bookmark's form");
 });
@@ -111,10 +112,10 @@ test("E148: a highlight's row has its reference, its colour in words, its words 
   assert.equal(li.querySelector(".desk-item__kind").textContent, "Green highlight");
   assert.equal(li.querySelector(".desk-verse__highlight .desk-swatch")?.dataset.color, "green");
   assert.match(li.querySelector(".desk-verse__highlight").textContent, new RegExp(words16.split(" ")[0]));
-  assert.deepEqual(texts(li, ".desk-verse__actions button"), ["Remove"]);
-  assert.deepEqual(texts(li, ".desk-item__tag"), ["Add to collection…"], "no Label…, only Add to collection…");
+  assert.deepEqual(texts(li, ".desk-item__commands button"), ["Add to collection…", "Remove"], "no Label…, only Add to collection…");
   assert.ok(!li.querySelector(".desk-item__labels"));
-  assert.ok(!li.querySelector(".desk-chip"));
+  assert.ok(!li.querySelector(".kit-chip"));
+  assert.ok(li.querySelector(".desk-chips").hidden, "in no collection, it has no line of chips");
 });
 
 test("E149: a note keeps its stored label but shows no chip and no Label…; it has Edit and Delete", async () => {
@@ -123,10 +124,9 @@ test("E149: a note keeps its stored label but shows no chip and no Label…; it 
   assert.ok(li, "the note is listed");
   assert.equal(li.querySelector(".desk-item__kind").textContent, "Note");
   assert.match(li.querySelector(".desk-verse__words").textContent, /Loved, not tolerated\./);
-  assert.ok(!li.querySelector(".desk-chip"));
-  assert.deepEqual(texts(li, ".desk-item__tag"), ["Add to collection…"]);
+  assert.ok(!li.querySelector(".kit-chip"));
   assert.ok(!li.querySelector(".desk-item__labels"));
-  assert.deepEqual(texts(li, ".desk-verse__actions button"), ["Edit", "Delete"]);
+  assert.deepEqual(texts(li, ".desk-item__commands button"), ["Edit", "Add to collection…", "Delete"]);
   assert.deepEqual((await store.get(note.id)).labels, [label.id], "the record still holds it");
 });
 
@@ -172,8 +172,11 @@ test("E149: a record's row (a collection's, the Trash's) shows labels on a bookm
   const labels = new Map([[label.id, label]]);
   const markRow = recordRow(bookmark, { labels });
   const noteRow = recordRow(note, { labels });
-  assert.deepEqual(texts(markRow, ".desk-chip"), ["False teachers"]);
-  assert.equal(noteRow.querySelector(".desk-chip"), null);
+  // Plain words here, with nothing to press (the Trash, paper): the name a
+  // screen reader hears says which of the two it is.
+  assert.deepEqual(texts(markRow, "span.kit-chip"), ["Label: False teachers"]);
+  assert.equal(markRow.querySelector("button.kit-chip"), null);
+  assert.equal(noteRow.querySelector(".kit-chip"), null);
   // Label… is the Notebook’s command on the rows chosen, never a row’s own (NB-11).
   assert.equal(markRow.querySelector(".desk-item__labels"), null);
 });

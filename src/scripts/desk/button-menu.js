@@ -11,7 +11,8 @@
 // caller's (`onPick(type)`); the menu only closes first. Arrow keys, Home and
 // End move, passing over a disabled line (DK3-7), whose reason shows beside it
 // and is the menu's description too (`describeUnavailable`); Escape returns to
-// the button; a click elsewhere, Tab, focus leaving, a scroll or a resize
+// the button, and so does a press on the button itself (`ownPress`); a click
+// elsewhere, Tab, focus leaving, a scroll or a resize
 // closes it (DK6-2). It never runs past the window's edge (E179) or over the
 // header (window-room.js): too tall for the room under its button and over it,
 // it takes the roomier side, stops 8px from the edge, and scrolls inside itself
@@ -29,7 +30,8 @@
 //   starts on), as the Notebook's Kind ▾, Color ▾, and Label ▾ are
 //   (notebook-list.js); `count` shows at its end, quiet.
 // - `className` more classes for the menu.
-// - `onPick(type)` a line was chosen, after the menu closed.
+// - `onPick(type, event)` a line was chosen, after the menu closed; `event` is
+//   the press, which a caller that does a link's work in place prevents.
 // - `onClose(close)` the menu is closing; `close` is the handle's own, so the
 //   caller can tell whether the menu it holds is this one.
 //
@@ -68,7 +70,7 @@ export function buttonMenuPlace(at, w, h, view) {
  * @param {{ button: HTMLElement, id: string, label: string,
  *   items: { label: string, type: string, disabled?: boolean, why?: string | null, href?: string,
  *     checked?: boolean, count?: number }[],
- *   className?: string, onPick: (type: string) => void, onClose?: (close: (refocus?: boolean) => void) => void }} options
+ *   className?: string, onPick: (type: string, event: Event) => void, onClose?: (close: (refocus?: boolean) => void) => void }} options
  * @returns {{ close: (refocus?: boolean) => void }}
  */
 export function openButtonMenu({ button, id, label, items, className = "", onPick, onClose }) {
@@ -95,7 +97,32 @@ export function openButtonMenu({ button, id, label, items, className = "", onPic
     button.removeAttribute("aria-controls");
     if (refocus) button.focus();
   };
-  const outside = (e) => { if (!menu.contains(e.target) && !button.contains(e.target)) close(false); };
+  const outside = (e) => {
+    if (menu.contains(e.target)) return;
+    close(false);
+    if (button.contains(e.target)) ownPress();
+  };
+  // A press on the button of an open menu closes it and is only that. The
+  // press takes focus out of the menu, which would close it before the click
+  // came, and the click would open it again: so the click stops here.
+  const ownPress = () => {
+    const drop = () => {
+      window.removeEventListener("click", swallow, true);
+      window.removeEventListener("pointerdown", drop, true);
+      window.removeEventListener("keydown", drop, true);
+    };
+    const swallow = (e) => {
+      drop();
+      if (!button.contains(e.target)) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      button.focus({ preventScroll: true });
+    };
+    window.addEventListener("click", swallow, true);
+    // A press let go elsewhere may bring no click: the next press or key is its own.
+    window.addEventListener("pointerdown", drop, true);
+    window.addEventListener("keydown", drop, true);
+  };
   // The menu is placed once, so any scroll or resize leaves it floating
   // away from its button: close, as the pane menus do (DK6-2).
   const away = (e) => { if (!menu.contains(e.target)) close(false); };
@@ -122,7 +149,7 @@ export function openButtonMenu({ button, id, label, items, className = "", onPic
       }
       close(false);
       // A link goes where it points; the caller hears of it all the same.
-      onPick?.(type);
+      onPick?.(type, e);
     });
     menu.append(line);
     lines.push(line);

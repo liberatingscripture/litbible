@@ -84,13 +84,22 @@ its first home, forwards there since Phase 11d, and its code went in 11e.
   checkbox per collection, by name so a ticked box never moves, and an
   inline New collection; each tick is one `store.change` through
   `planAddItems` or `removeItem`, writing the collection only), and
-  `collectionsTag`, the quiet button the Notebook tab and This verse use. Its words
-  say where the item is (E202, `keepCollectionsWords`, which the lists and
-  `my-sheets.js` call too): **every such button shares one listener and one
-  read per store**, dropped once off the page, so a list of hundreds costs one
-  read per change to a collection; keep it so. A record a rule holds is
-  ticked and counted there (`holding`); unticking it leaves it out of the
-  rule (`leaveOut`), and ticking it brings it back (`bringBack`). **Under
+  `collectionsTag`, the quiet button the Notebook tab and This verse use,
+  always “Add to collection…” A record a rule holds is
+  ticked there (`holding`); unticking it leaves it out of the
+  rule (`leaveOut`), and ticking it brings it back (`bringBack`).
+  **What an item is in shows on its row as chips** (`desk/row-chips.js`;
+  BVJ, 2026-12-01, for BDR's E254 and E255, in place of E202's “In Advent
+  small group” and “In 2 collections”): its labels, then its collections,
+  each opening a small menu, with the row's commands on a line under them
+  (`commandLine`). `keepCollections` keeps a row's collections current, and
+  **every row's chips share one listener and one read per store**, dropped
+  once off the page, so a list of hundreds costs one read per change to a
+  collection; keep it so. A chip's “Take out of this collection” is
+  `takeOut`, which does what unticking its box does. A list that redraws
+  holds focus on a row's chip or command through `holdRowFocus`, since the
+  first write of a visit draws the panel's tab once more. Test:
+  `test/desk-row-chips.test.js`. **Under
   the boxes, a group for each rule the record could come in by** (`rulesFor`;
   Q415, BVJ 2026-12-01: “there should be a way from highlights/notes as well
   as from collections to turn on/off the auto adding to collections”): “Add
@@ -113,7 +122,11 @@ its first home, forwards there since Phase 11d, and its code went in 11e.
   sentence, then the rule's own (with Open collection) or "Rules changed in
   …". Test: `test/desk-bookmark-form-labels.test.js`.
   `record-rows.js` draws no Add to collection… since NB-11 (a row of a
-  collection or the Trash keeps only the buttons its list gives it), and
+  collection or the Trash keeps only the buttons its list gives it). A
+  collection's rows have chips (`chipsIn`, `collection-view.js`): the
+  record's labels and the *other* collections it is in (`except`), with
+  “Take out of Advent small group” naming the collection, since “this
+  collection” would be the page's own; the Trash's and paper's are plain.
   Study's list of sheets adds the sheets chosen with Add to collection…
   (`openAddRecords`, step 5). This verse's Collections section
   (`tab-verse.js`) names the collections holding the verse
@@ -599,9 +612,9 @@ second draft of the mocks takes from where:
   2. **The sheet glyph** (E197): a page with a folded corner before
      "Sheet" in a kind line, as the Pin's thumbtack goes before "Pinned
      footnote" (`addKindGlyph` in `glyphs.js`), `aria-hidden`.
-  3. **The membership wording** (E202): a row's collections button reads
-     "In Advent small group," "In 2 collections," or, in none, "Add to
-     collection…" (`keepCollectionsWords`, `ADD_WORDS`; "Collections…"
+  3. **The membership wording** (E202) is chips since E254 and E255 ("Step
+     4," above; "In Advent small group" and "In 2 collections" before), and
+     the button is always "Add to collection…" (`ADD_WORDS`; "Collections…"
      until Featherboa's Checkpoint B, which named it for what it does).
 - **Bible order nests** (E193; `nestRows`, `src/lib/desk-collection-nest.mjs`,
   whose header states the rule): a record wholly inside a collected passage

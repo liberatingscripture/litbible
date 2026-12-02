@@ -10,7 +10,7 @@
 // longer stand in for icons. Both .astro files (src/components/Icon.astro)
 // and client scripts import this module.
 //
-// Lucide's drawing behind each name: read book-open, notebook notebook, sheet file-text, collection library, highlight highlighter, note sticky-note, bookmark bookmark, copy copy, share share, print printer, layout columns-2, new plus, search search, close x, back chevron-left, more ellipsis, forward chevron-right, down chevron-down, up chevron-up, trash trash-2, check check, menu menu, link link, image image, new-tab external-link, help circle-help, arrow-up arrow-up, arrow-down arrow-down, grip grip-vertical.
+// Lucide's drawing behind each name: read book-open, notebook notebook, sheet file-text, collection library, tag tag, highlight highlighter, note sticky-note, bookmark bookmark, copy copy, share share, print printer, layout columns-2, new plus, search search, close x, back chevron-left, more ellipsis, forward chevron-right, down chevron-down, up chevron-up, trash trash-2, check check, menu menu, link link, image image, new-tab external-link, help circle-help, arrow-up arrow-up, arrow-down arrow-down, grip grip-vertical.
 
 /** The drawing inside each icon's 24-pixel box, by name. */
 export const ICONS = Object.freeze({
@@ -18,6 +18,7 @@ export const ICONS = Object.freeze({
   "notebook": "<path d=\"M2 6h4\"/><path d=\"M2 10h4\"/><path d=\"M2 14h4\"/><path d=\"M2 18h4\"/><rect width=\"16\" height=\"20\" x=\"4\" y=\"2\" rx=\"2\"/><path d=\"M16 2v20\"/>",
   "sheet": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>",
   "collection": "<path d=\"m16 6 4 14\"/><path d=\"M12 6v14\"/><path d=\"M8 8v12\"/><path d=\"M4 4v16\"/>",
+  "tag": "<path d=\"M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>",
   "highlight": "<path d=\"m9 11-6 6v3h9l3-3\"/><path d=\"m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4\"/>",
   "note": "<path d=\"M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z\"/><path d=\"M15 3v5a1 1 0 0 0 1 1h5\"/>",
   "bookmark": "<path d=\"M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z\"/>",

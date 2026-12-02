@@ -343,19 +343,10 @@ export async function collectionView(host, id) {
   });
   form.hidden = !state.adding;
   nodes.push(form);
-  // Add toggles its menu. A mouse press on Add while the menu is open takes
-  // focus out of it, which closes it before the click, so whether it was open
-  // is noted at the press, or the click would open it again.
+  // Add toggles its menu (a mouse's second press is the menu's own to answer).
   let menu = null;
-  let openAtPress = false;
-  add.addEventListener("pointerdown", () => {
-    openAtPress = Boolean(menu);
-  });
   add.addEventListener("click", () => {
-    const wasOpen = openAtPress || Boolean(menu);
-    openAtPress = false;
-    menu?.close(true);
-    if (wasOpen) return;
+    if (menu) return menu.close(true);
     menu = openButtonMenu({
       button: add,
       id: `collectionAddMenu${host.idSuffix ? `-${host.idSuffix}` : ""}`,
@@ -493,7 +484,7 @@ export async function collectionView(host, id) {
   }
   const labels = labelMap(records);
   // What a move counts places in: the rows as they are drawn (E212).
-  const rowCtx = { labels, order: shown.order, rows: shownRows(c, records, shown.order), rules: shown.rules };
+  const rowCtx = { labels, records, order: shown.order, rows: shownRows(c, records, shown.order), rules: shown.rules };
   const rows = shown.order === "bible" ? nestRows(shown.rows) : shown.rows;
   // The notebook page's serif group heading (E195, `.desk-np__h3`), a level under the view's title.
   const groupTag = host.headingTag === "h3" ? "h4" : "h2";
@@ -1164,12 +1155,33 @@ function keepAt(host, key, top) {
 }
 
 /**
+ * A row's chips (row-chips.js): its labels, and the other collections it is
+ * in. Each is named where it is taken out of, since "this collection" here is
+ * the page's own.
+ */
+function chipsIn(host, c, row, records, li) {
+  const key = (i) => focusKey(host, `chip-${i}-${row.key}`);
+  return {
+    store: host.store,
+    ctx: host.ctx,
+    records,
+    except: c.id,
+    named: true,
+    pressable: host.print !== false,
+    focusKey: key,
+    // The same chip or one before it, else the row's Remove, else (a label
+    // gone whose rule brought the row in) where a removed row's focus goes.
+    after: (at) => host.refresh([...Array.from({ length: at + 1 }, (_, n) => key(at - n)), focusKey(host, `remove-${row.key}`), ...neighbors(host, li())]),
+  };
+}
+
+/**
  * A passage or record's row. A passage's words are read from its chapter once
  * the row is drawn. A row `nested` in a passage's row (E193) leaves out the
  * verse's words a passage or a bookmark would show, since that row shows
  * them; a highlight keeps its tinted words and a note its own.
  */
-function memberRow(host, c, row, { labels, order, rows, rules, nested = false }) {
+function memberRow(host, c, row, { labels, records, order, rows, rules, nested = false }) {
   let li;
   if (row.type === "passage") {
     li = make("li", "desk-item desk-np-row");
@@ -1184,9 +1196,13 @@ function memberRow(host, c, row, { labels, order, rows, rules, nested = false })
     li.append(make("div", "desk-np-row__buttons"));
   } else {
     // A collection's rows have their moves and Remove alone: the record itself is changed in the Notebook.
-    li = recordRow(row.record, { labels, goHere: host.goHere ?? null });
+    li = recordRow(row.record, { labels, chips: chipsIn(host, c, row, records, () => li), goHere: host.goHere ?? null });
     if (row.record.kind === "bookmark" && Number.isInteger(row.record.verse) && !nested) {
-      li.append(wordsOf(host, row.record, row.key, recordReference(row.record), row.record.quote?.exact));
+      const words = wordsOf(host, row.record, row.key, recordReference(row.record), row.record.quote?.exact);
+      // What a bookmark has stands under its verse's words, as under any row's.
+      const chips = li.querySelector(":scope > .desk-chips");
+      if (chips) chips.before(words);
+      else li.append(words);
     }
     // A pinned footnote is cut at three lines with Notes' caret (E199).
     const pin = row.record.kind === "footnotePin" ? li.querySelector(".desk-np-row__pin") : null;

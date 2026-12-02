@@ -338,19 +338,41 @@ a.desk-item__ref:hover {
   overflow-wrap: anywhere;
 }
 
-.desk-item__delete {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  align-self: start;
-}
-
-/* Edit is plain and Delete red words, in the kit; only their size is here. */
+/* Edit, Label…, and Add to collection… are plain and Delete red words, in the
+   kit; only their size is here. */
 .desk-item__delete,
-.desk-item__edit {
+.desk-item__edit,
+.desk-item__tag {
   padding: var(--space-1) var(--space-2);
   line-height: inherit;
   font-size: calc(var(--size-label) * var(--desk-ui, 1));
   cursor: pointer;
+}
+
+/* What the reader can do with a row, in words, on one line under what it has
+   (row-chips.js; BVJ, 2026-12-01, for BDR's E255): its first word level with
+   the row's words, and Delete or Remove at the line's far end. */
+.desk-item__commands {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: var(--space-1) calc(-1 * var(--space-2)) 0;
+}
+
+.desk-item__commands > button {
+  min-height: var(--target);
+  text-align: start; /* a name that wraps starts where the others do */
+}
+
+@media (pointer: coarse) {
+  .desk-item__commands > button {
+    min-height: var(--target-touch);
+  }
+}
+
+.desk-item__commands > :is(.desk-item__delete, .desk-verse__remove) {
+  margin-inline-start: auto;
 }
 
 .desk-panel__empty {
@@ -531,22 +553,11 @@ html:has(.desk-undo__bar:not([hidden])) {
 /* ── Notes in the list ───────────────────────────────────────── */
 
 /* A note's row: its glyph and words (a button that opens it in full for the
-   visit), with Edit above Delete on the right. At two lines until hovered,
-   focused or opened. In the panel's own font, like everything
-   else in it (BVJ, 2026-10-07). */
-.desk-item__edit {
-  grid-column: 2;
-  grid-row: 1;
-  align-self: start;
-}
-
-.desk-item:has(.desk-item__edit) .desk-item__delete {
-  grid-row: 2 / span 2;
-  margin-top: var(--space-1);
-}
-
+   visit), the row's whole width. At two lines until hovered, focused or
+   opened. In the panel's own font, like everything else in it (BVJ,
+   2026-10-07). */
 .desk-item__note-row {
-  grid-column: 1;
+  grid-column: 1 / -1;
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: start;
@@ -827,16 +838,12 @@ html:has(.desk-undo__bar:not([hidden])) {
 }
 
 .desk-verse__item {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: var(--space-2);
-  align-items: start;
   padding: var(--space-1) 0;
 }
 
-/* A row is what My Notes' row is (E148): on the left its reference, its kind
-   (a bookmark's line), its words, labels and links; on the right its
-   buttons, Edit above Remove or Delete. */
+/* A row is what the Notebook tab's row is (E148, E255): its reference, its
+   kind (a bookmark's line), its words and links, what it has, and what can be
+   done with it. */
 .desk-verse__main {
   display: flex;
   flex-direction: column;
@@ -854,16 +861,7 @@ html:has(.desk-undo__bar:not([hidden])) {
   margin-top: var(--space-1);
 }
 
-.desk-verse__actions {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--space-1);
-}
-
-/* One width for Edit and Remove, as in My Notes, whose grid rule gives Edit
-   `align-self: start`. */
-.desk-verse__actions > button {
+.desk-verse__main > .desk-item__commands {
   align-self: stretch;
 }
 
@@ -1521,7 +1519,7 @@ a.desk-verse__mention-ref:hover {
    one block. Like a note's words, those in My Notes go to the highlight's
    place. */
 .desk-item__highlight {
-  grid-column: 1;
+  grid-column: 1 / -1;
   margin: var(--space-1) 0 0 calc(-1 * var(--space-1));
   padding: 0 var(--space-1);
   border-radius: var(--radius-press);
@@ -2022,6 +2020,11 @@ html:has(.desk-gutter--dragging, .desk-panel__edge--dragging) {
   margin-top: var(--space-1);
   padding: var(--space-1) var(--space-2);
   font-size: calc(var(--size-label) * var(--desk-ui, 1));
+}
+
+/* Under a row's words, its own words level with them. */
+:is(.desk-item, .desk-verse__main) > .desk-flag--row {
+  margin-inline-start: calc(-1 * var(--space-2));
 }
 
 .desk-note-pop__flag {
@@ -2866,11 +2869,6 @@ ol.footnotes[data-desk-fn-pills] {
   display: none;
 }
 
-.desk-item__tag:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-}
-
 /* Notes: a count in words (what "What I've kept" had, E17), the Notebook
    link outside the panel, and a line for a chapter with nothing kept (E22). */
 .desk-mine__count,
@@ -2901,16 +2899,9 @@ ol.footnotes[data-desk-fn-pills] {
   box-shadow: inset 3px 0 0 var(--green-text);
 }
 
-/* Label… and Add to collection… on a row, quieter than Edit and Delete. */
-.desk-item__tag {
-  grid-column: 1;
-  justify-self: start;
-  margin-top: var(--space-1);
-  padding: var(--space-1) 0;
-  line-height: inherit;
-  font-size: calc(var(--size-label) * var(--desk-ui, 1));
-  text-decoration: underline;
-  cursor: pointer;
+/* This verse's own "Add to collection…," level with the line over it. */
+.desk-verse__collections-add {
+  margin-inline-start: calc(-1 * var(--space-2));
 }
 
 .desk-np button:focus-visible,
@@ -2924,26 +2915,48 @@ ol.footnotes[data-desk-fn-pills] {
   outline-offset: 2px;
 }
 
-/* Label chips: on a bookmark's row. */
+/* What a record has (row-chips.js; E254): its labels, then the collections it
+   is in, each the kit's chip, in one line that wraps. A chip's reach is taller
+   than it is drawn, so its lines stand that far apart. */
 .desk-chips {
   grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1);
+  gap: var(--space-3) var(--space-2);
   margin: var(--space-2) 0 0;
   padding: 0;
   list-style: none;
 }
 
-.desk-chip {
-  padding: 0 var(--space-2);
-  border: 1px solid rgba(var(--ink-rgb), 0.25);
-  border-radius: var(--radius-press);
-  font-size: calc(var(--size-small-label) * var(--desk-ui, 1));
-  color: rgba(var(--ink-rgb), var(--text-2-alpha));
+@media (pointer: coarse) {
+  .desk-chips {
+    row-gap: var(--space-5);
+  }
 }
 
-/* The Labels… popover. */
+.desk-chips[hidden] {
+  display: none;
+}
+
+.desk-chips__item {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* A chip's menu names the collection or the label, which may be long: as wide
+   as its words, wherever its chip stands, up to this. */
+.desk-chips__menu {
+  width: max-content;
+  max-width: min(360px, calc(100vw - 2 * var(--space-2)));
+}
+
+.desk-chips__menu .desk-title__label {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* The Label… popover. */
 .desk-labels {
   min-width: 240px;
   max-width: 320px;
@@ -3100,19 +3113,6 @@ ol.footnotes[data-desk-fn-pills] {
   justify-content: flex-end;
   align-items: flex-start;
   gap: var(--space-1);
-}
-
-/* The panel's grid places Delete and Edit by column; here the buttons share one box. */
-.desk-np-row__buttons .desk-item__delete,
-.desk-np-row__buttons .desk-item__edit {
-  grid-column: auto;
-  grid-row: auto;
-  margin: 0;
-}
-
-.desk-np-row:has(.desk-item__edit) .desk-np-row__buttons .desk-item__delete {
-  grid-column: auto;
-  margin: 0;
 }
 
 /* The Trash list (trash-list.js; E12): when a row was deleted and how long it
@@ -3465,7 +3465,7 @@ html[data-desk-workspace] .desk-page {
    pane (BA122). */
 .desk-pane__menu {
   position: fixed;
-  z-index: 20;
+  z-index: 958; /* on reading pages too: above the Notebook and the margin's marks (790 to 900), under the tour (960) */
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
@@ -3473,6 +3473,12 @@ html[data-desk-workspace] .desk-page {
   overscroll-behavior: contain;
   min-width: 160px;
   padding: var(--space-1);
+  /* Its type is a control's, and follows the Display tray's text size as what
+     it opens from does (E109): it stands at the page's end, where a reading
+     page sets no --desk-ui. */
+  --desk-ui: var(--reading-scale, 1);
+  font-size: calc(var(--size-label) * var(--desk-ui, 1));
+  line-height: var(--leading-label);
   background: var(--color-float);
   border: 1px solid rgba(var(--ink-rgb), 0.16);
   border-radius: var(--radius-float);
@@ -3481,13 +3487,19 @@ html[data-desk-workspace] .desk-page {
 }
 
 .desk-pane__menu-item {
-  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-5);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
   font-size: inherit;
   line-height: inherit;
   text-align: left;
   /* A line may be a link (button-menu.js): it reads as its neighbors. */
   text-decoration: none;
   cursor: pointer;
+}
+
+@media (pointer: coarse) {
+  .desk-pane__menu-item {
+    padding-block: var(--space-3);
+  }
 }
 
 /* A choice the page has no room for: greyed, no hover, the reason in small
@@ -3505,13 +3517,6 @@ html[data-desk-workspace] .desk-page {
 .desk-pane__menu-line {
   margin: var(--space-1);
   border-top: 1px solid rgba(var(--ink-rgb), 0.12);
-}
-
-/* The menu a resize line opens when clicked (line-menu.js, XA8-1). It opens
-   on reading pages too, so it sits above the Notebook (800), its lines (790)
-   and floating windows (955), under the tour (960). */
-.desk-line-menu {
-  z-index: 958;
 }
 
 .desk-ws button:focus-visible {

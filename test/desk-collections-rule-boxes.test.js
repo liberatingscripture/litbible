@@ -4,7 +4,7 @@
 // to collections"): a group of boxes for each rule the record may come in by,
 // "Add every yellow highlight automatically," whose tick adds the rule and
 // whose untick keeps what it held as items; the record's own boxes, which
-// leave it out of a rule and bring it back; and the row's words, which count
+// leave it out of a rule and bring it back; and the row's chips, which name
 // a collection holding it by a rule. Over the real store on fake-indexeddb.
 
 import { test, afterEach } from "node:test";
@@ -28,7 +28,7 @@ globalThis.BroadcastChannel = class extends RealChannel {
 const { openStore } = await import("../src/scripts/desk/store.js");
 const { createHistory } = await import("../src/scripts/desk/history.js");
 const { initUndo } = await import("../src/scripts/desk/undo-bar.js");
-const { ADD_WORDS, collectionsWords, openCollectionsPopover } = await import("../src/scripts/desk/collections/collections-popover.js");
+const { heldCollections, openCollectionsPopover, takeOut } = await import("../src/scripts/desk/collections/collections-popover.js");
 const { closePanel } = await import("../src/scripts/lit-panel.js");
 
 let n = 0;
@@ -163,11 +163,30 @@ test("a bookmark with two labels has a group for each, by name", async () => {
   await until(() => ruleBoxes(panel)[1]?.checked === true && ruleBoxes(panel)[0]?.checked === false, "only Lent's box");
 });
 
-test("a row's words count a collection holding the record by a rule, and not one leaving it out", () => {
+test("a row's chips name a collection holding the record by a rule, and not one leaving it out, by name", () => {
   const h = make("highlight", { bookKey: "mark", chapter: 4, verse: 1, endVerse: 1, color: "blue", quote: { exact: "words", prefix: "", suffix: "" } });
   const byRule = addRule(createCollection({ name: "Blue ones" }, opCtx()), { kind: "highlight", color: "blue" }, [h], opCtx());
-  assert.equal(collectionsWords([h, byRule], h.id), "In Blue ones");
-  assert.equal(collectionsWords([h, leaveOut(byRule, h.id, [h], opCtx())], h.id), ADD_WORDS);
+  const named = (records) => heldCollections(records, h.id).map((c) => c.name);
+  assert.deepEqual(named([h, byRule]), ["Blue ones"]);
+  assert.deepEqual(named([h, leaveOut(byRule, h.id, [h], opCtx())]), []);
   const also = addItems(createCollection({ name: "Also" }, opCtx()), [h.id], opCtx());
-  assert.equal(collectionsWords([h, byRule, also], h.id), "In 2 collections");
+  assert.deepEqual(named([h, byRule, also]), ["Also", "Blue ones"]);
+  assert.deepEqual(named([also]), [], "a record the notebook doesn't hold is in none");
+});
+
+test("taking a record out from its chip leaves it out of a rule that holds it, and takes an item out of the rest", async () => {
+  const byRule = await aCollection("Every question", [ruleMember({ kind: "note", marker: "question" })]);
+  const item = addItems(await aCollection("Kept by hand"), [asked.id], opCtx());
+  await store.change(async () => planSave(item));
+  const left = await takeOut({ store, ctx, collectionId: byRule.id, recordId: asked.id });
+  assert.equal(left.ruled, true);
+  assert.equal(left.plan.changed, true);
+  assert.deepEqual((await fresh(byRule.id)).members.find((m) => m.type === "rule").except, [asked.id], "its rule leaves it out and stays");
+  const out = await takeOut({ store, ctx, collectionId: item.id, recordId: asked.id });
+  assert.equal(out.ruled, false);
+  assert.deepEqual((await fresh(item.id)).members, []);
+  const again = await takeOut({ store, ctx, collectionId: item.id, recordId: asked.id });
+  assert.ok(!again.plan.changed, "out already, so nothing is written");
+  const gone = await takeOut({ store, ctx, collectionId: item.id, recordId: "00000000-0000-4000-8000-00000000dead" });
+  assert.equal(gone.plan.missing, true);
 });

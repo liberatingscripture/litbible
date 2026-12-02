@@ -121,7 +121,9 @@ for (const inPanel of [false, true]) {
     assert.ok(menus.every((b) => b.getAttribute("aria-haspopup") === "menu"), "each a menu, whose choices are its own");
     assert.ok(!tab.el.querySelector("[data-choice]"), "no All, color, or label choice");
     assert.ok(!tab.el.querySelector("button.desk-swatch"), "a highlight's color is words, never a button");
-    assert.ok(!buttonTexts(tab).includes("Advent"), "a label is no button");
+    // A label is a chip with a menu of its own (E254), never a filter's choice standing in the list's head.
+    assert.ok(![...tab.el.querySelectorAll(".desk-mine__filters button")].some((b) => b.textContent.trim() === "Advent"));
+    assert.ok([...tab.el.querySelectorAll("button.kit-chip")].every((b) => b.closest(".desk-chips") && b.getAttribute("aria-haspopup") === "menu"));
     assert.ok(!buttonTexts(tab).some((t) => /^Add th(ese|is one)\b/.test(t)));
     assert.doesNotMatch(tab.el.textContent, /Search my notebook/i);
     // The panel's head links to the Notebook ("All 5 in the Notebook"), so its line under the count doesn't.

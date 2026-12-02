@@ -358,6 +358,14 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 “Manage labels…” renames and deletes them. They belong to you;
                 they are not the topics the site uses for its own chapters.
               </p>
+              <p>
+                A bookmark’s labels stand under it, each a small button with a
+                tag. Press one to take it off the bookmark (“Remove this
+                label”). In the Notebook tab and the Notebook in Study, it can
+                also list only the bookmarks with that label (“Show only
+                Advent”), and the same press then brings the rest back (“Show
+                all again”).
+              </p>
             </section>
 
             <section class="nbhelp__topic" aria-labelledby="footnote-pins">
@@ -631,8 +639,9 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 (notes, highlights, and bookmarks) in Bible order, under each
                 chapter’s name, and your pinned footnotes last, with the count
                 at the top: “128 kept, in Bible order.” Each row shows your words (a highlight’s are the words
-                it marks), and under them the reference, the kind, the day you
-                kept it, and a bookmark’s labels.
+                it marks), and under them the reference, the kind, and the day
+                you kept it, then a bookmark’s labels and the collections it
+                is in.
               </p>
               <p>
                 <strong>Choosing rows.</strong> Press a row to choose it alone,
@@ -641,7 +650,10 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 it away, and Shift reaches from the last row chosen. With the
                 keyboard, the arrow keys, Home, and End move, Space adds or
                 takes away, Enter chooses one row alone, Ctrl+A (⌘A on a Mac)
-                chooses every row, and Escape clears the choice.
+                chooses every row, and Escape clears the choice. The right
+                arrow goes from a row to its labels and collections, where
+                Enter opens one’s menu, and the left arrow or Escape goes back
+                to the row.
               </p>
               <p>
                 <strong>What to do with them.</strong> While rows are chosen,
@@ -1320,14 +1332,15 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
               <p>
                 <strong>From your Notebook:</strong> a note, highlight, bookmark,
                 or pinned footnote has “Add to collection…” in its row, in
-                the Notebook tab and in This verse. Once it is in one, the
-                button names it (“In Advent small group”) or counts them (“In 2
-                collections”). Tick the collections it belongs
+                the Notebook tab and in This verse. Tick the collections it belongs
                 in, untick one to take it out, or type a name to start a new collection
-                with it. Under them, a highlight’s window offers to add every
-                highlight in its color automatically, a note’s every note with
-                its marker, and a bookmark’s every bookmark with one of its
-                labels. Tick a collection there and every one goes in, now and
+                with it. The collections it is in stand under its words, each
+                a small button with the collection’s name: press one to open
+                it, or to take the item out of it. “Add to collection…” also
+                offers, under your collections, to add every highlight in the
+                same color automatically, every note with the same marker, or
+                every bookmark with one of the same labels. Tick a collection
+                there and every one goes in, now and
                 from now on; untick it and those already in stay, but new ones
                 aren’t added. A bookmark’s “Edit” window offers the same boxes
                 under each of its labels (see <a href="#labels">Labels</a>).

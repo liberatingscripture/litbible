@@ -77,68 +77,65 @@ export function collectionsSubject(record, reference) {
   return `${kindName(record.kind).toLowerCase()}${reference ? ` on ${reference}` : ""}`;
 }
 
-/** The words of a row's button while the record is in no collection: the command's name. */
+/** The words of a row's button, whatever collections the record is in (BDR's E255). */
 export const ADD_WORDS = "Add to collection…";
 
-/**
- * What a row's collections button says: where the record is, by the test the
- * popover itself uses for a ticked box (`listed`, `holding`: as an item or
- * by a rule), so the two never disagree. "In Advent small group" (E202), "In
- * 2 collections", or, in none, "Add to collection…", the name the Notebook's
- * command has (Featherboa's Checkpoint B; it was "Collections…").
- */
-export function collectionsWords(records, recordId) {
-  const record = records.find((r) => r?.id === recordId && r.kind !== "trash");
-  if (!record) return ADD_WORDS;
-  const cache = {};
-  const held = listed(records, record, cache).filter((c) => holding(c, record, records, cache).held);
-  if (held.length === 0) return ADD_WORDS;
-  if (held.length === 1) return `In ${collectionName(held[0])}`;
-  return `In ${held.length} collections`;
+// One answer for a whole list: the collections a reader can change, by name,
+// the notebook by id, and `holding`'s cache, worked out once for each reading
+// of the notebook (`store.all()` hands over a new array every time).
+const indexes = new WeakMap();
+
+function collectionIndex(records) {
+  let at = indexes.get(records);
+  if (!at) {
+    at = {
+      byId: new Map(records.filter((r) => r && r.kind !== "trash").map((r) => [r.id, r])),
+      collections: records.filter((r) => r?.kind === "collection" && canEdit(r)).sort(byName),
+      cache: {},
+    };
+    indexes.set(records, at);
+  }
+  return at;
 }
 
 /**
- * Sets a row's collections button's visible words and its label now (the
- * words are "Add to collection…" until the store has been read) and keeps them
- * current: it listens for a collection's write itself, since that wakes no
- * view of marks, and stops once the button has left the document, so a list
- * drawn again leaves no listener behind. The label begins with the visible
- * words (WCAG 2.5.3) and names the item: "In Advent, collections for note on
- * John 3:16", or "Add to collection: note on John 3:16".
+ * The collections a record is in, by name: those whose box the popover would
+ * tick (`holding`: as an item or by a rule), so the two never disagree.
+ */
+export function heldCollections(records, recordId) {
+  const { byId, collections, cache } = collectionIndex(records);
+  const record = byId.get(recordId);
+  return record ? collections.filter((c) => holding(c, record, records, cache).held) : [];
+}
+
+/**
+ * Tells `show` the collections a record is in: from `records` at once, when
+ * the caller has just read the notebook, else as soon as it has been read, and
+ * again at every change to a collection, since that wakes no view of marks. It
+ * stops once `el` has left the document, so a list drawn again leaves no
+ * listener behind.
  *
- * @param {HTMLElement} button
- * @param {{ store: object, recordId: string, subject: string, records?: object[] | null }} options
+ * @param {HTMLElement} el what the collections are drawn in
+ * @param {{ store: object, recordId: string, records?: object[] | null, show: (collections: object[]) => void }} options
+ * @returns {{ refresh(): Promise<void> }} `refresh` reads the notebook now and shows what it says
  */
-export function keepCollectionsWords(button, { store, recordId, subject, records = null }) {
-  const entry = {
-    button,
-    born: Date.now(),
-    seen: false,
-    show(all) {
-      const words = all ? collectionsWords(all, recordId) : ADD_WORDS;
-      button.textContent = words;
-      button.setAttribute(
-        "aria-label",
-        words === ADD_WORDS ? `Add to collection: ${subject}` : `${words}, collections for ${subject}`,
-      );
-    },
-  };
-  // A caller that has just read the notebook hands it over, so the first words cost no second read.
-  entry.show(records);
-  const w = watcher(store);
-  w.entries.add(entry);
+export function keepCollections(el, { store, recordId, records = null, show }) {
+  const entry = { el, born: Date.now(), seen: false, show: (all) => show(heldCollections(all, recordId)) };
+  // A caller that has just read the notebook hands it over, so the first drawing costs no second read.
+  if (records) entry.show(records);
+  watcher(store).entries.add(entry);
   if (!records) readOnce(store).then((all) => entry.show(all), () => {});
-  return () => w.entries.delete(entry);
+  return { refresh: async () => entry.show(await store.all()) };
 }
 
-// Every button a store's lists draw shares one listener and one read of the
+// Every row a store's lists draw shares one listener and one read of the
 // notebook per change, since a list of 200 rows is drawn again at every change
-// to the notebook. A button gone from the document is dropped at the next
-// change of any kind, so a list drawn again leaves nothing behind for long.
+// to the notebook. A row gone from the document is dropped at the next change
+// of any kind, so a list drawn again leaves nothing behind for long.
 const watchers = new WeakMap();
 const reads = new WeakMap();
 
-/** The notebook as one read gives it to every button asking in the same moment. */
+/** The notebook as one read gives it to every row asking in the same moment. */
 function readOnce(store) {
   let p = reads.get(store);
   if (!p) {
@@ -157,26 +154,28 @@ function watcher(store) {
     const now = Date.now();
     const live = [];
     for (const e of w.entries) {
-      if (e.button.isConnected) {
+      if (e.el.isConnected) {
         e.seen = true;
         live.push(e);
       } else if (e.seen || now - e.born > 10_000) w.entries.delete(e);
     }
-    // Only a collection's change, or one that names no kinds (an older tab), changes the words.
+    // Only a collection's change, or one that names no kinds (an older tab), changes what a row shows.
     if (!live.length || (Array.isArray(kinds) && !kinds.includes("collection"))) return;
     readOnce(store).then((all) => {
-      for (const e of live) if (e.button.isConnected) e.show(all);
+      for (const e of live) if (e.el.isConnected) e.show(all);
     }, () => {});
   });
   return w;
 }
 
 /**
- * The quiet "Add to collection…" button of Notes' and This verse's rows (the
- * `desk-item__tag` Label… has there), which opens the popover. `track(id)` is
- * told which record's popover is open, and `track(null)` when it closes, so a
- * list drawn again can hand the open popover the new button. Null when the
- * record can't go in a collection or can't be changed here.
+ * The quiet "Add to collection…" of Notes' and This verse's rows, which opens
+ * the popover, where an item also comes off a collection. Its words never
+ * change: what the record is in shows on the chips (row-chips.js; BDR's E254
+ * and E255, in place of E202's "In Advent small group"). `track(id)` is told
+ * which record's popover is open, and `track(null)` when it closes, so a list
+ * drawn again can hand the open popover the new button. Null when the record
+ * can't go in a collection or can't be changed here.
  *
  * @param {{ store: object | null, ctx: (() => object) | null, record: object, reference?: string,
  *   track?: (id: string | null) => void }} options
@@ -187,7 +186,9 @@ export function collectionsTag({ store, ctx, record, reference = "", track = () 
   const tag = document.createElement("button");
   tag.type = "button";
   tag.className = "desk-item__tag desk-item__collections";
-  keepCollectionsWords(tag, { store, recordId: record.id, subject });
+  tag.textContent = ADD_WORDS;
+  // The name begins with the words on it (WCAG 2.5.3).
+  tag.setAttribute("aria-label", `Add to collection: ${subject}`);
   tag.addEventListener("click", () => {
     track(record.id);
     openCollectionsPopover({ trigger: tag, store, ctx, recordId: record.id, name: subject }).then(() => {
@@ -203,12 +204,37 @@ export function collectionsTag({ store, ctx, record, reference = "", track = () 
   return tag;
 }
 
+/**
+ * Take a record out of a collection as the popover's box does: where a rule
+ * brings it in, the rule leaves it out. One `store.change`, read and written
+ * together; `{ plan, ruled }`, `ruled` true when a rule left it out.
+ */
+export async function takeOut({ store, ctx, collectionId, recordId }) {
+  let plan = null;
+  let ruled = false;
+  const opCtx = { now: new Date().toISOString(), ...ctx() };
+  await store.change(async ({ all }) => {
+    const records = await all();
+    const record = records.find((r) => r.id === recordId && r.kind !== "trash");
+    if (!record) {
+      plan = { missing: true };
+      return null;
+    }
+    plan = planCollectionChange(records, collectionId, (c) => {
+      ruled = Boolean(holding(c, record, records).rule);
+      return ruled ? leaveOut(c, recordId, records, opCtx) : removeItem(c, recordId, opCtx);
+    });
+    return plan.changed ? plan : null;
+  });
+  return { plan, ruled };
+}
+
 /** By name, then id: a tick writes the collection, which changed-last would carry to the top, out from under the pointer. */
 const byName = (a, b) => collectionName(a).localeCompare(collectionName(b)) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
 /**
  * The collections the popover lists: those that can take it, plus any that
- * hold it and can't take more (full), by name, as Labels… lists labels.
+ * hold it and can't take more (full), by name, as Label… lists labels.
  * `cache` is `holding`'s.
  */
 function listed(records, record, cache = {}) {

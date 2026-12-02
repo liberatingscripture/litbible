@@ -304,10 +304,11 @@ export function createCollectionBeside({ store, ctx, paneId = "c", getCollection
     if (r.kind === "sheet") return make("p", "desk-nb__words desk-beside__sheet", sheetName(r));
     if (r.kind === "note") {
       const p = make("p", "desk-nb__words desk-nb__words--note");
-      p.innerHTML = glyph(r.marker, "desk-glyph desk-item__glyph");
       const text = make("span", "desk-nb__text");
       fillNoteWords(text, r.body, "(the marker only)");
       for (const a of text.querySelectorAll("a")) a.tabIndex = -1;
+      // Inside the words' own box, as the Notebook's row has it (notebook-list.js).
+      text.insertAdjacentHTML("afterbegin", glyph(r.marker, "desk-glyph desk-item__glyph"));
       p.append(text);
       return p;
     }

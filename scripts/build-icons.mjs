@@ -29,6 +29,8 @@ const SET = [
   ["notebook", "notebook"],
   ["sheet", "file-text"],
   ["collection", "library"],
+  // A label, on its chip among what a record has (BDR's E254).
+  ["tag", "tag"],
   ["highlight", "highlighter"],
   ["note", "sticky-note"],
   ["bookmark", "bookmark"],

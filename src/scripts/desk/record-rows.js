@@ -4,7 +4,8 @@
 // (collection-view.js) and the Trash (trash-list.js), as the notebook page's
 // lists were until Featherboa's Phase 10 (the Notebook's place draws its own
 // rows, notebook-list.js). The record's reference, linked to its verse, its
-// kind, its words, its labels as small chips, and an empty place for its
+// kind, its words, what it has as chips (row-chips.js; plain words in the
+// Trash), and an empty place for its
 // buttons (`.desk-np-row__buttons`), which a collection fills with its moves
 // and the Trash with Restore. The same facts Notes shows (tab-mine.js), set
 // out for a page rather than a narrow column, so the words are in full. A
@@ -17,13 +18,13 @@
 // is pressed (`actions`), this only draws.
 
 import { isFollowing } from "../../lib/desk-bookmarks.mjs";
-import { shownLabels } from "../../lib/desk-labels.mjs";
 import { sheetName } from "../../lib/desk-sheet-passages.mjs";
 import { kindName, recordHref, recordReference } from "../../lib/desk-store-core.mjs";
 import { drawBookmarkLine, followBookmark, stopFollowing } from "./bookmark-follow.js";
 import { followLinkButton, moveItHereButton } from "./bookmark-stop.js";
 import { addKindGlyph, glyph } from "./glyphs.js";
 import { fillNoteWords } from "./note-words.js";
+import { rowChips } from "./row-chips.js";
 import { sheetHref } from "./sheets/sheet-link.js";
 import { colorOf, highlightedWords, keepLines, nameOf, readChapterLines } from "./record-words.js";
 
@@ -39,10 +40,12 @@ const button = (className, text, label, onClick) => {
 
 /**
  * @param {object} record
- * @param {{ labels: Map<string, object>,
+ * @param {{ labels: Map<string, object>, chips?: object | null,
  *   goHere?: { can(record: object): boolean, go(record: object): void } | null,
  *   trash?: { when: string, onRestore: (record: object, trigger: Element) => void } | null,
  *   readLines?: Function }} actions
+ *   `chips` is what a collection hands `rowChips` (row-chips.js); with none,
+ *   the record's labels are plain words.
  *   `goHere` is for a list in a /desk pane: a plain click on a reference it
  *   can take moves the LIT pane there rather than leaving /desk (BA124), as
  *   My Notes' does (tab-mine.js). A modified or middle click still follows
@@ -52,7 +55,7 @@ const button = (className, text, label, onClick) => {
  *   lines for a highlight's words (record-words.js `keepLines`); a test hands one.
  * @returns {HTMLLIElement}
  */
-export function recordRow(record, { labels, goHere = null, trash = null, readLines = readChapterLines }) {
+export function recordRow(record, { labels, chips = null, goHere = null, trash = null, readLines = readChapterLines }) {
   const r = record;
   const li = document.createElement("li");
   li.className = "desk-item desk-np-row";
@@ -136,19 +139,8 @@ export function recordRow(record, { labels, goHere = null, trash = null, readLin
     }
   }
 
-  const chips = shownLabels(r, labels);
-  if (chips.length) {
-    const ul = document.createElement("ul");
-    ul.className = "desk-chips";
-    ul.setAttribute("aria-label", "Labels");
-    for (const l of chips) {
-      const chip = document.createElement("li");
-      chip.className = "desk-chip";
-      chip.textContent = l.name;
-      ul.append(chip);
-    }
-    li.append(ul);
-  }
+  const has = rowChips(r, { labelsById: labels, reference: ref, pressable: false, ...chips });
+  if (has) li.append(has);
 
   if (trash) {
     const when = document.createElement("p");

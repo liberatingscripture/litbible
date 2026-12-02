@@ -2,8 +2,10 @@
 //
 // The Notebook tab, the panel's and Study's (BVJ, 2026-12-01: “It holds the
 // notebook contents, not just notes”; it was "Notes," and it held bookmarks
-// and highlights from the first, BVJ, 2026-10-08; NB-20): what the notebook keeps, with Delete, and for a note
-// its marker glyph, its words at two lines and Edit. A caret opens one note
+// and highlights from the first, BVJ, 2026-10-08; NB-20): what the notebook keeps, and for a note
+// its marker glyph and its words at two lines. Under a row's words are its
+// labels and collections as chips, and on a line under those what the reader
+// can do (row-chips.js; BDR's E254 and E255). A caret opens one note
 // for the visit, as one does a pinned footnote cut at three lines (E118: BVJ,
 // 2026-11-12, dropped "Open all" and "Close all"). A note on this page's
 // chapter takes the reader to its place (BVJ, 2026-10-07: decision 7 under "the margin switch").
@@ -15,8 +17,8 @@
 //
 // Continue reading has left the tab (Featherboa's Phase 5, "Nothing interrupts
 // the reader"): the passage picker's first row and the notebook page hold it.
-// A bookmark is a row in the list like a note (E9): its name, Edit (the name,
-// and "Move as I read"), and Delete. One that moves as the reader reads says so, and following
+// A bookmark is a row in the list like a note (E9), with Edit (its verse, its
+// labels, and "Move as I read"), Label…, and Remove. One that moves as the reader reads says so, and following
 // its link starts it moving (bookmark-follow.js).
 //
 // A record whose wording has changed under it (change-notice.js) carries a
@@ -91,7 +93,7 @@ import { icon } from "../../lib/icons.mjs";
 import { shortQuote } from "../../lib/desk-notes.mjs";
 import { canEdit } from "../../lib/desk-records.mjs";
 import { isFollowing } from "../../lib/desk-bookmarks.mjs";
-import { labelMap, shownLabels, takesLabels } from "../../lib/desk-labels.mjs";
+import { labelMap, takesLabels } from "../../lib/desk-labels.mjs";
 import {
   BIBLE_ORDER,
   LIST_PAGE_SIZE,
@@ -130,6 +132,7 @@ import { currentPanel } from "../lit-panel.js";
 import { flagButton, noticesFor, openNotice } from "./change-notice.js";
 import { labelsSubject, openLabelsPopover } from "./labels-ui.js";
 import { collectionsTag } from "./collections/collections-popover.js";
+import { commandLine, holdRowFocus, rowChips } from "./row-chips.js";
 import { addKindGlyph, glyph } from "./glyphs.js";
 import { fillNoteWords } from "./note-words.js";
 import { undoEntry } from "./history.js";
@@ -539,12 +542,14 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
     inBible = bible.flatMap((section) => section.records);
     lastKeys = chapterKeysOf(marks);
     paint = { sections, notices, labelsById, entries: [], rows: 0 };
+    const keepFocus = holdRowFocus(el);
     list.replaceChildren();
     drawMore(false);
     markHere();
     pinBox.hidden = pins.length === 0;
     const letters = pinLetters(pins);
     pinList.replaceChildren(...pins.map((r) => pinRowFor(r, notices.get(r.id), labelsById, letters.get(r.id) ?? null)));
+    keepFocus();
     empty.hidden = welcoming || records.length > 0 || pins.length > 0;
     // The filters left nothing of a list that holds something (Q414).
     const narrowedAway = marks.length > 0 && filtering(filters);
@@ -730,26 +735,29 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
     return li;
   }
 
-  // The labels on a record, and the button that opens them (the notebook
-  // page's row has the same pair): a bookmark's only (E149).
-  function labelsFor(li, r, on, labelsById) {
-    const chips = shownLabels(r, labelsById);
-    if (chips.length) {
-      const ul = document.createElement("ul");
-      ul.className = "desk-chips";
-      ul.setAttribute("aria-label", "Labels");
-      for (const l of chips) {
-        const chip = document.createElement("li");
-        chip.className = "desk-chip";
-        chip.textContent = l.name;
-        ul.append(chip);
-      }
-      li.append(ul);
-    }
-    if (!store || !ctx || !takesLabels(r) || !canEdit(r)) {
-      collectionsFor(li, r, on);
-      return;
-    }
+  /** What a record has, as chips: a bookmark's labels, then the collections it is in (E254, E255). */
+  function chipsFor(r, on, labelsById) {
+    return rowChips(r, {
+      labelsById,
+      store,
+      ctx,
+      records: lastEvery,
+      reference: on,
+      showOnly: {
+        chosen: () => filters.labelId,
+        choose: (id) => {
+          filters = chooseFilter(filters, "labelId", id);
+          return refilter();
+        },
+      },
+      redraw: () => render(),
+      fallback: () => (labelButton.hidden ? kindButton : labelButton),
+    });
+  }
+
+  /** Label…, a bookmark's only (E149); null for anything else. */
+  function labelTag(r, on) {
+    if (!store || !ctx || !takesLabels(r) || !canEdit(r)) return null;
     const tag = document.createElement("button");
     tag.type = "button";
     tag.className = "desk-item__tag desk-item__labels";
@@ -768,14 +776,25 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
         };
       });
     });
-    li.append(tag);
-    collectionsFor(li, r, on);
+    return tag;
   }
 
-  // Add to collection…, after Label… where a row has one (D13, decision 24).
-  function collectionsFor(li, r, on) {
-    const tag = collectionsTag({ store, ctx, record: r, reference: on, track: (id) => (collectionsRow = id) });
-    if (tag) li.append(tag);
+  /** Add to collection…, after Label… where a row has one (D13, decision 24). */
+  const collectionTag = (r, on) => collectionsTag({ store, ctx, record: r, reference: on, track: (id) => (collectionsRow = id) });
+
+  /** Edit, a note's and a bookmark's (its verse, and whether it moves as the reader reads, E9). */
+  function editTag(r, on) {
+    if (!onEdit || !(r.kind === "note" || (r.kind === "bookmark" && canEdit(r)))) return null;
+    const edit = document.createElement("button");
+    edit.type = "button";
+    edit.className = "desk-item__edit";
+    edit.textContent = "Edit";
+    edit.setAttribute("aria-label", `Edit ${r.kind}${on ? ` on ${on}` : ""}`);
+    edit.addEventListener("click", (e) => {
+      e.stopPropagation();
+      onEdit(r, edit);
+    });
+    return edit;
   }
 
   // One line above the list when a publish since the reader last looked
@@ -942,18 +961,6 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
       });
       row.append(note, more);
       li.append(row);
-      if (onEdit) {
-        const edit = document.createElement("button");
-        edit.type = "button";
-        edit.className = "desk-item__edit";
-        edit.textContent = "Edit";
-        edit.setAttribute("aria-label", `Edit note${on ? ` on ${on}` : ""}`);
-        edit.addEventListener("click", (e) => {
-          e.stopPropagation();
-          onEdit(r, edit);
-        });
-        li.append(edit);
-      }
     } else if (r.kind === "highlight") {
       // Its first words, wearing its own colour, go to its place as a note's
       // do. A highlight of a colour we don't know shows them plain.
@@ -976,28 +983,17 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
         li.append(p);
       }
     }
-    // A bookmark's verse, and whether it moves as the reader reads (E9).
-    if (r.kind === "bookmark" && onEdit && canEdit(r)) {
-      const edit = document.createElement("button");
-      edit.type = "button";
-      edit.className = "desk-item__edit";
-      edit.textContent = "Edit";
-      edit.setAttribute("aria-label", `Edit bookmark${on ? ` on ${on}` : ""}`);
-      edit.addEventListener("click", (e) => {
-        e.stopPropagation();
-        onEdit(r, edit);
-      });
-      li.append(edit);
-    }
-    labelsFor(li, r, on, labelsById);
+    // Under its words: what changed in the text, what it has, what can be done.
     if (notice) li.append(flagButton(r, notice, (trigger) => openCard(trigger, r, li)));
+    const chips = chipsFor(r, on, labelsById);
+    if (chips) li.append(chips);
     const del = document.createElement("button");
     del.type = "button";
     del.className = "desk-item__delete";
     del.textContent = takeOff(r.kind)[0];
     del.setAttribute("aria-label", `${takeOff(r.kind)[0]} ${nameOf(r).toLowerCase()}${on ? ` on ${on}` : ""}`);
     del.addEventListener("click", () => remove(r, li));
-    li.append(del);
+    li.append(commandLine(editTag(r, on), labelTag(r, on), collectionTag(r, on), del));
     return li;
   }
 
@@ -1005,7 +1001,8 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
    * A pinned footnote's row, the footnote's card cut short (E236): its
    * letter in its box (`letter`, null where the chapter's footnotes aren't
    * at hand), where it is, and the footnote's Pin, pressed, which unpins;
-   * then the footnote as pinned and a flag if it was rewritten. The footnote is the
+   * then the footnote as pinned, a flag if it was rewritten, its collections,
+   * and Add to collection…. The footnote is the
    * reader's pin, not their words, but it is still put on the page as text,
    * never as HTML.
    */
@@ -1070,8 +1067,11 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
     });
     row.append(words, more);
     li.append(top, row);
-    labelsFor(li, r, ref, labelsById);
     if (notice) li.append(flagButton(r, notice, (trigger) => openPinCard(trigger, r, li)));
+    const chips = chipsFor(r, ref, labelsById);
+    if (chips) li.append(chips);
+    const commands = commandLine(collectionTag(r, ref));
+    if (commands) li.append(commands);
     return li;
   }
 

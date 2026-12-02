@@ -42,7 +42,7 @@
 
 import { icon } from "../../lib/icons.mjs";
 import { NOTHING, chooseAll, chooseRow, chosenWords, focusAfter, keepChosen } from "../../lib/desk-choose.mjs";
-import { labelMap, liveLabels, shownLabels } from "../../lib/desk-labels.mjs";
+import { labelMap, liveLabels } from "../../lib/desk-labels.mjs";
 import { BIBLE_ORDER, LIST_PAGE_SIZE, SORTS, moreRowsText, pageRows, pagedEntries } from "../../lib/desk-notebook.mjs";
 import {
   COMMANDS,
@@ -90,6 +90,7 @@ import { fillNoteWords } from "./note-words.js";
 import { printLook } from "./print-look.js";
 import { colorOf, highlightedWords, keepLines, readChapterLines } from "./record-words.js";
 import { loadReleaseNotes } from "./release-feed.js";
+import { rowChips } from "./row-chips.js";
 import { showUndo } from "./undo-bar.js";
 
 const NO_NOTEBOOK =
@@ -372,8 +373,12 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
     if (hadFocus) (rowOf(focusId) ?? rows()[0])?.focus({ preventScroll: true });
   }
 
-  /** One row: the reader's words, then its small line. */
-  function rowFor(r) {
+  /**
+   * One row: the reader's words, its small line, and on a line of its own what
+   * it has, its labels and the collections it is in (E254). `paper` draws the
+   * chips as plain words.
+   */
+  function rowFor(r, { paper = false } = {}) {
     const row = make("div", "kit-row desk-nb__row");
     row.setAttribute("role", "option");
     row.id = `deskNbRow${n}-${r.id}`;
@@ -384,16 +389,43 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
     const words = wordsFor(r);
     if (words) row.append(words);
     row.append(lineFor(r));
+    const chips = chipsFor(r, paper);
+    if (chips) row.append(chips);
     return row;
+  }
+
+  /** A row's chips: out of the Tab order, since a row is an option of the list; → goes to them from the row. */
+  function chipsFor(r, paper) {
+    return rowChips(r, {
+      labelsById,
+      store,
+      ctx,
+      records,
+      pressable: !paper,
+      tabbable: false,
+      showOnly: {
+        chosen: () => filters.labelId,
+        choose: (id) => {
+          filters = chooseFilter(filters, "labelId", id);
+          revealed = LIST_PAGE_SIZE;
+          draw();
+        },
+      },
+      redraw: () => refresh(),
+      root: () => list,
+      fallback: () => (labelButton.hidden ? kindButton : labelButton),
+    });
   }
 
   function wordsFor(r) {
     if (r.kind === "note") {
       const p = make("p", "desk-nb__words desk-nb__words--note");
-      p.innerHTML = glyph(r.marker, "desk-glyph desk-item__glyph");
       const text = make("span", "desk-nb__text");
       fillNoteWords(text, r.body, "(the marker only)");
       for (const a of text.querySelectorAll("a")) a.tabIndex = -1;
+      // Inside the words' own box, so it leads their first line: a line clamp's
+      // box stacks its children.
+      text.insertAdjacentHTML("afterbegin", glyph(r.marker, "desk-glyph desk-item__glyph"));
       p.append(text);
       return p;
     }
@@ -409,7 +441,7 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
     return typeof text === "string" && text ? make("p", "desk-nb__words", text) : null;
   }
 
-  /** The small line: the reference, the kind, the day kept, a bookmark's labels, and a change under it. */
+  /** The small line: the reference, the kind, the day kept, and a change under it. */
   function lineFor(r) {
     const line = make("div", "desk-nb__line");
     const parts = [];
@@ -422,13 +454,6 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
     const day = keptDay(r);
     if (day) parts.push(make("span", "desk-nb__date", dayWords(day, year())));
     parts.forEach((part, i) => line.append(...(i ? [" · ", part] : [part])));
-    const chips = shownLabels(r, labelsById);
-    if (chips.length) {
-      const ul = make("ul", "desk-chips desk-nb__chips");
-      ul.setAttribute("aria-label", "Labels");
-      for (const l of chips) ul.append(make("li", "desk-chip", l.name));
-      line.append(ul);
-    }
     const mark = changed.get(r.id);
     if (mark) {
       const a = make("a", "desk-nb__changed", changedWords(mark, year()));
@@ -510,10 +535,10 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
     row.focus();
   }
 
-  // A press on a row chooses it; a link in it is the link's.
+  // A press on a row chooses it; a link in it is the link's, and a chip its own.
   list.addEventListener("click", (e) => {
     const row = e.target instanceof Element ? e.target.closest('[role="option"]') : null;
-    if (!row || e.target.closest("a")) return;
+    if (!row || e.target.closest("a, .kit-chip")) return;
     press(row.dataset.id, { add: e.ctrlKey || e.metaKey, reach: e.shiftKey });
     row.focus({ preventScroll: true });
   });
@@ -528,6 +553,10 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
   list.addEventListener("keydown", (e) => {
     const row = e.target instanceof Element ? e.target.closest('[role="option"]') : null;
     if (!row) return;
+    const chip = e.target.closest(".kit-chip");
+    // A chip's own keys press it.
+    if (chip && (e.key === "Enter" || e.key === " ")) return;
+    if (toChip(e, row, chip)) return;
     const drawn = rows();
     const i = drawn.indexOf(row);
     const add = e.ctrlKey || e.metaKey;
@@ -559,6 +588,20 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
       drawChoice();
     }
   });
+
+  /** → takes a row's keys into its chips and along them, ← back along them to the row; Escape goes back at once. */
+  function toChip(e, row, chip) {
+    if (e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return false;
+    const chips = [...row.querySelectorAll("button.kit-chip")];
+    const at = chips.indexOf(chip);
+    const back = chip && (e.key === "Escape" || (e.key === "ArrowLeft" && at === 0));
+    if (!back && !(chips.length && e.key === "ArrowRight") && !(chip && e.key === "ArrowLeft")) return false;
+    e.preventDefault();
+    if (e.key === "Escape") e.stopPropagation();
+    if (back) focusRow(row.dataset.id);
+    else chips[Math.min(at + (e.key === "ArrowRight" ? 1 : -1), chips.length - 1)].focus();
+    return true;
+  }
 
   /* ── The commands ── */
   function run(key, trigger) {
@@ -788,7 +831,7 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
             const section = make("section", "desk-nb-print__section");
             // Newest first prints as it shows: one run of rows, no name over them.
             if (headed(sort)) section.append(make("h2", "desk-nb-print__heading", s.title));
-            section.append(...s.records.map(rowFor));
+            section.append(...s.records.map((r) => rowFor(r, { paper: true })));
             paper.append(section);
           }
           document.body.append(paper);

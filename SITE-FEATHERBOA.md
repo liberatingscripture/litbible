@@ -401,7 +401,9 @@ the reading page. BVJ took it with unavailable controls kept legible (“Take
 it, legible”).
 
 **Ten controls, five states.** The controls: filled, tinted, plain,
-destructive, icon alone, field, checkbox, switch, tabs, and list row. The
+destructive, icon alone, field, checkbox, switch, tabs, and list row. (The
+eleventh is the chip, 2026-12-01: "What a record has, and what the reader can
+do," in "Select, then act.") The
 states: at rest, pointed at, pressed or on, keyboard focus, and unavailable.
 They live in one small stylesheet of control classes shared by the header,
 the reading page, and the Study Desk, in place of rules repeated in
@@ -2170,7 +2172,8 @@ than the Notes tab on "Everything."
 - **"128 kept, in Bible order"** heads it, and Bible order stays the only
   order, as today.
 - **A row carries only the reader's words**, with a small line under them:
-  the kind, the date, and a bookmark's label chips.
+  the kind and the date. (A bookmark's label chips were on that line until
+  E255, below.)
 
 **Q414 adds an order and gives a chapter's Notes the menus** (BDR's E238;
 BVJ, 2026-12-01: “Add notes to go ahead with E234, E235, E236, E238,
@@ -2179,6 +2182,33 @@ first," one run of rows with no chapter names over them), and the Notes
 tab, which lists a chapter ("Study and its places"), has Kind ▾, Color ▾,
 Label ▾ (the labels on its bookmarks), and the order over the chapter's
 marks and pinned footnotes, kept for the visit, with no words field.
+
+**What a record has, and what the reader can do** (BDR's E254 and E255).
+BVJ, 2026-12-01, shown a mockup of one chip for each collection in place of
+“In Advent small group” and “In 2 collections”: “LOL, yes”; shown three
+versions of the whole row: “yes, but is it possible to have two labels on the
+same bookmark? If so, that's great” (it always was); and of what a press
+does, since a link would “unexpectedly navigate away from the Read page”:
+“yes, small menu.”
+
+- **Chips are what a record has**, all in one line that wraps, under its
+  words: its labels first (a tag and the label's name), then the collections
+  it is in (the collections' glyph and the name). A chip is the kit's eleventh
+  control: an outline with the 6-pixel corner and no fill, its name in the
+  second ink, drawn 24px tall with the target's whole reach.
+- **Words are what the reader can do**, on one line under the chips, all in
+  Edit's look: “Edit,” “Label…” for a bookmark, “Add to collection…” (always
+  those words), and at the line's far end “Delete” or “Remove” in its red.
+  The row's words take the full width, and a pinned footnote keeps its
+  thumbtack and caret.
+- **A chip opens a small menu and goes nowhere by itself.** A collection's:
+  “Open Advent small group,” the one choice that leaves the page, and “Take
+  out of this collection.” A label's: “Show only Advent” where the list has a
+  label filter, and “Remove this label.” Taking out and removing are one
+  undoable change each.
+- **The same look** in the Notebook tab, This verse, the Notebook's place,
+  and a collection's rows; plain chips on paper and in the Trash. What the
+  build settled for itself is in the queue (Q426 to Q428).
 
 ### Select, then act
 

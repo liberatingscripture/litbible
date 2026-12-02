@@ -7,9 +7,11 @@
 // tab is, since it holds more than notes (BVJ, 2026-12-01, Q418; empty, it
 // says "Nothing kept on this verse."). Each row has what its row in the
 // Notebook tab has (E148; BVJ, 2026-11-17: "It should have all the options
-// to interact with it on both tabs"): a bookmark its line, the follow link,
-// Edit, Remove, its labels and Labels…; a note Edit and Delete; a highlight
-// its words in the colour's own look and Remove. Removing shows the Undo
+// to interact with it on both tabs"): a bookmark its line and the follow
+// link, a highlight its words in the colour's own look, what each has as
+// chips (its labels, its collections), and what can be done on a line under
+// them (row-chips.js): Edit for a note and a bookmark, a bookmark's Label…,
+// Add to collection…, and Delete or Remove. Removing shows the Undo
 // bar, as in the Notebook tab. The verse's Greek joins it later (phase 1f).
 // Other translations are deferred indefinitely (BVJ, 2026-10-11).
 //
@@ -63,7 +65,7 @@ import { shortQuote } from "../../lib/desk-notes.mjs";
 import { COLORS, canEdit, verseCopyFor } from "../../lib/desk-records.mjs";
 import { forChapter, recordHref, recordReference, takeOff } from "../../lib/desk-store-core.mjs";
 import { isFollowing } from "../../lib/desk-bookmarks.mjs";
-import { labelMap, shownLabels, takesLabels } from "../../lib/desk-labels.mjs";
+import { labelMap, takesLabels } from "../../lib/desk-labels.mjs";
 import { adjacentVerse, gapNote, recordsOnVerse } from "../../lib/desk-verse.mjs";
 import { isVerseGap } from "../../data/verse-gaps.js";
 import { W, flattenWords } from "../../lib/desk-greek.mjs";
@@ -87,6 +89,7 @@ import { bringIntoList, make, scroller } from "./dom.js";
 import { followLinkButton, moveItHereButton } from "./bookmark-stop.js";
 import { labelsSubject, openLabelsPopover } from "./labels-ui.js";
 import { collectionsTag } from "./collections/collections-popover.js";
+import { commandLine, holdRowFocus, rowChips } from "./row-chips.js";
 import { collectionHref, collectionLink, addPassageToCollection, openCollectionHere } from "./collections/add-passage.js";
 import { openNewCollection } from "./collections/new-collection.js";
 import { openPickWindow } from "./pick-window.js";
@@ -267,8 +270,8 @@ export function createVerseTab({
   const collectionsAdd = el.querySelector(".desk-verse__collections-add");
 
   let notices = new Map(); // id -> the change notice of a record shown, if it has one
-  let labelsRow = null; // the bookmark whose Labels… popover is open, so a redraw can hand it the new button
-  let collectionsRow = null; // likewise for Collections…
+  let labelsRow = null; // the bookmark whose Label… popover is open, so a redraw can hand it the new button
+  let collectionsRow = null; // likewise for Add to collection…
 
   /** A verse number the chapter has no verse for: one the LIT leaves out (Matthew 17:21). */
   const isGap = (v, c = at) => !c.verses.includes(v) && isVerseGap(c.bookKey, c.chapter, v);
@@ -385,10 +388,12 @@ export function createVerseTab({
     );
     notices = store && ctx ? noticesFor(on) : new Map();
     const labelsById = labelMap(every);
-    mine.replaceChildren(...on.map((r) => itemFor(r, labelsById)));
+    const keepFocus = holdRowFocus(mine);
+    mine.replaceChildren(...on.map((r) => itemFor(r, labelsById, every)));
+    keepFocus();
     empty.hidden = on.length > 0;
-    // A save that redrew the rows took the button the open Labels… popover
-    // belongs to; point it at the one that replaced it, as My Notes does.
+    // A save that redrew the rows took the button the open Label… popover
+    // belongs to; point it at the one that replaced it, as the Notebook tab does.
     const open = currentPanel();
     for (const [row, cls, kind] of [[labelsRow, "desk-item__labels", "labels"], [collectionsRow, "desk-item__collections", "collections"]]) {
       if (!open || !row || open.kind !== kind) continue;
@@ -410,8 +415,8 @@ export function createVerseTab({
   /**
    * The Collections section (D13, decision 11): "In Advent series and
    * Christmas Eve service." with each name a link to the collection's page,
-   * and Add to collection… (it only adds; the checkboxes on a row's
-   * Collections… also take out). The section is there whenever a verse can be
+   * and Add to collection… (it only adds; the checkboxes a row's
+   * opens also take out). The section is there whenever a verse can be
    * added to a collection, with "Not in any collection yet." when none holds
    * it, as the Notebook section keeps its button beside "Nothing kept" (the
    * button is the only way to start). A gap has none, as it has no notes.
@@ -661,16 +666,17 @@ export function createVerseTab({
   }
 
   /**
-   * One row: what it is on the left (`.desk-verse__main`), its buttons on the
-   * right (`.desk-verse__actions`), as My Notes' row has them (E148).
+   * One row, as the Notebook tab's is (E148, E254): its reference, its kind,
+   * its words, what changed in the text under them, what it has (chips), and
+   * on the last line what can be done (`commandLine`).
    */
-  function itemFor(r, labelsById = new Map()) {
+  function itemFor(r, labelsById = new Map(), records = null) {
     const li = document.createElement("li");
     li.className = "desk-verse__item";
     li.dataset.id = r.id;
     const main = make("div", "desk-verse__main");
-    const actions = make("div", "desk-verse__actions");
-    li.append(main, actions);
+    li.append(main);
+    let edit = null;
     const where = recordReference(r) || ref(verse);
     // Its reference, as My Notes' row leads with it: the record's own verses
     // (a highlight may run past the verse shown), going to its place.
@@ -704,7 +710,7 @@ export function createVerseTab({
       drawBookmarkLine(line, r, nameOf(r));
       main.append(line);
       if (isFollowing(r)) main.append(followLinkButton(r, where), moveItHereButton(r, where));
-      if (onEdit && canEdit(r)) actions.append(editButton(r, `Edit bookmark on ${where}`));
+      if (onEdit && canEdit(r)) edit = editButton(r, `Edit bookmark on ${where}`);
     } else if (r.kind === "highlight") {
       main.append(make("span", "desk-item__kind", nameOf(r)));
       highlightItem(main, r);
@@ -737,18 +743,23 @@ export function createVerseTab({
       }
       note.append(words);
       main.append(note);
-      if (onEdit) actions.append(editButton(r, `Edit note on ${where}`));
+      if (onEdit) edit = editButton(r, `Edit note on ${where}`);
     }
-    labelsFor(main, r, where, labelsById);
+    const flag = flagFor(li, r);
+    if (flag) main.append(flag);
+    const chips = rowChips(r, { labelsById, store, ctx, records, reference: where, redraw: () => render(), fallback: () => (add.hidden ? heading : add) });
+    if (chips) main.append(chips);
+    let remove = null;
     if (store) {
       const [verb] = takeOff(r.kind);
-      const remove = make("button", "desk-verse__remove", verb);
+      remove = make("button", "desk-verse__remove", verb);
       remove.type = "button";
       remove.setAttribute("aria-label", `${verb} ${nameOf(r).toLowerCase()} on ${where}`);
       remove.addEventListener("click", () => removeRecord(r, li));
-      actions.append(remove);
     }
-    return flagged(li, r);
+    const commands = commandLine(edit, labelTag(r, where), collectionTag(r, where), remove);
+    if (commands) main.append(commands);
+    return li;
   }
 
   function editButton(r, name) {
@@ -762,19 +773,9 @@ export function createVerseTab({
     return edit;
   }
 
-  /** A bookmark's labels, and Labels… to change them, as My Notes' row has (E149: bookmarks only). */
-  function labelsFor(main, r, where, labelsById) {
-    const chips = shownLabels(r, labelsById);
-    if (chips.length) {
-      const ul = make("ul", "desk-chips");
-      ul.setAttribute("aria-label", "Labels");
-      for (const l of chips) ul.append(make("li", "desk-chip", l.name));
-      main.append(ul);
-    }
-    if (!store || !ctx || !takesLabels(r) || !canEdit(r)) {
-      collectionsFor(main, r, where);
-      return;
-    }
+  /** Label…, a bookmark's only (E149); null for anything else. */
+  function labelTag(r, where) {
+    if (!store || !ctx || !takesLabels(r) || !canEdit(r)) return null;
     const tag = make("button", "desk-item__tag desk-item__labels", "Label…");
     tag.type = "button";
     tag.setAttribute("aria-label", `Label: ${labelsSubject(r, where)}`);
@@ -791,47 +792,40 @@ export function createVerseTab({
         };
       });
     });
-    main.append(tag);
-    collectionsFor(main, r, where);
+    return tag;
   }
 
   /** Add to collection…, after Label… where a row has one (D13, decision 24). */
-  function collectionsFor(main, r, where) {
-    const tag = collectionsTag({ store, ctx, record: r, reference: where, track: (id) => (collectionsRow = id) });
-    if (tag) main.append(tag);
-  }
+  const collectionTag = (r, where) => collectionsTag({ store, ctx, record: r, reference: where, track: (id) => (collectionsRow = id) });
 
-  /** The row with its change notice's flag, when the record has one. */
-  function flagged(li, r) {
+  /** The change notice's flag, under a row's words, when the record has one. */
+  function flagFor(li, r) {
     const notice = notices.get(r.id);
-    if (!notice) return li;
-    (li.querySelector(".desk-verse__main") ?? li).append(
-      flagButton(r, notice, (trigger) => {
-        const index = Array.from(mine.children).indexOf(li);
-        openNotice(trigger, r, {
-          store,
-          ctx,
-          showInText,
-          restoreFocus: trigger,
-          onDone: async (what) => {
-            if (what === "show") return;
-            await render();
-            const back = () => {
-              const rows = mine.querySelectorAll(".desk-verse__item");
-              const next = rows[Math.min(index, rows.length - 1)];
-              (next?.querySelector("button, a") ?? (add.hidden ? heading : add)).focus({ preventScroll: true });
-            };
-            back();
-            // As in My Notes: the first write of a visit draws the tab once
-            // more, which would take focus off the row.
-            setTimeout(() => {
-              if (!document.activeElement || document.activeElement === document.body) back();
-            }, 400);
-          },
-        });
-      }),
-    );
-    return li;
+    if (!notice) return null;
+    return flagButton(r, notice, (trigger) => {
+      const index = Array.from(mine.children).indexOf(li);
+      openNotice(trigger, r, {
+        store,
+        ctx,
+        showInText,
+        restoreFocus: trigger,
+        onDone: async (what) => {
+          if (what === "show") return;
+          await render();
+          const back = () => {
+            const rows = mine.querySelectorAll(".desk-verse__item");
+            const next = rows[Math.min(index, rows.length - 1)];
+            (next?.querySelector("button, a") ?? (add.hidden ? heading : add)).focus({ preventScroll: true });
+          };
+          back();
+          // As in My Notes: the first write of a visit draws the tab once
+          // more, which would take focus off the row.
+          setTimeout(() => {
+            if (!document.activeElement || document.activeElement === document.body) back();
+          }, 400);
+        },
+      });
+    });
   }
 
   /**
@@ -871,7 +865,7 @@ export function createVerseTab({
     // focus can be placed once it is done.
     await render();
     const rows = mine.querySelectorAll(".desk-verse__item");
-    const next = rows[Math.min(index, rows.length - 1)]?.querySelector("button");
+    const next = rows[Math.min(index, rows.length - 1)]?.querySelector(".desk-verse__remove");
     (next ?? (add.hidden ? heading : add)).focus({ preventScroll: true });
     const where = recordReference(r);
     showUndo(`${nameOf(r)}${where ? ` on ${where}` : ""} ${takeOff(r.kind)[1]}.`, () => undoEntry(entry));

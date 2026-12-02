@@ -758,6 +758,14 @@
   arrow that says which way, or on one that opens a new tab (its mark says
   so); older links with a typed arrow keep it, and /apps' mirrored files
   are theirs. `test/featherboa-standalone-links.test.js` names the links.
+- **A chip is something a thing has, by name, and opens a small menu**
+  (`.kit-chip`; BVJ, 2026-12-01, E254 and E255; queue Q426): an outline and
+  no fill, in the second ink, a 14px icon and a name that may wrap, drawn
+  24px tall with `--target`'s reach (its `::after`); pointed at and open, the
+  kit's two tints. A `span` where nothing is pressed (paper, the Trash).
+  `desk/row-chips.js` draws every one, and the menu it opens is Study's
+  (`.desk-pane__menu`): the label type times the text size, 38px lines, and a
+  second press on the button that opened it closes it.
 - **The kit's other names** (queue Q15): until a surface's phase redraws
   its markup with the kit's classes (`kit-btn kit-btn--plain`,
   `kit-row`, …), its controls take the kit's looks by name. Each level is

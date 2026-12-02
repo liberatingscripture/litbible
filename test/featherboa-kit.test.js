@@ -1,6 +1,7 @@
 // Featherboa's kit (SITE-FEATHERBOA.md, "Controls" and "The kit";
-// SITE-FEATHERBOA-BUILD.md, Phase 2): ten controls in five states, drawn once
-// in src/styles/kit.css. What is held here:
+// SITE-FEATHERBOA-BUILD.md, Phase 2): eleven controls in five states, drawn
+// once in src/styles/kit.css (the eleventh, the chip, is E254's). What is held
+// here:
 //
 // - each control is there, and each level has a rule for each state;
 // - each level's lists are alike (the kit's other names; scripts/lib/kit-lists.mjs),
@@ -102,6 +103,7 @@ const REGISTERED = new Set([
   "kit-segments",
   "kit-chosen",
   "kit-go",
+  "kit-chip",
   ...Object.values(kitNames).flat().flatMap(subjectClasses),
 ]);
 
@@ -235,7 +237,7 @@ function statesOf(level) {
   return out;
 }
 
-test("kit.css draws each of the ten controls", () => {
+test("kit.css draws each of the eleven controls", () => {
   for (const cls of [
     ".kit-btn--filled",
     ".kit-btn--tinted",
@@ -250,11 +252,33 @@ test("kit.css draws each of the ten controls", () => {
     ".kit-choices",
     ".kit-segments",
     ".kit-row",
+    ".kit-chip",
   ]) {
     assert.ok(new RegExp(`${cls.replace(/[.-]/g, "\\$&")}(?![\\w-])`).test(kitCss), `${cls} is not in kit.css`);
   }
   // A checkbox takes the deep green wherever it is.
   assert.match(kitCss, /:root\s*\{\s*accent-color:\s*var\(--color-press\);/);
+});
+
+test("a chip is an outline with no fill at rest, the kit's two tints pointed at and open, and a reach of the target's size (E254)", () => {
+  const css = kitCss.replace(/\/\*[\s\S]*?\*\//g, "");
+  const rule = (selector) => {
+    const at = css.lastIndexOf(`
+${selector} {`);
+    const inside = at < 0 ? css.indexOf(`  ${selector} {`) : at;
+    assert.ok(inside >= 0, `no rule for ${selector}`);
+    return css.slice(inside, css.indexOf("}", inside));
+  };
+  const rest = rule(".kit-chip");
+  assert.match(rest, /border: 1px solid/);
+  assert.match(rest, /background: transparent;/);
+  assert.match(rest, /color: rgba\(var\(--color-text-rgb\), var\(--text-2-alpha\)\);/);
+  const live = ':not(:disabled, [aria-disabled="true"])';
+  assert.match(rule(`button.kit-chip:hover${live}`), /background: var\(--color-tint\);/);
+  assert.match(rule(`button.kit-chip:is(:active, [aria-expanded="true"])${live}`), /background: var\(--color-tint-strong\);/);
+  assert.match(rule('button.kit-chip:is(:disabled, [aria-disabled="true"])'), /cursor: not-allowed;/);
+  assert.match(css, /button\.kit-chip::after \{[^}]*inset: min\(0px, calc\(\(100% - var\(--target\)\) \/ 2\)\) 0;/);
+  assert.match(css, /@media \(pointer: coarse\)[\s\S]*?button\.kit-chip::after \{\s*inset-block: min\(0px, calc\(\(100% - var\(--target-touch\)\) \/ 2\)\);/);
 });
 
 test("anything pressed is 36 with a mouse and 44 on touch, a field too (Checkpoint A)", () => {

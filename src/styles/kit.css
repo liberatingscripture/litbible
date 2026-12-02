@@ -4,9 +4,10 @@
    page, and Study draw from it; a screen that needs something not here is
    a design conversation before it is a line of code.
 
-   Ten controls: filled, tinted, plain, destructive, icon alone, field,
-   checkbox, switch, tabs (and a row of choices), and list row. Five states:
-   at rest, pointed at, pressed or on, keyboard focus, and unavailable.
+   Eleven controls: filled, tinted, plain, destructive, icon alone, field,
+   checkbox, switch, tabs (and a row of choices), list row, and chip. Five
+   states: at rest, pointed at, pressed or on, keyboard focus, and
+   unavailable.
 
    - Emphasis is a ladder: filled (deep green) is the one main action, and
      a view uses it once; tinted is the usual next step; plain (words and an
@@ -28,7 +29,7 @@
 
    Words on what can be pressed are deep green (--color-press), but a tab
    and a list row, whose words are names, keep the ink and take green only
-   for "on."
+   for "on"; a chip, a name too, keeps the second ink.
 
    THE KIT'S OTHER NAMES. Until each surface's phase redraws its markup
    with the kit's classes, today's names draw from the kit here. Each level
@@ -249,6 +250,47 @@ a:is(.kit-btn, .kit-row, .kit-icon, .kit-tab):is(:hover, :focus) {
   cursor: pointer;
 }
 
+/* A chip is something a thing has, by name, and opens a small menu of what
+   can be done with it (a label, a collection: BVJ, 2026-12-01, for BDR's E254
+   and E255). Its icon is 14px and its name may wrap. It is drawn 24px tall,
+   and its reach is the target's. Plain words where there is nothing to press
+   (paper, the Trash), which keep the look. */
+.kit-chip {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: auto minmax(0, auto);
+  align-content: center;
+  align-items: start;
+  column-gap: var(--space-1);
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 24px;
+  padding: 0 var(--space-2);
+  font-size: calc(var(--size-small-label) * var(--desk-ui, 1));
+  line-height: var(--leading-small-label);
+  text-align: start;
+}
+
+.kit-chip > .icon {
+  width: 14px;
+  height: 1lh;
+}
+
+.kit-chip__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+button.kit-chip {
+  cursor: pointer;
+}
+
+button.kit-chip::after {
+  content: "";
+  position: absolute;
+  inset: min(0px, calc((100% - var(--target)) / 2)) 0;
+}
+
 /* "Anything pressed is 36px tall with a mouse, 44 on touch" ("Sizes"): a
    field is pressed too (Checkpoint A: the search field was 40 on touch). */
 @media (pointer: coarse) {
@@ -262,6 +304,10 @@ a:is(.kit-btn, .kit-row, .kit-icon, .kit-tab):is(:hover, :focus) {
 
   .kit-icon {
     min-width: var(--target-touch);
+  }
+
+  button.kit-chip::after {
+    inset-block: min(0px, calc((100% - var(--target-touch)) / 2));
   }
 }
 
@@ -682,6 +728,33 @@ a:is(.kit-btn, .kit-row, .kit-icon, .kit-tab):is(:hover, :focus) {
 }
 
 .kit-switch:is(:disabled, [aria-disabled="true"]) {
+  color: rgba(var(--color-text-rgb), var(--text-3-alpha));
+  cursor: not-allowed;
+}
+
+/* ---------- Chip: a label, a collection ----------
+   An outline and no fill, so it never reads as a command; pointed at and
+   open, the kit's two tints. */
+.kit-chip {
+  border: 1px solid rgba(var(--color-text-rgb), 0.25);
+  border-radius: var(--radius-press);
+  background: transparent;
+  color: rgba(var(--color-text-rgb), var(--text-2-alpha));
+  font-family: var(--font-control);
+  font-weight: 400;
+}
+
+@media (hover: hover) {
+  button.kit-chip:hover:not(:disabled, [aria-disabled="true"]) {
+    background: var(--color-tint);
+  }
+}
+
+button.kit-chip:is(:active, [aria-expanded="true"]):not(:disabled, [aria-disabled="true"]) {
+  background: var(--color-tint-strong);
+}
+
+button.kit-chip:is(:disabled, [aria-disabled="true"]) {
   color: rgba(var(--color-text-rgb), var(--text-3-alpha));
   cursor: not-allowed;
 }

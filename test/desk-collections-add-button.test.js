@@ -147,6 +147,39 @@ test("Add ▾ is the pane's one primary button, and opens a menu of six: Passage
   assert.equal(menuEl(), null);
 });
 
+test("a mouse's second press on a menu's button closes the menu and is only that: the click that follows opens nothing", async () => {
+  await clearAll();
+  const c = await keepCollection("Readings");
+  const root = await page(c.id);
+  await until(() => addButton(root), 3000, "the collection");
+  const add = addButton(root);
+  const down = (el) => el.dispatchEvent(new window.PointerEvent("pointerdown", { bubbles: true }));
+  const click = (el) => el.dispatchEvent(new window.MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }));
+  down(add);
+  click(add);
+  assert.ok(menuEl(), "open");
+  down(add);
+  assert.equal(menuEl(), null, "shut at the press");
+  click(add);
+  assert.equal(menuEl(), null, "and its click opens nothing");
+  assert.ok(document.activeElement === add, "focus is the button's");
+  down(add);
+  click(add);
+  assert.ok(menuEl(), "the next press opens it");
+  // Let go elsewhere, the press brings no click to the button, and the next one is its own.
+  down(add);
+  assert.equal(menuEl(), null);
+  click(document.body);
+  click(add);
+  assert.ok(menuEl());
+  down(add);
+  key(add, "Enter"); // a key meanwhile is its own too
+  click(add);
+  assert.ok(menuEl());
+  down(document.body);
+  assert.equal(menuEl(), null, "a press anywhere else closes it");
+});
+
 test("Passage… shows the field with focus in it; its × and Escape close it and hand focus back to Add", async () => {
   await clearAll();
   const c = await keepCollection("Readings");

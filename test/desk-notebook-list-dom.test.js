@@ -136,7 +136,7 @@ test("it says how many are kept and lists every chapter's rows under its name, i
   assert.match(rowEl(el, "n1").querySelector(".desk-nb__words").textContent, /God's love/);
   assert.match(rowEl(el, "n1").querySelector(".desk-nb__line").textContent, /^John 3:16 · Note · Aug 1/);
   assert.match(rowEl(el, "h2").querySelector(".desk-nb__line").textContent, /^John 1:5 · Green highlight · Aug 1/);
-  assert.deepEqual([...rowEl(el, "b1").querySelectorAll(".desk-chip")].map((c) => c.textContent), ["Advent"], "a bookmark's labels are chips");
+  assert.deepEqual([...rowEl(el, "b1").querySelectorAll(".kit-chip")].map((c) => c.textContent), ["Advent"], "a bookmark's labels are chips");
 });
 
 test("a click chooses a row alone and takes the LIT tab beside to its verse; Ctrl adds and Shift reaches, moving nothing (NB-08, NB-13)", async () => {
@@ -491,7 +491,8 @@ function heldStore(records) {
     listeners.add(fn);
     return () => listeners.delete(fn);
   };
-  store.hear = () => listeners.forEach((l) => l());
+  // A note's change, said as the store says it (a collection's would be read for the chips too).
+  store.hear = () => listeners.forEach((l) => l(["n1"], "other-tab", ["note"]));
   store.reads = [];
   store.calls = 0;
   const live = store.all;
