@@ -720,7 +720,8 @@
   `desk/dom.js`; `display-tray.mjs` draws its own), decorative and drawn on
   the chosen one alone; the others keep its room, so choosing moves
   nothing. The tray's Line spacing and Theme, a collection's order, the
-  Greek's Dictionary, and a phone's "What to share" are drawn so. A host
+  Greek's Dictionary, a phone's "What to share," and a search's "English |
+  Greek" (`src/lib/search-language.mjs`) are drawn so. A host
   says only where its row sits, and where a line can't hold the names, a
   container query of the host's lays them one under another
   (`flex-direction: column; --segments-down: 1`), OpenDyslexic's sooner.

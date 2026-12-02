@@ -6,7 +6,7 @@ import { creditHtml } from "../lib/greek-credits.mjs";
 const title = "Search | Liberation and Inclusion Translation";
 const description = "Search the Liberation & Inclusion Translation (LIT).";
 
-// The Greek tab's credit, drawn as the search box and Study draw it.
+// The Greek search's credit, drawn as the search box and Study draw it.
 const escapeText = (s: string) =>
   String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 ---
@@ -23,9 +23,12 @@ const escapeText = (s: string) =>
 
   <section class="search-page" data-pagefind-ignore>
     {/* One row of tabs with their counts, and at its right end the book menu,
-         the sort, and with Study Notebook actions and Select
-         (search.js; SE-03 to SE-12). */}
-    <div class="search-bar-row">
+         the sort, and with Study Select (search.js; SE-03 to SE-12). With
+         Study, English or the Greek is a line of its own over the tabs
+         (src/lib/search-language.mjs; search.js moves the tray's row here),
+         and the menus are at that line's right end. */}
+    <div class="search-bar-row" id="search-bar-row">
+      <div class="search-language" id="search-language" hidden></div>
       <div class="kit-tabs search-tabs" id="search-tabs" role="tablist" aria-label="Kinds of results"></div>
       <div class="search-tools" id="search-tools">
         <label class="sr-only" for="search-sort">Sort results</label>
@@ -36,8 +39,8 @@ const escapeText = (s: string) =>
       </div>
     </div>
 
-    {/* Why the other tabs are unavailable on a Greek query (search.js; Q77). */}
-    <p class="search-status" id="search-tabs-reason" hidden></p>
+    {/* Why "English" is unavailable on a Greek query (search.js; Q77). */}
+    <p class="search-status" id="search-language-reason" hidden></p>
 
     <p class="search-status" id="search-status" aria-live="polite"></p>
 
@@ -80,7 +83,7 @@ const escapeText = (s: string) =>
 
     {/* Filled only with Study on, and then alone: the verses
          of a Greek word, each with its Greek and the LIT beneath. */}
-    <div class="group search-group" id="group-greek" role="tabpanel" aria-labelledby="tab-greek" tabindex="-1" hidden>
+    <div class="group search-group" id="group-greek" role="group" aria-labelledby="search-language-greek" tabindex="-1" hidden>
       <h2 class="group-title sr-only">Greek</h2>
       <div class="greek-lemmas" id="greek-lemmas" hidden></div>
       <label class="greek-exact" id="greek-exact" hidden>

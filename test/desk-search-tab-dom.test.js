@@ -1,6 +1,7 @@
 // Study's Search tab (src/scripts/desk/search-pane.js) driven in a browser DOM
-// (Featherboa's Phase 9b2): /search's tabs and rows, "Build a search…" on the
-// Greek tab alone, and the question and tab it keeps over a reload. `fetch` is
+// (Featherboa's Phase 9b2): /search's tabs and rows, English or the Greek
+// under the field (src/lib/search-language.mjs), "Build a search…" in the
+// Greek alone, and the question and tab it keeps over a reload. `fetch` is
 // stubbed: a file under public/ is served from disk, the verse index, the
 // glossary page and Pagefind are the tests' own.
 
@@ -80,14 +81,30 @@ function type(input, text) {
 }
 const tabIds = ($$) => $$("button.search-tab").map((b) => b.dataset.tab);
 const tab = ($, id) => $(`button.search-tab[data-tab="${id}"]`);
-const isOn = (b) => b?.getAttribute("aria-selected") === "true" || b?.getAttribute("aria-pressed") === "true";
+const isOn = (b) => ["aria-selected", "aria-pressed", "aria-checked"].some((a) => b?.getAttribute(a) === "true");
+const language = ($, id) => $(`.search-language [data-language="${id}"]`);
 const rowsReady = ($) => until(() => $(".search-row__link"));
 
 test("the tabs are /search's, in its order, for the page's switches (Study's pane always has the Notebook)", async () => {
   const { $$, $ } = mount({ desk: false });
-  assert.deepEqual(tabIds($$), visibleTabs({ desk: true, greek: false }).map((t) => t.id));
-  assert.ok(!tab($, "greek"), "no Greek tab with the preview off");
+  assert.deepEqual(tabIds($$), visibleTabs({ desk: true }).map((t) => t.id));
+  assert.equal($(".search-language").hidden, true, "no Greek where it isn't searched");
   assert.equal($(".desk-stab__build").hidden, true);
+});
+
+test("English or the Greek is a row under the field: two radios, the kit's, with English chosen", async () => {
+  const { $, $$ } = mount({ desk: true });
+  assert.equal($(".search-language").hidden, false);
+  const group = $('.search-language [role="radiogroup"]');
+  assert.equal(group.getAttribute("aria-label"), "Search in");
+  assert.ok(group.classList.contains("kit-segments"));
+  const radios = $$(".search-language [role=radio]");
+  assert.deepEqual(radios.map((r) => r.textContent), ["English", "Greek"]);
+  assert.deepEqual(radios.map((r) => r.getAttribute("aria-checked")), ["true", "false"]);
+  assert.deepEqual(radios.map((r) => r.tabIndex), [0, -1]);
+  assert.ok(radios.every((r) => r.querySelector(".kit-chosen")));
+  const order = [...$(".search-bar-row").children].map((el) => ["search-language", "search-tools", "kit-tabs"].find((c) => el.classList.contains(c)));
+  assert.deepEqual(order, ["search-language", "search-tools", "kit-tabs"], "the menus are on its line, and the tabs over their results");
 });
 
 test("a search draws tabs with counts and opens on Scripture", async () => {
@@ -123,21 +140,51 @@ test("a row that opens a new tab says so on its title's line, before its excerpt
   assert.equal(link.querySelector(".desk-newtab").getAttribute("aria-hidden"), "true");
 });
 
-test("Build a search… shows on the Greek tab alone", async () => {
+test("Build a search… shows in the Greek alone, and English goes back to the tab it was on", async () => {
   const { $, input } = mount({ desk: true });
   const build = $(".desk-stab__build");
+  const tabsEl = $(".kit-tabs");
   assert.equal(build.hidden, true, "hidden on a fresh tab");
   type(input, "loved");
   await rowsReady($);
   assert.equal(build.hidden, true, "hidden on Scripture");
-  click(tab($, "greek"));
+  click(tab($, "subject"));
+  await until(() => isOn(tab($, "subject")));
+  click(language($, "greek"));
   await until(() => !build.hidden);
   assert.equal(build.textContent, "Build a search…");
-  click(tab($, "keyword"));
+  assert.ok(isOn(language($, "greek")));
+  assert.equal(tabsEl.hidden, true, "the Greek has no tabs");
+  assert.equal(tabsEl.children.length, 0);
+  const groups = $(".desk-stab__groups");
+  assert.equal(groups.getAttribute("role"), "group");
+  assert.equal(groups.getAttribute("aria-labelledby"), language($, "greek").id);
+  click(language($, "english"));
   await until(() => build.hidden);
+  await until(() => isOn(tab($, "subject")));
+  assert.equal(tabsEl.hidden, false);
+  assert.equal(groups.getAttribute("role"), "tabpanel");
+  assert.equal(groups.getAttribute("aria-labelledby"), tab($, "subject").id);
 });
 
-test("a word that is also a Greek one offers the Greek under the status, as /search does, and its button picks the Greek tab", async () => {
+test("the row's arrows choose as they move, and a click on the one chosen does nothing", async () => {
+  const heard = [];
+  const { $, $$ } = mount({ desk: true, onSave: (s) => heard.push(s) });
+  const [english, greek] = $$(".search-language [role=radio]");
+  click(english);
+  assert.equal(heard.length, 0);
+  english.focus();
+  english.dispatchEvent(new window.KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }));
+  assert.equal(document.activeElement === greek, true);
+  assert.ok(isOn(greek));
+  assert.deepEqual([english.tabIndex, greek.tabIndex], [-1, 0]);
+  assert.equal(heard.at(-1)?.tab, "greek");
+  greek.dispatchEvent(new window.KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }));
+  assert.equal(document.activeElement === english, true, "and round again");
+  assert.ok(isOn(english));
+});
+
+test("a word that is also a Greek one offers the Greek under the status, as /search does, and its button turns the search to the Greek", async () => {
   const { $, input } = mount({ desk: true });
   type(input, "pistis");
   const offer = await until(() => {
@@ -146,20 +193,30 @@ test("a word that is also a Greek one offers the Greek under the status, as /sea
   });
   assert.equal(offer.textContent, "“pistis” is also a Greek word (πίστις). Search the Greek");
   click(offer.querySelector("button"));
-  await until(() => isOn(tab($, "greek")));
+  await until(() => isOn(language($, "greek")) && $(".desk-stab__offer").hidden);
   assert.equal($(".desk-stab__offer").hidden, true, "the Greek's own results need no offer");
   type(input, "");
   await settle(50);
   assert.equal($(".desk-stab__offer").hidden, true);
 });
 
-test("a Greek query shows the Greek tab and leaves the others unavailable", async () => {
+test("a Greek query turns the search to the Greek and leaves English unavailable, with the reason", async () => {
   const { $, input } = mount({ desk: true });
   type(input, "πίστις");
-  await until(() => isOn(tab($, "greek")));
-  assert.equal(tab($, "keyword").getAttribute("aria-disabled"), "true");
-  assert.ok(tab($, "keyword").getAttribute("aria-describedby"));
-  assert.equal(tab($, "greek").hasAttribute("aria-disabled"), false);
+  await until(() => isOn(language($, "greek")));
+  const english = language($, "english");
+  assert.equal(english.getAttribute("aria-disabled"), "true");
+  const reason = document.getElementById(english.getAttribute("aria-describedby"));
+  assert.match(reason.textContent, /searched in the Greek only/);
+  assert.equal(reason.hidden, false);
+  assert.equal(language($, "greek").hasAttribute("aria-disabled"), false);
+  click(english);
+  await settle(50);
+  assert.ok(isOn(language($, "greek")), "pressing it does nothing");
+  type(input, "loved");
+  await until(() => isOn(language($, "english")));
+  assert.equal(english.hasAttribute("aria-disabled"), false);
+  assert.equal(reason.hidden, true);
 });
 
 test("a Greek word's count is said once, in the status line under the tabs, in /search's words with the word set as Greek (Q239)", async () => {
@@ -197,13 +254,19 @@ test("a saved tab the page doesn't show is ignored", async () => {
   const { input, $ } = mount({ desk: false, saved: { q: "loved", tab: "greek" } });
   assert.equal(input.value, "loved");
   await rowsReady($);
-  assert.ok(!tab($, "greek"));
+  assert.ok(!isOn(language($, "greek")));
 });
 
-test("setQuery with tab: greek chooses the Greek tab and searches", async () => {
+test("the Greek is kept over a reload, as a tab is", async () => {
+  const { $ } = mount({ desk: true, saved: { q: "loved", tab: "greek" } });
+  await until(() => isOn(language($, "greek")));
+  assert.equal($(".desk-stab__build").hidden, false);
+});
+
+test("setQuery with tab: greek turns the search to the Greek", async () => {
   const { pane, $, input } = mount({ desk: true });
   pane.setQuery("λόγος", { tab: "greek", exact: false });
   assert.equal(input.value, "λόγος");
-  await until(() => isOn(tab($, "greek")));
+  await until(() => isOn(language($, "greek")));
   assert.equal($(".desk-stab__build").hidden, false);
 });

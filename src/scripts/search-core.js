@@ -1379,19 +1379,20 @@ export function isGreekQuery(raw) {
   return hasGreek(q) || Boolean(parseStrong(q)) || usesGreekCommand(q);
 }
 
-/* The results-type menu's "Greek" (BVJ, 2026-10-13). The option is added by
-   script and only while the Greek is searched at all, so a reader without
-   Study sees today's menu. A query that can only be Greek makes the menu
-   read "Greek" without that being the reader's own pick: their pick is kept
-   aside (dataset.ownMode) and comes back when the query is Latin again. */
+/* The results-type menu's "greek" (BVJ, 2026-10-13). The menu is the one value
+   the search's scripts read and write, and the Greek is a value of it that its
+   list doesn't show: a reader chooses the Greek in the row under the field
+   (src/lib/search-language.mjs), and the menu steps aside while it is chosen.
+   The option is added by script and only while the Greek is searched at all.
+   A query that can only be Greek makes the menu's value "greek" without that
+   being the reader's own pick: their pick is kept aside (dataset.ownMode) and
+   comes back when the query is Latin again. */
 
 /**
- * Adds the "Greek" option to a results-type <select> (once, and only with the
- * Greek on), set apart from the other types by a rule, since it is a different
- * search, not a seventh kind of result (BVJ, 2026-11-04). It also shows the
- * Greek line of the menu's tooltip, which a page without the Greek never says.
- * "All results" keeps its name: it is true for a Greek-letter query, and a
- * Latin word that is also a Greek one gets `greekOfferFor`'s offer instead.
+ * Adds the "greek" value to a results-type <select> (once, and only with the
+ * Greek on), unlisted. "All results" keeps its name: it is true for a
+ * Greek-letter query, and a Latin word that is also a Greek one gets
+ * `greekOfferFor`'s offer instead.
  */
 export function addGreekMode(select) {
   if (!select || !greekSearchEnabled()) return;
@@ -1399,11 +1400,8 @@ export function addGreekMode(select) {
   const opt = document.createElement("option");
   opt.value = "greek";
   opt.textContent = MODE_LABELS.greek;
-  select.append(document.createElement("hr"), opt);
-  const tip = select.closest(".searchbar__filter")?.querySelector(".searchbar__tip");
-  tip?.querySelector("[data-greek-tip]")?.removeAttribute("hidden");
-  const label = tip?.getAttribute("aria-label");
-  if (label?.endsWith("Book introductions)")) tip.setAttribute("aria-label", `${label.slice(0, -1)}, Greek)`);
+  opt.hidden = true;
+  select.append(opt);
 }
 
 /* ── The offer: a Latin word that is also a Greek one ─────────────────── */

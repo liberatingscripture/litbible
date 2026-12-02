@@ -1244,7 +1244,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        reached only from `desk-panes.js`, drawing /search's tab row and rows
        (`src/lib/search-rows.mjs`) over `search-core.js`; a rule all three
        need goes there. Its pure rules are `src/lib/desk-search-pane.mjs`.
-       "Build a search…" is the Greek tab's alone (`src/scripts/CLAUDE.md`,
+       "Build a search…" is the Greek's alone (`src/scripts/CLAUDE.md`,
        "Search"; GK-37, GK-38, GK-44). **It keeps its question and chosen tab**
        over a reload, run again (`query`, `setTabQuery`; Q211), so /privacy's
        `lit-desk-layout` line must name a search. **It stands alone**: not a

@@ -4,6 +4,7 @@ import "../styles/search.css";
 import Icon from "./Icon.astro";
 import { getCollection } from "astro:content";
 import { BOOK_ORDER, bookKeyToLabel } from "../data/books.js";
+import { LANGUAGES, SEARCH_IN } from "../lib/search-language.mjs";
 
 const {
   placeholder = "Search",
@@ -81,6 +82,15 @@ const glossaryTerms = Object.fromEntries(
   <div class="searchbar__panel" role="dialog" aria-label="Search results tray">
     <div class="searchbar__panel-inner">
       <div class="searchbar__controls" aria-label="Search filters">
+        {/* English or the Greek, shown only where the Greek is searched
+            (Study; searchbar.js). On /search, search.js moves it under the
+            page's field. */}
+        <div class="kit-choices kit-segments searchbar__language" role="radiogroup" aria-label={SEARCH_IN} data-search-language hidden>
+          {LANGUAGES.map(({ id, label }, i) => (
+            <button type="button" class="kit-tab" role="radio" id={`search-language-${id}`} data-language={id} aria-checked={i === 0 ? "true" : "false"} tabindex={i === 0 ? "0" : "-1"}><span class="kit-chosen" aria-hidden="true"><Icon name="check" size={16} /></span><span>{label}</span></button>
+          ))}
+        </div>
+
         <div class="searchbar__filters">
           <div class="searchbar__filter searchbar__filter--book">
             <label class="sr-only" for="searchbar-book">Filter by book</label>
@@ -92,10 +102,11 @@ const glossaryTerms = Object.fromEntries(
             </select>
           </div>
 
-          {/* The type. In the tray it is a menu; on /search the row of tabs
-              is the type and this menu stays only as the value the shared
-              search code reads and writes (hidden there by search.css). */}
-          <div class="searchbar__filter searchbar__filter--mode">
+          {/* The type. In the tray it is a menu, which steps aside for the
+              Greek; on /search the row of tabs is the type and this menu
+              stays only as the value the shared search code reads and writes
+              (hidden there by search.css). */}
+          <div class="searchbar__filter searchbar__filter--mode" data-mode-filter>
             <label class="sr-only" for="searchbar-mode">Filter results type</label>
             <select id="searchbar-mode" name="mode" class="kit-field searchbar__mode">
               <option value="all">All results</option>
@@ -109,6 +120,8 @@ const glossaryTerms = Object.fromEntries(
         </div>
       </div>
 
+      {/* Why "English" is unavailable on a Greek query (searchbar.js; Q77). */}
+      <p class="searchbar__reason" id="searchbar-language-reason" data-language-reason hidden></p>
       <div class="searchbar__active-filters" data-active-filters hidden></div>
       <div class="searchbar__status" aria-live="polite"></div>
       <div class="searchbar__greek-line" data-greek-line hidden></div>

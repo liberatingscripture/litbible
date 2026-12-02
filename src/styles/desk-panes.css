@@ -493,6 +493,13 @@ html.desk-ws--moving * {
   max-width: 100%;
 }
 
+/* As wide as a book's name: only the open list says "The book I’m reading"
+   (bookFilterFor), so its length is no reason for the menus to take a line of
+   their own. */
+.desk-stab__select--book {
+  width: calc(20 * var(--ch));
+}
+
 .desk-stab__main {
   position: relative;
   flex: 1 1 auto;

@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import {
   PAGE,
   READING,
-  GREEK_ONLY_REASON,
   GREEK_PLACEHOLDER,
   activeTab,
   addToNamedLabel,
@@ -139,8 +138,7 @@ test("preferredLemma: the word asked for, else the commonest", () => {
   assert.equal(preferredLemma(null), null);
 });
 
-test("the Greek tab's words are /search's", () => {
-  assert.match(GREEK_ONLY_REASON, /searched in the Greek only/);
+test("the Greek's placeholder is /search's", () => {
   assert.match(GREEK_PLACEHOLDER, /πίστις.gen/);
 });
 

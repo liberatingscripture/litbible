@@ -15,9 +15,9 @@ function host() {
   return el;
 }
 
-test("the tabs: the notebook's with the preview, the Greek's where it is searched", () => {
+test("the tabs: the notebook's with Study, and never the Greek's, which is no kind of result", () => {
   assert.deepEqual(rows.visibleTabs().map((t) => t.id), ["keyword", "subject", "glossary", "article", "intro"]);
-  assert.deepEqual(rows.visibleTabs({ desk: true, greek: true }).map((t) => t.id), ["keyword", "subject", "glossary", "article", "intro", "notebook", "greek"]);
+  assert.deepEqual(rows.visibleTabs({ desk: true }).map((t) => t.id), ["keyword", "subject", "glossary", "article", "intro", "notebook"]);
 });
 
 test("a tab opens on Scripture, or the first with results", () => {
@@ -30,6 +30,10 @@ test("a tab opens on Scripture, or the first with results", () => {
 test("a tab's mode and back", () => {
   assert.equal(rows.tabForMode("subject"), "subject");
   assert.equal(rows.tabForMode("all"), null);
+  assert.equal(rows.modeForTab("subject"), "subject");
+  assert.equal(rows.modeForTab(null), "all");
+  // The Greek is an address's `mode`, as a tab is.
+  assert.equal(rows.tabForMode("greek"), "greek");
   assert.equal(rows.modeForTab("greek"), "greek");
 });
 
@@ -56,12 +60,15 @@ test("the tab row shows counts, dims a tab with none, and keeps it clickable", (
   assert.deepEqual(picked, ["glossary"]);
 });
 
-test("a tab with no count (the Greek's) shows no number", () => {
+test("a tab with no count, before anything is searched, shows no number", () => {
   const h = host();
-  rows.renderTabs(h, { tabs: rows.visibleTabs({ greek: true }), counts: { keyword: 1 }, active: "greek", onPick() {} });
-  const greek = h.querySelector("[data-tab=greek]");
-  assert.equal(greek.textContent, "Greek");
-  assert.equal(greek.getAttribute("aria-label"), null);
+  rows.renderTabs(h, { tabs: rows.visibleTabs(), counts: { keyword: null, subject: undefined }, active: "keyword", onPick() {} });
+  for (const id of ["keyword", "subject", "glossary"]) {
+    const tab = h.querySelector(`[data-tab=${id}]`);
+    assert.equal(tab.querySelector(".search-tab__count"), null, id);
+    assert.equal(tab.getAttribute("aria-label"), null, id);
+  }
+  assert.equal(h.querySelector("[data-tab=keyword]").textContent, "Scripture");
 });
 
 test("arrow keys move the one tab stop", () => {
@@ -188,40 +195,7 @@ test("the count at the field's end", () => {
   assert.equal(rows.resultsCount(1200), "1,200 results");
 });
 
-test("an unavailable tab keeps its place and name, has no count, does nothing, and is described by the reason (Q77)", () => {
-  const h = host();
-  const picked = [];
-  rows.renderTabs(h, {
-    tabs: rows.visibleTabs({ desk: true, greek: true }),
-    counts: { keyword: 5, subject: 2 },
-    active: "greek",
-    onPick: (id) => picked.push(id),
-    unavailable: ["keyword", "subject", "glossary", "article", "intro", "notebook"],
-    reasonId: "why",
-  });
-  const tabs = [...h.querySelectorAll("[role=tab]")];
-  assert.equal(tabs.length, 7);
-  const off = tabs.slice(0, 6);
-  assert.equal(off.every((t) => t.getAttribute("aria-disabled") === "true"), true);
-  assert.equal(off.every((t) => t.getAttribute("aria-describedby") === "why"), true);
-  assert.equal(off.every((t) => t.querySelector(".search-tab__count") === null), true);
-  assert.equal(off.every((t) => t.getAttribute("aria-label") === null), true);
-  assert.equal(tabs[0].textContent, "Scripture");
-  const greek = tabs[6];
-  assert.equal(greek.getAttribute("aria-disabled"), null);
-  assert.equal(greek.getAttribute("aria-describedby"), null);
-  off.forEach((t) => t.click());
-  greek.click();
-  assert.deepEqual(picked, ["greek"]);
-  // The arrow keys still pass through them, so the row keeps its shape.
-  greek.focus();
-  h.dispatchEvent(new window.KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
-  assert.equal(tabs[0].tabIndex, 0);
-  h.dispatchEvent(new window.KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
-  assert.equal(tabs[1].tabIndex, 0);
-});
-
-test("with nothing unavailable no tab is disabled", () => {
+test("no tab is ever disabled: one with no results still opens", () => {
   const h = host();
   rows.renderTabs(h, { tabs: rows.visibleTabs(), counts: { keyword: 1 }, active: "keyword", onPick() {} });
   assert.equal([...h.querySelectorAll("[role=tab]")].some((t) => t.hasAttribute("aria-disabled")), false);

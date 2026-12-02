@@ -107,6 +107,7 @@ function type(input, text) {
 const statusOf = ($) => $(".desk-stab__status").textContent;
 const answered = ($) => until(() => statusOf($) && statusOf($) !== "Searching…" && statusOf($));
 const tab = ($, id) => $(`button.search-tab[data-tab="${id}"]`);
+const greekChoice = ($) => $('.search-language [data-language="greek"]');
 const isOn = (b) => b?.getAttribute("aria-selected") === "true" || b?.getAttribute("aria-pressed") === "true";
 
 // Elements are compared by identity: a failed assert.equal on two DOM nodes
@@ -264,10 +265,10 @@ test("SEC8-2: the glossary entry in the tab has no scripts, handlers, images or 
   assert.match(entry.textContent, /Favor, as in John 3:16/, "the text is all still there");
 });
 
-test("the commands window: Build a search… opens it on the Greek tab, and not after the tab closed (GF8a-12)", async () => {
+test("the commands window: Build a search… opens it in the Greek, and not after the tab closed (GF8a-12)", async () => {
   const { pane, $ } = mount({ desk: true });
   pane.setQuery("", { tab: "greek" });
-  click(tab($, "greek"));
+  click(greekChoice($));
   const build = $(".desk-stab__build");
   await until(() => !build.hidden);
   click(build);
@@ -278,7 +279,7 @@ test("the commands window: Build a search… opens it on the Greek tab, and not 
 
 test("GF8a-12: the same click, with the tab still open, does open the commands window", async () => {
   const { pane, $ } = mount({ desk: true });
-  click(tab($, "greek"));
+  click(greekChoice($));
   const build = $(".desk-stab__build");
   await until(() => !build.hidden);
   click(build);
@@ -293,7 +294,7 @@ test("GF8a-12: the same click, with the tab still open, does open the commands w
 // does (Q234); once the field holds no search, it opens plain.
 async function failGreekCommand() {
   const view = mount({ desk: true });
-  click(tab(view.$, "greek"));
+  click(greekChoice(view.$));
   const build = view.$(".desk-stab__build");
   await until(() => !build.hidden);
   type(view.input, "πίστις.genetive");
@@ -315,7 +316,7 @@ test("Q234: an emptied field forgets the failed command, so Build a search… op
   const { pane, $, input, build } = await failGreekCommand();
   type(input, "");
   await until(() => statusOf($) === "");
-  assert.equal(build.hidden, false, "still on the Greek tab");
+  assert.equal(build.hidden, false, "still in the Greek");
   click(build);
   await until(() => document.querySelector("[data-greek-commands]"));
   assert.ok(!document.querySelector("[data-greek-commands] .greek-cmd.is-target"), "nothing marked");

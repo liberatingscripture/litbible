@@ -12,14 +12,16 @@
 // kept) are src/lib/desk-search-pane.mjs. Reached only from desk-panes.js, so
 // a reader without Study downloads none of it.
 //
-// What it is: one field; one row of tabs with their counts (Scripture,
-// Chapters, Glossary, Articles, Introductions, Notebook, and Greek where the
-// Greek is searched), a search opening on `openingTab`; the book
-// menu and the sort at the row's right end, then Select. A Greek query (Greek
-// letters, a Strong’s number, a command) is searched in the Greek alone, the
-// other tabs drawn unavailable with their reason (Q77). "Build a search…"
-// is one quiet link in the field's row, shown only while the Greek tab is
-// chosen (GK-34 to GK-39).
+// What it is: one field; under it English or the Greek, where the Greek is
+// searched (src/lib/search-language.mjs), with the book menu, the sort, and
+// Select at that line's right end; and one row of tabs with their counts
+// (Scripture, Chapters, Glossary, Articles, Introductions, and Notebook), a
+// search opening on `openingTab`. The Greek has no tabs: its results are of
+// one kind.
+// A Greek query (Greek letters, a Strong’s number, a command) is searched in
+// the Greek alone, "English" drawn unavailable with its reason (Q77). "Build
+// a search…" is one quiet link in the field's row, shown only while the Greek
+// is chosen (GK-34 to GK-39).
 //
 // BVJ's answers kept from the old pane (2026-11-01 and after):
 // - **It stands alone.** The book menu offers "The book I’m reading (John)";
@@ -61,7 +63,6 @@ import { canEdit } from "../../lib/desk-records.mjs";
 import { makeInert } from "../../lib/desk-inert.mjs";
 import { planSave } from "../../lib/desk-store-core.mjs";
 import {
-  GREEK_ONLY_REASON,
   GREEK_PLACEHOLDER,
   MIN_QUERY_LEN,
   PAGE,
@@ -103,6 +104,7 @@ import {
   verseRowsHtml,
   visibleTabs,
 } from "../../lib/search-rows.mjs";
+import { LANGUAGES, SEARCH_IN, languageSwitch } from "../../lib/search-language.mjs";
 import { verseCount } from "../../data/verse-counts.js";
 import { sheetName } from "../../lib/desk-sheet-passages.mjs";
 import { NOTEBOOK_GROUP_TITLE } from "../../lib/desk-search.mjs";
@@ -146,7 +148,7 @@ import {
 import { addTarget, onAddTarget } from "./sheets/sheet-pane.js";
 import { undoEntry } from "./history.js";
 import { showUndo } from "./undo-bar.js";
-import { buttons, make } from "./dom.js";
+import { buttons, chosenMark, make } from "./dom.js";
 import { newTabMark } from "./glyphs.js";
 import { dateWords, plural } from "./desk-text.js";
 import { openPickWindow } from "./pick-window.js";
@@ -288,8 +290,10 @@ let backTold = false;
 export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, onAddTarget }, saved = null, onSave = null }) {
   const sfx = `-${paneId}`;
   const store = env.store ?? null;
-  const tabs = visibleTabs({ desk: true, greek: greekSearchEnabled() });
-  const tabIds = tabs.map((t) => t.id);
+  const greekOn = greekSearchEnabled();
+  const tabs = visibleTabs({ desk: true });
+  // What `chosen` may be: a tab, or the Greek.
+  const tabIds = [...tabs.map((t) => t.id), ...(greekOn ? ["greek"] : [])];
   const el = make("div", "desk-stab");
 
   // ---- the parts ----
@@ -307,7 +311,7 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
   input.setAttribute("aria-label", "Search the LIT");
   const defaultPlaceholder = "Search";
   input.placeholder = defaultPlaceholder;
-  // "Build a search…": one quiet link, only while the Greek tab is chosen.
+  // "Build a search…": one quiet link, only while the Greek is chosen.
   const buildBtn = make("button", "kit-inline desk-stab__build", "Build a search…");
   buildBtn.type = "button";
   buildBtn.hidden = true;
@@ -315,13 +319,31 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
   buildBtn.dataset.buildSearch = "";
   form.append(input, buildBtn);
 
-  // The row of tabs and the tools at its right end (SE-09, SE-27).
+  // English or the Greek, under the field.
+  const languageEl = make("div", "search-language");
+  languageEl.hidden = !greekOn;
+  const languages = make("div", "kit-choices kit-segments");
+  languages.setAttribute("role", "radiogroup");
+  languages.setAttribute("aria-label", SEARCH_IN);
+  for (const { id, label } of LANGUAGES) {
+    const radio = make("button", "kit-tab");
+    radio.type = "button";
+    radio.id = `deskSearchLanguage${sfx}-${id}`;
+    radio.dataset.language = id;
+    radio.setAttribute("role", "radio");
+    radio.append(chosenMark(), make("span", null, label));
+    languages.append(radio);
+  }
+  languageEl.append(languages);
+
+  // The tools at the languages' line's right end (the tabs', where the Greek
+  // isn't searched), and the row of tabs (SE-09, SE-27).
   const barRow = make("div", "search-bar-row desk-stab__bar");
   const tabsEl = make("div", "kit-tabs search-tabs");
   tabsEl.id = `deskSearchTabs${sfx}`;
   tabsEl.setAttribute("aria-label", "Kinds of result");
   const tools = make("div", "search-tools desk-stab__tools");
-  const bookSel = make("select", "kit-field desk-stab__select");
+  const bookSel = make("select", "kit-field desk-stab__select desk-stab__select--book");
   bookSel.id = `deskSearchBook${sfx}`;
   bookSel.setAttribute("aria-label", "Book");
   const reading = () => getPlace()?.bookKey ?? null;
@@ -346,15 +368,16 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
   selectBtn.setAttribute("aria-pressed", "false");
   selectBtn.hidden = true;
   tools.append(bookSel, sortSel, notesSlot, selectBtn);
-  barRow.append(tabsEl, tools);
+  if (greekOn) barRow.setAttribute("data-languages", "");
+  barRow.append(languageEl, ...(greekOn ? [tools, tabsEl] : [tabsEl, tools]));
 
-  // Why the other tabs are unavailable, and the status; one polite region for
+  // Why "English" is unavailable, and the status; one polite region for
   // the tab, always in the tree, so a screen reader hears its text change
   // (DK-2). The visible lines carry the same words and are not live.
-  const reasonId = `deskSearchReason${sfx}`;
   const reasonEl = make("p", "search-status desk-stab__reason");
-  reasonEl.id = reasonId;
+  reasonEl.id = `deskSearchReason${sfx}`;
   reasonEl.hidden = true;
+  const language = languageSwitch(languages, { onPick: pickLanguage, reasonEl });
   const live = make("p", "sr-only");
   live.setAttribute("role", "status");
   const status = make("p", "search-status desk-stab__status");
@@ -362,7 +385,7 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
   note.hidden = true;
   // A single word that is also a Greek one ("pistis") searches as English,
   // and one line under the status offers the Greek (BVJ, 2026-11-04), as on
-  // /search: its button picks the Greek tab. Not live, like /search's.
+  // /search: its button turns the search to the Greek. Not live, like /search's.
   const offerEl = make("p", "greek-offer desk-stab__offer");
   offerEl.hidden = true;
   let entryNote = null;
@@ -401,7 +424,8 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
   // ---- state ----
 
   let book = ""; // the book filter: "" or a book key (never "@reading": that sets a book)
-  let chosen = null; // the tab the reader chose, or null for the one a search opens on
+  let chosen = null; // the tab the reader chose, "greek" for the Greek, or null for the tab a search opens on
+  let english = null; // the tab chosen before the Greek was, for the way back to it
   let seq = 0; // a newer search cancels an older one (as the tray's searchSeq)
   let timer = 0;
   let destroyed = false;
@@ -509,20 +533,15 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
 
   // ---- the tabs ----
 
-  /** Draws the row of tabs: counts for an English search, none for the Greek's. */
+  /** Draws the row of tabs with their counts, or the Greek, which has none: its results are of one kind. */
   function drawTabs(counts, active, { greekQuery = false } = {}) {
-    renderTabs(tabsEl, {
-      tabs,
-      counts,
-      active,
-      onPick: pickTab,
-      idPrefix: `deskSearchTab${sfx}`,
-      unavailable: greekQuery ? tabIds.filter((id) => id !== "greek") : [],
-      reasonId,
-    });
-    reasonEl.textContent = greekQuery ? GREEK_ONLY_REASON : "";
-    reasonEl.hidden = !greekQuery;
-    groupsEl.setAttribute("aria-labelledby", `deskSearchTab${sfx}-${active}`);
+    const greek = active === "greek";
+    tabsEl.hidden = greek;
+    language.set({ greek, greekOnly: greekQuery });
+    if (greek) tabsEl.replaceChildren();
+    else renderTabs(tabsEl, { tabs, counts, active, onPick: pickTab, idPrefix: `deskSearchTab${sfx}` });
+    groupsEl.setAttribute("role", greek ? "group" : "tabpanel");
+    groupsEl.setAttribute("aria-labelledby", greek ? `deskSearchLanguage${sfx}-greek` : `deskSearchTab${sfx}-${active}`);
     // The row is rebuilt by a pick, so the one now selected takes focus back.
     if (refocusTab) {
       refocusTab = false;
@@ -531,7 +550,7 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
     syncGreekChrome(active);
   }
 
-  /** The Greek tab's field: its placeholder, and "Build a search…" beside it. */
+  /** The Greek's field: its placeholder, and "Build a search…" beside it. */
   function syncGreekChrome(active) {
     const onGreek = greekSearchEnabled() && active === "greek";
     buildBtn.hidden = !onGreek;
@@ -539,27 +558,37 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
   }
 
   function pickTab(id) {
-    if (!tabIds.includes(id)) return;
-    // On a Greek query only the Greek is available (Q77); the row doesn't call this for the rest.
-    if (id !== "greek" && last?.greekQuery) return;
+    if (!tabs.some((t) => t.id === id)) return;
     refocusTab = true;
     chosen = id;
     shown = {};
     const q = query();
     emit(last?.q ?? (searchable(q) ? q : ""));
-    if (id === "greek" || !last || last.greekOnly) {
-      // The Greek is searched on its own, and an English search is searched again for the tab.
-      rerun();
-      // The first time the reader picks the Greek, the builder opens itself
-      // beside the box, once, without taking focus (BVJ, 2026-10-14).
-      if (id === "greek" && greekSearchEnabled()) {
-        withCommands()
-          .then((m) => { if (!destroyed) m.openGreekCommandsOnce({ field: input, typeSelect: null }); })
-          .catch((err) => console.error("Study: the search commands couldn’t load", err));
-      }
-      return;
+    if (!last || last.greekOnly) rerun();
+    else render();
+  }
+
+  /**
+   * English or the Greek: each is searched on its own, and going back to
+   * English is going back to the tab it was on.
+   */
+  function pickLanguage(id) {
+    const greek = id === "greek";
+    if (!greekOn || greek === (chosen === "greek")) return;
+    if (greek) english = chosen;
+    chosen = greek ? "greek" : english;
+    shown = {};
+    language.set({ greek });
+    const q = query();
+    emit(last?.q ?? (searchable(q) ? q : ""));
+    rerun();
+    // The first time the reader picks the Greek, the builder opens itself
+    // beside the box, once, without taking focus (BVJ, 2026-10-14).
+    if (greek) {
+      withCommands()
+        .then((m) => { if (!destroyed) m.openGreekCommandsOnce({ field: input, typeSelect: null }); })
+        .catch((err) => console.error("Study: the search commands couldn’t load", err));
     }
-    render();
   }
 
   // ---- asking ----
@@ -610,7 +639,7 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
     say(`Type ${MIN_QUERY_LEN} or more letters to search.`);
   }
 
-  /** The Greek tab with nothing searched: examples where the results would be. */
+  /** The Greek with nothing searched: examples where the results would be. */
   async function showGreekStart() {
     const my = seq;
     let m = null;
@@ -718,7 +747,7 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
   async function syncOffer(q, my) {
     const offer = await greekOfferFor(BASE, q, "all").catch(() => null);
     if (destroyed || my !== seq || !offer) return;
-    offerEl.replaceChildren(greekOfferLine(offer, () => pickTab("greek")));
+    offerEl.replaceChildren(greekOfferLine(offer, () => pickLanguage("greek")));
     offerEl.hidden = false;
   }
 
@@ -1327,7 +1356,7 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
 
   function setSelecting(on) {
     selecting = on;
-    selectBtn.setAttribute("aria-pressed", String(on)); // a Greek tab redraws after an await
+    selectBtn.setAttribute("aria-pressed", String(on)); // the Greek redraws after an await
     if (!on) for (const set of Object.values(checked)) set.clear();
     if (last) render();
     else syncSelect(drawIdle());

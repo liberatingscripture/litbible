@@ -151,6 +151,9 @@
                      #   greek-search.mjs (searching the Greek: folding,
                      #   transliteration keys, matching; shared by both
                      #   search UIs, the Greek tab and build:greek),
+                     #   search-language.mjs ("English | Greek," the
+                     #   row that says which a search is in; its words and
+                     #   keys, for the search box and Study's Search tab),
                      #   greek-translit.mjs (a Greek word in the
                      #   glossary's Latin letters, "logos," for the Greek
                      #   tab's card; search keeps its own keys),

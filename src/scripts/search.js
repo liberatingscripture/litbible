@@ -62,6 +62,7 @@ import {
   glossaryLineEntries,
   seeAllHref,
 } from "../lib/search-rows.mjs";
+import { languageSwitch } from "../lib/search-language.mjs";
 import { hasGreek } from "../lib/greek-detect.mjs";
 
 // The Greek search itself, loaded by the first Greek query (LG-6), so a reader
@@ -80,8 +81,9 @@ const base = String(import.meta.env.BASE_URL || "/").replace(/\/?$/, "/");
 const $ = (sel, root = document) => root.querySelector(sel);
 
 const statusEl = $("#search-status");
+const barEl = $("#search-bar-row");
+const languageHost = $("#search-language");
 const tabsEl = $("#search-tabs");
-const tabsReasonEl = $("#search-tabs-reason");
 const toolsEl = $("#search-tools");
 const sortSelect = $("#search-sort");
 const linesEl = $("#search-lines");
@@ -249,7 +251,7 @@ function getActiveSort() {
   return sortSelect?.value === "order" ? "order" : "relevance";
 }
 
-// The book menu moves from the tray's filters to the tab row's right end, beside
+// The book menu moves from the tray's filters to the row's right end, beside
 // the sort (SE-04). The type menu stays in the page, hidden, as the one value
 // the shared search code reads and writes: the row of tabs is the type.
 const filtersEl = searchRoot?.querySelector(".searchbar__filters") ?? null;
@@ -260,27 +262,34 @@ if (filtersEl && toolsEl) toolsEl.prepend(filtersEl);
 let notebookTab = false;
 let refocusTab = false;
 
-// A query that can only be Greek (isGreekQuery: Greek letters, a Strong's
-// number, or a search command) is searched in the Greek alone, so the other
-// tabs are drawn unavailable with the reason under the row (queue Q77). An
-// English query under the chosen Greek tab is not one: its tabs stay.
-const GREEK_ONLY_REASON = "Greek letters, Strong’s numbers, and search commands are searched in the Greek only.";
+// English or the Greek (src/lib/search-language.mjs): the tray's row, moved
+// under the field and shown only where the Greek is searched. A query that can
+// only be Greek (isGreekQuery: Greek letters, a Strong's number, or a search
+// command) is searched in the Greek alone, so "English" is drawn unavailable
+// with the reason under the row (queue Q77). An English query with the Greek
+// chosen is not one: the reader can go back.
+const languageEl = searchRoot?.querySelector("[data-search-language]") ?? null;
+let language = null;
+if (languageEl && languageHost && greekSearchEnabled()) {
+  languageHost.append(languageEl);
+  languageHost.hidden = false;
+  languageEl.hidden = false;
+  // The menus share its line, so nothing but the tabs changes with it.
+  barEl?.setAttribute("data-languages", "");
+  if (toolsEl) tabsEl?.before(toolsEl);
+  language = languageSwitch(languageEl, { onPick: pickLanguage, reasonEl: $("#search-language-reason") });
+}
+// The English search's tab while the Greek is chosen, for the way back to it.
+let englishTab = { mode: "all", notebook: false };
 
+/** The row of tabs, or the Greek, which has none: its results are of one kind. */
 function drawTabs(counts, active, { greekOnly = false } = {}) {
   if (!tabsEl) return;
-  const tabs = visibleTabs({ desk: deskEnabled(), greek: greekSearchEnabled() });
-  renderTabs(tabsEl, {
-    tabs,
-    counts,
-    active,
-    onPick: pickTab,
-    unavailable: greekOnly ? tabs.map((t) => t.id).filter((id) => id !== "greek") : [],
-    reasonId: "search-tabs-reason",
-  });
-  if (tabsReasonEl) {
-    tabsReasonEl.textContent = greekOnly ? GREEK_ONLY_REASON : "";
-    tabsReasonEl.hidden = !greekOnly;
-  }
+  const greek = active === "greek";
+  tabsEl.hidden = greek;
+  language?.set({ greek, greekOnly });
+  if (greek) tabsEl.replaceChildren();
+  else renderTabs(tabsEl, { tabs: visibleTabs({ desk: deskEnabled() }), counts, active, onPick: pickTab });
   if (refocusTab) {
     refocusTab = false;
     tabsEl.querySelector('[aria-selected="true"]')?.focus();
@@ -293,8 +302,6 @@ function setCount(n) {
 }
 
 function pickTab(id) {
-  // On a Greek query only the Greek is available (Q77); the row doesn't call this for the rest.
-  if (id !== "greek" && lastSearchCache?.greekQuery) return;
   refocusTab = true;
   if (id === "notebook") {
     notebookTab = true;
@@ -303,13 +310,8 @@ function pickTab(id) {
   }
   notebookTab = false;
   if (modeSelect) setPickedMode(modeSelect, modeForTab(id));
-  if (id === "greek" || !lastSearchCache || lastSearchCache.greekOnly) {
+  if (!lastSearchCache) {
     updateFromControls({ resetPage: true, push: true });
-    // The first time the reader picks the Greek, the builder opens itself
-    // beside the box, once, without taking focus (BVJ, 2026-10-14).
-    if (id === "greek" && greekSearchEnabled()) {
-      withCommands().then((m) => m.openGreekCommandsOnce({ field: input, typeSelect: modeSelect }));
-    }
     return;
   }
   writeState({ ...readState(), mode: modeForTab(id), page: 1 }, { push: true });
@@ -317,8 +319,21 @@ function pickTab(id) {
   renderFromCache();
 }
 
+/**
+ * The reader chose a language under the field. The menu's own change does the
+ * rest (below), as it does for the offer's button and the builder's search,
+ * and going back to English is going back to the tab it was on.
+ */
+function pickLanguage(id) {
+  if (!modeSelect) return;
+  language?.set({ greek: id === "greek" });
+  setPickedMode(modeSelect, id === "greek" ? "greek" : englishTab.mode);
+  if (id !== "greek") notebookTab = englishTab.notebook;
+  modeSelect.dispatchEvent(new Event("change", { bubbles: true }));
+}
+
 // "Build a search…" (Study): one quiet link in the field's row, shown
-// only while the Greek tab is chosen, and the box suggests commands there
+// only while the Greek is chosen, and the box suggests commands there
 // (GK-34 to GK-39). Notebook actions follows it in that row (SE-23); "Notes"
 // joins the tab row's tools.
 const GREEK_PLACEHOLDER = "Try πίστις.gen or *.aor.impv";
@@ -653,7 +668,7 @@ function buildPageRange(current, total) {
 // beneath. It exists only with Study on (greekSearchEnabled), and it is
 // the ONLY thing a Greek search shows (BVJ, 2026-10-13): a query with Greek
 // letters or a Strong's number is searched in the Greek alone, and any other
-// query only when the reader picks the "Greek" type. Otherwise nothing here
+// query only when the reader chooses the Greek. Otherwise nothing here
 // runs or is fetched.
 //
 // One lemma's verses show at a time, ten to a page in the same pager as the
@@ -681,7 +696,7 @@ async function fetchGreek(q, book, lemmaId, exact) {
   return result;
 }
 
-/** Whether this query is searched in the Greek alone: Greek letters or a Strong's number, or the Greek type. */
+/** Whether this query is searched in the Greek alone: Greek letters or a Strong's number, or the Greek chosen. */
 function wantsGreekOnly(q, mode) {
   return greekSearchEnabled() && (mode === "greek" || isGreekQuery(q));
 }
@@ -825,7 +840,7 @@ function openCommands({ filter = null, focus = true } = {}) {
   withCommands().then((m) => m.openGreekCommands({ field: input, filter, focus, typeSelect: modeSelect }));
 }
 
-/** Put a query in the box in the Greek type and run it, as typing it would. */
+/** Put a query in the box in the Greek and run it, as typing it would. */
 function runGreekQuery(query) {
   if (modeSelect && modeSelect.value !== "greek") setPickedMode(modeSelect, "greek");
   if (input) {
@@ -841,7 +856,7 @@ function runGreekQuery(query) {
  * window. `stale()` says a newer search has drawn since.
  */
 async function drawGreekHelp({ lead = "", error = null, examples = true }, stale = () => false) {
-  // The empty Greek type draws this before any search has loaded the Greek.
+  // The Greek with nothing typed draws this before any search has loaded it.
   const g = await withGreek();
   if (stale() || !g) return;
   const frag = document.createDocumentFragment();
@@ -887,7 +902,7 @@ function clearGreekHelp() {
   greekHelpEl.replaceChildren();
 }
 
-/** The Greek type with nothing typed: the examples, where the results would be. */
+/** The Greek with nothing typed: the examples, where the results would be. */
 function showGreekStart() {
   const token = ++greekSeq;
   drawTabs({}, "greek");
@@ -1471,7 +1486,7 @@ async function runFullSearch() {
   const { mode } = readState();
 
   // A query with Greek letters or a Strong's number, or any query under the
-  // Greek type, is searched in the Greek alone: no Pagefind, verse search,
+  // Greek chosen, is searched in the Greek alone: no Pagefind, verse search,
   // topics, glossary or articles, and no counts for them. The reader's own
   // notebook is the exception (BA40, BVJ 2026-10-28): under all types, their
   // notes holding the Greek are listed above it, on its first page.
@@ -1487,9 +1502,9 @@ async function runFullSearch() {
       loadVerseIndex(base),
       deskApi ? deskApi.search(q, { bookKey: book }).catch(() => null) : null,
     ]);
-    // greekQuery: the query itself can only be Greek, so the other tabs are
-    // unavailable (Q77); an English query under the Greek tab can still leave it.
-    lastSearchCache = { greekOnly: true, greekQuery: isGreekQuery(q), displayQ, greek, verseIndex, notebook, deskApi };
+    // greekQuery: the query itself can only be Greek, so "English" is
+    // unavailable (Q77); an English query with the Greek chosen can still leave it.
+    lastSearchCache = { q, book, greekOnly: true, greekQuery: isGreekQuery(q), displayQ, greek, verseIndex, notebook, deskApi };
     renderFromCache();
     return;
   }
@@ -1619,6 +1634,8 @@ async function runFullSearch() {
   });
 
   lastSearchCache = {
+    q,
+    book,
     displayQ,
     qPhrase,
     glossaryMatches,
@@ -1716,6 +1733,12 @@ if (bookSelect) {
 if (modeSelect) {
   modeSelect.addEventListener("change", (e) => {
     notePickedMode(modeSelect, e);
+    // The Greek chosen over an English search: keep the tab it was on.
+    if (pickedMode(modeSelect) === "greek") {
+      const was = readState().mode;
+      if (was !== "greek") englishTab = { mode: was, notebook: notebookTab };
+      notebookTab = false;
+    }
     updateFromControls({ resetPage: true, push: true });
     // The first time the reader picks "Greek", the commands window opens
     // itself beside the box, once, without taking focus (BVJ, 2026-10-14).
@@ -1754,6 +1777,14 @@ function setPage(n) {
 window.addEventListener("popstate", () => {
   syncControlsFromUrl();
 
-  if (lastSearchCache) renderFromCache();
+  // What was searched is drawn again only for the address it was searched for:
+  // Back from the Greek to the English, or to another query, searches.
+  const { q, book, mode } = readState();
+  const same =
+    lastSearchCache &&
+    lastSearchCache.q === q &&
+    lastSearchCache.book === book &&
+    Boolean(lastSearchCache.greekOnly) === wantsGreekOnly(q, mode);
+  if (same) renderFromCache();
   else scheduleSearch();
 });

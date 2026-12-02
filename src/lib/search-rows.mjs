@@ -27,10 +27,12 @@ import { BOOKS } from "../data/books.js";
 /* ── The tabs ───────────────────────────────────────────────────────── */
 
 /**
- * The tabs in their order. `mode` is the address's `mode` for the tab (the
- * page and the tray keep the tab there), `needs` is what must be on for the
- * tab to show: "desk" is Study (the reader's own notebook), and
- * "greek" is where the Greek search runs (the same switch).
+ * The tabs in their order: the kinds of result an English search finds. `mode`
+ * is the address's `mode` for the tab (the page and the tray keep the tab
+ * there), and `needs` is what must be on for the tab to show: "desk" is Study
+ * (the reader's own notebook). The Greek isn't one of them. It is the other
+ * thing a search can be in, chosen under the field (search-language.mjs), and
+ * "greek" is its id where a tab's id is kept and its `mode` in the address.
  */
 export const TABS = [
   { id: "keyword", mode: "keyword", label: "Scripture" },
@@ -39,36 +41,34 @@ export const TABS = [
   { id: "article", mode: "article", label: "Articles" },
   { id: "intro", mode: "intro", label: "Introductions" },
   { id: "notebook", mode: "notebook", label: "Notebook", needs: "desk" },
-  { id: "greek", mode: "greek", label: "Greek", needs: "greek" },
 ];
 
-/** The tabs a page shows: the notebook's with Study, the Greek's where it is searched. */
-export function visibleTabs({ desk = false, greek = false } = {}) {
-  return TABS.filter((t) => !t.needs || (t.needs === "desk" ? desk : greek));
+/** The tabs a page shows: the notebook's with Study. */
+export function visibleTabs({ desk = false } = {}) {
+  return TABS.filter((t) => !t.needs || desk);
 }
 
-/** The tab id for an address's `mode` ("all" and anything unknown: null, meaning "open on the first with results"). */
+/**
+ * The tab id for an address's `mode` ("all" and anything unknown: null,
+ * meaning "open on the first with results"; "greek" is the Greek's own).
+ */
 export function tabForMode(mode) {
-  return TABS.find((t) => t.mode === mode)?.id ?? null;
+  return mode === "greek" ? "greek" : (TABS.find((t) => t.mode === mode)?.id ?? null);
 }
 
-/** The address's `mode` for a tab id ("all" for none). */
+/** The address's `mode` for a tab id, or the Greek's ("all" for none). */
 export function modeForTab(id) {
-  return TABS.find((t) => t.id === id)?.mode ?? "all";
+  return id === "greek" ? "greek" : (TABS.find((t) => t.id === id)?.mode ?? "all");
 }
 
 /**
  * The tab a search opens on when the reader hasn't chosen one: Scripture, or
- * the first tab with results when Scripture has none ("Search"; SE-08). The
- * Greek has no count to read here, so it is never the first.
+ * the first tab with results when Scripture has none ("Search"; SE-08).
  *
  * @param {Record<string, number>} counts  tab id -> its count
  */
 export function openingTab(counts) {
-  for (const tab of TABS) {
-    if (tab.id !== "greek" && (counts[tab.id] ?? 0) > 0) return tab.id;
-  }
-  return "keyword";
+  return TABS.find((tab) => (counts[tab.id] ?? 0) > 0)?.id ?? "keyword";
 }
 
 /** "75 results" (or "1 result"), the count at the field's end. */
@@ -84,14 +84,10 @@ export function resultsCount(n) {
  * @param {HTMLElement} host
  * @param {{ tabs: typeof TABS, counts: Record<string, number|null>, active: string,
  *   onPick: (id: string) => void, idPrefix?: string }} options
- *   `counts[id]` of null or undefined draws the tab with no number (the Greek's,
- *   which is searched only when it is chosen).
- *   `unavailable` lists tab ids drawn unavailable (a Greek query, searched in
- *   the Greek alone; Q77): each keeps its place, its name, and its stop in the
- *   arrow keys, has no count, does nothing when pressed, and is described by
- *   the element `reasonId` names, which says why.
+ *   `counts[id]` of null or undefined draws the tab with no number (nothing
+ *   has been searched).
  */
-export function renderTabs(host, { tabs, counts, active, onPick, idPrefix = "tab", unavailable = [], reasonId = "" }) {
+export function renderTabs(host, { tabs, counts, active, onPick, idPrefix = "tab" }) {
   const doc = host.ownerDocument;
   host.replaceChildren();
   host.setAttribute("role", "tablist");
@@ -108,11 +104,7 @@ export function renderTabs(host, { tabs, counts, active, onPick, idPrefix = "tab
     b.setAttribute("aria-selected", on ? "true" : "false");
     b.tabIndex = on ? 0 : -1;
     b.append(tab.label);
-    const off = unavailable.includes(tab.id) && !on;
-    if (off) {
-      b.setAttribute("aria-disabled", "true");
-      if (reasonId) b.setAttribute("aria-describedby", reasonId);
-    } else if (typeof n === "number") {
+    if (typeof n === "number") {
       const count = doc.createElement("span");
       count.className = "search-tab__count";
       count.textContent = n.toLocaleString("en-US");
@@ -121,7 +113,7 @@ export function renderTabs(host, { tabs, counts, active, onPick, idPrefix = "tab
       b.setAttribute("aria-label", `${tab.label}, ${n === 0 ? "no results" : resultsCount(n)}`);
       if (n === 0) b.classList.add("kit-tab--none");
     }
-    if (!off) b.addEventListener("click", () => onPick(tab.id));
+    b.addEventListener("click", () => onPick(tab.id));
     buttons.push(b);
     host.append(b);
   }

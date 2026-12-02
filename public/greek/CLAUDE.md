@@ -130,13 +130,16 @@ Before touching it:
   `localStorage['lit-desk-greek-notes']` = "off", absent = on, named in
   /privacy; the rule is `src/lib/desk-greek-notes.mjs`, the reads are in
   `notebook-search.js`; English searches are not governed by it. Every
-  other query gets exactly the pre-1h search, unless the reader picks the
-  type menu's "Greek" (injected by script, only with the gate on), which
+  other query gets exactly the pre-1h search, unless the reader chooses
+  "Greek" in “English | Greek” under the field (shown by script, only with
+  the gate on; BVJ, 2026-12-01: the Greek was a line of the type menu and
+  a tab beside the kinds of result, where nothing said it was another
+  search; `src/scripts/CLAUDE.md`, "Search"), which
   searches Latin text as a transliteration or a gloss. A **single Latin
   word that is also a glossary term's Greek lemma** ("pistis") gets one
   line under the status, "“pistis” is also a Greek word (πίστις). Search
-  the Greek", whose link sets the type to Greek (BVJ, 2026-11-04); the
-  offer lists no Greek itself. `greekOfferFor` (search-core.js) reads
+  the Greek", whose link turns the search to the Greek (BVJ, 2026-11-04);
+  the offer lists no Greek itself. `greekOfferFor` (search-core.js) reads
   `public/search/greek-offers.json` (fetched only with the gate on) and
   loads `greek-search.mjs` by a dynamic import, never at the top; the
   tray, /search and Study's Search tab each draw the line.
@@ -233,12 +236,12 @@ Four things to know:
   they are one whole** ("present time", "in order to"; `wholeGloss`),
   and otherwise a command that falls back to the gloss when it fails
   or finds nothing (BA45, BVJ 2026-10-27). `isGreekQuery` also counts `*`
-  and a dot followed by a parsing word, for the tray (no type menu).
+  and a dot followed by a parsing word, so a command needs no choice first.
 - **The commands window is the one place for instructions and
   examples** (BVJ, 2026-10-14): a page gains only a quiet "Build a
-  search…" link (on /search, in the field's row, on the Greek tab only; the
+  search…" link (in the field's row, while the Greek is chosen; the
   window is titled "Build a search," its builder on top and "Examples and all
-  commands" under it, with nothing about the notebook), a placeholder under the "Greek" type, the readback, and
+  commands" under it, with nothing about the notebook), a placeholder while it is, the readback, and
   examples where an empty search's results would be. Before adding a
   hint or a control to a search page, put it in the window
   (`src/scripts/greek-commands.js`).
@@ -262,12 +265,12 @@ Four things to know:
   `src/lib/greek-builder.mjs` (pure, tested); the drawing is
   `src/scripts/greek-builder.js`. The old list and examples sit under
   "Examples and all commands". A builder search is a Greek one, so writing
-  one puts the page's type menu on "Greek". It is a `float-window.js`
+  one turns the page's search to the Greek. It is a `float-window.js`
   window, outside `lit-panel.js`'s one slot, so a footnote or preview
   opening never closes it; it opens from the tray, /search and Study's
   Search tab, and closes when its field is gone (BA114). Featherboa
   named it "Build a search" and opens it from one quiet "Build a
-  search…" link in the field's row, shown only while the Greek tab is
+  search…" link in the field's row, shown only while the Greek is
   chosen (Phase 6), and the word card's "Find this word ▾" searches reach
   it through the Search tab's field (Phase 12, GK-40;
   `SITE-FEATHERBOA.md`, "Searching the Greek"). **After a command search

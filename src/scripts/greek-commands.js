@@ -143,7 +143,7 @@ function insert(text, { byMouse = false, name = null } = {}) {
 /**
  * Make the field's whole text `text` as the builder's choices do: typed when the
  * field has focus (Ctrl+Z still works), set otherwise. A search that is not
- * plainly Greek is put in the page's Greek type, where it has one, as an
+ * plainly Greek turns the page's search to the Greek, where it can, as an
  * example is: a builder search is one. False when the field is gone (the
  * window closes with it).
  */
@@ -166,7 +166,7 @@ function putSearch(text, { byMouse = false } = {}) {
   return true;
 }
 
-/** Put an example in the field and run it (in the Greek type, where the page has one). */
+/** Put an example in the field and run it (in the Greek, where the page's search says which it is in). */
 function runExample(query) {
   if (!current) return;
   const { field, typeSelect } = current;
@@ -291,7 +291,7 @@ const onPageHide = () => closeGreekCommands("page");
  *   `focus: false` leaves focus where it is (the
  *   window opened by itself). `filter` is a parsing word (or name) to scroll
  *   to and mark, which an error points to. `typeSelect` is the page's search
- *   type menu, which an example sets to "Greek". `remember: false` opens it
+ *   type menu, which an example sets to "greek". `remember: false` opens it
  *   without marking it seen (the tour's showing of it leaves no trace).
  */
 export function openGreekCommands({ field, focus = true, filter = null, typeSelect = null, remember = true }) {
@@ -342,7 +342,7 @@ export function openGreekCommands({ field, focus = true, filter = null, typeSele
 }
 
 /**
- * Open the window the first time only (the reader picked "Greek" as the type
+ * Open the window the first time only (the reader chose "Greek" under the field
  * on /search), without taking focus. Later calls do nothing.
  */
 export function openGreekCommandsOnce(options) {

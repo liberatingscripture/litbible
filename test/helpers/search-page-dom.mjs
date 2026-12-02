@@ -8,6 +8,11 @@ export const SEARCH_PAGE_HTML = `
       <span class="searchbar__count" data-search-count></span>
     </div>
     <button type="button" data-build-search hidden>Build a search…</button>
+    <div class="kit-choices kit-segments searchbar__language" role="radiogroup" aria-label="Search in" data-search-language hidden>
+      ${["English", "Greek"]
+        .map((label, i) => `<button type="button" class="kit-tab" role="radio" id="search-language-${label.toLowerCase()}" data-language="${label.toLowerCase()}" aria-checked="${i === 0}" tabindex="${i === 0 ? 0 : -1}"><span>${label}</span></button>`)
+        .join("")}
+    </div>
     <div class="searchbar__filters">
       <select id="searchbar-book" class="searchbar__book"><option value="">All books</option></select>
       <select id="searchbar-mode" class="searchbar__mode">
@@ -18,13 +23,14 @@ export const SEARCH_PAGE_HTML = `
     </div>
   </div>
   <section class="search-page">
-    <div class="search-bar-row">
+    <div class="search-bar-row" id="search-bar-row">
+      <div class="search-language" id="search-language" hidden></div>
       <div class="kit-tabs search-tabs" id="search-tabs" role="tablist"></div>
       <div class="search-tools" id="search-tools">
         <select id="search-sort"><option value="relevance">Relevance</option><option value="order">Bible order</option></select>
       </div>
     </div>
-    <p class="search-status" id="search-tabs-reason" hidden></p>
+    <p class="search-status" id="search-language-reason" hidden></p>
     <p class="search-status" id="search-status"></p>
     <div class="search-ref" id="search-ref" data-search-ref hidden></div>
     ${["notebook", "glossary", "subject", "intros", "articles"]

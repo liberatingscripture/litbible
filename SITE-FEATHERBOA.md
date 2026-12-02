@@ -1336,12 +1336,15 @@ its quieter redraw) was the other option and is not taken.
   heading stays for screen readers**.
 - **One row of tabs under it does the filtering**: **Scripture**,
   **Chapters**, **Glossary**, **Articles**, **Introductions**, and,
-  with the Study Desk on, **My Notebook** and **Greek** (below). They
+  with the Study Desk on, **My Notebook**. They
   replace the type filter, its help button, and the list of result groups.
   **Every tab shows its count**; a tab with none reads 0 and is dimmed. The
   page opens on Scripture, or on the first tab with results when Scripture
-  has none.
-- **"All books ▾" and the sort sit at the row's right end.** **Relevance
+  has none. (The Greek was the row's last tab until 2026-12-02; it is a
+  choice of its own, "English or the Greek," below.)
+- **"All books ▾" and the sort sit at the row's right end** (where the
+  Greek is searched, at the right end of the line over the tabs, beside
+  "English | Greek"). **Relevance
   stays the default**, as today (exact forms above related ones, so
   "liberation" lists its own verses before "liberate"'s); the menu's other
   choice is **"Bible order,"** today's "Book order." **Book headings appear
@@ -1385,21 +1388,64 @@ its quieter redraw) was the other option and is not taken.
   Notebook" tab (matches in the reader's own notes), the "Notebook
   actions" link in the field's row, and ">" in the field offering commands.
   The drawing had left out all three.
-- **The Greek tab shows only where the Greek search runs**, with the Study
-  Desk on, as today; a Greek word or a Strong's number typed there opens
-  it.
+- **The Greek is offered only where the Greek search runs**, with the Study
+  Desk on, as today; a Greek word or a Strong's number typed there turns
+  the search to it.
 - **Underneath, nothing changes**: the verse index, Pagefind, and the Greek
   search. The page links stay, and so do the "Showing results for
   ‘jerusalem’" note, related forms, and the topics a chapter matched.
 
 ### Sheets
 
-**"Select" sits at the right end of the tab row, with the Study Desk on
-only.** The proposal said "the page's menu," which /search doesn't have.
+**"Select" sits at the right end of the tab row, beside the sort, with the
+Study Desk on only.** The proposal said "the page's menu," which /search doesn't have.
 It puts a box on each row of Scripture and Chapters, and a bar at
 the foot reads "3 chosen · Add to a sheet… · Cancel." A reader who is only
 looking sees no boxes. One verse still goes to a sheet from its own verse
 menu.
+
+### English or the Greek (2026-12-02)
+
+BVJ, 2026-12-01: “There's no way for a user to doesn't already know to
+learn that clicking the Greek tab in search opens up new options unless
+they just happen to click. That seems less likely because none of the other
+tabs change the behavior of the pane. We need to do something to make it
+obvious that there's another search mode available for Greek.”
+
+**The Greek leaves the row of tabs and becomes a choice of its own under
+the field: "English | Greek,"** the kit's outlined row ("Controls"), on a
+line over the tabs. It was the seventh tab, beside kinds of result, and it
+isn't one: choosing it changes what is searched, what the field takes, its
+placeholder, and what stands beside it, and "one query never gets both
+English and Greek results" (BVJ, 2026-10-13). Built as Claude recommended,
+for BVJ's look (queue Q425). It amends "One row of tabs" above, Q76 and
+Q77 (the tab drawn last, and the other tabs drawn unavailable on a Greek
+query), and "Searching the Greek" (the tab a word's card opened on).
+
+- **Wherever the Greek is searched**: /search, the tray under a reading
+  page's Search and the header's magnifier (first in its controls, in place
+  of "Greek" among the types), and Study's Search tab. Nowhere else.
+- **In English everything is as it was**, less that tab: the tabs with
+  their counts, opening on Scripture. The menus and Select move up to the
+  new line's right end, so the line adds no height, and nothing but the
+  tabs changes when the Greek is chosen. Where the line has no room for
+  them, in a narrow pane or window, they are a line of their own, which
+  starts at the left (BVJ, 2026-12-02: “The "All Books" filter row needs to
+  be left-aligned”).
+- **In the Greek there are no tabs** (its results are of one kind), and in
+  the tray no type menu. "Build a search…" comes to the field's row, the
+  placeholder gives its example, and the first time, the builder opens by
+  itself, all as before. Going back to English goes back to the tab or the
+  type it was on.
+- **A query that can only be Greek** (Greek letters, a Strong's number, a
+  search command) turns it to Greek, with "English" unavailable and the
+  reason under it, the words Q77 settled; an English query gives it back.
+- **The other answers Claude weighed**: a standing link, "Search the
+  Greek," in the field's row of every tab (smaller, the tab kept, but two
+  ways to one thing, and in a tray with little room); a line under the
+  English results offering the Greek (seen only after a search, and at the
+  foot); and the tab set apart by a divider, with words (it still reads as
+  a kind of result).
 
 ### The same rows everywhere
 
@@ -2718,9 +2764,11 @@ commands" under it. Claude recommended five points, and BVJ took them
   the notebook, since it is kept apart from Notebook actions (BVJ's
   choice).
 - **Its one way in is a quiet link in the field's row, shown only while
-  the Greek tab is chosen**, wherever that row is: /search, the tray, and
+  the Greek is chosen** (a tab until 2026-12-02, and then "English | Greek"
+  under the field: "Search," "English or the Greek"), wherever that row is:
+  /search, the tray, and
   Study's Search tab ("Search," "The same rows everywhere"). It replaces
-  today's three buttons. A Greek tab with nothing searched yet shows a few
+  today's three buttons. The Greek with nothing searched yet shows a few
   examples where results would be, as today.
 - **It meets "Find this word ▾" through the field.** Each of the word
   card's four searches puts the search it ran into the Search tab's field,

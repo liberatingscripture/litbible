@@ -154,6 +154,14 @@
   min-width: 0;
 }
 
+/* English or the Greek, first here where the Greek is searched, and the
+   type's menu, which steps aside for the Greek (searchbar.js): the kit's row
+   and a filter set a display of their own. */
+.searchbar__language[hidden],
+.searchbar__filter[hidden] {
+  display: none;
+}
+
 .searchbar__book,
 .searchbar__mode {
   min-width: 0;
@@ -167,7 +175,8 @@
 }
 
 .searchbar__greek-line,
-.searchbar__greek-offer {
+.searchbar__greek-offer,
+.searchbar__reason {
   margin: 0 0 var(--space-2);
   font-size: var(--size-small-label);
   color: rgba(var(--color-text-rgb), var(--text-2-alpha));
@@ -294,6 +303,11 @@
   .searchbar__controls {
     display: grid;
     grid-template-columns: 1fr 1fr;
+  }
+
+  .searchbar__language {
+    grid-column: 1 / -1;
+    justify-self: start;
   }
 }
 
@@ -443,15 +457,27 @@
   min-width: 0;
 }
 
-/* The menus and Select keep to the row's right end (SE-09, SE-27), on a line
-   of their own when the tabs leave no room beside them (queue Q76). */
+/* Where the Greek is searched, English or the Greek
+   (src/lib/search-language.mjs) and the menus are the first line, and the
+   tabs a line of their own under it. The Greek has none. */
+.search-bar-row:where([data-languages]) {
+  align-items: center;
+}
+
+.search-bar-row:where([data-languages]) .kit-tabs {
+  flex-basis: 100%;
+}
+
+/* The menus and Select keep to the row's right end (SE-09, SE-27). Where what
+   is beside them leaves no room (queue Q76) they are a line of their own, which
+   starts at the left as the lines around it do (BVJ, 2026-12-02): the row's
+   space-between sets a line of one at its start. */
 .search-tools {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
   min-width: 0;
-  margin-inline-start: auto;
 }
 
 .search-tools .searchbar__filters {
@@ -482,10 +508,6 @@
     flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
-  }
-
-  .search-tools {
-    margin-inline-start: 0;
   }
 
   .search-bar-row .kit-tabs::-webkit-scrollbar {

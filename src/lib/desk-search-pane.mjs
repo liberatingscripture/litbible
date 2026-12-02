@@ -109,17 +109,15 @@ export function nextPage(shown, total, page = PAGE) {
   return { shown: next, hidden: total - next };
 }
 
-/** Why a Greek query leaves the other tabs unavailable (Q77), as /search says it. */
-export const GREEK_ONLY_REASON = "Greek letters, Strong’s numbers, and search commands are searched in the Greek only.";
-
-/** The field's placeholder while the Greek tab is chosen, as /search's. */
+/** The field's placeholder while the Greek is chosen, as /search's. */
 export const GREEK_PLACEHOLDER = "Try πίστις.gen or *.aor.impv";
 
 /**
  * What the tab keeps over a reload (Phase 9b2): the question and the tab the
- * reader chose. `tab` is null for none chosen (the tab a search opens on is
- * the search's to pick), and for an id that isn't among `validTabs` (a tab the
- * page no longer shows, as the Greek's where Study isn't).
+ * reader chose, "greek" for the Greek. `tab` is null for none chosen (the tab
+ * a search opens on is the search's to pick), and for an id that isn't among
+ * `validTabs` (one the page no longer shows, as the Greek where it isn't
+ * searched).
  *
  * @param {{ q?: unknown, tab?: unknown } | null | undefined} saved
  * @param {string[]} validTabs  tab ids the page shows

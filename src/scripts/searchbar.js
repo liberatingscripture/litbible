@@ -51,6 +51,7 @@ import {
   MODE_LABELS,
 } from "./search-core.js";
 import { hasGreek } from "../lib/greek-detect.mjs";
+import { languageSwitch } from "../lib/search-language.mjs";
 import {
   referenceRowsHtml,
   studyHrefFor,
@@ -110,6 +111,8 @@ const _initSearchbars = async () => {
     // a search is made, so the base is read once.
     const fullBase = fullLink?.getAttribute("href") || "/search";
     const buildBtn = root.querySelector("[data-build-search]");
+    const languageEl = root.querySelector("[data-search-language]");
+    const modeFilter = modeSelect?.closest("[data-mode-filter]");
     const commandsLink = root.querySelector("[data-search-commands]");
     const jumpRow = root.querySelector("[data-jump]");
     const activeFiltersEl = root.querySelector("[data-active-filters]");
@@ -513,20 +516,33 @@ const _initSearchbars = async () => {
       );
     }
 
-    // "Build a search…" (GK-34): one quiet link in the field's row, shown only
-    // while the Greek is what is searched. On /search the page's script owns it.
-    function syncBuild() {
-      if (!buildBtn || pinnedOpen) return;
-      buildBtn.hidden = !(
-        greekSearchEnabled() &&
-        (modeSelect.value === "greek" || isGreekQuery(input.value))
-      );
+    // English or the Greek (src/lib/search-language.mjs), where the Greek is
+    // searched at all: the reader's choice is the type menu's value, and the
+    // menu steps aside for the Greek and comes back at the type it was on.
+    // "Build a search…" (GK-34) is one quiet link in the field's row, shown
+    // only while the Greek is what is searched. On /search the page's script
+    // owns both.
+    let language = null;
+    let englishMode = initialMode === "greek" ? "all" : initialMode;
+    if (languageEl && !pinnedOpen && greekSearchEnabled()) {
+      languageEl.hidden = false;
+      language = languageSwitch(languageEl, {
+        onPick: (id) => {
+          setPickedMode(modeSelect, id === "greek" ? "greek" : englishMode);
+          modeSelect.dispatchEvent(new Event("change", { bubbles: true }));
+        },
+        reasonEl: root.querySelector("[data-language-reason]"),
+      });
     }
-    if (buildBtn && !pinnedOpen) {
-      buildBtn.addEventListener("click", () => openCommands());
-      input.addEventListener("input", syncBuild);
-      modeSelect.addEventListener("change", syncBuild);
+    function syncGreek() {
+      if (pinnedOpen) return;
+      const greekOnly = greekSearchEnabled() && isGreekQuery(input.value);
+      const greek = greekOnly || (greekSearchEnabled() && modeSelect.value === "greek");
+      if (buildBtn) buildBtn.hidden = !greek;
+      if (modeFilter) modeFilter.hidden = Boolean(language) && greek;
+      language?.set({ greek, greekOnly });
     }
+    if (buildBtn && !pinnedOpen) buildBtn.addEventListener("click", () => openCommands());
 
     // "See all results →" opens /search on the same tab, with the query, the
     // type, and the book (SE-32). Nothing to open for an empty box, a command,
@@ -756,7 +772,8 @@ const _initSearchbars = async () => {
         });
       }
 
-      if (activeMode && activeMode !== "all") {
+      // The Greek is no filter: the row of languages says it, and leaves it.
+      if (activeMode && activeMode !== "all" && activeMode !== "greek") {
         pills.push({
           label: MODE_LABELS[activeMode] || activeMode,
           clear() {
@@ -828,7 +845,7 @@ const _initSearchbars = async () => {
     async function runSearch(q) {
       const mySeq = ++searchSeq;
       showModeFor(modeSelect, q);
-      syncBuild();
+      syncGreek();
       syncSeeAll(q, activeBook);
       syncNotesLine(false);
       syncOffer(q);
@@ -854,7 +871,7 @@ const _initSearchbars = async () => {
         groupsEl.innerHTML = "";
 
         // A query with Greek letters or a Strong's number, or any query under
-        // the Greek type, is searched in the Greek alone (BVJ, 2026-10-13):
+        // the Greek chosen, is searched in the Greek alone (BVJ, 2026-10-13):
         // no English group, no count for one, and no other index fetched.
         // The reader's own notebook is the exception (BA40, BVJ 2026-10-28):
         // under all types, their notes holding the Greek are listed too, ahead
@@ -1279,7 +1296,9 @@ const _initSearchbars = async () => {
     modeSelect.addEventListener("change", (e) => {
       notePickedMode(modeSelect, e);
       activeMode = pickedMode(modeSelect) || "all";
+      if (activeMode !== "greek") englishMode = activeMode;
       showModeFor(modeSelect, input.value);
+      syncGreek();
       const q = input.value.trim();
       openPanel();
 
@@ -1309,8 +1328,9 @@ const _initSearchbars = async () => {
     let t = null;
     input.addEventListener("input", () => {
       const q = input.value;
-      // A Greek-letter or Strong's query reads "Greek" in the type menu.
+      // A Greek-letter or Strong's query is the Greek's, whatever the reader picked.
       showModeFor(modeSelect, q);
+      syncGreek();
 
       if (!q.trim()) {
         syncNotesLine(false);
