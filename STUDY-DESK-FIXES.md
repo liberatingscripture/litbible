@@ -6596,9 +6596,25 @@ Of the entries below, Q164 (E245) is Checkpoint A's section C; Q162
   for BVJ. **Going ahead, for the cards** (BVJ, 2026-12-01: “no color. They
   match the site's other cards.”): the teal, clay, and plum (Q395) come
   off, and Home's three cards look like the site's other cards. #736 is
-  building it, and updates the color table's row. BDR's third way, an
-  accent of its own for Study, is a wider question that BVJ hasn't
-  answered. Status: open.
+  building it, and updates the color table's row.
+  **BDR's third way, for Study alone: Sunshine, on a branch of its own**
+  (BVJ, 2026-12-01, shown Study in Sunshine, plum, and blue, and every
+  section in a color of its own: “Yes, study only. Study in Sunshine. I
+  like the places where sunshine in your mockup replaces green in Study,
+  but not where it replaces gray or black.” Then: “Let's do it in a branch
+  off of featherboa but not merge it with 736 yet.”). Sunshine was BVJ's
+  idea (“What about the yellow used for user notes?”): it already means
+  the reader's own. So in Study, what says where the reader is takes
+  Sunshine where it was green: the line under “Study” in the menu, the bar
+  at the chosen place, the line under the chosen tab and under the number
+  of panes, and the dot at the chapter in the Notebook's list. What can be
+  pressed stays deep green; the chosen place's gray fill and the black line
+  under a tab in a pane away stay as they are. The lines are 4px in the
+  mockup, since Sunshine is faint on the page (1.4:1), and the name stays
+  bold, so the color is never the only sign. Dark mode uses its own
+  Sunshine (`--color-own`). The mockup also put it under the Notebook's
+  tab beside a chapter, where “Read” keeps its green. Learn and About stay
+  green. Status: open.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
