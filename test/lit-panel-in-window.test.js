@@ -10,7 +10,7 @@ import { test, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { resetDom } from "./helpers/browser-env.mjs";
 
-const { showPanel, closePanel } = await import("../src/scripts/lit-panel.js");
+const { showPanel, closePanel, keepFootInWindow } = await import("../src/scripts/lit-panel.js");
 
 let watchers;
 const realObserver = globalThis.ResizeObserver;
@@ -106,6 +106,41 @@ test("a panel that scrolls with the page, or one being dragged, is left where it
   dragSize.height = innerHeight;
   grow();
   assert.equal(dragged.style.top, at);
+});
+
+test("a panel that waited for what it holds is brought back into the window by what opened it, once", () => {
+  const size = { height: 300 };
+  const el = showPanel(verseNumber({ pinned: false }), panelOf(size), { sheet: false });
+  const placed = el.style.top;
+  keepFootInWindow(el);
+  assert.equal(el.style.top, placed, "all of it in the window, it stays");
+
+  size.height = innerHeight - parseFloat(placed) + 48;
+  keepFootInWindow(el);
+  assert.equal(el.getBoundingClientRect().bottom, innerHeight - 12);
+
+  size.height = innerHeight + 200;
+  keepFootInWindow(el);
+  assert.equal(el.style.top, "12px", "taller than the window, its head stays in it");
+  keepFootInWindow(el);
+  assert.equal(el.style.top, "12px");
+
+  const other = panelOf({ height: innerHeight });
+  other.style.top = "400px";
+  keepFootInWindow(other);
+  assert.equal(other.style.top, "400px", "only the panel that is open");
+});
+
+test("a pinned panel is its watcher's to keep in, and a sheet's foot is the window's", () => {
+  for (const cls of ["lit-panel--pinned", "lit-panel--sheet"]) {
+    const size = { height: 300 };
+    const el = showPanel(verseNumber({ pinned: false }), panelOf(size), { sheet: false });
+    el.classList.add(cls);
+    const top = el.style.top;
+    size.height = innerHeight;
+    keepFootInWindow(el);
+    assert.equal(el.style.top, top, cls);
+  }
 });
 
 test("closing the panel stops watching it", () => {

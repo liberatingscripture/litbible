@@ -102,6 +102,24 @@ const barText = () => document.querySelector(".desk-undo__text")?.textContent ??
 const barLink = () => document.querySelector(".desk-undo__link")?.textContent ?? "";
 const closed = (panel) => () => !panel.isConnected;
 
+test("the labels, which come once the window is placed, leave its foot in the browser's window", async () => {
+  trigger = document.createElement("button");
+  document.body.append(trigger);
+  trigger.getBoundingClientRect = () => ({ left: 100, right: 160, top: 400, bottom: 414, width: 60, height: 14, x: 100, y: 400 });
+  const panel = openBookmarkForm({ trigger, store, ctx, record: await fresh(marked.id) });
+  assert.equal(panel.style.top, "422px", "under what opened it");
+  panel.getBoundingClientRect = () => {
+    const top = parseFloat(panel.style.top);
+    return { top, bottom: top + 500, left: 0, right: 420, width: 420, height: 500, x: 0, y: top };
+  };
+  await until(() => !panel.querySelector(".desk-bookmark-form__labels").hidden, "the labels, once read");
+  assert.equal(panel.style.top, `${innerHeight - 512}px`);
+  const at = panel.style.top;
+  await aCollection("Seasons");
+  for (const box of labelBoxes(panel)) tick(box, true);
+  assert.equal(panel.style.top, at, "a press in it moves nothing out from under the pointer");
+});
+
 test("the window lists the labels, ticked where the bookmark has them, and a group for each one ticked; Cancel writes nothing", async () => {
   const c = await aCollection("Seasons");
   const panel = await open(marked);

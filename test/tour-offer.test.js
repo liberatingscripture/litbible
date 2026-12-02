@@ -59,7 +59,7 @@ test("the header's Study menu draws the row hidden, to the notebook tour Home of
   assert.ok(block.includes(`<li data-tour-offer hidden>\n                        <a class="kit-row" href="${TOUR_LINK}">Take the tour</a>`), "the tour's own address");
   assert.ok(read("src/pages/index.astro").includes(`href="${TOUR_LINK}" data-tour-offer hidden>Take the tour</a>`), "Home's panel offers the same");
   assert.match(header, /import "\.\.\/scripts\/tour-offer\.js";/, "the header loads the script on every page");
-  assert.doesNotMatch(read("src/pages/index.astro"), /scripts/tour-offer/, "so Home loads none of its own");
+  assert.doesNotMatch(read("src/pages/index.astro"), /tour-offer\.js/, "so Home loads none of its own");
   const script = read("src/scripts/tour-offer.js");
   assert.doesNotMatch(script, /^import /m, "the desk's rule is never imported statically");
   assert.match(script, /import\("\.\.\/lib\/desk-first-use\.mjs"\)/);

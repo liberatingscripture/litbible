@@ -81,6 +81,21 @@ function keepInWindow(el) {
 }
 
 /**
+ * Bring the open panel's foot back into the window once what it waited for has
+ * come (a bookmark form's labels, read from the notebook after the panel was
+ * measured and placed): up by what runs over, never above the top margin.
+ * What opened the panel calls it once, before the reader has pressed anything
+ * there; what their own press adds grows in place, since moving it would take
+ * the control from under the pointer. A pinned panel is keepInWindow's.
+ */
+export function keepFootInWindow(el) {
+  if (openPanel?.el !== el || el.classList.contains("lit-panel--pinned") || el.classList.contains("lit-panel--sheet")) return;
+  const r = el.getBoundingClientRect();
+  const by = Math.min(r.bottom - (window.innerHeight - PANEL_MARGIN), r.top - PANEL_MARGIN);
+  if (by > 0) el.style.top = `${(parseFloat(el.style.top) || 0) - by}px`;
+}
+
+/**
  * Whether the open panel must stay because it holds unsaved words, and is
  * saying so now. True the first time; the next ask, with nothing typed in
  * between (the panel clears `held` on input), lets it go. A caller that is
