@@ -6316,19 +6316,56 @@ Of the entries below, Q164 (E245) is Checkpoint A's section C; Q162
   thing, but I do see that it helped a TON.” (BVJ left A's band out when
   Home was decided: `SITE-FEATHERBOA.md`, "The front page," "Left out.")
   So the ask is A's order, sizes, and weights; the band is BVJ's call.
-  This bears on E242 and E243 too. Status: open, for BVJ.
+  This bears on E242 and E243 too. **Going ahead, in part** (BVJ,
+  2026-12-01, for Q162): the name is in three parts of different sizes, as
+  in A, but not in A's size or letters, and without A's band. The whole
+  answer is at E243. For #736 to build. Status: open.
 - **E242, rough: the name should be full width and confident.** BDR,
   2026-12-01. As built, from 820px the name, "A Bible that's FOR
   everyone," and the buttons share a left column (5 of 12 parts, 4 of 12
   from 1360px) beside John 1:1–5, and the name's 28px is about the size of
-  the passage's text beside it (the Scripture size, about 21px). Status:
-  open.
+  the passage's text beside it (the Scripture size, about 21px). **Going
+  ahead** (BVJ, 2026-12-01, for Q162): the name takes the full width; the
+  answer is at E243. For #736 to build. Status: open.
 - **E243, rough: the claim and question are far too big.** BDR,
   2026-12-01. As built, the claim is the Headline size (56 to 104px with
   the window) and the question the Title size (48 to 62px), both Fraunces
   at 300 (Q162). At Checkpoint A BVJ kept the sizes and asked for the
   question to be set apart, with more room after it; so this changes what
-  BVJ approved. Status: open, for BVJ.
+  BVJ approved. **Going ahead** (BVJ, 2026-12-01, for Q162, E241, and
+  E242, after four rounds of mockups: “I like number 1,” then “Yes, record
+  it” to number 1 with three fixes for narrower windows). BVJ's first
+  answer to the mockups: “something in between your pick and BDR's
+  proposal. The question and answer is good in your pick. The name should
+  be different sizes like in BDR's version, but his is too big,” and “about
+  as big as it can be while fitting on one line at full screen width.” As
+  drawn at the default text size, in the default faces:
+  - The claim is `clamp(34px, 18px + 3.4vw, 66px)` and the question
+    `clamp(22px, 15px + 1.35vw, 34px)`, both Fraunces 300 as built, the
+    question indented as built and not in italics.
+  - The name takes the full width, as one h1 in three parts. “Introducing
+    the” and “of the Christian Scriptures” are Fraunces 300, `clamp(22px,
+    3cqi, 40px)`. “Liberation & Inclusion Translation” is Fraunces 700,
+    letter spacing −0.015em, `"opsz" 40, "SOFT" 0, "WONK" 0`, so its
+    letters are like the header's LIT Bible, only heavier. (BDR asked for
+    800 with `"SOFT" 100, "WONK" 1`; tried in round 2, “it still feels
+    off.”)
+  - The big part fills one line from 900px of window (6.05cqi: 81px at
+    1440, 53px at 960). From 480 to 899px it takes two lines, “Liberation &
+    Inclusion” and “Translation” (9.2cqi, at most 64px), since on one line
+    it would be smaller than the claim. Under 480px it takes three lines,
+    with “& Inclusion” on the second (13.4cqi: 46px at 390).
+  - “A Bible that's *for* everyone” (E244) is under the name. From 900px
+    the buttons and the Latest change line stand at the right, level with
+    the name's last part and that line, with at least 20px between the big
+    part and what is under it. Below 900px they follow on the left.
+  - John 1:1–5 and its card are under that at the full width, side by side
+    wherever the passage holds both (E245's caveat), and the card takes the
+    passage's whole width where it goes under the text.
+  Not tried in the mockups, so for #736 to work out and show BVJ: a
+  reader's larger or smaller text, Atkinson and OpenDyslexic (no word is
+  broken, and the big part may take more lines), and the dark theme.
+  The sizes above are a target for those. For #736 to build. Status: open.
 - **E244, wording: "for" in italics, not capitals.** BDR, 2026-12-01:
   “A Bible that's *for* everyone.” As built, “A Bible that's FOR
   everyone,” in BVJ's capitals, as BVJ added it (the record's "The front
