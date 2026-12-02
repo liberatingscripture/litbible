@@ -6534,7 +6534,30 @@ Of the entries below, Q164 (E245) is Checkpoint A's section C; Q162
   lets /apps' colors onto the front page's panels. The teal, clay, and
   plum there now are Claude's try from BDR's note (Q395), which BVJ hasn't
   judged. BDR has said “The color blocks look much better.” This is a
-  question, so nothing is to be built from it yet. Status: open, for BDR.
+  question, so nothing is to be built from it yet.
+  **BDR's answer** (2026-12-01, through BDR's Claude): three ways to go,
+  word for word:
+  - “Option 1: The website is 99% green and this 1% use case of the three
+    colors of blocks. Currently built.”
+  - “Option 2: We drop the three accents and go with only green as
+    accent/brand color. Possibly a milder secondary version of green is
+    allowed but still all green.”
+  - “Option 3: We do a thoughtful audit on how to add a second, third, or
+    even fourth accent color. It should follow best guidance for
+    accessibility and usability, using color to enhance orientation,
+    facilitate user intention, and provide assurance to users. For
+    example, Study could have its own accent color, like a different book
+    on the shelf.”
+  BDR: “I am not married to any of these. I may lean a very gentle version
+  of option 3 to explore. Probably don't need 4 colors in the color brand
+  suite.” So BDR leans toward exploring one or two more accents, each with
+  a job (telling a reader where they are, such as in Study, or helping
+  them do what they came to do), not color as decoration. It echoes
+  Design Directions' “Three rooms, one house” (`SITE-FEATHERBOA.md`,
+  "Where it starts"), where Study is a room of its own. It would change
+  the record's color table (`SITE-FEATHERBOA.md`, "Color"), so it waits
+  for BVJ, and until BVJ decides, the cards stay as built. Nothing is to
+  be built from it yet. Status: open, for BVJ.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
