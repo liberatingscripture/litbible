@@ -111,6 +111,23 @@ test("a box on the page itself keeps its tray on the screen and off the header, 
   header.remove();
 });
 
+test("the filters in force are the kit's tinted buttons, named by the menus' own words, and a press clears one", async () => {
+  const mode = root.querySelector(".searchbar__mode");
+  const chips = () => [...root.querySelectorAll("[data-active-filters] button")];
+  mode.value = "keyword";
+  mode.dispatchEvent(new Event("change", { bubbles: true }));
+  await settle(20);
+  assert.equal(chips().length, 1);
+  assert.equal(chips()[0].className, "kit-btn kit-btn--tinted");
+  assert.equal(chips()[0].textContent, "Scripture");
+  assert.equal(chips()[0].getAttribute("aria-label"), "Clear filter: Scripture");
+  assert.ok(chips()[0].querySelector('svg[data-icon="close"]'));
+  chips()[0].click();
+  await settle(20);
+  assert.equal(chips().length, 0);
+  assert.equal(mode.value, "all");
+});
+
 test("preview on: Go to the verse, then Study it", async () => {
   const row = await jumpFor("John 3:16", true);
   assert.equal(row.count, 2);

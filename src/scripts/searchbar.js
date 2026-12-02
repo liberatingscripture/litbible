@@ -51,6 +51,7 @@ import {
   MODE_LABELS,
 } from "./search-core.js";
 import { hasGreek } from "../lib/greek-detect.mjs";
+import { icon } from "../lib/icons.mjs";
 import { languageSwitch } from "../lib/search-language.mjs";
 import { trayRoom, windowRoom } from "./window-room.js";
 import {
@@ -822,11 +823,11 @@ const _initSearchbars = async () => {
         pills
           .map(
             (p, i) =>
-              `<button type="button" class="searchbar__filter-pill" data-pill-idx="${i}">${escapeHtml(p.label)} <span aria-label="Clear filter">✕</span></button>`,
+              `<button type="button" class="kit-btn kit-btn--tinted" data-pill-idx="${i}" aria-label="Clear filter: ${escapeHtml(p.label)}">${escapeHtml(p.label)}${icon("close", { size: 16 })}</button>`,
           )
           .join("") +
         (pills.length >= 2
-          ? `<button type="button" class="searchbar__filter-clear-all" data-clear-all>Clear all</button>`
+          ? `<button type="button" class="kit-btn kit-btn--plain" data-clear-all>Clear all</button>`
           : "");
 
       function rerun() {

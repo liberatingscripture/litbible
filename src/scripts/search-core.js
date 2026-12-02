@@ -18,11 +18,11 @@ export const BOOK_RANK = new Map(BOOK_ORDER.map((k, i) => [k, i]));
 
 /** Bucket labels shared by group titles and active-filter pills. */
 export const MODE_LABELS = {
-  subject: "Topic matches",
-  keyword: "Keyword matches",
-  glossary: "Glossary matches",
-  article: "Article matches",
-  intro: "Book introductions",
+  subject: "Chapters",
+  keyword: "Scripture",
+  glossary: "Glossary",
+  article: "Articles",
+  intro: "Introductions",
   greek: "Greek",
 };
 
