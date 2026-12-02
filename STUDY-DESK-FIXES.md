@@ -6446,17 +6446,18 @@ Of the entries below, Q164 (E245) is Checkpoint A's section C; Q162
   I'm more of an auditory learner?” and “Study.” The two questions are
   the old page's; “Study” is new (Q165). BDR: all questions, all single
   words, or something else, as long as they match. **Going ahead** (BVJ,
-  2026-12-01: “yes”): all three are questions. **Study's words are open,
-  for BVJ**, who tried “What if I want to get nerdy?” “What if I'm *also* a
-  Bible nerd?” and “What if I want to take a closer look?” and said: “It's
+  2026-12-01: “yes”): all three are questions. BVJ, of Study's: “It's
   not really about going "deeper" so much as a user engaging with it more
   directly, using it for study or thinking carefully or preparing for
   sermons or other ways they are going to share with others. It's the user
-  taking ownership alongside me.” Status: open.
+  taking ownership alongside me.” Of the three titles BVJ tried, BVJ chose
+  **“What if I'm *also* a Bible nerd?”** (“yes,” 2026-12-01), with “also” in
+  italics, which is emphasis and not a flourish (E247). For #736 to build.
+  Status: open.
 - **E250, rough: Study before the podcast.** BDR, 2026-12-01. As built,
   the panels run apps, podcast, Study (Study only where it runs). **Going
-  ahead** (BVJ, 2026-12-01: “I think yes. Did BDR question it?”; this note
-  is BDR's asking): apps, Study, podcast. For #736 to build. Status: open.
+  ahead** (BVJ, 2026-12-01: “I think yes,” then “sure, make it so”): apps,
+  Study, podcast. For #736 to build. Status: open.
 - **E251, wording: “Read our Commitments.”** BDR, 2026-12-01. As built,
   the first question's link says “More about Commitments,” the old page's
   words. **Going ahead** (BVJ, 2026-12-01: “your pick”): “Read the
@@ -6510,7 +6511,12 @@ Of the entries below, Q164 (E245) is Checkpoint A's section C; Q162
   asks to change what BVJ chose. What it could draw on: collections have
   their own glyph (Lucide's “library,” `collection` in `icons.mjs`), and a
   bookmark's labels are already chips; one chip per collection, glyph and
-  name, would sit beside them. Status: open, for BVJ.
+  name, would sit beside them. **Going ahead** (BVJ, 2026-12-01, shown a
+  mockup of a note, a bookmark, and two pinned footnotes on John 1: “LOL,
+  yes”): one chip for each collection, its glyph and its name, in place of
+  “In Advent small group” and “In 2 collections.” This replaces E202's
+  words wherever they show (E202 lists the places). Drawn with E255, below.
+  For #736 to build. Status: open.
 - **E255, wish: one look for what is attached to a row, apart from what
   acts on it.** BDR, 2026-12-01, the wider pattern in E254's note: Study's
   tools “spilling over into each other.” A row in the Notebook tab can
@@ -6521,7 +6527,29 @@ Of the entries below, Q164 (E245) is Checkpoint A's section C; Q162
   for what is attached, chips with a glyph each, and another for commands,
   across Notes, This verse, the Notebook's place, and a collection's rows.
   E252 is the same review from the other side: there tools hide, here they
-  crowd. Status: open, for BVJ.
+  crowd. **Going ahead** (BVJ, 2026-12-01, shown three versions, Claude
+  recommending the third and the same look in the other places: “yes, but
+  is it possible to have two labels on the same bookmark? If so, that's
+  great.” It is: the sample bookmark has two, and the format sets no
+  limit). The third version, as drawn:
+  - **Chips are what the record has**, all in one wrapping line under its
+    words, labels first and then collections: a tag glyph (Lucide's “tag,”
+    which the icon set doesn't have yet) and the label's name, or the
+    “library” glyph and the collection's name. Glyph 14px, small-label
+    text, the label chip's border and radius now.
+  - **Words are what the reader can do**, on one line under the chips, all
+    in Edit's look with no underline: “Edit,” “Label…” (bookmarks only),
+    and “Add to collection…” (always those words, opening the same list as
+    now, where an item also comes off a collection), then “Delete” or
+    “Remove” in its red at the line's far end. The row's words take the
+    full width. A pinned footnote keeps its thumbtack and caret where they
+    are.
+  - The same look in This verse, the Notebook's own page, and a
+    collection's rows, and for sheets where E202's words show.
+  - Not drawn: dark mode, other widths and text sizes, and those other
+    places. #736 checks them, the commands' line wrapping where it must.
+  - **Open, for BVJ**: what pressing a chip does. As drawn, nothing.
+  For #736 to build. Status: open.
 - **E256, question for BDR: should Home's three cards use color?** BVJ,
   2026-12-01: “For the home page cards, it feels strange to me to have it
   be the only place on the site that uses color as decoration without
