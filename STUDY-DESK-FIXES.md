@@ -6364,16 +6364,15 @@ Of the entries below, Q164 (E245) is Checkpoint A's section C; Q162
   discoverable.” So the ellipsis BDR asks for is a sign that there is
   more, not only a softer end (E252). **Going ahead** (BVJ, 2026-12-01,
   for Q163): the note stays whole and scrolls, and its last line fades
-  into “…” while there is more to read, only on a note too long to fit,
-  and not once it is scrolled to its end. BVJ: “Your pick for 163; that's
-  the site's convention for things that scroll because they're cut off.
+  while there is more to read, only on a note too long to fit, and not
+  once it is scrolled to its end. BVJ: “Your pick for 163; that's the
+  site's convention for things that scroll because they're cut off.
   Ensure that it's how things behave sitewide.” So #736 checks every area
   that scrolls because its text is cut off, and gives it the same sign.
-  **One point open, for BVJ**: the fade is the site's already (a cut-off
-  margin note, `STUDY-DESK.md` decision 14; a collection's pinned rows;
-  the podcast page's season buttons), but none of them draws a “…”, so
-  whether the sign is the fade alone or the fade with “…”, the same
-  everywhere. For #736 to build. Status: open.
+  The sign is the **fade alone**, with no “…” (BVJ, 2026-12-01: “Fade
+  alone”), as the site has it already (a cut-off margin note,
+  `STUDY-DESK.md` decision 14; a collection's pinned rows; the podcast
+  page's season buttons). For #736 to build. Status: open.
 - **E247, rough: the letter's middle is in a sans face.** BDR, 2026-12-01.
   As built, the letter's heading ("Hi there. I'm Brandon.") and its first
   line (in italics) are Fraunces, and every line after them is the
