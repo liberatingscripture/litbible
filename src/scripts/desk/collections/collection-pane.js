@@ -55,8 +55,9 @@ const GONE = "That collection isn’t in this browser’s Notebook. It may have 
  *   showPassage?: ((passage: object, options?: object) => unknown) | null,
  *   showSheet?: ((sheetId: string, keep?: string) => object) | null,
  *   showMine?: ((keep: string) => unknown) | null,
+ *   showLabel?: ((passage: object, labelId: string) => unknown) | null,
  *   chapterText?: Function, passageText?: Function, parse?: Function }} options
- *   `showPassage`, `showSheet` and `showMine` are desk-page.js's (desk-panes.js's `env`);
+ *   `showPassage`, `showSheet`, `showMine` and `showLabel` are desk-page.js's (desk-panes.js's `env`);
  *   the last three are `viewHost`'s readers, which a test replaces. `setCollection`
  *   hears `{ asked: true }` when the reader pressed "‹ All collections"; a list
  *   the pane falls back to (the collection deleted or gone) comes without it.
@@ -65,7 +66,7 @@ const GONE = "That collection isn’t in this browser’s Notebook. It may have 
  *   as the undo bar's "Open collection" does; `focus` takes focus to its
  *   title.
  */
-export function createCollectionPane({ store, ctx, paneId, getCollection, setCollection, showPassage = null, showSheet = null, showMine = null, chapterText, passageText, parse }) {
+export function createCollectionPane({ store, ctx, paneId, getCollection, setCollection, showPassage = null, showSheet = null, showMine = null, showLabel = null, chapterText, passageText, parse }) {
   const el = make("div", "desk-collections");
   // A browser keeping no notebook shows one line, as the Sheets pane does (decision 33).
   if (!store) {
@@ -110,6 +111,9 @@ export function createCollectionPane({ store, ctx, paneId, getCollection, setCol
     // "Add ▾ › From Notebook" (E177): a Notebook tab beside this one, which
     // keeps its place.
     ...(showMine ? { openNotes: () => showMine(paneId) } : {}),
+    // A label's "Show only Advent" (E255): a Notebook tab beside this pane, at
+    // the bookmark's chapter, since the collection has no label filter.
+    ...(showLabel ? { showLabel: (r, labelId) => showLabel({ bookKey: r.bookKey, chapter: r.chapter, verse: r.verse ?? null }, labelId) } : {}),
     // A reference moves the LIT tab being read (decision 29), beside this
     // pane; with none open, one opens. A sheet opens as its own place
     // (`showSheet`).

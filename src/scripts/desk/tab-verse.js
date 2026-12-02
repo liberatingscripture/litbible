@@ -119,6 +119,7 @@ const { prev: ICON_PREV, next: ICON_NEXT } = chevronIcons(18);
  *   startVerse?: number | null, idSuffix?: string,
  *   onVerse?: ((verse: number, where: { bookKey: string, chapter: number }) => void) | null,
  *   showPassage?: ((passage: object) => unknown) | null,
+ *   showLabel?: ((labelId: string) => unknown) | null,
  *   place?: (() => ({ bookKey: string, chapter: number } | null)) | null }} options
  *   `ctx` and `showInText` are what the change notice's card needs; `greek`
  *   is where a word of the verse's Greek leads: beside a chapter a link into
@@ -135,7 +136,9 @@ const { prev: ICON_PREV, next: ICON_NEXT } = chevronIcons(18);
  *   hears the verse Previous or Next steps to, and its chapter, so the panes
  *   that share a passage move together. `showPassage` is passed only by the
  *   /desk pane: a plain click on a scripture reference in a footnote moves
- *   the LIT pane (footnote-links.js).
+ *   the LIT pane (footnote-links.js). `showLabel` is a label's "Show only
+ *   Advent": the tab has no label filter, so it opens the Notebook narrowed
+ *   to it (E255).
  * @returns {{ el: HTMLElement, render: () => Promise<void>,
  *   setVerse: (verse: number, where?: { bookKey: string, chapter: number } | null) => boolean,
  *   focusHeading: () => void, showNotes: () => Promise<void>,
@@ -146,7 +149,7 @@ const { prev: ICON_PREV, next: ICON_NEXT } = chevronIcons(18);
  */
 export function createVerseTab({
   store, here, visible, panelOpen, onEdit = null, onAddNote = null, goHere = null, ctx = null, showInText = null,
-  greek = null, source = null, startVerse = null, idSuffix = "", onVerse = null, showPassage = null, place = null,
+  greek = null, source = null, startVerse = null, idSuffix = "", onVerse = null, showPassage = null, showLabel = null, place = null,
 }) {
   // A footnote's body on the page, by its id there: a chapter read on into
   // keeps its own list, its ids prefixed.
@@ -747,7 +750,7 @@ export function createVerseTab({
     }
     const flag = flagFor(li, r);
     if (flag) main.append(flag);
-    const chips = rowChips(r, { labelsById, store, ctx, records, reference: where, redraw: () => render(), fallback: () => (add.hidden ? heading : add) });
+    const chips = rowChips(r, { labelsById, store, ctx, records, reference: where, openOnly: showLabel, redraw: () => render(), fallback: () => (add.hidden ? heading : add) });
     if (chips) main.append(chips);
     let remove = null;
     if (store) {

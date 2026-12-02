@@ -2204,9 +2204,12 @@ does, since a link would “unexpectedly navigate away from the Read page”:
   thumbtack and caret.
 - **A chip opens a small menu and goes nowhere by itself.** A collection's:
   “Open Advent small group,” the one choice that leaves the page, and “Take
-  out of this collection.” A label's: “Show only Advent” where the list has a
-  label filter, and “Remove this label.” Taking out and removing are one
-  undoable change each.
+  out of this collection.” A label's: “Show only Advent,” which narrows the
+  list where it has a label filter, and “Remove this label.” In This verse
+  and a collection's rows, which have none, “Show only Advent” opens the
+  Notebook tab at the bookmark's chapter, narrowed to that label by the tab's
+  own Label ▾ (BVJ, 2026-12-02: “I suppose it should open Notebook tab to
+  fulfill the request”). Taking out and removing are one undoable change each.
 - **The same look** in the Notebook tab, This verse, the Notebook's place,
   and a collection's rows; plain chips on paper and in the Trash. What the
   build settled for itself is in the queue (Q426 to Q428).

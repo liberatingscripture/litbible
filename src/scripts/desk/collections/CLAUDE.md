@@ -261,8 +261,10 @@ lists every field. What to keep:
   where a plain print would print Study's page; Phase 11e, Q354, this
   file's "A collection on paper"), Print… drawn only where it is given, so
   the copy drawn for paper (`print: false`) has none; `goHere` (a plain
-  click on a reference runs it); and `openNotes`, the last line of "Add ▾,"
-  "From Notebook" (E177). A new difference is a new host field, never a test
+  click on a reference runs it); `openNotes`, the last line of "Add ▾,"
+  "From Notebook" (E177); and `showLabel`, a label's “Show only Advent”
+  (E255; `env.showLabel`): a Notebook tab at the row's chapter, narrowed by
+  its Label ▾, since a collection has no label filter. A new difference is a new host field, never a test
   of which host is drawing. **The page's own fields went with it in Phase
   11e**: `listHref` and `href` (its links), `deskHref` ("Open in Study,"
   E210), `listIntro` (its description, E187), `notebookHref` ("From the

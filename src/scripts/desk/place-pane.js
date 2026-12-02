@@ -67,12 +67,13 @@ const FOCUSABLE = 'button:not([disabled]), a[href], input:not([disabled]), selec
  * @returns {{ el: HTMLElement, kind: string, shows: () => string | null,
  *   rekey: (ref: { kind: string, id?: string }) => void, follow: (passage: object) => void,
  *   startNew: () => void, present: () => void, shown: () => void, focus: () => void,
+ *   showLabel: (labelId: string) => void,
  *   title: () => string | null, destroy: () => void }}
  *   `kind` is the place's, or for a list the kind it lists ("sheet");
  *   `shows` is the record the pane shows (a sheet's or a collection's id,
  *   null for its list and for the Notebook, the Trash, and a shared sheet);
- *   `rekey` makes it the pane of that record's place; `title` is a shared
- *   sheet's name, or null.
+ *   `rekey` makes it the pane of that record's place; `showLabel` narrows the
+ *   Notebook's list to a label; `title` is a shared sheet's name, or null.
  */
 export function createOwnPane(ref, { env, announce, passage, onRecord = () => {}, onImported = () => {}, onName = () => {} }) {
   const kind = LISTS[ref.kind] ?? ref.kind;
@@ -102,6 +103,7 @@ export function createOwnPane(ref, { env, announce, passage, onRecord = () => {}
     window.addEventListener("hashchange", takeAnchor);
     inst = {
       setPassage: (p) => list.setPassage(p),
+      showLabel: (labelId) => list.showLabel(labelId),
       focus: () => list.focus(),
       destroy: () => {
         window.removeEventListener("hashchange", takeAnchor);
@@ -143,6 +145,7 @@ export function createOwnPane(ref, { env, announce, passage, onRecord = () => {}
       showPassage: env.showPassage,
       showSheet: env.showSheet,
       showMine: env.showMine,
+      showLabel: env.showLabel,
     });
     body.append(view.el);
     inst = {
@@ -189,6 +192,7 @@ export function createOwnPane(ref, { env, announce, passage, onRecord = () => {}
     startNew: () => inst.startNew?.(),
     present: () => inst.present?.(),
     follow: (p) => inst.setPassage?.(p),
+    showLabel: (labelId) => inst.showLabel?.(labelId),
     shown: () => inst.shown?.(),
     title: () => inst.title?.() ?? null,
     focus() {

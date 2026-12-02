@@ -5801,10 +5801,24 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   2c4f5097). A label's chip opens “Show only Advent” where the list has a
   Label menu (the Notebook tab, the Notebook's place), and “Show all again”
   once it is on. This verse and a collection's rows have no such menu, so
-  there the chip's menu is “Remove this label” alone. Other choice: open the
+  there the chip's menu was “Remove this label” alone. Other choice: open the
   Notebook's place with that label chosen. Cost: one line in the menu.
-  Recommendation: as built, since that other choice would go somewhere from a
-  chip that otherwise doesn't.
+  Recommendation: as it was, since that other choice would go somewhere from
+  a chip that otherwise doesn't.
+  **Answered on `main`** (E255's entry in `STUDY-DESK-FIXES.md`, pull request
+  #768, merged 2026-12-02): “Where a list has no label filter, as in This
+  verse, “Show only Advent” opens the Notebook tab (BVJ, 2026-12-02: “I
+  suppose it should open Notebook tab to fulfill the request”), narrowed to
+  that label by the tab's own Label ▾,” “For #736 to build.” Built, for This
+  verse and a collection's rows, the two lists with no such menu. In Study the
+  Notebook tab showing the bookmark's chapter comes forward, else one opens in
+  the working pane, pinned where that isn't the chapter the LIT tab shows (a
+  collection's row may be from any), since a Notebook tab lists one chapter.
+  Beside the Notebook's own list, whose place holds no Notebook tab, that
+  list is narrowed. What else narrowed the list gives way, and focus goes to
+  Label ▾, the way back. Other choice in a collection: leave it out there, as
+  it was. Cost: a second Notebook tab beside the collection. Recommendation:
+  as built.
 - **Q428. This verse's Collections section** (E254; 2c4f5097). This verse's
   Collections section lists the collections the verse is in as a sentence with
   links (“In Advent small group and Dinosaurs are great”), not as chips,

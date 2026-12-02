@@ -111,6 +111,52 @@ test("a collection's rows in the pane still have no buttons", async () => {
   page.destroy();
 });
 
+test("a label's chip in a collection asks for the Notebook tab at the bookmark's chapter, where Study hands it a way (E255)", async () => {
+  const advent = await store.save(make("label", { name: "Advent" }));
+  const marked = await store.save(make("bookmark", { bookKey: "luke", chapter: 2, verse: 14, labels: [advent.id] }));
+  const c = await aCollection("Labeled", [itemMember(marked.id)]);
+  const asked = [];
+  const mounted = (extra) => {
+    const page = createCollectionPane({
+      store,
+      ctx,
+      paneId: `pl${Object.keys(extra).length}`,
+      getCollection: () => c.id,
+      setCollection: () => {},
+      chapterText: async () => null,
+      passageText: async () => "",
+      parse: () => null,
+      ...extra,
+    });
+    document.body.append(page.el);
+    return page;
+  };
+  const menuOf = async (page) => {
+    const chip = () => page.el.querySelector(".desk-np-row .kit-chip");
+    await until(chip, 3000, "the label's chip");
+    chip().click();
+    return [...document.querySelectorAll("#deskChipMenu [role=menuitem]")];
+  };
+  const words = (lines) => lines.map((l) => l.textContent.trim());
+
+  const page = mounted({ showLabel: (passage, labelId) => asked.push([passage, labelId]) });
+  let lines = await menuOf(page);
+  assert.deepEqual(words(lines), ["Show only Advent", "Remove this label"]);
+  lines[0].click();
+  assert.deepEqual(asked, [[{ bookKey: "luke", chapter: 2, verse: 14 }, advent.id]]);
+  assert.equal(document.querySelector("#deskChipMenu"), null);
+  page.destroy();
+  page.el.remove();
+
+  // With no Study around it there is nowhere to open one.
+  const alone = mounted({});
+  lines = await menuOf(alone);
+  assert.deepEqual(words(lines), ["Remove this label"]);
+  document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  alone.destroy();
+  alone.el.remove();
+});
+
 test("it opens focused, names the record, lists the collections, and ticks those that hold it", async () => {
   const a = await aCollection("Advent series", [itemMember(note.id)]);
   const b = await aCollection("Christmas Eve");

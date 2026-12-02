@@ -63,7 +63,9 @@
 //   record's, a sheet's name included) runs in place of following its link,
 //   as Notes' `goHere` does (BA124). A modified click still opens the page;
 // - optional, the last line of "Add ▾" (E177): `openNotes()`, the pane's
-//   "From Notebook," which opens a Notebook tab beside it;
+//   "From Notebook," which opens a Notebook tab beside it; and
+//   `showLabel(record, labelId)`, a label's "Show only Advent" (E255), which
+//   opens one at the record's chapter, narrowed to the label;
 // - from `viewHost`: `viewState(id)` (what a view keeps while it is drawn
 //   again: an open form, a heading being renamed), `listState` (the list's
 //   New collection form, E190: open or not, and its words; and the rows
@@ -1168,6 +1170,7 @@ function chipsIn(host, c, row, records, li) {
     except: c.id,
     named: true,
     pressable: host.print !== false,
+    openOnly: host.showLabel ? (labelId) => host.showLabel(row.record, labelId) : null,
     focusKey: key,
     // The same chip or one before it, else the row's Remove, else (a label
     // gone whose rule brought the row in) where a removed row's focus goes.

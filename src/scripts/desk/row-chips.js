@@ -14,9 +14,12 @@
 // the Read page"). A collection's has "Open Advent small group," the one
 // choice that leaves the page (in Study its place opens here), and "Take out
 // of this collection," as the collections' window takes a record out. A
-// label's has "Show only Advent" where the list has a label filter, and
-// "Remove this label." Taking out and removing are one change each, with the
-// undo bar, and focus goes to the row's next chip, else its first command.
+// label's has "Show only Advent" and "Remove this label." The first narrows
+// the list where it has a label filter; This verse and a collection have none,
+// so there it opens the Notebook tab at the bookmark's chapter, narrowed (BVJ,
+// 2026-12-02: "I suppose it should open Notebook tab to fulfill the request").
+// Taking out and removing are one change each, with the undo bar, and focus
+// goes to the row's next chip, else its first command.
 //
 // The same chips stand in the Notebook tab, This verse, the Notebook's place,
 // and a collection's rows. The collections keep themselves current
@@ -110,6 +113,8 @@ const nameOfRecord = (record, reference) => `${nameOf(record)}${reference ? ` on
  *   collection by name, where "this collection" would be the page's own
  * @param {{ chosen(): string | null, choose(labelId: string | null): unknown } | null} [options.showOnly]
  *   the list's label filter
+ * @param {((labelId: string) => unknown) | null} [options.openOnly] with no
+ *   label filter here: opens the Notebook narrowed to the label, focus with it
  * @param {(() => unknown) | null} [options.redraw] draws the list again after a label is removed
  * @param {(() => Element | null) | null} [options.root] what holds the rows, kept through a redraw
  * @param {(() => Element | null) | null} [options.fallback] where focus goes once no row is left
@@ -119,7 +124,7 @@ const nameOfRecord = (record, reference) => `${nameOf(record)}${reference ? ` on
  */
 export function rowChips(record, options) {
   const { labelsById, store = null, ctx = null, records = null, pressable = true, tabbable = true, except = null, named = false } = options;
-  const { showOnly = null, redraw = null, root = null, fallback = null, after = null, focusKey = null } = options;
+  const { showOnly = null, openOnly = null, redraw = null, root = null, fallback = null, after = null, focusKey = null } = options;
   const reference = options.reference ?? recordReference(record) ?? "";
   const labels = shownLabels(record, labelsById);
   const collects = Boolean(store) && ITEM_KINDS.includes(record.kind);
@@ -155,12 +160,13 @@ export function rowChips(record, options) {
     if (c.kind === "collection") return collectionMenu(c, chip);
     const only = showOnly?.chosen() === c.id;
     const items = [
-      ...(showOnly ? [{ type: "only", label: only ? "Show all again" : `Show only ${c.name}` }] : []),
+      ...(showOnly || openOnly ? [{ type: "only", label: only ? "Show all again" : `Show only ${c.name}` }] : []),
       ...(editable ? [{ type: "remove", label: "Remove this label" }] : []),
     ];
     openMenu(chip, `Label: ${c.name}`, items, (type) => {
-      if (type === "only") return redrawn(placeOf(chip), () => showOnly.choose(only ? null : c.id));
-      removeLabel(c, chip);
+      if (type !== "only") return removeLabel(c, chip);
+      if (showOnly) return redrawn(placeOf(chip), () => showOnly.choose(only ? null : c.id));
+      openOnly(c.id);
     });
   }
 

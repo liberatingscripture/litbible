@@ -337,6 +337,34 @@ test("Go deeper's This chapter opens This verse at the chapter's rows, with focu
   tabButton("mine").click();
 });
 
+test("a label's Show only in This verse opens the Notebook tab, narrowed to it by the tab's own Label ▾ (E255)", async () => {
+  const advent = await store.save(make("label", { name: "Advent" }));
+  const lent = await store.save(make("label", { name: "Lent" }));
+  const mark = await store.save(make("bookmark", { bookKey: "john", chapter: 3, verse: 16, labels: [advent.id] }));
+  const other = await store.save(make("bookmark", { bookKey: "john", chapter: 3, verse: 17, labels: [lent.id] }));
+  panel.showVerse(16);
+  const chip = await until(() => $("#deskTabpanel-verse .kit-chip"), "the label's chip", 300);
+  chip.click();
+  const lines = [...document.querySelectorAll("#deskChipMenu [role=menuitem]")];
+  assert.deepEqual(lines.map((l) => l.textContent.trim()), ["Show only Advent", "Remove this label"]);
+  lines[0].click();
+  assert.equal(tabButton("mine").getAttribute("aria-selected"), "true", "the Notebook tab");
+  assert.equal(document.getElementById("deskTabpanel-verse").hidden, true);
+  const label = await until(() => {
+    const b = $('#deskTabpanel-mine [data-filter="labelId"]');
+    return b && !b.hidden && b.textContent.trim() === "Advent" ? b : null;
+  }, "Label ▾ to say Advent");
+  await until(() => document.activeElement === label, "focus on Label ▾");
+  const ids = () => $$("#deskTabpanel-mine .desk-list > .desk-item").map((li) => li.dataset.id);
+  assert.deepEqual(ids(), [mark.id], "only Advent's");
+  label.click();
+  const all = [...document.querySelectorAll('[role="menuitemradio"]')].find((l) => l.textContent.startsWith("All labels"));
+  all.click();
+  await until(() => ids().length === 2, "both bookmarks again");
+  for (const r of [mark, other, advent, lent]) await store.remove(r.id);
+  await settle(30);
+});
+
 test("Start here heads the Notebook, and I know my way around takes it away, giving focus to the title", async () => {
   const start = $(".desk-start");
   assert.ok(start, "Start here is drawn");

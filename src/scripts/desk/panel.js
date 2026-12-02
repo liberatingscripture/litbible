@@ -255,6 +255,8 @@ export function createPanel({ store, storeError, onEdit = null, onAddNote = null
                 goHere,
                 ctx,
                 showInText,
+                // A label's "Show only Advent": the Notebook tab, narrowed to it.
+                showLabel: (labelId) => showLabel(labelId),
                 // A word of the verse's Greek opens Study at the verse, its
                 // Greek pane at that word (ST-62; Greek left the Notebook, BS-13),
                 // in the verse's own chapter.
@@ -676,6 +678,16 @@ export function createPanel({ store, storeError, onEdit = null, onAddNote = null
     selectTab("verse");
     if (notes) verseTab.view.showNotes?.();
     else verseTab.view.focusHeading();
+  }
+
+  /**
+   * The Notebook tab narrowed to one label (This verse's "Show only Advent,"
+   * E255), focus on its Label ▾, else, where its chapter holds nothing to
+   * narrow, on the tab.
+   */
+  async function showLabel(labelId) {
+    selectTab("mine");
+    if (!(await tabs.get("mine")?.view.showLabel?.(labelId))) selectTab("mine", { focus: true });
   }
 
   /**

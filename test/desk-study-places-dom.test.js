@@ -14,7 +14,8 @@
 // "Collections ▾" (HD-18), and beside a sheet the
 // empty pane's whole set, whose "Sheet…" and "Collection…" ask which in the
 // pick window (Q312). The tab's title names each place but Scripture (Q314). A sheet's address asking it to present
-// (`&present`) is test/desk-study-present-arrival-dom.test.js.
+// (`&present`) is test/desk-study-present-arrival-dom.test.js. At the end, a
+// label's "Show only" from This verse and a collection (E255).
 //
 // As in test/desk-study-page-dom.test.js, each boot is a fresh copy of the
 // page module over a fresh body, and the copies before it keep their
@@ -25,7 +26,8 @@ import assert from "node:assert/strict";
 import { IDBFactory, IDBKeyRange } from "fake-indexeddb";
 import { settle, window } from "./helpers/browser-env.mjs";
 import { createSheet, makeModule } from "../src/lib/desk-sheets.mjs";
-import { createCollection } from "../src/lib/desk-collections.mjs";
+import { createCollection, itemMember } from "../src/lib/desk-collections.mjs";
+import { createRecord } from "../src/lib/desk-records.mjs";
 
 globalThis.indexedDB = new IDBFactory();
 globalThis.IDBKeyRange = IDBKeyRange;
@@ -48,7 +50,7 @@ const PAGE = `
 
 const chapterPage = (path) => {
   const [, book, chapter] = /^\/([a-z0-9]+)-(\d+)\/$/.exec(path) ?? [null, "john", "1"];
-  return `<html><body><article class="chapter"><div class="chapter-paragraphs"><p id="${book}-${chapter}-p1"><span data-verse="1"><sup class="vn">1</sup> The first verse.</span></p></div></article></body></html>`;
+  return `<html><body><article class="chapter"><div class="chapter-paragraphs"><p id="${book}-${chapter}-p1"><span data-verse="1"><sup class="vn" id="v1" tabindex="-1">1</sup> The first verse.</span></p></div></article></body></html>`;
 };
 globalThis.fetch = window.fetch = async (url) => {
   const path = new URL(String(url), "http://localhost/").pathname;
@@ -539,4 +541,116 @@ test("with nothing to list, “Sheet…” and “Collection…” say so and op
   offer("collection").click();
   await until(() => said() === "You have no collections yet.", 4000, "the notice for collections");
   assert.ok(!document.querySelector(".desk-pick"), "no window");
+});
+
+const labelCtx = () => ({ now: new Date().toISOString(), client: "web/test", contentVersion: "v1" });
+
+/** A bookmark labeled Advent on Matthew 1:1, and one labeled Lent on 2:1; `clean` takes them out again. */
+async function keptLabels() {
+  const store = await openStore({ ctx: labelCtx });
+  let n = 0;
+  const make = (kind, fields) => createRecord(kind, fields, { ...labelCtx(), id: `00000000-0000-4000-9000-${String(++n).padStart(12, "0")}` });
+  const advent = await store.save(make("label", { name: "Advent" }));
+  const lent = await store.save(make("label", { name: "Lent" }));
+  const mark = await store.save(make("bookmark", { bookKey: "matthew", chapter: 1, verse: 1, labels: [advent.id] }));
+  const other = await store.save(make("bookmark", { bookKey: "matthew", chapter: 2, verse: 1, labels: [lent.id] }));
+  return {
+    mark,
+    other,
+    clean: async () => {
+      for (const r of [mark, other, advent, lent]) await store.remove(r.id);
+      await settle(60);
+    },
+  };
+}
+
+/** Press a tab of Study's by its name, and the label's chip in This verse, then “Show only Advent.” */
+async function showOnlyAdvent() {
+  const tabs = [...document.querySelectorAll('.desk-tabrow__tabs [role="tab"]')];
+  press(tabs.find((t) => t.querySelector(".desk-tabrow__name").textContent === "This verse"));
+  const pane = () => tabPanes().find((p) => p.querySelector(".desk-verse__mine .kit-chip"));
+  await until(() => pane(), 4000, "the bookmark's chip in This verse");
+  press(pane().querySelector(".desk-verse__mine .kit-chip"));
+  const line = [...document.querySelectorAll("#deskChipMenu [role=menuitem]")].find((l) => l.textContent.trim() === "Show only Advent");
+  assert.ok(line, "Show only Advent is offered");
+  press(line);
+}
+
+test("a label's Show only in This verse brings the Notebook tab forward, narrowed, or opens one beside its chapter (E255)", async () => {
+  const kept = await keptLabels();
+  await boot();
+  assert.deepEqual(rows(), ["Matthew 1", "Notebook | Footnotes | This verse | Greek"]);
+  await showOnlyAdvent();
+  const open = () => tabPanes()[1].querySelector('[role="tab"][aria-selected="true"] .desk-tabrow__name').textContent;
+  assert.equal(open(), "Notebook", "the Notebook tab comes forward");
+  assert.deepEqual(rows(), ["Matthew 1", "Notebook | Footnotes | This verse | Greek"], "no other is opened");
+  const label = () => tabPanes()[1].querySelector('[data-filter="labelId"]');
+  await until(() => label() && !label().hidden && label().textContent.trim() === "Advent", 4000, "Label ▾ to say Advent");
+  await until(() => document.activeElement === label(), 4000, "focus on Label ▾");
+  assert.deepEqual([...tabPanes()[1].querySelectorAll(".desk-list > .desk-item")].map((li) => li.dataset.id), [kept.mark.id]);
+
+  // With no Notebook tab, one opens in the working pane.
+  const close = [...tabPanes()[1].querySelectorAll('[role="tab"]')].find((t) => t.querySelector(".desk-tabrow__name").textContent === "Notebook");
+  close.focus();
+  close.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Delete", bubbles: true, cancelable: true }));
+  await settle(60);
+  assert.deepEqual(rows(), ["Matthew 1", "Footnotes | This verse | Greek"]);
+  await showOnlyAdvent();
+  assert.deepEqual(rows(), ["Matthew 1", "Footnotes | This verse | Greek | Notebook"]);
+  assert.equal(open(), "Notebook");
+  await until(() => label() && !label().hidden && label().textContent.trim() === "Advent", 4000, "the new tab's Label ▾");
+  await until(() => document.activeElement === label(), 4000, "focus on the new tab's Label ▾");
+  await kept.clean();
+  await quiet();
+});
+
+test("in a collection, a label's Show only opens a Notebook tab at the bookmark's chapter, narrowed, and the same one comes forward again (E255)", async () => {
+  const kept = await keptLabels();
+  const store = await openStore({ ctx: labelCtx });
+  const mike = createCollection({ name: "Mike readings", members: [itemMember(kept.other.id)] }, labelCtx());
+  await store.save(mike);
+  await quiet();
+  await boot(`http://localhost/study/?collection=${encodeURIComponent(mike.id)}`);
+  await until(() => own()?.querySelector(".desk-np-row .kit-chip"), 4000, "the bookmark's chip");
+  const ask = async () => {
+    press(own().querySelector(".desk-np-row .kit-chip"));
+    const line = [...document.querySelectorAll("#deskChipMenu [role=menuitem]")].find((l) => l.textContent.trim() === "Show only Lent");
+    assert.ok(line, "Show only Lent is offered");
+    press(line);
+  };
+  const tabs = () => [...document.querySelectorAll(".desk-tabrow__name")].map((n) => n.textContent);
+  const before = tabs();
+  await ask();
+  const label = () => [...document.querySelectorAll('.desk-pane [data-filter="labelId"]')].find((b) => !b.closest("[hidden]") && !b.hidden);
+  await until(() => label()?.textContent.trim() === "Lent", 4000, "Label ▾ to say Lent");
+  await until(() => document.activeElement === label(), 4000, "focus on Label ▾");
+  const pane = label().closest(".desk-pane");
+  assert.deepEqual([...pane.querySelectorAll(".desk-list > .desk-item")].map((li) => li.dataset.id), [kept.other.id]);
+  assert.equal(tabs().length, before.length + 1, "one tab is opened");
+  assert.equal(`${location.pathname}${location.search}`.startsWith(`/study/?collection=${encodeURIComponent(mike.id)}`), true, "the collection stays");
+  // Asked again, the tab that shows the chapter comes forward: no second one.
+  await ask();
+  await until(() => document.activeElement === label(), 4000, "focus on Label ▾ again");
+  assert.equal(tabs().length, before.length + 1);
+  await store.remove(mike.id);
+  await kept.clean();
+  await quiet();
+});
+
+test("beside the Notebook's own list, a label's Show only in This verse narrows that list (E255)", async () => {
+  const kept = await keptLabels();
+  await boot();
+  press(sideRow("notebook"));
+  await settle(60);
+  assert.deepEqual(rows(), ["Matthew 1 | This verse"]);
+  const ids = () => [...own().querySelectorAll('.desk-nb__list [role="option"]')].map((r) => r.dataset.id);
+  await until(() => ids().length === 2, 4000, "the Notebook's two rows");
+  await showOnlyAdvent();
+  const label = own().querySelector('[data-filter="labelId"]');
+  assert.equal(label.textContent.trim(), "Advent");
+  assert.deepEqual(ids(), [kept.mark.id]);
+  assert.ok(document.activeElement === label, "focus on its Label ▾");
+  assert.deepEqual(rows(), ["Matthew 1 | This verse"], "no tab is opened");
+  await kept.clean();
+  await quiet();
 });

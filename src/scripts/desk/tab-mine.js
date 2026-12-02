@@ -659,6 +659,28 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
     }
   }
 
+  /**
+   * The list narrowed to one label, as Label ▾ narrows it, for a label's
+   * "Show only Advent" in This verse, which has no such menu (E255). What else
+   * narrowed the list gives way, so the bookmark it was asked from is in it.
+   * Focus goes to Label ▾, which says the label and lets it go again; false
+   * where the chapter holds nothing to narrow, so there is no Label ▾.
+   */
+  async function showLabel(labelId) {
+    menu?.close(false);
+    filters = { ...NO_FILTERS, labelId };
+    // A drawing that began meanwhile (a tab's own first, as it opens) takes
+    // this one's place, so it is asked again until it is the newest.
+    let before;
+    do {
+      before = renderSeq;
+      await refilter();
+    } while (renderSeq > before + 1);
+    if (filtersBox.hidden || labelButton.hidden) return false;
+    labelButton.focus();
+    return true;
+  }
+
   function openFilterMenu(key, button) {
     if (closeMenu(button)) return;
     const choices =
@@ -1158,5 +1180,5 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
     return false;
   }
 
-  return { el, render, follow, destroy, touchesChapters };
+  return { el, render, follow, showLabel, destroy, touchesChapters };
 }

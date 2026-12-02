@@ -1500,29 +1500,53 @@ async function start() {
   });
 
   /**
-   * A word in This verse's Greek: chosen in a Greek tab showing its chapter,
-   * the one that follows first, which comes forward; with none, a Greek tab
-   * opens in the working pane, following, or pinned to the verse where the
-   * word's chapter isn't the one the others follow (a pinned This verse).
+   * A tab of `kind` showing `passage`'s chapter, for what This verse or a
+   * collection asks for: the one that follows first, which comes forward; with
+   * none, one opens in the working pane, following, or pinned to the verse
+   * where its chapter isn't the one the others follow (a pinned This verse, a
+   * collection's row). Its id, or null where the place holds no such tab.
    */
-  function openGreekWord(passage, t) {
+  function tabAt(kind, passage) {
     const p = cur();
     const ref = here();
-    if (!kindAllowed(ref.kind, "greek")) return;
-    const all = tabsOf(p).filter((x) => x.tab.kind === "greek" && sameChapter(passageFor(x.tab.id), passage));
+    if (!kindAllowed(ref.kind, kind)) return null;
+    const all = tabsOf(p).filter((x) => x.tab.kind === kind && sameChapter(passageFor(x.tab.id), passage));
     let id = (all.find((x) => isFollowing(x.tab)) ?? all[0])?.tab.id ?? null;
-    if (id) commit(bringForward(state, ref, id));
-    else {
-      const before = new Set(tabsOf(p).map((x) => x.tab.id));
-      let next = openThing(state, ref, { kind: "greek" }, { fresh: true });
-      id = tabsOf(getPlace(next)).find((x) => !before.has(x.tab.id))?.tab.id ?? null;
-      if (!id) return;
-      if (!sameChapter(parsePassage(followedPassage(getPlace(next)) ?? reading), passage)) {
-        next = setPinnedAt(setFollowing(next, ref, id, false), ref, id, formatPassage(passage));
-      }
-      commit(next);
+    if (id) {
+      commit(bringForward(state, ref, id));
+      return id;
     }
-    recs.get(id)?.inst?.goToWord?.(passage, t);
+    const before = new Set(tabsOf(p).map((x) => x.tab.id));
+    let next = openThing(state, ref, { kind }, { fresh: true });
+    id = tabsOf(getPlace(next)).find((x) => !before.has(x.tab.id))?.tab.id ?? null;
+    if (!id) return null;
+    if (!sameChapter(parsePassage(followedPassage(getPlace(next)) ?? reading), passage)) {
+      next = setPinnedAt(setFollowing(next, ref, id, false), ref, id, formatPassage(passage));
+    }
+    commit(next);
+    return id;
+  }
+
+  /** A word in This verse's Greek: chosen in the Greek tab showing its chapter (`tabAt`). */
+  function openGreekWord(passage, t) {
+    const id = tabAt("greek", passage);
+    if (id) recs.get(id)?.inst?.goToWord?.(passage, t);
+  }
+
+  /**
+   * A label's "Show only Advent" in This verse or a collection, which have no
+   * label filter (E255): the Notebook tab showing the bookmark's chapter
+   * (`tabAt`), narrowed to the label. In the Notebook's place, which holds no
+   * Notebook tab, its own list beside is narrowed.
+   */
+  async function showLabel(passage, labelId) {
+    if (here().kind === "notebook") {
+      own?.showLabel(labelId);
+      return;
+    }
+    const id = tabAt("mine", passage);
+    if (!id) return;
+    if (!(await recs.get(id)?.inst?.showLabel?.(labelId))) uis[drawnPaneOf(id)]?.focusTab(id);
   }
 
   /** Where the followed LIT tab's way back goes (E168), for the Search tab's line. */
@@ -1533,7 +1557,7 @@ async function start() {
   };
 
   const env = {
-    store, storeError, onEdit, ctx, openGreekWord, drafts, showPassage, showSheet, showMine, openGreekHit, backPlace,
+    store, storeError, onEdit, ctx, openGreekWord, showLabel, drafts, showPassage, showSheet, showMine, openGreekHit, backPlace,
     onGreekDraft: openDraftGreek,
     // The Notebook's place, from the Notebook tab's "All 128 in the Notebook" (Phase 10).
     showNotebook: () => goToPlace({ kind: "notebook" }, { focus: true }),

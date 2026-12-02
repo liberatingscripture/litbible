@@ -177,6 +177,7 @@ function mountVerse(body, env, pane) {
       startVerse: p.verse,
       idSuffix: `-${pane.id}`,
       showPassage: env.showPassage,
+      showLabel: env.showLabel ? (labelId) => env.showLabel({ ...p, verse: shown }, labelId) : null,
       onVerse: (verse) => {
         shown = verse;
         pane.set({ ...p, verse });
@@ -593,6 +594,7 @@ const chapterHere = (p) => ({ ...p, label: passageLabel({ ...p, verse: null }) }
  *   chapter?: () => object | null,
  *   selectWord?: (verse: number, t: number, o?: object) => Promise<boolean>,
  *   goToWord?: (passage: object, t: number, o?: { focus?: boolean }) => Promise<boolean>,
+ *   showLabel?: (labelId: string) => Promise<boolean>,
  *   showNote?: (id: string, where?: { bookKey: string, chapter: number } | null) => Promise<boolean> }}
  *   `step` is a LIT tab's previous or next chapter (its row's arrows);
  *   `backPlace` and `forgetBack` are its way back (E168).
@@ -639,6 +641,7 @@ export function mountPane(kind, body, env, pane) {
     return {
       setPassage: (p) => tab.follow(chapterHere(p)),
       shown: () => tab.render(),
+      showLabel: (labelId) => tab.showLabel(labelId),
       destroy: () => {
         unsubscribe?.();
         offMoves?.();

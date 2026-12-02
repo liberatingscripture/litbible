@@ -261,6 +261,21 @@ test("where the list has a label filter, Show only narrows it and keeps focus on
   assert.deepEqual(chosen, [advent.id, null]);
 });
 
+test("in a list with no label filter, Show only asks for the Notebook narrowed to the label, and the list itself is left alone (E255)", async () => {
+  const { advent, mark } = await labeled();
+  const asked = [];
+  const { row } = await listOf([mark], { openOnly: (id) => asked.push(id) });
+  const before = row(mark.id);
+  chip(row(mark.id), "Advent").click();
+  assert.deepEqual(words(), ["Show only Advent", "Remove this label"]);
+  line("Show only Advent").click();
+  assert.deepEqual(asked, [advent.id]);
+  assert.equal(menu(), null);
+  await settle(20);
+  assert.ok(row(mark.id) === before, "nothing is drawn again here");
+  assert.deepEqual((await fresh(mark.id)).labels.length, 2, "and nothing is written");
+});
+
 test("one chip's menu is open at a time, Escape goes back to its chip, and a press on the chip closes it and is only that", async () => {
   const { mark } = await labeled();
   const { row } = await listOf([mark]);

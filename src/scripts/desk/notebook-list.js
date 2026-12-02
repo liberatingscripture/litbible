@@ -863,6 +863,22 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
     }
   }
 
+  /**
+   * The list narrowed to one label, for "Show only Advent" in a This verse
+   * beside it, which has no label filter (E255). What else narrowed the list
+   * gives way, and focus goes to Label ▾, which says the label and lets it go.
+   */
+  function showLabel(labelId) {
+    menu?.close(false);
+    window.clearTimeout(queryTimer);
+    queryTimer = 0;
+    field.value = "";
+    filters = { ...NO_FILTERS, labelId };
+    revealed = LIST_PAGE_SIZE;
+    draw();
+    labelButton.focus();
+  }
+
   /* ── Keeping up ── */
   // A sheet's autosave, a collection, and a moving bookmark redraw nothing here
   // (DK-5, BA107): the list draws none of them, as the old page's did.
@@ -875,6 +891,7 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
     el: root,
     refresh,
     open,
+    showLabel,
     focus() {
       (rowOf(focusId) ?? rows().find((r) => r.tabIndex === 0) ?? (filtersBox.hidden ? count : field)).focus();
     },

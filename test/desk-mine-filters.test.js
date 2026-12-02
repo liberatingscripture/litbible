@@ -256,6 +256,31 @@ test("Newest first orders the rows by when they were kept, with no heading; a fi
   assert.deepEqual(headings(), ["John 3", "John 4", "John 5"]);
 });
 
+test("showLabel narrows the list to one label, lets go of what else narrowed it, and puts focus on Label ▾ (E255)", async () => {
+  const tab = await openTab();
+  await pick(tab, "color", "Yellow");
+  assert.deepEqual(ids(tab), [H1.id]);
+  assert.equal(await tab.showLabel(ADVENT.id), true);
+  assert.deepEqual(ids(tab), [B1.id]);
+  assert.equal(words(button(tab, "labelId")), "Advent");
+  assert.equal(words(button(tab, "color")), "Color", "the color let go");
+  assert.ok(document.activeElement === button(tab, "labelId"));
+  await settle(700);
+  assert.equal(status(tab), "1 bookmark.", "what is left is said");
+  // Label ▾ is the way back.
+  await pick(tab, "labelId", "All labels");
+  assert.deepEqual(ids(tab), [B1.id, H1.id, N1.id, H2.id, B2.id]);
+});
+
+test("showLabel where the chapter holds nothing with the label says so, and where it holds nothing at all is false (E255)", async () => {
+  const tab = await openTab({ chapter: 5 });
+  assert.equal(await tab.showLabel(ADVENT.id), true, "John 5's one note is left out");
+  assert.deepEqual(ids(tab), []);
+  assert.equal(words(button(tab, "labelId")), "Advent");
+  const nothing = await openTab({ chapter: 6 });
+  assert.equal(await nothing.showLabel(ADVENT.id), false, "no row of menus to hold it");
+});
+
 test("clearing the last filter over a chapter of one mark takes the row away, and focus goes to that mark (Q414)", async () => {
   const tab = await openTab();
   await pick(tab, "kind", "Notes");

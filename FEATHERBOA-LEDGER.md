@@ -775,7 +775,7 @@ reader can see them, each checked when 9b to 9d draw it. Queue Q110 to Q117.
 - **BDR's notes on Home and after** (E241 to E255, BDR's pull request #768)
   came with BVJ's answers and are built: E241 to E243 in Home's opening
   (FR-20), E244 (FR-04), E245 (FR-09), E246 (SU-14), E247 to E251 (FR-10,
-  FR-11, FR-13, FR-14), and E254 and E255 (NB-35, NB-36, KT-16). E252's
+  FR-11, FR-13, FR-14), and E254 and E255 (NB-35 to NB-37, KT-16). E252's
   question, “How would a reader find it?,” is in the plan's “Every phase,”
   and its pass over the build is Q436 to Q443. E253 (/apps' “No account.”)
   is BDR's. BVJ approved as a group what BDR changes in the queue's sections
@@ -1634,6 +1634,7 @@ run's best reading, entered in the plan's queue with what was done.
 | NB-34 | The foot line says “browser,” not the drawing's “computer,” since a notebook is kept in one browser | 5, 9 | Grep labels: no “this computer” | the panel's built (a095c300): “Kept in this browser only.”; Study's built (426417d0), at the sidebar's foot |
 | NB-35 | A row's chips are what its record has, in one line that wraps: its labels first, then one for each collection it is in (BDR's E254 and E255; BVJ, 2026-12-01: “LOL, yes,” “yes, but is it possible to have two labels on the same bookmark?”); a chip opens a small menu and goes nowhere by itself (“yes, small menu”) | 14 | `test/desk-row-chips.test.js`; the Notebook tab, This verse, the Notebook place, a collection's rows, the Trash, and paper | built (2c4f5097; Q426, Q428) |
 | NB-36 | A row's words are what the reader can do, one line of commands under the chips in Edit's look: “Edit,” “Label…” for a bookmark, “Add to collection…,” and “Delete” or “Remove” at the far end in its red; a pinned footnote keeps its thumbtack and caret (BDR's E255) | 14 | Each kind of row at 280 to 660px in three faces | built (2c4f5097; Q426) |
+| NB-37 | Where a list has no label filter (This verse, a collection's rows), a label's “Show only Advent” opens the Notebook tab at the bookmark's chapter, narrowed by its Label ▾, focus there (BDR's E255; BVJ, 2026-12-02: “I suppose it should open Notebook tab to fulfill the request”) | 14 | `test/desk-row-chips.test.js`, `test/desk-mine-filters.test.js`, `test/desk-notebook-panel-dom.test.js`, `test/desk-collections-rows.test.js`, `test/desk-study-places-dom.test.js`; the Read page's panel, and Study's Scripture, Notebook, and a collection | built (SHA-Q427; Q427) |
 
 ## Sheets (SH)
 
