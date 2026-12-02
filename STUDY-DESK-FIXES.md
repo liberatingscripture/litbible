@@ -6232,7 +6232,13 @@ label stuff, it's still worth a discussion about improving the design.”
   (`STUDY-DESK-FORMAT.md`, `bookmark`). **Labels in the bookmark's
   window** (BVJ, 2026-12-01): the window a bookmark opens, made or edited,
   holds its labels, and from there a label's bookmarks can be kept in a
-  collection (E239). Status: open.
+  collection (E239). **Built on #736** (2b735f4a, 80a4e5df; Q413 there).
+  The format's change is **for BDR to confirm**, in
+  `STUDY-DESK-FOR-THE-APPS.md` on #736's branch (its 2026-12-01 section,
+  "a bookmark has no name, and a collection's rule can match a color or a
+  marker"): a bookmark's `label` that arrives is kept and shown nowhere,
+  and the merge vectors are unchanged. Status: open, fixed when #736
+  merges.
 - **E238, wish: sort and filter in Notes.** BDR, 2026-12-01. As built, the
   chapter's Notes tab narrows nothing (Q402, following Checkpoint A), and
   the Notebook place filters by words, Kind, Color, and Label. Neither
@@ -6245,7 +6251,8 @@ label stuff, it's still worth a discussion about improving the design.”
   the chapter's Notes as well as the Notebook's place. In #736's queue
   that is Q414's (c): it brings back to the chapter's tab the filters Q402
   took away, and Bible order stops being the only order
-  (`SITE-FEATHERBOA.md`, "The list"). Status: open.
+  (`SITE-FEATHERBOA.md`, "The list"). **Built on #736** (1b671696; Q414
+  there). Status: open, fixed when #736 merges.
 - **E239, wish: labels and collections working together.** BDR, 2026-12-01.
   **The rule BDR describes is built** (D13, step 5): a collection can hold
   "Every bookmark labeled Advent," now and later, added from Manage labels…
@@ -6261,8 +6268,13 @@ label stuff, it's still worth a discussion about improving the design.”
   labels, as Manage labels… and a collection's Add already do. And a rule
   can match a highlight's color or a note's type (its `marker`) as well
   as a label, which BVJ is fine with, though it hadn't been discussed.
-  That second part changes the format (a `rule`'s `match`), its merge
-  vectors, and both apps, so it goes to BDR too. Status: open.
+  That second part changes the format (a `rule`'s `match`), so it goes to
+  BDR too. **Built on #736** (4b23c299, 80a4e5df; Q415 there): a highlight's
+  `color` and a note's `marker` join the label as kinds of `match`, and
+  `collectionFormat` stays 1, so an app that doesn't know a kind keeps the
+  member and matches nothing by it. **For BDR to confirm**, in the same
+  section of `STUDY-DESK-FOR-THE-APPS.md` on #736's branch as E237's.
+  Status: open, fixed when #736 merges.
 - **E240, wording: "Notebook" always capitalized.** BDR, 2026-12-01, asked
   before on 2026-11-29 (“Our style guide should always capitalize it as a
   distinct feature”; `STUDY-DESK-FOR-THE-APPS.md`). Today's rule (BA138,
@@ -6274,7 +6286,399 @@ label stuff, it's still worth a discussion about improving the design.”
   Notebook"), replacing BA138 and BA139's two rules. The desk's
   `CLAUDE.md`, "Its names," changes with the build; /privacy's and the
   Terms' words are BVJ's, so they change with BVJ at step SK5
-  (`SITE-FEATHERBOA.md`). Status: open.
+  (`SITE-FEATHERBOA.md`). **Built on #736** (14f1bb1b; Q416 there), with
+  a note for the apps in `STUDY-DESK-FOR-THE-APPS.md` on #736's branch
+  (its 2026-12-01 section on the capital): an app writes "Notebook" with
+  its capital wherever a reader sees it, and nothing an app stores
+  changes. The passkey's name, which the notebook service sets, keeps its
+  lowercase for now, left to a session on the service. Status: open, fixed
+  when #736 merges.
+
+**BDR's notes on Home, 2026-12-01** (E241 to E252, BVJ's E253 and E256
+for BDR, and BDR's E254 and E255 on Study; from BDR's use of Featherboa's
+preview, PR #736, carried here by BDR's Claude; the notes on Home that the
+pass above said were still to come). BDR's notes, word for word:
+
+> * I loved the thicker weight version of the font that you put in mockups. It should be what's used for "Introducing the Liberation & Inclusion Translation of the Christian Scriptures" or at least the title portion of it.
+> * That announcement is the real ta-da moment, but it's currently relegated to a left-side not-much-bigger-than-body-text.... blurb. It should be full width and confident.
+> * The opening two sentences ("The Bible..." "So why..." is good, but god-freakin-damn it's way too big, and to a degree that it makes that actual ta-da of the introduction of the LIT seem just absurd. I cannot overstate how janked that feels.
+> * A Bible that's *for* everyone should have "for" in italics, not all-caps.
+> * The footnote links in that sample John 1:1-5 should change the sample footnote on the right, not take you to the Read section. Though an argument could be made against that.
+> * The sample footnote card should end in an ellipse, not so abruptly.
+> * The "I don’t want it to hurt them like it hurt me. / That’s why I’ve been translating it for them since 2020. / All from a trauma-informed, cringe-mindful, liberationist lens. / One Greek word at a time." should not be a sans-serif. Where the hell did it come from? So far almost everything else has been serif and of a related visual family, to my eye. It should at least have family resemblance to the "Hi there. I’m Brandon. / No, I don’t want my kids near most Bibles, either."
+> * the "traditionally" comparison to "in the LIT" should have line breaks between the two. Salvation and Righteousness examples look that way, but not Faith. Let's make the individual pairs atop each other, not alongside, if that makes sense.
+> * The "I've got more questions" and the actual questions have a really pleasant text weight, size, and scale. I like that and hope it can show up elsewhere.
+> * The three colored cards: I don't like that it's two questions and a single word. Whether they're all one or the other or something else, they should feel grammatically kindred.
+> * "Study" should go ahead of podcast, in my opinion.
+> * "More about Commitments" should be "Read our Commitments"
+
+(The letter's lines, which BDR's note quotes on separate lines, are joined
+here with " / ".) The ninth note is praise, and a wish: the questions'
+weight, size, and scale used elsewhere (`.home-questions__title`, Fraunces
+at the Title size and 400; `.home-question-item__q`, Fraunces at the Heading
+size and 500).
+
+"As built" below is what BDR's Claude read in the branch at `36a168fe`
+(`src/pages/index.astro`, `src/styles/pages/home.css`), not run. E241 to
+E243 are one problem seen three ways: the name is the page's news, and it
+is set far smaller than the two lines above it.
+
+**A change BDR proposes to what BVJ approved a section at a time is
+tentatively approved** (BVJ, 2026-12-01). BDR can propose a change
+anywhere. In #736's queue (`SITE-FEATHERBOA-BUILD.md`, "The queue"), one
+to an entry BVJ approved with its whole section, section C (“Built as
+recommended”) or D (“Settled by the build”), at Checkpoint A or
+Checkpoint B, has BVJ's tentative approval. BVJ still looks it over: put
+it to BVJ, and say that it is in this category. It isn't built until BVJ
+has looked. Every other change, an entry BVJ answered one by one (section
+A or B) among them, waits for BVJ to decide with no approval yet.
+
+This replaces the same day's standing permission, under which those
+changes were approved automatically (no entry here was settled by it
+alone). BVJ: “I want to rethink my standing permission for BDR. I think
+it can be a tentative approval, but still ask me to look it over, but
+just let me know that it falls into that category of tentative approval.”
+Of the entries below, Q164 (E245) is Checkpoint A's section C; Q162
+(E243) and Q163 (E246) are its section B.
+
+- **E241, rough: the name wants Fraunces's heavier weight.** BDR,
+  2026-12-01. As built, "Introducing the Liberation & Inclusion
+  Translation of the Christian Scriptures" (`.home-name`, the page's h1)
+  is Fraunces at 500, the Heading size (28px). BDR liked the heavier
+  weight in BDR's mockups, for the whole line or at least the name in it.
+  **Back to BDR** (BVJ, 2026-12-01): BDR's Claude, please add which
+  mockups these are and the weight of Fraunces they set the name in (a
+  number, such as 600 or 700). The entry can't be built until it says.
+  **BDR's answer** (2026-12-01, through
+  BDR's Claude): direction A, “The letter,” in BDR's “LIT Front Page
+  Directions” of 2026-11-25, drawn 1,040px wide. Its name is three
+  pieces: “Introducing the” in Fraunces at **400**, 30px; then
+  “Liberation / & Inclusion / Translation” on three lines in Fraunces at
+  **800**, 136px, line height 0.9, letter spacing −0.03em, `"SOFT" 100,
+  "WONK" 1`; then “of the Christian Scriptures.” at 400, 30px, and the
+  buttons under it. Above it, the claim is Fraunces at 300, 66px (`"SOFT"
+  50, "WONK" 1`, with “oppressed & marginalized” in italics at 400), and
+  the question in italics at 300, 34px, in deep green, both far smaller
+  than built (E243). BDR: “that ordering and sizing and weight all feel
+  MUCH better.” One caution from BDR: A sets the name on a full-width
+  green band, which “seems to break our guidance of "color is for ink, not
+  wallpaper."” BDR adds: “fwiw I'm not an ideologue on the ink-wallpaper
+  thing, but I do see that it helped a TON.” (BVJ left A's band out when
+  Home was decided: `SITE-FEATHERBOA.md`, "The front page," "Left out.")
+  So the ask is A's order, sizes, and weights; the band is BVJ's call.
+  This bears on E242 and E243 too. **Going ahead, in part** (BVJ,
+  2026-12-01, for Q162): the name is in three parts of different sizes, as
+  in A, but not in A's size or letters, and without A's band. The whole
+  answer is at E243. For #736 to build. Status: open.
+- **E242, rough: the name should be full width and confident.** BDR,
+  2026-12-01. As built, from 820px the name, "A Bible that's FOR
+  everyone," and the buttons share a left column (5 of 12 parts, 4 of 12
+  from 1360px) beside John 1:1–5, and the name's 28px is about the size of
+  the passage's text beside it (the Scripture size, about 21px). **Going
+  ahead** (BVJ, 2026-12-01, for Q162): the name takes the full width; the
+  answer is at E243. For #736 to build. Status: open.
+- **E243, rough: the claim and question are far too big.** BDR,
+  2026-12-01. As built, the claim is the Headline size (56 to 104px with
+  the window) and the question the Title size (48 to 62px), both Fraunces
+  at 300 (Q162). At Checkpoint A BVJ kept the sizes and asked for the
+  question to be set apart, with more room after it; so this changes what
+  BVJ approved. **Going ahead** (BVJ, 2026-12-01, for Q162, E241, and
+  E242, after four rounds of mockups: “I like number 1,” then “Yes, record
+  it” to number 1 with three fixes for narrower windows). BVJ's first
+  answer to the mockups: “something in between your pick and BDR's
+  proposal. The question and answer is good in your pick. The name should
+  be different sizes like in BDR's version, but his is too big,” and “about
+  as big as it can be while fitting on one line at full screen width.” As
+  drawn at the default text size, in the default faces:
+  - The claim is `clamp(34px, 18px + 3.4vw, 66px)` and the question
+    `clamp(22px, 15px + 1.35vw, 34px)`, both Fraunces 300 as built, the
+    question indented as built and not in italics.
+  - The name takes the full width, as one h1 in three parts. “Introducing
+    the” and “of the Christian Scriptures” are Fraunces 300, `clamp(22px,
+    3cqi, 40px)`. “Liberation & Inclusion Translation” is Fraunces 700,
+    letter spacing −0.015em, `"opsz" 40, "SOFT" 0, "WONK" 0`, so its
+    letters are like the header's LIT Bible, only heavier. (BDR asked for
+    800 with `"SOFT" 100, "WONK" 1`; tried in round 2, “it still feels
+    off.”)
+  - The big part fills one line from 900px of window (6.05cqi: 81px at
+    1440, 53px at 960). From 480 to 899px it takes two lines, “Liberation &
+    Inclusion” and “Translation” (9.2cqi, at most 64px), since on one line
+    it would be smaller than the claim. Under 480px it takes three lines,
+    with “& Inclusion” on the second (13.4cqi: 46px at 390).
+  - “A Bible that's *for* everyone” (E244) is under the name. From 900px
+    the buttons and the Latest change line stand at the right, level with
+    the name's last part and that line, with at least 20px between the big
+    part and what is under it. Below 900px they follow on the left.
+  - John 1:1–5 and its card are under that at the full width, side by side
+    wherever the passage holds both (E245's caveat), and the card takes the
+    passage's whole width where it goes under the text.
+  Not tried in the mockups, so for #736 to work out and show BVJ: a
+  reader's larger or smaller text, Atkinson and OpenDyslexic (no word is
+  broken, and the big part may take more lines), and the dark theme.
+  The sizes above are a target for those. For #736 to build. Status: open.
+- **E244, wording: "for" in italics, not capitals.** BDR, 2026-12-01:
+  “A Bible that's *for* everyone.” As built, “A Bible that's FOR
+  everyone,” in BVJ's capitals, as BVJ added it (the record's "The front
+  page"; B's mockup had "for" in italics). The record also allows
+  Fraunces's italic one large line on a front-door page, which is the
+  letter's first line today ("The faces"; "The dares," viii). **Going
+  ahead** (BVJ, 2026-12-01): “A Bible that's *for* everyone,” “but not
+  changing the font from what's around it other than italics. Not all
+  caps.” So "for" is set in italics in the line's own face, size, and
+  weight, and the capitals go. For #736 to build. Status: open.
+- **E245, wish: the sample's footnote letters change the sample's note.**
+  BDR, 2026-12-01, granting that “an argument could be made against
+  that.” As built, Home's John 1:1–5 is a picture of reading with none of
+  the Read page's tools, and a footnote letter goes to its note on
+  /john-1/ (Q164, approved at Checkpoint A). The note beside it is always
+  footnote a, “Conversation.” **Going ahead** (BVJ, 2026-12-01, for Q164
+  only, after a walk through the choices): where the card sits beside the
+  text, a footnote letter shows its own note in the card. Everywhere else
+  a letter still goes to /john-1/. BVJ's caveat: “I already noticed that
+  narrowing the window to about two-thirds width on my computer makes the
+  footnote move below, and it looks awkward. I think the first step if the
+  screen needs to reflow to adjust to a narrower screen is to move the
+  passage and the footnote together, so they're still side by side.” So as
+  the window narrows, the passage and its card move as a pair first, and
+  the card goes under the text only after that. For #736 to build.
+  Status: open.
+- **E246, rough: the sample note stops abruptly.** BDR, 2026-12-01: it
+  should end in an ellipsis. As built, the note is whole and scrolls
+  inside its card, cut off at the card's foot (`.home-fn__body`, at most
+  twelve lines; Q163, approved at Checkpoint A), with "In the footnotes ↓"
+  under it. BDR, told that the note is whole and scrolls: “Oh I didn't
+  know the sample note was full and scrollable. Cool, but not
+  discoverable.” So the ellipsis BDR asks for is a sign that there is
+  more, not only a softer end (E252). **Going ahead** (BVJ, 2026-12-01,
+  for Q163): the note stays whole and scrolls, and its last line fades
+  while there is more to read, only on a note too long to fit, and not
+  once it is scrolled to its end. BVJ: “Your pick for 163; that's the
+  site's convention for things that scroll because they're cut off.
+  Ensure that it's how things behave sitewide.” So #736 checks every area
+  that scrolls because its text is cut off, and gives it the same sign.
+  The sign is the **fade alone**, with no “…” (BVJ, 2026-12-01: “Fade
+  alone”), as the site has it already (a cut-off margin note,
+  `STUDY-DESK.md` decision 14; a collection's pinned rows; the podcast
+  page's season buttons). For #736 to build. Status: open.
+- **E247, rough: the letter's middle is in a sans face.** BDR, 2026-12-01.
+  As built, the letter's heading ("Hi there. I'm Brandon.") and its first
+  line (in italics) are Fraunces, and every line after them is the
+  reading face, Source Sans 3, at the Scripture size: the face the LIT's
+  own text is set in ("The faces": Fraunces for headings, Source Sans 3
+  for reading). BDR asks for those lines to be at least of a family with
+  the two above them. (Q166, Checkpoint A's section C, so BDR's change was
+  tentatively approved; BVJ looked.) **Going ahead** (BVJ, 2026-12-01:
+  “This is the flourish rule again. We can adjust to be less "jarring" but
+  we keep the ability to have one flamboyant textual gesture per
+  non-scripture, non-legalese page. Use your pick.”): the first line stays
+  as it is, and the last four are Fraunces 300 at 26px, line height 1.3, as
+  drawn at the default size (the record's “Fraunces for headings” bends for
+  these four lines).
+  **The flourish rule, as BVJ says it** (2026-12-01, asked whether the
+  letter's first line stays in italics once "for" is italic too, E244):
+  “it's one textual flourish, which is more than just italics. The flourish
+  can be larger than the text around it and italics, or even Dark Green as
+  part of that. Just italics is just regular typeface indicating emphasis.
+  So, yes, keep it.” So "for" is emphasis and doesn't count, and the
+  letter's first line is Home's one flourish. This restates
+  `SITE-FEATHERBOA.md`, "The dares," viii, and "The faces" (one large
+  italic line on Home, About, and the 404 page), which #736 updates. For
+  #736 to build. Status: open.
+- **E248, rough: a word pair should always stack.** BDR, 2026-12-01. As
+  built, a pair's two sides (`GlossaryPair.astro`, `glossary-pair.css`)
+  sit side by side and wrap only when they don't fit, so faith's short
+  words sit on one line while salvation's and righteousness's stack. BDR
+  asks for "Traditionally" above "In the LIT" in every pair. **Going
+  ahead** (BVJ, 2026-12-01: “yes”), on Home; the glossary's entries stay as
+  they are. For #736 to build. Status: open.
+- **E249, wording: the three panels' titles should be kindred.** BDR,
+  2026-12-01. As built: “What if I'd rather read on my phone?” “What if
+  I'm more of an auditory learner?” and “Study.” The two questions are
+  the old page's; “Study” is new (Q165). BDR: all questions, all single
+  words, or something else, as long as they match. **Going ahead** (BVJ,
+  2026-12-01: “yes”): all three are questions. BVJ, of Study's: “It's
+  not really about going "deeper" so much as a user engaging with it more
+  directly, using it for study or thinking carefully or preparing for
+  sermons or other ways they are going to share with others. It's the user
+  taking ownership alongside me.” Of the three titles BVJ tried, BVJ chose
+  **“What if I'm *also* a Bible nerd?”** (“yes,” 2026-12-01), with “also” in
+  italics, which is emphasis and not a flourish (E247). For #736 to build.
+  Status: open.
+- **E250, rough: Study before the podcast.** BDR, 2026-12-01. As built,
+  the panels run apps, podcast, Study (Study only where it runs). **Going
+  ahead** (BVJ, 2026-12-01: “I think yes,” then “sure, make it so”): apps,
+  Study, podcast. For #736 to build. Status: open.
+- **E251, wording: “Read our Commitments.”** BDR, 2026-12-01. As built,
+  the first question's link says “More about Commitments,” the old page's
+  words. **Going ahead** (BVJ, 2026-12-01: “your pick”): “Read the
+  Commitments,” since Home says “I,” not “we,” and it matches “Read the
+  articles.” For #736 to build. Status: open.
+- **E252, wish: a pass for discoverability.** BDR, 2026-12-01, after E246:
+  “I think that's a common issue with his Claude's design discretion: it
+  drafts functionality with insufficient consideration for
+  discoverability affordances.” BDR's Claude found the same in other
+  places this week, each chosen for a reason (often to keep the reading
+  page quiet), and each with nothing on the screen to say it is there,
+  as read in #736 at `36a168fe`:
+  - Home's sample note scrolls inside its card, with no sign of more
+    (E246).
+  - A footnote's card, and the verse menu and selection panel, drag aside
+    by their headers.
+  - The width grip between the reading page's columns shows only under
+    the pointer (BVJ: a line there distracts; `desk/widths.js`).
+  - In the Notebook, a row is chosen by a click, more by Ctrl- or
+    Shift-click, and the commands appear only once something is chosen
+    ("Select, then act").
+  - A pinned footnote's Unpin is the Pin's tooltip alone (Q412).
+  - A collection's rule for a label's bookmarks (E239): BDR asked for it
+    without knowing it was there, in Manage labels… and a collection's Add.
+    It is offered from the bookmark's window now (80a4e5df).
+  The ask: before a feature counts as done, a check of how a reader would
+  find it, and a pass over what #736 builds with that question, these as
+  its first list. **Going ahead** (BVJ, 2026-12-01: “E252 sounds good”):
+  both, the check and the pass. For #736 to do. Status: open.
+- **E253, wording, for BDR: /apps says “No account.”** BVJ, 2026-12-01:
+  the copy in /apps's “Humane by design” section needs updating for
+  Featherboa, since it's going to have accounts. As built
+  (`src/content/apps-sections/humane.json`, the same on main and #736):
+  “No ads. No account. No one watching.” Its first paragraph begins
+  “Open the app to start reading: no sign-up, no email, nothing to
+  create,” and says a reader's notes sync “using your Apple or Google
+  account.” /apps is BDR's area, so the new words are BDR's. Status: open,
+  for BDR.
+- **E254, rough: a row's collections read as a sentence.** BDR,
+  2026-12-01, with a screenshot of two pinned footnotes in Study's
+  Notebook tab on John 1, one in a collection: “Collection-placement in
+  Notebook items should not be "In [collection name]" – consider instead
+  Collection alignments for Notebook items to be presented similar to
+  tags: maybe a Collection glyph and its name in separate little
+  button-ish things. May visually look too close to labels, but that
+  speaks to a wider pattern of Study tools kinda spilling over into each
+  other out of a desire to accomodate the various ways users will want to
+  study the LIT.” As built, a row's button reads “In Dinosaurs are great,”
+  “In 2 collections,” or “Add to collection…” (E202, BVJ, 2026-11-20, one
+  of D13 decision 25's three approved looks; `collectionsTag`). So this
+  asks to change what BVJ chose. What it could draw on: collections have
+  their own glyph (Lucide's “library,” `collection` in `icons.mjs`), and a
+  bookmark's labels are already chips; one chip per collection, glyph and
+  name, would sit beside them. **Going ahead** (BVJ, 2026-12-01, shown a
+  mockup of a note, a bookmark, and two pinned footnotes on John 1: “LOL,
+  yes”): one chip for each collection, its glyph and its name, in place of
+  “In Advent small group” and “In 2 collections.” This replaces E202's
+  words wherever they show (E202 lists the places). Drawn with E255, below.
+  For #736 to build. Status: open.
+- **E255, wish: one look for what is attached to a row, apart from what
+  acts on it.** BDR, 2026-12-01, the wider pattern in E254's note: Study's
+  tools “spilling over into each other.” A row in the Notebook tab can
+  hold a bookmark's label chips, “Label…,” its collections or “Add to
+  collection…,” Edit, and Delete or a Pin, in one line under the row's
+  words, so what describes the row (its labels, its collections) and what
+  acts on it (the commands) look much alike. The ask: one consistent look
+  for what is attached, chips with a glyph each, and another for commands,
+  across Notes, This verse, the Notebook's place, and a collection's rows.
+  E252 is the same review from the other side: there tools hide, here they
+  crowd. **Going ahead** (BVJ, 2026-12-01, shown three versions, Claude
+  recommending the third and the same look in the other places: “yes, but
+  is it possible to have two labels on the same bookmark? If so, that's
+  great.” It is: the sample bookmark has two, and the format sets no
+  limit). The third version, as drawn:
+  - **Chips are what the record has**, all in one wrapping line under its
+    words, labels first and then collections: a tag glyph (Lucide's “tag,”
+    which the icon set doesn't have yet) and the label's name, or the
+    “library” glyph and the collection's name. Glyph 14px, small-label
+    text, the label chip's border and radius now.
+  - **Words are what the reader can do**, on one line under the chips, all
+    in Edit's look with no underline: “Edit,” “Label…” (bookmarks only),
+    and “Add to collection…” (always those words, opening the same list as
+    now, where an item also comes off a collection), then “Delete” or
+    “Remove” in its red at the line's far end. The row's words take the
+    full width. A pinned footnote keeps its thumbtack and caret where they
+    are.
+  - The same look in This verse, the Notebook's own page, and a
+    collection's rows, and for sheets where E202's words show.
+  - Not drawn: dark mode, other widths and text sizes, and those other
+    places. #736 checks them, the commands' line wrapping where it must.
+  - **Pressing a chip opens a small menu** (BVJ, 2026-12-01: “yes, small
+    menu”). Claude first proposed that a collection's chip open the
+    collection, and BVJ said: “the idea is good, but it will also
+    unexpectedly navigate away from the Read page.” So a chip never goes
+    anywhere by itself. A collection's menu: “Open Advent small group”
+    (its name; the one choice that leaves the page) and “Take out of this
+    collection.” A label's menu: “Show only Advent” (its name), which
+    filters the list where it stands and stays on the page, and “Remove
+    this label.” Where a list has no label filter, as in This verse,
+    “Show only Advent” opens the Notebook tab (BVJ, 2026-12-02: “I suppose
+    it should open Notebook tab to fulfill the request”), narrowed to that
+    label by the tab's own Label ▾.
+  For #736 to build. Status: open.
+- **E256, question for BDR: should Home's three cards use color?** BVJ,
+  2026-12-01: “For the home page cards, it feels strange to me to have it
+  be the only place on the site that uses color as decoration without
+  meaning in itself. That was a rule that came from your Fable's artifact
+  and built into the site design that color is always used to mean
+  something and never purely for decoration. What would it be like to have
+  those cards match the cards elsewhere on the site?” What the record
+  says: the rule is "every color has one job, and color comes off
+  everything that has none" (`SITE-FEATHERBOA.md`, "Color"). Its table
+  lets /apps' colors onto the front page's panels. The teal, clay, and
+  plum there now are Claude's try from BDR's note (Q395), which BVJ hasn't
+  judged. BDR has said “The color blocks look much better.” This is a
+  question, so nothing is to be built from it yet.
+  **BDR's answer** (2026-12-01, through BDR's Claude): three ways to go,
+  word for word:
+  - “Option 1: The website is 99% green and this 1% use case of the three
+    colors of blocks. Currently built.”
+  - “Option 2: We drop the three accents and go with only green as
+    accent/brand color. Possibly a milder secondary version of green is
+    allowed but still all green.”
+  - “Option 3: We do a thoughtful audit on how to add a second, third, or
+    even fourth accent color. It should follow best guidance for
+    accessibility and usability, using color to enhance orientation,
+    facilitate user intention, and provide assurance to users. For
+    example, Study could have its own accent color, like a different book
+    on the shelf.”
+  BDR: “I am not married to any of these. I may lean a very gentle version
+  of option 3 to explore. Probably don't need 4 colors in the color brand
+  suite.” So BDR leans toward exploring one or two more accents, each with
+  a job (telling a reader where they are, such as in Study, or helping
+  them do what they came to do), not color as decoration. It echoes
+  Design Directions' “Three rooms, one house” (`SITE-FEATHERBOA.md`,
+  "Where it starts"), where Study is a room of its own. It would change
+  the record's color table (`SITE-FEATHERBOA.md`, "Color"), so it waits
+  for BVJ. **Going ahead, for the cards** (BVJ, 2026-12-01: “no color. They
+  match the site's other cards.”): the teal, clay, and plum (Q395) come
+  off, and Home's three cards look like the site's other cards. #736 is
+  building it, and updates the color table's row.
+  **BDR's third way, for Study alone: Sunshine, on a branch of its own**
+  (BVJ, 2026-12-01, shown Study in Sunshine, plum, and blue, and every
+  section in a color of its own: “Yes, study only. Study in Sunshine. I
+  like the places where sunshine in your mockup replaces green in Study,
+  but not where it replaces gray or black.” Then: “Let's do it in a branch
+  off of featherboa but not merge it with 736 yet.”). Sunshine was BVJ's
+  idea (“What about the yellow used for user notes?”): it already means
+  the reader's own. So in Study, what says where the reader is takes
+  Sunshine where it was green: the line under “Study” in the menu, the bar
+  at the chosen place, the line under the chosen tab and under the number
+  of panes, and the dot at the chapter in the Notebook's list. What can be
+  pressed stays deep green, and the chosen place's gray fill stays. Dark
+  mode uses its own Sunshine (`--color-own`). Learn and About stay green.
+  **Then the tabs: yellow for what is yours, green for scripture** (BVJ,
+  2026-12-01, on the black line under a tab in a pane away: “To go with the
+  new approach, the black line under the scripture tab in the LIT pane
+  should be green now, don't you think?” and “yellow on a note in the
+  Notebook on the Read page, and green on scripture on the Study page.”). As
+  Claude read that and built it (BVJ to judge),
+  a tab's line says what the tab shows: Sunshine for the Notebook, a sheet,
+  or a collection, and LIT Green for the LIT, Greek, Footnotes, This verse,
+  and Search, in Study and in the Notebook beside a chapter. The line's
+  thickness says which pane is being worked in, in place of green or black:
+  4px there, 2px in the others. Sunshine is faint on the page by day
+  (1.4:1), so the name stays bold and the color is never the only sign.
+  **The number of panes is Sunshine** (BVJ asked whether its line is black
+  in #736, then: “No, I see it. The Green was just hard to see for me. Go
+  ahead with sunshine there.”). Built on `claude/featherboa-study-sunshine`
+  (2026-12-01; not in #736), where the record is `SITE-FEATHERBOA.md`,
+  "Color," and `kit.css`, "Study in Sunshine." Status: open.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
