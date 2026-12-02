@@ -4447,9 +4447,10 @@ html[data-desk-workspace] .desk-page__notice {
    template chooser and the editor, in the Sheets pane and on /sheets, a
    sheet's versions view and the panes' bars are built
    from these, each a step apart from whatever it sits on:
-   - card: a part, a row of the list, the chooser, a form (one inside a part
-     included), with a hairline edge; a container, so no 3:1 is owed. On
-     /sheets' cream page it is the raised #FAFAF8. In the Sheets pane, whose
+   - card: the chooser, a form (one inside a part included), the two-tab
+     question, with a hairline edge; a container, so no 3:1 is owed. A sheet's
+     part is set as it prints and a collection's item is a row, so neither is
+     a card (Featherboa's Phase 11a; BVJ, 2026-12-02). In the Sheets pane, whose
      body is a pane's own #FAFAF8 like every other pane's (BVJ: "the
      background of the sheets pane should match the other panes"), it is a
      step darker, #ecebe8, 1.14:1 from the pane (dark: #262628, a step above
@@ -4485,7 +4486,7 @@ html[data-desk-workspace] .desk-page__notice {
 }
 
 /* In the Sheets pane the cards take the pane's card color (E89), and the
-   Collections pane's take it too, since its list is drawn from the same
+   Collections pane's forms take it too, since they are drawn from the same
    classes (BVJ, 2026-11-19: "the collections pane should match it"). */
 .desk-pane :is(.desk-sheet, .desk-collections) {
   --desk-card: var(--desk-pane-card);
@@ -4620,9 +4621,9 @@ html[data-desk-workspace] .desk-page__notice {
    paper" below). Its classes keep the name of its first home, the
    /collections page (`collection-page__*`), which went in Featherboa's
    Phase 11e. Every look is one the desk already has (decision 25): each
-   member is a sheet in the Sheets editor's part look (.desk-sheet__module's
-   rule, which names it; BVJ, 2026-11-20, E192), and these place things and
-   cut a passage's words, nothing more. */
+   member is a row with a hairline under it, as the desk's other rows are
+   (BVJ, 2026-12-02), and these place things and cut a passage's words,
+   nothing more. */
 
 /* The actions, in a row that wraps, as the Sheets pane's top row does. */
 .collection-page__actions {
@@ -4657,7 +4658,7 @@ html[data-desk-workspace] .desk-page__notice {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
-  margin: 0 0 var(--space-3);
+  margin: 0 0 var(--space-4); /* room for Your order's first gap under it */
 }
 
 /* The order is the kit's outlined row of choices (Q398), at the pane's text
@@ -4670,37 +4671,39 @@ html[data-desk-workspace] .desk-page__notice {
   margin: 0 0 var(--space-3);
 }
 
-/* The members (E192): a column of sheets with the gap a sheet's parts have.
-   A run of one kind touches, each sheet keeping its corners, the edges laid
-   over each other; a change of kind is a new run, so the gap comes back. */
+/* The members: one column of rows, each with the hairline every row of the
+   desk's has under it (.desk-item), and no fill and no box (BVJ, 2026-12-02:
+   "Why are the items in the collection shaded? They shouldn't be."). Each
+   was a card from E192, to match the cards the sheet editor's parts were
+   until Featherboa's Phase 11a set them on a white page. */
 .collection-page__members {
-  position: relative; /* My order's top gap hangs from it */
+  position: relative; /* Your order's top gap hangs from it */
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
 }
 
-.collection-page__run > .collection-page__member + .collection-page__member {
-  margin-top: -1px;
+.collection-page__member {
+  position: relative; /* the gap under it hangs from it */
+  padding-bottom: var(--space-3);
 }
 
-/* A group's label (My Notebook's serif heading, E195) lies on the page with
-   the sheets it names, closer to them than to the sheets above. */
+/* A group's label (the Notebook's serif heading, E195) stands over the rows
+   it names, closer to them than to the rows above. */
 .collection-page__members > .collection-page__group {
-  margin: var(--space-3) 0 calc(-1 * var(--space-1));
+  margin: var(--space-5) 0 0;
 }
 
 .collection-page__members > .collection-page__group:first-child {
   margin-top: 0;
 }
 
-/* My order's headings lie on the page between the sheets. */
+/* Your order's headings stand over their rows as a group's label does. */
 .collection-page__heading {
   position: relative; /* the gap under it hangs from it */
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  margin: var(--space-2) 0 0;
+  margin: var(--space-5) 0 0;
   font-weight: 600;
 }
 
@@ -4729,7 +4732,7 @@ html[data-desk-workspace] .desk-page__notice {
   cursor: auto;
 }
 
-/* Bible order's rows on a passage's sheet (E193): under its words, indented,
+/* Bible order's rows in a passage's row (E193): under its words, indented,
    each parted from the next by the line a list's rows have. */
 .collection-page__nested {
   grid-column: 1 / -1;
@@ -4743,21 +4746,36 @@ html[data-desk-workspace] .desk-page__notice {
   border-bottom: 0;
 }
 
-/* My order's gap pills (E196) are the sheet editor's (.desk-sheet__after).
-   Between two sheets that touch, the line lies on their seam; above the
-   first row, in the space over it. A pill's field is the passage form's
-   place under a sheet. */
-.collection-page__run > .collection-page__member:not(:last-child) > .desk-sheet__after {
-  bottom: -12px;
+/* Your order's gap pills (E196) are the sheet editor's (.desk-sheet__after).
+   Under a row the pill's line lies where the row's hairline does, which steps
+   aside while the line shows, so nothing runs through the pill's word; under
+   a heading it lies between the heading's words and the next row's; above
+   the first row, in the space over it. A pill's field stands in the gap it
+   opened. */
+.collection-page__members .desk-sheet__after {
+  padding-inline: 0;
+}
+
+.collection-page__member > .desk-sheet__after {
+  bottom: -13px;
+}
+
+.collection-page__heading > .desk-sheet__after {
+  bottom: -16px;
 }
 
 .collection-page__members > .desk-sheet__after {
-  top: -17px;
+  top: -16px;
   bottom: auto;
 }
 
+.collection-page__member:has(> .desk-sheet__after:hover),
+.collection-page__member:has(> .desk-sheet__after :is(:focus-visible, [aria-expanded="true"])) {
+  border-bottom-color: transparent;
+}
+
 .collection-page__members > .collection-page__gap-form {
-  margin: 0;
+  margin: var(--space-3) 0;
 }
 
 @media print {
@@ -4894,7 +4912,7 @@ html[data-desk-workspace] .desk-page__notice {
     margin-top: 0;
   }
 
-  /* Each member is a block of its own, not a card: its kind small, then its
+  /* Each member is a block of its own, not a row: its kind small, then its
      reference, kept with the words that follow. Only its head and reference
      are held to what follows, since a long passage breaks like any text. */
   .collection-print .collection-page__member,
@@ -4970,7 +4988,7 @@ html[data-desk-workspace] .desk-page__notice {
   font-size: 1em;
 }
 
-/* A member's sheet opens with a sheet part's head (E211; BVJ, 2026-11-20):
+/* A member's row opens with a sheet part's head (E211; BVJ, 2026-11-20):
    the grip, the kind as the part's name, and the buttons at the right, its
    whole width, with the reference and the words under it in one column. The
    head is the sheet editor's (.desk-sheet__module-head), so in a narrow pane
@@ -5092,8 +5110,7 @@ html[data-desk-workspace] .desk-page__notice {
   gap: var(--space-2);
 }
 
-.desk-sheet__module,
-.collection-page__member {
+.desk-sheet__module {
   position: relative; /* the gap zone below hangs from it */
   border: 1px solid var(--desk-card-edge);
   border-radius: var(--radius-float);
@@ -5249,12 +5266,13 @@ html[data-desk-workspace] .desk-page__notice {
   cursor: default;
 }
 
-/* The gap between parts (BVJ, 2026-11-08): a zone hung from each card over
-   the space to the next one (6px into each card, the top one's bottom padding
-   and the next one's top padding), where a line with an "Add" pill appears
-   under the pointer or on focus and lies over the cards, so it takes no room.
+/* The gap between parts (BVJ, 2026-11-08): a zone hung from each part over
+   the space to the next one, where a line with an "Add" pill appears
+   under the pointer or on focus and lies over the parts, so it takes no room.
    The pill's menu adds a part right there, and "Passage…" opens the passage
-   form under the card. The line is the drop marker's color. */
+   form under the part. The line is the drop marker's color, and stops either
+   side of the pill: the pill has no fill of its own at rest, so a line drawn
+   behind it ran through its word (BVJ, 2026-12-02). */
 .desk-sheet__after {
   position: absolute;
   left: 0;
@@ -5265,14 +5283,14 @@ html[data-desk-workspace] .desk-page__notice {
   display: flex;
   justify-content: center;
   align-items: center;
+  gap: var(--space-2);
+  padding-inline: var(--space-2);
 }
 
-.desk-sheet__after::before {
+.desk-sheet__after::before,
+.desk-sheet__after::after {
   content: "";
-  position: absolute;
-  left: 10px;
-  right: 10px;
-  top: 50%;
+  flex: 1 1 0;
   border-top: 2px solid var(--focus-ring);
   opacity: 0;
   transition: opacity var(--dur-quick) var(--ease);
@@ -5306,9 +5324,8 @@ html[data-desk-workspace] .desk-page__notice {
    `:focus-visible`, not `:focus-within`, because the passage form's × and
    the menu's Escape hand focus back to the pill, and with a mouse that left
    it showing until the next click elsewhere (BVJ, 2026-11-08). */
-.desk-sheet__after:hover::before,
-.desk-sheet__after:has(:focus-visible)::before,
-.desk-sheet__after:has([aria-expanded="true"])::before,
+.desk-sheet__after:is(:hover, :has(:focus-visible, [aria-expanded="true"]))::before,
+.desk-sheet__after:is(:hover, :has(:focus-visible, [aria-expanded="true"]))::after,
 .desk-sheet__after:hover .desk-sheet__after-btn,
 .desk-sheet__after-btn:focus-visible,
 .desk-sheet__after-btn[aria-expanded="true"] {
@@ -5317,6 +5334,7 @@ html[data-desk-workspace] .desk-page__notice {
 
 @media (prefers-reduced-motion: reduce) {
   .desk-sheet__after::before,
+  .desk-sheet__after::after,
   .desk-sheet__after-btn {
     transition: none;
   }

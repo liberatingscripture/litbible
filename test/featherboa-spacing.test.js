@@ -97,7 +97,6 @@ const EXEMPT = new Map([
   [".desk-lit__text|padding-bottom|var(--desk-lit-below, 40vh)", "room below the text's end for its last verses to reach the reading line, measured by lit-pane.js"],
   [".desk-lit[data-vn=\"off\"] .chapter-paragraphs sup.vn:not(:focus-visible), .desk-lit[data-fn=\"off\"] .chapter-paragraphs sup.fn-ref:not(:focus-within)|margin|-1px", "visually hidden"],
   [".desk-lit[data-vn=\"off\"] .desk-lit__heading:not(:focus-within)|margin|-1px", "visually hidden"],
-  [".collection-page__run > .collection-page__member + .collection-page__member|margin-top|-1px", "one hairline between two members, not two"],
   [".footnotes > li.desk-fn > .desk-fn-pills|padding-right|14px", "PILL_OFFSET (desk-footnote-pills.mjs) restates it, and the text-width line fits between Pin and the text (E83)"],
   // Optical alignment of a glyph with the text beside it.
   [".desk-item__glyph|margin-top|0.2em", "optical: aligns the icon with the first line"],

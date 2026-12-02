@@ -70,13 +70,15 @@ test("the desk's fields, cards and controls stand apart from what they sit on (E
   // The rich text editor draws its own (above): the field's fill on its card.
   assert.match(rule(".desk-rich-editor"), /background:\s*var\(--desk-field\)/);
   // Cards take the card fill and edge.
-  // A collection's members are each a sheet's part, in the same rule (E192).
   // (/sheets' own list, a card a sheet, went in Phase 13.)
-  for (const sel of [".desk-sheet__module,\n.collection-page__member", ".desk-sheet__passage-form", ".desk-sheet__ask"]) {
+  for (const sel of [".desk-sheet__module", ".desk-sheet__passage-form", ".desk-sheet__ask"]) {
     const r = rule(sel);
     assert.match(r, /background:\s*var\(--desk-card\)/, sel);
     assert.match(r, /border:\s*1px solid var\(--desk-card-edge\)/, sel);
   }
+  // A collection's items are rows, with no fill and no box (BVJ, 2026-12-02:
+  // "Why are the items in the collection shaded? They shouldn't be.").
+  assert.doesNotMatch(rule(".collection-page__member"), /background|border|box-shadow/);
   // The Sheets pane keeps a pane's own color (BVJ, 2026-11-11), so there its
   // cards take a color of their own; nothing paints the pane's body. The
   // Collections pane draws its list from the same classes, so its cards match
@@ -149,6 +151,27 @@ test("aria-disabled Keep, Delete and the bookmark form's Save look busy (batch r
     // (A hover rule may sit inside @media (hover: hover), indented.)
     assert.match(kit, new RegExp(`\\n\\s*:is\\(${anchor.replace(/[.-]/g, "\\$&")}, [^{]*\\)\\):hover:not\\(:disabled, \\[aria-disabled="true"\\]\\) \\{`), anchor);
   }
+});
+
+test("a gap's line stops either side of the words that add there, and nothing lies behind them (BVJ, 2026-12-02)", () => {
+  // Two lines, flex items before and after the pill, never one drawn across
+  // the whole gap behind it: the pill has no fill of its own at rest.
+  const line = rule(".desk-sheet__after::before,\n.desk-sheet__after::after");
+  assert.match(line, /flex:\s*1 1 0/);
+  assert.match(line, /border-top:\s*2px solid var\(--focus-ring\)/);
+  assert.doesNotMatch(line, /position/);
+  assert.match(rule(".desk-sheet__after"), /display:\s*flex/);
+  assert.match(rule(".desk-sheet__after"), /\bgap:\s*var\(--space-2\)/);
+  // Both halves show together.
+  const shown = css.slice(css.indexOf(".desk-sheet__after:is(:hover"), css.indexOf("}", css.indexOf(".desk-sheet__after:is(:hover")));
+  for (const half of ["::before", "::after"]) assert.ok(shown.includes(`:has(:focus-visible, [aria-expanded="true"]))${half}`), half);
+  // A collection's row gives up its hairline where the line lies, for a
+  // pointer, a key, and an open form alike. (A :has() inside another is not
+  // valid, so each is spelled out.)
+  const aside = rule(
+    '.collection-page__member:has(> .desk-sheet__after:hover),\n.collection-page__member:has(> .desk-sheet__after :is(:focus-visible, [aria-expanded="true"]))',
+  );
+  assert.match(aside, /border-bottom-color:\s*transparent/);
 });
 
 test("the Sheets editor's states have forced-colors rules (XA8-7)", () => {

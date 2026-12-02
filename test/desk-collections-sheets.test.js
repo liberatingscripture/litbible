@@ -1,6 +1,6 @@
-// One sheet per record in a collection, drawn in Study's Collections pane (BVJ,
-// 2026-11-20; the /collections page went in Featherboa's Phase 11e): members as
-// the sheet editor's modules, a run per kind (E192), Bible order's nesting
+// One row per record in a collection, drawn in Study's Collections pane (BVJ,
+// 2026-11-20; the /collections page went in Featherboa's Phase 11e): members
+// with a sheet part's head, a run per kind (E192), Bible order's nesting
 // (E193), the group labels' type (E195), My order's gap pills (E196), a
 // pinned footnote cut at three lines (E199), the moves' tooltips (E200),
 // Bring back keeping its place (E201), the column’s marker (E207), a move
@@ -118,7 +118,7 @@ async function magnificat(order) {
   return { c, note, mark, pin, across, passage };
 }
 
-test("E192: each member is its own module, one run per kind, and the pane marks its column (E207)", async () => {
+test("E192: each member is its own row, one run per kind, and the pane marks its column (E207)", async () => {
   await clearAll();
   const { c } = await magnificat("type");
   const { root, page } = await mount(`?id=${c.id}`);
@@ -148,7 +148,7 @@ test("E195: the group labels are the notebook's small headings, one level under 
   page.destroy();
 });
 
-test("E193: in Bible order a record wholly inside a passage nests on its sheet; one that runs past stands alone", async () => {
+test("E193: in Bible order a record wholly inside a passage nests in its row; one that runs past stands alone", async () => {
   await clearAll();
   const { c, passage } = await magnificat("bible");
   const { root, page } = await mount(`?id=${c.id}`);

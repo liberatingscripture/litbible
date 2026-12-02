@@ -256,7 +256,7 @@ lists every field. What to keep:
   Notebook"), and `backLabel`, `listHead`, and `newTabLinks`, whose pane
   look ("‹ All collections," the list's title and "New collection…" in one
   row, E186, and a help link in a new tab) is every host's now.
-- **A member's sheet opens with a sheet part's head** (E211; BVJ,
+- **A member's row opens with a sheet part's head** (E211; BVJ,
   2026-11-20, "matching it to sheets"): `.desk-sheet__module-head` holds the
   grip, the kind (`.desk-item__kind`, as `.desk-sheet__module-name`) and the
   buttons (`.desk-np-row__buttons`, as `.desk-sheet__module-tools`: up, down,
@@ -329,12 +329,13 @@ the pane's id as `idSuffix`, and keeps what only a pane has:
   Rename….
 - **Every change to the notebook draws it again** but a reading place's
   (`QUIET_KINDS`), so a passage added from the LIT pane appears at once.
-- **Its cards take the Sheets pane's card color** (E185; BVJ, 2026-11-19):
+- **Its forms take the Sheets pane's card color** (E185; BVJ, 2026-11-19):
   `--desk-pane-card`, set by the one rule that sets it for the Sheets pane
   (`.desk-pane :is(.desk-sheet, .desk-collections)`), so what is drawn from
-  the same classes looks the same in both panes: a collection's things,
-  the New collection form. The list's rows are the kit's, as the
-  Notebook's are, since NB-11.
+  the same classes looks the same in both panes: the New collection form,
+  Add ▾'s passage form. **A collection's items have no fill** (BVJ,
+  2026-12-02; this file's "Every look is one the site already has"), and the list's rows are the kit's, as
+  the Notebook's are, since NB-11.
 - **The list chooses, then acts** (Phase 11e; NB-11, Q370;
   `SITE-FEATHERBOA.md`, "Select, then act"): its rows are options of one
   listbox (`div.desk-lists__rows`, named by the list's heading), chosen by
@@ -586,14 +587,15 @@ second draft of the mocks takes from where:
   `test/desk-collections-passage-words.test.js`.
 - **Three new looks BVJ approved** (2026-11-20, from a new reader's
   walkthrough; STUDY-DESK-FIXES.md E192 to E207). Nothing else is new.
-  1. **One sheet per record** (E192): each member is a
-     `.collection-page__member`, which shares the sheet editor's module rule
-     (`.desk-sheet__module, .collection-page__member`), so a collection's
-     members look like a sheet's parts. Members of one kind in a row are one
-     `ul.collection-page__run` and touch (their edges overlap 1px); the
-     column's 10px gap, a sheet's own, falls between runs, labels and
-     headings, in all three orders; the pane's cards take
-     `--desk-pane-card` by E185's rule.
+  1. **One row per record** (E192): each member is a
+     `.collection-page__member`, a `.desk-item` with its hairline under it,
+     and members of one kind in a row are one `ul.collection-page__run`.
+     **It was a card, shaded and edged, until 2026-12-02**, to match the
+     cards a sheet's parts were; those went to the sheet's white page in
+     Featherboa's Phase 11a, and BVJ asked why the items were still shaded
+     ("They shouldn't be"). The edge went with the fill, since it ran through
+     the gap pill's word. A label and a heading stand 24px under the row
+     before them and close over their own, in all three orders.
   2. **The sheet glyph** (E197): a page with a folded corner before
      "Sheet" in a kind line, as the Pin's thumbtack goes before "Pinned
      footnote" (`addKindGlyph` in `glyphs.js`), `aria-hidden`.
@@ -603,14 +605,16 @@ second draft of the mocks takes from where:
      until Featherboa's Checkpoint B, which named it for what it does).
 - **Bible order nests** (E193; `nestRows`, `src/lib/desk-collection-nest.mjs`,
   whose header states the rule): a record wholly inside a collected passage
-  lies on that passage's sheet, under its words; a smaller passage nests with
+  lies in that passage's row, under its words; a smaller passage nests with
   its records beside it, one level deep; a partial overlap stands alone; of
   two passages that partly overlap, a record inside both goes under the first
   in Bible order. A nested bookmark or passage draws no words. By type and
   My order never nest.
 - **My order's "Heading"** is the sheet editor's gap pill
   (`.desk-sheet__after`, E196): above the first row and under each, one Tab
-  stop, the arrows moving among them, as DK6-1 made the editor's.
+  stop, the arrows moving among them, as DK6-1 made the editor's. **Nothing
+  runs through its word** (BVJ, 2026-12-02): the line is two, one either
+  side of the pill, and a row's own hairline steps aside while it shows.
 - **The title's `data-collection-shown`** tells `collectionLink` to leave
   "Open collection" off the undo bar while the collection is on screen
   (E205). It once keyed the page's column too (E207), which went with the

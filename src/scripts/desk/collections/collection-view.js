@@ -4,9 +4,9 @@
 // Collections pane (collection-pane.js) and on paper (collection-print.js):
 // "‹ All collections", its name and description, its actions (Add ▾,
 // Add to sheet…, Rename…, Print…, Delete), the order switch, and its members,
-// each on a sheet of its own in the Sheets editor's part look (E192), as the
+// each a row with a hairline under it and no fill (BVJ, 2026-12-02), as the
 // desk's own rows (record-rows.js, as the Notebook draws them). In Bible order
-// a record inside a collected passage lies on that passage's sheet (E193).
+// a record inside a collected passage lies in that passage's row (E193).
 // There is no "Make a sheet" (D13, decision 36; BVJ, 2026-11-19): Add to
 // sheet…'s "New sheet" row makes that sheet.
 // Nothing here has a look of its own (decision 25): every class is one the
@@ -17,7 +17,7 @@
 //
 // What is shown comes from `collectionRows` (desk-collections.mjs) in the
 // collection's own order: Bible order, By type, or My order. Only My order
-// shows headings. Each member's sheet opens with a sheet part's head (E211):
+// shows headings. Each member's row opens with a sheet part's head (E211):
 // the grip, the kind as the part's name, and its buttons, ↑, ↓ and Remove, at
 // the right; the whole head drags. Every order moves a row (E212), by the
 // head, ↑ and ↓, or Alt+Up and Alt+Down on a row; each move is `moveShown`,
@@ -482,12 +482,11 @@ export async function collectionView(host, id) {
   for (const info of shown.rules) nodes.push(ruleLine(host, c, info));
 
   /* ── The members ──────────────────────────────────────────────── */
-  // Each member lies on a sheet of its own, the Sheets editor's part
-  // (.desk-sheet__module; BVJ, 2026-11-20, E192), on the page and in a pane
-  // alike: in a run of one kind the sheets touch, and a change of kind leaves
-  // the gap between a sheet's parts. A group's label and a heading lie on the
-  // page between them. In Bible order a record wholly inside a passage lies on
-  // that passage's sheet, under its words (E193; the rule is nestRows').
+  // Each member is a row, parted from the next by a hairline (BVJ,
+  // 2026-12-02), and the rows of one kind in a row are one list
+  // (`ul.collection-page__run`). A group's label and a heading stand between
+  // them. In Bible order a record wholly inside a passage lies in that
+  // passage's row, under its words (E193; the rule is nestRows').
   const members = make("div", `collection-page__members${mine ? " collection-page__members--mine" : ""}`);
   if (!shown.rows.length) {
     members.append(make("p", "desk-sheet__empty", "Nothing in this collection yet. Add a passage with the button above."));
@@ -514,7 +513,7 @@ export async function collectionView(host, id) {
     members.append(gaps.zone(null));
     if (state.headingAt === TOP) members.append(gaps.form(null));
   }
-  // In Bible order the sheets come first, and a label names where the verses begin.
+  // In Bible order the kept sheets come first, and a label names where the verses begin.
   let byVerse = shown.order === "bible" && rows[0]?.type === "group";
   for (const row of rows) {
     if (row.type === "group") {
@@ -571,6 +570,7 @@ const TOP = "\u0000top";
  * The sheet editor's gap pill, for headings (BVJ, 2026-11-20, E196): a line
  * with "Heading" across the space under each row of My order, and above the
  * first, shown under the pointer or on keyboard focus (`.desk-sheet__after`).
+ * The line stops either side of the word (BVJ, 2026-12-02).
  * It opens a heading's field right there, so a heading lands where it is
  * wanted in one step. As in the sheet editor, the pills are one Tab stop (the
  * one last used, kept in the view's state), and the up and down arrows, Home
@@ -1165,8 +1165,8 @@ function keepAt(host, key, top) {
 
 /**
  * A passage or record's row. A passage's words are read from its chapter once
- * the row is drawn. A row `nested` on a passage's sheet (E193) leaves out the
- * verse's words a passage or a bookmark would show, since the sheet shows
+ * the row is drawn. A row `nested` in a passage's row (E193) leaves out the
+ * verse's words a passage or a bookmark would show, since that row shows
  * them; a highlight keeps its tinted words and a note its own.
  */
 function memberRow(host, c, row, { labels, order, rows, rules, nested = false }) {

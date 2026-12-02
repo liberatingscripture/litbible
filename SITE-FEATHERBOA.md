@@ -2555,6 +2555,18 @@ needs:
 - **Why two places and not one**: a collection holds more than sheets
   (passages, notes, headings), and a sheet can be in several collections
   or in none, so a sheet kept inside its collection would be tied to one.
+- **A collection's items are rows, with no fill and no box** (BVJ,
+  2026-12-02: “Why are the items in the collection shaded? They shouldn't
+  be.”). They were cards, shaded and edged (E192), to match the cards a
+  sheet's parts were before this design set them on a white page. Each row
+  has a hairline under it, since a row here holds its controls, a reference,
+  and words, and a heading or a group's name stands over its own rows, 24px
+  under the row before it.
+- **A line that shows where something can be added never runs through the
+  words that add it** (BVJ, 2026-12-02: “The line going straight through
+  "Heading" makes it difficult to read”): it stops either side of them,
+  between a collection's rows and between a sheet's parts alike, and a row's
+  hairline steps aside while it shows.
 - **No Notes beside the Notebook**, which is the notes. **No Footnotes
   outside Scripture**: the LIT floats a verse's footnotes in its margin,
   This verse lists them, and a sheet's passage chooses its own with

@@ -643,7 +643,7 @@ export function isArranged(c) {
 /**
  * The rows `order` shows, as they are drawn, without the group labels: what a
  * move in that order counts places in (moveTarget's `rows`). In Bible order a
- * row lying on a passage's sheet (E193, nestRows) comes right after the
+ * row lying in a passage's row (E193, nestRows) comes right after the
  * passage, where it is drawn.
  */
 export function shownRows(c, records, order) {

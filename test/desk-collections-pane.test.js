@@ -190,7 +190,7 @@ test("the place's actions have Print… and no Open on its own page (11d, 11e), 
   // so it isn't offered.
   assert.deepEqual(words, ["Add", "Add to sheet…", "Rename…", "Print…", "Delete"]);
   assert.equal(actions.querySelector("a"), null);
-  // Each member is a sheet of its own, in a pane as on the page (E192).
+  // Each member is a row of its own (E192; BVJ, 2026-12-02).
   assert.equal(p.el.querySelectorAll(".collection-page__member").length, 1);
 });
 
