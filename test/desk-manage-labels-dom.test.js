@@ -51,7 +51,7 @@ async function until(fn, tries = 150) {
 }
 
 /** A notebook with an "Advent" label on three bookmarks (and a rule on it in one collection, unless withRule is false). */
-async function openWindow({ withRule = true, seeded = true } = {}) {
+async function openWindow({ withRule = true, seeded = true, at = null } = {}) {
   handle?.close();
   globalThis.indexedDB = new IDBFactory();
   const label = make("label", { name: "Advent" });
@@ -67,6 +67,7 @@ async function openWindow({ withRule = true, seeded = true } = {}) {
   document.body.append(undoBar);
   trigger = document.getElementById("trig");
   said = [];
+  if (at) trigger.getBoundingClientRect = () => at;
   handle = await openManageLabels({ store, ctx, trigger, announce: (m) => said.push(m) });
   await settle(30);
   return { label, marks, collection };
@@ -98,6 +99,15 @@ test("it opens as a Notebook window named Manage labels, with the new words, the
   assert.match(MANAGE_LABELS_LEDE, /Choose bookmarks in the list, then Label… to put one on them\. The Label filter shows the bookmarks that carry one\.$/);
   assert.deepEqual(names(), ["Advent"]);
   assert.equal(rowOf("Advent").querySelector(".desk-manage-labels__used").textContent, "On 3 items");
+});
+
+test("it is never taller than the room it has, so many labels scroll inside it", async () => {
+  const tallest = () => document.querySelector(".desk-manage-labels").style.maxHeight;
+  await openWindow({ at: { left: 100, right: 260, top: 264, bottom: 300, width: 160, height: 36 } });
+  assert.equal(tallest(), `${window.innerHeight - 308 - 8}px`, "the room under what opened it");
+  const low = window.innerHeight - 100;
+  await openWindow({ at: { left: 100, right: 260, top: low - 36, bottom: low, width: 160, height: 36 } });
+  assert.equal(tallest(), `${window.innerHeight - 16 - 8}px`, "the whole window, where little room is left under it");
 });
 
 test("with no labels it says so; making one adds it, clears the field, and announces", async () => {

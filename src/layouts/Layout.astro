@@ -342,6 +342,12 @@ const deskChapter = deskPanel && deskSurface === READING_SURFACES[0].kind;
     <script>
       import "../scripts/passage-picker.js";
     </script>
+    {/* What is cut off and scrolls fades at its cut edge, on every page
+        (scroll-fade.js). */}
+    <script>
+      import { startScrollFade } from "../scripts/scroll-fade.js";
+      startScrollFade();
+    </script>
 
     {/* About's rail (PlaceRail.astro; HD-42): beside four of About's pages,
         from 1100px, outside <main>, so the skip link passes it and Pagefind

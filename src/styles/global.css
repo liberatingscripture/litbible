@@ -2550,6 +2550,74 @@ button.greek-cmd {
 }
 
 /* =========================================================
+   What is cut off and scrolls (BVJ, 2026-12-01; BDR's E246)
+   =========================================================
+   Where words are cut off at the foot of a box that scrolls, the last line
+   fades while there is more below, and a row that scrolls sideways fades at
+   the end that is cut off: the same everywhere, with no "…". scroll-fade.js
+   names the boxes and says where there is more (`data-more`) and how much
+   (`--more`), so a fade thins as the reader nears the end and is gone there.
+   It adds no height and takes no press, and the keyboard's next stop lands
+   clear of it. A browser that draws no masks cuts the words off plainly. */
+@media screen {
+  @supports (mask-composite: exclude) and (height: 1lh) {
+    [data-more] {
+      --more-fade: min(var(--more, 1lh), 1lh);
+      scroll-padding-bottom: 1lh;
+    }
+
+    /* A box with no edge of its own fades itself: all of it and its focus
+       ring, outside it, less its foot beside the scrollbar. */
+    [data-more="box"] {
+      --more-ring: calc(var(--focus-width) + var(--focus-offset));
+      mask-image: linear-gradient(to bottom, transparent, #000), linear-gradient(#000, #000);
+      mask-position:
+        0 100%,
+        calc(-1 * var(--more-ring)) calc(-1 * var(--more-ring));
+      mask-size:
+        calc(100% - var(--more-bar, 0px)) var(--more-fade),
+        calc(100% + 2 * var(--more-ring)) calc(100% + 2 * var(--more-ring));
+      mask-repeat: no-repeat;
+      mask-clip: no-clip;
+      mask-composite: exclude;
+    }
+
+    /* A card that scrolls whole keeps its edge, its corners, and its shadow:
+       a cover in its own color lies over its last line, and takes back the
+       room it would add (`--more-gap` is a flex or grid card's own gap).
+       What is sticky stops at a card's padding, which the words run through
+       on their way to its foot (`--more-pad`). */
+    [data-more="card"]::after {
+      content: "";
+      position: sticky;
+      bottom: calc(-1 * var(--more-pad, 0px));
+      z-index: 1;
+      display: block;
+      flex: none;
+      grid-column: 1 / -1;
+      width: 100%;
+      height: var(--more-fade);
+      margin-top: calc(-1 * (var(--more-fade) + var(--more-gap, 0px)));
+      background: inherit;
+      mask-image: linear-gradient(to bottom, transparent, #000);
+      pointer-events: none;
+    }
+
+    /* A row's ends, as the podcast's seasons have theirs. */
+    [data-more="row"] {
+      scroll-padding-inline: var(--space-7);
+      mask-image: linear-gradient(
+        to right,
+        transparent,
+        #000 min(var(--more-start, 0px), var(--space-7)),
+        #000 calc(100% - min(var(--more-end, 0px), var(--space-7))),
+        transparent
+      );
+    }
+  }
+}
+
+/* =========================================================
    The Study Desk's frame (STUDY-DESK.md, phase 1b)
    =========================================================
    Layout.astro's pre-paint script sets <html data-desk="on"> on a computer,

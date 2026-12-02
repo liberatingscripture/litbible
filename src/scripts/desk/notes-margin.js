@@ -372,8 +372,6 @@ export function createNotesMargin({ store, source, onEdit, ctx = null, showInTex
       // A flagged note's foot (its flag) is always there, under the words, so
       // it counts toward the note's height.
       const footOf = (el) => el.querySelector(".desk-note__foot")?.offsetHeight ?? 0;
-      // The tallest a note's card grows on hover (desk.css: min(60vh, 28rem)).
-      const hoverMax = () => Math.min(window.innerHeight * 0.6, 28 * (parseFloat(getComputedStyle(root).fontSize) || 16));
       // A note's heading and words, whole, with the padding round them.
       const toggleHeight = (el) => el.querySelector(".desk-note__toggle")?.scrollHeight ?? el.offsetHeight;
       const wholeHeight = (el) => toggleHeight(el) + footOf(el);
@@ -441,9 +439,9 @@ export function createNotesMargin({ store, source, onEdit, ctx = null, showInTex
         // included): while the note is only hovered, the part that hangs
         // below this lets the pointer through to the notes and buttons under
         // it (E151; BVJ, 2026-11-17, “Option 1”). Too long for the hover's
-        // card, it fades at the foot, and a click opens it to scroll.
+        // card, it fades at the foot (scroll-fade.js), and a click opens it
+        // to scroll.
         el.style.setProperty("--desk-note-slot", `${keep + foot}px`);
-        el.classList.toggle("desk-note--long", wholeHeight(el) > hoverMax() + 0.5);
       }
     } else if (mode === "pane") {
       // The left pane (BVJ, 2026-11-29): each note its glyph alone, the kit's

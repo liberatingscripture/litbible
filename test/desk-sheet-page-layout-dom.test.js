@@ -485,7 +485,7 @@ test("a press in a part's formatting bar holds the part before the command acts 
   assert.ok(!b.hasAttribute("data-held"));
 });
 
-test("what a part's formatting bar changes in itself, the class that shows it, and the part's room for it lay nothing out; the part's words do", async () => {
+test("what a part's formatting bar changes in itself, the class that shows it, the part's room for it, and a fade lay nothing out; the part's words do", async () => {
   const { page, resize, parts } = setup();
   resize(900);
   const [a] = parts();
@@ -504,6 +504,11 @@ test("what a part's formatting bar changes in itself, the class that shows it, a
   editor.classList.add("desk-rich-editor--tools", "desk-rich-editor--linking");
   a.style.setProperty("--sheet-head-room", "42px"); // sheet-cards.js measures the room
   a.style.setProperty("--sheet-head-room", "58px");
+  const float = a.querySelector(".desk-sheet__float") ?? a.querySelector("p");
+  float.style.setProperty("--more", "96px"); // scroll-fade.js says how much more there is
+  float.style.setProperty("--more-gap", "8px");
+  float.style.setProperty("--more", "12px");
+  float.style.removeProperty("--more");
   await settle(80);
   assert.equal(runs.count, 0, "none of it moves a word");
   a.querySelector("p").append(" and more");

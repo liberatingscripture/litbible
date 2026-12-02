@@ -765,6 +765,38 @@
   and popover opened, and no link or label drawn as a button (a fill or an
   edge at rest) outside the kit.
 
+## What is cut off fades
+
+- **Where words are cut off at the foot of a box that scrolls, the last line
+  fades while there is more below, and is whole at the end** (BVJ,
+  2026-12-01, for BDR's E246: “that's the site's convention for things that
+  scroll because they're cut off. Ensure that it's how things behave
+  sitewide”; “Fade alone,” with no “…”). `scroll-fade.js` (every page, from
+  `Layout.astro`) names the boxes and says where there is more
+  (`data-more`) and how much (`--more`), since no selector can say that a
+  box overflows or how far it has scrolled; one section of `global.css`
+  ("What is cut off and scrolls") draws it, a line deep (`1lh`) and
+  thinning over the last line's way to go. It adds no height, takes no
+  press, moves nothing, and is on no paper; the keyboard's next stop lands
+  clear of it (`scroll-padding`).
+- **A rule that makes a box scroll names the box in one of its three
+  lists**, or `test/scroll-fade.test.js` fails: `BOXES`, with no edge of
+  their own, which fade themselves (a mask that leaves the scrollbar and
+  the box's focus ring whole); `CARDS`, which scroll whole and keep their
+  edge and shadow, under a sticky cover in the card's own background (a
+  flex or grid card's gap and the padding at its foot are measured, so the
+  cover adds nothing and reaches the edge); and `ROWS`, which scroll
+  sideways and fade at an end that is cut off. A row beside
+  others of its kind (every `.kit-tabs`) is named where it scrolls, not
+  by its kind.
+- **Some things have none**, each named in the test with why: a whole column
+  or pane, a wide thing that scrolls sideways, and the podcast's row of
+  seasons, which draws its own. A text field's scrolling is the browser's.
+  Whether any of those should is BVJ's (queue Q419 to Q421).
+- **A page that lays itself out again when it changes passes over the
+  fade's properties** (`onBar`, `sheet-page-layout.js`): they are written as
+  a reader scrolls.
+
 ## Study's buttons
 
 - **Study's buttons are the kit's** (Featherboa Phase 2, in place of

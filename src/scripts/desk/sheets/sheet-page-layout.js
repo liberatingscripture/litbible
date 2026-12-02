@@ -93,8 +93,11 @@ function undoes(e) {
 
 /** A part's formatting bar and its link form, laid over the page (sheet-text.js; desk-sheet-page.css). */
 const BAR = ".desk-rich-toolbar, .desk-rich-link";
-/** How far above its top a part's controls line reaches, which only the bar reads (sheet-cards.js). */
-const HEAD_ROOM = /--sheet-head-room:\s*[^;]*;?\s*/g;
+/** What moves no words in a style: how far above its top a part's controls
+ *  line reaches, which only the bar reads (sheet-cards.js), and how much there
+ *  is past a list's or a float's foot, which only its fade reads
+ *  (scroll-fade.js). */
+const MOVES_NOTHING = /--(?:sheet-head-room|more(?:-\w+)?):\s*[^;]*;?\s*/g;
 
 /** The words in a page's margins (sheet-pages.js), laid over it: the running head and foot (OS-21). */
 const MARGINS = ".sheet-page-head, .sheet-page-foot";
@@ -102,7 +105,7 @@ const MARGINS = ".sheet-page-head, .sheet-page-foot";
 /**
  * Whether a change moves no words: one in a formatting bar (a menu opened, a
  * message said, a button pressed), the editor's class that shows its bar,
- * the part's room for its bar, or the running head's words (retitle).
+ * the part's room for its bar, a fade, or the running head's words (retitle).
  */
 function onBar(r) {
   const node = r.target.nodeType === 1 ? r.target : r.target.parentElement;
@@ -110,7 +113,7 @@ function onBar(r) {
   if (r.type !== "attributes") return false;
   if (r.attributeName === "class") return Boolean(node?.classList?.contains("desk-rich-editor"));
   if (r.attributeName !== "style") return false;
-  const without = (v) => (v ?? "").replace(HEAD_ROOM, "").trim();
+  const without = (v) => (v ?? "").replace(MOVES_NOTHING, "").trim();
   return without(r.oldValue) === without(node.getAttribute("style"));
 }
 

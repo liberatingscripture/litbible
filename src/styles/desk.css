@@ -1110,8 +1110,9 @@ html[data-font] .desk-notes > .desk-note > .desk-note__toggle::before {
    notes" stays in reach. Its own place (`--desk-note-slot`, the box at
    rest, and a pixel for the lift) keeps the hover, and so do Edit, a link in
    its words and its flag. A click or focus gives the reader the whole card,
-   scrolling included; until then a note too long for the card fades at its
-   foot, since a scrollbar there could not be reached. */
+   scrolling included; until then a scrollbar there could not be reached. A
+   note too long for the card fades at its foot either way (global.css, "What
+   is cut off and scrolls"). */
 .desk-notes > .desk-note--cut:hover:not(.desk-note--open):not(:focus-within) {
   overflow-y: hidden;
   pointer-events: none;
@@ -1124,11 +1125,6 @@ html[data-font] .desk-notes > .desk-note > .desk-note__toggle::before {
 .desk-notes > .desk-note--cut:hover:not(.desk-note--open):not(:focus-within) .desk-note__hit {
   bottom: auto;
   height: calc(var(--desk-note-slot) + 1px);
-}
-
-.desk-notes > .desk-note--long:hover:not(.desk-note--open):not(:focus-within) {
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.4em), transparent);
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 1.4em), transparent);
 }
 
 /* Edit, the kit's plain button, at the note's top right over the place its
@@ -6395,9 +6391,13 @@ mark.desk-print-mark {
 /* ── Manage labels (src/scripts/desk/manage-labels.js) ──────────────────
    The window the Notebook place's filter row opens: make, rename, and
    delete a label. Its controls are the kit's; this block only lays them out
-   and sets the words' sizes. A float window is 300px by default. */
+   and sets the words' sizes. A float window is 300px by default. Its labels
+   scroll inside it, under its title (its max-height is set where it is
+   placed). */
 .desk-manage-labels {
   width: 440px;
+  display: flex;
+  flex-direction: column;
 }
 
 .desk-manage-labels .lit-window__body {

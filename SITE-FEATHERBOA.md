@@ -188,6 +188,16 @@ then puts boxes in the box, so it takes the boxes away. BVJ took it
   "Color"), the Marks, and the emblem watermark (Site 2.0's 404 and forms).
 - **One exception: a sheet's page in its editor sits on a tinted desk**,
   since it stands for a real sheet of paper ("Sheets").
+- **What is cut off and scrolls fades where it is cut** (BDR's E246, on
+  Home's note, which scrolled with no sign of more; BVJ, 2026-12-01: “that's
+  the site's convention for things that scroll because they're cut off.
+  Ensure that it's how things behave sitewide,” and “Fade alone”). The last
+  line that shows fades while there is more below, with no “…”, only where
+  the words are too long to fit, and is whole at the end: in notes, menus,
+  cards, sheets, and windows, in all of Study too. A row of tabs that
+  scrolls sideways on a phone fades at an end that is cut off. Text fields,
+  whole columns and panes, and wide things that scroll sideways are as they
+  were until BVJ says (queue Q419 to Q421).
 - **The stage badge stays while the Study Desk is in a stage** (BVJ: “The
   preview badge shouldn't go while it's still a preview. It's not a
   decoration. It's information.”). The proposal counts it as ornament and

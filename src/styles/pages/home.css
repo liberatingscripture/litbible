@@ -178,8 +178,9 @@
    wide, the card's header over the whole note, and "In the footnotes ↓" at
    its foot. Home loads none of the Read page's tools, so it draws the panel
    from the same tokens. Footnote a runs to some 600 words, so a note's words
-   scroll inside it, as a footnote taller than the window does: beside the
-   text it is never taller than the text, and under it about twelve lines. */
+   scroll inside it, as a footnote taller than the window does, and fade
+   where they are cut off (scroll-fade.js): beside the text it is never
+   taller than the text, and under it about twelve lines. */
 .home-notes {
   max-width: 296px;
   margin-top: var(--space-4);

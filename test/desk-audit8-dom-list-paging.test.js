@@ -60,7 +60,7 @@ test("five notes draw no button, and with no This verse to open every note is dr
 // through the part of its card below its own place, which desk.css reads
 // from --desk-note-slot; Edit is each note's own, at the end of its first
 // line. happy-dom lays nothing out, so the words' heights are given here.
-test("E151: Edit is each note's own, and a cut note knows its place and whether the hover's card holds it", async () => {
+test("E151: Edit is each note's own, and a cut note knows its place", async () => {
   const own = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "scrollHeight");
   Object.defineProperty(HTMLElement.prototype, "scrollHeight", {
     configurable: true,
@@ -82,9 +82,6 @@ test("E151: Edit is each note's own, and a cut note knows its place and whether 
       assert.match(slot, /^\d+(\.\d+)?px$/);
       assert.equal(slot, el.style.getPropertyValue("--desk-note-max"), "unflagged, its place is its cut box");
     }
-    const long = notes.filter((el) => el.classList.contains("desk-note--long"));
-    assert.equal(long.length, 1, "only the note taller than the hover's card");
-    assert.match(long[0].textContent, /very-long/);
   } finally {
     if (own) Object.defineProperty(HTMLElement.prototype, "scrollHeight", own);
     else delete HTMLElement.prototype.scrollHeight;

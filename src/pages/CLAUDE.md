@@ -144,7 +144,8 @@ the old page had them. Rules:
    goes by where the two are drawn): focus goes to the note, Escape there
    back to the letter. Under the text, without the script, or on a click
    that asks for a new tab, the letter is its link. A note's words scroll
-   inside it (a focusable region): beside the text a note is as tall as its
+   inside it (a focusable region), fading where they are cut off
+   (`src/styles/CLAUDE.md`, "What is cut off fades"): beside the text a note is as tall as its
    words and never taller than the text (`contain: size` on `.home-notes`),
    staying in sight while it is shorter, and under it about 12 lines.
    **As the window narrows, the passage and its note move as a pair, side

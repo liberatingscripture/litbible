@@ -91,6 +91,9 @@ From the root's project tree.
                      #   which holds the reader's line through a reflow;
                      #   tip, the one tooltip for icon-only controls
                      #   (setTip; hover and keyboard focus, never `title`);
+                     #   scroll-fade, what says where a box that scrolls is
+                     #   cut off, on every page (`src/styles/CLAUDE.md`,
+                     #   "What is cut off fades");
                      #   float-window, a window that stays open until
                      #   answered or closed (Study's windows, Back up and
                      #   the commands among them, and

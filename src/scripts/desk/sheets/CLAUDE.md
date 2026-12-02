@@ -146,7 +146,8 @@ only while its editor holds focus or has a menu or the form open
 bar hidden, and the button unable to take focus. Every command first sends
 `desk:rich-command`, which holds the part (`sheet-page-layout.js`), since
 `execCommand` sends no `beforeinput`; what the bar changes in itself lays
-nothing out (`onBar`). The sheet's row (Phase 11c) has a section of its
+nothing out, nor does a fade (`onBar`; `src/styles/CLAUDE.md`, "What is cut
+off fades"). The sheet's row (Phase 11c) has a section of its
 own, "The sheet's row"; where the rules below disagree with the page, the
 page holds.
 

@@ -46,6 +46,7 @@ const labelMessages = {
 
 const WIDTH = 440;
 const GAP = 8;
+const MIN_HEIGHT = 200;
 
 /** The open window's handle, or null. */
 let current = null;
@@ -69,15 +70,15 @@ export async function openManageLabels({ store, ctx, trigger = null, announce = 
   let latestRecords = [];
   let unsubscribe = () => {};
 
+  // Under what opened it and as tall as the room there, its labels scrolling
+  // inside it; from the window's top where that room is little.
   const place = (win) => {
     const at = trigger?.isConnected ? trigger.getBoundingClientRect() : null;
-    if (at) {
-      win.style.left = `${Math.max(GAP, Math.min(at.left, innerWidth - WIDTH - GAP))}px`;
-      win.style.top = `${at.bottom + GAP}px`;
-    } else {
-      win.style.left = `${Math.max(GAP, innerWidth - WIDTH - 16)}px`;
-      win.style.top = "16px";
-    }
+    const left = at ? at.left : innerWidth - WIDTH - 16;
+    const top = at && innerHeight - at.bottom - 2 * GAP >= MIN_HEIGHT ? at.bottom + GAP : 16;
+    win.style.left = `${Math.max(GAP, Math.min(left, innerWidth - WIDTH - GAP))}px`;
+    win.style.top = `${top}px`;
+    win.style.maxHeight = `${innerHeight - top - GAP}px`;
   };
 
   const win = createFloatWindow({
