@@ -1955,7 +1955,13 @@ and what follows holds for the panes, which are now the Scripture place.
   After that, the page reopens as the reader left it.
 - **The LIT tab is the reading page's text**: chapters read on ("A whole
   book"), footnotes float in the margin ("The reading page"), and Display
-  reaches it.
+  reaches it. **It reads on through the whole New Testament**, Matthew to
+  Revelation, where the Read page stays in its book (BVJ's decision of
+  2026-10-18, `STUDY-DESK.md`, "Phase 3a's answers," 5). Phase 9 had built
+  it for one book at a time, on a recommendation (Q214) that didn't say it
+  reversed that decision; BVJ asked “What happened to LIT pane being
+  continuous scroll of the whole NT?” and answered “yes” to having it back
+  (2026-12-01).
 - **Search is a tab.** On the Study Desk the header's magnifier, or "/",
   brings the Search tab forward or opens one in the pane marked green. The
   sidebar has no field of its own, so the page keeps one way in (audit U6).

@@ -1,9 +1,11 @@
 // src/lib/read-on.mjs
 //
-// A book read straight on (SITE-FEATHERBOA.md, "A whole book"): the pure
+// Text read straight on (SITE-FEATHERBOA.md, "A whole book"): the pure
 // pieces of reading on (src/scripts/read-on.js), whose two hosts are the
-// reading page and Study's LIT tab (src/scripts/desk/lit-pane.js). Both
-// scroll chapter after chapter, so both need the same answers: what comes next (a published
+// reading page, which reads on through its book, and Study's LIT tab
+// (src/scripts/desk/lit-pane.js), which reads on through the whole New
+// Testament. Both scroll chapter after chapter, so both need the same
+// answers: what comes next (a published
 // chapter, or a run of drafts as one entry), what a draft entry says, how a
 // fetched chapter's ids are renamed so two chapters on one page never share
 // one, which verse the reading line has reached, and how far through its
@@ -11,7 +13,7 @@
 // the desk's (test/desk-gate-imports.test.js). Pure and unit-tested
 // (test/desk-corpus.test.js, test/featherboa-continuous.test.js).
 
-import { BOOKS, bookKeyToLabel } from "../data/books.js";
+import { BOOKS, BOOK_ORDER, bookKeyToLabel } from "../data/books.js";
 import { VERSE_COUNTS } from "../data/verse-counts.js";
 
 /**
@@ -35,6 +37,22 @@ export function bookUnits(bookKey, drafts = []) {
     else units.push({ bookKey, chapters: [chapter], draft: true });
   }
   return units;
+}
+
+/**
+ * The whole New Testament in reading order, as units, Matthew to Revelation:
+ * what Study's LIT tab reads on through. A run of drafts never crosses a
+ * book, so each unit names one book.
+ *
+ * @param {Record<string, number[]>} draftsByBook each book's draft chapters
+ */
+export function corpusUnits(draftsByBook = {}) {
+  return BOOK_ORDER.flatMap((bookKey) => bookUnits(bookKey, draftsByBook[bookKey] ?? []));
+}
+
+/** Which unit holds a chapter, by its place in the list; -1 for none. */
+export function unitIndex(units, bookKey, chapter) {
+  return units.findIndex((u) => u.bookKey === bookKey && u.chapters.includes(chapter));
 }
 
 /** Whether a unit is a whole book of more than one chapter. */
@@ -69,16 +87,17 @@ export function draftGreekLink(u) {
 }
 
 /**
- * The unit after (or before) a chapter's in its book, or null at the book's
- * end (or start): the reading page reads on within a book, and its way on
- * leads to the next.
+ * The unit after (or before) a chapter's, or null at the end (or the start)
+ * of what is read through: one book on the reading page, whose way on leads
+ * to the next, and the New Testament in Study's LIT tab.
  *
- * @param {ReturnType<typeof bookUnits>} units one book's units
+ * @param {ReturnType<typeof bookUnits>} units
+ * @param {string} bookKey
  * @param {number} chapter
  * @param {1 | -1} step
  */
-export function unitBeside(units, chapter, step) {
-  const at = units.findIndex((u) => u.chapters.includes(chapter));
+export function unitBeside(units, bookKey, chapter, step) {
+  const at = unitIndex(units, bookKey, chapter);
   if (at < 0) return null;
   return units[at + step] ?? null;
 }

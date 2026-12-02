@@ -3757,8 +3757,8 @@ html[data-desk-workspace] .desk-page__notice {
 }
 
 /* Study's LIT tab (src/scripts/desk/lit-pane.js; SD-39): the Read page's
-   text, reading on through its book in the tab's own scroller, with the
-   Read page's size, spacing, column, and margin (SITE-FEATHERBOA.md, "Panes
+   text, reading on through the New Testament in the tab's own scroller, with
+   the Read page's size, spacing, column, and margin (SITE-FEATHERBOA.md, "Panes
    of tabs": "Display reaches it"). What reads on (a chapter's heading, a run
    of drafts, a chapter that didn't load) and a footnote in the margin are
    reading-page.css's, which the tab adds; the rest is here. */
@@ -3835,7 +3835,7 @@ html[data-desk-workspace] .desk-page__notice {
       calc(100% - var(--col-margin) - var(--reading-width))
     )
   );
-  /* Room below the book's end, so its last verses can reach the reading
+  /* Room below the text's end, so its last verses can reach the reading
      line. lit-pane.js sets --desk-lit-below to the part of the tab below
      that line. */
   padding-bottom: var(--desk-lit-below, 40vh);
@@ -3845,24 +3845,6 @@ html[data-desk-workspace] .desk-page__notice {
    its line; the rest keep reading-page.css's 32px above (WB-15). */
 .desk-lit:not([data-vn="off"]) :is(.desk-lit__before > .read-on__chapter:first-child, .desk-lit__before:empty + .desk-lit__after > .read-on__chapter:first-child) > .chapter-head {
   margin-top: var(--space-2);
-}
-
-/* The book's way on, as the Read page's foot has it (ChapterCtas.astro):
-   the next book's first chapter in Fraunces at the Heading size, at the
-   right. */
-.desk-lit .read-on__end {
-  display: flex;
-  justify-content: flex-end;
-  margin: var(--space-6) 0 var(--space-4);
-  font-family: var(--font-display);
-  font-size: calc(var(--size-heading) * var(--reading-scale, 1));
-  line-height: 1.3;
-}
-
-.desk-lit__on {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
 }
 
 /* What a LIT pane's text shows is the pane's own (E108; BVJ, 2026-11-12):
@@ -3899,8 +3881,8 @@ html[data-desk-workspace] .desk-page__notice {
    as one text, so a chapter's heading makes no break (E29; BVJ, 2026-11-05),
    as on the Read page (reading-page.css). It is hidden the way a hidden verse
    number is: its row adds no height, and the heading stays a heading, which
-   the book's way on focuses. With focus it shows over the start of its
-   chapter rather than pushing the text down. */
+   Try again focuses. With focus it shows over the start of its chapter
+   rather than pushing the text down. */
 .desk-lit[data-vn="off"] .read-on__chapter > .chapter-head {
   margin: 0;
 }

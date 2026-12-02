@@ -94,7 +94,7 @@ const EXEMPT = new Map([
   [".desk-panel__name|margin|calc(-1 * var(--ring-room))", "room for the name's focus ring, taken back so the name sits where it is drawn"],
   [".desk-panel__name|padding|var(--ring-room)", "room for the name's focus ring: the ring's width and offset"],
   ["ol.footnotes[data-desk-fn-pills]|padding-left|var(--desk-fn-indent, 0px)", "footnote-pills.js measures what the pills leave missing and indents the list by it"],
-  [".desk-lit__text|padding-bottom|var(--desk-lit-below, 40vh)", "room below the book's end for its last verses to reach the reading line, measured by lit-pane.js"],
+  [".desk-lit__text|padding-bottom|var(--desk-lit-below, 40vh)", "room below the text's end for its last verses to reach the reading line, measured by lit-pane.js"],
   [".desk-lit[data-vn=\"off\"] .chapter-paragraphs sup.vn:not(:focus-visible), .desk-lit[data-fn=\"off\"] .chapter-paragraphs sup.fn-ref:not(:focus-within)|margin|-1px", "visually hidden"],
   [".desk-lit[data-vn=\"off\"] .desk-lit__heading:not(:focus-within)|margin|-1px", "visually hidden"],
   [".collection-page__run > .collection-page__member + .collection-page__member|margin-top|-1px", "one hairline between two members, not two"],

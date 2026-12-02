@@ -1,4 +1,5 @@
-// Study's LIT tab reads on through its book (Featherboa's Phase 9b2; SD-39):
+// Study's LIT tab reads on through the New Testament (Featherboa's Phase 9b2;
+// SD-39; the whole of it since BVJ's “yes” to Q214, 2026-12-01):
 // src/scripts/desk/lit-pane.js as the host of read-on.js's `readOn`, driven
 // in a browser DOM laid out by test/helpers/lit-tab-layout.mjs. The next
 // chapter loads below as the reader nears the end, the one before only on a
@@ -6,9 +7,10 @@
 // sits close under a plain heading of its own (WB-15); the passage is told
 // only for the reader's own scrolling; a run of drafts is one entry whose line
 // opens its Greek beside (WB-29, WB-32), told once the reader stops on it
-// (BA64); a chapter that didn't load says so, with Try again; and the book's
-// end leads on to the next book in the tab. The Read page's reading on is
-// test/featherboa-continuous.test.js's, which this work left unchanged.
+// (BA64); a chapter that didn't load says so, with Try again; one book reads
+// on into the next, either way; and past 40 chapters, those far from the
+// window aren't drawn (DK-15). The Read page's reading on, which stays in its
+// book, is test/featherboa-continuous.test.js's.
 //
 // Chapter pages are fetched, so `fetch` is stubbed: each request waits until
 // the test answers it. chapter-page.js keeps what it fetched for the run, so
@@ -184,7 +186,7 @@ test("a run of drafts is one entry whose line opens its Greek beside (WB-29, WB-
   const t = litTab(at("luke", 22), { luke: [23, 24] });
   await until(() => asked("/luke-22"), "Luke 22");
   answer("/luke-22");
-  await until(() => t.headings().length === 2 && t.$(".read-on__end a"), "the run of drafts, and the book's end");
+  await until(() => asked("/john-1"), "John 1, past the run of drafts");
   assert.deepEqual(t.headings(), ["Luke 22", "Luke 23–24"]);
   const run = t.$(".desk-lit__chapter--draft");
   assert.ok(run, "the run is the tab's draft entry");
@@ -210,18 +212,26 @@ test("a run of drafts is one entry whose line opens its Greek beside (WB-29, WB-
   assert.ok(!t.told.some((p) => p.chapter === 23), "not while the reader is moving");
   await settle(350);
   assert.deepEqual(plain(t.told.at(-1)), at("luke", 23));
-  await readerScrolls(t, 290);
+  await readerScrolls(t, 270);
   await settle(350);
   assert.deepEqual(plain(t.told.at(-1)), at("luke", 24));
 
-  // Luke's end leads on to John's first chapter.
-  const on = t.$(".read-on__end a");
-  assert.equal(on.textContent, "John 1");
-  assert.equal(on.getAttribute("aria-label"), "Go to John 1");
+  // Luke's end reads on into John: no link between, and the place and the
+  // bar follow the reader into it.
+  answer("/john-1");
+  await until(() => t.chapter("john 1"), "John 1 below Luke");
+  assert.deepEqual(t.headings().slice(0, 3), ["Luke 22", "Luke 23–24", "John 1"]);
+  assert.equal(t.$(".read-on__end"), null, "no way on is drawn: the text goes on");
+  const john = t.chapter("john 1");
+  assert.equal(john.dataset.book, "john");
+  assert.equal(john.querySelector(".read-on__heading").id, `${t.id}-john-1-heading`, "its ids name its own book");
+  await readerScrolls(t, 400);
+  assert.deepEqual(plain(t.told.at(-1)), at("john", 1, 2));
+  assert.equal(t.field.value, "John 1:2");
   t.done();
 });
 
-test("a chapter that didn't load says so with Try again, and the book's end leads on in the tab", async () => {
+test("a chapter that didn't load says so with Try again, and nothing loads past it", async () => {
   const t = litTab(at("mark", 1));
   await until(() => asked("/mark-1"), "Mark 1");
   answer("/mark-1");
@@ -241,25 +251,109 @@ test("a chapter that didn't load says so with Try again, and the book's end lead
   assert.equal(t.$(".desk-lit__chapter--failed"), null, "the failure is gone");
   assert.equal(document.activeElement?.id, `${t.id}-mark-2-heading`, "focus on the chapter it brought");
   t.done();
+});
 
-  // A book of one chapter: its end is the next book's first, which the tab
-  // goes to itself, telling where it went, with focus on its heading.
-  const jude = litTab(at("jude", 1));
+test("one book reads on into the next, down and up, and a move to a chapter beside what is loaded keeps it (Q214; BVJ, 2026-12-01)", async () => {
+  // A book of one chapter: the next book's first comes below it.
+  const t = litTab(at("jude", 1));
   await until(() => asked("/jude-1"), "Jude 1");
   answer("/jude-1");
-  await until(() => jude.$(".read-on__end a"), "Jude's end");
-  const on = jude.$(".read-on__end a");
-  assert.equal(on.textContent, "Revelation 1");
-  assert.equal(on.getAttribute("href"), "/revelation-1/");
-  assert.equal(click(on, { metaKey: true }), true, "a modified click opens its page in a new tab");
-  assert.equal(click(on), false);
-  await until(() => asked("/revelation-1"), "Revelation 1");
+  await until(() => asked("/revelation-1"), "Revelation 1, as the reader nears Jude's end");
   answer("/revelation-1");
-  await until(() => jude.chapter("revelation 1"), "Revelation 1 in the tab");
-  assert.deepEqual(jude.headings().slice(0, 1), ["Revelation 1"]);
-  assert.equal(jude.chapter("jude 1"), null, "Jude went with its book");
-  assert.deepEqual(plain(jude.told.at(-1)), at("revelation", 1));
-  assert.equal(jude.field.value, "Revelation 1");
-  assert.equal(document.activeElement?.id, `${jude.id}-revelation-1-heading`);
-  jude.done();
+  await until(() => t.chapter("revelation 1"), "Revelation 1 below Jude");
+  assert.deepEqual(t.headings().slice(0, 2), ["Jude 1", "Revelation 1"]);
+  assert.equal(t.told.length, 0, "nothing told until the reader scrolls");
+
+  // Scrolling up from a book's start brings the book before's last chapter,
+  // the line being read held.
+  const jude = () => t.chapter("jude 1").querySelector(".read-on__heading").getBoundingClientRect().top;
+  const was = jude();
+  t.scroller.dispatchEvent(new window.WheelEvent("wheel", { deltaY: -120, bubbles: true }));
+  await until(() => asked("/3john-1"), "3 John, on the scroll up");
+  answer("/3john-1");
+  await until(() => t.headings()[0] === "3 John 1", "3 John above");
+  assert.equal(jude(), was, "Jude is where it was in the tab");
+
+  // ‹ › cross books as ever, and the chapter they go to is on the page.
+  assert.equal(t.pane.step(-1), true);
+  await settle(20);
+  assert.equal(t.field.value, "3 John 1");
+  assert.deepEqual(plain(t.told.at(-1)), at("3john", 1));
+  assert.ok(t.chapter("jude 1") && t.chapter("revelation 1"), "what was loaded stays");
+
+  // The chapter just past either end is loaded beside it.
+  const go = t.pane.goTo(at("2john", 1));
+  await until(() => asked("/2john-1"), "2 John 1");
+  answer("/2john-1");
+  await go;
+  assert.deepEqual(t.headings().slice(0, 3), ["2 John 1", "3 John 1", "Jude 1"]);
+  assert.equal(t.field.value, "2 John 1");
+
+  // Anywhere else starts again at its chapter.
+  const far = t.pane.goTo(at("philemon", 1));
+  await until(() => asked("/philemon-1"), "Philemon 1");
+  answer("/philemon-1");
+  await far;
+  assert.equal(t.headings()[0], "Philemon 1");
+  assert.equal(t.chapter("jude 1"), null, "the old place is gone");
+  t.done();
+
+  // Revelation's end is the text's: nothing follows it.
+  const end = litTab(at("revelation", 22));
+  await until(() => asked("/revelation-22"), "Revelation 22");
+  answer("/revelation-22");
+  await until(() => end.chapter("revelation 22"), "Revelation 22");
+  await settle(50);
+  assert.deepEqual(end.headings(), ["Revelation 22"]);
+  assert.equal(end.$(".read-on__end"), null);
+  end.done();
+});
+
+test("past 40 chapters, those far from the window aren't drawn and keep their height; near again, they are (DK-15)", async () => {
+  const t = litTab(at("matthew", 1));
+  const entries = () => t.pane.el.querySelectorAll(".desk-lit__text article").length;
+  const drawn = (key) => t.chapter(key).querySelector(".chapter-paragraphs").style.display !== "none";
+  const top = (key) => t.chapter(key).getBoundingClientRect().top;
+  await until(() => asked("/matthew-1"), "Matthew 1");
+  // The reader reads on past 40 chapters, Matthew's 28 and Mark's and on.
+  for (let i = 0; i < 200 && entries() < 46; i++) {
+    for (const path of pending.keys()) answer(path);
+    await readerScrolls(t, entries() * 180);
+  }
+  assert.ok(entries() >= 46, `read on to ${entries()} chapters`);
+  assert.ok(t.chapter("luke 1"), "through Matthew and Mark into Luke");
+  await scrollBy(t, 46 * 180);
+  assert.equal(drawn("matthew 1"), false, "Matthew 1 is far above: not drawn");
+  assert.equal(t.chapter("matthew 1").style.height, "180px", "it keeps its height");
+  assert.equal(t.chapter("matthew 1").querySelector(".read-on__heading").textContent, "Matthew 1", "and its heading");
+  assert.equal(t.chapter("matthew 1").querySelectorAll("[data-verse]").length, 3, "its words stay in the page for marks and anchors");
+  assert.equal(drawn("luke 1"), true, "what is near is drawn");
+  assert.equal(top("luke 1"), 44 * 180 - t.scroller.scrollTop, "nothing moved");
+
+  // Back up at once, as a dragged scrollbar goes: the chapter at the line is
+  // drawn before its verse is read.
+  await readerScrolls(t, 10 * 180 + 60);
+  assert.equal(drawn("matthew 11"), true);
+  assert.equal(drawn("matthew 1"), false, "still more than two heights off");
+  assert.deepEqual(plain(t.told.at(-1)), at("matthew", 11, 2));
+  assert.equal(drawn("luke 1"), false, "and Luke is far now");
+
+  // Sent to one that isn't drawn, the tab draws it and lands on its verse.
+  await t.pane.goTo(at("matthew", 1, 3));
+  await settle(20);
+  assert.equal(drawn("matthew 1"), true);
+  assert.equal(t.chapter("matthew 1").style.height, "");
+  assert.equal(t.chapter("matthew 1").querySelector('[data-verse="3"]').getBoundingClientRect().top, 40 - 8, "verse 3 starts 8px above the line");
+
+  // A chapter the reader is at work in stays drawn however far the tab goes.
+  const number = t.chapter("matthew 1").querySelector("sup.vn");
+  number.tabIndex = 0;
+  number.focus();
+  await scrollBy(t, 46 * 180);
+  assert.equal(drawn("matthew 1"), true, "focus is in it");
+  assert.equal(drawn("matthew 2"), false);
+  number.blur();
+  await scrollBy(t, 46 * 180 - 1);
+  assert.equal(drawn("matthew 1"), false);
+  t.done();
 });

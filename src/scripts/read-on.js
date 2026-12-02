@@ -4,10 +4,11 @@
 // WB-12): a published chapter's page loads the next chapter below as the
 // reader nears its end, and the one before above when they scroll up, so a
 // book reads straight through on one page. Study's LIT tab reads on the same
-// way, in a scroller of its own (SD-39; desk/lit-pane.js): `readOn` below is
-// the reading on itself, given a host that says where the chapters go and
-// what scrolls, and `startReadingOn` is the page's host. The desk imports
-// this file; it imports nothing of the desk's (test/desk-gate-imports.test.js).
+// way, in a scroller of its own and through the whole New Testament (SD-39;
+// desk/lit-pane.js): `readOn` below is the reading on itself, given a host
+// that says what is read through, where the chapters go, and what scrolls,
+// and `startReadingOn` is the page's host. The desk imports this file; it
+// imports nothing of the desk's (test/desk-gate-imports.test.js).
 //
 // - Each chapter comes from its own built page, fetched once and parsed,
 //   never run: its text, its Go deeper section and its footnotes, every id
@@ -59,6 +60,7 @@ import {
   readOnPrefix,
   unitBeside,
   unitHeading,
+  unitIndex,
 } from "../lib/read-on.mjs";
 import { printPageCssFor } from "../lib/print-head.mjs";
 import { attachChapter } from "./chapter-tools.js";
@@ -97,59 +99,63 @@ const plainClick = (e) => e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shift
 const firstTop = (el) => (el.getClientRects()[0] ?? el.getBoundingClientRect()).top;
 
 /**
- * Reading on through one book, wherever it runs: the page's own chapter
- * (`startReadingOn`, below) or a scroller of its own (Study's LIT tab,
- * desk/lit-pane.js). The chapters around the first are entries, each an
- * `article.read-on__chapter`, loaded below as the reader nears the last one's
- * end and above only on a scroll up near the top (a wheel or a finger drawn
- * down, ↑, Page Up, Home, Shift+Space), with the reader's line held when one
- * comes in above. Where the window is assumed, the host says instead:
+ * Reading on, wherever it runs: through its book from the page's own chapter
+ * (`startReadingOn`, below), or through the New Testament in a scroller of
+ * its own (Study's LIT tab, desk/lit-pane.js). The chapters around the first
+ * are entries, each an `article.read-on__chapter`, loaded below as the reader
+ * nears the last one's end and above only on a scroll up near the top (a
+ * wheel or a finger drawn down, ↑, Page Up, Home, Shift+Space), with the
+ * reader's line held when one comes in above. A chapter is named by its book
+ * and its number throughout. Where the window is assumed, the host says
+ * instead:
  *
- * - `book`, `units` (bookUnits), and `before` and `after`, the boxes entries
- *   go into above and below the first. `first` is an entry already on the
- *   page (the page's own chapter); without one, the unit holding `start` is
- *   the first `load(1)` brings.
+ * - `units`, what is read through (bookUnits or corpusUnits), and `before`
+ *   and `after`, the boxes entries go into above and below the first. `first`
+ *   is an entry already on the page (the page's own chapter); without one,
+ *   the unit holding `start` (a passage) is the first `load(1)` brings.
  * - `parts(unit)`: a published chapter's parts, `{ words, intro?, deeper?,
  *   notes?, lens?, title? }`, ready to be put in, or null where it has no
  *   text (a stale list of drafts); a rejection makes a "Try again" entry.
- *   `prefix(n)` names its ids, and `heading` is its heading's tag.
+ *   `prefix(book, n)` names its ids, and `heading` is its heading's tag.
  * - `dress(entry)` marks an entry as the host's before it goes in;
  *   `attach(entry)` gives it the tools once it is in; `draftLine(unit)` is a
- *   draft's line about its Greek; `failedHref(n)` a failed one's heading link.
+ *   draft's line about its Greek; `failedHref(book, n)` a failed one's
+ *   heading link.
  * - `view`: the reading line (`line()`, in the window's coordinates), what
  *   scrolls (`top()`, `height()`, `y()`), a scroll by (`by(dy)`), and
  *   bringing an element to the top (`reveal(el)`). `listen` hears the
  *   reader's scrolling, wheel, touches, and keys; `holding()` says a scroll is
  *   the host's own, not the reader's.
- * - `end()`: the book's way on, after its last chapter. `onLook(where,
- *   changed)` hears where the reader is at each look (`where()`), and
- *   whether the entry changed; `onAbove()` an entry put in above;
- *   `unreachable(n)` a chapter `goTo` couldn't load.
+ * - `end()`: the way on after the last chapter. `prepare()` runs before each
+ *   look the scrolling brings (the LIT tab draws again what is near), and
+ *   `onLook(where, changed)` hears where the reader is at each (`where()`),
+ *   and whether the entry changed; `onAbove()` an entry put in above;
+ *   `unreachable(book, n)` a chapter `goTo` couldn't load.
  */
 export function readOn({
-  book,
   units,
   before,
   after,
   first = null,
   start = null,
   parts,
-  prefix = (n) => readOnPrefix(book, n),
+  prefix = readOnPrefix,
   heading = "h2",
   dress = null,
   attach = null,
   draftLine = null,
-  failedHref = (n) => `/${book}-${n}/`,
+  failedHref = (bookKey, n) => `/${bookKey}-${n}/`,
   titleTail = "",
   view,
   listen,
   holding = () => false,
   end = null,
+  prepare = null,
   onLook = null,
   onAbove = null,
   unreachable = null,
 }) {
-  const unitOf = (n) => units.find((u) => u.chapters.includes(n)) ?? null;
+  const unitOf = (bookKey, n) => units[unitIndex(units, bookKey, n)] ?? null;
   /** @type {Array<{ kind: string, unit: object, chapter: number, parts: Element[], text: Element | null, heading: Element | null, title: string, lens?: object | null }>} */
   const entries = first ? [first] : [];
   let current = first;
@@ -158,7 +164,12 @@ export function readOn({
 
   const topOf = (entry) => entry.parts[0].getBoundingClientRect().top;
   const bottomOf = (entry) => entry.parts.at(-1).getBoundingClientRect().bottom;
-  const entryFor = (n) => entries.find((e) => e.unit.chapters.includes(n)) ?? null;
+  const entryFor = (bookKey, n) => entries.find((e) => e.unit.bookKey === bookKey && e.unit.chapters.includes(n)) ?? null;
+  /** The unit just past either end of what is on the page, or null. */
+  const beyond = (dir) => {
+    const edge = (dir > 0 ? entries.at(-1) : entries[0])?.unit;
+    return edge ? unitBeside(units, edge.bookKey, dir > 0 ? edge.chapters.at(-1) : edge.chapters[0], dir) : null;
+  };
 
   /* ── Building an entry ───────────────────────────────────────────── */
 
@@ -173,9 +184,9 @@ export function readOn({
 
   function article(unit, modifier) {
     const n = unit.chapters[0];
-    const pre = prefix(n);
+    const pre = prefix(unit.bookKey, n);
     const box = make("article", `read-on__chapter${modifier ? ` read-on__chapter--${modifier}` : ""}`);
-    box.dataset.book = book;
+    box.dataset.book = unit.bookKey;
     box.dataset.chapter = String(n);
     box.setAttribute("aria-labelledby", `${pre}heading`);
     const { row, heading: h } = headRow(pre);
@@ -199,7 +210,7 @@ export function readOn({
       const a = make("a", "kit-btn kit-btn--plain", "Go deeper");
       a.href = `#${pre}go-deeper-title`;
       a.dataset.goDeeper = "";
-      a.dataset.book = book;
+      a.dataset.book = unit.bookKey;
       a.dataset.chapter = String(n);
       go.append(a);
       row.append(go);
@@ -226,7 +237,7 @@ export function readOn({
   /** A chapter that didn't load: its heading links to its page, and Try again fetches it again. */
   function failedEntry(unit, dir) {
     const { box, heading: h, n } = article(unit, "failed");
-    const href = failedHref?.(n) ?? null;
+    const href = failedHref?.(unit.bookKey, n) ?? null;
     if (href) {
       const link = make("a", "kit-inline", unitHeading(unit));
       link.href = href;
@@ -245,7 +256,7 @@ export function readOn({
       box.remove();
       hold?.();
       stalled[dir] = false;
-      load(dir).then(() => entryFor(n)?.heading?.focus({ preventScroll: true }));
+      load(dir).then(() => entryFor(unit.bookKey, n)?.heading?.focus({ preventScroll: true }));
     });
     dress?.(entry);
     return entry;
@@ -274,7 +285,7 @@ export function readOn({
     };
   }
 
-  /** The book's way on, after its last chapter, once that has loaded. */
+  /** The way on after the last chapter, once that has loaded. */
   function placeEnd() {
     if (endBlock || !end) return;
     const node = end();
@@ -293,11 +304,10 @@ export function readOn({
     if (dead) return Promise.resolve();
     if (busy[dir]) return busy[dir];
     if (stalled[dir]) return Promise.resolve();
-    const edge = dir > 0 ? entries.at(-1) : entries[0];
-    if (!edge && dir < 0) return Promise.resolve();
-    const unit = edge ? unitBeside(units, dir > 0 ? edge.unit.chapters.at(-1) : edge.unit.chapters[0], dir) : unitOf(start);
+    if (!entries.length && dir < 0) return Promise.resolve();
+    const unit = entries.length ? beyond(dir) : unitOf(start?.bookKey, start?.chapter);
     if (!unit) {
-      if (dir > 0 && edge) placeEnd();
+      if (dir > 0 && entries.length) placeEnd();
       return Promise.resolve();
     }
     const job = (async () => {
@@ -315,7 +325,7 @@ export function readOn({
         after.insertBefore(entry.parts[0], endBlock);
         entries.push(entry);
         attach?.(entry);
-        if (!unitBeside(units, unit.chapters.at(-1), 1) && entry.kind !== "failed") placeEnd();
+        if (!beyond(1) && entry.kind !== "failed") placeEnd();
       } else {
         const hold = lineHold();
         before.prepend(entry.parts[0]);
@@ -412,7 +422,8 @@ export function readOn({
     // reader's: near the top it would read as a scroll up and load the
     // chapter above unasked (Q107).
     const up = y < lastY && !holding();
-    lastY = y;
+    prepare?.();
+    lastY = view.y();
     look();
     nearing(up);
   }
@@ -457,25 +468,26 @@ export function readOn({
 
   /* ── Going to a chapter ──────────────────────────────────────────── */
 
-  /** Load what lies between the entries and chapter `n` of the book, and `n`: its entry, or null. */
-  async function reach(n) {
-    let entry = entryFor(n);
-    const dir = n > (current?.chapter ?? n) ? 1 : -1;
+  /** Load what lies between the entries and a chapter, and the chapter: its entry, or null. */
+  async function reach(bookKey, n) {
+    let entry = entryFor(bookKey, n);
+    const from = (current ?? entries[0])?.unit;
+    const dir = from && unitIndex(units, bookKey, n) > unitIndex(units, from.bookKey, from.chapters[0]) ? 1 : -1;
     while (!entry && !dead) {
       const count = entries.length;
       await load(dir);
-      entry = entryFor(n);
+      entry = entryFor(bookKey, n);
       if (entries.length === count) break;
     }
     return dead ? null : entry;
   }
 
-  /** Go to the start of chapter `n` in this book, loading it (and what lies between) first; focus goes to its heading. */
-  async function goTo(n, { focus = true } = {}) {
-    const entry = await reach(n);
+  /** Go to a chapter's start, loading it (and what lies between) first; focus goes to its heading. */
+  async function goTo(bookKey, n, { focus = true } = {}) {
+    const entry = await reach(bookKey, n);
     if (dead) return null;
     if (!entry || entry.kind === "failed") {
-      unreachable?.(n);
+      unreachable?.(bookKey, n);
       return null;
     }
     view.reveal(entry.parts[0]);
@@ -489,7 +501,6 @@ export function readOn({
   }
 
   return {
-    book,
     entries,
     entryFor,
     load,
@@ -505,11 +516,12 @@ export function readOn({
     still: () => {
       lastY = view.y();
     },
-    /** Whether chapter `n` is the unit just past either end (a step away). */
-    nextTo: (n) => {
-      const unit = unitOf(n);
-      if (!unit || !entries.length) return false;
-      return unit === unitBeside(units, entries.at(-1).unit.chapters.at(-1), 1) || unit === unitBeside(units, entries[0].unit.chapters[0], -1);
+    /** For a change the host makes above the reader's line: call it, change, then call what it returned. */
+    hold: lineHold,
+    /** Whether a chapter is in the unit just past either end (a step away). */
+    nextTo: (bookKey, n) => {
+      const unit = unitOf(bookKey, n);
+      return Boolean(unit) && (unit === beyond(1) || unit === beyond(-1));
     },
     destroy() {
       dead = true;
@@ -558,7 +570,7 @@ export function startReadingOn(root) {
   head.setAttribute("data-read-on-page", "");
   root.setAttribute("data-read-on-page", "");
   html.setAttribute("data-read-on", "");
-  if (unitBeside(units, data.chapter, 1)) html.setAttribute("data-read-on-more", "");
+  if (unitBeside(units, book, data.chapter, 1)) html.setAttribute("data-read-on-more", "");
 
   /* ── Fetching a chapter's page ───────────────────────────────────── */
 
@@ -704,7 +716,6 @@ export function startReadingOn(root) {
   }
 
   const reading = readOn({
-    book,
     units,
     before,
     after,
@@ -732,7 +743,7 @@ export function startReadingOn(root) {
     },
     // Before the hold measures: it may grow the page's own heading.
     onAbove: () => html.setAttribute("data-read-on-above", ""),
-    unreachable: (n) => window.location.assign(`/${book}-${n}/`),
+    unreachable: (bookKey, n) => window.location.assign(`/${bookKey}-${n}/`),
   });
   window.addEventListener("resize", reading.schedule, { passive: true });
 
@@ -760,7 +771,7 @@ export function startReadingOn(root) {
       const n = chapterIn(turn.getAttribute("href"));
       if (!n) return;
       e.preventDefault();
-      reading.goTo(n);
+      reading.goTo(book, n);
       return;
     }
 
@@ -862,7 +873,7 @@ export function startReadingOn(root) {
     reading.still();
     reading.look();
     reading.nearing(false);
-    const next = unitBeside(units, data.chapter, 1);
+    const next = unitBeside(units, book, data.chapter, 1);
     if (next && !next.draft) fetchPage(next.chapters[0]).catch(() => {});
   });
 

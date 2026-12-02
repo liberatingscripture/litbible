@@ -1079,12 +1079,12 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        footnote's verse, or scrolling the Greek move the LIT tab they follow.
        With no LIT tab open they share the place among themselves (BVJ,
        2026-10-19, option A); a pinned tab keeps its own in `pin.at`.
-     - **A LIT tab reads on through its book as the Read page does**
-       (SD-39): `readOn` (`src/scripts/read-on.js`) with the tab as its host
-       (`src/scripts/CLAUDE.md`, "Reading on through a book"). A passage in
-       another book starts it again there; a book stays drawn whole (28
-       chapters at most). Its text is the page's with
-       every id prefixed by tab and chapter (`litPrefix`, `prepareLitBlocks`),
+     - **A LIT tab reads on as the Read page does, through the whole New
+       Testament** (SD-39, Q214): `readOn` (`src/scripts/read-on.js`) with
+       the tab as its host (`src/scripts/CLAUDE.md`, "Reading on through a
+       book"). A passage neither loaded nor next starts it again; past 40
+       chapters far ones aren't drawn (DK-15): `draw` one before measuring
+       in it. Its text is the page's with every id prefixed by tab and chapter (`litPrefix`, `prepareLitBlocks`),
        which `test/desk-anchor-dom.test.js` sweeps as a third view; **a new
        render-time change to the chapter text must pass that sweep too.** A
        new size is held at the line (BA54); the room below the text is the
@@ -1101,7 +1101,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        a jump landed wrong (`src/styles/CLAUDE.md`, "The Display tray," the
        bullet on text size and verse numbers, its rule 4).
        **A run of drafts' "Read its Greek" shows the Greek tab beside**
-       (WB-32), and the book's way on moves the tab; both are real links.
+       (WB-32), a real link.
        **Its own lines in More** (SD-11; `moreLines`): View, E108's
        four switches (numbers, footnote letters, key terms, highlights;
        `viewGroup`, `lit-show.js`), "Open on its page" (E35: the chapter's

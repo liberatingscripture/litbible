@@ -679,14 +679,15 @@ test("Go deeper goes to the chapter's own section, or asks the Notebook where th
 
 test("the chapter beside one is the next unit in its book: a run of drafts is one step, and a book's ends have none", () => {
   const units = bookUnits("luke", [23, 24]);
-  assert.deepEqual(unitBeside(units, 21, 1)?.chapters, [22]);
-  assert.deepEqual(unitBeside(units, 22, 1)?.chapters, [23, 24]);
-  assert.equal(unitBeside(units, 22, 1)?.draft, true);
-  assert.equal(unitBeside(units, 24, 1), null, "the book's end: its way on is a link (WB-10)");
-  assert.deepEqual(unitBeside(units, 24, -1)?.chapters, [22]);
-  assert.deepEqual(unitBeside(units, 23, -1)?.chapters, [22]);
-  assert.equal(unitBeside(units, 1, -1), null);
-  assert.equal(unitBeside(units, 30, 1), null, "a chapter the book hasn't got");
+  assert.deepEqual(unitBeside(units, "luke", 21, 1)?.chapters, [22]);
+  assert.deepEqual(unitBeside(units, "luke", 22, 1)?.chapters, [23, 24]);
+  assert.equal(unitBeside(units, "luke", 22, 1)?.draft, true);
+  assert.equal(unitBeside(units, "luke", 24, 1), null, "the book's end: its way on is a link (WB-10)");
+  assert.deepEqual(unitBeside(units, "luke", 24, -1)?.chapters, [22]);
+  assert.deepEqual(unitBeside(units, "luke", 23, -1)?.chapters, [22]);
+  assert.equal(unitBeside(units, "luke", 1, -1), null);
+  assert.equal(unitBeside(units, "luke", 30, 1), null, "a chapter the book hasn't got");
+  assert.equal(unitBeside(units, "john", 1, 1), null, "a chapter of another book");
 });
 
 test("a draft's entry links its Greek in Study, worded for one chapter, a run, or a whole book", () => {

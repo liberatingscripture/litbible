@@ -20,9 +20,9 @@
                      #   chapter-nav.mjs + chapter-nav-data.mjs (the one
                      #   Previous/Next rule, which steps over drafts and,
                      #   from a chapter, intros, and its build shell),
-                     #   read-on.mjs (reading on through a book, for a
-                     #   chapter's page and the LIT pane alike: the book's
-                     #   units with a run of drafts as one, prefixed ids,
+                     #   read-on.mjs (reading on, through a book for a
+                     #   chapter's page and the New Testament for the LIT
+                     #   tab: units with a run of drafts as one, prefixed ids,
                      #   the verse at the reading line, the progress line's
                      #   share; src/scripts/CLAUDE.md, "Reading on through a
                      #   book"), passage-picker.mjs (the passage

@@ -12,7 +12,8 @@ From the root's project tree.
 ```
   scripts/           # CLIENT-side vanilla JS (chapter-tools; read-on, a
                      #   chapter's page reading on through its book (its
-                     #   `readOn`, with Study's LIT tab as a second host),
+                     #   `readOn`, with Study's LIT tab, which reads on
+                     #   through the New Testament, as a second host),
                      #   and read-view-redirect, Read View's old addresses;
                      #   read-crossfade, which keeps the crossfade between
                      #   /read and a chapter to those two (Q291;
@@ -882,15 +883,21 @@ notice there or nowhere.
   `show-this-chapter` with its book and chapter, which opens This verse at
   "This chapter" of that chapter, a chapter read on into included. Without
   JavaScript a page is one chapter with the way on at its foot.
-  **The reading on itself is `readOn`, given a host** (SD-39): where the
-  entries go (`before`, `after`), what scrolls and where its reading line
-  is (`view`, `listen`), how an entry is dressed and given its tools
-  (`dress`, `attach`), a draft's line, a failed chapter's link, and the
-  book's end. `startReadingOn` is the page's host and Study's LIT tab is
-  another (`desk/lit-pane.js`, its own scroller, the tab's id in every id),
-  so a rule of reading on (when a chapter loads, the line held, a run of
-  drafts, Try again) changes in `readOn` once; what is the page's alone
-  (the address, the title, the print, `lit:read-on`) stays in its host.
+  **The reading on itself is `readOn`, given a host** (SD-39): what is read
+  through (`units`), where the entries go (`before`, `after`), what scrolls
+  and where its reading line is (`view`, `listen`), how an entry is dressed
+  and given its tools (`dress`, `attach`), a draft's line, a failed
+  chapter's link, and the way on at the end. `startReadingOn` is the page's
+  host, for one book (`bookUnits`), and Study's LIT tab is another
+  (`desk/lit-pane.js`), **for the whole New Testament** (`corpusUnits`;
+  Q214), in its own scroller and with the tab's id in every id. A chapter is
+  named by its book and number everywhere in `readOn`, never by number
+  alone. Past 40 chapters the tab stops drawing the ones three tab heights
+  away (`balance`, run by `prepare` before each look; `hold` keeps the line
+  through it). So a rule of reading on (when a chapter loads, the line held,
+  a run of drafts, Try again) changes in `readOn` once; what is the page's
+  alone (the address, the title, the print, `lit:read-on`) stays in its
+  host.
   `test/featherboa-continuous.test.js` runs the page and
   `test/desk-lit-read-on-dom.test.js` the tab.
 - **Keyboard shortcuts** (`src/scripts/keyboard-shortcuts.js`, audit U4, owner

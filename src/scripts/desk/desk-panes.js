@@ -13,8 +13,8 @@
 //   holding the chapter's Go deeper (D9, "Phase 3a's answers", 3) (3d);
 // - Greek is tab-greek.js (3d);
 // - the LIT text is lit-pane.js, the reading page's text reading on through
-//   its book (SD-39), its previous and next chapter at the end of its pane's
-//   row (study-tabs.js);
+//   the New Testament (SD-39), its previous and next chapter at the end of
+//   its pane's row (study-tabs.js);
 // - Footnotes is footnotes-view.js, the chapter's notes with the reader's
 //   verse marked (X11; 3e), and a note "In the footnotes →" asks for
 //   (`showNote`);

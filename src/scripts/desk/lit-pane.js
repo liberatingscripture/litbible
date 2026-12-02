@@ -1,8 +1,11 @@
 // src/scripts/desk/lit-pane.js
 //
 // Study's LIT tab (SITE-FEATHERBOA.md, "Panes of tabs": "The LIT tab is the
-// reading page's text"; SD-39): a chapter that reads on through its book, as
-// a chapter's page does, in a scroller of its own.
+// reading page's text"; SD-39): a chapter that reads on, as a chapter's page
+// does, in a scroller of its own, and through the whole New Testament, Matthew
+// to Revelation, where the page reads on through one book (BVJ, 2026-10-18,
+// STUDY-DESK.md, "Phase 3a's answers," 5; kept by BVJ's “yes,” 2026-12-01,
+// SITE-FEATHERBOA-BUILD.md, Q214).
 //
 // - **The Read page's reading on, not a copy**: `readOn` (src/scripts/read-on.js)
 //   with this tab as its host. The tab's scroller is what scrolls and hears
@@ -13,9 +16,12 @@
 //   chapters there is only the next one's heading, set close (WB-15); a run
 //   of drafts is one entry, "Luke 23–24," whose line opens its Greek beside
 //   (WB-29, WB-32: `onGreek`); a chapter that didn't load says so, with Try
-//   again. The book's end has the way on to the next book. A passage in
-//   another book, or one not next to what is loaded, starts the reading on
-//   again at its chapter.
+//   again. A book's last chapter is followed by the next book's first, as any
+//   chapter is by the next. A passage that isn't on the page or next to it
+//   starts the reading on again at its chapter.
+// - **Past 40 chapters, those far from the window aren't drawn** (DK-15;
+//   `balance`): their words stay in the page, so marks and anchors read them
+//   as before, and each keeps the height it had.
 // - **Each chapter is the page's text**, fetched from its built page
 //   (chapter-page.js) with every id prefixed by tab and chapter
 //   (src/lib/read-on.mjs), so a mark's anchor is measured against the same
@@ -57,12 +63,11 @@
 //   last read. The arrows, the reader's scrolling and every other move only
 //   end a run of jumps.
 
-import { bookUnits, draftGreekLink, indexAtLine, litPrefix } from "../../lib/read-on.mjs";
+import { corpusUnits, draftGreekLink, indexAtLine, litPrefix } from "../../lib/read-on.mjs";
 import { markList } from "../../lib/desk-lit-marks.mjs";
 import { checkPassage, passageLabel, sameChapter, stepChapter } from "../../lib/desk-passage.mjs";
 import { pageAnchorText } from "../../lib/desk-anchor-dom.mjs";
-import { iconNode } from "../../lib/icons.mjs";
-import { BOOKS, bookKeyToLabel } from "../../data/books.js";
+import { bookKeyToLabel } from "../../data/books.js";
 import { attachVerseTools } from "../chapter-tools.js";
 import { closePanel, currentPanel } from "../lit-panel.js";
 import { openFootnote } from "../margin-footnote.js";
@@ -89,6 +94,17 @@ import { make } from "./dom.js";
 const LINE = 0.1;
 /** How long the reading line rests in a run of drafts before its chapter is told, in ms. */
 const STUB_SETTLE = 300;
+/**
+ * Past this many entries on the page, those far from the window stop being
+ * drawn (DK-15). Measured 2026-11-04 on Study's page as it was: laying the
+ * page out again after a new width took 33 ms with 11 chapters, 136 ms with
+ * 61, and about 520 ms with all 211, and scrolling ran at 42 ms a frame
+ * against 7 with only a few drawn.
+ */
+const PARK_AFTER = 40;
+/** How far from the window, in heights of the tab, a chapter must be to stop being drawn, and how near to be drawn again. */
+const PARK_FAR = 3;
+const PARK_NEAR = 2;
 
 /**
  * The Read page's stylesheet for what reads on, added once as
@@ -131,6 +147,7 @@ function addReadingStyle() {
  */
 export function createLitPane({ paneId, start, drafts, onPlace, showPassage = null, onGreek = null, hide = [], onMark = null, steps = true }) {
   addReadingStyle();
+  const units = corpusUnits(drafts ?? {});
   const el = make("div", "desk-lit");
   let hidden = markList(hide); // the marks this tab's text doesn't show
   stampMarks(el, hidden);
@@ -201,8 +218,10 @@ export function createLitPane({ paneId, start, drafts, onPlace, showPassage = nu
   scroller.append(text);
   el.append(bar.el, scroller);
 
-  /** The book being read on through (read-on.js's `readOn`), or null before the first passage. */
+  /** The reading on (read-on.js's `readOn`), begun afresh at each far move, or null before the first passage. */
   let reading = null;
+  /** The entries on the page that aren't drawn (DK-15). */
+  const parked = new Set();
   let seq = 0; // bumped by every move, so a move overtaken by a newer one stops
   let told = null; // the passage last told to onPlace (or gone to)
   let stubWait = 0; // a place in a run of drafts, told once the reader stops there (BA64)
@@ -288,8 +307,8 @@ export function createLitPane({ paneId, start, drafts, onPlace, showPassage = nu
   };
 
   /** A published chapter's words, from its built page; null where the page has no text (a stale draft list). */
-  async function chapterParts(book, unit) {
-    const source = await loadChapterPage(book, unit.chapters[0]);
+  async function chapterParts(unit) {
+    const source = await loadChapterPage(unit.bookKey, unit.chapters[0]);
     if (source.draft || !source.textBox) return null;
     const box = make("div", "chapter-paragraphs");
     // The tab's own switches mark this text, never the page's (global.css).
@@ -346,23 +365,6 @@ export function createLitPane({ paneId, start, drafts, onPlace, showPassage = nu
     return line;
   }
 
-  /** The book's way on, after its last chapter, as the Read page's foot has it: the next book's first, or nothing after Revelation. */
-  function endOf(book) {
-    const next = stepChapter({ bookKey: book, chapter: BOOKS[book], verse: null }, 1);
-    const href = next && chapterHref(next.bookKey, next.chapter);
-    if (!href) return null;
-    const label = passageLabel(next);
-    const go = hereLink("kit-inline desk-lit__on", label, href, async () => {
-      await goTo(next, { force: true });
-      tell(next);
-      // The link went with the book, so focus goes to the chapter it brought.
-      if (!destroyed) (reading?.entryFor(next.chapter)?.heading ?? scroller).focus({ preventScroll: true });
-    });
-    go.setAttribute("aria-label", `Go to ${label}`);
-    go.append(iconNode("forward"));
-    return go;
-  }
-
   /** Where the reader is, at each look: noted while the tab is settled, told when the reader moved it. */
   function onLook(at) {
     if (!resized()) note();
@@ -388,11 +390,11 @@ export function createLitPane({ paneId, start, drafts, onPlace, showPassage = nu
     readTo(p);
   }
 
-  /** Read on through `p`'s book from its chapter, afresh: another book, or a chapter not next to those loaded. */
+  /** Read on from `p`'s chapter, afresh: one that isn't on the page or next to what is. */
   async function begin(p, n) {
     reading?.destroy();
+    parked.clear();
     for (const l of lenses.splice(0)) l?.destroy?.();
-    const book = p.bookKey;
     const before = make("div", "desk-lit__before");
     const after = make("div", "desk-lit__after");
     const status = make("p", "desk-dp__status", `Loading ${passageLabel({ ...p, verse: null })}…`);
@@ -401,13 +403,12 @@ export function createLitPane({ paneId, start, drafts, onPlace, showPassage = nu
     text.replaceChildren(before, status, after);
     deskChaptersMoved();
     const engine = readOn({
-      book,
-      units: bookUnits(book, drafts?.[book] ?? []),
+      units,
       before,
       after,
-      start: p.chapter,
-      parts: (unit) => chapterParts(book, unit),
-      prefix: (chapter) => litPrefix(paneId, book, chapter),
+      start: p,
+      parts: chapterParts,
+      prefix: (bookKey, chapter) => litPrefix(paneId, bookKey, chapter),
       heading: "h3",
       dress,
       attach,
@@ -415,15 +416,70 @@ export function createLitPane({ paneId, start, drafts, onPlace, showPassage = nu
       failedHref: null,
       view,
       listen: scroller,
-      end: () => endOf(book),
+      prepare: balance,
       onLook,
     });
     reading = engine;
     await engine.load(1);
     if (n !== seq || destroyed || reading !== engine) return;
     status.remove();
-    const entry = engine.entryFor(p.chapter);
+    const entry = engine.entryFor(p.bookKey, p.chapter);
     if (entry) land(entry, p);
+  }
+
+  // ---- what is far away isn't drawn (DK-15) ----
+
+  /**
+   * Stop drawing a chapter far from the window, or draw it again as the reader
+   * nears it. Its text stays in the page, so marks, labels, and anchors read
+   * it as before, but `display: none` takes it out of layout and paint, and
+   * the chapter keeps the height it had, so nothing moves. Find in page
+   * doesn't search what isn't drawn, which is why this starts only past
+   * PARK_AFTER. The heading stays, so the landmark does.
+   */
+  function park(entry, height) {
+    entry.parts[0].style.height = `${height}px`;
+    entry.text.style.display = "none";
+    parked.add(entry);
+  }
+
+  function draw(entry) {
+    if (!parked.delete(entry)) return;
+    entry.parts[0].style.height = "";
+    entry.text.style.display = "";
+  }
+
+  /** Whether the reader is at work in a chapter: focus, a selection, or an open panel's verse is in it. */
+  function inUse(box) {
+    const trigger = currentPanel()?.trigger;
+    if (box.contains(document.activeElement) || (trigger instanceof Node && box.contains(trigger))) return true;
+    const sel = document.getSelection?.();
+    return Boolean(sel && !sel.isCollapsed && sel.rangeCount && sel.getRangeAt(0).intersectsNode?.(box));
+  }
+
+  /** Stop drawing the far chapters and draw the near ones. All the measuring comes before any change, so it lays out once. */
+  function balance() {
+    const h = scroller.clientHeight;
+    const many = reading && reading.entries.length > PARK_AFTER;
+    if (!h || (!many && parked.size === 0)) return;
+    const box = scroller.getBoundingClientRect();
+    const far = [];
+    const near = [];
+    for (const entry of reading.entries) {
+      if (!entry.text) continue;
+      const r = entry.parts[0].getBoundingClientRect();
+      const gap = Math.max(box.top - r.bottom, r.top - box.bottom, 0);
+      if (parked.has(entry)) {
+        if (gap < h * PARK_NEAR) near.push(entry);
+      } else if (many && gap > h * PARK_FAR && !inUse(entry.parts[0])) far.push([entry, r.height]);
+    }
+    if (!far.length && !near.length) return;
+    // One drawn again above the window may be a little taller than it was
+    // (the width changed meanwhile), so the line being read is held.
+    const hold = reading.hold();
+    for (const entry of near) draw(entry);
+    for (const [entry, height] of far) park(entry, height);
+    hold();
   }
 
   /** The element a passage points at in its entry: a verse's number, else the entry's top. */
@@ -436,10 +492,12 @@ export function createLitPane({ paneId, start, drafts, onPlace, showPassage = nu
 
   /** Scroll to a passage in an entry on the page, then look again from there. */
   function land(entry, p) {
+    draw(entry); // its verse is to be measured
     const target = targetIn(entry, p);
     // A verse sits just above the reading line; a chapter starts at the top.
     const want = target === entry.parts[0] ? scroller.getBoundingClientRect().top + 4 : view.line() - 8;
     scroller.scrollTop += target.getBoundingClientRect().top - want;
+    balance();
     // The host's own scroll, never the reader's: no scroll up near the top.
     reading.still();
     note();
@@ -448,11 +506,10 @@ export function createLitPane({ paneId, start, drafts, onPlace, showPassage = nu
   }
 
   /**
-   * Show a passage. In the book being read, a chapter on the page is
-   * scrolled to and one just past either end is loaded first; anything else
-   * starts the reading on again at its chapter. `jump`: a move from
-   * elsewhere, which keeps where the tab was as its way back (E168); any
-   * other move only ends a run of jumps.
+   * Show a passage. A chapter on the page is scrolled to, and one just past
+   * either end is loaded first; anything else starts the reading on again at
+   * its chapter. `jump`: a move from elsewhere, which keeps where the tab was
+   * as its way back (E168); any other move only ends a run of jumps.
    */
   async function goTo(passage, { force = false, jump = false } = {}) {
     const p = checkPassage(passage);
@@ -467,19 +524,17 @@ export function createLitPane({ paneId, start, drafts, onPlace, showPassage = nu
     stubWait = 0;
     showPlace(p);
     const n = ++seq;
-    if (reading?.book === p.bookKey) {
-      const there = reading.entryFor(p.chapter);
-      if (there) {
-        land(there, p);
+    const there = reading?.entryFor(p.bookKey, p.chapter);
+    if (there) {
+      land(there, p);
+      return;
+    }
+    if (reading?.nextTo(p.bookKey, p.chapter)) {
+      const got = await reading.reach(p.bookKey, p.chapter);
+      if (n !== seq || destroyed) return;
+      if (got) {
+        land(got, p);
         return;
-      }
-      if (reading.nextTo(p.chapter)) {
-        const got = await reading.reach(p.chapter);
-        if (n !== seq || destroyed) return;
-        if (got) {
-          land(got, p);
-          return;
-        }
       }
     }
     await begin(p, n);
@@ -510,7 +565,7 @@ export function createLitPane({ paneId, start, drafts, onPlace, showPassage = nu
     const y = view.line();
     // Where each verse starts, by its `[data-verse]` spans, in document
     // order (E29): never the numbers, which "Show" may hide.
-    const marks = at.entry.text ? Array.from(at.entry.text.querySelectorAll("[data-verse]")) : [];
+    const marks = at.entry.text && !parked.has(at.entry) ? Array.from(at.entry.text.querySelectorAll("[data-verse]")) : [];
     const mark = marks[indexAtLine(topsOf(marks), y)] ?? at.entry.parts[0];
     const offset = mark.getBoundingClientRect().top - y;
     const engine = reading;
