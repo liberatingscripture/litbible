@@ -6548,7 +6548,16 @@ Of the entries below, Q164 (E245) is Checkpoint A's section C; Q162
     collection's rows, and for sheets where E202's words show.
   - Not drawn: dark mode, other widths and text sizes, and those other
     places. #736 checks them, the commands' line wrapping where it must.
-  - **Open, for BVJ**: what pressing a chip does. As drawn, nothing.
+  - **Pressing a chip opens a small menu** (BVJ, 2026-12-01: “yes, small
+    menu”). Claude first proposed that a collection's chip open the
+    collection, and BVJ said: “the idea is good, but it will also
+    unexpectedly navigate away from the Read page.” So a chip never goes
+    anywhere by itself. A collection's menu: “Open Advent small group”
+    (its name; the one choice that leaves the page) and “Take out of this
+    collection.” A label's menu: “Show only Advent” (its name), which
+    filters the list where it stands and stays on the page, and “Remove
+    this label.” Not settled: what “Show only” does where a list has no
+    label filter (This verse).
   For #736 to build. Status: open.
 - **E256, question for BDR: should Home's three cards use color?** BVJ,
   2026-12-01: “For the home page cards, it feels strange to me to have it
