@@ -6297,7 +6297,24 @@ section B.
   **Back to BDR** (BVJ, 2026-12-01): BDR's Claude, please add which
   mockups these are and the weight of Fraunces they set the name in (a
   number, such as 600 or 700). BVJ's side can't open them, and the entry
-  can't be built until it says. Status: open, for BDR.
+  can't be built until it says. **BDR's answer** (2026-12-01, through
+  BDR's Claude): direction A, “The letter,” in BDR's “LIT Front Page
+  Directions” of 2026-11-25, drawn 1,040px wide. Its name is three
+  pieces: “Introducing the” in Fraunces at **400**, 30px; then
+  “Liberation / & Inclusion / Translation” on three lines in Fraunces at
+  **800**, 136px, line height 0.9, letter spacing −0.03em, `"SOFT" 100,
+  "WONK" 1`; then “of the Christian Scriptures.” at 400, 30px, and the
+  buttons under it. Above it, the claim is Fraunces at 300, 66px (`"SOFT"
+  50, "WONK" 1`, with “oppressed & marginalized” in italics at 400), and
+  the question in italics at 300, 34px, in deep green, both far smaller
+  than built (E243). BDR: “that ordering and sizing and weight all feel
+  MUCH better.” One caution from BDR: A sets the name on a full-width
+  green band, which “seems to break our guidance of "color is for ink, not
+  wallpaper."” BDR adds: “fwiw I'm not an ideologue on the ink-wallpaper
+  thing, but I do see that it helped a TON.” (BVJ left A's band out when
+  Home was decided: `SITE-FEATHERBOA.md`, "The front page," "Left out.")
+  So the ask is A's order, sizes, and weights; the band is BVJ's call.
+  This bears on E242 and E243 too. Status: open, for BVJ.
 - **E242, rough: the name should be full width and confident.** BDR,
   2026-12-01. As built, from 820px the name, "A Bible that's FOR
   everyone," and the buttons share a left column (5 of 12 parts, 4 of 12
