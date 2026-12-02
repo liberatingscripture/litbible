@@ -2225,9 +2225,11 @@ does, since a link would “unexpectedly navigate away from the Read page”:
 ### The passage beside it
 
 - **Choosing a note takes the LIT tab the reader last read in to its
-  verse, with the note in the margin**: one click from “what did I write?”
-  to “what does it say?” (the proposal's words). It is not a pane inside
-  the list.
+  verse**: one click from “what did I write?” to “what does it say?” (the
+  proposal's words). It is not a pane inside the list. The record added
+  “with the note in the margin,” which BVJ dropped (2026-12-01, Q217:
+  “keep as is”): a LIT tab draws nothing beside its text, and the note is in
+  the list the reader chose it from.
 - **If that LIT tab shares the list's pane, the passage opens in the
   pane beside instead.** With one pane, the LIT tab comes forward and
   the list is one tab away. The drawing's toggle button isn't needed.
@@ -3223,8 +3225,8 @@ Decided later, outside a checkpoint:
   and face, and Study's move for the Notebook move it, and a dragged line
   never does), then the Notebook and "Study John 3" at the line's right.
   Where Search would meet the passage or the commands it stays with the
-  commands. The arrows follow the picker as built; which of BVJ's two
-  places they take is the queue's Q330. This replaces "Search on a reading
+  commands. The arrows follow the picker, the first of BVJ's two places
+  (Q330; BVJ, 2026-12-01: “yes”). This replaces "Search on a reading
   page"'s order (Search · ‹ › · Notebook) and FP-28's.
 - **Panes are parted by lines, not boxes, on the Read page and in Study**
   (BVJ, 2026-11-29: “the panes with lines like the notebook panel and the
@@ -3251,7 +3253,7 @@ Decided later, outside a checkpoint:
   where it can show that much, the rest should be hidden above or below
   the screen,” and “it shouldn't be height adjustable anymore”): the
   window's height less the place line, pinned under the line; while the
-  header shows, its foot is below the window, and at the license band its
+  header shows, its foot is below the window, and at the page's foot its
   head goes up under the line. **Its list scrolled to the end brings that
   foot up** (BVJ, 2026-12-01: “At the top of the page, it won't let me
   scroll the right margin pane” down “to see the rest of the This verse
@@ -3262,8 +3264,8 @@ Decided later, outside a checkpoint:
   same rule** on its panes' height, the build's
   reading of “the same for the Study screen”: the sidebar and the panes
   are the window's height less the title row, which sticks at the window's
-  top, so the notice and the footer are reached by scrolling the page and
-  the panes' tops go up under the row (queue Q331).
+  top, so the footer is reached by scrolling the page and the panes' tops go
+  up under the row (Q331; BVJ, 2026-12-01: “yes”).
 - **A sheet keeps at least two thirds of Study's space; Luke 3:4–6 is off
   the front page; /courses is hidden until a course opens** (BVJ,
   2026-11-29, answering the docs audit by the session that wrote this
@@ -3382,9 +3384,9 @@ a section above, this one holds.
   retiring.”). Home's question is set apart from its claim and given more
   room after it (“there should be a little something else to set it apart.
   Italics or indented or spaced further down, or something. You decide what
-  to try and I’ll see if it works at the next checkpoint”). The look built,
-  further down and indented as a reply from 820px, is Claude's try, not a
-  decision: BVJ judges it at Checkpoint B.
+  to try and I’ll see if it works at the next checkpoint”). Built further
+  down and, from 820px, indented as a reply, which BVJ kept with the
+  opening picked from the mockups (2026-12-01, Q162).
 - **An introduction's title, and a draft's, sit at the left**, as an
   article's does (Q97, “yes”). **Search and the colophon go in the footer,
   and /app-support has no way in from the site** (BVJ, Q27: “/app-support
@@ -3485,21 +3487,14 @@ a section above, this one holds.
 - **Whether Source Sans 3 has the SBLGNT's text-critical signs** ("Sizes,
   space, and the measure"). Its served file has no old-style figures, so
   one that has them is cut (above).
-- **The phone banner's button**: “Get the app” with the banner's gaps at
-  8 in place of 12, or “Get app” (the queue, Q181; put to BVJ at
-  Checkpoint B).
-- **Extra large in OpenDyslexic** (BVJ, Q146: “I’m starting to wonder if it
-  would be better to disable ‘extra large’ when using OpenDyslexic. It
-  already enlarges itself by design. Thoughts?”). BVJ's question; Claude
-  answered it at Checkpoint B, recommending to keep it (the queue, Q146).
-- **The account button's tooltip** (BVJ, Q28: “Nothing actually happens
-  when I hover over the Sign in button if that’s what you’re talking
-  about.”). Claude answered it at Checkpoint B: the tooltip is on
-  “Account ▾,” which no browser shows until accounts open (the queue,
-  Q28).
-- **Home's question and the choices to look at**: the look of the question
-  (above) is for BVJ to judge at Checkpoint B, with the rest of the
-  checkpoint's section B (the queue).
+- **What BVJ has still to say** (the queue, whose entries say each):
+  whether a LIT tab can be named the one the others follow (Q198), whether a
+  sheet's page scales where the record had it scale (Q340), where the
+  footer's marks go (Q397), and Q419 to Q445, the build's choices since
+  Checkpoint B and the discoverability pass's proposals. Checkpoint B
+  closed the rest, the phone banner's button (Q181), Extra large in
+  OpenDyslexic (Q146), the account button's tooltip (Q28), and Home's
+  opening (Q162) among them.
 - **The What's New page's words and the launch's**: the entries drafted in
   the build, the launch's announcement and its set times, and Study's
   stage, all decided in Study Desk Phase 6 (above).
