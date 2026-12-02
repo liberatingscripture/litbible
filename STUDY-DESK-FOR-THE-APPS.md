@@ -665,7 +665,8 @@ because nothing carried them there. This file is what carries them now.
 ### 2026-12-01, BDR's answers: the device by its name for a reader under 13, and the apps show a sheet in the website's viewer
 
 Two answers BDR gave on BDR's own questions page, carried here by BDR's
-Claude. Neither is settled until BVJ merges this.
+Claude. **BVJ said yes to both on 2026-12-02**: the device's name, and a
+line of its own for a reader's own sheet (below).
 
 **A reader marked under 13: iOS names the device again** (iOS: change
 your words; Android: nothing). BVJ changed iOS's “this iPhone” to “this
@@ -689,18 +690,28 @@ and its PDF itself, and over leaving sheets out at launch. So:
 
 - **The app builds the sheet's link** as `STUDY-DESK-FORMAT.md`, “Sharing
   a sheet,” describes it, a leader share since the sheet is the reader's
-  own, and opens `https://litbible.net/sheets/#share1.<data>` inside the
-  app. The fragment is never sent to a server, so the sheet goes nowhere
-  it didn't go before.
+  own, and opens `https://litbible.net/sheets/?own#share1.<data>` inside
+  the app (`?own` is the mark described below). The fragment is never sent
+  to a server, so the sheet goes nowhere it didn't go before.
 - **The reader sees the website's viewer**, with Present, Print…, and
   Share…. Printing, or saving a PDF, goes through the device's own Print
   screen. The apps carry no new fonts and lay out no pages for this.
 - **It needs a connection.** Without one, the app says so.
-- **For BVJ, one line**: the viewer opens with “Shared with you.” and, on
-  a phone, says to open the link on a computer to keep a copy or change it
-  (`src/scripts/desk/sheets/sheet-page.js`). For a reader's own sheet
-  opened from an app, neither fits. How the viewer tells the two apart,
-  and what it says instead, is BVJ's to choose.
+- **The viewer's line for a reader's own sheet** (BVJ, 2026-12-02: “yes”
+  to Claude's recommendation). The viewer opens with “Shared with you. To
+  keep a copy or change it, open this link on a computer.”
+  (`src/scripts/desk/sheets/sheet-page.js`), which doesn't fit a reader's
+  own sheet. So the apps mark their links, and for a marked link the
+  viewer says only “To change this sheet, open Study on a computer.”
+  - **The mark is `?own`** before the fragment, as in the address above
+    (BVJ's Claude's choice of how to mark it). It is in the address and not
+    in the share, so it says nothing about the sheet, and `share1.` doesn't
+    change.
+  - **The mark never travels.** The viewer's Share… and Copy link write the
+    plain `/sheets/#share1.<data>`, so whoever gets the sheet still sees
+    “Shared with you.” An app's own sharing leaves `?own` out too.
+  - For #736 to build, with Study's name. Until it is, a marked link
+    should open as any shared sheet does.
 - **Untried.** No one has opened the viewer from inside an app yet. Each
   app's first try is the test: a long sheet's link, Print…, and Present in
   the app's own browser view. If it doesn't work well, the question goes
@@ -963,8 +974,8 @@ parent's request starts with the reader's tap.
   same day**: "this device" for "this iPhone," since the app runs on iPads
   too, and "with your account" for "with yours," which named nothing.
   Android's words below have the same change. **BDR asked for the
-  device's name back** on 2026-12-01, which answers the iPad another way;
-  the entry "BDR's answers: the device by its name for a reader under 13,"
+  device's name back** on 2026-12-01, which answers the iPad another way,
+  **and BVJ said yes** (2026-12-02); the entry "BDR's answers: the device by its name for a reader under 13,"
   in the list.)
 - **The timing.** Your question 6 has Texas asking now, and California from
   January 1 "when the application is downloaded onto, and launched from" a
