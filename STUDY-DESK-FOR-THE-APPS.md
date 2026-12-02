@@ -662,6 +662,50 @@ because nothing carried them there. This file is what carries them now.
 
 ## The list
 
+### 2026-12-01, BDR's answers: the device by its name for a reader under 13, and the apps show a sheet in the website's viewer
+
+Two answers BDR gave on BDR's own questions page, carried here by BDR's
+Claude. Neither is settled until BVJ merges this.
+
+**A reader marked under 13: iOS names the device again** (iOS: change
+your words; Android: nothing). BVJ changed iOS's “this iPhone” to “this
+device” on 2026-11-30, since the app runs on iPads too. BDR: “It should be
+‘this iPhone’ if iPhone, ‘this iPad’ if iPad, and ‘this device’ if
+Android,” and calls it a “strong preference.” So iOS names what the reader
+holds, which answers BVJ's reason without the general word: “Notebook
+Accounts are for readers 13 and older, so this iPhone no longer syncs with
+your account. Your notes and highlights are still here,” with “this iPad”
+on an iPad. Anything else that runs the iPad app, such as a Mac, says
+“this device” (BDR's Claude's fill-in for a case BDR didn't name). BVJ's
+other change stands: “with your account,” not “with yours.” The words are
+in iOS's legal note under “A reader marked under 13” (the entry “BDR
+confirms the legal research's points” below), corrected in this change.
+
+**The apps show a sheet in the website's viewer, at first** (both apps).
+BDR's rule of 2026-11-29 is that at launch the apps show and print a sheet
+and don't edit one (the entry “BDR's answers to the calls left for BDR”).
+Asked how, BDR chose the website's viewer, over each app drawing the page
+and its PDF itself, and over leaving sheets out at launch. So:
+
+- **The app builds the sheet's link** as `STUDY-DESK-FORMAT.md`, “Sharing
+  a sheet,” describes it, a leader share since the sheet is the reader's
+  own, and opens `https://litbible.net/sheets/#share1.<data>` inside the
+  app. The fragment is never sent to a server, so the sheet goes nowhere
+  it didn't go before.
+- **The reader sees the website's viewer**, with Present, Print…, and
+  Share…. Printing, or saving a PDF, goes through the device's own Print
+  screen. The apps carry no new fonts and lay out no pages for this.
+- **It needs a connection.** Without one, the app says so.
+- **For BVJ, one line**: the viewer opens with “Shared with you.” and, on
+  a phone, says to open the link on a computer to keep a copy or change it
+  (`src/scripts/desk/sheets/sheet-page.js`). For a reader's own sheet
+  opened from an app, neither fits. How the viewer tells the two apart,
+  and what it says instead, is BVJ's to choose.
+- **Untried.** No one has opened the viewer from inside an app yet. Each
+  app's first try is the test: a long sheet's link, Print…, and Present in
+  the app's own browser view. If it doesn't work well, the question goes
+  back to BDR.
+
 ### 2026-11-30, the preview's Apple key is BDR's new one
 
 **BVJ set BDR's second Sign in with Apple key on the preview** (ask 12,
@@ -910,14 +954,18 @@ parent's request starts with the reader's tap.
   today. No sign-in page in What's New, no link in the tour, and no Notebook
   symbol. The account page would show iCloud and, in place of the buttons,
   "Notebook Accounts are for readers 13 and older." One already signed in
-  would see "Notebook Accounts are for readers 13 and older, so this device
+  would see "Notebook Accounts are for readers 13 and older, so this iPhone
   no longer syncs with your account. Your notes and highlights are still
-  here." (iCloud would go on syncing.) Sign Out and Delete would stay, since
-  a parent deletes from a signed-in device. (BDR approved these words,
-  2026-11-30. **BVJ changed two the same day**: "this device" for "this
-  iPhone," since the app runs on iPads too, and "with your account" for
-  "with yours," which named nothing. Android's words below have the same
-  change.)
+  here." On an iPad it says "this iPad," and on anything else that runs
+  the app, such as a Mac, "this device." (iCloud would go on syncing.)
+  Sign Out and Delete would stay, since a parent deletes from a signed-in
+  device. (BDR approved these words, 2026-11-30. **BVJ changed two the
+  same day**: "this device" for "this iPhone," since the app runs on iPads
+  too, and "with your account" for "with yours," which named nothing.
+  Android's words below have the same change. **BDR asked for the
+  device's name back** on 2026-12-01, which answers the iPad another way;
+  the entry "BDR's answers: the device by its name for a reader under 13,"
+  in the list.)
 - **The timing.** Your question 6 has Texas asking now, and California from
   January 1 "when the application is downloaded onto, and launched from" a
   device, with or without accounts. A check that ships with accounts and
