@@ -101,16 +101,3 @@
 :root[data-theme="dark"] .apps .church-year__chips {
   --color-tint: rgba(255, 255, 255, 0.1);
 }
-
-/* The way to App support, which the site's menus leave out (BVJ, Q27: “I
-   suppose we could add a link near the bottom of the page on /apps”).
-   It is this site's own line, after the mirror's sections in apps.astro,
-   so the LSC site doesn't carry it. It takes back one step of the closing
-   section's foot, so it sits under the store buttons, at the margin's size
-   in the second ink. */
-.apps-help {
-  margin-top: calc(-1 * var(--space-8));
-  text-align: center;
-  font: 400 var(--size-margin)/var(--leading-margin) var(--font-text);
-  color: var(--color-text-2);
-}

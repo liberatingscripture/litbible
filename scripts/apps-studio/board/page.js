@@ -83,7 +83,7 @@ export const KINDS = {
   reader: { name: "Reader features", fields: { "carousel/title": ["Carousel heading", "title"], "carousel/text": ["Carousel text", "prose"], "carousel/passage": ["Passage the screenshots show", "line"], "carousel/stageLabel": ["What a screen reader hears for the carousel", "prose"] } },
   bigscreens: { name: "Device showcase", fields: { eyebrow: ["Small heading", "line"], title: ["Heading", "title"], text: ["Text", "prose"] } },
   humane: { name: "Humane by design", fields: { eyebrow: ["Small heading", "line"], title: ["Heading", "title"], negations: ["Short lines", "list"], paragraphs: ["Text", "paras"] } },
-  "get-app": { name: "Get the app", fields: { title: ["Heading", "title"], text: ["Text", "prose"] } },
+  "get-app": { name: "Get the app", fields: { title: ["Heading", "title"], text: ["Text", "prose"], "help/text": ["Help line", "prose"] } },
 };
 
 export const CALLOUT_FIELDS = { title: ["Callout heading", "line"], body: ["Callout text", "paragraphs"] };
@@ -187,10 +187,15 @@ function image(c, img, path, cl, label, slot, extra = "") {
   return `<img src="${escapeHtml(c.img(img.src))}" alt="${escapeHtml(img.alt)}" ${edc(c, path, cl)} width="${img.width}" height="${img.height}"${extra}${im(c, path, label, slot)}>`;
 }
 
+/** A link, opening a new tab only when it leaves litbible.net, as render.ts's `leavesSite` says. */
+function anchor(c, l, path, label = "Link") {
+  const away = /^https?:\/\//i.test(l.href) && !/^https?:\/\/(www\.)?litbible\.net(\/|$)/i.test(l.href);
+  return `<a href="${escapeHtml(l.href)}"${away ? ' target="_blank" rel="noopener noreferrer"' : ""}${mark(c, path) ? ` class="is-changed"` : ""}${ln(c, path, label)}>${escapeHtml(l.label)}</a>`;
+}
+
 function link(c, s, path, cl) {
   if (!s.link) return "";
-  const away = /^https?:\/\//i.test(s.link.href) && !/^https?:\/\/(www\.)?litbible\.net(\/|$)/i.test(s.link.href);
-  return `<p class="${cl}"><a href="${escapeHtml(s.link.href)}"${away ? ' target="_blank" rel="noopener noreferrer"' : ""}${mark(c, [...path, "link"]) ? ` class="is-changed"` : ""}${ln(c, [...path, "link"], "Link")}>${escapeHtml(s.link.label)}</a></p>`;
+  return `<p class="${cl}">${anchor(c, s.link, [...path, "link"])}</p>`;
 }
 
 // --- The sections --------------------------------------------------------------------
@@ -240,12 +245,15 @@ const DRAW = {
 
   "get-app"(s, c) {
     const p = ["sections", s.id];
+    const help = s.help
+      ? `<p class="get-app__help"><span ${edc(c, [...p, "help", "text"])}${ed(c, [...p, "help", "text"], "Help line", "prose")}>${inline(s.help.text)}</span> ${anchor(c, s.help.link, [...p, "help", "link"], "Help line's link")}.</p>`
+      : "";
     const icon = (k) => {
       const ic = ICONS[k];
       const path = ["files", ic.src];
       return `<img src="${escapeHtml(c.img(ic.src))}" alt="${ic.alt}" ${edc(c, path, "app-icons__icon", `app-icons__icon--${k}`)} width="68" height="68" loading="lazy"${im(c, path, k === "ios" ? "iOS app icon" : "Android app icon", k === "ios" ? "icon" : "icon-svg")}>`;
     };
-    return `<section id="join" class="${cls("get-app", band(s.background))}"${sec(s, c)}>${tag(s, c)}<div class="container get-app__inner"><h2 ${edc(c, [...p, "title"], "get-app__title")}${ed(c, [...p, "title"], "Heading", "title")}>${inline(s.title)}</h2><div class="app-icons get-app__icons" style="--icon-size: 68px; --icon-pad: 6px;">${icon("ios")}${icon("android")}</div><p ${edc(c, [...p, "text"], "get-app__lede")}${ed(c, [...p, "text"], "Text", "prose")}>${inline(s.text)}</p><div class="get-app__ctas">${buttons(s, c, p)}</div></div></section>`;
+    return `<section id="join" class="${cls("get-app", band(s.background))}"${sec(s, c)}>${tag(s, c)}<div class="container get-app__inner"><h2 ${edc(c, [...p, "title"], "get-app__title")}${ed(c, [...p, "title"], "Heading", "title")}>${inline(s.title)}</h2><div class="app-icons get-app__icons" style="--icon-size: 68px; --icon-pad: 6px;">${icon("ios")}${icon("android")}</div><p ${edc(c, [...p, "text"], "get-app__lede")}${ed(c, [...p, "text"], "Text", "prose")}>${inline(s.text)}</p><div class="get-app__ctas">${buttons(s, c, p)}</div>${help}</div></section>`;
   },
 };
 

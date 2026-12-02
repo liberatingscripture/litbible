@@ -16,9 +16,7 @@
   under `public/assets/`. Edit them **here**; LSC copies them across. What is
   deliberately NOT mirrored: `src/pages/apps.astro` (two sites can't share a
   canonical URL, so LSC keeps its own Layout props and JSON-LD; besides
-  those, each site's page renders `<AppsPage />` with its control classes,
-  and litbible's adds one line of its own after it, the way to its App
-  support page, which the site's menus leave out; BVJ, Q27),
+  those, each site's page renders `<AppsPage />` with its control classes),
   and each site's answer to the hooks, litbible's
   `src/styles/pages/apps-site.css` and LSC's `apps-bridge.css`.
 - **The mirror carries the page; each site keeps its own design** (BVJ,
@@ -155,6 +153,13 @@ templates hold no copy at all: **never write a word back into a component.**
   callouts' and the carousel's titles are h2s, since the reader section has
   no title of its own and an h3 there fell under the comparison's; the only
   h3 is a comparison's reference, inside its section.
+- **The closing section ends with the way to App support** (`help`, its
+  words and its link; BVJ, Q27), which the site's menus leave out. It was
+  litbible.net's own line under the sections until BVJ had it mirrored too
+  (Q284: “yes, and it can be mirrored on the LSC site also”), so its link
+  is written in full (`https://litbible.net/app-support/`) and its look is
+  two hooks the bridge already answers. The component puts the sentence's
+  period after the link; the Studio edits the words and the link.
 - **The store marks are simple-icons'** (Apple and Android, CC0; BDR, queue
   Q282), written out in `PlatformIcon.astro` rather than imported, since
   LSC copies the file and needn't have the package, each viewBox cropped to

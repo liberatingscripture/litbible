@@ -716,6 +716,11 @@
   gap: var(--space-3);
   margin-top: var(--space-6);
 }
+.replica .get-app__help {
+  margin-top: var(--space-5);
+  font: var(--apps-type-note);
+  color: var(--apps-text-2);
+}
 
 /* src/components/apps/AppIcons.astro */
 .replica .app-icons {

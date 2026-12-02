@@ -215,6 +215,19 @@ test("a link or store button takes only an address the page can safely use", () 
   }
 });
 
+test("the closing section's help line needs its words and a safe link, and may be left out (Q284)", () => {
+  const m = readModel(repoFiles());
+  const getApp = m.sections.find((s) => s.kind === "get-app");
+  assert.deepEqual(validateModel(m), []);
+  getApp.help.text = " ";
+  getApp.help.link.href = "javascript:alert(1)";
+  const problems = validateModel(m).join("\n");
+  assert.match(problems, /“get-app” section’s help line needs its words/);
+  assert.match(problems, /“get-app” section’s help line’s link has to start with https:\/\//);
+  delete getApp.help;
+  assert.deepEqual(validateModel(m), [], "the line is optional");
+});
+
 test("the hero can't be hidden, since its title is the page's only <h1>; other sections can", () => {
   const m = readModel(repoFiles());
   const hide = (id) => applyChanges(m, [change("set", { path: ["sections", id, "hidden"], before: false, after: true })]).model;

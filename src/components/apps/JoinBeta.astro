@@ -3,17 +3,20 @@
  * §5 — Closing CTA. The end-of-scroll "get the app" band: after the value
  * props, invite the download. Echoes the hero's two store buttons.
  *
- * Both apps are live: iOS on the App Store, Android on Google Play.
+ * Both apps are live: iOS on the App Store, Android on Google Play. Under
+ * them, the way to App support (BVJ, Q27 and Q284), the sentence's period
+ * after its link.
  */
 import PlatformIcon from './PlatformIcon.astro';
 import AppIcons from './AppIcons.astro';
-import { band, inline, type Classes, type Section } from './render';
+import { band, inline, leavesSite, type Classes, type Section } from './render';
 
 interface Props {
   section: Section<'get-app'>;
   classes: Classes;
 }
 const { section, classes } = Astro.props;
+const helpAway = section.help ? leavesSite(section.help.link.href) : false;
 ---
 
 <section id="join" class:list={['get-app', band(section.background)]}>
@@ -26,6 +29,11 @@ const { section, classes } = Astro.props;
         <a href={b.href} class={i === 0 ? classes.primary : classes.secondary} target="_blank" rel="external noopener noreferrer"><PlatformIcon platform={b.platform} />{b.label}</a>
       ))}
     </div>
+    {section.help && (
+      <p class="get-app__help">
+        <span set:html={inline(section.help.text)}></span>{' '}<a href={section.help.link.href} target={helpAway ? '_blank' : undefined} rel={helpAway ? 'noopener noreferrer' : undefined}>{section.help.link.label}</a>.
+      </p>
+    )}
   </div>
 </section>
 
@@ -66,5 +74,10 @@ const { section, classes } = Astro.props;
     justify-content: center;
     gap: var(--space-3);
     margin-top: var(--space-6);
+  }
+  .get-app__help {
+    margin-top: var(--space-5);
+    font: var(--apps-type-note);
+    color: var(--apps-text-2);
   }
 </style>

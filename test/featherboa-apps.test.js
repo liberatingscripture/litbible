@@ -143,14 +143,28 @@ test("the page's controls are the kit's, by the names apps.astro passes", () => 
   assert.deepEqual([...new Set(bad)], []);
 });
 
-test("the way to App support is litbible.net's own line, under the mirror's sections (Q27)", () => {
-  const page = read("src/pages/apps.astro");
+test("the way to App support is the closing section's last line, mirrored with the LSC site (Q27, Q284)", () => {
+  // BVJ, Q284: "yes, and it can be mirrored on the LSC site also." The
+  // address is written in full, so the LSC site's copy reaches litbible.net's
+  // page, where it opens in the same tab (leavesSite).
+  const section = JSON.parse(read("src/content/apps-sections/get-app.json"));
+  assert.deepEqual(section.help, {
+    text: "Something not working, or an idea for the app?",
+    link: { label: "Write to App support", href: "https://litbible.net/app-support/" },
+  });
+  // Its words, then its link, the sentence's period after it.
+  const closing = read("src/components/apps/JoinBeta.astro");
   assert.match(
-    page,
-    /<AppsPage classes=\{classes\} \/>\n\s*<p class="container apps-help">[^<]+<a href="\/app-support">[^<]+<\/a>\.<\/p>\n<\/Layout>/,
-    "one line after the sections, linking /app-support",
+    closing,
+    /<p class="get-app__help">\s*<span set:html=\{inline\(section\.help\.text\)\}><\/span>\{' '\}<a href=\{section\.help\.link\.href\}[^>]*>\{section\.help\.link\.label\}<\/a>\.\s*<\/p>/,
   );
-  // App support is litbible.net's page, so nothing mirrored links it.
+  // A step under the store buttons, at the note's size in the second ink: the
+  // hooks each site answers, so the LSC site's bridge needs no new one.
+  assert.match(closing, /\.get-app__help \{\s*margin-top: var\(--space-5\);\s*font: var\(--apps-type-note\);\s*color: var\(--apps-text-2\);/);
+  // litbible.net's own line under the sections is gone with its rule.
+  assert.doesNotMatch(read("src/pages/apps.astro"), /app-support|apps-help/);
+  assert.doesNotMatch(read("src/styles/pages/apps-site.css"), /apps-help/);
+  // Nothing else in the mirror links App support.
   const linked = [];
   (function walk(dir) {
     for (const e of readdirSync(join(repo, dir), { withFileTypes: true })) {
@@ -164,7 +178,10 @@ test("the way to App support is litbible.net's own line, under the mirror's sect
       if (read(`src/content/${dir}/${name}`).includes("app-support")) linked.push(`src/content/${dir}/${name}`);
     }
   }
-  assert.deepEqual(linked.filter((rel) => !rel.endsWith("CLAUDE.md")), []);
+  assert.deepEqual(
+    linked.filter((rel) => !rel.endsWith("CLAUDE.md")),
+    ["src/content/apps-sections/get-app.json"],
+  );
 });
 
 // ---------- white words on the season bands ----------

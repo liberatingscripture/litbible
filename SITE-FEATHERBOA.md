@@ -3104,7 +3104,10 @@ a section above, this one holds.
   users, and it’s linked in the apps. I suppose we could add a link near
   the bottom of the page on /apps… /search and /colophon can go in the
   footer.”); the link near the foot of /apps is built (f7fe42b9), a line
-  of litbible.net's own under the mirror's sections. A page in no place is in none of the header's menus, so the
+  of litbible.net's own under the mirror's sections until BVJ had it
+  mirrored (2026-12-01; Q284: “yes, and it can be mirrored on the LSC site
+  also”): it ends the closing section, its address in full, so the LSC
+  site's copy carries it too. A page in no place is in none of the header's menus, so the
   line under the header names it alone (BVJ: “I think you mean that they
   aren’t in the header; that’s correct”).
 - **A link that opens a new tab ends in the icon set's new-tab mark** (Q6,
