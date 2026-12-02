@@ -1494,6 +1494,12 @@ M5, M9, S8 and "Order of work", 3k). Six things to know:
   screen's edges, at the margins and edge of Study's reflowed page, the
   answer key's line quiet above it. Where the viewer can't load, the
   gate's "Copy link" is the kit's filled button.
+  **A reader's own sheet, opened by an app, comes marked** (BVJ,
+  2026-12-02; `STUDY-DESK-FOR-THE-APPS.md`, 2026-12-01):
+  `/sheets/?own#share1.<data>`. The gate alone reads the mark and hands the
+  viewer `own`, whose line is then only "To change this sheet, open Study
+  on a computer." The mark is the address's, never the share's: no link
+  the gate or the viewer makes keeps it, and a computer's forward drops it.
   `test/desk-sheet-phone-viewer-dom.test.js` drives it. **Its own rules
   are the page's**, in `pages/sheets-page.css` under `.sheets-page--phone`
   (every visitor to /sheets loads it), and **what it borrows from Study is

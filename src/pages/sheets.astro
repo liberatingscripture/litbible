@@ -18,7 +18,8 @@ import "../styles/pages/sheets-page.css";
  * to the list (as is an id Study can't name, desk-study.mjs's RECORD_ID),
  * keeping the address's other parameters (`?sheet-tour` among them, which
  * starts the Sheets tour there since Phase 13, SH-40) and its fragment;
- * `from` goes. A shared sheet (`#share1.`, its fragment, or its history
+ * `from` goes, and so does `own`, the apps' mark on a reader's own sheet,
+ * which only the viewer reads (sheet-share-gate.js). A shared sheet (`#share1.`, its fragment, or its history
  * entry on a reload) opens as Study's `?shared` place on a computer
  * (`<html data-desk="on">`, which Layout's pre-paint script has stamped by
  * now; SH-42): the script takes the fragment into this tab's
@@ -51,7 +52,7 @@ import "../styles/pages/sheets-page.css";
  * The page carries the description a poetry block's aria-describedby names,
  * as a chapter page does, since a passage on a sheet keeps its poetry.
  */
-const forward = `try{(function(){var h=location.hash,s=history.state,p=new URLSearchParams(location.search),d=document.documentElement,f=h.indexOf("#share1.")===0?h.slice(1):s&&s.litSharedSheet,rest=location.search.slice(1).split("&").filter(function(x){return x&&!/^(id|view|new|from)(=|$)/.test(x)}).join("&");if(f){if(typeof f!=="string"||d.getAttribute("data-desk")!=="on")return;history.replaceState({litSharedSheet:f},"","/study/?shared"+(rest?"&"+rest:""));d.setAttribute("data-forwarding","");location.reload();return}if(p.get("view")==="presenter")return;var id=p.get("id"),to=id&&/^[A-Za-z0-9_-]{1,80}$/.test(id)?"sheet="+encodeURIComponent(id)+(p.get("view")==="present"?"&present":""):p.has("new")?"sheets&new":"sheets";d.setAttribute("data-forwarding","");location.replace("/study/?"+to+(rest?"&"+rest:"")+h)})()}catch(_){}`;
+const forward = `try{(function(){var h=location.hash,s=history.state,p=new URLSearchParams(location.search),d=document.documentElement,f=h.indexOf("#share1.")===0?h.slice(1):s&&s.litSharedSheet,rest=location.search.slice(1).split("&").filter(function(x){return x&&!/^(id|view|new|from|own)(=|$)/.test(x)}).join("&");if(f){if(typeof f!=="string"||d.getAttribute("data-desk")!=="on")return;history.replaceState({litSharedSheet:f},"","/study/?shared"+(rest?"&"+rest:""));d.setAttribute("data-forwarding","");location.reload();return}if(p.get("view")==="presenter")return;var id=p.get("id"),to=id&&/^[A-Za-z0-9_-]{1,80}$/.test(id)?"sheet="+encodeURIComponent(id)+(p.get("view")==="present"?"&present":""):p.has("new")?"sheets&new":"sheets";d.setAttribute("data-forwarding","");location.replace("/study/?"+to+(rest?"&"+rest:"")+h)})()}catch(_){}`;
 ---
 
 <Layout

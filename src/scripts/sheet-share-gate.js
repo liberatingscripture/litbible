@@ -16,6 +16,12 @@
 // it), rebuilt from the history entry, so the fragment still never reaches a
 // server. The preview's computer branch, a link that switched the preview on,
 // went with the switch.
+//
+// The apps show a reader's own sheet in this viewer too, marked by `?own`
+// before the fragment (STUDY-DESK-FOR-THE-APPS.md, 2026-12-01; BVJ,
+// 2026-12-02), which this alone reads: the viewer's line is then its own.
+// The mark is the address's and never the share's, and no link made here or
+// in the viewer keeps it.
 
 import { viewerSupported } from "../lib/sheet-viewer-floor.mjs";
 
@@ -27,11 +33,12 @@ const box = document.querySelector("[data-sheet-page]");
 
 if (typeof shared === "string" && shared && box && document.documentElement.dataset.desk !== "on") {
   const link = `${location.origin}${location.pathname}#${shared}`;
+  const own = new URLSearchParams(location.search).has("own");
   const off = box.querySelector(".sheets-page__off");
   const p = document.createElement("p");
   p.className = "sheets-page__off";
   const title = box.querySelector(".sheets-page__title");
-  if (title) title.textContent = "A shared sheet";
+  if (title) title.textContent = own ? "Your sheet" : "A shared sheet";
 
   p.textContent = "Loading the sheet…";
   off?.replaceWith(p);
@@ -39,7 +46,7 @@ if (typeof shared === "string" && shared && box && document.documentElement.data
     couldNotLoad(TOO_OLD);
   } else {
     import("./desk/sheets/sheet-page.js")
-      .then((page) => page.showSharedOnPhone(box, shared))
+      .then((page) => page.showSharedOnPhone(box, shared, { own }))
       .catch((err) => {
         console.error("The shared sheet couldn't load", err);
         couldNotLoad(viewerSupported() ? OFFLINE : TOO_OLD);

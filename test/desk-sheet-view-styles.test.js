@@ -40,7 +40,7 @@ test("LG8-10: the phone's sheet viewer carries desk-sheet-view.css and none of t
   }
   assert.ok(closure.has("src/styles/desk-sheet-view.css"));
   const page = read("src/scripts/desk/sheets/sheet-page.js");
-  assert.match(page, /export async function showSharedOnPhone\(root, fragment\) \{\s*addSheetViewStyle\(\);/);
+  assert.match(page, /export async function showSharedOnPhone\(root, fragment, \{ own = false \} = \{\}\) \{\s*addSheetViewStyle\(\);/);
   // A computer's sheet page still gets all of the desk's styles, first.
   assert.match(page, /\(await import\("\.\.\/boot\.js"\)\)\.addDeskStyle\(\);/);
 });

@@ -2477,6 +2477,13 @@ things make the phone's viewer easy to miss when it is built:
 - **It must work at its floor, Safari 16.4** (the same rule), so a newer
   CSS feature in Featherboa's look needs a fallback there.
 
+**A reader's own sheet, opened by an app, has a line of its own** (BVJ,
+2026-12-02: “yes” to Claude's recommendation;
+`STUDY-DESK-FOR-THE-APPS.md`, 2026-12-01). The apps mark its address,
+`/sheets/?own#share1.<data>`, and the viewer then says only “To change this
+sheet, open Study on a computer.” The mark is in the address and not in the
+share, and it never travels: Share… and Copy link write the plain link.
+
 **A phone presents to a room by mirroring its screen** (BVJ asked: “Would
 the shared sheet view on a phone allow projecting the presentation?”;
 Claude's answer, which BVJ heard with no reply, for information): AirPlay

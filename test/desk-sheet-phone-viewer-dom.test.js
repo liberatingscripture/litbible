@@ -44,12 +44,12 @@ async function until(fn, ms = 5000, what = "the condition") {
   return v;
 }
 
-/** The viewer for a link of this scope, drawn and settled. */
-async function open(scope) {
+/** The viewer for a link of this scope, drawn and settled; `how` is what the gate says of it (`{ own: true }`). */
+async function open(scope, how) {
   const root = document.createElement("div");
   root.dataset.sheetPage = "";
   document.body.replaceChildren(root);
-  await showSharedOnPhone(root, await shareFragment(sheet(), { scope }));
+  await showSharedOnPhone(root, await shareFragment(sheet(), { scope }), how);
   await until(() => root.querySelector(".sheet-copy") && !root.querySelector('[aria-busy="true"]'), 5000, "the paper");
   return root;
 }
@@ -172,4 +172,50 @@ test("a participant link: one tab, no choice of what to share, the same buttons"
   assert.deepEqual([...root.querySelectorAll(".sheets-page__actions button")].map((b) => b.textContent), ["Present", "Print…", "Share…"]);
   assert.doesNotMatch(words(root), /Only the leader/);
   await settle();
+});
+
+// A reader's own sheet, opened by an app with `?own` before the fragment
+// (STUDY-DESK-FOR-THE-APPS.md, 2026-12-01; BVJ, 2026-12-02): one line of its
+// own, and a mark that never travels.
+test("a reader's own sheet says only where to change it, and is otherwise the same viewer", async () => {
+  const root = await open("leader", { own: true });
+  const line = root.querySelector(".sheets-page__shared");
+  assert.equal(line.textContent, "To change this sheet, open Study on a computer.");
+  assert.equal(line.getAttribute("role"), "region");
+  assert.equal(line.getAttribute("aria-label"), "About this sheet");
+  assert.doesNotMatch(root.textContent, /Shared with you/);
+  assert.deepEqual([...root.querySelectorAll(".sheets-page__actions button")].map((b) => b.textContent), ["Present", "Print…", "Share…"]);
+  assert.deepEqual([...root.querySelectorAll('[role="tab"]')].map((t) => t.textContent), ["Leader’s copy", "Participant’s copy"]);
+  await settle();
+});
+
+test("what Share… sends from a reader's own sheet is the plain link, either copy's", async () => {
+  const before = location.href;
+  window.happyDOM.setURL("http://localhost/sheets/?own");
+  const sent = [];
+  Object.defineProperty(navigator, "share", { value: async (d) => sent.push(d.url), configurable: true });
+  try {
+    const root = await open("leader", { own: true });
+    const share = () => [...root.querySelectorAll(".sheets-page__actions button")].find((b) => b.textContent === "Share…");
+    share().click();
+    await until(() => sent.length === 1, 3000, "the participant's link");
+    root.querySelector('[role="radio"][data-scope="leader"]').click();
+    share().click();
+    await until(() => sent.length === 2, 3000, "the leader's link");
+    for (const url of sent) assert.match(url, /^http:\/\/localhost\/sheets\/#share1\./, "no mark before the fragment");
+    // And each opens for someone else as any shared sheet does.
+    assert.notEqual(sent[0], sent[1]);
+  } finally {
+    delete navigator.share;
+    window.happyDOM.setURL(before);
+  }
+});
+
+test("a reader's own sheet that can't be read says so under its own heading", async () => {
+  const root = document.createElement("div");
+  document.body.replaceChildren(root);
+  await showSharedOnPhone(root, "share1.not-a-sheet", { own: true });
+  assert.equal(root.querySelector("h1").textContent, "Your sheet");
+  await showSharedOnPhone(root, "share1.not-a-sheet");
+  assert.equal(root.querySelector("h1").textContent, "A shared sheet");
 });

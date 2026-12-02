@@ -199,10 +199,11 @@ function fakeElement(tag = "div") {
 }
 
 /** Load sheet-share-gate.js for a shared link; returns whether it took over the page and what it asked for. */
-async function shareOn({ desk, nav, shared = "abc" }) {
+async function shareOn({ desk, nav, shared = "abc", search = "", shown = null }) {
   const asked = [];
   const off = fakeElement("p");
-  const box = { ...fakeElement(), querySelector: (sel) => (sel === ".sheets-page__off" ? off : null) };
+  const title = fakeElement("h1");
+  const box = { ...fakeElement(), querySelector: (sel) => ({ ".sheets-page__off": off, ".sheets-page__title": title })[sel] ?? null };
   await run(share, {
     document: {
       documentElement: { dataset: desk === undefined ? {} : { desk } },
@@ -211,12 +212,13 @@ async function shareOn({ desk, nav, shared = "abc" }) {
       createTextNode: (t) => ({ text: t }),
     },
     history: { state: { litSharedSheet: shared } },
-    location: { origin: "https://litbible.net", pathname: "/sheets/" },
+    location: { origin: "https://litbible.net", pathname: "/sheets/", search },
+    URLSearchParams,
     navigator: nav,
     console: { error() {} },
     __deskImport: (spec) => {
       asked.push(spec);
-      return Promise.resolve({ showSharedOnPhone() {} });
+      return Promise.resolve({ showSharedOnPhone: (...args) => shown?.push([title.textContent, ...args.slice(1)]) });
     },
   });
   return { asked, tookOver: off.replacedBy !== undefined };
@@ -237,5 +239,16 @@ test("a shared link without the desk: the sheet's viewer loads, on a phone or a 
     for (const nav of [PHONE, COMPUTER]) {
       assert.deepEqual(await shareOn({ desk, nav }), { asked: ["./desk/sheets/sheet-page.js"], tookOver: true }, `${desk} ${nav.userAgent}`);
     }
+  }
+});
+
+// BVJ, 2026-12-02 (STUDY-DESK-FOR-THE-APPS.md, 2026-12-01): the apps mark the
+// address of a reader's own sheet, and only the gate reads the mark.
+test("a link an app marks as its reader's own sheet says so to the viewer, and no other link does", async () => {
+  for (const [search, own] of [["?own", true], ["?own=1", true], ["", false], ["?owner", false], ["?utm_source=mail", false]]) {
+    const shown = [];
+    await shareOn({ nav: PHONE, search, shown });
+    await new Promise((r) => setTimeout(r, 0));
+    assert.deepEqual(JSON.parse(JSON.stringify(shown)), [[own ? "Your sheet" : "A shared sheet", "abc", { own }]], search || "(no query)");
   }
 });

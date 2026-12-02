@@ -35,7 +35,7 @@ test("sheet-page.js starts the desk's page only with the desk on, and exports th
   const src = read("src/scripts/desk/sheets/sheet-page.js");
   assert.match(src, /\nif \(document\.documentElement\.dataset\.desk === "on"\) start\(\);\n/);
   assert.doesNotMatch(src, /\nstart\(\);/);
-  assert.match(src, /export async function showSharedOnPhone\(root, fragment\) \{[\s\S]*?drawShared\(root, /);
+  assert.match(src, /export async function showSharedOnPhone\(root, fragment, \{ own = false \} = \{\}\) \{[\s\S]*?drawShared\(root, /);
   // The phone's way in never opens the notebook: only the presenter's window,
   // which `start()` alone draws, opens it (Phase 13).
   const phone = src.slice(src.indexOf("async function drawShared("), src.indexOf("async function start("));

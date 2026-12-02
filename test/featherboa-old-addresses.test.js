@@ -348,6 +348,7 @@ test("/sheets stays for the presenter's window and a shared sheet where Study is
     ["?id=s-1&view=presenter", "", null, true, "the presenter view's window, with Study on"],
     ["", "#share1.abc", null, false, "a shared link on a phone, or a computer without Study's preview, before its fragment is taken"],
     ["", "", { litSharedSheet: "share1.abc" }, false, "a shared sheet there, reloaded"],
+    ["?own", "#share1.abc", null, false, "a reader's own sheet, opened by an app, its mark kept for the viewer"],
     ["", "", { litSharedSheet: 7 }, true, "a history entry holding no share"],
   ];
   for (const [search, hash, state, desk, why] of stays) {
@@ -364,6 +365,8 @@ test("/sheets opens a shared sheet as Study's shared place on a computer with St
     ["", "#share1.abc", null, "/study/?shared", "a shared link"],
     ["", "", { litSharedSheet: "share1.abc" }, "/study/?shared", "a shared sheet reloaded on /sheets"],
     ["?utm_source=mail", "#share1.abc", null, "/study/?shared&utm_source=mail", "with another parameter"],
+    ["?own", "#share1.abc", null, "/study/?shared", "an app's mark on its reader's own sheet goes"],
+    ["?own=1&utm_source=mail", "#share1.abc", null, "/study/?shared&utm_source=mail", "the mark alone"],
   ];
   for (const [search, hash, state, want, why] of cases) {
     const { to, marked, entry, reloaded } = forwardFrom("src/pages/sheets.astro", search, hash, state, { desk: true });

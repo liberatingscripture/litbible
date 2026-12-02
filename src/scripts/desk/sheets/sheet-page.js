@@ -227,9 +227,10 @@ function scopeChoices(current, choose) {
  * the share's ("leader" or "participant"); a participant share holds that
  * copy only. `sharedKey` is a participant share's `answerKey` (E122): the
  * sharer sent the answer key, so the copy ends with it, on screen and on
- * paper. `fragment` is the link's, which Share… forwards.
+ * paper. `fragment` is the link's, which Share… forwards. `own` is a reader's
+ * own sheet, opened by an app (`showSharedOnPhone`).
  */
-async function drawShared(root, { sheet, scope, sharedKey = false, fragment }) {
+async function drawShared(root, { sheet, scope, sharedKey = false, fragment, own = false }) {
   const copies = scope === "participant" ? ["participant"] : COPIES;
   let copy = copies[0];
   const paper = storedPaper() ?? defaultPaper(navigator.languages ?? [navigator.language]);
@@ -278,7 +279,7 @@ async function drawShared(root, { sheet, scope, sharedKey = false, fragment }) {
   const desk = make("div", "sheets-page__desk");
   desk.append(keyNote, paperBox);
   root.classList.add("sheets-page--phone");
-  root.replaceChildren(sharedBanner(), bar, tabs, desk);
+  root.replaceChildren(sharedBanner(own), bar, tabs, desk);
 
   let seq = 0;
   let ready = Promise.resolve();
@@ -373,13 +374,18 @@ async function sharePhone(sheet, fragment, say, { received, chosen }) {
   }
 }
 
-/** "Shared with you." Nothing on a phone saves a sheet (NB6-8), so it only says where to. */
-function sharedBanner() {
+/**
+ * "Shared with you." Nothing on a phone saves a sheet (NB6-8), so it only says
+ * where to; over a reader's own sheet (`own`) it says only that (BVJ,
+ * 2026-12-02).
+ */
+function sharedBanner(own) {
   const box = make("div", "sheets-page__shared");
   box.setAttribute("role", "region");
-  box.setAttribute("aria-label", "A shared sheet");
+  box.setAttribute("aria-label", own ? "About this sheet" : "A shared sheet");
   const p = make("p");
-  p.append(make("strong", null, "Shared with you. "), document.createTextNode("To keep a copy or change it, open this link on a computer."));
+  if (own) p.textContent = "To change this sheet, open Study on a computer.";
+  else p.append(make("strong", null, "Shared with you. "), document.createTextNode("To keep a copy or change it, open this link on a computer."));
   box.append(p);
   return box;
 }
@@ -422,9 +428,11 @@ async function start() {
 
 /**
  * A shared sheet on a phone or tablet (NB6-8): read from the link, shown
- * without the notebook, which is never opened. Called by sheet-share-gate.js.
+ * without the notebook, which is never opened. Called by sheet-share-gate.js,
+ * which says when the sheet is the reader's `own`, opened by an app; nothing
+ * the viewer shares says so.
  */
-export async function showSharedOnPhone(root, fragment) {
+export async function showSharedOnPhone(root, fragment, { own = false } = {}) {
   addSheetViewStyle();
   let opened;
   try {
@@ -433,12 +441,12 @@ export async function showSharedOnPhone(root, fragment) {
     if (!(err instanceof ShareError)) console.error("Study: the shared sheet couldn't be read", err);
     else if (err.detail) console.warn("Study: the shared sheet was refused:", err.detail);
     root.replaceChildren(
-      make("h1", "sheets-page__title", "A shared sheet"),
+      make("h1", "sheets-page__title", own ? "Your sheet" : "A shared sheet"),
       make("p", "sheets-page__intro", err instanceof ShareError ? err.message : SHARE_ERRORS.invalid),
     );
     return;
   }
-  await drawShared(root, { sheet: opened.sheet, scope: opened.scope, sharedKey: opened.answerKey, fragment });
+  await drawShared(root, { sheet: opened.sheet, scope: opened.scope, sharedKey: opened.answerKey, fragment, own });
 }
 
 // desk-gate.js loads this file only with the desk on; a phone imports it for

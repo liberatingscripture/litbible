@@ -710,8 +710,8 @@ and its PDF itself, and over leaving sheets out at launch. So:
   - **The mark never travels.** The viewer's Share… and Copy link write the
     plain `/sheets/#share1.<data>`, so whoever gets the sheet still sees
     “Shared with you.” An app's own sharing leaves `?own` out too.
-  - For #736 to build, with Study's name. Until it is, a marked link
-    should open as any shared sheet does.
+  - Built on #736, with Study's name, and public when it merges. Until
+    then a marked link should open as any shared sheet does.
 - **Untried.** No one has opened the viewer from inside an app yet. Each
   app's first try is the test: a long sheet's link, Print…, and Present in
   the app's own browser view. If it doesn't work well, the question goes
