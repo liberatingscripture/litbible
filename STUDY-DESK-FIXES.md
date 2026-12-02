@@ -6342,11 +6342,17 @@ section B.
   that.” As built, Home's John 1:1–5 is a picture of reading with none of
   the Read page's tools, and a footnote letter goes to its note on
   /john-1/ (Q164, approved at Checkpoint A). The note beside it is always
-  footnote a, “Conversation.” **Going ahead** (BVJ, 2026-12-01: “Approve
-  Q164”): a footnote letter in Home's John 1:1–5 shows its own note in
-  the card beside the text, in place of going to /john-1/. Q164 is
-  Checkpoint A's section C, so BDR's change would have been approved
-  automatically in any case (above). For #736 to build. Status: open.
+  footnote a, “Conversation.” **Going ahead** (BVJ, 2026-12-01, for Q164
+  only, after a walk through the choices): where the card sits beside the
+  text, a footnote letter shows its own note in the card. Everywhere else
+  a letter still goes to /john-1/. BVJ's caveat: “I already noticed that
+  narrowing the window to about two-thirds width on my computer makes the
+  footnote move below, and it looks awkward. I think the first step if the
+  screen needs to reflow to adjust to a narrower screen is to move the
+  passage and the footnote together, so they're still side by side.” So as
+  the window narrows, the passage and its card move as a pair first, and
+  the card goes under the text only after that. For #736 to build.
+  Status: open.
 - **E246, rough: the sample note stops abruptly.** BDR, 2026-12-01: it
   should end in an ellipsis. As built, the note is whole and scrolls
   inside its card, cut off at the card's foot (`.home-fn__body`, at most
