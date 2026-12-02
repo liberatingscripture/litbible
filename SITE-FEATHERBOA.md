@@ -1637,9 +1637,11 @@ at all) were not taken.
   Collective, Release Notes, Support, and Contact (Apps is Read's, below).
 - **The apps' page is Read's** (BVJ, 2026-12-01: “The apps page should be
   under Read in the nav menus”), the apps being another way to read the
-  LIT. Read's rows are Books, Apps, and Release Notes, in the menu sheet's
-  and the footer's Read groups; on /apps the line says “Read / Apps,” and
-  the header's Read is marked. About's menu, its line's list, and its rail
+  LIT. Read's rows are Books and Apps, in the menu sheet's and the footer's
+  Read groups (Release Notes was there too until BVJ, 2026-12-01: “Release
+  notes is under both Read and About in the footer nav. It should only be
+  under one.”; it is under About alone, in both); on /apps the line says
+  “Read / Apps,” and the header's Read is marked. About's menu, its line's list, and its rail
   list the rest. Built (bf09f2de).
 - **/about stays as it is, at its address, and its row is "The LIT"**, in
   place of today's "About the LIT" and the proposal's "The translation."
@@ -1666,6 +1668,8 @@ at all) were not taken.
 - **Release Notes sits at the foot of Read's picker as well as under
   About**, since text changes belong where reading starts, as /read's
   "Latest text changes" does today; BVJ had said About is visited once.
+  **In the menus and the footer it is under About alone** (BVJ, 2026-12-01,
+  above).
 - **The What's New page has no row of its own.** A menu carrying a "New"
   mark ends with "See what's new →," and the footer links it. An app update
   marked About's Apps row until the apps' page moved under Read, which has

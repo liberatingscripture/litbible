@@ -34,7 +34,7 @@ const { place, where } = Astro.props;
 // aria-current: "page" on the page's own row, "true" on the row a page is
 // inside (an article, under Articles), as the header's menu marks them.
 const currentOf = (row: Row) =>
-  where.place === place.key && where.row === row.key && !row.also ? (where.current ?? undefined) : undefined;
+  where.place === place.key && where.row === row.key ? (where.current ?? undefined) : undefined;
 ---
 
 <details class="line-list" name="place-line-lists" data-place-list>

@@ -10,10 +10,10 @@
 // - Read has no menu: the header's Read is a link to /read, the Read page
 //   with the books in the chapter's place (BVJ, Checkpoint A, Q169; until
 //   then it opened the passage picker's panel, FP-15). Its rows are the
-//   footer's and the menu sheet's Read group: the books, the apps (BVJ,
-//   2026-12-01; About's until then), and Release Notes, which sits at the
-//   foot of Read's picker as well as under About (HD-29). Release Notes is
-//   About's page, so a row listed in two places names its home with `also`.
+//   footer's and the menu sheet's Read group: the books, and the apps (BVJ,
+//   2026-12-01; About's until then). Release Notes sits at the foot of
+//   Read's picker (HD-29) and is listed under About alone (BVJ, 2026-12-01:
+//   “It should only be under one”). No page is listed in two places.
 // - Study's rows are the Study sidebar's places (HD-07). "Help for study
 //   tools" left the menu for the sidebar's foot in Phase 9c (HD-09; Q25), so
 //   the help page is Study's without being a row (STUDY_PAGES). Study shows
@@ -46,7 +46,6 @@ export const STUDY_HREF = "/study/";
  * @property {string} label
  * @property {string} href
  * @property {boolean} [separate] set apart from the rows above by a line
- * @property {boolean} [also] another place's page, listed here too
  * @property {boolean} [rail] its page has About's rail beside it, from 1100px
  */
 
@@ -79,8 +78,7 @@ function deepFreeze(value) {
  * header opens a menu of its rows, or links straight to `href`), `study`
  * (shown only where Study runs, on a computer), and `rows`, each
  * `{ key, label, href }`, with `separate` for a row set apart by a line and
- * `also` for a row whose page is another place's, and `rail` for one whose
- * page has About's rail beside it (HD-42).
+ * `rail` for one whose page has About's rail beside it (HD-42).
  * @type {readonly Place[]}
  */
 export const PLACES = deepFreeze([
@@ -94,7 +92,6 @@ export const PLACES = deepFreeze([
       // The apps are another way to read the LIT, so their page is Read's
       // (BVJ, 2026-12-01); it was About's.
       { key: "apps", label: "Apps", href: "/apps" },
-      { key: "release-notes", label: "Release Notes", href: "/release-notes", also: true },
     ],
   },
   {
@@ -291,7 +288,7 @@ export function placeOf(path) {
 
   for (const place of PLACES) {
     for (const row of place.rows) {
-      if (row.also || normalizePath(row.href) !== p) continue;
+      if (normalizePath(row.href) !== p) continue;
       return {
         ...where,
         place: place.key,

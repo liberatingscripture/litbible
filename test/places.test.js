@@ -27,7 +27,7 @@ test("each menu's rows are the record's names (HD-07, HD-23, BP-04)", () => {
   assert.deepEqual(rows("about"), ["The LIT", "Commitments", "License", "The Collective", "Release Notes", "Support", "Contact"]);
   // The apps are another way to read the LIT (BVJ, 2026-12-01: "The apps
   // page should be under Read in the nav menus"), where About had them.
-  assert.deepEqual(rows("read"), ["Books", "Apps", "Release Notes"]);
+  assert.deepEqual(rows("read"), ["Books", "Apps"]);
   assert.equal(rowOf("about", "license").href, LICENSE_HREF);
   assert.equal(rowOf("study", "scripture").href, STUDY_HREF);
   assert.equal(rowOf("study", "help"), null, "Help left the menu for the sidebar's foot (HD-09, Q25)");
@@ -46,11 +46,15 @@ test("no menu has a What's New row, and none lists Courses (NX-29, HD-30, HD-27)
   }
 });
 
-test("Release Notes is About's page, also listed with Read (HD-29)", () => {
-  const read = rowOf("read", "release-notes");
-  assert.equal(read.also, true);
+test("Release Notes is listed under About alone (BVJ, 2026-12-01), and no page is in two places", () => {
+  // BVJ: "Release notes is under both Read and About in the footer nav. It
+  // should only be under one." The picker's foot keeps it (HD-29;
+  // test/featherboa-picker.test.js).
+  assert.equal(rowOf("read", "release-notes"), null);
   assert.equal(placeOf("/release-notes/").place, "about");
   assert.equal(placeOf("/release-notes/").row, "release-notes");
+  const listed = PLACES.filter((p) => p.key !== "study").flatMap((p) => p.rows.map((r) => r.href));
+  assert.deepEqual(listed.filter((href, i) => listed.indexOf(href) !== i), [], "a page in two places' menus");
 });
 
 test("every row, and the footer's own four, opens a page the site builds", () => {

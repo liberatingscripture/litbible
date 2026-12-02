@@ -46,7 +46,7 @@ const hrefOf = (row: Row) => (row.key === "scripture" ? deskHref : row.href);
 // The header's rule: "page" on the link to this page, "true" on a row it is
 // inside (an article, under Articles).
 const currentOf = (row: Row) =>
-  where.row === row.key && !row.also && PLACES.find((p) => p.key === where.place)?.rows.includes(row)
+  where.row === row.key && PLACES.find((p) => p.key === where.place)?.rows.includes(row)
     ? where.current
     : undefined;
 

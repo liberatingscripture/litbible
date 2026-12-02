@@ -140,7 +140,7 @@ export function checkNews(news, places) {
     if (entry.launch !== undefined) {
       if (entry.launch !== true) problems.push(`${id}: launch is true or left out`);
       else if (entry.row !== undefined) problems.push(`${id}: a launch marks its place, not a row`);
-    } else if (!place?.rows.some((row) => row.key === entry.row && !row.also)) {
+    } else if (!place?.rows.some((row) => row.key === entry.row)) {
       problems.push(`${id}: ${JSON.stringify(entry.row)} is not a row of ${entry.place}`);
     }
     if (entry.until !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(entry.until)) {
