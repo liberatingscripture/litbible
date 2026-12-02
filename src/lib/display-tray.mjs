@@ -4,7 +4,7 @@
 // its markup, pure, so SiteHeader.astro draws it and the tests render the
 // same thing in happy-dom. src/scripts/display-tray.js runs it.
 //
-// It keeps what changes how the page reads, in this order: Typeface, Size, Line
+// It keeps what changes how the page reads, in this order: Font, Size, Line
 // spacing, Justify, Theme, and on a chapter's page View, then "All settings →"
 // at its foot. The keyboard switch, the finer mark choices, and the Notebook's
 // own settings are on /settings. Every control is the kit's: a face is a
@@ -85,8 +85,16 @@ function choices(name, labelId, items, { group = "kit-choices", item = "kit-tab"
 }
 
 // The mark on a chosen choice: a check, decorative, drawn only on the one
-// with aria-checked="true" (global.css), so a choice is never only a color.
-const checkMark = `<span class="font-tray__check" aria-hidden="true">${icon("check", { size: 16 })}</span>`;
+// with aria-checked="true" (kit.css), so a choice is never only a color.
+const checkMark = `<span class="kit-chosen" aria-hidden="true">${icon("check", { size: 16 })}</span>`;
+
+// A row of choices drawn as one outlined row, the chosen one filled,
+// heavier, and checked (Q398).
+const OUTLINED = {
+  group: "kit-choices kit-segments font-tray__segments",
+  item: "kit-tab font-tray__segment",
+  inner: (it) => `${checkMark}<span>${it.label}</span>`,
+};
 
 /** The words that say why Justify can't apply, or null where it can. */
 export const JUSTIFY_REASONS = Object.freeze({
@@ -140,12 +148,12 @@ export function trayHtml({ view = false, justify = false } = {}) {
   )}<span class="font-tray__size-a font-tray__size-a--large" aria-hidden="true">A</span></div>`;
   const parts = [
     `<div class="font-tray__header"><p class="font-tray__heading" id="fontTrayHeading">Display</p><button type="button" class="kit-icon font-tray__close" aria-label="Close Display">${icon("close")}</button></div>`,
-    row("fontTrayText", "Typeface", faces),
+    row("fontTrayText", "Font", faces),
     row("fontTraySize", "Size", sizes),
-    row("fontTrayLeading", "Line spacing", choices("leading", "fontTrayLeading", TRAY_SPACINGS, { group: "kit-choices font-tray__segments", item: "kit-tab font-tray__segment", inner: (it) => `${checkMark}<span>${it.label}</span>` })),
+    row("fontTrayLeading", "Line spacing", choices("leading", "fontTrayLeading", TRAY_SPACINGS, OUTLINED)),
     // Directly under Line spacing, since it is about how the lines sit (RP-36).
     justify ? `<div class="font-tray__row font-tray__row--switch">${switchButton("justify", "Justify")}<p class="font-tray__reason" id="fontTrayJustifyReason" hidden></p></div>` : "",
-    row("fontTrayTheme", "Theme", choices("theme", "fontTrayTheme", TRAY_THEMES, { group: "kit-choices font-tray__segments", item: "kit-tab font-tray__segment", inner: (it) => `${checkMark}<span>${it.label}</span>` })),
+    row("fontTrayTheme", "Theme", choices("theme", "fontTrayTheme", TRAY_THEMES, OUTLINED)),
     view
       ? row(
           "fontTrayView",

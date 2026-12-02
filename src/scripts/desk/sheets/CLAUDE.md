@@ -457,9 +457,9 @@ inventory and that no desk rule paints a control.
    window's actions, the steppers, and every close. E159 holds for tinted
    and filled only (CT-26).
 4. **Danger**: every Delete, in red words, never filled.
-Rows (a menu's, a list's, the Print menu's choices), tabs (`.desk-seg`,
-the panel's tabs, the Greek's choices), fields, and the color dots are
-the kit's too. A disabled button keeps its fill and edge and says so in its words, never by fading.
+Rows (a menu's, a list's, the Print menu's choices), tabs (the panel's),
+rows of choices (the Greek's Dictionary, a collection's order), fields,
+and the color dots are the kit's too. A disabled button keeps its fill and edge and says so in its words, never by fading.
 **Shape**: everything pressed has 6-pixel corners, chips included, and
 only switches, color dots and the emblem are round (Featherboa, "Shapes,"
 which changes E141): a Pin, the lock, and a margin note's circle are
@@ -1484,7 +1484,7 @@ M5, M9, S8 and "Order of work", 3k). Six things to know:
   **It is drawn as Study draws a sheet in a narrow pane** (Featherboa's
   Phase 11f; SH-43 to SH-45; `SITE-FEATHERBOA.md`, "Shared sheets"):
   "Shared with you." in the look of Study's notice, then the bar, which
-  on a leader link holds "What to share," the kit's row of choices
+  on a leader link holds "What to share," the kit's outlined row of choices
   (`scopeChoices`, the participant's copy first, as above), and Present,
   Print…, and Share… in one row, plain, plain, and filled (Share…, BVJ's
   layout A; queue Q371). Under it the copy tabs, the kit's, as Study's

@@ -10,7 +10,7 @@
 // the letter hangs on (wordBefore), and under it the book, chapter, and
 // verse. It shows the whole note, drags aside by its header, carries Study's
 // Pin before its × (the `lit:footnote-actions` event, which only
-// desk/pins.js hears; E235), and ends in "In the footnotes ↓", the other way
+// desk/pins.js hears; E235), and ends in "In the footnotes →", the other way
 // to read it. The old popover's link to read the rest is gone (RP-18): the
 // note is whole already.
 //
@@ -42,7 +42,7 @@
 // and the pane folds toward its icons, it hovers over the right pane, the
 // Notebook's, from the same spot right of the text as before.
 //
-// "In the footnotes ↓" sends `lit:footnote-home` on document, cancelable, with
+// "In the footnotes →" sends `lit:footnote-home` on document, cancelable, with
 // `{ id, book, chapter }`: `id` is the note's id on the page (prefixed on a
 // chapter read on into, `john-4-fn-a`), `book` and `chapter` its chapter.
 // Whoever reads the note elsewhere answers it and cancels it: where the
@@ -201,16 +201,16 @@ function forgetWord() {
 }
 
 /**
- * "In the footnotes ↓": where Study's panel, or a phone's or tablet's Footnotes
+ * "In the footnotes →": where Study's panel, or a phone's or tablet's Footnotes
  * sheet or panel, reads the note, they answer `lit:footnote-home`; else it
  * goes to the note in the list at its chapter's end, if the list is in the
  * flow.
  */
 function notesLink(noteId, note, chapter) {
   const link = document.createElement("a");
-  link.className = "kit-btn kit-btn--plain lit-panel__jump";
+  link.className = "kit-btn kit-btn--plain kit-go lit-panel__jump";
   link.href = "#" + noteId;
-  link.textContent = "In the footnotes ↓";
+  link.textContent = "In the footnotes";
   link.addEventListener("click", (ev) => {
     ev.preventDefault();
     const where = chapter ?? pageChapter();

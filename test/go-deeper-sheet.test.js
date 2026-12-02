@@ -2,7 +2,7 @@
 // (src/scripts/go-deeper-sheet.js; SITE-FEATHERBOA.md, "Beside the text";
 // PH-23 to PH-25, WB-21, WB-22, SZ-18, SZ-19): one modal sheet with two
 // tabs, "Go deeper" and "Footnotes," opened by the heading's Go deeper (or
-// its stand-in at the chapter's end), by "In the footnotes ↓" (lit:footnote-home,
+// its stand-in at the chapter's end), by "In the footnotes →" (lit:footnote-home,
 // canceled), and by an address naming a note; focus moved in and given back;
 // Escape, its ×, a press on the dimmed page, and a finger's drag down close
 // it. Compare ids, words, and booleans, never two elements (a failing
@@ -189,7 +189,7 @@ test("“Verse 1” closes it and takes the reader to the verse, focus on its nu
   assert.equal(html.hasAttribute("data-sheet-open"), false);
 });
 
-test("“In the footnotes ↓” is answered and canceled: the Footnotes tab, its note marked and focused", () => {
+test("“In the footnotes →” is answered and canceled: the Footnotes tab, its note marked and focused", () => {
   begin();
   const e = footnoteHome({ id: "fn-b", book: "mark", chapter: 1 });
   assert.equal(e.defaultPrevented, true, "the footnote's own way (the list on the page) stands aside");
@@ -286,7 +286,7 @@ test("a chapter read on into opens its own: its name, its rows, its notes by the
   assert.equal(focused()?.dataset.fn, "mark-2-fn-a");
 });
 
-test("a chapter with no footnotes says so in its tab, and “In the footnotes ↓” is left to the page", () => {
+test("a chapter with no footnotes says so in its tab, and “In the footnotes →” is left to the page", () => {
   begin({ notes: false });
   press(heading());
   dialog().querySelector("#deeper-sheet-tab-notes").click();

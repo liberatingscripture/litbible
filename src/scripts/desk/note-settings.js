@@ -223,36 +223,47 @@ function kitSwitch(label, { isOn, toggle }) {
 }
 
 /**
- * "Your marks" (DI-11, DI-12): the switch, and the line under it that says
- * what marks are, since this is where a reader first meets the word (CP-11),
- * and that H flips them, said only while the shortcuts are on (NB-18).
- * `from` names where it is ("tray", "settings"); `hintClass` is its host's.
+ * "Your marks" (DI-11, DI-12): the switch, whose key is H while the shortcuts
+ * are on. `from` names where it is ("tray", "settings").
  */
-function marksSwitch({ from, hintClass }) {
+function marksSwitch({ from }) {
   const button = kitSwitch("Your marks", { isOn: marksShown, toggle: () => setHideAll(marksShown(), { from }) });
-  const hint = document.createElement("p");
-  hint.className = hintClass;
-  hint.id = `deskMarksHint${++uid}`;
-  button.setAttribute("aria-describedby", hint.id);
   followShortcuts((keys) => {
     if (keys) button.setAttribute("aria-keyshortcuts", "H");
     else button.removeAttribute("aria-keyshortcuts");
+  });
+  return button;
+}
+
+/**
+ * The line under All settings' "Your marks," which says what marks are
+ * (CP-11), and that H flips them, said only while the shortcuts are on
+ * (NB-18).
+ */
+function marksHint(button) {
+  const hint = document.createElement("p");
+  hint.className = "settings-page__hint";
+  hint.id = `deskMarksHint${++uid}`;
+  button.setAttribute("aria-describedby", hint.id);
+  followShortcuts((keys) => {
     hint.textContent = keys
       ? "Your notes, highlights, and bookmarks. Press H to hide or show them; nothing is deleted."
       : "Your notes, highlights, and bookmarks. Hiding them deletes nothing.";
   });
-  return { button, hint };
+  return hint;
 }
 
 /**
  * The tray's part (BVJ, 2026-11-07: opening the tray must not load the desk):
- * on a chapter's page, "Your marks" ends View, and a line under "Verse and
- * chapter numbers" says that a selection reaches the same actions as a verse
- * number (audit C10: hiding the numbers mustn't hide the way in). /desk's tray
- * has no View: "Highlights," the one mark that means anything there, is on
- * each LIT pane's bar and is that pane's own (E108; lit-show.js), and "Your
- * marks" still hides the highlights in every pane (lit-marks.js). An article
- * or the glossary would get a View of its own (injectProseView).
+ * on a chapter's page, "Your marks" ends View. No line stands under a switch
+ * here (BVJ, 2026-12-01, Q398: "remove the two descriptions that are added
+ * under the toggles"): what marks are, and H, are All settings' to say, and
+ * that a selection reaches a verse number's actions with the numbers hidden
+ * (audit C10) is the help page's. Study's tray has no View: "Highlights," the
+ * one mark that means anything there, is on each LIT pane's bar and is that
+ * pane's own (E108; lit-show.js), and "Your marks" still hides the highlights
+ * in every pane (lit-marks.js). An article or the glossary would get a View
+ * of its own (injectProseView).
  */
 function injectIntoTray() {
   const view = document.querySelector("#fontTray [data-tray-view]");
@@ -262,21 +273,10 @@ function injectIntoTray() {
   }
   // A draft's entry has no text, so nothing of the reader's is drawn on it.
   if (!document.querySelector(".chapter-paragraphs:not([data-static-text])")) return;
-  const vn = view.querySelector('[data-tray-switch="vn"]');
-  if (vn) {
-    const hint = document.createElement("p");
-    hint.className = "font-tray__hint";
-    hint.id = "deskVerseNumbersHint";
-    hint.dataset.desk = "";
-    hint.textContent = "With verse and chapter numbers off, select any words for the same actions.";
-    vn.after(hint);
-    vn.setAttribute("aria-describedby", hint.id);
-  }
-  const { button, hint } = marksSwitch({ from: "tray", hintClass: "font-tray__hint" });
+  const button = marksSwitch({ from: "tray" });
   button.dataset.traySwitch = "marks";
   button.dataset.desk = "";
-  hint.dataset.desk = "";
-  view.append(button, hint);
+  view.append(button);
 }
 
 /**
@@ -293,9 +293,9 @@ function injectProseView() {
   row.setAttribute("role", "group");
   row.setAttribute("aria-labelledby", "deskTrayView");
   row.innerHTML = `<p class="font-tray__legend" id="deskTrayView">View</p><div class="font-tray__switches"></div>`;
-  const { button, hint } = marksSwitch({ from: "tray", hintClass: "font-tray__hint" });
+  const button = marksSwitch({ from: "tray" });
   button.dataset.traySwitch = "marks";
-  row.lastElementChild.append(button, hint);
+  row.lastElementChild.append(button);
   foot.before(row);
 }
 
@@ -308,9 +308,9 @@ function injectProseView() {
 export function settingsMarkControls() {
   const wrap = document.createElement("div");
   wrap.className = "settings-page__switches";
-  const master = marksSwitch({ from: "settings", hintClass: "settings-page__hint" });
-  master.button.dataset.settingsSwitch = "marks";
-  wrap.append(master.button, master.hint);
+  const master = marksSwitch({ from: "settings" });
+  master.dataset.settingsSwitch = "marks";
+  wrap.append(master, marksHint(master));
   const finer = document.createElement("div");
   finer.className = "settings-page__finer";
   finer.setAttribute("role", "group");

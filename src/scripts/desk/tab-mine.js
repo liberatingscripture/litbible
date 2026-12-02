@@ -195,7 +195,7 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
   el.innerHTML = `
     ${inPanel ? `<div class="desk-mine__head">
       <h3 class="desk-mine__title" id="deskMineTitle${n}">This chapter<span aria-hidden="true"> · </span><span class="sr-only">, </span><span class="desk-mine__chapter"></span></h3>
-      <a class="kit-inline desk-mine__all" href="/study/?notebook" hidden></a>
+      <a class="kit-inline kit-go desk-mine__all" href="/study/?notebook" hidden></a>
     </div>` : ""}
     ${pageScope && !inPanel ? `<div class="desk-seg desk-mine__scope" role="radiogroup" aria-label="Which of my notes">
       <label class="desk-seg__option">
@@ -209,11 +209,11 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
     </div>` : ""}
     ${addAction && store ? `<button type="button" class="desk-mine__add"></button>` : ""}
     <div class="desk-nb__filters desk-mine__filters" role="group" aria-label="Filter and sort" hidden></div>
-    <p class="desk-mine__whatsnew" hidden><a href="/study/?notebook#whats-new"></a></p>
+    <p class="desk-mine__whatsnew" hidden><a class="kit-go" href="/study/?notebook#whats-new"></a></p>
     <p class="desk-mine__changed" hidden></p>
     <p class="sr-only" role="status" data-mine-status></p>
     <p class="desk-mine__count" hidden></p>
-    <p class="desk-mine__links" data-mine-links hidden><a href="/study/?notebook">Notebook</a></p>
+    <p class="desk-mine__links" data-mine-links hidden><a class="kit-go" href="/study/?notebook">Notebook</a></p>
     <p class="desk-mine__here" hidden></p>
     <ul class="desk-list"></ul>
     <p class="desk-panel__empty" hidden></p>

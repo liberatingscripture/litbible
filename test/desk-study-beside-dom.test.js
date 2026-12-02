@@ -5,7 +5,7 @@
 // bringing Greek forward in a shared pane (Q201), a Search tab keeps its
 // question and its tab of results over a reload (Q211), `lit:desk-search`
 // (the way in the header's magnifier and "/" take, Phase 9c) fills and
-// focuses it, "In the footnotes ↓"
+// focuses it, "In the footnotes →"
 // under a LIT tab's footnote opens the Footnotes tab at the note, a run of
 // drafts' line opens Greek beside (WB-32), and the LIT tab's label and the
 // tabs that follow it go with the reader's scrolling. The model's rules
@@ -284,7 +284,7 @@ test("a Search tab keeps its question and its tab of results over a reload, and 
   assert.deepEqual(searchTabs()[0].query, { q: "loved", tab: "subject" }, "and nothing new was written for it");
 });
 
-test("“In the footnotes ↓” under a LIT tab's footnote opens the Footnotes tab at the note, beside the tab, a second pane where it shared the one", async () => {
+test("“In the footnotes →” under a LIT tab's footnote opens the Footnotes tab at the note, beside the tab, a second pane where it shared the one", async () => {
   await boot();
   const letter = () => litText()?.querySelector('.desk-lit__chapter[data-key="matthew 1"] .fn-ref a');
   await until(letter, "Matthew 1's letter");

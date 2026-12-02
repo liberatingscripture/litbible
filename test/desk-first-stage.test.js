@@ -190,7 +190,7 @@ test("the first stage carries the tab's stylesheet and none of the shell, the st
   assert.ok(staticClosure("src/scripts/desk/shell.js").has("src/styles/desk-tab.css"));
 });
 
-test("what the first stage draws is styled by what it loads: the tray's hint (Audit 6, NB6-4)", () => {
+test("what the first stage draws is styled by what it loads (Audit 6, NB6-4)", () => {
   const read = (p) => readFileSync(join(root, p), "utf8");
   const tabCss = read("src/styles/desk-tab.css");
   const deskCss = read("src/styles/desk.css");
@@ -198,8 +198,9 @@ test("what the first stage draws is styled by what it loads: the tray's hint (Au
   // the Notebook" gone (Featherboa's Phase 4), nothing hides it.
   assert.match(read("src/scripts/desk/first-stage.js"), /skip\.setAttribute\("data-desk-skip", ""\)/);
   assert.doesNotMatch(tabCss + deskCss, /data-desk-show/);
-  assert.match(tabCss, /\.font-tray__hint \{/);
-  assert.doesNotMatch(deskCss, /\.font-tray__hint\b/);
+  // The lines under the tray's switches went (BVJ, 2026-12-01, Q398), and
+  // what is left of its additions is the kit's.
+  assert.doesNotMatch(tabCss + deskCss + read("src/scripts/desk/note-settings.js"), /font-tray__hint/);
   // The tray's Reset widths went to each line's own menu (DI-25).
   assert.doesNotMatch(tabCss + deskCss, /\.font-tray__reset\b/);
 });

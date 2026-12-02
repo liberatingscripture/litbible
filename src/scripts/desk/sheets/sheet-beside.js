@@ -100,7 +100,7 @@ export function createSheetBeside({ store, paneId = "s", getSheet, sheetHere = (
   const scroller = make("div", "desk-beside__body");
   const head = make("div", "desk-beside__head");
   const lede = make("p", "desk-beside__lede", LEDE);
-  const open = make("a", "desk-beside__open");
+  const open = make("a", "kit-go desk-beside__open");
   open.addEventListener("click", (e) => {
     if (src && openSheet) follow(e, () => openSheet(src.id));
   });

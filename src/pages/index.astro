@@ -61,7 +61,7 @@ const passage = prepareStudyParagraph(john1.paragraphs[0], "john", 1, seen, stat
 // The notes its letters name (FR-09, E245), each open in the margin as the
 // Read page opens a footnote (src/scripts/margin-footnote.js): headed as that
 // card is (E234), by the letter in its box, the word the letter hangs on, and
-// its verse, then the whole note, and "In the footnotes ↓." The first,
+// its verse, then the whole note, and "In the footnotes →." The first,
 // John 1:1's footnote a on the word "Conversation," is the one that shows.
 // The word and the verse are read from the passage by the card's own rule
 // (src/lib/footnote-head.mjs), so a change to a verse's wording carries over;
@@ -210,7 +210,7 @@ const QUESTIONS = [
                     aria-label={`Footnote ${note.label}, ${note.ref}`}
                     set:html={note.html}
                   />
-                  <a class="kit-btn kit-btn--plain home-fn__jump" href={`/john-1/#${note.id}`}>In the footnotes ↓</a>
+                  <a class="kit-btn kit-btn--plain kit-go home-fn__jump" href={`/john-1/#${note.id}`}>In the footnotes</a>
                 </div>
               ))
             }
@@ -260,7 +260,7 @@ const QUESTIONS = [
           ))
         }
       </ul>
-      <a class="kit-btn kit-btn--plain home-pairs__all" href="/glossary/">Read the glossary<span aria-hidden="true">→</span></a>
+      <a class="kit-btn kit-btn--plain kit-go home-pairs__all" href="/glossary/">Read the glossary</a>
     </section>
 
     {/* CARDS, as the site's other cards are drawn (Q395): apps, Study, podcast (E250) */}
@@ -308,7 +308,7 @@ const QUESTIONS = [
             <li class="home-question-item">
               <h3 class="home-question-item__q">{item.q}</h3>
               <p>{item.a}</p>
-              <a class="kit-btn kit-btn--plain" href={item.href}>{item.go}<span aria-hidden="true">→</span></a>
+              <a class="kit-btn kit-btn--plain kit-go" href={item.href}>{item.go}</a>
             </li>
           ))
         }

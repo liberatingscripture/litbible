@@ -110,7 +110,7 @@ in the shell needs the same**: held in `first-stage.js`, or a reason to load.
 The search box loads `notebook-search.js` on first focus, not with the page.
 Re-measure the two stages before the merge (queue Q303; the 2026-11-08 figures are under LG6-4).
 **Stage one loads only `desk-tab.css`**, so a rule the first stage needs lives
-there, not in `desk.css`: the Display tray's `.font-tray__hint` (NB6-4).
+there, not in `desk.css` (NB6-4).
 **The search loads only `desk-search.css`** (Audit 8, LG8-10), the same way:
 `notebook-search.js` and `sheets/search-sheet.js` add it through
 `search-style.js` (the Notebook and Commands groups, the Notebook
@@ -418,7 +418,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      `src/lib/desk-footnotes.mjs`) reach the footnote a letter opens the same
      way as rule 6: `margin-footnote.js` dispatches `lit:footnote-actions`
      with it, in the margin or as the popover, before placing it, and only
-     the desk listens (Pin comes first). Its "In the footnotes ↓" sends
+     the desk listens (Pin comes first). Its "In the footnotes →" sends
      `lit:footnote-home`, which `panel.js` answers by opening Footnotes at
      the note where the page's list is out of the flow (under 1100px
      where Study isn't, `go-deeper-sheet.js` does; on /study,
@@ -493,9 +493,9 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      only a note's icon ("Marker: Question," "the Question marker"); a
      trashed item's leftover is "a record that it was deleted," never a
      marker or a note. "Marks" is the umbrella for notes, highlights, and
-     bookmarks, defined in the line under the "Your marks" switch (its
-     description) and in the help page's paragraph of that name, so a
-     bookmark "shows in red," not "is a red mark."
+     bookmarks, defined under All settings' "Your marks" and in the help
+     page's paragraph of that name, so a bookmark "shows in red," not "is a
+     red mark."
   11. **Ctrl+Z (⌘Z) and redo undo this tab's changes to the notebook**, one
      history per page visit, 50 deep. The store records an entry for every
      write the reader makes (`apply` in `desk/store.js`, which reads the
@@ -1221,8 +1221,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        5. **Larger words must never push a control out of a fixed width.**
           The panel is 280 to 440px whatever the size, so its title is
           clipped (`.desk-panel__name`, no stage badge, NX-24) and the
-          minimize button stays. Its tabs wrap to more rows, and a `.desk-seg`
-          pill stacks its choices. The 280px pane floor is unchanged, a
+          minimize button stays. Its tabs wrap to more rows, and a row of
+          choices stacks. The 280px pane floor is unchanged, a
           row's tabs folding into "N more" first. Check a new row of controls at Extra large in OpenDyslexic at
           280px.
        6. **`/study/help` follows both behind the gate** (E110): its sizes

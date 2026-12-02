@@ -48,7 +48,7 @@ import { renderCopy } from "./sheet-copy.js";
 import { openPresentation, showPresenterView } from "./sheet-present.js";
 import { SHARE_SCOPE_NAMES } from "./sheet-share-dialog.js";
 import { openStore } from "../store.js";
-import { buttons, describe, make } from "../dom.js";
+import { buttons, chosenMark, describe, make } from "../dom.js";
 
 // The phone's buttons are the kit's (Phase 11f; SH-45): plain, but Share…,
 // the one filled.
@@ -170,20 +170,22 @@ function copyTabs(copies, current, panel, choose) {
 
 /**
  * What a phone's Share… sends from a leader link (Audit 8 decision 5): the
- * kit's row of choices (Phase 11f; SH-45), one value, as the Display tray's
- * rows are: one Tab stop, and the arrows, Home, and End choose as they move.
+ * kit's outlined row of choices (Phase 11f; SH-45; Q398), one value, as the
+ * Display tray's rows are: one Tab stop, and the arrows, Home, and End choose
+ * as they move.
  * Its label is the Share dialog's, "What to share." `choose(value)` keeps it.
  */
 function scopeChoices(current, choose) {
   const box = make("div", "sheets-page__scope");
   const label = make("span", "sheets-page__scope-label", "What to share");
   label.id = "sheetsPageScopeLabel";
-  const group = make("div", "kit-choices");
+  const group = make("div", "kit-choices kit-segments");
   group.setAttribute("role", "radiogroup");
   group.setAttribute("aria-labelledby", label.id);
   const radios = SHARE_SCOPE_NAMES.map(([value, name]) => {
     const radio = make("button", "kit-tab", name);
     radio.type = "button";
+    radio.prepend(chosenMark());
     radio.dataset.scope = value;
     radio.setAttribute("role", "radio");
     radio.addEventListener("click", () => pick(value));

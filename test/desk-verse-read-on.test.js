@@ -4,7 +4,7 @@
 // id prefixed, `john-4-v1`), with that chapter's words, footnotes, Pin, Greek,
 // and notes. Before a verse is picked it keeps to the chapter in view; a pick
 // stays put (N10). Previous and Next cross between the chapters on the page,
-// Go deeper's This chapter lands on that chapter's rows, and "In the footnotes ↓"
+// Go deeper's This chapter lands on that chapter's rows, and "In the footnotes →"
 // (`lit:footnote-home`, WB-21) opens Footnotes at its note where the page's
 // list is out of the flow. Opening a footnote changes nothing in Footnotes
 // (BS-16).
@@ -261,7 +261,7 @@ test("Go deeper's This chapter for a chapter read on into opens This verse in th
   assert.equal($("#deskTabpanel-verse .desk-chapter__rows a").textContent, "Cosmos");
 });
 
-test("In the footnotes ↓ opens Footnotes at its note, in its own chapter, only where the page's list is out of the flow", async () => {
+test("In the footnotes → opens Footnotes at its note, in its own chapter, only where the page's list is out of the flow", async () => {
   tabButton("mine").click();
   place(3);
   await settle(20);

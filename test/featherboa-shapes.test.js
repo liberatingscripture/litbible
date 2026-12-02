@@ -97,8 +97,11 @@ test("one dim behind every sheet and dialog: --color-scrim, or none (Checkpoint 
   assert.deepEqual(bad, [], `${bad.length} dims of their own:\n${bad.join("\n")}`);
 });
 
-/** A radius is a token, 0, or inherit, up to four of them. */
-const ONE = String.raw`(?:0|var\(--radius-(?:press|float|round)\))`;
+/** A radius is a token, 0, or inherit, up to four of them. A row of choices
+ *  (kit.css, `.kit-segments`) rounds a corner only across or only down, the
+ *  token times the switch that says which. */
+const DOWN = String.raw`calc\((?:var\(--segments-down, 0\)|\(1 - var\(--segments-down, 0\)\)) \* var\(--radius-press\)\)`;
+const ONE = String.raw`(?:0|var\(--radius-(?:press|float|round)\)|${DOWN})`;
 const RADIUS = new RegExp(String.raw`^(?:inherit|${ONE}(?: ${ONE}){0,3})$`);
 /** The round things ("Shapes"): a switch, a color dot, and the emblem (the
  *  LSC mark is the Collective's emblem). */
@@ -120,7 +123,7 @@ test("two corner radii (SU-04, KT-13, KT-14): 6px pressed, 10px floating, round 
 });
 
 test("the radius reader takes tokens and refuses the rest", () => {
-  for (const ok of ["0", "inherit", "var(--radius-press)", "var(--radius-float) var(--radius-float) 0 0"]) assert.match(ok, RADIUS);
+  for (const ok of ["0", "inherit", "var(--radius-press)", "var(--radius-float) var(--radius-float) 0 0", "0 calc((1 - var(--segments-down, 0)) * var(--radius-press)) var(--radius-press) 0"]) assert.match(ok, RADIUS);
   for (const no of ["4px", "50%", "999px", "var(--radius-press) 2px", "calc(var(--radius-press) + 2px)"]) assert.doesNotMatch(no, RADIUS);
   assert.match(".desk-switch::before", ROUND);
   assert.match(".kit-dot", ROUND);

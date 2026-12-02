@@ -615,8 +615,9 @@ second draft of the mocks takes from where:
   "Open collection" off the undo bar while the collection is on screen
   (E205). It once keyed the page's column too (E207), which went with the
   page.
-- **The order switch** is `.desk-seg` (the Notebook tab's segmented choice). Sky
-  never marks a toggle (E160).
+- **The order switch** is the kit's outlined row of choices
+  (`.kit-segments`; Q398), over hidden radio buttons, its names one under
+  another in a narrow pane. Sky never marks a toggle (E160).
 - **Moving a row**, in any order (E212), is the sheet editor's head to drag
   (`desk-sheet__module-head`, its grip `desk-sheet__grip`) and its up and down arrows
   (`desk-sheet__icon`), not a menu. A heading of My order drags by its whole

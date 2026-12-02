@@ -137,7 +137,7 @@ the old page had them. Rules:
    read from the passage at build by `src/lib/footnote-head.mjs`, the rule
    the card's `wordBefore` uses; E234), the whole note with its
    references linked (`linkRefs`, as the Read page links a note's), and
-   "In the footnotes ↓" to its note (`/john-1/#fn-a`). It has no × or grip,
+   "In the footnotes →" to its note (`/john-1/#fn-a`). It has no × or grip,
    since it never closes. **Where the card stands beside the text, a letter
    shows its own note in it** (E245; BVJ, 2026-12-01;
    `src/scripts/home-notes.js`, the page's only script for the text, which

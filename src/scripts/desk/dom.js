@@ -5,6 +5,8 @@
 // copies that were identical are here; `announce` and `say` look alike but
 // differ in what they do, so they stay where they are.
 
+import { iconNode } from "../../lib/icons.mjs";
+
 /**
  * An element with a class and text. `text` is set with textContent, so it is
  * never read as markup; null or undefined sets none. A Node (an icon) is
@@ -20,6 +22,17 @@ export function make(tag, cls, text) {
 
 /** `make` under the name some modules use. */
 export const el = make;
+
+/**
+ * The check before a choice's words in a row of choices drawn as one outlined
+ * row (kit.css, `.kit-segments`; Q398), drawn on the chosen one alone. The
+ * Display tray draws the same (src/lib/display-tray.mjs).
+ */
+export function chosenMark() {
+  const mark = make("span", "kit-chosen", iconNode("check", { size: 16 }));
+  mark.setAttribute("aria-hidden", "true");
+  return mark;
+}
 
 /**
  * Give an element these words, changing nothing where they are its words

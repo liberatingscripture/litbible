@@ -4678,6 +4678,12 @@ html[data-desk-workspace] .desk-page__notice {
   margin: 0 0 var(--space-3);
 }
 
+/* The order is the kit's outlined row of choices (Q398), at the pane's text
+   size (E110). */
+.collection-page__order > .kit-tab {
+  font-size: calc(var(--size-label) * var(--desk-ui, 1));
+}
+
 .collection-page__form {
   margin: 0 0 var(--space-3);
 }
@@ -5027,6 +5033,22 @@ html[data-desk-workspace] .desk-page__notice {
     .desk-collections .collection-page__heading > .desk-np-row__buttons {
       flex: 1 1 100%;
       justify-content: flex-start;
+    }
+  }
+
+  /* The order's three names one under another where a line can't hold them;
+     OpenDyslexic's sooner. */
+  @container deskCollection (max-width: 20em) {
+    .desk-collections .collection-page__order {
+      flex-direction: column;
+      --segments-down: 1;
+    }
+  }
+
+  @container deskCollection (max-width: 25em) {
+    html[data-font="dyslexic"] .desk-collections .collection-page__order {
+      flex-direction: column;
+      --segments-down: 1;
     }
   }
 }

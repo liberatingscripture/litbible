@@ -31,7 +31,7 @@ function home({ beside = true, cardTop = 300 } = {}) {
       <div data-home-notes>
         ${ids.map((id, i) => `<div class="home-fn" id="card-${id}" data-home-note="${id}" ${i ? "hidden" : ""}>
           <div class="home-fn__body" id="body-${id}" role="region" tabindex="0">note ${id}</div>
-          <a href="/john-1/#${id}">In the footnotes ↓</a></div>`).join("")}
+          <a href="/john-1/#${id}">In the footnotes</a></div>`).join("")}
       </div>
     </div>`;
   document.querySelector(".home-passage__text").getBoundingClientRect = box({ left: 40, right: 700 });

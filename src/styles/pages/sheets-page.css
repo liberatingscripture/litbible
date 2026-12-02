@@ -147,6 +147,28 @@
   line-height: var(--leading-label);
 }
 
+/* A screen too narrow for the two names on one line: one under the other
+   (OpenDyslexic's on a phone). */
+@supports (container-type: inline-size) {
+  .sheets-page__bar {
+    container: sheetsPageBar / inline-size;
+  }
+
+  @container sheetsPageBar (max-width: 18.5rem) {
+    .sheets-page__scope > .kit-segments {
+      flex-direction: column;
+      --segments-down: 1;
+    }
+  }
+
+  @container sheetsPageBar (max-width: 24.5rem) {
+    html[data-font="dyslexic"] .sheets-page__scope > .kit-segments {
+      flex-direction: column;
+      --segments-down: 1;
+    }
+  }
+}
+
 /* The copy tabs and the desk run to the screen's edges, the tabs' hairline
    over the desk's tint, and what they hold lines up with the page's column
    above: on a phone 16px from the edge, as Study's reflowed page sits in a

@@ -99,6 +99,9 @@ const REGISTERED = new Set([
   "kit-check",
   "kit-tabs",
   "kit-choices",
+  "kit-segments",
+  "kit-chosen",
+  "kit-go",
   ...Object.values(kitNames).flat().flatMap(subjectClasses),
 ]);
 
@@ -245,6 +248,7 @@ test("kit.css draws each of the ten controls", () => {
     ".kit-tab",
     ".kit-tabs",
     ".kit-choices",
+    ".kit-segments",
     ".kit-row",
   ]) {
     assert.ok(new RegExp(`${cls.replace(/[.-]/g, "\\$&")}(?![\\w-])`).test(kitCss), `${cls} is not in kit.css`);
@@ -483,6 +487,19 @@ export function evalColor(text) {
 /** A value from kit.css, resolved in a theme, as a color. */
 const colorIn = (theme) => (value) => evalColor(resolve(value, theme));
 
+/** The outlined row of choices' own colors, read from its rules. */
+const SEGMENTS = (() => {
+  const css = kitCss.replace(/\/\*[\s\S]*?\*\//g, "");
+  const on = /\n\.kit-segments > \.kit-tab:is\(\[aria-checked="true"\][^{]*\{([^}]*)\}/.exec(css)[1];
+  const read = (prop, from) => new RegExp(`${prop}:\\s*([^;]+);`).exec(from)[1].trim();
+  return {
+    edge: read("--segments-edge", css),
+    color: read("(?:^|\\s)color", on),
+    background: read("background", on),
+    hover: read("background", /\.kit-segments > \.kit-tab:is\(\[aria-checked="true"\][^{]*:hover \{([^}]*)\}/.exec(css)[1]),
+  };
+})();
+
 test("every state stands out: words at 4.5:1, edges and tracks at 3:1, by day and by night", () => {
   const T = themes();
   const S = Object.fromEntries(
@@ -513,6 +530,11 @@ test("every state stands out: words at 4.5:1, edges and tracks at 3:1, by day an
       const underline = /inset 0 -2px 0 (var\(--[\w-]+\))/.exec(S.tab.on["box-shadow"] || "");
       assert.ok(underline, "a tab that is on has no underline");
       check("tab on underline", c(underline[1]), c("transparent"), 3);
+      // A row of choices drawn as one outlined row (Q398): its outline, and
+      // the chosen one's words, at rest and pointed at.
+      check("segments edge", c(SEGMENTS.edge), c("transparent"), 3);
+      check("segments chosen words", c(SEGMENTS.color), c(SEGMENTS.background), 4.5);
+      check("segments chosen words, pointed at", c(SEGMENTS.color), c(SEGMENTS.hover), 4.5);
       // A field: its edge, its words, its placeholder, and unavailable.
       check("field edge", c(S.field.rest["border"].replace(/^1px solid /, "")), c(S.field.rest.background), 3);
       check("field words", c(S.field.rest.color), c(S.field.rest.background), 4.5);

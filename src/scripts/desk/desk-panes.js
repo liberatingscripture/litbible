@@ -16,7 +16,7 @@
 //   its book (SD-39), its previous and next chapter at the end of its pane's
 //   row (study-tabs.js);
 // - Footnotes is footnotes-view.js, the chapter's notes with the reader's
-//   verse marked (X11; 3e), and a note "In the footnotes ↓" asks for
+//   verse marked (X11; 3e), and a note "In the footnotes →" asks for
 //   (`showNote`);
 // - Search is search-pane.js, /search's tabs and rows, whose results move
 //   the LIT tab beside it (3m, SD-42). It stands alone, and keeps only its
@@ -104,7 +104,7 @@ function thisChapter(source, paneId) {
     section.append(copy);
   }
   const open = make("p", "desk-chapter__open");
-  const a = make("a", null, `Read ${passageLabel({ bookKey: source.bookKey, chapter: source.chapter })}`);
+  const a = make("a", "kit-go", `Read ${passageLabel({ bookKey: source.bookKey, chapter: source.chapter })}`);
   const href = chapterHref(source.bookKey, source.chapter);
   if (href) a.href = href;
   open.append(a);
@@ -390,7 +390,7 @@ function mountFootnotes(body, env, pane) {
   return {
     setPassage: show,
     /**
-     * "In the footnotes ↓" under a footnote a LIT tab's letter opened (the
+     * "In the footnotes →" under a footnote a LIT tab's letter opened (the
      * Notebook panel's Footnotes tab does the same, tab-footnotes.js): the
      * note's chapter (`where`), its note marked with the others on its verse,
      * brought into view and focused. The tab shows that chapter until it

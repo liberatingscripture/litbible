@@ -76,7 +76,7 @@
 //   it"): a Search tab's row takes the LIT tab to the pane beside when they
 //   share one, and with one pane opens the second (`goToBeside`); a Greek
 //   result chooses its word in a Greek tab sharing the list's pane without
-//   bringing it forward (Q201); "In the footnotes ↓" and a run of drafts'
+//   bringing it forward (Q201); "In the footnotes →" and a run of drafts'
 //   "Read its Greek" show the Footnotes or Greek tab beside the LIT tab that
 //   asked (`showBeside`).
 // - **Notebook, This verse, Footnotes, and Greek follow the LIT tab the reader
@@ -1463,7 +1463,7 @@ async function start() {
   }
 
   /**
-   * "In the footnotes ↓" (margin-footnote.js) under a footnote a tab's
+   * "In the footnotes →" (margin-footnote.js) under a footnote a tab's
    * letter opened: the Footnotes tab at the note, the one that follows
    * first, else a new one, shown beside the tab that asked, as the Notebook
    * panel's Footnotes tab answers it beside a chapter (panel.js).

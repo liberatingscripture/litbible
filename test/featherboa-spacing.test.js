@@ -87,7 +87,6 @@ const EXEMPT = new Map([
   // Geometry that is not a gap on the scale.
   [".lit-panel__grip|margin-right|-2px", "optical: tucks the grip's dots against the panel's edge"],
   ["[data-more=\"card\"]::after|margin-top|calc(-1 * (var(--more-fade) + var(--more-gap, 0px)))", "takes back the fade's own height and its card's gap, so it adds none (E246)"],
-  [".font-tray__hint|padding-left|calc(36px + var(--space-3))", "sets the line in as far as its switch's words: the 36px track and the kit's gap"],
   [".fit-platforms|margin-top|-170px", "the podcast's cover rides up over its photo (queue Q23)"],
   [".fit-platforms|margin-top|-40px", "the podcast's cover rides up over its photo (queue Q23)"],
   ["blockquote.hbq .hbq-line, .chapter-paragraphs blockquote.hbq .hbq-line|padding-left|calc(var(--hbq-vn-gutter) + var(--hbq-wrap-indent))", "a poem's line: the verse number's gutter and its wrapped lines' hang, inside the indents queue Q193 set"],

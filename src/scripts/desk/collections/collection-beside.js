@@ -93,7 +93,7 @@ export function createCollectionBeside({ store, ctx, paneId = "c", getCollection
   const scroller = make("div", "desk-beside__body");
   const head = make("div", "desk-beside__head");
   const lede = make("p", "desk-beside__lede");
-  const open = make("a", "desk-beside__open");
+  const open = make("a", "kit-go desk-beside__open");
   open.addEventListener("click", (e) => {
     if (c && showCollection) follow(e, () => showCollection(c.id));
   });

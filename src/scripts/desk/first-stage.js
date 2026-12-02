@@ -304,7 +304,7 @@ async function drawAndWait({ where, importShell, leave }) {
   // A footnote's Pin (pins.js), on a chapter.
   hold("lit:footnote-actions", { ifHere: () => Boolean(where) });
   hold("lit:desk-command");
-  // A footnote's "In the footnotes ↓" (margin-footnote.js, WB-21): where the
+  // A footnote's "In the footnotes →" (margin-footnote.js, WB-21): where the
   // chapter's list is out of the flow, the shell opens the Notebook's
   // Footnotes tab at the note (panel.js). Taken here, so the footnote closes
   // as it would, and sent again once the shell is up. Where the list is in

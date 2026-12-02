@@ -278,6 +278,8 @@ test("the Dictionary is a row of two choices: one Tab stop, the arrows pick, and
   const [ubs, step] = [...group.querySelectorAll('[role="radio"]')];
   assert.deepEqual([ubs.textContent, step.textContent], ["UBS dictionary", "STEPBible"]);
   assert.ok(ubs.classList.contains("kit-tab") && step.classList.contains("kit-tab"));
+  assert.ok(group.classList.contains("kit-segments"), "the kit's outlined row (Q398)");
+  assert.ok([ubs, step].every((r) => r.querySelector(".kit-chosen[aria-hidden='true'] svg")), "its check, drawn on the chosen one");
   const state = () => [ubs, step].map((r) => `${r.getAttribute("aria-checked")}/${r.tabIndex}`);
   assert.deepEqual(state(), ["true/0", "false/-1"], "UBS first, one Tab stop");
   await settle(30);

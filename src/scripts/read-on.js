@@ -613,7 +613,7 @@ export function startReadingOn(root) {
   function draftLine(unit) {
     const greek = draftGreekLink(unit);
     const line = make("p", "read-on__stub read-on__greek");
-    const link = make("a", "kit-inline", greek.label);
+    const link = make("a", "kit-inline kit-go", greek.label);
     link.href = greek.href;
     line.append(link);
     return line;

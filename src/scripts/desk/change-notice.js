@@ -343,7 +343,7 @@ export function openNotice(trigger, record, { store, ctx, showInText = null, res
   if (!isPin) loadReleaseNotes().then((entries) => {
     const found = entries ? releaseNoteFor(entries, record) : null;
     if (!found || !panel.isConnected) return;
-    const link = el("a", null, "Release note");
+    const link = el("a", "kit-go", "Release note");
     link.href = found.href;
     when.hidden = false;
     when.replaceChildren(`Changed ${found.label} · `, link);

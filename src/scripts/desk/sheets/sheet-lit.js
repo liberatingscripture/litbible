@@ -486,7 +486,7 @@ function wordingNotice(view, mod, { readOnly, update }) {
   loadReleaseNotes().then((entries) => {
     const found = entries ? releaseNoteFor(entries, passageAsRecord(mod)) : null;
     if (!found || !box.isConnected) return;
-    const link = make("a", null, "Release note");
+    const link = make("a", "kit-go", "Release note");
     link.href = found.href;
     when.replaceChildren(`Changed ${found.label} · `, link);
     when.hidden = false;

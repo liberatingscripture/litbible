@@ -438,33 +438,6 @@ html[data-font="dyslexic"] .font-tray {
   margin-top: var(--space-1);
 }
 
-/* A selection in the tray is a fill, a heavier weight, and a check, never
-   an underline, which a reader could take for a line setting groups apart.
-   The check is drawn only on the chosen one (aria-checked, set by the
-   script), so a choice never rests on color alone. */
-.font-tray__check {
-  display: none;
-  flex: none;
-  line-height: 0;
-}
-
-.font-tray [aria-checked="true"] > .font-tray__check {
-  display: inline-flex;
-}
-
-/* The outline of a segmented group: the ink at 55%, which holds 3.6:1 on
-   the paper by day and 5.3:1 on the float by night (the ink flips with
-   --color-text-rgb, so night needs no rule of its own). */
-.font-tray {
-  --tray-edge: rgba(var(--color-text-rgb), 0.55);
-}
-
-@media (forced-colors: active) {
-  .font-tray {
-    --tray-edge: ButtonText;
-  }
-}
-
 .font-tray__legend {
   margin: 0 0 var(--space-1);
   padding: 0 var(--space-3);
@@ -475,7 +448,16 @@ html[data-font="dyslexic"] .font-tray {
   line-height: var(--leading-label);
 }
 
-/* Text: the three faces as list rows, each named in the face it chooses.
+/* "Font" stands over a stack of rows its own size, so it has more room
+   under it than a legend over one row of choices (BVJ, 2026-12-01, Q400:
+   "right now it looks like just another option in that stack of options. It
+   should be visually distinct. I think just a little more space under it
+   before the options would do it."). */
+.font-tray__legend:has(+ .font-tray__faces) {
+  margin-bottom: var(--space-3);
+}
+
+/* Font: the three faces as list rows, each named in the face it chooses.
    Those previews are the only reason the two accessibility faces' files
    load when the tray opens (it is display: none until then, so a page that
    never opens it downloads neither). */
@@ -486,57 +468,20 @@ html[data-font="dyslexic"] .font-tray {
 
 /* The chosen face keeps the kit row's fill and weight, and a check at its
    end. */
-.font-tray__face > .font-tray__check {
+.font-tray__face > .kit-chosen {
   margin-left: auto;
 }
 
-/* Line spacing and Theme: one outlined row, the choices sharing its width,
-   the chosen one filled and checked (not underlined, so the kit tab's
-   underline and its square corners are undone here). */
+/* Line spacing and Theme: the kit's outlined row of choices, as wide as the
+   tray, the choices sharing its width, so none needs the check's room kept. */
 .font-tray .font-tray__segments {
   display: flex;
-  flex-wrap: nowrap;
-  gap: 0;
-  box-sizing: border-box;
-  border: 1px solid var(--tray-edge);
-  border-radius: var(--radius-press);
 }
 
 .font-tray .font-tray__segments > .font-tray__segment {
   flex: 1 1 0;
-  justify-content: center;
-  gap: var(--space-1);
   min-width: 0;
   padding: 0 var(--space-2);
-  border: 0;
-  border-radius: 0;
-  text-align: center;
-}
-
-.font-tray .font-tray__segments > .font-tray__segment + .font-tray__segment {
-  border-left: 1px solid var(--tray-edge);
-}
-
-.font-tray .font-tray__segments > .font-tray__segment:first-child {
-  border-radius: var(--radius-press) 0 0 var(--radius-press);
-}
-
-.font-tray .font-tray__segments > .font-tray__segment:last-child {
-  border-radius: 0 var(--radius-press) var(--radius-press) 0;
-}
-
-.font-tray .font-tray__segments > .font-tray__segment[aria-checked="true"] {
-  background: var(--color-tint-strong);
-  box-shadow: none;
-  color: var(--color-text);
-  font-weight: 700;
-}
-
-@media (hover: hover) {
-  /* Pointed at, the chosen one takes the next step stronger; it never moves. */
-  .font-tray .font-tray__segments > .font-tray__segment[aria-checked="true"]:hover {
-    background: rgba(var(--color-text-rgb), 0.11);
-  }
 }
 
 /* Each preview must out-specify the site-wide `html[data-font=…] *`
@@ -2055,8 +2000,9 @@ html[data-font="dyslexic"] .lit-panel--chips .lit-panel__btn {
 
 /* A panel's way on, at its foot: "Open John 3 →" under a reference's
    preview, "Faith in the glossary →" under a key term's card, and "In the
-   notes ↓" under a footnote in the margin (a kit button there, whose own
-   rule outranks this one). Label, as a button is. */
+   footnotes →" under a footnote in the margin (a kit button there, whose
+   own rule outranks this one, and the kit's own arrow, .kit-go). Label, as
+   a button is. */
 .lit-panel__jump {
   display: inline-block;
   margin-top: var(--space-2);

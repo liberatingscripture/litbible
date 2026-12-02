@@ -571,6 +571,22 @@ html:has(.desk-greek__split--dragging) {
   margin: 0 0 var(--space-2);
 }
 
+/* A pane too narrow for the two names on one line (Q398): one under the
+   other. OpenDyslexic's are half again as wide. */
+@container deskGreekCard (max-width: 16.5rem) {
+  .desk-greek__switch {
+    flex-direction: column;
+    --segments-down: 1;
+  }
+}
+
+@container deskGreekCard (max-width: 21.5rem) {
+  html[data-font="dyslexic"] .desk-greek__switch {
+    flex-direction: column;
+    --segments-down: 1;
+  }
+}
+
 .desk-greek__caveat {
   margin: 0 0 var(--space-2);
 }

@@ -24,13 +24,13 @@ function trayOf(options) {
 const legends = (tray) => Array.from(tray.querySelectorAll(".font-tray__legend"), (p) => p.textContent);
 const words = (els) => Array.from(els, (el) => el.getAttribute("aria-label") || el.textContent.trim());
 
-test("the tray's rows, in order: Typeface, Size, Line spacing, Justify, Theme, View, then All settings (DI-01 to DI-09)", () => {
+test("the tray's rows, in order: Font, Size, Line spacing, Justify, Theme, View, then All settings (DI-01 to DI-09; Q400)", () => {
   const tray = trayOf({ view: true, justify: true });
   assert.equal(tray.id, "fontTray");
   assert.equal(tray.getAttribute("role"), "dialog");
   assert.ok(tray.hidden);
   assert.equal(tray.querySelector("#fontTrayHeading").textContent, "Display");
-  assert.deepEqual(legends(tray), ["Typeface", "Size", "Line spacing", "Theme", "View"]);
+  assert.deepEqual(legends(tray), ["Font", "Size", "Line spacing", "Theme", "View"]);
   // Justify directly under Line spacing (RP-36): the row after it.
   const rows = Array.from(tray.querySelectorAll(".font-tray__row"));
   const justifyAt = rows.findIndex((r) => r.querySelector('[data-tray-switch="justify"]'));
@@ -70,7 +70,7 @@ test("what left the tray is gone from it: Reset widths, Show the Notebook, the l
 
 test("View is a chapter's page's, and Justify is where the LIT's text is", () => {
   const plain = trayOf({});
-  assert.deepEqual(legends(plain), ["Typeface", "Size", "Line spacing", "Theme"]);
+  assert.deepEqual(legends(plain), ["Font", "Size", "Line spacing", "Theme"]);
   assert.equal(plain.querySelector('[data-tray-switch="justify"]'), null);
   assert.equal(plain.querySelector("[data-tray-view]"), null);
   const study = trayOf({ justify: true });
@@ -286,23 +286,25 @@ test("keyboard shortcuts stand down inside the tray's dialog and radio groups", 
   assert.match(src, /"\[role='radiogroup'\]"/);
 });
 
-test("the first group is Typeface, and its radiogroup is labeled by that legend", () => {
+test("the first group is Font, and its radiogroup is labeled by that legend", () => {
   const tray = trayOf({});
   const group = tray.querySelector('[data-tray-choices="font"]');
-  assert.equal(tray.querySelector("#" + group.getAttribute("aria-labelledby")).textContent, "Typeface");
+  assert.equal(tray.querySelector("#" + group.getAttribute("aria-labelledby")).textContent, "Font");
 });
 
 test("a chosen choice is marked by a check: on the faces, the spacings, and the themes, never a dot", () => {
   const tray = trayOf({ justify: true });
   for (const name of ["font", "leading", "theme"]) {
     for (const b of tray.querySelectorAll(`[data-tray-choices="${name}"] [role="radio"]`)) {
-      const check = b.querySelector(".font-tray__check");
+      const check = b.querySelector(".kit-chosen");
       assert.ok(check && check.getAttribute("aria-hidden") === "true" && check.querySelector("svg"), name);
     }
   }
-  assert.equal(tray.querySelectorAll('[data-tray-choices="size"] .font-tray__check').length, 0);
-  assert.ok(tray.querySelector('[data-tray-choices="theme"]').classList.contains("font-tray__segments"));
-  assert.ok(tray.querySelector('[data-tray-choices="leading"]').classList.contains("font-tray__segments"));
+  assert.equal(tray.querySelectorAll('[data-tray-choices="size"] .kit-chosen').length, 0);
+  for (const name of ["leading", "theme"]) {
+    const group = tray.querySelector(`[data-tray-choices="${name}"]`);
+    assert.ok(group.classList.contains("kit-segments") && group.classList.contains("font-tray__segments"), `${name}: the kit's outlined row`);
+  }
 });
 
 test("Justify's reason line is there, hidden, and tied to the switch only while unavailable", () => {
@@ -326,10 +328,20 @@ test("the tray's CSS draws no underline for a chosen choice, and sets the groups
   const css = readFileSync(new URL("../src/styles/global.css", import.meta.url), "utf8");
   const tray = css.slice(css.indexOf("The Display tray (\"Aa\""), css.indexOf("Header text on green stays ink"));
   assert.ok(!/inset 0 -2px/.test(tray), "no inset underline");
-  assert.ok(/\.font-tray__segments > \.font-tray__segment\[aria-checked="true"\] \{[^}]*box-shadow: none/.test(tray));
+  const kit = readFileSync(new URL("../src/styles/kit.css", import.meta.url), "utf8");
+  assert.ok(/\.kit-segments > \.kit-tab:is\(\[aria-checked="true"\][^{]*\{[^}]*background: var\(--color-tint-strong\);\s*box-shadow: none/.test(kit), "filled, with no underline");
   assert.ok(/\.font-tray__dots \.font-tray__dot\[aria-checked="true"\] \{[^}]*box-shadow: none/.test(tray));
   assert.ok(/font-tray__dot-mark \{\s*background: var\(--color-press\)/.test(tray), "the chosen dot is deep green");
   assert.ok(/font-tray__row--switch\)\s*\{[^}]*border-top: 1px solid var\(--color-hairline\)/.test(tray));
+});
+
+test("“Font” has more room under it than a legend over one row, so it isn't one more of its options (Q400)", () => {
+  const css = readFileSync(new URL("../src/styles/global.css", import.meta.url), "utf8");
+  assert.match(css, /\.font-tray__legend:has\(\+ \.font-tray__faces\) \{\s*margin-bottom: var\(--space-3\);/);
+  assert.match(css, /\.font-tray__legend \{\s*margin: 0 0 var\(--space-1\);/, "the others keep 4px");
+  // The faces' group is the legend's next sibling, which the rule reads.
+  const legend = trayOf({}).querySelector(".font-tray__legend");
+  assert.ok(legend.nextElementSibling.classList.contains("font-tray__faces"));
 });
 
 test("Justify is drawn unavailable for Atkinson, with its reason, and keeps its stored state", async () => {

@@ -14,8 +14,8 @@
      and are never filled.
    - Pointed at is one step stronger, with no movement and no shadow.
    - On is a fill or a green underline plus a heavier weight, so it never
-     rests on color alone. A chosen choice and a toggle that is on read
-     alike (this settles E160).
+     rests on color alone. A tab takes the underline; a row of choices drawn
+     as one outlined row takes the fill and a check (Q398).
    - Focus is the one ring (global.css's :focus-visible, from tokens.css):
      2px, 2px off the control.
    - Unavailable stays legible: the fill stays, the words stand at 4.5:1 or
@@ -155,6 +155,58 @@
 
 .kit-tabs > .kit-tab {
   border-radius: var(--radius-press) var(--radius-press) 0 0;
+}
+
+/* A row of choices drawn as one outlined row (.kit-segments beside
+   .kit-choices; its look is with the tabs', below): the choices are cells
+   of it, 36px or taller, and keep their words on one line. A host too
+   narrow for them lays them one under another (flex-direction: column) and
+   sets --segments-down to 1, which turns the lines between them. */
+.kit-choices.kit-segments {
+  /* Half the check's room, its 16px and the gap after it, beside the step a
+     cell has at each side. */
+  --segments-room: calc(var(--space-2) + 10px);
+
+  flex-wrap: nowrap;
+  gap: 0;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+.kit-segments > .kit-tab {
+  position: relative;
+  justify-content: center;
+  gap: var(--space-1);
+  text-align: center;
+}
+
+/* The ring is drawn over the cell beside it. */
+.kit-segments > .kit-tab:is(:focus-visible, :has(> :focus-visible)) {
+  z-index: 1;
+}
+
+/* The check before a chosen choice's words (chosenMark, desk/dom.js; the
+   Display tray's own), drawn on the chosen one alone. A choice that isn't
+   chosen keeps the check's room, half at each side, so choosing another
+   moves nothing. */
+.kit-chosen {
+  display: none;
+  flex: none;
+  line-height: 0;
+}
+
+[aria-checked="true"] > .kit-chosen,
+[aria-pressed="true"] > .kit-chosen,
+:has(> :checked) > .kit-chosen {
+  display: inline-flex;
+}
+
+.kit-segments > .kit-tab:where(:has(> .kit-chosen)) {
+  padding: 0 var(--segments-room, var(--space-4));
+}
+
+.kit-segments > .kit-tab:where([aria-checked="true"], [aria-pressed="true"], :has(> :checked)):where(:has(> .kit-chosen)) {
+  padding: 0 var(--space-2);
 }
 
 /* A field: 16px keeps a phone from zooming in on it. */
@@ -416,6 +468,58 @@
   box-shadow: inset 0 -2px 0 var(--color-text);
 }
 
+/* A row of choices drawn as one outlined row: the Display tray's Line
+   spacing and Theme, and the rows of choices in Study's settings (BVJ,
+   2026-12-01, Q398: "yes"). The chosen one is a fill, a heavier weight, and
+   a check, never a tab's underline, which a reader could take for a line
+   setting groups apart. The outline is the ink at 55%: 3.6:1 on the paper
+   by day and 5.3:1 on the float by night (the ink flips with
+   --color-text-rgb, so night needs no rule of its own). */
+.kit-segments {
+  --segments-edge: rgba(var(--color-text-rgb), 0.55);
+
+  border: 1px solid var(--segments-edge);
+  border-radius: var(--radius-press);
+}
+
+.kit-segments > .kit-tab {
+  border: 0;
+  border-radius: 0;
+}
+
+.kit-segments > .kit-tab ~ .kit-tab {
+  border-top: calc(var(--segments-down, 0) * 1px) solid var(--segments-edge);
+  border-left: calc((1 - var(--segments-down, 0)) * 1px) solid var(--segments-edge);
+}
+
+.kit-segments > .kit-tab:first-child {
+  border-radius: var(--radius-press) calc(var(--segments-down, 0) * var(--radius-press)) 0 calc((1 - var(--segments-down, 0)) * var(--radius-press));
+}
+
+.kit-segments > .kit-tab:last-child {
+  border-radius: 0 calc((1 - var(--segments-down, 0)) * var(--radius-press)) var(--radius-press) calc(var(--segments-down, 0) * var(--radius-press));
+}
+
+.kit-segments > .kit-tab:is([aria-checked="true"], [aria-pressed="true"], :has(> :checked)) {
+  background: var(--color-tint-strong);
+  box-shadow: none;
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+@media (hover: hover) {
+  /* Pointed at, the chosen one takes the next step stronger; it never moves. */
+  .kit-segments > .kit-tab:is([aria-checked="true"], [aria-pressed="true"], :has(> :checked)):hover {
+    background: rgba(var(--color-text-rgb), 0.11);
+  }
+}
+
+/* A choice drawn over a hidden radio button takes its ring. */
+.kit-segments > .kit-tab:has(> :focus-visible) {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
 :is(.kit-tab, :where(.desk-seg__option, .desk-editor__marker)):is(:disabled, [aria-disabled="true"]) {
   color: rgba(var(--color-text-rgb), var(--text-3-alpha));
   cursor: not-allowed;
@@ -629,6 +733,25 @@
   }
 }
 
+/* ---------- A link that stands alone ----------
+   Outside a sentence, a link ends in an arrow (BVJ, 2026-12-01, Q396: "go
+   with the best practice"): a sign beyond its color that it can be pressed,
+   and that it goes somewhere. It stays with the last word, says nothing to a
+   screen reader (the second content; a browser that can't read it keeps the
+   first), and is on no paper, where a link goes nowhere. */
+@media screen {
+  .kit-go::after {
+    content: "\00a0→";
+    content: "\00a0→" / "";
+  }
+
+  /* In a button the button's own gap sets it off, as it does a new tab's. */
+  .kit-btn.kit-go::after {
+    content: "→";
+    content: "→" / "";
+  }
+}
+
 /* ---------- Forced colors ----------
    Backgrounds and shadows draw nothing there, so an edge says what a fill
    said (BA149): every control a button's border, on and chosen ones
@@ -663,6 +786,31 @@
   :is(.kit-tab, :where(.desk-seg__option, .desk-editor__marker)):is(:disabled, [aria-disabled="true"]) {
     border-color: GrayText;
     color: GrayText;
+  }
+
+  /* A row of choices' outline and the lines between its choices stay its
+     own, and the chosen one's edge is drawn inside its cell, so choosing
+     another moves nothing. */
+  .kit-segments {
+    --segments-edge: ButtonBorder;
+  }
+
+  .kit-segments > .kit-tab:is([aria-checked="true"], [aria-pressed="true"], :has(> :checked)) {
+    border-width: 0;
+    border-color: ButtonBorder;
+  }
+
+  .kit-segments > .kit-tab ~ .kit-tab:is([aria-checked="true"], [aria-pressed="true"], :has(> :checked)) {
+    border-width: calc(var(--segments-down, 0) * 1px) 0 0 calc((1 - var(--segments-down, 0)) * 1px);
+  }
+
+  .kit-segments > .kit-tab:is([aria-checked="true"], [aria-pressed="true"], :has(> :checked))::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 2px solid Highlight;
+    border-radius: inherit;
+    pointer-events: none;
   }
 
   /* The one main action keeps its weight where fills are forced away: a

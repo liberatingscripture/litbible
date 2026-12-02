@@ -217,7 +217,7 @@ html[data-vn="off"] .scripture-layout--scripture .chapter-head:focus-within {
    Notebook floating there), go-deeper-sheet.js stamps
    html[data-deeper-sheet], and each
    chapter's Go deeper section and the footnote list after it leave the
-   flow: the heading's Go deeper, a footnote's "In the footnotes ↓," or an
+   flow: the heading's Go deeper, a footnote's "In the footnotes →," or an
    address naming either opens them as one sheet with two tabs, rising from
    the window's foot on a phone and over the right edge on a tablet. A
    chapter without a Go deeper section keeps its list where it is. With the
@@ -427,7 +427,7 @@ html:has(.deeper-sheet[open]) {
 
 /* The Footnotes tab: each note whole (footnote-item.js), its letter, then
    "Verse 16," then its words, as Study's tab draws them; the one "In the
-   notes ↓" brought is marked with LIT Green's bar and the tint. */
+   footnotes →" brought is marked with LIT Green's bar and the tint. */
 .deeper-notes {
   margin: 0;
   padding: 0;
@@ -526,7 +526,7 @@ html:has(.deeper-sheet[open]) {
   }
 }
 
-/* "In the footnotes ↓" at its foot (Study's Pin is in its header, before
+/* "In the footnotes →" at its foot (Study's Pin is in its header, before
    the ×: E235). */
 .lit-panel--fn .lit-panel__jump {
   margin-top: var(--space-2);

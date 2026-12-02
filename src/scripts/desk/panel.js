@@ -41,7 +41,7 @@
 //     verse keeps to it until the reader picks a verse. The tab last chosen
 //     is remembered in localStorage['lit-desk-tab'] and used wherever the
 //     page has it.
-//   - "In the footnotes ↓" under a footnote opened in the margin sends
+//   - "In the footnotes →" under a footnote opened in the margin sends
 //     `lit:footnote-home` (WB-21): where the page's list is out of the flow,
 //     the Footnotes tab answers it, at that note in its own chapter.
 //   - The panel takes the margin's column (BS-15): while it is shown
@@ -619,7 +619,7 @@ export function createPanel({ store, storeError, onEdit = null, onAddNote = null
     if (activeTab === "footnotes" || activeTab === "verse") render();
   });
 
-  // "In the footnotes ↓" at the foot of a footnote opened in the margin (WB-21;
+  // "In the footnotes →" at the foot of a footnote opened in the margin (WB-21;
   // the shared code sends it, `{ id, book, chapter }`, `id` the note's id on
   // the page). Where the page's list is out of the flow (reading-page.css,
   // WB-18), as revealFootnote decides (pins.js), the note is read in the
@@ -681,7 +681,7 @@ export function createPanel({ store, storeError, onEdit = null, onAddNote = null
   /**
    * Open the panel on Footnotes at a note, by its id on the page: a pinned
    * footnote's link where the page's list is out of the flow (pins.js,
-   * WB-18), and "In the footnotes ↓" (WB-21). `where` is the note's chapter, which
+   * WB-18), and "In the footnotes →" (WB-21). `where` is the note's chapter, which
    * the tab shows even when another is in view; left out, the chapter in
    * view. False where the tab doesn't hold it.
    */

@@ -67,7 +67,7 @@ test("the notes are John 1:1 to 5's footnotes, whole and open, the Conversation 
   assert.match(page, /class="lit-fn-letter" aria-hidden="true">\{note\.label\}</);
   assert.match(page, /footnoteHead\(passage, fn\.refId\)/);
   assert.match(page, /aria-label=\{`Footnote \$\{note\.label\}, \$\{note\.ref\}`\}/);
-  assert.match(page, /href=\{`\/john-1\/#\$\{note\.id\}`\}>In the footnotes ↓</);
+  assert.match(page, /<a class="kit-btn kit-btn--plain kit-go home-fn__jump" href=\{`\/john-1\/#\$\{note\.id\}`\}>In the footnotes</);
   // Home has no footnotes list, so the text's letters are links to the
   // chapter's; home-notes.js shows a note in the card beside the text (E245).
   assert.match(page, /\.replace\(\/href="#fn-\/g, 'href="\/john-1\/#fn-'\)/);
@@ -236,6 +236,6 @@ test("the four questions are a list with no pictures", () => {
 });
 
 test("a link that stands alone ends in an arrow, hidden from screen readers (Q396)", () => {
-  assert.match(page, /href="\/glossary\/">Read the glossary<span aria-hidden="true">→<\/span><\/a>/);
-  assert.match(page, /href=\{item\.href\}>\{item\.go\}<span aria-hidden="true">→<\/span><\/a>/);
+  assert.match(page, /<a class="kit-btn kit-btn--plain kit-go home-pairs__all" href="\/glossary\/">Read the glossary<\/a>/);
+  assert.match(page, /<a class="kit-btn kit-btn--plain kit-go" href=\{item\.href\}>\{item\.go\}<\/a>/);
 });

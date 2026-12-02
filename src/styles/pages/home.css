@@ -255,7 +255,7 @@
    "Conversation" showing: each open as the Read page opens a footnote in its
    margin (.lit-panel--fn and .lit-panel--margin, in global.css and
    reading-page.css): the float's surface, edge, shadow, and corner, 296
-   wide, the card's header over the whole note, and "In the footnotes ↓" at
+   wide, the card's header over the whole note, and "In the footnotes →" at
    its foot. Home loads none of the Read page's tools, so it draws the panel
    from the same tokens. Footnote a runs to some 600 words, so a note's words
    scroll inside it, as a footnote taller than the window does, and fade

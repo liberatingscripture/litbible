@@ -394,7 +394,9 @@ the reading page, and the Study Desk, in place of rules repeated in
 - **Pointed at** is one step stronger, with no movement and no shadow (no
   lift on hover, as the Study Desk's ordinary button has today).
 - **On** is a fill or a green underline plus a heavier weight, so it never
-  depends on color alone.
+  depends on color alone. A row of choices in settings takes the fill, the
+  weight, and a check, and no underline (Q398; "Choosing between
+  look-alikes").
 - **Focus** is the same 2-pixel green ring everywhere, set 2 pixels off the
   control (`--focus-ring`, as today).
 - **Unavailable stays legible** (BVJ, “Take it, legible”), where the
@@ -415,6 +417,27 @@ the reading page, and the Study Desk, in place of rules repeated in
 - **This settles E160** (BVJ, 2026-11-18, open until now: whether a chosen
   segment and a lone toggle that is on share one look). They do: on is a
   fill or a green underline with a heavier weight.
+- **Tabs keep the underline, and a row of choices in settings is one
+  outlined row** (BDR's note that a selection's wide underline “is easily
+  confusable with a section-separating partial line”; Q398, BVJ, 2026-12-01:
+  “yes, but also remove the two descriptions that are added under the
+  toggles”). Lines part its choices, and the chosen one is filled, heavier,
+  and checked: the Display tray's Line spacing and Theme, a collection's
+  order, the Greek's Dictionary, and a phone's "What to share." "Panes 1 2
+  3" keeps the underline, since an outline as tall as the title row would
+  meet its line, and the glossary's "Order by" keeps it until BVJ says
+  (queue Q422).
+
+### A link that stands alone
+
+**It ends in an arrow: “Read the glossary →”** (BVJ, 2026-12-01, Q396: “Yes,
+go with the best practice.”; BDR asked what best practice says of links
+outside a block of text). A link needs a sign beyond its color that it can be
+pressed, and an arrow says it goes somewhere, where a button says to do
+something and an underline marks the tab that is on. The arrow isn't read
+aloud and isn't printed. A link in a sentence is underlined when pointed at,
+as before, and a row, a card, a menu's line, a link with an icon or with an
+arrow that says which way, and one that opens a new tab take none.
 
 ### Shapes
 
@@ -984,9 +1007,13 @@ widths (“Keep dragging”).
 
 ### The tray
 
-- **Text: Default, Atkinson, OpenDyslexic**, each set in its own face as
+- **Font: Default, Atkinson, OpenDyslexic**, each set in its own face as
   today. The default keeps the name "Default" (“1, yes”): the proposal's
-  "Book" named a book face, and the reading face is Source Sans 3.
+  "Book" named a book face, and the reading face is Source Sans 3. The
+  group was "Text," then "Typeface" (BDR's note); BVJ, 2026-12-01, Q400:
+  “use Font. And right now it looks like just another option in that stack
+  of options. It should be visually distinct. I think just a little more
+  space under it before the options would do it.”
 - **Size: four steps, drawn as a small A, four dots, and a large A** in
   place of S, M, L, and XL, which are letters to decode. To a screen reader
   they are four labeled choices (Small, Medium, Large, Extra large).
@@ -1005,6 +1032,13 @@ widths (“Keep dragging”).
   chapter numbers"** with proposal 14, the desk's own name for its pane's
   switch, since it hides the chapters' headings too ("A whole book").
 - **"All settings →"** at the tray's foot.
+- **How it draws them** (Q398 to Q401; BVJ, 2026-12-01: “yes, but also remove
+  the two descriptions that are added under the toggles,” “yes,” and “yes”):
+  a hairline between the groups; Line spacing and Theme each one outlined
+  row, the chosen choice filled, heavier, and checked; a check on the chosen
+  face's row; Size's chosen dot in deep green; Justify drawn unavailable,
+  with its reason, where it can't apply; and no line of words under a switch
+  but that reason.
 - **"Show the Notebook" is the Notebook button itself**, on the place line,
   and **the notes' lettering is gone** with Playpen Sans ("The reading
   page").
@@ -2604,8 +2638,9 @@ Choosing a word opens its card under the text, in the house's plain rows:
   which word (the alignment file: nobody guesses), so the proposal's
   "footnote a explains the choice" goes. Outside the glossary's words the
   row stays hidden.
-- **Dictionary**: "UBS dictionary · STEPBible" as a plain row of choices
-  at its top ("The kit"), not a menu that hides the second. STEPBible
+- **Dictionary**: "UBS dictionary" and "STEPBible" as a row of choices at
+  its top ("The kit"; outlined since Q398), not a menu that hides the
+  second. STEPBible
   keeps the full LSJ entry under its brief one (BVJ, 2026-10-13), and UBS
   its "At this word" and "Other senses." The line "A lexicon and the LIT
   can differ" moves into this row, where the difference would show.
@@ -3082,8 +3117,12 @@ a section above, this one holds.
   side by side, three buttons where it held five; "The verse menu"'s
   “Copy copies the text, then offers Copy link and Copy with footnotes”
   no longer holds.
-- **A footnote's way to the chapter's list is “In the footnotes ↓,”**
-  since the record keeps "notes" for the reader's own.
+- **A footnote's way to the chapter's list is “In the footnotes →,”**
+  since the record keeps "notes" for the reader's own. Its arrow pointed
+  down until BVJ, 2026-12-01: “which made sense when each page was a chapter
+  and the footnotes were below, but now they're beside in another pane. Have
+  the arrow point to the right like other links that open another place on
+  the site.”
 - **The front page is "Home" wherever a link names it**: “Go to Home” on
   the 404 page and the two thank-you pages. Home's Study button says
   “Study John 1” and opens Study there, the verb with its passage like

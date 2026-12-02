@@ -23,8 +23,8 @@ This verse's Greek words and a draft entry's line lead there (ST-62,
 dictionary form and that form's transliteration (`glossaryTranslit` in
 `greek-translit.mjs`, the glossary's spelling, never search's keys), then
 labeled rows (Form, In the LIT here, Elsewhere), "Find this word ▾" and
-"Add note," and the Dictionary last, its two lexicons a row of the kit's
-choices (`role="radio"`). No gloss shows; In the LIT here goes only when
+"Add note," and the Dictionary last, its two lexicons the kit's outlined
+row of choices (`role="radio"`; Q398). No gloss shows; In the LIT here goes only when
 it has nothing to say (queue Q376). The tab's title is read, not seen
 (GK-01). Its styles are `desk-greek.css` and its controls carry the kit's
 classes in their markup (`src/styles/CLAUDE.md`, "Study's buttons").

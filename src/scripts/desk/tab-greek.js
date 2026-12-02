@@ -71,7 +71,7 @@ import { wireLine } from "./line-menu.js";
 import {
   getLexicon, loadChapterGreek, loadLsjEntries, loadStepEntries, loadUbsEntry, setLexicon,
 } from "./greek-data.js";
-import { follow, make } from "./dom.js";
+import { chosenMark, follow, make } from "./dom.js";
 import { floatMenu } from "./study-tabs.js";
 import { pageTextBox } from "./page.js";
 import { setTip } from "../tip.js";
@@ -278,7 +278,7 @@ export function createGreekTab({
       </div>
       <section class="desk-greek__dict" aria-labelledby="deskGreekDict${idSuffix}" hidden>
         <h5 class="desk-greek__dict-head" id="deskGreekDict${idSuffix}">Dictionary</h5>
-        <div class="kit-choices desk-greek__switch" role="radiogroup" aria-labelledby="deskGreekDict${idSuffix}"></div>
+        <div class="kit-choices kit-segments desk-greek__switch" role="radiogroup" aria-labelledby="deskGreekDict${idSuffix}"></div>
         <p class="desk-greek__caveat">A lexicon and the LIT can differ. The LIT’s footnotes give its reasons.</p>
         <div class="desk-greek__lex"></div>
       </section>
@@ -329,12 +329,14 @@ export function createGreekTab({
   const NO_WORD = "Select a word to see its dictionary entry. Left and Right move between words, Up and Down between verses.";
   title.textContent = `${here.label} in Greek`;
 
-  // The Dictionary's two lexicons, a row of choices (GK-14): the kit's
-  // radios, one Tab stop, the arrows, Home and End moving among them.
+  // The Dictionary's two lexicons, a row of choices (GK-14) drawn as the
+  // Display tray's are (Q398): the kit's radios, one Tab stop, the arrows,
+  // Home and End moving among them.
   const LEXICONS = [["ubs", "UBS dictionary"], ["step", "STEPBible"]];
   const lexRadios = LEXICONS.map(([value, name]) => {
     const radio = make("button", "kit-tab desk-greek__lexicon", name);
     radio.type = "button";
+    radio.prepend(chosenMark());
     radio.dataset.lexicon = value;
     radio.setAttribute("role", "radio");
     radio.addEventListener("click", () => pickLexicon(value));
@@ -1491,7 +1493,7 @@ export function createGreekTab({
       const rendered = renderingsIn(termData, term.id, verse);
       const p = make("p", "desk-greek__lit-line");
       if (rendered.length) p.append(`Rendered here as “${joinAnd(rendered)}.” `);
-      const a = make("a", null, `Glossary: ${term.title}`);
+      const a = make("a", "kit-go", `Glossary: ${term.title}`);
       a.href = `/glossary/#${term.id}`;
       p.append(a);
       litBox.append(p);

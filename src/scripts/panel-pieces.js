@@ -467,7 +467,7 @@ export function placeClearOfSelection(rect) {
  * alone where no word is found), with a × that closes it (the kit's icon
  * alone). It holds a copy of the note's body (its backlink removed). The
  * Read page's footnote (margin-footnote.js) adds its grip and "In the
- * footnotes ↓", and Study its Pin before the × (desk/pins.js). The caller
+ * footnotes →", and Study its Pin before the × (desk/pins.js). The caller
  * shows it with showPanel.
  *
  * @param {{ letter: string, word?: string | null, ref?: string, label?: string, body: Element | null }} options

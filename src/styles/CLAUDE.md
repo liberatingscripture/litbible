@@ -129,7 +129,7 @@
 ## The Display tray
 
 - **The reader font is a Display tray setting too, and works the same way.**
-  The tray's Typeface group, three list rows (**Default / Atkinson /
+  The tray's Font group, three list rows (**Default / Atkinson /
   OpenDyslexic**, each a `role="radio"` and named in the font it selects so
   the list previews itself), writes
   `data-font` on `<html>` (`dyslexic` | `atkinson`; **attribute absent =
@@ -227,7 +227,7 @@
   switch). `TRAY_SETTINGS` in `src/lib/display-tray.mjs`, which draws the
   tray (`src/scripts/display-tray.js` runs it), lists each with the older
   keys a change removes. **What it holds** (Featherboa's Phase 4;
-  `SITE-FEATHERBOA.md`, "Display"): Typeface, Size (four steps, dots between a
+  `SITE-FEATHERBOA.md`, "Display"): Font, Size (four steps, dots between a
   small and a large A), Line spacing, Justify, Theme ("Auto," "Light,"
   "Dark"), and on a chapter's page View ("Verse and chapter numbers,"
   "Footnote letters," "Key terms," and where Study runs "Your
@@ -245,23 +245,21 @@
   under about 45 characters (22em) left aligned. There is **one panel**: every
   "Aa" (a `data-font-toggle`, the header's two) opens this same tray, which
   opens upward when there is no room below. **How it draws a group and a
-  choice** (Claude's try at Checkpoint B, from BDR's notes and Q105 and Q106,
-  for BVJ to judge: Q398 to Q401; `global.css`):
+  choice** (BVJ, 2026-12-01, Q398 to Q401, from BDR's notes; `global.css`):
   - **Each group is set off from the one before by a hairline with
     `--space-3` above and below it**; Justify stays inside Line spacing's
-    group, with no line between. The legends keep the menu sheet's look.
+    group, with no line between. The legends keep the menu sheet's look;
+    "Font," over a stack of rows its own size, has `--space-3` under it, so
+    it isn't one more of its options (Q400: "a little more space under it
+    before the options"). **No line of words explains a switch** (Q398:
+    "remove the two descriptions that are added under the toggles"); All
+    settings and the help page do.
   - **A chosen choice is a fill, a heavier weight, and a check, never an
     underline** (an underline reads as a line setting groups apart). Line
-    spacing and Theme are one outlined row (`.font-tray__segments`: the
-    ink at 55% by `--tray-edge`, 3.6:1 on the paper and 5.3:1 on the
-    night's float, `ButtonText` in forced colors), the choices sharing its
-    width, 1px dividers between, the chosen one `--color-tint-strong`
-    with a check before its word. A face's chosen row keeps the kit
-    row's fill and gets a check at its end. The check is `.font-tray__check`,
-    decorative, drawn only under `aria-checked="true"`. The segments carry
-    `font-tray__segment` beside `kit-tab`, so their rules name no kit
-    class (`featherboa-kit`). Size's chosen dot is filled and bordered in
-    deep green (`--color-press`).
+    spacing and Theme are the kit's outlined row ("The kit," below), as
+    wide as the tray. A face's chosen row keeps the kit row's fill and gets
+    the check at its end. Size's chosen dot is filled and bordered in deep
+    green (`--color-press`; Q399).
   - **Justify is drawn unavailable where it can't apply** (the two
     accessibility faces; a text column under 22em, measured in em of
     its own size as the container query counts it; no such column on
@@ -714,6 +712,29 @@
   line of code**: a queue entry, not a new rule.
 - **Words on a button are deep green; a tab's and a row's are the ink**,
   green only when on (queue Q14).
+- **A row of choices in settings is one outlined row, `.kit-segments`**
+  beside `.kit-choices` (BVJ, 2026-12-01, Q398): 1px dividers between the
+  choices (`--segments-edge`, the ink at 55%: 3.6:1 on the paper by day,
+  5.3:1 on the night's float), the chosen one filled, heavier, and checked,
+  with no underline. The check is `.kit-chosen` (`chosenMark()` in
+  `desk/dom.js`; `display-tray.mjs` draws its own), decorative and drawn on
+  the chosen one alone; the others keep its room, so choosing moves
+  nothing. The tray's Line spacing and Theme, a collection's order, the
+  Greek's Dictionary, and a phone's "What to share" are drawn so. A host
+  says only where its row sits, and where a line can't hold the names, a
+  container query of the host's lays them one under another
+  (`flex-direction: column; --segments-down: 1`), OpenDyslexic's sooner.
+  **Tabs keep the underline**, as do "Panes 1 2 3" (an outline as tall as
+  the title row meets its line) and the glossary's "Order by" (queue Q422).
+- **A link that stands alone ends in an arrow, `.kit-go`** (BVJ, 2026-12-01,
+  Q396: "go with the best practice"): a link outside a sentence that goes
+  somewhere, on a line of its own or after a label. The kit draws the arrow
+  after the last word, on screen only and unheard. None on a link in a
+  sentence, a row, a card, a menu, or a list, on a button but a plain one
+  that goes to another page or place, on a link with an icon or with an
+  arrow that says which way, or on one that opens a new tab (its mark says
+  so); older links with a typed arrow keep it, and /apps' mirrored files
+  are theirs. `test/featherboa-standalone-links.test.js` names the links.
 - **The kit's other names** (queue Q15): until a surface's phase redraws
   its markup with the kit's classes (`kit-btn kit-btn--plain`,
   `kit-row`, …), its controls take the kit's looks by name. Each level is

@@ -140,7 +140,7 @@ test("a leader link offers what to share as the kit's row of choices, before the
   const label = scope.querySelector(".sheets-page__scope-label");
   assert.equal(label.textContent, "What to share");
   const group = scope.querySelector('[role="radiogroup"]');
-  assert.ok(group.classList.contains("kit-choices"));
+  assert.ok(group.classList.contains("kit-choices") && group.classList.contains("kit-segments"), "the kit's outlined row (Q398)");
   assert.equal(group.getAttribute("aria-labelledby"), label.id);
   const radios = [...group.querySelectorAll('[role="radio"]')];
   assert.deepEqual(radios.map((r) => r.textContent), ["Participant’s copy", "Leader’s copy"]);

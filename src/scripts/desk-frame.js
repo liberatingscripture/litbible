@@ -154,10 +154,9 @@ export function standDown(doc = document) {
   for (const a of DESK_ATTRS) root.removeAttribute(a);
   for (const p of DESK_PROPS) root.style.removeProperty(p);
   for (const el of doc.querySelectorAll(".desk-rail, .desk-gutters")) el.remove();
-  // The Display tray's Notebook rows and key lines (note-settings.js, added in
-  // stage one) would be switches that do nothing (NB6-2).
+  // The Display tray's "Your marks" (note-settings.js, added in stage one)
+  // would be a switch that does nothing (NB6-2).
   for (const el of doc.querySelectorAll("#fontTray [data-desk]")) el.remove();
-  doc.querySelector("#fontTray [aria-describedby='deskVerseNumbersHint']")?.removeAttribute("aria-describedby");
   const surface = readingSurface(doc);
   for (const sel of surface?.move ?? []) for (const el of doc.querySelectorAll(sel)) el.style.translate = "";
 }

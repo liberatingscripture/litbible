@@ -106,7 +106,7 @@ import { kindName, recordHref, recordReference } from "../../../lib/desk-store-c
 import { undoEntry } from "../history.js";
 import { recordRow } from "../record-rows.js";
 import { showNotice, showUndo } from "../undo-bar.js";
-import { buttons, follow, make } from "../dom.js";
+import { buttons, chosenMark, follow, make } from "../dom.js";
 import { setTip } from "../../tip.js";
 import { parseReference } from "../../search-core.js";
 import { openButtonMenu } from "../button-menu.js";
@@ -435,11 +435,12 @@ export async function collectionView(host, id) {
 
   /* ── The order ────────────────────────────────────────────────── */
   const bar = make("div", "collection-page__bar");
-  const seg = make("div", "desk-seg");
+  // The kit's outlined row of choices, as the Display tray's are (Q398).
+  const seg = make("div", "kit-choices kit-segments collection-page__order");
   seg.setAttribute("role", "radiogroup");
   seg.setAttribute("aria-label", "Order");
   for (const order of COLLECTION_ORDERS) {
-    const label = make("label", "desk-seg__option");
+    const label = make("label", "kit-tab");
     const input = make("input", "desk-seg__input");
     input.type = "radio";
     // Each host's own group: two panes showing collections must not share one,
@@ -455,7 +456,7 @@ export async function collectionView(host, id) {
       if (said) showNotice(said);
       host.refresh([key("order")]);
     });
-    label.append(input, make("span", "desk-seg__text", ORDER_NAMES[order]));
+    label.append(input, chosenMark(), make("span", null, ORDER_NAMES[order]));
     seg.append(label);
   }
   bar.append(seg);

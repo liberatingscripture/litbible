@@ -1,4 +1,4 @@
-// "In the footnotes ↓" before the shell is up (WB-21; src/scripts/margin-footnote.js,
+// "In the footnotes →" before the shell is up (WB-21; src/scripts/margin-footnote.js,
 // desk/first-stage.js): where the chapter's footnote list is out of the flow
 // (WB-18), the press is taken and held, the shell is asked for, and the event
 // is sent again once it is up, for the Notebook's Footnotes tab to answer
