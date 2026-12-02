@@ -78,6 +78,26 @@ test("the lists' look moved to header.css, beside the line, and the contents lin
   assert.match(contents, /\.back-to-top \{/);
 });
 
+test("on a narrow phone the part in view goes, with its slash, where it would show fewer than six letters (Q306)", () => {
+  const contents = read("src/styles/contents-line.css");
+  // Measured in the built pages: six letters from 372px in the line's own
+  // face, and from 458px in OpenDyslexic.
+  assert.match(
+    contents,
+    /@media \(max-width: 371px\) \{\s*\.place-line--contents \[data-line-current\],\s*\.place-line--contents \[data-line-sep\] \{\s*display: none;/,
+  );
+  assert.match(
+    contents,
+    /@media \(max-width: 457px\) \{\s*html\[data-font="dyslexic"\] \.place-line--contents \[data-line-current\],\s*html\[data-font="dyslexic"\] \.place-line--contents \[data-line-sep\] \{\s*display: none;/,
+  );
+  // The slash and the part are the line's hooks on both pages.
+  for (const line of ["src/components/GlossaryLine.astro", "src/components/AboutLine.astro"]) {
+    const html = markup(line);
+    assert.match(html, /<span class="place-line__sep" aria-hidden="true" data-line-sep hidden>\/<\/span>/, line);
+    assert.match(html, /<span class="place-line__page" data-line-current hidden><\/span>/, line);
+  }
+});
+
 test("the script imports nothing, so shared reader code takes nothing of Study's", () => {
   const script = read("src/scripts/place-list.js");
   assert.doesNotMatch(script, /^\s*import\b/m);

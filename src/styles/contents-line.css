@@ -8,7 +8,8 @@
    header.css draws the line itself, and its lists (.line-list: the place's
    and the page's), since the place's is on pages that never load this
    file. What is the contents line's alone is here: the trail that doesn't
-   wrap, the part in view cut short, and Back to top. Each page that has
+   wrap, the part in view cut short or, on a narrow phone, gone, and Back
+   to top. Each page that has
    one imports this file (glossary.astro, about.astro).
    ========================================================= */
 
@@ -23,6 +24,27 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* On a narrow phone the part in view goes, with its slash, where it would
+   show fewer than six of its letters (BVJ, 2026-12-01; Q306): under 372px,
+   where the line is set in Atkinson Hyperlegible Next whatever the reading
+   face, and under 458px, every phone, where the reader chose OpenDyslexic,
+   which sets the line too. Measured on the longest names, the glossary's
+   and About's, the letters before the ellipsis with a phone's overlay
+   scrollbar. The page's name and its list stay, and so do ‹ ›. */
+@media (max-width: 371px) {
+  .place-line--contents [data-line-current],
+  .place-line--contents [data-line-sep] {
+    display: none;
+  }
+}
+
+@media (max-width: 457px) {
+  html[data-font="dyslexic"] .place-line--contents [data-line-current],
+  html[data-font="dyslexic"] .place-line--contents [data-line-sep] {
+    display: none;
+  }
 }
 
 /* ---------- Back to top ----------

@@ -1603,7 +1603,12 @@ at all) were not taken.
   Glossary ▾ / trust"), one open at a time.
 - **It is the same on a phone**, where the line already shows on these
   pages: the list hangs from the line's own edges, as the glossary's does
-  on a narrow phone. The header's menu sheet is unchanged.
+  on a narrow phone. The header's menu sheet is unchanged. **Amended**
+  (BVJ, 2026-12-01; Q306: “yes”): where the part in view would show fewer
+  than about six of its letters, it goes, with its slash, and the line
+  reads “Learn ▾ / Glossary ▾ ‹ ›”: under 372px in the default face and
+  Atkinson Hyperlegible Next (which sets the line in both), and on every
+  phone in OpenDyslexic (under 458px).
 - **Read's and Study's lines don't change.** Read has no menu (its line's
   parts open the passage picker, and /read's says "Read / Books"), Study's
   sidebar lists its places, and a page in no place still names itself

@@ -136,7 +136,9 @@ introduction on a phone has the phone's two bars instead
   Notebook or Study's way in, which need a passage (BVJ, Q169).
   On /glossary and /about it is **the contents line**, sticky under the
   header (`src/scripts/contents-line.js`): the page's name opens a native
-  `<details>` list of its parts, the part in view is named after it, ‹ ›
+  `<details>` list of its parts, the part in view is named after it (cut
+  short, and gone with its slash on a phone too narrow to show six of its
+  letters: under 372px, or 458px in OpenDyslexic; Q306), ‹ ›
   step from part to part, and the page's Back to top floats at the
   window's foot once the first part has scrolled away. The glossary's is
   `GlossaryLine.astro` ("Learn ▾ / Glossary ▾ / trust": the entries, with
