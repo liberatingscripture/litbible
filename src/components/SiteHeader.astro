@@ -2,7 +2,7 @@
 import SearchBar from "./SearchBar.astro";
 import Icon from "./Icon.astro";
 import MenuSheet from "./MenuSheet.astro";
-import { PLACES, STUDY_HREF, normalizePath, placeOf } from "../lib/places.mjs";
+import { PLACES, STUDY_HREF, placeOf } from "../lib/places.mjs";
 import { NEWS, WHATS_NEW_HREF } from "../lib/news.mjs";
 import { trayHtml } from "../lib/display-tray.mjs";
 
@@ -13,11 +13,11 @@ import { trayHtml } from "../lib/display-tray.mjs";
 // src/lib/places.mjs, which the line under the header (PlaceLine.astro) and
 // the footer read too.
 //
-// - Read is a link to /read, the Read page with the books in the chapter's
-//   place (BVJ, Checkpoint A, Q169; until then it opened the passage
-//   picker's panel, FP-15). Learn, Study, and About are <details> menus, so
-//   they open without JavaScript; header-menus.js adds the keys, one open at
-//   a time, and closing on a press elsewhere.
+// - Each place is a <details> menu of its rows, so it opens without
+//   JavaScript; header-menus.js adds the keys, one open at a time, and
+//   closing on a press elsewhere. Read's is BVJ's of 2026-12-02: it was a
+//   link to /read, which is its first row now (Checkpoint A's Q169; until
+//   then it opened the passage picker's panel, FP-15).
 // - Study shows only on a computer with Study on (html[data-desk],
 //   stamped before paint, at 1100px and up; header.css), so nothing moves.
 // - The full header holds from 700px (900px in OpenDyslexic). Below that
@@ -56,7 +56,7 @@ import { trayHtml } from "../lib/display-tray.mjs";
 // verse and chapter numbers, footnote letters, and key terms; its numbers
 // switch hides the chapters' headings too, reading-page.css).
 // picker: the chapter's name on a chapter or an introduction ("John 3,"
-// "John · Intro"), and on /read the page's ("Books"), which makes the row
+// "John · Intro"), and on /read the page's ("Scripture"), which makes the row
 // the phone's top bar under 700px. It opens the passage picker's sheet at
 // the chapter's grid, or on /read takes the reader to the picker's field
 // (passage-picker.js), and is a link to /read without JavaScript.
@@ -65,17 +65,16 @@ const { class: className = "", scriptureControls, search = "strip", picker, desk
 type Place = (typeof PLACES)[number];
 type Row = Place["rows"][number];
 
-const path = normalizePath(Astro.url.pathname);
-const where = placeOf(path);
-const hrefOf = (row: Row) => (row.key === "scripture" ? deskHref : row.href);
+const where = placeOf(Astro.url.pathname);
+const hrefOf = (place: Place, row: Row) => (place.study && row.key === "scripture" ? deskHref : row.href);
 // aria-current: "page" on the link to this page, "true" on the place it is
-// in and on a row it is inside (an article, under Articles).
+// in and on a row it is inside (an article, under Articles; a chapter, under
+// Read's Scripture).
 const currentOf = (row: Row) =>
   where.row === row.key && PLACES.find((p) => p.key === where.place)?.rows.includes(row)
     ? where.current
     : undefined;
-const placeCurrent = (place: Place) =>
-  where.place !== place.key ? undefined : !place.menu && normalizePath(place.href) === path ? "page" : "true";
+const placeCurrent = (place: Place) => (where.place === place.key ? "true" : undefined);
 
 // The news the list holds, by place and by row: the marks are drawn hidden
 // for these alone, so an empty list draws nothing.
@@ -138,59 +137,53 @@ const returns = !studyPage;
 
     <nav class="site-nav" aria-label="Primary">
       <ul class="site-nav__list">
-        {PLACES.map((place) =>
-          !place.menu ? (
-            <li class={`site-nav__item site-nav__item--${place.key}`}>
-              <a class="kit-tab site-nav__place" href={place.href} aria-current={placeCurrent(place)}>{place.label}</a>
-            </li>
-          ) : (
-            <li class={`site-nav__item site-nav__item--${place.key}`}>
-              <details class="site-nav__group" name="site-nav" data-nav-group={place.key}>
-                <summary class="kit-tab site-nav__place" aria-current={placeCurrent(place)}>
-                  {place.label}
-                  {launchPlaces.has(place.key) && (
-                    <span class="site-nav__launch" data-news-launch={place.key} hidden><span aria-hidden="true">·</span><span class="sr-only">,</span> New</span>
-                  )}
-                  <Icon name="down" />
-                  {dotPlaces.has(place.key) && (
-                    <span class="site-nav__dot" data-news-dot={place.key} hidden><span class="sr-only">, new</span></span>
-                  )}
-                </summary>
-                <ul class="site-nav__menu">
-                  {place.rows.map((row) => (
-                    <>
-                      {row.separate && <li class="site-nav__menu-sep" role="separator"></li>}
-                      <li>
-                        <a class="kit-row" href={hrefOf(row)} aria-current={currentOf(row)}>
-                          {row.label}
-                          {newsRows.has(`${place.key}:${row.key}`) && (
-                            <span class="site-nav__new" data-news-row={`${place.key}:${row.key}`} hidden><span class="sr-only">, </span>New</span>
-                          )}
-                        </a>
-                      </li>
-                    </>
-                  ))}
-                  {place.key === "study" && (
-                    <>
-                      <li class="site-nav__menu-sep" role="separator" data-tour-offer hidden></li>
-                      <li data-tour-offer hidden>
-                        <a class="kit-row" href="/john-3/?desk-tour">Take the tour</a>
-                      </li>
-                    </>
-                  )}
-                  {newsPlaces.has(place.key) && (
-                    <>
-                      <li class="site-nav__menu-sep" role="separator" data-news-more={place.key} hidden></li>
-                      <li data-news-more={place.key} hidden>
-                        <a class="kit-row" href={WHATS_NEW_HREF}>See what’s new →</a>
-                      </li>
-                    </>
-                  )}
-                </ul>
-              </details>
-            </li>
-          ),
-        )}
+        {PLACES.map((place) => (
+          <li class={`site-nav__item site-nav__item--${place.key}`}>
+            <details class="site-nav__group" name="site-nav" data-nav-group={place.key}>
+              <summary class="kit-tab site-nav__place" aria-current={placeCurrent(place)}>
+                {place.label}
+                {launchPlaces.has(place.key) && (
+                  <span class="site-nav__launch" data-news-launch={place.key} hidden><span aria-hidden="true">·</span><span class="sr-only">,</span> New</span>
+                )}
+                <Icon name="down" />
+                {dotPlaces.has(place.key) && (
+                  <span class="site-nav__dot" data-news-dot={place.key} hidden><span class="sr-only">, new</span></span>
+                )}
+              </summary>
+              <ul class="site-nav__menu">
+                {place.rows.map((row) => (
+                  <>
+                    {row.separate && <li class="site-nav__menu-sep" role="separator"></li>}
+                    <li>
+                      <a class="kit-row" href={hrefOf(place, row)} aria-current={currentOf(row)}>
+                        {row.label}
+                        {newsRows.has(`${place.key}:${row.key}`) && (
+                          <span class="site-nav__new" data-news-row={`${place.key}:${row.key}`} hidden><span class="sr-only">, </span>New</span>
+                        )}
+                      </a>
+                    </li>
+                  </>
+                ))}
+                {place.key === "study" && (
+                  <>
+                    <li class="site-nav__menu-sep" role="separator" data-tour-offer hidden></li>
+                    <li data-tour-offer hidden>
+                      <a class="kit-row" href="/john-3/?desk-tour">Take the tour</a>
+                    </li>
+                  </>
+                )}
+                {newsPlaces.has(place.key) && (
+                  <>
+                    <li class="site-nav__menu-sep" role="separator" data-news-more={place.key} hidden></li>
+                    <li data-news-more={place.key} hidden>
+                      <a class="kit-row" href={WHATS_NEW_HREF}>See what’s new →</a>
+                    </li>
+                  </>
+                )}
+              </ul>
+            </details>
+          </li>
+        ))}
       </ul>
     </nav>
 

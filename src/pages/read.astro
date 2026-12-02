@@ -5,10 +5,12 @@
 // page should be what opens when someone clicks ‘read’ in the header. But it
 // should look like the scripture page, including the places line and
 // everything above it in every way, except that where the chapter would be
-// displayed … it’s the current books grid.”). The header's Read leads here.
+// displayed … it’s the current books grid.”). It is Scripture, the first
+// row of the header's Read (a menu since BVJ's of 2026-12-02; until then Read
+// led straight here).
 // Its frame is a chapter's: from 700px the place line, naming the page
-// ("Read / Books") with Search and ‹ ›, which go nowhere without a passage
-// and are drawn unavailable; under 700px the phone's two bars, the row
+// ("Read ▾ / Scripture") with Search and ‹ ›, which go nowhere without a
+// passage and are drawn unavailable; under 700px the phone's two bars, the row
 // naming the page (SiteHeader's `picker`) over the bar at the thumb
 // (PhoneBar.astro). In the chapter's place is the passage picker at full
 // size, so a chapter picked opens where the grid was, under the same header
@@ -29,7 +31,7 @@ import "../styles/read-crossfade.css";
 const title = "Read | Liberation and Inclusion Translation";
 const description = "Read the Liberation and Inclusion Translation (LIT) online.";
 // The page's name, as its line, the phone's row, and the menus give it.
-const name = placeOf(Astro.url.pathname).name ?? "Books";
+const name = placeOf(Astro.url.pathname).name ?? "Scripture";
 ---
 
 <Layout

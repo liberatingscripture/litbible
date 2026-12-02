@@ -56,7 +56,7 @@ test("the header's Study menu draws the row hidden, to the notebook tour Home of
   assert.ok(at > 0, "under the Study menu's rows");
   const block = header.slice(at, header.indexOf("{newsPlaces.has(place.key)", at));
   assert.ok(block.includes('<li class="site-nav__menu-sep" role="separator" data-tour-offer hidden></li>'));
-  assert.ok(block.includes(`<li data-tour-offer hidden>\n                        <a class="kit-row" href="${TOUR_LINK}">Take the tour</a>`), "the tour's own address");
+  assert.ok(block.replace(/\s+/g, " ").includes(`<li data-tour-offer hidden> <a class="kit-row" href="${TOUR_LINK}">Take the tour</a>`), "the tour's own address");
   assert.ok(read("src/pages/index.astro").includes(`href="${TOUR_LINK}" data-tour-offer hidden>Take the tour</a>`), "Home's panel offers the same");
   assert.match(header, /import "\.\.\/scripts\/tour-offer\.js";/, "the header loads the script on every page");
   assert.doesNotMatch(read("src/pages/index.astro"), /tour-offer\.js/, "so Home loads none of its own");

@@ -129,7 +129,7 @@
   position: relative;
 }
 
-/* A place is the kit's tab: Read a link, the others a menu's summary. */
+/* A place is the kit's tab, a menu's summary. */
 .site-nav__place {
   position: relative;
   list-style: none;
@@ -384,7 +384,6 @@ html[data-account-last="in"] .site-header__account:not([data-account-state]) .si
 @media (min-width: 700px) {
   html:not([data-font="dyslexic"]) .site-header__inner {
     grid-template-columns: auto minmax(0, 1fr) auto;
-    column-gap: var(--space-5);
   }
 
   html:not([data-font="dyslexic"]) .site-nav {
@@ -393,6 +392,14 @@ html[data-account-last="in"] .site-header__account:not([data-account-state]) .si
 
   html:not([data-font="dyslexic"]) .site-header__menu-toggle {
     display: none;
+  }
+}
+
+/* Up to 768 the gaps stay the narrow row's, for the room "Account ▾" needs
+   beside four places with a ▾ each (measured at 700: 10px to spare). */
+@media (min-width: 768px) {
+  html:not([data-font="dyslexic"]) .site-header__inner {
+    column-gap: var(--space-5);
   }
 }
 
@@ -527,7 +534,7 @@ a.place-line__page {
 
 /* ---------- The lists in the line ----------
    The place's (PlaceList.astro, place-list.js; HD-38 to HD-41): on a page
-   in Learn or About, "About ▾" or "Learn ▾" lists the place's pages. And
+   in Read, Learn, or About, "About ▾" lists the place's pages. And
    the page's own, on /glossary and /about (the contents line's;
    contents-line.css keeps what is that line's alone). Both are native
    <details>, the kit's plain button over a float of the kit's rows; one
@@ -639,8 +646,8 @@ a.place-line__page {
    A chapter or a book's introduction (RP-29 to RP-32, FP-27, FP-28):
    "John ▾ / Chapter 3 ▾," each part the kit's plain button (it opens the
    passage picker), and ‹ › after it; then at its right Search, the
-   Notebook, and "Study John 3"; on /read, "Read / Books," ‹ › unavailable
-   (Q169), and Search. Its gutters
+   Notebook, and "Study John 3"; on /read, "Read ▾ / Scripture," ‹ ›
+   unavailable (Q169), and Search. Its gutters
    are a step narrower, so the words inside the first and last buttons
    stand where the line's words stand on other pages. */
 
@@ -653,14 +660,6 @@ a.place-line__page {
   flex-wrap: nowrap;
   align-items: center;
   gap: var(--space-1);
-}
-
-/* /read names no passage (BVJ, Q169): the page's name as every other
-   page's line gives it, its first word where a button's words stand. */
-.place-line--reading .place-line__trail--page {
-  align-items: baseline;
-  gap: var(--space-2);
-  padding-inline-start: var(--space-2);
 }
 
 .place-line__turn {

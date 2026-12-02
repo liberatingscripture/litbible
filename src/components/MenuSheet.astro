@@ -1,6 +1,6 @@
 ---
 import Icon from "./Icon.astro";
-import { PLACES, STUDY_HREF, normalizePath, placeOf } from "../lib/places.mjs";
+import { PLACES, STUDY_HREF, placeOf } from "../lib/places.mjs";
 import { NEWS, WHATS_NEW_HREF } from "../lib/news.mjs";
 
 // The menu sheet (SITE-FEATHERBOA.md, "The phone," "The menu," and "Four
@@ -40,11 +40,10 @@ const { search = "strip", deskHref = STUDY_HREF } = Astro.props;
 type Place = (typeof PLACES)[number];
 type Row = Place["rows"][number];
 
-const path = normalizePath(Astro.url.pathname);
-const where = placeOf(path);
-const hrefOf = (row: Row) => (row.key === "scripture" ? deskHref : row.href);
+const where = placeOf(Astro.url.pathname);
+const hrefOf = (place: Place, row: Row) => (place.study && row.key === "scripture" ? deskHref : row.href);
 // The header's rule: "page" on the link to this page, "true" on a row it is
-// inside (an article, under Articles).
+// inside (an article, under Articles; a chapter, under Read's Scripture).
 const currentOf = (row: Row) =>
   where.row === row.key && PLACES.find((p) => p.key === where.place)?.rows.includes(row)
     ? where.current
@@ -88,7 +87,7 @@ const newsRows = new Set(NEWS.filter((entry) => entry.row !== undefined).map((en
                 <>
                   {row.separate && <li class="site-nav__menu-sep" role="separator"></li>}
                   <li>
-                    <a class="kit-row" href={hrefOf(row)} aria-current={currentOf(row)}>
+                    <a class="kit-row" href={hrefOf(place, row)} aria-current={currentOf(row)}>
                       {row.label}
                       {newsRows.has(`${place.key}:${row.key}`) && (
                         <span class="site-nav__new" data-news-row={`${place.key}:${row.key}`} hidden><span class="sr-only">, </span>New</span>

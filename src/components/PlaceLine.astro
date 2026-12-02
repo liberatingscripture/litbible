@@ -27,20 +27,21 @@
 // drawn: the phone's two bars do its work.
 //
 // On /read, the Read page with the books in the chapter's place (BVJ,
-// Checkpoint A, Q169), it is the same line naming no passage: the page's
-// name as other pages give theirs ("Read / Books"), then ‹ › and Search,
-// the arrows going nowhere there and drawn unavailable, so the line stands as a
-// chapter's does when one is picked. The Notebook and Study's way in need a
-// passage, and wait for one.
+// Checkpoint A, Q169), it is the same line naming no passage: the place and
+// the page as other pages' lines give them ("Read ▾ / Scripture"), then ‹ ›
+// and Search, the arrows going nowhere there and drawn unavailable, so the
+// line stands as a chapter's does when one is picked. The Notebook and
+// Study's way in need a passage, and wait for one.
 //
 // On /glossary and /about it is the contents line, which lists the page's
 // parts, names the one in view, and stays at the window's top too
 // (GlossaryLine.astro, AboutLine.astro; src/scripts/contents-line.js).
 //
-// On every page in Learn or About the place's name is a list of the place's
-// pages, "About ▾ / License" (PlaceList.astro; HD-38 to HD-41): the header
-// menu's rows, from where the reader is. Read's line, Study's title row, and
-// a page in no place keep the place as words, or have none.
+// On every page in Read, Learn, or About the place's name is a list of the
+// place's pages, "About ▾ / License" (PlaceList.astro; HD-38 to HD-41): the
+// header menu's rows, from where the reader is. A chapter's or an
+// introduction's place line has its picker there instead, Study's title row
+// keeps the place as words, and a page in no place has none.
 //
 // where: placeOf()'s answer for this page (src/lib/places.mjs).
 // reading: the passage, on a chapter or an introduction ({ book, chapter,
@@ -88,12 +89,12 @@ const Trail = where.list ? "div" : "p";
             </a>
           </p>
         ) : (
-          <p class="place-line__trail place-line__trail--page">
-            <span class="place-line__place">{place?.label}</span><span class="sr-only">, </span><span
+          <div class="place-line__trail">
+            {place && <PlaceList place={place} where={where} />}<span class="sr-only">, </span><span
               class="place-line__sep"
               aria-hidden="true">/</span>
             <span class="place-line__page" aria-current="page">{where.name}</span>
-          </p>
+          </div>
         )}
         <nav class="place-line__turn" aria-label="Chapters">
           {turn?.prev ? (

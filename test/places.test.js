@@ -12,10 +12,12 @@ import { FOOTER_PAGES, LEGAL, LICENSE_HREF, PLACES, STUDY_HREF, normalizePath, p
 
 const repo = join(import.meta.dirname, "..");
 
-test("four places, in the header's order, and Read is a link where the others open menus", () => {
+test("four places, in the header's order, each a menu of its rows (Read's since BVJ's of 2026-12-02)", () => {
   assert.deepEqual(PLACES.map((p) => p.label), ["Read", "Study", "Learn", "About"]);
-  assert.deepEqual(PLACES.map((p) => p.menu), [false, true, true, true]);
-  assert.equal(placeBy("read").href, "/read");
+  for (const place of PLACES) {
+    assert.ok(place.rows.length > 1, place.label);
+    assert.equal("href" in place || "menu" in place, false, `${place.label}: no place is a link of its own`);
+  }
   assert.deepEqual(PLACES.filter((p) => p.study).map((p) => p.key), ["study"], "only Study waits for the preview");
   assert.ok(Object.isFrozen(PLACES) && Object.isFrozen(PLACES[3].rows[0]), "nobody changes them by accident");
 });
@@ -24,10 +26,12 @@ test("each menu's rows are the record's names (HD-07, HD-23, BP-04)", () => {
   const rows = (key) => placeBy(key).rows.map((r) => r.label);
   assert.deepEqual(rows("study"), ["Scripture", "Notebook", "Sheets", "Collections"]);
   assert.deepEqual(rows("learn"), ["Glossary", "Articles", "Podcast"]);
-  assert.deepEqual(rows("about"), ["The LIT", "Commitments", "License", "The Collective", "Release Notes", "Support", "Contact"]);
-  // The apps are another way to read the LIT (BVJ, 2026-12-01: "The apps
-  // page should be under Read in the nav menus"), where About had them.
-  assert.deepEqual(rows("read"), ["Books", "Apps"]);
+  assert.deepEqual(rows("about"), ["The LIT", "Commitments", "License", "The Collective", "Support", "Contact"]);
+  // BVJ, 2026-12-02: "It would have "Scripture"/"LIT"/"LIT Bible" then Apps,
+  // then Release notes. The first one would take it to /read, like it does
+  // now."
+  assert.deepEqual(rows("read"), ["Scripture", "Apps", "Release Notes"]);
+  assert.equal(rowOf("read", "scripture").href, "/read");
   assert.equal(rowOf("about", "license").href, LICENSE_HREF);
   assert.equal(rowOf("study", "scripture").href, STUDY_HREF);
   assert.equal(rowOf("study", "help"), null, "Help left the menu for the sidebar's foot (HD-09, Q25)");
@@ -46,12 +50,13 @@ test("no menu has a What's New row, and none lists Courses (NX-29, HD-30, HD-27)
   }
 });
 
-test("Release Notes is listed under About alone (BVJ, 2026-12-01), and no page is in two places", () => {
-  // BVJ: "Release notes is under both Read and About in the footer nav. It
-  // should only be under one." The picker's foot keeps it (HD-29;
+test("Release Notes is listed under Read alone (BVJ, 2026-12-02), and no page is in two places", () => {
+  // BVJ, 2026-12-01: "Release notes is under both Read and About in the
+  // footer nav. It should only be under one." It was About's for a day, until
+  // Read's menu took it. The picker's foot keeps it (HD-29;
   // test/featherboa-picker.test.js).
-  assert.equal(rowOf("read", "release-notes"), null);
-  assert.equal(placeOf("/release-notes/").place, "about");
+  assert.equal(rowOf("about", "release-notes"), null);
+  assert.equal(placeOf("/release-notes/").place, "read");
   assert.equal(placeOf("/release-notes/").row, "release-notes");
   const listed = PLACES.filter((p) => p.key !== "study").flatMap((p) => p.rows.map((r) => r.href));
   assert.deepEqual(listed.filter((href, i) => listed.indexOf(href) !== i), [], "a page in two places' menus");
@@ -94,14 +99,18 @@ test("the Read page: a chapter, an introduction, or Read View, and nothing that 
     assert.equal(where.place, "read", path);
     assert.equal(where.readPage, true, path);
     assert.equal(where.line, false, `${path}: no line naming the page (a chapter's place line comes from its passage, ScriptureLayout's readingLine; /read's from read.astro's)`);
+    // A chapter is inside Read's Scripture, as an article is in Articles.
+    assert.equal(where.row, "scripture", path);
+    assert.equal(where.current, path === "/read" ? "page" : "true", path);
   }
 });
 
-test("/read is the Read page with the books (BVJ, Q169): Books is its row and its name", () => {
+test("/read is the Read page with the books (BVJ, Q169): Scripture is its row and its name, and its line lists Read's pages", () => {
   const where = placeOf("/read");
-  assert.equal(where.row, "books");
-  assert.equal(where.current, "page", "the header's Read and the menus' Books mark it as the page itself");
-  assert.equal(where.name, "Books", "the name its line, the phone's row, and its h1 give it");
+  assert.equal(where.row, "scripture");
+  assert.equal(where.current, "page", "the menus' Scripture marks it as the page itself");
+  assert.equal(where.name, "Scripture", "the name its line, the phone's row, and its h1 give it");
+  assert.equal(where.list, true, "“Read ▾ / Scripture”");
   assert.deepEqual(placeOf("/read/"), where);
 });
 
@@ -117,7 +126,7 @@ const PAGES = {
   "[slug].astro": { path: "/romans-8", place: "read", line: false },
   "[book]-intro.astro": { path: "/romans-intro", place: "read", line: false },
   "read/[book].astro": { path: "/read/romans", place: "read", line: false },
-  "read.astro": { path: "/read", place: "read", name: "Books", line: false },
+  "read.astro": { path: "/read", place: "read", name: "Scripture", line: false, list: true },
   "study.astro": { path: "/study", place: "study", line: false },
   "study/help.astro": { path: "/study/help", place: "study", line: false },
   "notebook.astro": { path: "/notebook", place: "study", line: false },
@@ -131,9 +140,8 @@ const PAGES = {
   "translation-commitments.astro": { path: "/translation-commitments", place: "about", name: "Commitments", list: true, rail: true },
   "license.astro": { path: "/license", place: "about", name: "License", list: true, rail: true },
   "liberating-scripture-collective.astro": { path: "/liberating-scripture-collective", place: "about", name: "The Collective", list: true, rail: true },
-  // Read's, which has no menu to list (BVJ, 2026-12-01): "Read / Apps."
-  "apps.astro": { path: "/apps", place: "read", name: "Apps" },
-  "release-notes.astro": { path: "/release-notes", place: "about", name: "Release Notes", list: true },
+  "apps.astro": { path: "/apps", place: "read", name: "Apps", list: true },
+  "release-notes.astro": { path: "/release-notes", place: "read", name: "Release Notes", list: true },
   "support.astro": { path: "/support", place: "about", name: "Support", list: true },
   "contact.astro": { path: "/contact", place: "about", name: "Contact", list: true },
   "contact/thanks.astro": { path: "/contact/thanks", place: "about", name: "Contact", up: "/contact", list: true },
@@ -214,7 +222,8 @@ test("a row's own page is the current page; a page inside it is current within i
   }
   assert.equal(placeOf("/study/").row, "scripture");
   assert.equal(placeOf("/study/help/").row, null, "the help page is Study's, and no row (HD-09)");
-  assert.equal(placeOf("/read/").row, "books");
+  assert.equal(placeOf("/read/").row, "scripture");
+  assert.equal(placeOf("/john-3/").current, "true", "a chapter, inside Read's Scripture");
 });
 
 test("an address the site doesn't know has no place and no line", () => {
@@ -223,11 +232,13 @@ test("an address the site doesn't know has no place and no line", () => {
   }
 });
 
-test("the line lists the place's pages in Learn and About, and nowhere else (HD-38)", () => {
+test("the line lists the place's pages in Read, Learn, and About, but on a chapter, whose line is the picker's, and nowhere else (HD-38)", () => {
   for (const [file, want] of Object.entries(PAGES)) {
     const where = placeOf(want.path);
-    assert.equal(where.list, where.place === "learn" || where.place === "about", `${file}`);
-    if (where.list) assert.equal(where.line, true, `${file}: a list is drawn in the line, so the page has one`);
+    const passage = readPageBook(want.path) !== null;
+    assert.equal(where.list, (where.place === "read" && !passage) || where.place === "learn" || where.place === "about", `${file}`);
+    // /read's line is the place line, which its own page asks for.
+    if (where.list && want.path !== "/read") assert.equal(where.line, true, `${file}: a list is drawn in the line, so the page has one`);
   }
 });
 
@@ -237,5 +248,5 @@ test("About's rail stands beside The LIT, Commitments, License, and The Collecti
   const pages = Object.values(PAGES).filter((want) => placeOf(want.path).rail).map((want) => want.path);
   assert.deepEqual(pages, ["/about", "/translation-commitments", "/license", "/liberating-scripture-collective"]);
   assert.equal(placeOf("/contact/thanks").rail, false, "a page inside a row has no rail");
-  assert.equal(placeOf("/release-notes").rail, false, "About's other pages have none");
+  assert.equal(placeOf("/support").rail, false, "About's other pages have none");
 });

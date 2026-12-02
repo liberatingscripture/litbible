@@ -1,8 +1,9 @@
 ---
 // The place's list in the line under the header (SITE-FEATHERBOA.md, "Four
-// places: the header"; BVJ, 2026-11-29; HD-38 to HD-41): on a page in Learn
-// or About, the place's name in the line is a menu of the place's pages,
-// "About ▾ / License," "Learn ▾ / Articles" over an article, so a reader
+// places: the header"; BVJ, 2026-11-29; HD-38 to HD-41): on a page in Read,
+// Learn, or About, the place's name in the line is a menu of the place's
+// pages, "About ▾ / License," "Learn ▾ / Articles" over an article, "Read ▾ /
+// Scripture" on /read (since Read has a menu; BVJ, 2026-12-02), so a reader
 // moves among them from where they are. Its rows are the header menu's,
 // from src/lib/places.mjs in its order, the page's own marked (and under an
 // article, Articles'), `separate` drawn as the header draws it. No news
@@ -16,8 +17,9 @@
 // page's own list shares its `name`, so the browser keeps one open at a
 // time. header.css draws it (.line-list).
 //
-// PlaceLine.astro's plain line, AboutLine.astro, and GlossaryLine.astro draw
-// it where they drew the place's name, when placeOf() says `list`.
+// PlaceLine.astro's plain line and its line on /read, AboutLine.astro, and
+// GlossaryLine.astro draw it where they drew the place's name, when
+// placeOf() says `list`.
 //
 // place: the place (src/lib/places.mjs); where: placeOf()'s answer.
 import Icon from "./Icon.astro";

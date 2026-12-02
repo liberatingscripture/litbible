@@ -220,7 +220,7 @@ workers/             # Cloudflare Workers, deployed separately, each with its ow
 |-------|------|---------|
 | `/<book>-<chapter>` | `[slug].astro` | A chapter, reading on through its book: the Read page |
 | `/<book>-intro` | `[book]-intro.astro` | Book introduction |
-| `/read` | `read.astro` | The Read page with the books: a chapter's header and place line, with the passage picker at full size where the chapter would be; where the header's Read goes |
+| `/read` | `read.astro` | The Read page with the books: a chapter's header and place line, with the passage picker at full size where the chapter would be; the header's Read > Scripture |
 | `/read/<book>` | `read/[book].astro` | Read View's old address (noindex): forwards to the chapter's page, keeping its place |
 | `/articles`, `/articles/<slug>` | `articles.astro`, `articles/[...slug].astro` | Articles |
 | `/glossary` | `glossary.astro` | Glossary |

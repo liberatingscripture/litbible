@@ -46,7 +46,7 @@ From the root's project tree.
                      #   header-search, the header's magnifier (its
                      #   search strip, the page's own box, or on /study
                      #   a Search tab);
-                     #   header-menus, the header's Learn, Study, and
+                     #   header-menus, the header's Read, Study, Learn, and
                      #   About menus, the menu sheet every "Menu" opens,
                      #   and their news marks; launch-window, a launch's
                      #   announcement window (`src/components/CLAUDE.md`,
@@ -56,8 +56,8 @@ From the root's project tree.
                      #   page"); tour-offer, the Study
                      #   menu's and Home's "Take the tour" for a
                      #   first-time visitor; place-list, the place's
-                     #   list in the line on a page in Learn or About
-                     #   ("About ▾"), with the menus' keys, imports
+                     #   list in the line on a page in Read, Learn, or
+                     #   About ("About ▾"), with the menus' keys, imports
                      #   nothing (`src/components/CLAUDE.md`); phone-bars, a phone's two
                      #   reading bars (Search in the top row, hiding
                      #   together on a scroll down); header-return, the

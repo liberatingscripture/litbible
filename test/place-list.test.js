@@ -1,8 +1,8 @@
 // test/place-list.test.js
 //
 // The places' lists and About's rail (SITE-FEATHERBOA-BUILD.md, Phase 9f;
-// HD-38 to HD-45). On a page in Learn or About the place's name in the line
-// under the header lists the place's pages (PlaceList.astro,
+// HD-38 to HD-45). On a page in Read, Learn, or About the place's name in the
+// line under the header lists the place's pages (PlaceList.astro,
 // src/scripts/place-list.js), and four of About's pages have a rail of
 // About's pages beside them from 1100px (PlaceRail.astro, place-rail.css).
 //
@@ -57,9 +57,14 @@ test("every line in Learn or About draws the list where it named the place, and 
     assert.ok(own.includes('<details class="line-list" name="place-line-lists" data-line-list>'), `${rel}: the page's own list, one open at a time`);
     assert.ok(own.indexOf("<PlaceList") < own.indexOf("data-line-list>"), `${rel}: the place's list comes first, so the page's is still the line's first [data-line-list]`);
   }
-  // The Read page's place line and Study's title row are untouched.
+  // A chapter's place line keeps its picker, where /read's, which names no
+  // passage, lists Read's pages (BVJ, 2026-12-02: Read has a menu).
   const reading = line.slice(line.indexOf("{reading ? ("), line.indexOf(') : where.place === "learn"'));
-  assert.doesNotMatch(reading, /PlaceList/, "the Read page's line keeps its picker");
+  const [chapter, books] = reading.slice(reading.indexOf("{passage ? ("), reading.indexOf("<nav")).split(") : (");
+  assert.match(chapter, /data-picker-open="books"[\s\S]*data-picker-open="chapters"/);
+  assert.doesNotMatch(chapter, /PlaceList/, "a chapter's line keeps its picker");
+  assert.match(books, /<div class="place-line__trail">\s*\{place && <PlaceList place=\{place\} where=\{where\} \/>\}/, "“Read ▾ / Scripture”");
+  assert.ok(books.includes('<span class="place-line__page" aria-current="page">{where.name}</span>'));
   assert.doesNotMatch(read("src/scripts/desk/title-row.js"), /place-list|data-place-list/, "Study's title row has no ▾ on Study (Q307)");
 });
 

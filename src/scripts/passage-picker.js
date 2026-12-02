@@ -7,7 +7,7 @@
 //   ([data-picker-full]; BVJ, Q169);
 // - the panel a computer opens, from 700px: hanging from what opened it (the
 //   place line's book or chapter, or Home's "Choose a passage"), at Quick
-//   speed; the header's Read is a link to /read since Q169;
+//   speed;
 // - the sheet a phone opens from its top row's "John 3 ▾", under 700px.
 //
 // The panel and the sheet are one modal <dialog> (Layout.astro, on every
@@ -374,7 +374,7 @@ export function start({ doc = globalThis.document, win = globalThis.window, go }
       },
       { signal },
     );
-    // The phone row's "Books" and G come to the field.
+    // The phone row's name ("Scripture") and G come to the field.
     const toField = (event) => {
       event.preventDefault();
       picker.focusField();

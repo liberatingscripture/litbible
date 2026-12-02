@@ -971,7 +971,9 @@ row, as a sheet rising nearly to the top ("The phone").
   then reach /read (“We could potentially rename the /read page if that
   would help differentiate”); the answer was to split the page, so the
   panel is all /read is for. Superseded at Checkpoint A: Read leads to
-  /read, the Read page with the books (“Decided at Checkpoint A”).
+  /read, the Read page with the books (“Decided at Checkpoint A”); and
+  since 2026-12-02 it opens a menu whose first row leads there ("Four
+  places: the header").
 - **/read becomes the picker at full size**, which is also where "Read"
   leads without JavaScript. Home has the picker too, as "Choose a passage
   ▾" on its first screen ("The front page"). At Checkpoint A it took a
@@ -1628,8 +1630,23 @@ New page), and took the answers (“2, yes / 3, yes … / 5, yes”).
 - **Read, Study, Learn, and About, the current one underlined in green**
   (the mark's green, "Color"). The black "Read" button goes: Read is a
   place like the others. It opens the passage picker, as decided ("Finding
-  a passage"). The proposal's "Read View becomes a whole-book switch"
-  falls away, since every chapter reads on into the next ("A whole book").
+  a passage"; amended below). The proposal's "Read View becomes a whole-book
+  switch" falls away, since every chapter reads on into the next ("A whole
+  book").
+- **Read opens a menu too** (BVJ, 2026-12-02: “I'm thinking the Read in the
+  header nav should have a menu that opens as well. It would have
+  "Scripture"/"LIT"/"LIT Bible" then Apps, then Release notes. The first one
+  would take it to /read, like it does now.”). **This reverses** Checkpoint
+  A's Q169, by which Read was a link straight to /read (and FP-15 before it,
+  by which it opened the passage picker): reading is two presses from the
+  header, and the apps' page, under Read since 2026-12-01, has a row in the
+  header on a computer, which it hadn't had since it left About. Of BVJ's
+  three names the first row is **“Scripture,”** as Study's first row is:
+  “LIT” would read as About's “The LIT,” and “LIT Bible” is the name beside
+  it, which goes Home. The name takes the place of “Books” wherever the page
+  had that (the menu sheet, the footer, /read's line, a phone's row on it;
+  Q290), and on a chapter or an introduction the menu marks Scripture, as an
+  article marks Articles.
 - **Learn, Study, and About open menus, and keep their ▾.** No address
   changes, so no page gathers Learn's or About's pages for the word to lead
   to. (Amended 2026-11-29: still no such page, but on a page in Learn or
@@ -1721,7 +1738,10 @@ at all) were not taken.
 - **Read's and Study's lines don't change.** Read has no menu (its line's
   parts open the passage picker, and /read's says "Read / Books"), Study's
   sidebar lists its places, and a page in no place still names itself
-  alone.
+  alone. **Amended** (2026-12-02, by this rule, now that Read has a menu):
+  /read's line says “Read ▾ / Scripture,” /apps' “Read ▾ / Apps,” and Release
+  Notes' “Read ▾ / Release Notes,” listing Read's three; a chapter's and an
+  introduction's keep their picker.
 - **About's four pages that are read through have a rail of About's
   pages**: The LIT (/about), Commitments, License, and The Collective, on
   a computer (from 1100px, as the reading page's quiet side begins there).
@@ -1742,16 +1762,18 @@ at all) were not taken.
 ### Names
 
 - **A menu's names match the pages they open.** Study: Notebook, Sheets,
-  and Collections, without "My." About: The LIT, Commitments, The
-  Collective, Release Notes, Support, and Contact (Apps is Read's, below).
+  and Collections, without "My." About: The LIT, Commitments, License, The
+  Collective, Support, and Contact (Apps and Release Notes are Read's,
+  below).
 - **The apps' page is Read's** (BVJ, 2026-12-01: “The apps page should be
   under Read in the nav menus”), the apps being another way to read the
-  LIT. Read's rows are Books and Apps, in the menu sheet's and the footer's
-  Read groups (Release Notes was there too until BVJ, 2026-12-01: “Release
-  notes is under both Read and About in the footer nav. It should only be
-  under one.”; it is under About alone, in both); on /apps the line says
-  “Read / Apps,” and the header's Read is marked. About's menu, its line's list, and its rail
-  list the rest. Built (bf09f2de).
+  LIT. On /apps the header's Read is marked, and About's menu, its line's
+  list, and its rail list the rest. Built (bf09f2de).
+- **So is Release Notes** (BVJ, 2026-12-02, in Read's menu, above). It was
+  in both Read's groups (the menu sheet's and the footer's) and About's
+  until 2026-12-01 (BVJ: “Release notes is under both Read and About in the
+  footer nav. It should only be under one.”), and About's alone for a day.
+  Read's rows everywhere are Scripture, Apps, and Release Notes.
 - **/about stays as it is, at its address, and its row is "The LIT"**, in
   place of today's "About the LIT" and the proposal's "The translation."
   BVJ asked whether /about was changing (Claude had written that no page
@@ -1777,12 +1799,12 @@ at all) were not taken.
 - **Release Notes sits at the foot of Read's picker as well as under
   About**, since text changes belong where reading starts, as /read's
   "Latest text changes" does today; BVJ had said About is visited once.
-  **In the menus and the footer it is under About alone** (BVJ, 2026-12-01,
-  above).
+  **In the menus and the footer it is under Read alone** (BVJ, 2026-12-02,
+  above; under About alone for the day before).
 - **The What's New page has no row of its own.** A menu carrying a "New"
   mark ends with "See what's new →," and the footer links it. An app update
-  marked About's Apps row until the apps' page moved under Read, which has
-  no menu to mark ("Names"), so it marks no row now. The launch window
+  marks Read's Apps row (About's until the apps' page moved under Read, and
+  no row's until Read had a menu; "Names"). The launch window
   introduces the page when it opens ("Nothing interrupts the reader").
 
 ### The phone and the footer
@@ -3333,7 +3355,9 @@ a section above, this one holds.
   picking a book and chapter should appear to just open it in the same
   location, even though the site is actually navigating. My paragraph
   explaining the project and its heading, and the logo can be retired.”).
-  Built (516d168a): the header's Read is a link to /read, which has a chapter's
+  Built (516d168a): the header's Read is a link to /read (since 2026-12-02 a
+  menu whose first row it is, the page named “Scripture” for “Books”; "Four
+  places: the header"), which has a chapter's
   header and place line (“Read / Books,” then ‹ ›, drawn unavailable, and
   Search over the picker's right edge, in the order of 2026-11-29 below)
   and on a phone its two bars, with the passage picker at
@@ -3400,10 +3424,6 @@ a section above, this one holds.
   would be better to disable ‘extra large’ when using OpenDyslexic. It
   already enlarges itself by design. Thoughts?”). BVJ's question; Claude
   answered it at Checkpoint B, recommending to keep it (the queue, Q146).
-- **The footer's “Books” link** (BVJ, Q169: “I’m not sure what to do with
-  the ‘books’ link in the footer; maybe leave it, maybe rename it, maybe
-  remove it.”). The choices, with Claude's recommendation, are the queue's
-  Q290.
 - **The account button's tooltip** (BVJ, Q28: “Nothing actually happens
   when I hover over the Sign in button if that’s what you’re talking
   about.”). Claude answered it at Checkpoint B: the tooltip is on

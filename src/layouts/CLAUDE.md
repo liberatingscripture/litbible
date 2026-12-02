@@ -46,9 +46,9 @@
   Phase 4.
 - **/read is a Read page too, the books in the chapter's place** (BVJ,
   Checkpoint A, Q169). `read.astro` passes Layout `readingLine`
-  `{ books: true }`, `picker` ("Books", from `placeOf`), and `pickerInPage`,
+  `{ books: true }`, `picker` ("Scripture", from `placeOf`), and `pickerInPage`,
   and draws `PhoneBar` with no passage, so it has a chapter's frame: from
-  700px the place line naming no passage ("Read / Books," ‹ › drawn
+  700px the place line naming no passage ("Read ▾ / Scripture," ‹ › drawn
   unavailable, and Search over the picker's right edge; `PlaceLine.astro`),
   and under 700px the two bars, the
   row's name taking the reader to the picker's field and the bar's arrows

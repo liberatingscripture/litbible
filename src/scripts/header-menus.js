@@ -1,6 +1,6 @@
 // src/scripts/header-menus.js
 //
-// The header's Learn, Study, and About menus (SiteHeader.astro;
+// The header's Read, Study, Learn, and About menus (SiteHeader.astro;
 // SITE-FEATHERBOA.md, "Four places: the header"), and the menu sheet
 // (MenuSheet.astro; "The phone," "The menu"). Each header menu is a <details>
 // whose summary is the place's name, so a menu opens and its links work
@@ -94,7 +94,7 @@ export function start({
   const found = doc.getElementById("menuSheet");
   const sheet = typeof found?.showModal === "function" ? found : null;
   const inOpenSheet = (el) => Boolean(sheet?.open && sheet.contains(el));
-  const sheetPlaces = () => (wide() ? ["study", "learn", "about"] : ["learn", "about"]);
+  const sheetPlaces = () => (wide() ? ["read", "study", "learn", "about"] : ["read", "learn", "about"]);
 
   // ---------- News ----------
 

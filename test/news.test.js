@@ -24,7 +24,7 @@ import {
   seenAfterOpening,
   unseen,
 } from "../src/lib/news.mjs";
-import { PLACES, placeBy } from "../src/lib/places.mjs";
+import { PLACES } from "../src/lib/places.mjs";
 
 const repo = join(import.meta.dirname, "..");
 
@@ -41,12 +41,12 @@ test("the list ships empty, frozen, and good", () => {
   assert.deepEqual(checkNews(NEWS, PLACES), []);
 });
 
-test("news marks a place with a menu, never Read (NX-27, HD-32)", () => {
-  assert.deepEqual([...NEWS_PLACES], ["study", "learn", "about"]);
-  for (const key of NEWS_PLACES) assert.equal(placeBy(key).menu, true, key);
+test("news marks any of the four places, an app update Read's Apps row (NX-27, HD-32)", () => {
+  assert.deepEqual([...NEWS_PLACES], PLACES.map((place) => place.key));
   assert.deepEqual(checkNews(SAMPLE, PLACES), [], "an episode and an article mark Learn, a feature Study, and a page's news About's row");
-  // The apps' page is Read's since 2026-12-01 (BVJ), and Read has no menu,
-  // so an app update marks no row (HD-32, retired; Q417).
+  // The apps' page is Read's since 2026-12-01 (BVJ), and Read has had a menu
+  // since 2026-12-02.
+  assert.deepEqual(checkNews([{ id: "app-2-1", place: "read", row: "apps" }], PLACES), []);
   assert.deepEqual(checkNews([{ id: "app-2-1", place: "about", row: "apps" }], PLACES), ['app-2-1: "apps" is not a row of about']);
 });
 
@@ -56,9 +56,9 @@ test("a bad entry is named, one sentence each", () => {
       { id: "Two Words", place: "learn", row: "glossary" },
       { id: "twice", place: "learn", row: "glossary" },
       { id: "twice", place: "learn", row: "glossary" },
-      { id: "read-row", place: "read", row: "books" },
+      { id: "no-place", place: "home", row: "letter" },
       { id: "no-row", place: "about", row: "whats-new" },
-      { id: "also-row", place: "about", row: "release-notes", until: "soon" },
+      { id: "also-row", place: "read", row: "release-notes", until: "soon" },
       { id: "extra", place: "study", row: "notebook", title: "Words belong on the What's New page" },
     ],
     PLACES,
@@ -66,7 +66,7 @@ test("a bad entry is named, one sentence each", () => {
   assert.deepEqual(problems, [
     '"Two Words" is not an id (lowercase letters, digits, and hyphens)',
     "twice is used twice",
-    'read-row: "read" is not a place news may mark (study, learn, about)',
+    'no-place: "home" is not a place news may mark (read, study, learn, about)',
     'no-row: "whats-new" is not a row of about',
     "also-row: until is a day written YYYY-MM-DD",
     "extra: title is not part of an entry",

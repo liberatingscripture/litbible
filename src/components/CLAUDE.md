@@ -23,11 +23,14 @@ introduction on a phone has the phone's two bars instead
   there and nowhere else. **A new page needs an answer there**: a row in a
   place's menu, a page inside a row (`INSIDE`, as an article is inside
   Articles), or a page in no place (`NO_PLACE`, with its name).
-  `test/places.test.js` fails on a page under `src/pages/` with none. Read
-  is not a menu (HD-02): it is a link to /read, the Read page with the
-  books (BVJ, Checkpoint A, Q169; it opened the passage picker's panel
-  before, FP-15), which `placeOf` counts as a Read page (`readPage`, row
-  and name "Books"). Study's menu has no Help row since Phase 9c
+  `test/places.test.js` fails on a page under `src/pages/` with none.
+  **Every place is a menu** (Read's is BVJ's of 2026-12-02, in place of
+  HD-02's link). Read's rows are Scripture, Apps, and Release Notes;
+  Scripture is /read, the Read page with the books, where the header's Read
+  led from Checkpoint A (Q169; before that it opened the passage picker's
+  panel, FP-15). `placeOf` counts /read as a Read page (`readPage`, row and
+  name "Scripture") and a chapter or an introduction as inside that row, so
+  the menus mark Scripture there. Study's menu has no Help row since Phase 9c
   (HD-09, Q25): help is the sidebar's, and /study/help marks Study with no
   row (`STUDY_PAGES`). Under its rows it offers "Take the tour," the
   notebook tour Home's Study panel offers, to a first-time visitor (NX-22,
@@ -38,7 +41,7 @@ introduction on a phone has the phone's two bars instead
   (HD-10; a visually hidden tail names the translation in full, and every
   `<title>` keeps the full name, HD-11). The places are the kit's tabs; the
   one the page is in carries `aria-current` and the tab's underline in LIT
-  Green (`--color-mark`). Learn, Study, and About are `<details>` sharing one
+  Green (`--color-mark`). Each is a `<details>` sharing one
   `name`, so they open, and their links work, without JavaScript;
   `header-menus.js` adds the keys (Arrow Down or Up on a place opens its
   menu at the first or last row, then the arrows, Home, End, and Escape back
@@ -48,7 +51,9 @@ introduction on a phone has the phone's two bars instead
   the screen”). **Study shows only with `html[data-desk]` from 1100px**
   (ST-16), in the footer too, so a tablet or a narrow window has Read,
   Learn, and About. The full header holds from 700px, from 900px in
-  OpenDyslexic (an estimate from the places' widths, not yet measured). Its
+  OpenDyslexic (measured with “Account ▾” at its right: 10px to spare at
+  700, where the gaps are the narrow row's up to 768, and 45 in OpenDyslexic
+  at 900). Its
   right end is the magnifier, Aa, and the account's entry
   (`src/scripts/desk/account/CLAUDE.md`, rule 17). Aa opens the Display tray
   (`src/styles/CLAUDE.md`), whose foot opens All settings (`/settings`, a
@@ -65,7 +70,7 @@ introduction on a phone has the phone's two bars instead
   away), with `PhoneBar.astro` at the thumb (Previous, Search, Menu, Next).
   Without JavaScript the picker is a link to /read; with it, it opens the
   passage picker's sheet at the chapter (PH-10, below). On /read the row
-  names the page ("Books"), its press goes to the picker's field, and the
+  names the page ("Scripture"), its press goes to the picker's field, and the
   bar's Previous and Next are drawn unavailable (Q169). The row's
   `site-header__find` is where the bar's Search puts the page's search
   field (`phone-bars.js`). The header's own "Menu" isn't drawn there: the
@@ -134,7 +139,7 @@ introduction on a phone has the phone's two bars instead
   `desk/title-row.js`, on the same classes). On a chapter or an
   introduction it is the place line (`readingLine`; `src/layouts/CLAUDE.md`),
   and on /read the same line naming no passage (`readingLine` `{ books:
-  true }`): "Read / Books" in the trail's place, then ‹ ›, drawn
+  true }`): "Read ▾ / Scripture" in the trail's place, then ‹ ›, drawn
   unavailable, and Search over the picker's right edge, without the
   Notebook or Study's way in, which need a passage (BVJ, Q169).
   On /glossary and /about it is **the contents line**, sticky under the
@@ -158,9 +163,10 @@ introduction on a phone has the phone's two bars instead
   main commands through Layout's `place-line` slot (none does yet); nothing
   else goes at its left. A page keeps its own heading. It never prints, and
   the menu sheet, a modal dialog, makes it inert while open.
-- **On a page in Learn or About the place's name is a list of the
+- **On a page in Read, Learn, or About the place's name is a list of the
   place's pages** (`PlaceList.astro`, `src/scripts/place-list.js`; BVJ,
-  2026-11-29, HD-37 to HD-41): "About ▾ / License," the header menu's rows
+  2026-11-29, HD-37 to HD-41; Read's since it has a menu, /read's place line
+  among them): "About ▾ / License," the header menu's rows
   from `places.mjs` in its order, the page's own marked (`aria-current`
   "page", or "true" on Articles' row over an article), `placeOf()`'s
   `list` saying where. It is the contents line's native `<details>`, never
@@ -176,8 +182,9 @@ introduction on a phone has the phone's two bars instead
   starts a step nearer its edge, so the name inside its button stands
   where the line's words stand elsewhere. The plain line is placed and
   over the page (`z-index` 920), so its list floats over what follows and
-  hangs from the line's own edges under 480px. Read's line, Study's title
-  row (Q307), and a page in no place keep the place as words.
+  hangs from the line's own edges under 480px. A chapter's or an
+  introduction's place line has the passage picker there instead, Study's
+  title row (Q307) keeps the place as words, and a page in no place has none.
 - **About's rail** (`PlaceRail.astro`, `src/styles/place-rail.css`; HD-42
   to HD-45): beside The LIT, Commitments, License, and The Collective
   (`rail: true` on their rows, `placeOf()`'s `rail`), from 1100px on
@@ -209,8 +216,9 @@ introduction on a phone has the phone's two bars instead
   **An empty list draws nothing and reads no storage.** Before the first
   entry the What's New page must exist and `/privacy` must name the key:
   `test/news.test.js` fails otherwise, and `test/desk-storage-keys.test.js`
-  allows the key until then. Read has no menu, so news never marks it, and
-  About has no "What's new" row (NX-29). The menu sheet draws the same
+  allows the key until then. News may mark any of the four: an app update
+  marks Read's Apps row (HD-32), and About has no "What's new" row (NX-29).
+  The menu sheet draws the same
   marks on its groups and rows, and each "Menu" button a dot while a place
   the sheet shows has unseen news; opening the sheet sees what it shows
   (Study only where the header shows it): the buttons' dots go at once, the
@@ -274,9 +282,9 @@ the template it would never run. Its ways in are links marked
 `data-picker-open` ("books" or "chapters": where it opens and what takes
 focus), which go to /read without JavaScript: the place line's book and
 chapter, the phone row's name, and Home's "Choose a passage" (the header's
-Read is a plain link to /read since Q169). G sends `lit:picker-open`
+Scripture is a plain link to /read). G sends `lit:picker-open`
 (`keyboard-shortcuts.js`), which the dialog answers, or on /read the
-field, as the phone row's "Books" does there.
+field, as the phone row's name ("Scripture") does there.
 
 - **Top to bottom**: the field ("book, chapter, or verse"), where typing
   wins over picking: `readTyping` (`src/lib/passage-picker.mjs`) reads it as

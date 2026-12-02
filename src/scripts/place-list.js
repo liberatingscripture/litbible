@@ -2,9 +2,9 @@
 //
 // The place's list in the line under the header (PlaceList.astro;
 // SITE-FEATHERBOA.md, "Four places: the header"; HD-38 to HD-41): on a page
-// in Learn or About, the place's name opens a list of the place's pages,
-// the header menu's rows. It is a native <details>, so it opens and its
-// links work without JavaScript. This adds what the header's menus have
+// in Read, Learn, or About, the place's name opens a list of the place's
+// pages, the header menu's rows. It is a native <details>, so it opens and
+// its links work without JavaScript. This adds what the header's menus have
 // (header-menus.js), so the two behave alike:
 //
 // - aria-expanded on its summary, kept true to whether it is open;

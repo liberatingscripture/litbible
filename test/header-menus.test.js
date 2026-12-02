@@ -2,7 +2,7 @@
 //
 // The header (SITE-FEATHERBOA.md, "Four places: the header"; Featherboa's
 // Phase 3): "LIT Bible," then Read, Study, Learn, and About from
-// src/lib/places.mjs, Read a link and the other three <details> menus, and
+// src/lib/places.mjs, each a <details> menu, and
 // the news marks on them (src/lib/news.mjs); and the menu sheet the "Menu"
 // buttons open (MenuSheet.astro; "The phone," "The menu"). The first tests
 // hold SiteHeader.astro, MenuSheet.astro, Layout.astro, and the stylesheets
@@ -32,15 +32,17 @@ const globalCss = read("src/styles/global.css");
 
 // ── The markup and the stylesheets ─────────────────────────────────────
 
-test("the places are places.mjs's, in its order: Read a link, the others menus with ▾", () => {
+test("the places are places.mjs's, in its order, each a menu with ▾ (Read's since BVJ's of 2026-12-02)", () => {
   assert.deepEqual(PLACES.map((p) => p.label), ["Read", "Study", "Learn", "About"]);
-  assert.ok(header.includes("{PLACES.map((place) =>"), "the header draws every place from the one list");
-  assert.ok(header.includes('<a class="kit-tab site-nav__place" href={place.href} aria-current={placeCurrent(place)}>{place.label}</a>'), "a place with no menu is a link (HD-02), and Read leads to /read, the Read page with the books (BVJ, Q169)");
-  assert.doesNotMatch(header.slice(header.indexOf('<nav class="site-nav"'), header.indexOf("</nav>")), /data-picker-open/, "no place opens the passage picker's panel since Q169 (FP-15 superseded)");
+  assert.ok(header.includes("{PLACES.map((place) => ("), "the header draws every place from the one list");
+  const nav = header.slice(header.indexOf('<nav class="site-nav"'), header.indexOf("</nav>"));
+  assert.doesNotMatch(nav, /data-picker-open/, "no place opens the passage picker's panel since Q169 (FP-15 superseded)");
+  assert.doesNotMatch(nav, /<a class="kit-tab/, "and none is a link of its own");
+  assert.ok(header.includes('const placeCurrent = (place: Place) => (where.place === place.key ? "true" : undefined);'), "the place the page is in; its own row says it is the page");
   assert.ok(header.includes('<details class="site-nav__group" name="site-nav" data-nav-group={place.key}>'), "a menu opens without JavaScript, one at a time where the browser can");
   assert.ok(header.includes('<summary class="kit-tab site-nav__place" aria-current={placeCurrent(place)}>'));
   assert.match(header, /\{place\.label\}\s*\{launchPlaces\.has\(place\.key\) && \([\s\S]*?\)\}\s*<Icon name="down" \/>/, "the menu's ▾ is the icon set's, never a typed glyph, after the name and a launch's mark");
-  assert.ok(header.includes('<a class="kit-row" href={hrefOf(row)} aria-current={currentOf(row)}>'), "its rows are the kit's");
+  assert.ok(header.includes('<a class="kit-row" href={hrefOf(place, row)} aria-current={currentOf(row)}>'), "its rows are the kit's");
   assert.doesNotMatch(header, /site-nav__plain|site-nav__group-btn|site-header__cta/, "today's five links and header C's buttons are gone");
 });
 
@@ -77,7 +79,7 @@ test("the menu sheet: a modal <dialog> titled “Menu,” the places as groups w
   assert.ok(sheetMarkup.includes('<button type="button" class="kit-icon menu-sheet__close" aria-label="Close menu" data-menu-close>'), "its × is the kit's icon button, named");
   assert.ok(sheetMarkup.includes("{PLACES.map((place) => ("), "every place from the one list, Read included");
   assert.ok(sheetMarkup.includes('aria-current={where.place === place.key ? "true" : undefined}'), "the place the page is in is marked");
-  assert.ok(sheetMarkup.includes('<a class="kit-row" href={hrefOf(row)} aria-current={currentOf(row)}>'), "its rows are the kit's, the page's own on");
+  assert.ok(sheetMarkup.includes('<a class="kit-row" href={hrefOf(place, row)} aria-current={currentOf(row)}>'), "its rows are the kit's, the page's own on");
   assert.ok(sheetMarkup.includes('<li class="menu-sheet__search"><a class="kit-row" href="/search" data-search-toggle>Search</a></li>'));
   assert.ok(sheetMarkup.includes('<li><a class="kit-row" href="/apps">Get the app</a></li>'), "NX-11");
   assert.ok(script.includes("sheet.showModal()"), "opened modally: the page behind, the line under the header included, goes inert");
@@ -85,9 +87,12 @@ test("the menu sheet: a modal <dialog> titled “Menu,” the places as groups w
   assert.match(headerCss, /\.menu-sheet \{[^}]*max-width: var\(--col-text\);/, "no wider than the text column");
 });
 
-test("Study's Scripture row goes where the place line's Study link goes", () => {
+test("Study's Scripture row goes where the place line's Study link goes, and Read's Scripture to /read", () => {
   assert.equal(PLACES.find((p) => p.key === "study").rows[0].href, STUDY_HREF);
-  assert.ok(header.includes('const hrefOf = (row: Row) => (row.key === "scripture" ? deskHref : row.href);'));
+  assert.equal(PLACES.find((p) => p.key === "read").rows[0].href, "/read");
+  for (const [name, source] of [["the header", header], ["the sheet", sheetMarkup]]) {
+    assert.ok(source.includes('const hrefOf = (place: Place, row: Row) => (place.study && row.key === "scripture" ? deskHref : row.href);'), name);
+  }
   assert.match(header, /deskHref = STUDY_HREF \} = Astro\.props;/);
   assert.ok(layout.includes("deskHref={deskHref}"), "Layout hands it on");
   const scripture = read("src/layouts/ScriptureLayout.astro");
@@ -141,14 +146,13 @@ function draw(news = []) {
     newsPlaces.has(place.key)
       ? `<li class="site-nav__menu-sep" role="separator" data-news-more="${place.key}" hidden></li><li data-news-more="${place.key}" hidden><a class="kit-row" href="${WHATS_NEW_HREF}">See what’s new →</a></li>`
       : "";
-  const items = PLACES.map((place) =>
-    !place.menu
-      ? `<li><a class="kit-tab site-nav__place" href="${place.href}">${place.label}</a></li>`
-      : `<li><details class="site-nav__group" name="site-nav" data-nav-group="${place.key}"><summary class="kit-tab site-nav__place">${place.label}${
-          launchPlaces.has(place.key) ? `<span class="site-nav__launch" data-news-launch="${place.key}" hidden><span aria-hidden="true">·</span><span class="sr-only">,</span> New</span>` : ""
-        }${
-          dotPlaces.has(place.key) ? `<span class="site-nav__dot" data-news-dot="${place.key}" hidden><span class="sr-only">, new</span></span>` : ""
-        }</summary><ul class="site-nav__menu">${place.rows.map((row) => rowHtml(place, row)).join("")}${more(place)}</ul></details></li>`,
+  const items = PLACES.map(
+    (place) =>
+      `<li><details class="site-nav__group" name="site-nav" data-nav-group="${place.key}"><summary class="kit-tab site-nav__place">${place.label}${
+        launchPlaces.has(place.key) ? `<span class="site-nav__launch" data-news-launch="${place.key}" hidden><span aria-hidden="true">·</span><span class="sr-only">,</span> New</span>` : ""
+      }${
+        dotPlaces.has(place.key) ? `<span class="site-nav__dot" data-news-dot="${place.key}" hidden><span class="sr-only">, new</span></span>` : ""
+      }</summary><ul class="site-nav__menu">${place.rows.map((row) => rowHtml(place, row)).join("")}${more(place)}</ul></details></li>`,
   ).join("");
   document.body.innerHTML = `<header class="site-header"><nav class="site-nav" aria-label="Primary"><ul class="site-nav__list">${items}</ul></nav></header><main><button id="elsewhere" type="button">Elsewhere</button></main>`;
   const group = (key) => {
@@ -163,7 +167,7 @@ function draw(news = []) {
       more: [...el.querySelectorAll("[data-news-more]")],
     };
   };
-  return { study: group("study"), learn: group("learn"), about: group("about"), elsewhere: document.getElementById("elsewhere") };
+  return { read: group("read"), study: group("study"), learn: group("learn"), about: group("about"), elsewhere: document.getElementById("elsewhere") };
 }
 
 /** A browser's storage, with a log of what was asked of it. */
@@ -283,6 +287,27 @@ test("Tab out of a menu closes it; moving within it doesn't", () =>
     assert.equal(about.el.open, true);
     second.dispatchEvent(new FocusEvent("focusout", { bubbles: true, relatedTarget: elsewhere }));
     assert.equal(about.el.open, false);
+  }));
+
+test("Read's menu is like the others: Scripture, Apps, and Release Notes, one open at a time, by the same keys (BVJ, 2026-12-02)", () =>
+  withHeader({ news: [{ id: "app-2-1", place: "read", row: "apps" }] }, ({ read, learn }) => {
+    const rows = read.rows();
+    assert.deepEqual(rows.map((a) => [a.firstChild.textContent, a.getAttribute("href")]), [
+      ["Scripture", "/read"],
+      ["Apps", "/apps"],
+      ["Release Notes", "/release-notes"],
+      ["See what’s new →", WHATS_NEW_HREF],
+    ]);
+    assert.equal(read.dot.hidden, false, "an app update marks Read's Apps row (HD-32)");
+    learn.el.open = true;
+    key(read.summary, "ArrowDown");
+    assert.equal(read.el.open, true);
+    assert.equal(learn.el.open, false, "opening Read closed Learn");
+    assert.equal(document.activeElement === rows[0], true, "Scripture first");
+    assert.equal(read.dot.hidden, true, "and its news is seen");
+    key(rows[0], "Escape");
+    assert.equal(read.el.open, false);
+    assert.equal(document.activeElement === read.summary, true, "focus is back on Read");
   }));
 
 test("Study's rows are its four places, its help gone to the sidebar's foot (HD-07, HD-09, Q25), and the arrows reach the last", () =>
@@ -410,7 +435,7 @@ function drawSheet(news = []) {
         newsPlaces.has(place.key) ? `<span class="site-nav__dot" data-news-dot="${place.key}" hidden><span class="sr-only">, new</span></span>` : ""
       }</h3><ul class="menu-sheet__rows" aria-labelledby="menuSheet-${place.key}">${place.rows.map((row) => rowHtml(place, row)).join("")}${more(place)}</ul></div>`,
   ).join("");
-  const barNews = news.some((e) => e.place === "learn" || e.place === "about");
+  const barNews = news.some((e) => e.place !== "study");
   document.body.insertAdjacentHTML(
     "beforeend",
     `<dialog class="menu-sheet" id="menuSheet" aria-labelledby="menuSheetTitle" data-menu-sheet><div class="menu-sheet__panel"><div class="menu-sheet__head"><h2 class="menu-sheet__title" id="menuSheetTitle">Menu</h2><button type="button" class="kit-icon menu-sheet__close" aria-label="Close menu" data-menu-close>Close</button></div><nav class="menu-sheet__nav" aria-labelledby="menuSheetTitle"><div class="menu-sheet__groups">${groups}</div><ul class="menu-sheet__foot"><li><a class="kit-row" href="/apps">Get the app</a></li></ul></nav></div></dialog>` +

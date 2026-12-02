@@ -15,8 +15,8 @@
 //   {
 //     id: "sheets-share-2027-01", // unique and never reused: what a reader
 //                                 // has seen is kept by id
-//     place: "study",             // the menu it marks: "study," "learn," or
-//                                 // "about" (Read has no menu)
+//     place: "study",             // the menu it marks: "read," "study,"
+//                                 // "learn," or "about"
 //     row: "sheets",              // the row "New" stands beside, a row's key
 //                                 // in src/lib/places.mjs
 //     until: "2027-01-31",        // optional: the last day it shows
@@ -28,12 +28,12 @@
 // opened on it closes, so nothing in the header moves while the menu is
 // open.
 //
-// A new article or episode marks Learn, and a Study feature marks Study
-// (NX-27). An app update marked About's Apps row (HD-32) until the apps'
-// page moved under Read (BVJ, 2026-12-01), which has no menu: it marks no
-// row now, and is the What's New page's (Q417). Text changes are Release
-// Notes', never news (HD-28). What the news says is the What's
-// New page's; this list only says where it is.
+// A new article or episode marks Learn, a Study feature marks Study
+// (NX-27), and an app update marks Read's Apps row (HD-32: About's until the
+// apps' page moved under Read, BVJ, 2026-12-01, and no row's until Read had
+// a menu, the day after). Text changes are Release Notes', never news
+// (HD-28), so nothing marks that row. What the news says is the What's New
+// page's; this list only says where it is.
 //
 // BEFORE THE FIRST ENTRY: the What's New page must exist, since
 // every marked menu links it, and /privacy must name SEEN_KEY, the one key
@@ -58,8 +58,8 @@ export const WHATS_NEW_HREF = "/whats-new";
  *  array, written only once NEWS holds an entry. */
 export const SEEN_KEY = "lit-news-seen";
 
-/** The places news may mark: the ones with a menu. */
-export const NEWS_PLACES = Object.freeze(["study", "learn", "about"]);
+/** The places news may mark: all four, since each is a menu. */
+export const NEWS_PLACES = Object.freeze(["read", "study", "learn", "about"]);
 
 /** A day as YYYY-MM-DD in the reader's own time, for `until`. */
 export function dayOf(date = new Date()) {
