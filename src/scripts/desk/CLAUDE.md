@@ -151,11 +151,10 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      and a Chromebook stays a computer (BA26).
      **If the desk doesn't come up, the page stands down** (BA29): where
      either stage fails to load (offline, an old page after a deploy) or the
-     shell fails before the Notebook is built, `standDown()` (`desk-frame.js`,
-     called by the gate's `loadShell`, `loadStageTwo` and the shell) takes the
-     pre-paint stamps off, so the column
-     and the hidden Notebook buttons are the reader's again. A failure after
-     the Notebook is up is only logged. `createPanel` builds each tab on its
+     shell fails before the Notebook is built, `standDown()` (`desk-frame.js`;
+     `loadShell`, `loadStageTwo`, the shell) takes the pre-paint stamps off,
+     so the column and the hidden Notebook buttons are the reader's again.
+     A failure after the Notebook is up is only logged. `createPanel` builds each tab on its
      own, so one that throws shows a line saying so and the rest work.
   2. **Where Study isn't, none of it is downloaded.** `desk-gate.js`
      imports the desk only with `data-desk="on"`, and on a reading page
@@ -591,10 +590,11 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        row's, the Back up window (`backup-window.js`) the foot line's. Its old
        page, `/notebook`, forwards there with its query and anchor, which
        `notebookAnchor` opens (`#backup`, `#labels`, `#whats-new`, `#q=`).
-       **/study/ and /sheets/ hide their
-       note for where Study isn't under `html[data-desk="on"]`** and show “Loading Study…” until
-       the desk's code replaces both (BA153); if that code fails to load,
-       the gate's `standDown()` takes the stamp off and the note is back.
+       **/study/ and /sheets/ hide their note for where Study isn't under
+       `html[data-desk="on"]`** and show “Loading Study…” until the desk's
+       code replaces both (BA153). On a computer where it fails
+       (`standDown()`) or storage is refused (`cantStart()`), the note says
+       Study couldn't start (`data-desk-down`, Q388).
        Shared pieces: `desk/boot.js` (the stylesheet and context the shell
        and the desk's pages need), `record-rows.js` (a collection's rows and
        the Trash's), `labels-ui.js`, `choose-rows.js` (the lists of sheets

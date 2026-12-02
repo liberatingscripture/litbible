@@ -32,6 +32,12 @@ export const GOOGLE_PLAY_HREF = "https://play.google.com/store/apps/details?id=c
 export const SMALL_SCREEN_LINE =
   "Study is made for a computer. On a phone or tablet, the free LIT Bible app keeps your notes, highlights, and bookmarks.";
 
+// What /study and /sheets say instead on a computer where Study couldn't
+// start: its code failed, or the browser refuses the site's storage
+// (desk-frame.js, DOWN_ATTR; BVJ, 2026-12-01, Q388).
+export const CANT_START_LINE =
+  "Study couldn’t start in this browser. Reload the page, or check that this site may keep data.";
+
 /**
  * iOS, iPadOS or Android. Two kinds of tablet pass for a computer in their
  * user agent, so a touch screen decides them: iPadOS Safari reports a Mac,

@@ -63,3 +63,21 @@ html[data-desk="on"] .desk-page__loading {
 html[data-desk="on"] .desk-page__off {
   display: none;
 }
+
+/* A computer where Study couldn't start (Q388): its code failed and
+   standDown() took the stamp off, or the browser refuses the site's storage
+   and the gate's cantStart() found no stamp. Either leaves data-desk-down
+   (desk-frame.js), and the note says so in place of the phone's sentence
+   and the stores. */
+.desk-page__down {
+  display: none;
+}
+
+html[data-desk-down] .desk-page__down {
+  display: block;
+}
+
+html[data-desk-down] .desk-page__device,
+html[data-desk-down] .desk-page__stores {
+  display: none;
+}

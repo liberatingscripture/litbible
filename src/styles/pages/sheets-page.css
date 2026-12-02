@@ -241,3 +241,18 @@ html[data-desk="on"] .sheets-page__loading {
 html[data-desk="on"] .sheets-page__off {
   display: none;
 }
+
+/* A computer where Study couldn't start (Q388): /study's line for it in
+   place of the phone's sentence and the stores (desk-page.css). */
+.sheets-page__down {
+  display: none;
+}
+
+html[data-desk-down] .sheets-page__down {
+  display: block;
+}
+
+html[data-desk-down] .sheets-page__device,
+html[data-desk-down] .sheets-page__stores {
+  display: none;
+}

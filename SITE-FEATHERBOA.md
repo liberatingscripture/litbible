@@ -2749,7 +2749,11 @@ BVJ: “1, yes. 2, yes. 3, just use the apps! 4, yes.”
   “Study is made for a computer. On a phone or tablet, the free LIT Bible
   app keeps your notes, highlights, and bookmarks.” Once the apps sync, it
   adds “and, once you sign in, the notebook you keep here.” The words are
-  BVJ's to approve.
+  BVJ's to approve. **Amended** (BVJ, 2026-12-01; Q388: “yes. We’re
+  keeping the staging.”): a computer where Study couldn't start, because
+  its code failed to load or the browser refuses the site's storage, says
+  so in place of the sentence and the stores: “Study couldn’t start in
+  this browser. Reload the page, or check that this site may keep data.”
 - **Tablets use the apps too, with no tablet version planned** (BVJ:
   “just use the apps!”). This drops the version 2 idea of 2026-10-28, a
   tablet or an unfolded foldable choosing to use the desk

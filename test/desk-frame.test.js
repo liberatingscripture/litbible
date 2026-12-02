@@ -12,7 +12,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 import {
-  ALL_SURFACES, MIN_PANEL_ROOM, PROSE_NOTES, READING_SURFACES, hasPanel, panelRoom, readingSurface, shiftClearOfDock, standDown,
+  ALL_SURFACES, DOWN_ATTR, MIN_PANEL_ROOM, PROSE_NOTES, READING_SURFACES, cantStart, hasPanel, panelRoom, readingSurface, shiftClearOfDock, standDown,
 } from "../src/scripts/desk-frame.js";
 import { PROSE_NOTES as NOTES_SWITCH } from "../src/scripts/desk/page-kind.js";
 import { MOVE_PROP } from "../src/lib/desk-margin.mjs";
@@ -189,9 +189,9 @@ test("the Notebook's Escape asks currentPanel(), not whether anything wears the 
  * attributes and properties on <html>, a rail and width handles, and the
  * column moved left. `surface` is the column's selector, if the page has one.
  */
-function deskPage(surface = ".scripture-layout--scripture .scripture-main") {
+function deskPage(surface = ".scripture-layout--scripture .scripture-main", { on = true } = {}) {
   const attrs = new Map([
-    ["data-desk", "on"], ["data-desk-panel", "open"], ["data-desk-panes", ""], ["data-desk-expanded", ""], ["data-desk-widths", ""],
+    ...(on ? [["data-desk", "on"]] : []), ["data-desk-panel", "open"], ["data-desk-panes", ""], ["data-desk-expanded", ""], ["data-desk-widths", ""],
     ["data-desk-no-notebook", ""], ["data-theme", "dark"], ["data-size", "lg"],
   ]);
   const props = new Map([
@@ -207,6 +207,8 @@ function deskPage(surface = ".scripture-layout--scripture .scripture-main") {
   let described = true;
   const doc = {
     documentElement: {
+      getAttribute: (k) => attrs.get(k) ?? null,
+      setAttribute: (k, v) => void attrs.set(k, String(v)),
       removeAttribute: (k) => attrs.delete(k),
       style: { removeProperty: (k) => props.delete(k) },
     },
@@ -226,7 +228,7 @@ function deskPage(surface = ".scripture-layout--scripture .scripture-main") {
 test("standDown puts the page back as it is without the desk", () => {
   const page = deskPage();
   standDown(page.doc);
-  assert.deepEqual([...page.attrs.keys()], ["data-theme", "data-size"], "only the desk's own attributes go");
+  assert.deepEqual([...page.attrs.keys()], ["data-theme", "data-size", DOWN_ATTR], "only the desk's own attributes go, and Study's pages say it couldn't start (Q388)");
   assert.deepEqual([...page.props.keys()], ["color-scheme"], "only the desk's own properties go");
   assert.deepEqual(page.removed, ["rail", "gutters", "tray row", "tray key line"], "the tray's Notebook rows go too (NB6-2)");
   assert.equal(page.described(), false, "and the verse-numbers box stops pointing at the removed hint");
@@ -236,8 +238,26 @@ test("standDown puts the page back as it is without the desk", () => {
 test("standDown works on a page with no reading column", () => {
   const page = deskPage(null);
   standDown(page.doc);
-  assert.deepEqual([...page.attrs.keys()], ["data-theme", "data-size"]);
+  assert.deepEqual([...page.attrs.keys()], ["data-theme", "data-size", DOWN_ATTR]);
   assert.equal(page.column.style.translate, "-40px 0");
+});
+
+test("standDown says Study couldn't start only where Study had been stamped on (Q388)", () => {
+  const page = deskPage(null, { on: false });
+  standDown(page.doc);
+  assert.deepEqual([...page.attrs.keys()], ["data-theme", "data-size"]);
+});
+
+test("cantStart marks a computer where Study wasn't stamped on, and leaves a phone or tablet its sentence (Q388)", () => {
+  const COMPUTER = { userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36", maxTouchPoints: 0 };
+  const PHONE = { userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1", maxTouchPoints: 5 };
+  const IPAD = { userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15", maxTouchPoints: 5 };
+  for (const [name, nav, marked] of [["a computer", COMPUTER, true], ["a phone", PHONE, false], ["an iPad passing for a Mac", IPAD, false]]) {
+    const page = deskPage(null, { on: false });
+    cantStart(page.doc, nav);
+    assert.equal(page.attrs.has(DOWN_ATTR), marked, name);
+  }
+  assert.equal(DOWN_ATTR, "data-desk-down", "the stamp desk-page.css and sheets-page.css name");
 });
 
 // The gate runs as it is imported, so it is given a page where the desk is

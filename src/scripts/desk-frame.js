@@ -5,6 +5,8 @@
 // part of the page frame, and floating panels keep clear of it). Tiny on
 // purpose: lit-panel.js and the desk's gate import it on every page.
 
+import { isAppPlatform } from "../lib/app-platform.mjs";
+
 /** Matches the panel and anything inside it. */
 export const DOCK_SELECTOR = "[data-desk-dock]";
 
@@ -143,10 +145,12 @@ const DESK_PROPS = ["--desk-measure", "--desk-width", "--desk-dock-width", "--de
  * page is the ordinary reader's page, its buttons hidden (global.css). Also
  * takes away the rail and the width handles, and the column's move left
  * (stamped before paint, E137, or the Notebook's own if it got that far),
- * and the tray rows stage one added.
+ * and the tray rows stage one added. Where Study had been stamped on, Study's
+ * own pages then say it couldn't start (DOWN_ATTR, Q388).
  */
 export function standDown(doc = document) {
   const root = doc.documentElement;
+  if (root.getAttribute("data-desk") === "on") root.setAttribute(DOWN_ATTR, "");
   for (const a of DESK_ATTRS) root.removeAttribute(a);
   for (const p of DESK_PROPS) root.style.removeProperty(p);
   for (const el of doc.querySelectorAll(".desk-rail, .desk-gutters")) el.remove();
@@ -156,6 +160,26 @@ export function standDown(doc = document) {
   doc.querySelector("#fontTray [aria-describedby='deskVerseNumbersHint']")?.removeAttribute("aria-describedby");
   const surface = readingSurface(doc);
   for (const sel of surface?.move ?? []) for (const el of doc.querySelectorAll(sel)) el.style.translate = "";
+}
+
+/**
+ * What <html> carries on a computer where Study couldn't start (Q388): its
+ * code failed to load or start (standDown), or the browser refuses the site's
+ * storage, so the pre-paint script never stamped Study on (cantStart). /study
+ * and /sheets then say “Study couldn’t start in this browser…”
+ * (CANT_START_LINE) in place of the phone's sentence and the stores
+ * (desk-page.css, sheets-page.css).
+ */
+export const DOWN_ATTR = "data-desk-down";
+
+/**
+ * The gate's call on Study's own pages where Study wasn't stamped on: on a
+ * computer that can only be a browser refusing the site's storage, since every
+ * computer is stamped since Study's opening, so the page says Study couldn't
+ * start. A phone or tablet keeps its sentence and the stores.
+ */
+export function cantStart(doc = document, nav = navigator) {
+  if (!isAppPlatform(nav)) doc.documentElement.setAttribute(DOWN_ATTR, "");
 }
 
 /**

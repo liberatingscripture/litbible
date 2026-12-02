@@ -1,7 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import PlatformIcon from "../components/apps/PlatformIcon.astro";
-import { APP_STORE_HREF, GOOGLE_PLAY_HREF, SMALL_SCREEN_LINE } from "../lib/app-platform.mjs";
+import { APP_STORE_HREF, CANT_START_LINE, GOOGLE_PLAY_HREF, SMALL_SCREEN_LINE } from "../lib/app-platform.mjs";
 // The copy, its dialogs, and present mode come first: Study loads the same
 // two files (sheet-copy-style.js), and this page's own sheet follows them.
 import "../styles/sheet-copy.css";
@@ -99,9 +99,11 @@ const forward = `try{(function(){var h=location.hash,s=history.state,p=new URLSe
       <p class="sheets-page__loading">Loading Study…</p>
       <!-- Where Study isn't (a phone or tablet, or JavaScript off), /study's
            note: Study's sentence and the two stores. On a phone a shared
-           sheet's viewer takes its place (sheet-share-gate.js). -->
+           sheet's viewer takes its place (sheet-share-gate.js). On a computer
+           where Study couldn't start, /study's line for it (Q388). -->
       <div class="sheets-page__off">
-        <p>{SMALL_SCREEN_LINE}</p>
+        <p class="sheets-page__down">{CANT_START_LINE}</p>
+        <p class="sheets-page__device">{SMALL_SCREEN_LINE}</p>
         <p class="sheets-page__stores">
           <a class="kit-btn kit-btn--tinted" href={APP_STORE_HREF} target="_blank" rel="noopener noreferrer"><PlatformIcon platform="ios" />App Store</a>
           <a class="kit-btn kit-btn--tinted" href={GOOGLE_PLAY_HREF} target="_blank" rel="noopener noreferrer"><PlatformIcon platform="android" />Google Play</a>

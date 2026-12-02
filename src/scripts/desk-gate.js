@@ -8,7 +8,7 @@
 // Everywhere else this is the whole of the desk a reader downloads: the desk
 // is a dynamic import, which Vite splits into chunks of its own.
 
-import { readingSurface, standDown } from "./desk-frame.js";
+import { cantStart, readingSurface, standDown } from "./desk-frame.js";
 
 const shellHere = document.documentElement.dataset.desk === "on" && readingSurface();
 // /desk (the desk as a page) follows the reader itself, through its leading LIT
@@ -115,4 +115,9 @@ if (shellHere) {
   import("./desk/glossary-titles.js")
     .then((m) => m.fitGlossaryTitles())
     .catch((err) => console.error("Study: the glossary's headings didn't fit", err));
+} else if (document.documentElement.dataset.desk !== "on" && (document.querySelector("[data-desk-page]") || document.querySelector("[data-sheet-page]"))) {
+  // Study's own pages where the pre-paint script couldn't stamp Study on: on a
+  // computer, the browser refuses the site's storage, so the page says Study
+  // couldn't start rather than the phone's sentence (Q388).
+  cantStart();
 }

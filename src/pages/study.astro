@@ -2,7 +2,7 @@
 import Layout from "../layouts/Layout.astro";
 import SblgntNotice from "../components/SblgntNotice.astro";
 import PlatformIcon from "../components/apps/PlatformIcon.astro";
-import { APP_STORE_HREF, GOOGLE_PLAY_HREF, SMALL_SCREEN_LINE } from "../lib/app-platform.mjs";
+import { APP_STORE_HREF, CANT_START_LINE, GOOGLE_PLAY_HREF, SMALL_SCREEN_LINE } from "../lib/app-platform.mjs";
 import { scanDraftChapters } from "../lib/draft-chapters.mjs";
 import "../styles/pages/desk-page.css";
 
@@ -62,8 +62,10 @@ const draftsJson = JSON.stringify(scanDraftChapters().draftChaptersByBook);
       <p class="desk-page__loading">Loading Study…</p>
       <!-- What isn't here says why (SITE-FEATHERBOA.md, "Small screens"; SM-02,
            BP-15): on a phone or tablet, and without JavaScript, Study is the
-           sentence and the two stores. -->
+           sentence and the two stores. On a computer where Study couldn't
+           start (html[data-desk-down]), the first line alone (Q388). -->
       <div class="desk-page__off">
+        <p class="desk-page__down">{CANT_START_LINE}</p>
         <p class="desk-page__device">{SMALL_SCREEN_LINE}</p>
         <p class="desk-page__stores">
           <a class="kit-btn kit-btn--tinted" href={APP_STORE_HREF} target="_blank" rel="noopener noreferrer"><PlatformIcon platform="ios" />App Store</a>
