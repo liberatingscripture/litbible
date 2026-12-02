@@ -6014,6 +6014,17 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   choice for the last: Study keeps the mark and says the same one line. Cost:
   small. Recommendation: as built, since the apps open the link on a phone or
   a tablet, and on a computer importing is the way to change the sheet.
+- **Q448. Study in a very narrow computer window** (HD-17, SD-05; seen in the
+  last look over every page). A computer's window under about 500 pixels is
+  mostly a zoomed one: a 1280-pixel screen at 250% is 512 wide, and at 400%,
+  320. Study's title row now wraps there instead of laying its words over each
+  other (c5563807), but the sidebar keeps its 248 pixels, so the panes have 205 at
+  500 and 25 at 320 until “Fold sidebar” is pressed. The record says nothing
+  of so narrow a window. **(a)** As built: “Fold sidebar” is the row's first
+  control, and pressed, it leaves the pane most of the window. **(b)** The
+  sidebar starts folded wherever the panes would have under 280 pixels, a
+  pane's least, with the reader's own choice kept for a wider window. Cost of
+  (b): small. Not built. Recommendation: (b).
 
 ## Questions answered before the run
 
@@ -6301,8 +6312,12 @@ with its last commit when done; never delete a line.
   55581c19 (Q427), and the Display tray's arrow, 96af6e7b (Q396). A reader's
   own sheet in the phone's viewer, 25c9def8 (Q447).
   E252's question in “Every phase,” and its pass (Q436 to
-  Q443). Kept out: “Study in Sunshine,” on its own branch. Its record in
-  00bc9ea8 and after; queue Q419 to Q447
+  Q443). A last look over every page at 320 to 1440 pixels, at Extra large,
+  and in OpenDyslexic: the search box on a phone and in a narrow window, and
+  /articles' sides, f1a4a1bc; titles, buttons, and Study's title row, c5563807 (Q448);
+  a sheet's long title on its page, as the paper sets it, 17559e15.
+  Kept out: “Study in Sunshine,” on its own branch. Its record in
+  00bc9ea8 and after; queue Q419 to Q448
 
 **Baselines** (Phase 0), from a build of `main` at `18166ff7`, gzip at
 level 9, a page counting its HTML, its stylesheets, and the scripts it loads
