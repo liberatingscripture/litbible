@@ -107,16 +107,17 @@
 
   /* Fraunces's softness and wonk, as BVJ chose them from the mock at
      Checkpoint A (queue Q168): the specimen's softness everywhere, 50 and
-     the numeral's 100, and the wonk only on a page's title and Home's claim
-     and question (`--fraunces-title`). A chapter's title, the drop
-     numeral, the glossary's pairs, and every other heading have it off.
-     The large part of Home's name has a cut of its own, with no softness
-     and a small size's sturdier letters, so it looks like the header's LIT
-     Bible, only heavier (BVJ, 2026-12-01, Q162). */
+     the numeral's 100, and the wonk only on a page's title and Home's claim,
+     question, and name (`--fraunces-title`; the name's is BVJ's, 2026-12-02,
+     Q241). A chapter's title, the drop numeral, the glossary's pairs, and
+     every other heading have it off. The large part of Home's name has a cut
+     of its own, with no softness and a small size's sturdier letters, so it
+     looks like the header's LIT Bible, only heavier (BVJ, 2026-12-01, Q162),
+     and the wonk too (Q241). */
   --fraunces-heading: "SOFT" 50, "WONK" 0;
   --fraunces-title: "SOFT" 50, "WONK" 1;
   --fraunces-numeral: "SOFT" 100, "WONK" 0;
-  --fraunces-name: "opsz" 40, "SOFT" 0, "WONK" 0;
+  --fraunces-name: "opsz" 40, "SOFT" 0, "WONK" 1;
 
   /* ---------- Ten sizes, each with a job ----------
      Headline, Title, Heading, and Subhead are Fraunces; Scripture, Text,

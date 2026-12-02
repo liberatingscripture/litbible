@@ -83,7 +83,7 @@
   --home-size: clamp(1.375rem, 3cqi, 2.5rem);
   margin: 0;
   font-family: var(--font-display);
-  font-variation-settings: var(--fraunces-heading);
+  font-variation-settings: var(--fraunces-title);
   font-weight: 300;
   font-size: calc(var(--home-size) * var(--heading-scale, 1));
   line-height: var(--leading-heading);
@@ -100,10 +100,10 @@
   text-wrap: balance;
 }
 
-/* One line across the width from a 900px window (16.4em wide, so 6.05cqi is
-   81px at 1440). Narrower, one line would be smaller than the claim, so it
-   takes two, "Liberation & Inclusion" (10.6em) and "Translation," and on a
-   phone three. Each is as its words wrap: "&" is joined to "Inclusion," and
+/* One line across the width from a 900px window (16.6em wide with the wonk's
+   "&", so 5.95cqi is 80px at 1440). Narrower, one line would be smaller than
+   the claim, so it takes two, "Liberation & Inclusion" (10.8em) and
+   "Translation," and on a phone three. Each is as its words wrap: "&" is joined to "Inclusion," and
    nothing balances them. A larger text size scales it, since on one line it
    would be smaller than the claim again, so it takes a line more. */
 .home-name__lit {
@@ -118,13 +118,13 @@
 
 @media (min-width: 480px) {
   .home-name__lit {
-    --home-size: min(9.2cqi, 4rem);
+    --home-size: min(9.05cqi, 4rem);
   }
 }
 
 @media (min-width: 900px) {
   .home-name__lit {
-    --home-size: 6.05cqi;
+    --home-size: 5.95cqi;
   }
 }
 

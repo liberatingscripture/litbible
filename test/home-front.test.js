@@ -128,8 +128,8 @@ test("the name is one sentence in three parts, the middle one large (Q162)", () 
   assert.match(block("home-question"), /--home-size: clamp\(1\.375rem, 0\.9375rem \+ 1\.35vw, 2\.125rem\);/);
   assert.match(block("home-name"), /--home-size: clamp\(1\.375rem, 3cqi, 2\.5rem\);[^}]*font-weight: 300;/);
   assert.match(block("home-name__lit"), /--home-size: 13\.4cqi;[^}]*font-variation-settings: var\(--fraunces-name\);\s*font-weight: 700;[^}]*letter-spacing: -0\.015em;/);
-  assert.match(css, /@media \(min-width: 480px\) \{\s*\.home-name__lit \{\s*--home-size: min\(9\.2cqi, 4rem\);/);
-  assert.match(css, /@media \(min-width: 900px\) \{\s*\.home-name__lit \{\s*--home-size: 6\.05cqi;/);
+  assert.match(css, /@media \(min-width: 480px\) \{\s*\.home-name__lit \{\s*--home-size: min\(9\.05cqi, 4rem\);/);
+  assert.match(css, /@media \(min-width: 900px\) \{\s*\.home-name__lit \{\s*--home-size: 5\.95cqi;/);
   // Its lines break where its words wrap, so nothing may balance it.
   assert.doesNotMatch(block("home-name__lit"), /text-wrap/);
   assert.doesNotMatch(block("home-name"), /text-wrap/);

@@ -101,9 +101,9 @@ FR-19; `test/home-front.test.js`), its opening as BVJ chose it from the
 mockups (Q162; BDR's E241 to E243). Top to bottom: BVJ's claim (the
 Headline size, which is its alone) and question (22 to 34px, with room
 above it and, from 820px, indented), both Fraunces 300 with the wonk; the
-name, the largest thing on the page (rule 5); “A Bible that's *for*
-everyone” (“for” in italics and nothing else about it changed, E244); the
-buttons ("Read John 1," the page's one filled button; "Choose a passage ▾,"
+name, the largest thing on the page (rule 5), with the wonk too (Q241);
+“A Bible that's *for* everyone” (“for” in italics and nothing else about it
+changed, E244); the buttons ("Read John 1," the page's one filled button; "Choose a passage ▾,"
 which opens the picker; "Continue: Romans 8" for a returning reader, with
 nothing to forget); the quiet "Latest change" line; John 1:1 to 5 with the
 "Conversation" note; the letter; three pairs; two cards (three where Study

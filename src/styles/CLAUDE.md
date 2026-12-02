@@ -18,11 +18,12 @@
   webfont (`faces.css`), so the swap moves nothing. Fraunces's softness and
   wonk (`--fraunces-heading`, the wonk off) are set once on `body`; the other
   faces ignore the axes. Only a page's title (every `h1` but a chapter's,
-  `ScriptureHeader.astro`) and Home's claim and question take
+  `ScriptureHeader.astro`) and Home's claim, question, and name take
   `--fraunces-title`, which keeps the wonk, and the drop numeral its own
-  `--fraunces-numeral` (BVJ, Checkpoint A, Q168; print.css follows); the
-  large part of Home's name has `--fraunces-name` (the wonk off, and the
-  40px drawing at every size; Q162). The tray's OpenDyslexic and Atkinson still replace all three.
+  `--fraunces-numeral` (BVJ, Checkpoint A, Q168, and Q241 for the name;
+  print.css follows); the large part of Home's name has `--fraunces-name`
+  (the wonk too, and the 40px drawing at every size; Q162). The tray's
+  OpenDyslexic and Atkinson still replace all three.
   Margin notes follow the Display face (DI-17). A sheet's Style menu offers
   two of them, the text's and the headings'
   (`src/scripts/desk/sheets/CLAUDE.md`, "A sheet's faces are the site's").

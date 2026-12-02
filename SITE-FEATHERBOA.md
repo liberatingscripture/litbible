@@ -1899,7 +1899,8 @@ the rest “yes,” and “Left Out: yes”).
   Inclusion Translation” between them in Fraunces 700, the largest thing on
   the page, which takes the width in one line on a computer, two from 480
   to 899px, and three on a phone (“Liberation,” “& Inclusion,”
-  “Translation”); from 900px the buttons and the "Latest change" line at
+  “Translation”), all three with the wonk, as the claim has it (Q241); from
+  900px the buttons and the "Latest change" line at
   the right, level with the name's last part and the line under it, and
   narrower under the name at the left; then the passage and its note at the
   full width. What the mockups hadn't tried (the reader's text sizes,
@@ -3367,12 +3368,14 @@ a section above, this one holds.
   can be at the bottom at both stages.”). **Go deeper's sheet and panel put
   Footnotes first** (Q174: “they should swap, with Footnotes tab left, then
   Go deeper to the right.”). Built.
-- **Fraunces's wonk is on for page titles and Home's claim and question
-  only** (BVJ, Q168, from a mock of variations: “Home claim and question:
-  Today / Chapter title and drop numeral: Today, except wonk off. / Drop
-  numeral alone: Today, except wonk off. / Glossary pair: Today, except
-  wonk off / Page title: today / Section heading: today, except wonk
-  off.”). Built.
+- **Fraunces's wonk is on for page titles and Home's claim, question, and
+  name only** (BVJ, Q168, from a mock of variations: “Home claim and
+  question: Today / Chapter title and drop numeral: Today, except wonk off.
+  / Drop numeral alone: Today, except wonk off. / Glossary pair: Today,
+  except wonk off / Page title: today / Section heading: today, except wonk
+  off.”; the name's by BVJ's pick of 2026-12-02, Q241, “I like the wonk for
+  Q241,” from boards of the page with and without it, so its “&” curls as
+  the claim's does). Built.
 - **“Ways to read the LIT” leaves Home** (BVJ, Q162: “the Ways to read the
   LIT card has become irrelevant. The Study card takes care of one of the
   options, and chapter view is becoming ‘read’ and read view is
