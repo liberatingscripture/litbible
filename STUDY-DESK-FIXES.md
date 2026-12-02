@@ -6244,7 +6244,7 @@ label stuff, it's still worth a discussion about improving the design.”
   Terms' words are BVJ's, so they change with BVJ at step SK5
   (`SITE-FEATHERBOA.md`). Status: open.
 
-**BDR's notes on Home, 2026-12-01** (E241 to E251; from BDR's use of
+**BDR's notes on Home, 2026-12-01** (E241 to E252; from BDR's use of
 Featherboa's preview, PR #736, carried here by BDR's Claude; the notes on
 Home that the pass above said were still to come). BDR's notes, word for
 word:
@@ -6308,7 +6308,10 @@ is set far smaller than the two lines above it.
   should end in an ellipsis. As built, the note is whole and scrolls
   inside its card, cut off at the card's foot (`.home-fn__body`, at most
   twelve lines; Q163, approved at Checkpoint A), with "In the footnotes ↓"
-  under it. Status: open, for BVJ.
+  under it. BDR, told that the note is whole and scrolls: “Oh I didn't
+  know the sample note was full and scrollable. Cool, but not
+  discoverable.” So the ellipsis BDR asks for is a sign that there is
+  more, not only a softer end (E252). Status: open, for BVJ.
 - **E247, rough: the letter's middle is in a sans face.** BDR, 2026-12-01.
   As built, the letter's heading ("Hi there. I'm Brandon.") and its first
   line (in italics) are Fraunces, and every line after them is the
@@ -6332,6 +6335,29 @@ is set far smaller than the two lines above it.
 - **E251, wording: “Read our Commitments.”** BDR, 2026-12-01. As built,
   the first question's link says “More about Commitments,” the old page's
   words. Status: open.
+- **E252, wish: a pass for discoverability.** BDR, 2026-12-01, after E246:
+  “I think that's a common issue with his Claude's design discretion: it
+  drafts functionality with insufficient consideration for
+  discoverability affordances.” BDR's Claude found the same in other
+  places this week, each chosen for a reason (often to keep the reading
+  page quiet), and each with nothing on the screen to say it is there,
+  as read in #736 at `36a168fe`:
+  - Home's sample note scrolls inside its card, with no sign of more
+    (E246).
+  - A footnote's card, and the verse menu and selection panel, drag aside
+    by their headers.
+  - The width grip between the reading page's columns shows only under
+    the pointer (BVJ: a line there distracts; `desk/widths.js`).
+  - In the Notebook, a row is chosen by a click, more by Ctrl- or
+    Shift-click, and the commands appear only once something is chosen
+    ("Select, then act").
+  - A pinned footnote's Unpin is the Pin's tooltip alone (Q412).
+  - A collection's rule for a label's bookmarks (E239): BDR asked for it
+    without knowing it was there, in Manage labels… and a collection's Add.
+    It is offered from the bookmark's window now (80a4e5df).
+  The ask: before a feature counts as done, a check of how a reader would
+  find it, and a pass over what #736 builds with that question, these as
+  its first list. Status: open, for BVJ.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
