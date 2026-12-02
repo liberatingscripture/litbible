@@ -6274,20 +6274,22 @@ E243 are one problem seen three ways: the name is the page's news, and it
 is set far smaller than the two lines above it.
 
 **A change BDR proposes to what BVJ approved a section at a time is
-approved automatically** (BVJ, 2026-12-01, a standing permission). BDR
-can propose a change anywhere. In #736's queue
-(`SITE-FEATHERBOA-BUILD.md`, "The queue"), one to an entry BVJ approved
-with its whole section, section C (“Built as recommended”) or D (“Settled
-by the build”), at Checkpoint A or Checkpoint B, needs nothing more from
-BVJ. Every other change, an entry BVJ answered one by one (section A or
-B) among them, waits for BVJ to look at it and decide. BVJ: “If those Q
-items were from Checkpoint B sections C or D, he is welcome to override
-them. That can be a standing permission”; then “allow BDR to change
-anything from Checkpoint A section C or D as well”; and “He can propose
-edits anywhere. It's just that those ones can be approved automatically.
-The rest need me to look at it and decide.” Of the entries below, Q164
-(E245) is Checkpoint A's section C; Q162 (E243) and Q163 (E246) are its
-section B.
+tentatively approved** (BVJ, 2026-12-01). BDR can propose a change
+anywhere. In #736's queue (`SITE-FEATHERBOA-BUILD.md`, "The queue"), one
+to an entry BVJ approved with its whole section, section C (“Built as
+recommended”) or D (“Settled by the build”), at Checkpoint A or
+Checkpoint B, has BVJ's tentative approval. BVJ still looks it over: put
+it to BVJ, and say that it is in this category. It isn't built until BVJ
+has looked. Every other change, an entry BVJ answered one by one (section
+A or B) among them, waits for BVJ to decide with no approval yet.
+
+This replaces the same day's standing permission, under which those
+changes were approved automatically (no entry here was settled by it
+alone). BVJ: “I want to rethink my standing permission for BDR. I think
+it can be a tentative approval, but still ask me to look it over, but
+just let me know that it falls into that category of tentative approval.”
+Of the entries below, Q164 (E245) is Checkpoint A's section C; Q162
+(E243) and Q163 (E246) are its section B.
 
 - **E241, rough: the name wants Fraunces's heavier weight.** BDR,
   2026-12-01. As built, "Introducing the Liberation & Inclusion
@@ -6360,7 +6362,18 @@ section B.
   under it. BDR, told that the note is whole and scrolls: “Oh I didn't
   know the sample note was full and scrollable. Cool, but not
   discoverable.” So the ellipsis BDR asks for is a sign that there is
-  more, not only a softer end (E252). Status: open, for BVJ.
+  more, not only a softer end (E252). **Going ahead** (BVJ, 2026-12-01,
+  for Q163): the note stays whole and scrolls, and its last line fades
+  into “…” while there is more to read, only on a note too long to fit,
+  and not once it is scrolled to its end. BVJ: “Your pick for 163; that's
+  the site's convention for things that scroll because they're cut off.
+  Ensure that it's how things behave sitewide.” So #736 checks every area
+  that scrolls because its text is cut off, and gives it the same sign.
+  **One point open, for BVJ**: the fade is the site's already (a cut-off
+  margin note, `STUDY-DESK.md` decision 14; a collection's pinned rows;
+  the podcast page's season buttons), but none of them draws a “…”, so
+  whether the sign is the fade alone or the fade with “…”, the same
+  everywhere. For #736 to build. Status: open.
 - **E247, rough: the letter's middle is in a sans face.** BDR, 2026-12-01.
   As built, the letter's heading ("Hi there. I'm Brandon.") and its first
   line (in italics) are Fraunces, and every line after them is the
