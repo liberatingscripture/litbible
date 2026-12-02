@@ -6244,10 +6244,10 @@ label stuff, it's still worth a discussion about improving the design.”
   Terms' words are BVJ's, so they change with BVJ at step SK5
   (`SITE-FEATHERBOA.md`). Status: open.
 
-**BDR's notes on Home, 2026-12-01** (E241 to E252, BVJ's E253 for BDR,
-and BDR's E254 and E255 on Study; from BDR's use of Featherboa's preview,
-PR #736, carried here by BDR's Claude; the notes on Home that the pass
-above said were still to come). BDR's notes, word for word:
+**BDR's notes on Home, 2026-12-01** (E241 to E252, BVJ's E253 and E256
+for BDR, and BDR's E254 and E255 on Study; from BDR's use of Featherboa's
+preview, PR #736, carried here by BDR's Claude; the notes on Home that the
+pass above said were still to come). BDR's notes, word for word:
 
 > * I loved the thicker weight version of the font that you put in mockups. It should be what's used for "Introducing the Liberation & Inclusion Translation of the Christian Scriptures" or at least the title portion of it.
 > * That announcement is the real ta-da moment, but it's currently relegated to a left-side not-much-bigger-than-body-text.... blurb. It should be full width and confident.
@@ -6296,8 +6296,8 @@ section B.
   weight in BDR's mockups, for the whole line or at least the name in it.
   **Back to BDR** (BVJ, 2026-12-01): BDR's Claude, please add which
   mockups these are and the weight of Fraunces they set the name in (a
-  number, such as 600 or 700). BVJ's side can't open them, and the entry
-  can't be built until it says. **BDR's answer** (2026-12-01, through
+  number, such as 600 or 700). The entry can't be built until it says.
+  **BDR's answer** (2026-12-01, through
   BDR's Claude): direction A, “The letter,” in BDR's “LIT Front Page
   Directions” of 2026-11-25, drawn 1,040px wide. Its name is three
   pieces: “Introducing the” in Fraunces at **400**, 30px; then
@@ -6438,6 +6438,19 @@ section B.
   across Notes, This verse, the Notebook's place, and a collection's rows.
   E252 is the same review from the other side: there tools hide, here they
   crowd. Status: open, for BVJ.
+- **E256, question for BDR: should Home's three cards use color?** BVJ,
+  2026-12-01: “For the home page cards, it feels strange to me to have it
+  be the only place on the site that uses color as decoration without
+  meaning in itself. That was a rule that came from your Fable's artifact
+  and built into the site design that color is always used to mean
+  something and never purely for decoration. What would it be like to have
+  those cards match the cards elsewhere on the site?” What the record
+  says: the rule is "every color has one job, and color comes off
+  everything that has none" (`SITE-FEATHERBOA.md`, "Color"). Its table
+  lets /apps' colors onto the front page's panels. The teal, clay, and
+  plum there now are Claude's try from BDR's note (Q395), which BVJ hasn't
+  judged. BDR has said “The color blocks look much better.” This is a
+  question, so nothing is to be built from it yet. Status: open, for BDR.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
