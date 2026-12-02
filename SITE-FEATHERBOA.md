@@ -1723,8 +1723,10 @@ the rest “yes,” and “Left Out: yes”).
   exclusion?") in large, light Fraunces. Under it the full name
   ("Introducing the Liberation & Inclusion Translation of the Christian
   Scriptures"), since the header always says "LIT Bible" ("Four places:
-  the header"), and after that **“A Bible that's FOR everyone”** (BVJ's
-  addition, in BVJ's capitals; B's headline set "for" in italics). Then
+  the header"), and after that **“A Bible that's *for* everyone”** (BVJ's
+  addition; in BVJ's capitals, “FOR,” until BDR's E244 and BVJ's answer,
+  2026-12-01: “but not changing the font from what's around it other than
+  italics. Not all caps.” B's headline set "for" in italics too). Then
   "Read John 1," the page's one filled button; "Choose a passage ▾," the
   picker ("Finding a passage"); and "Continue: Romans 8" for a returning
   reader ("Nothing interrupts the reader"). A quiet "Latest change" line
@@ -2804,7 +2806,9 @@ and declining seven, five of those already settled; BVJ took them all
   worse for dyslexic readers. On Home the dare's line is the letter's
   first, “No, I don't want my kids near most Bibles, either.”; the other
   candidate is “A Bible that's FOR everyone,” whose "for" B's headline set
-  in italics ("The front page"). The lines are open (below).
+  in italics ("The front page," where BVJ has since set that one word so,
+  E244; whether the letter's line keeps its italic is BVJ's to say). The
+  lines are open (below).
 - **ix, a colophon**: a page at /colophon, "How this site is made," linked
   from the footer. In plain words it gives the faces and why, what each
   color means, and the site's promises about contrast, motion, and reading

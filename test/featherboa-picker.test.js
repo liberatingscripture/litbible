@@ -224,7 +224,7 @@ function page({ book = "john", chapter = 3, drafts } = {}) {
     : "";
   const main = book
     ? `<h1>John 3</h1>`
-    : `<h1>A Bible that’s FOR everyone</h1><a class="kit-btn kit-btn--tinted" id="choose" href="/read/" data-picker-open="chapters">Choose a passage</a>`;
+    : `<h1>A Bible that’s <em>for</em> everyone</h1><a class="kit-btn kit-btn--tinted" id="choose" href="/read/" data-picker-open="chapters">Choose a passage</a>`;
   document.body.innerHTML = `
     <header class="site-header"><nav class="site-nav"><a class="kit-tab site-nav__place" id="header-read" href="/read/">Read</a></nav></header>
     ${line}

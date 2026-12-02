@@ -101,8 +101,9 @@ FR-19; `test/home-front.test.js`). Top to bottom: BVJ's claim and question
 (Fraunces 300 with the wonk; the claim at the Headline size, the question at
 Title, since both at Headline fill the first screen; the question set apart
 further down and, from 820px, indented, with more room after it, Q162,
-never in italic, since the letter's first line is Home's one), the name, "A Bible that's FOR
-everyone," the buttons ("Read John 1," the page's one filled button;
+never in italic, since the letter's first line is Home's one), the name,
+“A Bible that's *for* everyone” (“for” in italics and nothing else about it
+changed, E244), the buttons ("Read John 1," the page's one filled button;
 "Choose a passage ▾," which opens the picker; "Continue: Romans 8" for a
 returning reader, with nothing to forget), the quiet "Latest change" line,
 John 1:1 to 5 with the "Conversation" note, the letter, three pairs, two

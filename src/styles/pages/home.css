@@ -85,7 +85,9 @@
   line-height: var(--leading-heading);
 }
 
-/* BVJ's capitals: the one word set up on purpose ("FOR"). */
+/* “for” is in italics, in the line's own face, size, and weight, never in
+   capitals (E244; BVJ, 2026-12-01: “not changing the font from what's
+   around it other than italics. Not all caps.”). An <em> is all that takes. */
 .home-for {
   margin: var(--space-3) 0 0;
   font-family: var(--font-display);

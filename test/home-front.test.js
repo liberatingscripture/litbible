@@ -111,6 +111,14 @@ test("the Study panel draws only with the preview, and its tour only for a first
   assert.doesNotMatch(page, /desk-first-use/);
 });
 
+test("“for” is in italics, and nothing else about it changes: no capitals, no other face, size, or weight (E244)", () => {
+  assert.match(page, /<p class="home-for">A Bible that’s <em>for<\/em> everyone<\/p>/);
+  assert.doesNotMatch(css, /\.home-for\s+em/, "the browser's own italic is all an <em> takes");
+  const block = css.match(/\.home-for \{([^}]*)\}/);
+  assert.ok(block, "the line's rule");
+  assert.doesNotMatch(block[1], /text-transform|font-variant/);
+});
+
 test("the letter's first line is the page's one italic line", () => {
   assert.equal((css.match(/font-style: italic/g) ?? []).length, 1);
   assert.match(page, /home-letter__open">No, I don’t want my kids near most Bibles, either\./);
