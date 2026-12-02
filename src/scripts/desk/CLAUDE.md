@@ -28,7 +28,7 @@ nowhere.
 | `STUDY-DESK-FIXES.md` | **The Phase 5 log: the desk's bugs, rough spots, wording and wishes** (IDs **E1** onward), kept by BVJ's use of Study, with the rules for adding an entry and the work-session grouping. Every "E9" or "E28" in this repo means an entry there. **A new bug or preference BVJ reports goes here as the next E number**, never into `STUDY-DESK.md`; where an entry settles a decision, say so in the entry. |
 | `STUDY-DESK-FORMAT.md` | **Draft record format for the Study Desk**, shared with both apps: the kinds of record, the anchor text, and how a mark is found again after the wording moves. Its executable form is `scripts/lib/anchor-text.mjs` (pure half in `src/lib/anchor-core.mjs`) with `test/fixtures/anchor-vectors.json`; its merge rules are `src/lib/desk-merge.mjs` with `test/fixtures/merge-vectors.json`, hand-written cases the apps run too (no builder: edit by hand, raise `version`). Change each pair together. |
 | `STUDY-DESK-ENCRYPTION.md` | **The encryption spec for the synced notebook (plan C), draft 3** (2026-11-29): the keys, how a record is sealed for the service, the holders (a passkey, the recovery code, and the service's: the spare key, in draft 3 and not built), "End-to-end encryption" as the reader's option and where the key lives inside it, adding and removing a device, **the service's interface** (every request and what the service checks before accepting it; build `workers/notebook-service/` to it), and the test vectors. **Its executable form is `src/lib/desk-crypto.mjs`** (the reference, and the code the website's connector ships; pure, WebCrypto only, no imports, every random input an argument), with the vectors both apps run (`scripts/CLAUDE.md`, `build-notebook-crypto-vectors.mjs`). **Change the spec, the reference, and the vectors together**, and tell the apps. Where code forces a reading the spec doesn't make, write it into the spec and its "Still open," never only into the code. The connector (`sync/CLAUDE.md`) and the account pages (`account/CLAUDE.md`) import it. "Still open" numbers what BDR has to confirm and what BVJ has not yet seen; the spec, its reference, and its vectors are built on the website's side (BVJ, 2026-11-23). It freezes with the format. |
-| `STUDY-DESK-LEGAL-RESEARCH.md` | **Fable's research on the lawyer questions** (2026-11-30; not legal advice): sources and one recommendation each, for step SK5's words. BVJ took its three open picks the same day. |
+| `STUDY-DESK-LEGAL-RESEARCH.md` | **Fable's research on the lawyer questions** (2026-11-30; not legal advice): sources and one recommendation each, for step SK5's words. |
 | `STUDY-DESK-AUDIT-*.md` | **The audits, one file each, by number**: 1 (2026-10-20: `BA1` to `BA153`, phases FA1-a onward; read its "How to work a phase on a Pro account" first); 2 (11-03: `SEC`, `DI`, `NB`, `DK`, `GK`, `LG`, `LV`, `CP`, a "Status on main" table, tasks FA2-a to FA2-z); 3 (11-06: the same prefixes with a 3); 4 (11-07, scoped to security, first use, the tours, and the copy: `SEC4`, `FU4`, `TR4`, `CP4`); 5 (11-07, Sheets: `SH5-`); 6 (11-08, repeating 5 and 1 to 3: `SH6`, `SEC6`, `DI6`, `NB6`, `DK6`, `GK6`, `LG6`, `VER6`); 7 (11-09, the tours with the Sheets tour: `TR7`); 8 (11-09, the final full audit: `DI8`, `SEC8`, `SH8`, `NB8`, `DK8`, `GK8`, `XA8`, `LG8`, `CP8`, `MH8`, `GF8a` to `GF8c`, `LV8`, `VER8`, and spot-checks `PC8A` to `PC8C`); 9 (11-25, scoped to plan C's accounts and sync, PRs #680 to #714: `SEC9`, `SV9`, `SY9`, `AC9`, `LP9`, `COH9`, `DOC9`, `VER9`, `VER9b`). |
 
 **Each full audit of the Study Desk is its own file** (BVJ, 2026-11-05):
@@ -58,7 +58,7 @@ after the site would be that commit's revert before the merge. Accounts
 open by their own change (`account/CLAUDE.md`). The invited readers'
 "preview" is "beta" (`DESK_STAGE`: the sidebar's badge and the feedback
 line), and the label comes off only when the apps can sync. What the
-opening changed (the list was Audit 2's LG-3 and LG-4):
+opening changed:
 
 - **No switch**: nothing reads `?desk=on`, `?desk=off` or the stored
   `lit-desk-preview` (a few browsers keep that key, unread), and there is
@@ -175,7 +175,9 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      left edge is the line between the text and the pane, meeting the
      progress line and the band's line (no box: BVJ, 2026-11-29); the pane
      sticks under the bars at the window's top, always the window's height
-     less them, and is not resizable (`desk.css`). Where the margin is too
+     less the line (`desk.css`). What the header leaves below the window, a
+     list at its end raises the pane to show, its top going under the bars
+     (BVJ, 2026-12-01; `pane-rise.js`). Where the margin is too
      narrow for its 280px minimum, the
      column moves left only as far as needed, by a `translate` on the page's
      `move` elements (desk-frame.js), keeping the left pane folded to its
@@ -445,8 +447,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      note in Footnotes (`setFootnoteHome`, `pins.js`). **This verse
      loads on first draw** (`lazyTab`, LG-10): a new tab on a heavy module
      goes the same way, and a call made before it arrives (a verse, Go
-     deeper's chapter) is held, not lost. (No Versions tab, and no
-     API.bible: deferred indefinitely, BVJ 2026-10-11.) **The title is the
+     deeper's chapter) is held, not lost. (No Versions tab:
+     deferred, BVJ 2026-10-11.) **The title is the
      Notebook's menu**, "Notebook ▾" (`desk/notebook-menu.js`; BS-25 to
      BS-31): Print… (on a chapter's page), Whole Notebook,
      Notebook actions, Take the tour, Help, and Feedback, the kit's rows in a
@@ -478,7 +480,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      are "Notebook," since they hold more than notes (Q418); no "My"
      (`SITE-FEATHERBOA.md`, "Controls"; `test/featherboa-labels.test.js`);
      the margin's switch and region are "Notes in the margin."
-     **Words used here** (Audit 2, CP-11): the feature is "Study," never
+     **Words used here**: the feature is "Study," never
      "the Study Desk" or "the notebook preview" in anything a reader sees
      (CT-16; code and records keep `desk`), and a reader works "in Study,"
      never "on" it (E105; the tour's "What's on the desk," a picture of a

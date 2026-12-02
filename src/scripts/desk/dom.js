@@ -67,6 +67,25 @@ export function scroller(node) {
   return null;
 }
 
+/**
+ * Bring `node` into view in its own list, as little as that takes, and move
+ * nothing else. `scrollIntoView` would move the page too, where the list's
+ * foot is below the window (the Read page's right pane while the header
+ * shows, pane-rise.js).
+ */
+export function bringIntoList(node, gap = 8) {
+  const box = scroller(node);
+  if (!box) {
+    node.scrollIntoView?.({ block: "nearest" });
+    return;
+  }
+  const b = box.getBoundingClientRect();
+  const r = node.getBoundingClientRect();
+  const foot = Math.min(b.bottom, window.innerHeight);
+  if (r.top < b.top + gap) box.scrollTop += r.top - b.top - gap;
+  else if (r.bottom > foot - gap) box.scrollTop += Math.min(r.bottom - foot + gap, r.top - b.top - gap);
+}
+
 let hintCount = 0;
 
 /**

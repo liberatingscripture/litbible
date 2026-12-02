@@ -28,6 +28,7 @@
 //   the reader reads on into another chapter; then the tab follows the
 //   chapter in view again.
 
+import { bringIntoList } from "./dom.js";
 import { createFootnotesView } from "./footnotes-view.js";
 import { chapterFootnotes, chapterOnPage, verseNumber } from "./page.js";
 
@@ -112,7 +113,7 @@ export function createFootnotesTab({ store, place, visible = () => true }) {
       if (!li) return false;
       // The list scrolls to the verse when it changes; a second press, after
       // the reader has scrolled the tab, brings the note back as well.
-      li.scrollIntoView?.({ block: "nearest" });
+      bringIntoList(li);
       li.tabIndex = -1;
       li.focus({ preventScroll: true });
       return true;

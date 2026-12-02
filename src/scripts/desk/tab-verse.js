@@ -83,7 +83,7 @@ import { pinButton } from "./pins.js";
 import { showUndo } from "./undo-bar.js";
 import { setTip } from "../tip.js";
 import { currentPanel } from "../lit-panel.js";
-import { make, scroller } from "./dom.js";
+import { bringIntoList, make, scroller } from "./dom.js";
 import { followLinkButton, moveItHereButton } from "./bookmark-stop.js";
 import { labelsSubject, openLabelsPopover } from "./labels-ui.js";
 import { collectionsTag } from "./collections/collections-popover.js";
@@ -989,7 +989,7 @@ export function createVerseTab({
     partFollows = Boolean(c);
     render();
     const part = drawChapterPart({ bookKey, chapter });
-    part.scrollIntoView({ block: "nearest" });
+    bringIntoList(part);
     part.querySelector(".desk-verse__subhead")?.focus({ preventScroll: true });
     tint(part, "desk-chapter--flash");
   }

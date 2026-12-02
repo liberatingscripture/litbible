@@ -841,7 +841,8 @@ notice there or nowhere.
   the last one's end is within 2.5 windows, and the one before loads above
   only on a scroll up near the page's top (a wheel or a drag up, ↑, Page Up,
   Home, Shift+Space; not a key a control has used, as the Display tray's
-  choices use Home and the arrows), so a link to a verse never sets the page
+  choices use Home and the arrows, nor anything over the Notebook, whose
+  list it is for: `inDock`), so a link to a verse never sets the page
   moving. Each
   chapter is fetched from its own built page and parsed, never run: its
   text, Go deeper and footnotes, every id prefixed (`john-4-v16`), in an

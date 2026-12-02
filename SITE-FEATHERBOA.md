@@ -2981,7 +2981,14 @@ Decided later, outside a checkpoint:
   the screen,” and “it shouldn't be height adjustable anymore”): the
   window's height less the place line, pinned under the line; while the
   header shows, its foot is below the window, and at the license band its
-  head goes up under the line. **Study takes the same rule**, the build's
+  head goes up under the line. **Its list scrolled to the end brings that
+  foot up** (BVJ, 2026-12-01: “At the top of the page, it won't let me
+  scroll the right margin pane” down “to see the rest of the This verse
+  tab. It should allow that.” “It would require allowing the top of that
+  pane to scroll under the places line and header. I approve that.”): the
+  pane rises by the header's height, its top going under the line and the
+  header, and comes back down as the list scrolls up. **Study takes the
+  same rule** on its panes' height, the build's
   reading of “the same for the Study screen”: the sidebar and the panes
   are the window's height less the title row, which sticks at the window's
   top, so the notice and the footer are reached by scrolling the page and

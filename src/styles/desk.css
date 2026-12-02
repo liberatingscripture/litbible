@@ -71,18 +71,33 @@
    (below) between it and the text. It pins right under the place line,
    moving with it as the header comes and goes, at the line's speeds, and is
    always the window's height less the line, the most it can show: while the
-   header shows its foot is hidden below the window, and at the license band
-   its head goes up under the place line. */
+   header shows its foot is below the window, and at the license band its
+   head goes up under the place line. A list at its end raises the pane under
+   the line and the header, to show that foot (BVJ, 2026-12-01: "allowing the
+   top of that pane to scroll under the places line and header";
+   pane-rise.js). As the header leaves, the pane's way up and the end of the
+   rise cancel, so a raised pane stays where it is. */
 html[data-desk-panes] .desk-panel {
   top: calc(var(--header-shown, 0px) + var(--stuck-line, 0px));
   height: calc(100dvh - var(--stuck-line, 0px));
   border: 0;
   border-radius: 0;
-  transition: top var(--dur-settled) var(--ease);
+  translate: 0 calc(-1 * min(var(--desk-pane-rise, 0px), var(--header-shown, 0px)));
+  transition:
+    top var(--dur-settled) var(--ease),
+    translate var(--dur-settled) var(--ease);
 }
 
 html[data-desk-panes][data-top~="away"] .desk-panel {
-  transition: top var(--dur-settled-out) var(--ease);
+  transition:
+    top var(--dur-settled-out) var(--ease),
+    translate var(--dur-settled-out) var(--ease);
+}
+
+/* A control a keyboard's focus scrolls its list to stops above what the
+   header leaves below the window. */
+html[data-desk-panes] .desk-panel__body {
+  scroll-padding-bottom: var(--header-shown, 0px);
 }
 
 /* The line between the text and the right pane (BVJ, 2026-11-29: it "should

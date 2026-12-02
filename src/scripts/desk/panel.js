@@ -80,6 +80,7 @@ import { chapterEmptyWords } from "../../lib/desk-list-filters.mjs";
 import { createFootnotesTab } from "./tab-footnotes.js";
 import { notebookTab } from "./notebook-tab.js";
 import { createNotebookMenu } from "./notebook-menu.js";
+import { createPaneRise } from "./pane-rise.js";
 import { SHOW_ME_HOW } from "../../lib/desk-first-use.mjs";
 import { greekWordHref } from "../../lib/greek-detect.mjs";
 import { icon } from "../../lib/icons.mjs";
@@ -377,6 +378,9 @@ export function createPanel({ store, storeError, onEdit = null, onAddNote = null
     beside: panel,
   });
 
+  // Beside the text, the foot the header leaves below the window (BVJ, 2026-12-01).
+  const rise = createPaneRise(panel);
+
   const tabButtons = Array.from(panel.querySelectorAll('[role="tab"]'));
   let lastToggle = null;
 
@@ -515,6 +519,8 @@ export function createPanel({ store, storeError, onEdit = null, onAddNote = null
 
   function selectTab(id, { focus = false, remember = true } = {}) {
     if (!tabs.has(id)) return;
+    // Another tab's list starts with the tabs in sight.
+    if (id !== activeTab) rise.lower();
     activeTab = id;
     for (const b of tabButtons) {
       const on = b.dataset.tab === id;

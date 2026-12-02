@@ -427,6 +427,18 @@ test("a chapter loaded above keeps the reader's line where it was, and only a sc
   assert.equal(document.querySelectorAll(".read-on--before > *").length, 0, "nothing loads above by itself");
   const head = () => document.querySelector("[data-read-on-page]");
 
+  // A wheel or a key over the Notebook is for its own list (desk/pane-rise.js
+  // brings the pane's foot up and down with it at the page's top).
+  const dock = document.createElement("aside");
+  dock.setAttribute("data-desk-dock", "");
+  dock.innerHTML = "<button type=\"button\">Edit</button>";
+  document.body.append(dock);
+  dock.firstChild.dispatchEvent(new window.WheelEvent("wheel", { deltaY: -120, bubbles: true }));
+  dock.firstChild.dispatchEvent(new window.KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true, cancelable: true }));
+  await settle(50);
+  assert.equal(document.querySelectorAll(".read-on--before > *").length, 0, "over the Notebook nothing asks for the chapter above");
+  dock.remove();
+
   // At the page's top no scroll event can say "up", so the wheel does.
   window.dispatchEvent(new window.WheelEvent("wheel", { deltaY: -120 }));
   await until(() => loaded(3), "John 3 to load above");

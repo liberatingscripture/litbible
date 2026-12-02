@@ -62,6 +62,7 @@ import {
 } from "../lib/read-on.mjs";
 import { printPageCssFor } from "../lib/print-head.mjs";
 import { attachChapter } from "./chapter-tools.js";
+import { inDock } from "./desk-frame.js";
 import { isHoldingPlace } from "./keep-reading-place.js";
 import { readingLine } from "./last-read.js";
 import { attachTermLens } from "./term-lens.js";
@@ -429,13 +430,14 @@ export function readOn({
   // wants the chapter before: the wheel, a finger drawn down, and the keys
   // that scroll up say it instead. A key a control has already used scrolls
   // nothing and says nothing (the Display tray's rows of choices take Home
-  // and the arrows themselves, display-tray.js).
+  // and the arrows themselves, display-tray.js), and a wheel, a finger, or a
+  // key over the Notebook is for its own list.
   const atTop = () => view.y() < view.height() * ABOVE;
-  const wantAbove = () => {
-    if (atTop()) load(-1);
+  const wantAbove = (e) => {
+    if (atTop() && !inDock(e.target)) load(-1);
   };
   on("wheel", (e) => {
-    if (e.deltaY < 0) wantAbove();
+    if (e.deltaY < 0) wantAbove(e);
   }, { passive: true });
   let touchY = null;
   on("touchstart", (e) => {
@@ -443,14 +445,14 @@ export function readOn({
   }, { passive: true });
   on("touchmove", (e) => {
     const y = e.touches[0]?.clientY;
-    if (touchY != null && y != null && y - touchY > 12) wantAbove();
+    if (touchY != null && y != null && y - touchY > 12) wantAbove(e);
   }, { passive: true });
   on("keydown", (e) => {
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
     if (!["ArrowUp", "PageUp", "Home"].includes(e.key) && !(e.key === " " && e.shiftKey)) return;
     const t = e.target;
     if (t instanceof Element && t.closest("input, textarea, select, [contenteditable], [role=listbox], [role=menu], [role=grid], dialog")) return;
-    wantAbove();
+    wantAbove(e);
   });
 
   /* ── Going to a chapter ──────────────────────────────────────────── */
