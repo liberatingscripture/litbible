@@ -5809,11 +5809,12 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   #768, merged 2026-12-02): “Where a list has no label filter, as in This
   verse, “Show only Advent” opens the Notebook tab (BVJ, 2026-12-02: “I
   suppose it should open Notebook tab to fulfill the request”), narrowed to
-  that label by the tab's own Label ▾,” “For #736 to build.” Built, for This
-  verse and a collection's rows, the two lists with no such menu. In Study the
-  Notebook tab showing the bookmark's chapter comes forward, else one opens in
-  the working pane, pinned where that isn't the chapter the LIT tab shows (a
-  collection's row may be from any), since a Notebook tab lists one chapter.
+  that label by the tab's own Label ▾,” “For #736 to build.” Built (55581c19),
+  for This verse and a collection's rows, the two lists with no such menu. In
+  Study the Notebook tab showing the bookmark's chapter comes forward, else one
+  opens in the working pane, pinned where that isn't the chapter the LIT tab
+  shows (a collection's row may be from any), since a Notebook tab lists one
+  chapter.
   Beside the Notebook's own list, whose place holds no Notebook tab, that
   list is narrowed. What else narrowed the list gives way, and focus goes to
   Label ▾, the way back. Other choice in a collection: leave it out there, as
@@ -6000,6 +6001,19 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   in OpenDyslexic the footer's “Source text and license” runs 13 pixels past
   the window, and nothing does at 320. Nothing to answer unless BVJ wants one
   changed.
+- **Q447. A reader's own sheet in the phone's viewer** (25c9def8). BVJ's
+  “yes” is on `main` (`STUDY-DESK-FOR-THE-APPS.md`, 2026-12-01, pull request
+  #770): an app opens a reader's own sheet at `/sheets/?own#share1.<data>`,
+  and for a marked link the viewer says only “To change this sheet, open Study
+  on a computer.” “For #736 to build, with Study's name.” Built. What the
+  build settled: a screen reader hears that line's region as “About this
+  sheet” (a shared sheet's is “A shared sheet”); the page's heading, while the
+  sheet loads or where it can't be read, is “Your sheet”; and on a computer,
+  which forwards the address to Study, the mark goes, so Study's own “Shared
+  with you.” notice stands there with its “Import into my Notebook.” Other
+  choice for the last: Study keeps the mark and says the same one line. Cost:
+  small. Recommendation: as built, since the apps open the link on a phone or
+  a tablet, and on a computer importing is the way to change the sheet.
 
 ## Questions answered before the run
 
@@ -6283,10 +6297,12 @@ with its last commit when done; never delete a line.
   rails, cfcae088 (Q305, Q432); links drawn as controls, 68131031 (Q435);
   the notice, 6a4e501b (Q285, Q286, Q433); /read's Search, 84758b81 (Q289,
   Q434); Home's wonk, 2f263ac7 (Q241). The Notebook's rows, 2c4f5097 (E254,
-  E255, Q426 to Q428), and the Display tray's arrow, 96af6e7b (Q396).
+  E255, Q426 to Q428), with “Show only” from a list that has no label filter,
+  55581c19 (Q427), and the Display tray's arrow, 96af6e7b (Q396). A reader's
+  own sheet in the phone's viewer, 25c9def8 (Q447).
   E252's question in “Every phase,” and its pass (Q436 to
-  Q443). Kept out: “Study in Sunshine,” on its own branch. Its record in the
-  commit after; queue Q419 to Q446
+  Q443). Kept out: “Study in Sunshine,” on its own branch. Its record in
+  00bc9ea8 and after; queue Q419 to Q447
 
 **Baselines** (Phase 0), from a build of `main` at `18166ff7`, gzip at
 level 9, a page counting its HTML, its stylesheets, and the scripts it loads

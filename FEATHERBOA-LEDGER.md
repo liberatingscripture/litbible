@@ -782,7 +782,7 @@ reader can see them, each checked when 9b to 9d draw it. Queue Q110 to Q117.
   C and D, tentatively: a look is still asked for, naming the category.
 - **What the second run after Checkpoint B leaves**: Q198's second sentence,
   Q340's question, Q397's marks, Q291 and Q425 to look at on the preview, and
-  Q419 to Q446; BDR's Q275, Q277, Q280, and Q281; the launch list, which is
+  Q419 to Q447; BDR's Q275, Q277, Q280, and Q281; the launch list, which is
   `STUDY-DESK.md`'s Phase 6 whole; and the testers' two checklists, which
   are written before the launch, the testers on the branch's preview
   (BVJ, 2026-12-02). “Study in Sunshine” is its own branch and no part of
@@ -1634,7 +1634,7 @@ run's best reading, entered in the plan's queue with what was done.
 | NB-34 | The foot line says “browser,” not the drawing's “computer,” since a notebook is kept in one browser | 5, 9 | Grep labels: no “this computer” | the panel's built (a095c300): “Kept in this browser only.”; Study's built (426417d0), at the sidebar's foot |
 | NB-35 | A row's chips are what its record has, in one line that wraps: its labels first, then one for each collection it is in (BDR's E254 and E255; BVJ, 2026-12-01: “LOL, yes,” “yes, but is it possible to have two labels on the same bookmark?”); a chip opens a small menu and goes nowhere by itself (“yes, small menu”) | 14 | `test/desk-row-chips.test.js`; the Notebook tab, This verse, the Notebook place, a collection's rows, the Trash, and paper | built (2c4f5097; Q426, Q428) |
 | NB-36 | A row's words are what the reader can do, one line of commands under the chips in Edit's look: “Edit,” “Label…” for a bookmark, “Add to collection…,” and “Delete” or “Remove” at the far end in its red; a pinned footnote keeps its thumbtack and caret (BDR's E255) | 14 | Each kind of row at 280 to 660px in three faces | built (2c4f5097; Q426) |
-| NB-37 | Where a list has no label filter (This verse, a collection's rows), a label's “Show only Advent” opens the Notebook tab at the bookmark's chapter, narrowed by its Label ▾, focus there (BDR's E255; BVJ, 2026-12-02: “I suppose it should open Notebook tab to fulfill the request”) | 14 | `test/desk-row-chips.test.js`, `test/desk-mine-filters.test.js`, `test/desk-notebook-panel-dom.test.js`, `test/desk-collections-rows.test.js`, `test/desk-study-places-dom.test.js`; the Read page's panel, and Study's Scripture, Notebook, and a collection | built (SHA-Q427; Q427) |
+| NB-37 | Where a list has no label filter (This verse, a collection's rows), a label's “Show only Advent” opens the Notebook tab at the bookmark's chapter, narrowed by its Label ▾, focus there (BDR's E255; BVJ, 2026-12-02: “I suppose it should open Notebook tab to fulfill the request”) | 14 | `test/desk-row-chips.test.js`, `test/desk-mine-filters.test.js`, `test/desk-notebook-panel-dom.test.js`, `test/desk-collections-rows.test.js`, `test/desk-study-places-dom.test.js`; the Read page's panel, and Study's Scripture, Notebook, and a collection | built (55581c19; Q427) |
 
 ## Sheets (SH)
 
@@ -1690,6 +1690,7 @@ run's best reading, entered in the plan's queue with what was done.
 | SH-47 | The viewer must work at its floor, Safari 16.4, so a newer CSS feature needs a fallback there | 11 | `test/desk-audit8-j-viewer-floor.test.js` green | built (e310a320): the test reads the viewer's stylesheets (the site's, the page's, and `desk-sheet-view.css`) and its code's static imports for what Safari 16.4 would drop; allowed are what only fails to animate or wrap there (`@starting-style`, `allow-discrete`, `text-wrap`), header.css's `scripting` query (the header without scripts stays), and print.css's `::details-content`. Vite builds the code's syntax for 16.4, save a regular expression's v flag, which a tokenizer looks for |
 | SH-48 | Claude's sixth adjustment: the sheet a tab in any pane, with Print…, Share…, and Present at its row's right end, and the template's name and “saved” beside the copy tabs | 11 | None; see SH-49 | superseded → SH-49 |
 | SH-49 | A sheet opens as a place of its own on the Study page (BVJ's idea of a sheet's own layout, grown into places) | 11 | Covered by ST-23 | built (2b60bc6b), as ST-23: a sheet's place, its own pane and a pane of tabs beside it; the list of all sheets a place too (f8017c62), and /sheets forwarding there (1bafe95a) |
+| SH-51 | A reader's own sheet, opened by an app at `/sheets/?own#share1.<data>`, shows in the phone's viewer with one line of its own, “To change this sheet, open Study on a computer.” The mark is in the address alone, and no link made there keeps it (BVJ, 2026-12-02, “yes”; `STUDY-DESK-FOR-THE-APPS.md`, 2026-12-01) | 14 | `test/desk-audit8-h-gate.test.js`, `test/desk-sheet-phone-viewer-dom.test.js`, `test/featherboa-old-addresses.test.js`; a phone's shared sheet with and without the mark | built (25c9def8; Q447) |
 
 ## Study and its places (ST)
 
