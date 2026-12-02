@@ -43,14 +43,17 @@ export const CARDS = [
   ".desk-rich-menu",
   ".desk-sheet__float",
   ".desk-tabmenu",
+  ".desk-tour",
   ".font-tray",
   ".launch-window",
   ".line-list__panel",
+  ".lit-flyout__menu",
   ".lit-panel",
   ".menu-sheet__panel",
   ".picker-dialog",
   ".present-screen__notes",
   ".searchbar__panel-inner",
+  ".sheets-page__dialog",
   ".site-nav__menu",
 ];
 

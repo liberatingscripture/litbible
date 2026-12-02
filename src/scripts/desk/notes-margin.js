@@ -82,6 +82,7 @@ import {
   popoverPlace,
 } from "../../lib/desk-notes.mjs";
 import { closePanel, currentPanel, showPanel } from "../lit-panel.js";
+import { windowRoom } from "../window-room.js";
 import { changedGlyph, drawnNotices, flagText, markName, noticeFor, noticesFor, openNotice } from "./change-notice.js";
 import { glyph } from "./glyphs.js";
 import { fillNoteWords, onLink } from "./note-words.js";
@@ -835,6 +836,7 @@ export function createNotesMargin({ store, source, onEdit, ctx = null, showInTex
       extra: { kind: "desk-note" },
       place: (el) => {
         const c = anchor.getBoundingClientRect();
+        const { top: viewTop, bottom: viewBottom } = windowRoom();
         if (panes()) {
           // From its circle in the left pane: over that pane, left of the
           // circles and level with them, or where the pane holds too little,
@@ -843,7 +845,7 @@ export function createNotesMargin({ store, source, onEdit, ctx = null, showInTex
           const viewport = root.clientWidth || window.innerWidth;
           const textRight = textRect().right;
           const at = (height) =>
-            panePopover({ circleLeft: c.left, circleTop: c.top, height, textRight, viewport, viewBottom: window.innerHeight });
+            panePopover({ circleLeft: c.left, circleTop: c.top, height, textRight, viewport, viewTop, viewBottom });
           el.style.width = `${at(0).width}px`;
           const { left, top } = at(el.offsetHeight);
           return { left: window.scrollX + left, top: window.scrollY + top };
@@ -854,7 +856,8 @@ export function createNotesMargin({ store, source, onEdit, ctx = null, showInTex
           size: c.height || targetSize(),
           words: { top: w.top, bottom: w.bottom },
           height: el.offsetHeight,
-          viewBottom: window.innerHeight,
+          viewTop,
+          viewBottom,
         });
         // From its circle's left, kept inside the window: a narrow margin
         // (which is when there are circles) leaves it over the ends of the

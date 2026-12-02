@@ -7,13 +7,15 @@
 // took the same handle (Featherboa's Phase 5; BS-17).
 
 import { PANEL_EDGE } from "./panel-pieces.js";
+import { windowRoom } from "./window-room.js";
 
-/** Put a pinned panel at a spot on the screen, kept inside the viewport. */
+/** Put a pinned panel at a spot on the screen, kept inside the window and off the header (window-room.js). */
 export function placeOnScreen(panel, left, top) {
+  const room = windowRoom();
   const maxLeft = window.innerWidth - panel.offsetWidth - PANEL_EDGE;
-  const maxTop = window.innerHeight - panel.offsetHeight - PANEL_EDGE;
+  const maxTop = room.bottom - panel.offsetHeight - PANEL_EDGE;
   panel.style.left = Math.max(PANEL_EDGE, Math.min(left, maxLeft)) + "px";
-  panel.style.top = Math.max(PANEL_EDGE, Math.min(top, maxTop)) + "px";
+  panel.style.top = Math.max(room.top + PANEL_EDGE, Math.min(top, maxTop)) + "px";
 }
 
 /**

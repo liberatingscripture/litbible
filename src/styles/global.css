@@ -1266,9 +1266,13 @@ html[data-terms="off"] .chapter-paragraphs:not([data-own-marks]) .term {
   font-style: italic;
 }
 
-/* Floating panel shared by the verse menu and footnote popovers.
-   Above everything else while open — the scripture toolbar sits at z 80/90,
-   the searchbar tray at 999, and its tooltips at 1000. */
+/* Floating panel shared by the verse menu and footnote popovers. Above
+   everything else on the page while open but the header and the line that
+   stays (header.css, the layers): one that scrolls with the page goes under
+   them with the words around it. It opens between them and the window's foot
+   and never grows past either (lit-panel.js, window-room.js; BVJ,
+   2026-12-02): as tall as that room, it scrolls inside itself, its name and
+   its × staying at its top. */
 .lit-panel {
   /* What the Display tray's text size does to a panel. A panel hangs off
      <body>, outside every reading column, so it takes the size from this and
@@ -1283,6 +1287,9 @@ html[data-terms="off"] .chapter-paragraphs:not([data-own-marks]) .term {
   box-sizing: border-box;
   min-width: 200px;
   max-width: calc(380px * var(--panel-scale, 1));
+  max-height: var(--window-room, calc(100dvh - var(--space-5)));
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: var(--space-3) var(--space-3);
   border-radius: var(--radius-float);
   background: var(--color-float);
@@ -1296,6 +1303,25 @@ html[data-terms="off"] .chapter-paragraphs:not([data-own-marks]) .term {
 
 .lit-panel:focus {
   outline: none;
+}
+
+/* The name and the × stay at the top of a panel that scrolls inside itself:
+   the header takes over the panel's padding above and beside it, so nothing
+   shows there as the rest goes under (a field's focus ring among it), and a
+   keyboard's stop lands below it. A phone's sheet has its handle over them
+   (below), and a window scrolls its body alone. */
+.lit-panel:not(.lit-panel--sheet, .lit-window):has(> .lit-panel__header:first-child) {
+  padding-top: 0;
+  scroll-padding-top: var(--space-7);
+}
+
+.lit-panel:not(.lit-panel--sheet, .lit-window) > .lit-panel__header:first-child {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin-inline: calc(-1 * var(--space-3));
+  padding: var(--space-3) var(--space-3) 0;
+  background: inherit;
 }
 
 /* A panel opened beside what called it (the verse menu, the selection's
@@ -1342,15 +1368,12 @@ html[data-terms="off"] .chapter-paragraphs:not([data-own-marks]) .term {
    note beside a line, which a footnote is in the margin and stands in for as
    the popover and a phone's sheet (SITE-FEATHERBOA.md, "Ten sizes"; a margin
    note, an article's footnotes, and Home's are the same). After the menu's
-   rule: a panel is never both, and this one would be the one to keep. Long
-   footnotes scroll inside the popover instead of overflowing the viewport. */
+   rule: a panel is never both, and this one would be the one to keep. */
 .lit-panel--footnote {
   --panel-scale: var(--reading-scale, 1);
   font-size: calc(var(--size-margin) * var(--panel-scale, 1));
   line-height: calc(var(--leading-margin) + var(--reading-leading-extra, 0));
-  max-height: min(55vh, calc(420px * var(--panel-scale, 1)));
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  max-height: min(55vh, calc(420px * var(--panel-scale, 1)), var(--window-room, 100dvh));
 }
 
 /* A panel a finger opens on a phone (under 700px) is a sheet at the thumb
@@ -1360,10 +1383,12 @@ html[data-terms="off"] .chapter-paragraphs:not([data-own-marks]) .term {
    the Large speed while the page dims behind it (.sheet-scrim); one taking
    another's place is up already (--swap). Its handle and header stay at its
    top as it scrolls, and a finger drags it down by either to close it, or a
-   footnote up to the window's full height (--full). It leaves at once, as
-   every floating panel does, unless a finger sends it down (--leaving).
+   footnote up to the window's full height below the bar at its top
+   (--full). It leaves at once, as every floating panel does, unless a finger
+   sends it down (--leaving). Over the bars and the page, which it dims.
    Reduced motion leaves all of it still (the rule at this file's top). */
 .lit-panel--sheet {
+  z-index: 1190;
   position: fixed;
   left: 0;
   right: 0;
@@ -1372,8 +1397,6 @@ html[data-terms="off"] .chapter-paragraphs:not([data-own-marks]) .term {
   border-radius: var(--radius-float) var(--radius-float) 0 0;
   padding: 0 var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom));
   max-height: 55dvh;
-  overflow-y: auto;
-  overscroll-behavior: contain;
   transition:
     transform var(--dur-large) var(--ease),
     max-height var(--dur-large) var(--ease);
@@ -1391,7 +1414,7 @@ html[data-terms="off"] .chapter-paragraphs:not([data-own-marks]) .term {
 }
 
 .lit-panel--sheet.lit-panel--full {
-  max-height: calc(100dvh - var(--space-7));
+  max-height: calc(100dvh - max(var(--space-7), var(--window-top, 0px)));
 }
 
 .lit-panel--sheet.lit-panel--sliding {
@@ -1445,7 +1468,7 @@ html[data-terms="off"] .chapter-paragraphs:not([data-own-marks]) .term {
 .sheet-scrim {
   position: fixed;
   inset: 0;
-  z-index: 1099;
+  z-index: 1189;
   background: var(--color-scrim);
   pointer-events: none;
   transition: opacity var(--dur-large) var(--ease);
@@ -1722,6 +1745,11 @@ html[data-terms="off"] .chapter-paragraphs:not([data-own-marks]) .term {
   padding: var(--space-2);
 }
 
+.lit-panel--chips:not(.lit-panel--sheet) > .lit-panel__header:first-child {
+  margin-inline: calc(-1 * var(--space-2));
+  padding: var(--space-2) var(--space-2) 0;
+}
+
 .lit-panel--sheet.lit-panel--chips {
   padding-bottom: calc(var(--space-2) + env(safe-area-inset-bottom));
 }
@@ -1797,12 +1825,16 @@ html[data-font="dyslexic"] .lit-panel--chips .lit-panel__btn {
   transform: rotate(45deg);
 }
 
+/* As tall as its room, which panel-flyout.js sets; past that it scrolls
+   inside itself (E179). */
 .lit-flyout__menu {
   position: fixed;
   z-index: 1110;
   box-sizing: border-box;
   min-width: calc(220px * var(--panel-scale, 1));
   max-width: calc(340px * var(--panel-scale, 1));
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: var(--space-2) var(--space-2);
   border-radius: var(--radius-float);
   background: var(--color-float);
@@ -1938,9 +1970,6 @@ html[data-font="dyslexic"] .lit-panel--chips .lit-panel__btn {
    and dragged by its header. */
 .lit-panel.lit-panel--pinned {
   position: fixed;
-  max-height: calc(100vh - 24px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
 }
 
 .lit-panel__header--drag {
@@ -2014,16 +2043,28 @@ html[data-font="dyslexic"] .lit-panel--chips .lit-panel__btn {
 }
 
 /* A window that stays open until it is answered or closed
-   (src/scripts/float-window.js): the Study Desk's tour offer and the Greek
-   search's commands window. Above the Notebook's rail (900) and undo bar
-   (950), below the tour card (960) and the shared floating panels (1100).
-   Here, beside the .lit-panel rules it builds on, because the search pages
-   use it as well as the desk. */
+   (src/scripts/float-window.js): Study's windows and the Greek search's
+   commands window. Above the Notebook's rail (900) and undo bar (950), below
+   the tour card (960) and the shared floating panels (1100). Never taller
+   than the room between the header and the window's foot (--window-room), or
+   than its caller asks (--window-most): its body scrolls under its header and
+   its title. Here, beside the .lit-panel rules it builds on, because the
+   search pages use it as well as the desk. */
 .lit-window {
   position: fixed;
   z-index: 955;
+  display: flex;
+  flex-direction: column;
   width: 300px;
   max-width: calc(100vw - 16px);
+  max-height: min(var(--window-most, 100dvh), var(--window-room, 100dvh));
+  overflow: visible;
+}
+
+.lit-window__body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .lit-window__title {
@@ -2059,13 +2100,12 @@ html[data-font="dyslexic"] .lit-panel--chips .lit-panel__btn {
    buttons and the "Search commands" link-button below. Only tokens are used,
    so both themes follow without a rule of their own. */
 
-/* Above the search tray (999) and its tooltips (1000), which it opens beside. */
+/* Above the header's search strip (header.css, the layers), whose results it
+   opens beside; as tall as greek-commands.js finds room for. */
 .greek-cmds {
-  z-index: 1050;
+  z-index: 1150;
   width: 340px;
-  display: flex;
-  flex-direction: column;
-  max-height: min(70vh, 620px);
+  max-height: min(var(--window-most, min(70vh, 620px)), var(--window-room, 100dvh));
   padding-bottom: 0;
 }
 
@@ -2085,9 +2125,6 @@ html[data-font="dyslexic"] .lit-panel--chips .lit-panel__btn {
 }
 
 .greek-cmds .lit-window__body {
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
   margin: 0 calc(-1 * var(--space-3));
   padding: 0 var(--space-3) var(--space-3);
 }

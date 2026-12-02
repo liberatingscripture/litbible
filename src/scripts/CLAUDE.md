@@ -37,6 +37,9 @@ From the root's project tree.
                      #   item, for that sheet's tab and Study's (see "The
                      #   phone's sheets and the tablet's panel");
                      #   panel-drag, a panel dragged aside by its header;
+                     #   window-room, the room everything that opens keeps
+                     #   to, below the header and on the screen (“Windows
+                     #   keep to the screen”);
                      #   ref-preview, scripture reference previews;
                      #   last-read + continue-reading, "Continue reading";
                      #   term-lens, the reading page's term underline and card;
@@ -319,12 +322,12 @@ hidden note that says "Widen left pane is unavailable: it goes no further." for
 each such line (`describeUnavailable` in `desk/menu-reasons.js`; call
 `refresh()` whenever a line's state or reason changes while the menu is
 open). A line disabled with no reason (a busy button) adds nothing. **No
-menu or flyout runs past the window's foot** (E179; BVJ, 2026-11-19): one
-whose lines change while it is open is placed again at each step, and one taller than its room stops 8px from the
-window's edge and scrolls inside itself. A menu fixed to the window closes
-on any scroll outside it, so a foot off the screen could never be read; one
-hanging in a scrolling page could be, but only by scrolling the page. A new
-menu follows all three. The selection panel passes `pointerFocus: false`,
+menu or flyout runs past the window's foot or over the header** (E179; BVJ,
+2026-11-19 and 2026-12-02; “Windows keep to the screen,” below): one
+whose lines change while it is open is placed again at each step, and one
+taller than its room stops 8px from its end and scrolls inside itself. A
+menu fixed to the window closes on any scroll outside it, so a foot off the
+screen could never be read. The selection panel passes `pointerFocus: false`,
 so a mouse click never moves focus into it (the panel never takes focus; a
 keyboard press does). **A click on a flyout that hover opened takes it
 rather than shutting it** (Audit 3, NB3-1): the pointer opens it on the way
@@ -419,6 +422,44 @@ verse itself whenever that verse sat low. The selection
 panel keeps its own placement (decision 1 above) and closes when the
 selection clears.
 
+### Windows keep to the screen
+
+**Nothing that opens puts itself off the screen or over the header** (BVJ,
+2026-12-02, of a bookmark's window that grew past the window's foot as a
+label was added: “It shouldn't be able to move or expand itself off the
+screen. I had to scroll the whole screen down to see it. … That should be
+true of all dialogue boxes or windows that open sitewide. … They also
+shouldn't be able to cover the header.”). **`window-room.js` is the one
+place that knows the room**, and every window, menu, panel, and dialog that
+places itself asks it; a new one does too (`test/window-room.test.js`).
+
+- **The room** (`windowRoom`) runs from the header's foot to the window's.
+  The header is the header, the line that stays under it
+  (`.place-line--sticky`), and Study's title row. One that has gone leaves
+  its room, and one coming back is counted at its place at once.
+  `roomAround(el)` cuts the room to the box an element scrolls in (a
+  sheet's floats, a text part's menus).
+- **What opens is placed in it, grows in it, and is dragged in it**
+  (`keepInRoom`, `lit-panel.js`; `float-window.js`): one that grows, by the
+  reader's own press too, moves up by what runs past the foot, never above
+  the room's top, and one as tall as the room (`--window-room`) scrolls
+  inside itself, its name and × staying at its top (`src/styles/CLAUDE.md`,
+  “Nothing that opens covers the header”).
+- **As the header comes back** (`watchRoom`), what is fixed to the window
+  moves down below it: a dragged or pinned panel, a float window, the tour's
+  card. What scrolls with the page is the reader's to scroll: it goes under
+  the header, and past the window's foot, with the words around it.
+- **A modal dialog and a phone's sheet are told the room's top**
+  (`roomFor`, `--window-top`), which their stylesheets stay below: the
+  passage picker, the menu sheet, Go deeper, a launch's announcement, a
+  sheet's Share. The dim behind one covers the header, and present mode is
+  the whole screen.
+- **The header's own menus, its search, and the Display tray** hang from the
+  header's foot and may lie over the line.
+- **A page's own search box** (/articles) keeps its results to the screen
+  too (`holdTray` in `searchbar.js`; `trayRoom`): under the field, or over
+  it where there is more room.
+
 ### The phone's sheets and the tablet's panel
 
 Featherboa's Phase 5 (`SITE-FEATHERBOA.md`, "The phone," "Beside the
@@ -433,9 +474,10 @@ What they share is `bottom-sheet.js`:
 - **A handle and a finger's drag** (`sheetHandle`, `dragSheet`): down past
   a quarter of its height, or flicked, a sheet goes, finishing its travel;
   less, and it comes back. A panel of text opens as tall as its words up to
-  about half the window (55dvh) and drags up to the window less 48px, its
-  handle and header staying put while its words scroll; down from there it
-  returns to its own height. A keyboard has the × and Escape.
+  about half the window (55dvh) and drags up to the window less 48px (or
+  less the bar at its top, where that is taller), its handle and header
+  staying put while its words scroll; down from there it returns to its own
+  height. A keyboard has the × and Escape.
 - **The page dimmed behind it at Large** (`--color-scrim`). The verse and
   text sheets aren't modal, so their dim (`.sheet-scrim`, `dimPage`) takes
   no taps: a tap on another verse number still extends the range and one
@@ -456,8 +498,9 @@ cover it; the margin and the popover mark nothing.
 WB-22): where Study isn't and with the verse numbers on, a chapter's
 Go deeper section and its list of footnotes leave the reading flow
 (`html[data-deeper-sheet]`, `reading-page.css`) and open as one sheet on a
-phone, the window's height less 48px, or as a panel over the window's right
-edge on a tablet, as wide as the margin column at the reading size. Two kit
+phone, the window's height less 48px (or less the bar at its top), or on a
+tablet as a panel over the window's right edge, from the foot of the header
+and the line down, as wide as the margin column at the reading size. Two kit
 tabs: "Go deeper" (the section's rows, cloned) and "Footnotes" (every note
 whole, with its letter and "Verse 16," which closes it and goes to the
 verse). Three ways in: the heading's Go deeper, heard in the capture phase

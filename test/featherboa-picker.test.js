@@ -1279,7 +1279,7 @@ test("/read is the Read page with the books: a chapter's frame, and the picker a
 
 test("the panel opens at Quick speed and the phone's sheet at Large, rising nearly to the top (FP-02, FP-14, PH-10)", () => {
   assert.match(pickerCss, /@media \(min-width: 700px\) \{\s*\.picker-dialog\[open\] \{\s*animation: picker-in var\(--dur-quick\) var\(--ease\);/);
-  assert.match(pickerCss, /@media \(max-width: 699px\) \{\s*\.picker-dialog \{[^}]*height: calc\(100dvh - var\(--space-7\)\);/);
+  assert.match(pickerCss, /@media \(max-width: 699px\) \{\s*\.picker-dialog \{[^}]*height: calc\(100dvh - max\(var\(--space-7\), var\(--window-top, 0px\)\)\);/);
   assert.match(pickerCss, /\.picker-dialog\[open\] \{\s*transform: none;\s*transition:\s*transform var\(--dur-large\) var\(--ease\)/);
   assert.match(pickerCss, /html:has\(\.picker-dialog\[open\]\) \{\s*overflow: hidden;/, "the page behind stays still");
   assert.match(pickerCss, /\.picker:not\(\[data-picker-ready\]\) \.picker__section:target,/, "without JavaScript, /read shows the book its address names");

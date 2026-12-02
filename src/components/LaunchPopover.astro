@@ -46,7 +46,8 @@ const words = LAUNCH?.window;
 
   .launch-window {
     position: fixed;
-    inset: 0;
+    /* In the room below the header, which it never covers (window-room.js). */
+    inset: var(--window-top, 0px) 0 0;
     margin: auto;
     padding: 0;
     border: 1px solid var(--color-float-edge);
@@ -54,7 +55,7 @@ const words = LAUNCH?.window;
     background: var(--color-float);
     color: var(--color-text);
     width: min(calc(44 * var(--ch)), calc(100vw - 2.5rem));
-    max-height: 90vh;
+    max-height: min(90vh, 100dvh - var(--window-top, 0px) - 2 * var(--space-4));
     overflow-y: auto;
     box-shadow: var(--shadow-float);
     opacity: 0;

@@ -48,7 +48,7 @@ import {
 import { numberWord } from "../../lib/desk-wording.mjs";
 import { planWrite, recordReference } from "../../lib/desk-store-core.mjs";
 import { parseReference } from "../search-core.js";
-import { closePanel, keepFootInWindow, showPanel } from "../lit-panel.js";
+import { closePanel, showPanel } from "../lit-panel.js";
 import {
   followBookmark,
   followsHere,
@@ -305,7 +305,6 @@ export function openBookmarkForm({ trigger, store, ctx, record, restoreFocus = n
     }
     labelsField.hidden = false;
     drawLabels();
-    keepFootInWindow(panel);
   }
 
   labelsField.querySelector(".desk-labels__new").addEventListener("submit", (e) => {

@@ -21,7 +21,10 @@ class StubElement {
     this.parent = null;
     this.attrs = {};
     this.listeners = {};
-    this.style = {};
+    this.style = {
+      setProperty(name, value) { this[name] = value; },
+      removeProperty(name) { delete this[name]; },
+    };
     this.classes = new Set();
     this.dataset = {};
     this.value = "";
@@ -137,7 +140,9 @@ globalThis.localStorage = memory();
 globalThis.document = {
   createElement: (tag) => new StubElement(tag),
   getElementById: (id) => elementsById.get(id) ?? null,
-  documentElement: { hasAttribute: () => false },
+  // What window-room.js asks: no header, so the window is all the room.
+  documentElement: { hasAttribute: () => false, dataset: {} },
+  querySelector: () => null,
   addEventListener: (type, fn) => {
     if (!docListeners.has(type)) docListeners.set(type, new Set());
     docListeners.get(type).add(fn);

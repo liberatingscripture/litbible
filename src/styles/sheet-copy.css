@@ -611,9 +611,15 @@
 }
 
 /* A dialog floats and goes away, so it is the float ("Color"): its surface,
-   its edge, its corners, and the one shadow, over the scrim. */
+   its edge, its corners, and the one shadow, over the scrim. Centered in the
+   room below the header (--window-top, window-room.js), and scrolling inside
+   itself past it. */
 .sheets-page__dialog {
+  inset-block: var(--window-top, 0px) 0;
   width: min(32rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - var(--window-top, 0px) - 2 * var(--space-4));
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: var(--space-4) var(--space-5);
   border: 1px solid var(--color-float-edge);
   border-radius: var(--radius-float);

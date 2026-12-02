@@ -159,6 +159,7 @@ import { numberWord } from "../../lib/desk-wording.mjs";
 import { createPrintMenu } from "./print-menu.js";
 import { loadLastRead } from "../last-read.js";
 import { currentPanel } from "../lit-panel.js";
+import { windowRoom } from "../window-room.js";
 import { initActions } from "./actions.js";
 import { createHighlights } from "./highlights.js";
 import { createVerseLabels } from "./verse-labels.js";
@@ -434,7 +435,7 @@ async function start() {
     printMenu.hidden = false;
     printMenu.style.maxHeight = "";
     const at = button.getBoundingClientRect();
-    const view = { width: document.documentElement.clientWidth || window.innerWidth, height: window.innerHeight };
+    const view = { width: document.documentElement.clientWidth || window.innerWidth, height: window.innerHeight, top: windowRoom().top };
     const place = buttonMenuPlace({ left: at.right - printMenu.offsetWidth, top: at.top, bottom: at.bottom }, printMenu.offsetWidth, printMenu.offsetHeight, view);
     Object.assign(printMenu.style, { left: `${place.left}px`, top: `${place.top}px` });
     if (place.maxHeight !== undefined) printMenu.style.maxHeight = `${place.maxHeight}px`;

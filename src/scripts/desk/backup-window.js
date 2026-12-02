@@ -56,28 +56,29 @@ export async function openBackup({ store, ctx = null, trigger = null }) {
     title: "Back up",
     className: "desk-backup-window",
     attrs: { "data-desk-dock": "", "data-desk-backup-window": "" },
-    place(el) {
+    place(el, room) {
       const box = trigger?.isConnected ? trigger.getBoundingClientRect() : null;
       const w = el.offsetWidth || 480;
-      let left = box ? box.left : innerWidth - w - EDGE;
-      left = Math.max(EDGE, Math.min(left, innerWidth - w - EDGE));
-      let top = EDGE;
-      let room = innerHeight - 2 * EDGE;
+      const left = box ? box.left : innerWidth - w - EDGE;
+      el.style.left = `${Math.max(EDGE, Math.min(left, innerWidth - w - EDGE))}px`;
+      let top = room.top + EDGE;
+      let most = room.height - 2 * EDGE;
+      let over = false;
       if (box) {
-        const above = box.top - GAP - EDGE;
-        const below = innerHeight - box.bottom - GAP - EDGE;
-        if (box.top > innerHeight / 2 && above >= MIN_HEIGHT) {
-          // Above the trigger: its bottom edge stays just over it.
-          room = above;
-          top = Math.max(EDGE, box.top - GAP - Math.min(el.offsetHeight || room, room));
+        const above = box.top - GAP - EDGE - room.top;
+        const below = room.bottom - box.bottom - GAP - EDGE;
+        if (box.top > (room.top + room.bottom) / 2 && above >= MIN_HEIGHT) {
+          over = true;
+          most = above;
         } else if (below >= MIN_HEIGHT) {
-          room = below;
+          most = below;
           top = box.bottom + GAP;
         }
       }
-      el.style.left = `${left}px`;
-      el.style.top = `${top}px`;
-      el.style.maxHeight = `${Math.max(room, 0)}px`;
+      el.style.setProperty("--window-most", `${Math.max(most, 0)}px`);
+      // Above the trigger, its bottom edge stays just over it.
+      if (over) top = box.top - GAP - Math.min(el.offsetHeight || most, most);
+      el.style.top = `${Math.max(room.top + EDGE, top)}px`;
     },
     onClose(reason) {
       current = null;

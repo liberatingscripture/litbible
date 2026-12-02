@@ -53,7 +53,9 @@ class StubElement extends StubNode {
     this.children = [];
     this.attrs = {};
     this.listeners = {};
-    this.style = {};
+    this.style = {
+      setProperty(name, value) { this[name] = value; },
+    };
     this.dataset = {};
     this.classes = new Set();
     this.classList = {
@@ -112,6 +114,7 @@ globalThis.innerWidth = 1000;
 globalThis.innerHeight = 800;
 globalThis.matchMedia = () => ({ matches: false });
 globalThis.getComputedStyle = () => ({ getPropertyValue: () => "" });
+globalThis.addEventListener = () => {};
 globalThis.document = {
   documentElement,
   get body() { return body; },

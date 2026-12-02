@@ -52,6 +52,7 @@ import {
 } from "./search-core.js";
 import { hasGreek } from "../lib/greek-detect.mjs";
 import { languageSwitch } from "../lib/search-language.mjs";
+import { trayRoom, windowRoom } from "./window-room.js";
 import {
   referenceRowsHtml,
   studyHrefFor,
@@ -335,13 +336,40 @@ const _initSearchbars = async () => {
     // is the only page that renders it open, so this also means "on /search".
     const pinnedOpen = root.dataset.open === "true";
 
+    // A box on the page itself (/articles's): its tray stays on the screen and
+    // off the header (BVJ, 2026-12-02), as tall as its room and scrolling
+    // inside itself past that, over the box where there is more room. Which
+    // side is settled as it opens. The header's box and the place line's have
+    // theirs in header.css, and /search's results are the page.
+    let stopTray = null;
+
+    function holdTray() {
+      if (pinnedOpen || root.closest(".site-header, .place-line")) return;
+      const fit = (side) => {
+        const { up, under, over } = trayRoom(root.getBoundingClientRect(), windowRoom(document));
+        root.dataset.tray = side ?? (up ? "over" : "under");
+        const most = root.dataset.tray === "over" ? over : under;
+        root.style.setProperty("--tray-room", `${Math.max(120, Math.round(most))}px`);
+      };
+      fit();
+      const life = new AbortController();
+      const again = () => fit(root.dataset.tray);
+      window.addEventListener("scroll", again, { passive: true, signal: life.signal });
+      window.addEventListener("resize", again, { signal: life.signal });
+      stopTray = () => life.abort();
+    }
+
     function openPanel() {
+      const opening = root.dataset.open !== "true";
       root.dataset.open = "true";
+      if (opening) holdTray();
     }
 
     function closePanel() {
       if (pinnedOpen) return;
       root.dataset.open = "false";
+      stopTray?.();
+      stopTray = null;
       clearGhost();
     }
 

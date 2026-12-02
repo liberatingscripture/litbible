@@ -67,7 +67,8 @@ its controls line show, the line laid over the part above, never in the
 flow, so choosing moves no words. **The controls line holds the part's own
 settings**: a passage's Blank and Unblank and its Blanks and Footnotes
 floats (`floatTool` in `part-cards.js`; `createPassageBody`'s `place`
-puts the boxes there), a question's or a space's "Lines to write on,"
+puts the boxes there; each opens within what shows of the sheet, over its
+button where there is more room), a question's or a space's "Lines to write on,"
 Leader only, the minutes, Move, and Remove. A Leader only part carries a
 "Leader only" tag where the leader's paper prints it, and **the
 participant's copy leaves out Leader only parts, answers, and the leader's

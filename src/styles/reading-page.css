@@ -246,15 +246,16 @@ html[data-vn="off"] .scripture-layout--scripture .chapter-head:focus-within {
    dims and goes still, and the sheet travels its full height at the Large
    speed, leaving at two thirds of it ("Motion"; MO-04); reduced motion
    leaves it still (global.css). On a phone it stands as tall as the window
-   less 48px whichever tab shows, so a tab never moves its top; a finger
-   drags it down by its handle or its head (bottom-sheet.js). */
+   less 48px, or below the bar at its top where that is taller (--window-top,
+   window-room.js), whichever tab shows, so a tab never moves its top; a
+   finger drags it down by its handle or its head (bottom-sheet.js). */
 .deeper-sheet {
   position: fixed;
   inset: auto 0 0;
   box-sizing: border-box;
   width: 100%;
   max-width: none;
-  height: calc(100dvh - var(--space-7));
+  height: calc(100dvh - max(var(--space-7), var(--window-top, 0px)));
   max-height: none;
   margin: 0;
   padding: 0;
@@ -333,12 +334,14 @@ html:has(.deeper-sheet[open]) {
 }
 
 /* On a tablet, a panel over the right edge (SZ-19), the margin column's
-   width at the reading size, never leaving less than 48px of the page. */
+   width at the reading size, never leaving less than 48px of the page, from
+   the foot of the header and the line to the window's (BVJ, 2026-12-02;
+   --window-top, window-room.js). */
 @media (min-width: 700px) {
   .deeper-sheet {
-    inset: 0 0 0 auto;
+    inset: var(--window-top, 0px) 0 0 auto;
     width: min(calc(var(--col-margin) * var(--reading-scale, 1)), calc(100vw - var(--space-7)));
-    height: 100dvh;
+    height: calc(100dvh - var(--window-top, 0px));
     transform: translateX(100%);
   }
 
@@ -354,6 +357,7 @@ html:has(.deeper-sheet[open]) {
 
   .deeper-sheet__panel {
     border: 0;
+    border-top: 1px solid var(--color-float-edge);
     border-left: 1px solid var(--color-float-edge);
     border-radius: var(--radius-float) 0 0 var(--radius-float);
   }
@@ -488,8 +492,8 @@ html:has(.deeper-sheet[open]) {
    margin-footnote.js opens it in the margin beside its line where the window
    has one (.lit-panel--margin, as wide as the margin's 296, set there), and
    as the popover where it doesn't. Either way it is the whole note: it stops
-   at the window's edges and scrolls inside itself, as menus do (E179), not
-   at the popover's old 55% of the window. In the margin it slides in from
+   at the window's foot and the header and scrolls inside itself, as menus do
+   (E179; window-room.js), not at the popover's old 55% of the window. In the margin it slides in from
    the text's side at the Settled speed, as a margin note opens; the popover
    fades in and rises toward its letter at the Quick speed, as every panel
    opened beside its trigger does ("Motion"; global.css, .lit-panel--rise);
@@ -498,7 +502,7 @@ html:has(.deeper-sheet[open]) {
    as tall as its note up to about half the window (global.css,
    .lit-panel--sheet; PH-21). */
 .lit-panel--fn:not(.lit-panel--sheet) {
-  max-height: calc(100vh - 2 * var(--space-3));
+  max-height: var(--window-room, calc(100dvh - 2 * var(--space-3)));
 }
 
 .lit-panel--margin {

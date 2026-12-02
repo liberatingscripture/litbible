@@ -22,6 +22,8 @@
 // bottom one, which is there when it closes, and neither comes and goes as
 // the text scrolls under the sheet.
 
+import { windowRoom } from "./window-room.js";
+
 /** Whether the reader asked for less motion. */
 export const reducedMotion = () => Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
 
@@ -130,7 +132,8 @@ export function dragSheet(sheet, handles, { onClose, expands = false, scroller =
   let drag = null;
   let own = 0; // the sheet's own height, before it grew
 
-  const fullHeight = () => window.innerHeight - token("--space-7", 48);
+  // Below the bar at the window's top, where that shows (window-room.js).
+  const fullHeight = () => window.innerHeight - Math.max(token("--space-7", 48), windowRoom().top);
   const overflowing = () => scroller.scrollHeight > scroller.clientHeight + 1;
 
   function settle() {

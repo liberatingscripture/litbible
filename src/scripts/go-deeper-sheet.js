@@ -46,6 +46,7 @@ import { readOnPrefix } from "../lib/read-on.mjs";
 import { dragSheet, holdBars, reducedMotion, sheetHandle } from "./bottom-sheet.js";
 import { footnoteItem } from "./footnote-item.js";
 import { closePanel } from "./lit-panel.js";
+import { roomFor } from "./window-room.js";
 
 /** Where the sheet and the panel run: below the Notebook's width. */
 export const SHEET_QUERY = "(max-width: 1099px)";
@@ -328,7 +329,10 @@ export function start({ doc = globalThis.document, win = globalThis.window } = {
     build();
     fill(at);
     back = from;
-    if (!dialog.open) dialog.showModal();
+    if (!dialog.open) {
+      roomFor(dialog);
+      dialog.showModal();
+    }
     holdBars("deeper", true);
     select(tab, { focus: !note });
     if (note && !markNote(note)) tabs.get(tab).focus();

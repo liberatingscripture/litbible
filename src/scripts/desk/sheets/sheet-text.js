@@ -50,6 +50,7 @@
 import { ALIGNMENTS, SPAN_STYLES, pastedSheetHtml, sanitizeSheetHtml } from "../../../lib/desk-sheet-format.mjs";
 import { iconNode } from "../../../lib/icons.mjs";
 import { setTip } from "../../tip.js";
+import { roomAround } from "../../window-room.js";
 import { setWords } from "../dom.js";
 import { describeUnavailable } from "../menu-reasons.js";
 
@@ -755,27 +756,6 @@ export function createSheetText({ html, label, placeholder, idPrefix, onChange }
   }
 
   /**
-   * The part of the window the editor can be seen in, in the screen's pixels:
-   * its scrolling pane's box, cut to the window, or the window.
-   */
-  function visibleBand() {
-    let band = { top: 0, bottom: window.innerHeight, left: 0, right: window.innerWidth };
-    for (let n = el.parentElement; n && n !== document.body; n = n.parentElement) {
-      const { overflowY } = getComputedStyle(n);
-      if (overflowY !== "auto" && overflowY !== "scroll") continue;
-      const box = n.getBoundingClientRect();
-      band = {
-        top: Math.max(band.top, box.top),
-        bottom: Math.min(band.bottom, box.bottom),
-        left: Math.max(band.left, box.left),
-        right: Math.min(band.right, box.right),
-      };
-      break;
-    }
-    return band;
-  }
-
-  /**
    * A menu opens under its button, or above it where there is more room
    * there, as tall as that room allows, and is kept within what can be seen
    * from side to side, EDGE pixels in. It hangs in the bar, so it shares the
@@ -786,7 +766,7 @@ export function createSheetText({ html, label, placeholder, idPrefix, onChange }
     const frame = toolbar.getBoundingClientRect();
     const scale = toolbar.offsetWidth ? frame.width / toolbar.offsetWidth || 1 : 1;
     const own = (px) => px / scale;
-    const band = visibleBand();
+    const band = roomAround(el);
     const at = button.getBoundingClientRect();
     menu.style.maxWidth = `${Math.max(0, Math.floor(own(band.right - band.left - 2 * EDGE)))}px`;
     const below = band.bottom - at.bottom - EDGE;

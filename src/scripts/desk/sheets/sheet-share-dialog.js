@@ -10,6 +10,7 @@ import { iconNode } from "../../../lib/icons.mjs";
 import { COPY_NAMES } from "../../../lib/desk-sheet-copy.mjs";
 import { QR_LINK_LIMIT, shareFile, shareFileName, shareLink } from "../../../lib/desk-sheet-share.mjs";
 import { qrSvg } from "../../../lib/qr-svg.mjs";
+import { roomFor } from "../../window-room.js";
 import { buttons, describe, make } from "../dom.js";
 import { IMPORT_LABEL } from "./sheet-file.js";
 
@@ -208,6 +209,7 @@ export function openShareDialog(sheet, opener) {
     dialog.remove();
     opener?.focus();
   });
+  roomFor(dialog);
   dialog.showModal();
   // Open on the first choice, not the ×, so the dialog reads from "What to share" (SH5-17).
   scopeChoice.querySelector("input")?.focus();

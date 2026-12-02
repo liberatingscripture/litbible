@@ -51,6 +51,7 @@
 //     `along`  "vertical" (a line running down the page: the menu opens to its
 //       right) or "horizontal" (the menu opens below it)
 
+import { windowRoom } from "../window-room.js";
 import { make } from "./dom.js";
 import { describeUnavailable } from "./menu-reasons.js";
 
@@ -77,13 +78,14 @@ export function lineLimit({ now, min, max }) {
 /**
  * Where the menu goes, in window pixels: beside the line at the press (to the
  * right of a vertical line, below a horizontal one), flipped to the other side
- * where it doesn't fit, and kept 8px inside the window.
+ * where it doesn't fit, and kept 8px inside the window and under the header
+ * (`view.top`, its foot; window-room.js).
  *
  * @param {{ x: number, y: number }} at
  * @param {"vertical" | "horizontal"} along
  * @param {number} w the menu's width
  * @param {number} h the menu's height
- * @param {{ width: number, height: number }} view
+ * @param {{ width: number, height: number, top?: number }} view
  */
 export function lineMenuPlace(at, along, w, h, view) {
   const GAP = 12;
@@ -97,7 +99,7 @@ export function lineMenuPlace(at, along, w, h, view) {
     top = at.y + GAP + h + 8 <= view.height ? at.y + GAP : at.y - GAP - h;
   }
   left = Math.max(8, Math.min(left, view.width - w - 8));
-  top = Math.max(8, Math.min(top, view.height - h - 8));
+  top = Math.max((view.top ?? 0) + 8, Math.min(top, view.height - h - 8));
   return { left: Math.round(left), top: Math.round(top) };
 }
 
@@ -399,6 +401,7 @@ function openLineMenu(line, { label, more, less, step, reset, at, along = "verti
   const { left, top } = lineMenuPlace(where, along, menu.offsetWidth, menu.offsetHeight, {
     width: view.innerWidth,
     height: view.innerHeight,
+    top: windowRoom(doc).top,
   });
   menu.style.left = `${left}px`;
   menu.style.top = `${top}px`;

@@ -247,7 +247,7 @@ function showTarget(filter, { focus = true } = {}) {
 
 /* ── Where it sits ─────────────────────────────────────────────────── */
 
-function place(el) {
+function place(el, room) {
   if (!current) return;
   const saved = readPos();
   if (saved) {
@@ -262,21 +262,22 @@ function place(el) {
   const right = dock ? innerWidth - dock : innerWidth;
   let left = box.right + GAP;
   let top = box.top;
-  // No room beside the field: against the right edge. At the top of the window
-  // when that clears the field itself (BVJ, 2026-11-04), so the field and the
+  // No room beside the field: against the right edge. At the header's foot when
+  // that clears the field itself (BVJ, 2026-11-04), so the field and the
   // builder show together without scrolling; below the field when it doesn't.
   if (left + w > right - EDGE || left < EDGE) {
     left = right - w - GAP;
     const clear = left >= current.field.getBoundingClientRect().right + GAP;
-    top = clear ? EDGE : box.bottom + 10;
+    top = clear ? room.top + EDGE : box.bottom + 10;
   }
-  top = Math.max(EDGE, top);
+  top = Math.max(room.top + EDGE, top);
   el.style.left = `${left}px`;
   el.style.top = `${top}px`;
   // Shorter rather than higher: a window pushed up to fit would cover the
   // field it serves. It scrolls inside itself instead, down to a floor.
-  const room = innerHeight - top - EDGE;
-  el.style.maxHeight = room >= MIN_HEIGHT ? `${Math.min(room, MAX_HEIGHT)}px` : "";
+  const rest = room.bottom - top - EDGE;
+  if (rest >= MIN_HEIGHT) el.style.setProperty("--window-most", `${Math.min(rest, MAX_HEIGHT)}px`);
+  else el.style.removeProperty("--window-most");
 }
 
 /* ── Opening and closing ───────────────────────────────────────────── */

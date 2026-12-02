@@ -15,7 +15,10 @@ class StubElement {
     this.parent = null;
     this.attrs = {};
     this.listeners = {};
-    this.style = {};
+    this.style = {
+      setProperty(name, value) { this[name] = value; },
+      getPropertyValue(name) { return this[name] ?? ""; },
+    };
     this.classes = new Set();
     this.rect = { left: 100, top: 100, width: 200, height: 100 };
     this.classList = {
@@ -56,14 +59,27 @@ const count = (type) => (winListeners.get(type) ?? new Set()).size;
 
 globalThis.innerWidth = 1000;
 globalThis.innerHeight = 800;
-globalThis.addEventListener = (type, fn) => {
+globalThis.addEventListener = (type, fn, opts) => {
   if (!winListeners.has(type)) winListeners.set(type, new Set());
   winListeners.get(type).add(fn);
+  opts?.signal?.addEventListener("abort", () => winListeners.get(type)?.delete(fn));
 };
 globalThis.removeEventListener = (type, fn) => winListeners.get(type)?.delete(fn);
+globalThis.getComputedStyle = () => ({ position: "static" });
+// The page's header, for window-room.js: none unless a test puts one.
+let header = null;
+let sizes;
+globalThis.ResizeObserver = class {
+  constructor(fn) { this.fn = fn; sizes.push(this); }
+  observe() {}
+  disconnect() { this.off = true; }
+};
 globalThis.document = {
   createElement: (tag) => new StubElement(tag),
   get body() { return body; },
+  defaultView: globalThis,
+  documentElement: { dataset: {} },
+  querySelector: (sel) => (sel === ".site-header" ? header : null),
 };
 
 const { createFloatWindow } = await import("../src/scripts/float-window.js");
@@ -71,14 +87,25 @@ const { createFloatWindow } = await import("../src/scripts/float-window.js");
 beforeEach(() => {
   winListeners = new Map();
   body = new StubElement("body");
+  header = null;
+  sizes = [];
 });
 
-function make() {
+/** A header 80px tall across the window's top. */
+function putHeader() {
+  header = new StubElement("header");
+  header.parent = body;
+  header.rect = { left: 0, top: 0, width: 1000, height: 80 };
+}
+/** The window's size changed, as its ResizeObserver hears it. */
+const resized = () => { for (const s of sizes) if (!s.off) s.fn([]); };
+
+function make(at = { left: 100, top: 100 }) {
   const moved = [];
   const win = createFloatWindow({
     heading: "Test",
     title: "A window",
-    place: (el) => { el.style.left = "100px"; el.style.top = "100px"; },
+    place: (el) => { el.style.left = `${at.left}px`; el.style.top = `${at.top}px`; },
     onMoved: (at) => moved.push(at),
   });
   const header = win.el.children[0];
@@ -134,6 +161,7 @@ test("Escape mid-drag does the same", () => {
 test("the window opens and drags again after being closed mid-drag", () => {
   const { win, header, moved } = make();
   win.show();
+  const first = count("resize");
   startDrag(header);
   moveTo(win, 250, 210);
   win.close();
@@ -141,11 +169,65 @@ test("the window opens and drags again after being closed mid-drag", () => {
 
   win.show();
   assert.equal(win.isOpen(), true);
-  assert.equal(count("resize"), 1);
+  assert.equal(count("resize"), first, "no listener of the first time is left");
   startDrag(header);
   moveTo(win, 160, 130);
   fire("pointerup");
   assert.deepEqual(moved, [{ left: 110, top: 120 }]);
+});
+
+// BVJ, 2026-12-02: "It shouldn't be able to move or expand itself off the
+// screen. ... They also shouldn't be able to cover the header."
+test("a window opens under the header, and a drag or the grip's keys take it no higher", () => {
+  putHeader();
+  const { win, header: handle, moved } = make({ left: 100, top: 20 });
+  win.show();
+  assert.equal(win.el.style.top, "88px", "8px under the header's foot");
+  assert.equal(win.el.style["--window-room"], "704px", "the window less the header and 8px at each end");
+  startDrag(handle);
+  moveTo(win, 150, -400);
+  fire("pointerup");
+  assert.deepEqual(moved.at(-1), { left: 100, top: 88 });
+  grip(handle).dispatch("keydown", key("ArrowUp", true));
+  assert.deepEqual(moved.at(-1), { left: 100, top: 88 });
+  startDrag(handle);
+  moveTo(win, 150, 2000);
+  fire("pointerup");
+  assert.equal(moved.at(-1).top, 800 - 100 - 8, "nor lower than the window's foot");
+});
+
+test("a window that grows while it is open moves up by what runs past the window's foot, and stops under the header", () => {
+  putHeader();
+  const { win } = make({ left: 100, top: 600 });
+  win.show();
+  assert.equal(win.el.style.top, "600px");
+  win.el.rect.height = 300; // a list read from the notebook, a label added
+  resized();
+  assert.equal(win.el.style.top, "492px");
+  win.el.rect.height = 704; // as tall as --window-room lets it be
+  resized();
+  assert.equal(win.el.style.top, "88px");
+  win.el.rect.height = 200; // it shrinks, and stays where it is
+  resized();
+  assert.equal(win.el.style.top, "88px");
+  win.close();
+  assert.ok(sizes.every((s) => s.off), "closing it stops watching its size");
+});
+
+test("a window is put back in the room as the window gets smaller, or the header grows", () => {
+  const { win } = make({ left: 100, top: 600 });
+  win.show();
+  assert.equal(win.el.style.top, "600px");
+  globalThis.innerHeight = 500;
+  fire("resize");
+  assert.equal(win.el.style.top, "392px");
+  globalThis.innerHeight = 800;
+  fire("resize");
+  assert.equal(win.el.style.top, "600px", "not dragged, so placed as it was opened");
+  putHeader();
+  header.rect.height = 640; // its search strip, open
+  fire("scroll");
+  assert.equal(win.el.style.top, "648px");
 });
 
 test("GK6-8: Escape while composing leaves the window open", () => {

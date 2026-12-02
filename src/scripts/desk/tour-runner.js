@@ -34,6 +34,7 @@
 // single-key shortcuts stand down while focus is in it.
 
 import { stepBody } from "../../lib/desk-first-use.mjs";
+import { watchRoom, windowRoom } from "../window-room.js";
 import { hideStandingBar } from "./undo-bar.js";
 
 const GAP = 12;
@@ -153,6 +154,7 @@ export function createTourRunner() {
     document.addEventListener("keydown", onKey, true);
     window.addEventListener("resize", queuePlace);
     window.addEventListener("scroll", queuePlace, { passive: true });
+    run.stopWatching = watchRoom(queuePlace);
     go(0);
     return true;
   }
@@ -191,11 +193,12 @@ export function createTourRunner() {
 
   function end() {
     if (!run) return;
-    const { card, returnTo, returnFallback, scroll, finish } = run;
+    const { card, returnTo, returnFallback, scroll, finish, stopWatching } = run;
     run.token = ++tokens;
     document.removeEventListener("keydown", onKey, true);
     window.removeEventListener("resize", queuePlace);
     window.removeEventListener("scroll", queuePlace);
+    stopWatching?.();
     cancelAnimationFrame(run.placeFrame);
     undoStep();
     card.remove();
@@ -311,7 +314,8 @@ export function createTourRunner() {
     if (run) run.marked = [];
   }
 
-  /* ── Placing the card beside its target ───────────────────────── */
+  /* ── Placing the card beside its target ─────────────────────────
+     Between the header's foot and the window's (window-room.js). */
 
   function queuePlace() {
     if (!run) return;
@@ -323,7 +327,10 @@ export function createTourRunner() {
     if (!run?.card) return;
     const card = run.card;
     const vw = document.documentElement.clientWidth;
-    const vh = window.innerHeight;
+    const room = windowRoom();
+    const vh = room.bottom;
+    const high = room.top + EDGE;
+    card.style.setProperty("--window-room", `${Math.max(0, room.height - 2 * EDGE)}px`);
     const t = run.target;
     // Kept left of its target, the card narrows to the room there, its right
     // edge level with the target's, rather than lie over the first letters
@@ -338,7 +345,7 @@ export function createTourRunner() {
     const ch = card.offsetHeight;
     const clamp = (v, lo, hi) => Math.max(lo, Math.min(v, Math.max(lo, hi)));
     let x = (vw - cw) / 2;
-    let y = (vh - ch) / 2;
+    let y = Math.max(high, (room.top + vh - ch) / 2);
     if (t?.el?.isConnected) {
       const r = t.el.getBoundingClientRect();
       const tall = r.height > vh * 0.5 || r.width > vw * 0.5;
@@ -350,7 +357,7 @@ export function createTourRunner() {
       };
       const cramped = t.tight && roomLeft < cw + GAP && (t.tight === "left" || roomRight < cw + GAP);
       const endX = () => clamp(r.right - cw, EDGE, vw - cw - EDGE);
-      if (cramped && r.top - GAP - ch >= EDGE) {
+      if (cramped && r.top - GAP - ch >= high) {
         x = endX();
         y = r.top - GAP - ch;
       } else if (cramped && r.bottom + GAP + ch <= vh - EDGE) {
@@ -358,20 +365,21 @@ export function createTourRunner() {
         y = r.bottom + GAP;
       } else if (tall || t.side) {
         x = clamp(sideX(), EDGE, vw - cw - EDGE);
-        y = clamp(Math.max(r.top, 0) + 8, EDGE, vh - ch - EDGE);
+        y = clamp(Math.max(r.top, room.top) + 8, high, vh - ch - EDGE);
       } else if (r.bottom + GAP + ch <= vh - EDGE) {
         x = clamp(r.left, EDGE, vw - cw - EDGE);
         y = r.bottom + GAP;
-      } else if (r.top - GAP - ch >= EDGE) {
+      } else if (r.top - GAP - ch >= high) {
         x = clamp(r.left, EDGE, vw - cw - EDGE);
         y = r.top - GAP - ch;
       } else {
         x = clamp(sideX(), EDGE, vw - cw - EDGE);
-        y = clamp(r.top, EDGE, vh - ch - EDGE);
+        y = clamp(r.top, high, vh - ch - EDGE);
       }
     }
     card.style.left = `${Math.round(x)}px`;
-    card.style.top = `${Math.round(y)}px`;
+    // One whose target has gone under the header, or past the foot, stops there.
+    card.style.top = `${Math.round(clamp(y, high, vh - ch - EDGE))}px`;
   }
 
   return { start, end, later, running: () => Boolean(run) };

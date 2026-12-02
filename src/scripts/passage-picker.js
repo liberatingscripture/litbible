@@ -31,6 +31,7 @@ import { readTyping } from "../lib/passage-picker.mjs";
 import { dragSheet, sheetHandle } from "./bottom-sheet.js";
 import { continueHref, continueLabel, loadLastRead } from "./last-read.js";
 import { asButton } from "./link-button.js";
+import { roomFor, windowRoom } from "./window-room.js";
 
 export const OPEN_EVENT = "lit:picker-open";
 const PHONE_QUERY = "(max-width: 699px)";
@@ -433,10 +434,10 @@ export function start({ doc = globalThis.document, win = globalThis.window, go }
     return r.bottom > 0 && r.top < win.innerHeight;
   };
 
-  /** Hangs the panel under `from`, kept inside the window; opened by G, under
-   *  the place line's book where it shows, else another way in that shows
-   *  (Home's "Choose a passage"), else centered at the window's top. The
-   *  sheet needs no place. */
+  /** Hangs the panel under `from`, kept inside the window and off the header;
+   *  opened by G, under the place line's book where it shows, else another way
+   *  in that shows (Home's "Choose a passage"), else centered under the
+   *  header. The sheet needs no place. */
   function place(from) {
     if (phone.matches) {
       dialog.style.removeProperty("--picker-top");
@@ -446,11 +447,12 @@ export function start({ doc = globalThis.document, win = globalThis.window, go }
     const anchor = shows(from)
       ? from
       : (openers.filter((b) => b.closest("[data-place-line]")).find(shows) ?? openers.find(shows));
-    const room = doc.documentElement.clientWidth || win.innerWidth;
+    const across = doc.documentElement.clientWidth || win.innerWidth;
+    const room = windowRoom(doc);
     const width = dialog.getBoundingClientRect().width;
     const r = anchor?.getBoundingClientRect();
-    const top = r ? r.bottom + DROP : EDGE;
-    const left = Math.max(EDGE, Math.min(r ? r.left : (room - width) / 2, room - width - EDGE));
+    const top = r ? Math.max(r.bottom, room.top) + DROP : room.top + EDGE;
+    const left = Math.max(EDGE, Math.min(r ? r.left : (across - width) / 2, across - width - EDGE));
     dialog.style.setProperty("--picker-top", `${Math.round(top)}px`);
     dialog.style.setProperty("--picker-left", `${Math.round(left)}px`);
   }
@@ -466,6 +468,7 @@ export function start({ doc = globalThis.document, win = globalThis.window, go }
     picker.show(picker.pageBook ?? record?.book ?? "matthew");
     // A phone opens on the books, never the chapters (Q187).
     picker.step("books");
+    roomFor(dialog);
     dialog.showModal();
     for (const b of openers) b.setAttribute("aria-expanded", "true");
     place(from);

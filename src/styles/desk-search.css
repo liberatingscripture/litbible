@@ -14,15 +14,14 @@
    is kit.css's: a rule here says only where one sits and how big it is. */
 
 /* The Commands window (desk/commands-window.js, E31): the desk's own commands,
-   a float-window.js window apart from the Greek's. Above the search tray (999)
-   and its tooltips (1000), which it opens beside, as the Greek's is. Tokens
-   only, so both themes follow without a rule of their own. */
+   a float-window.js window apart from the Greek's. Above the header's search
+   strip (header.css, the layers), whose results it opens beside, as the
+   Greek's is; as tall as commands-window.js finds room for. Tokens only, so
+   both themes follow without a rule of their own. */
 .desk-cmds {
-  z-index: 1050;
+  z-index: 1150;
   width: 340px;
-  display: flex;
-  flex-direction: column;
-  max-height: min(70vh, 520px);
+  max-height: min(var(--window-most, min(70vh, 520px)), var(--window-room, 100dvh));
   padding-bottom: 0;
 }
 
@@ -35,9 +34,6 @@
 }
 
 .desk-cmds .lit-window__body {
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
   margin: 0 calc(-1 * var(--space-3));
   padding: 0 var(--space-3) var(--space-3);
 }

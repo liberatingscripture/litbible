@@ -77,6 +77,40 @@ test("the tray is set up", () => {
   assert.equal(root.dataset.enhanced, "true");
 });
 
+test("a box on the page itself keeps its tray on the screen and off the header, over the box where there is more room (BVJ, 2026-12-02)", async () => {
+  const header = document.createElement("header");
+  header.className = "site-header";
+  header.getBoundingClientRect = () => ({ top: 0, bottom: 80, height: 80, left: 0, right: 1000, width: 1000, x: 0, y: 0 });
+  document.body.prepend(header);
+  let top = 300;
+  root.getBoundingClientRect = () => ({ top, bottom: top + 44, height: 44, left: 0, right: 600, width: 600, x: 0, y: top });
+  const room = () => root.style.getPropertyValue("--tray-room");
+  const ask = async () => {
+    input.value = "light";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    await settle(20);
+  };
+  const shut = () => document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+
+  await ask();
+  assert.equal(root.dataset.tray, "under");
+  assert.equal(room(), `${innerHeight - 16 - 344 - 8}px`);
+  // The page scrolled with it open: the same side, as tall as there is room for.
+  top = 200;
+  window.dispatchEvent(new window.Event("scroll"));
+  assert.equal(room(), `${innerHeight - 16 - 244 - 8}px`);
+  shut();
+  top = innerHeight - 100;
+  window.dispatchEvent(new window.Event("scroll"));
+  assert.equal(root.dataset.tray, "under", "shut, it hears nothing");
+
+  await ask();
+  assert.equal(root.dataset.tray, "over");
+  assert.equal(room(), `${top - 8 - 80 - 16}px`);
+  shut();
+  header.remove();
+});
+
 test("preview on: Go to the verse, then Study it", async () => {
   const row = await jumpFor("John 3:16", true);
   assert.equal(row.count, 2);

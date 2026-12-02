@@ -15,6 +15,7 @@
 
 import { TRAY_SETTINGS, justifyBlocked } from "../lib/display-tray.mjs";
 import { isHoldingPlace, keepReadingPlace } from "./keep-reading-place.js";
+import { windowRoom } from "./window-room.js";
 
 // The files each face's reading text asks for (faces.css, global.css), which
 // the hold waits on.
@@ -190,7 +191,9 @@ export function initDisplayTray() {
 
   // Below the button, or above it when there isn't room below; aligned to
   // the button's right edge, or its left where that would run off the
-  // screen. A toggle can name another element to hang the tray from
+  // screen. 4px under the header its button is in, as the header's own menus
+  // hang, so it covers none of it, and over the line under that. A toggle
+  // can name another element to hang the tray from
   // (data-tray-anchor="<selector>"), for an Aa moved into a menu that closes
   // as the tray opens, so the tray hangs from the menu's button and focus
   // returns to it. Study's title menu did that until Phase 9c, when Study
@@ -203,12 +206,14 @@ export function initDisplayTray() {
     tray.style.maxHeight = "none";
     const width = tray.offsetWidth;
     const height = tray.offsetHeight;
-    const below = window.innerHeight - rect.bottom - margin * 2;
-    const above = rect.top - margin * 2;
+    const header = btn.closest(".site-header")?.getBoundingClientRect().bottom ?? 0;
+    const under = Math.max(rect.bottom + margin, header + 4);
+    const below = window.innerHeight - under - margin;
+    const above = header ? 0 : rect.top - margin * 2 - windowRoom().top;
     const openAbove = height > below && above > below;
-    const room = openAbove ? above : below;
-    tray.style.maxHeight = `${Math.max(160, room)}px`;
-    tray.style.top = openAbove ? `${Math.max(margin, rect.top - margin - Math.min(height, room))}px` : `${rect.bottom + margin}px`;
+    const room = Math.max(0, openAbove ? above : below);
+    tray.style.maxHeight = `${room}px`;
+    tray.style.top = `${openAbove ? rect.top - margin - Math.min(height, room) : under}px`;
     let left = rect.right - width;
     if (left < margin) left = Math.min(rect.left, window.innerWidth - width - margin);
     tray.style.left = `${Math.max(margin, left)}px`;

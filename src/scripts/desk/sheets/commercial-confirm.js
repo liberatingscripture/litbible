@@ -14,6 +14,7 @@
 
 import { iconNode } from "../../../lib/icons.mjs";
 import { commercialFindings } from "../../../lib/desk-sheet-lit.mjs";
+import { roomFor } from "../../window-room.js";
 import { buttons, make } from "../dom.js";
 
 const button = buttons("desk-sheet__btn");
@@ -125,6 +126,7 @@ export function confirmCommercial(findings, opener, verb) {
     for (const b of [x, cancel]) b.addEventListener("click", () => finish(false));
     // Escape, and anything else that closes it.
     dialog.addEventListener("close", () => finish(false));
+    roomFor(dialog);
     dialog.showModal();
     cancel.focus();
   });

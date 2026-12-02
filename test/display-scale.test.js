@@ -105,8 +105,8 @@ test("every size inside the shared panel multiplies by the panel's scale", () =>
 test("the panel's width is the stylesheet's, read back by the scripts that place it", () => {
   const panelJs = read("scripts/lit-panel.js");
   assert.match(panelJs, /export function panelMaxWidth\(el\)/);
-  assert.match(panelJs, /Math\.min\(panelMaxWidth\(el\), room - 24\)/);
-  assert.match(read("scripts/panel-pieces.js"), /Math\.min\(panelMaxWidth\(el\), room - 2 \* PANEL_EDGE\)/);
+  assert.match(panelJs, /Math\.min\(panelMaxWidth\(el\), across - 2 \* PANEL_MARGIN\)/);
+  assert.match(read("scripts/panel-pieces.js"), /Math\.min\(panelMaxWidth\(el\), across - 2 \* PANEL_EDGE\)/);
 });
 
 test("the preview's own pages follow only behind the gate", () => {

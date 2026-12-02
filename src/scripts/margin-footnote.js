@@ -57,6 +57,7 @@ import { WORD_AT_END } from "../lib/footnote-head.mjs";
 import { closePanel, currentPanel, holdPanel, isSmallScreen, showPanel } from "./lit-panel.js";
 import { footnotePanel } from "./panel-pieces.js";
 import { makeDraggable } from "./panel-drag.js";
+import { windowRoom } from "./window-room.js";
 
 /** The narrowest a footnote opens in the margin; with less room, the popover. */
 export const FOOTNOTE_LEAST = 240;
@@ -110,11 +111,11 @@ export function leftSpot({ textLeft, column = 320, gap = 24 }) {
 /**
  * Its top, in window px: level with its letter's line (`lineTop`), moved up
  * only as far as keeps its foot inside the window, and never above the
- * window's top; a note taller than the window starts at the top and scrolls
- * inside itself.
+ * window's top or the header there (`viewTop`, window-room.js); a note
+ * taller than that starts at the top and scrolls inside itself.
  */
-export function marginTop({ lineTop, height, viewH, pad = WINDOW_PAD }) {
-  return Math.max(pad, Math.min(lineTop, viewH - pad - height));
+export function marginTop({ lineTop, height, viewH, viewTop = 0, pad = WINDOW_PAD }) {
+  return Math.max(viewTop + pad, Math.min(lineTop, viewH - pad - height));
 }
 
 /** The margin's numbers, from tokens.css. */
@@ -310,7 +311,8 @@ export function openFootnote({ a, note, noteId, container, chapter = null, edge 
         const at = a.getBoundingClientRect();
         const head = el.querySelector(".lit-panel__header");
         const headMid = head ? head.offsetTop + head.offsetHeight / 2 : 0;
-        const top = marginTop({ lineTop: at.top + at.height / 2 - headMid, height: el.offsetHeight, viewH: window.innerHeight });
+        const room = windowRoom();
+        const top = marginTop({ lineTop: at.top + at.height / 2 - headMid, height: el.offsetHeight, viewH: room.bottom, viewTop: room.top });
         return { left: window.scrollX + spot.left, top: window.scrollY + top };
       },
     });

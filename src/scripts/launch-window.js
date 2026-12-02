@@ -17,6 +17,7 @@
 import { shouldAnnounce } from "./announcement-gate.js";
 import { LAUNCH, launchCookie, launchLive } from "../lib/launch.mjs";
 import { dayOf } from "../lib/news.mjs";
+import { roomFor } from "./window-room.js";
 
 const COOKIE_DAYS = 365;
 
@@ -60,7 +61,10 @@ export function start({
   // page; the launch's own rules come after it.
   const allowed = gate({ cookie, skip: () => doc.documentElement.dataset.desk !== "on" || !launchLive(launch, today) });
   if (!allowed) return false;
-  idle(() => dialog.showModal());
+  idle(() => {
+    roomFor(dialog);
+    dialog.showModal();
+  });
   return true;
 }
 

@@ -43,7 +43,9 @@ introduction on a phone has the phone's two bars instead
   `header-menus.js` adds the keys (Arrow Down or Up on a place opens its
   menu at the first or last row, then the arrows, Home, End, and Escape back
   to the place), one menu open at a time, and closing on a press elsewhere
-  or Tab out. **Study shows only with `html[data-desk]` from 1100px**
+  or Tab out. A menu hangs from the header's foot, never over the header,
+  as tall as the window leaves (`src/scripts/CLAUDE.md`, “Windows keep to
+  the screen”). **Study shows only with `html[data-desk]` from 1100px**
   (ST-16), in the footer too, so a tablet or a narrow window has Read,
   Learn, and About. The full header holds from 700px, from 900px in
   OpenDyslexic (an estimate from the places' widths, not yet measured). Its
@@ -90,7 +92,8 @@ introduction on a phone has the phone's two bars instead
   above) change nothing, and a jump of more than a window shows it only
   going up. The script measures both (`--stuck-header`, `--stuck-line`),
   and the root's scroll padding is their sum whether the header shows or
-  not: a link lands below where the header comes back to (links scroll
+  not, and everything that opens keeps below them (`window-room.js`): a link
+  lands below where the header comes back to (links scroll
   smoothly, a frame at a time, so the header may come back on the way), a
   page's own `scroll-margin-top` is only its breathing room, and the
   Notebook pins below them. A phone's reading page keeps its two bars

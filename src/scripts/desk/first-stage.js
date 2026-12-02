@@ -36,6 +36,7 @@
 
 import { standDown } from "../desk-frame.js";
 import { currentPanel } from "../lit-panel.js";
+import { windowRoom } from "../window-room.js";
 import {
   CHANNEL, grownPanelShift, loadAtOnce, loadStageTwo, peekNotebook,
 } from "../../lib/desk-first-stage.mjs";
@@ -225,7 +226,7 @@ async function drawAndWait({ where, importShell, leave }) {
     const trigger = open.trigger?.getBoundingClientRect?.() ?? null;
     document.dispatchEvent(new CustomEvent(type, { detail }));
     if (el.classList.contains("lit-panel--sheet")) return;
-    const dy = grownPanelShift({ before, after: el.getBoundingClientRect(), trigger, viewport: window.innerHeight });
+    const dy = grownPanelShift({ before, after: el.getBoundingClientRect(), trigger, viewport: window.innerHeight, ceiling: windowRoom().top });
     if (dy) el.style.top = `${(parseFloat(el.style.top) || 0) + dy}px`;
   }
 

@@ -37,6 +37,7 @@
 import { NEWS, SEEN_KEY, dayOf, dottedPlaces, launchedPlaces, liveNews, markedPlaces, markedRows, parseSeen, seenAfterOpening } from "../lib/news.mjs";
 import { dragSheet, sheetHandle } from "./bottom-sheet.js";
 import { asButton } from "./link-button.js";
+import { roomFor } from "./window-room.js";
 
 /** The width from which the header shows Study, with Study on
  *  (header.css, ST-16); the sheet's Study group follows it. */
@@ -228,6 +229,7 @@ export function start({
     if (sheet.open) return;
     opener = button;
     for (const group of groups) close(group);
+    roomFor(sheet);
     sheet.showModal();
     for (const b of openers) b.setAttribute("aria-expanded", "true");
     seeNews(sheetPlaces());

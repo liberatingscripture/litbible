@@ -20,9 +20,14 @@ import { keyTermsPlacement } from "../../../lib/desk-sheet-templates.mjs";
 import { passageReference } from "../../../lib/desk-sheet-passages.mjs";
 import { createKeyTermsBody, createPassageBody } from "./sheet-lit.js";
 import { createSheetText } from "./sheet-text.js";
+import { roomAround } from "../../window-room.js";
 import { buttons, describe, make } from "../dom.js";
 
 const button = buttons("desk-sheet__btn");
+
+/** A float's own gap from its button (`--space-1`), and what it keeps from the edges of what shows. */
+const GAP = 4;
+const EDGE = 8;
 
 /** A module's prompt field (`prompt` or `answerPrompt`), when it is usable text. */
 export const promptOf = (m, field) => (typeof m?.[field] === "string" ? m[field].trim() : "");
@@ -183,7 +188,9 @@ function passageCard(host, card, m) {
  * passage's Blanks and Footnotes; Featherboa's page): the kit's plain button,
  * a disclosure (`aria-expanded`, `aria-controls`), and the float, which
  * closes on Escape (focus back to the button), on a press outside it, and
- * when focus leaves the part. `onOpen` hears it open.
+ * when focus leaves the part. `onOpen` hears it open. It opens on the screen
+ * (BVJ, 2026-12-02): under its button, or over it where there is more room in
+ * what shows of the sheet, as tall as that, and inside it from side to side.
  */
 function floatTool(label, id, description) {
   const el = make("span", "desk-sheet__float-host");
@@ -201,12 +208,31 @@ function floatTool(label, id, description) {
   const outside = (e) => {
     if (!el.contains(e.target)) set(false);
   };
+  // The controls line is at the screen's own size whatever the page's
+  // (desk-sheet-page.css), so the screen's px are the float's.
+  function fit() {
+    const seen = roomAround(el);
+    const at = toggle.getBoundingClientRect();
+    const wide = Math.max(0, seen.right - seen.left - 2 * EDGE);
+    float.classList.remove("desk-sheet__float--up");
+    float.style.left = "";
+    float.style.removeProperty("--float-room");
+    float.style.setProperty("--float-wide", `${wide}px`);
+    const below = seen.bottom - at.bottom - GAP - EDGE;
+    const above = at.top - seen.top - GAP - EDGE;
+    const up = float.offsetHeight > below && above > below;
+    float.classList.toggle("desk-sheet__float--up", up);
+    float.style.setProperty("--float-room", `${Math.max(0, Math.floor(up ? above : below))}px`);
+    const left = Math.max(seen.left + EDGE, Math.min(at.left, seen.right - EDGE - float.offsetWidth));
+    if (left !== at.left) float.style.left = `${Math.round(left - at.left)}px`;
+  }
   function set(open, refocus = false) {
     if (open === !float.hidden) return;
     float.hidden = !open;
     toggle.setAttribute("aria-expanded", String(open));
     if (open) {
       tool.onOpen?.();
+      fit();
       document.addEventListener("pointerdown", outside, true);
     } else {
       document.removeEventListener("pointerdown", outside, true);

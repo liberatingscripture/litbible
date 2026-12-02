@@ -1044,6 +1044,9 @@
   display: inline-flex;
 }
 
+/* Placed as it opens, within the part of the window its sheet shows in
+   (fit, part-cards.js): under its button, or over it where there is more
+   room, and never taller than that room. */
 .desk-sheet__float {
   position: absolute;
   top: 100%;
@@ -1051,9 +1054,9 @@
   z-index: 3;
   box-sizing: border-box;
   width: max-content;
-  min-width: 18rem;
-  max-width: min(32rem, 80vw);
-  max-height: 60vh;
+  min-width: min(18rem, var(--float-wide, 18rem));
+  max-width: min(32rem, 80vw, var(--float-wide, 80vw));
+  max-height: min(60vh, var(--float-room, 60vh));
   overflow: auto;
   margin: var(--space-1) 0 0;
   padding: var(--space-3);
@@ -1063,6 +1066,12 @@
   box-shadow: var(--shadow-float);
   color: var(--color-text);
   white-space: normal;
+}
+
+.desk-sheet__float--up {
+  top: auto;
+  bottom: 100%;
+  margin: 0 0 var(--space-1);
 }
 
 .desk-sheet__float[hidden] {

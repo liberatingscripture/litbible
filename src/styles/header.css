@@ -19,17 +19,14 @@
 
 .site-header {
   position: relative;
-  /* Above the page's own bars (up to about 320), so a menu hanging over
-     them stays pressable; the header that comes back sits higher, over the
-     margin's notes ("The header that comes back," below). The menu sheet
-     is a modal dialog, in the top layer above everything. */
-  z-index: 500;
-}
-
-/* While a menu or the search strip is open, the header stacks above the
-   page, so the Notebook panel in the margin can't paint over it. */
-.site-header:has(.site-nav__group[open], .site-header__account-menu:not([hidden]), .site-header__search-strip:not([hidden]), .site-header__find:not([hidden])) {
-  z-index: 1000;
+  /* Nothing that opens covers the header (BVJ, 2026-12-02; window-room.js),
+     so it lies over the panels (1100) and every window under them: one that
+     scrolls with the page goes under it. Its own menus, its search, and the
+     Display tray are in it, and hang below it. From here up: the line that
+     stays 1120, the header 1130, the search's two windows 1150, a phone's
+     sheet 1190 over its dim, the tooltip 1200, present mode 10000; a modal
+     dialog is in the top layer, above everything, and keeps to its room. */
+  z-index: 1130;
 }
 
 /* The row: brand | (places) | tools. Under the full header's width the
@@ -181,10 +178,18 @@
   --ink-rgb: var(--color-text-rgb);
   --focus-ring: var(--color-press);
   position: absolute;
-  top: calc(100% + var(--space-2));
+  /* Under the header's foot, not its button's (BVJ, 2026-12-02: no window
+     covers the header), 4px clear of it: the button is in the middle of the
+     row, which is 80px (the emblem and the row's padding). As tall as the
+     window leaves: past that it scrolls inside itself, as every menu does
+     (E179). */
+  top: calc(50% + 40px + var(--space-1));
   left: 0;
   z-index: 50;
   box-sizing: border-box;
+  max-height: calc(100dvh - 80px - var(--space-5));
+  overflow-y: auto;
+  overscroll-behavior: contain;
   min-width: 15rem;
   margin: 0;
   padding: var(--space-1);
@@ -576,7 +581,9 @@ a.place-line__page {
   width: max-content;
   min-width: 16rem;
   max-width: calc(100vw - var(--space-4));
-  max-height: min(70vh, 32rem);
+  /* Clear of the window's foot under the header and the line, however short
+     the window is (BVJ, 2026-12-02). */
+  max-height: min(70vh, 32rem, 100dvh - var(--space-9) - var(--space-8));
   overflow-y: auto;
   padding: var(--space-2);
   background: var(--color-float);
@@ -751,11 +758,6 @@ a.place-line__page {
   min-width: 0;
 }
 
-/* Its results tray hangs over the page and the header's foot. */
-.place-line--reading:has(.place-line__find:not([hidden])) {
-  z-index: 1000;
-}
-
 /* Under 700px the phone's two bars do the line's work (PH-10): the top
    row's picker, and the bar's arrows and Search. */
 @media screen and (max-width: 699px) {
@@ -814,10 +816,6 @@ a.place-line__page {
   .site-header--returns {
     position: sticky;
     top: 0;
-    /* Over what the page scrolls under it, the margin's notes (800) and the
-       Notebook's rail (900); under Study's bars, windows, and tour (950 and
-       up). An open menu or search lifts it to 1000 (above). */
-    z-index: 940;
     background: var(--color-page);
     transition:
       transform var(--dur-settled) var(--ease),
@@ -850,22 +848,23 @@ a.place-line__page {
     opacity: 1;
   }
 
-  /* The header no longer scrolls away from its menus and the search
-     strip's results, so they stop above the window's foot and scroll
-     inside themselves, as every menu does (E179). */
-  .site-header--returns :is(.site-nav__menu, .searchbar__panel-inner) {
+  /* The header no longer scrolls away from the search strip's results, so
+     they stop above the window's foot and scroll inside themselves, as its
+     menus do (above) and every menu does (E179). */
+  .site-header--returns .searchbar__panel-inner {
     max-height: calc(100dvh - var(--stuck-header) - var(--space-5));
     overflow-y: auto;
     overscroll-behavior: contain;
   }
 }
 
-/* The line that stays, at the header's speeds. Over the margin's notes and
-   the Notebook's rail, under the header and its menus. */
+/* The line that stays, at the header's speeds. It is the header's, so no
+   window covers it either: over the panels, under the header and its
+   menus. */
 .place-line--sticky {
   position: sticky;
   top: var(--header-shown);
-  z-index: 930;
+  z-index: 1120;
   background: var(--color-page);
   transition: top var(--dur-settled) var(--ease);
 }
@@ -1202,7 +1201,9 @@ html:has(.menu-sheet[open]) {
 
 .menu-sheet__panel {
   box-sizing: border-box;
-  max-height: calc(100dvh - var(--space-7));
+  /* A window less 48px, or below the header where that is taller
+     (--window-top; window-room.js). */
+  max-height: calc(100dvh - max(var(--space-7), var(--window-top, 0px)));
   overflow-y: auto;
   overscroll-behavior: contain;
   background: var(--color-float);
@@ -1224,7 +1225,8 @@ html:has(.menu-sheet[open]) {
 }
 
 /* The handle (global.css's .sheet-handle) is the sheet's top, and stays
-   there as the sheet scrolls; the head under it needs no room above. */
+   there as the sheet scrolls; the head under it needs only the room of its
+   ×'s focus ring. */
 .menu-sheet__panel > .sheet-handle {
   position: sticky;
   top: 0;
@@ -1237,7 +1239,7 @@ html:has(.menu-sheet[open]) {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  padding: 0 var(--space-2) 0 var(--space-4);
+  padding: var(--space-1) var(--space-2) 0 var(--space-4);
   touch-action: none;
 }
 

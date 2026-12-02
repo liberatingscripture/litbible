@@ -74,7 +74,7 @@ function draw(body, { here, more }, run) {
  * search box when there is room, else against the right edge below it; to the
  * left of the Notebook when it was opened from the Notebook (`beside`).
  */
-function place(el) {
+function place(el, room) {
   if (!current) return;
   const w = el.offsetWidth || WIDTH;
   const dock = dockWidth();
@@ -83,7 +83,7 @@ function place(el) {
   const right = dock ? innerWidth - dock : beside ? beside.left : innerWidth;
   const box = current.anchor?.isConnected ? current.anchor.getBoundingClientRect() : null;
   let left = right - w - GAP;
-  let top = box ? box.bottom + 10 : GAP;
+  let top = box ? box.bottom + 10 : room.top + GAP;
   if (box && !beside && box.right + GAP + w <= right - EDGE) {
     left = box.right + GAP;
     top = box.top;
@@ -91,11 +91,12 @@ function place(el) {
     top = box.top;
   }
   left = Math.max(EDGE, left);
-  top = Math.max(EDGE, top);
+  top = Math.max(room.top + EDGE, top);
   el.style.left = `${left}px`;
   el.style.top = `${top}px`;
-  const room = innerHeight - top - EDGE;
-  el.style.maxHeight = room >= MIN_HEIGHT ? `${Math.min(room, MAX_HEIGHT)}px` : "";
+  const rest = room.bottom - top - EDGE;
+  if (rest >= MIN_HEIGHT) el.style.setProperty("--window-most", `${Math.min(rest, MAX_HEIGHT)}px`);
+  else el.style.removeProperty("--window-most");
 }
 
 const onPageHide = () => closeCommandsWindow("page");

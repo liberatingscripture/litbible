@@ -216,6 +216,22 @@
   in two columns, a third for Study only with `html[data-desk]` from 1100px.
   It replaced the menu overlay (a side tray on a computer from BVJ's call
   of 2026-11-04, full screen on a touch screen).
+- **Nothing that opens covers the header** (BVJ, 2026-12-02; the rule and
+  its one module are in `src/scripts/CLAUDE.md`, “Windows keep to the
+  screen”). So the layers, from the page up, are: what Study draws in the
+  margin (790 to 900), a plain line 920, the undo bar 950, a float window
+  955, Study's menus and Print box 958, the tour's card 960, a panel 1100
+  (its flyout 1110), **the line that stays and Study's title row 1120, the
+  header 1130** (its menus, its search, and the Display tray are inside
+  it), the search's two windows 1150, a phone's sheet 1190 over its dim
+  (1189), the tooltip 1200, the skip link 9999, present mode 10000. A modal
+  dialog is in the top layer, over them all, and keeps to its room. A new
+  `z-index` takes its place in that order (`header.css` lists the upper
+  half). **A panel that scrolls inside itself keeps its name and × at its
+  top** (`.lit-panel__header`, sticky; `global.css`): the header carries the
+  panel's own padding above and beside it, since Chrome's sticky counts the
+  scroller's padding (a negative margin sits 12px low), and nothing then
+  shows beside it, a field's focus ring included, as the rest goes under.
 - **Text size, line spacing, Justify, the theme, verse numbers, footnote
   letters and key terms are the rest of the Display tray**, and follow the
   font's pattern exactly: an attribute on `<html>` stamped before first paint

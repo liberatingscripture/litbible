@@ -27,6 +27,7 @@
 // flyout (callers build flat chips).
 
 import { iconNode } from "../lib/icons.mjs";
+import { windowRoom } from "./window-room.js";
 
 /**
  * @param {string} name names the flyout's menu, and the row unless `label` does
@@ -93,11 +94,13 @@ export function flyoutRow(name, items, { label = name, icon = null, pointerFocus
     fly.hidden = false;
     trigger.setAttribute("aria-expanded", "true");
     const box = trigger.getBoundingClientRect();
-    const room = fly.getBoundingClientRect();
+    const room = windowRoom();
+    fly.style.maxHeight = `${Math.max(0, room.height - 16)}px`;
+    const own = fly.getBoundingClientRect();
     const right = box.right + 6;
-    const left = right + room.width <= window.innerWidth - 8 ? right : Math.max(8, box.left - room.width - 6);
+    const left = right + own.width <= window.innerWidth - 8 ? right : Math.max(8, box.left - own.width - 6);
     fly.style.left = `${left}px`;
-    fly.style.top = `${Math.max(8, Math.min(box.top, window.innerHeight - room.height - 8))}px`;
+    fly.style.top = `${Math.max(room.top + 8, Math.min(box.top, room.bottom - own.height - 8))}px`;
     watching = new AbortController();
     const away = (e) => {
       if (!wrap.contains(e.target)) close(false);

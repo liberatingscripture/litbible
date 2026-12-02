@@ -199,6 +199,24 @@ then puts boxes in the box, so it takes the boxes away. BVJ took it
   scrolls sideways on a phone fades at an end that is cut off. Text fields,
   whole columns and panes, and wide things that scroll sideways are as they
   were until BVJ says (queue Q419 to Q421).
+- **What opens stays on the screen and off the header** (BVJ, 2026-12-02,
+  of the bookmark's window, which grew past the window's foot as a label was
+  added: “It shouldn't be able to move or expand itself off the screen. I
+  had to scroll the whole screen down to see it. … That should be true of
+  all dialogue boxes or windows that open sitewide. … They also shouldn't be
+  able to cover the header.”). Every window, menu, panel, and dialog opens,
+  grows, and is dragged between the header's foot and the window's, and
+  scrolls inside itself past that, its name and × staying at its top.
+  “The header” was read as the header, the line that stays under it, and
+  Study's title row. A window fixed to the screen moves down as the header
+  comes back; one that scrolls with the page goes under the header with the
+  words around it. The header's own menus and the Display tray hang from
+  its foot and may lie over the line; the dim behind a dialog covers the
+  header, and present mode is the whole screen. This replaced the rule the
+  day before (0c471141) that what the reader's own press adds grows in
+  place; a tablet's Go deeper panel now starts under the header rather than
+  at the window's top ("Sizes, space, and the measure"); and the articles
+  page's results keep to the screen, over the box where there is more room.
 - **The stage badge stays while the Study Desk is in a stage** (BVJ: “The
   preview badge shouldn't go while it's still a preview. It's not a
   decoration. It's information.”). The proposal counts it as ornament and
@@ -274,7 +292,7 @@ below).
 | Screen | Text | Notes and footnotes | Navigation |
 |--------|------|---------------------|------------|
 | Phone, under 700 | Full width, 24 at each side | A sheet from the bottom | One row on top, a bar at the thumb |
-| Tablet, 700 to 1099 | 660, centered | A panel that slides over the right edge | The full header |
+| Tablet, 700 to 1099 | 660, centered | A panel that slides over the right edge, under the header | The full header |
 | Computer, 1100 and up | 660 | The 320 margin, beside the line | The full header and the place line |
 | Study, 1100 and up | Two panes share what is left | The companion pane | A 236 sidebar that never moves |
 

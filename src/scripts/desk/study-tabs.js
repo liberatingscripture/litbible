@@ -31,6 +31,7 @@ import { buttonMenuPlace } from "./button-menu.js";
 import { make } from "./dom.js";
 import { unavailableSentences } from "./menu-reasons.js";
 import { setTip } from "../tip.js";
+import { windowRoom } from "../window-room.js";
 
 /** The kit's gap between tabs (`.kit-tabs`, --space-1) and between the row's parts. */
 const GAP = 4;
@@ -180,19 +181,19 @@ export function floatMenu({ button, label, className = "", lines, sub = false, o
   }
   document.body.append(menu);
   if (note) menu.after(note);
-  // Placed under its button (or beside its row, for the second menu),
-  // inside the window, scrolling inside itself where it is taller.
+  // Placed under its button (or beside its row, for the second menu), inside
+  // the window and under the header, scrolling inside itself where it is taller.
   const at = button.getBoundingClientRect();
-  const view = { width: document.documentElement.clientWidth || window.innerWidth, height: window.innerHeight };
+  const view = { width: document.documentElement.clientWidth || window.innerWidth, height: window.innerHeight, top: windowRoom().top };
   if (sub) {
     const parent = button.closest(".desk-tabmenu")?.getBoundingClientRect() ?? at;
     const w = menu.offsetWidth;
     const right = parent.right + 2;
     const left = right + w + 8 <= view.width ? right : Math.max(8, parent.left - 2 - w);
-    // Taller than the window, it stops 8px from each edge (E179).
-    const room = Math.max(0, view.height - 16);
+    // Taller than its room, it stops 8px from each edge (E179).
+    const room = Math.max(0, view.height - view.top - 16);
     if (menu.offsetHeight > room) menu.style.maxHeight = `${room}px`;
-    const top = Math.max(8, Math.min(at.top - 4, view.height - Math.min(menu.offsetHeight, room) - 8));
+    const top = Math.max(view.top + 8, Math.min(at.top - 4, view.height - Math.min(menu.offsetHeight, room) - 8));
     Object.assign(menu.style, { left: `${left}px`, top: `${top}px` });
   } else {
     const left = align === "start" ? at.left : at.right - menu.offsetWidth;

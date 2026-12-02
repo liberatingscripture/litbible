@@ -71,14 +71,15 @@ export async function openManageLabels({ store, ctx, trigger = null, announce = 
   let unsubscribe = () => {};
 
   // Under what opened it and as tall as the room there, its labels scrolling
-  // inside it; from the window's top where that room is little.
-  const place = (win) => {
+  // inside it; from the header's foot where that room is little.
+  const place = (win, room) => {
     const at = trigger?.isConnected ? trigger.getBoundingClientRect() : null;
     const left = at ? at.left : innerWidth - WIDTH - 16;
-    const top = at && innerHeight - at.bottom - 2 * GAP >= MIN_HEIGHT ? at.bottom + GAP : 16;
+    const under = at && room.bottom - at.bottom - 2 * GAP >= MIN_HEIGHT ? at.bottom + GAP : 0;
+    const top = Math.max(room.top + GAP, under || room.top + 2 * GAP);
     win.style.left = `${Math.max(GAP, Math.min(left, innerWidth - WIDTH - GAP))}px`;
     win.style.top = `${top}px`;
-    win.style.maxHeight = `${innerHeight - top - GAP}px`;
+    win.style.setProperty("--window-most", `${room.bottom - top - GAP}px`);
   };
 
   const win = createFloatWindow({

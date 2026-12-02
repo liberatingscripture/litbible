@@ -102,7 +102,7 @@ test("it opens as a Notebook window named Manage labels, with the new words, the
 });
 
 test("it is never taller than the room it has, so many labels scroll inside it", async () => {
-  const tallest = () => document.querySelector(".desk-manage-labels").style.maxHeight;
+  const tallest = () => document.querySelector(".desk-manage-labels").style.getPropertyValue("--window-most");
   await openWindow({ at: { left: 100, right: 260, top: 264, bottom: 300, width: 160, height: 36 } });
   assert.equal(tallest(), `${window.innerHeight - 308 - 8}px`, "the room under what opened it");
   const low = window.innerHeight - 100;

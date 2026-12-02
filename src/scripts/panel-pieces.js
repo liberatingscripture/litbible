@@ -17,6 +17,7 @@ import { closePanel, currentPanel, panelMaxWidth } from "./lit-panel.js";
 import { panelRoom } from "./desk-frame.js";
 import { iconNode } from "../lib/icons.mjs";
 import { TOP_ACTIONS, ROW_ACTIONS } from "../lib/verse-actions.mjs";
+import { windowRoom } from "./window-room.js";
 
 // The kind of pointer that last pressed the page: "mouse", "touch" or "pen".
 // Both panels take their layout from it, not from the screen width: a finger
@@ -381,22 +382,22 @@ const MIN_SCROLLING_HEIGHT = 220;
 export function placeBesideTouchSelection(rect) {
   return (el) => {
     // Clear of the Notebook, on a touchscreen computer with the desk on (BA28).
-    const room = panelRoom();
-    el.style.maxWidth = room - 2 * PANEL_EDGE + "px";
+    const across = panelRoom();
+    const room = windowRoom();
+    el.style.maxWidth = across - 2 * PANEL_EDGE + "px";
     const width = el.offsetWidth;
     const height = el.offsetHeight;
-    const viewH = window.innerHeight;
     const bubbleAbove = rect.top >= OS_BUBBLE_CLEARANCE;
 
     const below = rect.bottom + HANDLE_CLEARANCE + (bubbleAbove ? 0 : OS_BUBBLE_CLEARANCE);
     const above = rect.top - height - PANEL_EDGE - (bubbleAbove ? OS_BUBBLE_CLEARANCE : 0);
     let top;
-    if (below + height <= viewH - PANEL_EDGE) top = below;
-    else if (above >= PANEL_EDGE) top = above;
-    else top = viewH - height - PANEL_EDGE;
+    if (below + height <= room.bottom - PANEL_EDGE) top = below;
+    else if (above >= room.top + PANEL_EDGE) top = above;
+    else top = room.bottom - height - PANEL_EDGE;
 
     let left = rect.left + rect.width / 2 - width / 2;
-    left = Math.max(PANEL_EDGE, Math.min(left, room - width - PANEL_EDGE));
+    left = Math.max(PANEL_EDGE, Math.min(left, across - width - PANEL_EDGE));
     return { left: window.scrollX + left, top: window.scrollY + top };
   };
 }
@@ -411,13 +412,15 @@ export function placeBesideTouchSelection(rect) {
  */
 export function placeClearOfSelection(rect) {
   return (el) => {
-    const room = panelRoom();
-    el.style.maxWidth = Math.min(panelMaxWidth(el), room - 2 * PANEL_EDGE) + "px";
+    const across = panelRoom();
+    const room = windowRoom();
+    el.style.maxWidth = Math.min(panelMaxWidth(el), across - 2 * PANEL_EDGE) + "px";
     const width = el.offsetWidth;
     const height = el.offsetHeight;
     const gap = 8;
-    const maxLeft = room - width - PANEL_EDGE;
-    const maxTop = window.innerHeight - height - PANEL_EDGE;
+    const maxLeft = across - width - PANEL_EDGE;
+    const minTop = room.top + PANEL_EDGE;
+    const maxTop = room.bottom - height - PANEL_EDGE;
     const midLeft = rect.left + rect.width / 2 - width / 2;
     const midTop = rect.top + rect.height / 2 - height / 2;
     const candidates = [
@@ -428,7 +431,7 @@ export function placeClearOfSelection(rect) {
     ];
     const clamp = (c) => ({
       left: Math.max(PANEL_EDGE, Math.min(c.left, maxLeft)),
-      top: Math.max(PANEL_EDGE, Math.min(c.top, maxTop)),
+      top: Math.max(minTop, Math.min(c.top, maxTop)),
     });
     const overlap = (c) =>
       Math.max(0, Math.min(c.left + width, rect.right) - Math.max(c.left, rect.left)) *
@@ -445,8 +448,8 @@ export function placeClearOfSelection(rect) {
 
     // Nowhere fits whole (the Study Desk's rows make the panel tall): take the
     // roomier strip above or below the selection and let the panel scroll in it.
-    const above = rect.top - gap - PANEL_EDGE;
-    const below = window.innerHeight - rect.bottom - gap - PANEL_EDGE;
+    const above = rect.top - gap - minTop;
+    const below = room.bottom - rect.bottom - gap - PANEL_EDGE;
     const strip = Math.max(above, below);
     if (strip >= MIN_SCROLLING_HEIGHT) {
       el.style.maxHeight = strip + "px";

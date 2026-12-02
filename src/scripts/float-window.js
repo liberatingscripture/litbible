@@ -18,8 +18,14 @@
 // can still move a window off the text it covers. Dragging by the header,
 // grip included, works as before.
 //
-// The caller places it (`place`, called again on scroll and resize until the
-// reader drags it), fills `body`, and hears how it closed through
+// It stays on the screen and off the header (window-room.js; BVJ, 2026-12-02):
+// wherever it is put or dragged, it lies between the header and the window's
+// foot; one that grows past the foot moves up, and past the room's height it
+// scrolls inside itself (`--window-room`, global.css).
+//
+// The caller places it (`place`, called again on scroll and resize, and as the
+// header goes and comes back, until the reader drags it), fills `body`, and
+// hears how it closed through
 // `onClose(reason)`: "close" (the × or Escape) or whatever reason the
 // caller passes to `close`. `onMoved({ left, top })` hears where a drag left
 // it, for a caller that remembers the place.
@@ -30,6 +36,7 @@
 // pages use it too.
 
 import { iconNode } from "../lib/icons.mjs";
+import { watchRoom, windowRoom } from "./window-room.js";
 
 const EDGE = 8;
 // A press that moves less than this is a click, not a drag.
@@ -41,11 +48,13 @@ let seq = 0;
 /**
  * @param {{ heading: string, title: string, className?: string,
  *   attrs?: Record<string, string>,
- *   place: (el: HTMLElement) => void,
+ *   place: (el: HTMLElement, room: ReturnType<typeof windowRoom>) => void,
  *   onClose?: (reason: string) => void,
  *   onMoved?: (at: { left: number, top: number }) => void }} options
  *   `heading` is the small label in the header ("Notebook tour"); `title` is
- *   the window's name, its first line, which takes focus.
+ *   the window's name, its first line, which takes focus. `place` sets the
+ *   window's left and top, and may cap its height below the room's with
+ *   `--window-most`.
  */
 export function createFloatWindow({ heading, title, className = "", attrs = {}, place, onClose = () => {}, onMoved = () => {} }) {
   const id = `floatWindow${++seq}`;
@@ -87,20 +96,28 @@ export function createFloatWindow({ heading, title, className = "", attrs = {}, 
   let dragged = false;
   // The drag in progress, if any: close() ends it without reporting a move.
   let endDrag = null;
+  let stopWatching = () => {};
 
-  function clamp() {
+  function clamp(room = windowRoom()) {
     const r = el.getBoundingClientRect();
     const left = Math.min(Math.max(EDGE, r.left), Math.max(EDGE, innerWidth - r.width - EDGE));
-    const top = Math.min(Math.max(EDGE, r.top), Math.max(EDGE, innerHeight - r.height - EDGE));
+    const top = Math.max(room.top + EDGE, Math.min(r.top, room.bottom - r.height - EDGE));
     el.style.left = `${left}px`;
     el.style.top = `${top}px`;
   }
 
   function reposition() {
     if (!open) return;
-    if (!dragged) place(el);
-    clamp();
+    const room = windowRoom();
+    // First, since it caps the height the rest is worked out from.
+    el.style.setProperty("--window-room", `${Math.max(0, room.height - 2 * EDGE)}px`);
+    if (!dragged) place(el, room);
+    clamp(room);
   }
+
+  // One that grows while it is open (a list read from the notebook, a warning
+  // under a field) moves up by what runs past the window's foot.
+  const sizes = typeof ResizeObserver === "function" ? new ResizeObserver(() => open && clamp()) : null;
 
   // A drag that ended on the grip mustn't also count as its click.
   let suppressClick = false;
@@ -189,6 +206,8 @@ export function createFloatWindow({ heading, title, className = "", attrs = {}, 
     reposition();
     addEventListener("resize", reposition);
     addEventListener("scroll", reposition, { passive: true });
+    stopWatching = watchRoom(reposition);
+    sizes?.observe(el);
     if (focus) titleEl.focus({ preventScroll: true });
   }
 
@@ -198,6 +217,8 @@ export function createFloatWindow({ heading, title, className = "", attrs = {}, 
     if (endDrag) endDrag(null, false);
     removeEventListener("resize", reposition);
     removeEventListener("scroll", reposition);
+    stopWatching();
+    sizes?.disconnect();
     el.remove();
     onClose(reason);
   }

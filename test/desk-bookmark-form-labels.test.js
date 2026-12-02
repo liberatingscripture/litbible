@@ -102,22 +102,45 @@ const barText = () => document.querySelector(".desk-undo__text")?.textContent ??
 const barLink = () => document.querySelector(".desk-undo__link")?.textContent ?? "";
 const closed = (panel) => () => !panel.isConnected;
 
-test("the labels, which come once the window is placed, leave its foot in the browser's window", async () => {
-  trigger = document.createElement("button");
-  document.body.append(trigger);
-  trigger.getBoundingClientRect = () => ({ left: 100, right: 160, top: 400, bottom: 414, width: 60, height: 14, x: 100, y: 400 });
-  const panel = openBookmarkForm({ trigger, store, ctx, record: await fresh(marked.id) });
-  assert.equal(panel.style.top, "422px", "under what opened it");
-  panel.getBoundingClientRect = () => {
-    const top = parseFloat(panel.style.top);
-    return { top, bottom: top + 500, left: 0, right: 420, width: 420, height: 500, x: 0, y: top };
+// BVJ, 2026-12-02: "The edit bookmark dialogue expanded below the edge of the
+// screen when I added a label. It shouldn't be able to move or expand itself
+// off the screen." lit-panel.js watches its size; happy-dom has none, so the
+// test sets its height and tells the watcher, a stand-in.
+test("the window's foot stays on the screen as its labels come, and as one is added", async () => {
+  const watchers = [];
+  const real = globalThis.ResizeObserver;
+  globalThis.ResizeObserver = class {
+    constructor(fn) {
+      watchers.push(fn);
+    }
+    observe() {}
+    disconnect() {}
   };
-  await until(() => !panel.querySelector(".desk-bookmark-form__labels").hidden, "the labels, once read");
-  assert.equal(panel.style.top, `${innerHeight - 512}px`);
-  const at = panel.style.top;
-  await aCollection("Seasons");
-  for (const box of labelBoxes(panel)) tick(box, true);
-  assert.equal(panel.style.top, at, "a press in it moves nothing out from under the pointer");
+  try {
+    trigger = document.createElement("button");
+    document.body.append(trigger);
+    trigger.getBoundingClientRect = () => ({ left: 100, right: 160, top: 400, bottom: 414, width: 60, height: 14, x: 100, y: 400 });
+    const panel = openBookmarkForm({ trigger, store, ctx, record: await fresh(marked.id) });
+    assert.equal(panel.style.top, "422px", "under what opened it");
+    let height = 300;
+    Object.defineProperty(panel, "offsetHeight", { get: () => height });
+    const tall = (px) => {
+      height = px;
+      for (const fn of watchers) fn([]);
+    };
+    await until(() => !panel.querySelector(".desk-bookmark-form__labels").hidden, "the labels, once read");
+    tall(500);
+    assert.equal(panel.style.top, `${innerHeight - 512}px`, "the labels, read once it was placed");
+    addLabel(panel, "Easter");
+    await until(() => labelBoxes(panel).length === 3, "the label added");
+    tall(560);
+    assert.equal(panel.style.top, `${innerHeight - 572}px`, "and the reader's own press");
+    tall(innerHeight + 200);
+    assert.equal(panel.style.top, "12px", "as far as the window's top, where it scrolls inside itself");
+    assert.equal(panel.style.getPropertyValue("--window-room"), `${innerHeight - 24}px`);
+  } finally {
+    globalThis.ResizeObserver = real;
+  }
 });
 
 test("the window lists the labels, ticked where the bookmark has them, and a group for each one ticked; Cancel writes nothing", async () => {

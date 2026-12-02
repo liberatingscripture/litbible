@@ -49,6 +49,7 @@ import { makeDraggable, pinToScreen } from "./panel-drag.js";
 import { openFootnote } from "./margin-footnote.js";
 import { iconNode } from "../lib/icons.mjs";
 import { COPY_CHOICES, PARTS_LABEL, labelOf, panelShift } from "../lib/verse-actions.mjs";
+import { windowRoom } from "./window-room.js";
 import {
   PANEL_EDGE,
   copyButton,
@@ -662,6 +663,7 @@ function panelActions(panel, { touch, ref, url, copies, shareText, image, parts 
         after: panel.getBoundingClientRect(),
         trigger: trigger(),
         viewport: window.innerHeight,
+        ceiling: windowRoom().top,
         edge: PANEL_EDGE,
         moved: moved(),
       });

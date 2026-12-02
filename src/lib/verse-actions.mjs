@@ -92,25 +92,27 @@ export function actionOf(key) {
  * clear, and goes below that text where it no longer fits above (as
  * `showPanel` would place it); any other, and one the reader has moved
  * (`moved`), stays put, moved up only as far as the window's foot needs.
- * Either way its top stays `edge` inside the window. Window coordinates.
+ * Either way its top stays `edge` under `ceiling`, the header's foot or the
+ * window's own top (`windowRoom`'s top, window-room.js). Window coordinates.
  *
  * @param {{ before: { top: number, bottom: number }, after: { top: number, bottom: number },
  *   trigger: { top: number, bottom: number } | null, viewport: number,
- *   edge?: number, gap?: number, moved?: boolean }} m
+ *   ceiling?: number, edge?: number, gap?: number, moved?: boolean }} m
  * @returns {number}
  */
-export function panelShift({ before, after, trigger, viewport, edge = 12, gap = 8, moved = false }) {
+export function panelShift({ before, after, trigger, viewport, ceiling = 0, edge = 12, gap = 8, moved = false }) {
+  const highest = ceiling + edge;
   const height = after.bottom - after.top;
   const change = height - (before.bottom - before.top);
   let dy = 0;
   if (!moved && trigger && before.bottom <= trigger.top + 1) {
-    if (after.top - change >= edge) dy = -change;
+    if (after.top - change >= highest) dy = -change;
     else if (trigger.bottom + gap + height <= viewport - edge) dy = trigger.bottom + gap - after.top;
-    else dy = edge - after.top;
+    else dy = highest - after.top;
   } else {
     const over = after.bottom - (viewport - edge);
     if (over > 0) dy = -over;
   }
-  if (after.top + dy < edge) dy = edge - after.top;
+  if (after.top + dy < highest) dy = highest - after.top;
   return Math.round(dy);
 }

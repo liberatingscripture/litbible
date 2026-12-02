@@ -25,12 +25,12 @@
    the source-text notice: the lines between the panes meet its hairline at
    right angles (BVJ, 2026-11-29, of the Read page and Study: "just the
    background separated by lines that intersect at right angles"). Over the
-   panes and under Study's windows, menus, and tour (950 and up), as the
-   Read page's place line is (header.css). */
+   panes and everything that opens on them, as the Read page's place line
+   is, so no window covers it (header.css; BVJ, 2026-12-02). */
 .desk-titlerow {
   position: sticky;
   top: 0;
-  z-index: 930;
+  z-index: 1120;
   margin: 0 calc(-1 * var(--space-4));
   border-bottom: 0;
   background: var(--color-page);

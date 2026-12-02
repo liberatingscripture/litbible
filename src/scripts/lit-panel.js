@@ -12,6 +12,10 @@
 // frame (audit C12). A click inside it doesn't close a floating panel, and a
 // floating panel is placed clear of it.
 //
+// A panel opens between the header and the window's foot, and nothing that
+// happens to it there puts it off the screen or over the header: not its own
+// growth, not a resized window, not a drag (window-room.js; BVJ, 2026-12-02).
+//
 // On a phone (under 700px, PHONE_QUERY) a panel a finger opened is a sheet at
 // the thumb, as every sheet is (bottom-sheet.js; PH-21, MO-04): it rises at
 // the Large speed while the page dims behind it, a finger drags it down by
@@ -22,10 +26,11 @@
 import { inDock, panelRoom, shiftClearOfDock } from "./desk-frame.js";
 import { PHONE_QUERY } from "../lib/phone-bars.mjs";
 import { dimPage, dragSheet, holdBars, sheetHandle, undimPage } from "./bottom-sheet.js";
+import { watchRoom, windowRoom } from "./window-room.js";
 
 let openPanel = null;
 
-/** The room a panel keeps from the window's edges, as showPanel's clamp does. */
+/** What a panel keeps from the window's edges and the header's foot. */
 const PANEL_MARGIN = 12;
 
 /**
@@ -56,43 +61,72 @@ export function keepClearOfDock() {
   if (by) el.style.left = `${(parseFloat(el.style.left) || 0) - by}px`;
 }
 
-/**
- * Keep a panel pinned to the screen inside the window as it grows. A panel is
- * measured when it is placed, and the Study Desk adds rows to the verse menu
- * once it has read the notebook ("Remove highlight", a verse's bookmarks), so
- * a menu that just fitted below its verse ran past the window's foot, and a
- * pinned panel can't be scrolled to (the Study Desk tour's "Adding to a
- * collection" card found its row cut off there; BVJ, 2026-11-19). It moves up
- * by what runs over, never above the top margin; past the window's height its
- * own max-height scrolls it. A panel that scrolls with the page, a bottom
- * sheet, and one being dragged are left alone. Returns the observer, or null.
- */
-function keepInWindow(el) {
-  if (typeof ResizeObserver !== "function") return null;
-  const observer = new ResizeObserver(() => {
-    if (!el.isConnected) return observer.disconnect();
-    if (!el.classList.contains("lit-panel--pinned") || el.classList.contains("lit-panel--dragging")) return;
-    const r = el.getBoundingClientRect();
-    const over = r.bottom - (window.innerHeight - PANEL_MARGIN);
-    if (over > 0) el.style.top = `${Math.max(PANEL_MARGIN, r.top - over)}px`;
-  });
-  observer.observe(el);
-  return observer;
+/** The panel's top in the window. Its own place, not what is drawn: one still rising to it is 4px short. */
+const topOf = (el) => (parseFloat(el.style.top) || 0) - (el.classList.contains("lit-panel--pinned") ? 0 : window.scrollY);
+
+/** A top, in window px, that keeps a panel `height` tall in the room: under the header, and its foot in the window if both can be. */
+const inRoom = (top, height, room) =>
+  Math.max(room.top + PANEL_MARGIN, Math.min(top, room.bottom - PANEL_MARGIN - height));
+
+/** How tall a panel may be, for its stylesheet (`--window-room`); past that, it scrolls inside itself. */
+function sayRoom(el, room) {
+  el.style.setProperty("--window-room", `${Math.max(0, room.height - 2 * PANEL_MARGIN)}px`);
 }
 
 /**
- * Bring the open panel's foot back into the window once what it waited for has
- * come (a bookmark form's labels, read from the notebook after the panel was
- * measured and placed): up by what runs over, never above the top margin.
- * What opened the panel calls it once, before the reader has pressed anything
- * there; what their own press adds grows in place, since moving it would take
- * the control from under the pointer. A pinned panel is keepInWindow's.
+ * Keep the open panel on the screen and off the header (BVJ, 2026-12-02:
+ * "It shouldn't be able to move or expand itself off the screen. ... They
+ * also shouldn't be able to cover the header."). A panel is measured when it
+ * is placed, and then grows: the Study Desk adds rows to the verse menu once
+ * it has read the notebook, and a label added to a bookmark's form makes it
+ * taller. One that has grown moves up by what runs past the window's foot,
+ * never above the room's top; past the room's height it scrolls inside
+ * itself. A smaller window brings it back the same way. One pinned to the
+ * screen also goes down as the header comes back, while one that scrolls
+ * with the page is the reader's to scroll: it goes under the header with the
+ * words around it, and past the window's foot. One being dragged is under
+ * the reader's hand (panel-drag.js keeps it in). Returns what stops it.
  */
-export function keepFootInWindow(el) {
-  if (openPanel?.el !== el || el.classList.contains("lit-panel--pinned") || el.classList.contains("lit-panel--sheet")) return;
-  const r = el.getBoundingClientRect();
-  const by = Math.min(r.bottom - (window.innerHeight - PANEL_MARGIN), r.top - PANEL_MARGIN);
-  if (by > 0) el.style.top = `${(parseFloat(el.style.top) || 0) - by}px`;
+function keepInRoom(el) {
+  const pinned = () => el.classList.contains("lit-panel--pinned");
+  let tall = el.offsetHeight;
+  let last = windowRoom();
+
+  function fit(room) {
+    if (!el.isConnected || el.classList.contains("lit-panel--dragging")) return;
+    const top = topOf(el);
+    const height = el.offsetHeight;
+    if (!pinned() && (top < room.top + PANEL_MARGIN || top >= room.bottom)) return; // scrolled there
+    const by = inRoom(top, height, room) - top;
+    if (by && (pinned() || by < 0)) el.style.top = `${(parseFloat(el.style.top) || 0) + by}px`;
+  }
+
+  const sizes =
+    typeof ResizeObserver === "function"
+      ? new ResizeObserver(() => {
+          const was = tall;
+          tall = el.offsetHeight;
+          if (tall > was) fit(windowRoom());
+        })
+      : null;
+  sizes?.observe(el);
+  const stop = watchRoom((room) => {
+    const resized = room.bottom !== last.bottom;
+    last = room;
+    sayRoom(el, room);
+    if (pinned() || resized) fit(room);
+  });
+  return () => {
+    sizes?.disconnect();
+    stop();
+  };
+}
+
+/** Keep a phone's sheet below the bar at the window's top, which `holdBars` has just brought back. */
+function keepBelowBar(el) {
+  const say = ({ top }) => el.style.setProperty("--window-top", `${top}px`);
+  say(windowRoom());
+  return watchRoom(say);
 }
 
 /**
@@ -119,9 +153,9 @@ export function holdPanel() {
 export function closePanel({ force = false } = {}) {
   if (!openPanel) return true;
   if (!force && holdPanel()) return false;
-  const { el, restoreFocus, onClose, sizeWatch } = openPanel;
+  const { el, restoreFocus, onClose, stopWatching } = openPanel;
   openPanel = null;
-  sizeWatch?.disconnect();
+  stopWatching?.();
   el.remove();
   const sheet = el.classList.contains("lit-panel--sheet");
   if (sheet) {
@@ -196,8 +230,9 @@ export function panelMaxWidth(el) {
  * small screens). Returns the panel element. The trigger only needs
  * getBoundingClientRect, so a selection can stand in for an element. `place`
  * overrides both layouts: it gets the attached panel and returns its
- * document-relative {left, top}. `sheet: false` keeps a small screen on the
- * floating layout, for a panel a mouse opened.
+ * document-relative {left, top}, which is then kept in the room. `sheet:
+ * false` keeps a small screen on the floating layout, for a panel a mouse
+ * opened.
  *
  * A panel opened from text that scrolls inside its own box (a LIT pane on
  * /desk, marked `[data-panels-pin]`) is pinned to the screen where it opens,
@@ -214,12 +249,14 @@ export function showPanel(trigger, el, { restoreFocus = null, onClose = null, ex
   // handed back unattached (its callers only measure and fill it).
   if (!closePanel()) return el;
   el.classList.add("lit-panel");
+  const room = windowRoom();
+  sayRoom(el, room);
 
   if (place) {
     document.body.appendChild(el);
     const { left, top } = place(el);
     el.style.left = left + "px";
-    el.style.top = top + "px";
+    el.style.top = `${window.scrollY + inRoom(top - window.scrollY, el.offsetHeight, room)}px`;
   } else if (sheet && isSmallScreen()) {
     el.classList.add("lit-panel--sheet");
     // One taking another's place (a range extended, another letter) is up
@@ -244,36 +281,32 @@ export function showPanel(trigger, el, { restoreFocus = null, onClose = null, ex
   } else {
     document.body.appendChild(el);
     const rect = trigger.getBoundingClientRect();
-    const room = panelRoom();
-    const panelWidth = Math.min(panelMaxWidth(el), room - 24);
+    const across = panelRoom();
+    const panelWidth = Math.min(panelMaxWidth(el), across - 2 * PANEL_MARGIN);
     el.style.maxWidth = panelWidth + "px";
     const width = el.offsetWidth;
     let left = window.scrollX + rect.left + rect.width / 2 - width / 2;
-    left = Math.max(window.scrollX + 12, Math.min(left, window.scrollX + room - width - 12));
+    left = Math.max(window.scrollX + PANEL_MARGIN, Math.min(left, window.scrollX + across - width - PANEL_MARGIN));
     const height = el.offsetHeight;
-    const fitsAbove = rect.top > height + 16;
-    const fitsBelow = rect.bottom + height + 16 <= window.innerHeight;
+    const fitsAbove = rect.top > room.top + height + 16;
+    const fitsBelow = rect.bottom + height + 16 <= room.bottom;
     let top;
     const above = preferAbove ? fitsAbove : !fitsBelow && fitsAbove;
     if (above) {
       // Above the trigger (the verse menu prefers this so the text that
       // follows — where the user taps to extend a selection — stays clear)
-      top = window.scrollY + rect.top - height - 8;
+      top = rect.top - height - 8;
     } else {
-      top = window.scrollY + rect.bottom + 8;
+      top = rect.bottom + 8;
     }
     // Which side it opened on, so it can rise toward its trigger, and
     // whether it rises at all (global.css, .lit-panel--rise; Q194).
     el.classList.toggle("lit-panel--above", above);
     el.classList.toggle("lit-panel--rise", !replacing);
-    // Final clamp: keep the panel fully inside the viewport even when
-    // neither side has room (e.g. very long footnotes)
-    top = Math.max(
-      window.scrollY + 12,
-      Math.min(top, window.scrollY + window.innerHeight - height - 12)
-    );
+    // Final clamp: keep the panel between the header and the window's foot
+    // even when neither side has room (e.g. very long footnotes)
     el.style.left = left + "px";
-    el.style.top = top + "px";
+    el.style.top = `${window.scrollY + inRoom(top, height, room)}px`;
   }
 
   const pin = pinned || (trigger instanceof Node && trigger.parentElement?.closest("[data-panels-pin]"));
@@ -305,7 +338,7 @@ export function showPanel(trigger, el, { restoreFocus = null, onClose = null, ex
   });
 
   // Pinned here or after this (a finger's menu, one dragged), so watched either way.
-  const sizeWatch = el.classList.contains("lit-panel--sheet") ? null : keepInWindow(el);
-  openPanel = { el, trigger, restoreFocus, onClose, sizeWatch, ...extra };
+  const stopWatching = el.classList.contains("lit-panel--sheet") ? keepBelowBar(el) : keepInRoom(el);
+  openPanel = { el, trigger, restoreFocus, onClose, stopWatching, ...extra };
   return el;
 }
