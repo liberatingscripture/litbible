@@ -1023,6 +1023,39 @@ test("dragging the panes' lines never moves Search: it keeps the column the page
   }
 });
 
+test("where a column wider than 660 gives way for the Notebook, Search stands over its end as the page draws it (Q146)", async () => {
+  const root = document.documentElement;
+  const restore = windowOf(1280);
+  try {
+    const { setColumn } = columnPage();
+    // OpenDyslexic at Extra large: its 45 characters, 901px, leave the
+    // Notebook no room in a 1280px window, so the column gives way.
+    const size = (21.28 * 23) / 18;
+    $(".scripture-main").style.fontSize = `${size}px`;
+    root.setAttribute("data-font", "dyslexic");
+    const { EDGE, FIRST_PAINT, GAP, firstPaint } = await import("../src/lib/desk-margin.mjs");
+    const ch = FIRST_PAINT.ch.dyslexic * size;
+    const char = FIRST_PAINT.char.dyslexic * size;
+    const { widths } = firstPaint({ viewport: 1265, windowWidth: 1280, ch, char });
+    assert.ok(widths, "it gives way there");
+    // The column as margin.js draws it: GAP before the Notebook, which is
+    // EDGE from the window's edge; stamped as widths are.
+    const right = 1265 - EDGE - widths.width - GAP;
+    const width = widths.measure * ch + FIRST_PAINT.pad;
+    setColumn(right - width, width);
+    root.setAttribute("data-desk", "on");
+    root.setAttribute("data-desk-expanded", "");
+    root.setAttribute("data-desk-widths", "");
+    stop = startLine({ doc: document, win: window });
+    await settle();
+    assert.equal(searchOver(), true);
+    assert.equal(searchX(), `${Math.round(right - FIRST_PAINT.pad / 2 + 8 - 90)}px`);
+  } finally {
+    for (const a of ["data-font", "data-desk", "data-desk-expanded", "data-desk-widths"]) root.removeAttribute(a);
+    restore();
+  }
+});
+
 test("an introduction's column is measured, since only a chapter's widths drag", () => {
   const root = document.documentElement;
   try {

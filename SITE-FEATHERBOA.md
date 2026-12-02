@@ -1025,7 +1025,15 @@ widths" to All settings. Decided (“Keep dragging”):
   every page starts.
 - **The text column drags only within 45 to 75 characters a line**, the
   range proposal 4 cites, so lines can be shorter or a little longer but
-  never too long to read well.
+  never too long to read well. **Amended** (BVJ, 2026-12-01; Q146: “I’m ok
+  keeping it as long as we have a fix that doesn’t involve characters
+  floating out of bounds.”): Extra large stays in OpenDyslexic, whose 45
+  characters are wider than 660 (901 pixels at Extra large). Where the
+  Notebook can't sit beside them, the column gives way toward 660 rather
+  than the Notebook floating over the ends of the lines, so a line there
+  holds fewer than 45 (about 42 at Extra large in a 1280-pixel window), and
+  OpenDyslexic keeps the Notebook beside the text wherever the default face
+  does.
 - **"Reset widths" leaves the tray and goes nowhere.** Each line's own menu
   is the local reset BVJ asked for, and the widths are kept only for the
   visit anyway.

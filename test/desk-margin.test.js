@@ -14,7 +14,8 @@ import { readFileSync } from "node:fs";
 
 import {
   EDGE, FIRST_PAINT, GAP, MAX_MEASURE, MAX_WIDTH, MIN_MEASURE, MIN_WIDTH, TAB_EDGE, TAB_GAP, TAB_WIDTH,
-  dragFloatEdge, dragNotebookEdge, dragTextEdge, firstPaint, floatBounds, floatWidth, nextCollapsed, placeFloating, placeInMargin,
+  chapterUnits, dragFloatEdge, dragNotebookEdge, dragTextEdge, firstPaint, floatBounds, floatWidth, giveWay, nextCollapsed,
+  openingWidth, placeFloating, placeInMargin,
   placeWithWidths, widestMeasure, widthsFromLayout,
   KEEP_LEFT, TEXT_HANDLE,
   CHAR, LINE_CHARS, MEASURE_RANGES, measureChars, measureRange, openingColumn,
@@ -329,13 +330,15 @@ test("openingColumn: from an 1100px window the quiet side gives way and the marg
   // characters at Large (784px) and Extra large (901px) start 54px in, the
   // margin taking what's left; a tablet's window has no such floor, its
   // column centered. The Read page's panes keep more (KEEP_LEFT), so there
-  // the Notebook floats.
+  // the column gives way toward 660 for the Notebook beside it (Q146).
   const dys = (size) => CHAR.dyslexic * FIRST_PAINT.scale[size] * FIRST_PAINT.body * 16;
   for (const size of ["lg", "xl"]) {
     const wide = openingColumn({ viewport: 1085, windowWidth: 1100, char: dys(size) });
     assert.equal(wide.left, FIRST_PAINT.keepLeft, size);
     const ch = FIRST_PAINT.ch.dyslexic * FIRST_PAINT.scale[size] * FIRST_PAINT.body * 16;
-    assert.equal(firstPaint({ viewport: 1085, windowWidth: 1100, ch, char: dys(size) }).panes, false, size);
+    const fp = firstPaint({ viewport: 1085, windowWidth: 1100, ch, char: dys(size) });
+    assert.equal(fp.panes, true, size);
+    assert.equal(fp.widths.width, MIN_WIDTH, size);
   }
   near(openingColumn({ viewport: 1084, windowWidth: 1099, char: dys("xl") }).left, (1084 - 901 - FIRST_PAINT.pad) / 2, 1);
 });
@@ -753,7 +756,10 @@ test("BS-15: firstPaint stamps the open notebook expanded in every window, and p
       const at = placeInMargin({ ...opening(viewport, char, 0, windowWidth), keepLeft: KEEP_LEFT });
       const fp = firstPaint({ viewport, windowWidth, ch, char });
       assert.equal(fp.expanded, true, `${ch} ${viewport}`);
-      assert.equal(fp.widths, null);
+      // No widths, save a column given way toward 660 where the margin can't
+      // hold the Notebook (Q146).
+      const given = at.over ? giveWay({ viewport, ch, char }) : null;
+      assert.deepEqual(fp.widths, given && { measure: given.measure, width: given.width }, `${ch} ${viewport}`);
       // Where the margin can't hold it, the column stays where the page puts it.
       if (at.over) assert.equal(fp.shift, 0, `${ch} ${viewport}`);
     }
@@ -781,8 +787,16 @@ test("E137: firstPaint's move is the one placeInMargin makes, for every font, si
         if (at.over) {
           // It floats: still stamped expanded (BS-15), but no move, since the
           // tab's own (placeFloating) is another, smaller one, made by the
-          // first stage; and not the Read page's panes.
-          assert.deepEqual(fp, { expanded: true, panes: false, widths: null, shift: 0, center: null }, where);
+          // first stage; and not the Read page's panes. Save where the
+          // column opens wider than 660 and gives way toward it (Q146): the
+          // panes, placed as widths are, with no move.
+          const given = giveWay({ viewport, ch, char });
+          if (given) {
+            assert.deepEqual(fp.widths, { measure: given.measure, width: given.width }, where);
+            assert.equal(fp.panes, true, where);
+            assert.equal(fp.shift, 0, where);
+            near(fp.center, (given.columnLeft + given.columnRight) / 2, 1e-9);
+          } else assert.deepEqual(fp, { expanded: true, panes: false, widths: null, shift: 0, center: null }, where);
           continue;
         }
         assert.equal(fp.panes, true, where);
@@ -802,20 +816,21 @@ test("E137: firstPaint's move is the one placeInMargin makes, for every font, si
 test("E137: the moves at an 1100px, a 1200px, a 1280px and a 1440px window, in three faces, at Medium and Extra large", () => {
   // The column's font size in px at a text size, at the default root size.
   const px = (size) => FIRST_PAINT.scale[size] * FIRST_PAINT.body * 16;
-  // Each window less a 15px scrollbar. null: the notebook floats (BS-15: still
-  // stamped expanded, unmoved). Source Sans 3 and Atkinson keep the 660 column
-  // at both sizes, so they move alike: 16px wherever the column keeps the
-  // whole 320 margin (SZ-20), which leaves the panel 264 beside the column's
-  // padding, the gap and the edge, short of its 280 by that. OpenDyslexic's
-  // column is 45 of its characters, wider than 660, and wider again at Extra
-  // large.
+  // Each window less a 15px scrollbar. Source Sans 3 and Atkinson keep the
+  // 660 column at both sizes, so they move alike: 16px wherever the column
+  // keeps the whole 320 margin (SZ-20), which leaves the panel 264 beside the
+  // column's padding, the gap and the edge, short of its 280 by that.
+  // OpenDyslexic's column is 45 of its characters, wider than 660, and wider
+  // again at Extra large. "given": with no room to move, the column gives
+  // way toward 660 for the Notebook (Q146), placed as widths are; until then
+  // the Notebook floated over the ends of its lines.
   const cases = [
     ["Source Sans 3, Medium", "", "", [16, 16, 0, 0]],
     ["Source Sans 3, Extra large", "", "xl", [16, 16, 0, 0]],
     ["Atkinson, Medium", "atkinson", "", [16, 16, 0, 0]],
     ["Atkinson, Extra large", "atkinson", "xl", [16, 16, 0, 0]],
-    ["OpenDyslexic, Medium", "dyslexic", "", [null, 16, 6, 0]],
-    ["OpenDyslexic, Extra large", "dyslexic", "xl", [null, null, null, 16]],
+    ["OpenDyslexic, Medium", "dyslexic", "", ["given", 16, 6, 0]],
+    ["OpenDyslexic, Extra large", "dyslexic", "xl", ["given", "given", "given", 16]],
   ];
   for (const [name, font, size, moves] of cases) {
     const ch = FIRST_PAINT.ch[font] * px(size);
@@ -825,10 +840,14 @@ test("E137: the moves at an 1100px, a 1200px, a 1280px and a 1440px window, in t
       const fp = firstPaint({ viewport, windowWidth, ch, char });
       const where = `${name} ${viewport}`;
       assert.equal(fp.expanded, true, where);
-      if (moves[i] === null) {
+      if (moves[i] === "given") {
         assert.equal(placeInMargin({ ...opening(viewport, char, 0, windowWidth), keepLeft: KEEP_LEFT }).over, true, where);
+        assert.equal(fp.panes, true, where);
         assert.equal(fp.shift, 0, where);
-        assert.equal(fp.center, null, where);
+        assert.equal(fp.widths.width, MIN_WIDTH, where);
+        // Narrower than its 45 characters, and never under 660.
+        const text = fp.widths.measure * ch;
+        assert.ok(text < LINE_CHARS.min * char && text > 660 - ch / 10, where);
         return;
       }
       assert.equal(fp.shift, moves[i], where);
@@ -955,7 +974,7 @@ test("E81: the reader's widths leave keepLeft beside the column", () => {
   }
 });
 
-test("firstPaint keeps the widths placeWithWidths would apply, and none where they don't fit", () => {
+test("firstPaint keeps the widths placeWithWidths would apply, and places as if none were kept where they don't fit", () => {
   const kepts = [
     { measure: 48, width: 300 }, { measure: 60, width: 440 }, { measure: 72, width: 600 }, { measure: 36, width: 280 },
   ];
@@ -966,7 +985,7 @@ test("firstPaint keeps the widths placeWithWidths would apply, and none where th
         const fp = firstPaint({ viewport, ch, char: (ch * CHAR[""]) / FIRST_PAINT.ch[""], kept });
         const where = JSON.stringify({ ch, kept, viewport });
         if (lay.over) {
-          assert.equal(fp.widths, null, where);
+          // No widths, or the column's own give-way (Q146).
           assert.deepEqual(fp, firstPaint({ viewport, ch, char: (ch * CHAR[""]) / FIRST_PAINT.ch[""] }), where);
         } else {
           assert.equal(fp.expanded, true, where);
@@ -975,6 +994,88 @@ test("firstPaint keeps the widths placeWithWidths would apply, and none where th
       }
     }
   }
+});
+
+/* ── A column wider than 660 gives way for the Notebook (Q146) ─────── */
+
+// BVJ, 2026-12-01, keeping Extra large in OpenDyslexic “as long as we have a
+// fix that doesn't involve characters floating out of bounds”: where the
+// Notebook can't sit beside OpenDyslexic's 45 characters, the column gives
+// way toward 660 rather than the Notebook floating over the line ends.
+
+test("Q146: only a column that opens wider than 660 gives way: at the default root size, OpenDyslexic's from Medium", () => {
+  for (const { face, size, root, ch, char } of sized) {
+    const wider = openingWidth(char) > FIRST_PAINT.col.text;
+    const where = JSON.stringify({ face, size, root });
+    // At 16px Source Sans 3 and Atkinson open at 660 at every size, and
+    // OpenDyslexic's 45 characters are wider from Medium. A larger root
+    // size widens more (Atkinson's 45 at Extra large and 20px are 678px).
+    if (root === 16) assert.equal(wider, face === "dyslexic" && size !== "sm", where);
+    if (wider) continue;
+    for (let viewport = 600; viewport <= 1800; viewport += 5) assert.equal(giveWay({ viewport, ch, char }), null, `${where} ${viewport}`);
+  }
+});
+
+test("Q146: the column gives way only as far as the Notebook needs, never under 660, the Notebook at MIN_WIDTH", () => {
+  for (const { face, size, root, ch, char } of sized) {
+    if (!(openingWidth(char) > FIRST_PAINT.col.text)) continue;
+    for (let viewport = 900; viewport <= 1800; viewport += 1) {
+      const given = giveWay({ viewport, ch, char });
+      const where = JSON.stringify({ face, size, root, viewport });
+      // Where even 660 leaves the Notebook no room, it floats, as in the
+      // default face: under a 1082px page, its 280 and 660 with their
+      // padding, gap, edge and left pane.
+      const room = viewport - EDGE - GAP - KEEP_LEFT - FIRST_PAINT.pad - MIN_WIDTH;
+      if (room < 660 - 0.5) {
+        assert.equal(given, null, where);
+        continue;
+      }
+      // Where its 45 characters fit beside the Notebook nothing gives (and
+      // placeInMargin doesn't ask, since it moves the column instead).
+      if (room >= openingWidth(char)) {
+        near(given.measure * ch, openingWidth(char), ch / 10 + 1e-9, where);
+        continue;
+      }
+      assert.ok(given, where);
+      assert.equal(given.width, MIN_WIDTH, where);
+      near(given.measure * ch, room, ch / 10 + 1e-9, where);
+      assert.ok(given.measure * ch > 660 - ch / 10, where);
+      // Placed as widths are: the Notebook EDGE from the window's edge, the
+      // column GAP before it, the left pane kept.
+      assert.equal(given.panelLeft, viewport - EDGE - MIN_WIDTH, where);
+      assert.equal(given.columnRight, given.panelLeft - GAP, where);
+      assert.ok(given.columnLeft >= KEEP_LEFT - ch / 10, where);
+    }
+  }
+});
+
+test("Q146: OpenDyslexic keeps the panes from the same 1082px page as the default face, at every size", () => {
+  for (const size of ["", "lg", "xl"]) {
+    const { ch, char } = chapterUnits({ face: "dyslexic", size, rootPx: 16 });
+    for (const scrollbar of [0, 15]) {
+      const at = (viewport) => firstPaint({ viewport, windowWidth: viewport + scrollbar, ch, char });
+      assert.equal(at(1081).panes, false, `${size} ${scrollbar}`);
+      assert.equal(at(1082).panes, true, `${size} ${scrollbar}`);
+    }
+  }
+  // At Extra large in a 1280px window the text is about 42 of its characters,
+  // 843px, beside a 280px Notebook; in a 1440px one its 45, moved 16px.
+  const { ch, char } = chapterUnits({ face: "dyslexic", size: "xl", rootPx: 16 });
+  const at1280 = firstPaint({ viewport: 1265, windowWidth: 1280, ch, char });
+  assert.deepEqual(at1280.widths, { measure: 62, width: MIN_WIDTH });
+  assert.equal(Math.round(measureChars(62, "dyslexic")), 42);
+  const at1440 = firstPaint({ viewport: 1425, windowWidth: 1440, ch, char });
+  assert.deepEqual([at1440.widths, at1440.shift], [null, 16]);
+});
+
+test("Q146: chapterUnits multiplies as the pre-paint script does", () => {
+  for (const { face, size, root, ch, char } of sized) {
+    const units = chapterUnits({ face, size, rootPx: root });
+    assert.equal(units.ch, ch, JSON.stringify({ face, size, root }));
+    assert.equal(units.char, char, JSON.stringify({ face, size, root }));
+  }
+  // An unknown face or size is the default's, as the script reads it.
+  assert.deepEqual(chapterUnits({ face: "comic", size: "huge", rootPx: 16 }), chapterUnits({ rootPx: 16 }));
 });
 
 // FIRST_PAINT restates the stylesheets' numbers, since the pre-paint script

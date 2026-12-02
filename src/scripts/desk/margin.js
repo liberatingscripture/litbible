@@ -76,7 +76,11 @@
 // place everything instead: the notebook at the window's edge at the kept
 // width, the column (set by global.css from the same values) GAP before it,
 // nothing moved by a translate. Where they don't fit at all, the ordinary
-// placement takes over.
+// placement takes over. A chapter's column that opens wider than 660px
+// (OpenDyslexic's 45 characters) and leaves the Notebook no room is placed
+// the same way, given way toward 660 before the Notebook floats over its
+// lines (giveWay, desk-margin.mjs; BVJ, 2026-12-01, Q146), with nothing kept
+// and no line to drag, since its text is already under 45 characters.
 //
 // Floating and expanded, it would hide a link or a footnote reference that
 // keyboard focus reaches under it, and no scrolling brings that out (the
@@ -91,12 +95,14 @@ import {
   EDGE,
   KEEP_LEFT,
   MOVE_PROP,
+  chapterUnits,
+  giveWay,
   nextCollapsed,
   placeFloating,
   placeInMargin,
 } from "../../lib/desk-margin.mjs";
 import { READING_SURFACES, readingSurface } from "../desk-frame.js";
-import { WIDTHS_EVENT, createWidths, keptFloatWidth } from "./widths.js";
+import { WIDTHS_EVENT, applyWidths, clearWidths, createWidths, keptFloatWidth } from "./widths.js";
 import { createFloatResize } from "./float-resize.js";
 import { keepReadingPlace } from "../keep-reading-place.js";
 import { keepClearOfDock } from "../lit-panel.js";
@@ -264,12 +270,25 @@ export function createRail(panel, tab, onChange = () => {}, { widths: withWidths
   // The room the last placement kept, to tell when the Notebook grows.
   let lastDock = 0;
 
+  // A chapter's column given way toward 660 for the Notebook (Q146), worked
+  // out from the units the pre-paint script works it out from, so the first
+  // placement meets the page's stamp exactly; null where it needn't or can't.
+  const givenWay = (viewport) =>
+    giveWay({
+      viewport,
+      ...chapterUnits({
+        face: root.getAttribute("data-font") || "",
+        size: root.getAttribute("data-size") || "",
+        rootPx: parseFloat(getComputedStyle(root).fontSize),
+      }),
+    });
+
   function place() {
     const before = { floating, collapsed };
     if (!open) {
       setExpanded(false);
       setShift(0);
-      widths?.clear();
+      clearWidths();
       widths?.hideHandles();
       floatEdge.update({ visible: false });
       rail.hidden = true;
@@ -290,24 +309,32 @@ export function createRail(panel, tab, onChange = () => {}, { widths: withWidths
     // they set the column (global.css) that everything else measures.
     const lay = widths?.layout() ?? null;
     let box;
+    // Whether the column has given way for the Notebook (Q146).
+    let gave = null;
     if (lay && !lay.over) {
-      widths.apply(lay);
+      applyWidths(lay);
       floating = false;
       collapsed = nextCollapsed({ floating, wasFloating, collapsed, opening });
       opening = false;
       box = { left: lay.panelLeft, width: lay.width, shift: 0 };
     } else {
-      widths?.clear();
+      clearWidths();
       // A chapter keeps its left pane, folded to its icons (KEEP_LEFT: a
       // note's circle and a bookmark's lane; the three panes, BVJ
       // 2026-11-29).
       const keepLeft = studyColumn ? KEEP_LEFT : 0;
       const m = { viewport, column: columnBox(), main: main.getBoundingClientRect(), shift, keepLeft };
       const at = placeInMargin(m);
-      floating = at.over;
+      // No room beside a chapter's column that opens wider than 660: it gives
+      // way toward 660 before the Notebook floats over its lines (Q146).
+      gave = at.over && studyColumn ? givenWay(viewport) : null;
+      if (gave) applyWidths(gave);
+      floating = at.over && !gave;
       collapsed = nextCollapsed({ floating, wasFloating, collapsed, opening });
       opening = false;
-      if (floating) {
+      if (gave) {
+        box = { left: gave.panelLeft, width: gave.width, shift: 0 };
+      } else if (floating) {
         // The tab never lies over the text, so the column moves, but only as
         // far as the tab needs (often not at all), expanded or folded.
         const f = placeFloating({ ...m, width: keptFloatWidth() });
@@ -338,8 +365,9 @@ export function createRail(panel, tab, onChange = () => {}, { widths: withWidths
     const bottom = endY();
     rail.style.top = `${top}px`;
     rail.style.height = `${Math.max(0, bottom - top)}px`;
-    // The handles run down the same stretch as the panel, in the margin only.
-    if (widths && !floating && !collapsed) {
+    // The handles run down the same stretch as the panel, in the margin only,
+    // and not where the column has given way, whose text can't narrow further.
+    if (widths && !floating && !collapsed && !gave) {
       widths.placeHandles({ top, height: bottom - top, column: columnBox(), panelLeft: box.left });
     } else widths?.hideHandles();
     floatEdge.update({

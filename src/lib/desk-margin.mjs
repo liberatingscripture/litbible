@@ -24,7 +24,9 @@
 //      tool row and the full-width bands, the license band above the footer
 //      among them, stay where they are and keep their full width. An earlier
 //      version padded <main> instead, which cut the license band short.
-//   3. Even that isn't enough (a narrow window): the panel floats (`over`).
+//   3. Even that isn't enough (a narrow window): the panel floats (`over`),
+//      save on a chapter whose column opens wider than 660px (OpenDyslexic's
+//      45 characters), which gives way toward 660 first (giveWay below; Q146).
 //      It becomes a window the reader can expand and collapse (BVJ,
 //      2026-10-07), placed by placeFloating below: expanded, it takes
 //      MIN_WIDTH at the window's edge and lies over the ends of the lines;
@@ -500,8 +502,8 @@ export const MOVE_PROP = "--desk-move";
  *   containing box's left edge
  */
 export function openingColumn({ viewport, windowWidth = viewport, char, pad = FIRST_PAINT.pad }) {
-  const { side, text, margin } = FIRST_PAINT.col;
-  const width = Math.max(LINE_CHARS.min * char, Math.min(text, LINE_CHARS.max * char));
+  const { side, margin } = FIRST_PAINT.col;
+  const width = openingWidth(char);
   const half = (viewport - width) / 2;
   // The text's left edge: the three centered together, or the page less the
   // margin and the text where that is further left, the box held KEEP_LEFT
@@ -513,13 +515,75 @@ export function openingColumn({ viewport, windowWidth = viewport, char, pad = FI
 }
 
 /**
+ * The text's width a chapter opens at, in px: --col-text's 660 held to 45 to
+ * 75 of the face's characters (global.css's --reading-width).
+ *
+ * @param {number} char px per character at the column's size (one --char)
+ */
+export function openingWidth(char) {
+  return Math.max(LINE_CHARS.min * char, Math.min(FIRST_PAINT.col.text, LINE_CHARS.max * char));
+}
+
+/**
+ * px per --ch and per --char at a chapter's text size, from the reader's face
+ * and size (data-font and data-size) and the root's font size, multiplied in
+ * the order Layout.astro's pre-paint script multiplies them, so a placement
+ * made from them meets the stamp the page painted with exactly.
+ *
+ * @param {{ face?: string, size?: string, rootPx: number }} m
+ */
+export function chapterUnits({ face = "", size = "", rootPx }) {
+  const f = FIRST_PAINT;
+  const scale = f.scale[size] || 1;
+  return {
+    ch: (f.ch[face] || f.ch[""]) * scale * f.body * rootPx,
+    char: (f.char[face] || f.char[""]) * scale * f.body * rootPx,
+  };
+}
+
+/**
+ * Where the Notebook can't sit beside the column a chapter opens at
+ * (placeInMargin's `over`) and that column is wider than Featherboa's text,
+ * --col-text's 660px, the column gives way toward 660 before the Notebook
+ * floats over the ends of its lines (BVJ, 2026-12-01, Q146: Extra large
+ * stays in OpenDyslexic “as long as we have a fix that doesn't involve
+ * characters floating out of bounds”). At the default root size only
+ * OpenDyslexic's 45 characters are wider (705, 784 and 901px at Medium,
+ * Large and Extra large), so only it gives way, and it keeps the panes
+ * wherever the default face does: from a 1082px page, the Notebook's 280
+ * and the 660 with their padding, gap, edge and left pane. The column is placed as the reader's widths place it
+ * (placeWithWidths; global.css): the Notebook at MIN_WIDTH, the column GAP
+ * before it, and the line under 45 characters only as far as the window
+ * needs. Nothing is kept: a wider window brings the 45 back.
+ *
+ * @param {object} m
+ * @param {number} m.viewport the width the page lays out in (clientWidth)
+ * @param {number} m.ch px per measure unit at the column's size (one --ch)
+ * @param {number} m.char px per character at the column's size (one --char)
+ * @param {number} [m.pad] the column's side padding, both sides together
+ * @returns {ReturnType<typeof placeWithWidths> | null} where everything goes,
+ *   or null where the column opens no wider than 660, or even 660 leaves the
+ *   Notebook no room, and it floats
+ */
+export function giveWay({ viewport, ch, char, pad = FIRST_PAINT.pad }) {
+  const text = openingWidth(char);
+  const floor = FIRST_PAINT.col.text;
+  if (!(text > floor)) return null;
+  const range = { min: floor / ch, max: text / ch };
+  const lay = placeWithWidths({ viewport, parentLeft: 0, ch, pad, measure: text / ch, width: MIN_WIDTH, keepLeft: KEEP_LEFT, range });
+  return lay.over ? null : lay;
+}
+
+/**
  * What the first placement will make of a chapter's page, the Notebook open
  * as it always is there (the Read page's three panes; BVJ, 2026-11-29): its
  * room (`expanded`, always, since the open notebook keeps its room; BS-15),
  * whether it will be the right pane beside the text (`panes`) or float, the
  * widths to draw the page with
  * (`widths`: the kept ones, given way as placeWithWidths gives them, or null
- * where they don't fit and the ordinary placement takes over), how far left
+ * where they don't fit and the ordinary placement takes over; or the column
+ * given way toward 660 where it opens wider and the Notebook can't sit beside
+ * it, giveWay's, Q146), how far left
  * the column will be moved (`shift`, in px: what placeInMargin decides for
  * the opening column, openingColumn's; 0 with the reader's widths, which
  * place the column without a move), and the column's center (`center`, in
@@ -552,22 +616,30 @@ export function firstPaint({ viewport, windowWidth = viewport, ch, char, kept = 
   if (!(typeof char === "number" && char > 0)) throw new TypeError(`firstPaint needs the face's char, a positive number (got ${char})`);
   // The left pane folded to its icons, which the placements keep.
   const keepLeft = KEEP_LEFT;
+  // The column ends GAP before the notebook (global.css's margin-right),
+  // written out in the pre-paint script's order so the two agree exactly.
+  const beside = (lay) => ({
+    expanded: true,
+    panes: true,
+    widths: { measure: lay.measure, width: lay.width },
+    shift: 0,
+    center: viewport - EDGE - lay.width - GAP - (lay.measure * ch + FIRST_PAINT.pad) / 2,
+  });
   const lay = kept ? placeWithWidths({ viewport, parentLeft: 0, ch, pad: FIRST_PAINT.pad, keepLeft, range, ...kept }) : null;
-  if (lay && !lay.over) {
-    // The column ends GAP before the notebook (global.css's margin-right),
-    // written out in the pre-paint script's order so the two agree exactly.
-    const center = viewport - EDGE - lay.width - GAP - (lay.measure * ch + FIRST_PAINT.pad) / 2;
-    return { expanded: true, panes: true, widths: { measure: lay.measure, width: lay.width }, shift: 0, center };
-  }
+  if (lay && !lay.over) return beside(lay);
   // placeInMargin's rule for the opening column, free to move left to the
   // margin it keeps (keepLeft): where the room right of it is short of
   // MIN_WIDTH by more than the rest of its left margin can give, the
   // notebook floats and the column is painted where it stands; the few
   // pixels the tab at the window's edge may need come with the first
-  // placement, as before.
+  // placement, as before. A column that opens wider than 660 gives way
+  // toward 660 before that (giveWay; Q146).
   const { left, right } = openingColumn({ viewport, windowWidth, char });
   const need = MIN_WIDTH - (viewport - EDGE - (right + GAP));
-  if (need > Math.max(0, left - keepLeft)) return { expanded: true, panes: false, widths: null, shift: 0, center: null };
+  if (need > Math.max(0, left - keepLeft)) {
+    const given = giveWay({ viewport, ch, char });
+    return given ? beside(given) : { expanded: true, panes: false, widths: null, shift: 0, center: null };
+  }
   // And its move: what MIN_WIDTH lacks of that room, which the left margin
   // can give.
   const shift = need > 0 ? Math.round(need) : 0;

@@ -22,7 +22,9 @@
 // (html[data-desk-widths], global.css), the column the page would open at
 // comes from Study's own rules for it (openingColumn and firstPaint in
 // src/lib/desk-margin.mjs), imported only where Study runs, as the
-// gate loads the desk. Where Search would meet the passage and ‹ › or the
+// gate loads the desk. Those rules also say where a column wider than 660
+// has given way for the Notebook (Q146), which is stamped the same way and
+// is the page's own column there. Where Search would meet the passage and ‹ › or the
 // commands left at the line's right, it stays with those commands, as it
 // does without JavaScript (header.css).
 //
@@ -123,8 +125,9 @@ export function start({ doc = globalThis.document, win = globalThis.window } = {
    * Where the text's right edge stands at the panes' default widths, in px
    * from the window's left edge: the column itself where nothing is dragged
    * (Study's move for the Notebook included), else the column the page would
-   * open at, moved as Study would move it (firstPaint's `shift`). Null while
-   * a dragged page waits for Study's rules.
+   * open at, moved as Study would move it (firstPaint's `shift`), or given
+   * way for the Notebook (its `widths`; Q146). Null while a dragged page
+   * waits for Study's rules.
    */
   function homeEnd() {
     if (!dragged()) {
@@ -133,19 +136,21 @@ export function start({ doc = globalThis.document, win = globalThis.window } = {
       return col.width ? col.right - px(style.paddingRight) - px(style.borderRightWidth) : null;
     }
     if (!rules) return null;
-    const { FIRST_PAINT, firstPaint, openingColumn } = rules;
+    const { EDGE, FIRST_PAINT, GAP, firstPaint, openingColumn } = rules;
     const face = root.getAttribute("data-font") || "";
     const size = px(win.getComputedStyle(column).fontSize);
     const char = (FIRST_PAINT.char[face] ?? FIRST_PAINT.char[""]) * size;
     const ch = (FIRST_PAINT.ch[face] ?? FIRST_PAINT.ch[""]) * size;
     const viewport = root.clientWidth;
     const windowWidth = win.innerWidth;
-    const { right } = openingColumn({ viewport, windowWidth, char });
-    const { shift } = firstPaint({ viewport, windowWidth, ch, char });
-    // openingColumn's box is counted from its containing box, the page's.
+    const { shift, widths } = firstPaint({ viewport, windowWidth, ch, char });
+    // The column given way toward 660 (Q146) ends GAP before the Notebook,
+    // as dragged widths do; else it is the opening column, moved.
+    const right = widths ? viewport - EDGE - widths.width - GAP : openingColumn({ viewport, windowWidth, char }).right - shift;
+    // Both are counted from the column's containing box, the page's.
     const parent = column.parentElement;
     const from = parent.getBoundingClientRect().left + px(win.getComputedStyle(parent).paddingLeft);
-    return from + right - FIRST_PAINT.pad / 2 - shift;
+    return from + right - FIRST_PAINT.pad / 2;
   }
 
   /** Search over the column's right edge, or back with the commands where that has no room. */

@@ -434,7 +434,9 @@
   column**: a chapter's, the Notebook open or closed (Phase 5; the
   pre-paint placement restates it as `openingColumn`, `desk-margin.mjs`),
   where only widths the reader dragged count in `--ch` (`--desk-measure` ×
-  `--ch`, `global.css`), and the pages Study draws nothing beside (intros,
+  `--ch`, `global.css`), and a column wider than 660 that gives way for
+  the Notebook, drawn the same way (`giveWay`; Q146), and the pages Study
+  draws nothing beside (intros,
   articles, the glossary with its margin, Home), which had the desk's 52
   from E124 until Checkpoint A; /desk's LIT tabs kept it until Phase 9b2
   gave them the Read page's column (`.desk-lit__text`, `desk.css`), and

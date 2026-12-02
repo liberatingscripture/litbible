@@ -180,9 +180,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      column moves left only as far as needed, by a `translate` on the page's
      `move` elements (desk-frame.js), keeping the left pane folded to its
      icons (`KEEP_LEFT`, 70px). Never pad `<main>` or move a wrapper
-     holding a full-width band: that cut the license band short and showed
-     cream beside it. Nested move elements are kept to the outermost, or the
-     inner one moves twice. **`html[data-desk-panes]` says the panes
+     holding a full-width band: that cut the license band short. Nested move
+     elements are kept to the outermost, or the inner one moves twice. **`html[data-desk-panes]` says the panes
      hold**: stamped before paint (`firstPaint`'s `panes`; from a 1082px
      page in the default face) and kept in step by margin.js, it hides the
      panel's minimize and the place line's Notebook and loads the shell at
@@ -193,7 +192,9 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      is a tab at the window's edge (`placeFloating`, `nextCollapsed`). It
      starts folded and folds by itself whenever it starts floating; only
      there do the tab, "Minimize the Notebook," and Escape fold and expand
-     it, and nothing about it is remembered.
+     it, and nothing about it is remembered. A chapter's column wider than
+     660 (OpenDyslexic's 45 characters) first gives way toward 660, drawn as
+     widths are, with no line to drag (`giveWay`; Q146).
      **While it floats expanded the reader can drag its left edge to change
      its width** (BVJ, 2026-10-14; `desk/float-resize.js`, rules in
      `desk-margin.mjs`'s `floatWidth`): the right edge stays put, the width
@@ -226,9 +227,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      Everywhere else there is no panel, no Notebook button (a `:has()` rule in
      global.css, held to the list by `test/desk-frame.test.js`), and the
      desk's code isn't loaded (the glossary takes only its headings' fit,
-     `glossary-titles.js`), and the page keeps its own column and margin,
-     as where Study isn't. **A new reading
-     surface needs an entry in both, and a `deskSurface`.**
+     `glossary-titles.js`), and the page keeps its own column and margin.
+     **A new reading surface needs an entry in both, and a `deskSurface`.**
      Floating panels keep to `panelRoom()` (`src/scripts/desk-frame.js`):
      the window's width less `dockWidth()`, or the whole window where that
      leaves under 300px (BA27). A shared panel already open when the notebook
@@ -246,8 +246,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      (SZ-13, SZ-20, BS-15): 660px held to 45 to 75 of the face's
      characters, in the three columns (220, 660, 320) as where it doesn't,
      the quiet side giving way from 1100px, the notebook open or
-     closed, the panel taking the margin. Elsewhere the page keeps its
-     own column (rule 3).
+     closed, the panel taking the margin.
      `html[data-desk-expanded]` (rule 3), which Layout.astro's pre-paint
      script stamps so a page opening with the notebook open never reflows,
      places the panel, the column's move, and the dragged widths below. **The script
@@ -256,10 +255,9 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      column (`openingColumn`) from the reader's face and text size
      (`FIRST_PAINT`, held to global.css, tokens.css and ScriptureLayout.astro
      by `test/desk-margin.test.js`), the window less its scrollbar, and
-     `matchMedia`'s answer for 1100 (`FIRST_PAINT.computer`). Too
-     narrow, the notebook floats and folds, keeping the column; widths kept
-     in a wider window are given way as `placeWithWidths` gives them, or
-     left off. A change to the column's CSS, or to the placement rules,
+     `matchMedia`'s answer for 1100 (`FIRST_PAINT.computer`). Widths
+     kept in a wider window are given way as `placeWithWidths` gives them,
+     or left off. A change to the column's CSS, or to the placement rules,
      needs `firstPaint` to follow.
      **It stamps the column's move too** (E137): `firstPaint`'s `shift` goes on
      `<html>` as `--desk-move` (a `translate` that global.css draws on the

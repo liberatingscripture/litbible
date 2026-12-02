@@ -28,7 +28,8 @@ import { readFileSync } from "node:fs";
 import { APP_PLATFORM_UA, isAppPlatform } from "../src/lib/app-platform.mjs";
 import { isAppPlatform as gateIsAppPlatform } from "../src/scripts/announcement-gate.js";
 import {
-  EDGE, FIRST_PAINT, GAP, KEEP_LEFT, MIN_WIDTH, MOVE_PROP, firstPaint, measureRange, openingColumn, placeInMargin,
+  EDGE, FIRST_PAINT, GAP, KEEP_LEFT, MIN_WIDTH, MOVE_PROP, firstPaint, giveWay, measureChars, measureRange, openingColumn,
+  placeInMargin,
 } from "../src/lib/desk-margin.mjs";
 import { READING_SURFACES, hasPanel } from "../src/scripts/desk-frame.js";
 import { SWITCH_KEY, SWITCH_PARAM, SWITCH_VALUES } from "../src/lib/desk-account-words.mjs";
@@ -479,12 +480,14 @@ test("in a window too narrow for the panes, the notebook is still stamped expand
   assert.equal(MOVE_PROP in run({ viewport: 1081, scrollbar: 0 }).props, false);
   assert.equal(MOVE_PROP in run({ viewport: 1082, scrollbar: 0 }).props, true);
   assert.equal("data-desk-expanded" in run({ viewport: 1081, scrollbar: 0 }).attrs, true);
-  // A wider column floats it in a wider window: OpenDyslexic's 45 characters
-  // are 705px at Medium, so it floats below a 1128px page (a 1143px window).
+  // A column wider than 660 gives way toward 660 first (Q146), so it floats
+  // under the same page: OpenDyslexic's 45 characters are 705px at Medium,
+  // and from 1082 they give way to the Notebook, stamped as widths are. (It
+  // floated under a 1128px page until then.)
   const dyslexic = { "data-font": "dyslexic" };
-  assert.equal("data-desk-panes" in run({ viewport: 1127, html: dyslexic }).attrs, false);
-  assert.equal("data-desk-panes" in run({ viewport: 1128, html: dyslexic }).attrs, true);
-  assert.equal("data-desk-expanded" in run({ viewport: 1127, html: dyslexic }).attrs, true);
+  assert.deepEqual(run({ viewport: 1081, html: dyslexic }).attrs, { "data-desk": "on", "data-desk-panel": "open", "data-desk-expanded": "" });
+  assert.deepEqual(run({ viewport: 1082, html: dyslexic }).attrs, { ...PANES, "data-desk-widths": "" });
+  assert.deepEqual(run({ viewport: 1128, html: dyslexic }).attrs, PANES, "from 1128 its 45 characters fit, moved");
 });
 
 test("widths kept in a wider window are given way as widths.js gives them, or left off (BA30)", () => {
@@ -593,8 +596,10 @@ test("E137: the move left is stamped before paint exactly as placeInMargin will 
     "Source Sans 3 Extra large": [16, 0, 0],
     "Atkinson Hyperlegible Medium": [16, 0, 0],
     "Atkinson Hyperlegible Extra large": [16, 0, 0],
-    "OpenDyslexic Medium": [null, 6, 0], // null: too narrow, the notebook floats and folds
-    "OpenDyslexic Extra large": [null, null, 16],
+    // "given": no room to move, so the column gives way toward 660 (Q146),
+    // stamped as widths are; the Notebook floated and folded there until then.
+    "OpenDyslexic Medium": ["given", 6, 0],
+    "OpenDyslexic Extra large": ["given", "given", 16],
   };
   for (const [fontName, font] of Object.entries(FONTS)) {
     for (const [sizeName, size] of Object.entries(SIZES)) {
@@ -608,10 +613,12 @@ test("E137: the move left is stamped before paint exactly as placeInMargin will 
         const { left, right } = opening({ viewport, font, size });
         const placed = placeInMargin({ viewport, column: { left, right }, main: { left: 0 }, keepLeft: KEEP_LEFT });
         const shift = expected[`${fontName} ${sizeName}`][i];
-        if (shift === null) {
+        if (shift === "given") {
           assert.equal(placed.over, true, at);
-          assert.deepEqual(r.attrs, { "data-desk": "on", "data-desk-panel": "open", "data-desk-expanded": "" }, at);
-          assert.deepEqual(r.props, {}, at);
+          assert.deepEqual(r.attrs, { ...PANES, "data-desk-widths": "" }, at);
+          const want = firstPaint({ viewport, windowWidth: win, ch: chPx({ font, size }), char: charPx({ font, size }) });
+          assert.deepEqual(r.props, stamps(want), at);
+          assert.equal(MOVE_PROP in r.props, false, at);
           return;
         }
         assert.equal(placed.over, false, at);
@@ -649,9 +656,40 @@ test("E137: every font, size and window gets the move placeInMargin makes", () =
         assert.equal("data-desk-expanded" in r.attrs, true, at); // BS-15: even where it floats
         const stamped = MOVE_PROP in r.props ? -parseFloat(r.props[MOVE_PROP]) : 0;
         assert.equal(stamped, placed.over ? 0 : placed.shift, at);
-        assert.equal("--desk-bar-center" in r.props, stamped > 0, at);
+        // Where it can't move far enough, a column wider than 660 gives way
+        // instead (Q146), stamped as widths are, with their center.
+        const given = placed.over && Boolean(giveWay({ viewport, ch: chPx({ font, size }), char: charPx({ font, size }) }));
+        assert.equal("data-desk-widths" in r.attrs, given, at);
+        assert.equal("--desk-bar-center" in r.props, stamped > 0 || given, at);
       }
     }
+  }
+});
+
+test("Q146: OpenDyslexic at Extra large in a 1280px window: the column gives way, and the Notebook sits beside it", () => {
+  // Its 45 characters are 901px, which leave the Notebook no room beside
+  // them even moved as far as the left pane allows. Until BVJ's answer on
+  // Q146 (2026-12-01) the Notebook floated over the ends of the lines there.
+  const html = { "data-font": "dyslexic", "data-size": "xl" };
+  const r = run({ viewport: 1265, html });
+  assert.deepEqual(r.attrs, { ...PANES, "data-desk-widths": "" });
+  assert.equal(r.props["--desk-width"], `${MIN_WIDTH}px`);
+  assert.equal(r.props["--desk-measure"], "62");
+  assert.equal(Math.round(measureChars(62, "dyslexic")), 42, "about 42 of its characters, not 45");
+  // The column ends GAP before the Notebook, which ends EDGE before the
+  // window's edge, and keeps the left pane on its left.
+  const ch = chPx({ font: "dyslexic", size: "xl" });
+  const right = 1265 - EDGE - MIN_WIDTH - GAP;
+  const left = right - (62 * ch + FIRST_PAINT.pad);
+  assert.ok(left >= KEEP_LEFT - 1, String(left));
+  assert.ok(Math.abs(parseFloat(r.props["--desk-bar-center"]) - (left + right) / 2) < 1e-9);
+  assert.equal(MOVE_PROP in r.props, false);
+  // Nothing is kept: the stamp is the page's own, and storage is untouched.
+  assert.deepEqual(r.stored, {});
+  // The default face and Atkinson open at 660 there, and only move.
+  for (const font of ["", "atkinson"]) {
+    const plain = run({ viewport: 1265, html: { ...(font ? { "data-font": font } : {}), "data-size": "xl" } });
+    assert.equal("data-desk-widths" in plain.attrs, false, font);
   }
 });
 

@@ -130,6 +130,26 @@ export function keptAny() {
 }
 
 /**
+ * Put a placement's widths on the page (what fits, which may be less than
+ * what's kept). margin.js draws a column's give-way the same way (giveWay,
+ * desk-margin.mjs; Q146), which keeps nothing.
+ */
+export function applyWidths(lay) {
+  const root = document.documentElement;
+  root.setAttribute("data-desk-widths", "");
+  root.style.setProperty("--desk-measure", String(lay.measure));
+  root.style.setProperty("--desk-width", `${lay.width}px`);
+}
+
+export function clearWidths() {
+  const root = document.documentElement;
+  if (!root.hasAttribute("data-desk-widths")) return;
+  root.removeAttribute("data-desk-widths");
+  root.style.removeProperty("--desk-measure");
+  root.style.removeProperty("--desk-width");
+}
+
+/**
  * @param {{ column: HTMLElement, panel: HTMLElement, onChange: () => void }} options
  *   `column` is Chapter View's column (.scripture-main), `panel` the Notebook
  *   panel, and `onChange` places everything again (margin.js).
@@ -170,20 +190,6 @@ export function createWidths({ column, panel, onChange }) {
   function layout() {
     const kept = keptWidths();
     return kept ? placeWithWidths({ ...measures(), ...kept }) : null;
-  }
-
-  /** Put a placement's widths on the page (what fits, which may be less than what's kept). */
-  function apply(lay) {
-    root.setAttribute("data-desk-widths", "");
-    root.style.setProperty("--desk-measure", String(lay.measure));
-    root.style.setProperty("--desk-width", `${lay.width}px`);
-  }
-
-  function clear() {
-    if (!root.hasAttribute("data-desk-widths")) return;
-    root.removeAttribute("data-desk-widths");
-    root.style.removeProperty("--desk-measure");
-    root.style.removeProperty("--desk-width");
   }
 
   /* ── The handles ─────────────────────────────────────────────────── */
@@ -430,5 +436,5 @@ export function createWidths({ column, panel, onChange }) {
     closeLineMenu(bookEdge);
   }
 
-  return { layout, apply, clear, placeHandles, hideHandles };
+  return { layout, placeHandles, hideHandles };
 }
