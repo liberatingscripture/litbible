@@ -6244,10 +6244,10 @@ label stuff, it's still worth a discussion about improving the design.”
   Terms' words are BVJ's, so they change with BVJ at step SK5
   (`SITE-FEATHERBOA.md`). Status: open.
 
-**BDR's notes on Home, 2026-12-01** (E241 to E252, and BVJ's E253 for
-BDR; from BDR's use of Featherboa's preview, PR #736, carried here by
-BDR's Claude; the notes on Home that the pass above said were still to
-come). BDR's notes, word for word:
+**BDR's notes on Home, 2026-12-01** (E241 to E252, BVJ's E253 for BDR,
+and BDR's E254 and E255 on Study; from BDR's use of Featherboa's preview,
+PR #736, carried here by BDR's Claude; the notes on Home that the pass
+above said were still to come). BDR's notes, word for word:
 
 > * I loved the thicker weight version of the font that you put in mockups. It should be what's used for "Introducing the Liberation & Inclusion Translation of the Christian Scriptures" or at least the title portion of it.
 > * That announcement is the real ta-da moment, but it's currently relegated to a left-side not-much-bigger-than-body-text.... blurb. It should be full width and confident.
@@ -6394,6 +6394,33 @@ section B.
   create,” and says a reader's notes sync “using your Apple or Google
   account.” /apps is BDR's area, so the new words are BDR's. Status: open,
   for BDR.
+- **E254, rough: a row's collections read as a sentence.** BDR,
+  2026-12-01, with a screenshot of two pinned footnotes in Study's
+  Notebook tab on John 1, one in a collection: “Collection-placement in
+  Notebook items should not be "In [collection name]" – consider instead
+  Collection alignments for Notebook items to be presented similar to
+  tags: maybe a Collection glyph and its name in separate little
+  button-ish things. May visually look too close to labels, but that
+  speaks to a wider pattern of Study tools kinda spilling over into each
+  other out of a desire to accomodate the various ways users will want to
+  study the LIT.” As built, a row's button reads “In Dinosaurs are great,”
+  “In 2 collections,” or “Add to collection…” (E202, BVJ, 2026-11-20, one
+  of D13 decision 25's three approved looks; `collectionsTag`). So this
+  asks to change what BVJ chose. What it could draw on: collections have
+  their own glyph (Lucide's “library,” `collection` in `icons.mjs`), and a
+  bookmark's labels are already chips; one chip per collection, glyph and
+  name, would sit beside them. Status: open, for BVJ.
+- **E255, wish: one look for what is attached to a row, apart from what
+  acts on it.** BDR, 2026-12-01, the wider pattern in E254's note: Study's
+  tools “spilling over into each other.” A row in the Notebook tab can
+  hold a bookmark's label chips, “Label…,” its collections or “Add to
+  collection…,” Edit, and Delete or a Pin, in one line under the row's
+  words, so what describes the row (its labels, its collections) and what
+  acts on it (the commands) look much alike. The ask: one consistent look
+  for what is attached, chips with a glyph each, and another for commands,
+  across Notes, This verse, the Notebook's place, and a collection's rows.
+  E252 is the same review from the other side: there tools hide, here they
+  crowd. Status: open, for BVJ.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
