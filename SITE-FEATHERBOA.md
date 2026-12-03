@@ -452,6 +452,10 @@ the reading page, and the Study Desk, in place of rules repeated in
   3" keeps the underline, since an outline as tall as the title row would
   meet its line (Q422, approved 2026-12-02). The glossary's "Order by" is the outlined row
   since it stands in the page's rail too (Q305; "The rails").
+- **A toggle at the end of a field** stands inside it, with no fill and no edge
+  of its own: gray while it is off, green and heavier while it is on, its icon
+  changing with it. “Lead,” in a LIT tab's passage field, is the one (BVJ,
+  2026-12-02: “C, circle-check”; Q198).
 
 ### A link that stands alone
 
@@ -2053,7 +2057,8 @@ and what follows holds for the panes, which are now the Scripture place.
 - **Tabs are plain words.** The open tab in each pane is underlined in
   ink. In the pane the reader is working in, the underline is green,
   proposal 2's "you are here," and it also shows where something new will
-  open.
+  open. The one mark a name carries is “Lead”'s circle, while a LIT tab leads
+  from behind another (below; Q198).
 - **× shows on hover or focus only.** Everything else a tab can do is in
   More: "Open in this pane ▸," "Move this tab to" Left, Middle, or Right
   (the keyboard's way to move it), "Pin to this passage" on a tab that
@@ -2090,10 +2095,13 @@ and what follows holds for the panes, which are now the Scripture place.
   on, it turns following off completely until they turn one on again”). So
   they no longer follow the LIT tab last used. **A note, a search result, or an
   address moves the tab that leads** (BVJ, 2026-12-02: “tab that leads”), even
-  where the reader last read in another. The look of the button, and of its
-  mark on the tab, is open: “It just feels busy or crowded visually.” BVJ is
-  choosing among three looks (“B, C, or E. Not sure which.”) and two icons,
-  tried in the real page (Q198).
+  where the reader last read in another. **“Lead” is a circle and its word
+  inside the end of the LIT tab's passage field: green with a check on the tab
+  that leads, gray and empty on another. A tab's name carries the circle only
+  while that tab leads from behind another in its pane** (BVJ, 2026-12-02: “C,
+  circle-check,” of three looks and two icons left to choose from, tried in the
+  real page). It took the place of the button and its footprints (“It just
+  feels busy or crowded visually”; Q198).
 - **Widths still drag** (BVJ: “keep the adjustable column widths”). Each
   line between panes has its menu of steps and its own reset, as on the
   reading page (E189), and each pane count remembers its own widths, so
@@ -3555,12 +3563,11 @@ a section above, this one holds.
 - **Whether Source Sans 3 has the SBLGNT's text-critical signs** ("Sizes,
   space, and the measure"). Its served file has no old-style figures, so
   one that has them is cut (above).
-- **What BVJ has still to say** (the queue, whose entries say each): which look
-  and which icon “Lead” takes (Q198), and how the crossfade looks now that the
-  first click fades (Q291). Checkpoint B and BVJ's answers of 2026-12-02
-  closed the rest, the phone banner's button (Q181), Extra large in
-  OpenDyslexic (Q146), the account button's tooltip (Q28), and Home's
-  opening (Q162) among them.
+- **What BVJ has still to say** (the queue, whose entries say each): how the
+  crossfade looks now that the first click fades (Q291). Checkpoint B and BVJ's
+  answers of 2026-12-02 closed the rest, “Lead”'s look and icon (Q198), the
+  phone banner's button (Q181), Extra large in OpenDyslexic (Q146), the account
+  button's tooltip (Q28), and Home's opening (Q162) among them.
 - **The What's New page's words and the launch's**: the entries drafted in
   the build, the launch's announcement and its set times, and Study's
   stage, all decided in Study Desk Phase 6 (above).

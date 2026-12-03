@@ -1002,8 +1002,8 @@ How a question waits. The run adds to it; BVJ answers at a checkpoint.
   answered on 2026-12-02: Q198's second sentence, Q340's question, Q241's
   pick, and Q397's marks, with “for the not built: yes to all,” which built
   Q423, Q424, Q436 to Q438, Q444, and Q448. Q291 is a try BVJ judges on the
-  preview (“I'll take a look”), and Q198's “Lead” is another (“Let's try
-  that”), whose ways BVJ settled later that day and whose look is open.
+  preview (“I'll take a look”), and Q198's “Lead” was another (“Let's try
+  that”), whose ways and look BVJ settled later that day (“C, circle-check”).
   That day BVJ also said yes to what was built since, to look at or as recommended
   (Q419 to Q422, Q425 to Q435, Q439, Q440, Q445, and Q447).
 - **After Checkpoint B** (2026-12-01): BDR's notes from the preview (E234
@@ -3219,7 +3219,21 @@ Entered by the run:
   with circle-check. A check reads as on or off at once, where the dot is small;
   the ring stays and only the check comes and goes, where the dashes add marks
   of their own; its word says what is on, which neither icon says alone; and no
-  rule changes. None is built until BVJ picks.
+  rule changes.
+  **Answered** (BVJ, 2026-12-02): “C, circle-check.” Built (86f03876), in place
+  of the button and the footprints: a circle and “Lead” inside the end of the
+  passage field, green with a check on the tab that leads, and gray with an
+  empty circle on another. A tab's name carries the circle only while that tab
+  leads from behind another in its pane; a screen reader hears “, lead” on the
+  tab that leads wherever it stands, as before. How the tabs follow is
+  unchanged. The kit gains a toggle at the end of a field
+  (`.kit-btn--in-field`). Claude's calls: the word is heavier while it is on,
+  as every kit control that is on; it shades lightly when pointed at; its
+  circle is drawn with the site's icon line, a little thinner than in the
+  switcher; the circle stands alone in a pane too narrow for the word, as the
+  footprints did; and the help page's paragraph, “Tabs that follow, and the way
+  back,” is written again. The tour's sentence stays. The bar is no longer
+  taller with “Lead” than without it, so the words below it don't move.
 - **Q199. The LIT tab keeps its passage bar under the row** (SD-22,
   SD-39). Meanwhile: only ‹ › moved into the row; the field, “Show ▾,”
   “Open on its page,” and the way back stay on a bar under it, and
@@ -6557,9 +6571,10 @@ with its last commit when done; never delete a line.
   that was built to look at or as recommended, Q419 to Q447): “Lead” on from
   the first, and the privacy page's line, 72bdc165. BVJ's third (Q198's tab that
   moves, Q450, and the first click of Q291): the fade from the first click, and
-  /privacy's words, 80443731. “Lead”'s looks and icons, tried in the real page
-  (Q198). Study's sidebar, folded by an icon at its top (E257), and Full
-  screen's icons (Q452), 5a348761. Pull requests #771 to #775 merged in: E257's
+  /privacy's words, 80443731. “Lead”'s looks and icons, tried in the real page,
+  and the one BVJ picked (Q198), 86f03876. Study's sidebar, folded by an icon at
+  its top (E257), and Full screen's icons (Q452), 5a348761. Pull requests #771
+  to #775 merged in: E257's
   and E256's records, the rule that Study's work comes here and syncing stays on
   `main`, Study's page tests, and Home's name (Q451).
   “Study in Sunshine” is scrapped (E256). Its record in
