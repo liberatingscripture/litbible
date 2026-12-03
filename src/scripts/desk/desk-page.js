@@ -80,16 +80,17 @@
 //   bringing it forward (Q201); "In the footnotes →" and a run of drafts'
 //   "Read its Greek" show the Footnotes or Greek tab beside the LIT tab that
 //   asked (`showBeside`).
-// - **Notebook, This verse, Footnotes, and Greek follow the LIT tab the reader
-//   last moved in**, or the one they made the lead (Q198; lit-lead.js),
-//   unless "Follow reading" is off, which pins the tab to its passage
+// - **Notebook, This verse, Footnotes, and Greek follow the LIT tab**, with
+//   two or more the one that leads (Q198; lit-lead.js): the one that was
+//   there first, until the reader makes another the lead or turns following
+//   off. A tab whose "Follow reading" is off is pinned to its passage
 //   (`pin.at`). They lead back too: a picker, This verse's Previous and Next,
 //   a footnote's verse, the Greek's scrolling.
 // - **A bookmark that moves as the reader reads follows Scripture's LIT tab
-//   the others follow** (E28, E153; desk-lead.js), as Continue reading does:
-//   the opening place and the tour report nothing, and a LIT tab beside the
-//   Notebook, a sheet, or a collection shows a passage beside the reader's
-//   own work, which isn't where they are reading.
+//   they last moved in**, whichever leads (E28, E153; desk-lead.js), as
+//   Continue reading does: the opening place and the tour report nothing,
+//   and a LIT tab beside the Notebook, a sheet, or a collection shows a
+//   passage beside the reader's own work, which isn't where they are reading.
 // - **A jump gives a LIT tab a way back** (E168): a move from elsewhere is
 //   committed with `commitJump`, which `follow` passes on.
 // - **A tab's body is drawn once it is first shown**, and kept while the tab
@@ -116,6 +117,7 @@ import {
   drawnPanes,
   findTab,
   followedPassage,
+  followingOff,
   forgetPlace,
   getPlace,
   goTo,
@@ -137,6 +139,7 @@ import {
   parseAddress,
   passageOf,
   placeAddress,
+  readingPassage,
   readState,
   resetLine,
   samePlace,
@@ -156,6 +159,7 @@ import {
   showBeside,
   tabHides,
   tabsOf,
+  unpinned,
   withPlace,
   writeState,
 } from "../../lib/desk-study.mjs";
@@ -341,7 +345,7 @@ async function start() {
   function placeCtx(ref, from = state.open) {
     const p = getPlace(state);
     return {
-      passage: (p ? followedPassage(p) : null) ?? followedPassage(state.scripture) ?? reading,
+      passage: (p ? readingPassage(p) : null) ?? readingPassage(state.scripture) ?? reading,
       memberOf: ref?.kind === "sheet" ? memberOf(ref.id) : [],
       from,
     };
@@ -641,6 +645,7 @@ async function start() {
       tabs: dp.tabs.map((t) => ({
         id: t.id, kind: t.kind, name: tabName(t),
         follows: FOLLOWERS.includes(t.kind) ? !t.pin : null,
+        noLead: followingOff(cur()),
         lead: t.kind === "lit" && isLead(cur(), t.id) === true,
       })),
       open: dp.open,
@@ -780,9 +785,9 @@ async function start() {
     rec = { id: tab.id, kind: tab.kind, place: here(), box, inst: null, at: null, back: null, jump: false, word: null };
     recs.set(tab.id, rec);
     if (tab.kind === "lit") {
-      // The LIT tab the reader works in is the one followed (D9, "Phase 3a's
-      // answers", 6). Not "scroll": the text scrolls itself when it loads a
-      // chapter above or is sent somewhere, and that isn't the reader.
+      // The LIT tab the reader works in is the one last moved in (D9, "Phase
+      // 3a's answers", 6). Not "scroll": the text scrolls itself when it loads
+      // a chapter above or is sent somewhere, and that isn't the reader.
       const { place } = rec;
       const touch = () => {
         const p = getPlace(state, place);
@@ -1248,8 +1253,8 @@ async function start() {
     if (pane === null || pane < 0) return;
     const p = cur();
     const before = new Set(tabsOf(p).map((t) => t.tab.id));
-    // A new LIT tab opens where the reader is (SD-34's following stays with the one moved in last).
-    const thing = kind === "lit" ? { kind, at: followedPassage(p) ?? reading } : { kind };
+    // A new LIT tab opens where the reader is, and the one that leads stays the lead (Q198).
+    const thing = kind === "lit" ? { kind, at: readingPassage(p) ?? reading } : { kind };
     let next = openThing(state, here(), thing, { pane, fresh: true });
     if (next === state) return;
     next = setWorking(next, here(), pane);
@@ -1335,12 +1340,12 @@ async function start() {
     announce(on ? `${tabName(tab)} follows your reading again.` : `${tabName(tab)} stays at ${passageLabel(passageFor(id))}.`);
   }
 
-  /** "Lead" on a LIT tab (Q198): the tabs that follow keep to it, or to the LIT tab last used again. */
+  /** "Lead" on a LIT tab (Q198): the tabs that follow keep to it, or pressed on the one that leads, stay where they are. */
   function makeLead(id, on) {
     const tab = findTab(cur(), id)?.tab;
     if (!tab) return;
     commit(setLead(state, here(), id, on));
-    announce(on ? `The other tabs follow ${tabName(tab)}.` : "The other tabs follow the LIT tab last used.");
+    announce(on ? `The other tabs follow ${tabName(tab)}.` : "The other tabs stay where they are.");
   }
 
   /** Dragging a tab onto another pane (SD-32, SD-61; pane-move.js). */
@@ -1430,11 +1435,16 @@ async function start() {
     return true;
   };
 
-  /** A following Greek tab of place `ref` in `next` brought forward, or one opened (`opts`: openThing's); its id is `found`. */
-  function greekTab(next, ref, opts = { fresh: true }) {
+  /**
+   * A Greek tab of place `ref` in `next` for the passage `at`: one that
+   * follows, which the LIT tab already took there, or while following is off
+   * one held, which goes there; with neither, one opened (`opts`: openThing's).
+   * Its id is `found`.
+   */
+  function greekTab(next, ref, at, opts = { fresh: true }) {
     const p = getPlace(next, ref);
-    const id = tabsOf(p).find((t) => t.tab.kind === "greek" && isFollowing(t.tab))?.tab.id ?? null;
-    if (id) return { next, found: id, opened: false };
+    const id = tabsOf(p).find((t) => t.tab.kind === "greek" && unpinned(t.tab))?.tab.id ?? null;
+    if (id) return { next: setPinnedAt(next, ref, id, at), found: id, opened: false };
     const before = new Set(tabsOf(p).map((t) => t.tab.id));
     const after = openThing(next, ref, { kind: "greek" }, opts);
     return { next: after, found: tabsOf(getPlace(after, ref)).find((t) => !before.has(t.tab.id))?.tab.id ?? null, opened: true };
@@ -1464,7 +1474,7 @@ async function start() {
     const list = from && samePlace(ref, here()) && findTab(cur(), from) ? from : null;
     let next = list ? goToBeside(base, ref, at, list, besideRoom()) : goTo(base, ref, at);
     const p = getPlace(next, ref);
-    const greek = greekTab(next, ref, list ? { fresh: true, after: list, forward: false } : { fresh: true });
+    const greek = greekTab(next, ref, at, list ? { fresh: true, after: list, forward: false } : { fresh: true });
     const id = greek.found;
     next = greek.next;
     if (id && !greek.opened && (!list || !drawnTogether(p, id, list))) next = bringForward(next, ref, id);
@@ -1484,8 +1494,8 @@ async function start() {
    * tab that follows, else a new one, shown beside that LIT tab at the
    * chapter, which the LIT tab names as where its reader is without moving
    * (the reader is at the entry whose line was pressed). Where another LIT
-   * tab is the lead, the Greek tab that follows shows that one's chapter, so
-   * this asks for one at its own (`tabFor`). In a place that shows no Greek
+   * tab leads, the Greek tab that follows shows that one's chapter, so this
+   * asks for one at its own (`tabFor`). In a place that shows no Greek
    * (a sheet, a collection), Scripture's LIT tab goes to the chapter and its
    * Greek tab shows beside it.
    */
@@ -1497,7 +1507,7 @@ async function start() {
     if (!kindAllowed(here().kind, "greek")) {
       let next = goTo(openPlace(state, SCRIPTURE), SCRIPTURE, at);
       const lead = leadLit(next.scripture)?.id ?? null;
-      const greek = greekTab(next, SCRIPTURE);
+      const greek = greekTab(next, SCRIPTURE, at);
       if (!greek.found) return;
       next = showBeside(greek.next, SCRIPTURE, greek.found, lead, besideRoom(greek.next.scripture, "scripture"));
       commitJump(next, lead);
@@ -1505,7 +1515,7 @@ async function start() {
       return;
     }
     if (cur().lit !== litId || !sameChapter(passageFor(litId), passage)) setPassageOf(litId, { ...passage, verse: null });
-    const greek = leadLit(cur())?.id === litId ? greekTab(state, here()) : tabFor("greek", { ...passage, verse: null });
+    const greek = leadLit(cur())?.id === litId ? greekTab(state, here(), at) : tabFor("greek", { ...passage, verse: null });
     if (!greek.found) return;
     commit(showBeside(greek.next, here(), greek.found, litId, besideRoom(getPlace(greek.next))));
     said();
@@ -1520,7 +1530,7 @@ async function start() {
   function showNoteHome(id, where, fromId) {
     const p = cur();
     const all = tabsOf(p).filter((t) => t.tab.kind === "footnotes");
-    let tabId = (all.find((t) => isFollowing(t.tab)) ?? all[0])?.tab.id ?? null;
+    let tabId = (all.find((t) => unpinned(t.tab)) ?? all[0])?.tab.id ?? null;
     let next = state;
     if (!tabId) {
       const before = new Set(tabsOf(p).map((t) => t.tab.id));
@@ -1551,15 +1561,16 @@ async function start() {
    * A tab of `kind` showing `passage`'s chapter: the one that follows first
    * (`next` is the state as it is); with none, `next` has one opened in the
    * working pane, following, or pinned to the verse where its chapter isn't
-   * the one the others follow (a pinned This verse, a collection's row). Its
-   * id is `found`, null where the place holds no such tab.
+   * the one the others follow (a pinned This verse, a collection's row), or
+   * held at it while following is off. Its id is `found`, null where the place
+   * holds no such tab.
    */
   function tabFor(kind, passage) {
     const p = cur();
     const ref = here();
     if (!kindAllowed(ref.kind, kind)) return { next: state, found: null };
     const all = tabsOf(p).filter((x) => x.tab.kind === kind && sameChapter(passageFor(x.tab.id), passage));
-    const open = (all.find((x) => isFollowing(x.tab)) ?? all[0])?.tab.id ?? null;
+    const open = (all.find((x) => unpinned(x.tab)) ?? all[0])?.tab.id ?? null;
     if (open) return { next: state, found: open };
     const before = new Set(tabsOf(p).map((x) => x.tab.id));
     let next = openThing(state, ref, { kind }, { fresh: true });

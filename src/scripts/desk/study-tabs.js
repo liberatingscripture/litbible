@@ -11,7 +11,7 @@
 //   kit draws both: `.kit-tabs--away` in kit.css).
 // - **A tab's × shows on hover or focus only.** Delete closes the tab with
 //   focus, and More's Close does the same.
-// - **The LIT tab made the lead**, which the others follow, carries its icon
+// - **The LIT tab that leads**, which the others follow, carries its icon
 //   before its name (Q198), while there is another LIT tab to tell it from.
 // - **Tabs that don't fit fold into "2 more"** with its menu, the open tab
 //   always shown (`foldTabs`, desk-study.mjs).
@@ -239,12 +239,13 @@ const usable = (b) => b.getAttribute("aria-disabled") !== "true";
  *   update: (view: object) => void, fold: () => void, openMore: () => void,
  *   closeMenus: (o?: { refocus?: boolean }) => void, refreshMenus: () => void,
  *   focusTab: (tabId?: string) => boolean, destroy: () => void }}
- *   `view`: `{ index, label, working, tabs: [{ id, kind, name, follows, lead }], open,
+ *   `view`: `{ index, label, working, tabs: [{ id, kind, name, follows, noLead, lead }], open,
  *   keys: [{ dir, name, to }], offer: [{ heading?, kinds: [{ kind, label }] }],
  *   moves: [{ name, label }] }`; a tab's `follows` is true or false for a tab
- *   that can follow, null for one that can't, and `lead` true for the LIT
- *   tab the others follow by the reader's choice; `keys` are the open tab's
- *   (`to` the place a step goes, or null at an end).
+ *   that can follow, null for one that can't, `noLead` true while following
+ *   is off, and `lead` true for the LIT tab the others follow, where there is
+ *   another; `keys` are the open tab's (`to` the place a step goes, or null at
+ *   an end).
  */
 export function createTabPane({ on, measure = MEASURE }) {
   const el = make("section", "desk-pane");
@@ -587,6 +588,8 @@ export function createTabPane({ on, measure = MEASURE }) {
           key: "follow",
           toggle: true,
           checked: tab.follows,
+          disabled: Boolean(tab.noLead),
+          hint: tab.noLead ? "Turn on Lead first" : null,
           run: (b) => {
             const next = b.getAttribute("aria-checked") !== "true";
             b.setAttribute("aria-checked", String(next));

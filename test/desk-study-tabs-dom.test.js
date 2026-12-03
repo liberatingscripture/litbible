@@ -248,6 +248,29 @@ test("a tab that can't follow has no switch, and a lone pane has nowhere to move
   p.closeMenus();
 });
 
+test("while following is off, a tab's “Follow reading” says what to do, and does nothing (Q198)", () => {
+  const verse = { id: "t2", kind: "verse", name: "This verse", follows: false, noLead: true };
+  const { p, heard } = pane({ tabs: [verse], open: "t2" });
+  p.openMore();
+  const follow = line(menu("More"), "follow");
+  assert.equal(follow.getAttribute("role"), "menuitemcheckbox");
+  assert.deepEqual([follow.getAttribute("aria-checked"), follow.getAttribute("aria-disabled")], ["false", "true"]);
+  assert.equal(document.getElementById(follow.getAttribute("aria-describedby")).textContent, "Turn on Lead first");
+  const described = document.getElementById(menu("More").getAttribute("aria-describedby"));
+  assert.equal(described.textContent, "Follow reading is unavailable: turn on Lead first.");
+  follow.click();
+  assert.deepEqual([heard, follow.getAttribute("aria-checked")], [[], "false"]);
+  p.closeMenus();
+  // On again: the switch alone.
+  p.update({ tabs: [{ ...verse, follows: true, noLead: false }] });
+  p.openMore();
+  const again = line(menu("More"), "follow");
+  assert.equal(again.textContent.trim(), "Follow reading");
+  assert.equal(again.getAttribute("aria-disabled"), null);
+  again.click();
+  assert.deepEqual(heard.pop(), ["follow", "t2", false]);
+});
+
 test("the lead LIT tab carries its mark before its name, and its name says so (Q198)", () => {
   const lits = [{ id: "t2", kind: "lit", name: "John 3", follows: null, lead: false }, { id: "t3", kind: "lit", name: "Luke 4", follows: null, lead: true }];
   const { p } = pane({ tabs: lits, open: "t2" });
@@ -258,7 +281,7 @@ test("the lead LIT tab carries its mark before its name, and its name says so (Q
   assert.ok(luke.firstElementChild.classList.contains("desk-tabrow__lead"), "before the name");
   assert.ok(luke.querySelector(".sr-only"), "the word is for a screen reader alone: the mark is the eye's");
   assert.equal(luke.querySelector(".desk-tabrow__name").textContent, "Luke 4");
-  // Another made so, then none: the mark moves and goes, each tab the same element.
+  // Another made so, then none (following off): the mark moves and goes, each tab the same element.
   p.update({ tabs: lits.map((t) => ({ ...t, lead: t.id === "t2" })) });
   assert.deepEqual(marks(), [1, 0]);
   assert.ok(tabsOf(p)[0] === john);

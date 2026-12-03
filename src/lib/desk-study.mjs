@@ -27,8 +27,9 @@
 //     widths: { "2": [fractions], "3": [...] },   each count's own widths
 //     side?,           beside a sheet: the pane's width in pixels (SIDE_WIDTH when absent)
 //     lit,             id of the LIT tab the reader last moved in, or null
-//     lead?,           id of the LIT tab the reader made the lead (Q198): the one
-//                      the others follow, whichever LIT tab they move in
+//     lead?,           the reader's choice of LIT tab for the others to follow
+//                      (Q198): its id, or "none" once they turned following off.
+//                      Absent, the LIT tab that was there first leads
 //     at,              the passage the following tabs share ("john 3:16"), or null
 //     seq }            the next tab number
 //
@@ -55,6 +56,8 @@
 // A tab that follows the LIT (Notebook, Footnotes, This verse, Greek) has `pin:
 // { at }` when it is pinned to a passage and no `pin` while it follows. That
 // one field is both "Pin to this passage" and the "Follow reading" switch.
+// While following is off, each tab that would follow is held where it is by
+// `pin: { at, held: true }`, which goes when a LIT tab leads again.
 //
 // Widths are kept as fractions of the room the panes share, one list per
 // count, because a fraction means the same thing in a window of another size
@@ -98,7 +101,7 @@ export const LISTS = Object.freeze({ "sheet-list": "sheet", "collection-list": "
 /** The list place of a kind of record ("sheet" → "sheet-list"), or null. */
 export const listOf = (kind) => Object.keys(LISTS).find((k) => LISTS[k] === kind) ?? null;
 export const KINDS = Object.freeze(["lit", "greek", "footnotes", "verse", "mine", "search", "collection", "sheet"]);
-/** Kinds that follow the LIT tab the reader last moved in, unless pinned. */
+/** Kinds that follow the lead LIT tab (`leadLit`), unless pinned. */
 export const FOLLOWERS = Object.freeze(["mine", "verse", "footnotes", "greek"]);
 /** Kinds the old layouts called by another name (desk-layout's RETIRED_KINDS). */
 export const RETIRED_KINDS = Object.freeze({ kept: "mine", intro: "verse" });
@@ -121,6 +124,8 @@ const LIST_PLACE = Object.freeze({ count: 1, panes: Object.freeze([]), working: 
 const EVEN_TOL = 0.001;
 const RECORD_ID = /^[A-Za-z0-9_-]{1,80}$/;
 const TAB_ID = /^t\d{1,6}$/;
+/** What a place's `lead` says once the reader has turned following off. */
+const NONE = "none";
 
 const clone = (v) => structuredClone(v);
 const isFollower = (kind) => FOLLOWERS.includes(kind);
@@ -305,6 +310,7 @@ function edit(state, ref, fn) {
   if (!cur) return state;
   const c = clone(cur);
   if (fn(c, r) === false) return state;
+  holdOrRelease(c);
   return putPlace(state, r, c);
 }
 
@@ -321,23 +327,61 @@ export const findTab = (p, id) => tabsOf(p).find((t) => t.tab.id === id) ?? null
 /** A place's LIT tabs, in reading order. */
 const litTabs = (p) => tabsOf(p).filter((t) => t.tab.kind === "lit").map((t) => t.tab);
 
-/**
- * The LIT tab the following tabs follow: the one the reader made the lead
- * (Q198), else the one they last moved in, else the first. Null with none.
- */
-export function leadLit(p) {
+/** The LIT tab the reader last moved in, else the first. Null with none. */
+export function lastLit(p) {
   const all = litTabs(p);
-  return all.find((t) => t.id === p.lead) ?? all.find((t) => t.id === p.lit) ?? all[0] ?? null;
+  return all.find((t) => t.id === p.lit) ?? all[0] ?? null;
 }
 
-/** Whether the reader made a LIT tab the lead, or null where it is the only LIT tab, with nothing to choose between (Q198). */
-export const isLead = (p, tabId) => (litTabs(p).length > 1 ? p.lead === tabId : null);
+/** The passage the reader is at: the LIT tab's they last moved in, whichever leads, else the place's own. Null with neither. */
+export const readingPassage = (p) => lastLit(p)?.at ?? p.at ?? null;
+
+/** Whether the reader has turned following off in a place, until they make a LIT tab the lead again (Q198). */
+export const followingOff = (p) => p.lead === NONE;
+
+const tabNumber = (tab) => Number(tab.id.slice(1));
+
+/**
+ * The LIT tab the following tabs follow (Q198; BVJ, 2026-12-02): the one the
+ * reader made the lead, else the one that was there first, whose number is
+ * the lowest. A passage asked for elsewhere (a search, a note, an address)
+ * moves this one too, so while following is off it is the one last moved in.
+ * Null with no LIT tab.
+ */
+export function leadLit(p) {
+  if (followingOff(p)) return lastLit(p);
+  const all = litTabs(p);
+  return all.find((t) => t.id === p.lead)
+    ?? all.reduce((first, t) => (first && tabNumber(first) < tabNumber(t) ? first : t), null);
+}
+
+/**
+ * Whether a LIT tab is the lead, or null where there is nothing to choose: it
+ * is the only LIT tab, and it is followed. While following is off it is
+ * false even for one alone, which is where the reader turns it on again.
+ */
+export function isLead(p, tabId) {
+  if (followingOff(p)) return false;
+  return litTabs(p).length > 1 ? leadLit(p).id === tabId : null;
+}
 
 /** The passage the following tabs share: the lead LIT tab's, else the place's own (set with the picker). Null with neither. */
 export const followedPassage = (p) => leadLit(p)?.at ?? p.at ?? null;
 
 /** Whether a tab follows the LIT (it is a follower and not pinned). */
 export const isFollowing = (tab) => isFollower(tab.kind) && !tab.pin;
+
+/** Whether a tab follows, or would if a LIT tab led: a follower the reader hasn't pinned themself. */
+export const unpinned = (tab) => isFollower(tab.kind) && (!tab.pin || tab.pin.held === true);
+
+/** While following is off, hold each tab that would follow at `at`, where it is; else let go of every tab so held. */
+function holdOrRelease(p, at = followedPassage(p)) {
+  const off = followingOff(p);
+  for (const { tab } of tabsOf(p)) {
+    if (off && isFollowing(tab)) tab.pin = { at, held: true };
+    else if (!off && tab.pin?.held) delete tab.pin;
+  }
+}
 
 /** The passage a tab shows: a pinned tab's own, a following tab's the shared one; null for kinds with none. */
 export function passageOf(p, tab) {
@@ -469,9 +513,9 @@ function showSide(p, kind) {
  * of the same chapter takes the passage's verse); otherwise a new tab goes to
  * the working pane, or to `pane` when one is named. Nothing is replaced, and
  * the working pane does not change. `fresh` adds a tab even when one is open
- * (two LIT tabs to compare, two searches); a fresh LIT tab is followed only
- * where no LIT tab is, since it opens where the reader already is (the page
- * hands it that passage). In the Notebook, a sheet, and a
+ * (two LIT tabs to compare, two searches); a fresh LIT tab is the one last
+ * moved in only where no LIT tab is, since it opens where the reader already
+ * is (the page hands it that passage). In the Notebook, a sheet, and a
  * collection the second pane opens if there was one pane. `after`, a tab's
  * id, opens it right after that tab in its pane (GK-19: the Greek tab's
  * searches go to the Search tab after it): the tab there when it is the
@@ -677,8 +721,8 @@ export function moveTargets(state, ref, tabId) {
 /**
  * Close a tab. If it was open, its neighbor opens (the next, else the
  * previous). A pane with no tabs stays, empty, showing the list. Closing the
- * LIT made the lead leaves none so (Q198): the others follow the LIT last
- * moved in, else the first left; with none left the shared passage stays.
+ * lead LIT has the others follow the one that was there first of those left
+ * (Q198); with none left the shared passage stays.
  */
 export function closeTab(state, ref, tabId) {
   return edit(state, ref, (c) => {
@@ -867,7 +911,7 @@ export function resetLine(state, ref, index) {
 
 // ---- following -------------------------------------------------------------------
 
-/** A LIT tab's reader moved to a passage: the tab keeps it, and unless another is the lead it becomes the tab the others follow. */
+/** A LIT tab's reader moved to a passage: the tab keeps it, and it is the one last moved in. */
 export function setLitAt(state, ref, tabId, at) {
   const to = validAt(at);
   return edit(state, ref, (c) => {
@@ -879,17 +923,19 @@ export function setLitAt(state, ref, tabId, at) {
 }
 
 /**
- * Make a LIT tab the lead (Q198; BVJ, 2026-12-02): the others follow it
- * whichever LIT tab the reader moves in, until it is made so no longer (`on`
- * false) or closed, and then they follow the one last moved in. One at most,
- * so another made the lead takes its place.
+ * Make a LIT tab the lead (Q198; BVJ, 2026-12-02): the others follow it,
+ * whichever LIT tab the reader moves in. One at most, so another made the
+ * lead takes its place. `on` false, for the one that leads, turns following
+ * off: every tab stays where it is, and moves only by itself, until a LIT tab
+ * is made the lead again. The tabs the reader pinned stay pinned throughout.
  */
 export function setLead(state, ref, tabId, on) {
   return edit(state, ref, (c) => {
-    const loc = findTab(c, tabId);
-    if (!loc || loc.tab.kind !== "lit" || (c.lead === tabId) === Boolean(on)) return false;
-    if (on) c.lead = tabId;
-    else delete c.lead;
+    const is = findTab(c, tabId)?.tab.kind === "lit" ? isLead(c, tabId) : null;
+    if (is === null || is === Boolean(on)) return false;
+    const at = followedPassage(c);
+    c.lead = on ? tabId : NONE;
+    holdOrRelease(c, at);
     c.at = followedPassage(c);
   });
 }
@@ -906,20 +952,21 @@ export function setPlacePassage(state, ref, at) {
 /**
  * The one state behind "Pin to this passage" and "Follow reading": a following
  * tab with `follows` false is pinned to the passage it is on now; with true it
- * follows again. Only a follower can be pinned.
+ * follows again. Only a follower can be pinned, and nothing changes while
+ * following is off (`setLead`), with no LIT tab to follow.
  */
 export function setFollowing(state, ref, tabId, follows) {
   return edit(state, ref, (c) => {
     const loc = findTab(c, tabId);
-    if (!loc || !isFollower(loc.tab.kind) || isFollowing(loc.tab) === Boolean(follows)) return false;
+    if (!loc || !isFollower(loc.tab.kind) || followingOff(c) || isFollowing(loc.tab) === Boolean(follows)) return false;
     if (follows) delete loc.tab.pin;
     else loc.tab.pin = { at: followedPassage(c) };
   });
 }
 
 /**
- * A pinned tab's own passage, moved from the tab itself (its picker, This
- * verse's Previous and Next, a footnote's verse): only that tab moves.
+ * A pinned or held tab's own passage, moved from the tab itself (its picker,
+ * This verse's Previous and Next, a footnote's verse): only that tab moves.
  * Unchanged for a tab that follows, or one already there.
  */
 export function setPinnedAt(state, ref, tabId, at) {
@@ -927,7 +974,7 @@ export function setPinnedAt(state, ref, tabId, at) {
   return edit(state, ref, (c) => {
     const loc = findTab(c, tabId);
     if (!to || !loc?.tab.pin || loc.tab.pin.at === to) return false;
-    loc.tab.pin = { at: to };
+    loc.tab.pin = { ...loc.tab.pin, at: to };
   });
 }
 
@@ -1185,8 +1232,9 @@ export function placeAddress(ref, { studyPath = "/study" } = {}) {
  * Arrive: Study reached at an address (`parseAddress`'s result), with the
  * `ctx` `openPlace` takes. The place opens; a passage takes the lead LIT tab
  * there (or opens one; the Notebook's second pane with it). A Greek word brings
- * a following Greek tab forward at that word, adding one where a place that
- * holds the Greek has none or only pinned ones. Returns the state to save.
+ * a following Greek tab forward at that word (one held while following is off
+ * goes there too), adding one where a place that holds the Greek has none or
+ * only pinned ones. Returns the state to save.
  */
 export function arrive(state, address, ctx = {}) {
   let s = state;
@@ -1199,9 +1247,10 @@ export function arrive(state, address, ctx = {}) {
     const word = cleanWord(address.greek);
     if (word) {
       s = edit(s, ref, (c, r) => {
-        const loc = tabsOf(c).find((t) => t.tab.kind === "greek" && isFollowing(t.tab));
+        const loc = tabsOf(c).find((t) => t.tab.kind === "greek" && unpinned(t.tab));
         if (loc) {
           loc.tab.word = word;
+          if (loc.tab.pin) loc.tab.pin.at = at;
           c.panes[loc.pane].open = loc.tab.id;
         } else {
           put(c, c.working, mkTab(c, "greek", { word }));
@@ -1227,7 +1276,10 @@ function checkTab(t, kind, id, used) {
     const hide = markList(t.hide);
     if (hide.length) out.hide = hide;
   }
-  if (isFollower(tabKind) && t.pin && typeof t.pin === "object") out.pin = { at: validAt(t.pin.at) };
+  if (isFollower(tabKind) && t.pin && typeof t.pin === "object") {
+    out.pin = { at: validAt(t.pin.at) };
+    if (t.pin.held === true) out.pin.held = true;
+  }
   if (tabKind === "mine" && t.scope === "chapter") out.scope = "chapter";
   if (tabKind === "search") {
     const query = cleanQuery(t.query);
@@ -1284,8 +1336,9 @@ function checkPlace(v, kind, id, ctx) {
   }
   const all = panes.flatMap((p) => p.tabs);
   out.lit = all.some((t) => t.id === v.lit && t.kind === "lit") ? v.lit : null;
-  if (all.some((t) => t.id === v.lead && t.kind === "lit")) out.lead = v.lead;
+  if (v.lead === NONE || all.some((t) => t.id === v.lead && t.kind === "lit")) out.lead = v.lead;
   out.at = validAt(v.at);
+  holdOrRelease(out);
   const top = Math.max(0, ...all.map((t) => Number(t.id.slice(1))));
   out.seq = Math.max(top + 1, Number.isInteger(v.seq) && v.seq > 0 && v.seq < 1e6 ? v.seq : 1);
   return out;

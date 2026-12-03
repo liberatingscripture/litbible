@@ -901,7 +901,7 @@ notice there or nowhere.
   tinted link with nothing to forget. It is hidden until a record exists,
   so no JS or no storage means nothing renders. Home's passage is not a
   chapter and records nothing (`src/pages/CLAUDE.md`, "The front page"). The record is unchanged. Study's LIT tab on /study writes it too
-  (`desk/desk-last-read.js`, through `saveLastRead`: the leading pane's place,
+  (`desk/desk-last-read.js`, through `saveLastRead`: the LIT tab last moved in,
   `view: "study"`, after 500 ms, never a draft; BVJ, 2026-11-10). Each save also dispatches a `lit:last-read` window
   event, which only Study (its places, where it runs) hears. The privacy page's storage paragraph names it: keep
   it there if the record ever changes shape or purpose.

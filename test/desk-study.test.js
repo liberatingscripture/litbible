@@ -5,11 +5,11 @@ import { greekHref } from "../src/lib/greek-search.mjs";
 import { greekWordHref } from "../src/lib/greek-detect.mjs";
 import {
   HANDLE, LISTS, MAX_KEPT, MAX_PANES, MIN_WIDTH, QUERY_MAX, SIDE_WIDTH, STATE_KEY, KINDS, PLACES,
-  arrive, bringForward, checkState, closeTab, columnWidths, countFits, countsFor, dragLine, findTab, followedPassage, forgetPlace,
-  freshState, getPlace, goTo, goToBeside, isFollowing, isLead, kindAllowed, largestFit, leadLit, lineBounds, lineIsDefault,
+  arrive, bringForward, checkState, closeTab, columnWidths, countFits, countsFor, dragLine, findTab, followedPassage, followingOff, forgetPlace,
+  freshState, getPlace, goTo, goToBeside, isFollowing, isLead, kindAllowed, largestFit, lastLit, leadLit, lineBounds, lineIsDefault,
   migrateLayout, moveTab, moveTabTo, moveTargets, neededWidth, offerGroups, offers, openInScripture, openPlace,
-  openThing, openingPlace, parseAddress, passageOf, paneNames, placeAddress, readState, resetLine, samePlace, searchFromHeader,
-  selectTab, setCount, setFolded, setFollowing, setGreekWord, setLitAt, setPlacePassage, setLead, setTabMark, setTabQuery, setTabScope,
+  openThing, openingPlace, parseAddress, passageOf, paneNames, placeAddress, readState, readingPassage, resetLine, samePlace, searchFromHeader,
+  selectTab, setCount, setFolded, setFollowing, setGreekWord, setLitAt, setPinnedAt, setPlacePassage, setLead, setTabMark, setTabQuery, setTabScope,
   listOf, setTabRecord, setWorking, showBeside, sideMax, tabHides, tabsOf, withPlace, writeState,
 } from "../src/lib/desk-study.mjs";
 
@@ -246,7 +246,8 @@ test("the same chapter opens once; another chapter is another LIT tab", () => {
   assert.equal(s.scripture.at, "john 3:16");
   s = openThing(s, SCRIPTURE, { kind: "lit", at: "luke 3" });
   assert.equal(tabsOf(s.scripture).filter((t) => t.tab.kind === "lit").length, 2);
-  assert.equal(leadLit(s.scripture).at, "luke 3", "a new LIT tab with a passage is the one followed");
+  assert.equal(lastLit(s.scripture).at, "luke 3", "a new LIT tab with a passage is the one last moved in");
+  assert.equal(leadLit(s.scripture).at, "john 3:16", "and the one there first is followed still (Q198)");
   assert.equal(openThing(s, SCRIPTURE, { kind: "lit", at: "not a passage" }), s);
   assert.equal(openThing(s, SCRIPTURE, { kind: "lit", at: "john 99" }), s);
 });
@@ -516,25 +517,26 @@ test("the Notebook and a collection start half and half", () => {
 
 // ---- following ---------------------------------------------------------------------
 
-test("followers follow the LIT tab the reader last moved in, unless pinned (SD-34)", () => {
+test("followers follow the LIT tab that was there first, whichever the reader moves in, unless pinned (SD-34, Q198)", () => {
   let s = freshState({ passage: "john 3:16" });
   const p0 = s.scripture;
   const notes = p0.panes[1].tabs[0];
+  const verse = p0.panes[1].tabs[2];
+  const john = p0.panes[0].tabs[0].id;
   assert.equal(passageOf(p0, notes), "john 3:16");
   s = openThing(s, SCRIPTURE, { kind: "lit", at: "luke 3:8" }, { pane: 0 });
-  assert.equal(passageOf(s.scripture, notes), "luke 3:8", "a new LIT tab is the one followed");
-  const luke = leadLit(s.scripture).id;
-  const john = s.scripture.panes[0].tabs[0].id;
+  const luke = lastLit(s.scripture).id;
+  assert.notEqual(luke, john);
+  assert.deepEqual([leadLit(s.scripture).id, passageOf(s.scripture, notes)], [john, "john 3:16"], "a second LIT tab isn't the one followed");
   s = setFollowing(s, SCRIPTURE, notes.id, false);
-  assert.deepEqual(findTab(s.scripture, notes.id).tab.pin, { at: "luke 3:8" }, "pinned to the passage it is on");
+  assert.deepEqual(findTab(s.scripture, notes.id).tab.pin, { at: "john 3:16" }, "pinned to the passage it is on");
   assert.ok(!isFollowing(findTab(s.scripture, notes.id).tab));
-  s = selectTab(s, SCRIPTURE, john);
-  assert.equal(leadLit(s.scripture).id, john);
-  assert.equal(passageOf(s.scripture, findTab(s.scripture, notes.id).tab), "luke 3:8", "unchanged: pinned");
-  const verse = s.scripture.panes[1].tabs[2];
-  assert.equal(passageOf(s.scripture, verse), "john 3:16", "the others follow");
+  s = setLitAt(s, SCRIPTURE, luke, "luke 4:1");
+  assert.deepEqual([passageOf(s.scripture, verse), followedPassage(s.scripture)], ["john 3:16", "john 3:16"], "reading in the second moves nothing else");
+  assert.equal(readingPassage(s.scripture), "luke 4:1", "though it is where the reader is");
   s = setLitAt(s, SCRIPTURE, john, "john 4:2");
-  assert.equal(passageOf(s.scripture, verse), "john 4:2");
+  assert.equal(passageOf(s.scripture, verse), "john 4:2", "the others follow the first");
+  assert.equal(passageOf(s.scripture, findTab(s.scripture, notes.id).tab), "john 3:16", "unchanged: pinned");
   assert.equal(followedPassage(s.scripture), "john 4:2");
   s = setFollowing(s, SCRIPTURE, notes.id, true);
   assert.equal(findTab(s.scripture, notes.id).tab.pin, undefined);
@@ -544,7 +546,7 @@ test("followers follow the LIT tab the reader last moved in, unless pinned (SD-3
   assert.equal(setFollowing(s, SCRIPTURE, "nope", false), s);
 });
 
-test("a LIT tab made the lead is the one the others follow, whichever the reader moves in, until it is so no longer (Q198)", () => {
+test("with two LIT tabs the one that was there first leads, until another is made the lead (Q198)", () => {
   let s = freshState({ passage: "john 3:16" });
   const john = s.scripture.panes[0].tabs[0].id;
   const notes = s.scripture.panes[1].tabs[0];
@@ -552,75 +554,156 @@ test("a LIT tab made the lead is the one the others follow, whichever the reader
   const lead = (...ids) => ids.map((id) => isLead(s.scripture, id));
   assert.deepEqual(lead(john), [null], "one LIT tab: nothing to choose between");
   s = openThing(s, SCRIPTURE, { kind: "lit", at: "luke 3:8" }, { pane: 0 });
-  const luke = leadLit(s.scripture).id;
-  assert.deepEqual(lead(john, luke), [false, false], "none is at first");
-  assert.equal(at(), "luke 3:8", "so they follow the one last moved in");
+  const luke = lastLit(s.scripture).id;
+  assert.deepEqual(lead(john, luke), [true, false], "one is on as the second opens, the one already there");
+  assert.equal("lead" in s.scripture, false, "with nothing kept for it");
+  const moved = moveTab(s, SCRIPTURE, john, 1);
+  assert.equal(tabsOf(moved.scripture).findIndex((t) => t.tab.id === luke), 0, "the second now stands before it");
+  assert.equal(isLead(moved.scripture, john), true, "but it was there first");
+  for (const fresh of [true, false]) {
+    const third = openThing(s, SCRIPTURE, { kind: "lit", at: "mark 1:1" }, { fresh });
+    assert.equal(leadLit(third.scripture).id, john);
+  }
 
-  s = deepFreeze(setLead(s, SCRIPTURE, john, true));
-  assert.deepEqual(lead(john, luke), [true, false]);
-  assert.equal(at(), "john 3:16", "at once");
-  s = selectTab(s, SCRIPTURE, luke);
-  s = setLitAt(s, SCRIPTURE, luke, "luke 4:1");
-  assert.equal(findTab(s.scripture, luke).tab.at, "luke 4:1", "the other keeps its own place");
-  assert.equal(s.scripture.lit, luke, "and is the one last moved in");
-  assert.deepEqual([leadLit(s.scripture).id, at(), s.scripture.at], [john, "john 3:16", "john 3:16"], "but the others stay with the lead");
+  s = deepFreeze(setLead(s, SCRIPTURE, luke, true));
+  assert.deepEqual(lead(john, luke), [false, true], "pressed on the other, it switches");
+  assert.equal(at(), "luke 3:8", "at once");
+  s = selectTab(s, SCRIPTURE, john);
   s = setLitAt(s, SCRIPTURE, john, "john 4:2");
-  assert.equal(at(), "john 4:2");
+  assert.equal(findTab(s.scripture, john).tab.at, "john 4:2", "the first keeps its own place");
+  assert.deepEqual([s.scripture.lit, readingPassage(s.scripture)], [john, "john 4:2"], "and is where the reader is");
+  assert.deepEqual([leadLit(s.scripture).id, at(), s.scripture.at], [luke, "luke 3:8", "luke 3:8"], "but the others stay with the lead");
+  s = setLitAt(s, SCRIPTURE, luke, "luke 4:1");
+  assert.equal(at(), "luke 4:1");
   // A passage asked for from elsewhere moves the lead, and a LIT tab opened at one is not followed.
-  s = selectTab(s, SCRIPTURE, luke);
+  s = selectTab(s, SCRIPTURE, john);
   s = goTo(s, SCRIPTURE, "acts 2:1");
-  assert.equal(findTab(s.scripture, john).tab.at, "acts 2:1");
-  assert.equal(s.scripture.panes[0].open, john, "it comes forward");
+  assert.equal(findTab(s.scripture, luke).tab.at, "acts 2:1");
+  assert.equal(s.scripture.panes[0].open, luke, "it comes forward");
   s = openThing(s, SCRIPTURE, { kind: "lit", at: "mark 1:1" });
-  assert.deepEqual([leadLit(s.scripture).id, at()], [john, "acts 2:1"]);
+  assert.deepEqual([leadLit(s.scripture).id, at()], [luke, "acts 2:1"]);
   assert.deepEqual(roundTrip(s), s, "kept");
 
-  // One at most: another takes its place, at once.
-  s = setLead(s, SCRIPTURE, luke, true);
-  assert.deepEqual(lead(john, luke), [false, true]);
-  assert.equal(at(), "luke 4:1");
   assert.equal(setLead(s, SCRIPTURE, luke, true), s, "already");
   assert.equal(setLead(s, SCRIPTURE, john, false), s, "not the lead");
   assert.equal(setLead(s, SCRIPTURE, notes.id, true), s, "only a LIT tab can be");
   assert.equal(setLead(s, SCRIPTURE, "nope", true), s);
-  // The lead no longer: the one last moved in.
-  s = selectTab(s, SCRIPTURE, john);
-  assert.equal(at(), "luke 4:1");
-  s = setLead(s, SCRIPTURE, luke, false);
-  assert.equal("lead" in s.scripture, false, "nothing is kept for it");
-  assert.deepEqual([leadLit(s.scripture).id, at(), s.scripture.at], [john, "acts 2:1", "acts 2:1"]);
+  const alone = freshState();
+  assert.equal(setLead(alone, SCRIPTURE, alone.scripture.lit, true), alone, "one alone has nothing to choose");
+  assert.equal(setLead(alone, SCRIPTURE, alone.scripture.lit, false), alone);
+  s = setLead(s, SCRIPTURE, john, true);
+  assert.deepEqual([leadLit(s.scripture).id, at()], [john, "john 4:2"], "and back");
 });
 
-test("closing the lead LIT tab leaves none; closing the others keeps it for the next one opened (Q198)", () => {
+test("closing the lead LIT tab leaves the one that was there first; closing the others keeps it for the next one opened (Q198)", () => {
   let s = freshState({ passage: "john 3:16" });
   const john = s.scripture.panes[0].tabs[0].id;
   const notes = s.scripture.panes[1].tabs[0];
   const at = () => passageOf(s.scripture, notes);
   s = openThing(s, SCRIPTURE, { kind: "lit", at: "luke 3:8" }, { pane: 0 });
   const luke = s.scripture.lit;
-  s = setLead(s, SCRIPTURE, john, true);
-  s = selectTab(s, SCRIPTURE, luke);
-  const closed = closeTab(s, SCRIPTURE, john);
-  assert.equal("lead" in closed.scripture, false);
-  assert.deepEqual([leadLit(closed.scripture).id, passageOf(closed.scripture, notes)], [luke, "luke 3:8"], "the one last moved in leads");
-  // The other closed: alone, John has nothing to be told from, and is the lead again beside another.
-  s = closeTab(s, SCRIPTURE, luke);
-  assert.equal(isLead(s.scripture, john), null);
-  assert.equal(at(), "john 3:16");
   s = openThing(s, SCRIPTURE, { kind: "lit", at: "acts 2:1" }, { pane: 0 });
-  assert.equal(isLead(s.scripture, john), true);
-  assert.equal(at(), "john 3:16");
+  const acts = s.scripture.lit;
+  // The lead by default, and one made so: closed, it leaves the first of those left.
+  const first = closeTab(s, SCRIPTURE, john);
+  assert.deepEqual([leadLit(first.scripture).id, passageOf(first.scripture, notes)], [luke, "luke 3:8"], "whichever was last moved in");
+  const made = closeTab(setLead(s, SCRIPTURE, acts, true), SCRIPTURE, acts);
+  assert.equal("lead" in made.scripture, false);
+  assert.deepEqual([leadLit(made.scripture).id, passageOf(made.scripture, notes)], [john, "john 3:16"]);
+  // The others closed: alone, Luke has nothing to be told from, and is the lead again beside another.
+  s = setLead(s, SCRIPTURE, luke, true);
+  s = closeTab(closeTab(s, SCRIPTURE, john), SCRIPTURE, acts);
+  assert.equal(isLead(s.scripture, luke), null);
+  assert.equal(at(), "luke 3:8");
+  s = openThing(s, SCRIPTURE, { kind: "lit", at: "acts 2:1" }, { pane: 0 });
+  assert.equal(isLead(s.scripture, luke), true);
+  assert.equal(at(), "luke 3:8");
   // The last LIT tab closed leaves its passage with the place.
   for (const { tab } of tabsOf(s.scripture).filter((t) => t.tab.kind === "lit")) s = closeTab(s, SCRIPTURE, tab.id);
   assert.equal(leadLit(s.scripture), null);
   assert.equal(at(), "acts 2:1");
   // A saved one that is no LIT tab of the place is dropped.
-  const saved = JSON.parse(writeState(setLead(freshState(), SCRIPTURE, john, true)));
-  assert.equal(readState(JSON.stringify(saved)).scripture.lead, john);
-  for (const bad of [notes.id, "t99", 7, null]) {
+  let saved = openThing(freshState(), SCRIPTURE, { kind: "lit", at: "acts 2:1" });
+  saved = JSON.parse(writeState(setLead(saved, SCRIPTURE, saved.scripture.lit, true)));
+  assert.equal(readState(JSON.stringify(saved)).scripture.lead, saved.scripture.lit);
+  for (const bad of [notes.id, "t99", 7, null, "off"]) {
     saved.scripture.lead = bad;
     assert.equal("lead" in readState(JSON.stringify(saved)).scripture, false, String(bad));
   }
+});
+
+test("“Lead” pressed on the one that leads turns following off, until one is pressed again (Q198)", () => {
+  let s = freshState({ passage: "john 3:16" });
+  const john = s.scripture.panes[0].tabs[0].id;
+  const [notes, footnotes, verse, greek] = s.scripture.panes[1].tabs.map((x) => x.id);
+  s = openThing(s, SCRIPTURE, { kind: "lit", at: "luke 3:8" }, { pane: 0 });
+  const luke = s.scripture.lit;
+  const tab = (id) => findTab(s.scripture, id).tab;
+  const at = (...ids) => ids.map((id) => passageOf(s.scripture, tab(id)));
+  s = setFollowing(s, SCRIPTURE, footnotes, false); // the reader's own pin
+  s = setLitAt(s, SCRIPTURE, john, "john 4:2");
+  s = selectTab(s, SCRIPTURE, luke);
+  assert.equal(followingOff(s.scripture), false);
+
+  s = deepFreeze(setLead(s, SCRIPTURE, john, false));
+  assert.equal(followingOff(s.scripture), true);
+  assert.deepEqual([john, luke].map((id) => isLead(s.scripture, id)), [false, false], "none leads");
+  assert.deepEqual(at(notes, footnotes, verse, greek), ["john 4:2", "john 3:16", "john 4:2", "john 4:2"], "each stays where it was");
+  s = setLitAt(s, SCRIPTURE, john, "john 5:1");
+  s = setLitAt(s, SCRIPTURE, luke, "luke 5:1");
+  assert.deepEqual(at(notes, footnotes, verse, greek), ["john 4:2", "john 3:16", "john 4:2", "john 4:2"], "whichever LIT tab moves");
+  s = setPinnedAt(s, SCRIPTURE, verse, "john 4:9");
+  assert.deepEqual(at(notes, footnotes, verse, greek), ["john 4:2", "john 3:16", "john 4:9", "john 4:2"], "and one moves only itself");
+  for (const on of [true, false]) assert.equal(setFollowing(s, SCRIPTURE, notes, on), s, "“Follow reading” has nothing to follow");
+
+  // What opens meanwhile starts where the reader is, and stays.
+  s = openThing(s, SCRIPTURE, { kind: "verse" }, { fresh: true });
+  const made = s.scripture.panes[s.scripture.working].tabs.at(-1).id;
+  assert.deepEqual(at(made), ["luke 5:1"]);
+  s = setLitAt(s, SCRIPTURE, luke, "luke 6:1");
+  assert.deepEqual(at(made), ["luke 5:1"]);
+  // A passage asked for elsewhere moves the LIT tab last moved in, and a Greek word the Greek tab with it.
+  s = goTo(s, SCRIPTURE, "acts 2:1");
+  assert.deepEqual([tab(luke).at, tab(john).at], ["acts 2:1", "john 5:1"]);
+  const before = tabsOf(s.scripture).length;
+  const word = arrive(s, parseAddress("/study", "?place=john-3:16&greek=16.7"));
+  assert.equal(tabsOf(word.scripture).length, before, "with no second Greek tab");
+  assert.deepEqual([findTab(word.scripture, greek).tab.pin, findTab(word.scripture, greek).tab.word], [{ at: "john 3:16", held: true }, { verse: 16, t: 7 }]);
+
+  // Kept, and over the other LIT tab's closing, when the one left still offers it.
+  assert.deepEqual(roundTrip(s), s, "kept");
+  let one = closeTab(s, SCRIPTURE, luke);
+  assert.deepEqual([followingOff(one.scripture), isLead(one.scripture, john)], [true, false]);
+  one = setLead(one, SCRIPTURE, john, true);
+  assert.deepEqual([followingOff(one.scripture), isLead(one.scripture, john), passageOf(one.scripture, findTab(one.scripture, notes).tab)], [false, null, "john 5:1"]);
+  // With none left, and another opened, it is off still.
+  one = closeTab(closeTab(s, SCRIPTURE, luke), SCRIPTURE, john);
+  one = openThing(one, SCRIPTURE, { kind: "lit", at: "mark 1:1" });
+  assert.deepEqual([leadLit(one.scripture).at, isLead(one.scripture, one.scripture.lit), passageOf(one.scripture, findTab(one.scripture, notes).tab)], ["mark 1:1", false, "john 4:2"]);
+
+  // On again, for either: all follow it but the one the reader pinned.
+  s = setLead(s, SCRIPTURE, luke, true);
+  assert.deepEqual(at(notes, footnotes, verse, greek, made), ["acts 2:1", "john 3:16", "acts 2:1", "acts 2:1", "acts 2:1"]);
+  assert.deepEqual(tabsOf(s.scripture).filter((x) => x.tab.pin).map((x) => [x.tab.id, x.tab.pin]), [[footnotes, { at: "john 3:16" }]]);
+});
+
+test("a saved place's tabs are held while following is off, and only then (Q198)", () => {
+  let s = openThing(freshState({ passage: "john 3:16" }), SCRIPTURE, { kind: "lit", at: "luke 3:8" }, { pane: 0 });
+  const john = leadLit(s.scripture).id;
+  const notes = s.scripture.panes[1].tabs[0].id;
+  const off = JSON.parse(writeState(setLead(s, SCRIPTURE, john, false)));
+  const read = (v) => findTab(readState(JSON.stringify(v)).scripture, notes).tab.pin;
+  assert.deepEqual(read(off), { at: "john 3:16", held: true });
+  const tab = off.scripture.panes[1].tabs[0];
+  delete tab.pin;
+  assert.deepEqual(read(off), { at: "luke 3:8", held: true }, "one that isn't is, at the LIT tab last moved in");
+  tab.pin = { at: "acts 2:1" };
+  assert.deepEqual(read(off), { at: "acts 2:1" }, "the reader's own pin is theirs");
+  tab.pin = { at: "acts 2:1", held: "yes" };
+  assert.deepEqual(read(off), { at: "acts 2:1" });
+  tab.pin = { at: "acts 2:1", held: true };
+  off.scripture.lead = john;
+  assert.equal(read(off), undefined, "with one that leads, none is");
 });
 
 test("with no LIT tab the place's own passage is followed, set with the picker", () => {
@@ -688,7 +771,7 @@ test("Open in Scripture opens the thing there", () => {
   s = openInScripture(s, { kind: "footnotes" });
   assert.deepEqual(s.open, SCRIPTURE);
   s = openInScripture(s, { kind: "lit", at: "mark 4" });
-  assert.equal(leadLit(s.scripture).at, "mark 4");
+  assert.equal(lastLit(s.scripture).at, "mark 4");
 });
 
 test("going to a passage moves the LIT tab beside the Notebook, or opens one and the second pane (Notebook rule)", () => {
@@ -1215,9 +1298,13 @@ function checkInvariants(s, label) {
       if (kind === "sheet") assert.notEqual(tab.sheet, ref.id, where);
     }
     for (const pane of p.panes) assert.ok(pane.open === null ? pane.tabs.length === 0 : pane.tabs.some((t) => t.id === pane.open), `${where}: open tab is in its pane`);
-    assert.ok(p.lit === null || findTab(p, p.lit)?.tab.kind === "lit", `${where}: lead is a LIT tab`);
-    assert.ok(!("lead" in p) || findTab(p, p.lead)?.tab.kind === "lit", `${where}: the lead is a LIT tab`);
-    if ("lead" in p) assert.equal(leadLit(p).id, p.lead, `${where}: and the one the others follow`);
+    assert.ok(p.lit === null || findTab(p, p.lit)?.tab.kind === "lit", `${where}: the one last moved in is a LIT tab`);
+    if (followingOff(p)) {
+      assert.ok(tabsOf(p).every((t) => !isFollowing(t.tab)), `${where}: following off, no tab follows`);
+    } else {
+      assert.ok(tabsOf(p).every((t) => !t.tab.pin?.held), `${where}: following on, none is held`);
+      if ("lead" in p) assert.equal(leadLit(p)?.id, p.lead, `${where}: the one made the lead is a LIT tab, and the one followed`);
+    }
     for (const [n, w] of Object.entries(p.widths)) {
       assert.equal(w.length, Number(n), where);
       assert.ok(Math.abs(w.reduce((a, b) => a + b, 0) - 1) < 1e-6, `${where}: widths sum to 1`);
@@ -1262,6 +1349,7 @@ test("invariants hold over generated sequences of operations", () => {
         () => setLitAt(s, ref, tab, pick(passages)),
         () => setPlacePassage(s, ref, pick(passages)),
         () => setLead(s, ref, tab, r() < 0.7),
+        () => setPinnedAt(s, ref, tab, pick(passages)),
         () => setTabMark(s, ref, tab, pick(["vn", "fn", "terms", "highlights", "x"]), r() < 0.5),
         () => goTo(s, ref, pick(passages)),
         () => openPlace(s, pick(refs), { memberOf: r() < 0.5 ? [...collIds] : [], from: r() < 0.5 ? collection(pick(collIds)) : null }),

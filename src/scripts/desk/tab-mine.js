@@ -347,7 +347,7 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
    */
   function follow(p) {
     following = p ?? null;
-    // The pane's "This chapter" is the leading LIT pane's: a new chapter
+    // The pane's "This chapter" is the lead LIT tab's: a new chapter
     // there redraws the list (E119). The first call only notes it.
     const key = following?.bookKey ? `${following.bookKey} ${following.chapter ?? ""}` : "";
     const moved = key !== followKey;
@@ -924,7 +924,7 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
         // On a page that doesn't follow the reader, a link handled in place
         // moves nothing, so it must not start a follow it can't carry out. On
         // /desk (E28) the link was handled in place: `goTo`, added first, has
-        // already moved the leading LIT pane to the bookmark, so the follow
+        // already moved the lead LIT tab to the bookmark, so the follow
         // starts with no link (the page isn't left) and forgets that jump's
         // report; reading on from the bookmark then moves it.
         if (isFollowing(r) && (!revealHere || followsHere())) followBookmark(r, revealHere ? null : head.href);

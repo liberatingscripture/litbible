@@ -137,7 +137,7 @@ function addReadingStyle() {
  *   `onMark` hears each change its View switches ask for: the page keeps it with
  *   the tab and hands the new list back through `setMarks`. Without `onMark`
  *   the tab keeps its own. `onLead` hears a press of "Lead" (Q198), and
- *   `setLead` is told whether the tab is. `steps` false leaves the bar's
+ *   `setLead` is told whether the tab leads. `steps` false leaves the bar's
  *   ‹ › out, for a tab whose row carries them (study-tabs.js), which steps it
  *   with `step`.
  * @returns {{ el: HTMLElement, goTo: (passage: object, options?: { force?: boolean, jump?: boolean }) => Promise<void>,
@@ -179,7 +179,7 @@ export function createLitPane({
       announce(`Back at ${passageLabel(p)}.`);
     },
   });
-  // The LIT tab the others follow, where there are two to choose from (Q198).
+  // Whether this LIT tab leads, where there are two to choose from (Q198).
   const leadButton = createLeadButton({ onToggle: (on) => onLead?.(on) });
   const bar = createPassageBar({
     id: paneId,

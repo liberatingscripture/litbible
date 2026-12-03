@@ -326,9 +326,10 @@ test("the Study Desk tour has its own steps, wording and parts", () => {
   assert.deepEqual(DESK_TOUR_STEPS.map((s) => s.part), [...DESK_TOUR_STEPS.map((s) => s.part)].sort());
   // The wording BVJ chose for the third step (2026-11-02), kept where it is
   // still true; since Phase 9b the LIT is a tab, the tour opens one, and a
-  // tab stops following by its More's switch (CT-12).
+  // tab stops following by its More's switch (CT-12); since Q198 (2026-12-02)
+  // one LIT tab leads.
   assert.equal(DESK_TOUR_STEPS[2].title, "Reading in sync");
-  assert.match(stepBody(DESK_TOUR_STEPS[2], null), /follow the LIT\. Move through the LIT, and they move with it\. With two LIT tabs open, they follow the one you moved in last\. Turn off “Follow reading” in a tab’s More, and it stays where it is\.$/);
+  assert.match(stepBody(DESK_TOUR_STEPS[2], null), /follow the LIT\. Move through the LIT, and they move with it\. With two LIT tabs open, they follow the first, until you press “Lead” on the other\. Turn off “Follow reading” in a tab’s More, and it stays where it is\.$/);
 });
 
 test("the three tours share no step id, so each one's list means only its own", () => {

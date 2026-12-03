@@ -380,6 +380,28 @@ test("“Read its Greek” in a LIT tab that isn't the lead opens a Greek tab at
   assert.equal(said(), "Greek shows Matthew 2.");
 });
 
+test("“Read its Greek” while following is off takes the Greek tab there, with no second one (Q198)", async () => {
+  const scripture = {
+    count: 2,
+    panes: [
+      { tabs: [{ id: "t1", kind: "lit", at: "matthew 1:1" }, { id: "t2", kind: "lit", at: "john 3:1" }], open: "t1" },
+      { tabs: [{ id: "t3", kind: "greek", pin: { at: "john 3:1", held: true } }, { id: "t4", kind: "verse", pin: { at: "john 3:1", held: true } }], open: "t4" },
+    ],
+    working: 1, widths: {}, lit: "t1", lead: "none", at: "john 3:1", seq: 5,
+  };
+  localStorage.setItem(STATE_KEY, JSON.stringify({ v: 2, open: { kind: "scripture" }, scripture }));
+  await boot({ drafts: { matthew: [2] } });
+  const link = () => litText()?.querySelector(".desk-lit__chapter--draft .read-on__greek a");
+  await until(link, "Matthew 2's line");
+  click(link());
+  await until(() => openTabs()[1] === "Greek", "the Greek tab forward");
+  assert.equal(rows()[1], "Greek | This verse");
+  const tabs = stored().scripture.panes[1].tabs;
+  assert.deepEqual(tabs.map((t) => t.pin), [{ at: "matthew 2", held: true }, { at: "john 3:1", held: true }], "it alone moved");
+  await settle(80);
+  assert.equal(said(), "Greek shows Matthew 2.");
+});
+
 test("the LIT tab's label and the tabs that follow it go with the reader's scrolling", async () => {
   await boot();
   const scroller = () => document.querySelector(".desk-ws__panes .desk-lit__scroll");

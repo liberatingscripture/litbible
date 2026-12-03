@@ -499,7 +499,7 @@ export const DESK_TOUR_STEPS = [
     title: "Reading in sync",
     body: {
       default:
-        "The Notebook, This verse, Greek, and Footnotes tabs follow the LIT. Move through the LIT, and they move with it. With two LIT tabs open, they follow the one you moved in last. Turn off “Follow reading” in a tab’s More, and it stays where it is.",
+        "The Notebook, This verse, Greek, and Footnotes tabs follow the LIT. Move through the LIT, and they move with it. With two LIT tabs open, they follow the first, until you press “Lead” on the other. Turn off “Follow reading” in a tab’s More, and it stays where it is.",
     },
   },
   // Sheets (E59; BVJ, 2026-11-08): what one is. Its link opens the Sheets

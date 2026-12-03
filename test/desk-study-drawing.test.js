@@ -4,13 +4,13 @@
 // (`foldTabs`, SD-27), a tab brought forward with nothing else changed
 // (`bringForward`, SD-30, Q112), a pinned tab's own passage (`setPinnedAt`,
 // SD-34), the tour's place numbered past the reader's (`openingPlace`'s
-// `seq`), and a fresh LIT tab that leaves the followed one alone.
+// `seq`), and a fresh LIT tab that leaves the one that leads alone (Q198).
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   bringForward, drawnPanes, findTab, foldTabs, followedPassage, freshState, getPlace, leadLit, moveTab, openThing,
-  openingPlace, passageOf, selectTab, setCount, setFollowing, setPinnedAt, tabsOf,
+  openingPlace, passageOf, readingPassage, selectTab, setCount, setFollowing, setPinnedAt, tabsOf,
 } from "../src/lib/desk-study.mjs";
 
 const SCRIPTURE = { kind: "scripture" };
@@ -162,16 +162,20 @@ test("a place opened with a seq numbers its tabs from it, and junk is ignored", 
   }
 });
 
-test("a fresh LIT tab opens where the reader is and leaves the followed one alone; one at a new chapter takes the lead", () => {
+test("a fresh LIT tab opens where the reader is; one at a new chapter is where the reader is now, and the first still leads (Q198)", () => {
   const s = freshState({ passage: "john 3:16" });
   const fresh = openThing(s, SCRIPTURE, { kind: "lit" }, { fresh: true });
   const p = place(fresh);
   assert.deepEqual(kinds(p.panes), [["lit"], ["mine", "footnotes", "verse", "greek", "lit"]], "in the working pane");
-  assert.equal(p.lit, "t1", "the LIT tab the others follow stays");
-  // One opened at another chapter is where the reader goes, so it leads.
+  assert.equal(p.lit, "t1", "the reader hasn't moved in it");
+  assert.equal(leadLit(p).id, "t1");
+  // One opened at another chapter is the one the reader is in; the tab there
+  // first still leads, so the others stay with it.
   const other = openThing(s, SCRIPTURE, { kind: "lit", at: "romans 8" });
   assert.equal(place(other).lit, tabsOf(place(other)).at(-1).tab.id);
-  assert.equal(followedPassage(place(other)), "romans 8");
+  assert.equal(readingPassage(place(other)), "romans 8");
+  assert.equal(leadLit(place(other)).id, "t1");
+  assert.equal(followedPassage(place(other)), "john 3:16");
   // With no LIT tab, a fresh one leads.
   const none = openThing(openingPlaceState(), SCRIPTURE, { kind: "lit" }, { fresh: true });
   assert.equal(leadLit(place(none))?.kind, "lit");

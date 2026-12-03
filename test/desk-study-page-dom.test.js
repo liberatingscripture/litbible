@@ -90,6 +90,7 @@ const countButton = (n) => document.querySelector(`.desk-count__choice[data-coun
 const pressed = () => [1, 2, 3].filter((n) => countButton(n).getAttribute("aria-pressed") === "true");
 const stored = () => readState(localStorage.getItem(STATE_KEY));
 const kinds = (s) => s.scripture.panes.map((p) => p.tabs.map((t) => t.kind));
+const findFollower = (id) => stored().scripture.panes.flatMap((p) => p.tabs).find((x) => x.id === id);
 const tab = (name) => [...document.querySelectorAll('.desk-ws__panes [role="tab"]')].find((t) => t.querySelector(".desk-tabrow__name").textContent === name);
 /** What the page said last (its own status line, after the panes). */
 const status = () => document.querySelector('[data-desk-page] > [role="status"]')?.textContent ?? "";
@@ -191,78 +192,145 @@ test("Follow reading off pins a tab, and a reload keeps the panes, the tabs, the
   assert.equal(status(), "Notebook follows your reading again.");
 });
 
-test("two LIT tabs: “Lead” at the end of each one's bar keeps the others on one of them, whichever is used (Q198)", async () => {
+/** Scripture with John 3 and Luke 4 in LIT tabs of the left pane and, at the right, This verse and the Notebook, which follow (Q198). */
+function twoLits(more = {}) {
   const lit = (id, at) => ({ id, kind: "lit", at });
   const scripture = {
     count: 2,
-    panes: [{ tabs: [lit("t1", "john 3:1"), lit("t2", "luke 4:1")], open: "t1" }, { tabs: [{ id: "t3", kind: "verse" }], open: "t3" }],
-    working: 0, widths: {}, lit: "t1", at: "john 3:1", seq: 4,
+    panes: [{ tabs: [lit("t1", "john 3:1"), lit("t2", "luke 4:1")], open: "t1" }, { tabs: [{ id: "t3", kind: "verse" }, { id: "t4", kind: "mine" }], open: "t3" }],
+    working: 0, widths: {}, lit: "t1", at: "john 3:1", seq: 5, ...more,
   };
   localStorage.setItem(STATE_KEY, JSON.stringify({ v: 2, open: { kind: "scripture" }, scripture }));
+}
+const leadButton = (id) => document.getElementById(`deskTabPanel-${id}`)?.querySelector(".desk-passage > .desk-lit__lead");
+const leads = (id) => leadButton(id).getAttribute("aria-pressed");
+/** The passage field of the tab in front in a pane. */
+const fieldOf = (j) => [...panes()[j].querySelectorAll(".desk-passage__field")].find((f) => !f.closest("[hidden]"));
+/** What the tab in front at the right shows, and the LIT tab its tab says leads. */
+const follows = () => fieldOf(1).value;
+const marked = () => [...document.querySelectorAll('.desk-ws__panes [role="tab"]')].filter((b) => b.querySelector(".desk-tabrow__lead")).map((b) => b.textContent);
+const press = async (b) => {
+  b.dispatchEvent(new window.Event("pointerdown", { bubbles: true }));
+  b.click();
+  await settle(20);
+};
+const go = async (j, passage) => {
+  const field = fieldOf(j);
+  field.value = passage;
+  field.closest("form").dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
+  await settle(20);
+};
+
+test("two LIT tabs: the one that was there first leads, and “Lead” at the end of the other's bar switches (Q198)", async () => {
+  twoLits();
   await boot();
-  const bodyOf = (id) => document.getElementById(`deskTabPanel-${id}`);
-  const button = (id) => bodyOf(id).querySelector(".desk-passage > .desk-lit__lead");
-  const follows = () => panes()[1].querySelector(".desk-passage__field").value;
-  const marked = () => [...document.querySelectorAll('.desk-ws__panes [role="tab"]')].filter((t) => t.querySelector(".desk-tabrow__lead")).map((t) => t.textContent);
-  const press = async (b) => {
-    b.dispatchEvent(new window.Event("pointerdown", { bubbles: true }));
-    b.click();
-    await settle(20);
-  };
-  // Offered, and off: the others follow the one last used.
-  assert.equal(button("t1").hidden, false);
-  assert.equal(button("t1").textContent, "Lead", "its icon keeps its word");
-  assert.equal(button("t1").getAttribute("aria-label"), "Lead LIT tab");
-  assert.equal(button("t1").getAttribute("aria-pressed"), "false");
-  assert.equal(button("t1").dataset.tip, "Make other tabs follow this one");
-  assert.ok(button("t1").previousElementSibling.classList.contains("desk-passage__field"), "after the field");
+  assert.equal(leadButton("t1").hidden, false);
+  assert.equal(leadButton("t1").textContent, "Lead", "its icon keeps its word");
+  assert.equal(leadButton("t1").getAttribute("aria-label"), "Lead LIT tab");
+  assert.ok(leadButton("t1").previousElementSibling.classList.contains("desk-passage__field"), "after the field");
+  // On by default, the one that was there first; using the other changes nothing.
+  assert.equal(leads("t1"), "true");
+  assert.equal(leadButton("t1").dataset.tip, "Stop other tabs from following");
+  assert.deepEqual(marked(), ["John 3, lead"]);
   assert.equal(follows(), "John 3:1");
   tab("Luke 4").click();
   await settle(20);
-  assert.equal(follows(), "Luke 4:1");
-  // Luke made the lead.
-  await press(button("t2"));
-  assert.equal(button("t2").getAttribute("aria-pressed"), "true");
-  assert.equal(button("t2").dataset.tip, "Make other tabs follow last-used LIT tab");
-  assert.deepEqual(marked(), ["Luke 4, lead"]);
-  assert.equal(status(), "The other tabs follow Luke 4.");
+  assert.equal(leads("t2"), "false");
+  assert.equal(leadButton("t2").dataset.tip, "Make other tabs follow this one");
+  await go(0, "Luke 5:1");
+  assert.deepEqual([rows()[0], follows()], ["John 3 | Luke 5", "John 3:1"]);
+  assert.equal(stored().scripture.lead, undefined, "nothing is kept until the reader chooses");
+  // Pressed there, it switches.
+  await press(leadButton("t2"));
+  assert.deepEqual([leads("t1"), leads("t2")], ["false", "true"]);
+  assert.deepEqual(marked(), ["Luke 5, lead"]);
+  assert.equal(follows(), "Luke 5:1");
+  assert.equal(status(), "The other tabs follow Luke 5.");
   assert.equal(stored().scripture.lead, "t2");
   // John used, and moved: the others stay with Luke.
   tab("John 3").click();
   await settle(20);
-  assert.equal(button("t1").getAttribute("aria-pressed"), "false");
   panes()[0].querySelector('.desk-tabrow__step[data-step="1"]').click();
   await settle(20);
-  assert.deepEqual(rows()[0], "John 4 | Luke 4");
-  assert.equal(follows(), "Luke 4:1");
-  assert.equal(stored().scripture.lit, "t1");
+  assert.deepEqual([rows()[0], follows(), stored().scripture.lit], ["John 4 | Luke 5", "Luke 5:1", "t1"]);
   // A tab that follows moves the lead, not the LIT tab last used.
-  const field = panes()[1].querySelector(".desk-passage__field");
-  field.value = "Acts 2:1";
-  field.closest("form").dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
-  await settle(20);
+  await go(1, "Acts 2:1");
   assert.deepEqual(rows()[0], "John 4 | Acts 2");
   // Kept over a reload.
   await boot();
   assert.deepEqual(marked(), ["Acts 2, lead"]);
   assert.equal(follows(), "Acts 2:1");
-  // Another takes its place, then none is: the one last used again.
-  await press(button("t1"));
+  // And back to the first.
+  await press(leadButton("t1"));
   assert.deepEqual(marked(), ["John 4, lead"]);
   assert.match(follows(), /^John 4/);
-  await press(button("t1"));
-  assert.deepEqual(marked(), []);
-  assert.equal(status(), "The other tabs follow the LIT tab last used.");
-  assert.equal(stored().scripture.lead, undefined);
-  tab("Acts 2").click();
-  await settle(20);
-  assert.equal(follows(), "Acts 2:1");
   // One LIT tab alone has nothing to choose, so no button.
-  await press(button("t2"));
-  tab("John 4").querySelector(".desk-tabrow__x").click();
+  tab("Acts 2").querySelector(".desk-tabrow__x").click();
   await settle(20);
-  assert.equal(button("t2").hidden, true);
+  assert.equal(leadButton("t1").hidden, true);
   assert.deepEqual(marked(), []);
+  // A second LIT tab, as a pane's list opens one: the one already there is on.
+  panes()[0].querySelector(".desk-tabrow__more").click();
+  openMenu().querySelector('[data-key="open"]').click();
+  await settle(20);
+  [...document.querySelectorAll(".desk-tabmenu--sub button")].find((b) => b.textContent.trim() === "The LIT").click();
+  await settle(40);
+  assert.equal(stored().scripture.panes[0].tabs.filter((x) => x.kind === "lit").length, 2);
+  assert.equal(leads("t1"), "true");
+  assert.equal(marked().length, 1);
+});
+
+test("“Lead” pressed on the one that leads turns following off: every tab stays until one is pressed again (Q198)", async () => {
+  twoLits();
+  await boot();
+  const followLine = (j) => {
+    panes()[j].querySelector(".desk-tabrow__more").click();
+    const line = openMenu().querySelector('[data-key="follow"]');
+    const says = [line.getAttribute("aria-checked"), line.getAttribute("aria-disabled"), line.querySelector(".desk-tabmenu__hint")?.textContent ?? null];
+    line.click();
+    if (openMenu()) panes()[j].querySelector(".desk-tabrow__more").click();
+    return says;
+  };
+  await press(leadButton("t1"));
+  assert.equal(leads("t1"), "false");
+  assert.equal(leadButton("t1").dataset.tip, "Make other tabs follow this one");
+  assert.deepEqual(marked(), [], "no tab leads");
+  assert.equal(status(), "The other tabs stay where they are.");
+  assert.equal(stored().scripture.lead, "none");
+  assert.equal(follows(), "John 3:1");
+  // Either LIT tab moves alone, and so does a tab that followed.
+  await go(0, "John 6:1");
+  tab("Luke 4").click();
+  await settle(20);
+  await go(0, "Luke 5:1");
+  assert.deepEqual([rows()[0], follows()], ["John 6 | Luke 5", "John 3:1"]);
+  await go(1, "Acts 2:1");
+  assert.deepEqual([rows()[0], follows()], ["John 6 | Luke 5", "Acts 2:1"]);
+  tab("Notebook").click();
+  await settle(20);
+  assert.equal(findFollower("t4").pin.at, "john 3:1", "the Notebook tab stays too");
+  // "Follow reading" has nothing to follow, and says what to do.
+  assert.deepEqual(followLine(1), ["false", "true", "Turn on Lead first"]);
+  assert.deepEqual(findFollower("t4").pin, { at: "john 3:1", held: true });
+  tab("This verse").click();
+  await settle(20);
+  // Kept over a reload.
+  await boot();
+  assert.deepEqual([marked(), follows()], [[], "Acts 2:1"]);
+  assert.equal(leads("t2"), "false");
+  // With the other LIT tab closed, the one left shows it still, off; pressed, it is followed, and with nothing to choose the button goes.
+  tab("Luke 5").querySelector(".desk-tabrow__x").click();
+  await settle(20);
+  assert.deepEqual([leadButton("t1").hidden, leads("t1")], [false, "false"]);
+  leadButton("t1").focus();
+  await press(leadButton("t1"));
+  assert.equal(leadButton("t1").hidden, true);
+  assert.ok(document.activeElement?.classList.contains("desk-passage__field"), "its focus goes to the passage beside it");
+  assert.equal(status(), "The other tabs follow John 6.");
+  assert.equal(follows(), "John 6:1");
+  assert.deepEqual([findFollower("t3").pin, findFollower("t4").pin], [undefined, undefined]);
+  assert.deepEqual(followLine(1), ["true", null, null]);
+  assert.deepEqual(findFollower("t3").pin, { at: "john 6:1" }, "and its switch is the reader's again");
 });
 
 test("a narrow window: three is unavailable with its reason, and a saved three is drawn as two, the count kept", async () => {
@@ -512,6 +580,8 @@ test("nothing forwards to the Sheets page: the Sheets tour runs here since Phase
   const page = await import("../src/scripts/desk/desk-page.js?run=forward");
   assert.equal("forwardTo" in page, false);
   await boot("http://localhost/study/?sheet-tour");
+  const until = Date.now() + 4000;
+  while (location.search && Date.now() < until) await settle(20);
   assert.equal(location.search, "", "taken off the address as it is read");
   // The tour itself is test/desk-sheet-tour.test.js's; this one is ended.
   const skip = async () => {

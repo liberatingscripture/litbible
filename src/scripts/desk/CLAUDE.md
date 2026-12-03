@@ -720,28 +720,28 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        outline for a followed one, solid red for a mover not followed, gold for
        one that stays put (`bookmark-mark.js`); **the rows carry the same
        colors** (E28; BVJ, 2026-11-06: `drawBookmarkLine`, `bookmarkLook`).
-       **On /study the LIT tab the others follow is the reader** (E28; BVJ,
-       2026-11-06): `desk-lead.js` (for `desk-page.js`) runs the follower
+       **On /study the LIT tab last moved in is the reader, whichever leads**
+       (E28): `desk-lead.js` runs the follower
        with `page: DESK_PAGE` and reports that tab's place and id (`hear`).
-       It follows the flag's `pane`, a tab's id since 9b (E153): another LIT
+       It follows the flag's `pane`, a tab's id (E153): another LIT
        tab only pauses it, with the bar, and never moves
        or resumes it; the opening place, a restore and the tour report
-       nothing. "Move it here" takes the followed tab and its place.
-       **The menus' Bookmark acts in one press** (BVJ, 2026-11-04; BS-04): on
+       nothing. "Move it here" takes that tab and its place.
+       **The menus' Bookmark acts in one press** (BS-04): on
        a verse with none it adds one that stays put and opens its form; on one
        with any it shows a line for each beneath it (Remove, Edit…, and Start
        following for one that moves, E44), Add bookmark for the kind the verse
        lacks (the form's switch locked to it), and for the resting one its
        line, "Leave it here," and Edit…. A finger's chips show the same.
        **"Stop following" and "Start following" are one quiet link**
-       (`bookmark-stop.js`, `drawFollowLink`; BVJ, 2026-11-04 and E44) under
+       (`bookmark-stop.js`, `drawFollowLink`; E44) under
        the state line of every bookmark with "Move as I read" on, its label
        swapping with this tab's flag; not an On/Off switch, since a follow is
        the tab's and the switch is the record's. Stopping clears the flag only.
        Starting is `followBookmark` with no link: the next report decides. It
        is offered only where the page follows the reader (`followsHere`); on
        /study a moving bookmark's row moves
-       the followed LIT tab to it and then starts the follow (`tab-mine.js`).
+       the lead LIT tab to it and then starts the follow (`tab-mine.js`).
        **Every way the flag drops redraws the rows** (`dropFlag`); a Back or
        reload doesn't write verse 1 over the bookmark before the scroll is
        restored, and a restored page reports its own last place (`pageshow`).
@@ -904,7 +904,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        `store.onMeta`), without every tab redrawing its marks (BA96).
   17. **Phase 2a's Greek search commands**: in `public/greek/CLAUDE.md`.
   18. **Phases 3c to 3g are /study** (STUDY-DESK.md, D9
-     and "Order of work", 3c to 3g): `src/pages/study.astro`, which `desk-gate.js`
+     and "Order of work"): `src/pages/study.astro`, which `desk-gate.js`
      fills with `src/scripts/desk/desk-page.js` when `[data-desk-page]` is
      present. It isn't a reading surface (no Notebook panel; not in
      `READING_SURFACES`), and the announcement gate treats it as scripture.
@@ -931,12 +931,13 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        (`forwardBeside`): in the drawn pane beside the asker's (the next,
        else the one before), or a second opened where one pane holds both
        and two fit (`goToBeside`, `showBeside`). **Notebook,
-       Footnotes, This verse and Greek follow the LIT tab last moved in, or
-       the one made the lead** (`leadLit`, `FOLLOWERS`; Q198, BVJ 2026-12-02:
-       with two LIT tabs "Lead" ends each one's bar, `lit-lead.js`,
-       and its icon marks that tab) unless "Follow reading" is off, which
-       pins the tab to its passage (`pin.at`; CT-12). Each count keeps its own widths,
-       as fractions; beside a sheet the pane keeps pixels (`side`, 320 at
+       Footnotes, This verse and Greek follow the LIT tab that leads**
+       (`leadLit`, `FOLLOWERS`; Q198, BVJ 2026-12-02): the one there first,
+       or the one whose "Lead" was pressed (`lit-lead.js`: in each one's bar
+       with two, its icon on that tab). Pressed on the one that leads, it
+       holds them all where they are (`lead: "none"`, `pin.held`) until
+       "Lead" is pressed again; "Follow reading" off pins one tab (`pin.at`;
+       CT-12). Each count keeps its own widths, as fractions; beside a sheet the pane keeps pixels (`side`, 320 at
        first) and is never wider than a third, so the sheet keeps two thirds
        (`sideMax`; BVJ, 2026-11-29). A layout from the tree of split panes
        opens through `migrateLayout`. A new kind or rule goes there, never in
@@ -1139,7 +1140,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        are `aria-haspopup="dialog"`, as Chapter View's, and a middle-click on
        one is cancelled, so it never opens another /study (BA126). No
        reader's notes or bookmarks beside the tab's text (BVJ; kept in E28,
-       though the followed LIT tab moves a following bookmark and the rows
+       though reading there moves a following bookmark and the rows
        carry its colors): the Notebook tab follows instead.
      - **The reader's marks reach the LIT tab through `page.js`**: each
        LIT tab registers its text (`addDeskText`), `deskChapterBoxes()` lists

@@ -29,9 +29,9 @@
 // /desk follows too (E28, BVJ 2026-11-06): desk-page.js runs this with a
 // position source of its own (`page: DESK_PAGE`, `place`, `panes`) rather
 // than `lit:last-read`, which would also move Continue reading, and reports
-// the leading LIT pane's place and id as they change (`hear`). The flag names
-// the pane the follow reads from (E153, BVJ 2026-11-18); a report from any
-// other pane pauses it and offers "Move it here", and never moves it. The
+// the place and id of the LIT tab last moved in as they change (`hear`). The flag names
+// the tab the follow reads from (E153, BVJ 2026-11-18); a report from any
+// other tab pauses it and offers "Move it here", and never moves it. The
 // rules are otherwise the same as on a chapter page.
 //
 // One tab follows a bookmark at a time. Duplicate tab copies session storage,
@@ -215,7 +215,7 @@ export function syncBookmarkLines(root = document) {
 
 /**
  * "Move it here" from a row or the verse menu: the paused bookmark goes to
- * where the reader is on this page (on /desk, the leading LIT pane's place).
+ * where the reader is on this page (on /desk, the place of the LIT tab last moved in).
  * False where this page can't say (no shell).
  */
 export async function moveItHereNow() {
@@ -315,10 +315,10 @@ function onThisPage(href) {
  *   `tell` is called once when a follow pauses, to show the reader the bar that
  *   offers to move the bookmark where they are ({ record, pos, move }).
  *   `page` and `place` are for a page that says where its reader is itself
- *   (/desk: DESK_PAGE, and the leading LIT pane's place now, in last-read's
+ *   (/desk: DESK_PAGE, and the place of the LIT tab last moved in, in last-read's
  *   shape): it reports through the function returned, and `lit:last-read`
- *   isn't heard. `panes` is /desk's: the leading LIT pane's id, and whether a
- *   LIT pane is still open.
+ *   isn't heard. `panes` is /desk's: the id of the LIT tab last moved in
+ *   (`leading`), and whether a LIT tab is still open.
  * @returns {{ hear: (position: object | null, pane?: string | null) => void } | null}
  *   `hear` takes a report of where the reader is, and on /desk the id of the
  *   LIT pane it came from. Null without a store.
@@ -329,11 +329,11 @@ export function initBookmarkFollow({ store, ctx, tell = null, page: pageKind = n
   // (src/scripts/read-on.js), so a report from John 4 is judged on John 4's.
   const pageNow = () => pageKind ?? pageBookOf(window.location.pathname);
   /**
-   * The flag with the pane it follows from (E153). On /desk that is the
-   * leading LIT pane when the follow starts or the page opens, kept while it
-   * is open; one that has closed gives way to the pane leading now. Any other
-   * page follows its own reader, so there the flag names no pane, and /desk
-   * takes its leading pane again on the way back.
+   * The flag with the LIT tab it follows from (E153), its `pane`. On /desk that
+   * is the one last moved in when the follow starts or the page opens, kept while
+   * it is open; one that has closed gives way to the one last moved in now. Any
+   * other page follows its own reader, so there the flag names no tab, and /desk
+   * takes the one last moved in again on the way back.
    */
   const ownPane = (f) => {
     if (!f) return f;
@@ -447,12 +447,12 @@ export function initBookmarkFollow({ store, ctx, tell = null, page: pageKind = n
   /**
    * "Move it here": the paused bookmark goes to where the reader is now, as an
    * ordinary edit the reader can undo, and follows from there, in whichever book
-   * that is, and on /desk from the leading LIT pane (E153). Resolves to whether
-   * it moved.
+   * that is, and on /desk from the LIT tab last moved in (E153). Resolves to
+   * whether it moved.
    */
   async function moveItHere() {
     const mine = readFlag();
-    // On /desk, the leading LIT pane's place as it is now (E28).
+    // On /desk, the place of the LIT tab last moved in as it is now (E28).
     const pos = (place ? positionOnPage(place(), pageNow()) : null) ?? latest;
     if (!mine || !pos) return false;
     let plan = null;
@@ -505,7 +505,7 @@ export function initBookmarkFollow({ store, ctx, tell = null, page: pageKind = n
    * the follower last accepted goes too: it belonged to the follow before, and
    * would count a far report as reading on from this one (a follow started in
    * place, E44, or a resting place moved in the form, E46). On /desk a follow
-   * just started reads from the leading LIT pane (E153).
+   * just started reads from the LIT tab last moved in (E153).
    */
   function followed(href) {
     window.clearTimeout(timer);

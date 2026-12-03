@@ -94,7 +94,7 @@ export function pageBookOf(pathname) {
 /**
  * /desk as a page the follower runs on (E28, BVJ 2026-11-06): not one book's
  * page, since its LIT pane scrolls the whole New Testament, so a report from
- * its leading LIT pane counts in any book, and `followStep` decides whether it
+ * the LIT tab last moved in counts in any book, and `followStep` decides whether it
  * is reading on (another book is a jump, as on a chapter page).
  */
 export const DESK_PAGE = Object.freeze({ kind: "desk" });
@@ -239,7 +239,7 @@ export function nextFollowState(flag, now = Date.now()) {
  * is stale) is ignored. A chapter opened at its top has no verse yet, and a
  * bookmark needs one: that is verse 1.
  *
- * On /desk (DESK_PAGE) the position is the leading LIT pane's, in any book,
+ * On /desk (DESK_PAGE) the position is that of the LIT tab last moved in, in any book,
  * and only a chapter the book has counts.
  *
  * @param {{ book: string, chapter: number, verse: number | null, view: string } | null} position
