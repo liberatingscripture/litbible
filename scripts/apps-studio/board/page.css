@@ -15,7 +15,7 @@
   --apps-type-hero: 400 clamp(3rem, 2.69rem + 1.31cqw, 3.875rem)/1 Georgia, "Times New Roman", serif;
   --apps-type-section: 500 1.75rem/1.15 Georgia, "Times New Roman", serif;
   --apps-type-closing: 500 1.75rem/1.15 Georgia, "Times New Roman", serif;
-  --apps-type-card: 500 1.3125rem/1.2 Georgia, "Times New Roman", serif;
+  --apps-type-card: 500 1.75rem/1.15 Georgia, "Times New Roman", serif;
   --apps-type-lede: 400 1.13rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --apps-type-body: 400 1.13rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --apps-type-scripture: 400 1.33rem/1.52 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -72,6 +72,11 @@
 .replica *::after {
   box-sizing: border-box;
 }
+/* The comparison's reference stays a size under its section's title,
+   where the callouts' and the carousel's titles are at Heading (E262). */
+.replica .examples {
+  --apps-type-card: 500 1.3125rem/1.2 Georgia, "Times New Roman", serif;
+}
 /* global.css's .container, whose bottom padding apps.css's own .container
    leaves in place: every section on the page carries it. */
 .replica .container {
@@ -99,6 +104,12 @@
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
+}
+/* The store buttons are the kit's large size (E261). */
+.replica .btn {
+  min-height: 48px;
+  padding: 0 24px;
+  font-size: 1.13rem;
 }
 .replica .btn:hover {
   text-decoration: none;

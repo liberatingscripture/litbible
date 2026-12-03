@@ -118,6 +118,13 @@ test("litbible.net answers every hook with Featherboa's tokens", () => {
   assert.equal(site.get("--apps-axes-hero"), "var(--fraunces-title)");
   assert.equal(site.get("--apps-axes-display"), "var(--fraunces-heading)");
   for (const role of ["section", "closing", "card"]) assert.match(site.get(`--apps-type-${role}`), /var\(--font-display\)$/, role);
+  // The callouts' and the carousel's titles are h2s at Heading, as the
+  // sections' are; the comparison's reference, the page's one h3, stays at
+  // Subhead (BVJ, 2026-12-03, E262; BDR: "should be larger").
+  assert.match(site.get("--apps-type-card"), /^500 var\(--size-heading\)\/var\(--leading-heading\) /);
+  const reference = answers(read(SITE), (rule) => rule === ".apps .examples");
+  assert.deepEqual([...reference.keys()], ["--apps-type-card"]);
+  assert.match(reference.get("--apps-type-card"), /^500 var\(--size-subhead\)\/var\(--leading-subhead\) var\(--font-display\)$/);
   for (const role of ["lede", "body", "scripture", "note"]) assert.match(site.get(`--apps-type-${role}`), /var\(--font-text\)$/, role);
   assert.match(site.get("--apps-type-small"), /var\(--size-small-label\).* var\(--font-control\)$/);
 });
@@ -125,8 +132,14 @@ test("litbible.net answers every hook with Featherboa's tokens", () => {
 test("the page's controls are the kit's, by the names apps.astro passes", () => {
   const page = read("src/pages/apps.astro");
   const pick = (key) => (new RegExp(`\\b${key}: "([^"]+)"`).exec(page) ?? [])[1];
-  assert.equal(pick("primary"), "kit-btn kit-btn--filled", "a store pair's first is the one filled");
-  assert.equal(pick("secondary"), "kit-btn kit-btn--tinted");
+  // Both at the kit's large size (BVJ, 2026-12-03, E261: BDR found the
+  // label size "too small" for the page's way in).
+  assert.equal(pick("primary"), "kit-btn kit-btn--filled kit-btn--large", "a store pair's first is the one filled");
+  assert.equal(pick("secondary"), "kit-btn kit-btn--tinted kit-btn--large");
+  assert.match(
+    read("src/styles/kit.css"),
+    /\n\.kit-btn\.kit-btn--large \{\s*min-height: var\(--target-large\);\s*padding: 0 var\(--space-5\);\s*font-size: var\(--size-text\);\s*\}/,
+  );
   assert.equal(pick("chip"), "kit-tab", "the seasons are tabs: they change what the stage shows");
   assert.match(page, /<AppsPage classes=\{classes\} \/>/);
   assert.match(page, /import "\.\.\/styles\/pages\/apps\.css";\nimport "\.\.\/styles\/pages\/apps-site\.css";/);

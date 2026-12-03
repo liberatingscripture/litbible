@@ -3777,16 +3777,29 @@ Entered by the run:
   title was 80px. Meanwhile: Title (62px at 1440, 48 on a phone), as About
   and Support have it, the wonk kept. Other choice: Headline, which makes
   /apps a second front door. Recommendation: as built.
+  **BDR** (2026-12-03, on BDR's questions page; `STUDY-DESK-FIXES.md`,
+  E258 to E262): as built.
 - **Q276. /apps' card titles at Subhead** (AP-10; SZ-03, SZ-04). The
   callouts', the carousel's, and the comparison's reference are cards'
   titles, so 21px, down from 30; in the callouts' large bands they read
   quietly. Other choice: Heading (28px), the sections' size.
   Recommendation: as built; BVJ looks on the preview.
   **Checkpoint B** (BVJ, 2026-12-01): “yes.” As built.
+  **Reopened by BDR** (2026-12-03, E262): the callouts' titles “should be
+  larger.” **BVJ** (2026-12-03): “Go ahead with the /apps changes.”
+  Built: the callouts' and the carousel's titles at Heading (28px), as the
+  page's h2s; the comparison's reference, its one h3, keeps Subhead
+  (21px) under its section's title, by a second answer to the card hook
+  on `.apps .examples` (`apps-site.css`), so no hook changed.
 - **Q277. /apps' store buttons** (AP-22; KT-02). A view uses filled once,
   and the two stores are one action twice. Meanwhile: App Store filled,
   Google Play tinted, the order the page had. Other choice: both tinted.
   Recommendation: as built.
+  **BDR** (2026-12-03, E261): “One tinted, one filled is fine, but the
+  buttons are too small.” **BVJ** (2026-12-03): “Go ahead with the /apps
+  changes.” Built: the pair as it was, both at the kit's large size,
+  `.kit-btn--large` (48px at any pointer, words at the Text size), the
+  kit's one size besides its own.
 - **Q278. Easter's gold under white words** (AP-16). BDR matched the iOS
   app's gold, `#A67C00`, and white on it is 3.8:1 (3.3:1 under a pointed
   season's wash); every other band passes by day and by night
@@ -3830,11 +3843,13 @@ Entered by the run:
   shadow for what floats. Meanwhile: none, the devices' own bezels
   separating them where they overlap. Other choice: keep them as the
   pictures' art. Recommendation: as built.
+  **BDR** (2026-12-03, on BDR's questions page): as built.
 - **Q281. The comparison's two columns** (AP-20; SU-03). The LIT's column
   had a faint green wash and the traditional text a gray card. Meanwhile:
   the LIT's on the page with a hairline, the traditional text on the
   tint, each labeled, since green is for what can be pressed. Other
   choice: keep the green wash. Recommendation: as built.
+  BDR has not answered yet (2026-12-03).
 - **Q282. BDR's markup on /apps** (AP-25, AP-26). Two links end in a typed
   arrow (→), which the record retires; the callouts' headings come after
   the comparison's h2, so the outline puts them under it; the seasons are

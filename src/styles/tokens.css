@@ -167,7 +167,8 @@
      text column is where every page starts; the measure below keeps it
      between 45 and 75 characters a line in every face and size. Study's
      sidebar never moves. Anything pressed is 36px tall with a mouse, 44 on
-     touch, and 32 only inside Study's sidebar. */
+     touch, and 32 only inside Study's sidebar; the kit's large button is
+     48 at any pointer (/apps' store buttons; BVJ, 2026-12-03, E261). */
   --col-side: 220px;
   --col-text: 660px;
   --col-margin: 320px;
@@ -175,6 +176,7 @@
   --target: 36px;
   --target-touch: 44px;
   --target-sidebar: 32px;
+  --target-large: 48px;
 
   /* ---------- Shapes ----------
      Six-pixel corners on what is pressed, ten on what floats. Only

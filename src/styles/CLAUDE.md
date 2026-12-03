@@ -738,6 +738,11 @@
   only a switch, a color dot, and the emblem are round. **A screen that
   needs something the kit lacks is a design conversation before it is a
   line of code**: a queue entry, not a new rule.
+- **The kit has one other button size, `.kit-btn--large`** (BVJ,
+  2026-12-03, E261): 48px tall at any pointer (`--target-large`), its
+  words at the Text size, beside a level's class (`kit-btn kit-btn--filled
+  kit-btn--large`). Only /apps' store buttons take it (`apps.astro`); a
+  new use is BVJ's to choose, as Home's “Read John 1” would be (E258).
 - **Words on a button are deep green; a tab's and a row's are the ink**,
   green only when on (queue Q14).
 - **A row of choices in settings is one outlined row, `.kit-segments`**
