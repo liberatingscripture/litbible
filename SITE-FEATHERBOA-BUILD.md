@@ -6314,6 +6314,35 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   stood just under the title row's. BVJ, asked on 2026-12-03 whether to remove
   it: “Yes.” Built (fe2d55a5): an empty pane has no row. A tab still drops anywhere
   on it. Cost: none left.
+- **Q457. A tab dragged along its row** (SD-32; `pane-move.js`,
+  `desk-study.mjs`, `study-tabs.js`). BVJ, 2026-12-03, on hearing that tabs
+  already drag from pane to pane: “I didn't realize they were draggable. Leave
+  that as it is,” then “Dragging to reorder the tabs could be nice.” Built
+  (6a0c008d): a tab let go along its row, or between another pane's tabs, lands
+  there, and a line shows where while it is held; on the rest of another pane it
+  goes to the end, as before. Along its own row only the order changes. The
+  open tab, the working pane, Lead, and what follows it stay as they were,
+  which the tests hold in every arrangement of five tabs over three panes,
+  drawn as one, two, and three. The way without dragging is “Place in row: 2 of
+  4” in More, under “Move this tab to,” with “Move one place left” and “Move one
+  place right.” **The words are Claude's, for BVJ to look at**: those three; at
+  an end, “Already first” and “Already last”; the label by the pointer where a
+  tab can't land, “Drop along this row or on another pane to move this tab”; and
+  what a screen reader hears, “Greek moved to place 2 of 4.” Claude's other
+  calls: the step keeps its menu open, so a tab can go several places; tabs
+  folded into “2 more” count as after the ones that show, so a tab let go at the
+  end still shows; the open tab shown out of its order, ahead of folded ones,
+  keeps its own place unless a tab is let go just after it; in a narrow window's
+  row that stands for two panes, a tab joins the pane of the tabs it lands by,
+  save the open tab, whose pane the others come to; with only one tab showing
+  there is no row to drag along, so More's steps are the way. The line is the
+  brand green with a foot and a head, so it isn't color alone; in high contrast
+  it is thicker, clear of the open tab's frame. Two flaws in the drag before it
+  are fixed: the label by the pointer, near the right edge, made the panes
+  scroll, and after Escape the mouse's release opened the tab. Other choices:
+  dragging alone, with nothing in More (WCAG 2.5.7 asks for a way without it);
+  Ctrl and an arrow on a tab, which nothing on the page would show. Cost: none
+  left. Recommendation: as built.
 
 ## Questions answered before the run
 

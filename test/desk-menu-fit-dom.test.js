@@ -73,7 +73,7 @@ function tabPane(height, top) {
   document.body.innerHTML = "";
   const noop = () => {};
   const pane = createTabPane({
-    on: { select: noop, close: noop, step: noop, open: noop, move: noop, follow: noop },
+    on: { select: noop, close: noop, step: noop, open: noop, move: noop, shift: noop, follow: noop },
     measure: { tab: () => 80, more: () => 60, room: () => 1000 },
   });
   document.body.append(pane.el);
@@ -100,9 +100,9 @@ function tabPane(height, top) {
 const footOf = (menu) => parseFloat(menu.style.top) + menu.offsetHeight;
 
 test("More, with no room for it under its button or over it, takes the roomier side, stops at the window's foot, and scrolls", () => {
-  // Open in this pane, Right, Follow reading, Close: four lines, 200px.
+  // Open in this pane, Right, Move one place left and right, Follow reading, Close: six lines, 300px.
   const { pane, menu } = tabPane(300, 100);
-  assert.equal(menu.querySelectorAll("button").length, 4);
+  assert.equal(menu.querySelectorAll("button").length, 6);
   assert.equal(menu.style.top, "140px", "4px under its button");
   assert.equal(menu.style.maxHeight, `${300 - 8 - 140}px`);
   assert.equal(footOf(menu), 300 - 8);
@@ -112,7 +112,7 @@ test("More, with no room for it under its button or over it, takes the roomier s
 
 test("More over its button, where there is room there and none under it, comes down onto it", () => {
   const { pane, menu } = tabPane(600, 500);
-  assert.equal(menu.style.top, `${500 - 4 - 200}px`);
+  assert.equal(menu.style.top, `${500 - 4 - 300}px`);
   assert.equal(menu.style.maxHeight, "", "it fits");
   assert.ok(menu.classList.contains("desk-tabmenu--above"));
   pane.closeMenus();

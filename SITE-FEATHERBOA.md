@@ -2068,7 +2068,8 @@ and what follows holds for the panes, which are now the Scripture place.
   from behind another (below; Q198).
 - **× shows on hover or focus only.** Everything else a tab can do is in
   More: "Open in this pane ▸," "Move this tab to" Left, Middle, or Right
-  (the keyboard's way to move it), "Pin to this passage" on a tab that
+  and "Place in row," with a step left and a step right (the ways to move
+  it without dragging; Q457), "Pin to this passage" on a tab that
   follows, and Close. More is one of the icons that may stand alone
   ("Controls").
 - **Tabs that don't fit fold into "2 more ▾,"** and the open tab always
@@ -2086,6 +2087,15 @@ and what follows holds for the panes, which are now the Scripture place.
   the sidebar onto it.
 - **Tabs move between panes** by dragging, or with "Move this tab to."
   That is how panes switch places.
+- **A tab drags along its row** to another place in it (BVJ, 2026-12-03:
+  “Dragging to reorder the tabs could be nice”), or between another pane's
+  tabs; on the rest of a pane it goes to the end, as before (“I didn't
+  realize they were draggable. Leave that as it is”). While it is held, a
+  line stands where it would land. Along its own row **only the order
+  changes**: the open tab, the working pane, the LIT tab that leads, and
+  what follows it are as they were. More's "Place in row" moves it a place
+  at a time without dragging. Tabs folded into “2 more” come after the ones
+  that show. (Q457)
 - **Changing the count keeps everything.** Going down a pane moves its
   tabs into the last pane still open; a new pane opens empty, showing
   the list.

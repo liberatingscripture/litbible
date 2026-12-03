@@ -458,13 +458,16 @@ html.desk-ws--moving * {
 }
 
 /* In high contrast the open tab has a frame of the same color, so the line is
-   thicker and stands clear of it. */
+   thicker, taller than the tabs, and stands clear of them. */
 @media (forced-colors: active) {
   .desk-ws__place {
-    width: var(--space-3);
-    margin-left: calc(-0.5 * var(--space-3));
+    box-sizing: content-box;
+    width: var(--space-4);
+    margin-left: calc(-1 * var(--space-2));
+    padding-block: var(--space-1);
     border-color: Highlight;
     background: Canvas;
+    translate: 0 -4px;
   }
 
   .desk-ws__place::before {
