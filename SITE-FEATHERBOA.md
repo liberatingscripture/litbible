@@ -1900,15 +1900,27 @@ the rest “yes,” and “Left Out: yes”).
   neither in italics; the name in three parts, “Introducing the” and “of
   the Christian Scriptures” in Fraunces 300 at 22 to 40px and “Liberation &
   Inclusion Translation” between them in Fraunces 700, the largest thing on
-  the page, which takes the width in one line on a computer, two from 480
-  to 899px, and three on a phone (“Liberation,” “& Inclusion,”
-  “Translation”), all three with the wonk, as the claim has it (Q241); from
+  the page: wider than 600px two lines, “Liberation & Inclusion” as wide as
+  the column and “Translation” under it, and at 600 and narrower three
+  (“Liberation,” “& Inclusion,” “Translation”; Q451), all three parts with
+  the wonk, as the claim has it (Q241); from
   900px the buttons and the "Latest change" line at
   the right, level with the name's last part and the line under it, and
   narrower under the name at the left; then the passage and its note at the
   full width. What the mockups hadn't tried (the reader's text sizes,
   Atkinson, OpenDyslexic, night, and Continue reading's button) is worked
-  out in the build and shown to BVJ. **A footnote letter shows its own note
+  out in the build and shown to BVJ. **The name's lines are BVJ's of
+  2026-12-02** (“Try keeping the same basic layout of the Name band, but
+  increasing font size so that Liberation & Inclusion take up the full line
+  and Translation wraps to the next one”; “At 600, it should break to 3
+  lines”; “Keep it”; Q451), in place of the pick's one line on a computer and
+  two from 480 to 899px. **John 1 has as much room over it as the name has**
+  (BVJ, the same day: “Also add some space before the John 1 passage. That'll
+  help the name stand out a bit more,” and then “More space both above and
+  below the name band”): 96px each, and 64 on a phone (“Yes, 64 on phones”; “I
+  was actually thinking the spacing break should be narrower than 600, not
+  wider”; “Yes, 480”: under 480px). **On a phone the name is a little larger**
+  (“Can you bump the font size a bit on mobile?”). **A footnote letter shows its own note
   in the card where the card stands beside the text**, and everywhere else
   goes to its note on John 1's page (BDR's E245; BVJ, 2026-12-01, for
   Q164). **As the window narrows, the passage and its note move together,

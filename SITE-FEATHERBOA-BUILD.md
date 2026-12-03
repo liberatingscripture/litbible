@@ -1023,6 +1023,7 @@ How a question waits. The run adds to it; BVJ answers at a checkpoint.
   Sunshine,” is on its own branch (`claude/featherboa-study-sunshine`), out of
   this one by BVJ's word: nothing of it is merged or copied here unless BVJ
   says so.
+  **Home's name** is BVJ's of 2026-12-02, from a session on Home alone (Q451).
   **BVJ's own messages** of 2026-12-01 and 2026-12-02 changed more than the
   queue asked: Release Notes under one place (03515992), then Read's menu
   (358d8b93, Q429); the right pane showing its foot at the page's top
@@ -6177,6 +6178,35 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   follow, “if you chose one,” and nothing of none. Proposal: “which LIT tab the
   others follow, if you chose one, or that none does,” Cost: four words. Not
   applied: the page is BVJ's. Recommendation: the proposal.
+- **Q451. Home's name on two lines on a computer** (Q162, FR-20;
+  `src/styles/pages/home.css`). BVJ, 2026-12-02: “Try keeping the same basic
+  layout of the Name band, but increasing font size so that Liberation &
+  Inclusion take up the full line and Translation wraps to the next one.”
+  Then, of the try: “At 600, it should break to 3 lines.”
+  Built as a try: in a window wider than 600px “Liberation & Inclusion” fills
+  the line (125 pixels at 1440, from 80) and “Translation” wraps under it, and
+  the rest of the band stands as it did; at 600 and narrower it is three lines,
+  at the phone's size. It replaces Q162's one line from 900px and two from 480.
+  The two lines don't grow with the text size, or the first wouldn't hold its
+  words. In OpenDyslexic, whose letters are wider, it is two lines from 900px
+  and three below that and at Large and Extra large. The cost: at 1440 by 900
+  John 1 starts 180 pixels lower, so its first line alone is on the first
+  screen. Built (441d9b2d). **Answered** (BVJ, 2026-12-02): “Keep it. Also add
+  some space before the John 1 passage. That'll help the name stand out a bit
+  more.” The space is 64 pixels, as over the name, from 32, at every width, so
+  at 1440 by 900 the first screen ends at the passage's reference (71e7d88c).
+  Then, the same day: “More space both above and below the name band.” Both
+  are 96 pixels, the scale's largest step, at every width, so at 1440 by 900
+  the first screen ends at the “Latest change” line (b9559059). Then: “It looks
+  good on computer. Can you bump the font size a bit on mobile?” “Yes, 64 on
+  phones,” and “I don't know that 600 should be the breakpoint for the spacing.”
+  Built: the three lines 16% larger on a phone (53 pixels at 390, from 46), to
+  74 at most, as they were at 600; and the gaps 64 pixels under a 900px window
+  (5371a36e). **Answered** on the 900: “I was actually thinking the spacing
+  break should be narrower than 600, not wider.” So the gaps are 64 pixels
+  under 480px, which is every phone held upright (the widest are about 440),
+  and 96 from there: a phone held sideways, a tablet, a computer (e2ac5074).
+  **Answered** on the 480, which was Claude's: “Yes, 480.”
 
 ## Questions answered before the run
 

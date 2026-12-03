@@ -127,9 +127,12 @@ test("the name is one sentence in three parts, the middle one large (Q162)", () 
   assert.match(block("home-claim"), /font-size: min\(calc\(var\(--size-headline\) \* var\(--heading-scale, 1\)\), 16\.5cqi\);/);
   assert.match(block("home-question"), /--home-size: clamp\(1\.375rem, 0\.9375rem \+ 1\.35vw, 2\.125rem\);/);
   assert.match(block("home-name"), /--home-size: clamp\(1\.375rem, 3cqi, 2\.5rem\);[^}]*font-weight: 300;/);
-  assert.match(block("home-name__lit"), /--home-size: 13\.4cqi;[^}]*font-variation-settings: var\(--fraunces-name\);\s*font-weight: 700;[^}]*letter-spacing: -0\.015em;/);
-  assert.match(css, /@media \(min-width: 480px\) \{\s*\.home-name__lit \{\s*--home-size: min\(9\.05cqi, 4rem\);/);
-  assert.match(css, /@media \(min-width: 900px\) \{\s*\.home-name__lit \{\s*--home-size: 5\.95cqi;/);
+  assert.match(block("home-name__lit"), /--home-size: min\(15\.5cqi, 4\.625rem\);[^}]*font-variation-settings: var\(--fraunces-name\);\s*font-weight: 700;[^}]*letter-spacing: -0\.015em;/);
+  // Wider than 600px "Liberation & Inclusion" takes the full line and
+  // "Translation" wraps under it; at 600 it breaks to three (BVJ, 2026-12-02;
+  // Q451).
+  assert.match(css, /@media \(min-width: 601px\) \{\s*\.home-name__lit \{\s*--home-size: 9\.2cqi;\s*font-size: min\(calc\(var\(--home-size\) \* var\(--heading-scale, 1\)\), 9\.2cqi\);/);
+  assert.doesNotMatch(css, /@media \(min-width: (?:480|900)px\) \{\s*\.home-name__lit \{/, "one size above 600px, one at 600 and narrower");
   // Its lines break where its words wrap, so nothing may balance it.
   assert.doesNotMatch(block("home-name__lit"), /text-wrap/);
   assert.doesNotMatch(block("home-name"), /text-wrap/);
@@ -143,6 +146,11 @@ test("from a 900px window the buttons and the Latest change line stand at the ri
   assert.match(wide[1], /\.home-for \{\s*grid-area: 4 \/ 1;/);
   assert.match(wide[1], /\.home-actions \{\s*grid-area: 3 \/ 2;/);
   assert.match(wide[1], /\.home-latest \{\s*grid-area: 4 \/ 2;/);
+  // As much room after the name's band as before it (BVJ, 2026-12-02; Q451).
+  assert.match(block("home-first__claim"), /margin-bottom: var\(--space-8\);/);
+  assert.match(block("home-passage"), /margin-top: var\(--space-8\);/);
+  assert.match(css, /@media \(min-width: 480px\) \{\s*\.home-first__claim \{\s*margin-bottom: var\(--space-9\);/);
+  assert.match(css, /@media \(min-width: 480px\) \{\s*\.home-passage \{\s*margin-top: var\(--space-9\);/);
   // In the page they follow the name, so that is the order they are read in
   // and the order they stand in on a narrower window.
   const order = ["home-name__last", 'class="home-for"', 'class="home-actions"', 'class="home-latest"', 'class="home-passage"'].map((s) => page.indexOf(s));
@@ -152,6 +160,7 @@ test("from a 900px window the buttons and the Latest change line stand at the ri
 
 test("OpenDyslexic keeps the name's words whole, and its buttons stand at the right only where the row holds both", () => {
   assert.match(css, /html\[data-font="dyslexic"\] \.home-name__lit \{[^}]*font-size: min\(calc\(var\(--home-size\) \* var\(--heading-scale, 1\)\), 12\.2cqi\);/);
+  assert.match(css, /@media \(min-width: 900px\) \{\s*html\[data-font="dyslexic"\] \.home-name__lit \{\s*--home-size: 6\.25cqi;/, "“Liberation & Inclusion” fills its line here too");
   assert.match(css, /html:is\(\[data-font="atkinson"\], \[data-font="dyslexic"\]\) \.home-name__lit \{\s*letter-spacing: normal;/);
   assert.match(css, /@container home-first \(width < 65em\) \{\s*html\[data-font="dyslexic"\] :is\(\.home-first__way, \.home-name, \.home-name__last\) \{\s*display: block;/);
 });
