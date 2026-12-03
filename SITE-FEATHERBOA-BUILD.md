@@ -6393,7 +6393,9 @@ with its last commit when done; never delete a line.
   a sheet's long title on its page, as the paper sets it, 17559e15.
   BVJ's answers of 2026-12-02 (Q198, Q291, Q340, Q397, and “for the not built:
   yes to all”): “Lead,” with Q423, Q424, Q436 to Q438, and Q448, 0766974b; the
-  footer's marks, 65e5fef6; the tray's chapters (Q444), 614cbcbe.
+  footer's marks, 65e5fef6; the tray's chapters (Q444), 614cbcbe. Seen while
+  checking them: a long passage cut “Scripture” in Study's sidebar, mended in
+  385b921f.
   Kept out: “Study in Sunshine,” on its own branch. Its record in
   00bc9ea8 and after; queue Q419 to Q449
 
