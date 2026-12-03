@@ -100,12 +100,14 @@
   text-wrap: balance;
 }
 
-/* One line across the width from a 900px window (16.6em wide with the wonk's
-   "&", so 5.95cqi is 80px at 1440). Narrower, one line would be smaller than
-   the claim, so it takes two, "Liberation & Inclusion" (10.8em) and
-   "Translation," and on a phone three. Each is as its words wrap: "&" is joined to "Inclusion," and
-   nothing balances them. A larger text size scales it, since on one line it
-   would be smaller than the claim again, so it takes a line more. */
+/* Two lines in a window wider than 600px: "Liberation & Inclusion" takes the
+   full line (10.8em wide, so 9.2cqi is 99.4% of it and 125px at 1440) and
+   "Translation" wraps under it. At 600 and narrower it takes three (BVJ,
+   2026-12-02, a try: “At 600, it should break to 3 lines”; Q451). It was one
+   line from 900px until then, 80px at 1440, and two from 480. Each breaks
+   where its words wrap: "&" is joined to "Inclusion," and nothing balances
+   them. A larger text size doesn't grow the two lines, or the first would no
+   longer fit; the name stays larger than the claim. */
 .home-name__lit {
   --home-size: 13.4cqi;
   margin-block: var(--space-1);
@@ -116,15 +118,10 @@
   letter-spacing: -0.015em;
 }
 
-@media (min-width: 480px) {
+@media (min-width: 601px) {
   .home-name__lit {
-    --home-size: min(9.05cqi, 4rem);
-  }
-}
-
-@media (min-width: 900px) {
-  .home-name__lit {
-    --home-size: 5.95cqi;
+    --home-size: 9.2cqi;
+    font-size: min(calc(var(--home-size) * var(--heading-scale, 1)), 9.2cqi);
   }
 }
 
@@ -688,6 +685,22 @@ html[data-font="dyslexic"] .home-name__lit {
   /* "& Inclusion" is 7.9em wide here, so on the narrowest phones it follows
      the column. */
   font-size: min(calc(var(--home-size) * var(--heading-scale, 1)), 12.2cqi);
+}
+
+/* "Liberation & Inclusion" is 15.9em wide here: it fills the line from a 900px
+   window, and narrower the name keeps three lines, growing to 64px. At the
+   larger text sizes it keeps growing and takes the third line, since held to
+   two it would be smaller than the claim. */
+@media (min-width: 480px) {
+  html[data-font="dyslexic"] .home-name__lit {
+    --home-size: min(13.4cqi, 4rem);
+  }
+}
+
+@media (min-width: 900px) {
+  html[data-font="dyslexic"] .home-name__lit {
+    --home-size: 6.25cqi;
+  }
 }
 
 /* The tray's two faces keep their own letter spacing: the name's tightening

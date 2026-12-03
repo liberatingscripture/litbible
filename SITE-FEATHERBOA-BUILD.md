@@ -6177,6 +6177,20 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   follow, “if you chose one,” and nothing of none. Proposal: “which LIT tab the
   others follow, if you chose one, or that none does,” Cost: four words. Not
   applied: the page is BVJ's. Recommendation: the proposal.
+- **Q451. Home's name on two lines on a computer** (Q162, FR-20;
+  `src/styles/pages/home.css`). BVJ, 2026-12-02: “Try keeping the same basic
+  layout of the Name band, but increasing font size so that Liberation &
+  Inclusion take up the full line and Translation wraps to the next one.”
+  Then, of the try: “At 600, it should break to 3 lines.”
+  Built as a try: in a window wider than 600px “Liberation & Inclusion” fills
+  the line (125 pixels at 1440, from 80) and “Translation” wraps under it, and
+  the rest of the band stands as it did; at 600 and narrower it is three lines,
+  at the phone's size. It replaces Q162's one line from 900px and two from 480.
+  The two lines don't grow with the text size, or the first wouldn't hold its
+  words. In OpenDyslexic, whose letters are wider, it is two lines from 900px
+  and three below that and at Large and Extra large. The cost: at 1440 by 900
+  John 1 starts 180 pixels lower, so its first line alone is on the first
+  screen. Not a decision until BVJ says it works.
 
 ## Questions answered before the run
 

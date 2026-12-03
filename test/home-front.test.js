@@ -128,8 +128,11 @@ test("the name is one sentence in three parts, the middle one large (Q162)", () 
   assert.match(block("home-question"), /--home-size: clamp\(1\.375rem, 0\.9375rem \+ 1\.35vw, 2\.125rem\);/);
   assert.match(block("home-name"), /--home-size: clamp\(1\.375rem, 3cqi, 2\.5rem\);[^}]*font-weight: 300;/);
   assert.match(block("home-name__lit"), /--home-size: 13\.4cqi;[^}]*font-variation-settings: var\(--fraunces-name\);\s*font-weight: 700;[^}]*letter-spacing: -0\.015em;/);
-  assert.match(css, /@media \(min-width: 480px\) \{\s*\.home-name__lit \{\s*--home-size: min\(9\.05cqi, 4rem\);/);
-  assert.match(css, /@media \(min-width: 900px\) \{\s*\.home-name__lit \{\s*--home-size: 5\.95cqi;/);
+  // Wider than 600px "Liberation & Inclusion" takes the full line and
+  // "Translation" wraps under it; at 600 it breaks to three (BVJ, 2026-12-02;
+  // Q451).
+  assert.match(css, /@media \(min-width: 601px\) \{\s*\.home-name__lit \{\s*--home-size: 9\.2cqi;\s*font-size: min\(calc\(var\(--home-size\) \* var\(--heading-scale, 1\)\), 9\.2cqi\);/);
+  assert.doesNotMatch(css, /@media \(min-width: (?:480|900)px\) \{\s*\.home-name__lit \{/, "one size above 600px, one at 600 and narrower");
   // Its lines break where its words wrap, so nothing may balance it.
   assert.doesNotMatch(block("home-name__lit"), /text-wrap/);
   assert.doesNotMatch(block("home-name"), /text-wrap/);
@@ -152,6 +155,7 @@ test("from a 900px window the buttons and the Latest change line stand at the ri
 
 test("OpenDyslexic keeps the name's words whole, and its buttons stand at the right only where the row holds both", () => {
   assert.match(css, /html\[data-font="dyslexic"\] \.home-name__lit \{[^}]*font-size: min\(calc\(var\(--home-size\) \* var\(--heading-scale, 1\)\), 12\.2cqi\);/);
+  assert.match(css, /@media \(min-width: 900px\) \{\s*html\[data-font="dyslexic"\] \.home-name__lit \{\s*--home-size: 6\.25cqi;/, "“Liberation & Inclusion” fills its line here too");
   assert.match(css, /html:is\(\[data-font="atkinson"\], \[data-font="dyslexic"\]\) \.home-name__lit \{\s*letter-spacing: normal;/);
   assert.match(css, /@container home-first \(width < 65em\) \{\s*html\[data-font="dyslexic"\] :is\(\.home-first__way, \.home-name, \.home-name__last\) \{\s*display: block;/);
 });

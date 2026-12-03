@@ -1908,7 +1908,13 @@ the rest “yes,” and “Left Out: yes”).
   narrower under the name at the left; then the passage and its note at the
   full width. What the mockups hadn't tried (the reader's text sizes,
   Atkinson, OpenDyslexic, night, and Continue reading's button) is worked
-  out in the build and shown to BVJ. **A footnote letter shows its own note
+  out in the build and shown to BVJ. **A try, for BVJ to judge**
+  (2026-12-02: “Try keeping the same basic layout of the Name band, but
+  increasing font size so that Liberation & Inclusion take up the full line
+  and Translation wraps to the next one,” and then “At 600, it should break
+  to 3 lines”; Q451): wider than 600px the name's large part is two lines, the
+  first as wide as the column, and at 600 and narrower three, in place of the
+  lines above. **A footnote letter shows its own note
   in the card where the card stands beside the text**, and everywhere else
   goes to its note on John 1's page (BDR's E245; BVJ, 2026-12-01, for
   Q164). **As the window narrows, the passage and its note move together,
