@@ -501,6 +501,10 @@ async function start() {
   // Between two tabs of a row, where a dragged one would land (Q457).
   const placeLine = el("div", "desk-ws__place");
   placeLine.hidden = true;
+  // In the pointer's hand: the dragged tab, as a folder (Q459).
+  const held = el("div", "desk-ws__held");
+  held.hidden = true;
+  held.setAttribute("aria-hidden", "true");
   // Beside the pointer while a dragged tab is over nothing it could land on
   // (its own pane, a line), so a missed drop isn't silent (E25, 9).
   const miss = el("div", "desk-ws__miss");
@@ -872,7 +876,7 @@ async function start() {
 
   /** The panes and the lines between them, in order, moving nothing already in its place (a move would lose a pane's scrolling). */
   function arrange(wanted) {
-    const want = [...wanted, drop, placeLine, miss];
+    const want = [...wanted, drop, held, placeLine, miss];
     want.forEach((node, i) => {
       const at = panesBox.children[i];
       if (at !== node) panesBox.insertBefore(node, at ?? null);
@@ -1378,7 +1382,7 @@ async function start() {
     const paneWords = paneNames(n);
     const ways = [...(along ? ["along this row"] : []), ...(n > 1 ? ["on another pane"] : [])];
     startTabMove(e, id, {
-      panesBox, from: j, line: placeLine, drop, miss, name: tabName(tab),
+      panesBox, from: j, line: placeLine, drop, miss, held, name: tabName(tab),
       missed: `Drop ${ways.join(" or ")} to move this tab`,
       paneName: (k) => `${paneWords[k]} pane`,
       move: (tabId, k, where) => {

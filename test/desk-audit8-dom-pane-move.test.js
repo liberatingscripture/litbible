@@ -3,7 +3,8 @@
 // SD-32, SD-61; along its row, Q457). The rules (moveTab, dropTab) are
 // desk-study.test.js's and desk-study-drawing.test.js's; these hold the drag
 // to them: the line between two tabs, the drop box, the label over nothing,
-// Escape, a click that is not a drag, and what a drop asks for.
+// the tab in the pointer's hand (Q459), Escape, a click that is not a drag,
+// and what a drop asks for.
 //
 // happy-dom lays nothing out, so each pane, row, and tab is handed its box.
 
@@ -49,7 +50,7 @@ function page({ one = false } = {}) {
   tab.setPointerCapture = () => {};
   const x = tab.appendChild(document.createElement("span"));
   x.className = "desk-tabrow__x";
-  const [line, drop, miss] = [0, 1, 2].map(() => {
+  const [line, drop, miss, held] = [0, 1, 2, 3].map(() => {
     const mark = panesBox.appendChild(document.createElement("div"));
     mark.hidden = true;
     return mark;
@@ -63,7 +64,7 @@ function page({ one = false } = {}) {
   document.elementsFromPoint = () => (over ? [over] : []);
   let answer = { place: 3, of: 4 };
   const opts = {
-    panesBox, from: 0, line, drop, miss, name: "Notes",
+    panesBox, from: 0, line, drop, miss, held, name: "Notes",
     missed: "Drop along this row or on another pane to move this tab",
     paneName: (k) => `${["left", "right"][k]} pane`,
     move: (id, to, place) => {
@@ -85,7 +86,7 @@ function page({ one = false } = {}) {
       up() { tab.dispatchEvent(new PointerEvent("pointerup", { bubbles: true })); },
     };
   };
-  return { tab, tabs, rows, x, paneEls, line, drop, miss, marks, moved, said, clicks, press, answers: (a) => { answer = a; } };
+  return { tab, tabs, rows, x, paneEls, line, drop, miss, held, marks, moved, said, clicks, press, answers: (a) => { answer = a; } };
 }
 
 test("dropping a tab anywhere on another pane moves it there, and says so", () => {
@@ -127,11 +128,31 @@ test("the label stays inside the panes, above the pointer at their foot, so it n
   const at = () => [miss.style.left, miss.style.top];
   const drag = press();
   drag.to(300, 300, paneEls[0]);
-  assert.deepEqual(at(), ["314px", "314px"]);
+  assert.deepEqual(at(), ["314px", "324px"], "under the tab, which reaches 16px below the grip");
   drag.to(980, 300, null);
-  assert.deepEqual(at(), ["700px", "314px"]);
+  assert.deepEqual(at(), ["700px", "324px"]);
   drag.to(980, 590, null);
-  assert.deepEqual(at(), ["700px", "546px"]);
+  assert.deepEqual(at(), ["700px", "536px"]);
+});
+
+test("over another pane the box's words are by the tab in hand, inside the box, so they never cover it (Q459)", () => {
+  const { paneEls, drop, press } = page();
+  for (const [k, v] of Object.entries({ clientWidth: 390, clientHeight: 596 })) Object.defineProperty(drop, k, { configurable: true, value: v });
+  const measured = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetHeight");
+  const wide = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetWidth");
+  Object.defineProperty(HTMLElement.prototype, "offsetHeight", { configurable: true, get: () => 30 });
+  Object.defineProperty(HTMLElement.prototype, "offsetWidth", { configurable: true, get: () => 140 });
+  try {
+    const drag = press();
+    const at = () => [drop.firstElementChild.style.left, drop.firstElementChild.style.top];
+    drag.to(706, 300, paneEls[1]);
+    assert.deepEqual(at(), ["114px", "324px"], "under the tab, which reaches 16px below the grip");
+    drag.to(980, 590, paneEls[1]);
+    assert.deepEqual(at(), ["250px", "536px"], "over it at the box's foot, and inside its right edge");
+  } finally {
+    Object.defineProperty(HTMLElement.prototype, "offsetHeight", measured);
+    Object.defineProperty(HTMLElement.prototype, "offsetWidth", wide);
+  }
 });
 
 test("a press that never moves 5px is a click, and Escape drops nothing", () => {
@@ -276,4 +297,49 @@ test("Escape or a canceled pointer along the row drops nothing, and the release 
   tab.dispatchEvent(new PointerEvent("pointercancel", { bubbles: true }));
   drag.up();
   assert.deepEqual([marks(), moved, said], [[], [], []]);
+});
+
+test("held, the tab itself is in the pointer's hand: it goes where the pointer goes, and is gone however the drag ends (Q459)", () => {
+  const { tab, rows, paneEls, held, moved, press } = page();
+  tab.prepend("Notes");
+  const looks = {
+    drop: { open: false, away: false },
+    nothing: { open: true, away: false },
+    Escape: { open: true, away: true },
+    cancel: { open: false, away: true },
+  };
+  for (const end of ["drop", "nothing", "Escape", "cancel"]) {
+    tab.setAttribute("aria-selected", String(looks[end].open));
+    rows[0].classList.toggle("kit-tabs--away", looks[end].away);
+    const drag = press();
+    drag.to(102, 21, rows[0]);
+    assert.equal(held.hidden, true, "a press isn't a drag until it has moved 5px");
+    drag.to(330, 20, rows[0]);
+    assert.equal(held.hidden, false);
+    assert.equal(held.style.translate, "330px 20px", "at the pointer");
+    assert.ok(tab.classList.contains("desk-tabrow__tab--moving"), "its own place is kept, empty");
+    // A copy of the tab, lying over it, that lifts from where it was gripped.
+    const lifted = held.querySelector(".desk-ws__held-tab");
+    assert.deepEqual([lifted.style.left, lifted.style.top, lifted.style.width, lifted.style.height], ["14px", "-16px", "100px", "32px"]);
+    assert.equal(lifted.style.transformOrigin, "-14px 16px");
+    const copy = lifted.querySelector(".kit-tab");
+    assert.equal(copy.textContent, "Notes");
+    // Nothing a screen reader, the row, or a key could take for the tab itself.
+    assert.deepEqual(["id", "role", "tabindex", "data-tab", "aria-selected", "aria-controls"].filter((n) => copy.hasAttribute(n)), []);
+    assert.equal(copy.classList.contains("desk-tabrow__tab"), false);
+    assert.equal(held.children.length, 1);
+    // An open tab is drawn open, in the ink or the green its row has.
+    const { open, away } = looks[end];
+    assert.deepEqual([copy.classList.contains("kit-tab--on"), lifted.classList.contains("kit-tabs--away")], [open, away], end);
+    drag.to(end === "nothing" ? 300 : 800, 300, end === "nothing" ? null : paneEls[1]);
+    assert.equal(held.style.translate, `${end === "nothing" ? 300 : 800}px 300px`, "over anything");
+    assert.ok(held.querySelector(".desk-ws__held-tab") === lifted, "taken in hand once, so it lifts once");
+    if (end === "Escape") document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    if (end === "cancel") tab.dispatchEvent(new PointerEvent("pointercancel", { bubbles: true }));
+    if (end === "drop" || end === "nothing") drag.up();
+    assert.deepEqual([held.hidden, held.children.length], [true, 0], end);
+    assert.equal(tab.classList.contains("desk-tabrow__tab--moving"), false, end);
+    if (end === "Escape") drag.up();
+  }
+  assert.equal(moved.length, 1);
 });

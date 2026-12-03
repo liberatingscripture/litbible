@@ -3,6 +3,12 @@
 // Dragging one of Study's tabs (Featherboa, Phase 9b; SITE-FEATHERBOA.md,
 // "Opening, moving, and following"; SD-32, SD-61; along its row, Q457):
 //
+// - **Held, the tab itself lifts out of its row and goes where the pointer
+//   goes** (Q459; BVJ, 2026-12-03: "have the actual tab pop out and move with
+//   the mouse"), gripped where it was pressed; its own place in the row is
+//   kept, empty. What moves is a copy, since the tab must stay in its row for
+//   the drag to reach it. The speed is desk-panes.css's, and a reader who asks
+//   for less motion gets it lifted at once.
 // - **Let go on a row of tabs, its own or another pane's, it lands between the
 //   tabs there** (BVJ, 2026-12-03: "Dragging to reorder the tabs could be
 //   nice"), where a line stands while it is held. Along its own row only the
@@ -20,6 +26,9 @@
 // (desk-study.mjs); the page hands in what to call.
 
 import { el } from "./dom.js";
+
+/** Between the tab in hand and the label under it. */
+const GAP = 8;
 
 /**
  * Where in a row of tabs `x` is, for the tab `tabId`: `at`, how many of the
@@ -64,12 +73,40 @@ function swallowClick(tab) {
 }
 
 /**
+ * Put `tab`, gripped at (x, y) in the window, in the pointer's hand: `held`,
+ * which is placed at the pointer, gets a copy of the tab, lying over the tab
+ * itself. Answers with how far the tab reaches above and below the grip.
+ */
+function takeInHand(held, tab, x, y) {
+  const at = tab.getBoundingClientRect();
+  const copy = tab.cloneNode(true);
+  const open = tab.getAttribute("aria-selected") === "true";
+  copy.className = `kit-tab${open ? " kit-tab--on" : ""}`;
+  for (const name of ["id", "role", "tabindex", "data-tab", "aria-selected", "aria-controls", "aria-label"]) copy.removeAttribute(name);
+  // The float it lies on. An open tab of a pane that isn't the working one is
+  // underlined in ink, as in its row.
+  const lifted = el("div", `desk-ws__held-tab${tab.closest(".kit-tabs--away") ? " kit-tabs--away" : ""}`);
+  lifted.append(copy);
+  const px = (n) => `${n}px`;
+  Object.assign(lifted.style, {
+    left: px(at.left - x),
+    top: px(at.top - y),
+    width: px(at.width),
+    height: px(at.height),
+    transformOrigin: `${px(x - at.left)} ${px(y - at.top)}`,
+  });
+  held.replaceChildren(lifted);
+  return { above: y - at.top, below: at.bottom - y };
+}
+
+/**
  * Start dragging tab `tabId` (the `pointerdown` event `e` on its tab): past
  * 5px it moves, the line or the box shows where letting go would put it, and
- * a drop calls `move`. A press that never moves 5px is a click.
+ * a drop calls `move`. A press that never moves 5px is a click. `held` is
+ * what the pointer holds meanwhile.
  * @param {PointerEvent} e
  * @param {string} tabId
- * @param {{ panesBox: HTMLElement, from: number, line: HTMLElement, drop: HTMLElement, miss: HTMLElement,
+ * @param {{ panesBox: HTMLElement, from: number, line: HTMLElement, drop: HTMLElement, miss: HTMLElement, held: HTMLElement,
  *   name: string, missed: string, paneName: (index: number) => string,
  *   move: (tabId: string, toPane: number, place: { at: number, after: string | null } | null) => { place: number, of: number } | null,
  *   announce: (text: string) => void }} page
@@ -79,12 +116,13 @@ function swallowClick(tab) {
  *   for the pane's end, and answers with the tab's place in its row
  *   afterward, or null where it didn't move.
  */
-export function startTabMove(e, tabId, { panesBox, from, line, drop, miss, name, missed, paneName, move, announce }) {
+export function startTabMove(e, tabId, { panesBox, from, line, drop, miss, held, name, missed, paneName, move, announce }) {
   if (e.button !== 0 || e.target.closest?.(".desk-tabrow__x")) return;
   const tab = e.currentTarget;
   const x0 = e.clientX;
   const y0 = e.clientY;
   let moving = false;
+  let grip = { above: 0, below: 0 }; // how far the tab reaches from the pointer
   let target = null; // what a drop would do: { pane, place }, place null for the pane's end
   try {
     tab.setPointerCapture?.(e.pointerId);
@@ -95,6 +133,8 @@ export function startTabMove(e, tabId, { panesBox, from, line, drop, miss, name,
     tab.removeEventListener("pointercancel", stop);
     document.removeEventListener("keydown", onKey, true);
     show(null);
+    held.hidden = true;
+    held.replaceChildren();
     document.documentElement.classList.remove("desk-ws--moving");
     tab.classList.remove("desk-tabrow__tab--moving");
   };
@@ -102,13 +142,27 @@ export function startTabMove(e, tabId, { panesBox, from, line, drop, miss, name,
   const show = (mark) => {
     for (const m of [line, drop, miss]) m.hidden = m !== mark;
   };
+  /** Where in `host` (its place in the window is `box`) the label `node` goes: under the tab in hand, or over it at the foot. */
+  const byTab = (node, ev, box, host) => {
+    const x = ev.clientX - box.left;
+    const y = ev.clientY - box.top;
+    const foot = y + grip.below + GAP;
+    const fits = foot + node.offsetHeight <= host.clientHeight;
+    return {
+      x: Math.max(0, Math.min(x + 14, host.clientWidth - node.offsetWidth)),
+      y: fits ? foot : Math.max(0, y - grip.above - GAP - node.offsetHeight),
+    };
+  };
   const onMove = (ev) => {
     if (!moving) {
       if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 5) return;
       moving = true;
       document.documentElement.classList.add("desk-ws--moving");
+      grip = takeInHand(held, tab, x0, y0);
       tab.classList.add("desk-tabrow__tab--moving");
+      held.hidden = false;
     }
+    held.style.translate = `${ev.clientX}px ${ev.clientY}px`;
     const under = document.elementsFromPoint(ev.clientX, ev.clientY);
     const pane = under.map((n) => n.closest?.(".desk-pane")).find((n) => n && panesBox.contains(n));
     const index = pane ? Number(pane.dataset.pane) : NaN; // a place's own pane has none
@@ -128,14 +182,9 @@ export function startTabMove(e, tabId, { panesBox, from, line, drop, miss, name,
       target = null;
       miss.textContent = missed;
       show(miss);
-      // Below the pointer and right of it, inside the panes: past their edge it would make them scroll.
-      const x = ev.clientX - box.left;
-      const y = ev.clientY - box.top;
-      const below = y + 14 + miss.offsetHeight <= panesBox.clientHeight;
-      Object.assign(miss.style, {
-        left: `${Math.max(0, Math.min(x + 14, panesBox.clientWidth - miss.offsetWidth)) + panesBox.scrollLeft}px`,
-        top: `${(below ? y + 14 : Math.max(0, y - 14 - miss.offsetHeight)) + panesBox.scrollTop}px`,
-      });
+      // Past the panes' edge it would make them scroll.
+      const at = byTab(miss, ev, box, panesBox);
+      Object.assign(miss.style, { left: `${at.x + panesBox.scrollLeft}px`, top: `${at.y + panesBox.scrollTop}px` });
       return;
     }
     target = { pane: index, place: null };
@@ -147,9 +196,13 @@ export function startTabMove(e, tabId, { panesBox, from, line, drop, miss, name,
       height: `${rect.height}px`,
     });
     // The words sit on a chip of their own, or the pane's text under the
-    // box's faint tint would run through them.
-    drop.replaceChildren(el("span", "desk-ws__drop-label", `Move to ${paneName(index)}`));
+    // box's faint tint would run through them; beside the tab in hand, which
+    // they would cover in the box's middle.
+    const words = el("span", "desk-ws__drop-label", `Move to ${paneName(index)}`);
+    drop.replaceChildren(words);
     show(drop);
+    const at = byTab(words, ev, rect, drop);
+    Object.assign(words.style, { left: `${at.x}px`, top: `${at.y}px` });
   };
   const onUp = () => {
     const to = target;
