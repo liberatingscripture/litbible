@@ -6705,9 +6705,16 @@ Featherboa's preview, PR #736, carried here by BDR's Claude).
   (“C1”) and its right (“C2”)): “C2, but black when sidebar is open, green
   when it's folded. Yes, include the text on hover and screenreader.” So:
   - **The button leaves the title row** for a row of its own at the
-    sidebar's top, above the places: `panel-left` alone. Open, it is at the
+    sidebar's top, above the places, an icon alone. Open, it is at the
     sidebar's right edge; folded, it is the strip's first icon, centered
     over the others as C2 drew it.
+  - **Its icon says what a press does**: `panel-left-close`, its arrow
+    pointing left, while the sidebar is open, and `panel-left-open`, its
+    arrow pointing right, while it is folded (BVJ, later the same day:
+    “What about using Lucide panel-left-open and panel-left-close,
+    respectively?”; then, shown pictures with and without the arrows and
+    this order in words: “Yes, use arrows”). C2 was drawn with the plain
+    `panel-left`.
   - **Black while the sidebar is open**, the color of the places' icons,
     **and green while it is folded**, the plain command's green.
   - **Its words show on hover and are its name for screen readers**: “Fold
@@ -6717,7 +6724,7 @@ Featherboa's preview, PR #736, carried here by BDR's Claude).
     since the two together say it twice.)
   - **The sidebar's icon is the sixth that may stand alone**
     (`SITE-FEATHERBOA.md`, "Icons"; `STANDALONE` and its tests), as the
-    question put it.
+    question put it, in both its drawings.
   - It also changes what says where the button is: SD-05 and HD-17, the
     tour's step (`desk-first-use.mjs`), the help page
     (`study/help.astro`), and where focus goes from what folding hides
