@@ -2,7 +2,8 @@
 // SITE-FEATHERBOA.md, "Panes of tabs," "Opening, moving, and following," and
 // "The sidebar"), the whole page booted in a browser DOM: a new reader's two
 // panes, the count from two to three and back (the third's tabs joining the
-// second, in order), a tab moved with "Move this tab to", one pinned with
+// second, in order), a tab moved with "Move this tab to", one put in another
+// place of its row with a drag and with More's steps (Q457), one pinned with
 // "Follow reading", all of it kept across a reload, a narrow window's count,
 // layouts saved in the old shape, Study's frame (the title row, the sidebar,
 // folding it and its memory), Print… in a LIT tab's More, and the old
@@ -75,6 +76,8 @@ async function boot(url = "http://localhost/study/") {
   document.body.innerHTML = PAGE;
   run++;
   await import(`../src/scripts/desk/desk-page.js?run=${run}`);
+  // A busy machine is slower than the 80ms the page mostly needs.
+  for (let i = 0; i < 80 && document.querySelector(".desk-page__loading"); i++) await settle(25);
   await settle(80);
 }
 
@@ -359,6 +362,123 @@ test("a page that is left saves nothing more: the next one opens at its own plac
   await go(0, "Luke 5:1");
   await settle(LAST_READ_WAIT_MS + 50);
   assert.equal(JSON.parse(localStorage.getItem("lit_last_read"))?.book, "luke");
+});
+
+/** Drag the tab named `name` to `x` along the row it is dropped on; every tab of a row is 100px wide, from 1000px times its pane. */
+async function dragTab(name, j, x) {
+  const row = panes()[j].querySelector(".desk-tabrow");
+  panes().forEach((p, k) => [...p.querySelectorAll(".desk-tabrow__tab")].forEach((t, i) => {
+    const left = k * 1000 + i * 100;
+    t.getBoundingClientRect = () => ({ left, right: left + 100, top: 0, bottom: 32, width: 100, height: 32 });
+  }));
+  document.elementsFromPoint = () => [row];
+  const t = tab(name);
+  t.setPointerCapture = () => {};
+  const fire = (type, clientX) => t.dispatchEvent(new window.PointerEvent(type, { button: 0, clientX, clientY: 16, bubbles: true, cancelable: true }));
+  fire("pointerdown", 0);
+  fire("pointermove", j * 1000 + x);
+  const line = document.querySelector(".desk-ws__place");
+  const shown = !line.hidden;
+  fire("pointerup", j * 1000 + x);
+  t.click(); // the click the release brings
+  await settle(20);
+  return { shown, left: line.style.left, hidden: line.hidden };
+}
+const working = () => panes().findIndex((p) => p.classList.contains("desk-pane--working"));
+
+test("a tab dragged along its row changes its place and nothing else, kept across a reload (Q457)", async () => {
+  await boot();
+  // The working pane's open tab, past the next one.
+  assert.deepEqual(await dragTab("Notebook", 1, 170), { shown: true, left: "1200px", hidden: true });
+  assert.deepEqual(rows(), ["Matthew 1", "Footnotes | Notebook | This verse | Greek"]);
+  assert.equal(status(), "Notebook moved to place 2 of 4.");
+  assert.deepEqual([openTabs(), working()], [["Matthew 1", "Notebook"], 1]);
+  // One behind it, to the front: it doesn't open.
+  await dragTab("Greek", 1, 10);
+  assert.deepEqual(rows(), ["Matthew 1", "Greek | Footnotes | Notebook | This verse"]);
+  assert.equal(status(), "Greek moved to place 1 of 4.");
+  assert.deepEqual([openTabs(), working()], [["Matthew 1", "Notebook"], 1]);
+  // Let go over its own place: nothing.
+  assert.equal((await dragTab("Greek", 1, 20)).shown, false);
+  assert.equal(status(), "Greek not moved.");
+  // In a pane that isn't the working one, that pane doesn't become it.
+  tab("Matthew 1").click();
+  await settle(20);
+  assert.equal(working(), 0);
+  await dragTab("This verse", 1, 120);
+  assert.deepEqual(rows(), ["Matthew 1", "Greek | This verse | Footnotes | Notebook"]);
+  assert.deepEqual([openTabs(), working()], [["Matthew 1", "Notebook"], 0]);
+  await boot();
+  assert.deepEqual(rows(), ["Matthew 1", "Greek | This verse | Footnotes | Notebook"]);
+  assert.deepEqual([openTabs(), working()], [["Matthew 1", "Notebook"], 0]);
+  assert.deepEqual(kinds(stored()), [["lit"], ["greek", "verse", "footnotes", "mine"]]);
+});
+
+test("a tab dragged between another pane's tabs lands there, open, that pane the working one (SD-32, Q457)", async () => {
+  await boot();
+  const { shown, left } = await dragTab("Matthew 1", 1, 160);
+  assert.deepEqual([shown, left], [true, "1200px"]);
+  assert.deepEqual(rows(), ["", "Notebook | Footnotes | Matthew 1 | This verse | Greek"]);
+  assert.equal(status(), "Matthew 1 moved to the right pane, place 3 of 5.");
+  assert.deepEqual([openTabs(), working()], [[null, "Matthew 1"], 1]);
+});
+
+test("two LIT tabs put in each other's place, by a drag and by More's steps: the one that leads still leads, and the others still follow it (Q198, Q457)", async () => {
+  twoLits();
+  await boot();
+  tab("Luke 4").click();
+  await settle(20);
+  await press(leadButton("t2"));
+  const before = [leading(), marked(), follows(), openTabs(), working(), stored().scripture.lead, stored().scripture.lit];
+  const now = () => [leading(), marked(), follows(), openTabs(), working(), stored().scripture.lead, stored().scripture.lit];
+  assert.deepEqual([leading(), follows(), openTabs()[0]], [["Luke 4, lead"], "Luke 4:1", "Luke 4"]);
+  await dragTab("Luke 4", 0, 10);
+  assert.equal(rows()[0], "Luke 4 | John 3");
+  assert.deepEqual(now(), before);
+  // Back, with the open tab's More.
+  await more(0, "place-right");
+  assert.equal(rows()[0], "John 3 | Luke 4");
+  assert.equal(status(), "Luke 4 moved to place 2 of 2.");
+  assert.deepEqual(now(), before);
+  // The one that doesn't lead, dragged from behind the other: it stays behind.
+  await dragTab("John 3", 0, 190);
+  assert.equal(rows()[0], "Luke 4 | John 3");
+  assert.deepEqual(now(), before);
+});
+
+test("a narrow window's pane that stands for two: a tab dragged along its row lands where it shows, and a wider window keeps it (Q457)", async () => {
+  await boot();
+  countButton(3).click();
+  await settle(20);
+  tab("Greek").click();
+  await settle(10);
+  await more(1, "move-right");
+  width = 800;
+  await boot();
+  assert.deepEqual([rows(), openTabs()], [["Matthew 1", "Notebook | Footnotes | This verse | Greek"], ["Matthew 1", "Greek"]]);
+  await dragTab("Greek", 1, 110);
+  assert.deepEqual([rows(), openTabs()], [["Matthew 1", "Notebook | Greek | Footnotes | This verse"], ["Matthew 1", "Greek"]]);
+  // The steps count along the same row.
+  await more(1, "place-left");
+  assert.deepEqual([rows(), openTabs()], [["Matthew 1", "Greek | Notebook | Footnotes | This verse"], ["Matthew 1", "Greek"]]);
+  assert.equal(status(), "Greek moved to place 1 of 4.");
+  await dragTab("Greek", 1, 390);
+  assert.deepEqual(rows(), ["Matthew 1", "Notebook | Footnotes | This verse | Greek"]);
+  assert.equal(stored().scripture.count, 3);
+  width = 1400;
+  await boot();
+  assert.deepEqual(rows().length, 3);
+  assert.deepEqual(rows().join(" | ").split(" | ").filter(Boolean), ["Matthew 1", "Notebook", "Footnotes", "This verse", "Greek"], "nothing lost");
+});
+
+test("beside the Notebook, a tab goes along its row the same way (Q457)", async () => {
+  await boot("http://localhost/study/?notebook");
+  const before = rows().at(-1).split(" | ");
+  assert.ok(before.length > 1, "more than one tab beside the Notebook");
+  const j = panes().length - 1;
+  await dragTab(before[0], j, 10 + before.length * 100);
+  assert.deepEqual(rows().at(-1).split(" | "), [...before.slice(1), before[0]]);
+  assert.equal(status(), `${before[0]} moved to place ${before.length} of ${before.length}.`);
 });
 
 test("a narrow window: three is unavailable with its reason, and a saved three is drawn as two, the count kept", async () => {

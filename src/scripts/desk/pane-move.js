@@ -1,37 +1,91 @@
 // src/scripts/desk/pane-move.js
 //
-// Dragging a tab from one of Scripture's panes to another (Featherboa, Phase
-// 9b; SITE-FEATHERBOA.md, "Opening, moving, and following"; SD-32, SD-61):
-// a drop anywhere on another pane moves the tab to the end of that pane's
-// row, and that pane becomes the working one. There are no edge splits and
-// no swaps: tabs moving is how panes change places. Over the pane the tab is
-// in, or over nothing a tab can land on, a label by the pointer says so, and
-// letting go announces "not moved." Escape or a cancelled pointer drops
-// nothing. "Move this tab to" in a tab's More is the keyboard's way
-// (study-tabs.js). The model's rule is `moveTab` (desk-study.mjs); the page
-// hands in what to call.
+// Dragging one of Study's tabs (Featherboa, Phase 9b; SITE-FEATHERBOA.md,
+// "Opening, moving, and following"; SD-32, SD-61; along its row, Q457):
+//
+// - **Let go on a row of tabs, its own or another pane's, it lands between the
+//   tabs there** (BVJ, 2026-12-03: "Dragging to reorder the tabs could be
+//   nice"), where a line stands while it is held. Along its own row only the
+//   order changes.
+// - **Let go anywhere else on another pane, it goes to the end of that pane's
+//   row**, the box covering the pane meanwhile. In another pane it opens, and
+//   that pane becomes the working one. There are no edge splits and no swaps:
+//   tabs moving is how panes change places.
+// - **Over its own place in the row, the rest of its own pane, or nothing a tab
+//   can land on**, a label by the pointer says where it can, and letting go
+//   announces "not moved." Escape or a cancelled pointer drops nothing.
+//
+// More's "Move this tab to" and "Place in row" are the way without dragging
+// (study-tabs.js). The model's rules are `dropTab` and `moveTab`
+// (desk-study.mjs); the page hands in what to call.
 
 import { el } from "./dom.js";
 
 /**
+ * Where in a row of tabs `x` is, for the tab `tabId`: `at`, how many of the
+ * tabs that show come before it there (itself left out), `after`, the last of
+ * those (its id, or null), and `left`, `top`, `height`, the line's place in
+ * the window. The tabs folded into "2 more" don't count: they are drawn after
+ * the ones that show. Null over its own place, where nothing would move.
+ */
+export function placeInRow(row, x, tabId) {
+  const shown = [...row.querySelectorAll(".desk-tabrow__tab")].filter((t) => !t.hidden);
+  if (!shown.length) return null;
+  const boxes = shown.map((t) => t.getBoundingClientRect());
+  const gap = boxes.filter((b) => (b.left + b.right) / 2 <= x).length;
+  const own = shown.findIndex((t) => t.dataset.tab === tabId);
+  if (own >= 0 && (gap === own || gap === own + 1)) return null;
+  const before = boxes[gap - 1];
+  const next = boxes[gap];
+  // Midway between two tabs; at an end of the row, as far past it.
+  const half = boxes.length > 1 ? (boxes[1].left - boxes[0].right) / 2 : 0;
+  const left = before && next ? (before.right + next.left) / 2 : before ? before.right + half : next.left - half;
+  return {
+    at: own >= 0 && own < gap ? gap - 1 : gap,
+    after: shown[gap - 1]?.dataset.tab ?? null,
+    left,
+    top: (before ?? next).top,
+    height: (before ?? next).height,
+  };
+}
+
+/**
+ * The press was a drag, so the click that follows it is not a choice. A
+ * browser sends that click in the same turn as the pointerup; where none
+ * comes, the next click is the reader's own.
+ */
+function swallowClick(tab) {
+  const swallow = (c) => {
+    c.preventDefault();
+    c.stopImmediatePropagation();
+  };
+  tab.addEventListener("click", swallow, { capture: true, once: true });
+  setTimeout(() => tab.removeEventListener("click", swallow, { capture: true }), 0);
+}
+
+/**
  * Start dragging tab `tabId` (the `pointerdown` event `e` on its tab): past
- * 5px it moves, the drop box covers the pane letting go would move it to,
- * and a drop calls `move`. A press that never moves 5px is a click.
+ * 5px it moves, the line or the box shows where letting go would put it, and
+ * a drop calls `move`. A press that never moves 5px is a click.
  * @param {PointerEvent} e
  * @param {string} tabId
- * @param {{ panesBox: HTMLElement, from: number, drop: HTMLElement, miss: HTMLElement,
- *   name: string, paneName: (index: number) => string,
- *   move: (tabId: string, toPane: number) => void, announce: (text: string) => void }} page
+ * @param {{ panesBox: HTMLElement, from: number, line: HTMLElement, drop: HTMLElement, miss: HTMLElement,
+ *   name: string, missed: string, paneName: (index: number) => string,
+ *   move: (tabId: string, toPane: number, place: { at: number, after: string | null } | null) => { place: number, of: number } | null,
+ *   announce: (text: string) => void }} page
  *   `from` is the drawn pane the tab is in; each pane is a `.desk-pane` with
- *   `data-pane` (its drawn index); `name` the tab's name, for the words.
+ *   `data-pane` (its drawn index); `name` the tab's name, for the words;
+ *   `missed` what the label says where it can't land. `move` takes no place
+ *   for the pane's end, and answers with the tab's place in its row
+ *   afterward, or null where it didn't move.
  */
-export function startTabMove(e, tabId, { panesBox, from, drop, miss, name, paneName, move, announce }) {
+export function startTabMove(e, tabId, { panesBox, from, line, drop, miss, name, missed, paneName, move, announce }) {
   if (e.button !== 0 || e.target.closest?.(".desk-tabrow__x")) return;
   const tab = e.currentTarget;
   const x0 = e.clientX;
   const y0 = e.clientY;
   let moving = false;
-  let target = null; // the drawn pane a drop would move the tab to
+  let target = null; // what a drop would do: { pane, place }, place null for the pane's end
   try {
     tab.setPointerCapture?.(e.pointerId);
   } catch (_) {}
@@ -40,10 +94,13 @@ export function startTabMove(e, tabId, { panesBox, from, drop, miss, name, paneN
     tab.removeEventListener("pointerup", onUp);
     tab.removeEventListener("pointercancel", stop);
     document.removeEventListener("keydown", onKey, true);
-    drop.hidden = true;
-    miss.hidden = true;
+    show(null);
     document.documentElement.classList.remove("desk-ws--moving");
     tab.classList.remove("desk-tabrow__tab--moving");
+  };
+  /** One mark at a time: the line, the box, the label, or none. */
+  const show = (mark) => {
+    for (const m of [line, drop, miss]) m.hidden = m !== mark;
   };
   const onMove = (ev) => {
     if (!moving) {
@@ -52,59 +109,66 @@ export function startTabMove(e, tabId, { panesBox, from, drop, miss, name, paneN
       document.documentElement.classList.add("desk-ws--moving");
       tab.classList.add("desk-tabrow__tab--moving");
     }
-    const pane = document.elementsFromPoint(ev.clientX, ev.clientY)
-      .map((n) => n.closest?.(".desk-pane"))
-      .find((n) => n && panesBox.contains(n));
-    const index = pane ? Number(pane.dataset.pane) : -1;
+    const under = document.elementsFromPoint(ev.clientX, ev.clientY);
+    const pane = under.map((n) => n.closest?.(".desk-pane")).find((n) => n && panesBox.contains(n));
+    const index = pane ? Number(pane.dataset.pane) : NaN; // a place's own pane has none
+    const row = Number.isInteger(index) ? under.map((n) => n.closest?.(".desk-tabrow")).find((n) => n && pane.contains(n)) : null;
     const box = panesBox.getBoundingClientRect();
-    if (!pane || index === from || !Number.isInteger(index)) {
-      target = null;
-      drop.hidden = true;
-      miss.textContent = "Drop on another pane to move this tab";
-      miss.style.left = `${ev.clientX - box.left + 14}px`;
-      miss.style.top = `${ev.clientY - box.top + 14}px`;
-      miss.hidden = false;
+    // The marks are in the panes' box, which scrolls where it is too narrow.
+    const left = (x) => `${x - box.left + panesBox.scrollLeft}px`;
+    const top = (y) => `${y - box.top + panesBox.scrollTop}px`;
+    const place = row ? placeInRow(row, ev.clientX, tabId) : null;
+    if (place) {
+      target = { pane: index, place: { at: place.at, after: place.after } };
+      Object.assign(line.style, { left: left(place.left), top: top(place.top), height: `${place.height}px` });
+      show(line);
       return;
     }
-    miss.hidden = true;
-    target = index;
+    if (index === from || !Number.isInteger(index)) {
+      target = null;
+      miss.textContent = missed;
+      show(miss);
+      // Below the pointer and right of it, inside the panes: past their edge it would make them scroll.
+      const x = ev.clientX - box.left;
+      const y = ev.clientY - box.top;
+      const below = y + 14 + miss.offsetHeight <= panesBox.clientHeight;
+      Object.assign(miss.style, {
+        left: `${Math.max(0, Math.min(x + 14, panesBox.clientWidth - miss.offsetWidth)) + panesBox.scrollLeft}px`,
+        top: `${(below ? y + 14 : Math.max(0, y - 14 - miss.offsetHeight)) + panesBox.scrollTop}px`,
+      });
+      return;
+    }
+    target = { pane: index, place: null };
     const rect = pane.getBoundingClientRect();
     Object.assign(drop.style, {
-      left: `${rect.left - box.left}px`,
-      top: `${rect.top - box.top}px`,
+      left: left(rect.left),
+      top: top(rect.top),
       width: `${rect.width}px`,
       height: `${rect.height}px`,
     });
     // The words sit on a chip of their own, or the pane's text under the
     // box's faint tint would run through them.
     drop.replaceChildren(el("span", "desk-ws__drop-label", `Move to ${paneName(index)}`));
-    drop.hidden = false;
+    show(drop);
   };
   const onUp = () => {
     const to = target;
     stop();
     if (!moving) return;
-    // The press was a drag, so the click that follows it is not a choice. A
-    // browser sends that click in the same turn as the pointerup; where none
-    // comes, the next click is the reader's own.
-    const swallow = (c) => {
-      c.preventDefault();
-      c.stopImmediatePropagation();
-    };
-    tab.addEventListener("click", swallow, { capture: true, once: true });
-    setTimeout(() => tab.removeEventListener("click", swallow, { capture: true }), 0);
-    if (to === null) {
-      announce(`${name} not moved.`);
-      return;
-    }
-    move(tabId, to);
-    announce(`${name} moved to the ${paneName(to)}.`);
+    swallowClick(tab);
+    const got = to && move(tabId, to.pane, to.place);
+    if (!got) announce(`${name} not moved.`);
+    else if (to.pane === from) announce(`${name} moved to place ${got.place} of ${got.of}.`);
+    else if (to.place) announce(`${name} moved to the ${paneName(to.pane)}, place ${got.place} of ${got.of}.`);
+    else announce(`${name} moved to the ${paneName(to.pane)}.`);
   };
   const onKey = (ev) => {
     if (ev.key !== "Escape") return;
     ev.preventDefault();
     ev.stopPropagation();
     stop();
+    // The button is still down: the click its release brings opens nothing.
+    if (moving) tab.addEventListener("pointerup", () => swallowClick(tab), { once: true });
   };
   tab.addEventListener("pointermove", onMove);
   tab.addEventListener("pointerup", onUp);

@@ -286,6 +286,12 @@
   white-space: nowrap;
 }
 
+/* A line that can be used again keeps its reason's room, so the menu's width
+   holds ("Already last"). */
+.desk-tabmenu__hint--away {
+  visibility: hidden;
+}
+
 .desk-tabmenu__rule {
   margin: var(--space-1) var(--space-2);
   border-top: 1px solid var(--color-hairline);
@@ -405,10 +411,13 @@ html.desk-ws--resizing * {
   user-select: none;
 }
 
-/* ---------- Moving a tab (SD-32, SD-61; pane-move.js) ----------
-   The box covers the pane a drop would move the tab to, its words on a chip
-   of their own over the pane's text; over anything else, a label beside the
-   pointer says where a tab can land. */
+/* ---------- Moving a tab (SD-32, SD-61, Q457; pane-move.js) ----------
+   Over a row of tabs a line stands between the two the tab would land
+   between, with a foot and a head, so its shape says it is a place and not
+   an edge of a tab. Over the rest of another pane the box covers the pane a
+   drop would move the tab to, its words on a chip of their own over the
+   pane's text; over anything else, a label beside the pointer says where a
+   tab can land. */
 html.desk-ws--moving,
 html.desk-ws--moving * {
   cursor: grabbing !important;
@@ -429,6 +438,41 @@ html.desk-ws--moving * {
   pointer-events: none;
 }
 
+/* Its middle is its `left`: half of it is on each side. */
+.desk-ws__place {
+  position: absolute;
+  z-index: 10;
+  box-sizing: border-box;
+  width: var(--space-2);
+  margin-left: calc(-1 * var(--space-1));
+  border-block: 2px solid var(--color-press);
+  pointer-events: none;
+}
+
+.desk-ws__place::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: calc(50% - 1px);
+  border-left: 2px solid var(--color-press);
+}
+
+/* In high contrast the open tab has a frame of the same color, so the line is
+   thicker and stands clear of it. */
+@media (forced-colors: active) {
+  .desk-ws__place {
+    width: var(--space-3);
+    margin-left: calc(-0.5 * var(--space-3));
+    border-color: Highlight;
+    background: Canvas;
+  }
+
+  .desk-ws__place::before {
+    left: calc(50% - 2px);
+    border-left: 4px solid Highlight;
+  }
+}
+
 .desk-ws__drop-label,
 .desk-ws__miss {
   padding: var(--space-1) var(--space-3);
@@ -441,16 +485,25 @@ html.desk-ws--moving * {
   font-size: var(--size-label);
   font-weight: 600;
   line-height: var(--leading-label);
+}
+
+.desk-ws__drop-label {
   white-space: nowrap;
 }
 
+/* On one line where the panes have room for it, and never past their edge
+   (pane-move.js), where it would make them scroll. */
 .desk-ws__miss {
   position: absolute;
   z-index: 11;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 100%;
   pointer-events: none;
 }
 
 .desk-ws__drop[hidden],
+.desk-ws__place[hidden],
 .desk-ws__miss[hidden] {
   display: none;
 }

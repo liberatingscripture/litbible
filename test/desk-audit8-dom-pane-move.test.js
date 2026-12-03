@@ -1,8 +1,11 @@
-// Dragging a tab from one of Study's panes to another, driven (Audit 8,
-// LG8-8 cut the drag from desk-page.js into desk/pane-move.js; Featherboa's
-// Phase 9b made it a tab's: SD-32, SD-61). The rule (moveTab) is
-// desk-study.test.js's; these hold the drag to it: the drop box, the label
-// over nothing, Escape, a click that is not a drag, and what a drop asks for.
+// Dragging one of Study's tabs, driven (Audit 8, LG8-8 cut the drag from
+// desk-page.js into desk/pane-move.js; Featherboa's Phase 9b made it a tab's:
+// SD-32, SD-61; along its row, Q457). The rules (moveTab, dropTab) are
+// desk-study.test.js's and desk-study-drawing.test.js's; these hold the drag
+// to them: the line between two tabs, the drop box, the label over nothing,
+// Escape, a click that is not a drag, and what a drop asks for.
+//
+// happy-dom lays nothing out, so each pane, row, and tab is handed its box.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -10,29 +13,47 @@ import { resetDom, settle } from "./helpers/browser-env.mjs";
 
 const { startTabMove } = await import("../src/scripts/desk/pane-move.js");
 
-function page() {
+const box = (left, top, width, height) => () => ({ left, top, width, height, right: left + width, bottom: top + height });
+
+/**
+ * Two panes, 0 to 600 and 606 to 1000. The left one's row holds t1, t2 (the
+ * one dragged), and t3, 100px each from 10, 4px apart, then t4 folded away;
+ * the right one's holds t5 and t6, from 616. `one` leaves out the right pane.
+ */
+function page({ one = false } = {}) {
   resetDom();
   const panesBox = document.body.appendChild(document.createElement("div"));
-  panesBox.getBoundingClientRect = () => ({ left: 0, top: 0, width: 1000, height: 600, right: 1000, bottom: 600 });
+  panesBox.getBoundingClientRect = box(0, 0, 1000, 600);
   const paneEls = [];
-  for (const [index, left, width] of [[0, 0, 600], [1, 606, 394]]) {
+  const rows = [];
+  const tabs = {};
+  for (const [index, left, width, names] of [[0, 0, 600, ["t1", "t2", "t3", "t4"]], [1, 606, 394, ["t5", "t6"]]].slice(0, one ? 1 : 2)) {
     const el = panesBox.appendChild(document.createElement("section"));
     el.className = "desk-pane";
     el.dataset.pane = String(index);
-    el.getBoundingClientRect = () => ({ left, top: 0, width, height: 600, right: left + width, bottom: 600 });
+    el.getBoundingClientRect = box(left, 0, width, 600);
     paneEls.push(el);
+    const row = el.appendChild(document.createElement("div"));
+    row.className = "desk-tabrow";
+    rows.push(row);
+    names.forEach((id, i) => {
+      const b = row.appendChild(document.createElement("button"));
+      b.className = "kit-tab desk-tabrow__tab";
+      b.dataset.tab = id;
+      b.getBoundingClientRect = box(left + 10 + i * 104, 4, 100, 32);
+      tabs[id] = b;
+    });
   }
-  // A tab in the left pane, with its ×.
-  const tab = paneEls[0].appendChild(document.createElement("button"));
-  tab.className = "kit-tab desk-tabrow__tab";
-  tab.dataset.tab = "t2";
+  tabs.t4.hidden = true;
+  const tab = tabs.t2;
   tab.setPointerCapture = () => {};
   const x = tab.appendChild(document.createElement("span"));
   x.className = "desk-tabrow__x";
-  const drop = panesBox.appendChild(document.createElement("div"));
-  drop.hidden = true;
-  const miss = panesBox.appendChild(document.createElement("div"));
-  miss.hidden = true;
+  const [line, drop, miss] = [0, 1, 2].map(() => {
+    const mark = panesBox.appendChild(document.createElement("div"));
+    mark.hidden = true;
+    return mark;
+  });
   const moved = [];
   const said = [];
   const clicks = [];
@@ -40,12 +61,19 @@ function page() {
   // What lies under the pointer.
   let over = null;
   document.elementsFromPoint = () => (over ? [over] : []);
+  let answer = { place: 3, of: 4 };
   const opts = {
-    panesBox, from: 0, drop, miss, name: "Notes",
+    panesBox, from: 0, line, drop, miss, name: "Notes",
+    missed: "Drop along this row or on another pane to move this tab",
     paneName: (k) => `${["left", "right"][k]} pane`,
-    move: (id, to) => moved.push([id, to]),
+    move: (id, to, place) => {
+      moved.push([id, to, place]);
+      return answer;
+    },
     announce: (t) => said.push(t),
   };
+  /** The marks that show: the line, the box, the label, or none. */
+  const marks = () => Object.entries({ line, drop, miss }).filter(([, m]) => !m.hidden).map(([k]) => k);
   tab.addEventListener("pointerdown", (ev) => startTabMove(ev, "t2", opts));
   const press = (on = tab) => {
     on.dispatchEvent(new PointerEvent("pointerdown", { button: 0, clientX: 100, clientY: 20, bubbles: true }));
@@ -57,38 +85,53 @@ function page() {
       up() { tab.dispatchEvent(new PointerEvent("pointerup", { bubbles: true })); },
     };
   };
-  return { tab, x, paneEls, drop, miss, moved, said, clicks, press };
+  return { tab, tabs, rows, x, paneEls, line, drop, miss, marks, moved, said, clicks, press, answers: (a) => { answer = a; } };
 }
 
 test("dropping a tab anywhere on another pane moves it there, and says so", () => {
-  const { paneEls, drop, moved, said, press } = page();
+  const { paneEls, drop, marks, moved, said, press } = page();
   const drag = press();
   drag.to(800, 300, paneEls[1]);
-  assert.equal(drop.hidden, false, "the drop box shows");
+  assert.deepEqual(marks(), ["drop"], "the drop box shows");
   assert.equal(drop.textContent, "Move to right pane");
   assert.equal(drop.style.left, "606px", "over the pane a drop would move it to");
   assert.equal(drop.style.width, "394px");
   assert.ok(document.documentElement.classList.contains("desk-ws--moving"));
   drag.up();
-  assert.deepEqual(moved, [["t2", 1]]);
+  assert.deepEqual(moved, [["t2", 1, null]], "to the pane's end");
   assert.deepEqual(said, ["Notes moved to the right pane."]);
-  assert.equal(drop.hidden, true, "the box goes when the drag ends");
+  assert.deepEqual(marks(), [], "the box goes when the drag ends");
   assert.equal(document.documentElement.classList.contains("desk-ws--moving"), false);
 });
 
 test("over the tab's own pane, or over nothing, a label says where a tab can land and a drop moves nothing", () => {
   for (const where of ["own", "nothing"]) {
-    const { paneEls, miss, drop, moved, said, press } = page();
+    const { paneEls, miss, marks, moved, said, press } = page();
     const drag = press();
     drag.to(300, 300, where === "own" ? paneEls[0] : null);
-    assert.equal(miss.hidden, false, where);
-    assert.equal(miss.textContent, "Drop on another pane to move this tab");
-    assert.equal(drop.hidden, true);
+    assert.deepEqual(marks(), ["miss"], where);
+    assert.equal(miss.textContent, "Drop along this row or on another pane to move this tab");
     drag.up();
     assert.deepEqual(moved, []);
     assert.deepEqual(said, ["Notes not moved."]);
-    assert.equal(miss.hidden, true);
+    assert.deepEqual(marks(), []);
   }
+});
+
+test("the label stays inside the panes, above the pointer at their foot, so it never makes them scroll", () => {
+  const { paneEls, miss, press } = page();
+  const panesBox = paneEls[0].parentElement;
+  for (const [node, sizes] of [[panesBox, { clientWidth: 1000, clientHeight: 600 }], [miss, { offsetWidth: 300, offsetHeight: 30 }]]) {
+    for (const [k, v] of Object.entries(sizes)) Object.defineProperty(node, k, { configurable: true, value: v });
+  }
+  const at = () => [miss.style.left, miss.style.top];
+  const drag = press();
+  drag.to(300, 300, paneEls[0]);
+  assert.deepEqual(at(), ["314px", "314px"]);
+  drag.to(980, 300, null);
+  assert.deepEqual(at(), ["700px", "314px"]);
+  drag.to(980, 590, null);
+  assert.deepEqual(at(), ["700px", "546px"]);
 });
 
 test("a press that never moves 5px is a click, and Escape drops nothing", () => {
@@ -128,4 +171,109 @@ test("the click a drag ends with chooses nothing, and the reader's next click do
   await settle(10); // a drag that brought no click
   tab.click();
   assert.deepEqual(clicks, ["click"], "the reader's own");
+});
+
+test("along its own row, a line stands where the tab would land, and letting go puts it there", () => {
+  const cases = [
+    // Past the middle of the last tab that shows: after it, before the folded one.
+    [330, { at: 2, after: "t3" }, "320px"],
+    // Anywhere past the row's tabs (its “3 more” and More): the same place.
+    [590, { at: 2, after: "t3" }, "320px"],
+    // Before the middle of the first: ahead of it.
+    [40, { at: 0, after: null }, "8px"],
+    [2, { at: 0, after: null }, "8px"],
+  ];
+  for (const [px, place, left] of cases) {
+    const { rows, line, marks, moved, said, press } = page();
+    const drag = press();
+    drag.to(px, 20, rows[0]);
+    assert.deepEqual(marks(), ["line"], String(px));
+    assert.deepEqual([line.style.left, line.style.top, line.style.height], [left, "4px", "32px"], "as tall as the tabs");
+    drag.up();
+    assert.deepEqual(moved, [["t2", 0, place]]);
+    assert.deepEqual(said, ["Notes moved to place 3 of 4."]);
+    assert.deepEqual(marks(), []);
+  }
+});
+
+test("over its own place in the row, nothing would move: no line, and letting go says so", () => {
+  // From the middle of the tab before it to the middle of the one after.
+  for (const px of [62, 114, 160, 214, 260]) {
+    const { rows, marks, moved, said, press } = page();
+    const drag = press();
+    drag.to(px, 20, rows[0]);
+    assert.deepEqual(marks(), ["miss"], String(px));
+    drag.up();
+    assert.deepEqual(moved, []);
+    assert.deepEqual(said, ["Notes not moved."]);
+  }
+});
+
+test("on another pane's row it lands between the tabs there, before the first, or after the last", () => {
+  for (const [px, place, left] of [[610, { at: 0, after: null }, "614px"], [700, { at: 1, after: "t5" }, "718px"], [980, { at: 2, after: "t6" }, "822px"]]) {
+    const { rows, line, marks, moved, said, press } = page();
+    const drag = press();
+    drag.to(px, 20, rows[1]);
+    assert.deepEqual(marks(), ["line"]);
+    assert.equal(line.style.left, left);
+    drag.up();
+    assert.deepEqual(moved, [["t2", 1, place]]);
+    assert.deepEqual(said, ["Notes moved to the right pane, place 3 of 4."]);
+  }
+});
+
+test("the marks follow the pointer, one at a time, and a pane scrolled along still has its line in place", () => {
+  const { rows, paneEls, line, marks, press } = page();
+  const panesBox = paneEls[0].parentElement;
+  const drag = press();
+  drag.to(330, 20, rows[0]);
+  assert.deepEqual(marks(), ["line"]);
+  drag.to(800, 300, paneEls[1]);
+  assert.deepEqual(marks(), ["drop"]);
+  drag.to(300, 300, paneEls[0]);
+  assert.deepEqual(marks(), ["miss"]);
+  panesBox.scrollLeft = 50;
+  drag.to(330, 20, rows[0]);
+  assert.deepEqual(marks(), ["line"]);
+  assert.equal(line.style.left, "370px");
+});
+
+test("in the only pane, a tab goes along its row and nowhere else", () => {
+  const { rows, paneEls, marks, moved, press } = page({ one: true });
+  const drag = press();
+  drag.to(300, 300, paneEls[0]);
+  assert.deepEqual(marks(), ["miss"]);
+  drag.to(330, 20, rows[0]);
+  drag.up();
+  assert.deepEqual(moved, [["t2", 0, { at: 2, after: "t3" }]]);
+});
+
+test("a drop the page couldn't make says the tab didn't move", () => {
+  const { rows, said, press, answers } = page();
+  answers(null);
+  const drag = press();
+  drag.to(330, 20, rows[0]);
+  drag.up();
+  assert.deepEqual(said, ["Notes not moved."]);
+});
+
+test("Escape or a canceled pointer along the row drops nothing, and the release after Escape opens nothing", async () => {
+  const { tab, rows, marks, moved, said, clicks, press } = page();
+  let drag = press();
+  drag.to(330, 20, rows[0]);
+  document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+  assert.deepEqual(marks(), []);
+  drag.to(340, 20, rows[0]);
+  assert.deepEqual(marks(), [], "the drag is over");
+  drag.up();
+  tab.click(); // the click the release brings
+  assert.deepEqual([moved, said, clicks], [[], [], []]);
+  await settle(10);
+  tab.click();
+  assert.deepEqual(clicks, ["click"], "the reader's own");
+  drag = press();
+  drag.to(330, 20, rows[0]);
+  tab.dispatchEvent(new PointerEvent("pointercancel", { bubbles: true }));
+  drag.up();
+  assert.deepEqual([marks(), moved, said], [[], [], []]);
 });
