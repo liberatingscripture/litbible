@@ -379,9 +379,12 @@ async function dragTab(name, j, x) {
   fire("pointermove", j * 1000 + x);
   const line = document.querySelector(".desk-ws__place");
   const shown = !line.hidden;
+  const held = document.querySelector(".desk-ws__panes > .desk-ws__held");
+  assert.deepEqual([held.hidden, held.getAttribute("aria-hidden"), held.querySelectorAll("[data-icon=folder]").length], [false, "true", 1], "in hand as a folder (Q459), which a screen reader doesn't hear");
   fire("pointerup", j * 1000 + x);
   t.click(); // the click the release brings
   await settle(20);
+  assert.equal(held.hidden, true);
   return { shown, left: line.style.left, hidden: line.hidden };
 }
 const working = () => panes().findIndex((p) => p.classList.contains("desk-pane--working"));

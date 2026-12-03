@@ -426,7 +426,7 @@ html.desk-ws--moving * {
 
 .desk-ws__drop {
   position: absolute;
-  z-index: 10;
+  z-index: 11;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -441,7 +441,7 @@ html.desk-ws--moving * {
 /* Its middle is its `left`: half of it is on each side. */
 .desk-ws__place {
   position: absolute;
-  z-index: 10;
+  z-index: 12;
   box-sizing: border-box;
   width: var(--space-2);
   margin-left: calc(-1 * var(--space-1));
@@ -476,6 +476,89 @@ html.desk-ws--moving * {
   }
 }
 
+/* A tab being dragged: its place in the row is kept, faded, and it is in the
+   pointer's hand as a folder (pane-move.js; Q459). The fist is at this box's
+   corner, which is the pointer; the copy of the tab lies over the tab itself
+   and shrinks into the fist as the folder takes its place, hanging from the
+   fist by its top edge. Under the line, the box, and the label, which say
+   where it would land. */
+.desk-tabrow__tab--moving {
+  opacity: 0.4;
+}
+
+.desk-ws__held {
+  --held-fill: color-mix(in srgb, var(--color-press) 12%, var(--color-page));
+
+  position: fixed;
+  z-index: 10;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.desk-ws__held-tab {
+  position: absolute;
+  overflow: hidden;
+  border-radius: var(--radius-press);
+  background: var(--held-fill);
+  animation: desk-held-tab var(--dur-large) var(--ease) both;
+}
+
+/* Its stroke is 2px at this size, as the line's and the box's are. */
+.desk-ws__held-folder {
+  position: absolute;
+  top: -12px;
+  left: -34px;
+  max-width: none;
+  color: var(--color-press);
+  fill: var(--held-fill);
+  stroke-width: 1;
+  transform-origin: 34px 12px;
+  animation: desk-held-folder var(--dur-large) var(--ease) both;
+}
+
+/* The tab is seen to shrink before it goes, and the folder comes as it does. */
+@keyframes desk-held-tab {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+
+  50% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+}
+
+@keyframes desk-held-folder {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+
+  25% {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .desk-ws__held-folder {
+    color: Highlight;
+    fill: Canvas;
+  }
+}
+
 .desk-ws__drop-label,
 .desk-ws__miss {
   padding: var(--space-1) var(--space-3);
@@ -498,7 +581,7 @@ html.desk-ws--moving * {
    (pane-move.js), where it would make them scroll. */
 .desk-ws__miss {
   position: absolute;
-  z-index: 11;
+  z-index: 12;
   box-sizing: border-box;
   width: max-content;
   max-width: 100%;
@@ -506,6 +589,7 @@ html.desk-ws--moving * {
 }
 
 .desk-ws__drop[hidden],
+.desk-ws__held[hidden],
 .desk-ws__place[hidden],
 .desk-ws__miss[hidden] {
   display: none;

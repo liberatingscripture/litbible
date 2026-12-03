@@ -3,6 +3,11 @@
 // Dragging one of Study's tabs (Featherboa, Phase 9b; SITE-FEATHERBOA.md,
 // "Opening, moving, and following"; SD-32, SD-61; along its row, Q457):
 //
+// - **Held, the tab shrinks into a folder in the pointer's fist** (Q459; BVJ,
+//   2026-12-03: "instead of just the curser fist not looking attached to
+//   anything"), which goes where the pointer goes; its own place in the row is
+//   kept, faded. The speed is desk-panes.css's, and a reader who asks for less
+//   motion gets the folder at once.
 // - **Let go on a row of tabs, its own or another pane's, it lands between the
 //   tabs there** (BVJ, 2026-12-03: "Dragging to reorder the tabs could be
 //   nice"), where a line stands while it is held. Along its own row only the
@@ -19,7 +24,11 @@
 // (study-tabs.js). The model's rules are `dropTab` and `moveTab`
 // (desk-study.mjs); the page hands in what to call.
 
+import { iconNode } from "../../lib/icons.mjs";
 import { el } from "./dom.js";
+
+/** The folder in hand: larger than any icon beside a word. */
+const FOLDER = 48;
 
 /**
  * Where in a row of tabs `x` is, for the tab `tabId`: `at`, how many of the
@@ -64,12 +73,34 @@ function swallowClick(tab) {
 }
 
 /**
+ * Put `tab`, gripped at (x, y) in the window, in the pointer's hand: `held`,
+ * which is placed at the pointer, gets a copy of the tab, lying over the tab
+ * itself, that shrinks into the grip, and the folder it becomes.
+ */
+function takeInHand(held, tab, x, y) {
+  const at = tab.getBoundingClientRect();
+  const copy = tab.cloneNode(true);
+  copy.className = "kit-tab desk-ws__held-tab";
+  for (const name of ["id", "role", "tabindex", "data-tab", "aria-selected", "aria-controls", "aria-label"]) copy.removeAttribute(name);
+  const px = (n) => `${n}px`;
+  Object.assign(copy.style, {
+    left: px(at.left - x),
+    top: px(at.top - y),
+    width: px(at.width),
+    height: px(at.height),
+    transformOrigin: `${px(x - at.left)} ${px(y - at.top)}`,
+  });
+  held.replaceChildren(copy, iconNode("folder", { size: FOLDER, className: "desk-ws__held-folder" }));
+}
+
+/**
  * Start dragging tab `tabId` (the `pointerdown` event `e` on its tab): past
  * 5px it moves, the line or the box shows where letting go would put it, and
- * a drop calls `move`. A press that never moves 5px is a click.
+ * a drop calls `move`. A press that never moves 5px is a click. `held` is
+ * what the pointer holds meanwhile.
  * @param {PointerEvent} e
  * @param {string} tabId
- * @param {{ panesBox: HTMLElement, from: number, line: HTMLElement, drop: HTMLElement, miss: HTMLElement,
+ * @param {{ panesBox: HTMLElement, from: number, line: HTMLElement, drop: HTMLElement, miss: HTMLElement, held: HTMLElement,
  *   name: string, missed: string, paneName: (index: number) => string,
  *   move: (tabId: string, toPane: number, place: { at: number, after: string | null } | null) => { place: number, of: number } | null,
  *   announce: (text: string) => void }} page
@@ -79,7 +110,7 @@ function swallowClick(tab) {
  *   for the pane's end, and answers with the tab's place in its row
  *   afterward, or null where it didn't move.
  */
-export function startTabMove(e, tabId, { panesBox, from, line, drop, miss, name, missed, paneName, move, announce }) {
+export function startTabMove(e, tabId, { panesBox, from, line, drop, miss, held, name, missed, paneName, move, announce }) {
   if (e.button !== 0 || e.target.closest?.(".desk-tabrow__x")) return;
   const tab = e.currentTarget;
   const x0 = e.clientX;
@@ -95,6 +126,8 @@ export function startTabMove(e, tabId, { panesBox, from, line, drop, miss, name,
     tab.removeEventListener("pointercancel", stop);
     document.removeEventListener("keydown", onKey, true);
     show(null);
+    held.hidden = true;
+    held.replaceChildren();
     document.documentElement.classList.remove("desk-ws--moving");
     tab.classList.remove("desk-tabrow__tab--moving");
   };
@@ -107,8 +140,11 @@ export function startTabMove(e, tabId, { panesBox, from, line, drop, miss, name,
       if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 5) return;
       moving = true;
       document.documentElement.classList.add("desk-ws--moving");
+      takeInHand(held, tab, x0, y0);
       tab.classList.add("desk-tabrow__tab--moving");
+      held.hidden = false;
     }
+    held.style.translate = `${ev.clientX}px ${ev.clientY}px`;
     const under = document.elementsFromPoint(ev.clientX, ev.clientY);
     const pane = under.map((n) => n.closest?.(".desk-pane")).find((n) => n && panesBox.contains(n));
     const index = pane ? Number(pane.dataset.pane) : NaN; // a place's own pane has none
@@ -128,13 +164,13 @@ export function startTabMove(e, tabId, { panesBox, from, line, drop, miss, name,
       target = null;
       miss.textContent = missed;
       show(miss);
-      // Below the pointer and right of it, inside the panes: past their edge it would make them scroll.
+      // Under the folder, inside the panes: past their edge it would make them scroll.
       const x = ev.clientX - box.left;
       const y = ev.clientY - box.top;
-      const below = y + 14 + miss.offsetHeight <= panesBox.clientHeight;
+      const below = y + FOLDER + miss.offsetHeight <= panesBox.clientHeight;
       Object.assign(miss.style, {
         left: `${Math.max(0, Math.min(x + 14, panesBox.clientWidth - miss.offsetWidth)) + panesBox.scrollLeft}px`,
-        top: `${(below ? y + 14 : Math.max(0, y - 14 - miss.offsetHeight)) + panesBox.scrollTop}px`,
+        top: `${(below ? y + FOLDER : Math.max(0, y - 14 - miss.offsetHeight)) + panesBox.scrollTop}px`,
       });
       return;
     }
