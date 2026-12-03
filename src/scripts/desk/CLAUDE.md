@@ -1170,7 +1170,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        pane never answers, so check a real browser). The heading is
        study.astro's sr-only "Study." Then `.desk-ws__body`: **the sidebar**
        (`sidebar.js`) beside the panes. The open place is marked;
-       Scripture has the followed passage at its right, and a press on it
+       Scripture has the followed passage at its right (OpenDyslexic:
+       under it), and a press on it
        there focuses the working pane; Notebook has its count and a dot for
        What's new; Sheets and Collections their counts, three most recent,
        and "All" (their lists); Trash. At its foot, New… and Help

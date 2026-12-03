@@ -722,6 +722,18 @@ test("a wheel over the sidebar is the page's: its list never contains its scroll
   assert.doesNotMatch(css, /overscroll-behavior/, "nothing in the title row or the sidebar keeps a wheel from the page");
 });
 
+// Measured in Chrome, 2026-12-02: "1 Thessalonians 5" cut Scripture's name to
+// "Script…", and in OpenDyslexic 22 of the 27 books' passages cut it.
+test("a long passage doesn't cut Scripture's name: it comes closer first, and in OpenDyslexic it stands under the name", async () => {
+  const { readFileSync } = await import("node:fs");
+  const css = readFileSync(new URL("../src/styles/desk-frame.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.match(css, /\n\.desk-side__aside \{\s*flex: 1 0 auto;\s*margin-left: calc\(-1 \* var\(--space-2\)\);/);
+  const row = 'html[data-font="dyslexic"] .desk-side:not(.desk-side--folded) .desk-side__place[data-place="scripture"]';
+  const body = (selector) => css.split(`\n${selector} {`)[1]?.split("}")[0] ?? "";
+  assert.match(body(row), /display: grid;\s*grid-template-columns: auto 1fr;/);
+  assert.match(body(`${row} .desk-side__aside`), /grid-column: 2;\s*margin-left: 0;\s*text-align: left;/);
+});
+
 test("folded, the sidebar has no room for Start here (desk-frame.css)", async () => {
   const { readFileSync } = await import("node:fs");
   const css = readFileSync(new URL("../src/styles/desk-frame.css", import.meta.url), "utf8");

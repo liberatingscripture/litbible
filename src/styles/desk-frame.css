@@ -151,12 +151,30 @@
   white-space: nowrap;
 }
 
+/* Short of room, it comes closer to the name before the name is cut: a row's
+   gap less a step ("Scripture 1 Thessalonians 5" needs it). */
 .desk-side__aside {
-  flex: none;
-  margin-left: auto;
+  flex: 1 0 auto;
+  margin-left: calc(-1 * var(--space-2));
   color: var(--color-text-3);
+  text-align: right;
   font-weight: 400;
   font-variant-numeric: tabular-nums;
+}
+
+/* In OpenDyslexic most books' passages don't fit beside Scripture's name,
+   so the passage stands under it, whichever book it is: the row keeps its
+   height as the reader goes from one book to another. */
+html[data-font="dyslexic"] .desk-side:not(.desk-side--folded) .desk-side__place[data-place="scripture"] {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 var(--space-3);
+}
+
+html[data-font="dyslexic"] .desk-side:not(.desk-side--folded) .desk-side__place[data-place="scripture"] .desk-side__aside {
+  grid-column: 2;
+  margin-left: 0;
+  text-align: left;
 }
 
 /* The Notebook's news (what "What's new for you" counts): the header's news

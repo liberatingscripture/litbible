@@ -4,7 +4,8 @@
 // and "Study and its places"; SD-44 to SD-46, ST-17 to ST-19, ST-22, ST-68,
 // SZ-23, NB-33, NB-34, SU-10, SU-11, NX-24): Study's places, left of the
 // panes, top to bottom:
-// - **Scripture**, the followed passage at its right ("Luke 3"). It is the
+// - **Scripture**, the followed passage at its right ("Luke 3"), or under it
+//   in OpenDyslexic, where most don't fit beside it (desk-frame.css). It is the
 //   place the page opens with, so it is marked at first (`aria-current`: the
 //   row's tint and a green bar, kit.css), as any place is while it is open.
 // - **Notebook**, its count (what Notes' "All 128 in the Notebook" counts)
