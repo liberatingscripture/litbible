@@ -27,10 +27,10 @@ const { prev: ICON_PREV, next: ICON_NEXT } = chevronIcons();
  *   lead?: HTMLElement | null, end?: HTMLElement | null, steps?: boolean }} options
  *   `id` keeps the field's id apart from other panes'; `set` hears a typed
  *   place with `{ jump: true }` and an arrow's step with nothing; `lead` is a
- *   control put first (the LIT tab's way back, E168) and `end` one put last
- *   (its "Lead," Q198). The LIT tab's "Open on
- *   its page" (E35) and "Show" (E108) followed the arrows until Phase 9c
- *   moved both into its More.
+ *   control put first (the LIT tab's way back, E168) and `end` one put inside
+ *   the field's end, after it in the order of Tab (its "Lead," Q198). The LIT
+ *   tab's "Open on its page" (E35) and "Show" (E108) followed the arrows until
+ *   Phase 9c moved both into its More.
  *   `steps` false leaves the two arrows out: a LIT tab on Study has its ‹ ›
  *   at the end of its pane's row of tabs (study-tabs.js), not in its bar.
  * @returns {{ el: HTMLElement, update: (passage: object) => void }}
@@ -53,7 +53,12 @@ export function createPassageBar({ id, set, lead = null, end = null, steps: with
   if (!withSteps) for (const b of el.querySelectorAll(".desk-passage__step")) b.remove();
   const steps = Array.from(el.querySelectorAll(".desk-passage__step"));
   if (lead) el.prepend(lead);
-  if (end) error.before(end);
+  if (end) {
+    const box = document.createElement("span");
+    box.className = "desk-passage__box";
+    field.replaceWith(box);
+    box.append(field, end);
+  }
 
   let current = null;
 

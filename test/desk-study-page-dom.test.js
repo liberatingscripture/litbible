@@ -207,13 +207,17 @@ function twoLits(more = {}) {
   };
   localStorage.setItem(STATE_KEY, JSON.stringify({ v: 2, open: { kind: "scripture" }, scripture }));
 }
-const leadButton = (id) => document.getElementById(`deskTabPanel-${id}`)?.querySelector(".desk-passage > .desk-lit__lead");
+const leadButton = (id) => document.getElementById(`deskTabPanel-${id}`)?.querySelector(".desk-passage__box > .desk-lit__lead");
 const leads = (id) => leadButton(id).getAttribute("aria-pressed");
 /** The passage field of the tab in front in a pane. */
 const fieldOf = (j) => [...panes()[j].querySelectorAll(".desk-passage__field")].find((f) => !f.closest("[hidden]"));
-/** What the tab in front at the right shows, and the LIT tab its tab says leads. */
+/** What the tab in front at the right shows; the LIT tab whose tab says it leads; and the one whose tab has the mark, as one behind another does. */
 const follows = () => fieldOf(1).value;
-const marked = () => [...document.querySelectorAll('.desk-ws__panes [role="tab"]')].filter((b) => b.querySelector(".desk-tabrow__lead")).map((b) => b.textContent);
+const tabsWith = (part) => [...document.querySelectorAll('.desk-ws__panes [role="tab"]')].filter((b) => b.querySelector(part)).map((b) => b.textContent);
+const leading = () => tabsWith(".desk-tabrow__said");
+const marked = () => tabsWith(".desk-tabrow__lead");
+/** "Lead"'s circle on a LIT tab: with its check, or empty. */
+const circle = (id) => leadButton(id).querySelector("svg").getAttribute("data-icon");
 const press = async (b) => {
   b.dispatchEvent(new window.Event("pointerdown", { bubbles: true }));
   b.click();
@@ -226,7 +230,7 @@ const go = async (j, passage) => {
   await settle(20);
 };
 
-test("two LIT tabs: the one that was there first leads, and “Lead” at the end of the other's bar switches (Q198)", async () => {
+test("two LIT tabs: the one that was there first leads, and “Lead” in the other's passage field switches (Q198)", async () => {
   twoLits();
   await boot();
   assert.equal(leadButton("t1").hidden, false);
@@ -236,19 +240,21 @@ test("two LIT tabs: the one that was there first leads, and “Lead” at the en
   // On by default, the one that was there first; using the other changes nothing.
   assert.equal(leads("t1"), "true");
   assert.equal(leadButton("t1").dataset.tip, "Stop other tabs from following");
-  assert.deepEqual(marked(), ["John 3, lead"]);
+  assert.deepEqual([circle("t1"), leading(), marked()], ["lead", ["John 3, lead"], []], "open, its own bar says so");
   assert.equal(follows(), "John 3:1");
   tab("Luke 4").click();
   await settle(20);
   assert.equal(leads("t2"), "false");
   assert.equal(leadButton("t2").dataset.tip, "Make other tabs follow this one");
+  assert.deepEqual([circle("t2"), leading(), marked()], ["lead-off", ["John 3, lead"], ["John 3, lead"]], "behind another, its tab has the mark");
   await go(0, "Luke 5:1");
   assert.deepEqual([rows()[0], follows()], ["John 3 | Luke 5", "John 3:1"]);
   assert.equal(stored().scripture.lead, undefined, "nothing is kept until the reader chooses");
   // Pressed there, it switches.
   await press(leadButton("t2"));
   assert.deepEqual([leads("t1"), leads("t2")], ["false", "true"]);
-  assert.deepEqual(marked(), ["Luke 5, lead"]);
+  assert.deepEqual([circle("t1"), circle("t2")], ["lead-off", "lead"]);
+  assert.deepEqual([leading(), marked()], [["Luke 5, lead"], []]);
   assert.equal(follows(), "Luke 5:1");
   assert.equal(status(), "The other tabs follow Luke 5.");
   assert.equal(stored().scripture.lead, "t2");
@@ -263,17 +269,17 @@ test("two LIT tabs: the one that was there first leads, and “Lead” at the en
   assert.deepEqual(rows()[0], "John 4 | Acts 2");
   // Kept over a reload.
   await boot();
-  assert.deepEqual(marked(), ["Acts 2, lead"]);
+  assert.deepEqual(leading(), ["Acts 2, lead"]);
   assert.equal(follows(), "Acts 2:1");
   // And back to the first.
   await press(leadButton("t1"));
-  assert.deepEqual(marked(), ["John 4, lead"]);
+  assert.deepEqual(leading(), ["John 4, lead"]);
   assert.match(follows(), /^John 4/);
   // One LIT tab alone has nothing to choose, so no button.
   tab("Acts 2").querySelector(".desk-tabrow__x").click();
   await settle(20);
   assert.equal(leadButton("t1").hidden, true);
-  assert.deepEqual(marked(), []);
+  assert.deepEqual([leading(), marked()], [[], []]);
   // A second LIT tab, as a pane's list opens one: the one already there is on.
   panes()[0].querySelector(".desk-tabrow__more").click();
   openMenu().querySelector('[data-key="open"]').click();
@@ -282,7 +288,7 @@ test("two LIT tabs: the one that was there first leads, and “Lead” at the en
   await settle(40);
   assert.equal(stored().scripture.panes[0].tabs.filter((x) => x.kind === "lit").length, 2);
   assert.equal(leads("t1"), "true");
-  assert.equal(marked().length, 1);
+  assert.deepEqual([leading().length, marked().length], [1, 1], "behind the new one");
 });
 
 test("“Lead” pressed on the one that leads turns following off: every tab stays until one is pressed again (Q198)", async () => {
@@ -299,7 +305,7 @@ test("“Lead” pressed on the one that leads turns following off: every tab st
   await press(leadButton("t1"));
   assert.equal(leads("t1"), "false");
   assert.equal(leadButton("t1").dataset.tip, "Make other tabs follow this one");
-  assert.deepEqual(marked(), [], "no tab leads");
+  assert.deepEqual([circle("t1"), leading(), marked()], ["lead-off", [], []], "no tab leads");
   assert.equal(status(), "The other tabs stay where they are.");
   assert.equal(stored().scripture.lead, "none");
   assert.equal(follows(), "John 3:1");
@@ -321,7 +327,7 @@ test("“Lead” pressed on the one that leads turns following off: every tab st
   await settle(20);
   // Kept over a reload.
   await boot();
-  assert.deepEqual([marked(), follows()], [[], "Acts 2:1"]);
+  assert.deepEqual([leading(), follows()], [[], "Acts 2:1"]);
   assert.equal(leads("t2"), "false");
   // With the other LIT tab closed, the one left shows it still, off; pressed, it is followed, and with nothing to choose the button goes.
   tab("Luke 5").querySelector(".desk-tabrow__x").click();

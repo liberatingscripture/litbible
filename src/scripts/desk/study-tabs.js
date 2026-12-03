@@ -11,8 +11,9 @@
 //   kit draws both: `.kit-tabs--away` in kit.css).
 // - **A tab's × shows on hover or focus only.** Delete closes the tab with
 //   focus, and More's Close does the same.
-// - **The LIT tab that leads**, which the others follow, carries its icon
-//   before its name (Q198), while there is another LIT tab to tell it from.
+// - **The LIT tab that leads**, which the others follow, carries "Lead"'s
+//   circle after its name while it is behind another tab of its pane (Q198):
+//   open, its own bar says so.
 // - **Tabs that don't fit fold into "2 more"** with its menu, the open tab
 //   always shown (`foldTabs`, desk-study.mjs).
 // - **More** holds "Open in this pane" and its list (grouped: Scripture,
@@ -293,9 +294,9 @@ export function createTabPane({ on, measure = MEASURE }) {
       const b = old.get(t.id) ?? makeTab(t.id);
       if (t.kind) b.dataset.kind = t.kind;
       b.querySelector(".desk-tabrow__name").textContent = t.name;
-      markLead(b, Boolean(t.lead));
-      setTip(b.querySelector(".desk-tabrow__x"), closeName(t.name));
       const open = t.id === view.open;
+      markLead(b, Boolean(t.lead), open);
+      setTip(b.querySelector(".desk-tabrow__x"), closeName(t.name));
       b.setAttribute("aria-selected", String(open));
       return b;
     });
@@ -310,19 +311,21 @@ export function createTabPane({ on, measure = MEASURE }) {
     for (const b of tabEls) b.tabIndex = b === stop ? 0 : -1;
   }
 
-  /** The lead LIT tab's mark before its name, and its word after it for a screen reader (Q198). */
-  function markLead(b, on) {
-    const has = b.querySelectorAll(".desk-tabrow__lead, .desk-tabrow__said");
-    if (has.length > 0 === on) return;
-    if (!on) {
-      for (const part of has) part.remove();
-      return;
-    }
-    const mark = make("span", "desk-tabrow__lead");
-    mark.append(iconNode("lead", { size: 16 }));
+  /** After the lead LIT tab's name, its word for a screen reader, and its mark while it is behind another tab (Q198). */
+  function markLead(b, leads, open) {
     const name = b.querySelector(".desk-tabrow__name");
-    name.before(mark);
-    name.after(make("span", "desk-tabrow__said sr-only", ", lead"));
+    const keep = (cls, want, draw) => {
+      const has = b.querySelector(`.${cls}`);
+      if (Boolean(has) === want) return;
+      if (has) has.remove();
+      else draw();
+    };
+    keep("desk-tabrow__lead", leads && !open, () => {
+      const mark = make("span", "desk-tabrow__lead");
+      mark.append(iconNode("lead", { size: 14 }));
+      name.after(mark);
+    });
+    keep("desk-tabrow__said", leads, () => name.after(make("span", "desk-tabrow__said sr-only", ", lead")));
   }
 
   function makeTab(id) {

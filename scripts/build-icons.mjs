@@ -58,8 +58,10 @@ const SET = [
   ["arrow-up", "arrow-up"],
   ["arrow-down", "arrow-down"],
   ["grip", "grip-vertical"],
-  // The lead LIT tab, which Study's other tabs follow (Q198).
-  ["lead", "footprints"],
+  // "Lead" on a LIT tab, which Study's other tabs follow: on the one that
+  // leads, and on one that doesn't (Q198; BVJ, 2026-12-02).
+  ["lead", "circle-check"],
+  ["lead-off", "circle"],
   // Study's sidebar: fold it, and open it again (E257). Between them they
   // are the sixth that may stand alone.
   ["sidebar-fold", "panel-left-close"],

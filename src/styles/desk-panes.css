@@ -98,17 +98,12 @@
   text-overflow: ellipsis;
 }
 
-/* The lead LIT tab's mark (Q198), filled as its button's icon is, in the
-   full ink whether or not its tab is open: a quieter tab's ink lets the page
-   through, so a fill under its line would show the line twice. */
+/* The mark of a LIT tab that leads from behind another (Q198): the circle
+   and the green that "Lead" has in its bar. */
 .desk-tabrow__lead {
   display: inline-flex;
   flex: none;
-  color: var(--color-text);
-}
-
-.desk-tabrow__lead .icon {
-  fill: currentColor;
+  color: var(--color-press);
 }
 
 /* × shows on hover or focus only (SD-25): kept in its place, so a tab is the

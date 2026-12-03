@@ -3585,9 +3585,30 @@ html[data-desk-workspace] .desk-page {
   display: none;
 }
 
-/* The bar's field gives way in a narrow pane, so the way back keeps its row. */
-.desk-lit .desk-passage__field {
-  flex-basis: 4rem;
+/* The LIT tab's field and "Lead" inside its end (Q198), whose room the
+   field's words keep clear of while it shows: its padding, gap, and edges,
+   then its circle and word, which grow with the text. The two give way in a
+   narrow pane, so the way back keeps its row. */
+.desk-passage__box {
+  --lead-room: calc(var(--space-5) + var(--space-1) + 3.5 * var(--size-label) * var(--desk-ui, 1));
+  position: relative;
+  display: flex;
+  flex: 1 1 4rem;
+  min-width: 0;
+}
+
+html[data-font="dyslexic"] .desk-passage__box {
+  --lead-room: calc(var(--space-5) + var(--space-1) + 4.65 * var(--size-label) * var(--desk-ui, 1));
+}
+
+.desk-passage__box > .desk-passage__field {
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.desk-passage__box > .desk-passage__field:has(+ .desk-lit__lead:not([hidden])) {
+  padding-inline-end: var(--lead-room, var(--space-2));
 }
 
 /* The way back after a jump (E168, lit-back.js): first on the LIT pane's bar,
@@ -3632,28 +3653,19 @@ html[data-desk-workspace] .desk-page {
   text-underline-offset: 2px;
 }
 
-/* "Lead" at the bar's end (Q198, lit-lead.js), while there are two LIT
-   tabs to choose from: a tinted toggle, in the kit, its icon filled while the
-   tab is the one the others follow. Where the bar is narrow it is the icon
-   alone (below). */
+/* "Lead" inside the field's end (Q198, lit-lead.js), while there are two LIT
+   tabs to choose from: the kit's toggle in a field. Where the bar is narrow
+   it is its circle alone (below). */
 .desk-lit__lead {
-  flex: none;
+  position: absolute;
+  inset-block: 2px;
+  inset-inline-end: 2px;
   min-width: var(--target);
   font-size: calc(var(--size-label) * var(--desk-ui, 1));
 }
 
-@media (pointer: coarse) {
-  .desk-lit__lead {
-    min-width: var(--target-touch);
-  }
-}
-
 .desk-lit__lead[hidden] {
   display: none;
-}
-
-.desk-lit__lead[aria-pressed="true"] .icon {
-  fill: currentColor;
 }
 
 /* The LIT tab's bar is a size container, so the way back and "Lead" can
@@ -3693,8 +3705,12 @@ html[data-desk-workspace] .desk-page {
   }
 
   /* "Lead" keeps its word while the bar holds it and that same name whole
-     in the field: measured, 17.4em at most, and 22.9 in OpenDyslexic. */
-  @container deskLitBar (max-width: 17.5em) {
+     in the field: measured, 17.65em at most, and 23.2 in OpenDyslexic. */
+  @container deskLitBar (max-width: 17.7em) {
+    .desk-passage__box {
+      --lead-room: calc(var(--target) + var(--space-2));
+    }
+
     .desk-lit__lead {
       padding: 0;
     }
@@ -3704,7 +3720,11 @@ html[data-desk-workspace] .desk-page {
     }
   }
 
-  @container deskLitBar (max-width: 23em) {
+  @container deskLitBar (max-width: 23.25em) {
+    html[data-font="dyslexic"] .desk-passage__box {
+      --lead-room: calc(var(--target) + var(--space-2));
+    }
+
     html[data-font="dyslexic"] .desk-lit__lead {
       padding: 0;
     }

@@ -271,20 +271,24 @@ test("while following is off, a tab's “Follow reading” says what to do, and 
   assert.deepEqual(heard.pop(), ["follow", "t2", false]);
 });
 
-test("the lead LIT tab carries its mark before its name, and its name says so (Q198)", () => {
+test("the lead LIT tab's name says so, and behind another tab it carries its mark after its name (Q198)", () => {
   const lits = [{ id: "t2", kind: "lit", name: "John 3", follows: null, lead: false }, { id: "t3", kind: "lit", name: "Luke 4", follows: null, lead: true }];
   const { p } = pane({ tabs: lits, open: "t2" });
   const [john, luke] = tabsOf(p);
   const marks = () => tabsOf(p).map((b) => b.querySelectorAll(".desk-tabrow__lead svg[data-icon='lead']").length);
   assert.deepEqual(shown(p), ["John 3", "Luke 4, lead"], "its words, as a screen reader has them");
   assert.deepEqual(marks(), [0, 1]);
-  assert.ok(luke.firstElementChild.classList.contains("desk-tabrow__lead"), "before the name");
-  assert.ok(luke.querySelector(".sr-only"), "the word is for a screen reader alone: the mark is the eye's");
+  assert.deepEqual([...luke.children].map((x) => x.classList[0]), ["desk-tabrow__name", "desk-tabrow__said", "desk-tabrow__lead", "desk-tabrow__x"], "after the name, before the ×");
+  assert.ok(luke.querySelector(".desk-tabrow__said.sr-only"), "the word is for a screen reader alone: the mark is the eye's");
   assert.equal(luke.querySelector(".desk-tabrow__name").textContent, "Luke 4");
+  // Opened, it keeps its word, and "Lead" in its own bar is the mark.
+  p.update({ open: "t3" });
+  assert.deepEqual([shown(p), marks()], [["John 3", "Luke 4, lead"], [0, 0]]);
   // Another made so, then none (following off): the mark moves and goes, each tab the same element.
   p.update({ tabs: lits.map((t) => ({ ...t, lead: t.id === "t2" })) });
-  assert.deepEqual(marks(), [1, 0]);
+  assert.deepEqual([shown(p), marks()], [["John 3, lead", "Luke 4"], [1, 0]]);
   assert.ok(tabsOf(p)[0] === john);
+  assert.deepEqual([...john.children].map((x) => x.classList[0]), ["desk-tabrow__name", "desk-tabrow__said", "desk-tabrow__lead", "desk-tabrow__x"]);
   p.update({ tabs: lits.map((t) => ({ ...t, lead: false })) });
   assert.deepEqual(shown(p), ["John 3", "Luke 4"]);
   assert.deepEqual(marks(), [0, 0]);

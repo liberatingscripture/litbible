@@ -934,8 +934,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        and two fit (`goToBeside`, `showBeside`). **Notebook,
        Footnotes, This verse and Greek follow the LIT tab that leads**
        (`leadLit`, `FOLLOWERS`; Q198, BVJ 2026-12-02): the one there first,
-       or the one whose "Lead" was pressed (`lit-lead.js`: in each one's bar
-       with two, its icon on that tab). Pressed on the one that leads, it
+       or the one whose "Lead" was pressed (`lit-lead.js`: in each one's field
+       with two, its circle on a tab behind). Pressed on the one that leads, it
        holds them all where they are (`lead: "none"`, `pin.held`) until
        "Lead" is pressed again; "Follow reading" off pins one tab (`pin.at`;
        CT-12). Each count keeps its own widths, as fractions; beside a sheet the pane keeps pixels (`side`, 320 at

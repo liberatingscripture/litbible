@@ -281,6 +281,31 @@ ${selector} {`);
   assert.match(css, /@media \(pointer: coarse\)[\s\S]*?button\.kit-chip::after \{\s*inset-block: min\(0px, calc\(\(100% - var\(--target-touch\)\) \/ 2\)\);/);
 });
 
+/** The colors of a toggle inside a field, read from its rules: off, and on (the plain button's own). */
+const IN_FIELD = (() => {
+  const css = kitCss.replace(/\/\*[\s\S]*?\*\//g, "");
+  const off = /\n\.kit-btn--in-field\[aria-pressed="false"\] \{([^}]*)\}/.exec(css)[1];
+  return { off: /(?:^|\s)color:\s*([^;]+);/.exec(off)[1].trim(), on: "var(--color-press)" };
+})();
+
+test("a toggle in a field is gray off and green on, with no fill at rest, and a reach of the target's size (Q198)", () => {
+  const css = kitCss.replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.equal(IN_FIELD.off, "rgba(var(--color-text-rgb), var(--text-3-alpha))");
+  assert.equal(statesOf("plain").rest.color, IN_FIELD.on, "on is the plain button's green");
+  // Pressed in takes the plain button's fill; on, at rest, takes none; and
+  // pointed at, on or off, the first tint. Each outweighs the plain button's
+  // own (three classes' weight) by coming after it.
+  const levels = css.slice(0, css.indexOf("@media (forced-colors: active)"));
+  const at = (text) => levels.indexOf(text);
+  const none = '.kit-btn--in-field[aria-pressed="true"]:not(:active, :disabled) {\n  background: transparent;';
+  const tint = ".kit-btn--in-field:hover:not(:active, :disabled) {\n    background: var(--color-tint);";
+  assert.ok(at(none) > levels.lastIndexOf(":is(.kit-btn--plain, .kit-icon, :where("), "after the plain button's");
+  assert.ok(at(tint) > at(none), "pointed at comes last");
+  assert.match(css, /\.kit-btn\.kit-btn--in-field \{[^}]*min-height: 0;/);
+  assert.match(css, /\.kit-btn--in-field::after \{[^}]*inset: min\(0px, calc\(\(100% - var\(--target\)\) \/ 2\)\);/);
+  assert.match(css, /@media \(pointer: coarse\)[\s\S]*?\.kit-btn--in-field::after \{\s*inset: min\(0px, calc\(\(100% - var\(--target-touch\)\) \/ 2\)\);/);
+});
+
 test("anything pressed is 36 with a mouse and 44 on touch, a field too (Checkpoint A)", () => {
   const css = kitCss.replace(/\/\*[\s\S]*?\*\//g, "");
   const coarse = css.match(/@media \(pointer: coarse\)\s*\{\s*([^{}]*)\{\s*min-height:\s*var\(--target-touch\);/);
@@ -584,6 +609,11 @@ test("every state stands out: words at 4.5:1, edges and tracks at 3:1, by day an
       check("field words", c(S.field.rest.color), c(S.field.rest.background), 4.5);
       check("field placeholder", c(S.field.placeholder.color), c(S.field.rest.background), 4.5);
       check("field unavailable", c(S.field.off.color), c(S.field.off.background), 4.5);
+      // A toggle in a field (Q198): off and on, at rest, pointed at, and pressed.
+      for (const fill of ["transparent", "var(--color-tint)", "var(--color-tint-strong)"]) {
+        check(`a toggle in a field, off, on ${fill}`, c(IN_FIELD.off), c(fill), 4.5);
+        check(`a toggle in a field, on, on ${fill}`, c(IN_FIELD.on), c(fill), 4.5);
+      }
       // A dot's edge and its ring when on.
       check("dot edge", c(S.dot.rest.border.replace(/^1px solid /, "")), c("transparent"), 3);
       check("dot on ring", c(/0 0 0 2px (.+)$/.exec(S.dot.on["box-shadow"])[1]), c("transparent"), 3);

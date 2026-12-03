@@ -773,6 +773,14 @@
   `desk/row-chips.js` draws every one, and the menu it opens is Study's
   (`.desk-pane__menu`): the label type times the text size, 38px lines, and a
   second press on the button that opened it closes it.
+- **A toggle inside a field's end is `.kit-btn--in-field`** on a plain
+  button ("Lead" in a LIT tab's passage field; BVJ, 2026-12-02, Q198: "C,
+  circle-check"): gray while it is off and green while it is on, its icon
+  changing with it, with no fill at rest and the first tint pointed at. It
+  is as tall as the field holds, with `--target`'s reach (its `::after`).
+  Field and toggle stand in one positioned box (`passage-bar.js`), so the
+  field keeps its own edge and ring, and its words keep clear of the toggle
+  while it shows (`--lead-room`, `desk.css`, the toggle's own width).
 - **The kit's other names** (queue Q15): until a surface's phase redraws
   its markup with the kit's classes (`kit-btn kit-btn--plain`,
   `kit-row`, …), its controls take the kit's looks by name. Each level is
