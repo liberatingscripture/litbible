@@ -6617,8 +6617,8 @@ Of the entries below, Q164 (E245) is Checkpoint A's section C; Q162
   match the site's other cards.”): the teal, clay, and plum (Q395) come
   off, and Home's three cards look like the site's other cards. #736 is
   building it, and updates the color table's row.
-  **BDR's third way, for Study alone: Sunshine, on a branch of its own**
-  (BVJ, 2026-12-01, shown Study in Sunshine, plum, and blue, and every
+  **BDR's third way, for Study alone: Sunshine, on a branch of its own,
+  since scrapped** (the last lines here; BVJ, 2026-12-01, shown Study in Sunshine, plum, and blue, and every
   section in a color of its own: “Yes, study only. Study in Sunshine. I
   like the places where sunshine in your mockup replaces green in Study,
   but not where it replaces gray or black.” Then: “Let's do it in a branch
@@ -6644,9 +6644,11 @@ Of the entries below, Q164 (E245) is Checkpoint A's section C; Q162
   (1.4:1), so the name stays bold and the color is never the only sign.
   **The number of panes is Sunshine** (BVJ asked whether its line is black
   in #736, then: “No, I see it. The Green was just hard to see for me. Go
-  ahead with sunshine there.”). Built on `claude/featherboa-study-sunshine`
-  (2026-12-01; not in #736), where the record is `SITE-FEATHERBOA.md`,
-  "Color," and `kit.css`, "Study in Sunshine." Status: open.
+  ahead with sunshine there.”). It was built on a branch of its own
+  (2026-12-01), and never in #736. **Scrapped** (BVJ, 2026-12-02: “We're
+  going to scrap the sunshine branch.”): the branch is deleted (its one
+  commit was `d79961c6`), and Study keeps its lines as #736 draws them.
+  Status: settled, for the cards by Q395 and for Study by this.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
