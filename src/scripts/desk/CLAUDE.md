@@ -948,7 +948,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        pane," "Move this tab to" Left, Middle or Right, "Place in row" and its
        two steps (Q457), "Column widths…" (the line beside the pane,
        `lineBeside`), the tab's own lines (`on.more`), the "Follow reading"
-       switch and Close. A tab drags (`pane-move.js`) onto another pane, to its
+       switch and Close. A tab drags, itself in hand (`pane-move.js`), onto another pane, to its
        end, or among a row's tabs, its own row's too (`dropTab`). **In its own
        row only the order changes** (`reorderTab`); "N more" counts as after
        the tabs that show. The lines are `pane-lines.js` over `wireLine`

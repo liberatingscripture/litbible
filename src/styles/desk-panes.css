@@ -427,11 +427,7 @@ html.desk-ws--moving * {
 .desk-ws__drop {
   position: absolute;
   z-index: 10;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   box-sizing: border-box;
-  padding: var(--space-2);
   border: 2px dashed var(--color-press);
   border-radius: var(--radius-float);
   background: var(--color-tint);
@@ -441,7 +437,7 @@ html.desk-ws--moving * {
 /* Its middle is its `left`: half of it is on each side. */
 .desk-ws__place {
   position: absolute;
-  z-index: 10;
+  z-index: 12;
   box-sizing: border-box;
   width: var(--space-2);
   margin-left: calc(-1 * var(--space-1));
@@ -476,6 +472,51 @@ html.desk-ws--moving * {
   }
 }
 
+/* A tab being dragged: its place in the row is kept, empty, and the tab itself
+   is in the pointer's hand (pane-move.js; Q459). This box is at the pointer;
+   the copy of the tab in it lies over the tab itself, lifts off the row, and
+   goes where the pointer goes. Over the box, whose tint would gray it, and
+   under the line and the label, which say where it would land. */
+.desk-tabrow__tab--moving {
+  opacity: 0;
+}
+
+.desk-ws__held {
+  position: fixed;
+  z-index: 11;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.desk-ws__held-tab {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px solid var(--color-float-edge);
+  border-radius: var(--radius-press);
+  background: var(--color-float);
+  box-shadow: var(--shadow-float);
+  animation: desk-held-tab var(--dur-settled) var(--ease) both;
+}
+
+/* Over the float's edge, so its words are where the tab's were. */
+.desk-ws__held-tab > .kit-tab {
+  position: absolute;
+  inset: -1px;
+}
+
+@keyframes desk-held-tab {
+  from {
+    transform: none;
+  }
+
+  to {
+    transform: scale(1.08);
+  }
+}
+
 .desk-ws__drop-label,
 .desk-ws__miss {
   padding: var(--space-1) var(--space-3);
@@ -491,6 +532,7 @@ html.desk-ws--moving * {
 }
 
 .desk-ws__drop-label {
+  position: absolute;
   white-space: nowrap;
 }
 
@@ -498,7 +540,7 @@ html.desk-ws--moving * {
    (pane-move.js), where it would make them scroll. */
 .desk-ws__miss {
   position: absolute;
-  z-index: 11;
+  z-index: 12;
   box-sizing: border-box;
   width: max-content;
   max-width: 100%;
@@ -506,6 +548,7 @@ html.desk-ws--moving * {
 }
 
 .desk-ws__drop[hidden],
+.desk-ws__held[hidden],
 .desk-ws__place[hidden],
 .desk-ws__miss[hidden] {
   display: none;

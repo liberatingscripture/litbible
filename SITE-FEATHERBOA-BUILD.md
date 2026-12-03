@@ -6354,6 +6354,46 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   focused, each says what it finds (“Find this form,” “Find every form,” “Find
   this Strong’s number”), since the word and its form can read the same; a
   Ctrl-click opens the search page. Cost: small. Recommendation: as built.
+- **Q459. What the pointer holds while a tab is dragged** (SD-32, MO-03; `pane-move.js`,
+  `desk-panes.css`). BVJ, 2026-12-03: “Can we try having an animation of the tab
+  shrinking and becoming lucide "folder" (but bigger than the other glyphs we
+  use as icons on the site) held by the curser fist instead of just the curser
+  fist not looking attached to anything?” Built to look at (566d88c7): once a
+  press has moved 5px, a copy of the tab shrinks into the fist and the folder
+  takes its place, then goes wherever the pointer goes. Claude's calls: the
+  folder is 48px, where icons beside words are 14 to 20; its stroke is 2px, as
+  the line's and the box's are, and it is filled, so words under it don't run
+  through it; it hangs from the fist by its top edge, with the folder's own tab
+  in view; the change takes 260 ms (Large), which is long enough to see it
+  shrink; the tab's place in the row is kept, faded to 40%; the line, the box,
+  and the label stay above the folder, and the label moves to below it; in high
+  contrast it is an outline in the system's highlight color; a reader who asks
+  for less motion gets the folder at once; a screen reader hears nothing new.
+  Letting go ends it at once, with nothing played backward. The browser draws
+  the fist, and the folder is placed for Chrome's on Windows; another browser's
+  may sit a few pixels off. Other choices: a quicker change (180 ms); the folder
+  in the middle of the fist, which covers more of it; a folder that opens back
+  into the tab where it is let go; the tab's name under the folder; the fist
+  alone, as before. Cost: none left. Recommendation: as built. BVJ, the same
+  day, having seen it green: “Let's make it not green” (d0d35f08). Its line is now
+  the text's ink, and its fill is the page with a tenth of that ink in it, by
+  day and night; the line and the box that show where a tab lands stay green.
+  BVJ, having seen that: “I like it ok. Is there a way to have the actual tab
+  pop out and move with the mouse?” Built to look at in the folder's place
+  (bbd40a8f); undoing that commit brings the folder back. Past 5px the tab
+  itself lifts out of its row, gripped where it was pressed, and goes where the
+  pointer goes. Claude's calls: it grows by 8% and takes a float's surface,
+  edge, and shadow over 180 ms (Settled), at once for a reader who asks for
+  less motion; an open tab keeps the line under its name; its place in the row
+  stays, empty; over another pane the words “Move to left pane” are by the tab,
+  not in the pane's middle, where they covered it; a screen reader hears nothing
+  new. The line that shows where it would land is drawn over it, and the tab in
+  hand covers the names of the tabs under it. Other choices: the tabs sliding
+  apart to make room, as a browser's do, in place of the line; the tab flying to
+  its new place when it is let go; the folder; the fist alone. Cost: none left,
+  save for the first two. Recommendation: the tab itself. **Answered** (BVJ,
+  2026-12-03, offered the tab as built, the tab with the others sliding apart,
+  and the folder): “The tab itself.” As built, then, with the line.
 
 ## Questions answered before the run
 
