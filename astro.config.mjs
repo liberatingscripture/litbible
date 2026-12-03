@@ -8,6 +8,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { scanDraftChapters, scanDraftIntros } from './src/lib/draft-chapters.mjs';
 import { claudeDocsGuard, isClaudeDocPath } from './src/lib/claude-docs-guard.mjs';
+import { readAhead } from './src/lib/read-ahead.mjs';
 
 // Chapter slugs marked "indexed": false (in-progress drafts) are noindex'd,
 // so they must also stay out of the sitemap (src/lib/draft-chapters.mjs).
@@ -104,6 +105,9 @@ export default defineConfig({
     // Takes every CLAUDE.md, and the page Astro makes of src/pages/CLAUDE.md,
     // out of dist/ when the build ends.
     claudeDocsGuard(),
+    // Writes into /read the list of files a chapter's page needs, which /read
+    // fetches ahead.
+    readAhead(),
   ],
   vite: {
     cacheDir: path.join(os.tmpdir(), 'litbible-vite-cache'),

@@ -72,6 +72,25 @@
   chapter to another loads as before, and reduced motion opts nothing in.
   The three named parts are each on the page once: a name given twice
   cancels the transition.
+  **The page arrived at is whole when the fade begins** (BVJ, 2026-12-02: on
+  a first click “it just looked like it loaded various pieces”). A browser
+  draws a page as soon as its stylesheets are in, which on a first visit is
+  before it has read the text, so the books faded into an empty page. So
+  each of the two, reached from the other, waits before it is first drawn
+  until the browser has read its part: a chapter's text (`#read-on-data`
+  follows it) or the books (`#read-books`). `src/lib/read-hold.mjs` is the
+  script in their heads that says so (`rel="expect"`, `blocking="render"`);
+  a browser that can't wait (Safari) loads the page with no fade when the
+  part isn't read yet. **What came in after the drawing is there from it**:
+  Search (`src/lib/line-search.mjs`, one rule, run by a script in the page
+  and then by `place-line.js`) and /read's Continue row and the reader's
+  book (`src/lib/picker-first.mjs`, then `passage-picker.js`). And /read,
+  once it is idle, fetches the files a chapter needs
+  (`src/scripts/read-ahead.js`), Study's too where it runs beside the text,
+  none where the reader's device asks to save data; the build writes the
+  list into /read (`scripts/CLAUDE.md`, "Build Pipeline," step 10). **A
+  function written into a page stands alone**: it uses nothing but its
+  arguments and the browser's own names, and holds no comment.
 - **On a chapter's page the line follows the chapter being read**, since the
   page reads on into the chapters around it (`src/scripts/read-on.js`;
   `src/scripts/CLAUDE.md`, "Reading on through a book"). "Chapter 4 ▾,"

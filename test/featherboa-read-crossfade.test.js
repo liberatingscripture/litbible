@@ -4,6 +4,8 @@
 // the chapter cross over at Settled, while the header, the line, and a
 // phone's bottom bar hold still. src/scripts/read-crossfade.js keeps it to
 // /read and a chapter, both ways, so one chapter to another loads as before.
+// src/lib/read-hold.mjs has the page it arrives at wait for its text or its
+// books, so it crosses over to a whole page (BVJ, 2026-12-02).
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -12,6 +14,8 @@ import { declarations, scriptSources, styleSources } from "./helpers/featherboa-
 import { window } from "./helpers/browser-env.mjs";
 
 const { crossfades } = await import("../src/scripts/read-crossfade.js");
+const { CHAPTER_PATH, READ_PATH, holdScript } = await import("../src/lib/read-hold.mjs");
+const { BOOKS } = await import("../src/data/books.js");
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const CSS_FILE = "src/styles/read-crossfade.css";
@@ -105,4 +109,77 @@ test("as a chapter's page leaves, it skips the browser's transition unless it go
   assert.equal(leave("http://localhost/romans-8/"), false);
   assert.equal(leave(null), false);
   window.history.replaceState(null, "", "/");
+});
+
+/** Runs a page's hold as the page does, with nothing of its module: the links
+ *  it puts in the head, and whether it skips the transition as it is drawn. */
+function hold(script, referrer, { parsed = true, transition = true } = {}) {
+  const links = [];
+  let reveal = null;
+  const doc = {
+    referrer,
+    createElement: (tag) => ({ tag, setAttribute(name, value) { this[name] = value; } }),
+    head: { append: (link) => links.push(link) },
+    getElementById: (id) => (parsed ? { id } : null),
+  };
+  const win = {
+    location: { origin: "https://litbible.net" },
+    addEventListener: (type, listener) => {
+      if (type === "pagereveal") reveal = listener;
+    },
+  };
+  new Function("document", "window", script)(doc, win);
+  let skipped = false;
+  reveal?.({ viewTransition: transition ? { skipTransition: () => (skipped = true) } : null });
+  return { links: links.map(({ tag, rel, href, blocking }) => ({ tag, rel, href, blocking })), skipped };
+}
+
+test("a page the crossfade arrives at waits, before it is drawn, for its text or its books (BVJ, 2026-12-02)", () => {
+  const chapter = holdScript(READ_PATH, "read-on-data");
+  const books = holdScript(CHAPTER_PATH, "read-books");
+  const link = (id) => [{ tag: "link", rel: "expect", href: `#${id}`, blocking: "render" }];
+  for (const from of ["https://litbible.net/read/", "https://litbible.net/read", "https://litbible.net/read/#picker-john"]) {
+    assert.deepEqual(hold(chapter, from), { links: link("read-on-data"), skipped: false }, from);
+  }
+  for (const from of ["https://litbible.net/john-3/", "https://litbible.net/1corinthians-13"]) {
+    assert.deepEqual(hold(books, from), { links: link("read-books"), skipped: false }, from);
+  }
+  // From anywhere else a page draws as it is read.
+  const none = { links: [], skipped: false };
+  for (const from of ["", "https://litbible.net/", "https://litbible.net/john-4/", "https://litbible.net/read/john/", "https://example.com/read/"]) {
+    assert.deepEqual(hold(chapter, from, { parsed: false }), none, `a chapter from ${from || "nowhere"}`);
+  }
+  for (const from of ["", "https://litbible.net/read/", "https://litbible.net/john-intro/", "https://litbible.net/study/", "https://example.com/john-3/"]) {
+    assert.deepEqual(hold(books, from, { parsed: false }), none, `the books from ${from || "nowhere"}`);
+  }
+});
+
+test("a browser that can't wait, and hasn't read the part, loads the page with no fade rather than fade to an empty one", () => {
+  const chapter = holdScript(READ_PATH, "read-on-data");
+  const from = "https://litbible.net/read/";
+  assert.equal(hold(chapter, from, { parsed: false }).skipped, true);
+  assert.equal(hold(chapter, from, { parsed: true }).skipped, false);
+  assert.equal(hold(chapter, from, { parsed: false, transition: false }).skipped, false, "no transition, nothing to skip");
+});
+
+test("every chapter's address is one the books wait from, and no other page's is", () => {
+  for (const [book, count] of Object.entries(BOOKS)) {
+    for (let n = 1; n <= count; n++) {
+      assert.match(`/${book}-${n}/`, CHAPTER_PATH);
+      assert.match(`/${book}-${n}`, CHAPTER_PATH);
+    }
+    assert.doesNotMatch(`/${book}-intro/`, CHAPTER_PATH);
+  }
+  for (const path of ["/", "/read/", "/about/", "/whats-new/", "/release-notes/", "/articles/jesus-says-everybody-poops/"]) assert.doesNotMatch(path, CHAPTER_PATH);
+  for (const path of ["/read/john/", "/", "/john-3/"]) assert.doesNotMatch(path, READ_PATH);
+});
+
+test("the two pages carry the hold in their head, and end the part they name where it ends", () => {
+  const chapter = read("src/pages/[slug].astro");
+  const head = chapter.slice(chapter.indexOf('<Fragment slot="head">'), chapter.indexOf("</Fragment>"));
+  assert.ok(head.includes('{readsOn && <script is:inline set:html={holdScript(READ_PATH, "read-on-data")} />}'));
+  assert.ok(chapter.indexOf('id="read-on-data"') > chapter.indexOf("chapter-paragraphs"), "#read-on-data follows the text");
+  const readPage = read("src/pages/read.astro");
+  assert.ok(readPage.includes('<script slot="head" is:inline set:html={holdScript(CHAPTER_PATH, "read-books")} />'));
+  assert.match(readPage, /<div class="read-page" id="read-books">[\s\S]*?<PassagePicker full \/>\s*<\/div>/, "the books are whole when the box ends");
 });

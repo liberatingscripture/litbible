@@ -12,6 +12,7 @@ import { getCollection } from "astro:content";
 import { termLensFor } from "../lib/term-lens-data.mjs";
 import { scanDraftChapters } from "../lib/draft-chapters.mjs";
 import { isDraftIntro, navFor } from "../lib/chapter-nav-data.mjs";
+import { READ_PATH, holdScript } from "../lib/read-hold.mjs";
 import { goDeeperFor } from "../lib/go-deeper-data";
 import "../styles/reading-page.css";
 import "../styles/read-crossfade.css";
@@ -203,6 +204,11 @@ const moreBelow = readsOn && props.chapter < bookEnd;
   goDeeper={hasDeeper}
 >
   <Fragment slot="head">
+    {/* Reached from /read, the page waits to be drawn until its text is in,
+        so the crossfade opens a whole chapter (src/lib/read-hold.mjs). What
+        follows the text is #read-on-data. */}
+    {readsOn && <script is:inline set:html={holdScript(READ_PATH, "read-on-data")} />}
+
     {/* Citation meta — helps academic crawlers and AI systems attribute the text */}
     <meta name="citation_title" content={`${bookName} ${chapterNumberLabel} — Liberation and Inclusion Translation`} />
     <meta name="citation_author" content="Vélez Johnson, Brandon C." />

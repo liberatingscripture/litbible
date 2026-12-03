@@ -5,10 +5,12 @@
 //
 // It first fails a dist/ that publishes one of the repo's Claude docs (a
 // CLAUDE.md, a page made from one, or a sitemap entry for one), which the
-// build should have taken out (src/lib/claude-docs-guard.mjs).
+// build should have taken out (src/lib/claude-docs-guard.mjs), and one whose
+// /read doesn't list the files a chapter needs, or lists one that isn't there
+// (src/lib/read-ahead.mjs).
 //
 // Run AFTER `npm run build` (it needs dist/). Wired into CI as
-// `npm run check:links`. Exits 1 with a report on either failure.
+// `npm run check:links`. Exits 1 with a report on any of the three.
 //
 // Resolution mirrors Astro's directory build format:
 //   /            -> dist/index.html
@@ -24,6 +26,7 @@ import {
   findClaudeDocFiles,
   findClaudeDocSitemapUrls,
 } from "../src/lib/claude-docs-guard.mjs";
+import { readAheadProblem } from "../src/lib/read-ahead.mjs";
 
 const ROOT = process.cwd();
 const DIST = path.join(ROOT, "dist");
@@ -181,6 +184,12 @@ async function main() {
         "which astro.config.mjs should leave out:\n",
     );
     for (const entry of published) console.error(`    ✗ ${entry}`);
+    process.exit(1);
+  }
+
+  const ahead = await readAheadProblem(DIST);
+  if (ahead) {
+    console.error(`\ncheck-links: ${ahead}`);
     process.exit(1);
   }
 

@@ -29,6 +29,14 @@
                      #   picker's books and what its field offers:
                      #   readTyping, pickerBooks, draftNote;
                      #   src/components/CLAUDE.md, "The passage picker"),
+                     #   read-hold.mjs, line-search.mjs, and
+                     #   picker-first.mjs (scripts written into a page,
+                     #   which run before it is first drawn: the wait for
+                     #   the part the crossfade arrives at, Search's place
+                     #   on the line, and /read's Continue row and book)
+                     #   with read-ahead.mjs (the list of the files a
+                     #   chapter needs, for astro.config.mjs and
+                     #   check:links), all in `src/layouts/CLAUDE.md`,
                      #   fetchPodcastEpisodes.ts +
                      #   podcast-feed-core.ts (shell/core split: the shell holds
                      #   the two imports Node can't resolve — the JSON overrides

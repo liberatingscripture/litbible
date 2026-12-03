@@ -10,6 +10,7 @@ import PrintCredit from "../components/PrintCredit.astro";
 import PhoneBar from "../components/PhoneBar.astro";
 import { bookKeyToLabel } from "../data/books.js";
 import { printPassage } from "../lib/print-head.mjs";
+import { placeFirstScript } from "../lib/line-search.mjs";
 
 const {
   title = "Liberation and Inclusion Translation",
@@ -279,6 +280,11 @@ const deskSurface = pagefindType === "scripture" ? "chapter" : pagefindType === 
           }
         </slot>
       </div>
+
+      {/* Search over the column's right edge from the first drawing: the line
+          and this column's place are known here, before the text is read
+          (place-line.js keeps it there; BVJ, 2026-12-02, Q291). */}
+      {isScriptureLike && <script is:inline set:html={placeFirstScript(".scripture-main")} />}
 
       <slot />
 

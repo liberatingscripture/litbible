@@ -156,6 +156,12 @@ silence is its failure mode.
     `src/lib/claude-docs-guard.mjs`, held by
     `test/claude-docs-guard.test.js`. The dev server is left alone, since
     nothing it serves is published.
+    Then `readAhead()` (`src/lib/read-ahead.mjs`) writes into /read's page
+    the list of files a chapter's page needs, by their built names, which
+    /read fetches ahead (`src/layouts/CLAUDE.md`). It follows the scripts'
+    imports from `john-1`, and Study's by the names `first-stage` and
+    `shell`. A build that can't make the list warns and goes on, /read
+    fetching nothing ahead, and `check:links` fails it.
 11. `pagefind --site dist` — indexes glossary + article + book-intro pages
    into `dist/pagefind/` (scripture chapter pages are deliberately not
    Pagefind-indexed; see `src/scripts/CLAUDE.md`, "Search").

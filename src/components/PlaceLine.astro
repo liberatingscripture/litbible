@@ -58,6 +58,7 @@ import SearchBar from "./SearchBar.astro";
 import { bookKeyToLabel } from "../data/books.js";
 import { navFor } from "../lib/chapter-nav-data.mjs";
 import { placeBy } from "../lib/places.mjs";
+import { placeFirstScript } from "../lib/line-search.mjs";
 
 const { where, reading } = Astro.props;
 const place = where.place ? placeBy(where.place) : null;
@@ -147,7 +148,13 @@ const Trail = where.list ? "div" : "p";
         </button>
       </div>
     </div>
-    {!passage && <div class="place-line__column" aria-hidden="true"></div>}
+    {!passage && (
+      <>
+        <div class="place-line__column" aria-hidden="true"></div>
+        {/* Before the page is first drawn (place-line.js keeps it there). */}
+        <script is:inline set:html={placeFirstScript(".place-line__column")} />
+      </>
+    )}
   </div>
 ) : where.place === "learn" && where.row === "glossary" ? (
   <GlossaryLine />

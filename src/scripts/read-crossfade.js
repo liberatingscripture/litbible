@@ -8,9 +8,10 @@
 // leaves (`pageswap`, which says where the page is going where the browser
 // knows its navigation history). From a chapter, a destination the browser
 // doesn't name loads as before; from /read the only other page that takes
-// part is a chapter. Nothing is kept between pages.
+// part is a chapter. Nothing is kept between pages. That the page arriving
+// is whole when the crossfade begins is src/lib/read-hold.mjs's.
 
-const READ = /^\/read\/?$/;
+import { READ_PATH as READ } from "../lib/read-hold.mjs";
 
 /**
  * Whether leaving `from` (the page's path) for `to` (an address, or null

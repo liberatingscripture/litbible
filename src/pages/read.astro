@@ -25,6 +25,7 @@ import Layout from "../layouts/Layout.astro";
 import PassagePicker from "../components/PassagePicker.astro";
 import PhoneBar from "../components/PhoneBar.astro";
 import { placeOf } from "../lib/places.mjs";
+import { CHAPTER_PATH, holdScript } from "../lib/read-hold.mjs";
 import "../styles/pages/read.css";
 import "../styles/read-crossfade.css";
 
@@ -49,6 +50,10 @@ const name = placeOf(Astro.url.pathname).name ?? "Scripture";
     set:html={`try{var h=location.hash;if(h==="#license"||h==="#license-terms"||h==="#sblgnt-disclaimer")location.replace("/license/"+h)}catch(_){}`}
   />
 
+  {/* Reached from a chapter, the page waits to be drawn until the books are
+      in, so the crossfade opens them whole (src/lib/read-hold.mjs). */}
+  <script slot="head" is:inline set:html={holdScript(CHAPTER_PATH, "read-books")} />
+
   {/* A chapter, an introduction, or Continue reading is fetched as soon as
       a reader shows intent (hover, or pointer-down on touch), so it opens
       where the grid was without a wait: prefetch, never prerender, for
@@ -70,16 +75,22 @@ const name = placeOf(Astro.url.pathname).name ?? "Scripture";
     }
   </script>
 
-  <div class="read-page">
+  <div class="read-page" id="read-books">
     <h1 class="sr-only">{name}</h1>
     <PassagePicker full />
   </div>
 
   <PhoneBar />
 
+  {/* What a chapter's page needs that this one doesn't, fetched once this
+      one is drawn and idle (src/scripts/read-ahead.js), so a chapter picked
+      opens whole. The build fills the list in (src/lib/read-ahead.mjs). */}
+  <script is:inline type="application/json" id="read-ahead">null</script>
+
   <script>
     import "../scripts/place-line.js";
     // The crossfade with a chapter, and no other page (Q291).
     import "../scripts/read-crossfade.js";
+    import "../scripts/read-ahead.js";
   </script>
 </Layout>

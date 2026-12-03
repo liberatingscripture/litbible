@@ -29,12 +29,15 @@
 // is the page's own column there; and on /read, how far Study will move a
 // chapter's column for it. Where Search would meet the passage and ‹ › or the
 // commands left at the line's right, it stays with those commands, as it
-// does without JavaScript (header.css).
+// does without JavaScript (header.css). **A script in the page has already
+// placed it when this runs**, by the same rule (src/lib/line-search.mjs), so
+// it stands there from the page's first drawing (BVJ, 2026-12-02, Q291).
 //
 // It also gives the line's icon-only controls (‹ › and ×) the shared
 // tooltip. It runs once as the page loads; test/featherboa-picker.test.js
 // calls start() with its own page.
 
+import { columnEnd, placeSearchAt } from "../lib/line-search.mjs";
 import { asButton } from "./link-button.js";
 import { setTip } from "./tip.js";
 
@@ -45,8 +48,6 @@ const COLUMN = ".scripture-main, .place-line__column";
 const CHAPTER = ".scripture-layout--scripture .scripture-main";
 /** /read's, where a chapter's would be (header.css). */
 const PICKED = ".place-line__column";
-/** The room Search keeps from the passage and ‹ ›, and from the commands: the line's gap. */
-const GAP = 12;
 /**
  * Who says the column may have moved without changing size: the Notebook's
  * move (margin.js), which Search follows, and a drag starting or the widths
@@ -139,11 +140,7 @@ export function start({ doc = globalThis.document, win = globalThis.window } = {
    * rules.
    */
   function homeEnd() {
-    if (picked ? !rules : !dragged()) {
-      const col = column.getBoundingClientRect();
-      const style = win.getComputedStyle(column);
-      return col.width ? col.right - px(style.paddingRight) - px(style.borderRightWidth) : null;
-    }
+    if (picked ? !rules : !dragged()) return columnEnd(column, win);
     if (!rules) return null;
     const { EDGE, FIRST_PAINT, GAP, firstPaint, openingColumn } = rules;
     const face = root.getAttribute("data-font") || "";
@@ -166,21 +163,8 @@ export function start({ doc = globalThis.document, win = globalThis.window } = {
   function placeSearch() {
     if (!column || isOpen()) return;
     const end = homeEnd();
-    if (end == null) {
-      line.removeAttribute("data-search-at");
-      return;
-    }
-    line.setAttribute("data-search-at", "");
-    const box = line.getBoundingClientRect();
-    const own = win.getComputedStyle(search);
-    // The word's end inside the button over the text's right edge.
-    const width = search.offsetWidth;
-    const left = Math.round(end - box.left + px(own.paddingRight) + px(own.borderRightWidth) - width);
-    line.style.setProperty("--line-search-x", `${left}px`);
-    const after = lead ? lead.getBoundingClientRect().right - box.left + GAP : 0;
-    const rest = [...search.parentElement.children].filter((el) => el !== search && el.getClientRects().length > 0);
-    const before = rest.length ? Math.min(...rest.map((el) => el.getBoundingClientRect().left)) - box.left - GAP : box.width;
-    if (!width || left < after || left + width > before) line.removeAttribute("data-search-at");
+    if (end == null) line.removeAttribute("data-search-at");
+    else placeSearchAt(line, search, end, win);
   }
 
   let queued = false;

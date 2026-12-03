@@ -20,6 +20,8 @@ import { BOOKS, BOOK_ORDER } from "../src/data/books.js";
 const { FIELD_HINT, IN_PROGRESS, draftNote, pickerBooks, readTyping, searchHref } = await import("../src/lib/passage-picker.mjs");
 const { OPEN_EVENT, start, stepIndex } = await import("../src/scripts/passage-picker.js");
 const { start: startLine } = await import("../src/scripts/place-line.js");
+const { lastReadScript } = await import("../src/lib/picker-first.mjs");
+const { placeFirstScript } = await import("../src/lib/line-search.mjs");
 await import("../src/scripts/keyboard-shortcuts.js");
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
@@ -241,6 +243,10 @@ function readPage(url = "http://localhost/read/") {
     <header class="site-header site-header--reading"><nav class="site-nav"><a class="kit-row" id="header-read" href="/read/" aria-current="page">Scripture</a></nav><a class="kit-btn kit-btn--plain site-header__picker" id="row-name" href="/read/" data-picker-open="chapters">Scripture</a></header>
     <main id="main-content"><div class="read-page"><h1 class="sr-only">Scripture</h1>${picker({ full: true })}</div></main>`;
 }
+
+/** Runs a script written into a page as the page does, with nothing of the
+ *  module it came from. */
+const runInPage = (script) => new Function("document", "window", script)(document, window);
 
 const $ = (selector) => document.querySelector(selector);
 const dialog = () => $("[data-picker-dialog]");
@@ -768,6 +774,54 @@ test("/read is the picker at full size: the book its address names, else the rea
   assert.equal(shown(), "matthew");
 });
 
+test("until its script runs, /read shows what the script will: Continue, and the reader's own book (BVJ, 2026-12-02, Q291)", () => {
+  const kept = (record) => localStorage.setItem("lit_last_read", typeof record === "string" ? record : JSON.stringify(record));
+  const row = () => {
+    const cont = $("[data-picker-continue]");
+    return cont.hidden ? null : [cont.getAttribute("href"), cont.textContent.replace(/\s+/g, " ").trim()];
+  };
+  const romans = { v: 1, book: "romans", chapter: 8, verse: 28, view: "study", t: 1 };
+  for (const [record, href, label] of [
+    [romans, "/romans-8/#v28", "Continue: Romans 8"],
+    [{ ...romans, verse: null }, "/romans-8/", "Continue: Romans 8"],
+    [{ ...romans, book: "1corinthians", chapter: 13, view: "read" }, "/1corinthians-13/#v28", "Continue: 1 Corinthians 13"],
+    // None of these is a place (last-read.js), so nothing is offered.
+    [{ ...romans, v: 2 }],
+    [{ ...romans, book: "constructor" }],
+    [{ ...romans, book: 'a"]' }],
+    [{ ...romans, chapter: 17 }],
+    [{ ...romans, chapter: "8" }],
+    [{ ...romans, verse: 0 }],
+    [{ ...romans, view: "desk" }],
+    ["{"],
+    ["null"],
+  ]) {
+    localStorage.clear();
+    kept(record);
+    readPage();
+    runInPage(lastReadScript());
+    const first = row();
+    const book = shown() ?? null;
+    assert.deepEqual(first, href ? [href, label] : null, JSON.stringify(record));
+    assert.equal(book, href ? record.book : null);
+    begin();
+    assert.deepEqual(row(), first, "the script says the same");
+    assert.equal(shown(), book ?? "matthew");
+    assert.equal(document.querySelectorAll("[data-picker-section][data-shown]").length, 1, "one book's chapters");
+    stop();
+  }
+  // An address that names a book shows that one, with no Continue.
+  localStorage.clear();
+  kept(romans);
+  readPage("http://localhost/read/#picker-mark");
+  runInPage(lastReadScript());
+  assert.equal(row(), null);
+  assert.equal(shown(), undefined, "the stylesheet shows the one the address names");
+  // In /read's page, after the books and chapters, and in no dialog's.
+  assert.ok(pickerSource.includes("{full && <script is:inline set:html={lastReadScript()} />}"));
+  assert.ok(pickerSource.indexOf("lastReadScript()}") > pickerSource.indexOf("data-picker-section"));
+});
+
 test("on /read, the phone row's “Scripture” and G come to the field, the header's is only a link, and typing goes as in the panel (BVJ, Q169; FP-16)", () => {
   readPage();
   begin();
@@ -968,6 +1022,45 @@ test("Search stands over the text's right edge, and follows Study's move for the
   document.dispatchEvent(new CustomEvent("desk:column-moved"));
   await settle();
   assert.equal(searchOver(), false);
+});
+
+test("Search is placed as the page is read, where the script will keep it, so it doesn't jump (BVJ, 2026-12-02, Q291)", () => {
+  const root = document.documentElement;
+  const { setColumn } = columnPage();
+  setColumn(89, 692);
+  runInPage(placeFirstScript(".scripture-main"));
+  assert.equal(searchOver(), true);
+  const first = searchX();
+  assert.equal(first, `${765 + 8 - 90}px`);
+  stop = startLine({ doc: document, win: window });
+  assert.equal(searchX(), first, "the script leaves it there");
+  stop();
+  // No room, or no column drawn (a phone): it stays with the commands.
+  for (const [left, width] of [[0, 380], [0, 0]]) {
+    const page = columnPage();
+    page.setColumn(left, width);
+    runInPage(placeFirstScript(".scripture-main"));
+    assert.equal(searchOver(), false);
+  }
+  // Widths the reader dragged wait for Study's rules.
+  try {
+    const page = columnPage();
+    page.setColumn(89, 692);
+    root.setAttribute("data-desk-widths", "");
+    runInPage(placeFirstScript(".scripture-main"));
+    assert.equal(searchOver(), false);
+  } finally {
+    root.removeAttribute("data-desk-widths");
+  }
+  // A page with no line (or no Search) is left alone.
+  resetDom();
+  assert.doesNotThrow(() => runInPage(placeFirstScript(".scripture-main")));
+  // In a chapter's and an introduction's page before the text, and on /read
+  // after the line's own column; never in another page's.
+  const layout = read("src/layouts/ScriptureLayout.astro");
+  assert.ok(layout.includes('{isScriptureLike && <script is:inline set:html={placeFirstScript(".scripture-main")} />}'));
+  assert.ok(layout.indexOf("placeFirstScript(\".scripture-main\")") > layout.indexOf('class="scripture-main'));
+  assert.ok(readingLine.includes('<script is:inline set:html={placeFirstScript(".place-line__column")} />'));
 });
 
 test("dragging the panes' lines never moves Search: it keeps the column the page opens at (BVJ, 2026-11-29)", async () => {
@@ -1212,7 +1305,11 @@ test("Layout draws the line on a chapter and the picker's dialog on every page b
     /<\/dialog>\s*\)\}\s*<script>\s*import "\.\.\/scripts\/passage-picker\.js";\s*<\/script>/,
     "the script, outside the template, on every page with a picker",
   );
-  assert.doesNotMatch(pickerSource, /<script\b/, "inside the template no script would run");
+  assert.deepEqual(
+    pickerSource.match(/.*<script\b.*/g).map((line) => line.trim()),
+    ["{full && <script is:inline set:html={lastReadScript()} />}"],
+    "inside the template no script would run: /read's alone, whose picker is the page",
+  );
   assert.match(scriptureLayout, /readingLine=\{readingLine\}/);
   for (const file of ["src/layouts/Layout.astro", "src/layouts/ScriptureLayout.astro", "src/layouts/SearchLayout.astro", "src/pages/read.astro", "src/components/SiteHeader.astro"]) {
     assert.doesNotMatch(read(file), /import ReadMenu/, `${file}: today's Go to passage is gone (FP-01)`);
@@ -1306,7 +1403,7 @@ test("/read is the Read page with the books: a chapter's frame, and the picker a
   // The line: "Read ▾ / Scripture," Search, and ‹ › unavailable; the
   // Notebook and Study wait for a passage, and Search holds a chapter's
   // column and the room of Study's way in, both unseen (Q289).
-  assert.match(readingLine, /\{!passage && <div class="place-line__column" aria-hidden="true"><\/div>\}/);
+  assert.match(readingLine, /\{!passage && \(\s*<>\s*<div class="place-line__column" aria-hidden="true"><\/div>/);
   assert.match(readingLine, /\{!passage && <span class="kit-btn kit-btn--plain place-line__study place-line__study--room" aria-hidden="true">Study Matthew 1<\/span>\}/);
   assert.match(headerCss, /\.place-line__study--room \{\s*visibility: hidden;\s*\}/);
   assert.ok(placeLine.includes("const passage = Boolean(reading) && !reading.books;"));
@@ -1324,7 +1421,7 @@ test("the panel opens at Quick speed and the phone's sheet at Large, rising near
   assert.match(pickerCss, /\.picker:not\(\[data-picker-ready\]\) \.picker__section:target,/, "without JavaScript, /read shows the book its address names");
   assert.match(
     pickerCss,
-    /\.picker:not\(\[data-picker-ready\]\):not\(:has\(\.picker__section:target\)\) \.picker__section:first-of-type,/,
+    /\.picker:not\(\[data-picker-ready\]\):not\(:has\(\.picker__section:is\(:target, \[data-shown\]\)\)\) \.picker__section:first-of-type,/,
     "else Matthew's, the first section: “Books,” the way back from the chapters, is the box's first child, so :first-child showed none",
   );
   assert.ok(pickerSource.indexOf("data-picker-back") < pickerSource.indexOf("<section class=\"picker__section\""), "the way back comes first");

@@ -16,7 +16,9 @@ From the root's project tree.
                      #   through the New Testament, as a second host),
                      #   and read-view-redirect, Read View's old addresses;
                      #   read-crossfade, which keeps the crossfade between
-                     #   /read and a chapter to those two (Q291;
+                     #   /read and a chapter to those two, and
+                     #   read-ahead, by which /read fetches a chapter's
+                     #   files while it is idle (Q291;
                      #   `src/layouts/CLAUDE.md`);
                      #   search-core + searchbar + search — see "Search" below;
                      #   lit-panel, the one floating panel every reader tool

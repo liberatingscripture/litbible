@@ -27,6 +27,7 @@
 import Icon from "./Icon.astro";
 import { scanDraftChapters, scanDraftIntros } from "../lib/draft-chapters.mjs";
 import { FIELD_HINT, IN_PROGRESS, pickerBooks } from "../lib/passage-picker.mjs";
+import { lastReadScript } from "../lib/picker-first.mjs";
 import "../styles/picker.css";
 
 interface Props {
@@ -144,4 +145,7 @@ const bookHref = (key: string) => (full ? `#picker-${key}` : `/read/#picker-${ke
   </div>
 
   <a class="kit-row picker__foot" href="/release-notes/">Release Notes</a>
+
+  {/* "Continue" and the reader's own book from the page's first drawing. */}
+  {full && <script is:inline set:html={lastReadScript()} />}
 </div>
