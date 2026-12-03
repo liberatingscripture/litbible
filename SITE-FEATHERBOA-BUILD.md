@@ -6652,8 +6652,9 @@ with its last commit when done; never delete a line.
   “Study in Sunshine” is scrapped (E256). The line's book and chapter are one
   button, with one caret (Q453), 0b4b8f4e. The Greek card lists no footnotes
   (Q454), 4f2e530b. The pane counts' icons (Q455), 5eb5cfae. An empty pane
-  has no row (Q456), fe2d55a5. Its record in
-  00bc9ea8 and after; queue Q419 to Q456
+  has no row (Q456), fe2d55a5. Study's tabs drag into a new order (Q457),
+  6a0c008d, merged as #776 (BVJ, 2026-12-03: “Yes, merge it”). Its record in
+  00bc9ea8 and after; queue Q419 to Q457
 
 **Baselines** (Phase 0), from a build of `main` at `18166ff7`, gzip at
 level 9, a page counting its HTML, its stylesheets, and the scripts it loads
