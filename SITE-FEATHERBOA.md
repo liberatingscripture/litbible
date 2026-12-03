@@ -197,8 +197,8 @@ then puts boxes in the box, so it takes the boxes away. BVJ took it
   the words are too long to fit, and is whole at the end: in notes, menus,
   cards, sheets, and windows, in all of Study too. A row of tabs that
   scrolls sideways on a phone fades at an end that is cut off. Text fields,
-  whole columns and panes, and wide things that scroll sideways are as they
-  were until BVJ says (queue Q419 to Q421).
+  whole columns and panes, and wide things that scroll sideways have none
+  (Q419 to Q421; BVJ, 2026-12-02: “yes,” as recommended).
 - **What opens stays on the screen and off the header** (BVJ, 2026-12-02,
   of the bookmark's window, which grew past the window's foot as a label was
   added: “It shouldn't be able to move or expand itself off the screen. I
@@ -445,7 +445,7 @@ the reading page, and the Study Desk, in place of rules repeated in
   and checked: the Display tray's Line spacing and Theme, a collection's
   order, the Greek's Dictionary, and a phone's "What to share." "Panes 1 2
   3" keeps the underline, since an outline as tall as the title row would
-  meet its line (queue Q422). The glossary's "Order by" is the outlined row
+  meet its line (Q422, approved 2026-12-02). The glossary's "Order by" is the outlined row
   since it stands in the page's rail too (Q305; "The rails").
 
 ### A link that stands alone
@@ -1440,7 +1440,7 @@ line over the tabs. It was the seventh tab, beside kinds of result, and it
 isn't one: choosing it changes what is searched, what the field takes, its
 placeholder, and what stands beside it, and "one query never gets both
 English and Greek results" (BVJ, 2026-10-13). Built as Claude recommended,
-for BVJ's look (queue Q425). It amends "One row of tabs" above, Q76 and
+and approved (Q425; BVJ, 2026-12-02: “yes”). It amends "One row of tabs" above, Q76 and
 Q77 (the tab drawn last, and the other tabs drawn unavailable on a Greek
 query), and "Searching the Greek" (the tab a word's card opened on).
 
@@ -2059,11 +2059,18 @@ and what follows holds for the panes, which are now the Scripture place.
   tabs into the last pane still open; a new pane opens empty, showing
   the list.
 - **Following stays**: Notes (on "This chapter"), This verse, Footnotes, and
-  Greek follow the LIT tab the reader last moved in, unless pinned. **With two
-  LIT tabs or more, the reader can make one the lead**, and the others follow
-  that one whichever LIT tab they use (BVJ, 2026-12-02: “It needs a way for the
-  user to designate a primary one,” then “What if the primary button says
-  ‘Lead’ instead and uses the footprints? Let's try that”; Q198, a try).
+  Greek follow the LIT, unless pinned. **With two LIT tabs or more, one
+  leads**, and the others follow that one whichever LIT tab the reader uses
+  (BVJ, 2026-12-02, Q198: “It needs a way for the user to designate a primary
+  one,” then “What if the primary button says ‘Lead’ instead and uses the
+  footprints? Let's try that”). **The one that was there first leads to begin
+  with; “Lead” on another switches to it; “Lead” on the one that leads turns
+  following off** (BVJ, later that day: “one is on by default when a second LIT
+  pane is added (the one that was already there), and if a user presses it on
+  the other, it switches, but if the user presses it on the one that's already
+  on, it turns following off completely until they turn one on again”). So
+  they no longer follow the LIT tab last used. The look of the button, and of
+  its mark on the tab, is open: “It just feels busy or crowded visually.”
 - **Widths still drag** (BVJ: “keep the adjustable column widths”). Each
   line between panes has its menu of steps and its own reset, as on the
   reading page (E189), and each pane count remembers its own widths, so
@@ -2219,7 +2226,7 @@ does, since a link would “unexpectedly navigate away from the Read page”:
   fulfill the request”). Taking out and removing are one undoable change each.
 - **The same look** in the Notebook tab, This verse, the Notebook's place,
   and a collection's rows; plain chips on paper and in the Trash. What the
-  build settled for itself is in the queue (Q426 to Q428).
+  build settled for itself is in the queue (Q426 to Q428, approved 2026-12-02).
 
 ### Select, then act
 
@@ -2236,7 +2243,8 @@ does, since a link would “unexpectedly navigate away from the Read page”:
 
 - **Choosing a note takes the LIT tab the reader last read in to its
   verse**: one click from “what did I write?” to “what does it say?” (the
-  proposal's words). It is not a pane inside the list. The record added
+  proposal's words). With two LIT tabs or more it takes the one that leads
+  (Q198; Claude's reading). It is not a pane inside the list. The record added
   “with the note in the margin,” which BVJ dropped (2026-12-01, Q217:
   “keep as is”): a LIT tab draws nothing beside its text, and the note is in
   the list the reader chose it from.
@@ -3505,9 +3513,8 @@ a section above, this one holds.
   space, and the measure"). Its served file has no old-style figures, so
   one that has them is cut (above).
 - **What BVJ has still to say** (the queue, whose entries say each): how
-  “Lead” (Q198) and the crossfade (Q291) look, both tries; and what is
-  unanswered of Q419 to Q449, the build's choices since Checkpoint B.
-  Checkpoint B
+  “Lead” (Q198) and the crossfade (Q291) look, both tries; and Q450, four
+  words of /privacy. Checkpoint B and BVJ's answers of 2026-12-02
   closed the rest, the phone banner's button (Q181), Extra large in
   OpenDyslexic (Q146), the account button's tooltip (Q28), and Home's
   opening (Q162) among them.
