@@ -477,7 +477,7 @@ export const DESK_TOUR_STEPS = [
     title: "Your panes",
     body: {
       default:
-        "Each pane is a row of tabs, and each tab shows one thing: the LIT, the Greek, your notes, and more. More, at the end of a row, opens something else in the pane or moves the tab there; drag a tab onto another pane to move it, and × closes it. For the tour, Study shows the panes a new reader starts with, and yours come back at the end.",
+        "Each pane is a row of tabs, and each tab shows one thing: the LIT, the Greek, your notes, and more. More, at the end of a row, opens something else in the pane or moves the tab there; drag a tab along its row or onto another pane to move it, and × closes it. For the tour, Study shows the panes a new reader starts with, and yours come back at the end.",
     },
   },
   {

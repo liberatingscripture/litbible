@@ -66,8 +66,10 @@
 // - **Each pane is one row of tabs** (study-tabs.js). More opens something in
 //   the pane, moves the tab, and on a tab that follows holds the "Follow
 //   reading" switch; × closes; tabs that don't fit fold away. Dragging a tab
-//   onto another pane moves it there (pane-move.js), and the pane it lands in
-//   becomes the working one.
+//   along its row, or a step in More, changes its place there and nothing
+//   else (Q457); onto another pane, at its row's end or between its tabs, it
+//   moves there (pane-move.js), and the pane it lands in becomes the working
+//   one.
 // - **The lines between the panes** drag, step, and reset (pane-lines.js over
 //   `wireLine`, E189), and each count keeps its own widths.
 // - **Opening a thing** (a passage from Search or Notes, a Greek word, `/`)
@@ -115,6 +117,7 @@ import {
   countsFor,
   dragLine,
   drawnPanes,
+  dropTab,
   findTab,
   followedPassage,
   followingOff,
@@ -141,6 +144,7 @@ import {
   placeAddress,
   readingPassage,
   readState,
+  reorderTab,
   resetLine,
   samePlace,
   searchFromHeader,
@@ -494,6 +498,9 @@ async function start() {
   const panesBox = el("div", "desk-ws__panes");
   const drop = el("div", "desk-ws__drop");
   drop.hidden = true;
+  // Between two tabs of a row, where a dragged one would land (Q457).
+  const placeLine = el("div", "desk-ws__place");
+  placeLine.hidden = true;
   // Beside the pointer while a dragged tab is over nothing it could land on
   // (its own pane, a line), so a missed drop isn't silent (E25, 9).
   const miss = el("div", "desk-ws__miss");
@@ -693,6 +700,7 @@ async function start() {
         step: (id, dir) => stepIt(id, dir),
         open: (kind, anchor) => openHere(uis.indexOf(ui), kind, anchor),
         move: (id, name) => moveIt(id, name),
+        shift: (id, by) => shiftIt(id, by),
         follow: (id, on) => followIt(id, on),
         drag: (e, id) => dragIt(e, id, uis.indexOf(ui)),
         more: (id) => moreLines(id),
@@ -864,7 +872,7 @@ async function start() {
 
   /** The panes and the lines between them, in order, moving nothing already in its place (a move would lose a pane's scrolling). */
   function arrange(wanted) {
-    const want = [...wanted, drop, miss];
+    const want = [...wanted, drop, placeLine, miss];
     want.forEach((node, i) => {
       const at = panesBox.children[i];
       if (at !== node) panesBox.insertBefore(node, at ?? null);
@@ -1327,6 +1335,24 @@ async function start() {
     uis[drawnPaneOf(id)]?.focusTab(id);
   }
 
+  /** A tab's place in the row it is drawn in, counted from one: `{ place, of }`. */
+  function placeOf(id) {
+    const tabs = drawn.panes[drawnPaneOf(id)]?.tabs ?? [];
+    return { place: tabs.findIndex((t) => t.id === id) + 1, of: tabs.length };
+  }
+
+  /** More's "Move one place left" and "right" (Q457): along the row the tab is in, which is all that changes. */
+  function shiftIt(id, by) {
+    const tab = findTab(cur(), id)?.tab;
+    const from = drawn.panes[drawnPaneOf(id)]?.from;
+    if (!tab || !from) return;
+    const next = reorderTab(state, here(), id, Math.max(0, placeOf(id).place - 1 + by), from);
+    if (next === state) return;
+    commit(next);
+    const { place: at, of } = placeOf(id);
+    announce(`${tabName(tab)} moved to place ${at} of ${of}.`);
+  }
+
   /** The "Follow reading" switch (CT-12): off pins the tab to the passage it shows; on, it follows again. */
   function followIt(id, on) {
     const tab = findTab(cur(), id)?.tab;
@@ -1343,16 +1369,26 @@ async function start() {
     announce(on ? `The other tabs follow ${tabName(tab)}.` : "The other tabs stay where they are.");
   }
 
-  /** Dragging a tab onto another pane (SD-32, SD-61; pane-move.js). */
+  /** Dragging a tab along its row (Q457), or onto another pane or between its tabs (SD-32, SD-61; pane-move.js). */
   function dragIt(e, id, j) {
     const n = drawn.panes.length;
     const tab = findTab(cur(), id)?.tab;
-    if (n < 2 || !tab) return;
+    const along = (uis[j]?.row.querySelectorAll(".desk-tabrow__tab:not([hidden])").length ?? 0) > 1;
+    if (!tab || (n < 2 && !along)) return;
     const paneWords = paneNames(n);
+    const ways = [...(along ? ["along this row"] : []), ...(n > 1 ? ["on another pane"] : [])];
     startTabMove(e, id, {
-      panesBox, from: j, drop, miss, name: tabName(tab),
+      panesBox, from: j, line: placeLine, drop, miss, name: tabName(tab),
+      missed: `Drop ${ways.join(" or ")} to move this tab`,
       paneName: (k) => `${paneWords[k]} pane`,
-      move: (tabId, k) => commit(moveTab(state, here(), tabId, drawn.panes[k]?.from.at(-1) ?? k)),
+      move: (tabId, k, where) => {
+        const from = drawn.panes[k]?.from;
+        if (!from) return null;
+        const next = where ? dropTab(state, here(), tabId, { from, ...where }) : moveTab(state, here(), tabId, from.at(-1));
+        if (next === state) return null;
+        commit(next);
+        return placeOf(tabId);
+      },
       announce,
     });
   }

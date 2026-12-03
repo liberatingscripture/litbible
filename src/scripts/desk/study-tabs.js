@@ -18,8 +18,9 @@
 //   always shown (`foldTabs`, desk-study.mjs).
 // - **More** holds "Open in this pane" and its list (grouped: Scripture,
 //   Yours, and Search on its own line), "Move this tab to" Left, Middle, or
-//   Right (the keyboard's way to move a tab; dragging is pane-move.js),
-//   "Column widths…" (the steps of the line beside the pane, where there is
+//   Right, "Place in row: 2 of 4" with a step left and a step right, where the
+//   row has another tab (the two are the way to move a tab without dragging;
+//   dragging is pane-move.js; Q457), "Column widths…" (the steps of the line beside the pane, where there is
 //   one: nothing at rest says a width can be set; Q436), what the open tab
 //   adds (`on.more`: the LIT tab's View switches, "Open on its page," and
 //   Print…, Q216), the "Follow reading" switch on a tab that follows, and
@@ -70,7 +71,9 @@ const MEASURE = {
  * and as its description. A switch's `checked` may be a function, read again
  * by the menu's `refresh`; so may a `radio` line's, one of a set of choices
  * (the paper, a sheet's text size: sheets/sheet-row.js), drawn on as the
- * kit's rows are. Its right edge is under its button's (More ends a row), or
+ * kit's rows are; and so may a group's `heading` and a line's `disabled`, for a
+ * line that keeps its menu open, whose `hint` then shows only while it can't
+ * be used. Its right edge is under its button's (More ends a row), or
  * with `align: "start"` its left edge (Study's sidebar, sidebar.js, whose
  * New… and Help open one).
  */
@@ -80,13 +83,15 @@ export function floatMenu({ button, label, className = "", lines, sub = false, o
   menu.setAttribute("aria-label", label);
   menu.id = `deskTabMenu${++count}`;
   const items = [];
-  const toggles = []; // each switch and choice, and how it reads whether it is on
+  const live = []; // what each line that may change while the menu is open reads again
+  const read = (v) => (typeof v === "function" ? v() : v);
   for (const line of lines) {
     if (line.heading) {
       // A group's name: words, not a choice (the arrows pass over it).
       const group = make("div", "desk-tabmenu__group");
       group.setAttribute("role", "group");
-      const h = make("div", "desk-tabmenu__heading", line.heading);
+      const h = make("div", "desk-tabmenu__heading", read(line.heading));
+      if (typeof line.heading === "function") live.push(() => { h.textContent = line.heading(); });
       h.id = `${menu.id}-g${items.length}`;
       h.setAttribute("aria-hidden", "true");
       group.setAttribute("aria-labelledby", h.id);
@@ -111,10 +116,10 @@ export function floatMenu({ button, label, className = "", lines, sub = false, o
     } else b.type = "button";
     b.tabIndex = -1;
     b.setAttribute("role", line.toggle ? "menuitemcheckbox" : line.radio ? "menuitemradio" : "menuitem");
-    const checked = () => Boolean(typeof line.checked === "function" ? line.checked() : line.checked);
     if (line.toggle || line.radio) {
-      b.setAttribute("aria-checked", String(checked()));
-      toggles.push({ b, checked });
+      const say = () => b.setAttribute("aria-checked", String(Boolean(read(line.checked))));
+      say();
+      live.push(say);
     }
     b.append(make("span", "desk-tabmenu__label", line.label));
     // The new-tab mark is kit.css's; a screen reader hears it in words.
@@ -127,7 +132,21 @@ export function floatMenu({ button, label, className = "", lines, sub = false, o
       b.append(why);
       b.setAttribute("aria-describedby", why.id);
     }
-    if (line.disabled) b.setAttribute("aria-disabled", "true");
+    if (read(line.disabled)) b.setAttribute("aria-disabled", "true");
+    if (typeof line.disabled === "function") {
+      const why = b.querySelector(".desk-tabmenu__hint");
+      const say = () => {
+        const off = line.disabled();
+        if (off) b.setAttribute("aria-disabled", "true");
+        else b.removeAttribute("aria-disabled");
+        // Its room is kept, so the menu's width holds as it comes and goes.
+        why?.classList.toggle("desk-tabmenu__hint--away", !off);
+        if (why && off) b.setAttribute("aria-describedby", why.id);
+        else b.removeAttribute("aria-describedby");
+      };
+      say();
+      live.push(say);
+    }
     if (line.opens) {
       b.setAttribute("aria-haspopup", "menu");
       b.setAttribute("aria-expanded", "false");
@@ -153,17 +172,25 @@ export function floatMenu({ button, label, className = "", lines, sub = false, o
     return b;
   }
   menu.addEventListener("keydown", (e) => {
-    const live = items.filter(usable);
-    const i = live.indexOf(document.activeElement);
+    // From a line pressed until it could go no further, the arrows go on from it.
+    const ring = items.filter((b) => usable(b) || b === document.activeElement);
+    const i = ring.indexOf(document.activeElement);
+    const go = (by, from) => {
+      for (let k = 0; k < ring.length; k++) {
+        const b = ring[(from + k * by + ring.length) % ring.length];
+        if (usable(b)) return b.focus();
+      }
+      return undefined;
+    };
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
-      live[(i + (e.key === "ArrowDown" ? 1 : live.length - 1)) % live.length]?.focus();
+      go(e.key === "ArrowDown" ? 1 : -1, i + (e.key === "ArrowDown" ? 1 : -1));
     } else if (e.key === "Home" || e.key === "End") {
       e.preventDefault();
-      live[e.key === "Home" ? 0 : live.length - 1]?.focus();
-    } else if (e.key === "ArrowRight" && live[i]?.getAttribute("aria-haspopup") === "menu") {
+      go(e.key === "Home" ? 1 : -1, e.key === "Home" ? 0 : ring.length - 1);
+    } else if (e.key === "ArrowRight" && ring[i]?.getAttribute("aria-haspopup") === "menu") {
       e.preventDefault();
-      live[i].click();
+      ring[i].click();
     } else if (e.key === "Escape" || (sub && e.key === "ArrowLeft")) {
       e.preventDefault();
       e.stopPropagation();
@@ -175,17 +202,16 @@ export function floatMenu({ button, label, className = "", lines, sub = false, o
   // The arrows pass over a line that can't be used (DK3-7), so its reason is
   // also the menu's description, a sentence a screen reader hears on entering
   // it (menu-reasons.js), beside the menu, since a menu's children are its lines.
-  const reasons = unavailableSentences(
-    lines
-      .flatMap((l) => (l.heading ? l.lines : [l]))
-      .filter((l) => l.disabled && l.hint)
-      .map((l) => ({ label: l.label, why: l.hint })),
-  );
-  const note = reasons.length ? make("span", "sr-only", reasons.join(" ")) : null;
-  if (note) {
-    note.id = `${menu.id}-reasons`;
-    menu.setAttribute("aria-describedby", note.id);
-  }
+  const hinted = lines.flatMap((l) => (l.heading ? l.lines : [l])).filter((l) => l.disabled && l.hint);
+  const note = hinted.length ? make("span", "sr-only") : null;
+  const sayReasons = () => {
+    if (!note) return;
+    note.textContent = unavailableSentences(hinted.filter((l) => read(l.disabled)).map((l) => ({ label: l.label, why: l.hint }))).join(" ");
+    if (note.textContent) menu.setAttribute("aria-describedby", note.id);
+    else menu.removeAttribute("aria-describedby");
+  };
+  if (note) note.id = `${menu.id}-reasons`;
+  sayReasons();
   document.body.append(menu);
   if (note) menu.after(note);
   // Placed under its button (or beside its row, for the second menu), inside
@@ -210,9 +236,10 @@ export function floatMenu({ button, label, className = "", lines, sub = false, o
     // Over its button, it comes down onto it rather than rising (desk-panes.css).
     menu.classList.toggle("desk-tabmenu--above", place.top < at.top);
   }
-  /** Each switch and choice says again whether it is on (a change made elsewhere). */
+  /** Each switch and choice says again whether it is on, and each line that may change reads itself again (a change made elsewhere). */
   function refresh() {
-    for (const t of toggles) t.b.setAttribute("aria-checked", String(t.checked()));
+    for (const say of live) say();
+    sayReasons();
   }
   /** The menu, and its description, gone. */
   function destroy() {
@@ -230,7 +257,8 @@ const usable = (b) => b.getAttribute("aria-disabled") !== "true";
  * @param {{ on: {
  *     select: (tabId: string) => void, close: (tabId: string) => void,
  *     step: (tabId: string, dir: number) => void, open: (kind: string, anchor: HTMLElement) => void,
- *     move: (tabId: string, name: string) => void, follow: (tabId: string, on: boolean) => void,
+ *     move: (tabId: string, name: string) => void, shift: (tabId: string, by: number) => void,
+ *     follow: (tabId: string, on: boolean) => void,
  *     drag?: (e: PointerEvent, tabId: string) => void, more?: (tabId: string) => object[] },
  *   measure?: typeof MEASURE }} options
  *   `open` is a choice of the empty pane's list or of "Open in this pane,"
@@ -572,6 +600,25 @@ export function createTabPane({ on, measure = MEASURE }) {
             on.move(tab.id, m.name);
           },
         })),
+      });
+    }
+    // The step keeps the menu open, so a tab goes as far as the reader likes.
+    if (tab && view.tabs.length > 1) {
+      const place = () => view.tabs.findIndex((t) => t.id === tab.id);
+      const step = (by, label, key, name, end, hint) => ({
+        label, key, name, hint,
+        disabled: () => place() === end(),
+        run: () => {
+          on.shift(tab.id, by);
+          refreshMenus();
+        },
+      });
+      lines.push({ rule: true }, {
+        heading: () => `Place in row: ${place() + 1} of ${view.tabs.length}`,
+        lines: [
+          step(-1, "Move one place left", "place-left", "Move this tab one place left", () => 0, "Already first"),
+          step(1, "Move one place right", "place-right", "Move this tab one place right", () => view.tabs.length - 1, "Already last"),
+        ],
       });
     }
     if (on.canSetWidths?.()) {

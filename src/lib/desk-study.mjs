@@ -683,11 +683,13 @@ export function setWorking(state, ref, index) {
 }
 
 /**
- * Move a tab to a pane at an index (the end by default): between panes, or
- * within one to reorder it. The tab opens in its new pane, and that pane
- * becomes the working one. `index` is the tab's place in the row afterward.
+ * Move a tab to a pane at an index (the end by default). The tab opens in its
+ * new pane, and that pane becomes the working one. `index` is the tab's place
+ * in the row afterward. To the pane it is in, it is `reorderTab`.
  */
 export function moveTab(state, ref, tabId, toPane, index = Infinity) {
+  const here = getPlace(state, ref);
+  if (here && findTab(here, tabId)?.pane === toPane) return reorderTab(state, ref, tabId, index);
   return edit(state, ref, (c, r) => {
     const loc = findTab(c, tabId);
     if (!loc || !Number.isInteger(toPane) || toPane < 0 || toPane >= c.panes.length) return false;
@@ -695,12 +697,96 @@ export function moveTab(state, ref, tabId, toPane, index = Infinity) {
     from.tabs.splice(loc.index, 1);
     if (from.open === tabId) from.open = (from.tabs[loc.index] ?? from.tabs[loc.index - 1])?.id ?? null;
     const to = c.panes[toPane];
-    const at = Math.min(Math.max(Number.isFinite(index) ? Math.trunc(index) : to.tabs.length, 0), to.tabs.length);
-    to.tabs.splice(at, 0, loc.tab);
+    to.tabs.splice(placeIn(to.tabs, index), 0, loc.tab);
     to.open = tabId;
     c.working = toPane;
     showSide(c, r.kind);
   });
+}
+
+/** An index as a place in a row of tabs: whole, and within it; the end for none. */
+const placeIn = (tabs, index) => Math.min(Math.max(Number.isFinite(index) ? Math.trunc(index) : tabs.length, 0), tabs.length);
+
+/**
+ * Put a tab at an index of its own row (BVJ, 2026-12-03; Q457): its place in
+ * the row afterward. Only the order changes: each pane's open tab, the working
+ * pane, the LIT tab that leads, and what follows it stay as they were.
+ *
+ * `among` are the panes drawn as the row (`drawnPanes`'s `from`), its own pane
+ * alone unless given. Where a narrow window draws several as one, the index is
+ * in that whole row, and a tab moved past where two of them meet joins the pane
+ * it lands in. The tab the row shows keeps its pane, and the tabs it passed
+ * come to it, or the row would show another and the working pane could change.
+ */
+export function reorderTab(state, ref, tabId, index, among = null) {
+  return edit(state, ref, (c) => {
+    const loc = findTab(c, tabId);
+    if (!loc) return false;
+    const panes = among?.includes(loc.pane) ? among.filter((k) => k >= 0 && k < c.panes.length) : [loc.pane];
+    const row = panes.flatMap((k) => c.panes[k].tabs.map((tab) => ({ tab, pane: k })));
+    const was = row.findIndex((t) => t.tab.id === tabId);
+    const [me] = row.splice(was, 1);
+    const at = placeIn(row, index);
+    if (at === was) return false;
+    const first = row[at - 1]?.pane ?? panes[0];
+    const last = row[at]?.pane ?? panes.at(-1);
+    const pane = Math.min(Math.max(me.pane, first), last);
+    if (pane !== me.pane && openIn(c, panes) === tabId) {
+      row.forEach((t, k) => { t.pane = k < at ? Math.min(t.pane, me.pane) : Math.max(t.pane, me.pane); });
+    } else me.pane = pane;
+    row.splice(at, 0, me);
+    for (const k of panes) {
+      const p = c.panes[k];
+      const tabs = row.filter((t) => t.pane === k).map((t) => t.tab);
+      if (!tabs.some((t) => t.id === p.open)) {
+        // Its open tab went to another pane: the neighbor opens, as when one closes.
+        const i = p.tabs.findIndex((t) => t.id === p.open);
+        const near = [...p.tabs.slice(i + 1), ...p.tabs.slice(0, Math.max(i, 0)).reverse()].find((t) => tabs.includes(t));
+        p.open = (near ?? tabs[0])?.id ?? null;
+      }
+      p.tabs = tabs;
+    }
+  });
+}
+
+/** The tab shown by panes drawn as one: the working pane's, where it is one of them, else the first open one (`drawnPanes`). */
+const openIn = (p, panes) =>
+  (panes.includes(p.working) ? p.panes[p.working].open : null) ?? panes.map((k) => p.panes[k].open).find(Boolean) ?? null;
+
+/**
+ * A tab let go between the tabs of a drawn pane's row (pane-move.js; Q457).
+ * `from` are the panes the row stands for, `at` how many of the tabs that show
+ * come before the place it was let go (itself left out), and `after` the last
+ * of those, or null.
+ *
+ * The row draws what doesn't fit as "2 more" after the tabs that show, so the
+ * folded ones count as after them, and the tab lands where it was seen to. An
+ * open tab shown ahead of ones folded before it (`foldTabs`) keeps its own
+ * place, except where the tab lands just after it: then it takes the place it
+ * was drawn in, or the tab would land among the folded ones, out of sight.
+ *
+ * In its own row only the order changes (`reorderTab`). From another pane it
+ * moves as `moveTab` moves it: to the pane of the tab before it, or at the
+ * row's end to the end of the last pane the row stands for, where a drop on
+ * the rest of the pane goes.
+ */
+export function dropTab(state, ref, tabId, { from, at, after = null }) {
+  const p = getPlace(state, ref);
+  const loc = p && findTab(p, tabId);
+  if (!loc || !from?.every((k) => p.panes[k])) return state;
+  const row = (q) => from.flatMap((k) => q.panes[k].tabs.map((tab, index) => ({ id: tab.id, pane: k, index })));
+  const own = from.includes(loc.pane);
+  let next = state;
+  const rest = row(p).filter((t) => t.id !== tabId);
+  if (after && rest.findIndex((t) => t.id === after) > at - 1) {
+    // Its place counts the tab let go, which shows before it.
+    next = reorderTab(next, ref, after, at - 1 + (own ? 1 : 0), from);
+  }
+  if (own) return reorderTab(next, ref, tabId, at, from);
+  const tabs = row(getPlace(next, ref));
+  if (at >= tabs.length) return moveTab(next, ref, tabId, from.at(-1));
+  const beside = at > 0 ? tabs[at - 1] : tabs[0];
+  return moveTab(next, ref, tabId, beside.pane, at > 0 ? beside.index + 1 : beside.index);
 }
 
 /** "Move this tab to" Left, Middle, or Right (`paneNames`): to the end of that pane. */

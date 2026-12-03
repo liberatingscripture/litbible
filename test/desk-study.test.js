@@ -5,10 +5,10 @@ import { greekHref } from "../src/lib/greek-search.mjs";
 import { greekWordHref } from "../src/lib/greek-detect.mjs";
 import {
   HANDLE, LISTS, MAX_KEPT, MAX_PANES, MIN_WIDTH, QUERY_MAX, SIDE_WIDTH, STATE_KEY, KINDS, PLACES,
-  arrive, bringForward, checkState, closeTab, columnWidths, countFits, countsFor, dragLine, findTab, followedPassage, followingOff, forgetPlace,
+  arrive, bringForward, checkState, closeTab, columnWidths, countFits, countsFor, dragLine, dropTab, findTab, followedPassage, followingOff, forgetPlace,
   freshState, getPlace, goTo, goToBeside, isFollowing, isLead, kindAllowed, largestFit, lastLit, leadLit, lineBounds, lineIsDefault,
   migrateLayout, moveTab, moveTabTo, moveTargets, neededWidth, offerGroups, offers, openInScripture, openPlace,
-  openThing, openingPlace, parseAddress, passageOf, paneNames, placeAddress, readState, readingPassage, resetLine, samePlace, searchFromHeader,
+  openThing, openingPlace, parseAddress, passageOf, paneNames, placeAddress, readState, readingPassage, reorderTab, resetLine, samePlace, searchFromHeader,
   selectTab, setCount, setFolded, setFollowing, setGreekWord, setLitAt, setPinnedAt, setPlacePassage, setLead, setTabMark, setTabQuery, setTabScope,
   listOf, setTabRecord, setWorking, showBeside, sideMax, tabHides, tabsOf, withPlace, writeState,
 } from "../src/lib/desk-study.mjs";
@@ -1339,6 +1339,8 @@ test("invariants hold over generated sequences of operations", () => {
         () => openThing(s, ref, { kind: pick(KINDS), at: r() < 0.5 ? pick(passages) : undefined, sheet: pick(sheetIds), collection: pick(collIds) }, { pane: r() < 0.3 ? Math.floor(r() * 3) : null, fresh: r() < 0.2 }),
         () => moveTab(s, ref, tab, Math.floor(r() * 4), r() < 0.5 ? Math.floor(r() * 5) : undefined),
         () => moveTabTo(s, ref, tab, pick(["left", "middle", "right", "top"])),
+        () => reorderTab(s, ref, tab, Math.floor(r() * 6), r() < 0.5 ? pick([[0], [1, 2], [0, 1, 2]]) : null),
+        () => dropTab(s, ref, tab, { from: pick([[0], [1], [1, 2], [0, 1, 2]]), at: Math.floor(r() * 5), after: p && tabsOf(p).length ? pick(tabsOf(p)).tab.id : null }),
         () => closeTab(s, ref, tab),
         () => selectTab(s, ref, tab),
         () => setWorking(s, ref, Math.floor(r() * 4)),
