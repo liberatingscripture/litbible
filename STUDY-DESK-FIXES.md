@@ -6765,6 +6765,112 @@ Featherboa's preview, PR #736, carried here by BDR's Claude).
     (`desk-page.js`).
   Status: decided; to be built in #736.
 
+**BDR's notes on Home and /apps, 2026-12-03** (E258 to E262; from BDR's use
+of Featherboa's preview, PR #736, carried here by BDR's Claude). BDR's notes
+on Home, word for word:
+
+> * I suggest moving the "Read John 1" set of buttons and info from being right-aligned across from the "of the Christian Scriptures" and instead have it sit centered beneath that "A Bible that's for everyone" row, but above the John 1 sample. That Read button really should be larger. It's our singular CTA.
+> * I suggest moving the "Hi I'm Brandon" bit to beneath the faith-salvation-righteousness trio. The order of all these parts feels disjointed and I'm hoping that will help. The change into first person with that section pairs well with the following first-person-user-questions after that.
+> * Honestly I'd suggest the title be broken with carriage returns and have the font be closer to full width. "Introducing the [break] Liberation [break] & Inclusion [Break] Translation"... maybe the "Liberation & Inclusion Translation" lines should be 2/3 or 3/4 width desktop & tablet, and full width on phones.
+
+And BDR's answers to four of #736's questions about /apps (2026-12-03, on
+BDR's questions page), for the queue to record: **Q275**, the title at
+Title: as built. **Q277**, the store buttons: as built, with a note (E261).
+**Q280**, the devices without shadows: as built. **Q281**, the comparison's
+two columns: not answered yet. BDR's note on Q277 holds a second note, on
+the callouts' titles (E262).
+
+"As built" below is what BDR's Claude read in the branch at `b83cac2c`
+(`src/pages/index.astro`, `src/styles/pages/home.css`, `src/styles/kit.css`,
+`src/pages/apps.astro`, `src/components/apps/ReaderCallouts.astro`) and
+measured on the preview at 1440px, not run. **None of the five is in the
+category BVJ tentatively approves** (a change to a section C or D entry;
+the rule is under "BDR's notes on Home, 2026-12-01," above): E258 and E260
+change BVJ's own answers (Q162 and Q451), E262 changes Q276, which BVJ
+answered at Checkpoint B, and E259 and E261 change the record ("The front
+page" and the kit). Each waits for BVJ.
+
+- **E258, rough: the way in stands at the right, and “Read John 1” is
+  small.** BDR, 2026-12-03, the first note above. As built (Q162, BVJ's
+  pick of 2026-12-01; `.home-first__way`'s grid): from 900px, “Read John
+  1,” “Choose a passage ▾,” and a returning reader's Continue stand at the
+  right, level with “of the Christian Scriptures,” and the “Latest change”
+  line under them is level with “A Bible that's *for* everyone”; narrower,
+  they follow the name at the left. “Read John 1” is the page's one filled
+  button, at the kit's one size: 36px tall, its words at the label size,
+  14.5px (`kit.css`, `--target`). BDR asks for the buttons and the “Latest
+  change” line to sit centered under “A Bible that's *for* everyone,” above
+  John 1, and for “Read John 1” to be larger, as the page's one call to
+  action. What it touches:
+  - **The kit has one size of button.** A larger “Read John 1” would be its
+    first second size, or Home's own. E261 asks the same of /apps' store
+    buttons, so the two may want one answer.
+  - **Everything else on the first screen starts at the left edge**: the
+    claim, the name, and John 1. The group would be its one centered part.
+  - BDR names only “Read John 1” as larger; whether “Choose a passage” and
+    Continue grow with it is open.
+  - E260 makes the name taller, which moves this group lower (below).
+  For BVJ. Status: open.
+- **E259, rough: the letter after the three pairs.** BDR, 2026-12-03, the
+  second note. As built ("The front page," "Top to bottom," decided
+  2026-11-27): the first screen, then the letter (“Hi there. I'm
+  Brandon.”), the three pairs, the three cards, and the questions (“I've
+  got more questions…”). BDR asks for the pairs before the letter (the first screen,
+  the pairs, the letter, the cards, and the questions), so that the
+  letter's first person leads into the cards' and the questions' own. What
+  it touches:
+  - **The letter's last line leads into the pairs now.** It ends “One Greek
+    word at a time,” which the record has introduce them. After them, the
+    line closes the letter on what the reader has just seen.
+  - **The pairs would follow John 1 and its note on “Conversation,”** a
+    word the LIT translates anew, so the page goes from one such word to
+    three before the letter.
+  For BVJ. Status: open.
+- **E260, rough: the name on four lines, nearer the full width.** BDR,
+  2026-12-03, the third note. As built (Q451, BVJ's of 2026-12-02: “Keep
+  it”): “Introducing the,” then, in a window wider than 600px, “Liberation
+  & Inclusion” at the column's full width (125px at 1440) with
+  “Translation” under it, and at 600 and narrower three lines,
+  “Liberation,” “& Inclusion,” and “Translation” (53px at 390, 74 at
+  most); then “of the Christian Scriptures.” BDR asks for the phone's break
+  at every width (“Introducing the / Liberation / & Inclusion /
+  Translation”), the three large lines two-thirds to three-quarters of the
+  width on a computer and a tablet, and the full width on a phone. What it
+  touches:
+  - **Sizes.** The longest of the three, “& Inclusion,” is about 5.6 of its
+    em (measured on the preview: 698px at 125). At 1440, two-thirds to
+    three-quarters of the 1,358px column is roughly 160 to 180px, from 125;
+    on a phone at 390, the full width is about 60px, from 53.
+  - **The first screen.** Three lines that size are roughly 250 to 320px
+    taller than today's two. At 1440 by 900 the first screen now ends at
+    the “Latest change” line (Q451); with the buttons under “A Bible that's
+    *for* everyone” (E258), it would end inside the name, and “Read John 1”
+    would fall below it. Smaller gaps over and under the name (96px each,
+    Q451) or a smaller claim would win some of that back. E258 and E260
+    pull against each other here, so they may want to be drawn together.
+  - **The name's own rules**: it doesn't grow with the reader's text size,
+    so that its first line keeps its words, and OpenDyslexic, whose letters
+    are wider, has rules of its own. Both would be redone at the new sizes.
+  For BVJ. Status: open.
+- **E261, rough: /apps' store buttons are too small.** BDR, 2026-12-03,
+  answering Q277: “One tinted, one filled is fine, but the buttons are too
+  small.” As built: the hero's and the closing section's store buttons are
+  the kit's (`apps.astro` hands `kit-btn kit-btn--filled` and `kit-btn
+  kit-btn--tinted` to the mirror's hooks), 36px tall with their words at
+  the label size, as every button on the site is. It touches the kit's one
+  size, as E258's “Read John 1” does. For BVJ. Status: open.
+- **E262, rough: /apps' callout titles should be larger.** BDR,
+  2026-12-03, in the same note: “Also note on that page that the feature
+  titles ("Read with the church all year" etc) uses that great font but
+  should be larger.” As built (Q276, AP-10; BVJ at Checkpoint B: “yes”):
+  the callouts' three titles (“Read with the church all year” among them)
+  and the carousel's (“Mark sacred time”) are cards' titles, Fraunces at
+  the Subhead size, 21px, down from the old page's 30
+  (`--apps-type-card`, `ReaderCallouts.astro`). It reopens Q276, whose
+  other choice was Heading (28px), the sections' size; BDR names no size.
+  The comparison's reference shares the size too, so it moves with them
+  unless they are split. For BVJ. Status: open.
+
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
 website, E3 is fixed.) `desk-page.js` is touched by E14, E15, E16, E17, E21
