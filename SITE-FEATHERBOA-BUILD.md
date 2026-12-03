@@ -6325,8 +6325,8 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   which the tests hold in every arrangement of five tabs over three panes,
   drawn as one, two, and three. The way without dragging is “Place in row: 2 of
   4” in More, under “Move this tab to,” with “Move one place left” and “Move one
-  place right.” **The words are Claude's, for BVJ to look at**: those three; at
-  an end, “Already first” and “Already last”; the label by the pointer where a
+  place right.” **The words are Claude's, and BVJ's answer to them is “Yes, keep
+  them”** (2026-12-03): those three; at an end, “Already first” and “Already last”; the label by the pointer where a
   tab can't land, “Drop along this row or on another pane to move this tab”; and
   what a screen reader hears, “Greek moved to place 2 of 4.” Claude's other
   calls: the step keeps its menu open, so a tab can go several places; tabs
@@ -6342,7 +6342,7 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   scroll, and after Escape the mouse's release opened the tab. Other choices:
   dragging alone, with nothing in More (WCAG 2.5.7 asks for a way without it);
   Ctrl and an arrow on a tab, which nothing on the page would show. Cost: none
-  left. Recommendation: as built.
+  left. Recommendation for the rest: as built.
 
 ## Questions answered before the run
 
