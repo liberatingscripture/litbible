@@ -369,7 +369,9 @@ Share, Print, Layout, New, Search, Close, Back, More. **Amended** (BVJ,
 stand alone, in both its drawings ("The sidebar"), and Layout's leaves the
 set. Study's Full screen has Lucide's maximize beside its word, and “Exit full
 screen” its minimize (BVJ, the same day: “Use Lucide maximize with the
-fullscreen button and minimize with Exit fullscreen”).
+fullscreen button and minimize with Exit fullscreen”). Study's pane counts have
+one each, beside their numbers (BVJ, 2026-12-03: “add glyphs with the numbers of
+panes. 1 rectangle-horizontal, 2 columns-2, 3 columns-3”; Q455).
 
 ### Emphasis: four levels
 
@@ -2044,8 +2046,9 @@ and what follows holds for the panes, which are now the Scripture place.
 ### Panes of tabs
 
 - **One, two, or three panes**, chosen with "Panes 1 2 3" on the title
-  row: always in view and in words, E68's reason for worded buttons. A
-  pane is at least 280px wide. A count the window can't hold is dimmed,
+  row: always in view and in words, E68's reason for worded buttons, each
+  number after its icon (BVJ, 2026-12-03; "Icons"). A pane is at least 280px
+  wide. A count the window can't hold is dimmed,
   its reason ("Needs a wider window") reachable without a pointer ("The
   kit").
 - **Every pane is one row of tabs**, and a tab is one thing: the LIT at a

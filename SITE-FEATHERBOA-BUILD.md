@@ -6301,6 +6301,14 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   glossary, as GK-13 says. Claude's calls: the Dictionary's line, “The LIT’s
   footnotes give its reasons,” stays, since it lists none; the help page's
   words follow. Cost: small.
+- **Q455. The pane counts' icons** (SD-15; `pane-count.js`). BVJ, 2026-12-03:
+  “On study, add glyphs with the numbers of panes. 1 rectangle-horizontal, 2
+  columns-2, 3 columns-3.” Built (5eb5cfae): each number in “Panes 1 2 3” has its
+  icon before it, in the number's color, and dimmed with it where the window
+  can't hold the count; the Notebook, a sheet, and a collection have theirs on
+  1 and 2. “Panes,” the numbers, the underline, and what a screen reader hears
+  are as they were. Claude's call: the icon comes before its number, as Full
+  screen's comes before its words. Cost: none left. Recommendation: as built.
 
 ## Questions answered before the run
 
@@ -6609,8 +6617,8 @@ with its last commit when done; never delete a line.
   `main`, Study's page tests, and Home's name (Q451).
   “Study in Sunshine” is scrapped (E256). The line's book and chapter are one
   button, with one caret (Q453), 0b4b8f4e. The Greek card lists no footnotes
-  (Q454), 4f2e530b. Its record in
-  00bc9ea8 and after; queue Q419 to Q454
+  (Q454), 4f2e530b. The pane counts' icons (Q455), 5eb5cfae. Its record in
+  00bc9ea8 and after; queue Q419 to Q455
 
 **Baselines** (Phase 0), from a build of `main` at `18166ff7`, gzip at
 level 9, a page counting its HTML, its stylesheets, and the scripts it loads
