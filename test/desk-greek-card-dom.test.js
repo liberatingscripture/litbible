@@ -187,6 +187,54 @@ test("a search from the card asks Study for a Search tab right after this one (G
   }
 });
 
+test("the word, its dictionary form, and its Strong's number are links to their searches, beside the menu (Q458)", async () => {
+  const { t, $ } = await tab();
+  const { asked, stop } = catchSearches();
+  const press = (a, init = {}) =>
+    a.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: 0, ...init }));
+  try {
+    await t.selectWord(1, 5);
+    const links = () => [...t.el.querySelectorAll(".desk-greek__top a")];
+    assert.deepEqual(links().map((a) => a.textContent), ["λόγος", "λόγος", "Strong’s G3056"]);
+    assert.equal($(".desk-greek__lemma").textContent, "Dictionary form: λόγος logos · Strong’s G3056");
+    // What each finds is its description, since two can read the same.
+    assert.deepEqual(
+      links().map((a) => t.el.querySelector(`#${a.getAttribute("aria-describedby")}`).textContent),
+      ["Find this form", "Find every form", "Find this Strong’s number"],
+    );
+    // Real links: the form alone is /search's "=".
+    assert.deepEqual(links().map((a) => a.getAttribute("href")), [
+      `/search/?q=${encodeURIComponent("=λόγος")}&mode=greek`,
+      `/search/?q=${encodeURIComponent("λόγος")}&mode=greek`,
+      "/search/?q=G3056&mode=greek",
+    ]);
+    for (const a of links()) press(a);
+    assert.deepEqual(asked, [
+      { q: "λόγος", tab: "greek", exact: true, prefer: "λόγος", after: TAB_ID },
+      { q: "λόγος", tab: "greek", exact: false, prefer: "λόγος", after: TAB_ID },
+      { q: "G3056", tab: "greek", exact: false, prefer: "λόγος", after: TAB_ID },
+    ]);
+    const keep = (e) => e.preventDefault(); // happy-dom would follow it
+    document.addEventListener("click", keep);
+    for (const a of links()) press(a, { ctrlKey: true });
+    document.removeEventListener("click", keep);
+    assert.equal(asked.length, 3, "a modified click is the browser's");
+
+    // A word MACULA numbers apart from its lemma shows and finds its own (GK8-1).
+    const own = WORDS.find((x) => x[9] && DOC.lemmas[x[W.lemma]]?.[1] !== x[9]);
+    await t.selectWord(own[W.verse], own[W.t]);
+    assert.equal($(".desk-greek__strong").textContent, `Strong’s ${own[9]}`);
+
+    // The menu keeps its four.
+    await t.selectWord(1, 5);
+    $(".desk-greek__find").click();
+    assert.equal(findMenu().querySelectorAll('[role="menuitem"]').length, 4);
+    $(".desk-greek__find").click();
+  } finally {
+    stop();
+  }
+});
+
 test("Elsewhere counts the dictionary form in the chapter and finds every place beside this tab (GK-17)", async () => {
   const { t, $ } = await tab();
   const { asked, stop } = catchSearches();

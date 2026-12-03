@@ -18,7 +18,8 @@
 // through one polite live region holding the word and its parsing.
 //
 // The card (GK-08 to GK-18): the word, its dictionary form and that form's
-// transliteration in the glossary's style (src/lib/greek-translit.mjs); the
+// transliteration in the glossary's style (src/lib/greek-translit.mjs), and
+// its Strong's number, the word, form, and number links to their searches; the
 // rows Form, In the LIT here, and Elsewhere; "Find this word" and "Add
 // note"; then the Dictionary, its two lexicons a row of choices. Find this
 // word's four searches, and Elsewhere's link, open in a Search tab right
@@ -57,6 +58,7 @@ import {
   langRuns, renderingsIn, splitSigns, termsForLemma, versesOf, wordStrong,
 } from "../../lib/desk-greek.mjs";
 import { verseAtReadingLine } from "../last-read.js";
+import { setTip } from "../tip.js";
 import {
   MAX_SPLIT,
   MIN_SPLIT,
@@ -73,7 +75,6 @@ import {
 import { chosenMark, follow, make } from "./dom.js";
 import { floatMenu } from "./study-tabs.js";
 import { pageTextBox } from "./page.js";
-import { setTip } from "../tip.js";
 import { describeUnavailable } from "./menu-reasons.js";
 import { DRAFT_NOTE_REASON, greekNoteLabel, greekVerses, noteFromGreek } from "../../lib/desk-note-from-greek.mjs";
 
@@ -254,6 +255,9 @@ export function createGreekTab({
         <div class="desk-greek__top">
           <h4 class="desk-greek__word" lang="grc"></h4>
           <p class="desk-greek__lemma"></p>
+          <span id="deskGreekFindForm${idSuffix}" hidden>Find this form</span>
+          <span id="deskGreekFindLemma${idSuffix}" hidden>Find every form</span>
+          <span id="deskGreekFindStrong${idSuffix}" hidden>Find this Strong’s number</span>
           <button type="button" class="kit-icon desk-greek__close" aria-label="Close the word’s details" hidden>${icon("close")}</button>
         </div>
         <p class="desk-greek__hint"></p>
@@ -395,6 +399,29 @@ export function createGreekTab({
     });
     document.dispatchEvent(ev);
     return ev.defaultPrevented;
+  }
+
+  /**
+   * A link that runs one of the card's searches in a Search tab; a modified
+   * click opens the same search on /search, where "=" is a form alone.
+   */
+  function searchLink(cls, text, ask) {
+    const a = make("a", cls, text);
+    a.href = `/search/?q=${encodeURIComponent(ask.exact ? `=${ask.q}` : ask.q)}&mode=greek`;
+    a.addEventListener("click", (e) =>
+      follow(e, () => {
+        if (!searchGreek(ask)) window.location.assign(a.href);
+      }),
+    );
+    return a;
+  }
+
+  /** What a top row's link finds, as its tooltip and its description (Q458). */
+  function saysWhat(a, what) {
+    const hint = el.querySelector(`#deskGreekFind${what}${idSuffix}`);
+    a.setAttribute("aria-describedby", hint.id);
+    setTip(a, hint.textContent);
+    return a;
   }
 
   /**
@@ -1411,12 +1438,16 @@ export function createGreekTab({
 
     // The top row (GK-09): the word as it stands, then its dictionary form
     // and that form's transliteration, the glossary's pair ("λόγος logos";
-    // greek-translit.mjs). Its Strong's number is one of "Find this word"'s
-    // searches (GK-18).
-    wordHead.textContent = w[W.text];
+    // greek-translit.mjs), and its Strong's number. The word, the form, and
+    // the number are links to "Find this word"'s searches for them, which the
+    // menu keeps (BVJ, 2026-12-03; Q458).
+    const find = Object.fromEntries(findLines(i).map((line) => [line.key, line.ask]));
+    wordHead.replaceChildren(
+      find.form ? saysWhat(searchLink("desk-greek__term", w[W.text], find.form), "Form") : w[W.text],
+    );
     lemmaLine.replaceChildren();
     if (lemmaForm) {
-      const f = make("span", "desk-greek__lemma-form", lemmaForm);
+      const f = saysWhat(searchLink("desk-greek__term desk-greek__lemma-form", lemmaForm, find.lemma), "Lemma");
       f.lang = "grc";
       lemmaLine.append(
         make("span", "sr-only", "Dictionary form: "),
@@ -1424,6 +1455,10 @@ export function createGreekTab({
         " ",
         make("span", "desk-greek__translit", glossaryTranslit(lemmaForm)),
       );
+      if (find.strong) {
+        const number = searchLink("desk-greek__term desk-greek__strong", `Strong’s ${find.strong.q}`, find.strong);
+        lemmaLine.append(" · ", saysWhat(number, "Strong"));
+      }
     }
 
     // Form (GK-10): the parsing in words, MorphGNT's code beside it.
@@ -1503,13 +1538,7 @@ export function createGreekTab({
     elseBox.parentElement.hidden = !lemmaForm;
     if (!lemmaForm) return;
     const count = flat.filter((x) => x.w[W.lemma] === w[W.lemma]).length;
-    const every = make("a", "desk-greek__every", "Every place it appears →");
-    every.href = `/search/?q=${encodeURIComponent(lemmaForm)}&mode=greek`;
-    every.addEventListener("click", (e) =>
-      follow(e, () => {
-        if (!searchGreek({ q: lemmaForm, prefer: lemmaForm })) window.location.assign(every.href);
-      }),
-    );
+    const every = searchLink("desk-greek__every", "Every place it appears →", { q: lemmaForm, prefer: lemmaForm });
     elseBox.append(`${count} in this chapter · `, every);
   }
 

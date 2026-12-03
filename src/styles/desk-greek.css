@@ -264,6 +264,7 @@
 }
 
 .desk-greek__sources a,
+.desk-greek__term,
 .desk-greek__lit a,
 .desk-greek__elsewhere a,
 .desk-greek__entry-body a {
@@ -437,7 +438,10 @@ html:has(.desk-greek__split--dragging) {
 .desk-greek__lemma-form {
   font-family: var(--font-text);
   font-weight: 600;
-  color: var(--color-text);
+}
+
+.desk-greek__strong {
+  white-space: nowrap;
 }
 
 /* The glossary's pair: the transliteration in the reading face's italic. */
