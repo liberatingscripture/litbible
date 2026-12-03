@@ -1,7 +1,8 @@
 # The content API, version 2 (draft 2)
 
-**Status: draft 2, 2026-10-27. Built on the website, on branch `api-v2`, in pull request #359, in
-review by BVJ; nothing is served until he merges it.** Both apps' store releases (iOS 2.0.1, Android 1.2) were run
+**Status: draft 2, 2026-10-27. Merged in pull request #359 and served at `/api/data/v2/` (seen live
+2026-12-03); the iOS app has stored it since 2.1 and bundles it since 2.2. What the apps found they
+still need is under "Open", below.** Both apps' store releases (iOS 2.0.1, Android 1.2) were run
 against a build of this branch on 2026-10-22: no request reached `/api/data/v2/`, and each app's stored
 content was identical to a sync from `main` (`LIT Handoff/API-2-APP-CHECK-iOS-2026-10-22.md` and
 `…-ANDROID-…`). Draft 1 was written on 2026-10-22 by the iOS app's Claude instance. Draft 2 folds in the review BDR accepted (`LIT Handoff/API-2-REVIEW-2026-10-22.md`, ten
@@ -370,6 +371,48 @@ join the LIT's text to MorphGNT's word numbering, which is CC BY-SA.
 
 1. **For BVJ, in review:** the shape as a whole, and whether he is content with the rules he already
    follows being load-bearing (see "BVJ's part" above).
+2. **What version 2 needs for exact parity, from the iOS app (2026-12-03).** None of it is urgent:
+   the apps keep drawing from version 1 until after the synced notebook launches.
+
+   **How it was found.** The iOS app rebuilt every chapter's paragraphs from version 2 and compared
+   them with what its reader builds from version 1 today, on content version `v20261124.5231cad2`
+   (`Scripts/v2-paragraph-census.sh` in the iOS repo). 207 of 260 chapters match exactly. **No word
+   moves anywhere,** so every reader's highlight and note would land where it lands today. The seven
+   chapters version 1 used to misread (Matthew 26 and 28, Luke 6, John 1 and 11, 1 Corinthians 16,
+   2 Corinthians 6) all match now.
+
+   **In the chapters, for exact parity:**
+   - **The "still in progress" notice** on an unfinished chapter (Acts 2–28 and all of Revelation:
+     49 chapters). Version 1 serves the art and then the notice ("This page is still in progress…");
+     version 2 serves only the art. A second figure or a field of its own would carry it.
+   - **Which side of a verse number a footnote letter sits on,** when both are at the same place in
+     `text`. Two letters need it:
+     - **Colossians 4:1:** version 1 has letter `a` before the verse number. Version 2 gives both
+       the same position, so an app can't tell the order.
+     - **John 7:53:** letter `ff` stands after the opening `⟦`, at the start of a paragraph.
+       Version 2 counts it as the end of verse 52, so an app would draw it at the end of the
+       paragraph before.
+
+     One optional key on the footnote would settle both, say `"before": "verse"`. Moving the two
+     letters after the verse number in the source would settle them too.
+
+   **In the source, not the format:**
+   - A space at the end of Ephesians 1:1's paragraph and of 1:2's. Version 2 trims it; version 1
+     keeps it.
+   - A stray comma in Matthew 12:21, after the period and between letters `n` and `o` ("him.,"), in
+     both versions.
+
+   **When convenient, so that version 1 could one day be switched off.** BDR decided on 2026-10-22
+   to keep version 1 indefinitely, so there's no hurry on these:
+   - the 27 book introductions (`intros/*.md`)
+   - the glossary (`glossary.json`)
+   - the Translation Commitments (`translation-commitments.json`)
+   - the release notes behind Translation Updates (`release-notes.json`); version 2 took "no change
+     list for now" on 2026-10-23
+   - the one image the text uses, `images/matthew-chiasm.png`
+
+   **Topics need nothing:** the chapters' own `topics` rebuild `topics.json` exactly. All 4,847
+   topic-and-chapter pairs match, names included.
 
 ## Where this came from
 
