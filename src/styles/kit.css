@@ -342,6 +342,17 @@ button.kit-chip::after {
   }
 }
 
+/* The large button, the kit's one other size (BVJ, 2026-12-03, E261):
+   for the way in on a page that is itself a door, /apps' store buttons.
+   48px tall at any pointer, its words at the Text size in the label's
+   face, the side room a step wider; its looks are its level's, as every
+   button's are. Two classes, so it outranks the touch rule's one. */
+.kit-btn.kit-btn--large {
+  min-height: var(--target-large);
+  padding: 0 var(--space-5);
+  font-size: var(--size-text);
+}
+
 /* Every checkbox and radio button the site draws, and a range's thumb,
    take the deep green ("Color": what can be pressed). */
 :root {

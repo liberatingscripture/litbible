@@ -59,7 +59,7 @@ const BASE = `.replica {
   --apps-type-hero: 400 clamp(3rem, 2.69rem + 1.31cqw, 3.875rem)/1 ${SERIF};
   --apps-type-section: 500 1.75rem/1.15 ${SERIF};
   --apps-type-closing: 500 1.75rem/1.15 ${SERIF};
-  --apps-type-card: 500 1.3125rem/1.2 ${SERIF};
+  --apps-type-card: 500 1.75rem/1.15 ${SERIF};
   --apps-type-lede: 400 1.13rem/1.5 ${SANS};
   --apps-type-body: 400 1.13rem/1.5 ${SANS};
   --apps-type-scripture: 400 1.33rem/1.52 ${SANS};
@@ -116,6 +116,11 @@ const BASE = `.replica {
 .replica *::after {
   box-sizing: border-box;
 }
+/* The comparison's reference stays a size under its section's title,
+   where the callouts' and the carousel's titles are at Heading (E262). */
+.replica .examples {
+  --apps-type-card: 500 1.3125rem/1.2 ${SERIF};
+}
 /* global.css's .container, whose bottom padding apps.css's own .container
    leaves in place: every section on the page carries it. */
 .replica .container {
@@ -143,6 +148,12 @@ const BASE = `.replica {
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
+}
+/* The store buttons are the kit's large size (E261). */
+.replica .btn {
+  min-height: 48px;
+  padding: 0 24px;
+  font-size: 1.13rem;
 }
 .replica .btn:hover {
   text-decoration: none;

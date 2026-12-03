@@ -304,6 +304,10 @@ a sidebar that folds ("The Study Desk").
 
 - **Anything pressed is 36px tall with a mouse, 44 on touch**, and 32 only
   inside the Study sidebar. The smallest today is 24 (the proposal's count).
+- **The kit has one larger button, 48px at any pointer**, its words at the
+  Text size in the label's face (`.kit-btn--large`; BVJ, 2026-12-03, on
+  BDR's E261: “Go ahead with the /apps changes”). It is /apps' store
+  buttons' alone so far: the way in on a page that is itself a door.
 - **Old-style figures in running text, lining figures in the interface**
   (counts and dates, which align in columns). The proposal named Literata's;
   whether Source Sans 3's served file carries both is open.

@@ -21,7 +21,10 @@
 
 .apps {
   /* ---- Type: the record's roles. A page's title (Title, the wonk kept),
-     a section's (Heading), a card's (Subhead); words read are Text, the
+     a section's (Heading), and a card's: the callouts' and the carousel's
+     at Heading too, as the page's h2s they are (BDR, 2026-12-03: "should
+     be larger"; BVJ, E262), and the comparison's reference, its one h3,
+     at Subhead (below); words read are Text, the
      comparison's two passages Scripture size, its labels and the
      eyebrows Small label in the controls' face, and the line under the
      comparison Margin. Headings carry no tracking, and nothing is set in
@@ -29,7 +32,7 @@
   --apps-type-hero: 400 var(--size-title)/var(--leading-title) var(--font-display);
   --apps-type-section: 500 var(--size-heading)/var(--leading-heading) var(--font-display);
   --apps-type-closing: 500 var(--size-heading)/var(--leading-heading) var(--font-display);
-  --apps-type-card: 500 var(--size-subhead)/var(--leading-subhead) var(--font-display);
+  --apps-type-card: 500 var(--size-heading)/var(--leading-heading) var(--font-display);
   --apps-type-lede: 400 var(--size-text)/var(--leading-text) var(--font-text);
   --apps-type-body: 400 var(--size-text)/var(--leading-text) var(--font-text);
   --apps-type-scripture: 400 var(--size-scripture)/var(--leading-scripture) var(--font-text);
@@ -72,6 +75,13 @@
   --apps-dur-tint: var(--dur-large);
   --apps-ease: var(--ease);
   --apps-gutter: var(--gutter);
+}
+
+/* The comparison's reference is a card's title under its section's h2,
+   so it stays a size under it, at Subhead, where the callouts' and the
+   carousel's titles, h2s themselves, are at Heading (E262). */
+.apps .examples {
+  --apps-type-card: 500 var(--size-subhead)/var(--leading-subhead) var(--font-display);
 }
 
 /* In OpenDyslexic, this site's own face, the title's longest word

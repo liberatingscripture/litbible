@@ -6788,7 +6788,9 @@ category BVJ tentatively approves** (a change to a section C or D entry;
 the rule is under "BDR's notes on Home, 2026-12-01," above): E258 and E260
 change BVJ's own answers (Q162 and Q451), E262 changes Q276, which BVJ
 answered at Checkpoint B, and E259 and E261 change the record ("The front
-page" and the kit). Each waits for BVJ.
+page" and the kit). Each waits for BVJ. **BVJ, 2026-12-03**: the /apps two
+built (E261, E262), and the three on Home (E258 to E260) wait for BVJ and
+BDR to talk them over together.
 
 - **E258, rough: the way in stands at the right, and “Read John 1” is
   small.** BDR, 2026-12-03, the first note above. As built (Q162, BVJ's
@@ -6858,7 +6860,16 @@ page" and the kit). Each waits for BVJ.
   the kit's (`apps.astro` hands `kit-btn kit-btn--filled` and `kit-btn
   kit-btn--tinted` to the mirror's hooks), 36px tall with their words at
   the label size, as every button on the site is. It touches the kit's one
-  size, as E258's “Read John 1” does. For BVJ. Status: open.
+  size, as E258's “Read John 1” does. **BVJ, 2026-12-03: “Go ahead with
+  the /apps changes.”** Built: the kit's large button,
+  `.kit-btn--large` (`kit.css`; `--target-large`, 48px at any pointer,
+  in `tokens.css`), its words at the Text size (18px) in the label's
+  face, 24px at each side, its looks its level's; `apps.astro` passes it
+  with both store buttons, in the hero and the closing section. In
+  OpenDyslexic at 320 the words wrap as before, nothing wider than the
+  page. The Studio's board draws its stand-ins at the same size. Home's
+  “Read John 1” (E258) can take the same class if BVJ chooses it there.
+  Status: done.
 - **E262, rough: /apps' callout titles should be larger.** BDR,
   2026-12-03, in the same note: “Also note on that page that the feature
   titles ("Read with the church all year" etc) uses that great font but
@@ -6869,7 +6880,14 @@ page" and the kit). Each waits for BVJ.
   (`--apps-type-card`, `ReaderCallouts.astro`). It reopens Q276, whose
   other choice was Heading (28px), the sections' size; BDR names no size.
   The comparison's reference shares the size too, so it moves with them
-  unless they are split. For BVJ. Status: open.
+  unless they are split. **BVJ, 2026-12-03: “Go ahead with the /apps
+  changes.”** Built, split: litbible's answer to `--apps-type-card` is
+  Heading (28px), so the callouts' three titles and the carousel's, the
+  page's h2s, stand at the sections' size; the comparison's reference
+  (“John 1:1–5”), the page's one h3, under its section's 28px title,
+  keeps Subhead (21px) by a second answer on `.apps .examples` in
+  `apps-site.css`. No hook changed, so the LSC site's bridge needs
+  nothing. Status: done.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
