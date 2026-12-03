@@ -2092,7 +2092,7 @@ and what follows holds for the panes, which are now the Scripture place.
   address moves the tab that leads** (BVJ, 2026-12-02: “tab that leads”), even
   where the reader last read in another. The look of the button, and of its
   mark on the tab, is open: “It just feels busy or crowded visually.” BVJ is
-  choosing among three looks (“B, C, or E. Not sure which.”) and four icons,
+  choosing among three looks (“B, C, or E. Not sure which.”) and three icons,
   tried in the real page (Q198).
 - **Widths still drag** (BVJ: “keep the adjustable column widths”). Each
   line between panes has its menu of steps and its own reset, as on the
