@@ -6277,6 +6277,20 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   comes before the word, and changes with it. Present mode's own “Full screen”
   has its words alone, as the buttons beside it do, so it is as it was. Other
   choice: the same two icons there. Cost: small. Recommendation: as built.
+- **Q453. The line's book and chapter, one button** (RP-29;
+  `PlaceLine.astro`). BVJ, 2026-12-02: “It doesn't make sense to have a caret on
+  both the book and chapter number on the reading page since they both open the
+  same menu.” Each part was its own button, as the record had it (“John” lists
+  the books, “Chapter 1” the chapters), and both opened the one picker, the
+  book's with focus in its field and the chapter's with focus on the chapter.
+  Built (0b4b8f4e): one button, “John / Chapter 3 ▾,” with one caret, the picker
+  hanging under it. Claude's calls: the words stay as they were; pressed, focus
+  is in the field, so a passage can be typed at once, as with G, and a finger's
+  press goes to the chapter, so no keyboard comes up over the panel; without
+  JavaScript it leads to the book's chapters on /read; a screen reader hears
+  “Choose passage. Current: John, Chapter 3,” as on the phone. Other choices:
+  “John 3 ▾,” as the phone has it; two buttons with one caret; a menu of its own
+  for each part. Cost: small. Recommendation: as built.
 
 ## Questions answered before the run
 
@@ -6583,8 +6597,9 @@ with its last commit when done; never delete a line.
   to #775 merged in: E257's
   and E256's records, the rule that Study's work comes here and syncing stays on
   `main`, Study's page tests, and Home's name (Q451).
-  “Study in Sunshine” is scrapped (E256). Its record in
-  00bc9ea8 and after; queue Q419 to Q452
+  “Study in Sunshine” is scrapped (E256). The line's book and chapter are one
+  button, with one caret (Q453), 0b4b8f4e. Its record in
+  00bc9ea8 and after; queue Q419 to Q453
 
 **Baselines** (Phase 0), from a build of `main` at `18166ff7`, gzip at
 level 9, a page counting its HTML, its stylesheets, and the scripts it loads

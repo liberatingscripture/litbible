@@ -758,9 +758,13 @@ everything about a line.
 
 ### The page's controls
 
-One line under the header says where the reader is, and each part of it is
-a picker: "John" lists the books, "Chapter 1" the chapters. Previous and
-next are plain arrows there, and large type at the foot.
+One line under the header says where the reader is, and it is the picker.
+**One button names the book and the chapter, “John / Chapter 3 ▾,” with one
+caret** (BVJ, 2026-12-02: “It doesn't make sense to have a caret on both the
+book and chapter number on the reading page since they both open the same
+menu”; Q453). It replaces a picker in each part, "John" listing the books and
+"Chapter 1" the chapters. Previous and next are plain arrows there, and large
+type at the foot.
 
 **The line's right end loses "Switch to Read View" and keeps "Open in
 Study Desk"** (BVJ, “Yes,” and “Read View pages are being retired”). Read
@@ -949,7 +953,7 @@ to all of what you just said”).
 
 ### The picker
 
-Pressing the book's name in the place line, or G as now, opens one panel:
+Pressing the passage in the place line, or G as now, opens one panel:
 
 - **A field at the top** ("book, chapter, or verse"): typing wins over
   picking, so "rom 8" offers "Go to Romans 8" at once and Enter takes the
@@ -3288,7 +3292,7 @@ Decided later, outside a checkpoint:
   should be above the text column, right-aligned to the column width,”
   “over the right edge of where the text pane is located AT ITS DEFAULT
   SETTING; it should not move if the user resizes the panes”). The line is
-  “John ▾ / Chapter 3 ▾ ‹ ›,” then Search, the end of its word on the
+  “John / Chapter 3 ▾ ‹ ›,” then Search, the end of its word on the
   text's right edge as the page opens it (the window, the reader's size
   and face, and Study's move for the Notebook move it, and a dragged line
   never does), then the Notebook and "Study John 3" at the line's right.
