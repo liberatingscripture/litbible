@@ -128,7 +128,9 @@
   display: flex;
 }
 
-/* The kit's controls set their own display, which would show them hidden. */
+/* The row (gone from a pane with no tabs, its line with it) and the kit's
+   controls set their own display, which would show them hidden. */
+.desk-tabrow[hidden],
 .desk-tabrow__tab[hidden],
 .desk-tabrow__fold[hidden],
 .desk-tabrow__keys[hidden],

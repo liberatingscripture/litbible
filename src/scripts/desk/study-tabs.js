@@ -24,7 +24,9 @@
 //   adds (`on.more`: the LIT tab's View switches, "Open on its page," and
 //   Print…, Q216), the "Follow reading" switch on a tab that follows, and
 //   Close. Its button is named for the tours (`data-tour`).
-// - **A pane with no tabs shows the list whole** under "This pane is empty."
+// - **A pane with no tabs shows the list whole** under "This pane is empty,"
+//   and no row: an empty one's line stood just under the title row's (BVJ,
+//   2026-12-03, Q456).
 //
 // It only draws and hears: desk-page.js owns the model (desk-study.mjs),
 // hands each pane what to show with `update(view)`, and hears each choice
@@ -450,6 +452,7 @@ export function createTabPane({ on, measure = MEASURE }) {
 
   function drawEmpty() {
     empty.hidden = view.tabs.length > 0;
+    row.hidden = view.tabs.length === 0;
     more.hidden = view.tabs.length === 0;
     // With no tab there is no body to show, and the list takes the room.
     bodies.hidden = view.tabs.length === 0;

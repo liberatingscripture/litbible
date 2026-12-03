@@ -382,6 +382,7 @@ test("a pane with no tabs shows the list whole under “This pane is empty.”",
   assert.deepEqual([...empty.querySelectorAll("h3")].map((h) => h.textContent), ["Scripture", "Yours"]);
   assert.deepEqual([...empty.querySelectorAll("button")].map((b) => b.textContent), ["The LIT", "Greek", "Footnotes", "This verse", "Notes", "Search"]);
   assert.equal(p.row.querySelector(".desk-tabrow__more").hidden, true, "no More with nothing to act on");
+  assert.equal(p.row.hidden, true, "nor the row, whose line would stand under the title row's (BVJ, 2026-12-03, Q456)");
   assert.equal(p.bodies.hidden, true);
   // Focus goes to its first choice, and a choice opens that kind here.
   assert.ok(p.focusTab());
@@ -396,6 +397,7 @@ test("a pane with no tabs shows the list whole under “This pane is empty.”",
   assert.equal(empty.hidden, true);
   assert.equal(p.bodies.hidden, false);
   assert.equal(p.row.querySelector(".desk-tabrow__more").hidden, false);
+  assert.equal(p.row.hidden, false, "the row is back with a tab");
 });
 
 test("focusTab focuses the tab named, else the row's stop, else the open one", () => {
