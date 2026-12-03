@@ -21,6 +21,9 @@ nowhere.
 
 ## The records
 
+**Until Featherboa launches, these change on its branch, and on `main` for
+syncing alone** (root `CLAUDE.md`, "Git Workflow").
+
 | Path | Purpose |
 |------|---------|
 | `STUDY-DESK.md` | **The planning and decision record for the Study Desk**: every idea, owner decision, open question and BDR item with its ID, and what is shelved ("Version 2: deferred and shelved"). Phases 1 to 3 are built behind the preview switch (`?desk=on`); nothing reader-facing is released. Read it before proposing or building any part of the desk, and update it when a decision changes. **BDR's Claude reads this repo** (since 2026-10-07), so the website answers by updating `STUDY-DESK.md` on `main` ("One notebook, three homes" holds BDR's sync proposal and the answers); no hand-sent reply documents. |

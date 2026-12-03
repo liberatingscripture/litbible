@@ -297,6 +297,15 @@ the sitemap filter live in `astro.config.mjs`.
 - **`main` is protected**: direct pushes are rejected; changes land via PR.
   Session work happens in a per-task branch and worktree (e.g.
   `.claude/worktrees/<task>/` on branch `claude/<task>`).
+- **Until Featherboa launches (PR #736 merges), Study Desk work goes to
+  `claude/featherboa-build`, not `main`; syncing stays on `main`** (BVJ,
+  2026-12-02). Start the branch there and open its PR against it, notes and
+  answers in the `STUDY-DESK*.md` files included, and take an E number only
+  after checking there. **Syncing** is the notebook service, the connector,
+  accounts, and the encryption spec with its vectors: closed behind
+  `?account=preview`, and the service's preview deploys only from `main`.
+  The account pages' new look is Featherboa's. `BDR-ONBOARDING.md`, "Main or
+  Featherboa," has the steps.
 - **A dev server started from a worktree may still serve `main`.** The preview
   tooling resolves `.claude/launch.json` from the main checkout, so `npm run
   dev` renders `main`'s files, and a file that exists only on the branch
