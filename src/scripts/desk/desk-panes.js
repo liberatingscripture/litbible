@@ -262,13 +262,13 @@ function mountGreek(body, env, pane) {
     chapter = p;
     top = p.verse;
     content.replaceChildren(status("Loading the Greek…"));
-    // The key terms and footnote letters come from the LIT's page; the Greek
-    // shows without them if that page can't be had.
-    let source = { textBox: null, termData: null };
+    // The key terms come from the LIT's page; the Greek shows without them
+    // if that page can't be had.
+    let source = { termData: null };
     let page = null;
     try {
       page = await loadChapterPage(p.bookKey, p.chapter);
-      source = { textBox: page.textBox, termData: page.termData };
+      source = { termData: page.termData };
     } catch (_) {}
     // A note from the Greek (4k) is a note on the LIT's verses, so it needs
     // the chapter's LIT text (a draft has none) and a notebook to keep it.
@@ -281,7 +281,6 @@ function mountGreek(body, env, pane) {
     made = createGreekTab({
       here: hereOf(p),
       visible: () => Boolean(made?.el.isConnected),
-      openVerse: (verse) => pane.set({ ...p, verse }),
       source,
       startVerse: p.verse,
       idSuffix: `-${pane.id}`,

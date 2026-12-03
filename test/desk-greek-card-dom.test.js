@@ -2,8 +2,8 @@
 // word's card," GK-01, GK-09 to GK-19, GK-27, GK-41), driven in happy-dom over the
 // committed Greek files: the hint and the close button, the dictionary form
 // with its transliteration, Find this word's searches and what they ask
-// Study for, Elsewhere's count and link, In the LIT here's footnote letters
-// and glossary line, the text-critical sign's line, and the Dictionary's two
+// Study for, Elsewhere's count and link, In the LIT here's
+// glossary line, the text-critical sign's line, and the Dictionary's two
 // choices.
 
 import { test } from "node:test";
@@ -37,12 +37,11 @@ async function tab({ text = "", terms = null } = {}) {
   localStorage.removeItem("lit-desk-lexicon");
   document.body.innerHTML = `${terms ? `<script type="application/json" id="term-lens-data">${JSON.stringify(terms)}</script>` : ""}
     <article class="chapter"><div class="chapter-paragraphs">${text}</div></article>`;
-  const opened = [];
-  const t = createGreekTab({ here: HERE, visible: () => true, openVerse: (v) => opened.push(v), tabId: TAB_ID });
+  const t = createGreekTab({ here: HERE, visible: () => true, tabId: TAB_ID });
   document.body.append(t.el);
   await t.render();
   await settle(30);
-  return { t, opened, $: (sel) => t.el.querySelector(sel) };
+  return { t, $: (sel) => t.el.querySelector(sel) };
 }
 
 const findMenu = () => document.querySelector('[role="menu"][aria-label="Find this word"]');
@@ -220,36 +219,24 @@ test("Elsewhere counts the dictionary form in the chapter and finds every place 
   }
 });
 
-test("In the LIT here: the verse's footnote letters, each opening This verse, and the glossary's line; gone when empty (GK-11)", async () => {
+test("In the LIT here: the glossary's line, gone for any other word, and never the verse's footnotes (GK-11, GK-13, Q454)", async () => {
   const text = `<p><span data-verse="1"><sup class="vn" id="v1">1</sup> In the beginning<sup class="fn-ref"><a href="#fn-a">a</a></sup> was the Word,<sup class="fn-ref"><a href="#fn-b">b</a></sup></span>
     <span data-verse="2"><sup class="vn" id="v2">2</sup> who was with God in the beginning.</span></p>`;
   const terms = { terms: { logos: { title: "Word", lemmas: ["λόγος"] } }, marks: [{ id: "logos", v: 1, text: "Word" }] };
-  const { t, $, opened } = await tab({ text, terms });
+  const { t, $ } = await tab({ text, terms });
   await t.selectWord(1, 5);
   const lit = $(".desk-greek__lit");
   assert.equal(lit.parentElement.hidden, false);
   const line = lit.querySelector(".desk-greek__lit-line");
   assert.equal(line.textContent, "Rendered here as “Word.” Glossary: Word");
   assert.equal(line.querySelector("a").getAttribute("href"), "/glossary/#logos");
-  const fns = lit.querySelector(".desk-greek__fns");
-  assert.equal(fns.textContent, "Footnotes on verse 1: a, b");
-  const letters = [...fns.querySelectorAll("button.desk-greek__fn")];
-  assert.deepEqual(letters.map((b) => b.getAttribute("aria-label")), [
-    "Footnote a on verse 1, in This verse",
-    "Footnote b on verse 1, in This verse",
-  ]);
-  assert.ok(letters.every((b) => b.classList.contains("kit-inline")));
-  letters[1].click();
-  assert.deepEqual(opened, [1]);
+  assert.equal(lit.children.length, 1, "the glossary's line alone");
+  assert.doesNotMatch(lit.textContent, /footnote/i);
 
-  // ἀρχή is no glossary term: the letters alone, as for every word of the verse.
+  // ἀρχή is no glossary term, so the row goes, though verse 1 has footnotes.
   await t.selectWord(1, 2);
-  assert.equal(lit.querySelector(".desk-greek__lit-line"), null);
-  assert.equal(lit.querySelector(".desk-greek__fns").textContent, "Footnotes on verse 1: a, b");
-
-  // Verse 2 has no letters, and οὗτος no glossary entry: the row goes.
-  await t.selectWord(2, 1);
   assert.equal(lit.parentElement.hidden, true);
+  assert.equal(lit.childNodes.length, 0);
 });
 
 test("a word beside a text-critical sign says so, with a way to the note (GK-27)", async () => {

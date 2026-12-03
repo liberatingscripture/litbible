@@ -102,7 +102,7 @@ async function tab(onAddNote, { here = HERE, ...more } = {}) {
   resetDom();
   // A draft's page has no LIT text, only the Greek (page.js, greekChapter).
   document.body.innerHTML = here === HERE ? `<div class="chapter-paragraphs"></div>` : "";
-  const t = createGreekTab({ here, visible: () => true, openVerse: () => {}, onAddNote, ...more });
+  const t = createGreekTab({ here, visible: () => true, onAddNote, ...more });
   document.body.append(t.el);
   await t.render();
   await settle(30);

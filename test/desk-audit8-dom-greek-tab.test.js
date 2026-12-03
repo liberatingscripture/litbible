@@ -25,7 +25,7 @@ const GREEK = /[Ͱ-Ͽἀ-῿]/;
 async function tab() {
   resetDom();
   document.body.innerHTML = `<div class="chapter-paragraphs"></div>`;
-  const t = createGreekTab({ here: { bookKey: "john", chapter: 3, label: "John 3" }, visible: () => true, openVerse: () => {} });
+  const t = createGreekTab({ here: { bookKey: "john", chapter: 3, label: "John 3" }, visible: () => true });
   document.body.append(t.el);
   await t.render();
   await settle(30);

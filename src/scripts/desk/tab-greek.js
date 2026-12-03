@@ -3,8 +3,7 @@
 // Study's Greek tab (STUDY-DESK.md, "Decisions", 2026-10-08; phase 1f; its
 // card from Featherboa's Phase 12, SITE-FEATHERBOA.md, "The Greek"), on
 // published chapters and on drafts: the SBL Greek New Testament for a
-// chapter, with the chosen word's card docked at the tab's foot. A draft has
-// no LIT text beside it, so its card has no footnote letters.
+// chapter, with the chosen word's card docked at the tab's foot.
 //
 // The Greek scrolls on its own and never follows the page (BVJ: each text
 // scrolls on its own). A "Go to verse N" button names the verse at the page's
@@ -211,14 +210,10 @@ function readTermData() {
 
 /**
  * @param {{ here: { bookKey: string, chapter: number, label: string },
- *   visible: () => boolean, openVerse: (verse: number) => void }} options
- *   `openVerse` opens This verse at a verse (the footnote letters under a
- *   word).
- *
+ *   visible: () => boolean }} options
  *   On Study (desk-panes.js) the chapter isn't the page's: `source` gives
- *   the chapter's text and key terms from its fetched page
- *   (chapter-page.js), with `textBox` null for a draft; `startVerse` is
- *   where it opens; `idSuffix` keeps two panes' ids apart; `tabId` is the
+ *   the chapter's key terms from its fetched page (chapter-page.js);
+ *   `startVerse` is where it opens; `idSuffix` keeps two panes' ids apart; `tabId` is the
  *   tab's own id, after which the card's searches open their Search tab
  *   (GK-19); and `onTopVerse` hears the verse at the Greek's top whenever
  *   the reader's scrolling changes it, which is how the Greek leads back
@@ -237,13 +232,12 @@ function readTermData() {
  *   destroy: () => void }}
  */
 export function createGreekTab({
-  here, visible, openVerse, source = null, startVerse = null, idSuffix = "", tabId = null, onTopVerse = null,
+  here, visible, source = null, startVerse = null, idSuffix = "", tabId = null, onTopVerse = null,
   slowAfter = SLOW_LOAD_MS, onAddNote = null, noteUnavailable = null,
 }) {
   // Why a note can't be added here, or null where one can (or none is offered).
   const noteWhy = onAddNote ? null : NOTE_UNAVAILABLE[noteUnavailable] ?? null;
-  const textBox = source ? source.textBox : pageTextBox();
-  const markers = source ? [] : Array.from(textBox?.querySelectorAll('sup.vn[id^="v"]') ?? []);
+  const markers = source ? [] : Array.from(pageTextBox()?.querySelectorAll('sup.vn[id^="v"]') ?? []);
   const termData = source ? source.termData : readTermData();
 
   const el = make("div", "desk-greek");
@@ -1482,10 +1476,8 @@ export function createGreekTab({
   /**
    * In the LIT here (GK-11): how the LIT renders the word where its
    * dictionary form is one of the page's glossary terms, with the entry's
-   * link, then the verse's footnote letters, each opening This verse there.
-   * It never says which footnote explains the word (GK-12), since nothing
-   * here knows. The row goes only when it has neither line (Q376): the
-   * letters show for every word of a verse that has them, as they did.
+   * link. Any other word has no such row (GK-13). The verse's footnotes
+   * aren't listed (BVJ, 2026-12-02; Q454): This verse has them.
    */
   function renderLit(lemmaForm, verse) {
     litBox.replaceChildren();
@@ -1496,23 +1488,6 @@ export function createGreekTab({
       const a = make("a", "kit-go", `Glossary: ${term.title}`);
       a.href = `/glossary/#${term.id}`;
       p.append(a);
-      litBox.append(p);
-    }
-    const letters = [];
-    for (const a of textBox?.querySelectorAll(`[data-verse="${verse}"] sup.fn-ref a`) ?? []) {
-      const label = a.textContent.trim();
-      if (label && !letters.includes(label)) letters.push(label);
-    }
-    if (letters.length) {
-      const p = make("p", "desk-greek__fns", `Footnotes on verse ${verse}: `);
-      letters.forEach((label, k) => {
-        if (k) p.append(", ");
-        const b = make("button", "kit-inline desk-greek__fn", label);
-        b.type = "button";
-        b.setAttribute("aria-label", `Footnote ${label} on verse ${verse}, in This verse`);
-        b.addEventListener("click", () => openVerse(verse));
-        p.append(b);
-      });
       litBox.append(p);
     }
     litBox.parentElement.hidden = !litBox.childNodes.length;

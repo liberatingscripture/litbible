@@ -24,8 +24,9 @@ dictionary form and that form's transliteration (`glossaryTranslit` in
 `greek-translit.mjs`, the glossary's spelling, never search's keys), then
 labeled rows (Form, In the LIT here, Elsewhere), "Find this word ▾" and
 "Add note," and the Dictionary last, its two lexicons the kit's outlined
-row of choices (`role="radio"`; Q398). No gloss shows; In the LIT here goes only when
-it has nothing to say (queue Q376). The tab's title is read, not seen
+row of choices (`role="radio"`; Q398). No gloss shows. In the LIT here is for the
+glossary's words alone, and the card lists no footnotes of the verse (BVJ,
+2026-12-02; queue Q454). The tab's title is read, not seen
 (GK-01). Its styles are `desk-greek.css` and its controls carry the kit's
 classes in their markup (`src/styles/CLAUDE.md`, "Study's buttons").
 Before touching it:

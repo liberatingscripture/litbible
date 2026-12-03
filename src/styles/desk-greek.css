@@ -536,13 +536,6 @@ html:has(.desk-greek__split--dragging) {
   margin: 0 0 var(--space-3);
 }
 
-/* A footnote letter in the details is the kit's inline control. */
-.desk-greek__fn {
-  font-size: inherit;
-  line-height: inherit;
-  font-style: italic;
-}
-
 /* The two actions, side by side, wrapping; the reason one is unavailable
    under them. */
 .desk-greek__actions {
