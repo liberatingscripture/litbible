@@ -33,13 +33,13 @@
 
 /* Room after the question, before the name begins (Q162), and as much after
    its band, over John 1 (BVJ, 2026-12-02: “More space both above and below
-   the name band”; Q451): 64px, and 96 from a 900px window, where the buttons
-   stand at the right. */
+   the name band”; Q451): 64px on a phone, and 96 from a 480px window, wider
+   than any phone held upright. */
 .home-first__claim {
   margin-bottom: var(--space-8);
 }
 
-@media (min-width: 900px) {
+@media (min-width: 480px) {
   .home-first__claim {
     margin-bottom: var(--space-9);
   }
@@ -248,7 +248,7 @@
   --chapter-text-gap: 0px;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 480px) {
   .home-passage {
     margin-top: var(--space-9);
   }

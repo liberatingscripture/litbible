@@ -6201,10 +6201,12 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   good on computer. Can you bump the font size a bit on mobile?” “Yes, 64 on
   phones,” and “I don't know that 600 should be the breakpoint for the spacing.”
   Built: the three lines 16% larger on a phone (53 pixels at 390, from 46), to
-  74 at most, as they were at 600; and the gaps 64 pixels under a 900px window,
-  where Home's computer layout begins, so a phone held sideways has the smaller
-  ones too. Open: the 900, which is Claude's. Other choices: 700, where the
-  header becomes the computer's, or 820, where Home's columns begin.
+  74 at most, as they were at 600; and the gaps 64 pixels under a 900px window
+  (5371a36e). **Answered** on the 900: “I was actually thinking the spacing
+  break should be narrower than 600, not wider.” So the gaps are 64 pixels
+  under 480px, which is every phone held upright (the widest are about 440),
+  and 96 from there: a phone held sideways, a tablet, a computer. Open: the
+  480, which is Claude's.
 
 ## Questions answered before the run
 

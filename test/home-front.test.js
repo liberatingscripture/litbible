@@ -149,8 +149,8 @@ test("from a 900px window the buttons and the Latest change line stand at the ri
   // As much room after the name's band as before it (BVJ, 2026-12-02; Q451).
   assert.match(block("home-first__claim"), /margin-bottom: var\(--space-8\);/);
   assert.match(block("home-passage"), /margin-top: var\(--space-8\);/);
-  assert.match(css, /@media \(min-width: 900px\) \{\s*\.home-first__claim \{\s*margin-bottom: var\(--space-9\);/);
-  assert.match(css, /@media \(min-width: 900px\) \{\s*\.home-passage \{\s*margin-top: var\(--space-9\);/);
+  assert.match(css, /@media \(min-width: 480px\) \{\s*\.home-first__claim \{\s*margin-bottom: var\(--space-9\);/);
+  assert.match(css, /@media \(min-width: 480px\) \{\s*\.home-passage \{\s*margin-top: var\(--space-9\);/);
   // In the page they follow the name, so that is the order they are read in
   // and the order they stand in on a narrower window.
   const order = ["home-name__last", 'class="home-for"', 'class="home-actions"', 'class="home-latest"', 'class="home-passage"'].map((s) => page.indexOf(s));
