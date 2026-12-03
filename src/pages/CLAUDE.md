@@ -106,8 +106,10 @@ name, the largest thing on the page (rule 5), with the wonk too (Q241);
 changed, E244); the buttons ("Read John 1," the page's one filled button; "Choose a passage ▾,"
 which opens the picker; "Continue: Romans 8" for a returning reader, with
 nothing to forget); the quiet "Latest change" line; John 1:1 to 5 with the
-"Conversation" note; the letter; three pairs; two cards (three where Study
-runs); and four questions. No green band
+"Conversation" note, as much room over it as over the name (64px, and 96
+from a 480px window; Q451); the
+letter; three pairs; two cards (three where Study runs); and four
+questions. No green band
 but a launch's: `LAUNCH_BAND` in the page's frontmatter takes its words
 and last day from `src/lib/launch.mjs` (none yet; `STUDY-DESK.md`, Phase
 6, "The announcement"), a build after its last day leaves it out, and an
@@ -181,14 +183,16 @@ the old page had them. Rules:
    `__lit`, and `__last`, their spaces kept, so it is read and copied
    whole), light above and below and heavy between. **The large part
    follows the column's width** (`cqi`; `.home-first` is the container):
-   one line from a 900px window, two from 480, three under that, each
+   in a window wider than 600px two lines, “Liberation & Inclusion” taking
+   the full line and “Translation” wrapping under it, and three at 600 and
+   narrower (BVJ, 2026-12-02, Q451; one line from 900px until then), each
    breaking where its words wrap (“&” is joined to “Inclusion”), so
-   nothing may balance it. The sizes are BVJ's from the mockups, so they
+   nothing may balance it. The sizes are BVJ's, so they
    are held in `--home-size` on their own rules, and
-   `featherboa-sizes` names them (`HOME_RULE`). A larger text size scales
-   the large part and it takes a line more, since held to one line it
-   would come out smaller than the claim; on a phone titles don't grow
-   (`--heading-scale`), so it keeps its three. **From 900px the buttons and
+   `featherboa-sizes` names them (`HOME_RULE`). A larger text size doesn't
+   grow the two lines, or the first would no longer fit; the name stays
+   larger than the claim. On a phone titles don't grow (`--heading-scale`).
+   **From 900px the buttons and
    the Latest change line stand at the right**, level with the name's last
    part and the line under it: the `h1` is a subgrid of
    `.home-first__way`'s rows, so the two share a row and can't run into
@@ -196,8 +200,9 @@ the old page had them. Rules:
    row they wrap inside it (Continue reading's, near 900px). They follow
    the name in the page, which is the order they are read in and, under
    900px, the order they stand in. In OpenDyslexic they stay under the
-   name until the column is 65em wide, the large part never grows past
-   what holds “& Inclusion” whole (12.2cqi), and no word is broken.
+   name until the column is 65em wide, the large part takes three lines
+   under 900px and at the larger text sizes, never growing past what holds
+   “& Inclusion” whole (12.2cqi), and no word is broken.
    Check a change at every width from 280 to 1920 in every face and
    size, with a Continue reading record and without.
 
