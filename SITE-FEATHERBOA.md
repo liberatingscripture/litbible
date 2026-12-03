@@ -364,7 +364,12 @@ grid with a 1.5-pixel stroke and round ends, sized to sit beside its label.
 alone only if it is one of five everyone knows: **search, close, back,
 forward, and more**. Every other icon keeps its word. The set the proposal
 draws: Read, Notebook, Sheet, Collection, Highlight, Note, Bookmark, Copy,
-Share, Print, Layout, New, Search, Close, Back, More.
+Share, Print, Layout, New, Search, Close, Back, More. **Amended** (BVJ,
+2026-12-02; E257): the icon that folds Study's sidebar is the sixth that may
+stand alone, in both its drawings ("The sidebar"), and Layout's leaves the
+set. Study's Full screen has Lucide's maximize beside its word, and “Exit full
+screen” its minimize (BVJ, the same day: “Use Lucide maximize with the
+fullscreen button and minimize with Exit fullscreen”).
 
 ### Emphasis: four levels
 
@@ -1687,8 +1692,9 @@ New page), and took the answers (“2, yes / 3, yes … / 5, yes”).
   for bringing the page title back that I told you to remove on the Study
   page. If that's the site convention, it should be consistent. And if it
   functions as a menu, that's helpful,” then “2, yes”). "Fold sidebar"
-  stays at its left, then "Study / Sheets ▾ / Advent 2 handout," then the
-  pane count and Full screen at its right. "Sheets ▾" lists the reader's
+  stays at its left (until E257 made it the sidebar's own; "The sidebar"), then
+  "Study / Sheets ▾ / Advent 2 handout," then the pane count and Full screen at
+  its right. "Sheets ▾" lists the reader's
   sheets and "Collections ▾" their collections, so a reader switches
   without the sidebar, which matters most when it is folded to icons.
   Scripture, Notebook, and Trash list nothing, so their line reads plainly
@@ -2017,7 +2023,8 @@ and what follows holds for the panes, which are now the Scripture place.
   the reader is.
 - **The title row**: "Fold sidebar" (icon and word), the page's heading
   "Study Desk," and at the right "Panes 1 2 3" and "Full screen" (the
-  browser's own, E43).
+  browser's own, E43). "Fold sidebar" is the sidebar's own since E257 ("The
+  sidebar").
 - **The command row and the title menu go** (E68's row, and "Study Desk ▾").
   Each command has a home: Add pane and Layout… become the pane count;
   New sheet… and New collection… go to "New…" in the sidebar; Print… goes
@@ -2050,7 +2057,7 @@ and what follows holds for the panes, which are now the Scripture place.
 - **× shows on hover or focus only.** Everything else a tab can do is in
   More: "Open in this pane ▸," "Move this tab to" Left, Middle, or Right
   (the keyboard's way to move it), "Pin to this passage" on a tab that
-  follows, and Close. More is one of the five icons that may stand alone
+  follows, and Close. More is one of the icons that may stand alone
   ("Controls").
 - **Tabs that don't fit fold into "2 more ▾,"** and the open tab always
   shows.
@@ -2081,8 +2088,12 @@ and what follows holds for the panes, which are now the Scripture place.
   pane is added (the one that was already there), and if a user presses it on
   the other, it switches, but if the user presses it on the one that's already
   on, it turns following off completely until they turn one on again”). So
-  they no longer follow the LIT tab last used. The look of the button, and of
-  its mark on the tab, is open: “It just feels busy or crowded visually.”
+  they no longer follow the LIT tab last used. **A note, a search result, or an
+  address moves the tab that leads** (BVJ, 2026-12-02: “tab that leads”), even
+  where the reader last read in another. The look of the button, and of its
+  mark on the tab, is open: “It just feels busy or crowded visually.” BVJ is
+  choosing among three looks (“B, C, or E. Not sure which.”) and five icons,
+  tried in the real page (Q198).
 - **Widths still drag** (BVJ: “keep the adjustable column widths”). Each
   line between panes has its menu of steps and its own reset, as on the
   reading page (E189), and each pane count remembers its own widths, so
@@ -2119,6 +2130,17 @@ and what follows holds for the panes, which are now the Scripture place.
   the page remembers whether it is folded. Three panes want a wide window
   or a folded sidebar: in the mock, at 1,163px, each pane was about 300px
   wide with the sidebar open and 360 with it folded.
+- **What folds it is an icon of its own, at its top** (E257, from BDR's note
+  that “Fold sidebar” crowds the line and its icon reads as a book; BVJ,
+  2026-12-02, from pictures of the choices: “C2, but black when sidebar is
+  open, green when it's folded. Yes, include the text on hover and
+  screenreader.” Then, of Lucide's panel-left-close and panel-left-open: “Yes,
+  use arrows”). Open, it is black, at the sidebar's right edge, above the
+  places; folded, it is green, and the strip's first icon. Its words, “Fold
+  sidebar” and “Open sidebar,” show on hover and are its name. It is the sixth
+  icon that may stand alone ("Icons"). It changes the title row's “Fold
+  sidebar” (icon and word), and Q257's words, which stayed the same. Built
+  (5a348761).
 - **A wheel over it scrolls the page** (BVJ, 2026-12-01: “trying to scroll
   the page while the mouse is over the sidebar on Study does nothing. Users
   should be able to scroll the page there”). In a window too short for its
@@ -2253,14 +2275,13 @@ does, since a link would “unexpectedly navigate away from the Read page”:
 
 ### The passage beside it
 
-- **Choosing a note takes the LIT tab the reader last read in to its
-  verse**: one click from “what did I write?” to “what does it say?” (the
-  proposal's words). With two LIT tabs or more it takes the one that leads
-  (Q198; Claude's reading, which BVJ is weighing: “not sure which makes more
-  sense,” 2026-12-02). It is not a pane inside the list. The record added
-  “with the note in the margin,” which BVJ dropped (2026-12-01, Q217:
-  “keep as is”): a LIT tab draws nothing beside its text, and the note is in
-  the list the reader chose it from.
+- **Choosing a note takes the LIT tab the reader last read in to its verse**:
+  one click from “what did I write?” to “what does it say?” (the proposal's
+  words). With two LIT tabs or more it takes the one that leads (BVJ,
+  2026-12-02, Q198: “tab that leads”). It is not a pane inside the list. The
+  record added “with the note in the margin,” which BVJ dropped (2026-12-01,
+  Q217: “keep as is”): a LIT tab draws nothing beside its text, and the note
+  is in the list the reader chose it from.
 - **If that LIT tab shares the list's pane, the passage opens in the
   pane beside instead.** With one pane, the LIT tab comes forward and
   the list is one tab away. The drawing's toggle button isn't needed.
@@ -2570,7 +2591,8 @@ the header's.
   screen readers, out of sight, since every page has one. **"Four places:
   the header" reverses this** (BVJ, 2026-11-27): the title row carries the
   line every page has, "Study / Sheets ▾ / Advent 2 handout," between
-  "Fold sidebar" and the pane count.
+  "Fold sidebar" and the pane count; and since E257 (BVJ, 2026-12-02) "Fold
+  sidebar" is the sidebar's own ("The sidebar").
 - **The word is "pane," not "column"** (BVJ: “Panes”). BVJ asked: “Is
   ‘Columns’ the right word to use? ‘Panes’ or ‘Sections’ could also work.
   A column could be two columns of the same text, like on a document.”
@@ -3478,7 +3500,15 @@ a section above, this one holds.
   before): the books and the chapter fade at the Settled speed while the
   header, the line, and a phone's bottom bar hold still. Only /read and a
   chapter take part, one chapter to another loads as before, and a reader
-  whose device asks for less motion gets none.
+  whose device asks for less motion gets none. **The first click fades too**
+  (BVJ, 2026-12-02: “On the first click, it didn't look like it faded because
+  it just looked like it loaded various pieces. When I went back and then to
+  the passage again, then I could see the fade.”): a browser draws a page as
+  soon as its styles are in, which on a first visit was before its words, so
+  the books faded into an empty page. Now a page opened this way is first drawn
+  once its words are read, and /read, while it is idle, fetches what a chapter's
+  page needs (nothing for a reader saving data or on a slow line). Built
+  (80443731); BVJ looks at it again (Q291).
 - **/about's sticky line is the glossary's**, back to top included (BVJ:
   “The sticky TOC on the /about page wasn't updated. It should match the
   design of the sticky line on /glossary, including the back to top button
@@ -3525,9 +3555,9 @@ a section above, this one holds.
 - **Whether Source Sans 3 has the SBLGNT's text-critical signs** ("Sizes,
   space, and the measure"). Its served file has no old-style figures, so
   one that has them is cut (above).
-- **What BVJ has still to say** (the queue, whose entries say each): how
-  “Lead” (Q198) and the crossfade (Q291) look, both tries; which LIT tab a note
-  or a search result moves (Q198); and Q450, four words of /privacy. Checkpoint B and BVJ's answers of 2026-12-02
+- **What BVJ has still to say** (the queue, whose entries say each): which look
+  and which icon “Lead” takes (Q198), and how the crossfade looks now that the
+  first click fades (Q291). Checkpoint B and BVJ's answers of 2026-12-02
   closed the rest, the phone banner's button (Q181), Extra large in
   OpenDyslexic (Q146), the account button's tooltip (Q28), and Home's
   opening (Q162) among them.

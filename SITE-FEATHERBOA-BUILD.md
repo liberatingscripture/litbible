@@ -1020,9 +1020,8 @@ How a question waits. The run adds to it; BVJ answers at a checkpoint.
   and the Notebook's rows (2c4f5097, Q426 to Q428); E252's check is in “Every
   phase,” above, and its pass is Q436 to Q443. E253 (/apps's “No account.”) is
   BDR's. E256 is settled by Q395, and the design explored from it, “Study in
-  Sunshine,” is on its own branch (`claude/featherboa-study-sunshine`), out of
-  this one by BVJ's word: nothing of it is merged or copied here unless BVJ
-  says so.
+  Sunshine,” on a branch of its own, is scrapped (BVJ, 2026-12-02: “We're going
+  to scrap the sunshine branch.”).
   **Home's name** is BVJ's of 2026-12-02, from a session on Home alone (Q451).
   **BVJ's own messages** of 2026-12-01 and 2026-12-02 changed more than the
   queue asked: Release Notes under one place (03515992), then Read's menu
@@ -3196,6 +3195,27 @@ Entered by the run:
   leading tab's chapter, so a note chosen there that moved the other would leave
   both on one chapter; and the tab that leads is marked, where nothing marks the
   one last read in. With following off, it is the one last read in.
+  **Answered** (BVJ, 2026-12-02): “tab that leads.” As built.
+  **The look, tried in the real page** (BVJ, the same day: “Q198, let's look at
+  it together.”): a switcher outside the site's code, by day and by night, with
+  (a), (b), (c), and a new one, (e): the icon after each LIT tab's name, green
+  on the one that leads and gray on the other, pressed there. (b) and (c) gained
+  one thing: where the tab that leads is behind another in its pane, its name
+  carries the mark. (d) was left out. BVJ: “B, C, or E. Not sure which,” with
+  nine of Lucide's icons to try: “arrow-down-to-dot / flag-triangle-right /
+  square-star / square-chevrons-up / square-check / workflow / network / split,
+  merge (one for having it follow, one for stopping it).” All were added. Then:
+  “I've ruled out arrow-down-to-dot, square-star, workflow, and network. For
+  square-check, it's non-leading counterpart should just be an empty square.”
+  **Left: (b), (c), or (e), with the footprints, flag-triangle-right,
+  square-chevrons-up, square-check and an empty square, or split and merge.**
+  (b) and (e) show an icon with no word, a seventh beside the sidebar's (CT-19,
+  E257), and (e) puts it on a tab's name (SD-23); with either, the tour's “the
+  one marked ‘Lead’” and the help page's “Tabs that follow, and the way back”
+  are written again. Recommendation: (c) with square-check, which reads as on or
+  off at once, its word saying what is on, and changes no rule; without the
+  word, the flag, since a box to check doesn't say what for. None is built until
+  BVJ picks.
 - **Q199. The LIT tab keeps its passage bar under the row** (SD-22,
   SD-39). Meanwhile: only ‹ › moved into the row; the field, “Show ▾,”
   “Open on its page,” and the way back stay on a bar under it, and
@@ -3619,6 +3639,9 @@ Entered by the run:
   (`aria-pressed`) and announces nothing. Other choice: words that change
   to “Open sidebar.” Recommendation: as built.
   Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
+  **Changed** (BVJ, 2026-12-02; E257): an icon alone at the sidebar's top, “Fold
+  sidebar” while it is open and “Open sidebar” while it is folded, on hover and
+  as its name, which takes the place of `aria-pressed`. Built (5a348761).
 - **Q258. The frame's sizes** (SD-68, DI). The title row and the sidebar
   keep the kit's sizes, as the header does, so the Display tray's size
   (`--desk-ui`) doesn't reach them. Other choice: follow it.
@@ -3922,7 +3945,24 @@ Entered by the run:
   between /read and a chapter alone, at the Settled speed, the header, the
   line, and a phone's bottom bar held still; Chrome, Edge, and Safari draw it,
   Firefox loads as before, and reduced motion turns it off. **BVJ judges it on
-  the preview.** BVJ, 2026-12-02: “I'll take a look.”
+  the preview.** BVJ, 2026-12-02: “I'll take a look.” Then: “On the first click,
+  it didn't look like it faded because it just looked like it loaded various
+  pieces. When I went back and then to the passage again, then I could see the
+  fade.” Measured on a connection like the live site's, with nothing stored: the
+  page was first drawn at 116 ms with none of its words, the fade over it ended
+  at 301, its words were all in at 410, Search then moved (428), and Study's
+  pane came at 659. Built (80443731): a page opened from the other of the two is
+  first drawn once its words are read (`src/lib/read-hold.mjs`), and /read, while
+  it is idle, fetches the files a chapter's page needs
+  (`src/scripts/read-ahead.js`): 66 files, 229 KB, on a computer with Study, and
+  15, 35 KB, elsewhere; none for a reader saving data or on a 2G line; nothing is
+  stored by the site. Now the first click is drawn at 59 ms with its words, fades
+  from 62 to 295, with Search in its place from the start and Study's pane at
+  275; clicked before those files are in, it still opens whole (221 to 258 ms).
+  Safari, which can't wait, shows the fade where it has read the words in time
+  and else loads as before. Claude's call: the 229 KB, fetched for a reader who
+  may pick no chapter. Other choice: only the holding, a first click fading
+  whole but slower. **BVJ looks at it again.**
 - **Q292. /read and the three panes** (BP-23; BVJ's message of
   2026-11-29). When the Read page becomes three panes, /read keeps the
   books where the three are, as BVJ's Q169 asked (“along with whatever
@@ -5342,9 +5382,9 @@ Entered by the run:
   The reason the cards on /apps can do it is because they represent liturgical
   seasons; they mean something. For the home page, have the cards match the
   cards elsewhere on the site (except /apps).” Built (9ee73730): the three
-  cards are a hairline on the page's own color. It answers E256 for this
-  branch; the design explored from E256's third choice, “Study in Sunshine,”
-  is on a branch of its own.
+  cards are a hairline on the page's own color. It answers E256; the design
+  explored from E256's third choice, “Study in Sunshine,” on a branch of its
+  own, is scrapped (BVJ, 2026-12-02).
 - **Q396. A link that stands alone ends in an arrow** (BDR's second note;
   `src/pages/index.astro`). BDR asked what best practice says for links
   outside a block of text, “Namely the green ones on the home screen,”
@@ -6178,6 +6218,7 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   follow, “if you chose one,” and nothing of none. Proposal: “which LIT tab the
   others follow, if you chose one, or that none does,” Cost: four words. Not
   applied: the page is BVJ's. Recommendation: the proposal.
+  **Answered** (BVJ, 2026-12-02): “Q450, yes.” Applied (80443731).
 - **Q451. Home's name on two lines on a computer** (Q162, FR-20;
   `src/styles/pages/home.css`). BVJ, 2026-12-02: “Try keeping the same basic
   layout of the Name band, but increasing font size so that Liberation &
@@ -6207,6 +6248,12 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   under 480px, which is every phone held upright (the widest are about 440),
   and 96 from there: a phone held sideways, a tablet, a computer (e2ac5074).
   **Answered** on the 480, which was Claude's: “Yes, 480.”
+- **Q452. Full screen's icons** (SD-07, E43). BVJ, 2026-12-02: “Use Lucide
+  maximize with the fullscreen button and minimize with Exit fullscreen.” Built
+  (5a348761) on Study's title row, where the button had its words alone: the icon
+  comes before the word, and changes with it. Present mode's own “Full screen”
+  has its words alone, as the buttons beside it do, so it is as it was. Other
+  choice: the same two icons there. Cost: small. Recommendation: as built.
 
 ## Questions answered before the run
 
@@ -6504,9 +6551,15 @@ with its last commit when done; never delete a line.
   checking them: a long passage cut “Scripture” in Study's sidebar, mended in
   385b921f. BVJ's second answers of that day (Q198, Q437, Q449, and yes to all
   that was built to look at or as recommended, Q419 to Q447): “Lead” on from
-  the first, and the privacy page's line, 72bdc165.
-  Kept out: “Study in Sunshine,” on its own branch. Its record in
-  00bc9ea8 and after; queue Q419 to Q450
+  the first, and the privacy page's line, 72bdc165. BVJ's third (Q198's tab that
+  moves, Q450, and the first click of Q291): the fade from the first click, and
+  /privacy's words, 80443731. “Lead”'s looks and icons, tried in the real page
+  (Q198). Study's sidebar, folded by an icon at its top (E257), and Full
+  screen's icons (Q452), 5a348761. Pull requests #771 to #775 merged in: E257's
+  and E256's records, the rule that Study's work comes here and syncing stays on
+  `main`, Study's page tests, and Home's name (Q451).
+  “Study in Sunshine” is scrapped (E256). Its record in
+  00bc9ea8 and after; queue Q419 to Q452
 
 **Baselines** (Phase 0), from a build of `main` at `18166ff7`, gzip at
 level 9, a page counting its HTML, its stylesheets, and the scripts it loads
