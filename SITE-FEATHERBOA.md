@@ -371,7 +371,10 @@ set. Study's Full screen has Lucide's maximize beside its word, and “Exit full
 screen” its minimize (BVJ, the same day: “Use Lucide maximize with the
 fullscreen button and minimize with Exit fullscreen”). Study's pane counts have
 one each, beside their numbers (BVJ, 2026-12-03: “add glyphs with the numbers of
-panes. 1 rectangle-horizontal, 2 columns-2, 3 columns-3”; Q455).
+panes. 1 rectangle-horizontal, 2 columns-2, 3 columns-3”; Q455). **On trial**
+(BVJ, the same day; Q459): a dragged tab of Study's becomes Lucide's folder,
+alone and at 48 pixels with a 2-pixel stroke, since it is a picture of the tab
+in hand and not a control.
 
 ### Emphasis: four levels
 
@@ -2091,7 +2094,8 @@ and what follows holds for the panes, which are now the Scripture place.
   “Dragging to reorder the tabs could be nice”), or between another pane's
   tabs; on the rest of a pane it goes to the end, as before (“I didn't
   realize they were draggable. Leave that as it is”). While it is held, a
-  line stands where it would land. Along its own row **only the order
+  line stands where it would land, and the tab is a folder in the pointer's
+  fist (Q459, built to look at). Along its own row **only the order
   changes**: the open tab, the working pane, the LIT tab that leads, and
   what follows it are as they were. More's "Place in row" moves it a place
   at a time without dragging. Tabs folded into “2 more” come after the ones

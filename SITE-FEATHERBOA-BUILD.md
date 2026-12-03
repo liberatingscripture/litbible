@@ -6354,6 +6354,27 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   focused, each says what it finds (“Find this form,” “Find every form,” “Find
   this Strong’s number”), since the word and its form can read the same; a
   Ctrl-click opens the search page. Cost: small. Recommendation: as built.
+- **Q459. A dragged tab as a folder** (SD-32, CT-19, MO-04; `pane-move.js`,
+  `desk-panes.css`). BVJ, 2026-12-03: “Can we try having an animation of the tab
+  shrinking and becoming lucide "folder" (but bigger than the other glyphs we
+  use as icons on the site) held by the curser fist instead of just the curser
+  fist not looking attached to anything?” Built to look at (566d88c7): once a
+  press has moved 5px, a copy of the tab shrinks into the fist and the folder
+  takes its place, then goes wherever the pointer goes. Claude's calls: the
+  folder is 48px, where icons beside words are 14 to 20; its stroke is 2px, as
+  the line's and the box's are, and it is tinted, so words under it don't run
+  through it; it hangs from the fist by its top edge, with the folder's own tab
+  in view; the change takes 260 ms (Large), which is long enough to see it
+  shrink; the tab's place in the row is kept, faded to 40%; the line, the box,
+  and the label stay above the folder, and the label moves to below it; in high
+  contrast it is an outline in the system's highlight color; a reader who asks
+  for less motion gets the folder at once; a screen reader hears nothing new.
+  Letting go ends it at once, with nothing played backward. The browser draws
+  the fist, and the folder is placed for Chrome's on Windows; another browser's
+  may sit a few pixels off. Other choices: a quicker change (180 ms); the folder
+  in the middle of the fist, which covers more of it; a folder that opens back
+  into the tab where it is let go; the tab's name under the folder; the fist
+  alone, as before. Cost: none left. Recommendation: as built.
 
 ## Questions answered before the run
 

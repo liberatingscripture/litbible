@@ -809,7 +809,8 @@
   `npm run build:icons`; `<Icon name="…" />` in `.astro` files, `icon()` or
   `iconNode()` in scripts). An icon stands alone only if it is search,
   close, back, forward, or more, or folds Study's sidebar (E257), with a
-  name for screen readers; every other icon keeps its word. Typed glyphs (× ‹ › ▾ ▸, and ↑ ↓ ⠿ alone)
+  name for screen readers; every other icon keeps its word. (The folder a
+  dragged tab of Study's becomes is no control; Q459.) Typed glyphs (× ‹ › ▾ ▸, and ↑ ↓ ⠿ alone)
   never stand in for one.
 - **A link that opens a new tab carries the set's new-tab mark** after its
   last word, from one rule in `kit.css` (BVJ, Checkpoint A, Q6), on screen
