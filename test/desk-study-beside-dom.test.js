@@ -17,7 +17,8 @@
 // a fresh body. The copies before it would still answer the document's events
 // (lit:desk-search opens a Search tab in each, and each saves its own state),
 // so a boot takes off the listeners the copies before it put on the document
-// and the window, known by the copy's address in the line that added them.
+// and the window, known by the copy's address in the line that added them, and
+// each test leaves the page before it (test/helpers/leave-page.mjs).
 // The LIT tabs are laid out by test/helpers/lit-tab-layout.mjs; chapters, the
 // verse index and the Greek's data come from the stub below. Never
 // assert.equal two elements.
@@ -27,6 +28,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { IDBFactory } from "fake-indexeddb";
 import { settle, window } from "./helpers/browser-env.mjs";
+import { leavePage } from "./helpers/leave-page.mjs";
 import { installLitLayout } from "./helpers/lit-tab-layout.mjs";
 import { bookKeyToLabel } from "../src/data/books.js";
 import { createRecord } from "../src/lib/desk-records.mjs";
@@ -109,6 +111,7 @@ installLitLayout(window);
 let run = 0;
 /** The page as it opens, with what is in storage now. */
 async function boot({ drafts = {} } = {}) {
+  leavePage();
   window.happyDOM.setURL("http://localhost/study/");
   document.documentElement.setAttribute("data-desk", "on");
   document.body.innerHTML = page(drafts);
@@ -119,6 +122,7 @@ async function boot({ drafts = {} } = {}) {
 }
 
 beforeEach(() => {
+  leavePage();
   localStorage.clear();
   sessionStorage.clear();
   localStorage.setItem("lit-desk-page-tour", JSON.stringify(["never"]));
