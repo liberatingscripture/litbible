@@ -106,7 +106,8 @@ name, the largest thing on the page (rule 5), with the wonk too (Q241);
 changed, E244); the buttons ("Read John 1," the page's one filled button; "Choose a passage ▾,"
 which opens the picker; "Continue: Romans 8" for a returning reader, with
 nothing to forget); the quiet "Latest change" line; John 1:1 to 5 with the
-"Conversation" note, as much room over it as over the name (96px; Q451); the
+"Conversation" note, as much room over it as over the name (64px, and 96
+from a 900px window; Q451); the
 letter; three pairs; two cards (three where Study runs); and four
 questions. No green band
 but a launch's: `LAUNCH_BAND` in the page's frontmatter takes its words

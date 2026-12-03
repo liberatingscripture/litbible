@@ -33,9 +33,16 @@
 
 /* Room after the question, before the name begins (Q162), and as much after
    its band, over John 1 (BVJ, 2026-12-02: “More space both above and below
-   the name band”; Q451). */
+   the name band”; Q451): 64px, and 96 from a 900px window, where the buttons
+   stand at the right. */
 .home-first__claim {
-  margin-bottom: var(--space-9);
+  margin-bottom: var(--space-8);
+}
+
+@media (min-width: 900px) {
+  .home-first__claim {
+    margin-bottom: var(--space-9);
+  }
 }
 
 .home-claim,
@@ -108,10 +115,12 @@
    2026-12-02: “At 600, it should break to 3 lines”; Q451). It was one
    line from 900px until then, 80px at 1440, and two from 480. Each breaks
    where its words wrap: "&" is joined to "Inclusion," and nothing balances
-   them. A larger text size doesn't grow the two lines, or the first would no
-   longer fit; the name stays larger than the claim. */
+   them. The three are 53px at 390, up from 46 (BVJ, the same day: “bump the
+   font size a bit on mobile”), and grow to 74. A larger text size doesn't grow
+   the two lines, or the first would no longer fit; the name stays larger than
+   the claim. */
 .home-name__lit {
-  --home-size: 13.4cqi;
+  --home-size: min(15.5cqi, 4.625rem);
   margin-block: var(--space-1);
   font-variation-settings: var(--fraunces-name);
   font-weight: 700;
@@ -232,11 +241,17 @@
 .home-passage {
   /* As much room after the name's band as before it, so the name stands out
      (Q451). */
-  margin-top: var(--space-9);
+  margin-top: var(--space-8);
   container: home-passage / inline-size;
   font-size: calc(var(--size-scripture) * var(--reading-scale, 1));
   /* Home sets no gap under the text: the note follows it. */
   --chapter-text-gap: 0px;
+}
+
+@media (min-width: 900px) {
+  .home-passage {
+    margin-top: var(--space-9);
+  }
 }
 
 .home-passage__ref {

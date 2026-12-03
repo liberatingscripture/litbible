@@ -6197,7 +6197,14 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   at 1440 by 900 the first screen ends at the passage's reference (71e7d88c).
   Then, the same day: “More space both above and below the name band.” Both
   are 96 pixels, the scale's largest step, at every width, so at 1440 by 900
-  the first screen ends at the “Latest change” line.
+  the first screen ends at the “Latest change” line (b9559059). Then: “It looks
+  good on computer. Can you bump the font size a bit on mobile?” “Yes, 64 on
+  phones,” and “I don't know that 600 should be the breakpoint for the spacing.”
+  Built: the three lines 16% larger on a phone (53 pixels at 390, from 46), to
+  74 at most, as they were at 600; and the gaps 64 pixels under a 900px window,
+  where Home's computer layout begins, so a phone held sideways has the smaller
+  ones too. Open: the 900, which is Claude's. Other choices: 700, where the
+  header becomes the computer's, or 820, where Home's columns begin.
 
 ## Questions answered before the run
 
