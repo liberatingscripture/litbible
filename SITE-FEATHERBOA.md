@@ -2076,7 +2076,7 @@ and what follows holds for the panes, which are now the Scripture place.
 - **What a pane can show is one grouped list**: Scripture (The LIT,
   Greek, Footnotes, This verse), Yours (Notes, Sheets, Collections), and
   Search on its own line. More's "Open in this pane ▸" holds it, and an
-  empty pane shows it whole.
+  empty pane shows it whole, with no row of tabs over it (BVJ, 2026-12-03; Q456).
 
 ### Opening, moving, and following
 
