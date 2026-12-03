@@ -172,7 +172,8 @@ page," and it should run this whole loop with you.**
 
 1. **Start fresh.** Claude Code makes sure your copy is up to date with `main`
    (`git switch main`, then `git pull`), then creates a **new branch** for this
-   change. *(Never make changes while sitting on `main`.)*
+   change. *(Never make changes while sitting on `main`.)* Study Desk work starts
+   from Featherboa's branch instead (Section 5, "Main or Featherboa").
 2. **Make the change.** You tell Claude Code what you want (on the `/apps` page,
    say); it edits the files. Keep each change small and focused — one idea per PR is
    ideal and much easier for BVJ to review.
@@ -314,6 +315,45 @@ page frame used by *every* page) and `global.css` (the stylesheet loaded by
 own files.** If a shared file truly must change, follow Section 6 and prove no
 other page moved.
 
+### Main or Featherboa: where your work goes
+
+**The Study Desk goes to Featherboa, and syncing stays on `main`** (BVJ,
+2026-12-02). Featherboa is the site's next design, pull request #736, on the
+branch `claude/featherboa-build`. This holds until Featherboa launches, which
+is when #736 merges. After that, everything goes to `main` again.
+
+| Your work | Where it goes |
+|-----------|---------------|
+| **The Study Desk**: any page, pane, or control of it, what its records hold, and any note or answer about it (`STUDY-DESK.md`, `STUDY-DESK-FIXES.md`, `STUDY-DESK-FORMAT.md`) | `claude/featherboa-build` |
+| **Featherboa** itself, and how any page looks in it, the account pages included | `claude/featherboa-build` |
+| **Syncing**: the notebook service (`workers/notebook-service/`), the code that talks to it (`src/scripts/desk/sync/`), accounts and signing in (`src/scripts/desk/account/`), and the encryption spec with its vectors | `main` |
+| **Everything else**: `/apps` and `/privacy` as they are now, and what the apps download | `main` |
+
+**Why syncing stays on `main`.** Readers can't reach it there: it is closed
+unless one browser opens it with `?account=preview`. And the test copy of the
+notebook service, which the apps use, updates only from `main`. Merging a
+syncing change to `main` does not open syncing to readers. That is BVJ's own
+later step.
+
+`STUDY-DESK-FOR-THE-APPS.md` is on both branches: an entry about syncing goes
+on `main`, and any other on Featherboa's. Read both copies.
+
+**If one change is about both, make two pull requests.** If you can't tell
+which it is, ask BVJ.
+
+**For Featherboa's branch**, the steps in Section 7 change in two places:
+```
+git fetch origin
+git switch -c <branch-name> origin/claude/featherboa-build
+...
+gh pr create --base claude/featherboa-build ...
+```
+Never push to `claude/featherboa-build` itself: BVJ's Claude is building on it.
+BVJ reviews your pull request as always, and BVJ's Claude merges it there once
+BVJ says yes. Before you take a new E number, look for the newest one in that
+branch's `STUDY-DESK-FIXES.md` and in the open pull requests, since `main`
+won't have it.
+
 ### Featherboa: the changes approved tentatively
 
 Featherboa (pull request #736, the site's next design) keeps a queue of
@@ -327,7 +367,7 @@ looks such a change over before it is built, so say in your note that it is in
 this category. Every other change waits for BVJ to decide, including one to an
 entry BVJ answered one by one (section A or B). Propose a change in a note in
 `STUDY-DESK-FIXES.md`, as your notes on Featherboa have been, naming the
-entry's Q number.
+entry's Q number, in a pull request to Featherboa's branch (above).
 
 ---
 
@@ -429,7 +469,9 @@ red ✗ means something needs fixing — open the failing check on GitHub to rea
 log, fix it locally, and push again (the PR and CI update automatically).
 
 ### Git + PR mechanics (exact commands)
-Start each change from an up-to-date `main`, on a new branch:
+Start each change from an up-to-date `main`, on a new branch (Study Desk work:
+from Featherboa's branch, and its pull request goes back there; Section 5,
+"Main or Featherboa"):
 ```
 git switch main
 git pull
@@ -530,6 +572,10 @@ Code → `gh auth login` → clone with GitHub Desktop → `npm install` → `np
 → preview `/apps` in browser → `npm run build && npm run check:links && npm test`
 → `git commit` → `git push` → `gh pr create --reviewer liberatingscripture` →
 BVJ reviews & merges → back to `main`.
+
+**Study Desk work** starts from `origin/claude/featherboa-build` and its pull
+request goes there (`--base claude/featherboa-build`). **Syncing** stays on
+`main`.
 
 **Golden rule:** stay in your pages' own files; if a change touches `Layout.astro` or
 `global.css`, make it additive/scoped and prove no other page changed.
