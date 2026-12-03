@@ -5142,6 +5142,8 @@ Entered by the run:
   glossary word; one condition in `tab-greek.js`. Recommendation: as
   built.
   Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
+  Replaced by Q454 (BVJ, 2026-12-02): the letters are gone, so the whole row
+  is hidden outside the glossary's words.
 - **Q377. The transliteration is made in the browser** (GK-09, GL-18;
   6f690440). The record says one rule makes the card's “λόγος logos” when
   the site is built, matching the glossary's. What the run does:
@@ -6291,6 +6293,14 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   “Choose passage. Current: John, Chapter 3,” as on the phone. Other choices:
   “John 3 ▾,” as the phone has it; two buttons with one caret; a menu of its own
   for each part. Cost: small. Recommendation: as built.
+- **Q454. The card without the verse's footnotes** (GK-11, GK-13;
+  `tab-greek.js`). BVJ, 2026-12-02: “The Greek term card on Featherboa doesn't
+  need to list the footnotes of the verse.” "In the LIT here" ended with
+  “Footnotes on verse 1: a, b,” each letter opening This verse (Q376). Built
+  (4f2e530b): the line is gone, and with it the row on every word outside the
+  glossary, as GK-13 says. Claude's calls: the Dictionary's line, “The LIT’s
+  footnotes give its reasons,” stays, since it lists none; the help page's
+  words follow. Cost: small.
 
 ## Questions answered before the run
 
@@ -6598,8 +6608,9 @@ with its last commit when done; never delete a line.
   and E256's records, the rule that Study's work comes here and syncing stays on
   `main`, Study's page tests, and Home's name (Q451).
   “Study in Sunshine” is scrapped (E256). The line's book and chapter are one
-  button, with one caret (Q453), 0b4b8f4e. Its record in
-  00bc9ea8 and after; queue Q419 to Q453
+  button, with one caret (Q453), 0b4b8f4e. The Greek card lists no footnotes
+  (Q454), 4f2e530b. Its record in
+  00bc9ea8 and after; queue Q419 to Q454
 
 **Baselines** (Phase 0), from a build of `main` at `18166ff7`, gzip at
 level 9, a page counting its HTML, its stylesheets, and the scripts it loads

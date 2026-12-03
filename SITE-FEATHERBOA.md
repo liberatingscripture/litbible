@@ -2863,9 +2863,11 @@ Choosing a word opens its card under the text, in the house's plain rows:
   and articles"). One rule makes them when the site is built, matching the
   glossary's.
 - **Form**: the parsing in words, with MorphGNT's code beside it, as today.
-- **In the LIT here**: today's two lines, "rendered here as “Conversation”"
-  with its glossary link (for the glossary's words), and "LIT notes on
-  verse 1: a," each letter opening This verse. It never names one footnote
+- **In the LIT here**: "rendered here as “Conversation”" with its glossary
+  link, for the glossary's words. **It doesn't list the verse's footnotes**
+  (BVJ, 2026-12-02: “The Greek term card on Featherboa doesn't need to list
+  the footnotes of the verse”; Q454); today's second line, "LIT notes on
+  verse 1: a," each letter opening This verse, goes. It never names one footnote
   as a word's explanation, since the site doesn't know which note is about
   which word (the alignment file: nobody guesses), so the proposal's
   "footnote a explains the choice" goes. Outside the glossary's words the
