@@ -9,9 +9,10 @@
   "Finding a passage"; RP-29 to RP-32, FP-27, FP-28). `ScriptureLayout`
   passes Layout a `readingLine` (`{ book, chapter, studyHref }`, chapter
   `"intro"` on an introduction), and Layout draws `PlaceLine.astro`'s
-  reading half under the header, drafts included: "John ▾ / Chapter 3 ▾"
-  (each part opens the passage picker, the book at the books and the
-  chapter at its grid; links to /read without JS) with ‹ › right after it,
+  reading half under the header, drafts included: "John / Chapter 3 ▾"
+  (one button that opens the passage picker, with one caret, since two with
+  a caret each opened one menu: BVJ, 2026-12-02, Q453; a link to the book's
+  chapters on /read without JS) with ‹ › right after it,
   then Search over the text's right edge, and at the line's right the
   Notebook and "Study John 3" (BVJ, 2026-11-29). **Search stands where the
   text column ends as the page opens it**, at the window's width and the

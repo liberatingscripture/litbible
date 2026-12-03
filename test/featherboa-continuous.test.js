@@ -126,7 +126,7 @@ function chapterPage(book, n, count, drafts = []) {
   const data = JSON.stringify({ book, chapter: n, drafts, nav });
   return `
 <nav class="place-line" aria-label="Place">
-  <button type="button" class="place-line__pick" data-picker-open="chapters">Chapter ${n}</button>
+  <a class="place-line__pick" href="/read/#picker-${book}" data-picker-open="books">${name(book)}<span class="place-line__chapter">Chapter ${n}</span></a>
   <span class="place-line__turn"><a href="${prev}" rel="prev" aria-label="Previous">‹</a><a href="${next}" rel="next" aria-label="Next">›</a></span>
 </nav>
 <span class="site-header__picker-label">${name(book)} ${n}</span>
@@ -293,7 +293,7 @@ test("the address follows the chapter being read by replaceState, adding nothing
     assert.equal(location.pathname, "/john-5/");
     assert.deepEqual(history.state?.readOn, { book: "john", chapter: 5, verse: null });
     assert.equal(document.title, titleOf("john", 5));
-    assert.match(document.querySelector(".place-line__pick").textContent, /Chapter 5/);
+    assert.equal(document.querySelector(".place-line__pick").textContent, "JohnChapter 5", "the chapter is the one read, the book as it was");
     assert.equal(turn("prev")?.getAttribute("href"), "/john-4/");
     assert.equal(turn("next")?.getAttribute("href"), "/john-6/");
     assert.equal(turn("next")?.getAttribute("aria-label"), "Next: John 6");

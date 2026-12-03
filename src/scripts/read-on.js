@@ -688,9 +688,8 @@ export function startReadingOn(root) {
   /** Everything that names the chapter being read, for this entry's. */
   function showPlace(entry) {
     const n = entry.chapter;
-    const pick = document.querySelector('.place-line__pick[data-picker-open="chapters"]');
-    const words = pick ? [...pick.childNodes].find((c) => c.nodeType === 3 && c.data.trim()) : null;
-    if (words) words.data = `Chapter ${n}`;
+    const words = document.querySelector(".place-line__chapter");
+    if (words) words.textContent = `Chapter ${n}`;
     const [prevHref = "", prevLabel = "", nextHref = "", nextLabel = ""] = nav[n] ?? [];
     const prev = [prevHref, prevLabel];
     const next = [nextHref, nextLabel];

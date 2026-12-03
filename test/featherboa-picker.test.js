@@ -210,25 +210,25 @@ function picker({ full = false, book = "", chapter, drafts } = {}) {
 }
 
 /** A page with the dialog Layout.astro draws, its picker kept in a
- *  <template> until the first opening: on John 3 (the place line's book and
- *  chapter, and its ›), or with `book: ""` a page that names no passage
+ *  <template> until the first opening: on John 3 (the phone's row, the place
+ *  line's passage, and its ›), or with `book: ""` a page that names no passage
  *  (Home's “Choose a passage”). The header's Read menu has Scripture, a
  *  link to /read, on both (BVJ, Q169 and 2026-12-02). */
 function page({ book = "john", chapter = 3, drafts } = {}) {
   const line = book
     ? `<div class="place-line place-line--reading" data-place-line>
         <p class="place-line__trail">
-          <a class="kit-btn kit-btn--plain place-line__pick" id="line-book" href="/read/" data-picker-open="books">John</a>
-          <a class="kit-btn kit-btn--plain place-line__pick" id="line-chapter" href="/read/#picker-john" data-picker-open="chapters">Chapter 3</a>
+          <a class="kit-btn kit-btn--plain place-line__pick" id="line-pick" href="/read/#picker-john" data-picker-open="books">John<span class="place-line__chapter">Chapter 3</span></a>
         </p>
         <nav class="place-line__turn" aria-label="Chapters"><a class="kit-icon" id="line-next" href="/john-4/" rel="next" aria-label="Next: John 4">›</a></nav>
       </div>`
     : "";
+  const row = book ? `<a class="kit-btn kit-btn--plain site-header__picker" id="row-pick" href="/read/" data-picker-open="chapters">John 3</a>` : "";
   const main = book
     ? `<h1>John 3</h1>`
     : `<h1>A Bible that’s <em>for</em> everyone</h1><a class="kit-btn kit-btn--tinted" id="choose" href="/read/" data-picker-open="chapters">Choose a passage</a>`;
   document.body.innerHTML = `
-    <header class="site-header"><nav class="site-nav"><a class="kit-row" id="header-read" href="/read/">Scripture</a></nav></header>
+    <header class="site-header"><nav class="site-nav"><a class="kit-row" id="header-read" href="/read/">Scripture</a></nav>${row}</header>
     ${line}
     <main id="main-content">${main}</main>
     <dialog class="picker-dialog" id="passagePicker" aria-label="Choose passage" data-picker-dialog><template data-picker-template>${picker({ book, chapter: book ? chapter : undefined, drafts })}</template></dialog>`;
@@ -296,16 +296,16 @@ beforeEach(() => {
   localStorage.clear();
 });
 
-test("the place line's book opens the panel at the books, with focus in the field (FP-02, RP-29)", () => {
+test("the place line's passage opens the panel, with focus in the field (FP-02, RP-29; one button, BVJ, 2026-12-02, Q453)", () => {
   page();
   begin();
-  const book = $("#line-book");
-  assert.equal(book.getAttribute("href"), "/read/", "a link to /read without JavaScript");
-  assert.equal(book.getAttribute("role"), "button");
-  assert.equal(book.getAttribute("aria-controls"), "passagePicker");
-  assert.equal(book.getAttribute("aria-haspopup"), "dialog");
+  const pick = $("#line-pick");
+  assert.equal(pick.getAttribute("href"), "/read/#picker-john", "a link to the book's chapters on /read without JavaScript");
+  assert.equal(pick.getAttribute("role"), "button");
+  assert.equal(pick.getAttribute("aria-controls"), "passagePicker");
+  assert.equal(pick.getAttribute("aria-haspopup"), "dialog");
   assert.deepEqual(expanded(), ["false", "false"]);
-  book.click();
+  pick.click();
   assert.equal(clicks.at(-1), true, "the press went no further");
   assert.equal(dialog().open, true);
   assert.equal(focusedId(), "picker-field");
@@ -315,10 +315,28 @@ test("the place line's book opens the panel at the books, with focus in the fiel
   assert.equal($("[data-picker]").hasAttribute("data-picker-ready"), true);
 });
 
-test("the place line's chapter opens it at the page's chapter, one stop in the grid (RP-29)", () => {
+test("a finger's press on it leaves the field alone, so no keyboard comes up: focus is on the page's chapter (Q453)", () => {
+  page();
+  const real = window.matchMedia;
+  window.matchMedia = (query) => ({ matches: query === "(pointer: coarse)", addEventListener() {}, removeEventListener() {} });
+  try {
+    begin();
+    $("#line-pick").click();
+    assert.equal(dialog().open, true);
+    assert.equal(document.activeElement?.dataset.pickerChapter, "3");
+    key(document.activeElement, "Escape");
+    assert.equal(focusedId(), "line-pick");
+    assert.equal(key(document.body, "g"), true, "G is a keyboard's");
+    assert.equal(focusedId(), "picker-field", "and goes to the field");
+  } finally {
+    window.matchMedia = real;
+  }
+});
+
+test("the phone row's name opens it at the page's chapter, one stop in the grid (PH-10)", () => {
   page();
   begin();
-  $("#line-chapter").click();
+  $("#row-pick").click();
   assert.equal(dialog().open, true);
   assert.equal(document.activeElement?.dataset.pickerChapter, "3");
   assert.equal(document.activeElement?.getAttribute("aria-current"), "page");
@@ -354,7 +372,7 @@ test("the dialog's picker waits in its template until it first opens, then stays
   begin();
   assert.equal(document.querySelectorAll("[data-picker-dialog] a").length, 0, "none of its links is in the page yet");
   assert.equal(field() === null, true);
-  $("#line-book").click();
+  $("#line-pick").click();
   assert.equal(dialog().open, true);
   assert.equal($("[data-picker-dialog] template") === null, true, "put in place");
   assert.equal(focusedId(), "picker-field");
@@ -371,7 +389,7 @@ test("the arrows, Home, and End move inside the chapters, and turn no chapter (F
   begin();
   let turned = 0;
   $("#line-next").addEventListener("click", () => turned++);
-  $("#line-chapter").click();
+  $("#row-pick").click();
   const at = () => document.activeElement?.dataset.pickerChapter;
   assert.equal(key(document.activeElement, "ArrowRight"), true);
   assert.equal(at(), "4");
@@ -394,7 +412,7 @@ test("the arrows, Home, and End move inside the chapters, and turn no chapter (F
 test("Escape empties the field first, then closes, and focus goes back to what opened it", () => {
   page();
   begin();
-  $("#line-book").click();
+  $("#line-pick").click();
   type("rom");
   assert.equal($("[data-picker-offers]").hidden, false);
   assert.equal(key(field(), "Escape"), true);
@@ -403,14 +421,14 @@ test("Escape empties the field first, then closes, and focus goes back to what o
   assert.equal(dialog().open, true, "the words went, the picker stayed");
   key(field(), "Escape");
   assert.equal(dialog().open, false);
-  assert.equal(focusedId(), "line-book");
+  assert.equal(focusedId(), "line-pick");
   assert.deepEqual(expanded(), ["false", "false"]);
 });
 
 test("“rom 8” offers “Go to Romans 8” at once, shows Romans, and Enter goes there (FP-03)", () => {
   page();
   begin();
-  $("#line-book").click();
+  $("#line-pick").click();
   type("rom 8");
   assert.deepEqual(
     rows().map((r) => [r.textContent, r.getAttribute("href"), r.getAttribute("aria-selected")]),
@@ -430,7 +448,7 @@ test("“rom 8” offers “Go to Romans 8” at once, shows Romans, and Enter g
 test("the arrows choose among the offers: “romans,” then Down, goes to its introduction (FP-04)", () => {
   page();
   begin();
-  $("#line-book").click();
+  $("#line-pick").click();
   type("romans");
   assert.equal(chosen(), 0);
   assert.equal(key(field(), "ArrowDown"), true);
@@ -447,7 +465,7 @@ test("the arrows choose among the offers: “romans,” then Down, goes to its i
 test("“forgiveness” offers the search, and Enter runs it (FP-06)", () => {
   page();
   begin();
-  $("#line-book").click();
+  $("#line-pick").click();
   type("forgiveness");
   assert.deepEqual(
     rows().map((r) => [r.textContent, r.dataset.kind]),
@@ -460,7 +478,7 @@ test("“forgiveness” offers the search, and Enter runs it (FP-06)", () => {
 test("an empty field offers nothing, and Enter goes nowhere", () => {
   page();
   begin();
-  $("#line-book").click();
+  $("#line-pick").click();
   type("   ");
   assert.equal($("[data-picker-offers]").hidden, true);
   assert.equal(field().getAttribute("aria-expanded"), "false");
@@ -474,7 +492,7 @@ test("an empty field offers nothing, and Enter goes nowhere", () => {
 test("a page in progress is offered with “in progress” beside it, and still opens (FP-10)", () => {
   page({ drafts: { draftChaptersByBook: { luke: [23, 24] } } });
   begin();
-  $("#line-book").click();
+  $("#line-pick").click();
   type("luke 23");
   assert.equal(rows()[0].classList.contains("kit-row--draft"), true);
   assert.equal(rows()[0].textContent, "Go to Luke 23, in progress");
@@ -489,7 +507,7 @@ test("a page in progress is offered with “in progress” beside it, and still 
 test("the books are tabs: the arrows, Home, and End show and focus one, and Space and a press show one (FP-09)", () => {
   page();
   begin();
-  $("#line-book").click();
+  $("#line-pick").click();
   const tab = (k) => $(`#picker-tab-${k}`);
   const focusedBook = () => document.activeElement?.dataset.pickerBook;
   assert.equal($("[data-picker-books]").getAttribute("role"), "tablist");
@@ -535,7 +553,7 @@ test("the books are tabs: the arrows, Home, and End show and focus one, and Spac
 test("where the two would stack (a phone), the books come first and a chosen book's chapters take their place, “Books” going back (Q187)", () => {
   page();
   begin();
-  $("#line-chapter").click();
+  $("#row-pick").click();
   const root = () => $("[data-picker]");
   const focusedBook = () => document.activeElement?.dataset.pickerBook;
   assert.equal(root().dataset.pickerStep, "books", "every opening starts on the books");
@@ -543,7 +561,7 @@ test("where the two would stack (a phone), the books come first and a chosen boo
   key(document.activeElement, "Escape");
   // picker.css says the steps show by --picker-steps (a phone).
   $(".picker__panes").style.setProperty("--picker-steps", "1");
-  $("#line-chapter").click();
+  $("#row-pick").click();
   assert.equal(root().dataset.pickerStep, "books", "no chapters at first");
   assert.equal(focusedBook(), "john", "focus on the page's book, among the books");
   $("#picker-tab-acts").click();
@@ -560,7 +578,7 @@ test("where the two would stack (a phone), the books come first and a chosen boo
   assert.equal(root().dataset.pickerStep, "chapters", "Space chooses, as a press does");
   assert.equal(shown(), "romans");
   key(document.activeElement, "Escape");
-  $("#line-chapter").click();
+  $("#row-pick").click();
   assert.equal(root().dataset.pickerStep, "books", "and it opens on the books again");
   $(".picker__panes").style.removeProperty("--picker-steps");
   key(document.activeElement, "Escape");
@@ -569,17 +587,17 @@ test("where the two would stack (a phone), the books come first and a chosen boo
 test("a press outside, its ×, and a chapter chosen close it; a press for a new tab leaves it open", async () => {
   page();
   begin();
-  $("#line-book").click();
+  $("#line-pick").click();
   dialog().dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
   assert.equal(dialog().open, false, "a press on the dimmed page lands on the dialog itself");
-  assert.equal(focusedId(), "line-book");
+  assert.equal(focusedId(), "line-pick");
 
-  $("#line-chapter").click();
+  $("#row-pick").click();
   $("[data-picker-close]").click();
   assert.equal(dialog().open, false, "its ×");
-  assert.equal(focusedId(), "line-chapter");
+  assert.equal(focusedId(), "row-pick");
 
-  $("#line-book").click();
+  $("#line-pick").click();
   const mark4 = $('#picker-mark [data-picker-chapter="4"]');
   mark4.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey: true }));
   await settle();
@@ -606,7 +624,7 @@ test("a phone's sheet has the handle every sheet has, and a finger drags it down
   });
   try {
     begin();
-    $("#line-book").click();
+    $("#line-pick").click();
     const handle = dialog().querySelector(":scope > .sheet-handle");
     assert.ok(handle, "the handle, first in the dialog");
     assert.equal(handle.getAttribute("aria-hidden"), "true", "for the eye alone");
@@ -626,10 +644,10 @@ test("a phone's sheet has the handle every sheet has, and a finger drags it down
     assert.equal(dialog().open, true, "a short drag comes back");
     await drag(handle, 120);
     assert.equal(dialog().open, false, "a long one closes it");
-    assert.equal(focusedId(), "line-book", "focus goes back to what opened it");
+    assert.equal(focusedId(), "line-pick", "focus goes back to what opened it");
     assert.equal(dialog().querySelectorAll(".sheet-handle").length, 1, "one handle, however often it opens");
     width.phone = false;
-    $("#line-book").click();
+    $("#line-pick").click();
     await drag(handle, 120);
     assert.equal(dialog().open, true, "the panel, from 700px, stays");
     key(document.activeElement, "Escape");
@@ -644,7 +662,7 @@ test("a phone's sheet has the handle every sheet has, and a finger drags it down
 test("Tab stays inside: from the last stop to the field, and back (FP-02)", () => {
   page();
   begin();
-  $("#line-book").click();
+  $("#line-pick").click();
   const foot = $(".picker__foot");
   foot.focus();
   assert.equal(key(foot, "Tab"), true);
@@ -655,12 +673,12 @@ test("Tab stays inside: from the last stop to the field, and back (FP-02)", () =
   assert.equal(key(field(), "Tab"), false, "between them, Tab is the browser's");
 });
 
-test("G opens the panel at the books, hanging under the place line's book inside the window (FP-02, FP-13)", () => {
+test("G opens the panel at the books, hanging under the place line's passage inside the window (FP-02, FP-13)", () => {
   page();
   begin();
   const root = document.documentElement;
   Object.defineProperty(root, "clientWidth", { configurable: true, get: () => 1440 });
-  const book = $("#line-book");
+  const book = $("#line-pick");
   let left = 300;
   book.getBoundingClientRect = () => ({ top: 60, bottom: 96, left, right: left + 80, width: 80, height: 36 });
   dialog().getBoundingClientRect = () => ({ top: 0, bottom: 0, left: 0, right: 0, width: 800, height: 0 });
@@ -687,9 +705,9 @@ test("G with the place line scrolled out of sight opens the panel at the window'
   const root = document.documentElement;
   Object.defineProperty(root, "clientWidth", { configurable: true, get: () => 1440 });
   // Read far down the chapter: the line and the header are above the window.
-  $("#line-book").getBoundingClientRect = () => ({ top: -1420, bottom: -1384, left: 4, right: 84, width: 80, height: 36 });
+  $("#line-pick").getBoundingClientRect = () => ({ top: -1420, bottom: -1384, left: 4, right: 84, width: 80, height: 36 });
   for (const way of document.querySelectorAll("[data-picker-open]")) {
-    if (way.id !== "line-book") way.getBoundingClientRect = () => ({ top: -1480, bottom: -1444, left: 200, right: 260, width: 60, height: 36 });
+    if (way.id !== "line-pick") way.getBoundingClientRect = () => ({ top: -1480, bottom: -1444, left: 200, right: 260, width: 60, height: 36 });
   }
   dialog().getBoundingClientRect = () => ({ top: 0, bottom: 0, left: 0, right: 0, width: 800, height: 0 });
   try {
@@ -721,7 +739,7 @@ test("Continue reading is the first row once the reader has read elsewhere (FP-0
   record("romans", 8, 28);
   page();
   begin();
-  $("#line-book").click();
+  $("#line-pick").click();
   const cont = $("[data-picker-continue]");
   assert.equal(cont.hidden, false);
   assert.equal(cont.getAttribute("href"), "/romans-8/#v28");
@@ -733,7 +751,7 @@ test("Continue reading isn't offered for the page being read", () => {
   record("john", 3);
   page();
   begin();
-  $("#line-book").click();
+  $("#line-pick").click();
   assert.equal($("[data-picker-continue]").hidden, true);
 });
 
@@ -850,7 +868,7 @@ function linePage() {
     <div class="place-line place-line--reading" data-place-line>
       <div class="place-line__inner">
         <div class="place-line__lead">
-          <p class="place-line__trail"><a class="kit-btn kit-btn--plain place-line__pick" href="/read/" data-picker-open="books">John</a></p>
+          <p class="place-line__trail"><a class="kit-btn kit-btn--plain place-line__pick" href="/read/#picker-john" data-picker-open="books">John</a></p>
           <nav class="place-line__turn" aria-label="Chapters">
             <a class="kit-icon" id="line-prev" href="/john-2/" rel="prev" aria-label="Previous: John 2">‹</a>
             <a class="kit-icon" id="line-next" href="/john-4/" rel="next" aria-label="Next: John 4">›</a>
@@ -1227,11 +1245,11 @@ function filesUnder(dir, exts) {
   return out;
 }
 
-test("the place line: “John ▾ / Chapter 3 ▾” and ‹ › together, then Search, the Notebook, and “Study John 3” (RP-29, FP-28, RP-32, BP-25)", () => {
+test("the place line: “John / Chapter 3 ▾” and ‹ › together, then Search, the Notebook, and “Study John 3” (RP-29, FP-28, RP-32, BP-25)", () => {
   const order = [
     'class="place-line__lead"',
     'data-picker-open="books"',
-    'data-picker-open="chapters"',
+    'class="place-line__chapter"',
     'class="place-line__turn"',
     'rel="prev"',
     'rel="next"',
@@ -1252,9 +1270,16 @@ test("the place line: “John ▾ / Chapter 3 ▾” and ‹ › together, then 
     at,
     "in that order",
   );
-  assert.ok(readingLine.includes('<a class="kit-btn kit-btn--plain place-line__pick" href="/read/" data-picker-open="books">'), "the book: /read without JavaScript");
-  assert.ok(readingLine.includes('href={`/read/#picker-${book}`} data-picker-open="chapters">'), "the chapter: the book's chapters on /read");
-  assert.ok(readingLine.includes('{intro ? "Introduction" : `Chapter ${reading.chapter}`}<Icon name="down" />'));
+  // One button for the book and the chapter, since they open one menu, with
+  // one caret (BVJ, 2026-12-02, Q453: “It doesn't make sense to have a caret
+  // on both”).
+  const trail = readingLine.slice(readingLine.indexOf("{passage ? ("), readingLine.indexOf(") : (", readingLine.indexOf("{passage ? (")));
+  assert.ok(trail.includes('<a class="kit-btn kit-btn--plain place-line__pick" href={`/read/#picker-${book}`} data-picker-open="books">'), "the book's chapters on /read without JavaScript");
+  assert.equal(trail.match(/<a /g).length, 1, "one control");
+  assert.equal(trail.match(/<Icon name="down" \/>/g).length, 1, "one caret");
+  assert.ok(trail.indexOf('class="place-line__chapter"') < trail.indexOf('<Icon name="down" />'), "after the chapter");
+  assert.ok(trail.includes('<span class="place-line__chapter">{intro ? "Introduction" : `Chapter ${reading.chapter}`}</span>'));
+  assert.ok(trail.includes('<span class="sr-only">Choose passage. Current:&nbsp;</span>'), "named as the phone's is");
   assert.ok(
     readingLine.includes('<a class="kit-btn kit-btn--plain place-line__search" href="/search" data-line-search>'),
     "Search: /search without JavaScript",

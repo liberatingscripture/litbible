@@ -11,9 +11,10 @@
 //
 // On a chapter or a book's introduction it is the place line
 // (SITE-FEATHERBOA.md, "The reading page" and "Finding a passage"; RP-29 to
-// RP-32, FP-27, FP-28): "John ▾ / Chapter 3 ▾" (or "Introduction ▾"), each
-// part opening the passage picker (the book at the books, the chapter at
-// its grid; links to /read without JavaScript), and ‹ › right after it
+// RP-32, FP-27, FP-28): "John / Chapter 3 ▾" (or "Introduction ▾"), one
+// button that opens the passage picker (BVJ, 2026-12-02, Q453: a ▾ on each
+// part "doesn't make sense… since they both open the same menu"; a link to
+// the book's chapters on /read without JavaScript), and ‹ › right after it
 // (BVJ, 2026-11-29), then Search over the text column's right edge (BVJ,
 // 2026-11-29; at the line's right where that has no room, and without
 // JavaScript), and at its right the Notebook and "Study John 3" (a link to
@@ -85,11 +86,11 @@ const Trail = where.list ? "div" : "p";
       <div class="place-line__lead">
         {passage ? (
           <p class="place-line__trail">
-            <a class="kit-btn kit-btn--plain place-line__pick" href="/read/" data-picker-open="books">
-              <span class="sr-only">Book: </span>{bookName}<Icon name="down" />
-            </a><span class="sr-only">, </span><span class="place-line__sep" aria-hidden="true">/</span>
-            <a class="kit-btn kit-btn--plain place-line__pick" href={`/read/#picker-${book}`} data-picker-open="chapters">
-              {intro ? "Introduction" : `Chapter ${reading.chapter}`}<Icon name="down" />
+            <a class="kit-btn kit-btn--plain place-line__pick" href={`/read/#picker-${book}`} data-picker-open="books">
+              <span class="sr-only">Choose passage. Current:&nbsp;</span>
+              {bookName}<span class="sr-only">, </span><span class="place-line__sep" aria-hidden="true">/</span>
+              <span class="place-line__chapter">{intro ? "Introduction" : `Chapter ${reading.chapter}`}</span>
+              <Icon name="down" />
             </a>
           </p>
         ) : (

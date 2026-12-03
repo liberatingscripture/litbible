@@ -639,12 +639,12 @@ a.place-line__page {
 
 /* ---------- The place line on a reading page ----------
    A chapter or a book's introduction (RP-29 to RP-32, FP-27, FP-28):
-   "John ▾ / Chapter 3 ▾," each part the kit's plain button (it opens the
-   passage picker), and ‹ › after it; then at its right Search, the
-   Notebook, and "Study John 3"; on /read, "Read ▾ / Scripture," ‹ ›
-   unavailable (Q169), and Search. Its gutters
-   are a step narrower, so the words inside the first and last buttons
-   stand where the line's words stand on other pages. */
+   "John / Chapter 3 ▾," one of the kit's plain buttons (it opens the
+   passage picker; BVJ, 2026-12-02, Q453), and ‹ › after it; then at its
+   right Search, the Notebook, and "Study John 3"; on /read, "Read ▾ /
+   Scripture," ‹ › unavailable (Q169), and Search. Its gutters are a step
+   narrower, so the words inside the first and last buttons stand where the
+   line's words stand on other pages. */
 
 .place-line--reading .place-line__inner {
   gap: var(--space-3);

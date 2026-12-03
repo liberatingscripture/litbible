@@ -61,7 +61,7 @@ test("every line in Learn or About draws the list where it named the place, and 
   // passage, lists Read's pages (BVJ, 2026-12-02: Read has a menu).
   const reading = line.slice(line.indexOf("{reading ? ("), line.indexOf(') : where.place === "learn"'));
   const [chapter, books] = reading.slice(reading.indexOf("{passage ? ("), reading.indexOf("<nav")).split(") : (");
-  assert.match(chapter, /data-picker-open="books"[\s\S]*data-picker-open="chapters"/);
+  assert.deepEqual(chapter.match(/data-picker-open="[a-z]+"/g), ['data-picker-open="books"'], "one button for the passage (Q453)");
   assert.doesNotMatch(chapter, /PlaceList/, "a chapter's line keeps its picker");
   assert.match(books, /<div class="place-line__trail">\s*\{place && <PlaceList place=\{place\} where=\{where\} \/>\}/, "“Read ▾ / Scripture”");
   assert.ok(books.includes('<span class="place-line__page" aria-current="page">{where.name}</span>'));

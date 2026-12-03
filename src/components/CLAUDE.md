@@ -302,10 +302,11 @@ waits in a `<template>`** that the first opening puts in place, so a page
 that never opens it carries none of its thousand-odd elements, only about
 58 KB of markup (under 4 KB gzipped); Layout loads the script, since inside
 the template it would never run. Its ways in are links marked
-`data-picker-open` ("books" or "chapters": where it opens and what takes
-focus), which go to /read without JavaScript: the place line's book and
-chapter, the phone row's name, and Home's "Choose a passage" (the header's
-Scripture is a plain link to /read). G sends `lit:picker-open`
+`data-picker-open` (what takes focus: "books" is the field, "chapters" the
+page's chapter), which go to /read without JavaScript: the place line's
+passage ("books"; a finger's press on it goes to the chapter too, so no
+keyboard comes up over the panel), the phone row's name, and Home's "Choose a
+passage" (the header's Scripture is a plain link to /read). G sends `lit:picker-open`
 (`keyboard-shortcuts.js`), which the dialog answers, or on /read the
 field, as the phone row's name ("Scripture") does there.
 

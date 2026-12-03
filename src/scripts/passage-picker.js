@@ -6,7 +6,7 @@
 // - /read, the Read page with the books, where the picker is the page
 //   ([data-picker-full]; BVJ, Q169);
 // - the panel a computer opens, from 700px: hanging from what opened it (the
-//   place line's book or chapter, or Home's "Choose a passage"), at Quick
+//   place line's passage, or Home's "Choose a passage"), at Quick
 //   speed;
 // - the sheet a phone opens from its top row's "John 3 ▾", under 700px.
 //
@@ -422,6 +422,7 @@ export function start({ doc = globalThis.document, win = globalThis.window, go }
     return picker;
   }
   const phone = win.matchMedia?.(PHONE_QUERY) ?? { matches: false };
+  const touch = win.matchMedia?.("(pointer: coarse)") ?? { matches: false };
   let opener = null;
   let returnTo = null;
   let giveBack = true;
@@ -435,7 +436,7 @@ export function start({ doc = globalThis.document, win = globalThis.window, go }
   };
 
   /** Hangs the panel under `from`, kept inside the window and off the header;
-   *  opened by G, under the place line's book where it shows, else another way
+   *  opened by G, under the place line's passage where it shows, else another way
    *  in that shows (Home's "Choose a passage"), else centered under the
    *  header. The sheet needs no place. */
   function place(from) {
@@ -472,7 +473,9 @@ export function start({ doc = globalThis.document, win = globalThis.window, go }
     dialog.showModal();
     for (const b of openers) b.setAttribute("aria-expanded", "true");
     place(from);
-    if (mode === "chapters") picker.focusChapter();
+    // A finger's press leaves the field alone, so no keyboard comes up over
+    // the panel. G is a keyboard's, and always goes to the field.
+    if (mode === "chapters" || (from && touch.matches)) picker.focusChapter();
     else picker.focusField();
   }
 
