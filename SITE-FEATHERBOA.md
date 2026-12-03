@@ -3516,7 +3516,8 @@ a section above, this one holds.
   the books faded into an empty page. Now a page opened this way is first drawn
   once its words are read, and /read, while it is idle, fetches what a chapter's
   page needs (nothing for a reader saving data or on a slow line). Built
-  (80443731); BVJ looks at it again (Q291).
+  (80443731), and **kept as it is** (BVJ, 2026-12-02: “I think the fade is
+  better,” then “Yes, keep it”; Q291).
 - **/about's sticky line is the glossary's**, back to top included (BVJ:
   “The sticky TOC on the /about page wasn't updated. It should match the
   design of the sticky line on /glossary, including the back to top button
@@ -3563,11 +3564,13 @@ a section above, this one holds.
 - **Whether Source Sans 3 has the SBLGNT's text-critical signs** ("Sizes,
   space, and the measure"). Its served file has no old-style figures, so
   one that has them is cut (above).
-- **What BVJ has still to say** (the queue, whose entries say each): how the
-  crossfade looks now that the first click fades (Q291). Checkpoint B and BVJ's
-  answers of 2026-12-02 closed the rest, “Lead”'s look and icon (Q198), the
-  phone banner's button (Q181), Extra large in OpenDyslexic (Q146), the account
-  button's tooltip (Q28), and Home's opening (Q162) among them.
+- **What BVJ has still to say** (the queue, whose entries say each): Q441 alone,
+  present mode's keys, where BVJ asked “?” and was told the entry was wrong, so
+  it stays as built unless BVJ says otherwise. Checkpoint B and BVJ's answers of
+  2026-12-02 closed the rest, the crossfade (Q291), “Lead”'s look and icon
+  (Q198), the phone banner's button (Q181), Extra large in OpenDyslexic (Q146),
+  the account button's tooltip (Q28), and Home's opening (Q162) among them. The
+  launch's own are the next entry.
 - **The What's New page's words and the launch's**: the entries drafted in
   the build, the launch's announcement and its set times, and Study's
   stage, all decided in Study Desk Phase 6 (above).

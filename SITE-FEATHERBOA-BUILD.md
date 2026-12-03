@@ -1001,9 +1001,10 @@ How a question waits. The run adds to it; BVJ answers at a checkpoint.
   “That should complete reviewing of Checkpoint B.” Put back to BVJ and
   answered on 2026-12-02: Q198's second sentence, Q340's question, Q241's
   pick, and Q397's marks, with “for the not built: yes to all,” which built
-  Q423, Q424, Q436 to Q438, Q444, and Q448. Q291 is a try BVJ judges on the
-  preview (“I'll take a look”), and Q198's “Lead” was another (“Let's try
-  that”), whose ways and look BVJ settled later that day (“C, circle-check”).
+  Q423, Q424, Q436 to Q438, Q444, and Q448. Q291 and
+  Q198's “Lead” were tries (“let's try it,” “Let's try that”), and BVJ settled
+  both later that day: the fade kept as it is, from the first click (“Yes, keep
+  it”), and “Lead”'s ways and look (“C, circle-check”).
   That day BVJ also said yes to what was built since, to look at or as recommended
   (Q419 to Q422, Q425 to Q435, Q439, Q440, Q445, and Q447).
 - **After Checkpoint B** (2026-12-01): BDR's notes from the preview (E234
@@ -3980,7 +3981,11 @@ Entered by the run:
   Safari, which can't wait, shows the fade where it has read the words in time
   and else loads as before. Claude's call: the 229 KB, fetched for a reader who
   may pick no chapter. Other choice: only the holding, a first click fading
-  whole but slower. **BVJ looks at it again.**
+  whole but slower. **Answered** (BVJ, 2026-12-02): “I think the fade is better.
+  What did you do?” Told what was done, what the first click was before and is
+  now, the 229 KB (35 KB on a phone), and where it won't always fade (Firefox,
+  and Safari when the words come late), and asked whether to record it as
+  settled: “Yes, keep it.” As built.
 - **Q292. /read and the three panes** (BP-23; BVJ's message of
   2026-11-29). When the Read page becomes three panes, /read keeps the
   books where the three are, as BVJ's Q169 asked (“along with whatever
@@ -6571,7 +6576,8 @@ with its last commit when done; never delete a line.
   that was built to look at or as recommended, Q419 to Q447): “Lead” on from
   the first, and the privacy page's line, 72bdc165. BVJ's third (Q198's tab that
   moves, Q450, and the first click of Q291): the fade from the first click, and
-  /privacy's words, 80443731. “Lead”'s looks and icons, tried in the real page,
+  /privacy's words, 80443731. The fade kept as it is (BVJ, “Yes, keep it”; Q291).
+  “Lead”'s looks and icons, tried in the real page,
   and the one BVJ picked (Q198), 86f03876. Study's sidebar, folded by an icon at
   its top (E257), and Full screen's icons (Q452), 5a348761. Pull requests #771
   to #775 merged in: E257's
