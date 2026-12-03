@@ -3208,18 +3208,18 @@ Entered by the run:
   “I've ruled out arrow-down-to-dot, square-star, workflow, and network. For
   square-check, it's non-leading counterpart should just be an empty square.”
   And then: “Ruled out square-chevron-up and merge/split. Add
-  circle/circle-check-big,” and “Take out footprints and checked-square. Add
-  circle/circle-check.” **Left: (b), (c), or (e), with flag-triangle-right,
-  circle-check-big and an empty circle, or circle-check and an empty circle.**
-  (b) and (e) show an icon with no word, a seventh beside the sidebar's (CT-19,
-  E257), and (e) puts it on a tab's name (SD-23); with either, the tour's “the
-  one marked ‘Lead’” and the help page's “Tabs that follow, and the way back”
-  are written again. Recommendation: (c) with circle-check. A check reads as on
-  or off at once, its word says what is on, and no rule changes; a circle is
-  where one of several is picked, as one LIT tab leads; and of the two circles
-  it is the calmer, since the ring stays and only the check comes and goes
-  (circle-check-big is the easier to spot). Without the word, the flag, since a
-  check alone doesn't say what for. None is built until BVJ picks.
+  circle/circle-check-big,” “Take out footprints and checked-square. Add
+  circle/circle-check,” “take out circle-check-big / add
+  circle-dot/circle-dashed,” and “take out flags.” **Left: (b), (c), or (e),
+  with circle-check and an empty circle, or circle-dot and a dashed circle**
+  (the dot read as the tab that leads). (b) and (e) show an icon with no word, a
+  seventh beside the sidebar's (CT-19, E257), and (e) puts it on a tab's name
+  (SD-23); with either, the tour's “the one marked ‘Lead’” and the help page's
+  “Tabs that follow, and the way back” are written again. Recommendation: (c)
+  with circle-check. A check reads as on or off at once, where the dot is small;
+  the ring stays and only the check comes and goes, where the dashes add marks
+  of their own; its word says what is on, which neither icon says alone; and no
+  rule changes. None is built until BVJ picks.
 - **Q199. The LIT tab keeps its passage bar under the row** (SD-22,
   SD-39). Meanwhile: only ‹ › moved into the row; the field, “Show ▾,”
   “Open on its page,” and the way back stay on a bar under it, and
