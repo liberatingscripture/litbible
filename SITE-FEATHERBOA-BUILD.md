@@ -1023,6 +1023,7 @@ How a question waits. The run adds to it; BVJ answers at a checkpoint.
   Sunshine,” is on its own branch (`claude/featherboa-study-sunshine`), out of
   this one by BVJ's word: nothing of it is merged or copied here unless BVJ
   says so.
+  **Home's name** is BVJ's of 2026-12-02, from a session on Home alone (Q451).
   **BVJ's own messages** of 2026-12-01 and 2026-12-02 changed more than the
   queue asked: Release Notes under one place (03515992), then Read's menu
   (358d8b93, Q429); the right pane showing its foot at the page's top
@@ -6190,7 +6191,10 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   words. In OpenDyslexic, whose letters are wider, it is two lines from 900px
   and three below that and at Large and Extra large. The cost: at 1440 by 900
   John 1 starts 180 pixels lower, so its first line alone is on the first
-  screen. Not a decision until BVJ says it works.
+  screen. Built (441d9b2d). **Answered** (BVJ, 2026-12-02): “Keep it. Also add
+  some space before the John 1 passage. That'll help the name stand out a bit
+  more.” The space is 64 pixels, as over the name, from 32, at every width, so
+  at 1440 by 900 the first screen ends at the passage's reference.
 
 ## Questions answered before the run
 

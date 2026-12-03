@@ -103,7 +103,7 @@
 /* Two lines in a window wider than 600px: "Liberation & Inclusion" takes the
    full line (10.8em wide, so 9.2cqi is 99.4% of it and 125px at 1440) and
    "Translation" wraps under it. At 600 and narrower it takes three (BVJ,
-   2026-12-02, a try: “At 600, it should break to 3 lines”; Q451). It was one
+   2026-12-02: “At 600, it should break to 3 lines”; Q451). It was one
    line from 900px until then, 80px at 1440, and two from 480. Each breaks
    where its words wrap: "&" is joined to "Inclusion," and nothing balances
    them. A larger text size doesn't grow the two lines, or the first would no
@@ -228,7 +228,9 @@
    The passage is a size container at the text's own size, so the rules at
    the end of this part can ask its width in the text's em. */
 .home-passage {
-  margin-top: var(--space-6);
+  /* As much room after the name's band as before it, so the name stands out
+     (BVJ, 2026-12-02: “add some space before the John 1 passage”; Q451). */
+  margin-top: var(--space-8);
   container: home-passage / inline-size;
   font-size: calc(var(--size-scripture) * var(--reading-scale, 1));
   /* Home sets no gap under the text: the note follows it. */

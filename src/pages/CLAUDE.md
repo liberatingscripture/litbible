@@ -106,8 +106,9 @@ name, the largest thing on the page (rule 5), with the wonk too (Q241);
 changed, E244); the buttons ("Read John 1," the page's one filled button; "Choose a passage ▾,"
 which opens the picker; "Continue: Romans 8" for a returning reader, with
 nothing to forget); the quiet "Latest change" line; John 1:1 to 5 with the
-"Conversation" note; the letter; three pairs; two cards (three where Study
-runs); and four questions. No green band
+"Conversation" note, as much room over it as over the name (Q451); the
+letter; three pairs; two cards (three where Study runs); and four
+questions. No green band
 but a launch's: `LAUNCH_BAND` in the page's frontmatter takes its words
 and last day from `src/lib/launch.mjs` (none yet; `STUDY-DESK.md`, Phase
 6, "The announcement"), a build after its last day leaves it out, and an
@@ -183,7 +184,7 @@ the old page had them. Rules:
    follows the column's width** (`cqi`; `.home-first` is the container):
    in a window wider than 600px two lines, “Liberation & Inclusion” taking
    the full line and “Translation” wrapping under it, and three at 600 and
-   narrower (BVJ's try, 2026-12-02, Q451; one line from 900px until then), each
+   narrower (BVJ, 2026-12-02, Q451; one line from 900px until then), each
    breaking where its words wrap (“&” is joined to “Inclusion”), so
    nothing may balance it. The sizes are BVJ's, so they
    are held in `--home-size` on their own rules, and
