@@ -374,7 +374,8 @@ one each, beside their numbers (BVJ, 2026-12-03: “add glyphs with the numbers 
 panes. 1 rectangle-horizontal, 2 columns-2, 3 columns-3”; Q455). **On trial**
 (BVJ, the same day; Q459): a dragged tab of Study's becomes Lucide's folder,
 alone and at 48 pixels with a 2-pixel stroke, since it is a picture of the tab
-in hand and not a control.
+in hand and not a control. It is in ink, not green (BVJ: “Let's make it not
+green”).
 
 ### Emphasis: four levels
 

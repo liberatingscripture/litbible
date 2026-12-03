@@ -6362,7 +6362,7 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   press has moved 5px, a copy of the tab shrinks into the fist and the folder
   takes its place, then goes wherever the pointer goes. Claude's calls: the
   folder is 48px, where icons beside words are 14 to 20; its stroke is 2px, as
-  the line's and the box's are, and it is tinted, so words under it don't run
+  the line's and the box's are, and it is filled, so words under it don't run
   through it; it hangs from the fist by its top edge, with the folder's own tab
   in view; the change takes 260 ms (Large), which is long enough to see it
   shrink; the tab's place in the row is kept, faded to 40%; the line, the box,
@@ -6374,7 +6374,11 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   may sit a few pixels off. Other choices: a quicker change (180 ms); the folder
   in the middle of the fist, which covers more of it; a folder that opens back
   into the tab where it is let go; the tab's name under the folder; the fist
-  alone, as before. Cost: none left. Recommendation: as built.
+  alone, as before. Cost: none left. Recommendation: as built. BVJ, the same
+  day, having seen it green: “Let's make it not green” (d0d35f08). Its line is now
+  the text's ink, and its fill is the page with a tenth of that ink in it, by
+  day and night; the line and the box that show where a tab lands stay green.
+  Whether to keep the folder is still BVJ's to say.
 
 ## Questions answered before the run
 
