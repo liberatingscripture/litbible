@@ -1919,7 +1919,7 @@ the rest “yes,” and “Left Out: yes”).
   help the name stand out a bit more,” and then “More space both above and
   below the name band”): 96px each, and 64 on a phone (“Yes, 64 on phones”; “I
   was actually thinking the spacing break should be narrower than 600, not
-  wider”: under 480px, and the 480 is Claude's, for BVJ to judge). **On a phone the name is a little larger**
+  wider”; “Yes, 480”: under 480px). **On a phone the name is a little larger**
   (“Can you bump the font size a bit on mobile?”). **A footnote letter shows its own note
   in the card where the card stands beside the text**, and everywhere else
   goes to its note on John 1's page (BDR's E245; BVJ, 2026-12-01, for

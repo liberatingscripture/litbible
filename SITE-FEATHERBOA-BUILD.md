@@ -6205,8 +6205,8 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   (5371a36e). **Answered** on the 900: “I was actually thinking the spacing
   break should be narrower than 600, not wider.” So the gaps are 64 pixels
   under 480px, which is every phone held upright (the widest are about 440),
-  and 96 from there: a phone held sideways, a tablet, a computer. Open: the
-  480, which is Claude's.
+  and 96 from there: a phone held sideways, a tablet, a computer (e2ac5074).
+  **Answered** on the 480, which was Claude's: “Yes, 480.”
 
 ## Questions answered before the run
 
