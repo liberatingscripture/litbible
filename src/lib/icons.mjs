@@ -11,7 +11,7 @@
 // Both .astro files (src/components/Icon.astro) and client scripts import
 // this module.
 //
-// Lucide's drawing behind each name: read book-open, notebook notebook, sheet file-text, collection library, tag tag, highlight highlighter, note sticky-note, bookmark bookmark, copy copy, share share, print printer, new plus, search search, close x, back chevron-left, more ellipsis, forward chevron-right, down chevron-down, up chevron-up, trash trash-2, check check, menu menu, link link, image image, new-tab external-link, help circle-help, arrow-up arrow-up, arrow-down arrow-down, grip grip-vertical, lead circle-check, lead-off circle, sidebar-fold panel-left-close, sidebar-open panel-left-open, full-screen maximize, full-screen-exit minimize.
+// Lucide's drawing behind each name: read book-open, notebook notebook, sheet file-text, collection library, tag tag, highlight highlighter, note sticky-note, bookmark bookmark, copy copy, share share, print printer, new plus, search search, close x, back chevron-left, more ellipsis, forward chevron-right, down chevron-down, up chevron-up, trash trash-2, check check, menu menu, link link, image image, new-tab external-link, help circle-help, arrow-up arrow-up, arrow-down arrow-down, grip grip-vertical, lead circle-check, lead-off circle, sidebar-fold panel-left-close, sidebar-open panel-left-open, full-screen maximize, full-screen-exit minimize, panes-1 rectangle-horizontal, panes-2 columns-2, panes-3 columns-3.
 
 /** The drawing inside each icon's 24-pixel box, by name. */
 export const ICONS = Object.freeze({
@@ -50,6 +50,9 @@ export const ICONS = Object.freeze({
   "sidebar-open": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/><path d=\"m14 9 3 3-3 3\"/>",
   "full-screen": "<path d=\"M8 3H5a2 2 0 0 0-2 2v3\"/><path d=\"M21 8V5a2 2 0 0 0-2-2h-3\"/><path d=\"M3 16v3a2 2 0 0 0 2 2h3\"/><path d=\"M16 21h3a2 2 0 0 0 2-2v-3\"/>",
   "full-screen-exit": "<path d=\"M8 3v3a2 2 0 0 1-2 2H3\"/><path d=\"M21 8h-3a2 2 0 0 1-2-2V3\"/><path d=\"M3 16h3a2 2 0 0 1 2 2v3\"/><path d=\"M16 21v-3a2 2 0 0 1 2-2h3\"/>",
+  "panes-1": "<rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\"/>",
+  "panes-2": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M12 3v18\"/>",
+  "panes-3": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/><path d=\"M15 3v18\"/>",
 });
 
 /** The six icons that may stand alone on a control ("Icons"), the sixth in two drawings. */

@@ -23,6 +23,8 @@ test("the record's icons are in the module, by name", () => {
   // read as a book; E257 took its place with a drawing for each state.
   assert.equal(ICONS.layout, undefined);
   assert.ok(ICONS["sidebar-fold"] && ICONS["sidebar-open"]);
+  // Study's pane counts (BVJ, 2026-12-03: “1 rectangle-horizontal, 2 columns-2, 3 columns-3”).
+  assert.ok(ICONS["panes-1"] && ICONS["panes-2"] && ICONS["panes-3"]);
 });
 
 test("every icon is drawn on a 24-pixel grid at a 1.5-pixel stroke with round ends, and hidden from screen readers", () => {

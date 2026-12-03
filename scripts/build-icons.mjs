@@ -69,6 +69,10 @@ const SET = [
   // Study's full screen, and leaving it (BVJ, 2026-12-02).
   ["full-screen", "maximize"],
   ["full-screen-exit", "minimize"],
+  // How many panes Study shows, each beside its number (BVJ, 2026-12-03).
+  ["panes-1", "rectangle-horizontal"],
+  ["panes-2", "columns-2"],
+  ["panes-3", "columns-3"],
 ];
 
 function drawing(file) {

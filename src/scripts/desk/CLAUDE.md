@@ -1166,17 +1166,18 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        site's header (no "View" in its tray), then **the title row**
        (`title-row.js`), the page's line on the place line's classes:
        "Study / Scripture" (`setLine`; a part may link or be a menu,
-       `lines`; a long name gives way), "Panes 1 2 3," and **Full screen**
-       (E43: the browser's own; "Exit full screen," with its own icon, only
-       for one it entered; none without the API; a refusal names the key;
-       check it in a real browser, since the Browser pane never answers). The
-       heading is study.astro's sr-only "Study." Then `.desk-ws__body`: **the
+       `lines`; a long name yields), "Panes 1 2 3" (icons first),
+       and **Full screen** (E43: the browser's own; "Exit full screen," its
+       own icon, only for one it entered; none without the API; a refusal
+       names the key; check it in a real browser: the Browser pane never
+       answers). The heading is study.astro's sr-only "Study." Then
+       `.desk-ws__body`: **the
        sidebar** (`sidebar.js`) beside the panes. **The icon that folds it is
        alone at its top** (E257): black at the right edge while open ("Fold
        sidebar"), green and the strip's first while folded ("Open sidebar"),
        one button whose drawing and name change. The open place is marked;
        Scripture has the followed passage at its right (OpenDyslexic:
-       under it), and a press on it there focuses the working pane;
+       under it), and a press there focuses the working pane;
        Notebook has its count and a dot for
        What's new; Sheets and Collections their counts, three most recent,
        and "All" (their lists); Trash. At its foot, New… and Help

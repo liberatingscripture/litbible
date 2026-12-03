@@ -27,6 +27,9 @@ test("the count is a group named “Panes,” three choices in words, the one dr
   assert.equal(c.el.getAttribute("role"), "group");
   assert.equal(document.getElementById(c.el.getAttribute("aria-labelledby")).textContent, "Panes");
   assert.deepEqual(c.buttons.map((b) => b.textContent), ["1", "2", "3"]);
+  // Each number after its icon, which says nothing of its own (BVJ, 2026-12-03, Q455).
+  assert.deepEqual(c.buttons.map((b) => b.firstElementChild.dataset.icon), ["panes-1", "panes-2", "panes-3"]);
+  assert.ok(c.buttons.every((b) => b.firstElementChild.getAttribute("aria-hidden") === "true" && b.lastElementChild.textContent === b.dataset.count));
   assert.deepEqual(c.buttons.map((b) => b.getAttribute("aria-label")), ["1 pane", "2 panes", "3 panes"]);
   assert.deepEqual(c.buttons.map((b) => b.getAttribute("aria-pressed")), ["false", "true", "false"]);
   assert.ok(c.buttons.every((b) => b.classList.contains("kit-tab")), "the kit's choices");
