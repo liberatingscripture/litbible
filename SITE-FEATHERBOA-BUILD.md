@@ -6309,6 +6309,11 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   1 and 2. “Panes,” the numbers, the underline, and what a screen reader hears
   are as they were. Claude's call: the icon comes before its number, as Full
   screen's comes before its words. Cost: none left. Recommendation: as built.
+- **Q456. An empty pane's second line** (SD-29; `study-tabs.js`,
+  `desk-panes.css`). A pane with no tabs kept 5 pixels of its row, whose line
+  stood just under the title row's. BVJ, asked on 2026-12-03 whether to remove
+  it: “Yes.” Built (fe2d55a5): an empty pane has no row. A tab still drops anywhere
+  on it. Cost: none left.
 
 ## Questions answered before the run
 
@@ -6617,8 +6622,9 @@ with its last commit when done; never delete a line.
   `main`, Study's page tests, and Home's name (Q451).
   “Study in Sunshine” is scrapped (E256). The line's book and chapter are one
   button, with one caret (Q453), 0b4b8f4e. The Greek card lists no footnotes
-  (Q454), 4f2e530b. The pane counts' icons (Q455), 5eb5cfae. Its record in
-  00bc9ea8 and after; queue Q419 to Q455
+  (Q454), 4f2e530b. The pane counts' icons (Q455), 5eb5cfae. An empty pane
+  has no row (Q456), fe2d55a5. Its record in
+  00bc9ea8 and after; queue Q419 to Q456
 
 **Baselines** (Phase 0), from a build of `main` at `18166ff7`, gzip at
 level 9, a page counting its HTML, its stylesheets, and the scripts it loads

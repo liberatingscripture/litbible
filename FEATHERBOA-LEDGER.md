@@ -1552,7 +1552,7 @@ run's best reading, entered in the plan's queue with what was done.
 | SD-26 | Everything else a tab can do is in More: “Open in this pane ▸,” “Move this tab to” Left, Middle, or Right, “Pin to this passage” on a tab that follows, and Close | 9 | Open More on a following tab | built as Q197 (3a1569f6): the switch, no “Pin to this passage” |
 | SD-27 | Tabs that don't fit fold into “2 more ▾,” and the open tab always shows | 9 | Open eight tabs in a 280px pane | built (3a1569f6) |
 | SD-28 | What a pane can show is one grouped list: Scripture (The LIT, Greek, Footnotes, This verse), Yours (Notes, Sheets, Collections), and Search | 9 | None; see ST-65 | superseded → ST-65 |
-| SD-29 | More's “Open in this pane ▸” holds the list, and an empty pane shows it whole | 9 | An empty pane at 1440 | built (3a1569f6) |
+| SD-29 | More's “Open in this pane ▸” holds the list, and an empty pane shows it whole | 9 | An empty pane at 1440 | built (3a1569f6); with no row of tabs, so no second line under the title row's (BVJ, 2026-12-03, Q456; fe2d55a5) |
 | SD-30 | Nothing is ever replaced, so nothing needs an undo: opening something brings its tab forward if it is open in any pane, else adds a tab to the pane marked green | 9 | Open the same chapter twice | built (3a1569f6); E127's undo bars gone; Q201, Q202 |
 | SD-31 | To choose the pane, drag the item from the sidebar onto it | 9 | None; see ST-68 | superseded → ST-68 |
 | SD-32 | Tabs move between panes by dragging, or with “Move this tab to,” which is how panes switch places | 9 | Drag a tab; then move one from the keyboard | built (3a1569f6); a real mouse's drag at Checkpoint B |
