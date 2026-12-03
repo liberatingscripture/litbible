@@ -6697,8 +6697,32 @@ Featherboa's preview, PR #736, carried here by BDR's Claude).
   BDR's Claude would pick (a) with `panel-left`: it answers both of BDR's
   points (the words go, and the icon says “sidebar”) and moves nothing
   else. Whether an icon alone may share the line is BDR's open question.
-  Q448 (a very narrow window, where the sidebar might start folded) is
-  about the same button. Status: open, for BVJ.
+  Q448 is about the same button: answered by BVJ on 2026-12-02 and built
+  (`0766974b`), so the sidebar starts folded where the panes would be
+  narrow. **BVJ's answer** (2026-12-02, shown pictures of the choices drawn
+  on #736's preview: (a); the new icon with its words, in the line and at
+  the sidebar's top and foot; and the top with the icon alone, at its left
+  (“C1”) and its right (“C2”)): “C2, but black when sidebar is open, green
+  when it's folded. Yes, include the text on hover and screenreader.” So:
+  - **The button leaves the title row** for a row of its own at the
+    sidebar's top, above the places: `panel-left` alone. Open, it is at the
+    sidebar's right edge; folded, it is the strip's first icon, centered
+    over the others as C2 drew it.
+  - **Black while the sidebar is open**, the color of the places' icons,
+    **and green while it is folded**, the plain command's green.
+  - **Its words show on hover and are its name for screen readers**: “Fold
+    sidebar” while open and “Open sidebar” while folded, as the question
+    BVJ answered put it. This changes Q257's words, which stayed the same.
+    (Claude's note: a name that changes takes the place of `aria-pressed`,
+    since the two together say it twice.)
+  - **The sidebar's icon is the sixth that may stand alone**
+    (`SITE-FEATHERBOA.md`, "Icons"; `STANDALONE` and its tests), as the
+    question put it.
+  - It also changes what says where the button is: SD-05 and HD-17, the
+    tour's step (`desk-first-use.mjs`), the help page
+    (`study/help.astro`), and where focus goes from what folding hides
+    (`desk-page.js`).
+  Status: decided; to be built in #736.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
