@@ -14,6 +14,11 @@ because nothing carried them there. This file is what carries them now.
 - **An entry is added in the same pull request as the decision**, newest
   first, and is never deleted. One that is overtaken is marked with what
   replaced it.
+- **Until Featherboa launches, read this file in two places** (BVJ,
+  2026-12-02): on `main` for syncing, and on `claude/featherboa-build`
+  for everything else about the Study Desk. Answer in the same place, with
+  the pull request opened against that branch (`BDR-ONBOARDING.md`, “Main
+  or Featherboa”).
 - **“For BDR to confirm”** marks a call BVJ made without BDR in the
   conversation that changes the apps. It isn't settled until BDR says so.
 - **The apps answer here too**, by pull request, under “Waiting to hear
