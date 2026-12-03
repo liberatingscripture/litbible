@@ -3182,6 +3182,19 @@ Entered by the run:
   Recommendation: (b), one press and a state the eye can see, with the least
   added. It makes an icon stand alone, which CT-19 keeps to five, as the
   narrow bar's button already does. None is built until BVJ picks.
+  **BVJ on Claude's calls** (2026-12-02), put as four: that the first leads even
+  behind the second in its pane, “yes”; that a note or a search result moves the
+  tab that leads, “Hmm... not sure which makes more sense”; that a moving
+  bookmark and Continue reading go by the LIT tab last used, “yes”; and the
+  tour's sentence, “how about just "the one marked 'lead'".” Built (403bb026):
+  “With two LIT tabs open, they follow the one marked ‘Lead.’” It fits the looks
+  that show the word, (a) and (c); with (b) or (d) it would say “marked with
+  footprints.” **Which tab a note or a search result moves is open.** **(1)** As
+  built: the one that leads. **(2)** The LIT tab last read in, as the record
+  said (“The passage beside it”). Recommendation: (1). The Notebook tab lists the
+  leading tab's chapter, so a note chosen there that moved the other would leave
+  both on one chapter; and the tab that leads is marked, where nothing marks the
+  one last read in. With following off, it is the one last read in.
 - **Q199. The LIT tab keeps its passage bar under the row** (SD-22,
   SD-39). Meanwhile: only ‹ › moved into the row; the field, “Show ▾,”
   “Open on its page,” and the way back stay on a bar under it, and

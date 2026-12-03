@@ -2244,7 +2244,8 @@ does, since a link would “unexpectedly navigate away from the Read page”:
 - **Choosing a note takes the LIT tab the reader last read in to its
   verse**: one click from “what did I write?” to “what does it say?” (the
   proposal's words). With two LIT tabs or more it takes the one that leads
-  (Q198; Claude's reading). It is not a pane inside the list. The record added
+  (Q198; Claude's reading, which BVJ is weighing: “not sure which makes more
+  sense,” 2026-12-02). It is not a pane inside the list. The record added
   “with the note in the margin,” which BVJ dropped (2026-12-01, Q217:
   “keep as is”): a LIT tab draws nothing beside its text, and the note is in
   the list the reader chose it from.
@@ -3513,8 +3514,8 @@ a section above, this one holds.
   space, and the measure"). Its served file has no old-style figures, so
   one that has them is cut (above).
 - **What BVJ has still to say** (the queue, whose entries say each): how
-  “Lead” (Q198) and the crossfade (Q291) look, both tries; and Q450, four
-  words of /privacy. Checkpoint B and BVJ's answers of 2026-12-02
+  “Lead” (Q198) and the crossfade (Q291) look, both tries; which LIT tab a note
+  or a search result moves (Q198); and Q450, four words of /privacy. Checkpoint B and BVJ's answers of 2026-12-02
   closed the rest, the phone banner's button (Q181), Extra large in
   OpenDyslexic (Q146), the account button's tooltip (Q28), and Home's
   opening (Q162) among them.
