@@ -2874,7 +2874,12 @@ Choosing a word opens its card under the text, in the house's plain rows:
 - **The word, its dictionary form, and that form's transliteration**
   ("λόγος logos"), as the glossary shows "πίστις pistis" ("The glossary
   and articles"). One rule makes them when the site is built, matching the
-  glossary's.
+  glossary's. The Strong's number follows on the form's line ("· Strong's
+  G3056"). **The word, its dictionary form, and the number are links** to the
+  searches for this form, every form, and that number (BVJ, 2026-12-03: “I'd
+  really like the word, lemma, and Strong number to be clickable. Keep the
+  search selection menu that's already there, but add the terms as links as
+  well”; Q458).
 - **Form**: the parsing in words, with MorphGNT's code beside it, as today.
 - **In the LIT here**: "rendered here as “Conversation”" with its glossary
   link, for the glossary's words. **It doesn't list the verse's footnotes**

@@ -6343,6 +6343,17 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   dragging alone, with nothing in More (WCAG 2.5.7 asks for a way without it);
   Ctrl and an arrow on a tab, which nothing on the page would show. Cost: none
   left. Recommendation for the rest: as built.
+- **Q458. The card's terms as links** (GK-09, GK-18; `tab-greek.js`). BVJ,
+  2026-12-03: “I'd really like the word, lemma, and Strong number to be
+  clickable. Keep the search selection menu that's already there, but add the
+  terms as links as well.” Built (967c4db5): the word finds this form, the dictionary
+  form every form, and the number its words, each in the Search tab after the
+  Greek, as the menu's lines do; "Find this word ▾" keeps its four. Claude's
+  calls: the card showed no Strong's number, so “· Strong’s G3056” joins the
+  dictionary form's line; the three are in the links' green; pointed at or
+  focused, each says what it finds (“Find this form,” “Find every form,” “Find
+  this Strong’s number”), since the word and its form can read the same; a
+  Ctrl-click opens the search page. Cost: small. Recommendation: as built.
 
 ## Questions answered before the run
 
@@ -6653,8 +6664,9 @@ with its last commit when done; never delete a line.
   button, with one caret (Q453), 0b4b8f4e. The Greek card lists no footnotes
   (Q454), 4f2e530b. The pane counts' icons (Q455), 5eb5cfae. An empty pane
   has no row (Q456), fe2d55a5. Study's tabs drag into a new order (Q457),
-  6a0c008d, merged as #776 (BVJ, 2026-12-03: “Yes, merge it”). Its record in
-  00bc9ea8 and after; queue Q419 to Q457
+  6a0c008d, merged as #776 (BVJ, 2026-12-03: “Yes, merge it”). The Greek card's
+  word, dictionary form, and Strong's number are links (Q458), 967c4db5. Its
+  record in 00bc9ea8 and after; queue Q419 to Q458
 
 **Baselines** (Phase 0), from a build of `main` at `18166ff7`, gzip at
 level 9, a page counting its HTML, its stylesheets, and the scripts it loads

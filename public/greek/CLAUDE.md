@@ -21,8 +21,8 @@ This verse's Greek words and a draft entry's line lead there (ST-62,
 **Featherboa's Phase 12 drew a word's details as a card**
 (`SITE-FEATHERBOA.md`, "The Greek"; GK-01 to GK-41): the word, its
 dictionary form and that form's transliteration (`glossaryTranslit` in
-`greek-translit.mjs`, the glossary's spelling, never search's keys), then
-labeled rows (Form, In the LIT here, Elsewhere), "Find this word ▾" and
+`greek-translit.mjs`, the glossary's spelling, never search's keys) with its
+Strong's number, then labeled rows (Form, In the LIT here, Elsewhere), "Find this word ▾" and
 "Add note," and the Dictionary last, its two lexicons the kit's outlined
 row of choices (`role="radio"`; Q398). No gloss shows. In the LIT here is for the
 glossary's words alone, and the card lists no footnotes of the verse (BVJ,
@@ -188,7 +188,10 @@ Before touching it:
   today's four searches (BVJ, 2026-10-13) as a menu: this form (exact,
   naming its lemma), every form of its dictionary form, its Strong's
   number (the word's own, GK8-1), and words parsed the same, fewer for a
-  word lacking one and never a fifth (GK-41). Elsewhere's "Every place it
+  word lacking one and never a fifth (GK-41). **The card's word, dictionary
+  form, and Strong's number are links to the first three** (BVJ, 2026-12-03;
+  Q458; `searchLink`), each saying what it finds in a tooltip and a
+  description, since the word and its form can read the same. Elsewhere's "Every place it
   appears →" is the second of them, a real link to /search, so a
   modified click opens that page in a new tab. **Each opens in a Search
   tab right after the Greek tab** (GK-19), the text staying where it is:
