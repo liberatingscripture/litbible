@@ -18,7 +18,7 @@
 // opened menu, tray, or popover added. A problem is a control that takes no
 // kit level or two, a face other than Atkinson Hyperlegible Next, a weight
 // under 600, corners other than 6px, a shadow, a fade, capitals, an icon
-// alone that isn't one of the five (or has no name), a typed glyph, or a
+// alone that isn't one of the six (or has no name), a typed glyph, or a
 // link or label drawn as a button (a fill or an edge at rest) outside the
 // kit. theme "dark" or "light" is stored in this origin's lit-theme and
 // cleared again afterwards. Study runs on every computer (Featherboa's
@@ -29,7 +29,7 @@
     danger: ".kit-btn--danger", row: ".kit-row", "row-on": ".kit-row--on", tab: ".kit-tab",
     "tab-on": ".kit-tab--on", inline: ".kit-inline", field: ".kit-field", dot: ".kit-dot",
   };
-  const STANDALONE = ["search", "close", "back", "forward", "more"];
+  const STANDALONE = ["search", "close", "back", "forward", "more", "sidebar-fold", "sidebar-open"];
   const CONTROLS = [
     "button", "[role=button]", "[role=tab]", "[role=switch]", "[role=menuitem]", "[role=menuitemradio]",
     "[role=menuitemcheckbox]", "[role=option]", "summary", "input:not([type=hidden])", "select", "textarea",

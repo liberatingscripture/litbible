@@ -386,11 +386,12 @@ test("Audit 7's wording: the desk tour's cards name what the page has now, and t
   // TR7-1: seven templates since Audit 5, so no card lists them in full (the
   // chooser's own card went in Phase 9b, with the chooser on /desk).
   for (const s of DESK_TOUR_STEPS) assert.doesNotMatch(stepBody(s, null), /sermon preparation, a class session/, s.id);
-  // TR7-2 and E68, since Phase 9c: the card names the title row first (its
-  // fold, the pane count in place of Add pane and Layout, and Full screen,
-  // E43), then the sidebar's foot (New…, a collection included, D13; Help,
-  // with this tour), and where Print… went (SD-11).
-  assert.match(stepBody(desk("title"), null), /^Under the header: “Fold sidebar,” Panes \(one, two, or three\), and Full screen\./);
+  // TR7-2 and E68, since Phase 9c: the card names the title row first (the
+  // pane count in place of Add pane and Layout, and Full screen, E43), then
+  // the sidebar's top, which folds it (E257), and its foot (New…, a
+  // collection included, D13; Help, with this tour), and where Print… went
+  // (SD-11).
+  assert.match(stepBody(desk("title"), null), /^Under the header: Panes \(one, two, or three\) and Full screen\. The icon at the sidebar’s top folds it to icons, and opens it again\. At its foot,/);
   assert.match(stepBody(desk("title"), null), /“New…” starts a sheet or a collection/);
   assert.match(stepBody(desk("title"), null), /Help has the help page, this tour, and feedback/);
   assert.match(stepBody(desk("title"), null), /“Print…” in its LIT tab’s More\.$/);

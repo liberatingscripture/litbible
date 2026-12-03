@@ -27,7 +27,7 @@ syncing alone** (root `CLAUDE.md`, "Git Workflow").
 | Path | Purpose |
 |------|---------|
 | `STUDY-DESK.md` | **The planning and decision record for the Study Desk**: every idea, owner decision, open question and BDR item with its ID, and what is shelved ("Version 2: deferred and shelved"). Phases 1 to 3 were built behind a preview switch, gone since Study opened ("The opening," below). Read it before proposing or building any part of the desk, and update it when a decision changes. **BDR's Claude reads this repo** (since 2026-10-07), so the website answers by updating `STUDY-DESK.md` on `main` ("One notebook, three homes" holds BDR's sync proposal and the answers); no hand-sent reply documents. |
-| `STUDY-DESK-FOR-THE-APPS.md` | **The short list the apps' sessions read first** (BVJ, 2026-11-23). **A decision that changes what the apps build, carry, or wait on gets a dated entry here in the same pull request**, newest first, pointing at the full text; a call BVJ made without BDR is marked "for BDR to confirm". Its top holds what the website is waiting to hear from the apps. The 2026-11-10 and 2026-11-18 decisions never reached either app, which is why it exists. |
+| `STUDY-DESK-FOR-THE-APPS.md` | **The short list the apps' sessions read first** (BVJ, 2026-11-23). **A decision that changes what the apps build, carry, or wait on gets a dated entry here in the same pull request**, newest first, pointing at the full text; a call BVJ made without BDR is marked "for BDR to confirm". Its top holds what the website is waiting to hear from the apps. |
 | `STUDY-DESK-FIXES.md` | **The Phase 5 log: the desk's bugs, rough spots, wording and wishes** (IDs **E1** onward), kept by BVJ's use of Study, with the rules for adding an entry and the work-session grouping. Every "E9" or "E28" in this repo means an entry there. **A new bug or preference BVJ reports goes here as the next E number**, never into `STUDY-DESK.md`; where an entry settles a decision, say so in the entry. |
 | `STUDY-DESK-FORMAT.md` | **Draft record format for the Study Desk**, shared with both apps: the kinds of record, the anchor text, and how a mark is found again after the wording moves. Its executable form is `scripts/lib/anchor-text.mjs` (pure half in `src/lib/anchor-core.mjs`) with `test/fixtures/anchor-vectors.json`; its merge rules are `src/lib/desk-merge.mjs` with `test/fixtures/merge-vectors.json`, hand-written cases the apps run too (no builder: edit by hand, raise `version`). Change each pair together. |
 | `STUDY-DESK-ENCRYPTION.md` | **The encryption spec for the synced notebook (plan C), draft 3** (2026-11-29): the keys, how a record is sealed for the service, the holders (a passkey, the recovery code, and the service's: the spare key, in draft 3 and not built), "End-to-end encryption" as the reader's option and where the key lives inside it, adding and removing a device, **the service's interface** (every request and what the service checks before accepting it; build `workers/notebook-service/` to it), and the test vectors. **Its executable form is `src/lib/desk-crypto.mjs`** (the reference, and the code the website's connector ships; pure, WebCrypto only, no imports, every random input an argument), with the vectors both apps run (`scripts/CLAUDE.md`, `build-notebook-crypto-vectors.mjs`). **Change the spec, the reference, and the vectors together**, and tell the apps. Where code forces a reading the spec doesn't make, write it into the spec and its "Still open," never only into the code. The connector (`sync/CLAUDE.md`) and the account pages (`account/CLAUDE.md`) import it. "Still open" numbers what BDR has to confirm and what BVJ has not yet seen; the spec, its reference, and its vectors are built on the website's side (BVJ, 2026-11-23). It freezes with the format. |
@@ -38,8 +38,7 @@ syncing alone** (root `CLAUDE.md`, "Git Workflow").
 findings with their own IDs and statuses, never added to `STUDY-DESK.md` or
 `STUDY-DESK-FIXES.md`. A finding is marked fixed in its entry in the audit
 file as it ships; a bug or preference BVJ raises in daily use goes in
-`STUDY-DESK-FIXES.md`. A new audit file joins the row above (the root's
-Important Files row covers it by its `STUDY-DESK-AUDIT-*.md` name).
+`STUDY-DESK-FIXES.md`. A new audit file joins the row above.
 
 ## Routes
 
@@ -64,11 +63,10 @@ line), and the label comes off only when the apps can sync. What the
 opening changed:
 
 - **No switch**: nothing reads `?desk=on`, `?desk=off` or the stored
-  `lit-desk-preview` (a few browsers keep that key, unread), and there is
-  no opt-out of the desk itself (BVJ, 2026-11-04: a reader who doesn't use
-  it loses nothing). The pre-paint script stamps every computer (rule 1).
-  A hit for those three in `src/` is a comment about the switch's history.
-- **The stamp's readers are unchanged**: `deskEnabled()` and
+  `lit-desk-preview` (a hit for one in `src/` is a comment), and there is no
+  opt-out of the desk itself (BVJ, 2026-11-04: a reader who doesn't use it
+  loses nothing). The pre-paint script stamps every computer (rule 1).
+- **The stamp's readers**: `deskEnabled()` and
   `greekSearchEnabled()` in `search-core.js` (the Greek stays with
   Study, queue Q384), `desk-gate.js`, `desk-frame.js`,
   `keyboard-shortcuts.js`, `SiteHeader.astro`, and the CSS under
@@ -1167,34 +1165,36 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      - **The frame** (`SITE-FEATHERBOA.md`, "The Study Desk"): the
        site's header (no "View" in its tray), then **the title row**
        (`title-row.js`), the page's line on the place line's classes:
-       "Fold sidebar," "Study / Scripture" (`setLine`; a part may link or be
-       a menu, `lines`; a long name gives way), "Panes 1 2 3," and **Full screen** (E43; BVJ,
-       2026-11-06: the browser's own, "Exit full screen" only for one it
-       entered, none without the API, a refusal naming the key; the Browser
-       pane never answers, so check a real browser). The heading is
-       study.astro's sr-only "Study." Then `.desk-ws__body`: **the sidebar**
-       (`sidebar.js`) beside the panes. The open place is marked;
+       "Study / Scripture" (`setLine`; a part may link or be a menu,
+       `lines`; a long name gives way), "Panes 1 2 3," and **Full screen**
+       (E43: the browser's own; "Exit full screen," with its own icon, only
+       for one it entered; none without the API; a refusal names the key;
+       check it in a real browser, since the Browser pane never answers). The
+       heading is study.astro's sr-only "Study." Then `.desk-ws__body`: **the
+       sidebar** (`sidebar.js`) beside the panes. **The icon that folds it is
+       alone at its top** (E257): black at the right edge while open ("Fold
+       sidebar"), green and the strip's first while folded ("Open sidebar"),
+       one button whose drawing and name change. The open place is marked;
        Scripture has the followed passage at its right (OpenDyslexic:
-       under it), and a press on it
-       there focuses the working pane; Notebook has its count and a dot for
+       under it), and a press on it there focuses the working pane;
+       Notebook has its count and a dot for
        What's new; Sheets and Collections their counts, three most recent,
        and "All" (their lists); Trash. At its foot, New… and Help
        (`floatMenu`; Help is the help page, "Start here," which starts the
        tour in place, E24, and feedback; Start here heads the sidebar too,
        hidden folded), the stage badge (`DESK_STAGE`, none
        when empty), and the Notebook's foot line with the sync's slot.
-       "Fold sidebar" folds it to its icons, kept in the state
-       (`setFolded`); where a pane beside it would be under 280px it starts
-       folded, unkept (`fitSidebar`; Q448). Styles: `desk-frame.css`. No
-       Settings window (BVJ, 2026-11-02).
+       Folded is kept in the state (`setFolded`); where a pane beside it
+       would be under 280px it starts folded, unkept (`fitSidebar`; Q448).
+       Styles: `desk-frame.css`. No Settings window (BVJ, 2026-11-02).
      - **The Display tray's text size and line spacing reach every pane,
        and the Notebook panel beside a chapter** (E109; BVJ, 2026-11-12). On /study
        that is each pane's words, its row and menus, the Print window and
        the undo bar (the title row and the sidebar keep the kit's sizes, as
-       the header does); in the panel, everything inside it. Two variables carry them, set on `html[data-desk-workspace]`, on
-       `.desk-panel`, and since E110 (BVJ, 2026-11-12, with the rest of the
-       site's pages) on /search's results
-       (`.search-page`, in `desk-search.css`); margin notes' buttons and the
+       the header does); in the panel, everything inside it. Two variables
+       carry them, set on `html[data-desk-workspace]`, on `.desk-panel`, and
+       (E110) on /search's results (`.search-page`, in `desk-search.css`);
+       margin notes' buttons and the
        minimized tab keep their sizes: **`--desk-ui`** is
        `--reading-scale`, and **every size `desk.css`, `desk-search.css`
        and `desk-greek.css` set in rem (a size token too) multiplies by
@@ -1226,9 +1226,9 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
           The panel is 280 to 440px whatever the size, so its title is
           clipped (`.desk-panel__name`, no stage badge, NX-24) and the
           minimize button stays. Its tabs wrap to more rows, and a row of
-          choices stacks. The 280px pane floor is unchanged, a
-          row's tabs folding into "N more" first. Check a new row of controls at Extra large in OpenDyslexic at
-          280px.
+          choices stacks. The 280px pane floor stays, a row's tabs folding
+          into "N more" first. Check a new row of controls at Extra large in
+          OpenDyslexic at 280px.
        6. **`/study/help` follows both behind the gate** (E110): its sizes
           multiply by `--help-scale` and its text adds `--help-leading`
           (`pages/desk-help.css`), which are 1 and 0 without `html[data-desk]`.

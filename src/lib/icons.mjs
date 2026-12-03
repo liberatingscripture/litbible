@@ -4,13 +4,14 @@
 //
 // Featherboa's one icon set ("Controls," "Icons"): drawn on a 24-pixel grid
 // with round ends, at a 1.5-pixel stroke, sized to sit beside its word. An
-// icon stands alone only if it is one of the five everyone knows (search,
-// close, back, forward, and more), and then the control carries a name for
-// screen readers; every other icon keeps its word. Typed glyphs (× ‹ › ▾) no
-// longer stand in for icons. Both .astro files (src/components/Icon.astro)
-// and client scripts import this module.
+// icon stands alone only if it is one of six: the five everyone knows (search,
+// close, back, forward, and more) and Study's sidebar's, in its two drawings
+// (E257). Then the control carries a name for screen readers; every other
+// icon keeps its word. Typed glyphs (× ‹ › ▾) no longer stand in for icons.
+// Both .astro files (src/components/Icon.astro) and client scripts import
+// this module.
 //
-// Lucide's drawing behind each name: read book-open, notebook notebook, sheet file-text, collection library, tag tag, highlight highlighter, note sticky-note, bookmark bookmark, copy copy, share share, print printer, layout columns-2, new plus, search search, close x, back chevron-left, more ellipsis, forward chevron-right, down chevron-down, up chevron-up, trash trash-2, check check, menu menu, link link, image image, new-tab external-link, help circle-help, arrow-up arrow-up, arrow-down arrow-down, grip grip-vertical, lead footprints.
+// Lucide's drawing behind each name: read book-open, notebook notebook, sheet file-text, collection library, tag tag, highlight highlighter, note sticky-note, bookmark bookmark, copy copy, share share, print printer, new plus, search search, close x, back chevron-left, more ellipsis, forward chevron-right, down chevron-down, up chevron-up, trash trash-2, check check, menu menu, link link, image image, new-tab external-link, help circle-help, arrow-up arrow-up, arrow-down arrow-down, grip grip-vertical, lead footprints, sidebar-fold panel-left-close, sidebar-open panel-left-open, full-screen maximize, full-screen-exit minimize.
 
 /** The drawing inside each icon's 24-pixel box, by name. */
 export const ICONS = Object.freeze({
@@ -25,7 +26,6 @@ export const ICONS = Object.freeze({
   "copy": "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>",
   "share": "<path d=\"M12 2v13\"/><path d=\"m16 6-4-4-4 4\"/><path d=\"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8\"/>",
   "print": "<path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\"/>",
-  "layout": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M12 3v18\"/>",
   "new": "<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>",
   "search": "<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>",
   "close": "<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>",
@@ -45,10 +45,14 @@ export const ICONS = Object.freeze({
   "arrow-down": "<path d=\"M12 5v14\"/><path d=\"m19 12-7 7-7-7\"/>",
   "grip": "<circle cx=\"9\" cy=\"12\" r=\"1\"/><circle cx=\"9\" cy=\"5\" r=\"1\"/><circle cx=\"9\" cy=\"19\" r=\"1\"/><circle cx=\"15\" cy=\"12\" r=\"1\"/><circle cx=\"15\" cy=\"5\" r=\"1\"/><circle cx=\"15\" cy=\"19\" r=\"1\"/>",
   "lead": "<path d=\"M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z\"/><path d=\"M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z\"/><path d=\"M16 17h4\"/><path d=\"M4 13h4\"/>",
+  "sidebar-fold": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/><path d=\"m16 15-3-3 3-3\"/>",
+  "sidebar-open": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/><path d=\"m14 9 3 3-3 3\"/>",
+  "full-screen": "<path d=\"M8 3H5a2 2 0 0 0-2 2v3\"/><path d=\"M21 8V5a2 2 0 0 0-2-2h-3\"/><path d=\"M3 16v3a2 2 0 0 0 2 2h3\"/><path d=\"M16 21h3a2 2 0 0 0 2-2v-3\"/>",
+  "full-screen-exit": "<path d=\"M8 3v3a2 2 0 0 1-2 2H3\"/><path d=\"M21 8h-3a2 2 0 0 1-2-2V3\"/><path d=\"M3 16h3a2 2 0 0 1 2 2v3\"/><path d=\"M16 21v-3a2 2 0 0 1 2-2h3\"/>",
 });
 
-/** The five icons that may stand alone on a control ("Icons"). */
-export const STANDALONE = Object.freeze(["search", "close", "back", "forward", "more"]);
+/** The six icons that may stand alone on a control ("Icons"), the sixth in two drawings. */
+export const STANDALONE = Object.freeze(["search", "close", "back", "forward", "more", "sidebar-fold", "sidebar-open"]);
 
 /** Whether an icon may stand alone, without its word beside it. */
 export const mayStandAlone = (name) => STANDALONE.includes(name);
@@ -56,7 +60,7 @@ export const mayStandAlone = (name) => STANDALONE.includes(name);
 /**
  * An icon as SVG markup. It is decorative: the control's word, or its
  * aria-label when the icon stands alone, names it. data-icon says which
- * icon it is, for the check that an icon alone is one of the five.
+ * icon it is, for the check that an icon alone is one of the six.
  * @param {string} name one of ICONS' names
  * @param {{ size?: number, className?: string }} [opts]
  */

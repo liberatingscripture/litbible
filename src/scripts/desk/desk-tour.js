@@ -26,7 +26,8 @@
 // of split panes (Stay here, New sheet's chooser, Add pane, Layout). Since
 // Phase 9c the Sheets and Collections cards point at the sidebar's rows (a
 // recent sheet or collection opens its place here, and "All" its list), and
-// the commands card at the title row and the sidebar's foot; Phase 13 made
+// the commands card at the title row, the icon that folds the sidebar, and
+// the sidebar's foot; Phase 13 made
 // the cards' words Study's (desk-first-use.mjs).
 //
 // The tour is started by the reader, and nothing offers it unasked (NX-18;
@@ -188,11 +189,12 @@ export function createDeskTour(api) {
       return { el: menu, side: "right", marks: row ? [row] : [] };
     },
 
-    // The title row under the header (Phase 9c), and the sidebar's foot,
-    // with New… and Help.
+    // The title row under the header (Phase 9c), the icon that folds the
+    // sidebar (E257), and the sidebar's foot, with New… and Help.
     async title() {
+      const fold = api.sidebar.querySelector('[data-tour="fold"]');
       const foot = api.sidebar.querySelector(".desk-side__foot");
-      return { el: api.titleRow, marks: [api.titleRow, foot].filter(Boolean) };
+      return { el: api.titleRow, marks: [api.titleRow, fold, foot].filter(Boolean) };
     },
   };
 

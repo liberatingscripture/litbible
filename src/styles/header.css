@@ -1102,7 +1102,7 @@ a.place-line__page {
 /* OpenDyslexic's four words want 332px with the buttons' own room
    (measured), and the bar's edges and gaps 28 more, so under 375px the bar
    gives up its edges and gaps. Under 360px that is still not enough, so
-   Previous, Search, and Next show their icons alone, three of the five
+   Previous, Search, and Next show their icons alone, three of the six
    that may stand alone (back, search, forward), their words still their
    names; Menu keeps its word. */
 @media screen and (max-width: 374px) {

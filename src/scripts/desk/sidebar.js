@@ -2,8 +2,8 @@
 //
 // Study's sidebar (Featherboa's Phase 9c; SITE-FEATHERBOA.md, "The sidebar"
 // and "Study and its places"; SD-44 to SD-46, ST-17 to ST-19, ST-22, ST-68,
-// SZ-23, NB-33, NB-34, SU-10, SU-11, NX-24): Study's places, left of the
-// panes, top to bottom:
+// SZ-23, NB-33, NB-34, SU-10, SU-11, NX-24; E257): the icon that folds it,
+// then Study's places, left of the panes, top to bottom:
 // - **Scripture**, the followed passage at its right ("Luke 3"), or under it
 //   in OpenDyslexic, where most don't fit beside it (desk-frame.css). It is the
 //   place the page opens with, so it is marked at first (`aria-current`: the
@@ -36,11 +36,21 @@
 // The two menus are study-tabs.js's floats, opening from the button's left.
 //
 // Its rows are the kit's, 32px with a mouse (`kit-row--side`, SZ-23). **It
-// folds to a strip of icons, each with its word** (SD-46): the title row's
-// "Fold sidebar" asks, and the page keeps the choice in its saved state
+// folds to a strip of icons, each with its word** (SD-46): the icon alone at
+// its top asks (`onFold`), and the page keeps the choice in its saved state
 // (desk-study.mjs, `folded`). In a window too narrow for it and a pane it
 // starts folded, whatever the choice (Q448; desk-page.js's `fitSidebar`).
 // Each part a tour points at carries a `data-tour` name.
+//
+// **The fold button** (E257; BVJ, 2026-12-02: "C2, but black when sidebar is
+// open, green when it's folded. Yes, include the text on hover and
+// screenreader") has a row of its own over everything that scrolls, so it
+// stays in view. Open, it stands at the sidebar's right edge, its arrow
+// pointing left, in the ink; folded, it is the strip's first icon, its arrow
+// pointing right, in green. Its words, "Fold sidebar" or "Open sidebar," show
+// on hover and on focus (setTip) and are its name, which says the state, so
+// it takes no `aria-pressed`. It is one button, whose drawing and name change,
+// so focus stays on it when it is pressed.
 //
 // **"Start here: Take the tour" heads it until Study's tour is taken**
 // (NX-19, NX-20; Phase 13b; first-use.js's `createStartHere` over the Study
@@ -59,6 +69,7 @@ import {
 } from "../../lib/desk-first-use.mjs";
 import { iconNode } from "../../lib/icons.mjs";
 import { placeAddress, samePlace } from "../../lib/desk-study.mjs";
+import { setTip } from "../tip.js";
 import { createFootLine, createStartHere, getDeskTourRaw, saveDeskTourList } from "./first-use.js";
 import { floatMenu } from "./study-tabs.js";
 import { make } from "./dom.js";
@@ -141,15 +152,18 @@ const PLACES = Object.freeze([
  * @param {{ store: object | null, startTour?: () => void,
  *   onPlace?: (ref: { kind: string, id?: string }) => void,
  *   onNew?: (kind: "sheet" | "collection") => void,
+ *   onFold?: (folded: boolean) => void,
  *   stage?: string, folded?: boolean }} options
  *   `store` null (a browser that keeps no notebook) counts nothing and hides
  *   the foot line; `startTour` is "Start here"; `onPlace` hears a plain press
  *   on any place's row (a list's too, and a recent sheet or collection), with
  *   that place (`{ kind }` or `{ kind, id }`), and the page isn't loaded;
  *   without it those rows are plain links; `onNew` is New… 's New sheet… or
- *   New collection…; `stage` is the badge's and the feedback line's
- *   (DESK_STAGE unless a test gives another).
- * @returns {{ el: HTMLElement, helpButton: HTMLButtonElement, newButton: HTMLButtonElement,
+ *   New collection…; `onFold` hears the fold button, with the state it asks
+ *   for; `stage` is the badge's and the feedback line's (DESK_STAGE unless a
+ *   test gives another).
+ * @returns {{ el: HTMLElement, foldButton: HTMLButtonElement,
+ *   helpButton: HTMLButtonElement, newButton: HTMLButtonElement,
  *   update: (o: { passage?: string | null, folded?: boolean,
  *     open?: { kind: string, id?: string } }) => void,
  *   openWidth: () => number,
@@ -158,11 +172,29 @@ const PLACES = Object.freeze([
  *   `openWidth` is its width open, folded or not; `placed` is called once the
  *   sidebar is in the page (the foot line's sync slot asks to know).
  */
-export function createSidebar({ store = null, startTour = () => {}, onPlace = null, onNew = null, stage = DESK_STAGE, folded = false } = {}) {
+export function createSidebar({ store = null, startTour = () => {}, onPlace = null, onNew = null, onFold = () => {}, stage = DESK_STAGE, folded = false } = {}) {
   const el = make("nav", "desk-side");
   el.id = "deskSidebar";
   el.setAttribute("aria-label", "Sidebar");
   el.dataset.tour = "sidebar";
+
+  // ---- the fold button ----
+
+  const top = make("div", "desk-side__top");
+  const foldButton = make("button", "kit-icon kit-icon--side desk-side__fold");
+  foldButton.type = "button";
+  foldButton.dataset.tour = "fold";
+  foldButton.addEventListener("click", () => onFold(!el.classList.contains("desk-side--folded")));
+  top.append(foldButton);
+
+  /** The fold button as the sidebar is: its drawing, its color, and its words. */
+  function drawFold(on) {
+    const words = on ? "Open sidebar" : "Fold sidebar";
+    foldButton.replaceChildren(iconNode(on ? "sidebar-open" : "sidebar-fold"));
+    foldButton.classList.toggle("kit-icon--ink", !on);
+    foldButton.setAttribute("aria-label", words);
+    setTip(foldButton, words);
+  }
 
   // ---- Start here ----
 
@@ -326,7 +358,7 @@ export function createSidebar({ store = null, startTour = () => {}, onPlace = nu
   }
   const footLine = createFootLine({ store });
   foot.append(footLine.el);
-  el.append(startHere.el, list, foot);
+  el.append(top, startHere.el, list, foot);
 
   function menuButton(text, iconName, cls, tour) {
     const b = make("button", `kit-btn kit-btn--plain ${cls}`);
@@ -474,6 +506,7 @@ export function createSidebar({ store = null, startTour = () => {}, onPlace = nu
     if (fold !== undefined && Boolean(fold) !== el.classList.contains("desk-side--folded")) {
       closeMenu();
       el.classList.toggle("desk-side--folded", Boolean(fold));
+      drawFold(Boolean(fold));
       moved = true;
     }
     if (place && !samePlace(place, current)) {
@@ -482,11 +515,13 @@ export function createSidebar({ store = null, startTour = () => {}, onPlace = nu
     }
     if (moved) markOpen();
   }
+  drawFold(false);
   update({ folded });
   markOpen();
 
   return {
     el,
+    foldButton,
     helpButton,
     newButton,
     update,

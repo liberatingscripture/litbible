@@ -49,17 +49,17 @@
 //   sheets, the Sheets tour (sheets/sheet-tour.js; `?sheet-tour` and the
 //   list's "Take the Sheets tour"; Phase 13, SH-40). Nothing offers either
 //   (NX-18).
-// - **The title row** (title-row.js): "Fold sidebar," the line ("Study /
-//   Scripture," "Study / Sheets ▾ / Advent handout," its menu the other
-//   sheets, New sheet…, and All sheets), "Panes 1 2 3" (pane-count.js), and
+// - **The title row** (title-row.js): the line ("Study / Scripture," "Study /
+//   Sheets ▾ / Advent handout," its menu the other sheets, New sheet…, and
+//   All sheets), "Panes 1 2 3" (pane-count.js), and
 //   Full screen. A count the window can't hold is unavailable, with its
 //   reason; a saved count wider than the window draws the largest that fits
 //   and keeps the saved one (`drawnPanes`). The room the columns share is
 //   beside the sidebar.
-// - **The sidebar** (sidebar.js): Study's places, the open one marked,
-//   Scripture with the followed passage, and its foot (New…, Help, the
-//   stage, the foot line); a plain press on a place opens it here
-//   (`onPlace`). Folded or open is kept in the state (`setFolded`); in a
+// - **The sidebar** (sidebar.js): the icon that folds it, Study's places, the
+//   open one marked, Scripture with the followed passage, and its foot
+//   (New…, Help, the stage, the foot line); a plain press on a place opens it
+//   here (`onPlace`). Folded or open is kept in the state (`setFolded`); in a
 //   window too narrow for it and a pane it starts folded (`fitSidebar`).
 // - **Print…** is in a LIT tab's More (SD-11): the Print menu
 //   (print-menu.js), its picker at that tab's chapter, hanging under More.
@@ -513,13 +513,17 @@ async function start() {
   let openedNarrow = false;
   const folded = () => (narrow ? !openedNarrow : Boolean(state.folded));
 
-  // The title row (title-row.js): "Fold sidebar," the line, the pane count,
-  // and Full screen. Folding is kept in the state, so it is remembered.
-  const titleRow = createTitleRow({
-    count,
+  // The title row (title-row.js): the line, the pane count, and Full screen.
+  const titleRow = createTitleRow({ count, announce });
+  // The sidebar (sidebar.js): the icon that folds it, Study's places, and its
+  // foot. A plain press on a place opens it here, focus going to it
+  // (Scripture's working pane, or the place's own pane), the open one too.
+  // "Start here" reads the tour when it is pressed, since that is made later.
+  const sidebar = createSidebar({
+    store,
     folded: folded(),
-    announce,
-    // Its pressed state says folded or open; nothing else needs saying.
+    // Kept in the state, so it is remembered. The button's name says folded
+    // or open; nothing else needs saying.
     onFold: (on) => {
       if (!narrow) {
         commit(setFolded(state, on));
@@ -528,14 +532,6 @@ async function start() {
       openedNarrow = !on;
       drawFrame();
     },
-  });
-  // The sidebar (sidebar.js): Study's places and its foot. A plain press on
-  // a place opens it here, focus going to it (Scripture's working pane, or
-  // the place's own pane), the open one too. "Start here" reads the tour
-  // when it is pressed, since that is made later.
-  const sidebar = createSidebar({
-    store,
-    folded: folded(),
     startTour: () => tour?.start(),
     onPlace: (ref) => goToPlace(ref, { focus: true }),
     onNew: (kind) => newRecord(kind),
@@ -905,9 +901,8 @@ async function start() {
     }
   }
 
-  /** The title row and the sidebar as the state has them: folded or open, the place open, and Scripture's passage ("Luke 3"). */
+  /** The sidebar as the state has it: folded or open, the place open, and Scripture's passage ("Luke 3"). */
   function drawFrame() {
-    titleRow.setFolded(folded());
     const at = parsePassage(followedPassage(state.scripture) ?? reading) ?? startingPassage(null);
     sidebar.update({ folded: folded(), passage: passageLabel({ ...at, verse: null }), open: state.open });
   }
@@ -1944,7 +1939,7 @@ async function start() {
   // The sidebar starts folded wherever a pane beside it would be under the
   // least a pane can be (Q448; BVJ, 2026-12-02): a window under about 530px,
   // mostly a wide one zoomed in a long way. Focus on a line that folding
-  // hides goes to "Fold sidebar," which brings the line back.
+  // hides goes to the icon that opens it again, which brings the line back.
   function fitSidebar() {
     const room = body.clientWidth;
     if (!room) return;
@@ -1954,7 +1949,7 @@ async function start() {
     openedNarrow = false;
     const had = sidebar.el.contains(document.activeElement) ? document.activeElement : null;
     drawFrame();
-    if (had && !had.getClientRects().length) titleRow.foldButton.focus({ preventScroll: true });
+    if (had && !had.getClientRects().length) sidebar.foldButton.focus({ preventScroll: true });
   }
   window.addEventListener("resize", fitSidebar);
   // The row's height moves with its fonts loading, or a line that wraps.

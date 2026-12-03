@@ -546,7 +546,7 @@ export const DESK_TOUR_STEPS = [
   // The commands moved out of the title menu into a row under the header
   // (E68, 2026-11-10), so this card is new since then and offered again.
   // Phase 9c moved them to the title row and the sidebar's foot, and Print…
-  // into a LIT tab's More (SD-11).
+  // into a LIT tab's More (SD-11); E257 moved the fold to the sidebar's top.
   {
     id: "title",
     part: 1,
@@ -554,7 +554,7 @@ export const DESK_TOUR_STEPS = [
     title: "The commands",
     body: {
       default:
-        `Under the header: “Fold sidebar,” Panes (${countsInWords(MAX_PANES)}), and Full screen. At the sidebar’s foot, “New…” starts a sheet or a collection, and Help has the help page, this tour, and feedback. To print a chapter, choose “Print…” in its LIT tab’s More.`,
+        `Under the header: Panes (${countsInWords(MAX_PANES)}) and Full screen. The icon at the sidebar’s top folds it to icons, and opens it again. At its foot, “New…” starts a sheet or a collection, and Help has the help page, this tour, and feedback. To print a chapter, choose “Print…” in its LIT tab’s More.`,
     },
   },
 ];

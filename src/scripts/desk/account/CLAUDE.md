@@ -277,7 +277,7 @@ without the switch. The announcement popover stays off all three
       linked browser with the switch off).
     - **Both are the kit's plain buttons**, as Aa is: “Sign in,” and
       “Account” with the ▾ the places' menus have, since an icon alone is
-      only for the five that may stand alone (CT-19; `src/styles/CLAUDE.md`,
+      only for the six that may stand alone (CT-19; `src/styles/CLAUDE.md`,
       “The kit”). Its tooltip (`setTip`) repeats the word for now, and
       `test/desk-sync-gate.test.js` lists `tip.js` among the module's
       imports.

@@ -68,7 +68,8 @@
 }
 
 /* Icon alone: only the five everyone knows (search, close, back, forward,
-   and more; src/lib/icons.mjs, STANDALONE), with an aria-label. */
+   and more) and Study's sidebar's (src/lib/icons.mjs, STANDALONE), with an
+   aria-label. */
 .kit-icon {
   display: inline-grid;
   place-items: center;
@@ -83,6 +84,19 @@
 .kit-icon > .icon {
   width: 20px;
   height: 20px;
+}
+
+/* Study's sidebar's own (sidebar.js; E257): 40 by 32 with a mouse, as tall as
+   the rows under it (.kit-row--side) and its icon their size, and 44 on touch
+   as every icon alone is (the touch rule below follows it). */
+.kit-icon--side {
+  min-width: calc(var(--target-sidebar) + var(--space-2));
+  min-height: var(--target-sidebar);
+}
+
+.kit-icon--side > .icon {
+  width: calc(1.25 * var(--size-label));
+  height: calc(1.25 * var(--size-label));
 }
 
 /* An icon in any control sits at its word's size, as the glyph it
@@ -119,8 +133,7 @@
 
 /* A row in Study's sidebar (sidebar.js): 32px with a mouse, the one
    exception to 36 ("Sizes"; SZ-23), and 44 on touch as every row is (the
-   touch rule below follows it). Its gutters are a step narrower, so its
-   icon stands under the title row's "Fold sidebar." */
+   touch rule below follows it). Its gutters are a step narrower. */
 .kit-row--side {
   min-height: var(--target-sidebar);
   padding: var(--space-1) var(--space-2);
@@ -413,6 +426,13 @@ button.kit-chip::after {
 :is(.kit-btn--plain, .kit-icon, :where(.lit-panel__close, .greek-card__x, .greek-cmds__summary, .welcome-close, .welcome-cta-secondary, .see-more-btn, .searchbar__tip, .license-faq-q, .faq-q, .rn-month__summary, .desk-passage__step, .desk-item__edit, .desk-item__more, .desk-item__stop:not([data-focus-key^="rule-remove"]), .desk-item__tag, .desk-verse__step, .desk-mine__more-button, .desk-mine__add, .desk-np__restore-all, .desk-editor__cancel, .desk-notice__show, .desk-dp__retry, .desk-undo__undo, .desk-undo__choice, .desk-undo__quiet, .desk-undo__close, .desk-undo__link, .desk-sheet__btn:not(.desk-sheet__btn--primary, [data-focus-key^="delete"]), .desk-sheet__icon, .desk-sheet__after-btn, .desk-tour__back, .desk-tour__skip, .desk-sheet__tour, .desk-labels__add, .desk-rich-link__button:not(.desk-rich-link__button--primary), .desk-rich-tool, .desk-backup__save, .desk-backup__file-button, .desk-backup__cancel, .desk-fns__verse, .desk-flag, .desk-tab, .desk-sync__again, .account__more-ways summary, .desk-greek__comment summary, .desk-chapter__rows summary, .desk-sheet__notes-summary, .social-links a, .desk-gather__btn:not(.desk-gather__btn--primary, .desk-gather__btn--quiet), .desk-editor__actions > button:not([class]))):is(:disabled, [aria-disabled="true"]) {
   color: rgba(var(--color-text-rgb), var(--text-3-alpha));
   cursor: not-allowed;
+}
+
+/* An icon alone in the ink, as the rows' icons under it are: Study's
+   sidebar's while the sidebar is open (E257; BVJ, 2026-12-02: "black when
+   sidebar is open, green when it's folded"). */
+.kit-icon--ink {
+  color: var(--color-text);
 }
 
 /* ---------- Destructive: red words, never a fill ---------- */

@@ -2,8 +2,9 @@
 // SITE-FEATHERBOA-BUILD.md, Phase 2): Lucide's drawings on a 24-pixel grid
 // at a 1.5-pixel stroke with round ends, in src/lib/icons.mjs, which both
 // .astro files and client scripts read. An icon stands alone only if it is one
-// of five everyone knows, and typed glyphs (× ‹ › ▾, and ▸; ↑ ↓ ⠿ alone) no
-// longer stand in for icons on a control.
+// of six (the five everyone knows, and Study's sidebar's in its two drawings,
+// E257), and typed glyphs (× ‹ › ▾, and ▸; ↑ ↓ ⠿ alone) no longer stand in
+// for icons on a control.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -14,10 +15,14 @@ import { repo } from "./helpers/featherboa-css.mjs";
 import { labelSources } from "./helpers/featherboa-labels.mjs";
 import { ICONS, STANDALONE, mayStandAlone, icon } from "../src/lib/icons.mjs";
 
-const RECORD = ["read", "notebook", "sheet", "collection", "highlight", "note", "bookmark", "copy", "share", "print", "layout", "new", "search", "close", "back", "more"];
+const RECORD = ["read", "notebook", "sheet", "collection", "highlight", "note", "bookmark", "copy", "share", "print", "new", "search", "close", "back", "more"];
 
-test("the record's sixteen icons are in the module, by name", () => {
+test("the record's icons are in the module, by name", () => {
   for (const name of RECORD) assert.ok(ICONS[name], `no icon named ${name}`);
+  // "layout" (Lucide's columns-2) was Study's fold button's alone, which
+  // read as a book; E257 took its place with a drawing for each state.
+  assert.equal(ICONS.layout, undefined);
+  assert.ok(ICONS["sidebar-fold"] && ICONS["sidebar-open"]);
 });
 
 test("every icon is drawn on a 24-pixel grid at a 1.5-pixel stroke with round ends, and hidden from screen readers", () => {
@@ -38,10 +43,12 @@ test("every icon is drawn on a 24-pixel grid at a 1.5-pixel stroke with round en
   assert.match(icon("search", { size: 16, className: "icon tiny" }), /class="icon tiny"[^>]*width="16" height="16"/);
 });
 
-test("only the five everyone knows may stand alone", () => {
-  assert.deepEqual([...STANDALONE], ["search", "close", "back", "forward", "more"]);
+test("only the five everyone knows, and Study's sidebar's in its two drawings, may stand alone", () => {
+  assert.deepEqual([...STANDALONE], ["search", "close", "back", "forward", "more", "sidebar-fold", "sidebar-open"]);
   assert.ok(mayStandAlone("close"));
+  assert.ok(mayStandAlone("sidebar-open"));
   assert.ok(!mayStandAlone("print"));
+  assert.ok(!mayStandAlone("full-screen"), "Full screen keeps its words");
 });
 
 test("each drawing is Lucide's, as lucide-static ships it (npm run build:icons)", () => {

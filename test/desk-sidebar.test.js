@@ -7,12 +7,13 @@
 // each goes, a plain press on one (`onPlace`) against a modified one, the mark (Scripture at first, then `update({ open })`: a listed sheet on its line, an unlisted one on its group, folded the group's icon, kept through a redraw), Scripture's passage at its right,
 // the counts and the three most recent sheets and collections (none drawn for
 // a count of none, redrawn when the notebook changes, focus kept), the news
-// dot, folding (a menu open closes only when the fold changes), the foot's
+// dot, folding (a menu open closes only when the fold changes), the icon
+// alone that folds it (E257), the foot's
 // two menus by keyboard and pointer, the stage badge (DESK_STAGE, and nothing
 // for an empty stage), the Notebook's foot line, Start here at its head
 // (NX-19, NX-20, standing aside while Notes' empty state shows), the wheel
 // over it, and the tour's names. The
-// sidebar inside the page (its place in the frame, Fold sidebar's memory) is
+// sidebar inside the page (its place in the frame, the fold's memory) is
 // test/desk-study-page-dom.test.js's.
 
 import { test } from "node:test";
@@ -172,7 +173,7 @@ test("the places, top to bottom, each a row of the kit's that goes to its place'
   const side = await mount();
   assert.equal(side.el.tagName, "NAV");
   assert.equal(side.el.getAttribute("aria-label"), "Sidebar");
-  assert.equal(side.el.id, "deskSidebar", "what Fold sidebar controls");
+  assert.equal(side.el.id, "deskSidebar");
   const rows = [...side.el.querySelectorAll(".desk-side__place")];
   assert.deepEqual(
     rows.map((r) => [r.dataset.place, r.querySelector(".desk-side__word").textContent, r.getAttribute("href")]),
@@ -466,6 +467,43 @@ test("it folds and opens on the page's word; a menu open closes only when the fo
   side.destroy();
 });
 
+test("the fold button: an icon alone at the sidebar's top, whose drawing, color, and name say what a press does (E257)", async () => {
+  const asks = [];
+  const side = await mount({ onFold: (f) => asks.push(f) });
+  const fold = side.foldButton;
+  const drawn = () => [fold.querySelector("svg").dataset.icon, fold.getAttribute("aria-label"), fold.getAttribute("data-tip"), fold.classList.contains("kit-icon--ink")];
+  // Its own row, first in the sidebar, outside the list that scrolls.
+  assert.ok(side.el.firstElementChild === fold.parentElement && fold.parentElement.className === "desk-side__top");
+  assert.equal(fold.parentElement.children.length, 1, "nothing else on its row");
+  assert.equal(fold.type, "button");
+  assert.equal(fold.dataset.tour, "fold");
+  assert.deepEqual([...fold.classList].slice(0, 3), ["kit-icon", "kit-icon--side", "desk-side__fold"]);
+  assert.equal(fold.textContent, "", "no word under it or beside it");
+  // Open: the arrow to the left, in the ink, “Fold sidebar.”
+  assert.deepEqual(drawn(), ["sidebar-fold", "Fold sidebar", "Fold sidebar", true]);
+  // The name says the state, so nothing else does.
+  for (const a of ["aria-pressed", "aria-expanded"]) assert.equal(fold.hasAttribute(a), false, a);
+  fold.focus();
+  fold.click();
+  assert.deepEqual(asks, [true], "it asks to fold");
+  assert.deepEqual(drawn(), ["sidebar-fold", "Fold sidebar", "Fold sidebar", true], "the page answers, not the button");
+  side.update({ folded: true });
+  // Folded: the arrow to the right, in the kit's green, “Open sidebar.”
+  assert.deepEqual(drawn(), ["sidebar-open", "Open sidebar", "Open sidebar", false]);
+  assert.equal(fold.querySelectorAll("svg").length, 1);
+  assert.ok(document.activeElement === fold, "one button, so focus stays on it");
+  fold.click();
+  assert.deepEqual(asks, [true, false], "and then to open");
+  side.update({ folded: false });
+  assert.deepEqual(drawn(), ["sidebar-fold", "Fold sidebar", "Fold sidebar", true]);
+  side.destroy();
+  // Folded from the start, as the page kept it.
+  const kept = await mount({ folded: true });
+  assert.equal(kept.foldButton.getAttribute("aria-label"), "Open sidebar");
+  assert.equal(kept.foldButton.querySelector("svg").dataset.icon, "sidebar-open");
+  kept.destroy();
+});
+
 test("New… is a menu of New sheet… and New collection…, by keyboard: focus on its first line, the arrows, and Escape back to New…", async () => {
   const made = [];
   const side = await mount({ onNew: (kind) => made.push(kind) });
@@ -638,7 +676,8 @@ test("Start here heads the sidebar until Study's tour is taken, and its filled b
   let tours = 0;
   const side = await mount({ startTour: () => tours++ });
   const start = startLine(side);
-  assert.equal(side.el.firstElementChild === start, true, "first in the sidebar, above the places");
+  assert.equal(side.el.children[1] === start, true, "under the fold button, above the places");
+  assert.equal(start.nextElementSibling === side.el.querySelector(".desk-side__places"), true);
   assert.equal(start.hidden, false);
   assert.equal(start.classList.contains("desk-start"), true, "the Notebook's line, drawn by first-use.js");
   const take = start.querySelector(".desk-start__take");
@@ -740,6 +779,19 @@ test("folded, the sidebar has no room for Start here (desk-frame.css)", async ()
   assert.match(css, /\.desk-side--folded \.desk-start\s*\{\s*display:\s*none;\s*\}/);
 });
 
+test("the fold button's look: the rows' height, and 44 on touch; the ink only while open; in view whatever scrolls (desk-frame.css, kit.css)", async () => {
+  const { readFileSync } = await import("node:fs");
+  const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const kit = read("../src/styles/kit.css");
+  assert.match(kit, /\n\.kit-icon--side \{\s*min-width: calc\(var\(--target-sidebar\) \+ var\(--space-2\)\);\s*min-height: var\(--target-sidebar\);\s*\}/);
+  assert.ok(kit.indexOf("\n.kit-icon--side {") < kit.indexOf("@media (pointer: coarse)"), "the touch rule follows it, so a finger's is 44");
+  assert.match(kit, /\n\.kit-icon--ink \{\s*color: var\(--color-text\);\s*\}/);
+  assert.ok(kit.indexOf("\n.kit-icon--ink {") > kit.indexOf("\n:is(.kit-btn--plain, .kit-icon,"), "after the plain level's green");
+  const frame = read("../src/styles/desk-frame.css");
+  assert.match(frame, /\n\.desk-side__top \{\s*display: flex;\s*flex: none;\s*justify-content: flex-end;/);
+  assert.match(frame, /\n\.desk-side--folded \.desk-side__fold \{\s*flex: 1 1 auto;\s*\}/, "folded, as wide as the strip, its icon in the middle");
+});
+
 test("each part a tour points at has its name", async () => {
   const side = await mount();
   assert.equal(side.el.dataset.tour, "sidebar");
@@ -749,5 +801,6 @@ test("each part a tour points at has its name", async () => {
   );
   assert.equal(side.newButton.dataset.tour, "new");
   assert.equal(side.helpButton.dataset.tour, "help");
+  assert.equal(side.foldButton.dataset.tour, "fold");
   side.destroy();
 });

@@ -4,11 +4,11 @@
 // Desk" and "The line under the header"; HD-17, HD-19, HD-20, SD-05, SD-07,
 // SD-68, ST-06, ST-07): the line every page has under the header, built on
 // the place line's own classes (header.css, PlaceLine.astro), so it is the
-// same line. At its left "Fold sidebar," then the line ("Study /
-// Scripture"), then at its right "Panes 1 2 3" (pane-count.js) and "Full
-// screen." It is no taller than the header and the command row it replaced
-// (SD-68): one line of controls, its hairline drawn inside it
-// (desk-frame.css).
+// same line. At its left the line ("Study / Scripture"), then at its right
+// "Panes 1 2 3" (pane-count.js) and "Full screen." It is no taller than the
+// header and the command row it replaced (SD-68): one line of controls, its
+// hairline drawn inside it (desk-frame.css). "Fold sidebar" was at its left
+// until it moved to the sidebar's top (E257; sidebar.js).
 //
 // - **The line names the place** (`setLine`): "Study," then the place's
 //   name as the page's own ("Scripture," "Notebook," "Trash"). A part may be
@@ -19,12 +19,10 @@
 //   or a choice), or given to the part's `menu` to wire. The page's heading for screen readers is
 //   study.astro's "Study" (ST-07); the line is words beside it, as on every
 //   page.
-// - **"Fold sidebar"** presses and stays pressed while the sidebar is folded
-//   (`aria-pressed`; its words don't change). The page keeps the choice in
-//   its saved state (`setFolded`, desk-study.mjs).
 // - **Full screen** (E43; BVJ, 2026-11-06: the browser's own only) asks the
 //   Fullscreen API for the whole page and reads "Exit full screen" only for
-//   a full screen it entered. Where the API is missing there is no control,
+//   a full screen it entered, each with its icon (Lucide's maximize and
+//   minimize; BVJ, 2026-12-02). Where the API is missing there is no control,
 //   and where the browser refuses, the page says which key does it.
 // Each part a tour points at carries a `data-tour` name (Phase 13b).
 
@@ -37,28 +35,18 @@ export const fullScreenKey = (platform = globalThis.navigator?.platform ?? "") =
   /Mac|iPhone|iPad/.test(platform) ? "⌃⌘F" : "F11";
 
 /**
- * @param {{ count?: { el: HTMLElement } | null, folded?: boolean,
- *   onFold?: (folded: boolean) => void, announce?: (text: string) => void,
+ * @param {{ count?: { el: HTMLElement } | null, announce?: (text: string) => void,
  *   doc?: Document }} [options]
- *   `count` is the pane count (pane-count.js), placed at the row's right;
- *   `onFold` hears "Fold sidebar" pressed, with the state it asks for.
- * @returns {{ el: HTMLElement, foldButton: HTMLButtonElement,
- *   fullButton: HTMLButtonElement | null, setFolded: (folded: boolean) => void,
+ *   `count` is the pane count (pane-count.js), placed at the row's right.
+ * @returns {{ el: HTMLElement, fullButton: HTMLButtonElement | null,
  *   setLine: (parts: { text: string, href?: string, menu?: (b: HTMLElement) => void,
  *     lines?: () => object[], label?: string }[]) => void,
- *   destroy: () => void }}
+ *   closeMenu: (o?: { refocus?: boolean }) => void, destroy: () => void }}
  */
-export function createTitleRow({ count = null, folded = false, onFold = () => {}, announce = () => {}, doc = document } = {}) {
+export function createTitleRow({ count = null, announce = () => {}, doc = document } = {}) {
   const el = make("div", "place-line desk-titlerow");
   el.dataset.tour = "title-row";
   const inner = make("div", "place-line__inner");
-
-  const foldButton = make("button", "kit-btn kit-btn--plain desk-titlerow__fold");
-  foldButton.type = "button";
-  foldButton.dataset.tour = "fold";
-  foldButton.setAttribute("aria-controls", "deskSidebar");
-  foldButton.append(iconNode("layout"), make("span", null, "Fold sidebar"));
-  foldButton.addEventListener("click", () => onFold(foldButton.getAttribute("aria-pressed") !== "true"));
 
   const trail = make("p", "place-line__trail");
   const commands = make("div", "place-line__commands");
@@ -67,13 +55,13 @@ export function createTitleRow({ count = null, folded = false, onFold = () => {}
   // ---- Full screen (E43) ----
   let fullButton = null;
   const onChange = () => {
-    fullButton.querySelector("span").textContent = doc.fullscreenElement ? "Exit full screen" : "Full screen";
+    const on = Boolean(doc.fullscreenElement);
+    fullButton.replaceChildren(iconNode(on ? "full-screen-exit" : "full-screen"), make("span", null, on ? "Exit full screen" : "Full screen"));
   };
   if (doc.fullscreenEnabled) {
     fullButton = make("button", "kit-btn kit-btn--plain desk-titlerow__full");
     fullButton.type = "button";
     fullButton.dataset.tour = "full-screen";
-    fullButton.append(make("span", null, "Full screen"));
     onChange();
     doc.addEventListener("fullscreenchange", onChange);
     fullButton.addEventListener("click", () => {
@@ -87,13 +75,8 @@ export function createTitleRow({ count = null, folded = false, onFold = () => {}
     commands.append(fullButton);
   }
 
-  inner.append(foldButton, trail, commands);
+  inner.append(trail, commands);
   el.append(inner);
-
-  function setFolded(on) {
-    foldButton.setAttribute("aria-pressed", String(Boolean(on)));
-  }
-  setFolded(folded);
 
   // ---- a part's menu ("Sheets ▾") ----
 
@@ -186,9 +169,7 @@ export function createTitleRow({ count = null, folded = false, onFold = () => {}
 
   return {
     el,
-    foldButton,
     fullButton,
-    setFolded,
     setLine,
     closeMenu,
     destroy() {

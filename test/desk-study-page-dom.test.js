@@ -411,7 +411,11 @@ test("junk in storage opens a new reader's panes", async () => {
 
 const frame = () => document.querySelector("[data-desk-page]");
 const side = () => frame().querySelector(".desk-side");
-const foldButton = () => frame().querySelector(".desk-titlerow__fold");
+const foldButton = () => side().querySelector(".desk-side__fold");
+/** What the fold button says of the sidebar: its name while it is open, and folded. */
+const OPEN = "Fold sidebar";
+const FOLDED = "Open sidebar";
+const foldName = () => foldButton().getAttribute("aria-label");
 const scriptureRow = () => side().querySelector('[data-place="scripture"]');
 
 test("Study's frame: the title row says where the reader is, then the sidebar beside the panes, Scripture marked at the passage the tabs follow", async () => {
@@ -424,10 +428,11 @@ test("Study's frame: the title row says where the reader is, then the sidebar be
   const words = [...frame().querySelectorAll(".desk-titlerow .place-line__trail > :not(.sr-only, .place-line__sep)")].map((n) => n.textContent);
   assert.deepEqual(words, ["Study", "Scripture"]);
   assert.equal(frame().querySelector('.desk-titlerow [aria-current="page"]').textContent, "Scripture");
-  // Fold sidebar at its left, the pane count at its right.
-  assert.ok(frame().querySelector(".desk-titlerow .place-line__inner").firstElementChild === foldButton(), "Fold sidebar first");
+  // The line at its left, the pane count at its right, and the fold button
+  // at the sidebar's top, over the places (E257).
+  assert.ok(frame().querySelector(".desk-titlerow .place-line__inner").firstElementChild.classList.contains("place-line__trail"), "the line first");
   assert.ok(frame().querySelector(".desk-titlerow .place-line__commands > .desk-count"), "Panes 1 2 3 at its right");
-  assert.equal(foldButton().getAttribute("aria-controls"), side().id);
+  assert.ok(side().firstElementChild.contains(foldButton()), "the fold button heads the sidebar");
   // Scripture is the place marked, the followed passage at its right.
   assert.equal(scriptureRow().getAttribute("aria-current"), "page");
   assert.equal(scriptureRow().querySelector(".desk-side__aside").dataset.text, "Romans 8");
@@ -438,19 +443,21 @@ test("Study's frame: the title row says where the reader is, then the sidebar be
   assert.ok(document.activeElement === notes, "focus on Notes, the working pane's open tab");
 });
 
-test("Fold sidebar folds it to its icons and is kept across a reload; a second press opens it again and keeps nothing", async () => {
+test("the fold button folds the sidebar to its icons and is kept across a reload; a second press opens it again and keeps nothing", async () => {
   await boot();
-  assert.equal(foldButton().getAttribute("aria-pressed"), "false");
+  assert.equal(foldName(), OPEN);
   assert.equal(side().classList.contains("desk-side--folded"), false);
-  foldButton().click();
+  const button = foldButton();
+  button.focus();
+  button.click();
   await settle(20);
-  assert.equal(foldButton().getAttribute("aria-pressed"), "true");
-  assert.equal(foldButton().textContent.trim(), "Fold sidebar", "its words stay; its pressed state says it");
+  assert.equal(foldName(), FOLDED);
+  assert.ok(foldButton() === button && document.activeElement === button, "the one button, with focus still on it");
   assert.ok(side().classList.contains("desk-side--folded"));
   assert.equal(stored().folded, true);
   await boot();
   assert.ok(side().classList.contains("desk-side--folded"), "folded after a reload");
-  assert.equal(foldButton().getAttribute("aria-pressed"), "true");
+  assert.equal(foldName(), FOLDED);
   assert.deepEqual(rows(), ["Matthew 1", "Notebook | Footnotes | This verse | Greek"], "the panes as they were");
   foldButton().click();
   await settle(20);
@@ -459,26 +466,26 @@ test("Fold sidebar folds it to its icons and is kept across a reload; a second p
 });
 
 test("in a window too narrow for the sidebar and a pane it starts folded, opens while asked, and the kept choice is a wider window's (Q448)", async () => {
-  const folded = () => [side().classList.contains("desk-side--folded"), foldButton().getAttribute("aria-pressed")];
+  const folded = () => [side().classList.contains("desk-side--folded"), foldName()];
   windowWidth = 527;
   width = 443;
   await boot();
-  assert.deepEqual(folded(), [true, "true"], "248 and 280 come to 528");
+  assert.deepEqual(folded(), [true, FOLDED], "248 and 280 come to 528");
   assert.equal(stored().folded, undefined, "nothing is kept for it");
   // Opened there, it stays open while the window is so narrow.
   foldButton().click();
   await settle(20);
-  assert.deepEqual(folded(), [false, "false"]);
+  assert.deepEqual(folded(), [false, OPEN]);
   assert.equal(stored().folded, undefined);
   await resizeTo(400);
-  assert.deepEqual(folded(), [false, "false"], "still a narrow window, and still open");
+  assert.deepEqual(folded(), [false, OPEN], "still a narrow window, and still open");
   foldButton().click();
   await settle(20);
-  assert.deepEqual(folded(), [true, "true"]);
+  assert.deepEqual(folded(), [true, FOLDED]);
   assert.equal(stored().folded, undefined, "folded again by hand, still nothing kept");
   // A wider window is as the reader had it: open.
   await resizeTo(528);
-  assert.deepEqual(folded(), [false, "false"]);
+  assert.deepEqual(folded(), [false, OPEN]);
   // Folded by choice there, it is kept, and a narrow window changes nothing.
   foldButton().click();
   await settle(20);
@@ -486,16 +493,16 @@ test("in a window too narrow for the sidebar and a pane it starts folded, opens 
   await resizeTo(500);
   foldButton().click();
   await settle(20);
-  assert.deepEqual(folded(), [false, "false"], "opened in the narrow window");
+  assert.deepEqual(folded(), [false, OPEN], "opened in the narrow window");
   assert.equal(stored().folded, true, "the choice kept is the wider window's");
   await resizeTo(1200);
-  assert.deepEqual(folded(), [true, "true"]);
+  assert.deepEqual(folded(), [true, FOLDED]);
   // Each time the window becomes narrow the sidebar starts folded.
   foldButton().click();
   await settle(20);
   assert.equal(stored().folded, undefined);
   await resizeTo(500);
-  assert.deepEqual(folded(), [true, "true"]);
+  assert.deepEqual(folded(), [true, FOLDED]);
 });
 
 test("Print… in a LIT tab's More opens the Print menu under More, its picker at the tab's chapter; Escape gives focus back to More", async () => {

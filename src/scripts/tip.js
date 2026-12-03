@@ -52,7 +52,12 @@ export function setTip(el, text) {
   // "Drag to move this pane") from showing over this tip.
   el.setAttribute("title", "");
   el.setAttribute("data-tip", text);
-  if (target === el && tip && !tip.hidden) tip.textContent = text;
+  // Showing already, it takes its place again: the words, and the control
+  // they changed with, may be wider or elsewhere (Study's fold button).
+  if (target === el && tip && !tip.hidden) {
+    tip.textContent = text;
+    place();
+  }
   install();
 }
 

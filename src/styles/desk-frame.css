@@ -16,9 +16,8 @@
 
 /* ---------- The title row (HD-17, HD-19, HD-20, SD-05, SD-68) ----------
    The place line's own look (header.css, .place-line), across the window as
-   every page's line is, so it runs out past the page's gutters, its words
-   starting where the sidebar's do ("Fold sidebar"'s icon over the places'
-   icons). Its hairline is drawn inside it, so the row is one control tall
+   every page's line is, so it runs out past the page's gutters. Its hairline
+   is drawn inside it, so the row is one control tall
    and the header and the row together are no taller than the header and
    the command row were (SD-68). It stays at the window's top once the
    header has scrolled away, over the panes as they go up under it toward
@@ -84,12 +83,13 @@
 }
 
 /* ---------- The sidebar (SD-44 to SD-46, ST-17 to ST-19, SZ-23) ----------
-   The places at its top, scrolling inside themselves where the window is
-   short, and its foot at the bottom. Rows are the kit's 32px rows
-   (.kit-row--side); the place open has the tint and the green bar (kit.css).
-   Its controls' words are the kit's face; a count or a passage stands at a
-   row's right in the quiet ink. A line parts it from the panes (BVJ,
-   2026-11-29), with the room the gap between them kept before it. */
+   The icon that folds it at its top, the places under it, scrolling inside
+   themselves where the window is short, and its foot at the bottom. Rows are
+   the kit's 32px rows (.kit-row--side); the place open has the tint and the
+   green bar (kit.css). Its controls' words are the kit's face; a count or a
+   passage stands at a row's right in the quiet ink. A line parts it from the
+   panes (BVJ, 2026-11-29), with the room the gap between them kept before
+   it. */
 .desk-side {
   display: flex;
   flex: none;
@@ -99,6 +99,15 @@
   min-height: 0;
   padding: var(--space-1) var(--space-3) 0 0;
   border-right: 1px solid var(--color-hairline);
+}
+
+/* The fold button's row (E257): the icon alone, at the sidebar's right edge
+   with the rows' ends, over everything that scrolls, so it stays in view. */
+.desk-side__top {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  padding: var(--space-1) 0 0;
 }
 
 /* "Start here: Take the tour" at its head until Study's tour is taken
@@ -244,10 +253,15 @@ html[data-font="dyslexic"] .desk-side:not(.desk-side--folded) .desk-side__place[
 
 /* ---------- Folded (SD-46) ----------
    A strip of icons, each with its word under it: the places, "New…," and
-   Help. What a row says at its right, a group's most recent, the down
+   Help, and first the icon that opens it again, alone and as wide as the
+   strip. What a row says at its right, a group's most recent, the down
    icons, and the foot line wait for the sidebar to open. The badge stays. */
 .desk-side--folded {
   width: auto;
+}
+
+.desk-side--folded .desk-side__fold {
+  flex: 1 1 auto;
 }
 
 .desk-side--folded :is(.desk-side__place, .desk-side__new, .desk-side__help) {

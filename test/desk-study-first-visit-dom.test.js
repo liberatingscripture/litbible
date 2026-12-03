@@ -159,5 +159,8 @@ test("the first record a reader makes brings back the ordinary Notes, and Start 
   const tab = first().closest(".desk-mine");
   assert.equal(tab.querySelector(".desk-mine__head").hidden, false);
   await until(() => !startHere().hidden, 4000, "Start here, back");
-  assert.equal(document.querySelector(".desk-side").firstElementChild === startHere(), true);
+  // Under the icon that folds the sidebar (E257), and over the places.
+  const parts = [...document.querySelector(".desk-side").children];
+  assert.equal(parts[0].classList.contains("desk-side__top"), true);
+  assert.equal(parts.indexOf(startHere()), 1);
 });
