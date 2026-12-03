@@ -11,13 +11,16 @@
 //
 // Each boot is a fresh copy of the page module (a query on its address), over
 // a fresh body; the copies before it keep their listeners on the window, so
-// these tests act only through the page's own elements. happy-dom lays
-// nothing out: the panes box is given a width, and chapters come from a stub.
+// these tests act only through the page's own elements, and each leaves the
+// page before it (test/helpers/leave-page.mjs), so no save it had waiting is
+// read by the next. happy-dom lays nothing out: the panes box is given a
+// width, and chapters come from a stub.
 
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { IDBFactory } from "fake-indexeddb";
 import { settle, window } from "./helpers/browser-env.mjs";
+import { leavePage, LAST_READ_WAIT_MS } from "./helpers/leave-page.mjs";
 
 globalThis.indexedDB = new IDBFactory();
 
@@ -66,6 +69,7 @@ const resizeTo = async (px) => {
 let run = 0;
 /** The page as it opens at `url`, with what is in storage now. */
 async function boot(url = "http://localhost/study/") {
+  leavePage();
   window.happyDOM.setURL(url);
   document.documentElement.setAttribute("data-desk", "on");
   document.body.innerHTML = PAGE;
@@ -75,6 +79,7 @@ async function boot(url = "http://localhost/study/") {
 }
 
 beforeEach(() => {
+  leavePage();
   localStorage.clear();
   sessionStorage.clear();
   // Study's tour declined: no Start here at the sidebar's head (NX-20).
@@ -331,6 +336,23 @@ test("“Lead” pressed on the one that leads turns following off: every tab st
   assert.deepEqual([findFollower("t3").pin, findFollower("t4").pin], [undefined, undefined]);
   assert.deepEqual(followLine(1), ["true", null, null]);
   assert.deepEqual(findFollower("t3").pin, { at: "john 6:1" }, "and its switch is the reader's again");
+});
+
+test("a page that is left saves nothing more: the next one opens at its own place, not where the last test's reader was", async () => {
+  // Read on, then left before Continue reading is saved.
+  twoLits();
+  await boot();
+  await go(0, "Luke 5:1");
+  leavePage();
+  localStorage.clear();
+  await settle(LAST_READ_WAIT_MS + 50);
+  assert.equal(localStorage.getItem("lit_last_read"), null);
+  await boot();
+  assert.equal(rows()[0], "Matthew 1");
+  // Not left, it is saved, as a reader who stays on the page has it.
+  await go(0, "Luke 5:1");
+  await settle(LAST_READ_WAIT_MS + 50);
+  assert.equal(JSON.parse(localStorage.getItem("lit_last_read"))?.book, "luke");
 });
 
 test("a narrow window: three is unavailable with its reason, and a saved three is drawn as two, the count kept", async () => {
