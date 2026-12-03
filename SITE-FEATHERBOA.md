@@ -1916,7 +1916,8 @@ the rest “yes,” and “Left Out: yes”).
   lines”; “Keep it”; Q451), in place of the pick's one line on a computer and
   two from 480 to 899px. **John 1 has as much room over it as the name has**
   (BVJ, the same day: “Also add some space before the John 1 passage. That'll
-  help the name stand out a bit more”). **A footnote letter shows its own note
+  help the name stand out a bit more,” and then “More space both above and
+  below the name band”): 96px each. **A footnote letter shows its own note
   in the card where the card stands beside the text**, and everywhere else
   goes to its note on John 1's page (BDR's E245; BVJ, 2026-12-01, for
   Q164). **As the window narrows, the passage and its note move together,

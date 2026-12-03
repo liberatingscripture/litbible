@@ -31,9 +31,11 @@
   container: home-first / inline-size;
 }
 
-/* Room after the question, before the name begins (Q162). */
+/* Room after the question, before the name begins (Q162), and as much after
+   its band, over John 1 (BVJ, 2026-12-02: “More space both above and below
+   the name band”; Q451). */
 .home-first__claim {
-  margin-bottom: var(--space-8);
+  margin-bottom: var(--space-9);
 }
 
 .home-claim,
@@ -229,8 +231,8 @@
    the end of this part can ask its width in the text's em. */
 .home-passage {
   /* As much room after the name's band as before it, so the name stands out
-     (BVJ, 2026-12-02: “add some space before the John 1 passage”; Q451). */
-  margin-top: var(--space-8);
+     (Q451). */
+  margin-top: var(--space-9);
   container: home-passage / inline-size;
   font-size: calc(var(--size-scripture) * var(--reading-scale, 1));
   /* Home sets no gap under the text: the note follows it. */

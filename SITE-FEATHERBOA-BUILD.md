@@ -6194,7 +6194,10 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   screen. Built (441d9b2d). **Answered** (BVJ, 2026-12-02): “Keep it. Also add
   some space before the John 1 passage. That'll help the name stand out a bit
   more.” The space is 64 pixels, as over the name, from 32, at every width, so
-  at 1440 by 900 the first screen ends at the passage's reference.
+  at 1440 by 900 the first screen ends at the passage's reference (71e7d88c).
+  Then, the same day: “More space both above and below the name band.” Both
+  are 96 pixels, the scale's largest step, at every width, so at 1440 by 900
+  the first screen ends at the “Latest change” line.
 
 ## Questions answered before the run
 
