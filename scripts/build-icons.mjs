@@ -76,7 +76,6 @@ const SET = [
   // What a tab of Study's becomes in the pointer's hand while it is dragged
   // (BVJ, 2026-12-03; Q459): a picture of the tab, not a control, so it has no
   // word and is drawn larger than any beside one.
-  ["folder", "folder"],
 ];
 
 function drawing(file) {

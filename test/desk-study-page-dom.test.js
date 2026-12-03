@@ -380,7 +380,7 @@ async function dragTab(name, j, x) {
   const line = document.querySelector(".desk-ws__place");
   const shown = !line.hidden;
   const held = document.querySelector(".desk-ws__panes > .desk-ws__held");
-  assert.deepEqual([held.hidden, held.getAttribute("aria-hidden"), held.querySelectorAll("[data-icon=folder]").length], [false, "true", 1], "in hand as a folder (Q459), which a screen reader doesn't hear");
+  assert.deepEqual([held.hidden, held.getAttribute("aria-hidden"), held.querySelector(".desk-ws__held-tab").textContent], [false, "true", t.textContent], "in hand (Q459), which a screen reader doesn't hear");
   fire("pointerup", j * 1000 + x);
   t.click(); // the click the release brings
   await settle(20);

@@ -426,12 +426,8 @@ html.desk-ws--moving * {
 
 .desk-ws__drop {
   position: absolute;
-  z-index: 11;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  z-index: 10;
   box-sizing: border-box;
-  padding: var(--space-2);
   border: 2px dashed var(--color-press);
   border-radius: var(--radius-float);
   background: var(--color-tint);
@@ -476,21 +472,18 @@ html.desk-ws--moving * {
   }
 }
 
-/* A tab being dragged: its place in the row is kept, faded, and it is in the
-   pointer's hand as a folder (pane-move.js; Q459). The fist is at this box's
-   corner, which is the pointer; the copy of the tab lies over the tab itself
-   and shrinks into the fist as the folder takes its place, hanging from the
-   fist by its top edge. Under the line, the box, and the label, which say
-   where it would land. */
+/* A tab being dragged: its place in the row is kept, empty, and the tab itself
+   is in the pointer's hand (pane-move.js; Q459). This box is at the pointer;
+   the copy of the tab in it lies over the tab itself, lifts off the row, and
+   goes where the pointer goes. Over the box, whose tint would gray it, and
+   under the line and the label, which say where it would land. */
 .desk-tabrow__tab--moving {
-  opacity: 0.4;
+  opacity: 0;
 }
 
 .desk-ws__held {
-  --held-fill: color-mix(in srgb, var(--color-text) 10%, var(--color-page));
-
   position: fixed;
-  z-index: 10;
+  z-index: 11;
   top: 0;
   left: 0;
   width: 0;
@@ -500,64 +493,27 @@ html.desk-ws--moving * {
 
 .desk-ws__held-tab {
   position: absolute;
-  overflow: hidden;
+  box-sizing: border-box;
+  border: 1px solid var(--color-float-edge);
   border-radius: var(--radius-press);
-  background: var(--held-fill);
-  animation: desk-held-tab var(--dur-large) var(--ease) both;
+  background: var(--color-float);
+  box-shadow: var(--shadow-float);
+  animation: desk-held-tab var(--dur-settled) var(--ease) both;
 }
 
-/* In ink, never green (BVJ, 2026-12-03): it is the tab in hand, and green is
-   for where it would land. Its stroke is 2px at this size, as the line's and
-   the box's are. */
-.desk-ws__held-folder {
+/* Over the float's edge, so its words are where the tab's were. */
+.desk-ws__held-tab > .kit-tab {
   position: absolute;
-  top: -12px;
-  left: -34px;
-  max-width: none;
-  color: var(--color-text);
-  fill: var(--held-fill);
-  stroke-width: 1;
-  transform-origin: 34px 12px;
-  animation: desk-held-folder var(--dur-large) var(--ease) both;
+  inset: -1px;
 }
 
-/* The tab is seen to shrink before it goes, and the folder comes as it does. */
 @keyframes desk-held-tab {
   from {
-    opacity: 1;
     transform: none;
   }
 
-  50% {
-    opacity: 1;
-  }
-
   to {
-    opacity: 0;
-    transform: scale(0.2);
-  }
-}
-
-@keyframes desk-held-folder {
-  from {
-    opacity: 0;
-    transform: scale(0.3);
-  }
-
-  25% {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@media (forced-colors: active) {
-  .desk-ws__held-folder {
-    color: Highlight;
-    fill: Canvas;
+    transform: scale(1.08);
   }
 }
 
@@ -576,6 +532,7 @@ html.desk-ws--moving * {
 }
 
 .desk-ws__drop-label {
+  position: absolute;
   white-space: nowrap;
 }
 
