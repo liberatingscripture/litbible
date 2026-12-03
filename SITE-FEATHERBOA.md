@@ -2092,8 +2092,8 @@ and what follows holds for the panes, which are now the Scripture place.
   tabs; on the rest of a pane it goes to the end, as before (“I didn't
   realize they were draggable. Leave that as it is”). While it is held, a
   line stands where it would land, and the tab itself lifts out of its row and
-  goes with the pointer (Q459, built to look at, after a folder in the
-  pointer's fist). Along its own row **only the order
+  goes with the pointer (BVJ, the same day, shown that and a folder in the
+  pointer's fist: “The tab itself”; Q459). Along its own row **only the order
   changes**: the open tab, the working pane, the LIT tab that leads, and
   what follows it are as they were. More's "Place in row" moves it a place
   at a time without dragging. Tabs folded into “2 more” come after the ones

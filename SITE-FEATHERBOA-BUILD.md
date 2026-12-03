@@ -6391,8 +6391,9 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   hand covers the names of the tabs under it. Other choices: the tabs sliding
   apart to make room, as a browser's do, in place of the line; the tab flying to
   its new place when it is let go; the folder; the fist alone. Cost: none left,
-  save for the first two. Recommendation: the tab itself. Which to keep is still
-  BVJ's to say.
+  save for the first two. Recommendation: the tab itself. **Answered** (BVJ,
+  2026-12-03, offered the tab as built, the tab with the others sliding apart,
+  and the folder): “The tab itself.” As built, then, with the line.
 
 ## Questions answered before the run
 
