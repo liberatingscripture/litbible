@@ -6640,6 +6640,24 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   accounts' sections stay on the page as they were, marked as being tested,
   since accounts open by their own change; nothing was added for what the
   page already covers in other words. Cost: none left.
+- **Q476. The Glossary tab counts what its line names** (/search, the
+  tray, Study's Search tab; `glossary.astro`). Found walking the testers'
+  checklist: in Study's Search tab, “pistis” showed Glossary 0 over
+  “Pistis is in the glossary →.” The line finds an entry by its own words
+  in the term map (SE-21), its transliteration among them; the tab counts
+  Pagefind's results, and Pagefind never held the transliteration, the
+  Greek line under the pair being out of the index. Asked “Make the Search
+  tab's Glossary count match its ‘is in the glossary’ line?”, BVJ,
+  2026-12-04: “Yes, fix it here.” Built (b9e30f8f): each entry's
+  index-only words in its heading end with its transliteration, so
+  “pistis” and “sarx” open on the Glossary tab with Faith and Flesh (1
+  each) on /search and in Study's Search tab, where they said “No
+  results”; “trust” still opens on Scripture with the line over its
+  verses. The span stays unseen and unheard, and no glossary file changes
+  (`test/glossary-learn.test.js`). Claude's call: BVJ's rule against
+  transliterated Greek in topics (2026-11-04) governs chapters' topics,
+  where a plain search looked Greek; a transliteration that finds its own
+  entry is the line's promise kept. Cost: none left.
 
 ## Questions answered before the run
 
@@ -6973,7 +6991,9 @@ with its last commit when done; never delete a line.
   have a short hairline over them (Q473), merged as #786. The Pin's
   thumbtack and a pinned footnote's line are Lucide's pin (Q474), d434c663
   (BVJ, 2026-12-04). Study's help page and its tour brought up to date
-  (Q475), 292e112b. Its record in 00bc9ea8 and after; queue Q419 to Q475
+  (Q475), 292e112b. Search's Glossary tab counts the entry its glossary
+  line names (Q476), b9e30f8f. Its record in 00bc9ea8 and after; queue
+  Q419 to Q476
 
 **Baselines** (Phase 0), from a build of `main` at `18166ff7`, gzip at
 level 9, a page counting its HTML, its stylesheets, and the scripts it loads
