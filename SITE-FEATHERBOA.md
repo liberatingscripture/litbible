@@ -375,7 +375,9 @@ set. Study's Full screen has Lucide's maximize beside its word, and “Exit full
 screen” its minimize (BVJ, the same day: “Use Lucide maximize with the
 fullscreen button and minimize with Exit fullscreen”). Study's pane counts have
 one each, beside their numbers (BVJ, 2026-12-03: “add glyphs with the numbers of
-panes. 1 rectangle-horizontal, 2 columns-2, 3 columns-3”; Q455).
+panes. 1 rectangle-horizontal, 2 columns-2, 3 columns-3”; Q455). The thumbtack
+is Lucide's pin, on a footnote's Pin and a pinned footnote's line (BVJ,
+2026-12-04: “sitewide, replace the pin glyphs with Lucide ‘pin’”; Q474).
 
 ### Emphasis: four levels
 

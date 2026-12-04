@@ -6608,6 +6608,17 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   820px rule that puts the pairs across, so at the larger text sizes, where
   fewer stand across from 820px, it is half of a wider column. The full-width
   lines over the questions further down stay the page's firmer break.
+- **Q474. The pin glyphs** (CT-17, E67; `pins.js`, `glyphs.js`). BVJ,
+  2026-12-04: “sitewide, replace the pin glyphs with Lucide ‘pin.’” The
+  thumbtack was one of Study's icons still drawn by hand (the ledger's
+  Phase 2 note). Built (d434c663): Lucide's pin is in the set, and it
+  draws a footnote's Pin wherever it shows (the Footnotes tab, the margin,
+  a pinned row in the Notebook tab) and a pinned footnote's kind line (a
+  collection, the Trash). It still shows its state (E67), outlined and then
+  filled, at its 14px, in the set's 1.5 stroke. Claude's calls: the
+  thumbtack alone stays where it stood alone (a pinned row, NB-36, and a
+  tight margin, E81), named as before; the help page and the tour keep the
+  word “thumbtack,” which still says what it is. Cost: none left.
 
 ## Questions answered before the run
 
@@ -6937,8 +6948,10 @@ with its last commit when done; never delete a line.
   line stands 32px under the rest (Q469); /contact has no emblem (Q470); and
   /apps' links to the site's own pages keep to a preview (Q471), 124de1df
   (BVJ, 2026-12-03). App support's two pages have no emblem either (Q470),
-  and /support has no stock photo (Q472), 8b860d75. Its record in 00bc9ea8
-  and after; queue Q419 to Q472
+  and /support has no stock photo (Q472), 8b860d75. Home's three terms each
+  have a short hairline over them (Q473), merged as #786. The Pin's
+  thumbtack and a pinned footnote's line are Lucide's pin (Q474), d434c663
+  (BVJ, 2026-12-04). Its record in 00bc9ea8 and after; queue Q419 to Q474
 
 **Baselines** (Phase 0), from a build of `main` at `18166ff7`, gzip at
 level 9, a page counting its HTML, its stylesheets, and the scripts it loads

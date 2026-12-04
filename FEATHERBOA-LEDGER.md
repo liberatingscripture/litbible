@@ -84,7 +84,7 @@ surface:
   note's "Show all" caret (`.desk-item__more`) is the down icon alone,
   which CT-19 doesn't allow, so it gains a word or becomes "more." Icons
   still drawn by hand (Q20), for Lucide's: the Pin (`pins.js`'s
-  `ICON_PIN`, `glyphs.js`'s `THUMBTACK_INNER`), the Notebook panel's fold
+  `ICON_PIN`; Lucide's pin since Q474, d434c663), the Notebook panel's fold
   and its Study icon (`panel.js`), the Notebook tab's icon, and the
   margin's kind and note markers (`glyphs.js`).
 - **Phase 6 (search)**: a result's "›" is drawn by CSS (`.result-link::after`),
@@ -294,8 +294,8 @@ minimized tab; click it), `#deskPanel`, `.desk-panel__title-button`,
 - **Done in part two (2106840a)**: This verse follows the chapter in view
   (Q121), pins reach chapters read on into, the menu says “Note” and
   “Bookmark” (CT-08), and the title's word is Fraunces 500 (Q124). Still
-  drawn by hand: the Pin glyph (`ICON_PIN`,
-  `THUMBTACK_INNER`) and the margin's markers; `.desk-item__more`'s caret
+  drawn by hand: the Pin glyph (`ICON_PIN`; Lucide's pin since Q474,
+  d434c663) and the margin's markers; `.desk-item__more`'s caret
   in Notes rows is an icon alone (CT-19). Keep `data-justify` in
   `notes-margin.js`'s attribute filter.
 - **Dead code to take out with its phase**: the `needs: "greek"` branch in
@@ -992,7 +992,7 @@ run's best reading, entered in the plan's queue with what was done.
 | CT-14 | This reverses “My Notes” (BA138, BA139) and “My Notebook” (E70), which `src/scripts/desk/CLAUDE.md` holds until Featherboa is built | 9, 10 | The desk file's rules rewritten in the same commit | built in 9e (44096928): the desk file's “Words used here” and its rules carry the new labels; “My Notebook” (E70) went with the notebook page in Phase 10 (664b4526), and the desk file says so |
 | CT-15 | “Notes” is the reader's and “footnotes” the translation's; the two words are never used for each other | all (2) | Checkpoint audits of labels and the help page | held from Phase 2 (f47df065); checked at Checkpoint A: the record's own “In the notes ↓” is now “In the footnotes ↓” (Q184, ada80946, 02fd44be); the Greek card's in 12 (6f690440): “Footnotes on verse 1: a” for GK-11's “LIT notes on verse 1,” and the Dictionary's “The LIT’s footnotes give its reasons” |
 | CT-16 | The workspace is “Study”; the proposal's “Desk” (“Open in Desk,” and Desk among the places) is not taken | 9 | `test/featherboa-labels.test.js` | built in 9e (44096928): every “Study Desk” a reader sees, the help page's included, the account pages' last in 13a (ce605602, “turn on the Study Desk”); /privacy's four and the Terms' two wait for SK5 (Q329, Q382) |
-| CT-17 | One icon set, in place of the sixteen scattered today: a 24-pixel grid, a 1.5-pixel stroke, round ends, sized to sit beside its label (Lucide's, BP-12) | 2 | `test/featherboa-icons.test.js`: every icon comes from `src/lib/icons.mjs` | the set built (7216b1ef); every shared piece draws from it (f47df065); Study's icons still drawn by hand go with their phases (Q20, the notes above); at Checkpoint B a sheet's part and a collection's row move by Lucide's arrows and grip (f60dc3af) |
+| CT-17 | One icon set, in place of the sixteen scattered today: a 24-pixel grid, a 1.5-pixel stroke, round ends, sized to sit beside its label (Lucide's, BP-12) | 2 | `test/featherboa-icons.test.js`: every icon comes from `src/lib/icons.mjs` | the set built (7216b1ef); every shared piece draws from it (f47df065); Study's icons still drawn by hand go with their phases (Q20, the notes above); at Checkpoint B a sheet's part and a collection's row move by Lucide's arrows and grip (f60dc3af); the Pin's thumbtack and a pinned footnote's line are Lucide's pin (BVJ, 2026-12-04, Q474; d434c663) |
 | CT-18 | Typed glyphs (× ‹ › ▾) stop standing in for icons | 2 | Grep the markup and scripts for typed ×, ‹, ›, and ▾ drawn as controls | built (f47df065); ↑ ↓ ⠿ at Checkpoint B (f60dc3af), `test/featherboa-icons.test.js` failing a typed arrow or grip alone; the typed “+” waits on Q347 |
 | CT-19 | An icon stands alone only if it is one of five everyone knows (search, close, back, forward, and more); every other icon keeps its word | 2 | `test/featherboa-icons.test.js`: an icon-only control is one of the five and has an accessible name | built (7216b1ef, f47df065; the four Q18 left for Phase 7, 2be9767b and 2e2bd8df); a note's “Show all” caret in the Notebook panel waits for Phase 5 (the notes above); Move up and Move down stand alone as arrows (Q404); Study's “Lead” stands alone as its circle in a bar too narrow for its word, as the way back does (Q198, 0766974b, 86f03876); the icon that folds Study's sidebar is the sixth, in both its drawings (BVJ, 2026-12-02, E257; 5a348761) |
 | CT-20 | The set the proposal draws: Read, Notebook, Sheet, Collection, Highlight, Note, Bookmark, Copy, Share, Print, Layout, New, Search, Close, Back, More | 2 | `src/lib/icons.mjs` exports each by name, for `.astro` files and client scripts | built (7216b1ef) |
