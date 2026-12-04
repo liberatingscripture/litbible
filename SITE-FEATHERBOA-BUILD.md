@@ -6409,6 +6409,37 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   save for the first two. Recommendation: the tab itself. **Answered** (BVJ,
   2026-12-03, offered the tab as built, the tab with the others sliding apart,
   and the folder): “The tab itself.” As built, then, with the line.
+- **Q460. A new pane at the right edge for a dragged tab** (SD-32, SD-33;
+  `pane-move.js`, `desk-study.mjs`, `study-tabs.js`, `desk-panes.css`). BVJ,
+  2026-12-03: “Would it work to have it so that if I drag it to the far right
+  side of the screen while there are 1 or 2 panes, it would have another pane
+  peek onto the screen to receive it, and if I release it there, it adds that
+  pane?” Then, told how it would go: “Yes, build it.” Built (10d92844): a tab
+  dragged to within 32px of the panes' right edge (the screen's, in Full
+  screen) brings in a strip 120px wide with a dashed green edge, “New pane,”
+  sliding in from the edge at the Settled speed; the panes under it don't move
+  or shrink. Let go there, the count goes up by one and the tab is in the new
+  pane at the right, open, that pane the working one; the other panes keep
+  their tabs, and the count's own widths are used. Let go anywhere else,
+  nothing changes. Claude's calls: the strip stays while the pointer is
+  anywhere over it, so it doesn't flicker at its edge; the edge wins over a row
+  of tabs or a pane under it; above or below the panes isn't the edge; it
+  isn't offered at three panes, where the window can't hold one more pane of
+  280px, in a narrow window that draws fewer panes than the count, or for the
+  last pane's only tab, which would leave the same tabs with an empty pane
+  where it was (BVJ was told of the only tab of the only pane, which is one
+  case of it); only Scripture has it, since a side place's second pane is the
+  one beside it; the label by the pointer where a tab can't land adds “or at
+  the right edge”; a screen reader hears “Footnotes moved to a new pane at the
+  right.”; in high contrast the strip's edge is the highlight color; a reader
+  who asks for less motion gets it at once. The way without dragging is “New
+  pane at the right” under “Move this tab to” in More (“Move this tab to a new
+  pane at the right” to a screen reader), there whenever the drag offers it,
+  with one pane too. It brings back a small part of what “What goes from
+  today's desk” let go, dragging onto a pane's edge to split it: one edge, the
+  right, and only to add a pane. Other choices: the panes shrinking to make
+  room as it peeks in; the left edge too; a drop on any pane's edge splitting
+  it, as before. Cost: none left. Recommendation: as built.
 
 ## Questions answered before the run
 
