@@ -14,11 +14,13 @@
 //   nice"), where a line stands while it is held. Along its own row only the
 //   order changes.
 // - **Let go anywhere else on another pane, it goes to the end of that pane's
-//   row**, the box covering the pane meanwhile. In another pane it opens, and
-//   that pane becomes the working one. No pane's edge splits it, and nothing
-//   swaps: tabs moving is how panes change places.
+//   row**, where the line stands meanwhile, the words “Move to right pane” by
+//   the tab in hand. Nothing covers the pane (BVJ, 2026-12-03; Q462: “It can
+//   allow the tab to be dropped, but maybe not mark the whole pane?”). In
+//   another pane it opens, and that pane becomes the working one. No pane's
+//   edge splits it, and nothing swaps: tabs moving is how panes change places.
 // - **Taken to the panes' right edge, a new pane peeks in to take it** (BVJ,
-//   2026-12-03; Q460: "have another pane peek onto the screen to receive it"),
+//   2026-12-03; Q461: "have another pane peek onto the screen to receive it"),
 //   where the page says one can be added (`newPane`): a strip, "New pane," over
 //   the panes' right end, which move nothing. Let go there, the tab is in a pane
 //   of its own at the right. The edge wins over a row or a pane under it, and
@@ -112,9 +114,10 @@ function takeInHand(held, tab, x, y) {
 
 /**
  * Start dragging tab `tabId` (the `pointerdown` event `e` on its tab): past
- * 5px it moves, the line or the box shows where letting go would put it, and
- * a drop calls `move`. A press that never moves 5px is a click. `held` is
- * what the pointer holds meanwhile, and `peek` the new pane at the right edge.
+ * 5px it moves, the line shows where letting go would put it, with `drop`'s
+ * words over another pane, and a drop calls `move`. A press that never moves
+ * 5px is a click. `held` is what the pointer holds meanwhile, and `peek` the
+ * new pane at the right edge.
  * @param {PointerEvent} e
  * @param {string} tabId
  * @param {{ panesBox: HTMLElement, from: number, line: HTMLElement, drop: HTMLElement, miss: HTMLElement, held: HTMLElement,
@@ -145,15 +148,20 @@ export function startTabMove(e, tabId, { panesBox, from, line, drop, miss, held,
     tab.removeEventListener("pointerup", onUp);
     tab.removeEventListener("pointercancel", stop);
     document.removeEventListener("keydown", onKey, true);
-    show(null);
+    show();
     held.hidden = true;
     held.replaceChildren();
     document.documentElement.classList.remove("desk-ws--moving");
     tab.classList.remove("desk-tabrow__tab--moving");
   };
-  /** One mark at a time: the line, the box, the label, the new pane, or none. */
-  const show = (mark) => {
-    for (const m of [line, drop, miss, peek]) if (m) m.hidden = m !== mark;
+  /** One mark at a time (the line, the label, the new pane, or none), or over another pane the line with its words. */
+  const show = (...marks) => {
+    for (const m of [line, drop, miss, peek]) if (m) m.hidden = !marks.includes(m);
+  };
+  /** Puts the label `node` by the tab in hand, inside the panes: past their edge it would make them scroll. */
+  const label = (node, ev, box) => {
+    const at = byTab(node, ev, box, panesBox);
+    Object.assign(node.style, { left: `${at.x + panesBox.scrollLeft}px`, top: `${at.y + panesBox.scrollTop}px` });
   };
   /** Where in `host` (its place in the window is `box`) the label `node` goes: under the tab in hand, or over it at the foot. */
   const byTab = (node, ev, box, host) => {
@@ -189,10 +197,11 @@ export function startTabMove(e, tabId, { panesBox, from, line, drop, miss, held,
       peekIn(ev);
       return;
     }
+    const lineAt = (place) => Object.assign(line.style, { left: left(place.left), top: top(place.top), height: `${place.height}px` });
     const place = row ? placeInRow(row, ev.clientX, tabId) : null;
     if (place) {
       target = { pane: index, place: { at: place.at, after: place.after } };
-      Object.assign(line.style, { left: left(place.left), top: top(place.top), height: `${place.height}px` });
+      lineAt(place);
       show(line);
       return;
     }
@@ -200,27 +209,18 @@ export function startTabMove(e, tabId, { panesBox, from, line, drop, miss, held,
       target = null;
       miss.textContent = missed;
       show(miss);
-      // Past the panes' edge it would make them scroll.
-      const at = byTab(miss, ev, box, panesBox);
-      Object.assign(miss.style, { left: `${at.x + panesBox.scrollLeft}px`, top: `${at.y + panesBox.scrollTop}px` });
+      label(miss, ev, box);
       return;
     }
+    // The end of its row, where the tab will land: past the last tab that
+    // shows, which the tab will follow, open. A row with none has no line.
     target = { pane: index, place: null };
-    const rect = pane.getBoundingClientRect();
-    Object.assign(drop.style, {
-      left: left(rect.left),
-      top: top(rect.top),
-      width: `${rect.width}px`,
-      height: `${rect.height}px`,
-    });
-    // The words sit on a chip of their own, or the pane's text under the
-    // box's faint tint would run through them; beside the tab in hand, which
-    // they would cover in the box's middle.
-    const words = el("span", "desk-ws__drop-label", `Move to ${paneName(index)}`);
-    drop.replaceChildren(words);
-    show(drop);
-    const at = byTab(words, ev, rect, drop);
-    Object.assign(words.style, { left: `${at.x}px`, top: `${at.y}px` });
+    const tabRow = pane.querySelector(".desk-tabrow");
+    const end = tabRow ? placeInRow(tabRow, Infinity, tabId) : null;
+    if (end) lineAt(end);
+    drop.textContent = `Move to ${paneName(index)}`;
+    show(...(end ? [line, drop] : [drop]));
+    label(drop, ev, box);
   };
   /**
    * Whether the pointer is at the panes' right edge, where they show it: within

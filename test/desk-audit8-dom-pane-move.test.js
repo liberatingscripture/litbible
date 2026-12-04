@@ -2,7 +2,8 @@
 // desk-page.js into desk/pane-move.js; Featherboa's Phase 9b made it a tab's:
 // SD-32, SD-61; along its row, Q457). The rules (moveTab, dropTab) are
 // desk-study.test.js's and desk-study-drawing.test.js's; these hold the drag
-// to them: the line between two tabs, the drop box, the label over nothing,
+// to them: the line between two tabs, the line at the end of another pane's
+// row with its words (Q462), the label over nothing,
 // the tab in the pointer's hand (Q459), the new pane at the right edge (Q461),
 // Escape, a click that is not a drag, and what a drop asks for.
 //
@@ -80,7 +81,7 @@ function page({ one = false, adds = false, refuses = false } = {}) {
     Object.assign(opts, { peek, newPane: (id) => added.push(id) && !refuses });
     for (const [k, v] of Object.entries({ clientWidth: 1000, clientHeight: 600 })) Object.defineProperty(panesBox, k, { configurable: true, value: v });
   }
-  /** The marks that show: the line, the box, the label, the new pane, or none. */
+  /** The marks that show: the line, the words over another pane, the label, the new pane, or none. */
   const marks = () => Object.entries({ line, drop, miss, peek }).filter(([, m]) => !m.hidden).map(([k]) => k);
   tab.addEventListener("pointerdown", (ev) => startTabMove(ev, "t2", opts));
   const press = (on = tab) => {
@@ -96,20 +97,31 @@ function page({ one = false, adds = false, refuses = false } = {}) {
   return { tab, tabs, rows, x, paneEls, line, drop, miss, held, peek, marks, moved, added, said, clicks, press, answers: (a) => { answer = a; } };
 }
 
-test("dropping a tab anywhere on another pane moves it there, and says so", () => {
-  const { paneEls, drop, marks, moved, said, press } = page();
+test("dropping a tab anywhere on another pane moves it to the end of its row, where the line stands, and says so (Q462)", () => {
+  const { paneEls, line, drop, marks, moved, said, press } = page();
   const drag = press();
   drag.to(800, 300, paneEls[1]);
-  assert.deepEqual(marks(), ["drop"], "the drop box shows");
+  assert.deepEqual(marks(), ["line", "drop"], "the line, and words by the tab");
+  assert.deepEqual([line.style.left, line.style.top, line.style.height], ["822px", "4px", "32px"], "past the row's last tab, as tall as the tabs");
   assert.equal(drop.textContent, "Move to right pane");
-  assert.equal(drop.style.left, "606px", "over the pane a drop would move it to");
-  assert.equal(drop.style.width, "394px");
+  assert.deepEqual([drop.style.width, drop.style.height], ["", ""], "nothing covers the pane");
   assert.ok(document.documentElement.classList.contains("desk-ws--moving"));
   drag.up();
   assert.deepEqual(moved, [["t2", 1, null]], "to the pane's end");
   assert.deepEqual(said, ["Notes moved to the right pane."]);
-  assert.deepEqual(marks(), [], "the box goes when the drag ends");
+  assert.deepEqual(marks(), [], "both go when the drag ends");
   assert.equal(document.documentElement.classList.contains("desk-ws--moving"), false);
+});
+
+test("over a pane whose row shows no tab, the words alone say where it goes (Q462)", () => {
+  const { tabs, paneEls, drop, marks, moved, press } = page();
+  tabs.t5.hidden = tabs.t6.hidden = true;
+  const drag = press();
+  drag.to(800, 300, paneEls[1]);
+  assert.deepEqual(marks(), ["drop"]);
+  assert.equal(drop.textContent, "Move to right pane");
+  drag.up();
+  assert.deepEqual(moved, [["t2", 1, null]]);
 });
 
 test("over the tab's own pane, or over nothing, a label says where a tab can land and a drop moves nothing", () => {
@@ -142,31 +154,25 @@ test("the label stays inside the panes, above the pointer at their foot, so it n
   assert.deepEqual(at(), ["700px", "536px"]);
 });
 
-test("over another pane the box's words are by the tab in hand, inside the box, so they never cover it (Q459)", () => {
+test("over another pane the words are by the tab in hand, inside the panes, so they never cover it or make the panes scroll (Q459, Q462)", () => {
   const { paneEls, drop, press } = page();
-  for (const [k, v] of Object.entries({ clientWidth: 390, clientHeight: 596 })) Object.defineProperty(drop, k, { configurable: true, value: v });
-  const measured = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetHeight");
-  const wide = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetWidth");
-  Object.defineProperty(HTMLElement.prototype, "offsetHeight", { configurable: true, get: () => 30 });
-  Object.defineProperty(HTMLElement.prototype, "offsetWidth", { configurable: true, get: () => 140 });
-  try {
-    const drag = press();
-    const at = () => [drop.firstElementChild.style.left, drop.firstElementChild.style.top];
-    drag.to(706, 300, paneEls[1]);
-    assert.deepEqual(at(), ["114px", "324px"], "under the tab, which reaches 16px below the grip");
-    drag.to(980, 590, paneEls[1]);
-    assert.deepEqual(at(), ["250px", "536px"], "over it at the box's foot, and inside its right edge");
-  } finally {
-    Object.defineProperty(HTMLElement.prototype, "offsetHeight", measured);
-    Object.defineProperty(HTMLElement.prototype, "offsetWidth", wide);
+  const panesBox = paneEls[0].parentElement;
+  for (const [node, sizes] of [[panesBox, { clientWidth: 1000, clientHeight: 600 }], [drop, { offsetWidth: 140, offsetHeight: 30 }]]) {
+    for (const [k, v] of Object.entries(sizes)) Object.defineProperty(node, k, { configurable: true, value: v });
   }
+  const drag = press();
+  const at = () => [drop.style.left, drop.style.top];
+  drag.to(706, 300, paneEls[1]);
+  assert.deepEqual(at(), ["720px", "324px"], "under the tab, which reaches 16px below the grip");
+  drag.to(980, 590, paneEls[1]);
+  assert.deepEqual(at(), ["860px", "536px"], "over it at the panes' foot, and inside their right edge");
 });
 
 test("at the panes' right edge a new pane peeks in, and a tab let go there is in a pane of its own (Q461)", () => {
   const { rows, paneEls, peek, marks, moved, added, said, press } = page({ adds: true });
   const drag = press();
   drag.to(950, 300, paneEls[1]);
-  assert.deepEqual(marks(), ["drop"], "50px from the edge is still the pane");
+  assert.deepEqual(marks(), ["line", "drop"], "50px from the edge is still the pane");
   drag.to(975, 300, paneEls[1]);
   assert.deepEqual(marks(), ["peek"], "within 32px of it, the new pane");
   assert.equal(peek.textContent, "New pane");
@@ -176,7 +182,7 @@ test("at the panes' right edge a new pane peeks in, and a tab let go there is in
   assert.deepEqual(marks(), ["peek"], "it stays while the pointer is over it");
   assert.ok(peek.firstElementChild === face, "made once, so it slides in once");
   drag.to(870, 300, paneEls[1]);
-  assert.deepEqual(marks(), ["drop"], "off it, the pane again");
+  assert.deepEqual(marks(), ["line", "drop"], "off it, the pane again");
   drag.to(990, 20, rows[1]);
   assert.deepEqual(marks(), ["peek"], "the edge wins over a row of tabs");
   drag.to(1010, 300, null);
@@ -193,7 +199,7 @@ test("where no pane can be added the edge is like anywhere else, above or below 
     Object.defineProperty(paneEls[0].parentElement, "clientWidth", { configurable: true, value: 1000 });
     const drag = press();
     drag.to(990, 300, paneEls[1]);
-    assert.deepEqual(marks(), ["drop"]);
+    assert.deepEqual(marks(), ["line", "drop"]);
     assert.equal(peek.hidden, true);
     drag.up();
   }
@@ -298,14 +304,14 @@ test("on another pane's row it lands between the tabs there, before the first, o
   }
 });
 
-test("the marks follow the pointer, one at a time, and a pane scrolled along still has its line in place", () => {
+test("the marks follow the pointer, and a pane scrolled along still has its line in place", () => {
   const { rows, paneEls, line, marks, press } = page();
   const panesBox = paneEls[0].parentElement;
   const drag = press();
   drag.to(330, 20, rows[0]);
   assert.deepEqual(marks(), ["line"]);
   drag.to(800, 300, paneEls[1]);
-  assert.deepEqual(marks(), ["drop"]);
+  assert.deepEqual(marks(), ["line", "drop"]);
   drag.to(300, 300, paneEls[0]);
   assert.deepEqual(marks(), ["miss"]);
   panesBox.scrollLeft = 50;
