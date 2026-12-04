@@ -6619,6 +6619,24 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   thumbtack alone stays where it stood alone (a pinned row, NB-36, and a
   tight margin, E81), named as before; the help page and the tour keep the
   word “thumbtack,” which still says what it is. Cost: none left.
+- **Q475. The help page and the tours, up to date** (/study/help/,
+  `desk-first-use.mjs`). BVJ, 2026-12-04: “ensure /help and all tours are
+  up-to-date,” before the testers' checklists were written from them.
+  Built (292e112b): the three tours (the Notebook's 10 cards, Study's 7,
+  the Sheets' 8) walked on the built site, every card finding its target and
+  every name it quotes on the screen; Study's “Your panes” now says a tab
+  dragged to the right edge gets a new pane, up to three (Q461). The help
+  page read against the code, and eight places mended: the Footnotes tab
+  lists each footnote in full with its verse and its Pin at the right end of
+  its letter's line (Q463; it offered a note, which a footnote has not had
+  since E79); a label's chip opens its menu (E255), where it said a press
+  acted; the names as the screens draw them (“Import sheet file,” “Download
+  full backup,” “This selection,” “Wider text” and “Narrower text”); the
+  Notebook's menu always has “Take the tour”; and the search box looks in
+  the Notebook on a computer, not “with Study on.” Claude's calls: the
+  accounts' sections stay on the page as they were, marked as being tested,
+  since accounts open by their own change; nothing was added for what the
+  page already covers in other words. Cost: none left.
 
 ## Questions answered before the run
 
@@ -6951,7 +6969,8 @@ with its last commit when done; never delete a line.
   and /support has no stock photo (Q472), 8b860d75. Home's three terms each
   have a short hairline over them (Q473), merged as #786. The Pin's
   thumbtack and a pinned footnote's line are Lucide's pin (Q474), d434c663
-  (BVJ, 2026-12-04). Its record in 00bc9ea8 and after; queue Q419 to Q474
+  (BVJ, 2026-12-04). Study's help page and its tour brought up to date
+  (Q475), 292e112b. Its record in 00bc9ea8 and after; queue Q419 to Q475
 
 **Baselines** (Phase 0), from a build of `main` at `18166ff7`, gzip at
 level 9, a page counting its HTML, its stylesheets, and the scripts it loads
