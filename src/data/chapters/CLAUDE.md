@@ -106,7 +106,9 @@ Each file in `src/data/chapters/` follows this structure:
      photo, the limerick, the book's computed progress, ways onward) **on the
      website only**: the placeholder paragraphs stay in the JSON because the
      apps show them, and their last line ("part of Luke") went stale, which
-     is why the website stopped printing it.
+     is why the website stopped printing it. The line was corrected on
+     2026-12-03, in the three draft intros too; **correct it again when a
+     book lands**, since nothing computes it.
   7. Read View (`read/[book].astro`) prints a run of drafts as one stub
      ("Chapters 23–24"), keeping an empty `#ch-N` anchor for every chapter so
      ReadMenu's in-page jumps and saved positions still resolve. Stacked

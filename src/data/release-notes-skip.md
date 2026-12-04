@@ -302,3 +302,11 @@ point. `.footnotes .fn-body` (`[slug].astro`) and `.lit-panel__body`
 (`global.css`) now have `overflow-wrap: anywhere`, so such a run breaks only
 when it cannot fit a line. No scripture, footnote, or introduction text
 changed, so there is nothing for the changelog to say.
+
+## 2026-12-03 — A stray comma, three trailing spaces, and the drafts' notice
+
+No wording change in the translation. Matthew 12:21 had a comma between its two
+footnote letters (“him.,”), Ephesians 1:1 and 1:2 had three paragraphs ending
+in a space, and the placeholder notice in the 49 draft chapters and the three
+draft introductions still said part of Luke wasn't available, and all of Acts.
+None of it is news for readers.
