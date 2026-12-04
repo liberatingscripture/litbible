@@ -179,10 +179,10 @@ the license, the lectionary's source) need no account of ours. Play's
 review prompt is Google's own. An old Firebase project under BDR's
 personal Google account is no longer used by anything.
 
-**Where the work is today** (2026-12-04): what readers run (1.4.0) is on
-GitHub, on the `Tester-debug` branch. The `v1.4.0` tag and the notebook
-branch (17 commits) are only on BDR's Mac, and GitHub's `main` was last
-moved on 2026-08-04.
+**Where the work is today** (2026-12-04): all of it is on GitHub. What
+readers run (1.4.0) is the `v1.4.0` tag, on the `Tester-debug` branch;
+the notebook work is the `feat/notebook-sync` branch. GitHub's `main`
+was last moved on 2026-08-04, so start from `Tester-debug` or the tag.
 
 **What stops, and when, if no one acts.** Nothing on Android's side has
 a yearly fee: Play's registration was paid once.
@@ -218,7 +218,7 @@ a yearly fee: Play's registration was paid once.
 
 1. **Get the source**: be added to the GitHub repository (or have it
    moved to the Collective's organization) and clone it. `Tester-debug`
-   is what testers install; `main` is what has shipped.
+   is what testers install; each release is a tag (`v1.4.0`).
 2. **Build it**: install Android Studio, open the project, and run
    `./gradlew assembleDebug` with Studio's own Java 17. `CLAUDE.md` in
    the repository is the map: how it's built, what must not break, and
@@ -243,8 +243,7 @@ a yearly fee: Play's registration was paid once.
 **Not done yet** (2026-12-04): who holds the way in and who does the
 work for BDR's side; whether the upload key and its passwords go in the
 sealed instructions; a second person on the Play account, the Cloud
-project and the repository; and the tag and branch above pushed to
-GitHub.
+project and the repository.
 
 ## Cloudflare (the load-bearing account)
 
