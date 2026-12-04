@@ -6439,7 +6439,27 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   today's desk” let go, dragging onto a pane's edge to split it: one edge, the
   right, and only to add a pane. Other choices: the panes shrinking to make
   room as it peeks in; the left edge too; a drop on any pane's edge splitting
-  it, as before. Cost: none left. Recommendation: as built.
+  it, as before. Cost: none left. Recommendation: as built. (Numbered Q460
+  in its first commits, until #782, opened first, was found to hold that
+  number; renumbered in ab9f047a.)
+- **Q462. Over another pane, a line at its row's end, not a box over the
+  pane** (SD-32; `pane-move.js`, `desk-panes.css`). BVJ, 2026-12-03, trying
+  Q461: “I'm not sure about the pane outline for a pane that's already
+  there. It can allow the tab to be dropped, but maybe not mark the whole
+  pane? I'm not decided.” Four ways were mocked over the right pane: A, as
+  built, the dashed box and tint over the whole pane; B, the line at the
+  end of its row, the words by the tab; C, a box around its row of tabs
+  alone; D, no mark, the words alone. Claude recommended B: it shows where
+  the tab will land, it is the mark a row already uses, and it covers none
+  of the pane's text, which leaves the new pane at the edge the only box.
+  BVJ: “B: line at row end.” Built (146474fd): letting go anywhere on the
+  rest of another pane still puts the tab at the end of its row; while it
+  is held, the line stands past the row's last tab that shows (where the
+  tab, open, will be drawn, folded tabs or not), and “Move to right pane”
+  is a label by the tab in hand, inside the panes. Claude's call: a row
+  that shows no tab gets the words alone. Other choices: C or D; a faint
+  tint on the pane with the line. Cost: none left. Recommendation: as
+  built.
 
 ## Questions answered before the run
 

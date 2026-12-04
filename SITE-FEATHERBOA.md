@@ -2102,6 +2102,13 @@ and what follows holds for the panes, which are now the Scripture place.
   what follows it are as they were. More's "Place in row" moves it a place
   at a time without dragging. Tabs folded into “2 more” come after the ones
   that show. (Q457)
+- **Over the rest of another pane, nothing covers it** (BVJ, 2026-12-03:
+  “I'm not sure about the pane outline for a pane that's already there. It
+  can allow the tab to be dropped, but maybe not mark the whole pane?”;
+  shown four ways, BVJ chose “B: line at row end”). The line stands at the
+  end of that pane's row, where the tab will land, and “Move to right pane”
+  is by the tab in hand. The new pane at the edge is the only box drawn.
+  (Q462)
 - **At the panes' right edge a new pane peeks in** (BVJ, 2026-12-03: “if I
   drag it to the far right side of the screen while there are 1 or 2 panes,
   it would have another pane peek onto the screen to receive it, and if I
