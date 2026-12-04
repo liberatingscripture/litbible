@@ -38,7 +38,12 @@ reader. Six things to keep:
    edits are listed in `src/scripts/desk/account/CLAUDE.md`, rule 11.
 4. **A material change moves the effective date** (and `dateModified` in
    the JSON-LD), is said at the top of the page for 30 days, and is noted
-   in the apps' What's New (BVJ, 2026-11-25, for BDR to confirm). The
+   in the apps' What's New (BVJ, 2026-11-25, for BDR to confirm). For
+   `/terms/`, only a change that affects the apps goes to What's New (BVJ,
+   2026-12-03); `/privacy`'s own wording still promises it for every
+   change. **Don't promise what will never be for sale**: `/terms/` says
+   what is free, not that nothing will be sold, so a printed edition or a
+   course hosted elsewhere needs no change to it (BVJ, 2026-12-03). The
    release notes never carry it: they are drafted from chapters, intros,
    the glossary, and articles alone.
 5. **`/privacy` names every storage key the site writes**
