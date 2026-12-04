@@ -86,6 +86,16 @@ test("the Greek of every entry comes from the lemma map, never a new field", () 
   assert.match(pairSrc, /lang="grc"/);
 });
 
+test("the heading's index-only words end with the transliteration, so Search's Glossary tab counts what its line names (Q476)", () => {
+  // The glossary line finds an entry by its transliteration in the term map
+  // (glossaryLineEntries); the tab counts Pagefind's results. The Greek line
+  // is out of the index, so the heading's unseen, unheard span carries it.
+  assert.match(page, /<span class="sr-only" aria-hidden="true">\{data\.srOnly\} \{data\.greek\}<\/span>/);
+  assert.match(pairSrc, /<p class:list=\{\["entry-greek", className\]\} data-pagefind-ignore>/);
+  // Every transliteration is one word, so the span adds one search token each.
+  assert.deepEqual(entries.filter((e) => !/^[A-Za-z]+$/.test(e.greek)).map((e) => e.id), []);
+});
+
 test("Where it appears: today's numbers, in the margin on a computer, under the entry elsewhere, and open without JS", () => {
   // The total and each rendering with its count.
   assert.match(page, /Where it appears/);

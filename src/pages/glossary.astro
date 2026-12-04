@@ -308,8 +308,12 @@ const entries = await Promise.all(
                   <h2 class="entry-title" id={data.id}>
                     {/* Index-only: search tokens for this entry. Hidden
                         from screen readers too, which otherwise read them
-                        ahead of the heading's own words. */}
-                    <span class="sr-only" aria-hidden="true">{data.srOnly}</span>
+                        ahead of the heading's own words. The transliteration
+                        ends it ("pistis"), so the Glossary tab counts the
+                        entry whose own word search's glossary line names
+                        (SE-21, glossaryLineEntries), the Greek line below
+                        being out of the index (Q476). */}
+                    <span class="sr-only" aria-hidden="true">{data.srOnly} {data.greek}</span>
 
                     {/* The pair, drawn by the component Home's pairs share. */}
                     <GlossaryPair traditional={data.traditional} lit={data.lit} note={data.note} hooks />
@@ -334,7 +338,9 @@ const entries = await Promise.all(
                 </header>
 
                 {/* The Greek, from the alignment's lemma map, beside its
-                    transliteration (GL-18): "πίστις pistis". Not indexed. */}
+                    transliteration (GL-18): "πίστις pistis". Not indexed:
+                    the heading's index-only words carry the
+                    transliteration. */}
                 <GlossaryGreek id={data.id} greek={data.greek} />
 
                 {/* Definition body is NOT Pagefind-indexed */}

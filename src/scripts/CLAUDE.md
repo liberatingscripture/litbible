@@ -840,7 +840,12 @@ notice there or nowhere.
     (`glossaryLineEntries`), never in Pagefind's results: Pagefind indexes
     /glossary as one page at `/glossary/` and names its entries only as
     sub-results, so a result's own address never says which entry it is
-    (`test/search-page-lines.test.js`). When nothing else matched it
+    (`test/search-page-lines.test.js`). **The Glossary tab counts every
+    entry the line names**: each entry's index-only words in its heading
+    (`glossary.astro`) end with its transliteration, since the Greek line
+    under the pair is out of the index (Q476), so “pistis” opens on the
+    Glossary tab with Faith, not on “No results.” A new word the line
+    matches goes in that span too. When nothing else matched it
     follows “No results for …”. The tray shows the same
     rows and "See all results →" opens /search on the same tab, and **Study's
     Search tab is /search's** (Phase 9b2; `desk/CLAUDE.md`, rule 18): the
