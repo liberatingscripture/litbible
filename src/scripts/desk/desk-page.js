@@ -69,7 +69,8 @@
 //   along its row, or a step in More, changes its place there and nothing
 //   else (Q457); onto another pane, at its row's end or between its tabs, it
 //   moves there (pane-move.js), and the pane it lands in becomes the working
-//   one.
+//   one. At the panes' right edge a new pane peeks in, and let go there the
+//   tab is in a pane of its own (Q460), as More's "New pane at the right" puts it.
 // - **The lines between the panes** drag, step, and reset (pane-lines.js over
 //   `wireLine`, E189), and each count keeps its own widths.
 // - **Opening a thing** (a passage from Search or Notes, a Greek word, `/`)
@@ -117,6 +118,7 @@ import {
   countsFor,
   dragLine,
   drawnPanes,
+  canMoveToNewPane,
   dropTab,
   findTab,
   followedPassage,
@@ -134,6 +136,7 @@ import {
   listOf,
   lineIsDefault,
   moveTab,
+  moveToNewPane,
   offerGroups,
   openInScripture,
   openPlace,
@@ -234,6 +237,9 @@ const HEADINGS = { scripture: "Scripture", yours: "Yours" };
 const OFFER_NAMES = { sheet: "Sheet…", collection: "Collection…" };
 
 const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1);
+
+/** More's "Move this tab to" a new pane at the right (Q460), among Left, Middle, and Right. */
+const NEW_PANE = "new";
 
 function readKey() {
   try { return localStorage.getItem(STATE_KEY); } catch (_) { return null; }
@@ -501,10 +507,13 @@ async function start() {
   // Between two tabs of a row, where a dragged one would land (Q457).
   const placeLine = el("div", "desk-ws__place");
   placeLine.hidden = true;
-  // In the pointer's hand: the dragged tab, as a folder (Q459).
+  // In the pointer's hand: the dragged tab itself (Q459).
   const held = el("div", "desk-ws__held");
   held.hidden = true;
   held.setAttribute("aria-hidden", "true");
+  // At the panes' right edge, the new pane a dragged tab can be let go in (Q460).
+  const peek = el("div", "desk-ws__peek");
+  peek.hidden = true;
   // Beside the pointer while a dragged tab is over nothing it could land on
   // (its own pane, a line), so a missed drop isn't silent (E25, 9).
   const miss = el("div", "desk-ws__miss");
@@ -658,7 +667,10 @@ async function start() {
       open: dp.open,
       keys: keysFor(dp.tabs.find((t) => t.id === dp.open)),
       offer: offerFor(kind),
-      moves: kind === "scripture" && n > 1 ? paneNames(n).filter((_, k) => k !== j).map((name) => ({ name, label: cap(name) })) : [],
+      moves: [
+        ...(kind === "scripture" && n > 1 ? paneNames(n).filter((_, k) => k !== j).map((name) => ({ name, label: cap(name) })) : []),
+        ...(dp.open && canAdd(dp.open) ? [{ name: NEW_PANE, label: "New pane at the right", said: "Move this tab to a new pane at the right" }] : []),
+      ],
     };
   }
 
@@ -876,7 +888,7 @@ async function start() {
 
   /** The panes and the lines between them, in order, moving nothing already in its place (a move would lose a pane's scrolling). */
   function arrange(wanted) {
-    const want = [...wanted, drop, held, placeLine, miss];
+    const want = [...wanted, drop, peek, held, placeLine, miss];
     want.forEach((node, i) => {
       const at = panesBox.children[i];
       if (at !== node) panesBox.insertBefore(node, at ?? null);
@@ -1328,8 +1340,30 @@ async function start() {
     uis[drawnPaneOf(got.tab.id)]?.focusTab(got.tab.id);
   }
 
-  /** "Move this tab to" Left, Middle, or Right (SD-32): to the end of that pane's row. */
+  /**
+   * Whether tab `id` can go to a new pane at the right (Q460): only where every
+   * pane of the count is drawn, so the new one is the next drawn.
+   */
+  function canAdd(id) {
+    return drawn.panes.length === cur()?.count && canMoveToNewPane(state, here(), id, available());
+  }
+
+  /** Tab `id` to a new pane at the right (Q460), its tab focused there; whether it moved. */
+  function toNewPane(id) {
+    const next = canAdd(id) ? moveToNewPane(state, here(), id, { available: available() }) : state;
+    if (next === state) return false;
+    commit(next);
+    uis[drawnPaneOf(id)]?.focusTab(id);
+    return true;
+  }
+
+  /** "Move this tab to" Left, Middle, or Right (SD-32): to the end of that pane's row; or a new pane at the right (Q460). */
   function moveIt(id, name) {
+    if (name === NEW_PANE) {
+      const tab = findTab(cur(), id)?.tab;
+      if (tab && toNewPane(id)) announce(`${tabName(tab)} moved to a new pane at the right.`);
+      return;
+    }
     const k = paneNames(drawn.panes.length).indexOf(name);
     const to = drawn.panes[k]?.from.at(-1);
     const tab = findTab(cur(), id)?.tab;
@@ -1378,12 +1412,13 @@ async function start() {
     const n = drawn.panes.length;
     const tab = findTab(cur(), id)?.tab;
     const along = (uis[j]?.row.querySelectorAll(".desk-tabrow__tab:not([hidden])").length ?? 0) > 1;
-    if (!tab || (n < 2 && !along)) return;
+    const adds = Boolean(tab) && canAdd(id);
+    if (!tab || (n < 2 && !along && !adds)) return;
     const paneWords = paneNames(n);
-    const ways = [...(along ? ["along this row"] : []), ...(n > 1 ? ["on another pane"] : [])];
+    const ways = [...(along ? ["along this row"] : []), ...(n > 1 ? ["on another pane"] : []), ...(adds ? ["at the right edge"] : [])];
     startTabMove(e, id, {
-      panesBox, from: j, line: placeLine, drop, miss, held, name: tabName(tab),
-      missed: `Drop ${ways.join(" or ")} to move this tab`,
+      panesBox, from: j, line: placeLine, drop, miss, held, peek, name: tabName(tab),
+      missed: `Drop ${ways.length > 2 ? `${ways.slice(0, -1).join(", ")}, or ${ways.at(-1)}` : ways.join(" or ")} to move this tab`,
       paneName: (k) => `${paneWords[k]} pane`,
       move: (tabId, k, where) => {
         const from = drawn.panes[k]?.from;
@@ -1393,6 +1428,7 @@ async function start() {
         commit(next);
         return placeOf(tabId);
       },
+      newPane: adds ? toNewPane : null,
       announce,
     });
   }

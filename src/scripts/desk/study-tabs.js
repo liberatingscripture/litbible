@@ -272,7 +272,8 @@ const usable = (b) => b.getAttribute("aria-disabled") !== "true";
  *   focusTab: (tabId?: string) => boolean, destroy: () => void }}
  *   `view`: `{ index, label, working, tabs: [{ id, kind, name, follows, noLead, lead }], open,
  *   keys: [{ dir, name, to }], offer: [{ heading?, kinds: [{ kind, label }] }],
- *   moves: [{ name, label }] }`; a tab's `follows` is true or false for a tab
+ *   moves: [{ name, label, said? }] }` (`said`, its spoken name where "Move
+ *   this tab to the … pane" doesn't fit it); a tab's `follows` is true or false for a tab
  *   that can follow, null for one that can't, `noLead` true while following
  *   is off, and `lead` true for the LIT tab the others follow, where there is
  *   another; `keys` are the open tab's (`to` the place a step goes, or null at
@@ -594,7 +595,7 @@ export function createTabPane({ on, measure = MEASURE }) {
         lines: view.moves.map((m) => ({
           label: m.label,
           key: `move-${m.name}`,
-          name: `Move this tab to the ${m.label.toLowerCase()} pane`,
+          name: m.said ?? `Move this tab to the ${m.label.toLowerCase()} pane`,
           run: () => {
             closeMenus();
             on.move(tab.id, m.name);

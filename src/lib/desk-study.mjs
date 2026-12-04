@@ -805,6 +805,34 @@ export function moveTargets(state, ref, tabId) {
 }
 
 /**
+ * Whether a tab can go to a new pane at the right (BVJ, 2026-12-03; Q460):
+ * only in Scripture, under MAX_PANES, where `available` (the room the panes
+ * share, as `setCount` takes it) holds one more, and never for the only tab
+ * of the last pane, which would leave the same tabs with an empty pane where
+ * it was.
+ */
+export function canMoveToNewPane(state, ref, tabId, available = null) {
+  const r = refOf(state, ref);
+  const p = r.kind === "scripture" ? getPlace(state, r) : null;
+  const loc = p && findTab(p, tabId);
+  if (!loc || p.count >= MAX_PANES || p.panes.length !== p.count) return false;
+  if (available !== null && !(available >= neededWidth(p.count + 1))) return false;
+  return !(loc.pane === p.panes.length - 1 && p.panes[loc.pane].tabs.length === 1);
+}
+
+/**
+ * A tab moved to a new pane at the right (Q460): the count goes up by one, as
+ * "Panes 1 2 3" would put it, and the tab moves there as `moveTab` moves it,
+ * open, its pane the working one. Where `canMoveToNewPane` says no, the state
+ * comes back unchanged.
+ */
+export function moveToNewPane(state, ref, tabId, { available = null } = {}) {
+  if (!canMoveToNewPane(state, ref, tabId, available)) return state;
+  const count = getPlace(state, ref).count;
+  return moveTab(setCount(state, ref, count + 1, { available }), ref, tabId, count);
+}
+
+/**
  * Close a tab. If it was open, its neighbor opens (the next, else the
  * previous). A pane with no tabs stays, empty, showing the list. Closing the
  * lead LIT has the others follow the one that was there first of those left

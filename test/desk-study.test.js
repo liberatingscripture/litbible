@@ -7,7 +7,7 @@ import {
   HANDLE, LISTS, MAX_KEPT, MAX_PANES, MIN_WIDTH, QUERY_MAX, SIDE_WIDTH, STATE_KEY, KINDS, PLACES,
   arrive, bringForward, checkState, closeTab, columnWidths, countFits, countsFor, dragLine, dropTab, findTab, followedPassage, followingOff, forgetPlace,
   freshState, getPlace, goTo, goToBeside, isFollowing, isLead, kindAllowed, largestFit, lastLit, leadLit, lineBounds, lineIsDefault,
-  migrateLayout, moveTab, moveTabTo, moveTargets, neededWidth, offerGroups, offers, openInScripture, openPlace,
+  migrateLayout, canMoveToNewPane, moveTab, moveTabTo, moveTargets, moveToNewPane, neededWidth, offerGroups, offers, openInScripture, openPlace,
   openThing, openingPlace, parseAddress, passageOf, paneNames, placeAddress, readState, readingPassage, reorderTab, resetLine, samePlace, searchFromHeader,
   selectTab, setCount, setFolded, setFollowing, setGreekWord, setLitAt, setPinnedAt, setPlacePassage, setLead, setTabMark, setTabQuery, setTabScope,
   listOf, setTabRecord, setWorking, showBeside, sideMax, tabHides, tabsOf, withPlace, writeState,
@@ -323,6 +323,51 @@ test("tabs move between panes, within one, and by name (SD-32)", () => {
   assert.equal(moveTab(before, SCRIPTURE, lit, 9), before);
   assert.equal(moveTab(before, SCRIPTURE, "t999", 0), before);
   assert.deepEqual(moveTargets(freshState(), NOTEBOOK, "t1"), [], "one row of tabs beside the Notebook: nowhere to move");
+});
+
+test("a tab let go at the right edge gets a pane of its own there (Q460)", () => {
+  let s = freshState();
+  const lit = s.scripture.panes[0].tabs[0].id;
+  const [mine, foot] = s.scripture.panes[1].tabs.map((t) => t.id);
+  assert.equal(s.scripture.count, 2);
+  assert.equal(canMoveToNewPane(s, SCRIPTURE, foot, neededWidth(3)), true);
+  assert.equal(canMoveToNewPane(s, SCRIPTURE, foot, neededWidth(3) - 1), false, "the room holds no third pane");
+  assert.equal(moveToNewPane(s, SCRIPTURE, foot, { available: neededWidth(3) - 1 }), s);
+  s = moveToNewPane(s, SCRIPTURE, foot, { available: neededWidth(3) });
+  const p = s.scripture;
+  assert.equal(p.count, 3);
+  assert.deepEqual(kinds(p.panes[0]), ["lit"], "the other panes keep their tabs");
+  assert.deepEqual(kinds(p.panes[1]), ["mine", "verse", "greek"]);
+  assert.equal(p.panes[1].open, mine);
+  assert.deepEqual(p.panes[2].tabs.map((t) => t.id), [foot]);
+  assert.equal(p.panes[2].open, foot);
+  assert.equal(p.working, 2, "its pane is the working one");
+  assert.equal(canMoveToNewPane(s, SCRIPTURE, lit), false, "three panes is the most");
+  assert.equal(moveToNewPane(s, SCRIPTURE, lit), s);
+
+  // From one pane: any tab but the only one.
+  let one = setCount(freshState(), SCRIPTURE, 1);
+  assert.equal(canMoveToNewPane(one, SCRIPTURE, lit), true);
+  one = moveToNewPane(one, SCRIPTURE, lit);
+  assert.equal(one.scripture.count, 2);
+  assert.deepEqual(one.scripture.panes[1].tabs.map((t) => t.id), [lit]);
+  assert.equal(one.scripture.panes[0].tabs.length, 4);
+  const alone = moveTab(setCount(moveTab(freshState(), SCRIPTURE, lit, 1), SCRIPTURE, 1), SCRIPTURE, lit, 0);
+  const only = closeTab(closeTab(closeTab(closeTab(alone, SCRIPTURE, mine), SCRIPTURE, foot), SCRIPTURE, alone.scripture.panes[0].tabs[2].id), SCRIPTURE, alone.scripture.panes[0].tabs[3].id);
+  assert.deepEqual(only.scripture.panes[0].tabs.map((t) => t.id), [lit]);
+  assert.equal(canMoveToNewPane(only, SCRIPTURE, lit), false, "the only tab of the only pane: it would only move over");
+
+  // The last pane's only tab would leave an empty pane where it was; the first pane's may go.
+  let two = moveTab(moveTab(moveTab(moveTab(freshState(), SCRIPTURE, lit, 1), SCRIPTURE, mine, 0), SCRIPTURE, foot, 0), SCRIPTURE, s.scripture.panes[1].tabs[1].id, 0);
+  assert.deepEqual(two.scripture.panes.map((q) => q.tabs.length), [3, 2]);
+  two = moveTab(two, SCRIPTURE, two.scripture.panes[1].tabs[1].id, 0);
+  assert.equal(two.scripture.panes[1].tabs.length, 1);
+  assert.equal(canMoveToNewPane(two, SCRIPTURE, two.scripture.panes[1].tabs[0].id), false);
+  assert.equal(canMoveToNewPane(two, SCRIPTURE, mine), true);
+
+  // Only Scripture: a side place's second pane is the one beside it.
+  assert.equal(canMoveToNewPane(freshState(), NOTEBOOK, "t1"), false);
+  assert.equal(canMoveToNewPane(freshState(), SCRIPTURE, "t999"), false);
 });
 
 test("closing opens the neighbor, and a pane with no tabs stays, empty", () => {
@@ -1339,6 +1384,7 @@ test("invariants hold over generated sequences of operations", () => {
         () => openThing(s, ref, { kind: pick(KINDS), at: r() < 0.5 ? pick(passages) : undefined, sheet: pick(sheetIds), collection: pick(collIds) }, { pane: r() < 0.3 ? Math.floor(r() * 3) : null, fresh: r() < 0.2 }),
         () => moveTab(s, ref, tab, Math.floor(r() * 4), r() < 0.5 ? Math.floor(r() * 5) : undefined),
         () => moveTabTo(s, ref, tab, pick(["left", "middle", "right", "top"])),
+        () => moveToNewPane(s, ref, tab, r() < 0.5 ? { available: room } : {}),
         () => reorderTab(s, ref, tab, Math.floor(r() * 6), r() < 0.5 ? pick([[0], [1, 2], [0, 1, 2]]) : null),
         () => dropTab(s, ref, tab, { from: pick([[0], [1], [1, 2], [0, 1, 2]]), at: Math.floor(r() * 5), after: p && tabsOf(p).length ? pick(tabsOf(p)).tab.id : null }),
         () => closeTab(s, ref, tab),

@@ -776,7 +776,8 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 <li>“Open in this pane,” with a list of what the pane can
                   show.</li>
                 <li>“Move this tab to” another pane, in Scripture with more
-                  than one.</li>
+                  than one, or a new pane at the right, while there are fewer
+                  than {MAX_PANES} and the window has room for one more.</li>
                 <li>“Place in row,” in a row of two tabs or more, which moves
                   the tab one place left or right.</li>
                 <li>“Column widths…,” with more than one pane, which makes the
@@ -857,7 +858,9 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 dragging, its More has “Place in row,” with a step left and a
                 step right, and “Move this tab to” for another pane. Along its
                 row, only the order changes. In another pane, it opens, and
-                that pane becomes the working one.
+                that pane becomes the working one. Drag it to the right edge of
+                the panes and a new pane slides in: let go there, and the tab
+                is in a pane of its own at the right.
               </p>
               <p>
                 <strong>Widths.</strong> Drag the line between two panes to
