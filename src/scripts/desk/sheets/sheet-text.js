@@ -59,17 +59,21 @@ const SAVE_DELAY = 400;
 const MAX_LIST_DEPTH = 3;
 const EMPTY_BLOCK = "<p><br></p>";
 
-// The fonts by their jobs, each drawn in its face (desk-sheet-view.css; the
-// sheet's own two, BVJ, 2026-11-30).
+// The named styles More formatting offers. Not the font: the Paragraph
+// menu's Heading and Subheading are the way to the headings' face (BVJ,
+// 2026-12-03: “The font options in the sheet editor can be removed. It's
+// redundant with the heading/quotation/etc. setting”; Q466).
+// The format still takes `data-font="display"`, which the editor draws and
+// Clear formatting takes off (STYLE_KEYS), so a sheet that holds one is
+// unchanged.
 const STYLE_LABELS = {
-  font: { display: "Heading" },
   size: { small: "Small", large: "Large", larger: "Larger" },
   color: { red: "Red", blue: "Blue", green: "Green", purple: "Purple", gray: "Gray" },
   mark: { yellow: "Yellow", green: "Green", blue: "Blue", pink: "Pink" },
 };
-const STYLE_GROUP_NAMES = { font: "Font", size: "Size", color: "Text color", mark: "Background" };
+const STYLE_GROUP_NAMES = { size: "Size", color: "Text color", mark: "Background" };
 /** The item that means "no attribute" in each group, and where it sits in the list. */
-const STYLE_DEFAULTS = { font: ["Body text", 0], size: ["Normal", 1], color: ["Default", 0], mark: ["None", 0] };
+const STYLE_DEFAULTS = { size: ["Normal", 1], color: ["Default", 0], mark: ["None", 0] };
 const ALIGN_LABELS = { center: "Center", right: "Right", justify: "Justified" };
 /** How far in from the edges of what the editor can be seen in a menu keeps, in pixels. */
 const EDGE = 8;
@@ -792,7 +796,7 @@ export function createSheetText({ html, label, placeholder, idPrefix, onChange }
    * `columns`, side by side, each a list of sections (a section's lines under
    * its label, a group to a screen reader), with an optional `foot`, a row
    * under the columns. A line is `{ label, role, checked?, why?, pick,
-   * sample?, fontSample?, look? }`: `role` "radio", "check", or "command";
+   * sample?, look? }`: `role` "radio", "check", or "command";
    * `checked()` and `why()` (why it can't be used now, or null) are read as
    * the menu opens, from the text around the remembered selection.
    * Up and Down go through the lines that can be used, in order, and around;
@@ -851,7 +855,6 @@ export function createSheetText({ html, label, placeholder, idPrefix, onChange }
         row.append(swatch);
       }
       const text = make("span", "desk-rich-menu__text desk-title__label", item.label);
-      if (item.fontSample) text.setAttribute("data-font", item.fontSample);
       if (item.look) text.classList.add(`desk-rich-menu__text--${item.look}`);
       row.append(text);
       const why = item.why?.() ?? null;
@@ -1095,8 +1098,8 @@ export function createSheetText({ html, label, placeholder, idPrefix, onChange }
     }),
   );
 
-  // 5. More formatting ▾: four columns (the marks and alignment; font and
-  // size; text color; background), then a horizontal line and clearing.
+  // 5. More formatting ▾: four columns (the marks and alignment; size; text
+  // color; background), then a horizontal line and clearing.
   const MARKS = [
     { label: "Underline", command: "underline", tags: "u", look: "underline" },
     { label: "Strikethrough", command: "strikeThrough", tags: "s, strike, del", look: "strike" },
@@ -1111,11 +1114,9 @@ export function createSheetText({ html, label, placeholder, idPrefix, onChange }
     const items = SPAN_STYLES[key].map((value) => ({
       label: STYLE_LABELS[key][value] ?? value,
       value,
-      ...(key === "font" ? { fontSample: value } : {}),
       ...(key === "color" || key === "mark" ? { sample: { [key]: value } } : {}),
     }));
-    // The default font is named and drawn too, in the text's own face ("default" is a sample's, never a sheet's).
-    items.splice(defaultAt, 0, { label: defaultLabel, value: null, ...(key === "font" ? { fontSample: "default" } : {}) });
+    items.splice(defaultAt, 0, { label: defaultLabel, value: null });
     return {
       label: STYLE_GROUP_NAMES[key],
       items: items.map((item) => ({
@@ -1154,7 +1155,7 @@ export function createSheetText({ html, label, placeholder, idPrefix, onChange }
             })),
           },
         ],
-        [styleSection("font"), styleSection("size")],
+        [styleSection("size")],
         [styleSection("color")],
         [styleSection("mark")],
       ],

@@ -179,22 +179,18 @@
   hyphens: auto;
 }
 
-/* The named styles. The samples in the editor's Style menu
-   (.desk-rich-sample, and the font names set in their own face) share the
-   font, color and background rules; they have no sizes.
+/* The named styles. The samples in the editor's More formatting menu
+   (.desk-rich-sample) share the color and background rules; they have no
+   sizes.
 
    A sheet's fonts (STUDY-DESK-FORMAT.md, "Formatted text") are its own two
    (BVJ, 2026-11-30): no attribute is the text's own face, Source Sans 3,
-   which the menu's first item, “Body text,” names ("default" is that
-   sample's alone, never a sheet's), and `display` is the headings'
-   Fraunces, “Heading.” Neither is !important on the screen, so a face the
+   and `display` is the headings' Fraunces. The editor no longer offers the
+   font (Q466: the Paragraph menu's headings do that job), but a span that
+   holds one still draws in it. Not !important on the screen, so a face the
    reader chose in the Display tray wins there; on paper the leader's
    choice prints (below). */
-.desk-rich-menu__text[data-font="default"] {
-  font-family: var(--font-text);
-}
-
-:is(.desk-rich span, .desk-rich-sample, .desk-rich-menu__text)[data-font="display"] {
+.desk-rich span[data-font="display"] {
   font-family: var(--font-display);
 }
 

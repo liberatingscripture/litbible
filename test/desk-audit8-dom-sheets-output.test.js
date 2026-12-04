@@ -142,40 +142,20 @@ test("the Paragraph style button's name follows the style its words show (XA8-5)
   ed.destroy();
 });
 
-test("More formatting's fonts are the sheet's two, named by their jobs and drawn in their faces, and a stored font that left the set shows as the default (SH-16 to SH-18, Q391)", async () => {
+test("More formatting offers no font, since the Paragraph menu's headings do that job; a stored font that left the set shows as the default, and a stored Heading font is kept and drawn (SH-16 to SH-18, Q391, Q466)", async () => {
   const html = '<p><span data-font="handwriting">By hand</span>, <span data-font="serif">a serif</span>, <span data-font="atkinson">Atkinson</span>, and <span data-font="display">the headings’ face</span></p>';
   const ed = createSheetText({ html, label: "Your text", placeholder: "", idPrefix: "f", onChange: () => {} });
   document.body.replaceChildren(ed.el);
   const text = ed.el.querySelector(".desk-rich");
   assert.deepEqual([...text.querySelectorAll("[data-font]")].map((s) => s.getAttribute("data-font")), ["display"], "the three that left are dropped, the headings' face kept");
-  const caretIn = (node) => {
-    const r = document.createRange();
-    r.setStart(node.firstChild, 1);
-    r.collapse(true);
-    const sel = document.getSelection();
-    sel.removeAllRanges();
-    sel.addRange(r);
-    document.dispatchEvent(new Event("selectionchange"));
-  };
   const style = [...ed.el.querySelectorAll("button")].find((b) => b.textContent.trim() === "More formatting");
-  // The Font group's rows: each one's name, the face its name is drawn in, and whether it is checked.
-  const fonts = () => {
-    style.click();
-    const group = ed.el.querySelector('.desk-rich-menu [role="group"][aria-label="Font"]');
-    const rows = [...group.querySelectorAll('[role="menuitemradio"]')].map((row) => {
-      const name = row.querySelector(".desk-rich-menu__text");
-      return [name.textContent, name.getAttribute("data-font"), row.getAttribute("aria-checked")];
-    });
-    style.click();
-    return rows;
-  };
-  caretIn(text.querySelector("p"));
-  assert.deepEqual(fonts(), [
-    ["Body text", "default", "true"],
-    ["Heading", "display", "false"],
-  ]);
-  caretIn(text.querySelector('[data-font="display"]'));
-  assert.deepEqual(fonts().map(([name, , checked]) => [name, checked]).filter(([, checked]) => checked === "true"), [["Heading", "true"]]);
+  style.click();
+  const groups = [...ed.el.querySelectorAll('.desk-rich-menu [role="group"]')].map((g) => g.getAttribute("aria-label"));
+  assert.equal(groups.includes("Font"), false, "no Font group");
+  assert.equal(ed.el.querySelector(".desk-rich-menu [data-font]"), null, "no line drawn in a font");
+  const lines = [...ed.el.querySelectorAll(".desk-rich-menu .desk-rich-menu__text")].map((t) => t.textContent);
+  assert.equal(lines.includes("Body text"), false);
+  style.click();
   ed.destroy();
 });
 

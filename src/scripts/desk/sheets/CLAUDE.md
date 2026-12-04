@@ -23,13 +23,14 @@ size; beside a pane of The LIT, Search, Notebook, a collection, or another
 sheet, it scales down to 80% and then reflows.
 
 **A sheet's faces are the site's** (Phase 11; SH-16 to SH-20, TY-11, OS-21,
-SH-32; Q391). Style's fonts are the sheet's own two, named by their jobs and
-each drawn in its face in the menu (`STYLE_LABELS`, `sheet-text.js`): “Body
-text,” the default (no attribute), Source Sans 3, and “Heading”
-(`display`), Fraunces (BVJ, 2026-11-30: “It doesn't make sense to have the
-fonts mismatched”), so every face on a sheet is one the Sheets already set
-their own words and headings in. Inside a heading, no attribute is the
-heading's Fraunces, so there the two look alike. **`sans`, `handwriting`,
+SH-32; Q391). A sheet's fonts are its own two: the default (no
+attribute), Source Sans 3, and `display`, Fraunces (BVJ, 2026-11-30: “It
+doesn't make sense to have the fonts mismatched”), so every face on a sheet
+is one the Sheets already set their own words and headings in. **The editor
+offers no font** (BVJ, 2026-12-03, Q466: the Paragraph menu's Heading and
+Subheading do that job); a stored `display` still draws, and Clear
+formatting takes it off. The format keeps it, since its set only grows.
+Inside a heading, no attribute is the heading's Fraunces. **`sans`, `handwriting`,
 `serif`, and `atkinson` left the format's set** (`SPAN_STYLES`;
 STUDY-DESK-FORMAT.md, "Formatted text"; the first two 2026-11-26, the others
 2026-11-30, before any app had built sheets): the sanitizer drops each, so a
