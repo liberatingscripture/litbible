@@ -6493,6 +6493,31 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   it, as before. Cost: none left. Recommendation: as built. (Numbered Q460
   in its first commits, until #782, opened first, was found to hold that
   number; renumbered in ab9f047a.)
+- **Q462. The tour's step about the Notebook tab** (`tour.js`). BVJ,
+  2026-12-03: “The step introducing the notebook tab highlights the
+  notebook menu instead.” Fixed (fc1deb45): the step marks the Notebook tab
+  itself. Cost: none left.
+- **Q463. The Footnotes tab's Pin** (`footnotes-view.js`, `desk.css`). BVJ,
+  2026-12-03: “Let's move the pins in the footnote tab to the right edge of
+  the same line as the footnote marker and reference.” Built (87c3c0fc):
+  Pin stands at the right end of the letter's line, centered on it, so its
+  word keeps the line's height. Cost: none left.
+- **Q464. All settings without switches for marks** (DI-13, DI-21;
+  `note-settings.js`, `settings-page.js`). BVJ, 2026-12-03: “I don't think
+  the marks toggles need to be on the settings page.” Built (d2866c97): All
+  settings has no marks section, and the Display tray's “Your marks” is the
+  one switch, so a reader shows all of their marks or none. That reverses
+  DI-13's finer choices and part of DI-21. A kind turned off alone there
+  comes back on when Study opens, unless the reader's marks are hidden.
+  Cost: none left.
+- **Q465. A hint that “>” lists the commands** (BVJ's question, 2026-12-03:
+  “Would it be good to add a tooltip, or just taking up space and creating
+  clutter?”). Meanwhile: “Notebook actions” in the search tray opens the
+  same list, whose window says to type “>”. Claude's recommendation: no
+  tooltip, since a field's tooltip shows only to a mouse resting on it; if
+  one more hint is wanted, the field's placeholder could read “Search, or
+  type > for commands” where Study is on, which takes no room. **Open**
+  (BVJ's).
 - **Q466. Over another pane, a line at its row's end, not a box over the
   pane** (SD-32; `pane-move.js`, `desk-panes.css`). BVJ, 2026-12-03, trying
   Q461: “I'm not sure about the pane outline for a pane that's already
@@ -6513,6 +6538,51 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   built. (Numbered Q462 in its first commits; Featherboa's own Q462 to
   Q464 landed first, and its record runs the queue to Q465, so this is
   Q466.)
+- **Q467. The sheet editor's font** (SH-50; `sheet-text.js`). BVJ,
+  2026-12-03: “The font options in the sheet editor can be removed. It's
+  redundant with the heading/quotation/etc. setting.” Built (4dcf7d49,
+  whose message says Q466): More formatting has no Font group, since the
+  Paragraph menu's Heading and Subheading set the headings' face. That
+  reverses SH-50's menu. The format keeps `display`, so a sheet that holds
+  one draws and prints it as before. Cost: none left.
+- **Q468. The Collective's page** (BP-07; the page and its stylesheet).
+  BVJ, 2026-12-03: “There's a lot of
+  extra space above ‘Who we are’ on the LSC page. Also, remove the carousel
+  from that page.” Built (124de1df): the moving row of six brief cards is
+  gone, so the commitments and goals are the details under their heading;
+  the top, which was a window tall, is as tall as what it holds, with a
+  section's 48px after it. `CardCarousel.astro`, used nowhere else, went
+  with it. Cost: none left.
+- **Q469. The footer's last line** (HD-36, HD-49; `footer.css`). BVJ,
+  2026-12-03: “in the footer, the row of links that starts with ‘search’
+  can move up.” Built (124de1df): it stands 32px under what is over it,
+  where it was 48 (64 on a computer). Claude's call: 32, the groups' own
+  gap, with the newsletter keeping its 48 under the groups. Other choice:
+  24. Recommendation: as built.
+- **Q470. /contact's emblem** (BP-07). BVJ, 2026-12-03: “Remove the logo
+  from the /contact page.” Built (124de1df): /contact has none, nor its
+  thanks page, which ends the same form. Claude's call: App support's two
+  pages, drawn the same way, keep theirs, since BVJ named /contact. Other
+  choice: those two lose it too. Cost: a line each.
+- **Q471. /apps' links to the site's own pages** (AP-39; `apps.astro`,
+  `SameSiteLinks.astro`, `src/lib/same-site-links.mjs`). BVJ, 2026-12-03:
+  “The app support contact link on the /apps page took me to the live site
+  instead of that page in the preview I was looking at.” The mirror writes
+  App support's and the commitments' addresses in full, for the LSC site's
+  copy. Fixed (124de1df): litbible.net writes a link to its own pages from
+  the root, so a preview's opens the preview's page; the mirrored files are
+  unchanged. Cost: none left.
+- **Q472. The stock photos** (`IMAGE-CREDITS.md`). BVJ, 2026-12-03: “I
+  think there's only one stock photo left on the site: /support. Keep it or
+  scrap it?” and then “oh, they're still on articles too.” There are more:
+  each of the 13 articles has one (BVJ kept them: “Every article keeps its
+  picture,” `SITE-FEATHERBOA.md`), the podcast page's top has one, and a
+  draft chapter shows one. /support's book-heart is among the ones never
+  traced to a source or terms. Claude's recommendation: scrap /support's,
+  since its terms can't be shown and the page reads whole without it; keep
+  the articles', each its article's and the picture a shared link shows,
+  but trace the nine untraced ones and replace any that can't be traced.
+  **Open** (BVJ's).
 
 ## Questions answered before the run
 
@@ -6837,8 +6907,11 @@ with its last commit when done; never delete a line.
   gets a new pane there (Q461), and over another pane a line stands at its
   row's end (Q466), merged as #783. The sheet editor offers no font, the
   Paragraph menu's headings doing that job (Q467), 4dcf7d49, numbered Q466
-  in its commit before #783 took that. Its record in 00bc9ea8 and after;
-  queue Q419 to Q467
+  in its commit before #783 took that. The Collective's page has no moving
+  row, and its top is as tall as what it holds (Q468); the footer's last
+  line stands 32px under the rest (Q469); /contact has no emblem (Q470); and
+  /apps' links to the site's own pages keep to a preview (Q471), 124de1df
+  (BVJ, 2026-12-03). Its record in 00bc9ea8 and after; queue Q419 to Q472
 
 **Baselines** (Phase 0), from a build of `main` at `18166ff7`, gzip at
 level 9, a page counting its HTML, its stylesheets, and the scripts it loads

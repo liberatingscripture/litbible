@@ -1866,7 +1866,9 @@ at all) were not taken.
   Terms of Use, and the newsletter ("Nothing interrupts the reader"). The
   brand marks, the social ones and the apps', go under “Stay informed,” and
   the line with Search, the Terms, and the rest runs along the bottom (BVJ,
-  2026-12-02, choosing the third of three mockups: “c”; Q397).
+  2026-12-02, choosing the third of three mockups: “c”; Q397), 32px under
+  what is over it (BVJ, 2026-12-03: “the row of links that starts with
+  ‘search’ can move up”; Q469).
 
 ## The front page (decided 2026-11-27)
 
@@ -3313,9 +3315,22 @@ section above, this one holds.
   column. BVJ reviews them built, and any redrawn becomes its own decision.
   At Checkpoint A BVJ redrew /read as the Read page with the books, its
   lede, heading, and emblem retired (“Decided at Checkpoint A”).
+- **The Collective's page has no moving row of cards** (BVJ, 2026-12-03:
+  “remove the carousel from that page”; Q468): its commitments and goals
+  are the details under their heading. Its top is as tall as what it holds,
+  where it was a window tall (BVJ: “a lot of extra space above ‘Who we
+  are’”).
+- **/contact has no emblem** (BVJ, 2026-12-03: “Remove the logo from the
+  /contact page”; Q470), nor its thanks page. App support's two pages keep
+  theirs.
 - **/apps keeps its own look and faces** inside the new header and footer,
   since its stylesheet is the LSC site's too. Superseded at Checkpoint A:
   /apps gets the same overhaul (“Decided at Checkpoint A”).
+- **/apps' links to the site's own pages keep to the site in view** (Q471,
+  after BVJ found that App support's link “took me to the live site
+  instead of that page in the preview I was looking at,” 2026-12-03). The
+  mirror writes them in full for the LSC site's copy; litbible.net writes
+  them from the root.
 - **The icons are Lucide's** (ISC license) at a 1.5-pixel stroke, credited
   in the colophon ("Controls").
 - **Fraunces starts at the specimen's settings**: softness 50 and wonk on
