@@ -1995,7 +1995,13 @@ the rest “yes,” and “Left Out: yes”).
   opens it. B's first pair, Word → Conversation, has no entry, and John 1
   showed it on the first screen until Q460. **On Home "Traditionally" always stands
   over "In the LIT"** (BDR's E248; BVJ, 2026-12-01: “yes”); an entry keeps
-  the two side by side where they fit.
+  the two side by side where they fit. **A short hairline stands over each
+  pair** (Q473; BVJ, 2026-12-04: “I'm trying to help visually break things
+  up so that it's not all one long trail of text, but I am hoping to keep
+  some connection between the Letter and the terms”): the cards' hairline
+  color, starting where the pair's words start, half a card's width where
+  the pairs stand across and a third where they stack, 24px over
+  "Traditionally." “Read the glossary” has none.
 - **Three cards, drawn as the site's other cards are**: the apps, Study on
   a computer (its way in from Home, offering "Take the tour" to a first-time
   visitor, "Nothing interrupts the reader"), and the podcast, in that order

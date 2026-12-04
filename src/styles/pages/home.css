@@ -388,13 +388,33 @@
 }
 
 .home-pair {
+  position: relative;
+  padding-top: var(--space-5);
   border-inline: 1px solid transparent;
+}
+
+/* A short hairline over each term, starting where its words start: a pause
+   between the letter and the terms that doesn't close the letter off (BVJ,
+   2026-12-04: “keep some connection between the Letter and the terms”;
+   Q473). A third of a card's width where the terms stack, half where they
+   stand across. */
+.home-pair::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: var(--space-5);
+  width: calc((100% + 2px) / 3);
+  border-top: 1px solid var(--color-hairline);
 }
 
 @media (min-width: 820px) {
   .home-pairs__list {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--pair-min)), 1fr));
     column-gap: var(--space-5);
+  }
+
+  .home-pair::before {
+    width: calc((100% + 2px) / 2);
   }
 }
 

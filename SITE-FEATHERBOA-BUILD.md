@@ -6587,6 +6587,27 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   is its words alone, in the body's column, and the photo left the site and
   `IMAGE-CREDITS.md`. The articles' pictures, and tracing them, are still
   **open** (BVJ's).
+- **Q473. A hairline over each of Home's three terms** (Q460, FR-20;
+  `home.css`). From the mockups in the artifact “Home: BDR's ideas,”
+  2026-12-04. BVJ asked to see “a hairline above each of the glossary
+  terms,” then the line at a third, a half, two thirds, and the full width,
+  then “how it breaks up the sections above and below them,” and said why:
+  “I'm trying to help visually break things up so that it's not all one
+  long trail of text, but I am hoping to keep some connection between the
+  Letter and the terms. That's why I'm thinking about partial lines. I think
+  my favorite for desktop are 1/2 and 2/3. For mobile, full or 1/3.”
+  Claude recommended half on a computer (two thirds is near the width of
+  the longest pair, so it reads as an underline cut short) and a third
+  where the pairs stack (a full line there boxes each pair and puts an edge
+  under the letter), each starting where the pair's words start rather
+  than at the card's edge, since a short line belongs to the words under
+  it. BVJ: “Draw that,” then, against no line, “add it to featherboa.”
+  Built so: the cards' hairline color, 24px over “Traditionally,” half a
+  card's width from 820px (where the pairs stand across) and a third under
+  it, and none over “Read the glossary.” Claude's call: the half follows the
+  820px rule that puts the pairs across, so at the larger text sizes, where
+  fewer stand across from 820px, it is half of a wider column. The full-width
+  lines over the questions further down stay the page's firmer break.
 
 ## Questions answered before the run
 
