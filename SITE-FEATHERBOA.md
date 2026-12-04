@@ -1069,7 +1069,10 @@ widths (“Keep dragging”).
   It is "Your," not the proposal's "My" (“2, yes”): it sits beside the
   translation's own marks, so it needs a word for whose, and "Your" is what
   the margin's notes say ("Your note · verse 5"). The finer choices (only
-  highlights, say) are in All settings. **"Verse numbers" became "Verse and
+  highlights, say) were in All settings until BVJ took them off (2026-12-03:
+  “I don't think the marks toggles need to be on the settings page”; Q464),
+  so the switch shows all of a reader's marks or none, and a kind a reader
+  had turned off alone there comes back on. **"Verse numbers" became "Verse and
   chapter numbers"** with proposal 14, the desk's own name for its pane's
   switch, since it hides the chapters' headings too ("A whole book").
 - **"All settings →"** at the tray's foot.
@@ -1092,8 +1095,9 @@ No reader loses a setting.
 parts only where it is on** (“4, yes”). The proposal put it "in Study," but
 it holds the keyboard-shortcuts switch, and shortcuts work for every reader,
 desk or not; that switch is required (WCAG 2.1.4, for speech-recognition
-users). Its other parts are the finer mark choices, backup, and a link to
-the account pages, which it doesn't replace (proposal 25). Proposal 22 adds
+users). Its other parts are backup and a link to the account pages, which
+it doesn't replace (proposal 25); the finer mark choices were here too until
+BVJ took them off (2026-12-03; Q464, "Display"). Proposal 22 adds
 the Notebook panel's start setting and, last, Delete in bulk ("The
 Notebook").
 
@@ -2371,8 +2375,8 @@ table; Claude had missed both:
 - **The bulk deletes that choosing rows can't reach**: labels, the reader's
   own templates, and "Empty the trash now."
 
-They go to All settings, which "Display" already gave backup and the finer
-choices about marks. **Delete in bulk is its last section, in red words**,
+They go to All settings, which "Display" already gave backup and (until
+Q464) the finer choices about marks. **Delete in bulk is its last section, in red words**,
 with today's four choices and what each takes: all notes, highlights, and
 bookmarks (with pinned footnotes and labels); all sheets (with the reader's
 templates); all collections; and Empty the trash now. Choosing rows still
