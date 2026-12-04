@@ -78,7 +78,12 @@ import { dateWords } from "./desk-text.js";
 /** How many of the most recent sheets and collections a group lists. */
 export const RECENT = 3;
 
-/** How long the sidebar waits after a change before it counts again (a sheet autosaves as it is typed in). */
+/**
+ * How long changes must be quiet before the sidebar counts a run of them
+ * again. The first change counts at once (Q477), so a note or a collection
+ * shows here with its own pane; the wait is for a run (a sheet autosaves as
+ * it is typed in), which counts once more when it stops.
+ */
 const DELAY_MS = 400;
 
 /** Newest change first, then by name and id: the order /collections lists them in (collection-list.js). */
@@ -481,9 +486,19 @@ export function createSidebar({ store = null, startTour = () => {}, onPlace = nu
     } catch (_) {}
     if (mine === seq) setNews(line);
   }
+  // A change counts at once, then holds the next count until changes have
+  // been quiet for DELAY_MS; any heard meanwhile count once then (Q477).
+  let missed = false;
   const later = () => {
+    if (timer) missed = true;
+    else refresh();
     clearTimeout(timer);
-    timer = setTimeout(refresh, DELAY_MS);
+    timer = setTimeout(() => {
+      timer = 0;
+      if (!missed) return;
+      missed = false;
+      refresh();
+    }, DELAY_MS);
   };
   const offs = [];
   if (store) {

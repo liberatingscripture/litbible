@@ -85,7 +85,9 @@ function fakeStore(records = RECORDS, meta = {}) {
     records,
     meta: { lastExport: new Date().toISOString(), ...meta },
     asked: null,
+    reads: 0,
     async all() {
+      this.reads++;
       return this.records.map((r) => ({ ...r }));
     },
     async getMeta(key) {
@@ -380,7 +382,7 @@ test("a count of none draws nothing: no number, no list, no “All”", async ()
   side.destroy();
 });
 
-test("a change to the notebook counts again a moment later, rebuilding a list only when it changed and keeping focus on its line", async () => {
+test("a change to the notebook counts again at once, and a run of them once more when it stops (Q477), rebuilding a list only when it changed and keeping focus on its line", async () => {
   resetDom("http://localhost/study/");
   const book = fakeStore();
   const live = createSidebar({ store: book });
@@ -394,25 +396,42 @@ test("a change to the notebook counts again a moment later, rebuilding a list on
   await settle(500);
   assert.ok(first.isConnected, "nothing was rebuilt");
 
-  // A sheet renamed, with focus on its line: the list is rebuilt, focus kept.
+  // A sheet renamed, with focus on its line: the list is rebuilt at once, focus kept.
   const lent = itemLinks(live, "sheets")[1];
   lent.focus();
-  book.records = book.records.map((r) => (r.id === "s4" ? { ...r, title: "Lent study, week 2" } : r));
-  book.tell();
-  assert.equal(itemLinks(live, "sheets")[1].textContent, "Lent study", "not at once: a sheet autosaves as it is typed in");
-  await settle(500);
+  const rename = (title) => {
+    book.records = book.records.map((r) => (r.id === "s4" ? { ...r, title } : r));
+    book.tell();
+  };
+  const before = book.reads;
+  rename("Lent study, week 2");
+  await settle(10);
   const now = itemLinks(live, "sheets");
-  assert.equal(now[1].textContent, "Lent study, week 2");
+  // One count's reads of the notebook (the foot line reads it too).
+  const one = book.reads - before;
+  assert.ok(one >= 1);
+  assert.equal(now[1].textContent, "Lent study, week 2", "the first change counts at once");
   assert.ok(!lent.isConnected);
   assert.ok(document.activeElement === now[1], "focus on the same line, drawn again");
 
-  // A new collection and a note gone: the counts follow.
+  // More saves while it waits (a sheet typed in): none counts until they
+  // stop, and then one does, the last word kept.
+  rename("Lent study, week 3");
+  await settle(10);
+  rename("Lent study, week 4");
+  await settle(10);
+  assert.equal(itemLinks(live, "sheets")[1].textContent, "Lent study, week 2", "not while the saves come");
+  await settle(500);
+  assert.equal(itemLinks(live, "sheets")[1].textContent, "Lent study, week 4");
+  assert.equal(book.reads - before, 2 * one, "three saves, two counts: one at once and one when they stopped");
+
+  // A new collection and a note gone: the counts follow at once.
   book.records = [
     ...book.records.filter((r) => r.id !== "n2"),
     { id: "c3", kind: "collection", name: "Psalms in the NT", created: at, modified: "2026-11-28T00:00:00.000Z" },
   ];
   book.tell();
-  await settle(500);
+  await settle(10);
   assert.equal(aside(live, "notebook").textContent, ", 3");
   assert.equal(aside(live, "collections").textContent, ", 3");
   assert.deepEqual(itemLinks(live, "collections").map((a) => a.textContent), ["Psalms in the NT", "Advent series", "Gifts of the Spirit", "All collections"]);
