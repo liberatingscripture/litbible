@@ -390,15 +390,18 @@ above; `SITE-FEATHERBOA.md`, "Nothing interrupts the reader").
   2. never on a link shared into scripture (`#v16`, a range `#v16-17`, a part
      anchor `#john-8-p9`, a Read View verse `#john-3-v16`);
   3. never on the pages BVJ named (2026-12-03; `SUPPRESSED_PATHS`):
-     `/whats-new`, `/support`, `/contact` and its thanks page, Study's pages
+     `/whats-new`, `/support`, `/contact` and `/app-support` with their
+     thanks pages, `/unsubscribe`, Study's pages
      (`/study`, `/study/help`, `/notebook`, `/sheets`, `/collections`; E73),
      All settings (`/settings`), and the account pages (`/account`,
      `/account/connect`, `/delete-account`), most of them opened mid-task.
      BVJ named the rest as yes: Home, `/read`, `/apps`, `/release-notes`,
      the glossary, articles, the podcast, `/about`, the commitments,
-     `/license`, the Collective's page, `/search`, `/privacy`, `/terms`, and
-     the colophon. `/apps`, `/privacy`, and `/terms` were on the no list
-     until then. A page neither list names follows the other rules;
+     `/license`, the Collective's page, `/search`, `/privacy`, `/terms`, the
+     colophon, and the 404 page (“It might help give the user some
+     direction”). `/apps`, `/privacy`, and `/terms` were on the no list
+     until then. A page neither list names (`/courses` today) follows the
+     other rules; a new page goes on one list or the other;
   4. **never over scripture**: a chapter or an intro, or Read View (owner,
      2026-09-28; BVJ again, 2026-12-03: “none of the pages for a scripture
      book”), and /study and a sheet's page (Featherboa, "Nothing

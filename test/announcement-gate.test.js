@@ -212,7 +212,7 @@ test("shouldAnnounce: never on a shared verse link", () => {
 });
 
 test("shouldAnnounce: never on the pages BVJ named (2026-12-03): What's new, Support, Contact, Study's, settings, and the account pages", () => {
-  for (const pathname of ["/whats-new", "/whats-new/", "/support", "/support/", "/contact", "/contact/", "/contact/thanks", "/contact/thanks/", "/delete-account", "/delete-account/", "/account", "/account/", "/account/connect", "/account/connect/", "/study", "/study/", "/study/help", "/study/help/", "/notebook", "/notebook/", "/sheets", "/sheets/", "/collections", "/collections/", "/settings", "/settings/"]) {
+  for (const pathname of ["/whats-new", "/whats-new/", "/support", "/support/", "/contact", "/contact/", "/contact/thanks", "/contact/thanks/", "/app-support", "/app-support/", "/app-support/thanks", "/app-support/thanks/", "/unsubscribe", "/unsubscribe/", "/delete-account", "/delete-account/", "/account", "/account/", "/account/connect", "/account/connect/", "/study", "/study/", "/study/help", "/study/help/", "/notebook", "/notebook/", "/sheets", "/sheets/", "/collections", "/collections/", "/settings", "/settings/"]) {
     page({ pathname });
     assert.equal(shouldAnnounce({ cookie: COOKIE }), false, pathname);
   }
@@ -221,7 +221,9 @@ test("shouldAnnounce: never on the pages BVJ named (2026-12-03): What's new, Sup
 });
 
 test("shouldAnnounce: from a visit's second page, on every page BVJ said yes to (2026-12-03)", () => {
-  for (const pathname of ["/", "/read/", "/apps/", "/release-notes/", "/glossary/", "/articles/", "/articles/what-is-the-lit/", "/found-in-translation-podcast/", "/about/", "/translation-commitments/", "/license/", "/liberating-scripture-collective/", "/search/", "/privacy/", "/terms/", "/colophon/"]) {
+  // The 404 page too, at whatever address it stands: “It might help give the
+  // user some direction.”
+  for (const pathname of ["/jhon-3/", "/404/", "/", "/read/", "/apps/", "/release-notes/", "/glossary/", "/articles/", "/articles/what-is-the-lit/", "/found-in-translation-podcast/", "/about/", "/translation-commitments/", "/license/", "/liberating-scripture-collective/", "/search/", "/privacy/", "/terms/", "/colophon/"]) {
     page({ pathname });
     assert.equal(shouldAnnounce({ cookie: COOKIE }), true, pathname);
   }
