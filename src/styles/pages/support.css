@@ -20,26 +20,11 @@
   margin-bottom: var(--space-8);
 }
 
+/* The top is the body's column, its words alone: the stock photo beside
+   them left (BVJ, 2026-12-03, Q472: “Remove support's stock photo”). */
 .support-hero__grid {
-  max-width: min(1200px, 100%);
-  margin-inline: auto;
-
-  display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
-  gap: var(--space-5);
-  align-items: center;
-}
-
-.support-hero__copy {
   max-width: calc(72 * var(--ch));
-}
-
-.support-hero__media img {
-  width: 100%;
-  height: auto;
-  display: block;
-  border-radius: var(--radius-float);
-  border: 1px solid var(--color-hairline);
+  margin-inline: auto;
 }
 
 /* =========================================================
@@ -65,6 +50,10 @@
   font-size: var(--size-text);
   line-height: var(--leading-text);
   margin: 0;
+}
+
+.lede + .lede {
+  margin-top: var(--space-4);
 }
 
 .fineprint {
@@ -242,12 +231,6 @@
 /* =========================================================
    Responsive
    ========================================================= */
-
-@media (max-width: 920px) {
-  .support-hero__grid {
-    grid-template-columns: 1fr;
-  }
-}
 
 @media (max-width: 820px) {
   .support-cards {

@@ -44,15 +44,6 @@
   color: var(--color-text);
 }
 
-/* App support's two pages; /contact and its thanks page have no emblem
-   (BVJ, 2026-12-03, Q470). */
-.contact-logo {
-  display: block;
-  width: min(260px, 60vw);
-  height: auto;
-  margin: var(--space-5) auto var(--space-6);
-}
-
 /* Form */
 .contact-form {
   width: min(720px, 100%);
