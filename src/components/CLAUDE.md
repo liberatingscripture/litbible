@@ -274,10 +274,10 @@ introduction on a phone has the phone's two bars instead
 ## Shared by Home and the Read page or the glossary
 
 - **`ChapterText.astro`** draws a chapter's verses as the Read page does
-  (`[slug].astro` and Home's John 1:1 to 5); its styles are scoped to it and
+  (`[slug].astro`); its styles are scoped to it and
   travel with the box when `read-on.js` moves it. `fixed` marks text on a
-  page that is not a chapter's (`data-static-text`; `src/pages/CLAUDE.md`,
-  "The front page"). The scripts that open a verse menu are the page's to
+  page that is not a chapter's (`data-static-text`), which no page draws
+  since Home's John 1:1 to 5 left it (Q460). The scripts that open a verse menu are the page's to
   import, never the component's.
 - **`GlossaryPair.astro` and `GlossaryGreek.astro`** draw an entry's word
   pair and Greek line for /glossary and Home, from the entry's own words
@@ -395,11 +395,13 @@ above; `SITE-FEATHERBOA.md`, "Nothing interrupts the reader").
      (`/account`, `/account/connect`, `/delete-account`), opened mid-task
      (E73; `SUPPRESSED_PATHS`);
   4. **never over scripture**: a chapter or an intro, or Read View (owner,
-     2026-09-28), /study and a sheet's page, and Home, whose first screen
-     holds John 1:1–5 (`data-home-passage`; Featherboa, "Nothing appears
-     over scripture unless the reader asked for it"). A reader who chose a
-     passage came to read it. An announcement can opt out with
-     `{ overScripture: true }`.
+     2026-09-28), and /study and a sheet's page (Featherboa, "Nothing
+     appears over scripture unless the reader asked for it"). A reader who
+     chose a passage came to read it. An announcement can opt out with
+     `{ overScripture: true }`;
+  5. **never on Home** (`HOME_PATH`): it counted as scripture from
+     Checkpoint A for its John 1:1–5, and kept its place when the passage
+     left (Q460), so nothing new opens over it until BVJ says otherwise.
   What belongs to one announcement stays in its component, passed to the gate
   as `skip` or kept in its own markup, so the slot never learns about apps.
   The app announcement adds one such rule (owner, 2026-09-28). Its dismissal

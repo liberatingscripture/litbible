@@ -23,18 +23,21 @@
 //   - never over scripture: a chapter or an intro, or Read View. A reader
 //     who chose a passage came to read it (audit F5). /study counts too,
 //     since its panes hold the text (STUDY-DESK.md, D9), and so does
-//     /sheets/, which shows a shared sheet's passages, and Home, whose
-//     first screen holds John 1:1–5 (Featherboa: "Nothing appears over
-//     scripture unless the reader asked for it"; Checkpoint A). An
+//     /sheets/, which shows a shared sheet's passages (Featherboa: "Nothing
+//     appears over scripture unless the reader asked for it"). An
 //     announcement can opt out with { overScripture: true }
+//   - never on Home. It counted as scripture from Checkpoint A, for its
+//     John 1:1–5; when the passage left (Q460) it kept its place here, so
+//     nothing new opens over it until BVJ says otherwise
 //
 // What is particular to one announcement (the app popover's shared dismissal
 // with the Android banner, say) is passed in as `skip`, so nothing about one
 // announcement is written into the slot itself.
 
 const SUPPRESSED_PATHS = /^\/(apps|privacy|terms|delete-account|account|account\/connect|study|study\/help|notebook|sheets|collections|settings)\/?$/;
+const HOME_PATH = /^\/(?:index\.html)?$/;
 const VERSE_LINK = /^#(?:v\d+(?:-\d+)?|[0-9a-z]+-\d+-[pv]\d+)$/;
-const SCRIPTURE_SURFACES = ".scripture-layout--scripture, .scripture-layout--intro, .rm-page, [data-desk-page], [data-sheet-page], [data-home-passage]";
+const SCRIPTURE_SURFACES = ".scripture-layout--scripture, .scripture-layout--intro, .rm-page, [data-desk-page], [data-sheet-page]";
 
 /** Counts this pageview and returns the session's total so far. */
 export function countPageview() {
@@ -73,7 +76,7 @@ export function shouldAnnounce({ cookie, overScripture = false, skip = null } = 
   if (cookie && hasCookie(cookie)) return false;
   if (pageviews < 2) return false;
   if (isVerseDeepLink()) return false;
-  if (SUPPRESSED_PATHS.test(location.pathname)) return false;
+  if (SUPPRESSED_PATHS.test(location.pathname) || HOME_PATH.test(location.pathname)) return false;
   if (!overScripture && isOverScripture()) return false;
   if (skip && skip()) return false;
   return true;

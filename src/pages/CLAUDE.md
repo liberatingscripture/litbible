@@ -97,114 +97,76 @@ Link hands the address to the app, so the page shows only when that fails.
 ## The front page (`index.astro`)
 
 Featherboa's Phase 7 (`SITE-FEATHERBOA.md`, "The front page"; FR-01 to
-FR-19; `test/home-front.test.js`), its opening as BVJ chose it from the
-mockups (Q162; BDR's E241 to E243). Top to bottom: BVJ's claim (the
-Headline size, which is its alone) and question (22 to 34px, with room
-above it and, from 820px, indented), both Fraunces 300 with the wonk; the
-name, the largest thing on the page (rule 5), with the wonk too (Q241);
-“A Bible that's *for* everyone” (“for” in italics and nothing else about it
-changed, E244); the buttons ("Read John 1," the page's one filled button; "Choose a passage ▾,"
-which opens the picker; "Continue: Romans 8" for a returning reader, with
-nothing to forget); the quiet "Latest change" line; John 1:1 to 5 with the
-"Conversation" note, as much room over it as over the name (64px, and 96
-from a 480px window; Q451); the
-letter; three pairs; two cards (three where Study runs); and four
-questions. No green band
-but a launch's: `LAUNCH_BAND` in the page's frontmatter takes its words
-and last day from `src/lib/launch.mjs` (none yet; `STUDY-DESK.md`, Phase
-6, "The announcement"), a build after its last day leaves it out, and an
-inline script removes it in a browser whose day has passed it (NX-31). **The words are BVJ's**: the claim, the letter, and the questions are as
-the old page had them. Rules:
+FR-20; `test/home-front.test.js`), its first screen as BVJ drew it from
+BDR's E258 to E260 and the mockups after them (2026-12-03, Q460), all of it
+centered. Top to bottom: BVJ's claim (four fifths of the Headline) and
+question (22 to 34px; on a phone 24 and 19), both Fraunces 500 with the
+wonk, on a gray band the window's width (the text at the strong tint,
+painted by a border image so the page doesn't widen); the name, the largest
+thing on the page (rule 4), its small parts Fraunces 400 with the wonk; “A
+Bible that's *for* everyone” at the size of “Introducing the,” in the
+name's ink, underlined by hand in LIT Green (two pen strokes, an SVG mask
+over the mark's color, so night follows; “for” in italics and nothing else
+about it changed, E244); the buttons at the kit's larger size ("Read John
+1," the page's one filled button; "Choose a passage ▾," which opens the
+picker; "Continue: Romans 8" for a returning reader, with nothing to
+forget), stacked at one width on a phone; the quiet "Latest change" line;
+a thin line in the text's ink, as wide as the letter; the letter; three
+pairs; two cards (three where Study runs); and four questions. **No
+scripture is on Home since Q460**: John 1:1 to 5 and its "Conversation"
+note, under the name from Checkpoint A (Q162, E245), left with
+`home-notes.js`; the announcement gate keeps Home free of its window by
+address instead (`src/components/CLAUDE.md`, "The announcement popover"). No
+green band but a launch's: `LAUNCH_BAND` in the page's frontmatter takes
+its words and last day from `src/lib/launch.mjs` (none yet;
+`STUDY-DESK.md`, Phase 6, "The announcement"), a build after its last day
+leaves it out, and an inline script removes it in a browser whose day has
+passed it (NX-31). **The words are BVJ's**: the claim, the letter, and the
+questions are as the old page had them. Rules:
 
-1. **John 1:1 to 5 is the Read page's own text, but Home is not a Read
-   page.** `ChapterText.astro` draws it (`fixed`, which adds
-   `data-static-text`), in `.home-passage`, which is never
-   `#read-on-data`, `article.chapter`, or `data-last-read-book`. Home
-   imports no reader script (no `chapter-tools`, `term-lens`, or
-   `read-on`), so opening it records no Continue reading, the verse
-   numbers open no menu, and a footnote letter is a link to the note on
-   `/john-1/` (beside the text it shows the note in the card instead: rule
-   2). Study takes Home for no chapter's page (its tools key on
-   `article.chapter`); the one thing that looked for any
-   `.chapter-paragraphs`, the Display tray's "Your marks" switch
-   (`desk/note-settings.js`), skips `[data-static-text]`. It is still
-   scripture for the announcement gate: `data-home-passage` keeps the apps
-   launch window off Home (`announcement-gate.js`, "never over scripture").
-2. **Every note the passage's letters name is drawn open as the Read page
-   opens a footnote in its margin**, John 1:1's footnote a
-   (“Conversation”) showing and the rest `hidden`, but by Home's own markup
-   (`.home-fn` in `.home-notes`), not `margin-footnote.js`: the float's
-   surface, edge, corners, and shadow, 296 wide, the card's header (the
-   letter in its box, “Conversation,” and “John 1:1,” the word and verse
-   read from the passage at build by `src/lib/footnote-head.mjs`, the rule
-   the card's `wordBefore` uses; E234), the whole note with its
-   references linked (`linkRefs`, as the Read page links a note's), and
-   "In the footnotes →" to its note (`/john-1/#fn-a`). It has no × or grip,
-   since it never closes. **Where the card stands beside the text, a letter
-   shows its own note in it** (E245; BVJ, 2026-12-01;
-   `src/scripts/home-notes.js`, the page's only script for the text, which
-   goes by where the two are drawn): focus goes to the note, Escape there
-   back to the letter. Under the text, without the script, or on a click
-   that asks for a new tab, the letter is its link. A note's words scroll
-   inside it (a focusable region), fading where they are cut off
-   (`src/styles/CLAUDE.md`, "What is cut off fades"): beside the text a note is as tall as its
-   words and never taller than the text (`contain: size` on `.home-notes`),
-   staying in sight while it is shorter, and under it about 12 lines, as
-   wide as the text. **The passage and its note are under the name at the
-   page's full width, side by side** (Q162; BVJ's caveat on E245: the pair
-   moves together) wherever that width holds 45 characters, the gap, and
-   the note, and the note goes under the text only where it holds less. So
-   no window width decides it; the reader's face and size do too. The
-   passage is a size container at the text's size, so three `@container`
-   rules, one per face, ask its width in the text's em: 45 times the face's
-   `--char` plus 320px (test/home-front.test.js holds them to
-   `tokens.css`). At Medium the note is beside the text from a window of
-   about 780px. The words are the translation's, never Home's.
-3. **The pairs are the glossary's component** (`GlossaryPair.astro`,
+1. **Home is not a Read page.** It imports no reader script (no
+   `chapter-tools`, `term-lens`, or `read-on`) and no script of its own but
+   the launch band's, so opening it records no Continue reading.
+2. **The pairs are the glossary's component** (`GlossaryPair.astro`,
    `GlossaryGreek.astro`, `glossary-pair.css`), each opening its entry
    (`/glossary/#faith-trust`). The pair's styles live once, there, but that
-   Home's always stack, "Traditionally" over "In the LIT" (E248). **The
-   letter's first line is Home's one flourish** (`SITE-FEATHERBOA.md`, "The
-   dares," viii: one textual gesture on a page that is neither scripture nor
-   legal), and its last four are Fraunces 300 at 26px (E247); an italic word
-   such as “for” is emphasis, an `<em>` with no rule of its own.
-4. **The cards are the apps, Study, and the podcast, in that order** (E250),
+   Home's always stack, "Traditionally" over "In the LIT" (E248), and that
+   each pair's words, and "Read the glossary," start where a card's words
+   do (24px inside a 1px edge, the pair's unseen, and the cards' 24px
+   between columns; Q460). **The letter's first line is Home's one
+   flourish** (`SITE-FEATHERBOA.md`, "The dares," viii: one textual gesture
+   on a page that is neither scripture nor legal), and its last four are
+   Fraunces 300 at 26px (E247); an italic word such as “for” is emphasis,
+   an `<em>` with no rule of its own.
+3. **The cards are the apps, Study, and the podcast, in that order** (E250),
    each title a question (E249), **drawn as the site's other cards are**, a
    hairline on the page's own color (BVJ, Q395: “Forget all the colors. The
    site convention is that color means something and is not purely for
-   decoration”; /apps' colors stand for the liturgical seasons). "Ways to
-   read" left at Checkpoint A (BVJ, Q162). The Study card is `display: none`
-   unless `html[data-desk="on"]`; its "Take the tour" appears from
+   decoration”; /apps' colors stand for the liturgical seasons). That rule
+   is why the claim's band is gray: green there would say "press," and
+   Sunshine "the reader's own" (Q460). "Ways to read" left at Checkpoint A
+   (BVJ, Q162). The Study card is `display: none` unless
+   `html[data-desk="on"]`; its "Take the tour" appears from
    `src/scripts/tour-offer.js`, which loads the Notebook panel's rule
    (`startHereShown`) by a dynamic import, only where Study runs. The
    header loads it on every page, and it shows the header's Study menu's
    "Take the tour" by the same rule (NX-22, Q26).
-5. **The name is one sentence in three parts** (`.home-name__first`,
+4. **The name is one sentence in three parts** (`.home-name__first`,
    `__lit`, and `__last`, their spaces kept, so it is read and copied
-   whole), light above and below and heavy between. **The large part
-   follows the column's width** (`cqi`; `.home-first` is the container):
-   in a window wider than 600px two lines, “Liberation & Inclusion” taking
-   the full line and “Translation” wrapping under it, and three at 600 and
-   narrower (BVJ, 2026-12-02, Q451; one line from 900px until then), each
-   breaking where its words wrap (“&” is joined to “Inclusion”), so
-   nothing may balance it. The sizes are BVJ's, so they
-   are held in `--home-size` on their own rules, and
-   `featherboa-sizes` names them (`HOME_RULE`). A larger text size doesn't
-   grow the two lines, or the first would no longer fit; the name stays
-   larger than the claim. On a phone titles don't grow (`--heading-scale`).
-   **From 900px the buttons and
-   the Latest change line stand at the right**, level with the name's last
-   part and the line under it: the `h1` is a subgrid of
-   `.home-first__way`'s rows, so the two share a row and can't run into
-   each other in any face or size, and where the buttons don't fit one
-   row they wrap inside it (Continue reading's, near 900px). They follow
-   the name in the page, which is the order they are read in and, under
-   900px, the order they stand in. In OpenDyslexic they stay under the
-   name until the column is 65em wide, the large part takes three lines
-   under 900px and at the larger text sizes, never growing past what holds
-   “& Inclusion” whole (12.2cqi), and no word is broken.
-   Check a change at every width from 280 to 1920 in every face and
-   size, with a Continue reading record and without.
+   whole), Regular above and below and heavy between. **The large part is
+   three lines in the markup**, “Liberation,” “& Inclusion,” and
+   “Translation” (`.home-name__line`, each kept whole, the spaces between
+   them kept), **and follows the column's width** (`cqi`; `.home-first` is
+   the container): on a phone “& Inclusion” fills the column (17.2cqi), and
+   from 480px two thirds of it (11.75cqi), where a larger text size
+   doesn't grow it (Q460; until then two lines wider than 600px, Q451).
+   The sizes are BVJ's, so they are held in `--home-size` on their own
+   rules, and `featherboa-sizes` names them (`HOME_RULE`), the claim's and
+   the line under the name's too. On a phone titles don't grow
+   (`--heading-scale`). In OpenDyslexic the large part is 12.2cqi on a
+   phone and 8.35cqi from 480px, and no word is broken. Check a change at
+   every width from 280 to 1920 in every face and size, by day and night,
+   with a Continue reading record and without.
 
 ## The license page (`license.astro`)
 

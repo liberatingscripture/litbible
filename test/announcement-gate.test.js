@@ -111,19 +111,29 @@ test("isVerseDeepLink reads location.hash by default", () => {
 
 /* ── isOverScripture ───────────────────────────────────────────────────── */
 
-test("isOverScripture asks for a chapter or intro, Read View, Study's page, a sheet's page, and Home's passage", () => {
+test("isOverScripture asks for a chapter or intro, Read View, Study's page, and a sheet's page", () => {
   let asked = "";
   const root = { querySelector: (sel) => ((asked = sel), null) };
   assert.equal(isOverScripture(root), false);
-  for (const cls of [".scripture-layout--scripture", ".scripture-layout--intro", ".rm-page", "[data-desk-page]", "[data-sheet-page]", "[data-home-passage]"]) {
+  for (const cls of [".scripture-layout--scripture", ".scripture-layout--intro", ".rm-page", "[data-desk-page]", "[data-sheet-page]"]) {
     assert.ok(asked.includes(cls), cls);
   }
   assert.equal(isOverScripture({ querySelector: () => ({}) }), true);
 });
 
-test("Home's passage carries the mark the gate asks for (John 1:1–5 on its first screen)", () => {
+test("shouldAnnounce: never on Home, which held John 1:1–5 until Q460 and keeps its place", () => {
+  for (const pathname of ["/", "/index.html"]) {
+    page({ pathname });
+    assert.equal(shouldAnnounce({ cookie: COOKIE }), false, pathname);
+  }
+  page({ pathname: "/about/" });
+  assert.equal(shouldAnnounce({ cookie: COOKIE }), true);
+});
+
+test("Home holds no scripture since its John 1:1–5 left (Q460), so it carries no mark", () => {
   const home = readFileSync(new URL("../src/pages/index.astro", import.meta.url), "utf8");
-  assert.match(home, /<div class="home-passage" data-home-passage>/);
+  assert.doesNotMatch(home, /data-home-passage|<ChapterText /);
+  assert.doesNotMatch(isOverScripture.toString() + readFileSync(new URL("../src/scripts/announcement-gate.js", import.meta.url), "utf8"), /\[data-home-passage\]/);
 });
 
 /* ── isAppPlatform ─────────────────────────────────────────────────────── */

@@ -201,7 +201,7 @@ const scrolled = async (el, to, name = "scrollTop") => {
 const more = (el) => [el.getAttribute("data-more"), el.style.getPropertyValue("--more")];
 
 test("a box that is cut off says so, says less as its end nears, and is plain at the end", async () => {
-  const note = box("home-fn__body", { view: 100, holds: 400 });
+  const note = box("lit-window__body", { view: 100, holds: 400 });
   await put(note);
   assert.deepEqual(more(note.el), ["box", "96px"], "a long way is written once");
   await scrolled(note.el, 150);

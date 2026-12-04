@@ -39,11 +39,11 @@ const NOT_TEXT = new Map([
   [".support-band__brand-text span:last-child", "calc(var(--brand-size) * 0.29)"],
 ]);
 
-/** Home's question, the three parts of its name (Q162), and the letter's last
- *  four lines (E247) are the sizes BVJ chose from the mockups, each held in
- *  --home-size (home.css; its numbers are test/home-front.test.js's). The
- *  claim is the Headline. */
-const HOME_RULE = /^(?:(?:html\[data-font="dyslexic"\] )?\.home-(?:question|name|name__lit)|\.home-letter__line, \.home-letter__body)$/;
+/** Home's claim (four fifths of the Headline) and question, the three parts
+ *  of its name (Q162), the line under it (Q460), and the letter's last four
+ *  lines (E247) are the sizes BVJ chose from the mockups, each held in
+ *  --home-size (home.css; its numbers are test/home-front.test.js's). */
+const HOME_RULE = /^(?:(?:html\[data-font="dyslexic"\] )?\.home-(?:claim|question|name|name__lit|for)|\.home-letter__line, \.home-letter__body)$/;
 const HOME_SIZE = /^(?:calc\(var\(--home-size\) \* var\(--heading-scale, 1\)\)|min\(calc\(var\(--home-size\) \* var\(--heading-scale, 1\)\), [0-9.]+cqi\))$/;
 
 const TOKEN = String.raw`var\(--size-(?:headline|title|heading|subhead|scripture|text|margin|label|small-label|verse-number)\)`;
