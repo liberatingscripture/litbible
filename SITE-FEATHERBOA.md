@@ -3321,8 +3321,11 @@ section above, this one holds.
   where it was a window tall (BVJ: “a lot of extra space above ‘Who we
   are’”).
 - **/contact has no emblem** (BVJ, 2026-12-03: “Remove the logo from the
-  /contact page”; Q470), nor its thanks page. App support's two pages keep
-  theirs.
+  /contact page”; Q470), nor its thanks page, nor App support's two pages
+  (BVJ: “Scrap the logo from the app support form page too”).
+- **/support has no photo** (BVJ, 2026-12-03: “Remove support's stock
+  photo”; Q472): its top is its words alone, in the body's column. The
+  photo, never traced to a source, left the site.
 - **/apps keeps its own look and faces** inside the new header and footer,
   since its stylesheet is the LSC site's too. Superseded at Checkpoint A:
   /apps gets the same overhaul (“Decided at Checkpoint A”).

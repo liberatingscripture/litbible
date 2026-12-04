@@ -6561,9 +6561,10 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   24. Recommendation: as built.
 - **Q470. /contact's emblem** (BP-07). BVJ, 2026-12-03: “Remove the logo
   from the /contact page.” Built (124de1df): /contact has none, nor its
-  thanks page, which ends the same form. Claude's call: App support's two
-  pages, drawn the same way, keep theirs, since BVJ named /contact. Other
-  choice: those two lose it too. Cost: a line each.
+  thanks page, which ends the same form. App support's two pages, drawn the
+  same way, kept theirs until BVJ: “Scrap the logo from the app support
+  form page too.” Built (8b860d75): none of the four has it. Cost: none
+  left.
 - **Q471. /apps' links to the site's own pages** (AP-39; `apps.astro`,
   `SameSiteLinks.astro`, `src/lib/same-site-links.mjs`). BVJ, 2026-12-03:
   “The app support contact link on the /apps page took me to the live site
@@ -6582,7 +6583,10 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   since its terms can't be shown and the page reads whole without it; keep
   the articles', each its article's and the picture a shared link shows,
   but trace the nine untraced ones and replace any that can't be traced.
-  **Open** (BVJ's).
+  BVJ: “Remove support's stock photo.” Built (8b860d75): /support's top
+  is its words alone, in the body's column, and the photo left the site and
+  `IMAGE-CREDITS.md`. The articles' pictures, and tracing them, are still
+  **open** (BVJ's).
 
 ## Questions answered before the run
 
@@ -6911,7 +6915,9 @@ with its last commit when done; never delete a line.
   row, and its top is as tall as what it holds (Q468); the footer's last
   line stands 32px under the rest (Q469); /contact has no emblem (Q470); and
   /apps' links to the site's own pages keep to a preview (Q471), 124de1df
-  (BVJ, 2026-12-03). Its record in 00bc9ea8 and after; queue Q419 to Q472
+  (BVJ, 2026-12-03). App support's two pages have no emblem either (Q470),
+  and /support has no stock photo (Q472), 8b860d75. Its record in 00bc9ea8
+  and after; queue Q419 to Q472
 
 **Baselines** (Phase 0), from a build of `main` at `18166ff7`, gzip at
 level 9, a page counting its HTML, its stylesheets, and the scripts it loads
