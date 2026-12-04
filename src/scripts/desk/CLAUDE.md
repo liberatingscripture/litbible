@@ -1365,8 +1365,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      untouched (format principle 6) and reads as a note on its letter's
      verse. Don't bring the feature back piecemeal.
      Three things to know:
-     - **Pin shows its state, not the press to come** (E67): one thumbtack,
-       outlined, then filled and tinted green while pinned, always named "Pin
+     - **Pin shows its state, not the press to come** (E67): one thumbtack
+       (Lucide's `pin`, Q474), outlined, then filled and tinted green while pinned, always named "Pin
        footnote a" with `aria-pressed`; its tooltip says what a press does
        ("Unpin footnote a"; Q438, BVJ 2026-12-02). The thumbtack means pinning
        and nothing else. **Glyph controls carry the shared tooltip**

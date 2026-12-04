@@ -47,7 +47,7 @@ import { readOnPrefix } from "../../lib/read-on.mjs";
 import { recordReference, MOVE_KIND, NO_CHAPTER_KINDS } from "../../lib/desk-store-core.mjs";
 import { flagButton, noticesFor, openNotice } from "./change-notice.js";
 import { busy, isBusy } from "./focus-keep.js";
-import { THUMBTACK_INNER } from "./glyphs.js";
+import { icon } from "../../lib/icons.mjs";
 import { footnotePills, initFootnotePills } from "./footnote-pills.js";
 import { undoEntry } from "./history.js";
 import { chapterFootnoteList, pageChapter } from "./page.js";
@@ -187,13 +187,12 @@ async function toggle(id, label, where) {
 
 /* ── The button ──────────────────────────────────────────────────── */
 
-// A thumbtack in the text's own color (currentColor), so it follows the theme
-// and forced colors. One glyph for both states (E67): the stylesheet fills it
-// and tints the pill while `aria-pressed` is true, as it always is on a
-// pinned footnote's row in the Notebook tab, where a press unpins (tab-mine.js, E236).
-export const ICON_PIN = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
-  stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-  ${THUMBTACK_INNER}</svg>`;
+// A thumbtack, Lucide's pin (BVJ, 2026-12-04, Q474), in the text's own color
+// (currentColor), so it follows the theme and forced colors. One glyph for
+// both states (E67): the stylesheet fills it and tints the pill while
+// `aria-pressed` is true, as it always is on a pinned footnote's row in the
+// Notebook tab, where a press unpins (tab-mine.js, E236).
+export const ICON_PIN = icon("pin", { size: 14 });
 
 /** Set a button's state and tooltip from whether its footnote is pinned. */
 function paint(button) {

@@ -77,7 +77,7 @@ test("GLYPH_WIDTH matches the thumbtack pill desk.css and the kit draw", () => {
   assert.ok(Number.isFinite(pad), "side padding, a step or px");
   assert.ok(namesOf(kit, "tinted").includes(".desk-pin"), "Pin is the kit's tinted chip");
   const border = /:is\(\.kit-btn--tinted,[^{]*\{[^}]*border: (\d+)px solid/.exec(kit);
-  const glyph = /ICON_PIN = `<svg[^>]*\swidth="(\d+)"/.exec(
+  const glyph = /ICON_PIN = icon\("pin", \{ size: (\d+) \}\)/.exec(
     readFileSync(new URL("../src/scripts/desk/pins.js", import.meta.url), "utf8"),
   );
   assert.ok(border && glyph, "the border and the glyph's width");

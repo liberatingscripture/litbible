@@ -11,7 +11,7 @@
 // Both .astro files (src/components/Icon.astro) and client scripts import
 // this module.
 //
-// Lucide's drawing behind each name: read book-open, notebook notebook, sheet file-text, collection library, tag tag, highlight highlighter, note sticky-note, bookmark bookmark, copy copy, share share, print printer, new plus, search search, close x, back chevron-left, more ellipsis, forward chevron-right, down chevron-down, up chevron-up, trash trash-2, check check, menu menu, link link, image image, new-tab external-link, help circle-help, arrow-up arrow-up, arrow-down arrow-down, grip grip-vertical, lead circle-check, lead-off circle, sidebar-fold panel-left-close, sidebar-open panel-left-open, full-screen maximize, full-screen-exit minimize, panes-1 rectangle-horizontal, panes-2 columns-2, panes-3 columns-3.
+// Lucide's drawing behind each name: read book-open, notebook notebook, sheet file-text, collection library, tag tag, highlight highlighter, note sticky-note, bookmark bookmark, copy copy, share share, print printer, new plus, search search, close x, back chevron-left, more ellipsis, forward chevron-right, down chevron-down, up chevron-up, trash trash-2, check check, menu menu, link link, image image, new-tab external-link, help circle-help, arrow-up arrow-up, arrow-down arrow-down, grip grip-vertical, lead circle-check, lead-off circle, sidebar-fold panel-left-close, sidebar-open panel-left-open, full-screen maximize, full-screen-exit minimize, panes-1 rectangle-horizontal, panes-2 columns-2, panes-3 columns-3, pin pin.
 
 /** The drawing inside each icon's 24-pixel box, by name. */
 export const ICONS = Object.freeze({
@@ -53,6 +53,7 @@ export const ICONS = Object.freeze({
   "panes-1": "<rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\"/>",
   "panes-2": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M12 3v18\"/>",
   "panes-3": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/><path d=\"M15 3v18\"/>",
+  "pin": "<path d=\"M12 17v5\"/><path d=\"M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z\"/>",
 });
 
 /** The six icons that may stand alone on a control ("Icons"), the sixth in two drawings. */

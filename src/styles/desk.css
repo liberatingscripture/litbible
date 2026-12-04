@@ -2286,10 +2286,18 @@ html:has(.desk-gutter--dragging, .desk-panel__edge--dragging) {
   flex: none;
 }
 
+/* The thumbtack, Lucide's pin (Q474), keeps its 14px, which the Pin's width
+   is counted from (`GLYPH_WIDTH`, desk-footnote-pills.mjs), where the kit's
+   rule for an icon in a control would give it its word's size. */
+.desk-pin > .icon {
+  width: 14px;
+  height: 14px;
+}
+
 /* It shows its state, not the press to come (E67): the thumbtack outlined
    while the footnote isn't pinned and filled once it is, with the flat
    toggles' on look (sunk, the text green's edge and words). */
-.desk-pin[aria-pressed="true"] .desk-pin__head {
+.desk-pin[aria-pressed="true"] svg {
   fill: currentColor;
 }
 
