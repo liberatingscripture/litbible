@@ -2108,7 +2108,7 @@ and what follows holds for the panes, which are now the Scripture place.
   release it there, it adds that pane”; “Yes, build it”). Let go there, the
   tab is in a pane of its own at the right and the count is one more, as
   More's “New pane at the right” puts it. Not at three panes, nor where the
-  window has no room for another. (Q460)
+  window has no room for another. (Q461)
 - **Changing the count keeps everything.** Going down a pane moves its
   tabs into the last pane still open; a new pane opens empty, showing
   the list.
@@ -2217,7 +2217,7 @@ already built”):
   count replaces both.
 - **Dragging a pane onto another's edge to split it.** Dropping a tab on a
   pane moves it there. (One edge came back: a tab let go at the panes' right
-  edge adds a pane there, Q460.)
+  edge adds a pane there, Q461.)
 - **"My default."** The page reopens as the reader left it.
 
 No saved data needs moving, since the preview has one user (BVJ). A saved

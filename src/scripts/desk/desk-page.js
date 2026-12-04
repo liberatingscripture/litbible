@@ -70,7 +70,7 @@
 //   else (Q457); onto another pane, at its row's end or between its tabs, it
 //   moves there (pane-move.js), and the pane it lands in becomes the working
 //   one. At the panes' right edge a new pane peeks in, and let go there the
-//   tab is in a pane of its own (Q460), as More's "New pane at the right" puts it.
+//   tab is in a pane of its own (Q461), as More's "New pane at the right" puts it.
 // - **The lines between the panes** drag, step, and reset (pane-lines.js over
 //   `wireLine`, E189), and each count keeps its own widths.
 // - **Opening a thing** (a passage from Search or Notes, a Greek word, `/`)
@@ -238,7 +238,7 @@ const OFFER_NAMES = { sheet: "Sheet…", collection: "Collection…" };
 
 const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1);
 
-/** More's "Move this tab to" a new pane at the right (Q460), among Left, Middle, and Right. */
+/** More's "Move this tab to" a new pane at the right (Q461), among Left, Middle, and Right. */
 const NEW_PANE = "new";
 
 function readKey() {
@@ -511,7 +511,7 @@ async function start() {
   const held = el("div", "desk-ws__held");
   held.hidden = true;
   held.setAttribute("aria-hidden", "true");
-  // At the panes' right edge, the new pane a dragged tab can be let go in (Q460).
+  // At the panes' right edge, the new pane a dragged tab can be let go in (Q461).
   const peek = el("div", "desk-ws__peek");
   peek.hidden = true;
   // Beside the pointer while a dragged tab is over nothing it could land on
@@ -1341,14 +1341,14 @@ async function start() {
   }
 
   /**
-   * Whether tab `id` can go to a new pane at the right (Q460): only where every
+   * Whether tab `id` can go to a new pane at the right (Q461): only where every
    * pane of the count is drawn, so the new one is the next drawn.
    */
   function canAdd(id) {
     return drawn.panes.length === cur()?.count && canMoveToNewPane(state, here(), id, available());
   }
 
-  /** Tab `id` to a new pane at the right (Q460), its tab focused there; whether it moved. */
+  /** Tab `id` to a new pane at the right (Q461), its tab focused there; whether it moved. */
   function toNewPane(id) {
     const next = canAdd(id) ? moveToNewPane(state, here(), id, { available: available() }) : state;
     if (next === state) return false;
@@ -1357,7 +1357,7 @@ async function start() {
     return true;
   }
 
-  /** "Move this tab to" Left, Middle, or Right (SD-32): to the end of that pane's row; or a new pane at the right (Q460). */
+  /** "Move this tab to" Left, Middle, or Right (SD-32): to the end of that pane's row; or a new pane at the right (Q461). */
   function moveIt(id, name) {
     if (name === NEW_PANE) {
       const tab = findTab(cur(), id)?.tab;

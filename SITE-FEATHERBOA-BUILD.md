@@ -6409,7 +6409,7 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   save for the first two. Recommendation: the tab itself. **Answered** (BVJ,
   2026-12-03, offered the tab as built, the tab with the others sliding apart,
   and the folder): “The tab itself.” As built, then, with the line.
-- **Q460. A new pane at the right edge for a dragged tab** (SD-32, SD-33;
+- **Q461. A new pane at the right edge for a dragged tab** (SD-32, SD-33;
   `pane-move.js`, `desk-study.mjs`, `study-tabs.js`, `desk-panes.css`). BVJ,
   2026-12-03: “Would it work to have it so that if I drag it to the far right
   side of the screen while there are 1 or 2 panes, it would have another pane

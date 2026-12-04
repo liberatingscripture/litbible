@@ -325,7 +325,7 @@ test("a tab that can't follow has no switch, and a lone pane has nowhere to move
   p.openMore();
   assert.deepEqual([...menu("More").querySelectorAll('[data-key^="move-"]')].map((b) => b.getAttribute("aria-label")), ["Move this tab to the middle pane", "Move this tab to the right pane"]);
   p.closeMenus();
-  // A new pane at the right says its own name (Q460).
+  // A new pane at the right says its own name (Q461).
   p.update({ moves: [{ name: "new", label: "New pane at the right", said: "Move this tab to a new pane at the right" }] });
   p.openMore();
   const fresh = line(menu("More"), "move-new");

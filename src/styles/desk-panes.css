@@ -411,7 +411,7 @@ html.desk-ws--resizing * {
   user-select: none;
 }
 
-/* ---------- Moving a tab (SD-32, SD-61, Q457, Q460; pane-move.js) ----------
+/* ---------- Moving a tab (SD-32, SD-61, Q457, Q461; pane-move.js) ----------
    Over a row of tabs a line stands between the two the tab would land
    between, with a foot and a head, so its shape says it is a place and not
    an edge of a tab. Over the rest of another pane the box covers the pane a
@@ -435,7 +435,7 @@ html.desk-ws--moving * {
 }
 
 /* At the panes' right edge, the new pane a tab can be let go in (pane-move.js;
-   Q460): a strip over the panes' right end, opaque so they don't show through,
+   Q461): a strip over the panes' right end, opaque so they don't show through,
    its face sliding in from the edge. The strip clips the face, since anything
    past the panes' edge, a slide included, would make them scroll. */
 .desk-ws__peek {

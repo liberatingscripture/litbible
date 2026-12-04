@@ -325,7 +325,7 @@ test("tabs move between panes, within one, and by name (SD-32)", () => {
   assert.deepEqual(moveTargets(freshState(), NOTEBOOK, "t1"), [], "one row of tabs beside the Notebook: nowhere to move");
 });
 
-test("a tab let go at the right edge gets a pane of its own there (Q460)", () => {
+test("a tab let go at the right edge gets a pane of its own there (Q461)", () => {
   let s = freshState();
   const lit = s.scripture.panes[0].tabs[0].id;
   const [mine, foot] = s.scripture.panes[1].tabs.map((t) => t.id);

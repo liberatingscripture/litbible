@@ -949,7 +949,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        (`on.more`), "Follow reading" and Close. A tab drags, itself in hand
        (`pane-move.js`), onto another pane, to its end, among a row's tabs,
        its own row's too (`dropTab`), or to the panes' right edge for a new
-       pane (`moveToNewPane`, Q460). **In its own
+       pane (`moveToNewPane`, Q461). **In its own
        row only the order changes** (`reorderTab`); "N more" counts as after
        the tabs that show. The lines are `pane-lines.js` over `wireLine`
        (rule 4). A tab's body is drawn when it first

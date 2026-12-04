@@ -805,7 +805,7 @@ export function moveTargets(state, ref, tabId) {
 }
 
 /**
- * Whether a tab can go to a new pane at the right (BVJ, 2026-12-03; Q460):
+ * Whether a tab can go to a new pane at the right (BVJ, 2026-12-03; Q461):
  * only in Scripture, under MAX_PANES, where `available` (the room the panes
  * share, as `setCount` takes it) holds one more, and never for the only tab
  * of the last pane, which would leave the same tabs with an empty pane where
@@ -821,7 +821,7 @@ export function canMoveToNewPane(state, ref, tabId, available = null) {
 }
 
 /**
- * A tab moved to a new pane at the right (Q460): the count goes up by one, as
+ * A tab moved to a new pane at the right (Q461): the count goes up by one, as
  * "Panes 1 2 3" would put it, and the tab moves there as `moveTab` moves it,
  * open, its pane the working one. Where `canMoveToNewPane` says no, the state
  * comes back unchanged.

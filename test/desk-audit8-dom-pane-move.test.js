@@ -3,7 +3,7 @@
 // SD-32, SD-61; along its row, Q457). The rules (moveTab, dropTab) are
 // desk-study.test.js's and desk-study-drawing.test.js's; these hold the drag
 // to them: the line between two tabs, the drop box, the label over nothing,
-// the tab in the pointer's hand (Q459), the new pane at the right edge (Q460),
+// the tab in the pointer's hand (Q459), the new pane at the right edge (Q461),
 // Escape, a click that is not a drag, and what a drop asks for.
 //
 // happy-dom lays nothing out, so each pane, row, and tab is handed its box.
@@ -20,7 +20,7 @@ const box = (left, top, width, height) => () => ({ left, top, width, height, rig
  * Two panes, 0 to 600 and 606 to 1000. The left one's row holds t1, t2 (the
  * one dragged), and t3, 100px each from 10, 4px apart, then t4 folded away;
  * the right one's holds t5 and t6, from 616. `one` leaves out the right pane.
- * `adds`: the page can add a pane at the right (Q460), and says it did unless
+ * `adds`: the page can add a pane at the right (Q461), and says it did unless
  * `refuses`; the panes then show 1000 by 600.
  */
 function page({ one = false, adds = false, refuses = false } = {}) {
@@ -162,7 +162,7 @@ test("over another pane the box's words are by the tab in hand, inside the box, 
   }
 });
 
-test("at the panes' right edge a new pane peeks in, and a tab let go there is in a pane of its own (Q460)", () => {
+test("at the panes' right edge a new pane peeks in, and a tab let go there is in a pane of its own (Q461)", () => {
   const { rows, paneEls, peek, marks, moved, added, said, press } = page({ adds: true });
   const drag = press();
   drag.to(950, 300, paneEls[1]);
@@ -187,7 +187,7 @@ test("at the panes' right edge a new pane peeks in, and a tab let go there is in
   assert.deepEqual(marks(), []);
 });
 
-test("where no pane can be added the edge is like anywhere else, above or below the panes isn't the edge, and a refused drop says so (Q460)", () => {
+test("where no pane can be added the edge is like anywhere else, above or below the panes isn't the edge, and a refused drop says so (Q461)", () => {
   {
     const { paneEls, peek, marks, press } = page();
     Object.defineProperty(paneEls[0].parentElement, "clientWidth", { configurable: true, value: 1000 });

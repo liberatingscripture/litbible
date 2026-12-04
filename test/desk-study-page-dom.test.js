@@ -426,7 +426,7 @@ test("a tab dragged between another pane's tabs lands there, open, that pane the
   assert.deepEqual([openTabs(), working()], [[null, "Matthew 1"], 1]);
 });
 
-test("a tab let go at the panes' right edge is in a new pane there, as More's “New pane at the right” puts it, while the room holds one (Q460)", async () => {
+test("a tab let go at the panes' right edge is in a new pane there, as More's “New pane at the right” puts it, while the room holds one (Q461)", async () => {
   await boot();
   const panesBox = document.querySelector(".desk-ws__panes");
   Object.defineProperty(panesBox, "clientHeight", { configurable: true, value: 600 });
