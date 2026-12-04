@@ -6626,14 +6626,17 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   the Sheets' 8) walked on the built site, every card finding its target and
   every name it quotes on the screen; Study's “Your panes” now says a tab
   dragged to the right edge gets a new pane, up to three (Q461). The help
-  page read against the code, and eight places mended: the Footnotes tab
+  page read against the code, and nine places mended: the Footnotes tab
   lists each footnote in full with its verse and its Pin at the right end of
   its letter's line (Q463; it offered a note, which a footnote has not had
   since E79); a label's chip opens its menu (E255), where it said a press
   acted; the names as the screens draw them (“Import sheet file,” “Download
   full backup,” “This selection,” “Wider text” and “Narrower text”); the
-  Notebook's menu always has “Take the tour”; and the search box looks in
-  the Notebook on a computer, not “with Study on.” Claude's calls: the
+  Notebook's menu always has “Take the tour”; the search box looks in
+  the Notebook on a computer, not “with Study on”; and the Greek's
+  apparatus compares five editions, the Greek text behind the NIV the
+  fifth (`tab-greek.js`'s `EDITIONS`; found as the testers' checklist was
+  walked, 2cc63606). Claude's calls: the
   accounts' sections stay on the page as they were, marked as being tested,
   since accounts open by their own change; nothing was added for what the
   page already covers in other words. Cost: none left.
