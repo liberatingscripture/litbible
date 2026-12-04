@@ -102,23 +102,28 @@ updates:
       # The test runtime and the deploy CLI as ONE unit. Listed first on
       # purpose: a dependency joins the first group it matches.
       #
-      # @cloudflare/vitest-plugin depends on wrangler (and an alpha miniflare)
-      # at EXACT versions, and the two release in lockstep: each of the ten
-      # plugin releases 1.2.3 -> 1.3.3 pins the wrangler published 3.7 to 8.7
-      # minutes before it. So:
+      # @cloudflare/vitest-plugin and wrangler each depend on miniflare at an
+      # EXACT version, and the two release in lockstep, each plugin release
+      # pinning the miniflare of the wrangler published minutes before it.
+      # (Until plugin 1.9.0, 2026-11, the plugin pinned wrangler itself too:
+      # each of the ten releases 1.2.3 -> 1.3.3 pinned the wrangler published
+      # 3.7 to 8.7 minutes before it.) So:
       #   - Bumped TOGETHER, they land on matching versions and npm keeps one
-      #     flat wrangler, which both `npm test` and `npm run deploy` use.
+      #     flat miniflare + workerd, which both `npm test` and
+      #     `npm run deploy` use.
       #   - Bumped APART, the tree splits. With wrangler in the general group,
       #     each group PR raised our wrangler range past the plugin's pin and
       #     npm installed a second, nested wrangler + miniflare + workerd under
-      #     the plugin (#162, #179, #191, #205, #225 did exactly that). The
-      #     nested copies stay on the pinned versions whatever our range says,
-      #     so a wrangler bump never fixes an advisory in them.
+      #     the plugin (#162, #179, #191, #205, #225 did exactly that); since
+      #     1.9.0 the nested copy is the miniflare + workerd. Nested copies
+      #     stay on their pinned versions whatever our ranges say, so a
+      #     one-sided bump never fixes an advisory in them.
       #
       # One known race: wrangler publishes a few minutes before the plugin, so
       # a run landing in that window can propose a wrangler the plugin doesn't
-      # pin yet. The tell is a `vitest-plugin/node_modules/wrangler` key in the
-      # PR's lockfile; `@dependabot rebase` or the next weekly run resolves it.
+      # match yet. The tell is any `node_modules/*/node_modules/miniflare` (or
+      # `wrangler`) key in the PR's lockfile; `@dependabot rebase` or the next
+      # weekly run resolves it.
       #
       # Every release of this pair, patches included, is a runtime swap (new
       # workerd for the tests, new wrangler for the deploy), so verify one by
