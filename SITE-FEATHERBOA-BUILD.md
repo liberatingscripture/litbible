@@ -6426,7 +6426,7 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   dark line between the buttons and the Letter”; and, after the band in green,
   Sunshine, and gray, one band and two: “Make BVJ's version gray band at the
   top, no band and keep thin line for Letter,” then “build it.” Built as drawn
-  (src/pages/CLAUDE.md, "The front page," has it whole). Claude's calls: the
+  (d60e4c18; src/pages/CLAUDE.md, "The front page," has it whole). Claude's calls: the
   band's gray is the strong tint (the text at 7.5%), not a gray of its own;
   the name's three lines are in the markup, so they break nowhere else; the
   large part's two thirds start at 480px, where the site's other phone rules
