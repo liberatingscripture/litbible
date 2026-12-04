@@ -31,7 +31,6 @@ export const BOXES = [
   ".desk-notice__quote",
   ".desk-pick__list",
   ".desk-sheet__from-list",
-  ".home-fn__body",
   ".lit-window__body",
 ];
 
