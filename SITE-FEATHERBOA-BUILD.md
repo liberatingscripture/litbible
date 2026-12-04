@@ -6658,6 +6658,19 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   transliterated Greek in topics (2026-11-04) governs chapters' topics,
   where a plain search looked Greek; a transliteration that finds its own
   entry is the line's promise kept. Cost: none left.
+- **Q477. The sidebar's counts keep up** (Study's sidebar, `sidebar.js`).
+  Found walking the testers' checklist: the Notebook's and Collections'
+  counts changed a moment after the pane they belong to. The sidebar
+  waited 400 ms after every change before reading the notebook again,
+  each change starting the wait over, for a sheet that autosaves as it is
+  typed in; every other change waited too. Asked “Fix the sidebar's count
+  lag here?”, BVJ, 2026-12-04: “Yes, fix it here.” Built (142d2cfe):
+  the first change counts at once, and the wait holds only the changes
+  that follow it, which count once more when the notebook has been quiet
+  for 400 ms. On the built site a bookmark made in Study's text shows in
+  the Notebook's count 6 to 11 ms after the press, with the pane's list;
+  a run of saves costs two counts (`test/desk-sidebar.test.js`). Cost:
+  none left.
 
 ## Questions answered before the run
 
@@ -6992,8 +7005,9 @@ with its last commit when done; never delete a line.
   thumbtack and a pinned footnote's line are Lucide's pin (Q474), d434c663
   (BVJ, 2026-12-04). Study's help page and its tour brought up to date
   (Q475), 292e112b. Search's Glossary tab counts the entry its glossary
-  line names (Q476), b9e30f8f. Its record in 00bc9ea8 and after; queue
-  Q419 to Q476
+  line names (Q476), b9e30f8f. Study's sidebar counts a change at once
+  (Q477), 142d2cfe. Its record in 00bc9ea8 and after; queue Q419 to
+  Q477
 
 **Baselines** (Phase 0), from a build of `main` at `18166ff7`, gzip at
 level 9, a page counting its HTML, its stylesheets, and the scripts it loads
