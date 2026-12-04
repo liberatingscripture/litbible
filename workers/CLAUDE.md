@@ -67,11 +67,13 @@ Each Worker is a package of its own: its own
 its own CI job and Dependabot stream. The root `npm ci` and `npm test` reach
 none of them, and nothing in the site imports any.
 
-- **`wrangler`'s version is set by `@cloudflare/vitest-plugin`, not by our
-  range.** Every suite runs in workerd through that plugin, which pins wrangler
-  EXACTLY. Our wrangler range must only admit that pin, or the tree splits
-  into a second, nested wrangler/miniflare/workerd that no bump of ours can
-  reach. `workers/contact-form/README.md`, "Development notes," has the whole
+- **`@cloudflare/vitest-plugin` and `wrangler` move as a matching pair.**
+  Every suite runs in workerd through that plugin, and the plugin and wrangler
+  each pin `miniflare` EXACTLY (until plugin 1.9.0 the plugin pinned wrangler
+  itself). Bumped apart, the tree splits into a second, nested
+  miniflare/workerd that no bump of ours can reach; check a lockfile has no
+  `node_modules/*/node_modules/(wrangler|miniflare|workerd)` key.
+  `workers/contact-form/README.md`, "Development notes," has the whole
   story; Dependabot bumps the pair together in each stream
   (`.github/CLAUDE.md`).
 - **Deploys are the owner's.** Cloudflare is BVJ's account: a session never
