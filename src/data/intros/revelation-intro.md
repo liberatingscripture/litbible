@@ -1,1 +1,1 @@
-<h2>This page is still in progress. All books except <strong>Acts</strong>, <strong>Revelation</strong>, and part of <strong>Luke</strong> are currently available. Check back soon!</h2>
+<h2>This page is still in progress. All books are currently available except <strong>Revelation</strong> and part of <strong>Acts</strong>. Check back soon!</h2>

@@ -99,7 +99,9 @@ Each file in `src/data/chapters/` follows this structure:
      photo, the limerick, the book's computed progress, ways onward) **on the
      website only**: the placeholder paragraphs stay in the JSON because the
      apps show them, and their last line ("part of Luke") went stale, which
-     is why the website stopped printing it.
+     is why the website stopped printing it. The line was corrected on
+     2026-12-03, in the three draft intros too; **correct it again when a
+     book lands**, since nothing computes it.
   7. A chapter's page reads on through a run of drafts as one entry ("Luke
      23–24"; `src/scripts/CLAUDE.md`, "Reading on through a book"); the
      address names the run's first chapter, and Continue reading keeps the
