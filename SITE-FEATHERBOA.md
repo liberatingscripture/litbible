@@ -1069,7 +1069,10 @@ widths (“Keep dragging”).
   It is "Your," not the proposal's "My" (“2, yes”): it sits beside the
   translation's own marks, so it needs a word for whose, and "Your" is what
   the margin's notes say ("Your note · verse 5"). The finer choices (only
-  highlights, say) are in All settings. **"Verse numbers" became "Verse and
+  highlights, say) were in All settings until BVJ took them off (2026-12-03:
+  “I don't think the marks toggles need to be on the settings page”; Q464),
+  so the switch shows all of a reader's marks or none, and a kind a reader
+  had turned off alone there comes back on. **"Verse numbers" became "Verse and
   chapter numbers"** with proposal 14, the desk's own name for its pane's
   switch, since it hides the chapters' headings too ("A whole book").
 - **"All settings →"** at the tray's foot.
@@ -1092,8 +1095,9 @@ No reader loses a setting.
 parts only where it is on** (“4, yes”). The proposal put it "in Study," but
 it holds the keyboard-shortcuts switch, and shortcuts work for every reader,
 desk or not; that switch is required (WCAG 2.1.4, for speech-recognition
-users). Its other parts are the finer mark choices, backup, and a link to
-the account pages, which it doesn't replace (proposal 25). Proposal 22 adds
+users). Its other parts are backup and a link to the account pages, which
+it doesn't replace (proposal 25); the finer mark choices were here too until
+BVJ took them off (2026-12-03; Q464, "Display"). Proposal 22 adds
 the Notebook panel's start setting and, last, Delete in bulk ("The
 Notebook").
 
@@ -1949,6 +1953,32 @@ the rest “yes,” and “Left Out: yes”).
   reflow to adjust to a narrower screen is to move the passage and the
   footnote together, so they're still side by side”), the text keeping its
   45 characters.
+  **Since 2026-12-03 the first screen is BVJ's version** (Q460; from BDR's
+  E258 to E260 and a day of mockups, BVJ: “build it”), and what it replaces
+  above is the record of how it was. All of it is centered. The claim and
+  the question are Fraunces 500, the claim four fifths of the Headline
+  (“The Bible is a library…” 53px at most) and both smaller on a phone (24
+  and 19px), on a gray band the window's width from the header down, 48px of
+  it above and below the words: the text at the strong tint, since a color
+  there would mean something (Q395): green, what can be pressed; Sunshine,
+  the reader's own (BVJ: “Make BVJ's version gray band at the top, no band
+  and keep thin line for Letter”). Then 64px (48 on a phone) to the name,
+  whose large part is three lines, “Liberation,” “& Inclusion,” and
+  “Translation,” as wide as the column on a phone and two thirds of it from
+  480px, and whose small parts are Fraunces 400 with the wonk (“Have the
+  Fraunces Light change to Regular, and give them both wonk”). “A Bible
+  that's *for* everyone” is the size of “Introducing the,” Regular with the
+  wonk, in the name's ink, 24px under it, and underlined in LIT Green by a
+  line drawn as if by hand (“Underline … with green,” then “Try replacing
+  the plain underline with one that looks hand drawn”). The buttons are the
+  kit's larger size (“Make the CTA Buttons bigger”), 64px under it (48 on a
+  phone), stacked at one width on a phone. **John 1:1 to 5 and its note are
+  gone** (“Take the passage and footnote out of BVJ's version”), so no
+  scripture is on Home; the letter follows the buttons, with a thin line in
+  the text's ink, as wide as the letter, halfway between (“Add a thin dark
+  line between the buttons and the Letter”). The pairs' words start where
+  the cards' words do (“Have the left edges of each term … align with the
+  left edge of the text in the cards below them”).
 - **The letter, whole** ("Hi there. I'm Brandon."), as today. It ends
   "One Greek word at a time," which leads into the pairs. Its first line is
   the page's flourish ("The dares," viii), and **its last four are Fraunces
@@ -1961,7 +1991,7 @@ the rest “yes,” and “Left Out: yes”).
   articles": the pair is the headline), worded as its entry
   (`faith-trust`, `salvation-liberation`, `righteousness-justness`), and
   opens it. B's first pair, Word → Conversation, has no entry, and John 1
-  shows it on the first screen. **On Home "Traditionally" always stands
+  showed it on the first screen until Q460. **On Home "Traditionally" always stands
   over "In the LIT"** (BDR's E248; BVJ, 2026-12-01: “yes”); an entry keeps
   the two side by side where they fit.
 - **Three cards, drawn as the site's other cards are**: the apps, Study on
@@ -2386,8 +2416,8 @@ table; Claude had missed both:
 - **The bulk deletes that choosing rows can't reach**: labels, the reader's
   own templates, and "Empty the trash now."
 
-They go to All settings, which "Display" already gave backup and the finer
-choices about marks. **Delete in bulk is its last section, in red words**,
+They go to All settings, which "Display" already gave backup and (until
+Q464) the finer choices about marks. **Delete in bulk is its last section, in red words**,
 with today's four choices and what each takes: all notes, highlights, and
 bookmarks (with pinned footnotes and labels); all sheets (with the reader's
 templates); all collections; and Empty the trash now. Choosing rows still

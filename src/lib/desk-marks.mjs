@@ -1,8 +1,10 @@
 // src/lib/desk-marks.mjs
 //
 // "Your marks" (SITE-FEATHERBOA.md, "Display"; DI-11, DI-13, DI-18): one
-// switch for everything of the reader's drawn on the text, which H flips,
-// with its finer choices on All settings (/settings). It merged the four
+// switch for everything of the reader's drawn on the text, which H flips.
+// All settings had its finer choices, a switch for each kind, until BVJ took
+// them off (2026-12-03: "I don't think the marks toggles need to be on the
+// settings page"; Q464); the settings stay under the switch. It merged the four
 // switches the Display tray and the Notebook panel had ("Notes in the
 // margin," "My bookmarks," "My highlights," and "Hide my marks") without a
 // key of its own, so no reader lost a setting:
@@ -18,7 +20,10 @@
 //   - turning it off is "Hide my marks" (M1) as it was: it remembers what
 //     showed (lit-desk-hide; the first hide's memory wins, NB8-6), turns all
 //     of them off, and turning it on puts them back, or the defaults where
-//     what it remembered would show nothing. H does the same.
+//     what it remembered would show nothing. H does the same;
+//   - one kind a reader turned off alone on All settings, while the rest
+//     show and no hide is remembered, comes back as a page starts
+//     (`strandedMarks`), since nothing else could bring it back.
 // Pure: note-settings.js applies it to the page and to localStorage, and
 // test/desk-marks.test.js runs it over every combination.
 
@@ -33,7 +38,7 @@ export const MARK_SETTINGS = Object.freeze({
 /** Where turning the switch off keeps what showed, as JSON ({ notes: "on", … }). */
 export const HIDE_KEY = "lit-desk-hide";
 
-/** The finer choices All settings offers, in its order (DI-13). */
+/** The three kinds a page draws, which All settings offered one by one until 2026-12-03 (DI-13; Q464). */
 export const FINER_MARKS = Object.freeze(["notes", "bookmarks", "highlights"]);
 
 const NAMES = Object.freeze(Object.keys(MARK_SETTINGS));
@@ -71,6 +76,22 @@ export function showMarks(saved) {
   const back = (name) => (saved?.[name] === "on" || saved?.[name] === "off" ? saved[name] : MARK_SETTINGS[name].fallback);
   const nothing = NAMES.every((name) => back(name) === "off");
   return Object.fromEntries(NAMES.map((name) => [name, nothing ? MARK_SETTINGS[name].fallback : back(name)]));
+}
+
+/**
+ * The kinds to turn back on as a page starts (Q464): with All settings' switch
+ * for each kind gone, one a reader turned off there, while the rest show, had
+ * nothing left to turn it on. A hide's record (`hidden`, what lit-desk-hide
+ * holds) means the reader hid their marks and brought some back, by
+ * highlighting or a tab's "My highlights," so what is still off stays off: it
+ * may be private, and the next show brings it back.
+ * @param {Record<string, string>} values
+ * @param {Record<string, string> | null} hidden
+ * @returns {string[]}
+ */
+export function strandedMarks(values, hidden) {
+  if (hidden || !marksOn(values)) return [];
+  return FINER_MARKS.filter((name) => values[name] === "off");
 }
 
 /** The record lit-desk-hide holds: an object, or null when it holds none or can't be read. */

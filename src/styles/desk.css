@@ -2442,10 +2442,15 @@ ol.footnotes[data-desk-fn-pills] {
   justify-self: start;
 }
 
-/* The Footnotes pane (3g): under the note, with the flag a rewritten pin gets below it. */
+/* The Footnotes tab (3g): at the right end of the letter's line (BVJ,
+   2026-12-03; Q463), with the flag a rewritten pin gets under the note.
+   Centered on the line, which puts its word on the verse's baseline: by
+   baseline, the thumbtack's bottom edge would stand there instead. */
 .desk-fns__item .desk-pin {
-  grid-column: 1 / -1;
-  justify-self: start;
+  grid-row: 1;
+  grid-column: 3;
+  justify-self: end;
+  align-self: center;
 }
 
 .desk-fns__item > .desk-fn__flag {
@@ -4083,10 +4088,11 @@ html[data-font="dyslexic"] .desk-passage__box {
   list-style: none;
 }
 
-/* The letter, then the verse button, then the note under both. */
+/* The letter, the verse button, and Pin at the line's right end, then the
+   note under them. */
 .desk-fns__item {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto 1fr auto;
   align-items: baseline;
   column-gap: var(--space-2);
   row-gap: 0;

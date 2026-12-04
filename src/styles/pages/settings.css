@@ -95,15 +95,6 @@ html[data-desk] .settings-page {
   line-height: var(--leading-margin);
 }
 
-/* "Your marks"' finer choices sit under it, as its parts. */
-.settings-page__finer {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-1);
-  padding-left: var(--space-7);
-}
-
 .settings-page__keys {
   display: grid;
   gap: var(--space-1);

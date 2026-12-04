@@ -9,12 +9,16 @@
 //     showed, turns it all off, and puts it back. It merged the tray's and the
 //     Notebook panel's four switches with no key of its own, so no reader lost
 //     a setting; src/lib/desk-marks.mjs is the rule.
-//   - Its finer choices, on All settings (/settings; DI-13): "Notes in the
-//     margin" (shown by default), "Bookmarks" (their marks in the margin; BVJ,
-//     2026-10-08: a switch of their own, apart from notes), and "Highlights"
-//     (whether the page draws them). The most recent action wins without more
-//     code: turning one on while the marks are hidden brings back that one
-//     alone, and the switch is on again.
+//   - Under it, a setting for each kind: notes in the margin (shown by
+//     default), bookmarks (their marks in the margin), and highlights
+//     (whether the page draws them). All settings had a switch for each
+//     (DI-13) until BVJ took them off (2026-12-03: "I don't think the marks
+//     toggles need to be on the settings page"; Q464), so a kind turned off
+//     there alone comes back as a page starts (desk-marks.mjs,
+//     `strandedMarks`). The most recent action still wins without more code:
+//     highlighting while the marks are hidden brings back highlights alone
+//     (actions.js), as a LIT tab's "My highlights" does (lit-show.js), and
+//     the switch is on again.
 //   - Read View's old highlights (`readHighlights`, hidden by default; audit
 //     C2/H1), which no page offers since Read View retired, but which the hide
 //     still remembers and puts back with the rest (queue Q88).
@@ -35,7 +39,7 @@
 // (test/desk-first-stage.test.js holds it).
 import { announce } from "./undo-bar.js";
 import { prosePage } from "./page-kind.js";
-import { FINER_MARKS, HIDE_KEY, MARK_SETTINGS, hideMarks, marksOn, readHidden, showMarks } from "../../lib/desk-marks.mjs";
+import { HIDE_KEY, MARK_SETTINGS, hideMarks, marksOn, readHidden, showMarks, strandedMarks } from "../../lib/desk-marks.mjs";
 import { forgetStart } from "../../lib/desk-start.mjs";
 
 const SETTINGS = {
@@ -66,9 +70,6 @@ export const HIDE_EVENT = "desk:hide";
 // it is usually off already: that counts as hidden, and the state remembered
 // for the way back includes it, so it stays off when the rest returns.
 const HIDDEN_BY_M1 = Object.keys(MARK_SETTINGS);
-
-/** What each of All settings' finer choices is called (DI-13): no "My." */
-const FINER_LABELS = { notes: "Notes in the margin", bookmarks: "Bookmarks", highlights: "Highlights" };
 
 /**
  * The setting that switches highlights on this page. (Read View had its own,
@@ -141,7 +142,8 @@ export function setHideAll(hide, { from = null } = {}) {
 
 /**
  * What to tell a reader who has just saved a note or bookmark that the page
- * won't show because its finer choice is off, or because "Your marks" is off:
+ * won't show because "Your marks" is off, or because only highlights came back
+ * after it was (the most recent action wins):
  * the sentence, and a button that shows it. null when it shows. A visible
  * notice, not only a spoken one, and the setting is never switched back on for
  * them, since that could put private notes on a shared screen (NB-15).
@@ -151,7 +153,9 @@ export function setHideAll(hide, { from = null } = {}) {
 export function hiddenNotice(name, saved) {
   if (getSetting(name) === "on") return null;
   const off = allHidden();
-  const reason = off ? "“Your marks” is off" : `“${FINER_LABELS[name]}” is off in All settings`;
+  const reason = off
+    ? "“Your marks” is off"
+    : `your ${name === "notes" ? "notes" : "bookmarks"} are still hidden from when you hid your marks`;
   return {
     message: `${saved} It’s hidden because ${reason}.`,
     label: name === "notes" ? "Show notes" : "Show bookmarks",
@@ -171,6 +175,9 @@ export function initNoteSettings() {
     try { v = localStorage.getItem(SETTINGS[name].key); } catch (_) {}
     applyAttr(name, v || SETTINGS[name].fallback);
   }
+  // A kind turned off alone on All settings, which no longer has a switch
+  // for it, comes back (Q464).
+  for (const name of strandedMarks(markValues(), readHideRecord())) setSetting(name, "on");
   try { localStorage.removeItem(OLD_SHOW_KEY); } catch (_) {}
   try { forgetStart((k) => localStorage.removeItem(k)); } catch (_) {}
   window.addEventListener("storage", (e) => {
@@ -192,8 +199,6 @@ export function initNoteSettings() {
 export function highlightsSupported() {
   return typeof CSS !== "undefined" && "highlights" in CSS && typeof Highlight !== "undefined";
 }
-
-let uid = 0;
 
 /** Whether the single-key shortcuts are on (keyboard-shortcuts.js; WCAG 2.1.4), told again whenever they change. */
 function followShortcuts(update) {
@@ -224,7 +229,7 @@ function kitSwitch(label, { isOn, toggle }) {
 
 /**
  * "Your marks" (DI-11, DI-12): the switch, whose key is H while the shortcuts
- * are on. `from` names where it is ("tray", "settings").
+ * are on. `from` names where it is ("tray").
  */
 function marksSwitch({ from }) {
   const button = kitSwitch("Your marks", { isOn: marksShown, toggle: () => setHideAll(marksShown(), { from }) });
@@ -236,28 +241,11 @@ function marksSwitch({ from }) {
 }
 
 /**
- * The line under All settings' "Your marks," which says what marks are
- * (CP-11), and that H flips them, said only while the shortcuts are on
- * (NB-18).
- */
-function marksHint(button) {
-  const hint = document.createElement("p");
-  hint.className = "settings-page__hint";
-  hint.id = `deskMarksHint${++uid}`;
-  button.setAttribute("aria-describedby", hint.id);
-  followShortcuts((keys) => {
-    hint.textContent = keys
-      ? "Your notes, highlights, and bookmarks. Press H to hide or show them; nothing is deleted."
-      : "Your notes, highlights, and bookmarks. Hiding them deletes nothing.";
-  });
-  return hint;
-}
-
-/**
  * The tray's part (BVJ, 2026-11-07: opening the tray must not load the desk):
  * on a chapter's page, "Your marks" ends View. No line stands under a switch
  * here (BVJ, 2026-12-01, Q398: "remove the two descriptions that are added
- * under the toggles"): what marks are, and H, are All settings' to say, and
+ * under the toggles"): what marks are is the help page's to say, and H is in
+ * All settings' list of keys and the help page's, and
  * that a selection reaches a verse number's actions with the numbers hidden
  * (audit C10) is the help page's. Study's tray has no View: "Highlights," the
  * one mark that means anything there, is on each LIT pane's bar and is that
@@ -297,36 +285,4 @@ function injectProseView() {
   button.dataset.traySwitch = "marks";
   row.lastElementChild.append(button);
   foot.before(row);
-}
-
-/**
- * All settings' marks (DI-13): "Your marks," then its finer choices, "Notes
- * in the margin," "Bookmarks," and "Highlights," as kit switches that follow
- * their settings wherever they change. Its
- * "Highlights" is the Read page's.
- */
-export function settingsMarkControls() {
-  const wrap = document.createElement("div");
-  wrap.className = "settings-page__switches";
-  const master = marksSwitch({ from: "settings" });
-  master.dataset.settingsSwitch = "marks";
-  wrap.append(master, marksHint(master));
-  const finer = document.createElement("div");
-  finer.className = "settings-page__finer";
-  finer.setAttribute("role", "group");
-  // "Marks" only in "your marks" (NB-19).
-  finer.setAttribute("aria-label", "Which of your marks show");
-  for (const name of FINER_MARKS) {
-    const unsupported = name === "highlights" && !highlightsSupported();
-    const button = kitSwitch(unsupported ? "Highlights (this browser can’t draw them)" : FINER_LABELS[name], {
-      isOn: () => getSetting(name) === "on",
-      toggle: () => setSetting(name, getSetting(name) === "on" ? "off" : "on"),
-    });
-    button.dataset.settingsSwitch = name;
-    // This browser can't draw highlights (LG-5): said rather than a switch that does nothing.
-    if (unsupported) button.disabled = true;
-    finer.append(button);
-  }
-  wrap.append(finer);
-  return wrap;
 }

@@ -7,15 +7,17 @@
 // kept (Phase 7 took the old forget button off it). The passage picker's
 // first row is the other way back.
 // `class` is for the host page's spacing; put margins on it, not on a
-// wrapper, so a hidden link takes no room.
+// wrapper, so a hidden link takes no room. `large` draws the kit's larger
+// button, beside Home's other two (Q460).
 interface Props {
   class?: string;
+  large?: boolean;
 }
-const { class: className } = Astro.props;
+const { class: className, large = false } = Astro.props;
 ---
 
 <div class:list={["continue-reading", className]} data-continue-reading hidden>
-  <a class="kit-btn kit-btn--tinted continue-reading__link" href="/read/" data-continue-link>
+  <a class:list={["kit-btn kit-btn--tinted", { "kit-btn--large": large }, "continue-reading__link"]} href="/read/" data-continue-link>
     Continue: <span data-continue-label></span>
   </a>
 </div>

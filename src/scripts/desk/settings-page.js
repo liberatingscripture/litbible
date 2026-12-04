@@ -4,9 +4,10 @@
 // settings" and "All settings holds the rest"), drawn into
 // [data-settings-page] under the keyboard shortcuts every reader gets
 // (src/scripts/settings-page.js). Loaded by desk-gate.js only where Study is
-// on, so a reader without it downloads none of this. Top to bottom:
-//   - Your marks: the switch the Display tray holds, then its finer choices,
-//     Notes in the margin, Bookmarks, and Highlights (DI-13; note-settings.js).
+// on, so a reader without it downloads none of this. "Your marks" and its
+// switch for each kind (DI-13) were first until BVJ took them off (2026-12-03:
+// "I don't think the marks toggles need to be on the settings page"; Q464):
+// the switch is the Display tray's, and H. Top to bottom:
 //   - Back up your notebook, and Merge backup (DI-21; export-import.js,
 //     the same section as My Notebook's).
 //   - Account: a link to the account pages, which this doesn't replace, only
@@ -22,7 +23,7 @@
 import { addDeskStyle, deskCtx as ctx } from "./boot.js";
 import { mountBackup } from "./export-import.js";
 import { createHistory, undoEntry } from "./history.js";
-import { initNoteSettings, settingsMarkControls } from "./note-settings.js";
+import { initNoteSettings } from "./note-settings.js";
 import { openStore } from "./store.js";
 import { initUndo, showUndo } from "./undo-bar.js";
 import { el } from "./dom.js";
@@ -271,10 +272,6 @@ async function start() {
     status.textContent = "";
     setTimeout(() => (status.textContent = message), 50);
   };
-
-  const marks = section("marks", "Your marks");
-  marks.append(settingsMarkControls());
-  root.append(marks);
 
   let store = null;
   try {

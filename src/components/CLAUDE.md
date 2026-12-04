@@ -274,10 +274,10 @@ introduction on a phone has the phone's two bars instead
 ## Shared by Home and the Read page or the glossary
 
 - **`ChapterText.astro`** draws a chapter's verses as the Read page does
-  (`[slug].astro` and Home's John 1:1 to 5); its styles are scoped to it and
+  (`[slug].astro`); its styles are scoped to it and
   travel with the box when `read-on.js` moves it. `fixed` marks text on a
-  page that is not a chapter's (`data-static-text`; `src/pages/CLAUDE.md`,
-  "The front page"). The scripts that open a verse menu are the page's to
+  page that is not a chapter's (`data-static-text`), which no page draws
+  since Home's John 1:1 to 5 left it (Q460). The scripts that open a verse menu are the page's to
   import, never the component's.
 - **`GlossaryPair.astro` and `GlossaryGreek.astro`** draw an entry's word
   pair and Greek line for /glossary and Home, from the entry's own words
@@ -389,17 +389,30 @@ above; `SITE-FEATHERBOA.md`, "Nothing interrupts the reader").
      owner decision);
   2. never on a link shared into scripture (`#v16`, a range `#v16-17`, a part
      anchor `#john-8-p9`, a Read View verse `#john-3-v16`);
-  3. never on `/apps`, its own CTA destination, or `/privacy`, which people
-     open to read terms rather than to be pitched to, nor on Study's pages
-     (`/study`, `/study/help`, `/notebook`, `/sheets`, `/collections`), All settings (`/settings`), or the account pages
-     (`/account`, `/account/connect`, `/delete-account`), opened mid-task
-     (E73; `SUPPRESSED_PATHS`);
+  3. never on the pages BVJ named (2026-12-03; `SUPPRESSED_PATHS`):
+     `/whats-new`, `/support`, `/contact` and `/app-support` with their
+     thanks pages, `/unsubscribe`, Study's pages
+     (`/study`, `/study/help`, `/notebook`, `/sheets`, `/collections`; E73),
+     All settings (`/settings`), and the account pages (`/account`,
+     `/account/connect`, `/delete-account`), most of them opened mid-task.
+     BVJ named the rest as yes: Home, `/read`, `/apps`, `/release-notes`,
+     the glossary, articles, the podcast, `/about`, the commitments,
+     `/license`, the Collective's page, `/search`, `/privacy`, `/terms`, the
+     colophon, and the 404 page (“It might help give the user some
+     direction”). `/apps`, `/privacy`, and `/terms` were on the no list
+     until then. A page neither list names (`/courses` today) follows the
+     other rules; a new page goes on one list or the other;
   4. **never over scripture**: a chapter or an intro, or Read View (owner,
-     2026-09-28), /study and a sheet's page, and Home, whose first screen
-     holds John 1:1–5 (`data-home-passage`; Featherboa, "Nothing appears
-     over scripture unless the reader asked for it"). A reader who chose a
-     passage came to read it. An announcement can opt out with
+     2026-09-28; BVJ again, 2026-12-03: “none of the pages for a scripture
+     book”), and /study and a sheet's page (Featherboa, "Nothing
+     appears over scripture unless the reader asked for it"). A reader who
+     chose a passage came to read it. An announcement can opt out with
      `{ overScripture: true }`.
+  Home counted as scripture for its John 1:1–5 from Checkpoint A until the
+  passage left (Q460). Since then an announcement may open there as on any
+  page, never on a visit's first page (rule 1; BVJ, 2026-12-03: “Let it
+  open there as long as it's not the landing page when someone first
+  arrives at the site”).
   What belongs to one announcement stays in its component, passed to the gate
   as `skip` or kept in its own markup, so the slot never learns about apps.
   The app announcement adds one such rule (owner, 2026-09-28). Its dismissal

@@ -1,29 +1,20 @@
 ---
 // Home, the front page (SITE-FEATHERBOA.md, "The front page"; FR-01 to FR-19).
-// Top to bottom: the first screen (BVJ's claim and question, the full name,
-// the way in, and John 1:1 to 5 as the Read page draws it), the letter, three
-// Greek words as the glossary draws them, two cards (three where Study runs),
-// and the four questions. No green band; a launch's band is built off
-// (LAUNCH_BAND). The words are BVJ's, as the old page had
-// them. A link that stands alone ends in an arrow (Q396).
-//
-// The passage is Home's own, not a chapter's page: `ChapterText` draws it
-// (`fixed`), inside a wrapper that is never `#read-on-data`, `article.chapter`,
-// or `data-last-read-book`, and no reader script is imported here, so opening
-// Home records no Continue reading and Study takes it for nothing
-// (src/pages/CLAUDE.md, "The front page").
+// Top to bottom: the first screen (BVJ's claim and question on a gray band,
+// the full name, and the way in), the letter, three Greek words as the
+// glossary draws them, two cards (three where Study runs), and the four
+// questions. No green band; a launch's band is built off (LAUNCH_BAND). The
+// words are BVJ's, as the old page had them. A link that stands alone ends in
+// an arrow (Q396). John 1:1 to 5 and its note left the first screen at BVJ's
+// word (Q460), so no scripture is on Home (src/pages/CLAUDE.md, "The front
+// page").
 import { getCollection } from "astro:content";
 import Layout from "../layouts/Layout.astro";
 import Icon from "../components/Icon.astro";
 import ContinueReading from "../components/ContinueReading.astro";
-import ChapterText from "../components/ChapterText.astro";
 import GlossaryPair from "../components/GlossaryPair.astro";
 import GlossaryGreek from "../components/GlossaryGreek.astro";
-import john1 from "../data/chapters/john-1.json";
 import releaseNotes from "../data/release-notes.json";
-import { prepareStudyParagraph } from "../lib/chapter-html";
-import { linkRefs } from "../lib/scripture-refs-data.mjs";
-import { footnoteHead } from "../lib/footnote-head.mjs";
 import { entryIds } from "../lib/release-notes-view.mjs";
 import { STUDY_HREF } from "../lib/places.mjs";
 import { LAUNCH, launchLive } from "../lib/launch.mjs";
@@ -48,32 +39,6 @@ const pairs = PAIR_IDS.map((id) => {
   if (!entry) throw new Error(`Home's pair "${id}" has no glossary entry`);
   return entry.data;
 });
-
-// John 1:1 to 5 is the chapter's first paragraph, prepared as the Read page
-// prepares it. A footnote letter has no footnotes list here, so it goes to
-// its note on the chapter's page, and where the card below stands beside the
-// text it shows the note there instead (src/scripts/home-notes.js; E245).
-const seen = new Set<string>();
-const state = { currentVerse: null as number | null };
-const passage = prepareStudyParagraph(john1.paragraphs[0], "john", 1, seen, state)
-  .replace(/href="#fn-/g, 'href="/john-1/#fn-');
-
-// The notes its letters name (FR-09, E245), each open in the margin as the
-// Read page opens a footnote (src/scripts/margin-footnote.js): headed as that
-// card is (E234), by the letter in its box, the word the letter hangs on, and
-// its verse, then the whole note, and "In the footnotes →." The first,
-// John 1:1's footnote a on the word "Conversation," is the one that shows.
-// The word and the verse are read from the passage by the card's own rule
-// (src/lib/footnote-head.mjs), so a change to a verse's wording carries over;
-// where no word is found the verse heads a note alone. Their words are the
-// translation's own, linked as the Read page links a footnote's references.
-const notes = john1.footnotes
-  .filter((fn) => passage.includes(`id="${fn.refId}"`))
-  .map((fn) => {
-    const { word, verse } = footnoteHead(passage, fn.refId);
-    return { id: fn.id, label: fn.label, word, ref: `John 1:${verse ?? 1}`, html: linkRefs(fn.html) };
-  });
-if (notes[0]?.id !== "fn-a") throw new Error("John 1:1 to 5 has no footnote a for Home's note");
 
 // "Latest change," quiet, under the buttons, as today (FR-08): the newest
 // release note's date without the year and the places it names (a
@@ -147,7 +112,7 @@ const QUESTIONS = [
   </Fragment>
 
   <div class="home">
-    {/* THE FIRST SCREEN: the claim and question, the name, the way in, and the text */}
+    {/* THE FIRST SCREEN: the claim and question, the name, and the way in */}
     <section class="home-first" aria-labelledby="home-name">
       <div class="home-first__claim">
         <p class="home-claim">
@@ -161,22 +126,23 @@ const QUESTIONS = [
       </div>
 
       <div class="home-first__way">
-        {/* One sentence in three parts, the middle one large (Q162). "&" stays
-            with "Inclusion" where the large part takes more than one line. */}
+        {/* One sentence in three parts, the middle one large (Q162), in three
+            lines of its own, "&" with "Inclusion" (Q460). The spaces between
+            the parts and the lines are kept, so it reads and copies whole. */}
         <h1 id="home-name" class="home-name">
           <span class="home-name__first">Introducing the</span>
-          <span class="home-name__lit">Liberation &amp;&nbsp;Inclusion Translation</span>
+          <span class="home-name__lit"><span class="home-name__line">Liberation</span> <span class="home-name__line">&amp;&nbsp;Inclusion</span> <span class="home-name__line">Translation</span></span>
           <span class="home-name__last">of the Christian Scriptures</span>
         </h1>
-        <p class="home-for">A Bible that’s <em>for</em> everyone</p>
+        <p class="home-for"><span class="home-for__words">A Bible that’s <em>for</em> everyone</span></p>
 
         <div class="home-actions">
-          <a class="kit-btn kit-btn--filled" href="/john-1/">Read John 1</a>
-          <a class="kit-btn kit-btn--tinted" href="/read/" data-picker-open="chapters">
+          <a class="kit-btn kit-btn--filled kit-btn--large" href="/john-1/">Read John 1</a>
+          <a class="kit-btn kit-btn--tinted kit-btn--large" href="/read/" data-picker-open="chapters">
             Choose a passage
             <Icon name="down" />
           </a>
-          <ContinueReading />
+          <ContinueReading large />
         </div>
 
         {latestLine && (
@@ -184,38 +150,6 @@ const QUESTIONS = [
             Latest change: {latestLine} · <a href={`/release-notes/#${latestId}`}>Release Notes</a>
           </p>
         )}
-      </div>
-
-      <div class="home-passage" data-home-passage>
-        <p class="home-passage__ref">John 1:1–5</p>
-        <div class="home-passage__body">
-          <div class="home-passage__text">
-            <ChapterText paragraphs={[passage]} fixed />
-          </div>
-          <div class="home-notes" data-home-notes>
-            {
-              notes.map((note, i) => (
-                <div class="home-fn" data-home-note={note.id} hidden={i > 0}>
-                  <div class="home-fn__head">
-                    <span class="lit-fn-letter" aria-hidden="true">{note.label}</span>
-                    <div class="lit-fn-head__names">
-                      <p class="home-fn__name">{note.word ? `“${note.word}”` : note.ref}</p>
-                      {note.word && <p class="lit-fn-head__ref">{note.ref}</p>}
-                    </div>
-                  </div>
-                  <div
-                    class="home-fn__body"
-                    role="region"
-                    tabindex="0"
-                    aria-label={`Footnote ${note.label}, ${note.ref}`}
-                    set:html={note.html}
-                  />
-                  <a class="kit-btn kit-btn--plain kit-go home-fn__jump" href={`/john-1/#${note.id}`}>In the footnotes</a>
-                </div>
-              ))
-            }
-          </div>
-        </div>
       </div>
     </section>
 
@@ -316,8 +250,4 @@ const QUESTIONS = [
     </section>
   </div>
 
-  <script>
-    import { initHomeNotes } from "../scripts/home-notes.js";
-    initHomeNotes();
-  </script>
 </Layout>

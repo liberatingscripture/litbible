@@ -47,8 +47,9 @@
   shadow, and the speeds. **Every text size is one of the ten**, times a
   scale where a page follows the Display tray (`test/featherboa-sizes.test.js`;
   its `NOT_TEXT` names the few sizes that aren't text's, an icon's or a
-  field's, its `HOME_RULE` Home's question and name and its letter's last
-  four lines, whose sizes BVJ chose from the mockups (Q162, E247), and its
+  field's, its `HOME_RULE` Home's claim, question, name, and the line under it,
+  and its letter's last four lines, whose sizes BVJ chose from the
+  mockups (Q162, E247, Q460), and its
   `LATER` the one stylesheet that waits,
   the sync's, for the session on the sync (Q135); print keeps its points, as a sheet's
   paper and the screens present mode shows a room keep theirs, `onPaper`
@@ -105,7 +106,8 @@
     `test/featherboa-motion.test.js` holds stylesheets and scripts to this.
   - **LIT Green marks and is never behind words; deep green is only for
     what can be pressed; the cream (`#E1DFD9`) is gone** and the page is
-    the paper everywhere. Home has no green band (a launch's, off).
+    the paper everywhere. Home has no green band (a launch's, off); its claim
+    and question are on a gray one, the strong tint (Q460).
 - **Theming (light/dark) is a dual mechanism.** Dark-mode tokens are declared
   twice — `@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) … }`
   (follow the OS) and `:root[data-theme="dark"] … }` (explicit override) — in
@@ -152,8 +154,7 @@
      OpenDyslexic is far wider than Source Sans 3; Atkinson is not, and must not
      inherit them. They live in `home.css` (the claim, the question, the
      name, and "I've got more questions…" follow their column's width
-     sooner, the buttons stand under the name until the column is 65em
-     wide, the pairs take wider columns, and a button's words may wrap; in
+     sooner, the pairs take wider columns, and a button's words may wrap; in
      every face the claim and the question follow it on a phone, where
      their longest words don't fit), `global.css` (the reader panels'
      chip buttons' side padding, and the Display tray, 360px rather than
@@ -255,8 +256,8 @@
   "Dark"), and on a chapter's page View ("Verse and chapter numbers,"
   "Footnote letters," "Key terms," and where Study runs "Your
   marks," which `desk/note-settings.js` adds), then "All settings →" at
-  its foot (`/settings`, every reader's: the Keyboard switch, Your marks'
-  finer choices, the Notebook's start and Delete in bulk). Every control is
+  its foot (`/settings`, every reader's: the Keyboard switch, then Study's
+  backup and Delete in bulk). Every control is
   the kit's: a face a `kit-row`, a row of choices a `kit-choices` of
   `kit-tab`s (`role="radio"` in a `role="radiogroup"`, one Tab stop, the
   arrows, Home and End inside), a switch a `kit-switch`. "Show the
@@ -452,7 +453,7 @@
   `--col-*` widths), and `test/desk-margin.test.js` holds them together.
   Two shared widths:
   **`--reading-width`** for long-form reading (a chapter, intros, article
-  bodies, the glossary, Home's passage and letter), the text column itself, so a
+  bodies, the glossary, Home's letter), the text column itself, so a
   surface with side padding adds it on top. Featherboa's column ("Sizes,
   space, and the measure") is 660px (`--col-text`) held between 45 and 75
   `--char` a line, so a larger size or a wider face shortens the count and
@@ -741,8 +742,8 @@
 - **The kit has one other button size, `.kit-btn--large`** (BVJ,
   2026-12-03, E261): 48px tall at any pointer (`--target-large`), its
   words at the Text size, beside a level's class (`kit-btn kit-btn--filled
-  kit-btn--large`). Only /apps' store buttons take it (`apps.astro`); a
-  new use is BVJ's to choose, as Home's “Read John 1” would be (E258).
+  kit-btn--large`). /apps' store buttons take it (`apps.astro`), and
+  Home's buttons (BVJ, for E258; Q460); a new use is BVJ's to choose.
 - **Words on a button are deep green; a tab's and a row's are the ink**,
   green only when on (queue Q14).
 - **A row of choices in settings is one outlined row, `.kit-segments`**
