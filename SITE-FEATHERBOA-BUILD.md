@@ -6460,6 +6460,59 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   popover," has the whole list). `home-notes.js` is gone. At
   1440 by 900 “Read John 1” starts below the first screen, as the mockups
   showed; on a phone it already did.
+- **Q461. A new pane at the right edge for a dragged tab** (SD-32, SD-33;
+  `pane-move.js`, `desk-study.mjs`, `study-tabs.js`, `desk-panes.css`). BVJ,
+  2026-12-03: “Would it work to have it so that if I drag it to the far right
+  side of the screen while there are 1 or 2 panes, it would have another pane
+  peek onto the screen to receive it, and if I release it there, it adds that
+  pane?” Then, told how it would go: “Yes, build it.” Built (10d92844): a tab
+  dragged to within 32px of the panes' right edge (the screen's, in Full
+  screen) brings in a strip 120px wide with a dashed green edge, “New pane,”
+  sliding in from the edge at the Settled speed; the panes under it don't move
+  or shrink. Let go there, the count goes up by one and the tab is in the new
+  pane at the right, open, that pane the working one; the other panes keep
+  their tabs, and the count's own widths are used. Let go anywhere else,
+  nothing changes. Claude's calls: the strip stays while the pointer is
+  anywhere over it, so it doesn't flicker at its edge; the edge wins over a row
+  of tabs or a pane under it; above or below the panes isn't the edge; it
+  isn't offered at three panes, where the window can't hold one more pane of
+  280px, in a narrow window that draws fewer panes than the count, or for the
+  last pane's only tab, which would leave the same tabs with an empty pane
+  where it was (BVJ was told of the only tab of the only pane, which is one
+  case of it); only Scripture has it, since a side place's second pane is the
+  one beside it; the label by the pointer where a tab can't land adds “or at
+  the right edge”; a screen reader hears “Footnotes moved to a new pane at the
+  right.”; in high contrast the strip's edge is the highlight color; a reader
+  who asks for less motion gets it at once. The way without dragging is “New
+  pane at the right” under “Move this tab to” in More (“Move this tab to a new
+  pane at the right” to a screen reader), there whenever the drag offers it,
+  with one pane too. It brings back a small part of what “What goes from
+  today's desk” let go, dragging onto a pane's edge to split it: one edge, the
+  right, and only to add a pane. Other choices: the panes shrinking to make
+  room as it peeks in; the left edge too; a drop on any pane's edge splitting
+  it, as before. Cost: none left. Recommendation: as built. (Numbered Q460
+  in its first commits, until #782, opened first, was found to hold that
+  number; renumbered in ab9f047a.)
+- **Q466. Over another pane, a line at its row's end, not a box over the
+  pane** (SD-32; `pane-move.js`, `desk-panes.css`). BVJ, 2026-12-03, trying
+  Q461: “I'm not sure about the pane outline for a pane that's already
+  there. It can allow the tab to be dropped, but maybe not mark the whole
+  pane? I'm not decided.” Four ways were mocked over the right pane: A, as
+  built, the dashed box and tint over the whole pane; B, the line at the
+  end of its row, the words by the tab; C, a box around its row of tabs
+  alone; D, no mark, the words alone. Claude recommended B: it shows where
+  the tab will land, it is the mark a row already uses, and it covers none
+  of the pane's text, which leaves the new pane at the edge the only box.
+  BVJ: “B: line at row end.” Built (146474fd): letting go anywhere on the
+  rest of another pane still puts the tab at the end of its row; while it
+  is held, the line stands past the row's last tab that shows (where the
+  tab, open, will be drawn, folded tabs or not), and “Move to right pane”
+  is a label by the tab in hand, inside the panes. Claude's call: a row
+  that shows no tab gets the words alone. Other choices: C or D; a faint
+  tint on the pane with the line. Cost: none left. Recommendation: as
+  built. (Numbered Q462 in its first commits; Featherboa's own Q462 to
+  Q464 landed first, and its record runs the queue to Q465, so this is
+  Q466.)
 
 ## Questions answered before the run
 
