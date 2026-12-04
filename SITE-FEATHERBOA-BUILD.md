@@ -3849,7 +3849,7 @@ Entered by the run:
   the LIT's on the page with a hairline, the traditional text on the
   tint, each labeled, since green is for what can be pressed. Other
   choice: keep the green wash. Recommendation: as built.
-  BDR has not answered yet (2026-12-03).
+  **BDR** (2026-12-04, on BDR's questions page): as built.
 - **Q282. BDR's markup on /apps** (AP-25, AP-26). Two links end in a typed
   arrow (→), which the record retires; the callouts' headings come after
   the comparison's h2, so the outline puts them under it; the seasons are
