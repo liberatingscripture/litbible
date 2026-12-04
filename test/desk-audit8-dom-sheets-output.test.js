@@ -142,7 +142,7 @@ test("the Paragraph style button's name follows the style its words show (XA8-5)
   ed.destroy();
 });
 
-test("More formatting offers no font, since the Paragraph menu's headings do that job; a stored font that left the set shows as the default, and a stored Heading font is kept and drawn (SH-16 to SH-18, Q391, Q466)", async () => {
+test("More formatting offers no font, since the Paragraph menu's headings do that job; a stored font that left the set shows as the default, and a stored Heading font is kept and drawn (SH-16 to SH-18, Q391, Q467)", async () => {
   const html = '<p><span data-font="handwriting">By hand</span>, <span data-font="serif">a serif</span>, <span data-font="atkinson">Atkinson</span>, and <span data-font="display">the headings’ face</span></p>';
   const ed = createSheetText({ html, label: "Your text", placeholder: "", idPrefix: "f", onChange: () => {} });
   document.body.replaceChildren(ed.el);

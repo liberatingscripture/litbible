@@ -62,7 +62,7 @@ const EMPTY_BLOCK = "<p><br></p>";
 // The named styles More formatting offers. Not the font: the Paragraph
 // menu's Heading and Subheading are the way to the headings' face (BVJ,
 // 2026-12-03: “The font options in the sheet editor can be removed. It's
-// redundant with the heading/quotation/etc. setting”; Q466).
+// redundant with the heading/quotation/etc. setting”; Q467).
 // The format still takes `data-font="display"`, which the editor draws and
 // Clear formatting takes off (STYLE_KEYS), so a sheet that holds one is
 // unchanged.

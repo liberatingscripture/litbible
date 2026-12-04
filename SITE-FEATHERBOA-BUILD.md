@@ -6832,9 +6832,13 @@ with its last commit when done; never delete a line.
   about the Notebook tab marks that tab (Q462), fc1deb45; the Footnotes tab's
   Pin is at the right end of the letter's line (Q463), 87c3c0fc; and All
   settings has no switches for marks, which are the Display tray's “Your
-  marks” alone (Q464), d2866c97 (BVJ, 2026-12-03). The sheet editor offers no
-  font, the Paragraph menu's headings doing that job (Q466), 4dcf7d49. Its
-  record in 00bc9ea8 and after; queue Q419 to Q466
+  marks” alone (Q464), d2866c97 (BVJ, 2026-12-03). Home's first screen is
+  BVJ's version (Q460), merged as #782. A tab let go at the panes' right edge
+  gets a new pane there (Q461), and over another pane a line stands at its
+  row's end (Q466), merged as #783. The sheet editor offers no font, the
+  Paragraph menu's headings doing that job (Q467), 4dcf7d49, numbered Q466
+  in its commit before #783 took that. Its record in 00bc9ea8 and after;
+  queue Q419 to Q467
 
 **Baselines** (Phase 0), from a build of `main` at `18166ff7`, gzip at
 level 9, a page counting its HTML, its stylesheets, and the scripts it loads

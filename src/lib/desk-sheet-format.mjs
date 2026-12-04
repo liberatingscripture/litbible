@@ -94,7 +94,7 @@ export const sheetTextScale = (sheet) => sheetTextSize(sheet) / SHEET_TEXT_SIZE;
  * values, so each theme, print and the Word copy decide what "red" looks like.
  * A sheet's fonts are its own two (BVJ, 2026-11-30): no attribute is the
  * text's Source Sans 3, and `display` the headings' Fraunces. The website's
- * editor offers neither since Q466 (BVJ, 2026-12-03), and `display` stays in
+ * editor offers neither since Q467 (BVJ, 2026-12-03), and `display` stays in
  * the set, which only grows. `sans` and `handwriting` left the set (BVJ, 2026-11-26),
  * then `serif` and `atkinson` (2026-11-30), so a span the preview stored
  * with one loses it here like any value outside a list: it shows in the

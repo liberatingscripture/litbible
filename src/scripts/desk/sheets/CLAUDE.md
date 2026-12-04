@@ -27,7 +27,7 @@ SH-32; Q391). A sheet's fonts are its own two: the default (no
 attribute), Source Sans 3, and `display`, Fraunces (BVJ, 2026-11-30: “It
 doesn't make sense to have the fonts mismatched”), so every face on a sheet
 is one the Sheets already set their own words and headings in. **The editor
-offers no font** (BVJ, 2026-12-03, Q466: the Paragraph menu's Heading and
+offers no font** (BVJ, 2026-12-03, Q467: the Paragraph menu's Heading and
 Subheading do that job); a stored `display` still draws, and Clear
 formatting takes it off. The format keeps it, since its set only grows.
 Inside a heading, no attribute is the heading's Fraunces. **`sans`, `handwriting`,
