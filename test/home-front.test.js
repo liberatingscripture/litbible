@@ -108,10 +108,21 @@ test("a thin line in the text's ink stands between the buttons and the letter, a
 });
 
 test("the pairs' words start where the cards' words do (Q460)", () => {
-  assert.match(css, /\.home-pair,\s*\.home-pairs__all \{\s*padding-inline: var\(--space-5\);\s*\}\s*\.home-pair \{\s*border-inline: 1px solid transparent;/, "a pair's unseen edge; the plain button has its own");
+  assert.match(css, /\.home-pair,\s*\.home-pairs__all \{\s*padding-inline: var\(--space-5\);\s*\}\s*\.home-pair \{[^}]*border-inline: 1px solid transparent;/, "a pair's unseen edge; the plain button has its own");
   assert.match(block("home-card"), /padding: var\(--space-5\);\s*border: 1px solid/);
   assert.match(css, /\.home-pairs__list \{\s*grid-template-columns: repeat\(auto-fit[^}]*column-gap: var\(--space-5\);/);
   assert.match(block("home-cards__grid"), /gap: var\(--space-5\);/);
+});
+
+test("a short hairline over each term, where its words start: a third where they stack, half where they stand across (Q473)", () => {
+  assert.match(block("home-pair"), /position: relative;\s*padding-top: var\(--space-5\);/, "24px between the line and “Traditionally”");
+  const line = css.match(/\.home-pair::before \{([^}]*)\}/)?.[1] ?? "";
+  assert.match(line, /content: "";/);
+  assert.match(line, /top: 0;\s*left: var\(--space-5\);/, "it starts where the words start, not at the card's edge");
+  assert.match(line, /width: calc\(\(100% \+ 2px\) \/ 3\);/, "a third of a card's width where the terms stack");
+  assert.match(line, /border-top: 1px solid var\(--color-hairline\);/, "the cards' own edge color");
+  assert.match(css, /@media \(min-width: 820px\) \{\s*\.home-pairs__list \{[^}]*\}\s*\.home-pair::before \{\s*width: calc\(\(100% \+ 2px\) \/ 2\);/, "half where the terms stand across, from the same width they do");
+  assert.doesNotMatch(css, /\.home-pairs__all::before/, "“Read the glossary” gets no line");
 });
 
 test("OpenDyslexic keeps the name's words whole", () => {
