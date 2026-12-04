@@ -1953,6 +1953,32 @@ the rest “yes,” and “Left Out: yes”).
   reflow to adjust to a narrower screen is to move the passage and the
   footnote together, so they're still side by side”), the text keeping its
   45 characters.
+  **Since 2026-12-03 the first screen is BVJ's version** (Q460; from BDR's
+  E258 to E260 and a day of mockups, BVJ: “build it”), and what it replaces
+  above is the record of how it was. All of it is centered. The claim and
+  the question are Fraunces 500, the claim four fifths of the Headline
+  (“The Bible is a library…” 53px at most) and both smaller on a phone (24
+  and 19px), on a gray band the window's width from the header down, 48px of
+  it above and below the words: the text at the strong tint, since a color
+  there would mean something (Q395): green, what can be pressed; Sunshine,
+  the reader's own (BVJ: “Make BVJ's version gray band at the top, no band
+  and keep thin line for Letter”). Then 64px (48 on a phone) to the name,
+  whose large part is three lines, “Liberation,” “& Inclusion,” and
+  “Translation,” as wide as the column on a phone and two thirds of it from
+  480px, and whose small parts are Fraunces 400 with the wonk (“Have the
+  Fraunces Light change to Regular, and give them both wonk”). “A Bible
+  that's *for* everyone” is the size of “Introducing the,” Regular with the
+  wonk, in the name's ink, 24px under it, and underlined in LIT Green by a
+  line drawn as if by hand (“Underline … with green,” then “Try replacing
+  the plain underline with one that looks hand drawn”). The buttons are the
+  kit's larger size (“Make the CTA Buttons bigger”), 64px under it (48 on a
+  phone), stacked at one width on a phone. **John 1:1 to 5 and its note are
+  gone** (“Take the passage and footnote out of BVJ's version”), so no
+  scripture is on Home; the letter follows the buttons, with a thin line in
+  the text's ink, as wide as the letter, halfway between (“Add a thin dark
+  line between the buttons and the Letter”). The pairs' words start where
+  the cards' words do (“Have the left edges of each term … align with the
+  left edge of the text in the cards below them”).
 - **The letter, whole** ("Hi there. I'm Brandon."), as today. It ends
   "One Greek word at a time," which leads into the pairs. Its first line is
   the page's flourish ("The dares," viii), and **its last four are Fraunces
@@ -1965,7 +1991,7 @@ the rest “yes,” and “Left Out: yes”).
   articles": the pair is the headline), worded as its entry
   (`faith-trust`, `salvation-liberation`, `righteousness-justness`), and
   opens it. B's first pair, Word → Conversation, has no entry, and John 1
-  shows it on the first screen. **On Home "Traditionally" always stands
+  showed it on the first screen until Q460. **On Home "Traditionally" always stands
   over "In the LIT"** (BDR's E248; BVJ, 2026-12-01: “yes”); an entry keeps
   the two side by side where they fit.
 - **Three cards, drawn as the site's other cards are**: the apps, Study on

@@ -6409,6 +6409,57 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   save for the first two. Recommendation: the tab itself. **Answered** (BVJ,
   2026-12-03, offered the tab as built, the tab with the others sliding apart,
   and the folder): “The tab itself.” As built, then, with the line.
+- **Q460. BVJ's version of Home's first screen** (Q162, Q451, FR-20; BDR's
+  E258 to E260; `index.astro`, `home.css`). From a session on Home alone,
+  2026-12-03, by mockups on the real page (a private artifact, “Home: BDR's
+  ideas”). BVJ, in order: “Center the Q&A too”; the claim and the question at
+  Fraunces's heading weight, the claim smaller; “Have the left edges of each
+  term in the three terms align with the left edge of the text in the cards
+  below them. Have the Fraunces Light change to Regular, and give them both
+  wonk”; “give "A Bible that's *for* everyone" the same size as the
+  "Introducing..."”; more room above it, and “if it's not the same font color,
+  it should be”; “Make the Q&A smaller on mobile”; “Underline "A Bible that's
+  *for* everyone" with green,” then “Try replacing the plain underline with
+  one that looks hand drawn”; “Make the CTA Buttons bigger”; “Put a band, full
+  width across the screen, behind the Q&A”; “Take the passage and footnote out
+  of BVJ's version. Take out some of the space above the buttons”; “Add a thin
+  dark line between the buttons and the Letter”; and, after the band in green,
+  Sunshine, and gray, one band and two: “Make BVJ's version gray band at the
+  top, no band and keep thin line for Letter,” then “build it.” Built as drawn
+  (d60e4c18; src/pages/CLAUDE.md, "The front page," has it whole). Claude's calls: the
+  band's gray is the strong tint (the text at 7.5%), not a gray of its own;
+  the name's three lines are in the markup, so they break nowhere else; the
+  large part's two thirds start at 480px, where the site's other phone rules
+  do, not at 601; the underline is an SVG mask over LIT Green, which draws
+  nothing in forced colors or on paper; Continue reading's button is the
+  larger size too, beside the other two; on a phone the line before the letter
+  has 32px above and below it, the scale's step nearest the mockup's 40, and
+  48 from 480px; the pairs line up by a 1px unseen edge, as a card's is, and
+  not a 25px padding the scale has no step for. **What follows from it**: the
+  announcement gate kept the apps' window off Home because of the passage,
+  so with it gone the window would open over Home from a visit's second
+  page. Claude kept Home free of it by its address and put it to BVJ: “Let
+  it open there as long as it's not the landing page when someone first
+  arrives at the site.” The gate's first rule already says that (never on a
+  visit's first page), so the address check came out again and Home is a
+  page like any other (`announcement-gate.js`). BVJ then went through the
+  site page by page: “It should not open on /study but yes on /read and
+  /apps and /release-notes. Not on /whats-new but yes on glossary, articles,
+  and podcast pages. Yes on /about, the commitments, the license page, and
+  the LSC page. No on /support and /contact. No on the settings and
+  accounts pages. No on /help. Yes on /search, /privacy, terms and
+  conditions, and colophon,” “and of course, none of the pages for a
+  scripture book.” So `/apps`, `/privacy`, and `/terms` left the gate's list
+  of pages and `/whats-new`, `/support`, and `/contact` joined it; Claude
+  put `/contact/thanks` with `/contact`, and “/help” is Study's help page,
+  already on it (62dfaa78). Of the pages left unnamed, BVJ: “no for
+  /app-support, /unsubscribe, the 404 page,” and then of the last, “Maybe
+  we should allow it on 404. It might help give the user some direction.”
+  So `/app-support` (with its thanks page) and `/unsubscribe` joined the
+  list and the 404 page stays open to it; `/courses` alone is unnamed (`src/components/CLAUDE.md`, "The announcement
+  popover," has the whole list). `home-notes.js` is gone. At
+  1440 by 900 “Read John 1” starts below the first screen, as the mockups
+  showed; on a phone it already did.
 
 ## Questions answered before the run
 

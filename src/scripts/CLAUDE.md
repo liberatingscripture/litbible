@@ -52,10 +52,7 @@ From the root's project tree.
                      #   About menus, the menu sheet every "Menu" opens,
                      #   and their news marks; launch-window, a launch's
                      #   announcement window (`src/components/CLAUDE.md`,
-                     #   "The announcement popover"); home-notes, Home's
-                     #   footnotes in the card beside its John 1:1–5, which
-                     #   imports nothing (`src/pages/CLAUDE.md`, "The front
-                     #   page"); tour-offer, the Study
+                     #   "The announcement popover"); tour-offer, the Study
                      #   menu's and Home's "Take the tour" for a
                      #   first-time visitor; place-list, the place's
                      #   list in the line on a page in Read, Learn, or
@@ -901,8 +898,9 @@ notice there or nowhere.
   to dismiss, unless it names the page being read; the menu sheet doesn't
   (PH-14). `ContinueReading.astro` is Home's first row too (FR-07), the kit's
   tinted link with nothing to forget. It is hidden until a record exists,
-  so no JS or no storage means nothing renders. Home's passage is not a
-  chapter and records nothing (`src/pages/CLAUDE.md`, "The front page"). The record is unchanged. Study's LIT tab on /study writes it too
+  so no JS or no storage means nothing renders. Home records nothing
+  (`src/pages/CLAUDE.md`, "The front page"); its row is the kit's larger
+  button there (`large`, Q460). The record is unchanged. Study's LIT tab on /study writes it too
   (`desk/desk-last-read.js`, through `saveLastRead`: the LIT tab last moved in,
   `view: "study"`, after 500 ms, never a draft; BVJ, 2026-11-10). Each save also dispatches a `lit:last-read` window
   event, which only Study (its places, where it runs) hears. The privacy page's storage paragraph names it: keep
