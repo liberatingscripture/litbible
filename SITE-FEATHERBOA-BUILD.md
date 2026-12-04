@@ -6720,8 +6720,12 @@ with its last commit when done; never delete a line.
   (Q454), 4f2e530b. The pane counts' icons (Q455), 5eb5cfae. An empty pane
   has no row (Q456), fe2d55a5. Study's tabs drag into a new order (Q457),
   6a0c008d, merged as #776 (BVJ, 2026-12-03: “Yes, merge it”). The Greek card's
-  word, dictionary form, and Strong's number are links (Q458), 967c4db5. Its
-  record in 00bc9ea8 and after; queue Q419 to Q458
+  word, dictionary form, and Strong's number are links (Q458), 967c4db5. A
+  dragged tab lifts out of its row and goes with the pointer (Q459), bbd40a8f,
+  merged as #777. BDR's notes on Home and /apps (#778), and /apps' larger store
+  buttons and callout titles (E261, E262; #779). `main` merged in at 5ffc8593
+  (40dcb3ba): the drafts' notice and API 2's notes. Its record in 00bc9ea8 and
+  after; queue Q419 to Q459
 
 **Baselines** (Phase 0), from a build of `main` at `18166ff7`, gzip at
 level 9, a page counting its HTML, its stylesheets, and the scripts it loads
