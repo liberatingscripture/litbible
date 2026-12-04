@@ -667,6 +667,60 @@ because nothing carried them there. This file is what carries them now.
 
 ## The list
 
+### 2026-12-04, from BDR: may the apps write collections in 2.3, and can two copies merge member by member?
+
+**An ask from BDR, carried here by BDR's iOS Claude on BDR's word**
+(BDR's picks on a page of BDR's own, 2026-12-04). It asks BVJ to change
+one call: collections are “Edited on the website only, on computers”
+(`STUDY-DESK-FORMAT.md`, “Collections (kind 12)”; BVJ, 2026-11-18).
+**BDR wants Collections in the apps' next release, 2.3 (mid-January),
+and wants the apps to add to them, not only show them.** Please answer
+by number, here or on this entry's pull request.
+
+**What the apps would do**
+
+- **Show every collection** in the reader's chosen order (Bible order,
+  by type, or My order), with its headings and whatever its rules bring
+  in: bookmarks by label, highlights by color, and notes by marker.
+- **Add from the reader.** The selection menu gains Add to Collection:
+  the five collections changed last, then New Collection…, which makes
+  a collection with a name only. Whole verses only, as on the website,
+  and without `verseCopy`, which is optional. A new member goes at the
+  end of `members`, as the website adds one.
+- **Remove inside a collection**, with Undo. Removing something a rule
+  brought in does what the website's “Leave it out of this collection”
+  does: its id goes in `except` on every rule that reaches it, and its
+  place in `exceptAt`.
+- **Keep collections right when an app merges a highlight or cuts one
+  in two**, as BDR already asked (the entry of 2026-11-29, “BDR's
+  answers to the calls left for BDR,” “Collections after a highlight
+  merge”).
+
+**What stays on computers**: arranging (moving members, and
+`arranged`), headings, writing rules, a collection's order, renaming
+it, its description, and deleting it. Sheets don't change: the apps
+show and print them in the website's viewer and don't edit them (the
+entry of 2026-12-01, “BDR's answers,” below).
+
+1. **May the apps write collections as above?** If so, the format's
+   status line would say that computers do everything, and the apps
+   make a collection, add members, and remove them.
+2. **Can two copies of a collection merge member by member, settled
+   before the December 24 freeze?** Today the later save wins the whole
+   collection (rule a, under “Clocks”). Once a phone writes too, a verse
+   added on a phone and an arrangement made on a computer the same week
+   would lose one of the two. The format says member-by-member merging
+   “can be added later without changing the format,” but members carry
+   no times, so telling a member one copy removed from one the other
+   copy added takes something more: a time on each member, a list of
+   removed member ids, or each client keeping the copy it last synced
+   as the base of a three-way merge. Could the website choose one and
+   add merge-vector cases for it, so both apps build to the same tests?
+   It has to be settled by December 24, since the format freezes then.
+
+- **What an app does now**: nothing changes until BVJ answers. Both
+  apps keep carrying collections untouched.
+
 ### 2026-12-01, BDR's answers: the device by its name for a reader under 13, and the apps show a sheet in the website's viewer
 
 Two answers BDR gave on BDR's own questions page, carried here by BDR's
