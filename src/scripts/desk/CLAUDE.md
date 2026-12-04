@@ -938,22 +938,22 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        CT-12). Each count keeps its own widths, as fractions; beside a sheet
        the pane keeps pixels (`side`, 320 at first), a third at most
        (`sideMax`; BVJ, 2026-11-29). The old tree's layouts open
-       through `migrateLayout`. A new kind or rule goes there, never in
-       the page.
+       through `migrateLayout`. A new kind or rule goes there.
      - **`desk-page.js` draws Scripture** from it. A pane's row is
        `study-tabs.js`: the tabs in words, × on hover or focus, then the LIT
        tab's ‹ › and More at its end; tabs that don't fit fold into "N more,"
        the open one always shown (`foldTabs`). More holds "Open in this
-       pane," "Move this tab to" Left, Middle or Right, "Place in row" and its
-       two steps (Q457), "Column widths…" (the line beside the pane,
-       `lineBeside`), the tab's own lines (`on.more`), the "Follow reading"
-       switch and Close. A tab drags, itself in hand (`pane-move.js`), onto another pane, to its
-       end, or among a row's tabs, its own row's too (`dropTab`). **In its own
+       pane," "Move this tab to" a pane or "New pane at the right," "Place
+       in row" (Q457), "Column widths…" (`lineBeside`), the tab's own lines
+       (`on.more`), "Follow reading" and Close. A tab drags, itself in hand
+       (`pane-move.js`), onto another pane, to its end, among a row's tabs,
+       its own row's too (`dropTab`), or to the panes' right edge for a new
+       pane (`moveToNewPane`, Q461). **In its own
        row only the order changes** (`reorderTab`); "N more" counts as after
        the tabs that show. The lines are `pane-lines.js` over `wireLine`
        (rule 4). A tab's body is drawn when it first
        shows, then kept, hidden (`shown` tells one that
-       skipped work meanwhile). Styles: `desk-panes.css`.
+       skipped work). Styles: `desk-panes.css`.
      - **The other places** (9d; `SITE-FEATHERBOA.md`, "What each place
        shows beside it"): the place's own pane first (`place-pane.js`: the
        Notebook's list, rule 13, a sheet's Sheets pane, a collection's

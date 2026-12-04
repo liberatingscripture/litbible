@@ -426,6 +426,54 @@ test("a tab dragged between another pane's tabs lands there, open, that pane the
   assert.deepEqual([openTabs(), working()], [[null, "Matthew 1"], 1]);
 });
 
+test("a tab let go at the panes' right edge is in a new pane there, as More's “New pane at the right” puts it, while the room holds one (Q461)", async () => {
+  await boot();
+  const panesBox = document.querySelector(".desk-ws__panes");
+  Object.defineProperty(panesBox, "clientHeight", { configurable: true, value: 600 });
+  const t = tab("Footnotes");
+  t.setPointerCapture = () => {};
+  document.elementsFromPoint = () => [panes()[1]];
+  const fire = (type, clientX) => t.dispatchEvent(new window.PointerEvent(type, { button: 0, clientX, clientY: 300, bubbles: true, cancelable: true }));
+  fire("pointerdown", 1200);
+  fire("pointermove", 1390);
+  const peek = panesBox.querySelector(":scope > .desk-ws__peek");
+  assert.deepEqual([peek.hidden, peek.textContent], [false, "New pane"], "the new pane peeks in at the edge");
+  fire("pointerup", 1390);
+  t.click();
+  await settle(20);
+  assert.equal(peek.hidden, true);
+  assert.deepEqual(rows(), ["Matthew 1", "Notebook | This verse | Greek", "Footnotes"]);
+  assert.deepEqual(pressed(), [3]);
+  assert.deepEqual([openTabs(), working()], [["Matthew 1", "Notebook", "Footnotes"], 2]);
+  assert.equal(status(), "Footnotes moved to a new pane at the right.");
+  assert.equal(document.activeElement?.textContent, t.textContent, "its tab has the focus");
+  // Three is the most: no new pane offered, by More or at the edge.
+  panes()[2].querySelector(".desk-tabrow__more").click();
+  assert.equal(openMenu().querySelector('[data-key="move-new"]'), null);
+  panes()[2].querySelector(".desk-tabrow__more").click();
+  const g = tab("Greek");
+  g.setPointerCapture = () => {};
+  g.dispatchEvent(new window.PointerEvent("pointerdown", { button: 0, clientX: 900, clientY: 300, bubbles: true }));
+  g.dispatchEvent(new window.PointerEvent("pointermove", { clientX: 1390, clientY: 300, bubbles: true }));
+  assert.equal(peek.hidden, true);
+  g.dispatchEvent(new window.PointerEvent("pointerup", { bubbles: true }));
+  await settle(10);
+
+  // From one pane, by More.
+  countButton(1).click();
+  await settle(20);
+  await more(0, "move-new");
+  assert.equal(stored().scripture.count, 2);
+  assert.equal(panes().length, 2);
+  assert.equal(status().endsWith(" moved to a new pane at the right."), true);
+  // A window with room for two panes, not three: none offered.
+  width = 800;
+  await boot();
+  panes()[1].querySelector(".desk-tabrow__more").click();
+  assert.equal(openMenu().querySelector('[data-key="move-new"]'), null);
+  panes()[1].querySelector(".desk-tabrow__more").click();
+});
+
 test("two LIT tabs put in each other's place, by a drag and by More's steps: the one that leads still leads, and the others still follow it (Q198, Q457)", async () => {
   twoLits();
   await boot();

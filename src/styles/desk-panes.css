@@ -411,27 +411,48 @@ html.desk-ws--resizing * {
   user-select: none;
 }
 
-/* ---------- Moving a tab (SD-32, SD-61, Q457; pane-move.js) ----------
+/* ---------- Moving a tab (SD-32, SD-61, Q457, Q461, Q466; pane-move.js) ----------
    Over a row of tabs a line stands between the two the tab would land
    between, with a foot and a head, so its shape says it is a place and not
-   an edge of a tab. Over the rest of another pane the box covers the pane a
-   drop would move the tab to, its words on a chip of their own over the
-   pane's text; over anything else, a label beside the pointer says where a
-   tab can land. */
+   an edge of a tab. Over the rest of another pane the line stands at the end
+   of that pane's row and words by the tab in hand say which pane, nothing
+   covering the pane (Q466); at the panes' right edge a new pane peeks in;
+   over anything else, a label beside the pointer says where a tab can land. */
 html.desk-ws--moving,
 html.desk-ws--moving * {
   cursor: grabbing !important;
   user-select: none;
 }
 
-.desk-ws__drop {
+/* At the panes' right edge, the new pane a tab can be let go in (pane-move.js;
+   Q461): a strip over the panes' right end, opaque so they don't show through,
+   its face sliding in from the edge. The strip clips the face, since anything
+   past the panes' edge, a slide included, would make them scroll. */
+.desk-ws__peek {
   position: absolute;
   z-index: 10;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.desk-ws__peek-pane {
+  position: absolute;
+  inset: 0;
   box-sizing: border-box;
   border: 2px dashed var(--color-press);
   border-radius: var(--radius-float);
-  background: var(--color-tint);
-  pointer-events: none;
+  background: linear-gradient(var(--color-tint), var(--color-tint)), var(--color-page);
+  animation: desk-peek var(--dur-settled) var(--ease) both;
+}
+
+@keyframes desk-peek {
+  from {
+    translate: 100% 0;
+  }
+
+  to {
+    translate: 0 0;
+  }
 }
 
 /* Its middle is its `left`: half of it is on each side. */
@@ -470,13 +491,19 @@ html.desk-ws--moving * {
     left: calc(50% - 2px);
     border-left: 4px solid Highlight;
   }
+
+  /* Its tint is gone; the edge says where it is. */
+  .desk-ws__peek-pane {
+    border-color: Highlight;
+    background: Canvas;
+  }
 }
 
 /* A tab being dragged: its place in the row is kept, empty, and the tab itself
    is in the pointer's hand (pane-move.js; Q459). This box is at the pointer;
    the copy of the tab in it lies over the tab itself, lifts off the row, and
-   goes where the pointer goes. Over the box, whose tint would gray it, and
-   under the line and the label, which say where it would land. */
+   goes where the pointer goes. Over the new pane, whose tint would gray it,
+   and under the line and the labels, which say where it would land. */
 .desk-tabrow__tab--moving {
   opacity: 0;
 }
@@ -518,6 +545,7 @@ html.desk-ws--moving * {
 }
 
 .desk-ws__drop-label,
+.desk-ws__drop,
 .desk-ws__miss {
   padding: var(--space-1) var(--space-3);
   border: 1px solid var(--color-float-edge);
@@ -536,8 +564,10 @@ html.desk-ws--moving * {
   white-space: nowrap;
 }
 
-/* On one line where the panes have room for it, and never past their edge
+/* By the tab in hand: where it can land, or which pane it would go to. On one
+   line where the panes have room for it, and never past their edge
    (pane-move.js), where it would make them scroll. */
+.desk-ws__drop,
 .desk-ws__miss {
   position: absolute;
   z-index: 12;
@@ -548,6 +578,7 @@ html.desk-ws--moving * {
 }
 
 .desk-ws__drop[hidden],
+.desk-ws__peek[hidden],
 .desk-ws__held[hidden],
 .desk-ws__place[hidden],
 .desk-ws__miss[hidden] {
