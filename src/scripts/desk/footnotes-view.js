@@ -11,8 +11,9 @@
 //
 // Nothing here adds to the scripture. With a notebook (3g) each note carries
 // the Pin button it has in This verse and in Chapter View's Footnotes list
-// (pins.js), under the note, then the flag a rewritten pinned note gets;
-// pins.js draws the flags, since it already follows the notebook.
+// (pins.js), at the right end of the letter's line (BVJ, 2026-12-03; Q463),
+// and under the note the flag a rewritten pinned note gets; pins.js draws the
+// flags, since it already follows the notebook.
 // The list scrolls inside the pane (its nearest scrolling ancestor), never the
 // page.
 //
@@ -66,7 +67,7 @@ export function createFootnotesView({ idSuffix = "", onVerse = null, store = nul
         // it here (tab-footnotes.js).
         const { li, body } = footnoteItem({ id, letter, verse, body: source.footnoteBody(id), label, onVerse, cls: "desk-fns" });
         if (body) routeFootnoteLinks(body, showPassage);
-        // Pin, as under the note in the Footnotes list. A pin names the note
+        // Pin, on the letter's line (desk.css places it). A pin names the note
         // by its id on its chapter's own page (`pinId`), which a chapter the
         // reading page reads on into carries with a prefix.
         const pin = store ? pinButton(pinId ?? id, letter, { bookKey: source.bookKey, chapter: source.chapter }) : null;
