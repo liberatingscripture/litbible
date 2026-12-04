@@ -181,8 +181,8 @@ personal Google account is no longer used by anything.
 
 **Where the work is today** (2026-12-04): all of it is on GitHub. What
 readers run (1.4.0) is the `v1.4.0` tag, on the `Tester-debug` branch;
-the notebook work is the `feat/notebook-sync` branch. GitHub's `main`
-was last moved on 2026-08-04, so start from `Tester-debug` or the tag.
+the notebook work is the `feat/notebook-sync` branch, and `main` is at
+1.4.0, what has shipped.
 
 **What stops, and when, if no one acts.** Nothing on Android's side has
 a yearly fee: Play's registration was paid once.
@@ -218,7 +218,8 @@ a yearly fee: Play's registration was paid once.
 
 1. **Get the source**: be added to the GitHub repository (or have it
    moved to the Collective's organization) and clone it. `Tester-debug`
-   is what testers install; each release is a tag (`v1.4.0`).
+   is what testers install; `main` is what has shipped, and each
+   release is a tag (`v1.4.0`).
 2. **Build it**: install Android Studio, open the project, and run
    `./gradlew assembleDebug` with Studio's own Java 17. `CLAUDE.md` in
    the repository is the map: how it's built, what must not break, and
