@@ -364,9 +364,10 @@ export function createTour({ panel, canKeep = true, store = null }) {
     async panel() {
       closePanel();
       panel.showTab("mine", { focus: false, remember: false });
-      // The title's menu, which the card names.
-      const marks = [panel.el.querySelector(".desk-panel__title-button")].filter(visible);
-      return { el: panel.el, side: "left", marks };
+      // The Notebook tab, which the step is about. It marked the title's menu,
+      // which the card names after it (BVJ, 2026-12-03: "The step introducing
+      // the notebook tab highlights the notebook menu instead"; Q462).
+      return { el: panel.el, side: "left", marks: tabButton("mine") };
     },
 
     async verse() {
