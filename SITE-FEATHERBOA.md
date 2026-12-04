@@ -2488,6 +2488,13 @@ Desk, with an idea of their own, which is open ("Where a sheet sits," below).
   “Formatted text”), with one note for BDR to confirm (BDR confirmed it,
   2026-12-01), and Literata leaves the site. A serif could return as a
   choice for the whole sheet, since the set may grow.
+- **The sheet editor offers no font** (BVJ, 2026-12-03: “The font options
+  in the sheet editor can be removed. It's redundant with the
+  heading/quotation/etc. setting”; Q466), which takes back the Font group
+  above: the Paragraph menu's Heading and Subheading set the headings'
+  face. The format keeps `display`, since its set only grows, so a sheet
+  that holds one still draws it and prints it, and Clear formatting takes
+  it off.
 
 ### Names
 

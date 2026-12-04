@@ -6728,8 +6728,9 @@ with its last commit when done; never delete a line.
   about the Notebook tab marks that tab (Q462), fc1deb45; the Footnotes tab's
   Pin is at the right end of the letter's line (Q463), 87c3c0fc; and All
   settings has no switches for marks, which are the Display tray's “Your
-  marks” alone (Q464), d2866c97 (BVJ, 2026-12-03). Its record in 00bc9ea8
-  and after; queue Q419 to Q465
+  marks” alone (Q464), d2866c97 (BVJ, 2026-12-03). The sheet editor offers no
+  font, the Paragraph menu's headings doing that job (Q466), 4dcf7d49. Its
+  record in 00bc9ea8 and after; queue Q419 to Q466
 
 **Baselines** (Phase 0), from a build of `main` at `18166ff7`, gzip at
 level 9, a page counting its HTML, its stylesheets, and the scripts it loads
