@@ -6452,8 +6452,8 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   scripture book.” So `/apps`, `/privacy`, and `/terms` left the gate's list
   of pages and `/whats-new`, `/support`, and `/contact` joined it; Claude
   put `/contact/thanks` with `/contact`, and “/help” is Study's help page,
-  already on it (`src/components/CLAUDE.md`, "The announcement popover,"
-  has the whole list). `home-notes.js` is gone. At
+  already on it (62dfaa78; `src/components/CLAUDE.md`, "The announcement
+  popover," has the whole list). `home-notes.js` is gone. At
   1440 by 900 “Read John 1” starts below the first screen, as the mockups
   showed; on a phone it already did.
 
