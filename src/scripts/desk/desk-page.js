@@ -502,11 +502,11 @@ async function start() {
   // ---- the panes ----
 
   const panesBox = el("div", "desk-ws__panes");
-  // By a dragged tab over another pane: “Move to right pane” (Q462).
+  // By a dragged tab over another pane: “Move to right pane” (Q466).
   const drop = el("div", "desk-ws__drop");
   drop.hidden = true;
   // Between two tabs of a row, or at the end of another pane's, where a
-  // dragged one would land (Q457, Q462).
+  // dragged one would land (Q457, Q466).
   const placeLine = el("div", "desk-ws__place");
   placeLine.hidden = true;
   // In the pointer's hand: the dragged tab itself (Q459).

@@ -6442,7 +6442,7 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   it, as before. Cost: none left. Recommendation: as built. (Numbered Q460
   in its first commits, until #782, opened first, was found to hold that
   number; renumbered in ab9f047a.)
-- **Q462. Over another pane, a line at its row's end, not a box over the
+- **Q466. Over another pane, a line at its row's end, not a box over the
   pane** (SD-32; `pane-move.js`, `desk-panes.css`). BVJ, 2026-12-03, trying
   Q461: “I'm not sure about the pane outline for a pane that's already
   there. It can allow the tab to be dropped, but maybe not mark the whole
@@ -6459,7 +6459,9 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   is a label by the tab in hand, inside the panes. Claude's call: a row
   that shows no tab gets the words alone. Other choices: C or D; a faint
   tint on the pane with the line. Cost: none left. Recommendation: as
-  built.
+  built. (Numbered Q462 in its first commits; Featherboa's own Q462 to
+  Q464 landed first, and its record runs the queue to Q465, so this is
+  Q466.)
 
 ## Questions answered before the run
 

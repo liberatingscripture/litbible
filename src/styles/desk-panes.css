@@ -411,12 +411,12 @@ html.desk-ws--resizing * {
   user-select: none;
 }
 
-/* ---------- Moving a tab (SD-32, SD-61, Q457, Q461, Q462; pane-move.js) ----------
+/* ---------- Moving a tab (SD-32, SD-61, Q457, Q461, Q466; pane-move.js) ----------
    Over a row of tabs a line stands between the two the tab would land
    between, with a foot and a head, so its shape says it is a place and not
    an edge of a tab. Over the rest of another pane the line stands at the end
    of that pane's row and words by the tab in hand say which pane, nothing
-   covering the pane (Q462); at the panes' right edge a new pane peeks in;
+   covering the pane (Q466); at the panes' right edge a new pane peeks in;
    over anything else, a label beside the pointer says where a tab can land. */
 html.desk-ws--moving,
 html.desk-ws--moving * {

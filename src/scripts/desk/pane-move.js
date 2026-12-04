@@ -15,7 +15,7 @@
 //   order changes.
 // - **Let go anywhere else on another pane, it goes to the end of that pane's
 //   row**, where the line stands meanwhile, the words “Move to right pane” by
-//   the tab in hand. Nothing covers the pane (BVJ, 2026-12-03; Q462: “It can
+//   the tab in hand. Nothing covers the pane (BVJ, 2026-12-03; Q466: “It can
 //   allow the tab to be dropped, but maybe not mark the whole pane?”). In
 //   another pane it opens, and that pane becomes the working one. No pane's
 //   edge splits it, and nothing swaps: tabs moving is how panes change places.

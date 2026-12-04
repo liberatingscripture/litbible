@@ -3,7 +3,7 @@
 // SD-32, SD-61; along its row, Q457). The rules (moveTab, dropTab) are
 // desk-study.test.js's and desk-study-drawing.test.js's; these hold the drag
 // to them: the line between two tabs, the line at the end of another pane's
-// row with its words (Q462), the label over nothing,
+// row with its words (Q466), the label over nothing,
 // the tab in the pointer's hand (Q459), the new pane at the right edge (Q461),
 // Escape, a click that is not a drag, and what a drop asks for.
 //
@@ -97,7 +97,7 @@ function page({ one = false, adds = false, refuses = false } = {}) {
   return { tab, tabs, rows, x, paneEls, line, drop, miss, held, peek, marks, moved, added, said, clicks, press, answers: (a) => { answer = a; } };
 }
 
-test("dropping a tab anywhere on another pane moves it to the end of its row, where the line stands, and says so (Q462)", () => {
+test("dropping a tab anywhere on another pane moves it to the end of its row, where the line stands, and says so (Q466)", () => {
   const { paneEls, line, drop, marks, moved, said, press } = page();
   const drag = press();
   drag.to(800, 300, paneEls[1]);
@@ -113,7 +113,7 @@ test("dropping a tab anywhere on another pane moves it to the end of its row, wh
   assert.equal(document.documentElement.classList.contains("desk-ws--moving"), false);
 });
 
-test("over a pane whose row shows no tab, the words alone say where it goes (Q462)", () => {
+test("over a pane whose row shows no tab, the words alone say where it goes (Q466)", () => {
   const { tabs, paneEls, drop, marks, moved, press } = page();
   tabs.t5.hidden = tabs.t6.hidden = true;
   const drag = press();
@@ -154,7 +154,7 @@ test("the label stays inside the panes, above the pointer at their foot, so it n
   assert.deepEqual(at(), ["700px", "536px"]);
 });
 
-test("over another pane the words are by the tab in hand, inside the panes, so they never cover it or make the panes scroll (Q459, Q462)", () => {
+test("over another pane the words are by the tab in hand, inside the panes, so they never cover it or make the panes scroll (Q459, Q466)", () => {
   const { paneEls, drop, press } = page();
   const panesBox = paneEls[0].parentElement;
   for (const [node, sizes] of [[panesBox, { clientWidth: 1000, clientHeight: 600 }], [drop, { offsetWidth: 140, offsetHeight: 30 }]]) {
