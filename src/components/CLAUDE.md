@@ -389,19 +389,27 @@ above; `SITE-FEATHERBOA.md`, "Nothing interrupts the reader").
      owner decision);
   2. never on a link shared into scripture (`#v16`, a range `#v16-17`, a part
      anchor `#john-8-p9`, a Read View verse `#john-3-v16`);
-  3. never on `/apps`, its own CTA destination, or `/privacy`, which people
-     open to read terms rather than to be pitched to, nor on Study's pages
-     (`/study`, `/study/help`, `/notebook`, `/sheets`, `/collections`), All settings (`/settings`), or the account pages
-     (`/account`, `/account/connect`, `/delete-account`), opened mid-task
-     (E73; `SUPPRESSED_PATHS`);
+  3. never on the pages BVJ named (2026-12-03; `SUPPRESSED_PATHS`):
+     `/whats-new`, `/support`, `/contact` and its thanks page, Study's pages
+     (`/study`, `/study/help`, `/notebook`, `/sheets`, `/collections`; E73),
+     All settings (`/settings`), and the account pages (`/account`,
+     `/account/connect`, `/delete-account`), most of them opened mid-task.
+     BVJ named the rest as yes: Home, `/read`, `/apps`, `/release-notes`,
+     the glossary, articles, the podcast, `/about`, the commitments,
+     `/license`, the Collective's page, `/search`, `/privacy`, `/terms`, and
+     the colophon. `/apps`, `/privacy`, and `/terms` were on the no list
+     until then. A page neither list names follows the other rules;
   4. **never over scripture**: a chapter or an intro, or Read View (owner,
-     2026-09-28), and /study and a sheet's page (Featherboa, "Nothing
+     2026-09-28; BVJ again, 2026-12-03: “none of the pages for a scripture
+     book”), and /study and a sheet's page (Featherboa, "Nothing
      appears over scripture unless the reader asked for it"). A reader who
      chose a passage came to read it. An announcement can opt out with
-     `{ overScripture: true }`;
-  5. **never on Home** (`HOME_PATH`): it counted as scripture from
-     Checkpoint A for its John 1:1–5, and kept its place when the passage
-     left (Q460), so nothing new opens over it until BVJ says otherwise.
+     `{ overScripture: true }`.
+  Home counted as scripture for its John 1:1–5 from Checkpoint A until the
+  passage left (Q460). Since then an announcement may open there as on any
+  page, never on a visit's first page (rule 1; BVJ, 2026-12-03: “Let it
+  open there as long as it's not the landing page when someone first
+  arrives at the site”).
   What belongs to one announcement stays in its component, passed to the gate
   as `skip` or kept in its own markup, so the slot never learns about apps.
   The app announcement adds one such rule (owner, 2026-09-28). Its dismissal

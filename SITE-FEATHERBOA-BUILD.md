@@ -6437,11 +6437,25 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   48 from 480px; the pairs line up by a 1px unseen edge, as a card's is, and
   not a 25px padding the scale has no step for. **What follows from it**: the
   announcement gate kept the apps' window off Home because of the passage,
-  so with it gone the window opened over Home from a visit's second page.
-  Claude kept Home as it was, by its address (`HOME_PATH`,
-  `announcement-gate.js`), and put it to BVJ: keep Home free of it, or let it
-  open there as on any other page. `home-notes.js` is gone. At 1440 by 900 “Read John 1” starts below the first screen, as the
-  mockups showed; on a phone it already did.
+  so with it gone the window would open over Home from a visit's second
+  page. Claude kept Home free of it by its address and put it to BVJ: “Let
+  it open there as long as it's not the landing page when someone first
+  arrives at the site.” The gate's first rule already says that (never on a
+  visit's first page), so the address check came out again and Home is a
+  page like any other (`announcement-gate.js`). BVJ then went through the
+  site page by page: “It should not open on /study but yes on /read and
+  /apps and /release-notes. Not on /whats-new but yes on glossary, articles,
+  and podcast pages. Yes on /about, the commitments, the license page, and
+  the LSC page. No on /support and /contact. No on the settings and
+  accounts pages. No on /help. Yes on /search, /privacy, terms and
+  conditions, and colophon,” “and of course, none of the pages for a
+  scripture book.” So `/apps`, `/privacy`, and `/terms` left the gate's list
+  of pages and `/whats-new`, `/support`, and `/contact` joined it; Claude
+  put `/contact/thanks` with `/contact`, and “/help” is Study's help page,
+  already on it (`src/components/CLAUDE.md`, "The announcement popover,"
+  has the whole list). `home-notes.js` is gone. At
+  1440 by 900 “Read John 1” starts below the first screen, as the mockups
+  showed; on a phone it already did.
 
 ## Questions answered before the run
 

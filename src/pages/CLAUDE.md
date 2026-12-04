@@ -115,8 +115,9 @@ a thin line in the text's ink, as wide as the letter; the letter; three
 pairs; two cards (three where Study runs); and four questions. **No
 scripture is on Home since Q460**: John 1:1 to 5 and its "Conversation"
 note, under the name from Checkpoint A (Q162, E245), left with
-`home-notes.js`; the announcement gate keeps Home free of its window by
-address instead (`src/components/CLAUDE.md`, "The announcement popover"). No
+`home-notes.js`, so an announcement may open on Home from a visit's second
+page, never where a visit lands (BVJ, 2026-12-03; `src/components/CLAUDE.md`,
+"The announcement popover"). No
 green band but a launch's: `LAUNCH_BAND` in the page's frontmatter takes
 its words and last day from `src/lib/launch.mjs` (none yet;
 `STUDY-DESK.md`, Phase 6, "The announcement"), a build after its last day

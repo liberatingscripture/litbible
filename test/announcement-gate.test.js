@@ -121,13 +121,13 @@ test("isOverScripture asks for a chapter or intro, Read View, Study's page, and 
   assert.equal(isOverScripture({ querySelector: () => ({}) }), true);
 });
 
-test("shouldAnnounce: never on Home, which held John 1:1–5 until Q460 and keeps its place", () => {
+test("shouldAnnounce: on Home from a visit's second page, never where a visit lands (BVJ, 2026-12-03; Q460)", () => {
   for (const pathname of ["/", "/index.html"]) {
-    page({ pathname });
-    assert.equal(shouldAnnounce({ cookie: COOKIE }), false, pathname);
+    page({ pv: 0, pathname });
+    assert.equal(shouldAnnounce({ cookie: COOKIE }), false, `${pathname}, landing`);
+    page({ pv: 1, pathname });
+    assert.equal(shouldAnnounce({ cookie: COOKIE }), true, `${pathname}, second page`);
   }
-  page({ pathname: "/about/" });
-  assert.equal(shouldAnnounce({ cookie: COOKIE }), true);
 });
 
 test("Home holds no scripture since its John 1:1–5 left (Q460), so it carries no mark", () => {
@@ -211,15 +211,20 @@ test("shouldAnnounce: never on a shared verse link", () => {
   assert.equal(shouldAnnounce({ cookie: COOKIE }), false);
 });
 
-test("shouldAnnounce: never on /apps, /privacy, Study, its help, or its places' pages (E73, Phase 9c)", () => {
-  for (const pathname of ["/apps", "/apps/", "/privacy", "/privacy/", "/terms", "/terms/", "/delete-account", "/delete-account/", "/account", "/account/", "/account/connect", "/account/connect/", "/study", "/study/", "/study/help", "/study/help/", "/notebook", "/notebook/", "/sheets", "/sheets/", "/collections", "/collections/", "/settings", "/settings/"]) {
+test("shouldAnnounce: never on the pages BVJ named (2026-12-03): What's new, Support, Contact, Study's, settings, and the account pages", () => {
+  for (const pathname of ["/whats-new", "/whats-new/", "/support", "/support/", "/contact", "/contact/", "/contact/thanks", "/contact/thanks/", "/delete-account", "/delete-account/", "/account", "/account/", "/account/connect", "/account/connect/", "/study", "/study/", "/study/help", "/study/help/", "/notebook", "/notebook/", "/sheets", "/sheets/", "/collections", "/collections/", "/settings", "/settings/"]) {
     page({ pathname });
     assert.equal(shouldAnnounce({ cookie: COOKIE }), false, pathname);
   }
-  page({ pathname: "/apps/beta/" });
-  assert.equal(shouldAnnounce({ cookie: COOKIE }), true);
   page({ pathname: "/accounts/" });
   assert.equal(shouldAnnounce({ cookie: COOKIE }), true, "only the account pages themselves");
+});
+
+test("shouldAnnounce: from a visit's second page, on every page BVJ said yes to (2026-12-03)", () => {
+  for (const pathname of ["/", "/read/", "/apps/", "/release-notes/", "/glossary/", "/articles/", "/articles/what-is-the-lit/", "/found-in-translation-podcast/", "/about/", "/translation-commitments/", "/license/", "/liberating-scripture-collective/", "/search/", "/privacy/", "/terms/", "/colophon/"]) {
+    page({ pathname });
+    assert.equal(shouldAnnounce({ cookie: COOKIE }), true, pathname);
+  }
 });
 
 test("shouldAnnounce: never over scripture, unless the announcement opts out", () => {
