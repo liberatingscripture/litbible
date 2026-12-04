@@ -7,9 +7,10 @@ import "../styles/pages/settings.css";
  * DI-21, NB-24 to NB-29): what the Display tray ("Aa") doesn't hold, on one
  * page every reader reaches from the tray's foot. Every reader gets the
  * keyboard shortcuts' switch (DI-20: required, WCAG 2.1.4), wired by
- * src/scripts/settings-page.js. Study's parts (the finer mark choices,
- * backup, the account link, and Delete in bulk last; how the Notebook
- * panel started retired with the Read page's three panes, BVJ 2026-11-29)
+ * src/scripts/settings-page.js. Study's parts (backup, the account link,
+ * and Delete in bulk last; how the Notebook panel started retired with the
+ * Read page's three panes, BVJ 2026-11-29, and "Your marks" with its finer
+ * choices left for the Display tray alone, BVJ 2026-12-03, Q464)
  * are drawn into [data-settings-page] by
  * src/scripts/desk/settings-page.js, which desk-gate.js imports only where
  * Study is on. noindex, out of the sitemap (astro.config.mjs) and out of
@@ -69,7 +70,7 @@ import "../styles/pages/settings.css";
              are drawn by script, so the ids stand here empty until then, and
              without Study; desk/settings-page.js clears this place, draws each
              section under its own id, and goes to the one the address names. -->
-        <span id="marks" hidden></span><span id="backup" hidden></span><span id="delete-in-bulk" hidden></span>
+        <span id="backup" hidden></span><span id="delete-in-bulk" hidden></span>
       </div>
     </div>
   </div>

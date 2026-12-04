@@ -369,8 +369,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      through below its place** (E151, `--desk-note-slot`). **One note stays
      open at a time** (E156): opening one folds the last, and a click outside
      it folds it.
-     The notes' setting (`data-desk-notes`) has no pre-paint script. Turning "Your marks" off (M1, key H; the tray and All
-     settings, `desk-marks.mjs`) saves, turns off and puts back "Notes in the
+     The notes' setting (`data-desk-notes`) has no pre-paint script. Turning "Your marks" off (M1, key H; the
+     tray, `desk-marks.mjs`) saves, turns off and puts back "Notes in the
      margin", "Bookmarks" and both views' highlights (`note-settings.js`). Going to a note
      from the panel still marks its words and focuses their first verse
      number (BA19).
@@ -397,8 +397,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      `desk.css`). The overlap rule is `src/lib/desk-highlights.mjs`
      (pure, unit-tested), applied only when this reader makes or removes a
      highlight, never to records from elsewhere, and committed in one
-     transaction (`store.commit`). The switch is All settings' "Highlights,"
-     under "Your marks"; Read View's own (`lit-desk-read-highlights`) is still
+     transaction (`store.commit`). Only "Your marks" switches it (All
+     settings' switches went, Q464); Read View's own (`lit-desk-read-highlights`) is still
      put back by the hide, though no page offers it (queue Q88). On /study
      each LIT tab has its own (rule 18, E108).
   8. **Notes on a glossary entry or an article** (N11) are **out of
@@ -493,8 +493,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      only a note's icon ("Marker: Question," "the Question marker"); a
      trashed item's leftover is "a record that it was deleted," never a
      marker or a note. "Marks" is the umbrella for notes, highlights, and
-     bookmarks, defined under All settings' "Your marks" and in the help
-     page's paragraph of that name, so a bookmark "shows in red," not "is a
+     bookmarks, defined in the help page's paragraph "Your marks," so a bookmark "shows in red," not "is a
      red mark."
   11. **Ctrl+Z (⌘Z) and redo undo this tab's changes to the notebook**, one
      history per page visit, 50 deep. The store records an entry for every

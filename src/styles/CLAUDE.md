@@ -255,8 +255,8 @@
   "Dark"), and on a chapter's page View ("Verse and chapter numbers,"
   "Footnote letters," "Key terms," and where Study runs "Your
   marks," which `desk/note-settings.js` adds), then "All settings →" at
-  its foot (`/settings`, every reader's: the Keyboard switch, Your marks'
-  finer choices, the Notebook's start and Delete in bulk). Every control is
+  its foot (`/settings`, every reader's: the Keyboard switch, then Study's
+  backup and Delete in bulk). Every control is
   the kit's: a face a `kit-row`, a row of choices a `kit-choices` of
   `kit-tab`s (`role="radio"` in a `role="radiogroup"`, one Tab stop, the
   arrows, Home and End inside), a switch a `kit-switch`. "Show the

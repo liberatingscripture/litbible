@@ -1,8 +1,8 @@
 // All settings' Study part (src/scripts/desk/settings-page.js; Featherboa,
 // Phase 4, part three) driven in a browser DOM, on the real store over
-// fake-indexeddb: its sections and their order, Your marks and its finer
-// choices, and Delete in bulk (how the Notebook panel started retired with
-// the Read page's three panes, BVJ 2026-11-29), which came from
+// fake-indexeddb: its sections and their order, and Delete in bulk (how the
+// Notebook panel started retired with the Read page's three panes, BVJ
+// 2026-11-29, and "Your marks" with its finer choices, BVJ 2026-12-03), which came from
 // My Notebook with its tests (GF8a-2, Audit 8 decision 8, D13, E183) and took
 // NB-19's words. The part every reader gets is test/settings-page.test.js.
 // The page starts itself when imported, so each test imports a fresh copy
@@ -16,7 +16,6 @@ import { settle, window } from "./helpers/browser-env.mjs";
 const { createRecord, TRASH_DAYS } = await import("../src/lib/desk-records.mjs");
 const { createSheet } = await import("../src/lib/desk-sheets.mjs");
 const { createCollection } = await import("../src/lib/desk-collections.mjs");
-const { HIDE_KEY, MARK_SETTINGS } = await import("../src/lib/desk-marks.mjs");
 const { RETIRED_START_KEYS } = await import("../src/lib/desk-start.mjs");
 
 // An open channel keeps node alive; the stores here are never closed.
@@ -70,7 +69,7 @@ async function openPage({ seed = [], url = "http://localhost/settings/", account
     "afterbegin",
     `<div class="settings-page"><div class="settings-page__inner"><h1 class="settings-page__title">All settings</h1>
       <div class="settings-page__desk" data-settings-page><p class="settings-page__loading">Loading Study’s settings…</p>
-      <span id="marks" hidden></span><span id="backup" hidden></span><span id="delete-in-bulk" hidden></span></div>
+      <span id="backup" hidden></span><span id="delete-in-bulk" hidden></span></div>
     </div></div>`,
   );
   const page = await import(`../src/scripts/desk/settings-page.js?n=${++n}`);
@@ -132,10 +131,10 @@ test("a bulk deletion offers its Undo in the bar, and Undo brings everything bac
 
 /* ── The page ── */
 
-test("Study's sections, in order: Your marks, the backup, and Delete in bulk last (NB-24 to NB-29)", async () => {
+test("Study's sections, in order: the backup, and Delete in bulk last (NB-24 to NB-29)", async () => {
   await openPage();
   assert.equal(q(".settings-page__loading"), null, "the loading line gives way");
-  assert.deepEqual(sectionIds(), ["marks", "backup", "delete-in-bulk"]);
+  assert.deepEqual(sectionIds(), ["backup", "delete-in-bulk"]);
   assert.ok(
     sectionIds().every((id) => document.querySelectorAll(`[id="${id}"]`).length === 1),
     "the page's empty ids for the help page's links give way to the sections",
@@ -143,7 +142,7 @@ test("Study's sections, in order: Your marks, the backup, and Delete in bulk las
   const sections = [...document.querySelectorAll("[data-settings-page] > section")];
   assert.deepEqual(
     sections.map((s) => document.getElementById(s.getAttribute("aria-labelledby"))?.textContent),
-    ["Your marks", "Back up your Notebook", "Delete in bulk"],
+    ["Back up your Notebook", "Delete in bulk"],
     "each section is named by its heading",
   );
   assert.ok(sections.every((s) => s.firstElementChild.tagName === "H2"), "each opens with its heading");
@@ -151,7 +150,7 @@ test("Study's sections, in order: Your marks, the backup, and Delete in bulk las
 
 test("where accounts are open, a link to them follows the backup (DI-21)", async () => {
   await openPage({ account: true });
-  assert.deepEqual(sectionIds(), ["marks", "backup", "account", "delete-in-bulk"]);
+  assert.deepEqual(sectionIds(), ["backup", "account", "delete-in-bulk"]);
   const link = q("#account a");
   assert.equal(link.getAttribute("href"), "/account/");
   assert.equal(link.textContent, "Account and devices");
@@ -159,10 +158,9 @@ test("where accounts are open, a link to them follows the backup (DI-21)", async
 
 test("where the browser keeps no notebook, there is no backup, and Delete in bulk says why", quiet(async () => {
   await openPage({ noNotebook: true });
-  assert.deepEqual(sectionIds(), ["marks", "delete-in-bulk"]);
+  assert.deepEqual(sectionIds(), ["delete-in-bulk"]);
   assert.match(q("#delete-in-bulk .settings-page__none").textContent, /isn’t letting the site keep a Notebook/);
   assert.equal(q("[data-settings-delete]"), null);
-  assert.ok(q('[data-settings-switch="marks"]'), "the settings that need no notebook still work");
 }));
 
 test("an address naming a part goes to it once the page is drawn, and a broken one is left alone (SEC4-2)", async () => {
@@ -182,53 +180,15 @@ test("an address naming a part goes to it once the page is drawn, and a broken o
   }
 });
 
-/* ── Your marks (DI-11 to DI-13) ── */
+/* ── Your marks, the Display tray's alone (BVJ, 2026-12-03; Q464) ── */
 
-test("Your marks, then its finer choices: one off leaves the switch on, and hiding all brings back what showed", async () => {
+test("All settings has no switch for marks: “Your marks” is the Display tray's, and H", async () => {
   await openPage();
-  const sw = (name) => q(`[data-settings-switch="${name}"]`);
-  assert.equal(sw("marks").getAttribute("role"), "switch");
-  assert.equal(sw("marks").textContent, "Your marks");
-  assert.equal(sw("marks").getAttribute("aria-checked"), "true");
-  const finer = q(".settings-page__finer");
-  assert.equal(finer.getAttribute("role"), "group");
-  assert.equal(finer.getAttribute("aria-label"), "Which of your marks show");
-  assert.deepEqual([...finer.querySelectorAll('[role="switch"]')].map((b) => b.dataset.settingsSwitch), ["notes", "bookmarks", "highlights"]);
-  assert.deepEqual([sw("notes").textContent, sw("bookmarks").textContent], ["Notes in the margin", "Bookmarks"]);
-
-  click(sw("notes"));
-  assert.equal(sw("notes").getAttribute("aria-checked"), "false");
-  assert.equal(localStorage.getItem(MARK_SETTINGS.notes.key), "off");
-  assert.equal(sw("marks").getAttribute("aria-checked"), "true", "bookmarks and highlights still show");
-
-  click(sw("marks"));
-  assert.equal(sw("marks").getAttribute("aria-checked"), "false");
-  assert.equal(sw("bookmarks").getAttribute("aria-checked"), "false");
-  assert.ok(localStorage.getItem(HIDE_KEY), "what showed is remembered");
-
-  click(sw("marks"));
-  assert.equal(sw("marks").getAttribute("aria-checked"), "true");
-  assert.equal(sw("notes").getAttribute("aria-checked"), "false", "notes stay off, as they were");
-  assert.equal(sw("bookmarks").getAttribute("aria-checked"), "true");
-  assert.equal(localStorage.getItem(HIDE_KEY), null);
-});
-
-test("Highlights says where the browser can't draw them, and the line under Your marks follows the shortcuts", async () => {
-  await openPage();
-  const highlights = q('[data-settings-switch="highlights"]');
-  const drawn = "highlights" in CSS && typeof globalThis.Highlight !== "undefined";
-  assert.equal(highlights.disabled, !drawn);
-  assert.equal(highlights.textContent, drawn ? "Highlights" : "Highlights (this browser can’t draw them)");
-
-  const marks = q('[data-settings-switch="marks"]');
-  const hint = () => document.getElementById(marks.getAttribute("aria-describedby")).textContent;
-  assert.equal(marks.getAttribute("aria-keyshortcuts"), "H");
-  assert.match(hint(), /Press H to hide or show them; nothing is deleted\./);
-  // The page's Keyboard switch (src/scripts/settings-page.js) says so this way.
-  localStorage.setItem("lit-shortcuts", "off");
-  document.dispatchEvent(new window.CustomEvent("lit:shortcuts-changed"));
-  assert.equal(marks.hasAttribute("aria-keyshortcuts"), false);
-  assert.equal(hint(), "Your notes, highlights, and bookmarks. Hiding them deletes nothing.");
+  assert.equal(q("#marks"), null);
+  assert.equal(q("[data-settings-page] [role=\"switch\"]"), null);
+  assert.equal(q(".settings-page__finer"), null);
+  assert.ok(![...document.querySelectorAll("[data-settings-page] h2")].some((h) => h.textContent === "Your marks"), "no section of its own");
+  assert.doesNotMatch(q("[data-settings-page]").textContent, /Notes in the margin/);
 });
 
 /* ── The Notebook's start, retired (NB-25; BVJ, 2026-11-29) ── */

@@ -2,14 +2,16 @@
 //
 // "Your marks" (src/lib/desk-marks.mjs; DI-11, DI-13, DI-18): the four
 // switches it merged become one switch and its finer choices with no key
-// renamed and nothing rewritten, so every reader keeps what they had. Run
-// over every combination of the four stored settings, with and without a
-// record an earlier hide kept.
+// renamed and nothing rewritten, so every reader keeps what they had. When
+// All settings' finer switches went (BVJ, 2026-12-03; Q464), a kind turned
+// off alone there comes back, since nothing else could turn it on. Run over
+// every combination of the four stored settings, with and without a record
+// an earlier hide kept.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { FINER_MARKS, HIDE_KEY, MARK_SETTINGS, hideMarks, marksOn, readHidden, showMarks } from "../src/lib/desk-marks.mjs";
+import { FINER_MARKS, HIDE_KEY, MARK_SETTINGS, hideMarks, marksOn, readHidden, showMarks, strandedMarks } from "../src/lib/desk-marks.mjs";
 
 const NAMES = Object.keys(MARK_SETTINGS);
 
@@ -37,7 +39,7 @@ test("the keys are the ones the four switches wrote, so nothing is migrated", ()
   );
   assert.equal(HIDE_KEY, "lit-desk-hide");
   assert.deepEqual(DEFAULTS, { notes: "on", bookmarks: "on", highlights: "on", readHighlights: "off" });
-  // All settings offers the three a page draws; Read View's own is no page's.
+  // The three kinds a page draws; Read View's own is no page's.
   assert.deepEqual([...FINER_MARKS], ["notes", "bookmarks", "highlights"]);
 });
 
@@ -85,14 +87,29 @@ test("a second hide keeps the first hide's memory, over every combination (NB8-6
   }
 });
 
-test("a finer choice turned on while the marks are hidden shows that one alone, and the switch is on again", () => {
-  const values = { notes: "on", bookmarks: "on", highlights: "off", readHighlights: "off" };
+test("one kind turned on while the marks are hidden shows that one alone, and the switch is on again", () => {
+  const values = { notes: "on", bookmarks: "on", highlights: "on", readHighlights: "off" };
   const hidden = hideMarks(values);
-  const after = { ...hidden.values, bookmarks: "on" }; // All settings' Bookmarks, pressed
+  const after = { ...hidden.values, highlights: "on" }; // a highlight made, or a LIT tab's "My highlights"
   assert.equal(marksOn(after), true);
   // H then hides again and the way back still brings the first record's notes.
   const again = hideMarks(after, hidden.saved);
   assert.deepEqual(showMarks(again.saved), values);
+});
+
+test("a kind turned off alone on All settings comes back, unless the reader hid their marks (Q464)", () => {
+  const record = { notes: "on", bookmarks: "on", highlights: "on", readHighlights: "off" };
+  for (const values of ALL) {
+    const want = anyOn(values) ? FINER_MARKS.filter((name) => values[name] === "off") : [];
+    assert.deepEqual(strandedMarks(values, null), want, JSON.stringify(values));
+    // Hidden, then some brought back: what is still off stays off until the next show.
+    assert.deepEqual(strandedMarks(values, record), [], `with a record: ${JSON.stringify(values)}`);
+  }
+  // The brief's reader, highlights off and notes on: highlights come back, now
+  // that no switch is left to bring them.
+  assert.deepEqual(strandedMarks({ notes: "on", bookmarks: "on", highlights: "off", readHighlights: "off" }, null), ["highlights"]);
+  // Read View's own highlights, off by default and no page's, are left alone.
+  assert.deepEqual(strandedMarks(DEFAULTS, null), []);
 });
 
 test("a record that can't be read is none", () => {
