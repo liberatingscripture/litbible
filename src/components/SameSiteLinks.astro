@@ -1,0 +1,9 @@
+---
+// What it holds, with its links to litbible.net's own pages kept on the site
+// in view (src/lib/same-site-links.mjs). /apps wraps the mirror in it.
+import { sameSiteLinks } from "../lib/same-site-links.mjs";
+
+const html = sameSiteLinks(await Astro.slots.render("default"));
+---
+
+<Fragment set:html={html} />

@@ -3,6 +3,7 @@ import Layout from "../layouts/Layout.astro";
 import "../styles/pages/apps.css";
 import "../styles/pages/apps-site.css";
 import AppsPage from "../components/apps/AppsPage.astro";
+import SameSiteLinks from "../components/SameSiteLinks.astro";
 
 // The page's controls are the kit's (src/styles/CLAUDE.md, "The kit"): a
 // pair of store buttons is one filled and one tinted, both the kit's large
@@ -15,7 +16,10 @@ const classes = {
 };
 // The way to App support, which the site's menus leave out (BVJ, Q27), is
 // the closing section's last line, in the mirror since Q284, so the LSC
-// site's page carries it too (src/content/apps-sections/get-app.json).
+// site's page carries it too (src/content/apps-sections/get-app.json). The
+// mirror writes litbible.net's pages in full for that copy; here they are
+// the site's own, so SameSiteLinks keeps them on the site in view, a
+// preview's included (BVJ, 2026-12-03, Q471).
 ---
 
 <Layout
@@ -26,5 +30,5 @@ const classes = {
   twitterCard="summary_large_image"
   bg="white"
 >
-  <AppsPage classes={classes} />
+  <SameSiteLinks><AppsPage classes={classes} /></SameSiteLinks>
 </Layout>

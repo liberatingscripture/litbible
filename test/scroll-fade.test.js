@@ -37,7 +37,6 @@ const NO_FADE = {
   ".nbhelp__toc": COLUMN,
   ".present-screen": COLUMN,
   ".article__body pre": WIDE,
-  ".card-carousel__track": WIDE,
   ".sheets-page__paper": WIDE,
   ".fit-season-nav": OWN,
   ".welcome-dialog": "on no page",

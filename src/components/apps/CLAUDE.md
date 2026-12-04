@@ -159,7 +159,13 @@ templates hold no copy at all: **never write a word back into a component.**
   (Q284: “yes, and it can be mirrored on the LSC site also”), so its link
   is written in full (`https://litbible.net/app-support/`) and its look is
   two hooks the bridge already answers. The component puts the sentence's
-  period after the link; the Studio edits the words and the link.
+  period after the link; the Studio edits the words and the link. **On
+  litbible.net the mirror's links to the site's own pages are written from
+  the root** (BVJ, 2026-12-03, Q471): `apps.astro` wraps `AppsPage` in
+  `SameSiteLinks.astro` (`src/lib/same-site-links.mjs`), so App support
+  and the commitments open on the site in view, a preview's or a branch
+  build's, not the live site. The mirror's files keep the full address,
+  which the LSC site's copy needs.
 - **The store marks are simple-icons'** (Apple and Android, CC0; BDR, queue
   Q282), written out in `PlatformIcon.astro` rather than imported, since
   LSC copies the file and needn't have the package, each viewBox cropped to

@@ -257,7 +257,8 @@ introduction on a phone has the phone's two bars instead
   `APP_STORE_HREF` and `GOOGLE_PLAY_HREF` from `src/lib/app-platform.mjs`),
   and along the bottom (BVJ, 2026-12-02, Q397) Search, What's New, and the
   colophon (`FOOTER_PAGES`; BVJ put Search there at Checkpoint A, Q27),
-  Privacy, and the Terms of Use (`LEGAL`). /unsubscribe has the marks without
+  Privacy, and the Terms of Use (`LEGAL`), 32px under what is over it
+  (Q469), where the newsletter keeps 48 under the groups. /unsubscribe has the marks without
   the newsletter. All of it works without JavaScript. The newsletter's own rules and the license band under the
   footer stay in `global.css`. **The band carries the SBLGNT's credit on
   every page** (BVJ, 2026-11-29, following Fable's licensing research):

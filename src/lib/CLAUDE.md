@@ -228,7 +228,11 @@
                      #   `npm run build:icons` from lucide-static: icon(),
                      #   iconNode() for scripts, Icon.astro for pages, and
                      #   STANDALONE, the six that may stand alone;
-                     #   `src/styles/CLAUDE.md`, "The kit")
+                     #   `src/styles/CLAUDE.md`, "The kit"),
+                     #   same-site-links.mjs (a link to litbible.net written
+                     #   from the root, which SameSiteLinks.astro does to
+                     #   the /apps mirror, so its links to the site's own
+                     #   pages keep to a preview; `src/components/apps/CLAUDE.md`)
 ```
 
 ## Conventions
