@@ -3849,7 +3849,7 @@ Entered by the run:
   the LIT's on the page with a hairline, the traditional text on the
   tint, each labeled, since green is for what can be pressed. Other
   choice: keep the green wash. Recommendation: as built.
-  BDR has not answered yet (2026-12-03).
+  **BDR** (2026-12-04, on BDR's questions page): as built.
 - **Q282. BDR's markup on /apps** (AP-25, AP-26). Two links end in a typed
   arrow (→), which the record retires; the callouts' headings come after
   the comparison's h2, so the outline puts them under it; the seasons are
@@ -5449,6 +5449,10 @@ Entered by the run:
   and the footnotes were below, but now they're beside in another pane. Have
   the arrow point to the right like other links that open another place on the
   site.” The tray's “All settings” takes the kit's arrow too.
+  **Changed by E263** (BVJ, 2026-12-04; STUDY-DESK-FIXES.md): Home's four
+  questions are cards now, each ending in a tinted button with no arrow
+  (c05d80c1). The rule holds everywhere else, Home's “Read the glossary”
+  included.
 - **Q397. The apps' marks in the footer** (BDR's third note;
   `src/components/SiteFooter.astro`). Built as asked: Apple and Android
   from simple-icons after the social marks, on one row, in a list of
@@ -6607,7 +6611,9 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   it, and none over “Read the glossary.” Claude's call: the half follows the
   820px rule that puts the pairs across, so at the larger text sizes, where
   fewer stand across from 820px, it is half of a wider column. The full-width
-  lines over the questions further down stay the page's firmer break.
+  lines over the questions further down stayed the page's firmer break until
+  E263 (BVJ, 2026-12-04) drew the questions as cards (c05d80c1); the cards'
+  boxes, the apps' through the questions', are that break now.
 - **Q474. The pin glyphs** (CT-17, E67; `pins.js`, `glyphs.js`). BVJ,
   2026-12-04: “sitewide, replace the pin glyphs with Lucide ‘pin.’” The
   thumbtack was one of Study's icons still drawn by hand (the ledger's

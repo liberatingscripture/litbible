@@ -117,7 +117,8 @@ picker; "Continue: Romans 8" for a returning reader, with nothing to
 forget), stacked at one width on a phone; the quiet "Latest change" line;
 a thin line in the text's ink, as wide as the letter; the letter; three
 pairs, each under a short hairline that starts where its words do (half a
-card's width across, a third stacked; Q473); two cards (three where Study runs); and four questions. **No
+card's width across, a third stacked; Q473); two cards (three where Study runs); and four questions,
+drawn as the cards are, each ending in a tinted button, not an arrow (E263). **No
 scripture is on Home since Q460**: John 1:1 to 5 and its "Conversation"
 note, under the name from Checkpoint A (Q162, E245), left with
 `home-notes.js`, so an announcement may open on Home from a visit's second
@@ -139,7 +140,10 @@ questions are as the old page had them. Rules:
    Home's always stack, "Traditionally" over "In the LIT" (E248), and that
    each pair's words, and "Read the glossary," start where a card's words
    do (24px inside a 1px edge, the pair's unseen, and the cards' 24px
-   between columns; Q460). **The letter's first line is Home's one
+   between columns; Q460). In OpenDyslexic, stacked, “Righteousness” (9.3em)
+   is wider than that leaves on a phone, so the pair's unseen right side
+   is its words' room and, under a 350px window, its title follows the
+   pair's width (`cqi`); the words still start where a card's do. **The letter's first line is Home's one
    flourish** (`SITE-FEATHERBOA.md`, "The dares," viii: one textual gesture
    on a page that is neither scripture nor legal), and its last four are
    Fraunces 300 at 26px (E247); an italic word such as “for” is emphasis,

@@ -50,7 +50,15 @@
 //   - "Leave it out" keeps the place of the item it takes out in the rule's
 //     `exceptAt`, and "Bring it back" returns the item there and forgets the
 //     place (E201; BVJ, 2026-11-20, "yes" to keeping it across reloads). A
-//     place is advice: a neighbor that has gone is passed over.
+//     place is advice: a neighbor that has gone is passed over. A record with
+//     no place comes back as an item at the end (collectionFormat 2), so
+//     another copy still leaving it out can't leave it out again.
+//   - Two copies merge member by member (collectionFormat 2; BVJ,
+//     2026-12-04; desk-merge.mjs). Every change goes through editRecord,
+//     which puts the ids of the members it took out on `removed` and moves
+//     `editedAt` when it changed the collection itself
+//     (desk-collection-format.mjs, collectionStamps). An id on `removed` is
+//     never written as a member again.
 //   - A move in My order lands where the reader put it, exactly. A rule's
 //     record moved, or passed over by a row moved below it, becomes an item
 //     where it stands, since only members keep a place; the rest of the rule's
@@ -68,8 +76,10 @@ import {
   COLLECTION_ORDERS,
   RULE_MATCHES,
   TOO_MANY,
+  addRemoved,
   collectionOrder,
   collectionTooBig,
+  memberIds,
 } from "./desk-collection-format.mjs";
 import { COLORS, MARKERS, canEdit, createRecord, currentMarker, editRecord, newId, validateRecord } from "./desk-records.mjs";
 import { labelGroups, labelIds, readsAsNothing } from "./desk-labels.mjs";
@@ -327,7 +337,8 @@ export function notHeld(collection, recordIds) {
 export function createCollection({ name, description = "", members = [] } = {}, ctx) {
   const desc = cleanDescription(description);
   if (members.length > COLLECTION_LIMITS.members) throw new Error(`desk-collections: ${TOO_MANY}`);
-  return createRecord(
+  // Made here, so the collection itself changed now (`editedAt`; collectionFormat 2).
+  const made = createRecord(
     "collection",
     {
       collectionFormat: COLLECTION_FORMAT,
@@ -338,6 +349,7 @@ export function createCollection({ name, description = "", members = [] } = {}, 
     },
     ctx,
   );
+  return { ...made, editedAt: made.modified };
 }
 
 /* ── Changing one ────────────────────────────────────────────────────── */
@@ -512,9 +524,13 @@ export function leftOutPlace(c, recordId) {
  * one a rule kept, `keptPlace`) and no item for the record held now, an item
  * goes back where it was: before the member `place.before` if that is still
  * there, else after `place.after` if it is, else at the end. It reuses
- * `place.memberId` as its id when that is free. With no place, the record
- * comes back by its rule alone, at the end of My order. The collection itself
- * when nothing changes; refuses to pass the member limit.
+ * `place.memberId` as its id when that is free, which it isn't once it is on
+ * `removed` (leaveOut put it there). With no place, the record comes back as
+ * an item at the end of the members (collectionFormat 2): an item is what
+ * outlasts another copy still leaving it out, since the merge takes a record
+ * an item holds off every rule's `except`, and a rule alone would be left out
+ * again. The collection itself when nothing changes; refuses to pass the
+ * member limit.
  */
 export function bringBack(c, recordId, ctx, place = keptPlace(c, recordId)) {
   mustEdit(c);
@@ -524,12 +540,14 @@ export function bringBack(c, recordId, ctx, place = keptPlace(c, recordId)) {
     changed = true;
     return withPlace({ ...m, except: m.except.filter((id) => id !== recordId) }, recordId, null);
   });
-  if (place && changed && !holdsItem(c, recordId)) {
+  if (changed && !holdsItem(c, recordId)) {
     roomFor(c, 1);
-    const free = typeof place.memberId === "string" && !c.members.some((m) => m?.id === place.memberId);
+    // An id taken out is never used again (`removed`), or another copy's list would take the item out again.
+    const taken = new Set(Array.isArray(c.removed) ? c.removed : []);
+    const free = typeof place?.memberId === "string" && !taken.has(place.memberId) && !c.members.some((m) => m?.id === place.memberId);
     const item = itemMember(recordId, free ? { id: place.memberId } : undefined);
-    const before = place.before ? members.findIndex((m) => m?.id === place.before) : -1;
-    const after = place.after ? members.findIndex((m) => m?.id === place.after) : -1;
+    const before = place?.before ? members.findIndex((m) => m?.id === place.before) : -1;
+    const after = place?.after ? members.findIndex((m) => m?.id === place.after) : -1;
     const at = before >= 0 ? before : after >= 0 ? after + 1 : members.length;
     members = [...members.slice(0, at), item, ...members.slice(at)];
     changed = true;
@@ -785,8 +803,11 @@ function goneForGood(records) {
 export function pruneMembers(collection, records) {
   if (!Array.isArray(collection?.members)) return collection;
   const gone = goneForGood(records);
-  const members = collection.members.filter((m) => !(isItem(m) && gone(m.recordId)));
-  return members.length === collection.members.length ? collection : { ...collection, members };
+  const dropped = collection.members.filter((m) => isItem(m) && gone(m.recordId));
+  if (!dropped.length) return collection;
+  // Their ids go on `removed`, as any member taken out does, so a copy still holding them doesn't put them back.
+  const members = collection.members.filter((m) => !dropped.includes(m));
+  return { ...collection, members, removed: addRemoved(collection.removed, memberIds(dropped)) };
 }
 
 /**

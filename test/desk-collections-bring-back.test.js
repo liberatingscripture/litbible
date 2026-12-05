@@ -1,6 +1,8 @@
 // "Bring back" returns a left-out item to its place (BVJ, 2026-11-20, E201):
 // "Leave it out" keeps the place in the rule's `exceptAt`, so it outlives the
-// visit, and "Bring back" reads it and forgets it.
+// visit, and "Bring back" reads it and forgets it. Since collectionFormat 2
+// (BVJ, 2026-12-04) the item comes back under a new id, since its old one is
+// on `removed`, and a record with no place comes back as an item at the end.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -42,13 +44,19 @@ test("leftOutPlace names the item and its neighbors, or null", () => {
   assert.equal(leftOutPlace(c, advent.id), null);
 });
 
-test("leave out, then bring back with the place restores the exact order and id", () => {
+/** The members' ids, but the one at `at`, which comes back new. */
+const idsBut = (c, at) => c.members.map((m, i) => (i === at ? "new" : m.id));
+
+test("leave out, then bring back with the place restores the exact order, under a new id", () => {
   const c = built();
   const place = leftOutPlace(c, b.id);
   const out = leaveOut(c, b.id, records, later);
   assert.deepEqual(order(out), [a.id, c3.id, "rule"]);
+  assert.deepEqual(out.removed, [place.memberId], "the item's id is on removed");
   const back = bringBack(out, b.id, later, place);
-  assert.deepEqual(back.members.map((m) => m.id), c.members.map((m) => m.id), "same members in the same order, same ids");
+  assert.deepEqual(order(back), order(c), "same members in the same order");
+  assert.deepEqual(idsBut(back, 1), idsBut(c, 1), "the others keep their ids");
+  assert.notEqual(back.members[1].id, place.memberId, "an id on removed is never used again");
   assert.deepEqual(back.members.find((m) => m.type === "rule").except, []);
 });
 
@@ -59,7 +67,8 @@ test("leaveOut keeps the place in the rule's exceptAt; bringBack reads it and fo
   assert.deepEqual(keptPlace(out, b.id), leftOutPlace(c, b.id));
   assert.deepEqual(validateCollection(out), [], "the record passes its check");
   const back = bringBack(out, b.id, later);
-  assert.deepEqual(back.members.map((m) => m.id), c.members.map((m) => m.id), "same members in the same order, same ids");
+  assert.deepEqual(order(back), order(c), "same members in the same order");
+  assert.deepEqual(idsBut(back, 1), idsBut(c, 1));
   assert.equal("exceptAt" in ruleOf(back), false, "no field once nothing is left out");
 });
 
@@ -69,11 +78,12 @@ test("the place outlives the visit: a record read back from JSON brings the item
   assert.deepEqual(order(bringBack(stored, b.id, later)), [a.id, b.id, c3.id, "rule"]);
 });
 
-test("a null place, or a bookmark only the rule brought in, comes back by the rule alone", () => {
+test("a null place, or a bookmark only the rule brought in, comes back as an item at the end", () => {
   const c = built();
   const out = leaveOut(c, b.id, records, later);
   const back = bringBack(out, b.id, later, null);
-  assert.deepEqual(order(back), [a.id, c3.id, "rule"]);
+  // An item, so another copy whose rule still leaves it out can't leave it out again (collectionFormat 2).
+  assert.deepEqual(order(back), [a.id, c3.id, "rule", b.id]);
   assert.equal("exceptAt" in ruleOf(back), false, "the place is forgotten all the same");
   // d is reached by no item: leaving it out keeps no place.
   const dLabeled = { ...d, labels: [advent.id] };

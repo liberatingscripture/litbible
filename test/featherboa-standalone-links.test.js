@@ -15,7 +15,6 @@ const read = (rel) => readFileSync(join(repo, rel), "utf8");
 /** Where each is, and how its tag is written there. */
 const USES = [
   ["src/pages/index.astro", /<a class="kit-btn kit-btn--plain kit-go home-pairs__all"[^>]*>Read the glossary</],
-  ["src/pages/index.astro", /<a class="kit-btn kit-btn--plain kit-go" href=\{item\.href\}>\{item\.go\}</],
   ["src/pages/release-notes.astro", /<a class="kit-go" [^>]*>Subscribe to updates \(RSS\)</],
   ["src/lib/display-tray.mjs", /<a class="kit-btn kit-btn--plain kit-go font-tray__all" href="\$\{SETTINGS_HREF\}">All settings</],
   ["src/scripts/margin-footnote.js", /link\.className = "kit-btn kit-btn--plain kit-go lit-panel__jump";[\s\S]{0,80}link\.textContent = "In the footnotes";/],

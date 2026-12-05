@@ -6889,6 +6889,88 @@ BDR to talk them over together.
   `apps-site.css`. No hook changed, so the LSC site's bridge needs
   nothing. Status: done.
 
+**BDR's note on Home's cards and questions, 2026-12-04** (E263; from
+BDR's look at Featherboa's preview, PR #736, carried here by BDR's
+Claude). BDR asked why Home's cards are boxes with buttons while its
+questions are set apart by a line and end in links:
+
+> I'm curious for the rationale behind the top three questions being in boxes but the rest being formatted differently. Top questions are in boxes and the answer/action is a button. Below they're gently separated and the answer/action is a raw link. The top looks better IMHO
+>
+> Earlier we have "Read John 1" in full tint button, but here it's the softer tint. Why do these buttons get softer tints? And what if they were the same size as the one above? I'm not sure they should be strong or soft tint but I'm looking for the underlying pattern, assuming this isn't an accumulated design lapse.
+
+BDR's Claude answered from the record. The buttons follow "Emphasis: four
+levels" (one filled button for the main action, tinted for the usual next
+step), and the larger size is a page's way in ("Targets and figures"), so
+the cards' tinted buttons at the kit's size are by rule. The record gives
+no reason for cards beside a list beyond where each came from: "the
+questions as a list" was common to all three of "Three front doors"'
+directions, and the cards were colored panels until Q395 (BVJ,
+2026-12-01) drew them as the site's other cards, after which a box and a
+rule are all that tell the two apart. BDR, having read that, asked for
+this note, and:
+
+> I'm open to being less dogmatic about the buttons-vs-arrows, and prefer buttons in these. After all, the distinction between "do" and "go" is pretty thin here. They all go, and in a sense, therefore, "do." Not to get to meta about it.
+
+**It is not in the category BVJ tentatively approves** (a change to a
+section C or D entry; the rule is under "BDR's notes on Home,
+2026-12-01," above): it changes "The front page" ("The questions as a
+list") and the rule BVJ took on Q396, so it waits for BVJ.
+
+- **E263, rough: Home's four questions as cards, with buttons.** BDR,
+  2026-12-04. As built (“The front page”; `index.astro`, `home.css`):
+  the cards (the apps, Study where it runs, and the podcast) are a
+  hairline box on the page's color, each with a tinted kit button (“Get
+  the app,” “Study John 1,” “Listen now”; Study's “Take the tour” is
+  plain), three across from 820px. Under “I've got more questions…” the
+  four questions are a list, each under a full-width rule, two across
+  from 820px, each ending in a plain kit link with an arrow (“Read the
+  Commitments →”; Q396). BDR asks for the questions to be drawn as the
+  cards are, and for their links to be buttons, in preference to the
+  arrow rule here: from Home every one of the seven goes to another page,
+  so the line between a button's “do” and an arrow's “go” is thin. What
+  it touches:
+  - **Q396's rule** (“A link that stands alone,” BVJ, 2026-12-01: a link
+    that stands alone ends in an arrow). BDR is open to it bending where
+    a link is a card's way onward. It could still hold elsewhere, as for
+    “Read the glossary →” under the pairs, which BDR doesn't name.
+  - **The ladder.** As tinted buttons the four join the cards' at the
+    second level, and “Read John 1” stays the page's one filled button.
+    They would be the kit's size, not the larger one, which is the first
+    screen's.
+  - **The page's run of boxes**: two cards, or three where Study runs,
+    then four more, two across as the questions are now. The full-width
+    rules the questions stand under are the page's firmer break below the
+    pairs (Q473 says so), and the section reads lighter than the cards
+    today; drawn as cards, the two read as one system instead.
+  - **The record's line on the larger button** (“Targets and figures”:
+    “It is /apps' store buttons' alone so far”) is out of date since Q460
+    gave it to Home's way in. A fix to the record, whatever is decided
+    here.
+  For BVJ. Status: open.
+  **BVJ, 2026-12-04, decided:** “Let's go with cards,” then, after a mock
+  of the questions as cards with arrow links and with buttons: “the latter
+  four questions are actions for all but one. Maybe we just redo that
+  card.” So the four questions are drawn as Home's cards are, each ending
+  in a tinted kit button (not the larger one), and Q396's arrow rule holds
+  everywhere else. The one that wasn't an action, “Who are you, to
+  translate the Bible?!” with “I'm just a person,” is rewritten in BVJ's
+  words:
+  - Question: “Who created the LIT and why?” (BVJ kept “and why”: the
+    answer opens the why, so without it the answer doesn't answer.)
+  - Answer: “Like most adventures, mine started with things going wrong.”
+  - Button: “Read my story” (to `/about`, as before).
+  In the mock, the questions' titles were set at the cards' title size,
+  so all of them match. The larger button: “The larger button belongs to
+  /apps or home” (BVJ), fixed in “Targets and figures.” Status: decided,
+  to build.
+  **Built** (c05d80c1): each question is an `<li class="home-card">` with
+  the cards' title (`home-card__title`, Subhead) and a `kit-btn
+  kit-btn--tinted` at its foot, the list's gap the cards' (`--space-5`), two
+  across from 820px; the list's rules and its full-width lines are gone.
+  The second question carries BVJ's words, still to `/about`. “Read the
+  glossary →” keeps Q396's arrow. `test/home-front.test.js` holds the
+  cards, the buttons, and the words. Status: done.
+
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
 website, E3 is fixed.) `desk-page.js` is touched by E14, E15, E16, E17, E21
