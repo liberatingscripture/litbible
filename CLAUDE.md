@@ -57,7 +57,7 @@ below unless it is already loaded.** Rules that keep this from decaying:
 | `scripts/alignment-review/CLAUDE.md`, `scripts/alignment-words/CLAUDE.md` | Pointers to the alignment file |
 | `public/CLAUDE.md` | `_headers`, the CSP and where it reports, the agent discovery files, the apps' link files, image optimization |
 | `workers/CLAUDE.md` | The contact and app-support form Worker; the Worker that counts the CSP's reports; the notebook service (the Study Desk's sync Worker with D1), its preview and its tests; the wrangler pin all three share |
-| `.github/CLAUDE.md` | Dependabot's configuration; the workflows that touch Cloudflare |
+| `.github/CLAUDE.md` | What CI runs, and when (docs-only changes, the Worker jobs); Dependabot's configuration; the workflows that touch Cloudflare |
 | `emails/CLAUDE.md` | The campaign archive (not a template source) |
 
 ### Rules that apply everywhere
@@ -313,6 +313,10 @@ the sitemap filter live in `astro.config.mjs`.
   trusting a preview**: request a branch-only path (`/src/<file>`; Vite serves
   `src/` in dev) and check for a 200. To review a branch's pages, build it and
   serve its own `dist/`, which is the production render anyway.
+- **Push rarely: every push runs CI** (BVJ, 2026-12-04). Commit as you go,
+  check locally, and push once the branch likely holds the whole change;
+  group follow-up fixes into one push. Push sooner only when someone needs
+  the branch. Why: `.github/CLAUDE.md`, "What CI runs, and when."
 - **Pick the merge method per PR yourself, state it, and proceed**; the owner
   performs the merge and will say if they prefer otherwise. Reason from the
   branch's shape, not from recent history (`main` used merge commits for most
