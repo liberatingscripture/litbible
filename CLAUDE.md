@@ -313,6 +313,10 @@ the sitemap filter live in `astro.config.mjs`.
   trusting a preview**: request a branch-only path (`/src/<file>`; Vite serves
   `src/` in dev) and check for a 200. To review a branch's pages, build it and
   serve its own `dist/`, which is the production render anyway.
+- **Push rarely: every push runs CI** (BVJ, 2026-12-04). Commit as you go,
+  check locally, and push once the branch likely holds the whole change;
+  group follow-up fixes into one push. Push sooner only when someone needs
+  the branch. Why: `.github/CLAUDE.md`, "What CI runs, and when."
 - **Pick the merge method per PR yourself, state it, and proceed**; the owner
   performs the merge and will say if they prefer otherwise. Reason from the
   branch's shape, not from recent history (`main` used merge commits for most
