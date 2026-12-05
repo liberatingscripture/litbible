@@ -6699,14 +6699,20 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   (`src/components/CLAUDE.md`, "The announcement popover"), with its QR
   code. The Android banner stays. On the built site no window opens on a
   visit's second to fifth page, on a computer or a phone, and nothing
-  writes `lit_pv` or a cookie. **Open, BVJ's words**: `/privacy` still
-  says the site sets one cookie, the apps' `lit_apps_launch_v1`, and
-  counts pages “so the app announcement can wait until your second page,”
-  neither of which the branch does now; the line changes with Study's
-  announcement anyway, which must name its own cookie first
-  (`test/launch.test.js`), and `NAMED_THOUGH_RETIRED` in
-  `test/desk-storage-keys.test.js` counts the apps' cookie till then.
-  Cost: /privacy's line, at the launch's words.
+  writes `lit_pv` or a cookie. `/privacy` still said the site sets the
+  apps' `lit_apps_launch_v1`, and that page count waited for “the app
+  announcement.” Asked whether to draft new words now, BVJ: “Draft it
+  about the Study Announcement”; shown the draft, “Apply as drafted.”
+  Applied (278adf8f): the one cookie is the Study announcement's,
+  `lit_launch_study-opening`, set only on a computer, where Study runs; a
+  sentence says the site no longer sets the apps' flag, and one already
+  in a browser expires on its own; `lit-news-seen` joins the local
+  storage list, for the “Study · New” mark; and the page count waits for
+  “the announcement.” So Study's launch has the id `study-opening`
+  (`src/lib/launch.mjs`), or /privacy changes with it: the cookie check
+  holds the named cookie to `launchCookie`, and `test/launch.test.js` to
+  the launch's id once it is set. The policy's date moves once, with step
+  SK5's words (`STUDY-DESK.md`, Phase 6). Cost: none left.
 
 ## Questions answered before the run
 
@@ -7044,7 +7050,8 @@ with its last commit when done; never delete a line.
   line names (Q476), b9e30f8f. Study's sidebar counts a change at once
   (Q477), 142d2cfe. A question's caret at the right of its last line
   (Q478), 0c30da3f. The apps' announcement window leaves the page
-  (Q479), c326f021. Its record in 00bc9ea8 and after; queue Q419 to
+  (Q479), c326f021, and /privacy names Study's announcement's cookie in
+  its place, 278adf8f. Its record in 00bc9ea8 and after; queue Q419 to
   Q479
 
 **Baselines** (Phase 0), from a build of `main` at `18166ff7`, gzip at
