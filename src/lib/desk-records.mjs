@@ -42,7 +42,7 @@
 
 import { BOOKS } from "../data/books.js";
 import { makeAnchor, rangeOf, resolveAnchor } from "./anchor-core.mjs";
-import { COLLECTION_FORMAT, validateCollection } from "./desk-collection-format.mjs";
+import { COLLECTION_FORMAT, collectionStamps, validateCollection } from "./desk-collection-format.mjs";
 import { MAX_VERSE, SHEET_FORMAT, cleanSheetText, validateSheet } from "./desk-sheet-format.mjs";
 
 /** The format version this code writes. */
@@ -216,7 +216,10 @@ export function canEdit(record) {
  * including fields this code doesn't know. A bookmark's `placedAt` or
  * `editedAt` moves with `modified` when the change touches that group
  * (BOOKMARK_PLACE_FIELDS), and a bookmark without the stamps gains them on
- * its first edit here.
+ * its first edit here. A collection gains `collectionFormat` 2, the ids of
+ * the members the change took out on `removed`, and an `editedAt` that moves
+ * only when the collection itself changed (collectionStamps, for the
+ * member-by-member merge).
  */
 export function editRecord(record, changes, { now, client, exact = false } = {}) {
   if (!canEdit(record)) {
@@ -226,13 +229,16 @@ export function editRecord(record, changes, { now, client, exact = false } = {})
     if (FIXED.has(f)) throw new Error(`desk-records: "${f}" can't change`);
   }
   const modified = exact ? (now ?? new Date().toISOString()) : laterThan(record.modified, now ?? new Date().toISOString());
-  return {
+  const out = {
     ...record,
     ...changes,
     modified,
     ...(client ? { client } : {}),
     ...(record.kind === "bookmark" ? bookmarkStamps(record, Object.keys(changes), modified) : {}),
   };
+  // A collection records what the change took out and whether it changed the
+  // collection itself, for the merge (collectionFormat 2; desk-collection-format.mjs).
+  return record.kind === "collection" ? { ...out, ...collectionStamps(record, out, modified) } : out;
 }
 
 /**

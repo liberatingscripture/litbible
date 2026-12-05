@@ -30,9 +30,21 @@
 //      seconds, so by the whole record a rename, a label or "Move as I read"
 //      turned off elsewhere always lost to the next move. A copy without
 //      both stamps merges by rule a as before.
+//      A SECOND: collections merge member by member (collectionFormat 2;
+//      BVJ, 2026-12-04, for the apps' 2.3, which add and remove members;
+//      merge vectors version 10). The members are both copies' less any id
+//      either lists in `removed`, in the order of the copy whose `editedAt`
+//      (when the collection itself last changed: its name, description,
+//      order, arrangement or headings) is later, the other's new members at
+//      the end; rules keep both copies' `except`; everything else comes from
+//      that copy, and `modified` and `client` from the later `modified`.
+//      mergeCollection has the details. A collection in a format this code
+//      doesn't know merges whole, by rule a. Two trash records holding a
+//      collection, and a deletion that stands over a live copy, merge the
+//      held copies the same way, as a bookmark's are (rule 6, rule b).
 //   clamp. A record arriving from the other side whose `modified` (or, for a
 //      trash record, `deletedAt`, or the `modified` of the copy it holds; or,
-//      for a bookmark, `placedAt` or `editedAt`) is
+//      for a bookmark, `placedAt` or `editedAt`; for a collection, `editedAt`) is
 //      later than the cap is treated as the cap, and the copy written carries
 //      the clamped value. The cap is `now`, or the other side's `exported`
 //      time when that is earlier (an export file's own time: nothing in a file
@@ -118,7 +130,8 @@
 // A end with the same records, apart from the places the rules name as
 // one-sided: the local copy staying on an exact tie, clamping, and skipping.
 
-import { BOOKMARK_PLACE_FIELDS, CLOCK_TOLERANCE_MS, emptyTrashRecord, migrateRecord } from "./desk-records.mjs";
+import { BOOKMARK_PLACE_FIELDS, CLOCK_TOLERANCE_MS, canEdit, emptyTrashRecord, migrateRecord } from "./desk-records.mjs";
+import { COLLECTION_LIMITS, REMOVED_LIMIT, editedTime } from "./desk-collection-format.mjs";
 
 /* ── Times ───────────────────────────────────────────────────────────── */
 
@@ -178,9 +191,9 @@ function clamped(r, cap, capMs, tolerance) {
   const late = (t) => instant(t) > capMs + tolerance;
   let out = r;
   if (late(out.modified)) out = { ...out, modified: cap };
-  if (out.kind === "bookmark") {
+  if (out.kind === "bookmark" || out.kind === "collection") {
     // Its group stamps too, or a place or an edit from the future would win every later argument.
-    if (late(out.placedAt)) out = { ...out, placedAt: cap };
+    if (out.kind === "bookmark" && late(out.placedAt)) out = { ...out, placedAt: cap };
     if (late(out.editedAt)) out = { ...out, editedAt: cap };
   }
   if (out.kind === "trash") {
@@ -266,6 +279,145 @@ function fromGroups(place, edit, whole) {
   return out;
 }
 
+/* ── Collections: member by member (collectionFormat 2; vectors version 10) ─ */
+
+/**
+ * A collection this code can merge member by member: one in a collection
+ * format it knows, with a list of members. Any other merges whole by rule a,
+ * since a newer format may merge by rules this code doesn't know.
+ */
+const mergeableCollection = (r) => r?.kind === "collection" && canEdit(r) && Array.isArray(r.members);
+
+const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+const anId = (v) => typeof v === "string" && v.length > 0;
+const idList = (list) => (Array.isArray(list) ? list.filter(anId) : []);
+const utf8 = (text) => new TextEncoder().encode(text).length;
+
+/**
+ * What makes two members the same thing, so a copy's new member that repeats
+ * one kept is left out: an item's record, a passage's verses (an absent
+ * `endVerse` being the first verse), a rule's `match`. Headings and types
+ * this code doesn't know repeat nothing.
+ */
+function sameAs(m) {
+  if (m.type === "item" && anId(m.recordId)) return `item ${m.recordId}`;
+  if (m.type === "passage") return `passage ${canonical([m.bookKey, m.chapter, m.verse, m.endVerse ?? m.verse])}`;
+  if (m.type === "rule" && isObject(m.match)) return `rule ${canonical(m.match)}`;
+  return null;
+}
+
+/** A rule's `except` and `exceptAt` with `more`'s joined in, the rule's own place winning where both keep one. */
+function joinExcept(rule, more) {
+  if (!Array.isArray(rule.except) || !Array.isArray(more?.except)) return rule;
+  const except = [...rule.except];
+  for (const id of more.except) if (!except.includes(id)) except.push(id);
+  const at = { ...(isObject(more.exceptAt) ? more.exceptAt : {}), ...(isObject(rule.exceptAt) ? rule.exceptAt : {}) };
+  return withExcept(rule, except, at);
+}
+
+/** A rule with `except` and its places as given, `exceptAt` keeping only the ids in `except` and left out when empty. */
+function withExcept(rule, except, at) {
+  const { exceptAt: _old, ...rest } = rule;
+  const kept = Object.fromEntries(Object.entries(at).filter(([id]) => except.includes(id)));
+  const out = { ...rest, except };
+  if (Object.keys(kept).length || (isObject(rule.exceptAt) && Object.keys(rule.exceptAt).length === 0)) out.exceptAt = kept;
+  return canonical(out) === canonical(rule) ? rule : out;
+}
+
+/**
+ * Two copies of one collection merged member by member (STUDY-DESK-FORMAT.md,
+ * kind 12, "When two copies meet"; BVJ, 2026-12-04):
+ *   - the members are every member of both, less any id either copy lists in
+ *     `removed`, in the order of the copy whose `editedAt` is later (the
+ *     base; an absent `editedAt` is the copy's `modified`), the other
+ *     copy's new members after them, in the order it holds them;
+ *   - a new member repeating one kept (`sameAs`) is left out, and so is
+ *     every new member from the first that would take the collection past
+ *     1,000 members or 512 KB;
+ *   - each rule both hold keeps both copies' `except` and `exceptAt`, and a
+ *     record an item names is taken off every rule's `except` (bringing a
+ *     record back makes an item for it, with a new id);
+ *   - `removed` is both lists, the base's first, cut to REMOVED_LIMIT from
+ *     the front;
+ *   - everything else comes from the base, but `modified` and `client`,
+ *     from the copy whose `modified` is later, and `collectionFormat`, the
+ *     higher of the two.
+ * A tie in either time goes to `onTie(x, y)`, as rule a settles a tie.
+ */
+function mergeCollection(x, y, onTie) {
+  const later = (tx, ty) => {
+    const dx = instant(tx);
+    const dy = instant(ty);
+    return dx > dy ? x : dy > dx ? y : onTie(x, y);
+  };
+  const base = later(editedTime(x), editedTime(y));
+  const other = base === x ? y : x;
+  const whole = later(x.modified, y.modified);
+
+  const gone = new Set([...idList(base.removed), ...idList(other.removed)]);
+  const theirs = new Map(other.members.filter((m) => isObject(m) && anId(m.id)).map((m) => [m.id, m]));
+  const members = [];
+  const ids = new Set();
+  const seen = new Set();
+  for (const m of base.members) {
+    if (isObject(m) && gone.has(m.id)) continue;
+    const kept = isObject(m) && m.type === "rule" && theirs.get(m.id)?.type === "rule" ? joinExcept(m, theirs.get(m.id)) : m;
+    members.push(kept);
+    if (isObject(m) && anId(m.id)) ids.add(m.id);
+    const key = isObject(m) ? sameAs(m) : null;
+    if (key) seen.add(key);
+  }
+
+  const out = { ...base, members, modified: whole.modified };
+  if ("client" in whole) out.client = whole.client;
+  else delete out.client;
+  const formats = [x.collectionFormat, y.collectionFormat].filter(Number.isInteger);
+  if (formats.length) out.collectionFormat = Math.max(...formats);
+  if (anId(base.editedAt) || anId(other.editedAt)) out.editedAt = editedTime(base);
+  if (Array.isArray(base.removed) || Array.isArray(other.removed)) {
+    const removed = [...gone];
+    out.removed = removed.length > REMOVED_LIMIT ? removed.slice(removed.length - REMOVED_LIMIT) : removed;
+  }
+
+  // Joining the two lists can take a copy near 512 KB past it: then the oldest
+  // ids go, as the cap drops them, since a collection past the limit can't be saved.
+  let bytes = utf8(JSON.stringify(out));
+  if (bytes > COLLECTION_LIMITS.bytes && Array.isArray(out.removed)) {
+    let cut = 0;
+    for (let over = bytes - COLLECTION_LIMITS.bytes; over > 0 && cut < out.removed.length; cut++) {
+      over -= utf8(JSON.stringify(out.removed[cut])) + 1;
+    }
+    out.removed = out.removed.slice(cut);
+    bytes = utf8(JSON.stringify(out));
+  }
+
+  // The other copy's new members, at the end, while they fit the limits.
+  for (const m of other.members) {
+    if (!isObject(m) || !anId(m.id) || ids.has(m.id) || gone.has(m.id)) continue;
+    const key = sameAs(m);
+    if (key && seen.has(key)) continue;
+    const more = utf8(JSON.stringify(m)) + (members.length ? 1 : 0);
+    if (members.length + 1 > COLLECTION_LIMITS.members || bytes + more > COLLECTION_LIMITS.bytes) break;
+    members.push(m);
+    ids.add(m.id);
+    if (key) seen.add(key);
+    bytes += more;
+  }
+
+  // A record an item holds is in the collection, whatever a rule's `except` says.
+  const held = new Set(members.filter((m) => isObject(m) && m.type === "item" && anId(m.recordId)).map((m) => m.recordId));
+  out.members = members.map((m) => {
+    if (!isObject(m) || m.type !== "rule" || !Array.isArray(m.except) || !m.except.some((id) => held.has(id))) return m;
+    return withExcept(m, m.except.filter((id) => !held.has(id)), isObject(m.exceptAt) ? m.exceptAt : {});
+  });
+  return out;
+}
+
+/** Several copies of one collection merged member by member in an order of their own, so the result can't depend on arrival. */
+function mergeCollections(copies) {
+  return [...copies].sort((a, b) => (canonical(a) <= canonical(b) ? -1 : 1)).reduce((a, b) => mergeCollection(a, b, smallerJson));
+}
+
 /** Of two copies, the one whose canonical JSON sorts first: the merge's order-free tie rule. */
 const smallerJson = (p, q) => (canonical(p) <= canonical(q) ? p : q);
 
@@ -274,6 +426,7 @@ function pickWithin(x, y) {
   if (bothTrash(x, y)) return collapseTrash([x, y].sort((a, b) => (canonical(a) <= canonical(b) ? -1 : 1)));
   const smaller = smallerJson;
   if (stampedBookmark(x) && stampedBookmark(y)) return mergeBookmark(x, y, smaller);
+  if (mergeableCollection(x) && mergeableCollection(y)) return mergeCollection(x, y, smaller);
   const dx = instant(x.modified);
   const dy = instant(y.modified);
   if (dx !== dy) return dx > dy ? x : y;
@@ -291,6 +444,7 @@ function pickAcross(local, incoming, tiebreak) {
   }
   const onTie = (l, i) => ((tiebreak ? tiebreak(l, i) : 0) < 0 ? i : l);
   if (stampedBookmark(local) && stampedBookmark(incoming)) return mergeBookmark(local, incoming, onTie);
+  if (mergeableCollection(local) && mergeableCollection(incoming)) return mergeCollection(local, incoming, onTie);
   const dl = instant(local.modified);
   const di = instant(incoming.modified);
   if (dl > di) return local;
@@ -336,6 +490,11 @@ function collapseTrash(group) {
   if (held.length > 1 && held.every(stampedBookmark)) {
     const record = mergeBookmarks(held);
     if (record !== out.record) out.record = record;
+  }
+  // And held copies of a collection merge member by member (vectors version 10).
+  if (held.length > 1 && held.every(mergeableCollection)) {
+    const record = mergeCollections(held);
+    if (canonical(record) !== canonical(out.record)) out.record = record;
   }
   return out;
 }
@@ -446,6 +605,10 @@ function combine(local, incoming, { now, exported, tiebreak } = {}) {
           // The deletion keeps the live copy's newer groups too (DI8-3).
           const record = mergeBookmarks([survivor.record, live]);
           if (record !== survivor.record) merged.set(survivor.id, { ...survivor, record, deletedKind: live.kind });
+        } else if (holds(survivor) && mergeableCollection(live) && mergeableCollection(survivor.record)) {
+          // A collection held by the deletion keeps the live copy's members too (vectors version 10).
+          const record = mergeCollections([survivor.record, live]);
+          if (canonical(record) !== canonical(survivor.record)) merged.set(survivor.id, { ...survivor, record, deletedKind: live.kind });
         } else if (!holds(survivor) || instant(live.modified) > instant(survivor.record.modified)) {
           merged.set(survivor.id, { ...survivor, record: live, deletedKind: live.kind });
         }

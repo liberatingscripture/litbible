@@ -664,8 +664,86 @@ because nothing carried them there. This file is what carries them now.
        would see.
     4. **All of it written down where the next person will look**, by
        pull request, with BDR's own “if BDR can't act.”
+28. **Collections merge member by member: does it work for the apps?**
+    (asked 2026-12-04, the first entry in the list below). BVJ's answer to
+    BDR's ask of that day, written into the format by the website, so for
+    BDR to confirm before the December 24 freeze. Answered by number here.
+    1. **The rule as written** (`STUDY-DESK-FORMAT.md`, “Collections (kind
+       12),” “When two copies meet”): yes, or what would have to change.
+    2. **The three points the website chose** that BVJ's answer didn't
+       settle: a record brought back with no place comes back as an item;
+       rule b reads a collection's `modified`; and an app's change to a
+       collection with no `editedAt` writes the `modified` it had there.
+    3. **Will 2.3 write collections**, or show them only (BVJ's answer 1)?
 
 ## The list
+
+### 2026-12-04, collections merge member by member: what the apps build to
+
+**Landed on `claude/featherboa-build`** (BVJ's answer 2 to BDR's ask of the
+same day, the entry below; written by the website, **for BDR to confirm**,
+ask 28). The full text is `STUDY-DESK-FORMAT.md`, “Collections (kind 12),”
+“When two copies meet,” with the fields in “The collection's own fields”;
+the cases are merge vectors version 10. With it, BVJ's answer 1 stands:
+**from 2.3 the apps may make a collection, add members, and remove them.**
+
+**What changed in the format**
+
+- **`collectionFormat` is 2.** A client that knows only 1 shows a
+  collection of 2 and doesn't edit it. A client that knows 2 edits a
+  collection of 1 and writes it back as 2.
+- **`removed`**: the ids of the members taken out, oldest first, each once,
+  the last 1,000. It counts toward the 512 KB (about 39 KB when full).
+- **`editedAt`**: when the collection itself last changed (its name,
+  description, order, arrangement, or headings). Absent reads as
+  `modified`.
+- **The merge**: the copy with the later `editedAt` leads; its members, in
+  its order, less any id on either `removed`; then the other copy's members
+  it lacks, at the end in the other copy's order, a repeat of one kept left
+  out (the same record, the same verses, the same rule); both copies'
+  `except` on a rule they share, less any record an item names; `removed`
+  joined; everything else from the leading copy, but `modified` and
+  `client` from the later `modified`. A tie goes as rule a's does (under
+  sync, to the service's row). A merge never passes 1,000 members or
+  512 KB: what doesn't fit is left out.
+- **A record brought back with no place comes back as an item** at the end,
+  under a new id (it came back by its rule alone before). Only the website
+  brings records back, so the apps need only carry it.
+- **Rule b reads `modified`**, so an add or a removal after a deletion on
+  another device brings the collection back, as for any kind; a deletion
+  that stands holds a copy merged from both.
+
+**What an app builds, for the changes 2.3 makes**
+
+1. **Making a collection**: `collectionFormat: 2`, `editedAt` equal to its
+   `modified`, members `[]` or the first ones, no `removed`.
+2. **Adding**: a new member with a new id, at the end of `members`. Never
+   one whose id is on `removed`. `editedAt` doesn't move.
+3. **Removing**: take the member out and put its id on `removed` (keep the
+   last 1,000). Removing a record a rule brought in is “Leave it out of
+   this collection”: its id on every rule's `except` that reaches it, and
+   any item naming it taken out, the item's id going on `removed`, its place
+   in `exceptAt`. `editedAt` doesn't move.
+4. **Undo of a removal**: put the member back **under a new id**, since its
+   old one is on `removed`. Undo of an add: take it out, its id on
+   `removed`.
+5. **Every change**: `collectionFormat: 2`, and on a collection with no
+   `editedAt`, write the `modified` it had before the change as its
+   `editedAt` (or a phone's add would lead the next merge as if it were an
+   arrangement). A phone never moves `editedAt` otherwise.
+6. **The merge**: run merge vectors version 10. The cases named
+   `a-collection-`, `b-collection-` and `clamp-a-collection-` are the new
+   rule's; `a-collection-the-same-verses-added-on-both-are-kept-once-a-tie-keeps-the-local-copy-s`
+   is one-sided, as `a-exact-tie-keeps-local` is.
+7. **Clamp `editedAt`** on arrival as `modified` is.
+
+- **What an app does now**: until 2.3 edits collections, nothing; both
+  apps keep carrying them untouched (principle 6), and the vectors'
+  version 10 is the one to run. An app that edits a collection from 2.3
+  follows the seven steps above.
+- **Known and accepted on the website's side** (for BDR): undoing “Leave it
+  out” of a record only a rule reached is lost once the leave-out has
+  reached another copy. The format says why.
 
 ### 2026-12-04, from BDR: may the apps write collections in 2.3, and can two copies merge member by member?
 
@@ -750,7 +828,8 @@ entry of 2026-12-01, “BDR's answers,” below).
    copy added from one the other copy removed.
 
    **Until the format and its cases land**, nothing changes: both apps keep
-   carrying collections untouched.
+   carrying collections untouched. **Landed the same day** (the entry
+   above, “collections merge member by member”).
 
 ### 2026-12-01, BDR's answers: the device by its name for a reader under 13, and the apps show a sheet in the website's viewer
 

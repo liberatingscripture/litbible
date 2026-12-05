@@ -204,8 +204,11 @@ test("the shared merge vectors' collections pass the check", () => {
       assert.deepEqual(validateRecord(record), [], `${c.name}: ${record.id}`);
     }
   }
-  assert.deepEqual(
-    [...new Set(found)].sort(),
-    ["a-collection-newer-wins-whole", "b-collection-deleted-after-edit", "keep-collection-newer-format"],
-  );
+  // Every case named for a collection holds one (version 10 added the member-by-member merge's).
+  const named = vectors.cases.map((c) => c.name).filter((n) => /collection/.test(n));
+  assert.deepEqual([...new Set(found)].sort(), [...named].sort());
+  for (const n of ["a-collection-newer-wins-whole", "b-collection-deleted-after-edit", "keep-collection-newer-format"]) {
+    assert.ok(named.includes(n), n);
+  }
+  assert.ok(named.length >= 15, `${named.length} cases`);
 });
