@@ -125,7 +125,13 @@
   width: 100%;
   min-height: 0;
   padding: var(--space-4) var(--space-5);
-  justify-content: space-between;
+  /* The question's words, then its caret at the right edge, in the middle
+     of the question's last line (BVJ, 2026-12-04, Q478), never trailing the
+     words or alone on a line of its own. */
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  column-gap: var(--space-3);
   text-align: left;
   white-space: normal;
   user-select: none;
@@ -135,10 +141,22 @@
   display: none;
 }
 
+/* OpenDyslexic on a narrow phone: its longest word and the caret beside it
+   need more of the line than the padding leaves, so the padding and the
+   gap give way rather than the caret leaving the card (Q478). */
+@media (max-width: 359px) {
+  :root[data-font="dyslexic"] .faq-q {
+    padding-inline: var(--space-4) var(--space-3);
+    column-gap: var(--space-2);
+  }
+}
+
 .faq-q .icon {
   width: 1.15rem;
   height: 1.15rem;
-  flex-shrink: 0;
+  /* One line tall, so the drawing, which keeps its width, sits in the
+     middle of the last line. */
+  height: 1lh;
 }
 
 .faq-item[open] .faq-q .icon {

@@ -175,7 +175,9 @@
      9vw, and 13vw in every face, for a 320px phone), `pages/unsubscribe.css`
      (its title), `pages/liberating-scripture-collective.css` (the mark over
      its name under 900px, a button's words wrapping),
-     `pages/release-notes.css` (a month's count under it), and
+     `pages/release-notes.css` (a month's count under it),
+     `pages/about.css` and `pages/license.css` (a question's padding and the
+     gap before its caret under 360px, Q478), and
      `pages/apps-site.css` (the hero's title, a button's words). Prefer
      **buying back space over shrinking type** — an accessibility font is the
      last thing that should be made smaller. The header keeps the menu button

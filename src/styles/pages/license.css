@@ -59,7 +59,12 @@
   width: 100%;
   min-height: 0;
   padding: var(--space-4) var(--space-5);
-  justify-content: space-between;
+  /* The caret at the right edge, in the middle of the last line, as on
+     /about's questions (Q478). */
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  column-gap: var(--space-3);
   text-align: left;
   white-space: normal;
   user-select: none;
@@ -69,10 +74,22 @@
   display: none;
 }
 
+/* OpenDyslexic on a narrow phone: its longest word and the caret beside it
+   need more of the line than the padding leaves, so the padding and the
+   gap give way rather than the caret leaving the card (Q478). */
+@media (max-width: 359px) {
+  :root[data-font="dyslexic"] .license-faq-q {
+    padding-inline: var(--space-4) var(--space-3);
+    column-gap: var(--space-2);
+  }
+}
+
 .license-faq-q .icon {
   width: 1.15rem;
   height: 1.15rem;
-  flex-shrink: 0;
+  /* One line tall, so the drawing, which keeps its width, sits in the
+     middle of the last line. */
+  height: 1lh;
 }
 
 .license-faq-item[open] .license-faq-q .icon {
