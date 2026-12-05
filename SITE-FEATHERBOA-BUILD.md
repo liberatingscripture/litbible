@@ -6732,6 +6732,32 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   loses its way back with the rest (Philemon's “Titus 3”), and Jude, the
   last book published, keeps only its note, “Revelation is still being
   translated.” Cost: none left.
+- **Q481. A footnote's references preview over it** (`lit-panel.js`,
+  `ref-preview.js`; WB-18, RP-11). BVJ, 2026-12-05: “It looks like this
+  build took away the feature of displaying the contents of a verse when
+  the mouse hovers over a link to it. can we bring it back? There were
+  guiding rules for Study Desk about it before featherboa. Check on them.”
+  The rules: a reference previews on a mouse's hover, opens on a finger's
+  tap, and is only followed from the keyboard (`src/lib/CLAUDE.md`,
+  “Previews”); a typed reference in a note “links and previews as a
+  footnote's does” (`src/scripts/desk/CLAUDE.md`, rule 16; N4, 2a); the
+  Footnotes tab's references “still preview” (`footnotes-view.js`); and
+  a panel opened on purpose is never replaced by a hover
+  (`ref-preview.js`). What broke: where Study runs, a computer reads a
+  footnote in the margin, and WB-18 took the list at the chapter's foot
+  out of the flow, which was where a footnote's references previewed
+  (they still do on the live site, Study on or off). The margin footnote
+  is a panel opened on purpose, so its references previewed nothing; a
+  note's popover on the three panes was the same. Built (d55fb682):
+  a reference in the open panel's words previews over that panel, which
+  stays (`showOver`). Leaving the link closes the preview alone, Escape
+  closes it first and the footnote next, a press in it (its × too) is
+  inside the footnote, and another panel taking the footnote's place
+  takes it too. A finger's tap is unchanged, and so is Go deeper's sheet,
+  whose links go where they say (Q174). The Footnotes tab was never
+  broken. On the built site: 1 Corinthians 1's note u, “See Matthew
+  16:18,” at 900, 1100, 1440, and 1920, and from a LIT tab on /study,
+  the preview under the link and over the note's foot. Cost: none left.
 
 ## Questions answered before the run
 
@@ -7071,8 +7097,9 @@ with its last commit when done; never delete a line.
   (Q478), 0c30da3f. The apps' announcement window leaves the page
   (Q479), c326f021, and /privacy names Study's announcement's cookie in
   its place, 278adf8f. No Previous at the foot of a page that reads on
-  (Q480), 4ac720df. Its record in 00bc9ea8 and after; queue Q419 to
-  Q480
+  (Q480), 4ac720df. A footnote's references preview over it on hover
+  (Q481), d55fb682. Its record in 00bc9ea8 and after; queue Q419 to
+  Q481
 
 **Baselines** (Phase 0), from a build of `main` at `18166ff7`, gzip at
 level 9, a page counting its HTML, its stylesheets, and the scripts it loads
