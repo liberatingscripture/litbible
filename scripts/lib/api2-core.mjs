@@ -351,8 +351,10 @@ export function beforeVerseReport(chapters) {
 /**
  * The footnote letters that stand just before a verse number rather than
  * after a word. A letter normally follows a word with no space between
- * (`word.ᵃ ²`), and belongs to it. One that follows no word (it opens its
- * paragraph, or follows a space or an opening ⟦) and is followed in the same
+ * (`word.ᵃ ²`), and belongs to it, as does a second letter set after the
+ * first with a space only to keep the two labels apart (`’ᵇ ᶜ`, Matthew 15:4).
+ * One that follows no word (it opens its paragraph, or follows a space or an
+ * opening ⟦, not counting the space between two letters) and is followed in the same
  * paragraph by verse N's marker, with nothing between them but whitespace,
  * tags that draw nothing (the verse's `vglue` span) and other such letters,
  * is drawn before N's number: Colossians 4:1's `a` (the note on the chapter
@@ -369,23 +371,30 @@ export function lettersBeforeVerses(paragraphs) {
   const out = new Map();
   for (const html of paragraphs ?? []) {
     let free = true; // no word right before this point: a letter here follows nothing
+    let afterLetter = false; // only spaces and tags since the last letter
     let pending = [];
     for (const m of html.matchAll(LETTER_TOKENS)) {
       if (m[1]) {
         const id = /href="#([^"]+)"/.exec(m[1])?.[1];
         if (id && free) pending.push(id);
+        afterLetter = true;
       } else if (m[3]) {
         for (const id of pending) out.set(id, Number(m[3]));
         pending = [];
         free = false; // the number itself
+        afterLetter = false;
       } else if (m[0][0] !== "<") {
         const visible = m[0].replace(/&nbsp;|&#160;/g, " ").replace(INVISIBLE, "");
         if (/\S/.test(visible)) {
           pending = [];
           free = /(?:\s|⟦|\[\|)$/.test(visible);
-        } else {
+          afterLetter = false;
+        } else if (!afterLetter) {
           free = true;
         }
+        // A space after a letter only keeps the next letter from reading as
+        // part of its label (Matthew 15:4's `’ᵇ ᶜ`): both belong to the same
+        // word, so the next letter is as attached as this one (BVJ, 2026-12-04).
       }
     }
   }

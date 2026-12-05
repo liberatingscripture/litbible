@@ -177,9 +177,15 @@ test("a letter is before a verse number only when it follows no word", () => {
   assert.deepEqual(find(`<p id="t-p1">${fn("a")} ${vn(1)}Lords,</span> be just.</p>`), { "fn-a": 1 });
   assert.deepEqual(find(`<p id="t-p2">⟦${fn("ff")} ${vn(53)}Then</span> home.</p>`), { "fn-ff": 53 });
   assert.deepEqual(find(`<p id="t-p2">⟦ ${fn("ff")} ${vn(53)}Then</span> home.</p>`), { "fn-ff": 53 });
-  // Two letters together, and one standing between two spaces.
+  // Two letters together, with or without a space between them.
   assert.deepEqual(find(`<p id="t-p1">${fn("a")}${fn("b")} ${vn(1)}One.</span></p>`), { "fn-a": 1, "fn-b": 1 });
-  assert.deepEqual(find(`<p id="t-p1">${vn(1)}One.</span>${fn("a")} ${fn("b")} ${vn(2)}Two.</span></p>`), { "fn-b": 2 });
+  assert.deepEqual(find(`<p id="t-p1">${fn("a")} ${fn("b")} ${vn(1)}One.</span></p>`), { "fn-a": 1, "fn-b": 1 });
+  // A space between two letters on one word only keeps the labels apart
+  // (Matthew 15:4, `’ᵇ ᶜ ⁵`): both belong to the word (BVJ, 2026-12-04).
+  assert.deepEqual(find(`<p id="t-p1">${vn(1)}One.</span>${fn("a")} ${fn("b")} ${vn(2)}Two.</span></p>`), {});
+  assert.deepEqual(find(`<p id="t-p1">${vn(1)}One.</span>${fn("a")} ${fn("b")} ${fn("c")} ${vn(2)}Two.</span></p>`), {});
+  // A letter after a word and a space, with no letter before it, follows nothing.
+  assert.deepEqual(find(`<p id="t-p1">${vn(1)}One. ${fn("a")} ${vn(2)}Two.</span></p>`), { "fn-a": 2 });
   // The usual place: after a word, then the next verse. Not before the number.
   assert.deepEqual(find(`<p id="t-p1">${vn(1)}One.</span>${fn("a")} ${vn(2)}Two.</span></p>`), {});
   assert.deepEqual(find(`<p id="t-p1">${vn(1)}One</span> two.⟧${fn("a")} ${vn(2)}Three.</span></p>`), {});
@@ -207,6 +213,9 @@ test("beforeVerse is set on the two letters that stand before a verse number, an
   for (const key of BEFORE_VERSE_REVIEWED) {
     assert.ok(report.reviewed.some((r) => r.startsWith(`${key} `)), `${key} is no longer found`);
   }
+  // Matthew 15:4's `c` follows `b` across a space: on the quote, not before 15:5.
+  const matthew15 = buildChapterV2(corpus.find((x) => x.slug === "matthew-15").data);
+  assert.ok(!("beforeVerse" in matthew15.footnotes.find((x) => x.id === "fn-c")), "matthew-15 fn-c");
   // Every other footnote has no key at all (not null, not false).
   for (const { data } of corpus) {
     for (const f of buildChapterV2(data).footnotes) {

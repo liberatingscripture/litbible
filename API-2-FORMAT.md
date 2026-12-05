@@ -209,19 +209,21 @@ Field by field:
 
   **`beforeVerse`** (optional, added 2026-12-04; BVJ, PR #790): the number of the verse whose number
   the letter is drawn just before, as in `ᵃ ¹` rather than `¹ ᵃ`. A letter normally follows a word and
-  is drawn after it; this key is present only on a letter that follows no word (it opens its
-  paragraph, or follows a space or an opening `⟦`) and is followed in the same paragraph by verse N's
+  is drawn after it, and so is a second letter set after the first with a space only to keep the two
+  labels apart (Matthew 15:4's `’ᵇ ᶜ`: both are on the quote, BVJ, 2026-12-04). This key is present
+  only on a letter that follows no word (it opens its paragraph, or follows a space or an opening
+  `⟦`, not counting the space between two letters) and is followed in the same paragraph by verse N's
   number, with nothing drawn between them. **An app that knows the key draws the letter just before
   verse N's number**, wherever it puts that number (after a `⟦` drawn at the verse's start, the letter
   goes between the bracket and the number, as the website shows John 7:53). **`at` is unchanged**,
   and is still where the letter is filed: the verse a pinned footnote belongs to doesn't move, and
   nothing but spaces lies between `at` and verse N's `start` (in John 7, `at` is verse 52's end and
   the paragraph break follows it). The key is absent, not `null` or `false`, on every other letter,
-  and an app that doesn't know it draws the letter at `at`, as before. On 2026-12-04 it is on
-  Colossians 4:1's `a` (`"beforeVerse": 1`, the note on the chapter break), John 7:53's `ff`
-  (`"beforeVerse": 53`, the note on 7:53 to 8:11), and Matthew 15:5's `c`, which is awaiting a look
-  (under "Open," item 2 (b)). The build sets it by rule (`lettersBeforeVerses` in
-  `scripts/lib/api2-core.mjs`) and warns loudly about any case not yet reviewed.
+  and an app that doesn't know it draws the letter at `at`, as before. On 2026-12-04 it is on two
+  letters: Colossians 4:1's `a` (`"beforeVerse": 1`, the note on the chapter break) and John 7:53's
+  `ff` (`"beforeVerse": 53`, the note on 7:53 to 8:11). The build sets it by rule
+  (`lettersBeforeVerses` in `scripts/lib/api2-core.mjs`) and warns loudly about any case not in
+  `BEFORE_VERSE_REVIEWED` there, so a new one is looked at.
 - **`marks`**: the `⟦ ⟧` spans, which the anchor rule strips from `text`. A mark starts at the first
   word after its `⟦` and ends after the last word before its `⟧`, so a `⟦` standing ahead of a verse
   number starts at that verse. `opens` and `closes` say whether the chapter holds the `⟦` and the
@@ -453,14 +455,12 @@ join the LIT's text to MorphGNT's word numbering, which is CC BY-SA.
      `api2-vectors.json` carries both letters in its `colossians-4` and `john-7` chapters, so the apps
      can build to it.
 
-     **One more letter, found by the rule: for BVJ.** Matthew 15:4 ends `…they should certainly
-     die.’ᵇ ᶜ ⁵`: the `c` (the citation of Exodus 21:17 and Leviticus 20:9) stands alone between two
-     spaces, so by the rule it is drawn before 15:5's number, and version 2 now says so
-     (`"beforeVerse": 5`), which is also how the website draws it. The note is about verse 4's quote,
-     so the space before it looks like a stray one in the source. If it is, removing it (a typo fix in
-     `matthew-15.json`) makes the `c` follow `b` and the key goes away by itself; if the `c` belongs
-     where it is, `matthew-15:5` joins `BEFORE_VERSE_REVIEWED` in `scripts/lib/api2-core.mjs`. Until
-     one or the other, the build warns about it.
+     **Two letters with a space between them.** Matthew 15:4 ends `…they should certainly
+     die.’ᵇ ᶜ ⁵`, and the rule's first draft read the `c` (the citation of Exodus 21:17 and Leviticus
+     20:9) as standing before 15:5's number. **BVJ (2026-12-04, PR #802):** both letters are on the
+     same quote, and the space is there only so they read as two notes, not one; the `c` belongs to
+     the end of verse 4. So a space after a letter doesn't free the next letter from its word, and
+     the `c` carries no `beforeVerse`.
 
    **When convenient, so that version 1 could one day be switched off.** BDR decided on 2026-10-22
    to keep version 1 indefinitely, so there's no hurry on these:
