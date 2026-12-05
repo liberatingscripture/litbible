@@ -6758,6 +6758,25 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   broken. On the built site: 1 Corinthians 1's note u, “See Matthew
   16:18,” at 900, 1100, 1440, and 1920, and from a LIT tab on /study,
   the preview under the link and over the note's foot. Cost: none left.
+- **Q482. A bookmark's mark shows its row in the Notebook**
+  (`notes-margin.js`, `panel.js`, `tab-mine.js`). BVJ, 2026-12-05: “In
+  featherboa, I think clicking on a bookmark icon in the margin should
+  reveal it in the notebook tab for that page,” “opening the tab with the
+  bookmark entry visible, but maybe also flashing a boarder around the
+  entry briefly.” Built in c7335170, on its own PR: the mark is the kit's
+  plain button, named “Bookmark that stays put, John 3:16. Show in
+  Notebook” (the verse menu's row's words) with the shared tooltip, its
+  glyph where the picture's was. A press opens or expands the Notebook on
+  its Notebook tab at the mark's own chapter, draws the row's page where
+  it is past the first 200, lets go of a filter that hides it, brings it
+  into view, and rings it in `--color-press` for 1.4 seconds, fading at
+  the Settled leaving speed; focus goes to its reference. Claude's calls:
+  near a chapter's end the mark may be in the chapter read on into below
+  the one in view, and the tab lists that chapter until the reader's
+  chapter changes (This verse and Footnotes keep to the chapter in view);
+  reduced motion keeps the ring and loses only the fade; where there is no
+  panel the mark stays a picture. The help page's line on bookmarks says
+  “Click it to find it in the Notebook tab.” Cost: none left.
 
 ## Questions answered before the run
 
@@ -7098,8 +7117,9 @@ with its last commit when done; never delete a line.
   (Q479), c326f021, and /privacy names Study's announcement's cookie in
   its place, 278adf8f. No Previous at the foot of a page that reads on
   (Q480), 4ac720df. A footnote's references preview over it on hover
-  (Q481), d55fb682. Its record in 00bc9ea8 and after; queue Q419 to
-  Q481
+  (Q481), d55fb682. A bookmark's mark shows its row in the Notebook
+  (Q482), c7335170. Its record in 00bc9ea8 and after; queue Q419 to
+  Q482
 
 **Baselines** (Phase 0), from a build of `main` at `18166ff7`, gzip at
 level 9, a page counting its HTML, its stylesheets, and the scripts it loads
