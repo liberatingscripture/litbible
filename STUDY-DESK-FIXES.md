@@ -6947,6 +6947,22 @@ list") and the rule BVJ took on Q396, so it waits for BVJ.
     gave it to Home's way in. A fix to the record, whatever is decided
     here.
   For BVJ. Status: open.
+  **BVJ, 2026-12-04, decided:** “Let's go with cards,” then, after a mock
+  of the questions as cards with arrow links and with buttons: “the latter
+  four questions are actions for all but one. Maybe we just redo that
+  card.” So the four questions are drawn as Home's cards are, each ending
+  in a tinted kit button (not the larger one), and Q396's arrow rule holds
+  everywhere else. The one that wasn't an action, “Who are you, to
+  translate the Bible?!” with “I'm just a person,” is rewritten in BVJ's
+  words:
+  - Question: “Who created the LIT and why?” (BVJ kept “and why”: the
+    answer opens the why, so without it the answer doesn't answer.)
+  - Answer: “Like most adventures, mine started with things going wrong.”
+  - Button: “Read my story” (to `/about`, as before).
+  In the mock, the questions' titles were set at the cards' title size,
+  so all of them match. The larger button: “The larger button belongs to
+  /apps or home” (BVJ), fixed in “Targets and figures.” Status: decided,
+  to build.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the

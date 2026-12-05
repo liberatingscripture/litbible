@@ -306,8 +306,10 @@ a sidebar that folds ("The Study Desk").
   inside the Study sidebar. The smallest today is 24 (the proposal's count).
 - **The kit has one larger button, 48px at any pointer**, its words at the
   Text size in the label's face (`.kit-btn--large`; BVJ, 2026-12-03, on
-  BDR's E261: “Go ahead with the /apps changes”). It is /apps' store
-  buttons' alone so far: the way in on a page that is itself a door.
+  BDR's E261: “Go ahead with the /apps changes”). It belongs to /apps'
+  store buttons and Home's way in (Q460) alone: the way in on a page that
+  is itself a door (BVJ, 2026-12-04, E263: “The larger button belongs to
+  /apps or home”).
 - **Old-style figures in running text, lining figures in the interface**
   (counts and dates, which align in columns). The proposal named Literata's;
   whether Source Sans 3's served file carries both is open.
@@ -2023,7 +2025,11 @@ the rest “yes,” and “Left Out: yes”).
   (the values, who is translating, who keeps it going, and the work
   shown), since the apps and the podcast have panels. The first one's link
   says “Read the Commitments” (BDR's E251, “More about Commitments” until
-  then; BVJ, 2026-12-01: “your pick”).
+  then; BVJ, 2026-12-01: “your pick”). **Changed 2026-12-04 (E263, BVJ):**
+  the questions are drawn as cards, as the panels are, each with a tinted
+  kit button in place of its arrow link, and the second is now “Who
+  created the LIT and why?” (STUDY-DESK-FIXES.md, E263, has the words).
+  Not built yet.
 - **No green band, save a launch's**, under the first screen for its set
   time ("Color," "Nothing interrupts the reader").
 

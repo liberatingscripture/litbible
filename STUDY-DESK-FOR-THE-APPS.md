@@ -721,6 +721,37 @@ entry of 2026-12-01, “BDR's answers,” below).
 - **What an app does now**: nothing changes until BVJ answers. Both
   apps keep carrying collections untouched.
 
+**BVJ's answers (2026-12-04, PR #792):**
+
+1. **Yes, on the condition of question 2**: “Yes, on the condition of
+   question 2.” The apps may make a collection, add members, and remove
+   them, as above, once two copies merge member by member. If that isn't
+   settled in time for 2.3, the apps show collections and don't edit
+   them, and editing comes in a later release.
+2. **Yes, by a list of removed ids and a second time, before the
+   freeze.** The website writes it into the format (“Collections (kind
+   12)”) with merge-vector cases before December 24:
+   - **`removed`**: a member's id goes in it when the member is taken out.
+     Members merge as every member of both copies, less any id on either
+     copy's list. The list is capped, oldest dropped first.
+   - **`editedAt`**: when the collection itself last changed (its name,
+     description, order, arrangement, or headings), as against what it
+     holds. A phone sets it only when it makes a collection. Everything
+     but the members, the members' order included, comes from the copy
+     with the newer `editedAt`, and the other copy's new members go at
+     the end in the order they were added. BVJ's reason: “if the apps
+     don't reorder, then wouldn't it just always default to the
+     computer's order?” Without it, a phone's add made later than a
+     computer's arrangement, before the two met, would undo the
+     arrangement (and a rename). It follows a bookmark's `placedAt` and
+     `editedAt` (version 7).
+
+   A time on each member alone was ruled out: it can't tell a member one
+   copy added from one the other copy removed.
+
+   **Until the format and its cases land**, nothing changes: both apps keep
+   carrying collections untouched.
+
 ### 2026-12-01, BDR's answers: the device by its name for a reader under 13, and the apps show a sheet in the website's viewer
 
 Two answers BDR gave on BDR's own questions page, carried here by BDR's
