@@ -6796,6 +6796,24 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   written through the verse menu, its popover opened from its circle, and
   the Notebook tab's “John 4” hovered, the popover staying and the preview
   under the link. Cost: none left.
+- **Q484. Bookmark works again on a verse holding one that moves**
+  (`desk/actions.js`; Q413). BVJ, 2026-12-05: “when a verse is full of
+  bookmarks, the bookmark button doesn't work but it doesn't tell you
+  why.” Why: Q413 (2b735f4a6, a bookmark has no name) took away the name
+  that Start following's accessible name was read from, so on any verse
+  holding a bookmark that moves, wherever the page follows the reader, the
+  press threw before its lines were drawn, full or not, and only the
+  console said so. Built (ad198e25): the name is the line's own (“Start
+  following bookmark that moves,” or “Start following bookmark” where the
+  verse holds one), and `test/desk-verse-actions-dom.test.js` presses
+  Bookmark on a verse holding one of each kind. On the built site, BVJ's
+  steps on John 3:3 (one that stays put, one that moves and is followed,
+  then another that moves): Bookmark shows each one's lines and the
+  resting one's. Q413's other files hold no other name it took away and
+  still used. BVJ's other question, why the followed bookmark took no
+  place on its verse, is E9's rule (settled with BVJ, 2026-11-06: the
+  verse it rests on doesn't count as bookmarked), and is put to BVJ;
+  nothing changed. Cost: none left.
 
 ## Questions answered before the run
 
@@ -7138,8 +7156,9 @@ with its last commit when done; never delete a line.
   (Q480), 4ac720df. A footnote's references preview over it on hover
   (Q481), d55fb682. A bookmark's mark shows its row in the Notebook
   (Q482), c7335170. A reference anywhere previews over an open panel
-  (Q483), d75346fe. Its record in 00bc9ea8 and after; queue Q419 to
-  Q483
+  (Q483), d75346fe. Bookmark works again on a verse holding one that
+  moves (Q484), ad198e25. Its record in 00bc9ea8 and after; queue Q419
+  to Q484
 
 **Baselines** (Phase 0), from a build of `main` at `18166ff7`, gzip at
 level 9, a page counting its HTML, its stylesheets, and the scripts it loads
