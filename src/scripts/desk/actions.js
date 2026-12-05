@@ -214,7 +214,7 @@ export function initActions({ store, ctx, showVerse = null, printPart = null, pa
         const items = [remove, edit];
         if (b.follow === true && followsHere()) {
           const start = kitButton("Start following", { level: plain });
-          start.setAttribute("aria-label", `Start following ${whole}`);
+          start.setAttribute("aria-label", `Start following ${named}`);
           start.addEventListener("click", () => {
             d.acting?.();
             startFollowingNow(b, ref);

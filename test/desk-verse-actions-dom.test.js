@@ -193,6 +193,38 @@ test("BS-04: Bookmark adds one to a verse with none and opens its form; on a ver
   menu.closePanel({ force: true });
 });
 
+test("Q484: on a verse holding a bookmark that moves, Bookmark shows its lines, Start following among them", async () => {
+  // BVJ, 2026-12-05: "when a verse is full of bookmarks, the bookmark button
+  // doesn't work but it doesn't tell you why." Start following's name read a
+  // variable Q413 took away, so any verse with a bookmark that moves, where
+  // this page follows the reader, threw before the lines were drawn.
+  const { initBookmarkFollow } = await import("../src/scripts/desk/bookmark-follow.js");
+  initBookmarkFollow({ store, ctx });
+  let panel = await openVerse(8);
+  act(panel, "bookmark").click();
+  await until(() => menu.currentPanel()?.kind === "bookmark-form", "the bookmark's form");
+  menu.closePanel({ force: true });
+  panel = await openVerse(8);
+  act(panel, "bookmark").click();
+  await until(() => choiceWords(panel).length > 0, "Bookmark's choices");
+  choiceButton(panel, "Add bookmark").click();
+  await until(() => menu.currentPanel()?.kind === "bookmark-form", "the moving one's form");
+  menu.closePanel({ force: true });
+
+  panel = await openVerse(8);
+  act(panel, "bookmark").click();
+  await until(() => choiceWords(panel).length > 0, "Bookmark's choices on a full verse");
+  assert.deepEqual(choiceWords(panel).sort(), [
+    "Edit bookmark that moves…",
+    "Edit bookmark that stays put…",
+    "Remove bookmark that moves",
+    "Remove bookmark that stays put",
+    "Start following",
+  ]);
+  assert.equal(choiceButton(panel, "Start following").getAttribute("aria-label"), "Start following bookmark that moves");
+  menu.closePanel({ force: true });
+});
+
 test("BS-06: Note opens the note editor in the menu's place", async () => {
   const panel = await openVerse(6);
   const note = act(panel, "note");
