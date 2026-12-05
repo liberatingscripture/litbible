@@ -6777,6 +6777,25 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   reduced motion keeps the ring and loses only the fade; where there is no
   panel the mark stays a picture. The help page's line on bookmarks says
   “Click it to find it in the Notebook tab.” Cost: none left.
+- **Q483. A reference anywhere previews over an open panel**
+  (`ref-preview.js`; Q481). BVJ, 2026-12-05, from a screenshot of John 3
+  at 1536 with a note's popover open in the left pane: the popover's “John
+  4” previews (“the one that is fixed”); the Notebook tab's headings,
+  “John 3:1” and “John 3:3,” “do not and should not show the preview”;
+  and the same note's “John 4” in the Notebook tab “*should* show the
+  preview but *doesn't*.” Why: a panel opened on purpose was never
+  replaced by a hover, and Q481 let only a link in that panel's own words
+  preview over it, so a note's popover left open stopped every other
+  reference on the page; with nothing open, the tab's link previewed.
+  Built (d75346fe): while a panel the reader opened is up (a footnote, a
+  note's popover, a verse menu), a reference hovered anywhere previews over
+  it, and it stays. One a hover opened (a preview, a key term's card) is
+  still replaced, since covered it would close itself as the pointer left
+  its word and take the preview with it. The headings stay unpreviewed:
+  they aren't among the links the preview takes. On the built site: a note
+  written through the verse menu, its popover opened from its circle, and
+  the Notebook tab's “John 4” hovered, the popover staying and the preview
+  under the link. Cost: none left.
 
 ## Questions answered before the run
 
@@ -7118,8 +7137,9 @@ with its last commit when done; never delete a line.
   its place, 278adf8f. No Previous at the foot of a page that reads on
   (Q480), 4ac720df. A footnote's references preview over it on hover
   (Q481), d55fb682. A bookmark's mark shows its row in the Notebook
-  (Q482), c7335170. Its record in 00bc9ea8 and after; queue Q419 to
-  Q482
+  (Q482), c7335170. A reference anywhere previews over an open panel
+  (Q483), d75346fe. Its record in 00bc9ea8 and after; queue Q419 to
+  Q483
 
 **Baselines** (Phase 0), from a build of `main` at `18166ff7`, gzip at
 level 9, a page counting its HTML, its stylesheets, and the scripts it loads
