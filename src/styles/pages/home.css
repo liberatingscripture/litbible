@@ -421,8 +421,8 @@
 
 /* Each pair's words, and “Read the glossary,” start where the words of the
    card under them do: inside a 1px edge and 24px, with the cards' 24px
-   between columns (Q460). A pair's edge is unseen; the plain button has its
-   own. */
+   between columns (Q460). A pair's edge is unseen, but on the reader's row
+   of cards (below); the plain button has its own. */
 .home-pair,
 .home-pairs__all {
   padding-inline: var(--space-5);
@@ -470,14 +470,80 @@
   }
 }
 
-.home-pairs[data-mode="sets"] .home-pairs__list {
+.home-pairs[data-mode] .home-pairs__list {
   mask-image: none;
 }
 
-/* What the script measures three columns by: one pair's least width. */
+/* The reader's row (a phone, or a column too narrow for three): each pair
+   on a card of its own, drawn as Home's other cards are, in place of the
+   fade (BVJ, 2026-12-05; Q488). The card in view stands in the middle;
+   the ones beside it peek in, smaller (home-terms.js sets each card's
+   `--peek`, from 0 in the middle to 1 a card away, and which edge it keeps
+   still: the one nearest the middle), so a card grows into place as it
+   comes in and shrinks back into a peek as it goes. The first has only
+   the next beside it and the last only the one before: the row opens and
+   closes with the room a peek takes either side of the middle (its
+   `::before` and `::after`, places rather than gaps). */
+.home-pairs[data-mode="row"] {
+  container-type: inline-size;
+}
+
+/* The row reaches 24px past the column at each side (into the gutter,
+   never less than 24px; on a phone, the screen's edges), so the card in
+   view is as wide as the column, its words starting where the cards'
+   under it do (Q460), and the ones beside it peek in, 16px of each past
+   the 8px between cards: a card's blank edge, never its words. */
+.home-pairs[data-mode="row"] .home-pairs__list {
+  position: relative;
+  display: flex;
+  column-gap: var(--space-2);
+  margin-inline: calc(-1 * var(--space-5));
+}
+
+.home-pairs[data-mode="row"] .home-pairs__list::before,
+.home-pairs[data-mode="row"] .home-pairs__list::after {
+  content: "";
+  flex: none;
+  width: var(--space-4);
+}
+
+/* A card's edge is drawn, so its right side is no longer the words' room
+   (the row without the script keeps that, above): its padding is whole at
+   both sides, and its title follows the card's width (cqi) where the card
+   is narrower than its longest word and its room ("Righteousness," 6.7em,
+   and 9.3em in OpenDyslexic). */
+.home-pairs[data-mode="row"] .home-pair {
+  container-type: inline-size;
+  flex: none;
+  width: 100cqi;
+  padding-inline-end: var(--space-5);
+  padding-bottom: var(--space-5);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-float);
+  scroll-snap-align: center;
+  transform: scale(calc(1 - 0.1 * var(--peek, 0)));
+  transform-origin: var(--peek-from, center);
+}
+
+.home-pairs[data-mode="row"] .home-pair__title {
+  font-size: min(calc(var(--size-heading) * var(--heading-scale, 1)), 14.5cqi);
+}
+
+html[data-font="dyslexic"] .home-pairs[data-mode="row"] .home-pair__title {
+  font-size: min(calc(var(--size-heading) * var(--heading-scale, 1)), 10.7cqi);
+}
+
+/* The card's edge says what the hairline over a term said. */
+.home-pairs[data-mode="row"] .home-pair::before {
+  display: none;
+}
+
+/* What the script measures three columns by: three pairs' least width and
+   the sets' two gaps, so the answer is the same whichever way the row is
+   drawn (the reader's row has its own gap). */
 .home-pairs__probe {
   position: absolute;
-  width: var(--pair-min);
+  width: calc(3 * var(--pair-min) + 2 * var(--space-5));
   height: 0;
   visibility: hidden;
   pointer-events: none;

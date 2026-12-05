@@ -264,7 +264,7 @@ test("the terms are one row that scrolls sideways: a pair and the next's edge on
   assert.match(block("home-pair"), /scroll-snap-align: start;/, "a pair at a time on a phone");
   assert.match(css, /@media \(min-width: 820px\) \{\s*\.home-pairs:not\(\[data-mode="row"\]\) \.home-pairs__list \{\s*grid-auto-columns: max\(calc\(\(100% - 2 \* var\(--space-5\)\) \/ 3\), var\(--pair-min\)\);/, "three across");
   assert.match(css, /\.home-pairs:not\(\[data-mode="row"\]\) \.home-pair:nth-child\(3n \+ 1\) \{\s*scroll-snap-align: start;/, "it stops at every set");
-  assert.match(css, /\.home-pairs\[data-mode="sets"\] \.home-pairs__list \{\s*mask-image: none;/, "a set is never cut, so it doesn't fade");
+  assert.match(css, /\.home-pairs\[data-mode\] \.home-pairs__list \{\s*mask-image: none;/, "a set is never cut, and the row's cards peek, so neither fades (Q488)");
   assert.match(css, /\.home-pairs\[data-mode="sets"\] \.home-pairs__controls \{\s*display: flex;/, "Pause and the dots where it moves, and nowhere else");
   assert.match(css, /\.home-pairs__dot\[aria-current="true"\] > span \{\s*width: var\(--space-6\);/, "the current dot wide");
   assert.match(block("home-pairs"), /--pair-min: calc\(7\.2 \* var\(--size-heading\) \* var\(--heading-scale, 1\)\);/, "on the section, where the probe is");

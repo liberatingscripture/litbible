@@ -57,8 +57,9 @@ From the root's project tree.
                      #   menu's and Home's "Take the tour" for a
                      #   first-time visitor; home-terms, Home's twelve
                      #   terms, a row that moves on by itself on a
-                     #   computer (`src/pages/CLAUDE.md`, "The front
-                     #   page," rule 5); place-list, the place's
+                     #   computer and, on a phone, cards that grow into
+                     #   place as the reader swipes (`src/pages/CLAUDE.md`,
+                     #   "The front page," rule 5); place-list, the place's
                      #   list in the line on a page in Read, Learn, or
                      #   About ("About ▾"), with the menus' keys, imports
                      #   nothing (`src/components/CLAUDE.md`); phone-bars, a phone's two

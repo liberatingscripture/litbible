@@ -117,8 +117,8 @@ picker; "Continue: Romans 8" for a returning reader, with nothing to
 forget), stacked at one width on a phone; the quiet "Latest change" line;
 a thin line in the text's ink, as wide as the letter; the letter; twelve
 pairs, each under a short hairline that starts where its words do (half a
-card's width across, a third stacked; Q473), in one row that scrolls
-sideways (rule 5); two cards (three where Study runs); and four questions,
+card's width across, a third stacked; Q473), or where the reader swipes
+on a card of its own (Q488), in one row that scrolls sideways (rule 5); two cards (three where Study runs); and four questions,
 drawn as the cards are, each ending in a tinted button, not an arrow (E263). **No
 scripture is on Home since Q460**: John 1:1 to 5 and its "Conversation"
 note, under the name from Checkpoint A (Q162, E245), left with
@@ -142,12 +142,16 @@ questions are as the old page had them. Rules:
    Home's always stack, "Traditionally" over "In the LIT" (E248), and that
    each pair's words, and "Read the glossary," start where a card's words
    do (24px inside a 1px edge, the pair's unseen, and the cards' 24px
-   between columns; Q460). In OpenDyslexic, stacked, “Righteousness” (9.3em)
-   is wider than that leaves on a phone, so the pair's unseen right side
-   is its words' room and, under a 350px window, its title follows the
-   pair's width (`cqi`); the words still start where a card's do. Under
-   a 340px window every face does the same (Q487), since a phone's card is
-   88% of the row. A part of a LIT word wraps at its spaces in a card
+   between columns; Q460). Without the script, in OpenDyslexic, stacked,
+   “Righteousness” (9.3em) is wider than that leaves on a phone, so the
+   pair's unseen right side is its words' room and, under a 350px window,
+   its title follows the pair's width (`cqi`); the words still start where
+   a card's do. Under a 340px window every face does the same (Q487),
+   since a pair there is 88% of the row. **On the reader's row each pair
+   is a card with its edge drawn** (rule 5, Q488), so its padding is whole
+   at both sides, and its title follows the card's width (14.5cqi, 10.7 in
+   OpenDyslexic) wherever the card is narrower than the longest word and
+   its room. A part of a LIT word wraps at its spaces in a card
    (“reorienting the mind”), which the glossary's column keeps whole. **The letter's first line is Home's one
    flourish** (`SITE-FEATHERBOA.md`, "The dares," viii: one textual gesture
    on a page that is neither scripture nor legal), and its last four are
@@ -186,8 +190,9 @@ questions are as the old page had them. Rules:
    `src/scripts/home-terms.js` says how it moves** (BVJ, 2026-12-05,
    Q487; `test/home-terms.test.js`). It sets `data-mode` on the section:
    `"sets"` from 820px where three of the pairs' columns fit (a hidden
-   probe as wide as `--pair-min`, so the Display tray's size and face
-   count), and `"row"` anywhere else. In sets, three stand across, the
+   probe as wide as three of `--pair-min` and the sets' two gaps, held
+   against the section, so the Display tray's size and face count and the
+   way the row is drawn now doesn't), and `"row"` anywhere else. In sets, three stand across, the
    row moves on a set every ten seconds (`SET_MS`) and starts over after
    the fourth, BVJ's one exception to MO-07's "nothing loops"; Pause and
    four dots show under it. **The current dot's fill is the clock**: a Web
@@ -199,9 +204,22 @@ questions are as the old page had them. Rules:
    press, an arrow key on the row); a wheel down the page and Tab don't,
    or a reader scrolling past would stop it before it starts (BVJ: “It
    should start on its own once it comes into view”). With reduced motion
-   it starts stopped. In the row, one pair shows with the next peeking in,
-   nothing moves, there are no dots, and it ends at the twelfth. The row
-   is one of `scroll-fade.js`'s `ROWS` (its fade is off in sets). Without
+   it starts stopped. **In the row each pair is on a card** (Q488; BVJ,
+   2026-12-05: “Instead of the fade on mobile, let's put each on a
+   discreet card”), a hairline at `--radius-float`, the one in view in
+   the middle and the ones beside it peeking in, smaller: the script sets
+   each card's `--peek` (0 in the middle, 1 a card away) and the edge it
+   keeps still, the one nearest the middle, at most once a frame as the
+   row scrolls, and home.css scales a card to 90% at a peek, so it grows
+   into place and shrinks back into a peek as it goes. The row reaches
+   24px past the column at each side, the screen's edges on a phone, so a
+   card is the column's width, lined up with the cards under it, and a
+   peek is 16px of a card's blank edge; the list's `::before` and
+   `::after` are that room, so the first has a peek on its right alone
+   and the last on its left. With reduced motion the cards keep their
+   size. Nothing moves by itself, there are no dots, and it ends at the
+   twelfth. The row is one of `scroll-fade.js`'s `ROWS`, but once the
+   script runs it fades nowhere: a set is never cut, and a card peeks. Without
    JavaScript it scrolls, three across from 820px; on paper the twelve
    print in three columns. The order in `PAIR_IDS` is the sets' order;
    a change to it keeps a multiple of three.

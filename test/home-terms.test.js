@@ -215,6 +215,70 @@ test("on a phone it is a row the reader swipes: it never moves by itself, and no
   assert.equal(terms.clock, null);
 });
 
+/**
+ * The reader's row laid out as a phone draws it: 400px wide, cards 200px
+ * wide with no gap, the first in the middle at no scroll (the row's padding,
+ * 100px either side), and each frame run at once.
+ */
+function rowLaidOut(row) {
+  window.requestAnimationFrame = (fn) => (fn(), 0);
+  const cards = [...row.children];
+  cards.forEach((card, i) => {
+    Object.defineProperty(card, "offsetLeft", { value: 100 + i * 200, configurable: true });
+    Object.defineProperty(card, "offsetWidth", { value: 200, configurable: true });
+  });
+  let left = 0;
+  Object.defineProperty(row, "clientWidth", { value: 400, configurable: true });
+  Object.defineProperty(row, "scrollLeft", { get: () => left, set: (v) => (left = v), configurable: true });
+  /** Each card's `--peek` and the edge it keeps still, with the row scrolled to `to`. */
+  return (to) => {
+    left = to;
+    row.dispatchEvent(new Event("scroll"));
+    return cards.map((card) => [card.style.getPropertyValue("--peek"), card.style.getPropertyValue("--peek-from")]);
+  };
+}
+
+test("Q488: on a phone each pair is a card that grows into place in the middle and shrinks back into a peek beside it", () => {
+  const { row } = setup({ wide: false });
+  const at = rowLaidOut(row);
+
+  const first = at(0);
+  assert.deepEqual(first[0], ["0.000", "right center"], "the first is whole, in the middle");
+  assert.deepEqual(first[1], ["1.000", "left center"], "the next peeks in on the right, smaller, kept still at its edge nearest the middle");
+
+  const half = at(100);
+  assert.deepEqual(half[0], ["0.500", "right center"], "half a card on, the first shrinks toward the left");
+  assert.deepEqual(half[1], ["0.500", "left center"], "and the second grows toward the middle");
+
+  const second = at(200);
+  assert.deepEqual(second[0], ["1.000", "right center"], "the first is a peek on the left");
+  assert.deepEqual(second[1][0], "0.000");
+  assert.deepEqual(second[2], ["1.000", "left center"]);
+
+  const last = at(11 * 200);
+  assert.deepEqual(last[11][0], "0.000", "the last is whole, with only the one before it peeking in");
+  assert.deepEqual(last[10], ["1.000", "right center"]);
+});
+
+test("Q488: the cards keep their size with reduced motion, and on a computer's sets", () => {
+  for (const options of [{ wide: false, reduced: true }, { wide: true }]) {
+    const { row } = setup(options);
+    const at = rowLaidOut(row);
+    assert.ok(at(100).every(([size, from]) => size === "" && from === ""), JSON.stringify(options));
+  }
+});
+
+test("Q488: home.css draws the reader's row as cards, centered, sized by --peek", () => {
+  const css = readFileSync(new URL("../src/styles/pages/home.css", import.meta.url), "utf8");
+  assert.match(css, /\.home-pairs\[data-mode="row"\] \.home-pairs__list \{[^}]*column-gap: var\(--space-2\);\s*margin-inline: calc\(-1 \* var\(--space-5\)\);/, "the row reaches 24px past the column, so the neighbors peek in from there");
+  assert.match(css, /\.home-pairs\[data-mode="row"\] \.home-pairs__list::before,\s*\.home-pairs\[data-mode="row"\] \.home-pairs__list::after \{[^}]*width: var\(--space-4\);/, "the first and the last stand in the middle");
+  assert.match(css, /\.home-pairs\[data-mode="row"\] \.home-pair \{[^}]*container-type: inline-size;[^}]*width: 100cqi;[^}]*padding-inline-end: var\(--space-5\);/, "a card is the column's width, and its edge is drawn, so its words keep their room on the right");
+  assert.match(css, /\.home-pairs\[data-mode="row"\] \.home-pair \{[^}]*border: 1px solid var\(--color-hairline\);[^}]*scroll-snap-align: center;[^}]*transform: scale\(calc\(1 - 0\.1 \* var\(--peek, 0\)\)\);[^}]*transform-origin: var\(--peek-from, center\);/);
+  assert.match(css, /html\[data-font="dyslexic"\] \.home-pairs\[data-mode="row"\] \.home-pair__title \{\s*font-size: min\(calc\(var\(--size-heading\) \* var\(--heading-scale, 1\)\), 10\.7cqi\);/, "OpenDyslexic's title follows the card's width");
+  assert.match(css, /\.home-pairs\[data-mode\] \.home-pairs__list \{\s*mask-image: none;/, "no fade once the script runs");
+  assert.match(css, /\.home-pairs__probe \{[^}]*width: calc\(3 \* var\(--pair-min\) \+ 2 \* var\(--space-5\)\);/, "the probe is three columns and the sets' gaps, whichever way the row is drawn");
+});
+
 test("Pause carries its word, as every icon but six does", () => {
   assert.match(PAGE, /<button class="kit-btn kit-btn--plain home-pairs__pause" type="button" data-home-terms-pause>\s*<Icon name="pause" class="icon home-pairs__when-moving" \/>\s*<Icon name="play" class="icon home-pairs__when-stopped" \/>\s*<span data-home-terms-word>Pause<\/span>/);
 });

@@ -154,9 +154,10 @@
      OpenDyslexic is far wider than Source Sans 3; Atkinson is not, and must not
      inherit them. They live in `home.css` (the claim, the question, the
      name, and "I've got more questions…" follow their column's width
-     sooner, the pairs take wider columns and, stacked, their unseen right
-     side for their words, their titles following the pair's width under a
-     350px window, and a button's words may wrap; in
+     sooner, the pairs take wider columns and, stacked without the script,
+     their unseen right side for their words, their titles following the
+     pair's width under a 350px window (on the reader's row of cards, the
+     card's width, sooner), and a button's words may wrap; in
      every face the claim and the question follow it on a phone, where
      their longest words don't fit), `global.css` (the reader panels'
      chip buttons' side padding, and the Display tray, 360px rather than
