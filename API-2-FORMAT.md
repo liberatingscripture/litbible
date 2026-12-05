@@ -401,6 +401,10 @@ join the LIT's text to MorphGNT's word numbering, which is CC BY-SA.
 
      Which would you rather?
 
+     **BVJ (2026-12-04, PR #790): the apps work out their own line** from `indexed`. Version 2 needs
+     nothing, and version 1 keeps its notice for apps that haven't updated. Why: a computed line
+     can't go stale as more of Acts is published, as the hand-written one had until #781.
+
    - **(b) Where a footnote letter is drawn, when it stands just before a verse number.** Two letters,
      both drawn before the verse number in version 1:
      - **Colossians 4:1:** `a` is at `0`, and verse 1 starts at `0`. Nothing says the letter comes
@@ -419,6 +423,12 @@ join the LIT's text to MorphGNT's word numbering, which is CC BY-SA.
 
      **Or move the two letters in the source,** after the verse number. That settles it without a
      key, but it changes what the website shows. That one is a translation call, and yours.
+
+     **BVJ (2026-12-04, PR #790): add `beforeVerse`,** as proposed, set by the build wherever a
+     letter sits right before a verse marker. The letters stay where they are: both are notes on
+     the section that begins there (Colossians 4:1's on the chapter break, John 7:53's on the
+     passage 7:53 to 8:11), so standing before the verse number is part of what they say. The
+     website's side builds it and adds it to the vectors; until then, version 2 doesn't carry the key.
 
    **When convenient, so that version 1 could one day be switched off.** BDR decided on 2026-10-22
    to keep version 1 indefinitely, so there's no hurry on these:
