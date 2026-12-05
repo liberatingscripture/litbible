@@ -1191,6 +1191,23 @@ html[data-font] .desk-notes > .desk-note > .desk-note__toggle::before {
   pointer-events: auto;
 }
 
+/* As a button it shows its row in the Notebook tab (kit.css's plain level):
+   the glyph inside the kit's 1px edge, placed 1px up and left to keep it
+   where it was (notes-margin.js), and a hit area wider than it looks, as a
+   highlight's flag has. */
+button.desk-bookmark-mark {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  cursor: pointer;
+}
+
+button.desk-bookmark-mark::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+}
+
 .desk-bookmark-mark__glyph {
   display: block;
   width: 14px;
@@ -2925,6 +2942,20 @@ ol.footnotes[data-desk-fn-pills] {
 .desk-item[aria-current="location"] {
   padding-left: var(--space-2);
   box-shadow: inset 3px 0 0 var(--green-text);
+}
+
+/* A row a bookmark's mark in the margin asked for (`showRecord`,
+   tab-mine.js), ringed for a moment so the eye finds it in the list. A
+   border drawn inside the row, not a movement, so reduced motion keeps it
+   and loses only the fade. */
+.desk-item--ring {
+  outline: 2px solid var(--color-press);
+  outline-offset: -2px;
+}
+
+.desk-item--ring-out {
+  outline-color: transparent;
+  transition: outline-color var(--dur-settled-out) var(--ease);
 }
 
 /* This verse's own "Add to collection…," level with the line over it. */
