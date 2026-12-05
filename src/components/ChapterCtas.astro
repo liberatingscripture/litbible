@@ -6,7 +6,10 @@
 // (src/lib/chapter-nav.mjs), which steps over drafts, and from a chapter over
 // introductions, so a note under them names the drafts stepped over. A
 // chapter shows it at its foot without JavaScript; with it, the chapters read
-// on and only the book's end shows one (src/scripts/read-on.js).
+// on and only the book's end shows one (src/scripts/read-on.js), Next alone:
+// the chapters before it are on the page already (BVJ, 2026-12-04, Q480). So
+// the way back (Previous, and the note on drafts going back) carries
+// data-way-back, which reading-page.css hides while the page reads on.
 import Icon from "./Icon.astro";
 import { navFor } from "../lib/chapter-nav-data.mjs";
 
@@ -17,25 +20,26 @@ interface Props {
   showSkipped?: boolean;
   /**
    * The book's way on after reading on (read-on.js places it after the last
-   * entry) skips the note about drafts going back: they are the entries just
-   * above it ("Acts 2–28"), and it would name them as the last chapter's foot
-   * does ("Acts 2–27").
+   * entry) leaves out the way back, Previous and the note about drafts going
+   * back: the chapters before it are the entries just above it, which name
+   * those drafts already ("Acts 2–28").
    */
-  showPrevSkipped?: boolean;
+  showBack?: boolean;
 }
 
-const { bookKey, chapter, showSkipped = true, showPrevSkipped = true } = Astro.props;
-const { prev, next, prevSkipped, nextSkipped } = navFor(bookKey, chapter);
-const notes = showSkipped
-  ? [showPrevSkipped ? prevSkipped : null, nextSkipped].filter((s) => s !== null).map((s) => s.sentence)
-  : [];
+const { bookKey, chapter, showSkipped = true, showBack = true } = Astro.props;
+const nav = navFor(bookKey, chapter);
+const prev = showBack ? nav.prev : null;
+const { next } = nav;
+const back = showSkipped && showBack ? (nav.prevSkipped?.sentence ?? null) : null;
+const on = showSkipped ? (nav.nextSkipped?.sentence ?? null) : null;
 ---
 
 {
   (prev || next) && (
-    <nav class="chapter-ctas" aria-label="Chapter navigation">
+    <nav class="chapter-ctas" aria-label="Chapter navigation" data-way-back={next ? undefined : ""}>
       {prev && (
-        <a class="kit-inline chapter-cta chapter-cta--prev" href={prev.href} aria-label={`Go to ${prev.label}`}>
+        <a class="kit-inline chapter-cta chapter-cta--prev" href={prev.href} aria-label={`Go to ${prev.label}`} data-way-back>
           <Icon name="back" />
           {prev.label}
         </a>
@@ -49,7 +53,13 @@ const notes = showSkipped
     </nav>
   )
 }
-{notes.length > 0 && <p class="chapter-ctas__note">{notes.join(" ")}</p>}
+{
+  (back || on) && (
+    <p class="chapter-ctas__note" data-way-back={on ? undefined : ""}>
+      {back && <span data-way-back>{back}</span>}{back && on && " "}{on && <span>{on}</span>}
+    </p>
+  )
+}
 
 <style>
   /* The links are the kit's "inline" press (deep green, underlined when

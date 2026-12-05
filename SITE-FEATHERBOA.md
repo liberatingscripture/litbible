@@ -714,7 +714,9 @@ working; the margin footnote is the new behavior.
   ink. Site 2.0 had made Next the one green filled button (BVJ); here it is
   green as type. Since proposal 14 chapters read on into each other, so it
   shows at the book's end, and at each chapter's foot without JavaScript
-  ("A whole book").
+  ("A whole book"). At the book's end it is Next alone (BVJ, 2026-12-04,
+  Q480: Previous there took the reader “back to the previous chapter when
+  it's all on the same page”); without JavaScript both stay.
 
 ### The margin
 
@@ -1169,8 +1171,8 @@ settled the rest point by point.
   chapters?”): ‹ › go to the start of the previous or next chapter, loading
   it first if it isn't on the page, and so do ← → and [ ].
 - **Previous and Next in large type** ("The reading page") appear at the
-  book's end ("John 1 →" after Luke 24) and, without JavaScript, at each
-  chapter's foot.
+  book's end ("John 1 →" after Luke 24, Next alone since Q480) and,
+  without JavaScript, at each chapter's foot.
 - **Why not one page per book**, the other build. The chapter addresses
   are on every verse link already out there (shares, release notes,
   emails, the Collective's site, and each verse image, which prints

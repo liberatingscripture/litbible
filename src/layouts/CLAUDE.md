@@ -30,7 +30,8 @@
   /search without JS), and `/` presses it.
   **‹ ›** are plain icons named for where they go ("Previous: John 2", from
   `navFor`, which steps over drafts), disabled at the ends; the big
-  buttons at the foot stay. **The Notebook and "Study John 3"** (a link to
+  buttons at the foot stay, Next alone at the book's end where the page
+  reads on (Q480). **The Notebook and "Study John 3"** (a link to
   `/study/?place=john-3`; "Study John" at chapter 1 on an introduction,
   `deskPlaceHref`) show only from 1100px under `html[data-desk]`
   (`header.css`), the Notebook only beside a reading column (`global.css`)

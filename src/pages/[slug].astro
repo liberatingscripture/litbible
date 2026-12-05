@@ -333,10 +333,11 @@ const moreBelow = readsOn && props.chapter < bookEnd;
 
             {/* The way on at the book's end, which read-on.js places after the
                 last chapter it loads (the one above is this chapter's own,
-                for a reader without JavaScript). */}
+                for a reader without JavaScript): Next alone, since the
+                chapters before it are on the page (Q480). */}
             {moreBelow && (
               <template data-read-on-end>
-                <ChapterCtas bookKey={normalizedBookKey} chapter={bookEnd} showPrevSkipped={false} />
+                <ChapterCtas bookKey={normalizedBookKey} chapter={bookEnd} showBack={false} />
               </template>
             )}
 

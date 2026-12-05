@@ -721,9 +721,24 @@ test("the book's way on after a run of drafts names none of them again: the entr
   // under the entry "Acts 2–28" would read as a contradiction.
   assert.equal(navFor("acts", 28).prevSkipped?.sentence, "Acts 2–27 are still being translated.");
   const slug = readFileSync(new URL("../src/pages/[slug].astro", import.meta.url), "utf8");
-  assert.match(slug, /<template data-read-on-end>\s*<ChapterCtas bookKey=\{normalizedBookKey\} chapter=\{bookEnd\} showPrevSkipped=\{false\} \/>/);
+  assert.match(slug, /<template data-read-on-end>\s*<ChapterCtas bookKey=\{normalizedBookKey\} chapter=\{bookEnd\} showBack=\{false\} \/>/);
   const ctas = readFileSync(new URL("../src/components/ChapterCtas.astro", import.meta.url), "utf8");
-  assert.match(ctas, /\[showPrevSkipped \? prevSkipped : null, nextSkipped\]/, "the note going on stays");
+  assert.match(ctas, /const back = showSkipped && showBack \? /, "the note going back goes with Previous");
+  assert.match(ctas, /const on = showSkipped \? \(nav\.nextSkipped\?\.sentence \?\? null\) : null;/, "the note going on stays");
+});
+
+test("a page that reads on has no Previous at its foot: the chapters before are on the page (BVJ, Q480)", () => {
+  const ctas = readFileSync(new URL("../src/components/ChapterCtas.astro", import.meta.url), "utf8");
+  // The way back is marked: Previous, its sentence in the note, and a nav or
+  // a note that holds nothing else.
+  assert.match(ctas, /chapter-cta--prev"[^>]*data-way-back>/);
+  assert.match(ctas, /<span data-way-back>\{back\}<\/span>/);
+  assert.match(ctas, /<nav class="chapter-ctas"[^>]*data-way-back=\{next \? undefined : ""\}>/);
+  assert.match(ctas, /<p class="chapter-ctas__note" data-way-back=\{on \? undefined : ""\}>/);
+  // Hidden only while the page reads on, so a reader without JavaScript, whose
+  // page is one chapter, keeps both ways.
+  const css = readFileSync(new URL("../src/styles/reading-page.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.match(css, /html\[data-read-on\] article\.chapter \[data-way-back\] \{\s*display: none;\s*\}/);
 });
 
 test("scroll anchoring is off on body as well as the root, or a reader at the page's end loads the whole book", () => {

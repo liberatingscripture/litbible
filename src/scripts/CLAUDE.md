@@ -950,7 +950,9 @@ notice there or nowhere.
   flow there, `reading-page.css`) sends `lit:desk-command`
   `show-this-chapter` with its book and chapter, which opens This verse at
   "This chapter" of that chapter, a chapter read on into included. Without
-  JavaScript a page is one chapter with the way on at its foot.
+  JavaScript a page is one chapter with the way on at its foot; with it,
+  the book's end has Next alone, since the chapters before it are on the
+  page (BVJ, 2026-12-04, Q480; `ChapterCtas.astro`).
   **The reading on itself is `readOn`, given a host** (SD-39): what is read
   through (`units`), where the entries go (`before`, `after`), what scrolls
   and where its reading line is (`view`, `listen`), how an entry is dressed

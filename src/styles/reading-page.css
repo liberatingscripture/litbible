@@ -75,6 +75,15 @@ html[data-read-on-more] article.chapter > :is(.chapter-ctas, .chapter-ctas__note
   display: none;
 }
 
+/* Reading on, the page holds the chapters before the book's end, so the
+   way on there is Next alone: no Previous, and no note about drafts going
+   back (BVJ, 2026-12-04, Q480). The book's end from the template has
+   neither; this is a page opened at the book's last chapter. Without
+   JavaScript a page is one chapter, and both stay. */
+html[data-read-on] article.chapter [data-way-back] {
+  display: none;
+}
+
 /* ---------- "Introduction to Mark →" at the top of chapter 1 ---------- */
 .chapter-intro-link {
   margin: 0 0 var(--space-4);
