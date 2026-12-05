@@ -1,16 +1,20 @@
 // src/lib/desk-notebook.mjs
 //
-// What the notebook page (/notebook/, src/scripts/desk/notebook-page.js) shows
-// and does, apart from the page: how the records are grouped (Bible order,
-// under a book and chapter; then notes on glossary entries and on articles;
-// pinned footnotes as their own list; places have a section of their own), how a
-// filter narrows them, how the counts read in words, and the bulk deletions
-// at the page's foot. Pure: no storage, no DOM.
+// What the notebook's lists share, apart from any page: how the records are
+// grouped (Bible order, under a book and chapter; then notes on glossary
+// entries and on articles; pinned footnotes as their own list; places have a
+// section of their own), how a filter narrows them, how the counts read in
+// words, a long list's pages, the Trash's rows, and the bulk deletions in All
+// settings (src/scripts/desk/settings-page.js). Notes (tab-mine.js), the
+// Notebook's place (notebook-list.js, with desk-notebook-place.mjs), and the
+// Trash read it; the notebook page (/notebook/) it was first written for went
+// in Featherboa's Phase 10. Pure: no storage, no DOM.
 //
 // A collection (D13) is never a row in these lists: it holds records rather
-// than marking the text, and gets a section, a page and a filter of its own.
+// than marking the text, and is a place and a page of its own.
 //
-// "Delete all notes and marks", "Delete all sheets" (Delete everything until Audit 8
+// "Delete all notes, highlights, and bookmarks" ("Delete all notes and marks"
+// until Phase 4's NB-19), "Delete all sheets" (Delete everything until Audit 8
 // decision 8) and "Delete all collections" (D13) each trash their records in one plan, so each is one
 // undoable step and the 30 days of the trash still apply. "Empty the trash
 // now" is the shared-computer button: it drops the content of every trash
@@ -45,7 +49,6 @@ export function searchText(record, labels = new Map()) {
     record.body,
     record.note,
     record.name,
-    record.label,
     record.quote?.exact,
     record.footnote,
     record.targetTitle,
@@ -70,6 +73,39 @@ const byPlace = (a, b) =>
 
 const byCreated = (a, b) => String(a.created).localeCompare(String(b.created)) || (a.id < b.id ? -1 : 1);
 
+/* ── The order a list is in ──────────────────────────────────────────── */
+
+/**
+ * The two orders a list of what is kept takes (BDR's E238, BVJ 2026-12-01;
+ * Q414): Bible order, under each chapter's name, or newest first by when each
+ * was kept, one run of rows with no names over it, as /search's sort has its
+ * books' names in Bible order only. `line` is how a count says it ("128
+ * kept, newest first"). The Notebook place and a chapter's Notes both offer
+ * them; neither is stored.
+ */
+export const BIBLE_ORDER = "bible";
+export const NEWEST_FIRST = "newest";
+export const SORTS = Object.freeze([
+  Object.freeze({ value: BIBLE_ORDER, label: "Bible order", line: "in Bible order" }),
+  Object.freeze({ value: NEWEST_FIRST, label: "Newest first", line: "newest first" }),
+]);
+
+// When a record was kept, as a number, so a `created` written with an offset
+// or without its milliseconds (another client's) sorts by the moment it names.
+const keptAt = (r) => {
+  const t = Date.parse(r?.created ?? "");
+  return Number.isFinite(t) ? t : -Infinity;
+};
+
+/**
+ * `records` newest first, by when each was kept (`created`); one with no time
+ * last, and a tie (two kept in one write) in Bible order, then by id, so the
+ * order never changes between two drawings.
+ */
+export function newestFirst(records) {
+  return [...records].sort((a, b) => keptAt(b) - keptAt(a) || byPlace(a, b) || (a.id === b.id ? 0 : String(a.id) < String(b.id) ? -1 : 1));
+}
+
 /** Filter choices, in the order they are offered. */
 export const KIND_CHOICES = Object.freeze([
   { value: "note", plural: "Notes", one: "note", many: "notes" },
@@ -92,8 +128,8 @@ export function listable(records) {
 }
 
 /**
- * What My Notes lists: not a sheet, which is a page of its own with a list on
- * /sheets and in the Sheets pane (LV3-3, BVJ 2026-11-07), and not a
+ * What My Notes lists: not a sheet, which has a list of its own in Study's
+ * Sheets place (LV3-3, BVJ 2026-11-07), and not a
  * collection, which has its own page too (D13). The notebook page's "What I've
  * kept" still lists sheets, under "Sheets" (S12).
  */
@@ -110,6 +146,11 @@ const BOOKMARK_SPLITS = Object.freeze([
   { value: BOOKMARK_STAYS, plural: "Bookmarks that stay put" },
 ]);
 
+/** A Kind ▾ choice's words ("Notes," "Bookmarks that move"), or null for a kind it never offers. */
+export function kindPlural(value) {
+  return (KIND_CHOICES.find((k) => k.value === value) ?? BOOKMARK_SPLITS.find((k) => k.value === value))?.plural ?? null;
+}
+
 /** Which of the filter's kinds have at least one record. */
 export function kindsPresent(records) {
   const present = new Set(records.map((r) => r.kind));
@@ -119,11 +160,6 @@ export function kindsPresent(records) {
   if (!moving || !staying) return kinds;
   const at = kinds.findIndex((k) => k.value === "bookmark") + 1;
   return [...kinds.slice(0, at), ...BOOKMARK_SPLITS, ...kinds.slice(at)];
-}
-
-/** The highlight colours in use, in the format's order. */
-export function colorsPresent(records, colors) {
-  return colors.filter((c) => records.some((r) => r.kind === "highlight" && r.color === c));
 }
 
 /**
@@ -273,8 +309,9 @@ export function planDeleteEverything(records, ctx, { which = "all" } = {}) {
 }
 
 /**
- * The notebook page's bulk deletions (Audit 8 decision 8; BVJ, 2026-11-10;
- * D13): "Delete all notes and marks" takes every record but sheets and
+ * All settings' bulk deletions (Audit 8 decision 8; BVJ, 2026-11-10; D13;
+ * My Notebook's until Featherboa's Phase 4): "Delete all notes, highlights,
+ * and bookmarks" (NB-19) takes every record but sheets and
  * collections (notes, highlights, bookmarks, pinned footnotes, labels, and any
  * kind this code doesn't know), "Delete all sheets" takes the sheets and the
  * reader's own templates, which are sheets too, and "Delete all collections"

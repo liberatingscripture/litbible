@@ -9,18 +9,22 @@ import assert from "node:assert/strict";
 
 import { createRecord } from "../src/lib/desk-records.mjs";
 import {
+  chooseLabels,
   findLabel,
   labelCounts,
   labelKey,
   labelMap,
+  labelState,
   labelsOf,
   liveLabels,
   normalizeLabelName,
   planCreateLabel,
   planDeleteLabel,
   planNewLabelOn,
+  planNewLabelOnAll,
   planRenameLabel,
   planSetLabel,
+  planSetLabelOnAll,
   shownLabels,
   takesLabels,
 } from "../src/lib/desk-labels.mjs";
@@ -157,4 +161,72 @@ test("only bookmarks take labels, and only theirs are shown (E149)", () => {
   assert.deepEqual(shownLabels(mark, labels).map((x) => x.name), ["Prayer"]);
   assert.deepEqual(shownLabels(old, labels), []);
   assert.deepEqual(old.labels, [l.id], "the note's stored labels stay in the record");
+});
+
+// Featherboa's Phase 10 (NB-09): the Notebook's Label… acts on every bookmark
+// chosen, in one plan, so one Ctrl+Z takes it back.
+test("planSetLabelOnAll puts a label on every chosen record in one plan, writing only what changes", () => {
+  const l = label("Prayer");
+  const a = bookmark(3);
+  const b = bookmark(4, { labels: [l.id] });
+  const future = { ...bookmark(5), schema: 2 };
+  const all = [l, a, b, future];
+  const on = planSetLabelOnAll(all, [a.id, b.id, future.id], l.id, true, ctx);
+  assert.equal(on.ok, true);
+  assert.deepEqual(on.plan.put.map((r) => r.id), [a.id], "the one that had it writes nothing");
+  assert.deepEqual(on.plan.put[0].labels, [l.id]);
+  assert.deepEqual(on.plan.remove, []);
+  assert.equal(on.refused, 1, "a record saved by a newer version keeps its labels and is counted");
+  const off = planSetLabelOnAll(all, [a.id, b.id], l.id, false, ctx);
+  assert.deepEqual(off.plan.put.map((r) => [r.id, r.labels]), [[b.id, []]]);
+  assert.equal(off.refused, 0);
+  assert.equal(planSetLabelOnAll(all, ["gone"], l.id, true, ctx).reason, "missing");
+  assert.equal(planSetLabelOnAll(all, [future.id], l.id, true, ctx).reason, "readonly");
+});
+
+test("labelState says all, some, or none of the chosen carry a label, any id of it counting", () => {
+  const l = label("Prayer");
+  const twin = label("prayer"); // another device's label of the same name: one label
+  const a = bookmark(3, { labels: [l.id] });
+  const b = bookmark(4, { labels: [twin.id] });
+  const c = bookmark(5);
+  const all = [l, twin, a, b, c];
+  assert.equal(labelState(all, [a.id, b.id], l.id), "all", "the twin's id counts as the label");
+  assert.equal(labelState(all, [a.id, c.id], twin.id), "some");
+  assert.equal(labelState(all, [c.id], l.id), "none");
+  assert.equal(labelState(all, ["gone"], l.id), "none");
+  const off = planSetLabelOnAll(all, [a.id, b.id], l.id, false, ctx);
+  assert.deepEqual(off.plan.put.map((r) => r.labels), [[], []], "taking it off takes every id of it");
+});
+
+test("planNewLabelOnAll makes the label once and puts it on every chosen record, or reuses a match", () => {
+  const a = bookmark(3);
+  const b = bookmark(4);
+  const first = planNewLabelOnAll([a, b], [a.id, b.id], " Advent ", ctx);
+  assert.equal(first.ok, true);
+  assert.equal(first.label.name, "Advent");
+  assert.equal(first.plan.put.filter((r) => r.kind === "label").length, 1);
+  assert.deepEqual(
+    first.plan.put.filter((r) => r.kind === "bookmark").map((r) => r.labels),
+    [[first.label.id], [first.label.id]],
+  );
+  const existing = label("advent");
+  const again = planNewLabelOnAll([existing, a, b], [a.id, b.id], "Advent", ctx);
+  assert.equal(again.label.id, existing.id);
+  assert.equal(again.plan.put.length, 2, "no second label");
+  assert.equal(planNewLabelOnAll([a], [a.id], "  ", ctx).reason, "empty");
+  assert.equal(planNewLabelOnAll([a], ["gone"], "New", ctx).reason, "missing", "nothing chosen is there, so no label is made");
+});
+
+test("chooseLabels applies a window's ticks over the labels a record has now (Q415)", () => {
+  const lent = label("Lent");
+  const twin = label("lent"); // one label with Lent: two records, one name
+  const advent = label("Advent");
+  const records = [lent, twin, advent];
+  assert.deepEqual(chooseLabels([twin.id, "gone"], records, { off: [lent.id] }), ["gone"], "every id of it goes; an id naming no label stays");
+  assert.equal(chooseLabels([twin.id], records, { on: [lent.id] }), null, "on already, by its other id");
+  assert.deepEqual(chooseLabels([], records, { on: [advent.id, "made-now"] }), [advent.id, "made-now"], "a label made in the same write goes on");
+  assert.deepEqual(chooseLabels([advent.id], records, { on: [lent.id], off: [advent.id] }), [lent.id]);
+  assert.equal(chooseLabels([advent.id], records, { off: [lent.id] }), null, "nothing to take off");
+  assert.equal(chooseLabels(undefined, records, {}), null);
 });

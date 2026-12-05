@@ -38,11 +38,6 @@ test("NB8-4: My Notes reads every row before writing any when it marks where a r
   assert.doesNotMatch(body.slice(0, writes), /\.hidden =/, "no write before the last read");
 });
 
-test("LV8-6: the Greek tab has the close button the tour's step presses", () => {
-  // The step itself is driven in desk-audit8-dom-reading-tour.test.js with a fake panel; this holds the fake to the real tab.
-  assert.match(code("tab-greek.js"), /class="desk-greek__close"/);
-});
-
 test("GF8c-1: a note's notice is counted on the verses it covers, never past its chapter", async () => {
   await import("./helpers/browser-env.mjs");
   const { lastCounted } = await import("../src/scripts/desk/verse-labels.js");

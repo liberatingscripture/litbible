@@ -1,11 +1,12 @@
-// One sheet per record on a collection's page (BVJ, 2026-11-20): members as
-// the sheet editor's modules, a run per kind (E192), Bible order's nesting
+// One row per record in a collection, drawn in Study's Collections pane (BVJ,
+// 2026-11-20; the /collections page went in Featherboa's Phase 11e): members
+// with a sheet part's head, a run per kind (E192), Bible order's nesting
 // (E193), the group labels' type (E195), My order's gap pills (E196), a
 // pinned footnote cut at three lines (E199), the moves' tooltips (E200),
 // Bring back keeping its place (E201), the column’s marker (E207), a move
 // from another order holding the row on screen (E213), a heading's line
 // level and draggable (E214), and the passage form's "It's also inside"
-// (E194). Driven through the real page over
+// (E194). Driven through the real pane over
 // fake-indexeddb, as test/desk-collections-page.test.js is.
 
 import { test } from "node:test";
@@ -28,8 +29,9 @@ globalThis.BroadcastChannel = class extends RealChannel {
   }
 };
 
-const { mountCollectionsPage } = await import("../src/scripts/desk/collections/collection-page.js");
+const { createCollectionPane } = await import("../src/scripts/desk/collections/collection-pane.js");
 const { openStore } = await import("../src/scripts/desk/store.js");
+const { initUndo } = await import("../src/scripts/desk/undo-bar.js");
 
 const ctx = () => ({ client: "web/test", contentVersion: "v1" });
 const opCtx = () => ({ now: new Date().toISOString(), ...ctx() });
@@ -45,23 +47,32 @@ async function until(fn, ms = 3000, what = "the condition") {
 }
 
 const store = await openStore({ ctx });
+initUndo();
 const collections = async () => (await store.all()).filter((r) => r.kind === "collection" && !r.deleted);
 const save = (record) => store.change(async () => planSave(record));
 
+const live = [];
 async function clearAll() {
+  for (const p of live.splice(0)) p.destroy();
   for (const r of await store.all()) await store.remove(r.id).catch(() => {});
 }
 
-async function mount(search = "") {
+let serial = 0;
+
+/**
+ * A Collections pane on the collection a `?id=` names. `scroller` puts it in a
+ * pane body that scrolls, as desk-panes.js does; `page.body` is that body.
+ */
+async function mount(search = "", { scroller = false } = {}) {
   for (const old of document.querySelectorAll("[data-test-root], .desk-pick")) old.remove();
-  history.replaceState(null, "", `/collections/${search}`);
-  const root = document.createElement("div");
-  root.dataset.testRoot = "";
-  document.body.append(root);
-  const page = await mountCollectionsPage(root, {
+  const paneId = `ps${++serial}`;
+  const field = { value: new URLSearchParams(search).get("id") };
+  const page = createCollectionPane({
     store,
     ctx,
-    base: "/",
+    paneId,
+    getCollection: () => field.value,
+    setCollection: (id) => (field.value = id),
     chapterText: async () => luke1,
     passageText: async () => "My soul magnifies the Lord.",
     parse: (raw) => {
@@ -69,7 +80,22 @@ async function mount(search = "") {
       return m ? { bookKey: "luke", chapter: Number(m[1]), verse: Number(m[2]), endVerse: m[3] ? Number(m[3]) : undefined } : null;
     },
   });
-  return { root, page };
+  const root = page.el;
+  root.dataset.testRoot = "";
+  let body = null;
+  if (scroller) {
+    body = document.createElement("div");
+    body.className = "desk-pane__body";
+    body.dataset.testRoot = "";
+    body.style.overflowY = "auto";
+    body.append(root);
+    document.body.append(body);
+  } else {
+    document.body.append(root);
+  }
+  live.push(page);
+  await until(() => root.firstElementChild, 3000, "the pane's first draw");
+  return { root, page: { destroy: page.destroy, paneId, body } };
 }
 
 // Luke 1:1–56, one short line a verse, so the passage form can check what it adds.
@@ -92,30 +118,29 @@ async function magnificat(order) {
   return { c, note, mark, pin, across, passage };
 }
 
-test("E192: each member is its own module, one run per kind, and the page marks its column (E207)", async () => {
+test("E192: each member is its own row, one run per kind, and the pane marks its column (E207)", async () => {
   await clearAll();
   const { c } = await magnificat("type");
   const { root, page } = await mount(`?id=${c.id}`);
   await until(() => root.querySelectorAll(".collection-page__member").length === 5, 3000, "five members");
   const members = root.querySelector(".collection-page__members");
-  assert.equal(members.classList.contains("v2-sheet"), false, "no one sheet under them all");
   const runs = [...members.querySelectorAll(".collection-page__run")];
   assert.deepEqual(
     runs.map((r) => r.querySelectorAll(":scope > .collection-page__member").length),
     [1, 2, 1, 1],
     "Passages, Notes (two), Highlights none, Bookmarks, Pinned footnotes",
   );
-  assert.equal(root.querySelector("h1").dataset.collectionShown, c.id);
+  assert.equal(root.querySelector("h3").dataset.collectionShown, c.id);
   page.destroy();
 });
 
-test("E195: the group labels are the notebook's small headings", async () => {
+test("E195: the group labels are the notebook's small headings, one level under the pane's title", async () => {
   await clearAll();
   const { c } = await magnificat("type");
   const { root, page } = await mount(`?id=${c.id}`);
   await until(() => root.querySelector(".collection-page__group"), 3000, "a group label");
   const labels = [...root.querySelectorAll(".collection-page__group")];
-  assert.ok(labels.every((h) => h.tagName === "H2" && h.classList.contains("desk-np__h3")));
+  assert.ok(labels.every((h) => h.tagName === "H4" && h.classList.contains("desk-np__h3")));
   assert.deepEqual(
     labels.map((h) => h.textContent),
     ["Passages", "Notes", "Bookmarks", "Pinned footnotes"],
@@ -123,7 +148,7 @@ test("E195: the group labels are the notebook's small headings", async () => {
   page.destroy();
 });
 
-test("E193: in Bible order a record wholly inside a passage nests on its sheet; one that runs past stands alone", async () => {
+test("E193: in Bible order a record wholly inside a passage nests in its row; one that runs past stands alone", async () => {
   await clearAll();
   const { c, passage } = await magnificat("bible");
   const { root, page } = await mount(`?id=${c.id}`);
@@ -163,7 +188,7 @@ test("E199: a pinned footnote is cut at three lines with a caret, as a passage's
   page.destroy();
 });
 
-test("E196, E200: My order puts a “+ Heading” pill in every gap, one Tab stop, and the arrows name Alt", async () => {
+test("E196, E200: My order puts a Heading pill (with the New icon) in every gap, one Tab stop, and the arrows name Alt", async () => {
   await clearAll();
   const { c } = await magnificat("mine");
   const { root, page } = await mount(`?id=${c.id}`);
@@ -173,9 +198,10 @@ test("E196, E200: My order puts a “+ Heading” pill in every gap, one Tab sto
   assert.equal(pills.filter((p) => p.tabIndex === 0).length, 1, "one Tab stop");
   assert.deepEqual(
     pills.map((p) => p.textContent),
-    Array(6).fill("+ Heading"),
+    Array(6).fill("Heading"),
   );
-  assert.equal(pills[0].getAttribute("aria-label"), "Add a heading at the top");
+  assert.ok(pills.every((p) => p.querySelector("svg")?.getAttribute("data-icon") === "new"), "each has the New icon");
+  assert.equal(pills[0].getAttribute("aria-label"), "Add heading at the top");
   const up = root.querySelector('[data-focus-key^="up-"]');
   assert.equal(up.dataset.tip, "Move up (Alt+↑)");
   assert.equal(root.querySelector('[data-focus-key^="down-"]').dataset.tip, "Move down (Alt+↓)");
@@ -188,10 +214,10 @@ test("E196, E200: My order puts a “+ Heading” pill in every gap, one Tab sto
   // The second pill (under the passage) opens a field there; Add puts the heading after the passage.
   const firstKey = root.querySelector(".collection-page__members [data-row-key]").dataset.rowKey;
   pills[1].click();
-  await until(() => root.querySelector('[data-focus-key="gap-input"]'), 3000, "the gap's field");
+  await until(() => root.querySelector('[data-focus-key^="gap-input--"]'), 3000, "the gap's field");
   const title = root.querySelector(".collection-page__gap-form .desk-sheet__insert-title").textContent;
-  assert.match(title, /^Add a heading after /);
-  const input = root.querySelector('[data-focus-key="gap-input"]');
+  assert.match(title, /^Add heading after /);
+  const input = root.querySelector('[data-focus-key^="gap-input--"]');
   input.value = "Week 1: Hope";
   input.dispatchEvent(new Event("input", { bubbles: true }));
   input.closest("form").requestSubmit();
@@ -218,10 +244,10 @@ test("E201: Bring back puts a left-out bookmark back where it was, after a reloa
   c = addRule(c, advent.id, [advent, ...marks], opCtx());
   c = { ...c, order: "mine" };
   await save(c);
-  const before = c.members.map((m) => m.id);
+  const before = c.members.map((m) => m.recordId ?? m.type);
   const { root, page } = await mount(`?id=${c.id}`);
   await until(() => root.querySelectorAll(".collection-page__member").length === 3, 3000, "three bookmarks");
-  const middle = root.querySelector(`[data-focus-key="remove-${c.members[1].id}"]`);
+  const middle = root.querySelector(`[data-focus-key="remove-${c.members[1].id}--${page.paneId}"]`);
   assert.ok(middle, "the middle bookmark's Leave it out");
   middle.click();
   await until(() => byText(root, "a, button", "Bring back Luke 1:2"), 3000, "Bring back");
@@ -236,7 +262,8 @@ test("E201: Bring back puts a left-out bookmark back where it was, after a reloa
   await settle();
   await until(() => again.root.querySelectorAll(".collection-page__member").length === 3, 3000, "three again");
   const back = (await collections())[0];
-  assert.deepEqual(back.members.map((m) => m.id), before, "the same members in the same order");
+  assert.deepEqual(back.members.map((m) => m.recordId ?? m.type), before, "the same members in the same order");
+  assert.ok(!back.members.some((m) => back.removed.includes(m.id)), "under a new id, the old one being on removed");
   assert.equal("exceptAt" in back.members.find((m) => m.type === "rule"), false, "the place is forgotten");
   again.page.destroy();
 });
@@ -246,15 +273,15 @@ test("E212: a move in Bible order starts My order from the screen; once arranged
   const { c, across, passage } = await magnificat("bible");
   const acrossKey = c.members.find((m) => m.recordId === across.id).id;
   const { root, page } = await mount(`?id=${c.id}`);
-  await until(() => root.querySelector(`[data-focus-key="down-${passage.id}"]`), 3000, "the passage's sheet");
+  await until(() => root.querySelector(`[data-focus-key="down-${passage.id}--${page.paneId}"]`), 3000, "the passage's sheet");
   const head = root.querySelector(`[data-row-key="${passage.id}"] > .collection-page__head`);
   assert.ok(head, "a sheet part's head in Bible order (E211)");
-  assert.deepEqual([...head.querySelectorAll("button")].map((b) => b.textContent), ["↑", "↓", "Remove"]);
+  assert.deepEqual([...head.querySelectorAll("button")].map((b) => b.querySelector("svg")?.dataset.icon ?? b.textContent), ["arrow-up", "arrow-down", "Remove"]);
 
   // Not arranged: ↓ on the passage puts it under the note it lies over, and My order is the screen's order.
-  root.querySelector(`[data-focus-key="down-${passage.id}"]`).click();
+  root.querySelector(`[data-focus-key="down-${passage.id}--${page.paneId}"]`).click();
   await until(() => document.querySelector(".desk-undo__text")?.textContent.includes("moved"), 3000, "the undo bar");
-  assert.equal(document.querySelector(".desk-undo__text").textContent, "Luke 1:46–55 moved. My order now starts from Bible order.");
+  assert.equal(document.querySelector(".desk-undo__text").textContent, "Luke 1:46–55 moved. Your order now starts from Bible order.");
   let saved = (await collections())[0];
   assert.equal(saved.order, "mine");
   assert.equal(saved.arranged, true);
@@ -269,8 +296,8 @@ test("E212: a move in Bible order starts My order from the screen; once arranged
   // Bible order drawn again: the note on 1:47 lies on the passage's sheet.
   await until(() => root.querySelector(".collection-page__nested [data-focus-key^='up-']"), 3000, "Bible order");
   const before = order((await collections())[0]);
-  root.querySelector(`[data-focus-key="up-${acrossKey}"]`).click();
-  await until(() => /moved in My order\.$/.test(document.querySelector(".desk-undo__text")?.textContent ?? ""), 3000, "the undo bar's words");
+  root.querySelector(`[data-focus-key="up-${acrossKey}--${page.paneId}"]`).click();
+  await until(() => /moved in your order\.$/.test(document.querySelector(".desk-undo__text")?.textContent ?? ""), 3000, "the undo bar's words");
   saved = (await collections())[0];
   assert.equal(saved.order, "mine");
   const mark = before[before.length - 2];
@@ -281,18 +308,22 @@ test("E212: a move in Bible order starts My order from the screen; once arranged
 test("E213: a move from Bible order keeps the row where it was on screen, scrolled at once, with no reveal", async () => {
   await clearAll();
   const { c, passage } = await magnificat("bible");
-  const { root, page } = await mount(`?id=${c.id}`);
-  await until(() => root.querySelector(`[data-focus-key="down-${passage.id}"]`), 3000, "the passage's sheet");
-  // The passage's sheet is 300px down the window; drawn again in My order it
-  // would be 650px down, so the page must scroll 350px, at once.
+  const { root, page } = await mount(`?id=${c.id}`, { scroller: true });
+  await until(() => root.querySelector(`[data-focus-key="down-${passage.id}--${page.paneId}"]`), 3000, "the passage's sheet");
+  // The passage's sheet is 300px down the pane's body; drawn again in My order
+  // it would be 650px down, so the body must scroll 350px, at once. (happy-dom
+  // has no layout: the body is given a height to scroll.)
+  const scroller = page.body;
+  Object.defineProperty(scroller, "scrollHeight", { configurable: true, get: () => 2000 });
+  Object.defineProperty(scroller, "clientHeight", { configurable: true, get: () => 600 });
   let moved = false;
   const realRect = Element.prototype.getBoundingClientRect;
   const realReveal = Element.prototype.scrollIntoView;
-  const scroller = document.scrollingElement ?? document.documentElement;
   const realScrollBy = scroller.scrollBy;
   const scrolls = [];
   const reveals = [];
   Element.prototype.getBoundingClientRect = function () {
+    if (this === scroller) return { top: 0, bottom: 800, left: 0, right: 600, width: 600, height: 800, x: 0, y: 0 };
     if (this.dataset?.rowKey !== passage.id) return realRect.call(this);
     const top = moved ? 650 : 300;
     return { top, bottom: top + 100, left: 0, right: 600, width: 600, height: 100, x: 0, y: top };
@@ -302,7 +333,7 @@ test("E213: a move from Bible order keeps the row where it was on screen, scroll
   };
   scroller.scrollBy = (how) => scrolls.push(how);
   try {
-    root.querySelector(`[data-focus-key="down-${passage.id}"]`).click();
+    root.querySelector(`[data-focus-key="down-${passage.id}--${page.paneId}"]`).click();
     moved = true;
     await until(() => scrolls.length > 0, 3000, "the scroll");
     assert.deepEqual(scrolls[0], { top: 350, behavior: "instant" });
@@ -353,7 +384,7 @@ test("E194: a passage added inside one already there says so", async () => {
   await until(() => byText(root, "button", "Add"), 3000, "Add ▾");
   byText(root, "button", "Add").click();
   byText(document, "[role=menuitem]", "Passage…").click();
-  const input = root.querySelector('[data-focus-key="add-input"]');
+  const input = root.querySelector('[data-focus-key^="add-input--"]');
   input.value = "Luke 1:54";
   input.closest("form").requestSubmit();
   await until(() => document.querySelector(".desk-undo")?.textContent.includes("Luke 1:54 added"), 3000, "the undo bar");

@@ -8,14 +8,11 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { scanDraftChapters, scanDraftIntros } from './src/lib/draft-chapters.mjs';
 import { claudeDocsGuard, isClaudeDocPath } from './src/lib/claude-docs-guard.mjs';
+import { readAhead } from './src/lib/read-ahead.mjs';
 
 // Chapter slugs marked "indexed": false (in-progress drafts) are noindex'd,
-// so they must also stay out of the sitemap. We also track per-book draft
-// status: a /read/<book> aggregate page is de-indexed only when EVERY chapter
-// of that book is a draft (mirrors src/pages/read/[book].astro), so books with
-// even one published chapter (e.g. Luke) keep their read page in the sitemap.
-// Derivation is shared with ReadMenu.astro via src/lib/draft-chapters.mjs.
-const { noindexSlugs, fullyDraftBooks } = scanDraftChapters();
+// so they must also stay out of the sitemap (src/lib/draft-chapters.mjs).
+const { noindexSlugs } = scanDraftChapters();
 // Placeholder book intros are noindex'd the same way (see scanDraftIntros).
 const draftIntroSlugs = new Set([...scanDraftIntros()].map((book) => `${book}-intro`));
 
@@ -68,8 +65,9 @@ export default defineConfig({
   redirects: {
     '/read-now': '/read',
     '/podcast': '/found-in-translation-podcast',
-    // The Study Desk's help page was /notebook/help/ until it covered the whole desk.
-    '/notebook/help': '/desk/help/',
+    // Study's help page was /notebook/help/ until it covered the whole desk, and
+    // /desk/help/ until Study moved to /study (Phase 9c; /desk itself doesn't forward).
+    '/notebook/help': '/study/help/',
   },
   integrations: [
     sitemap({
@@ -80,6 +78,8 @@ export default defineConfig({
         if (slug === 'unsubscribe') return false; // noindex utility page
         if (slug === 'contact/thanks') return false; // noindex form-success page
         if (slug === 'app-support/thanks') return false; // noindex form-success page
+        // Courses, hidden until a course opens (BVJ, 2026-11-29; courses.astro)
+        if (slug === 'courses') return false;
         // The account-deletion page (noindex and unlinked until accounts open)
         if (slug === 'delete-account') return false;
         // The account page and the page a device's QR code leads to (noindex, closed until accounts open)
@@ -88,22 +88,26 @@ export default defineConfig({
         if (slug === 'app' || slug.startsWith('app/')) return false;
         // The Study Desk's notebook page and everything under it (noindex utility pages)
         if (slug === 'notebook' || slug.startsWith('notebook/')) return false;
-        // The Study Desk as a page of its own (noindex, a preview)
-        if (slug === 'desk' || slug === 'desk/help') return false;
-        // A sheet's own address (noindex, a preview, and only the reader's own sheets)
+        // Study, a page of its own (noindex: a tool, its words drawn in the browser).
+        // Its help page is in the sitemap since Study's public beta (Featherboa's Phase 14).
+        if (slug === 'study') return false;
+        // A sheet's old address (noindex: it forwards to Study, and holds only the reader's own sheets)
         if (slug === 'sheets' || slug.startsWith('sheets/')) return false;
-        // The collections page (noindex, a preview, and only the reader's own collections)
+        // The collections page's old address (noindex: it forwards to Study, and holds only the reader's own collections)
         if (slug === 'collections' || slug.startsWith('collections/')) return false;
-        // /read/<book> aggregate pages for books that are entirely drafts
-        if (slug.startsWith('read/') && fullyDraftBooks.has(slug.slice('read/'.length))) {
-          return false;
-        }
+        // All settings (noindex, the reader's own settings, like Study's pages)
+        if (slug === 'settings') return false;
+        // Read View's old addresses, which forward to the chapters' pages (noindex)
+        if (slug.startsWith('read/')) return false;
         return !noindexSlugs.has(slug) && !draftIntroSlugs.has(slug);
       },
     }),
     // Takes every CLAUDE.md, and the page Astro makes of src/pages/CLAUDE.md,
     // out of dist/ when the build ends.
     claudeDocsGuard(),
+    // Writes into /read the list of files a chapter's page needs, which /read
+    // fetches ahead.
+    readAhead(),
   ],
   vite: {
     cacheDir: path.join(os.tmpdir(), 'litbible-vite-cache'),

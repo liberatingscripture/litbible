@@ -1,0 +1,1155 @@
+/* =========================================================
+   Scripture's panes of tabs on Study (Featherboa's Phase 9b; SITE-FEATHERBOA.md,
+   "Panes of tabs" and "Opening, moving, and following"): one to three panes
+   side by side, each a row of tabs over the open tab's body, the lines
+   between them, "Panes 1 2 3," the tabs' menus, and the Print menu a LIT
+   tab's More opens. boot.js adds it as a <style> beside desk.css
+   (style[data-desk-panes]), for the reason desk.css is one
+   (src/scripts/desk/CLAUDE.md, rule 2). The title row and the sidebar are
+   desk-frame.css's (Phase 9c).
+
+   What a tab shows stays in desk.css: the LIT's text and its measure, Notes,
+   This verse, Search, and a pane's words' size (`.desk-pane` there, which
+   the Display tray's text size reaches, E109); the Greek tab's is
+   desk-greek.css's (Phase 12). Every size,
+   step, color, corner, and speed here is a token (tokens.css), and the
+   controls are the kit's, which draws their looks (kit.css); a rule here
+   says only where one sits. test/featherboa-sizes.test.js and
+   test/featherboa-spacing.test.js hold this file whole.
+   ========================================================= */
+
+/* ---------- The panes ----------
+   Beside the sidebar, taking the room it leaves, in the box under the
+   title row (desk-frame.css, .desk-ws__body, whose height fitHeight in
+   desk-page.js sets: the window less the title row); they stretch to its
+   height. Positioned, for the drop's and the miss's marks. */
+.desk-ws__panes {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 160px;
+  overflow: auto;
+}
+
+/* A pane: at least 280px wide (MIN_WIDTH, src/lib/desk-study.mjs), which the
+   page never draws narrower, since a count the window can't hold isn't
+   drawn. desk-page.js sets each pane's width from the place's widths for
+   the count shown. The open tab's body scrolls on its own. It has no box
+   of its own (BVJ, 2026-11-29: "just the background separated by lines
+   that intersect at right angles"): the line between two panes (below) and
+   the sidebar's part them, running from the title row's line to the
+   footer's. */
+.desk-pane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-width: 280px;
+  min-height: 160px;
+  background: var(--color-page);
+  color: var(--color-text);
+}
+
+/* ---------- The row of tabs (SD-22 to SD-27, SD-67) ----------
+   The pane's only bar: the tabs, "N more" where they don't fit, the open
+   tab's keys (the LIT's ‹ ›), and More. The row draws the tabs' hairline
+   whole, under the keys and More too. */
+.desk-tabrow {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-1) var(--space-1) 0;
+  border-bottom: 1px solid var(--color-hairline);
+}
+
+.desk-tabrow__tabs {
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  align-self: stretch;
+  min-width: 0;
+  border-bottom: 0;
+}
+
+/* A tab keeps its width, and those that don't fit fold (foldTabs). Only the
+   open one gives way, cutting its name short, where it is the only one left
+   and still too wide (a long book's name in a 280px pane beside the LIT's
+   keys). While the row measures, every tab keeps its own width. */
+.desk-tabrow__tab {
+  flex: none;
+  max-width: 100%;
+}
+
+.desk-tabrow__tab[aria-selected="true"] {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.desk-tabrow--measuring .desk-tabrow__tab {
+  flex: none;
+}
+
+.desk-tabrow__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The mark of a LIT tab that leads from behind another (Q198): the circle
+   and the green that "Lead" has in its bar. */
+.desk-tabrow__lead {
+  display: inline-flex;
+  flex: none;
+  color: var(--color-press);
+}
+
+/* × shows on hover or focus only (SD-25): kept in its place, so a tab is the
+   same width with it and without. */
+.desk-tabrow__x {
+  display: inline-flex;
+  flex: none;
+  visibility: hidden;
+}
+
+.desk-tabrow__tab:is(:hover, :focus-visible) .desk-tabrow__x {
+  visibility: visible;
+}
+
+.desk-tabrow__fold,
+.desk-tabrow__keys,
+.desk-tabrow__more {
+  flex: none;
+}
+
+.desk-tabrow__keys {
+  display: flex;
+}
+
+/* The row (gone from a pane with no tabs, its line with it) and the kit's
+   controls set their own display, which would show them hidden. */
+.desk-tabrow[hidden],
+.desk-tabrow__tab[hidden],
+.desk-tabrow__fold[hidden],
+.desk-tabrow__keys[hidden],
+.desk-tabrow__more[hidden] {
+  display: none;
+}
+
+/* ---------- The open tab's body ---------- */
+.desk-pane__bodies {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* Positioned, as a guard: a tab's hidden labels and hints (.sr-only is
+   absolute) are placed and clipped by the body even where the tab's own
+   scroller forgot to be positioned, instead of stretching the panes box. */
+.desk-pane__body {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--space-3);
+}
+
+/* A tab with a bar of its own (the LIT, This verse, Greek; desk-panes.js):
+   the bar stays at its top while the part below scrolls. */
+.desk-pane__body--fill {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+}
+
+.desk-pane__bodies[hidden],
+.desk-pane__body[hidden] {
+  display: none;
+}
+
+/* ---------- An empty pane (SD-29, ST-53) ----------
+   "This pane is empty." over the list, grouped as More's "Open in this
+   pane ▸" groups it: Scripture, Yours, and Search on its own line. */
+.desk-pane__empty {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-4);
+}
+
+.desk-pane__empty[hidden] {
+  display: none;
+}
+
+.desk-pane__empty-head {
+  margin: 0 0 var(--space-3);
+  color: var(--color-text-2);
+}
+
+.desk-pane__offer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 20rem;
+}
+
+.desk-pane__offer-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.desk-pane__offer-heading,
+.desk-tabmenu__heading {
+  margin: 0;
+  padding: 0 var(--space-3) var(--space-1);
+  color: var(--color-text-3);
+  font-family: var(--font-control);
+  font-size: var(--size-small-label);
+  font-weight: 600;
+  line-height: var(--leading-small-label);
+}
+
+/* ---------- More, "N more," and "Open in this pane ▸" ----------
+   Fixed to the window beside their button (study-tabs.js places them), so
+   no pane's scrolling cuts one off; taller than their room, they scroll.
+   They sit above floating windows (955), under the tour (960), as the
+   lines' menus do. Opening is Quick ("Motion"): a fade, rising 4px toward
+   the button from under it, or coming down onto it where there was no room
+   under it (Checkpoint A, as the header's menus and the picker do); closing
+   is at once. */
+.desk-tabmenu {
+  position: fixed;
+  z-index: 958;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-width: 13rem;
+  max-width: calc(100vw - var(--space-4));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-1);
+  border: 1px solid var(--color-float-edge);
+  border-radius: var(--radius-float);
+  background: var(--color-float);
+  color: var(--color-text);
+  box-shadow: var(--shadow-float);
+  animation: desk-tabmenu-in var(--dur-quick) var(--ease);
+}
+
+@keyframes desk-tabmenu-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-1));
+  }
+}
+
+.desk-tabmenu--above {
+  animation-name: desk-tabmenu-drop;
+}
+
+@keyframes desk-tabmenu-drop {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--space-1)));
+  }
+}
+
+.desk-tabmenu__group {
+  display: flex;
+  flex-direction: column;
+}
+
+.desk-tabmenu__heading {
+  padding-top: var(--space-2);
+}
+
+.desk-tabmenu__label {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Why a line can't be used now, at its right in the quiet ink (a View
+   switch where the browser draws no highlights). */
+.desk-tabmenu__hint {
+  flex: none;
+  margin-left: auto;
+  color: var(--color-text-3);
+  font-size: var(--size-small-label);
+  font-weight: 400;
+  line-height: var(--leading-small-label);
+  white-space: nowrap;
+}
+
+/* A line that can be used again keeps its reason's room, so the menu's width
+   holds ("Already last"). */
+.desk-tabmenu__hint--away {
+  visibility: hidden;
+}
+
+.desk-tabmenu__rule {
+  margin: var(--space-1) var(--space-2);
+  border-top: 1px solid var(--color-hairline);
+}
+
+/* "Follow reading" (CT-12, KT-15): the kit's switch, set in as far as the
+   rows' words. */
+.desk-tabmenu__switch {
+  margin: 0 var(--space-3);
+}
+
+/* ---------- The Print menu (SD-11) ----------
+   "Print…" in a LIT tab's More opens the Print menu (print-menu.js) under
+   More, fixed to the window and placed as the tab menus are (desk-page.js,
+   with button-menu.js's buttonMenuPlace), coming in at their speed. Its
+   picker and its choices are desk.css's (.desk-print-menu__*), whose
+   choices take this size, the Display tray's text size with it. */
+.desk-printfloat {
+  position: fixed;
+  z-index: 958;
+  box-sizing: border-box;
+  width: min(300px, calc(100vw - 2 * var(--space-4)));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-3);
+  border: 1px solid var(--color-float-edge);
+  border-radius: var(--radius-float);
+  background: var(--color-float);
+  color: var(--color-text);
+  font-size: calc(var(--size-label) * var(--desk-ui, 1));
+  box-shadow: var(--shadow-float);
+  animation: desk-tabmenu-in var(--dur-quick) var(--ease);
+}
+
+.desk-printfloat--above {
+  animation-name: desk-tabmenu-drop;
+}
+
+.desk-printfloat[hidden] {
+  display: none;
+}
+
+/* ---------- "Panes 1 2 3" (SD-15 to SD-17) ----------
+   At the title row's right (title-row.js): the word, then the kit's row
+   of choices, the count drawn pressed and one the window can't hold the
+   kit's unavailable choice. */
+.desk-count {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.desk-count__choices {
+  flex-wrap: nowrap;
+}
+
+/* A place shows only its own counts (the Notebook, a sheet, and a
+   collection 1 and 2; the Trash none: pane-count.js's `counts`). */
+.desk-count[hidden],
+.desk-count .desk-count__choice[hidden] {
+  display: none;
+}
+
+.desk-count__label {
+  color: var(--color-text-2);
+  font-family: var(--font-control);
+  font-size: var(--size-label);
+  font-weight: 600;
+  line-height: var(--leading-label);
+}
+
+/* ---------- The lines between panes (SD-35, SD-36) ----------
+   As wide as HANDLE (src/lib/desk-study.mjs), which the widths leave for it,
+   with a 20px target centered on it (DK-8). wireLine (line-menu.js) makes
+   it drag, step, and open its menu. It is the whole gap between two panes,
+   which would cover a ring drawn outside it, so its ring is drawn inside.
+   A hairline down its middle is the line the panes are parted by, always
+   drawn (BVJ, 2026-11-29); pointed at, focused, or dragged, the whole gap
+   darkens. */
+.desk-panes__line {
+  position: relative;
+  flex: 0 0 6px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.desk-panes__line::before {
+  content: "";
+  position: absolute;
+  inset: 0 -7px;
+}
+
+.desk-panes__line::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: calc(50% - 0.5px);
+  width: 1px;
+  background: var(--color-hairline);
+}
+
+.desk-panes__line:hover,
+.desk-panes__line:focus-visible,
+.desk-panes__line--dragging {
+  background: var(--color-hairline);
+}
+
+.desk-panes__line:focus-visible {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: calc(-1 * var(--focus-offset));
+}
+
+html.desk-ws--resizing,
+html.desk-ws--resizing * {
+  cursor: col-resize !important;
+  user-select: none;
+}
+
+/* ---------- Moving a tab (SD-32, SD-61, Q457, Q461, Q466; pane-move.js) ----------
+   Over a row of tabs a line stands between the two the tab would land
+   between, with a foot and a head, so its shape says it is a place and not
+   an edge of a tab. Over the rest of another pane the line stands at the end
+   of that pane's row and words by the tab in hand say which pane, nothing
+   covering the pane (Q466); at the panes' right edge a new pane peeks in;
+   over anything else, a label beside the pointer says where a tab can land. */
+html.desk-ws--moving,
+html.desk-ws--moving * {
+  cursor: grabbing !important;
+  user-select: none;
+}
+
+/* At the panes' right edge, the new pane a tab can be let go in (pane-move.js;
+   Q461): a strip over the panes' right end, opaque so they don't show through,
+   its face sliding in from the edge. The strip clips the face, since anything
+   past the panes' edge, a slide included, would make them scroll. */
+.desk-ws__peek {
+  position: absolute;
+  z-index: 10;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.desk-ws__peek-pane {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border: 2px dashed var(--color-press);
+  border-radius: var(--radius-float);
+  background: linear-gradient(var(--color-tint), var(--color-tint)), var(--color-page);
+  animation: desk-peek var(--dur-settled) var(--ease) both;
+}
+
+@keyframes desk-peek {
+  from {
+    translate: 100% 0;
+  }
+
+  to {
+    translate: 0 0;
+  }
+}
+
+/* Its middle is its `left`: half of it is on each side. */
+.desk-ws__place {
+  position: absolute;
+  z-index: 12;
+  box-sizing: border-box;
+  width: var(--space-2);
+  margin-left: calc(-1 * var(--space-1));
+  border-block: 2px solid var(--color-press);
+  pointer-events: none;
+}
+
+.desk-ws__place::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: calc(50% - 1px);
+  border-left: 2px solid var(--color-press);
+}
+
+/* In high contrast the open tab has a frame of the same color, so the line is
+   thicker, taller than the tabs, and stands clear of them. */
+@media (forced-colors: active) {
+  .desk-ws__place {
+    box-sizing: content-box;
+    width: var(--space-4);
+    margin-left: calc(-1 * var(--space-2));
+    padding-block: var(--space-1);
+    border-color: Highlight;
+    background: Canvas;
+    translate: 0 -4px;
+  }
+
+  .desk-ws__place::before {
+    left: calc(50% - 2px);
+    border-left: 4px solid Highlight;
+  }
+
+  /* Its tint is gone; the edge says where it is. */
+  .desk-ws__peek-pane {
+    border-color: Highlight;
+    background: Canvas;
+  }
+}
+
+/* A tab being dragged: its place in the row is kept, empty, and the tab itself
+   is in the pointer's hand (pane-move.js; Q459). This box is at the pointer;
+   the copy of the tab in it lies over the tab itself, lifts off the row, and
+   goes where the pointer goes. Over the new pane, whose tint would gray it,
+   and under the line and the labels, which say where it would land. */
+.desk-tabrow__tab--moving {
+  opacity: 0;
+}
+
+.desk-ws__held {
+  position: fixed;
+  z-index: 11;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.desk-ws__held-tab {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px solid var(--color-float-edge);
+  border-radius: var(--radius-press);
+  background: var(--color-float);
+  box-shadow: var(--shadow-float);
+  animation: desk-held-tab var(--dur-settled) var(--ease) both;
+}
+
+/* Over the float's edge, so its words are where the tab's were. */
+.desk-ws__held-tab > .kit-tab {
+  position: absolute;
+  inset: -1px;
+}
+
+@keyframes desk-held-tab {
+  from {
+    transform: none;
+  }
+
+  to {
+    transform: scale(1.08);
+  }
+}
+
+.desk-ws__drop-label,
+.desk-ws__drop,
+.desk-ws__miss {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-float-edge);
+  border-radius: var(--radius-float);
+  background: var(--color-float);
+  color: var(--color-text);
+  box-shadow: var(--shadow-float);
+  font-family: var(--font-control);
+  font-size: var(--size-label);
+  font-weight: 600;
+  line-height: var(--leading-label);
+}
+
+.desk-ws__drop-label {
+  position: absolute;
+  white-space: nowrap;
+}
+
+/* By the tab in hand: where it can land, or which pane it would go to. On one
+   line where the panes have room for it, and never past their edge
+   (pane-move.js), where it would make them scroll. */
+.desk-ws__drop,
+.desk-ws__miss {
+  position: absolute;
+  z-index: 12;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 100%;
+  pointer-events: none;
+}
+
+.desk-ws__drop[hidden],
+.desk-ws__peek[hidden],
+.desk-ws__held[hidden],
+.desk-ws__place[hidden],
+.desk-ws__miss[hidden] {
+  display: none;
+}
+
+/* ── The Search tab (Phase 9b2) ──
+   /search's tabs and rows in a tab (search-pane.js). The rows, the lines, the
+   Greek's readback and the foot bar are search.css's, loaded on every page, so
+   this draws only the frame: the field's row, the tab row's tools, and the
+   body that scrolls on its own (a tab with a bar of its own, as the LIT's). */
+.desk-stab {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.desk-stab[hidden],
+.desk-stab [hidden] {
+  display: none;
+}
+
+.desk-stab__top {
+  flex: 0 0 auto;
+  padding: var(--space-3) var(--space-3) 0;
+}
+
+/* The field and "Build a search…" in one row (GK-34); the link wraps under
+   the field when the pane is narrow. */
+.desk-stab__form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.desk-stab__input {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.desk-stab__bar {
+  margin-bottom: var(--space-2);
+}
+
+/* A narrow pane: the menus share a row and shrink, the tabs scroll. */
+.desk-stab__tools {
+  flex: 0 1 auto;
+}
+
+.desk-stab__select {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* As wide as a book's name: only the open list says "The book I’m reading"
+   (bookFilterFor), so its length is no reason for the menus to take a line of
+   their own. */
+.desk-stab__select--book {
+  width: calc(20 * var(--ch));
+}
+
+.desk-stab__main {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--space-3) var(--space-3);
+}
+
+.desk-stab__empty {
+  margin: 0;
+  color: rgba(var(--color-text-rgb), var(--text-2-alpha));
+}
+
+.desk-stab__more {
+  margin-top: var(--space-2);
+}
+
+/* A row chosen with Select reads as chosen: the tint /search's rows take. */
+.desk-stab .search-row--picked {
+  background: var(--color-tint);
+}
+
+.desk-stab .search-row--greek > .search-row__link {
+  display: block;
+}
+
+.desk-stab__greek-form {
+  font-family: var(--font-control);
+  font-size: var(--size-small-label);
+}
+
+.desk-stab__greek-parse {
+  color: rgba(var(--color-text-rgb), var(--text-2-alpha));
+  font-size: var(--size-small-label);
+}
+
+.desk-stab__greek-line {
+  display: block;
+}
+
+/* The foot bar is the tab's last child, so it stays in view under a long list. */
+.desk-stab__pickbar {
+  flex: 0 0 auto;
+  position: static;
+  margin: 0 var(--space-3) var(--space-3);
+}
+
+/* A glossary entry takes the tab's place, with its bar of ways back. */
+.desk-stab__entry {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-3);
+}
+
+.desk-stab__entry-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.desk-stab__entry .entry-occurrences a {
+  color: var(--color-press);
+}
+
+.desk-stab__failed p {
+  margin: 0 0 var(--space-2);
+}
+/* ── end of the Search tab ── */
+
+/* ── The Trash place's pane (trash-pane.js; Featherboa's Phase 9d) ── */
+/* The pane's body pads it, as it does every tab's. Alone in Study's width,
+   its words keep a reading line (the text column, at the pane's size). */
+.desk-trash-pane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: calc(var(--col-text) * var(--desk-ui, 1));
+}
+
+.desk-trash-pane__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.desk-trash-pane__lede {
+  flex: 1 1 16rem;
+  margin: 0;
+  font-size: calc(var(--size-margin) * var(--desk-ui, 1));
+  line-height: calc(1.5 + var(--desk-leading, 0));
+}
+
+.desk-trash-pane__empty {
+  margin-inline-start: auto;
+}
+
+.desk-trash-pane__empty[hidden],
+.desk-trash-pane__ask[hidden] {
+  display: none;
+}
+
+/* A question asked in its own place (ask-in-place.js): All settings' Delete
+   in bulk and the Trash pane's "Empty trash…", one look for both. On /settings
+   it takes the page's sizes; in a pane, the pane's (E109). */
+.desk-ask {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-float);
+}
+
+.desk-ask .desk-ask__text {
+  margin: 0;
+  font-weight: 600;
+}
+
+.desk-ask__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.desk-ask .desk-ask__error {
+  margin: 0;
+  color: var(--color-danger);
+}
+
+.desk-ask__error[hidden] {
+  display: none;
+}
+
+.desk-pane .desk-ask__text,
+.desk-pane .desk-ask__error {
+  font-size: calc(var(--size-margin) * var(--desk-ui, 1));
+  line-height: calc(1.5 + var(--desk-leading, 0));
+}
+
+.desk-trash-pane__lede:focus-visible {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ── The Notebook place's list (notebook-list.js; Featherboa's Phase 10) ── */
+/* Alone in the place's own pane, its words keep a reading line, as the
+   Trash's do. */
+.desk-nb {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: calc(var(--col-text) * var(--desk-ui, 1));
+}
+
+/* The pane's row: the count, the commands for what is chosen, and More, on
+   one line that stays at the pane's top. What doesn't fit goes into More
+   (ST-76), so it never wraps. */
+.desk-nb__head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target);
+  background: var(--color-page);
+}
+
+.desk-nb__count {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: var(--font-control);
+  font-size: calc(var(--size-label) * var(--desk-ui, 1));
+  font-weight: 600;
+}
+
+/* "· Ctrl or Shift adds more," right after the count while one row is chosen
+   (Q437): the row's free room is after it, then. */
+.desk-nb__count:has(+ .desk-nb__adds:not([hidden])) {
+  flex-grow: 0;
+}
+
+.desk-nb__adds {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.desk-nb__adds,
+.desk-choice__adds {
+  white-space: nowrap;
+  font-family: var(--font-control);
+  font-size: calc(var(--size-label) * var(--desk-ui, 1));
+  color: rgba(var(--color-text-rgb), var(--text-2-alpha));
+}
+
+.desk-nb__commands {
+  display: flex;
+  flex: 0 0 auto;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+}
+
+.desk-nb__more {
+  flex: 0 0 auto;
+}
+
+.desk-nb__adds[hidden],
+.desk-nb__commands[hidden],
+.desk-nb__command[hidden],
+.desk-nb__ask[hidden],
+.desk-nb__filters[hidden],
+.desk-nb__menu[hidden],
+.desk-nb__notice[hidden],
+.desk-nb__dot[hidden],
+.desk-nb__list[hidden],
+.desk-nb__empty[hidden],
+.desk-nb__more-rows[hidden] {
+  display: none;
+}
+
+/* The filter row: the field takes what the menus leave. */
+.desk-nb__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.desk-nb__field {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.desk-nb__menu {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* "Changed since you marked it: 3 · Show", with a dot while something is new. */
+.desk-nb__notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  font-size: calc(var(--size-margin) * var(--desk-ui, 1));
+  line-height: calc(1.5 + var(--desk-leading, 0));
+}
+
+/* News, as the sidebar's dot on Notebook (desk-frame.css, .desk-side__dot). */
+.desk-nb__dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-round);
+  background: var(--color-press);
+}
+
+/* The rows: each chapter's name, then its rows, choosable (the kit's row). */
+.desk-nb__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.desk-nb__section,
+.desk-nb__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.desk-nb__heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-control);
+  font-size: calc(var(--size-small-label) * var(--desk-ui, 1));
+  font-weight: 600;
+  color: rgba(var(--color-text-rgb), var(--text-2-alpha));
+}
+
+/* The chapter the LIT tab beside shows: "you are here," in the mark's green. */
+.desk-nb__heading > .desk-nb__dot {
+  width: 6px;
+  height: 6px;
+  background: var(--color-mark);
+}
+
+.desk-nb__heading:not([data-here]) > .desk-nb__dot {
+  display: none;
+}
+
+.desk-nb__row {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch; /* the kit's row centers; a short name and the small line read from the left */
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  text-align: start;
+  cursor: default;
+  user-select: none;
+}
+
+/* The reader's words are reading text, cut at three lines. */
+.desk-nb__words {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: calc(var(--size-margin) * var(--desk-ui, 1));
+  font-weight: 400;
+  line-height: calc(1.5 + var(--desk-leading, 0));
+}
+
+/* A note's marker leads its first line. */
+.desk-nb__words .desk-glyph {
+  display: inline-block;
+  margin: 0;
+  margin-inline-end: var(--space-1);
+  vertical-align: -0.15em;
+}
+
+/* The small line: reference, kind, day, and a change under them. */
+.desk-nb__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1);
+  font-size: calc(var(--size-small-label) * var(--desk-ui, 1));
+  color: rgba(var(--color-text-rgb), var(--text-2-alpha));
+}
+
+.desk-nb__ref {
+  color: var(--color-text);
+}
+
+/* Its labels and collections, on a line of their own under it. */
+.desk-nb__row > .desk-chips {
+  margin: var(--space-1) 0;
+}
+
+.desk-nb__changed {
+  margin-inline-start: var(--space-2);
+}
+
+.desk-nb__empty {
+  margin: 0;
+  font-size: calc(var(--size-margin) * var(--desk-ui, 1));
+  line-height: calc(1.5 + var(--desk-leading, 0));
+  color: rgba(var(--color-text-rgb), var(--text-2-alpha));
+}
+
+.desk-nb__more-rows {
+  align-self: flex-start;
+}
+
+/* ── Study's lists of sheets and of collections (Featherboa's Phase 11e) ── */
+/* sheets/my-sheets.js and collections/collection-list.js (NB-11): rows
+   chosen, then acted on (choose-rows.js), drawn as the Notebook's are (the
+   .desk-nb__ rules above). The head row's end holds the list's own buttons,
+   or, while rows are chosen, "3 chosen," the commands, Choose all, and Clear
+   (.desk-choice), which wrap under each other where the pane is narrow, as
+   the buttons do. The row is as tall with the one as with the other, so
+   choosing a row moves none. */
+.desk-lists__head {
+  min-height: max(var(--target), calc(2rem * var(--sheet-ui, 1)));
+}
+
+.desk-choice {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.desk-choice[hidden],
+.desk-choice__adds[hidden],
+.desk-choice__all[hidden],
+.desk-lists__head > .desk-sheet__list-acts[hidden],
+.desk-lists__ask[hidden] {
+  display: none;
+}
+
+.desk-choice__count {
+  font-family: var(--font-control);
+  font-size: calc(var(--size-label) * var(--desk-ui, 1));
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* The rows lie as close as a group's do; the templates' group stands apart. */
+.desk-lists__rows {
+  gap: var(--space-1);
+}
+
+.desk-lists__rows > .desk-nb__section {
+  margin-top: var(--space-3);
+}
+
+/* Delete…'s question, just above the rows. */
+.desk-lists__ask {
+  margin-bottom: var(--space-3);
+}
+
+/* ── A tab beside a sheet (Featherboa's Phase 11e) ── */
+/* The Collection tab (collections/collection-beside.js; ST-42 to ST-48) and
+   the Sheet tab (sheets/sheet-beside.js; ST-39) in a sheet's place: a first
+   line, then rows drawn as the Notebook's are (the .desk-nb__ rules above),
+   and the Search tab's foot bar (.desk-stab__pickbar), which stays at the
+   pane's foot while the rows scroll (sheets/offer-rows.js). */
+.desk-beside {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.desk-beside__body {
+  position: relative; /* a hidden label below the fold stays clipped */
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-3);
+}
+
+/* "The collection this sheet is in" over "Open Wilderness" (ST-43), or
+   "A sheet to copy from" over "Open Echo study" (queue Q366). */
+.desk-beside__head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.desk-beside__head[hidden] {
+  display: none;
+}
+
+.desk-beside__lede {
+  margin: 0;
+  font-family: var(--font-control);
+  font-size: calc(var(--size-small-label) * var(--desk-ui, 1));
+  font-weight: 600;
+  color: rgba(var(--color-text-rgb), var(--text-2-alpha));
+}
+
+.desk-beside__open {
+  font-family: var(--font-control);
+  font-size: calc(var(--size-label) * var(--desk-ui, 1));
+  font-weight: 600;
+}
+
+/* Rows outside a group (My order's) lie as close as a group's do; a group
+   stands apart from what is around it. */
+.desk-beside__list {
+  gap: var(--space-1);
+}
+
+.desk-beside__list > .desk-nb__section:not(:first-child),
+.desk-beside__list > .desk-nb__section + * {
+  margin-top: var(--space-3);
+}
+
+/* A row drags onto the page (ST-46), as a sheet part's head does; this
+   sheet's own row is the kit's unavailable row. */
+.desk-beside__row[draggable="true"] {
+  cursor: grab;
+}
+
+/* A heading of the collection's own order, in the headings' face. */
+.desk-beside__heading {
+  font-family: var(--font-display);
+  font-weight: 500;
+  line-height: var(--leading-subhead);
+}
+
+/* A text part's heading, run in before its words in the headings' face
+   (the Sheet tab). */
+.desk-beside__lead {
+  font-family: var(--font-display);
+  font-weight: 500;
+}
+
+/* A part with no words yet: its prompt, or "No words yet.," quietly. */
+.desk-beside__none {
+  color: rgba(var(--color-text-rgb), var(--text-2-alpha));
+}

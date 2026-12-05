@@ -3,8 +3,8 @@
 // A sheet on paper (STUDY-DESK.md, "Order of work", 3i): what the leader's and
 // the participant's copies hold (S4), the code printed for each chapter (S5),
 // how the key terms box reads where its words are blanked, the paper (Letter or
-// A4, C27), and how a sheet's own words are shown. The rules only; /sheets/
-// draws them (src/scripts/desk/sheets/sheet-copy.js). Pure, so the copies can be
+// A4, C27), and how a sheet's own words are shown. The rules only;
+// src/scripts/desk/sheets/sheet-copy.js draws them. Pure, so the copies can be
 // tested without a page.
 //
 // Nothing here is stored. A copy is worked out from the sheet record and
@@ -13,7 +13,8 @@
 
 import { bookKeyToLabel } from "../data/books.js";
 import { isChapterAddress } from "./desk-passage.mjs";
-import { printableUrl } from "./lit-credit.mjs";
+import { LIT_CREDIT_LINE, printableUrl } from "./lit-credit.mjs";
+import { cssString } from "./print-head.mjs";
 import { MODULE_TYPES, sanitizeSheetHtml } from "./desk-sheet-format.mjs";
 import { blanksToldByRendering, hintIsAnswer, htmlToText } from "./desk-sheet-lit.mjs";
 import { linkScriptureRefs } from "./scripture-refs.mjs";
@@ -23,18 +24,21 @@ import { NOTE_LINKING } from "./desk-chains.mjs";
 /** The two copies of a sheet (S4). */
 export const COPIES = Object.freeze(["leader", "participant"]);
 
-/** What each copy is called, on the page and on paper: "versions" to the reader (Audit 2, CP-11; the mock said "Participant copy"). */
-export const COPY_NAMES = Object.freeze({ leader: "Leader version", participant: "Participant version" });
+/**
+ * What each copy is called on screen: the copy tabs, the page's title, Copy's
+ * status, a saved file's properties, and the Share dialog's choice
+ * (SITE-FEATHERBOA.md, "Sheets," "Names"; SH-21). Featherboa undid half of
+ * E95, which called them "versions" on screen.
+ */
+export const COPY_NAMES = Object.freeze({ leader: "Leader’s copy", participant: "Participant’s copy" });
 
 /**
- * What the paper itself calls each copy, in its subtitle (BVJ, 2026-11-11):
- * "Leader copy" reads more naturally on a printed sheet, and the participant's
- * is the default, so it carries no label. Everything else (the Version choice,
- * the page's title, Save as, Copy's status) keeps COPY_NAMES. Copy and the
- * saved files read the subtitle off the copy on screen, so they say what the
- * paper says.
+ * What the paper itself calls each copy, in its subtitle (BVJ, 2026-11-11,
+ * kept by SH-22): the leader's names itself, and the participant's is the
+ * default, so it carries no label. Copy and the saved files read the subtitle
+ * off the copy on screen, so they say what the paper says.
  */
-export const PAPER_NAMES = Object.freeze({ leader: "Leader copy", participant: "" });
+export const PAPER_NAMES = Object.freeze({ leader: "Leader’s copy", participant: "" });
 
 /** The site's address for codes and the foot of a copy: the apex host (STUDY-DESK-FORMAT.md, "Addresses"). */
 export const SITE = "https://litbible.net";
@@ -165,8 +169,8 @@ export function keyTermsForCopy(terms, blanks, copy) {
 export function blankedTermsNote(n) {
   if (!n) return "";
   return n === 1
-    ? "One term is left blank here. Its answer is on the leader’s version."
-    : `${n} terms are left blank here. Their answers are on the leader’s version.`;
+    ? "One term is left blank here. Its answer is on the leader’s copy."
+    : `${n} terms are left blank here. Their answers are on the leader’s copy.`;
 }
 
 /**
@@ -221,15 +225,52 @@ export const paperName = (value) => (Object.hasOwn(PAPERS, value) ? value : null
  * The @page rules for a paper: its size and margins, and its page numbers
  * (BVJ, 2026-11-10): page 1's centered in the bottom margin, every later
  * page's at the top right, as the screen's pages show them (sheet-pages.js).
- * A browser without page-margin boxes prints none.
+ * Given a sheet's `head` (paperHead), a chapter's running head and footer
+ * too (OS-21; print-head.mjs): the head at the top left of every page, and
+ * the license's credit line across the foot, under page 1's number, both in
+ * the look print.css gives a chapter's. A browser without page-margin boxes
+ * prints none of them; the sheet's own foot still carries the credit once,
+ * at its end.
+ *
+ * @param {string} paper
+ * @param {{ head?: string | null }} [options]
  */
-export function pageRule(paper) {
+export function pageRule(paper, { head = null } = {}) {
   const p = PAPERS[paperName(paper) ?? "letter"];
-  return `@page { size: ${p.size}; margin: ${p.margin}; @top-right { ${PAGE_NUMBER} } } ` +
-    `@page :first { @top-right { content: none; } @bottom-center { ${PAGE_NUMBER} } }`;
+  const size = `size: ${p.size}; margin: ${p.margin};`;
+  if (head == null) {
+    return `@page { ${size} @top-right { ${PAGE_NUMBER} } } ` +
+      `@page :first { @top-right { content: none; } @bottom-center { ${PAGE_NUMBER} } }`;
+  }
+  const foot = cssString(PAPER_FOOT);
+  return `@page { ${size} @top-left { content: ${cssString(head)}; } @top-right { ${PAGE_NUMBER} } @bottom-center { content: ${foot}; } } ` +
+    `@page :first { @top-right { content: none; } @bottom-center { content: counter(page) "\\A " ${foot}; } }`;
 }
 
-const PAGE_NUMBER = 'content: counter(page); font-family: "Inter", system-ui, sans-serif; font-size: 9pt; color: #595e57;';
+// In the paper's text face, as print.css's own margin boxes are.
+const PAGE_NUMBER = "content: counter(page); font-family: var(--font-text); font-size: 9pt; color: #595e57;";
+
+/** The most of a sheet's name its running head carries (a name may run to 200 characters). */
+export const HEAD_MAX = 72;
+
+/**
+ * A sheet's running head (OS-21): its name as its paper prints it
+ * (sheetName), alone, as an article's title is (Q160), cut at a word's end
+ * to HEAD_MAX characters with "…", so the page's number keeps its corner.
+ *
+ * @param {string} name
+ */
+export function paperHead(name) {
+  const text = String(name ?? "").replace(/\s+/g, " ").trim();
+  const chars = [...text];
+  if (chars.length <= HEAD_MAX) return text;
+  const cut = chars.slice(0, HEAD_MAX - 1).join("");
+  const space = cut.lastIndexOf(" ");
+  return `${(space >= HEAD_MAX / 2 ? cut.slice(0, space) : cut).replace(/[\s,.;:–-]+$/u, "")}…`;
+}
+
+/** A sheet's running foot (OS-21): the license's credit line, which a chapter's foot carries. */
+export const PAPER_FOOT = LIT_CREDIT_LINE;
 
 /* ── Plain text (the Word copy's second flavor) ─────────────────────── */
 

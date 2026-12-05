@@ -7,7 +7,7 @@
 // rules, and what each part becomes, are
 // src/lib/desk-collection-sheet.mjs; this reads the chapters, makes the one
 // change and says what happened on the undo bar, in Add to sheet's words
-// (sheets/sheet-add.js) with its "Open the sheet" link.
+// (sheets/sheet-add.js) with its "Open sheet" link.
 //
 // Both read the collection's chapters first (`readChapters`), then run
 // `collectionSheetParts` inside the one `store.change` that writes, over the
@@ -32,8 +32,7 @@ import { undoEntry } from "../history.js";
 import { openPickWindow } from "../pick-window.js";
 import { showNotice, showUndo } from "../undo-bar.js";
 import { dateWords, plural } from "../desk-text.js";
-
-const BASE = String(import.meta.env.BASE_URL || "/").replace(/\/?$/, "/");
+import { sheetLink } from "../sheets/sheet-link.js";
 
 /** The pick window's rows: each sheet's name, and when it was last changed. */
 const pickItems = (list) =>
@@ -47,10 +46,11 @@ const pickItems = (list) =>
  * @param {object} collection
  * @param {object[]} records the notebook
  * @param {(bookKey: string, chapter: number) => Promise<object | null>} chapterText
+ * @param {{ only?: Iterable<string> | null }} [opts] the rows chosen, by key (`collectionChapters`)
  */
-export async function readChapters(collection, records, chapterText) {
+export async function readChapters(collection, records, chapterText, { only = null } = {}) {
   const out = new Map();
-  for (const { bookKey, chapter } of collectionChapters(collection, records)) {
+  for (const { bookKey, chapter } of collectionChapters(collection, records, { only })) {
     try {
       out.set(chapterKey(bookKey, chapter), await chapterText(bookKey, chapter));
     } catch (_) {
@@ -71,7 +71,7 @@ export function extras(result, { full = false } = {}) {
   return bits.length ? ` ${bits.join(" ")}` : "";
 }
 
-const openLink = (id) => ({ label: "Open the sheet", href: `${BASE}sheets/?id=${encodeURIComponent(id)}` });
+const openLink = sheetLink;
 
 /** The notice for a collection that puts nothing on the sheet. */
 export function nothingAdded(name, sheetName, result) {
@@ -119,7 +119,7 @@ export async function makeSheetFromCollection({ store, ctx, collectionId, chapte
       return { put: [made], remove: [] };
     });
   } catch (err) {
-    if (!sheetTooBig(err)) console.error("Study Desk: the collection couldn’t be made into a sheet", err);
+    if (!sheetTooBig(err)) console.error("Study: the collection couldn’t be made into a sheet", err);
     why = sheetTooBig(err) ? "big" : "failed";
   }
   if (why === "gone") {
@@ -192,7 +192,7 @@ export async function addCollectionToSheet({ store, ctx, collectionId, sheetId, 
       return plan.changed ? plan : null;
     });
   } catch (err) {
-    console.error("Study Desk: the collection couldn’t be added to the sheet", err);
+    console.error("Study: the collection couldn’t be added to the sheet", err);
     why = "failed";
   }
   if (why) {
@@ -229,13 +229,13 @@ export async function openAddToSheet({ store, ctx, collection, chapterText, near
   try {
     sheets = addableSheets(await store.byKind("sheet"));
   } catch (err) {
-    console.error("Study Desk: couldn’t read the sheets", err);
+    console.error("Study: couldn’t read the sheets", err);
   }
   const name = collectionName(collection);
   const collectionId = collection.id;
   return openPickWindow({
     heading: "Add to sheet",
-    title: "Choose a sheet",
+    title: "Choose sheet",
     lead: `Choose the sheet for ${name}.`,
     noun: ["sheet", "sheets"],
     items: pickItems(sheets),

@@ -213,6 +213,32 @@ export function planSetLabel(record, labelId, on, ctx, ids = [labelId]) {
 }
 
 /**
+ * A record's labels with a window's choices applied over the labels it holds
+ * now (the bookmark window; Q415, BVJ 2026-12-01): every id of each label in
+ * `off` taken off, and each label in `on` put on unless some id of it is there
+ * already, so a label another tab put on or took off meanwhile stays as that
+ * tab left it. Ids naming no label are kept, and `on` may name a label made in
+ * the same write. Null when nothing changes.
+ *
+ * @param {string[] | undefined} labels the record's `labels`
+ * @param {{ on?: string[], off?: string[] }} choice
+ * @returns {string[] | null}
+ */
+export function chooseLabels(labels, records, { on = [], off = [] } = {}) {
+  const have = Array.isArray(labels) ? labels : [];
+  let next = [...have];
+  for (const id of off) {
+    const ids = new Set(labelIds(records, id));
+    next = next.filter((x) => !ids.has(x));
+  }
+  for (const id of on) {
+    const ids = new Set(labelIds(records, id));
+    if (!next.some((x) => ids.has(x))) next.push(id);
+  }
+  return next.length === have.length && next.every((x, i) => x === have[i]) ? null : next;
+}
+
+/**
  * Make a label and put it on a record, in one plan (the "New label" field on a
  * row). A name that already exists takes that label instead of making a second.
  */
@@ -230,6 +256,55 @@ export function planNewLabelOn(records, record, name, ctx) {
     label,
     record: applied.record,
   };
+}
+
+/**
+ * A label put on several records at once, or taken off them all (Label… on the
+ * Notebook's chosen bookmarks, Featherboa's Phase 10): one plan, so one Ctrl+Z
+ * takes it back. A record already as asked writes nothing, and one this code
+ * can't edit stays as it is, counted in `refused`. "missing" when none of
+ * `recordIds` is in the notebook, "readonly" when none can take it.
+ *
+ * @returns {{ ok: true, plan, refused: number } | { ok: false, reason: "missing" | "readonly" }}
+ */
+export function planSetLabelOnAll(records, recordIds, labelId, on, ctx, ids = labelIds(records, labelId)) {
+  const chosen = (recordIds ?? []).map((id) => records.find((r) => r?.id === id)).filter(Boolean);
+  if (!chosen.length) return fail("missing");
+  const put = [];
+  let refused = 0;
+  for (const r of chosen) {
+    const one = planSetLabel(r, labelId, on, ctx, ids);
+    if (one.ok) put.push(...one.plan.put);
+    else refused++;
+  }
+  if (refused === chosen.length) return fail("readonly");
+  return { ok: true, plan: { put, remove: [] }, refused };
+}
+
+/**
+ * Make a label and put it on every record in `recordIds`, in one plan; a name
+ * that already exists takes that label instead of making a second.
+ */
+export function planNewLabelOnAll(records, recordIds, name, ctx) {
+  const clean = normalizeLabelName(name);
+  if (readsAsNothing(clean)) return fail("empty");
+  const existing = findLabel(records, clean);
+  const made = existing ? null : planCreateLabel(records, clean, ctx);
+  const label = existing ?? made.label;
+  const applied = planSetLabelOnAll(records, recordIds, label.id, true, ctx, existing ? labelIds(records, label.id) : [label.id]);
+  if (!applied.ok) return applied;
+  return { ok: true, plan: { put: [...(made?.plan.put ?? []), ...applied.plan.put], remove: [] }, label, refused: applied.refused };
+}
+
+/**
+ * Whether a label is on all, some, or none of the records in `recordIds`, for
+ * Label…'s boxes (checked, mixed, or clear). Any id of the label counts.
+ */
+export function labelState(records, recordIds, labelId) {
+  const ids = new Set(labelIds(records, labelId));
+  const chosen = (recordIds ?? []).map((id) => records.find((r) => r?.id === id)).filter(Boolean);
+  const on = chosen.filter((r) => (r.labels ?? []).some((id) => ids.has(id))).length;
+  return !on ? "none" : on === chosen.length ? "all" : "some";
 }
 
 /**

@@ -47,18 +47,22 @@ test("SH8-3: /search's gather adds through the editor's placement and canonical-
   }
 });
 
-test("GF8a-9: choosing a Greek word from the find's suggestions gives focus back to the text", () => {
-  // The Greek pane's find needs the pane's layout and a selection; the Search
-  // pane's two suggestions are driven.
-  const find = read("src/scripts/desk/greek-find.js");
-  assert.match(find, /if \(!\(await selectWord\(hit\.verse, hit\.t, \{ focus: true \}\)\)\) focusText\(\)/);
+test("GF8a-9: a Greek search's word that can't be found gives focus back to the text", () => {
+  // The Greek tab's own find went in Featherboa's Phase 12 (GK-21): its
+  // searches open a Search tab, whose chosen word the Greek pane selects
+  // once its chapter is drawn (desk-panes.js), focus going to the text when
+  // the word isn't there. The pane needs its layout; the Search pane's two
+  // suggestions are driven.
+  const panes = read("src/scripts/desk/desk-panes.js");
+  assert.match(panes, /if \(!ok && n === seq && focusFell\(\)\) picked\.focusText\(\)/);
 });
 
 test("SEC8-3: the notebook search words travel in the fragment, not the request", () => {
-  assert.equal(notebookSearchHref("grace & peace"), "/notebook/#q=grace%20%26%20peace");
-  assert.equal(notebookSearchHref("  "), "/notebook/");
-  assert.ok(!notebookSearchHref("pistis").includes("?"), "no query string for the server to log");
-  // The page reading the fragment is driven (desk-audit8-dom-search-notebook.test.js).
+  assert.equal(notebookSearchHref("grace & peace"), "/study/?notebook#q=grace%20%26%20peace");
+  assert.equal(notebookSearchHref("  "), "/study/?notebook");
+  // The place's own key is in the request, never the words, so no server logs them.
+  assert.ok(!notebookSearchHref("pistis").split("#")[0].includes("pistis"), "the words never reach the request");
+  // The place reading the fragment is driven (desk-notebook-list-dom.test.js).
 });
 
 test("GK8-2: Enter, Tab and ArrowRight in the tray and /search ignore a composition", () => {
@@ -68,15 +72,20 @@ test("GK8-2: Enter, Tab and ArrowRight in the tray and /search ignore a composit
   }
 });
 
-test("DK8-3: the Study Desk tour drops the sync step where its second LIT pane can't fit", () => {
-  // Needs the page's measured width and height, which a happy-dom page lacks.
+test("DK8-3: the Study Desk tour's sync step needs no second pane (Phase 9b)", () => {
+  // Until Phase 9b the tour dropped "Reading in sync" where a second LIT pane
+  // couldn't fit. The LIT and what follows it are tabs now, and a window too
+  // narrow for two panes draws every tab in the pane it holds (drawnPanes,
+  // desk-study.mjs), so the tour plans every step at any width. The page's
+  // measured width, which a happy-dom page lacks, is the headless check's.
   const tour = read("src/scripts/desk/desk-tour.js");
-  assert.match(tour, /addPaneNeeds\(base, "column", width, height\)\) ids\.delete\("sync"\)/);
+  assert.match(tour, /available: new Set\(DESK_TOUR_STEPS\.map\(\(s\) => s\.id\)\)/);
+  assert.doesNotMatch(tour, /ids\.delete\("sync"\)|addPaneNeeds/);
 });
 
 test("DK8-6 and DK8-8: the help page names the Read page and says every Print choice opens a tab", () => {
-  const help = read("src/pages/desk/help.astro");
+  const help = read("src/pages/study/help.astro");
   assert.ok(!/“Go to passage” in Read View/.test(help));
-  assert.match(help, /Each choice opens the\s+chapter in a new tab and prints\s+there/);
+  assert.match(help, /Each\s+choice\s+opens\s+the\s+chapter\s+in\s+a\s+new\s+tab\s+and\s+prints\s+there/);
   assert.ok(!help.includes("A chapter other than"));
 });

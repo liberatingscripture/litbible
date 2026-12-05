@@ -1,8 +1,8 @@
-// The confirmation before a commercial sheet leaves the Sheets page (E94;
-// BVJ, 2026-11-11). S7's check warns in the editor's License card, which the
-// page never shows, so a sheet could be printed past every line of it unseen.
-// This asks once more at the moment the sheet goes out: Print, Copy, Save as,
-// Share, and Present.
+// The confirmation before a commercial sheet goes out (E94; BVJ,
+// 2026-11-11). S7's check warns in the editor's License card, which a reader
+// sending the sheet from its row (sheet-row.js) may never have looked at, so
+// a sheet could be printed past every line of it unseen. This asks once more
+// at the moment the sheet goes out: Print, Copy, Save as, Share, and Present.
 //
 // It asks only when the sheet is marked “This is for a commercial project”
 // and something goes past the commercial terms, in the License card's own
@@ -12,7 +12,9 @@
 // allows more. Going ahead holds for this page view until the counts change,
 // so a leader who prints and then copies is asked once.
 
+import { iconNode } from "../../../lib/icons.mjs";
 import { commercialFindings } from "../../../lib/desk-sheet-lit.mjs";
+import { roomFor } from "../../window-room.js";
 import { buttons, make } from "../dom.js";
 
 const button = buttons("desk-sheet__btn");
@@ -50,7 +52,7 @@ export function createCommercialGate({ getSheet, counts }) {
     try {
       c = await pending;
     } catch (err) {
-      console.error("Study Desk: the commercial check didn't finish", err);
+      console.error("Study: the commercial check didn't finish", err);
       return true;
     }
     const over = commercialFindings(c).filter((f) => f.over);
@@ -93,7 +95,7 @@ export function confirmCommercial(findings, opener, verb) {
     contact.rel = "noopener";
     contact.setAttribute("aria-label", "contact the LIT (opens in a new tab)");
     const terms = make("a", null, "Read the license terms");
-    terms.href = `${BASE}read/#license-terms`;
+    terms.href = `${BASE}license/#license-terms`;
     terms.target = "_blank";
     terms.rel = "noopener";
     terms.setAttribute("aria-label", "Read the license terms (opens in a new tab)");
@@ -101,7 +103,7 @@ export function confirmCommercial(findings, opener, verb) {
 
     const go = button(`${verb} anyway`);
     const cancel = button("Cancel");
-    const x = button("×", "lit-panel__close sheets-page__dialog-x");
+    const x = button(iconNode("close"), "lit-panel__close sheets-page__dialog-x");
     x.setAttribute("aria-label", "Close");
     const row = make("div", "sheets-page__dialog-actions");
     row.append(go, cancel);
@@ -124,6 +126,7 @@ export function confirmCommercial(findings, opener, verb) {
     for (const b of [x, cancel]) b.addEventListener("click", () => finish(false));
     // Escape, and anything else that closes it.
     dialog.addEventListener("close", () => finish(false));
+    roomFor(dialog);
     dialog.showModal();
     cancel.focus();
   });

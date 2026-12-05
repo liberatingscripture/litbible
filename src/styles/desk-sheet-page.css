@@ -1,0 +1,1116 @@
+/* src/styles/desk-sheet-page.css
+ *
+ * A sheet's page (Featherboa's Phase 11; SITE-FEATHERBOA.md, "Sheets" and
+ * "A sheet's page"): the editor is the page. White paper at the paper's
+ * proportions in either theme, on a tinted desk, its parts set as they print
+ * rather than as cards. A chosen part has a green bar at its left and its
+ * own controls in a small line over its top, none of which prints; a
+ * leader-only part has a dashed rule and a plain label, and the participant's
+ * copy leaves it out. boot.js adds this sheet after desk.css and the panes'
+ * and frame's, as style[data-desk-sheet-page], so it wins a tie with the
+ * cards' rules there.
+ *
+ * The page keeps print's points: it stands for the paper, so its text is
+ * 12pt at the sheet's Text size and its margins are the paper's, and every
+ * rule whose selectors all start at .desk-sheet__page is held to the paper's
+ * sizes rather than the screen's ten (test/featherboa-sizes.test.js and
+ * test/featherboa-spacing.test.js, PAPER). Everything around it (the desk,
+ * the bars, the controls line, the floats) takes the tokens.
+ */
+
+/* ── The view: the sheet's row, the copies bar, and the desk ──────────── */
+
+/* While a sheet shows, the editor is a column: its row and the copies bar
+   stay put, and the desk under them scrolls. The list keeps the old box. */
+.desk-sheet--page {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+
+.desk-sheet--page > .desk-sheet__content,
+.desk-sheet--page .desk-sheet__sheet-view {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.desk-sheet--page .desk-sheet__top {
+  margin: 0;
+  padding: var(--space-2) var(--space-4) 0;
+}
+
+/* Study's sheet's row (Phase 11c; sheet-row.js): the sheet's name, a
+   Subhead cut short with an ellipsis, then at the right end Print…, Share…,
+   the filled Present, and More. In a narrow pane the commands go under the
+   name whole, then wrap among themselves, never word by word. */
+.desk-sheet__row {
+  gap: var(--space-2) var(--space-4);
+}
+
+.desk-sheet__name {
+  flex: 1 1 10rem;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: calc(var(--size-subhead) * var(--sheet-ui, 1));
+  font-weight: 500;
+  line-height: var(--leading-subhead);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.desk-sheet__row .desk-sheet__top-end {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+/* The copy tabs under the row, with the template's name and the saved line
+   at the bar's right end ("Bible study · saved"). */
+.desk-sheet__copies {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-2) var(--space-4) 0;
+  border-bottom: 1px solid var(--color-hairline);
+}
+
+.desk-sheet__copies > .kit-tabs {
+  border-bottom: 0;
+}
+
+.desk-sheet__copies-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0 0 0 auto;
+  padding: 0 0 var(--space-2);
+  font-size: calc(var(--size-small-label) * var(--sheet-ui, 1));
+  color: rgba(var(--ink-rgb), var(--text-3-alpha));
+}
+
+.desk-sheet__copies-end .desk-sheet__saved {
+  font-size: inherit;
+}
+
+.desk-sheet__template:not(:empty) + .desk-sheet__saved:not(:empty)::before {
+  content: "\00a0·\00a0";
+}
+
+.desk-sheet--page > .desk-sheet__content .desk-sheet__status {
+  margin: var(--space-2) var(--space-4) 0;
+}
+
+/* The desk: the one tinted surface in Study (the record's exception to
+   "Surfaces"), under the page and around it, scrolling on its own. Its
+   scrollbar's room is kept whether or not it scrolls, so a scrollbar coming
+   or going never changes how the page fits (sheet-page-layout.js measures
+   the desk, and says how it fits as data-fit: true, scaled, or reflow). */
+.desk-sheet__desk {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overflow-anchor: none;
+  scrollbar-gutter: stable;
+  padding: var(--space-5) var(--space-4) var(--space-7);
+  background: var(--color-tint-strong);
+}
+
+/* What sits on the desk with the page is as wide as the page is drawn: the
+   editor's own lines above it (the text size, the template's description),
+   and the add row and the License card under it. They keep their own size
+   when the page is scaled (--sheet-zoom), and fill the desk when it reflows. */
+.desk-sheet__desk > :not(.desk-sheet__page) {
+  box-sizing: border-box;
+  width: min(100%, calc(var(--sheet-paper-width, 8.5in) * var(--sheet-zoom, 1)));
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.desk-sheet__desk[data-fit="reflow"] > :not(.desk-sheet__page) {
+  width: 100%;
+}
+
+/* Where the answer key prints, while More's "Add answer key" is on for the
+   participant's copy (E102; sheet-row.js): a quiet line over the page. */
+.desk-sheet__desk > .desk-sheet__key-note {
+  margin-top: 0;
+  margin-bottom: var(--space-3);
+  color: rgba(var(--ink-rgb), var(--text-2-alpha));
+  font-size: calc(var(--size-label) * var(--sheet-ui, 1));
+  line-height: var(--leading-label);
+}
+
+.desk-sheet__desk > .desk-sheet__about {
+  margin-top: 0;
+  margin-bottom: var(--space-4);
+}
+
+/* The "what prints" notice (sheet-page-paper.js), over the page on the
+   participant's copy while a blank's words print again elsewhere on it, as
+   /sheets' notice stood over its paper: the template description's look
+   (desk.css's .desk-sheet__about), a line over a list, in the full ink,
+   since it is a warning. */
+.desk-sheet__leaks-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.desk-sheet__leaks .desk-sheet__about-words {
+  color: var(--color-text);
+}
+
+.desk-sheet__leaks-head {
+  font-weight: 600;
+}
+
+.desk-sheet__leaks-list {
+  margin-top: var(--space-1);
+  padding-left: var(--space-5);
+}
+
+.desk-sheet__desk > .desk-sheet__add,
+.desk-sheet__desk > .desk-sheet__license {
+  margin-top: var(--space-5);
+}
+
+/* A sheet someone shared, as a place of its own (Phase 11d; shared-sheet.js):
+   its editor fills the pane as a sheet's does, its "Shared with you" takes
+   the template description's look on the desk, and where there is no sheet
+   to show, a heading set as a sheet's name stands over the reason. */
+.desk-shared {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.desk-shared > .desk-sheet {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.desk-shared__title {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-display);
+  font-size: calc(var(--size-subhead) * var(--sheet-ui, 1));
+  font-weight: 500;
+  line-height: var(--leading-subhead);
+}
+
+/* With no sheet to show, "Import sheet file" under why (SH-25), and what
+   was wrong with a file under it. */
+.desk-shared__file {
+  margin: var(--space-4) 0 0;
+}
+
+.desk-shared__status {
+  margin: var(--space-2) 0 0;
+}
+
+/* ── The page ─────────────────────────────────────────────────────────── */
+
+/* White paper in either theme, so the light theme's colors are pinned on it,
+   for the sheet's words and for every control drawn on it (the controls line,
+   the copy tag, the answer's label), the way .sheet-copy pins them. The
+   page's edge is a hairline: nothing on Study casts a blurred shadow. */
+.desk-sheet__page {
+  --color-page: #ffffff;
+  --color-page-rgb: 255, 255, 255;
+  --color-text: #1d231c;
+  --color-text-rgb: 29, 35, 28;
+  --text-2-alpha: 0.78;
+  --text-3-alpha: 0.66;
+  --color-text-2: rgba(29, 35, 28, 0.78);
+  --color-text-3: rgba(29, 35, 28, 0.66);
+  --color-mark: #209d50;
+  --color-press: #0f6b33;
+  --color-on-press: #ffffff;
+  --color-danger: #b3261e;
+  --color-own-tint: color-mix(in srgb, var(--color-own) 20%, #ffffff);
+  --color-hairline: rgba(29, 35, 28, 0.14);
+  --color-tint: rgba(29, 35, 28, 0.04);
+  --color-tint-strong: rgba(29, 35, 28, 0.075);
+  --color-float: #fafaf8;
+  --color-float-edge: rgba(29, 35, 28, 0.14);
+  --shadow-float: 0 1px 2px rgba(29, 35, 28, 0.08), 0 8px 28px rgba(29, 35, 28, 0.12);
+  --hl-yellow: rgba(255, 210, 0, 0.36);
+  --hl-green: rgba(160, 210, 40, 0.36);
+  --hl-blue: rgba(70, 150, 255, 0.26);
+  --hl-pink: rgba(255, 95, 165, 0.24);
+  --focus-ring: #0f6b33;
+  --field-border: rgba(29, 35, 28, 0.58);
+  --text: #1d231c;
+  --text-strong: #000000;
+  --ink-rgb: 29, 35, 28;
+  --green-text: #0f6b33;
+  --link: #0f6b33;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --desk-field: #ffffff;
+  --desk-card: #fafaf8;
+  --desk-card-edge: rgba(29, 35, 28, 0.14);
+  --desk-rich-red: #b3261e;
+  --desk-rich-blue: #1d4fb8;
+  --desk-rich-green: #0f6b33;
+  --desk-rich-purple: #6b3fa0;
+  --desk-rich-gray: #595e57;
+  --desk-rich-mark-yellow: rgba(255, 210, 0, 0.36);
+  --desk-rich-mark-green: rgba(160, 210, 40, 0.36);
+  --desk-rich-mark-blue: rgba(70, 150, 255, 0.26);
+  --desk-rich-mark-pink: rgba(255, 95, 165, 0.24);
+  position: relative;
+  box-sizing: border-box;
+  width: var(--sheet-paper-width, 8.5in);
+  max-width: 100%;
+  min-height: var(--sheet-page-height, 11in);
+  margin: 0 auto;
+  padding: var(--sheet-paper-margin, 0.75in);
+  background: #ffffff;
+  box-shadow: 0 0 0 1px rgba(29, 35, 28, 0.16);
+  color: #1d231c;
+  color-scheme: light;
+  font-family: var(--font-text);
+  font-size: calc(12pt * var(--sheet-text-scale, 1));
+  line-height: 1.45;
+}
+
+/* A page narrower than the paper (a narrow pane, or a pane beside it that
+   leaves less than 80%) fills the desk at its words' true size, with a
+   margin of its own and no page height (sheet-page-layout.js, `reflow`). */
+.desk-sheet__page[data-reflow] {
+  width: 100%;
+  min-height: 0;
+  padding: 24pt 18pt;
+}
+
+/* At true size and scaled, the page is drawn as sheets of the paper one under
+   another, broken where print breaks them (sheet-pages.js, as the copy on
+   /sheets): white pages, each with the page's hairline edge, and between
+   them the desk. Spacers push what would cross a page's foot to the next
+   page's top. */
+.desk-sheet__page[data-paged] {
+  --page-edge: rgba(29, 35, 28, 0.16);
+  --page-step: calc(var(--sheet-page-height) + var(--sheet-page-gap));
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      var(--page-edge) 0 1px,
+      transparent 1px calc(var(--sheet-page-height) - 1px),
+      var(--page-edge) calc(var(--sheet-page-height) - 1px) var(--sheet-page-height),
+      transparent var(--sheet-page-height) var(--page-step)
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      var(--page-edge) 0 var(--sheet-page-height),
+      transparent var(--sheet-page-height) var(--page-step)
+    ) left top / 1px 100% no-repeat,
+    repeating-linear-gradient(
+      to bottom,
+      var(--page-edge) 0 var(--sheet-page-height),
+      transparent var(--sheet-page-height) var(--page-step)
+    ) right top / 1px 100% no-repeat,
+    repeating-linear-gradient(
+      to bottom,
+      #ffffff 0 var(--sheet-page-height),
+      transparent var(--sheet-page-height) var(--page-step)
+    );
+  box-shadow: none;
+}
+
+/* Page numbers where the paper prints them (pageRule): page 1's centered in
+   its bottom margin, the rest's at the top right. The paginator sets where
+   each meets its margin, as print.css's page-margin boxes do: a number's
+   foot 0.7cm above the text, page 1's top 0.7cm below it. */
+.desk-sheet__page .sheet-page-number {
+  position: absolute;
+  right: var(--sheet-paper-margin, 0.75in);
+  transform: translateY(-100%);
+  font-size: 9pt;
+  line-height: 1;
+  color: #595e57;
+  pointer-events: none;
+}
+
+.desk-sheet__page .sheet-page-number--first {
+  right: auto;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* The running head and foot (OS-21) where the paper prints them, in the look
+   print.css gives a chapter's: the sheet's name at the top left in the
+   headings' face, its foot level with the number's, and the credit line
+   centered at the foot, under page 1's number. */
+.desk-sheet__page .sheet-page-head {
+  position: absolute;
+  left: var(--sheet-paper-margin, 0.75in);
+  transform: translateY(-100%);
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 9.5pt;
+  line-height: 1;
+  color: #000;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.desk-sheet__page .sheet-page-foot {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-text);
+  font-size: 7.5pt;
+  line-height: 1.4;
+  color: #444;
+  text-align: center;
+  white-space: pre;
+  pointer-events: none;
+}
+
+.desk-sheet__page .sheet-page-foot .sheet-page-number {
+  position: static;
+  transform: none;
+  font: inherit;
+  color: inherit;
+}
+
+/* A part being typed in is laid out unbroken until focus leaves it, so where
+   it runs over the gap between two pages, its words stay on white. */
+.desk-sheet__page[data-paged] .desk-sheet__module[data-held] {
+  background: #ffffff;
+}
+
+/* What stays together on the page, as on paper (sheet-copy.css): the
+   paginator reads these from computed styles, so they sit outside @media
+   print. A heading never ends a page with its text on the next: a
+   passage's reference, a heading in a part's text, and a text part that
+   ends in one, which introduces the part after it. */
+.desk-sheet__page .desk-sheet__passage-ref,
+.desk-sheet__page .desk-rich :is(h2, h3),
+.desk-sheet__page .desk-sheet__module--text:has(.desk-rich > :is(h2, h3):last-child) {
+  break-after: avoid;
+}
+
+/* A passage's poetry may run onto the next page, as print.css lets it
+   (E178): a verse's first line stays with the next, and a poem never leaves
+   one line alone at either end. */
+.desk-sheet__page .hbq-line:first-child,
+.desk-sheet__page .hbq-line:has(.vn),
+.desk-sheet__page .hbq-line:nth-last-child(2) {
+  break-after: avoid;
+}
+
+/* A paragraph or a list's item breaks with three lines at least on either
+   side, as print.css keeps every p and li on paper (a browser's own is 2). */
+.desk-sheet__page :is(p, li) {
+  orphans: 3;
+  widows: 3;
+}
+
+.desk-sheet__page .desk-sheet__module--question,
+.desk-sheet__page .desk-sheet__module--keyTerms {
+  break-inside: avoid;
+}
+
+/* A part's words break between their lines, as the paper's do; but an empty
+   part's prompt and a heading's hint are drawn after the words (::after),
+   where the paginator reads no line, so a part showing one moves whole, as
+   it did before the page broke inside a part. The paper prints neither. */
+.desk-sheet__page .desk-rich:is([data-empty], [data-hint]) {
+  break-inside: avoid;
+}
+
+/* A page break part ends its page; its line stays, to be chosen and moved. */
+.desk-sheet__page .desk-sheet__module--pageBreak {
+  break-after: page;
+}
+
+/* The head, as the paper's: the title, the subtitle, and on the leader's
+   copy its name and the planned minutes, over a rule. Edited in place, set
+   as they print: no field's edge, and the part's green bar while focus is
+   in it. */
+.desk-sheet__page .desk-sheet__page-head {
+  position: relative;
+  margin: 0 0 18pt;
+  padding: 0 0 8pt;
+  border-bottom: 0.75pt solid #1d231c;
+}
+
+.desk-sheet__page .desk-sheet__title,
+.desk-sheet__page .desk-sheet__subtitle {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+/* As many lines as its words take, as the paper sets them (title-field.js,
+   which sizes it where a browser can't by its words). */
+.desk-sheet__page .desk-sheet__title {
+  overflow: hidden;
+  resize: none;
+  font-family: var(--font-display);
+  font-size: calc(24pt * var(--sheet-text-scale, 1));
+  font-weight: 700;
+  line-height: 1.15;
+  field-sizing: content;
+}
+
+/* The subtitle's line, as the paper prints it (renderCopy): the subtitle,
+   then on the leader's copy " · Leader’s copy" and the minutes planned, on
+   one line while they fit (the paper's "Leader copy," PAPER_NAMES). The
+   field is as wide as its words, or its prompt while empty
+   (field-sizing); a browser that can't size it so gives it the line, and
+   the leader's words take the next. */
+.desk-sheet__page .desk-sheet__subtitle-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  margin: 4pt 0 0;
+  font-style: italic;
+}
+
+.desk-sheet__page .desk-sheet__subtitle {
+  flex: 0 1 auto;
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+  field-sizing: content;
+}
+
+.desk-sheet__page[data-copy="participant"] .desk-sheet__subtitle {
+  flex-grow: 1;
+}
+
+@supports not (field-sizing: content) {
+  .desk-sheet__page .desk-sheet__subtitle {
+    flex-grow: 1;
+    width: 100%;
+  }
+}
+
+.desk-sheet__page :is(.desk-sheet__title, .desk-sheet__subtitle)::placeholder {
+  color: rgba(29, 35, 28, 0.66);
+  opacity: 1;
+}
+
+/* Where the eye finds the cursor in the head is the chosen part's bar, so
+   the field's own ring is drawn transparent: it shows only in forced
+   colors, where it is the ring. */
+.desk-sheet__page :is(.desk-sheet__title, .desk-sheet__subtitle):focus-visible {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+
+.desk-sheet__page .desk-sheet__planned {
+  flex: none;
+  margin: 0;
+  color: inherit;
+  font-size: inherit;
+  white-space: pre;
+}
+
+.desk-sheet__page[data-copy="participant"] .desk-sheet__planned {
+  display: none;
+}
+
+/* ── The parts, set as they print ─────────────────────────────────────── */
+
+.desk-sheet__page .desk-sheet__modules {
+  display: block;
+}
+
+.desk-sheet__page .desk-sheet__module {
+  position: relative;
+  margin: 0 0 14pt;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+/* The bar at a chosen part's left, in the page's margin (and the head's
+   while focus is in it). */
+.desk-sheet__page :is(.desk-sheet__module[data-chosen], .desk-sheet__page-head:focus-within)::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -12pt;
+  width: 3px;
+  background: var(--color-mark);
+}
+
+/* A leader-only part: a dashed rule in the margin and a plain label over it,
+   where the leader's paper prints its tag. */
+.desk-sheet__page .desk-sheet__module[data-leader-only]:not([data-chosen])::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -12pt;
+  border-left: 1.5pt dashed rgba(29, 35, 28, 0.5);
+}
+
+.desk-sheet__page .desk-sheet__only {
+  margin: 0;
+}
+
+/* Its words as the paper's tag (.sheet-copy__tag), drawn plain: a box in a
+   line of the part's size, which sets the line's height, in the text face.
+   The tag's 0.75pt edge is a pixel, kept here as padding. */
+.desk-sheet__page .desk-sheet__only-words {
+  display: inline-block;
+  margin: 0 0 4pt;
+  padding: 1px 0;
+  font-size: calc(8pt * var(--sheet-text-scale, 1));
+  color: rgba(29, 35, 28, 0.78);
+}
+
+/* The participant's copy leaves out what the leader's alone prints. */
+.desk-sheet__page[data-copy="participant"] :is(
+  .desk-sheet__module[data-leader-only],
+  .desk-sheet__answer,
+  .desk-sheet__field-label
+) {
+  display: none;
+}
+
+/* What one copy alone prints says which (data-for-copy): a footnote and its
+   letter, say, whose blank is in a part on the leader's copy alone. */
+.desk-sheet__page[data-copy="leader"] [data-for-copy="participant"],
+.desk-sheet__page[data-copy="participant"] [data-for-copy="leader"] {
+  display: none;
+}
+
+/* A part's text: the words alone, no box, in block flow as the paper's
+   (sheet-copy.js's `rich`), so the page breaks inside a part's words where
+   the paper does. The paginator enters only block flow (`enterable`,
+   sheet-pages.js): left desk.css's flex column, a text part moved whole,
+   and one taller than a page ran over the foot, the gap, and the next
+   page's head. The bar and the link form lie over the part here, out of
+   the flow, so the column had nothing left to order. */
+.desk-sheet__page .desk-rich-editor {
+  display: block;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+/* Its line height and the space around its paragraphs and headings are
+   the paper's own: desk-sheet-view.css's .desk-rich, which both draw from,
+   so a part's words break where the paper's do (Q345). */
+.desk-sheet__page .desk-rich-editor > .desk-rich,
+.desk-sheet__page .desk-rich-editor:is(:focus-within, .desk-rich-editor--tools) > .desk-rich {
+  min-height: 1.55em;
+  padding: 0;
+  border-radius: 0;
+  font-size: inherit;
+}
+
+/* The placeholder, while a part's text is empty, is drawn after the empty
+   line and pulled back over it, so a prompt of two lines or more takes its
+   room on the page instead of running over the part below (laid over the
+   line, as desk.css draws it in a field, it took none). */
+.desk-sheet__page .desk-rich[data-empty]::before {
+  content: none;
+}
+
+.desk-sheet__page .desk-rich[data-empty]:not([data-hint])::after {
+  content: attr(data-placeholder);
+  display: block;
+  /* Up by the empty line: its paragraph, being the text's last, keeps no
+     space under it (desk-sheet-view.css). */
+  margin: -1.55em 0 0;
+  color: rgba(var(--ink-rgb), var(--text-3-alpha));
+  pointer-events: none;
+}
+
+.desk-sheet__page .desk-rich :is(h2, h3) {
+  font-family: var(--font-display);
+}
+
+/* The bar over the part and the chosen part's bar show where the cursor is,
+   so the text's own ring is drawn transparent, as the head's fields'. */
+.desk-sheet__page .desk-rich-editor > .desk-rich:focus-visible {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+
+/* A question's answer: the leader's, as the paper sets it. */
+.desk-sheet__page .desk-sheet__field-label {
+  margin: 6pt 0 2pt 12pt;
+  font-family: var(--font-control);
+  font-size: calc(8pt * var(--sheet-text-scale, 1));
+  font-weight: 600;
+  color: #1d231c;
+}
+
+.desk-sheet__page .desk-sheet__answer {
+  margin: 0 0 0 12pt;
+  padding: 4pt 8pt;
+  border-left: 2pt solid #0f6b33;
+}
+
+/* Lines to write on, as the paper rules them. */
+.desk-sheet__page .desk-sheet__ruled {
+  height: calc(var(--lines, 4) * 24pt);
+  margin: 4pt 0 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(24pt - 0.5pt),
+    #8a8e88 calc(24pt - 0.5pt),
+    #8a8e88 24pt
+  );
+}
+
+/* A page break is the paper's: where it falls, the next page starts. */
+.desk-sheet__page .desk-sheet__break {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-top: 0.75pt dashed rgba(29, 35, 28, 0.5);
+  font-size: 0;
+}
+
+/* A passage: its reference as the paper's h3, then its words. */
+.desk-sheet__page .desk-sheet__passage-ref {
+  margin: 0 0 4pt;
+  font-family: var(--font-display);
+  font-size: calc(13pt * var(--sheet-text-scale, 1));
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.desk-sheet__page .desk-sheet__words,
+.desk-pane .desk-sheet__page .desk-sheet__words {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: inherit;
+  line-height: 1.45;
+}
+
+/* Its paragraphs at the paper's line height (desk.css's is the cards'
+   1.65), and a poem set in from the left as the paper sets it. */
+.desk-sheet__page .desk-sheet__words :is(p, blockquote) {
+  margin: 0 0 6pt;
+  line-height: inherit;
+}
+
+.desk-sheet__page .desk-sheet__words blockquote.hbq {
+  margin-left: 1.5em;
+}
+
+/* Its verse numbers and footnote letters as the paper's (sheet-copy.css):
+   the numbers small, semibold, and gray, a poem's hung in its gutter; the
+   letters in the ink, bold, a size up. A letter whose note doesn't print is
+   left out, as on paper; the Footnotes float still lists it (Q345). The
+   paper's rules are restated here until the two share a stylesheet. */
+.desk-sheet__page .desk-sheet__words sup.vn {
+  font-size: 0.6em;
+  font-weight: 600;
+  line-height: 0;
+  color: #595e57;
+  opacity: 1;
+}
+
+.desk-sheet__page .desk-sheet__words blockquote.hbq .hbq-line sup.vn {
+  line-height: 1.2;
+}
+
+.desk-sheet__page .desk-sheet__words sup.fn-ref {
+  line-height: 1;
+  color: inherit;
+}
+
+.desk-sheet__page .desk-sheet__words sup.fn-ref.desk-sheet__fnref--off {
+  display: none;
+}
+
+/* The footnotes that print, under the words, as the paper sets them (the
+   list's items are sheet-lit.js's noteItem, which the paper shares). */
+.desk-sheet__page .sheet-copy__notes {
+  list-style: none;
+  margin: 6pt 0 0;
+  padding: 4pt 0 0;
+  border-top: 0.5pt solid #b5b8b3;
+  font-size: calc(9.5pt * var(--sheet-text-scale, 1));
+  line-height: 1.35;
+}
+
+.desk-sheet__page .sheet-copy__notes sup {
+  line-height: 0;
+}
+
+.desk-sheet__page .sheet-copy__note {
+  display: flex;
+  gap: 5pt;
+  margin: 0 0 3pt;
+  break-inside: avoid;
+}
+
+.desk-sheet__page .sheet-copy__note-label {
+  flex: none;
+  font-weight: 700;
+  font-variant-ligatures: none;
+}
+
+.desk-sheet__page .sheet-copy__note-text p {
+  display: inline;
+  margin: 0;
+}
+
+/* A code to scan (S5) under a passage's reference, floated at the right of
+   its words, on the first passage from each chapter while More's Show QR
+   codes is on (sheet-page-paper.js, with the paper's codeFigure). */
+.desk-sheet__page .sheet-copy__code {
+  float: right;
+  width: 2.3cm;
+  margin: 0 0 6pt 12pt;
+  text-align: center;
+  font-size: calc(7pt * var(--sheet-text-scale, 1));
+  line-height: 1.2;
+  break-inside: avoid;
+}
+
+.desk-sheet__page .sheet-copy__code-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.desk-sheet__page .sheet-copy__code figcaption {
+  margin-top: 2pt;
+}
+
+/* The passage ends below its code, as the paper's does. */
+.desk-sheet__page .desk-sheet__module--passage::after {
+  content: "";
+  display: block;
+  clear: both;
+}
+
+/* The key terms box as the paper prints it (sheet-lit.js's keyTermList,
+   the paper's too): "Key terms" over a plain list, ruled all round; on the
+   participant's copy a rendering that would give a blank away is a blank.
+   Which terms it lists is chosen in the part's Terms float. */
+.desk-sheet__page .sheet-copy__terms {
+  padding: 8pt 10pt;
+  border: 0.75pt solid #1d231c;
+}
+
+.desk-sheet__page .sheet-copy__terms-title {
+  margin: 0 0 4pt;
+  font-family: var(--font-display);
+  font-size: calc(14pt * var(--sheet-text-scale, 1));
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.desk-sheet__page .sheet-copy__term-list {
+  margin: 0;
+  padding-left: 1.1em;
+}
+
+.desk-sheet__page .sheet-copy__term-list li {
+  margin: 0 0 3pt;
+}
+
+.desk-sheet__page .sheet-copy__term-list .sheet-blank {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: baseline;
+  margin: 0 0.15em;
+  line-height: 1.2;
+}
+
+.desk-sheet__page .sheet-copy__term-list .sheet-blank__line {
+  display: inline-block;
+  min-width: 6em;
+  height: 1.1em;
+  border-bottom: 0.75pt solid #1d231c;
+}
+
+.desk-sheet__page .sheet-copy__terms-note {
+  margin: 6pt 0 0;
+  font-size: calc(9pt * var(--sheet-text-scale, 1));
+  font-style: italic;
+}
+
+/* A box with nothing to list prints nothing; here it says why, in the third
+   ink, as an empty part shows its prompt. */
+.desk-sheet__page .desk-sheet__terms-none {
+  margin: 0;
+  color: rgba(29, 35, 28, 0.66);
+}
+
+/* The page ends as the paper does: the LIT's notice, the chapters'
+   addresses, and the day the text is from, ruled off (sheetFoot). */
+.desk-sheet__page .sheet-copy__foot {
+  margin-top: 20pt;
+  padding-top: 6pt;
+  border-top: 0.5pt solid #1d231c;
+  font-size: calc(8.5pt * var(--sheet-text-scale, 1));
+  line-height: 1.35;
+  break-inside: avoid;
+}
+
+.desk-sheet__page .sheet-copy__foot p {
+  margin: 0 0 2pt;
+}
+
+/* The group's answer key (E102) as the paper's last page while More's Add
+   answer key is on (sheet-page-paper.js, with the paper's
+   answerKeySection): after the foot, on the participant's copy alone, and
+   always a page of its own (E100), which the paginator starts as the
+   paper's. Its headings take the paper's sizes over global.css's. */
+.desk-sheet__page .sheet-copy__key {
+  margin-top: 0;
+  break-before: page;
+}
+
+.desk-sheet__page .sheet-copy__key-title {
+  margin: 0 0 2pt;
+  font-size: calc(16pt * var(--sheet-text-scale, 1));
+  font-weight: 700;
+  break-after: avoid;
+}
+
+.desk-sheet__page .sheet-copy__key-sheet {
+  margin: 0 0 14pt;
+  font-style: italic;
+}
+
+.desk-sheet__page .sheet-copy__key-ref {
+  margin: 12pt 0 4pt;
+  font-size: calc(13pt * var(--sheet-text-scale, 1));
+  font-weight: 600;
+  break-after: avoid;
+}
+
+.desk-sheet__page .sheet-copy__key-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.desk-sheet__page .sheet-copy__key-row {
+  display: grid;
+  grid-template-columns: 4.5em 1fr;
+  margin: 0 0 3pt;
+  break-inside: avoid;
+}
+
+.desk-sheet__page .sheet-copy__key-verse {
+  color: #595e57;
+}
+
+.desk-sheet__page .sheet-copy__key-credit {
+  margin: 20pt 0 0;
+  padding-top: 6pt;
+  border-top: 0.5pt solid #1d231c;
+  font-size: calc(8.5pt * var(--sheet-text-scale, 1));
+  line-height: 1.35;
+}
+
+/* A page that reflows has no pages to start, so a dashed rule, a page
+   break's, says where the key's page begins on paper. */
+.desk-sheet__page[data-reflow] .sheet-copy__key {
+  margin-top: 18pt;
+  padding-top: 18pt;
+  border-top: 0.75pt dashed rgba(29, 35, 28, 0.5);
+}
+
+/* A link to another site (a note's Isaiah, which goes to Sefaria) draws no
+   new-tab mark on paper (E215), so none on the page either, whose lines
+   break as the paper's. !important, as on /sheets: the kit names the mark
+   by the link's target. */
+.desk-sheet__page a[target="_blank"]::after,
+.desk-sheet__page .newtab-tail::after {
+  display: none !important;
+}
+
+/* ── The chosen part's controls line ───────────────────────────────────── */
+
+/* Over the part's top, never in its flow, so choosing a part moves no words
+   and the page breaks where print breaks it. It is in the page, so it takes
+   the page's zoom back (--sheet-unzoom, sheet-page-layout.js) and stays at
+   the controls' own size. Unchosen, it is out of sight but still reached by
+   Tab, which chooses its part. */
+.desk-sheet--page .desk-sheet__module-head {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 0 0 var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-float-edge);
+  border-radius: var(--radius-float);
+  background: var(--color-float);
+  box-shadow: var(--shadow-float);
+  color: var(--color-text);
+  font-family: var(--font-control);
+  font-size: calc(var(--size-small-label) * var(--sheet-ui, 1));
+  line-height: 1.3;
+  zoom: var(--sheet-unzoom, 1);
+}
+
+.desk-sheet--page .desk-sheet__module:not([data-chosen]):not(:focus-within) > .desk-sheet__module-head {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* "Lines to write on" keeps the space it had under a question's words
+   elsewhere; here it sits level with the line's other controls, so a
+   question's line is as tall as any other part's. */
+.desk-sheet--page .desk-sheet__module-head :is(.desk-sheet__module-tools, .desk-sheet__lines) {
+  margin: 0;
+}
+
+/* Its controls are the kit's 36px (queue Q343, built meanwhile), as the
+   formatting bar's are, so the page's two bars are one size. */
+.desk-sheet--page .desk-sheet__module-head :is(.desk-sheet__icon, .desk-sheet__btn, input:not([type="checkbox"])) {
+  box-sizing: border-box;
+  min-width: var(--target);
+  height: auto;
+  min-height: var(--target);
+}
+
+@media (pointer: coarse) {
+  .desk-sheet--page .desk-sheet__module-head :is(.desk-sheet__icon, .desk-sheet__btn, input:not([type="checkbox"])) {
+    min-height: var(--target-touch);
+  }
+}
+
+/* ── The formatting bar ────────────────────────────────────────────────── */
+
+/* Over the part holding the cursor, at its left edge and above its controls
+   line (ST-60), so it never covers the words being chosen (SH-14). The
+   editor gives up its place, so the bar hangs from the part itself, and
+   sheet-cards.js measures the controls line's room (--sheet-head-room, in
+   the screen's pixels). Like the line, it takes the page's zoom back. The
+   link form takes its place while it is open (desk.css). */
+.desk-sheet--page .desk-rich-editor {
+  position: static;
+}
+
+.desk-sheet--page :is(.desk-rich-toolbar, .desk-rich-link) {
+  position: absolute;
+  bottom: calc(100% + var(--sheet-head-room, 0px) + var(--space-1));
+  left: 0;
+  z-index: 4;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 100%;
+  margin: 0;
+  padding: var(--space-1);
+  border: 1px solid var(--color-float-edge);
+  border-radius: var(--radius-float);
+  background: var(--color-float);
+  box-shadow: var(--shadow-float);
+  color: var(--color-text);
+  font-family: var(--font-control);
+  font-size: calc(var(--size-small-label) * var(--sheet-ui, 1));
+  line-height: 1.3;
+  zoom: var(--sheet-unzoom, 1);
+}
+
+.desk-sheet--page .desk-rich-status {
+  font-size: inherit;
+}
+
+/* ── A passage's Blanks and Footnotes, floats from the controls line ─── */
+
+.desk-sheet__float-host {
+  position: relative;
+  display: inline-flex;
+}
+
+/* Placed as it opens, within the part of the window its sheet shows in
+   (fit, part-cards.js): under its button, or over it where there is more
+   room, and never taller than that room. */
+.desk-sheet__float {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 3;
+  box-sizing: border-box;
+  width: max-content;
+  min-width: min(18rem, var(--float-wide, 18rem));
+  max-width: min(32rem, 80vw, var(--float-wide, 80vw));
+  max-height: min(60vh, var(--float-room, 60vh));
+  overflow: auto;
+  margin: var(--space-1) 0 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-float-edge);
+  border-radius: var(--radius-float);
+  background: var(--color-float);
+  box-shadow: var(--shadow-float);
+  color: var(--color-text);
+  white-space: normal;
+}
+
+.desk-sheet__float--up {
+  top: auto;
+  bottom: 100%;
+  margin: 0 0 var(--space-1);
+}
+
+.desk-sheet__float[hidden] {
+  display: none;
+}
+
+.desk-sheet__float :is(.desk-sheet__blanks, .desk-sheet__notes) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* The footnote list's first line: how many print, and any that would give a
+   blank away. A line, not a control: the float's button folds the list. */
+.desk-sheet__float .desk-sheet__notes-head {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-control);
+  font-size: calc(var(--size-small-label) * var(--sheet-ui, 1));
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.desk-sheet__float .desk-sheet__notes-head .desk-sheet__flag {
+  margin-left: var(--space-2);
+  font-weight: 400;
+}
+
+/* ── What the participant's copy prints for a blank ───────────────────── */
+
+/* The words a blank covers print as a line on the participant's copy, so
+   here they show as one: the words drawn in the paper's white, over an
+   underline in its ink. */
+.desk-sheet__page[data-copy="participant"] ::highlight(desk-sheet-blank) {
+  background-color: transparent;
+  color: #ffffff;
+  text-decoration: underline 0.75pt #1d231c;
+}

@@ -17,8 +17,8 @@ export const FORMATS = [
   {
     id: "backup",
     label: "Full backup (JSON)",
-    button: "Download a full backup",
-    about: "Everything the notebook keeps, exactly as it is, for restoring it completely. Merge it into a notebook in another browser, or into this one.",
+    button: "Download full backup",
+    about: "Everything the Notebook keeps, exactly as it is, for restoring it completely. Merge it into a Notebook in another browser, or into this one.",
     make: toBackupJson,
     type: "application/json;charset=utf-8",
   },
@@ -71,7 +71,7 @@ export async function saveFile({ store, ctx, format = FULL_BACKUP }) {
   try {
     await store.setMeta?.(LAST_EXPORT_KEY, exported);
   } catch (err) {
-    console.error("Study Desk: the time of the backup wasn’t kept", err);
+    console.error("Study: the time of the backup wasn’t kept", err);
   }
   return { name, exported };
 }

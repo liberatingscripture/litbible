@@ -377,6 +377,11 @@ export function validateModel(m) {
       case "get-app":
         need(["title", "text"]);
         checkButtons(s.buttons, where, problems);
+        if (s.help) {
+          if (!str(s.help.text)) problems.push(`${where}’s help line needs its words`);
+          if (!s.help.link) problems.push(`${where}’s help line needs its link`);
+          else checkLink(s.help.link, `${where}’s help line`, problems);
+        }
         break;
       default:
         problems.push(`${where} is an unknown kind, “${s.kind}”`);

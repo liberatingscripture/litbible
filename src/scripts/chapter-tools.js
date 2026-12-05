@@ -4,27 +4,34 @@
 // still scrolls to #vN anchors and footnote links still jump to the
 // footnotes section.
 //
-// Chapter View (a chapter page) gets all four; Read View (a whole book on
-// /read/<book>) gets only the fourth, since its verse numbers aren't
-// controls and a verse's links and notes belong to its Chapter View page.
+// A chapter's page gets all four, and so does each chapter it reads on into
+// (src/scripts/read-on.js calls attachChapter for each one it loads).
 //
 // 1. Verse-range highlighting — #v16 or #v16-18 softly highlights the
 //    addressed verses via the CSS Custom Highlight API (no-op where
 //    unsupported; the scroll still works). A floating chip (or Esc)
 //    clears the highlight.
-// 2. Verse menu — tapping a verse number opens Copy text (a flyout: Copy
-//    text / Copy link / Copy with footnotes) and Share (a flyout: Share text…
-//    / Share image…). Tapping more verse numbers
-//    while the menu is open extends the selection to a range (e.g. John
-//    3:16–18). Its layout follows the input: a finger gets chips, a mouse
-//    the rows of a computer's menu.
-// 3. Footnote popovers — tapping a footnote letter shows the note inline
-//    (bottom sheet on small screens), with a link through to the full
-//    footnotes section.
+// 2. Verse menu — tapping a verse number opens the verse's actions, from the
+//    one list (src/lib/verse-actions.mjs): Highlight, Note, and Bookmark
+//    (Study's) on one line, Copy and Share on the next, each showing its
+//    choices beneath its line once pressed (Copy and Share act on nothing
+//    themselves: Copy opens Copy text, Copy link, and Copy with footnotes,
+//    Q170; Share opens Share text…, Share image…, and Study's Print…, Q149),
+//    then past a line Add to sheet…, Add to collection…, and Show in
+//    Notebook (Study's). Tapping more verse numbers while the menu is open
+//    extends the selection to a range (e.g. John 3:16–18). Its layout
+//    follows the input: a finger gets chips, a mouse the rows of a
+//    computer's menu. Where Study is off (a phone, a tablet), a finger gets
+//    the chips with Study's actions absent (BS-10, PH-20): Copy alone, then
+//    Share text… and Share image… standing on their own in a row, on a phone
+//    as a sheet at the thumb (bottom-sheet.js).
+// 3. Footnotes — tapping a footnote letter opens the note in the margin
+//    beside its line, or a popover where there is no margin (a bottom sheet
+//    on small screens), with "In the footnotes →" (margin-footnote.js).
 // 4. Selection sharing — selecting any run of scripture text offers the
-//    verse menu's actions (Copy text / Copy link / Copy with footnotes / Share
-//    text… / Share image…), for a half-sentence or a phrase crossing two verses,
-//    which the verse menu can't reach.
+//    verse menu's actions under the same names, in the same order, for a
+//    half-sentence or a phrase crossing two verses, which the verse menu
+//    can't reach.
 //
 // A verse that spans blocks (a quotation set as a block quote, a mid-verse
 // speaker change) can also be shared one PART at a time — see "parts" below.
@@ -38,17 +45,22 @@ import { pullBackSelectionEnd } from "../lib/selection-end.mjs";
 import { markEmphasis, handoutPlain, handoutHtml, VN_ON, VN_OFF, FN_ON, FN_OFF } from "../lib/handout-rich.mjs";
 import { showPanel, closePanel, holdPanel, currentPanel, setEscapeFallback, isSmallScreen } from "./lit-panel.js";
 import { imageStep } from "./verse-image.js";
+import { makeDraggable, pinToScreen } from "./panel-drag.js";
+import { openFootnote } from "./margin-footnote.js";
+import { iconNode } from "../lib/icons.mjs";
+import { COPY_CHOICES, PARTS_LABEL, labelOf, panelShift } from "../lib/verse-actions.mjs";
+import { windowRoom } from "./window-room.js";
 import {
   PANEL_EDGE,
-  actionRows,
+  copyButton,
   copyToClipboard,
-  footnotePanel,
-  menuButton,
+  kitButton,
   panelRow,
   placeBesideTouchSelection,
   placeClearOfSelection,
   pointerType,
   snapToWords,
+  verseActions,
   withReference,
 } from "./panel-pieces.js";
 
@@ -61,69 +73,66 @@ function init(container) {
   initSelectionShare(view);
 }
 
+/**
+ * The verse menu, footnote popovers and selection panel for one chapter the
+ * reading page has loaded beside its own (read-on.js): `container` is the
+ * chapter's `.chapter-paragraphs`, and `chapter` names it ({ book, chapter,
+ * label: "John 4" }), so its references, links and the Study Desk's rows name
+ * that chapter, not the page's.
+ */
+export function attachChapter(container, chapter) {
+  const view = studyView(container, chapter);
+  initVerseMenu(view);
+  initFootnotePopovers(container, chapter);
+  initSelectionShare(view);
+  return view;
+}
+
 /* ── Shared: the two views ────────────────────────────────────────────── */
 
-// What the verse menu and selection sharing need to know about the page they
-// run on. A view's text may hold more than one chapter (a Read View book, the
-// Study Desk's LIT pane), so `chapterOf` names the chapter an element is in,
-// and the rest take that name back. `scope` is where a handout reads each
-// verse's footnote letters and notes from: the page itself in Chapter View, and
-// elsewhere the chapter's Chapter View page, fetched once per chapter. It
-// returns the scope directly or a Promise of it, and null when it can't be
-// had. `partUrl` is a block's own link (see "parts" below), and `detail`
-// adds to what lit:panel-actions tells the Study Desk.
+// What the verse menu and selection sharing need to know about the text they
+// run on. A view's text may hold more than one chapter (the Study Desk's LIT
+// pane), so `chapterOf` names the chapter an element is in, and the rest take
+// that name back. `scope` is where a handout reads each verse's footnote
+// letters and notes from: the page itself here, and in a pane the chapter's
+// page, fetched once per chapter. It returns the scope directly or a Promise of
+// it, and null when it can't be had. `partUrl` is a block's own link (see
+// "parts" below), and `detail` adds to what lit:panel-actions tells the
+// Study Desk.
+//
+// On the reading page each chapter is a view of its own, named once
+// (`chapter`: { book, chapter, label }), since the address follows the
+// chapter being read (read-on.js) and can't say which chapter a verse is in.
+// The page's own chapter is named by its article.
 
-function studyView(container) {
+function studyView(container, chapter = pageChapterName()) {
+  const base = chapterBase(chapter);
+  const label = chapter?.label || getChapterRef();
   return {
     name: "study",
     container,
-    chapterOf: () => 0, // one chapter per page
+    book: chapter?.book,
+    chapterOf: () => chapter?.chapter || 0,
     spans: (_ch, verse) => verseSpans(container, verse),
-    ref: (_ch, start, end) => formatRef(start, end),
-    url: (_ch, start, end) => getVerseUrl(start, end),
-    partUrl: (_ch, id) => pageUrl() + "#" + id,
+    ref: (_ch, start, end) => label + ":" + start + (end > start ? "–" + end : ""),
+    url: (_ch, start, end) => base + "#v" + start + (end > start ? "-" + end : ""),
+    partUrl: (_ch, id) => base + "#" + id,
     scope: () => ({ container, root: document }),
+    detail: () => (chapter?.book && chapter.chapter ? { book: chapter.book, chapter: chapter.chapter } : {}),
   };
 }
 
-function readingView(container) {
-  const page = container.closest("[data-rm-root]");
-  const book = page?.dataset.rmBook || "";
-  const title = page?.dataset.rmBookTitle || "";
-  const chapterUrl = (ch) => window.location.origin + "/" + book + "-" + ch;
-  const scopes = new Map();
-  return {
-    name: "read",
-    book,
-    container,
-    // A whole book shares the page, so each block says which chapter it is
-    // (read/[book].astro).
-    chapterOf: (span) => Number(span.closest("[data-chapter]")?.dataset.chapter) || 0,
-    spans: (ch, verse) => [
-      ...container.querySelectorAll(`[data-chapter="${ch}"] [data-verse="${verse}"]`),
-    ],
-    ref: (ch, start, end) => title + " " + ch + ":" + start + (end > start ? "–" + end : ""),
-    // Links go to the verse on its Chapter View page, like every other shared
-    // verse link, where the reader who follows it finds the notes too.
-    url: (ch, start, end) => chapterUrl(ch) + "#v" + start + (end > start ? "-" + end : ""),
-    scope(ch) {
-      if (!scopes.has(ch)) {
-        scopes.set(
-          ch,
-          fetch(chapterUrl(ch) + "/")
-            .then((r) => (r.ok ? r.text() : null))
-            .then((html) => {
-              if (!html) return null;
-              const root = new DOMParser().parseFromString(html, "text/html");
-              const study = root.querySelector(".chapter-paragraphs");
-              return study ? { container: study, root } : null;
-            })
-            .catch(() => null)
-        );
-      }
-      return scopes.get(ch);
-    },
-  };
+/** The page's own chapter, from its article (published chapters carry it). */
+function pageChapterName() {
+  const article = document.querySelector("article.chapter[data-last-read-book]");
+  const book = article?.dataset.lastReadBook;
+  const chapter = Number(article?.dataset.lastReadChapter) || 0;
+  return book && chapter ? { book, chapter, label: getChapterRef() } : null;
+}
+
+/** A chapter's address without a trailing slash, as a verse link carries it. */
+function chapterBase(chapter) {
+  return chapter?.book && chapter.chapter ? window.location.origin + "/" + chapter.book + "-" + chapter.chapter : PAGE_URL;
 }
 
 /* ── Shared: verse span lookup ────────────────────────────────────────── */
@@ -193,6 +202,18 @@ function showClearChip(refLabel) {
   clearChip.addEventListener("click", clearHashHighlight);
   document.body.appendChild(clearChip);
 }
+
+// Study's "Show in the text" lights a chapter read on into's verses itself,
+// leaving the address alone (desk/shell.js, goToVerse), and says so with
+// `lit:verse-range` and their reference. The chip that clears them is this
+// file's, so the reader can put that light out as they can a link's; the
+// address, which never named those verses, stays as it is.
+document.addEventListener("lit:verse-range", (e) => {
+  if (!supportsHighlight || !CSS.highlights.has("lit-verse-range")) return;
+  removeClearChip();
+  highlightedHash = null;
+  showClearChip(typeof e.detail?.label === "string" ? e.detail.label : "");
+});
 
 /**
  * Ranges + label for a PART anchor (`#john-8-p9`, `#1peter-2-p2`) — the id of
@@ -267,13 +288,9 @@ function formatRef(start, end) {
   return end > start ? base + "–" + end : base;
 }
 
-function pageUrl() {
-  return window.location.origin + window.location.pathname.replace(/\/$/, "");
-}
-
-function getVerseUrl(start, end) {
-  return pageUrl() + "#v" + start + (end > start ? "-" + end : "");
-}
+// The page's own address as it opened: read-on.js moves the address to the
+// chapter being read, which a verse of this one must never take.
+const PAGE_URL = window.location.origin + window.location.pathname.replace(/\/$/, "");
 
 /**
  * The blocks one verse's content is spread across, in document order.
@@ -330,7 +347,7 @@ function spanPiece(span, text, marked) {
 
 /**
  * Join span pieces into shareable text. This is the one rule behind the
- * verse menu's Copy text, the per-part copy, and a shared
+ * verse menu's Copy, the per-part copy, and a shared
  * selection, so a selection of whole verses copies exactly what the verse
  * menu does.
  *
@@ -460,7 +477,7 @@ function getVerseText(view, ch, start, end, options) {
  * license asks a handout to carry and the verse link. /read's license terms
  * let a study guide or bulletin quote the notes too, provided they stay "in
  * context with the scripture verses they reference", which is what keeping the
- * letters does. The verses join per joinPieces, as Copy text does.
+ * letters does. The verses join per joinPieces, as Copy does.
  */
 function getHandoutText(scope, start, end, ref, url) {
   const { container, root } = scope;
@@ -560,13 +577,15 @@ async function copyRichLater(markedPromise) {
   return marked ? copyRich(marked) : false;
 }
 
-/** A "Share text…" button for the native share sheet, or null where there is none. */
-function shareButton(ref, url, getText) {
+/**
+ * A "Share text…" button for the native share sheet, or null where there is
+ * none: a plain button among Share's choices, a tinted chip in a finger's
+ * chips (with `icon` when one is given).
+ */
+function shareButton(ref, url, getText, { level = "row", icon = null } = {}) {
   if (!navigator.share) return null;
-  const btn = document.createElement("button");
-  btn.type = "button";
-  btn.className = "lit-panel__btn lit-panel__share";
-  btn.textContent = "Share text…";
+  const btn = kitButton(labelOf("text"), { level, icon });
+  btn.classList.add("lit-panel__share");
   btn.addEventListener("click", async () => {
     const text = getText();
     try {
@@ -584,15 +603,21 @@ function shareButton(ref, url, getText) {
 }
 
 /**
- * Let the Study Desk add its own actions ("My Notebook": Add a note, Bookmark) to
- * a panel before it is measured and placed (STUDY-DESK.md, placement 1). Only
- * src/scripts/desk/actions.js listens, and only with the desk switched on, so
- * a reader's panels are unchanged. `append` adds to the panel's end.
- * Chapter View sends `kind: "verse"` from the verse menu and
- * `kind: "selection"` from the selection panel; Read View sends the
- * selection only, with its `book` and `chapter`. A selection carries its
- * `range` (the scripture actually selected) and `acting`, which keeps the
- * panel open once one of its buttons is pressed.
+ * Let Study fill its actions in a panel before it is measured and placed
+ * (STUDY-DESK.md, placement 1): Highlight, Note, and Bookmark across the top,
+ * and its rows (desk/actions.js). Only Study listens, and only with it
+ * switched on, so without it a panel's top row is Copy alone. The detail
+ * carries `action(key, onPress, options)`, which shows a top action and runs
+ * `onPress({ button, show, hide })` on its press, and `place(key, node)`,
+ * which puts a node in the row the list names (verse-actions.mjs; "print"
+ * goes among Share's choices); `append` adds to the panel's end, for any
+ * other listener.
+ * Both stay usable while the panel is open, since Study may answer late
+ * (desk/first-stage.js replays the event into the panel still open). The verse
+ * menu sends `kind: "verse"`, the selection panel `kind: "selection"`, with
+ * the `book` and `chapter` it is in; a selection carries its `range` (the
+ * scripture actually selected) and `acting`, which keeps the panel open once
+ * one of its buttons is pressed.
  */
 function offerActions(panel, detail) {
   document.dispatchEvent(
@@ -602,65 +627,181 @@ function offerActions(panel, detail) {
   );
 }
 
+/**
+ * The actions the verse menu and the selection panel both offer, built from
+ * the one list (src/lib/verse-actions.mjs) through `verseActions`
+ * (panel-pieces.js), and appended to `panel`. Copy and Share share a line
+ * under Study's three (BVJ, Checkpoint A, Q149), and neither acts on its own
+ * press: each opens its choices beneath the line, with focus on the first
+ * (Escape puts them away and focus back on the action). Copy's are Copy text,
+ * Copy link, and Copy with footnotes, then a single verse's parts; Share's are
+ * Share text… (where the browser has a share sheet), Share image…, whose
+ * questions take its place (E111), and Study's Print…, a step the same way.
+ * A finger's chips draw the same, tinted, Share text… and Share image… in one
+ * row. Where Study is off a finger keeps PH-20 (a phone's sheet): Copy alone
+ * on its line, then Share text… and Share image… standing on their own.
+ * Returns the `action` and `place` that `lit:panel-actions` hands Study.
+ *
+ * @param {HTMLElement} panel
+ * @param {{ touch: boolean, ref: string, url: string,
+ *   copies: { text: () => unknown, link: () => unknown, footnotes: () => unknown },
+ *   shareText: () => string, image: object, parts?: (() => HTMLElement[]) | null,
+ *   acting?: () => void, pointerFocus?: boolean,
+ *   trigger: () => DOMRect | null, moved: () => boolean }} o
+ *   `image` is imageStep's content and its `onStart`; `trigger` is the live
+ *   rectangle of what opened the panel, and `moved` whether the reader has
+ *   dragged it, for placing it again when its choices change its height.
+ */
+function panelActions(panel, { touch, ref, url, copies, shareText, image, parts = null, acting = () => {}, pointerFocus = true, trigger, moved }) {
+  const level = touch ? "tinted" : "plain";
+  const acts = verseActions({
+    chips: touch,
+    onResize: (before) => {
+      if (!before || !panel.isConnected || panel.classList.contains("lit-panel--sheet")) return;
+      const dy = panelShift({
+        before,
+        after: panel.getBoundingClientRect(),
+        trigger: trigger(),
+        viewport: window.innerHeight,
+        ceiling: windowRoom().top,
+        edge: PANEL_EDGE,
+        moved: moved(),
+      });
+      if (dy) panel.style.top = `${(parseFloat(panel.style.top) || 0) + dy}px`;
+    },
+  });
+  panel.append(acts.top, ...acts.rows);
+
+  // Focus goes to an action's first choice on a keyboard's press, and on any
+  // in the verse menu; a mouse's click in the selection panel leaves it where
+  // it is (`pointerFocus: false`: that panel never takes focus).
+  const focusFirst = (nodes, event) => {
+    if (!pointerFocus && event?.detail !== 0) return;
+    const first = nodes[0];
+    (first?.matches?.("button") ? first : first?.querySelector?.("button"))?.focus();
+  };
+
+  // Copy: only opens its choices (Q170), Copy text first, then Copy link and
+  // Copy with footnotes, then a single verse's parts. A choice copies, says
+  // "Copied" (or why not, on itself), and closes the panel (copyButton). The
+  // press keeps a selection's panel open, since a finger's tap clears the
+  // selection.
+  acts.action(
+    "copy",
+    ({ show, event }) => {
+      acting();
+      const choices = [
+        ...COPY_CHOICES.map((c) =>
+          copyButton(c.label, () => {
+            acting();
+            return copies[c.run]();
+          }, { level }),
+        ),
+        ...(parts?.() ?? []),
+      ];
+      show(choices);
+      focusFirst(choices, event);
+    },
+    { escapeBack: true },
+  );
+
+  // Share's choices: Share text…, Share image…, and Study's Print… once it
+  // answers. A step's questions (or a failure's reason) replace its button in
+  // place (E111), and a step that has opened takes a line of its own; starting
+  // one puts the other back, and so does putting Share's choices away. A
+  // failed image leaves Share text… beside its reason, and the step takes
+  // focus (NB3-2).
+  const shareBtn = shareButton(ref, url, () => {
+    acting();
+    return shareText();
+  }, { level });
+  const steps = [];
+  const picture = imageStep({
+    content: image.content,
+    onStart: () => {
+      image.onStart?.();
+      for (const s of steps) if (s !== picture) s.reset?.();
+    },
+    onDone: closePanel,
+    level,
+  });
+  picture.classList.add("lit-panel__step");
+  steps.push(picture);
+  const resetSteps = () => steps.forEach((s) => s.reset?.());
+  // A finger's chips keep Share text… and Share image… in one row of halves.
+  const items = touch ? [panelRow(shareBtn, picture)] : [shareBtn, picture].filter(Boolean);
+
+  let addToShare;
+  if (touch && document.documentElement.dataset.desk !== "on") {
+    // Where Study is off a finger keeps PH-20, a phone's sheet: Share's two
+    // stand on their own under Copy, past the line, with no Share and no
+    // Print (Study's, which never comes here).
+    acts.top.after(items[0]);
+    acts.top.classList.add("lit-panel__acts--rows");
+    addToShare = (node) => items[0].after(node);
+  } else {
+    let showShare = null;
+    acts.action(
+      "share",
+      ({ show, event }) => {
+        acting();
+        showShare = show;
+        show(items);
+        focusFirst(items, event);
+      },
+      { escapeBack: true, reset: resetSteps },
+    );
+    // Study may answer while Share's choices are showing (first-stage.js
+    // replays the event): the new step joins them at once.
+    addToShare = (node) => {
+      items.push(node);
+      if (acts.showing() === "share") showShare?.(items);
+    };
+  }
+
+  return {
+    action: acts.action,
+    place: (key, node) => {
+      if (key !== "print") return acts.place(key, node);
+      // Study's Print is a step like Share image…: opening one puts the other back.
+      steps.push(node);
+      node.onBegin = () => picture.reset();
+      addToShare(node);
+    },
+  };
+}
+
+/** "Or copy one part": a single verse's parts, each copied on its own. */
+function copyParts(view, ch, verse, ref, { touch }) {
+  const parts = verseParts(view, ch, verse);
+  if (parts.length < 2) return null;
+  return () => {
+    const heading = document.createElement("p");
+    heading.className = "lit-panel__subheading";
+    heading.id = "lit-parts-heading";
+    heading.textContent = PARTS_LABEL;
+    const list = document.createElement("div");
+    list.className = "lit-panel__parts";
+    list.setAttribute("role", "group");
+    list.setAttribute("aria-labelledby", heading.id);
+    for (const part of parts) {
+      const partUrl = view.partUrl(ch, part.id);
+      const btn = copyButton(partLabel(part.plain), () => copyRich(withReference(part.rich, ref) + "\n" + partUrl), {
+        level: touch ? "tinted" : "row",
+      });
+      // The visible label is truncated; give assistive tech the full text.
+      btn.setAttribute("aria-label", "Copy “" + part.plain + "”");
+      list.appendChild(btn);
+    }
+    return [heading, list];
+  };
+}
+
 function setSelectionHighlight(view, ch, start, end) {
   if (!supportsHighlight) return;
   const ranges = verseRanges(view, ch, start, end);
   if (ranges.length)
     CSS.highlights.set("lit-verse-select", new Highlight(...ranges));
-}
-
-/** Put a pinned panel at a spot on the screen, kept inside the viewport. */
-function placeOnScreen(panel, left, top) {
-  const maxLeft = window.innerWidth - panel.offsetWidth - PANEL_EDGE;
-  const maxTop = window.innerHeight - panel.offsetHeight - PANEL_EDGE;
-  panel.style.left = Math.max(PANEL_EDGE, Math.min(left, maxLeft)) + "px";
-  panel.style.top = Math.max(PANEL_EDGE, Math.min(top, maxTop)) + "px";
-}
-
-/**
- * Keep a panel where it is on the screen while the page scrolls under it, as
- * a bottom sheet stays. `at` places it instead (the spot a previous menu
- * held).
- */
-function pinToScreen(panel, at = null) {
-  const rect = panel.getBoundingClientRect();
-  panel.classList.add("lit-panel--pinned");
-  placeOnScreen(panel, at ? at.left : rect.left, at ? at.top : rect.top);
-}
-
-/**
- * Let a floating panel be dragged by its header, out of the way of the text
- * it covers. A panel that scrolls with the text is pinned where it is first,
- * so it stays where the reader drops it.
- */
-function makeDraggable(panel, handle, { onStart = null } = {}) {
-  handle.classList.add("lit-panel__header--drag");
-  handle.addEventListener("pointerdown", (e) => {
-    if (e.button !== 0 || e.target.closest("button")) return;
-    e.preventDefault(); // no text selection, no focus change
-    if (onStart) onStart();
-    if (!panel.classList.contains("lit-panel--pinned")) pinToScreen(panel);
-    const x0 = e.clientX;
-    const y0 = e.clientY;
-    const left0 = parseFloat(panel.style.left);
-    const top0 = parseFloat(panel.style.top);
-    try {
-      handle.setPointerCapture(e.pointerId);
-    } catch {
-      /* no live pointer to capture (a synthetic event) */
-    }
-    panel.classList.add("lit-panel--dragging");
-    const move = (ev) => placeOnScreen(panel, left0 + ev.clientX - x0, top0 + ev.clientY - y0);
-    const end = () => {
-      handle.removeEventListener("pointermove", move);
-      handle.removeEventListener("pointerup", end);
-      handle.removeEventListener("pointercancel", end);
-      panel.classList.remove("lit-panel--dragging");
-    };
-    handle.addEventListener("pointermove", move);
-    handle.addEventListener("pointerup", end);
-    handle.addEventListener("pointercancel", end);
-  });
 }
 
 function openVerseMenu(
@@ -709,9 +850,9 @@ function openVerseMenu(
   heading.textContent = ref + " (LIT)";
   const closeBtn = document.createElement("button");
   closeBtn.type = "button";
-  closeBtn.className = "lit-panel__close";
+  closeBtn.className = "kit-icon lit-panel__close";
   closeBtn.setAttribute("aria-label", "Close");
-  closeBtn.textContent = "×";
+  closeBtn.append(iconNode("close"));
   closeBtn.addEventListener("click", closePanel);
   header.append(heading, closeBtn);
   panel.appendChild(header);
@@ -723,82 +864,58 @@ function openVerseMenu(
   hint.textContent = (touch ? "Tap" : "Click") + " another verse number to select a range.";
   panel.appendChild(hint);
 
-  const shareBtn = shareButton(ref, url, () => getVerseText(view, ch, start, end));
-  panel.append(
-    ...actionRows({
-      touch,
-      copies: [
-        [
-          "Copy text",
-          async () => {
-            const text = getVerseText(view, ch, start, end, { rich: true });
-            if (!text) return false;
-            return copyRich(withReference(text, ref) + "\n" + url);
-          },
-        ],
-        ["Copy link", () => copyToClipboard(url)],
-        [
-          "Copy with footnotes",
-          async () => {
-            // The Study Desk reads the notes from the chapter's Chapter View page,
-            // which may still be on its way (see copyRichLater).
-            const scope = view.scope(ch);
-            if (typeof scope?.then === "function") {
-              return copyRichLater(scope.then((s) => (s ? getHandoutText(s, start, end, ref, url) : "")));
-            }
-            const text = scope ? getHandoutText(scope, start, end, ref, url) : "";
-            if (!text) return false;
-            return copyRich(text);
-          },
-        ],
-      ],
-      shareBtn,
-      image: imageStep({
-        content: () => ({
-          text: getVerseText(view, ch, start, end, { numbers: false }),
-          ref,
-          url,
-          shareText: withReference(getVerseText(view, ch, start, end), ref) + "\n" + url,
-        }),
-        onDone: closePanel,
+  // Moved by the reader (dragged, or reopened where it was put): its choices
+  // then grow it in place rather than keeping it clear of the verse.
+  let moved = Boolean(keepAt);
+  const detail = panelActions(panel, {
+    touch,
+    ref,
+    url,
+    copies: {
+      text: async () => {
+        const text = getVerseText(view, ch, start, end, { rich: true });
+        if (!text) return false;
+        return copyRich(withReference(text, ref) + "\n" + url);
+      },
+      link: () => copyToClipboard(url),
+      footnotes: async () => {
+        // The Study Desk reads the notes from the chapter's Chapter View page,
+        // which may still be on its way (see copyRichLater).
+        const scope = view.scope(ch);
+        if (typeof scope?.then === "function") {
+          return copyRichLater(scope.then((s) => (s ? getHandoutText(s, start, end, ref, url) : "")));
+        }
+        const text = scope ? getHandoutText(scope, start, end, ref, url) : "";
+        if (!text) return false;
+        return copyRich(text);
+      },
+    },
+    shareText: () => getVerseText(view, ch, start, end),
+    image: {
+      content: () => ({
+        text: getVerseText(view, ch, start, end, { numbers: false }),
+        ref,
+        url,
+        shareText: withReference(getVerseText(view, ch, start, end), ref) + "\n" + url,
       }),
-    })
-  );
+    },
+    // Parts: only for a single verse. A range already spans blocks by nature,
+    // so offering a part per block would bury the whole-range actions.
+    parts: start === end ? copyParts(view, ch, start, ref, { touch }) : null,
+    trigger: () => (sup.isConnected ? sup.getBoundingClientRect() : null),
+    moved: () => moved,
+  });
 
-  // Parts: only for a single verse. A range already spans blocks by nature, so
-  // offering a part per block would bury the whole-range actions.
-  const parts = start === end ? verseParts(view, ch, start) : [];
-  if (parts.length > 1) {
-    const partsHeading = document.createElement("p");
-    partsHeading.className = "lit-panel__subheading";
-    partsHeading.id = "lit-parts-heading";
-    partsHeading.textContent = "Or copy one part";
-    panel.appendChild(partsHeading);
-
-    const list = document.createElement("div");
-    list.setAttribute("role", "group");
-    list.setAttribute("aria-labelledby", partsHeading.id);
-
-    for (const part of parts) {
-      const partUrl = view.partUrl(ch, part.id);
-      const btn = menuButton(partLabel(part.plain), () =>
-        copyRich(withReference(part.rich, ref) + "\n" + partUrl)
-      );
-      // The visible label is truncated; give assistive tech the full text.
-      btn.setAttribute("aria-label", "Copy “" + part.plain + "”");
-      list.appendChild(btn);
-    }
-    panel.appendChild(list);
-  }
-
-  offerActions(panel, { kind: "verse", view: view.name, start, end, ref, touch, ...view.detail?.(ch) });
+  offerActions(panel, { kind: "verse", view: view.name, start, end, ref, touch, ...view.detail?.(ch), ...detail });
 
   showPanel(sup, panel, {
     preferAbove: true,
     sheet,
     // Only keyboard activations restore focus to the verse number on close —
-    // for pointer taps a focus() could scroll the page back to the verse.
-    restoreFocus,
+    // for pointer taps a focus() could scroll the page back to the verse. A
+    // sheet gives it back either way, without scrolling (lit-panel.js), as
+    // every sheet does.
+    restoreFocus: restoreFocus ?? (sheet ? sup : null),
     onClose: () => {
       if (supportsHighlight) CSS.highlights.delete("lit-verse-select");
     },
@@ -807,7 +924,7 @@ function openVerseMenu(
   if (!sheet) {
     // Extending a range reopens the menu, which stays where it was put.
     if (touch || keepAt) pinToScreen(panel, keepAt);
-    makeDraggable(panel, header);
+    makeDraggable(panel, header, { onStart: () => (moved = true) });
   }
   // After showPanel: its closePanel() of a previous menu would otherwise
   // delete the selection highlight we just set.
@@ -886,9 +1003,11 @@ function initVerseMenu(view) {
   });
 }
 
-/* ── 3. Footnote popovers ─────────────────────────────────────────────── */
+/* ── 3. Footnotes ───────────────────────────────────────────────────── */
 
-function initFootnotePopovers(container) {
+// A footnote letter opens its note in the margin beside its line, or the
+// popover where the window has no margin (margin-footnote.js).
+function initFootnotePopovers(container, chapter = null) {
   container.querySelectorAll(".fn-ref a").forEach((a) => {
     a.setAttribute("aria-haspopup", "dialog");
   });
@@ -903,48 +1022,7 @@ function initFootnotePopovers(container) {
 
     e.preventDefault();
     e.stopPropagation();
-    if (holdPanel()) return; // a note being written keeps the screen (NB-2)
-
-    if (currentPanel() && currentPanel().trigger === a) {
-      closePanel();
-      return;
-    }
-
-    const label = a.textContent.trim();
-
-    // The note's content wrapper is <div class="fn-body"> ([slug].astro —
-    // a div because footnote HTML can contain block elements); "p" is the
-    // pre-2026-07 markup, kept as a fallback.
-    const panel = footnotePanel({ title: "Footnote " + label, body: note.querySelector(".fn-body, p") });
-
-    // Link through to the full footnotes section.
-    const jump = document.createElement("a");
-    jump.className = "lit-panel__jump";
-    jump.href = "#" + noteId;
-    jump.textContent = "See in footnotes ↓";
-    jump.addEventListener("click", (ev) => {
-      ev.preventDefault();
-      // Don't restore focus to the ref — that would scroll back up and
-      // fight the navigation to the footnotes section.
-      if (currentPanel()) currentPanel().restoreFocus = null;
-      closePanel();
-      history.pushState(null, "", "#" + noteId);
-      note.scrollIntoView({ behavior: "smooth", block: "start" });
-      note.setAttribute("tabindex", "-1");
-      note.focus({ preventScroll: true });
-    });
-    panel.appendChild(jump);
-
-    // Let the Study Desk add its Pin button before the panel is placed
-    // (STUDY-DESK.md, pinned footnotes). Only src/scripts/desk/pins.js
-    // listens, and only with the desk switched on, so a reader's popover is
-    // unchanged. `note` is the footnote's list item and `ref` its letter's link.
-    document.dispatchEvent(
-      new CustomEvent("lit:footnote-actions", { detail: { panel, note, ref: a } })
-    );
-
-    showPanel(a, panel, { restoreFocus: a });
-    panel.focus({ preventScroll: true });
+    openFootnote({ a, note, noteId, container, chapter });
   });
 }
 
@@ -998,8 +1076,9 @@ function excludeMarkers(range) {
  * to the verse spans, so a selection running into a heading or the footnotes
  * shares only its scripture; snapped out to whole words; and joined by the
  * same joinPieces rule as the verse menu, so selecting whole verses copies
- * exactly what its Copy text does. In Read View it is also clamped to
- * the first chapter it touches, since one reference names one chapter.
+ * exactly what its Copy does. Where a view holds several chapters (a LIT
+ * pane on /desk) it is also clamped to the first one it touches, since one
+ * reference names one chapter.
  *
  * `startCount` and `endCount` place the two ends within their verses, as the
  * number of characters before each one (see countable). That is how a handout
@@ -1233,61 +1312,57 @@ function openSelectionPanel(view, share, { touch }) {
   header.append(grip, heading);
   panel.appendChild(header);
 
-  // Once a button is pressed the panel finishes on its own ("Copied ✓", or
-  // the share sheet), even though a tap on a phone clears the selection.
+  // Once a button is pressed the panel finishes on its own ("Copied," a
+  // top action's choices, or the share sheet), even though a tap on a phone
+  // clears the selection.
   // Dragging the panel counts as well: a finger on it clears the selection too.
   const acting = () => {
     if (currentPanel()?.el === panel) currentPanel().acting = true;
   };
 
-  const shareBtn = shareButton(ref, url, () => {
-    acting();
-    return share.text;
-  });
-  panel.append(
-    ...actionRows({
-      touch,
-      pointerFocus: false,
-      copies: [
-        [
-          "Copy text",
-          () => {
-            acting();
-            return copyRich(withReference(share.richText, ref) + "\n" + url);
-          },
-        ],
-        [
-          "Copy link",
-          () => {
-            acting();
-            return copyToClipboard(url);
-          },
-        ],
-        [
-          "Copy with footnotes",
-          () => {
-            acting();
-            if (typeof scope?.then === "function") {
-              return copyRichLater(scope.then((s) => (s ? selectionHandout(share, s, ref, url) : "")));
-            }
-            const text = scope ? selectionHandout(share, scope, ref, url) : "";
-            return text ? copyRich(text) : false;
-          },
-        ],
-      ],
-      shareBtn,
-      image: imageStep({
-        content: () => ({
-          text: share.imageText,
-          ref,
-          url,
-          shareText: withReference(share.text, ref) + "\n" + url,
-        }),
-        onStart: acting,
-        onDone: closePanel,
+  // The same actions as the verse menu, under the same names, in the same
+  // order (BS-09). A mouse click never moves focus into the panel
+  // (`pointerFocus: false`); the verse menu stays the keyboard's way in.
+  let moved = false;
+  const detail = panelActions(panel, {
+    touch,
+    ref,
+    url,
+    pointerFocus: false,
+    acting,
+    copies: {
+      text: () => copyRich(withReference(share.richText, ref) + "\n" + url),
+      link: () => copyToClipboard(url),
+      footnotes: () => {
+        if (typeof scope?.then === "function") {
+          return copyRichLater(scope.then((s) => (s ? selectionHandout(share, s, ref, url) : "")));
+        }
+        const text = scope ? selectionHandout(share, scope, ref, url) : "";
+        return text ? copyRich(text) : false;
+      },
+    },
+    shareText: () => share.text,
+    image: {
+      content: () => ({
+        text: share.imageText,
+        ref,
+        url,
+        shareText: withReference(share.text, ref) + "\n" + url,
       }),
-    })
-  );
+      onStart: acting,
+    },
+    // The selected words, read live: once the selection is cleared (Study's
+    // Highlight clears it) the range still says where they are.
+    trigger: () => {
+      try {
+        const r = share.range?.getBoundingClientRect();
+        return r && (r.width || r.height) ? r : share.rect;
+      } catch {
+        return share.rect;
+      }
+    },
+    moved: () => moved,
+  });
 
   offerActions(panel, {
     kind: "selection",
@@ -1298,12 +1373,13 @@ function openSelectionPanel(view, share, { touch }) {
     end: share.end,
     ref,
     range: share.range,
-    // The selected words as Copy text gives them, for the desk's "Print ▸".
+    // The selected words as Copy gives them, for Study's Print.
     text: share.text,
     richText: share.richText,
     touch,
     acting,
     ...view.detail?.(share.chapter),
+    ...detail,
   });
 
   showPanel({ getBoundingClientRect: () => share.rect }, panel, {
@@ -1314,7 +1390,12 @@ function openSelectionPanel(view, share, { touch }) {
     pinned: Boolean(view.container.closest?.("[data-panels-pin]")),
     extra: { kind: "selection" },
   });
-  makeDraggable(panel, header, { onStart: acting });
+  makeDraggable(panel, header, {
+    onStart: () => {
+      moved = true;
+      acting();
+    },
+  });
 }
 
 // Every view whose text a selection may be in. One set of listeners serves
@@ -1492,11 +1573,7 @@ export function attachVerseTools(view) {
 
 // /desk imports this module for its LIT pane, which starts the tools itself.
 const onDesk = !!document.querySelector("[data-desk-page]");
-const container = onDesk ? null : document.querySelector(".chapter-paragraphs");
-if (container) {
-  init(container);
-} else if (!onDesk) {
-  // Read View: the selection bar only (see the header).
-  const reading = document.querySelector("[data-rm-root] .rm-text");
-  if (reading) initSelectionShare(readingView(reading));
-}
+const container = onDesk
+  ? null
+  : (document.querySelector("article.chapter > .chapter-paragraphs") ?? document.querySelector(".chapter-paragraphs"));
+if (container) init(container);

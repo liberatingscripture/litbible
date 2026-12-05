@@ -47,7 +47,7 @@ test("New sheet reads Cancel, in the ordinary white look, while the chooser is o
   const fresh = content.querySelector(".desk-sheet__list-head button");
   const chooser = content.querySelector(".desk-sheet__templates");
 
-  assert.deepEqual(stateOf(fresh), { name: "New sheet", primary: true, ordinary: true, expanded: "false" });
+  assert.deepEqual(stateOf(fresh), { name: "New sheet…", primary: true, ordinary: true, expanded: "false" });
   assert.equal(chooser.hidden, true);
 
   fresh.click();
@@ -59,7 +59,7 @@ test("New sheet reads Cancel, in the ordinary white look, while the chooser is o
   fresh.click();
   await settle();
   assert.equal(chooser.hidden, true);
-  assert.deepEqual(stateOf(fresh), { name: "New sheet", primary: true, ordinary: true, expanded: "false" });
+  assert.deepEqual(stateOf(fresh), { name: "New sheet…", primary: true, ordinary: true, expanded: "false" });
   assert.equal(document.activeElement === fresh, true, "Cancel by the button returns focus to it");
 });
 
@@ -86,7 +86,7 @@ test("Escape shuts the chooser and restores the button", async () => {
   chooser.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
   await settle();
   assert.equal(chooser.hidden, true);
-  assert.deepEqual(stateOf(fresh), { name: "New sheet", primary: true, ordinary: true, expanded: "false" });
+  assert.deepEqual(stateOf(fresh), { name: "New sheet…", primary: true, ordinary: true, expanded: "false" });
 });
 
 test("picking a template shuts the chooser and hands the choice on; the button is restored", async () => {
@@ -100,7 +100,7 @@ test("picking a template shuts the chooser and hands the choice on; the button i
   await settle();
   assert.equal(picked.length, 1, "the host is handed one template");
   assert.equal(chooser.hidden, true);
-  assert.equal(stateOf(fresh).name, "New sheet");
+  assert.equal(stateOf(fresh).name, "New sheet…");
   assert.equal(stateOf(fresh).primary, true);
 });
 
@@ -115,6 +115,6 @@ test("the chooser's own toggle, as the tour and the editor call it, keeps the bu
   assert.equal(stateOf(fresh).primary, false);
   chooser.toggle();
   await settle();
-  assert.equal(stateOf(fresh).name, "New sheet");
+  assert.equal(stateOf(fresh).name, "New sheet…");
   assert.equal(stateOf(fresh).expanded, "false");
 });

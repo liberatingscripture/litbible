@@ -4,8 +4,11 @@
 // Audit 3, LG3-2; BVJ, 2026-11-07, decision 3): a reading page loads only the
 // Notebook's tab and a look at the notebook, and the rest of the desk (the
 // shell and desk.css) only when there is something to draw or the reader
-// reaches for it. Pure, apart from the IndexedDB read, which is handed its
-// factory, so the tests run it against fake-indexeddb.
+// reaches for it. Since the Read page's three panes (BVJ, 2026-11-29) the
+// Notebook is open beside the text wherever the window holds them, so there
+// the shell loads at once; the first stage waits only where the Notebook
+// floats, folded to its tab. Pure, apart from the IndexedDB read, which is
+// handed its factory, so the tests run it against fake-indexeddb.
 
 // The notebook's database, as src/scripts/desk/store.js opens it, and its
 // change channel (CHANNEL in desk-store-core.mjs). Repeated here so the first
@@ -16,22 +19,26 @@ export const CHAPTER_INDEX = "chapter";
 export const CHANNEL = "lit-desk";
 // FOLLOW_FLAG_KEY in desk-bookmarks.mjs: a bookmark this tab follows.
 export const FOLLOW_KEY = "lit-desk-follow";
-// URL parameters the shell acts on as the page loads: a Greek search result
-// (greek-link.js), the tour (tour.js) and a print link from /desk
-// (print-link.js; PRINT_PARAM in desk-print-notes.mjs).
-export const LOAD_PARAMS = ["greek", "desk-tour", "print"];
+// URL parameters the shell acts on as the page loads: the tour (tour.js) and
+// a print link from /desk (print-link.js; PRINT_PARAM in desk-print-notes.mjs).
+// A Greek word's `greek` is /desk's, not a reading page's (desk-page.js).
+export const LOAD_PARAMS = ["desk-tour", "print"];
 
 /** How long the look at the notebook may take before the shell is loaded anyway. */
 export const PEEK_TIMEOUT_MS = 3000;
 
 /**
  * Why the shell loads at once, or null when the first stage can wait.
- * @param {{ start: { open: boolean, minimized: boolean },
- *   session: (key: string) => string | null, params: URLSearchParams }} page
- *   `start` is startState's answer (src/lib/desk-start.mjs)
+ * @param {{ panes: boolean, session: (key: string) => string | null,
+ *   params: URLSearchParams }} page `panes`: the page opens with the
+ *   Notebook beside the text, the Read page's right pane
+ *   (html[data-desk-panes], which Layout.astro's pre-paint script stamps;
+ *   BVJ, 2026-11-29), which only the shell draws. Where the window can't
+ *   hold the panes the Notebook floats folded to its tab, which this stage
+ *   draws, and waits.
  */
-export function loadAtOnce({ start, session, params }) {
-  if (start.open && !start.minimized) return "expanded";
+export function loadAtOnce({ panes, session, params }) {
+  if (panes) return "panes";
   if (session(FOLLOW_KEY) != null) return "following";
   const p = LOAD_PARAMS.find((name) => params.has(name));
   return p ? `param:${p}` : null;
@@ -39,15 +46,12 @@ export function loadAtOnce({ start, session, params }) {
 
 /**
  * The key range of the records drawn on this page, by the store's `chapter`
- * index ([bookKey, chapter]): one chapter in Chapter View, a whole book in
- * Read View. `IDBKeyRange` is passed in (the browser's or fake-indexeddb's).
+ * index ([bookKey, chapter]): the page's one chapter. `IDBKeyRange` is passed
+ * in (the browser's or fake-indexeddb's).
  */
 export function drawnRange(where, KeyRange) {
-  if (!where?.bookKey) return null;
-  if (Number.isInteger(where.chapter)) return KeyRange.only([where.bookKey, where.chapter]);
-  // Every [bookKey, n]: an array sorts above every number, so [bookKey, []]
-  // closes the range after the book's last chapter.
-  return KeyRange.bound([where.bookKey], [where.bookKey, []]);
+  if (!where?.bookKey || !Number.isInteger(where.chapter)) return null;
+  return KeyRange.only([where.bookKey, where.chapter]);
 }
 
 /**
@@ -59,10 +63,11 @@ export function drawnRange(where, KeyRange) {
  * So creation is aborted, which leaves nothing behind.
  *
  * @param {{ idb: IDBFactory, KeyRange: typeof IDBKeyRange,
- *   where: { bookKey: string, chapter?: number } | null, timeout?: number }} options
+ *   where: { bookKey: string, chapter: number } | null, timeout?: number }} options
  */
 export function peekNotebook({ idb, KeyRange, where, timeout = PEEK_TIMEOUT_MS }) {
-  if (!where) return Promise.resolve(false);
+  const range = drawnRange(where, KeyRange);
+  if (!range) return Promise.resolve(false);
   return new Promise((resolve) => {
     let done = false;
     const finish = (answer, db = null) => {
@@ -98,94 +103,9 @@ export function peekNotebook({ idb, KeyRange, where, timeout = PEEK_TIMEOUT_MS }
           .transaction(RECORDS, "readonly")
           .objectStore(RECORDS)
           .index(CHAPTER_INDEX)
-          .count(drawnRange(where, KeyRange));
+          .count(range);
         req.onsuccess = () => finish(req.result > 0, db);
         req.onerror = () => finish(null, db);
-      } catch (_) {
-        finish(null, db);
-      }
-    };
-  });
-}
-
-// The notebook's `meta` store and the key the backup code writes (META,
-// `lastExport`, in desk/store.js and desk/backup-file.js), repeated for the
-// reminder's look below; test/desk-reminder.test.js holds them equal.
-export const META_STORE = "meta";
-export const LAST_EXPORT_META = "lastExport";
-
-// Where the reader keeps the notebook, and the answer that asks for the
-// reminder (HOME_KEY and wantsReminder in desk-reminder.mjs), repeated so
-// stage one can tell without loading the reminder's code; the same test holds
-// them equal.
-export const REMIND_HOME_KEY = "lit-desk-home";
-export const REMIND_HOME = "browser-remind";
-
-/**
- * What the backup reminder needs from the notebook, read without the shell
- * (E113): when it was last backed up, and whether it holds a live record (a
- * trash record is not one) that is `staleDays` or more old. Resolves
- * `{ lastExport, hasRecords, oldest }`, or null when it can't tell, or when
- * the browser has kept no notebook. `oldest` is the `created` time of the
- * first live record found at least that old (all the rule needs, not the very
- * oldest); with a backup on record, any live record will do, so the scan
- * stops at the first, and the backup's own date is read from `meta` alone.
- * Read-only, and never creates the database (see peekNotebook).
- *
- * @param {{ idb: IDBFactory, now: Date, staleDays?: number, timeout?: number }} options
- */
-export function peekReminder({ idb, now, staleDays = 7, timeout = PEEK_TIMEOUT_MS }) {
-  return new Promise((resolve) => {
-    let done = false;
-    const finish = (answer, db = null) => {
-      try { db?.close(); } catch (_) {}
-      if (done) return;
-      done = true;
-      clearTimeout(timer);
-      resolve(answer);
-    };
-    const timer = setTimeout(() => finish(null), timeout);
-    let open;
-    try {
-      open = idb.open(DB_NAME);
-    } catch (_) {
-      finish(null);
-      return;
-    }
-    open.onupgradeneeded = () => open.transaction.abort();
-    open.onerror = (e) => {
-      e?.preventDefault?.();
-      finish(null);
-    };
-    open.onsuccess = () => {
-      const db = open.result;
-      if (done) return finish(null, db);
-      try {
-        if (!db.objectStoreNames.contains(RECORDS) || !db.objectStoreNames.contains(META_STORE)) return finish(null, db);
-        const tx = db.transaction([META_STORE, RECORDS], "readonly");
-        const metaReq = tx.objectStore(META_STORE).get(LAST_EXPORT_META);
-        metaReq.onerror = () => finish(null, db);
-        metaReq.onsuccess = () => {
-          const stored = metaReq.result;
-          const iso = typeof stored === "string" ? stored : stored && typeof stored.at === "string" ? stored.at : null;
-          const lastExport = iso && Number.isFinite(Date.parse(iso)) ? iso : null;
-          const cutoff = now.getTime() - staleDays * 86_400_000;
-          // A backup newer than the cutoff means nothing is due; no scan.
-          if (lastExport && Date.parse(lastExport) > cutoff) return finish({ lastExport, hasRecords: false, oldest: null }, db);
-          const cursorReq = tx.objectStore(RECORDS).openCursor();
-          cursorReq.onerror = () => finish(null, db);
-          cursorReq.onsuccess = () => {
-            const cursor = cursorReq.result;
-            if (!cursor) return finish({ lastExport, hasRecords: false, oldest: null }, db);
-            const r = cursor.value;
-            if (r && r.kind !== "trash") {
-              const made = Date.parse(r.created ?? "");
-              if (lastExport) return finish({ lastExport, hasRecords: true, oldest: null }, db);
-              if (Number.isFinite(made) && made <= cutoff) return finish({ lastExport, hasRecords: true, oldest: r.created }, db);
-            }
-            cursor.continue();
-          };
-        };
       } catch (_) {
         finish(null, db);
       }
@@ -238,7 +158,7 @@ export function loadStageTwo(importer, { handOver = null, stand }) {
         return api ?? null;
       },
       (err) => {
-        console.error("Study Desk: the notebook didn't load", err);
+        console.error("Study: the notebook didn't load", err);
         stand();
         return null;
       },

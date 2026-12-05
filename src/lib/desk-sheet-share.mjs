@@ -20,7 +20,7 @@
 //
 // A participant share may also say `answerKey: true` (E122; BVJ, 2026-11-12):
 // the sharer chose "Include the answer key", so the page that opens the share
-// shows the key as the participant's version's last page. It is a display
+// shows the key as the participant's copy's last page. It is a display
 // instruction, never data: the key is still built from the passages' blanks,
 // whose words every share carries (a blank *is* its words, and they are the
 // LIT's own text, so no share could keep them back). It is never part of a
@@ -151,10 +151,10 @@ async function inflate(bytes, limit) {
 export const SHARE_ERRORS = Object.freeze({
   damaged: "This link or file is damaged, perhaps cut short when it was sent. Ask for it again.",
   "too-large": "This link or file holds more than a sheet can, so it wasn’t opened.",
-  "not-a-sheet": "This link or file doesn’t hold a sheet from the Study Desk.",
+  "not-a-sheet": "This link or file doesn’t hold a sheet from Study.",
   newer: "This sheet was shared from a newer version of the LIT. Reload the page to try again.",
   invalid: "This sheet couldn’t be read. Ask for it again.",
-  "no-data": "This file doesn’t hold a shared sheet. A shared sheet’s file is a sheet file (.md), one saved with “Export a sheet file (.md).”",
+  "no-data": "This file doesn’t hold a shared sheet. A shared sheet’s file is a sheet file (.md), one saved with “Export sheet file (.md).”",
 });
 
 export class ShareError extends Error {
@@ -339,7 +339,7 @@ export async function shareFile(sheet, opts = {}) {
   const head = [`# ${markdownLine(shared.title.trim()) || "Untitled sheet"}`];
   if (shared.subtitle.trim()) head.push(markdownLine(shared.subtitle.trim()));
   const how =
-    "A sheet from the Study Desk on litbible.net. To open it, go to https://litbible.net/sheets/ on a computer and choose “Import a sheet file.” The passages are read from the LIT when it is opened, so they are named here, not quoted.";
+    "A sheet made in Study on litbible.net. To open it, go to https://litbible.net/study/?sheets on a computer and choose “Import sheet file.” The passages are read from the LIT when it is opened, so they are named here, not quoted.";
   return [...head, "", how, "", ...describeModules(shared.modules).flatMap((b) => [b, ""]), `<!-- lit-sheet ${fragment} -->`, ""].join("\n");
 }
 

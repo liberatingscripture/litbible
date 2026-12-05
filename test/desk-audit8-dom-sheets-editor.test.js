@@ -229,7 +229,7 @@ test("a save the upgraded notebook refused says to reload, and the words typed s
   const editable = card(part).querySelector(".desk-rich");
   type(editable, "<p>Words not yet saved</p>");
   await quietly(() => until(() => el.querySelector(".desk-sheet__saved")?.textContent.startsWith("Not saved"), 3000, "the failed save"));
-  assert.match(el.querySelector(".desk-sheet__saved").textContent, /newer Study Desk opened in another tab.*reload this page/);
+  assert.match(el.querySelector(".desk-sheet__saved").textContent, /newer version of Study opened in another tab.*reload this page/);
   assert.match(card(part).querySelector(".desk-rich").textContent, /Words not yet saved/);
 });
 
@@ -271,36 +271,60 @@ test("a destroyed editor lets go: another tab's change draws nothing", async () 
   assert.equal(shown.textContent, "one", "the old editor didn't redraw");
 });
 
-test("example mode changes the sheet on screen and writes nothing; endExample shows the stored sheet again", async () => {
-  const one = makeModule("text", { html: "<p>one</p>" });
-  const { sheet, el } = await editorOn([one]);
-  const stored = JSON.stringify(await here.get(sheet.id));
-  editor.setExample(true);
+/** Types `words` into the sheet's title, as a reader does, and leaves it. */
+function retitle(el, words) {
   const title = el.querySelector(".desk-sheet__title");
   title.focus();
-  title.value = "Tour title";
+  title.value = words;
   title.dispatchEvent(new Event("input", { bubbles: true }));
   title.blur();
+}
+
+const sheetCount = async () => (await here.all()).filter((r) => r.kind === "sheet").length;
+
+test("the Sheets tour's example mode changes its new sheet in memory and never writes it (E63, Phase 13)", async () => {
+  const before = await sheetCount();
+  let shown = null;
+  editor = createSheetEditor({ store: here, ctx, idSuffix: "t", getSheet: () => shown, setSheet: (id) => { shown = id; }, askFirst: false });
+  document.body.replaceChildren(editor.el);
+  editor.setExample(true);
+  editor.startFrom("bible-study");
+  await until(() => editor.el.querySelector(".desk-sheet__title"), 3000, "the new sheet");
+  assert.equal(editor.unwritten(), true, "a new sheet, not yet written");
+  retitle(editor.el, "Tour title");
   await settle(700);
-  assert.equal(JSON.stringify(await here.get(sheet.id)), stored, "nothing written");
-  editor.endExample();
-  const back = await (async () => {
-    const end = Date.now() + 3000;
-    while (Date.now() < end) {
-      const t = editor.el.querySelector(".desk-sheet__title");
-      if (t && t !== title) return t;
-      await settle(10);
-    }
-    return null;
-  })();
-  assert.equal(back?.value, "Study", "the stored title is back");
+  assert.equal(editor.el.querySelector(".desk-sheet__title").value, "Tour title", "the change shows");
+  assert.equal(editor.sheet().title, "Tour title", "and is the sheet's, in memory");
+  assert.equal(editor.unwritten(), true, "still never written");
+  assert.equal(await sheetCount(), before, "nothing written");
+});
+
+test("a sheet the reader opens during the tour is theirs, and saves as usual", async () => {
+  const one = makeModule("text", { html: "<p>one</p>" });
+  const { sheet, el } = await editorOn([one]);
+  editor.setExample(true);
+  assert.equal(editor.unwritten(), false);
+  retitle(el, "Kept title");
+  await until(async () => (await here.get(sheet.id))?.title === "Kept title", 3000, "the title, saved");
+});
+
+test("choosePart chooses a part as a press does, and null chooses none (the Sheets tour's parts step)", async () => {
+  const one = makeModule("text", { html: "<p>one</p>" });
+  const two = makeModule("question", { html: "<p>two?</p>" });
+  const { card } = await editorOn([one, two]);
+  assert.equal(editor.choosePart(two.id), true);
+  assert.equal(card(two).hasAttribute("data-chosen"), true);
+  assert.equal(card(one).hasAttribute("data-chosen"), false);
+  assert.equal(editor.choosePart(null), true);
+  assert.equal(card(two).hasAttribute("data-chosen"), false);
+  assert.equal(editor.choosePart("no-such-part"), false);
 });
 
 test("show() puts a sheet in an editor already open on its list, and the host hears which (E117)", async () => {
   let shown = null;
   editor = createSheetEditor({ store: here, ctx, idSuffix: "t", getSheet: () => shown, setSheet: (id) => { shown = id; }, askFirst: false });
   document.body.replaceChildren(editor.el);
-  await until(() => !editor.el.querySelector(".desk-sheet__title") && editor.el.textContent.includes("My sheets"), 3000, "the list");
+  await until(() => !editor.el.querySelector(".desk-sheet__title") && editor.el.querySelector(".desk-sheet__list-title")?.textContent === "Sheets", 3000, "the list");
   const made = createSheet({ title: "Search: groaning", modules: [] }, opCtx());
   await here.save(made);
   editor.show(made.id);

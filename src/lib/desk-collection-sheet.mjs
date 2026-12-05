@@ -4,14 +4,14 @@
 // "Collections and sheets", and step 7 of its order of work): a collection's
 // members turned into the parts to add to a sheet, a new one (the "New sheet"
 // row of the collection's "Add to sheet…") or one the reader has ("Add to
-// sheet…", and the Collection choice in "+ From my notes…"). Pure: no DOM, no store, no fetch, no clock; the only
+// sheet…", and the Collection choice in "From my notes…"). Pure: no DOM, no store, no fetch, no clock; the only
 // randomness is makeModule's ids. The caller reads the chapters first
 // (`collectionChapters` lists them, as add-forms.js reads a highlight's before
-// "+ From my notes…" adds it) and hands them in, then runs
+// "From my notes…" adds it) and hands them in, then runs
 // `collectionSheetParts` again inside its change over the sheet as saved, as
 // add-forms.js runs `notAlreadyOn` and `fitModules` there (PC8B-1), so a part
 // another tab added meanwhile isn't added twice. Where the block goes is the
-// caller's (the end, or after the part last worked in, as "+ From my notes…"
+// caller's (the end, or after the part last worked in, as "From my notes…"
 // puts its parts); for a new sheet, hand the parts to createSheet as its
 // `modules`, so the sheet doesn't open with Blank canvas's empty text part.
 //
@@ -108,7 +108,7 @@ import { COLORS } from "./desk-records.mjs";
 import { collectionRows } from "./desk-collections.mjs";
 import { labelMap, shownLabels } from "./desk-labels.mjs";
 import { SHEET_LIMITS, sanitizeSheetHtml } from "./desk-sheet-format.mjs";
-import { noteHtml, partsFor } from "./desk-sheet-from-notes.mjs";
+import { partsFor, textOnSheet } from "./desk-sheet-from-notes.mjs";
 import { passageFromRecord, passageFromVerses, passageReference } from "./desk-sheet-passages.mjs";
 import { readingPart } from "./desk-sheet-templates.mjs";
 import { makeModule } from "./desk-sheets.mjs";
@@ -129,16 +129,20 @@ const rangeKey = (p) => `${p.bookKey} ${p.chapter} ${p.verse} ${isInt(p.endVerse
 /**
  * The chapters a collection's parts need read first, each once, in Bible
  * order: those of its passages, bookmarks and highlights (rule bookmarks
- * included). A note's part doesn't need its chapter.
+ * included). A note's part doesn't need its chapter. `only` is
+ * `collectionSheetParts`'s: the rows chosen, by key.
  *
  * @param {object} collection a record of kind "collection"
  * @param {object[]} records the notebook's records
+ * @param {{ only?: Iterable<string> | null }} [opts]
  * @returns {{ bookKey: string, chapter: number }[]}
  */
-export function collectionChapters(collection, records) {
+export function collectionChapters(collection, records, { only = null } = {}) {
   const seen = new Set();
   const out = [];
+  const keep = only ? new Set(only) : null;
   for (const row of collectionRows(collection, records ?? [], { order: "bible" }).rows) {
+    if (keep && !keep.has(row.key)) continue;
     const x = row.type === "passage" ? row.member : row.type === "record" && (row.record.kind === "bookmark" || row.record.kind === "highlight") ? row.record : null;
     if (!onVerse(x)) continue;
     const key = chapterKey(x.bookKey, x.chapter);
@@ -156,9 +160,8 @@ function listOf(words) {
 }
 
 /**
- * The line a bookmark's text part holds (decision 8): its name and its labels,
- * whichever it has. "Bookmark “Hope,” labeled Advent", "Bookmark “Hope”",
- * "Bookmark labeled Advent and Lent", or "" when it has neither. `labels` is
+ * The line a bookmark's text part holds (decision 8): its labels, when it has
+ * any. "Bookmark labeled Advent and Lent", or "" when it has none. `labels` is
  * labelMap's Map, or the records to make one from.
  *
  * @param {object} bookmark
@@ -166,14 +169,9 @@ function listOf(words) {
  * @returns {string}
  */
 export function bookmarkWords(bookmark, labels) {
-  const name = oneLine(bookmark?.label);
   const names = shownLabels(bookmark, labels ?? []).map((l) => oneLine(l.name)).filter(Boolean);
   const labeled = names.length ? `labeled ${listOf(names)}` : "";
-  if (!name) return labeled ? `Bookmark ${labeled}` : "";
-  if (!labeled) return `Bookmark “${name}”`;
-  // The comma goes inside the closing quote, unless the name ends in a mark of its own.
-  const lead = /[!?…]$/.test(name) ? name : `${name.replace(/[.,;:]$/, "")},`;
-  return `Bookmark “${lead}” ${labeled}`;
+  return labeled ? `Bookmark ${labeled}` : "";
 }
 
 /** The line a highlight's text part holds (decision 8): "Highlighted yellow", or "Highlighted" for a color the format doesn't know. */
@@ -251,7 +249,8 @@ function lookup(chapters) {
   return () => null;
 }
 
-function jsonBytes(value) {
+/** A value's size as JSON, in bytes, as a sheet's limit counts it (Infinity for one that can't be written). */
+export function jsonBytes(value) {
   try {
     return new TextEncoder().encode(JSON.stringify(value)).length;
   } catch {
@@ -259,8 +258,11 @@ function jsonBytes(value) {
   }
 }
 
-/** Room left for the sheet's own fields to change as it is written (its title, `modified`, `client`). */
-const SIZE_MARGIN = 2048;
+/**
+ * Room left for the sheet's own fields to change as it is written (its
+ * title, `modified`, `client`). desk-sheet-from-sheet.mjs fits by it too.
+ */
+export const SIZE_MARGIN = 2048;
 
 /**
  * The parts a collection becomes on a sheet, in the collection page's order,
@@ -269,18 +271,22 @@ const SIZE_MARGIN = 2048;
  * `chapters` gives a chapter's anchor text, from `collectionChapters`' list,
  * as a function of (bookKey, chapter) or a Map keyed by `chapterKey`, null
  * where it couldn't be read (the passage is then made without its comparison
- * copy, as "+ From my notes…" makes one). `lines` is a question's lines to
- * write on; `order` overrides the collection's own.
+ * copy, as "From my notes…" makes one). `lines` is a question's lines to
+ * write on; `order` overrides the collection's own. `only` (row keys, as
+ * `collectionRows` gives them) keeps those rows alone, in the same order: the
+ * rows chosen in a collection's tab beside a sheet (Featherboa's ST-45).
  *
  * @param {object} collection a record of kind "collection"
  * @param {object[]} records the notebook's records
  * @param {{ modules: object[] } | null} sheet
- * @param {{ chapters?: Function | Map<string, object> | null, contentVersion?: string | null, lines?: number, order?: string }} [opts]
+ * @param {{ chapters?: Function | Map<string, object> | null, contentVersion?: string | null, lines?: number, order?: string, only?: Iterable<string> | null }} [opts]
  * @returns {{ parts: object[], added: number, alreadyOn: number, leftOut: number, skippedSheets: { id: string, title: string }[], limit: null | "parts" | "size" }}
  */
-export function collectionSheetParts(collection, records, sheet, { chapters = null, contentVersion = null, lines = 3, order } = {}) {
+export function collectionSheetParts(collection, records, sheet, { chapters = null, contentVersion = null, lines = 3, order, only = null } = {}) {
   const list = Array.isArray(records) ? records : [];
-  const { rows } = collectionRows(collection, list, { order });
+  const keep = only ? new Set(only) : null;
+  const { rows: every } = collectionRows(collection, list, { order });
+  const rows = keep ? every.filter((row) => keep.has(row.key)) : every;
   const labels = labelMap(list.filter((r) => r?.kind !== "trash"));
   const chapterOf = lookup(chapters);
   const modules = Array.isArray(sheet?.modules) ? sheet.modules : [];
@@ -356,7 +362,7 @@ export function collectionSheetParts(collection, records, sheet, { chapters = nu
 
     if (r.kind === "note" || r.kind === "footnotePin") {
       if (r.kind === "footnotePin" && typeof r.footnote !== "string") continue;
-      if (held.texts.has(noteHtml(r))) {
+      if (textOnSheet(held.texts, r)) {
         statuses.push({ on: true });
         continue;
       }

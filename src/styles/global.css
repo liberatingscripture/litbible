@@ -1,22 +1,15 @@
-/* Self-hosted fonts (via @fontsource) — Latin subset only (site is English).
+/* Self-hosted fonts (via @fontsource). faces.css declares Featherboa's faces,
+   Fraunces and Source Sans 3 (SITE-FEATHERBOA.md, "Type"); Atkinson
+   Hyperlegible Next, the face for controls, and OpenDyslexic follow here.
    Greek and Hebrew letters come from greek-hebrew-fonts.css, imported after
-   these, which adds them under the same family names. */
-@import "@fontsource/inter/latin-400.css";
-@import "@fontsource/inter/latin-500.css";
-@import "@fontsource/inter/latin-600.css";
-@import "@fontsource/inter/latin-700.css";
-@import "@fontsource/crimson-text/latin-400.css";
-@import "@fontsource/crimson-text/latin-400-italic.css";
-@import "@fontsource/crimson-text/latin-600.css";
-@import "@fontsource/crimson-text/latin-700.css";
-@import "@fontsource/fraunces/latin-400.css";
-@import "@fontsource/fraunces/latin-500.css";
-/* Reader-selectable accessibility fonts. Both are declared here but only
-   downloaded by the browser when the matching html[data-font] rule at the
-   bottom of this file applies, so a default page load fetches neither.
-   Atkinson Hyperlegible Next is variable: one file per style covers
-   weights 200-800, so no weight is synthesized and no per-weight import
-   list has to be kept in sync with the site's usage. */
+   these, which adds them under the same family names. The stacks are
+   tokens (tokens.css). */
+@import "./faces.css";
+/* Atkinson Hyperlegible Next is variable: one file per style covers weights
+   200-800, so no weight is synthesized and no per-weight import list has to
+   be kept in sync with the site's usage. OpenDyslexic is downloaded only
+   when the matching html[data-font] rule below applies, so a default page
+   load fetches it never. */
 @import "@fontsource/opendyslexic/latin.css";
 @import "@fontsource/opendyslexic/latin-italic.css";
 @import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
@@ -25,134 +18,51 @@
    file's header. */
 @import "./greek-hebrew-fonts.css";
 
-/* Bracket-marker glyph patch (⟦ U+27E6 / ⟧ U+27E7). These wrap the six
-   disputed-passage spans in scripture paragraphs (see "Bracketed passages"
-   in CLAUDE.md) and render inline with body text, but the Latin-only
-   subsets above don't include them — every text font here was built without
-   Mathematical Symbols-A coverage. unicode-range scopes each patch to just
-   these two codepoints under the SAME font-family name as the real face, so
-   the browser only fetches bracket-markers.otf on the six pages that
-   actually contain one, and uses it only for these two characters — every
-   other glyph still comes from the real font. Scoped to the three families
-   that can render scripture body text: Inter (default), and the two
-   reader-selectable accessibility fonts (OpenDyslexic, Atkinson Hyperlegible
-   Next Variable, which override body text everywhere via the html[data-font]
-   rules below). Regenerate the source file with `npm run build:bracket-font`
-   if the source glyphs ever change; see that script for why Noto Sans Math.
-
-   font-display is `block` here, NOT the `swap` the @fontsource faces above
-   use, and the difference is deliberate. `swap` is right for body text, where
-   showing the fallback immediately beats showing nothing. It is wrong for
-   these two: the fallback IS the failure mode this patch exists to prevent
-   (a system-font bracket, or a missing-glyph box), so swapping would flash
-   exactly the wrong glyph before correcting itself. The file is 1.7KB and
-   same-origin, so the block period is imperceptible. */
-@font-face {
-  font-family: "Inter";
-  src: url("/fonts/bracket-markers.otf") format("opentype");
-  font-display: block;
-  unicode-range: U+27E6-27E7;
-}
-@font-face {
-  font-family: "OpenDyslexic";
-  src: url("/fonts/bracket-markers.otf") format("opentype");
-  font-display: block;
-  unicode-range: U+27E6-27E7;
-}
-/* Atkinson's face is variable, declared 200 800, and a browser joins faces of
-   one family only when weight and style match exactly. Without the same range
-   here, this patch formed a set of its own that body text never reached, and
-   the brackets drew from a system font (Cambria Math on Windows) until
-   2026-10. See greek-hebrew-fonts.css, rule 4. */
-@font-face {
-  font-family: "Atkinson Hyperlegible Next Variable";
-  src: url("/fonts/bracket-markers.otf") format("opentype");
-  font-display: block;
-  font-weight: 200 800;
-  unicode-range: U+27E6-27E7;
-}
-
-/* =========================================================
-   Metric-matched fallback fonts (to minimize CLS from font swap)
-   These render during the brief window before the real font loads
-   so layout stays stable when the webfont replaces them.
-   Metrics are tuned so each fallback paints at visually matching
-   x-height / cap-height / line height to its target font.
-   ========================================================= */
-@font-face {
-  font-family: "Inter Fallback";
-  src: local("Arial");
-  size-adjust: 107.40%;
-  ascent-override: 90%;
-  descent-override: 22.43%;
-  line-gap-override: 0%;
-}
-@font-face {
-  font-family: "Crimson Fallback";
-  src: local("Georgia");
-  size-adjust: 104.72%;
-  ascent-override: 92.18%;
-  descent-override: 23.23%;
-  line-gap-override: 8.73%;
-}
-@font-face {
-  font-family: "Fraunces Fallback";
-  src: local("Georgia");
-  size-adjust: 112%;
-  ascent-override: 87.5%;
-  descent-override: 22.3%;
-  line-gap-override: 0%;
-}
-
 /* =========================================================
    Global styles — Liberation and Inclusion Translation (LIT)
-   Solid colors limited to:
-   #E1DFD9, #FFFFFF, #209D50, #1D231C, #000000
-   Shadows/overlays may use rgba(0,0,0,alpha) only.
+   Colors, sizes, space, corners, shadows, and speeds are tokens
+   (tokens.css, imported first). The names below are the site's older
+   ones, kept so the stylesheets that read them follow the tokens; new code
+   reads the tokens.
    ========================================================= */
 
-/* ---------- Brand tokens (ONLY solids) ---------- */
+/* ---------- The older names, pointed at the tokens ---------- */
 :root {
-  --cream: #E1DFD9;
+  /* Fixed colors, the same in both themes: --ink is ink on any surface that
+     doesn't change with the theme (a label on LIT Green, a pinned ring);
+     --green is LIT Green as a surface, which Featherboa retires page by
+     page (it marks, never sits behind small text); --green-deep is the
+     filled button's green, white words on it in both themes until the
+     kit's filled button (Phase 2) takes the night green with dark words. */
   --white: #FFFFFF;
-  --green: #209D50;
-  /* Green as a TEXT color: #209D50 is only ~2.7:1 against cream and ~3.0:1
-     against white (WCAG AA needs 4.5:1 for normal text). Use --green-text
-     wherever green colors text on a light background; keep --green for large
-     surfaces, buttons with large/bold labels, and graphics. On dark (ink)
-     backgrounds plain --green passes and stays. */
-  --green-text: #0F6B33;
-  /* Foreground paired with a --green-text FILL (the site's standard hover):
-     white on the deep-green light fill, dark ink on the light-green dark fill.
-     Same pairing the pills encode locally as --rm-accent-fg / --rvp-accent-fg.
-     Flip it in BOTH dark blocks below alongside --green-text. */
-  --on-green-fill: #ffffff;
-  /* Deep Green: the solid-button/CTA green. White text on it is 6.6:1 (passes
-     AA at any size). Unlike --green-text (a text token that FLIPS to a light
-     green in dark mode), this is THEME-INVARIANT — do NOT redefine it in the
-     dark blocks below, or white-on-green buttons would break in dark mode.
-     Pairs with --green (LIT Green) surfaces as an intentional two-tone. */
-  --green-deep: #0F6B33;
-  --ink: #1D231C;
-  --ink-rgb: 29, 35, 28;
-  --surface-rgb: 250, 250, 248;
   --black: #000000;
+  --ink: var(--brand-ink);
+  --green: var(--brand-lit-green);
+  --green-deep: var(--brand-deep-green);
 
-  /* Semantic usage */
-  --page-bg: var(--cream); /* DEFAULT */
-  --surface: var(--cream);
-  --text: var(--ink);
-  --text-strong: var(--black);
-  --link: var(--green-text);
-  /* Raised surfaces use a near-white (not pure #FFFFFF): softer against cream and
-     consistent with the app's reading surface. --white stays pure for text/graphics. */
-  --border: #FAFAF8;
-  --surface-raised: #FAFAF8;
-  --surface-input: #FAFAF8;
-  /* A text field's border (BA144). 0.58 of ink is 3.1:1 on cream and 4.0:1 on
-     the raised surface; 3:1 is WCAG's bar for a control's boundary. It is
-     resolved on :root, so the dark blocks' --ink-rgb flips it (5.8:1 or more
-     on the dark surfaces) with no copy of its own. */
+  /* Themed. --ink-rgb is the text color's channels: rgba(var(--ink-rgb), a)
+     is the text color at a strength, by day and by night. */
+  --ink-rgb: var(--color-text-rgb);
+  --surface-rgb: var(--color-page-rgb);
+  --page-bg: var(--color-page);
+  --text: var(--color-text);
+  --text-strong: var(--color-text);
+  --link: var(--color-press);
+  --green-text: var(--color-press);
+  --on-green-fill: var(--color-on-press);
+
+  /* One field ("Surfaces"): what was cream and what was raised on it are
+     both the page now, so a card is set apart by space, then a hairline,
+     then a tint. A field's fill is the page, edged by --field-border. */
+  --surface: var(--color-page);
+  --surface-raised: var(--color-page);
+  --surface-input: var(--color-page);
+  --border: var(--color-hairline);
+
+  /* A text field's border (BA144). 0.58 of the text color is 4.0:1 on the
+     page by day and 5.9:1 by night; 3:1 is WCAG's bar for a control's
+     boundary. It resolves on :root, so a local --ink-rgb pin doesn't
+     reach it. */
   --field-border: rgba(var(--ink-rgb), 0.58);
 
   /* The Liberating Scripture Collective dove mark (components/LscMark.astro).
@@ -163,52 +73,33 @@
   --lsc-mark-disc: #1D231C;
   --lsc-mark-bird: #FAFAF8;
 
-  /* Keyboard focus ring. A focus indicator needs 3:1 against the surface it is
-     drawn on, and LIT Green is only 2.63:1 on cream and 3.35:1 on #FAFAF8, so
-     rings use the darker text green (4.97:1 on cream, 6.62:1 on white; the dark
-     blocks' #3abf6a is ~7:1 on the dark page). Every green ring in src/ reads
-     this token; the deliberate --text rings (font tray) do not.
-     The outline is drawn OUTSIDE the element, on its parent's surface, so a
-     surface that is a fixed colour in both themes (LIT Green, ink, Deep Green,
-     the black menu overlay) pins its own value, the same way the dove mark
-     pins its disc/bird pair. See CLAUDE.md for the table of pins. */
-  --focus-ring: var(--green-text);
-
-  /* CTA */
-  --cta-bg: var(--ink);
-  --cta-text: var(--green);
-
   /* Layout system */
-  --gutter: clamp(1.25rem, 4vw, 2.5rem); /* keep content off screen edges */
+  /* Keeps content off the screen's edges: a phone's 24 at each side (SZ-18;
+     SITE-FEATHERBOA.md, the table under "Three columns"), growing with the
+     window from 600px. */
+  --gutter: clamp(var(--space-5), 4vw, 2.5rem);
   --content-max: 1200px;                 /* default readable width */
   --container-max: 1400px;               /* wider container when needed */
-
-  /* Stand-in for the ch unit, as an em fraction of the body font's "0" advance.
-     Every text column here used to be sized in `ch`, which reads well but is
-     resolved against WHICHEVER FONT IS CURRENTLY PAINTING. So a column was one
-     width under the fallback face and another once the webfont arrived, resizing
-     and (being margin-auto) re-centring the whole text block mid-load: 0.25 CLS
-     on every scripture page, the site's worst Core Web Vital. This token is
-     driven by data-font instead, which Layout.astro stamps BEFORE first paint,
-     so the width is settled from the first frame and no font swap can move it.
-     Values are each family's measured "0" advance, so every column keeps exactly
-     the width its old `Nch` gave it. Body (sans) figures only: a column set in
-     Crimson would need its own, that face's "0" being 0.504em. */
-  --ch: 0.63086em; /* Inter */
 
   /* The width of the pages around the reading surfaces: /read, /search,
      About, courses and the commitments page. Long-form reading has its own
      measure, --reading-width, below. Call sites keep a `, 72ch` fallback so
-     each rule still reads on its own. */
+     each rule still reads on its own. --ch is per face (tokens.css). */
   --content-width: calc(72 * var(--ch));
 
   /* The long-form reading measure: Chapter View, Read View, book intros and
-     article bodies. Only --reading-measure is a design choice (--ch keeps its
-     per-font value). Like --content-width it resolves against the font size
-     of the element that uses it, so a column set at the reader's text size
-     widens with it and keeps the same number of characters per line. */
-  --reading-measure: 60;
-  --reading-width: calc(var(--reading-measure) * var(--ch));
+     article bodies. The text column starts at 660px and holds 45 to 75
+     characters a line in every face and at every size ("Sizes, space, and
+     the measure"): --char is the face's average character, so a larger text
+     size or a wider face shortens the count and the bounds hold it. It
+     resolves against the font size of the element that uses it, so a column
+     is sized where its text size is set.
+     With the Study Desk on, every page keeps this column: a chapter's, the
+     Notebook open or closed (Featherboa's Phase 5), until the reader drags
+     its width, which counts in --ch ("Widths the reader dragged," below),
+     and intros, articles, the glossary, and Home, which Study draws nothing
+     beside; Study's LIT tabs take it too (.desk-lit__text, desk.css). */
+  --reading-width: clamp(calc(45 * var(--char)), var(--col-text), calc(75 * var(--char)));
 
   /* The reader's text size and line spacing, chosen in the Display tray and
      stamped on <html> before first paint (Layout.astro). A scale and an
@@ -235,52 +126,22 @@
      short, fixed words ("Footnotes", "Chapter 3") take --reading-scale. */
   --heading-scale: var(--reading-scale);
 
-  /* Font stacks */
-  --serif: "Crimson Text", "Crimson Fallback", Georgia, "Times New Roman", serif;
+  /* The display face under its older name. */
+  --serif: var(--font-display);
 }
 
 /* ---------- Dark mode (system preference) ---------- */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --page-bg: #0E0E0F;
-    --surface: #161617;
-    --surface-raised: #1d1d1f;
-    --surface-input: #1d1d1f;
-    --ink-rgb: 240, 240, 240;
-    --surface-rgb: 29, 29, 31;
-    --text: #F0F0F0;
-    --text-strong: #F7F7F7;
-    --link: #3abf6a;
-    --green-text: #3abf6a;
-    --on-green-fill: #1d231c;
-    --border: #2a2a2c;
-    --lsc-mark-disc: #F0F0F0;
+    --lsc-mark-disc: #ECEEE8;
     --lsc-mark-bird: #1D231C;
-    --focus-ring: var(--green-text);
-    --cta-bg: #d4d2cc;
-    --cta-text: #1a1e1a;
   }
 }
 
 /* ---------- Dark mode (explicit user toggle) ---------- */
 :root[data-theme="dark"] {
-  --page-bg: #0E0E0F;
-  --surface: #161617;
-  --surface-raised: #1d1d1f;
-  --surface-input: #1d1d1f;
-  --ink-rgb: 240, 240, 240;
-  --surface-rgb: 29, 29, 31;
-  --text: #F0F0F0;
-  --text-strong: #F7F7F7;
-  --link: #3abf6a;
-  --green-text: #3abf6a;
-  --on-green-fill: #1d231c;
-  --border: #2a2a2c;
-  --lsc-mark-disc: #F0F0F0;
+  --lsc-mark-disc: #ECEEE8;
   --lsc-mark-bird: #1D231C;
-  --focus-ring: var(--green-text);
-  --cta-bg: #d4d2cc;
-  --cta-text: #1a1e1a;
 }
 
 /* ---------- Reset / box model ---------- */
@@ -300,20 +161,33 @@ body {
   padding: 0;
 }
 
-/* ---------- Base typography ---------- */
+/* ---------- Base typography ----------
+   Three faces, one job each ("Type"): Source Sans 3 for what is read,
+   Fraunces for headings, Atkinson Hyperlegible Next for controls. The body
+   is set at the Text size; a reading surface sets its own (Scripture in
+   Chapter View and Read View). Text figures are lining, the only kind the
+   served Source Sans 3 has. Fraunces's softness and wonk are set once here:
+   the property inherits, and the other faces have no such axes, so they
+   ignore it; anything set in Fraunces takes them (the numeral sets its own,
+   and a page's title its wonk, below). */
 body {
   background: var(--page-bg);
   color: var(--text);
-  font-family: Inter, "Inter Fallback", system-ui, -apple-system,
-    BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  font-size: 1.125rem;
-  line-height: 1.6;
+  font-family: var(--font-text);
+  font-variation-settings: var(--fraunces-heading);
+  font-size: var(--size-text);
+  line-height: var(--leading-text);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* ---------- Background modes ---------- */
-/* Cream is default via --page-bg */
+/* Controls speak in Atkinson Hyperlegible Next, and each level of the kit
+   (kit.css) sets it, so no rule here says so. */
+
+/* ---------- Background modes ----------
+   One field ("Surfaces"): every page is the paper, so bg-cream and bg-white
+   draw the same; bg-green is LIT Green, which leaves each page in its
+   phase. */
 body.bg-cream {
   background: var(--page-bg);
 }
@@ -325,16 +199,15 @@ body.bg-green {
 /* Focus ring over the green header bar: ink is 4.58:1 on LIT Green, where the
    default ring is 1.89:1 (and plain green 1:1). Pinned on __inner rather than
    on the green surface itself, for the same reason as the text re-pin further
-   down: the font tray and the mobile overlay live in the same <header> with
-   surfaces of their own, and must not inherit it. Theme-invariant, like the
-   green, so it needs no dark-mode copy. */
-body.bg-green .site-header__inner,
-.site-header--green .site-header__inner {
+   down: the font tray lives in the same <header> with a surface of its own,
+   and must not inherit it (the menu sheet is drawn after the header).
+   Theme-invariant, like the green, so it needs no dark-mode copy. */
+body.bg-green .site-header__inner {
   --focus-ring: var(--ink);
 }
 
-/* Near-white surface pages (glossary, apps): the page background is the raised
-   surface token, so the transparent header/footer blend onto it with no seam. */
+/* Near-white surface pages (glossary, apps), from when the page was cream:
+   the same paper as every page now. */
 body.bg-white {
   background: var(--surface-raised);
 }
@@ -363,7 +236,7 @@ main {
 .container {
   width: min(var(--container-max), calc(100% - (var(--gutter) * 2)));
   margin-inline: auto;
-  padding-bottom: 80px;
+  padding-bottom: var(--space-8);
 }
 
 /* Utility: full-bleed section (background spans edge-to-edge) */
@@ -373,22 +246,37 @@ main {
   margin-right: calc(50% - 50vw);
 }
 
-/* ---------- Headings (Crimson Text for LIT) ---------- */
+/* ---------- Headings (Fraunces) ----------
+   With its softness and wonk as BVJ chose them (tokens.css, Q168). A page's
+   title is the Title (400), and keeps the wonk; a section's heading and a
+   panel's title are 500, without it, as is a chapter's title
+   (ScriptureHeader.astro). Each page still sets its headings' sizes until
+   its phase draws it from the ten sizes. */
 h1,
 h2,
 h3,
 h4 {
-  font-family: "Crimson Text", "Crimson Fallback", Georgia, "Times New Roman",
-    serif;
-  font-weight: 600;
-  line-height: 1.2;
-  margin: 0 0 1rem 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  line-height: var(--leading-heading);
+  margin: 0 0 var(--space-4) 0;
   color: var(--text-strong);
+}
+
+h1 {
+  font-weight: 400;
+  line-height: var(--leading-title);
+  font-variation-settings: var(--fraunces-title);
+}
+
+h3,
+h4 {
+  line-height: var(--leading-subhead);
 }
 
 /* ---------- Body text ---------- */
 p {
-  margin: 0 0 1.4rem 0;
+  margin: 0 0 var(--space-5) 0;
 }
 
 /* ---------- Links ---------- */
@@ -415,10 +303,13 @@ a:focus {
   border: 0;
 }
 
-/* Global focus ring — visible keyboard focus for all interactive elements */
+/* The one focus ring (KT-07): every control's keyboard focus, the same 2px
+   ring 2px off it (tokens.css). A control never draws its own; the one
+   exception is a row that fills a scrolling list or menu edge to edge, whose
+   ring is drawn inside it (offset -2px) because an outside one is clipped. */
 :focus-visible {
-  outline: 2px solid var(--focus-ring, #0f6b33);
-  outline-offset: 2px;
+  outline: var(--focus-width, 2px) solid var(--focus-ring, #0f6b33);
+  outline-offset: var(--focus-offset, 2px);
 }
 
 /* Skip-to-content link — visible on first Tab press */
@@ -437,25 +328,32 @@ a:focus {
   left: 8px;
   width: auto;
   height: auto;
-  padding: 8px 16px;
+  padding: var(--space-2) var(--space-4);
   background: var(--ink, #1d231c);
-  color: var(--cream, #e1dfd9);
-  border-radius: 4px;
+  color: var(--brand-paper, #fafaf8);
+  border-radius: var(--radius-press);
+  font-family: var(--font-control);
   font-weight: 600;
-  font-size: 1rem;
+  font-size: var(--size-label);
+  line-height: var(--leading-label);
   text-decoration: none;
-  outline: 2px solid var(--focus-ring, #0f6b33);
-  outline-offset: 2px;
+  outline: var(--focus-width, 2px) solid var(--focus-ring, #0f6b33);
+  outline-offset: var(--focus-offset, 2px);
 }
 
 /* The skip link is a child of <body> but paints over the header, so where that
    header is LIT Green its ring takes the green-surface pin (see below). */
-body.bg-green .skip-link,
-body:has(.site-header--green) .skip-link {
+body.bg-green .skip-link {
   --focus-ring: var(--ink);
 }
 
-/* Global reduced-motion safety net */
+/* Global reduced-motion safety net. Only what declares a transition takes
+   one (every rule that does names its properties,
+   test/featherboa-motion.test.js): transition-property starts as `all`, so
+   the duration alone made every change of size or space a transition that
+   landed a frame late, after the scripts that hold the reader's place had
+   measured it (keep-reading-place.js, read-on.js, Study's text pane), and
+   a size change in the Display tray threw the text hundreds of pixels. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -463,844 +361,48 @@ body:has(.site-header--green) .skip-link {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-property: none;
     scroll-behavior: auto !important;
   }
 }
 
-/* ---------- Shadows (allowed: rgba black only) ---------- */
-.shadow-soft {
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
-}
-
-.shadow-tight {
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
-}
-
 
 /* =========================================================
-   Site header — grid-based, LSC-style contraction + overlay menu
+   The header, the line under it, the footer, the phone's two bars, and
+   the menu sheet are header.css's and footer.css's (Featherboa, Phase 3).
+   The Display tray stays here.
    ========================================================= */
-
-.site-header {
-  position: relative;
-  /* Above scripture/read-mode toolbars (max ~320) so the overhanging Aa
-     button stays clickable on those pages; below the mobile menu overlay
-     system (9999+) so that still layers correctly. */
-  z-index: 500;
-  /* The height of the header's small buttons (search, Aa, Study Desk) and of
-     the Read button beside them, so the four share one row height. */
-  --header-tool-height: 36px;
-}
-
-/* ---------------------------------------------------------
-   Header row: BRAND | NAV (includes CTA) | ACTIONS (hamburger)
---------------------------------------------------------- */
-.site-header__inner {
-  max-width: 1600px;
-  margin: 0 auto;
-  padding: 16px 12px;
-
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  align-items: center;
-  column-gap: 18px;
-}
-
-/* ---------------------------------------------------------
-   Brand lockup
---------------------------------------------------------- */
-.site-header__brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
-  text-decoration: none;
-  color: var(--text);
-  min-width: 0;
-  /* The brand is a grid item in the header's first column, which is 1fr. A
-     grid item stretches to fill its column by default, so the link (and its
-     hover and focus box) covered the whole gap up to the title or nav, and
-     on /desk, /notebook and /sheets, where the page title sits in the middle,
-     clicking the empty space went home. Size it to the emblem and wordmark.
-     max-width keeps it inside the column, so a title too long for the column
-     still clips at the column's edge, as it did when the link stretched. */
-  justify-self: start;
-  max-width: 100%;
-}
-
-/* Remove underline on brand hover/focus */
-.site-header__brand:hover,
-.site-header__brand:focus {
-  text-decoration: none;
-}
-
-/* Shadow instead of underline on title */
-.site-header__brand:hover .site-header__title,
-.site-header__brand:focus .site-header__title {
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
-}
-
-.site-header__logo {
-  width: 48px;
-  height: 48px;
-  flex: 0 0 auto;
-  display: block;
-}
-
-.site-header__title {
-  font-family: "Crimson Text", "Crimson Fallback", Georgia, "Times New Roman",
-    serif;
-  font-size: 1.85rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  line-height: 1.1;
-  color: var(--text-strong);
-
-  white-space: nowrap;
-  overflow: hidden;
-  min-width: 0;
-
-  display: flex;
-  align-items: baseline;
-}
-
-/* The full title — flex row so prefix stays rigid */
-.site-header__title .title-long {
-  display: flex;
-  align-items: baseline;
-  gap: 0.32em;
-  min-width: 0;
-}
-
-/* The fixed prefix must not shrink or clip */
-.site-header__title .title-prefix {
-  flex-shrink: 0;
-}
-
-/* Only "Translation" truncates letter-by-letter */
-.site-header__title .title-truncatable {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  min-width: 0;
-  flex: 0 1 auto;
-}
-
-/* Alternate short title: hidden by default. SiteHeader.astro's inline script
-   swaps it in before first paint where the long title doesn't fit. */
-.site-header__title .title-alt {
-  display: none;
-  flex-shrink: 0;
-}
-
-/* ---------------------------------------------------------
-   Primary nav (centered on desktop)
---------------------------------------------------------- */
-.site-nav {
-  display: flex;
-  justify-content: center;
-  min-width: 0;
-}
-
-.site-nav__list {
-  list-style: none;
-  display: flex;
-  align-items: center;
-  gap: 22px;
-  margin: 0;
-  padding: 0;
-  white-space: nowrap;
-}
-
-/* Nav link base */
-.site-nav__list > li > a {
-  color: var(--text);
-  font-size: 0.9rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  font-weight: 500;
-  text-decoration: none;
-  user-select: none;
-}
-
-/* ---------------------------------------------------------
-   Animated underline ONLY for non-CTA nav links
---------------------------------------------------------- */
-.site-nav__list > li:not(.site-nav__cta-item) > a {
-  position: relative;
-}
-
-.site-nav__list > li:not(.site-nav__cta-item) > a::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: -4px;
-  width: 100%;
-  height: 2px;
-  background-color: var(--text-strong);
-
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 520ms ease-in-out; /* slower, deliberate */
-}
-
-.site-nav__list > li:not(.site-nav__cta-item) > a:hover::after,
-.site-nav__list > li:not(.site-nav__cta-item) > a:focus::after {
-  transform: scaleX(1);
-}
-
-/* NOTE: do not add a blanket `.site-nav__cta-item > a::after { display:none }`
-   here to "kill the underline" — the underline rule above already excludes the
-   CTA via :not(.site-nav__cta-item), and the CTA repurposes its ::after as the
-   green base of the curtain reveal. Hiding it leaves the hover state revealing
-   the page background (illegible ink-on-dark in dark mode). */
-
-/* ---------------------------------------------------------
-   CTA inside nav (desktop position)
---------------------------------------------------------- */
-.site-nav__cta-item {
-  margin-left: 22px;
-}
 
 /* =========================================================
-   CTA — curtain-raise reveal
+   The Display tray ("Aa"; SITE-FEATHERBOA.md, "Display")
+   Drawn by src/lib/display-tray.mjs and run by src/scripts/display-tray.js.
+   Every control in it is the kit's (a face is a list row; a size, a
+   spacing, and a theme a row of choices; Justify and View's settings
+   switches), so this says only where each sits. A control's text starts
+   12px in from the tray's 8px edge, as the legends' does.
    ========================================================= */
 
-/* IMPORTANT: target the CTA as a nav item so it beats
-   .site-nav__list > li > a in specificity */
-.site-nav__cta-item > a.site-header__cta {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-
-  text-decoration: none;
-  user-select: none;
-  font-size: 0.85rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  /* As tall as the search and Aa buttons beside it (BVJ, 2026-11-20); it was
-     a 14px-padded block 53px tall. The label is centered in that height. */
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: var(--header-tool-height, 36px);
-  padding: 0 26px;
-  border-radius: 12px;
-
-  /* Rest background is INK — the same color as the border, so the anti-aliased
-     seam between background and border can never show a stray color, even at
-     fractional devicePixelRatios (e.g. 1.25) where layer edges land mid-device-
-     pixel. (A green background here WILL fringe around the whole button: the
-     border/background boundary AA lets the underlying color leak, regardless of
-     background-clip. Keep every color at the edges ink at rest.) */
-  background: var(--ink);
-
-  /* End-state border */
-  border: 2px solid var(--ink);
-
-  /* Start-state text (green on ink) */
-  color: var(--green);
-
-  white-space: nowrap;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
-
-  transition: color 220ms ease-in-out;
-
-  z-index: 0;
-}
-
-/* Green reveal layer — hidden at rest (fully clipped), wipes UP from the bottom
-   edge on hover: visually the same "curtain raise" as before, but inverted so
-   no green pixel exists anywhere near the edges at rest. Needs its OWN
-   border-radius: the browser does not round the overflow clip on this animated
-   layer (square corners on hover without it). Radius mismatch at the corners is
-   safe in this scheme — anything the green under-covers is ink on ink. */
-.site-nav__cta-item > a.site-header__cta::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--green);
-  border-radius: inherit;
-
-  /* Fully clipped at rest (top inset 100%) */
-  clip-path: inset(100% 0 0 0);
-  transition: clip-path 380ms ease-in-out;
-
-  /* Above the ink anchor background, below the label span (z-index: 1). */
-  z-index: 0;
-}
-
-/* Hover/focus: the green sweeps up to fill the button */
-.site-nav__cta-item > a.site-header__cta:hover::before,
-.site-nav__cta-item > a.site-header__cta:focus::before {
-  clip-path: inset(0 0 0 0);
-}
-
-/* Reveal end-state text color. Ink (not --text-strong): the green sweeps up to
-   fill the button, so the revealed label sits on green and must be ink in BOTH
-   themes (--text-strong is light in dark mode → ~3.3:1 on green).
-   Ink-on-green is 4.6:1; imperceptible vs. black in light mode. */
-.site-nav__cta-item > a.site-header__cta:hover,
-.site-nav__cta-item > a.site-header__cta:focus {
-  color: var(--ink);
-  text-decoration: none;
-}
-
-/* Ensures text is visible above layers */
-.site-nav__cta-item > a.site-header__cta > span {
-  position: relative;
-  z-index: 1;
-}
-
-/* The Read buttons (this one and the phone menu's) keep the size they had
-   when they said "Read Now" (BVJ, 2026-11-20). The hidden ::before is a
-   block set in the old two words, so the span is as wide as the wider of
-   the two and "Read" centers in it, in every font, at every padding, with no
-   measured number to drift (the old label's width is Inter's, Atkinson's or
-   OpenDyslexic's, whichever is painting). It has no height, so the button
-   stays one line tall, and visibility: hidden keeps it from being read,
-   found or selected. Don't tidy it away as dead markup. */
-.cta-hold {
-  display: inline-block;
-  text-align: center;
-}
-
-.cta-hold::before {
-  content: "Read Now";
-  display: block;
-  height: 0;
-  overflow: hidden;
-  visibility: hidden;
-}
-
-/* Reduced motion */
-@media (prefers-reduced-motion: reduce) {
-  .site-nav__cta-item > a.site-header__cta::before {
-    transition: none;
-  }
-  .site-nav__cta-item > a.site-header__cta {
-    transition: none;
-  }
-  .site-nav__list > li:not(.site-nav__cta-item) > a::after {
-    transition: none;
-  }
-}
-
-/* ---------------------------------------------------------
-   Actions container (hamburger lives here)
---------------------------------------------------------- */
-.site-header__actions {
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
-/* =========================================================
-   Accessibility font toggle + tray
-   ========================================================= */
-
-/* Desktop: search and Aa sit in the header's row, after READ (E76,
-   2026-11-10). They floated below it, out of the header's flow, so they hung
-   over the top of every page and two pages padded themselves to clear them. */
-.site-nav__cta-item {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.site-header__nav-tools {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-/* Mobile: hide the nav's pair; the actions pair stays in normal flow (left of
-   the hamburger) */
-@media (max-width: 1100px) {
-  .site-header__nav-tools {
-    display: none;
-  }
-}
-
-/* Desktop: hide the actions pair — specificity 020 beats base rule 010 */
-@media (min-width: 1101px) {
-  .site-header__actions .site-header__font-toggle--actions,
-  .site-header__actions .site-header__search--actions,
-  .site-header__actions .site-header__desk--actions {
-    display: none;
-  }
-}
-
-.site-header__font-toggle,
-.site-header__search,
-.site-header__desk,
-.site-header__account-link,
-.site-header__account-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: var(--header-tool-height, 36px);
-  padding: 0 12px;
-  border: 1.5px solid rgba(var(--ink-rgb), 0.45);
-  border-radius: 10px;
-  cursor: pointer;
-  background: transparent;
-  color: var(--text);
-  font-family: inherit;
-  font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-  appearance: none;
-  transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
-}
-
-/* Standard hover: solid green fill with the label flipping to the paired fg
-   (white light / dark ink dark), matching the ReadMenu picker and the read-mode
-   toolbar/chip. Keyboard focus uses the global green :focus-visible ring. */
-.site-header__font-toggle:hover,
-.site-header__search:hover,
-.site-header__desk:hover,
-.site-header__account-link:hover,
-.site-header__account-btn:hover {
-  background: var(--green-text);
-  color: var(--on-green-fill);
-  border-color: transparent;
-}
-
-.site-header__font-toggle:focus:not(:focus-visible),
-.site-header__search:focus:not(:focus-visible),
-.site-header__desk:focus:not(:focus-visible),
-.site-header__account-link:focus:not(:focus-visible),
-.site-header__account-btn:focus:not(:focus-visible) {
-  outline: none;
-}
-
-/* The search icon (audit U6): a square version of the Aa tile beside it */
-.site-header__search {
-  padding: 0 9px;
-  text-decoration: none;
-}
-
-/* The Study Desk button (BVJ, 2026-10-29: a link to /desk, no longer the
-   Notebook's toggle): the Aa tile with the notebook glyph and its name
-   written out, so a new tool is found without hunting. In a window
-   too narrow for the header's row it folds to the glyph alone (the name
-   stays in its accessible name). */
-.site-header__desk {
-  gap: 6px;
-  padding: 0 12px 0 9px;
-  text-decoration: none;
-}
-
-@media (max-width: 640px) {
-  .site-header__desk {
-    padding: 0 9px;
-  }
-
-  .site-header__desk-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-  }
-}
-
-/* ---------------------------------------------------------
-   Header C: the links grouped into Learn, Study and About (S12 step 5;
-   STUDY-DESK.md, BVJ 2026-11-08). Behind the desk preview's own gate: a
-   computer with html[data-desk] gets the three menus in place of the five
-   links, and every other reader today's links. The stamp is set before first
-   paint (Layout.astro), so the header never flashes from one to the other.
-   The menus are header-menus.js. Launches with the desk.
---------------------------------------------------------- */
-html:not([data-desk]) .site-nav__group,
-html[data-desk] .site-nav__plain {
-  display: none;
-}
-
-.site-nav__group {
-  position: relative;
-}
-
-/* The group's button takes the nav links' look. */
-.site-nav__group-btn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  color: var(--text);
-  font: inherit;
-  font-size: 0.9rem;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  user-select: none;
-}
-
-.site-nav__caret {
-  margin-left: 5px;
-  letter-spacing: 0;
-}
-
-.site-nav__group-btn::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: -4px;
-  width: 100%;
-  height: 2px;
-  background-color: var(--text-strong);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 520ms ease-in-out;
-}
-
-.site-nav__group-btn:hover::after,
-.site-nav__group-btn[aria-expanded="true"]::after {
-  transform: scaleX(1);
-}
-
-.site-nav__group-btn:focus:not(:focus-visible) {
-  outline: none;
-}
-
-/* The menu is its own raised surface, so it takes back the theme's tokens
-   from the green header's pins on __inner (its ink text, ink ring and ink
-   rgb would be wrong on a dark menu). */
-.site-nav__menu {
-  --text: var(--ink);
-  --text-strong: var(--black);
-  --ink-rgb: 29, 35, 28;
-  --focus-ring: var(--green-text);
-  position: absolute;
-  top: calc(100% + 12px);
-  left: -12px;
-  z-index: 50;
-  min-width: 270px;
-  margin: 0;
-  padding: 6px;
-  list-style: none;
-  background: var(--surface-raised);
-  color: var(--text);
-  border: 1px solid rgba(var(--ink-rgb), 0.16);
-  border-radius: 12px;
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.18);
-  white-space: normal;
-  text-align: left;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .site-nav__menu {
-    --text: #F0F0F0;
-    --text-strong: #F7F7F7;
-    --ink-rgb: 240, 240, 240;
-  }
-}
-
-:root[data-theme="dark"] .site-nav__menu {
-  --text: #F0F0F0;
-  --text-strong: #F7F7F7;
-  --ink-rgb: 240, 240, 240;
-}
-
-.site-nav__menu[hidden] {
-  display: none;
-}
-
-/* While one is open the header stacks above the page, as it does for the
-   search strip, so the Notebook panel in the margin can't paint over it. */
-.site-header:has(.site-nav__menu:not([hidden])) {
-  z-index: 1000;
-}
-
-.site-nav__menu a {
-  display: block;
-  padding: 9px 12px;
-  border-radius: 8px;
-  color: var(--text);
-  text-decoration: none;
-  font-size: 0.95rem;
-  font-weight: 600;
-}
-
-.site-nav__menu a:hover,
-.site-nav__menu a:focus-visible {
-  background: rgba(var(--ink-rgb), 0.07);
-}
-
-.site-nav__menu-sep {
-  margin: 6px 8px;
-  border-top: 1px solid rgba(var(--ink-rgb), 0.14);
-}
-
-/* The Study group is the home page's Study Desk button now (Part 2's way
-   1), so the button gives way wherever the groups show. */
-@media (min-width: 1101px) {
-  html[data-desk] .site-header__desk {
-    display: none;
-  }
-}
-
-/* The account's way in (the plan's step 4h; BVJ, 2026-11-24): "Sign in," or a
-   small account button with a menu once this browser's notebook is linked to
-   an account. It shows only on a computer with the Study Desk on (data-desk)
-   and with accounts opened in this browser (data-account), both stamped
-   before paint, so the row is settled when the title is measured. Its two
-   copies follow the header's other pairs: the nav's from 1101px (1401px in
-   OpenDyslexic), the actions' below that, down to 760px, where header C's
-   groups fold away and the menu's "Account" takes over. The Study Desk's
-   own header has no nav, so the actions' copy shows there at every width.
-   The entry is drawn hidden until desk/account/header-entry.js has read
-   which of the two this browser gets (data-account-state). It is as wide as
-   what it shows, so the tools sit beside it with no gap (E231; BVJ,
-   2026-11-25), and until it is drawn it holds the room of what this browser
-   showed last: the button's where data-account-last says "in" (stamped
-   before paint from that module's note), the link's otherwise. So nothing
-   beside it moves when it is drawn. */
-.site-header__account {
-  display: none;
-  position: relative;
-  align-items: center;
-  justify-content: flex-end;
-}
-
-.site-header__account:not([data-account-state]) > * {
-  visibility: hidden;
-}
-
-html[data-account-last="in"] .site-header__account:not([data-account-state]) .site-header__account-link {
-  display: none;
-}
-
-html[data-account-last="in"] .site-header__account:not([data-account-state]) .site-header__account-btn {
-  display: inline-flex;
-}
-
-.site-header__account-link {
-  text-decoration: none;
-}
-
-.site-header__account-btn {
-  padding: 0 9px;
-}
-
-.site-header__account-link[hidden],
-.site-header__account-btn[hidden] {
-  display: none;
-}
-
-.site-nav__menu.site-header__account-menu {
-  left: auto;
-  right: 0;
-  width: min(320px, calc(100vw - 24px));
-  min-width: 0;
-}
-
-.menu-overlay .menu-overlay__nav a.menu-overlay__account {
-  display: none;
-}
-
-@media (min-width: 760px) {
-  html[data-desk][data-account="open"] .site-header__account {
-    display: inline-flex;
-  }
-}
-
-@media (min-width: 1101px) {
-  html[data-desk][data-account="open"]:not([data-font="dyslexic"]) .site-header:not(.site-header--desk) .site-header__account--actions {
-    display: none;
-  }
-}
-
-@media (min-width: 1401px) {
-  html[data-desk][data-account="open"][data-font="dyslexic"] .site-header:not(.site-header--desk) .site-header__account--actions {
-    display: none;
-  }
-}
-
-html[data-desk][data-account="open"] .site-header--desk .site-header__account--actions {
-  display: inline-flex;
-}
-
-@media (max-width: 759px) {
-  html[data-desk][data-account="open"] .menu-overlay .menu-overlay__nav a.menu-overlay__account {
-    display: block;
-  }
-}
-
-/* Three short menus need about 735px, so with them the whole header holds
-   down to 760px instead of folding into the menu button at 1100px. Search
-   and Aa stay in the row's own pair here, as below 1101px today.
-   OpenDyslexic keeps its own fold at 1400px (the reader-font section). */
-@media (min-width: 760px) and (max-width: 1100px) {
-  html[data-desk]:not([data-font="dyslexic"]) .site-header__inner {
-    grid-template-columns: minmax(0, 1fr) auto auto;
-  }
-
-  html[data-desk]:not([data-font="dyslexic"]) .site-nav {
-    display: flex;
-  }
-
-  html[data-desk]:not([data-font="dyslexic"]) .site-nav__list {
-    gap: 18px;
-  }
-
-  html[data-desk]:not([data-font="dyslexic"]) .site-nav__cta-item {
-    margin-left: 8px;
-  }
-
-  html[data-desk]:not([data-font="dyslexic"]) .site-nav__cta-item > a.site-header__cta {
-    padding: 0 16px;
-  }
-
-  html[data-desk]:not([data-font="dyslexic"]) .site-header__menu-toggle,
-  html[data-desk]:not([data-font="dyslexic"]) .site-header__desk {
-    display: none;
-  }
-
-  html[data-desk]:not([data-font="dyslexic"]) .site-header__title .title-truncatable {
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .site-nav__group-btn::after {
-    transition: none;
-  }
-}
-
-/* The strip it opens, under the header's top row. A raised band of its own,
-   so the default focus ring and text colours hold on the green home header
-   too. While it's open the header stacks above the page, so the results tray
-   (inside the header) isn't painted under a sticky element further down. */
-.site-header__search-strip {
-  background: var(--surface-raised);
-  border-top: 1px solid rgba(var(--ink-rgb), 0.12);
-  border-bottom: 1px solid rgba(var(--ink-rgb), 0.12);
-  padding: 12px var(--gutter);
-}
-
-.site-header:has(.site-header__search-strip:not([hidden])) {
-  z-index: 1000;
-}
-
-.site-header__search-inner {
-  max-width: 720px;
-  margin: 0 auto;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.site-header__search-inner .searchbar {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.site-header__search-close {
-  flex: none;
-  width: 44px;
-  height: 44px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 0;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--text);
-  cursor: pointer;
-}
-
-.site-header__search-close:hover {
-  background: rgba(var(--ink-rgb), 0.08);
-}
-
-/* The Study Desk's own header (/desk; SiteHeader's deskTitle, BVJ
-   2026-10-21), at every width: brand | the page's title, centered | the
-   desk's tools, Aa and the menu button. The two outer columns share what's
-   left equally, so the title sits on the window's center line. It spans the
-   window, as the panes below it do, so its edges line up with theirs.
-   The selector outranks the narrower windows' header grids (the 1100px fold
-   and the desk's own 760–1100px rule above), which took the third column
-   away and pushed the title, and the menu hung under it, off the right edge
-   (Audit 8, LV8-4). */
-html .site-header.site-header--desk .site-header__inner {
-  max-width: none;
-  padding-left: 16px;
-  padding-right: 16px;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-}
-
-.site-header--desk .site-header__title .title-alt {
-  display: inline;
-}
-
-.site-header__page-title {
-  margin: 0;
-  font-size: 1.375rem;
-  line-height: 1.2;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  min-width: 0;
-}
-
-.site-header--desk .site-header__actions {
-  justify-self: end;
-}
-
-.site-header--desk .site-header__menu-toggle,
-.site-header--desk .site-header__actions .site-header__font-toggle--actions {
-  display: inline-flex;
-}
-
-.site-header__desk-tools {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-}
-
-/* Under 360px the short title and three header buttons don't fit (the title
-   ran 20–36px into them at 320px), so the icon gives way to a Search item in
-   the phone menu. The title keeps its size, per the "buy back space" rule. */
-.menu-overlay__nav a.menu-overlay__search {
-  display: none;
-}
-
-@media (max-width: 359px) {
-  .site-header__actions .site-header__search--actions {
-    display: none;
-  }
-
-  .menu-overlay__nav a.menu-overlay__search {
-    display: revert;
-  }
-}
-
-
-
-/* ----- Tray panel ----- */
 .font-tray {
   position: fixed;
   z-index: 2000;
-  min-width: 230px;
-  background: var(--surface-raised);
-  border: 1px solid rgba(var(--ink-rgb), 0.13);
-  border-radius: 14px;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.13);
-  padding: 16px;
+  box-sizing: border-box;
+  width: 300px;
+  max-width: calc(100vw - var(--space-4));
+  padding: var(--space-2);
+  background: var(--color-float);
+  border: 1px solid var(--color-float-edge);
+  border-radius: var(--radius-float);
+  box-shadow: var(--shadow-float);
   /* The script caps max-height to the room on the side it opens toward;
      past that the tray scrolls rather than running off the screen. */
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+
+/* OpenDyslexic's words are about half again as wide (src/styles/CLAUDE.md,
+   "The Display tray," rule 3: room bought back, never type made smaller). */
+html[data-font="dyslexic"] .font-tray {
+  width: 360px;
 }
 
 .font-tray[hidden] { display: none; }
@@ -1309,1240 +411,205 @@ html .site-header.site-header--desk .site-header__inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 14px;
+  gap: var(--space-2);
+  padding-left: var(--space-3);
+  margin-bottom: var(--space-2);
 }
 
 .font-tray__heading {
-  font-size: 0.9375rem;
-  font-weight: 700;
   margin: 0;
-  color: var(--text);
-  line-height: 1.2;
+  font-family: var(--font-display);
+  font-size: var(--size-subhead);
+  font-weight: 500;
+  line-height: var(--leading-subhead);
 }
 
-.font-tray__close {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 28px;
-  height: 28px;
-  border: none;
-  border-radius: 7px;
-  background: transparent;
-  color: var(--text);
-  cursor: pointer;
-  appearance: none;
-  transition: background 120ms;
+/* The groups are set apart by a hairline with space above and below it, so
+   a legend reads as a heading and the rows under it as its controls.
+   Justify sits directly under Line spacing, since it is about how the
+   lines sit (RP-36), inside that group: no line between them. */
+.font-tray__row + .font-tray__row:not(.font-tray__row--switch) {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-hairline);
 }
 
-.font-tray__close:hover { background: rgba(var(--ink-rgb), 0.08); }
-.font-tray__close:focus:not(:focus-visible) { outline: none; }
-
-/* ----- Setting rows (both controls are fieldsets) ----- */
-.font-tray__row {
-  display: block;
-  border: 0;
-  margin: 0;
-  padding: 0;
-  min-width: 0;
-  cursor: default; /* only the individual options are clickable */
-}
-
-.font-tray__row + .font-tray__row {
-  margin-top: 14px;
+.font-tray__row + .font-tray__row--switch {
+  margin-top: var(--space-1);
 }
 
 .font-tray__legend {
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: var(--text);
-  padding: 0;
-  margin: 0 0 8px;
-  line-height: 1.2;
+  margin: 0 0 var(--space-1);
+  padding: 0 var(--space-3);
+  color: var(--color-text-2);
+  font-family: var(--font-control);
+  font-size: var(--size-label);
+  font-weight: 700;
+  line-height: var(--leading-label);
 }
 
-/* ----- Font list -----
-   A stacked radio list rather than a segmented control like Theme below:
-   each option is named by its font and set in it, so the list previews
-   itself, and font names are too long to crowd into segments. Those
-   previews are the only reason the two accessibility fonts get fetched on
-   tray open (the tray is display:none until then, so a default page load
-   still downloads neither). */
-.font-tray__fonts {
+/* "Font" stands over a stack of rows its own size, so it has more room
+   under it than a legend over one row of choices (BVJ, 2026-12-01, Q400:
+   "right now it looks like just another option in that stack of options. It
+   should be visually distinct. I think just a little more space under it
+   before the options would do it."). */
+.font-tray__legend:has(+ .font-tray__faces) {
+  margin-bottom: var(--space-3);
+}
+
+/* Font: the three faces as list rows, each named in the face it chooses.
+   Those previews are the only reason the two accessibility faces' files
+   load when the tray opens (it is display: none until then, so a page that
+   never opens it downloads neither). */
+.font-tray__faces {
   display: flex;
   flex-direction: column;
-  gap: 2px;
 }
 
-.font-tray__font-option {
+/* The chosen face keeps the kit row's fill and weight, and a check at its
+   end. */
+.font-tray__face > .kit-chosen {
+  margin-left: auto;
+}
+
+/* Line spacing and Theme: the kit's outlined row of choices, as wide as the
+   tray, the choices sharing its width, so none needs the check's room kept. */
+.font-tray .font-tray__segments {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 7px 9px;
-  border-radius: 9px;
-  cursor: pointer;
-  transition: background 150ms ease;
 }
 
-.font-tray__font-option:hover {
-  background: rgba(var(--ink-rgb), 0.06);
-}
-
-.font-tray__font-option:has(.font-tray__font-input:checked) {
-  background: rgba(var(--ink-rgb), 0.09);
-}
-
-.font-tray__font-input {
-  flex-shrink: 0;
-  width: 17px;
-  height: 17px;
-  margin: 0;
-  /* Neither green clears 3:1 non-text contrast in BOTH themes, so this is one
-     of the rare tokens that has to flip: Deep Green reads on the light tray
-     (6.6:1) but sinks into the dark one (~2.2:1), where LIT Green carries it.
-     Both selectors below per the dual dark-mode mechanism. */
-  accent-color: var(--green-deep);
-  cursor: pointer;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .font-tray__font-input {
-    accent-color: var(--green);
-  }
-}
-
-:root[data-theme="dark"] .font-tray__font-input {
-  accent-color: var(--green);
-}
-
-.font-tray__font-input:focus-visible {
-  outline: 2px solid var(--text);
-  outline-offset: 2px;
-}
-
-.font-tray__font-label {
+.font-tray .font-tray__segments > .font-tray__segment {
+  flex: 1 1 0;
   min-width: 0;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: var(--text);
-  line-height: 1.25;
+  padding: 0 var(--space-2);
 }
 
-/* Each preview must out-specify the site-wide `html[data-font=…] *` override,
-   which is itself !important — otherwise every label renders in whichever font
-   is currently active and the list stops previewing anything. !important alone
-   does NOT do it: that override scores (0,1,1), so a lone class at (0,1,0)
-   loses. The redundant-looking .font-tray__fonts prefix is what wins it, at
-   (0,2,0). Keep both parts of every selector below. */
-.font-tray__fonts .font-tray__font-label--default {
-  font-family: Inter, 'Inter Fallback', sans-serif !important;
+/* Each preview must out-specify the site-wide `html[data-font=…] *`
+   override, which is itself !important, or every name draws in the face
+   now chosen and the list previews nothing. !important alone doesn't do it:
+   the override scores (0,1,1), so a lone class (0,1,0) loses, and the
+   .font-tray__faces prefix wins it at (0,2,0). Keep both parts of each. */
+.font-tray__faces .font-tray__face-name--default {
+  font-family: var(--font-text) !important;
 }
 
-.font-tray__fonts .font-tray__font-label--dyslexic {
-  font-family: 'OpenDyslexic', sans-serif !important;
-}
-
-.font-tray__fonts .font-tray__font-label--atkinson {
+.font-tray__faces .font-tray__face-name--atkinson {
   font-family: 'Atkinson Hyperlegible Next Variable', sans-serif !important;
 }
 
-/* ----- Show: verse numbers / footnote letters (scripture pages only) -----
-   Two independent on/off settings, so checkboxes, styled like the font rows. */
-.font-tray__checks {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+.font-tray__faces .font-tray__face-name--dyslexic {
+  font-family: 'OpenDyslexic', sans-serif !important;
 }
 
-.font-tray__check {
+/* Size: a small A, four dots, and a large A (DI-03). Each dot is a choice
+   36px square (the kit's target, its 12px sides around a 12px dot), and
+   the chosen one is filled and deep green, so it never rests on
+   color alone. */
+.font-tray__size {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 7px 9px;
-  border-radius: 9px;
-  cursor: pointer;
-  transition: background 150ms ease;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
 }
 
-.font-tray__check:hover {
-  background: rgba(var(--ink-rgb), 0.06);
-}
-
-.font-tray__check-input {
-  flex-shrink: 0;
-  width: 17px;
-  height: 17px;
-  margin: 0;
-  /* Same flip as the font radios above, for the same contrast reason */
-  accent-color: var(--green-deep);
-  cursor: pointer;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .font-tray__check-input {
-    accent-color: var(--green);
-  }
-}
-
-:root[data-theme="dark"] .font-tray__check-input {
-  accent-color: var(--green);
-}
-
-.font-tray__check-input:focus-visible {
-  outline: 2px solid var(--text);
-  outline-offset: 2px;
-}
-
-.font-tray__check-label {
-  font-size: 0.9375rem;
-  color: var(--text);
-  line-height: 1.25;
-}
-
-/* ----- Keyboard: the shortcuts switch and the keys it covers (audit U4) -----
-   The list is indented to the label's text (padding + box + gap). Hidden on
-   a small touch screen, where there is no keyboard to speak of. */
-.font-tray__keys {
-  list-style: none;
-  margin: 2px 0 0;
-  padding: 0 9px 2px 36px;
-  display: grid;
-  gap: 4px;
-  font-size: 0.8125rem;
-  line-height: 1.4;
-  color: var(--text);
-}
-
-.font-tray__keys kbd {
-  display: inline-block;
-  min-width: 1.7em;
-  padding: 0 0.35em;
-  border: 1px solid rgba(var(--ink-rgb), 0.35);
-  border-radius: 5px;
-  font: inherit;
+.font-tray__size-a {
+  flex: none;
+  color: var(--color-text-2);
+  font-family: var(--font-text);
   font-weight: 600;
-  text-align: center;
+  line-height: 1;
 }
 
-@media (max-width: 640px) and (pointer: coarse) {
-  .font-tray__row--keys {
-    display: none;
-  }
+.font-tray__size-a--small {
+  font-size: var(--size-small-label);
 }
 
-/* ----- Segmented controls (theme, text size, line spacing) ----- */
-.font-tray__seg {
-  display: flex;
-  background: var(--surface-input);
-  border: 1px solid rgba(var(--ink-rgb), 0.13);
-  border-radius: 10px;
-  overflow: hidden;
+.font-tray__size-a--large {
+  font-size: var(--size-subhead);
 }
 
-.font-tray__seg-option {
-  position: relative;
+.font-tray__dots {
   flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 34px;
-  padding: 6px 8px;
-  cursor: pointer;
+  justify-content: space-between;
 }
 
-.font-tray__seg-option + .font-tray__seg-option {
-  border-left: 1px solid rgba(var(--ink-rgb), 0.13);
+.font-tray__dot-mark {
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border: 2px solid currentColor;
+  border-radius: var(--radius-round);
 }
 
-.font-tray__seg-input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-  z-index: 1;
+.font-tray .font-tray__dots .font-tray__dot[aria-checked="true"] {
+  border-radius: var(--radius-press);
+  box-shadow: none;
 }
 
-.font-tray__seg-text {
-  font-size: 0.875rem;
-  color: var(--text);
-  transition: color 150ms ease;
+/* The chosen dot is filled and bordered in deep green. */
+.font-tray__dot[aria-checked="true"] .font-tray__dot-mark {
+  background: var(--color-press);
+  border-color: var(--color-press);
 }
 
-/* Selected pill: ink-on-green (~4.6:1) passes AA at this text size in both
-   themes since neither --ink nor --green shift with the theme; white-on-green
-   only reaches ~3.5:1 and would fail. */
-.font-tray__seg-input:checked + .font-tray__seg-text {
-  color: var(--ink);
-}
-
-.font-tray__seg-option:has(.font-tray__seg-input:checked) {
-  background: var(--green);
-  transition: background 150ms ease;
-}
-
-/* Ring must stay visible on the SELECTED segment too (green bg): a --green ring
-   would be green-on-green. --text contrasts against both the neutral field and
-   the green pill, and tracks the theme (ink in light, near-white in dark). */
-.font-tray__seg-input:focus-visible + .font-tray__seg-text {
-  outline: 2px solid var(--text);
-  outline-offset: 2px;
-  border-radius: 2px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .site-header__font-toggle,
-  .site-header__search,
-  .site-header__desk,
-  .site-header__account-link,
-  .site-header__account-btn,
-  .font-tray__font-option,
-  .font-tray__check,
-  .font-tray__seg-text,
-  .font-tray__seg-option {
-    transition: none;
-  }
-}
-
-/* =========================================================
-   Hamburger toggle — tile matches page background
-   + morphs into X when overlay open
-   + stays ABOVE the overlay (Option 1)
-   ========================================================= */
-
-.site-header__menu-toggle {
-  width: 52px;
-  height: 52px;
-  padding: 0;
-  border: none;
-  border-radius: 14px;
-  cursor: pointer;
-
-  /* Match page background (green/cream per page) */
-  background: inherit;
-
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
-
-  display: none; /* shown at collapse */
-  align-items: center;
-  justify-content: center;
-
-  appearance: none;
-  transition: transform 180ms ease-in-out, box-shadow 180ms ease-in-out;
-}
-
-.site-header__menu-toggle:hover,
-.site-header__menu-toggle:focus {
-  transform: translateY(-1px);
-}
-
-/* Preserve keyboard focus ring (global :focus-visible handles the ring) */
-.site-header__menu-toggle:focus:not(:focus-visible) {
-  outline: none;
-}
-
-.site-header__menu-toggle:active {
-  transform: translateY(0);
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.16);
-}
-
-/* Bars icon */
-.menu-icon {
-  position: relative;
-  width: 22px;
-  height: 16px;
-  display: block;
-}
-
-.menu-icon::before,
-.menu-icon::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: var(--text);
-  border-radius: 2px;
-  transition: transform 240ms ease-in-out, top 240ms ease-in-out,
-    background-color 180ms ease-in-out;
-}
-
-.menu-icon::before {
-  top: 2px;
-}
-
-.menu-icon::after {
-  top: 12px;
-}
-
-/* When overlay is open: hamburger becomes X */
-html.menu-open .menu-icon::before {
-  top: 7px;
-  transform: rotate(45deg);
-}
-
-html.menu-open .menu-icon::after {
-  top: 7px;
-  transform: rotate(-45deg);
-}
-
-/* =========================================================
-   Option 1: keep the toggle above the overlay scrim
-   ========================================================= */
-
-/* Ensure the header (and therefore the button) can sit above the overlay */
-html.menu-open .site-header {
-  z-index: 10001;
-}
-
-/* Put the button above the scrim */
-html.menu-open .site-header__menu-toggle {
-  position: relative;
-  z-index: 10002;
-}
-
-/* Contrast boost (only while open). The button now sits over the overlay's
-   near-black scrim, not the header, so its ring takes the overlay's pin. */
-html.menu-open .site-header__menu-toggle {
-  background: rgba(0, 0, 0, 0.22);
-  --focus-ring: var(--green);
-}
-
-html.menu-open .site-header__menu-toggle .menu-icon::before,
-html.menu-open .site-header__menu-toggle .menu-icon::after {
-  background: var(--white);
-}
-
-/* Forced colors (Windows contrast themes; BA149) drops backgrounds, which
-   are what draw the bars, and the button has no border, so it vanished.
-   The bars keep a background in the button's text color, and the button
-   gets the edge every other header button has. */
+/* A background draws nothing in forced colors (src/styles/CLAUDE.md,
+   "Forced colors"), so the chosen dot is filled in a system color. */
 @media (forced-colors: active) {
-  .site-header__menu-toggle {
-    border: 1px solid ButtonBorder;
-  }
-
-  .menu-icon::before,
-  .menu-icon::after,
-  html.menu-open .site-header__menu-toggle .menu-icon::before,
-  html.menu-open .site-header__menu-toggle .menu-icon::after {
+  .font-tray__dot[aria-checked="true"] .font-tray__dot-mark {
     forced-color-adjust: none;
     background: ButtonText;
+    border-color: ButtonText;
   }
 }
 
-/* =========================================================
-   Pre-collapse tuning
-   (avoid overlap by tightening slightly)
-   ========================================================= */
-
-/* =========================================================
-   Collapse breakpoint
-   - hide desktop nav
-   - show hamburger
-   ========================================================= */
-
-@media (max-width: 1100px) {
-  .site-header__inner {
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: 12px;
-  }
-
-  .site-nav {
-    display: none;
-  }
-
-  .site-header__menu-toggle {
-    display: inline-flex;
-  }
-
-  /* No gradual truncation on mobile — title fits fully or swaps to LIT Bible */
-  .site-header__title .title-truncatable {
-    overflow: visible;
-    text-overflow: clip;
-  }
-}
-
-/* Small screens: tighter gutters */
-@media (max-width: 640px) {
-  .site-header__inner {
-    padding-left: 10px;
-    padding-right: 10px;
-  }
-}
-
-/* Narrowest phones: "LIT Bible" at 1.85rem needs 129px in Atkinson against
-   the 123px the row can spare at 320px, so the wordmark lost its last
-   letters; Inter fits with exactly 0px to spare, which is its own warning.
-   Ease both. OpenDyslexic has its own, larger reduction in the reader-font
-   section and out-specifies this. */
-@media (max-width: 360px) {
-  .site-header__title {
-    font-size: 1.7rem;
-  }
-}
-
-/* =========================================================
-   Full-screen overlay menu (mobile)
-   Fade in/out + animated link entrance
-   ========================================================= */
-
-.menu-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-
-  /* IMPORTANT: animatable hidden state (no display:none) */
+/* Justify and View's settings: switches, one under another. */
+.font-tray__row--switch,
+.font-tray__switches {
   display: flex;
-  align-items: center;
-  /* When the links are taller than the screen (a short phone, or any phone
-     held sideways), start at the top and scroll, rather than centring and
-     cutting off both ends. */
-  align-items: safe center;
-  justify-content: center;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-
-  background: rgba(0, 0, 0, 0.90);
-  /* Near-black in both themes, so the ring pins to LIT Green rather than
-     following the page (the light-theme ring is too dark to read here). */
-  --focus-ring: var(--green);
-
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-
-  transition: opacity 360ms ease-in-out, visibility 0ms linear 360ms;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0 var(--space-3);
 }
 
-.menu-overlay.is-open {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-
-  transition: opacity 360ms ease-in-out, visibility 0ms linear 0ms;
+/* Why Justify is unavailable, in its row under the switch. */
+.font-tray__reason {
+  margin: 0 0 var(--space-1);
+  color: var(--color-text-2);
+  font-family: var(--font-control);
+  font-size: var(--size-small-label);
+  line-height: var(--leading-small-label);
 }
 
-/* Lock scroll when open */
-html.menu-open,
-html.menu-open body {
-  overflow: hidden;
-}
-
-/* Centered panel wrapper (subtle float-in) */
-.menu-overlay__panel {
-  width: min(560px, 92vw);
-  padding: 36px 22px 34px;
-
-  transform: translateY(8px);
-  transition: transform 360ms ease-in-out;
-}
-
-.menu-overlay.is-open .menu-overlay__panel {
-  transform: translateY(0);
-}
-
-/* Big centered links */
-.menu-overlay__nav {
-  display: grid;
-  gap: 28px;
-  justify-items: center;
-  text-align: center;
-}
-
-/* Short screens: close the gaps before anything scrolls. Eight links fit a
-   320×568 phone this way, and nine (with "Continue") fit 375×667. */
-@media (max-height: 760px) {
-  .menu-overlay__nav {
-    gap: clamp(12px, 2.8vh, 22px);
-  }
-}
-
-.menu-overlay__nav a {
-  color: var(--white);
-  text-decoration: none;
-  font-family: Inter, "Inter Fallback", system-ui, -apple-system,
-    BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-
-  font-size: 2.5rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  font-weight: 500;
-
-  /* entrance animation */
-  opacity: 0;
-  transform: translateX(-28px);
-  transition: transform 520ms ease-in-out, opacity 520ms ease-in-out;
-
-}
-
-.menu-overlay.is-open .menu-overlay__nav a {
-  opacity: 1;
-  transform: translateX(0);
-}
-
-.menu-overlay__nav a:hover,
-.menu-overlay__nav a:focus {
-  text-decoration: underline;
-  text-underline-offset: 6px;
-}
-
-/* Overlay CTA (comes from bottom, last) */
-.menu-overlay__cta {
-  margin-top: 12px;
-
-  background: var(--green-deep);
-  color: var(--white);
-  border-radius: 14px;
-  padding: 16px 28px;
-
-  font-size: 1.1rem;
-  letter-spacing: 0.12em;
-
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.22);
-  text-decoration: none;
-
-  /* override left-slide */
-  transform: translateY(22px);
-}
-
-.menu-overlay.is-open .menu-overlay__cta {
-  transform: translateY(0);
-}
-
-/* "Continue: Romans 8" sits above Read as a quieter second button. Its
-   selector outranks the per-font size rules on .menu-overlay__nav a, since a
-   book name plus chapter is far longer than any nav label. */
-.menu-overlay .menu-overlay__nav a.menu-overlay__continue {
-  margin-top: 12px;
-  border: 2px solid rgba(255, 255, 255, 0.6);
-  border-radius: 14px;
-  padding: 14px 24px;
-  font-size: 1.1rem;
-  /* Sentence case: "CONTINUE: 1 CORINTHIANS 13" in capitals wrapped at
-     375px and left the chapter number alone on the second line. */
-  text-transform: none;
-  letter-spacing: 0.02em;
-  text-wrap: balance;
-}
-
-.menu-overlay .menu-overlay__nav a.menu-overlay__continue[hidden] {
-  display: none;
-}
-
-/* The phone menu's groups (header C): a heading over each group's links,
-   never a menu inside the menu. Live for every reader (BVJ, 2026-11-08);
-   the Study group only with the desk preview on. The links are smaller than
-   the old flat list's so ten of them and three headings fit a phone. */
-.menu-overlay__group {
-  display: grid;
-  gap: clamp(4px, 1.4vh, 12px);
-  justify-items: inherit;
-}
-
-html:not([data-desk]) .menu-overlay__group--desk {
-  display: none;
-}
-
-.menu-overlay__heading {
-  margin: 0;
-  color: var(--green);
-  font-family: Inter, "Inter Fallback", system-ui, sans-serif;
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-}
-
-.menu-overlay .menu-overlay__group a {
-  font-size: 1.6rem;
-}
-
-/* Short phones: a 375×667 holds the whole menu, Continue included, and a
-   320×568 holds it with Search but scrolls a little once Continue shows, as
-   the flat list did. */
-@media (max-height: 700px) {
-  .menu-overlay .menu-overlay__group a {
-    font-size: 1.3rem;
-  }
-}
-
-/* The two buttons read as a pair, so Read drops its own lead-in. */
-.menu-overlay .menu-overlay__continue:not([hidden]) + .menu-overlay__cta {
-  margin-top: 0;
-}
-
-/* Stagger timing (assumes order: 5 links, the Continue link, then CTA) */
-.menu-overlay.is-open .menu-overlay__nav a:nth-child(1) {
-  transition-delay: 80ms;
-}
-.menu-overlay.is-open .menu-overlay__nav a:nth-child(2) {
-  transition-delay: 140ms;
-}
-.menu-overlay.is-open .menu-overlay__nav a:nth-child(3) {
-  transition-delay: 200ms;
-}
-.menu-overlay.is-open .menu-overlay__nav a:nth-child(4) {
-  transition-delay: 260ms;
-}
-.menu-overlay.is-open .menu-overlay__nav a:nth-child(5) {
-  transition-delay: 320ms;
-}
-.menu-overlay.is-open .menu-overlay__nav a.menu-overlay__continue {
-  transition-delay: 370ms;
-}
-.menu-overlay.is-open .menu-overlay__nav a.menu-overlay__cta {
-  transition-delay: 420ms;
-}
-
-/* Closing: no lingering delays */
-.menu-overlay__nav a {
-  transition-delay: 0ms;
-}
-
-/* Smaller screens: scale typography down */
-@media (max-width: 520px) {
-  .menu-overlay__nav a {
-    font-size: 2.05rem;
-  }
-}
-
-/* Narrow phones: 2.05rem still renders the longest link, "Commitments", at
-   307px against the panel's ~250px interior (min(560px, 92vw) less padding),
-   and it's one unbreakable word, so it overran the panel whenever the menu
-   was open. The dyslexic rule in the reader-font section already steps down
-   below 520px, which is why OpenDyslexic was the only font that fit here. */
-@media (max-width: 400px) {
-  /* Reclaim the panel's side padding first — 22px a side is a lot of the
-     294px this panel gets at 320px — then step the type. */
-  .menu-overlay__panel {
-    padding-inline: 10px;
-  }
-
-  .menu-overlay__nav a {
-    font-size: 1.6rem;
-  }
-}
-
-/* Reduced motion */
-@media (prefers-reduced-motion: reduce) {
-  .menu-overlay,
-  .menu-overlay__panel,
-  .menu-overlay__nav a {
-    transition: none !important;
-  }
-
-  .menu-overlay {
-    opacity: 0;
-    visibility: hidden;
-  }
-
-  .menu-overlay.is-open {
-    opacity: 1;
-    visibility: visible;
-  }
-
-  .menu-overlay__nav a {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* On a computer (a mouse), the menu is a tray that slides in from the right and
-   covers part of the page, not a full-screen takeover (BVJ, 2026-11-04). A
-   narrow desktop window gets it too, since the hamburger shows below 1100px.
-   Touch screens keep the full-screen menu above. The header stays on top of
-   the scrim (html.menu-open), so the toggle still closes it. */
-@media (hover: hover) and (pointer: fine) {
-  .menu-overlay {
-    align-items: stretch;
-    justify-content: flex-end;
-    overflow: hidden;
-    background: rgba(0, 0, 0, 0.45);
-  }
-
-  .menu-overlay__panel {
-    box-sizing: border-box;
-    width: min(380px, 90vw);
-    min-height: 100%;
-    overflow-y: auto;
-    /* Clears the header bar, which sits above the scrim. */
-    padding: 88px 32px 32px;
-    background: #101010;
-    box-shadow: -16px 0 40px rgba(0, 0, 0, 0.35);
-    transform: translateX(100%);
-    transition: transform 320ms ease-in-out;
-  }
-
-  .menu-overlay.is-open .menu-overlay__panel {
-    transform: translateX(0);
-  }
-
-  .menu-overlay__nav {
-    gap: 20px;
-    justify-items: start;
-    text-align: left;
-  }
-
-  .menu-overlay .menu-overlay__nav a {
-    font-size: 1.4rem;
-    transform: translateX(16px);
-  }
-
-  .menu-overlay.is-open .menu-overlay__nav a {
-    transform: translateX(0);
-  }
-
-  html[data-font="dyslexic"] .menu-overlay .menu-overlay__nav a {
-    font-size: 1.15rem;
-  }
-
-  .menu-overlay .menu-overlay__nav a.menu-overlay__continue,
-  .menu-overlay .menu-overlay__nav a.menu-overlay__cta {
-    font-size: 1.05rem;
-    text-align: center;
-  }
-}
-
-/* =========================================================
-   Site Header: green background mode
-   Apply by adding .site-header--green to the header element
-   ========================================================= */
-
-/* Ink text on green, same as the default header over a bg-green page (the
-   homepage look). The old white-text treatment failed WCAG AA on the small
-   nav links (white on #209D50 is 3.5:1; 4.5:1 needed) — ink is 4.6:1. */
-.site-header--green {
-  background: var(--green);
-}
-
-/* Hamburger tile: a slight tint so the button reads against the green */
-.site-header--green .site-header__menu-toggle {
-  background: rgba(0, 0, 0, 0.10);
+/* "All settings →" under a hairline. */
+.font-tray__foot {
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-1) 0;
+  border-top: 1px solid var(--color-hairline);
 }
 
 /* =========================================================
    Header text on green stays ink in dark mode
    ========================================================= */
 
-/* Green header surfaces keep the brand green in dark mode (body.bg-green and
-   .site-header--green backgrounds never flip), so the text inside must not
+/* Green header surfaces keep the brand green in dark mode (body.bg-green backgrounds never flip), so the text inside must not
    pick up the dark-scheme light tokens — that lands cream on #209D50 at
    ~2.7:1. Re-pin the bar's local tokens to the light-scheme inks. Scoped to
-   __inner so the font tray and mobile overlay (same <header> element, own
-   dark surfaces) keep the flipped tokens. */
+   __inner so the font tray (same <header> element, its own surface) keeps
+   the flipped tokens. */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) body.bg-green .site-header__inner,
-  :root:not([data-theme="light"]) .site-header--green .site-header__inner {
+  :root:not([data-theme="light"]) body.bg-green .site-header__inner {
     --text: var(--ink);
     --text-strong: var(--black);
     --ink-rgb: 29, 35, 28;
   }
 }
 
-:root[data-theme="dark"] body.bg-green .site-header__inner,
-:root[data-theme="dark"] .site-header--green .site-header__inner {
+:root[data-theme="dark"] body.bg-green .site-header__inner {
   --text: var(--ink);
   --text-strong: var(--black);
   --ink-rgb: 29, 35, 28;
 }
 
-
-/* ================================
-   CTA Button (footer-cta)
-   ================================ */
-
-a.footer-cta {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-
-  text-decoration: none;
-  user-select: none;
-  font-size: 0.85rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  padding: 14px 26px;
-  border-radius: 12px;
-
-  border: 2px solid var(--green);
-
-  background: var(--green);
-  color: var(--ink);
-
-  white-space: nowrap;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
-
-  font-weight: 700;
-
-  transition:
-    color 220ms ease-in-out,
-    background-color 220ms ease-in-out;
-
-  z-index: 0;
-}
-
-a.footer-cta::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--green);
-  border-radius: inherit;
-  z-index: -1;
-
-  transform-origin: top;
-  transform: scaleY(1);
-  transition: transform 380ms ease-in-out;
-
-  will-change: transform;
-}
-
-a.footer-cta:hover::before,
-a.footer-cta:focus::before {
-  transform: scaleY(0);
-}
-
-a.footer-cta:hover,
-a.footer-cta:focus {
-  background: var(--surface-raised);
-  color: var(--green-text);
-  text-decoration: none;
-}
-
-a.footer-cta > span {
-  position: relative;
-  z-index: 1;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  a.footer-cta::before {
-    transition: none;
-  }
-  a.footer-cta {
-    transition: none;
-  }
-}
-
-/* ================================
-   Site Footer Section
-   ================================ */
-
-.site-footer {
-  border-top: 1px solid var(--border);
-  padding: 4rem 2rem;
-  background: var(--surface-raised);
-}
-
-.footer-inner {
-  max-width: 1200px;
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: start;
-  column-gap: 3rem;
-}
-
-/* =========================
-   Left area
-   ========================= */
-
-.footer-left {
-  grid-column: 1;
-  justify-self: start;
-}
-
-.footer-nav {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 3rem;
-}
-
-.footer-col h2 {
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  margin-bottom: 1rem;
-}
-
-.footer-col ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.footer-col li {
-  margin-bottom: 0.75rem;
-}
-
-/* Base link styling (TEXT LINKS ONLY) */
-.footer-col a {
-  text-decoration: underline;
-  color: var(--text-strong);
-  transition: color 160ms ease;
-}
-
-/* Hover / focus for LEFT NAV LINKS ONLY */
-.footer-col a:hover,
-.footer-col a:focus {
-  color: var(--green-text);
-}
-
-/* =========================
-   Social links
-   ========================= */
-
-.footer-col .social-links {
-  display: flex;
-  gap: 0.75rem;
-  margin-top: 0.75rem;
-  transform: translateX(-8px); /* desktop/default: shift left */
-}
-
-/* Mobile: nudge right a bit */
-@media (max-width: 720px) {
-  .footer-col .social-links {
-    transform: translateX(0); /* tune: 4px–12px */
-  }
-}
-
-/* Icon button */
-.footer-col .social-links a {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-
-  text-decoration: none;
-  color: var(--text);
-  opacity: 1;
-
-  background: transparent;
-  border: 1px solid var(--border);
-
-  transition:
-    background-color 180ms ease,
-    color 180ms ease,
-    transform 160ms ease;
-}
-
-/* SVG inherits color */
-.footer-col .social-links svg {
-  width: 18px;
-  height: 18px;
-  fill: currentColor;
-}
-
-/* Hover / focus — SOCIAL ONLY */
-.footer-col .social-links a:hover,
-.footer-col .social-links a:focus {
-  background-color: var(--green-text);
-  color: #fff;
-  transform: translateY(-1px);
-}
-
-/* Keyboard focus */
-.footer-col .social-links a:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 3px;
-}
-
-/* =========================
-   Right area
-   ========================= */
-
-.footer-right {
-  grid-column: 2;
-  justify-self: start;
-
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0;
-}
-
-/* Footer — Narrow desktop / tablet ONLY (does not affect mobile) */
-@media (min-width: 721px) and (max-width: 860px) {
-  .footer-inner {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    column-gap: 1.75rem;
-  }
-
-  .footer-nav {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 1.25rem 2rem;
-  }
-
-  .footer-col,
-  .footer-left,
-  .footer-right,
-  .footer-nav {
-    min-width: 0;
-  }
-
-  .footer-col .social-links {
-    position: static;
-    left: auto;
-    right: auto;
-    bottom: auto;
-
-    flex-wrap: wrap;
-    row-gap: 0.75rem;
-    margin-top: 2rem;
-    /* remove max-width unless you want tighter wrapping */
-  }
-}
-
-
-/* =========================
-   Footer — Mid-width fix (tablet)
-   ========================= */
-@media (max-width: 1248px) {
-  .footer-inner {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas: "left right";
-    row-gap: 2.5rem;
-    column-gap: 2rem;
-  }
-
-  .footer-left {
-    grid-area: left;
-    min-width: 0;
-  }
-
-  .footer-right {
-    grid-area: right;
-    min-width: 0;
-
-    /* your desktop centers everything; at mid widths that looks odd + wastes space */
-    align-items: flex-start;
-  }
-}
-
-/* =========================
-   Footer — Mobile layout fix
-   Desktop unchanged.
-   Mobile order:
-   left → newsletter → license
-   + Nav stays 2 columns
-   + Social icons move below both columns
-   + Headings stay above links
-   ========================= */
-
-@media (max-width: 720px) {
-  /* Stop horizontal scroll from any leftover padding/absolute behavior */
-  .site-footer {
-    overflow-x: hidden;
-  }
-
-  .footer-inner {
-    display: grid;
-    grid-template-columns: 1fr;
-
-    /* Mobile stacking order */
-    grid-template-areas:
-      "left"
-      "newsletter";
-
-    row-gap: 2.25rem;
-    column-gap: 0;
-  }
-
-  /* LEFT (nav) */
-  .footer-left {
-    grid-area: left;
-    grid-column: auto;
-    justify-self: stretch;
-  }
-
-  /* Nav: 2 columns on mobile */
-  .footer-nav {
-    display: grid;
-
-    /* KEY CHANGE: columns size to their content */
-    grid-template-columns: max-content max-content;
-
-    /* Center the two columns as a unit */
-    justify-content: center;
-
-    /* Keep your existing spacing */
-    gap: 1.75rem 3rem; /* adjust column gap here */
-    align-items: start;
-
-    position: relative;
-    padding-bottom: 4.25rem;
-  }
-
-  /* Footer columns stay stacked: heading above links */
-  .footer-col {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
-  /* Social icons: full-width row below both columns */
-  .footer-col .social-links {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-
-    display: flex;
-    justify-content: center;
-    gap: 0.75rem;
-
-    margin: 0;
-    padding: 0;
-  }
-
-  /* RIGHT wrapper — normal block on mobile, sits in newsletter grid area */
-  .footer-right {
-    grid-area: newsletter;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-
-  .footer-newsletter {
-    align-items: center;
-    text-align: center;
-  }
-
-  .footer-newsletter__desc {
-    max-width: 32ch;
-    margin-left: auto;
-    margin-right: auto;
-  }
-
-  .footer-newsletter__row {
-    width: 100%;
-    max-width: 320px;
-  }
-
-  /* The email field's intrinsic width (~196px, from the input's default
-     size) is the min-content of this whole column, so .footer-right sized
-     itself to 320px inside a 256px grid area at a 320px viewport and the
-     overflow-x:hidden above clipped ~32px off the Subscribe button rather
-     than scrolling the page. Zero the field so it contributes nothing
-     intrinsically, and let the form fill the column so flex-grow hands the
-     field the width that is actually available (~132px at 320px). Font
-     agnostic: the field's default size drives this in all three. */
-  .footer-newsletter__form {
-    width: 100%;
-  }
-
-  .footer-newsletter__input {
-    width: 0;
-  }
-}
 
 /* =========================
    Footer — Newsletter
@@ -2551,74 +618,58 @@ a.footer-cta > span {
 .footer-newsletter {
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
+  gap: var(--space-2);
 }
 
 .footer-newsletter__heading {
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-control);
+  font-size: var(--size-label);
+  font-weight: 700;
+  line-height: var(--leading-label);
 }
 
 .footer-newsletter__desc {
-  font-size: 0.9rem;
-  line-height: 1.5;
-  color: var(--text);
+  font-size: var(--size-label);
+  line-height: var(--leading-label);
+  color: var(--color-text);
   margin: 0;
-  max-width: 34ch;
+  max-width: calc(34 * var(--ch));
 }
 
-/* Status panels — hidden until the submit handler adds .is-visible */
+/* Status panels, hidden until the submit handler adds .is-visible: the
+   contact form's (pages/contact.css), a tint and a one-pixel edge in the
+   words' own color, red for an error and the press green for success
+   ("Color": red is for deleting and errors). Both are tokens, so night
+   needs no rule of its own (Checkpoint A: they were six colors outside
+   the palette, and two more at night). */
 .footer-newsletter__message {
   display: none;
   align-items: center;
-  gap: 0.5rem;
-  font-size: 0.875rem;
-  line-height: 1.4;
-  padding: 0.6rem 0.75rem;
-  border-radius: 6px;
-  border: 1px solid transparent;
-  margin-bottom: 0.25rem;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-press);
+  background: var(--color-tint);
+  font-size: var(--size-margin);
+  line-height: var(--leading-margin);
 }
 
-/* flex, not block — the panel lays out an icon beside its text */
+/* flex, not block: the panel lays out an icon beside its text */
 .footer-newsletter__message.is-visible {
   display: flex;
 }
 
 .footer-newsletter__message--error {
-  color: #661d1d;
-  background-color: #ffeded;
-  border-color: #ff4949;
+  border-color: var(--color-danger);
+  color: var(--color-danger);
 }
 
 .footer-newsletter__message--success {
-  color: #085229;
-  background-color: #e7faf0;
-  border-color: #13ce66;
-}
-
-/* Dark footer (#1d1d1f): a translucent tint of each border color, with pale
-   words (8.5:1 error, 8.7:1 success). The pale light boxes would glare there. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .footer-newsletter__message--error {
-    color: #ffb4b4;
-    background-color: rgba(255, 73, 73, 0.14);
-  }
-  :root:not([data-theme="light"]) .footer-newsletter__message--success {
-    color: #7ee8ac;
-    background-color: rgba(19, 206, 102, 0.14);
-  }
-}
-:root[data-theme="dark"] .footer-newsletter__message--error {
-  color: #ffb4b4;
-  background-color: rgba(255, 73, 73, 0.14);
-}
-:root[data-theme="dark"] .footer-newsletter__message--success {
-  color: #7ee8ac;
-  background-color: rgba(19, 206, 102, 0.14);
+  border-color: var(--color-press);
+  color: var(--color-press);
 }
 
 .footer-newsletter__message-icon {
@@ -2630,83 +681,33 @@ a.footer-cta > span {
 
 .footer-newsletter__row {
   display: flex;
-  gap: 0;
-  margin-top: 0.25rem;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
 }
 
+/* The field and the tinted button are the kit's own (kit-field, kit-btn),
+   at the kit's sizes: 36px with a mouse, 44 on touch. */
 .footer-newsletter__input {
   flex: 1;
   min-width: 0;
-  padding: 10px 14px;
-  font-size: 0.9rem;
-  font-family: inherit;
-  color: var(--text);
-  background: var(--surface-input);
-  border: 1px solid var(--field-border);
-  border-right: none;
-  border-radius: 8px 0 0 8px;
-  transition: border-color 160ms ease;
 }
 
-.footer-newsletter__input:focus {
-  border-color: var(--green-text);
-}
-
-.footer-newsletter__input:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-}
-
-.footer-newsletter__input::placeholder {
-  color: rgba(var(--ink-rgb), 0.7);
-  opacity: 1;
-}
-
-.footer-newsletter__submit {
-  padding: 10px 18px;
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  font-family: inherit;
-  cursor: pointer;
-  white-space: nowrap;
-
-  color: var(--ink);
-  background: var(--green);
-  border: 1px solid var(--green);
-  border-radius: 0 8px 8px 0;
-
-  transition: background-color 180ms ease, color 180ms ease;
-}
-
-.footer-newsletter__submit:hover,
-.footer-newsletter__submit:focus {
-  background: var(--ink);
-  color: var(--green);
-}
-
-.footer-newsletter__submit:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-}
-
-/* Only disabled while a submit is in flight. */
+/* Only disabled while a submit is in flight; the kit draws unavailable. */
 .footer-newsletter__submit:disabled {
-  opacity: 0.6;
   cursor: default;
 }
 
 .footer-newsletter__field-error {
   display: block;
-  font-size: 0.8rem;
-  color: #661d1d;
   min-height: 0;
-  margin-top: 0.2rem;
+  margin-top: var(--space-1);
+  font-size: var(--size-small-label);
+  line-height: var(--leading-small-label);
+  color: var(--color-danger);
 }
 
 .footer-newsletter__turnstile {
-  margin-top: 0.5rem;
+  margin-top: var(--space-2);
 }
 
 .footer-newsletter__honeypot {
@@ -2721,13 +722,6 @@ a.footer-cta > span {
   border: 0;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .footer-newsletter__input,
-  .footer-newsletter__submit {
-    transition: none;
-  }
-}
-
 /* =========================
    Footer — License band
    Full-width subfooter, outside <footer>
@@ -2736,7 +730,7 @@ a.footer-cta > span {
 .footer-license-band {
   background: var(--surface-raised);
   border-top: 1px solid var(--border);
-  padding: 1.25rem 2rem;
+  padding: var(--space-5) var(--space-6);
 }
 
 /* The site mark signs off beside the license line, rather than sitting as a
@@ -2747,7 +741,7 @@ a.footer-cta > span {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.875rem;
+  gap: var(--space-4);
 }
 
 .footer-license-band__mark {
@@ -2755,21 +749,41 @@ a.footer-cta > span {
   display: block;
 }
 
+/* Margin, the size fine print takes on every page (/privacy's date, the
+   Collective's fine print). Beside the mark, BVJ's license line, then the
+   SBLGNT's credit: SblgntCredits' one sentence, with the way to the whole
+   credit on /license after it on its line. The block is no wider than the
+   text column, so a line of fine print is no longer than a line of the
+   translation. */
 .footer-license-band__text {
-  margin: 0;
-  font-size: 0.875rem;
-  line-height: 1.5;
+  max-width: var(--col-text);
+  font-size: var(--size-margin);
+  line-height: var(--leading-margin);
   color: var(--text);
   text-align: left;
 }
 
-/* The license's name is short and is one thing, so it stays on one line. This
-   also keeps the restyle's new-tab mark (an inline-block drawn after the link,
-   restyle.css) beside the name: left to wrap on its own, it dropped to the
-   next row at some widths, away from the link it belongs to. */
+.footer-license-band__text p {
+  margin: 0;
+}
+
+.footer-license-band__source {
+  margin-top: var(--space-2);
+}
+
+.footer-license-band__source .sblgnt-line {
+  display: inline;
+}
+
 .footer-license-band__text a {
   color: var(--green-text);
   text-decoration: underline;
+}
+
+/* A license's name is short and is one thing, so it stays on one line, as
+   does the way to the whole credit. */
+.footer-license-band__text a[href^="https://creativecommons.org/"],
+.footer-license-band__source > a {
   white-space: nowrap;
 }
 
@@ -2780,7 +794,7 @@ a.footer-cta > span {
 
 @media (max-width: 720px) {
   .footer-license-band {
-    padding: 1rem 1.25rem;
+    padding: var(--space-4) var(--space-5);
   }
 
   /* Narrow enough that the mark + text lockup would squeeze the text into a
@@ -2788,7 +802,7 @@ a.footer-cta > span {
   .footer-license-band__inner {
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.75rem;
+    gap: var(--space-3);
   }
 }
 
@@ -2841,27 +855,25 @@ blockquote[id*="-p"] {
 
 /* Safe fallback if hbq appears outside known scripture wrappers */
 blockquote.hbq {
-  margin: 0.6rem 0 0.9rem;
-  margin-left: 0.6rem;
-  padding: 0 0 0 0.95rem;
+  margin: var(--space-2) 0 var(--space-4);
+  margin-left: var(--space-2);
+  padding: 0 0 0 var(--space-4);
   border-left: 2px solid rgba(var(--ink-rgb), 0.16);
   font-style: normal;
   color: inherit;
 }
 
-/* Explicit parity targets: Read View + Chapter View text */
-.rm-page .rm-text blockquote.hbq,
+/* The chapter's text (and Study's LIT panes, which carry the same markup) */
 .chapter-paragraphs blockquote.hbq {
-  margin: 0.6rem 0 0.9rem;
-  margin-left: 0.6rem;
-  padding: 0 0 0 0.95rem;
+  margin: var(--space-2) 0 var(--space-4);
+  margin-left: var(--space-2);
+  padding: 0 0 0 var(--space-4);
   border-left: 2px solid rgba(var(--ink-rgb), 0.16);
   font-style: normal;
   color: inherit;
 }
 
 blockquote.hbq .hbq-line,
-.rm-page .rm-text blockquote.hbq .hbq-line,
 .chapter-paragraphs blockquote.hbq .hbq-line {
   position: relative;
   margin: 0;
@@ -2876,15 +888,16 @@ blockquote.hbq .hbq-line,
 
 /* Verse marker lives in the gutter while staying glued to the first word */
 blockquote.hbq .hbq-line > .vglue,
-.rm-page .rm-text blockquote.hbq .hbq-line > .vglue,
 .chapter-paragraphs blockquote.hbq .hbq-line > .vglue {
   position: relative;
   display: inline;
   white-space: nowrap;
 }
 
+/* A poem's verse number is the prose's (the reading page, "Color": deep
+   green at full strength, at the verse numbers' size and weight), only
+   hung in the gutter. It was 0.72em at 78% opacity (3.97:1). */
 blockquote.hbq .hbq-line .vn,
-.rm-page .rm-text blockquote.hbq .hbq-line .vn,
 .chapter-paragraphs blockquote.hbq .hbq-line .vn {
   position: absolute;
   top: 0;
@@ -2892,9 +905,8 @@ blockquote.hbq .hbq-line .vn,
   width: var(--hbq-vn-gutter);
   text-align: right;
   white-space: nowrap;
-  font-size: 0.72em;
-  font-weight: 500;
-  opacity: 0.78;
+  font-size: var(--size-verse-number);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
@@ -2936,6 +948,25 @@ blockquote.hbq .hbq-line .vn,
   position: relative;
 }
 
+/* Footnote letters stand upright, inside an italic run too (the reading
+   page: italics read worse for dyslexic readers, and the green already sets
+   them apart). */
+.chapter-paragraphs sup.fn-ref,
+.chapter-paragraphs sup.fn-ref a {
+  font-style: normal;
+}
+
+/* A footnote letter adds no height to its line (Checkpoint A). Left to the
+   paragraph's line height, the raised letter's own line box rose above the
+   line's and opened it by about 4px, so a line holding one sat farther from
+   the line above than the rest (18 of John 1's 30 paragraphs). 1, as the
+   verse numbers have (ChapterText.astro), keeps it inside the line in every
+   face, size, and spacing; the letter's box, and so its tap target, is the
+   same. */
+.chapter-paragraphs sup.fn-ref {
+  line-height: 1;
+}
+
 .chapter-paragraphs sup.fn-ref a::after {
   content: "";
   position: absolute;
@@ -2956,8 +987,9 @@ blockquote.hbq .hbq-line .vn,
 
 /* A footnote letter is one letter repeated (ff, fff), so a font's standard
    ligatures would draw its first two f's as one glyph and "fff" would read
-   as a different label. Crimson Text (print) and OpenDyslexic ligate f+f;
-   Inter and Atkinson Hyperlegible Next have no ligatures to turn off. */
+   as a different label. Source Sans 3 and OpenDyslexic ligate f+f (a PDF
+   of John 1 with this rule overridden draws "ff" as one glyph); Atkinson
+   Hyperlegible Next has no ligatures to turn off. */
 .chapter-paragraphs sup.fn-ref,
 .footnotes .footnote-backlink {
   font-variant-ligatures: none;
@@ -2985,13 +1017,13 @@ html {
 
 
 
-.chiasm { margin-top: 0.5rem; }
+.chiasm { margin-top: var(--space-2); }
 
 .chiasm-line{
   display: flex;
   align-items: flex-start;
-  gap: 0.5rem;
-  margin: 0.15rem 0;
+  gap: var(--space-2);
+  margin: var(--space-1) 0;
 }
 
 /* fixed “label column” so wraps line up nicely */
@@ -3008,10 +1040,10 @@ html {
 
 /* indentation levels */
 .chiasm-line.lvl-0{ padding-left: 0; }
-.chiasm-line.lvl-1{ padding-left: 1.25rem; }
-.chiasm-line.lvl-2{ padding-left: 2.5rem; }
-.chiasm-line.lvl-3{ padding-left: 3.75rem; }
-.chiasm-line.lvl-4{ padding-left: 5rem; }
+.chiasm-line.lvl-1{ padding-left: var(--space-4); }
+.chiasm-line.lvl-2{ padding-left: var(--space-6); }
+.chiasm-line.lvl-3{ padding-left: var(--space-7); }
+.chiasm-line.lvl-4{ padding-left: var(--space-8); }
 
 /* =========================================================
    Reader-selectable font modes
@@ -3033,23 +1065,16 @@ html[data-font="atkinson"] * {
   font-family: 'Atkinson Hyperlegible Next Variable', sans-serif !important;
 }
 
-/* Each mode carries its own --ch (see the token block up top), because neither
-   of these faces has a metric-matched fallback the way Inter and Crimson do:
-   both stacks end at plain sans-serif, which gave them the largest column swing
-   on the site when the real font landed (~10% for OpenDyslexic, ~16% for
-   Atkinson). Pinning per font also preserves each reader's existing measure,
-   notably OpenDyslexic's markedly shorter line: one shared width would have
-   lengthened it ~26%, against the buy-back-space rule these modes are built on. */
-html[data-font="dyslexic"] {
-  --ch: 0.5em;
-}
-
-html[data-font="atkinson"] {
-  --ch: 0.648em;
-}
+/* Each mode carries its own --ch and --char (tokens.css, at its foot),
+   because neither of these faces has a metric-matched fallback in its mode:
+   both stacks end at plain sans-serif, which gave them the largest column
+   swing on the site when the real font landed (~10% for OpenDyslexic, ~16%
+   for Atkinson). Pinning per font also preserves each reader's measure,
+   notably OpenDyslexic's markedly shorter line. */
 
 /* Text size and line spacing (Display tray). Medium and Normal carry no
-   attribute. The steps are 16 / 18 / 20 / 23px at the 18px body size. */
+   attribute. The steps are 16 / 18 / 20 / 23 at Medium's 18, as a scale
+   of each surface's own size. */
 html[data-size="sm"] {
   --reading-scale: calc(16 / 18);
 }
@@ -3089,136 +1114,32 @@ html[data-leading="roomy"] {
   }
 }
 
-/* Mobile nav: OpenDyslexic glyphs are wider — scale down so links fit the
-   overlay. Deliberately dyslexic-only: Atkinson's metrics are close to
-   Inter's, so it must not inherit OpenDyslexic's width compensations. */
-html[data-font="dyslexic"] .menu-overlay__nav a {
-  font-size: 1.7rem;
-}
-
-@media (max-width: 520px) {
-  html[data-font="dyslexic"] .menu-overlay__nav a {
-    font-size: 1.45rem;
-  }
-}
-
-/* Narrow phones: even 1.45rem leaves "Commitments" at 309.8px, wider than
-   the panel's interior. The base rule beside the overlay styles reclaims the
-   panel padding for every font; OpenDyslexic needs the extra step on top. */
-@media (max-width: 400px) {
-  html[data-font="dyslexic"] .menu-overlay__nav a {
-    font-size: 1.2rem;
-  }
-}
-
-/* Header: collapse to the hamburger earlier. The desktop nav row measures
-   ~1009px in OpenDyslexic (vs ~747px in Inter), which leaves the brand's
-   minmax(0, 1fr) column nothing to work with: it shrinks to ~54px and
-   .site-header__title's overflow:hidden clips the wordmark to zero width,
-   so the nav appears to sit on top of the site title. Nothing here can be
-   solved by swapping to the short title — "LIT Bible" alone is ~213px in
-   OpenDyslexic, and check() in SiteHeader.astro already forces it.
-   Brand (48px logo + 14px gap + 213px title) + 18px gaps + 24px padding +
-   the nav needs ~1344px, so hand the nav to the overlay below 1400px and
-   keep every label at its readable size. Mirrors the 1100px block above,
-   which still governs the other two fonts. */
-@media (max-width: 1400px) {
-  html[data-font="dyslexic"] .site-header__inner {
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: 12px;
-  }
-
-  html[data-font="dyslexic"] .site-nav {
-    display: none;
-  }
-
-  html[data-font="dyslexic"] .site-header__menu-toggle {
-    display: inline-flex;
-  }
-
-  html[data-font="dyslexic"] .site-header__title .title-truncatable {
-    overflow: visible;
-    text-overflow: clip;
-  }
-
-  /* The nav is gone, so its search and Aa go with it and the actions pair
-     takes over. Needs to out-specify the min-width:1101px rule that hides it. */
-  html[data-font="dyslexic"] .site-header__nav-tools {
-    display: none;
-  }
-
-  html[data-font="dyslexic"]
-    .site-header__actions
-    .site-header__font-toggle--actions,
-  html[data-font="dyslexic"]
-    .site-header__actions
-    .site-header__search--actions,
-  html[data-font="dyslexic"]
-    .site-header__actions
-    .site-header__desk--actions {
-    display: inline-flex;
-  }
-}
-
-/* …except under 360px, where the search icon moves into the phone menu for
-   every font (see .menu-overlay__search). Needs the same specificity, later. */
-@media (max-width: 359px) {
-  html[data-font="dyslexic"]
-    .site-header__actions
-    .site-header__search--actions {
-    display: none;
-  }
-}
-
-/* Phones: even the short title overruns the row once the logo and the
-   Aa/hamburger pair (~110px in OpenDyslexic) take their share — 213px of
-   wordmark into ~171px of space at 375px. Scale it with the viewport so it
-   fits from 320px up instead of being silently clipped. */
-@media (max-width: 640px) {
-  html[data-font="dyslexic"] .site-header__title {
-    font-size: clamp(0.95rem, 4.6vw, 1.85rem);
-  }
-}
-
-/* Footer newsletter: the email field's intrinsic width (from its size
-   attribute) is ~327px in OpenDyslexic, and with "Subscribe" at ~170px the
-   row's max-content reaches ~497px — wider than its 1fr grid track, so
-   .footer-right blows the track out and pushes the page sideways (~61px at
-   920px, on every page, since this is SiteFooter). Zeroing the width lets
-   flex-grow size the field from the space that's actually there, keeping
-   the field and button joined on one line.
-
-   Bounded to the two-column footer on purpose: below 721px the grid is a
-   single 1fr column and .footer-right centers instead of shrink-to-fit, so
-   there is no track to blow out and a zero-width field would collapse to
-   ~29px against the button's 170px. */
-@media (min-width: 721px) {
-  html[data-font="dyslexic"] .footer-newsletter__input {
-    width: 0;
-  }
-}
-
 /* =========================
    Chapter tools (Chapter View): verse-range highlight, verse menu,
    footnote popovers — see src/scripts/chapter-tools.js
    ========================= */
 
-/* Soft highlight for verses addressed by #vN / #vN-M links, and for the
-   live selection while the verse menu is open */
+/* Soft highlight for verses addressed by #vN / #vN-M links, for the live
+   selection while the verse menu is open, and for the word a footnote
+   belongs to while a phone's footnote sheet is open (PH-21,
+   margin-footnote.js) */
 ::highlight(lit-verse-range),
-::highlight(lit-verse-select) {
+::highlight(lit-verse-select),
+::highlight(lit-fn-word) {
   background-color: rgba(32, 157, 80, 0.16);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) ::highlight(lit-verse-range),
-  :root:not([data-theme="light"]) ::highlight(lit-verse-select) {
+  :root:not([data-theme="light"]) ::highlight(lit-verse-select),
+  :root:not([data-theme="light"]) ::highlight(lit-fn-word) {
     background-color: rgba(32, 157, 80, 0.32);
   }
 }
 
 :root[data-theme="dark"] ::highlight(lit-verse-range),
-:root[data-theme="dark"] ::highlight(lit-verse-select) {
+:root[data-theme="dark"] ::highlight(lit-verse-select),
+:root[data-theme="dark"] ::highlight(lit-fn-word) {
   background-color: rgba(32, 157, 80, 0.32);
 }
 
@@ -3229,16 +1150,18 @@ html[data-font="dyslexic"] .menu-overlay__nav a {
   bottom: 18px;
   transform: translateX(-50%);
   z-index: 55;
-  padding: 9px 16px;
-  border: 1px solid rgba(var(--ink-rgb), 0.14);
-  border-radius: 999px;
-  background: var(--surface-raised);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-float-edge);
+  border-radius: var(--radius-press);
+  background: var(--color-float);
   color: var(--text);
   font: inherit;
-  font-size: 0.88rem;
+  font-family: var(--font-control);
+  font-size: var(--size-label);
   font-weight: 600;
+  line-height: var(--leading-label);
   cursor: pointer;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+  box-shadow: var(--shadow-float);
 }
 
 .lit-clear-chip:hover {
@@ -3250,15 +1173,14 @@ html[data-font="dyslexic"] .menu-overlay__nav a {
    changing layout — superscript digits alone are far below comfortable
    thumb-target size. A footnote letter's overlay sits above this one where
    they meet (see the footnote rules above).
-   The resting green + dotted underline is the always-visible "tappable"
-   affordance (touch devices never see :hover). */
+   Deep green is the always-visible "pressable" mark (touch devices never
+   see :hover): what can be pressed is deep green, and nothing else is, so
+   the number needs no underline ("Color": “Deep green, no underline”). */
 .chapter-paragraphs sup.vn {
   cursor: pointer;
   position: relative;
-  color: var(--green-text, #0f6b33);
-  text-decoration: underline dotted;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 2px;
+  color: var(--color-press);
+  text-decoration: none;
 }
 
 .chapter-paragraphs sup.vn::after {
@@ -3271,10 +1193,12 @@ html[data-font="dyslexic"] .menu-overlay__nav a {
   transform: translate(-50%, -50%);
 }
 
+/* Pointed at is one step stronger, with no movement ("The kit"). */
 .chapter-paragraphs sup.vn:hover,
 .chapter-paragraphs sup.vn:active {
-  opacity: 1;
-  text-decoration-style: solid;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
 }
 
 /* Display tray: verse numbers and footnote letters can be turned off in Study
@@ -3282,8 +1206,7 @@ html[data-font="dyslexic"] .menu-overlay__nav a {
    and a scroll target (#v16, the note's backlink), so it is hidden visually
    rather than removed: it stays in the tab order and reappears while it has
    keyboard focus, the skip-link pattern. The .vn-gap after a number is its
-   no-break space (chapter-html.ts), which goes with it. Read View has its
-   own rule (read-mode.css), and strips footnote letters at build.
+   no-break space (chapter-html.ts), which goes with it.
    A text with switches of its own is left to them ([data-own-marks]: the
    Study Desk's LIT pane, where each pane sets its own; desk.css). */
 html[data-vn="off"] .chapter-paragraphs:not([data-own-marks]) sup.vn:not(:focus-visible),
@@ -3305,7 +1228,7 @@ html[data-vn="off"] .chapter-paragraphs:not([data-own-marks]) sup.vn:not(:focus-
 
 /* The term lens (term-lens.js): a quiet dotted underline under each key term
    in Chapter View. Not a link or a control, so it takes no colour of its own
-   and never prints. The Display tray's "Key terms" box turns it off. */
+   and never prints. The Display tray's "Key terms" switch turns it off. */
 .chapter-paragraphs .term {
   text-decoration: underline dotted;
   text-decoration-thickness: 1px;
@@ -3338,13 +1261,13 @@ html[data-terms="off"] .chapter-paragraphs:not([data-own-marks]) .term {
   font-style: italic;
 }
 
-.term-card .term-card__also {
-  font-size: 0.92em;
-}
-
-/* Floating panel shared by the verse menu and footnote popovers.
-   Above everything else while open — the scripture toolbar sits at z 80/90,
-   the searchbar tray at 999, and its tooltips at 1000. */
+/* Floating panel shared by the verse menu and footnote popovers. Above
+   everything else on the page while open but the header and the line that
+   stays (header.css, the layers): one that scrolls with the page goes under
+   them with the words around it. It opens between them and the window's foot
+   and never grows past either (lit-panel.js, window-room.js; BVJ,
+   2026-12-02): as tall as that room, it scrolls inside itself, its name and
+   its × staying at its top. */
 .lit-panel {
   /* What the Display tray's text size does to a panel. A panel hangs off
      <body>, outside every reading column, so it takes the size from this and
@@ -3359,139 +1282,436 @@ html[data-terms="off"] .chapter-paragraphs:not([data-own-marks]) .term {
   box-sizing: border-box;
   min-width: 200px;
   max-width: calc(380px * var(--panel-scale, 1));
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: var(--surface-raised);
+  max-height: var(--window-room, calc(100dvh - var(--space-5)));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-3) var(--space-3);
+  border-radius: var(--radius-float);
+  background: var(--color-float);
   color: var(--text);
-  border: 1px solid rgba(var(--ink-rgb), 0.14);
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.22);
-  font-size: calc(0.95rem * var(--panel-scale, 1));
-  line-height: 1.55;
+  border: 1px solid var(--color-float-edge);
+  box-shadow: var(--shadow-float);
+  /* Margin, a note's size ("Ten sizes"); a menu's is Label (below). */
+  font-size: calc(var(--size-margin) * var(--panel-scale, 1));
+  line-height: var(--leading-margin);
 }
 
 .lit-panel:focus {
   outline: none;
 }
 
-/* The verse menu and the selection panel are controls. */
+/* The name and the × stay at the top of a panel that scrolls inside itself:
+   the header takes over the panel's padding above and beside it, so nothing
+   shows there as the rest goes under (a field's focus ring among it), and a
+   keyboard's stop lands below it. A phone's sheet has its handle over them
+   (below), and a window scrolls its body alone. */
+.lit-panel:not(.lit-panel--sheet, .lit-window):has(> .lit-panel__header:first-child) {
+  padding-top: 0;
+  scroll-padding-top: var(--space-7);
+}
+
+.lit-panel:not(.lit-panel--sheet, .lit-window) > .lit-panel__header:first-child {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin-inline: calc(-1 * var(--space-3));
+  padding: var(--space-3) var(--space-3) 0;
+  background: inherit;
+}
+
+/* A panel opened beside what called it (the verse menu, the selection's
+   panel, a footnote's popover, a key term's card, a reference's preview)
+   fades in and rises 4px toward it ("Motion": Quick; MO-02, queue Q194):
+   up from under it, or down onto it where it opens above. lit-panel.js
+   marks a first opening .lit-panel--rise and the side it took
+   .lit-panel--above. One that takes another's place (a range grown, a
+   color chosen, the next term) comes at once, as a sheet does, since a
+   rise there flashes. The tooltip (.lit-tip, below) takes the same. */
+.lit-panel--rise {
+  animation: lit-panel-rise var(--dur-quick) var(--ease);
+}
+
+.lit-panel--rise.lit-panel--above {
+  animation-name: lit-panel-drop;
+}
+
+@keyframes lit-panel-rise {
+  from {
+    opacity: 0;
+    translate: 0 var(--space-1);
+  }
+}
+
+@keyframes lit-panel-drop {
+  from {
+    opacity: 0;
+    translate: 0 calc(-1 * var(--space-1));
+  }
+}
+
+/* The verse menu and the selection panel are controls, in the controls'
+   face at the Label size. */
 .lit-panel--menu {
   --panel-scale: var(--control-scale, 1);
+  font-family: var(--font-control);
+  font-size: calc(var(--size-label) * var(--panel-scale, 1));
+  line-height: var(--leading-label);
 }
 
 /* A footnote, a key term's card and a reference preview are text to read, so
-   they take the reader's size and line spacing whole. After the menu's rule:
-   a panel is never both, and this one would be the one to keep. Long
-   footnotes scroll inside the popover instead of overflowing the viewport. */
+   they take the reader's size and line spacing whole, at the Margin size: a
+   note beside a line, which a footnote is in the margin and stands in for as
+   the popover and a phone's sheet (SITE-FEATHERBOA.md, "Ten sizes"; a margin
+   note, an article's footnotes, and Home's are the same). After the menu's
+   rule: a panel is never both, and this one would be the one to keep. */
 .lit-panel--footnote {
   --panel-scale: var(--reading-scale, 1);
-  line-height: calc(1.55 + var(--reading-leading-extra, 0));
-  max-height: min(55vh, calc(420px * var(--panel-scale, 1)));
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  font-size: calc(var(--size-margin) * var(--panel-scale, 1));
+  line-height: calc(var(--leading-margin) + var(--reading-leading-extra, 0));
+  max-height: min(55vh, calc(420px * var(--panel-scale, 1)), var(--window-room, 100dvh));
 }
 
+/* A panel a finger opens on a phone (under 700px) is a sheet at the thumb
+   (lit-panel.js, bottom-sheet.js; SITE-FEATHERBOA.md, "The phone" and
+   "Motion"; PH-21, MO-04): the window's width, as tall as it needs up to a
+   little over half the window, scrolling inside. It rises its full height at
+   the Large speed while the page dims behind it (.sheet-scrim); one taking
+   another's place is up already (--swap). Its handle and header stay at its
+   top as it scrolls, and a finger drags it down by either to close it, or a
+   footnote up to the window's full height below the bar at its top
+   (--full). It leaves at once, as every floating panel does, unless a finger
+   sends it down (--leaving). Over the bars and the page, which it dims.
+   Reduced motion leaves all of it still (the rule at this file's top). */
 .lit-panel--sheet {
+  z-index: 1190;
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
   max-width: none;
-  border-radius: 16px 16px 0 0;
-  padding: 16px 18px calc(16px + env(safe-area-inset-bottom));
-  max-height: 55vh;
-  overflow-y: auto;
+  border-radius: var(--radius-float) var(--radius-float) 0 0;
+  padding: 0 var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom));
+  max-height: 55dvh;
+  transition:
+    transform var(--dur-large) var(--ease),
+    max-height var(--dur-large) var(--ease);
+}
+
+/* Over the chips' own padding (below): the handle is the sheet's top. */
+.lit-panel.lit-panel--sheet {
+  padding-top: 0;
+}
+
+@starting-style {
+  .lit-panel--sheet:not(.lit-panel--swap) {
+    transform: translateY(100%);
+  }
+}
+
+.lit-panel--sheet.lit-panel--full {
+  max-height: calc(100dvh - max(var(--space-7), var(--window-top, 0px)));
+}
+
+.lit-panel--sheet.lit-panel--sliding {
+  transition: none;
+}
+
+.lit-panel--sheet.lit-panel--leaving {
+  transition: transform var(--dur-large-out) var(--ease);
+}
+
+/* A sheet's handle (bottom-sheet.js's sheetHandle; this sheet's and the Go
+   deeper sheet's, reading-page.css): a short bar for the eye, since a
+   keyboard has the × and Escape, in a strip a finger finds easily. */
+.sheet-handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--space-5);
+  touch-action: none;
+}
+
+.sheet-handle::before {
+  content: "";
+  width: var(--space-6);
+  height: 4px;
+  border-radius: var(--radius-press);
+  background: rgba(var(--ink-rgb), 0.3);
+}
+
+/* This sheet scrolls whole, so its handle stays put at its top. */
+.lit-panel--sheet > .sheet-handle {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--color-float);
+}
+
+.lit-panel--sheet > .lit-panel__header {
+  position: sticky;
+  top: var(--space-5);
+  z-index: 1;
+  padding-bottom: var(--space-1);
+  background: var(--color-float);
+  touch-action: none;
+}
+
+/* The page dimmed behind a phone's sheet (bottom-sheet.js), on the one
+   scrim every sheet uses (tokens.css). It takes no taps: the page under it
+   still answers, so another verse number extends the range and a tap
+   elsewhere closes the sheet. */
+.sheet-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 1189;
+  background: var(--color-scrim);
+  pointer-events: none;
+  transition: opacity var(--dur-large) var(--ease);
+}
+
+@starting-style {
+  .sheet-scrim {
+    opacity: 0;
+  }
+}
+
+.sheet-scrim.sheet-scrim--leaving {
+  opacity: 0;
+  transition: opacity var(--dur-large-out) var(--ease);
 }
 
 .lit-panel__header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 6px;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
 }
 
+/* A panel's name ("John 3:16," a key term, "Edit note"): Label, in the
+   controls' face, in a menu or a panel of text alike. */
 .lit-panel__heading {
-  margin: 0 0 6px;
-  font-size: calc(0.85rem * var(--panel-scale, 1));
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  color: rgba(var(--ink-rgb), 0.7);
+  margin: 0 0 var(--space-1);
+  font-family: var(--font-control);
+  font-size: calc(var(--size-label) * var(--panel-scale, 1));
+  font-weight: 600;
+  line-height: var(--leading-label);
+  color: rgba(var(--ink-rgb), var(--text-3-alpha));
 }
 
 .lit-panel__header .lit-panel__heading {
   margin-bottom: 0;
 }
 
-.lit-panel__close {
+/* A footnote's header (panel-pieces.js, footnotePanel; BDR, 2026-12-01,
+   E234, as both apps head one): the letter in its box, then the word the
+   letter hangs on as the panel's name, and its book, chapter, and verse
+   under that. The box is the letter as the text sets it, upright and green,
+   on a green tint; it has no edge and answers no press, since it is no
+   button. Study's pinned footnotes lead with it too (desk.css). */
+.lit-fn-letter {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 1.75em;
+  height: 1.75em;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-press);
+  background: color-mix(in srgb, var(--color-press) 16%, transparent);
+  color: var(--green-text);
+  font-family: var(--font-control);
+  font-size: calc(var(--size-label) * var(--panel-scale, 1));
+  font-style: normal;
+  font-weight: 700;
+  font-variant-ligatures: none;
+  line-height: 1;
+}
+
+.lit-fn-head__names {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.lit-fn-head__ref {
+  margin: 0;
+  font-family: var(--font-control);
+  font-size: calc(var(--size-small-label) * var(--panel-scale, 1));
+  line-height: var(--leading-small-label);
+  color: rgba(var(--ink-rgb), var(--text-3-alpha));
+}
+
+.lit-panel__close:not(.kit-icon) {
   flex: none;
   width: 30px;
   height: 30px;
   padding: 0;
-  border: none;
-  border-radius: 999px;
-  background: rgba(var(--ink-rgb), 0.08);
-  color: rgba(var(--ink-rgb), 0.75);
   font-size: 1.15rem;
   line-height: 1;
   cursor: pointer;
 }
 
-.lit-panel__close:hover {
-  background: rgba(var(--ink-rgb), 0.16);
+/* The verse menu's ×, the kit's icon alone: its 36px target reaches into the
+   panel's corner, so the header stays a line of text high. */
+.lit-panel--menu .lit-panel__header > .lit-panel__close {
+  margin-block: calc(-1 * var(--space-2));
+  margin-inline-end: calc(-1 * var(--space-2));
 }
 
 .lit-panel--menu {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
+}
+
+/* The verse menu and the selection panel are 420px wide (BS-01), and hold
+   that width whatever their choices are, so opening an action's choices
+   beneath its line (Q149) never moves the panel's edge: by its words alone
+   the panel would be 326px with Study's three on a line and grow to 420 when
+   Copy's opened. In the controls' face Copy's three choices need 319px of the
+   inner width (394px) and keep one line (the Browser pane, 2026-11-28);
+   OpenDyslexic's wrap whole, as a phone's sheet, which keeps its full width,
+   may. */
+.lit-panel--menu:not(.lit-panel--sheet):has(> .lit-panel__acts) {
+  width: min(calc(420px * var(--panel-scale, 1)), calc(100vw - 24px));
+  max-width: calc(420px * var(--panel-scale, 1));
 }
 
 .lit-panel__btn {
   display: block;
   width: 100%;
-  padding: 9px 10px;
-  border: none;
-  border-radius: 8px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
+  padding: var(--space-2) var(--space-2);
+  font-size: inherit;
+  line-height: inherit;
   text-align: left;
   cursor: pointer;
 }
 
-.lit-panel__btn:hover {
-  background: rgba(32, 157, 80, 0.12);
-  color: var(--green-text);
-}
-
-.lit-panel__btn--done {
-  color: var(--green-text);
-  font-weight: 600;
-}
-
+/* A row in a menu, a tinted chip in the chips layout (kit.css). A button that
+   says it is done or failed takes the same look as the rest. */
 .lit-panel__btn--error {
-  color: rgba(var(--ink-rgb), 0.7);
-  font-size: calc(0.85rem * var(--panel-scale, 1));
   cursor: default;
 }
 
-/* "Or copy one part" — heads the per-block buttons the verse menu adds when a
-   verse spans a block quote or a mid-verse paragraph break. A hairline rule
-   separates them from the whole-verse actions above. */
+/* A small heading over a group of buttons: "Or copy one part" under Copy's
+   choices (the per-block buttons the verse menu adds when a verse spans a
+   block quote or a mid-verse paragraph break), and a finger's flat groups. A
+   hairline rule separates it from what is above. */
 .lit-panel__subheading {
-  margin: 8px 0 4px;
-  padding-top: 8px;
+  margin: var(--space-2) 0 var(--space-1);
+  padding-top: var(--space-2);
   border-top: 1px solid rgba(var(--ink-rgb), 0.12);
-  font-size: calc(0.78rem * var(--panel-scale, 1));
+  font-size: calc(var(--size-small-label) * var(--panel-scale, 1));
   font-weight: 600;
-  color: rgba(var(--ink-rgb), 0.7);
+  line-height: var(--leading-small-label);
+  color: rgba(var(--ink-rgb), var(--text-3-alpha));
 }
 
-/* Part previews are a line of scripture, so let them wrap rather than forcing
-   the panel wider; they sit visually below the fixed-label actions. */
-.lit-panel__subheading + [role="group"] .lit-panel__btn {
-  font-size: calc(0.9rem * var(--panel-scale, 1));
-  line-height: 1.35;
+/* The verse menu's and the selection panel's actions (Featherboa, "Beside
+   scripture"; src/lib/verse-actions.mjs, drawn by verseActions in
+   panel-pieces.js), on two lines (BVJ, Checkpoint A, Q149): Highlight,
+   Note, and Bookmark, then Copy and Share, an icon and a word each: the
+   kit's plain buttons with a mouse, its tinted chips with a finger, each
+   line wrapping whole where it is too narrow (an accessibility face at the
+   largest size). A line with nothing on it (Study's, without Study) is
+   hidden. Where rows follow (Study's), a hairline sets them apart. */
+.lit-panel__acts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.lit-panel__acts--rows {
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-hairline);
+}
+
+.lit-panel__actline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.lit-panel__actline[hidden] {
+  display: none;
+}
+
+/* The kit's controls take their own display, which beats the hidden
+   attribute's: an action Study hasn't taken, Remove highlight until the
+   words hold one. */
+.lit-panel--menu :is(.kit-btn, .kit-row, .kit-dot)[hidden] {
+  display: none;
+}
+
+/* What a pressed action shows beneath (one at a time): the box follows the
+   pressed button in the tab order and is drawn under that whole line. */
+.lit-panel__choices {
+  order: 1;
+  flex: 1 0 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  padding-top: var(--space-1);
+}
+
+.lit-panel__choices[hidden] {
+  display: none;
+}
+
+.lit-panel__choices > :is(.lit-panel__line, .lit-panel__hint, .lit-panel__subheading, .lit-panel__parts, .lit-panel__row, .desk-print-part) {
+  flex: 1 0 100%;
+}
+
+/* Share's choices (Q149) side by side, as Copy's are: Share text…, Share
+   image…, and Study's Print…. A step that has opened (Share image…'s
+   questions, Print…'s three) takes a line of its own. */
+.lit-panel__choices > :is(.lit-image--open, .lit-panel__step--open) {
+  flex: 1 0 100%;
+}
+
+/* A line of choices side by side: Bookmark's Remove and Edit, Highlight's
+   colors and Remove highlight. */
+.lit-panel__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* "Or copy one part": each part a line of scripture, which wraps rather than
+   forcing the panel wider. */
+.lit-panel__parts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.lit-panel--chips .lit-panel__parts > .kit-btn {
+  justify-content: flex-start;
+  white-space: normal;
+  text-align: left;
+}
+
+/* The rows under the actions (Add to sheet…, Add to collection…, Show in
+   Notebook), each in its place by the list's order, empty until filled.
+   With a mouse each is the kit's plain button as wide as the menu, its icon
+   and words at the start, a flyout's chevron at the end. */
+.lit-panel__slot {
+  display: contents;
+}
+
+.lit-panel--menu:not(.lit-panel--chips) .lit-panel__slot .kit-btn {
+  width: 100%;
+  justify-content: flex-start;
+}
+
+/* A finger's actions share their line evenly, two in exact halves, never
+   narrower than a label. */
+.lit-panel--chips .lit-panel__act {
+  flex: 1 1 0;
 }
 
 .lit-panel__body {
@@ -3516,12 +1736,17 @@ html[data-terms="off"] .chapter-paragraphs:not([data-own-marks]) .term {
    by side in rows (.lit-panel__row), trimmed padding. The parts and the hint
    each take the whole width. */
 .lit-panel--chips {
-  gap: 6px;
-  padding: 10px;
+  gap: var(--space-1);
+  padding: var(--space-2);
+}
+
+.lit-panel--chips:not(.lit-panel--sheet) > .lit-panel__header:first-child {
+  margin-inline: calc(-1 * var(--space-2));
+  padding: var(--space-2) var(--space-2) 0;
 }
 
 .lit-panel--sheet.lit-panel--chips {
-  padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  padding-bottom: calc(var(--space-2) + env(safe-area-inset-bottom));
 }
 
 /* Beside the text rather than a sheet: a panel sized to its content would
@@ -3529,6 +1754,12 @@ html[data-terms="off"] .chapter-paragraphs:not([data-own-marks]) .term {
    fit into. */
 .lit-panel--chips:not(.lit-panel--sheet) {
   width: min(calc(380px * var(--panel-scale, 1)), calc(100vw - 24px));
+}
+
+/* The verse menu's and the selection panel's card, as wide as their mouse
+   form (above), so their lines and choices lie as they do there. */
+.lit-panel--chips:not(.lit-panel--sheet):has(> .lit-panel__acts) {
+  width: min(calc(420px * var(--panel-scale, 1)), calc(100vw - 24px));
 }
 
 .lit-panel--chips .lit-panel__heading,
@@ -3539,37 +1770,23 @@ html[data-terms="off"] .chapter-paragraphs:not([data-own-marks]) .term {
 }
 
 .lit-panel--chips .lit-panel__subheading {
-  margin-top: 2px;
+  margin-top: var(--space-1);
 }
 
-/* Each label on one line. */
+/* Each label on one line: the glossary's selection panel (its two copies,
+   menuButton in panel-pieces.js), whose buttons are the kit's by name. */
 .lit-panel--chips .lit-panel__btn {
   width: auto;
-  padding-inline: 8px;
+  padding-inline: var(--space-2);
   white-space: nowrap;
   text-align: center;
-  background: rgba(var(--ink-rgb), 0.06);
 }
 
-/* OpenDyslexic runs far wider, and Make an image needed 178px against a
-   half row of 174–177px, so Share… and Make an image each took a line. The
-   side padding only sets a button's minimum (they are wider than their
-   labels anyway), so trimming it changes nothing visible and brings the
-   minimum to 170px. */
+/* OpenDyslexic runs far wider. The side padding only sets a button's minimum
+   (they are wider than their labels anyway), so trimming it changes nothing
+   visible and lets two longer labels share a half row each. */
 html[data-font="dyslexic"] .lit-panel--chips .lit-panel__btn {
-  padding-inline: 4px;
-}
-
-/* The parts are lines of scripture: left-aligned rows that wrap. */
-.lit-panel--chips .lit-panel__subheading + [role="group"] {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.lit-panel--chips .lit-panel__subheading + [role="group"] .lit-panel__btn {
-  white-space: normal;
-  text-align: left;
+  padding-inline: var(--space-1);
 }
 
 /* Buttons that share a row (panelRow in chapter-tools.js). Elsewhere the
@@ -3583,69 +1800,42 @@ html[data-font="dyslexic"] .lit-panel--chips .lit-panel__btn {
   display: none;
 }
 
-/* A flyout row (panel-flyout.js): the verse menu's and the selection panel's
-   "Copy text ▸" and "Share ▸", and the Study Desk's "Bookmark ▸" and "Print ▸".
-   A mouse's rows only; a finger's chips stay flat. The menu is fixed to the
-   window beside its row, so the panel's scrolling never clips it. Its colors
-   are theme tokens, so both dark-mode selectors reach it. */
-.lit-flyout__trigger {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
+/* A flyout row (panel-flyout.js): Study's "Add to sheet…" and "Add to
+   collection…" in the verse menu and the selection panel. A mouse's rows
+   only; a finger's chips stay flat. The menu is fixed to the window
+   beside its row, so the panel's scrolling never clips it. Its colors are
+   theme tokens, so both dark-mode selectors reach it. */
 
 /* A chevron at the row's right edge, drawn with borders so it keeps the text's
    color in both themes and is easy to see. */
-.lit-flyout__trigger::after,
-.lit-flyout__more::after {
+.lit-flyout__trigger::after {
   content: "";
   flex: none;
   width: 8px;
   height: 8px;
   margin-left: auto;
-  margin-right: 4px;
+  margin-right: var(--space-1);
   border-top: 2.5px solid currentColor;
   border-right: 2.5px solid currentColor;
   transform: rotate(45deg);
 }
 
-/* A split row: the row's own button, then a chevron button that opens the menu. */
-.lit-flyout__split {
-  display: flex;
-  align-items: stretch;
-}
-
-.lit-flyout__split > .lit-panel__btn:first-child {
-  flex: 1 1 auto;
-  width: auto;
-  min-width: 0;
-}
-
-.lit-flyout__more {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  padding: 9px 4px;
-}
-
-.lit-flyout__more::after {
-  margin: 0 0 0 -3px;
-}
-
+/* As tall as its room, which panel-flyout.js sets; past that it scrolls
+   inside itself (E179). */
 .lit-flyout__menu {
   position: fixed;
   z-index: 1110;
   box-sizing: border-box;
   min-width: calc(220px * var(--panel-scale, 1));
   max-width: calc(340px * var(--panel-scale, 1));
-  padding: 8px 10px;
-  border-radius: 12px;
-  background: var(--surface-raised);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-2) var(--space-2);
+  border-radius: var(--radius-float);
+  background: var(--color-float);
   color: var(--text);
-  border: 1px solid rgba(var(--ink-rgb), 0.14);
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.22);
+  border: 1px solid var(--color-float-edge);
+  box-shadow: var(--shadow-float);
 }
 
 .lit-flyout__menu[hidden] {
@@ -3661,14 +1851,22 @@ html[data-font="dyslexic"] .lit-panel--chips .lit-panel__btn {
   z-index: 1200;
   box-sizing: border-box;
   max-width: min(280px, calc(100vw - 16px));
-  padding: 4px 8px;
+  padding: var(--space-1) var(--space-2);
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: var(--radius-press);
   background: var(--text);
   color: var(--surface);
-  font: 500 0.75rem/1.35 Inter, "Inter Fallback", system-ui, sans-serif;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  font: 600 var(--size-small-label) / var(--leading-small-label) var(--font-control);
+  box-shadow: var(--shadow-float);
   pointer-events: auto;
+  /* It rises toward its control as it first shows (Q194), or comes down
+     onto it where it shows above (tip.js marks that one); moving on to the
+     next control while it shows, it comes at once. */
+  animation: lit-panel-rise var(--dur-quick) var(--ease);
+}
+
+.lit-tip--above {
+  animation-name: lit-panel-drop;
 }
 
 .lit-tip[hidden] {
@@ -3681,30 +1879,17 @@ html[data-font="dyslexic"] .lit-panel--chips .lit-panel__btn {
   }
 }
 
-.lit-flyout__menu .lit-panel__btn {
-  white-space: nowrap;
-}
-
-/* Keyboard focus on a panel button: the shared ring. */
-.lit-flyout__trigger:focus-visible,
-.lit-flyout__more:focus-visible,
-.lit-flyout__menu .lit-panel__btn:focus-visible,
-.lit-flyout__split > .lit-panel__btn:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: -2px;
-}
-
 .lit-panel--chips .lit-panel__row {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--space-1);
 }
 
 /* Shared out evenly, but never narrower than a label, so a button that
    can't fit (OpenDyslexic on a narrow phone) wraps to a line of its own
    rather than its label breaking. A pair takes exact halves, so every
    two-button row in either panel matches: an even share from a zero basis
-   would hand Share… its padding on top of Make an image's. */
+   would hand Share text… its padding on top of Share image…'s. */
 .lit-panel--chips .lit-panel__row > * {
   flex: 1 1 0;
 }
@@ -3713,10 +1898,10 @@ html[data-font="dyslexic"] .lit-panel--chips .lit-panel__btn {
   flex-basis: calc(50% - 3px);
 }
 
-/* "Make an image" (verse-image.js): one button that becomes the next question,
-   colour then size. Each question is one row the height of a button, so the
+/* "Share image…" (verse-image.js): one button that becomes the next question,
+   look then size. Each question is one row the height of a button, so the
    panel doesn't move as the steps change. In the chip layout it shares its
-   row with Share…, so once pressed its questions take the row over. */
+   row with Share text…, so once pressed its questions take the row over. */
 .lit-panel--chips .lit-panel__row:has(> .lit-image--open) > .lit-panel__share {
   display: none;
 }
@@ -3731,7 +1916,7 @@ html[data-font="dyslexic"] .lit-panel--chips .lit-panel__btn {
 
 .lit-image__group {
   display: flex;
-  gap: 6px;
+  gap: var(--space-1);
 }
 
 .lit-image__group .lit-image__choice {
@@ -3739,7 +1924,7 @@ html[data-font="dyslexic"] .lit-panel--chips .lit-panel__btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--space-2);
   background: rgba(var(--ink-rgb), 0.06);
   white-space: nowrap;
 }
@@ -3749,13 +1934,13 @@ html[data-font="dyslexic"] .lit-panel--chips .lit-panel__btn {
   width: 18px;
   height: 18px;
   border: 1px solid;
-  border-radius: 4px;
+  border-radius: var(--radius-press);
 }
 
 .lit-image__shape {
   flex: none;
   border: 2px solid currentColor;
-  border-radius: 2px;
+  border-radius: var(--radius-press);
 }
 
 .lit-image__shape--square {
@@ -3770,8 +1955,9 @@ html[data-font="dyslexic"] .lit-panel--chips .lit-panel__btn {
 
 .lit-image__note {
   margin: 0;
-  padding: 9px 10px;
-  font-size: calc(0.9rem * var(--panel-scale, 1));
+  padding: var(--space-2) var(--space-2);
+  font-size: calc(var(--size-label) * var(--panel-scale, 1));
+  line-height: var(--leading-label);
 }
 
 /* The verse menu beside its verse number: pinned to the screen while the
@@ -3779,9 +1965,6 @@ html[data-font="dyslexic"] .lit-panel--chips .lit-panel__btn {
    and dragged by its header. */
 .lit-panel.lit-panel--pinned {
   position: fixed;
-  max-height: calc(100vh - 24px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
 }
 
 .lit-panel__header--drag {
@@ -3794,10 +1977,6 @@ html[data-font="dyslexic"] .lit-panel--chips .lit-panel__btn {
   cursor: grabbing;
 }
 
-.lit-panel--dragging {
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.3);
-}
-
 .lit-panel__grip {
   flex: none;
   width: 10px;
@@ -3807,24 +1986,21 @@ html[data-font="dyslexic"] .lit-panel--chips .lit-panel__btn {
   background-size: 5px 5px;
 }
 
-/* A floating window's grip is a button, "Move to the other side" (XA8-1):
-   the same dots, in a 24px target, still the header's drag handle. */
+/* A floating window's grip is a button, "Move to other side" (XA8-1):
+   the same dots, in a target at least 24px each way, still the header's drag
+   handle. Its margins take its padding back, so the dots sit where they're drawn. */
 .lit-window__move {
   box-sizing: content-box;
-  padding: 4px 7px;
-  margin: -4px -5px -4px -7px;
+  padding: var(--space-1) var(--space-2);
+  margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-1)) calc(-1 * var(--space-1)) calc(-1 * var(--space-2));
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-press);
   background-color: transparent;
   background-origin: content-box;
   background-clip: content-box;
   cursor: grab;
 }
 
-.lit-window__move:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 1px;
-}
 
 @media (forced-colors: active) {
   .lit-window__move {
@@ -3839,39 +2015,59 @@ html[data-font="dyslexic"] .lit-panel--chips .lit-panel__btn {
 
 /* Range-selection hint at the bottom of the verse menu */
 .lit-panel__hint {
-  margin: 0 0 6px;
-  font-size: calc(0.78rem * var(--panel-scale, 1));
-  color: rgba(var(--ink-rgb), 0.7);
+  margin: 0 0 var(--space-1);
+  font-size: calc(var(--size-small-label) * var(--panel-scale, 1));
+  font-weight: 600;
+  line-height: var(--leading-small-label);
+  color: rgba(var(--ink-rgb), var(--text-3-alpha));
 }
 
-/* "See in footnotes" link at the bottom of footnote popovers */
+/* A panel's way on, at its foot: "Open John 3 →" under a reference's
+   preview, "Faith in the glossary →" under a key term's card, and "In the
+   footnotes →" under a footnote in the margin (a kit button there, whose
+   own rule outranks this one, and the kit's own arrow, .kit-go). Label, as
+   a button is. */
 .lit-panel__jump {
   display: inline-block;
-  margin-top: 10px;
-  font-size: calc(0.85rem * var(--panel-scale, 1));
+  margin-top: var(--space-2);
+  font-family: var(--font-control);
+  font-size: calc(var(--size-label) * var(--panel-scale, 1));
   font-weight: 600;
+  line-height: var(--leading-label);
   color: var(--green-text);
 }
 
 /* A window that stays open until it is answered or closed
-   (src/scripts/float-window.js): the Study Desk's tour offer and the Greek
-   search's commands window. Above the Notebook's rail (900) and undo bar
-   (950), below the tour card (960) and the shared floating panels (1100).
-   Here, beside the .lit-panel rules it builds on, because the search pages
-   use it as well as the desk. */
+   (src/scripts/float-window.js): Study's windows and the Greek search's
+   commands window. Above the Notebook's rail (900) and undo bar (950), below
+   the tour card (960) and the shared floating panels (1100). Never taller
+   than the room between the header and the window's foot (--window-room), or
+   than its caller asks (--window-most): its body scrolls under its header and
+   its title. Here, beside the .lit-panel rules it builds on, because the
+   search pages use it as well as the desk. */
 .lit-window {
   position: fixed;
   z-index: 955;
+  display: flex;
+  flex-direction: column;
   width: 300px;
   max-width: calc(100vw - 16px);
+  max-height: min(var(--window-most, 100dvh), var(--window-room, 100dvh));
+  overflow: visible;
+}
+
+.lit-window__body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .lit-window__title {
-  margin: 2px 0 4px;
-  font-family: inherit;
-  font-size: 1rem;
-  font-weight: 700;
-  line-height: 1.3;
+  margin: 0 0 var(--space-1);
+  font-family: var(--font-display);
+  font-size: var(--size-subhead);
+  font-weight: 500;
+  line-height: var(--leading-subhead);
   letter-spacing: 0;
   color: var(--text);
 }
@@ -3883,7 +2079,7 @@ html[data-font="dyslexic"] .lit-panel--chips .lit-panel__btn {
 .lit-window__title:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: var(--radius-press);
 }
 
 .lit-window button:focus-visible,
@@ -3899,13 +2095,12 @@ html[data-font="dyslexic"] .lit-panel--chips .lit-panel__btn {
    buttons and the "Search commands" link-button below. Only tokens are used,
    so both themes follow without a rule of their own. */
 
-/* Above the search tray (999) and its tooltips (1000), which it opens beside. */
+/* Above the header's search strip (header.css, the layers), whose results it
+   opens beside; as tall as greek-commands.js finds room for. */
 .greek-cmds {
-  z-index: 1050;
+  z-index: 1150;
   width: 340px;
-  display: flex;
-  flex-direction: column;
-  max-height: min(70vh, 620px);
+  max-height: min(var(--window-most, min(70vh, 620px)), var(--window-room, 100dvh));
   padding-bottom: 0;
 }
 
@@ -3914,40 +2109,35 @@ html[data-font="dyslexic"] .lit-panel--chips .lit-panel__btn {
 }
 
 .greek-cmds .lit-window__title {
-  margin: 4px 0 2px;
+  margin: var(--space-1) 0 0;
 }
 
 .greek-cmds__lead {
-  margin: 0 0 8px;
-  font-size: 0.82rem;
+  margin: 0 0 var(--space-2);
+  font-size: var(--size-small-label);
   line-height: 1.45;
-  color: rgba(var(--ink-rgb), 0.7);
+  color: rgba(var(--ink-rgb), var(--text-3-alpha));
 }
 
 .greek-cmds .lit-window__body {
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  margin: 0 -14px;
-  padding: 0 14px 14px;
+  margin: 0 calc(-1 * var(--space-3));
+  padding: 0 var(--space-3) var(--space-3);
 }
 
 .greek-cmds__heading {
-  margin: 14px 0 6px;
-  font-size: 0.72rem;
+  margin: var(--space-3) 0 var(--space-2);
+  font-size: var(--size-small-label);
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgba(var(--ink-rgb), 0.6);
+  color: rgba(var(--ink-rgb), var(--text-3-alpha));
 }
 
 .greek-cmds__heading:first-child {
-  margin-top: 4px;
+  margin-top: var(--space-1);
 }
 
 .greek-cmds__list {
   display: grid;
-  gap: 2px;
+  gap: 0;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -3956,16 +2146,13 @@ html[data-font="dyslexic"] .lit-panel--chips .lit-panel__btn {
 .greek-cmd {
   display: grid;
   grid-template-columns: 92px minmax(0, 1fr);
-  gap: 10px;
+  gap: var(--space-2);
   align-items: baseline;
   width: 100%;
   margin: 0;
-  padding: 5px 6px;
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  color: var(--text);
-  font: inherit;
+  padding: var(--space-1) var(--space-2);
+  font-size: inherit;
+  line-height: inherit;
   text-align: left;
 }
 
@@ -3973,46 +2160,38 @@ button.greek-cmd {
   cursor: pointer;
 }
 
-button.greek-cmd:hover {
-  background: rgba(var(--ink-rgb), 0.06);
-}
-
-/* The command an error pointed to. A bar as well as a tint, so it shows
-   without color alone. */
-.greek-cmd.is-target {
-  background: rgba(var(--ink-rgb), 0.12);
-  box-shadow: inset 3px 0 0 var(--green-text);
-}
+/* The command an error pointed to is the kit's row that is on (a tint and
+   700), so it shows without color alone. */
 
 .greek-cmd__code {
   font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
-  font-size: 0.85rem;
+  font-size: var(--size-label);
   font-weight: 600;
   color: var(--green-text);
   overflow-wrap: anywhere;
 }
 
 .greek-cmd__code[lang="grc"] {
-  font-family: var(--serif);
-  font-size: 1rem;
+  font-family: var(--font-text);
+  font-size: var(--size-margin);
 }
 
 .greek-cmd__word {
   display: block;
   font-family: inherit;
-  font-size: 0.75rem;
+  font-size: var(--size-small-label);
   font-weight: 500;
-  color: rgba(var(--ink-rgb), 0.62);
+  color: rgba(var(--ink-rgb), var(--text-3-alpha));
 }
 
 .greek-cmd__means {
-  font-size: 0.85rem;
+  font-size: var(--size-label);
 }
 
 .greek-cmd__note {
   display: block;
-  font-size: 0.75rem;
-  color: rgba(var(--ink-rgb), 0.6);
+  font-size: var(--size-small-label);
+  color: rgba(var(--ink-rgb), var(--text-3-alpha));
 }
 
 /* The builder at the top of the window (greek-builder.js, E5): a card for each
@@ -4021,58 +2200,53 @@ button.greek-cmd:hover {
    a count is quieter text inside it. */
 .greek-builder {
   display: grid;
-  gap: 6px;
+  gap: var(--space-2);
 }
 
 .greek-card {
   display: grid;
-  gap: 6px;
-  padding: 9px 10px 10px;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3) var(--space-3);
   border: 1px solid rgba(var(--ink-rgb), 0.18);
-  border-radius: 10px;
+  border-radius: var(--radius-float);
   background: var(--surface-raised);
 }
 
 .greek-card__top {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   min-height: 1.5rem;
 }
 
 .greek-card__title {
-  font-size: 0.78rem;
+  font-size: var(--size-small-label);
   font-weight: 700;
-  color: rgba(var(--ink-rgb), 0.75);
+  color: rgba(var(--ink-rgb), var(--text-2-alpha));
 }
 
 /* The notation this card makes, so the reader learns it by watching. */
 .greek-card__code {
   min-width: 0;
   margin-left: auto;
-  padding: 1px 7px;
-  border-radius: 6px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-press);
   background: rgba(var(--ink-rgb), 0.07);
   font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
-  font-size: 0.8rem;
+  font-size: var(--size-small-label);
   overflow-wrap: anywhere;
 }
 
 .greek-card__code[lang="grc"] {
-  font-family: var(--serif);
-  font-size: 0.95rem;
+  font-family: var(--font-text);
+  font-size: var(--size-label);
 }
 
 .greek-card__x {
   flex: none;
   margin: 0;
-  padding: 0 6px;
-  border: 0;
-  border-radius: 6px;
-  background: none;
-  color: rgba(var(--ink-rgb), 0.7);
-  font: inherit;
-  font-size: 1.15rem;
+  padding: 0 var(--space-2);
+  font-size: var(--size-margin);
   line-height: 1.3;
   cursor: pointer;
 }
@@ -4081,156 +2255,116 @@ button.greek-cmd:hover {
   margin-left: 0;
 }
 
-.greek-card__x:hover {
-  background: rgba(var(--ink-rgb), 0.08);
-}
-
 .greek-card__word {
   width: 100%;
   min-width: 0;
-  padding: 6px 9px;
-  border: 1px solid var(--field-border);
-  border-radius: 8px;
-  background: var(--surface-raised);
-  color: var(--text);
-  font: inherit;
-  font-size: 0.95rem;
+  padding: var(--space-2) var(--space-2);
+  font-size: var(--size-label);
 }
 
 .greek-card__word[lang="grc"] {
-  font-family: var(--serif);
-  font-size: 1.05rem;
+  font-size: var(--size-margin);
 }
 
 .greek-card__line {
   margin: 0;
-  font-size: 0.8rem;
+  font-size: var(--size-small-label);
   line-height: 1.4;
-  color: rgba(var(--ink-rgb), 0.8);
+  color: rgba(var(--ink-rgb), var(--text-2-alpha));
 }
 
 .greek-card__line--quiet {
-  color: rgba(var(--ink-rgb), 0.65);
+  color: rgba(var(--ink-rgb), var(--text-3-alpha));
 }
 
 .greek-card__lemma {
-  font-family: var(--serif);
-  font-size: 0.98rem;
+  font-family: var(--font-text);
+  font-size: var(--size-margin);
   font-weight: 600;
   color: var(--text);
 }
 
 .greek-axis {
   display: grid;
-  gap: 3px;
+  gap: var(--space-1);
 }
 
 .greek-axis__name,
 .greek-close__title {
   margin: 0;
-  font-size: 0.72rem;
+  font-size: var(--size-small-label);
   font-weight: 700;
-  color: rgba(var(--ink-rgb), 0.7);
+  color: rgba(var(--ink-rgb), var(--text-3-alpha));
 }
 
 .greek-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .greek-chip {
   display: inline-flex;
   align-items: baseline;
-  gap: 5px;
+  gap: var(--space-1);
   margin: 0;
-  padding: 3px 10px;
-  border: 1px solid rgba(var(--ink-rgb), 0.3);
-  border-radius: 999px;
-  background: var(--surface-raised);
-  color: var(--text);
-  font: inherit;
-  font-size: 0.82rem;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--size-label);
   cursor: pointer;
 }
 
-.greek-chip:hover {
-  border-color: var(--green-text);
-}
-
-.greek-chip[aria-pressed="true"] {
-  border-color: var(--green-deep);
-  background: var(--green-deep);
-  color: #fff;
-}
-
 .greek-chip__n {
-  font-size: 0.7rem;
+  font-size: var(--size-small-label);
   opacity: 0.75;
 }
 
 /* A kind with one choice for this word, stated rather than offered. */
-.greek-chip--only,
-.greek-chip--only:hover {
-  border-color: transparent;
-  background: rgba(var(--ink-rgb), 0.07);
+.greek-chip--only {
   cursor: default;
 }
 
 .greek-then {
   margin: 0;
   text-align: center;
-  font-size: 0.75rem;
-  color: rgba(var(--ink-rgb), 0.65);
+  font-size: var(--size-small-label);
+  color: rgba(var(--ink-rgb), var(--text-3-alpha));
 }
 
 .greek-close {
   display: grid;
-  gap: 4px;
-  margin-top: 4px;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
 }
 
 .greek-builder__add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
   width: 100%;
-  padding: 7px;
-  border: 1.5px dashed rgba(var(--ink-rgb), 0.4);
-  border-radius: 10px;
-  background: none;
-  color: var(--text);
-  font: inherit;
-  font-size: 0.85rem;
-  font-weight: 600;
+  padding: var(--space-2);
+  font-size: var(--size-label);
   cursor: pointer;
-}
-
-.greek-builder__add:hover {
-  border-color: var(--green-text);
 }
 
 .greek-builder__note {
   display: grid;
-  gap: 8px;
-  padding: 9px 10px;
-  border-radius: 10px;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-press);
   background: rgba(var(--ink-rgb), 0.06);
 }
 
 .greek-builder__why {
   margin: 0;
-  font-size: 0.85rem;
+  font-size: var(--size-label);
   line-height: 1.45;
 }
 
 .greek-builder__again {
   justify-self: start;
-  padding: 6px 14px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--green-deep);
-  color: #fff;
-  font: inherit;
-  font-size: 0.85rem;
-  font-weight: 600;
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--size-label);
   cursor: pointer;
 }
 
@@ -4244,49 +2378,36 @@ button.greek-cmd:hover {
   outline-offset: 2px;
 }
 
-/* Forced colors (Windows contrast themes; GK3-3): a fill draws nothing, so a
-   pressed chip would look like an unpressed one. A chosen chip gets a thicker
-   edge in Highlight, its padding lessened by the extra width so nothing
-   shifts, and the card's × (borderless) gets an edge. */
+/* Forced colors (Windows contrast themes): the kit draws every control's
+   edge there, a chosen one in Highlight (kit.css). A kind with one choice
+   keeps a dashed edge, so it reads as stated, not offered. */
 @media (forced-colors: active) {
-  .greek-chip[aria-pressed="true"] {
-    padding: 1px 8px;
-    border: 3px solid Highlight;
-  }
-
-  .greek-chip--only,
-  .greek-chip--only:hover {
-    border: 1px dashed GrayText;
-  }
-
-  .greek-card__x {
-    border: 1px solid ButtonBorder;
+  .greek-chip--only {
+    border-style: dashed;
   }
 }
 
 /* The list under the builder, folded: "Examples and all commands". */
 .greek-cmds__more {
-  margin-top: 14px;
-  padding-top: 8px;
+  margin-top: var(--space-3);
+  padding-top: var(--space-2);
   border-top: 1px solid rgba(var(--ink-rgb), 0.14);
 }
 
 .greek-cmds__summary {
   cursor: pointer;
-  font-size: 0.85rem;
-  font-weight: 600;
-  border-radius: 4px;
+  font-size: var(--size-label);
 }
 
 .greek-cmds__more > .greek-cmds__lead {
-  margin-top: 8px;
+  margin-top: var(--space-2);
 }
 
 /* Example searches, in the window, on the search page and in the tab. */
 .greek-examples {
   display: grid;
-  gap: 8px;
-  margin: 0 0 10px;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
   padding: 0;
   list-style: none;
 }
@@ -4294,21 +2415,14 @@ button.greek-cmd:hover {
 .greek-ex {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 12px;
+  gap: var(--space-1) var(--space-3);
   align-items: baseline;
   width: 100%;
-  padding: 7px 12px;
-  border: 1px solid rgba(var(--ink-rgb), 0.14);
-  border-radius: 10px;
-  background: var(--surface-raised);
-  color: var(--text);
-  font: inherit;
+  padding: var(--space-2) var(--space-3);
+  font-size: inherit;
+  line-height: inherit;
   text-align: left;
   cursor: pointer;
-}
-
-.greek-ex:hover {
-  border-color: var(--green-text);
 }
 
 .greek-ex:focus-visible {
@@ -4317,13 +2431,16 @@ button.greek-cmd:hover {
 }
 
 .greek-ex__query {
-  font-family: var(--serif);
-  font-size: 1.02rem;
+  font-family: var(--font-text);
+  font-weight: 400;
+  font-size: var(--size-margin);
 }
 
 .greek-ex__says {
-  font-size: 0.85rem;
-  color: rgba(var(--ink-rgb), 0.7);
+  font-family: var(--font-text);
+  font-weight: 400;
+  font-size: var(--size-label);
+  color: rgba(var(--ink-rgb), var(--text-3-alpha));
 }
 
 /* "Search commands" and its kin: a button that reads as a link. */
@@ -4331,12 +2448,8 @@ button.greek-cmd:hover {
   display: inline;
   margin: 0;
   padding: 0;
-  border: 0;
-  background: none;
-  color: var(--green-text);
-  font: inherit;
-  font-weight: 600;
-  text-decoration: underline;
+  font-size: inherit;
+  line-height: inherit;
   text-underline-offset: 3px;
   cursor: pointer;
 }
@@ -4348,29 +2461,19 @@ button.greek-cmd:hover {
 /* /search's "“pistis” is also a Greek word (πίστις). Search the Greek" line,
    under the status (search.js); the tray's has its own in SearchBar.astro. */
 .greek-offer {
-  margin: 4px 0 0;
-  font-size: 0.9rem;
+  margin: var(--space-1) 0 0;
+  font-size: var(--size-label);
   line-height: 1.45;
-  color: rgba(var(--ink-rgb), 0.85);
+  color: rgba(var(--ink-rgb), var(--text-2-alpha));
 }
 
 .greek-offer[hidden] {
   display: none;
 }
 
-/* Beside the search box on /search: its own small, quiet link in the box's
-   row, so the page gains no height. */
-.greek-cmd-link--field {
-  flex: none;
-  padding: 6px 4px;
-  font-size: 0.85rem;
-  white-space: nowrap;
-}
-
 .greek-cmd-link:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
-  border-radius: 3px;
 }
 
 /* "My notes" (E11): the checkbox that turns the reader's notes on or off in a
@@ -4380,12 +2483,12 @@ button.greek-cmd:hover {
 .greek-notes-switch {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
-  font-size: 0.9rem;
+  font-size: var(--size-label);
   font-weight: 600;
-  color: rgba(var(--ink-rgb), 0.85);
+  color: rgba(var(--ink-rgb), var(--text-2-alpha));
   white-space: nowrap;
   cursor: pointer;
 }
@@ -4399,144 +2502,158 @@ button.greek-cmd:hover {
   width: 1rem;
   height: 1rem;
   margin: 0;
-  accent-color: var(--green-text);
   cursor: pointer;
 }
 
 .greek-notes-switch input:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
-  border-radius: 3px;
 }
 
-/* /search's Greek controls (search.js): the link and the switch in one box,
-   inline in the field's row where there is room. Where there isn't, the box
-   drops to a line of its own under the field, the link at the left and the
-   switch at the right, so a narrow window never squeezes the field (E11). */
-.searchbar__form--extras {
-  flex-wrap: wrap;
-}
-
-.greek-field-extras {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 4px 14px;
-}
-
-.greek-field-extras[hidden] {
-  display: none;
-}
-
-.greek-notes-switch--field {
-  flex: none;
-  padding: 6px 4px;
-  font-size: 0.85rem;
-}
-
-@media (max-width: 960px) {
-  .searchbar__form--extras .searchbar__input-wrap {
-    order: 1;
-  }
-
-  .searchbar__form--extras .searchbar__submit {
-    order: 2;
-  }
-
-  .searchbar__form--extras .greek-field-extras {
-    order: 3;
-    flex: 1 1 100%;
-    justify-content: space-between;
-  }
-}
-
-/* Scripture reference previews (ref-preview.js): the verses themselves, set a
-   step larger than a footnote because they are the thing being read. Like the
-   footnote popover they take the reader's text size and line spacing. */
+/* Scripture reference previews (ref-preview.js): the verses themselves, at the
+   panel's size, the Margin size a footnote takes, with the reader's text size
+   and line spacing. (They were once meant a step larger; queue Q180.) */
 .lit-panel--preview .ref-preview__text {
-  font-size: calc(0.95rem * var(--panel-scale, 1));
-  line-height: calc(1.55 + var(--reading-leading-extra, 0));
+  font-size: calc(var(--size-margin) * var(--panel-scale, 1));
+  line-height: calc(var(--leading-margin) + var(--reading-leading-extra, 0));
 }
 
+/* A verse number, as the Read page draws one ("Ten sizes"), in gray: it
+   opens nothing here. */
 .ref-preview__vn {
-  font-size: 0.7em;
+  font-family: var(--font-control);
+  font-size: var(--size-verse-number);
   font-weight: 600;
-  color: rgba(var(--ink-rgb), 0.6);
+  color: rgba(var(--ink-rgb), var(--text-3-alpha));
 }
 
 /* =========================================================
-   The Study Desk's frame (preview; STUDY-DESK.md, phase 1b)
+   What is cut off and scrolls (BVJ, 2026-12-01; BDR's E246)
    =========================================================
-   Layout.astro's pre-paint script sets <html data-desk="on"> on a computer
-   with the preview switched on, so everything here holds from first paint.
+   Where words are cut off at the foot of a box that scrolls, the last line
+   fades while there is more below, and a row that scrolls sideways fades at
+   the end that is cut off: the same everywhere, with no "…". scroll-fade.js
+   names the boxes and says where there is more (`data-more`) and how much
+   (`--more`), so a fade thins as the reader nears the end and is gone there.
+   It adds no height and takes no press, and the keyboard's next stop lands
+   clear of it. A browser that draws no masks cuts the words off plainly. */
+@media screen {
+  @supports (mask-composite: exclude) and (height: 1lh) {
+    [data-more] {
+      --more-fade: min(var(--more, 1lh), 1lh);
+      scroll-padding-bottom: 1lh;
+    }
+
+    /* A box with no edge of its own fades itself: all of it and its focus
+       ring, outside it, less its foot beside the scrollbar. */
+    [data-more="box"] {
+      --more-ring: calc(var(--focus-width) + var(--focus-offset));
+      mask-image: linear-gradient(to bottom, transparent, #000), linear-gradient(#000, #000);
+      mask-position:
+        0 100%,
+        calc(-1 * var(--more-ring)) calc(-1 * var(--more-ring));
+      mask-size:
+        calc(100% - var(--more-bar, 0px)) var(--more-fade),
+        calc(100% + 2 * var(--more-ring)) calc(100% + 2 * var(--more-ring));
+      mask-repeat: no-repeat;
+      mask-clip: no-clip;
+      mask-composite: exclude;
+    }
+
+    /* A card that scrolls whole keeps its edge, its corners, and its shadow:
+       a cover in its own color lies over its last line, and takes back the
+       room it would add (`--more-gap` is a flex or grid card's own gap).
+       What is sticky stops at a card's padding, which the words run through
+       on their way to its foot (`--more-pad`). */
+    [data-more="card"]::after {
+      content: "";
+      position: sticky;
+      bottom: calc(-1 * var(--more-pad, 0px));
+      z-index: 1;
+      display: block;
+      flex: none;
+      grid-column: 1 / -1;
+      width: 100%;
+      height: var(--more-fade);
+      margin-top: calc(-1 * (var(--more-fade) + var(--more-gap, 0px)));
+      background: inherit;
+      mask-image: linear-gradient(to bottom, transparent, #000);
+      pointer-events: none;
+    }
+
+    /* A row's ends, as the podcast's seasons have theirs. */
+    [data-more="row"] {
+      scroll-padding-inline: var(--space-7);
+      mask-image: linear-gradient(
+        to right,
+        transparent,
+        #000 min(var(--more-start, 0px), var(--space-7)),
+        #000 calc(100% - min(var(--more-end, 0px), var(--space-7))),
+        transparent
+      );
+    }
+  }
+}
+
+/* =========================================================
+   The Study Desk's frame (STUDY-DESK.md, phase 1b)
+   =========================================================
+   Layout.astro's pre-paint script sets <html data-desk="on"> on a computer,
+   so everything here holds from first paint.
    The Notebook panel itself sits in the right margin beside the text and
    moves nothing where the margin is wide enough (src/lib/desk-margin.mjs),
    so it needs no room reserved here. Its styles (the panel, its list, the
    undo bar) are in src/styles/desk.css and load with the desk. */
 
-/* Every Notebook button (the header's two, Read View's toolbar) is in the
-   markup for everyone and shown only with the desk on, and only on a page
-   with the Notebook panel: the :has() list is the first column selector of
-   each entry in READING_SURFACES (src/scripts/desk-frame.js), which
+/* Every Notebook button (Read View's toolbar's) is in the markup for
+   everyone and shown only with the desk on, and only on a page with the
+   Notebook panel: the :has() list is the first column selector of each
+   entry in READING_SURFACES (src/scripts/desk-frame.js), which
    test/desk-frame.test.js checks. Intros, articles and the glossary come
    back to it only with PROSE_NOTES (E124).
    !important because each button sits under a more specific display rule of
-   its own (the header's nav/actions pairs, Read View's toolbar buttons). */
-html:not([data-desk]) [data-desk-toggle],
-html[data-desk-show="off"] button[data-desk-toggle],
-.site-header--desk [data-desk-toggle] {
+   its own (Read View's toolbar buttons). */
+html:not([data-desk]) [data-desk-toggle] {
   display: none !important;
 }
 /* Its own rule (LG-7): in a selector list one :has() an old engine can't parse
    would drop the gate above with it. The :has() list is the reading-column
    case alone. */
-body:not(:has(.scripture-layout--scripture .scripture-main, .rm-page .rm-reader)) button[data-desk-toggle] {
+body:not(:has(.scripture-layout--scripture .scripture-main)) button[data-desk-toggle] {
   display: none !important;
 }
-/* The header's "Study Desk" links go to /desk, so they need no reading column.
-   They are on the home page only now (BVJ, 2026-11-06, E50; SiteHeader's
-   deskLink), give way to header C's Study group wherever it shows, and are
-   never in the desk's own header, which is already there. The
-   scripture toolbar's and /read's Study Desk pills are plain links too, shown
-   by their own rules (ScriptureLayout, ReadMenu) with the preview on. Only the
-   buttons that open the panel (Read View's toolbar) are held to the reading
-   surfaces above. */
+/* The ways into Study are links to /study, so they need no reading column:
+   the header's Study menu and the place line's "Study John 3" (a computer
+   with Study on; header.css). Only the buttons that open the panel
+   (the place line's Notebook, Read View's toolbar's) are held to the
+   reading surfaces above. */
 
-/* The narrower reading measures for the desk, on for the preview only until
-   the desk is released. --ch is untouched. 52 (from 60; BVJ, 2026-10-05),
-   and on Chapter View chapters 48 while the notebook is open, to leave the
-   panel room for the Greek and Versions tabs without moving the column (BVJ,
-   2026-10-08; STUDY-DESK.md, "Decisions"). Read View, intros, articles and
-   the glossary stay at 52: none of them gets those tabs. 52 is the release's
-   reading width (C9), not room for the panel, so intros, articles and the
-   glossary keep it with no panel (E124). Only the expanded notebook does
-   this (BVJ, 2026-10-14): minimized, floating or closed, the column keeps 52.
-   data-desk-expanded is stamped before first paint (Layout.astro), so a page
-   opening with the notebook expanded never reflows; expanding and folding it keep
-   the reader's line (margin.js). */
-html[data-desk] {
-  --reading-measure: 52;
-}
-html[data-desk][data-desk-expanded]:has(.scripture-layout--scripture .scripture-main) {
-  --reading-measure: 48;
-}
+/* With Study on, every page keeps Featherboa's column, as without it
+   (--reading-width above; ScriptureLayout.astro places a chapter's): the
+   Notebook open or closed, so opening, minimizing and closing the panel
+   change no width (Featherboa's Phase 5, BS-15). Study's LIT tabs take the
+   Read page's column too (desk.css); the release's 52 "0"s (C9), which they
+   and from E124 the pages Study draws nothing beside kept, went in Phase
+   9b2. data-desk-expanded, the open notebook's room, is stamped before
+   first paint (Layout.astro), so a page opening with it open never
+   reflows. */
 
 /* Widths the reader dragged (BVJ, 2026-10-08; src/scripts/desk/widths.js),
-   on Chapter View chapters with the notebook expanded: the LIT's measure, and the
-   notebook's width, which sets where the column ends (the notebook sits 16px
-   from the window's edge and the column 24px before it: EDGE and GAP in
-   src/lib/desk-margin.mjs). Layout.astro stamps both before first paint
-   from sessionStorage, and widths.js writes what fits over them where the
-   window is narrow. Closed, the page goes back to the centred column. */
+   on a chapter's page with the notebook open: the LIT's measure in --ch,
+   and the notebook's width, which sets where the column ends (the notebook
+   sits 16px from the window's edge and the column 24px before it: EDGE and
+   GAP in src/lib/desk-margin.mjs). Layout.astro stamps both before first
+   paint from sessionStorage, and widths.js writes what fits over them where
+   the window is narrow. Closed, the page goes back to its three columns. */
 html[data-desk][data-desk-expanded][data-desk-widths]:has(.scripture-layout--scripture .scripture-main) {
-  --reading-measure: var(--desk-measure);
+  --reading-width: calc(var(--desk-measure) * var(--ch));
 }
 html[data-desk][data-desk-expanded][data-desk-widths] .scripture-layout--scripture .scripture-main {
   margin-right: calc(var(--desk-width) + 40px);
 }
 
 /* The column's move left, before the desk's code has loaded (E137). Where
-   the margin is too narrow for the expanded notebook the column moves left
+   the margin is too narrow for the notebook the column moves left
    to make its room (placeInMargin, src/lib/desk-margin.mjs), by a translate
    margin.js puts on the page's move elements. That came a moment after
    first paint, so every chapter painted centered and then moved. Layout.astro

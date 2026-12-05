@@ -1,11 +1,12 @@
 // src/scripts/desk/collections/collection-add.js
 //
-// "Add to collection ▸" in the verse menu and the selection panel (D13, step
-// 3; STUDY-DESK.md, "Getting things in"), the twin of Add to sheet's row
-// (../sheets/sheet-add.js): the five collections changed last, "New
+// "Add to collection…" in the verse menu and the selection panel (D13, step
+// 3; STUDY-DESK.md, "Getting things in"; Featherboa's "Beside scripture,"
+// SE-30), the twin of Add to sheet's row (../sheets/sheet-add.js), right
+// under it: a flyout of the five collections changed last, "New
 // collection…", and, past five, "All collections…" (E154's pick window). It
-// is in Chapter View and in /desk's LIT pane, as Add to sheet's is (E170).
-// Read View and the glossary get none.
+// is on the Read page and in /desk's LIT pane, as Add to sheet's is (E170).
+// The glossary gets none.
 //
 // A pick adds the passage through addPassageToCollection (add-passage.js), so
 // the words, the undo bar and the repeat check are that module's. Nothing is
@@ -17,18 +18,17 @@
 import { rangeToOffsets } from "../../../lib/desk-anchor-dom.mjs";
 import { ADD_MENU_COLLECTIONS, addableCollections, collectionName, needsAllCollections, passageMember } from "../../../lib/desk-collections.mjs";
 import { passageFromOffsets, passageFromVerses, passageReference } from "../../../lib/desk-sheet-passages.mjs";
+import { labelOf } from "../../../lib/verse-actions.mjs";
 import { closePanel, currentPanel } from "../../lit-panel.js";
 import { flyoutRow } from "../../panel-flyout.js";
+import { kitButton } from "../../panel-pieces.js";
 import { undoEntry } from "../history.js";
 import { chapterTextFor } from "../page.js";
 import { openPickWindow } from "../pick-window.js";
 import { showUndo } from "../undo-bar.js";
 import { dateWords } from "../desk-text.js";
-import { buttons } from "../dom.js";
 import { addPassageToCollection, collectionLink } from "./add-passage.js";
 import { openNewCollection } from "./new-collection.js";
-
-const button = buttons("lit-panel__btn");
 
 /** The pick window's rows: each collection's name, and when it was last changed. */
 const pickItems = (list) =>
@@ -51,7 +51,7 @@ export function createCollectionAdd({ store, ctx }) {
       .byKind("collection")
       .then((records) => (collections = addableCollections(records)))
       .catch((err) => {
-        console.error("Study Desk: the verse menu couldn’t read the collections", err);
+        console.error("Study: the verse menu couldn’t read the collections", err);
         return [];
       })
       .finally(() => { reading = null; }));
@@ -64,7 +64,7 @@ export function createCollectionAdd({ store, ctx }) {
         .then((records) => {
           if (picker?.isOpen()) picker.update(pickItems(addableCollections(records)));
         })
-        .catch((err) => console.error("Study Desk: the collections window couldn’t read the collections", err));
+        .catch((err) => console.error("Study: the collections window couldn’t read the collections", err));
     },
     { kinds: ["collection"] },
   );
@@ -81,6 +81,9 @@ export function createCollectionAdd({ store, ctx }) {
   };
 
   function row(d, where, list) {
+    // The flyout's lines are the kit's rows; a finger's chips, its tinted buttons.
+    const chips = Boolean(d.panel?.classList.contains("lit-panel--chips"));
+    const button = (label) => kitButton(label, { level: chips ? "tinted" : "row" });
     const items = list.slice(0, ADD_MENU_COLLECTIONS).map((c) => {
       const b = button(`“${c.name}”`);
       b.addEventListener("click", () => add(d, where, c));
@@ -98,7 +101,7 @@ export function createCollectionAdd({ store, ctx }) {
       items.push(more);
     }
     // A finger's chips stay flat, under a small heading, as Add to sheet's do.
-    if (d.panel?.classList.contains("lit-panel--chips")) {
+    if (chips) {
       const flat = document.createElement("div");
       const label = document.createElement("p");
       label.className = "lit-panel__subheading";
@@ -112,7 +115,13 @@ export function createCollectionAdd({ store, ctx }) {
       }
       return flat;
     }
-    return flyoutRow("Add to collection", items, { pointerFocus: d.kind !== "selection" });
+    // "Add to collection…" with its icon (the one list's); its menu is named
+    // "Add to collection".
+    return flyoutRow("Add to collection", items, {
+      label: labelOf("collection"),
+      icon: "collection",
+      pointerFocus: d.kind !== "selection",
+    });
   }
 
   /** The whole verses the panel names: a selection's are every verse it touches. */
@@ -133,7 +142,7 @@ export function createCollectionAdd({ store, ctx }) {
       }
       return passageFromVerses(text, where, first, last, contentVersion);
     } catch (err) {
-      console.error("Study Desk: couldn’t read the passage for the collection", err);
+      console.error("Study: couldn’t read the passage for the collection", err);
       return passageFromVerses(null, where, d.start, d.end);
     }
   }

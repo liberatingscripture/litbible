@@ -6,12 +6,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { COLORS, createRecord, emptyTrashRecord, trashRecord } from "../src/lib/desk-records.mjs";
+import { createRecord, emptyTrashRecord, trashRecord } from "../src/lib/desk-records.mjs";
 import { planWrite } from "../src/lib/desk-store-core.mjs";
 import {
   BOOKMARK_MOVES,
   BOOKMARK_STAYS,
-  colorsPresent,
   daysLeft,
   describeCounts,
   emptyNow,
@@ -89,7 +88,6 @@ test("kindsPresent offers only kinds in the list, and never a kind it doesn't kn
   const a = note({ bookKey: "romans", chapter: 8, verse: 3 });
   const h = hiddenRecord({ bookKey: "romans", chapter: 8, verse: 4 });
   assert.deepEqual(kindsPresent([a, h]).map((k) => k.value), ["note"]);
-  assert.deepEqual(colorsPresent([hl({ bookKey: "john", chapter: 3, verse: 1 }, "blue")], COLORS), ["blue"]);
 });
 
 test("groupRecords puts text records in Bible order under book and chapter", () => {

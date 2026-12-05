@@ -147,7 +147,8 @@ test("the Web Annotation collection follows the W3C shape", () => {
   assert.equal(byId(yellow).motivation, "highlighting");
   assert.equal(byId(yellow).body, undefined);
   assert.equal(byId(mark).motivation, "bookmarking");
-  assert.equal(byId(mark).body[0].value, "Evening reading");
+  assert.equal(byId(mark).body, undefined, "a bookmark has no name to say; an old label is carried in lit.record only");
+  assert.equal(byId(mark).lit.record.label, "Evening reading");
   assert.equal(byId(hidden), undefined, "kind 3 left the format (4d): a hidden record is no annotation");
 
   const p = byId(pin);
@@ -199,7 +200,7 @@ test("an annotation the notebook didn't make is reported, not guessed at", () =>
 test("the Markdown file reads as the mocked file does", () => {
   const md = toMarkdown(everything, opts);
   const lines = md.split("\n");
-  assert.equal(lines[0], "# My LIT notebook");
+  assert.equal(lines[0], "# LIT Notebook");
   assert.equal(lines[1], "<!-- lit-notebook 1 · saved 2026-10-12 12:04 · 2026-10-12T12:04:00.000Z -->");
   assert.match(md, /^## Romans 8:3–4\n<!-- lit:id=00000000-0000-4000-8000-\d{12} modified=2026-09-12T08:00:00\.000Z -->\nhttps:\/\/litbible\.net\/romans-8\/#v3-4\nNote · 2026-09-12 · Labels: Prayer\n\n> rendered a verdict\n\nSelf-preservation as the drive\nto protect my standing\./m);
   assert.match(md, /^## John 3:16$/m);
@@ -210,7 +211,7 @@ test("the Markdown file reads as the mocked file does", () => {
   assert.match(md, /^## Places\n- Thursday group: Luke 15:11 <!-- lit:id=\S+ -->$/m, "a list item carries no modified");
   assert.match(md, /^## Labels\n- Prayer <!-- lit:id=\S+ -->$/m);
   assert.ok(md.includes(LIT_CREDIT_LINE));
-  assert.ok(md.includes("https://litbible.net/read/#license-terms"));
+  assert.ok(md.includes("https://litbible.net/license/#license-terms"));
   assert.ok(!md.includes("gone"), "trash stays out");
   // Bible order: John (4th gospel) before Romans, Romans 4 before Romans 8.
   assert.ok(md.indexOf("## Mark 4:35") < md.indexOf("## John 3:16"));
@@ -245,6 +246,21 @@ test("Markdown lists each collection under Collections, its members in My order,
   // A label deleted since: the rule says so.
   const noLabel = toMarkdown(everything.filter((r) => r !== label), opts);
   assert.match(noLabel, /^- Every bookmark labeled \(label deleted\)$/m);
+  // A rule by color or by marker (Q415) is its line; one this code doesn't know is left out.
+  const marks = {
+    ...collection,
+    id: nextId(),
+    name: "Marks",
+    members: [
+      { id: nextId(), type: "rule", match: { kind: "highlight", color: "yellow" }, except: [] },
+      { id: nextId(), type: "rule", match: { kind: "note", marker: "question" }, except: [] },
+      { id: nextId(), type: "rule", match: { kind: "topic", topic: "hope" } },
+    ],
+  };
+  const byRule = toMarkdown([marks], opts);
+  assert.match(byRule, /^- Every yellow highlight$/m);
+  assert.match(byRule, /^- Every note with the Question marker$/m);
+  assert.equal(byRule.includes("hope"), false);
   // Two collections are listed by name.
   const second = { ...collection, id: nextId(), name: "Lent", members: [] };
   const two = toMarkdown([second, collection], opts);
@@ -314,7 +330,7 @@ test("a note missing from the file is never deleted", () => {
 
 test("a new well-formed entry becomes a new note; a malformed one goes to the problems with its line", () => {
   const text = [
-    "# My LIT notebook",
+    "# LIT Notebook",
     "",
     "## 1 Cor 13:4–7",
     "> Love is patient",
@@ -357,7 +373,7 @@ test("a new well-formed entry becomes a new note; a malformed one goes to the pr
 
 test("a new entry on a glossary entry or an article is read from its link", () => {
   const text = [
-    "# My LIT notebook",
+    "# LIT Notebook",
     "## Glossary: Flesh",
     "https://litbible.net/glossary/#flesh-body",
     "Note · 2026-10-01",
@@ -376,8 +392,31 @@ test("a new entry on a glossary entry or an article is read from its link", () =
   assert.equal(back.records[1].article, "some-article");
 });
 
+test("a Markdown file under the old title “My LIT notebook” is still recognized and parsed", () => {
+  const withHeader = "# My LIT notebook\n<!-- lit-notebook 1 · saved 2026-10-12 12:04 · 2026-10-12T12:04:00.000Z -->\n## Romans 8:1\nNote · 2026-10-01\n\nHello.\n";
+  const withoutHeader = "# My LIT notebook\n## Romans 8:1\nNote · 2026-10-01\n\nHello.\n";
+  for (const text of [withHeader, withoutHeader]) {
+    const back = parseImport(text, { local: [], ctx });
+    assert.equal(back.kind, "markdown");
+    assert.deepEqual(back.problems, []);
+    assert.equal(back.records.length, 1);
+    assert.equal(back.records[0].body, "Hello.");
+  }
+});
+
+test("Q416: a file is titled “LIT Notebook,” and one under “LIT notebook,” saved before the capital, still opens", () => {
+  for (const title of ["# LIT Notebook", "# LIT notebook"]) {
+    const back = parseImport(`${title}\n## Romans 8:1\nNote · 2026-10-01\n\nHello.\n`, { local: [], ctx });
+    assert.equal(back.kind, "markdown", title);
+    assert.deepEqual(back.problems, []);
+    assert.equal(back.records[0].body, "Hello.");
+  }
+  // Something else with a title like it is still not a Notebook file.
+  assert.equal(parseImport("# LIT notebooks of mine\n## Romans 8:1\n\nHello.\n", { local: [], ctx }).kind, "unknown");
+});
+
 test("a Markdown entry with an unknown id and kind Note keeps that id, so a second import matches it", () => {
-  const text = `# My LIT notebook\n## Romans 8:1\n<!-- lit:id=11111111-1111-4111-8111-111111111111 -->\nNote · 2026-10-01\n\nHello.\n`;
+  const text = `# LIT notebook\n## Romans 8:1\n<!-- lit:id=11111111-1111-4111-8111-111111111111 -->\nNote · 2026-10-01\n\nHello.\n`;
   const first = parseImport(text, { local: [], ctx });
   assert.equal(first.records[0].id, "11111111-1111-4111-8111-111111111111");
   const second = planImport(first.records, parseImport(text, { local: first.records, ctx }).records, {});
@@ -433,7 +472,7 @@ for (const oldName of ["ribbon", "bookmark"]) {
   test(`4d: Markdown says a plain Note for one marked ${oldName}, and an old copy's “Note (${oldName})” reads as note`, () => {
     const old = make("note", { bookKey: "luke", chapter: 15, verse: 20, endVerse: 20, body: "Ran to meet him.", marker: oldName });
     assert.match(toMarkdown([old], opts), /^Note · /m);
-    const text = `# My LIT notebook
+    const text = `# LIT notebook
 ## Luke 15:20
 Note (${oldName}) · 2026-10-01
 
@@ -453,9 +492,9 @@ test("an unknown marker is still skipped from a backup, and is a plain note from
   assert.deepEqual(out.plan.put, [plain]);
   assert.equal(out.skipped.length, 1);
   assert.equal(out.skipped[0].record, spark);
-  assert.equal(out.skipped[0].reason, "It has a marker the notebook doesn’t know.");
+  assert.equal(out.skipped[0].reason, "It has a marker the Notebook doesn’t know.");
   assert.match(out.skipped[0].detail, /^Marker "spark" is not one of note, emphasis, question, heart, lightbulb, flame\.$/);
-  const text = "# My LIT notebook\n## Luke 15:20\nNote (spark) · 2026-10-01\n\nRan to meet him.\n";
+  const text = "# LIT notebook\n## Luke 15:20\nNote (spark) · 2026-10-01\n\nRan to meet him.\n";
   const unknown = parseImport(text, { local: [], ctx });
   assert.equal(unknown.records[0].marker, "note", "an unknown marker in Markdown is a plain note, as before");
 });
@@ -791,7 +830,7 @@ test("an annotation list that isn't a list is a problem, not a throw (BA9)", () 
 });
 
 test("a Markdown file of 80,000 headings is read in linear time (BA10)", () => {
-  const text = ["# My LIT notebook", ...Array.from({ length: 80000 }, () => "## Romans 8:3")].join("\n");
+  const text = ["# LIT Notebook", ...Array.from({ length: 80000 }, () => "## Romans 8:3")].join("\n");
   const start = performance.now();
   const back = parseImport(text, { local: [], ctx });
   const ms = performance.now() - start;

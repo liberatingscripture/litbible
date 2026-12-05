@@ -196,11 +196,4 @@ test("printMenuState: the shared Print menu says what each choice does (E16)", (
   const here = { bookKey: "john", chapter: 3 };
   assert.ok(printMenuState({ passage: john3, here }).choices.every((c) => c.inPlace));
   assert.ok(printMenuState({ passage: { bookKey: "john", chapter: 2 }, here }).choices.every((c) => !c.inPlace));
-  // Read View: the book, in place, with the book's own name for the first choice.
-  const rv = printMenuState({ book: "mark" });
-  assert.deepEqual(rv.choices.map((c) => [c.label, c.state, c.inPlace, c.href]), [
-    ["The book", "on", true, null],
-    ["With my notes", "on", true, null],
-    ["With room to write", "on", true, null],
-  ]);
 });

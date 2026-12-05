@@ -1,8 +1,9 @@
 // src/scripts/desk/print-part.js
 //
-// "Print ▸" in the verse menu and the selection panel (STUDY-DESK-FIXES.md,
-// E40): just some verses, or just the words selected, on paper, plainly, with
-// the reader's notes on them, or with room to write. Whole chapters are
+// "Print…" among Share's choices in the verse menu and the selection panel
+// (STUDY-DESK-FIXES.md, E40; BS-07, Q149): just some verses, or just the words
+// selected, on paper, plainly, with the reader's notes on them, or with room
+// to write. Whole chapters are
 // print-notes.js's and print-room.js's; this reuses both looks and only
 // narrows what is printed. The rules are src/lib/desk-print-part.mjs.
 //
@@ -66,7 +67,7 @@ function heading(ref) {
  *     bookKey: string, chapter: number, richText: string }): Promise<void> }}
  */
 export function createPrintPart({ store, printNotes }) {
-  /** Whether this page can print a part: a Chapter View chapter, or Read View. */
+  /** Whether this page can print a part: a chapter's page. */
   const can = () => Boolean(surface()?.container);
 
   /** True when `kind` may go ahead; otherwise says why not. */
@@ -88,7 +89,7 @@ export function createPrintPart({ store, printNotes }) {
           const skip = skipper(undo);
           const root = document.documentElement;
           // The blocks and spans the verses don't need.
-          const blocks = Array.from(s.blocksOf(s.only ?? undefined));
+          const blocks = Array.from(s.blocksOf());
           const spans = blocks.map((b) => Array.from(b.querySelectorAll("[data-verse]")));
           const plan = planVerses(
             spans.map((list) => list.map((el) => Number(el.getAttribute("data-verse")))),

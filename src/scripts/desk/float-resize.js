@@ -21,7 +21,7 @@
 
 import { dragFloatEdge, floatBounds } from "../../lib/desk-margin.mjs";
 import { WIDTHS_EVENT, keepFloatWidth, keptAny, resetWidths } from "./widths.js";
-import { closeLineMenu, wireLine } from "./line-menu.js";
+import { closeLineMenu, openWidthsMenu, wireLine } from "./line-menu.js";
 
 const STEP = 16;
 // A step of its menu: three of the arrow key's.
@@ -30,7 +30,9 @@ const MENU_STEP = 3 * STEP;
 /**
  * @param {HTMLElement} panel the Notebook panel
  * @param {() => void} onChange places everything again (margin.js)
- * @returns {{ update: (s: { visible: boolean, width: number, viewport: number }) => void }}
+ * @returns {{ update: (s: { visible: boolean, width: number, viewport: number }) => void,
+ *   shown: () => boolean, openMenu: (opener: HTMLElement) => void }}
+ *   `openMenu` opens its steps under the button that asked (Q436).
  */
 export function createFloatResize(panel, onChange) {
   const handle = document.createElement("div");
@@ -59,22 +61,25 @@ export function createFloatResize(panel, onChange) {
   // As every draggable line is (line-menu.js): left widens and right narrows,
   // as the edge itself moves, Shift takes bigger steps, Home and End go as far
   // as it goes, and a click or Enter opens its menu (XA8-1).
+  const menu = () => ({
+    label: "Notebook width",
+    more: "Wider Notebook",
+    less: "Narrower Notebook",
+    step: (dir) => set(dragFloatEdge({ width: widthNow(), dx: -dir * MENU_STEP, viewport })),
+    reset: { label: "Reset widths", run: resetWidths, shown: keptAny },
+  });
   wireLine(handle, {
     draggingClass: "desk-panel__edge--dragging",
     begin: (e) => ({ width: widthNow(), x0: e.clientX }),
     drag: (s, ev) => set(dragFloatEdge({ width: s.width, dx: ev.clientX - s.x0, viewport })),
     nudge: (dir, big) => set(dragFloatEdge({ width: widthNow(), dx: dir * (big ? 5 : 1) * STEP, viewport })),
     toEnd: (dir) => set(dragFloatEdge({ width: widthNow(), dx: dir * viewport, viewport })),
-    menu: () => ({
-      label: "Notebook width",
-      more: "Wider Notebook",
-      less: "Narrower Notebook",
-      step: (dir) => set(dragFloatEdge({ width: widthNow(), dx: -dir * MENU_STEP, viewport })),
-      reset: { label: "Reset widths", run: resetWidths, shown: keptAny },
-    }),
+    menu,
   });
 
   return {
+    shown: () => !handle.hidden,
+    openMenu: (opener) => openWidthsMenu(opener, { label: "Column widths", lines: [{ line: handle, ...menu() }], reset: menu().reset }),
     update({ visible, width, viewport: v }) {
       viewport = v;
       handle.hidden = !visible;

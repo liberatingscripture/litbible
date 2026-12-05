@@ -1,0 +1,178 @@
+/* =========================================================
+   The footer (SiteFooter.astro; SITE-FEATHERBOA.md, "The phone and the
+   footer"; HD-36, BS-24): the header's four places as groups under their
+   names (src/lib/places.mjs), Study only on a computer with Study
+   on, with the newsletter and the brand marks under it beside them on a
+   computer and under them on anything narrower, and the pages in no place
+   along the bottom (Q397). The newsletter's own rules and the license band
+   under the footer stay in global.css.
+   ========================================================= */
+
+.site-footer {
+  padding: var(--space-8) var(--space-6);
+  background: var(--color-page);
+  border-top: 1px solid var(--color-hairline);
+}
+
+/* One column: the groups, the newsletter and the marks, the last line. On a
+   computer, two over the line. The last line stands 32px under what is over
+   it (BVJ, 2026-12-03, Q469: “can move up”; it was 48, and 64 on a
+   computer), and the newsletter keeps its 48 under the groups. */
+.footer-inner {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-6);
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+@media (min-width: 1100px) {
+  .footer-inner {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    column-gap: var(--space-8);
+  }
+}
+
+.footer-nav,
+.footer-last {
+  font-family: var(--font-control);
+  font-size: var(--size-label);
+  line-height: var(--leading-label);
+}
+
+/* ---------- The places ---------- */
+
+.footer-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-6);
+}
+
+/* Study, as in the header: a computer with Study on. */
+.footer-group--study {
+  display: none;
+}
+
+@media (min-width: 1100px) {
+  html[data-desk] .footer-group--study {
+    display: block;
+  }
+}
+
+.footer-group__heading {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text);
+  font-family: var(--font-control);
+  font-size: var(--size-label);
+  font-weight: 700;
+  line-height: var(--leading-label);
+}
+
+.footer-group__rows,
+.footer-legal,
+.footer-marks .social-links {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer-group__rows a,
+.footer-legal a {
+  display: inline-block;
+  padding: var(--space-1) 0;
+}
+
+/* ---------- The brand marks ----------
+   The social marks and the apps' two share one row, the two groups set
+   clearly apart (24px, where the marks are 8). */
+.footer-marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+}
+
+/* Each mark stands alone, named in its aria-label (queue Q17); the kit's
+   plain level draws it. Its place and size are here. */
+.footer-marks .social-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.footer-marks .social-links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--target);
+  height: var(--target);
+  text-decoration: none;
+}
+
+@media (pointer: coarse) {
+  .footer-marks .social-links a {
+    width: var(--target-touch);
+    height: var(--target-touch);
+  }
+}
+
+.footer-marks .social-links svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+/* ---------- The newsletter's column: the newsletter, then the marks ---------- */
+
+.footer-right {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+/* Under the groups, 48px from them (the grid's 32 and this). */
+@media (max-width: 1099px) {
+  .footer-right {
+    margin-top: var(--space-4);
+  }
+}
+
+/* The email field gives up its own width (about 196px from the input's
+   default size, 327px in OpenDyslexic), so the row is never wider than the
+   column holding it: once it was, and the page scrolled sideways on every
+   page, or the Subscribe button was clipped at 320px. It takes what the row
+   has left beside the button instead, in every font. */
+.footer-newsletter__row {
+  max-width: 320px;
+}
+
+.footer-newsletter__input {
+  width: 0;
+}
+
+/* ---------- The pages in no place, along the bottom ----------
+   Search, What's New, the colophon, Privacy, and the Terms of Use
+   (FOOTER_PAGES and LEGAL, src/lib/places.mjs). */
+
+.footer-last {
+  grid-column: 1 / -1;
+}
+
+.footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
+}
+
+@media (max-width: 699px) {
+  .site-footer {
+    padding: var(--space-7) var(--space-5);
+  }
+
+  .footer-groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -46,35 +46,45 @@ function fake(records) {
 
 const trashed = (r) => ({ id: `trash-${r.id}`, kind: "trash", schema: r.schema, held: r });
 
-test("a name is tidied and written over the record as it is now", async () => {
-  const s = fake([bookmark("a", { label: "Thursday" })]);
+test("a move made meanwhile is kept when only the switch changes", async () => {
+  const s = fake([bookmark("a")]);
   s.records[0] = { ...s.records[0], verse: 16, endVerse: 16 };
-  const out = await planBookmarkEdit(s, "a", { name: "  Friday  group " }, later);
+  const out = await planBookmarkEdit(s, "a", { follow: true }, later);
   assert.equal(out.problem, null);
-  assert.equal(out.plan.put[0].label, "Friday group");
+  assert.equal(out.plan.put[0].follow, true);
   assert.equal(out.plan.put[0].verse, 16, "a move made meanwhile is kept");
   assert.equal(out.plan.put[0].modified, later.now);
 });
 
-test("two bookmarks may share a name, and a bookmark needs none", async () => {
-  const s = fake([bookmark("a", { label: "Thursday" }), bookmark("b")]);
-  const out = await planBookmarkEdit(s, "b", { name: "thursday" }, later);
+test("Q415: labels ticked and unticked apply over the labels it has now", async () => {
+  const lent = createRecord("label", { name: "Lent" }, { ...ctx, id: "l1" });
+  const advent = createRecord("label", { name: "Advent" }, { ...ctx, id: "l2" });
+  const s = fake([bookmark("a", { labels: ["l1"] }), lent, advent]);
+  // Another tab put Advent on while the window was open; the window took Lent off.
+  s.records[0] = { ...s.records[0], labels: ["l1", "l2"] };
+  const out = await planBookmarkEdit(s, "a", { labels: { on: [], off: ["l1"] } }, later);
   assert.equal(out.problem, null);
-  assert.equal(out.plan.put[0].label, "thursday");
+  assert.deepEqual(out.plan.put[0].labels, ["l2"], "Advent stays as the other tab left it");
+  assert.equal(out.moved, false);
+  assert.equal(out.plan.put[0].modified, later.now);
+  const same = await planBookmarkEdit(s, "a", { labels: { on: ["l2"], off: [] } }, later);
+  assert.equal(same.plan, null, "a label it has already writes nothing");
+  const both = await planBookmarkEdit(s, "a", { follow: true, labels: { on: [], off: ["l2"] } }, later);
+  assert.equal(both.plan.put[0].follow, true);
+  assert.deepEqual(both.plan.put[0].labels, ["l1"], "with the switch, in one write");
 });
 
-test("an emptied name removes the label, and nothing else", async () => {
-  const s = fake([bookmark("a", { label: "Thursday", follow: true })]);
-  const out = await planBookmarkEdit(s, "a", { name: "   " }, later);
-  assert.equal("label" in out.plan.put[0], false);
-  assert.equal(out.plan.put[0].follow, true);
+test("a bookmark's old label is carried untouched by an edit", async () => {
+  const s = fake([bookmark("a", { label: "Thursday" })]);
+  const out = await planBookmarkEdit(s, "a", { follow: true }, later);
+  assert.equal(out.plan.put[0].label, "Thursday");
 });
 
 test("the same values over themselves write nothing", async () => {
   const s = fake([bookmark("a", { label: "Thursday", follow: true })]);
-  assert.equal((await planBookmarkEdit(s, "a", { name: "Thursday", follow: true }, later)).plan, null);
+  assert.equal((await planBookmarkEdit(s, "a", { follow: true }, later)).plan, null);
   const plain = fake([bookmark("a")]);
-  assert.equal((await planBookmarkEdit(plain, "a", { name: "", follow: false }, later)).plan, null);
+  assert.equal((await planBookmarkEdit(plain, "a", { follow: false }, later)).plan, null);
 });
 
 test("turning the switch off takes `follow` out, so a plain bookmark is as it was", async () => {
@@ -89,22 +99,22 @@ test("a bookmark deleted before the change is written is not brought back", asyn
   const held = bookmark("a");
   const s = fake([held]);
   s.records.splice(0, 1, trashed(held));
-  const out = await planBookmarkEdit(s, "a", { name: "Friday" }, later);
+  const out = await planBookmarkEdit(s, "a", { follow: true }, later);
   assert.equal(out.plan, null);
   assert.equal(out.problem, BOOKMARK_GONE);
-  assert.equal((await planBookmarkEdit(fake([]), "a", { name: "x" }, later)).plan, null);
+  assert.equal((await planBookmarkEdit(fake([]), "a", { follow: true }, later)).plan, null);
 });
 
 test("a record that is not a bookmark is refused", async () => {
   const note = createRecord("note", { body: "hi", bookKey: "john", chapter: 3, verse: 1, endVerse: 1 }, { ...ctx, id: "a" });
-  const out = await planBookmarkEdit(fake([note]), "a", { name: "Friday" }, later);
+  const out = await planBookmarkEdit(fake([note]), "a", { follow: true }, later);
   assert.equal(out.plan, null);
   assert.equal(out.problem, BOOKMARK_GONE);
 });
 
 test("a bookmark from a newer schema is refused rather than thrown on", async () => {
   const newer = { ...bookmark("a"), schema: 99 };
-  const out = await planBookmarkEdit(fake([newer]), "a", { name: "x" }, later);
+  const out = await planBookmarkEdit(fake([newer]), "a", { follow: true }, later);
   assert.equal(out.plan, null);
   assert.equal(out.problem, BOOKMARK_NEWER);
 });
@@ -116,9 +126,8 @@ test("only the bookmarks that move count against the limit of six", async () => 
   const out = await planBookmarkEdit(s, "p0", { follow: true }, later);
   assert.equal(out.plan, null);
   assert.equal(out.problem, FOLLOW_LIMIT_REACHED);
-  // A plain bookmark can be renamed at the limit, and one that moves may keep moving.
-  assert.equal((await planBookmarkEdit(s, "p0", { name: "x" }, later)).problem, null);
-  assert.equal((await planBookmarkEdit(s, "m0", { follow: true, name: "x" }, later)).problem, null);
+  // One that moves may keep moving at the limit.
+  assert.equal((await planBookmarkEdit(s, "m0", { follow: true }, later)).problem, null);
   // Turning one off makes room.
   const off = await planBookmarkEdit(s, "m0", { follow: false }, later);
   assert.equal(off.problem, null);
@@ -172,16 +181,16 @@ test("E46: the verse it is on already, or no verse sent, writes nothing and keep
   const same = await planBookmarkEdit(s, "a", { place: { bookKey: "john", chapter: 3, verse: 16 } }, stampNow);
   assert.equal(same.plan, null);
   assert.equal(same.moved, false);
-  // The follower moved it while the form was open; a rename leaves it there.
+  // The follower moved it while the form was open; a switch change leaves it there.
   s.records[0] = { ...s.records[0], verse: 20, endVerse: 20 };
-  const renamed = await planBookmarkEdit(s, "a", { name: "Advent" }, stampNow);
-  assert.equal(renamed.plan.put[0].verse, 20);
-  assert.equal(renamed.plan.put[0].contentVersion, ctx.contentVersion, "no new verse, no new text");
+  const switched = await planBookmarkEdit(s, "a", { follow: false }, stampNow);
+  assert.equal(switched.plan.put[0].verse, 20);
+  assert.equal(switched.plan.put[0].contentVersion, ctx.contentVersion, "no new verse, no new text");
 });
 
 test("E46: a verse that doesn't read is refused and nothing is written", async () => {
   const s = fake([bookmark("a")]);
-  const out = await planBookmarkEdit(s, "a", { place: null, name: "x" }, stampNow);
+  const out = await planBookmarkEdit(s, "a", { place: null }, stampNow);
   assert.equal(out.plan, null);
   assert.equal(out.problem, NOT_A_VERSE);
   const past = await planBookmarkEdit(s, "a", { place: { bookKey: "john", chapter: 3, verse: 99 } }, stampNow);
@@ -210,14 +219,15 @@ test("E46: a verse that already holds one of its kind refuses, saying which", as
   assert.equal(both.plan.put[0].verse, 5);
 });
 
-test("E46: the bookmark this tab is following only rests where it is, so it doesn't fill that verse", async () => {
+test("Q485: the bookmark this tab is following fills its verse's place for one that moves", async () => {
+  // BVJ, 2026-12-05: "Yes it should count." It was left out (E46), so another
+  // that moves could be moved onto the verse where it rested.
   const resting = bookmark("f", { follow: true }, 6);
   const s = fake([bookmark("b", { follow: true }, 2), resting]);
   const to6 = { place: { bookKey: "john", chapter: 3, verse: 6 } };
   assert.equal((await planBookmarkEdit(s, "b", to6, stampNow)).problem, "John 3:6 already has a bookmark that moves as you read.");
-  assert.equal((await planBookmarkEdit(s, "b", to6, stampNow, { except: "f" })).problem, null);
   // And the followed one may itself be moved, which moves where it rests.
-  const moved = await planBookmarkEdit(s, "f", { place: { bookKey: "mark", chapter: 1, verse: 1 } }, stampNow, { except: "f" });
+  const moved = await planBookmarkEdit(s, "f", { place: { bookKey: "mark", chapter: 1, verse: 1 } }, stampNow);
   assert.equal(moved.problem, null);
   assert.equal(moved.plan.put[0].bookKey, "mark");
   assert.equal(moved.plan.put[0].follow, true);

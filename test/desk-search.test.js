@@ -40,7 +40,7 @@ test("results come in Bible order, then glossary notes, then article notes", () 
 test("each kind is found by its own words, and a trashed record or one of a kind this code doesn't know (a hidden record, 4d) never is", () => {
   const records = [
     { ...base, id: "h", kind: "highlight", bookKey: "john", chapter: 3, verse: 16, color: "yellow", quote: { exact: "loved the world", prefix: "", suffix: "" } },
-    { ...base, id: "b", kind: "bookmark", bookKey: "john", chapter: 3, verse: 17, label: "Sunday world sermon" },
+    { ...base, id: "b", kind: "bookmark", bookKey: "john", chapter: 3, verse: 17, label: "Sunday world sermon" }, // an old name: carried, never searched
     { ...base, id: "p", kind: "place", bookKey: "john", chapter: 3, verse: 1, name: "World place" },
     { ...base, id: "f", kind: "footnotePin", bookKey: "john", chapter: 3, verse: 16, footnote: "The world here means all", n: 1 },
     { ...base, id: "x", kind: "hidden", bookKey: "john", chapter: 3, verse: 18, body: "world, brace for this" },
@@ -48,14 +48,14 @@ test("each kind is found by its own words, and a trashed record or one of a kind
     note("n2", "john", 3, 2, "no match"),
   ];
   const hits = searchNotebook(records, "world");
-  assert.deepEqual(hits.map((h) => h.id), ["p", "h", "f", "b"]);
+  assert.deepEqual(hits.map((h) => h.id), ["p", "h", "f"]);
   assert.equal(hits.find((h) => h.id === "p").label, "Place");
   assert.equal(hits.find((h) => h.id === "f").label, "Pinned footnote");
   assert.equal(hits[0].reference, "John 3:1");
   assert.equal(hits[0].href, "/john-3/#v1");
 });
 
-test("a label name finds the bookmarks that carry it, and says so; a note's old label is not searched (E149)", () => {
+test("a label name finds the bookmarks that carry it, and says so; a bookmark's old name and a note's old label are not searched (E149)", () => {
   const records = [
     { ...base, id: "L", kind: "label", name: "Thursday group" },
     { ...base, id: "a", kind: "bookmark", bookKey: "luke", chapter: 15, verse: 11, label: "The lost son", labels: ["L"] },
@@ -64,7 +64,7 @@ test("a label name finds the bookmarks that carry it, and says so; a note's old 
   const hits = searchNotebook(records, "thursday");
   assert.deepEqual(hits.map((h) => h.id), ["a"]);
   assert.equal(hits[0].parts.map((p) => p.text).join(""), "Label: Thursday group");
-  assert.deepEqual(searchNotebook(records, "lost thursday").map((h) => h.id), ["a"], "the name and the label together");
+  assert.deepEqual(searchNotebook(records, "lost thursday").map((h) => h.id), [], "an old name is not searched, so it does not join the label");
   assert.equal(hits[0].kind, "bookmark");
 });
 
@@ -86,8 +86,8 @@ test("a snippet is parts to draw: the match marked, the cut shown, no HTML made"
 });
 
 test("the notebook page's address carries the query", () => {
-  assert.equal(notebookSearchHref("grace & peace"), "/notebook/#q=grace%20%26%20peace");
-  assert.equal(notebookSearchHref("  "), "/notebook/");
+  assert.equal(notebookSearchHref("grace & peace"), "/study/?notebook#q=grace%20%26%20peace");
+  assert.equal(notebookSearchHref("  "), "/study/?notebook");
 });
 
 test("a note on a footnote is found by the words of its footnote", () => {
@@ -121,10 +121,10 @@ test("a count names the kind when every notebook hit is one kind, else the noteb
   assert.deepEqual(matchNouns([{ kind: "bookmark" }]), ["bookmark match", "bookmark matches"]);
   assert.deepEqual(matchNouns([{ kind: "note" }, { kind: "note" }]), ["note match", "note matches"]);
   assert.deepEqual(matchNouns([{ kind: "footnotePin" }]), ["pinned footnote match", "pinned footnote matches"]);
-  assert.deepEqual(matchNouns([{ kind: "note" }, { kind: "bookmark" }]), ["notebook match", "notebook matches"]);
-  assert.deepEqual(matchNouns([]), ["notebook match", "notebook matches"]);
+  assert.deepEqual(matchNouns([{ kind: "note" }, { kind: "bookmark" }]), ["Notebook match", "Notebook matches"]);
+  assert.deepEqual(matchNouns([]), ["Notebook match", "Notebook matches"]);
 });
 
-test("the notebook group is always headed My Notebook, whatever it holds", () => {
-  assert.equal(NOTEBOOK_GROUP_TITLE, "My Notebook");
+test("the notebook group is always headed Notebook, whatever it holds", () => {
+  assert.equal(NOTEBOOK_GROUP_TITLE, "Notebook");
 });

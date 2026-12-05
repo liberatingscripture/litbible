@@ -3,24 +3,40 @@
 // The Notebook panel's "This verse" tab (STUDY-DESK.md, N10; BVJ 2026-10-02:
 // one verse at a time), on Chapter View chapters: the verse the reader picked,
 // with the translation's footnotes on it and the reader's own notes,
-// bookmark and highlights, and a way to add a note. Each row has what its row
-// in My Notes has (E148; BVJ, 2026-11-17: "It should have all the options to
-// interact with it on both tabs"): a bookmark its name, its line, the follow
-// link, Edit, Remove, its labels and Labels…; a note Edit and Delete; a
-// highlight its words in the colour's own look and Remove. Removing shows the
-// Undo bar, as in My Notes. The verse's Greek joins it later (phase 1f).
+// bookmark and highlights, and a way to add a note, headed "Notebook" as the
+// tab is, since it holds more than notes (BVJ, 2026-12-01, Q418; empty, it
+// says "Nothing kept on this verse."). Each row has what its row in the
+// Notebook tab has (E148; BVJ, 2026-11-17: "It should have all the options
+// to interact with it on both tabs"): a bookmark its line and the follow
+// link, a highlight its words in the colour's own look, what each has as
+// chips (its labels, its collections), and what can be done on a line under
+// them (row-chips.js): Edit for a note and a bookmark, a bookmark's Label…,
+// Add to collection…, and Delete or Remove. Removing shows the Undo
+// bar, as in the Notebook tab. The verse's Greek joins it later (phase 1f).
 // Other translations are deferred indefinitely (BVJ, 2026-10-11).
 //
-// Picking a verse: opening a verse's menu while the notebook is open moves
-// the tab to that verse, and "Show in Notebook" in the verse menu or the
-// selection panel (actions.js) opens the notebook here. Then it stays put
-// while the reader reads on. Before anything is picked it opens at the verse
-// in the address (#v16), or else at the verse being read.
+// Every chapter the page holds (Featherboa's BS-08, BS-20, WB-14; queue Q121):
+// a chapter's page reads on into the chapters around it (read-on.js), each
+// with its ids prefixed (`john-4-v16`), and the tab shows a verse of any of
+// them with that chapter's words, footnotes, Greek, and marks.
 //
-// Previous and Next step to the neighbouring verse within the chapter (BVJ,
-// 2026-10-08), over the LIT's verse gaps (Matthew 17 runs 20, 22), since they
-// follow the verse numbers the page has. They leave the page where it is: the
-// reader is looking at the verse in the panel, not moving through the text.
+// Picking a verse: opening a verse's menu while the notebook is open moves
+// the tab to that verse in its own chapter, and "Show in Notebook" in the
+// verse menu or the selection panel (actions.js), the margin's "N more
+// notes," and Go deeper's "This chapter" open the notebook there. Then it
+// stays put while the reader reads on (N10). Before anything is picked it
+// opens at the verse in the address (#v16), or else at the verse being read,
+// and it keeps to the chapter in view as Notes and Footnotes do (WB-20,
+// WB-28): reading on into another chapter moves it to the verse being read
+// there.
+//
+// Previous and Next step to the neighbouring verse (BVJ, 2026-10-08), over
+// the LIT's verse gaps (Matthew 17 runs 20, 22), since they follow the verse
+// numbers the page has. Past a chapter's edge they go on into the chapter the
+// page holds before or after it (a draft's entry, which has no text, is
+// passed over), and they stop at the first and last verse on the page. They
+// leave the page where it is: the reader is looking at the verse in the
+// panel, not moving through the text.
 //
 // A gap asked for by name (a /desk pane's passage bar at Matthew 17:21) gets
 // a view of its own rather than being refused (E157; BVJ, 2026-11-18,
@@ -38,20 +54,23 @@
 // the same flag as in My Notes, "Wording changed · Review", under its words,
 // which opens the card beside it.
 //
-// The footnotes are copied from the page's own footnote list, so they read
-// exactly as they do there, links included, and each carries the Pin button
-// it has there (pins.js). Nothing here adds to or changes the scripture on
-// the page.
+// The footnotes are copied from the chapter's own footnote list on the page,
+// so they read exactly as they do there, links included, and each carries
+// the Pin button it has there (pins.js), named by the note's id on its
+// chapter's own page. Nothing here adds to or changes the scripture on the
+// page.
 
 import { notesCiting } from "../../lib/desk-chains.mjs";
 import { shortQuote } from "../../lib/desk-notes.mjs";
 import { COLORS, canEdit, verseCopyFor } from "../../lib/desk-records.mjs";
 import { forChapter, recordHref, recordReference, takeOff } from "../../lib/desk-store-core.mjs";
 import { isFollowing } from "../../lib/desk-bookmarks.mjs";
-import { labelMap, shownLabels, takesLabels } from "../../lib/desk-labels.mjs";
+import { labelMap, takesLabels } from "../../lib/desk-labels.mjs";
 import { adjacentVerse, gapNote, recordsOnVerse } from "../../lib/desk-verse.mjs";
 import { isVerseGap } from "../../data/verse-gaps.js";
 import { W, flattenWords } from "../../lib/desk-greek.mjs";
+import { pageAnchorText } from "../../lib/desk-anchor-dom.mjs";
+import { readOnPrefix } from "../../lib/read-on.mjs";
 import { verseAtReadingLine } from "../last-read.js";
 import { drawBookmarkLine, followBookmark, followsHere, stopFollowing } from "./bookmark-follow.js";
 import { flagButton, noticesFor, openNotice } from "./change-notice.js";
@@ -60,16 +79,18 @@ import { fillNoteWords } from "./note-words.js";
 import { loadChapterGreek } from "./greek-data.js";
 import { routeFootnoteLinks } from "./footnote-links.js";
 import { undoEntry } from "./history.js";
-import { chapterText } from "./page.js";
+import { chapterText, goDeeperOf, pageTextBox, readingChapterBoxes } from "./page.js";
+import { bookKeyToLabel } from "../../data/books.js";
 import { pinButton } from "./pins.js";
 import { showUndo } from "./undo-bar.js";
 import { setTip } from "../tip.js";
 import { currentPanel } from "../lit-panel.js";
-import { make, scroller } from "./dom.js";
+import { bringIntoList, make, scroller } from "./dom.js";
 import { followLinkButton, moveItHereButton } from "./bookmark-stop.js";
 import { labelsSubject, openLabelsPopover } from "./labels-ui.js";
 import { collectionsTag } from "./collections/collections-popover.js";
-import { collectionHref, collectionLink, addPassageToCollection } from "./collections/add-passage.js";
+import { commandLine, holdRowFocus, rowChips } from "./row-chips.js";
+import { collectionHref, collectionLink, addPassageToCollection, openCollectionHere } from "./collections/add-passage.js";
 import { openNewCollection } from "./collections/new-collection.js";
 import { openPickWindow } from "./pick-window.js";
 import { dateWords } from "./desk-text.js";
@@ -91,34 +112,110 @@ const { prev: ICON_PREV, next: ICON_NEXT } = chevronIcons(18);
  *   goHere?: { can(record: object): boolean, go(record: object): void } | null,
  *   ctx?: (() => object) | null,
  *   showInText?: { can(record: object): boolean, go(record: object): void } | null,
- *   greek?: { open(verse: number, t: number): void } | null,
+ *   greek?: { open?(verse: number, t: number, where: { bookKey: string, chapter: number }): void,
+ *     href?(verse: number, t: number, where: { bookKey: string, chapter: number }): string } | null,
  *   source?: { textBox: Element | null, footnoteBody: (id: string) => Element | null,
  *     anchorText: () => object } | null,
- *   startVerse?: number | null, idSuffix?: string, onVerse?: ((verse: number) => void) | null,
- *   showPassage?: ((passage: object) => unknown) | null }} options
+ *   startVerse?: number | null, idSuffix?: string,
+ *   onVerse?: ((verse: number, where: { bookKey: string, chapter: number }) => void) | null,
+ *   showPassage?: ((passage: object) => unknown) | null,
+ *   showLabel?: ((labelId: string) => unknown) | null,
+ *   place?: (() => ({ bookKey: string, chapter: number } | null)) | null }} options
  *   `ctx` and `showInText` are what the change notice's card needs; `greek`
- *   opens the Greek tab at a word. On /desk the chapter isn't the page's:
+ *   is where a word of the verse's Greek leads: beside a chapter a link into
+ *   Study at the verse, with its Greek pane at the word (`href`; Featherboa's
+ *   Phase 5, ST-62: Greek leaves the Notebook), on /desk the Greek pane there
+ *   (`open`); both are told the word's chapter. `here` is the tab's own
+ *   chapter: the page's, beside which the chapters it reads on into are
+ *   shown too, and `place()` the chapter in view, which the tab keeps to
+ *   until the reader picks a verse (the Notebook panel's; left out, it stays
+ *   on its own chapter). On /desk the chapter isn't the page's:
  *   `source` reads it from the chapter's fetched Chapter View page
- *   (chapter-page.js), `startVerse` is where it opens, and `idSuffix` keeps
- *   two panes' ids apart. `onVerse` hears the verse Previous or Next steps to,
- *   so the panes that share a passage move together. `showPassage` is passed
- *   only by the /desk pane: a plain click on a scripture reference in a
- *   footnote moves the LIT pane (footnote-links.js).
- * @returns {{ el: HTMLElement, render: () => Promise<void>, setVerse: (verse: number) => void,
- *   focusHeading: () => void, showNotes: () => Promise<void>, destroy: () => void }}
+ *   (chapter-page.js), and the tab shows that chapter alone; `startVerse` is
+ *   where it opens, and `idSuffix` keeps two panes' ids apart. `onVerse`
+ *   hears the verse Previous or Next steps to, and its chapter, so the panes
+ *   that share a passage move together. `showPassage` is passed only by the
+ *   /desk pane: a plain click on a scripture reference in a footnote moves
+ *   the LIT pane (footnote-links.js). `showLabel` is a label's "Show only
+ *   Advent": the tab has no label filter, so it opens the Notebook narrowed
+ *   to it (E255).
+ * @returns {{ el: HTMLElement, render: () => Promise<void>,
+ *   setVerse: (verse: number, where?: { bookKey: string, chapter: number } | null) => boolean,
+ *   focusHeading: () => void, showNotes: () => Promise<void>,
+ *   showChapter: (bookKey: string, chapter: number) => void, destroy: () => void }}
+ *   `setVerse` shows a verse of the chapter `where` names, the tab's own when
+ *   it is left out, and is false (showing what it showed) when the tab can't
+ *   show that verse there.
  */
 export function createVerseTab({
   store, here, visible, panelOpen, onEdit = null, onAddNote = null, goHere = null, ctx = null, showInText = null,
-  greek = null, source = null, startVerse = null, idSuffix = "", onVerse = null, showPassage = null,
+  greek = null, source = null, startVerse = null, idSuffix = "", onVerse = null, showPassage = null, showLabel = null, place = null,
 }) {
-  const textBox = source ? source.textBox : document.querySelector(".chapter-paragraphs");
-  const footnoteBody = source
-    ? source.footnoteBody
-    : (id) => document.getElementById(id)?.querySelector(".fn-body") ?? null;
-  const readText = source ? source.anchorText : chapterText;
-  const markers = Array.from(textBox?.querySelectorAll('sup.vn[id^="v"]') ?? []);
-  const verses = markers.map((m) => Number(m.id.slice(1))).filter(Number.isFinite);
-  const ref = (v) => `${here.label}:${v}`;
+  // A footnote's body on the page, by its id there: a chapter read on into
+  // keeps its own list, its ids prefixed.
+  const pageNote = (id) => document.getElementById(id)?.querySelector(".fn-body") ?? null;
+
+  /**
+   * A chapter the tab can show: its text (`box`), the prefix its ids carry on
+   * this page ("john-4-" on one read on into, "" on the tab's own), its verse
+   * numbers, where its footnotes are, and its words as anchor text, read
+   * fresh (`readText`).
+   */
+  function chapterOf(bookKey, chapter, box, prefix, footnoteBody, readText, label = `${bookKeyToLabel(bookKey)} ${chapter}`) {
+    const markers = Array.from(box?.querySelectorAll(`sup.vn[id^="${prefix}v"]`) ?? []);
+    const numberOf = (id) => Number(id.slice(prefix.length + 1));
+    const verses = markers.map((m) => numberOf(m.id)).filter(Number.isFinite);
+    return { bookKey, chapter, label, box, prefix, markers, numberOf, verses, footnoteBody, readText };
+  }
+
+  // The tab's own chapter: the page's, or on /desk the one its pane shows.
+  const home = source
+    ? chapterOf(here.bookKey, here.chapter, source.textBox, "", source.footnoteBody, source.anchorText, here.label)
+    : chapterOf(here.bookKey, here.chapter, pageTextBox(), "", pageNote, chapterText, here.label);
+
+  // The chapters read on into, each read once, by its text box.
+  const readOn = new WeakMap();
+
+  /**
+   * Every chapter the tab can show, in the page's order: the page's own and,
+   * on a page that reads on, each published chapter loaded beside it. On
+   * /desk, the pane's chapter alone.
+   */
+  function chapters() {
+    if (source || !home.box) return [home];
+    const boxes = readingChapterBoxes();
+    if (!boxes.some((c) => c.box === home.box)) return [home];
+    return boxes.map(({ box, bookKey, chapter }) => {
+      if (box === home.box) return home;
+      if (!readOn.has(box)) {
+        readOn.set(box, chapterOf(bookKey, chapter, box, readOnPrefix(bookKey, chapter), pageNote, () => pageAnchorText(box.children)));
+      }
+      return readOn.get(box);
+    });
+  }
+
+  const sameChapter = (a, b) => Boolean(a && b && a.bookKey === b.bookKey && Number(a.chapter) === Number(b.chapter));
+
+  /** The chapter `where` names (`{ bookKey, chapter }`) if the tab can show it, or the tab's own when `where` is left out. */
+  function chapterFor(where) {
+    if (!where) return home;
+    return chapters().find((c) => sameChapter(c, where)) ?? null;
+  }
+
+  let at = home; // the chapter the tab shows
+  let verse = null; // its verse shown
+  // Whether the verse shown was picked (its menu, Show in Notebook, "N more
+  // notes," a step, This chapter, or a /desk pane's passage): then the tab
+  // stays on it while the reader reads on (N10). Until then it keeps to the
+  // chapter in view.
+  let picked = false;
+  // "This chapter" (showChapter): its part, the chapter whose rows it shows
+  // ("john 4"), and whether it follows the tab's chapter.
+  let chapterPart = null;
+  let partKey = null;
+  let partFollows = false;
+
+  const ref = (v, c = at) => `${c.label}:${v}`;
 
   const el = document.createElement("div");
   el.className = "desk-verse";
@@ -139,10 +236,10 @@ export function createVerseTab({
       <ol class="desk-verse__fn-list"></ol>
     </section>
     <section class="desk-verse__section desk-verse__notes" aria-labelledby="deskVerseMineTitle${idSuffix}">
-      <h4 class="desk-verse__subhead" id="deskVerseMineTitle${idSuffix}" tabindex="-1">My Notes</h4>
+      <h4 class="desk-verse__subhead" id="deskVerseMineTitle${idSuffix}" tabindex="-1">Notebook</h4>
       <ul class="desk-verse__mine"></ul>
-      <p class="desk-verse__empty" hidden>No notes of yours on this verse.</p>
-      <button type="button" class="desk-pin desk-pin--glyph desk-verse__add" aria-label="Add a note on this verse">${glyph("note", "desk-verse__add-glyph")}<span class="desk-pin__word" aria-hidden="true">Note</span></button>
+      <p class="desk-verse__empty" hidden>Nothing kept on this verse.</p>
+      <button type="button" class="desk-pin desk-pin--glyph desk-verse__add" aria-label="Add note on this verse">${glyph("note", "desk-verse__add-glyph")}<span class="desk-pin__word" aria-hidden="true">Note</span></button>
     </section>
     <section class="desk-verse__section desk-verse__collections" aria-labelledby="deskVerseCollectionsTitle${idSuffix}" hidden>
       <h4 class="desk-verse__subhead" id="deskVerseCollectionsTitle${idSuffix}">Collections</h4>
@@ -166,7 +263,7 @@ export function createVerseTab({
   const notesHead = notesSection.querySelector(".desk-verse__subhead");
   const empty = el.querySelector(".desk-verse__empty");
   const add = el.querySelector(".desk-verse__add");
-  setTip(add, "Add a note on this verse");
+  setTip(add, "Add note on this verse");
   const chainsSection = el.querySelector(".desk-verse__chains");
   const mentions = el.querySelector(".desk-verse__mentions");
   const steps = Array.from(el.querySelectorAll(".desk-verse__step"));
@@ -175,61 +272,115 @@ export function createVerseTab({
   const collectionsLine = el.querySelector(".desk-verse__collections-line");
   const collectionsAdd = el.querySelector(".desk-verse__collections-add");
 
-  let verse = null;
   let notices = new Map(); // id -> the change notice of a record shown, if it has one
-  let labelsRow = null; // the bookmark whose Labels… popover is open, so a redraw can hand it the new button
-  let collectionsRow = null; // likewise for Collections…
+  let labelsRow = null; // the bookmark whose Label… popover is open, so a redraw can hand it the new button
+  let collectionsRow = null; // likewise for Add to collection…
 
   /** A verse number the chapter has no verse for: one the LIT leaves out (Matthew 17:21). */
-  const isGap = (v) => !verses.includes(v) && isVerseGap(here.bookKey, here.chapter, v);
+  const isGap = (v, c = at) => !c.verses.includes(v) && isVerseGap(c.bookKey, c.chapter, v);
   /** A verse the tab can show: one on the page, or a gap, which has a view of its own. */
-  const canShow = (v) => verses.includes(v) || isGap(v);
+  const canShow = (v, c = at) => c.verses.includes(v) || isGap(v, c);
 
-  /** Where the tab opens before the reader picks: the address's verse, or the one being read. */
-  function startingVerse() {
-    if (startVerse != null && canShow(startVerse)) return startVerse;
-    if (source) return verses[0] ?? null;
-    const m = /^#v(\d+)/.exec(window.location.hash);
-    const fromHash = m ? Number(m[1]) : null;
-    if (fromHash && canShow(fromHash)) return fromHash;
-    return verseAtReadingLine(markers, (id) => Number(id.slice(1)) || null) ?? verses[0] ?? null;
+  /**
+   * Where the tab opens in a chapter before the reader picks: in its own
+   * chapter the pane's passage or the address's verse, else the verse being
+   * read there, else its first.
+   */
+  function startingVerse(c) {
+    if (c === home) {
+      if (startVerse != null && canShow(startVerse, c)) return startVerse;
+      if (source) return c.verses[0] ?? null;
+      const m = /^#v(\d+)/.exec(window.location.hash);
+      const fromHash = m ? Number(m[1]) : null;
+      if (fromHash && canShow(fromHash, c)) return fromHash;
+    }
+    return verseAtReadingLine(c.markers, (id) => c.numberOf(id) || null) ?? c.verses[0] ?? null;
   }
 
-  function setVerse(v) {
-    if (!canShow(v)) return;
+  /**
+   * Until the reader picks a verse, the tab keeps to the chapter in view, as
+   * Notes and Footnotes do (WB-20, WB-28): reading on into another chapter
+   * moves it to the verse being read there. A draft's entry, which has no
+   * text, leaves it where it was.
+   */
+  function follow() {
+    if (picked || !place) return;
+    const p = place();
+    if (!p || sameChapter(p, at)) return;
+    const c = chapterFor(p);
+    if (!c?.verses.length) return;
+    at = c;
+    verse = null;
+  }
+
+  function setVerse(v, where = null) {
+    const c = chapterFor(where);
+    if (!c || !canShow(v, c)) return false;
+    at = c;
     verse = v;
+    picked = true;
     render();
+    return true;
+  }
+
+  /**
+   * Where Previous (-1) or Next (1) goes from verse `v` of chapter `c`, as
+   * `{ chap, verse }`: the verse beside it, else on into the chapter the page
+   * holds after it (its first verse) or before it (its last), passing over a
+   * draft's entry; null past the first or last verse on the page.
+   */
+  function stepFrom(c, v, step) {
+    const to = adjacentVerse(c.verses, v, step);
+    if (to != null) return { chap: c, verse: to };
+    const all = chapters();
+    const i = all.findIndex((x) => sameChapter(x, c));
+    if (i < 0) return null;
+    for (let j = i + step; j >= 0 && j < all.length; j += step) {
+      const edge = adjacentVerse(all[j].verses, step > 0 ? -Infinity : Infinity, step);
+      if (edge != null) return { chap: all[j], verse: edge };
+    }
+    return null;
+  }
+
+  /** Previous and Next, named for the verse each goes to. */
+  function drawSteps() {
+    if (verse == null) return;
+    for (const b of steps) {
+      const step = Number(b.dataset.step);
+      const to = stepFrom(at, verse, step);
+      const name = step < 0 ? "Previous verse" : "Next verse";
+      // aria-disabled rather than disabled, so a button pressed to the
+      // page's first or last verse keeps focus.
+      b.setAttribute("aria-disabled", String(to == null));
+      b.setAttribute("aria-label", to == null ? name : `${name}, ${ref(to.verse, to.chap)}`);
+      b.title = to == null ? "" : ref(to.verse, to.chap);
+    }
   }
 
   let seq = 0;
   async function render() {
     if (!visible()) return;
-    if (verse == null) verse = startingVerse();
+    follow();
+    if (verse == null) verse = startingVerse(at);
     if (verse == null) return;
     const n = ++seq;
+    const c = at;
     const v = verse;
 
-    heading.textContent = ref(v);
-    for (const b of steps) {
-      const to = adjacentVerse(verses, v, Number(b.dataset.step));
-      const name = Number(b.dataset.step) < 0 ? "Previous verse" : "Next verse";
-      // aria-disabled rather than disabled, so a button pressed to the
-      // chapter's edge keeps focus.
-      b.setAttribute("aria-disabled", String(to == null));
-      b.setAttribute("aria-label", to == null ? name : `${name}, ${ref(to)}`);
-      b.title = to == null ? "" : ref(to);
-    }
+    heading.textContent = ref(v, c);
+    drawSteps();
 
     // A gap's line is the tab speaking, not scripture, so it takes the
     // panel's look for "nothing here" rather than the verse's (E157).
-    const gap = isGap(v);
-    text.textContent = gap ? `The LIT has no ${ref(v)}.` : verseCopyFor(readText(), v) ?? "";
+    const gap = isGap(v, c);
+    text.textContent = gap ? `The LIT has no ${ref(v, c)}.` : verseCopyFor(c.readText(), v) ?? "";
     text.classList.toggle("desk-verse__absent", gap);
     notesSection.hidden = gap;
-    renderGreek(v, n);
-    renderFootnotes(v, gap);
+    renderGreek(c, v, n);
+    renderFootnotes(c, v, gap);
+    if (partFollows) drawChapterPart(c);
 
-    const records = store ? forChapter(await store.byChapter(here.bookKey, here.chapter), here.bookKey, here.chapter) : [];
+    const records = store ? forChapter(await store.byChapter(c.bookKey, c.chapter), c.bookKey, c.chapter) : [];
     // The whole notebook: the labels a bookmark wears, and the notes citing the verse.
     const every = store ? await store.all() : [];
     if (n !== seq) return; // a newer render has started
@@ -240,10 +391,12 @@ export function createVerseTab({
     );
     notices = store && ctx ? noticesFor(on) : new Map();
     const labelsById = labelMap(every);
-    mine.replaceChildren(...on.map((r) => itemFor(r, labelsById)));
+    const keepFocus = holdRowFocus(mine);
+    mine.replaceChildren(...on.map((r) => itemFor(r, labelsById, every)));
+    keepFocus();
     empty.hidden = on.length > 0;
-    // A save that redrew the rows took the button the open Labels… popover
-    // belongs to; point it at the one that replaced it, as My Notes does.
+    // A save that redrew the rows took the button the open Label… popover
+    // belongs to; point it at the one that replaced it, as the Notebook tab does.
     const open = currentPanel();
     for (const [row, cls, kind] of [[labelsRow, "desk-item__labels", "labels"], [collectionsRow, "desk-item__collections", "collections"]]) {
       if (!open || !row || open.kind !== kind) continue;
@@ -254,10 +407,10 @@ export function createVerseTab({
       }
     }
 
-    drawCollections(every);
+    drawCollections(every, c, v);
 
     // Notes anywhere in the notebook that cite this verse in their words.
-    const cited = store ? notesCiting(every, { bookKey: here.bookKey, chapter: here.chapter, verse: v }) : [];
+    const cited = store ? notesCiting(every, { bookKey: c.bookKey, chapter: c.chapter, verse: v }) : [];
     mentions.replaceChildren(...cited.map(({ record }) => mentionItem(record)));
     chainsSection.hidden = cited.length === 0;
   }
@@ -265,18 +418,18 @@ export function createVerseTab({
   /**
    * The Collections section (D13, decision 11): "In Advent series and
    * Christmas Eve service." with each name a link to the collection's page,
-   * and Add to collection… (it only adds; the checkboxes on a row's
-   * Collections… also take out). The section is there whenever a verse can be
+   * and Add to collection… (it only adds; the checkboxes a row's
+   * opens also take out). The section is there whenever a verse can be
    * added to a collection, with "Not in any collection yet." when none holds
-   * it, as My Notes keeps its button beside "No notes of yours" (the button
-   * is the only way to start). A gap has none, as it has no notes.
+   * it, as the Notebook section keeps its button beside "Nothing kept" (the
+   * button is the only way to start). A gap has none, as it has no notes.
    */
-  function drawCollections(records) {
-    if (!store || !ctx || verse == null || isGap(verse)) {
+  function drawCollections(records, c = at, v = verse) {
+    if (!store || !ctx || v == null || isGap(v, c)) {
       collectionsSection.hidden = true;
       return;
     }
-    const names = collectionsHolding(records, { bookKey: here.bookKey, chapter: here.chapter, verse });
+    const names = collectionsHolding(records, { bookKey: c.bookKey, chapter: c.chapter, verse: v });
     collectionsSection.hidden = false;
     if (!names.length) {
       collectionsLine.textContent = "Not in any collection yet.";
@@ -287,6 +440,11 @@ export function createVerseTab({
       if (i > 0) nodes.push(names.length === 2 ? " and " : i === names.length - 1 ? ", and " : ", ");
       const a = make("a", "desk-verse__mention-ref", c.name);
       a.href = collectionHref(c.id);
+      // On /study its place opens here, without loading the page again.
+      a.addEventListener("click", (e) => {
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        if (openCollectionHere(c.id)) e.preventDefault();
+      });
       nodes.push(a);
     });
     nodes.push(".");
@@ -298,7 +456,7 @@ export function createVerseTab({
   const offCollections = store?.subscribe?.(
     () => {
       if (!visible()) return;
-      store.all().then((records) => visible() && drawCollections(records)).catch((err) => console.error("Study Desk: the Collections line wasn’t drawn", err));
+      store.all().then((records) => visible() && drawCollections(records)).catch((err) => console.error("Study: the Collections line wasn’t drawn", err));
     },
     { kinds: ["collection"] },
   );
@@ -306,13 +464,14 @@ export function createVerseTab({
   /** "Add to collection…": this verse, whole, as a passage, in the collection the reader picks. */
   async function openAddToCollection() {
     if (verse == null || !store || !ctx) return;
+    const c = at;
     const v = verse;
-    const where = { bookKey: here.bookKey, chapter: here.chapter };
+    const where = { bookKey: c.bookKey, chapter: c.chapter };
     let fields;
     try {
-      fields = passageFromVerses(readText(), where, v, v, ctx().contentVersion);
+      fields = passageFromVerses(c.readText(), where, v, v, ctx().contentVersion);
     } catch (err) {
-      console.error("Study Desk: couldn’t read the verse for the collection", err);
+      console.error("Study: couldn’t read the verse for the collection", err);
       fields = passageFromVerses(null, where, v, v);
     }
     const reference = passageReference(fields);
@@ -371,7 +530,7 @@ export function createVerseTab({
     const href = recordHref(r);
     const place = document.createElement(href ? "a" : "span");
     place.className = "desk-verse__mention-ref";
-    place.textContent = where || "this notebook";
+    place.textContent = where || "this Notebook";
     if (href) {
       place.href = href;
       if (goHere?.can(r)) {
@@ -392,41 +551,48 @@ export function createVerseTab({
 
   /**
    * The verse's Greek after its text: SBL's words, signs as printed, each word
-   * a button that opens the Greek tab there. One word is a tab stop and the
+   * a link into Study at the word (beside a chapter) or a button that opens
+   * the Greek pane there (on /desk). One word is a tab stop and the
    * arrow keys step through, as in the Greek tab. A verse the SBLGNT has no
    * words for says so in this section ("The SBLGNT has no Matthew 17:21.",
    * E157), each text naming what it lacks; left out only when the files
    * can't be had, which says nothing about the verse.
    */
-  async function renderGreek(v, n) {
+  async function renderGreek(c, v, n) {
     if (!greek) return;
     // The store redraws this tab on every change; the same verse's Greek is
     // left alone, so a word being tabbed through keeps focus.
-    if (greekText.dataset.verse === String(v) && greekText.firstChild) return;
+    const key = `${c.bookKey} ${c.chapter}:${v}`;
+    if (greekText.dataset.verse === key && greekText.firstChild) return;
     let words = null;
     try {
-      const data = await loadChapterGreek(here.bookKey, here.chapter);
+      const data = await loadChapterGreek(c.bookKey, c.chapter);
       words = flattenWords(data.paragraphs).filter((x) => x.verse === v);
     } catch (_) {}
     if (n !== seq) return; // a newer render has started
     greekSection.hidden = !words;
     greekAbsent.hidden = !words || words.length > 0;
-    greekAbsent.textContent = greekAbsent.hidden ? "" : `The SBLGNT has no ${ref(v)}.`;
+    greekAbsent.textContent = greekAbsent.hidden ? "" : `The SBLGNT has no ${ref(v, c)}.`;
     if (!words?.length) {
       greekText.replaceChildren();
       delete greekText.dataset.verse;
       return;
     }
-    greekText.dataset.verse = String(v);
+    greekText.dataset.verse = key;
+    const where = { bookKey: c.bookKey, chapter: c.chapter };
     const nodes = [];
     words.forEach(({ w }, k) => {
       if (w[W.pre]) nodes.push(document.createTextNode(w[W.pre]));
-      const b = document.createElement("button");
-      b.type = "button";
+      const href = greek.href?.(v, w[W.t], where) ?? null;
+      const b = document.createElement(href ? "a" : "button");
+      if (href) b.href = href;
+      else {
+        b.type = "button";
+        b.addEventListener("click", () => greek.open?.(v, w[W.t], where));
+      }
       b.className = "desk-verse__gw";
       b.tabIndex = k === 0 ? 0 : -1;
       b.textContent = w[W.text];
-      b.addEventListener("click", () => greek.open(v, w[W.t]));
       nodes.push(b);
       if (w[W.post]) nodes.push(document.createTextNode(w[W.post]));
     });
@@ -444,13 +610,19 @@ export function createVerseTab({
     all[to].focus({ preventScroll: true });
   });
 
-  /** The footnote letters on a verse, in order: `{ id, label }`, each once. */
-  function notesOn(v) {
+  /**
+   * The footnote letters on a verse of chapter `c`, in order, each once:
+   * `{ id, pinId, label }`, `id` the note's id on this page and `pinId` its id
+   * on its chapter's own page, which is what a pin names (a chapter read on
+   * into prefixes it here).
+   */
+  function notesOn(c, v) {
     const ids = [];
     if (v == null) return ids;
-    for (const a of textBox?.querySelectorAll(`[data-verse="${v}"] sup.fn-ref a[href^="#fn-"]`) ?? []) {
+    for (const a of c.box?.querySelectorAll(`[data-verse="${v}"] sup.fn-ref a[href^="#${c.prefix}fn-"]`) ?? []) {
       const id = a.getAttribute("href").slice(1);
-      if (!ids.some((x) => x.id === id)) ids.push({ id, label: a.textContent.trim() });
+      if (ids.some((x) => x.id === id)) continue;
+      ids.push({ id, pinId: id.slice(c.prefix.length), label: a.textContent.trim() });
     }
     return ids;
   }
@@ -461,19 +633,19 @@ export function createVerseTab({
    * (`gapNote`). Read off the page, so a chapter re-lettered by a revision
    * still finds it.
    */
-  function gapNotes(v) {
-    const before = notesOn(adjacentVerse(verses, v, -1)).at(-1);
-    const after = notesOn(adjacentVerse(verses, v, 1))[0];
-    const beside = [before, after].filter(Boolean).map((x) => ({ ...x, text: footnoteBody(x.id)?.textContent ?? "" }));
-    const id = gapNote(beside, here.chapter, v);
-    return beside.filter((x) => x.id === id).map(({ id: fn, label }) => ({ id: fn, label }));
+  function gapNotes(c, v) {
+    const before = notesOn(c, adjacentVerse(c.verses, v, -1)).at(-1);
+    const after = notesOn(c, adjacentVerse(c.verses, v, 1))[0];
+    const beside = [before, after].filter(Boolean).map((x) => ({ ...x, text: c.footnoteBody(x.id)?.textContent ?? "" }));
+    const id = gapNote(beside, c.chapter, v);
+    return beside.filter((x) => x.id === id).map(({ id: fn, pinId, label }) => ({ id: fn, pinId, label }));
   }
 
-  function renderFootnotes(v, gap = false) {
-    const ids = gap ? gapNotes(v) : notesOn(v);
+  function renderFootnotes(c, v, gap = false) {
+    const ids = gap ? gapNotes(c, v) : notesOn(c, v);
     const items = [];
-    for (const { id, label } of ids) {
-      const body = footnoteBody(id);
+    for (const { id, pinId, label } of ids) {
+      const body = c.footnoteBody(id);
       if (!body) continue;
       const clone = body.cloneNode(true);
       clone.querySelector(".footnote-backlink")?.remove();
@@ -487,8 +659,8 @@ export function createVerseTab({
       letter.className = "desk-verse__fn-label";
       letter.textContent = label;
       li.append(letter, clone);
-      // Pin, as under the note in the Footnotes list.
-      const pin = store ? pinButton(id, label, { bookKey: here.bookKey, chapter: here.chapter }) : null;
+      // Pin, as under the note in the chapter's Footnotes list.
+      const pin = store ? pinButton(pinId, label, { bookKey: c.bookKey, chapter: c.chapter }) : null;
       if (pin) li.append(pin);
       items.push(li);
     }
@@ -497,16 +669,17 @@ export function createVerseTab({
   }
 
   /**
-   * One row: what it is on the left (`.desk-verse__main`), its buttons on the
-   * right (`.desk-verse__actions`), as My Notes' row has them (E148).
+   * One row, as the Notebook tab's is (E148, E254): its reference, its kind,
+   * its words, what changed in the text under them, what it has (chips), and
+   * on the last line what can be done (`commandLine`).
    */
-  function itemFor(r, labelsById = new Map()) {
+  function itemFor(r, labelsById = new Map(), records = null) {
     const li = document.createElement("li");
     li.className = "desk-verse__item";
     li.dataset.id = r.id;
     const main = make("div", "desk-verse__main");
-    const actions = make("div", "desk-verse__actions");
-    li.append(main, actions);
+    li.append(main);
+    let edit = null;
     const where = recordReference(r) || ref(verse);
     // Its reference, as My Notes' row leads with it: the record's own verses
     // (a highlight may run past the verse shown), going to its place.
@@ -532,16 +705,15 @@ export function createVerseTab({
           else stopFollowing();
         });
       }
-      // Its name, then its mark and line as My Notes' row has them (E28): red
-      // moves, gold stays put, an outline while it follows, and the words say
-      // which. syncBookmarkLines redraws the line, the follow link and Move it
-      // here as this tab's follow changes.
-      if (r.label) main.append(make("p", "desk-item__bookmark-name", r.label));
+      // Its mark and line as My Notes' row has them (E28): red moves, gold stays
+      // put, an outline while it follows, and the words say which.
+      // syncBookmarkLines redraws the line, the follow link and Move it here as
+      // this tab's follow changes.
       const line = make("span", "desk-item__kind");
       drawBookmarkLine(line, r, nameOf(r));
       main.append(line);
       if (isFollowing(r)) main.append(followLinkButton(r, where), moveItHereButton(r, where));
-      if (onEdit && canEdit(r)) actions.append(editButton(r, `Edit bookmark on ${where}`));
+      if (onEdit && canEdit(r)) edit = editButton(r, `Edit bookmark on ${where}`);
     } else if (r.kind === "highlight") {
       main.append(make("span", "desk-item__kind", nameOf(r)));
       highlightItem(main, r);
@@ -564,7 +736,7 @@ export function createVerseTab({
         go.type = "button";
         go.className = "desk-verse__go";
         words.id = `deskVerseWords${idSuffix}-${r.id}`;
-        go.setAttribute("aria-label", `Show my note on ${where} in the margin`);
+        go.setAttribute("aria-label", `Show note on ${where} in the margin`);
         go.setAttribute("aria-describedby", words.id);
         go.innerHTML = mark;
         go.addEventListener("click", () => goHere.go(r));
@@ -574,18 +746,23 @@ export function createVerseTab({
       }
       note.append(words);
       main.append(note);
-      if (onEdit) actions.append(editButton(r, `Edit note on ${where}`));
+      if (onEdit) edit = editButton(r, `Edit note on ${where}`);
     }
-    labelsFor(main, r, where, labelsById);
+    const flag = flagFor(li, r);
+    if (flag) main.append(flag);
+    const chips = rowChips(r, { labelsById, store, ctx, records, reference: where, openOnly: showLabel, redraw: () => render(), fallback: () => (add.hidden ? heading : add) });
+    if (chips) main.append(chips);
+    let remove = null;
     if (store) {
       const [verb] = takeOff(r.kind);
-      const remove = make("button", "desk-verse__remove", verb);
+      remove = make("button", "desk-verse__remove", verb);
       remove.type = "button";
       remove.setAttribute("aria-label", `${verb} ${nameOf(r).toLowerCase()} on ${where}`);
       remove.addEventListener("click", () => removeRecord(r, li));
-      actions.append(remove);
     }
-    return flagged(li, r);
+    const commands = commandLine(edit, labelTag(r, where), collectionTag(r, where), remove);
+    if (commands) main.append(commands);
+    return li;
   }
 
   function editButton(r, name) {
@@ -599,22 +776,12 @@ export function createVerseTab({
     return edit;
   }
 
-  /** A bookmark's labels, and Labels… to change them, as My Notes' row has (E149: bookmarks only). */
-  function labelsFor(main, r, where, labelsById) {
-    const chips = shownLabels(r, labelsById);
-    if (chips.length) {
-      const ul = make("ul", "desk-chips");
-      ul.setAttribute("aria-label", "Labels");
-      for (const l of chips) ul.append(make("li", "desk-chip", l.name));
-      main.append(ul);
-    }
-    if (!store || !ctx || !takesLabels(r) || !canEdit(r)) {
-      collectionsFor(main, r, where);
-      return;
-    }
-    const tag = make("button", "desk-item__tag desk-item__labels", "Labels…");
+  /** Label…, a bookmark's only (E149); null for anything else. */
+  function labelTag(r, where) {
+    if (!store || !ctx || !takesLabels(r) || !canEdit(r)) return null;
+    const tag = make("button", "desk-item__tag desk-item__labels", "Label…");
     tag.type = "button";
-    tag.setAttribute("aria-label", `Labels for ${labelsSubject(r, where)}`);
+    tag.setAttribute("aria-label", `Label: ${labelsSubject(r, where)}`);
     tag.addEventListener("click", () => {
       labelsRow = r.id;
       // Forget the record once its popover has closed.
@@ -628,47 +795,40 @@ export function createVerseTab({
         };
       });
     });
-    main.append(tag);
-    collectionsFor(main, r, where);
+    return tag;
   }
 
-  /** Collections…, after Labels… where a row has one (D13, decision 24). */
-  function collectionsFor(main, r, where) {
-    const tag = collectionsTag({ store, ctx, record: r, reference: where, track: (id) => (collectionsRow = id) });
-    if (tag) main.append(tag);
-  }
+  /** Add to collection…, after Label… where a row has one (D13, decision 24). */
+  const collectionTag = (r, where) => collectionsTag({ store, ctx, record: r, reference: where, track: (id) => (collectionsRow = id) });
 
-  /** The row with its change notice's flag, when the record has one. */
-  function flagged(li, r) {
+  /** The change notice's flag, under a row's words, when the record has one. */
+  function flagFor(li, r) {
     const notice = notices.get(r.id);
-    if (!notice) return li;
-    (li.querySelector(".desk-verse__main") ?? li).append(
-      flagButton(r, notice, (trigger) => {
-        const index = Array.from(mine.children).indexOf(li);
-        openNotice(trigger, r, {
-          store,
-          ctx,
-          showInText,
-          restoreFocus: trigger,
-          onDone: async (what) => {
-            if (what === "show") return;
-            await render();
-            const back = () => {
-              const rows = mine.querySelectorAll(".desk-verse__item");
-              const next = rows[Math.min(index, rows.length - 1)];
-              (next?.querySelector("button, a") ?? (add.hidden ? heading : add)).focus({ preventScroll: true });
-            };
-            back();
-            // As in My Notes: the first write of a visit draws the tab once
-            // more, which would take focus off the row.
-            setTimeout(() => {
-              if (!document.activeElement || document.activeElement === document.body) back();
-            }, 400);
-          },
-        });
-      }),
-    );
-    return li;
+    if (!notice) return null;
+    return flagButton(r, notice, (trigger) => {
+      const index = Array.from(mine.children).indexOf(li);
+      openNotice(trigger, r, {
+        store,
+        ctx,
+        showInText,
+        restoreFocus: trigger,
+        onDone: async (what) => {
+          if (what === "show") return;
+          await render();
+          const back = () => {
+            const rows = mine.querySelectorAll(".desk-verse__item");
+            const next = rows[Math.min(index, rows.length - 1)];
+            (next?.querySelector("button, a") ?? (add.hidden ? heading : add)).focus({ preventScroll: true });
+          };
+          back();
+          // As in My Notes: the first write of a visit draws the tab once
+          // more, which would take focus off the row.
+          setTimeout(() => {
+            if (!document.activeElement || document.activeElement === document.body) back();
+          }, 400);
+        },
+      });
+    });
   }
 
   /**
@@ -708,7 +868,7 @@ export function createVerseTab({
     // focus can be placed once it is done.
     await render();
     const rows = mine.querySelectorAll(".desk-verse__item");
-    const next = rows[Math.min(index, rows.length - 1)]?.querySelector("button");
+    const next = rows[Math.min(index, rows.length - 1)]?.querySelector(".desk-verse__remove");
     (next ?? (add.hidden ? heading : add)).focus({ preventScroll: true });
     const where = recordReference(r);
     showUndo(`${nameOf(r)}${where ? ` on ${where}` : ""} ${takeOff(r.kind)[1]}.`, () => undoEntry(entry));
@@ -717,25 +877,47 @@ export function createVerseTab({
   for (const b of steps) {
     b.addEventListener("click", () => {
       if (b.getAttribute("aria-disabled") === "true" || verse == null) return;
-      const to = adjacentVerse(verses, verse, Number(b.dataset.step));
-      if (to == null) return;
-      setVerse(to);
-      onVerse?.(to);
+      const to = stepFrom(at, verse, Number(b.dataset.step));
+      if (!to || !setVerse(to.verse, to.chap)) return;
+      onVerse?.(to.verse, { bookKey: to.chap.bookKey, chapter: to.chap.chapter });
     });
   }
 
   add.addEventListener("click", () => {
     if (verse == null) return;
-    onAddNote({ bookKey: here.bookKey, chapter: here.chapter, verse, endVerse: verse }, add);
+    onAddNote({ bookKey: at.bookKey, chapter: at.chapter, verse, endVerse: verse }, add);
   });
 
-  // A verse's menu opened while the notebook is open picks that verse.
+  // A verse's menu opened while the notebook is open picks that verse, in
+  // whichever chapter on the page it is (the menu names it: the page's own,
+  // or one read on into).
   const onPanelActions = (e) => {
     const d = e.detail;
     if (d?.kind !== "verse" || d.view !== "study" || !panelOpen()) return;
-    setVerse(d.start);
+    setVerse(d.start, d.book && d.chapter ? { bookKey: d.book, chapter: Number(d.chapter) } : null);
   };
   document.addEventListener("lit:panel-actions", onPanelActions);
+
+  // A chapter loaded beside the page's while the tab shows (read-on.js) is
+  // one more Previous or Next can step into.
+  const onReadOn = (e) => {
+    if (e.detail?.type === "loaded" && visible()) drawSteps();
+  };
+  if (!source) document.addEventListener("lit:read-on", onReadOn);
+
+  /**
+   * Tint a part for a moment, so the eye finds it when something across the
+   * page opens it here: the verse's notes (E147) and "This chapter" (queue
+   * Q332). A second press starts the tint again.
+   */
+  const tints = new Map();
+  function tint(part, cls) {
+    clearTimeout(tints.get(cls));
+    part.classList.remove(cls);
+    void part.offsetWidth;
+    part.classList.add(cls);
+    tints.set(cls, setTimeout(() => part.classList.remove(cls), 1600));
+  }
 
   /**
    * Bring this verse's notes into view, tinted for a moment, with focus on
@@ -743,7 +925,6 @@ export function createVerseTab({
    * the tab here, across the page from where it was pressed, and the tab
    * changing alone was easy to miss.
    */
-  let flashTimer = 0;
   async function showNotes() {
     notesHead.focus({ preventScroll: true });
     await render();
@@ -753,11 +934,61 @@ export function createVerseTab({
       const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
       box.scrollTo({ top: Math.max(0, top - 8), behavior: reduced ? "auto" : "smooth" });
     }
-    clearTimeout(flashTimer);
-    notesSection.classList.remove("desk-verse__notes--flash");
-    void notesSection.offsetWidth; // a second press starts the tint again
-    notesSection.classList.add("desk-verse__notes--flash");
-    flashTimer = setTimeout(() => notesSection.classList.remove("desk-verse__notes--flash"), 1600);
+    tint(notesSection, "desk-verse__notes--flash");
+  }
+
+  /**
+   * "This chapter" at the tab's foot: a chapter's Go deeper rows, from its
+   * section on the page (the page's own chapter or one it reads on into).
+   * The reading page's Go deeper asks for it where the Notebook panel runs,
+   * since the section leaves the flow there (WB-18; read-on.js sends
+   * `show-this-chapter`): the tab goes to that chapter (staying on its verse
+   * if it shows one there already), and its rows come with their heading
+   * focused and tinted for a moment, as the verse's notes are (queue Q332,
+   * approved at Checkpoint B: the mock's tint, so the eye finds it). From
+   * then on the part follows the tab's chapter, so a step or a verse picked
+   * in another chapter brings that chapter's rows.
+   */
+  function drawChapterPart(where) {
+    const key = `${where.bookKey} ${where.chapter}`;
+    if (chapterPart && partKey === key) return chapterPart;
+    const rows = goDeeperOf(where.bookKey, where.chapter)?.querySelector(".go-deeper__rows");
+    const part = make("section", "desk-verse__section desk-chapter");
+    const title = make("h4", "desk-verse__subhead", "This chapter");
+    title.id = `deskChapterTitle${idSuffix}`;
+    title.tabIndex = -1;
+    part.setAttribute("aria-labelledby", title.id);
+    part.append(title, make("p", "desk-chapter__open", `${bookKeyToLabel(where.bookKey)} ${where.chapter}`));
+    if (rows) {
+      const copy = rows.cloneNode(true);
+      copy.className = "desk-chapter__rows";
+      for (const node of copy.querySelectorAll("[id]")) node.removeAttribute("id");
+      part.append(copy);
+    }
+    if (chapterPart?.parentNode === el) chapterPart.replaceWith(part);
+    else el.append(part);
+    chapterPart = part;
+    partKey = key;
+    return part;
+  }
+
+  function showChapter(bookKey, chapter) {
+    const c = chapterFor({ bookKey, chapter });
+    if (c) {
+      if (!sameChapter(c, at)) {
+        at = c;
+        verse = startingVerse(c);
+      }
+      picked = true;
+    }
+    // A chapter the tab can't show (not on the page, or with no text) gets
+    // its rows once, as before, and the part doesn't follow.
+    partFollows = Boolean(c);
+    render();
+    const part = drawChapterPart({ bookKey, chapter });
+    bringIntoList(part);
+    part.querySelector(".desk-verse__subhead")?.focus({ preventScroll: true });
+    tint(part, "desk-chapter--flash");
   }
 
   return {
@@ -766,9 +997,11 @@ export function createVerseTab({
     setVerse,
     focusHeading: () => heading.focus({ preventScroll: true }),
     showNotes,
+    showChapter,
     // For /desk, whose This verse pane builds a tab per chapter (BA31).
     destroy: () => {
       document.removeEventListener("lit:panel-actions", onPanelActions);
+      document.removeEventListener("lit:read-on", onReadOn);
       offCollections?.();
     },
   };

@@ -2,9 +2,9 @@
 
 > Part of this repo's Claude docs; the index is in the root `CLAUDE.md`.
 > Claude Code loads this file by itself the first time a session reads a file
-> in this directory. It governs the Sheets wherever they live: the client code here, the /sheets page (`src/pages/sheets.astro`, `src/styles/pages/sheets-page.css`), the sheet rules in `src/lib/desk-sheet*.mjs`, `desk-present.mjs`, and the document and slide writers (`desk-doc-*.mjs`, `desk-slides*.mjs`).
+> in this directory. It governs the Sheets wherever they live: the client code here, the /sheets page (`src/pages/sheets.astro`, `src/styles/pages/sheets-page.css`), the paper's and present mode's stylesheets (`src/styles/sheet-copy.css`, `sheet-present.css`), the sheet rules in `src/lib/desk-sheet*.mjs`, `desk-present.mjs`, and the document and slide writers (`desk-doc-*.mjs`, `desk-slides*.mjs`).
 > The Sheets are part of the Study Desk, so **`src/scripts/desk/CLAUDE.md` applies here too**
-> (the preview switch, the store, the records, the panes); read it unless it is already loaded.
+> (the stamp, the store, the records, the panes); read it unless it is already loaded.
 > The headings keep the desk file's rule numbers, which STUDY-DESK.md and the
 > audits cite; a bare "rule N" here means this file's heading, and "desk rule
 > N" the desk file's.
@@ -12,17 +12,359 @@
 The code moved here from `src/scripts/desk/` on 2026-11-08 (STUDY-DESK.md,
 S12, step 0), so older records name the files without `sheets/`.
 
-**Featherboa remakes the Sheets** (`SITE-FEATHERBOA.md`, "Sheets"): the
-editor becomes the page itself at the paper's proportions, a small bar with
+**Featherboa remade the Sheets** (`SITE-FEATHERBOA.md`, "Sheets"): the
+editor is the page itself at the paper's proportions, a small bar with
 "More formatting" replaces each part's toolbar (SH5-6), Edit and Preview
-retire (E209), the screen says "Leader's copy" and "Participant's copy"
-(E95), Style's fonts become Source Sans 3, Literata, Fraunces, and Atkinson
-Next (`sans` and `handwriting` leave the format's set), and present mode
-sets its words in Source Sans 3. **A sheet opens as a place of its own on
-the Study page** (the desk's new name; `SITE-FEATHERBOA.md`, "Study and its
-places"), not a tab in a desk pane: alone, its page at true size; beside a
-pane of The LIT, Search, Notes, a collection, or another sheet, it scales
-down to 80% and then reflows. Until it is built, the rules here hold.
+(E209) went with /sheets' own editor (Phase 13, SH-40), and the screen says
+"Leader's copy" and "Participant's copy" (SH-21). **A sheet opens as a place
+of its own on the Study page** (the desk's new name; `SITE-FEATHERBOA.md`,
+"Study and its places"), not a tab in a desk pane: alone, its page at true
+size; beside a pane of The LIT, Search, Notebook, a collection, or another
+sheet, it scales down to 80% and then reflows.
+
+**A sheet's faces are the site's** (Phase 11; SH-16 to SH-20, TY-11, OS-21,
+SH-32; Q391). A sheet's fonts are its own two: the default (no
+attribute), Source Sans 3, and `display`, Fraunces (BVJ, 2026-11-30: “It
+doesn't make sense to have the fonts mismatched”), so every face on a sheet
+is one the Sheets already set their own words and headings in. **The editor
+offers no font** (BVJ, 2026-12-03, Q467: the Paragraph menu's Heading and
+Subheading do that job); a stored `display` still draws, and Clear
+formatting takes it off. The format keeps it, since its set only grows.
+Inside a heading, no attribute is the heading's Fraunces. **`sans`, `handwriting`,
+`serif`, and `atkinson` left the format's set** (`SPAN_STYLES`;
+STUDY-DESK-FORMAT.md, "Formatted text"; the first two 2026-11-26, the others
+2026-11-30, before any app had built sheets): the sanitizer drops each, so a
+stored one (only the invited readers' sheets could hold one) shows in the
+default face and the sheet's next edit writes it without (DI3-6). Nothing
+migrates it, and `SHEET_FORMAT` stays 1. Literata, the serif Style offered
+until then, left the site. On the screen a named font gives way to the
+Display tray's face; on paper it prints as named.
+**Paper takes the screen's faces, as a chapter's print does**
+(`print.css`): Source Sans 3 for the words and everything small, Fraunces
+for the title and every heading (h1 to h3). **Copy, the files, and the
+slides name the same faces**: `DOC_FONTS` (`desk-sheet-doc.mjs`) and
+`SLIDE_FONTS` (`desk-slides.mjs`), Greek in Source Sans 3 and Hebrew in
+Noto Sans Hebrew among the words, both in Cardo in a heading or a title
+(`scriptFont`), as `greek-hebrew-fonts.css` draws them; a leader's named
+fonts never reach Copy or a file. Present mode sets its words in Source
+Sans 3 and its titles in Fraunces (`.present-stage`, which the presenter's
+previews share), and the slides' print view takes the same two tokens.
+
+**Built so far: a sheet is drawn as its page** (Phase 11a; `sheet-editor.js`,
+`desk-sheet-page.css`). Under the sheet's row, **the copies bar**: kit tabs,
+"Leader’s copy" and "Participant’s copy" (which copy the page shows is the
+editor's alone, never stored), with the template's name and the saved line at
+its right. Then **the desk**, a tinted surface holding the editor's own
+lines over the page, the app's notes and never the page's (in this order:
+"Shared with you" on a shared sheet, the "what prints" notice, the answer
+key's note while the key is on, and the template's description), **the
+page**, the add row, and the License card. The page is white paper at the
+reader's paper's
+width, height, and margins (`PAPERS`, `lit-sheet-paper`, set on the desk as
+`--sheet-paper-*`), its head (title, subtitle, the leader's line) and parts
+set as they print, in print's points. The title's field takes the lines the
+paper sets it on and holds one line of words (`title-field.js`). **The part
+last focused or pressed is chosen** (`choose` in `sheet-cards.js`,
+`data-chosen`): its green bar and
+its controls line show, the line laid over the part above, never in the
+flow, so choosing moves no words. **The controls line holds the part's own
+settings**: a passage's Blank and Unblank and its Blanks and Footnotes
+floats (`floatTool` in `part-cards.js`; `createPassageBody`'s `place`
+puts the boxes there; each opens within what shows of the sheet, over its
+button where there is more room), a question's or a space's "Lines to write on,"
+Leader only, the minutes, Move, and Remove. A Leader only part carries a
+"Leader only" tag where the leader's paper prints it, and **the
+participant's copy leaves out Leader only parts, answers, and the leader's
+line, and draws a blank as the line it prints as**. **What the paper prints
+under and after the words, the page draws as the paper does** (Q345): a
+passage's printing notes under its words (`noteItem`, `sheet-lit.js`), only
+their letters left in the words, the boxes that choose them staying in its
+Footnotes float; the key terms box as the paper's (`keyTermList`), its
+boxes in a Terms float on its controls line; and the paper's foot
+(`sheetFoot`). The paper, present mode, and the page draw each with the
+same function. What one copy alone shows carries `data-for-copy`, and the
+page's stylesheet hides the other copy's. **The page's text takes the
+paper's own rules**: a part's text `desk-sheet-view.css`'s `.desk-rich`
+(its line height and its paragraphs' and headings' spacing, never set again
+in `desk-sheet-page.css`), a passage's words the paper's 1.45, a poem set in
+1.5em, and the leader's words on the subtitle's line, as the paper prints
+them. Measured against the paper's own layout on Letter, every heading,
+paragraph, and item lies where the paper's does, to the pixel, and the breaks
+match the PDFs on Letter and A4 (Q345), save near a place to type, which the
+paper doesn't print: an empty answer (its label and box, about 62px), an
+empty part's prompt, an empty subtitle on the participant's copy, and a
+blank, drawn as a highlight. **A text part breaks between its lines where
+the paper's does**, three at least on either side: on the page its editor
+is in block flow, as the paper's text is, though desk.css draws it as a
+flex column elsewhere, and a part showing its prompt or a heading's hint
+moves whole (rule 19, "On a computer a sheet shows as pages"). **The page lies on its
+desk by the record's rule** (Phase 11a, part 2; `sheet-page-layout.js`, the
+rule in `src/lib/desk-sheet-page.mjs`): alone, true size wherever the desk
+holds it, else reflowed; beside a pane, scaled down to 80% at most (CSS
+zoom on the page, the controls line zoomed back), then reflowed. At true
+size and scaled it is drawn as pages by `sheet-pages.js` (rule 19, "On a
+computer a sheet shows as pages"), and **the part being typed in is held** (`data-held`:
+its breaks taken out at the first editing key, laid out where it falls
+until focus leaves), so no spacer moves under the caret. **An undo or a
+redo takes every part's breaks out first** (`unpageForUndo`), since the
+browser's undo reaches back into any part it typed in and finds its words
+by the text nodes it typed into; the page is laid out again before the
+next frame. **A spacer that split a text node says so** (`data-split`), so
+taking the spacers out joins only those words (`removeSpacers`, by
+`normalize`, which keeps the caret and the editor's saved selection), and
+a caret at a page's top goes back there when its line is split again
+(`paginate`). **Nothing drawn while the reader types takes a node out of
+the page** (SH-39): Chrome ends the undo step being typed whenever a page
+removes a node, anywhere in it, even to put back the same words (changing a
+text node's words in place, adding a node, or setting an attribute leaves it
+open), so a redraw at each letter or each save made every letter an undo of
+its own. Words drawn again while the reader may be typing (a toolbar's
+label, the saved line, a hint) are set with `setWords` (`desk/dom.js`: words
+that stand are left, a lone text node changed in place); the editor's draw
+after each save sets only what changed (the Text size, which alone tells the
+layout, the template's description, the leader's line); and typing lays the
+pages out only when the held part's height changed (`heldUnmoved`), an
+attribute set to the value it had laying out nothing. A new thing drawn
+during typing keeps to this; `test/desk-sheet-typing-undo-dom.test.js`
+holds the editor to it. One break is left, as found: typing slowly (keys
+about half a second apart), Chrome starts a second undo step once, early,
+after the first save, with no change of the page's found behind it, and a
+plain editable box on the same page shows it too.
+
+**The formatting bar** (Phase 11b; SH-10 to SH-15, ST-60; `sheet-text.js`,
+`desk-sheet-page.css`) floats over the part whose words have the cursor, at
+its left edge and `--space-1` above its controls line, out of the flow, so
+showing it moves no words and it covers none of the part's own (it lies over
+the part above's last lines; queue Q346). `roomForBar` (`sheet-cards.js`)
+measures the controls line into the part's `--sheet-head-room`, on focus and
+as the line's size changes, and on a scaled page the bar takes the page's
+zoom back, as the line does. It is Bold, Italic, Link, Paragraph ▾, List ▾,
+and More formatting ▾ (four columns and a foot), BVJ's whole set (SH-12), at
+the kit's 36px, as the controls line's controls now are (Q343). Its status
+line is its top row, so a message moves none of its buttons, and the link
+form takes its place while open. Its menus hang inside it, sharing its zoom,
+placed in its own pixels (`placeMenu`). **A menu going back to its button
+gives the button focus before the menu leaves the page**: the bar shows
+only while its editor holds focus or has a menu or the form open
+(`desk.css`), so a menu removed first left Chrome's focus on the page, the
+bar hidden, and the button unable to take focus. Every command first sends
+`desk:rich-command`, which holds the part (`sheet-page-layout.js`), since
+`execCommand` sends no `beforeinput`; what the bar changes in itself lays
+nothing out, nor does a fade (`onBar`; `src/styles/CLAUDE.md`, "What is cut
+off fades"). The sheet's row (Phase 11c) has a section of its
+own, "The sheet's row"; where the rules below disagree with the page, the
+page holds.
+
+## The sheet's row
+
+**In Study a sheet's commands are its row, `sheet-row.js`** (Phase 11c;
+HD-21, SH-24, SH-25, ST-58; `SITE-FEATHERBOA.md`, "Study and its places"
+and "Sheets"): the sheet's name, then Print…, Share…, a filled Present, and
+More (⋯), each acting in place. Print… prints the copy shown on the
+reader's paper; Share… opens the Share dialog (`sheet-share-dialog.js`,
+rule 21); Present opens present mode over Study (rule
+20); and Share… and Present give focus back to their button when they
+close. **More's lines are grouped**, not in the record's order: Copy and
+Save as ▸ (`SAVE_GROUPS`); Show QR codes, and Add answer key on the
+participant's copy; the Paper heading with US Letter and A4, and Text size
+▸ ("12 pt (standard)" to "18 pt (large print)"); then, after a rule, Save
+as template (none on a template). They are `floatMenu`'s (`study-tabs.js`):
+a switch or a choice keeps More open, an action closes it, and Escape, a
+second press, or an action gives focus back to More. Seven things to know:
+
+- **The editor's chunk stays light.** The copy, the files, present mode,
+  the Share dialog, the two stylesheets, and the menu come by `import()`
+  when first used, started when the pointer or focus reaches a command
+  (`warm`, which also starts the commercial count);
+  `test/desk-sheet-copy-style.test.js` holds them out of the editor's
+  static graph.
+- **A command goes out in three steps**: the commercial check first
+  (`cleared(opener, verb)`, the `ask` of `createCommercialGate` in
+  `commercial-confirm.js`; rule 19), then `ready` (a new sheet is written
+  first; the tour's example mode writes nothing), then what it says,
+  through `showNotice`.
+  Print… draws `renderCopy` into `.sheet-copy-print` on `<body>`,
+  `aria-hidden`, with the paper's `@page` rule last in the head, through
+  `printLook("sheet")` (`src/scripts/desk/CLAUDE.md`, rule 19), and waits
+  up to 2.5 seconds for its faces (`desk/print-fonts.js`, which a
+  collection's Print… shares). Copy and Save as read a detached copy,
+  since `readCopy` needs no layout.
+- **The paper is the reader's** (`lit-sheet-paper`, rule 19; the editor's
+  `setPaper` lays the page out on it at once), and Print…'s description
+  names the copy and the paper. **The Text size is the sheet's** (E101): a
+  size picked shows chosen at once and holds once its save lands; a sheet
+  made with a newer version of Study shows the line unavailable, "Made with
+  a newer version of Study."
+- **Show QR codes and Add answer key change the page as they change the
+  paper** (Phase 11d; this file's "What the paper prints around the
+  parts").
+  The codes start on; the key starts off and is never remembered (E102),
+  and while it is on its note (`keyNote`) stands on the desk above the
+  page.
+- **Save as template shows its reason beside it** (`keepShortWhy` in the
+  editor, read as More opens) and is unavailable while its save is busy
+  ("Save as template" under rule 18).
+- **More closes when what it hangs from moves** (E179): a scroll of the
+  page or of anything holding the row, never a scroll inside the sheet's
+  desk.
+- **A shared sheet's row** (`shared`; Phase 11d, SH-37, rule 21) has
+  "Import into my Notebook," filled, where Share… and Present stand, busy
+  (`aria-disabled`) while its save runs; Print… stays, More leaves out Add
+  answer key and Text size, and nothing asks the commercial question,
+  whose check is the sharer's.
+
+Study's row is the editor's only one: /sheets' own editor, with its header
+("‹ All sheets," Save as template, and Preview) and its size row, went in
+Featherboa's Phase 13 (SH-40). The row has no "All sheets" and no "Open on
+its own page": the sidebar's Sheets and the title row's "Sheets ▾" list the
+others, and the row's commands act in place.
+
+**"Import sheet file" opens a sheet someone sent as a file** (SH-25,
+Phase 11d; `sheet-file.js`): the file's data line is the fragment a link
+carries (`fragmentInFile`), so it opens as the link would, in the shared
+place (rule 21), its sheet in a history entry of its own that Study pushes
+(`setSharedOpener` in `desk-page.js`), so Back returns to where the
+reader was; picked while a shared sheet shows, the place is made again for
+it, as Back between two is. Its homes are All sheets' head, beside New
+sheet (`my-sheets.js`, its problems under the head by `listProblem`),
+More's last group, before Save as template (never on a shared sheet's
+More, whose Import is the row's own), and a shared place with nothing to
+show, which says a file's problem in a status line under it. Without an
+opener, which only Study's page hands in, none of them is offered
+(`canImportFile`).
+The command must be pressed for the picker to open: a browser opens one
+only from a press.
+
+## What the paper prints around the parts
+
+**Study's page draws a sheet's codes, its answer key, and the "what
+prints" notice as /sheets drew them over its paper** (Phase 11d; SH-35;
+`sheet-page-paper.js`, which the editor makes with Study's row). Each
+comes from the paper's own function, so page and paper can't disagree,
+loaded with `sheet-copy.js` by `import()` when first wanted, which keeps
+the editor's chunk light (`test/desk-sheet-copy-style.test.js` reads the
+borrowed functions' classes as the page's: `BORROWED`). The editor calls
+its `draw` after each save and on either switch (`onShowing`), and
+`copyChanged` when the copy shown changes.
+- **A code** (`codeFigure`) stands under each chapter's first passage's
+  reference, floated right in the card as the paper floats it under its
+  heading, the card clearing it. Each copy has its own first passage
+  (`chapterCodes` over each copy's parts), so a code only one copy prints
+  carries `data-for-copy`.
+- **The answer key** (`answerKeySection`) follows the page's foot, a child
+  of the page, with `data-for-copy="participant"`, while Add answer key is
+  on and a passage the participant's copy prints has a blank; its
+  `break-before: page` starts it on a page of its own, and in reflow a
+  dashed rule stands for the break.
+- **The notice** is on the desk above the page (above the key's note and
+  the template's description), the participant's copy's alone and never a
+  shared sheet's (SH6-2): where a blank's words print again on that copy
+  (`copyLeaks`, `leakSentence`), worked out half a second after the sheet
+  holds still. It moves the page, so it changes through the layout's
+  `keep` (`sheet-page-layout.js`), which holds the reader's place.
+The page's layout also draws the paper's running head and foot in its
+margins with its numbers (OS-21; rule 19's "Page numbers" bullet says how).
+**Nothing it draws is taken out of the page while what it draws is
+unchanged** (SH-39): a code or the key is remade only when its passages or
+a switch change, the key's sheet name follows the title in place, and the
+notice changes its words in place and hides the lines it no longer needs.
+`test/desk-sheet-page-paper-dom.test.js` holds each to the paper's own.
+
+## Parts a tab beside offers
+
+**A tab beside the sheet puts parts on through the editor's
+`putParts(offer, { before })`** (Phase 11e; ST-45, ST-46; the Collection
+tab, `src/scripts/desk/collections/CLAUDE.md`, "The Collection tab beside
+a sheet," and the Sheet tab, this file's "The Sheet tab beside a sheet").
+An offer is `{ ready, parts(sheet, ready), said, none, done }`
+(`sheet-offers.js`), and its parts are made inside the editor's one
+`change`, over the sheet as saved, so nothing put on meanwhile goes on
+twice and one Ctrl+Z takes them all back. With no `before` (a button) they
+land after the part chosen on the page (`sheetCards.chosen()`), else at the
+end; a drop gives `before`, the part they go before, or null for the end.
+The last part added is chosen, so the next lands after it, and focus stays
+in the tab; when none can go on, `offer.none` says why on the undo bar.
+**A drag carries a token, never the parts** (`OFFER_TYPE`, `holdOffer`,
+`takeOffer`), since a page reads a drag's data only at its drop, and it
+sets no `text/plain`, so a drop anywhere else puts nothing down.
+**`sheetCards.wireOffers(page)` hears it in the capture phase**,
+registered before the page's layout (`sheet-page-layout.js`) and any
+part's editor: it shows the green line a card's drag shows
+(`.desk-sheet__drop`) and stops the drop there
+(`stopImmediatePropagation`), so the layout never holds a part for it and
+no part's words take it. A drag of anything else, or onto a page that
+can't be changed, passes by. A new tab that offers parts uses the same
+offer and token, never a drag of its own.
+
+**Both tabs' rows are `offer-rows.js`'s.** A tab draws its rows in a
+listbox, each a `rowShell` (`[role="option"]`, its key and `data-sig`, one
+that can't be chosen `aria-disabled`) holding its words and `smallLine`,
+as the Notebook's rows are, and `offerRows` wires the rest once for both:
+choosing (`../choose-rows.js`, the Notebook's rules in `desk-choose.mjs`,
+which Study's lists of sheets and collections choose by too, moving no other tab), the
+foot bar "2 chosen · Clear · Add to sheet" (the Search tab's
+`.desk-stab__pickbar`, at the pane's foot because in the tab row, at
+320px, it cut off the open tab's name), and a row's drag (the chosen rows
+when it is one of them, else itself alone). **Add is one write at a
+time**: a press while its write runs does nothing, and meanwhile the
+button is `aria-disabled` with no reason (NB8-8), else unavailable with
+its reason (no sheet open, the sheet still opening, a newer format's, or
+the tab's own `cannot`). A passage's words are read once
+(`passageReader` over `readPassageWords`, which loads `sheet-lit.js` the
+first time) and shown as one plain line (`plainWords`: no verse numbers
+or footnote letters), the copy kept with it first. A new tab that offers
+rows uses `offerRows`, never choosing of its own.
+
+## The Sheet tab beside a sheet
+
+`sheet-beside.js` (`createSheetBeside`) is another sheet in a sheet's
+place (Phase 11e; ST-39, ST-67; `SITE-FEATHERBOA.md`, "What each place
+shows beside it": "Another sheet is there to copy from"), mounted by
+`mountSheet` in `desk-panes.js` with desk-page.js's `sheetHere` (the
+place's sheet and its editor) and `openSheet` (a sheet's place). **It
+copies and changes nothing**: the other sheet is edited in its own place,
+which its first line links to, so no sheet is edited in two panes at once.
+
+- **"Sheet…" opens it** (queue Q312), in the empty pane beside a sheet
+  and in More's "Open in this pane," as "Collection…" opens a collection
+  (`chooseHere` in desk-page.js): the pick window (E154) lists the
+  reader's sheets, newest change first, never the place's own or a
+  template (`besideChoices`, `sidebar.js`), and the one picked opens in
+  that pane, or comes forward where it is open already, its tab focused.
+  The window opens under the control pressed and gives focus back to it;
+  a pick made once the reader has gone to another place opens nothing.
+- **Its first line** (queue Q366): "A sheet to copy from" (`LEDE`) over
+  "Open “Echo study”," the other sheet's place, a plain click opening it
+  in this tab and a modified one a new tab (`follow`, `desk/dom.js`).
+- **Its rows are the other sheet's parts, in its order**, each cut to
+  three lines: a passage's words as its card reads them (the part of the
+  verse a quote names), a text part's heading run in before its words
+  (`.desk-beside__lead`), a question's words, else an empty part's prompt
+  or "No words yet." (`.desk-beside__none`). The small line names the part
+  as the page does (`partKind`: the passage's reference, the kind, its
+  blanks or lines, Leader only). A space to write, a key terms box, and a
+  page break are their small line alone; a part of a type this version
+  doesn't know shows, unavailable.
+- **What is chosen goes on whole** (`sheetParts`,
+  `src/lib/desk-sheet-from-sheet.mjs`): under new ids, in the other
+  sheet's order, cleaned to the canonical form first (DI3-6), the other
+  sheet read again at the press. A part the sheet holds already word for
+  word isn't put on again (`partKey`, counted one for one), though one
+  with no words of its own (a space, a page break, an empty part) always
+  is; a second key terms box never is; the sheet's limits are fitted as a
+  collection's are. The undo bar says "2 parts added from “Echo study.”"
+  and, seen as well as heard, what didn't go on (`fromSheetSaid`,
+  `fromSheetNone`).
+- **In place of rows it says why**: the sheet gone from the notebook
+  (`GONE`), the place's own sheet (`SELF`), a newer format's (`NEWER`),
+  or no parts yet (`EMPTY`).
+- **It never takes a node out of the page while the reader types**
+  (SH-39): it hears only changes that name its own sheet (the place's
+  sheet saves as the reader types), and a draw finding the same parts
+  replaces only the rows whose part changed (`data-sig`).
+
+Tests: `test/desk-sheet-beside-dom.test.js`,
+`test/desk-sheet-from-sheet.test.js`.
 
 ## The sheet editor runs on `document.execCommand`
 
@@ -37,104 +379,109 @@ build:sheet-golden`) holds the sanitizer's output byte for byte, and
 one-time rewrite rather than a refusal (DI3-6). An import and an opened share
 likewise sanitize a sheet before checking it (DI6-1). A replacement behind the `createSheetText` interface is a version 2
 item; add a cross-browser golden-file test of the ten commands it calls before it.
+**The browser keeps its own input; the page only holds the part first.** A
+key holds the part at `keydown`, a composition at `compositionstart`, but an
+input method's commit with no key (dictation, the emoji panel) only at its
+`beforeinput`, after Chrome has counted where its caret goes: the characters
+drawn before it, which taking the breaks out changes (a space that ended a
+line before a break is drawn again). So the layout notes where such a
+commit's words go in, as a live range, and on its `input` puts the caret
+after them, only where they are there and it isn't (`noteCommit`,
+`placeCommit` in `sheet-page-layout.js`). It moves the caret alone, so the
+commit's words and the browser's undo of them stay the browser's; holding
+after the commit instead would join away the text nodes that undo finds
+them by. Taking the input in hand (`preventDefault`, then `execCommand`)
+was the other way, and isn't needed for this. The slip shows only where a
+break falls inside a part's words, as the page draws them (rule 19, "On a
+computer a sheet shows as pages"); it was checked in installed Chrome over
+CDP (`Input.insertText`, `Input.imeSetComposition`, Ctrl+Z and Ctrl+Y),
+where it comes back with the rule stopped, and
+`test/desk-sheet-page-layout-dom.test.js` plays the browser's part.
 A menu's `close()` takes the menu out of `openMenu` before removing it:
 removing the focused item fires blur, the editor's `focusout` closes menus
 too, and in the other order a second `remove()` throws before `pick()` runs,
-so the pick applies nothing (Audit 5, SH5-1). **A part's toolbar shows only while its editor has focus**,
-or while one of its menus or its link form is open, or while a mouse press
-that moved focus away is still down (`desk-rich-editor--tools`); it is drawn
-below the text, so clicking into a part grows the card downward instead of
-moving the words under the pointer, and a menu opens upward when the pane has
-no room below it (SH5-6).
+so the pick applies nothing (Audit 5, SH5-1); going back to its button, it
+focuses the button before removing the menu (the formatting bar, above).
+**A part's formatting bar shows only while its editor has focus**, or while
+one of its menus or its link form is open, or while a mouse press that moved
+focus away is still down (`desk-rich-editor--tools`; SH5-6, SH-13). On a
+sheet's page it floats above the part, so clicking into a part moves no
+words; a menu opens under its button, or above it where there is more room,
+as tall as that room allows.
 
-## How the Sheets look: three layers and four kinds of button (E89, E126)
+## How the Sheets look: the layers and the kit's buttons (E89, Featherboa)
 
-**The list of sheets, the template chooser, the editor and a sheet's
-versions view are built from three layers, each a step apart from what it
-sits on, in the Sheets pane and on /sheets alike** (BVJ, 2026-11-11: nothing
-may be "the same color as the page background"). /desk's command row and the
-panes' passage field and lock take the same field and control looks. The
-tokens and the reasoning are in "The desk's layers" in `desk.css`:
-- **Card** (`--desk-card`, `--desk-card-edge`): a part, a row of the list,
-  the chooser, a form, the two-tab question ("Continue here?"). `#FAFAF8`
-  on /sheets' cream page; **in the Sheets pane, whose body keeps a pane's
-  own color like every other pane's, the cards take `--desk-pane-card`**,
-  a step darker (BVJ chose it from three
-  mocks), as the Collections pane's do (E185). A form inside a part's card is a section of it, in the card's
-  color with the card's edge; **nothing inside a card takes the page's
-  color** (BVJ, 2026-11-11).
-- **Field** (`--desk-field`, edged with `--field-border`): anything typed in
-  or chosen from.
-- **Control** (`--desk-control`, edged with `--field-border`): the fill and
-  edge of the ordinary and toggle kinds below. In light white differs from
-  `#FAFAF8` by 1.04:1, so **the edge is what makes a control, and a new one
-  needs it** (3:1 on every surface here, both themes).
+**The list of sheets, the template chooser, and the editor are built from
+layers, each a step apart from what it sits on** (BVJ, 2026-11-11: nothing
+may be "the same color as the page background"). /desk's command row and
+the panes' passage field and lock take the same looks. The tokens and the
+reasoning are in "The desk's layers" in `desk.css`:
+- **Card** (`--desk-card`, `--desk-card-edge`): the chooser, a form
+  (`.desk-sheet__passage-form`, one inside a part included), and the
+  two-tab question ("Continue here?"); a part on a sheet's page is set as
+  it prints, with no card ("Built so far"). **In the Sheets pane, whose
+  body keeps a pane's own color like every other pane's, the cards take
+  `--desk-pane-card`**, a step darker (BVJ chose it from three mocks), as
+  the Collections pane's do (E185); on a sheet's white page they are
+  `#FAFAF8` (`desk-sheet-page.css`).
+- **Field**: the kit's (`kit.css`), anything typed in or chosen from: the
+  page's paper with a 3:1 edge (`--field-border`), in place of
+  `--desk-field`'s white (E191), which stood 1.04:1 from the paper by day,
+  so the edge is what makes a field, as before. The rich editor's text box
+  keeps `--desk-field` in `desk.css`, but on a sheet's page, where every
+  editor now is, a part's words have no box (Phase 11a) and its formatting
+  bar floats above the part (Phase 11b).
 The template's description and the License card are notices, not cards:
 the “what prints” notice's tint and green rule (BVJ: keep them so). A new
-part, form or control in these areas takes these tokens rather than
+part or form in these areas takes these tokens rather than
 `--surface-raised`, `--surface-input` or a faint ink edge, and a note that
 belongs to a control wraps with it in one group (the add row's
 `.desk-sheet__add-pair`). `test/desk-audit8-f-css.test.js` holds the layers.
 
-**Every button in the desk is one of four kinds** (E126; BVJ, 2026-11-12,
-from mocks: the "Raised" look), in every pane, on /sheets and /notebook, and
-in the rows the desk adds to /search. Each kind is one rule in `desk.css`'s
-"Four kinds of button", last in the file, whose `:is()` list is the
-inventory; a component rule says only a button's size and shape. **A new
-button joins a kind by adding its class to that list, never with a look of
-its own.** The tokens are in "The desk's layers" (`:root` and both dark
-selectors, every shadow with a dark pair), and `desk-search.css` carries the
-same values for /search, which loads it alone; `test/desk-buttons-css.test.js`
-holds the inventory, the pairs, the two files in step and reduced motion.
-1. **Primary**: Deep Green with white words, **at most one per pane or
-   view**: the Sheets pane's New sheet, Add and Continue, the Search pane's
-   strip (E117), /search's head row (E116) and its chooser's New sheet, the
-   note editor's Save, the change notice's Keep. The command row stays
-   ordinary, its New sheet… included, and so does every Delete. In dark
-   themes its edge is the text green at 70% (`--desk-primary-edge`; Deep
-   Green alone is 2.3 to 2.9:1 there). Disabled, it keeps the edge with a
-   faint green fill and the text green's words, so it still reads as a
-   button.
-2. **Ordinary**: the control's fill and edge, the edge a hair darker at the
-   foot, a soft shadow at rest, a 1px lift on hover, sunk when pressed; an
-   on toggle or an open menu's button stays sunk with the text green's edge
-   and words. Disabled is flat, words at 70% (4.5:1 on every surface; the
-   mock's 62% failed), and keeps its fill (E159: never the color behind
-   it). E121's Cancel is one, and since E159 so are a margin note's Edit,
-   the first-use card's and the tours' buttons but their Next (a primary,
-   as is the tour offer's Take the tour), Labels' Add, the Layout window's
-   arrangements (a toggle) and actions, the Print menu's choices, and a
-   sheet's link box (its primary button aside).
-3. **Toggle**: an ordinary button with `aria-pressed` (Stay here, Bible
-   order, the Greek's word choices), or one flat at rest: a pill (label
-   chips, a sheet's blank chips) or a rounded rectangle (every Pin, the
-   reading pages' included since E159, and the Greek's Show sources).
-   **Shape says what a control
-   is** (E141; BVJ, 2026-11-17): a rounded rectangle is a button, the lock
-   and a lone switch included, so **Pin, Stay here, and Show sources are
-   never a pill or a circle**; a pill is a chip in a set; a circle is a
-   mark on the page (a margin note's). Featherboa gives everything pressed,
-   chips included, a 6-pixel corner and makes a switch the one round
-   control (`SITE-FEATHERBOA.md`, "The kit"); until it is built, this
-   holds.
-4. **Quiet** (links: Labels…, Stop following, Verse N, Show the note, Take
-   the Sheets tour, Clear checks) and **glyph** buttons (‹ › × ▾ +, the grip)
-   keep their own looks, save This verse's Previous and Next, which are
-   ordinary buttons (E141). The LIT pane's way back (E168) is quiet while it
-   names its place and ordinary as the arrow alone (BVJ, 2026-11-19), the one
-   button whose kind follows its bar's width, so its ordinary look is
-   restated under the kinds' container queries rather than in the list.
-**Under reduced motion the lift and every transition go; the shadows stay.**
-**`.desk-sheet__btn` is ordinary wherever `desk.css` is loaded**, inside a
-sheet or not (the collections page, a window, the search's add bar). The
-phone's shared sheet loads only `desk-sheet-view.css`, so it keeps that
-file's look without a scope. Don't scope the rule again: scoped to
-`.desk-sheet, .sheets-page`, it left every such button outside them the
-color of the page (E169).
+**Every button in the desk is the kit's** (Featherboa Phase 2, in place of
+E126's four kinds), in every pane, on /sheets, and in the
+rows the desk adds to /search: each takes one level by name in `kit.css`,
+added with `node scripts/kit-names.mjs add <level> "<selector>"`, and a
+component rule says only its size and place. **A new button takes a level,
+never a look of its own.** `test/desk-buttons-css.test.js` holds the
+inventory and that no desk rule paints a control.
+1. **Filled**: the one main action, **at most one per pane or view**: the
+   Sheets pane's New sheet, Add and Continue, /search's chooser's New sheet,
+   the note editor's Save, the change notice's Keep, a tour's Next, "Start
+   here" (the Notebook's and Study's sidebar's, NX-19), and Study's empty
+   state's "Take the tour" (AC-01).
+2. **Tinted**: the usual next step: the Search tab's “Add to sheet…” beside
+   a sheet it names, every Pin (the reading pages' too), the Greek's Show sources, label
+   and blank chips, the empty state's "Show me how," Study's empty state's
+   two other ways (AC-01), the swatches' "All,"
+   and the LIT pane's way back (E168: queue Q19), whose arrow stays an
+   arrow, since the bar's chevrons step a chapter.
+3. **Plain**: everything else, words or an icon with no box until pointed
+   at (CT-23): the command row, a margin note's Edit, Cancel, the Layout
+   window's actions, the steppers, and every close. E159 holds for tinted
+   and filled only (CT-26).
+4. **Danger**: every Delete, in red words, never filled.
+Rows (a menu's, a list's, the Print menu's choices), tabs (the panel's),
+rows of choices (the Greek's Dictionary, a collection's order), fields,
+and the color dots are the kit's too. A disabled button keeps its fill and edge and says so in its words, never by fading.
+**Shape**: everything pressed has 6-pixel corners, chips included, and
+only switches, color dots and the emblem are round (Featherboa, "Shapes,"
+which changes E141): a Pin, the lock, and a margin note's circle are
+rounded rectangles.
+**`.desk-sheet__btn` takes the kit wherever it is**, inside a sheet or not
+(a collection's place, a window, the search's add bar), with its size
+from `desk-sheet-view.css`; a phone showing a shared
+sheet draws the kit's classes themselves (Phase 11f; rule 21), and so does
+present mode (Phase 11g; rule 20): every control on its strip and in the
+presenter view is the kit's plain button, `present-btn` only naming them,
+the touch strip's arrows and close the kit's icon alone. Don't give
+it a look in either file: `desk-sheet-view.css` loads after `kit.css`, so
+a rule there outranks the kit's names (E169 found the same when a scope
+left buttons the color of the page).
 
 ## Rule 18: the Sheets pane
 
-Part of desk rule 18 (phases 3c to 3g, /desk); the rest of it, the panes
+Part of desk rule 18 (phases 3c to 3g, /study); the rest of it, the panes
 and the layout, is in `src/scripts/desk/CLAUDE.md`.
 
 - **The sheet editor is `sheet-editor.js`, and the Sheets pane is
@@ -145,70 +492,91 @@ and the layout, is in `src/scripts/desk/CLAUDE.md`.
   `showPassage`, and `onSheetChange`, and it returns `sheet`, `persist`,
   `addPassage`, `newSheet` and `show` for the host to call. **It reads
   `getSheet()` once, for its first view**, so a host that puts a sheet in an
-  editor already open calls `show(id)` (desk-page.js's `showSheetPane` does,
-  for the Search pane's "New sheet of N verses"); changing the layout alone
-  left the pane on its list. **What only a pane has
+  editor already open calls `show(id)`; changing the layout alone left the
+  pane on its list. **On /study a sheet is a place** (Phase 9d;
+  `src/scripts/desk/CLAUDE.md`, rule 18): its own pane is this pane
+  (`place-pane.js`), and another sheet beside it a tab (`mountSheet`,
+  `desk-panes.js`); a sheet opened from its list opens that sheet's place.
+  The editor's late answers check `destroyed`, since a place left closes it
+  mid-load. **What only a pane has
   stays in `sheet-pane.js`**: the list of open panes behind `addTarget`,
-  `onAddTarget` and `paneSheet` (the Search pane's add buttons, and the pane a
-  pick of its sheet in the LIT pane's "Add to sheet" flyout goes through,
-  never a one-press add, E172), and the command row's `desk:sheet-new` (E68), which names a pane and
-  calls its editor's `newSheet`. The Search pane's add buttons read the
-  target the same way as “Add to sheet” and write in one `store.change`, and
-  `showSheet`'s `keep` stops that pane giving its own place to the sheet it
-  just made. **They add only
-  checked verses** (E117; BVJ, 2026-11-12): every verse has a box and keeps
-  its +, Bible order sits small at the right of the title line, and a sticky
-  strip under it holds the box that checks them all, the count line and the
-  buttons: “Add 3 verses to ‘Faith’” (the primary) and “New sheet of 3
-  verses” while a Sheets pane shows a sheet, else “New sheet of 3 verses”
-  alone as the primary, which goes through E127's `env.showSheet`. A third,
-  “Choose a sheet…” (E167), opens the pick window (`openPickWindow`, E154)
-  with New sheet and every sheet `addableSheets` lists, as /search's
-  chooser does; the sheet picked is shown by the same `env.showSheet`. With none
-  checked they add nothing, as /search's head row (rule 21); no label wraps,
-  and a long sheet name ends in “…” with the whole label in the tooltip and
-  the accessible name. Checks clear on a new query and when the box is
-  emptied. **The chapters by topic and the Greek's verses have the same**
-  (E166; BVJ, 2026-11-19: “full parity with the search page”): each group
-  its own checks and strip (`PICKS` in `search-pane.js`, the pane's `KINDS`),
-  a + on each row, “chapter” for “verse” in the topic group's words, a
-  chapter going whole to its last verse (`verseCount`, so no fetch), and
-  each new sheet named as /search names it (`commonLabel` for a topic,
-  Greek: “…” for the word). A Greek verse matched twice has two rows and
-  one check, and its strip sits under the group's title, above the word.
-  A Greek row shows /search's card in short (E167): the parsing after the
-  form, then three words of the Greek either side of the word on one line
-  (`verseGreek`'s `around`). It shows no line of the LIT, whose start isn't
-  the words rendering the Greek one (BVJ, 2026-11-19): its reference is
-  drawn as a scripture link instead, and the row previews the verse on
-  hover (`ref-preview.js`). A line showing the LIT words that render the
-  Greek one waits for more of the alignment (alignment phase 1b, BVJ).
-  An introduction among the topic's results has no box. Both find the
+  `onAddTarget` and `paneSheet` (the Search tab's Select, and the pane a
+  pick of its sheet in the LIT tab's "Add to sheet" flyout goes through,
+  never a one-press add, E172). Study's New sheet… calls the list's own
+  pane's editor `newSheet` itself (`place-pane.js`'s `startNew`; Phase 11d).
+  **Study's Search tab puts results on a sheet as /search's Select does**
+  (Phase 9b2; SE-27, SE-28, Q79; `search-pane.js`): Select at the tab
+  row's right end draws a box on each Scripture, Chapters, and Greek row,
+  and a foot bar reads “3 chosen · Add to sheet… · Cancel.” While a Sheets
+  pane shows a sheet (in a sheet's place), the bar names it first, “Add to
+  ‘Faith’” (`addToNamedLabel`, the primary, from `addTarget`), with “Add
+  to sheet…” tinted beside it. “Add to sheet…” opens the pick window
+  (`openPickWindow`, E154; E167) with New sheet and every sheet
+  `addableSheets` lists, as /search's chooser does. A press reads the
+  target as “Add to sheet” does and writes in one `store.change`, and a
+  new sheet opens as its own place (`showSheet`, Phase 9d), Back returning
+  to the search. **Only checked results go** (E117; BVJ, 2026-11-12): with
+  none checked a press adds nothing and says “Choose a result first,” and
+  checks clear on a new query, on Cancel, and for a result the results no
+  longer hold. The tab draws its own Select from the same rules
+  (`desk-sheet-gather.mjs`), since /search's (`search-sheet.js`) serves
+  one page on fixed ids (Q229). **The chapters by topic and the Greek's
+  verses go the same way** (E166; BVJ, 2026-11-19: “full parity with the
+  search page”): each kind keeps its own checks (`PICKS` in
+  `search-pane.js`, /search's `KINDS`), a chapter going whole to its last
+  verse (`verseCount`, so no fetch), and each new sheet named as /search
+  names it (`commonLabel` for a topic, Greek: “…” for the word). A Greek
+  verse matched twice has two rows and one check. A Greek row shows
+  /search's card in short (E167): the parsing after the form, then three
+  words of the Greek either side of the word on one line (`verseGreek`'s
+  `around`). It shows no line of the LIT, whose start isn't the words
+  rendering the Greek one (BVJ, 2026-11-19): its reference is drawn as a
+  scripture link instead, and the row previews the verse on hover
+  (`ref-preview.js`). A line showing the LIT words that render the Greek
+  one waits for more of the alignment (alignment phase 1b, BVJ). An
+  introduction among the topic's results has no box. Both find the
   chapters by topic with one function, `topicMatches` in `search-core.js`
   (a one-word query finds every topic holding it, and a row names those
-  topics), so the two lists can't drift apart. A new group that
-  can go on a sheet joins `PICKS` here and `KINDS` on /search together. A new feature of the editor goes in
-  `sheet-editor.js`, never in a host. **The other host is
-  `sheet-page-edit.js`, the editor on /sheets** (S12, part 1, step 2; rule
-  19): it passes `onList` and `onDone`, so "‹ All sheets" and a "Preview"
-  button go to the page's own list and versions instead of the editor's
-  list and its "Present" and "Print or share" (**Preview pairs with the
-  versions view's Edit**, E209, BVJ 2026-11-20: not "Done", which sounds
-  finished, nor "Close", which names only what is left), and it
-  uses the exported
-  `templateChooser` for the list's "New sheet…". While the chooser is open
+  topics), so the two lists can't drift apart. A new group that can go on a
+  sheet joins `PICKS` in the tab and `KINDS` on /search together. A new feature of the editor goes in
+  `sheet-editor.js`, never in a host. **Its hosts are Study's**: the
+  Sheets pane, and the shared place (`shared-sheet.js`, which shows a sheet
+  through `showShared`; rule 21). /sheets' own list and editor
+  (`sheet-page-list.js`, a card a sheet, E64; `sheet-page-edit.js`, with
+  its "‹ All sheets" and Preview, E209) went in Featherboa's Phase 13
+  (SH-40). **"New sheet…" opens the template
+  chooser** (`templateChooser`, which `mySheetsList` draws under the
+  list's head). While the chooser is open
   that button reads "Cancel" in the ordinary look, not the primary green
   (E121; `showState` is its one state change). **The chooser holds no Cancel
   of its own** (E218; BVJ, 2026-11-21: "Pick one"; the top one stayed): that
   button is the only Cancel, and Escape closes the list too. **The editor's own list
-  view is `my-sheets.js`** (Audit 6, LG6-2): "My sheets", "My templates",
-  each row's actions and `templateChooser`, handed the editor's pieces as
-  `listHost`; the editor keeps only clearing its sheet view first. **/sheets'
-  list draws its rows with the same `sheetRow` and `ownTemplatesList`** (E64),
-  so a sheet has the same actions in both places; `my-sheets.js` imports nothing of the editor's
-  (its `button` comes from `dom.js`, as every module's does), so it stays
-  light enough for the page (rule 19). No module imports `sheet-editor.js`
-  for a helper, which keeps the editor out of an import cycle (LG8-6). **The passage form and "+ From my notes…" are
+  view is `my-sheets.js`** (Audit 6, LG6-2): `mySheetsList` and
+  `templateChooser`, handed the editor's pieces as `listHost`; the editor
+  keeps only clearing its sheet view first. **Study's list chooses rows,
+  then acts** (Phase 11e; NB-11, Q370; `../choose-rows.js`, its commands,
+  reasons and words `desk-list-choice.mjs`): one listbox of kit rows, the
+  sheets newest first, then "Your templates" as a group of it. A plain
+  press, or Enter, opens a row; Ctrl (⌘), Shift, Space, and Ctrl+A choose.
+  While any are chosen, the head row's "Import sheet file" and "New
+  sheet…" give their place to `choiceBar`'s "N chosen" (with "· Ctrl or
+  Shift adds more" while one is, for the eye, where it adds no line to the
+  row, which is as tall with the one as with the other; Q437), Duplicate (one
+  sheet), Add to collection… (sheets alone: `openAddRecords`), Delete…,
+  Choose all (gone once every row is chosen), and Clear, an unavailable one
+  `aria-disabled` with its reason described and said when pressed. Delete… asks just above the rows (`askDelete`, over
+  `openAskInPlace`), Cancel first, and deletes them all in one
+  `store.change`, focus then going to the row `focusAfter` names, else
+  "New sheet…"; a failed write keeps the question. The choice lives in the
+  list's closure, since the editor's list is drawn again only by
+  `showList`. Choosing rows puts an open chooser away, and "New sheet…"
+  asked for while rows are chosen clears them first (a wrapper on
+  `chooser.toggle`, which the editor's `newSheet` and
+  `showList({ chooser: true })` go through). Test:
+  `test/desk-lists-choose-dom.test.js`. `my-sheets.js` imports nothing of
+  the editor's (its `button` comes from `dom.js`, as every module's does),
+  and no module imports `sheet-editor.js` for a helper, which keeps the
+  editor out of an import cycle (LG8-6). **The passage form and "From my notes…" are
   `add-forms.js`** (LG6-2): they draw their choices and call back through
   `addHost`, so where a part goes and the change that adds it stay the
   editor's. **The add bar is `add-bar.js` and a card's body
@@ -258,8 +626,9 @@ and the layout, is in `src/scripts/desk/CLAUDE.md`.
   `who` on one BroadcastChannel and waits `ASK_WAIT_MS` for a `here` from a
   tab whose editor shows that sheet (`addEditor`); with one, it shows "This
   sheet is already open in another tab. Continue here?" in place of the
-  editor. Cancel is the host's `onCancel` (the page's versions, by
-  `replaceState`) or the editor's list. There is no heartbeat: nothing is
+  editor. Cancel goes to the editor's list, focus on the sheet's row
+  (`toList`), which in Study's place makes the place the list's, as a
+  sheet gone does (Q352). There is no heartbeat: nothing is
   remembered between questions, so a crashed or frozen tab only fails to
   answer, and a tab printing or presenting holds no editor and never answers.
   A new sheet (a draft, a duplicate) has nobody to ask. Two tabs opening one
@@ -359,24 +728,26 @@ and the layout, is in `src/scripts/desk/CLAUDE.md`.
   like a glitch; each passage it adds goes after the card and then after
   the one just added (`addPassage`'s `target`), and the form is put back
   on its card after a redraw (`insertForm`). The bar's own buttons add
-  after the part last worked in, else at the end. **My sheets lists
-  Duplicate beside Delete** (BVJ, 2026-11-04; `duplicateSheet` in
-  `desk-sheets.mjs`): the same parts under fresh ids, "<title> (copy)"
-  (cut to the title limit), everything else kept (a passage's
-  `verseCopy` carries, so the copy is still checked against the wording
-  it was made on). It reads the sheet from the store at the click and
-  refuses a sheet of a newer format (the button is disabled). **"Save as
-  template" is the sheet's own, in the editor's header row** (Audit 5, D
+  after the part last worked in, else at the end. **Duplicate copies one
+  sheet** (BVJ, 2026-11-04; `duplicateSheet` in `desk-sheets.mjs`): a
+  command of Study's list on the one sheet chosen (NB-11). The same parts
+  under fresh ids, "<title> (copy)" (cut to the title limit), everything
+  else kept (a passage's `verseCopy` carries, so the copy is still checked
+  against the wording it was made on), and the copy opens with focus in its
+  title. It reads the sheet from the store at the press. A template or a
+  sheet of a newer format isn't copied: Duplicate is unavailable with its
+  reason (`sheetCommandsFor`, `desk-list-choice.mjs`). **"Save as
+  template" is the sheet's own, with its other commands** (Audit 5, D
   #1; `templateFromSheet`; E208, BVJ 2026-11-20, moved from the list's
-  rows): with Present, Print or share and Open on its own page in a pane,
-  after "‹ All sheets" on /sheets, and none on a template. **Never at the
-  sheet's foot**, which BVJ declined as too easily missed. `drawKeep` sets
-  it `aria-disabled` with its reason at every draw (a newer format, the
-  tour's example sheet, passages alone), so adding a part makes it usable;
+  rows): More's last line, after a rule ("The sheet's row"), and none on a
+  template or a shared sheet. **Never at the sheet's foot**, which BVJ
+  declined as too easily missed. It is unavailable with its reason (a
+  newer format, the tour's example sheet, passages alone): More reads
+  `keepShortWhy` as it opens, so adding a part makes it usable;
   a press saves waiting typing first, makes the template from the sheet as
   stored, keeps the sheet open, and says so in the undo bar. It writes a
   sheet record with `isTemplate: true` and no passages: listed apart as
-  "My templates", offered in New sheet, and kept off every other list of
+  "Your templates", offered in New sheet, and kept off every other list of
   sheets (`isOwnTemplate`); a new list of sheets must filter it too.
 - **A sheet's passages come from the live text** (format rule 1):
   `src/lib/desk-sheet-passages.mjs` makes one from a verse menu, a
@@ -387,8 +758,8 @@ and the layout, is in `src/scripts/desk/CLAUDE.md`.
   turned into offsets (`termMarkOffsets`), so nothing about the text
   is stored but the words a blank covers. "Add to
   sheet" reaches the LIT pane's menus through `lit:panel-actions`, as
-  the "My Notebook" row does, which reads `book`, `chapter` and
-  `textFor` from the detail. Which sheet a Sheets pane shows is `sheet`
+  Study's other actions do (`desk/actions.js`), reading `book`, `chapter`
+  and `textFor` from the detail. Which sheet a Sheets pane shows is `sheet`
   on its pane in the layout (`setPaneSheet`).
 
 ## The ways in (S12, part 2)
@@ -417,8 +788,10 @@ The header's Study group is part 3's, built with header C.
   `store.change` over the sheet as read there (`planAddToSheet`; the passage
   goes where `passageInsertIndex` says, since nobody is working in the
   sheet), and the undo bar says "John 3:16 added to “Lent.”" (a new sheet
-  too) with Undo and an "Open the sheet" link (`showUndo`'s `link`, to
-  `/sheets/?id=`).
+  too) with Undo and an "Open sheet" link (`sheetLink` in `sheet-link.js`:
+  the sheet's place in Study, opened in this tab on /study and in a new
+  tab elsewhere; "Open the sheet" until Phase 11d, CT-05). A collection's
+  Add to sheet… and /search's Select say it from there too.
   **Past five, the flyout ends in "All sheets…"** (E154; BVJ, 2026-11-18),
   shown only when there are more sheets than it lists (`needsAllSheets`). It
   reads the passage at once (the selection goes with the menu), closes the
@@ -437,170 +810,154 @@ The header's Study group is part 3's, built with header C.
   callback), so D13's "All collections…" opens the same one; a scrolling
   flyout (a hover flyout closes on a scroll, NB3-12) and a trip to /sheets
   were weighed and declined.
-- **/search's sheet opens on /sheets**: the line after its head row's
-  "Add 4 verses to a sheet…" says "Open the sheet, or open it in the Study
-  Desk." (rule 21).
-- **/notebook lists sheets under "Sheets"** with "New sheet…" and "All my
-  sheets" (`kept-list.js`), shown too while nothing narrows the list. "New
-  sheet…" is `/sheets/?new`, which opens the list's templates at once and
-  drops the parameter. The Notebook's Settings tab links "My sheets" beside
-  the notebook page.
-- **Each home offers the other**: a Sheets pane's "Open on its own page" is
-  `/sheets/?id=<id>&view=edit&from=desk` in a new tab, and `from=desk` skips
-  the two-tab question for that first open (`askFirst: false`), since the
-  pane is the other tab and the reader sent it; the page drops the marker,
-  so a reload asks as usual. /sheets keeps "Edit in Study Desk". **A Sheets
-  pane's header opens the list, `/sheets/`, in a new tab** (E180; BVJ,
-  2026-11-19): a link before the ×, "Sheets page" beside its glyph in a wide
-  header; a Collections pane's opens `/collections/` the same way. Which
-  kinds have one is `page` in `KINDS`, read by `kindPage`; /desk's title
-  menu names neither page.
+- **/search's sheet opens in Study**: the line after its head row's
+  "Add 4 verses to a sheet…" ends in "Open sheet," the sheet's place, in
+  that tab (rule 21). It offered /sheets and Study both until /sheets
+  forwarded (Phase 11d).
+- **"New sheet…" is Study's list with its templates open** (Phase 11d):
+  the sidebar's New… and the title row's "Sheets ▾" open "All sheets"
+  (`/study/?sheets`) and its chooser (`newRecord` in `desk-page.js`), and
+  `/study/?sheets&new` does the same by address, and `/sheets/?new`
+  forwards there.
+- **/sheets forwards to Study** (Phase 11d; the head script in
+  `sheets.astro`, run at each address by
+  `test/featherboa-old-addresses.test.js`): `?id=` to the sheet's place
+  (`&view=present` presenting it there, `&present`, without full screen,
+  which a browser grants only on a click; `&view=edit` the same place,
+  since Study's sheet is its editor), `?new` to the list with its
+  templates open, anything else to the list, as is an id Study can't name,
+  keeping the other parameters and the fragment and dropping `from` (the
+  Sheets pane's "Open on its own page," gone in 11c, which skipped the
+  two-tab question). **A shared sheet (`#share1.`, or its history entry
+  on a reload) goes to Study's shared place where Study runs** (SH-42;
+  rule 21): the script moves the fragment into the
+  history entry, gives the entry `/study/?shared` (keeping the other
+  parameters), and reloads it, so the sheet never enters Study's address.
+  **/sheets stays for what only it hosts**: the presenter view's window
+  (`&view=presenter`, rule 20) and a shared sheet where Study isn't (a
+  phone, a tablet, a computer whose storage refused the stamp; rule 21). The Sheets
+  tour has run in Study since Phase 13 (SH-40): `/sheets/?sheet-tour`
+  forwards to the list with the parameter kept, and the tour starts there
+  ("The Sheets tour (E63)"). Any other address that reaches
+  `sheet-page.js` (one the head script couldn't read, or a presenter's
+  window naming no sheet) says the sheets are in Study, under All sheets
+  (`whereSheetsAre`). While it forwards,
+  `<html data-forwarding>` keeps `sheet-page.js` from drawing anything or
+  writing history, which could stop the forwarding (SITE-FEATHERBOA-BUILD.md,
+  the queue, Q353). The header's Study menu and the help page link the
+  lists' places (`src/lib/places.mjs`). **The list is a place of
+  Study since Phase 11d**: "All sheets" (`/study/?sheets`, the
+  `sheet-list` place), from the sidebar's Sheets row and its "All sheets"
+  and the title row's "Sheets ▾", is the Sheets pane on its list, alone,
+  as the Trash is; a sheet opened there opens its own place in the same
+  pane (`place-pane.js`). **A sheet's place whose editor goes to its list
+  becomes this place, keeping the pane, in the same history entry** (Q352;
+  `onRecord` in `desk-page.js`): the sheet deleted here or in another tab,
+  an old link's, or the two-tab question's Cancel, so a reload and Back
+  show the list too; one never shown says so on the undo bar
+  (`GONE_SHEET`, `openSheet`). The panes' header links to their pages (E180)
+  went with the panes' headers in Phase 9b.
 
 ## The Sheets tour (E63)
 
 The third tour (BVJ, 2026-11-09; the shared tour rules are
-`src/scripts/desk/CLAUDE.md`, rule 13, "Three tours"). **It runs on /desk, in a Sheets pane, and on
-/sheets**, acting on that page's list, editor and versions view (BVJ,
-2026-11-09): since header C's Study menu and the ways in above, a reader can
-meet the Sheets on the Sheets page first, and an offer there that sent them
-to /desk was weighed and declined. The eight steps are the same on both,
+`src/scripts/desk/CLAUDE.md`, rule 13, "Three tours"). **It runs in Study,
+in the place of the list of sheets** (Featherboa's Phase 13; SH-40;
+`sheet-tour.js`). It ran on /sheets from Phase 9b (Q204), and in /desk's
+Sheets pane before that; /sheets' own list, editor, and versions view,
+which only the tour still showed, went when it moved. The eight steps are
 `SHEET_TOUR_STEPS` in `desk-first-use.mjs`, in two parts ("Making a sheet,"
 "Using a sheet"): `list`, `templates`, `parts`, `passage`, `blanks`, `words`,
-then `print` and `present`, ids unchanged; five (`list`, `templates`,
-`passage`, `print`, `present`) carry a `page` wording, picked by
-`stepBody(step, host.view)`. Every step is `notebook: true`, since a sheet is
-a notebook record, so with no store the tour never starts.
+then `print` and `present`. Their ids are E63's, so a list seen on the
+Sheets page counts in Study, and each step has one wording, Study's (the
+`page` wordings went with /sheets' views). Every step is `notebook: true`,
+since a sheet is a notebook record, so with no store the tour never starts.
 
-- **One core, two hosts.** `sheet-tour.js` is host-agnostic: the steps' order,
-  `ensureSheet`, `ensurePassage`, the offer window, the seen list, and the
-  runner (`desk/tour-runner.js`). It asks a **host** for what is
-  page-specific (`view`, `canKeep`, `begin`, `editor`, `showList`,
-  `openChooser`, `passage`, `where`, `finish`, `returnFallback`, `placeOffer`,
-  `working`, `canOffer`, `otherOffer`; `verseMenu` and `control` on /desk,
-  `versions` on /sheets; the header of `sheet-tour.js` says what each takes
-  and returns) and **imports nothing from `lit-panel.js`,
-  `sheet-pane.js` or `desk-layout.mjs`**, which are the desk's and would pull
-  the editor into the Sheets page's graph (a test holds it). The desk host is
-  `sheet-tour-desk.js` (`createDeskSheetTour(api)`, which `desk-page.js`
-  imports); the page host is built inside `sheet-page.js`, which owns `route`,
-  `showList`, `drawSheet` and `editing`. **`sheet-page.js` reaches
-  `sheet-tour.js` only by `import()`**, after it has drawn the list or a
-  sheet's versions: a page opened to print or present loads none of the tour,
-  and no editor until Edit (the static-import test guards it). **The offer's
-  rules come by `import()` too**, 1.6 s after the draw: `desk-first-use.mjs`
-  (which declares the three tour keys; `first-use.js` re-exports them) brings
-  `desk-layout.mjs` with it for the desk tour's "Add pane" card, 49 KB of
-  source that a page opened to print or present, or a phone showing a shared
-  sheet, has no use for. The same goes for `last-read.js`, read for the tour's
-  passage.
-- **It writes nothing, not even its own sheet**, on either page. **The tour's
-  sheet is the editor's example mode** (`setExample`, `endExample` on
-  `createSheetEditor`): `change` applies an op in memory and says nothing, and
-  `persistDraft` returns at once, so "Print or share," "Present," and "Open
-  on its own page" write nothing either. **A new step that changes the sheet
-  goes through `change` in example mode and is undone by dropping the draft
-  at the end, never by a write.** A step's `later` undoes only what the step
-  opened (the chooser, the verse menu). A host hands an editor it has just
-  made to the core's `onMade` in the same tick, and the core turns example
-  mode on and starts the sheet there, before the editor's first-view
-  microtask would call `onList`.
-- **On /desk** the page's `freeze` keeps the layout off disk, as for the desk
-  tour; `finish` ends the example, restores the reader's layout, and ends it
-  once more for a pane the layout shares. `passage` opens the LIT pane's verse
-  menu as a reader does and marks its "Add to sheet ▸" row (E172: there is no
-  button naming the pane's sheet, and the tour's sheet, never written, is in
-  no list). The pane returns its `editor` so the host can hold it in example
-  mode. The passage is the leading LIT pane's chapter from the verse it is at
-  (`litPassage`), two verses.
-- **On /sheets the tour never changes the address or history.** It draws its
-  own views into `root` and ends with `route()`, which redraws whatever the
-  address names. **One editor instance** (`editSheet` in `sheet-page-edit.js`,
-  which returns `{ destroy, editor }`) **stays alive across the tour's views**,
-  its sheet living in it, and only `finish` destroys it: the list and the
-  versions view detach it, and the host's `editor()` puts it back. **`finish`
-  returns `route()`'s promise**, and the runner waits for a `finish` that
-  returns one before it returns focus, so focus lands on the view that stays,
-  never on one about to be replaced (TR7-9). The list's
-  `newSheetRow` takes an `onPick`, which starts the tour's sheet from the
-  picked template in that editor instead of routing. There is no verse menu,
-  so `passage` shows the Reading part's passage form, with the chapter from
-  `loadLastRead()` (else John 3:16). `print` and `present` draw the versions
-  view for the unsaved sheet: **`drawSheet`'s `demo` mode** leaves out the
-  shared banner and the links row ("‹ My sheets," "Edit in Study Desk,"
-  which leave the tour, the second naming an unsaved id), makes "Edit" return
-  to the tour's editor, and skips the `history.replaceState` when Present
-  closes; everything else works as for a reader's sheet and writes no record.
-  **One accepted edge**: Present's presenter window cannot find an unsaved
-  sheet, so a reader who opens it has gone off the tour's script.
-  **The page's column leaves no room beside it** at most widths, so the
-  `parts` and `passage` steps pass `tight` (the runner's header): their card
-  goes above the part or form, right edges level, rather than over the
-  minutes box, the × and the Add button (BVJ, 2026-11-13).
-- **The offer** is a `float-window.js` window, 1.6 s after a draw, only with a
-  store, no tour running (`html[data-desk-tour]`, desk), no other offer up
-  (the Study Desk tour's, on /desk), the layout unfrozen (desk), and
-  `tourOffer` saying there is something to offer. It sits beside the Sheets
-  pane; on /sheets, beside the page's content (right, else left, else over its
-  top right corner), and only after the **list or a sheet's versions** is drawn
-  (not the editor, a shared sheet, `view=present` or `presenter`, and never on
-  a phone). **One seen list serves both pages**: `lit-desk-sheet-tour` is read
-  and written by both hosts, so taking the tour, "Remind me later" or "Don't
-  show this again" on either counts on both, and a tour of new steps is offered
-  once. The title menu has no quiet line for it.
-- **Ways in**: on /desk, `?sheet-tour` (`SHEET_TOUR_LINK`, stripped, 600 ms
-  after the panes), "Take the Sheets tour" at the foot of the Sheets pane's
-  list (`mySheetsList`, only when the host passes `onTour`, which /sheets'
-  editor does not), the offer, and the desk tour's "Sheets" card. On /sheets,
-  `/sheets/?sheet-tour` (`SHEET_TOUR_PAGE_LINK`, stripped with
-  `history.replaceState`, 600 ms after the first route, no offer then), a quiet
-  "Take the Sheets tour" button after the list's intro paragraph, and the offer.
+- **Study's page is its host**: `desk-page.js` makes it with
+  `createSheetTour(api)`, as it makes the Study tour, handing it `canKeep`,
+  `getState` and `setState` (the page's `commit`), `freeze` (the saving the
+  Study tour freezes too), `renew` (the next draw makes the place's own
+  pane again), `own` (that pane, `place-pane.js`), `closeMenus`,
+  `helpButton`, and `passage`, the passage the tour adds: the one Study
+  follows, else the reader's Continue reading place, else Matthew 1. The
+  header of `sheet-tour.js` says what each is. The tour acts through these
+  and the editor's own pieces, the code a reader's presses run, and the
+  runner (`desk/tour-runner.js`).
+- **Ways in**: the quiet "Take the Sheets tour" at the foot of the list
+  (`mySheetsList`, where the host passes `onTour`: the Sheets pane sends
+  `desk:sheet-tour`, which Study's page answers), and `?sheet-tour` on
+  /study (`SHEET_TOUR_LINK`), read on arrival and taken off the address
+  with the page's other parameters (`PAGE_PARAMS`), the tour starting 600
+  ms after the panes unless `?desk-tour` asks for Study's. /sheets forwards
+  its own `?sheet-tour` there ("The ways in"), and the help page and the
+  Study tour's Sheets card link it, the card in a new tab, since a tour
+  runs alone. **Nothing offers it unasked** (NX-18), and a start while any
+  tour runs (`html[data-desk-tour]`) does nothing (TR7-6).
+- **It leaves nothing behind and writes nothing**, the Study tour's way
+  (BVJ, 2026-11-02): it notes the reader's state, freezes the page's saving
+  (`frozen`, so a reload mid-tour finds `lit-desk-layout` as it was), and
+  shows the list in a pane made for the tour (`renew`, even where the list
+  was open already); at the end (`finish`) it commits the reader's state
+  back, in a pane made again, and saving comes back on. **The tour's sheet
+  is the editor's example mode** (`setExample`): a change to the new sheet
+  not yet written is made in memory (`changeInMemory`) and `persistDraft`
+  returns at once, so neither its first change nor the sheet's row
+  (Print…, Share…, Present, More's lines) writes it, and Save as template
+  is unavailable ("The tour’s example sheet"). The tour never turns example
+  mode off: its sheet goes with the tour's pane, whose editor the end
+  destroys. A sheet the reader opens from the list meanwhile is theirs and
+  saves as usual. **A new step that changes the sheet does it through the
+  editor in example mode, never by a write**, and a step's `later` undoes
+  only what the step opened (the templates, a part chosen, a passage's
+  Blanks). All the tour stores is its seen list (`saveSheetTourList`,
+  through `first-use.js`), every step marked seen as the tour starts, so
+  ending early is the same as ending. `test/desk-sheet-tour.test.js` holds this
+  and runs the tour in Study.
+- **Every step stands on its own**, so Back, "Skip this part," and a run
+  of some steps alone each find what they need: `editor()` brings the
+  list's place back wherever the reader has gone (a sheet opened from the
+  list, a place in the sidebar), `ensureSheet` starts the tour's sheet from
+  the Bible study template where the editor shows anything else (a
+  template the reader picks meanwhile, unwritten, becomes the tour's
+  sheet), and `ensurePassage` adds up to two verses of `passage` where the
+  sheet has none, read from the chapter's page as any passage is (offline
+  it goes in unread, and its card says so). Steps act through the editor's
+  `showList`, `startFrom`, `choosePart`, `unwritten`, and `addPassage`, and
+  through the real controls (the list's "New sheet…", a passage's Blanks).
+- **Where the cards stand**: the list's head buttons, its rows marked; the
+  open template chooser; the sheet's first part, chosen, its controls line
+  marked; the passage form under Reading, else the reading part; the tour's
+  passage, chosen, with its Blanks open and "Blank" and "Footnotes" marked;
+  the add row under the page; the sheet's row, with the copy tabs, Print…,
+  Share…, and More marked; and Present. **A sheet's page leaves no room
+  beside it** at most widths, so `parts`, `passage`, `blanks`, and `words`
+  pass `tight` (the runner's header): their card goes above the part or
+  form, right edges level, rather than over the controls line and the
+  form's Add button (BVJ, 2026-11-13).
+- **Focus at the end** returns to what had it when the tour started, if
+  that still shows; else to the list's "Take the Sheets tour," drawn again
+  where the reader was in the list (`finish` waits up to a second for it,
+  so focus lands on the view that stays, never on one about to be replaced;
+  TR7-9); else to Study's Help (`helpButton`). A start by the list's own
+  button takes the second, since that button went with the reader's pane.
+- **One accepted edge**: present mode's presenter view reads the sheet from
+  the notebook, so it cannot find the tour's unsaved sheet; a reader who
+  opens it has gone off the tour's script.
 - **The key** is `lit-desk-sheet-tour` (`SHEET_TOUR_KEY`, declared in
-  `desk-first-use.mjs`), the desk tour's shape; /privacy names it.
+  `desk-first-use.mjs` with the other two tours' keys, which `first-use.js`
+  re-exports), the desk tour's shape; /privacy names it.
 
 ## Rule 19: a sheet on paper
 
 **Phase 3i is a sheet on paper** (STUDY-DESK.md, S4,
-S5, S9, C27 and "Order of work", 3i): `src/pages/sheets.astro`, which
-`desk-gate.js` fills with `src/scripts/desk/sheets/sheet-page.js` when
-`[data-sheet-page]` is present. It shows, prints and copies a sheet (the
-Sheets pane's "Print or share" opens it in a new tab), and **writes a
-record only in its editor, from its list's row actions, or on "Import into
-my notebook"**. Twelve things to know:
-- **Edit turns the page into the sheet editor** (S12, part 1, step 2; BVJ,
-  2026-11-08, decision 1): `/sheets/?id=<id>&view=edit`, and "New sheet…"
-  on the list opens a new sheet there from a template (`?view=edit` until
-  its first change writes it, then with its id). **`sheet-page-edit.js` is
-  a dynamic import, made only on Edit or New sheet…**, so a page opened to
-  print or present never loads the editor (tested in
-  `desk-slides.test.js`); it starts Ctrl+Z (`createHistory`) and the undo
-  bar with the first editor. The page draws its list, a sheet's versions
-  and the editor in place (`route`), each a history entry, and a view
-  drawn earlier stops listening for changes (`viewSeq`). A shared sheet
-  has no Edit until it is imported.
-- **The list has a Sheets pane's rows** (E64; BVJ, 2026-11-09): Duplicate,
-  Collections… (D13) and Delete on each sheet, **with Edit first, on this
-  page alone** (E208; BVJ, 2026-11-20): a row's name here opens the
-  sheet's versions, so Edit opens the editor (`openSheet`), where a pane's
-  name already does. Edit is a button, never a link: the grid's
-  `.desk-sheet__btn:last-of-type` rule, which keeps Delete in the last
-  column, would take the row's only button-classed link there too. "My
-  templates" comes after the
-  sheets, from `my-sheets.js` through `sheet-page-list.js`, which the page
-  reaches **only by `import()`** when it draws the list: the rows bring the
-  history (Ctrl+Z, and the undo bar's Undo for a deletion), which a test holds
-  out of the page's chunk. A row's name is a link (`sheetHref`: a sheet's
-  versions, a template's editor); Duplicate opens the copy in the editor;
-  a row's action redraws the list with focus where the pane would put it
-  (`showList`'s `focusKey`), and a change from elsewhere redraws the rows
-  alone, off the page, swapped in only when they changed, so an open "New
-  sheet…" chooser, the scroll, and focus stay (SH8-1).
-  Where the import fails the sheets are plain links.
-  **A new button on a sheet's row needs a column of its own** in the list's
-  grid (`.desk-sheet__sheets` in `desk.css`, a column per button, Delete
-  always the last), and the width below which the rows stack measured again
-  in all three fonts: without a column, the button starts a second line in
-  the name's column and stretches to its width, as Delete did once
-  Collections… joined the row (E184).
+S5, S9, C27 and "Order of work", 3i): a sheet's copies printed, copied,
+and saved as files, from its row in Study ("The sheet's row"). /sheets
+(`src/pages/sheets.astro`) keeps only the presenter view's window and a
+phone's or tablet's shared sheet, both drawn by
+`src/scripts/desk/sheets/sheet-page.js` on `[data-sheet-page]`
+(`desk-gate.js` loads it where Study runs, `sheet-share-gate.js`
+wherever it doesn't, for a shared link), and neither writes a record ("The
+ways in"). Twelve things to know:
 - **`src/lib/desk-sheet-copy.mjs` is the rules** (pure, tested): which
   modules each copy prints (`modulesForCopy`: the participant's leaves
   out Leader only), one code per chapter (`chapterCodes`, the address
@@ -609,51 +966,51 @@ my notebook"**. Twelve things to know:
   `sheetHtmlForShow`, which sanitizes a sheet's formatted words again
   and links their references. **A new place that shows a sheet's
   formatted words uses it**, never `innerHTML` of the stored html.
-  **The paper names its version by `PAPER_NAMES`** (E95; BVJ,
-  2026-11-11): “Leader copy” in the subtitle, and nothing for the
-  participant's, the default. Every other place that names a version (the
-  Version choice, the page's title, Copy's status, a saved file's
-  properties) keeps `COPY_NAMES`, “Leader version.”
+  **The paper names its copy by `PAPER_NAMES`** (E95, BVJ 2026-11-11;
+  SH-22): “Leader's copy” in the subtitle, and nothing for the
+  participant's, the default. Every other place that names a copy (the
+  copy tabs, the page's title, Copy's status, a saved file's properties,
+  and the Share dialog's choice) takes `COPY_NAMES`, “Leader's copy” and
+  “Participant's copy” (SH-21, which undid E95's “Leader version”).
 - **`desk/sheets/sheet-copy.js` draws a copy from the Sheets pane's own reading**:
   `readPassage`, `passageWords` and `locateBlanks` are exported from
   `sheet-lit.js` for it, so the editor and the paper can't disagree
   about which words a passage, a blank or a footnote covers.
   `passageWords`' `keepNotes` keeps the printing footnotes' letters as
-  plain superscripts.
+  plain superscripts, and **a letter on the passage's last word is the
+  word's**, as a selection's end takes it (`extendOverNotes`,
+  `chapter-tools.js`): cut off with the words after the passage, a last
+  verse's closing note went unprinted while the Footnotes list said it
+  printed (Q345). A note, a blank, the key terms' list and the foot are
+  drawn by `noteItem`, `blankElement`, `keyTermList` and `sheetFoot`
+  (`sheet-lit.js`), which the editor's page shares.
 - **The paper's headings are an outline** (E222; BVJ, 2026-11-22): the
   sheet's title is the h1, its own headings (“Opening,” “Reading”) are h2,
   and **a passage's reference is an h3** (`.sheet-copy__ref`, 13pt at weight
-  600 in the paper's own Crimson Text, a step down from the h2's 16.2pt and
-  700; the answer key's references are h3 too). **No title on the paper
-  names Fraunces** (BVJ, 2026-11-22: “it shouldn't use Fraunces at all,” after
-  Site 2.0 removed it from the site's styles): the sheet's title (24pt), Key
-  terms, the answer key's title and references and the passage's reference
-  are all the paper's own Crimson Text, so none falls back to Georgia. Bold is
-  set on each, since the restyle gives a heading 600. **Featherboa reverses
-  this** (BVJ, 2026-11-26; decided, not built): paper takes the screen's
-  faces, Fraunces headings and Source Sans 3 text (`SITE-FEATHERBOA.md`,
-  "Type"). Until it is built, the rule here holds. The print block's
-  Fraunces rule is left holding only the leader's own **Display** text style
-  (`data-font="display"`, a stored value of the sheet's format, so it can't be
-  removed; its look is in `desk-sheet-view.css`), because a font named there
-  with `!important` would override a title's rule on paper. Present mode, the
-  editor's sheet title and the slides still name Fraunces. Copy and the three saved files take the same
+  600, a step down from the h2's 16.2pt and 700; the answer key's references
+  are h3 too). Each is in Fraunces, as every heading on paper is (OS-21; "A
+  sheet's faces are the site's," at the top of this file): the sheet's title
+  (24pt), its own headings, Key terms, the answer key's title and
+  references, and the passage's reference. Bold is set on each, whatever
+  weight the screen gives a heading. Copy and the three saved files take the same
   levels from `readCopy`, where the passage's `section` block carries
   `level: 3` (a `section` with no level is an h2: “Key terms,” “Answer
   key”), so a new title the copy draws gets its level there once. Don't
   give the reference the section headings' look again: at the same
   weight it read as one more section.
-- **The answer key is the group's, on the participant's version** (E102;
+- **The answer key is the group's, on the participant's copy** (E102;
   BVJ, 2026-11-11, Fable's option B): “Add answer key” shows only on the
-  participant's version of the reader's own sheet (never a shared one), is
+  participant's copy of the reader's own sheet (never a shared one), is
   off by default and **never remembered**, so a key can't ride along on the
   next handout. Checked, `renderCopy` appends `section.sheet-copy__key`
   after the foot: “Answer key,” the sheet's name, then per passage a
   heading and a list, one line per verse (“v. 35: hungry, stranger” in the
   files; `answerKeyGroups` and `answerKeyLine` in `desk-sheet-leaks.mjs`),
   answers in reading order, no blank numbers or hints, and the credit line
-  last. A sheet with no printing blanks gets no key. A note under the
-  toolbar says the key prints as the last page. **It never leaves the
+  last. A sheet with no printing blanks gets no key. While the key is on,
+  a note on the desk above the page (`keyNote`) says it prints as the last
+  page, and the page draws it after its foot ("What the paper prints
+  around the parts"). **It never leaves the
   paper, save one way**: present mode and the slides don't carry it, and a
   share link shows it only when the sharer checks the Share dialog's own
   “Include the answer key” (E122, rule 21), which never reads this box. The
@@ -674,18 +1031,25 @@ my notebook"**. Twelve things to know:
   the copy's heading.
 - **The printed codes are `src/lib/qr-svg.mjs`**, shared with
   `build-apps-qr.mjs`; `qrcode-generator` is a runtime dependency for
-  that reason, loaded only by the sheet page's chunk.
-- **Copy** (`desk/sheets/sheet-word.js`; "Copy for Word" until E36) reads the copy on screen and
-  writes HTML with inline styles plus plain text, so what is pasted is
-  what would print, codes aside. The plain text numbers an ordered list and
-  indents a nested one, and each block of a footnote takes its own line
-  (GF8c-3, GF8c-7). Its button carries the copy glyph (two
-  sheets, drawn in `sheet-page.js`'s `copyGlyph`, as the glossary's copy-link icon) and
-  the accessible name "Copy this version to the clipboard".
-- **Save as ▾** (E37; BVJ, 2026-11-06) sits after Copy and saves the
-  version on screen as a document: .docx, .odt, .rtf, or "PDF…", which
-  runs Print and says to choose "Save as PDF". **Copy and the files read
-  one model**: `readCopy` (`sheet-word.js`) walks the copy on screen into
+  that reason, loaded only with what draws a code (`sheet-copy.js`,
+  `sheet-share-dialog.js`, `sheet-slides.js`, and the account pages'
+  `desk/account/notebook.js`), never in the editor's chunk ("The sheet's
+  row").
+- **Copy** (`desk/sheets/sheet-word.js`; "Copy for Word" until E36),
+  More's first line, reads the copy shown (drawn apart for it by
+  `renderCopy`) and writes HTML with inline styles plus plain text, so what
+  is pasted is what would print, codes aside. The plain text numbers an
+  ordered list and indents a nested one, and each block of a footnote
+  takes its own line (GF8c-3, GF8c-7). The clipboard write starts in the
+  press, its words to come (`ClipboardItem`; Safari refuses a write begun
+  once the copy is made), and a browser that won't take words to come gets
+  them once made (`copyNow`, `sheet-row.js`); the undo bar then says
+  "Leader’s copy copied. Paste it into your document."
+- **Save as ▸** (E37; BVJ, 2026-11-06), More's line after Copy, opens
+  "Save leader’s copy as" (or the participant's) and saves the copy shown
+  as a document: .docx, .odt, .rtf, or "PDF…", which runs Print and says
+  to choose "Save as PDF." **Copy and the files read
+  one model**: `readCopy` (`sheet-word.js`) walks the copy into
   blocks and inline pieces (`src/lib/desk-sheet-doc.mjs` documents them),
   and Copy is that model's HTML and text writer (`docHtml`, `docText`),
   held to its old output by `test/fixtures/sheet-copy-golden.json`. A new
@@ -700,7 +1064,8 @@ my notebook"**. Twelve things to know:
   with `LIT_CREDIT_LINE` and carries it in its properties; fonts are named,
   not embedded.
   **The "Slides" group (phase B) is present mode's screens, not the paper
-  copy**: `desk/sheets/sheet-slides.js` (a dynamic import from `sheet-page.js`)
+  copy**: `desk/sheets/sheet-slides.js` (a dynamic import from
+  `sheet-row.js`, made only when a Slides item is chosen)
   runs `prepareDeck` and reads each screen off the stage, a passage covered
   and then revealed, so a slide can't disagree with what the room sees; a
   change to a screen's markup must keep `readSlides` reading it. The rules
@@ -710,75 +1075,120 @@ my notebook"**. Twelve things to know:
   alike. A paragraph too long for a slide is cut after a sentence
   (DK3-1), since PowerPoint doesn't shrink a box's words on opening; a
   passage with blanks is cut only at verse numbers, its two forms' words
-  differing. **Saved from the participant version the slides have no
+  differing. **Saved from the participant's copy the slides have no
   speaker notes** (SEC3-3; BVJ, 2026-11-07): no answers, no Leader only
   parts, no list of blanks. The credit line is on the first and last slides and in the
   properties. "PDF…" there is `printSlides`: a print-only copy of the
   slides, the page's `@page` rule swapped for the slide's size, every
-  inline style `!important` (print.css turns everything black serif
-  otherwise), all put back on `afterprint`. **In an .odp, never give
+  inline style `!important` (print.css otherwise turns every color black
+  and every face the text face), all put back on `afterprint`. **In an .odp, never give
   `presentation:notes` (or the master's notes) a `draw:style-name`**:
   Impress paints the slides with it, which turned the dark ground white.
 - **A sheet has a text size of its own, apart from the Display tray**
   (E101; BVJ, 2026-11-11: “The page display settings would affect the page
   text, not the sheet fields”). The sheet's `textSize` (11, 12, 14, 16 or
   18 points; absent at the standard 12; `SHEET_TEXT_SIZES`, `sheetTextSize`
-  in `desk-sheet-format.mjs`) is set from the editor's “Text size” select
+  in `desk-sheet-format.mjs`) is set from More's “Text size ▸” ("The
+  sheet's row")
   and becomes **`--sheet-text-scale`** (size / 12): on the editor's sheet
   view it scales the title, subtitle, `.desk-rich` text and a passage's
   words; on `.sheet-copy` (`renderCopy`) it scales every paper size but the
   page numbers, and `readCopy` hands it to the writers as `doc.size`, so
   Copy and the .docx, .odt and .rtf files print at it (page numbers
   unscaled there too). Present mode and the slides keep their own sizes.
-  **The Display tray's size is `--sheet-ui`**, set on `.sheets-page` from
-  `--reading-scale`, which also sets the page's own size from it, so the
-  whole /sheets page follows the tray (BVJ, 2026-11-11: the toolbar's
-  buttons grew and its row of choices didn't): the list, the toolbar, the
-  notices and dialogs, the editor's labels, buttons, menus and notes
-  (`desk.css`, the sheet button rule in `desk-sheet-view.css`) and the
-  presenter view, a phone's shared sheet included. Never a sheet field, the
-  paper or the room's screen (the stage and the presenter's previews).
-  /desk's Sheets pane has it too (E109, set with `--desk-ui` in `desk.css`),
-  so the pane's own words follow the tray like every other pane's, its line
-  spacing too (`--desk-leading`, which the /sheets page does not have); a
-  passage's words there are set from the root, as on /sheets. A size set in rem on the
+  **The Display tray's size is `--sheet-ui`** (BVJ, 2026-11-11, when
+  /sheets' old toolbar grew its buttons with the tray and not its row of
+  choices). In Study it is set with `--desk-ui` on
+  `html[data-desk-workspace]` (E109; `desk.css`), so the Sheets pane's own
+  words follow the tray like every other pane's: the editor's labels,
+  buttons, menus and notes, the notices and dialogs (the sheet button rule
+  in `desk-sheet-view.css`), its line spacing too (`--desk-leading`). On
+  /sheets it is set on `.sheets-page` from `--reading-scale`, which also
+  sets the page's own size from it, for what the page still draws: a
+  phone's shared sheet (its bar and notes) and the presenter view. Never a
+  sheet field, the paper or the room's screen (the stage and the
+  presenter's previews). A control drawn with the kit's own classes
+  (present mode's, the phone viewer's) keeps the kit's size, as the kit's
+  controls do everywhere. A size set in rem on the
   page multiplies by `--sheet-ui` (`test/desk-sheet-text-size.test.js`
-  holds sheets-page.css to it), and a new sheet field or paper part
+  holds `sheets-page.css`, `sheet-copy.css`, and `sheet-present.css` to
+  it), and a new sheet field or paper part
   multiplies by `--sheet-text-scale`.
 - **The paper is `localStorage['lit-sheet-paper']`** (Letter or A4,
   guessed from the reader's languages until chosen), named in /privacy's
   paragraph. Its `@page` rule is added as the page's last style, after
   print.css. On screen the copy is white paper of that width in either
-  theme, and `sheets-page.css` lets the reader's named fonts, colors and
-  backgrounds print, which print.css otherwise turns to black serif.
-  **On a computer the copy shows as pages, a print layout** (BVJ,
-  2026-11-10; `sheet-pages.js`, never on a phone): sheets of the paper's
-  height (`PAPERS`' `height`) one under another, drawn as the copy's
-  background. It stays one element: empty `aria-hidden` spacers
+  theme. A sheet's named colors and backgrounds print (`sheet-copy.css`),
+  and its named fonts (`desk-sheet-view.css`), which print.css otherwise
+  turns black and sets in the text face.
+  **On a computer a sheet shows as pages, a print layout** (BVJ,
+  2026-11-10; `sheet-pages.js`, never on a phone): Study's page, at true
+  size or scaled ("Built so far"), lies as sheets of the paper's height
+  (`PAPERS`' `height`) one under another, drawn as its background
+  (`.desk-sheet__page[data-paged]`, `desk-sheet-page.css`). It stays one
+  element: empty `aria-hidden` spacers
   (`.sheet-page-gap`) push what would cross a page's foot to the next
   page's top, before a block or before the first word of the crossing line,
   following print's rules (a page break, `break-inside: avoid` parts moving
   whole, headings kept with what follows, a poem broken only where
-  print.css lets it, E178). **Those rules sit outside
-  `@media print`** in `sheets-page.css` (E99), since `paginate` reads them
+  print.css lets it, E178). **It enters block flow alone** (`enterable`):
+  a flex or grid box crossing a foot moves whole, and one taller than a
+  page runs on over the foot, so a box the page must break inside is in
+  block flow there, as a part's editor is (`desk-sheet-page.css`, over
+  desk.css's flex column; until it was, a text part never broke inside
+  on the page and paper broke it elsewhere). What `::after` draws has no
+  line to read, so a part showing one (an empty part's prompt, a
+  heading's hint) keeps `break-inside: avoid`;
+  `test/desk-sheet-pages.test.js` reads these rules from the stylesheets
+  themselves. **The break rules sit outside
+  `@media print`** (E99), in `desk-sheet-page.css` for the page as in
+  `sheet-copy.css` for the paper, since `paginate` reads them
   from computed styles and a screen never sees a print-only rule; break-*
   does nothing on a continuous screen, so they cost nothing there.
   **`paginate` reads `break-after` and never `break-before: avoid`**, so a
-  rule that keeps two blocks together goes on the first. A heading
-  never ends a page: a text part ending in one is `.sheet-copy__text--heads`
-  (`renderCopy`), and `startNextPage` finds a heading past the edge of the
+  rule that keeps two blocks together goes on the first. **It keeps a
+  paragraph's `orphans` and `widows`** as Chrome's print does (print.css's
+  3 on every p and li, which `sheet-copy.css` and `desk-sheet-page.css`
+  repeat on screen; `lineCrossing`): a break leaves at least that many lines
+  on either side, moving sooner or taking the paragraph whole to the next
+  page, unless it began on an earlier page or begins this one; in a
+  browser that keeps neither it breaks anywhere, as that browser's print
+  does. A heading
+  never ends a page: a text part ending in one keeps with the next
+  (`.sheet-copy__text--heads` from `renderCopy` on paper, a `:has()` rule
+  on the page), and `startNextPage` finds a heading past the edge of the
   box the moving text opens. The answer key is `break-before: page` and
   follows the foot (E100). Laid out again when fonts load,
-  the paper changes or the column's width does. **Anything that reads the
-  copy goes through `unpaged`** (as `readCopy` does), or a file carries the
-  gaps; print hides the spacers and lets the printer paginate.
+  the paper changes or the column's width does. **Anything that reads a
+  paged element goes through `unpaged`** (as `readCopy` does), or a file
+  carries the gaps; a part's words save without them, since a spacer holds
+  no text and is `contenteditable="false"`, which the sheet's sanitizer
+  drops; print hides the spacers and lets the printer paginate.
   **Page numbers** (BVJ, 2026-11-10): page 1's centered in the bottom
   margin, every later page's at the top right. On paper they are `pageRule`'s
   page-margin boxes (`@bottom-center` on `:first`, `@top-right` after;
   a browser without margin boxes prints none), and the slides' print empties
   that rule, so slides carry none. On screen `paginate` draws the same
-  (`.sheet-page-number`, `aria-hidden`, removed by `unpaged`). **The saved
-  files number pages the same way**, from `DOC_PAGE_NUMBER` and
+  (`.sheet-page-number`, `aria-hidden`, removed by `unpaged`).
+  **A sheet's paper carries a chapter's running head and footer** (OS-21;
+  `print-head.mjs`, `src/scripts/CLAUDE.md`, "Printing and handouts"):
+  `pageRule(paper, { head })` puts the sheet's name at the top left of
+  every page and the credit line (`PAPER_FOOT`, `LIT_CREDIT_LINE`) across
+  the foot, page 1's number over it, in the look print.css gives a
+  chapter's boxes. The head is `paperHead`: the name alone, as an
+  article's title is (Q160), its spaces evened out, and cut at a word's end
+  to `HEAD_MAX` (72) characters with "…", so the page's number keeps its
+  corner. There is no translation's name and no address, since a sheet has
+  no address a reader of its paper could open. Study's Print… and a
+  phone's shared sheet (`setPaper` in `sheet-page.js`) print them; Study's
+  page draws them where they print (`paginate`'s
+  `head` and `foot`: `.sheet-page-head` and `.sheet-page-foot`, page 1's
+  number the foot's first line, laid over the page and taken out by
+  `unpaged`), and a rename changes the head's words in place (`retitle` in
+  `sheet-page-layout.js`; SH-39). Copy,
+  the saved files, and the slides carry neither: the files keep their page
+  numbers alone and end with the credit, as the sheet's foot does.
+  **The saved files number pages the same way**, from `DOC_PAGE_NUMBER` and
   `pageNumberAt` (`desk-sheet-doc.mjs`), each in its own form: the .docx a
   first-page footer and a default header (`w:titlePg`, with an empty first
   header so page 1 doesn't fall back to the default's), the .odt two master
@@ -789,26 +1199,31 @@ my notebook"**. Twelve things to know:
   the same check, since a test only reads the XML.
 - **A commercial sheet asks before it leaves the page, and never blocks**
   (E94; BVJ, 2026-11-11; `commercial-confirm.js`). S7's check lives in the
-  editor's License card, so the page asks again at Print, Copy, Save as,
-  Share, and Present (and `&view=present`), only for a sheet marked
+  editor's License card, so the sheet's row asks again at Print…, Copy,
+  Save as, Share…, and Present (and `&present`), only for a sheet marked
   commercial whose check finds something beyond the terms. The dialog lists
   `commercialFindings` (`desk-sheet-lit.mjs`), the card's own sentences, so
   a change of wording is made there once. A block was weighed and declined:
   the box is the reader's own word, the 50% is of the whole work, and
   written permission allows more. Going ahead holds for the page view until
   the counts change; a failed count goes ahead. A new way for a sheet to
-  leave the page goes through `cleared(opener, verb)` in `drawSheet`.
-- **Printing without a sheet** (M6 with my notes, Print ▸ in the verse menu,
+  leave the page goes through the row's `cleared(opener, verb)`
+  (`createCommercialGate`'s `ask`; "The sheet's row"); a shared sheet asks
+  nothing, its check being the sharer's.
+- **Printing without a sheet** (M6 with my notes, Print… in the verse menu,
   the one Print menu, N9 with room to write) stays in `src/scripts/desk/CLAUDE.md`,
   rule 19, since its code is `desk/print-*.js`.
 
 ## Rule 20: present mode
 
 **Phase 3j is present mode** (STUDY-DESK.md, S6, M2,
-M3 and "Order of work", 3j), on the sheet's own page:
-`src/scripts/desk/sheets/sheet-present.js`, opened by sheet-page.js's
-"Present", or at once for `&view=present` (the Sheets pane's
-"Present") and `&view=presenter` (the presenter view's window). It
+M3 and "Order of work", 3j):
+`src/scripts/desk/sheets/sheet-present.js`, opened by a sheet's row over
+Study ("The sheet's row"; at once, without full screen, for `&present` on
+arrival, which `/sheets/?id=<id>&view=present` forwards to), by a phone's
+shared sheet's Present (taps, and no presenter view; rule 21), and for
+`/sheets/?id=<id>&view=presenter`, the presenter view's window
+(`showPresenter` in `sheet-page.js`). It
 **never writes a record, and stores nothing**:
 where the room is lives in the open windows. An empty text or question
 part (no words and no rule) has no screen, and an empty Leader only part
@@ -837,8 +1252,14 @@ gives no note; a part with only a heading or a rule still shows
   moves nothing. A change to how a copy reads a passage must keep both
   working.
 - **The room's screen is dark in either theme**: its colors and its
-  focus ring are pinned on `.present-stage` in `sheets-page.css`, which
-  the presenter view's previews share (`.present-preview__surface`). Each
+  focus ring are pinned on `.present-stage` in `sheet-present.css`, which
+  the presenter view's previews share (`.present-preview__surface`), and
+  the kit's colors with them, rebuilt from the stage's own, since its
+  controls are the kit's (Phase 11g; `src/styles/CLAUDE.md`, "The kit").
+  A control a screen doesn't need (Reveal with no blank, Footnotes with
+  none) is `hidden`, which `.present-btn[hidden]` keeps against the kit's
+  display. The strip is as wide as its controls (`width: max-content`),
+  since from the stage's middle it would wrap at half the stage. Each
   screen is set at the largest type that fits (`fitScreen`); footnotes
   come up in a box of their own over the screen and are fitted
   separately, so they never shrink the verses.
@@ -870,7 +1291,7 @@ gives no note; a part with only a heading or a rule still shows
 ## Rule 21: getting started and sharing
 
 **Phase 3k is getting started and sharing** (STUDY-DESK.md,
-M5, M9, S8 and "Order of work", 3k). Four things to know:
+M5, M9, S8 and "Order of work", 3k). Six things to know:
 - **Templates** (M9) are `src/lib/desk-sheet-templates.mjs` (pure,
   tested; every template's formatted text must already be in the
   sanitizer's canonical form). New sheet in the Sheets pane lists them,
@@ -879,10 +1300,12 @@ M5, M9, S8 and "Order of work", 3k). Four things to know:
   above a sheet's parts** (E84; BVJ, 2026-11-10: the chooser's line is gone
   by the time the parts are on screen): each built-in template's `about`
   (who it is for, how a session moves, what lands on the page; none for
-  Blank canvas), between the subtitle and the first part, with a × that
+  Blank canvas), on the desk above the page since Featherboa's Phase 11a
+  (between the subtitle and the first part before), with a × that
   hides it on that sheet. **It is drawn as a notice from the app, never as
   the sheet's own words** (E86): the tint, green left rule and rounded right
-  corners of /sheets' “what prints” notice, so keep it that way. `templateAbout(sheet)` decides, and **only
+  corners it shares with the “what prints” notice beside it
+  (`.desk-sheet__about`), so keep it that way. `templateAbout(sheet)` decides, and **only
   while the sheet still has the template's parts**, in order, by type and
   heading, passages left out: a sheet keeps nothing of its template but
   the id, which a sheet from one of the reader's own templates carries
@@ -891,9 +1314,8 @@ M5, M9, S8 and "Order of work", 3k). Four things to know:
   meta value `sheetAboutHidden` (ids, newest last), and the tour's example
   mode writes not even that. **A change to a template's parts changes its
   `about` with it**; `test/desk-sheet-templates.test.js` holds what each
-  one counts. The command row's
-  "New sheet…" opens the same list (a `desk:sheet-new` event naming the
-  pane). **A template's parts hold no text, only structure and a
+  one counts. Study's New sheet…
+  opens "All sheets" with this list open (Phase 11d). **A template's parts hold no text, only structure and a
   prompt** (Audit 5, SH5-2; BVJ's brief): a text part is its heading
   alone, a question is empty, and each carries `prompt` (a question's
   answer `answerPrompt`), plain text the format keeps in its own field
@@ -903,8 +1325,9 @@ M5, M9, S8 and "Order of work", 3k). Four things to know:
   heading alone prints, a template's own included, as a cue
   (`printsOnPaper`; BVJ, 2026-11-08, SH6-3). **A new sheet is written
   with its first change**, not when its template is picked (SH6-7;
-  `draft`, `persistDraft` in `sheet-editor.js`); Print, Present and an add
-  from another pane or /search (`addTarget().ready`) write it first.
+  `draft`, `persistDraft` in `sheet-editor.js`); the sheet's row's commands
+  (`ready`, "The sheet's row") and an add from another pane or /search
+  (`addTarget().ready`) write it first.
   The editor shows an empty part's prompt as its
   placeholder, and a part holding only its heading shows it under the
   heading (a `data-hint` `::after`, with `aria-description`) until the
@@ -927,6 +1350,12 @@ M5, M9, S8 and "Order of work", 3k). Four things to know:
   which part is the reading**: it is found by its heading ("Reading",
   "Read", "The text"; `readingPart`); a renamed one isn't, which only
   sends a passage to the end.
+- **Featherboa's /search puts all of this behind Select** (Phase 6): the
+  head rows below are still built but hidden, the row boxes exist only while
+  Select (at the tab row's right end) is on, and a foot bar, "3 chosen · Add
+  to sheet… · Cancel," drives the head row of the tab showing, so the counts,
+  the chooser and the write are as described. The chooser and its "Open
+  sheet" line show in the foot bar (`#search-pickbar`).
 - **A sheet from a search or a topic** (M5) keeps desk code out of
   search.js: /search announces every hit (not just the page on screen)
   with a `lit:search-results` event on `document` and calls
@@ -942,10 +1371,8 @@ M5, M9, S8 and "Order of work", 3k). Four things to know:
   `aria-disabled`, stays focusable, is described by the line, and a press
   says how to check; its label reads "checked verses" there, never "0
   verses", and invisible copies of its longest labels hold its width (the
-  Search pane's strip, E117, does the same; the words are shared in
-  `desk-sheet-gather.mjs`). The card and the checked rows share a green
-  rule; under Site 2.0 the restyle's card shadow outweighs the rows' rule,
-  so `v2/search.css` restates it (E163). **The chapters by topic are checked the same way** (E163; BVJ,
+  words are in `desk-sheet-gather.mjs`). The card and the checked rows share a green
+  rule (E163). **The chapters by topic are checked the same way** (E163; BVJ,
   2026-11-18: “It should match the keyword results behavior”): a box on
   each chapter and the same head row, words and disabled button, with
   “chapter” for “verse” (each word helper takes the noun); each checked
@@ -963,12 +1390,12 @@ M5, M9, S8 and "Order of work", 3k). Four things to know:
   `ticked` in `search-sheet.js`), and a new group that can go on a sheet
   joins `KINDS` rather than getting a row of its own: its rows, its link,
   its key, its noun, and its sheet's `title`, and `whole` if each result
-  goes as a chapter; it joins the Search pane's `PICKS` too (rule 18,
+  goes as a chapter; it joins the Search tab's `PICKS` too (rule 18,
   E166). search.js announces no results when it clears the page,
   so no head row outlives its search. What it made opens where the search
-  was: "Open the sheet" is `/sheets/?id=<id>`, and "open it in the Study Desk" beside
-  it is `/desk/?sheet=<id>`, which desk-page.js shows in a Sheets pane
-  (`showSheet` in `desk-layout.mjs`) and strips from the address (S12).
+  was: the line's "Open sheet" is the sheet's place in Study,
+  `/study/?sheet=<id>` (`sheetHref`, `sheet-link.js`), in that tab ("The
+  ways in").
 - **Sharing** (S8) is `src/lib/desk-sheet-share.mjs` (pure, tested;
   format in STUDY-DESK-FORMAT.md, "Sharing a sheet"): the sheet, less
   its ids and comparison copies (and, for a participant share, its
@@ -978,24 +1405,25 @@ M5, M9, S8 and "Order of work", 3k). Four things to know:
   the last line of a `.lit-sheet.md` file (`fragmentInFile`). The dialog's note says
   the link is long because the sheet is in it (E58; the "Link copied"
   status no longer repeats it, E122). A short link would need a hosted store, M14, deferred to
-  signed-in readers. **The participant's version is the default** (BVJ,
+  signed-in readers. **The participant's copy is the default** (BVJ,
   2026-11-10, Audit 8 decision 5): the Share dialog opens on it, with
-  "The leader's version" second (`SHARE_SCOPE_NAMES`), and on a phone "Share…" on a
-  leader link forwards the participant's version (made by `shareLink`, never
-  by hand, and without the key) unless the reader picks the leader's version, which forwards the link as it
+  "Leader's copy" second (`SHARE_SCOPE_NAMES`, the copies' own names), and on a phone "Share…" on a
+  leader link forwards the participant's copy (made by `shareLink`, never
+  by hand, and without the key) unless the reader picks the leader's copy, which forwards the link as it
   came; a participant link is forwarded as it came, key or no key, with no choice.
   **The dialog says what a link shows and promises nothing it can't keep**
   (E122; BVJ, 2026-11-12): a blank is its words, so every share carries them,
   and nothing can hold the LIT's own words back. So: (1) under the
-  participant's version sits **"Include the answer key"**, which **always
+  participant's copy sits **"Include the answer key"**, which **always
   starts unchecked and never inherits the page's "Add answer key"**, and
   there is no opening question; it and its note show only when the
-  participant's version has a blank. (2) Checked, the share carries
+  participant's copy has a blank. (2) Checked, the share carries
   `answerKey: true` (`sharedSheet`, a participant share only), **a display
   instruction and never data**: `openShare` hands it back beside `scope`,
-  the shared view draws the key as the copy's last page (`drawSheet`'s
-  `sharedKey`), on a phone too, and it prints with it. No sheet record holds
-  it, so "Import into my notebook" drops it. (3) **No lock after
+  and Study's shared place (the row's `showing()`, "What the paper prints
+  around the parts") and a phone's viewer (`drawShared`'s `sharedKey`)
+  draw the key as the last page, which prints with it. No sheet record holds
+  it, so "Import into my Notebook" drops it. (3) **No lock after
   importing**: the imported sheet is the reader's own and its "Add answer
   key" works; the no-key state says so once. Don't add a "key withheld"
   field. (4) A tinted **"Sends: …"** line (`shareSends`, a polite live
@@ -1007,10 +1435,11 @@ M5, M9, S8 and "Order of work", 3k). Four things to know:
   recipient often reads on a phone, where a link opens and a file can't,
   and the dialog's QR code is the link. A link over 4,000 characters adds
   a note that a file is safer; the primary never swaps by length. The Share dialog's button for that
-  file is "Export a sheet file (.md)" and the Sheets page's is
-  "Import a sheet file" (`EXPORT_LABEL`, `IMPORT_LABEL` in
-  `sheet-page.js`; BVJ, 2026-11-06; "a Study Desk file" until Audit 8
-  decision 9, 2026-11-10), so "Save as" names only a document;
+  file is "Export sheet file (.md)" (`EXPORT_LABEL`, `sheet-share-dialog.js`)
+  and Study's command that opens one "Import sheet file" (`IMPORT_LABEL`,
+  `sheet-file.js`; "The sheet's row"; BVJ, 2026-11-06; "a Study Desk file"
+  until Audit 8 decision 9, 2026-11-10), so "Save as" names only a document;
+  the file's own words send its reader to `/study/?sheets` for it;
   the reader-facing name of a `.lit-sheet.md` file is "a sheet file
   (.md)" wherever it is mentioned. The notebook's own copy in that format
   stays "Markdown" beside its two JSON formats: the two files share an
@@ -1025,38 +1454,87 @@ M5, M9, S8 and "Order of work", 3k). Four things to know:
   navigation fires `popstate` first (BA78). The navigation timing
   entry's `name` still holds the original address, and the beacon didn't
   send it when checked (2026-10-20); recheck if the beacon starts sending
-  timing names. Keep `SHARE_PREFIX` and the inline
-  script in step.
+  timing names. Where Study runs the head script forwards
+  first ("The ways in"): it moves the fragment into the same entry, gives
+  the entry `/study/?shared`, and reloads it, so Study reads the sheet from
+  `history.state` and its address never holds it. Keep `SHARE_PREFIX`, the
+  inline script, and the head script's `#share1.` test in step.
+- **Where Study runs a shared sheet is a place of Study's**
+  (`/study/?shared`; Phase 11d, SH-42, SH-37; `shared-sheet.js`, which
+  `place-pane.js` makes): the sheet read from the history entry
+  (`openShare`) and shown in the editor's shared mode (`showShared`), its
+  page as it prints, read only and never written. It prompts nobody to type
+  (Checkpoint B): no placeholder, and an empty key terms box says only that
+  it doesn't print (`NO_TERMS_READ`, `sheet-lit.js`), as a newer format's
+  sheet does. A participant share shows that copy alone; "Shared with you." stands above the page where a
+  template's description would (the app's words, E86); there is no License
+  card, since the commercial check is the sharer's. The row's one filled
+  button is "Import into my Notebook," where Share… and Present stand (no
+  Present, SH6-11), and More has no Add answer key (the key is the sharer's
+  choice, E122) and no Text size (the sheet's). Import saves a copy
+  (`copyOfShared`) and opens the copy's own place **in the same history
+  entry** (`onImported` in `desk-page.js`, by `replaceState`), so Back never
+  offers the import again; a failed save says so and gives the button back,
+  and with no notebook the button is unavailable and says why. The place
+  keeps nothing: a saved layout never opens on it (`checkState`), and
+  `/study/?shared` with no sheet in its entry says to open the link again.
+  The line reads "Study / Shared sheet / Echo study."
+  `test/desk-study-shared-dom.test.js` boots it and
+  `test/desk-shared-sheet-dom.test.js` drives the place alone.
 - **Where the desk doesn't run**, `src/scripts/sheet-share-gate.js`
   (loaded by /sheets/ for everyone, small) handles a shared link. **On a
   phone or tablet it shows the sheet** (NB6-8): a dynamic import of
   `sheet-page.js`'s `showSharedOnPhone`, the one way desk code reaches a
   phone, with no notebook opened and nothing that saves (Present with
-  taps and no presenter view, Print, Share…); a test holds the gate.
-  **It loads only `desk-sheet-view.css`, never `desk.css` or `boot.js`**
-  (Audit 8, LG8-10; the other stages' stylesheets are
-  `src/scripts/desk/CLAUDE.md`, "Launching"): the highlight tints, a sheet's formatted text
-  (`.desk-rich` and its colors) and the sheets' buttons
-  (`.desk-sheet__btn`), added by `showSharedOnPhone` through
-  `sheet-view-style.js` and by `boot.js` ahead of `desk.css`. So
-  `sheet-page.js` never imports `boot.js` statically: it reads the desk's
-  context from `desk-ctx.js`, and a computer's sheet page loads `boot.js` by
-  `import()` at the start of `start()`. A rule a phone's shared sheet needs
-  goes in `desk-sheet-view.css`; `test/desk-sheet-view-styles.test.js` holds
-  it. **Its browser floor is Safari 16.4 (iOS 16.4)** (BVJ, 2026-11-10,
-  Audit 8 LG8-9; `src/scripts/desk/CLAUDE.md`, "Launching", item 9): the first with a
-  regular expression lookbehind (the reference linker's) and
-  `CompressionStream`. `sheet-share-gate.js` asks `viewerSupported()` before
-  it imports the viewer, and below the floor says the browser is too old,
-  never to check the connection. On a
-  computer without the preview, a link turns it on (`?desk=on#share1.…`).
-  A shared sheet shows read only until "Import into my notebook", which saves
-  it as a new sheet (`copyOfShared`) and turns the page into that
-  sheet's own address. No storage key is added.
-  **Both viewers take Featherboa's look with the rest of the site**
-  (BVJ, 2026-11-27; `SITE-FEATHERBOA.md`, "Shared sheets"), so when it
-  is built, the phone's rules go in `desk-sheet-view.css` too, within
-  its Safari 16.4 floor; until it is built, this holds.
+  taps and no presenter view, Print…, Share…); a test holds the gate.
+  **It is drawn as Study draws a sheet in a narrow pane** (Featherboa's
+  Phase 11f; SH-43 to SH-45; `SITE-FEATHERBOA.md`, "Shared sheets"):
+  "Shared with you." in the look of Study's notice, then the bar, which
+  on a leader link holds "What to share," the kit's outlined row of choices
+  (`scopeChoices`, the participant's copy first, as above), and Present,
+  Print…, and Share… in one row, plain, plain, and filled (Share…, BVJ's
+  layout A; queue Q371). Under it the copy tabs, the kit's, as Study's
+  copies bar (`copyTabs`; one tab on a participant link), whose panel is
+  the paper (queue Q372), and the paper on a tinted desk that runs to the
+  screen's edges, at the margins and edge of Study's reflowed page, the
+  answer key's line quiet above it. Where the viewer can't load, the
+  gate's "Copy link" is the kit's filled button.
+  **A reader's own sheet, opened by an app, comes marked** (BVJ,
+  2026-12-02; `STUDY-DESK-FOR-THE-APPS.md`, 2026-12-01):
+  `/sheets/?own#share1.<data>`. The gate alone reads the mark and hands the
+  viewer `own`, whose line is then only "To change this sheet, open Study
+  on a computer." The mark is the address's, never the share's: no link
+  the gate or the viewer makes keeps it, and a computer's forward drops it.
+  `test/desk-sheet-phone-viewer-dom.test.js` drives it. **Its own rules
+  are the page's**, in `pages/sheets-page.css` under `.sheets-page--phone`
+  (every visitor to /sheets loads it), and **what it borrows from Study is
+  `desk-sheet-view.css`'s**, the one of Study's stylesheets it loads, never
+  `desk.css` or `boot.js` (Audit 8, LG8-10; the other stages' stylesheets
+  are `src/scripts/desk/CLAUDE.md`, "Loading in two stages, and the
+  tests"): the highlight tints, a
+  sheet's formatted text (`.desk-rich`, its colors, and its named font),
+  added by `showSharedOnPhone` through `sheet-view-style.js` and by
+  `boot.js` ahead of `desk.css`. So `sheet-page.js` never imports
+  `boot.js` statically: it reads the desk's context from `desk-ctx.js`,
+  and the presenter view's window loads `boot.js` by `import()` in
+  `start()`, for the styles its previews of the room's screens are drawn
+  with. `test/desk-sheet-view-styles.test.js` draws the viewer and
+  fails a class it draws that only Study's stylesheets style (SH-46).
+  **Its browser floor is Safari 16.4 (iOS 16.4)** (BVJ, 2026-11-10, Audit
+  8 LG8-9; `src/scripts/desk/CLAUDE.md`, "The opening," its browser
+  floor): the first
+  with a regular expression lookbehind (the reference linker's) and
+  `CompressionStream`. `sheet-share-gate.js` asks `viewerSupported()`
+  before it imports the viewer, and below the floor says the browser is
+  too old, never to check the connection. **Nothing it draws with may be
+  newer where Safari 16.4 would drop it**, in its stylesheets (the site's,
+  the page's, and `desk-sheet-view.css`) or its code: what only fails to
+  animate there is allowed, and Vite builds the code's syntax for 16.4,
+  save a regular expression's v flag
+  (`test/desk-audit8-j-viewer-floor.test.js`; SH-47). A computer whose
+  storage refused the stamp gets the viewer too: the preview's link that
+  turned Study on (`?desk=on#share1.…`) went when Study opened
+  (Featherboa's Phase 14). No storage key is added.
 
 ## Rule 22: a sheet checked before printing
 
@@ -1077,10 +1555,13 @@ S2, N9 and "Order of work", 2b). N9, printing with room to write, is
   time the pane reads it, through `change(…, { quiet: true })`, which
   commits with `record: false` so Ctrl+Z never undoes it into a loop.
   Keep is an ordinary, undoable change.
-- **The sheet page only reports**: `drawCheck` above the paper
-  (`.sheets-page__check`, hidden in print), and Keep is on /desk. Both
-  notices draw the diff with `desk/diff-view.js`, shared with the
-  change notice; change one and both move.
+- **The passage's card says so, and Keep is there** (`wordingNotice` in
+  `sheet-lit.js`): what moved, drawn by `desk/diff-view.js`'s
+  `diffParagraph`, shared with the change notice (change one and both
+  move); the release note that says why, when there is one
+  (`releaseNoteFor`); and "Keep the new wording" (`freshCopy`), absent
+  where the sheet is read only. /sheets' report above its paper
+  (`drawCheck`) went with its versions view in Featherboa's Phase 13.
 
 ## Rule 23: a sheet takes notes from the notebook
 
@@ -1093,7 +1574,11 @@ on a footnote were removed, E79), is in `src/scripts/desk/CLAUDE.md`.
   newest first, on a sheet with none) and turns the chosen ones into
   parts (a question note a `question`, any other note or a pinned
   footnote a `text`, a highlight a `passage`); nothing links a part
-  back to its record. The Sheets pane's "+ From my notes…" is the
+  back to its record. **A note's text opens “From my notes · Luke 3:8”**
+  in bold (Phase 11e, ST-47; `noteHtml`), a question's and a pinned
+  footnote's with the reference alone; a note put on before ST-47, headed
+  by its reference alone, is still found on the sheet (`noteForms`,
+  `textOnSheet`), so it is never offered or added twice. The Sheets pane's "From my notes…" is the
   chooser (`openFromNotes`), adding the checked ones in one change
   (E62; BVJ, 2026-11-08). Items already on the sheet can't be checked, and
   the Add handler drops them again over the saved sheet (`notAlreadyOn`,

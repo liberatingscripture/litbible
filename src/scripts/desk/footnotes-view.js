@@ -1,7 +1,8 @@
 // src/scripts/desk/footnotes-view.js
 //
 // The Footnotes pane's body on /desk (STUDY-DESK.md, D9; X11, "Footnotes in
-// the margin": a footnotes pane following the LIT pane; "Order of work", 3e).
+// the margin": a footnotes pane following the LIT pane; "Order of work", 3e),
+// and the Notebook panel's Footnotes tab beside a chapter (tab-footnotes.js).
 // The chapter's footnotes in the page's order, each with its letter, the verse
 // it hangs on and its note, copied from the built Chapter View page so it reads
 // exactly as it does there, links included (a footnote's scripture references
@@ -10,15 +11,18 @@
 //
 // Nothing here adds to the scripture. With a notebook (3g) each note carries
 // the Pin button it has in This verse and in Chapter View's Footnotes list
-// (pins.js), under the note, then the flag a rewritten pinned note gets;
-// pins.js draws the flags, since it already follows the notebook.
+// (pins.js), at the right end of the letter's line (BVJ, 2026-12-03; Q463),
+// and under the note the flag a rewritten pinned note gets; pins.js draws the
+// flags, since it already follows the notebook.
 // The list scrolls inside the pane (its nearest scrolling ancestor), never the
 // page.
 //
 // createFootnotesView({ idSuffix, onVerse, store, showPassage }) → { el, show(source, verse) },
-// where source is what loadChapterPage resolves to (chapter-page.js).
+// where source is what loadChapterPage resolves to (chapter-page.js), or the
+// page's own chapter as page.js's chapterFootnotes reads it.
 
 import { passageLabel } from "../../lib/desk-passage.mjs";
+import { footnoteItem } from "../footnote-item.js";
 import { routeFootnoteLinks } from "./footnote-links.js";
 import { pinButton, refreshPins } from "./pins.js";
 import { scroller } from "./dom.js";
@@ -57,34 +61,16 @@ export function createFootnotesView({ idSuffix = "", onVerse = null, store = nul
     } else {
       const list = document.createElement("ol");
       list.className = "desk-fns__list";
-      for (const { id, label: letter, verse } of source.footnotes) {
-        const li = document.createElement("li");
-        li.className = "desk-fns__item";
-        const letterEl = document.createElement("span");
-        letterEl.className = "desk-fns__label";
-        letterEl.textContent = letter;
-        li.append(letterEl);
-        if (verse && onVerse) {
-          const go = document.createElement("button");
-          go.type = "button";
-          go.className = "desk-fns__verse";
-          go.textContent = `Verse ${verse}`;
-          go.setAttribute("aria-label", `Go to ${label}:${verse}`);
-          go.addEventListener("click", () => onVerse(verse));
-          li.append(go);
-        }
-        const body = source.footnoteBody(id);
-        if (body) {
-          const clone = body.cloneNode(true);
-          clone.querySelector(".footnote-backlink")?.remove();
-          clone.removeAttribute("id");
-          for (const withId of clone.querySelectorAll("[id]")) withId.removeAttribute("id");
-          clone.className = "desk-fns__body";
-          routeFootnoteLinks(clone, showPassage);
-          li.append(clone);
-        }
-        // Pin, as under the note in the Footnotes list.
-        const pin = store ? pinButton(id, letter, { bookKey: source.bookKey, chapter: source.chapter }) : null;
+      for (const { id, pinId, label: letter, verse } of source.footnotes) {
+        // Drawn as the Go deeper sheet draws a note (footnote-item.js); its
+        // `data-fn` is the note's id on the page, so a pin's link can find
+        // it here (tab-footnotes.js).
+        const { li, body } = footnoteItem({ id, letter, verse, body: source.footnoteBody(id), label, onVerse, cls: "desk-fns" });
+        if (body) routeFootnoteLinks(body, showPassage);
+        // Pin, on the letter's line (desk.css places it). A pin names the note
+        // by its id on its chapter's own page (`pinId`), which a chapter the
+        // reading page reads on into carries with a prefix.
+        const pin = store ? pinButton(pinId ?? id, letter, { bookKey: source.bookKey, chapter: source.chapter }) : null;
         if (pin) li.append(pin);
         list.append(li);
         items.push({ li, verse });

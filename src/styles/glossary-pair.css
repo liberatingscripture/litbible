@@ -1,0 +1,126 @@
+/* The word pair and its Greek line (GL-11 to GL-18), drawn once for both pages
+   that show one: /glossary's entry head and Home's three pairs (FR-11). The
+   pair is the headline, so it takes its size from the heading it sits in
+   (.entry-title there, .home-pair__title on Home). Imported by
+   GlossaryPair.astro and GlossaryGreek.astro, so a page that draws one
+   loads this. Spacing is the scale alone. */
+
+/* The pair is the headline (GL-11 to GL-17): "Traditionally" and the
+   traditional word, lighter and gray (the second ink, 4.5:1), beside "In the
+   LIT" and the LIT word at full weight. No arrow and no strike-through. */
+.pair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  column-gap: var(--space-7);
+  row-gap: var(--space-3);
+}
+
+.pair__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.pair__label {
+  font-family: var(--font-control);
+  font-size: calc(var(--size-small-label) * var(--reading-scale, 1));
+  font-weight: 500;
+  line-height: var(--leading-small-label);
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--color-text-2);
+}
+
+.pair__word {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.pair__side--traditional .pair__word,
+.pair__side--traditional .pair__word strong {
+  font-weight: 400;
+  color: var(--color-text-2);
+}
+
+.pair__side--lit .pair__word {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+/* The slash between a LIT word's options keeps its place on a computer. The
+   screen-reader-silent spaces beside it are the indexer's. */
+.lit-sep {
+  padding-inline: var(--space-1);
+  font-weight: 400;
+  color: var(--color-text-3);
+}
+
+.pf-slash-space {
+  display: none;
+}
+
+.lit-part {
+  white-space: nowrap;
+}
+
+/* The note, under the word (GL-16): small, in the second ink, never bold. */
+.pair__note {
+  font-family: var(--font-text);
+  font-size: calc(var(--size-margin) * var(--reading-scale, 1));
+  font-weight: 400;
+  font-style: italic;
+  line-height: var(--leading-margin);
+  color: var(--color-text-2);
+}
+
+/* The Greek (GL-18): "πίστις pistis". The Greek in the reading face's Greek,
+   the transliteration in the reading face's italic, as a footnote sets it.
+   Fraunces's italic is for a page's one flourish ("The dares," viii), and
+   the glossary has none. */
+.entry-greek {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-2);
+}
+
+.entry-greek__word {
+  font-family: var(--font-text);
+  font-size: calc(var(--size-subhead) * var(--reading-scale, 1));
+  color: var(--color-text);
+}
+
+.entry-greek__translit {
+  font-family: var(--font-text);
+  font-style: italic;
+}
+
+/* ---------- A phone ----------
+   Each word of the LIT's pair on its own line, the slash becoming the break
+   between them; the pair stacks. */
+
+@media (max-width: 780px) {
+  .pair {
+    flex-direction: column;
+    row-gap: var(--space-3);
+  }
+
+  .pair__side--lit .pair__word {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .pair__side--lit .lit-sep {
+    display: none;
+  }
+
+  .lit-part {
+    white-space: normal;
+  }
+}

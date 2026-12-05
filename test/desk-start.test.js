@@ -1,33 +1,56 @@
+// The Notebook's start, retired with the Read page's three panes (BVJ,
+// 2026-11-29; src/lib/desk-start.mjs): the Notebook is always open on a
+// chapter's page, so nothing reads or writes the keys the start kept, and
+// the desk removes them as it starts (desk/note-settings.js).
+
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { startChoice, startState } from "../src/lib/desk-start.mjs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
+import * as start from "../src/lib/desk-start.mjs";
 
-const from = (stored) => (key) => (key in stored ? stored[key] : null);
+const { MIN_KEY, OPEN_KEY, RETIRED_START_KEYS, START_KEY, forgetStart } = start;
 
-test("with nothing stored the notebook starts open and minimized", () => {
-  assert.deepEqual(startState(from({})), { open: true, minimized: true });
+test("the retired keys are the three the start kept, named as /privacy names them", () => {
+  assert.deepEqual(RETIRED_START_KEYS, ["lit-desk-start", "lit-desk-panel", "lit-desk-min"]);
+  assert.deepEqual([START_KEY, OPEN_KEY, MIN_KEY], RETIRED_START_KEYS);
+  // No rule is left to read them by.
+  assert.deepEqual(Object.keys(start).sort(), ["MIN_KEY", "OPEN_KEY", "RETIRED_START_KEYS", "START_KEY", "forgetStart"]);
 });
 
-test("as the reader left it: closed, or restored", () => {
-  assert.deepEqual(startState(from({ "lit-desk-panel": "closed" })).open, false);
-  assert.deepEqual(startState(from({ "lit-desk-min": "0" })), { open: true, minimized: false });
+test("forgetStart removes each key, and a storage that refuses is left as it is", () => {
+  const stored = new Map([["lit-desk-start", "closed"], ["lit-desk-panel", "closed"], ["lit-desk-min", "0"], ["lit-desk-tab", "notes"]]);
+  forgetStart((k) => stored.delete(k));
+  assert.deepEqual([...stored.keys()], ["lit-desk-tab"], "the Notebook's tab is still the reader's");
+  let asked = 0;
+  forgetStart(() => {
+    asked += 1;
+    throw new Error("refused");
+  });
+  assert.equal(asked, 3, "a refusal of one key doesn't stop the others");
 });
 
-test("a chosen start wins over what the reader did last", () => {
-  const left = { "lit-desk-panel": "closed", "lit-desk-min": "0" };
-  assert.deepEqual(startState(from({ ...left, "lit-desk-start": "min" })), { open: true, minimized: true });
-  assert.deepEqual(startState(from({ ...left, "lit-desk-start": "open" })), { open: true, minimized: false });
-  assert.equal(startState(from({ "lit-desk-start": "closed" })).open, false);
-});
-
-test("an unknown choice reads as the default", () => {
-  assert.equal(startChoice(from({ "lit-desk-start": "sideways" })), "left");
-  assert.equal(startChoice(from({})), "left");
-});
-
-test("Show the Notebook off starts it closed whatever else is chosen", () => {
-  for (const start of ["min", "open", "left"]) {
-    assert.deepEqual(startState(from({ "lit-desk-show": "off", "lit-desk-start": start })), { open: false, minimized: true });
+// Every file in src/ that names a key by its words, so a new reader of the
+// start can't come back unseen. Removing a key is allowed (note-settings.js
+// removes the three once); the pre-paint script's ?desk=off, which removed
+// lit-desk-panel too, went with the preview switch (Featherboa's Phase 14).
+const SRC = new URL("../src", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
+function sources(dir, out = []) {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) sources(p, out);
+    else if (/\.(js|mjs|astro|ts)$/.test(name)) out.push(p);
   }
-  assert.equal(startState(from({ "lit-desk-show": "on" })).open, true);
+  return out;
+}
+
+test("nothing in the site reads or writes the start's keys; only removing them is left", () => {
+  const keys = /\b(?:getItem|setItem)\(\s*(?:["'`]lit-desk-(?:start|panel|min)["'`]|START_KEY|OPEN_KEY|MIN_KEY)\b/;
+  const imports = /import\s*\{[^}]*\b(?:START_KEY|OPEN_KEY|MIN_KEY)\b[^}]*\}\s*from\s*["'][^"']*desk-start\.mjs["']/;
+  const found = [];
+  for (const file of sources(SRC)) {
+    const text = readFileSync(file, "utf8");
+    if (keys.test(text) || imports.test(text)) found.push(file.replaceAll("\\", "/").replace(/^.*\/src\//, "src/"));
+  }
+  assert.deepEqual(found, []);
 });

@@ -106,11 +106,11 @@ test("Back with nothing kept does nothing", () => {
 });
 
 test("the Search pane's note line names the way back when given it, and only for a move", () => {
-  assert.equal(passageMoveMessage("moved", "Romans 8:1"), "The LIT pane moved to Romans 8:1.");
+  assert.equal(passageMoveMessage("moved", "Romans 8:1"), "The LIT tab moved to Romans 8:1.");
   assert.equal(
     passageMoveMessage("moved", "Romans 8:1", "John 3:16"),
-    "The LIT pane moved to Romans 8:1. To go back to John 3:16, press ← on its bar.",
+    "The LIT tab moved to Romans 8:1. To go back to John 3:16, press ← on its bar.",
   );
-  assert.equal(passageMoveMessage("opened", "Romans 8:1", "John 3:16"), "A LIT pane opened at Romans 8:1.");
+  assert.equal(passageMoveMessage("opened", "Romans 8:1", "John 3:16"), "A LIT tab opened at Romans 8:1.");
   assert.equal(passageMoveMessage("placed", "Romans 8:1", "John 3:16"), "");
 });

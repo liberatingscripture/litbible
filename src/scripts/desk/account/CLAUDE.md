@@ -24,7 +24,7 @@ being read** (BVJ, 2026-11-25), by the sync's own code:
 the first-time choice (step 4j). Sign in with Apple and with Google are built
 and off (rule 19). **The choices Claude made while building are BVJ's
 now** (2026-11-25, “yes” to each of the eight listed under step 4h): the
-header's tiles, its “Sign out,” and “Account” in the phone menu (rule
+header's tiles, its “Sign out,” and “Account” in the menu sheet (rule
 17), a heading not drawn twice (rule 18), no announcement here
 (“Routes”), “approved from this browser,” the one press of rule 20,
 and rule 21's three seconds. **The Turnstile check is on in the
@@ -40,11 +40,11 @@ choices in the notices that were still Claude's
 (`src/scripts/desk/sync/CLAUDE.md`, rule 11). **A spare key by default
 changes setup, sign-in, and the account's home** (BVJ, 2026-11-26, BDR's
 level 2; `STUDY-DESK.md`, "Order of work," 4, step SK4): the default setup
-with no recovery code, "End-to-end encryption" on and off on the home, and
-Apple and Google first on the sign-in page with "Sign in with a passkey"
-kept as a quieter third. Not built; a Fable session builds it, to the
-spec's draft 3 (2026-11-29; its "The spare key, and 'End-to-end
-encryption'" and "Still open," 94 to 110).
+with no recovery code, and "End-to-end encryption" on and off on the home.
+Not built; a Fable session builds it, to the spec's draft 3 (2026-11-29;
+its "The spare key, and 'End-to-end encryption'" and "Still open," 94 to
+110). Its sign-in page is built (Featherboa's Phase 13, AC-06): Apple and
+Google first, "Sign in with a passkey" a quieter third (rule 18).
 
 ## Routes
 
@@ -76,6 +76,10 @@ without the switch. The announcement popover stays off all three
 - `src/lib/desk-account-words.mjs`: **every word the pages say**, the
   switch's key and values, what a device is first called (`deviceName`),
   and the sentence for each failure (`failureWords`). It imports nothing.
+  Its labels drop the article after their verb (Featherboa's CT-05), but
+  for four that `/privacy`, the encryption spec, or the apps' file quote
+  (`ALLOWED_TEXTS` in `test/featherboa-labels.test.js`), whose words
+  step SK5 settles.
   `test/desk-account-words.test.js` holds every sentence to the site's
   conventions, so a new sentence goes in `WORDS` or a function there,
   never in a page.
@@ -174,24 +178,28 @@ without the switch. The announcement popover stays off all three
     item), the one-line notes on the two pages, `data-account-opened` on
     `/delete-account/` and its rule in `account.css`, the header's rule
     (`html[data-desk][data-account="open"] .site-header__account` in
-    `global.css`), whether `/account/` stays noindex, and the production
+    `header.css`), whether `/account/` stays noindex, and the production
     service's origin in `SERVICES`. **Step 4j's words go with it**
     (2026-11-25): `/privacy`'s “Accounts are not open yet.” paragraph
     under “Accounts and sync” and its “Until accounts open…” sentence,
     `/terms/`' “Accounts are not open yet;” in “Accounts,” the help page's
     “(being tested, and not open to everyone yet)” in three places and
-    “Accounts are being tested…” opening “An account,” the first-time
-    card's closed form (`CARD_WORDS.closed`, which says an account “is
-    coming”), and both pages' effective dates. **The card's open form
-    reads the same stamp** (`accountsOpen()` in `first-use.js`), so
-    whatever replaces the switch must still stamp `data-account="open"`
-    for every reader, or that function must change with it.
+    “Accounts are being tested…” opening “An account,” and both pages'
+    effective dates. **Study's empty state reads the same stamp** (its
+    foot to /account/, AC-04: `accountsOpen()` in `first-use.js`), as do
+    the Back up window's account line (`export-import.js`) and All
+    settings' Account section (`desk/settings-page.js`), so whatever
+    replaces the switch must still stamp `data-account="open"` for every
+    reader, or that function must change with it.
 12. **Split by the key, and a phone gets the basics** (BVJ, the same day).
     `page.js` runs on every device and holds no key. `notebook.js` loads
     only with `data-desk="on"`. So a phone or tablet can sign in, see or
     cancel a request, delete the account, and sign out, and is offered
     nothing that touches a key; the page says where the notebook can be
-    opened. It never opens the notebook's database there.
+    opened, in Study's sentence for a phone or tablet (`phoneHasNotebook`,
+    `phoneNoNotebook`; `SMALL_SCREEN_LINE` in `src/lib/app-platform.mjs`;
+    `SITE-FEATHERBOA.md`, "Small screens," SM-09). It never opens the
+    notebook's database there.
 13. **What the page keeps is in `lit-desk-sync`, and `/privacy` says each**:
     `account` (a sign-in that isn't the sync's yet: mid-setup, or a phone
     that may come back to cancel), with `setup` inside it while a setup's
@@ -220,65 +228,71 @@ without the switch. The announcement popover stays off all three
     back to the same where the service answers `own_device` (COH9-1).
     “Stop syncing” sends `DELETE /session` first and stops whatever that
     answers (SY9b-2), so no session is left behind on the service.
-15. **`replace: true` has one way to be said**: “Join the new notebook,” on
+15. **`replace: true` has one way to be said**: “Join the new Notebook,” on
     a stop of `otherNotebook`. Nothing else sets `S.replace`, and it is
     cleared when a link is made or the reader leaves. The old browser's
     notebook is untouched until then and goes into the new one after.
 16. **“Reconnect” keeps its word and opens this page** (BVJ, the same day;
     `src/scripts/desk/sync/CLAUDE.md`, “What the account pages supply”).
     The home's first block names the real step for the stop: “Sign in
-    again,” “Join again,” or “Join the new notebook,” each beside “Stop
+    again,” “Join again,” or “Join the new Notebook,” each beside “Stop
     syncing in this browser.” While a stop stands, nothing that needs the
     key is offered.
 17. **The header's entry** (BVJ, 2026-11-24): “Sign in” at the end of the
     header's tools, only with the Study Desk on, on a computer, with
-    accounts open; once the browser is linked, a small account button whose
+    accounts open (AC-23); once the browser is linked, “Account ▾,” whose
     menu holds the sync's status (the status line's own slot), “Account and
-    devices,” and “Sign out.” “Study Desk ▾” is unchanged. Under 760px it
-    is “Account” in the phone menu's Study group. Five things to keep:
+    devices,” and “Sign out.” “Study ▾” is unchanged. Below the full
+    header's width (700px), with accounts open, it is an “Account” row at
+    the foot of the menu sheet (`MenuSheet.astro`, `header.css`), on /study
+    too since Phase 9c put Study under the site's header.
+    Five things to keep:
     - **It reads only the link** (`peekLink`), so it brings no encryption
       and starts no sync, and `test/desk-sync-gate.test.js` holds its two
       imports. A reader signed in but not yet linked still sees “Sign in.”
-    - **It is in the markup twice** (`SiteHeader.astro`: the nav's tools
-      and the actions), as the search button is, and hidden by one rule in
-      `global.css`. Until its state is known it keeps its room and shows
-      nothing, so the row never moves.
+    - **It is in the markup once**, at the end of the header's tools
+      (`SiteHeader.astro`), and shown by one rule in `header.css` from
+      the full header's width. Until
+      its state is known it keeps its room and shows nothing, so the row
+      never moves.
     - **It is as wide as what it shows, and the room is right from the
       first paint** (E231; BVJ, 2026-11-25: the button keeping the words'
       width left a gap, and “the rest of the header scoots over to stay
-      next to it”). The button is narrower than “Sign in,” and which of
-      the two a browser gets is read after the page has painted. So
+      next to it”). The button and “Sign in” are not one width, and which
+      of the two a browser gets is read after the page has painted. So
       `header-entry.js` keeps a note of what it showed
       (`localStorage['lit-desk-account-last']`, "in" or absent; the note
       is Claude's choice of means), `Layout.astro`'s pre-paint script
-      stamps it as `data-account-last="in"`, and `global.css` holds the
+      stamps it as `data-account-last="in"`, and `header.css` holds the
       button's room where it says so and the words' otherwise. **The note
       is a hint: what shows always comes from the notebook.** Where the
       two differ (linked, or signed out, in another tab), the tools move
-      once, the note is put right, and `lit:header-tools` on `document`
-      has the title fitted again (`src/components/CLAUDE.md`, “The
-      header's title swap”); `desk-gate.js` sends the same when the
-      entry's script fails to load and the plain link shows. Two of the
-      four files can't import, so `test/desk-account-header.test.js`
-      holds the key, the stamp, and the event to one name each. Never fix
-      a width on the entry. The title-fit script counts the entry's room,
-      which costs the long title some widths: measured 5px apart
-      (2026-11-25, down to 1105px), `/` and a chapter show “LIT Bible” up
-      to 1215px with “Sign in” and up to 1180px with the button
-      (`/about/`: 1260 and 1225px).
+      once and the note is put right; where the entry's script fails to
+      load, `desk-gate.js` shows the plain link. The pre-paint script
+      can't import, so `test/desk-account-header.test.js` holds the key
+      and the stamp to one name each. Never fix a width on the entry.
     - **`start()` can be called again**, and the account page does: when
       it links the browser or stops syncing, and on a visit whose stamp
       wasn't there before paint, so `desk-gate.js` never drew the entry (a
       linked browser with the switch off).
-    - **Both buttons are tiles**, as the search and Aa buttons are, and
-      joined to `restyle.css`'s ordinary list (Claude's choice, which BVJ
-      kept, 2026-11-25: green text beside the green “Read” read as a
-      second primary).
+    - **Both are the kit's plain buttons**, as Aa is: “Sign in,” and
+      “Account” with the ▾ the places' menus have, since an icon alone is
+      only for the six that may stand alone (CT-19; `src/styles/CLAUDE.md`,
+      “The kit”). Its tooltip (`setTip`) repeats the word for now, and
+      `test/desk-sync-gate.test.js` lists `tip.js` among the module's
+      imports.
 18. **One screen at a time, and its heading takes focus** (`screens` in
     `ui.js`), except the page's first, which leaves focus alone: taking it
     on load scrolled `/delete-account/` to its box. A heading that repeats
     the page's own h1 is kept for a screen reader and not drawn. A button
-    is busy (`aria-disabled`), never `disabled`, while its step runs. A
+    is busy (`aria-disabled`), never `disabled`, while its step runs.
+    **Its look is the kit's** (Featherboa): the scripts give each button
+    `kit-btn` with `--filled`, `--tinted`, `--danger`, or `--plain` by
+    its kind (`KIT_KIND` in `ui.js`), and the field `kit-field`, beside
+    the old `account__` names, which stay as hooks; `account.css` says only
+    where each sits. **Signing in has no filled button** (AC-06, AC-07):
+    Apple and Google come first once on, then "Sign in with a passkey,"
+    tinted, and "Create an account," plain. A
     step that waited checks `ui.live()` before it draws. **An “Are you
     sure” is `confirmBox`, shown with `focusConfirm`** (Audit 9, AC9-1):
     focus goes to its question, never to the button that does it; the
@@ -338,7 +352,7 @@ without the switch. The announcement popover stays off all three
     is kept or syncs (two browsers on one computer hold two notebooks),
     **“this computer”** only for a saved file or the hardware (“a file on
     your computer,” a clock), and **“device”** only in “This device only”
-    and for the account's set (“your devices,” “Add a device,” a device
+    and for the account's set (“your devices,” “Adding a device,” a device
     card). A new sentence follows it.
 23. **An approval is said in full, and a link never asks it** (BVJ,
     2026-11-26, Audit 9 decision 5, SEC9-1). The question

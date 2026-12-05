@@ -1,45 +1,36 @@
 // src/lib/desk-start.mjs
 //
-// How the Notebook panel starts on each page (BVJ, 2026-10-13). By default it
-// starts open and minimized, and then as the reader left it: closing it is
-// remembered in lit-desk-panel ("closed"), restoring it in lit-desk-min ("0").
-// The reader can choose instead, on the notebook page, that every page opens
-// it minimized, open or closed (lit-desk-start), whatever they did last.
+// The Notebook's start, retired (BVJ, 2026-11-29). On a chapter's page the
+// Notebook is the right pane of the Read page's three panes, always open,
+// with no close or minimize (desk-margin.mjs), so there is no start to
+// choose or to remember. Until then it started open and minimized, then as
+// the reader left it (lit-desk-panel "closed", lit-desk-min "0"), or as All
+// settings fixed it (lit-desk-start: Open, Minimized, As I left it, or
+// Closed; BVJ, 2026-10-13). Nothing reads or writes those keys now:
+// desk/note-settings.js removes them as the desk starts (`forgetStart`), and
+// /privacy names them until BVJ rewords it (queue Q294 in
+// SITE-FEATHERBOA-BUILD.md). Where the window can't hold the panes the
+// Notebook floats and starts folded to its tab, and that is remembered
+// nowhere either.
 //
-// "Show the Notebook" off beats every start choice, without touching them.
-//
-// Layout.astro's pre-paint script repeats the `open` half, since it can't
-// import; test/desk-prepaint.test.js holds the two together.
+// The Display tray's "Show the Notebook" left the tray in Featherboa's
+// Phase 4 (DI-16), and note-settings.js removes its key, lit-desk-show, the
+// same way.
 
 export const START_KEY = "lit-desk-start";
 export const OPEN_KEY = "lit-desk-panel";
 export const MIN_KEY = "lit-desk-min";
-/** The Display tray's "Show the Notebook": "off" hides the panel and its tab on every page. */
-export const SHOW_KEY = "lit-desk-show";
 
-/** The reader's choices, in the order the notebook page lists them. */
-export const START_CHOICES = [
-  { value: "left", label: "As I left it" },
-  { value: "min", label: "Minimized" },
-  { value: "open", label: "Open" },
-  { value: "closed", label: "Closed" },
-];
-
-/** The stored choice, "left" (the default) for anything else. */
-export function startChoice(get) {
-  const v = get(START_KEY);
-  return v === "min" || v === "open" || v === "closed" ? v : "left";
-}
+/** The keys the retired start kept, which a reader's browser may still hold. */
+export const RETIRED_START_KEYS = [START_KEY, OPEN_KEY, MIN_KEY];
 
 /**
- * Whether the panel starts open, and minimized, on this page.
- * `get` reads localStorage (a key → string | null function).
+ * Remove the retired start's keys. `remove` is localStorage's removeItem (a
+ * key → void function); where storage refuses, the keys stay, harmlessly,
+ * since nothing reads them.
  */
-export function startState(get) {
-  if (get(SHOW_KEY) === "off") return { open: false, minimized: true };
-  const choice = startChoice(get);
-  if (choice === "closed") return { open: false, minimized: true };
-  if (choice === "min") return { open: true, minimized: true };
-  if (choice === "open") return { open: true, minimized: false };
-  return { open: get(OPEN_KEY) !== "closed", minimized: get(MIN_KEY) !== "0" };
+export function forgetStart(remove) {
+  for (const key of RETIRED_START_KEYS) {
+    try { remove(key); } catch (_) {}
+  }
 }

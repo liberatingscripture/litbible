@@ -1,7 +1,8 @@
-// A collection onto a sheet, driven in a browser DOM (D13, step 7): the
-// collection page's "Add to sheet…" and its window's "New sheet" row (there is
+// A collection onto a sheet, driven in a browser DOM through Study's Collections
+// pane (D13, step 7; the /collections page went in Featherboa's Phase 11e): the
+// pane's "Add to sheet…" and its window's "New sheet" row (there is
 // no "Make a sheet" button, decision 36), and the Collection
-// choice in the Sheets pane's "+ From my notes…". The converter's own rules are
+// choice in the Sheets pane's "From my notes…". The converter's own rules are
 // test/desk-collection-sheet.test.js; these are the wiring: the buttons, the
 // one change that writes, the undo bar's words and its "Open the sheet" link,
 // the pick window's list, and nothing written when nothing makes a part.
@@ -25,9 +26,10 @@ globalThis.BroadcastChannel = class extends RealChannel {
   }
 };
 
-const { mountCollectionsPage } = await import("../src/scripts/desk/collections/collection-page.js");
+const { createCollectionPane } = await import("../src/scripts/desk/collections/collection-pane.js");
 const { openFromNotes } = await import("../src/scripts/desk/sheets/add-forms.js");
 const { openStore } = await import("../src/scripts/desk/store.js");
+const { initUndo } = await import("../src/scripts/desk/undo-bar.js");
 
 const ctx = () => ({ client: "web/test", contentVersion: "v1" });
 const opCtx = () => ({ now: new Date().toISOString(), ...ctx() });
@@ -41,21 +43,35 @@ async function until(fn, ms = 3000, what = "the condition") {
 }
 
 const store = await openStore({ ctx });
+initUndo();
 const byKind = async (kind) => (await store.all()).filter((r) => r.kind === kind && !r.deleted);
 
+const live = [];
 async function clearAll() {
+  for (const p of live.splice(0)) p.destroy();
   for (const r of await store.all()) await store.remove(r.id).catch(() => {});
 }
 
 const byText = (root, sel, text) => [...root.querySelectorAll(sel)].find((el) => el.textContent.trim() === text);
 
+let serial = 0;
 async function mount(id) {
   for (const old of document.querySelectorAll("[data-test-root], .desk-pick")) old.remove();
-  history.replaceState(null, "", `/collections/?id=${encodeURIComponent(id)}`);
-  const root = document.createElement("div");
+  const page = createCollectionPane({
+    store,
+    ctx,
+    paneId: `sw${++serial}`,
+    getCollection: () => id,
+    setCollection: () => {},
+    chapterText: async () => null,
+    passageText: async () => "",
+    parse: () => null,
+  });
+  const root = page.el;
   root.dataset.testRoot = "";
   document.body.append(root);
-  const page = await mountCollectionsPage(root, { store, ctx, base: "/", chapterText: async () => null, passageText: async () => "", parse: () => null });
+  live.push(page);
+  await until(() => root.firstElementChild, 3000, "the pane's first draw");
   return { root, page };
 }
 
@@ -96,7 +112,7 @@ test("New sheet writes a sheet named after the collection, without Blank canvas'
   assert.deepEqual(sheet.modules.map((m) => m.type), ["passage"]);
   assert.equal(sheet.modules[0].verse, 16);
   await until(() => /Advent series is on a new sheet/.test(barText()), 3000, "the bar");
-  assert.equal(barLink(), `/sheets/?id=${encodeURIComponent(sheet.id)}`);
+  assert.equal(barLink(), `/study/?sheet=${encodeURIComponent(sheet.id)}`);
   page.destroy();
 });
 
@@ -127,7 +143,7 @@ test("Add to sheet… lists the sheets and a New sheet row; a pick appends the p
   const [after] = await byKind("sheet");
   assert.equal(after.modules[1].type, "passage");
   await until(() => /Advent series added to “Week 1\.”/.test(barText()), 3000, "the bar");
-  assert.equal(barLink(), `/sheets/?id=${encodeURIComponent(mine.id)}`);
+  assert.equal(barLink(), `/study/?sheet=${encodeURIComponent(mine.id)}`);
 
   byText(root, "button", "Add to sheet…").click();
   await until(() => document.querySelector(".desk-pick .desk-pick__row:not(.desk-pick__action)"), 3000, "the window again");
@@ -137,7 +153,7 @@ test("Add to sheet… lists the sheets and a New sheet row; a pick appends the p
   page.destroy();
 });
 
-/* ── The Collection choice in "+ From my notes…" ──────────────────── */
+/* ── The Collection choice in "From my notes…" ──────────────────── */
 
 function fakeHost(sheet) {
   const said = [];
@@ -159,7 +175,7 @@ function fakeHost(sheet) {
   return { host, said };
 }
 
-test("From my notes… with no collections says so in one line, linking the Collections page", async () => {
+test("From my notes… with no collections says so in one line, linking Study's Collections", async () => {
   await clearAll();
   const sheet = createSheet({ title: "S", template: "blank", modules: [makeModule("text")] }, opCtx());
   const { host } = fakeHost(sheet);
@@ -168,7 +184,7 @@ test("From my notes… with no collections says so in one line, linking the Coll
   await openFromNotes(host, box, () => {});
   const line = [...box.querySelectorAll("p")].find((p) => /no collections yet/.test(p.textContent));
   assert.ok(line);
-  assert.equal(line.querySelector("a").getAttribute("href"), "/collections/");
+  assert.equal(line.querySelector("a").getAttribute("href"), "/study/?collections");
   assert.equal(line.querySelector("a").getAttribute("rel"), "noopener noreferrer");
   box.remove();
 });

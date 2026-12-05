@@ -2,8 +2,6 @@
 //   - BA114: when the search field is gone from the document (a /desk Greek
 //     pane closed or redrawn), a click on a command closes the window instead
 //     of silently doing nothing.
-//   - From a Greek pane on /desk (no #deskPanel), the window sits beside the
-//     pane, not beside the Notebook.
 // greek-commands.js and float-window.js are real; only the DOM is faked.
 import { test, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
@@ -23,7 +21,10 @@ class StubElement {
     this.parent = null;
     this.attrs = {};
     this.listeners = {};
-    this.style = {};
+    this.style = {
+      setProperty(name, value) { this[name] = value; },
+      removeProperty(name) { delete this[name]; },
+    };
     this.classes = new Set();
     this.dataset = {};
     this.value = "";
@@ -39,6 +40,9 @@ class StubElement {
   set textContent(v) { this.text = String(v); }
   get textContent() { return this.text; }
   get offsetWidth() { return this.rect.width; }
+  // A <template>'s content, for iconNode (src/lib/icons.mjs): the close
+  // button's icon is an element like any other here.
+  get content() { return { firstElementChild: new StubElement("svg") }; }
   // In the document only while every ancestor up to <body> is attached.
   get isConnected() {
     let n = this;
@@ -52,6 +56,10 @@ class StubElement {
       k.parent = this;
       this.children.push(k);
     }
+  }
+  prepend(node) {
+    node.parent = this;
+    this.children.unshift(node);
   }
   before(node) {
     node.parent = this.parent;
@@ -132,7 +140,9 @@ globalThis.localStorage = memory();
 globalThis.document = {
   createElement: (tag) => new StubElement(tag),
   getElementById: (id) => elementsById.get(id) ?? null,
-  documentElement: { hasAttribute: () => false },
+  // What window-room.js asks: no header, so the window is all the room.
+  documentElement: { hasAttribute: () => false, dataset: {} },
+  querySelector: () => null,
   addEventListener: (type, fn) => {
     if (!docListeners.has(type)) docListeners.set(type, new Set());
     docListeners.get(type).add(fn);
@@ -178,7 +188,7 @@ const click = (btn) => btn.dispatch("click", { detail: 0 });
 
 test("a click after the field left the document closes the window and writes nothing (BA114)", () => {
   const { field } = deskField({ left: 600, right: 1000, top: 100 });
-  openGreekCommands({ field, source: "notebook", focus: false });
+  openGreekCommands({ field, focus: false });
   assert.equal(greekCommandsOpenFor(field), true);
   const btn = commandButton();
   assert.ok(btn, "the window lists command buttons");
@@ -194,7 +204,7 @@ test("a click after the field left the document closes the window and writes not
 
 test("the same click with the field in the document inserts the command", () => {
   const { field } = deskField({ left: 600, right: 1000, top: 100 });
-  openGreekCommands({ field, source: "notebook", focus: false });
+  openGreekCommands({ field, focus: false });
   const btn = commandButton();
 
   click(btn);
@@ -206,7 +216,7 @@ test("the same click with the field in the document inserts the command", () => 
 
 test("closing the whole pane has the same effect as removing the field", () => {
   const { pane, field } = deskField({ left: 600, right: 1000, top: 100 });
-  openGreekCommands({ field, source: "notebook", focus: false });
+  openGreekCommands({ field, focus: false });
   const btn = commandButton();
 
   pane.remove();
@@ -214,41 +224,6 @@ test("closing the whole pane has the same effect as removing the field", () => {
 
   assert.equal(greekCommandsOpenFor(field), false);
   assert.equal(windowEl(), undefined);
-});
-
-test("from a /desk pane the window sits to the pane's left when there is room", () => {
-  const { field } = deskField({ left: 600, right: 1000, top: 100 });
-  openGreekCommands({ field, source: "notebook", focus: false });
-  // 600 - 340 (window width) - 16 (gap)
-  assert.equal(windowEl().style.left, "244px");
-  assert.equal(windowEl().style.top, "120px"); // level with the field
-});
-
-test("from a pane near the window's left edge it goes to the pane's right", () => {
-  const { field } = deskField({ left: 100, right: 500, top: 100 });
-  openGreekCommands({ field, source: "notebook", focus: false });
-  // The pane's left has no room (100 - 340 - 16 < 8), so 500 + 16.
-  assert.equal(windowEl().style.left, "516px");
-  assert.equal(windowEl().style.top, "120px");
-});
-
-test("with no room on either side of the pane it falls back to below the field", () => {
-  const { field } = deskField({ left: 100, right: 1100, top: 100 });
-  openGreekCommands({ field, source: "notebook", focus: false });
-  // Right of the pane would end at 1456, past the edge: against the right edge, under the field.
-  assert.equal(windowEl().style.left, "844px"); // 1200 - 340 - 16
-  assert.equal(windowEl().style.top, "160px"); // field bottom (150) + 10
-});
-
-test("with the Notebook panel present, the window keeps to the Notebook's left, not the pane's", () => {
-  const panel = new StubElement("aside");
-  panel.rect = { left: 900, top: 0, width: 300, height: 800 };
-  elementsById.set("deskPanel", panel);
-  body.append(panel);
-  const { field } = deskField({ left: 600, right: 880, top: 100 });
-  openGreekCommands({ field, source: "notebook", focus: false });
-  // 900 - 340 - 16; the pane's left (which would give 244) is not used.
-  assert.equal(windowEl().style.left, "544px");
 });
 
 // ── The builder (E5): the field is the one record of the search ──────────

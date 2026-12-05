@@ -5923,7 +5923,21 @@ wording (E202).
   commit. Its paper now follows the screen, which knowingly reverses E222
   ("Type"), so the questions above about what still names Fraunces are
   settled by that; the rest stand, with Featherboa's list as the choices.
-  Status: open, deferred.
+  **Closed by option C** (BVJ, 2026-11-30, that evening; Featherboa's queue
+  Q391, in `SITE-FEATHERBOA-BUILD.md`): weighing it, BVJ asked whether to
+  cut the Font group instead (“It doesn't make sense to have the fonts
+  mismatched. Font styling should stay, but with only one font option.”),
+  or keep “two options, for headings and body text typed into the fields,”
+  and chose “Option C, naming them as Heading and Paragraph, Body, or Body
+  Text (recommendation?)”. Style's Font group is now the sheet's own two
+  faces, “Body text” (the default, Source Sans 3) and “Heading”
+  (`display`, Fraunces), so every face on a sheet is one the Sheets
+  already draw their own words and headings in, and a choice of faces for
+  the sheet would have nothing left to choose. `serif` and `atkinson`
+  left the format's set, and Literata the site (47b4b695); “Body text” was
+  Claude's pick of BVJ's three names (queue Q394). A serif could come back
+  as a choice for the whole sheet, since the set may grow. Status: closed
+  by option C.
 - **E225, wish: the site offers to install itself as an app from the address
   bar, on a computer only.** BVJ, 2026-11-22. Chrome's menu item “Install page
   as app” already works on any page, but it installs the page the reader was
@@ -5957,7 +5971,19 @@ wording (E202).
   in the same change to say there are two and why, and `public/CLAUDE.md` if
   anything there changes. **Still wanted with Featherboa** (BVJ,
   2026-11-30); Featherboa's build (PR #736) takes it after Study's opening
-  commit. Status: open.
+  commit. **Built** (615d47e9): `public/app.webmanifest` (standalone, the
+  whole site, opening at Home, with Featherboa's paper behind the window)
+  and `src/scripts/install-offer.js`, which after load points a
+  computer's manifest link at it. It tells a computer by Study's own test
+  (`isAppPlatform`), not the pointer and width named above (queue Q392),
+  so an iPhone, an iPad, and an Android tablet in desktop mode keep the
+  site's manifest, which Chrome won't install. Headless Chrome finds a
+  computer's Home and John 3 installable with no errors; the address bar's
+  icon itself is for BVJ to see in desktop Chrome at Checkpoint B. No
+  `shortcuts` yet (queue Q393). The manifest note in
+  `src/styles/CLAUDE.md` now says there are two and why, and
+  `src/scripts/CLAUDE.md`'s module map names the script; nothing in
+  `public/CLAUDE.md` changed. Status: done.
 - **E226, bug: the site's menu button disappears on /desk between 760px and
   1100px.** BVJ, 2026-11-22, found while looking at the installed window
   (about 900px wide): the button that opens the side tray menu is there at
@@ -5982,6 +6008,12 @@ wording (E202).
   own header goes, and a page without the bar keeps the header's menu
   button (`SITE-FEATHERBOA.md`, "Four places: the header" and "The menu").
   The widths above are still the ones to try on Featherboa's header.
+  Checked at Featherboa's Checkpoint B (headless Chrome, 2026-11-30): on
+  /study at 759, 760, 900, 1100, and 1101px, in the default face and
+  OpenDyslexic, where Study runs and where it couldn't start, the header
+  always has one way to the site's pages, never none: its menus (Study's
+  from 1100px), or the menu button under OpenDyslexic's fold at 900px.
+  Nothing overflows.
 - **E227, wish: the Search pane shows five topic results before "Show N more."**
   BVJ, 2026-11-22: topic results ("chapters by topic") drew a long list before
   the button. The topic group now shows 5, then pages by 20 as before; keyword,
@@ -6617,8 +6649,8 @@ Of the entries below, Q164 (E245) is Checkpoint A's section C; Q162
   match the site's other cards.”): the teal, clay, and plum (Q395) come
   off, and Home's three cards look like the site's other cards. #736 is
   building it, and updates the color table's row.
-  **BDR's third way, for Study alone: Sunshine, on a branch of its own**
-  (BVJ, 2026-12-01, shown Study in Sunshine, plum, and blue, and every
+  **BDR's third way, for Study alone: Sunshine, on a branch of its own,
+  since scrapped** (the last lines here; BVJ, 2026-12-01, shown Study in Sunshine, plum, and blue, and every
   section in a color of its own: “Yes, study only. Study in Sunshine. I
   like the places where sunshine in your mockup replaces green in Study,
   but not where it replaces gray or black.” Then: “Let's do it in a branch
@@ -6644,9 +6676,300 @@ Of the entries below, Q164 (E245) is Checkpoint A's section C; Q162
   (1.4:1), so the name stays bold and the color is never the only sign.
   **The number of panes is Sunshine** (BVJ asked whether its line is black
   in #736, then: “No, I see it. The Green was just hard to see for me. Go
-  ahead with sunshine there.”). Built on `claude/featherboa-study-sunshine`
-  (2026-12-01; not in #736), where the record is `SITE-FEATHERBOA.md`,
-  "Color," and `kit.css`, "Study in Sunshine." Status: open.
+  ahead with sunshine there.”). It was built on a branch of its own
+  (2026-12-01), and never in #736. **Scrapped** (BVJ, 2026-12-02: “We're
+  going to scrap the sunshine branch.”): the branch is deleted (its one
+  commit was `d79961c6`), and Study keeps its lines as #736 draws them.
+  Status: settled, for the cards by Q395 and for Study by this.
+
+**BDR's note on Study's title row, 2026-12-02** (E257; from BDR's use of
+Featherboa's preview, PR #736, carried here by BDR's Claude).
+
+- **E257, rough: “Fold sidebar” crowds the line, and its icon reads as a
+  book.** BDR, 2026-12-02, with a screenshot of the Claude desktop app's
+  own sidebar button: “I suggest removing the glyph-plus-"Fold sidebar"
+  from the navigation breadcrumb row. It's busy, dilutes purpose of
+  content on that row, and the glyph looks more like a folding phone or
+  book than a left-side-sidebar. Instead I suggest using something like
+  what this Claude app uses (and has similar equivalents all over the
+  place) of a horizontal rectangle with some line or sub-section that
+  marks off a smaller portion of the left side of the rectangle, to show
+  "collapse this sidebar." It could go up there (they're best up high)
+  but I'm not sure about it sharing a line with the navigation
+  breadcrumbs. Maybe down at the bottom of the sidebar? I dunno... it's
+  gotta be visible when sidebar collapsed (or have a corresponding symbol
+  for "return sidebar") whichever path we take.” As built (SD-05, HD-17;
+  `title-row.js`): the title row starts with “Fold sidebar,” icon and
+  word, its icon standing over the sidebar's icons (`desk-frame.css`),
+  then “Study / Scripture,” then the pane count and Full screen. The row
+  stays at the window's top, and the button stays pressed while the
+  sidebar is folded to its strip of icons, its words unchanged (Q257,
+  approved at Checkpoint B). The icon is the set's “layout,” drawn from
+  Lucide's `columns-2`, a square split down the middle, which is why it
+  reads as a book. What it touches:
+  - **The icon.** Lucide's `panel-left` is the shape BDR describes: a
+    frame with a narrow strip marked off at its left. `panel-left-close`
+    and `panel-left-open` add an arrow for each way, if the two states
+    should look different. All three are in the lucide-static version the
+    set is built from. Lucide draws them square, not wide like the Claude
+    app's; a wide one would be the set's only drawing not from Lucide.
+    Adding one is a line in `scripts/build-icons.mjs` and
+    `npm run build:icons`, as circle-help was (Q273).
+  - **Dropping the words asks to change a rule.** An icon stands alone
+    only if it is one of five everyone knows (search, close, back,
+    forward, and more; `SITE-FEATHERBOA.md`, "Icons"), and every other
+    icon keeps its word. The sidebar's icon alone would be a sixth, with
+    “Fold sidebar” as its name for screen readers and as its tooltip.
+  - **Where it goes**, visible both ways, as BDR asks. (a) Where it is,
+    the icon alone: it stands over the sidebar's column, so it reads as
+    the sidebar's corner more than as part of the line, and it stays high
+    and in view. (b) The sidebar's own top, above its places; folded, the
+    strip's first icon. Off the line, but a row taller. (c) The sidebar's
+    foot, beside New… and Help, as BDR wonders; folded, the strip's last
+    icon. Off the line, but low, where BDR says controls are less at
+    home.
+  BDR's Claude would pick (a) with `panel-left`: it answers both of BDR's
+  points (the words go, and the icon says “sidebar”) and moves nothing
+  else. Whether an icon alone may share the line is BDR's open question.
+  Q448 is about the same button: answered by BVJ on 2026-12-02 and built
+  (`0766974b`), so the sidebar starts folded where the panes would be
+  narrow. **BVJ's answer** (2026-12-02, shown pictures of the choices drawn
+  on #736's preview: (a); the new icon with its words, in the line and at
+  the sidebar's top and foot; and the top with the icon alone, at its left
+  (“C1”) and its right (“C2”)): “C2, but black when sidebar is open, green
+  when it's folded. Yes, include the text on hover and screenreader.” So:
+  - **The button leaves the title row** for a row of its own at the
+    sidebar's top, above the places, an icon alone. Open, it is at the
+    sidebar's right edge; folded, it is the strip's first icon, centered
+    over the others as C2 drew it.
+  - **Its icon says what a press does**: `panel-left-close`, its arrow
+    pointing left, while the sidebar is open, and `panel-left-open`, its
+    arrow pointing right, while it is folded (BVJ, later the same day:
+    “What about using Lucide panel-left-open and panel-left-close,
+    respectively?”; then, shown pictures with and without the arrows and
+    this order in words: “Yes, use arrows”). C2 was drawn with the plain
+    `panel-left`.
+  - **Black while the sidebar is open**, the color of the places' icons,
+    **and green while it is folded**, the plain command's green.
+  - **Its words show on hover and are its name for screen readers**: “Fold
+    sidebar” while open and “Open sidebar” while folded, as the question
+    BVJ answered put it. This changes Q257's words, which stayed the same.
+    (Claude's note: a name that changes takes the place of `aria-pressed`,
+    since the two together say it twice.)
+  - **The sidebar's icon is the sixth that may stand alone**
+    (`SITE-FEATHERBOA.md`, "Icons"; `STANDALONE` and its tests), as the
+    question put it, in both its drawings.
+  - It also changes what says where the button is: SD-05 and HD-17, the
+    tour's step (`desk-first-use.mjs`), the help page
+    (`study/help.astro`), and where focus goes from what folding hides
+    (`desk-page.js`).
+  Status: decided; to be built in #736.
+
+**BDR's notes on Home and /apps, 2026-12-03** (E258 to E262; from BDR's use
+of Featherboa's preview, PR #736, carried here by BDR's Claude). BDR's notes
+on Home, word for word:
+
+> * I suggest moving the "Read John 1" set of buttons and info from being right-aligned across from the "of the Christian Scriptures" and instead have it sit centered beneath that "A Bible that's for everyone" row, but above the John 1 sample. That Read button really should be larger. It's our singular CTA.
+> * I suggest moving the "Hi I'm Brandon" bit to beneath the faith-salvation-righteousness trio. The order of all these parts feels disjointed and I'm hoping that will help. The change into first person with that section pairs well with the following first-person-user-questions after that.
+> * Honestly I'd suggest the title be broken with carriage returns and have the font be closer to full width. "Introducing the [break] Liberation [break] & Inclusion [Break] Translation"... maybe the "Liberation & Inclusion Translation" lines should be 2/3 or 3/4 width desktop & tablet, and full width on phones.
+
+And BDR's answers to four of #736's questions about /apps (2026-12-03, on
+BDR's questions page), for the queue to record: **Q275**, the title at
+Title: as built. **Q277**, the store buttons: as built, with a note (E261).
+**Q280**, the devices without shadows: as built. **Q281**, the comparison's
+two columns: not answered yet. BDR's note on Q277 holds a second note, on
+the callouts' titles (E262).
+
+"As built" below is what BDR's Claude read in the branch at `b83cac2c`
+(`src/pages/index.astro`, `src/styles/pages/home.css`, `src/styles/kit.css`,
+`src/pages/apps.astro`, `src/components/apps/ReaderCallouts.astro`) and
+measured on the preview at 1440px, not run. **None of the five is in the
+category BVJ tentatively approves** (a change to a section C or D entry;
+the rule is under "BDR's notes on Home, 2026-12-01," above): E258 and E260
+change BVJ's own answers (Q162 and Q451), E262 changes Q276, which BVJ
+answered at Checkpoint B, and E259 and E261 change the record ("The front
+page" and the kit). Each waits for BVJ. **BVJ, 2026-12-03**: the /apps two
+built (E261, E262), and the three on Home (E258 to E260) wait for BVJ and
+BDR to talk them over together.
+
+- **E258, rough: the way in stands at the right, and “Read John 1” is
+  small.** BDR, 2026-12-03, the first note above. As built (Q162, BVJ's
+  pick of 2026-12-01; `.home-first__way`'s grid): from 900px, “Read John
+  1,” “Choose a passage ▾,” and a returning reader's Continue stand at the
+  right, level with “of the Christian Scriptures,” and the “Latest change”
+  line under them is level with “A Bible that's *for* everyone”; narrower,
+  they follow the name at the left. “Read John 1” is the page's one filled
+  button, at the kit's one size: 36px tall, its words at the label size,
+  14.5px (`kit.css`, `--target`). BDR asks for the buttons and the “Latest
+  change” line to sit centered under “A Bible that's *for* everyone,” above
+  John 1, and for “Read John 1” to be larger, as the page's one call to
+  action. What it touches:
+  - **The kit has one size of button.** A larger “Read John 1” would be its
+    first second size, or Home's own. E261 asks the same of /apps' store
+    buttons, so the two may want one answer.
+  - **Everything else on the first screen starts at the left edge**: the
+    claim, the name, and John 1. The group would be its one centered part.
+  - BDR names only “Read John 1” as larger; whether “Choose a passage” and
+    Continue grow with it is open.
+  - E260 makes the name taller, which moves this group lower (below).
+  For BVJ. Status: open.
+- **E259, rough: the letter after the three pairs.** BDR, 2026-12-03, the
+  second note. As built ("The front page," "Top to bottom," decided
+  2026-11-27): the first screen, then the letter (“Hi there. I'm
+  Brandon.”), the three pairs, the three cards, and the questions (“I've
+  got more questions…”). BDR asks for the pairs before the letter (the first screen,
+  the pairs, the letter, the cards, and the questions), so that the
+  letter's first person leads into the cards' and the questions' own. What
+  it touches:
+  - **The letter's last line leads into the pairs now.** It ends “One Greek
+    word at a time,” which the record has introduce them. After them, the
+    line closes the letter on what the reader has just seen.
+  - **The pairs would follow John 1 and its note on “Conversation,”** a
+    word the LIT translates anew, so the page goes from one such word to
+    three before the letter.
+  For BVJ. Status: open.
+- **E260, rough: the name on four lines, nearer the full width.** BDR,
+  2026-12-03, the third note. As built (Q451, BVJ's of 2026-12-02: “Keep
+  it”): “Introducing the,” then, in a window wider than 600px, “Liberation
+  & Inclusion” at the column's full width (125px at 1440) with
+  “Translation” under it, and at 600 and narrower three lines,
+  “Liberation,” “& Inclusion,” and “Translation” (53px at 390, 74 at
+  most); then “of the Christian Scriptures.” BDR asks for the phone's break
+  at every width (“Introducing the / Liberation / & Inclusion /
+  Translation”), the three large lines two-thirds to three-quarters of the
+  width on a computer and a tablet, and the full width on a phone. What it
+  touches:
+  - **Sizes.** The longest of the three, “& Inclusion,” is about 5.6 of its
+    em (measured on the preview: 698px at 125). At 1440, two-thirds to
+    three-quarters of the 1,358px column is roughly 160 to 180px, from 125;
+    on a phone at 390, the full width is about 60px, from 53.
+  - **The first screen.** Three lines that size are roughly 250 to 320px
+    taller than today's two. At 1440 by 900 the first screen now ends at
+    the “Latest change” line (Q451); with the buttons under “A Bible that's
+    *for* everyone” (E258), it would end inside the name, and “Read John 1”
+    would fall below it. Smaller gaps over and under the name (96px each,
+    Q451) or a smaller claim would win some of that back. E258 and E260
+    pull against each other here, so they may want to be drawn together.
+  - **The name's own rules**: it doesn't grow with the reader's text size,
+    so that its first line keeps its words, and OpenDyslexic, whose letters
+    are wider, has rules of its own. Both would be redone at the new sizes.
+  For BVJ. Status: open.
+- **E261, rough: /apps' store buttons are too small.** BDR, 2026-12-03,
+  answering Q277: “One tinted, one filled is fine, but the buttons are too
+  small.” As built: the hero's and the closing section's store buttons are
+  the kit's (`apps.astro` hands `kit-btn kit-btn--filled` and `kit-btn
+  kit-btn--tinted` to the mirror's hooks), 36px tall with their words at
+  the label size, as every button on the site is. It touches the kit's one
+  size, as E258's “Read John 1” does. **BVJ, 2026-12-03: “Go ahead with
+  the /apps changes.”** Built: the kit's large button,
+  `.kit-btn--large` (`kit.css`; `--target-large`, 48px at any pointer,
+  in `tokens.css`), its words at the Text size (18px) in the label's
+  face, 24px at each side, its looks its level's; `apps.astro` passes it
+  with both store buttons, in the hero and the closing section. In
+  OpenDyslexic at 320 the words wrap as before, nothing wider than the
+  page. The Studio's board draws its stand-ins at the same size. Home's
+  “Read John 1” (E258) can take the same class if BVJ chooses it there.
+  Status: done.
+- **E262, rough: /apps' callout titles should be larger.** BDR,
+  2026-12-03, in the same note: “Also note on that page that the feature
+  titles ("Read with the church all year" etc) uses that great font but
+  should be larger.” As built (Q276, AP-10; BVJ at Checkpoint B: “yes”):
+  the callouts' three titles (“Read with the church all year” among them)
+  and the carousel's (“Mark sacred time”) are cards' titles, Fraunces at
+  the Subhead size, 21px, down from the old page's 30
+  (`--apps-type-card`, `ReaderCallouts.astro`). It reopens Q276, whose
+  other choice was Heading (28px), the sections' size; BDR names no size.
+  The comparison's reference shares the size too, so it moves with them
+  unless they are split. **BVJ, 2026-12-03: “Go ahead with the /apps
+  changes.”** Built, split: litbible's answer to `--apps-type-card` is
+  Heading (28px), so the callouts' three titles and the carousel's, the
+  page's h2s, stand at the sections' size; the comparison's reference
+  (“John 1:1–5”), the page's one h3, under its section's 28px title,
+  keeps Subhead (21px) by a second answer on `.apps .examples` in
+  `apps-site.css`. No hook changed, so the LSC site's bridge needs
+  nothing. Status: done.
+
+**BDR's note on Home's cards and questions, 2026-12-04** (E263; from
+BDR's look at Featherboa's preview, PR #736, carried here by BDR's
+Claude). BDR asked why Home's cards are boxes with buttons while its
+questions are set apart by a line and end in links:
+
+> I'm curious for the rationale behind the top three questions being in boxes but the rest being formatted differently. Top questions are in boxes and the answer/action is a button. Below they're gently separated and the answer/action is a raw link. The top looks better IMHO
+>
+> Earlier we have "Read John 1" in full tint button, but here it's the softer tint. Why do these buttons get softer tints? And what if they were the same size as the one above? I'm not sure they should be strong or soft tint but I'm looking for the underlying pattern, assuming this isn't an accumulated design lapse.
+
+BDR's Claude answered from the record. The buttons follow "Emphasis: four
+levels" (one filled button for the main action, tinted for the usual next
+step), and the larger size is a page's way in ("Targets and figures"), so
+the cards' tinted buttons at the kit's size are by rule. The record gives
+no reason for cards beside a list beyond where each came from: "the
+questions as a list" was common to all three of "Three front doors"'
+directions, and the cards were colored panels until Q395 (BVJ,
+2026-12-01) drew them as the site's other cards, after which a box and a
+rule are all that tell the two apart. BDR, having read that, asked for
+this note, and:
+
+> I'm open to being less dogmatic about the buttons-vs-arrows, and prefer buttons in these. After all, the distinction between "do" and "go" is pretty thin here. They all go, and in a sense, therefore, "do." Not to get to meta about it.
+
+**It is not in the category BVJ tentatively approves** (a change to a
+section C or D entry; the rule is under "BDR's notes on Home,
+2026-12-01," above): it changes "The front page" ("The questions as a
+list") and the rule BVJ took on Q396, so it waits for BVJ.
+
+- **E263, rough: Home's four questions as cards, with buttons.** BDR,
+  2026-12-04. As built (“The front page”; `index.astro`, `home.css`):
+  the cards (the apps, Study where it runs, and the podcast) are a
+  hairline box on the page's color, each with a tinted kit button (“Get
+  the app,” “Study John 1,” “Listen now”; Study's “Take the tour” is
+  plain), three across from 820px. Under “I've got more questions…” the
+  four questions are a list, each under a full-width rule, two across
+  from 820px, each ending in a plain kit link with an arrow (“Read the
+  Commitments →”; Q396). BDR asks for the questions to be drawn as the
+  cards are, and for their links to be buttons, in preference to the
+  arrow rule here: from Home every one of the seven goes to another page,
+  so the line between a button's “do” and an arrow's “go” is thin. What
+  it touches:
+  - **Q396's rule** (“A link that stands alone,” BVJ, 2026-12-01: a link
+    that stands alone ends in an arrow). BDR is open to it bending where
+    a link is a card's way onward. It could still hold elsewhere, as for
+    “Read the glossary →” under the pairs, which BDR doesn't name.
+  - **The ladder.** As tinted buttons the four join the cards' at the
+    second level, and “Read John 1” stays the page's one filled button.
+    They would be the kit's size, not the larger one, which is the first
+    screen's.
+  - **The page's run of boxes**: two cards, or three where Study runs,
+    then four more, two across as the questions are now. The full-width
+    rules the questions stand under are the page's firmer break below the
+    pairs (Q473 says so), and the section reads lighter than the cards
+    today; drawn as cards, the two read as one system instead.
+  - **The record's line on the larger button** (“Targets and figures”:
+    “It is /apps' store buttons' alone so far”) is out of date since Q460
+    gave it to Home's way in. A fix to the record, whatever is decided
+    here.
+  For BVJ. Status: open.
+  **BVJ, 2026-12-04, decided:** “Let's go with cards,” then, after a mock
+  of the questions as cards with arrow links and with buttons: “the latter
+  four questions are actions for all but one. Maybe we just redo that
+  card.” So the four questions are drawn as Home's cards are, each ending
+  in a tinted kit button (not the larger one), and Q396's arrow rule holds
+  everywhere else. The one that wasn't an action, “Who are you, to
+  translate the Bible?!” with “I'm just a person,” is rewritten in BVJ's
+  words:
+  - Question: “Who created the LIT and why?” (BVJ kept “and why”: the
+    answer opens the why, so without it the answer doesn't answer.)
+  - Answer: “Like most adventures, mine started with things going wrong.”
+  - Button: “Read my story” (to `/about`, as before).
+  In the mock, the questions' titles were set at the cards' title size,
+  so all of them match. The larger button: “The larger button belongs to
+  /apps or home” (BVJ), fixed in “Targets and figures.” Status: decided,
+  to build.
+  **Built** (c05d80c1): each question is an `<li class="home-card">` with
+  the cards' title (`home-card__title`, Subhead) and a `kit-btn
+  kit-btn--tinted` at its foot, the list's gap the cards' (`--space-5`), two
+  across from 820px; the list's rules and its full-width lines are gone.
+  The second question carries BVJ's words, still to `/about`. “Read the
+  glossary →” keeps Q396's arrow. `test/home-front.test.js` holds the
+  cards, the buttons, and the words. Status: done.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the

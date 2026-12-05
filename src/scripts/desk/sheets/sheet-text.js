@@ -1,7 +1,7 @@
 // src/scripts/desk/sheets/sheet-text.js
 //
 // The formatted-text editor of the sheet editor on /desk (STUDY-DESK.md, D9;
-// "Order of work", 3f): a toolbar and a contenteditable area for a sheet's
+// "Order of work", 3f): a formatting bar and a contenteditable area for a sheet's
 // `text` and `question` modules, whose html is the one canonical form
 // STUDY-DESK-FORMAT.md ("Formatted text") defines and
 // src/lib/desk-sheet-format.mjs enforces.
@@ -20,13 +20,23 @@
 //  - Pasted or dropped text is read by pastedSheetHtml (the sanitizer, plus
 //    what Google Docs, Word and web pages mean) before it goes in, so a paste
 //    can't bring in a style, an image, or a tag the format doesn't have.
-//  - The toolbar is one tab stop (the WAI-ARIA toolbar pattern, arrow keys
-//    inside it). A button press never takes focus from the text: the
-//    selection is remembered, and put back before an action is applied.
-//  - One toolbar at a time (Audit 5, SH5-6): it shows only while focus is in
-//    the editor (or one of its menus or its link form is open), and it sits
-//    below the text, so clicking into a part grows the card downward and
-//    never moves the words under the pointer. Tab goes from the text to it.
+//  - The formatting bar is one tab stop (the WAI-ARIA toolbar pattern, arrow
+//    keys inside it): Bold, Italic, Link, Paragraph ▾, List ▾, and More
+//    formatting ▾ (SITE-FEATHERBOA.md, "Sheets"; SH-10, SH-11). A press never
+//    takes focus from the text: the selection is remembered, and put back
+//    before an action is applied. Escape in the bar goes back to the text.
+//  - One bar at a time (Audit 5, SH5-6; SH-13): it shows only while focus is
+//    in the editor (or one of its menus or its link form is open). Tab goes
+//    from the text to it (SH-14). On a sheet's page it lies over the page,
+//    above the part and its controls line, never in the flow
+//    (desk-sheet-page.css; ST-60), so showing it moves no words and it never
+//    covers the ones being chosen; its status line is its top row, so a
+//    message moves none of its buttons, and the link form takes its place.
+//  - A menu line that can't be used now says why beside itself, and the menu
+//    says so to a screen reader (describeUnavailable, menu-reasons.js).
+//  - Every action first sends `desk:rich-command` from the editor, which the
+//    page's layout answers by holding the part (sheet-page-layout.js), so no
+//    page break moves under what the action changes.
 //  - Styles are names. A span carries data-font, data-size, data-color or
 //    data-mark and nothing else; how "red" looks is the stylesheet's
 //    business (desk.css, `.desk-rich`).
@@ -38,38 +48,35 @@
 // un-quoting edit the DOM directly, so the browser's undo steps over them.
 
 import { ALIGNMENTS, SPAN_STYLES, pastedSheetHtml, sanitizeSheetHtml } from "../../../lib/desk-sheet-format.mjs";
+import { iconNode } from "../../../lib/icons.mjs";
+import { setTip } from "../../tip.js";
+import { roomAround } from "../../window-room.js";
+import { setWords } from "../dom.js";
+import { describeUnavailable } from "../menu-reasons.js";
 
 const STYLE_KEYS = Object.keys(SPAN_STYLES);
 const SAVE_DELAY = 400;
 const MAX_LIST_DEPTH = 3;
 const EMPTY_BLOCK = "<p><br></p>";
 
+// The named styles More formatting offers. Not the font: the Paragraph
+// menu's Heading and Subheading are the way to the headings' face (BVJ,
+// 2026-12-03: “The font options in the sheet editor can be removed. It's
+// redundant with the heading/quotation/etc. setting”; Q467).
+// The format still takes `data-font="display"`, which the editor draws and
+// Clear formatting takes off (STYLE_KEYS), so a sheet that holds one is
+// unchanged.
 const STYLE_LABELS = {
-  font: { sans: "Sans", serif: "Serif", display: "Display", handwriting: "Handwriting", atkinson: "Atkinson Hyperlegible" },
   size: { small: "Small", large: "Large", larger: "Larger" },
   color: { red: "Red", blue: "Blue", green: "Green", purple: "Purple", gray: "Gray" },
   mark: { yellow: "Yellow", green: "Green", blue: "Blue", pink: "Pink" },
 };
-const STYLE_GROUP_NAMES = { font: "Font", size: "Size", color: "Color", mark: "Background" };
+const STYLE_GROUP_NAMES = { size: "Size", color: "Text color", mark: "Background" };
 /** The item that means "no attribute" in each group, and where it sits in the list. */
-const STYLE_DEFAULTS = { font: ["Default", 0], size: ["Normal", 1], color: ["Default", 0], mark: ["None", 0] };
+const STYLE_DEFAULTS = { size: ["Normal", 1], color: ["Default", 0], mark: ["None", 0] };
 const ALIGN_LABELS = { center: "Center", right: "Right", justify: "Justified" };
-
-const ICONS = {
-  // Two open links joined by a bar, level like the toolbar's other line icons.
-  // (Half-drawn arcs on the diagonal read as a squiggle at 16px.)
-  link: '<path d="M10 7H7a5 5 0 0 0 0 10h3M14 7h3a5 5 0 0 1 0 10h-3M8 12h8"/>',
-  ul: '<circle cx="4" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.4" fill="currentColor" stroke="none"/><path d="M9 6h12M9 12h12M9 18h12"/>',
-  ol: '<text x="1" y="8" font-size="7" fill="currentColor" stroke="none">1</text><text x="1" y="14" font-size="7" fill="currentColor" stroke="none">2</text><text x="1" y="20" font-size="7" fill="currentColor" stroke="none">3</text><path d="M9 6h12M9 12h12M9 18h12"/>',
-  indent: '<path d="M3 5h18M12 10h9M12 14h9M3 19h18"/><path d="M3 9l4 3-4 3z" fill="currentColor"/>',
-  outdent: '<path d="M3 5h18M12 10h9M12 14h9M3 19h18"/><path d="M7 9l-4 3 4 3z" fill="currentColor"/>',
-  left: '<path d="M3 5h18M3 10h11M3 15h18M3 20h11"/>',
-  center: '<path d="M3 5h18M7 10h10M3 15h18M7 20h10"/>',
-  right: '<path d="M3 5h18M10 10h11M3 15h18M10 20h11"/>',
-  justify: '<path d="M3 5h18M3 10h18M3 15h18M3 20h18"/>',
-  hr: '<path d="M3 12h18"/><path d="M7 6h10M7 18h10" opacity="0.45"/>',
-  clear: '<path d="M6 5h12M12 5l-3 14M9 19h6"/><path d="M4 4l16 16"/>',
-};
+/** How far in from the edges of what the editor can be seen in a menu keeps, in pixels. */
+const EDGE = 8;
 
 /** An element with a class and, optionally, text. */
 function make(tag, cls, text) {
@@ -80,11 +87,12 @@ function make(tag, cls, text) {
 }
 
 /**
- * Whether a mouse button is down anywhere on the page. A press that moves
- * focus from one editor to something else would hide that editor's toolbar
- * at once and slide everything below it up under the pointer before the press
- * ended, so a button pressed down there could lose its click. The toolbar
- * stays until the press is over instead (createSheetText's focusout).
+ * Whether a mouse button is down anywhere on the page. Where the bar is in
+ * the flow (off a sheet's page), a press that moves focus from one editor to
+ * something else would hide that editor's bar at once and slide everything
+ * below it up under the pointer before the press ended, so a button pressed
+ * down there could lose its click. The bar stays until the press is over
+ * instead (createSheetText's focusout).
  */
 let pointerDown = false;
 let watchingPointer = false;
@@ -103,14 +111,6 @@ function watchPointer() {
   );
   document.addEventListener("pointerup", up, true);
   document.addEventListener("pointercancel", up, true);
-}
-
-function icon(name) {
-  const span = make("span", "desk-rich-icon");
-  span.setAttribute("aria-hidden", "true");
-  span.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
-    stroke-linecap="round" stroke-linejoin="round" focusable="false">${ICONS[name]}</svg>`;
-  return span;
 }
 
 const escText = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -227,12 +227,15 @@ export function createSheetText({ html, label, placeholder, idPrefix, onChange }
   watchPointer();
 
   /**
-   * The toolbar shows while focus is in the editor (desk.css, :focus-within),
+   * The bar shows while focus is in the editor (desk.css, :focus-within),
    * and also while a menu or the link form is open and for the rest of a press
-   * that took focus elsewhere, when focus can be outside the editor.
+   * that took focus elsewhere, when focus can be outside the editor. On a
+   * sheet's page the link form takes the bar's place while it is open
+   * (--linking; desk-sheet-page.css).
    */
   function showTools() {
     el.classList.toggle("desk-rich-editor--tools", Boolean(openMenu) || !linkForm.hidden || leaving);
+    el.classList.toggle("desk-rich-editor--linking", !linkForm.hidden);
   }
 
   /* ── Reporting changes ───────────────────────────────────────── */
@@ -263,10 +266,12 @@ export function createSheetText({ html, label, placeholder, idPrefix, onChange }
   }
 
   function say(message) {
+    // Replaced, so a message said twice is heard twice.
     status.textContent = message;
     clearTimeout(statusTimer);
     statusTimer = setTimeout(() => {
-      status.textContent = "";
+      // Cleared in place, since the reader may be typing by now (setWords).
+      setWords(status, "");
     }, 5000);
   }
 
@@ -376,8 +381,14 @@ export function createSheetText({ html, label, placeholder, idPrefix, onChange }
     };
   }
 
-  /** Run an action on the remembered selection, then bring the toolbar up to date. */
+  /**
+   * Run an action on the remembered selection, then bring the bar up to date.
+   * The page's layout hears `desk:rich-command` first and holds the part
+   * (sheet-page-layout.js), taking its page breaks out before the action
+   * changes what they split.
+   */
   function act(fn) {
+    el.dispatchEvent(new CustomEvent("desk:rich-command", { bubbles: true }));
     restore();
     fn();
     const range = rangeInside();
@@ -748,56 +759,64 @@ export function createSheetText({ html, label, placeholder, idPrefix, onChange }
     if (openMenu) openMenu.close(false);
   }
 
-  /** The band of the window the editor can be seen in: its scrolling pane's, or the window's. */
-  function visibleBand() {
-    let top = 0;
-    let bottom = window.innerHeight;
-    for (let n = el.parentElement; n && n !== document.body; n = n.parentElement) {
-      const { overflowY } = getComputedStyle(n);
-      if (overflowY !== "auto" && overflowY !== "scroll") continue;
-      const box = n.getBoundingClientRect();
-      top = Math.max(top, box.top);
-      bottom = Math.min(bottom, box.bottom);
-      break;
-    }
-    return { top, bottom };
-  }
-
   /**
-   * A menu opens under its button. The toolbar is at the foot of the editor,
-   * so where the pane has no room for the menu below and more room above, it
-   * opens upward, over the text, as tall as that room allows.
+   * A menu opens under its button, or above it where there is more room
+   * there, as tall as that room allows, and is kept within what can be seen
+   * from side to side, EDGE pixels in. It hangs in the bar, so it shares the
+   * bar's zoom (a scaled page draws its bar at true size: desk-sheet-page.css),
+   * and is placed in the bar's own pixels: the screen's, divided by that scale.
    */
   function placeMenu(menu, button) {
-    const box = el.getBoundingClientRect();
+    const frame = toolbar.getBoundingClientRect();
+    const scale = toolbar.offsetWidth ? frame.width / toolbar.offsetWidth || 1 : 1;
+    const own = (px) => px / scale;
+    const band = roomAround(el);
     const at = button.getBoundingClientRect();
-    const band = visibleBand();
-    const below = band.bottom - at.bottom - 4;
-    const above = at.top - band.top - 4;
-    if (menu.offsetHeight > below && above > below) {
-      if (menu.offsetHeight > above) menu.style.maxHeight = `${Math.floor(above)}px`;
-      menu.style.top = `${at.top - box.top - 2 - menu.offsetHeight}px`;
-    } else {
-      menu.style.top = `${at.bottom - box.top + 2}px`;
-    }
-    menu.style.left = `${Math.max(0, Math.min(at.left - box.left, box.width - menu.offsetWidth))}px`;
+    menu.style.maxWidth = `${Math.max(0, Math.floor(own(band.right - band.left - 2 * EDGE)))}px`;
+    const below = band.bottom - at.bottom - EDGE;
+    const above = at.top - band.top - EDGE;
+    const up = menu.getBoundingClientRect().height > below && above > below;
+    const room = up ? above : below;
+    if (menu.getBoundingClientRect().height > room) menu.style.maxHeight = `${Math.max(0, Math.floor(own(room)))}px`;
+    const { height, width } = menu.getBoundingClientRect();
+    const top = up ? at.top - 2 - height : at.bottom + 2;
+    const left = Math.max(band.left + EDGE, Math.min(at.left, band.right - EDGE - width));
+    menu.style.top = `${own(top - frame.top) - toolbar.clientTop}px`;
+    menu.style.left = `${own(left - frame.left) - toolbar.clientLeft}px`;
   }
 
+  /** The chevron after a menu button's words (Featherboa's "down"). */
+  const chevron = () => iconNode("down", { size: 16, className: "icon desk-rich-tool__chevron" });
+
+  /** A line can be chosen: not one that says why it can't. */
+  const usable = (row) => row.getAttribute("aria-disabled") !== "true";
+
   /**
-   * A toolbar button that opens a menu of radio items.
-   * @param {{ name: string, groups: { label?: string, items: { label: string, value: any, sample?: object }[] }[],
-   *   isChecked: (group: object, item: object) => boolean, pick: (group: object, item: object) => void,
-   *   content: Node }} spec
+   * A bar button that opens a menu (SH-10, SH-11). Its lines come in
+   * `columns`, side by side, each a list of sections (a section's lines under
+   * its label, a group to a screen reader), with an optional `foot`, a row
+   * under the columns. A line is `{ label, role, checked?, why?, pick,
+   * sample?, look? }`: `role` "radio", "check", or "command";
+   * `checked()` and `why()` (why it can't be used now, or null) are read as
+   * the menu opens, from the text around the remembered selection.
+   * Up and Down go through the lines that can be used, in order, and around;
+   * Left and Right go to the next column, at the same place or the nearest
+   * line to it that can be used, or along the foot; Home and End; Escape
+   * and Tab close it, back to its button.
+   * @param {{ name: string, content: Node[], columns: { label?: string, items: object[] }[][],
+   *   foot?: object[], label?: string, startAtChecked?: boolean }} spec
+   *   `name` is the menu's; `label`, the button's when its words don't say
+   *   all of it; `startAtChecked` opens on the checked line, not the first.
    */
-  function menuButton({ name, groups, isChecked, pick, content }) {
+  function menuButton({ name, content, columns, foot = [], label = null, startAtChecked = false }) {
     const button = make("button", "desk-rich-tool desk-rich-tool--menu");
     button.type = "button";
-    button.setAttribute("aria-label", name);
+    if (label) button.setAttribute("aria-label", label);
     button.setAttribute("aria-haspopup", "menu");
     button.setAttribute("aria-expanded", "false");
-    button.title = name;
-    button.append(content);
+    button.append(...content, chevron());
     const menuId = `${idPrefix}-menu-${name.toLowerCase().replace(/[^a-z]+/g, "-")}`;
+    let reasons = null;
 
     // Removing the menu while its focused item is inside it fires blur, and
     // the editor's focusout closes menus too. So the menu leaves openMenu
@@ -805,15 +824,53 @@ export function createSheetText({ html, label, placeholder, idPrefix, onChange }
     // Removed in the other order, the second remove() threw NotFoundError and
     // the item's pick() never ran: Paragraph style, Text alignment and Style
     // applied nothing (Audit 5, SH5-1).
+    // Going back to the button, focus moves there before the menu goes: with
+    // focus dropped to the page and no menu open, the bar is hidden
+    // (desk.css), and a hidden button can't take focus, so Escape and Tab
+    // left focus on the page and the bar gone (Phase 11b).
     function close(refocus) {
       if (openMenu?.button !== button) return;
       const { menu } = openMenu;
       openMenu = null;
+      if (refocus) button.focus();
+      reasons?.destroy();
+      reasons = null;
       menu.remove();
       button.setAttribute("aria-expanded", "false");
       button.removeAttribute("aria-controls");
       showTools();
-      if (refocus) button.focus();
+    }
+
+    /** One line, its state read now. */
+    function line(item, i) {
+      const row = make("button", "desk-rich-menu__item");
+      row.type = "button";
+      row.tabIndex = -1;
+      row.setAttribute("role", { radio: "menuitemradio", check: "menuitemcheckbox" }[item.role] ?? "menuitem");
+      if (item.role === "radio" || item.role === "check") row.setAttribute("aria-checked", String(Boolean(item.checked?.())));
+      if (item.sample) {
+        const swatch = make("span", "desk-rich-sample", "Aa");
+        swatch.setAttribute("aria-hidden", "true");
+        for (const [k, v] of Object.entries(item.sample)) swatch.setAttribute(`data-${k}`, v);
+        row.append(swatch);
+      }
+      const text = make("span", "desk-rich-menu__text desk-title__label", item.label);
+      if (item.look) text.classList.add(`desk-rich-menu__text--${item.look}`);
+      row.append(text);
+      const why = item.why?.() ?? null;
+      if (why) {
+        const hint = make("span", "desk-title__hint", why);
+        hint.id = `${menuId}-why-${i}`;
+        row.append(hint);
+        row.setAttribute("aria-disabled", "true");
+        row.setAttribute("aria-describedby", hint.id);
+      }
+      row.addEventListener("click", () => {
+        if (!usable(row)) return;
+        close(false);
+        item.pick();
+      });
+      return row;
     }
 
     function open() {
@@ -823,69 +880,95 @@ export function createSheetText({ html, label, placeholder, idPrefix, onChange }
       menu.id = menuId;
       menu.setAttribute("role", "menu");
       menu.setAttribute("aria-label", name);
-      const items = [];
-      for (const group of groups) {
-        let host = menu;
-        if (group.label) {
-          host = make("div", "desk-rich-menu__group");
-          host.setAttribute("role", "group");
-          host.setAttribute("aria-label", group.label);
-          const heading = make("div", "desk-rich-menu__label", group.label);
-          heading.setAttribute("aria-hidden", "true");
-          host.append(heading);
+      const wide = columns.length > 1;
+      if (wide) menu.classList.add("desk-rich-menu--columns");
+      let n = 0;
+      /** Each column's lines, top to bottom. */
+      const lanes = columns.map((column) => {
+        const host = wide ? make("div", "desk-rich-menu__column") : menu;
+        if (wide) {
+          host.setAttribute("role", "none");
           menu.append(host);
         }
-        for (const item of group.items) {
-          const checked = isChecked(group, item);
-          const row = make("button", "desk-rich-menu__item");
-          row.type = "button";
-          row.tabIndex = -1;
-          row.setAttribute("role", "menuitemradio");
-          row.setAttribute("aria-checked", String(checked));
-          const text = make("span", "desk-rich-menu__text", item.label);
-          if (item.sample) {
-            const swatch = make("span", "desk-rich-sample", "Aa");
-            swatch.setAttribute("aria-hidden", "true");
-            for (const [k, v] of Object.entries(item.sample)) swatch.setAttribute(`data-${k}`, v);
-            row.append(swatch);
+        const lane = [];
+        for (const section of column) {
+          let into = host;
+          if (section.label) {
+            into = make("div", "desk-rich-menu__group");
+            into.setAttribute("role", "group");
+            into.setAttribute("aria-label", section.label);
+            const heading = make("div", "desk-rich-menu__label", section.label);
+            heading.setAttribute("aria-hidden", "true");
+            into.append(heading);
+            host.append(into);
           }
-          if (item.fontSample) text.setAttribute("data-font", item.fontSample);
-          row.append(text);
-          row.addEventListener("click", () => {
-            close(false);
-            pick(group, item);
-          });
-          host.append(row);
-          items.push(row);
+          for (const item of section.items) {
+            const row = line(item, n++);
+            into.append(row);
+            lane.push(row);
+          }
         }
+        return lane;
+      });
+      const footLine = foot.map((item) => line(item, n++));
+      if (footLine.length) {
+        const row = make("div", "desk-rich-menu__foot");
+        row.setAttribute("role", "none");
+        row.append(...footLine);
+        menu.append(row);
       }
-      el.append(menu);
+      const rows = [...lanes.flat(), ...footLine];
+
+      /** Where Left or Right leads from `row`: along the foot, or to the next column's line at its place. */
+      function sideways(row, step) {
+        const ring = (list, i) => list[(i + step + list.length) % list.length];
+        if (footLine.includes(row)) {
+          const live = footLine.filter(usable);
+          return ring(live, live.indexOf(row));
+        }
+        const c = lanes.findIndex((lane) => lane.includes(row));
+        if (c < 0 || lanes.length < 2) return null;
+        const lane = ring(lanes, c);
+        const at = Math.min(lanes[c].indexOf(row), lane.length - 1);
+        for (let d = 0; d < lane.length; d++) {
+          for (const k of [at + d, at - d]) {
+            if (lane[k] && usable(lane[k])) return lane[k];
+          }
+        }
+        return null;
+      }
+
+      toolbar.append(menu);
       button.setAttribute("aria-expanded", "true");
       button.setAttribute("aria-controls", menuId);
       openMenu = { button, menu, close };
+      reasons = describeUnavailable(menu, { id: `${menuId}-unavailable` });
       showTools();
       placeMenu(menu, button);
 
-      const start = items.find((r) => r.getAttribute("aria-checked") === "true") ?? items[0];
-      start.focus({ preventScroll: true });
-      menu.scrollIntoView({ block: "nearest" });
-      start.scrollIntoView({ block: "nearest" });
+      const live = rows.filter(usable);
+      const start = (startAtChecked && live.find((r) => r.getAttribute("aria-checked") === "true")) || live[0];
+      start?.focus({ preventScroll: true });
+      start?.scrollIntoView({ block: "nearest" });
 
       menu.addEventListener("keydown", (e) => {
-        const i = items.indexOf(document.activeElement);
-        let to = null;
-        if (e.key === "ArrowDown") to = (i + 1) % items.length;
-        else if (e.key === "ArrowUp") to = (i - 1 + items.length) % items.length;
-        else if (e.key === "Home") to = 0;
-        else if (e.key === "End") to = items.length - 1;
-        else if (e.key === "Escape" || e.key === "Tab") {
+        if (e.key === "Escape" || e.key === "Tab") {
           e.preventDefault();
           e.stopPropagation();
           close(true);
           return;
-        } else return;
+        }
+        const now = rows.filter(usable);
+        const i = now.indexOf(document.activeElement);
+        let to = null;
+        if (e.key === "ArrowDown") to = now[(i + 1) % now.length];
+        else if (e.key === "ArrowUp") to = now[i < 0 ? now.length - 1 : (i - 1 + now.length) % now.length];
+        else if (e.key === "Home") to = now[0];
+        else if (e.key === "End") to = now[now.length - 1];
+        else if (e.key === "ArrowRight" || e.key === "ArrowLeft") to = sideways(document.activeElement, e.key === "ArrowRight" ? 1 : -1);
+        else return;
         e.preventDefault();
-        items[to].focus();
+        to?.focus();
       });
     }
 
@@ -898,14 +981,10 @@ export function createSheetText({ html, label, placeholder, idPrefix, onChange }
     return button;
   }
 
-  /* ── The toolbar ─────────────────────────────────────────────── */
+  /* ── The bar ─────────────────────────────────────────────────── */
 
   const tools = [];
   const toggles = [];
-  let indentButton = null;
-  let outdentButton = null;
-  let blockLabel = null;
-  let blockButton = null;
 
   function addTool(button) {
     tools.push(button);
@@ -913,129 +992,184 @@ export function createSheetText({ html, label, placeholder, idPrefix, onChange }
     return button;
   }
 
-  function separator() {
-    const sep = make("span", "desk-rich-sep");
-    sep.setAttribute("aria-hidden", "true");
-    toolbar.append(sep);
-  }
+  // The status line is the bar's top row, so a message moves none of its
+  // buttons where the bar hangs from its foot (desk-sheet-page.css).
+  toolbar.append(status);
 
-  /** A button; `content` is a Node or short text. */
-  function toolButton(name, content, onClick, shortcut) {
-    const button = make("button", "desk-rich-tool");
+  /**
+   * A button for a browser command that is on or off (aria-pressed), its
+   * word drawn in its own style; `shortcut` is its key, in a tip and to a
+   * screen reader.
+   */
+  function toggleButton(name, command, shortcut, look) {
+    const button = make("button", `desk-rich-tool desk-rich-tool--${look}`, name);
     button.type = "button";
-    button.setAttribute("aria-label", name);
-    button.title = shortcut ? `${name} (${shortcut})` : name;
-    if (shortcut) button.setAttribute("aria-keyshortcuts", shortcut.replace("Ctrl", "Control"));
-    if (typeof content === "string") {
-      button.textContent = content;
-      button.classList.add("desk-rich-tool--text");
-    } else button.append(content);
-    button.addEventListener("click", onClick);
+    button.setAttribute("aria-pressed", "false");
+    setTip(button, `${name} (${shortcut})`);
+    button.setAttribute("aria-keyshortcuts", shortcut.replace("Ctrl", "Control"));
+    button.addEventListener("click", () => act(() => exec(command)));
+    toggles.push({ button, command });
     return addTool(button);
   }
 
-  /** A button for a browser command that is on or off (aria-pressed). */
-  function toggleButton(name, content, command, shortcut, { keep = false } = {}) {
-    const run = () => exec(command);
-    const button = toolButton(name, content, () => act(keep ? keepingSelection(run) : run), shortcut);
-    button.setAttribute("aria-pressed", "false");
-    toggles.push({ button, command });
-    return button;
-  }
+  // 1. Bold and Italic, each its word in its own style.
+  toggleButton("Bold", "bold", "Ctrl+B", "bold");
+  toggleButton("Italic", "italic", "Ctrl+I", "italic");
 
-  // 1. The block
-  blockLabel = make("span", "desk-rich-tool__text", "Paragraph");
+  // 2. Link: its icon and its word, since an icon keeps its word.
+  const linkButton = make("button", "desk-rich-tool");
+  linkButton.type = "button";
+  linkButton.append(iconNode("link", { size: 16 }), make("span", "desk-rich-tool__text", "Link"));
+  setTip(linkButton, "Link (Ctrl+K)");
+  linkButton.setAttribute("aria-keyshortcuts", "Control+K");
+  linkButton.addEventListener("click", openLinkForm);
+  addTool(linkButton);
+
+  // 3. Paragraph ▾: the block's name over hidden copies of all four, so the
+  // button is as wide as the widest and keeps its width as the cursor moves.
   const BLOCKS = [
     { label: "Paragraph", value: "p" },
     { label: "Heading", value: "h2" },
     { label: "Subheading", value: "h3" },
     { label: "Quotation", value: "quote" },
   ];
-  blockButton = menuButton({
-    name: "Paragraph style",
-    content: blockLabel,
-    groups: [{ items: BLOCKS }],
-    isChecked: (_g, item) => item.label === currentBlockName(),
-    pick: (_g, item) => act(() => setBlock(item.value)),
-  });
-  addTool(blockButton);
-  separator();
-
-  // 2. Bold, italic, underline, strikethrough
-  const bold = toggleButton("Bold", "B", "bold", "Ctrl+B");
-  bold.classList.add("desk-rich-tool--bold");
-  const italic = toggleButton("Italic", "I", "italic", "Ctrl+I");
-  italic.classList.add("desk-rich-tool--italic");
-  const underline = toggleButton("Underline", "U", "underline", "Ctrl+U");
-  underline.classList.add("desk-rich-tool--underline");
-  const strike = toggleButton("Strikethrough", "S", "strikeThrough");
-  strike.classList.add("desk-rich-tool--strike");
-  separator();
-
-  // 3. Superscript, subscript
-  toggleButton("Superscript", "x²", "superscript");
-  toggleButton("Subscript", "x₂", "subscript");
-  separator();
-
-  // 4. Link
-  toolButton("Link", icon("link"), openLinkForm, "Ctrl+K");
-  separator();
-
-  // 5. Lists
-  toggleButton("Bulleted list", icon("ul"), "insertUnorderedList", undefined, { keep: true });
-  toggleButton("Numbered list", icon("ol"), "insertOrderedList", undefined, { keep: true });
-  indentButton = toolButton("Indent list item", icon("indent"), () => act(indent));
-  outdentButton = toolButton("Outdent list item", icon("outdent"), () => act(outdent));
-  separator();
-
-  // 6. Alignment
-  const alignIcon = make("span", "desk-rich-tool__icon");
-  alignIcon.append(icon("left"));
-  const ALIGNS = [{ label: "Left", value: null }, ...ALIGNMENTS.map((v) => ({ label: ALIGN_LABELS[v] ?? v, value: v }))];
-  addTool(
+  const blockLabel = make("span", "desk-rich-tool__text", "Paragraph");
+  const blockWords = make("span", "desk-rich-tool__words");
+  blockWords.append(blockLabel);
+  for (const block of BLOCKS) {
+    const room = make("span", "desk-rich-tool__room", block.label);
+    room.setAttribute("aria-hidden", "true");
+    blockWords.append(room);
+  }
+  const blockButton = addTool(
     menuButton({
-      name: "Text alignment",
-      content: alignIcon,
-      groups: [{ items: ALIGNS }],
-      isChecked: (_g, item) => {
-        const block = closestIn(lastRange?.startContainer, "p, h2, h3, div");
-        return (block?.getAttribute("data-align") ?? null) === item.value;
-      },
-      pick: (_g, item) => act(() => setAlign(item.value)),
+      name: "Paragraph style",
+      label: "Paragraph style: Paragraph",
+      content: [blockWords],
+      startAtChecked: true,
+      columns: [
+        [
+          {
+            items: BLOCKS.map((block) => ({
+              label: block.label,
+              role: "radio",
+              checked: () => block.label === currentBlockName(),
+              pick: () => act(() => setBlock(block.value)),
+            })),
+          },
+        ],
+      ],
     }),
   );
 
-  // 7. Style
-  const STYLE_MENU = STYLE_KEYS.map((key) => {
+  // 4. List ▾
+  /** The remembered selection, while it is in the text. */
+  const remembered = () => (lastRange && editable.contains(lastRange.commonAncestorContainer) ? lastRange : null);
+  /** The list nearest the cursor, or null. */
+  const listAt = () => closestIn(remembered()?.startContainer, "ul, ol");
+  /** The list items the remembered selection touches. */
+  const itemsAt = () => (remembered() ? itemsIn(remembered()) : []);
+  const listCommand = (command) => () => act(keepingSelection(() => exec(command)));
+  addTool(
+    menuButton({
+      name: "List",
+      content: [make("span", "desk-rich-tool__text", "List")],
+      columns: [
+        [
+          {
+            items: [
+              { label: "Bulleted list", role: "check", checked: () => listAt()?.nodeName === "UL", pick: listCommand("insertUnorderedList") },
+              { label: "Numbered list", role: "check", checked: () => listAt()?.nodeName === "OL", pick: listCommand("insertOrderedList") },
+              {
+                label: "Indent",
+                role: "command",
+                why: () => {
+                  const items = itemsAt();
+                  if (!items.length) return "Only in a list";
+                  return items.some((li) => listDepth(li) >= MAX_LIST_DEPTH) ? "Three levels at most" : null;
+                },
+                pick: () => act(indent),
+              },
+              { label: "Outdent", role: "command", why: () => (itemsAt().length ? null : "Only in a list"), pick: () => act(outdent) },
+            ],
+          },
+        ],
+      ],
+    }),
+  );
+
+  // 5. More formatting ▾: four columns (the marks and alignment; size; text
+  // color; background), then a horizontal line and clearing.
+  const MARKS = [
+    { label: "Underline", command: "underline", tags: "u", look: "underline" },
+    { label: "Strikethrough", command: "strikeThrough", tags: "s, strike, del", look: "strike" },
+    { label: "Superscript", command: "superscript", tags: "sup" },
+    { label: "Subscript", command: "subscript", tags: "sub" },
+  ];
+  const ALIGNS = [{ label: "Left", value: null }, ...ALIGNMENTS.map((v) => ({ label: ALIGN_LABELS[v] ?? v, value: v }))];
+  const alignAt = () => closestIn(remembered()?.startContainer, "p, h2, h3, div")?.getAttribute("data-align") ?? null;
+  /** One of the named styles as a section of radio lines, its default named too. */
+  function styleSection(key) {
     const [defaultLabel, defaultAt] = STYLE_DEFAULTS[key];
     const items = SPAN_STYLES[key].map((value) => ({
       label: STYLE_LABELS[key][value] ?? value,
       value,
-      ...(key === "font" ? { fontSample: value } : {}),
       ...(key === "color" || key === "mark" ? { sample: { [key]: value } } : {}),
     }));
     items.splice(defaultAt, 0, { label: defaultLabel, value: null });
-    return { key, label: STYLE_GROUP_NAMES[key], items };
-  });
+    return {
+      label: STYLE_GROUP_NAMES[key],
+      items: items.map((item) => ({
+        ...item,
+        role: "radio",
+        checked: () => styleAt(key) === item.value,
+        pick: () =>
+          act(() => {
+            if (!styleSelection(key, item.value)) say("Select some words first, then choose a style.");
+          }),
+      })),
+    };
+  }
   addTool(
     menuButton({
-      name: "Style",
-      content: make("span", "desk-rich-tool__text", "Style"),
-      groups: STYLE_MENU,
-      isChecked: (group, item) => styleAt(group.key) === item.value,
-      pick: (group, item) =>
-        act(() => {
-          if (!styleSelection(group.key, item.value)) say("Select some words first, then choose a style.");
-        }),
+      name: "More formatting",
+      content: [make("span", "desk-rich-tool__text", "More formatting")],
+      columns: [
+        [
+          {
+            items: MARKS.map((mark) => ({
+              label: mark.label,
+              role: "check",
+              look: mark.look,
+              checked: () => Boolean(closestIn(remembered()?.startContainer, mark.tags)),
+              pick: () => act(() => exec(mark.command)),
+            })),
+          },
+          {
+            label: "Alignment",
+            items: ALIGNS.map((align) => ({
+              label: align.label,
+              role: "radio",
+              checked: () => alignAt() === align.value,
+              pick: () => act(() => setAlign(align.value)),
+            })),
+          },
+        ],
+        [styleSection("size")],
+        [styleSection("color")],
+        [styleSection("mark")],
+      ],
+      foot: [
+        { label: "Horizontal line", role: "command", pick: () => act(insertRule) },
+        {
+          label: "Clear formatting",
+          role: "command",
+          why: () => (remembered() && !remembered().collapsed ? null : "Select words first"),
+          pick: () => act(clearFormatting),
+        },
+      ],
     }),
   );
-  separator();
-
-  // 8. Horizontal line, 9. Clear formatting
-  toolButton("Horizontal line", icon("hr"), () => act(insertRule));
-  toolButton("Clear formatting", icon("clear"), () => act(clearFormatting));
-
-  toolbar.append(linkForm);
 
   /* The roving tab stop. */
   let rove = 0;
@@ -1053,6 +1187,13 @@ export function createSheetText({ html, label, placeholder, idPrefix, onChange }
   toolbar.addEventListener("keydown", (e) => {
     const i = tools.indexOf(e.target);
     if (i < 0 || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === "Escape") {
+      // Back to the text, where the reader was (SH-14).
+      e.preventDefault();
+      e.stopPropagation();
+      restore();
+      return;
+    }
     let to = null;
     if (e.key === "ArrowRight") to = (i + 1) % tools.length;
     else if (e.key === "ArrowLeft") to = (i - 1 + tools.length) % tools.length;
@@ -1063,18 +1204,19 @@ export function createSheetText({ html, label, placeholder, idPrefix, onChange }
     tools[to].focus();
   });
 
-  // Ctrl+Z on a toolbar button undoes the typing, as it would in the text:
-  // the desk's own undo stands down anywhere in the editor (BA74).
+  // Ctrl+Z on a bar button or a menu line undoes the typing, as it would in
+  // the text: the desk's own undo stands down anywhere in the editor (BA74).
   toolbar.addEventListener("keydown", (e) => {
     if (!(e.ctrlKey || e.metaKey) || e.altKey || e.target.closest("input")) return;
     const key = e.key.toLowerCase();
     const command = key === "z" ? (e.shiftKey ? "redo" : "undo") : key === "y" && !e.shiftKey ? "redo" : null;
     if (!command) return;
     e.preventDefault();
+    closeMenus();
     act(() => exec(command));
   });
 
-  /** Keep the selection in the text while a toolbar or menu button is pressed. */
+  /** Keep the selection in the text while a bar, menu, or link form button is pressed. */
   el.addEventListener("mousedown", (e) => {
     if (editable.contains(e.target) || e.target.closest("input")) return;
     const range = rangeInside();
@@ -1082,20 +1224,23 @@ export function createSheetText({ html, label, placeholder, idPrefix, onChange }
     e.preventDefault();
   });
 
-  /** Bring the pressed states, the block name and the list buttons up to date. */
+  /**
+   * Bring Bold's and Italic's pressed states and the block's name up to date.
+   * The menus read their lines' states as they open.
+   */
   function refresh() {
     const inside = Boolean(rangeInside());
     for (const { button, command } of toggles) {
-      button.setAttribute("aria-pressed", String(inside && queryState(command)));
+      const pressed = String(inside && queryState(command));
+      if (button.getAttribute("aria-pressed") !== pressed) button.setAttribute("aria-pressed", pressed);
     }
-    const range = lastRange;
-    const items = range && inside ? itemsIn(range) : [];
-    const inList = items.length > 0;
-    indentButton.setAttribute("aria-disabled", String(!inList));
-    outdentButton.setAttribute("aria-disabled", String(!inList));
-    blockLabel.textContent = currentBlockName();
+    // Every letter typed brings a selectionchange, and so this: its words
+    // are set in place (setWords), or each letter is an undo of its own.
+    const name = currentBlockName();
+    setWords(blockLabel, name);
     // The visible word is in the name, whatever it says now (2.5.3; XA8-5).
-    blockButton.setAttribute("aria-label", `Paragraph style: ${blockLabel.textContent}`);
+    const label = `Paragraph style: ${name}`;
+    if (blockButton.getAttribute("aria-label") !== label) blockButton.setAttribute("aria-label", label);
   }
 
   function onSelectionChange() {
@@ -1192,7 +1337,7 @@ export function createSheetText({ html, label, placeholder, idPrefix, onChange }
     if (e.relatedTarget && el.contains(e.relatedTarget)) return;
     closeMenus();
     if (dirty) emit();
-    // Focus left with a mouse press: keep the toolbar until the press and its
+    // Focus left with a mouse press: keep the bar until the press and its
     // click are over, so nothing below slides up under the pointer meanwhile.
     if (!pointerDown || leaving) return;
     leaving = true;
@@ -1209,8 +1354,9 @@ export function createSheetText({ html, label, placeholder, idPrefix, onChange }
     document.addEventListener("pointercancel", done, true);
   });
 
-  // The text first, then the toolbar and the status line (SH5-6).
-  el.append(editable, toolbar, status);
+  // The text first, then the bar (its status line inside it) and the link
+  // form, so Tab goes from the text to the bar (SH5-6, SH-14).
+  el.append(editable, toolbar, linkForm);
 
   return {
     el,
@@ -1223,7 +1369,7 @@ export function createSheetText({ html, label, placeholder, idPrefix, onChange }
     focus() {
       restore();
     },
-    /** Whether focus is anywhere inside the editor, toolbar and menus included. */
+    /** Whether focus is anywhere inside the editor, its bar, menus, and link form included. */
     hasFocus() {
       return el.contains(document.activeElement);
     },

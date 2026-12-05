@@ -2,67 +2,91 @@
 //
 // Puts the Notebook panel in the right margin beside the reading column
 // (src/lib/desk-margin.mjs has the rules). The panel sits in a "rail": an
-// absolutely positioned strip running down the margin to just above the seam
-// where the page meets the footer's colour (a license band above the footer
-// counts as footer; on an article it ends at the bottom of the card; see
-// desk-frame.js). It starts so that the panel's "Notebook" heading lines up
-// with the top of the page's own heading ("Romans 8"; BVJ, 2026-10-06).
-// Inside it the panel is sticky, so it starts there and pins EDGE from the
-// top of the window as the reader scrolls. Its height is set so its bottom
-// stays EDGE above the bottom of the window, or at the rail's end once that
-// comes into view.
+// absolutely positioned strip running down the margin to the seam where the
+// page meets the footer (on an article it ends at the bottom of the card; see
+// desk-frame.js). On a chapter it starts at the top of <main>, right under
+// the place line (the surface's `start`), so it runs beside every chapter
+// the page has read on into, above the page's own as well as below (BVJ,
+// 2026-11-29: John 3, opened from the passage picker, had no Notebook beside
+// chapters 1 and 2 while the rail started at its heading). Elsewhere it
+// starts so that the panel's "Notebook" heading lines up with the top of the
+// page's own heading (BVJ, 2026-10-06).
+//
+// Inside it the panel is sticky, and its height never changes as the reader
+// scrolls (BVJ, 2026-11-29: "it shouldn't be height adjustable anymore"):
+// beside the text it is the window's height less the place line, pinned
+// under the line, and floating it is a card of the window's height less the
+// header, the line, and a gap above and below (desk.css). Where the page
+// can't show all of it, at the top of the page or the footer, the
+// rest is hidden above or below the window; the pane rises to show a foot
+// the header leaves below it (pane-rise.js).
 //
 // The rail is re-placed whenever the column or the page changes size (a new
 // text size from the Display tray, a window resize, the header's search strip
 // opening). When the margin is too narrow, the column's own elements (the
 // page's `move` list) are translated left only as far as the panel needs.
-// Nothing reflows, so the reader's line stays put, and full-width bands such
-// as the license band keep their full width.
+// Nothing reflows, so the reader's line stays put, and full-width bands
+// keep their full width.
 //
 // Where even that leaves no room (a narrow window), the notebook floats
 // (BVJ, 2026-10-07): expanded, the panel lies over the ends of the lines;
 // collapsed, the rail holds only a tab at the window's edge, clear of the
 // text. Either way the column moves only as far as the tab needs, so
-// expanding and collapsing never moves the text.
+// expanding and collapsing never moves the text there either.
 //
-// In the margin the reader can minimize it to the same tab (BVJ,
-// 2026-10-09). It starts minimized (BVJ, 2026-10-13), and the reader's choice
-// is remembered
-// (localStorage['lit-desk-min']: "1" minimized, "0" restored) so the next
-// page opens the same way, unless the reader chose a start of their own on
-// the notebook page (src/lib/desk-start.mjs); pressing Notebook or the tab
-// restores the panel.
+// Beside the text it is the Read page's right pane (BVJ, 2026-11-29: three
+// panes, the reader's note and bookmark icons on the left, the text in the
+// middle, the Notebook on the right "with no option to close or minimize
+// it"), so there it is never folded. It has no box of its own there (BVJ,
+// 2026-11-29): the page's background, and a hairline down the rail's left
+// edge (desk.css) that meets the place line's progress line at the top and
+// the footer's line at the bottom. <html data-desk-panes> says so, which
+// Layout.astro's pre-paint script stamps where the first placement will
+// hold the panes (firstPaint's `panes`) and this file keeps in step, on
+// while the Notebook is open beside the text and off where it floats. Only
+// floating does it fold to its tab, starting folded, and the reader opens
+// and folds it there; nothing about it is remembered (the start setting and
+// its keys retired with the panes; src/lib/desk-start.mjs).
 //
-// Only the expanded notebook makes room for itself (BVJ, 2026-10-14): the
-// column narrows (global.css, on `data-desk-expanded`, which this file owns),
-// the kept widths apply, and the column moves left where the margin is too
-// narrow. Folded to its tab, minimized or floating, nothing is narrowed and
-// the column moves only if the tab, which never lies over the text, needs
-// the room (placeFloating), and then only that far. Expanding and
-// minimizing therefore reflow the text (the
-// reader's line is held, keepReadingPlace); an earlier rule that they never
-// move it, made 2026-10-09, is withdrawn.
+// The open notebook keeps its room (Featherboa's Phase 5, BS-15: opening
+// and closing the panel moves no scripture, which reverses BVJ's "only the
+// expanded notebook makes room" of 2026-10-14). A chapter's column is the
+// same open or closed, Featherboa's three columns' text (global.css,
+// ScriptureLayout.astro), and the panel takes the 320 margin. While it is
+// open (`data-desk-expanded`, which this file owns) the kept widths apply,
+// and the column moves left as far as the panel needs where the margin is
+// too narrow, keeping the left pane folded to its icons (KEEP_LEFT).
+// Floating, the column moves only as far as the tab needs (placeFloating),
+// expanded or not. Only opening a closed notebook and closing it (the tour
+// putting things back) can move the text, and only where the margin can't
+// hold the panel or the reader kept widths; the reader's line is held
+// (keepReadingPlace).
 //
-// A Chapter View chapter opening with the notebook expanded is already moved
+// A Chapter View chapter opening with the notebook open is already moved
 // when this loads (E137): Layout.astro's pre-paint script works out the move
 // the first placement will make (firstPaint, desk-margin.mjs) and stamps it
 // as --desk-move, which global.css draws, so the page paints once, in place,
-// rather than centered and then moved. The rail takes that move over as it
+// rather than unmoved and then moved. The rail takes that move over as it
 // is made (takeOverMove): the same translate, now its own, and the stamp
 // gone, so every later move and the move back are this file's as before.
 //
 // On a Chapter View chapter, with the notebook in the margin, the reader can
-// drag the widths of their notes' margin, the LIT and the notebook
-// (widths.js). With widths kept, those place everything instead: the
-// notebook at the window's edge at the kept width, the column (set by
-// global.css from the same values) GAP before it, nothing moved by a
-// translate. Where they don't fit at all, the ordinary placement takes over.
+// drag the widths of the left margin, the LIT and the notebook
+// (widths.js), the lines between the three panes. With widths kept, those
+// place everything instead: the notebook at the window's edge at the kept
+// width, the column (set by global.css from the same values) GAP before it,
+// nothing moved by a translate. Where they don't fit at all, the ordinary
+// placement takes over. A chapter's column that opens wider than 660px
+// (OpenDyslexic's 45 characters) and leaves the Notebook no room is placed
+// the same way, given way toward 660 before the Notebook floats over its
+// lines (giveWay, desk-margin.mjs; BVJ, 2026-12-01, Q146), with nothing kept
+// and no line to drag, since its text is already under 45 characters.
 //
 // Floating and expanded, it would hide a link or a footnote reference that
 // keyboard focus reaches under it, and no scrolling brings that out (the
 // panel covers the page sideways). So when focus lands on something the
-// panel hides, the notebook folds to its tab, as Escape folds it, without
-// remembering the fold (Audit 8, XA8-14; WCAG 2.4.11).
+// panel hides, the notebook folds to its tab, as Escape folds it (Audit 8,
+// XA8-14; WCAG 2.4.11).
 //
 // Only loaded on a page with a reading column (desk-gate.js checks
 // readingSurface first).
@@ -71,17 +95,15 @@ import {
   EDGE,
   KEEP_LEFT,
   MOVE_PROP,
-  TAB_EDGE,
-  TAB_WIDTH,
+  chapterUnits,
+  giveWay,
   nextCollapsed,
-  panelHeight,
   placeFloating,
   placeInMargin,
 } from "../../lib/desk-margin.mjs";
 import { READING_SURFACES, readingSurface } from "../desk-frame.js";
-import { WIDTHS_EVENT, createWidths, keptFloatWidth } from "./widths.js";
+import { WIDTHS_EVENT, applyWidths, clearWidths, createWidths, keptFloatWidth } from "./widths.js";
 import { createFloatResize } from "./float-resize.js";
-import { MIN_KEY, startState } from "../../lib/desk-start.mjs";
 import { keepReadingPlace } from "../keep-reading-place.js";
 import { keepClearOfDock } from "../lit-panel.js";
 
@@ -93,12 +115,17 @@ import { keepClearOfDock } from "../lit-panel.js";
  *   expands, including when a placement does it (a window narrowed under it)
  * @param {{ widths?: boolean }} [options] `widths: false` leaves out the
  *   dragged widths: the desk's first stage (first-stage.js) only ever shows
- *   the minimized tab, which the widths never move.
- * @returns {{ show: (opts?: { expand?: boolean, remember?: boolean }) => void, hide: () => void,
- *   collapse: () => void, expand: (opts?: { remember?: boolean }) => void,
+ *   the floating notebook's tab, which the widths never move, and hands the
+ *   page to the shell once the panes hold.
+ * @returns {{ show: (opts?: { expand?: boolean }) => void, hide: () => void,
+ *   collapse: () => void, expand: () => void,
  *   state: () => { floating: boolean, collapsed: boolean }, destroy: () => void }}
- *   `destroy` hides the rail, puts the column back and stops listening: the
- *   first stage handing the page over to the panel's own rail.
+ *   `collapse` and `expand` act only where it floats: beside the text it is
+ *   the right pane, never folded.
+ *   `destroy` hides the rail and stops listening: the first stage handing
+ *   the page over to the panel's own rail. The column is left as it is, its
+ *   measure and its move, the move stamped again for the next rail to take
+ *   over (takeOverMove), so nothing reflows or moves between the two.
  */
 /**
  * Whether the rail hides `el`: the topmost thing at the middle of its box is
@@ -122,8 +149,9 @@ export function createRail(panel, tab, onChange = () => {}, { widths: withWidths
   const main = document.querySelector("main");
   const surface = readingSurface();
   const columnEls = surface.column.map((s) => document.querySelector(s)).filter(Boolean);
-  // Where the panel starts: its "Notebook" heading level with the page's
-  // heading, or (`start`) its top edge level with an element's top edge.
+  // Where the rail starts: (`start`) level with an element's top edge, as a
+  // chapter's starts with <main>, or else with the panel's "Notebook"
+  // heading level with the page's heading.
   const startEl = surface.start ? document.querySelector(surface.start) : null;
   const titleEl = (surface.title && document.querySelector(surface.title)) || main;
   // An element inside another one that moves would move twice, and the next
@@ -162,19 +190,6 @@ export function createRail(panel, tab, onChange = () => {}, { widths: withWidths
   let floating = false;
   let collapsed = false;
   let opening = false;
-  // Whether that showing is remembered: the tour's isn't (BA33).
-  let openingKept = true;
-  // The reader's own minimize, as opposed to collapsing because it floats.
-  let minimized = true;
-  try { minimized = startState((k) => localStorage.getItem(k)).minimized; } catch (_) {}
-  // `remember: false` changes this page alone: the tour expands the notebook
-  // to show it and writes nothing, so a tour cut short by a reload or a link
-  // leaves the next page as the reader had it (BA33).
-  const keepMinimized = (on, remember = true) => {
-    minimized = on;
-    if (!remember) return;
-    try { localStorage.setItem(MIN_KEY, on ? "1" : "0"); } catch (_) {}
-  };
 
   // The top of the capital letters on an element's first line, in the
   // window: the box of its first character, moved down by the space its font
@@ -210,8 +225,18 @@ export function createRail(panel, tab, onChange = () => {}, { widths: withWidths
     return { left: Math.min(...rects.map((r) => r.left)), right: Math.max(...rects.map((r) => r.right)) };
   };
 
-  // The page's room-making state. Setting it narrows or widens the column,
-  // so the reader's line is held through it.
+  // The undo bar stays under the text, not the window, with the Notebook
+  // closed too (Q147): the text sits left of center in the three columns,
+  // and moves with the window's width (SZ-20), so this follows every
+  // placement and, while closed, every resize (`schedule`).
+  const centerBar = () => {
+    if (!columnEls.length) return;
+    const col = columnBox();
+    root.style.setProperty("--desk-bar-center", `${(col.left + col.right) / 2}px`);
+  };
+
+  // The page's room-making state, on while the notebook is open. Setting it
+  // narrows or widens the column, so the reader's line is held through it.
   function setExpanded(on) {
     if (root.hasAttribute("data-desk-expanded") === on) return;
     keepReadingPlace(() => root.toggleAttribute("data-desk-expanded", on));
@@ -242,76 +267,91 @@ export function createRail(panel, tab, onChange = () => {}, { widths: withWidths
     document.dispatchEvent(new CustomEvent("desk:column-moved"));
   }
 
-  // Down to EDGE above the bottom of the window, wherever the panel's top is.
-  function fitHeight() {
-    panel.style.height = `${panelHeight(rail.getBoundingClientRect(), window.innerHeight)}px`;
-  }
-
   // The room the last placement kept, to tell when the Notebook grows.
   let lastDock = 0;
+
+  // A chapter's column given way toward 660 for the Notebook (Q146), worked
+  // out from the units the pre-paint script works it out from, so the first
+  // placement meets the page's stamp exactly; null where it needn't or can't.
+  const givenWay = (viewport) =>
+    giveWay({
+      viewport,
+      ...chapterUnits({
+        face: root.getAttribute("data-font") || "",
+        size: root.getAttribute("data-size") || "",
+        rootPx: parseFloat(getComputedStyle(root).fontSize),
+      }),
+    });
 
   function place() {
     const before = { floating, collapsed };
     if (!open) {
       setExpanded(false);
       setShift(0);
-      widths?.clear();
+      clearWidths();
       widths?.hideHandles();
       floatEdge.update({ visible: false });
       rail.hidden = true;
       floating = collapsed = false;
+      root.removeAttribute("data-desk-panes");
       root.style.removeProperty("--desk-dock-width");
-      root.style.removeProperty("--desk-bar-center");
+      centerBar();
       lastDock = 0;
       report(before);
       return;
     }
+    // Open, the page has the notebook's room (BS-15), set first, since
+    // everything below measures the column it gives.
+    setExpanded(true);
     const viewport = root.clientWidth;
     const wasFloating = floating;
     // The reader's widths, where kept and where they fit. Applied first, since
     // they set the column (global.css) that everything else measures.
     const lay = widths?.layout() ?? null;
     let box;
-    if (opening) keepMinimized(false, openingKept);
-    // Minimized, the kept widths wait: the ordinary placement below puts the
-    // tab at the edge and leaves the page alone.
-    if (lay && !lay.over && !minimized) {
-      widths.apply(lay);
+    // Whether the column has given way for the Notebook (Q146).
+    let gave = null;
+    if (lay && !lay.over) {
+      applyWidths(lay);
       floating = false;
-      collapsed = nextCollapsed({ floating, wasFloating, collapsed, opening, minimized });
+      collapsed = nextCollapsed({ floating, wasFloating, collapsed, opening });
       opening = false;
       box = { left: lay.panelLeft, width: lay.width, shift: 0 };
     } else {
-      widths?.clear();
-      // A chapter keeps room on its left for a footnote's Pin (E81).
+      clearWidths();
+      // A chapter keeps its left pane, folded to its icons (KEEP_LEFT: a
+      // note's circle and a bookmark's lane; the three panes, BVJ
+      // 2026-11-29).
       const keepLeft = studyColumn ? KEEP_LEFT : 0;
       const m = { viewport, column: columnBox(), main: main.getBoundingClientRect(), shift, keepLeft };
       const at = placeInMargin(m);
-      floating = at.over;
-      collapsed = nextCollapsed({ floating, wasFloating, collapsed, opening, minimized });
+      // No room beside a chapter's column that opens wider than 660: it gives
+      // way toward 660 before the Notebook floats over its lines (Q146).
+      gave = at.over && studyColumn ? givenWay(viewport) : null;
+      if (gave) applyWidths(gave);
+      floating = at.over && !gave;
+      collapsed = nextCollapsed({ floating, wasFloating, collapsed, opening });
       opening = false;
-      box = at;
-      if (collapsed) {
-        // Folded to its tab, minimized or floating: the tab at the window's
-        // edge. The tab never lies over the text, so the column moves, but
-        // only as far as the tab needs (often not at all).
-        const f = placeFloating(m);
-        box = { ...f.tab, shift: f.shift };
+      if (gave) {
+        box = { left: gave.panelLeft, width: gave.width, shift: 0 };
       } else if (floating) {
+        // The tab never lies over the text, so the column moves, but only as
+        // far as the tab needs (often not at all), expanded or folded.
         const f = placeFloating({ ...m, width: keptFloatWidth() });
-        box = { ...f.panel, shift: f.shift };
+        box = collapsed ? { ...f.tab, shift: f.shift } : { ...f.panel, shift: f.shift };
+      } else {
+        box = at;
       }
     }
+    // The Read page's three panes: the Notebook beside a chapter's text, not
+    // floating over it (never folded there: nextCollapsed).
+    root.toggleAttribute("data-desk-panes", !!studyColumn && !floating);
     setShift(box.shift);
-    // Decided last, since where the notebook ends up (floating can fold it
-    // unasked) says whether it makes room. A change reflows the column, and
-    // the observer places again with the new width.
-    setExpanded(!collapsed);
 
-    // Measured after the move, in document coordinates. The panel is shown
-    // first so its own heading can be measured: the rail starts that far
-    // above the page's heading. The collapsed tab starts level with the top
-    // of the heading's capitals.
+    // Measured after the move, in document coordinates. Without a `start`,
+    // the panel is shown first so its own heading can be measured: the rail
+    // starts that far above the page's heading, and the collapsed tab level
+    // with the top of the heading's capitals. Its height is desk.css's.
     rail.style.left = `${box.left + window.scrollX}px`;
     rail.style.width = `${box.width}px`;
     rail.classList.toggle("desk-rail--floating", floating);
@@ -325,9 +365,9 @@ export function createRail(panel, tab, onChange = () => {}, { widths: withWidths
     const bottom = endY();
     rail.style.top = `${top}px`;
     rail.style.height = `${Math.max(0, bottom - top)}px`;
-    if (!collapsed) fitHeight();
-    // The handles run down the same stretch as the panel, in the margin only.
-    if (widths && !floating && !collapsed) {
+    // The handles run down the same stretch as the panel, in the margin only,
+    // and not where the column has given way, whose text can't narrow further.
+    if (widths && !floating && !collapsed && !gave) {
       widths.placeHandles({ top, height: bottom - top, column: columnBox(), panelLeft: box.left });
     } else widths?.hideHandles();
     floatEdge.update({
@@ -354,14 +394,16 @@ export function createRail(panel, tab, onChange = () => {}, { widths: withWidths
     if (before.floating !== floating || before.collapsed !== collapsed) onChange({ floating, collapsed });
   }
 
-  // One placement per frame, however many observers fire.
+  // One placement per frame, however many observers fire. Closed, nothing is
+  // placed, but the undo bar's center still follows the column.
   let queued = false;
   const schedule = () => {
-    if (queued || !open) return;
+    if (queued) return;
     queued = true;
     requestAnimationFrame(() => {
       queued = false;
-      place();
+      if (open) place();
+      else centerBar();
     });
   };
   const observer = new ResizeObserver(schedule);
@@ -379,24 +421,10 @@ export function createRail(panel, tab, onChange = () => {}, { widths: withWidths
   // the web fonts are in.
   document.fonts?.ready.then(schedule);
 
-  // Scrolling moves the panel's top (natively, being sticky) until it pins,
-  // and brings the rail's end into view at the footer; the height follows.
-  let fitting = false;
-  const onScroll = () => {
-    if (!open || collapsed || fitting) return;
-    fitting = true;
-    requestAnimationFrame(() => {
-      fitting = false;
-      fitHeight();
-    });
-  };
-  window.addEventListener("scroll", onScroll, { passive: true });
-
-  /** Fold to the tab; `remember: false` for a fold the reader didn't ask for. */
-  function fold(remember = true) {
-    if (collapsed) return;
+  /** Fold to the tab, where it floats; beside the text it is never folded. */
+  function fold() {
+    if (collapsed || !floating) return;
     collapsed = true;
-    keepMinimized(true, remember);
     place();
     onChange({ floating, collapsed });
   }
@@ -408,20 +436,17 @@ export function createRail(panel, tab, onChange = () => {}, { widths: withWidths
     const target = e.target;
     requestAnimationFrame(() => {
       if (!open || !floating || collapsed || document.activeElement !== target) return;
-      if (railHides(target, rail)) fold(false);
+      if (railHides(target, rail)) fold();
     });
   };
   document.addEventListener("focusin", onFocusIn);
 
   return {
     // `expand`: the reader asked to see it, so it opens expanded even in a
-    // narrow window. Restoring it on a new page doesn't.
-    show({ expand = false, remember = true } = {}) {
+    // narrow window. A page opening doesn't: floating, it starts folded.
+    show({ expand = false } = {}) {
       open = true;
       opening = expand;
-      openingKept = remember;
-      // Asked to see it: measured as the expanded page it is about to be.
-      if (expand) setExpanded(true);
       place();
     },
     hide() {
@@ -429,22 +454,28 @@ export function createRail(panel, tab, onChange = () => {}, { widths: withWidths
       place();
     },
     collapse: () => fold(),
-    expand({ remember = true } = {}) {
+    expand() {
       if (!collapsed) return;
       collapsed = false;
-      keepMinimized(false, remember);
-      setExpanded(true);
       place();
       onChange({ floating, collapsed });
     },
     state: () => ({ floating, collapsed }),
+    /** Whether a width can be set here: the lines between the columns, or the floating Notebook's edge (Q436). */
+    canSetWidths: () => Boolean(widths?.shown() || floatEdge.shown()),
+    openWidths: (opener) => (widths?.shown() ? widths : floatEdge).openMenu(opener),
     destroy() {
       open = false;
-      place();
+      // The column stays put for the rail that takes over: its translate goes
+      // back to the stamp it was painted with, which global.css draws while
+      // data-desk-expanded stays on (E137), and the next rail takes it over.
+      if (shift && studyColumn) root.style.setProperty(MOVE_PROP, `${-shift}px 0`);
+      for (const el of moveEls) el.style.translate = "";
+      widths?.hideHandles();
+      floatEdge.update({ visible: false });
       observer.disconnect();
       window.removeEventListener("resize", schedule);
       window.removeEventListener("load", schedule);
-      window.removeEventListener("scroll", onScroll);
       document.removeEventListener(WIDTHS_EVENT, onWidths);
       document.removeEventListener("focusin", onFocusIn);
       rail.remove();

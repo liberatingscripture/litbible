@@ -13,6 +13,8 @@
 // builds its own plan; planWrite is what checks it before the shell commits it.
 
 import { BOOK_ORDER, bookKeyToLabel } from "../data/books.js";
+import { verseCount } from "../data/verse-counts.js";
+import { isVerseGap } from "../data/verse-gaps.js";
 import { chapterPath, isChapterAddress } from "./desk-passage.mjs";
 import { editRecord, emptyTrashRecord, restoreFromTrash, trashRecord, validateRecord } from "./desk-records.mjs";
 
@@ -93,9 +95,10 @@ export function planDelete(record, ctx) {
 /**
  * The bookmarks on one verse. `except` is the id of the one this tab is
  * following: it only rests at its verse and does not belong to it until the
- * follow ends (BVJ, 2026-11-04), so the verse's menu and the rule below leave it
- * out. A verse holds at most one bookmark that stays put and one that moves,
- * but a copy can bring more.
+ * follow ends (BVJ, 2026-11-04), so the verse menu's lines and Remove leave it
+ * out. It still counts as the verse's one that moves (BVJ, 2026-12-05, Q485),
+ * so the rules below take no `except`. A verse holds at most one bookmark that
+ * stays put and one that moves, but a copy can bring more.
  */
 export function bookmarksOn(records, { bookKey, chapter, verse }, { except = null } = {}) {
   return (records ?? []).filter(
@@ -111,12 +114,12 @@ const movesKind = (r) => r?.follow === true;
  * Which values of "Move as I read" a bookmark on this verse may take: the kind
  * the verse doesn't already hold (BVJ, 2026-11-04). Its own value is always
  * allowed, so a bookmark that is already a second of its kind can be edited.
- * `except` is the bookmark being followed, who doesn't count.
+ * The bookmark being followed counts where it rests (Q485).
  *
  * @returns {{ moves: boolean, stays: boolean }}
  */
-export function followChoices(records, record, { except = null } = {}) {
-  const others = bookmarksOn(records, record, { except }).filter((r) => r.id !== record.id);
+export function followChoices(records, record) {
+  const others = bookmarksOn(records, record).filter((r) => r.id !== record.id);
   const mine = movesKind(record);
   return {
     moves: mine || !others.some(movesKind),
@@ -129,17 +132,49 @@ export function followChoices(records, record, { except = null } = {}) {
  * the same transaction as the write): the new bookmark, or null and nothing
  * written when the verse already holds one of its kind (it stays put, or it
  * moves), so a second press, or a press before the panel has read the chapter,
- * never saves two (BA16). `except` is the bookmark this tab is following.
+ * never saves two (BA16). The bookmark this tab is following counts where it
+ * rests (BVJ, 2026-12-05, Q485).
  */
-export function planBookmark(records, record, options = {}) {
-  const same = bookmarksOn(records, record, options).some((r) => movesKind(r) === movesKind(record));
+export function planBookmark(records, record) {
+  const same = bookmarksOn(records, record).some((r) => movesKind(r) === movesKind(record));
   return same ? null : planSave(record);
+}
+
+/**
+ * Whether another bookmark that moves is on `record`'s verse. The bookmark
+ * this tab follows lands on any verse as the reader reads, but it can't be
+ * made to stop following on one that already has a bookmark that moves (BVJ,
+ * 2026-12-05, Q485), so a verse never keeps two.
+ */
+export function anotherMovesOn(records, record) {
+  return bookmarksOn(records, record).some((r) => r.id !== record.id && movesKind(r));
+}
+
+/**
+ * Where the bookmark this tab follows rests when the reader is at `pos`
+ * (`{ bookKey, chapter, verse }`): that verse, unless another bookmark that
+ * moves is on it. Then it steps aside to the nearest verse before it in the
+ * chapter without one, or at a chapter's start the nearest after it, passing
+ * over a verse the LIT leaves out (BVJ, 2026-12-05, Q486). So however a
+ * follow ends, a closed tab included, which runs no code, its verse is left
+ * with one bookmark that moves. Null when every verse of the chapter has one.
+ * `records` are the chapter's.
+ */
+export function restingPlace(records, record, pos) {
+  const free = (verse) =>
+    !isVerseGap(pos.bookKey, pos.chapter, verse) &&
+    !anotherMovesOn(records, { id: record.id, bookKey: pos.bookKey, chapter: pos.chapter, verse });
+  if (free(pos.verse)) return pos;
+  for (let verse = pos.verse - 1; verse >= 1; verse--) if (free(verse)) return { ...pos, verse };
+  const last = verseCount(pos.bookKey, pos.chapter);
+  for (let verse = pos.verse + 1; verse <= last; verse++) if (free(verse)) return { ...pos, verse };
+  return null;
 }
 
 /**
  * Remove a bookmark on a verse, each through its trash record, so the mark
  * goes from the margin (BA16). Given `id`, that one and any identical copy a
- * sync brought (the same name and kind); else every one the verse holds.
+ * sync brought (the same kind); else every one the verse holds.
  * Null when there is none. `trash` lists the trash records.
  */
 export function planUnbookmark(records, place, ctx, { id = null, except = null } = {}) {
@@ -147,7 +182,7 @@ export function planUnbookmark(records, place, ctx, { id = null, except = null }
   const chosen = id ? held.find((r) => r.id === id) : null;
   // Asked for one that isn't on the verse (it went, or it is the one resting): nothing is removed.
   if (id && !chosen) return null;
-  const targets = chosen ? held.filter((r) => r.id === id || ((r.label ?? "") === (chosen.label ?? "") && movesKind(r) === movesKind(chosen))) : held;
+  const targets = chosen ? held.filter((r) => r.id === id || movesKind(r) === movesKind(chosen)) : held;
   const plans = targets.map((r) => planDelete(r, ctx));
   if (!plans.length) return null;
   return {
@@ -414,17 +449,6 @@ export function recordHref(r) {
   if (!path) return null;
   if (!r.verse) return path;
   return r.endVerse && r.endVerse !== r.verse ? `${path}#v${r.verse}-${r.endVerse}` : `${path}#v${r.verse}`;
-}
-
-/**
- * The Read View link for a record on the text: the verse in its book's Read
- * View (`/read/romans/#romans-8-v3`, Read View's own verse ids), or the
- * chapter (`#ch-8`) for one with no verse. Null for one not on the text.
- */
-export function recordReadHref(r) {
-  if (!isChapterAddress(r?.bookKey, r?.chapter)) return null;
-  const path = `/read/${r.bookKey}/`;
-  return r.verse ? `${path}#${r.bookKey}-${r.chapter}-v${r.verse}` : `${path}#ch-${r.chapter}`;
 }
 
 const KIND_NAMES = {

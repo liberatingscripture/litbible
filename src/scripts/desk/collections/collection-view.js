@@ -1,19 +1,23 @@
 // src/scripts/desk/collections/collection-view.js
 //
-// One collection (STUDY-DESK.md, D13, mock part b), drawn by both of its homes:
-// "‹ My collections", its name and description, its actions (Add ▾,
-// Add to sheet…, Rename…, Print, Delete), the order switch, and its members,
-// each on a sheet of its own in the Sheets editor's part look (E192), as the
-// desk's own rows (record-rows.js, as My Notebook draws them). In Bible order
-// a record inside a collected passage lies on that passage's sheet (E193).
+// One collection (STUDY-DESK.md, D13, mock part b), drawn in Study's
+// Collections pane (collection-pane.js) and on paper (collection-print.js):
+// "‹ All collections", its name and description, its actions (Add ▾,
+// Add to sheet…, Rename…, Print…, Delete), the order switch, and its members,
+// each a row with a hairline under it and no fill (BVJ, 2026-12-02), as the
+// desk's own rows (record-rows.js, as the Notebook draws them). In Bible order
+// a record inside a collected passage lies in that passage's row (E193).
 // There is no "Make a sheet" (D13, decision 36; BVJ, 2026-11-19): Add to
 // sheet…'s "New sheet" row makes that sheet.
 // Nothing here has a look of its own (decision 25): every class is one the
-// site already has, and styles/v2/collections.css only places them.
+// site already has, and desk.css's "Collections (D13)" section only places
+// them. The view's own classes keep the name of its first home, the
+// /collections page (`collection-page__*`), which went in Featherboa's
+// Phase 11e.
 //
 // What is shown comes from `collectionRows` (desk-collections.mjs) in the
 // collection's own order: Bible order, By type, or My order. Only My order
-// shows headings. Each member's sheet opens with a sheet part's head (E211):
+// shows headings. Each member's row opens with a sheet part's head (E211):
 // the grip, the kind as the part's name, and its buttons, ↑, ↓ and Remove, at
 // the right; the whole head drags. Every order moves a row (E212), by the
 // head, ↑ and ↓, or Alt+Up and Alt+Down on a row; each move is `moveShown`,
@@ -32,53 +36,46 @@
 // "Leave it out of this collection" (its id goes into the rule's `except`);
 // the line then counts "1 left out" and brings each back.
 //
-// The host. The page (collection-page.js) and, from step 4 of the pane's order
-// of work, /desk's Collections pane each hand the view and the list
-// (collection-list.js) one object, the shared part of it made by `viewHost`:
+// The host. Study's Collections pane and the copy drawn for paper each hand
+// the view and the list (collection-list.js) one object, the shared part of
+// it made by `viewHost`:
 // - `store`, `ctx` and `base`;
 // - `root`, the host's own element. Everything a view looks for (focus keys,
 //   the button a window gives focus back to) is found inside it, never with
 //   `document.querySelector`, so two Collections panes never answer for each
 //   other;
 // - `idSuffix`, which ids, the order switch's radio name and focus keys carry
-//   (`focusKey`); none on the page, whose keys are the plain words;
-// - `open(id)` and `toList()`, which show one collection or the list (they
-//   replace the page's `go(href)`): the page turns them into its address and
-//   history, the pane into its layout field;
+//   (`focusKey`): the pane's id, or the paper's "print"; with none, the
+//   keys are the plain words;
+// - `open(id)` and `toList(how)`, which show one collection or the list: the
+//   pane keeps them in its layout field; "‹ All collections" passes
+//   `{ asked: true }`, which Study's place turns into a new history entry,
+//   where a list it falls back to (a deletion) takes the entry it had (Q352);
 // - `refresh(focusKeys, { reveal, drawn })`, which draws the view again and
 //   puts focus on the first of those keys that is there; `reveal` scrolls that
 //   row into view (E200), and `drawn` runs as soon as the view is in, before
 //   anything is awaited (E213's hold);
-// - optional: `listHref` and `href(id)`, the list's and a collection's
-//   addresses, which make "‹ My collections" and a row of the list links
-//   (the page); `backLabel`; `headingTag` and `headingClass` for the title;
-//   `newTabLinks`, which opens the help link in a new tab;
-// - optional, for the two homes' differences (D13, decisions 26, 27, 29, 32
-//   and 36): `deskHref(id)`, the page's "Open in Study Desk" link after
-//   its actions (E210); `ownPageHref(id)`, the pane's "Open on its own page" (a new
-//   tab) in Print's place, since a print from /desk prints the desk;
-//   and `goHere`, `{ can(member),
+// - optional: `headingTag` and `headingClass` for the title;
+// - optional: `print(id)`, which Print… runs (Study's place: collection-print.js,
+//   Phase 11e, Q354), Print… drawn only where it is given, so the copy drawn
+//   for paper, which sets `print: false`, has none; and `goHere`, `{ can(member),
 //   go(member) }`, which a plain click on a reference (a passage's or a
 //   record's, a sheet's name included) runs in place of following its link,
-//   as My Notes' `goHere` does (BA124). A modified click still opens the page;
-//   and `listHead`, the list's title and "New collection" in one row, as a
-//   Sheets pane's "My sheets" and "New sheet" are (E186), where the page's
-//   "New collection…" sits under its title, as /sheets' "New sheet…" does;
-//   and `listIntro`, the page's short description of the feature under the
-//   list's title, as /sheets has one (E187);
-// - optional, the last line of "Add ▾" (E177; BVJ, 2026-11-19: "On
-//   /collections it should Go to My Notebook. On /desk, it should open the My
-//   Notes pane."): `notebookHref`, the page's "From My Notebook," a link in
-//   this tab, or `openNotes()`, the pane's "From My Notes," which opens a My
-//   Notes pane beside it;
+//   as Notes' `goHere` does (BA124). A modified click still opens the page;
+// - optional, the last line of "Add ▾" (E177): `openNotes()`, the pane's
+//   "From Notebook," which opens a Notebook tab beside it; and
+//   `showLabel(record, labelId)`, a label's "Show only Advent" (E255), which
+//   opens one at the record's chapter, narrowed to the label;
 // - from `viewHost`: `viewState(id)` (what a view keeps while it is drawn
 //   again: an open form, a heading being renamed), `listState` (the list's
-//   New collection form, E190: open or not, and its words), `openWords` (the passages
+//   New collection form, E190: open or not, and its words; and the rows
+//   chosen, NB-11), `openWords` (the passages
 //   shown whole, by row key, for the visit), `chapterText` (a chapter's anchor
 //   text, for checking a typed reference), `passageText` (a passage's words,
 //   read once a place), and `parse` (the reference reader). A test replaces
 //   the last three.
 
+import { iconNode, icon } from "../../../lib/icons.mjs";
 import { labelMap } from "../../../lib/desk-labels.mjs";
 import { nestRows } from "../../../lib/desk-collection-nest.mjs";
 import { COLLECTION_ORDERS, collectionTooBig } from "../../../lib/desk-collection-format.mjs";
@@ -97,7 +94,9 @@ import {
   removeItem,
   removeMember,
   removeRule,
+  ruleStoppedWords,
   ruleToItems,
+  ruleWords,
   setCollectionFields,
   setOrder,
   shownRows,
@@ -105,37 +104,44 @@ import {
 import { passageForReference, passageReference } from "../../../lib/desk-sheet-passages.mjs";
 import { describeRefusal } from "../../../lib/desk-sheet-ref-refusal.mjs";
 import { bookKeyToLabel } from "../../../data/books.js";
-import { recordHref, recordReference } from "../../../lib/desk-store-core.mjs";
+import { kindName, recordHref, recordReference } from "../../../lib/desk-store-core.mjs";
 import { undoEntry } from "../history.js";
 import { recordRow } from "../record-rows.js";
 import { showNotice, showUndo } from "../undo-bar.js";
-import { buttons, make } from "../dom.js";
+import { buttons, chosenMark, follow, make } from "../dom.js";
 import { setTip } from "../../tip.js";
-import { plural } from "../desk-text.js";
-import { newTabMark } from "../glyphs.js";
 import { parseReference } from "../../search-core.js";
 import { openButtonMenu } from "../button-menu.js";
-import { labelsToAdd, openAddLabels, openAddSheet, sheetsToAdd } from "./add-records.js";
+import {
+  colorsToAdd,
+  labelsToAdd,
+  markersToAdd,
+  openAddColors,
+  openAddLabels,
+  openAddMarkers,
+  openAddSheet,
+  sheetsToAdd,
+} from "./add-records.js";
 import { alsoInside } from "./add-passage.js";
 import { openAddToSheet } from "./collection-sheet.js";
 import { openNameWindow } from "./name-window.js";
+// A passage's words as a scripture page sets them, or null when they can't be
+// read (E171; BVJ, 2026-11-19): its paragraphs and poetry lines, italics, and
+// verse numbers, with no footnote letters. A test may hand back plain text.
+import { readPassageWords } from "../sheets/offer-rows.js";
 
 const button = buttons("desk-sheet__btn");
 
-const ORDER_NAMES = { bible: "Bible order", type: "By type", mine: "My order" };
+const ORDER_NAMES = { bible: "Bible order", type: "By type", mine: "Your order" };
 const FAILED = "That couldn’t be saved in this browser, so nothing changed. Try again.";
 const FULL = "This collection is full, so nothing was added.";
 const UNREAD = "These verses couldn’t be read just now.";
 
 // The caret a note and a pinned footnote open with in My Notes (E118).
-const ICON_CARET = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
-  stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-  <path d="M6 9l6 6 6-6" /></svg>`;
+const ICON_CARET = icon("down", { size: 16 });
 
-// "Add ▾"'s caret, at /sheets' "Save as ▾" size (E177).
-const ICON_ADD_CARET = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
-  stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-  <path d="M6 9l6 6 6-6" /></svg>`;
+// "Add ▾"'s caret (E177), a size under ICON_CARET's.
+const ICON_ADD_CARET = icon("down", { size: 14 });
 
 /* ── The host's shared part, and what every view looks for in it ──── */
 
@@ -146,28 +152,6 @@ async function readChapterText(bookKey, chapter) {
     const source = await loadChapterPage(bookKey, chapter);
     return source.textBox ? source.anchorText() : null;
   } catch (_) {
-    return null;
-  }
-}
-
-/**
- * The words of `where` ({ bookKey, chapter, verse, endVerse }) as a scripture
- * page sets them, or null when they can't be read (E171; BVJ, 2026-11-19): an
- * element holding its paragraphs and poetry lines, italics, and verse
- * numbers, with no footnote letters (`passageWords` drops them when asked to
- * keep none). A test may hand back plain text instead.
- */
-async function readPassageWords(where) {
-  try {
-    const { readPassage, passageWords } = await import("../sheets/sheet-lit.js");
-    const m = { bookKey: where.bookKey, chapter: where.chapter, verse: where.verse, endVerse: where.endVerse };
-    const view = await readPassage(m);
-    if (!view.ok) return null;
-    // passageWords gives { el, base }: the words are its element.
-    return passageWords(view, m)?.el ?? null;
-  } catch (err) {
-    // Said aloud: a quiet failure here once hid that no live words were ever read.
-    console.error("Study Desk: a collection's passage couldn’t be read", err);
     return null;
   }
 }
@@ -202,8 +186,9 @@ export function viewHost({ store, ctx, base, chapterText = readChapterText, pass
       if (!states.has(id)) states.set(id, { adding: false, typed: "", heading: false, headingText: "", editing: null });
       return states.get(id);
     },
-    // The list's New collection form (E190): open or not, and what is typed in it.
-    listState: { open: false, name: "", description: "" },
+    // The list's New collection form (E190): open or not, and what is typed
+    // in it; and the collections chosen (NB-11), a desk-choose.mjs choice.
+    listState: { open: false, name: "", description: "", choice: null },
   };
 }
 
@@ -214,46 +199,21 @@ export const focusKey = (host, name) => (host.idSuffix ? `${name}--${host.idSuff
 export const keyed = (host, name) =>
   host.root?.querySelector(`[data-focus-key="${CSS.escape(focusKey(host, name))}"]`) ?? null;
 
-/** The view's title: the page's h1, or what the host asks for. */
+/** The view's title: an h1 unless the host asks for another heading. */
 export const heading = (host, text) => make(host.headingTag ?? "h1", host.headingClass ?? "sheets-page__title", text);
 
-/** A plain click on a link runs `run` in place; a modified one is left to the browser (a new tab). */
-export function follow(e, run) {
-  if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
-  e.preventDefault();
-  run();
-}
-
 /**
- * "‹ My collections": a link where the host gives the list's address, else a
- * button in the Sheets pane's top row (`desk-sheet__top`), whose spacing puts
- * the title where a sheet's title sits under "‹ All sheets" (the mock).
+ * The way back to the list, "‹ All collections": a button in the pane's top
+ * row (`desk-sheet__top`).
  */
 function backTo(host) {
-  const label = host.backLabel ?? "‹ My collections";
-  if (host.listHref) {
-    const back = make("a", "sheets-page__back", label);
-    back.href = host.listHref;
-    back.addEventListener("click", (e) => follow(e, () => host.toList()));
-    back.dataset.focusKey = focusKey(host, "back");
-    return back;
-  }
-  const back = button(label, "desk-sheet__btn desk-sheet__btn--quiet");
-  back.addEventListener("click", () => host.toList());
+  const back = button("All collections", "desk-sheet__btn desk-sheet__btn--quiet");
+  back.prepend(iconNode("back"));
+  back.addEventListener("click", () => host.toList({ asked: true }));
   back.dataset.focusKey = focusKey(host, "back");
   const top = make("div", "desk-sheet__top");
   top.append(back);
   return top;
-}
-
-/** The pane's "Open on its own page", in a new tab: the Sheets pane's quiet link. */
-function ownPageLink(href) {
-  const a = make("a", "desk-sheet__btn desk-sheet__btn--quiet desk-sheet__print", "Open on its own page");
-  a.href = href;
-  a.target = "_blank";
-  a.rel = "noopener";
-  a.append(newTabMark(), make("span", "sr-only", " (opens in a new tab)"));
-  return a;
 }
 
 // Each row's words measured again when their box changes size (the window, the
@@ -291,7 +251,7 @@ export async function writePlan(host, plan) {
     });
   } catch (err) {
     if (collectionTooBig(err)) return { refused: err };
-    console.error("Study Desk: the collection couldn’t be changed", err);
+    console.error("Study: the collection couldn’t be changed", err);
     return { failed: true };
   }
   return made ?? { failed: true };
@@ -317,8 +277,9 @@ const nameOfRow = (row) =>
         : recordReference(row.record) || row.record.kind;
 
 /**
- * The view of collection `id`: { nodes, title, focus }. A collection that
- * isn't there (deleted, or another browser's) is a note with the way back.
+ * The view of collection `id`: { nodes, focus }. A collection that isn't
+ * there (deleted, or another browser's) is a note with the way back, marked
+ * `gone`, which Study's pane never draws: it goes to its list (Q352).
  */
 export async function collectionView(host, id) {
   const records = await host.store.all();
@@ -327,15 +288,15 @@ export async function collectionView(host, id) {
   const key = (name) => focusKey(host, name);
   if (!c) {
     const title = heading(host, "Collection not found");
-    const note = make("p", "desk-np__intro", "This collection isn’t in this browser’s notebook. It may have been deleted.");
-    return { nodes: [back, title, note], title: "Collection not found | Liberation and Inclusion Translation", focus: title };
+    const note = make("p", "desk-np__intro", "This collection isn’t in this browser’s Notebook. It may have been deleted.");
+    return { nodes: [back, title, note], focus: title, gone: true };
   }
   const name = collectionName(c);
   const shown = collectionRows(c, records);
   const state = host.viewState(id);
   const title = heading(host, name);
   title.dataset.focusKey = key("title");
-  // The undo bar leaves out "Open the collection" while it is on screen (E205; add-passage.js).
+  // The undo bar leaves out "Open collection" while it is on screen (E205; add-passage.js).
   title.dataset.collectionShown = id;
   const nodes = [back, title];
   if (c.description) nodes.push(make("p", "desk-np__intro collection-page__description", c.description));
@@ -344,7 +305,7 @@ export async function collectionView(host, id) {
   const actions = make("div", "collection-page__actions");
   // The page's one primary button (E126): adding is what the page is for (BVJ,
   // 2026-11-19). "Add ▾" (E177) opens a menu of what can go in, its caret
-  // drawn as /sheets' "Save as ▾" draws one.
+  // drawn small after the word.
   const add = button("Add", "desk-sheet__btn desk-sheet__btn--primary collection-page__add");
   const caret = make("span", "collection-page__add-more");
   caret.setAttribute("aria-hidden", "true");
@@ -360,29 +321,21 @@ export async function collectionView(host, id) {
   toSheet.setAttribute("aria-haspopup", "dialog");
   const rename = button("Rename…");
   rename.dataset.focusKey = key("rename");
-  const print = button("Print");
-  print.dataset.focusKey = key("print");
   const del = button("Delete");
   del.dataset.focusKey = key("delete");
   del.setAttribute("aria-label", `Delete ${name}`);
-  // Each home offers the other (decision 27). A print from /desk would print
-  // the desk, so the pane has "Open on its own page" in Print's place
-  // (decisions 32 and 36); the page keeps Print and ends with "Open in Study
-  // Desk", in this tab, in the look of /sheets' "Edit in Study Desk": a green
-  // link set apart from the buttons, since it leaves the page (E210).
-  if (host.ownPageHref) {
-    const own = ownPageLink(host.ownPageHref(id));
-    own.dataset.focusKey = key("own-page");
-    actions.append(add, toSheet, rename, del, own);
-  } else {
-    actions.append(add, toSheet, rename, print, del);
-    if (host.deskHref) {
-      const desk = make("a", "collection-page__desk-link", "Open in Study Desk");
-      desk.href = host.deskHref(id);
-      desk.dataset.focusKey = key("desk");
-      actions.append(desk);
-    }
+  // Study's place prints the collection alone (`print(id)`, collection-print.js;
+  // Phase 11e, Q354), where a plain print would print Study's page. Print… is
+  // drawn only where the host can print it, so the copy drawn for paper
+  // (`print: false`) has none.
+  actions.append(add, toSheet, rename);
+  if (typeof host.print === "function") {
+    const print = button("Print…");
+    print.dataset.focusKey = key("print");
+    print.addEventListener("click", () => host.print(id));
+    actions.append(print);
   }
+  actions.append(del);
   nodes.push(actions);
 
   const form = passageForm(host, c, state, () => {
@@ -392,19 +345,10 @@ export async function collectionView(host, id) {
   });
   form.hidden = !state.adding;
   nodes.push(form);
-  // Add toggles its menu. A mouse press on Add while the menu is open takes
-  // focus out of it, which closes it before the click, so whether it was open
-  // is noted at the press, or the click would open it again.
+  // Add toggles its menu (a mouse's second press is the menu's own to answer).
   let menu = null;
-  let openAtPress = false;
-  add.addEventListener("pointerdown", () => {
-    openAtPress = Boolean(menu);
-  });
   add.addEventListener("click", () => {
-    const wasOpen = openAtPress || Boolean(menu);
-    openAtPress = false;
-    menu?.close(true);
-    if (wasOpen) return;
+    if (menu) return menu.close(true);
     menu = openButtonMenu({
       button: add,
       id: `collectionAddMenu${host.idSuffix ? `-${host.idSuffix}` : ""}`,
@@ -420,8 +364,8 @@ export async function collectionView(host, id) {
         const at = add.getBoundingClientRect();
         const near = { left: at.left, top: at.bottom + 8 };
         const back = () => keyed(host, "add");
-        if (type === "sheet") openAddSheet({ store: host.store, ctx: host.ctx, collection: c, near, back });
-        else if (type === "label") openAddLabels({ store: host.store, ctx: host.ctx, collection: c, near, back });
+        const opens = { sheet: openAddSheet, label: openAddLabels, color: openAddColors, marker: openAddMarkers }[type];
+        if (opens) opens({ store: host.store, ctx: host.ctx, collection: c, near, back });
         else if (type === "notes") host.openNotes?.();
       },
       onClose: (closing) => {
@@ -468,14 +412,12 @@ export async function collectionView(host, id) {
     });
   });
 
-  print.addEventListener("click", () => window.print());
-
   del.addEventListener("click", async () => {
     let trash = null;
     try {
       trash = await host.store.remove(id);
     } catch (err) {
-      console.error("Study Desk: couldn’t delete a collection", err);
+      console.error("Study: couldn’t delete a collection", err);
       showNotice("The collection couldn’t be deleted in this browser. Try again in a moment.");
       return;
     }
@@ -486,11 +428,12 @@ export async function collectionView(host, id) {
 
   /* ── The order ────────────────────────────────────────────────── */
   const bar = make("div", "collection-page__bar");
-  const seg = make("div", "desk-seg");
+  // The kit's outlined row of choices, as the Display tray's are (Q398).
+  const seg = make("div", "kit-choices kit-segments collection-page__order");
   seg.setAttribute("role", "radiogroup");
   seg.setAttribute("aria-label", "Order");
   for (const order of COLLECTION_ORDERS) {
-    const label = make("label", "desk-seg__option");
+    const label = make("label", "kit-tab");
     const input = make("input", "desk-seg__input");
     input.type = "radio";
     // Each host's own group: two panes showing collections must not share one,
@@ -506,14 +449,14 @@ export async function collectionView(host, id) {
       if (said) showNotice(said);
       host.refresh([key("order")]);
     });
-    label.append(input, make("span", "desk-seg__text", ORDER_NAMES[order]));
+    label.append(input, chosenMark(), make("span", null, ORDER_NAMES[order]));
     seg.append(label);
   }
   bar.append(seg);
   const mine = shown.order === "mine";
   nodes.push(bar);
   if (mine) {
-    const addHeading = button("Add a heading");
+    const addHeading = button("Add heading");
     addHeading.dataset.focusKey = key("heading");
     addHeading.setAttribute("aria-expanded", String(state.heading));
     bar.append(addHeading);
@@ -532,21 +475,20 @@ export async function collectionView(host, id) {
   for (const info of shown.rules) nodes.push(ruleLine(host, c, info));
 
   /* ── The members ──────────────────────────────────────────────── */
-  // Each member lies on a sheet of its own, the Sheets editor's part
-  // (.desk-sheet__module; BVJ, 2026-11-20, E192), on the page and in a pane
-  // alike: in a run of one kind the sheets touch, and a change of kind leaves
-  // the gap between a sheet's parts. A group's label and a heading lie on the
-  // page between them. In Bible order a record wholly inside a passage lies on
-  // that passage's sheet, under its words (E193; the rule is nestRows').
+  // Each member is a row, parted from the next by a hairline (BVJ,
+  // 2026-12-02), and the rows of one kind in a row are one list
+  // (`ul.collection-page__run`). A group's label and a heading stand between
+  // them. In Bible order a record wholly inside a passage lies in that
+  // passage's row, under its words (E193; the rule is nestRows').
   const members = make("div", `collection-page__members${mine ? " collection-page__members--mine" : ""}`);
   if (!shown.rows.length) {
     members.append(make("p", "desk-sheet__empty", "Nothing in this collection yet. Add a passage with the button above."));
   }
   const labels = labelMap(records);
   // What a move counts places in: the rows as they are drawn (E212).
-  const rowCtx = { labels, order: shown.order, rows: shownRows(c, records, shown.order), rules: shown.rules };
+  const rowCtx = { labels, records, order: shown.order, rows: shownRows(c, records, shown.order), rules: shown.rules };
   const rows = shown.order === "bible" ? nestRows(shown.rows) : shown.rows;
-  // My Notebook's serif group heading (E195), a level under the view's title.
+  // The notebook page's serif group heading (E195, `.desk-np__h3`), a level under the view's title.
   const groupTag = host.headingTag === "h3" ? "h4" : "h2";
   let run = null;
   let runKind = null;
@@ -564,7 +506,7 @@ export async function collectionView(host, id) {
     members.append(gaps.zone(null));
     if (state.headingAt === TOP) members.append(gaps.form(null));
   }
-  // In Bible order the sheets come first, and a label names where the verses begin.
+  // In Bible order the kept sheets come first, and a label names where the verses begin.
   let byVerse = shown.order === "bible" && rows[0]?.type === "group";
   for (const row of rows) {
     if (row.type === "group") {
@@ -610,7 +552,7 @@ export async function collectionView(host, id) {
   }
   wireMoves(host, c, members, shown.order);
   nodes.push(members);
-  return { nodes, title: `${name} | Liberation and Inclusion Translation`, focus: title };
+  return { nodes, focus: title };
 }
 
 /* ── My order's gap pills (E196) ────────────────────────────────── */
@@ -619,8 +561,9 @@ const TOP = "\u0000top";
 
 /**
  * The sheet editor's gap pill, for headings (BVJ, 2026-11-20, E196): a line
- * with "+ Heading" across the space under each row of My order, and above the
+ * with "Heading" across the space under each row of My order, and above the
  * first, shown under the pointer or on keyboard focus (`.desk-sheet__after`).
+ * The line stops either side of the word (BVJ, 2026-12-02).
  * It opens a heading's field right there, so a heading lands where it is
  * wanted in one step. As in the sheet editor, the pills are one Tab stop (the
  * one last used, kept in the view's state), and the up and down arrows, Home
@@ -639,14 +582,15 @@ function gapPills(host, c, state, rows) {
   };
   const zone = (row) => {
     const z = make("div", "desk-sheet__after collection-page__gap");
-    const pill = button("+ Heading", "desk-sheet__after-btn");
+    const pill = button("Heading", "desk-sheet__after-btn");
+    pill.prepend(iconNode("new"));
     const where = row ? `after ${nameOfRow(row)}` : "at the top";
-    pill.setAttribute("aria-label", `Add a heading ${where}`);
+    pill.setAttribute("aria-label", `Add heading ${where}`);
     pill.setAttribute("aria-describedby", keysId);
     pill.setAttribute("aria-expanded", String(state.headingAt === at(row)));
     pill.dataset.gap = at(row);
     pill.dataset.focusKey = focusKey(host, `gap-${at(row)}`);
-    setTip(pill, "Add a heading here");
+    setTip(pill, "Add heading here");
     pill.addEventListener("focus", () => {
       state.gapStop = at(row);
       sync();
@@ -676,9 +620,9 @@ function gapPills(host, c, state, rows) {
     };
     const wrap = make("div", "collection-page__form collection-page__gap-form");
     const head = make("div", "desk-sheet__insert-head");
-    const title = make("p", "desk-sheet__insert-title", row ? `Add a heading after ${nameOfRow(row)}` : "Add a heading at the top");
+    const title = make("p", "desk-sheet__insert-title", row ? `Add heading after ${nameOfRow(row)}` : "Add heading at the top");
     title.id = `collectionGapTitle${suffix}`;
-    const shut = button("×", "desk-sheet__icon");
+    const shut = button(iconNode("close"), "desk-sheet__icon");
     shut.setAttribute("aria-label", "Close");
     shut.addEventListener("click", () => close());
     head.append(title, shut);
@@ -739,7 +683,8 @@ function gapPills(host, c, state, rows) {
 /**
  * "Every bookmark labeled Advent · 12 · 1 left out (John 1:5). Bring it back ·
  * Stop adding new ones · Remove": a plain line with quiet links, one per rule
- * (decision 25). A rule whose label is gone says so, and can only be removed.
+ * (decision 25), in its words ("Every yellow highlight · 40," Q415,
+ * `ruleWords`). A rule whose label is gone says so, and can only be removed.
  */
 function ruleLine(host, c, info) {
   const line = make("p", "desk-np__intro collection-page__rule");
@@ -764,24 +709,29 @@ function ruleLine(host, c, info) {
     if (entry) showUndo(said, () => undoEntry(entry));
     host.refresh(focus.map((k) => focusKey(host, k)));
   };
-  const remove = (label) =>
-    link("Remove", `rule-remove-${id}`, `Remove the rule “${label}” from ${where}`, () =>
-      write((col) => removeRule(col, id, opCtx(host)), `The rule “${label}” was removed from ${where}. Bookmarks added by hand stay.`),
+  // "Remove rule “Every yellow highlight” from Advent series," or, for a rule
+  // whose label is gone, "Remove this rule from Advent series."
+  const remove = (words) =>
+    link("Remove", `rule-remove-${id}`, words ? `Remove rule “${words.rule}” from ${where}` : `Remove this rule from ${where}`, () =>
+      write(
+        (col) => removeRule(col, id, opCtx(host)),
+        `${words ? `The rule “${words.rule}”` : "The rule"} was removed from ${where}. ${words?.kinds ?? "Bookmarks"} added by hand stay.`,
+      ),
     );
   if (!info.known) {
-    line.textContent = "This collection has a rule from a newer version of the Study Desk, which this version can’t show.";
+    line.textContent = "This collection has a rule from a newer version of Study, which this version can’t show.";
     return line;
   }
   if (info.gone) {
-    line.append("The label for this rule is gone, so it adds no more bookmarks. ", remove("this rule"));
+    line.append("The label for this rule is gone, so it adds no more bookmarks. ", remove(null));
     return line;
   }
-  const label = info.label.name;
-  line.append(`Every bookmark labeled ${label} · ${info.bookmarks.length}`);
+  const words = ruleWords(info);
+  line.append(`${words.rule} · ${info.records.length}`);
   if (info.leftOut.length) {
     line.append(` · ${info.leftOut.length} left out`);
     for (const b of info.leftOut) {
-      const ref = recordReference(b) || "bookmark";
+      const ref = recordReference(b) || kindName(b.kind).toLowerCase();
       line.append(
         " · ",
         link(`Bring back ${ref}`, `rule-back-${b.id}`, `Bring ${ref} back into ${where}`, () =>
@@ -797,16 +747,11 @@ function ruleLine(host, c, info) {
   }
   line.append(
     " · ",
-    link("Stop adding new ones", `rule-stop-${id}`, `Stop adding new bookmarks labeled ${label} to ${where}`, () =>
-      write(
-        (col, records) => ruleToItems(col, id, records, opCtx(host)),
-        info.bookmarks.length === 1
-          ? `${label}’s bookmark stays in ${where}, and new ones won’t be added.`
-          : `${label}’s ${plural(info.bookmarks.length, "bookmark", "bookmarks")} stay in ${where}, and new ones won’t be added.`,
-      ),
+    link("Stop adding new ones", `rule-stop-${id}`, `Stop adding new ${words.many} to ${where}`, () =>
+      write((col, records) => ruleToItems(col, id, records, opCtx(host)), ruleStoppedWords(info.records.length, words, where)),
     ),
     " · ",
-    remove(label),
+    remove(words),
   );
   return line;
 }
@@ -815,22 +760,21 @@ function ruleLine(host, c, info) {
 
 /**
  * The lines of a collection's "Add ▾" (E177), from the notebook as the view
- * was drawn (it is drawn again on every change): Passage…, Sheet… and A
- * label's bookmarks… (each disabled, with its reason, where there is nothing
- * to choose), then the host's way to the notebook's list, if it has one.
+ * was drawn (it is drawn again on every change): Passage…, Sheet…, Bookmarks
+ * by label…, Highlights by color…, and Notes by marker… (Q415; each disabled,
+ * with its reason, where there is nothing to choose), then "From Notebook"
+ * where the host can open a Notebook tab beside it (`openNotes`).
  */
 export function addLines(host, records) {
+  const line = (label, type, any, why) => (any ? { label, type } : { label, type, disabled: true, why });
   const lines = [
     { label: "Passage…", type: "passage" },
-    sheetsToAdd(records).length
-      ? { label: "Sheet…", type: "sheet" }
-      : { label: "Sheet…", type: "sheet", disabled: true, why: "no sheets yet" },
-    labelsToAdd(records).length
-      ? { label: "A label’s bookmarks…", type: "label" }
-      : { label: "A label’s bookmarks…", type: "label", disabled: true, why: "no labeled bookmarks yet" },
+    line("Sheet…", "sheet", sheetsToAdd(records).length, "no sheets yet"),
+    line("Bookmarks by label…", "label", labelsToAdd(records).length, "no labeled bookmarks yet"),
+    line("Highlights by color…", "color", colorsToAdd(records).length, "no highlights yet"),
+    line("Notes by marker…", "marker", markersToAdd(records).length, "no notes with a marker yet"),
   ];
-  if (host.notebookHref) lines.push({ label: "From My Notebook", type: "notebook", href: host.notebookHref });
-  else if (host.openNotes) lines.push({ label: "From My Notes", type: "notes" });
+  if (host.openNotes) lines.push({ label: "From Notebook", type: "notes" });
   return lines;
 }
 
@@ -860,9 +804,9 @@ function passageForm(host, c, state, close) {
   form.append(input, go);
   const wrap = make("div", "collection-page__form");
   const head = make("div", "desk-sheet__insert-head");
-  const title = make("p", "desk-sheet__insert-title", "Add a passage");
+  const title = make("p", "desk-sheet__insert-title", "Add passage");
   title.id = `collectionAddTitle${host.idSuffix ? `-${host.idSuffix}` : ""}`;
-  const shut = button("×", "desk-sheet__icon");
+  const shut = button(iconNode("close"), "desk-sheet__icon");
   shut.setAttribute("aria-label", "Close");
   shut.addEventListener("click", close);
   head.append(title, shut);
@@ -955,7 +899,7 @@ function headingForm(host, c, state) {
 }
 
 const grip = () => {
-  const g = make("span", "desk-sheet__grip", "⠿");
+  const g = make("span", "desk-sheet__grip", iconNode("grip"));
   g.setAttribute("aria-hidden", "true");
   g.title = "Drag to move";
   return g;
@@ -963,7 +907,7 @@ const grip = () => {
 
 /** A heading in My order: its grip, its words, and its buttons; a field while it is being renamed. */
 function headingRow(host, c, row, state, rows) {
-  const box = make("div", "collection-page__heading v2-rule");
+  const box = make("div", "collection-page__heading");
   box.dataset.rowKey = row.key;
   if (state.editing === row.key) {
     const form = make("form", "desk-sheet__ref");
@@ -1044,7 +988,7 @@ function removeButton(host, c, row) {
   return b;
 }
 
-/** "Leave it out of this collection": the bookmark's id goes into its rule's `except`, and any item for it goes. */
+/** "Leave it out of this collection": the record's id goes into the `except` of each rule that reaches it, and any item for it goes. */
 function leaveOutButton(host, c, row) {
   const name = nameOfRow(row);
   const b = make("button", "desk-item__delete", "Leave it out of this collection");
@@ -1079,18 +1023,18 @@ function neighbors(host, b) {
 }
 
 /**
- * ↑ and ↓ for a row, in any order (E212): the sheet editor's own icon
- * buttons, with its tip, and, as there, ↑ off on the first row and ↓ off on
- * the last of `rows`, the rows `order` draws.
+ * Move up and Move down for a row, in any order (E212): the sheet editor's own
+ * icon buttons (Lucide's arrows), with its tip, and, as there, up off on the
+ * first row and down off on the last of `rows`, the rows `order` draws.
  */
 function moveButtons(host, c, row, rows, order) {
   const name = nameOfRow(row);
   return [
     // The tip names the keys that do the same from anywhere in the row (E200).
-    ["up", "↑", "Move up (Alt+↑)"],
-    ["down", "↓", "Move down (Alt+↓)"],
-  ].map(([where, glyph, tip]) => {
-    const b = make("button", "desk-sheet__icon", glyph);
+    ["up", "arrow-up", "Move up (Alt+↑)"],
+    ["down", "arrow-down", "Move down (Alt+↓)"],
+  ].map(([where, drawing, tip]) => {
+    const b = make("button", "desk-sheet__icon", iconNode(drawing));
     b.type = "button";
     setTip(b, tip);
     b.disabled = !moveTarget(rows, row.key, where);
@@ -1140,7 +1084,7 @@ async function moveTo(host, c, order, key, pick, keys, at = screenTop(host, key)
   else if (plan.changed && order !== "mine" && row) {
     const entry = host.store.lastEntry();
     const name = nameOfRow(row);
-    const words = arranged ? `${name} moved in My order.` : `${name} moved. My order now starts from ${ORDER_NAMES[order]}.`;
+    const words = arranged ? `${name} moved in your order.` : `${name} moved. Your order now starts from ${ORDER_NAMES[order]}.`;
     if (entry) showUndo(words, () => undoEntry(entry));
   }
   const held = row?.type === "record" && !row.member ? next?.members.find((m) => m?.type === "item" && m.recordId === row.record.id) : null;
@@ -1213,12 +1157,34 @@ function keepAt(host, key, top) {
 }
 
 /**
+ * A row's chips (row-chips.js): its labels, and the other collections it is
+ * in. Each is named where it is taken out of, since "this collection" here is
+ * the page's own.
+ */
+function chipsIn(host, c, row, records, li) {
+  const key = (i) => focusKey(host, `chip-${i}-${row.key}`);
+  return {
+    store: host.store,
+    ctx: host.ctx,
+    records,
+    except: c.id,
+    named: true,
+    pressable: host.print !== false,
+    openOnly: host.showLabel ? (labelId) => host.showLabel(row.record, labelId) : null,
+    focusKey: key,
+    // The same chip or one before it, else the row's Remove, else (a label
+    // gone whose rule brought the row in) where a removed row's focus goes.
+    after: (at) => host.refresh([...Array.from({ length: at + 1 }, (_, n) => key(at - n)), focusKey(host, `remove-${row.key}`), ...neighbors(host, li())]),
+  };
+}
+
+/**
  * A passage or record's row. A passage's words are read from its chapter once
- * the row is drawn. A row `nested` on a passage's sheet (E193) leaves out the
- * verse's words a passage or a bookmark would show, since the sheet shows
+ * the row is drawn. A row `nested` in a passage's row (E193) leaves out the
+ * verse's words a passage or a bookmark would show, since that row shows
  * them; a highlight keeps its tinted words and a note its own.
  */
-function memberRow(host, c, row, { labels, order, rows, rules, nested = false }) {
+function memberRow(host, c, row, { labels, records, order, rows, rules, nested = false }) {
   let li;
   if (row.type === "passage") {
     li = make("li", "desk-item desk-np-row");
@@ -1232,14 +1198,16 @@ function memberRow(host, c, row, { labels, order, rows, rules, nested = false })
     if (!nested) li.append(wordsOf(host, row.member, row.key, ref, row.member.verseCopy));
     li.append(make("div", "desk-np-row__buttons"));
   } else {
-    li = recordRow(row.record, { labels, onDelete: () => {}, onLabels: () => {}, goHere: host.goHere ?? null });
-    // A collection's rows have Remove alone: the record itself is changed in My Notebook.
-    li.querySelector(".desk-np-row__buttons")?.replaceChildren();
+    // A collection's rows have their moves and Remove alone: the record itself is changed in the Notebook.
+    li = recordRow(row.record, { labels, chips: chipsIn(host, c, row, records, () => li), goHere: host.goHere ?? null });
     if (row.record.kind === "bookmark" && Number.isInteger(row.record.verse) && !nested) {
-      li.append(wordsOf(host, row.record, row.key, recordReference(row.record), row.record.quote?.exact));
+      const words = wordsOf(host, row.record, row.key, recordReference(row.record), row.record.quote?.exact);
+      // What a bookmark has stands under its verse's words, as under any row's.
+      const chips = li.querySelector(":scope > .desk-chips");
+      if (chips) chips.before(words);
+      else li.append(words);
     }
-    // A pinned footnote is cut at three lines with My Notes' caret (E199),
-    // where My Notebook's list shows it whole.
+    // A pinned footnote is cut at three lines with Notes' caret (E199).
     const pin = row.record.kind === "footnotePin" ? li.querySelector(".desk-np-row__pin") : null;
     if (pin) {
       const ref = recordReference(row.record);
@@ -1261,10 +1229,11 @@ function memberRow(host, c, row, { labels, order, rows, rules, nested = false })
   head.append(grip(), ...(kind ? [kind] : []), tools);
   li.prepend(head);
   tools.append(...moveButtons(host, c, row, rows, order));
-  // A bookmark a rule brings in says so, and is left out rather than removed (D13, step 5).
+  // A record a rule brings in says so ("from Advent," "by its color"), and is
+  // left out rather than removed (D13, step 5; Q415).
   const ruled = row.type === "record" ? rules.find((info) => info.member === row.rule) : null;
   if (ruled) {
-    li.querySelector(".desk-item__kind")?.append(` · from ${ruled.label?.name ?? "a label"}`);
+    li.querySelector(".desk-item__kind")?.append(` · ${ruleWords(ruled)?.from ?? "from a rule"}`);
     tools.append(leaveOutButton(host, c, row));
   } else if (row.type !== "record" || row.member) tools.append(removeButton(host, c, row));
   return li;
@@ -1278,7 +1247,7 @@ function memberRow(host, c, row, { labels, order, rows, rules, nested = false })
  * copy kept with it shows as one plain paragraph. Past three lines the words
  * are cut, with the caret a pinned footnote has (`.desk-item__pin-row`,
  * `.desk-item__more`); shown only when they are cut or open, and kept open
- * for the visit. On paper they are always whole (v2/collections.css).
+ * for the visit. On paper they are always whole (desk.css).
  */
 function wordsOf(host, where, key, ref, fallback = null) {
   const box = make("div", "desk-sheet__words chapter-paragraphs");

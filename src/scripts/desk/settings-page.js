@@ -1,0 +1,354 @@
+// src/scripts/desk/settings-page.js
+//
+// Study's part of All settings (/settings; SITE-FEATHERBOA.md, "All
+// settings" and "All settings holds the rest"), drawn into
+// [data-settings-page] under the keyboard shortcuts every reader gets
+// (src/scripts/settings-page.js). Loaded by desk-gate.js only where Study is
+// on, so a reader without it downloads none of this. "Your marks" and its
+// switch for each kind (DI-13) were first until BVJ took them off (2026-12-03:
+// "I don't think the marks toggles need to be on the settings page"; Q464):
+// the switch is the Display tray's, and H. Top to bottom:
+//   - Back up your notebook, and Merge backup (DI-21; export-import.js,
+//     the same section as My Notebook's).
+//   - Account: a link to the account pages, which this doesn't replace, only
+//     where accounts are open in this browser (DI-21, AC-22).
+//   - Delete in bulk, last, in red words (NB-26, NB-27): today's four
+//     choices, each asking again on the page before it acts, named as the
+//     record names them (NB-19: "notes, highlights, and bookmarks," never
+//     "marks," for the things kept). They were My Notebook's until Phase 4.
+// Every write goes through the store, so Ctrl+Z undoes a deletion and the
+// undo bar offers it back; emptying the trash is the one that can't be
+// undone. The page follows the other tabs (store.subscribe).
+
+import { addDeskStyle, deskCtx as ctx } from "./boot.js";
+import { mountBackup } from "./export-import.js";
+import { createHistory, undoEntry } from "./history.js";
+import { initNoteSettings } from "./note-settings.js";
+import { openStore } from "./store.js";
+import { initUndo, showUndo } from "./undo-bar.js";
+import { el } from "./dom.js";
+import { openAskInPlace } from "./ask-in-place.js";
+import { plural } from "./desk-text.js";
+import {
+  bulkCounts,
+  planDeleteCollections,
+  planDeleteMarks,
+  planDeleteSheets,
+  planEmptyTrashNow,
+  trashHeld,
+} from "../../lib/desk-notebook.mjs";
+import { planWrite, QUIET_KINDS } from "../../lib/desk-store-core.mjs";
+import { placeAddress } from "../../lib/desk-study.mjs";
+import { TRASH_DAYS } from "../../lib/desk-records.mjs";
+import { SYNC_META, readLink } from "../../lib/desk-sync-link.mjs";
+
+const NO_NOTEBOOK =
+  "This browser isn’t letting the site keep a Notebook, so there is nothing to back up or delete here. Private windows sometimes don’t. Open the site in a regular window to keep notes.";
+
+/** A section of the page, `#id`, named by its heading. */
+function section(id, title) {
+  const box = el("section", "settings-page__section");
+  box.id = id;
+  box.dataset.settingsSection = id;
+  const h2 = el("h2", "settings-page__h2", title);
+  h2.id = `settings-${id}-title`;
+  box.setAttribute("aria-labelledby", h2.id);
+  box.append(h2);
+  return box;
+}
+
+/* ── Delete in bulk ────────────────────────────────────────────── */
+
+const FAILED = "That couldn’t be saved in this browser, so nothing was deleted. Try again.";
+
+/** The four choices (NB-27), in the record's order, with the words each says. */
+const BULK = [
+  {
+    key: "marks",
+    title: "Delete all notes, highlights, and bookmarks",
+    about: "Every note, highlight, bookmark, pinned footnote, and label. Your sheets, templates, and collections stay.",
+    count: (counts) => counts.marks,
+    button: "Delete all notes, highlights, and bookmarks…",
+    none: "There are no notes, highlights, or bookmarks to delete.",
+    question: (n) =>
+      `Are you sure? This moves ${plural(n, "item", "items")} (every note, highlight, bookmark, pinned footnote, and label) to the trash. Your sheets, templates, and collections stay.`,
+    confirm: "Delete all notes, highlights, and bookmarks",
+    failed: FAILED,
+    plan: planDeleteMarks,
+    said: (n) => `All notes, highlights, and bookmarks deleted: ${plural(n, "item", "items")} moved to the trash.`,
+  },
+  {
+    key: "sheets",
+    title: "Delete all sheets",
+    about: "Every sheet, and your own templates. Your notes, highlights, bookmarks, and collections stay.",
+    count: (counts) => counts.sheets,
+    button: "Delete all sheets…",
+    none: "There are no sheets to delete.",
+    question: (n) =>
+      `Are you sure? This moves ${plural(n, "sheet", "sheets")} (templates included) to the trash. Your notes, highlights, bookmarks, and collections stay.`,
+    confirm: "Delete all sheets",
+    failed: FAILED,
+    plan: planDeleteSheets,
+    said: (n) => `All sheets deleted: ${plural(n, "sheet", "sheets")} moved to the trash.`,
+  },
+  {
+    key: "collections",
+    title: "Delete all collections",
+    about: "Every collection. What’s in them stays in your Notebook.",
+    count: (counts) => counts.collections,
+    button: "Delete all collections…",
+    none: "There are no collections to delete.",
+    question: (n) => `Are you sure? This moves ${plural(n, "collection", "collections")} to the trash. What’s in them stays in your Notebook.`,
+    confirm: "Delete all collections",
+    failed: FAILED,
+    plan: planDeleteCollections,
+    said: (n) => `All collections deleted: ${plural(n, "collection", "collections")} moved to the trash.`,
+  },
+  {
+    key: "trash",
+    title: "Empty the trash now",
+    about: `For a shared computer. Wipes the words of everything in the trash at once, instead of after ${TRASH_DAYS} days. Only a record that each item was deleted stays. This can’t be undone.`,
+    count: (_counts, held) => held,
+    button: "Empty the trash now…",
+    none: "The trash is empty.",
+    question: (n) => `Are you sure? The words of ${plural(n, "deleted item", "deleted items")} will be gone for good. This can’t be undone.`,
+    confirm: "Empty the trash now",
+    failed: "That couldn’t be saved in this browser, so nothing was wiped. Try again.",
+    plan: null,
+    said: (n) => `The trash is empty. The words of ${plural(n, "item", "items")} are gone.`,
+  },
+];
+
+/**
+ * Delete in bulk, in `box`: each choice a red button that asks again in its
+ * place, Cancel first under the reader's hand, and the question kept open
+ * (its number brought up to date) while other tabs change the notebook.
+ * Returns `draw(records)`, which the page calls whenever the records change.
+ */
+function mountBulk(box, { store, announce }) {
+  const lede = el(
+    "p",
+    "",
+    `Each moves what it names in this browser to the trash. Choose Undo (or press Ctrl+Z, ⌘Z on a Mac) to bring it back until you leave the page, or restore it from the Notebook’s `,
+  );
+  const trashLink = el("a", "", "Trash");
+  trashLink.href = placeAddress({ kind: "trash" });
+  lede.append(trashLink, `. The trash keeps each item for ${TRASH_DAYS} days, then only a record that it was deleted.`);
+  box.append(lede);
+
+  const states = new Map();
+  for (const spec of BULK) {
+    const part = el("div", "settings-page__danger");
+    const h3 = el("h3", "settings-page__h3", spec.title);
+    const slot = el("div");
+    slot.dataset.settingsDelete = spec.key;
+    part.append(h3, el("p", "", spec.about), slot);
+    box.append(part);
+    states.set(spec.key, { slot, asking: false, count: 0 });
+  }
+
+  let latest = [];
+
+  function draw(records) {
+    latest = records;
+    const counts = bulkCounts(records);
+    const held = trashHeld(records);
+    for (const spec of BULK) drawOne(spec, states.get(spec.key), spec.count(counts, held));
+  }
+
+  function drawOne(spec, state, count) {
+    state.count = count;
+    if (state.asking && count > 0) {
+      // Keep the question open, but bring its number up to date.
+      state.slot.querySelector(".desk-ask__text").textContent = spec.question(count);
+      return;
+    }
+    state.asking = false;
+    if (count <= 0) {
+      state.slot.replaceChildren(el("p", "settings-page__none", spec.none));
+      return;
+    }
+    const ask = el("button", "kit-btn kit-btn--danger", spec.button);
+    ask.type = "button";
+    ask.addEventListener("click", () => openAsk(spec, state));
+    state.slot.replaceChildren(ask);
+  }
+
+  function openAsk(spec, state) {
+    state.asking = true;
+    openAskInPlace({
+      slot: state.slot,
+      question: spec.question(state.count),
+      confirm: spec.confirm,
+      failed: spec.failed,
+      onCancel: () => {
+        state.asking = false;
+        draw(latest);
+        state.slot.querySelector("button")?.focus();
+      },
+      onConfirm: async () => {
+        state.asking = false;
+        const done = await run(spec);
+        // Nothing was written: the question stays (GF8a-2).
+        if (done === false) state.asking = true;
+        return done;
+      },
+      onDone: () => {
+        // The button is gone: focus lands on what took its place, the line
+        // saying there is nothing left to delete (or the button again, if
+        // another tab added something meanwhile).
+        const now = state.slot.querySelector(".settings-page__none, button");
+        if (now && !now.matches("button")) now.tabIndex = -1;
+        now?.focus();
+      },
+    });
+  }
+
+  /**
+   * Plan over the notebook as it is and write, in one transaction (DI-9), so
+   * another tab's write between the read and the write can't be overwritten
+   * from a stale copy. false when the browser refused the write.
+   */
+  async function writeOver(make, { record = true } = {}) {
+    let plan = null;
+    try {
+      await store.change(
+        async ({ all }) => {
+          plan = make(await all());
+          return plan.put.length || plan.remove.length ? planWrite(plan) : null;
+        },
+        { record },
+      );
+    } catch (err) {
+      console.error("Study: the notebook write failed", err);
+      return false;
+    }
+    return plan;
+  }
+
+  async function run(spec) {
+    if (!spec.plan) {
+      // Not remembered for undo: undoing it would bring back what it was for.
+      const plan = await writeOver((records) => planEmptyTrashNow(records), { record: false });
+      if (plan === false) return false;
+      draw(await store.all());
+      if (plan.put.length) announce(spec.said(plan.put.length));
+      return true;
+    }
+    const plan = await writeOver((records) => spec.plan(records, ctx()));
+    if (plan === false) return false;
+    const entry = plan.remove.length ? store.lastEntry() : null;
+    draw(await store.all());
+    if (!plan.remove.length) return true;
+    const message = spec.said(plan.remove.length);
+    // The undo bar speaks the message itself, with the key that undoes it,
+    // so the page's own status says it only when there is no bar.
+    if (!entry) {
+      announce(message);
+      return true;
+    }
+    showUndo(message, async () => {
+      await undoEntry(entry);
+      draw(await store.all());
+    });
+    return true;
+  }
+
+  return draw;
+}
+
+/* ── The page ──────────────────────────────────────────────────── */
+
+async function start() {
+  const root = document.querySelector("[data-settings-page]");
+  if (!root) return;
+  addDeskStyle();
+  initNoteSettings();
+  root.replaceChildren();
+
+  const status = el("p", "sr-only");
+  status.setAttribute("role", "status");
+  const announce = (message) => {
+    status.textContent = "";
+    setTimeout(() => (status.textContent = message), 50);
+  };
+
+  let store = null;
+  try {
+    store = await openStore({ ctx });
+  } catch (err) {
+    console.error("Study: the notebook didn’t open", err);
+  }
+
+  let backup = null;
+  if (store) {
+    initUndo();
+    createHistory({ store, ctx });
+    let linked = false;
+    try {
+      linked = readLink(await store.getMeta(SYNC_META)) != null;
+    } catch {
+      /* unread: the words for a notebook kept here alone */
+    }
+    // The section's own heading, "Back up your notebook," is export-import.js's.
+    backup = el("section", "settings-page__section desk-backup");
+    backup.id = "backup";
+    backup.dataset.settingsSection = "backup";
+    backup.setAttribute("aria-labelledby", "deskBackupTitle");
+    root.append(backup);
+    // Its line to an account is left out: the Account section below has one.
+    mountBackup(backup, { store, ctx, linked, account: false });
+  }
+
+  if (document.documentElement.dataset.account === "open") {
+    const account = section("account", "Account");
+    const line = el("p", "", "Sign in, set up your synced Notebook, and manage your devices in ");
+    const link = el("a", "", "Account and devices");
+    link.href = "/account/";
+    line.append(link, ".");
+    account.append(line);
+    root.append(account);
+  }
+
+  const bulk = section("delete-in-bulk", "Delete in bulk");
+  root.append(bulk, status);
+  if (!store) {
+    bulk.append(el("p", "settings-page__none", NO_NOTEBOOK));
+    return;
+  }
+  const draw = mountBulk(bulk, { store, announce });
+
+  let seq = 0;
+  let known = new Set();
+  const render = async () => {
+    const mine = ++seq;
+    const records = await store.all();
+    if (mine !== seq) return;
+    known = new Set(records.map((r) => r?.id));
+    draw(records);
+  };
+  // A bookmark moving as the reader reads in another tab isn't a reason to
+  // redraw (BA107), and neither is a reading place moving; a new place is,
+  // since the first choice counts it (as My Notebook's counts did).
+  store.subscribe(() => render(), { except: QUIET_KINDS });
+  store.subscribe((ids) => {
+    if (ids.some((id) => !known.has(id))) render();
+  }, { kinds: ["place"] });
+  await render();
+
+  // The page is drawn after the browser has looked for the address's #part
+  // (#backup, #delete-in-bulk), so go to it now. A fragment that isn't valid
+  // percent-encoding names no part and is left alone (SEC4-2).
+  let id = "";
+  try {
+    id = decodeURIComponent(window.location.hash.slice(1));
+  } catch {
+    /* no part */
+  }
+  const target = id && document.getElementById(id);
+  if (target && root.contains(target)) target.scrollIntoView({ block: "start" });
+}
+
+// A failure after the import is only logged: what was drawn stays, and the
+// gate stands down only when the module can't load.
+export const ready = start().catch((err) => console.error("Study: All settings didn’t draw", err));

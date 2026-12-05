@@ -27,6 +27,28 @@ export function inline(text: string): string {
     .replace(/\n/g, "<br>");
 }
 
+/**
+ * The class names each site gives the page's controls. The mirror writes
+ * them on the store buttons and the carousel's chips and draws neither:
+ * a control's look is the site's own, like its faces and colors
+ * (apps.css, the hooks at its head). litbible.net passes its kit's
+ * classes; these defaults are the LSC site's, drawn by its apps-bridge.css.
+ */
+export interface Classes {
+  /** The first store button of a pair, the page's main action. */
+  primary: string;
+  /** The second store button of a pair. */
+  secondary: string;
+  /** Each of the carousel's chips, beside `church-year__chip`, which its script finds. */
+  chip: string;
+}
+
+export const DEFAULT_CLASSES: Classes = {
+  primary: "btn btn-primary",
+  secondary: "btn btn-secondary",
+  chip: "",
+};
+
 /** The classes a section's `background` puts on it: none for plain. */
 export function band(background: string): string {
   if (background === "plain") return "";

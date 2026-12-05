@@ -28,25 +28,31 @@ import { showUndo } from "./undo-bar.js";
 import { el } from "./dom.js";
 import { busy, isBusy } from "./focus-keep.js";
 import { plural } from "./desk-text.js";
+import { TRASH_DAYS } from "../../lib/desk-records.mjs";
 
+
+/** The sentence that opens the Trash, on the notebook page and in Study's Trash pane. */
+export function trashLede() {
+  return `What you delete waits here for ${TRASH_DAYS} days. Restore an item to put it back where it was; after ${TRASH_DAYS} days only a record that it was deleted remains, and a backup is the only way back.`;
+}
 
 /** Why a restore was refused, as a sentence. */
 const REFUSED = {
   missing: "That item isn’t in the trash any more.",
   emptied: "Its words are gone, so it can’t be restored.",
-  exists: "That item is already back in your notebook.",
+  exists: "That item is already back in your Notebook.",
   bookmark: "That verse already has a bookmark of the same kind, so this one stays in the trash.",
   label: "You already have a label with that name, so this one stays in the trash.",
 };
 
 const MOVES_NO_MORE = `It doesn’t move as you read, because ${MAX_FOLLOWING} bookmarks already do.`;
 
-/** "Deleted Oct 28, 21 days left": when it went and how long its words stay. */
+// "Deleted Oct 28, 21 days left": when it went and how long its words stay.
 export function whenLine(trash, now = new Date().toISOString()) {
   const day = new Date(trash.deletedAt);
   const date = Number.isNaN(day.getTime()) ? "" : day.toLocaleDateString(undefined, { dateStyle: "medium" });
   const left = daysLeft(trash, now);
-  const stays = left > 0 ? `${plural(left, "day", "days")} left` : "its words go the next time the notebook opens";
+  const stays = left > 0 ? `${plural(left, "day", "days")} left` : "its words go the next time the Notebook opens";
   return date ? `Deleted ${date}, ${stays}` : `Deleted ${stays}`;
 }
 
@@ -142,7 +148,7 @@ export function createTrashList({ store, ctx, announce, onChange = () => {} }) {
     try {
       made = await write((records) => planRestore(records, trashId, ctx()));
     } catch (err) {
-      console.error("Study Desk: the item wasn't restored", err);
+      console.error("Study: the item wasn't restored", err);
       say("That item couldn’t be restored in this browser, so it is still in the trash. Try again.");
       return;
     }
@@ -165,7 +171,7 @@ export function createTrashList({ store, ctx, announce, onChange = () => {} }) {
     try {
       made = await write((records) => planRestoreAll(records, ctx()));
     } catch (err) {
-      console.error("Study Desk: the trash wasn't restored", err);
+      console.error("Study: the trash wasn't restored", err);
       say("The trash couldn’t be restored in this browser, so everything is still in it. Try again.");
       return;
     } finally {

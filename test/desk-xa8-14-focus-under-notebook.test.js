@@ -2,7 +2,8 @@
 // Where the margin can't hold it, the expanded Notebook floats over the ends
 // of the lines, and scrolling can't bring out a link it covers, since it
 // covers the page sideways. So focus landing on something the panel hides
-// folds the panel to its tab, without remembering the fold. Driven with the
+// folds the panel to its tab (nothing about the fold is kept: the start's
+// keys retired with the three panes, BVJ, 2026-11-29). Driven with the
 // rail floating (happy-dom has no layout, so the rail floats) and the hit
 // test stubbed.
 
@@ -11,7 +12,6 @@ import assert from "node:assert/strict";
 import { settle, resetDom } from "./helpers/browser-env.mjs";
 
 const { createRail, railHides } = await import("../src/scripts/desk/margin.js");
-const { MIN_KEY } = await import("../src/lib/desk-start.mjs");
 
 function page() {
   resetDom();
@@ -34,17 +34,18 @@ function page() {
   return { rail, panel };
 }
 
-test("XA8-14: focus on a link the floating Notebook hides folds it to its tab, unremembered", async () => {
+test("XA8-14: focus on a link the floating Notebook hides folds it to its tab, and writes nothing", async () => {
   const { rail, panel } = page();
-  localStorage.setItem(MIN_KEY, "0");
+  localStorage.clear();
   assert.deepEqual(rail.state(), { floating: true, collapsed: false });
+  assert.equal(document.documentElement.hasAttribute("data-desk-panes"), false, "floating is not the panes");
   // The panel is what lies at the link's middle.
   document.elementFromPoint = () => panel;
   document.getElementById("ref").focus();
   await settle(5);
   assert.equal(rail.state().collapsed, true, "folded");
   assert.equal(document.activeElement.id, "ref", "focus stays on the link");
-  assert.equal(localStorage.getItem(MIN_KEY), "0", "the reader's own choice is not overwritten");
+  assert.equal(localStorage.length, 0, "nothing kept");
   rail.destroy();
 });
 

@@ -2,13 +2,15 @@
 
    What a sheet looks like wherever it is shown: its formatted text
    (`.desk-rich`, with the five text colors, the four backgrounds and the
-   named fonts and sizes) and its buttons (`.desk-sheet__btn`). Cut from
+   named font and sizes) and its buttons
+   (`.desk-sheet__btn`). Cut from
    desk.css (Audit 8, LG8-10) so a phone showing a shared sheet, which never
    loads the desk, adds this file alone (sheets/sheet-view-style.js) rather
    than all of desk.css, about 200 KB, for these few rules. Every desk page
    adds it too, ahead of desk.css (boot.js), so the editor's rules there
-   still come after these. A rule a shared sheet needs on a phone goes here;
-   test/desk-sheet-view-styles.test.js holds the split.
+   still come after these. What a shared sheet on a phone borrows from Study
+   goes here; the phone's own page is pages/sheets-page.css's (Featherboa's
+   Phase 11f). test/desk-sheet-view-styles.test.js holds the split.
 
    The reader's highlight tints are here as well, since a sheet's backgrounds
    are the same tints (desk.css, "Highlights", uses them for the page). */
@@ -122,7 +124,7 @@
   margin: 0.9em 0;
   padding: 0.1em 0 0.1em 0.9em;
   border-left: 3px solid rgba(var(--ink-rgb), 0.28);
-  color: rgba(var(--ink-rgb), 0.86);
+  color: rgba(var(--ink-rgb), var(--text-2-alpha));
   font-style: italic;
 }
 
@@ -177,27 +179,36 @@
   hyphens: auto;
 }
 
-/* The named styles. The samples in the editor's Style menu
-   (.desk-rich-sample, and the font names set in their own face) share the
-   font, color and background rules; they have no sizes. */
-:is(.desk-rich span, .desk-rich-sample, .desk-rich-menu__text)[data-font="sans"] {
-  font-family: "Inter", "Inter Fallback", system-ui, sans-serif;
+/* The named styles. The samples in the editor's More formatting menu
+   (.desk-rich-sample) share the color and background rules; they have no
+   sizes.
+
+   A sheet's fonts (STUDY-DESK-FORMAT.md, "Formatted text") are its own two
+   (BVJ, 2026-11-30): no attribute is the text's own face, Source Sans 3,
+   and `display` is the headings' Fraunces. The editor no longer offers the
+   font (Q467: the Paragraph menu's headings do that job), but a span that
+   holds one still draws in it. Not !important on the screen, so a face the
+   reader chose in the Display tray wins there; on paper the leader's
+   choice prints (below). */
+.desk-rich span[data-font="display"] {
+  font-family: var(--font-display);
 }
 
-:is(.desk-rich span, .desk-rich-sample, .desk-rich-menu__text)[data-font="serif"] {
-  font-family: "Crimson Text", "Crimson Fallback", Georgia, "Times New Roman", serif;
-}
+/* print.css sets every element in the text face, !important, and Fraunces
+   for headings; a sheet's named font is the leader's choice for the
+   handout, so it prints as named (more specific, so this wins). Since
+   print.css names every element, what lies inside a named span or a
+   heading and names no font (a word in italics, a color) would print in
+   the text face, so it takes its face from what holds it, as on the
+   screen. */
+@media print {
+  .desk-rich span[data-font="display"] {
+    font-family: var(--font-display) !important;
+  }
 
-:is(.desk-rich span, .desk-rich-sample, .desk-rich-menu__text)[data-font="display"] {
-  font-family: "Fraunces", "Fraunces Fallback", Georgia, serif;
-}
-
-:is(.desk-rich span, .desk-rich-sample, .desk-rich-menu__text)[data-font="handwriting"] {
-  font-family: "Playpen Sans", Inter, "Inter Fallback", system-ui, sans-serif;
-}
-
-:is(.desk-rich span, .desk-rich-sample, .desk-rich-menu__text)[data-font="atkinson"] {
-  font-family: "Atkinson Hyperlegible Next Variable", Inter, system-ui, sans-serif;
+  .desk-rich :is(span[data-font], h2, h3) :not([data-font]) {
+    font-family: inherit !important;
+  }
 }
 
 .desk-rich span[data-size="small"] {
@@ -248,56 +259,27 @@
   background-color: var(--desk-rich-mark-pink);
 }
 
+/* Square, as a highlight on the text is (desk.css's ::highlight). */
 .desk-rich span[data-mark] {
-  border-radius: 2px;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
 
 /* ── The sheets' buttons ─────────────────────────────────────── */
 
+/* The kit draws them (kit.css, by name: the filled level takes the primary,
+   danger Delete, and plain the rest), in Study; a phone showing a shared
+   sheet draws the kit's classes themselves since Featherboa's Phase 11f.
+   Only their size is here, on the tokens, which the Sheets' text size
+   scales (--sheet-ui). */
 .desk-sheet__btn {
-  padding: 4px 10px;
-  border: 1px solid rgba(var(--ink-rgb), 0.25);
-  border-radius: 8px;
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  font-size: calc(0.8125rem * var(--sheet-ui, 1));
+  padding: var(--space-1) var(--space-2);
+  font-size: calc(var(--size-label) * var(--sheet-ui, 1));
+  line-height: inherit;
   cursor: pointer;
-}
-
-.desk-sheet__btn:hover {
-  background: rgba(var(--ink-rgb), 0.07);
-}
-
-.desk-sheet__btn--primary {
-  background: var(--green-deep);
-  border-color: var(--green-deep);
-  color: #fff;
-}
-
-.desk-sheet__btn--primary:hover {
-  background: var(--green-deep);
-  filter: brightness(1.1);
-}
-
-.desk-sheet__btn--quiet {
-  border-color: transparent;
 }
 
 .desk-sheet__btn:disabled,
 .desk-sheet__btn[aria-disabled="true"] {
-  opacity: 0.5;
   cursor: default;
-  background: transparent;
-}
-
-/* Primary and quiet buttons differ by fill, which is forced: the primary
-   one takes a thicker edge (Audit 8, XA8-7). */
-@media (forced-colors: active) {
-  .desk-sheet__btn--primary {
-    padding: 3px 9px;
-    border: 2px solid ButtonText;
-  }
 }

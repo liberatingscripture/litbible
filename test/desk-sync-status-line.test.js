@@ -88,7 +88,7 @@ test("in step, every slot says so, with no button", async () => {
   for (const slot of [slots.settings, slots.notebook]) {
     assert.equal(slot.hidden, false);
     assert.equal(text(slot, ".desk-sync__label"), "Sync");
-    assert.equal(text(slot, ".desk-sync__line"), "Your notebook is in sync.");
+    assert.equal(text(slot, ".desk-sync__line"), "Your Notebook is in sync.");
     assert.match(text(slot, ".desk-sync__detail li"), /^Last synced at /);
     assert.equal(slot.querySelector(".desk-sync__again").hidden, true);
     assert.equal(slot.querySelector(".desk-sync").dataset.state, "ok");
@@ -108,7 +108,7 @@ test("offline shows what waits and “Reconnect,” which tries again and says h
   await moment();
   await timers.fire((ms) => ms === 2000);
   await until(() => state(connector) === "offline", "offline");
-  assert.equal(text(slot, ".desk-sync__line"), "You’re offline. Your notebook is in this browser, and 1 change will sync when you’re back online.");
+  assert.equal(text(slot, ".desk-sync__line"), "You’re offline. Your Notebook is in this browser, and 1 change will sync when you’re back online.");
   assert.equal(button.hidden, false);
   assert.equal(button.textContent, "Reconnect");
   assert.equal(slot.querySelector(".desk-sync").dataset.state, "stopped");
@@ -130,7 +130,7 @@ test("offline shows what waits and “Reconnect,” which tries again and says h
   button.click();
   await until(() => state(connector) === "upToDate", "in step");
   assert.equal(button.hidden, true);
-  assert.equal(text(slot, ".desk-sync__line"), "Your notebook is in sync.");
+  assert.equal(text(slot, ".desk-sync__line"), "Your Notebook is in sync.");
   assert.equal(document.activeElement.className, "desk-sync__line");
   assert.equal(service.account("reader").rows.size, 1);
 });
@@ -143,7 +143,7 @@ test("a slot made later is drawn when the page says so, and all are emptied when
   document.body.append(late);
   document.dispatchEvent(new CustomEvent(SLOT_EVENT));
   assert.equal(late.hidden, false);
-  assert.equal(text(late, ".desk-sync__line"), "Your notebook is in sync.");
+  assert.equal(text(late, ".desk-sync__line"), "Your Notebook is in sync.");
 
   await sync.unlink({ store });
   for (const slot of [slots.settings, slots.notebook, late]) {
@@ -160,7 +160,7 @@ test("a sign-out is never silent: a dot, and a notice with the line's own words,
   assert.equal(html().getAttribute(STOPPED_ATTR), "stopped");
   assert.equal(document.querySelector(".desk-tab").getAttribute("aria-description"), STOPPED_WORDS);
   assert.equal(document.querySelector('[data-tab="settings"]').getAttribute("aria-description"), STOPPED_WORDS);
-  assert.match(bar.shown[0].message, /^You’ve been signed out\. Your notebook is still in this browser/);
+  assert.match(bar.shown[0].message, /^You’ve been signed out\. Your Notebook is still in this browser/);
   assert.deepEqual(bar.shown[0].choices.map((c) => c.label), ["Reconnect"]);
   const db = await openSyncDb();
   assert.equal((await db.get("told")).state, "signedOut");
@@ -220,7 +220,7 @@ test("“Reconnect” opens the account page for a stop only the reader can sett
   await until(() => !html().hasAttribute(STOPPED_ATTR), "the dot gone");
   assert.equal(document.querySelector(".desk-tab").hasAttribute("aria-description"), false);
   assert.equal(bar.up, false, "the notice came down");
-  assert.equal(text(slots.settings, ".desk-sync__line"), "Your notebook is in sync.");
+  assert.equal(text(slots.settings, ".desk-sync__line"), "Your Notebook is in sync.");
   const db = await openSyncDb();
   await until(async () => (await db.get("told")) === undefined, "what was told forgotten");
   db.close();
@@ -239,7 +239,7 @@ test("one stop that becomes another: the notice still up changes its words", asy
   await connector.setSession(service.signIn("reader"));
   await until(() => state(connector) === "removed", "removed");
   await until(() => bar.shown.length === 2, "the notice for the new stop");
-  assert.match(bar.shown[1].message, /^This browser was removed from your notebook’s devices/);
+  assert.match(bar.shown[1].message, /^This browser was removed from your Notebook’s devices/);
   assert.equal(bar.up, true);
   assert.match(text(slots.settings, ".desk-sync__line"), /^This browser was removed/);
   assert.equal(html().getAttribute(STOPPED_ATTR), "stopped");
@@ -272,7 +272,7 @@ test("a replaced notebook is said, and its “Reconnect” opens the account pag
   await connector.syncNow();
   await until(() => bar.shown.length === 1, "the notice");
   assert.equal(state(connector), "otherNotebook");
-  assert.match(bar.shown[0].message, /^Your account’s notebook was replaced/);
+  assert.match(bar.shown[0].message, /^Your account’s Notebook was replaced/);
   assert.match(bar.shown[0].message, /nothing in it was changed\./);
 
   await bar.press();

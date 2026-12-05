@@ -105,7 +105,7 @@ function fieldsOf(record) {
     case "highlight":
       return [quote];
     case "bookmark":
-      return [record.label];
+      return [];
     case "place":
       return [record.name];
     case "footnotePin":
@@ -230,7 +230,7 @@ export function matchNouns(hits) {
     const nouns = MATCH_NOUNS[[...kinds][0]];
     if (nouns) return nouns;
   }
-  return ["notebook match", "notebook matches"];
+  return ["Notebook match", "Notebook matches"];
 }
 
 /**
@@ -238,15 +238,16 @@ export function matchNouns(hits) {
  * 2026-11-05). The shared reader pages (search.js, search.astro) carry the same
  * string literally, since they can't import desk code.
  */
-export const NOTEBOOK_GROUP_TITLE = "My Notebook";
+export const NOTEBOOK_GROUP_TITLE = "Notebook";
 
 /**
- * The notebook page's address for a query (D2's "N more in your notebook").
- * The words ride in the fragment, which a browser never sends to the server,
- * so a search of the reader's own notes leaves the device in no request
- * (SEC8-3); the page reads them there and strips them.
+ * The Notebook's place in Study for a query (D2's "N more in your
+ * notebook"; Phase 10, NB-30). The words ride in the fragment, which a
+ * browser never sends to the server, so a search of the reader's own notes
+ * leaves the device in no request (SEC8-3); the place reads them there and
+ * strips them (`notebookAnchor`, desk-notebook-place.mjs).
  */
 export function notebookSearchHref(query) {
   const q = String(query || "").trim();
-  return q ? `/notebook/#q=${encodeURIComponent(q)}` : "/notebook/";
+  return q ? `/study/?notebook#q=${encodeURIComponent(q)}` : "/study/?notebook";
 }

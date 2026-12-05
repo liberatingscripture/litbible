@@ -1,9 +1,9 @@
 // src/scripts/desk/sheets/sheet-present.js
 //
-// Present mode (STUDY-DESK.md, S6, M2, M3; "Order of work", 3j), on a sheet's
-// own address. Loaded by sheet-page.js, which opens it from the copy's toolbar
-// ("Present"), or straight away for `/sheets/?id=<id>&view=present` (the Sheet
-// pane's "Present…") and `&view=presenter` (the presenter view's window).
+// Present mode (STUDY-DESK.md, S6, M2, M3; "Order of work", 3j). Loaded by a
+// sheet's row in Study (sheet-row.js's Present, and `&present` on Study's
+// address), and by sheet-page.js for the presenter view's window
+// (`/sheets/?id=<id>&view=presenter`) and a phone's shared sheet's Present.
 //
 // - **The presentation** covers the page: full screen, dark in either theme,
 //   one screen at a time. The first screen is the sheet's name with a code per
@@ -28,6 +28,7 @@
 // footnote is the same on the screen as on paper. Nothing is stored: where the
 // room is lives in the open windows only.
 
+import { iconNode } from "../../../lib/icons.mjs";
 import {
   channelName,
   checkState,
@@ -59,7 +60,12 @@ import { passageReference, sheetName } from "../../../lib/desk-sheet-passages.mj
 import { codeFigure, keyTermsSection, presentPassage, printingBlanks, readAll, rich } from "./sheet-copy.js";
 import { buttons, make } from "../dom.js";
 
-const button = buttons("present-btn");
+// Every control here is the kit's plain button (Featherboa's Phase 11g),
+// drawn on the dark stage in the stage's colors (sheet-present.css) and in
+// the presenter view in the page's. `present-btn` only names them.
+const PLAIN = "kit-btn kit-btn--plain present-btn";
+const ICON = "kit-icon present-btn";
+const button = buttons(PLAIN);
 
 const BASE = String(import.meta.env.BASE_URL || "/").replace(/\/?$/, "/");
 
@@ -447,8 +453,10 @@ export async function openPresentation({ sheet, store, fullscreen = true, touch 
   const strip = make("div", "present-stage__strip");
   strip.setAttribute("role", "toolbar");
   strip.setAttribute("aria-label", "Presentation");
-  const prev = button("‹ Previous");
-  const next = button("Next ›");
+  const prev = button("Previous");
+  prev.prepend(iconNode("back"));
+  const next = button("Next");
+  next.append(iconNode("forward"));
   const reveal = button("Reveal");
   reveal.setAttribute("aria-keyshortcuts", "R");
   reveal.title = "Reveal the next blank (R). Shift+R covers it again.";
@@ -462,7 +470,7 @@ export async function openPresentation({ sheet, store, fullscreen = true, touch 
   presenter.title = "Open the presenter view in a window of its own: your notes, what comes next, and a clock";
   const full = button("Full screen");
   const where = make("span", "present-stage__where");
-  const close = button("Close", "present-btn present-btn--close");
+  const close = button("Close", `${PLAIN} present-btn--close`);
   close.title = "Leave present mode (Escape)";
   close.setAttribute("aria-keyshortcuts", "Escape");
   // What the titles say beyond the labels, for a screen reader too (CP-9).
@@ -480,12 +488,14 @@ export async function openPresentation({ sheet, store, fullscreen = true, touch 
   // On a phone the strip is a bar along the bottom, so its arrows are short,
   // and the screen is fitted above it rather than under it.
   if (touch) {
-    prev.textContent = "‹";
+    prev.replaceChildren(iconNode("back"));
     prev.setAttribute("aria-label", "Previous");
-    next.textContent = "›";
+    next.replaceChildren(iconNode("forward"));
     next.setAttribute("aria-label", "Next");
-    close.textContent = "×";
+    close.replaceChildren(iconNode("close"));
     close.setAttribute("aria-label", "Close");
+    prev.className = next.className = ICON;
+    close.className = `${ICON} present-btn--close`;
   }
   const clearStrip = () => { if (touch) frame.style.bottom = `${strip.offsetHeight}px`; };
   stage.append(frame, strip, live, ...hints);
@@ -828,7 +838,7 @@ export async function showPresenterView({ root, sheet, store }) {
   const partTime = make("p", "present-presenter__part-time");
   const planned = plannedTotal(sheet);
   plan.hidden = partTime.hidden = true;
-  const restart = button("Restart clock", "present-btn present-btn--quiet");
+  const restart = button("Restart clock");
   head.append(title, where, clock, plan, partTime, restart);
 
   const status = make("p", "present-presenter__status");
@@ -840,8 +850,10 @@ export async function showPresenterView({ root, sheet, store }) {
   const controls = make("div", "present-presenter__controls");
   controls.setAttribute("role", "toolbar");
   controls.setAttribute("aria-label", "Presentation");
-  const prev = button("‹ Previous");
-  const next = button("Next ›");
+  const prev = button("Previous");
+  prev.prepend(iconNode("back"));
+  const next = button("Next");
+  next.append(iconNode("forward"));
   const reveal = button("Reveal");
   reveal.setAttribute("aria-keyshortcuts", "R");
   const hide = button("Cover again");

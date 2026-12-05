@@ -28,13 +28,13 @@
 
 import { createFloatWindow } from "../float-window.js";
 import { dockWidth } from "../desk-frame.js";
+import { windowRoom } from "../window-room.js";
 import { filterPicks, pickCountLine } from "../../lib/desk-pick.mjs";
 import { make } from "./dom.js";
 
 const EDGE = 8;
 const WIDTH = 340;
 const MAX_HEIGHT = 480;
-const MIN_HEIGHT = 200;
 
 let seq = 0;
 /** The open window's handle, or null. */
@@ -42,19 +42,21 @@ let current = null;
 
 /**
  * Where a pick window sits: where the menu it came from was (`near`), kept
- * clear of the Notebook when it takes room at the right, and inside the
- * window; without `near`, near the top of the free room. Shared with the
- * windows that look like this one but are not a list (collections/name-window.js).
+ * clear of the Notebook when it takes room at the right, under the header,
+ * and inside the window; without `near`, near the top of the free room.
+ * Shared with the windows that look like this one but are not a list
+ * (collections/name-window.js).
  */
 export function placePick(el, near = null) {
-  const room = innerWidth - dockWidth();
-  el.style.maxHeight = `${Math.max(MIN_HEIGHT, Math.min(MAX_HEIGHT, innerHeight - 2 * EDGE))}px`;
+  const across = innerWidth - dockWidth();
+  const room = windowRoom();
+  el.style.setProperty("--window-most", `${MAX_HEIGHT}px`);
   const w = el.offsetWidth || WIDTH;
   const h = el.offsetHeight;
-  const left = near ? near.left : (room - w) / 2;
+  const left = near ? near.left : (across - w) / 2;
   const top = near ? near.top : 64;
-  el.style.left = `${Math.max(EDGE, Math.min(left, room - w - EDGE))}px`;
-  el.style.top = `${Math.max(EDGE, Math.min(top, innerHeight - h - EDGE))}px`;
+  el.style.left = `${Math.max(EDGE, Math.min(left, across - w - EDGE))}px`;
+  el.style.top = `${Math.max(room.top + EDGE, Math.min(top, room.bottom - h - EDGE))}px`;
 }
 
 /**

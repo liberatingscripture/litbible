@@ -21,7 +21,8 @@
  * with `?account=preview` (or `?account=local`, on a page served from this
  * computer, for `wrangler dev`), and `?account=off` closes them again. The
  * choice is kept in local storage under SWITCH_KEY, which /privacy names,
- * and retires at launch as `lit-desk-preview` does.
+ * and retires when accounts open, as Study's own switch (`lit-desk-preview`)
+ * did when Study opened (Featherboa's Phase 14).
  */
 export const SWITCH_KEY = "lit-desk-account";
 export const SWITCH_PARAM = "account";
@@ -111,8 +112,8 @@ export function dayWords(iso, locale) {
 
 /* ── The sentences ──────────────────────────────────────────────────────── */
 
-export const HELP_KEPT = "/desk/help/#ways-to-keep";
-export const HELP_COPIES = "/desk/help/#copies";
+export const HELP_KEPT = "/study/help/#ways-to-keep";
+export const HELP_COPIES = "/study/help/#copies";
 /** The Terms of Use, named under "Create an account" (step 4j). */
 export const TERMS_HREF = "/terms/";
 export const ACCOUNT_PATH = "/account/";
@@ -125,8 +126,12 @@ export const WORDS = Object.freeze({
   /* Signed out */
   signInTitle: "Sign in",
   signInLede:
-    "An account keeps your notebook in step across your devices. Your notebook is locked on your devices before it is sent, with a key we never have, so we can’t read it.",
+    "An account keeps your Notebook in step across your devices. Your Notebook is locked on your devices before it is sent, with a key we never have, so we can’t read it.",
   signInPasskey: "Sign in with a passkey",
+  // Labels drop the article after their verb (Featherboa's CT-05) but for four
+  // quoted elsewhere: this one by /privacy, and "Start a new notebook," "Show a
+  // code for the new device instead," and "Make a new recovery code" by the
+  // encryption spec or the apps' file (test/featherboa-labels.test.js).
   create: "Create an account",
   /* Apple and Google: shown only once each has a client id (desk-account-providers.mjs) */
   signInApple: "Sign in with Apple",
@@ -142,22 +147,26 @@ export const WORDS = Object.freeze({
   noPasskeys: "This browser can’t use passkeys, so it can’t sign in here. Try a current version of Chrome, Edge, Safari, or Firefox.",
   noAccountTitle: "You don’t need an account",
   noAccountBody:
-    "Your notebook works without one. It stays in this browser, and you keep it safe by backing it up to a file, which you can merge into the notebook on any computer.",
-  noAccountKept: "Where your notebook is kept",
-  noAccountCopies: "Backing up your notebook",
-  signedOutNow: "You’re signed out. Your notebook is still in this browser.",
-  deletedNow: "Your account was deleted. The notebook in this browser is still here.",
+    "Your Notebook works without one. It stays in this browser, and you keep it safe by backing it up to a file, which you can merge into the Notebook on any computer.",
+  noAccountKept: "Where your Notebook is kept",
+  noAccountCopies: "Backing up your Notebook",
+  signedOutNow: "You’re signed out. Your Notebook is still in this browser.",
+  deletedNow: "Your account was deleted. The Notebook in this browser is still here.",
   check: "One more step before your account is made: a quick check that you’re a person.",
 
   /* The account's basics */
   basicsTitle: "Your account",
+  // Where the notebook can be opened, in Study's sentence for a phone or
+  // tablet (SMALL_SCREEN_LINE in app-platform.mjs, repeated here since this
+  // module imports nothing; SITE-FEATHERBOA.md, "Small screens"; SM-09).
+  // test/featherboa-small-screens.test.js holds the two together.
   phoneHasNotebook:
-    "Your account has a synced notebook. A phone’s or tablet’s browser doesn’t hold it: open it in the LIT Bible app, or on the website on a computer.",
-  phoneNoNotebook: "Your account has no notebook yet. Set one up in the LIT Bible app, or on the website on a computer.",
-  deskOffHasNotebook: "Your account has a synced notebook. To open it here, turn on the Study Desk in this browser.",
+    "Your account has a synced Notebook. Study is made for a computer. On a phone or tablet, the free LIT Bible app keeps your notes, highlights, and bookmarks.",
+  phoneNoNotebook:
+    "Your account has no Notebook yet. Study is made for a computer. On a phone or tablet, the free LIT Bible app keeps your notes, highlights, and bookmarks.",
   signOut: "Sign out",
   signOutBasics: "Signing out ends this sign-in. Nothing in your account changes.",
-  signOutLinked: "Signing out stops syncing here and takes this browser off your notebook’s devices. Your notebook stays in this browser.",
+  signOutLinked: "Signing out stops syncing here and takes this browser off your Notebook’s devices. Your Notebook stays in this browser.",
   signOutDeviceOnly: "To sync here again, you’ll need your recovery code or approval from another of your devices.",
   signOutConfirm: "Sign out of this browser",
   cancel: "Cancel",
@@ -167,9 +176,9 @@ export const WORDS = Object.freeze({
   deleteSignIn: "Sign in to the account you want to delete. Nothing is deleted until you choose “Delete account…” and confirm.",
   deleteOpen: "Delete account…",
   deleteAtOnce:
-    "This deletes your account and the synced copy of your notebook now, for every device. It can’t be undone. The notebook on each of your devices stays where it is.",
+    "This deletes your account and the synced copy of your Notebook now, for every device. It can’t be undone. The Notebook on each of your devices stays where it is.",
   deleteWaits:
-    "This sign-in hasn’t opened your notebook, so the request waits seven days. Every device that holds your notebook shows the request, and any of them can cancel it. After seven days your account and the synced copy of your notebook are deleted.",
+    "This sign-in hasn’t opened your Notebook, so the request waits seven days. Every device that holds your Notebook shows the request, and any of them can cancel it. After seven days your account and the synced copy of your Notebook are deleted.",
   deleteNow: "Delete my account",
   deleteAsk: "Ask to delete my account",
   deleteMore: "What is deleted, and what stays",
@@ -177,11 +186,11 @@ export const WORDS = Object.freeze({
   canceled: "The request was canceled.",
 
   /* Setup */
-  setupTitle: "Set up your synced notebook",
-  setupLede: "Your notebook is locked with a key before it leaves this browser. Choose where that key lives.",
+  setupTitle: "Set up your synced Notebook",
+  setupLede: "Your Notebook is locked with a key before it leaves this browser. Choose where that key lives.",
   followTitle: "Follows my account",
   followBody:
-    "Your passkey carries the key. Sign in on a new device with the same passkey, and your notebook opens there. Anyone who can use your passkey can open it too.",
+    "Your passkey carries the key. Sign in on a new device with the same passkey, and your Notebook opens there. Anyone who can use your passkey can open it too.",
   followOff: "Your passkey can’t carry the key in this browser, so this choice isn’t offered here.",
   deviceTitle: "This device only",
   deviceBody:
@@ -194,45 +203,45 @@ export const WORDS = Object.freeze({
   /* The recovery code */
   codeTitle: "Your recovery code",
   codeLede:
-    "This code opens your notebook if you ever lose your devices or your passkey. Save it somewhere safe and private. We never see it, so we can’t send it to you later.",
+    "This code opens your Notebook if you ever lose your devices or your passkey. Save it somewhere safe and private. We never see it, so we can’t send it to you later.",
   codeCopy: "Copy",
   codeCopied: "Copied.",
   codePrint: "Print",
   codeSaved: "I’ve saved it",
   codeCheckTitle: "Check your recovery code",
   codeCheckLede: "To be sure it was saved, type two of its groups.",
-  codeShowAgain: "Show the code again",
+  codeShowAgain: "Show code again",
   codeFinish: "Finish",
   codeWrong: "That doesn’t match the code. Check what you saved and try again.",
   codeDone: "Your recovery code is saved.",
   codeUnreadable: "This browser can’t show the recovery code again. Make a new one below, so that you have one saved.",
 
   /* Joining */
-  joinTitle: "Open your notebook in this browser",
-  joinLede: "Your account already has a synced notebook. This browser needs the notebook’s key before it can open it.",
+  joinTitle: "Open your Notebook in this browser",
+  joinLede: "Your account already has a synced Notebook. This browser needs the Notebook’s key before it can open it.",
   joinPasskey: "Use my passkey",
-  joinPasskeyNo: "That passkey can’t open your notebook in this browser. Try one of the other ways.",
+  joinPasskeyNo: "That passkey can’t open your Notebook in this browser. Try one of the other ways.",
   joinApprove: "Approve from another device",
   joinApproveLede:
-    "On a device that already has your notebook, open your account (in the app: Settings, then Account), choose “Add a device,” and enter this code or scan it. The code works for 10 minutes.",
+    "On a device that already has your Notebook, open your account (in the app: Settings, then Account), choose “Add a device,” and enter this code or scan it. The code works for 10 minutes.",
   joinWaiting: "Waiting for the other device…",
   joinTypeInstead: "Enter a code from the other device instead",
   joinTypeLabel: "The code the other device shows",
   joinRecovery: "Use my recovery code",
   joinRecoveryLabel: "Recovery code",
-  joinOpen: "Open my notebook",
+  joinOpen: "Open my Notebook",
   joinGone: "That code ran out. Start again for a new one.",
   joinForged: "That approval didn’t come from a device that saw your code, so nothing was accepted. Start again.",
   joinOther:
-    "The notebook in this browser was syncing with a different account’s notebook. If you go on, it joins this account’s notebook instead, and the notes in this browser are added to it.",
-  joinOtherYes: "Join this notebook",
-  joined: "This browser has joined your notebook.",
+    "The Notebook in this browser was syncing with a different account’s Notebook. If you go on, it joins this account’s Notebook instead, and the notes in this browser are added to it.",
+  joinOtherYes: "Join this Notebook",
+  joined: "This browser has joined your Notebook.",
   /* Starting a new notebook, for a reader with no way left to open the old one */
   joinCant: "I can’t do any of these",
-  replaceTitle: "Start a new notebook",
+  replaceTitle: "Start a new Notebook",
   replaceLede:
-    "If you have lost every device and have no passkey or recovery code that opens your notebook, no one can open it, and we can’t either. You can start a new notebook in its place. The request waits seven days, and any device that can still open the old notebook can cancel it. After that, come back to this page to set the new one up, and the notebook in this browser goes into it.",
-  replaceAsk: "Ask to start a new notebook",
+    "If you have lost every device and have no passkey or recovery code that opens your Notebook, no one can open it, and we can’t either. You can start a new Notebook in its place. The request waits seven days, and any device that can still open the old Notebook can cancel it. After that, come back to this page to set the new one up, and the Notebook in this browser goes into it.",
+  replaceAsk: "Ask to start a new Notebook",
   replaceAsked: "Your request is recorded. Nothing changes for seven days.",
   startAgain: "Start again",
   tryAgain: "Try again",
@@ -241,17 +250,17 @@ export const WORDS = Object.freeze({
   /* Home */
   homeTitle: "Your account",
   syncTitle: "Sync",
-  keyTitle: "Where your notebook’s key lives",
-  keyAccount: "Follows your account. Your passkey carries the key, so signing in with it on a new device opens your notebook there.",
+  keyTitle: "Where your Notebook’s key lives",
+  keyAccount: "Follows your account. Your passkey carries the key, so signing in with it on a new device opens your Notebook there.",
   keyDevice: "This device only. The key stays on your devices, and a new one joins by approval or with your recovery code.",
   keyToDevice: "Switch to this device only…",
   keyToDeviceAsk:
     "Your passkey will stop carrying the key, and the key is changed. Your passkey still signs you in. A new device will join by approval or with your recovery code.",
   keyToDeviceYes: "Switch to this device only",
   keyToAccount: "Let my passkey carry the key…",
-  keyToAccountAsk: "Your passkey will carry the key, so signing in with it on a new device opens your notebook there. You’ll be asked for your passkey now.",
+  keyToAccountAsk: "Your passkey will carry the key, so signing in with it on a new device opens your Notebook there. You’ll be asked for your passkey now.",
   keyToAccountYes: "Use my passkey",
-  keyChanged: "Done. Your notebook’s key was changed.",
+  keyChanged: "Done. Your Notebook’s key was changed.",
   keyNowAccount: "Done. Your passkey now carries the key.",
   devicesTitle: "Devices",
   thisComputer: "This browser",
@@ -261,7 +270,7 @@ export const WORDS = Object.freeze({
   remove: "Remove",
   removeYes: "Remove device",
   unknownDevice: "A device this browser can’t read. It is removed the next time the key changes.",
-  addDevice: "Add a device",
+  addDevice: "Adding a device",
   addDeviceLede: "On the new device, sign in and choose to join by approval. Then enter the code it shows.",
   addDeviceLabel: "The code the new device shows",
   addDeviceFind: "Continue",
@@ -269,35 +278,35 @@ export const WORDS = Object.freeze({
   addDeviceDone: "Added. It can take a moment to show on the new device.",
   addDeviceNone: "No device is waiting with that code. Check the code, and that it hasn’t run out.",
   /* Audit 9, SEC9-1 (BVJ, 2026-11-26): a link's code is never filled in here, and the question says what to approve */
-  addDeviceLink: "This browser already has your notebook, so a code from a link isn’t filled in. Type the code the new device is showing.",
+  addDeviceLink: "This browser already has your Notebook, so a code from a link isn’t filled in. Type the code the new device is showing.",
   addDeviceHolding: "Approve only a device you’re holding that is showing this code now.",
   addDeviceHoldingShown: "Approve only a device you’re holding, where you just entered or scanned this code.",
   showCode: "Show a code for the new device instead",
   showCodeLede: "On the new device, sign in, choose to join by approval, and enter this code or scan it. The code works for 10 minutes.",
   recoveryTitle: "Recovery code",
   recoveryHave: "You have a recovery code. If you’ve lost it, or someone else may have seen it, make a new one. The old code stops working.",
-  recoveryNone: "Your notebook has no recovery code. Make one, so that you can open your notebook if you lose your devices.",
+  recoveryNone: "Your Notebook has no recovery code. Make one, so that you can open your Notebook if you lose your devices.",
   recoveryNew: "Make a new recovery code",
-  recoveryNewYes: "Make the new code",
-  recoveryFirst: "Make a recovery code",
-  recoveryNewAsk: "The old code stops working, and your notebook’s key is changed. You’ll see the new code once, and type two of its groups back.",
+  recoveryNewYes: "Make new code",
+  recoveryFirst: "Make recovery code",
+  recoveryNewAsk: "The old code stops working, and your Notebook’s key is changed. You’ll see the new code once, and type two of its groups back.",
   waysTitle: "Ways to sign in",
-  wayCarries: "carries your notebook’s key",
-  wayAdd: "Add a passkey",
+  wayCarries: "carries your Notebook’s key",
+  wayAdd: "Add passkey",
   wayAddApple: "Add Sign in with Apple",
   wayAddGoogle: "Add Sign in with Google",
   wayAdded: "Added.",
   wayRemoved: "Removed.",
   wayLast: "This is your only way to sign in, so it can’t be removed.",
-  wayHolds: "This passkey carries your notebook’s key. Switch to “This device only” first, and then remove it.",
+  wayHolds: "This passkey carries your Notebook’s key. Switch to “This device only” first, and then remove it.",
   endTitle: "Sign out or delete",
 
   /* A stop only the reader can settle */
   stopSignIn: "Sign in again",
   stopJoin: "Join again",
-  stopJoinNew: "Join the new notebook",
+  stopJoinNew: "Join the new Notebook",
   stopLeave: "Stop syncing in this browser",
-  stopLeaveNote: "Syncing stops here. Your notebook stays in this browser.",
+  stopLeaveNote: "Syncing stops here. Your Notebook stays in this browser.",
 });
 
 /** "Type groups 2 and 5." */
@@ -316,10 +325,10 @@ export const renamedWords = (name) => `Renamed to “${name}.”`;
 
 /** “Remove “Chrome on Windows” from your notebook? …” */
 export const removeAsk = (name) =>
-  `Remove “${name ?? "this device"}” from your notebook? It stops syncing there, and your notebook’s key is changed so that it can’t open anything new. The notebook already on that device stays on it.`;
+  `Remove “${name ?? "this device"}” from your Notebook? It stops syncing there, and your Notebook’s key is changed so that it can’t open anything new. The Notebook already on that device stays on it.`;
 
 /** “Add “Pixel 9” (Android) to your notebook?” */
-export const addAsk = (model, platform) => `Add “${model || "a new device"}” (${platformWords(platform)}) to your notebook?`;
+export const addAsk = (model, platform) => `Add “${model || "a new device"}” (${platformWords(platform)}) to your Notebook?`;
 
 /**
  * “Asked 1 minute ago, signed in with a passkey.” `asked` is findRequest's
@@ -361,7 +370,7 @@ export function deviceLine({ platform, added, own, locale }) {
 /** A request that is waiting its seven days, in a sentence. `waiting` is the service's `{ what, due, mine }`. */
 export function waitingWords(waiting, locale) {
   if (!waiting || (waiting.what !== "delete" && waiting.what !== "replace")) return null;
-  const what = waiting.what === "delete" ? "delete your account" : "replace your account’s notebook";
+  const what = waiting.what === "delete" ? "delete your account" : "replace your account’s Notebook";
   const who = waiting.mine ? "You asked" : "Someone signed in to your account asked";
   const day = dayWords(waiting.due, locale);
   return `${who} to ${what}.${day ? ` It takes effect on ${day}.` : ""}`;
@@ -382,11 +391,11 @@ export function newsWords(item, locale, { own = null, day: write = null } = {}) 
     // Each ending carries its own period: one that closes on a quoted name puts the period inside the quote.
     const approved = own && item.by === own ? ", approved from this browser." : item.byName ? `, approved from “${item.byName}.”` : ", approved from another device.";
     const how = item.how === "approval" ? approved : item.how === "recovery" ? ", with your recovery code." : item.how === "passkey" ? ", with your passkey." : ".";
-    return `${name} joined your notebook${when}${how}`;
+    return `${name} joined your Notebook${when}${how}`;
   }
   const kind = item.kind === "recovery" ? "A new recovery code" : "A passkey that carries the key";
   const by = item.byName ? ` from “${item.byName}.”` : ".";
-  return `${kind} was added to your notebook${when}${by}`;
+  return `${kind} was added to your Notebook${when}${by}`;
 }
 
 /**
@@ -397,7 +406,7 @@ export function newsWords(item, locale, { own = null, day: write = null } = {}) 
  */
 export function failureWords(error) {
   const name = error?.name;
-  if (name === "Offline") return "The notebook service can’t be reached. Check your connection and try again. Nothing was changed.";
+  if (name === "Offline") return "The Notebook service can’t be reached. Check your connection and try again. Nothing was changed.";
   if (name === "PasskeyStopped") {
     if (error.why === "canceled") return "The passkey prompt was closed, so nothing was changed.";
     if (error.why === "exists") return "Your browser or password manager already has a passkey for this account. Choose “Sign in with a passkey” instead.";
@@ -407,19 +416,19 @@ export function failureWords(error) {
   if (name === "AccountStop") {
     switch (error.why) {
       case "wrongCode":
-        return "That code doesn’t open this notebook. Check it and try again.";
+        return "That code doesn’t open this Notebook. Check it and try again.";
       case "noRecovery":
-        return "This notebook has no recovery code. Use one of the other ways.";
+        return "This Notebook has no recovery code. Use one of the other ways.";
       case "holderBroken":
-        return "That way of opening your notebook didn’t pass this browser’s checks, so nothing was kept. Try one of the other ways.";
+        return "That way of opening your Notebook didn’t pass this browser’s checks, so nothing was kept. Try one of the other ways.";
       case "approvalGone":
         return WORDS.joinGone;
       case "approvalForged":
         return WORDS.joinForged;
       case "holderNeeded":
-        return "That would leave nothing that can open your notebook, so nothing was changed.";
+        return "That would leave nothing that can open your Notebook, so nothing was changed.";
       case "behind":
-        return "Your notebook’s key was changed on another device. Wait for this browser to sync, and then try again.";
+        return "Your Notebook’s key was changed on another device. Wait for this browser to sync, and then try again.";
       default:
         return "This browser couldn’t do that safely, so nothing was changed.";
     }
@@ -432,9 +441,9 @@ export function failureWords(error) {
     if (is("not_allowed", "last_way")) return WORDS.wayLast;
     if (is("not_allowed", "passkey_holds_key")) return WORDS.wayHolds;
     if (is("exists", "waiting")) return "A request is already waiting on this account.";
-    if (is("already_set_up")) return "Your account already has a notebook, so this browser will join it instead.";
+    if (is("already_set_up")) return "Your account already has a Notebook, so this browser will join it instead.";
     if (is("sign_in")) return "Your sign-in ended. Sign in again, and then try once more.";
-    if (is("wrong_proof") || is("old_key") || is("lists_changed")) return "Something about your notebook changed on another device just now. Try again.";
+    if (is("wrong_proof") || is("old_key") || is("lists_changed")) return "Something about your Notebook changed on another device just now. Try again.";
     if (is("gone")) return "That is no longer there. Nothing was changed.";
     if (is("slow_down") || is("too_many") || is("busy")) return "Too many tries in a short time. Wait a minute, and then try again.";
     if (is("token_refused")) return "That sign-in wasn’t accepted, so nothing was changed. Try again.";

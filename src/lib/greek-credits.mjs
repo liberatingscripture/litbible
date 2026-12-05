@@ -9,6 +9,8 @@
 // Pure: parts go out as plain data, and each caller draws them with its own
 // escaping (`creditHtml`) or as elements.
 
+import { holdNewTabTails } from "./external-links.mjs";
+
 const SBLGNT = "https://github.com/LogosBible/SBLGNT";
 const MORPHGNT = "https://github.com/morphgnt/sblgnt";
 const MACULA = "https://github.com/Clear-Bible/macula-greek";
@@ -73,14 +75,17 @@ export function creditText(parts = SEARCH_CREDIT) {
 /**
  * The credit as HTML, through the caller's `escape`. A link that leaves the
  * site opens in a new tab with rel="noopener noreferrer", as every such link
- * on the site does.
+ * on the site does, and the punctuation after one stays with it for the
+ * new-tab mark (holdNewTabTails).
  */
 export function creditHtml(escape, parts = SEARCH_CREDIT) {
-  return parts
-    .map((p) => {
-      if (typeof p === "string") return escape(p);
-      const away = isExternal(p.href) ? ' target="_blank" rel="noopener noreferrer"' : "";
-      return `<a href="${escape(p.href)}"${away}>${escape(p.text)}</a>`;
-    })
-    .join("");
+  return holdNewTabTails(
+    parts
+      .map((p) => {
+        if (typeof p === "string") return escape(p);
+        const away = isExternal(p.href) ? ' target="_blank" rel="noopener noreferrer"' : "";
+        return `<a href="${escape(p.href)}"${away}>${escape(p.text)}</a>`;
+      })
+      .join(""),
+  );
 }
