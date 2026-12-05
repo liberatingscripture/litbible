@@ -2029,7 +2029,8 @@ the rest “yes,” and “Left Out: yes”).
   the questions are drawn as cards, as the panels are, each with a tinted
   kit button in place of its arrow link, and the second is now “Who
   created the LIT and why?” (STUDY-DESK-FIXES.md, E263, has the words).
-  Not built yet.
+  Built (c05d80c1): the cards' box, title size, and gap, two across from
+  820px, each button the kit's size; “Read the glossary” keeps its arrow.
 - **No green band, save a launch's**, under the first screen for its set
   time ("Color," "Nothing interrupts the reader").
 

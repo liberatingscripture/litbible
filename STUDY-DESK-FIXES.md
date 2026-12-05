@@ -6963,6 +6963,13 @@ list") and the rule BVJ took on Q396, so it waits for BVJ.
   so all of them match. The larger button: “The larger button belongs to
   /apps or home” (BVJ), fixed in “Targets and figures.” Status: decided,
   to build.
+  **Built** (c05d80c1): each question is an `<li class="home-card">` with
+  the cards' title (`home-card__title`, Subhead) and a `kit-btn
+  kit-btn--tinted` at its foot, the list's gap the cards' (`--space-5`), two
+  across from 820px; the list's rules and its full-width lines are gone.
+  The second question carries BVJ's words, still to `/about`. “Read the
+  glossary →” keeps Q396's arrow. `test/home-front.test.js` holds the
+  cards, the buttons, and the words. Status: done.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
