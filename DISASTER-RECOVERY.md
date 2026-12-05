@@ -74,6 +74,16 @@ phone are in the private "Accounts & Recovery" Drive doc):
   has its own recovery configured, pointing to a trusted family member's
   personal address — it's the root of trust for the registrar.
 
+**The Collective-domain address is on the same chain** (BVJ, 2026-12-04).
+It is a send-as address of the same Google Workspace inbox, and its mail
+arrives through Cloudflare's routing for liberatingscripture.org, in the
+same Cloudflare account. So it adds a link rather than standing apart: its
+mail needs liberatingscripture.org's routing *and* everything above. An
+account signed in with it (GiveLively; the apps' second administrator,
+under "The mobile apps") is protected by its own recovery settings, which
+point outside this chain: the owner's personal phone, and for a Google
+Account the outside recovery identity as its recovery address.
+
 ## If the owner can't act
 
 **Decided by BVJ on 2026-11-30** (`STUDY-DESK.md`, "Decisions," that date).
@@ -144,6 +154,38 @@ successor is named, and the dry run has not been held. The three together
 are a gate under "Before accounts open" in `STUDY-DESK.md`. When each is
 done, say so here with its date, and note where the instructions are in the
 private "Accounts & Recovery" doc.
+
+**GitHub: a Collective organization, planned** (BVJ, 2026-12-04; not
+started). After the format freezes on December 24, as a task of its own:
+
+- **A new organization for the Collective**, named apart from
+  `liberatingscripture` (which stays the owner's personal account and its
+  sign-in; it isn't converted, since that would end the sign-in and every
+  token it owns).
+- **What moves, in order**: the liberatingscripture.org site
+  (`liberatingscripture/liberatingscripture.github.io`, served by GitHub
+  Pages: its custom domain is set again on the moved repository, the
+  `www` record checked, and the domain verified for the organization);
+  then the two app repositories, BDR's call, moved once and straight in;
+  then `litbible`, last, since it needs the most rework (Cloudflare's
+  GitHub connection and each Pages project, `RELEASE_NOTES_PAT` and
+  `LSC_SYNC_TOKEN` issued again for the organization, the docs). Until
+  then the app repositories stay where they are.
+- **Hosted by the Collective, owned by the owner.** Moving `litbible`
+  doesn't move the LIT's copyright. A line saying the Collective hosts it
+  while the owner keeps it, and may move it, goes in the signed permission
+  note of the owner's papers, worded through Fable's research; the repo's
+  docs point to it.
+- **Owners: BVJ and BDR.** `main`'s ruleset gives its bypass to a team
+  holding only BVJ, not to the owner role, so no one else skips review by
+  accident. To settle when it is set up: an owner can change an
+  environment's branch limit, which is what keeps the notebook service's
+  deploy token on `main` (`.github/workflows/notebook-service-deploy.yml`),
+  so ownership reaches further than review does.
+- **`litbible` stays public for now.** Whether it goes private is decided
+  during the move: the nonprofit Team plan includes 3,000 Actions minutes a
+  month for private repositories, and CI used about 9,800 in the 30 days to
+  2026-12-04.
 
 ### The Android app, if BDR can't act
 
@@ -246,6 +288,14 @@ work for BDR's side; whether the upload key and its passwords go in the
 sealed instructions; a second person on the Play account, the Cloud
 project and the repository.
 
+**Decided 2026-12-04 (BVJ):** BVJ becomes the second person on the Play
+account (Play Console, "Users and permissions"), signed in with the
+Collective-domain address as a Google Account whose recovery points outside
+the litbible.net chain ("The dependency chain," above). The repository can
+move into the Collective's GitHub organization once it exists (under "If
+the owner can't act"), BDR's call; until then it stays where it is. Not
+done yet.
+
 ### The iOS app, if BDR can't act
 
 **Drafted by the iOS app's session on 2026-12-04** for ask 27
@@ -345,7 +395,10 @@ The app's own `CLAUDE.md` has the detail, and its traps.
 #### If BDR can't act
 
 **BDR's choice, 2026-12-04: BVJ becomes a second Admin on the
-Collective's Apple team**, with a new Apple Account of his own. Unlike a
+Collective's Apple team**, with a new Apple Account. BVJ said yes on
+2026-12-04, and chose its address: the Collective-domain one, with the
+account's recovery (the owner's personal phone as its trusted number)
+outside the litbible.net chain ("The dependency chain," above). Unlike a
 second Cloudflare administrator, this opens no reader's notes: they live
 in each reader's own iCloud. All of it is done in a browser: the Apple
 Account at https://account.apple.com, the invitation from Users and
@@ -353,8 +406,8 @@ Access, accepted from its email. As an Admin, BVJ can manage the store
 record, TestFlight, the identifiers and keys, and send a build already
 uploaded for review. Two things still need more:
 
-- **Releasing a new build needs a Mac with Xcode** (section 4, above), his
-  or a technical person's working under the team.
+- **Releasing a new build needs a Mac with Xcode** (section 4, above),
+  BVJ's or a technical person's working under the team.
 - **Renewing the membership and accepting Apple's agreements need the
   Account Holder.** If BDR can't act, the Collective asks Apple
   Developer Support to move that role to BVJ (section 4, step 1).
@@ -362,6 +415,10 @@ uploaded for review. Two things still need more:
 **Still open**: the code is in BDR's personal GitHub account. A
 successor named on that account, or moving the repository to the
 Collective's GitHub organization, would keep it reachable. BDR to choose.
+The organization doesn't exist yet: it is planned for after the format
+freeze (under "If the owner can't act"), and `liberatingscripture` is the
+owner's personal account, not the Collective's. So if BDR chooses to move
+it, it waits and moves once, straight into the organization.
 
 **Not done yet** (2026-12-04): BVJ is not added yet, and the GitHub
 question is open. When each is done, say so here with its date.
