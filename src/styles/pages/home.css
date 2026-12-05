@@ -323,23 +323,56 @@
   text-wrap: balance;
 }
 
-/* ---------- Three pairs ---------- */
+/* ---------- Twelve pairs ----------
+   One list that scrolls sideways (BVJ, 2026-12-05; Q487): on a phone a pair
+   at a time with the next peeking in, for the reader to swipe; on a
+   computer, where three stand across, four sets of three that
+   src/scripts/home-terms.js moves on every ten seconds, with Pause and a
+   dot for each set under them. It says which (`data-mode`: "sets" or
+   "row"); without it, the row is three across from 820px. */
 .home-pairs {
+  /* A column is never narrower than the longest word in a pair,
+     "Righteousness," 6.8 of the title's em in Fraunces (9.5 in
+     OpenDyslexic, below): three across at the default size, fewer at the
+     larger ones. Here, not on the list, so the probe beside it can be
+     measured by it. */
+  --pair-min: calc(7.2 * var(--size-heading) * var(--heading-scale, 1));
   margin-top: var(--space-8);
 }
 
 .home-pairs__list {
-  /* A column is never narrower than the longest word in a pair,
-     "Righteousness," 6.8 of the title's em in Fraunces (9.5 in
-     OpenDyslexic, below): three across at the default size, fewer at the
-     larger ones. */
-  --pair-min: calc(7.2 * var(--size-heading) * var(--heading-scale, 1));
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-6);
+  grid-auto-flow: column;
+  /* A pair and the edge of the next: about three quarters of the column, and
+     never less than a pair's longest word and its room where the column
+     allows; at the larger text sizes on a wide window, two and the edge of
+     a third. */
+  grid-auto-columns: max(
+    min(72%, calc(1.5 * var(--pair-min))),
+    min(88%, calc(var(--pair-min) + 2 * var(--space-5) + 2px))
+  );
+  column-gap: var(--space-5);
   margin: 0;
   padding: 0;
   list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+}
+
+/* The row fades where it is cut off (scroll-fade.js names it in ROWS), so
+   once the script runs it needs no scrollbar; a pair lands at the row's
+   start, not past the fade's room. */
+.home-pairs[data-mode] .home-pairs__list {
+  scrollbar-width: none;
+}
+
+.home-pairs[data-mode] .home-pairs__list::-webkit-scrollbar {
+  display: none;
+}
+
+.home-pairs .home-pairs__list {
+  scroll-padding-inline: 0;
 }
 
 .home-pair__title {
@@ -356,6 +389,14 @@
    side where they fit (glossary-pair.css). */
 .home-pair .pair {
   flex-direction: column;
+}
+
+/* A part of the LIT's word wraps at its spaces in a card, at any width
+   (“reorienting the mind,” “Called Community”): a third of the row is
+   narrower than the glossary's column, which keeps a part on one line.
+   A word is never broken (Q487). */
+.home-pair .lit-part {
+  white-space: normal;
 }
 
 .home-pair__link {
@@ -391,6 +432,7 @@
   position: relative;
   padding-top: var(--space-5);
   border-inline: 1px solid transparent;
+  scroll-snap-align: start;
 }
 
 /* A short hairline over each term, starting where its words start: a pause
@@ -407,14 +449,115 @@
   border-top: 1px solid var(--color-hairline);
 }
 
+/* Sets of three, where three of the pairs' columns fit (the script measures
+   it; without it, from 820px): the row stops at every set and the hairline
+   is half a card. A set is never cut, so the row doesn't fade. */
 @media (min-width: 820px) {
-  .home-pairs__list {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--pair-min)), 1fr));
-    column-gap: var(--space-5);
+  .home-pairs:not([data-mode="row"]) .home-pairs__list {
+    grid-auto-columns: max(calc((100% - 2 * var(--space-5)) / 3), var(--pair-min));
   }
 
-  .home-pair::before {
+  .home-pairs:not([data-mode="row"]) .home-pair {
+    scroll-snap-align: none;
+  }
+
+  .home-pairs:not([data-mode="row"]) .home-pair:nth-child(3n + 1) {
+    scroll-snap-align: start;
+  }
+
+  .home-pairs:not([data-mode="row"]) .home-pair::before {
     width: calc((100% + 2px) / 2);
+  }
+}
+
+.home-pairs[data-mode="sets"] .home-pairs__list {
+  mask-image: none;
+}
+
+/* What the script measures three columns by: one pair's least width. */
+.home-pairs__probe {
+  position: absolute;
+  width: var(--pair-min);
+  height: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Pause, then a dot for each set; the current one wide, filling as its ten
+   seconds run (the fill is home-terms.js's clock), and whole when stopped. */
+.home-pairs__controls {
+  display: none;
+}
+
+.home-pairs[data-mode="sets"] .home-pairs__controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.home-pairs__when-stopped,
+.home-pairs[data-stopped] .home-pairs__when-moving {
+  display: none;
+}
+
+.home-pairs[data-stopped] .home-pairs__when-stopped {
+  display: inline-block;
+}
+
+.home-pairs__dots {
+  display: flex;
+  align-items: center;
+}
+
+.home-pairs__dot {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--space-5);
+  min-height: var(--target);
+  padding: 0 var(--space-1);
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.home-pairs__dot > span {
+  position: relative;
+  display: block;
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-round);
+  background: var(--color-text-3);
+}
+
+.home-pairs__dot[aria-current="true"] > span {
+  width: var(--space-6);
+}
+
+.home-pairs__dot > span > i {
+  display: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--color-text);
+}
+
+.home-pairs__dot[aria-current="true"] > span > i {
+  display: block;
+}
+
+/* On paper, the twelve three across, and nothing to press. */
+@media print {
+  .home-pairs__list {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: var(--space-5);
+    overflow: visible;
+  }
+
+  .home-pairs__controls {
+    display: none;
   }
 }
 
@@ -569,8 +712,24 @@ html[data-font="dyslexic"] .home-questions__title {
   font-size: min(calc(var(--size-title) * var(--heading-scale, 1)), 13.5cqi);
 }
 
-html[data-font="dyslexic"] .home-pairs__list {
+html[data-font="dyslexic"] .home-pairs {
   --pair-min: calc(9.8 * var(--size-heading) * var(--heading-scale, 1));
+}
+
+/* Under a 340px window, in every face, a card (88% of the row, for the
+   next one's peek) is narrower than its longest title ("Righteousness,"
+   "reconciliation," 6.7em): its unseen right side is the words' room, and
+   its title follows the card's width (Q487). OpenDyslexic's own, below,
+   comes in sooner. */
+@media (max-width: 339px) {
+  .home-pair {
+    container-type: inline-size;
+    padding-inline-end: 0;
+  }
+
+  .home-pair__title {
+    font-size: min(calc(var(--size-heading) * var(--heading-scale, 1)), 14.5cqi);
+  }
 }
 
 /* Stacked, a pair's longest word ("Righteousness," 9.3em here) is wider than

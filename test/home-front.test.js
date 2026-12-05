@@ -30,19 +30,41 @@ test("Choose a passage opens the picker; Continue is hidden until a record exist
   assert.doesNotMatch(cont, /forget/);
 });
 
-test("the pairs are three glossary entries, each linking to its anchor", () => {
-  assert.match(page, /\["faith-trust", "salvation-liberation", "righteousness-justness"\]/);
+// BVJ's three first, then agathos and kakos (BVJ's), and the rest
+// (Claude's, Atonement and Spirit in place of Submit and Hell; BVJ,
+// 2026-12-05, Q487).
+const TERMS = [
+  "faith-trust", "salvation-liberation", "righteousness-justness",
+  "good-beneficial", "bad-harmful", "sin-deviation",
+  "repentance-reorient-mind", "forgiveness-letting-go", "grace-generosity",
+  "church-called-community", "atonement-reconciliation", "spirit-life-breath",
+];
+
+test("the pairs are twelve glossary entries in four sets of three, each linking to its anchor (Q487)", () => {
+  const ids = [...page.match(/const PAIR_IDS = \[([\s\S]*?)\];/)[1].matchAll(/"([a-z-]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(ids, TERMS);
   assert.match(page, /href=\{`\/glossary\/#\$\{p\.id\}`\}/);
   assert.match(page, /<GlossaryPair /);
-  for (const id of ["faith-trust", "salvation-liberation", "righteousness-justness"]) {
-    assert.ok(read(`src/content/glossary/${id}.md`).includes(`id: ${id}`));
+  for (const id of TERMS) {
+    const entry = read(`src/content/glossary/${id}.md`);
+    assert.ok(entry.includes(`id: ${id}`), id);
+    assert.doesNotMatch(entry, /^draft: true/m, id);
   }
 });
 
+test("“Good [2]” is “Good” on Home; the glossary's entry keeps its heading (Q487)", () => {
+  assert.match(page, /const HOME_WORD: Record<string, string> = \{ "good-beneficial": "Good" \};/);
+  assert.match(page, /traditional=\{HOME_WORD\[p\.id\] \?\? p\.traditional\}/);
+  assert.match(read("src/content/glossary/good-beneficial.md"), /^traditional: "Good \[2\]"$/m);
+});
+
 test("John 1:1 to 5 and its note are gone from Home, with the script that showed the note (Q460)", () => {
-  for (const gone of ["ChapterText", "john-1.json", "home-passage", "home-notes", "home-fn", "footnoteHead", "linkRefs", "<script>"]) {
+  for (const gone of ["ChapterText", "john-1.json", "home-passage", "home-notes", "home-fn", "footnoteHead", "linkRefs"]) {
     assert.ok(!page.includes(gone), gone);
   }
+  // Its one script of its own is the terms' (Q487), besides the launch band's.
+  const scripts = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1].trim().replace(/\s+/g, " "));
+  assert.deepEqual(scripts, ['import { startHomeTerms } from "../scripts/home-terms.js"; startHomeTerms();']);
   assert.doesNotMatch(css, /home-passage|home-notes|home-fn/);
   for (const bad of ["read-on-data", "article class=\"chapter", "data-last-read-book", "chapter-tools", "read-on.js"]) {
     assert.ok(!page.includes(bad), bad);
@@ -110,7 +132,7 @@ test("a thin line in the text's ink stands between the buttons and the letter, a
 test("the pairs' words start where the cards' words do (Q460)", () => {
   assert.match(css, /\.home-pair,\s*\.home-pairs__all \{\s*padding-inline: var\(--space-5\);\s*\}\s*\.home-pair \{[^}]*border-inline: 1px solid transparent;/, "a pair's unseen edge; the plain button has its own");
   assert.match(block("home-card"), /padding: var\(--space-5\);\s*border: 1px solid/);
-  assert.match(css, /\.home-pairs__list \{\s*grid-template-columns: repeat\(auto-fit[^}]*column-gap: var\(--space-5\);/);
+  assert.match(block("home-pairs__list"), /column-gap: var\(--space-5\);/, "the cards' 24px between pairs");
   assert.match(block("home-cards__grid"), /gap: var\(--space-5\);/);
 });
 
@@ -121,7 +143,7 @@ test("a short hairline over each term, where its words start: a third where they
   assert.match(line, /top: 0;\s*left: var\(--space-5\);/, "it starts where the words start, not at the card's edge");
   assert.match(line, /width: calc\(\(100% \+ 2px\) \/ 3\);/, "a third of a card's width where the terms stack");
   assert.match(line, /border-top: 1px solid var\(--color-hairline\);/, "the cards' own edge color");
-  assert.match(css, /@media \(min-width: 820px\) \{\s*\.home-pairs__list \{[^}]*\}\s*\.home-pair::before \{\s*width: calc\(\(100% \+ 2px\) \/ 2\);/, "half where the terms stand across, from the same width they do");
+  assert.match(css, /\.home-pairs:not\(\[data-mode="row"\]\) \.home-pair::before \{\s*width: calc\(\(100% \+ 2px\) \/ 2\);/, "half where the terms stand three across, in sets");
   assert.doesNotMatch(css, /\.home-pairs__all::before/, "“Read the glossary” gets no line");
 });
 
@@ -231,4 +253,21 @@ test("the second question is BVJ's, about who made the LIT (E263)", () => {
 
 test("a link that stands alone ends in an arrow, hidden from screen readers (Q396)", () => {
   assert.match(page, /<a class="kit-btn kit-btn--plain kit-go home-pairs__all" href="\/glossary\/">Read the glossary<\/a>/);
+});
+
+test("the terms are one row that scrolls sideways: a pair and the next's edge on a phone, sets of three on a computer (Q487)", () => {
+  const row = block("home-pairs__list");
+  assert.match(row, /grid-auto-flow: column;/);
+  assert.match(row, /overflow-x: auto;/);
+  assert.match(row, /scroll-snap-type: x mandatory;/);
+  assert.match(row, /grid-auto-columns: max\(\s*min\(72%, calc\(1\.5 \* var\(--pair-min\)\)\),\s*min\(88%, calc\(var\(--pair-min\) \+ 2 \* var\(--space-5\) \+ 2px\)\)\s*\);/, "about three quarters, never narrower than a pair");
+  assert.match(block("home-pair"), /scroll-snap-align: start;/, "a pair at a time on a phone");
+  assert.match(css, /@media \(min-width: 820px\) \{\s*\.home-pairs:not\(\[data-mode="row"\]\) \.home-pairs__list \{\s*grid-auto-columns: max\(calc\(\(100% - 2 \* var\(--space-5\)\) \/ 3\), var\(--pair-min\)\);/, "three across");
+  assert.match(css, /\.home-pairs:not\(\[data-mode="row"\]\) \.home-pair:nth-child\(3n \+ 1\) \{\s*scroll-snap-align: start;/, "it stops at every set");
+  assert.match(css, /\.home-pairs\[data-mode="sets"\] \.home-pairs__list \{\s*mask-image: none;/, "a set is never cut, so it doesn't fade");
+  assert.match(css, /\.home-pairs\[data-mode="sets"\] \.home-pairs__controls \{\s*display: flex;/, "Pause and the dots where it moves, and nowhere else");
+  assert.match(css, /\.home-pairs__dot\[aria-current="true"\] > span \{\s*width: var\(--space-6\);/, "the current dot wide");
+  assert.match(block("home-pairs"), /--pair-min: calc\(7\.2 \* var\(--size-heading\) \* var\(--heading-scale, 1\)\);/, "on the section, where the probe is");
+  assert.match(css, /html\[data-font="dyslexic"\] \.home-pairs \{\s*--pair-min: calc\(9\.8/);
+  assert.match(css, /@media print \{\s*\.home-pairs__list \{\s*grid-auto-flow: row;/, "all twelve on paper");
 });

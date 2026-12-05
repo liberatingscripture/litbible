@@ -76,6 +76,10 @@ const SET = [
   // A footnote's Pin, and a pinned footnote's line (BVJ, 2026-12-04, Q474:
   // “sitewide, replace the pin glyphs with Lucide ‘pin’”).
   ["pin", "pin"],
+  // Home's twelve terms: the row stops and starts again, each beside its word
+  // (BVJ, 2026-12-05; Q487).
+  ["pause", "pause"],
+  ["play", "play"],
   // What a tab of Study's becomes in the pointer's hand while it is dragged
   // (BVJ, 2026-12-03; Q459): a picture of the tab, not a control, so it has no
   // word and is drawn larger than any beside one.

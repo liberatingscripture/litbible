@@ -1,8 +1,8 @@
 ---
 // Home, the front page (SITE-FEATHERBOA.md, "The front page"; FR-01 to FR-19).
 // Top to bottom: the first screen (BVJ's claim and question on a gray band,
-// the full name, and the way in), the letter, three Greek words as the
-// glossary draws them, two cards (three where Study runs), and the four
+// the full name, and the way in), the letter, twelve Greek words as the
+// glossary draws them (a row that moves on by itself on a computer, Q487), two cards (three where Study runs), and the four
 // questions, drawn as cards too (E263). No green band; a launch's band is built off (LAUNCH_BAND). The
 // words are BVJ's, as the old page had them. A link that stands alone ends in
 // an arrow (Q396); a card's way on is a tinted button (E263). John 1:1 to 5 and its note left the first screen at BVJ's
@@ -31,8 +31,22 @@ const LAUNCH_BAND = LAUNCH?.band && launchLive(LAUNCH, dayOf()) ? { ...LAUNCH.ba
 // (news.mjs's dayOf, repeated, since an inline script can't import).
 const BAND_DAY = `(function(){var b=document.querySelector("[data-launch-until]"),d=new Date(),p=function(n){return String(n).padStart(2,"0")};if(b&&b.getAttribute("data-launch-until")<d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()))b.remove()})()`;
 
-// The three pairs (FR-11): each is its glossary entry's own words.
-const PAIR_IDS = ["faith-trust", "salvation-liberation", "righteousness-justness"];
+// The twelve pairs (FR-11, Q487): each is its glossary entry's own words, in
+// four sets of three, BVJ's three first. On a computer the row shows a set at
+// a time and moves on by itself (src/scripts/home-terms.js); on a phone it is
+// a row the reader swipes. BVJ chose agathos and kakos; the rest were
+// Claude's, with Atonement and Spirit in place of Submit and Hell (BVJ,
+// 2026-12-05).
+const PAIR_IDS = [
+  "faith-trust", "salvation-liberation", "righteousness-justness",
+  "good-beneficial", "bad-harmful", "sin-deviation",
+  "repentance-reorient-mind", "forgiveness-letting-go", "grace-generosity",
+  "church-called-community", "atonement-reconciliation", "spirit-life-breath",
+];
+// Home's word where the glossary's heading tells two entries apart
+// ("Good [2]" is agathos, beside kalos's "Good [1]"); the entry is unchanged.
+const HOME_WORD: Record<string, string> = { "good-beneficial": "Good" };
+const SETS = PAIR_IDS.length / 3;
 const entries = await getCollection("glossary");
 const pairs = PAIR_IDS.map((id) => {
   const entry = entries.find((e) => e.data.id === id && !e.data.draft);
@@ -177,16 +191,18 @@ const QUESTIONS = [
       <p class="home-letter__body">One Greek word at a time.</p>
     </section>
 
-    {/* THREE PAIRS: each is its glossary entry's head, and opens it */}
-    <section class="home-pairs" aria-labelledby="home-pairs-title">
-      <h2 id="home-pairs-title" class="sr-only">Three words in the LIT</h2>
-      <ul class="home-pairs__list">
+    {/* TWELVE PAIRS: each is its glossary entry's head, and opens it. One
+        list that scrolls sideways; home-terms.js moves it on a computer and
+        draws its Pause and dots (Q487). */}
+    <section class="home-pairs" aria-labelledby="home-pairs-title" data-home-terms>
+      <h2 id="home-pairs-title" class="sr-only">Twelve words in the LIT</h2>
+      <ul class="home-pairs__list" aria-labelledby="home-pairs-title" tabindex="0" data-home-terms-row>
         {
           pairs.map((p) => (
             <li class="home-pair">
               <h3 class="home-pair__title">
                 <a class="home-pair__link" href={`/glossary/#${p.id}`}>
-                  <GlossaryPair traditional={p.traditional} lit={p.lit} note={p.note} />
+                  <GlossaryPair traditional={HOME_WORD[p.id] ?? p.traditional} lit={p.lit} note={p.note} />
                 </a>
               </h3>
               <GlossaryGreek id={p.id} greek={p.greek} class="home-pair__greek" />
@@ -194,6 +210,24 @@ const QUESTIONS = [
           ))
         }
       </ul>
+      <span class="home-pairs__probe" aria-hidden="true" data-home-terms-probe></span>
+      <div class="home-pairs__controls">
+        {/* Its word beside its icon, as every icon but six has ("Icons") */}
+        <button class="kit-btn kit-btn--plain home-pairs__pause" type="button" data-home-terms-pause>
+          <Icon name="pause" class="icon home-pairs__when-moving" />
+          <Icon name="play" class="icon home-pairs__when-stopped" />
+          <span data-home-terms-word>Pause</span>
+        </button>
+        <div class="home-pairs__dots">
+          {
+            Array.from({ length: SETS }, (_, i) => (
+              <button class="home-pairs__dot" type="button" aria-label={`Words ${i * 3 + 1} to ${i * 3 + 3}`} aria-current={i === 0 ? "true" : undefined} data-home-terms-dot>
+                <span><i></i></span>
+              </button>
+            ))
+          }
+        </div>
+      </div>
       <a class="kit-btn kit-btn--plain kit-go home-pairs__all" href="/glossary/">Read the glossary</a>
     </section>
 
@@ -250,4 +284,8 @@ const QUESTIONS = [
     </section>
   </div>
 
+  <script>
+    import { startHomeTerms } from "../scripts/home-terms.js";
+    startHomeTerms();
+  </script>
 </Layout>
