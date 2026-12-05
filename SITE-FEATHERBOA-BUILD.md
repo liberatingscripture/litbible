@@ -6873,6 +6873,46 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   from 3:20: at 3:22 it waits on 3:21, whose menu offers “Leave it here,”
   and left there, 3:21 and 3:22 each hold one that moves. Cost: in that one
   case its mark sits a verse back from where the reader is.
+- **Q487. Home's terms are twelve, in a row that moves by itself on a
+  computer** (`index.astro`, `home-terms.js`, `home.css`; FR-11, MO-07).
+  BVJ, 2026-12-05, from options drawn as pictures: “It'll be different
+  mobile vs desktop. 12 total. Agathos and kakos should be included. I'll
+  let you recommend the rest. One at a time on mobile, with the next card
+  peeking into view so that it is clear it's swipeable. It doesn't move by
+  itself on mobile. It also doesn't loop back to the beginning. No dots.
+  For desktop, it should move itself but be able to have the user control
+  it as well. It should be pausable, but also, as soon as a reader
+  controls it manually, that should also pause the auto-movement. Desktop
+  should be three at a time, moving in sets of three (four total sets),
+  with enough time to read all three before it moves. With dots. The
+  current dot should be stretched wider. It should start over at the first
+  set after the fourth set.” After a working prototype: “replace submit
+  and Hell,” “add a feature of the wide dot filling in gradually to show
+  how much time before it moves,” “maybe 10 seconds instead of 12,” and
+  “It should start on its own once it comes into view.” Asked whether
+  twelve was too many on a phone, BVJ took Claude's recommendation that
+  both show the same twelve. “Build it.” So the start-over is BVJ's one
+  exception to MO-07's “nothing loops,” and only on a computer. Claude's
+  calls: the ten terms beside agathos and kakos (faith, salvation,
+  righteousness; sin; repentance, forgiveness, grace; church, atonement,
+  spirit), each an entry's own words, “Good [2]” shown as “Good”; the wide
+  dot's fill is the clock, a Web Animation, so global.css's reduced-motion
+  rule doesn't end it at once; it waits while off screen or in a hidden
+  tab, and holds (its fill with it) while a pointer is moved over the row
+  or the keyboard is in it; a sideways wheel, a press, or an arrow key on
+  the row stops it, but a wheel down the page and Tab through its links
+  don't; with reduced motion it starts stopped, moves on at once when
+  played, and fills in four steps; Pause carries its word, since a pause
+  icon isn't one of those that stand alone; it is sets from 820px where
+  three of the pairs' columns fit at the reader's text size and face, and
+  the phone's row anywhere else; a LIT word's part wraps at its spaces in a
+  card (“reorienting the mind”); without JavaScript the row scrolls with
+  nothing moving and no dots; on paper the twelve print in three columns.
+  On the built site at 820, 1024, and 1440 (three faces, Extra large, night)
+  and at 320 and 375 on a phone, the computer's row moved on after ten
+  seconds and the phone's ended at the twelfth, and no word ran past its
+  card from 280px up; under a 340px window a pair's title follows the
+  card's width in every face, as OpenDyslexic's did. Cost: none left.
 
 ## Questions answered before the run
 
@@ -7219,7 +7259,8 @@ with its last commit when done; never delete a line.
   moves (Q484), ad198e25. The bookmark you follow counts on its verse,
   and isn't left where another moves (Q485), 7fb21d90. The bookmark you
   follow steps aside from a verse that already has one that moves (Q486),
-  54efa3b2. Its record in 00bc9ea8 and after; queue Q419 to Q486
+  54efa3b2. Home's terms are twelve, in a row that moves by itself on a
+  computer (Q487). Its record in 00bc9ea8 and after; queue Q419 to Q487
 
 **Baselines** (Phase 0), from a build of `main` at `18166ff7`, gzip at
 level 9, a page counting its HTML, its stylesheets, and the scripts it loads

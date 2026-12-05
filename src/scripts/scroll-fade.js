@@ -61,7 +61,7 @@ export const CARDS = [
 ];
 
 /** Rows that scroll sideways: an end that is cut off fades. */
-export const ROWS = [".search-bar-row .kit-tabs"];
+export const ROWS = [".search-bar-row .kit-tabs", ".home-pairs__list"];
 
 /**
  * Study's panes, and the Notebook beside a chapter: each keeps its scrolling

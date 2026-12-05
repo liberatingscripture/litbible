@@ -115,9 +115,10 @@ about it changed, E244); the buttons at the kit's larger size ("Read John
 1," the page's one filled button; "Choose a passage ▾," which opens the
 picker; "Continue: Romans 8" for a returning reader, with nothing to
 forget), stacked at one width on a phone; the quiet "Latest change" line;
-a thin line in the text's ink, as wide as the letter; the letter; three
+a thin line in the text's ink, as wide as the letter; the letter; twelve
 pairs, each under a short hairline that starts where its words do (half a
-card's width across, a third stacked; Q473); two cards (three where Study runs); and four questions,
+card's width across, a third stacked; Q473), in one row that scrolls
+sideways (rule 5); two cards (three where Study runs); and four questions,
 drawn as the cards are, each ending in a tinted button, not an arrow (E263). **No
 scripture is on Home since Q460**: John 1:1 to 5 and its "Conversation"
 note, under the name from Checkpoint A (Q162, E245), left with
@@ -133,7 +134,8 @@ questions are as the old page had them. Rules:
 
 1. **Home is not a Read page.** It imports no reader script (no
    `chapter-tools`, `term-lens`, or `read-on`) and no script of its own but
-   the launch band's, so opening it records no Continue reading.
+   the launch band's and the terms' (`home-terms.js`, rule 5), so opening it
+   records no Continue reading.
 2. **The pairs are the glossary's component** (`GlossaryPair.astro`,
    `GlossaryGreek.astro`, `glossary-pair.css`), each opening its entry
    (`/glossary/#faith-trust`). The pair's styles live once, there, but that
@@ -143,7 +145,10 @@ questions are as the old page had them. Rules:
    between columns; Q460). In OpenDyslexic, stacked, “Righteousness” (9.3em)
    is wider than that leaves on a phone, so the pair's unseen right side
    is its words' room and, under a 350px window, its title follows the
-   pair's width (`cqi`); the words still start where a card's do. **The letter's first line is Home's one
+   pair's width (`cqi`); the words still start where a card's do. Under
+   a 340px window every face does the same (Q487), since a phone's card is
+   88% of the row. A part of a LIT word wraps at its spaces in a card
+   (“reorienting the mind”), which the glossary's column keeps whole. **The letter's first line is Home's one
    flourish** (`SITE-FEATHERBOA.md`, "The dares," viii: one textual gesture
    on a page that is neither scripture nor legal), and its last four are
    Fraunces 300 at 26px (E247); an italic word such as “for” is emphasis,
@@ -177,6 +182,29 @@ questions are as the old page had them. Rules:
    phone and 8.35cqi from 480px, and no word is broken. Check a change at
    every width from 280 to 1920 in every face and size, by day and night,
    with a Continue reading record and without.
+5. **The twelve pairs are one row that scrolls sideways, and
+   `src/scripts/home-terms.js` says how it moves** (BVJ, 2026-12-05,
+   Q487; `test/home-terms.test.js`). It sets `data-mode` on the section:
+   `"sets"` from 820px where three of the pairs' columns fit (a hidden
+   probe as wide as `--pair-min`, so the Display tray's size and face
+   count), and `"row"` anywhere else. In sets, three stand across, the
+   row moves on a set every ten seconds (`SET_MS`) and starts over after
+   the fourth, BVJ's one exception to MO-07's "nothing loops"; Pause and
+   four dots show under it. **The current dot's fill is the clock**: a Web
+   Animation on its `<i>`, whose end moves the row on, so pausing it
+   pauses the row, and global.css's reduced-motion rule (which ends CSS
+   animations at once) doesn't touch it. It runs only on screen, in a
+   shown tab, with no pointer moving over the row and no keyboard in it.
+   **The reader's own hand stops it** (Pause, a dot, a sideways wheel, a
+   press, an arrow key on the row); a wheel down the page and Tab don't,
+   or a reader scrolling past would stop it before it starts (BVJ: “It
+   should start on its own once it comes into view”). With reduced motion
+   it starts stopped. In the row, one pair shows with the next peeking in,
+   nothing moves, there are no dots, and it ends at the twelfth. The row
+   is one of `scroll-fade.js`'s `ROWS` (its fade is off in sets). Without
+   JavaScript it scrolls, three across from 820px; on paper the twelve
+   print in three columns. The order in `PAIR_IDS` is the sets' order;
+   a change to it keeps a multiple of three.
 
 ## The license page (`license.astro`)
 

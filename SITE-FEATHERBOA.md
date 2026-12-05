@@ -505,7 +505,8 @@ but together they give the site no physical character. BVJ took it as drawn
 
 - **One curve**: everything arrives fast and settles gently (a sharp
   ease-out). Leaving takes two thirds as long as arriving. Nothing bounces,
-  and nothing loops.
+  and nothing loops, but Home's terms on a computer, which start over
+  after their fourth set by BVJ's choice (Q487; "The front page").
 - **Scripture never moves.** It does not animate, shift, or reflow when a
   note or panel opens: the margin is already reserved, so the text stays
   where the eye left it. Today some panels do reflow it, which is what
@@ -1993,8 +1994,13 @@ the rest “yes,” and “Left Out: yes”).
   300 at 26px, line height 1.3** (BDR's E247, that they be of a family with
   the two above them; BVJ, 2026-12-01: “Use your pick”), so "Type"'s
   “Fraunces for headings” bends for these four lines.
-- **"One Greek word at a time": three pairs, faith, salvation, and
-  righteousness** (BVJ: “faith, liberation, righteousness”). Each is
+- **"One Greek word at a time": twelve pairs, in four sets of three**
+  (Q487; BVJ, 2026-12-05: “12 total. Agathos and kakos should be
+  included. I'll let you recommend the rest”): faith, salvation, and
+  righteousness (BVJ's first three: “faith, liberation, righteousness”);
+  good, bad, and sin; repentance, forgiveness, and grace; church,
+  atonement, and spirit (in place of submit and hell: “replace submit and
+  Hell”). Each is
   drawn as the glossary draws an entry's head ("The glossary and
   articles": the pair is the headline), worded as its entry
   (`faith-trust`, `salvation-liberation`, `righteousness-justness`), and
@@ -2008,6 +2014,19 @@ the rest “yes,” and “Left Out: yes”).
   color, starting where the pair's words start, half a card's width where
   the pairs stand across and a third where they stack, 24px over
   "Traditionally." “Read the glossary” has none.
+  **They are one row that scrolls sideways, and moves differently by
+  input** (Q487). On a phone, one pair at a time with the next peeking in
+  (“so that it is clear it's swipeable”); it never moves by itself, has no
+  dots, and ends at the twelfth. On a computer, where three fit across,
+  three at a time, moving on by itself to the next set every ten seconds
+  (“maybe 10 seconds instead of 12”), starting once it comes into view and
+  starting over after the fourth; Pause, a dot, or the reader's own
+  sideways move stops it (“as soon as a reader controls it manually, that
+  should also pause the auto-movement”), and a pointer moved over it or
+  the keyboard in it holds it. Under it, Pause (with its word) and four
+  dots, the current one drawn wide and filling as its time runs (“add a
+  feature of the wide dot filling in gradually to show how much time
+  before it moves”). With reduced motion it starts stopped.
 - **Three cards, drawn as the site's other cards are**: the apps, Study on
   a computer (its way in from Home, offering "Take the tour" to a first-time
   visitor, "Nothing interrupts the reader"), and the podcast, in that order
