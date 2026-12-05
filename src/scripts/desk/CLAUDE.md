@@ -361,7 +361,15 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      draws no notes** (BS-15; `notesInMargin` in `notes-margin.js`);
      bookmarks and highlights stay, and folding it brings the notes back. Bookmarks show in the same `<aside>` as a red mark
      (gold if they stay put; see "Bookmarks, and Continue reading"), with their
-     own switch (`data-desk-bookmarks`).
+     own switch (`data-desk-bookmarks`). **A bookmark's mark shows its row
+     in the Notebook tab** (BVJ, 2026-12-05, Q482): a press opens or
+     expands the panel on that tab at the mark's own chapter (one read on
+     into, until the reader's chapter changes; `showRecord` in `panel.js`
+     and `tab-mine.js`), lets go of a filter hiding it, draws its page,
+     brings it into view and rings it for a moment (`.desk-item--ring`),
+     focus on its reference. The mark is the kit's plain button
+     (`button.desk-bookmark-mark`, the glyph inside its 1px edge), and a
+     picture where there is no panel.
      **A stack of notes on one line shows five** (GF8b-6, BVJ, 2026-11-10):
      `layoutCapped` folds the rest, and any starting below the text's foot, into
      one "N more notes" button that opens This verse at its notes (`showVerse`,

@@ -171,6 +171,8 @@ async function start({ handOver }) {
         // The panel is built after the margin; "N more notes" opens This verse
         // through it once it is up (GF8b-6), at the verse's notes (E147).
         showVerse: (verse, how) => api?.panel?.showVerse?.(verse, how),
+        // A bookmark's mark shows its row in the Notebook tab, ringed.
+        showInNotebook: (record) => api?.panel?.showRecord?.(record),
       })
     : null;
   // Before the panel: its tabs ask for Pin buttons as they draw.

@@ -146,7 +146,7 @@ import { drawBookmarkLine, followBookmark, followsHere, stopFollowing } from "./
 import { followLinkButton, moveItHereButton } from "./bookmark-stop.js";
 import { showUndo } from "./undo-bar.js";
 import { colorOf, highlightedWords, keepLines, nameOf, readChapterLines } from "./record-words.js";
-import { scroller } from "./dom.js";
+import { bringIntoList, scroller } from "./dom.js";
 import { drawFilterButton, drawSortButton, listMenuButton, openListMenu, sortChoices } from "./list-menus.js";
 
 // A note's caret in the list: down to show the rest, turned up while open.
@@ -154,6 +154,10 @@ const ICON_CARET = icon("down", { size: 16 });
 
 // The words of a highlight shown in the list: about this many.
 const HIGHLIGHT_WORDS = 24;
+
+// How long showRecord's border rings a row, and its fade (--dur-settled-out).
+const RING_MS = 1400;
+const RING_OUT_MS = 120;
 
 // Numbers each tab's ids, since /desk can show several My Notes panes.
 let seq = 0;
@@ -185,7 +189,9 @@ let seq = 0;
  *   `createFirstVisit`), drawn in place of the head and the empty line while
  *   the notebook holds nothing (AC-01 to AC-05).
  * @returns {{ el: HTMLElement, render: (opts?: { focusIndex?: number | null }) => Promise<void>,
- *   follow: (passage: object) => void, destroy: () => void }}
+ *   follow: (passage: object) => void, showLabel: (labelId: string) => Promise<boolean>,
+ *   showRecord: (id: string) => Promise<boolean>, destroy: () => void,
+ *   touchesChapters: (keys: Set<string> | null) => boolean }}
  */
 export function createMineTab({ store, storeError, scope: pageScope = null, addAction = null, visible, afterRender = () => {}, onEdit = null, goHere = null, ctx = null, showInText = null, openNotebook = null, inPanel = false, emptyAction = null, firstVisit = null, readLines = readChapterLines }) {
   const n = ++seq;
@@ -679,6 +685,54 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
     if (filtersBox.hidden || labelButton.hidden) return false;
     labelButton.focus();
     return true;
+  }
+
+  /**
+   * A record's row brought into view and ringed for a moment, focus on its
+   * reference (a bookmark's mark in the margin). A filter hiding it gives
+   * way, as showLabel's do, and a long list draws the pages down to it.
+   * False where the list doesn't hold it.
+   */
+  async function showRecord(id) {
+    menu?.close(false);
+    // A drawing that began meanwhile (the tab's own, as it opens or moves
+    // to the record's chapter) takes this one's place, so it is asked again
+    // until it is the newest.
+    const settle = async (draw) => {
+      let before;
+      do {
+        before = renderSeq;
+        await draw();
+      } while (renderSeq > before + 1);
+    };
+    await settle(render);
+    if (!shown.some((r) => r.id === id) && filtering(filters)) {
+      filters = { ...NO_FILTERS };
+      await settle(refilter);
+    }
+    const record = shown.find((r) => r.id === id);
+    if (!record) return false;
+    reveal(record);
+    const row = rowOf(id);
+    if (!row) return false;
+    bringIntoList(row);
+    ring(row);
+    row.querySelector(".desk-item__ref")?.focus({ preventScroll: true });
+    return true;
+  }
+
+  // The row showRecord rings: a border for a moment, then gone at the
+  // Settled leaving speed. A change of color, not of place, so reduced
+  // motion keeps the border and loses only the fade.
+  let ringTimers = [];
+  function ring(row) {
+    for (const t of ringTimers) clearTimeout(t);
+    for (const r of list.querySelectorAll(".desk-item--ring")) r.classList.remove("desk-item--ring", "desk-item--ring-out");
+    row.classList.add("desk-item--ring");
+    ringTimers = [
+      setTimeout(() => row.classList.add("desk-item--ring-out"), RING_MS),
+      setTimeout(() => row.classList.remove("desk-item--ring", "desk-item--ring-out"), RING_MS + RING_OUT_MS),
+    ];
   }
 
   function openFilterMenu(key, button) {
@@ -1180,5 +1234,5 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
     return false;
   }
 
-  return { el, render, follow, showLabel, destroy, touchesChapters };
+  return { el, render, follow, showLabel, showRecord, destroy, touchesChapters };
 }

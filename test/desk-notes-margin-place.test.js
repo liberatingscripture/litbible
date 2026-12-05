@@ -46,7 +46,7 @@ const bookmark = (fields) => createRecord("bookmark", { bookKey: "john", chapter
  * a line `tops[chapter]` px down (one line per chapter, as a page reading on
  * holds chapters one under another).
  */
-async function margin({ notes = [], bookmarks = [], left = 100, right = 700, tops = { 3: 100 }, showVerse = null } = {}) {
+async function margin({ notes = [], bookmarks = [], left = 100, right = 700, tops = { 3: 100 }, showVerse = null, showInNotebook = null } = {}) {
   resetDom();
   document.body.innerHTML = `<div class="chapter-paragraphs"><p id="line">For God so loved the world.</p></div>`;
   const textBox = document.querySelector(".chapter-paragraphs");
@@ -69,7 +69,7 @@ async function margin({ notes = [], bookmarks = [], left = 100, right = 700, top
     load: async () => ({ notes, bookmarks, highlights: [] }),
   };
   const store = { subscribe: () => () => {}, all: async () => [], byChapter: async () => [] };
-  createNotesMargin({ store, source, onEdit: () => {}, showVerse });
+  createNotesMargin({ store, source, onEdit: () => {}, showVerse, showInNotebook });
   await settle(30);
 }
 
@@ -163,6 +163,36 @@ test("while the Notebook panel shows, the margin draws no notes, and a bookmark 
     assert.equal(notesDrawn().length, 1);
     assert.equal(px(notesDrawn()[0], "left"), 700 + NOTE_GAP);
     assert.equal(px(document.querySelector(".desk-notes .desk-bookmark-mark"), "left"), 200 - MARK_GAP - BOOKMARK_MARK);
+  } finally {
+    notebook("closed");
+  }
+});
+
+test("a bookmark's mark is a button that shows its row in the Notebook, its glyph where the picture's was", async () => {
+  notebook("minimized");
+  try {
+    const shown = [];
+    const kept = bookmark({});
+    await margin({ bookmarks: [kept], left: 200, right: 700, showInNotebook: (r) => shown.push(r.id) });
+    const mark = document.querySelector(".desk-notes .desk-bookmark-mark");
+    assert.equal(mark.tagName, "BUTTON");
+    assert.equal(mark.type, "button");
+    assert.equal(mark.dataset.id, kept.id);
+    assert.equal(mark.getAttribute("aria-label"), "Bookmark that stays put, John 3:16. Show in Notebook");
+    assert.equal(mark.dataset.tip, "Bookmark that stays put, John 3:16. Show in Notebook", "the shared tooltip, not the browser's");
+    // The kit's 1px edge is round the glyph, so the button sits 1px up and left.
+    assert.equal(px(mark, "left"), 200 - MARK_GAP - BOOKMARK_MARK - 1);
+    assert.equal(px(mark, "top"), 100 + (30 - BOOKMARK_MARK) / 2 - 1);
+    mark.click();
+    assert.deepEqual(shown, [kept.id]);
+
+    // Where there is no Notebook to show it in, the mark stays a picture.
+    await margin({ bookmarks: [kept], left: 200, right: 700 });
+    const picture = document.querySelector(".desk-notes .desk-bookmark-mark");
+    assert.equal(picture.tagName, "SPAN");
+    assert.equal(picture.getAttribute("role"), "img");
+    assert.equal(picture.getAttribute("aria-label"), "Bookmark that stays put, John 3:16");
+    assert.equal(px(picture, "left"), 200 - MARK_GAP - BOOKMARK_MARK);
   } finally {
     notebook("closed");
   }
