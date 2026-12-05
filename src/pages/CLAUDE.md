@@ -118,7 +118,8 @@ picker; "Continue: Romans 8" for a returning reader, with nothing to
 forget), stacked at one width on a phone; the quiet "Latest change" line;
 a thin line in the text's ink, as wide as the letter; the letter; three
 pairs, each under a short hairline that starts where its words do (half a
-card's width across, a third stacked; Q473); two cards (three where Study runs); and four questions. **No
+card's width across, a third stacked; Q473); two cards (three where Study runs); and four questions,
+drawn as the cards are, each ending in a tinted button, not an arrow (E263). **No
 scripture is on Home since Q460**: John 1:1 to 5 and its "Conversation"
 note, under the name from Checkpoint A (Q162, E245), left with
 `home-notes.js`, so an announcement may open on Home from a visit's second

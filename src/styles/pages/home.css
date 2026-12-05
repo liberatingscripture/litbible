@@ -424,7 +424,8 @@
    2026-12-01, Q395: “Forget all the colors. The site convention is that
    color means something and is not purely for decoration”). They had a
    color each until then. "Ways to read" left at Checkpoint A (BVJ, Q162:
-   Study's card offers one way, and the Read page is the other). */
+   Study's card offers one way, and the Read page is the other). The four
+   questions below are drawn by these rules too (E263). */
 .home-cards {
   margin-top: var(--space-8);
 }
@@ -492,7 +493,10 @@ html[data-desk="on"] .home-card--study {
   }
 }
 
-/* ---------- The four questions: a list, no pictures ---------- */
+/* ---------- The four questions ----------
+   No pictures. Drawn as the cards above are, the same box, title, and foot,
+   each ending in a tinted button (BVJ, 2026-12-04, E263: “Let's go with
+   cards”), with the cards' gap between them, two across from 820px. */
 .home-questions {
   margin-top: var(--space-8);
   /* Its title sizes itself by the width in OpenDyslexic (cqi, below). */
@@ -511,38 +515,15 @@ html[data-desk="on"] .home-card--study {
 .home-questions__list {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-6);
+  gap: var(--space-5);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.home-question-item {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-2);
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--color-hairline);
-}
-
-.home-question-item > p {
-  margin: 0;
-}
-
-.home-question-item__q {
-  margin: 0;
-  font-family: var(--font-display);
-  font-variation-settings: var(--fraunces-heading);
-  font-size: calc(var(--size-heading) * var(--heading-scale, 1));
-  font-weight: 500;
-  line-height: var(--leading-heading);
-}
-
 @media (min-width: 820px) {
   .home-questions__list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--space-7);
   }
 }
 
