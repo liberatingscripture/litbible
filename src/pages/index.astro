@@ -3,9 +3,9 @@
 // Top to bottom: the first screen (BVJ's claim and question on a gray band,
 // the full name, and the way in), the letter, three Greek words as the
 // glossary draws them, two cards (three where Study runs), and the four
-// questions. No green band; a launch's band is built off (LAUNCH_BAND). The
+// questions, drawn as cards too (E263). No green band; a launch's band is built off (LAUNCH_BAND). The
 // words are BVJ's, as the old page had them. A link that stands alone ends in
-// an arrow (Q396). John 1:1 to 5 and its note left the first screen at BVJ's
+// an arrow (Q396); a card's way on is a tinted button (E263). John 1:1 to 5 and its note left the first screen at BVJ's
 // word (Q460), so no scripture is on Home (src/pages/CLAUDE.md, "The front
 // page").
 import { getCollection } from "astro:content";
@@ -62,10 +62,10 @@ const QUESTIONS = [
     go: "Read the Commitments",
   },
   {
-    q: "Who are you, to translate the Bible?!",
-    a: "Let’s start with the first three words of that question…",
+    q: "Who created the LIT and why?",
+    a: "Like most adventures, mine started with things going wrong.",
     href: "/about",
-    go: "I’m just a person",
+    go: "Read my story",
   },
   {
     q: "Who keeps all this going?",
@@ -233,16 +233,16 @@ const QUESTIONS = [
       </div>
     </section>
 
-    {/* THE FOUR QUESTIONS, a list */}
+    {/* THE FOUR QUESTIONS, a list of cards drawn as the cards above are (E263) */}
     <section class="home-questions" aria-labelledby="home-questions-title">
       <h2 id="home-questions-title" class="home-questions__title">I’ve got more questions…</h2>
       <ul class="home-questions__list">
         {
           QUESTIONS.map((item) => (
-            <li class="home-question-item">
-              <h3 class="home-question-item__q">{item.q}</h3>
+            <li class="home-card">
+              <h3 class="home-card__title">{item.q}</h3>
               <p>{item.a}</p>
-              <a class="kit-btn kit-btn--plain kit-go" href={item.href}>{item.go}</a>
+              <a class="kit-btn kit-btn--tinted" href={item.href}>{item.go}</a>
             </li>
           ))
         }

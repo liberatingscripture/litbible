@@ -211,12 +211,24 @@ test("the cards are drawn as the site's other cards are: a hairline on the page'
 });
 
 test("the four questions are a list with no pictures", () => {
-  assert.equal((page.match(/<li class="home-question-item">/g) ?? []).length, 1, "mapped once");
+  assert.equal((page.match(/<li class="home-card">/g) ?? []).length, 1, "mapped once");
   assert.equal((page.match(/\bq: "/g) ?? []).length, 4);
   assert.doesNotMatch(page, /<img|LscMark/);
 });
 
+test("the four questions are drawn as the cards are, each ending in a tinted button at the kit's size (E263)", () => {
+  assert.match(page, /<li class="home-card">\s*<h3 class="home-card__title">\{item\.q\}<\/h3>\s*<p>\{item\.a\}<\/p>\s*<a class="kit-btn kit-btn--tinted" href=\{item\.href\}>\{item\.go\}<\/a>/);
+  assert.match(block("home-questions__list"), /gap: var\(--space-5\);/, "the cards' gap");
+  assert.match(css, /@media \(min-width: 820px\) \{\s*\.home-questions__list \{\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);\s*\}/, "two across from 820px");
+  assert.doesNotMatch(css, /home-question-item/, "no rule of the old list's is left");
+  const questions = page.slice(page.indexOf("THE FOUR QUESTIONS"));
+  assert.doesNotMatch(questions, /kit-go|kit-btn--large/);
+});
+
+test("the second question is BVJ's, about who made the LIT (E263)", () => {
+  assert.match(page, /q: "Who created the LIT and why\?",\s*a: "Like most adventures, mine started with things going wrong\.",\s*href: "\/about",\s*go: "Read my story",/);
+});
+
 test("a link that stands alone ends in an arrow, hidden from screen readers (Q396)", () => {
   assert.match(page, /<a class="kit-btn kit-btn--plain kit-go home-pairs__all" href="\/glossary\/">Read the glossary<\/a>/);
-  assert.match(page, /<a class="kit-btn kit-btn--plain kit-go" href=\{item\.href\}>\{item\.go\}<\/a>/);
 });
